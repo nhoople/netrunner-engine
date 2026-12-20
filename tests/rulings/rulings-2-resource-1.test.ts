@@ -622,6 +622,9 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     expect(s.cards["bug-out-bag-1"]!.powerCounters).toBe(2);
   });
 
+  // This ruling is no longer on the card's page. The CR gives the same answer:
+  // X is kept only until the install is complete (CR 8.5.11b), and after that it
+  // is treated as 0 (CR 9.12.2e).
   it("Bug Out Bag: once installed its install cost counts as 0, so Best Defense can trash it with the Runner untagged (ruling 1; follow-up)", () => {
     let s = newGame({ hq: ["best-defense"], grip: ["bug-out-bag"] });
     s = endTurn(s);
@@ -778,7 +781,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     expect(rd.accessed).toHaveLength(1);
   });
 
-  it.skip("Climactic Showdown: with no ice installed the Runner cannot choose a server; it is removed from the game and does nothing more (ruling 1; follow-up; filed, area 11, CR 1.2.1: a server is offered with no ice installed)", () => {
+  it.skip("Climactic Showdown: with no ice installed the Runner cannot choose a server; it is removed from the game and does nothing more (ruling 1; follow-up; filed, area 11, CR 1.2.1: with no server chosen the Runner still gets the 2 extra accesses on HQ)", () => {
     let s = newGame({
       hq: ["hedge-fund", "hedge-fund", "hedge-fund"],
       grip: ["climactic-showdown"],
@@ -1316,7 +1319,9 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     expect(s.cards["film-critic-1"]!.hostedCardIds ?? []).toEqual([]);
   });
 
-  it("Find the Truth: installed at setup by Adam, it does not reveal the starting hand to the Corp, as directives are not active during setup (ruling 1)", () => {
+  // Blocked by its control below: while the engine never reveals a drawn
+  // card, "not revealed at setup" cannot fail.
+  it.skip("Find the Truth: installed at setup by Adam, it does not reveal the starting hand to the Corp, as directives are not active during setup (ruling 1; filed, area 13, CR 1.2.1: a drawn card is never revealed)", () => {
     let s = adamGame();
     s = act(s, { type: "keep_starting_hand" });
     s = act(s, { type: "keep_starting_hand" });
@@ -1363,7 +1368,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
   it("Guru Davinder: the Runner may use Net Shield first, as an interrupt window does not force a mandatory interrupt before a paid one; Guru then prevents nothing and stays (ruling 1; CR 9.2.9e)", () => {
     // CR against ruling: ruling 1 (2017-05-02, UFAQ, Damon Stone), which
     // netrunnerdb.com marks verified by the NSG rules team as of December
-    // 2026, says Guru prevents all the damage first and leaves nothing for
+    // 2026 (our data marks it not verified), says Guru prevents all the damage first and leaves nothing for
     // Net Shield. This test follows CR 9.2.9e (v26.03) instead: in an
     // interrupt window the player need not trigger mandatory abilities
     // before optional ones, or conditional abilities before paid ones.

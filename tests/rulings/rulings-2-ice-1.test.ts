@@ -1009,7 +1009,7 @@ describe("Engram Flush", () => {
 });
 
 describe("Formicary", () => {
-  it.skip("Formicary: after the Runner passes a first Formicary moved to the server, they approach the server again and the Corp can use a second one (ruling 1; answered part; filed, area 11, CR 1.2.1: a second Formicary is not usable after the Runner approaches again)", () => {
+  it.skip("Formicary: after the Runner passes a first Formicary moved to the server, they approach the server again and the Corp can use a second one (ruling 1; answered part; filed, area 11, CR 1.2.1: a Formicary rezzed and moved at the approach to the server is never encountered, and the run goes on to success)", () => {
     let s = newGame({
       hq: ["formicary", "formicary"],
       grip: ["sure-gamble", "sure-gamble", "sure-gamble", "sure-gamble"],

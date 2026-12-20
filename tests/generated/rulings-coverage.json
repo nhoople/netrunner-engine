@@ -4,8 +4,8 @@
   "totals": {
     "rulings": 886,
     "cards": 653,
-    "tested": 683,
-    "filed": 165,
+    "tested": 681,
+    "filed": 167,
     "unreachable": 31,
     "uncited": 7
   },
@@ -13,8 +13,8 @@
     {
       "type": "resource",
       "rulings": 122,
-      "tested": 94,
-      "filed": 24,
+      "tested": 93,
+      "filed": 25,
       "uncited": 1
     },
     {
@@ -48,8 +48,8 @@
     {
       "type": "operation",
       "rulings": 91,
-      "tested": 59,
-      "filed": 27,
+      "tested": 58,
+      "filed": 28,
       "uncited": 3
     },
     {
@@ -346,7 +346,7 @@
       "rulings-2-agenda-1.test.ts › Bacterial Programming: stolen from HQ with accesses left, cards the Corp adds to HQ do not change how many cards the Runner accesses (ruling 1; follow-up; filed, area 13, CR 4.1.2b: an R&D card left in no zone)"
     ],
     "bad-times#1": [
-      "rulings-2-operation-1.test.ts › Bad Times: the Runner chooses which memory is lost, such as Deep Red's, and keeps programs that still fit (ruling 1; CR 1.20.4b)"
+      "rulings-2-operation-1.test.ts › Bad Times: the Runner chooses which memory is lost, such as Deep Red's, and keeps programs that still fit (ruling 1; filed, cut C, CR 1.20.4b: the Runner may only trash a Corroder, not choose Deep Red's MU)"
     ],
     "bailiff#1": [
       "rulings-2-ice-1.test.ts › Bailiff: with a subroutine from Sub Boost, Paperclip breaking both subroutines with one use gives the Corp 2 credits (ruling 1; filed, area 11, CR 1.2.1: breaking both subroutines with one use gives no credits)"
@@ -474,9 +474,9 @@
     ],
     "breaking-news#1": [],
     "bryan-stinson#1": [
-      "rulings-2-upgrade-1.test.ts › Bryan Stinson: Paywall played through Bryan is removed from the game, not trashed, when a later current replaces it after Bryan himself is gone (ruling 1)",
       "rulings-2-upgrade-1.test.ts › Bryan Stinson: control, Violet Level Clearance played from HQ with clicks left ends the Corp's action phase (ruling 1; follow-up)",
       "rulings-2-upgrade-1.test.ts › Bryan Stinson: a current played through Bryan stays in play until another current replaces it, and only then is removed from the game (ruling 1; filed, area 11, CR 1.2.1: a current played through Bryan is removed too soon)",
+      "rulings-2-upgrade-1.test.ts › Bryan Stinson: Paywall played through Bryan is removed from the game, not trashed, when a later current replaces it after Bryan himself is gone (ruling 1; filed, area 11, CR 1.2.1: a current played through Bryan is removed too soon)",
       "rulings-2-upgrade-1.test.ts › Bryan Stinson: Violet Level Clearance played through Bryan is removed from the game, then the Corp's action phase ends (ruling 1; follow-up; filed, area 11, CR 1.2.1: the action phase does not end after the removal)"
     ],
     "buffer-drive#1": [
@@ -608,7 +608,7 @@
     ],
     "climactic-showdown#1": [
       "rulings-2-resource-1.test.ts › Climactic Showdown: if the Corp trashes no ice, the 2 additional cards come from whichever of HQ or R&D the Runner breaches first (ruling 1)",
-      "rulings-2-resource-1.test.ts › Climactic Showdown: with no ice installed the Runner cannot choose a server; it is removed from the game and does nothing more (ruling 1; follow-up; filed, area 11, CR 1.2.1: a server is offered with no ice installed)"
+      "rulings-2-resource-1.test.ts › Climactic Showdown: with no ice installed the Runner cannot choose a server; it is removed from the game and does nothing more (ruling 1; follow-up; filed, area 11, CR 1.2.1: with no server chosen the Runner still gets the 2 extra accesses on HQ)"
     ],
     "clone-chip#1": [],
     "clone-suffrage-movement#1": [
@@ -1032,7 +1032,7 @@
       "rulings-2-operation-1.test.ts › Financial Collapse: when Fall Guy prevents the trash of Tech Trader, the prevention cost is unpaid and Geist loses 2 for the resource left (ruling 1; follow-up; filed, area 11, CR 1.16.1a: question: the second reader says Fall Guy cannot prevent this trash, against the unverified 2017-04-12 ruling; the engine lets it and the Runner loses no credits)"
     ],
     "find-the-truth#1": [
-      "rulings-2-resource-1.test.ts › Find the Truth: installed at setup by Adam, it does not reveal the starting hand to the Corp, as directives are not active during setup (ruling 1)",
+      "rulings-2-resource-1.test.ts › Find the Truth: installed at setup by Adam, it does not reveal the starting hand to the Corp, as directives are not active during setup (ruling 1; filed, area 13, CR 1.2.1: a drawn card is never revealed)",
       "rulings-2-resource-1.test.ts › Find the Truth: control, once the game has begun a card the Runner draws is revealed (ruling 1; filed, area 13, CR 1.2.1: a drawn card is never revealed)"
     ],
     "find-the-truth#2": [
@@ -1062,7 +1062,7 @@
     ],
     "formicary#1": [
       "rulings-2-ice-1.test.ts › Formicary: after Mti Mwekundu's ice is installed it cannot be used, but once the Runner passes that ice and approaches the server again it can (ruling 1; follow-up)",
-      "rulings-2-ice-1.test.ts › Formicary: after the Runner passes a first Formicary moved to the server, they approach the server again and the Corp can use a second one (ruling 1; answered part; filed, area 11, CR 1.2.1: a second Formicary is not usable after the Runner approaches again)"
+      "rulings-2-ice-1.test.ts › Formicary: after the Runner passes a first Formicary moved to the server, they approach the server again and the Corp can use a second one (ruling 1; answered part; filed, area 11, CR 1.2.1: a Formicary rezzed and moved at the approach to the server is never encountered, and the run goes on to success)"
     ],
     "fractal-threat-matrix#1": [
       "rulings-2-upgrade-1.test.ts › Fractal Threat Matrix: when Troll's encounter ability ends the run, no subroutines were broken and nothing is trashed from the stack (ruling 1)",
@@ -2013,8 +2013,8 @@
     ],
     "paperclip#1": [
       "rulings-2-program-2.test.ts › Paperclip: Cloak's credit cannot pay the install cost when Paperclip is installed from the heap, so 3 credits and Cloak are not enough (ruling 1)",
-      "rulings-2-program-2.test.ts › Paperclip: its paid ability can be used when the boost leaves it below the barrier's strength; it gains the strength and breaks nothing (ruling 1; follow-up)",
-      "rulings-2-program-2.test.ts › Paperclip: installing it from the heap, the Runner is not offered Cloak's credit to pay the install cost (ruling 1; filed, area 15, CR 1.2.1: Cloak credit pays for the heap install)"
+      "rulings-2-program-2.test.ts › Paperclip: installing it from the heap, the install cost comes from the credit pool and Cloak's credit is not spent (ruling 1)",
+      "rulings-2-program-2.test.ts › Paperclip: its paid ability can be used when the boost leaves it below the barrier's strength; it gains the strength and breaks nothing (ruling 1; follow-up)"
     ],
     "parasite#1": [
       "rulings-2-program-2.test.ts › Parasite: on ice derezzed by Emergency Shutdown it still gets its virus counter, and the derezzed ice, which has no strength, is not trashed (ruling 1; filed, area 11, CR 3.4.4: ice derezzed with no strength is trashed)"
@@ -2979,6 +2979,7 @@
     "azmari-edtech-shaping-the-future#1",
     "backstitching#4",
     "bacterial-programming#1",
+    "bad-times#1",
     "bailiff#1",
     "bazaar#1",
     "ben-musashi#1",
@@ -3019,6 +3020,7 @@
     "femme-fatale#4",
     "film-critic#1",
     "financial-collapse#1",
+    "find-the-truth#1",
     "find-the-truth#2",
     "flame-out#1",
     "frantic-coding#1",

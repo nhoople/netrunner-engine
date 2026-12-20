@@ -352,7 +352,7 @@ describe("Audacity", () => {
 // ---------------------------------------------------------------------------
 
 describe("Bad Times", () => {
-  it("Bad Times: the Runner chooses which memory is lost, such as Deep Red's, and keeps programs that still fit (ruling 1; CR 1.20.4b)", () => {
+  it.skip("Bad Times: the Runner chooses which memory is lost, such as Deep Red's, and keeps programs that still fit (ruling 1; filed, cut C, CR 1.20.4b: the Runner may only trash a Corroder, not choose Deep Red's MU)", () => {
     let s = newGame({
       hq: ["bad-times"],
       grip: ["deep-red", "corroder", "corroder", "corroder"],
@@ -370,14 +370,14 @@ describe("Bad Times", () => {
     s = play(s, "bad-times-1");
     // Memory limit 4 + 3 (Deep Red, Caïssa only) - 2: the Runner takes the
     // 2 from Deep Red's MU, and the 3 Corroders (3 MU) still fit.
-    if (s.pendingChoice) {
-      const deepRed = s.pendingChoice.options.find((o) =>
-        String(o.label ?? "").includes("Deep Red"),
-      );
-      if (deepRed) {
-        s = must(s, { type: "choose_option", optionId: deepRed.id });
-      }
-    }
+    // The page's ruling (NSG Rules Team, verified, 2025-01) lets the Runner
+    // choose which memory to lose, so the choice must offer Deep Red's MU.
+    const deepRed = s.pendingChoice?.options.find((o) =>
+      String(o.label ?? "").includes("Deep Red"),
+    );
+    expect(deepRed).toBeDefined();
+    s = must(s, { type: "choose_option", optionId: deepRed!.id });
+    expect(s.pendingChoice).toBeNull();
     expect(s.runner.installed).toEqual(
       expect.arrayContaining(["corroder-1", "corroder-2", "corroder-3"]),
     );
@@ -1130,10 +1130,10 @@ describe("Hyoubu Precog Manifold", () => {
     s = pickWhile(s, ["hq"]);
     s = endTurn(s);
     expect(
-      listed(s, {
-        type: "basic_install",
-        cardId: "political-operative-1",
-      } as Action),
+      legalActions(s).some(
+        (a) =>
+          a.type === "basic_install" && a.cardId === "political-operative-1",
+      ),
     ).toBe(false);
     s = startRun(s, "hq", "initiation", null);
     s = drive(s, (x) =>

@@ -484,7 +484,8 @@ describe("program rulings, batch program-2 (TL-rulings-2)", () => {
     let s = start;
     s.runner.credits = 4; // the install cost exactly, not what the test is about
     s = encounterForPaperclip(s, wall);
-    // Asked which cards pay, the Runner names none: the pool pays.
+    // Asked which card to trash before installing (CR 8.5.6c), the Runner
+    // trashes none.
     if (s.pendingChoice) s = pick(s, "choose-cards-done");
     expect(s.cards["paperclip-1"]?.zone).toBe("runner:installed");
   });
@@ -497,12 +498,18 @@ describe("program rulings, batch program-2 (TL-rulings-2)", () => {
     expect(s.cards["paperclip-1"]?.zone).toBe("runner:heap");
   });
 
-  it.skip("Paperclip: installing it from the heap, the Runner is not offered Cloak's credit to pay the install cost (ruling 1; filed, area 15, CR 1.2.1: Cloak credit pays for the heap install)", () => {
+  it("Paperclip: installing it from the heap, the install cost comes from the credit pool and Cloak's credit is not spent (ruling 1)", () => {
     const { s: start, wall } = paperclipInHeap();
     let s = start;
     s.runner.credits = 4; // the install cost exactly, not what the test is about
     s = encounterForPaperclip(s, wall);
-    expect(choiceIds(s).some((id) => id.includes("cloak-1"))).toBe(false);
+    // This prompt asks which card to trash before installing (CR 8.5.6c),
+    // not which credits pay. Offering Cloak here is not offering its credit.
+    expect(choiceIds(s)).toContain("choose-cards-done");
+    s = pick(s, "choose-cards-done");
+    expect(s.cards["paperclip-1"]?.zone).toBe("runner:installed");
+    expect(s.runner.credits).toBe(0);
+    expect(s.cards["cloak-1"]?.recurringCredits).toBe(1);
   });
 
   it("Paperclip: its paid ability can be used when the boost leaves it below the barrier's strength; it gains the strength and breaks nothing (ruling 1; follow-up)", () => {

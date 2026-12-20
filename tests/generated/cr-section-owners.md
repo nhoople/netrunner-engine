@@ -34,7 +34,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | Section | Title | Owner | Split subrules | `src/` cites | Test cites | Test files |
 |---|---|---|---|---|---|---|
 | 1.1 | General | reference |  | 1 | 1 | 1 |
-| 1.2 | Golden Rules | reference |  | 267 | 777 | 197 |
+| 1.2 | Golden Rules | reference |  | 267 | 778 | 197 |
 | 1.3 | Symbols | reference |  | 0 | 1 | 1 |
 | 1.4 | Deck Construction | area 16 |  | 7 | 54 | 8 |
 | 1.5 | Extra Cards | area 16 |  | 38 | 63 | 15 |
@@ -52,7 +52,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 48 | 46 | 24 |
 | 1.18 | Advancing Cards | area 12 |  | 29 | 102 | 36 |
 | 1.19 | Trashing | area 1 |  | 134 | 96 | 54 |
-| 1.20 | Memory | area 6 |  | 1 | 39 | 10 |
+| 1.20 | Memory | area 6 |  | 1 | 40 | 10 |
 | 1.21 | Card Visibility | area 4 |  | 195 | 566 | 162 |
 | 2.1 | Name | reference |  | 1 | 0 | 0 |
 | 2.2 | Unique Symbol | reference |  | 0 | 0 | 0 |
@@ -102,7 +102,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.2 | Position | area 2 |  | 158 | 250 | 45 |
 | 6.3 | Initiation | area 14 |  | 20 | 28 | 9 |
 | 6.4 | Approach Ice | area 14 |  | 10 | 13 | 4 |
-| 6.5 | Encounter Ice | area 11 |  | 138 | 125 | 35 |
+| 6.5 | Encounter Ice | area 11 |  | 138 | 126 | 36 |
 | 6.6 | Movement | area 14 |  | 9 | 21 | 6 |
 | 6.7 | Success | area 14 |  | 72 | 103 | 36 |
 | 6.8 | Run Ends Phase | area 14 |  | 58 | 78 | 24 |
@@ -116,7 +116,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.2 | Card Movements | reference | 8.2.2 → fidelity | 14 | 49 | 22 |
 | 8.3 | Arranging and Rearranging Cards | area 2 |  | 30 | 72 | 17 |
 | 8.4 | Drawing Cards | area 13 |  | 51 | 36 | 14 |
-| 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 483 | 1548 | 218 |
+| 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 483 | 1551 | 219 |
 | 8.6 | Playing Events and Operations | area 11 |  | 105 | 111 | 32 |
 | 8.7 | Searching for Cards | area 13 |  | 224 | 405 | 59 |
 | 8.8 | Swapping Cards | area 3 |  | 97 | 174 | 33 |
@@ -131,7 +131,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.9 | Interrupts and Replacement Effects | fidelity |  | 219 | 213 | 49 |
 | 9.10 | Lingering Effects | standardization |  | 92 | 65 | 19 |
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 67 | 23 |
-| 9.12 | Other Rules and Terminology | standardization |  | 186 | 509 | 104 |
+| 9.12 | Other Rules and Terminology | standardization |  | 186 | 510 | 105 |
 | 10.1 | General | reference |  | 23 | 36 | 17 |
 | 10.2 | Information | area 4 |  | 386 | 1455 | 248 |
 | 10.3 | Checkpoints | fidelity |  | 268 | 278 | 66 |

@@ -196,9 +196,11 @@ function resolveFirst(s: GameState, cardId: string, title: string) {
 }
 
 describe("Raman Rai", () => {
-  // Follows the CR against the ruling, pending a decision. The 2021-09-13
-  // UFAQ ruling (Damon Stone; the coordinator's record calls it NSG-verified,
-  // the lookup marks it not verified) answers "Facedown". CR 8.8.4a: a card
+  // Follows the CR against the ruling, as decided for TL-rulings-2; the
+  // conflict is filed with both readings. The 2021-09-13 UFAQ ruling (Damon
+  // Stone; our data marks it not verified, its NetrunnerDB page marks it
+  // verified) answers "Facedown". A blind second reading
+  // (tests/second-reader/) gave the CR answer. CR 8.8.4a: a card
   // swapped into Archives enters facedown "unless it was visible to the
   // Runner at the time of the swap"; CR 1.21.6: a revealed card "remains
   // visible ... until the entire ability is finished resolving or the card

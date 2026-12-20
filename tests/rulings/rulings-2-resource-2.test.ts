@@ -1570,6 +1570,9 @@ describe("Liberated Chela", () => {
 });
 
 describe("The Black File", () => {
+  // This ruling is no longer on the card's page. The printed text gives the
+  // same answer: the Corp cannot win except by flatline, so only the Runner's
+  // 7 points end the game.
   it("The Black File: when both players have 7 or more agenda points while it is installed, the Runner wins (ruling 1)", () => {
     let s = newGame({
       hq: ["priority-requisition", "priority-requisition", "hostile-takeover"],

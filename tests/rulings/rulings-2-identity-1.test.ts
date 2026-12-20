@@ -769,11 +769,13 @@ describe("Jemison Astronautics: Sacrifice. Audacity. Success.", () => {
 });
 
 describe("Khan: Savvy Skiptracer", () => {
-  // Ruling 1 (UFAQ, verified) says ice trashed while encountered is passed
-  // and Khan triggers. CR 6.2.7c ends the encounter and moves the run to the
-  // Movement Phase, and CR 6.9.4a passes ice only "if the Runner's position
-  // corresponds to a piece of ice": a trashed ice is not passed. The newer
-  // Architects of Tomorrow ruling says the same. This tests the CR.
+  // Ruling 1 (2017 FAQ; our data marks it unverified, its NetrunnerDB page
+  // marks it verified) says ice trashed while encountered is passed and Khan
+  // triggers. CR 6.2.7c ends the encounter and moves the run to the Movement
+  // Phase, and CR 6.9.4a passes ice only "if the Runner's position
+  // corresponds to a piece of ice": a trashed ice is not passed. A blind
+  // second reading (tests/second-reader/) gave the CR answer, so this tests
+  // the CR, and the conflict is filed with both readings.
   it("Khan: an encountered ice that trashes itself is not passed, so his ability does not trigger (ruling 1; CR 6.9.4a)", () => {
     let s = newGame({
       runnerIdentity: "khan-savvy-skiptracer",
