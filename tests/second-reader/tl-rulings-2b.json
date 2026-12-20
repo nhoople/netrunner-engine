@@ -1,0 +1,637 @@
+{
+  "batch": "tl-rulings-2b",
+  "reader": { "model": "claude-fable-5-2" },
+  "sources": { "cr": "v26.03", "cards": "v1.148.9" },
+  "cases": [
+    {
+      "id": "tlr2-boomerang-1",
+      "confidence": "derived",
+      "rules": ["1.12.1", "1.12.2", "1.12.6", "9.10.3c", "6.1.4", "6.9.6c", "8.5.2", "1.8.3c"],
+      "cards": ["Boomerang", "Descent"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: The Catalyst: Convention Breaker (no game text). Corp turn 1: the Corp installs Descent from HQ as ice protecting Archives (unrezzed). Runner turn 1 (4 clicks, 5 credits): the Runner installs Boomerang and, as it is installed, chooses Descent as its ice.",
+      "steps": [
+        { "label": "run1", "do": "The Runner runs Archives. On approach the Corp rezzes Descent. The Runner declines any offer to bypass or break, and the run goes on until Descent's subroutine ends it." },
+        { "label": "credits", "do": "The Runner spends 2 clicks gaining 1 credit each and ends the turn." },
+        { "label": "corp-turn", "do": "At the start of the Corp's next turn the Corp uses Descent's turn-begin ability to add it to HQ. The Corp then installs Descent again as ice protecting Archives (unrezzed) and ends the turn." },
+        { "label": "run2", "do": "On the Runner's next turn the Runner runs Archives. On approach the Corp rezzes Descent, and the Runner declines any bypass offer, reaching the encounter with Descent." }
+      ],
+      "expect": [
+        { "at": "run1", "observe": "run.active", "equals": false, "why": "Descent's unbroken subroutine reads 'End the run.' CR 6.1.4: when an effect ends the run the game moves to step 6.9.6, the Run Ends Phase." },
+        { "at": "run1", "observe": "run.outcome", "equals": "unsuccessful", "why": "CR 6.9.6c: 'If the Success Phase was not reached during this run and the attacked server still exists, the run becomes unsuccessful.'" },
+        { "at": "run1", "observe": "installed(Boomerang)", "equals": true, "why": "Boomerang leaves play only as the trash cost of its own paid ability ('[trash]: Break up to 2 subroutines'), which the Runner did not use. It has no bypass ability." },
+        { "at": "corp-turn", "observe": "zone(Descent)", "equals": "ice:Archives", "why": "Descent (rezzed in run1, so active): 'When your turn begins, you may add this ice to HQ.' The Corp then installs it again protecting Archives." },
+        { "at": "corp-turn", "observe": "rezzed(Descent)", "equals": false, "why": "CR 8.5.2: 'Corp cards are installed facedown, unrezzed'. The reinstalled card is a new object (CR 1.12.1) and does not keep the rezzed status of the old one." },
+        { "at": "corp-turn", "observe": "chosen ice of Boomerang (not a README key: the installed ice, if any, that Boomerang's 'that ice' refers to)", "equals": "none", "why": "CR 1.12.1: 'When a card or counter moves from one zone to another, it becomes a new object.' CR 1.12.6: 'its previous object ceases to exist'. CR 1.12.2: 'Cards and counters have no memory of the objects they were in the past.' CR 9.10.3c (Femme Fatale example): the choice remembers 'the object', and that object went to HQ. The Descent now installed is a different object that Boomerang never chose. The 2020-03-20 Uprising ruling agrees as far as it goes: Boomerang keeps track 'as long as both Boomerang and the ice remain installed'." },
+        { "at": "run2", "observe": "Boomerang's break ability usable on Descent (not a README key)", "equals": false, "why": "Boomerang: 'Use this hardware only during encounters with that ice.' The chosen object no longer exists (CR 1.12.6), so no encounter is an encounter with 'that ice'; the reinstalled Descent is a new object (CR 1.12.1, 1.12.2)." },
+        { "at": "run2", "observe": "chosen ice of Boomerang (not a README key)", "equals": "none", "why": "Same as after corp-turn: CR 1.12.2, 1.12.6. Rezzing the new Descent does not make it the chosen object." }
+      ]
+    },
+    {
+      "id": "tlr2-cyberdelia-1",
+      "confidence": "stated",
+      "rules": ["6.5.7a", "6.5.7c", "9.12.2d", "6.9.3a", "6.9.3b", "10.8.4", "1.6.4", "1.11.2b"],
+      "cards": ["Cyberdelia", "Troll"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: The Catalyst: Convention Breaker (no game text, 0 link). Corp turn 1: Troll is installed from HQ as ice protecting HQ (unrezzed). Runner turn 1 (4 clicks, 5 credits): the Runner installs Cyberdelia, paying its install cost of 3.",
+      "steps": [
+        { "label": "run", "do": "The Runner runs HQ. On approach the Corp rezzes Troll. The encounter with Troll begins." },
+        { "label": "trace", "do": "Troll's encounter trace is resolved and the trace is successful. For Troll's result the Runner loses a click rather than ending the run." },
+        { "label": "break-step", "do": "The run goes on, with the Runner doing nothing, until the encounter with Troll is over (the paid ability window of step 6.9.3b passes)." }
+      ],
+      "expect": [
+        { "at": "run", "observe": "runner.credits", "equals": 2, "why": "5 starting credits (CR 1.6.4) minus Cyberdelia's install cost 3. Making a run costs no credits." },
+        { "at": "run", "observe": "runner.clicks", "equals": 2, "why": "4 clicks (CR 1.11.2b), 1 spent to install Cyberdelia and 1 to run." },
+        { "at": "trace", "observe": "run.active", "equals": true, "why": "Troll: 'If successful, the Runner must lose [click] or end the run.' The click was lost, so the run does not end." },
+        { "at": "trace", "observe": "runner.clicks", "equals": 1, "why": "2 clicks minus the 1 lost to Troll." },
+        { "at": "break-step", "observe": "subroutines on Troll (not a README key: count of subroutines)", "equals": 0, "why": "Troll's printed text has an encounter ability and no subroutine." },
+        { "at": "break-step", "observe": "Runner fully broke Troll (not a README key)", "equals": true, "why": "CR 6.5.7c: 'If an encountered piece of ice has no subroutines, the Runner fully breaks it when step 6.9.3b of the encounter begins.' CR 9.12.2d's example says the same of Troll." },
+        { "at": "break-step", "observe": "credits gained from Cyberdelia (not a README key)", "equals": 1, "why": "Cyberdelia: 'The first time each turn you fully break a piece of ice, gain 1[credit].' It asks that the Runner ('you') fully break the ice, which CR 6.5.7c says happens; 6.5.7c's 'No objects fully break the ice' only matters to abilities that ask which object did it. The 2017-12-29 ruling on Cyberdelia says yes for Troll if the run reaches the break step." },
+        { "at": "break-step", "observe": "runner.credits", "equals": 3, "why": "2 credits plus 1 from Cyberdelia." },
+        { "at": "break-step", "observe": "run.active", "equals": true, "why": "Nothing ended the run. After the encounter the run continues to the Movement Phase (CR 6.9.3e)." }
+      ]
+    },
+    {
+      "id": "tlr2-devil-charm-1",
+      "confidence": "derived",
+      "rules": ["9.2.8d", "9.6.5d", "1.1.3", "8.5.10", "6.2.7c", "1.13.13", "10.3.1g"],
+      "cards": ["Devil Charm", "Chisel", "Wall of Static"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: The Catalyst: Convention Breaker (no game text). Corp turn 1: Wall of Static is installed from HQ as ice protecting HQ (unrezzed). Runner turn 1: the Runner has 20 credits and installs Devil Charm, then installs Chisel hosted on Wall of Static (printed strength 3).",
+      "steps": [
+        { "label": "run", "do": "The Runner runs HQ. On approach the Corp rezzes Wall of Static and the encounter begins." },
+        { "label": "charm-first", "do": "Of the Runner's two 'whenever you encounter' abilities, the Runner triggers Devil Charm's first and uses it (removing Devil Charm from the game). Read before Chisel's ability resolves." },
+        { "label": "order", "do": "The Runner then triggers Chisel's ability and lets it resolve." }
+      ],
+      "expect": [
+        { "at": "run", "observe": "strength(Wall of Static)", "equals": 3, "why": "Printed strength 3. Chisel has no virus counters yet ('Host ice gets -1 strength for each hosted virus counter')." },
+        { "at": "charm-first", "observe": "strength(Wall of Static)", "equals": -3, "why": "Devil Charm: 'that ice gets -6 strength for the remainder of this run.' 3 - 6 = -3; CR 1.1.3: a value 'can be positive, negative, or zero'." },
+        { "at": "order", "observe": "zone(Wall of Static)", "equals": "archives", "why": "Chisel: 'Whenever you encounter host ice, if its strength is 0 or less, trash it.' CR 9.6.5d: a condition in the instructions is checked when they resolve, and the strength is then -3. CR 9.2.8d lets the Runner trigger their pending abilities 'in any order'. The 2020-03-20 Uprising ruling on Devil Charm says this order is allowed and that 'Chisel does not check the ice's strength until its ability resolves'." },
+        { "at": "order", "observe": "zone(Chisel)", "equals": "heap", "why": "CR 1.13.13: 'If a host card changes zones ... all objects hosted on that card ... are trashed during the next checkpoint.' (step 10.3.1g)." },
+        { "at": "order", "observe": "installed(Devil Charm)", "equals": false, "why": "Devil Charm: 'you may remove this hardware from the game.' Its zone is `removed`." },
+        { "at": "order", "observe": "run.active", "equals": true, "why": "CR 8.5.10: when encountered ice is uninstalled 'the approach or encounter ends ... The Runner passes the position the uninstalled ice had occupied, and the run continues.'" }
+      ]
+    },
+    {
+      "id": "tlr2-devil-charm-1-b",
+      "confidence": "inferred",
+      "rules": ["1.1.3", "3.9.5g", "1.16.11a", "1.16.1d", "1.16.2a", "8.6.5"],
+      "cards": ["Devil Charm", "Corroder", "Prey", "Ice Wall"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: The Catalyst: Convention Breaker (no game text). Corp turn 1: Ice Wall is installed from HQ as ice protecting HQ (unrezzed). Runner turn 1: the Runner has 20 credits, installs Devil Charm (cost 1) and Corroder (cost 2), which are the Runner's only installed cards, and has Prey in the grip.",
+      "steps": [
+        { "label": "run", "do": "The Runner plays Prey, running HQ. On approach the Corp rezzes Ice Wall (strength 1) and the encounter begins." },
+        { "label": "weaken", "do": "The Runner uses Devil Charm's ability on the ice being encountered." },
+        { "label": "break", "do": "The Runner breaks Ice Wall's subroutine with Corroder, paying what it costs, and the run goes on until the Runner passes Ice Wall." },
+        { "label": "prey", "do": "On passing Ice Wall the Runner takes the Prey option that trashes the ice (rather than declining), if the rules offer it, and answers any question that follows." }
+      ],
+      "expect": [
+        { "at": "weaken", "observe": "strength(Ice Wall)", "equals": -5, "why": "Ice Wall strength 1 (no advancement counters), Devil Charm gives -6 'for the remainder of this run'. CR 1.1.3 allows a negative value." },
+        { "at": "break", "observe": "Corroder could break the subroutine (not a README key)", "equals": true, "why": "CR 3.9.5g: an interface ability can be used when the icebreaker 'has strength greater than or equal to the strength of the encountered ice'. Corroder's 2 is greater than -5, and Ice Wall is a barrier." },
+        { "at": "break", "observe": "runner.credits", "equals": 16, "why": "20 - 1 (Devil Charm) - 2 (Corroder) - 0 (Prey) - 1 for Corroder's '1[credit]: Break 1 barrier subroutine'. No strength boost is needed, so the break cost 1 credit." },
+        { "at": "prey", "observe": "Prey offers to trash Ice Wall (not a README key)", "equals": true, "why": "Prey: 'Once during this run, when you pass a piece of ice, you may trash a number of your installed cards equal to the strength of that ice. If you do, trash that ice.' This is a nested cost (CR 1.16.11a: '[player] may [cost]. If [you/they] do, [instructions]'). Reading chosen: a cost of trashing -5 cards is a cost of 0 cards (CR 1.16.2a sets a cost value below 0 to 0; that rule is written for modified costs and is applied here by analogy), and CR 1.16.1d says 'A cost of 0 can still be paid by a player, even though no items are paid.' Reading rejected: a negative number of cards cannot be trashed, so the cost cannot be paid and Prey cannot trash the ice. The lookup data holds the question (Uprising release notes, 2020-03-20, on Devil Charm) but not its answer." },
+        { "at": "prey", "observe": "installed Runner cards Prey makes the Runner trash (not a README key)", "equals": 0, "why": "Same reading: the cost quantity is 0 cards (CR 1.16.2a by analogy, 1.16.1d)." },
+        { "at": "prey", "observe": "installed(Corroder)", "equals": true, "why": "No card is trashed for Prey. Corroder is then the Runner's only installed card: Devil Charm was removed from the game at 'weaken', and Prey is an event in the play area, not installed (CR 8.6.5)." },
+        { "at": "prey", "observe": "zone(Ice Wall)", "equals": "archives", "why": "Prey: 'If you do, trash that ice.' The 0 cost was paid (CR 1.16.1d)." }
+      ]
+    },
+    {
+      "id": "tlr2-e3-feedback-implants-2",
+      "confidence": "inferred",
+      "rules": ["9.6.4b", "9.12.2a", "9.6.8a", "9.6.9", "9.6.9a", "9.2.8d", "9.2.8e", "9.8.6"],
+      "cards": ["e3 Feedback Implants", "Heimdall 2.0"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: The Catalyst: Convention Breaker (no game text). Corp turn 1: Heimdall 2.0 is installed from HQ as ice protecting HQ (unrezzed); the Corp has 20 credits. Runner turn 1 (5 credits): the Runner installs e3 Feedback Implants (cost 2; 3 clicks left), then runs HQ (2 clicks left); the Corp rezzes Heimdall 2.0 on approach and the encounter begins.",
+      "steps": [
+        { "label": "break", "do": "The Runner uses Heimdall 2.0's 'Lose [click][click]: Break up to 2 subroutines on this ice' ability once, choosing its first two subroutines." },
+        { "label": "decline", "do": "The Runner declines the first opportunity to use e3 Feedback Implants that is offered, without passing on the other." }
+      ],
+      "expect": [
+        { "at": "break", "observe": "runner.clicks", "equals": 0, "why": "2 clicks left, both lost as the trigger cost of Heimdall 2.0's ability." },
+        { "at": "break", "observe": "pending instances of e3 Feedback Implants (not a README key)", "equals": 2, "why": "e3 Feedback Implants: 'Whenever you break a subroutine on a piece of ice, you may pay 1[credit] to break 1 subroutine on that ice.' Two subroutines were broken in one instruction. CR 9.6.4b: 'If the trigger condition of an ability is met more than once between consecutive checkpoints, multiple instances of that ability become pending in the next reaction window.' The 2017-04-09 ruling says it triggers once for each subroutine broken at the same time." },
+        { "at": "break", "observe": "options of each e3 instance (not a README key)", "equals": ["pay 1 credit to break Heimdall 2.0's third subroutine (End the run)", "decline"], "why": "The Runner has 3 credits (5 - 2), enough for the 1 credit. CR 9.8.6: 'Only unbroken subroutines can be chosen as targets', and only the third subroutine is unbroken. 'you may' lets the Runner decline (CR 9.6.9)." },
+        { "at": "decline", "observe": "a further e3 Feedback Implants opportunity is offered (not a README key)", "equals": true, "why": "CR 9.6.8a: once an instance is triggered 'Other pending instances of the ability are unaffected and can still be triggered later'. CR 9.2.8d: the player with priority may trigger pending abilities 'until they decide to pass'. Reading chosen: declining one opportunity uses up one instance only, so the second instance is still pending and is offered with the same options. Reading rejected: the decline is a pass of priority in the reaction window, which under CR 9.2.8e would make every optional pending instance lose its pending status, leaving no further offer." },
+        { "at": "decline", "observe": "pending instances of e3 Feedback Implants (not a README key)", "equals": 1, "why": "2 instances (CR 9.6.4b) minus the 1 declined (CR 9.6.8a)." }
+      ]
+    },
+    {
+      "id": "tlr2-keiko-1",
+      "confidence": "stated",
+      "rules": ["8.5.16d", "8.5.16e", "8.5.16f", "9.6.5b", "1.16.3", "9.3.2b"],
+      "cards": ["Keiko", "Paladin Poemu"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: The Catalyst: Convention Breaker (no game text). Runner turn 1: the Runner (5 credits) installs Paladin Poemu, then ends the turn gaining credits with the other clicks. The Corp takes a turn doing nothing that matters. The Runner's next turn begins: as it begins 1 credit is placed on Paladin Poemu. The Runner's pool is then set to exactly 2 credits and Keiko is in the grip. The Runner has installed no companion and spent no companion credits this turn.",
+      "steps": [
+        { "label": "start", "do": "No move. Read the position as set up, before the install." },
+        { "label": "install", "do": "The Runner installs Keiko (install cost 3), paying with the 2 credits in the pool and the 1 credit hosted on Paladin Poemu, answering any question about how to pay." }
+      ],
+      "expect": [
+        { "at": "start", "observe": "runner.credits", "equals": 2, "why": "Given by the position." },
+        { "at": "start", "observe": "counters(Paladin Poemu,credit)", "equals": 1, "why": "Paladin Poemu: 'When your turn begins ... place 1[credit] on this resource.'" },
+        { "at": "install", "observe": "installed(Keiko)", "equals": true, "why": "The cost of 3 is paid in full: Paladin Poemu's 'You can spend hosted credits to install non-connection cards' covers Keiko, a console companion that is not a connection." },
+        { "at": "install", "observe": "runner.credits", "equals": 0, "why": "2 credits spent on the install; nothing is gained from Keiko (next entries)." },
+        { "at": "install", "observe": "counters(Paladin Poemu,credit)", "equals": 0, "why": "Its 1 hosted credit was spent on the install cost." },
+        { "at": "install", "observe": "Keiko's ability became pending for this install (not a README key)", "equals": false, "why": "Keiko: 'The first time each turn you install a companion card or spend credits from an installed companion card, gain 1[credit].' The cost, with Paladin Poemu's credit, is paid at CR 8.5.16d; Keiko becomes active only at 8.5.16e. CR 9.6.5b: an ability 'can only recognize its trigger condition occurring if the ability is active at the time' it is processed. The first qualifying event of the turn was the spend, before Keiko was active; the install that completes at 8.5.16f is the second. The 2020-03-20 Uprising ruling on Paladin Poemu answers 'No' in these words." },
+        { "at": "install", "observe": "credits gained from Keiko (not a README key)", "equals": 0, "why": "Same ruling and CR 9.6.5b: 'it cannot be triggered'." }
+      ]
+    },
+    {
+      "id": "tlr2-lucky-charm-1",
+      "confidence": "stated",
+      "rules": ["9.11.4g", "9.12.3d", "9.9.1b", "9.9.5"],
+      "cards": ["Lucky Charm", "Data Raven"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: The Catalyst: Convention Breaker (no game text). Corp turn 1: Data Raven is installed from HQ as ice protecting R&D (unrezzed). The Corp has 22 credits. Runner turn 1 (4 clicks, 5 credits): the Runner installs Lucky Charm, runs HQ (no ice) and the run succeeds, the Runner accessing what is offered. Then the Runner runs R&D; on approach the Corp rezzes Data Raven and the encounter with it begins.",
+      "steps": [
+        { "label": "choose", "do": "Data Raven's encounter ability makes the Runner choose, and the Runner chooses to end the run rather than take 1 tag." },
+        { "label": "charm", "do": "If Lucky Charm may be used now, the Runner uses it. The run then goes on until the encounter with Data Raven is over." }
+      ],
+      "expect": [
+        { "at": "choose", "observe": "Lucky Charm is offered to the Runner (not a README key)", "equals": true, "why": "CR 9.11.4g (Data Raven example): 'Making this choice ends the first instruction, and the option the Runner chooses will become imminent after a checkpoint.' CR 9.12.3d: 'Once an effect has been chosen, the player can apply interrupts to modify, prevent, or replace that effect as normal.' Lucky Charm: '[interrupt] -> Remove this hardware from the game: Prevent a Corp card ability from ending the run. Use this ability only if you made a successful run on HQ this turn.' The HQ run this turn was successful." },
+        { "at": "choose", "observe": "runner.tags", "equals": 0, "why": "The Runner chose 'end the run', not 'take 1 tag'." },
+        { "at": "charm", "observe": "run.active", "equals": true, "why": "Lucky Charm prevents Data Raven's ability from ending the run (CR 9.9.5: 'To prevent or avoid an effect is to stop that effect from happening'). The 2019-04-27 ruling on Lucky Charm says the Runner can do this against Data Raven without taking the tag." },
+        { "at": "charm", "observe": "runner.tags", "equals": 0, "why": "CR 9.12.3d: the choice was already made, so preventing the chosen effect does not bring back the other option. Data Raven's subroutine only places a power counter on a successful trace." },
+        { "at": "charm", "observe": "installed(Lucky Charm)", "equals": false, "why": "Its cost is 'Remove this hardware from the game'. Its zone is `removed`." }
+      ]
+    },
+    {
+      "id": "tlr2-lucky-charm-1-b",
+      "confidence": "derived",
+      "rules": ["1.16.11b", "9.11.4f", "9.11.3", "9.9.1b", "6.9.3c"],
+      "cards": ["Lucky Charm", "Fairchild"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: The Catalyst: Convention Breaker (no game text). Corp turn 1: Fairchild is installed from HQ as ice protecting R&D (unrezzed). The Corp has 22 credits. Runner turn 1 (4 clicks, 5 credits): the Runner installs Lucky Charm (cost 1), runs HQ (no ice) and the run succeeds, the Runner accessing what is offered. Then the Runner runs R&D; on approach the Corp rezzes Fairchild and the encounter with it begins.",
+      "steps": [
+        { "label": "pass", "do": "The Runner breaks nothing and passes priority, so Fairchild's first subroutine ('End the run unless the Runner pays 4[credit]') starts to resolve." },
+        { "label": "decline", "do": "The Runner declines to pay the 4 credits." }
+      ],
+      "expect": [
+        { "at": "decline", "observe": "Lucky Charm is offered to the Runner (not a README key)", "equals": true, "why": "CR 1.16.11b: 'End the run unless the Runner pays' is a nested cost; if it is not paid 'that instruction is resolved'. CR 9.11.4f: 'the choice of whether or not to pay that cost ends an instruction ... that part of the ability becomes the next instruction.' CR 9.11.3: the next instruction 'becomes imminent, allowing interrupts relevant to that instruction to resolve in an interrupt window'. Lucky Charm's interrupt prevents 'a Corp card ability from ending the run', and the Runner made a successful run on HQ this turn." },
+        { "at": "decline", "observe": "moment Lucky Charm may be used (not a README key)", "equals": "in the interrupt window while Fairchild's 'End the run' is imminent, after the Runner has declined to pay, and not before that choice", "why": "CR 9.11.4f and 9.11.3 as above: 'End the run' is not imminent until the Runner has chosen not to pay." },
+        { "at": "decline", "observe": "run.active", "equals": true, "why": "'End the run' is imminent but has not resolved while the interrupt window is open (CR 9.11.3)." },
+        { "at": "decline", "observe": "runner.credits", "equals": 4, "why": "5 - 1 for Lucky Charm; the Runner did not pay Fairchild's 4 credits." }
+      ]
+    },
+    {
+      "id": "tlr2-supercorridor-1",
+      "confidence": "stated",
+      "rules": ["5.7.2d", "5.1.4b", "9.2.8d", "9.6.5d", "10.8.3", "10.8.4"],
+      "cards": ["Supercorridor", "Citadel Sanctuary"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: The Catalyst: Convention Breaker (no game text, 0 link). Runner turn 1: the Runner has 20 credits, installs Supercorridor and Citadel Sanctuary (2 clicks), and is given 1 tag. Then the pools are set so the Runner has 5 credits and the Corp has 6 credits. The Runner has 2 clicks left.",
+      "steps": [
+        { "label": "draws", "do": "The Runner spends the 2 remaining clicks drawing 1 card each and ends the turn. Read before the turn formally ends." },
+        { "label": "trace", "do": "The Runner triggers Citadel Sanctuary's ability before Supercorridor's. The Corp spends 1 credit to boost the trace. The Runner spends 0 credits on link." },
+        { "label": "gain", "do": "Supercorridor's ability then resolves; if it offers the Runner 2 credits, the Runner takes them." }
+      ],
+      "expect": [
+        { "at": "draws", "observe": "runner.credits", "equals": 5, "why": "Set by the position; drawing costs no credits." },
+        { "at": "draws", "observe": "corp.credits", "equals": 6, "why": "Set by the position." },
+        { "at": "trace", "observe": "corp.credits", "equals": 5, "why": "6 minus the 1 credit spent to boost the trace." },
+        { "at": "trace", "observe": "trace successful (not a README key)", "equals": true, "why": "Citadel Sanctuary: 'the Corp must trace[1]'. Trace strength 1 + 1 = 2, link strength 0 (CR 10.8.3). CR 10.8.4: 'If the trace strength exceeds the link strength, the trace attempt is successful'." },
+        { "at": "trace", "observe": "runner.tags", "equals": 1, "why": "Citadel Sanctuary removes a tag only 'If unsuccessful'." },
+        { "at": "gain", "observe": "moment the credits are compared for Supercorridor (not a README key)", "equals": "when Supercorridor's ability resolves, after Citadel Sanctuary's trace", "why": "Supercorridor: 'When your turn ends, if you and the Corp have the same number of credits, you may gain 2[credit].' CR 9.6.5d: a condition in the instructions 'only needs to be met when the relevant instructions resolve' (Underworld Contact example). CR 5.1.4b: 'The end of the turn and the end of the discard phase are the same', so both abilities are pending together and CR 9.2.8d lets the Runner pick the order. The 2019-04-27 ruling on Supercorridor says the credits are checked when the ability resolves and that Citadel Sanctuary can make it pay out." },
+        { "at": "gain", "observe": "credits equal at that moment (not a README key)", "equals": true, "why": "Runner 5, Corp 5 after the boost." },
+        { "at": "gain", "observe": "runner.credits", "equals": 7, "why": "5 + 2 from Supercorridor." },
+        { "at": "gain", "observe": "corp.credits", "equals": 5, "why": "Unchanged since the trace." }
+      ]
+    },
+    {
+      "id": "tlr2-plain-prey",
+      "confidence": "derived",
+      "rules": ["1.16.11a", "8.6.5", "3.7.1", "6.9.4a"],
+      "cards": ["Prey", "Ice Wall", "Corroder"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: The Catalyst: Convention Breaker (no game text). Corp turn 1: Ice Wall is installed from HQ as ice protecting HQ (unrezzed). Archives is empty. Runner turn 1: the Runner has 20 credits, installs Corroder (the Runner's only installed card) and has Prey in the grip. The heap is empty.",
+      "steps": [
+        { "label": "run", "do": "The Runner plays Prey, running HQ. On approach the Corp rezzes Ice Wall (strength 1) and the encounter begins." },
+        { "label": "break", "do": "The Runner breaks Ice Wall's subroutine with Corroder, and the run goes on until the Runner passes Ice Wall." },
+        { "label": "prey", "do": "On passing, the Runner takes the Prey option that trashes the ice, and answers each follow-up question by trashing Corroder. Read as soon as Prey's ability has resolved, with the run still in progress." }
+      ],
+      "expect": [
+        { "at": "break", "observe": "strength(Ice Wall)", "equals": 1, "why": "Printed strength 1; 'It gets +1 strength for each hosted advancement counter' and there are none." },
+        { "at": "prey", "observe": "Prey is offered when passing Ice Wall (not a README key)", "equals": true, "why": "Prey: 'Once during this run, when you pass a piece of ice, you may trash a number of your installed cards equal to the strength of that ice.' The Runner has 1 installed card and the strength is 1, so the nested cost (CR 1.16.11a) can be paid." },
+        { "at": "prey", "observe": "installed Runner cards that must be trashed (not a README key)", "equals": 1, "why": "'a number of your installed cards equal to the strength of that ice': strength 1." },
+        { "at": "prey", "observe": "zone(Ice Wall)", "equals": "archives", "why": "Prey: 'If you do, trash that ice.'" },
+        { "at": "prey", "observe": "corp.archives", "equals": 1, "why": "Archives was empty; Ice Wall is its only card." },
+        { "at": "prey", "observe": "zone(Corroder)", "equals": "heap", "why": "Trashed to pay Prey's nested cost." },
+        { "at": "prey", "observe": "runner.heap", "equals": 1, "why": "Corroder only, while the run is in progress. CR 8.6.5: an event that initiates a run 'remains active in the play area for the duration of that timing structure', so Prey is not in the heap yet. It is trashed when the run is complete (CR 3.7.1), which makes the heap 2 after the run." }
+      ]
+    },
+    {
+      "id": "tlr2-plain-gpi-net-tap",
+      "confidence": "derived",
+      "rules": ["6.9.2a", "1.21.3", "1.21.3a", "1.21.4", "6.1.5", "6.1.4", "6.9.6c"],
+      "cards": ["GPI Net Tap", "Ice Wall"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: The Catalyst: Convention Breaker (no game text). Corp turn 1: Ice Wall is installed from HQ as ice protecting HQ, left unrezzed. Runner turn 1: the Runner installs GPI Net Tap (1 click spent).",
+      "steps": [
+        { "label": "run", "do": "The Runner runs HQ. The Corp does not rez Ice Wall. The run goes on to the approach to Ice Wall until a choice opens." },
+        { "label": "expose", "do": "The Runner uses GPI Net Tap to expose Ice Wall." },
+        { "label": "jack", "do": "Right after the expose, the Runner tries to use GPI Net Tap's other option, trashing it to jack out." }
+      ],
+      "expect": [
+        { "at": "expose", "observe": "Ice Wall is shown to the Runner by the expose (not a README key)", "equals": true, "why": "GPI Net Tap: 'Whenever you approach a piece of ice, you may expose it.' (met at CR 6.9.2a). CR 1.21.4: 'To expose a card is to reveal it, except that only installed, unrezzed cards can be exposed.' CR 1.21.3: to reveal is 'to show its front face to all players, then return it to its previous state'." },
+        { "at": "expose", "observe": "rezzed(Ice Wall)", "equals": false, "why": "CR 1.21.3a: 'Revealing a facedown card does not count as turning it faceup.' The Corp did not rez it." },
+        { "at": "jack", "observe": "legal(jack)", "equals": true, "why": "GPI Net Tap: 'You may then trash GPI Net Tap to jack out.' The second sentence follows the expose in the same resolution. The 2017-04-12 ruling says the two effects are separate and 'then' only orders them." },
+        { "at": "jack", "observe": "run.active", "equals": false, "why": "CR 6.1.5: 'Jacking out follows the usual process for ending the run as described in section 6.1.4'." },
+        { "at": "jack", "observe": "run.outcome", "equals": "unsuccessful", "why": "CR 6.9.6c: the Success Phase was not reached and HQ still exists." },
+        { "at": "jack", "observe": "zone(GPI Net Tap)", "equals": "heap", "why": "It was trashed to jack out." }
+      ]
+    },
+    {
+      "id": "tlr2-plain-lucky-charm",
+      "confidence": "derived",
+      "rules": ["6.9.3c", "9.11.3", "9.9.1b", "9.9.5"],
+      "cards": ["Lucky Charm", "Ice Wall"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: The Catalyst: Convention Breaker (no game text). Corp turn 1: Ice Wall is installed from HQ as ice protecting R&D (unrezzed). The Corp has 22 credits. Runner turn 1 (4 clicks, 5 credits): the Runner installs Lucky Charm, runs HQ (no ice) and the run succeeds, the Runner accessing what is offered. Then the Runner runs R&D; on approach the Corp rezzes Ice Wall and the encounter begins.",
+      "steps": [
+        { "label": "encounter", "do": "The Runner breaks nothing. The run goes on until Ice Wall's 'End the run' subroutine is about to resolve." },
+        { "label": "charm", "do": "The Runner tries to use Lucky Charm at that point." }
+      ],
+      "expect": [
+        { "at": "encounter", "observe": "Lucky Charm is offered to the Runner (not a README key)", "equals": true, "why": "Lucky Charm: '[interrupt] -> Remove this hardware from the game: Prevent a Corp card ability from ending the run. Use this ability only if you made a successful run on HQ this turn.' Ice Wall's subroutine is a Corp card ability about to end the run (CR 6.9.3c; imminent per CR 9.11.3), and the HQ run this turn was successful." },
+        { "at": "charm", "observe": "legal(charm)", "equals": true, "why": "Same printed sentence: both its restriction and its timing are met." },
+        { "at": "charm", "observe": "run.active", "equals": true, "why": "CR 9.9.5: 'To prevent or avoid an effect is to stop that effect from happening.' The subroutine does not end the run." },
+        { "at": "charm", "observe": "zone(Lucky Charm)", "equals": "removed", "why": "Cost: 'Remove this hardware from the game'. It is no longer installed." }
+      ]
+    },
+    {
+      "id": "tlr2-plain-citadel-sanctuary",
+      "confidence": "derived",
+      "rules": ["5.7.2d", "5.1.4b", "5.1.4c"],
+      "cards": ["Citadel Sanctuary"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: The Catalyst: Convention Breaker (no game text). Runner turn 1 (4 clicks): the Runner installs Citadel Sanctuary and is given 1 tag. The Runner has 3 clicks left.",
+      "steps": [
+        { "label": "end", "do": "The Runner uses the remaining clicks to gain credits and ends the turn, passing each window and discarding to hand size if asked, until the end of the discard phase. Read as Citadel Sanctuary's ability starts, before the trace is resolved." }
+      ],
+      "expect": [
+        { "at": "end", "observe": "the Corp is given a trace[1] (not a README key)", "equals": true, "why": "Citadel Sanctuary: 'When your discard phase ends while you are tagged, the Corp must trace[1].' CR 5.7.2d: 'The Runner's turn formally ends. Conditions related to the turn or discard phase ending are met.' The Runner has 1 tag." },
+        { "at": "end", "observe": "runner.tags", "equals": 1, "why": "Nothing has removed the tag; Citadel Sanctuary removes it only if the trace is unsuccessful, and the trace is not resolved yet." },
+        { "at": "end", "observe": "active player (not a README key: whose turn it is)", "equals": "runner", "why": "CR 5.1.4c: 'The player whose turn timing structure is in progress is still the active player ... even though their turn ... has already formally ended.' Play proceeds to the Corp's turn only at CR 5.7.2e." }
+      ]
+    },
+    {
+      "id": "tlr2-plain-brain-chip",
+      "confidence": "derived",
+      "rules": ["5.5.3a", "5.5.4b", "5.7.2a", "1.20.2"],
+      "cards": ["Brain Chip", "Hostile Takeover", "Sure Gamble", "Marjanah"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: The Catalyst: Convention Breaker (no game text). Corp turn 1: R&D has Hostile Takeover on top (after the Corp's draw). Runner turn 1 (4 clicks): the Runner's grip is Brain Chip, 5 Sure Gamble and Marjanah (7 cards). The Runner installs Brain Chip, leaving 6 cards in the grip.",
+      "steps": [
+        { "label": "run", "do": "The Runner runs R&D, accesses Hostile Takeover and steals it." },
+        { "label": "end", "do": "The Runner uses the 2 remaining clicks gaining credits and ends the turn, going through the discard step." }
+      ],
+      "expect": [
+        { "at": "run", "observe": "runner.score", "equals": 1, "why": "Hostile Takeover is worth 1 agenda point." },
+        { "at": "run", "observe": "runner.grip", "equals": 6, "why": "Stealing an agenda does not change the grip." },
+        { "at": "run", "observe": "runner.memoryLimit", "equals": 5, "why": "Brain Chip: '+X[mu] ... X is equal to the number of agenda points you have.' CR 1.20.2: starting memory limit 4 MU, and '+N[mu]' increases it. 4 + 1." },
+        { "at": "end", "observe": "Runner's maximum hand size (not a README key)", "equals": 6, "why": "CR 5.5.3a: 'Players begin the game with a maximum hand size of five cards.' Brain Chip: 'Your maximum hand size is increased by X', X = 1." },
+        { "at": "end", "observe": "cards the Runner must discard (not a README key)", "equals": 0, "why": "CR 5.5.4b: 'If the number of cards in the active player's hand is less than or equal to their maximum hand size, nothing else happens in this step.' 6 is not more than 6." },
+        { "at": "end", "observe": "runner.grip", "equals": 6, "why": "No discard (CR 5.5.4b); gaining credits does not change the grip." }
+      ]
+    },
+    {
+      "id": "tlr2-plain-self-modifying-code",
+      "confidence": "derived",
+      "rules": ["1.13.2", "1.13.6a", "8.5.16b", "9.5.1"],
+      "cards": ["Self-modifying Code", "Flame-out", "Corroder"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: The Catalyst: Convention Breaker (no game text). Runner turn 1 (4 clicks): the Runner has 10 credits; the grip has Flame-out and Self-modifying Code; the stack's top card is Corroder. The Runner installs Flame-out (cost 2), then installs Self-modifying Code (cost 0) hosted on Flame-out.",
+      "steps": [
+        { "label": "start", "do": "No move. Read the position right after the two installs." },
+        { "label": "passive", "do": "The Runner ends the turn gaining 1 credit with each of the 2 remaining clicks. The Corp takes a turn doing nothing that matters. The Runner's next turn begins." }
+      ],
+      "expect": [
+        { "at": "start", "observe": "zone(Self-modifying Code)", "equals": "hosted:Flame-out", "why": "Flame-out: 'Flame-out can host a single program.' CR 8.5.16b: the install destination, 'including any host relationships', is declared during the install (CR 1.13.6a)." },
+        { "at": "passive", "observe": "runner.credits", "equals": 10, "why": "10 - 2 (Flame-out) - 0 (Self-modifying Code) + 2 gained with the last 2 clicks." },
+        { "at": "passive", "observe": "Self-modifying Code's paid ability is available to the Runner (not a README key)", "equals": true, "why": "'2[credit], [trash]: Search your stack for 1 program. Install it.' is a paid ability on an installed, active card (CR 9.5.1: triggered 'at-will, during appropriate priority windows'). Being hosted does not switch it off, and the Runner has more than 2 credits." },
+        { "at": "passive", "observe": "installed(Self-modifying Code)", "equals": true, "why": "Flame-out trashes the hosted program only 'When a turn ends in which you used credits on Flame-out', and none were used." },
+        { "at": "passive", "observe": "counters(Flame-out,credit)", "equals": 9, "why": "'When you install Flame-out, place 9[credit] on it.' None were spent." }
+      ]
+    },
+    {
+      "id": "tlr2-gold-farmer-1",
+      "confidence": "stated",
+      "rules": ["9.6.4b", "9.12.2a", "9.6.5a", "3.9.5g", "1.10.3b"],
+      "cards": ["Gold Farmer", "Paperclip"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: The Catalyst: Convention Breaker (no game text). Corp turn 1: Gold Farmer is installed from HQ as ice protecting HQ (unrezzed). Runner turn 1: the Runner installs Paperclip. The Runner then has exactly 10 credits.",
+      "steps": [
+        { "label": "run", "do": "The Runner runs HQ. On approach the Corp rezzes Gold Farmer and the encounter begins." },
+        { "label": "break", "do": "The Runner uses Paperclip's ability once with X = 2, breaking both of Gold Farmer's subroutines with this one use. Read after the reaction window that follows the break has closed." },
+        { "label": "end", "do": "The run goes on until the encounter with Gold Farmer is over." }
+      ],
+      "expect": [
+        { "at": "run", "observe": "runner.credits", "equals": 10, "why": "Set by the position; running and the Corp's rez cost the Runner nothing." },
+        { "at": "break", "observe": "both of Gold Farmer's subroutines are broken (not a README key)", "equals": true, "why": "Paperclip: 'X[credit]: +X strength. Then, if this program can interface with the barrier you are encountering, break up to X subroutines.' Strength 1 + 2 = 3, at least Gold Farmer's 1 (CR 3.9.5g), and X = 2 subroutines." },
+        { "at": "break", "observe": "runner.credits", "equals": 6, "why": "10 - 2 paid for X = 8, then Gold Farmer: 'Whenever the Runner breaks a printed subroutine on this ice, they lose 1[credit].' Two subroutines broken in one instruction make 2 instances (CR 9.6.4b; CR 9.12.2a's Hostile Infrastructure example), resolved in the reaction window before play goes on (CR 9.6.5a): 8 - 2. The 2020-04-14 ruling on Gold Farmer says the Runner loses 2 credits. Read before that window, the value is 8." },
+        { "at": "end", "observe": "runner.credits", "equals": 6, "why": "Nothing else changes the pool before the encounter ends." },
+        { "at": "end", "observe": "times Gold Farmer's ability resolved (not a README key)", "equals": 2, "why": "CR 9.6.4b: one instance for each subroutine broken." },
+        { "at": "end", "observe": "credits the Runner lost to Gold Farmer (not a README key)", "equals": 2, "why": "2 instances of 'they lose 1[credit]'." }
+      ]
+    },
+    {
+      "id": "tlr2-gemini-1",
+      "confidence": "stated",
+      "rules": ["10.8.5", "10.8.4", "10.8.3", "10.7.1", "10.4.2a", "1.7.2b"],
+      "cards": ["Gemini", "Access to Globalsec", "Reflection", "Sunny Lebeau: Security Specialist"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: Sunny Lebeau: Security Specialist (2 base link). Corp turn 1: Gemini is installed from HQ as ice protecting HQ (unrezzed); the Corp has 10 credits at that point. Runner turn 1: the Runner has 10 credits and installs 2 Access to Globalsec (+1 link each) and Reflection (+1 link); the Runner's grip then holds only 1 card, the default program.",
+      "steps": [
+        { "label": "run", "do": "The Runner runs HQ. On approach the Corp rezzes Gemini and the encounter begins." },
+        { "label": "boost", "do": "The Runner breaks nothing. When Gemini's subroutine starts its trace (base strength 2), the Corp spends 3 credits to raise it. The Runner spends nothing on link." },
+        { "label": "end", "do": "The run goes on, with the Runner doing nothing, until the encounter is over." }
+      ],
+      "expect": [
+        { "at": "run", "observe": "runner.grip", "equals": 1, "why": "Given by the position." },
+        { "at": "boost", "observe": "trace strength (not a README key)", "equals": 5, "why": "Gemini: 'Trace[2]'; the Corp adds 3 credits. 2 + 3." },
+        { "at": "boost", "observe": "Runner's link strength (not a README key)", "equals": 5, "why": "CR 10.8.3: 'The Runner's link strength is equal to their link value plus the number of' credits spent. Link value 2 (Sunny Lebeau) + 1 + 1 (Access to Globalsec) + 1 (Reflection) = 5, plus 0 spent." },
+        { "at": "end", "observe": "trace successful (not a README key)", "equals": false, "why": "CR 10.8.4: 'If the link strength is equal to or greater than the trace strength, then the trace attempt is unsuccessful'. 5 against 5." },
+        { "at": "end", "observe": "separate net damage instances dealt (not a README key)", "equals": 1, "why": "Gemini: 'If successful, do 1 net damage. If your trace strength is 5 or greater, do 1 net damage.' CR 10.8.5's example: the second is 'When the trace is determined to be successful or unsuccessful, if your trace strength is 5 or greater, do 1 net damage.' The first does not apply to an unsuccessful trace; the second does at strength 5. The ruling on Gemini says the second damage is dealt even if the trace is unsuccessful." },
+        { "at": "end", "observe": "runner.grip", "equals": 0, "why": "CR 10.4.2a: 1 net damage trashes 1 random card from the grip of 1." },
+        { "at": "end", "observe": "Runner is flatlined (not a README key)", "equals": false, "why": "CR 1.7.2b: 'The Runner is flatlined immediately if they suffer more damage than they have cards in their grip.' 1 damage against 1 card is not more." }
+      ]
+    },
+    {
+      "id": "tlr2-engram-flush-1",
+      "confidence": "stated",
+      "rules": ["6.9.3a", "6.9.3b", "9.10.1", "1.21.3"],
+      "cards": ["Engram Flush", "Marcus Batty", "Sure Gamble", "Marjanah"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: The Catalyst: Convention Breaker (no game text). Corp turn 1: the Corp has 10 credits when it installs Engram Flush as ice protecting HQ and Marcus Batty in the root of HQ (both unrezzed). Runner turn 1: the Runner's grip holds Sure Gamble (an event) and Marjanah (a program). The heap is empty.",
+      "steps": [
+        { "label": "run", "do": "The Runner runs HQ. As the run begins the Corp rezzes Marcus Batty. On approach to Engram Flush the Corp rezzes it and the encounter begins." },
+        { "label": "type", "do": "Engram Flush's encounter ability makes the Corp choose a card type. The Corp chooses event." },
+        { "label": "batty", "do": "During the encounter the Corp uses Marcus Batty's ability. In its psi game the Runner spends 0 credits and the Corp spends 1. The Corp resolves one of Engram Flush's subroutines, and takes any offer to trash a revealed card (Sure Gamble)." }
+      ],
+      "expect": [
+        { "at": "type", "observe": "card type chosen for Engram Flush (not a README key)", "equals": "event", "why": "Engram Flush: 'When the Runner encounters this ice, choose a card type.'" },
+        { "at": "batty", "observe": "the Corp is offered to trash a revealed card of the chosen type (not a README key)", "equals": true, "why": "Marcus Batty: 'If you and the Runner spent a different number of credits, resolve 1 subroutine on a rezzed piece of ice protecting this server.' 1 and 0 differ. Engram Flush: 'For the remainder of the encounter, whenever you reveal the grip with a subroutine on this ice, you may trash 1 revealed card of the chosen type.' The 2020-04-10 Uprising ruling: with an encounter in progress and a type chosen 'the Corp can trash a card of the chosen type, regardless of whether the subroutine is resolving due to the normal progression of a run or because of a card ability'." },
+        { "at": "batty", "observe": "cards revealed (not a README key)", "equals": ["Sure Gamble", "Marjanah"], "why": "The subroutine is 'Reveal the grip.': the whole grip (CR 1.21.3), in no set order." },
+        { "at": "batty", "observe": "cards the Corp may choose to trash (not a README key)", "equals": ["Sure Gamble"], "why": "'1 revealed card of the chosen type': Sure Gamble is the only event; Marjanah is a program." },
+        { "at": "batty", "observe": "runner.heap", "equals": 1, "why": "Sure Gamble is trashed from the grip to the empty heap." },
+        { "at": "batty", "observe": "runner.grip", "equals": 1, "why": "Marjanah is left." },
+        { "at": "batty", "observe": "zone(Marcus Batty)", "equals": "archives", "why": "Its ability's cost is '[trash]'." }
+      ]
+    },
+    {
+      "id": "tlr2-gold-farmer-1-b",
+      "confidence": "derived",
+      "rules": ["9.6.5a", "9.2.8b", "9.2.8c", "9.2.8d", "9.6.9", "9.6.10", "6.5.7a", "8.5.10"],
+      "cards": ["Gold Farmer", "Corroder", "Hippo"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: The Catalyst: Convention Breaker (no game text). Corp turn 1: Gold Farmer is installed from HQ as ice protecting HQ (unrezzed), the only ice there; the Corp has 10 credits. Runner turn 1: the Runner has 15 credits and installs Corroder (cost 2) and Hippo (cost 2).",
+      "steps": [
+        { "label": "run", "do": "The Runner runs HQ. On approach the Corp rezzes Gold Farmer and the encounter begins." },
+        { "label": "breaks", "do": "The Runner breaks Gold Farmer's first subroutine with Corroder and then, as the next thing the Runner does, its second subroutine with Corroder, paying 1 credit each time. Read once the second break has resolved and the next choice is open." },
+        { "label": "order", "do": "The Runner uses Hippo now, before anything else resolves, removing it from the game to trash Gold Farmer. Then the encounter is over." }
+      ],
+      "expect": [
+        { "at": "run", "observe": "runner.credits", "equals": 11, "why": "15 - 2 - 2." },
+        { "at": "breaks", "observe": "runner.credits", "equals": 8, "why": "11 - 1 (first break) - 1 (Gold Farmer: 'Whenever the Runner breaks a printed subroutine on this ice, they lose 1[credit]') - 1 (second break). CR 9.6.5a: the reaction window opened by the first break 'is fully resolved and closed before the game proceeds', so the first loss happens before the Runner can break again. The instance from the second break is still pending." },
+        { "at": "breaks", "observe": "a choice is open (not a README key)", "equals": true, "why": "The second break fully breaks Gold Farmer (CR 6.5.7a), the outermost ice of the attacked server, for the first time this turn, so Hippo's 'you may remove this hardware from the game to trash that ice' is pending along with Gold Farmer's second instance." },
+        { "at": "breaks", "observe": "chooser(order)", "equals": "runner", "why": "CR 9.2.8b: 'Reaction windows give both players priority, starting with the active player.' It is the Runner's turn. The Runner chooses whether to trigger Hippo (optional, CR 9.6.9) before the Corp gets priority for Gold Farmer's instance." },
+        { "at": "breaks", "observe": "pending abilities in the reaction window (not a README key)", "equals": ["Hippo (Runner, optional)", "Gold Farmer, instance from the second break (Corp, mandatory)"], "why": "Both met their conditions with the second break. CR 9.2.8c: each player triggers only the pending abilities they control." },
+        { "at": "order", "observe": "zone(Gold Farmer)", "equals": "archives", "why": "Hippo: 'remove this hardware from the game to trash that ice.'" },
+        { "at": "order", "observe": "times Gold Farmer's ability resolved (not a README key)", "equals": 1, "why": "CR 9.6.10: 'If any instances of a conditional ability are pending and the conditional ability itself becomes inactive, those instances lose their pending status and will not resolve.' Gold Farmer is in Archives before the Corp gets priority. Only the instance from the first break resolved." },
+        { "at": "order", "observe": "runner.credits", "equals": 8, "why": "Unchanged from after the breaks: 11 at the start of the run, 3 less in all (2 paid to Corroder, 1 lost to Gold Farmer)." },
+        { "at": "order", "observe": "zone(Hippo)", "equals": "removed", "why": "Removed from the game as the price of its ability." }
+      ]
+    },
+    {
+      "id": "tlr2-saisentan-1",
+      "confidence": "derived",
+      "rules": ["6.9.3a", "6.9.3c", "10.4.2a", "1.7.2b"],
+      "cards": ["Saisentan", "Sure Gamble", "Marjanah"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: The Catalyst: Convention Breaker (no game text). Corp turn 1: Saisentan is installed from HQ as ice protecting HQ (unrezzed); the Corp has 10 credits. Runner turn 1: the Runner's grip held 10 Sure Gamble and Marjanah; the Runner installs Marjanah, so the grip holds 10 cards, all events. The heap is empty.",
+      "steps": [
+        { "label": "run", "do": "The Runner runs HQ. On approach the Corp rezzes Saisentan and the encounter begins." },
+        { "label": "type", "do": "Saisentan's encounter ability makes the Corp choose a card type. The Corp chooses event." },
+        { "label": "resolve", "do": "The Runner breaks nothing, so all 3 of Saisentan's subroutines resolve in order." }
+      ],
+      "expect": [
+        { "at": "run", "observe": "runner.grip", "equals": 10, "why": "Given by the position." },
+        { "at": "resolve", "observe": "net damage dealt for each subroutine, counting Saisentan's additional damage (not a README key)", "equals": 2, "why": "Each subroutine: 'Do 1 net damage.' It trashes an event, the chosen type (every card in the grip is an event), so 'whenever you trash a card of the chosen type with net damage from a subroutine on this ice, do 1 net damage' adds 1." },
+        { "at": "resolve", "observe": "Saisentan's additional damage triggers again off itself (not a README key)", "equals": false, "why": "The additional damage comes from the encounter ability, not 'from a subroutine on this ice'. The 2019-04-27 Downfall ruling: 'No. The damage from trashing a card of the chosen type is not dealt by a subroutine, so it cannot meet the trigger condition of the ability again.'" },
+        { "at": "resolve", "observe": "runner.grip", "equals": 4, "why": "10 - 3 x 2 (CR 10.4.2a: 1 card per point). Never more damage than cards, so no flatline (CR 1.7.2b)." },
+        { "at": "resolve", "observe": "runner.heap", "equals": 6, "why": "The 6 trashed Sure Gamble." }
+      ]
+    },
+    {
+      "id": "tlr2-saisentan-1-b",
+      "confidence": "derived",
+      "rules": ["6.9.3a", "6.9.3b", "10.4.2a"],
+      "cards": ["Saisentan", "Marcus Batty", "Sure Gamble", "Marjanah"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: The Catalyst: Convention Breaker (no game text). Corp turn 1: the Corp has 10 credits when it installs Saisentan as ice protecting HQ and Marcus Batty in the root of HQ (both unrezzed). Runner turn 1: the Runner's grip held 6 Sure Gamble and Marjanah; the Runner installs Marjanah (grip: 6 events; heap empty). The Runner runs HQ; on approach the Corp rezzes Saisentan, then rezzes Marcus Batty in the same window.",
+      "steps": [
+        { "label": "encounter", "do": "The Runner moves on to the encounter with Saisentan." },
+        { "label": "type", "do": "Saisentan's encounter ability makes the Corp choose a card type. The Corp chooses event." },
+        { "label": "batty", "do": "In the encounter's paid ability window the Corp uses Marcus Batty's ability. In its psi game the Runner spends 0 and the Corp spends 1. The Corp resolves one of Saisentan's subroutines." }
+      ],
+      "expect": [
+        { "at": "type", "observe": "runner.grip", "equals": 6, "why": "Given by the position; nothing has dealt damage yet." },
+        { "at": "type", "observe": "runner.heap", "equals": 0, "why": "Given by the position." },
+        { "at": "batty", "observe": "Saisentan's additional damage applies (not a README key)", "equals": true, "why": "Marcus Batty: 'resolve 1 subroutine on a rezzed piece of ice protecting this server'. Saisentan: 'For the remainder of the encounter, whenever you trash a card of the chosen type with net damage from a subroutine on this ice, do 1 net damage.' The encounter is in progress, event is chosen, and the damage is from a subroutine on Saisentan, whoever caused it to resolve. The Engram Flush ruling of 2020-04-10 reads the same wording this way for Marcus Batty. The lookup data has the Saisentan question (2019-04-27) but not its answer." },
+        { "at": "batty", "observe": "total net damage from the one subroutine resolved (not a README key)", "equals": 2, "why": "1 from 'Do 1 net damage.' plus 1 additional." },
+        { "at": "batty", "observe": "runner.grip", "equals": 4, "why": "6 - 2 (CR 10.4.2a)." },
+        { "at": "batty", "observe": "runner.heap", "equals": 2, "why": "2 Sure Gamble trashed. Marcus Batty goes to Archives, not the heap." }
+      ]
+    },
+    {
+      "id": "tlr2-saisentan-1-c",
+      "confidence": "derived",
+      "rules": ["6.9.2b", "6.9.3a", "10.4.2a"],
+      "cards": ["Saisentan", "Marcus Batty", "Sure Gamble", "Marjanah"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: The Catalyst: Convention Breaker (no game text). Corp turn 1: the Corp has 10 credits when it installs Saisentan as ice protecting HQ and Marcus Batty in the root of HQ (both unrezzed). Runner turn 1: the Runner's grip held 6 Sure Gamble and Marjanah; the Runner installs Marjanah (grip: 6 events; heap empty). The Runner runs HQ; on approach the Corp rezzes Saisentan and then Marcus Batty. The run is still in the approach to Saisentan.",
+      "steps": [
+        { "label": "start", "do": "No move. Read the position as set up, before Marcus Batty is used." },
+        { "label": "batty", "do": "Still in the approach's paid ability window, the Corp uses Marcus Batty's ability. In its psi game the Runner spends 0 and the Corp spends 1. The Corp resolves one of Saisentan's subroutines." }
+      ],
+      "expect": [
+        { "at": "start", "observe": "run phase (not a README key)", "equals": "Approach Ice Phase, in the paid ability window of step 6.9.2b; the encounter has not begun", "why": "CR 6.9.2b: 'A paid ability window occurs ... Additionally, the Corp can rez the approached piece of ice.' The encounter begins at 6.9.3a." },
+        { "at": "start", "observe": "runner.grip", "equals": 6, "why": "Given by the position." },
+        { "at": "start", "observe": "runner.heap", "equals": 0, "why": "Given by the position." },
+        { "at": "batty", "observe": "card type chosen for Saisentan (not a README key)", "equals": "none", "why": "Saisentan chooses a type 'When the Runner encounters this ice' (CR 6.9.3a), which has not happened." },
+        { "at": "batty", "observe": "total net damage from the resolved subroutine (not a README key)", "equals": 1, "why": "Marcus Batty may be used 'only during a run on this server', which includes the approach window (CR 6.9.2b). The subroutine does 1 net damage. The additional damage applies only 'For the remainder of the encounter' after a type is chosen, and there is no encounter yet." },
+        { "at": "batty", "observe": "runner.grip", "equals": 5, "why": "6 - 1 (CR 10.4.2a)." },
+        { "at": "batty", "observe": "runner.heap", "equals": 1, "why": "1 Sure Gamble trashed." }
+      ]
+    },
+    {
+      "id": "tlr2-tyr-1",
+      "confidence": "derived",
+      "rules": ["9.5.4", "9.10.1", "6.5.7a", "8.5.10", "5.6.1a", "1.11.2a"],
+      "cards": ["Týr", "Hippo"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: The Catalyst: Convention Breaker (no game text). Corp turn 1: Týr is installed from HQ as ice protecting HQ (unrezzed), the only ice there. Runner turn 1: the Runner installs Hippo and ends the turn. Corp turn 2 passes with nothing that matters. Runner turn 2 begins (4 clicks); the Corp has 15 credits.",
+      "steps": [
+        { "label": "run", "do": "The Runner runs HQ (1 click). On approach the Corp rezzes Týr and the encounter begins." },
+        { "label": "breaks", "do": "The Runner uses Týr's 'Lose [click]: Break 1 subroutine on this ice' ability three times: on its first subroutine, then its second, then its third." },
+        { "label": "hippo", "do": "When Hippo's ability is pending after the third break, the Runner uses it to trash Týr. The run goes on and the Runner accesses what is offered." },
+        { "label": "next-turn", "do": "The Runner ends the turn. The Corp's next turn begins, up to its first action." }
+      ],
+      "expect": [
+        { "at": "breaks", "observe": "runner.clicks", "equals": 0, "why": "4 - 1 for the run - 3 lost to Týr's ability." },
+        { "at": "hippo", "observe": "zone(Týr)", "equals": "archives", "why": "The third break fully breaks Týr (CR 6.5.7a), the outermost ice of the attacked server. Hippo: 'you may remove this hardware from the game to trash that ice.'" },
+        { "at": "next-turn", "observe": "extra clicks Týr's ability gave the Corp (not a README key)", "equals": 3, "why": "Each use resolves 'The Corp gets +1 allotted [click] for their next turn.' CR 9.5.4: once its cost is paid a paid ability 'becomes independent of its source'; CR 9.10.1: a lingering effect 'exists independently of its source even if the source becomes inactive'. All three uses had fully resolved before Hippo trashed Týr. The 2020-04-10 Uprising ruling: if Týr is trashed afterwards 'The Corp still gets the extra allotted [click] next turn.'" },
+        { "at": "next-turn", "observe": "corp.clicks", "equals": 6, "why": "CR 5.6.1a: 'The Corp gains their allotted clicks (default [click][click][click]).' 3 + 3. The mandatory draw costs no click." }
+      ]
+    },
+    {
+      "id": "tlr2-tyr-1-b",
+      "confidence": "derived",
+      "rules": ["9.9.5", "9.9.5b", "9.11.3", "9.8.6", "9.5.4", "9.10.1", "6.9.3c", "6.1.4", "6.9.6c", "5.6.1a"],
+      "cards": ["Týr", "Týr's Hand", "Hippo"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: The Catalyst: Convention Breaker (no game text). Corp turn 1: Týr is installed as ice protecting HQ and Týr's Hand is installed in the root of HQ (both unrezzed). Runner turn 1: the Runner installs Hippo and ends the turn. Corp turn 2 passes with nothing that matters. Runner turn 2 begins (4 clicks); the Corp has 15 credits.",
+      "steps": [
+        { "label": "run", "do": "The Runner runs HQ (1 click). On approach the Corp rezzes Týr's Hand, then Týr, and the encounter begins." },
+        { "label": "break0", "do": "The Runner uses Týr's 'Lose [click]: Break 1 subroutine on this ice' ability on its first subroutine (1 click)." },
+        { "label": "hand", "do": "While that break is imminent the Corp uses Týr's Hand's '[trash]: Prevent 1 subroutine from being broken' ability on it." },
+        { "label": "break12", "do": "The Runner tries to use Týr's ability on its first subroutine again and then on its second subroutine, with the Runner's last 2 clicks." },
+        { "label": "end", "do": "The run goes on until it ends. The Runner ends the turn. The Corp's next turn begins, up to its first action." }
+      ],
+      "expect": [
+        { "at": "hand", "observe": "zone(Týr's Hand)", "equals": "archives", "why": "The interrupt's cost is '[trash]'." },
+        { "at": "hand", "observe": "Týr's first subroutine is broken (not a README key)", "equals": false, "why": "Týr's Hand: 'Prevent 1 subroutine from being broken on a piece of bioroid ice protecting this server.' Týr is a bioroid protecting HQ. CR 9.9.5: 'To prevent or avoid an effect is to stop that effect from happening.'" },
+        { "at": "hand", "observe": "runner.clicks", "equals": 2, "why": "4 - 1 (run) - 1 (cost of the first use, already paid; preventing the effect does not refund a cost)." },
+        { "at": "break12", "observe": "legal(break12)", "equals": true, "why": "CR 9.8.6: 'Only unbroken subroutines can be chosen as targets for abilities that would break them.' The first subroutine is still unbroken because its break was prevented, so it can be chosen again; the second was never broken. Týr's ability has no once-only restriction." },
+        { "at": "break12", "observe": "runner.clicks", "equals": 0, "why": "2 - 2." },
+        { "at": "break12", "observe": "Týr's broken subroutines (not a README key)", "equals": ["Do 2 core damage.", "Trash 1 installed Runner card. Gain 3[credit]."], "why": "The first and second are broken by the two uses; the third, 'End the run.', is unbroken and the Runner has no clicks left." },
+        { "at": "end", "observe": "run.active", "equals": false, "why": "CR 6.9.3c: the unbroken 'End the run.' resolves (CR 6.1.4). Týr was not fully broken, so Hippo is not offered." },
+        { "at": "end", "observe": "run.outcome", "equals": "unsuccessful", "why": "CR 6.9.6c." },
+        { "at": "end", "observe": "extra clicks Týr's ability gave the Corp (not a README key)", "equals": 3, "why": "Týr's ability has two sentences, so two instructions (CR 9.11.3): 'Break 1 subroutine on this ice.' and 'The Corp gets +1 allotted [click] for their next turn.' Týr's Hand prevents only the first; the second has no 'if you do' and still resolves each of the three times the ability was used. The other reading, that a use whose break was prevented gives no click (2 extra), has no support in the printed text. The lookup data holds this question (Uprising release notes, 2020-04-10) but not its answer." },
+        { "at": "end", "observe": "corp.clicks", "equals": 6, "why": "CR 5.6.1a: default 3 allotted clicks, + 3." }
+      ]
+    },
+    {
+      "id": "tlr2-earth-station-sea-headquarters-1",
+      "confidence": "derived",
+      "rules": ["4.6.8b", "4.6.8f", "3.7.1b", "8.6.6c", "10.3.1b", "10.3.1e", "9.1.7"],
+      "cards": ["Earth Station: SEA Headquarters", "PAD Campaign", "Nico Campaign", "Employee Strike", "Paywall Implementation"],
+      "position": "Corp: Earth Station: SEA Headquarters. Runner: The Catalyst: Convention Breaker (no game text). Corp turn 1: the Corp installs PAD Campaign in a new remote server. Runner turn 1: the Runner plays Employee Strike from the grip and ends the turn. Corp turn 2: the Corp's HQ holds Nico Campaign and Paywall Implementation.",
+      "steps": [
+        { "label": "second", "do": "The Corp tries to install Nico Campaign in a new remote server, a second remote." },
+        { "label": "current", "do": "The Corp plays Paywall Implementation (a current)." },
+        { "label": "keep", "do": "If the Corp is asked to choose, it chooses to keep the remote that holds PAD Campaign." }
+      ],
+      "expect": [
+        { "at": "second", "observe": "legal(second)", "equals": true, "why": "Employee Strike: 'The Corp's identity loses its printed abilities.' Earth Station's 'Limit 1 remote server.' is not active. CR 4.6.8f forbids a new remote only 'While such an ability is active'; CR 4.6.8b: 'There is usually no limit to the number of remote servers'." },
+        { "at": "current", "observe": "zone(Employee Strike)", "equals": "heap", "why": "CR 3.7.1b: a current event is kept 'until another current operation or event is played ... When one of these occurs, the active current is trashed during the next checkpoint.' (CR 10.3.1b)." },
+        { "at": "current", "observe": "a choice is open (not a README key)", "equals": true, "why": "With Employee Strike gone, 'Limit 1 remote server.' is active again and there are 2 remotes. CR 4.6.8f: 'During step 10.3.1e of each checkpoint, if there are more remote servers than an active limit allows, the Corp player chooses a number of servers equal to the limit.'" },
+        { "at": "current", "observe": "chooser(keep)", "equals": "corp", "why": "CR 4.6.8f: 'the Corp player chooses'." },
+        { "at": "current", "observe": "options listed (not a README key)", "equals": ["the remote holding PAD Campaign", "the remote holding Nico Campaign"], "why": "CR 4.6.8f: the Corp chooses 1 of the existing remote servers to keep. The 2020-04-16 ruling on Earth Station says the Corp chooses exactly 1 remote to keep." },
+        { "at": "keep", "observe": "zone(PAD Campaign)", "equals": "root:remote", "why": "Its server was chosen." },
+        { "at": "keep", "observe": "zone(Nico Campaign)", "equals": "archives", "why": "CR 4.6.8f: 'The checkpoint then trashes all cards in the root of and protecting each remote server that was not chosen.'" },
+        { "at": "keep", "observe": "remote servers left (not a README key)", "equals": 1, "why": "CR 10.3.1h: a remote with no cards ceases to exist." }
+      ]
+    },
+    {
+      "id": "tlr2-earth-station-sea-headquarters-1-b",
+      "confidence": "derived",
+      "rules": ["4.6.8d", "4.6.8f", "3.7.1b", "10.3.1b", "10.3.1e", "8.5.2", "1.8.3c", "9.1.7"],
+      "cards": ["Earth Station: SEA Headquarters", "PAD Campaign", "Architect", "Employee Strike", "Paywall Implementation"],
+      "position": "Corp: Earth Station: SEA Headquarters. Runner: The Catalyst: Convention Breaker (no game text). Corp turn 1: the Corp installs PAD Campaign in a new remote server. Runner turn 1: the Runner plays Employee Strike and ends the turn. Corp turn 2: the Corp's HQ holds Architect and Paywall Implementation.",
+      "steps": [
+        { "label": "second", "do": "The Corp tries to install Architect as ice protecting a new remote server (a second remote, with nothing in its root; Architect unrezzed)." },
+        { "label": "current", "do": "The Corp plays Paywall Implementation (a current)." },
+        { "label": "keep", "do": "If the Corp is asked to choose, it tries to keep the remote that holds PAD Campaign, which has no ice, rather than the one Architect protects." }
+      ],
+      "expect": [
+        { "at": "second", "observe": "legal(second)", "equals": true, "why": "Employee Strike removes Earth Station's limit (see CR 4.6.8f: 'While such an ability is active'). CR 4.6.8d: 'A remote server can be made up of only ice protecting it'." },
+        { "at": "current", "observe": "zone(Employee Strike)", "equals": "heap", "why": "CR 3.7.1b: trashed during the next checkpoint after another current is played." },
+        { "at": "current", "observe": "a choice is open (not a README key)", "equals": true, "why": "CR 4.6.8f: 2 remotes against the limit of 1, now active again." },
+        { "at": "current", "observe": "chooser(keep)", "equals": "corp", "why": "CR 4.6.8f: 'the Corp player chooses a number of servers equal to the limit'." },
+        { "at": "current", "observe": "remotes the Corp may keep (not a README key)", "equals": ["the remote holding PAD Campaign", "the remote protected by Architect"], "why": "CR 4.6.8f puts no condition on which server is chosen, and the ice-only remote is a server (CR 4.6.8d)." },
+        { "at": "keep", "observe": "legal(keep)", "equals": true, "why": "Architect: 'Players cannot trash this ice.' Architect is unrezzed, so its ability is not active (CR 8.5.2: Corp cards 'remain inactive until rezzed'; CR 9.1.7). Also CR 4.6.8f: 'The checkpoint then trashes all cards', so no player trashes it. The 2020-04-16 ruling on Earth Station: 'The game trashes all cards in and protecting all other remote servers. This trashing cannot be prevented.'" },
+        { "at": "keep", "observe": "zone(Architect)", "equals": "archives", "why": "CR 4.6.8f: cards 'protecting each remote server that was not chosen' are trashed." },
+        { "at": "keep", "observe": "zone(PAD Campaign)", "equals": "root:remote", "why": "Its server was chosen." }
+      ]
+    },
+    {
+      "id": "tlr2-hoshiko-shiro-untold-protagonist-1",
+      "confidence": "stated",
+      "rules": ["1.5.4a", "1.5.4b", "1.5.4d", "3.1.1a", "3.1.3", "1.20.2"],
+      "cards": ["Hoshiko Shiro: Untold Protagonist", "Rebirth", "Edward Kim: Humanity's Hammer"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: Edward Kim: Humanity's Hammer (Anarch, 1 link). Runner turn 1 (4 clicks, 5 credits): the Runner has Rebirth in the grip. The position does not say which extra identity cards the Runner brought.",
+      "steps": [
+        { "label": "rebirth", "do": "The Runner plays Rebirth." },
+        { "label": "choose", "do": "From the identities offered, the Runner chooses Hoshiko Shiro: Untold Protagonist." }
+      ],
+      "expect": [
+        { "at": "rebirth", "observe": "Hoshiko Shiro: Untold Protagonist is offered (not a README key)", "equals": true, "why": "Rebirth: 'Switch your identity with another identity from the same faction.' Hoshiko Shiro is an Anarch Runner identity, as is Edward Kim. The 2020-03-20 Uprising ruling treats the switch to Hoshiko Shiro as allowed." },
+        { "at": "rebirth", "observe": "identities listed (not a README key)", "equals": "only Anarch Runner identities, without Edward Kim: Humanity's Hammer", "why": "'another identity from the same faction': not the current one, and Anarch only. CR 1.5.4a and 1.5.4b: the candidates are the extra identity cards the Runner brought; the position names none, so the full list is not fixed by the rules here, only its limits." },
+        { "at": "choose", "observe": "title of the Runner's identity card (not a README key)", "equals": "Hoshiko Shiro: Untold Protagonist", "why": "The switch is done; the front side's title is Untold Protagonist." },
+        { "at": "choose", "observe": "side of Hoshiko's identity card that is faceup (not a README key)", "equals": "front (Untold Protagonist)", "why": "CR 1.5.4d: 'If the Runner switches their identity with a double-sided identity, it enters play with the front side faceup.' The 2020-03-20 ruling: 'Hoshiko enters play with her Untold Protagonist side faceup.'" },
+        { "at": "choose", "observe": "side that is facedown (not a README key)", "equals": "back (the flipped side)", "why": "CR 3.1.1a: 'Only the side of a double-sided identity that is currently faceup is active at any given time.'" },
+        { "at": "choose", "observe": "Runner's base link (not a README key)", "equals": 0, "why": "Printed link of Hoshiko Shiro: Untold Protagonist is 0 (CR 3.1.3); Edward Kim's 1 link left with him." },
+        { "at": "choose", "observe": "runner.memoryLimit", "equals": 4, "why": "CR 1.20.2: 'If the Runner's identity card does not specify a starting memory limit, their starting memory limit is 4[mu].'" },
+        { "at": "choose", "observe": "zone(Rebirth)", "equals": "removed", "why": "Rebirth: 'Remove Rebirth from the game instead of trashing it.'" }
+      ]
+    },
+    {
+      "id": "tlr2-lat-ethical-freelancer-1",
+      "confidence": "derived",
+      "rules": ["5.7.2a", "5.7.2d", "5.1.4b", "5.5.3a", "5.5.4b", "9.2.8b", "9.2.8d", "9.6.5d", "9.6.9"],
+      "cards": ["Lat: Ethical Freelancer", "Safety First", "Sure Gamble", "Marjanah"],
+      "position": "Corp: Haas-Bioroid: Precision Design. Runner: Lat: Ethical Freelancer. Corp turn 1: HQ holds Hedge Fund and 1 other card with no game text (2 cards), and the Corp spends its turn gaining credits. Runner turn 1: the Runner's grip is Safety First, Sure Gamble and Marjanah; the Runner installs Safety First, so the grip holds 2 cards while HQ holds 2 cards.",
+      "steps": [
+        { "label": "end", "do": "The Runner spends the remaining 3 clicks gaining credits and moves on, passing windows and discarding to hand size when asked, until a choice opens at the end of the turn." }
+      ],
+      "expect": [
+        { "at": "end", "observe": "runner.grip", "equals": 2, "why": "Sure Gamble and Marjanah. No discard: 2 is not more than the maximum hand size of 3 (CR 5.5.4b)." },
+        { "at": "end", "observe": "corp.hq", "equals": 2, "why": "Given by the position; nothing changes HQ on the Runner's turn." },
+        { "at": "end", "observe": "Runner's maximum hand size (not a README key)", "equals": 3, "why": "CR 5.5.3a: 5. Safety First: 'Your maximum hand size is reduced by 2.'" },
+        { "at": "end", "observe": "a choice about the order of end-of-turn abilities is open (not a README key)", "equals": true, "why": "Lat: 'When your discard phase ends, if you have the same number of cards in your grip as the Corp has in HQ, you may draw 1 card.' Safety First: 'When your turn ends, draw 1 card if you do not have cards in your grip equal to or greater than your maximum hand size.' CR 5.1.4b: 'The end of the turn and the end of the discard phase are the same.' Both become pending at CR 5.7.2d, in one reaction window. Each condition sits in the instructions and is checked on resolution (CR 9.6.5d), so the order matters." },
+        { "at": "end", "observe": "who chooses the order (not a README key)", "equals": "runner", "why": "Both abilities are the Runner's. CR 9.2.8d: 'The player with priority during a reaction window may trigger their pending abilities in any order ... they do not need to trigger mandatory abilities before optional ones.' The Runner, as active player, has priority first (CR 9.2.8b)." },
+        { "at": "end", "observe": "abilities offered (not a README key)", "equals": ["Lat: Ethical Freelancer (optional: may draw 1 card)", "Safety First (mandatory: draw 1 card)"], "why": "Lat's uses 'may' (optional, CR 9.6.9); Safety First's does not (mandatory). At this moment both conditions hold: grip 2 equals HQ 2, and grip 2 is below the maximum hand size 3. The lookup data has the question of which comes first (Downfall release notes, 2019-04-27) but not its answer." }
+      ]
+    },
+    {
+      "id": "tlr2-plain-the-outfit-control-valencia",
+      "confidence": "derived",
+      "rules": ["1.6.2", "1.6.4", "1.8.3d"],
+      "cards": ["Valencia Estevez: The Angel of Cayambe", "Haas-Bioroid: Engineering the Future"],
+      "position": "A game set up from two 45-card decks: the Corp is Haas-Bioroid: Engineering the Future (45 Hedge Fund); the Runner is Valencia Estevez: The Angel of Cayambe (45 Sure Gamble). Both players keep their starting hands.",
+      "steps": [
+        { "label": "setup", "do": "Set up the game and let both players keep their hands; stop at the Corp's first action of turn 1." }
+      ],
+      "expect": [
+        { "at": "setup", "observe": "corp.badPublicity", "equals": 1, "why": "Valencia Estevez: 'The Corp starts the game with 1 bad publicity.' CR 1.6.2: an identity's start-of-game ability is applied during setup." },
+        { "at": "setup", "observe": "corp.credits", "equals": 5, "why": "CR 1.6.4: 'Each player takes five credits from the bank'. Haas-Bioroid: Engineering the Future gains a credit only 'The first time you install a card each turn', and nothing has been installed. Bad publicity does not change the Corp's pool." },
+        { "at": "setup", "observe": "a choice or ability trigger arises from the identities (not a README key)", "equals": false, "why": "Valencia's ability needs no decision (CR 1.6.2: the player makes 'any necessary decisions', and there are none). The only decisions are the two keep-or-mulligan choices, already taken, and then the Corp's first action." }
+      ]
+    },
+    {
+      "id": "tlr2-plain-builder-of-nations-advanced-ice-trashed",
+      "confidence": "derived",
+      "rules": ["8.5.10", "6.2.7c", "1.18.4", "1.18.2", "1.12.6", "1.2.4", "10.4.2a", "1.7.2b"],
+      "cards": ["Weyland Consortium: Builder of Nations", "It's a Trap!", "Tree Line", "Marjanah"],
+      "position": "Corp: Weyland Consortium: Builder of Nations. Runner: The Catalyst: Convention Breaker (no game text). Corp turn 1: HQ holds It's a Trap! and Tree Line (and 1 card with no game text). The Corp installs It's a Trap! as ice protecting HQ (unrezzed), then uses Tree Line's ability from HQ to place 3 advancement counters on It's a Trap!, then ends the turn gaining credits. The Runner has no installed cards; the Runner's grip holds only Marjanah and the heap is empty.",
+      "steps": [
+        { "label": "start", "do": "No move. Read the position before the run." },
+        { "label": "run", "do": "The Runner runs HQ. On approach the Corp rezzes It's a Trap! and the encounter begins." },
+        { "label": "pass", "do": "The Runner breaks nothing. The run goes on to the end, the Runner accessing what is offered." }
+      ],
+      "expect": [
+        { "at": "start", "observe": "counters(It's a Trap!,advancement)", "equals": 3, "why": "Tree Line: 'Place 3 advancement counters on 1 installed piece of ice.' (placing, not advancing: CR 1.18.2)." },
+        { "at": "start", "observe": "runner.grip", "equals": 1, "why": "Given by the position." },
+        { "at": "start", "observe": "runner.heap", "equals": 0, "why": "Given by the position." },
+        { "at": "pass", "observe": "zone(It's a Trap!)", "equals": "archives", "why": "Its subroutine: 'The Runner trashes 1 of their installed cards. Trash this ice.' The Runner has no installed card, so that part is ignored (CR 1.2.4); the ice is still trashed." },
+        { "at": "pass", "observe": "when the encounter ended (not a README key)", "equals": "when It's a Trap! was trashed by its own subroutine, without reaching step 6.9.3e", "why": "CR 8.5.10: 'If a piece of ice is uninstalled while being ... encountered ... the approach or encounter ends without completing any further steps of that timing structure.' (also CR 6.2.7c)." },
+        { "at": "pass", "observe": "damage instances done by the Corp's identity (not a README key)", "equals": 1, "why": "Builder of Nations: 'The first time each turn an encounter with an advanced piece of ice ends, do 1 meat damage.' The encountered ice had 3 hosted advancement counters (CR 1.18.4: 'a card with 1 or more advancement counters hosted on it'). The 2017-04-12 ruling: it triggers when ice with advancement tokens is trashed, 'When an encountered piece of ice is uninstalled, the encounter immediately ends.' The other reading, that the trashed card is no longer an advanced piece of ice once the encounter is over, is set aside: the encounter that ended was with that advanced object (CR 1.12.6: a past object 'can still be remembered')." },
+        { "at": "pass", "observe": "kind of that damage (not a README key)", "equals": "meat", "why": "'do 1 meat damage'." },
+        { "at": "pass", "observe": "runner.grip", "equals": 0, "why": "CR 10.4.2a: 1 meat damage trashes 1 random card from the grip of 1. Not a flatline: 1 is not more than 1 (CR 1.7.2b)." },
+        { "at": "pass", "observe": "runner.heap", "equals": 1, "why": "Marjanah, trashed by the damage." },
+        { "at": "pass", "observe": "run.outcome", "equals": "successful", "why": "CR 8.5.10: 'The Runner passes the position the uninstalled ice had occupied, and the run continues.' No other ice protects HQ." }
+      ]
+    },
+    {
+      "id": "tlr2-plain-builder-of-nations-satellite-grid",
+      "confidence": "derived",
+      "rules": ["1.9.4", "1.18.4", "6.8.5", "6.1.4", "6.9.3c", "6.9.6c", "10.4.2a", "1.7.2b"],
+      "cards": ["Weyland Consortium: Builder of Nations", "Ice Wall", "Satellite Grid", "Marjanah"],
+      "position": "Corp: Weyland Consortium: Builder of Nations. Runner: The Catalyst: Convention Breaker (no game text). Corp turn 1: HQ holds Ice Wall and Satellite Grid (and 1 card with no game text). The Corp installs Ice Wall as ice protecting HQ (unrezzed; no advancement counters placed on it), installs Satellite Grid in the root of HQ and rezzes it, then ends the turn gaining credits. The Runner has no installed cards; the Runner's grip holds only Marjanah and the heap is empty.",
+      "steps": [
+        { "label": "start", "do": "No move. Read the position before the run." },
+        { "label": "run", "do": "The Runner runs HQ. On approach the Corp rezzes Ice Wall and the encounter begins." },
+        { "label": "pass", "do": "The Runner breaks nothing. The run goes on to the end, the Runner accessing what is offered, if anything." }
+      ],
+      "expect": [
+        { "at": "start", "observe": "counters(Ice Wall,advancement)", "equals": 0, "why": "No advancement counter was placed on Ice Wall. This entry counts real hosted counters only; see the next entry." },
+        { "at": "start", "observe": "advancement counters Ice Wall is considered to have (not a README key: real counters plus those it is 'considered to have')", "equals": 1, "why": "Satellite Grid (rezzed, in the root of HQ): 'Each piece of ice protecting this server is considered to have 1 additional advancement token on it.' CR 1.9.4: such a counter 'conveys all the same information and effects as a counter of the specified type would, except that it cannot be moved or removed ... nor can it be spent'." },
+        { "at": "start", "observe": "runner.grip", "equals": 1, "why": "Given by the position." },
+        { "at": "start", "observe": "runner.heap", "equals": 0, "why": "Given by the position." },
+        { "at": "run", "observe": "strength(Ice Wall)", "equals": 2, "why": "Ice Wall: 'It gets +1 strength for each hosted advancement counter.' The counter from Satellite Grid counts as one (CR 1.9.4). 1 + 1." },
+        { "at": "pass", "observe": "Ice Wall counts as advanced during the encounter (not a README key)", "equals": true, "why": "CR 1.18.4: 'An \"advanced card\" is a card with 1 or more advancement counters hosted on it.' CR 1.9.4 makes Satellite Grid's counter carry the same information as a real one. The lookup data has this question (2017-04-12) but not its answer." },
+        { "at": "pass", "observe": "damage instances done by the Corp's identity (not a README key)", "equals": 1, "why": "Builder of Nations: 'The first time each turn an encounter with an advanced piece of ice ends, do 1 meat damage.' Ice Wall's unbroken 'End the run.' resolves (CR 6.9.3c); CR 6.8.5's example: 'When the \"end the run\" ability resolves, the encounter also ends'." },
+        { "at": "pass", "observe": "kind of that damage (not a README key)", "equals": "meat", "why": "'do 1 meat damage'." },
+        { "at": "pass", "observe": "runner.grip", "equals": 0, "why": "CR 10.4.2a: 1 card trashed from a grip of 1. Not a flatline (CR 1.7.2b)." },
+        { "at": "pass", "observe": "runner.heap", "equals": 1, "why": "Marjanah, trashed by the damage." },
+        { "at": "pass", "observe": "run.outcome", "equals": "unsuccessful", "why": "Ice Wall ended the run before the Success Phase (CR 6.1.4, 6.9.6c). Nothing is accessed." }
+      ]
+    }
+  ]
+}
