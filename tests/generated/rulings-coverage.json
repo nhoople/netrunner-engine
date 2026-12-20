@@ -95,16 +95,16 @@
       "rulings-2-operation-1.test.ts › Accelerated Diagnostics: the cards looked at stay in R&D, so Anonymous Tip played with it draws them (ruling 1; filed, area 13, CR 1.21.2: the cards looked at leave R&D)"
     ],
     "accelerated-diagnostics#2": [
-      "rulings-2-operation-1.test.ts › Accelerated Diagnostics: the Corp may play the operations it looked at in any order, not topmost first (ruling 2; filed, area 13, CR 4.1.2b: an R&D card is left in no zone)"
+      "rulings-2-operation-1.test.ts › Accelerated Diagnostics: the Corp may play the operations it looked at in any order, not topmost first (ruling 2; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)"
     ],
     "accelerated-diagnostics#3": [
-      "rulings-2-operation-1.test.ts › Accelerated Diagnostics: an operation played with it resolves fully before the next is played or the rest are trashed (ruling 3; filed, area 13, CR 4.1.2b: an R&D card is left in no zone)"
+      "rulings-2-operation-1.test.ts › Accelerated Diagnostics: an operation played with it resolves fully before the next is played or the rest are trashed (ruling 3; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)"
     ],
     "accelerated-diagnostics#4": [
       "rulings-2-operation-1.test.ts › Accelerated Diagnostics: a looked-at card that leaves the top 3 of R&D cannot be played (ruling 4; filed, area 13, CR 1.21.2: blocked by the Accelerated Diagnostics look row)"
     ],
     "accelerated-diagnostics#5": [
-      "rulings-2-operation-1.test.ts › Accelerated Diagnostics: a card moved into the top 3 of R&D after it is played cannot be played with it (ruling 5; filed, area 13, CR 4.1.2b: an R&D card is left in no zone)"
+      "rulings-2-operation-1.test.ts › Accelerated Diagnostics: a card moved into the top 3 of R&D after it is played cannot be played with it (ruling 5; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)"
     ],
     "accelerated-diagnostics#6": [
       "rulings-2-operation-1.test.ts › Accelerated Diagnostics: once an operation played with it shuffles R&D, the rest of its effect is ignored (ruling 6; filed, area 13, CR 1.12.3: a shuffle does not end the rest of the effect)"
@@ -251,7 +251,7 @@
       "rulings-ice.test.ts › Archer: forfeiting Braintrust with 1 agenda counter still lowers the rez cost, so Archer costs 3 (ruling 2)"
     ],
     "architect-deployment-test#1": [
-      "rulings-2-agenda-1.test.ts › Architect Deployment Test: the cards the Corp looked at and did not install stay in R&D in the order they were in (ruling 1; filed, area 13, CR 4.1.2b: an R&D card left in no zone)"
+      "rulings-2-agenda-1.test.ts › Architect Deployment Test: the cards the Corp looked at and did not install stay in R&D in the order they were in (ruling 1; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)"
     ],
     "architect#1": [],
     "ark-lockdown#1": [
@@ -342,8 +342,8 @@
       "rulings-resource.test.ts › Backstitching: a forced encounter from Konjin during a run on the mark is still during a run on the mark, so it can bypass (ruling 4; filed, area 11, CR 6.5.9a: the forced encounter goes through an approach)"
     ],
     "bacterial-programming#1": [
-      "rulings-2-agenda-1.test.ts › Bacterial Programming: stolen from R&D with accesses left, the Runner goes on accessing from the card the Corp left on top (ruling 1; filed, area 13, CR 4.1.2b: an R&D card left in no zone)",
-      "rulings-2-agenda-1.test.ts › Bacterial Programming: stolen from HQ with accesses left, cards the Corp adds to HQ do not change how many cards the Runner accesses (ruling 1; follow-up; filed, area 13, CR 4.1.2b: an R&D card left in no zone)"
+      "rulings-2-agenda-1.test.ts › Bacterial Programming: stolen from R&D with accesses left, the Runner goes on accessing from the card the Corp left on top (ruling 1; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)",
+      "rulings-2-agenda-1.test.ts › Bacterial Programming: stolen from HQ with accesses left, cards the Corp adds to HQ do not change how many cards the Runner accesses (ruling 1; follow-up; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)"
     ],
     "bad-times#1": [
       "rulings-2-operation-1.test.ts › Bad Times: the Runner chooses which memory is lost, such as Deep Red's, and keeps programs that still fit (ruling 1; filed, cut C, CR 1.20.4b: the Runner may only trash a Corroder, not choose Deep Red's MU)"
@@ -710,7 +710,7 @@
       "rulings-upgrade.test.ts › Crisium Grid: with Crisium Grid in Archives, a Sneakdoor Beta run stays on Archives, is not successful, and breaches Archives (ruling 5; CR 6.9.5a)"
     ],
     "customized-secretary#1": [
-      "rulings-2-program-1.test.ts › Customized Secretary: a program installed from it moves off it and is installed in the rig (ruling 1; filed, area 13, CR 4.1.2b: a stack card is left in no zone)"
+      "rulings-2-program-1.test.ts › Customized Secretary: a program installed from it moves off it and is installed in the rig (ruling 1; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)"
     ],
     "cyberdelia#1": [
       "rulings-2-hardware-1.test.ts › Cyberdelia: an encounter with Troll, which has no subroutines, that reaches the break step fully breaks it, so the Runner gains 1 credit (ruling 1; filed, area 11, CR 6.5.7c: a fully broken ice with no subroutines gives no credit)"
@@ -1400,10 +1400,10 @@
       "rulings-2-resource-1.test.ts › Keros Mcintyre: control, ice the Runner derezzes with “Baklan” Bochkin gives 2 credits (ruling 1)"
     ],
     "keyhole#1": [
-      "rulings-2-program-1.test.ts › Keyhole: the card it trashes goes to Archives faceup (ruling 1; filed, area 13, CR 4.1.2b: an R&D card is left in no zone)"
+      "rulings-2-program-1.test.ts › Keyhole: the card it trashes goes to Archives faceup (ruling 1; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)"
     ],
     "keyhole#2": [
-      "rulings-2-program-1.test.ts › Keyhole: trashed by Grim during its own run, its replacement still happens and a card from R&D is trashed (ruling 2; filed, area 13, CR 4.1.2b: an R&D card is left in no zone)"
+      "rulings-2-program-1.test.ts › Keyhole: trashed by Grim during its own run, its replacement still happens and a card from R&D is trashed (ruling 2; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)"
     ],
     "khan-savvy-skiptracer#1": [
       "rulings-2-identity-1.test.ts › Khan: an encountered ice that trashes itself is not passed, so his ability does not trigger (ruling 1; CR 6.9.4a)",
@@ -1512,7 +1512,7 @@
       "rulings-agenda.test.ts › Longevity Serum: the Corp resolves it before the Runner's Spoilers, so the card Spoilers trashes cannot be shuffled back (ruling 1; filed, area 11, CR 9.6.6: Spoilers is never marked pending after Longevity's choice)"
     ],
     "loot-box#1": [
-      "rulings-2-ice-1.test.ts › Loot Box: when Loki gains its subroutines and they resolve, \"this ice\" is Loki, so Loki is trashed and Loot Box stays (ruling 1; filed, area 13, CR 4.1.2b: a card taken from the deck is left in no zone)"
+      "rulings-2-ice-1.test.ts › Loot Box: when Loki gains its subroutines and they resolve, \"this ice\" is Loki, so Loki is trashed and Loot Box stays (ruling 1; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)"
     ],
     "lucky-charm#1": [
       "rulings-2-hardware-1.test.ts › Lucky Charm: after the Runner chooses \"end the run\" for Data Raven's encounter ability, it can prevent the run from ending (ruling 1; filed, area 11, CR 1.2.1: blocked by the Lucky Charm row)",
@@ -2166,8 +2166,8 @@
       "rulings-resource.test.ts › Psych Mike: accessing the same R&D card twice in a run (Shiro, then the run's breach) gains 2 credits (ruling 1; CR 6.9.6d)"
     ],
     "psychokinesis#1": [
-      "rulings-2-operation-2.test.ts › Psychokinesis: after it resolves the Corp's action phase ends, so the clicks left go unused (ruling 1; filed, area 13, CR 4.1.2b: an R&D card is left in no zone)",
-      "rulings-2-operation-2.test.ts › Psychokinesis: played first with Subcontract, it ends the action phase, no second operation is played and Subcontract is trashed (ruling 1; follow-up; filed, area 13, CR 4.1.2b: an R&D card is left in no zone)"
+      "rulings-2-operation-2.test.ts › Psychokinesis: after it resolves the Corp's action phase ends, so the clicks left go unused (ruling 1; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)",
+      "rulings-2-operation-2.test.ts › Psychokinesis: played first with Subcontract, it ends the action phase, no second operation is played and Subcontract is trashed (ruling 1; follow-up; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)"
     ],
     "public-trail#1": [
       "rulings-operation.test.ts › Public Trail: the tag it gives is the Runner taking a tag, so NBN: Reality Plus triggers (ruling 1)"
@@ -2315,7 +2315,7 @@
       "rulings-2-operation-2.test.ts › Sacrifice: it cannot be played while the Corp has no bad publicity (ruling 1; follow-up; filed, area 11, CR 1.2.1: playable with no bad publicity)"
     ],
     "sadaka#1": [
-      "rulings-2-ice-2.test.ts › Sadaka: when the Corp declines to trash a card in HQ, its second subroutine still trashes Sadaka (ruling 1; filed, area 13, CR 4.1.2b: a card taken from the deck is left in no zone)"
+      "rulings-2-ice-2.test.ts › Sadaka: when the Corp declines to trash a card in HQ, its second subroutine still trashes Sadaka (ruling 1; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)"
     ],
     "sadyojata#1": [
       "rulings-2-program-2.test.ts › Sadyojata: NEXT Bronze, already a code gate, still has only 2 subtypes after Rielle \"Kit\" Peddler gives it code gate, so Sadyojata cannot break it (ruling 1; CR 2.16.5)",
@@ -2484,7 +2484,7 @@
     ],
     "stargate#1": [
       "rulings-2-program-2.test.ts › Stargate: after its run ends unsuccessfully, it cannot be used again that turn (ruling 1; follow-up)",
-      "rulings-2-program-2.test.ts › Stargate: the 2 revealed cards not trashed go back to R&D in their original order (ruling 1; filed, area 13, CR 4.1.2b: an R&D card is left in no zone)"
+      "rulings-2-program-2.test.ts › Stargate: the 2 revealed cards not trashed go back to R&D in their original order (ruling 1; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)"
     ],
     "stavka#1": [
       "rulings-ice.test.ts › Stavka: rezzed by Send a Message during a run on its server, its rez ability still triggers (ruling 1)"
@@ -2629,7 +2629,7 @@
     ],
     "the-class-act#1": [
       "rulings-2-resource-2.test.ts › The Class Act: if it is trashed the turn it is installed, the Runner does not draw 4 when the discard phase ends (ruling 1)",
-      "rulings-2-resource-2.test.ts › The Class Act: the Runner discards to hand size first, then draws 4, and hand size is not checked again (ruling 1; follow-up; filed, area 13, CR 4.1.2b: a stack card is left in no zone)"
+      "rulings-2-resource-2.test.ts › The Class Act: the Runner discards to hand size first, then draws 4, and hand size is not checked again (ruling 1; follow-up; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)"
     ],
     "the-class-act#2": [
       "rulings-2-resource-2.test.ts › The Class Act: with Verbal Plasticity, the draw action looks at 3 cards, puts 1 on the bottom and draws the other 2 (ruling 2; filed, area 13, CR 1.2.1: no look at 3 cards with Verbal Plasticity)"

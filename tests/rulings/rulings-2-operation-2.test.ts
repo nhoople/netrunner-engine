@@ -313,14 +313,14 @@ describe("Preemptive Action", () => {
 });
 
 describe("Psychokinesis", () => {
-  it.skip("Psychokinesis: after it resolves the Corp's action phase ends, so the clicks left go unused (ruling 1; filed, area 13, CR 4.1.2b: an R&D card is left in no zone)", () => {
+  it.skip("Psychokinesis: after it resolves the Corp's action phase ends, so the clicks left go unused (ruling 1; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)", () => {
     let s = newGame({ hq: ["psychokinesis"], rd: ["hedge-fund"] });
     expect(s.corp.clicks).toBeGreaterThanOrEqual(2);
     s = finishTerminal(play(s, "psychokinesis-1"));
     expectActionPhaseEnded(s);
   });
 
-  it.skip("Psychokinesis: played first with Subcontract, it ends the action phase, no second operation is played and Subcontract is trashed (ruling 1; follow-up; filed, area 13, CR 4.1.2b: an R&D card is left in no zone)", () => {
+  it.skip("Psychokinesis: played first with Subcontract, it ends the action phase, no second operation is played and Subcontract is trashed (ruling 1; follow-up; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)", () => {
     const s = newGame({
       hq: ["subcontract", "psychokinesis", "hedge-fund"],
       rd: ["ice-wall"],

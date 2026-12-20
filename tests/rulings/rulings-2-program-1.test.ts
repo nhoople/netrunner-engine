@@ -795,7 +795,7 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
 
   // --- Customized Secretary ---------------------------------------------
 
-  it.skip("Customized Secretary: a program installed from it moves off it and is installed in the rig (ruling 1; filed, area 13, CR 4.1.2b: a stack card is left in no zone)", () => {
+  it.skip("Customized Secretary: a program installed from it moves off it and is installed in the rig (ruling 1; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)", () => {
     let s = newGame({
       grip: ["customized-secretary"],
       stack: ["datasucker", "sure-gamble"],
@@ -1347,13 +1347,13 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
     return choose(s, "keyhole-trash:pad-campaign-1");
   }
 
-  it.skip("Keyhole: the card it trashes goes to Archives faceup (ruling 1; filed, area 13, CR 4.1.2b: an R&D card is left in no zone)", () => {
+  it.skip("Keyhole: the card it trashes goes to Archives faceup (ruling 1; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)", () => {
     const s = keyholeRun(false);
     expect(s.cards["pad-campaign-1"]?.zone).toBe("corp:archives");
     expect(s.cards["pad-campaign-1"]?.faceup).toBe(true);
   });
 
-  it.skip("Keyhole: trashed by Grim during its own run, its replacement still happens and a card from R&D is trashed (ruling 2; filed, area 13, CR 4.1.2b: an R&D card is left in no zone)", () => {
+  it.skip("Keyhole: trashed by Grim during its own run, its replacement still happens and a card from R&D is trashed (ruling 2; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)", () => {
     const s = keyholeRun(true);
     expect(s.cards["keyhole-1"]?.zone).toBe("runner:heap");
     expect(s.cards["pad-campaign-1"]?.zone).toBe("corp:archives");

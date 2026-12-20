@@ -128,7 +128,7 @@ describe("Accelerated Diagnostics", () => {
     );
   });
 
-  it.skip("Accelerated Diagnostics: the Corp may play the operations it looked at in any order, not topmost first (ruling 2; filed, area 13, CR 4.1.2b: an R&D card is left in no zone)", () => {
+  it.skip("Accelerated Diagnostics: the Corp may play the operations it looked at in any order, not topmost first (ruling 2; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)", () => {
     let s = newGame({
       hq: ["accelerated-diagnostics"],
       rd: ["ice-wall", "beanstalk-royalties", "hedge-fund", "pad-campaign"],
@@ -155,7 +155,7 @@ describe("Accelerated Diagnostics", () => {
     );
   });
 
-  it.skip("Accelerated Diagnostics: an operation played with it resolves fully before the next is played or the rest are trashed (ruling 3; filed, area 13, CR 4.1.2b: an R&D card is left in no zone)", () => {
+  it.skip("Accelerated Diagnostics: an operation played with it resolves fully before the next is played or the rest are trashed (ruling 3; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)", () => {
     let s = newGame({
       hq: ["accelerated-diagnostics"],
       rd: ["ice-wall", "fully-operational", "beanstalk-royalties", "ice-wall"],
@@ -199,7 +199,7 @@ describe("Accelerated Diagnostics", () => {
     expect(s.corp.hand).toContain("beanstalk-royalties-1");
   });
 
-  it.skip("Accelerated Diagnostics: a card moved into the top 3 of R&D after it is played cannot be played with it (ruling 5; filed, area 13, CR 4.1.2b: an R&D card is left in no zone)", () => {
+  it.skip("Accelerated Diagnostics: a card moved into the top 3 of R&D after it is played cannot be played with it (ruling 5; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)", () => {
     // Heritage Committee draws 3 and puts Beanstalk Royalties from HQ on
     // top of R&D.
     let s = newGame({

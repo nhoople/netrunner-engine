@@ -1065,7 +1065,7 @@ describe("The Class Act", () => {
     expect(s.runner.deck).toHaveLength(stack);
   });
 
-  it.skip("The Class Act: the Runner discards to hand size first, then draws 4, and hand size is not checked again (ruling 1; follow-up; filed, area 13, CR 4.1.2b: a stack card is left in no zone)", () => {
+  it.skip("The Class Act: the Runner discards to hand size first, then draws 4, and hand size is not checked again (ruling 1; follow-up; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)", () => {
     let s = newGame({
       grip: [
         "the-class-act",

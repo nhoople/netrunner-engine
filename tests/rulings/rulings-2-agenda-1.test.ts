@@ -142,7 +142,7 @@ function advanceTo(s: GameState, cardId: string, counters: number): GameState {
 // ---------------------------------------------------------------------------
 
 describe("Architect Deployment Test", () => {
-  it.skip("Architect Deployment Test: the cards the Corp looked at and did not install stay in R&D in the order they were in (ruling 1; filed, area 13, CR 4.1.2b: an R&D card left in no zone)", () => {
+  it.skip("Architect Deployment Test: the cards the Corp looked at and did not install stay in R&D in the order they were in (ruling 1; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)", () => {
     let s = game({
       hq: ["architect-deployment-test"],
       rd: [
@@ -1576,7 +1576,7 @@ describe("Bacterial Programming", () => {
     return { s, accessed };
   }
 
-  it.skip("Bacterial Programming: stolen from R&D with accesses left, the Runner goes on accessing from the card the Corp left on top (ruling 1; filed, area 13, CR 4.1.2b: an R&D card left in no zone)", () => {
+  it.skip("Bacterial Programming: stolen from R&D with accesses left, the Runner goes on accessing from the card the Corp left on top (ruling 1; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)", () => {
     let s = game({
       rd: [
         "hedge-fund", // drawn by the Corp's first mandatory draw
@@ -1614,7 +1614,7 @@ describe("Bacterial Programming", () => {
     expect(points(end, "runner")).toBe(5);
   });
 
-  it.skip("Bacterial Programming: stolen from HQ with accesses left, cards the Corp adds to HQ do not change how many cards the Runner accesses (ruling 1; follow-up; filed, area 13, CR 4.1.2b: an R&D card left in no zone)", () => {
+  it.skip("Bacterial Programming: stolen from HQ with accesses left, cards the Corp adds to HQ do not change how many cards the Runner accesses (ruling 1; follow-up; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)", () => {
     let s = game({
       hq: ["bacterial-programming", "ice-wall", "enigma", "wall-of-static"],
       rd: ["hostile-takeover", "hostile-takeover"],

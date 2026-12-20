@@ -1007,7 +1007,7 @@ describe("program rulings, batch program-2 (TL-rulings-2)", () => {
     serverId: "rd",
   } as Action;
 
-  it.skip("Stargate: the 2 revealed cards not trashed go back to R&D in their original order (ruling 1; filed, area 13, CR 4.1.2b: an R&D card is left in no zone)", () => {
+  it.skip("Stargate: the 2 revealed cards not trashed go back to R&D in their original order (ruling 1; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)", () => {
     let s = stargateRun();
     // The Corp drew the first Hedge Fund; R&D's top 3 are now Hedge Fund,
     // Ice Wall, Enigma.

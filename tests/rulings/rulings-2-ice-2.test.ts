@@ -378,7 +378,7 @@ describe("RSVP", () => {
 // ---------------------------------------------------------------------------
 
 describe("Sadaka", () => {
-  it.skip("Sadaka: when the Corp declines to trash a card in HQ, its second subroutine still trashes Sadaka (ruling 1; filed, area 13, CR 4.1.2b: a card taken from the deck is left in no zone)", () => {
+  it.skip("Sadaka: when the Corp declines to trash a card in HQ, its second subroutine still trashes Sadaka (ruling 1; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)", () => {
     let s = newGame({
       hq: ["sadaka"],
       rd: ["hedge-fund", "hedge-fund", "hedge-fund", "hedge-fund"],

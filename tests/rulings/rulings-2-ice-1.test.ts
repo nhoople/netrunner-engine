@@ -1244,7 +1244,7 @@ describe("Loot Box", () => {
   // verified) says "this ice" is Loki, so Loki trashes itself. This test
   // follows the later ruling, which CR 10.1.5 backs: a card's own name or
   // "this ice" means the object resolving the text.
-  it.skip('Loot Box: when Loki gains its subroutines and they resolve, "this ice" is Loki, so Loki is trashed and Loot Box stays (ruling 1; filed, area 13, CR 4.1.2b: a card taken from the deck is left in no zone)', () => {
+  it.skip('Loot Box: when Loki gains its subroutines and they resolve, "this ice" is Loki, so Loki is trashed and Loot Box stays (ruling 1; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)', () => {
     let s = lokiBoard("loot-box", (x) => {
       // The Runner does not pay, so the run ends before the second subroutine.
       x = passUntil(x, (y) => !encountering("loot-box-1")(y));
