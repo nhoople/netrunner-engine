@@ -2431,10 +2431,6 @@
       ],
       "readers": [
         {
-          "site": "src/effects/hostingAndTrash/hostKinds.ts#applyHostKinds",
-          "kinds": []
-        },
-        {
           "site": "src/legality/checkpointRules.ts#hostedOnForbiddenHost",
           "kinds": []
         }
