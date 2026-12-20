@@ -11,7 +11,6 @@ import { facedownInstalledRunnerCard } from "../../state/continuous/active.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
-import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import {
   hostOutsideGameIdentity,
@@ -667,10 +666,9 @@ export function applyHostKinds(
       // Condition counters: CR 10.1.4. Hosting: CR 1.13.1, 1.13.12.
       const host = state.cards[action.hostId];
       if (!host || !source) return { ok: true };
-      if (host.cannotHostCards && !abilitiesSuppressed(state, action.hostId)) {
-        log(state, `${host.title} cannot host cards.`);
-        return { ok: true };
-      }
+      // A condition counter is a counter, not a card (CR 10.1.4, 1.9.5j, 1.13.6d,
+      // 3.5.1a), so "cannot host cards" (Tithonium) never refuses it, rezzed
+      // or not, and the Runner learns nothing of an unrezzed host.
       hostCard(state, sourceId, action.hostId, { faceup: true });
       source.convertedInto = "counter";
       // The engine marks an active Corp card rezzed; a Runner card is never
@@ -678,7 +676,7 @@ export function applyHostKinds(
       if (source.side === "corp") markFaceupWithoutRez(source);
       log(
         state,
-        `Host ${source.title} on ${host.title} as a condition counter (CR ${CR.cardToCounter.number}).`,
+        `Host ${source.title} on ${openCardName(state, host.id, "runner")} as a condition counter (CR ${CR.cardToCounter.number}).`,
       );
       return { ok: true };
     }

@@ -87,7 +87,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 4.3 | Hand | area 4 | 4.3.6 → area 11 | 0 | 22 | 12 |
 | 4.4 | Discard Pile | area 1 |  | 67 | 136 | 38 |
 | 4.5 | Score Area | area 11 |  | 0 | 3 | 2 |
-| 4.6 | Play Area | area 5 | 4.6.2 → area 4; 4.6.3 → area 4; 4.6.4e → area 11; 4.6.5d → area 11; 4.6.8e → area 14; 4.6.9 → area 2 | 89 | 187 | 79 |
+| 4.6 | Play Area | area 5 | 4.6.2 → area 4; 4.6.3 → area 4; 4.6.4e → area 11; 4.6.5d → area 11; 4.6.8e → area 14; 4.6.9 → area 2 | 89 | 189 | 80 |
 | 4.7 | Bank | reference |  | 0 | 0 | 0 |
 | 4.8 | Set Aside | area 13 | 4.8.5 → area 2; 4.8.6 → area 4; 4.8.7 → area 4 | 29 | 16 | 11 |
 | 4.9 | Remove from the Game | area 2 |  | 17 | 45 | 17 |
@@ -112,13 +112,13 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 7.3 | Breaching Servers | area 8 |  | 144 | 272 | 65 |
 | 7.4 | Determining Candidates | area 8 |  | 91 | 154 | 35 |
 | 7.5 | Steps of Breaching a Server | area 8 |  | 2 | 14 | 3 |
-| 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 277 | 572 | 122 |
+| 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 277 | 574 | 123 |
 | 8.2 | Card Movements | reference | 8.2.2 → fidelity | 14 | 49 | 22 |
 | 8.3 | Arranging and Rearranging Cards | area 2 |  | 30 | 72 | 17 |
 | 8.4 | Drawing Cards | area 13 |  | 51 | 36 | 14 |
 | 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 483 | 1552 | 220 |
 | 8.6 | Playing Events and Operations | area 11 |  | 105 | 111 | 32 |
-| 8.7 | Searching for Cards | area 13 |  | 233 | 430 | 63 |
+| 8.7 | Searching for Cards | area 13 |  | 233 | 451 | 63 |
 | 8.8 | Swapping Cards | area 3 |  | 97 | 175 | 34 |
 | 9.1 | General | fidelity |  | 146 | 136 | 54 |
 | 9.2 | Timing and Priority | fidelity |  | 202 | 365 | 116 |
@@ -133,7 +133,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 67 | 23 |
 | 9.12 | Other Rules and Terminology | standardization |  | 186 | 510 | 105 |
 | 10.1 | General | reference |  | 23 | 36 | 17 |
-| 10.2 | Information | area 4 |  | 418 | 1490 | 254 |
+| 10.2 | Information | area 4 |  | 418 | 1499 | 255 |
 | 10.3 | Checkpoints | fidelity |  | 268 | 278 | 66 |
 | 10.4 | Damage | area 9 |  | 48 | 81 | 35 |
 | 10.5 | Tags | area 15 |  | 20 | 5 | 4 |

@@ -14,7 +14,8 @@
  * - CR 1.2.4: "as much of that instruction as possible is carried out. Any
  *   parts of the instruction that are not possible to carry out are
  *   ignored."
- * - CR 1.2.2: "the 'cannot' ability takes precedence."
+ * - CR 1.9.5j, 1.13.6d: a condition counter is a counter, not a card, so
+ *   "cannot host cards" does not refuse it.
  * - CR 10.2.2a: unrezzed ice is hidden information to the Runner.
  */
 import { describe, expect, it } from "vitest";
@@ -46,7 +47,7 @@ describe("Patch, Eavesdrop and Tithonium (card text; CR 1.13.6d, 1.2.4, 10.2.2a)
     );
   });
 
-  it("with Tithonium the only rezzed ice, playing Patch hosts nothing on Tithonium, which stays strength 5 (CR 1.2.2)", () => {
+  it("with Tithonium the only rezzed ice, playing Patch hosts it on Tithonium: a condition counter is not a card (CR 1.9.5j, 1.13.6d)", () => {
     let s = newGame({ hq: ["tithonium", "patch"] });
     s = corpInstall(s, "tithonium-1", { ice: "hq" });
     s = toRunnerAction(endTurn(s));
@@ -60,18 +61,15 @@ describe("Patch, Eavesdrop and Tithonium (card text; CR 1.13.6d, 1.2.4, 10.2.2a)
     expect(effectiveIceStrength(s, "tithonium-1")).toBe(5);
 
     s = play(s, "patch-1");
-    // If Tithonium is offered, choose it: it still hosts nothing.
+    // "Cannot host cards" does not refuse a condition counter, and a
+    // checkpoint does not trash it (CR 1.9.5j, 1.13.6d, 10.3.1e).
     const offer = s.pendingChoice?.options.find((o) =>
       o.label.includes("Tithonium"),
     );
     if (offer) s = act(s, { type: "choose_option", optionId: offer.id });
     expect(s.pendingChoice).toBeNull();
-    expect(s.cards["patch-1"]!.hostId).toBeUndefined();
-    expect(
-      Object.values(s.cards).filter((c) => c.hostId === "tithonium-1"),
-    ).toEqual([]);
-    expect(effectiveIceStrength(s, "tithonium-1")).toBe(5);
-    expect(s.corp.discardPile).toContain("patch-1");
+    expect(s.cards["patch-1"]!.hostId).toBe("tithonium-1");
+    expect(s.corp.discardPile).not.toContain("patch-1");
   });
 
   it("with Enigma unrezzed protecting HQ, playing Eavesdrop asks the Corp, whose option names Enigma while the Runner's view does not; Eavesdrop is then hosted on Enigma faceup", () => {

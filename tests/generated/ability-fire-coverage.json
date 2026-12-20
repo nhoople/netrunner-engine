@@ -442,8 +442,8 @@
     "asa-group-security-through-vigilance#0": 4,
     "ash-2x3zb9cy#1": 8,
     "ashen-epilogue#0": 3,
-    "asmund-pudlat#1": 4,
-    "asmund-pudlat#2": 2,
+    "asmund-pudlat#1": 8,
+    "asmund-pudlat#2": 3,
     "assimilator#0": 7,
     "astrolabe#3": 10,
     "astroscript-pilot-program#0": 2,
@@ -758,8 +758,8 @@
     "earth-station-sea-headquarters#3": 2,
     "earth-station-sea-headquarters#5": 2,
     "easy-mark#0": 11,
-    "eavesdrop#0": 3,
-    "eavesdrop#1": 1,
+    "eavesdrop#0": 9,
+    "eavesdrop#1": 2,
     "eden-shard#2": 2,
     "edge-of-world#1": 8,
     "editorial-division-ad-nihilum#0": 6,
@@ -1374,7 +1374,7 @@
     "order-of-sol#1": 6,
     "otoroshi#0": 15,
     "otto-campaign#0": 1,
-    "oversight-ai#0": 5,
+    "oversight-ai#0": 6,
     "owl#0": 6,
     "pad-campaign#1": 22,
     "pad-factory#1": 3,
@@ -1780,13 +1780,13 @@
     "titan-transnational-investing-in-your-future#0": 1,
     "tithe#0": 24,
     "tithe#1": 25,
-    "tithonium#2": 1,
-    "tithonium#3": 1,
-    "tithonium#4": 1,
+    "tithonium#2": 2,
+    "tithonium#3": 2,
+    "tithonium#4": 2,
     "tl-dr#0": 3,
     "tmi#0": 2,
     "tmi#1": 1,
-    "tocsin#0": 4,
+    "tocsin#0": 6,
     "tollbooth#0": 19,
     "tollbooth#1": 10,
     "too-big-to-fail#1": 1,
@@ -5090,14 +5090,14 @@
         "ability": "asmund-pudlat#1",
         "class": "conditional",
         "area": "area 13",
-        "tests": 4,
+        "tests": 8,
         "sweeps": 1
       },
       {
         "ability": "asmund-pudlat#2",
         "class": "conditional",
         "area": "area 1",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 2
       }
     ],
@@ -9055,7 +9055,7 @@
         "class": "play",
         "name": "Install Eavesdrop on a piece of ice as a hosted condition counter with the text \"Whenever the Runner encounters host ice, Trace[3]. If successful, give the Runner 1 tag.\"",
         "area": "area 1",
-        "tests": 3,
+        "tests": 9,
         "sweeps": 3
       },
       {
@@ -9063,7 +9063,7 @@
         "class": "conditional",
         "name": "Whenever the Runner encounters host ice, Trace[3]. If successful, give the Runner 1 tag.",
         "area": "area 11",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 0
       }
     ],
@@ -16890,7 +16890,7 @@
         "class": "play",
         "name": "Rez a piece of ice, ignoring all costs, and install Oversight AI on that ice as a hosted condition counter with the text \"Trash host ice if all its subroutines are broken during a single encounter.\"",
         "area": "area 7",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 3
       }
     ],
@@ -21886,7 +21886,7 @@
         "class": "subroutine",
         "name": "tithonium-trash-program-1",
         "area": "area 1",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 3
       },
       {
@@ -21894,7 +21894,7 @@
         "class": "subroutine",
         "name": "tithonium-trash-program-2",
         "area": "area 1",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 3
       },
       {
@@ -21902,7 +21902,7 @@
         "class": "subroutine",
         "name": "tithonium-trash-resource-etr",
         "area": "area 1",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -21940,7 +21940,7 @@
         "class": "paid",
         "name": "tocsin-search",
         "area": "area 13",
-        "tests": 4,
+        "tests": 6,
         "sweeps": 6
       },
       {
