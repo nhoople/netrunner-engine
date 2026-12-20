@@ -1,0 +1,276 @@
+/**
+ * The push gate (scripts/push-gate.mjs, TL-ci-rounds): a run records whether
+ * the suite, the generated tables and the repo checks passed at a tree, and
+ * `--check` (asked by the meta repo's push-gate hook before a `git push`)
+ * clears only a commit whose tree a passed run left. Here the steps are
+ * small stand-ins in throwaway repositories, so each case shows the gate
+ * refusing the push it guards against.
+ */
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  checkPush,
+  defaultSteps,
+  exemption,
+  runGate,
+  verdict,
+  type GateStep,
+} from "../../scripts/push-gate.mjs";
+
+const repos: string[] = [];
+
+function git(cwd: string, ...args: string[]): string {
+  return execFileSync("git", args, {
+    cwd,
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      GIT_AUTHOR_NAME: "test",
+      GIT_AUTHOR_EMAIL: "test@example.invalid",
+      GIT_COMMITTER_NAME: "test",
+      GIT_COMMITTER_EMAIL: "test@example.invalid",
+    },
+  }).trim();
+}
+
+function write(cwd: string, file: string, text: string): void {
+  mkdirSync(dirname(join(cwd, file)), { recursive: true });
+  writeFileSync(join(cwd, file), text);
+}
+
+function commitAll(cwd: string, message: string): void {
+  git(cwd, "add", "-A");
+  git(cwd, "commit", "--quiet", "-m", message);
+}
+
+/** A repository with origin/master at a base commit and a branch one source change ahead. */
+function repo(): string {
+  const dir = mkdtempSync(join(tmpdir(), "push-gate-"));
+  repos.push(dir);
+  git(dir, "init", "--quiet", "-b", "master");
+  write(dir, "src/a.ts", "export const a = 1;\n");
+  write(dir, "tests/generated/table.md", "old\n");
+  write(
+    dir,
+    "package.json",
+    '{\n  "name": "x",\n  "version": "1.0.0",\n  "private": true\n}\n',
+  );
+  write(dir, "docs/readme.md", "docs\n");
+  commitAll(dir, "base");
+  git(dir, "update-ref", "refs/remotes/origin/master", "HEAD");
+  git(dir, "checkout", "--quiet", "-b", "claude/slice");
+  write(dir, "src/a.ts", "export const a = 2;\n");
+  commitAll(dir, "slice");
+  return dir;
+}
+
+const node = (code: string) => ["node", "-e", code];
+const pass = (name: string): GateStep => ({ name, cmd: node("") });
+const fail = (name: string): GateStep => ({
+  name,
+  cmd: node("console.log('1 test failed'); process.exit(1)"),
+});
+/** A step that regenerates the table, as the CR section owners step does. */
+const regenerate: GateStep = {
+  name: "table",
+  cmd: node(
+    "require('fs').writeFileSync('tests/generated/table.md', 'new\\n')",
+  ),
+};
+const quiet = { log: () => {} };
+
+afterEach(() => {
+  for (const dir of repos.splice(0))
+    rmSync(dir, { recursive: true, force: true });
+});
+
+describe("the push gate", () => {
+  it("refuses a commit no gate run has passed, and says how to run it through heavy.sh", () => {
+    const dir = repo();
+    const { allow, reason } = checkPush(dir);
+    expect(allow).toBe(false);
+    expect(reason).toMatch(/No push gate run has passed/);
+    expect(reason).toContain("heavy.sh");
+    expect(reason).toContain("node scripts/push-gate.mjs");
+  });
+
+  it("refuses a commit whose run had a failing test, naming the step, and skips the step that needs it", () => {
+    const dir = repo();
+    const record = runGate({
+      cwd: dir,
+      steps: [
+        fail("suite"),
+        { ...pass("ability fire coverage"), after: "suite" },
+        pass("lint"),
+      ],
+      ...quiet,
+    });
+    expect(record.passed).toBe(false);
+    expect(record.steps.map((s) => s.status)).toEqual([
+      "fail",
+      "skipped",
+      "pass",
+    ]);
+    expect(verdict(record).code).toBe(1);
+    const { allow, reason } = checkPush(dir);
+    expect(allow).toBe(false);
+    expect(reason).toMatch(
+      /failed at .*suite \(fail\), ability fire coverage \(skipped\)/,
+    );
+  });
+
+  it("allows a commit whose tree a run passed at, and refuses the next commit until it runs again", () => {
+    const dir = repo();
+    const record = runGate({
+      cwd: dir,
+      steps: [pass("suite"), pass("lint")],
+      ...quiet,
+    });
+    expect(record.passed).toBe(true);
+    expect(verdict(record).code).toBe(0);
+    expect(checkPush(dir).allow).toBe(true);
+    // A new message on the same tree needs no new run.
+    git(dir, "commit", "--quiet", "--amend", "-m", "reworded");
+    expect(checkPush(dir).allow).toBe(true);
+    write(dir, "src/a.ts", "export const a = 3;\n");
+    commitAll(dir, "more");
+    expect(checkPush(dir).allow).toBe(false);
+  });
+
+  it("refuses a commit with a stale generated table, and allows it once the regenerated table is committed", () => {
+    const dir = repo();
+    const record = runGate({
+      cwd: dir,
+      steps: [regenerate, pass("suite")],
+      ...quiet,
+    });
+    expect(record.passed).toBe(true);
+    expect(record.regenerated).toEqual(["tests/generated/table.md"]);
+    expect(verdict(record)).toMatchObject({
+      code: 1,
+      text: expect.stringMatching(/Commit them as they are/),
+    });
+    const stale = checkPush(dir);
+    expect(stale.allow).toBe(false);
+    expect(stale.reason).toMatch(
+      /regenerated tests\/generated\/table\.md, which this commit has stale/,
+    );
+    commitAll(dir, "regenerate the table");
+    expect(checkPush(dir).allow).toBe(true);
+  });
+
+  it("counts uncommitted edits in the tree it runs on, so a commit without them is not cleared", () => {
+    const dir = repo();
+    write(dir, "src/b.ts", "export const b = 1;\n");
+    expect(runGate({ cwd: dir, steps: [pass("suite")], ...quiet }).passed).toBe(
+      true,
+    );
+    expect(checkPush(dir).allow).toBe(false);
+    commitAll(dir, "add b");
+    expect(checkPush(dir).allow).toBe(true);
+  });
+
+  it("does not pass a run during which a file outside the generated tables changed", () => {
+    const dir = repo();
+    const record = runGate({
+      cwd: dir,
+      steps: [
+        {
+          name: "edit",
+          cmd: node("require('fs').writeFileSync('src/a.ts', 'x')"),
+        },
+      ],
+      ...quiet,
+    });
+    expect(record.passed).toBe(false);
+    expect(record.unexpected).toEqual(["src/a.ts"]);
+    expect(verdict(record).text).toMatch(/changed during the run: src\/a\.ts/);
+  });
+
+  it("puts back a file a step only stamps, as prepare-data stamps the CR pin's fetch time", () => {
+    const dir = repo();
+    const stamp = (restore?: string[]): GateStep => ({
+      name: "prepare-data",
+      cmd: node("require('fs').writeFileSync('docs/readme.md', 'stamped')"),
+      ...(restore ? { restore } : {}),
+    });
+    expect(
+      runGate({ cwd: dir, steps: [stamp()], ...quiet }).unexpected,
+    ).toEqual(["docs/readme.md"]);
+    git(dir, "checkout", "--", "docs/readme.md");
+    const record = runGate({
+      cwd: dir,
+      steps: [stamp(["docs/readme.md"])],
+      ...quiet,
+    });
+    expect(record.passed).toBe(true);
+    expect(git(dir, "status", "--porcelain")).toBe("");
+  });
+
+  it("needs no run for a commit that changes only Markdown outside tests/ or only the release version", () => {
+    const dir = repo();
+    git(dir, "checkout", "--quiet", "-b", "docs", "origin/master");
+    write(dir, "docs/readme.md", "more docs\n");
+    commitAll(dir, "docs");
+    expect(exemption(dir, "HEAD")).toMatch(/only Markdown/);
+    expect(checkPush(dir).allow).toBe(true);
+
+    git(dir, "checkout", "--quiet", "-b", "table", "origin/master");
+    write(dir, "tests/generated/table.md", "hand edit\n");
+    commitAll(dir, "table");
+    expect(exemption(dir, "HEAD")).toBeNull();
+
+    git(dir, "checkout", "--quiet", "-b", "release", "origin/master");
+    write(
+      dir,
+      "package.json",
+      '{\n  "name": "x",\n  "version": "1.0.1",\n  "private": true\n}\n',
+    );
+    commitAll(dir, "Release v1.0.1");
+    expect(exemption(dir, "HEAD")).toMatch(/release version/);
+
+    write(
+      dir,
+      "package.json",
+      '{\n  "name": "x",\n  "version": "1.0.1",\n  "private": false\n}\n',
+    );
+    commitAll(dir, "and more");
+    expect(exemption(dir, "HEAD")).toBeNull();
+    expect(checkPush(dir).allow).toBe(false);
+  });
+
+  it("runs the whole suite with ability fire records, regenerates both tables and runs every repo check", () => {
+    const steps = defaultSteps("/tmp/out");
+    expect(steps.map((s) => s.name)).toEqual([
+      "prepare-data",
+      "CR section owners table",
+      "suite",
+      "ability fire coverage",
+      "format:check",
+      "lint",
+      "typecheck",
+      "typecheck:tests",
+      "knip",
+    ]);
+    expect(steps[0]!.restore).toEqual(["vendor/cr-data/PIN.json"]);
+    const suite = steps.find((s) => s.name === "suite")!;
+    expect(suite.cmd).toEqual(["npx", "vitest", "run"]);
+    expect(suite.env).toEqual({ ABILITY_FIRE_OUT: "/tmp/out" });
+    expect(steps.find((s) => s.name === "ability fire coverage")).toMatchObject(
+      {
+        cmd: [
+          "npx",
+          "tsx",
+          "scripts/update-ability-fire.ts",
+          "--from",
+          "/tmp/out",
+        ],
+        after: "suite",
+      },
+    );
+    expect(steps[1]!.env).toEqual({ UPDATE_CR_SECTION_OWNERS: "1" });
+  });
+});

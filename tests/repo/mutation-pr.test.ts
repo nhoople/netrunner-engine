@@ -3,8 +3,12 @@
  * the tests the nightly coverage map narrows it to, and when it may reuse its
  * last results (stryker/pr-plan.mjs, run by stryker/pr-run.mjs in CI).
  */
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { MARKER, prList } from "../../scripts/mutation-pr-list.js";
 import {
   mergeCoverageMap,
   prShard,
@@ -16,6 +20,19 @@ import {
 } from "../../stryker/pr-plan.mjs";
 
 const ci = readFileSync(".github/workflows/ci.yml", "utf8");
+/** One top-level job of ci.yml, from its name to the next job's. */
+const job = (name: string) => {
+  const at = ci.indexOf(`\n  ${name}:\n`);
+  if (at < 0) throw new Error(`no job ${name}`);
+  const rest = ci.slice(at + 1);
+  const next = rest.slice(1).search(/\n {2}[\w-]+:\n/);
+  return next < 0 ? rest : rest.slice(0, next + 2);
+};
+const jobs = [...ci.matchAll(/^ {2}([\w-]+):$/gm)]
+  .map((m) => m[1]!)
+  .filter((name) => ci.indexOf(`\n  ${name}:\n`) > ci.indexOf("\njobs:\n"));
+const PR_GROUP =
+  "group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}";
 
 describe("pull request mutation shards", () => {
   const minutes: Record<string, number> = {
@@ -52,8 +69,9 @@ describe("pull request mutation shards", () => {
     expect(() => prShard(["src/a.ts"], 0, 4, price)).toThrow(/not 1 to 4/);
   });
 
-  it("runs 4 shards after the test shards, each through pr-run.mjs", () => {
-    expect(ci).toMatch(/^ {2}mutation:\n(?: {4}.*\n)*? {4}needs: tests$/m);
+  it("runs 4 shards beside the test shards, not after them, each through pr-run.mjs", () => {
+    expect(job("mutation")).toMatch(/^ {4}needs: mutation-plan$/m);
+    expect(job("mutation")).not.toMatch(/needs:.*\btests\b/);
     expect(ci).toContain("shard: [1, 2, 3, 4]");
     expect(ci).toContain("MUTATION_SHARD: ${{ matrix.shard }}/4");
     expect(ci).toContain("node stryker/pr-run.mjs");
@@ -71,13 +89,55 @@ describe("pull request mutation shards", () => {
     ).toHaveLength(2);
   });
 
-  it("cancels a pull request's run a newer push replaces, and only a pull request's", () => {
-    expect(ci).toContain(
-      "group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}",
+  it("cancels the jobs of a pull request's run a newer push replaces, and only a pull request's", () => {
+    expect(jobs).toEqual([
+      "checks",
+      "tests",
+      "generated",
+      "release-tags",
+      "mutation-plan",
+      "mutation",
+      "mutation-list",
+      "test",
+      "jnet",
+    ]);
+    // Job by job, so the mutation jobs can be left to finish.
+    expect(ci.slice(0, ci.indexOf("\njobs:\n"))).not.toMatch(/^concurrency:/m);
+    for (const name of ["checks", "generated", "release-tags", "test", "jnet"])
+      expect(job(name), name).toContain(
+        `${PR_GROUP}-${name}\n      cancel-in-progress: \${{ github.event_name == 'pull_request' }}`,
+      );
+    expect(job("tests")).toContain(
+      `${PR_GROUP}-tests-\${{ matrix.shard }}\n      cancel-in-progress: \${{ github.event_name == 'pull_request' }}`,
     );
-    expect(ci).toContain(
-      "cancel-in-progress: ${{ github.event_name == 'pull_request' }}",
+    expect(job("mutation-plan")).not.toContain("concurrency:");
+  });
+
+  it("leaves the last push's mutation shards to finish when only tests or Markdown changed since", () => {
+    expect(job("mutation")).toContain(
+      `${PR_GROUP}-mutation-\${{ matrix.shard }}\n      cancel-in-progress: \${{ needs.mutation-plan.outputs.keep_last != 'true' }}`,
     );
+    const plan = job("mutation-plan");
+    expect(plan).toContain("BEFORE: ${{ github.event.before }}");
+    expect(plan).toContain('git diff --name-only "$BEFORE" "$head"');
+    expect(plan).toContain('import { reusable } from "./stryker/pr-plan.mjs";');
+    expect(plan).toContain('echo "keep_last=$keep" >> "$GITHUB_OUTPUT"');
+  });
+
+  it("puts every shard's open mutants in one list, in the job summary and one pull request comment", () => {
+    const list = job("mutation-list");
+    expect(list).toMatch(/^ {4}needs: mutation$/m);
+    expect(list).toContain("if: ${{ always() &&");
+    expect(list).toContain(
+      `${PR_GROUP}-mutation-list\n      cancel-in-progress: false`,
+    );
+    expect(list).toContain("pattern: mutation-report-*");
+    expect(list).toContain("npx tsx scripts/mutation-pr-list.ts");
+    expect(list).toContain('>> "$GITHUB_STEP_SUMMARY"');
+    expect(list).toContain(`startswith("${MARKER}")`);
+    expect(list).toContain("pull-requests: write");
+    // Informational: the shards carry the verdict.
+    expect(job("test")).not.toContain("mutation-list");
   });
 });
 
@@ -210,5 +270,135 @@ describe("running a narrowed or reused shard again in full", () => {
     expect(run).toMatch(
       /\(tests \|\| reuse\) && runAgainInFull\(status, result\.by\)/,
     );
+  });
+});
+
+describe("the list of every shard's open mutants", () => {
+  const mutant = (
+    status: string,
+    line: number,
+    mutatorName = "StringLiteral",
+  ) => ({
+    status,
+    mutatorName,
+    replacement: '""',
+    location: { start: { line, column: 1 }, end: { line, column: 9 } },
+  });
+  const shardDir = (
+    root: string,
+    shard: number,
+    result: object | null,
+    files?: Record<string, { mutants: object[] }>,
+  ) => {
+    const dir = join(root, `mutation-report-${shard}`);
+    mkdirSync(dir, { recursive: true });
+    if (result)
+      writeFileSync(
+        join(dir, "pr-result.json"),
+        JSON.stringify({
+          shard,
+          count: 4,
+          entries: ["src/x.ts"],
+          status: 0,
+          counts: null,
+          ...result,
+        }),
+      );
+    if (files) writeFileSync(join(dir, "pr.json"), JSON.stringify({ files }));
+  };
+
+  it("merges the survivors of every shard, names a shard with no report, and links the run", () => {
+    const root = mkdtempSync(join(tmpdir(), "mutation-list-"));
+    shardDir(
+      root,
+      1,
+      { status: 1, counts: { Killed: 3, Survived: 1 } },
+      {
+        "/home/runner/work/x/src/state/rez/rez.ts": {
+          mutants: [
+            mutant("Killed", 3),
+            mutant("Survived", 12, "EqualityOperator"),
+          ],
+        },
+      },
+    );
+    shardDir(root, 2, { entries: [] });
+    shardDir(
+      root,
+      3,
+      { status: 1, counts: { NoCoverage: 1 } },
+      {
+        "src/state/rez/derez.ts": { mutants: [mutant("NoCoverage", 40)] },
+      },
+    );
+    const list = prList({
+      dir: root,
+      commit: "0123456789abcdef",
+      run: "https://example.test/run/1",
+    });
+    expect(list.startsWith(`${MARKER}\n`)).toBe(true);
+    expect(list).toContain(
+      "For commit `0123456789ab`, [run](https://example.test/run/1).",
+    );
+    expect(list).toContain(
+      "| 1 | 1 | **failed** (exit 1): Killed 3, Survived 1 |",
+    );
+    expect(list).toContain("| 2 | 0 | no entries |");
+    expect(list).toContain("| 3 | 1 | **failed** (exit 1): NoCoverage 1 |");
+    expect(list).toMatch(/\| 4 \| \? \| \*\*no report\*\*/);
+    expect(list).toContain("**2 open mutant(s): 1 survived, 1 no test runs.**");
+    expect(list).toContain(
+      "Shard(s) 4 sent no report, so this list may be short.",
+    );
+    expect(list).toContain("### By area and file");
+    expect(list).toContain("src/state/rez/rez.ts");
+    expect(list).toContain("- line 12: EqualityOperator survived");
+    expect(list).toContain("- line 40: StringLiteral (no test runs it)");
+    expect(list).not.toContain("/home/runner");
+  });
+
+  it("says when nothing is open, and when no shard reported at all", () => {
+    const root = mkdtempSync(join(tmpdir(), "mutation-list-"));
+    for (const shard of [1, 2, 3, 4])
+      shardDir(
+        root,
+        shard,
+        { counts: { Killed: 2 } },
+        {
+          "src/a.ts": { mutants: [mutant("Killed", shard)] },
+        },
+      );
+    expect(prList({ dir: root })).toContain(
+      "No mutant survived, and every mutant has a test that runs it.",
+    );
+    expect(
+      prList({ dir: mkdtempSync(join(tmpdir(), "mutation-list-")) }),
+    ).toContain("No shard sent a report");
+  });
+
+  it("gets from pr-run.mjs the outcome of a shard with nothing to do", () => {
+    const root = mkdtempSync(join(tmpdir(), "mutation-run-"));
+    mkdirSync(join(root, "reports/mutation"), { recursive: true });
+    writeFileSync(
+      join(root, "reports/mutation/pr-scope.json"),
+      JSON.stringify({ mutate: ["src/index.ts"] }),
+    );
+    const run = spawnSync(process.execPath, [resolve("stryker/pr-run.mjs")], {
+      cwd: root,
+      env: { ...process.env, MUTATION_SHARD: "3/4", GITHUB_STEP_SUMMARY: "" },
+      encoding: "utf8",
+    });
+    expect(run.status, run.stderr).toBe(0);
+    expect(
+      JSON.parse(
+        readFileSync(join(root, "reports/mutation/pr-result.json"), "utf8"),
+      ),
+    ).toEqual({
+      shard: 3,
+      count: 4,
+      entries: [],
+      status: 0,
+      counts: null,
+    });
   });
 });

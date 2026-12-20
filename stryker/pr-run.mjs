@@ -52,17 +52,25 @@ const say = (line) => {
   console.log(line);
   summary.push(line);
 };
+// The shard's outcome, for the list of every shard's survivors
+// (scripts/mutation-pr-list.ts, CI's `mutation-list` job). `counts` is set
+// once Stryker has run.
+let outcome = { counts: null };
 const done = (status) => {
   if (process.env.GITHUB_STEP_SUMMARY)
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary.join("\n")}\n`);
+  writeFileSync(
+    `${dir}/pr-result.json`,
+    `${JSON.stringify({ shard, count, entries: mutate, status, ...outcome }, null, 2)}\n`,
+  );
   process.exit(status);
 };
 
+mkdirSync(dir, { recursive: true });
 if (mutate.length === 0) {
   say("No entries for this shard.");
   done(0);
 }
-mkdirSync(dir, { recursive: true });
 writeFileSync(
   `${dir}/pr-shard.json`,
   `${JSON.stringify({ mutate }, null, 2)}\n`,
@@ -210,6 +218,7 @@ if ((tests || reuse) && runAgainInFull(status, result.by)) {
   result = counts();
 }
 say(`Result: exit ${status}, ${result.text}.`);
+outcome = { counts: result.by };
 // CI keeps the results for the next push only when this run's Stryker wrote
 // them, so a run that wrote none never saves an older run's under its key.
 if (process.env.GITHUB_OUTPUT && mtime() > before)
