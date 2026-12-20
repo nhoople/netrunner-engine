@@ -1,0 +1,1506 @@
+{
+  "batch": "tl-rulings-2c",
+  "reader": {
+    "model": "claude-fable-5-2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.9"
+  },
+  "cases": [
+    {
+      "id": "tlr2-accelerated-diagnostics-6",
+      "confidence": "derived",
+      "rules": [
+        "1.12.3",
+        "1.12.6",
+        "8.6.2",
+        "5.2.6e",
+        "1.2.4"
+      ],
+      "cards": [
+        "Accelerated Diagnostics",
+        "Fast Track",
+        "Beanstalk Royalties",
+        "Hostile Takeover",
+        "Ice Wall"
+      ],
+      "position": "The Corp's identity is Haas-Bioroid: Precision Design and the Runner's is The Catalyst: Convention Breaker (no game text). Turn 1 is the Corp's, with the usual start (3 Corp clicks, 4 Runner clicks, 5 credits each); the Corp has taken its mandatory draw for the turn. HQ and the grip each also hold one other default card that plays no part. Corp turn 1, first action. HQ holds Accelerated Diagnostics. R&D, top first, after the mandatory draw has taken the first Ice Wall into HQ: Fast Track, Beanstalk Royalties, Ice Wall (the second one), Hostile Takeover. The Corp has not yet spent any click.",
+      "steps": [
+        {
+          "label": "play-ad",
+          "do": "The Corp plays Accelerated Diagnostics."
+        },
+        {
+          "label": "play-ft",
+          "do": "From the 3 cards Accelerated Diagnostics looked at, the Corp chooses to play Fast Track first."
+        },
+        {
+          "label": "ft-search",
+          "do": "If Fast Track asks which agenda, the Corp chooses Hostile Takeover. Fast Track's effect finishes, including its shuffle of R&D."
+        },
+        {
+          "label": "try-beanstalk",
+          "do": "The Corp tries to play Beanstalk Royalties as one of the cards Accelerated Diagnostics looked at."
+        },
+        {
+          "label": "finish",
+          "do": "The Corp plays no further card from that look, and the rest of the Corp's turn passes with the Corp spending its remaining clicks on gaining credits."
+        }
+      ],
+      "expect": [
+        {
+          "at": "ft-search",
+          "observe": "corp.credits",
+          "equals": 4,
+          "why": "Start 5. Accelerated Diagnostics has play cost 1 (5 -> 4). Fast Track has play cost 0 and is played by Accelerated Diagnostics' effect (\"you may play them (paying their play cost)\", CR 8.6.2), so it costs no click and no credit. Fast Track gains nothing."
+        },
+        {
+          "at": "ft-search",
+          "observe": "zone(Hostile Takeover)",
+          "equals": "hq",
+          "why": "Fast Track: \"Search R&D for an agenda, reveal it, and add it to HQ. Shuffle R&D.\""
+        },
+        {
+          "at": "ft-search",
+          "observe": "legal(try-beanstalk)",
+          "equals": false,
+          "why": "Fast Track shuffled R&D, so Beanstalk Royalties and the second Ice Wall moved to an unknown location in R&D and are new objects (CR 1.12.3). The CR 1.12.3 example (Accelerated Beta Test + The Foundry) says the looked-at cards \"can no longer be looked at and will not be installed or trashed\". Accelerated Diagnostics can no longer act on them, so it offers no play of Beanstalk Royalties. Ruling 2017-04-09 (Official FAQ, not verified) agrees: \"If one of the operations played shuffles R&D, the remainder of Accelerated Diagnostics' effect is ignored.\""
+        },
+        {
+          "at": "ft-search",
+          "observe": "choices offered from the Accelerated Diagnostics look",
+          "equals": [],
+          "why": "Not a README key: the list of cards Accelerated Diagnostics still lets the Corp play or trash after Fast Track's shuffle. It is empty for the reason above (CR 1.12.3 and its example); Accelerated Diagnostics is finished and the Corp is back in its action window with 2 clicks left."
+        },
+        {
+          "at": "finish",
+          "observe": "corp.credits",
+          "equals": 6,
+          "why": "4 after ft-search, plus 1 credit for each of the 2 remaining clicks (basic action). Beanstalk Royalties was not played, so there is no +3. The difference from ft-search is exactly +2."
+        },
+        {
+          "at": "finish",
+          "observe": "zone(Beanstalk Royalties)",
+          "equals": "rd",
+          "why": "It was shuffled into R&D by Fast Track and is a new object there (CR 1.12.3); \"Trash the rest of the unplayed cards you looked at\" cannot find it (CR 1.2.4: the part that cannot be carried out is ignored), per the CR 1.12.3 example \"will not be installed or trashed\"."
+        },
+        {
+          "at": "finish",
+          "observe": "zone(Ice Wall)",
+          "equals": "rd",
+          "why": "The second Ice Wall (the one that was third from the top of R&D): same reason as Beanstalk Royalties, CR 1.12.3 and its example. It is neither trashed to Archives nor added to HQ. (The first Ice Wall is in HQ from the mandatory draw.)"
+        },
+        {
+          "at": "finish",
+          "observe": "corp.archives",
+          "equals": 2,
+          "why": "Number of cards in Archives: only Accelerated Diagnostics and Fast Track, each trashed after resolving. Nothing from the look was trashed (CR 1.12.3 example)."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-digital-rights-management-1",
+      "confidence": "stated",
+      "rules": [
+        "1.12",
+        "9.3.3b",
+        "5.2.6e"
+      ],
+      "cards": [
+        "Digital Rights Management"
+      ],
+      "position": "The Corp's identity is Haas-Bioroid: Precision Design and the Runner's is The Catalyst: Convention Breaker (no game text). Turn 1 is the Corp's, with the usual start (3 Corp clicks, 4 Runner clicks, 5 credits each); the Corp has taken its mandatory draw for the turn. HQ and the grip each also hold one other default card that plays no part. Corp turn 1, first action, no Runner turn has happened yet. HQ holds Digital Rights Management. R&D top first after the draw: Hostile Takeover, Ice Wall (the first Ice Wall went to HQ in the draw).",
+      "steps": [
+        {
+          "label": "try-turn1",
+          "do": "The Corp tries to play Digital Rights Management on turn 1."
+        },
+        {
+          "label": "pass-turns",
+          "do": "The Corp spends its remaining clicks on credits and ends its turn. The Runner's whole turn 1 is spent gaining credits, with no run on any server. The Corp's turn 2 begins and it takes its mandatory draw."
+        },
+        {
+          "label": "try-turn2",
+          "do": "The Corp tries to play Digital Rights Management again."
+        }
+      ],
+      "expect": [
+        {
+          "at": "try-turn1",
+          "observe": "legal(try-turn1)",
+          "equals": false,
+          "why": "Printed restriction (CR 9.3.3b): \"Play only if the Runner did not make a successful run on HQ during their last turn.\" Ruling 2020-04-15 (Uprising Release Notes, not verified by the rules team) says it in so many words: it cannot be played on the first turn of the game, because \"there is no 'Runner's last turn' to check\". The CR has no rule on a \"last turn\" that never happened, so the ruling decides; the reading it rejects is that the restriction is vacuously met on turn 1."
+        },
+        {
+          "at": "try-turn1",
+          "observe": "zone(Digital Rights Management)",
+          "equals": "hq",
+          "why": "The play is not allowed, so the card stays in HQ and no click or credit is spent."
+        },
+        {
+          "at": "try-turn2",
+          "observe": "legal(try-turn2)",
+          "equals": true,
+          "why": "The Runner now has a last turn (turn 1) and made no run in it, so the printed restriction is met; the Corp has a click and at least the 1 credit of the play cost (CR 5.2.6e)."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-financial-collapse-1",
+      "confidence": "inferred",
+      "rules": [
+        "9.3.3b",
+        "5.2.6e",
+        "8.6.2",
+        "1.2.4",
+        "1.2.1",
+        "9.12.2b"
+      ],
+      "cards": [
+        "Financial Collapse",
+        "Kati Jones"
+      ],
+      "position": "The Corp's identity is Haas-Bioroid: Precision Design and the Runner's is The Catalyst: Convention Breaker (no game text). Turn 1 is the Corp's, with the usual start (3 Corp clicks, 4 Runner clicks, 5 credits each); the Corp has taken its mandatory draw for the turn. HQ and the grip each also hold one other default card that plays no part. HQ holds Financial Collapse; the Runner's grip holds Kati Jones, which is never installed in this game. Turn 1: the Corp passes its turn (clicks on credits), the Runner passes its turn without installing anything. Now it is the Corp's turn 2, first action. The Runner's credit pool is set to 10 and the Runner has no installed card.",
+      "steps": [
+        {
+          "label": "try-play",
+          "do": "The Corp tries to play Financial Collapse."
+        }
+      ],
+      "expect": [
+        {
+          "at": "try-play",
+          "observe": "legal(try-play)",
+          "equals": true,
+          "why": "Reading chosen: the play is allowed. The only printed restriction is \"Play only if the Runner has at least 6[credit]\" (CR 9.3.3b), and the Runner has 10. CR v26.03 has no rule that an operation must be able to change the game state to be played (section 1.2 has only 1.2.1-1.2.4; CR 1.2.4 says the impossible parts of an instruction are ignored). Reading rejected: ruling 2017-04-12 (Michael Boggs, not verified) answers \"Can the Corp play Financial Collapse while there are no installed resources?\" with \"No.\" That ruling rests on a rule that is not in this CR, so the CR and printed text are followed (CR 1.2.1)."
+        },
+        {
+          "at": "try-play",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "Set to 10 by the position; and after the operation resolves it is still 10: \"The Runner loses 2[credit] for each installed resource\" with 0 resources is a loss of 0 (CR 9.12.2b: an aggregated value of 0 or less means that part does not take place)."
+        },
+        {
+          "at": "try-play",
+          "observe": "installed Runner resources (count)",
+          "equals": 0,
+          "why": "Not a README key: the number of installed Runner resources. Kati Jones stays in the grip all game, so it is 0."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-financial-collapse-1-b",
+      "confidence": "derived",
+      "rules": [
+        "9.3.3b",
+        "5.2.6e",
+        "1.16.11a",
+        "1.10.3b"
+      ],
+      "cards": [
+        "Financial Collapse",
+        "Kati Jones"
+      ],
+      "position": "The Corp's identity is Haas-Bioroid: Precision Design and the Runner's is The Catalyst: Convention Breaker (no game text). Turn 1 is the Corp's, with the usual start (3 Corp clicks, 4 Runner clicks, 5 credits each); the Corp has taken its mandatory draw for the turn. HQ and the grip each also hold one other default card that plays no part. HQ holds Financial Collapse; the Runner's grip holds Kati Jones. Turn 1: the Corp passes its turn, the Runner installs Kati Jones and passes. Now it is the Corp's turn 2, first action. The Runner's credit pool is set to 10 and Kati Jones is the Runner's only installed card.",
+      "steps": [
+        {
+          "label": "try-play",
+          "do": "The Corp tries to play Financial Collapse."
+        }
+      ],
+      "expect": [
+        {
+          "at": "try-play",
+          "observe": "legal(try-play)",
+          "equals": true,
+          "why": "\"Play only if the Runner has at least 6[credit]\": the Runner has 10 (CR 9.3.3b). The Corp has a click and the play cost is 0. With an installed resource the operation also has an effect, so ruling 2017-04-12 does not speak against it."
+        },
+        {
+          "at": "try-play",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "At the moment of the play the pool is the 10 set by the position. What follows: the Runner chooses either to trash Kati Jones (\"The Runner can trash a resource to prevent this\", a nested cost, CR 1.16.11a) and keep 10, or to lose 2[credit] for the 1 installed resource and end at 8 (CR 1.10.3b)."
+        },
+        {
+          "at": "try-play",
+          "observe": "installed Runner resources (count)",
+          "equals": 1,
+          "why": "Not a README key: the number of installed Runner resources. Kati Jones is the only one."
+        },
+        {
+          "at": "try-play",
+          "observe": "who chooses between trashing a resource and losing the credits",
+          "equals": "runner",
+          "why": "Not a README key (the step is a play, not a choice). \"The Runner can trash a resource to prevent this\": the choice between trashing Kati Jones and losing 2[credit] is the Runner's (CR 1.16.11a)."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-kill-switch-1",
+      "confidence": "derived",
+      "rules": [
+        "1.21.7",
+        "1.21.3",
+        "7.1.2",
+        "7.2.1",
+        "7.2.3",
+        "10.8.4",
+        "10.8.6"
+      ],
+      "cards": [
+        "Kill Switch",
+        "Hostile Takeover",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "The Corp's identity is Haas-Bioroid: Precision Design and the Runner's is The Catalyst: Convention Breaker (no game text). Turn 1 is the Corp's, with the usual start (3 Corp clicks, 4 Runner clicks, 5 credits each); the Corp has taken its mandatory draw for the turn. HQ and the grip each also hold one other default card that plays no part. HQ holds Kill Switch. R&D top first after the draw: Hostile Takeover, Ice Wall. No ice anywhere.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Kill Switch and passes the rest of its turn."
+        },
+        {
+          "label": "run",
+          "do": "The Runner runs R&D. The run is walked on, the Corp and Runner passing every window, until the Runner is offered the chance to steal Hostile Takeover (Kill Switch's trace, if any, is resolved with neither player spending credits)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "revealed(Hostile Takeover)",
+          "equals": true,
+          "why": "Not a README key: whether the card has been revealed during this access. Kill Switch: \"While the Runner is accessing an agenda in R&D, they must reveal it.\" CR 1.21.7 makes that wording a static ability applying for the whole access; ruling 2018-04-06 confirms the Runner is required to reveal. The Runner is the one who reveals, and no other card is revealed."
+        },
+        {
+          "at": "run",
+          "observe": "corp sees the identity of Hostile Takeover",
+          "equals": true,
+          "why": "Not a README key: what the Corp seat knows. \"To reveal a card is to show its front face to all players\" (CR 1.21.3), so the Corp now sees that the accessed card is Hostile Takeover. Before the run the Corp did not know R&D's top card, and without Kill Switch CR 7.1.2 would not let the Corp look at a card accessed from R&D."
+        },
+        {
+          "at": "run",
+          "observe": "zone(Hostile Takeover)",
+          "equals": "rd",
+          "why": "The steal is step 7.2.3 and has not been carried out yet when the Runner is offered it; revealing returns the card to its previous state (CR 1.21.3), so it is still the top card of R&D."
+        },
+        {
+          "at": "run",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "Extra to the brief's list. Kill Switch: \"Whenever an agenda is accessed or scored, Trace[3]. If successful, do 1 core damage.\" It becomes pending at step 7.2.1, before the steal. With neither player spending, trace strength 3 exceeds link 0 (The Catalyst has 0 link), so the trace succeeds (CR 10.8.4) and the Runner's one-card grip is trashed by the 1 core damage."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-napd-cordon-1",
+      "confidence": "inferred",
+      "rules": [
+        "1.16.10b",
+        "1.16.10a",
+        "1.16.2b",
+        "9.6.6",
+        "9.6.4b",
+        "9.12.2a",
+        "1.17.3",
+        "1.2.1"
+      ],
+      "cards": [
+        "NAPD Cordon",
+        "Bellona",
+        "GameNET: Where Dreams are Real"
+      ],
+      "position": "Corp identity is GameNET: Where Dreams are Real; Runner identity is The Catalyst: Convention Breaker (no game text). HQ holds NAPD Cordon and Bellona. Corp turn 1: the Corp installs Bellona in a new remote server and advances it twice (using all 3 clicks); no ice. Runner turn 1: gains credits. Corp turn 2: plays NAPD Cordon (play cost 0) and ends turn. At the start of Runner turn 2 the Runner's credits are set to 20.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs Bellona's server (no ice) and accesses Bellona. Note Corp credits and Runner credits now."
+        },
+        {
+          "label": "steal",
+          "do": "The Runner steals Bellona, paying every additional cost to steal it, and the run ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "steal",
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "20 before. NAPD Cordon adds \"4[credit] plus 2[credit] for each advancement counter on that agenda\" = 4 + 2x2 = 8 (one aggregated payment, CR 1.16.2b). Bellona adds 5. Both additional costs are paid simultaneously (CR 1.16.10b), 13 in total: 20 - 13 = 7."
+        },
+        {
+          "at": "steal",
+          "observe": "total additional cost paid to steal Bellona",
+          "equals": 13,
+          "why": "Not a README key: credits the Runner paid as additional costs to steal. 8 (NAPD Cordon) + 5 (Bellona), all at once (CR 1.16.10b). Ruling 2020-04-23 gives the same 13."
+        },
+        {
+          "at": "steal",
+          "observe": "corp.credits after step steal minus corp.credits after step run",
+          "equals": 2,
+          "why": "Not a README key: the change in the Corp's pool across the steal. Reading chosen: GameNET (\"Whenever a Corp card ability causes the Runner to spend or lose at least 1[credit] during a run, gain 1[credit]\") becomes pending twice. CR 1.16.2b aggregates a \"plus\"/\"for each\" cost into \"a single instance of whatever was paid\" but adds: \"Note that additional costs ... are not aggregated with other costs.\" So the Runner makes two payments at the same time, 8 caused by NAPD Cordon's ability and 5 caused by Bellona's ability, and each occurrence marks one instance (CR 9.6.6, 9.6.4b): +2. Reading rejected: ruling 2020-04-23 (Uprising Release Notes, not verified) says the Corp can trigger GameNET only once because the 8 and the 5 are paid simultaneously (Corp +1), treating the payment as one event in the way CR 9.12.2a treats \"at least 1\". The CR's own note is followed over the ruling (CR 1.2.1)."
+        },
+        {
+          "at": "steal",
+          "observe": "zone(Bellona)",
+          "equals": "runner-score",
+          "why": "The Runner paid every additional cost, so the agenda is stolen to the Runner's score area (CR 1.16.10a, 1.17.3)."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.score",
+          "equals": 3,
+          "why": "Bellona is worth 3 agenda points (CR 1.17.1)."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-financial-collapse-1-c",
+      "confidence": "inferred",
+      "rules": [
+        "1.16.11a",
+        "1.16.1a",
+        "9.1.6",
+        "1.10.3b"
+      ],
+      "cards": [
+        "Financial Collapse",
+        "Fall Guy",
+        "Tech Trader",
+        "Armand \"Geist\" Walker: Tech Lord",
+        "Sure Gamble"
+      ],
+      "position": "Runner identity is Armand \"Geist\" Walker: Tech Lord (Whenever you use a trash ability, draw 1 card); Corp identity is Haas-Bioroid: Precision Design. HQ holds Financial Collapse. The Runner's grip holds Fall Guy and Tech Trader (plus one default card); the stack's top 2 cards are Sure Gamble, Sure Gamble. Corp turn 1 passes. Runner turn 1: the Runner's credits are set to 10, then it installs Fall Guy and Tech Trader and passes its turn. On the Corp's turn 2 the Corp plays Financial Collapse (Runner has at least 6 credits). Record the Runner's credits and grip size now.",
+      "steps": [
+        {
+          "label": "choose",
+          "do": "The Runner chooses to trash Tech Trader in response to Financial Collapse."
+        },
+        {
+          "label": "fall-guy",
+          "do": "The Runner uses Fall Guy's ability that prevents a player from trashing another installed resource, aimed at Tech Trader."
+        },
+        {
+          "label": "settle",
+          "do": "Everything resolves and the game goes on until the Corp may act."
+        }
+      ],
+      "expect": [
+        {
+          "at": "fall-guy",
+          "observe": "legal(fall-guy)",
+          "equals": false,
+          "why": "Reading chosen: \"The Runner can trash a resource to prevent this\" is a nested cost in the form \"[player] may [cost] to [instructions]\" (CR 1.16.11a), and \"The act of paying a cost cannot be modified or cancelled by optional interrupt abilities\" (CR 1.16.1a; its example: LLDS Energy Regulator cannot prevent Clone Chip being trashed as a cost). Fall Guy's \"[interrupt] -> [trash]: Prevent a player from trashing another installed resource\" is such an interrupt, so it is not usable on this trash. Reading rejected: the trash is an ordinary effect that Fall Guy can prevent (then Fall Guy is trashed, Geist draws 1, Tech Trader pays 1, and the loss is not prevented). Ruling 2017-04-12 (Michael Boggs, not verified) asks about exactly this board but its answer is cut off in the data."
+        },
+        {
+          "at": "settle",
+          "observe": "zone(Tech Trader)",
+          "equals": "heap",
+          "why": "It was trashed as the cost to prevent the loss (CR 1.16.11a) and that trash cannot be prevented (CR 1.16.1a). The heap holds Tech Trader and nothing else."
+        },
+        {
+          "at": "settle",
+          "observe": "zone(Fall Guy)",
+          "equals": "rig",
+          "why": "Fall Guy was not used (CR 1.16.1a), so it is still installed; it is the Runner's only installed card."
+        },
+        {
+          "at": "settle",
+          "observe": "runner.grip after settle minus runner.grip before choose",
+          "equals": 0,
+          "why": "Not a README key: change in grip size. No [trash] ability was used (the Tech Trader trash is a cost of Financial Collapse's effect, and Fall Guy was not used), so Geist's \"Whenever you use a [trash] ability, draw 1 card\" does not trigger (CR 9.1.6). Under the rejected reading it would be +1."
+        },
+        {
+          "at": "settle",
+          "observe": "runner.credits after settle minus runner.credits before choose",
+          "equals": 0,
+          "why": "Not a README key: change in the Runner's pool. The cost was paid, so \"this\" (the loss of 2[credit] per installed resource) is prevented in full (CR 1.16.11a): no loss. Tech Trader's \"Whenever you use a [trash] ability, gain 1[credit]\" does not trigger, since no [trash] ability was used and Tech Trader is the card that left play. Under the rejected reading it would be -1 (+1 Tech Trader, then -2 for the one resource left)."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-next-activation-command-1",
+      "confidence": "derived",
+      "rules": [
+        "1.2.2",
+        "5.2.1a",
+        "9.1.6",
+        "6.9.2b",
+        "6.9.3"
+      ],
+      "cards": [
+        "NEXT Activation Command",
+        "Eli 1.0"
+      ],
+      "position": "The Corp's identity is Haas-Bioroid: Precision Design and the Runner's is The Catalyst: Convention Breaker (no game text). Turn 1 is the Corp's, with the usual start (3 Corp clicks, 4 Runner clicks, 5 credits each); the Corp has taken its mandatory draw for the turn. HQ and the grip each also hold one other default card that plays no part. HQ holds Eli 1.0 and NEXT Activation Command. Corp turn 1: it installs Eli 1.0 protecting HQ (outermost, only ice) and plays NEXT Activation Command, then passes. The Corp's credits are set to 10. The Runner has no installed cards (no icebreakers).",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ. The Corp rezzes Eli 1.0 as the Runner approaches, and the Runner encounters it."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "offered: Eli 1.0 'Lose [click]: Break 1 subroutine on this ice'",
+          "equals": false,
+          "why": "Not a README key: whether the Runner's available actions during the encounter include Eli 1.0's click-break. NEXT Activation Command: \"The Runner cannot use non-icebreaker cards to break subroutines.\" Eli 1.0 is the source of that ability and is ice, not an icebreaker, so using it is using a non-icebreaker card (CR 9.1.6), and \"cannot\" takes precedence (CR 1.2.2). Ruling 2020-04-10 applies the same sentence to Quetzal (\"non-icebreaker card\"); its follow-up on clicking through bioroids is cut off in the data."
+        },
+        {
+          "at": "run",
+          "observe": "rezzed(Eli 1.0)",
+          "equals": true,
+          "why": "The Corp rezzed it in the approach window (CR 6.9.2b), paying 3 of its 10 credits."
+        },
+        {
+          "at": "run",
+          "observe": "strength(Eli 1.0)",
+          "equals": 6,
+          "why": "Printed strength 4, and NEXT Activation Command: \"Each piece of ice gets +2 strength.\" The operation is still in play: \"This operation is not trashed until your next turn begins.\""
+        }
+      ]
+    },
+    {
+      "id": "tlr2-next-activation-command-1-b",
+      "confidence": "derived",
+      "rules": [
+        "5.2.1a",
+        "6.9.3"
+      ],
+      "cards": [
+        "Eli 1.0"
+      ],
+      "position": "The Corp's identity is Haas-Bioroid: Precision Design and the Runner's is The Catalyst: Convention Breaker (no game text). Turn 1 is the Corp's, with the usual start (3 Corp clicks, 4 Runner clicks, 5 credits each); the Corp has taken its mandatory draw for the turn. HQ and the grip each also hold one other default card that plays no part. HQ holds Eli 1.0. Corp turn 1: it installs Eli 1.0 protecting HQ (outermost, only ice) and passes. NEXT Activation Command is not in this game. The Corp's credits are set to 10. The Runner has no installed cards.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ. The Corp rezzes Eli 1.0 as the Runner approaches, and the Runner encounters it."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "offered: Eli 1.0 'Lose [click]: Break 1 subroutine on this ice'",
+          "equals": true,
+          "why": "Not a README key: whether the Runner's available actions during the encounter include Eli 1.0's click-break. Eli 1.0: \"Lose [click]: Break 1 subroutine on this ice. Only the Runner can use this ability.\" The CR 5.2.1a example says it \"is not an action and is used during a paid ability window\". The Runner has 3 clicks left after the run action and nothing forbids it here."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-afterimage-1",
+      "confidence": "stated",
+      "rules": [
+        "6.9.3a",
+        "6.9.3b",
+        "9.6.5b",
+        "9.6.5c",
+        "9.10.3a"
+      ],
+      "cards": [
+        "Afterimage",
+        "Pelangi",
+        "Ghost Runner",
+        "Ice Wall"
+      ],
+      "position": "The Corp's identity is Haas-Bioroid: Precision Design and the Runner's is The Catalyst: Convention Breaker (no game text). Turn 1 is the Corp's, with the usual start (3 Corp clicks, 4 Runner clicks, 5 credits each); the Corp has taken its mandatory draw for the turn. HQ and the grip each also hold one other default card that plays no part. HQ holds Ice Wall. Corp turn 1: it installs Ice Wall protecting HQ and passes. Runner turn 1: the Runner's credits are set to 10, then it installs Afterimage, Pelangi (2 virus counters on install) and Ghost Runner, using 3 clicks.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ with the last click. The Corp rezzes Ice Wall as the Runner approaches it, and the Runner encounters it (Ice Wall is a barrier)."
+        },
+        {
+          "label": "pelangi",
+          "do": "The Runner uses Pelangi's ability, choosing the subtype 'sentry'."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "offered: Afterimage bypass",
+          "equals": false,
+          "why": "Not a README key: whether the Runner is asked about Afterimage's ability. \"When you encounter a sentry, you may pay 2[credit] to bypass it.\" Ice Wall is a barrier, not a sentry, when the encounter begins (CR 6.9.3a), so the trigger condition is not met (CR 9.6.5c)."
+        },
+        {
+          "at": "pelangi",
+          "observe": "offered: Afterimage bypass",
+          "equals": false,
+          "why": "Ruling 2020-03-20 says it in so many words: using Pelangi to make the ice a sentry does not let Afterimage bypass it, because Afterimage's trigger is when the encounter begins. CR 6.9.3a is where \"encounter\" conditions are met; Pelangi is used later, in the window of 6.9.3b, and the condition is not re-checked (CR 9.6.5c)."
+        },
+        {
+          "at": "pelangi",
+          "observe": "hasSubtype(Ice Wall,sentry)",
+          "equals": true,
+          "why": "Pelangi: \"The ice you are encountering gains that subtype for the remainder of this encounter.\" (CR 9.10.3a example.)"
+        },
+        {
+          "at": "pelangi",
+          "observe": "hasSubtype(Ice Wall,barrier)",
+          "equals": true,
+          "why": "The ice gains a subtype; it does not lose its printed one. Ice Wall's subtypes are now barrier and sentry."
+        },
+        {
+          "at": "pelangi",
+          "observe": "counters(Pelangi,virus)",
+          "equals": 1,
+          "why": "Installed with 2 virus counters; the ability's cost is 1 hosted virus counter."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-disrupter-1",
+      "confidence": "derived",
+      "rules": [
+        "10.8.6a",
+        "10.8.6c",
+        "10.8.4",
+        "9.8.10d",
+        "9.9.3b",
+        "9.9.6d"
+      ],
+      "cards": [
+        "Disrupter",
+        "Hunter",
+        "The Catalyst: Convention Breaker"
+      ],
+      "position": "The Corp's identity is Haas-Bioroid: Precision Design and the Runner's is The Catalyst: Convention Breaker (no game text). Turn 1 is the Corp's, with the usual start (3 Corp clicks, 4 Runner clicks, 5 credits each); the Corp has taken its mandatory draw for the turn. HQ and the grip each also hold one other default card that plays no part. HQ holds Hunter. Corp turn 1: it installs Hunter protecting HQ and passes. Runner turn 1: it installs Disrupter (default credits), then runs HQ; the Corp rezzes Hunter on approach and the Runner encounters Hunter. The Runner has no icebreaker. Runner has 0 tags and link 0.",
+      "steps": [
+        {
+          "label": "pass",
+          "do": "The Runner passes priority, never breaking anything, until Hunter's subroutine begins its trace. At the point the trace is being initiated, the Runner uses Disrupter."
+        },
+        {
+          "label": "settle",
+          "do": "Neither player spends extra credits on the trace (the Corp does not raise the trace strength, the Runner does not spend link or credits); the trace resolves and play continues until the run leaves the encounter."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pass",
+          "observe": "window in which Disrupter is offered",
+          "equals": "the interrupt window while Hunter's Trace[3] instruction is imminent: before the trace initiates and before the Corp may spend credits on it",
+          "why": "Not a README key: the timing point of the offer. Disrupter is an interrupt (\"[interrupt] -> [trash]: Reduce the base trace strength of a trace to 0\") that modifies a value of the imminent instruction (CR 9.9.3b, 9.9.6d), so it is used in the interrupt window before the subroutine resolves (CR 9.8.10d). That is before step 10.8.6a \"The trace initiates\" and so before 10.8.6c \"The Corp may spend credits to increase the trace strength\". It must not be offered after the Corp has spent. Ruling 2017-04-09 agrees: it must be used when the trace is being initiated, not after the Corp has bid."
+        },
+        {
+          "at": "settle",
+          "observe": "base trace strength of Hunter's trace",
+          "equals": 0,
+          "why": "Not a README key. Disrupter reduces the base trace strength from 3 to 0, and \"A base trace strength value does not need to be greater than 0 for the trace attempt to occur\" (CR 9.9.6d)."
+        },
+        {
+          "at": "settle",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "Trace strength 0 does not exceed link strength 0, so the trace is unsuccessful (CR 10.8.4: \"If the link strength is equal to or greater than the trace strength, then the trace attempt is unsuccessful\") and Hunter's \"If successful, give the Runner 1 tag\" does not apply."
+        },
+        {
+          "at": "settle",
+          "observe": "zone(Disrupter)",
+          "equals": "heap",
+          "why": "[trash] is the trigger cost of its ability."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-mammon-1",
+      "confidence": "stated",
+      "rules": [
+        "9.2.8d",
+        "9.6.5b",
+        "10.3.1a",
+        "10.3.1b",
+        "5.1.4b",
+        "5.7.2d",
+        "9.1.9a"
+      ],
+      "cards": [
+        "Mammon",
+        "Dr. Lovegood"
+      ],
+      "position": "The Corp's identity is Haas-Bioroid: Precision Design and the Runner's is The Catalyst: Convention Breaker (no game text). Turn 1 is the Corp's, with the usual start (3 Corp clicks, 4 Runner clicks, 5 credits each); the Corp has taken its mandatory draw for the turn. HQ and the grip each also hold one other default card that plays no part. The Runner's grip holds Mammon and Dr. Lovegood. Corp turn 1 passes. Runner turn 1: the Runner's credits are set to 15, it installs Mammon and Dr. Lovegood, and passes its turn. The Corp's turn 2 passes with all clicks spent on credits. Runner turn 2 begins: both Mammon's and Dr. Lovegood's 'when your turn begins' abilities trigger.",
+      "steps": [
+        {
+          "label": "order",
+          "do": "The Runner chooses to resolve Mammon's turn-begin ability first."
+        },
+        {
+          "label": "mammon",
+          "do": "The Runner spends 3 credits on Mammon's ability."
+        },
+        {
+          "label": "lovegood",
+          "do": "Dr. Lovegood's ability resolves; the Runner chooses Mammon as the installed card."
+        },
+        {
+          "label": "endturn",
+          "do": "The Runner spends its clicks gaining credits and ends its turn; the discard phase ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "order",
+          "observe": "chooser(order)",
+          "equals": "runner",
+          "why": "Both abilities are the Runner's and pending in the same reaction window: \"The player with priority during a reaction window may trigger their pending abilities in any order\" (CR 9.2.8d)."
+        },
+        {
+          "at": "mammon",
+          "observe": "counters(Mammon,power)",
+          "equals": 3,
+          "why": "Mammon: \"When your turn begins, you may spend any number of credits to place that many power counters on this program.\" The Runner resolved it first (CR 9.2.8d lets the Runner order their pending abilities) and spent 3."
+        },
+        {
+          "at": "endturn",
+          "observe": "counters(Mammon,power)",
+          "equals": 3,
+          "why": "Ruling 2017-05-02 (Michael Boggs) says it in so many words: with Dr. Lovegood blanking Mammon after its turn-begin ability, the counters are not removed. In CR terms: Mammon \"loses its printed abilities for the remainder of the turn\", a lost ability is completely ignored (CR 9.1.9a), \"discard phase ends\" conditions are met at step 5.7.2d (CR 5.1.4b), and an ability only sees its trigger if it is active when step 10.3.1a of that checkpoint processes it (CR 9.6.5b); the expired duration is removed only afterwards, at 10.3.1b. So \"When your discard phase ends, remove all hosted power counters\" never becomes pending."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-medium-1",
+      "confidence": "derived",
+      "rules": [
+        "7.4.7",
+        "7.3.5a",
+        "7.3.5b",
+        "6.9.5a",
+        "6.9.5b"
+      ],
+      "cards": [
+        "Medium",
+        "Hedge Fund"
+      ],
+      "position": "The Corp's identity is Haas-Bioroid: Precision Design and the Runner's is The Catalyst: Convention Breaker (no game text). Turn 1 is the Corp's, with the usual start (3 Corp clicks, 4 Runner clicks, 5 credits each); the Corp has taken its mandatory draw for the turn. HQ and the grip each also hold one other default card that plays no part. R&D top first after the draw: Hedge Fund, Hedge Fund, Hedge Fund (the 4th Hedge Fund went to HQ). The Runner's grip holds Medium. Corp turn 1 passes. Runner turn 1: it installs Medium (default credits), then runs R&D; there is no ice.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner's run on R&D succeeds, Medium's successful-run trigger resolves, and the breach of R&D begins."
+        },
+        {
+          "label": "choose",
+          "do": "The Runner answers Medium's choice with the only number offered."
+        },
+        {
+          "label": "access",
+          "do": "The Runner accesses what the breach gives, taking the obvious step each time."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "counters(Medium,virus)",
+          "equals": 1,
+          "why": "\"Whenever you make a successful run on R&D, place 1 virus counter on this program.\" It resolves at step 6.9.5a, before the breach of 6.9.5b."
+        },
+        {
+          "at": "run",
+          "observe": "numbers offered by Medium's choice",
+          "equals": [
+            0
+          ],
+          "why": "Not a README key: the list of numbers the Runner may pick. \"Whenever you breach R&D, choose a number less than the number of hosted virus counters.\" With 1 counter the only number less than 1 is 0."
+        },
+        {
+          "at": "run",
+          "observe": "accessed",
+          "equals": [],
+          "why": "No card has been accessed before the choice: an \"access additional cards\" ability \"can only be applied at the beginning of the breach, before the value of the random access limit is set\" (CR 7.3.5b). Rulings of 2017 on Medium say the same: the number is chosen before accessing."
+        },
+        {
+          "at": "choose",
+          "observe": "Medium's choice asked again in this breach",
+          "equals": false,
+          "why": "Not a README key. The trigger is \"Whenever you breach R&D\": once per breach, at its beginning (CR 7.3.5b); the random access limit \"will not change for the remainder of that breach\" (CR 7.3.5)."
+        },
+        {
+          "at": "access",
+          "observe": "R&D cards accessed in this breach (count)",
+          "equals": 1,
+          "why": "Not a README key. Default random access limit 1 (CR 7.3.5a) plus 0 additional cards: only the top Hedge Fund is accessed (CR 7.4.7), and there are no cards in R&D's root."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-nerve-agent-1",
+      "confidence": "derived",
+      "rules": [
+        "7.3.4",
+        "7.3.4a",
+        "7.3.5a",
+        "7.3.5b",
+        "6.9.5a",
+        "6.9.5b"
+      ],
+      "cards": [
+        "Nerve Agent",
+        "Hedge Fund"
+      ],
+      "position": "The Corp's identity is Haas-Bioroid: Precision Design and the Runner's is The Catalyst: Convention Breaker (no game text). Turn 1 is the Corp's, with the usual start (3 Corp clicks, 4 Runner clicks, 5 credits each); the Corp has taken its mandatory draw for the turn. HQ and the grip each also hold one other default card that plays no part. HQ holds 3 Hedge Funds (plus its default card). The Runner's grip holds Nerve Agent. Corp turn 1 passes. Runner turn 1: it installs Nerve Agent (default credits), then runs HQ; there is no ice.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner's run on HQ succeeds, Nerve Agent's successful-run trigger resolves, and the breach of HQ begins."
+        },
+        {
+          "label": "choose",
+          "do": "The Runner answers Nerve Agent's choice with the only number offered."
+        },
+        {
+          "label": "access",
+          "do": "The Runner accesses what the breach gives, taking the obvious step each time."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "counters(Nerve Agent,virus)",
+          "equals": 1,
+          "why": "\"Whenever you make a successful run on HQ, place 1 virus counter on this program.\" It resolves at step 6.9.5a, before the breach of 6.9.5b."
+        },
+        {
+          "at": "run",
+          "observe": "numbers offered by Nerve Agent's choice",
+          "equals": [
+            0
+          ],
+          "why": "Not a README key: the list of numbers the Runner may pick. \"Whenever you breach HQ, choose a number less than the number of hosted virus counters.\" With 1 counter the only number less than 1 is 0."
+        },
+        {
+          "at": "run",
+          "observe": "accessed",
+          "equals": [],
+          "why": "No card has been accessed before the choice: an \"access additional cards\" ability \"can only be applied at the beginning of the breach, before the value of the random access limit is set\" (CR 7.3.5b). The 2017 rulings on Nerve Agent say the number is chosen before accessing."
+        },
+        {
+          "at": "choose",
+          "observe": "Nerve Agent's choice asked again in this breach",
+          "equals": false,
+          "why": "Not a README key. The trigger is \"Whenever you breach HQ\": once per breach, at its beginning (CR 7.3.5b); the random access limit does not change for the rest of the breach (CR 7.3.5)."
+        },
+        {
+          "at": "access",
+          "observe": "HQ cards accessed in this breach (count)",
+          "equals": 1,
+          "why": "Not a README key. Default random access limit 1 (CR 7.3.5a) plus 0 additional cards: one random card from the Corp's hand (CR 7.3.4a), and there are no cards in HQ's root."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-pelangi-1",
+      "confidence": "stated",
+      "rules": [
+        "2.16.6",
+        "2.16.7d",
+        "9.10.3a"
+      ],
+      "cards": [
+        "Pelangi",
+        "Wraparound"
+      ],
+      "position": "The Corp's identity is Haas-Bioroid: Precision Design and the Runner's is The Catalyst: Convention Breaker (no game text). Turn 1 is the Corp's, with the usual start (3 Corp clicks, 4 Runner clicks, 5 credits each); the Corp has taken its mandatory draw for the turn. HQ and the grip each also hold one other default card that plays no part. HQ holds Wraparound. Corp turn 1: it installs Wraparound protecting HQ and passes. Runner turn 1: it installs Pelangi (2 virus counters), then runs HQ; the Corp rezzes Wraparound on approach and the Runner encounters it.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner uses Pelangi's ability and is asked to choose a subtype."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "subtypes offered by Pelangi",
+          "equals": [
+            "AP",
+            "Advertisement",
+            "Ambush",
+            "Barrier",
+            "Bioroid",
+            "Code Gate",
+            "Deep Net",
+            "Deflector",
+            "Destroyer",
+            "Expendable",
+            "Grail",
+            "Harmonic",
+            "Liability",
+            "Morph",
+            "Mythic",
+            "NEXT",
+            "Observer",
+            "Psi",
+            "Sentry",
+            "Tracer",
+            "Trap"
+          ],
+          "why": "Not a README key: the full list of choices, in any order. Pelangi: \"Choose an ice subtype.\" The ice subtypes are exactly the 21 that CR 2.16.7d lists. The rules do not remove a subtype the ice already has (Wraparound's Barrier) from the list."
+        },
+        {
+          "at": "use",
+          "observe": "'Fracter' is among the subtypes offered",
+          "equals": false,
+          "why": "Not a README key. Fracter is a program subtype (CR 2.16.7i), not an ice subtype (CR 2.16.7d), and it should not be offered. Ruling 2019-04-29 says it in so many words: the Runner cannot choose \"fracter\" or a made-up subtype; the subtype must be one applicable to the card type."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-dean-lister-1",
+      "confidence": "stated",
+      "rules": [
+        "9.10.4",
+        "9.10.4a",
+        "10.3.1b",
+        "3.9.5g",
+        "9.5.7b"
+      ],
+      "cards": [
+        "Dean Lister",
+        "Corroder",
+        "Bastion"
+      ],
+      "position": "The Corp's identity is Haas-Bioroid: Precision Design and the Runner's is The Catalyst: Convention Breaker (no game text). Turn 1 is the Corp's, with the usual start (3 Corp clicks, 4 Runner clicks, 5 credits each); the Corp has taken its mandatory draw for the turn. HQ and the grip each also hold one other default card that plays no part. HQ holds Bastion (strength 4, barrier). Corp turn 1: it installs Bastion protecting HQ and passes. Runner turn 1: credits set to 10; the Runner's grip held Dean Lister, Corroder (strength 2) and 2 Sure Gambles; it installs Dean Lister and Corroder, leaving the 2 Sure Gambles and the default card in the grip. There is no run in progress.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "Outside a run, the Runner uses Dean Lister's ability, choosing Corroder."
+        },
+        {
+          "label": "run",
+          "do": "The Runner runs HQ; the Corp rezzes Bastion on approach and the Runner encounters it."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "zone(Dean Lister)",
+          "equals": "heap",
+          "why": "[trash] is the trigger cost of its ability (CR 9.5.7b); the ability may be used outside a run."
+        },
+        {
+          "at": "use",
+          "observe": "strength(Corroder)",
+          "equals": 2,
+          "why": "\"Until the end of the run\" with no run in progress: \"the duration expires immediately, and the lingering effect persists only until the next checkpoint after it is created\" (CR 9.10.4, removed at 10.3.1b). Ruling 2017-05-02 says it in so many words: outside a run \"It expires immediately just like an icebreaker boosting its own strength.\" So once the ability has finished resolving Corroder is back at its printed 2."
+        },
+        {
+          "at": "run",
+          "observe": "strength(Corroder)",
+          "equals": 2,
+          "why": "The bonus expired before the run began (CR 9.10.4); it does not come back when a run starts."
+        },
+        {
+          "at": "run",
+          "observe": "offered: Corroder break of Bastion's subroutine without first raising strength",
+          "equals": false,
+          "why": "Not a README key. \"The Runner can only use an interface ability on an icebreaker if the icebreaker has strength greater than or equal to the strength of the encountered ice\" (CR 3.9.5g): Corroder 2 against Bastion 4."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-dean-lister-1-b",
+      "confidence": "inferred",
+      "rules": [
+        "9.10.1",
+        "9.3.4e",
+        "3.9.5g",
+        "3.9.5b"
+      ],
+      "cards": [
+        "Dean Lister",
+        "Corroder",
+        "Faust",
+        "Bastion"
+      ],
+      "position": "The Corp's identity is Haas-Bioroid: Precision Design and the Runner's is The Catalyst: Convention Breaker (no game text). Turn 1 is the Corp's, with the usual start (3 Corp clicks, 4 Runner clicks, 5 credits each); the Corp has taken its mandatory draw for the turn. HQ and the grip each also hold one other default card that plays no part. HQ holds Bastion (strength 4, barrier). Corp turn 1: credits set to 10; it installs Bastion protecting HQ and passes. Runner turn 1: credits set to 20; the grip held Dean Lister, Corroder (strength 2), Faust (strength 2), 2 Sure Gambles; it installs Dean Lister, Corroder and Faust, leaving 2 Sure Gambles and the default card in the grip (3 cards). The Runner runs HQ with the last click; the Corp rezzes Bastion on approach; the Runner is encountering Bastion.",
+      "steps": [
+        {
+          "label": "lister",
+          "do": "The Runner uses Dean Lister's ability, choosing Corroder."
+        },
+        {
+          "label": "faust1",
+          "do": "The Runner uses Faust's 'trash a card from your grip: +2 strength' ability once, trashing the first card offered."
+        },
+        {
+          "label": "faust2",
+          "do": "The Runner uses it a second time, again trashing the first card offered."
+        }
+      ],
+      "expect": [
+        {
+          "at": "lister",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "2 Sure Gambles and the default card; Dean Lister's cost is only [trash]."
+        },
+        {
+          "at": "lister",
+          "observe": "strength(Corroder)",
+          "equals": 5,
+          "why": "\"Until the end of the run, that icebreaker has +1 strength for each card in your grip\": printed 2 + 3 cards in the grip."
+        },
+        {
+          "at": "lister",
+          "observe": "Corroder can break Bastion's subroutine without further strength",
+          "equals": true,
+          "why": "Not a README key. Strength 5 is at least Bastion's 4 (CR 3.9.5g)."
+        },
+        {
+          "at": "faust2",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "Faust's cost \"trash a card from your grip\" was paid twice: 3 - 2."
+        },
+        {
+          "at": "faust2",
+          "observe": "strength(Corroder)",
+          "equals": 3,
+          "why": "Reading chosen: the lingering effect (CR 9.10.1, 9.3.4e) is \"that icebreaker has +1 strength for each card in your grip\", a statement that stays true for its duration and so is counted from the grip as it is now: 2 + 1. The card does not say \"equal to the number of cards in your grip when you used this\", and nothing in the CR fixes the count at resolution. Reading rejected: the bonus is locked in when the ability resolves, leaving Corroder at 5. Ruling 2017-05-02 has a follow-up on exactly this (locked in or tracking) but its answer is cut off in the data. Faust's own +2 applies to Faust only (CR 3.9.5b)."
+        },
+        {
+          "at": "faust2",
+          "observe": "Corroder can break Bastion's subroutine without further strength",
+          "equals": false,
+          "why": "Not a README key. Strength 3 is less than Bastion's 4 (CR 3.9.5g). Under the rejected reading it would be true."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-plain-net-mercur",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3c",
+        "1.10.4b",
+        "1.16.3",
+        "9.5.7b",
+        "9.6.2",
+        "9.6.9b",
+        "9.1.6c"
+      ],
+      "cards": [
+        "Net Mercur",
+        "Penumbral Toolkit",
+        "Corroder",
+        "Ice Wall"
+      ],
+      "position": "The Corp's identity is Haas-Bioroid: Precision Design and the Runner's is The Catalyst: Convention Breaker (no game text). Turn 1 is the Corp's, with the usual start (3 Corp clicks, 4 Runner clicks, 5 credits each); the Corp has taken its mandatory draw for the turn. HQ and the grip each also hold one other default card that plays no part. HQ holds Ice Wall. Corp turn 1: it installs Ice Wall protecting HQ and passes. Runner turn 1: credits set to 10; it installs Net Mercur, Penumbral Toolkit (load 4 credits on it on install) and Corroder (strength 2). The Runner runs HQ with the last click; the Corp rezzes Ice Wall on approach; the Runner encounters it. Net Mercur has no hosted credits yet.",
+      "steps": [
+        {
+          "label": "break",
+          "do": "The Runner uses Corroder to break Ice Wall's subroutine, paying the 1 credit from Penumbral Toolkit's hosted credits."
+        },
+        {
+          "label": "settle",
+          "do": "The game goes on until a choice opens or the run ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "break",
+          "observe": "counters(Penumbral Toolkit,credit)",
+          "equals": 3,
+          "why": "4 loaded on install; \"You can spend hosted credits during runs\", and 1 was spent on Corroder's \"1[credit]: Break 1 barrier subroutine\" (CR 1.10.3c, 1.10.4b)."
+        },
+        {
+          "at": "settle",
+          "observe": "chooser(settle)",
+          "equals": "runner",
+          "why": "Net Mercur: \"The first time you spend credits from a stealth card during each run, place 1[credit] on this resource or draw 1 card.\" Penumbral Toolkit is a stealth card and this was the first such spend of the run, so the ability becomes pending at the checkpoint after the cost is paid (CR 1.16.3, 9.5.7b, 9.6.2). It is mandatory (CR 9.6.9b) and its \"or\" is the Runner's choice."
+        },
+        {
+          "at": "settle",
+          "observe": "options offered to the Runner",
+          "equals": [
+            "place 1 credit on Net Mercur",
+            "draw 1 card"
+          ],
+          "why": "Not a README key: the full list of options. Exactly the two printed alternatives; there is no option to decline both."
+        },
+        {
+          "at": "settle",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "Only the default card, read before the choice is answered: nothing has been drawn yet."
+        },
+        {
+          "at": "settle",
+          "observe": "counters(Net Mercur,credit)",
+          "equals": 0,
+          "why": "Read before the choice is answered: no credit has been placed yet."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-paladin-poemu-1",
+      "confidence": "stated",
+      "rules": [
+        "8.5.16d",
+        "8.5.16e",
+        "9.6.5b",
+        "1.10.3c",
+        "1.10.4b",
+        "1.10.4d"
+      ],
+      "cards": [
+        "Paladin Poemu",
+        "Keiko"
+      ],
+      "position": "The Corp's identity is Haas-Bioroid: Precision Design and the Runner's is The Catalyst: Convention Breaker (no game text). Turn 1 is the Corp's, with the usual start (3 Corp clicks, 4 Runner clicks, 5 credits each); the Corp has taken its mandatory draw for the turn. HQ and the grip each also hold one other default card that plays no part. The Runner's grip holds Paladin Poemu and Keiko. Corp turn 1 passes. Runner turn 1: it installs Paladin Poemu (cost 1) and passes. The Corp's turn 2 passes. At Runner turn 2 begin, Poemu places 1 credit on itself. The Runner's credit pool is then set to 2; Poemu has 1 hosted credit.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Runner installs Keiko (install cost 3), using Poemu's hosted credit toward the cost."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "installed(Keiko)",
+          "equals": true,
+          "why": "Install cost 3 is paid with 2 from the pool and 1 from Paladin Poemu: \"You can spend hosted credits to install non-connection cards\", and Keiko is a console, not a connection (CR 1.10.3c, 1.10.4b)."
+        },
+        {
+          "at": "install",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "2 before, 2 spent on the install cost, and nothing gained. Ruling 2020-03-20 says it in so many words: after spending a Paladin Poemu credit to install Keiko, Keiko's ability cannot be triggered. The first companion spend of the turn happened while paying the install cost (CR 8.5.16d), before Keiko became active (CR 8.5.16e), so Keiko could not see it (CR 9.6.5b); and installing Keiko, a companion, is then no longer \"the first time each turn you install a companion card or spend credits from an installed companion card\"."
+        },
+        {
+          "at": "install",
+          "observe": "counters(Paladin Poemu,credit)",
+          "equals": 0,
+          "why": "1 before (placed at turn begin), spent toward Keiko's install cost."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-the-shadow-net-1",
+      "confidence": "stated",
+      "rules": [
+        "1.11.4",
+        "8.2.5",
+        "9.3.3b",
+        "1.16.5c"
+      ],
+      "cards": [
+        "The Shadow Net",
+        "Peace in Our Time",
+        "Sure Gamble",
+        "Same Old Thing",
+        "Hostile Takeover"
+      ],
+      "position": "The Corp's identity is Haas-Bioroid: Precision Design and the Runner's is The Catalyst: Convention Breaker (no game text). Turn 1 is the Corp's, with the usual start (3 Corp clicks, 4 Runner clicks, 5 credits each); the Corp has taken its mandatory draw for the turn. HQ and the grip each also hold one other default card that plays no part. The Runner's grip held Peace in Our Time, Same Old Thing, Sure Gamble and The Shadow Net. R&D after the draw has Hostile Takeover on top. Runner turn 1: it runs R&D (no ice), steals Hostile Takeover, then installs Same Old Thing and The Shadow Net. Runner turn 2: first click plays Peace in Our Time (the Corp scored no agenda), then plays Sure Gamble; both are in the heap. After the Corp's turn 3 (no agenda scored by the Corp), it is Runner turn 3, first action, with 4 clicks.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner uses The Shadow Net (spending a click and forfeiting Hostile Takeover) to play an event from the heap, ignoring costs."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "events offered from the heap",
+          "equals": [
+            "Sure Gamble"
+          ],
+          "why": "Not a README key: the full list of events the Runner may pick. The heap's events are Peace in Our Time and Sure Gamble; only Sure Gamble can be played this way."
+        },
+        {
+          "at": "use",
+          "observe": "'Peace in Our Time' is among the events offered",
+          "equals": false,
+          "why": "Not a README key. It should not be offered. CR 1.11.4: \"A player can only play a priority card using the basic action to play an event or operation, and only if they have not spent any other clicks that turn.\" The Shadow Net is not the basic action and its own [click] has just been spent. \"Ignoring all costs\" removes costs (CR 1.16.5c), not the printed restriction \"Play only as your first [click]\" (CR 9.3.3b). Ruling 2017-08-29 says it in so many words: the Runner cannot play a priority event with The Shadow Net."
+        },
+        {
+          "at": "use",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "4 at the start of the turn, 1 spent as part of The Shadow Net's trigger cost \"[click], forfeit an agenda\"."
+        },
+        {
+          "at": "use",
+          "observe": "zone(Hostile Takeover)",
+          "equals": "removed",
+          "why": "Extra to the brief's list. \"To forfeit an agenda is to move it from a player's score area to the removed-from-game zone\" (CR 8.2.5)."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-the-class-act-2",
+      "confidence": "stated",
+      "rules": [
+        "9.9.3d",
+        "9.9.5a",
+        "9.12.2b",
+        "9.12.2c"
+      ],
+      "cards": [
+        "The Class Act",
+        "Verbal Plasticity",
+        "Sure Gamble"
+      ],
+      "position": "The Corp's identity is Haas-Bioroid: Precision Design and the Runner's is The Catalyst: Convention Breaker (no game text). Turn 1 is the Corp's, with the usual start (3 Corp clicks, 4 Runner clicks, 5 credits each); the Corp has taken its mandatory draw for the turn. HQ and the grip each also hold one other default card that plays no part. The Runner's grip holds The Class Act and Verbal Plasticity; the stack holds 8 Sure Gambles (at least). Corp turn 1 passes. Runner turn 1: credits set to 10; it installs The Class Act and Verbal Plasticity and ends its turn. At the discard phase end The Class Act draws 4; the Runner puts the first card offered on the bottom of the stack. Corp turn 2 passes. It is now Runner turn 2, first action, and nothing has been drawn this turn. Note the Runner's grip size and the top 3 stack cards.",
+      "steps": [
+        {
+          "label": "draw",
+          "do": "The Runner takes the basic action to draw 1 card."
+        },
+        {
+          "label": "choose",
+          "do": "The Runner chooses the first card offered to put on the bottom of the stack."
+        }
+      ],
+      "expect": [
+        {
+          "at": "draw",
+          "observe": "cards offered for The Class Act's choice",
+          "equals": "exactly the top 3 cards of the stack as noted before the step",
+          "why": "Not a README key: the set the Runner picks from. Verbal Plasticity: \"The first time each turn you take the basic action to draw 1 card, instead draw 2 cards.\" The Class Act: \"The first time each turn you would draw any number of cards, look at the top X cards of your stack. Add 1 of those cards to the bottom of your stack. X is equal to the number of cards you would draw plus 1.\" So X = 2 + 1 = 3. Ruling 2021-10-11 (rules team, verified) gives the order: Verbal Plasticity applies as the action is taken, The Class Act later, in the interrupt window while the draw of 2 is imminent. Ruling 2022-06-20 gives the count: \"the Runner will look at 3 cards and put 1 of those cards on the bottom of their stack, then draw the other 2.\" The CR 9.12.2b example (Ritual drawing 3 looks at 4) counts the same way."
+        },
+        {
+          "at": "draw",
+          "observe": "number of cards looked at",
+          "equals": 3,
+          "why": "Not a README key. X = cards that would be drawn (2, from Verbal Plasticity) plus 1. Not 2 (which would ignore Verbal Plasticity) and not 4."
+        },
+        {
+          "at": "draw",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "The basic draw action costs 1 of the 4 clicks."
+        },
+        {
+          "at": "choose",
+          "observe": "runner.grip after choose minus runner.grip before draw",
+          "equals": 2,
+          "why": "Not a README key: change in grip size. After 1 of the 3 looked-at cards goes to the bottom, the Runner draws 2 (ruling 2022-06-20: \"then draw the other 2\"). From the position that is 5 -> 7."
+        },
+        {
+          "at": "choose",
+          "observe": "bottom card of the stack",
+          "equals": "the card the Runner chose (the first of the 3 offered)",
+          "why": "Not a README key. \"Add 1 of those cards to the bottom of your stack.\" The two cards drawn are the other two that were looked at, and the stack is 2 cards shorter than before the draw."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-whistleblower-1",
+      "confidence": "stated",
+      "rules": [
+        "1.16.5c",
+        "1.16.10a",
+        "7.1.7",
+        "7.2.1",
+        "9.6.13c",
+        "1.17.3"
+      ],
+      "cards": [
+        "Whistleblower",
+        "Obokata Protocol",
+        "Sure Gamble"
+      ],
+      "position": "The Corp's identity is Haas-Bioroid: Precision Design and the Runner's is The Catalyst: Convention Breaker (no game text). Turn 1 is the Corp's, with the usual start (3 Corp clicks, 4 Runner clicks, 5 credits each); the Corp has taken its mandatory draw for the turn. HQ and the grip each also hold one other default card that plays no part. R&D top first after the draw: Obokata Protocol (the Hedge Fund went to HQ). The Runner's grip held Whistleblower and 3 Sure Gambles. Runner turn 1: it installs Whistleblower and runs R&D; no ice. After the run succeeds the Runner is asked about Whistleblower. Grip: 3 Sure Gambles plus the default card (4 cards).",
+      "steps": [
+        {
+          "label": "name",
+          "do": "The Runner trashes Whistleblower, naming 'Obokata Protocol'."
+        },
+        {
+          "label": "access",
+          "do": "The Runner accesses Obokata Protocol in R&D."
+        }
+      ],
+      "expect": [
+        {
+          "at": "access",
+          "observe": "zone(Obokata Protocol)",
+          "equals": "runner-score",
+          "why": "Whistleblower: \"The next time this run you access an agenda with the chosen name, steal it, ignoring all costs. (You are no longer accessing it.)\" The delayed conditional ability (CR 9.6.13c) resolves when the access begins (CR 7.2.1) and steals the agenda."
+        },
+        {
+          "at": "access",
+          "observe": "runner.score",
+          "equals": 3,
+          "why": "Obokata Protocol is worth 3 agenda points."
+        },
+        {
+          "at": "access",
+          "observe": "runner.grip",
+          "equals": 4,
+          "why": "4 before and 4 after. Obokata Protocol's \"As an additional cost to steal Obokata Protocol, the Runner must suffer 4 net damage\" is ignored: \"If a player is directed to ignore 'all costs', all elements of the relevant cost are removed, including additional costs, so that the total cost becomes 0\" (CR 1.16.5c). Ruling 2019-04-27 (Downfall Release Notes) says it in so many words: Whistleblower \"lets the Runner ignore additional costs to steal agendas like ... the one on Obokata Protocol.\""
+        },
+        {
+          "at": "access",
+          "observe": "net damage suffered by the Runner",
+          "equals": 0,
+          "why": "Not a README key. The 4 net damage is only a cost to steal, and that cost is ignored (CR 1.16.5c). Nothing else on the board does damage."
+        },
+        {
+          "at": "access",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "5 at the start, 2 spent installing Whistleblower, nothing paid for the steal (CR 1.16.5c). The Runner paid and suffered nothing to get the agenda."
+        },
+        {
+          "at": "access",
+          "observe": "zone(Whistleblower)",
+          "equals": "heap",
+          "why": "\"you may trash this resource to choose a card name\": it was trashed at step name."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-whistleblower-1-b",
+      "confidence": "derived",
+      "rules": [
+        "1.16.5c",
+        "7.1.7",
+        "7.2.1",
+        "9.2.1",
+        "9.2.2d",
+        "9.2.8b",
+        "9.2.8e",
+        "9.2.8f",
+        "9.6.13c"
+      ],
+      "cards": [
+        "Whistleblower",
+        "Fetal AI",
+        "Sure Gamble"
+      ],
+      "position": "The Corp's identity is Haas-Bioroid: Precision Design and the Runner's is The Catalyst: Convention Breaker (no game text). Turn 1 is the Corp's, with the usual start (3 Corp clicks, 4 Runner clicks, 5 credits each); the Corp has taken its mandatory draw for the turn. HQ and the grip each also hold one other default card that plays no part. R&D top first after the draw: Fetal AI. The Runner's grip held Whistleblower and 3 Sure Gambles. Runner turn 1: it installs Whistleblower and runs R&D; no ice. After the run succeeds the Runner is asked about Whistleblower. Grip: 3 Sure Gambles plus the default card (4 cards). Note the Runner's credits.",
+      "steps": [
+        {
+          "label": "name",
+          "do": "The Runner trashes Whistleblower, naming 'Fetal AI'."
+        },
+        {
+          "label": "access",
+          "do": "The Runner accesses Fetal AI in R&D."
+        }
+      ],
+      "expect": [
+        {
+          "at": "access",
+          "observe": "zone(Fetal AI)",
+          "equals": "runner-score",
+          "why": "Whistleblower: \"The next time this run you access an agenda with the chosen name, steal it, ignoring all costs. (You are no longer accessing it.)\""
+        },
+        {
+          "at": "access",
+          "observe": "runner.score",
+          "equals": 2,
+          "why": "Fetal AI is worth 2 agenda points."
+        },
+        {
+          "at": "access",
+          "observe": "net damage suffered by the Runner",
+          "equals": 0,
+          "why": "Not a README key. Whistleblower's delayed ability and Fetal AI's \"When the Runner accesses this agenda anywhere except in Archives, do 2 net damage\" both become pending in the reaction window at the start of the access (CR 7.2.1). It is the Runner's turn, so the Runner has priority first and must trigger Whistleblower's mandatory ability before passing (CR 9.2.1, 9.2.8b, 9.2.8e). The steal moves Fetal AI, so \"the access ends immediately\" (CR 7.1.7); an access is a timing structure (CR 9.2.2d), so the window that opened as it began \"immediately closes. All remaining abilities associated with the window lose their pending status without being triggered, even if they are mandatory abilities\" (CR 9.2.8f). Fetal AI never resolves. Ruling 2019-04-27 (Downfall Release Notes, not verified) says the same in general terms: \"Once the agenda is stolen, it is no longer being accessed, which stops other 'when accessed' abilities from resolving\"; its follow-up naming Fetal AI is cut off in the data."
+        },
+        {
+          "at": "access",
+          "observe": "runner.grip",
+          "equals": 4,
+          "why": "4 before and 4 after: no net damage (CR 9.2.8f) and nothing drawn."
+        },
+        {
+          "at": "access",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "5 at the start, 2 spent installing Whistleblower; the same before and after the access. Fetal AI's \"As an additional cost to steal this agenda, the Runner must pay 2[credit]\" is ignored (CR 1.16.5c)."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-increased-drop-rates-1",
+      "confidence": "stated",
+      "rules": [
+        "1.16.1a",
+        "1.16.11b",
+        "9.1.8a",
+        "7.1.3"
+      ],
+      "cards": [
+        "Increased Drop Rates",
+        "Decoy"
+      ],
+      "position": "The Corp's identity is Haas-Bioroid: Precision Design and the Runner's is The Catalyst: Convention Breaker (no game text). Turn 1 is the Corp's, with the usual start (3 Corp clicks, 4 Runner clicks, 5 credits each); the Corp has taken its mandatory draw for the turn. HQ and the grip each also hold one other default card that plays no part. HQ holds Increased Drop Rates. Corp turn 1: it installs it, unrezzed, in a new remote server and passes. Runner turn 1: it installs Decoy (a connection resource: trash it to prevent 1 tag), the Corp's bad publicity is set to 1, then the Runner runs the remote and accesses Increased Drop Rates. The Runner has 0 tags.",
+      "steps": [
+        {
+          "label": "choice",
+          "do": "On access the Runner is offered a choice about Increased Drop Rates' ability; the Runner chooses to take 1 tag."
+        },
+        {
+          "label": "decoy",
+          "do": "The Runner tries to use Decoy to prevent that tag."
+        },
+        {
+          "label": "settle",
+          "do": "Any remaining prompts are answered so the tag is received and the access ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "choice",
+          "observe": "options offered to the Runner",
+          "equals": [
+            "take 1 tag",
+            "do not take the tag (the Corp removes 1 bad publicity)"
+          ],
+          "why": "Not a README key: the full list of options. \"When the Runner accesses this upgrade, remove 1 bad publicity unless they take 1 tag\" is a nested cost in the form \"[instructions] unless [player] [cost]\" (CR 1.16.11b): the Runner chooses whether to pay it. The ability is active on access although the upgrade is unrezzed (CR 7.1.3, 9.1.8a)."
+        },
+        {
+          "at": "choice",
+          "observe": "chooser(choice)",
+          "equals": "runner",
+          "why": "\"unless they take 1 tag\": the indicated player is the Runner (CR 1.16.11b)."
+        },
+        {
+          "at": "decoy",
+          "observe": "legal(decoy)",
+          "equals": false,
+          "why": "Taking the tag is paying a nested cost (CR 1.16.11b), and \"The act of paying a cost cannot be modified or cancelled by optional interrupt abilities\" (CR 1.16.1a). Decoy's \"[interrupt] -> [trash]: Prevent 1 tag\" is such an ability, so it cannot be used on this tag. Ruling 2019-04-27 (Downfall Release Notes) says it in so many words, citing the same two rules under their old numbers (1.15.10b, 1.15.1a): \"the tag cannot be avoided.\""
+        },
+        {
+          "at": "settle",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "The Runner paid the cost by taking 1 tag; it could not be prevented (CR 1.16.1a)."
+        },
+        {
+          "at": "settle",
+          "observe": "corp.badPublicity",
+          "equals": 1,
+          "why": "\"If the indicated player pays the indicated cost, the indicated instructions are not resolved\" (CR 1.16.11b): no bad publicity is removed."
+        },
+        {
+          "at": "settle",
+          "observe": "zone(Decoy)",
+          "equals": "rig",
+          "why": "Decoy was not used (CR 1.16.1a), so it is still installed."
+        }
+      ]
+    },
+    {
+      "id": "tlr2-letheia-nisei-1",
+      "confidence": "stated",
+      "rules": [
+        "6.2.8b",
+        "6.9.2b",
+        "6.9.2c",
+        "6.9.4g",
+        "6.9.5a",
+        "6.9.5b",
+        "6.8.4a",
+        "10.14.4",
+        "10.14.6d",
+        "4.4.6b",
+        "9.6.5b",
+        "9.6.5c",
+        "9.3.2b"
+      ],
+      "cards": [
+        "Letheia Nisei",
+        "Ice Wall"
+      ],
+      "position": "The Corp's identity is Haas-Bioroid: Precision Design and the Runner's is The Catalyst: Convention Breaker (no game text). Turn 1 is the Corp's, with the usual start (3 Corp clicks, 4 Runner clicks, 5 credits each); the Corp has taken its mandatory draw for the turn. HQ and the grip each also hold one other default card that plays no part. HQ holds 2 Letheia Nisei and an Ice Wall. Corp turn 1: it installs Letheia Nisei #1 in a new remote's root, Letheia Nisei #2 in the same root, and Ice Wall protecting that remote. The Corp's credits are set to 10, and it rezzes Letheia Nisei #1 only (Letheia #2 and the Ice Wall are unrezzed). The Corp's turn ends. Runner turn 1: the Runner runs that remote; there are no breakers.",
+      "steps": [
+        {
+          "label": "approach",
+          "do": "The Runner passes the unrezzed Ice Wall and approaches the server, triggering Letheia #1's Psi Game."
+        },
+        {
+          "label": "bids",
+          "do": "The Corp bids 1 and the Runner bids 0."
+        },
+        {
+          "label": "trash",
+          "do": "Letheia #1's 'may trash' offer is taken (the Corp chooses to trash her); if asked whether the Runner continues, the Runner continues rather than jacking out."
+        },
+        {
+          "label": "rez2",
+          "do": "The Corp now rezzes Letheia Nisei #2."
+        },
+        {
+          "label": "again",
+          "do": "The Runner passes the Ice Wall again and approaches the server a second time; the run continues passively to its end."
+        }
+      ],
+      "expect": [
+        {
+          "at": "bids",
+          "observe": "corp.credits after step bids minus corp.credits before it",
+          "equals": -1,
+          "why": "Not a README key: change in the Corp's pool. \"Each player must spend a number of credits equal to their bid as soon as the bid is revealed\" (CR 10.14.4): the Corp spends 1, the Runner 0. The bids differ (CR 10.14.6d)."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Letheia Nisei #1)",
+          "equals": "archives",
+          "why": "\"If the bids differ, you may trash this upgrade.\" It was rezzed, so visible to the Runner, and goes to Archives faceup (CR 4.4.6b)."
+        },
+        {
+          "at": "trash",
+          "observe": "chooser(trash)",
+          "equals": "corp",
+          "why": "\"If the bids differ, you may trash this upgrade\": the offer is the Corp's. The follow-up \"They may jack out\" is the Runner's."
+        },
+        {
+          "at": "trash",
+          "observe": "faceup(Letheia Nisei #1)",
+          "equals": true,
+          "why": "\"If a Corp card is visible to the Runner when it is trashed or discarded, it is put in Archives faceup\" (CR 4.4.6b); it was rezzed."
+        },
+        {
+          "at": "trash",
+          "observe": "runner position and run phase",
+          "equals": "the outermost position of the remote (the Ice Wall's position), at the start of the Approach Ice Phase, approaching the unrezzed Ice Wall",
+          "why": "Not a README key. \"If you do, the Runner moves to the outermost position of this server.\" CR 6.2.8b: \"If there is any ice protecting that server, the Runner's position becomes the position of the outermost such piece of ice, and the current timing step becomes step 6.9.2, the Approach Ice Phase.\" The Success Phase has not been reached, so the run is neither successful nor over, and the Runner chose not to jack out."
+        },
+        {
+          "at": "trash",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The run goes on from step 6.9.2 (CR 6.2.8b); the Runner declined \"They may jack out.\""
+        },
+        {
+          "at": "trash",
+          "observe": "cards the Corp may rez",
+          "equals": [
+            "Ice Wall",
+            "Letheia Nisei #2"
+          ],
+          "why": "Not a README key. In the window of step 6.9.2b \"players may use paid abilities and the Corp may rez non-ice cards. Additionally, the Corp can rez the approached piece of ice\": the approached Ice Wall (rez cost 1) and the unrezzed Letheia Nisei #2 (rez cost 1)."
+        },
+        {
+          "at": "rez2",
+          "observe": "rezzed(Letheia Nisei #2)",
+          "equals": true,
+          "why": "The Corp may rez a non-ice card in the window of step 6.9.2b and can pay its rez cost of 1."
+        },
+        {
+          "at": "again",
+          "observe": "a Psi Game is played on the second approach of the server",
+          "equals": false,
+          "why": "Not a README key. Letheia Nisei: \"The first time the Runner approaches this server during each run, play a Psi Game.\" The second arrival at step 6.9.4g is the second time the Runner approaches this server in this run, so the \"first time\" stipulation of the trigger condition (CR 9.3.2b, 9.6.5c) is not met, and copy #2 was not active for the first approach (CR 9.6.5b). Ruling 2019-04-27 (Downfall Release Notes, not verified) says it in so many words: \"once the Runner gets through the ice a second time, another copy of Letheia Nisei cannot trigger.\""
+        },
+        {
+          "at": "again",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "With no ability pending at the approach, the run continues to the Success Phase: \"The run is declared successful\" (CR 6.9.5a) and the Runner breaches the remote (CR 6.9.5b), accessing Letheia Nisei #2. Nothing ends the run early; it ends in the normal way after the breach."
+        },
+        {
+          "at": "again",
+          "observe": "run.active",
+          "equals": false,
+          "why": "After the breach the Run Ends Phase completes the run."
+        },
+        {
+          "at": "again",
+          "observe": "zone(Letheia Nisei #2)",
+          "equals": "root:remote",
+          "why": "Still installed and rezzed in the root of the remote: it did not trigger, so it was not trashed by its own ability. This assumes the Runner, acting passively, does not pay its trash cost of 2 when accessing it; if the Runner pays, it is in Archives instead."
+        }
+      ]
+    }
+  ]
+}
