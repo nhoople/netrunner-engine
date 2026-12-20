@@ -38,7 +38,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.7");
+  assertCardsPinnedTag("v1.148.9");
 });
 
 /** Credits on a card: open to both players (CR 1.9.5a, 10.2.3a). */

@@ -146,7 +146,19 @@
         "filed": 0
       },
       {
+        "card": "aniccam",
+        "touching": 2,
+        "rulings": 2,
+        "filed": 0
+      },
+      {
         "card": "ayla-bios-rahim-simulant-specialist",
+        "touching": 2,
+        "rulings": 2,
+        "filed": 0
+      },
+      {
+        "card": "the-class-act",
         "touching": 2,
         "rulings": 2,
         "filed": 0
@@ -164,28 +176,16 @@
         "filed": 0
       },
       {
+        "card": "steve-cambridge-master-grifter",
+        "touching": 1,
+        "rulings": 4,
+        "filed": 0
+      },
+      {
         "card": "jailbreak",
         "touching": 1,
         "rulings": 3,
         "filed": 0
-      },
-      {
-        "card": "blood-in-the-water",
-        "touching": 1,
-        "rulings": 2,
-        "filed": 2
-      },
-      {
-        "card": "moon-pool",
-        "touching": 1,
-        "rulings": 2,
-        "filed": 0
-      },
-      {
-        "card": "stoneship-chart-room",
-        "touching": 1,
-        "rulings": 2,
-        "filed": 1
       }
     ],
     "area 11": [
@@ -300,16 +300,16 @@
         "filed": 0
       },
       {
-        "card": "light-the-fire",
-        "touching": 1,
-        "rulings": 6,
+        "card": "chisel",
+        "touching": 2,
+        "rulings": 2,
         "filed": 0
       },
       {
-        "card": "pinhole-threading",
-        "touching": 1,
-        "rulings": 5,
-        "filed": 1
+        "card": "jesminder-sareen-girl-behind-the-curtain",
+        "touching": 2,
+        "rulings": 2,
+        "filed": 0
       }
     ]
   }

@@ -33,7 +33,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.7");
+  assertCardsPinnedTag("v1.148.9");
 });
 
 describe("Origami counts only Origami, with another hand-size card installed before it (CR 5.5.3b, 9.12.1a)", () => {

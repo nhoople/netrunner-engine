@@ -28,7 +28,7 @@ import { anyOrder } from "../../helpers/choices.js";
 
 describe("remaining static declarations", () => {
   beforeAll(() => {
-    assertCardsPinnedTag("v1.148.7");
+    assertCardsPinnedTag("v1.148.9");
     assertPinnedTag("v26.03");
     expect(cardsDataPresent() && crDataPresent()).toBe(true);
   });

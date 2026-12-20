@@ -55,7 +55,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.7");
+  assertCardsPinnedTag("v1.148.9");
 });
 
 // ---------------------------------------------------------------------------
@@ -70,7 +70,7 @@ describe("Weyland Consortium: Built to Last", () => {
     return s;
   }
 
-  it("Weyland Consortium: advancing a card with no advancement counters gains 2 credits; advancing it again gains nothing (ruling 1)", () => {
+  it("Weyland Consortium: Built to Last: advancing a card with no advancement counters gains 2 credits; advancing it again gains nothing (ruling 1)", () => {
     let s = weyland();
     const before = snapshot(s);
     s = must(s, { type: "advance", cardId: "ht-1" });
@@ -89,7 +89,7 @@ describe("Weyland Consortium: Built to Last", () => {
     });
   });
 
-  it("Weyland Consortium: Seamless Launch places advancement counters without advancing, so the Corp gains nothing (ruling 2)", () => {
+  it("Weyland Consortium: Built to Last: Seamless Launch places advancement counters without advancing, so the Corp gains nothing (ruling 2)", () => {
     let s = weyland();
     toHand(s, "corp", "seamless-launch", "sl-1");
     const before = snapshot(s);
@@ -103,7 +103,7 @@ describe("Weyland Consortium: Built to Last", () => {
     });
   });
 
-  it("Weyland Consortium: Success advances one at a time, so only the first advancement gains 2 credits (ruling 3)", () => {
+  it("Weyland Consortium: Built to Last: Success advances one at a time, so only the first advancement gains 2 credits (ruling 3)", () => {
     let s = weyland();
     put(s, "priority-requisition", "pr-1", "corp:score");
     s.corp.scoreArea.push("pr-1");
