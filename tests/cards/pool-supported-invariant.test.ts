@@ -20,7 +20,7 @@ import {
 
 beforeAll(() => {
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
-  assertCardsPinnedTag("v1.148.7");
+  assertCardsPinnedTag("v1.148.9");
 });
 
 describe("supported-wave pool invariant", () => {

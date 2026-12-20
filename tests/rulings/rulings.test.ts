@@ -36,7 +36,7 @@ import {
 } from "../../src/index.js";
 import { itCalls } from "../cr-citations/cr-citations.js";
 
-const CARDS_TAG = "v1.148.7";
+const CARDS_TAG = "v1.148.9";
 
 beforeAll(() => {
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
@@ -245,8 +245,8 @@ describe("Official rulings as tests (CR audit 1.14)", () => {
   const coverage = computeCoverage(rulings, cites, unreachable);
 
   it("finds every ruling at the cards pin", () => {
-    expect(rulings.length).toBe(275);
-    expect(new Set(rulings.map((r) => r.cardId)).size).toBe(134);
+    expect(rulings.length).toBe(886);
+    expect(new Set(rulings.map((r) => r.cardId)).size).toBe(653);
     expect(baseline.cardsTag).toBe(CARDS_TAG);
   });
 

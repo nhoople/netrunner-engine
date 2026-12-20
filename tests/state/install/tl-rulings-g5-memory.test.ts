@@ -590,7 +590,7 @@ describe("G5-7: a console trashed for the console limit takes its restricted MU 
   const VIRUSES = ["datasucker-1", "datasucker-2", "datasucker-3"];
   const OTHERS = ["corroder-1", "mimic-1", "gordian-blade-1", "ninja-1"];
 
-  it("G5-7: with Knobkierie, 3[mu] of viruses and 4[mu] of other programs, installing Box-E trashes Knobkierie, and the Runner then trashes one 1[mu] program for the limit of 6 (CR 10.3.1d, 10.3.1e)", () => {
+  it("G5-7: with Knobkierie, 3[mu] of viruses and 4[mu] of other programs, installing Box-E trashes Knobkierie, and the Runner then trashes one 1[mu] program for the limit of 6 (CR 1.20.4b, 10.3.1d, 10.3.1e)", () => {
     let s = newGame({
       grip: [
         "knobkierie",
