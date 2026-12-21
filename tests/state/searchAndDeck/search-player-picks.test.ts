@@ -183,6 +183,9 @@ describe("Tocsin: the Corp picks which barrier it finds (CR 8.7.2)", () => {
     expect(s.corp.hand).not.toContain("ice-wall-1");
     expect(s.corp.deck).toContain("ice-wall-1");
     expect([...found.offered].sort()).toEqual(["ice-wall-1", "wraparound-1"]);
+    expect(start.pendingChoice!.prompt).toMatch(
+      /^Choose a card to reveal a barrier and add to HQ /,
+    );
   });
 
   it("control: with one barrier and one sentry in R&D, the Corp who finds them adds both to HQ", () => {
@@ -239,8 +242,17 @@ describe("Asmund Pudlat: the Runner picks which virus cards it finds (CR 8.7.2)"
   }
 
   it("with three virus cards in the stack, the Runner hosts the two it picks, not the first (CR 8.7.2)", () => {
+    const start = installAsmund([
+      "imp-1",
+      "datasucker-1",
+      "medium-1",
+      "sure-gamble-1",
+    ]);
+    expect(start.pendingChoice!.prompt).toMatch(
+      /^Choose a card to host faceup on Asmund Pudlat /,
+    );
     const found = findEach(
-      installAsmund(["imp-1", "datasucker-1", "medium-1", "sure-gamble-1"]),
+      start,
       "runner",
       ["datasucker-1", "medium-1"],
       ["imp-1", "datasucker-1", "medium-1"],
@@ -368,6 +380,9 @@ describe("the R&D searches the Corp resolves as printed (CR 8.7.2, 8.7.2e, 8.7.3
       expect(s.pendingChoice?.chooser).toBe("corp");
       expect(s.pendingChoice!.options.map((o) => o.id).sort()).toEqual(
         ["choose-card:first", "choose-card:second", "choose-cards-done"].sort(),
+      );
+      expect(s.pendingChoice!.prompt).toMatch(
+        /^Choose a card to reveal and add to HQ /,
       );
       const shufflesBefore = s.rdShuffles ?? 0;
       const found = act(s, {

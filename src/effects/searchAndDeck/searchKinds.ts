@@ -1281,6 +1281,7 @@ export function applySearchKinds(
       }
       // Stryker disable next-line ConditionalExpression,EqualityOperator,BlockStatement: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
       if (picks.length === 0) {
+        // Stryker disable next-line CallExpression: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
         log(
           state,
           // Stryker disable next-line StringLiteral: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
