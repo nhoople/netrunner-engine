@@ -228,7 +228,7 @@ describe("trash from HQ is the Corp's choice (CR 1.15.2)", () => {
     expect(s.corp.discardPile).toHaveLength(3);
   });
 
-  it("does not ask when the cards cannot be told apart", () => {
+  it("asks even when every card is a copy of one card: not asking would tell the Runner what HQ holds (CR 10.2.2b)", () => {
     const s = createInitialState();
     hq(s, [
       ["hedge-fund", "h-1"],
@@ -236,8 +236,9 @@ describe("trash from HQ is the Corp's choice (CR 1.15.2)", () => {
     ]);
     setZone(s, "corp:archives", []);
     run(s, "trash_hq", { pick: "first" });
-    expect(s.pendingChoice).toBeNull();
-    expect(s.corp.hand).toHaveLength(1);
+    expect(optionIds(s)).toEqual(["choose-card:h-1", "choose-card:h-2"]);
+    const after = pick(s, "h-2");
+    expect(after.corp.hand).toEqual(["h-1"]);
   });
 
   it("lets the Corp stop early when the card says any number", () => {

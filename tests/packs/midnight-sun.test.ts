@@ -5896,6 +5896,10 @@ describe("midnight-sun", () => {
         s.activeSide = "corp";
         s.timingKey = "corp.discard";
         s = must(s, { type: "discard_to_hand_size" });
+        // The Corp picks the 2 to discard, even from copies of one card: not
+        // asking would tell the Runner what HQ holds (CR 5.5.4c, 10.2.2b).
+        s = must(s, { type: "choose_option", optionId: "choose-card:h1" });
+        s = must(s, { type: "choose_option", optionId: "choose-card:h2" });
         expect(s.corp.hand.length).toBe(5);
       });
     });
