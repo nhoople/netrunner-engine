@@ -442,7 +442,7 @@
     "asa-group-security-through-vigilance#0": 4,
     "ash-2x3zb9cy#1": 8,
     "ashen-epilogue#0": 3,
-    "asmund-pudlat#1": 8,
+    "asmund-pudlat#1": 9,
     "asmund-pudlat#2": 3,
     "assimilator#0": 7,
     "astrolabe#3": 10,
@@ -5090,7 +5090,7 @@
         "ability": "asmund-pudlat#1",
         "class": "conditional",
         "area": "area 13",
-        "tests": 8,
+        "tests": 9,
         "sweeps": 1
       },
       {

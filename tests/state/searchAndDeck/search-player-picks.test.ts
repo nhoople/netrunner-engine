@@ -278,6 +278,23 @@ describe("Asmund Pudlat: the Runner picks which virus cards it finds (CR 8.7.2)"
     expect(s.runner.deck).toEqual(["sure-gamble-1"]);
   });
 
+  it("once the Runner picks an Imp, a second Imp is no longer offered: the 2 cards have different names (CR 8.7.2)", () => {
+    let start = newGame({
+      grip: ["asmund-pudlat"],
+      stack: ["imp", "imp", "medium"],
+    });
+    setZone(start, "runner:stack", ["imp-1", "imp-2", "medium-1"]);
+    start = runnerInstall(toRunnerAction(start), "asmund-pudlat-1");
+    expect(optionNaming(start, "runner", "imp-2")).toBeDefined();
+    const s = act(start, {
+      type: "choose_option",
+      optionId: optionNaming(start, "runner", "imp-1")!.id,
+    });
+    expect(s.pendingChoice?.chooser).toBe("runner");
+    expect(optionNaming(s, "runner", "imp-2")).toBeUndefined();
+    expect(optionNaming(s, "runner", "medium-1")).toBeDefined();
+  });
+
   it("the picks host at most 2 virus or weapon cards with different names: a card of another kind or a second copy of a name is not found (CR 8.7.2)", () => {
     const s = newGame({
       stack: ["sure-gamble", "imp", "imp", "medium", "datasucker"],
