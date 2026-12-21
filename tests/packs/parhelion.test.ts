@@ -43,6 +43,16 @@ import type { ApplyResult } from "../../src/state/types/actions.js";
 import { runState } from "../state/run/run-state.js";
 import { anyOrder } from "../helpers/choices.js";
 
+/** Answer the open choice with one option. */
+function answer(
+  state: Parameters<typeof applyAction>[0],
+  optionId: string,
+): Parameters<typeof applyAction>[0] {
+  const r = applyAction(state, { type: "choose_option", optionId });
+  if (!r.ok) throw new Error(r.error);
+  return r.state;
+}
+
 describe("parhelion", () => {
   describe("parhelion-adv-req-reduction", () => {
     beforeAll(() => {
@@ -242,6 +252,9 @@ describe("parhelion", () => {
           fx.searchStackHostVirusOrWeapon(2),
         );
         expect(r.ok).toBe(true);
+        // A search: the Runner picks the cards (CR 8.7.2).
+        s = answer(s, "choose-card:v-1");
+        s = answer(s, "choose-card:w-1");
         expect(s.cards["asm-1"]!.hostedCardIds).toEqual(["v-1", "w-1"]);
         expect(s.cards["v-1"]!.hostId).toBe("asm-1");
         expect(s.cards["v-1"]!.faceup).toBe(true);
@@ -806,6 +819,8 @@ describe("parhelion", () => {
           fx.searchRdOperationToHq(),
         );
         expect(r.ok).toBe(true);
+        // A search: the Corp picks the operation it finds (CR 8.7.2).
+        s = answer(s, "choose-card:op-1");
         expect(s.corp.hand).toContain("op-1");
       });
     });

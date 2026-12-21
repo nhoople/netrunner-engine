@@ -226,56 +226,82 @@ export function applySearchKinds(
 
     case "search_rd_type_to_hq": {
       const cardType = action.cardType;
-      const id = state.corp.deck.find(
-        (cid) => state.cards[cid]?.type === cardType,
-      );
-      if (!id) {
-        log(state, `Search R&D for ${cardType} — none found.`);
-        if (action.shuffleIfNone) shuffleInPlace(state, state.corp.deck);
-        return { ok: true };
+      if (!action.cardIds) {
+        // The Corp picks which card to find, and may find none; the Runner
+        // does not learn how many match. R&D is shuffled either way
+        // (CR 8.7.1, 8.7.2e, 8.7.3, 10.2.2b).
+        return evalEffect(
+          ctx,
+          chooseCards({
+            chooser: "corp",
+            candidates: state.corp.deck.filter(
+              (cid) => state.cards[cid]?.type === cardType,
+            ),
+            count: 1,
+            search: true,
+            purpose: "resume",
+            label: "reveal and add to HQ",
+            resume: { ...action },
+          }),
+        );
       }
-      state.corp.deck = state.corp.deck.filter((x) => x !== id);
-      state.corp.hand.push(id);
-      state.cards[id]!.zone = "corp:hq";
-      state.cards[id]!.faceup = false;
-      shuffleInPlace(state, state.corp.deck);
-      revealCards(state, [id], sourceId);
-      const title = state.cards[id]!.title;
-      const shown = cardType === "agenda" ? `agenda ${title}` : title;
-      log(state, `Search R&D — reveal ${shown} and add to HQ.`);
-      return { ok: true };
+      return finishRdSearchToHq(
+        ctx,
+        action.cardIds.filter((cid) => state.cards[cid]?.type === cardType),
+        { reveal: true },
+      );
     }
 
     case "search_rd_up_to_one_each_subtype_to_hq": {
+      // Tocsin: "up to 1 barrier and up to 1 sentry". The Corp picks each
+      // in turn and may find none of either; the Runner does not learn how
+      // many match (CR 8.7.1, 8.7.2e, 10.2.2b).
       const subtypes = action.subtypes ?? [];
-      const found: string[] = [];
-      for (const sub of subtypes) {
-        const id = state.corp.deck.find((cid) => {
-          if (found.includes(cid)) return false;
-          const c = state.cards[cid];
-          return (
-            c.type === "ice" && (c.subtypes ?? []).includes(sub.toLowerCase())
-          );
-        });
-        if (id) found.push(id);
+      const iceWith = (cid: string, sub: string) => {
+        const c = state.cards[cid];
+        return (
+          c?.type === "ice" &&
+          // Stryker disable next-line ArrayDeclaration: equivalent: no subtype is named "Stryker was here", so a card with no subtypes still matches none
+          (c.subtypes ?? []).includes(sub.toLowerCase()) &&
+          state.corp.deck.includes(cid)
+        );
+      };
+      let step = action.step ?? 0;
+      // Stryker disable next-line ArrayDeclaration: equivalent: an id that is no card in R&D is never found (finishRdSearchToHq keeps only R&D cards) and names no candidate
+      let found = [...(action.found ?? [])];
+      if (action.cardIds) {
+        // Stryker disable next-line StringLiteral: equivalent: past the last subtype any text names no subtype, so no pick matches
+        const sub = subtypes[step] ?? "";
+        const pick = action.cardIds.find(
+          (cid) => !found.includes(cid) && iceWith(cid, sub),
+        );
+        // Stryker disable next-line ConditionalExpression: equivalent: with no pick, the undefined it adds is no card in R&D, so it is never found and names no candidate
+        if (pick) found = [...found, pick];
+        step += 1;
       }
-      if (found.length === 0) {
-        log(state, `Search R&D for ${subtypes.join("/")} — none found.`);
-        shuffleCorpRdAfterSearch(state);
-        return { ok: true };
-      }
-      for (const id of found) {
-        state.corp.deck = state.corp.deck.filter((x) => x !== id);
-        state.corp.hand.push(id);
-        state.cards[id].zone = "corp:hq";
-        revealCards(state, [id], sourceId);
-        log(
-          state,
-          `Search R&D — reveal ${state.cards[id].title} and add to HQ.`,
+      if (step < subtypes.length) {
+        const sub = subtypes[step]!;
+        return evalEffect(
+          ctx,
+          chooseCards({
+            chooser: "corp",
+            candidates: state.corp.deck.filter(
+              (cid) => !found.includes(cid) && iceWith(cid, sub),
+            ),
+            count: 1,
+            search: true,
+            purpose: "resume",
+            label: `reveal a ${sub} and add to HQ`,
+            resume: {
+              kind: "search_rd_up_to_one_each_subtype_to_hq",
+              subtypes,
+              step,
+              found,
+            },
+          }),
         );
       }
-      shuffleCorpRdAfterSearch(state);
-      return { ok: true };
+      return finishRdSearchToHq(ctx, found, { reveal: true });
     }
 
     case "search_rd_operation_to_top_rd": {
@@ -1208,29 +1234,42 @@ export function applySearchKinds(
     }
 
     case "search_stack_host_virus_or_weapon": {
+      // Asmund Pudlat: "up to 2 virus or weapon cards with different
+      // names". The Runner picks them and may find fewer or none; the Corp
+      // does not learn how many match (CR 8.7.1, 8.7.2e, 10.2.2b).
       const max = Math.max(1, action.max);
-      const eligible = state.runner.deck.filter((id) => {
-        const c = state.cards[id];
-        const subs = c.subtypes ?? [];
-        return subs.includes("virus") || subs.includes("weapon");
-      });
-      const picks: string[] = [];
-      const seenTitles = new Set<string>();
-      for (const id of eligible) {
-        if (picks.length >= max) break;
-        const title = state.cards[id]!.title;
-        if (seenTitles.has(title)) continue;
-        seenTitles.add(title);
-        picks.push(id);
-      }
-      if (picks.length === 0) {
-        shuffleRunnerStack(state);
-        log(
-          state,
-          `${source.title} — search stack for virus/weapon; none found.`,
+      const eligible = (id: string) => {
+        const subs = state.cards[id]?.subtypes ?? [];
+        return (
+          state.runner.deck.includes(id) &&
+          (subs.includes("virus") || subs.includes("weapon"))
         );
-        return { ok: true };
+      };
+      if (!action.cardIds) {
+        return evalEffect(
+          ctx,
+          chooseCards({
+            chooser: "runner",
+            candidates: state.runner.deck.filter(eligible),
+            count: max,
+            search: true,
+            titles: "distinct",
+            purpose: "resume",
+            label: `host faceup on ${source.title}`,
+            resume: { ...action },
+          }),
+        );
       }
+      const seenTitles = new Set<string>();
+      const picks = action.cardIds
+        .filter((id) => {
+          if (!eligible(id)) return false;
+          const title = state.cards[id]!.title;
+          if (seenTitles.has(title)) return false;
+          seenTitles.add(title);
+          return true;
+        })
+        .slice(0, max);
       for (const id of picks) {
         const card = state.cards[id]!;
         // Hosted without being installed (CR 1.13.2a, 1.13.7b).
@@ -1238,6 +1277,15 @@ export function applySearchKinds(
         log(
           state,
           `${source.title} hosts ${card.title} faceup (not installed).`,
+        );
+      }
+      // Stryker disable next-line ConditionalExpression,EqualityOperator,BlockStatement: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
+      if (picks.length === 0) {
+        // Stryker disable next-line CallExpression: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
+        log(
+          state,
+          // Stryker disable next-line StringLiteral: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
+          `${source.title} — search stack for virus/weapon; none found.`,
         );
       }
       shuffleRunnerStack(state);

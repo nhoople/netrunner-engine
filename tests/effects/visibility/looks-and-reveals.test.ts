@@ -575,8 +575,10 @@ describe("revealing cards", () => {
     expect(titles(grip.reveals)).toEqual(["Sure Gamble", "Diesel"]);
 
     // A card searched for by type goes to HQ revealed, and is hidden there.
-    const search = board();
-    doKind(search, "src-c", "search_rd_type_to_hq", { cardType: "ice" });
+    // The Corp picks the card it finds (CR 8.7.2).
+    const searching = board();
+    doKind(searching, "src-c", "search_rd_type_to_hq", { cardType: "ice" });
+    const search = choose(searching, "choose-card:rd-1");
     expect(titles(search.reveals)).toEqual(["Ice Wall"]);
     expect(search.cards["rd-1"]?.faceup).toBe(false);
   });

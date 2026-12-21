@@ -2,7 +2,6 @@
  * Primitive kinds for Runner installs from the stack, the heap, hosted cards
  * and set-aside cards. The kind registry (`applyCoreKinds`) dispatches here.
  */
-import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import {
   type EffectCtx,
   type EvalResult,
@@ -37,6 +36,7 @@ import type { GameState } from "../../state/types/game.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { createPendingAbilityInstance } from "../../state/triggers/pendingAbilities.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
+import { openHiddenZoneChoice } from "../../state/visibility/hiddenZoneChoice.js";
 
 /** Compile's run-end ability: the program it installed goes to the bottom of the stack. */
 export function addCompileInstalledToBottom(state: GameState): void {
@@ -373,20 +373,19 @@ export function applyRunnerInstallFromOtherZonesKinds(
             effect: installRunnerCardEffect(id, fromHeap),
           })),
       ];
-      if (options.length === 0) {
-        log(state, `${source.title} — no program can be installed.`);
-        return { ok: true };
-      }
-      // Asked even with one program, and its count hidden whichever zones
-      // hold them: whether the choice opens, or what it shows, would tell
-      // the Corp whether a grip program qualifies (CR 10.2.2a).
-      openPendingChoose(state, {
-        optionCountHidden: !gripRevealed(state),
+      // Asked whenever the grip holds a card the Corp cannot see, even with
+      // one program or none, its count hidden whichever zones hold them:
+      // whether the choice opens, or what it shows, would tell the Corp
+      // whether a grip program qualifies (CR 10.2.2a, 10.2.2b).
+      const opened = openHiddenZoneChoice(state, {
         sourceId,
         chooser: "runner",
+        pool: state.runner.hand,
         options,
         logLine: `${source.title} — choose a program to install (${discount}¢ discount; CR ${CR.runnerBasicInstall.number}).`,
       });
+      // Stryker disable next-line ConditionalExpression,BooleanLiteral,StringLiteral,CallExpression: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
+      if (!opened) log(state, `${source.title} — no program can be installed.`);
       return { ok: true };
     }
 

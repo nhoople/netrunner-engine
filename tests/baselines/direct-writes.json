@@ -144,9 +144,9 @@
       "zone": 16
     },
     "src/effects/searchAndDeck/searchKinds.ts": {
-      "deck": 10,
-      "hand": 8,
-      "zone": 9
+      "deck": 8,
+      "hand": 6,
+      "zone": 7
     },
     "src/effects/searchAndDeck/shuffleKinds.ts": {
       "deck": 11,

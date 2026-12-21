@@ -19,6 +19,8 @@ import { fireOnAgendaAddedToRunnerScore } from "../../state/hostingAndTrash/tras
 import { CR } from "../../timing/labels.js";
 import { uninstallCard } from "../../state/uninstallAndPosition/uninstall.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
+import { openHiddenZoneChoice } from "../../state/visibility/hiddenZoneChoice.js";
+import { openCardName } from "../../state/visibility/seatVisibility.js";
 
 export function applyAddKinds(
   ctx: EffectCtx,
@@ -744,16 +746,14 @@ export function applyAddKinds(
           state.cards[id]?.type === "agenda" &&
           (state.cards[id]!.agendaPoints ?? 0) === pts,
       );
-      if (candidates.length === 0) {
-        log(state, `${source.title} — no agenda in HQ worth exactly ${pts}.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
+      // Asked whenever HQ holds a card, its count hidden (CR 10.2.2a).
+      const opened = openHiddenZoneChoice(state, {
         sourceId,
         chooser: "corp",
+        pool: state.corp.hand,
         options: candidates.map((id) => ({
           id: `lady-liberty:${id}`,
-          label: `Add ${state.cards[id]!.title} (${pts} AP) to your score area`,
+          label: `Add ${openCardName(state, id, "corp")} (${pts} AP) to your score area`,
           effect: {
             op: "do" as const,
             action: {
@@ -764,6 +764,11 @@ export function applyAddKinds(
         })),
         logLine: `${source.title} — add an HQ agenda worth ${pts} AP (hosted power).`,
       });
+      // Stryker disable next-line BlockStatement: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
+      if (!opened) {
+        // Stryker disable next-line StringLiteral,CallExpression: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
+        log(state, `${source.title} — no agenda in HQ worth exactly ${pts}.`);
+      }
       return { ok: true };
     }
 

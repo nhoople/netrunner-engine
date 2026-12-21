@@ -166,6 +166,69 @@ const NOT_RUNNER: readonly Viewer[] = ["corp", "spectator"];
 // The builders, one per card. Each plays both worlds by the same moves.
 // ---------------------------------------------------------------------------
 
+const LADY = "lady-liberty-1";
+/**
+ * Lady Liberty: "When your turn begins, place 1 power counter on Lady
+ * Liberty. [click], [click], [click]: Add an agenda from HQ to your score
+ * area worth agenda points equal to the exact number of hosted power
+ * counters." Installed and rezzed on turn 1; turn 2 begins with 1 counter.
+ * HQ: Hostile Takeover (1 point, qualifies) or Project Atlas (2 points).
+ */
+function ladyLiberty(w: World): GameState {
+  let s = newGame({ hq: ["lady-liberty"], corpIdentity: PLAIN_CORP_ID });
+  deal(s, w === "a" ? "hostile-takeover" : "project-atlas", "corp:hq", HIDDEN);
+  setZone(s, "corp:hq", [LADY, HIDDEN]);
+  plainRd(s);
+  // Credits for Lady Liberty's rez cost (5); how the Corp came by them is
+  // not what the test is about.
+  s.corp.credits = 10;
+  s = corpInstall(s, LADY, "new");
+  s = rez(s, LADY);
+  s = toCorpAction(endTurn(s));
+  return useAbility(s, LADY, "lady-liberty-score");
+}
+
+const RECLAMATION = "reclamation-order-1";
+const ARCHIVED = ["archived-1", HIDDEN];
+/**
+ * Reclamation Order: "Name a card other than Reclamation Order. Reveal any
+ * number of copies of the named card from Archives and add them to HQ."
+ * Two cards are discarded facedown to Archives at the end of turn 1 (the
+ * discard to hand size, CR 5.5.4): Ice Wall and, as `hidden-card`, a
+ * second Ice Wall (A) or Enigma (B). Turn 2: the Corp
+ * plays Reclamation Order.
+ */
+function reclamationOrder(w: World): GameState {
+  let s = newGame({
+    hq: ["reclamation-order"],
+    corpIdentity: PLAIN_CORP_ID,
+  });
+  const fill = [1, 2, 3, 4].map((n) =>
+    deal(s, "hedge-fund", "corp:hq", `hq-fill-${n}`),
+  );
+  deal(s, "ice-wall", "corp:hq", "archived-1");
+  deal(s, w === "a" ? "ice-wall" : "enigma", "corp:hq", HIDDEN);
+  // Seven cards; the two added last are discarded to hand size.
+  setZone(s, "corp:hq", [RECLAMATION, ...fill, ...ARCHIVED]);
+  plainRd(s);
+  s = endTurn(s);
+  while (s.runner.clicks > 0) s = act(s, { type: "basic_gain_credit" });
+  // A one-option "Continue" opens as the Corp's turn begins, in both worlds.
+  s = walk(s, (x) => atAction(x) && x.activeSide === "corp", {
+    answer: (x) =>
+      x.pendingChoice?.options.length === 1 &&
+      x.pendingChoice.options[0]!.id === "continue"
+        ? "continue"
+        : undefined,
+  });
+  for (const id of ARCHIVED) {
+    if (s.cards[id]?.zone !== "corp:archives" || s.cards[id]?.faceup) {
+      throw new Error(`setup: ${id} is not facedown in Archives`);
+    }
+  }
+  return play(s, RECLAMATION);
+}
+
 const RESTORING = "restoring-face-1";
 /**
  * Restoring Face: "Reveal and trash 1 of your installed sysop, executive,
@@ -383,6 +446,24 @@ function buildingBlocks(w: World): GameState {
 
 const CASES: readonly Case[] = [
   {
+    title: "Lady Liberty",
+    difference:
+      "HQ holds an agenda worth exactly its 1 power counter (Hostile Takeover) or one worth 2 (Project Atlas)",
+    chooser: "corp",
+    viewers: NOT_CORP,
+    build: ladyLiberty,
+    offered: HIDDEN,
+  },
+  {
+    title: "Reclamation Order",
+    difference:
+      "Archives holds, facedown, two copies of Ice Wall or Ice Wall and Enigma",
+    chooser: "corp",
+    viewers: NOT_CORP,
+    build: reclamationOrder,
+    offered: "Ice Wall",
+  },
+  {
     title: "Restoring Face",
     difference:
       "the one unrezzed installed card is a clone (Ben Musashi) or not (PAD Campaign)",
@@ -567,6 +648,12 @@ describe("choosing the hidden card does what the card says (world A played on)",
     const after = step(s, { type: "choose_option", optionId: `ti:${HIDDEN}` });
     expect(after.cards[TRANSPARENCY]?.hostId).toBe(HIDDEN);
     expect(after.cards[HIDDEN]?.faceup).toBe(true);
+  });
+
+  it("Lady Liberty: the option names the agenda the Corp may add, and its points (CR 4.3.2)", () => {
+    expect(optionOf(ladyLiberty("a"), `lady-liberty:${HIDDEN}`)?.label).toBe(
+      "Add Hostile Takeover (1 AP) to your score area",
+    );
   });
 
   it("The Supplier: the Runner hosts the resource it picks from the grip, faceup, and its option names it (CR 1.13.2)", () => {
