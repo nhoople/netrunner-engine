@@ -419,7 +419,7 @@
     "anvil#0": 7,
     "anvil#1": 2,
     "anvil#2": 2,
-    "apex-invasive-predator#2": 199,
+    "apex-invasive-predator#2": 201,
     "apocalypse#1": 30,
     "archangel#2": 22,
     "archangel#3": 12,
@@ -552,7 +552,7 @@
     "builder#0": 2,
     "builder#1": 4,
     "builder#2": 4,
-    "building-blocks#0": 6,
+    "building-blocks#0": 8,
     "bukhgalter#1": 1,
     "bukhgalter#2": 4,
     "bullfrog#0": 9,
@@ -657,7 +657,7 @@
     "corporate-sales-team#1": 1,
     "corporate-sales-team#2": 1,
     "corporate-shuffle#1": 2,
-    "corporate-town#1": 6,
+    "corporate-town#1": 8,
     "corporate-troubleshooter#0": 2,
     "corroder#1": 55,
     "cortex-lock#0": 1,
@@ -758,8 +758,8 @@
     "earth-station-sea-headquarters#3": 2,
     "earth-station-sea-headquarters#5": 2,
     "easy-mark#0": 11,
-    "eavesdrop#0": 3,
-    "eavesdrop#1": 1,
+    "eavesdrop#0": 9,
+    "eavesdrop#1": 2,
     "eden-shard#2": 2,
     "edge-of-world#1": 8,
     "editorial-division-ad-nihilum#0": 6,
@@ -783,7 +783,7 @@
     "en-passant#1": 4,
     "encore#2": 1,
     "encrypted-portals#1": 1,
-    "endless-hunger#1": 3,
+    "endless-hunger#1": 5,
     "endurance#4": 2,
     "endurance#5": 1,
     "enforcer-1-0#2": 6,
@@ -930,7 +930,7 @@
     "guinea-pig#0": 4,
     "gyri-labyrinth#0": 2,
     "haas-bioroid-engineering-the-future#0": 27,
-    "haas-bioroid-precision-design#1": 193,
+    "haas-bioroid-precision-design#1": 195,
     "hades-fragment#2": 1,
     "hades-shard#3": 8,
     "hafrun#0": 2,
@@ -985,7 +985,7 @@
     "hoshiko-shiro-untold-protagonist#3": 3,
     "hostage#1": 7,
     "hostile-infrastructure#1": 30,
-    "hostile-takeover#0": 119,
+    "hostile-takeover#0": 123,
     "houdini#2": 2,
     "hourglass#0": 5,
     "hourglass#1": 5,
@@ -1006,7 +1006,7 @@
     "hyoubu-precog-manifold#3": 2,
     "hyperbaric#1": 3,
     "iain-stirling-retired-spook#0": 2,
-    "ibrahim-salem#3": 12,
+    "ibrahim-salem#3": 14,
     "ice-wall#2": 222,
     "ichi-1-0#0": 4,
     "ichi-1-0#1": 4,
@@ -1370,7 +1370,7 @@
     "order-of-sol#1": 6,
     "otoroshi#0": 15,
     "otto-campaign#0": 1,
-    "oversight-ai#0": 5,
+    "oversight-ai#0": 6,
     "owl#0": 6,
     "pad-campaign#1": 22,
     "pad-factory#1": 3,
@@ -1390,7 +1390,7 @@
     "patch#0": 3,
     "paules-cafe#1": 14,
     "paules-cafe#2": 10,
-    "pawn#1": 6,
+    "pawn#1": 9,
     "paywall#0": 5,
     "paywall#1": 5,
     "peace-in-our-time#2": 2,
@@ -1523,7 +1523,7 @@
     "respirocytes#0": 4,
     "respirocytes#1": 4,
     "restore#0": 12,
-    "restoring-face#0": 4,
+    "restoring-face#0": 7,
     "retirement-plan#1": 7,
     "retribution#0": 20,
     "retrieval-run#1": 15,
@@ -1583,7 +1583,7 @@
     "scapenet#1": 6,
     "scatter-field#1": 4,
     "scatter-field#2": 2,
-    "scavenge#0": 8,
+    "scavenge#0": 10,
     "scorched-earth#1": 7,
     "scrounge#1": 2,
     "sds-drone-deployment#0": 4,
@@ -1756,10 +1756,10 @@
     "the-price#0": 7,
     "the-price-of-freedom#0": 6,
     "the-source#3": 2,
-    "the-supplier#2": 6,
+    "the-supplier#2": 9,
     "the-supplier#3": 8,
     "the-turning-wheel#2": 7,
-    "the-twins#1": 9,
+    "the-twins#1": 12,
     "thimblerig#0": 6,
     "thimblerig#1": 6,
     "thimblerig#2": 1,
@@ -1776,9 +1776,9 @@
     "titan-transnational-investing-in-your-future#0": 1,
     "tithe#0": 24,
     "tithe#1": 25,
-    "tithonium#2": 1,
-    "tithonium#3": 1,
-    "tithonium#4": 1,
+    "tithonium#2": 2,
+    "tithonium#3": 2,
+    "tithonium#4": 2,
     "tl-dr#0": 3,
     "tmi#0": 2,
     "tmi#1": 1,
@@ -1796,12 +1796,12 @@
     "traffic-accident#1": 3,
     "tranquilizer#2": 32,
     "tranquilizer#3": 32,
-    "transparency-initiative#0": 1,
+    "transparency-initiative#0": 4,
     "transparency-initiative#1": 1,
     "transport-monopoly#0": 2,
     "transport-monopoly#1": 2,
     "tree-line#2": 3,
-    "tri-maf-contact#2": 1,
+    "tri-maf-contact#2": 3,
     "tributary#1": 3,
     "tributary#2": 3,
     "tributary#3": 3,
@@ -1887,7 +1887,7 @@
     "whitespace#0": 14,
     "whitespace#1": 14,
     "wildcat-strike#0": 4,
-    "will-o-the-wisp#0": 5,
+    "will-o-the-wisp#0": 7,
     "windfall#0": 1,
     "window#0": 1,
     "window-of-opportunity#0": 6,
@@ -4795,7 +4795,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may install 1 card from your grip facedown.",
         "area": "area 6",
-        "tests": 199,
+        "tests": 201,
         "sweeps": 1
       }
     ],
@@ -6398,7 +6398,7 @@
         "class": "play",
         "name": "Reveal a barrier from HQ. Install and rez it, ignoring all costs.",
         "area": "area 5",
-        "tests": 6,
+        "tests": 8,
         "sweeps": 2
       }
     ],
@@ -7698,7 +7698,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may trash 1 installed resource. Trashing a resource this way cannot be prevented.",
         "area": "area 1",
-        "tests": 6,
+        "tests": 8,
         "sweeps": 1
       }
     ],
@@ -9051,7 +9051,7 @@
         "class": "play",
         "name": "Install Eavesdrop on a piece of ice as a hosted condition counter with the text \"Whenever the Runner encounters host ice, Trace[3]. If successful, give the Runner 1 tag.\"",
         "area": "area 1",
-        "tests": 3,
+        "tests": 9,
         "sweeps": 3
       },
       {
@@ -9059,7 +9059,7 @@
         "class": "conditional",
         "name": "Whenever the Runner encounters host ice, Trace[3]. If successful, give the Runner 1 tag.",
         "area": "area 11",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 0
       }
     ],
@@ -9467,7 +9467,7 @@
         "class": "paid",
         "name": "endless-hunger-break",
         "area": "area 11",
-        "tests": 3,
+        "tests": 5,
         "sweeps": 7
       }
     ],
@@ -11443,7 +11443,7 @@
         "ability": "haas-bioroid-precision-design#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 193,
+        "tests": 195,
         "sweeps": 1
       }
     ],
@@ -12161,7 +12161,7 @@
         "ability": "hostile-takeover#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 119,
+        "tests": 123,
         "sweeps": 1
       }
     ],
@@ -12463,7 +12463,7 @@
         "class": "conditional",
         "name": "When your turn begins, name a card type. Look at the Runner's grip and trash 1 card in it of the named type.",
         "area": "area 1",
-        "tests": 12,
+        "tests": 14,
         "sweeps": 2
       }
     ],
@@ -16886,7 +16886,7 @@
         "class": "play",
         "name": "Rez a piece of ice, ignoring all costs, and install Oversight AI on that ice as a hosted condition counter with the text \"Trash host ice if all its subroutines are broken during a single encounter.\"",
         "area": "area 7",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 3
       }
     ],
@@ -17128,7 +17128,7 @@
         "class": "paid",
         "name": "pawn-host",
         "area": "area 1",
-        "tests": 6,
+        "tests": 9,
         "sweeps": 6
       }
     ],
@@ -18695,7 +18695,7 @@
         "class": "play",
         "name": "Reveal and trash 1 of your installed sysop, executive, or clone cards. If you do, remove up to 2 bad publicity.",
         "area": "area 1",
-        "tests": 4,
+        "tests": 7,
         "sweeps": 3
       }
     ],
@@ -19418,7 +19418,7 @@
         "class": "play",
         "name": "As an additional cost to play this event, trash 1 installed program. Install 1 program from your grip or heap, paying X[credit] less. X is equal to the install cost of the program you trashed.",
         "area": "area 6",
-        "tests": 8,
+        "tests": 10,
         "sweeps": 3
       }
     ],
@@ -21642,7 +21642,7 @@
         "class": "paid",
         "name": "supplier-host",
         "area": "area 1",
-        "tests": 6,
+        "tests": 9,
         "sweeps": 6
       },
       {
@@ -21670,7 +21670,7 @@
         "class": "conditional",
         "name": "Whenever the Runner passes a rezzed piece of ice protecting this server, you may reveal and trash another copy of that ice from HQ to force the Runner to encounter the piece of ice just passed again.",
         "area": "area 1",
-        "tests": 9,
+        "tests": 12,
         "sweeps": 1
       }
     ],
@@ -21882,7 +21882,7 @@
         "class": "subroutine",
         "name": "tithonium-trash-program-1",
         "area": "area 1",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 3
       },
       {
@@ -21890,7 +21890,7 @@
         "class": "subroutine",
         "name": "tithonium-trash-program-2",
         "area": "area 1",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 3
       },
       {
@@ -21898,7 +21898,7 @@
         "class": "subroutine",
         "name": "tithonium-trash-resource-etr",
         "area": "area 1",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -22108,7 +22108,7 @@
         "class": "play",
         "name": "Turn an agenda faceup and install Transparency Initiative on that agenda as a hosted condition counter with the text \"Host agenda gains public. Whenever you advance host agenda, gain 1[credit].\"",
         "area": "area 1",
-        "tests": 1,
+        "tests": 4,
         "sweeps": 3
       },
       {
@@ -22203,7 +22203,7 @@
         "class": "conditional",
         "name": "When this resource is trashed, suffer 3 meat damage.",
         "area": "area 9",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 0
       }
     ],
@@ -23486,7 +23486,7 @@
         "class": "conditional",
         "name": "Whenever the Runner makes a successful run on this server, you may trash this upgrade. If you do, choose 1 installed icebreaker that was used to break at least 1 subroutine during this run. The Runner adds that icebreaker to the bottom of the stack.",
         "area": "area 1",
-        "tests": 5,
+        "tests": 7,
         "sweeps": 1
       }
     ],

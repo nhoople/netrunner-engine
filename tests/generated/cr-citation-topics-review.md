@@ -8,7 +8,7 @@ the top groups: for each site, say whether the citation is wrong, and which rule
 numbers are left out so edits elsewhere do not churn this file; `grep -n "CR <number>" <file>`
 finds the site.
 
-7 sites in 4 groups.
+8 sites in 5 groups.
 
 ## 1. CR 1.15.2e — 3 sites
 
@@ -44,3 +44,11 @@ Rule: 9 Abilities › 9.3 Interpreting Card Text › 9.3.7e
 | File | Via | Code topic | Sites |
 | --- | --- | --- | --- |
 | `src/timing/graph/encounterIceSteps.ts` | literal | position | 1 |
+
+## 5. CR 10.2.2a — 1 site
+
+Rule: 10 Additional Rules › 10.2 Information › 10.2.2a
+
+| File | Via | Code topic | Sites |
+| --- | --- | --- | --- |
+| `src/effects/hostingAndTrash/runnerInstalledTrashKinds.ts` | literal | rez+trash | 1 |

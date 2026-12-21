@@ -158,8 +158,13 @@ describe("Ibrahim Salem trashes 1 grip card of the named type when the Corp's tu
     expect(s.runner.discardPile).toEqual(["sure-gamble-2"]);
   });
 
-  it("control: naming resource, with none in the grip, trashes nothing (CR 1.2.4)", () => {
-    const s = choose(ibrahimChoice(), "resource");
+  it("control: naming resource, with none in the grip, trashes nothing (CR 1.2.4); the Corp is still asked, so a spectator does not learn it from the choice (CR 10.2.2b)", () => {
+    let s = choose(ibrahimChoice(), "resource");
+    expect(s.pendingChoice?.chooser).toBe("corp");
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "hidden-zone:none",
+    ]);
+    s = act(s, { type: "choose_option", optionId: "hidden-zone:none" });
     expect(s.pendingChoice).toBeNull();
     expect(anyOrder(s.runner.hand)).toEqual(
       anyOrder(["sure-gamble-1", "sure-gamble-2", "corroder-1"]),

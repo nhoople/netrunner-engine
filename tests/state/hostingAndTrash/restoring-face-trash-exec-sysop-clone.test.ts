@@ -7,6 +7,8 @@
  * or clone cards. If you do, remove up to 2 bad publicity."
  * Elizabeth Mills and Tori Hanzo are executive cards.
  *
+ * - CR 1.21.2a: the Corp may look at facedown cards it controls, so its
+ *   options name them.
  * - CR 1.15.2b: the Corp picks among valid cards only; a lone valid card is
  *   the only pick.
  * - CR 1.19.1: trashing moves a card to its owner's discard pile; a revealed
@@ -47,13 +49,16 @@ function removeMost(s: GameState): GameState {
 }
 
 describe("Restoring Face: reveal and trash 1 installed sysop, executive or clone card; if you do, remove up to 2 bad publicity (CR 1.15.2b, 1.14.2)", () => {
-  it("only Elizabeth Mills installed: it is trashed faceup with no card choice, and bad publicity goes 3 to 1", () => {
+  it("only Elizabeth Mills installed: the Corp is still asked, since she is unrezzed (CR 10.2.2b); she is trashed faceup, and bad publicity goes 3 to 1", () => {
     let s = board(["elizabeth-mills"]);
-    expect(
-      s.pendingChoice?.options.some((o) =>
-        o.id.includes("elizabeth-mills-1"),
-      ) ?? false,
-    ).toBe(false);
+    expect(s.pendingChoice?.chooser).toBe("corp");
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "restoring-face:elizabeth-mills-1",
+    ]);
+    s = act(s, {
+      type: "choose_option",
+      optionId: "restoring-face:elizabeth-mills-1",
+    });
     s = removeMost(s);
     expect(s.pendingChoice).toBeNull();
     expect(s.cards["elizabeth-mills-1"]!.zone).toBe("corp:archives");
@@ -79,6 +84,15 @@ describe("Restoring Face: reveal and trash 1 installed sysop, executive or clone
     expect(s.cards["tori-hanzo-1"]!.faceup).toBe(true);
     expect(s.cards["elizabeth-mills-1"]!.zone).not.toBe("corp:archives");
     expect(s.corp.badPublicity).toBe(1);
+  });
+
+  it("the Corp's options name its own unrezzed executives by title, since it may look at facedown cards it controls (CR 1.21.2a)", () => {
+    const s = board(["elizabeth-mills", "tori-hanzo"]);
+    expect(s.pendingChoice?.chooser).toBe("corp");
+    expect(s.pendingChoice!.options.map((o) => o.label).sort()).toEqual([
+      "Trash Elizabeth Mills",
+      "Trash Tori Hanzō",
+    ]);
   });
 
   it("control: with no sysop, executive or clone installed, nothing is trashed and bad publicity stays 3", () => {

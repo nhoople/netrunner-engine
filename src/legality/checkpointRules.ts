@@ -588,6 +588,9 @@ function hostedOnForbiddenHost(state: GameState): string[] {
   const ids: string[] = [];
   for (const card of Object.values(state.cards)) {
     if (!card.hostId) continue;
+    // A condition counter is not a card (CR 10.1.4, 1.9.5j, 1.13.6d), so a host
+    // that cannot host cards keeps it (Eavesdrop, Oversight AI on Tithonium).
+    if (card.convertedInto === "counter") continue;
     const host = state.cards[card.hostId];
     if (!host?.cannotHostCards || !host.rezzed) continue;
     if (abilitiesSuppressed(state, host.id)) continue;

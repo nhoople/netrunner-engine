@@ -32,6 +32,8 @@ import {
 } from "../../state/counters/advanceTargets.js";
 import { applySearchAndShuffleKinds } from "../searchAndDeck/searchAndShuffleKinds.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
+import { openHiddenZoneChoice } from "../../state/visibility/hiddenZoneChoice.js";
+import { openCardName } from "../../state/visibility/seatVisibility.js";
 
 type PrimResult =
   { ok: true } | { ok: false; error: string; cites: RuleCite[] };
@@ -586,16 +588,16 @@ export function applyCorpHandAndDeckTrashKinds(
       const copies = state.corp.hand.filter(
         (id) => state.cards[id]?.title === title,
       );
-      if (copies.length === 0) {
-        log(state, `The Twins — no HQ copy of ${title}.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
+      // "May": asked whenever HQ holds a card, even with no copy, its count
+      // hidden (CR 10.2.2a, 10.2.2b).
+      const opened = openHiddenZoneChoice(state, {
         sourceId,
         chooser: "corp",
+        pool: state.corp.hand,
+        optional: true,
         options: copies.map((id) => ({
           id: `twins:${id}`,
-          label: `Trash ${state.cards[id]!.title} from HQ; re-encounter`,
+          label: `Trash ${openCardName(state, id, "corp")} from HQ; re-encounter`,
           effect: fx.do({
             kind: "twins_apply_reencounter",
             trashId: id,
@@ -603,6 +605,8 @@ export function applyCorpHandAndDeckTrashKinds(
           }),
         })),
       });
+      // Stryker disable next-line ConditionalExpression,BooleanLiteral,StringLiteral,CallExpression: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
+      if (!opened) log(state, `The Twins — no HQ copy of ${title}.`);
       return { ok: true };
     }
 
