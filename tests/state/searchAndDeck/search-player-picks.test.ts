@@ -151,11 +151,17 @@ describe("Executive Boot Camp: the Corp picks the asset it finds (CR 8.7.2, 8.7.
 });
 
 describe("Tocsin: the Corp picks which barrier it finds (CR 8.7.2)", () => {
-  function tocsinReady(rd: readonly string[]): GameState {
-    const s = newGame({
-      hq: ["tocsin"],
-      rd: ["hedge-fund", "ice-wall", "enigma", "wraparound", "rototurret"],
-    });
+  function tocsinReady(
+    rd: readonly string[],
+    dealt: string[] = [
+      "hedge-fund",
+      "ice-wall",
+      "enigma",
+      "wraparound",
+      "rototurret",
+    ],
+  ): GameState {
+    const s = newGame({ hq: ["tocsin"], rd: dealt });
     setZone(s, "corp:rd", rd);
     return act(s, {
       type: "use_paid_ability",
@@ -195,6 +201,41 @@ describe("Tocsin: the Corp picks which barrier it finds (CR 8.7.2)", () => {
       expect.arrayContaining(["wraparound-1", "rototurret-1"]),
     );
     expect(s.corp.deck).toEqual(["enigma-1"]);
+  });
+
+  it("the Corp may find no barrier though R&D holds two, and is never offered the code gate or the sentry while it searches for a barrier (CR 8.7.2, 8.7.2e)", () => {
+    const start = tocsinReady([
+      "ice-wall-1",
+      "enigma-1",
+      "wraparound-1",
+      "rototurret-1",
+    ]);
+    expect(optionNaming(start, "corp", "ice-wall-1")).toBeDefined();
+    expect(optionNaming(start, "corp", "enigma-1")).toBeUndefined();
+    expect(optionNaming(start, "corp", "rototurret-1")).toBeUndefined();
+    expect(start.pendingChoice!.options.map((o) => o.id)).toContain(
+      "choose-cards-done",
+    );
+    const s = act(start, {
+      type: "choose_option",
+      optionId: "choose-cards-done",
+    });
+    expect(s.corp.hand).not.toContain("ice-wall-1");
+    expect(s.corp.hand).not.toContain("wraparound-1");
+    expect(optionNaming(s, "corp", "rototurret-1")).toBeDefined();
+  });
+
+  it("Rainbow, a barrier and a sentry, found as the barrier is not offered again as the sentry (CR 8.7.2)", () => {
+    const start = tocsinReady(
+      ["rainbow-1", "rototurret-1"],
+      ["hedge-fund", "rainbow", "rototurret"],
+    );
+    const s = act(start, {
+      type: "choose_option",
+      optionId: optionNaming(start, "corp", "rainbow-1")!.id,
+    });
+    expect(optionNaming(s, "corp", "rainbow-1")).toBeUndefined();
+    expect(optionNaming(s, "corp", "rototurret-1")).toBeDefined();
   });
 
   it("a pick finds only a barrier when Tocsin searches for one: a sentry or an id that is no card is not found (CR 8.7.2)", () => {
@@ -241,7 +282,7 @@ describe("Asmund Pudlat: the Runner picks which virus cards it finds (CR 8.7.2)"
     return runnerInstall(s, "asmund-pudlat-1");
   }
 
-  it("with three virus cards in the stack, the Runner hosts the two it picks, not the first (CR 8.7.2)", () => {
+  it("with three virus cards and Sure Gamble in the stack, the Runner hosts the two it picks, not the first, and is never offered Sure Gamble (CR 8.7.2)", () => {
     const start = installAsmund([
       "imp-1",
       "datasucker-1",
@@ -255,7 +296,7 @@ describe("Asmund Pudlat: the Runner picks which virus cards it finds (CR 8.7.2)"
       start,
       "runner",
       ["datasucker-1", "medium-1"],
-      ["imp-1", "datasucker-1", "medium-1"],
+      ["imp-1", "datasucker-1", "medium-1", "sure-gamble-1"],
     );
     const s = found.s;
     expect(hostedOnAsmund(s)).toEqual(["datasucker-1", "medium-1"]);

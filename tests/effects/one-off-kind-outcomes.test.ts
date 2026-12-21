@@ -1515,6 +1515,46 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     );
   });
 
+  it("Reclamation Order: offers 1 up to every copy of each card in Archives, never Reclamation Order, and adding none (CR 1.2.1)", () => {
+    const s = createInitialState();
+    put(s, "reclamation-order", "ro-1", "corp:play-area");
+    put(s, "hedge-fund", "arch-1", "corp:archives");
+    put(s, "hedge-fund", "arch-2", "corp:archives");
+    put(s, "reclamation-order", "ro-2", "corp:archives");
+    put(s, "ice-wall", "arch-3", "corp:archives");
+    setZone(s, "corp:archives", ["arch-1", "arch-2", "ro-2", "arch-3"]);
+    setZone(s, "corp:hq", []);
+    runKind(s, "ro-1", "reclamation_order_archives_to_hq");
+    const options = s.pendingChoice!.options;
+    expect(options.map((o) => o.id).sort()).toEqual([
+      "hidden-zone:none",
+      "reclaim:hedge-fund:1",
+      "reclaim:hedge-fund:2",
+      "reclaim:ice-wall:1",
+    ]);
+    expect(options.find((o) => o.id === "hidden-zone:none")?.label).toBe(
+      "Add no card to HQ",
+    );
+    answer(s, "reclaim:hedge-fund:2");
+    expect([...s.corp.hand].sort()).toEqual(["arch-1", "arch-2"]);
+    expect(s.corp.discardPile).toEqual(
+      expect.arrayContaining(["ro-2", "arch-3"]),
+    );
+  });
+
+  it("Lady Liberty: with no power counters, a card worth no agenda points that is not an agenda is not offered (CR 1.2.1)", () => {
+    const s = createInitialState();
+    put(s, "lady-liberty", "ll-1", "server:remote-1:root");
+    put(s, "hedge-fund", "hf-1", "corp:hq");
+    setZone(s, "corp:hq", ["hf-1"]);
+    runKind(s, "ll-1", "add_agenda_from_hq_to_score_worth_exact_hosted_power");
+    expect(
+      (s.pendingChoice?.options ?? []).filter((o) =>
+        o.id.startsWith("lady-liberty:"),
+      ),
+    ).toEqual([]);
+  });
+
   it("Virgo: successful trace gives 1 tag; failed trace gives none", () => {
     const s = createInitialState();
     put(s, "virgo", "virgo-1", "server:hq:ice");
@@ -5178,6 +5218,34 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     answer(s, "scavenge-grip:prog-1");
     expect(s.runner.installed).toContain("prog-1");
     expect(s.runner.hand).not.toContain("prog-1");
+  });
+
+  it("Scavenge: offers only programs it can install, from the grip and the heap, each option saying which (CR 1.2.1)", () => {
+    const s = createInitialState();
+    put(s, "scavenge", "sc-1", "runner:play-area");
+    put(s, "corroder", "prog-1", "runner:grip");
+    put(s, "kati-jones", "res-1", "runner:grip");
+    put(s, "gordian-blade", "heap-1", "runner:heap");
+    put(s, "akamatsu-mem-chip", "hw-1", "runner:heap");
+    put(s, "femme-fatale", "heap-2", "runner:heap");
+    setZone(s, "runner:grip", ["prog-1", "res-1"]);
+    setZone(s, "runner:heap", ["heap-1", "hw-1", "heap-2"]);
+    setZone(s, "runner:installed", []);
+    // 3 credits and a 2 credit discount: Femme Fatale (9) cannot be paid.
+    s.runner.credits = 3;
+    s.turn.lastTrashedOwnProgramInstallCost = 2;
+    runKind(s, "sc-1", "install_scavenge_program");
+    const options = s.pendingChoice!.options;
+    expect(options.map((o) => o.id).sort()).toEqual([
+      "scavenge-grip:prog-1",
+      "scavenge-heap:heap-1",
+    ]);
+    expect(options.find((o) => o.id === "scavenge-grip:prog-1")?.label).toMatch(
+      /\(from grip\)$/,
+    );
+    expect(options.find((o) => o.id === "scavenge-heap:heap-1")?.label).toMatch(
+      /\(from heap\)$/,
+    );
   });
 
   it("Jinteki Biotech: places 4 advancement counters on an advanceable card", () => {

@@ -1113,7 +1113,7 @@
     "labor-rights#1": 2,
     "labyrinthine-servers#1": 1,
     "lady-liberty#2": 4,
-    "lady-liberty#3": 5,
+    "lady-liberty#3": 6,
     "lago-paranoa-shelter#1": 1,
     "lakshmi-smartfabrics#1": 9,
     "lamplighter#0": 3,
@@ -1504,7 +1504,7 @@
     "rebirth#2": 7,
     "reboot#2": 2,
     "reclaim#0": 2,
-    "reclamation-order#1": 3,
+    "reclamation-order#1": 4,
     "recon-drone#0": 5,
     "reconstruction-contract#1": 8,
     "record-reconstructor#0": 10,
@@ -1587,7 +1587,7 @@
     "scapenet#1": 6,
     "scatter-field#1": 4,
     "scatter-field#2": 2,
-    "scavenge#0": 10,
+    "scavenge#0": 11,
     "scorched-earth#1": 7,
     "scrounge#1": 2,
     "sds-drone-deployment#0": 4,
@@ -1786,7 +1786,7 @@
     "tl-dr#0": 3,
     "tmi#0": 2,
     "tmi#1": 1,
-    "tocsin#0": 6,
+    "tocsin#0": 8,
     "tollbooth#0": 19,
     "tollbooth#1": 10,
     "too-big-to-fail#1": 1,
@@ -13638,7 +13638,7 @@
         "class": "paid",
         "name": "lady-liberty-score",
         "area": "area 11",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 6
       }
     ],
@@ -18435,7 +18435,7 @@
         "ability": "reclamation-order#1",
         "class": "play",
         "area": "area 11",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 3
       }
     ],
@@ -19422,7 +19422,7 @@
         "class": "play",
         "name": "As an additional cost to play this event, trash 1 installed program. Install 1 program from your grip or heap, paying X[credit] less. X is equal to the install cost of the program you trashed.",
         "area": "area 6",
-        "tests": 10,
+        "tests": 11,
         "sweeps": 3
       }
     ],
@@ -21940,7 +21940,7 @@
         "class": "paid",
         "name": "tocsin-search",
         "area": "area 13",
-        "tests": 6,
+        "tests": 8,
         "sweeps": 6
       },
       {
