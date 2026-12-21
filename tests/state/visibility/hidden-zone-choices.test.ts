@@ -650,6 +650,12 @@ describe("choosing the hidden card does what the card says (world A played on)",
     expect(after.cards[HIDDEN]?.faceup).toBe(true);
   });
 
+  it("Lady Liberty: the option names the agenda the Corp may add, and its points (CR 4.3.2)", () => {
+    expect(optionOf(ladyLiberty("a"), `lady-liberty:${HIDDEN}`)?.label).toBe(
+      "Add Hostile Takeover (1 AP) to your score area",
+    );
+  });
+
   it("The Supplier: the Runner hosts the resource it picks from the grip, faceup, and its option names it (CR 1.13.2)", () => {
     const s = theSupplier("a");
     expect(optionOf(s, `host:${HIDDEN}`)?.label).toBe("Host Kati Jones");

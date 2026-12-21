@@ -261,17 +261,21 @@ export function applySearchKinds(
         const c = state.cards[cid];
         return (
           c?.type === "ice" &&
+          // Stryker disable next-line ArrayDeclaration: equivalent: no subtype is named "Stryker was here", so a card with no subtypes still matches none
           (c.subtypes ?? []).includes(sub.toLowerCase()) &&
           state.corp.deck.includes(cid)
         );
       };
       let step = action.step ?? 0;
+      // Stryker disable next-line ArrayDeclaration: equivalent: an id that is no card in R&D is never found (finishRdSearchToHq keeps only R&D cards) and names no candidate
       let found = [...(action.found ?? [])];
       if (action.cardIds) {
+        // Stryker disable next-line StringLiteral: equivalent: past the last subtype any text names no subtype, so no pick matches
         const sub = subtypes[step] ?? "";
         const pick = action.cardIds.find(
           (cid) => !found.includes(cid) && iceWith(cid, sub),
         );
+        // Stryker disable next-line ConditionalExpression: equivalent: with no pick, the undefined it adds is no card in R&D, so it is never found and names no candidate
         if (pick) found = [...found, pick];
         step += 1;
       }
@@ -1275,9 +1279,11 @@ export function applySearchKinds(
           `${source.title} hosts ${card.title} faceup (not installed).`,
         );
       }
+      // Stryker disable next-line ConditionalExpression,EqualityOperator,BlockStatement: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
       if (picks.length === 0) {
         log(
           state,
+          // Stryker disable next-line StringLiteral: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
           `${source.title} — search stack for virus/weapon; none found.`,
         );
       }

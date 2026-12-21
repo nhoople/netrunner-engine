@@ -384,7 +384,7 @@ export function applyRunnerInstallFromOtherZonesKinds(
         options,
         logLine: `${source.title} — choose a program to install (${discount}¢ discount; CR ${CR.runnerBasicInstall.number}).`,
       });
-      // Stryker disable next-line StringLiteral: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
+      // Stryker disable next-line ConditionalExpression,BooleanLiteral,StringLiteral,CallExpression: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
       if (!opened) log(state, `${source.title} — no program can be installed.`);
       return { ok: true };
     }

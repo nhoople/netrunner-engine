@@ -764,7 +764,9 @@ export function applyAddKinds(
         })),
         logLine: `${source.title} — add an HQ agenda worth ${pts} AP (hosted power).`,
       });
+      // Stryker disable next-line BlockStatement: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
       if (!opened) {
+        // Stryker disable next-line StringLiteral,CallExpression: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
         log(state, `${source.title} — no agenda in HQ worth exactly ${pts}.`);
       }
       return { ok: true };

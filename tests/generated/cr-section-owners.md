@@ -84,7 +84,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 3.10 | Resources | reference |  | 0 | 0 | 0 |
 | 4.1 | General | reference |  | 59 | 167 | 64 |
 | 4.2 | Deck | area 13 |  | 2 | 15 | 6 |
-| 4.3 | Hand | area 4 | 4.3.6 → area 11 | 0 | 22 | 12 |
+| 4.3 | Hand | area 4 | 4.3.6 → area 11 | 0 | 23 | 13 |
 | 4.4 | Discard Pile | area 1 |  | 67 | 136 | 38 |
 | 4.5 | Score Area | area 11 |  | 0 | 3 | 2 |
 | 4.6 | Play Area | area 5 | 4.6.2 → area 4; 4.6.3 → area 4; 4.6.4e → area 11; 4.6.5d → area 11; 4.6.8e → area 14; 4.6.9 → area 2 | 88 | 186 | 78 |
@@ -118,7 +118,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.4 | Drawing Cards | area 13 |  | 51 | 36 | 14 |
 | 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 483 | 1551 | 219 |
 | 8.6 | Playing Events and Operations | area 11 |  | 105 | 111 | 32 |
-| 8.7 | Searching for Cards | area 13 |  | 233 | 474 | 65 |
+| 8.7 | Searching for Cards | area 13 |  | 233 | 477 | 65 |
 | 8.8 | Swapping Cards | area 3 |  | 97 | 174 | 33 |
 | 9.1 | General | fidelity |  | 146 | 139 | 55 |
 | 9.2 | Timing and Priority | fidelity |  | 202 | 365 | 116 |

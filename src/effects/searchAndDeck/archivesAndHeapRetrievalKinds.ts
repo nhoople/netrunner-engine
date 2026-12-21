@@ -579,7 +579,7 @@ export function applyArchivesAndHeapRetrievalKinds(
       });
       // Stryker disable next-line BlockStatement: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
       if (!opened) {
-        // Stryker disable next-line StringLiteral: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
+        // Stryker disable next-line StringLiteral,CallExpression: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
         log(state, `Reclamation Order — no nameable card in Archives.`);
       }
       return { ok: true };

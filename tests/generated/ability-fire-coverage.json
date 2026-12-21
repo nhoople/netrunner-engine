@@ -1112,8 +1112,8 @@
     "lab-dog#0": 2,
     "labor-rights#1": 2,
     "labyrinthine-servers#1": 1,
-    "lady-liberty#2": 3,
-    "lady-liberty#3": 4,
+    "lady-liberty#2": 4,
+    "lady-liberty#3": 5,
     "lago-paranoa-shelter#1": 1,
     "lakshmi-smartfabrics#1": 9,
     "lamplighter#0": 3,
@@ -13630,7 +13630,7 @@
         "ability": "lady-liberty#2",
         "class": "conditional",
         "area": "area 12",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 1
       },
       {
@@ -13638,7 +13638,7 @@
         "class": "paid",
         "name": "lady-liberty-score",
         "area": "area 11",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 6
       }
     ],

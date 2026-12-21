@@ -193,6 +193,31 @@ describe("Tocsin: the Corp picks which barrier it finds (CR 8.7.2)", () => {
     );
     expect(s.corp.deck).toEqual(["enigma-1"]);
   });
+
+  it("a pick finds only a barrier when Tocsin searches for one: a sentry or an id that is no card is not found (CR 8.7.2)", () => {
+    const s = newGame({ rd: ["wraparound", "rototurret"] });
+    setZone(s, "corp:rd", ["wraparound-1", "rototurret-1"]);
+    const source = putCard(s, "tocsin", "corp:play-area", { id: "src" });
+    const pick = (cardIds: string[]) =>
+      evalEffect({ state: s, sourceId: source.id }, {
+        op: "do",
+        action: {
+          kind: "search_rd_up_to_one_each_subtype_to_hq",
+          subtypes: ["barrier"],
+          step: 0,
+          found: [],
+          cardIds,
+        },
+      } as Effect);
+    expect(pick(["rototurret-1", "no-such-card"]).ok).toBe(true);
+    expect(s.corp.hand).not.toContain("rototurret-1");
+    expect(s.corp.deck).toEqual(
+      expect.arrayContaining(["wraparound-1", "rototurret-1"]),
+    );
+    expect(pick(["rototurret-1", "wraparound-1"]).ok).toBe(true);
+    expect(s.corp.hand).toContain("wraparound-1");
+    expect(s.corp.hand).not.toContain("rototurret-1");
+  });
 });
 
 describe("Asmund Pudlat: the Runner picks which virus cards it finds (CR 8.7.2)", () => {
@@ -239,6 +264,41 @@ describe("Asmund Pudlat: the Runner picks which virus cards it finds (CR 8.7.2)"
     ).s;
     expect(hostedOnAsmund(s)).toEqual(["imp-1", "medium-1"]);
     expect(s.runner.deck).toEqual(["sure-gamble-1"]);
+  });
+
+  it("the picks host at most 2 virus or weapon cards with different names: a card of another kind or a second copy of a name is not found (CR 8.7.2)", () => {
+    const s = newGame({
+      stack: ["sure-gamble", "imp", "imp", "medium", "datasucker"],
+    });
+    setZone(s, "runner:stack", [
+      "sure-gamble-1",
+      "imp-1",
+      "imp-2",
+      "medium-1",
+      "datasucker-1",
+    ]);
+    const source = putCard(s, "asmund-pudlat", "runner:installed", {
+      id: "asmund-pudlat-1",
+    });
+    const result = evalEffect({ state: s, sourceId: source.id }, {
+      op: "do",
+      action: {
+        kind: "search_stack_host_virus_or_weapon",
+        max: 2,
+        cardIds: [
+          "sure-gamble-1",
+          "imp-1",
+          "imp-2",
+          "medium-1",
+          "datasucker-1",
+        ],
+      },
+    } as Effect);
+    expect(result.ok).toBe(true);
+    expect(hostedOnAsmund(s)).toEqual(["imp-1", "medium-1"]);
+    expect(s.runner.deck).toEqual(
+      expect.arrayContaining(["sure-gamble-1", "imp-2", "datasucker-1"]),
+    );
   });
 });
 
@@ -329,4 +389,26 @@ describe("the R&D searches the Corp resolves as printed (CR 8.7.2, 8.7.2e, 8.7.3
       expect(none.rdShuffles).toBe(shufflesBefore + 1);
     });
   }
+
+  it("Fast Track: a search finds only agendas, so a pick that names another card or no card adds only the agenda (CR 8.7.2)", () => {
+    const s = newGame({});
+    const ids = [
+      putCard(s, "hostile-takeover", "corp:rd", { id: "agenda" }).id,
+      putCard(s, "melange-mining-corp", "corp:rd", { id: "other" }).id,
+    ];
+    setZone(s, "corp:rd", ids);
+    const source = putCard(s, "fast-track", "corp:play-area", { id: "src" });
+    const result = evalEffect({ state: s, sourceId: source.id }, {
+      op: "do",
+      action: {
+        kind: "search_rd_type_to_hq",
+        cardType: "agenda",
+        cardIds: ["other", "no-such-card", "agenda"],
+      },
+    } as Effect);
+    expect(result.ok).toBe(true);
+    expect(s.corp.hand).toContain("agenda");
+    expect(s.corp.hand).not.toContain("other");
+    expect(s.corp.deck).toContain("other");
+  });
 });
