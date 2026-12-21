@@ -557,6 +557,7 @@ export function applyHostedCardKinds(
 
     case "host_on_agenda": {
       // Every installed agenda, faceup or facedown: the Corp turns it faceup.
+      // Stryker disable next-line ArrayDeclaration: equivalent: an id that is no card is hidden from no one, so it never opens the choice (facesHiddenFromOthers)
       const roots: string[] = [];
       const agendas: string[] = [];
       for (const server of Object.values(state.servers)) {
