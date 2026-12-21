@@ -569,6 +569,18 @@ describe("choosing the hidden card does what the card says (world A played on)",
     expect(after.cards[HIDDEN]?.faceup).toBe(true);
   });
 
+  it("The Supplier: the Runner hosts the resource it picks from the grip, faceup, and its option names it (CR 1.13.2)", () => {
+    const s = theSupplier("a");
+    expect(optionOf(s, `host:${HIDDEN}`)?.label).toBe("Host Kati Jones");
+    const after = step(s, {
+      type: "choose_option",
+      optionId: `host:${HIDDEN}`,
+    });
+    expect(after.runner.hand).not.toContain(HIDDEN);
+    expect(after.cards[HIDDEN]?.hostId).toBe(SUPPLIER);
+    expect(after.cards[HIDDEN]?.faceup).toBe(true);
+  });
+
   it("The Twins: the Corp trashes the copy it picks from HQ, and the Runner encounters the ice again", () => {
     const s = theTwins("a");
     expect(optionOf(s, `twins:${HIDDEN}`)?.label).toBe(

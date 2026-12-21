@@ -1756,7 +1756,7 @@
     "the-price#0": 7,
     "the-price-of-freedom#0": 6,
     "the-source#3": 2,
-    "the-supplier#2": 8,
+    "the-supplier#2": 9,
     "the-supplier#3": 8,
     "the-turning-wheel#2": 7,
     "the-twins#1": 12,
@@ -21642,7 +21642,7 @@
         "class": "paid",
         "name": "supplier-host",
         "area": "area 1",
-        "tests": 8,
+        "tests": 9,
         "sweeps": 6
       },
       {

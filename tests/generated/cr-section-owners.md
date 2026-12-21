@@ -45,7 +45,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.10 | Credits | area 15 |  | 37 | 65 | 24 |
 | 1.11 | Clicks | area 11 |  | 31 | 13 | 7 |
 | 1.12 | Objects | area 2 |  | 60 | 132 | 47 |
-| 1.13 | Host, Hosted, and Hosting | area 1 |  | 166 | 300 | 79 |
+| 1.13 | Host, Hosted, and Hosting | area 1 |  | 166 | 301 | 80 |
 | 1.14 | Ownership and Control | area 11 |  | 118 | 267 | 95 |
 | 1.15 | Targets | area 11 |  | 77 | 385 | 116 |
 | 1.16 | Costs | area 11 | 1.16.6b → area 5 | 357 | 712 | 188 |
