@@ -19755,6 +19755,14 @@
           "kinds": []
         },
         {
+          "site": "src/effects/searchAndDeck/searchKinds.ts#applySearchKinds.eligible",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/searchAndDeck/searchKinds.ts#applySearchKinds.iceWith",
+          "kinds": []
+        },
+        {
           "site": "src/effects/searchAndDeck/searchKinds.ts#applySearchKinds.matches",
           "kinds": []
         },
@@ -23661,6 +23669,10 @@
         },
         {
           "site": "src/effects/searchAndDeck/searchKinds.ts#applySearchKinds",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/searchAndDeck/searchKinds.ts#applySearchKinds.iceWith",
           "kinds": []
         },
         {

@@ -1,11 +1,4 @@
 {
   "about": "Effect kinds whose other-seat view differs between two worlds that differ only in one seat's hidden cards (tests/state/visibility/two-worlds.test.ts). Shrink-only. owner: the slice that fixes it; rows: the FX-hidden-sweep-1 judged list row(s).",
-  "kinds": {
-    "reclamation_order_archives_to_hq": {
-      "card": "reclamation-order",
-      "varied": "corp",
-      "owner": "FX-hidden-sweep-2",
-      "rows": "C1"
-    }
-  }
+  "kinds": {}
 }

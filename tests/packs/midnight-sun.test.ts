@@ -6447,6 +6447,13 @@ describe("midnight-sun", () => {
           fx.searchRdIceToHq(),
         );
         expect(r.ok).toBe(true);
+        // A search: the Corp picks the ice it finds (CR 8.7.2).
+        const picked = applyAction(s, {
+          type: "choose_option",
+          optionId: "choose-card:rd-ice",
+        });
+        if (!picked.ok) throw new Error(picked.error);
+        s = picked.state;
         expect(s.corp.hand).toContain("rd-ice");
         expect(s.cards["rd-ice"].zone).toBe("corp:hq");
       });

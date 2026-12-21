@@ -30,6 +30,7 @@ import { offerSiStackArrangeChoice } from "./deckOrderKinds.js";
 import { shuffleInPlace, pickRandomSubset } from "../../state/rng.js";
 import { trashCard, whoTrashes } from "../../state/hostingAndTrash/trash.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
+import { openHiddenZoneChoice } from "../../state/visibility/hiddenZoneChoice.js";
 
 function facedownArchivesIds(state: EffectCtx["state"]): string[] {
   return state.corp.discardPile.filter((id: string) => {
@@ -551,10 +552,6 @@ export function applyArchivesAndHeapRetrievalKinds(
         list.push(id);
         byDef.set(c.defId, list);
       }
-      if (byDef.size === 0) {
-        log(state, `Reclamation Order — no nameable card in Archives.`);
-        return { ok: true };
-      }
       const options: { id: string; label: string; effect: Effect }[] = [];
       for (const [defId, ids] of byDef) {
         for (let k = 1; k <= ids.length; k++) {
@@ -569,7 +566,22 @@ export function applyArchivesAndHeapRetrievalKinds(
           });
         }
       }
-      openPendingChoose(state, { sourceId, chooser: "corp", options });
+      // "Any number" of copies may be none. Asked whenever Archives holds a
+      // facedown card, its count hidden: the cards each option names would
+      // tell the Runner what the facedown cards are (CR 10.2.2a, 10.2.2b).
+      const opened = openHiddenZoneChoice(state, {
+        sourceId,
+        chooser: "corp",
+        pool: state.corp.discardPile,
+        options,
+        optional: true,
+        noneLabel: "Add no card to HQ",
+      });
+      // Stryker disable next-line BlockStatement: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
+      if (!opened) {
+        // Stryker disable next-line StringLiteral: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
+        log(state, `Reclamation Order — no nameable card in Archives.`);
+      }
       return { ok: true };
     }
     case "take_reclamation_copies_to_hq": {

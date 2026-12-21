@@ -13,8 +13,8 @@ Card counts are from cards `v1.148.9` (2016 cards).
 | Kinds in `KNOWN_PRIMITIVE_KINDS` | 1419 |
 | Kinds used by card JSON | 869 |
 | Kinds used by exactly one card | 718 |
-| Kinds built by the engine | 665 |
-| Kinds built by both cards and the engine | 128 |
+| Kinds built by the engine | 666 |
+| Kinds built by both cards and the engine | 129 |
 | Engine-only kinds (no card uses them; the engine builds them) | 537 |
 | Kinds neither a card nor the engine builds | 13 |
 | Verb groups | 75 |
@@ -1436,7 +1436,7 @@ Card counts are from cards `v1.148.9` (2016 cards).
 
 ## `search`
 
-49 kinds: 37 used by cards, 25 built by the engine.
+49 kinds: 37 used by cards, 26 built by the engine.
 
 | Kind | Fields | Cards | Built by |
 | --- | --- | ---: | --- |
@@ -1468,14 +1468,14 @@ Card counts are from cards `v1.148.9` (2016 cards).
 | `search_rd_reveal_pick_install_or_hq` | `cardId: string` | 0 | engine |
 | `search_rd_take_card_to_hq` | `cardId: string` | 0 | engine |
 | `search_rd_to_hq` | `amount: number`, `upTo?: boolean`, `reveal?: boolean`, `cardIds?: string[]` | 5 | card |
-| `search_rd_type_to_hq` | `cardType: "ice" \| "agenda" \| "operation" \| "asset"`, `shuffleIfNone?: boolean` | 6 | card |
-| `search_rd_up_to_one_each_subtype_to_hq` | `subtypes: string[]` | 1 | card |
+| `search_rd_type_to_hq` | `cardType: "ice" \| "agenda" \| "operation" \| "asset"`, `shuffleIfNone?: boolean`, `cardIds?: string[]` | 6 | card |
+| `search_rd_up_to_one_each_subtype_to_hq` | `subtypes: string[]`, `step?: number`, `found?: string[]`, `cardIds?: string[]` | 1 | card, engine |
 | `search_rd_up_to_x_subtype_to_hq` | `subtype: string`, `cardIds?: string[]` | 1 | card |
 | `search_rosetta_rfg_program_install_non_virus` | — | 1 | card |
 | `search_rosetta_rfg_then` | `cardId: string` | 0 | engine |
 | `search_stack_copies_to_heap` | `cardIds?: string[]` | 1 | card, engine |
 | `search_stack_copy_of_last_installed_hardware_add_to_grip` | `cardIds?: string[]` | 0 | engine |
-| `search_stack_host_virus_or_weapon` | `max: number` | 1 | card |
+| `search_stack_host_virus_or_weapon` | `max: number`, `cardIds?: string[]` | 1 | card |
 | `search_stack_icebreaker` | `mayInstallIfSuccessfulRunThisTurn?: boolean` | 2 | card |
 | `search_stack_icebreaker_resolve` | `cardId?: string`, `fail?: boolean`, `mayInstallIfSuccessfulRunThisTurn?: boolean` | 0 | engine |
 | `search_stack_install` | — | 1 | card |

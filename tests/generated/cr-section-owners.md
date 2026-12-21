@@ -95,8 +95,8 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 5.2 | Actions | area 11 |  | 222 | 73 | 35 |
 | 5.3 | Draw Phase | area 11 |  | 5 | 8 | 5 |
 | 5.4 | Action Phase | area 11 |  | 16 | 11 | 3 |
-| 5.5 | Discard Phase | area 11 |  | 24 | 114 | 49 |
-| 5.6 | Steps of the Corp's Turn | area 11 |  | 9 | 124 | 63 |
+| 5.5 | Discard Phase | area 11 |  | 24 | 115 | 50 |
+| 5.6 | Steps of the Corp's Turn | area 11 |  | 9 | 126 | 65 |
 | 5.7 | Steps of the Runner's Turn | area 11 |  | 4 | 40 | 26 |
 | 6.1 | General | area 14 |  | 82 | 175 | 50 |
 | 6.2 | Position | area 2 |  | 158 | 250 | 45 |
@@ -118,9 +118,9 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.4 | Drawing Cards | area 13 |  | 51 | 36 | 14 |
 | 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 483 | 1551 | 219 |
 | 8.6 | Playing Events and Operations | area 11 |  | 105 | 111 | 32 |
-| 8.7 | Searching for Cards | area 13 |  | 224 | 409 | 61 |
+| 8.7 | Searching for Cards | area 13 |  | 233 | 474 | 65 |
 | 8.8 | Swapping Cards | area 3 |  | 97 | 174 | 33 |
-| 9.1 | General | fidelity |  | 146 | 138 | 54 |
+| 9.1 | General | fidelity |  | 146 | 139 | 55 |
 | 9.2 | Timing and Priority | fidelity |  | 202 | 365 | 116 |
 | 9.3 | Interpreting Card Text | fidelity |  | 94 | 151 | 53 |
 | 9.4 | Static Abilities | standardization |  | 8 | 16 | 5 |
@@ -133,7 +133,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 67 | 23 |
 | 9.12 | Other Rules and Terminology | standardization |  | 186 | 510 | 105 |
 | 10.1 | General | reference |  | 25 | 36 | 17 |
-| 10.2 | Information | area 4 |  | 399 | 1484 | 252 |
+| 10.2 | Information | area 4 |  | 406 | 1488 | 253 |
 | 10.3 | Checkpoints | fidelity |  | 268 | 288 | 69 |
 | 10.4 | Damage | area 9 |  | 48 | 81 | 35 |
 | 10.5 | Tags | area 15 |  | 20 | 5 | 4 |

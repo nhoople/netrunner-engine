@@ -8,12 +8,12 @@
     "abilities": 2303,
     "firedInPlayouts": 129,
     "neverFired": 2174,
-    "neverFiredNoTest": 738,
+    "neverFiredNoTest": 734,
     "neverRun": 74,
     "byArea": {
       "area 1": {
         "neverFired": 283,
-        "noTest": 65,
+        "noTest": 64,
         "neverRun": 4
       },
       "area 2": {
@@ -68,7 +68,7 @@
       },
       "area 13": {
         "neverFired": 153,
-        "noTest": 41,
+        "noTest": 38,
         "neverRun": 5
       },
       "area 14": {
@@ -442,8 +442,8 @@
     "asa-group-security-through-vigilance#0": 4,
     "ash-2x3zb9cy#1": 8,
     "ashen-epilogue#0": 3,
-    "asmund-pudlat#1": 2,
-    "asmund-pudlat#2": 2,
+    "asmund-pudlat#1": 8,
+    "asmund-pudlat#2": 3,
     "assimilator#0": 7,
     "astrolabe#3": 10,
     "astroscript-pilot-program#0": 2,
@@ -715,7 +715,7 @@
     "detente#3": 9,
     "deuces-wild#0": 2,
     "devil-charm#1": 2,
-    "digital-rights-management#1": 5,
+    "digital-rights-management#1": 6,
     "direct-access#2": 7,
     "director-haas#2": 6,
     "director-haas-pet-project#2": 5,
@@ -812,6 +812,7 @@
     "exchange-of-information#1": 7,
     "exclusive-party#1": 1,
     "executive-boot-camp#0": 16,
+    "executive-boot-camp#1": 3,
     "executive-functioning#0": 2,
     "executive-search-firm#1": 13,
     "executive-wiretaps#1": 3,
@@ -841,6 +842,7 @@
     "false-lead#0": 3,
     "falsified-credentials#0": 1,
     "fast-break#0": 4,
+    "fast-track#0": 1,
     "faust#1": 1,
     "faust#2": 2,
     "fawkes#1": 1,
@@ -897,6 +899,7 @@
     "gamenet-where-dreams-are-real#0": 6,
     "gang-sign#0": 11,
     "ganked#1": 74,
+    "gaslight#0": 1,
     "gatekeeper#1": 3,
     "gatekeeper#2": 2,
     "gauss#2": 2,
@@ -1109,8 +1112,8 @@
     "lab-dog#0": 2,
     "labor-rights#1": 2,
     "labyrinthine-servers#1": 1,
-    "lady-liberty#2": 1,
-    "lady-liberty#3": 2,
+    "lady-liberty#2": 3,
+    "lady-liberty#3": 4,
     "lago-paranoa-shelter#1": 1,
     "lakshmi-smartfabrics#1": 9,
     "lamplighter#0": 3,
@@ -1133,6 +1136,7 @@
     "lethe#1": 3,
     "letheia-nisei#2": 2,
     "levy-advanced-research-lab#0": 5,
+    "levy-university#1": 1,
     "lewi-guilherme#2": 1,
     "liberated-account#2": 1,
     "liberated-chela#0": 1,
@@ -1500,7 +1504,7 @@
     "rebirth#2": 7,
     "reboot#2": 2,
     "reclaim#0": 2,
-    "reclamation-order#1": 1,
+    "reclamation-order#1": 3,
     "recon-drone#0": 5,
     "reconstruction-contract#1": 8,
     "record-reconstructor#0": 10,
@@ -1782,7 +1786,7 @@
     "tl-dr#0": 3,
     "tmi#0": 2,
     "tmi#1": 1,
-    "tocsin#0": 2,
+    "tocsin#0": 6,
     "tollbooth#0": 19,
     "tollbooth#1": 10,
     "too-big-to-fail#1": 1,
@@ -1877,7 +1881,7 @@
     "wari#1": 1,
     "warm-reception#0": 5,
     "warroid-tracker#0": 4,
-    "wave#0": 2,
+    "wave#0": 3,
     "wendigo#2": 8,
     "wetwork-refit#0": 1,
     "whampoa-reclamation#0": 6,
@@ -5086,14 +5090,14 @@
         "ability": "asmund-pudlat#1",
         "class": "conditional",
         "area": "area 13",
-        "tests": 2,
+        "tests": 8,
         "sweeps": 1
       },
       {
         "ability": "asmund-pudlat#2",
         "class": "conditional",
         "area": "area 1",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 2
       }
     ],
@@ -8593,7 +8597,7 @@
         "class": "play",
         "name": "Search R&D for 1 agenda and reveal it. (Shuffle R&D after searching it.) Add that agenda to HQ. You may install 1 card from HQ in the root of a remote server. You cannot score agendas for the remainder of the turn.",
         "area": "area 13",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 2
       }
     ],
@@ -9867,7 +9871,7 @@
         "class": "paid",
         "name": "ebc-search",
         "area": "area 13",
-        "tests": 0,
+        "tests": 3,
         "sweeps": 6
       }
     ],
@@ -10287,7 +10291,7 @@
         "ability": "fast-track#0",
         "class": "play",
         "area": "area 13",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 2
       }
     ],
@@ -10944,7 +10948,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may trash this asset. If you do, search R&D for an operation and reveal it. (Shuffle R&D after searching it.) Add that operation to HQ.",
         "area": "area 1",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 1
       }
     ],
@@ -13626,7 +13630,7 @@
         "ability": "lady-liberty#2",
         "class": "conditional",
         "area": "area 12",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 1
       },
       {
@@ -13634,7 +13638,7 @@
         "class": "paid",
         "name": "lady-liberty-score",
         "area": "area 11",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 6
       }
     ],
@@ -13940,7 +13944,7 @@
         "class": "paid",
         "name": "levy-u-search",
         "area": "area 13",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 5
       }
     ],
@@ -18431,7 +18435,7 @@
         "ability": "reclamation-order#1",
         "class": "play",
         "area": "area 11",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 3
       }
     ],
@@ -21936,7 +21940,7 @@
         "class": "paid",
         "name": "tocsin-search",
         "area": "area 13",
-        "tests": 2,
+        "tests": 6,
         "sweeps": 6
       },
       {
@@ -23391,7 +23395,7 @@
         "ability": "wave#0",
         "class": "conditional",
         "area": "area 13",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 2
       },
       {

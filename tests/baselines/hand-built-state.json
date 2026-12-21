@@ -174,7 +174,7 @@
     "tests/effects/keywordsAndCredits/credit-tally-and-search.test.ts": {
       "card": 21,
       "run": 1,
-      "zoneList": 14
+      "zoneList": 10
     },
     "tests/effects/one-off-kind-outcomes.test.ts": {
       "remote": 66,
