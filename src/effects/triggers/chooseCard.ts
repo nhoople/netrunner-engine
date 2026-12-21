@@ -155,11 +155,12 @@ export function applyChooseCard(
   const opened = openHiddenZoneChoice(state, {
     sourceId,
     chooser: action.chooser,
+    // Stryker disable next-line ArrayDeclaration: equivalent: facesHiddenFromOthers counts only a card hidden from a spectator, and Stryker's placeholder is no card's id
     pool: want || subtypes?.length ? zone.ids : [],
     options,
     logLine: `Choose 1 card (CR ${CR.announceTargets.number}).`,
   });
-  // Stryker disable next-line BlockStatement: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
+  // Stryker disable next-line ConditionalExpression,BooleanLiteral,BlockStatement: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
   if (!opened) {
     // Stryker disable next-line CallExpression: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
     log(

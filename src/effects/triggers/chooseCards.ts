@@ -84,7 +84,9 @@ function zonesHoldHidden(
   zones: ReadonlyArray<"hq" | "archives">,
 ): boolean {
   return facesHiddenFromOthers(state, chooser, [
+    // Stryker disable next-line ArrayDeclaration: equivalent: facesHiddenFromOthers counts only a card hidden from a spectator, and Stryker's placeholder is no card's id
     ...(zones.includes("hq") ? state.corp.hand : []),
+    // Stryker disable next-line ArrayDeclaration: equivalent: facesHiddenFromOthers counts only a card hidden from a spectator, and Stryker's placeholder is no card's id
     ...(zones.includes("archives") ? state.corp.discardPile : []),
   ]);
 }
@@ -260,6 +262,7 @@ export function applyChooseCards(
   const countHidden =
     !action.open &&
     (Boolean(action.optionCountHidden) ||
+      // Stryker disable next-line ArrayDeclaration: equivalent: zonesHoldHidden reads only "hq" and "archives", and Stryker's placeholder is neither
       zonesHoldHidden(state, action.chooser, action.countHiddenIn ?? []));
   const total =
     search || countHidden
