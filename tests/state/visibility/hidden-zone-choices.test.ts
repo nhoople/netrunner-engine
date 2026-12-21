@@ -188,6 +188,81 @@ function ladyLiberty(w: World): GameState {
   return useAbility(s, LADY, "lady-liberty-score");
 }
 
+const TATU = "tatu-bola-1";
+/**
+ * Tatu-Bola: "When the Runner passes this ice, you may swap it with a
+ * piece of ice from HQ." Tatu-Bola protects HQ; HQ holds Enigma (A;
+ * qualifies) or Hedge Fund. The Runner breaks Tatu-Bola with Corroder and
+ * passes it.
+ */
+function tatuBola(w: World): GameState {
+  let s = newGame({
+    hq: ["tatu-bola"],
+    grip: ["corroder"],
+    corpIdentity: PLAIN_CORP_ID,
+  });
+  deal(s, w === "a" ? "enigma" : "hedge-fund", "corp:hq", HIDDEN);
+  setZone(s, "corp:hq", [TATU, HIDDEN]);
+  setZone(s, "runner:grip", [CORRODER]);
+  plainRd(s);
+  s = corpInstall(s, TATU, { ice: "hq" });
+  s = toRunnerAction(endTurn(s));
+  s = toRunnerAction(runnerInstall(s, CORRODER));
+  s = step(s, { type: "basic_run", serverId: "hq" });
+  s = walk(s, encountering(0), { rez: [TATU] });
+  s = step(s, { type: "break_subroutine", breakerId: CORRODER, subIndex: 0 });
+  s = walk(s, choiceFromOr(TATU));
+  return answerAndGoOn(s, "swap");
+}
+
+const METAMORPH = "metamorph-1";
+const MUSASHI = "ben-musashi-1";
+/**
+ * Metamorph: "[subroutine] Swap 2 other installed pieces of ice or 2 of
+ * your installed non-ice cards." Metamorph is the only ice (protecting
+ * HQ); Ben Musashi, an upgrade, is facedown in the root of HQ, and a
+ * remote holds one facedown card: The Twins (an upgrade, A) or PAD
+ * Campaign (an asset, B). An asset cannot be in the root of HQ (CR 4.6.6e)
+ * and a card is only swapped where it may be (CR 8.8.2): the two non-ice
+ * cards are a legal swap in A, and none is in B. The Runner lets the
+ * subroutine resolve.
+ */
+function metamorph(w: World): GameState {
+  let s = newGame({
+    hq: ["metamorph", "ben-musashi"],
+    corpIdentity: PLAIN_CORP_ID,
+  });
+  deal(s, w === "a" ? "the-twins" : "pad-campaign", "corp:hq", HIDDEN);
+  setZone(s, "corp:hq", [METAMORPH, MUSASHI, HIDDEN]);
+  setZone(s, "runner:grip", []);
+  plainRd(s);
+  s = corpInstall(s, METAMORPH, { ice: "hq" });
+  s = corpInstall(s, MUSASHI, { root: "hq" });
+  s = corpInstall(s, HIDDEN, "new");
+  s = toRunnerAction(endTurn(s));
+  s = step(s, { type: "basic_run", serverId: "hq" });
+  s = walk(s, choiceFromOr(METAMORPH), { rez: [METAMORPH] });
+  return answerAndGoOn(s, "meta-nonice");
+}
+
+const AGHORA = "aghora-1";
+/**
+ * Aghora: "2[credit]: Swap this program with a deva program from your
+ * grip." The grip holds Vamadeva (a deva, A) or Corroder (B).
+ */
+function aghora(w: World): GameState {
+  let s = newGame({ grip: ["aghora"] });
+  deal(s, w === "a" ? "vamadeva" : "corroder", "runner:grip", HIDDEN);
+  setZone(s, "runner:grip", [AGHORA, HIDDEN]);
+  plainRd(s);
+  s = toRunnerAction(s);
+  // Credits for Aghora's install cost (5) and its swap (2); how the Runner
+  // came by them is not what the test is about.
+  s.runner.credits = 9;
+  s = runnerInstall(s, AGHORA);
+  return useAbility(s, AGHORA, "aghora-swap");
+}
+
 const RECLAMATION = "reclamation-order-1";
 const ARCHIVED = ["archived-1", HIDDEN];
 /**
@@ -445,6 +520,32 @@ function buildingBlocks(w: World): GameState {
 }
 
 const CASES: readonly Case[] = [
+  {
+    title: "Tatu-Bola",
+    difference: "HQ holds a piece of ice (Enigma) or none (Hedge Fund)",
+    chooser: "corp",
+    viewers: NOT_CORP,
+    build: tatuBola,
+    offered: HIDDEN,
+  },
+  {
+    title: "Metamorph",
+    difference:
+      "the facedown remote card is an upgrade (a legal swap with the upgrade in the root of HQ) or an asset (no legal swap)",
+    chooser: "corp",
+    viewers: NOT_CORP,
+    build: metamorph,
+    offered: HIDDEN,
+  },
+  {
+    title: "Aghora",
+    difference:
+      "the grip holds a deva (Vamadeva) or a program that is not one (Corroder)",
+    chooser: "runner",
+    viewers: NOT_RUNNER,
+    build: aghora,
+    offered: HIDDEN,
+  },
   {
     title: "Lady Liberty",
     difference:

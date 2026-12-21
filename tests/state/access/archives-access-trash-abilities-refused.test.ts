@@ -45,7 +45,8 @@ beforeAll(() => {
 });
 
 const IN_REMOTE = "pad-campaign-2";
-const IN_ARCHIVES = "pad-campaign-3";
+// The Corp discards the cards drawn last to hand size (tests/helpers/game.ts).
+const IN_ARCHIVES = "pad-campaign-8";
 const SLUMS = "salsette-slums-1";
 const IMP = "imp-1";
 const CARNIVORE = "carnivore-1";

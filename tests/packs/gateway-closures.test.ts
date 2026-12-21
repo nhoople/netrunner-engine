@@ -80,7 +80,16 @@ describe("Gateway partial closures", () => {
     s.timingKey = "corp.takeAction";
     s.corp.deck = s.corp.deck.filter((id) => id.startsWith("fill-"));
     s = must(s, { type: "play_operation", cardId: "sp-1" });
-    // Drew 3 copies of one card, so there is nothing to pick: 2 go back.
+    // Drew 3 copies of one card. The Corp still picks the 2 that go back:
+    // not asking would tell the Runner what HQ holds (CR 10.2.2b).
+    expect(s.pendingChoice?.chooser).toBe("corp");
+    while (s.pendingChoice) {
+      const first = s.pendingChoice.options.find((o) =>
+        o.id.startsWith("choose-card:"),
+      );
+      if (!first) break;
+      s = must(s, { type: "choose_option", optionId: first.id });
+    }
     expect(s.pendingChoice ?? null).toBeNull();
     expect(s.corp.hand.length).toBe(1);
   });

@@ -172,6 +172,39 @@ describe("Project Yagi-Uda only swaps a card into a location it may occupy (CR 8
     expect(offeredPairs(s)).toEqual(
       ["yagi:h-ice:a", "yagi:h-ice:b", "yagi:h-upg:r-upg"].sort(),
     );
+    // The Corp chooses, so each option names the HQ card and the card it
+    // replaces as the Corp sees them (CR 1.21.2a, 4.3.2).
+    const label = (id: string) =>
+      s.pendingChoice?.options.find((o) => o.id === id)?.label;
+    expect(label("yagi:h-ice:a")).toBe("Swap Ice Wall (HQ) with Ice Wall");
+    expect(label("yagi:h-ice:b")).toBe("Swap Ice Wall (HQ) with Enigma");
+    expect(label("yagi:h-upg:r-upg")).toBe(
+      "Swap Manta Grid (HQ) with Caprice Nisei",
+    );
+  });
+
+  it("names unrezzed ice by its title: the Corp may look at its own facedown cards (CR 1.21.2a)", () => {
+    const s = encountering(runOn("hq", [["ice-wall", "h-ice"]]), "a");
+    s.cards["b"]!.rezzed = false;
+    s.cards["b"]!.faceup = false;
+    offeredPairs(s);
+    expect(
+      s.pendingChoice?.options.find((o) => o.id === "yagi:h-ice:b")?.label,
+    ).toBe("Swap Ice Wall (HQ) with Enigma");
+  });
+
+  it("with only an operation in HQ, still asks, offering only none, its count hidden (CR 10.2.2a, 10.2.2b)", () => {
+    const s = encountering(runOn("hq", [["hedge-fund", "h-op"]]), "a");
+    expect(offeredPairs(s)).toEqual(["hidden-zone:none"]);
+    expect(s.pendingChoice?.optionCountHidden).toBe(true);
+  });
+
+  it("with HQ empty, asks nothing: no swap is possible and the Runner can count HQ (CR 8.8.2)", () => {
+    const s = encountering(runOn("hq", []), "a");
+    s.cards["b"]!.rezzed = false;
+    s.cards["b"]!.faceup = false;
+    expect(offeredPairs(s)).toEqual([]);
+    expect(s.pendingChoice ?? null).toBeNull();
   });
 
   it("on a remote, an agenda or asset may replace the root asset but not sit beside it", () => {

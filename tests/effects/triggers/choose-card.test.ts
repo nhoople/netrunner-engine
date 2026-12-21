@@ -17,6 +17,7 @@ import {
 } from "../../../src/index.js";
 import type { Action } from "../../../src/state/types/actions.js";
 import type { GameState } from "../../../src/state/types/game.js";
+import { newRemote, putCard } from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -123,7 +124,61 @@ describe("choose_card (CR 1.15.2)", () => {
     expect(s.corp.hand).toEqual(["agenda-1", "op-1"]);
   });
 
-  it("skips the instruction when no card is a valid target", () => {
+  it("a subtype filter with no match in HQ still asks, offering only none: which cards have the subtype is hidden (CR 10.2.2a, 10.2.2b)", () => {
+    const s = hqState();
+    evalEffect(
+      { state: s, sourceId: s.corp.identityId },
+      fx.do({
+        kind: "choose_card",
+        chooser: "corp",
+        zone: "hq",
+        includeSubtypes: ["bioroid"],
+        then: fx.do({ kind: "trash_hq_card", cardId: "$chosen" }),
+      }),
+    );
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "hidden-zone:none",
+    ]);
+  });
+
+  it("a 'may' with no valid target in HQ offers one way to take nothing, not a second decline (CR 10.2.2b)", () => {
+    const s = hqState();
+    evalEffect(
+      { state: s, sourceId: s.corp.identityId },
+      fx.do({
+        kind: "choose_card",
+        chooser: "corp",
+        zone: "hq",
+        cardType: "ice",
+        optional: true,
+        then: fx.do({ kind: "trash_hq_card", cardId: "$chosen" }),
+      }),
+    );
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "hidden-zone:none",
+    ]);
+  });
+
+  it("a rezzed-only choice with no rezzed card is not asked: whether a card is rezzed is open (CR 10.2.3a)", () => {
+    const s = structuredClone(createInitialState());
+    newRemote(s, "remote-1");
+    const pad = putCard(s, "pad-campaign", "server:remote-1:root");
+    const r = evalEffect(
+      { state: s, sourceId: s.corp.identityId },
+      fx.do({
+        kind: "choose_card",
+        chooser: "corp",
+        zone: "remote_root",
+        rezzedOnly: true,
+        then: fx.do({ kind: "trash_hq_card", cardId: "$chosen" }),
+      }),
+    );
+    expect(r.ok).toBe(true);
+    expect(pad.rezzed).toBe(false);
+    expect(s.pendingChoice ?? null).toBeNull();
+  });
+
+  it("with no valid target in HQ, still asks, offering only none: skipping would tell the Runner HQ holds no ice (CR 10.2.2b)", () => {
     const s = hqState();
     const r = evalEffect(
       { state: s, sourceId: s.corp.identityId },
@@ -136,7 +191,9 @@ describe("choose_card (CR 1.15.2)", () => {
       }),
     );
     expect(r.ok).toBe(true);
-    expect(s.pendingChoice).toBeFalsy();
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "hidden-zone:none",
+    ]);
     expect(s.corp.hand).toEqual(["agenda-1", "op-1"]);
   });
 
