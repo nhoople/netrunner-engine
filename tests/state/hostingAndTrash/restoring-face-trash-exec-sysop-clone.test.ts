@@ -7,6 +7,8 @@
  * or clone cards. If you do, remove up to 2 bad publicity."
  * Elizabeth Mills and Tori Hanzo are executive cards.
  *
+ * - CR 1.21.2a: the Corp may look at facedown cards it controls, so its
+ *   options name them.
  * - CR 1.15.2b: the Corp picks among valid cards only; a lone valid card is
  *   the only pick.
  * - CR 1.19.1: trashing moves a card to its owner's discard pile; a revealed
@@ -82,6 +84,15 @@ describe("Restoring Face: reveal and trash 1 installed sysop, executive or clone
     expect(s.cards["tori-hanzo-1"]!.faceup).toBe(true);
     expect(s.cards["elizabeth-mills-1"]!.zone).not.toBe("corp:archives");
     expect(s.corp.badPublicity).toBe(1);
+  });
+
+  it("the Corp's options name its own unrezzed executives by title, since it may look at facedown cards it controls (CR 1.21.2a)", () => {
+    const s = board(["elizabeth-mills", "tori-hanzo"]);
+    expect(s.pendingChoice?.chooser).toBe("corp");
+    expect(s.pendingChoice!.options.map((o) => o.label).sort()).toEqual([
+      "Trash Elizabeth Mills",
+      "Trash Tori Hanzō",
+    ]);
   });
 
   it("control: with no sysop, executive or clone installed, nothing is trashed and bad publicity stays 3", () => {

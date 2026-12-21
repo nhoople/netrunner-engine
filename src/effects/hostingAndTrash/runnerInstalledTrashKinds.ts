@@ -1857,6 +1857,7 @@ export function applyRunnerInstalledTrashKinds(
     case "trash_exec_sysop_clone_remove_bp": {
       const subtypes = new Set(["sysop", "executive", "clone"]);
       const cands: string[] = [];
+      // Stryker disable next-line ArrayDeclaration: equivalent: an id that is no card is hidden from no one, so it never opens the choice (facesHiddenFromOthers)
       const installed: string[] = [];
       for (const server of Object.values(state.servers)) {
         for (const id of [...server.root, ...server.ice]) {
@@ -1889,7 +1890,7 @@ export function applyRunnerInstalledTrashKinds(
       });
       // Stryker disable next-line ConditionalExpression,BooleanLiteral,BlockStatement: the block only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
       if (!opened) {
-        // Stryker disable next-line StringLiteral: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
+        // Stryker disable next-line StringLiteral,CallExpression: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
         log(state, `Restoring Face — no sysop/executive/clone to trash.`);
       }
       return { ok: true };

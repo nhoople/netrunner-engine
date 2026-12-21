@@ -1657,7 +1657,7 @@ export function applyCorpInstalledTrashKinds(
           }),
         })),
       });
-      // Stryker disable next-line ConditionalExpression,BooleanLiteral,StringLiteral: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
+      // Stryker disable next-line ConditionalExpression,BooleanLiteral,StringLiteral,CallExpression: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
       if (!opened) log(state, `Ibrahim Salem — no ${action.cardType} in grip.`);
       return { ok: true };
     }
