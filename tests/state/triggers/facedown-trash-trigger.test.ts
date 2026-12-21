@@ -19,7 +19,8 @@
  * damage. A faceup one, trashed the same way, deals the 3 meat damage.
  */
 import { describe, expect, it } from "vitest";
-import type { GameState } from "../../../src/index.js";
+import { trashCard, type GameState } from "../../../src/index.js";
+import { checkpointAfterInstruction } from "../../../src/legality/checkpoints.js";
 import {
   act,
   corpInstall,
@@ -75,21 +76,40 @@ function trashTriMafWithEndlessHunger(s: GameState) {
   return { before, after };
 }
 
+/** Apex installs Tri-maf Contact facedown at the start of the Runner's turn. */
+function withFacedownTriMaf(): GameState {
+  let s = withIceWall("apex-invasive-predator");
+  // The Corp takes its other clicks as credits; at the Runner's turn
+  // Apex offers its facedown install.
+  while (s.corp.clicks > 0) s = act(s, { type: "basic_gain_credit" });
+  s = drive(s, atRunnerAction);
+  s = act(s, { type: "choose_option", optionId: "accept" });
+  const facedown = s.pendingChoice?.options.find((o) =>
+    o.id.includes("tri-maf-contact-1"),
+  );
+  expect(facedown).toBeDefined();
+  s = act(s, { type: "choose_option", optionId: facedown!.id });
+  expect(s.runner.installed).toContain("tri-maf-contact-1");
+  expect(s.cards["tri-maf-contact-1"]?.faceup).toBe(false);
+  return s;
+}
+
+/**
+ * A checkpoint trashes Tri-maf Contact (CR 10.3.1e), and the next
+ * checkpoint marks any "when this is trashed" pending (CR 10.3.1a, 9.1.8g).
+ */
+function trashTriMafAtCheckpoint(s: GameState) {
+  const before = snapshot(s);
+  trashCard(s, "tri-maf-contact-1", { by: null, cause: "checkpoint" });
+  checkpointAfterInstruction(s, "test.trash");
+  checkpointAfterInstruction(s, "test.after");
+  expect(s.runner.discardPile).toContain("tri-maf-contact-1");
+  return { before, after: s };
+}
+
 describe("Tri-maf Contact trashed while facedown deals no meat damage (CR 8.1.4a, 9.1.8g)", () => {
   it("a facedown Tri-maf Contact installed by Apex and then trashed does not deal 3 meat damage (CR 8.1.4a, 9.1.8g)", () => {
-    let s = withIceWall("apex-invasive-predator");
-    // The Corp takes its other clicks as credits; at the Runner's turn
-    // Apex offers its facedown install.
-    while (s.corp.clicks > 0) s = act(s, { type: "basic_gain_credit" });
-    s = drive(s, atRunnerAction);
-    s = act(s, { type: "choose_option", optionId: "accept" });
-    const facedown = s.pendingChoice?.options.find((o) =>
-      o.id.includes("tri-maf-contact-1"),
-    );
-    expect(facedown).toBeDefined();
-    s = act(s, { type: "choose_option", optionId: facedown!.id });
-    expect(s.runner.installed).toContain("tri-maf-contact-1");
-    expect(s.cards["tri-maf-contact-1"]?.faceup).toBe(false);
+    const s = withFacedownTriMaf();
 
     const { before, after } = trashTriMafWithEndlessHunger(s);
     expect(after.runner.hand, "no meat damage: the grip is unchanged").toEqual(
@@ -109,6 +129,25 @@ describe("Tri-maf Contact trashed while facedown deals no meat damage (CR 8.1.4a
     const { before, after } = trashTriMafWithEndlessHunger(s);
     // 3 meat damage trashes 3 cards from the grip, and Tri-maf Contact
     // itself goes to the heap.
+    expectStateDelta(before, after, {
+      "runner.hand.length": -3,
+      "runner.discardPile.length": 4,
+    });
+  });
+
+  it("a facedown Tri-maf Contact trashed by a checkpoint does not deal 3 meat damage either (CR 8.1.4a, 9.1.8g, 10.3.1e)", () => {
+    const { before, after } = trashTriMafAtCheckpoint(withFacedownTriMaf());
+    expect(after.pendingAbilities ?? []).toEqual([]);
+    expect(after.runner.hand, "no meat damage: the grip is unchanged").toEqual(
+      before.runner.hand,
+    );
+  });
+
+  it("control: a faceup Tri-maf Contact trashed by a checkpoint deals 3 meat damage", () => {
+    let s = toRunnerAction(withIceWall());
+    s = runnerInstall(s, "tri-maf-contact-1");
+    expect(s.cards["tri-maf-contact-1"]?.faceup).toBe(true);
+    const { before, after } = trashTriMafAtCheckpoint(s);
     expectStateDelta(before, after, {
       "runner.hand.length": -3,
       "runner.discardPile.length": 4,

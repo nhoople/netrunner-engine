@@ -1887,7 +1887,9 @@ export function applyRunnerInstalledTrashKinds(
         })),
         logLine: `Restoring Face — choose sysop/executive/clone to trash.`,
       });
+      // Stryker disable next-line ConditionalExpression,BooleanLiteral,BlockStatement: the block only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
       if (!opened) {
+        // Stryker disable next-line StringLiteral: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
         log(state, `Restoring Face — no sysop/executive/clone to trash.`);
       }
       return { ok: true };

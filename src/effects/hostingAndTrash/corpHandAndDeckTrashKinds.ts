@@ -605,7 +605,7 @@ export function applyCorpHandAndDeckTrashKinds(
           }),
         })),
       });
-      // Stryker disable next-line ConditionalExpression,BooleanLiteral,StringLiteral: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
+      // Stryker disable next-line ConditionalExpression,BooleanLiteral,StringLiteral,CallExpression: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
       if (!opened) log(state, `The Twins — no HQ copy of ${title}.`);
       return { ok: true };
     }

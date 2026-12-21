@@ -538,6 +538,7 @@ export function applyHostedCardKinds(
           effect: fx.do({ kind: "resolve_supplier_host", cardId: id }),
         })),
       });
+      // Stryker disable next-line StringLiteral: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
       if (!opened) log(state, `The Supplier — nothing to host from grip.`);
       return { ok: true };
     }
@@ -580,7 +581,7 @@ export function applyHostedCardKinds(
           }),
         })),
       });
-      // Stryker disable next-line StringLiteral: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
+      // Stryker disable next-line StringLiteral,CallExpression: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
       if (!opened) log(state, `Transparency Initiative — no installed agenda.`);
       return { ok: true };
     }
