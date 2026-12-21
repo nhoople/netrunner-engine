@@ -27,7 +27,8 @@ import {
   idNames,
 } from "../state/visibility/seatVisibility.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
-import { lingeringPlayAreaIds, objectZoneOf } from "../state/zones.js";
+import { lingeringPlayAreaIds } from "../state/zones.js";
+import { isInstalled } from "../state/uninstallAndPosition/uninstall.js";
 import { STEPS, cursorFrom } from "../timing/graph.js";
 import { breakInterruptPriorityHolder } from "../legality/priority.js";
 import type { Action, Intent, StepResult } from "../state/types/actions.js";
@@ -41,6 +42,7 @@ import type {
 } from "../state/types/publicView.js";
 import type { PendingChoice } from "../state/types/pendingChoices.js";
 import type { Side } from "../state/types/shared.js";
+import { iceStrength } from "../effects/continuous/iceStrength.js";
 
 export type CreateGameOptions = Partial<GameConfig> & {
   /**
@@ -206,20 +208,17 @@ export function pendingOptionHiddenFromOpponent(
 }
 
 /**
- * The chooser's own option, with the title of an installed card whose face
- * the chooser may not see replaced by where that card is. A facedown
- * installed Runner card has no name (CR 8.1.4a) and an unrezzed Corp
- * card's face is hidden from the Runner (CR 10.2.2a); a player does not
- * learn either from the choice offering it (CR 10.2.2b). Where it is stays
- * open (CR 4.6.3, 8.1.4b, 10.2.3a), so the option is kept and only its
- * text changes. A label built for the chooser (openCardName) holds no such
- * title and is kept as it is.
+ * The chooser's own option, named by open information where it names an
+ * installed card whose face the chooser may not see. A facedown installed
+ * Runner card has no name (CR 8.1.4a) and an unrezzed Corp card's face is
+ * hidden from the Runner (CR 10.2.2a); a player does not learn either from
+ * the choice offering it (CR 10.2.2b). Where it is stays open (CR 4.6.3,
+ * 8.1.4b, 10.2.3a), so the option is kept.
  *
- * The title is replaced only where it is the label's one mention of it, as
- * a whole name. Where it is not (a faceup copy named beside it, another
- * hidden card of the same title, or the title inside longer text),
- * replacing it would show that the hidden card's name matched that text, so
- * the label is rebuilt from where each hidden card is instead.
+ * A label built for the chooser (`openCardName`) names each such card by
+ * where it is, and is kept as it is. Any other label is rebuilt whole from
+ * where each card is. Which of the two happens turns only on whether the
+ * label holds those open names, never on the hidden title.
  */
 function chooserOption(
   state: GameState,
@@ -227,38 +226,28 @@ function chooserOption(
   chooser: Side,
   hidden: HiddenCards,
 ): PendingChoice["options"][number] {
+  const faceless = facelessInstalledNamed(state, option, hidden);
+  const names = faceless.map((id) => openCardName(state, id, chooser, hidden));
+  if (names.every((name) => option.label.includes(name))) return option;
+  return { ...option, label: `Choose ${names.join(" and ")}` };
+}
+
+/** The installed cards an option names whose face `hidden` hides. */
+function facelessInstalledNamed(
+  state: GameState,
+  option: PendingChoice["options"][number],
+  hidden: HiddenCards,
+): string[] {
   const named = new Set<string>();
   stringsIn(option.effect, named);
-  const faceless = Object.keys(state.cards).filter(
+  return Object.keys(state.cards).filter(
     (id) =>
       hidden.face.has(id) &&
       (named.has(id) || idNames(option.id, id)) &&
-      objectZoneOf(state, state.cards[id]!.zone) === "play-area",
+      // Installed, not only in play: cards hosted facedown without being
+      // installed are an unordered group (CR 1.13.7d) and stay "Hidden".
+      isInstalled(state, id),
   );
-  if (faceless.length === 0) return option;
-  const label = option.label;
-  const spans: Array<{ at: number; end: number; name: string }> = [];
-  for (const id of faceless) {
-    const title = state.cards[id]!.title;
-    const at = label.indexOf(title);
-    if (at < 0) continue;
-    const end = at + title.length;
-    const whole =
-      !/[\p{L}\p{N}]/u.test(label[at - 1] ?? "") &&
-      !/[\p{L}\p{N}]/u.test(label[end] ?? "");
-    if (!whole || label.indexOf(title, at + 1) >= 0) {
-      const names = faceless.map((f) =>
-        openCardName(state, f, chooser, hidden),
-      );
-      return { ...option, label: `Choose ${names.join(" and ")}` };
-    }
-    spans.push({ at, end, name: openCardName(state, id, chooser, hidden) });
-  }
-  let out = label;
-  for (const { at, end, name } of spans.sort((a, b) => b.at - a.at)) {
-    out = out.slice(0, at) + name + out.slice(end);
-  }
-  return { ...option, label: out };
 }
 
 function publicPendingChoice(
@@ -313,13 +302,44 @@ function publicPendingChoice(
   copy.options = copy.options.map((option, index) => {
     const named = new Set<string>();
     stringsIn(option.effect, named);
-    const hidden =
+    const secret =
       choice.hiddenFromOpponent === true ||
       [...named].some((value) => hiddenSet.has(value)) ||
       hiddenIds.some((id) => idNames(option.id, id)) ||
       lookedTitles.some((title) => option.label.includes(title));
     const { openLabel, ...shown } = option;
-    if (!hidden) return { ...shown, effect: noEffect };
+    if (!secret) return { ...shown, effect: noEffect };
+    // Every card it names that the viewer may not see is installed: which
+    // installed card was picked is open, so the option names each by where
+    // it is now, as the chooser's own label does (CR 8.1.4b, 10.2.3a). An
+    // open label that still names them so is kept; one whose place has
+    // changed since the choice opened (a rig number) is rebuilt.
+    const installed = choice.hiddenFromOpponent
+      ? []
+      : facelessInstalledNamed(state, option, hidden);
+    if (
+      installed.length > 0 &&
+      !choice.look &&
+      [...named].every(
+        (value) => !hiddenSet.has(value) || installed.includes(value),
+      ) &&
+      hiddenIds.every((id) => !idNames(option.id, id) || installed.includes(id))
+    ) {
+      const where = installed.map((id) =>
+        openCardName(state, id, viewer, hidden),
+      );
+      if (
+        openLabel !== undefined &&
+        where.every((name) => openLabel.includes(name))
+      ) {
+        return { id: option.id, label: openLabel, effect: noEffect };
+      }
+      return {
+        id: `hidden:${index}`,
+        label: `Choose ${where.join(" and ")}`,
+        effect: noEffect,
+      };
+    }
     // The choice offers cards by open information only: the viewer sees
     // where each is, not its face (CR 4.6.2, 10.2.3a, 10.2.3b).
     if (openLabel !== undefined && !choice.hiddenFromOpponent) {
@@ -545,7 +565,16 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
           id,
           title: face.title,
           rezzed: card.rezzed,
-          strength: face.title === null ? null : (card.strength ?? null),
+          // A rezzed ice's strength is open, and it is the current value,
+          // with every continuous modifier applied (CR 10.2.3a; Seidr
+          // Adaptive Barrier, IT Department, Wraparound). An unrezzed
+          // ice's face shows only to the Corp, at its printed strength.
+          strength:
+            face.title === null
+              ? null
+              : card.rezzed
+                ? iceStrength(state, id)
+                : (card.strength ?? null),
           ...counted(card),
           hostedCards: hostedCardViews(state, id, hidden),
         };

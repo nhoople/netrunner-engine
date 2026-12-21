@@ -1618,5 +1618,36 @@
     "rule": "9.5.5",
     "area": "area 11",
     "note": "Incubator's ability trashes it as a cost and then moves its hosted virus counters, which are set aside as the cost is paid. The engine reads the counters after the trash and moves none, as with Prāna Condenser"
+  },
+  {
+    "batch": "fx-hidden-sweep-2",
+    "case": "1.14.5-will-o-the-wisp-breaker-used",
+    "observations": [
+      {
+        "key": "pick-corroder::chooser(pick-corroder)",
+        "expected": "corp",
+        "engine": "none"
+      }
+    ],
+    "verdict": "reader-wrong",
+    "rule": "1.15.2b",
+    "note": "The reader expected the Corp to be asked which icebreaker, with Corroder the only one that broke a subroutine this run. The choice is forced (CR 1.15.2b, 1.15.2e) and which icebreakers were used is open information, so moving Corroder without a window changes neither the game nor what a seat learns; no rule requires the window. The expectation was dropped."
+  },
+  {
+    "batch": "fx-hidden-sweep-2",
+    "case": "10.2.2a-restoring-face-unrezzed-sysop",
+    "observations": [
+      {
+        "key": "pick-batty::revealedToRunner",
+        "expected": [
+          "Marcus Batty"
+        ],
+        "engine": []
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.21.3",
+    "area": "area 15",
+    "note": "Restoring Face's 'Reveal and trash' is a reveal by the Corp (CR 1.21.3; NSG 2025.06 ruling: 'must reveal it to the Runner'). The engine trashes the card faceup (right by CR 4.4.6b) but never calls revealCards, so no reveal is recorded and Hyoubu Institute's first-reveal-each-turn credit does not trigger. Fixing it changes that outcome, so it was not fixed in FX-hidden-sweep-2."
   }
 ]
