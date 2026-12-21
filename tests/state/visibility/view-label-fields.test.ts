@@ -68,6 +68,19 @@ function options(s: GameState, viewer: Viewer) {
 }
 
 describe("the chooser's own label names a facedown card by its place (CR 8.1.4a, 8.1.4b)", () => {
+  it("an option that names a card hosted facedown, not installed, does not show the chooser its title (CR 4.6.3, 10.2.2b)", () => {
+    // The Corp may not look at a card the Runner hosts facedown on
+    // Bookmark, so a label that holds its title is rebuilt from its host.
+    const s = board();
+    putCard(s, "bookmark", "runner:installed", { id: "bm" });
+    hostCard(s, "sure-gamble", "bm", { id: "bm-h1", faceup: false });
+    corpChoice(s, [
+      { id: "pick", label: "Trash Sure Gamble", effect: trash("bm-h1") },
+    ]);
+    const [option] = options(s, "corp");
+    expect(option!.label).not.toContain("Sure Gamble");
+    expect(option!.label).toBe(`Choose ${openCardName(s, "bm-h1", "corp")}`);
+  });
   it("an option whose effect alone names the facedown card, not its id, is still relabelled", () => {
     const s = board();
     corpChoice(s, [

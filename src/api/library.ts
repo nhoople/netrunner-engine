@@ -27,7 +27,7 @@ import {
   idNames,
 } from "../state/visibility/seatVisibility.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
-import { lingeringPlayAreaIds } from "../state/zones.js";
+import { lingeringPlayAreaIds, objectZoneOf } from "../state/zones.js";
 import { isInstalled } from "../state/uninstallAndPosition/uninstall.js";
 import { STEPS, cursorFrom } from "../timing/graph.js";
 import { breakInterruptPriorityHolder } from "../legality/priority.js";
@@ -226,17 +226,25 @@ function chooserOption(
   chooser: Side,
   hidden: HiddenCards,
 ): PendingChoice["options"][number] {
-  const faceless = facelessInstalledNamed(state, option, hidden);
+  // Every card in play counts here, hosted cards that are not installed
+  // too: the chooser may not see their faces either (CR 4.6.3, 10.2.2b).
+  const faceless = facelessNamed(
+    state,
+    option,
+    hidden,
+    (id) => objectZoneOf(state, state.cards[id]!.zone) === "play-area",
+  );
   const names = faceless.map((id) => openCardName(state, id, chooser, hidden));
   if (names.every((name) => option.label.includes(name))) return option;
   return { ...option, label: `Choose ${names.join(" and ")}` };
 }
 
-/** The installed cards an option names whose face `hidden` hides. */
-function facelessInstalledNamed(
+/** The cards an option names whose face `hidden` hides, and that `where` accepts. */
+function facelessNamed(
   state: GameState,
   option: PendingChoice["options"][number],
   hidden: HiddenCards,
+  where: (id: string) => boolean,
 ): string[] {
   const named = new Set<string>();
   stringsIn(option.effect, named);
@@ -244,9 +252,7 @@ function facelessInstalledNamed(
     (id) =>
       hidden.face.has(id) &&
       (named.has(id) || idNames(option.id, id)) &&
-      // Installed, not only in play: cards hosted facedown without being
-      // installed are an unordered group (CR 1.13.7d) and stay "Hidden".
-      isInstalled(state, id),
+      where(id),
   );
 }
 
@@ -316,7 +322,9 @@ function publicPendingChoice(
     // changed since the choice opened (a rig number) is rebuilt.
     const installed = choice.hiddenFromOpponent
       ? []
-      : facelessInstalledNamed(state, option, hidden);
+      : // Installed, not only in play: cards hosted facedown without being
+        // installed are an unordered group (CR 1.13.7d) and stay "Hidden".
+        facelessNamed(state, option, hidden, (id) => isInstalled(state, id));
     if (
       installed.length > 0 &&
       !choice.look &&
