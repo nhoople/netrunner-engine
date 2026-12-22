@@ -981,15 +981,22 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "logos", "logos-1", "runner:installed");
     put(s, "corroder", "prog-1", "runner:stack");
-    setZone(s, "runner:stack", ["prog-1"]);
+    put(s, "sure-gamble", "ev-1", "runner:stack");
+    setZone(s, "runner:stack", ["ev-1", "prog-1"]);
     setZone(s, "runner:grip", []);
     runKind(s, "logos-1", "search_stack_take_to_grip");
-    const after = applyAction(s, {
+    const searching = applyAction(s, {
       type: "choose_option",
-      optionId: "st:prog-1",
+      optionId: "search",
+    });
+    if (!searching.ok) throw new Error(searching.error);
+    const after = applyAction(searching.state, {
+      type: "choose_option",
+      optionId: "choose-card:prog-1",
     });
     if (!after.ok) throw new Error(after.error);
     expect(after.state.runner.hand).toEqual(["prog-1"]);
+    expect(after.state.runner.deck).toEqual(["ev-1"]);
   });
 
   it("Paige Piper: puts stack copies of the just-installed card into the heap", () => {

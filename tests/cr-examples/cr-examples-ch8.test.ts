@@ -478,8 +478,9 @@ describe("CR examples, chapter 8", () => {
       fx.do({ kind: "search_rd_install_rez_by_printed_rez_cost", delta: -1 }),
     );
     if (!searched.ok) throw new Error(searched.error);
-    // The Corp finds Archer and says where it goes.
-    let revealed = must(s, {
+    // The Corp searches, finds Archer and says where it goes.
+    let revealed = must(s, { type: "choose_option", optionId: "search" });
+    revealed = must(revealed, {
       type: "choose_option",
       optionId: "choose-card:archer-1",
     });

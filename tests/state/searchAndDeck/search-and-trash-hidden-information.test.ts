@@ -143,7 +143,7 @@ describe("other R&D searches with criteria use the shared deck search (CR 8.7.2e
       }),
     );
     expect(r.ok).toBe(true);
-    return b.s;
+    return must(b.s, { type: "choose_option", optionId: "search" });
   }
 
   it("Editorial Division's search may find nothing even when R&D holds a black ops card (CR 8.7.2e)", () => {
@@ -178,8 +178,11 @@ describe("other R&D searches with criteria use the shared deck search (CR 8.7.2e
     );
     expect(r.ok).toBe(true);
     expect(b.s.pendingChoice?.chooser).toBe("corp");
-    expect(optionIds(b.s)).toEqual(["choose-cards-done"]);
-    expect(runnerViewOfChoice(b.s)?.options).toEqual([
+    expect(optionIds(b.s)).toEqual(["search", "decline"]);
+    const s = must(b.s, { type: "choose_option", optionId: "search" });
+    expect(s.pendingChoice?.chooser).toBe("corp");
+    expect(optionIds(s)).toEqual(["choose-cards-done"]);
+    expect(runnerViewOfChoice(s)?.options).toEqual([
       expect.objectContaining({ id: "hidden:0", label: "Hidden" }),
     ]);
   });
@@ -194,6 +197,7 @@ describe("a paid ability's effect waits for a choice its trash cost triggered (C
     s.runner.credits = 0;
     s.timingKey = "corp.actionPaw";
     s = must(s, paidAbility(s, "ab-1")!);
+    s = must(s, { type: "choose_option", optionId: "search" });
     expect(optionIds(s)).toEqual(["choose-cards-done"]);
     s = must(s, { type: "choose_option", optionId: "choose-cards-done" });
     expect(optionIds(s).some((id) => id.startsWith("alexa:"))).toBe(true);
@@ -211,6 +215,7 @@ describe("a paid ability's effect waits for a choice its trash cost triggered (C
     s.timingKey = "corp.actionPaw";
     s = must(s, paidAbility(s, "rc-1")!);
     // Ob's search comes first: R&D holds no 0-cost card, so it finds nothing.
+    s = must(s, { type: "choose_option", optionId: "search" });
     expect(optionIds(s)).toContain("choose-cards-done");
     s = must(s, { type: "choose_option", optionId: "choose-cards-done" });
     // Then Reconstruction Contract's move: both tokens onto Ice Wall.

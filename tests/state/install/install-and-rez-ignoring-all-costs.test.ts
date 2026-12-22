@@ -114,7 +114,8 @@ describe("Install and rez by a card ability, ignoring all costs (CR 8.5.15, 1.16
     s = advance(s, "eminent-domain-1");
     s = score(s, "eminent-domain-1");
     const credits = s.corp.credits;
-    s = choose(s, "search-rd-install:hadrians-wall-1");
+    s = choose(s, "search");
+    s = choose(s, "choose-card:hadrians-wall-1");
     s = choose(s, "install-dest:hq");
     expect(s.pendingChoice).toBeFalsy();
     expect(s.corp.credits).toBe(credits);

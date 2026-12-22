@@ -109,7 +109,7 @@ describe("blanked damage sources (CR 9.12.1d)", () => {
     expect(blanked.after.runner.discardPile).toHaveLength(1);
   });
 
-  it.skip("Titanium Ribs: the Runner chooses the grip card net damage trashes, and not once Titanium Ribs is blank (CR 10.4.2a) (filed, area 10)", () => {
+  it("Titanium Ribs: the Runner chooses the grip card net damage trashes, and not once Titanium Ribs is blank (CR 10.4.2a)", () => {
     const chosen: string[][] = [];
     const { unblanked, blanked } = unblankedThenBlanked(
       () => {

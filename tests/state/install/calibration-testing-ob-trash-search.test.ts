@@ -83,6 +83,7 @@ describe("trashing rezzed Calibration Testing for its ability triggers Ob Superh
     expect(s.corp.deck).toContain(PAD);
     const before = snapshot(s);
     s = trashCalibration(s);
+    s = must(s, { type: "choose_option", optionId: "search" });
     expect(optionIds(s)).toContain(`choose-card:${PAD}`);
     s = choose(s, PAD);
     s = choose(s, "__new_remote__");

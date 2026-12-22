@@ -190,6 +190,7 @@ describe("Ignoring credit costs removes Hernando Cortez's credits (CR 1.16.5b)",
     );
     expect(trash, "Calibration Testing's [trash] ability").toBeDefined();
     s = step(s, trash!);
+    s = choose(s, "search");
     s = choose(s, optionNaming(s, "whitespace-1"));
     s = choose(s, optionNaming(s, "install-dest:hq"));
     // Calibration Testing's own effect: the counter on Hostile Takeover.

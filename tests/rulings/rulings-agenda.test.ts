@@ -120,6 +120,7 @@ describe("Azef Protocol", () => {
     let s = score(board, "azef-1");
     if (s.pendingChoice) s = pick(s, "pad-1");
     // PAD Campaign (printed rez 2) finds Malapert Data Vault (1).
+    s = pick(s, "search");
     s = pick(s, "found-1");
     // The upgrade is hidden, so Azef's root is offered as "choose what to
     // trash there first"; the Corp trashes nothing (CR 8.5.6, 10.2.2a).

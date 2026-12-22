@@ -1114,7 +1114,6 @@ export type OtherPrimitive =
   | { kind: "inazuma_lock_breaking_next_encounter" }
   | { kind: "redirect_susanoo_to_archives" }
   | { kind: "express_delivery_finish"; pickId: string; restIds?: string[] }
-  | { kind: "take_runner_deck_card_to_grip"; cardId: string }
   | { kind: "draw_from_stack_bottom"; side?: SideRef; amount?: number }
   | { kind: "break_all_but_n_subroutines_on_encounter"; leave?: number }
   | { kind: "spend_push_your_luck_secret_guess" }

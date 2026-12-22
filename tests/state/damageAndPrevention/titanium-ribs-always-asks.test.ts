@@ -17,6 +17,8 @@
  *   opponent."
  */
 import { describe, expect, it } from "vitest";
+import { evalEffect } from "../../../src/effects/eval.js";
+import { fx } from "../../../src/effects/ir/fx.js";
 import { getPublicView } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import type { Viewer } from "../../../src/state/types/publicView.js";
@@ -108,6 +110,9 @@ describe("Titanium Ribs asks the Runner whatever the grip holds (printed; CR 10.
           expect(s.pendingChoice?.chooser, `asked for card ${i + 1}`).toBe(
             "runner",
           );
+          expect(s.pendingChoice!.prompt).toMatch(
+            new RegExp(`card to trash for the damage.*${i + 1} of ${amount}`),
+          );
           expect(s.pendingChoice!.options).toHaveLength(5 - i);
           for (const l of labels(s, "runner")!) expect(l).toMatch(TITLES);
           s = pickCard(s, `grip-${4 - i}`);
@@ -138,6 +143,33 @@ describe("Titanium Ribs asks the Runner whatever the grip holds (printed; CR 10.
       }
     });
   }
+});
+
+describe("damage finished by a Titanium Ribs pick is still that turn's damage", () => {
+  it("Esâ Afontov's first core damage of the turn triggers once the card is picked, and the second does not (printed)", () => {
+    let s = newGame({
+      runnerIdentity: "esa-afontov-eco-insurrectionist",
+      grip: ["titanium-ribs"],
+    });
+    s = toRunnerAction(s);
+    dealGrip(s, [RIBS], ["sure-gamble", "sure-gamble"], "early");
+    s = runnerInstall(s, RIBS);
+    while (s.pendingChoice) s = pickCard(s, optionIds(s)[0]!);
+    dealGrip(s, [], SAME);
+    const core = () =>
+      evalEffect({ state: s, sourceId: s.corp.identityId }, fx.coreDamage(1));
+    core();
+    s = pickCard(s, "grip-0");
+    expect(optionIds(s)).toContain("draw-sabotage");
+    s = must(s, {
+      type: "choose_option",
+      optionId: optionIds(s).find((o) => o !== "draw-sabotage")!,
+    });
+    core();
+    s = pickCard(s, "grip-1");
+    expect(s.pendingChoice).toBeNull();
+    expect(s.runner.hand).toEqual(["grip-2", "grip-3", "grip-4"]);
+  });
 });
 
 describe("while the whole grip is revealed, Titanium Ribs' pick is open (CR 10.2.3b)", () => {

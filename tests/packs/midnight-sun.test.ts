@@ -4737,8 +4737,14 @@ describe("midnight-sun", () => {
           fx.searchRdInstallRezByPrintedRezCost(-1),
         );
         expect(r.ok).toBe(true);
-        // The Corp finds the card, then says where it goes (CR 8.5.16b).
-        const found = applyAction(s, {
+        // The Corp searches, finds the card, then says where it goes
+        // (CR 8.5.16b).
+        const searching = applyAction(s, {
+          type: "choose_option",
+          optionId: "search",
+        });
+        if (!searching.ok) throw new Error(searching.error);
+        const found = applyAction(searching.state, {
           type: "choose_option",
           optionId: "choose-card:cl-1",
         });

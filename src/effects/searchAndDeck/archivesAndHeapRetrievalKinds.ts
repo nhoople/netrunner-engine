@@ -531,16 +531,6 @@ export function applyArchivesAndHeapRetrievalKinds(
       log(state, `Glut Cipher — trash ${trash.length} from HQ at random.`);
       return { ok: true };
     }
-    case "take_runner_deck_card_to_grip": {
-      const cardId = action.cardId;
-      const idx = state.runner.deck.indexOf(cardId);
-      if (idx < 0) return { ok: true };
-      state.runner.deck.splice(idx, 1);
-      state.runner.hand.push(cardId);
-      state.cards[cardId]!.zone = "runner:grip";
-      log(state, `Search stack — ${state.cards[cardId]!.title} to grip.`);
-      return { ok: true };
-    }
     case "reclamation_order_archives_to_hq": {
       // Printed: name a card, then add any number of copies of it from
       // Archives to HQ — not the whole Archives.

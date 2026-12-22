@@ -38,6 +38,8 @@
  * so two games compared differ only in what the deck holds.
  */
 import { describe, expect, it } from "vitest";
+import { evalEffect } from "../../../src/effects/eval.js";
+import { fx } from "../../../src/effects/ir/fx.js";
 import { getPublicView } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import type { Viewer } from "../../../src/state/types/publicView.js";
@@ -516,6 +518,23 @@ describe("Editorial Division: Ad Nihilum asks whether to search R&D before showi
     expectSearchQuestion(b, "corp");
     expectSameForOthers(a, b, "corp");
     expectSameForOthers(answer(a, "search"), answer(b, "search"), "corp");
+  });
+
+  it("a second question that comes up while the first is open waits its turn and is not lost (CR 9.6.9c)", () => {
+    let s = match();
+    evalEffect(
+      { state: s, sourceId: s.corp.identityId },
+      fx.do({
+        kind: "may_search_rd_non_agenda_any_subtype_to_hq",
+        subtypes: ["black ops", "gray ops", "liability"],
+      }),
+    );
+    expectSearchQuestion(s, "corp");
+    s = answer(s, "decline");
+    expectSearchQuestion(s, "corp");
+    s = take(answer(s, "search"), SPECIAL);
+    expect(s.corp.hand).toContain(SPECIAL);
+    expect(s.pendingChoice).toBeNull();
   });
 
   it("declining keeps R&D's order and adds nothing to HQ (CR 9.6.9c)", () => {

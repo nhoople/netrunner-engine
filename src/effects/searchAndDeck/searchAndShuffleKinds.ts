@@ -2,6 +2,7 @@
  * Primitive kinds for searching and shuffling decks. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { askToSearch } from "./askToSearch.js";
 import { markNotRezzed } from "../../state/rez/active.js";
 import { random, shuffleInPlace } from "../../state/rng.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
@@ -1019,17 +1020,48 @@ export function applySearchAndShuffleKinds(
       return offerHeapShufflePick(ctx, remaining - 1);
     }
     case "search_stack_take_to_grip": {
-      const cands = [...state.runner.deck];
-      if (cands.length === 0) return { ok: true };
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "runner",
-        options: cands.slice(0, 20).map((id) => ({
-          id: `st:${id}`,
-          label: `Take ${state.cards[id]!.title} to grip`,
-          effect: fx.do({ kind: "take_runner_deck_card_to_grip", cardId: id }),
-        })),
-      });
+      // Logos: "you may search your stack for a card and add it to your
+      // grip. Shuffle your stack." Asked before the stack is shown
+      // (CR 4.1.5, 8.7.1). "Shuffle your stack" is its own sentence, so the
+      // stack is shuffled even when the Runner does not search.
+      if (action.declined) {
+        shuffleRunnerStack(state);
+        log(state, `${source.title} — no search; shuffle the stack.`);
+        return { ok: true };
+      }
+      if (!action.chosen) {
+        return askToSearch(
+          ctx,
+          "runner",
+          "Search your stack for a card",
+          action,
+          "Do not search (shuffle your stack)",
+        );
+      }
+      // With no criteria the Runner finds a card if the stack has one
+      // (CR 8.7.2d). Nothing says to reveal it, so it is not (CR 8.7.2c).
+      if (!action.cardIds) {
+        return evalEffect(
+          ctx,
+          chooseCards({
+            chooser: "runner",
+            candidates: [...state.runner.deck],
+            count: 1,
+            purpose: "resume",
+            label: "add to your grip",
+            resume: { ...action },
+          }),
+        );
+      }
+      const found = action.cardIds[0];
+      if (!found) {
+        // An empty stack: still a search (CR 8.7.3, 8.7.5).
+        shuffleRunnerStack(state);
+        log(state, `${source.title} — the stack is empty; nothing to find.`);
+        noteSearchConditionalAbilities(state);
+        return { ok: true };
+      }
+      addFoundStackCardAfterSearch(state, found);
       return { ok: true };
     }
 

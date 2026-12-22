@@ -14,10 +14,19 @@
  * `chooseCards`. The allowlist names the steps that still do, each with why;
  * the ones that are searches are listed under "Found, not fixed" in the
  * slice's PR.
+ *
+ * "You may search" comes before the search (slice FX-search-leaks). A deck
+ * is hidden (CR 4.1.5) and only a searching player looks at it (CR 8.7.1),
+ * so the player says whether they search before they see a card of it, and a
+ * player who does not search leaves it as it is (CR 8.7.3, 9.6.9c). So no
+ * choice may list deck cards beside a decline, and every card that prints
+ * "may ... search" is named in `ASKS_FIRST` with the place that asks. A new
+ * card with such a search fails here until it is listed.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
+import { getCardDef, supportedCardIds } from "../../../src/cards/load.js";
 
 const ROOT = join(import.meta.dirname, "../../..");
 const SRC = join(ROOT, "src");
@@ -46,16 +55,6 @@ const ALLOWLIST: Array<Site & { why: string }> = [
     why: "Bamboo Dome orders revealed cards (CR 1.21), not a search",
   },
   {
-    path: "src/effects/searchAndDeck/searchAndShuffleKinds.ts",
-    site: "search_stack_take_to_grip",
-    why: "Logos: any card, so the count follows the public stack size",
-  },
-  {
-    path: "src/effects/searchAndDeck/searchKinds.ts",
-    site: "search_rd_reveal_may_install_ignore_costs_else_hq",
-    why: "Off the Books: any card, so the count follows the public R&D size",
-  },
-  {
     path: "src/effects/searchAndDeck/searchKinds.ts",
     site: "search_stack_icebreaker",
     why: "Special Order: always opens, offers find nothing, hides the count",
@@ -64,11 +63,6 @@ const ALLOWLIST: Array<Site & { why: string }> = [
     path: "src/effects/searchAndDeck/searchKinds.ts",
     site: "search_stack_icebreaker_resolve",
     why: "Special Order's follow-up after the hidden search",
-  },
-  {
-    path: "src/effects/searchAndDeck/searchKinds.ts",
-    site: "may_search_rd_install_rez_ignore_costs",
-    why: "Eminent Domain: always opens, offers find nothing, hides the count",
   },
   {
     path: "src/effects/turnAndActions/turnAndActionKinds.ts",
@@ -125,6 +119,71 @@ const SHARED_SEARCHES: Site[] = [
   },
 ];
 
+const KINDS = "src/effects/searchAndDeck/searchKinds.ts";
+const SHUFFLE_KINDS = "src/effects/searchAndDeck/searchAndShuffleKinds.ts";
+
+/**
+ * Every card whose printed text says a player "may ... search", and where
+ * the player is asked: "card data" when the card's own effect asks, or the
+ * engine step that does.
+ */
+const ASKS_FIRST: Record<string, "card data" | Site> = {
+  "code-siphon": {
+    path: "src/effects/access/accessKinds.ts",
+    site: "may_breach_instead_code_siphon",
+  },
+  compile: "card data",
+  "editorial-division-ad-nihilum": {
+    path: KINDS,
+    site: "may_search_rd_non_agenda_any_subtype_to_hq",
+  },
+  "embedded-reporting": "card data",
+  "eminent-domain": {
+    path: KINDS,
+    site: "may_search_rd_install_rez_ignore_costs",
+  },
+  graft: "card data",
+  "let-them-dream": {
+    path: KINDS,
+    site: "may_search_hq_rd_archives_agenda_to_hq_or_rd_bottom",
+  },
+  logos: { path: SHUFFLE_KINDS, site: "search_stack_take_to_grip" },
+  "malapert-data-vault": {
+    path: "src/actions/score.ts",
+    site: "fireScoreOrStealSideEffects",
+  },
+  "meeting-of-minds": {
+    path: "src/effects/triggers/resolveKinds.ts",
+    site: "resolve_meeting_of_minds",
+  },
+  "ob-superheavy-logistics-extract-export-excel": {
+    path: KINDS,
+    site: "search_rd_install_rez_by_printed_rez_cost",
+  },
+  "off-the-books": "card data",
+  "paige-piper": "card data",
+  "rabbit-hole": {
+    path: KINDS,
+    site: "search_stack_same_title_may_install_paying",
+  },
+  "remote-enforcement": "card data",
+  replicator: {
+    path: KINDS,
+    site: "may_search_stack_copy_of_last_installed_hardware_add_to_grip",
+  },
+  "the-foundry-refining-the-process": {
+    path: SHUFFLE_KINDS,
+    site: "search_foundry_copy_to_hq",
+  },
+  tucana: "card data",
+  wave: "card data",
+  // World Tree asks which card to trash, or none, before the search.
+  "world-tree": {
+    path: "src/effects/hostingAndTrash/runnerHandAndDeckTrashKinds.ts",
+    site: "may_trash_other_installed_search_stack_same_type_install",
+  },
+};
+
 const BLOCK_START = /^\s*case "([a-z_0-9]+)":|^(?:export )?function (\w+)/;
 const OPENS_CHOICE = /\bopenPendingChoose\(/;
 const DECK_CANDIDATES =
@@ -163,6 +222,69 @@ function handBuiltDeckChoice(text: string): boolean {
     DECK_CANDIDATES.test(text) &&
     !SHARED_SEARCH.test(text)
   );
+}
+
+/** The text of each `openPendingChoose(...)` call in `text`. */
+function choiceCalls(text: string): string[] {
+  const calls: string[] = [];
+  for (const m of text.matchAll(/\bopenPendingChoose\(/g)) {
+    let depth = 0;
+    let end = m.index;
+    for (; end < text.length; end++) {
+      if (text[end] === "(") depth++;
+      if (text[end] === ")" && --depth === 0) break;
+    }
+    calls.push(text.slice(m.index, end + 1));
+  }
+  return calls;
+}
+
+const DECLINE = /id: "[\w-]*(?:decline|do-not-search)[\w-]*"/;
+
+/** True when one choice lists deck cards beside a way to decline. */
+function mayBesideDeckCards(text: string): boolean {
+  if (!DECK_CANDIDATES.test(text) || !DECLINE.test(text)) return false;
+  return (
+    handBuiltDeckChoice(text) ||
+    choiceCalls(text).some((c) => DECLINE.test(c) && /\.map\(/.test(c))
+  );
+}
+
+/** True when the step asks whether to search, with a way to say no. */
+function asksToSearch(text: string): boolean {
+  return (
+    /\baskToSearch\(/.test(text) ||
+    (/\bopenPendingChoose\(|op: "choose"/.test(text) &&
+      DECLINE.test(text) &&
+      /label: ["`][^"`]*search|; search for a /i.test(text))
+  );
+}
+
+/** True when the card's own effect offers a search or a decline. */
+function cardDataAsks(node: unknown): boolean {
+  if (typeof node !== "object" || node === null) return false;
+  const { op, options } = node as {
+    op?: string;
+    options?: Array<{ id: string; label: string }>;
+  };
+  if (op === "choose" && options) {
+    return (
+      options.some((o) => o.id === "decline") &&
+      options.some((o) => o.id !== "decline" && /search/i.test(o.label))
+    );
+  }
+  return Object.values(node).some(cardDataAsks);
+}
+
+/** The supported cards that print "may ... search" in one sentence. */
+function optionalSearchCards(): string[] {
+  return supportedCardIds().filter((id) => {
+    const file = join(ROOT, "vendor/cards-data/print/printed", `${id}.json`);
+    const { strippedText } = JSON.parse(readFileSync(file, "utf8")) as {
+      strippedText?: string;
+    };
+    return /\bmay\b[^.\n]*\bsearch\b/i.test(strippedText ?? "");
+  });
 }
 
 function blockOf(site: Site): string | undefined {
@@ -227,5 +349,53 @@ describe("deck search guard", () => {
       "chooseCards(ctx, { search: true }); openPendingChoose(state,",
     );
     expect(handBuiltDeckChoice(shared)).toBe(false);
+  });
+
+  it("no step lists deck cards in the same choice as its decline: the player says whether they search first (CR 4.1.5, 8.7.1)", () => {
+    const hits = tsFiles(SRC).flatMap((file) =>
+      blocks(readFileSync(file, "utf8"))
+        .filter((b) => mayBesideDeckCards(b.text))
+        .map((b) => `${relative(ROOT, file)} ${b.site}`),
+    );
+    expect(hits).toEqual([]);
+  });
+
+  it('every card that prints "may ... search" is listed with the place that asks first (CR 9.6.9c)', () => {
+    expect(optionalSearchCards().sort()).toEqual(
+      Object.keys(ASKS_FIRST).sort(),
+    );
+  });
+
+  it("each listed place asks whether to search", () => {
+    const silent = Object.entries(ASKS_FIRST)
+      .filter(([id, where]) =>
+        where === "card data"
+          ? !cardDataAsks(getCardDef(id))
+          : !asksToSearch(blockOf(where) ?? ""),
+      )
+      .map(([id]) => id);
+    expect(silent).toEqual([]);
+  });
+
+  it("finds a decline beside deck cards, and a search nobody was asked about", () => {
+    const beside = [
+      'case "may_search_example": {',
+      "  const hits = state.corp.deck.filter((id) => isIce(id));",
+      "  openPendingChoose(state, {",
+      "    options: [",
+      "      ...hits.map((id) => ({ id, label: `Search for ${title(id)}` })),",
+      '      { id: "decline-search", label: "Decline" },',
+      "    ],",
+      "  });",
+      "}",
+    ].join("\n");
+    expect(mayBesideDeckCards(beside)).toBe(true);
+    const straightToSearch = [
+      'case "may_search_example": {',
+      "  const hits = state.corp.deck.filter((id) => isIce(id));",
+      "  return evalEffect(ctx, chooseCards({ candidates: hits, search: true }));",
+      "}",
+    ].join("\n");
+    expect(asksToSearch(straightToSearch)).toBe(false);
   });
 });

@@ -151,7 +151,7 @@ function excavatorOb(
   b.remote("svyatogor-excavator", true);
   const { victim, answers } = build(b);
   b.s.corp.credits = 5;
-  return corpTurnBegins(b.s, [`trash:${victim}`, ...answers], (x) => {
+  return corpTurnBegins(b.s, [`trash:${victim}`, "search", ...answers], (x) => {
     if (x.pendingChoice) debug("choice:", what(x));
     return watch?.(x);
   });
@@ -383,7 +383,7 @@ export const drivers: Record<string, Driver> = {
     b.rd(...Array.from({ length: 10 }, () => "pad-campaign"));
     b.s.corp.credits = 5;
     let offer: GameState | undefined;
-    const s = corpTurnBegins(b.s, ["accept", "choose-cards-done"], (x) => {
+    const s = corpTurnBegins(b.s, ["accept", "search", "choose-cards-done"], (x) => {
       if (x.pendingChoice) debug("choice:", what(x));
       if (obAsks(x) && !offer) offer = cloneState(x);
       return undefined;

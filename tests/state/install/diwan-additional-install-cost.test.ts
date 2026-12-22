@@ -143,7 +143,8 @@ describe("Diwan's additional cost against installs that ignore costs (CR 1.16.5a
     s = advance(s, "eminent-domain-1");
     s = score(s, "eminent-domain-1");
     const credits = s.corp.credits;
-    s = choose(s, "search-rd-install:hadrians-wall-1");
+    s = choose(s, "search");
+    s = choose(s, "choose-card:hadrians-wall-1");
     s = choose(s, "install-dest:hq");
     expect(s.pendingChoice).toBeFalsy();
     expect(s.servers.hq!.ice).toEqual(["hadrians-wall-1", "ice-wall-1"]);

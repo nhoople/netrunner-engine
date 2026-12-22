@@ -206,19 +206,27 @@ describe("a search of R&D is asked whatever R&D holds (CR 8.7.2e, 10.2.2b)", () 
 
 describe("Eminent Domain may search R&D and find nothing (CR 8.7.2e, 8.7.3)", () => {
   it("finding nothing shuffles R&D and installs nothing", () => {
-    const s = corpTurn();
+    let s = corpTurn();
     put(s, "eminent-domain", "ed-1", "corp:score");
     put(s, "pad-campaign", "pad-1", "corp:rd");
     run(s, "ed-1", { kind: "may_search_rd_install_rez_ignore_costs" });
-    const ids = (s.pendingChoice?.options ?? []).map((o) => o.id);
-    expect(ids).toContain("search-rd-none");
-    expect(ids).toContain("decline-search-rd");
+    // The Corp says whether it searches before it sees R&D (CR 8.7.1).
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
+      "search",
+      "decline",
+    ]);
+    const asked = applyAction(s, { type: "choose_option", optionId: "search" });
+    if (!asked.ok) throw new Error(asked.error);
+    s = asked.state;
+    const ids = s.pendingChoice?.options.map((o) => o.id);
+    expect(ids).toContain("choose-card:pad-1");
+    expect(ids).toContain("choose-cards-done");
     // The Runner sees one hidden option, whatever R&D holds (CR 10.2.2b).
     expect(runnerSees(s)?.options).toHaveLength(1);
     const shuffles = s.rdShuffles ?? 0;
     const r = applyAction(s, {
       type: "choose_option",
-      optionId: "search-rd-none",
+      optionId: "choose-cards-done",
     });
     if (!r.ok) throw new Error(r.error);
     expect(r.state.cards["pad-1"]?.zone).toBe("corp:rd");

@@ -6,6 +6,7 @@ import {
   beginGripOrStackTrashBatch,
   endGripOrStackTrashBatch,
 } from "../hostingAndTrash/trashHooks.js";
+import { gripRevealed } from "../cardFlags/cardDeclarations.js";
 import type { DamageType } from "../types/shared.js";
 import type { GameState } from "../types/game.js";
 import { CR } from "../../timing/labels.js";
@@ -581,14 +582,12 @@ export function resolveDamage(
     }
   }
   // Titanium Ribs: "You choose the card(s) from your grip to trash whenever
-  // you take damage." The Runner picks when there is a real choice; the
-  // damage finishes once the picks are in (CR 1.15.2, CR 10.4.3a).
+  // you take damage." The Runner picks whenever the grip holds more cards
+  // than the damage trashes, even all copies of one card: not asking would
+  // tell the Corp what the grip holds (CR 10.2.2a, 10.2.2b). The damage
+  // finishes once the picks are in (CR 1.15.2, CR 10.4.3a).
   if (titaniumRibsChoosesGripTrash(state) && toTrash > 0) {
-    const hand = state.runner.hand;
-    const sameCard = hand.every(
-      (id) => state.cards[id]?.defId === state.cards[hand[0]!]?.defId,
-    );
-    if (hand.length > toTrash && !sameCard) {
+    if (state.runner.hand.length > toTrash) {
       state.pendingDamage = null;
       const opened = openRibsPick(state, {
         type,
@@ -638,7 +637,8 @@ function openRibsPick(state: GameState, pick: RibsDamagePick): boolean {
   return openPendingChoose(state, {
     sourceId: ribsId,
     chooser: "runner",
-    hiddenFromOpponent: true,
+    // A revealed grip is open to both players (CR 10.2.3b).
+    hiddenFromOpponent: !gripRevealed(state),
     prompt: `Titanium Ribs: choose a card to trash for the damage (${pick.picked.length + 1} of ${pick.count}).`,
     options: left.map((id) => ({
       id: `ribs:${id}`,
