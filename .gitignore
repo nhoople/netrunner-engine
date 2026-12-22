@@ -10,3 +10,5 @@ vendor/cards-data/
 # Stryker (local mutation runs; see docs/mutation-scores.md)
 .stryker-tmp/
 reports/
+# Vitest report files
+.vitest/
