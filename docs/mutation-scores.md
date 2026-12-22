@@ -8,6 +8,8 @@ Area runs are local. Each Phase 3 area records its score here when it starts (th
 
 CI's `mutation` job (TL-test-speed) mutates what a pull request changes: the `src/` lines it changes, and each statement in `src/` that calls a function it changed. `scripts/mutation-scope.ts` finds them and writes `reports/mutation/pr-scope.json`. A mutant that survives, or that no test runs, fails the PR. Callers of a function called from more than 20 statements are left out, and the job's log names it. A mutant that cannot change behaviour is turned off where it sits, with the reason: `// Stryker disable next-line <mutator>: <why>`.
 
+A plain log line needs no such comment, here or in the nightly run. Tests check the state and never the text log, so no test could catch a change to one, and `stryker/log-lines.mjs` has Stryker ignore every mutant inside a `log(state, ...)` statement, the one that deletes it, and the one that empties a block of nothing but such statements. The line must be plain: the engine's own `log`, with arguments that only read values and build text. An assignment, `++`, `new`, or a call to an engine function other than `openCardName` makes it an ordinary line, whose mutants all run; the file lists what is allowed. The code around a log line is mutated as before, so `if (x) log(...)` keeps the mutants of `x`, and so does text worked out before the call.
+
 It starts with the test shards, not after them, on 4 runners (TL-test-speed-2, TL-ci-rounds), so a push's survivors come in the same round as its test failures. `stryker/pr-run.mjs` gives each runner a share of the scope, packed by the nightly cost table (`prShard` in `stryker/pr-plan.mjs`), and runs `stryker/pr.config.mjs` on it:
 
 - **Tests.** A runner runs only the test files that covered its files in their last nightly run, and every test file changed since. The nightly `coverage-map` job keeps that list in the Actions cache (`stryker/coverage-map.mjs`). A file the map does not hold yet runs every test, and so does a commit git cannot compare; the runner's log says which, and names the file or the commit. A changed file with no mutants (types alone) is left out before the split: Stryker never reports one, so the map cannot hold it.
@@ -85,6 +87,8 @@ There is one script per area: `mutate:hosting-trash`, `mutate:uninstall`, `mutat
 - When an area moves its procedure into its area folder (`src/state/<area>/`), add that module to the area's `mutate` list. `tests/repo/mutation-areas.test.ts` fails if a listed file goes missing.
 
 A score is killed ÷ (killed + survived + no coverage). "Covered" leaves out the mutants that no selected test reaches.
+
+Since 2026-12-22 a plain log line's mutants are ignored and count in no score (`stryker/log-lines.mjs`; 3,315 of the engine's 116,886 live mutants that day). So a score from before is not directly comparable with one from after: part of the difference is those mutants leaving the count.
 
 ## Scores
 

@@ -2,7 +2,11 @@
  * Shared Stryker config for one Phase 3 area (CR audit tool 1.9).
  * Each stryker/<area>.config.mjs calls areaConfig("<area>").
  */
+import { fileURLToPath } from "node:url";
 import { areas } from "./areas.mjs";
+
+/** The plugin's full path: knip and Stryker resolve a relative one differently. */
+const LOG_LINES = fileURLToPath(new URL("./log-lines.mjs", import.meta.url));
 
 export function areaConfig(name) {
   const area = areas[name];
@@ -27,7 +31,9 @@ export function strykerConfig(name, mutate) {
       // Run the area's own test list, not vitest's import-graph guess.
       related: false,
     },
-    plugins: ["@stryker-mutator/vitest-runner"],
+    plugins: ["@stryker-mutator/vitest-runner", LOG_LINES],
+    // A plain log line's mutants, which no test could catch.
+    ignorers: ["log-lines"],
     mutate,
     coverageAnalysis: "perTest",
     // The engine is type-checked in CI; skip a per-mutant tsc pass.

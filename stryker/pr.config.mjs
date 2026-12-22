@@ -18,7 +18,8 @@
  *
  * Any mutant that survives, or that no test runs, fails the run. A mutant
  * that cannot change behaviour (an equivalent mutant) is turned off where it
- * sits, with the reason: `// Stryker disable next-line <mutator>: <why>`.
+ * sits, with the reason: `// Stryker disable next-line <mutator>: <why>`. A
+ * plain log line needs none: stryker/log-lines.mjs ignores its mutants.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { strykerConfig } from "./base.mjs";
