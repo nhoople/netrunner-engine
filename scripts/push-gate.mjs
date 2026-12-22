@@ -44,6 +44,8 @@ import {
   openSync,
   readFileSync,
   rmSync,
+  statSync,
+  utimesSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -87,7 +89,14 @@ export function worktreeTree(cwd) {
   const tmp = mkdtempSync(join(tmpdir(), "push-gate-index-"));
   const index = join(tmp, "index");
   const real = resolve(cwd, git(cwd, ["rev-parse", "--git-path", "index"]));
-  if (existsSync(real)) copyFileSync(real, index);
+  if (existsSync(real)) {
+    copyFileSync(real, index);
+    // Git reads a file again when it is as new as the index. A copy with a
+    // later time hides one rewritten in the second it was committed, at the
+    // same size: the tree would hold its old text.
+    const { atime, mtime } = statSync(real);
+    utimesSync(index, atime, mtime);
+  }
   try {
     git(cwd, ["add", "-A"], { GIT_INDEX_FILE: index });
     return git(cwd, ["write-tree"], { GIT_INDEX_FILE: index });
