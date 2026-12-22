@@ -258,6 +258,7 @@ describe("Eminent Domain asks whether to search R&D before showing any of it (CR
     const credits = s.corp.credits;
     s = answer(s, "search");
     expect(offered(s, "corp").cards).toEqual([SPECIAL]);
+    expect(s.pendingChoice!.prompt).toMatch(/install and rez/i);
     s = take(s, SPECIAL);
     if (s.pendingChoice) s = take(s, "new_remote");
     expect(serverOf(s, SPECIAL)).toMatch(/^remote-/);
@@ -344,6 +345,18 @@ describe("Off the Books asks whether to remove a counter; the search it pays for
     const { cards, other } = offered(s, "corp");
     expect(cards).toEqual(deckOf(s, "corp"));
     expect(other, "options that find no card").toEqual([]);
+    expect(s.pendingChoice!.prompt).toMatch(/reveal.*install.*HQ/i);
+  });
+
+  it("with R&D empty the counter can still be removed: nothing is found and the turn passes (CR 8.7.3)", () => {
+    const s0 = discardPhaseEnds([]);
+    const s = takeLabel(s0, REMOVE);
+    expect(s.cards[OTB]!.agendaCounters ?? 0).toBe(0);
+    expect(s.pendingChoice).toBeNull();
+    expect(s.corp.hand).toEqual(s0.corp.hand);
+    expect(s.servers).toEqual(s0.servers);
+    expect(deckOf(s, "corp")).toEqual([]);
+    expect(atRunnerAction(drive(s, atRunnerAction))).toBe(true);
   });
 
   it("the found card is revealed and R&D shuffled, then the Corp adds it to HQ or installs it (CR 8.7.2c, 8.7.3)", () => {
@@ -416,6 +429,21 @@ describe("Logos asks whether to search the stack, then offers all of it (CR 8.7.
     const { cards, other } = offered(s, "runner");
     expect(cards, "every stack card is offered").toEqual(deckOf(s, "runner"));
     expect(other, "options that find no card").toEqual([]);
+    expect(s.pendingChoice!.prompt).toMatch(/add to your grip/i);
+  });
+
+  it("searching an empty stack finds nothing, and is still a search: Personality Profiles trashes a grip card (CR 8.7.5)", () => {
+    const s0 = corpScores([]);
+    putCard(s0, "personality-profiles", "corp:score", { id: "profiles" });
+    putCard(s0, "sure-gamble", "runner:grip", { id: "in-grip" });
+    const grip = s0.runner.hand.length;
+    const no = answer(s0, "decline");
+    expect(no.runner.hand).toHaveLength(grip);
+    const s = answer(s0, "search");
+    expect(s.pendingChoice).toBeNull();
+    expect(deckOf(s, "runner")).toEqual([]);
+    expect(s.runner.hand).toHaveLength(grip - 1);
+    expect(s.runner.discardPile).toHaveLength(s0.runner.discardPile.length + 1);
   });
 
   it("the pick goes to the grip unrevealed and the stack is shuffled (CR 8.7.2c, 8.7.3)", () => {
@@ -553,13 +581,14 @@ describe("Editorial Division: Ad Nihilum asks whether to search R&D before showi
 
   it("a second question that comes up while the first is open waits its turn and is not lost (CR 9.6.9c)", () => {
     let s = match();
-    evalEffect(
+    const asked = evalEffect(
       { state: s, sourceId: s.corp.identityId },
       fx.do({
         kind: "may_search_rd_non_agenda_any_subtype_to_hq",
         subtypes: ["black ops", "gray ops", "liability"],
       }),
     );
+    expect(asked).toEqual({ ok: true });
     expectSearchQuestion(s, "corp");
     s = answer(s, "decline");
     expectSearchQuestion(s, "corp");

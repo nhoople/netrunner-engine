@@ -1026,6 +1026,7 @@ export function applySearchAndShuffleKinds(
       // stack is shuffled even when the Runner does not search.
       if (action.declined) {
         shuffleRunnerStack(state);
+        // Stryker disable next-line StringLiteral: log text only
         log(state, `${source.title} — no search; shuffle the stack.`);
         return { ok: true };
       }
@@ -1054,9 +1055,12 @@ export function applySearchAndShuffleKinds(
         );
       }
       const found = action.cardIds[0];
+      // Stryker disable next-line ConditionalExpression,BlockStatement: equivalent: without this branch the search below finds nothing either; only the log line differs
       if (!found) {
         // An empty stack: still a search (CR 8.7.3, 8.7.5).
+        // Stryker disable next-line CallExpression: equivalent: shuffling an empty stack changes nothing
         shuffleRunnerStack(state);
+        // Stryker disable next-line StringLiteral: log text only
         log(state, `${source.title} — the stack is empty; nothing to find.`);
         noteSearchConditionalAbilities(state);
         return { ok: true };

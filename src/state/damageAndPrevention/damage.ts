@@ -660,15 +660,12 @@ function openRibsPick(state: GameState, pick: RibsDamagePick): boolean {
 }
 
 /** Take one Titanium Ribs pick; the last one trashes them all together. */
-export function resolveRibsPick(
-  state: GameState,
-  pick: RibsDamagePick,
-): "applied" | "flatline" {
+export function resolveRibsPick(state: GameState, pick: RibsDamagePick): void {
   const picked = pick.picked.filter((id) => state.runner.hand.includes(id));
   if (picked.length < Math.min(pick.count, state.runner.hand.length)) {
-    if (openRibsPick(state, { ...pick, picked })) return "applied";
+    if (openRibsPick(state, { ...pick, picked })) return;
   }
-  return sufferPickedDamage(
+  sufferPickedDamage(
     state,
     pick.type,
     pick.amount,

@@ -118,7 +118,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.4 | Drawing Cards | area 13 |  | 51 | 36 | 14 |
 | 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 483 | 1552 | 220 |
 | 8.6 | Playing Events and Operations | area 11 |  | 105 | 111 | 32 |
-| 8.7 | Searching for Cards | area 13 |  | 246 | 527 | 66 |
+| 8.7 | Searching for Cards | area 13 |  | 246 | 529 | 66 |
 | 8.8 | Swapping Cards | area 3 |  | 98 | 178 | 35 |
 | 9.1 | General | fidelity |  | 146 | 139 | 55 |
 | 9.2 | Timing and Priority | fidelity |  | 202 | 365 | 116 |
