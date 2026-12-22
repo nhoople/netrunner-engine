@@ -138,7 +138,10 @@ describe("a Runner chooser's own options do not name an unrezzed Corp card (CR 1
   });
 });
 
-describe("a hidden title is replaced only where it names that card (CR 4.6.3, 10.2.2b)", () => {
+describe("a label naming a hidden card is rebuilt the same way whatever its title (CR 4.6.3, 10.2.2b)", () => {
+  // Whether a title was swapped in place or the label rebuilt used to turn
+  // on the hidden title (FX-hidden-sweep-2's `chooserOption` row): now every
+  // label that names a hidden card by title is rebuilt from where it is.
   /** Opens a Corp choice with one option, `label`, naming `ids`. */
   function corpChoice(s: GameState, label: string, ids: string[]) {
     const source = putCard(s, "hunter-seeker", "corp:play-area", {
@@ -197,9 +200,11 @@ describe("a hidden title is replaced only where it names that card (CR 4.6.3, 10
       return corpChoice(s, `Trash ${title}`, [pick]);
     };
     expect(label("rig-a", "Gordian Blade")).toBe(
-      "Trash facedown card 1 in the rig",
+      "Choose facedown card 1 in the rig",
     );
-    expect(label("rig-b", "Corroder")).toBe("Trash facedown card 2 in the rig");
+    expect(label("rig-b", "Corroder")).toBe(
+      "Choose facedown card 2 in the rig",
+    );
   });
 
   it("two facedown copies of one title: the label is rebuilt naming each by its place", () => {
@@ -211,20 +216,20 @@ describe("a hidden title is replaced only where it names that card (CR 4.6.3, 10
     ).toBe("Choose facedown card 1 in the rig and facedown card 2 in the rig");
   });
 
-  it("a hidden title at the start of the label is replaced", () => {
+  it("a hidden title at the start of the label: rebuilt the same way", () => {
     const s = newGame({});
     putCard(s, "mimic", "runner:installed", { id: "rig-down" }).faceup = false;
     expect(corpChoice(s, "Mimic: trash it", ["rig-down"])).toBe(
-      "the facedown card in the rig: trash it",
+      "Choose the facedown card in the rig",
     );
   });
 
-  it("the one whole mention is replaced in place", () => {
+  it("the one whole mention: rebuilt the same way, not swapped in place", () => {
     const s = newGame({});
     const down = putCard(s, "mimic", "runner:installed", { id: "rig-down" });
     down.faceup = false;
     expect(corpChoice(s, "Trash Mimic now", ["rig-down"])).toBe(
-      "Trash the facedown card in the rig now",
+      "Choose the facedown card in the rig",
     );
   });
 });
