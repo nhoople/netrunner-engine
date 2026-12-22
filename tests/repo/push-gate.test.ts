@@ -17,6 +17,7 @@ import {
   exemption,
   runGate,
   verdict,
+  worktreeTree,
   type GateStep,
 } from "../../scripts/push-gate.mjs";
 
@@ -160,6 +161,19 @@ describe("the push gate", () => {
     );
     commitAll(dir, "regenerate the table");
     expect(checkPush(dir).allow).toBe(true);
+  });
+
+  it("sees a table rewritten at the same size in the second it was committed", async () => {
+    const nextSecond = () =>
+      new Promise((done) => setTimeout(done, 1020 - (Date.now() % 1000)));
+    const dir = repo();
+    await nextSecond();
+    write(dir, "tests/generated/table.md", "one\n");
+    commitAll(dir, "table");
+    write(dir, "tests/generated/table.md", "two\n");
+    await nextSecond();
+    const tree = worktreeTree(dir);
+    expect(git(dir, "show", `${tree}:tests/generated/table.md`)).toBe("two");
   });
 
   it("counts uncommitted edits in the tree it runs on, so a commit without them is not cleared", () => {

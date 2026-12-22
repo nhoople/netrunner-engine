@@ -17,8 +17,10 @@
  * When the zones hold nothing hidden from them, every card there is open
  * information (CR 10.2.3a) and a choice with nothing to offer does not open.
  *
- * Effects that look into a hidden zone call `openHiddenZoneChoice` rather
- * than `openPendingChoose` on a filtered list.
+ * Effects that look into a hidden zone call `openHiddenZoneChoice`, or
+ * `chooseCards` (which uses the same test), rather than `openPendingChoose`
+ * on a filtered list: `tests/state/visibility/hidden-zone-choice-guard.test.ts`
+ * fails on a new one that does not.
  */
 import type { ChoiceOption } from "../../effects/ir/effect.js";
 import type { GameState } from "../types/game.js";

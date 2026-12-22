@@ -22,7 +22,10 @@ import {
 } from "../eval.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import type { ServerId } from "../../state/types/servers.js";
-import { openCardName } from "../../state/visibility/seatVisibility.js";
+import {
+  openCardName,
+  serverName,
+} from "../../state/visibility/seatVisibility.js";
 import {
   rearrangeIce,
   moveIce,
@@ -640,9 +643,17 @@ export function applyUninstallAndPositionKinds(
         if (!iceId) continue;
         const ice = state.cards[iceId];
         if (!ice) continue;
+        // An unrezzed ice is named by where it is (CR 4.6.9a), and that
+        // name already says which server it protects. A face the Runner may
+        // not see stays hidden information (CR 10.2.2a).
+        // Stryker disable next-line StringLiteral: equivalent: the Runner sees an installed Corp ice's face only while looking at it, and every look ends with the ability that made it (endLooksAndReveals), before Slipstream opens its choice; so any viewer but the Corp hides the same faces here
+        const named = openCardName(state, iceId, "runner");
         options.push({
           id: `slip:${iceId}`,
-          label: `Move to ${ice.title} protecting ${sid}`,
+          label:
+            named === ice.title
+              ? `Move to ${ice.title} protecting ${serverName(sid)}`
+              : `Move to ${named}`,
           effect: fx.do({ kind: "move_slipstream", iceId, serverId: sid }),
         });
       }

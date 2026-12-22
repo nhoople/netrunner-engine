@@ -794,6 +794,10 @@ export function applyRunnerInstalledTrashKinds(
         sourceId,
         chooser: "corp",
         options,
+        // A subtype filter that may offer an unrezzed card reads its hidden
+        // face: the Runner sees one "Hidden" option (CR 10.2.2a, 10.2.2b).
+        optionCountHidden:
+          !action.rezzedOnly && Boolean(action.includeSubtypes?.length),
         logLine: `${source.title} — must trash an installed Corp card (CR ${CR.trashing.number}).`,
       });
       return { ok: true };

@@ -188,6 +188,43 @@ function ladyLiberty(w: World): GameState {
   return useAbility(s, LADY, "lady-liberty-score");
 }
 
+const LAKSHMI = "lakshmi-smartfabrics-1";
+/**
+ * Lakshmi Smartfabrics: "Whenever you rez a card, place 1 power counter on
+ * Lakshmi Smartfabrics. X hosted power counters: Reveal an agenda worth X
+ * points from HQ." Its own rez gives it 1 counter. HQ: Hostile Takeover (1
+ * point, qualifies) or Hedge Fund.
+ */
+function lakshmi(w: World): GameState {
+  let s = newGame({
+    hq: ["lakshmi-smartfabrics"],
+    corpIdentity: PLAIN_CORP_ID,
+  });
+  deal(s, w === "a" ? "hostile-takeover" : "hedge-fund", "corp:hq", HIDDEN);
+  setZone(s, "corp:hq", [LAKSHMI, HIDDEN]);
+  plainRd(s);
+  s = corpInstall(s, LAKSHMI, "new");
+  s = rez(s, LAKSHMI);
+  return useAbility(s, LAKSHMI, "lakshmi-reveal");
+}
+
+const GRANT = "research-grant-1";
+/**
+ * Research Grant: "When you score Research Grant, you may score another
+ * copy of Research Grant that is installed." Installed unrezzed in a
+ * remote first: a second Research Grant (A) or Hostile Takeover (B). Then
+ * Research Grant is installed, advanced and scored.
+ */
+function researchGrant(w: World): GameState {
+  let s = newGame({ hq: ["research-grant"], corpIdentity: PLAIN_CORP_ID });
+  deal(s, w === "a" ? "research-grant" : "hostile-takeover", "corp:hq", HIDDEN);
+  setZone(s, "corp:hq", [GRANT, HIDDEN]);
+  plainRd(s);
+  s = corpInstall(s, HIDDEN, "new");
+  s = installAndScore(s, GRANT);
+  return answerAndGoOn(s, "accept");
+}
+
 const TATU = "tatu-bola-1";
 /**
  * Tatu-Bola: "When the Runner passes this ice, you may swap it with a
@@ -520,6 +557,24 @@ function buildingBlocks(w: World): GameState {
 }
 
 const CASES: readonly Case[] = [
+  {
+    title: "Lakshmi Smartfabrics",
+    difference:
+      "HQ holds an agenda worth 1 (Hostile Takeover) or only an operation (Hedge Fund)",
+    chooser: "corp",
+    viewers: NOT_CORP,
+    build: lakshmi,
+    offered: HIDDEN,
+  },
+  {
+    title: "Research Grant",
+    difference:
+      "the facedown card in another remote is a copy of Research Grant or Hostile Takeover",
+    chooser: "corp",
+    viewers: NOT_CORP,
+    build: researchGrant,
+    offered: HIDDEN,
+  },
   {
     title: "Tatu-Bola",
     difference: "HQ holds a piece of ice (Enigma) or none (Hedge Fund)",
