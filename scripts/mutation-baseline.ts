@@ -32,6 +32,7 @@ interface Mutant {
   mutatorName: string;
   replacement?: string;
   status: string;
+  static?: boolean;
   location: {
     start: { line: number; column: number };
     end?: { line: number; column: number };

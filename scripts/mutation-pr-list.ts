@@ -11,17 +11,24 @@
  * that no test ran, by owning area and file, with its line and mutation
  * (survivorList in scripts/mutation-baseline.ts). A shard with no report
  * (cancelled, timed out, or failed before Stryker wrote one) is named, so a
- * short list is never mistaken for a whole one. It prints Markdown; CI puts
+ * short list is never mistaken for a whole one. A static mutant the shard
+ * stopped before trying (untriedStatic in stryker/pr-plan.mjs) is listed as
+ * one no test runs. It prints Markdown; CI puts
  * it in the job summary and in one pull request comment it keeps updated.
  *
  * Test: tests/repo/mutation-pr.test.ts.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { untriedStatic } from "../stryker/pr-plan.mjs";
 import { fileScores, survivorList } from "./mutation-baseline.js";
 
 /** The first line of the pull request comment, which the job finds it by. */
 export const MARKER = "<!-- mutation-list -->";
+
+/** Stryker's JSON report, as fileScores reads it. */
+type Report =
+  Parameters<typeof fileScores>[0] extends Iterable<infer R> ? R : never;
 
 interface ShardResult {
   shard: number;
@@ -60,16 +67,19 @@ export function prList({
   commit?: string;
   run?: string;
 }): string {
-  const reports: unknown[] = [];
+  const reports: Report[] = [];
   const rows: string[] = [];
   const missing: number[] = [];
   for (let shard = 1; shard <= shards; shard++) {
     const folder = join(dir, `mutation-report-${shard}`);
-    const report = readJson(join(folder, "pr.json"));
+    const report = readJson(join(folder, "pr.json")) as Report | null;
     const result = readJson(
       join(folder, "pr-result.json"),
     ) as ShardResult | null;
-    if (report) reports.push(report);
+    if (report) {
+      for (const m of untriedStatic(report)) m.status = "NoCoverage";
+      reports.push(report);
+    }
     // A shard with entries to mutate but no Stryker report (its dry run
     // failed, or it was cancelled) leaves the list short.
     if (!report && (!result || result.entries.length > 0)) missing.push(shard);
@@ -77,8 +87,7 @@ export function prList({
       `| ${shard} | ${result ? result.entries.length : "?"} | ${outcome(result, Boolean(report))} |`,
     );
   }
-  // Stryker's JSON report, as fileScores reads it.
-  const scores = fileScores(reports as Parameters<typeof fileScores>[0]);
+  const scores = fileScores(reports);
   const survived = scores.reduce((t, s) => t + s.survived, 0);
   const untested = scores.reduce((t, s) => t + s.noCoverage, 0);
   const where = [

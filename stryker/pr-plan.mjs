@@ -78,7 +78,8 @@ const repoPath = (file, top) =>
 
 /**
  * Each mutated src file's test files that covered one of its mutants, from
- * one Stryker report. A static mutant is left out: every test runs it.
+ * one Stryker report. A static mutant's `coveredBy` counts too: it names the
+ * tests that cover it on their own, which are the ones a shard runs it with.
  */
 export function reportCoverage(report) {
   // A report without per-test coverage says nothing about which tests run
@@ -91,7 +92,6 @@ export function reportCoverage(report) {
   for (const [file, { mutants }] of Object.entries(report.files)) {
     const tests = new Set();
     for (const m of mutants) {
-      if (m.static) continue;
       for (const id of m.coveredBy ?? []) {
         const t = testFile.get(id);
         if (t) tests.add(t);
@@ -191,5 +191,18 @@ export function runAgainInFull(status, byStatus) {
       (byStatus.NoCoverage ?? 0) +
       (byStatus.Timeout ?? 0) >
       0
+  );
+}
+
+/**
+ * The mutants of one Stryker report that no test has been tried on: static
+ * ones (code that runs when a module loads) that no test covers on its own,
+ * which `ignoreStatic` marks Ignored. One turned off where it sits with
+ * `// Stryker disable` is Ignored too, but never static: Stryker does not
+ * put it in the code it runs.
+ */
+export function untriedStatic(report) {
+  return Object.values(report.files).flatMap(({ mutants }) =>
+    mutants.filter((m) => m.status === "Ignored" && m.static),
   );
 }
