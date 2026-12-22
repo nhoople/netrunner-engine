@@ -25,10 +25,10 @@ export const PR_SHARDS = 4;
 const entryFile = (entry) => entry.replace(/:\d+-\d+$/, "");
 
 /**
- * The scope entries whose file has a mutant. Stryker has nothing to do in a
- * file with none (types alone, or a list of re-exports) and leaves it out of
- * its reports, so the coverage map can never hold one: left in, it would
- * make its shard run every test.
+ * The scope entries whose file has a mutant to run. Stryker has nothing to do
+ * in a file with none (types alone, or a list of re-exports) and leaves it
+ * out of its reports, so the coverage map can never hold one: left in, it
+ * would make its shard run every test.
  */
 export async function withMutants(mutate) {
   const files = [...new Set(mutate.map(entryFile))].filter((f) =>
@@ -198,8 +198,8 @@ export function runAgainInFull(status, byStatus) {
  * The mutants of one Stryker report that no test has been tried on: static
  * ones (code that runs when a module loads) that no test covers on its own,
  * which `ignoreStatic` marks Ignored. One turned off where it sits with
- * `// Stryker disable` is Ignored too, but never static: Stryker does not
- * put it in the code it runs.
+ * `// Stryker disable`, or in a plain log line (stryker/log-lines.mjs), is
+ * Ignored too, but never static: Stryker does not put it in the code it runs.
  */
 export function untriedStatic(report) {
   return Object.values(report.files).flatMap(({ mutants }) =>

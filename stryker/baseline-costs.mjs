@@ -28,6 +28,7 @@ import { fileURLToPath } from "node:url";
 import { Instrumenter } from "@stryker-mutator/instrumenter";
 import { format, resolveConfig } from "prettier";
 import { baselineFiles } from "./baseline.mjs";
+import { logLines } from "./log-lines.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -113,7 +114,7 @@ export function mutantKey(m) {
   return `${start.line}:${start.column}-${end.line}:${end.column} ${m.mutatorName} ${m.replacement ?? ""}`;
 }
 
-/** Each file's mutants, as Stryker places them: their [first line, last line] (1-based) and key. */
+/** Each file's mutants that Stryker runs (none it ignores), as it places them: their [first line, last line] (1-based) and key. */
 export async function mutantSpans(files) {
   const quiet = () => false;
   const log = {
@@ -141,9 +142,15 @@ export async function mutantSpans(files) {
           mutate: true,
         },
       ],
-      { plugins: null, excludedMutations: [], ignorers: [], noHeader: false },
+      {
+        plugins: null,
+        excludedMutations: [],
+        ignorers: [logLines],
+        noHeader: false,
+      },
     );
-    out[rel] = mutants.map((m) => ({
+    const run = mutants.filter((m) => m.status !== "Ignored");
+    out[rel] = run.map((m) => ({
       span: [m.location.start.line + 1, m.location.end.line + 1],
       key: mutantKey({
         ...m,

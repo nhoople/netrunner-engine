@@ -28,3 +28,6 @@ export declare function priceOverran(
   spans: Record<string, { span: [number, number]; key: string }[]>,
   overran: { entries: string[]; minutes: number }[],
 ): Record<string, Map<string, number>>;
+export declare function mutantSpans(
+  files: string[],
+): Promise<Record<string, { span: [number, number]; key: string }[]>>;
