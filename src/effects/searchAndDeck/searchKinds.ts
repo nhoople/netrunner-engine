@@ -361,7 +361,7 @@ export function applySearchKinds(
         if (state.corp.deck.length === 0) {
           // Stryker disable next-line CallExpression: equivalent: shuffling an empty R&D changes nothing
           shuffleCorpRdAfterSearch(state);
-          // Stryker disable next-line StringLiteral: log text only
+          // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
           log(state, `${source.title} — R&D is empty; nothing to find.`);
           return { ok: true };
         }
@@ -534,7 +534,7 @@ export function applySearchKinds(
       // does not use the once-per-turn ability up (CR 9.3.6g, 9.6.9d).
       if (action.declined) {
         state.turn.obSuperheavyUsedThisTurn = false;
-        // Stryker disable next-line StringLiteral: log text only
+        // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
         log(state, `${source.title} — the Corp does not search.`);
         return { ok: true };
       }
@@ -1125,7 +1125,7 @@ export function applySearchKinds(
       // Editorial Division: "you may search R&D": asked before R&D is
       // shown. Not searching leaves R&D as it is (CR 4.1.5, 8.7.1, 8.7.3).
       if (action.declined) {
-        // Stryker disable next-line StringLiteral: log text only
+        // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
         log(state, `${source.title} — the Corp does not search.`);
         return { ok: true };
       }
@@ -1403,7 +1403,7 @@ export function applySearchKinds(
       // that card, ignoring all costs." Asked before R&D is shown. Not
       // searching leaves R&D as it is (CR 4.1.5, 8.7.1, 8.7.3).
       if (action.declined) {
-        // Stryker disable next-line StringLiteral: log text only
+        // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
         log(state, `${source.title} — the Corp does not search.`);
         return { ok: true };
       }

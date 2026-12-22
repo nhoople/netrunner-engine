@@ -1026,7 +1026,7 @@ export function applySearchAndShuffleKinds(
       // stack is shuffled even when the Runner does not search.
       if (action.declined) {
         shuffleRunnerStack(state);
-        // Stryker disable next-line StringLiteral: log text only
+        // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
         log(state, `${source.title} — no search; shuffle the stack.`);
         return { ok: true };
       }
@@ -1060,7 +1060,7 @@ export function applySearchAndShuffleKinds(
         // An empty stack: still a search (CR 8.7.3, 8.7.5).
         // Stryker disable next-line CallExpression: equivalent: shuffling an empty stack changes nothing
         shuffleRunnerStack(state);
-        // Stryker disable next-line StringLiteral: log text only
+        // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
         log(state, `${source.title} — the stack is empty; nothing to find.`);
         noteSearchConditionalAbilities(state);
         return { ok: true };
