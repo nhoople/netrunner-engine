@@ -42,9 +42,11 @@ fi
 
 bot_email="41898282+github-actions[bot]@users.noreply.github.com"
 # A person who tagged entries on the open pull request keeps their commits:
-# say so there, and leave the branch for them to merge first.
+# say so there, and leave the branch for them to merge first. No `grep -q`: it
+# stops reading at the first match, which can kill git log, and pipefail then
+# turns the match into a no.
 if git fetch --quiet origin "refs/heads/$branch" 2>/dev/null &&
-  git log --format=%ae HEAD..FETCH_HEAD | grep -qvFx "$bot_email"; then
+  git log --format=%ae HEAD..FETCH_HEAD | grep -vFx "$bot_email" >/dev/null; then
   gh pr comment "$branch" --body "This run's refresh was not pushed: a person has commits on \`$branch\`. Merge this pull request; the next run refreshes the list from master."
   echo "$branch has a person's commits: left as it is."
   exit 0

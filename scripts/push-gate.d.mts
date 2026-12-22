@@ -10,6 +10,8 @@ export interface GateStep {
   after?: string;
   /** Files put back as they were before the step ran. */
   restore?: string[];
+  /** Folders the step writes files into: the gate does not start when one is a link or holds one. */
+  fills?: string[];
 }
 
 export interface GateRecord {

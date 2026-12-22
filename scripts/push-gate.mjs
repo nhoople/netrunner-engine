@@ -11,15 +11,21 @@
  *
  * 1. `npm run prepare-data`, so vendor/ matches the pins of this tree. It
  *    stamps the time it fetched in vendor/cr-data/PIN.json, a tracked file:
- *    the gate puts that file back as it was.
- * 2. Regenerates the CR section owners table (tests/generated/cr-section-owners.md).
+ *    the gate puts that file back as it was. The gate does not start when
+ *    vendor/ holds a link: the fetch would write through it into the
+ *    checkout it points to.
+ * 2. Rewrites the generated tables the suite checks, where they are stale:
+ *    CR section owners, CR example coverage, CR subrule coverage (its
+ *    baseline only shrinks or regroups) and the mutation nights.
  * 3. The whole suite (`vitest run`), recording the abilities each test
  *    resolved, as CI's test shards do.
  * 4. Regenerates ability fire coverage from those records
  *    (scripts/update-ability-fire.ts --from), as CI's `generated` job does.
  * 5. The repo checks: format:check, lint, typecheck, typecheck:tests, knip.
  *
- * A step may only rewrite files under tests/generated/ and tests/baselines/.
+ * A step may only rewrite files under tests/generated/ and tests/baselines/,
+ * and the mutation nights table in docs/mutation-scores.md (nothing else in
+ * that file). The end of the run names each file it rewrote.
  * The record goes in the clone's git folder (`push-gate/<tree>.json`, shared
  * by its worktrees), keyed by the tree the run started from, uncommitted and
  * untracked files included. When the run passed but regenerated a table, it
@@ -39,9 +45,11 @@ import {
   closeSync,
   copyFileSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   openSync,
+  readdirSync,
   readFileSync,
   rmSync,
   statSync,
@@ -54,6 +62,13 @@ import { fileURLToPath } from "node:url";
 
 /** The files a step may rewrite: the generated tables and the baselines. */
 export const GENERATED = ["tests/generated/", "tests/baselines/"];
+
+/** The one generated table outside them, between its two marker lines (scripts/mutation-baseline.ts). */
+const NIGHTS = {
+  file: "docs/mutation-scores.md",
+  start: "<!-- nights:",
+  end: "<!-- /nights -->",
+};
 
 const RUN =
   "bash ../.claude/scripts/heavy.sh --label 'engine push gate' -- node scripts/push-gate.mjs";
@@ -113,11 +128,24 @@ export function defaultSteps(out) {
       name: "prepare-data",
       cmd: ["npm", "run", "prepare-data"],
       restore: ["vendor/cr-data/PIN.json"],
+      fills: ["vendor/cards-data", "vendor/cr-data"],
     },
     {
-      name: "CR section owners table",
-      cmd: npx("vitest", "run", "tests/cr-citations/cr-section-owners.test.ts"),
-      env: { UPDATE_CR_SECTION_OWNERS: "1" },
+      name: "generated tables",
+      cmd: npx(
+        "vitest",
+        "run",
+        "tests/cr-citations/cr-section-owners.test.ts",
+        "tests/cr-citations/cr-subrule-coverage.test.ts",
+        "tests/cr-examples/cr-example-coverage.test.ts",
+        "tests/repo/mutation-baseline.test.ts",
+      ),
+      env: {
+        UPDATE_CR_SECTION_OWNERS: "1",
+        UPDATE_CR_SUBRULE_COVERAGE: "1",
+        UPDATE_CR_EXAMPLE_COVERAGE: "1",
+        UPDATE_MUTATION_NIGHTS: "1",
+      },
     },
     {
       name: "suite",
@@ -139,6 +167,20 @@ export function defaultSteps(out) {
 
 const isGenerated = (file) => GENERATED.some((dir) => file.startsWith(dir));
 
+/** Whether `file` is the nights table's and nothing outside the table changed between the trees. */
+function onlyNights(cwd, file, from, to) {
+  if (file !== NIGHTS.file) return false;
+  const [before, after] = [from, to].map((tree) => {
+    const text = tryGit(cwd, ["show", `${tree}:${file}`]) ?? "";
+    const start = text.indexOf(NIGHTS.start);
+    const end = text.indexOf(NIGHTS.end);
+    return start < 0 || end < start
+      ? null
+      : [text.slice(0, text.indexOf("\n", start)), text.slice(end)].join("\n");
+  });
+  return before !== null && before === after;
+}
+
 function changedBetween(cwd, from, to) {
   if (from === to) return [];
   return git(cwd, ["diff", "--name-only", from, to])
@@ -146,11 +188,35 @@ function changedBetween(cwd, from, to) {
     .filter(Boolean);
 }
 
+const isLink = (path) =>
+  lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink() ?? false;
+
+/** The links at, above or directly in `folder`, as paths from `cwd`. */
+function linksOn(cwd, folder) {
+  const parts = folder.split("/");
+  for (let i = 1; i <= parts.length; i++) {
+    const path = parts.slice(0, i).join("/");
+    if (isLink(join(cwd, path))) return [path];
+  }
+  if (!existsSync(join(cwd, folder))) return [];
+  return readdirSync(join(cwd, folder))
+    .map((name) => `${folder}/${name}`)
+    .filter((path) => isLink(join(cwd, path)));
+}
+
 /**
  * Runs the steps in `cwd` and records the result. A step whose `after` step
- * failed is skipped. Returns the record.
+ * failed is skipped. Returns the record. Throws before the first step when a
+ * folder a step fills is a link or holds one.
  */
 export function runGate({ cwd, steps, log = (line) => console.log(line) }) {
+  const links = new Set(
+    steps.flatMap((step) => step.fills ?? []).flatMap((f) => linksOn(cwd, f)),
+  );
+  if (links.size > 0)
+    throw new Error(
+      `not started, nothing recorded. ${[...links].join(", ")} links to files elsewhere, and the gate's data fetch would overwrite them. Remove only the link (rm, with no slash at the end), then run the gate again: it fetches this worktree's own copy.`,
+    );
   const dir = recordDir(cwd);
   mkdirSync(dir, { recursive: true });
   const commit = git(cwd, ["rev-parse", "HEAD"]);
@@ -202,8 +268,10 @@ export function runGate({ cwd, steps, log = (line) => console.log(line) }) {
   }
   const tree = worktreeTree(cwd);
   const changed = changedBetween(cwd, source, tree);
-  const regenerated = changed.filter(isGenerated);
-  const unexpected = changed.filter((f) => !isGenerated(f));
+  const regenerated = changed.filter(
+    (f) => isGenerated(f) || onlyNights(cwd, f, source, tree),
+  );
+  const unexpected = changed.filter((f) => !regenerated.includes(f));
   const passed =
     unexpected.length === 0 && results.every((r) => r.status === "pass");
   const record = {
@@ -231,12 +299,12 @@ export function verdict(record) {
   if (record.unexpected.length > 0)
     return {
       code: 1,
-      text: `Push gate: not recorded as passed. Files outside ${GENERATED.join(", ")} changed during the run: ${record.unexpected.join(", ")}. Do not edit the worktree while the gate runs; run it again.`,
+      text: `Push gate: not recorded as passed. Files outside ${GENERATED.join(", ")} and the nights table in ${NIGHTS.file} changed during the run: ${record.unexpected.join(", ")}. Do not edit the worktree while the gate runs; run it again.`,
     };
   if (!record.passed)
     return {
       code: 1,
-      text: `Push gate: FAILED: ${failed.join(", ")}. Fix them, then run it again. Log: ${record.log}`,
+      text: `Push gate: FAILED: ${failed.join(", ")}. Fix them, then run it again.${record.regenerated.length > 0 ? ` It also rewrote ${record.regenerated.join(", ")}: commit them with the fix.` : ""} Log: ${record.log}`,
     };
   if (record.regenerated.length > 0)
     return {
@@ -384,6 +452,11 @@ if (resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) {
     const { code, text } = verdict(record);
     console.log(text);
     process.exitCode = code;
+  } catch (error) {
+    console.error(
+      `Push gate: ${error instanceof Error ? error.message : error}`,
+    );
+    process.exitCode = 1;
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
