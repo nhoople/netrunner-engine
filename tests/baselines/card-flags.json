@@ -20497,6 +20497,10 @@
           "kinds": []
         },
         {
+          "site": "src/api/library.ts#chooserOption",
+          "kinds": []
+        },
+        {
           "site": "src/api/library.ts#getPublicView",
           "kinds": []
         },
