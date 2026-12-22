@@ -383,11 +383,15 @@ export const drivers: Record<string, Driver> = {
     b.rd(...Array.from({ length: 10 }, () => "pad-campaign"));
     b.s.corp.credits = 5;
     let offer: GameState | undefined;
-    const s = corpTurnBegins(b.s, ["accept", "search", "choose-cards-done"], (x) => {
-      if (x.pendingChoice) debug("choice:", what(x));
-      if (obAsks(x) && !offer) offer = cloneState(x);
-      return undefined;
-    });
+    const s = corpTurnBegins(
+      b.s,
+      ["accept", "search", "choose-cards-done"],
+      (x) => {
+        if (x.pendingChoice) debug("choice:", what(x));
+        if (obAsks(x) && !offer) offer = cloneState(x);
+        return undefined;
+      },
+    );
     r.fact("legal(offer)", Boolean(offer), "offer");
     r.snap("offer", offer ?? s);
     r.snap("after", s);
