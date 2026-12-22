@@ -16,6 +16,7 @@ import {
   reportCoverage,
   reusable,
   runAgainInFull,
+  withMutants,
   type CoverageMap,
 } from "../../stryker/pr-plan.mjs";
 
@@ -192,6 +193,23 @@ describe("the coverage map", () => {
   });
 });
 
+describe("the scope a pull request's shards split", () => {
+  it("leaves out a file with no mutants, which the coverage map can never hold", async () => {
+    expect(
+      await withMutants([
+        "src/effects/ir/searchPrimitive.ts:1-40",
+        "src/state/rez/rez.ts:1-40",
+        "src/state/rez/rez.ts:50-60",
+        "src/not/there.ts",
+      ]),
+    ).toEqual([
+      "src/state/rez/rez.ts:1-40",
+      "src/state/rez/rez.ts:50-60",
+      "src/not/there.ts",
+    ]);
+  });
+});
+
 describe("the tests a shard runs", () => {
   const map: CoverageMap = {
     files: {
@@ -216,19 +234,43 @@ describe("the tests a shard runs", () => {
     commit === "c2" ? ["tests/new.test.ts"] : [];
 
   it("runs the tests that covered its files and every test changed since, of those that still run", () => {
-    expect(prTests(map, ["src/a.ts:1-4", "src/b.ts"], since, all)).toEqual([
-      "tests/a.test.ts",
-      "tests/b.test.ts",
-      "tests/new.test.ts",
-      "tests/x.test.ts",
-    ]);
+    expect(prTests(map, ["src/a.ts:1-4", "src/b.ts"], since, all)).toEqual({
+      tests: [
+        "tests/a.test.ts",
+        "tests/b.test.ts",
+        "tests/new.test.ts",
+        "tests/x.test.ts",
+      ],
+    });
   });
 
-  it("runs every test when the map lacks a file, has none, git cannot tell, or no test is left", () => {
-    expect(prTests(map, ["src/a.ts", "src/c.ts"], since, all)).toBeNull();
-    expect(prTests(undefined, ["src/a.ts"], since, all)).toBeNull();
-    expect(prTests(map, ["src/a.ts"], () => null, all)).toBeNull();
-    expect(prTests(map, ["src/empty.ts"], () => [], all)).toBeNull();
+  it("runs every test, and says why, when the map lacks a file, git cannot tell, or no test is left", () => {
+    expect(
+      prTests(map, ["src/a.ts", "src/d.ts:1-2", "src/c.ts"], since, all),
+    ).toEqual({
+      tests: null,
+      why: "the coverage map lacks src/d.ts, src/c.ts",
+    });
+    expect(prTests(undefined, ["src/a.ts"], since, all)).toEqual({
+      tests: null,
+      why: "the coverage map lacks src/a.ts",
+    });
+    expect(
+      prTests(
+        map,
+        ["src/a.ts", "src/b.ts"],
+        (commit) => (commit === "c2" ? null : []),
+        all,
+      ),
+    ).toEqual({
+      tests: null,
+      why: "git could not tell what changed since c2, where the coverage map measured src/b.ts",
+    });
+    expect(prTests(map, ["src/empty.ts"], () => [], all)).toEqual({
+      tests: null,
+      why: "the coverage map has no test for src/empty.ts",
+    });
+    expect(prTests(map, [], since, all).tests).toBeNull();
   });
 });
 

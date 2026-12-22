@@ -24,7 +24,7 @@ export default {
   // process; Stryker's default limit for it is 5 minutes.
   dryRunTimeoutMinutes: 60,
   // Stryker waits for a mutant 1.5 × its tests' time + timeoutMS + the
-  // first test run's overhead (about 3 minutes on CI) before it calls it a
+  // first test run's overhead (5 to 6 minutes on CI) before it calls it a
   // timeout, so the overhead is the slack and 30 seconds more is waste: in
   // run 48935712626 timeouts were over half of the slowest chunks' time.
   timeoutMS: 5000,
@@ -32,7 +32,8 @@ export default {
   // per-test coverage, so Stryker runs every engine test against it: in run
   // 49795742672 they were a sixth of chunk 22's mutants and over half its
   // time. The nightly run leaves them out, and its scores say so
-  // (TL-test-speed-2; Nathaniel, 2026-12-16).
+  // (TL-test-speed-2; Nathaniel, 2026-12-16). A static mutant that tests
+  // also cover on their own still runs, against those tests.
   ignoreStatic: true,
   thresholds: { high: 90, low: 70, break: null },
 };

@@ -1,7 +1,7 @@
 /**
  * The whole-engine mutation baseline (TL-test-speed): every file in src/,
  * packed into chunks of at most BASELINE_BUDGET_MINUTES of mutation testing,
- * one CI job each (.github/workflows/mutation-baseline.yml, at most 12 at
+ * one CI job each (.github/workflows/mutation-baseline.yml, at most 8 at
  * once), so every job ends well inside GitHub's 6-hour limit. A file's cost
  * comes from stryker/baseline-costs.json, measured on a baseline run (a file
  * new since then: its weight at the table's mean minutes per weighed line).
@@ -29,7 +29,7 @@ import { ownerOf } from "./areas.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-/** A chunk's most minutes of mutation testing, about a third of GitHub's 6-hour job limit. */
+/** A chunk's most minutes of mutation testing, about a third of GitHub's 6-hour job limit; its setup adds about 20. */
 export const BASELINE_BUDGET_MINUTES = 120;
 /** The nightly rotation's nights: every file runs once in this many. */
 export const BASELINE_NIGHTS = 7;
@@ -190,10 +190,11 @@ export function entryMinutes(entry, costs = baselineCosts()) {
 
 /**
  * The entries (baselineTargets) packed into chunks of at most `budget`
- * minutes: the costliest piece first, each into the first chunk it fits
- * that holds no other piece of its file (Stryker takes one range per file).
- * A piece over the budget gets a chunk of its own. Each chunk's entries are
- * sorted. The same entries and costs give the same chunks.
+ * minutes: the costliest piece first, each into the first chunk it fits.
+ * Pieces of one file may share a chunk: Stryker mutates every range it is
+ * given of a file. A piece over the budget gets a chunk of its own. Each
+ * chunk's entries are sorted. The same entries and costs give the same
+ * chunks.
  */
 export function baselineChunks(
   files = baselineTargets(),
@@ -209,15 +210,12 @@ export function baselineChunks(
   );
   const chunks = [];
   for (const piece of pieces) {
-    let chunk = chunks.find(
-      (c) => c.minutes + piece.minutes <= budget && !c.files.has(piece.rel),
-    );
+    let chunk = chunks.find((c) => c.minutes + piece.minutes <= budget);
     if (!chunk) {
-      chunk = { mutate: [], files: new Set(), minutes: 0 };
+      chunk = { mutate: [], minutes: 0 };
       chunks.push(chunk);
     }
     chunk.mutate.push(piece.mutate);
-    chunk.files.add(piece.rel);
     chunk.minutes += piece.minutes;
   }
   return chunks.map((c) => c.mutate.sort());
