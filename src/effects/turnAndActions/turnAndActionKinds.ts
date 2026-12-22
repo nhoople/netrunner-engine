@@ -569,7 +569,7 @@ export function applyTurnAndActionKinds(
       });
       // Stryker disable next-line ConditionalExpression,BooleanLiteral,BlockStatement: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
       if (!opened) {
-        // Stryker disable next-line StringLiteral,CallExpression: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
+        // Stryker disable next-line StringLiteral,CallExpression,OptionalChaining,LogicalOperator: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
         log(state, `${source?.title ?? "Sol"} — no current to play.`);
       }
       return { ok: true };

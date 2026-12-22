@@ -163,4 +163,13 @@ describe("Seidr Adaptive Barrier's strength in every view counts the ice protect
       spectator: null,
     });
   });
+  it("an unrezzed Seidr Adaptive Barrier shows the Corp its printed strength 2, not 3, and the Runner nothing: its ability is inactive (CR 1.8.3c, 10.2.2a)", () => {
+    let s = newGame({ hq: ["seidr-adaptive-barrier", "hedge-fund"] });
+    s = corpInstall(s, "seidr-adaptive-barrier-1", { ice: "hq" });
+    expect(viewedStrength(s, "hq", "seidr-adaptive-barrier-1")).toEqual({
+      runner: null,
+      corp: 2,
+      spectator: null,
+    });
+  });
 });
