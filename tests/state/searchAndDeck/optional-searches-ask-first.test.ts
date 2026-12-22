@@ -347,6 +347,19 @@ describe("Off the Books asks whether to remove a counter; the search it pays for
     expect(serverOf(t, SPECIAL)).toMatch(/^remote-/);
   });
 
+  it("a found operation cannot be installed, so it is revealed and goes to HQ with no further question (CR 8.7.2c, 10.2.3b)", () => {
+    const s0 = takeLabel(discardPhaseEnds(rdWith("hostile-takeover")), REMOVE);
+    const op = "deck-00";
+    expect(s0.cards[op]!.title).toBe("Hedge Fund");
+    const before = deckOf(s0, "corp");
+    const s = take(s0, op);
+    for (const v of ["corp", "runner", "spectator"] as const)
+      expect(revealed(s0, s, v), v).toEqual(["Hedge Fund"]);
+    expect(s.pendingChoice).toBeNull();
+    expect(s.corp.hand).toContain(op);
+    expectShuffled(deckOf(s, "corp"), without(before, op));
+  });
+
   it("the Runner and a spectator see the same search whatever R&D holds, and it names no R&D card (CR 10.2.2b)", () => {
     const a = discardPhaseEnds(rdWith("pad-campaign"));
     const b = discardPhaseEnds(rdWith("hedge-fund"));

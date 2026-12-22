@@ -51,6 +51,11 @@ const ALLOWLIST: Array<Site & { why: string }> = [
     site: "may_turn_facedown_archives_faceup_then",
     why: "every facedown Archives card is an option, so the count is public (CR 10.2.3a)",
   },
+  {
+    path: "src/state/damageAndPrevention/damage.ts",
+    site: "openRibsPick",
+    why: "every grip card not yet picked is an option, so the count follows the public grip size; the whole choice is hidden unless the grip is revealed (CR 10.2.3b)",
+  },
 ];
 
 /** The choice places FX-hidden-sweep-2 moved onto the shared helper. */

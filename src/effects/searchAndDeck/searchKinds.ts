@@ -400,6 +400,11 @@ export function applySearchKinds(
         ignoreAllCosts: true,
         ifNotInstalled: "add_to_hq" as const,
       };
+      const toHq = { ...install, serverId: DECLINE_INSTALL };
+      // An operation cannot be installed: it goes to HQ with nothing to ask.
+      if (!corpCanInstallByAbility(state, cardId, install)) {
+        return applyPrimitive(ctx, toHq);
+      }
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
@@ -407,20 +412,13 @@ export function applySearchKinds(
           {
             id: "leave-in-hq",
             label: "Add to HQ",
-            effect: {
-              op: "do",
-              action: { ...install, serverId: DECLINE_INSTALL },
-            },
+            effect: { op: "do", action: toHq },
           },
-          ...(corpCanInstallByAbility(state, cardId, install)
-            ? [
-                {
-                  id: "install-found",
-                  label: `Install ${card.title}, ignoring all costs`,
-                  effect: { op: "do" as const, action: install },
-                },
-              ]
-            : []),
+          {
+            id: "install-found",
+            label: `Install ${card.title}, ignoring all costs`,
+            effect: { op: "do", action: install },
+          },
         ],
         logLine: `May install ${card.title} ignoring all costs, or add it to HQ.`,
       });

@@ -6633,10 +6633,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/damageAndPrevention/damage.ts#resolveDamage",
-          "kinds": []
-        },
-        {
           "site": "src/state/install/installRunner.ts#fireCookbookOnVirusInstall",
           "kinds": []
         },
