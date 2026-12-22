@@ -239,6 +239,39 @@ export const NIGHTS_START =
   "<!-- nights: npx tsx scripts/mutation-baseline.ts nights --write docs/mutation-scores.md -->";
 export const NIGHTS_END = "<!-- /nights -->";
 
+/** `doc` with `table` between the nights markers. */
+export function withNights(doc: string, table: string): string {
+  const from = doc.indexOf(NIGHTS_START);
+  const to = doc.indexOf(NIGHTS_END);
+  if (from < 0 || to < from)
+    throw new Error(`the document has no ${NIGHTS_START} … ${NIGHTS_END}`);
+  return `${doc.slice(0, from + NIGHTS_START.length)}\n\n${table}\n\n${doc.slice(to)}`;
+}
+
+/**
+ * `table` with each night's last run as `doc` has it, for a rewrite that
+ * does not ask GitHub (the push gate's).
+ */
+export function keepLastRuns(table: string, doc: string): string {
+  const night = (line: string) => /^\| (\d) /.exec(line)?.[1];
+  const lastRun = new Map(
+    doc
+      .slice(doc.indexOf(NIGHTS_START), doc.indexOf(NIGHTS_END))
+      .split("\n")
+      .filter((line) => night(line))
+      .map((line) => [night(line), line.split(" | ")[3]]),
+  );
+  return table
+    .split("\n")
+    .map((line) => {
+      const kept = lastRun.get(night(line));
+      return night(line) && kept
+        ? [...line.split(" | ").slice(0, 3), kept].join(" | ")
+        : line;
+    })
+    .join("\n");
+}
+
 /**
  * The nightly rotation as a table for docs/mutation-scores.md: each night
  * (stryker/baseline.mjs baselineNights), its owners (an area, or a folder;
@@ -351,17 +384,7 @@ if (
   const table = nightsTable(baselineNights(), runs);
   const out = arg("write");
   if (!out) console.log(table);
-  else {
-    const doc = readFileSync(out, "utf8");
-    const from = doc.indexOf(NIGHTS_START);
-    const to = doc.indexOf(NIGHTS_END);
-    if (from < 0 || to < from)
-      throw new Error(`${out} has no ${NIGHTS_START} … ${NIGHTS_END}`);
-    writeFileSync(
-      out,
-      `${doc.slice(0, from + NIGHTS_START.length)}\n\n${table}\n\n${doc.slice(to)}`,
-    );
-  }
+  else writeFileSync(out, withNights(readFileSync(out, "utf8"), table));
 } else if (resolve(process.argv[1] ?? "") === resolve(import.meta.filename)) {
   const dir = process.argv[2];
   if (!dir || dir.startsWith("--")) {

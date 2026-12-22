@@ -17,7 +17,10 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
+import { isolateGit } from "../helpers/isolateGit.js";
+
+beforeAll(isolateGit);
 
 const SCRIPT = resolve("scripts/open-refresh-pr.sh");
 const FOLLOW = resolve("scripts/follow-refresh-pr.sh");
@@ -162,6 +165,29 @@ describe("the refresh pull request (scripts/open-refresh-pr.sh)", () => {
         /^pr comment bot\/list --body This run's refresh was not pushed/,
       ),
     ]);
+  });
+
+  it("sees a person's commit however many bot commits lie under it", () => {
+    const { remote, work, run, calls } = setup();
+    // More than a pipe holds: a reader that stops at the person's commit,
+    // the newest, leaves git log writing to a closed pipe.
+    const bot = "41898282+github-actions[bot]@users.noreply.github.com";
+    const commit = (n: number, email: string) =>
+      `commit refs/heads/bot/list\ncommitter t <${email}> ${1_700_000_000 + n} +0000\ndata 1\nx\n`;
+    const history = Array.from({ length: 3000 }, (_, n) => commit(n, bot));
+    history.push(commit(3000, "person@example.invalid"));
+    const made = spawnSync("git", ["fast-import", "--quiet"], {
+      cwd: remote,
+      input: history.join(""),
+      encoding: "utf8",
+    });
+    expect(made.status, made.stderr).toBe(0);
+    const tagged = git(remote, "rev-parse", "bot/list");
+    writeFileSync(join(work, "list.json"), "[1,2]\n");
+    const out = run("bot/list", "Refresh (run 6)", "../body.md", "list.json");
+    expect(out.status, out.stderr).toBe(0);
+    expect(git(remote, "rev-parse", "bot/list")).toBe(tagged);
+    expect(calls()).toHaveLength(1);
   });
 
   it("with the refresh App's token, leaves the checks to the pull request's own runs", () => {

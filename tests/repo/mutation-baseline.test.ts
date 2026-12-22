@@ -36,11 +36,13 @@ import {
 import {
   baselineReport,
   fileScores,
+  keepLastRuns,
   NIGHTS_END,
   NIGHTS_START,
   nightsTable,
   ownerOf,
   survivorList,
+  withNights,
 } from "../../scripts/mutation-baseline.js";
 
 const workflow = readFileSync(
@@ -260,6 +262,12 @@ describe("mutation baseline nights", () => {
   });
 
   it("lists the nights in docs/mutation-scores.md as the planner makes them", () => {
+    // The push gate rewrites a stale table, with the last runs it has.
+    if (process.env.UPDATE_MUTATION_NIGHTS) {
+      const old = readFileSync("docs/mutation-scores.md", "utf8");
+      const table = keepLastRuns(nightsTable(nights, [], costs), old);
+      writeFileSync("docs/mutation-scores.md", withNights(old, table));
+    }
     const doc = readFileSync("docs/mutation-scores.md", "utf8");
     const from = doc.indexOf(NIGHTS_START);
     const to = doc.indexOf(NIGHTS_END);
@@ -274,6 +282,24 @@ describe("mutation baseline nights", () => {
     expect(rows(doc.slice(from, to))).toEqual(
       rows(nightsTable(nights, [], costs)),
     );
+  });
+
+  it("rewrites the nights with each night's last run as it was, and nothing around the table", () => {
+    const table = (minutes: number, last: string) =>
+      [
+        "| Night | Areas and folders | Minutes | Last run |",
+        "|---|---|---|---|",
+        `| 0 Sunday | src/a/ | ${minutes} | ${last} |`,
+        `| 1 Monday | src/b/ | ${minutes} | not yet |`,
+      ].join("\n");
+    const ran = "2026-12-20, [success](https://example.invalid/1)";
+    const doc = (t: string) =>
+      `before\n${NIGHTS_START}\n\n${t}\n\n${NIGHTS_END}\nafter\n`;
+    const old = doc(table(1, ran));
+    expect(withNights(old, keepLastRuns(table(2, "not yet"), old))).toBe(
+      doc(table(2, ran)),
+    );
+    expect(() => withNights("no markers", "")).toThrow(/has no/);
   });
 
   it("names the files of an owner spread over several nights", () => {

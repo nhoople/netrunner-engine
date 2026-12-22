@@ -7,10 +7,18 @@
  * refusing the push it guards against.
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
   checkPush,
   defaultSteps,
@@ -20,6 +28,9 @@ import {
   worktreeTree,
   type GateStep,
 } from "../../scripts/push-gate.mjs";
+import { isolateGit } from "../helpers/isolateGit.js";
+
+beforeAll(isolateGit);
 
 const repos: string[] = [];
 
@@ -176,6 +187,61 @@ describe("the push gate", () => {
     expect(git(dir, "show", `${tree}:tests/generated/table.md`)).toBe("two");
   });
 
+  it("names a table it rewrote even when another step failed", () => {
+    const dir = repo();
+    const record = runGate({
+      cwd: dir,
+      steps: [regenerate, fail("lint")],
+      ...quiet,
+    });
+    expect(verdict(record)).toMatchObject({
+      code: 1,
+      text: expect.stringMatching(
+        /FAILED: lint \(fail\).*also rewrote tests\/generated\/table\.md/,
+      ),
+    });
+  });
+
+  it("lets a step rewrite the nights table in docs/mutation-scores.md, and nothing else in it", () => {
+    const doc = (before: string, table: string) =>
+      `${before}\n<!-- nights: how -->\n\n${table}\n\n<!-- /nights -->\nafter\n`;
+    const dir = repo();
+    const file = "docs/mutation-scores.md";
+    write(dir, file, doc("text", "old"));
+    commitAll(dir, "scores");
+    const rewrite = (text: string): GateStep => ({
+      name: "nights",
+      cmd: node(
+        `require('fs').writeFileSync('${file}', ${JSON.stringify(text)})`,
+      ),
+    });
+    const run = (text: string) =>
+      runGate({ cwd: dir, steps: [rewrite(text)], ...quiet });
+    const prose = run(doc("other text", "newer"));
+    expect(prose.unexpected).toEqual([file]);
+    expect(prose.passed).toBe(false);
+    write(dir, file, doc("text", "old"));
+    expect(run("no table").unexpected).toEqual([file]);
+    write(dir, file, doc("text", "old"));
+    const table = run(doc("text", "newer"));
+    expect(table).toMatchObject({
+      passed: true,
+      regenerated: [file],
+      unexpected: [],
+    });
+    expect(checkPush(dir).allow).toBe(false);
+    commitAll(dir, "nights");
+    expect(checkPush(dir).allow).toBe(true);
+  });
+
+  it("leaves a linked node_modules out of the tree, as the engine's .gitignore says", () => {
+    const dir = repo();
+    copyFileSync(".gitignore", join(dir, ".gitignore"));
+    commitAll(dir, "ignore");
+    symlinkSync(tmpdir(), join(dir, "node_modules"));
+    expect(worktreeTree(dir)).toBe(git(dir, "rev-parse", "HEAD^{tree}"));
+  });
+
   it("counts uncommitted edits in the tree it runs on, so a commit without them is not cleared", () => {
     const dir = repo();
     write(dir, "src/b.ts", "export const b = 1;\n");
@@ -270,11 +336,11 @@ describe("the push gate", () => {
     expect(checkPush(dir).allow).toBe(false);
   });
 
-  it("runs the whole suite with ability fire records, regenerates both tables and runs every repo check", () => {
+  it("runs the whole suite with ability fire records, rewrites the generated tables and runs every repo check", () => {
     const steps = defaultSteps("/tmp/out");
     expect(steps.map((s) => s.name)).toEqual([
       "prepare-data",
-      "CR section owners table",
+      "generated tables",
       "suite",
       "ability fire coverage",
       "format:check",
@@ -299,6 +365,13 @@ describe("the push gate", () => {
         after: "suite",
       },
     );
-    expect(steps[1]!.env).toEqual({ UPDATE_CR_SECTION_OWNERS: "1" });
+    // Every table's test, each with the variable that makes it rewrite.
+    expect(steps[1]!.cmd.slice(0, 3)).toEqual(["npx", "vitest", "run"]);
+    const files = steps[1]!.cmd.slice(3);
+    const text = files.map((f) => readFileSync(f, "utf8")).join("\n");
+    expect(files).toHaveLength(4);
+    for (const name of Object.keys(steps[1]!.env!))
+      expect(text).toContain(name);
+    expect(Object.keys(steps[1]!.env!)).toHaveLength(4);
   });
 });
