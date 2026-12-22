@@ -40,7 +40,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.5 | Extra Cards | area 16 |  | 38 | 63 | 15 |
 | 1.6 | Starting the Game | area 16 |  | 60 | 96 | 29 |
 | 1.7 | Ending the Game | area 16 |  | 35 | 76 | 24 |
-| 1.8 | Cards | reference |  | 49 | 60 | 21 |
+| 1.8 | Cards | reference |  | 49 | 61 | 21 |
 | 1.9 | Counters and Tokens | area 12 |  | 10 | 24 | 9 |
 | 1.10 | Credits | area 15 |  | 37 | 65 | 24 |
 | 1.11 | Clicks | area 11 |  | 31 | 13 | 7 |
@@ -133,7 +133,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 67 | 23 |
 | 9.12 | Other Rules and Terminology | standardization |  | 186 | 510 | 105 |
 | 10.1 | General | reference |  | 25 | 36 | 17 |
-| 10.2 | Information | area 4 |  | 421 | 1542 | 261 |
+| 10.2 | Information | area 4 |  | 421 | 1543 | 261 |
 | 10.3 | Checkpoints | fidelity |  | 268 | 288 | 69 |
 | 10.4 | Damage | area 9 |  | 48 | 81 | 35 |
 | 10.5 | Tags | area 15 |  | 20 | 5 | 4 |
