@@ -71,7 +71,7 @@ export function readShrunkGames(): Map<string, ShrunkGame> {
   return out;
 }
 
-/** `startup-seed36-NEGATIVE_CREDITS.json` */
+/** `startup-seed162-NEGATIVE_CREDITS.json` */
 export function shrunkGameFile(game: {
   format: string;
   seed: number;

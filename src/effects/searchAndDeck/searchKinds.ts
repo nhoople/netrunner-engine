@@ -4,6 +4,7 @@
  */
 import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import { lookAtCards, revealCards } from "../../state/visibility/reveal.js";
+import { askToSearch } from "./askToSearch.js";
 import { chooseCards } from "../triggers/chooseCards.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
@@ -350,39 +351,36 @@ export function applySearchKinds(
     }
 
     case "search_rd_reveal_may_install_ignore_costs_else_hq": {
-      const eligible = [...state.corp.deck];
-      if (eligible.length === 0) {
-        log(state, `Search R&D — deck empty.`);
-        return { ok: true };
+      // Off the Books: "you may remove 1 hosted agenda counter to search R&D
+      // for 1 card and reveal it." The Corp answered the "may" by removing
+      // the counter, before R&D was shown. With no criteria it finds a card
+      // if R&D has one (CR 8.7.2d); an empty R&D is still shuffled
+      // (CR 8.7.3).
+      if (!action.cardIds) {
+        // Stryker disable next-line ConditionalExpression,BlockStatement: equivalent: without this branch the search below finds nothing either; only the log line differs
+        if (state.corp.deck.length === 0) {
+          // Stryker disable next-line CallExpression: equivalent: shuffling an empty R&D changes nothing
+          shuffleCorpRdAfterSearch(state);
+          // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
+          log(state, `${source.title} — R&D is empty; nothing to find.`);
+          return { ok: true };
+        }
+        return evalEffect(
+          ctx,
+          chooseCards({
+            chooser: "corp",
+            candidates: [...state.corp.deck],
+            count: 1,
+            purpose: "resume",
+            label: "reveal, then install or add to HQ",
+            resume: { ...action },
+          }),
+        );
       }
-      const options: Array<{ id: string; label: string; effect: Effect }> = [
-        {
-          id: "decline-search-rd-reveal",
-          label: "Decline",
-          effect: {
-            op: "do",
-            action: { kind: "gain_credits", side: "corp", amount: 0 },
-          },
-        },
-        ...eligible.map((id) => ({
-          id: `search-rd-reveal:${id}`,
-          label: `Search for ${state.cards[id]!.title}`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "search_rd_reveal_pick_install_or_hq" as const,
-              cardId: id,
-            },
-          },
-        })),
-      ];
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `May search R&D for 1 card, reveal, install or add to HQ.`,
+      return applyPrimitive(ctx, {
+        kind: "search_rd_reveal_pick_install_or_hq",
+        cardId: action.cardIds[0]!,
       });
-      return { ok: true };
     }
 
     case "search_rd_reveal_pick_install_or_hq": {
@@ -405,6 +403,11 @@ export function applySearchKinds(
         ignoreAllCosts: true,
         ifNotInstalled: "add_to_hq" as const,
       };
+      const toHq = { ...install, serverId: DECLINE_INSTALL };
+      // An operation cannot be installed: it goes to HQ with nothing to ask.
+      if (!corpCanInstallByAbility(state, cardId, install)) {
+        return applyPrimitive(ctx, toHq);
+      }
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
@@ -412,20 +415,13 @@ export function applySearchKinds(
           {
             id: "leave-in-hq",
             label: "Add to HQ",
-            effect: {
-              op: "do",
-              action: { ...install, serverId: DECLINE_INSTALL },
-            },
+            effect: { op: "do", action: toHq },
           },
-          ...(corpCanInstallByAbility(state, cardId, install)
-            ? [
-                {
-                  id: "install-found",
-                  label: `Install ${card.title}, ignoring all costs`,
-                  effect: { op: "do" as const, action: install },
-                },
-              ]
-            : []),
+          {
+            id: "install-found",
+            label: `Install ${card.title}, ignoring all costs`,
+            effect: { op: "do", action: install },
+          },
         ],
         logLine: `May install ${card.title} ignoring all costs, or add it to HQ.`,
       });
@@ -533,10 +529,26 @@ export function applySearchKinds(
         if (c.rezCost === undefined) return false;
         return c.rezCost === targetCost;
       });
+      // "You may search": asked before R&D is shown, whatever it holds
+      // (CR 4.1.5, 8.7.1, 10.2.2b). Not searching leaves R&D as it is and
+      // does not use the once-per-turn ability up (CR 9.3.6g, 9.6.9d).
+      if (action.declined) {
+        state.turn.obSuperheavyUsedThisTurn = false;
+        // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
+        log(state, `${source.title} — the Corp does not search.`);
+        return { ok: true };
+      }
+      if (!action.chosen) {
+        return askToSearch(
+          ctx,
+          "corp",
+          `Search R&D for a card with a printed rez cost of ${targetCost}`,
+          action,
+        );
+      }
       // The Corp looks through R&D and picks the card. A search with a
-      // criterion may fail to find (CR 8.7.1, 8.7.2e).
-      // The Corp is asked even when nothing matches, so the Runner cannot
-      // tell whether R&D holds a match (CR 10.2.2b).
+      // criterion may fail to find (CR 8.7.1, 8.7.2e), and is asked even
+      // when nothing matches (CR 10.2.2b).
       if (!action.cardIds) {
         return evalEffect(
           ctx,
@@ -550,6 +562,7 @@ export function applySearchKinds(
             resume: {
               kind: "search_rd_install_rez_by_printed_rez_cost",
               delta: action.delta,
+              chosen: true,
             },
           }),
         );
@@ -1109,10 +1122,24 @@ export function applySearchKinds(
         if (!c || c.type === "agenda") return false;
         return (c.subtypes ?? []).some((s) => subtypes.has(s.toLowerCase()));
       });
+      // Editorial Division: "you may search R&D": asked before R&D is
+      // shown. Not searching leaves R&D as it is (CR 4.1.5, 8.7.1, 8.7.3).
+      if (action.declined) {
+        // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
+        log(state, `${source.title} — the Corp does not search.`);
+        return { ok: true };
+      }
+      if (!action.chosen) {
+        return askToSearch(
+          ctx,
+          "corp",
+          "Search R&D for a black ops, gray ops or liability card",
+          action,
+        );
+      }
       // The shared deck search: the Corp may find nothing, and the Runner
       // sees the same choice whether or not R&D holds a match (CR 8.7.2e,
-      // 10.2.2b). Finding nothing and not searching look the same, so R&D
-      // is shuffled either way (CR 8.7.3).
+      // 10.2.2b).
       if (!action.cardIds) {
         return evalEffect(
           ctx,
@@ -1372,56 +1399,49 @@ export function applySearchKinds(
       });
 
     case "may_search_rd_install_rez_ignore_costs": {
-      // Eminent Domain: "you may search R&D for 1 card. Install and rez
-      // that card, ignoring all costs." The Corp may find only a card it
-      // can install (CR 8.7.2b).
-      const eligible = state.corp.deck.filter((id) =>
-        corpCanInstallByAbility(state, id, EMINENT_DOMAIN_INSTALL),
-      );
-      // A search: asked even when no card matches, with what is on offer
-      // and how much hidden from the Runner (CR 8.7.2e, 10.2.2b).
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        hiddenFromOpponent: true,
-        optionCountHidden: true,
-        options: [
-          {
-            id: "decline-search-rd",
-            label: "Decline",
-            effect: {
-              op: "do",
-              action: { kind: "gain_credits", side: "corp", amount: 0 },
-            },
-          },
-          ...eligible.map((id) => ({
-            id: `search-rd-install:${id}`,
-            label: `Install${state.cards[id]!.type === "agenda" ? "" : " and rez"} ${state.cards[id]!.title} ignoring costs`,
-            effect: {
-              op: "do" as const,
-              action: {
-                kind: "search_rd_pick_install_rez_ignore_costs" as const,
-                cardId: id,
-              },
-            },
-          })),
-          {
-            // "You may search": the Corp may search and find nothing,
-            // and R&D is shuffled (CR 8.7.2e, 8.7.3).
-            id: "search-rd-none",
-            label: "Search and find nothing",
-            effect: {
-              op: "do",
-              action: {
-                kind: "search_rd_pick_install_rez_ignore_costs",
-                cardId: "",
-              },
-            },
-          },
-        ],
-        logLine: `May search R&D for 1 card to install and rez ignoring costs.`,
+      // Eminent Domain: "you may search R&D for 1 card. ... Install and rez
+      // that card, ignoring all costs." Asked before R&D is shown. Not
+      // searching leaves R&D as it is (CR 4.1.5, 8.7.1, 8.7.3).
+      if (action.declined) {
+        // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
+        log(state, `${source.title} — the Corp does not search.`);
+        return { ok: true };
+      }
+      if (!action.chosen) {
+        return askToSearch(
+          ctx,
+          "corp",
+          "Search R&D for a card to install and rez, ignoring all costs",
+          action,
+        );
+      }
+      // The Corp may find only a card it can install (CR 8.7.2b), and names
+      // no other criteria, so it must find one if R&D holds one (CR 8.7.2d).
+      // Asked even when none does, with what is on offer and how much hidden
+      // from the Runner (CR 10.2.2b).
+      if (!action.cardIds) {
+        const installable = state.corp.deck.filter((id) =>
+          corpCanInstallByAbility(state, id, EMINENT_DOMAIN_INSTALL),
+        );
+        return evalEffect(
+          ctx,
+          chooseCards({
+            chooser: "corp",
+            candidates: installable,
+            min: installable.length > 0 ? 1 : 0,
+            count: 1,
+            search: true,
+            purpose: "resume",
+            label: "install and rez, ignoring all costs",
+            resume: { ...action },
+          }),
+        );
+      }
+      return applyPrimitive(ctx, {
+        kind: "search_rd_pick_install_rez_ignore_costs",
+        // Stryker disable next-line StringLiteral: equivalent: no card has either id, so the search finds nothing
+        cardId: action.cardIds[0] ?? "",
       });
-      return { ok: true };
     }
 
     case "search_rd_pick_install_rez_ignore_costs": {
@@ -1431,8 +1451,8 @@ export function applySearchKinds(
       // revealed by the install-and-rez rule (CR 8.5.13d).
       const cardId = action.cardId;
       if (!state.cards[cardId] || !state.corp.deck.includes(cardId)) {
-        // The Corp searched and found nothing; R&D is shuffled
-        // (CR 8.7.2e, 8.7.3).
+        // R&D held no card the Corp can install; it is still shuffled
+        // (CR 8.7.2b, 8.7.3).
         log(state, `Search R&D — the Corp finds nothing.`);
         shuffleCorpRdAfterSearch(state);
         return { ok: true };

@@ -1649,5 +1649,47 @@
     "rule": "1.21.3",
     "area": "area 15",
     "note": "Restoring Face's 'Reveal and trash' is a reveal by the Corp (CR 1.21.3; NSG 2025.06 ruling: 'must reveal it to the Runner'). The engine trashes the card faceup (right by CR 4.4.6b) but never calls revealCards, so no reveal is recorded and Hyoubu Institute's first-reveal-each-turn credit does not trigger. Fixing it changes that outcome, so it was not fixed in FX-hidden-sweep-2."
+  },
+  {
+    "batch": "fx-search-leaks",
+    "case": "8.7.2d-eminent-domain-search-must-find",
+    "observations": [
+      {
+        "key": "search::sees(corp,rd)",
+        "expected": [
+          "Hedge Fund",
+          "Ice Wall",
+          "PAD Campaign"
+        ],
+        "engine": [
+          "Ice Wall",
+          "PAD Campaign"
+        ]
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "8.7.1a",
+    "area": "area 13",
+    "note": "A searching player looks at every card in the deck (CR 8.7.1, 8.7.1a). The engine shows only the cards the search may find, so a card that does not match is not named. Already filed for area 13 (no seat view consults mayLookAtHiddenZone during a search); it hides cards the seat may see and shows none it may not."
+  },
+  {
+    "batch": "fx-search-leaks",
+    "case": "9.3.6g-ob-superheavy-declined-then-search",
+    "observations": [
+      {
+        "key": "search-2::sees(corp,rd)",
+        "expected": [
+          "Hedge Fund",
+          "Ice Wall"
+        ],
+        "engine": [
+          "Ice Wall"
+        ]
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "8.7.1a",
+    "area": "area 13",
+    "note": "A searching player looks at every card in the deck (CR 8.7.1, 8.7.1a). The engine shows only the cards the search may find, so a card that does not match is not named. Already filed for area 13 (no seat view consults mayLookAtHiddenZone during a search); it hides cards the seat may see and shows none it may not."
   }
 ]

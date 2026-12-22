@@ -202,6 +202,7 @@ describe("Envelopment", () => {
     stackRd(s, [["border-control", "bc-1"]]);
     s = must(s, { type: "basic_run", serverId: "hq" });
     s = drive(s, (x) => !!x.pendingChoice);
+    s = pick(s, "search");
     s = pick(s, "bc-1");
     s = pick(s, "install-dest:hq");
     const start = s.log.length;

@@ -7655,11 +7655,18 @@
     },
     "logos": {
       "cycle": "honor-and-profit",
-      "result": "filed",
+      "result": "fixed",
       "abilities": [
         "Whenever the Corp scores an agenda, you may search your stack for a card and add it to your grip. Shuffle your stack."
       ],
-      "note": "Area 13 (search): search_stack_take_to_grip offers only the first 20 stack cards, no Decline and no shuffle afterwards. +1 MU, +1 hand size and the console limit match."
+      "note": "Fixed: Logos asks whether to search before it shows the stack, then offers every card in it, and shuffles the stack either way. +1 MU, +1 hand size and the console limit match.",
+      "cr": [
+        "8.7.1",
+        "8.7.2d",
+        "8.7.3"
+      ],
+      "fixedIn": "engine#1294",
+      "test": "searching offers all 26 cards of the stack and no way to find nothing (CR 8.7.2d)"
     },
     "loki": {
       "cycle": "red-sand",

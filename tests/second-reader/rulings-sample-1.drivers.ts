@@ -780,7 +780,7 @@ export const drivers: Record<string, Driver> = {
     let offeredRashida = false;
     const s = corpTurnBegins(
       b.s,
-      ["trash", contract, "accept", rashida!, "new"],
+      ["trash", contract, "search", rashida!, "new"],
       (x) => {
         if (!x.pendingChoice) return undefined;
         debug("excavator:", what(x));

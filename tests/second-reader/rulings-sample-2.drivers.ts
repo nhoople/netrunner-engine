@@ -545,6 +545,7 @@ export const drivers: Record<string, Driver> = {
       vault!,
       remote,
       "choose-cards-done",
+      "search",
       "accept",
       fund!,
       "accept",

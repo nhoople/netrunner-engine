@@ -1748,6 +1748,7 @@ describe("CR examples, chapter 1", () => {
     s = must(s, { type: "score_agenda", cardId: "azef-1" });
     s = must(s, { type: "choose_option", optionId: "trash:pad-1" });
     // The Corp finds the card, then says where it goes (CR 8.5.16b).
+    s = must(s, { type: "choose_option", optionId: "search" });
     s = must(s, { type: "choose_option", optionId: "choose-card:ice-1" });
     s = must(s, {
       type: "choose_option",

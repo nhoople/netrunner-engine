@@ -8,8 +8,8 @@
     "abilities": 2303,
     "firedInPlayouts": 129,
     "neverFired": 2174,
-    "neverFiredNoTest": 734,
-    "neverRun": 74,
+    "neverFiredNoTest": 731,
+    "neverRun": 73,
     "byArea": {
       "area 1": {
         "neverFired": 283,
@@ -53,12 +53,12 @@
       },
       "area 9": {
         "neverFired": 162,
-        "noTest": 77,
-        "neverRun": 9
+        "noTest": 76,
+        "neverRun": 8
       },
       "area 11": {
         "neverFired": 506,
-        "noTest": 183,
+        "noTest": 184,
         "neverRun": 10
       },
       "area 12": {
@@ -68,8 +68,8 @@
       },
       "area 13": {
         "neverFired": 153,
-        "noTest": 38,
-        "neverRun": 5
+        "noTest": 35,
+        "neverRun": 4
       },
       "area 14": {
         "neverFired": 186,
@@ -79,7 +79,7 @@
       "area 15": {
         "neverFired": 436,
         "noTest": 185,
-        "neverRun": 24
+        "neverRun": 25
       },
       "fidelity": {
         "neverFired": 1,
@@ -414,8 +414,8 @@
     "ansel-1-0#1": 17,
     "ansel-1-0#2": 14,
     "anson-rose#1": 2,
-    "anthill-excavation-contract#0": 4,
-    "anthill-excavation-contract#2": 5,
+    "anthill-excavation-contract#0": 3,
+    "anthill-excavation-contract#2": 4,
     "anvil#0": 7,
     "anvil#1": 2,
     "anvil#2": 2,
@@ -481,7 +481,7 @@
     "bank-job#1": 2,
     "bankroll#1": 1,
     "banner#1": 1,
-    "barry-baz-wong-tri-maf-veteran#1": 14,
+    "barry-baz-wong-tri-maf-veteran#1": 11,
     "bastion#0": 1,
     "beanstalk-royalties#0": 24,
     "because-i-can#1": 4,
@@ -570,7 +570,7 @@
     "caduceus#0": 1,
     "caduceus#1": 1,
     "caldera#0": 2,
-    "calibration-testing#1": 14,
+    "calibration-testing#1": 17,
     "calling-in-favors#0": 3,
     "calvin-b4l3y#1": 2,
     "calvin-b4l3y#2": 4,
@@ -691,7 +691,7 @@
     "data-dealer#0": 5,
     "data-folding#0": 3,
     "data-loop#0": 2,
-    "data-mine#0": 6,
+    "data-mine#0": 7,
     "data-raven#0": 10,
     "data-raven#1": 9,
     "data-raven#2": 3,
@@ -762,7 +762,7 @@
     "eavesdrop#1": 2,
     "eden-shard#2": 2,
     "edge-of-world#1": 8,
-    "editorial-division-ad-nihilum#0": 6,
+    "editorial-division-ad-nihilum#0": 9,
     "efficiency-committee#0": 2,
     "efficiency-committee#1": 2,
     "election-day#0": 2,
@@ -777,7 +777,7 @@
     "emergency-shutdown#1": 10,
     "emergent-creativity#1": 15,
     "eminent-domain#0": 7,
-    "eminent-domain#1": 3,
+    "eminent-domain#1": 11,
     "emp-device#0": 7,
     "emptied-mind#1": 1,
     "en-passant#1": 4,
@@ -802,7 +802,7 @@
     "environmental-testing#0": 5,
     "equivocation#1": 3,
     "eru-ayase-pessoa#1": 1,
-    "esa-afontov-eco-insurrectionist#1": 15,
+    "esa-afontov-eco-insurrectionist#1": 16,
     "esca#1": 3,
     "escher#1": 1,
     "estelle-moon#2": 1,
@@ -870,8 +870,10 @@
     "flood-the-market#1": 7,
     "flower-sermon#0": 2,
     "flower-sermon#1": 2,
-    "flyswatter#0": 4,
+    "flyswatter#0": 1,
     "flyswatter#1": 1,
+    "flywheel#0": 3,
+    "flywheel#1": 3,
     "focus-group#1": 1,
     "forged-activation-orders#0": 16,
     "formicary#0": 8,
@@ -919,7 +921,7 @@
     "gold-farmer#1": 2,
     "gold-farmer#2": 2,
     "gordian-blade#1": 15,
-    "government-subsidy#0": 1,
+    "government-subsidy#0": 3,
     "graft#0": 1,
     "grappling-hook#0": 3,
     "greasing-the-palm#0": 31,
@@ -988,7 +990,7 @@
     "hoshiko-shiro-untold-protagonist#3": 3,
     "hostage#1": 7,
     "hostile-infrastructure#1": 30,
-    "hostile-takeover#0": 124,
+    "hostile-takeover#0": 132,
     "houdini#2": 2,
     "hourglass#0": 5,
     "hourglass#1": 5,
@@ -997,7 +999,7 @@
     "hudson-1-0#1": 10,
     "hudson-1-0#2": 10,
     "human-first#1": 1,
-    "humanoid-resources#0": 7,
+    "humanoid-resources#0": 6,
     "hunter#0": 3,
     "hunter-seeker#2": 5,
     "hunting-grounds#0": 2,
@@ -1086,7 +1088,7 @@
     "katorga-breakout#1": 2,
     "kessleroid#1": 1,
     "kessleroid#2": 1,
-    "key-performance-indicators#0": 4,
+    "key-performance-indicators#0": 7,
     "keyhole#1": 2,
     "khan-savvy-skiptracer#1": 2,
     "khusyuk#1": 12,
@@ -1117,8 +1119,8 @@
     "lago-paranoa-shelter#1": 1,
     "lakshmi-smartfabrics#1": 12,
     "lamplighter#0": 3,
-    "lamplighter#1": 3,
-    "lamplighter#2": 3,
+    "lamplighter#1": 6,
+    "lamplighter#2": 6,
     "lamprey#1": 5,
     "lancelot#0": 10,
     "lancelot#1": 8,
@@ -1168,6 +1170,7 @@
     "lockdown#0": 3,
     "logic-bomb#0": 5,
     "logjam#2": 3,
+    "logos#3": 8,
     "loki#1": 12,
     "loki#2": 7,
     "london-library#2": 8,
@@ -1180,7 +1183,7 @@
     "lotus-field#1": 1,
     "lotus-haze#0": 2,
     "lotus-haze#1": 2,
-    "luana-campos#1": 1,
+    "luana-campos#1": 4,
     "lucky-find#1": 1,
     "lycan#2": 9,
     "lycian-multi-munition#1": 4,
@@ -1240,7 +1243,7 @@
     "maxwell-james#3": 1,
     "maxx-maximum-punk-rock#0": 2,
     "maya#2": 4,
-    "mayfly#1": 9,
+    "mayfly#1": 12,
     "mca-austerity-policy#1": 1,
     "mca-austerity-policy#2": 1,
     "mca-informant#1": 8,
@@ -1292,7 +1295,7 @@
     "muse#0": 14,
     "museum-of-history#2": 1,
     "mushin-no-shin#1": 10,
-    "muslihat-multifarious-marketeer#1": 3,
+    "muslihat-multifarious-marketeer#1": 6,
     "mutate#0": 2,
     "mutual-favor#0": 15,
     "mutually-assured-destruction#1": 3,
@@ -1355,11 +1358,11 @@
     "nyusha-sable-sintashta-symphonic-prodigy#1": 5,
     "nyusha-sable-sintashta-symphonic-prodigy#2": 4,
     "o2-shortage#0": 2,
-    "ob-superheavy-logistics-extract-export-excel#0": 50,
+    "ob-superheavy-logistics-extract-export-excel#0": 55,
     "observe-and-destroy#1": 9,
     "oduduwa#1": 2,
-    "off-the-books#0": 6,
-    "off-the-books#1": 6,
+    "off-the-books#0": 13,
+    "off-the-books#1": 13,
     "officer-frank#1": 1,
     "offworld-office#0": 4,
     "omar-keung-conspiracy-theorist#1": 8,
@@ -1488,7 +1491,7 @@
     "quest-completed#1": 17,
     "quetzal-free-spirit#1": 1,
     "rabbit-hole#1": 11,
-    "raindrops-cut-stone#1": 3,
+    "raindrops-cut-stone#1": 2,
     "ramujan-reliant-550-bmi#1": 5,
     "rashida-jaheem#1": 2,
     "ravana-1-0#0": 4,
@@ -1515,8 +1518,8 @@
     "red-team#3": 2,
     "reeducation#0": 3,
     "regenesis#0": 9,
-    "regolith-mining-license#1": 7,
-    "regolith-mining-license#2": 10,
+    "regolith-mining-license#1": 9,
+    "regolith-mining-license#2": 13,
     "rejig#1": 21,
     "remote-enforcement#0": 5,
     "replanting#1": 11,
@@ -1542,7 +1545,7 @@
     "rezeki#0": 1,
     "rigged-results#0": 4,
     "rigging-up#0": 28,
-    "ritual#0": 3,
+    "ritual#0": 2,
     "rng-key#1": 20,
     "rolodex#0": 1,
     "rolodex#1": 2,
@@ -1560,7 +1563,7 @@
     "saci#1": 1,
     "saci#2": 1,
     "sacrifice#1": 3,
-    "sacrifice-zone-expansion#2": 1,
+    "sacrifice-zone-expansion#2": 2,
     "sacrificial-clone#0": 7,
     "sacrificial-construct#0": 10,
     "sadaka#0": 2,
@@ -1578,7 +1581,6 @@
     "same-old-thing#0": 2,
     "sand-storm#0": 8,
     "sandstone#0": 3,
-    "sang-kancil#1": 3,
     "saraswati-mnemonics-endless-exploration#0": 5,
     "satellite-uplink#0": 10,
     "savant#2": 3,
@@ -1588,7 +1590,7 @@
     "scatter-field#1": 4,
     "scatter-field#2": 2,
     "scavenge#0": 11,
-    "scorched-earth#1": 7,
+    "scorched-earth#1": 10,
     "scrounge#1": 2,
     "sds-drone-deployment#0": 4,
     "sea-source#1": 5,
@@ -1678,7 +1680,7 @@
     "stavka#0": 8,
     "stavka#1": 2,
     "stavka#2": 2,
-    "steelskin-scarring#0": 3,
+    "steelskin-scarring#0": 2,
     "steelskin-scarring#1": 2,
     "stim-dealer#0": 1,
     "stimhack#1": 4,
@@ -1691,7 +1693,6 @@
     "stowaway#1": 1,
     "street-peddler#0": 16,
     "street-peddler#1": 17,
-    "strike-fund#1": 1,
     "sub-boost#0": 6,
     "subcontract#1": 22,
     "subliminal-messaging#0": 2,
@@ -1699,9 +1700,10 @@
     "successful-demonstration#1": 1,
     "successful-field-test#0": 2,
     "sunset#0": 5,
+    "superconducting-hub#1": 2,
     "supercorridor#3": 1,
     "superdeep-borehole#2": 4,
-    "sure-gamble#0": 60,
+    "sure-gamble#0": 59,
     "surfer#0": 2,
     "surge#1": 3,
     "surveyor#1": 4,
@@ -1747,7 +1749,7 @@
     "the-board#2": 1,
     "the-class-act#1": 3,
     "the-class-act#2": 6,
-    "the-foundry-refining-the-process#0": 27,
+    "the-foundry-refining-the-process#0": 28,
     "the-future-is-now#0": 5,
     "the-future-perfect#0": 8,
     "the-helpful-ai#2": 12,
@@ -1764,6 +1766,7 @@
     "the-supplier#3": 8,
     "the-turning-wheel#2": 7,
     "the-twins#1": 12,
+    "the-zwicky-group-invisible-hands#0": 3,
     "thimblerig#0": 8,
     "thimblerig#1": 8,
     "thimblerig#2": 1,
@@ -1778,6 +1781,7 @@
     "timely-public-release#1": 4,
     "tinkering#0": 8,
     "titan-transnational-investing-in-your-future#0": 1,
+    "titanium-ribs#2": 11,
     "tithe#0": 24,
     "tithe#1": 25,
     "tithonium#2": 2,
@@ -1789,7 +1793,7 @@
     "tocsin#0": 8,
     "tollbooth#0": 19,
     "tollbooth#1": 10,
-    "too-big-to-fail#1": 1,
+    "too-big-to-fail#1": 7,
     "top-down-solutions#0": 8,
     "topan-ormas-leader#1": 8,
     "tori-hanzo#1": 5,
@@ -1798,8 +1802,8 @@
     "tracker#1": 3,
     "trade-in#0": 7,
     "traffic-accident#1": 3,
-    "tranquilizer#2": 32,
-    "tranquilizer#3": 32,
+    "tranquilizer#2": 29,
+    "tranquilizer#3": 29,
     "transparency-initiative#0": 4,
     "transparency-initiative#1": 1,
     "transport-monopoly#0": 2,
@@ -1870,7 +1874,7 @@
     "vladisibirsk-city-grid#1": 5,
     "voting-machine-initiative#1": 1,
     "vrcation#0": 4,
-    "vulture-fund#0": 1,
+    "vulture-fund#0": 4,
     "waiver#0": 2,
     "wake-implant-v2a-jrj#1": 1,
     "wake-implant-v2a-jrj#2": 1,
@@ -1890,12 +1894,11 @@
     "white-hat#1": 1,
     "whitespace#0": 14,
     "whitespace#1": 14,
-    "wildcat-strike#0": 4,
+    "wildcat-strike#0": 3,
     "will-o-the-wisp#0": 9,
     "windfall#0": 1,
     "window#0": 1,
     "window-of-opportunity#0": 6,
-    "witch-hunt#1": 3,
     "woman-in-the-red-dress#1": 5,
     "working-prototype#2": 5,
     "world-tree#1": 10,
@@ -6627,7 +6630,7 @@
         "class": "paid",
         "name": "calibration-adv",
         "area": "area 12",
-        "tests": 14,
+        "tests": 17,
         "sweeps": 6
       }
     ],
@@ -8218,7 +8221,7 @@
         "class": "subroutine",
         "name": "data-mine-net-trash",
         "area": "area 9",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 3
       }
     ],
@@ -9122,7 +9125,7 @@
         "ability": "editorial-division-ad-nihilum#0",
         "class": "conditional",
         "area": "area 13",
-        "tests": 6,
+        "tests": 9,
         "sweeps": 0
       }
     ],
@@ -9328,7 +9331,7 @@
         "ability": "eminent-domain#1",
         "class": "conditional",
         "area": "area 13",
-        "tests": 3,
+        "tests": 11,
         "sweeps": 2
       }
     ],
@@ -9716,7 +9719,7 @@
         "ability": "esa-afontov-eco-insurrectionist#1",
         "class": "conditional",
         "area": "area 13",
-        "tests": 15,
+        "tests": 16,
         "sweeps": 0
       }
     ],
@@ -10576,7 +10579,7 @@
         "class": "subroutine",
         "name": "flywheel-1",
         "area": "area 15",
-        "tests": 0,
+        "tests": 3,
         "sweeps": 3
       },
       {
@@ -10584,7 +10587,7 @@
         "class": "subroutine",
         "name": "flywheel-2",
         "area": "area 15",
-        "tests": 0,
+        "tests": 3,
         "sweeps": 3
       }
     ],
@@ -11244,7 +11247,7 @@
         "ability": "government-subsidy#0",
         "class": "play",
         "area": "area 15",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 2
       }
     ],
@@ -12165,7 +12168,7 @@
         "ability": "hostile-takeover#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 124,
+        "tests": 132,
         "sweeps": 1
       }
     ],
@@ -12291,7 +12294,7 @@
         "class": "paid",
         "name": "humanoid-resources-main",
         "area": "area 15",
-        "tests": 7,
+        "tests": 6,
         "sweeps": 6
       }
     ],
@@ -13676,7 +13679,7 @@
         "class": "subroutine",
         "name": "lamplighter-tag",
         "area": "area 15",
-        "tests": 3,
+        "tests": 6,
         "sweeps": 3
       },
       {
@@ -13684,7 +13687,7 @@
         "class": "subroutine",
         "name": "lamplighter-etr",
         "area": "area 14",
-        "tests": 3,
+        "tests": 6,
         "sweeps": 3
       }
     ],
@@ -14272,7 +14275,7 @@
         "ability": "logos#3",
         "class": "conditional",
         "area": "area 13",
-        "tests": 0,
+        "tests": 8,
         "sweeps": 1
       }
     ],
@@ -16601,7 +16604,7 @@
         "ability": "ob-superheavy-logistics-extract-export-excel#0",
         "class": "conditional",
         "area": "area 13",
-        "tests": 50,
+        "tests": 55,
         "sweeps": 0
       }
     ],
@@ -16671,14 +16674,14 @@
         "ability": "off-the-books#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 6,
+        "tests": 13,
         "sweeps": 1
       },
       {
         "ability": "off-the-books#1",
         "class": "conditional",
         "area": "area 12",
-        "tests": 6,
+        "tests": 13,
         "sweeps": 1
       }
     ],
@@ -18275,7 +18278,7 @@
         "ability": "raindrops-cut-stone#1",
         "class": "conditional",
         "area": "area 13",
-        "tests": 3,
+        "tests": 2,
         "sweeps": 0
       }
     ],
@@ -18903,7 +18906,7 @@
         "ability": "ritual#0",
         "class": "play",
         "area": "area 13",
-        "tests": 3,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -19317,7 +19320,7 @@
         "class": "paid",
         "name": "sang-kancil-pump",
         "area": "area 11",
-        "tests": 3,
+        "tests": 0,
         "sweeps": 5
       }
     ],
@@ -19432,7 +19435,7 @@
         "class": "play",
         "name": "Do 4 meat damage.",
         "area": "area 9",
-        "tests": 7,
+        "tests": 10,
         "sweeps": 2
       }
     ],
@@ -20640,7 +20643,7 @@
         "ability": "steelskin-scarring#0",
         "class": "play",
         "area": "area 13",
-        "tests": 3,
+        "tests": 2,
         "sweeps": 2
       },
       {
@@ -20797,7 +20800,7 @@
         "ability": "strike-fund#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 1,
+        "tests": 0,
         "sweeps": 0
       }
     ],
@@ -20891,7 +20894,7 @@
         "ability": "superconducting-hub#1",
         "class": "conditional",
         "area": "area 13",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 1
       }
     ],
@@ -21487,7 +21490,7 @@
         "ability": "the-foundry-refining-the-process#0",
         "class": "conditional",
         "area": "area 13",
-        "tests": 27,
+        "tests": 28,
         "sweeps": 0
       }
     ],
@@ -21693,7 +21696,7 @@
         "ability": "the-zwicky-group-invisible-hands#0",
         "class": "conditional",
         "area": "area 13",
-        "tests": 0,
+        "tests": 3,
         "sweeps": 0
       }
     ],
@@ -21876,7 +21879,7 @@
         "class": "conditional",
         "name": "When you install Titanium Ribs, suffer 2 meat damage.",
         "area": "area 9",
-        "tests": 0,
+        "tests": 11,
         "sweeps": 0
       }
     ],
@@ -22008,7 +22011,7 @@
         "ability": "too-big-to-fail#1",
         "class": "play",
         "area": "area 15",
-        "tests": 1,
+        "tests": 7,
         "sweeps": 2
       }
     ],
@@ -23270,7 +23273,7 @@
         "ability": "vulture-fund#0",
         "class": "play",
         "area": "area 15",
-        "tests": 1,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -23536,7 +23539,7 @@
         "ability": "witch-hunt#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 3,
+        "tests": 0,
         "sweeps": 1
       },
       {

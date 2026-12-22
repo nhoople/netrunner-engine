@@ -856,6 +856,7 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel.", () => {
     stackRd(s, [["ice-wall", "iw-1"]]);
     const logStart = s.log.length;
     s = corpTrashes(s, "trashed-1");
+    s = pick(s, "search");
     expect(optionIds(s).filter((id) => id.startsWith("choose-card:"))).toEqual(
       [],
     );
@@ -872,6 +873,7 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel.", () => {
     installIce(s, "ice-wall", "iw-hq", "hq");
     stackRd(s, [["ice-wall", "iw-1"]]);
     s = corpTrashes(s, "trashed-1");
+    s = pick(s, "search");
     s = must(s, { type: "choose_option", optionId: "choose-card:iw-1" });
     // Behind 1 piece of ice on HQ, the install cost would be 1 credit.
     s = must(s, {
@@ -890,6 +892,7 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel.", () => {
       ["ice-wall", "iw-1"],
     ]);
     s = corpTrashes(s, "trashed-1");
+    s = pick(s, "search");
     const found = optionIds(s).filter((id) => id.startsWith("choose-card:"));
     expect(found).toContain("choose-card:iw-1");
     expect(found).not.toContain("choose-card:ht-1");
@@ -919,6 +922,7 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel.", () => {
     s = drive(s, (x) => !!paidAbility(x, "bc-1"));
     s = must(s, paidAbility(s, "bc-1")!);
     // Border Control (printed rez 4) finds Anemone (3), installed on HQ.
+    s = pick(s, "search");
     s = pick(s, "an-1");
     s = pick(s, "install-dest:hq");
     expect(s.cards["an-1"]!.rezzed).toBe(true);
@@ -933,6 +937,7 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel.", () => {
     s = toCorpTurn(s);
     const start = s.log.length;
     s = pick(s, "accept");
+    s = pick(s, "search");
     // Ob's search finds nothing (R&D holds no 0-cost card; CR 8.7.2e).
     if (optionIds(s).includes("choose-cards-done")) {
       s = pick(s, "choose-cards-done");
@@ -954,6 +959,7 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel.", () => {
     installRoot(s, "pad-campaign", "pad-1");
     stackRd(s, [["daily-quest", "dq-1"]]);
     s = corpTrashes(s, "pad-1");
+    s = pick(s, "search");
     s = pick(s, "dq-1");
     if (s.pendingChoice) s = pick(s, "new_remote");
     expect(s.cards["dq-1"]!.zone).toMatch(/^server:remote/);
@@ -974,6 +980,7 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel.", () => {
     s.timingKey = "corp.actionPaw";
     s = must(s, { type: "score_agenda", cardId: "azef-1" });
     if (s.pendingChoice) s = pick(s, "pad-1");
+    s = pick(s, "search");
     s = pick(s, "mdv-1");
     // The upgrade is hidden, so Azef's root is offered as "choose what to
     // trash there first"; the Corp trashes nothing (CR 8.5.6, 10.2.2a).
@@ -997,6 +1004,7 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel.", () => {
     s = must(s, { type: "play_event", cardId: "tl-1", serverId: "hq" });
     s.corp.credits = 10;
     s = corpTrashes(s, "pad-1");
+    s = pick(s, "search");
     s = pick(s, "iw-1");
     s = pick(s, "install-dest:rd");
     expect(s.cards["iw-1"]!.rezzed).toBe(true);
@@ -1034,6 +1042,7 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel.", () => {
     installIce(s, "funhouse", "fh-1", "rd");
     stackRd(s, [["archer", "ar-1"]]);
     s = corpTrashes(s, "fh-1");
+    s = pick(s, "search");
     s = pick(s, "ar-1");
     s = pick(s, "install-dest:hq");
     expect(s.cards["ar-1"]!.zone).toBe("server:hq:ice");
@@ -1053,6 +1062,7 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel.", () => {
     s = must(s, { type: "basic_run", serverId: "hq" });
     s = drive(s, (x) => !!x.pendingChoice);
     // Envelopment (printed rez 5) trashes itself and finds Border Control (4).
+    s = pick(s, "search");
     s = pick(s, "bc-1");
     s = pick(s, "install-dest:hq");
     expect(s.servers.hq.ice).toEqual(["bc-1"]);
@@ -1083,6 +1093,7 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel.", () => {
     s.runner.credits = 0;
     s.timingKey = "corp.actionPaw";
     s = must(s, paidAbility(s, "ab-1")!);
+    s = pick(s, "search");
     // Alexa (printed rez 1) looks for rez 0: Rashida is still in HQ, so
     // Ob's search can only find nothing (CR 8.7.2e).
     expect(optionIds(s)).toEqual(["choose-cards-done"]);
@@ -1108,6 +1119,7 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel.", () => {
     s = drive(s, (x) => optionIds(x).includes("trash-swap"));
     s = pick(s, "trash-swap");
     // Daruma (printed rez 1) finds Rashida Jaheem (0) for a new remote.
+    s = pick(s, "search");
     s = pick(s, "rj-1");
     s = pick(s, "new_remote");
     expect(s.cards["rj-1"]!.rezzed).toBe(true);
@@ -1129,6 +1141,7 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel.", () => {
     s.timingKey = "corp.actionPaw";
     s = must(s, { type: "score_agenda", cardId: "azef-1" });
     if (s.pendingChoice) s = pick(s, "pad-1");
+    s = pick(s, "search");
     s = pick(s, "ab-1");
     // Installing the asset there trashes Azef Protocol (CR 8.5.11).
     s = pick(s, "install-dest:remote-azef-1");
@@ -1151,6 +1164,7 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel.", () => {
     stackRd(s, [["paper-wall", "pw-1"]]);
     s.timingKey = "corp.actionPaw";
     s = must(s, paidAbility(s, "rc-1")!);
+    s = pick(s, "search");
     // Reconstruction Contract (printed rez 1) finds Paper Wall (0).
     s = pick(s, "pw-1");
     s = pick(s, "install-dest:hq");
@@ -1171,6 +1185,7 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel.", () => {
     s.timingKey = "corp.actionPaw";
     s = must(s, paidAbility(s, "ct-1")!);
     // Calibration Testing (printed rez 3) finds PAD Campaign (2).
+    s = pick(s, "search");
     s = pick(s, "pad-1");
     s = pick(s, ct);
     if (s.pendingChoice) s = pick(s, "pad-1");
@@ -1190,6 +1205,7 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel.", () => {
     s = drive(s, (x) => !!paidAbility(x, "rc-1"));
     s = must(s, paidAbility(s, "rc-1")!);
     // Reconstruction Contract (printed rez 1) finds Rashida Jaheem (0).
+    s = pick(s, "search");
     s = pick(s, "rj-1");
     expect(s.servers[rc]).toBeUndefined();
     expect(optionIds(s).some((id) => id.includes(rc))).toBe(false);
@@ -1233,6 +1249,7 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel.", () => {
     stackRd(s, [["spin-doctor", "sd-1"]]);
     s = corpTrashes(s, "mdv-1");
     const start = s.log.length;
+    s = pick(s, "search");
     s = pick(s, "sd-1");
     if (s.pendingChoice) s = pick(s, "new_remote");
     s = drive(s, atCorpAction);

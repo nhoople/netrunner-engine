@@ -1437,7 +1437,10 @@ describe("CR examples, chapter 9", () => {
     s.timingKey = "corp.startPaw";
     enterStep(s, "corp.turnBegins");
     autoWalk(s);
-    const trashed = must(s, { type: "choose_option", optionId: "trash-net" });
+    const trashed = must(
+      must(s, { type: "choose_option", optionId: "trash-net" }),
+      { type: "choose_option", optionId: "search" },
+    );
     // The Corp finds Nico Campaign; an asset with no other remote goes to
     // a new one, still asked while it is hidden (CR 10.2.2a). It is
     // rezzed ignoring credit costs.

@@ -3,7 +3,7 @@
  * full game to the fewest actions that still break it, and with `--write`
  * saves them as a fixture in tests/fixtures/shrunk-games/.
  *
- *   npm run shrink-game -- --format startup --seed 36 [--code NEGATIVE_CREDITS] [--steps 2000] [--minutes 10] [--write]
+ *   npm run shrink-game -- --format startup --seed 162 [--code NEGATIVE_CREDITS] [--steps 2000] [--minutes 10] [--write]
  *
  * It plays the seed's full game (up to `--steps`, default `FULL_GAME_STEPS`)
  * and cuts it down to its break with `--code`. Without `--code` it takes the

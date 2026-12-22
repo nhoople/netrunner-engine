@@ -425,13 +425,14 @@ describe("install and rez (CR 8.5.15, 8.5.13d)", () => {
   });
 
   it("Ob Superheavy Logistics: the Corp may fail to find (CR 8.7.2e)", () => {
-    const s = corpTurn();
+    let s = corpTurn();
     s.turn.lastTrashedRezzedPrintedRezCost = 2;
     const wall = put(s, "ice-wall", "wall", "corp:rd");
     setZone(s, "corp:rd", ["wall", ...s.corp.deck]);
     run(s, s.corp.identityId, "search_rd_install_rez_by_printed_rez_cost", {
       delta: -1 * (2 - (wall.rezCost ?? 0)),
     });
+    s = choose(s, "search");
     expect(optionIds(s)).toContain("choose-card:wall");
     const size = s.corp.deck.length;
     const t = choose(s, "choose-cards-done");

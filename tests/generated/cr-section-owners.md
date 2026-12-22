@@ -82,7 +82,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 3.8 | Hardware | reference | 3.8.5 → area 6 | 1 | 9 | 3 |
 | 3.9 | Programs | reference | 3.9.3 → area 6; 3.9.5 → area 11 | 60 | 227 | 48 |
 | 3.10 | Resources | reference |  | 0 | 0 | 0 |
-| 4.1 | General | reference |  | 59 | 167 | 64 |
+| 4.1 | General | reference |  | 64 | 171 | 66 |
 | 4.2 | Deck | area 13 |  | 2 | 15 | 6 |
 | 4.3 | Hand | area 4 | 4.3.6 → area 11 | 0 | 27 | 15 |
 | 4.4 | Discard Pile | area 1 |  | 67 | 136 | 38 |
@@ -118,14 +118,14 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.4 | Drawing Cards | area 13 |  | 51 | 36 | 14 |
 | 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 483 | 1552 | 220 |
 | 8.6 | Playing Events and Operations | area 11 |  | 105 | 111 | 32 |
-| 8.7 | Searching for Cards | area 13 |  | 233 | 481 | 65 |
+| 8.7 | Searching for Cards | area 13 |  | 246 | 529 | 66 |
 | 8.8 | Swapping Cards | area 3 |  | 98 | 178 | 35 |
 | 9.1 | General | fidelity |  | 146 | 139 | 55 |
 | 9.2 | Timing and Priority | fidelity |  | 202 | 365 | 116 |
-| 9.3 | Interpreting Card Text | fidelity |  | 94 | 151 | 53 |
+| 9.3 | Interpreting Card Text | fidelity |  | 95 | 154 | 54 |
 | 9.4 | Static Abilities | standardization |  | 8 | 16 | 5 |
 | 9.5 | Paid Abilities | area 11 |  | 136 | 57 | 26 |
-| 9.6 | Conditional Abilities | fidelity |  | 272 | 363 | 94 |
+| 9.6 | Conditional Abilities | fidelity |  | 278 | 379 | 96 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 1 | 1 |
 | 9.8 | Subroutines | area 11 |  | 45 | 33 | 10 |
 | 9.9 | Interrupts and Replacement Effects | fidelity |  | 219 | 213 | 49 |
@@ -133,7 +133,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 67 | 23 |
 | 9.12 | Other Rules and Terminology | standardization |  | 186 | 510 | 105 |
 | 10.1 | General | reference |  | 25 | 36 | 17 |
-| 10.2 | Information | area 4 |  | 421 | 1546 | 262 |
+| 10.2 | Information | area 4 |  | 424 | 1565 | 264 |
 | 10.3 | Checkpoints | fidelity |  | 268 | 288 | 69 |
 | 10.4 | Damage | area 9 |  | 48 | 81 | 35 |
 | 10.5 | Tags | area 15 |  | 20 | 5 | 4 |

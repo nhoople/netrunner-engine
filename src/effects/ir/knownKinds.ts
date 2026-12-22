@@ -1141,7 +1141,6 @@ export const KNOWN_PRIMITIVE_KINDS = new Set([
   "play_run_event_from_stack",
   "play_heap_event_ignore_cost",
   "search_stack_take_to_grip",
-  "take_runner_deck_card_to_grip",
   "draw_from_stack_bottom",
   "break_all_but_n_subroutines_on_encounter",
   "may_pay_reveal_top",

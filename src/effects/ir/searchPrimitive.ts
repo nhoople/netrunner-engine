@@ -81,6 +81,10 @@ export type SearchPrimitive =
   | {
       kind: "search_rd_install_rez_by_printed_rez_cost";
       delta: number;
+      /** The player answered whether to search ("you may"; CR 9.6.9c). */
+      chosen?: boolean;
+      /** The player chose not to search. */
+      declined?: boolean;
       /** Set by the engine: the card the Corp found. */
       cardIds?: string[];
     }
@@ -118,7 +122,15 @@ export type SearchPrimitive =
       reveal?: boolean;
       cardIds?: string[];
     }
-  | { kind: "may_search_rd_install_rez_ignore_costs" }
+  | {
+      kind: "may_search_rd_install_rez_ignore_costs";
+      /** The player answered whether to search ("you may"; CR 9.6.9c). */
+      chosen?: boolean;
+      /** The player chose not to search. */
+      declined?: boolean;
+      /** The search is complete: the card found, or none (CR 8.7.2e). */
+      cardIds?: string[];
+    }
   | { kind: "search_rd_pick_install_rez_ignore_costs"; cardId: string }
   /** Embedded Reporting: search R&D for operation, shuffle, put on top. */
   | {
@@ -127,7 +139,11 @@ export type SearchPrimitive =
       cardIds?: string[];
     }
   /** Off the Books: search R&D, reveal, then install or HQ. */
-  | { kind: "search_rd_reveal_may_install_ignore_costs_else_hq" }
+  | {
+      kind: "search_rd_reveal_may_install_ignore_costs_else_hq";
+      /** The search is complete: the card found (CR 8.7.2d). */
+      cardIds?: string[];
+    }
   /** Leaf: reveal R&D pick then install or leave in HQ. */
   | { kind: "search_rd_reveal_pick_install_or_hq"; cardId: string }
   /**
@@ -149,6 +165,10 @@ export type SearchPrimitive =
   | {
       kind: "may_search_rd_non_agenda_any_subtype_to_hq";
       subtypes: string[];
+      /** The player answered whether to search ("you may"; CR 9.6.9c). */
+      chosen?: boolean;
+      /** The player chose not to search. */
+      declined?: boolean;
       /** The search is complete: the card found, or none (CR 8.7.2e). */
       cardIds?: string[];
     }
@@ -240,7 +260,16 @@ export type SearchPrimitive =
       /** The search is complete: the card found (CR 8.7.2d). */
       cardIds?: string[];
     }
-  | { kind: "search_stack_take_to_grip"; max?: number }
+  | {
+      kind: "search_stack_take_to_grip";
+      max?: number;
+      /** The player answered whether to search ("you may"; CR 9.6.9c). */
+      chosen?: boolean;
+      /** The player chose not to search. */
+      declined?: boolean;
+      /** The search is complete: the card found (CR 8.7.2d). */
+      cardIds?: string[];
+    }
   /**
    * Asmund: search stack for up to `max` virus or weapon cards with different
    * titles; host them faceup on source (not installed); shuffle.

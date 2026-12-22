@@ -397,7 +397,7 @@ export function chooseCards(args: {
   candidates: string[];
   count: number;
   upTo?: boolean;
-  /** With `upTo`: the fewest picks the player may stop at. */
+  /** With `upTo` or `search`: the fewest picks the player may stop at. */
   min?: number;
   purpose: Purpose;
   resume?: Primitive;

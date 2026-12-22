@@ -418,6 +418,17 @@
         "cardDefFlags": 603
       },
       "reason": "shrink"
+    },
+    {
+      "date": "2026-12-22",
+      "engine": "v1.148.60",
+      "cards": "v1.148.9",
+      "counts": {
+        "knownPrimitiveKinds": 1418,
+        "oneCardKinds": 729,
+        "cardDefFlags": 603
+      },
+      "reason": "shrink"
     }
   ]
 }

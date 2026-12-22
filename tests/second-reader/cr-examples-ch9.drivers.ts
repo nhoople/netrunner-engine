@@ -494,7 +494,7 @@ export const drivers: Record<string, Driver> = {
     const [reaper] = b.remote("reaper-function", true);
     const [nico] = b.rd("nico-campaign");
     b.grip("sure-gamble", "sure-gamble", "sure-gamble");
-    const s = corpTurnBegins(b.s, ["trash-net", "accept", nico!, "new"]);
+    const s = corpTurnBegins(b.s, ["trash-net", "search", nico!, "new"]);
     debug("ob:", reaper, what(s));
     r.snap("turn-begins", s);
   },
