@@ -9,6 +9,7 @@
 import { execFileSync } from "node:child_process";
 import {
   copyFileSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -23,6 +24,7 @@ import {
   checkPush,
   defaultSteps,
   exemption,
+  recordDir,
   runGate,
   verdict,
   worktreeTree,
@@ -290,6 +292,39 @@ describe("the push gate", () => {
     expect(git(dir, "status", "--porcelain")).toBe("");
   });
 
+  it.each([
+    ["the file", "vendor/cr-data/nodes.json", "nodes.json"],
+    ["its folder", "vendor/cr-data", "."],
+    ["the folder above", "vendor", ".."],
+  ])(
+    "does not start when a fetch would write through a link: %s",
+    (_, link, to) => {
+      const dir = repo();
+      const other = mkdtempSync(join(tmpdir(), "push-gate-other-"));
+      repos.push(other);
+      write(other, "vendor/cr-data/nodes.json", "theirs");
+      mkdirSync(dirname(join(dir, link)), { recursive: true });
+      symlinkSync(join(other, "vendor/cr-data", to), join(dir, link));
+      const fetch: GateStep = {
+        name: "prepare-data",
+        cmd: node(
+          "require('fs').writeFileSync('vendor/cr-data/nodes.json', 'ours')",
+        ),
+        fills: ["vendor/cards-data", "vendor/cr-data"],
+      };
+      const run = () => runGate({ cwd: dir, steps: [fetch], ...quiet });
+      expect(run).toThrow(`not started, nothing recorded. ${link} links`);
+      expect(
+        readFileSync(join(other, "vendor/cr-data/nodes.json"), "utf8"),
+      ).toBe("theirs");
+      expect(existsSync(recordDir(dir))).toBe(false);
+      // With the link gone and a real folder there, it runs.
+      rmSync(join(dir, link));
+      mkdirSync(join(dir, "vendor/cr-data"), { recursive: true });
+      expect(run().steps).toMatchObject([{ status: "pass" }]);
+    },
+  );
+
   it("needs no run for a commit that changes only Markdown outside tests/ that no test reads, or only the release version", () => {
     const dir = repo();
     git(dir, "checkout", "--quiet", "-b", "docs", "origin/master");
@@ -350,6 +385,7 @@ describe("the push gate", () => {
       "knip",
     ]);
     expect(steps[0]!.restore).toEqual(["vendor/cr-data/PIN.json"]);
+    expect(steps[0]!.fills).toEqual(["vendor/cards-data", "vendor/cr-data"]);
     const suite = steps.find((s) => s.name === "suite")!;
     expect(suite.cmd).toEqual(["npx", "vitest", "run"]);
     expect(suite.env).toEqual({ ABILITY_FIRE_OUT: "/tmp/out" });

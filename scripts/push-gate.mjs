@@ -11,7 +11,9 @@
  *
  * 1. `npm run prepare-data`, so vendor/ matches the pins of this tree. It
  *    stamps the time it fetched in vendor/cr-data/PIN.json, a tracked file:
- *    the gate puts that file back as it was.
+ *    the gate puts that file back as it was. The gate does not start when
+ *    vendor/ holds a link: the fetch would write through it into the
+ *    checkout it points to.
  * 2. Rewrites the generated tables the suite checks, where they are stale:
  *    CR section owners, CR example coverage, CR subrule coverage (its
  *    baseline only shrinks or regroups) and the mutation nights.
@@ -43,9 +45,11 @@ import {
   closeSync,
   copyFileSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   openSync,
+  readdirSync,
   readFileSync,
   rmSync,
   statSync,
@@ -124,6 +128,7 @@ export function defaultSteps(out) {
       name: "prepare-data",
       cmd: ["npm", "run", "prepare-data"],
       restore: ["vendor/cr-data/PIN.json"],
+      fills: ["vendor/cards-data", "vendor/cr-data"],
     },
     {
       name: "generated tables",
@@ -183,11 +188,35 @@ function changedBetween(cwd, from, to) {
     .filter(Boolean);
 }
 
+const isLink = (path) =>
+  lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink() ?? false;
+
+/** The links at, above or directly in `folder`, as paths from `cwd`. */
+function linksOn(cwd, folder) {
+  const parts = folder.split("/");
+  for (let i = 1; i <= parts.length; i++) {
+    const path = parts.slice(0, i).join("/");
+    if (isLink(join(cwd, path))) return [path];
+  }
+  if (!existsSync(join(cwd, folder))) return [];
+  return readdirSync(join(cwd, folder))
+    .map((name) => `${folder}/${name}`)
+    .filter((path) => isLink(join(cwd, path)));
+}
+
 /**
  * Runs the steps in `cwd` and records the result. A step whose `after` step
- * failed is skipped. Returns the record.
+ * failed is skipped. Returns the record. Throws before the first step when a
+ * folder a step fills is a link or holds one.
  */
 export function runGate({ cwd, steps, log = (line) => console.log(line) }) {
+  const links = new Set(
+    steps.flatMap((step) => step.fills ?? []).flatMap((f) => linksOn(cwd, f)),
+  );
+  if (links.size > 0)
+    throw new Error(
+      `not started, nothing recorded. ${[...links].join(", ")} links to files elsewhere, and the gate's data fetch would overwrite them. Remove only the link (rm, with no slash at the end), then run the gate again: it fetches this worktree's own copy.`,
+    );
   const dir = recordDir(cwd);
   mkdirSync(dir, { recursive: true });
   const commit = git(cwd, ["rev-parse", "HEAD"]);
@@ -423,6 +452,11 @@ if (resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) {
     const { code, text } = verdict(record);
     console.log(text);
     process.exitCode = code;
+  } catch (error) {
+    console.error(
+      `Push gate: ${error instanceof Error ? error.message : error}`,
+    );
+    process.exitCode = 1;
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
