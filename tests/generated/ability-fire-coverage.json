@@ -990,7 +990,7 @@
     "hoshiko-shiro-untold-protagonist#3": 3,
     "hostage#1": 7,
     "hostile-infrastructure#1": 30,
-    "hostile-takeover#0": 131,
+    "hostile-takeover#0": 132,
     "houdini#2": 2,
     "hourglass#0": 5,
     "hourglass#1": 5,
@@ -1170,7 +1170,7 @@
     "lockdown#0": 3,
     "logic-bomb#0": 5,
     "logjam#2": 3,
-    "logos#3": 7,
+    "logos#3": 8,
     "loki#1": 12,
     "loki#2": 7,
     "london-library#2": 8,
@@ -1361,8 +1361,8 @@
     "ob-superheavy-logistics-extract-export-excel#0": 55,
     "observe-and-destroy#1": 9,
     "oduduwa#1": 2,
-    "off-the-books#0": 12,
-    "off-the-books#1": 12,
+    "off-the-books#0": 13,
+    "off-the-books#1": 13,
     "officer-frank#1": 1,
     "offworld-office#0": 4,
     "omar-keung-conspiracy-theorist#1": 8,
@@ -12168,7 +12168,7 @@
         "ability": "hostile-takeover#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 131,
+        "tests": 132,
         "sweeps": 1
       }
     ],
@@ -14275,7 +14275,7 @@
         "ability": "logos#3",
         "class": "conditional",
         "area": "area 13",
-        "tests": 7,
+        "tests": 8,
         "sweeps": 1
       }
     ],
@@ -16674,14 +16674,14 @@
         "ability": "off-the-books#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 12,
+        "tests": 13,
         "sweeps": 1
       },
       {
         "ability": "off-the-books#1",
         "class": "conditional",
         "area": "area 12",
-        "tests": 12,
+        "tests": 13,
         "sweeps": 1
       }
     ],
