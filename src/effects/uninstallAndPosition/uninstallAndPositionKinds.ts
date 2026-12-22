@@ -643,8 +643,9 @@ export function applyUninstallAndPositionKinds(
         if (!iceId) continue;
         const ice = state.cards[iceId];
         if (!ice) continue;
-        // An unrezzed ice is named by where it is (CR 4.6.9a, 10.2.2a);
-        // that name already says which server it protects.
+        // An unrezzed ice is named by where it is (CR 4.6.9a), and that
+        // name already says which server it protects. A face the Runner may
+        // not see stays hidden information (CR 10.2.2a).
         const named = openCardName(state, iceId, "runner");
         options.push({
           id: `slip:${iceId}`,

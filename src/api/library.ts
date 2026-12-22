@@ -573,10 +573,11 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
           id,
           title: face.title,
           rezzed: card.rezzed,
-          // A rezzed ice's strength is open, and it is the current value,
-          // with every continuous modifier applied (CR 10.2.3a; Seidr
-          // Adaptive Barrier, IT Department, Wraparound). An unrezzed
-          // ice's face shows only to the Corp, at its printed strength.
+          // A rezzed ice shows its current strength, with every continuous
+          // modifier applied (Seidr Adaptive Barrier, IT Department,
+          // Wraparound). Both seats may see that value: it is open
+          // information (CR 10.2.3a). An unrezzed ice's face shows only to
+          // the Corp, at its printed strength.
           strength:
             face.title === null
               ? null

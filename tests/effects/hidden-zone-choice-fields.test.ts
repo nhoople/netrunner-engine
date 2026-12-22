@@ -105,8 +105,8 @@ describe("Lakshmi Smartfabrics' choice (CR 10.2.2a, 10.2.2b)", () => {
     putCard(s, "project-atlas", "corp:hq", { id: "atlas-1" });
     putCard(s, "priority-requisition", "corp:hq", { id: "prio-1" });
     putCard(s, "hedge-fund", "corp:hq", { id: "hf-1" });
-    // No printed agenda is worth 0 points; one set to 0 is not offered.
-    putCard(s, "project-atlas", "corp:hq", { id: "atlas-0" }).agendaPoints = 0;
+    // Domestic Sleepers is printed at 0 points, so it is not offered.
+    putCard(s, "domestic-sleepers", "corp:hq", { id: "ds-1" });
     runKind(s, "lak-1", "cannot_steal_copies_of_revealed_agenda");
     expect(options(s)).toEqual([
       { id: "lakshmi:atlas-1", label: "Reveal Project Atlas (2 pts)" },
