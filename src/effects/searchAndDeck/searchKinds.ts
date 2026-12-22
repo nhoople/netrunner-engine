@@ -1409,17 +1409,20 @@ export function applySearchKinds(
           action,
         );
       }
-      // The Corp may find only a card it can install (CR 8.7.2b). A search:
-      // asked even when no card matches, with what is on offer and how much
-      // hidden from the Runner (CR 8.7.2e, 10.2.2b).
+      // The Corp may find only a card it can install (CR 8.7.2b), and names
+      // no other criteria, so it must find one if R&D holds one (CR 8.7.2d).
+      // Asked even when none does, with what is on offer and how much hidden
+      // from the Runner (CR 10.2.2b).
       if (!action.cardIds) {
+        const installable = state.corp.deck.filter((id) =>
+          corpCanInstallByAbility(state, id, EMINENT_DOMAIN_INSTALL),
+        );
         return evalEffect(
           ctx,
           chooseCards({
             chooser: "corp",
-            candidates: state.corp.deck.filter((id) =>
-              corpCanInstallByAbility(state, id, EMINENT_DOMAIN_INSTALL),
-            ),
+            candidates: installable,
+            min: installable.length > 0 ? 1 : 0,
             count: 1,
             search: true,
             purpose: "resume",
@@ -1441,8 +1444,8 @@ export function applySearchKinds(
       // revealed by the install-and-rez rule (CR 8.5.13d).
       const cardId = action.cardId;
       if (!state.cards[cardId] || !state.corp.deck.includes(cardId)) {
-        // The Corp searched and found nothing; R&D is shuffled
-        // (CR 8.7.2e, 8.7.3).
+        // R&D held no card the Corp can install; it is still shuffled
+        // (CR 8.7.2b, 8.7.3).
         log(state, `Search R&D — the Corp finds nothing.`);
         shuffleCorpRdAfterSearch(state);
         return { ok: true };

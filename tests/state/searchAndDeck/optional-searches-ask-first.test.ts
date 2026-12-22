@@ -266,6 +266,22 @@ describe("Eminent Domain asks whether to search R&D before showing any of it (CR
     expectShuffled(deckOf(s, "corp"), without(before, SPECIAL));
   });
 
+  it("once it searches, the Corp must take a card while R&D holds one it can install: no option finds nothing (CR 8.7.2b, 8.7.2d)", () => {
+    const one = answer(scored(rdWith("pad-campaign")), "search");
+    expect(offered(one, "corp")).toEqual({ cards: [SPECIAL], other: [] });
+    const two = answer(
+      scored(["ice-wall", ...rdWith("pad-campaign")]),
+      "search",
+    );
+    expect(offered(two, "corp").cards).toHaveLength(2);
+    expect(offered(two, "corp").other).toEqual([]);
+    expectSameForOthers(
+      one,
+      answer(scored(rdWith("hedge-fund")), "search"),
+      "corp",
+    );
+  });
+
   it("the Runner and a spectator see the same question and the same search whether or not R&D holds a card to install (CR 10.2.2b)", () => {
     const a = scored(rdWith("pad-campaign"));
     const b = scored(rdWith("hedge-fund"));
@@ -273,13 +289,15 @@ describe("Eminent Domain asks whether to search R&D before showing any of it (CR
     expectSameForOthers(answer(a, "search"), answer(b, "search"), "corp");
   });
 
-  it("a search that can find no card to install still shuffles R&D (CR 8.7.3)", () => {
-    const s = scored(rdWith("hedge-fund"));
-    const before = deckOf(s, "corp");
-    expectShuffled(
-      deckOf(findNothing(answer(s, "search"), "corp"), "corp"),
-      before,
-    );
+  it("with no card in R&D it can install, the search finds nothing, installs nothing and still shuffles R&D (CR 8.7.2b, 8.7.3)", () => {
+    const s0 = scored(rdWith("hedge-fund"));
+    const before = deckOf(s0, "corp");
+    const search = answer(s0, "search");
+    expect(offered(search, "corp").cards).toEqual([]);
+    const s = findNothing(search, "corp");
+    expect(s.pendingChoice).toBeNull();
+    expect(s.servers).toEqual(s0.servers);
+    expectShuffled(deckOf(s, "corp"), before);
   });
 });
 

@@ -28,8 +28,8 @@ export type ChoosePrimitive =
       count: number;
       upTo?: boolean;
       /**
-       * With `upTo`: the fewest picks the player may stop at ("Done" is
-       * offered only from then on).
+       * With `upTo` or `search`: the fewest picks the player may stop at
+       * ("Done" is offered only from then on).
        */
       min?: number;
       picked: string[];
