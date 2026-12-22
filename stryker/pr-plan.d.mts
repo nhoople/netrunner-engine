@@ -37,3 +37,6 @@ export declare function runAgainInFull(
   status: number,
   byStatus: Record<string, number> | null,
 ): boolean;
+export declare function untriedStatic<
+  M extends { status: string; static?: boolean },
+>(report: { files: Record<string, { mutants: M[] }> }): M[];

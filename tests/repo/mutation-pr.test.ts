@@ -5,14 +5,16 @@
  */
 import { spawnSync } from "node:child_process";
 import {
+  chmodSync,
   cpSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { delimiter, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { MARKER, prList } from "../../scripts/mutation-pr-list.js";
 import {
@@ -22,6 +24,7 @@ import {
   reportCoverage,
   reusable,
   runAgainInFull,
+  untriedStatic,
   withMutants,
   type CoverageMap,
 } from "../../stryker/pr-plan.mjs";
@@ -159,18 +162,18 @@ describe("the coverage map", () => {
         mutants: [{ coveredBy: ["1"] }, { coveredBy: ["3"] }],
       },
       "src/b.ts": {
-        // A static mutant is run by every test, so it says nothing of which
-        // tests cover the file.
+        // A shard runs a static mutant with the tests that cover it on their
+        // own, so the map must hold them.
         mutants: [{ static: true, coveredBy: ["1", "2"] }, { coveredBy: [] }],
       },
     },
   };
 
-  it("lists each file's covering test files, leaving out static mutants", () => {
+  it("lists each file's covering test files, a static mutant's own covering tests included", () => {
     expect(reportCoverage(report)).toEqual(
       new Map([
         ["src/a.ts", new Set(["tests/one.test.ts", "tests/two.test.ts"])],
-        ["src/b.ts", new Set()],
+        ["src/b.ts", new Set(["tests/one.test.ts", "tests/two.test.ts"])],
       ]),
     );
   });
@@ -192,7 +195,10 @@ describe("the coverage map", () => {
           commit: "new",
           tests: ["tests/one.test.ts", "tests/two.test.ts"],
         },
-        "src/b.ts": { commit: "new", tests: [] },
+        "src/b.ts": {
+          commit: "new",
+          tests: ["tests/one.test.ts", "tests/two.test.ts"],
+        },
         "src/z.ts": { commit: "old", tests: ["tests/z.test.ts"] },
       },
     });
@@ -338,6 +344,162 @@ describe("running a narrowed or reused shard again in full", () => {
   });
 });
 
+describe("static mutants, which run when a module loads", () => {
+  const config = (env: Record<string, string>) => {
+    const run = spawnSync(
+      process.execPath,
+      [
+        "--input-type=module",
+        "-e",
+        'const c = (await import("./stryker/pr.config.mjs")).default; console.log(JSON.stringify(c));',
+      ],
+      { env: { ...process.env, ...env }, encoding: "utf8" },
+    );
+    expect(run.status, run.stderr).toBe(0);
+    return JSON.parse(run.stdout) as {
+      ignoreStatic: boolean;
+      timeoutFactor: number;
+      force: boolean;
+    };
+  };
+
+  it("run only their covering tests, and against every test in the second run alone", () => {
+    expect(config({ MUTATION_STATIC: "", MUTATION_REUSE: "" })).toMatchObject({
+      ignoreStatic: true,
+      timeoutFactor: 1.5,
+      force: true,
+    });
+    expect(config({ MUTATION_STATIC: "1", MUTATION_REUSE: "1" })).toMatchObject(
+      { ignoreStatic: false, timeoutFactor: 4, force: false },
+    );
+  });
+
+  it("are untried when Stryker ignored them, unlike a mutant turned off where it sits", () => {
+    const ignored = { status: "Ignored", static: true };
+    expect(
+      untriedStatic({
+        files: {
+          "src/a.ts": {
+            mutants: [
+              ignored,
+              { status: "Ignored", static: false },
+              { status: "Ignored" },
+              { status: "Killed", static: true },
+            ],
+          },
+          "src/b.ts": { mutants: [ignored] },
+        },
+      }),
+    ).toEqual([ignored, ignored]);
+  });
+
+  /**
+   * Runs pr-run.mjs with a stand-in for Stryker, which writes each run's
+   * mutants in turn (none: no report) and logs the settings it was given.
+   */
+  const shardRun = (
+    runs: { status: number; mutants?: object[] }[],
+    tests: Record<string, string> = {},
+  ) => {
+    const root = mkdtempSync(join(tmpdir(), "mutation-static-"));
+    const reports = join(root, "reports/mutation");
+    for (const d of [reports, join(root, "bin"), join(root, "src/effects")])
+      mkdirSync(d, { recursive: true });
+    // pr-run.mjs asks for the mutants of the repo's own file of that name.
+    writeFileSync(join(root, "src/effects/eval.ts"), "");
+    writeFileSync(
+      join(reports, "pr-scope.json"),
+      JSON.stringify({ mutate: ["src/effects/eval.ts"] }),
+    );
+    writeFileSync(join(root, "runs.json"), JSON.stringify(runs));
+    const npx = join(root, "bin/npx");
+    writeFileSync(
+      npx,
+      `#!${process.execPath}
+const { appendFileSync, existsSync, readFileSync, writeFileSync } = require("node:fs");
+const log = existsSync("log") ? readFileSync("log", "utf8").split("\\n").length - 1 : 0;
+const { MUTATION_STATIC, MUTATION_REUSE, MUTATION_TESTS } = process.env;
+appendFileSync("log", JSON.stringify({ static: MUTATION_STATIC, reuse: MUTATION_REUSE, narrowed: Boolean(MUTATION_TESTS), kept: existsSync("reports/mutation/pr-incremental.json") }) + "\\n");
+const run = JSON.parse(readFileSync("runs.json", "utf8"))[log];
+if (run.mutants) {
+  writeFileSync("reports/mutation/pr.json", JSON.stringify({ files: { "src/effects/eval.ts": { mutants: run.mutants } } }));
+  writeFileSync("reports/mutation/pr-incremental.json", "{}");
+}
+process.exit(run.status);
+`,
+    );
+    chmodSync(npx, 0o755);
+    const run = spawnSync(process.execPath, [resolve("stryker/pr-run.mjs")], {
+      cwd: root,
+      env: {
+        ...process.env,
+        PATH: `${join(root, "bin")}${delimiter}${process.env.PATH}`,
+        MUTATION_SHARD: "1/1",
+        GITHUB_STEP_SUMMARY: "",
+        GITHUB_OUTPUT: "",
+        COVERAGE_MAP: "",
+        REUSE_FROM: "",
+        ...tests,
+      },
+      encoding: "utf8",
+    });
+    const log = join(root, "log");
+    expect(
+      existsSync(join(reports, "pr-result.json")),
+      run.stdout + run.stderr,
+    ).toBe(true);
+    return {
+      status: run.status,
+      out: run.stdout + run.stderr,
+      runs: existsSync(log)
+        ? readFileSync(log, "utf8")
+            .trim()
+            .split("\n")
+            .map((line) => JSON.parse(line) as object)
+        : [],
+      result: JSON.parse(
+        readFileSync(join(reports, "pr-result.json"), "utf8"),
+      ) as { status: number; counts: object },
+    };
+  };
+  const killed = { status: "Killed", static: true, coveredBy: ["1"] };
+  const untried = { status: "Ignored", static: true, coveredBy: [] };
+  const first = { narrowed: false, kept: false };
+  const second = { static: "1", reuse: "1", narrowed: false, kept: true };
+
+  it("run once when tests cover each of them", () => {
+    const run = shardRun([{ status: 0, mutants: [killed] }]);
+    expect(run.status, run.out).toBe(0);
+    expect(run.runs).toEqual([first]);
+  });
+
+  it("run again against every test, keeping the first run's results, when no test covers one", () => {
+    const run = shardRun([
+      { status: 0, mutants: [killed, untried] },
+      {
+        status: 1,
+        mutants: [killed, { ...untried, status: "Survived" }],
+      },
+    ]);
+    expect(run.runs).toEqual([first, second]);
+    expect(run.status, run.out).toBe(1);
+    expect(run.result).toMatchObject({
+      status: 1,
+      counts: { Killed: 1, Survived: 1 },
+    });
+  });
+
+  it("fail the shard when one is still untried, whatever Stryker says", () => {
+    const run = shardRun([
+      { status: 0, mutants: [killed, untried] },
+      { status: 0, mutants: [killed, untried] },
+    ]);
+    expect(run.runs).toEqual([first, second]);
+    expect(run.status, run.out).toBe(1);
+    expect(run.out).toContain("1 static mutant(s) are still untried.");
+  });
+});
+
 describe("the list of every shard's open mutants", () => {
   const mutant = (
     status: string,
@@ -420,6 +582,22 @@ describe("the list of every shard's open mutants", () => {
     expect(list).toContain("- line 12: EqualityOperator survived");
     expect(list).toContain("- line 40: StringLiteral (no test runs it)");
     expect(list).not.toContain("/home/runner");
+  });
+
+  it("names a static mutant the shard stopped before trying", () => {
+    const root = mkdtempSync(join(tmpdir(), "mutation-list-"));
+    shardDir(root, 1, null, {
+      "src/a.ts": {
+        mutants: [
+          { ...mutant("Ignored", 7), static: true },
+          mutant("Ignored", 8),
+        ],
+      },
+    });
+    const list = prList({ dir: root, shards: 1 });
+    expect(list).toContain("**1 open mutant(s): 0 survived, 1 no test runs.**");
+    expect(list).toContain("- line 7: StringLiteral (no test runs it)");
+    expect(list).not.toContain("line 8");
   });
 
   it("says when nothing is open, and when no shard reported at all", () => {

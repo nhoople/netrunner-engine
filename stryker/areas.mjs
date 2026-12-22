@@ -255,8 +255,22 @@ export const sourceScanTests = new Set([
 ]);
 
 /**
+ * Tests outside tests/repo/ that never load the engine: they check scripts
+ * and generated lists. They cover no mutant, and one that starts other
+ * programs fails when the runner is busy, which Stryker counts as a kill: in
+ * CI run 50935780770, 15 of one shard's 27 kills came from refresh-pr alone.
+ * tests/repo/mutation-areas.test.ts fails for one not listed here.
+ */
+export const noEngineTests = new Set([
+  "tests/jnet-scenarios/jnet-manifest.test.ts",
+  "tests/playout/refresh-pr.test.ts",
+  "tests/rulings/tricky-cards.test.ts",
+]);
+
+/**
  * Whether Stryker leaves out a test file (relative to the repo root): the
- * tests that read src/ as text (sourceScanTests), the repository checks
+ * tests that read src/ as text (sourceScanTests), those that never load the
+ * engine (noEngineTests), the repository checks
  * (they read files, such as src/ sizes, that Stryker's instrumented sandbox
  * changes), the ability fire tests (they check the whole suite's fire
  * records, CR audit tool 1.18, and kill no mutant),
@@ -265,6 +279,7 @@ export const sourceScanTests = new Set([
 export function strykerSkipsTest(rel) {
   return (
     sourceScanTests.has(rel) ||
+    noEngineTests.has(rel) ||
     rel.startsWith("tests/repo/") ||
     rel.startsWith("tests/ability-fire/") ||
     rel.startsWith("tests/jnet/")

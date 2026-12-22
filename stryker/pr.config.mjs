@@ -10,6 +10,12 @@
  * request's last results (reports/mutation/pr-incremental.json). Never run
  * it locally: CI's `mutation` job does.
  *
+ * Stryker runs every test against a static mutant (code that runs when a
+ * module loads), even one that tests also cover on their own. ignoreStatic
+ * gives such a mutant its covering tests only, as the nightly run does, and
+ * leaves the rest Ignored; pr-run.mjs then runs again with MUTATION_STATIC=1,
+ * which tests those, and only those, against every test.
+ *
  * Any mutant that survives, or that no test runs, fails the run. A mutant
  * that cannot change behaviour (an equivalent mutant) is turned off where it
  * sits, with the reason: `// Stryker disable next-line <mutator>: <why>`.
@@ -26,6 +32,8 @@ const scope = existsSync(scopeFile)
   ? JSON.parse(readFileSync(scopeFile, "utf8"))
   : { mutate: [`${scopePath} is missing`] };
 
+const everyStatic = process.env.MUTATION_STATIC === "1";
+
 export default {
   ...strykerConfig("pr", scope.mutate),
   // A change that only touches comments or types has no mutants.
@@ -39,4 +47,9 @@ export default {
   incremental: true,
   incrementalFile: "reports/mutation/pr-incremental.json",
   force: process.env.MUTATION_REUSE !== "1",
+  ignoreStatic: !everyStatic,
+  // Stryker's default is 1.5 times the first run's time, which it takes with
+  // one process. Four at once are slower: in CI run 50935780770 mutants that
+  // survive the whole suite hit that limit, and a timeout counts as caught.
+  timeoutFactor: everyStatic ? 4 : 1.5,
 };

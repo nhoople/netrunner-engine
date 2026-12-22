@@ -3,9 +3,16 @@
  * (`npm run mutate:<area>`); this keeps the per-area scope from going stale
  * as files move.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { areas, sourceScanTests, testFilesFor } from "../../stryker/areas.mjs";
+import {
+  areas,
+  noEngineTests,
+  prTestFiles,
+  sourceScanTests,
+  testFilesFor,
+} from "../../stryker/areas.mjs";
 
 type Area = { mutate: string[] };
 const areaMap = areas as Record<string, Area>;
@@ -34,4 +41,35 @@ describe("mutation areas", () => {
       );
     });
   }
+});
+
+/** Whether a file is in src/ or imports, at any depth, one that is. */
+function loadsEngine(file: string, seen = new Set<string>()): boolean {
+  if (file.startsWith("src/")) return true;
+  if (seen.has(file) || !/\.m?[jt]s$/.test(file)) return false;
+  seen.add(file);
+  const imports = readFileSync(file, "utf8").matchAll(
+    /(?:from|import)\s*\(?\s*["'](\.[^"']+)["']/g,
+  );
+  return [...imports].some(([, path]) => {
+    const at = join(dirname(file), path!);
+    const found = [
+      at.replace(/\.js$/, ".ts"),
+      at.replace(/\.mjs$/, ".mts"),
+      at,
+    ].find((f) => existsSync(f) && statSync(f).isFile());
+    return found !== undefined && loadsEngine(found, seen);
+  });
+}
+
+describe("the tests a mutation run uses", () => {
+  it("each load the engine: one that does not goes in noEngineTests", () => {
+    expect(prTestFiles().filter((f) => !loadsEngine(f))).toEqual([]);
+  });
+
+  it("leave out only tests that exist and do not load it", () => {
+    expect(
+      [...noEngineTests].filter((f) => !existsSync(f) || loadsEngine(f)),
+    ).toEqual([]);
+  });
 });

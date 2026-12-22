@@ -21,6 +21,12 @@
  *   results for mutants whose code and tests did not change. The same rule
  *   as above runs it again in full on anything but a pass.
  *
+ * A static mutant (code that runs when a module loads) runs only the tests
+ * that cover it on their own. When the shard has some that none covers, a
+ * second Stryker run tests those against every test and keeps the first
+ * run's results for the rest, so the last report holds them all. One still
+ * untried after that fails the shard.
+ *
  * MUTATION_TESTS_MODE=all or MUTATION_REUSE_MODE=off turns either off, so a
  * run by hand can compare them with a full run on the same commit.
  *
@@ -44,6 +50,7 @@ import {
   prTests,
   reusable,
   runAgainInFull,
+  untriedStatic,
   withMutants,
 } from "./pr-plan.mjs";
 
@@ -160,10 +167,11 @@ else {
   );
 }
 
-function stryker(narrowed) {
+function stryker(narrowed, everyStatic = false) {
   const env = { ...process.env, MUTATION_SCOPE_FILE: `${dir}/pr-shard.json` };
   delete env.MUTATION_TESTS;
   delete env.MUTATION_REUSE;
+  delete env.MUTATION_STATIC;
   if (narrowed && tests) {
     writeFileSync(
       `${dir}/pr-tests.json`,
@@ -173,7 +181,12 @@ function stryker(narrowed) {
     // has no copy of reports/.
     env.MUTATION_TESTS = resolve(dir, "pr-tests.json");
   }
-  if (narrowed && reuse) env.MUTATION_REUSE = "1";
+  if (everyStatic) {
+    // Reuses the results of the run just done: Stryker never reuses an
+    // Ignored one, so it tests only those.
+    env.MUTATION_STATIC = "1";
+    env.MUTATION_REUSE = "1";
+  } else if (narrowed && reuse) env.MUTATION_REUSE = "1";
   // Stryker copies every result in its incremental file for code outside the
   // lines it mutates into its report, force or not: a run that reuses
   // nothing starts without the last run's file, so its report and verdict
@@ -187,16 +200,20 @@ function stryker(narrowed) {
   return run.status ?? 1;
 }
 
-/** Each status's count in the shard's report, e.g. "Killed 120, Survived 1". */
+/**
+ * Each status's count in the shard's report, e.g. "Killed 120, Survived 1",
+ * and how many static mutants no test has been tried on (untriedStatic).
+ */
 function counts() {
-  if (!existsSync(`${dir}/pr.json`)) return { by: null, text: "no report" };
+  if (!existsSync(`${dir}/pr.json`))
+    return { by: null, untried: 0, text: "no report" };
+  const report = JSON.parse(readFileSync(`${dir}/pr.json`, "utf8"));
   const by = {};
-  for (const { mutants } of Object.values(
-    JSON.parse(readFileSync(`${dir}/pr.json`, "utf8")).files,
-  ))
+  for (const { mutants } of Object.values(report.files))
     for (const m of mutants) by[m.status] = (by[m.status] ?? 0) + 1;
   return {
     by,
+    untried: untriedStatic(report).length,
     text: Object.entries(by)
       .sort()
       .map(([s, n]) => `${s} ${n}`)
@@ -223,6 +240,19 @@ if ((tests || reuse) && runAgainInFull(status, result.by)) {
   reuse = false;
   status = stryker(false);
   result = counts();
+}
+if (result.untried > 0) {
+  say(
+    `First run: exit ${status}, ${result.text}. No test covers ${result.untried} static mutant(s) on its own: running those against every test.`,
+  );
+  // The first run's report stays until this one replaces it: if this run
+  // stops early, the list still names what is untried.
+  status = stryker(false, true);
+  result = counts();
+  if (result.untried > 0) {
+    say(`${result.untried} static mutant(s) are still untried.`);
+    status ||= 1;
+  }
 }
 say(`Result: exit ${status}, ${result.text}.`);
 outcome = { counts: result.by };
