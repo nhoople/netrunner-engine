@@ -224,6 +224,24 @@ describe("trash_installed over Corp cards filtered by subtype (CR 10.2.2a, 10.2.
     ).toEqual(["Hidden"]);
   });
 
+  it("shows the Runner one 'Hidden' option however many unrezzed cards qualify", () => {
+    const one = board(false);
+    trashBioroid(one, false);
+    const two = board(false);
+    putCard(two, "viktor-1-0", "server:hq:ice", { id: "viktor" }).rezzed =
+      false;
+    trashBioroid(two, false);
+    expect(options(two).map((o) => o.id)).toEqual([
+      "trash:eli",
+      "trash:viktor",
+    ]);
+    for (const s of [one, two]) {
+      expect(
+        getPublicView(s, "runner").pendingChoice!.options.map((o) => o.label),
+      ).toEqual(["Hidden"]);
+    }
+  });
+
   it("names each place when no subtype filter reads a face", () => {
     const s = board(false);
     const r = evalEffect(
