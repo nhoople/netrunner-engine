@@ -584,7 +584,7 @@ export function resolveDamage(
   // Titanium Ribs: "You choose the card(s) from your grip to trash whenever
   // you take damage." The Runner picks whenever the grip holds more cards
   // than the damage trashes, even all copies of one card: not asking would
-  // tell the Corp what the grip holds (CR 10.2.2a, 10.2.2b). The damage
+  // tell the Corp what the grip holds (CR 10.2.2b). The damage
   // finishes once the picks are in (CR 1.15.2, CR 10.4.3a).
   if (titaniumRibsChoosesGripTrash(state) && toTrash > 0) {
     if (state.runner.hand.length > toTrash) {

@@ -28,6 +28,8 @@ import type { Action } from "../../src/state/types/actions.js";
 import type { GameState } from "../../src/state/types/game.js";
 import { replayTo, type Format } from "./harness.js";
 import { passIdle } from "../../src/demo/passIdle.js";
+import { endTurn, newGame, startRun, toRunnerAction } from "../helpers/game.js";
+import { putCard } from "../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -174,11 +176,16 @@ describe("B2: a turn-begin choice does not stall the turn (CR 9.6.6, 11.2_1_d, 1
 });
 
 describe("B1: steal is offered only when its additional costs can be paid (CR 1.16.1, 1.16.10b, 7.2.3)", () => {
-  // Standard meta decklists, seed 63, step 106: the Runner accesses SDS Drone Deployment ("as an
-  // additional cost to steal this agenda, the Runner must trash an installed
-  // program") with no program installed.
+  // "As an additional cost to steal this agenda, the Runner must trash an
+  // installed program", accessed in Archives with no program installed.
   it("SDS Drone Deployment with no installed program: only finishing the access is legal", () => {
-    const s = replayTo("standard_meta", 63, 106);
+    const board = newGame();
+    putCard(board, "sds-drone-deployment", "corp:archives", {
+      id: "sds",
+    });
+    let s = toRunnerAction(endTurn(board));
+    s = startRun(s, "archives", "breach", null);
+    s = must(s, { type: "access_card", cardId: "sds" });
     expect(s.timingKey).toBe("access.stealAgenda");
     const agendaId = s.run!.accessingCardId!;
     expect(s.cards[agendaId]?.title).toBe("SDS Drone Deployment");

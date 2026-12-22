@@ -114,10 +114,10 @@
       "zone": 11
     },
     "src/effects/searchAndDeck/archivesAndHeapRetrievalKinds.ts": {
-      "deck": 2,
+      "deck": 1,
       "discardPile": 4,
-      "hand": 8,
-      "zone": 8
+      "hand": 7,
+      "zone": 7
     },
     "src/effects/searchAndDeck/deckOrderKinds.ts": {
       "deck": 39,

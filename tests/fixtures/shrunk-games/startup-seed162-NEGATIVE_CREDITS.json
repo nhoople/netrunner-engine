@@ -1,0 +1,778 @@
+{
+  "format": "startup",
+  "seed": 162,
+  "code": "NEGATIVE_CREDITS",
+  "area": "area 15",
+  "recorded": "2026-12-22",
+  "fullGameStep": 215,
+  "detail": "runner has -1 credits",
+  "actions": [
+    {
+      "type": "mulligan"
+    },
+    {
+      "type": "keep_starting_hand"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "corp:regolith-mining-license:29",
+      "destination": {
+        "kind": "new_remote"
+      }
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "corp:flywheel:2",
+      "destination": {
+        "kind": "protect",
+        "serverId": "remote-1"
+      }
+    },
+    {
+      "type": "rez_asset",
+      "cardId": "corp:regolith-mining-license:29"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "use_paid_ability",
+      "cardId": "corp:regolith-mining-license:29",
+      "abilityId": "regolith-take"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "discard_to_hand_size"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "decline"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "runner:t400-memory-diamond:36",
+      "destination": {
+        "kind": "installed"
+      }
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "play_event",
+      "cardId": "runner:tread-lightly:41",
+      "serverId": "hq"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "access_card",
+      "cardId": "hq:random-card"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "remote-1"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "rez_ice",
+      "cardId": "corp:flywheel:2"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "decline"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "decline"
+    },
+    {
+      "type": "continue_run"
+    },
+    {
+      "type": "access_card",
+      "cardId": "corp:regolith-mining-license:29"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "rd"
+    },
+    {
+      "type": "continue_run"
+    },
+    {
+      "type": "access_card",
+      "cardId": "corp:flywheel:1"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "discard_to_hand_size"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "corp:lamplighter:12",
+      "destination": {
+        "kind": "protect",
+        "serverId": "rd"
+      }
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "corp:flywheel:1",
+      "destination": {
+        "kind": "protect",
+        "serverId": "hq"
+      }
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "play_operation",
+      "cardId": "corp:key-performance-indicators:9"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "draw-shuffle"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "choose-card:corp:retirement-plan:30"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "install-ice"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "choose-cards-done"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "discard_to_hand_size"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "reveal-top:runner:overclock:19"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "archives"
+    },
+    {
+      "type": "jack_out"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "rd"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "access_card",
+      "cardId": "corp:pharos:27"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "runner:mayfly:15",
+      "destination": {
+        "kind": "installed"
+      }
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "play_event",
+      "cardId": "runner:overclock:19",
+      "serverId": "archives"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "access_card",
+      "cardId": "corp:key-performance-indicators:9"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "discard_to_hand_size"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "corp:superconducting-hub:37",
+      "destination": {
+        "kind": "remote_root",
+        "serverId": "remote-1"
+      },
+      "trashFirst": true
+    },
+    {
+      "type": "choose_option",
+      "optionId": "cost-card:corp:regolith-mining-license:29"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "advance",
+      "cardId": "corp:superconducting-hub:37"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "corp:malapert-data-vault:15",
+      "destination": {
+        "kind": "remote_root",
+        "serverId": "remote-1"
+      },
+      "trashFirst": true
+    },
+    {
+      "type": "choose_option",
+      "optionId": "cost-card:corp:superconducting-hub:37"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "discard_to_hand_size"
+    },
+    {
+      "type": "rez_asset",
+      "cardId": "corp:malapert-data-vault:15"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "decline"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "remote-1"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "decline"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "decline"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "access_card",
+      "cardId": "corp:malapert-data-vault:15"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "hq"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "access_card",
+      "cardId": "hq:random-card"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "archives"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "access_card",
+      "cardId": "corp:key-performance-indicators:9"
+    },
+    {
+      "type": "access_card",
+      "cardId": "corp:superconducting-hub:37"
+    },
+    {
+      "type": "steal_agenda",
+      "cardId": "corp:superconducting-hub:37"
+    },
+    {
+      "type": "access_card",
+      "cardId": "corp:regolith-mining-license:29"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "archives"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "access_card",
+      "cardId": "corp:regolith-mining-license:29"
+    },
+    {
+      "type": "access_card",
+      "cardId": "corp:key-performance-indicators:9"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "discard_to_hand_size"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "corp:pharos:27",
+      "destination": {
+        "kind": "protect",
+        "serverId": "archives"
+      }
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_gain_credit"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "corp:luana-campos:13",
+      "destination": {
+        "kind": "remote_root",
+        "serverId": "remote-1"
+      },
+      "trashFirst": true
+    },
+    {
+      "type": "choose_option",
+      "optionId": "cost-card:corp:malapert-data-vault:15"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "discard_to_hand_size"
+    },
+    {
+      "type": "rez_asset",
+      "cardId": "corp:luana-campos:13"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "reveal-top:runner:maintenance-access:14"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "rd"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "rez_ice",
+      "cardId": "corp:lamplighter:12"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "remote-1"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "draw"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "draw"
+    },
+    {
+      "type": "continue_run"
+    },
+    {
+      "type": "access_card",
+      "cardId": "corp:luana-campos:13"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "remote-1"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "decline"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "draw"
+    },
+    {
+      "type": "jack_out"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "remote-1"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "decline"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "draw"
+    },
+    {
+      "type": "continue_run"
+    },
+    {
+      "type": "access_card",
+      "cardId": "corp:luana-campos:13"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "discard_to_hand_size"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "corp:malapert-data-vault:16",
+      "destination": {
+        "kind": "remote_root",
+        "serverId": "archives"
+      }
+    },
+    {
+      "type": "rez_asset",
+      "cardId": "corp:malapert-data-vault:16"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_install",
+      "cardId": "corp:lamplighter:10",
+      "destination": {
+        "kind": "protect",
+        "serverId": "rd"
+      }
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "play_operation",
+      "cardId": "corp:vulture-fund:44"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "decline"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "discard_to_hand_size"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "choose_option",
+      "optionId": "decline"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "basic_run",
+      "serverId": "remote-1"
+    },
+    {
+      "type": "pass_window"
+    },
+    {
+      "type": "use_paid_ability",
+      "cardId": "runner:mayfly:15",
+      "abilityId": "mayfly-pump"
+    }
+  ]
+}
