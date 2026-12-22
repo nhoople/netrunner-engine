@@ -3,6 +3,7 @@
  * (stryker/baseline.mjs), its workflow (.github/workflows/mutation-baseline.yml)
  * and the merge of its chunk reports (scripts/mutation-baseline.ts).
  */
+import { execFileSync } from "node:child_process";
 import {
   mkdirSync,
   mkdtempSync,
@@ -72,10 +73,18 @@ describe("mutation baseline chunks", () => {
     }
   });
 
-  it("never gives one chunk two pieces of a file, which Stryker cannot take", () => {
-    for (const chunk of chunks) {
-      const files = chunk.map((m) => entry(m).file);
-      expect(new Set(files).size).toBe(files.length);
+  it("fills its chunks: a night takes few more than its minutes need", () => {
+    // Pieces of one file share a chunk. When each needed its own, a night
+    // with one heavy file took 71 chunks where 45 would do.
+    const costs = baselineCosts();
+    for (const files of baselineNights()) {
+      const minutes = files.reduce(
+        (t, rel) => t + (costs.files[rel]?.minutes ?? 0),
+        0,
+      );
+      expect(baselineChunks(files, costs).length).toBeLessThanOrEqual(
+        Math.ceil((minutes / BASELINE_BUDGET_MINUTES) * 1.15) + 1,
+      );
     }
   });
 
@@ -84,9 +93,9 @@ describe("mutation baseline chunks", () => {
   });
 
   it("keeps a chunk with its setup well inside GitHub's 6-hour job limit", () => {
-    // About 15 minutes a job go to installing, fetching data and Stryker's
+    // About 20 minutes a job go to installing, fetching data and Stryker's
     // first run of every test before any mutant.
-    expect(BASELINE_BUDGET_MINUTES + 15).toBeLessThanOrEqual(180);
+    expect(BASELINE_BUDGET_MINUTES + 20).toBeLessThanOrEqual(180);
     const costs = baselineCosts();
     for (const [file, cost] of Object.entries(costs.files))
       for (const [, minutes] of cost.pieces ?? [[1, cost.minutes]])
@@ -123,8 +132,13 @@ describe("mutation baseline chunks", () => {
       "src/state/rez/rez.ts:90-99999",
       "src/state/zones.ts",
     ]);
-    // Three pieces of one file need three chunks.
-    expect(packed).toHaveLength(3);
+    // Two pieces of one file fill a chunk; the third shares the next with
+    // the light files.
+    expect(packed).toHaveLength(2);
+    expect(packed[0]).toEqual([
+      "src/state/rez/rez.ts:1-39",
+      "src/state/rez/rez.ts:40-89",
+    ]);
   });
 
   it("takes chosen files and ranges, and refuses what is not in src/", () => {
@@ -313,6 +327,30 @@ describe("mutation baseline nights", () => {
     expect(row(3)).toMatch(/\| not yet \|$/);
   });
 
+  it("names a run GitHub calls cancelled when its chunks ran and one hit the 6-hour limit", () => {
+    const run = (databaseId: number, createdAt: string, ranChunks = false) => ({
+      databaseId,
+      createdAt,
+      event: "schedule",
+      conclusion: databaseId === 5 ? "success" : "cancelled",
+      ranChunks,
+    });
+    const table = nightsTable(
+      nights,
+      [
+        // Tuesday: a run replaced while it waited, the night's run, and the
+        // backup time's.
+        run(3, "2026-12-15T01:20:00Z"),
+        run(4, "2026-12-15T02:00:00Z", true),
+        run(5, "2026-12-15T13:50:00Z"),
+      ],
+      costs,
+    );
+    expect(table.split("\n")[4]).toMatch(
+      /\| 2026-12-15, \[cancelled\]\(.+\/runs\/4\) \|$/,
+    );
+  });
+
   it("names the day's first scheduled run not cancelled, not the backup time's run after it", () => {
     const table = nightsTable(
       nights,
@@ -460,10 +498,28 @@ describe("mutation baseline costs", () => {
       },
     ]);
     const a = minutes["src/a.ts"]!;
-    // ms ÷ 60000 ÷ 4 workers × 1.15.
-    expect(a.get(mutantKey(mutant("Timeout", 1)))).toBeCloseTo(3.79, 2);
-    expect(a.get(mutantKey(mutant("Killed", 2)))).toBeCloseTo(1.15, 2);
+    // ms ÷ 60000 ÷ 4 workers × 1.08.
+    expect(a.get(mutantKey(mutant("Timeout", 1)))).toBeCloseTo(3.555, 3);
+    expect(a.get(mutantKey(mutant("Killed", 2)))).toBeCloseTo(1.08, 3);
     expect(a.get(mutantKey(mutant("NoCoverage", 3)))).toBe(0);
+  });
+
+  it("prices a static mutant at nothing only when no test covers it, since the nightly run mutates the others", () => {
+    const covered = {
+      ...mutant("Timeout", 1, 1_200_000),
+      static: true,
+      coveredBy: ["7"],
+    };
+    const uncovered = {
+      ...mutant("Killed", 2, 1_200_000),
+      static: true,
+      coveredBy: [],
+    };
+    const minutes = measuredMinutes([
+      { files: { "src/a.ts": { mutants: [covered, uncovered] } } },
+    ])["src/a.ts"]!;
+    expect(minutes.get(mutantKey(covered))).toBeCloseTo(5.4, 3);
+    expect(minutes.get(mutantKey(uncovered))).toBe(0);
   });
 });
 
@@ -583,14 +639,119 @@ describe("mutation baseline workflow", () => {
     );
     expect(hours).toHaveLength(2);
     expect(Math.abs(hours[0]! - hours[1]!)).toBeGreaterThanOrEqual(8);
-    expect(workflow).toContain(
-      'select(.created_at < \\"$queued\\" and .conclusion != \\"cancelled\\")',
-    );
     expect(workflow).toContain('night=$(date -u -d "$queued" +%w)');
     expect(workflow).toContain("if: ${{ needs.plan.outputs.skip != 'true' }}");
     expect(workflow).toContain(
       "if: ${{ !cancelled() && needs.plan.outputs.skip != 'true' }}",
     );
+  });
+});
+
+describe("the nightly run's plan", () => {
+  /** The shell script of the plan job's "Chunks this run covers" step. */
+  const script = /id: chunks\n[\s\S]*?\n {8}run: \|\n((?: {10}.*\n|\n)+)/
+    .exec(workflow)![1]!
+    .replace(/^ {10}/gm, "");
+
+  /**
+   * Whether the plan step of a scheduled run queued on 2026-12-15 at 13:50
+   * runs nothing, given that day's runs and the jobs of each. `gh` is a
+   * stand-in that answers from these with the step's own `--jq` filter.
+   */
+  function skips(
+    runs: { id: number; created_at: string; conclusion: string | null }[],
+    jobs: Record<number, { name: string; conclusion: string | null }[]> = {},
+  ): boolean {
+    const dir = mkdtempSync(join(tmpdir(), "baseline-plan-"));
+    try {
+      const answer = (path: string, body: unknown) =>
+        writeFileSync(join(dir, path), JSON.stringify(body));
+      answer("run.json", { created_at: "2026-12-15T13:50:00Z" });
+      answer("runs.json", { workflow_runs: runs });
+      for (const { id } of runs)
+        answer(`jobs-${id}.json`, { jobs: jobs[id] ?? [] });
+      writeFileSync(
+        join(dir, "gh"),
+        [
+          "#!/usr/bin/env bash",
+          'for arg in "$@"; do',
+          '  case "$arg" in',
+          '    */runs/*/jobs*) id=${arg%/jobs*}; file="jobs-${id##*/}.json" ;;',
+          "    */actions/runs/*) file=run.json ;;",
+          "    */workflows/*/runs*) file=runs.json ;;",
+          "  esac",
+          "done",
+          'exec jq -r "${@: -1}" "$(dirname "$0")/$file"',
+          "",
+        ].join("\n"),
+        { mode: 0o755 },
+      );
+      writeFileSync(join(dir, "output"), "");
+      execFileSync("bash", ["-e", "-c", script], {
+        env: {
+          ...process.env,
+          PATH: `${dir}:${process.env.PATH}`,
+          GITHUB_OUTPUT: join(dir, "output"),
+          EVENT: "schedule",
+          REPO: "o/r",
+          RUN_ID: "9",
+          INPUT: "",
+          MUTATION_FILES: "",
+          MUTATION_BUDGET: "",
+          COVERAGE_FROM: "",
+        },
+        stdio: "pipe",
+      });
+      const output = readFileSync(join(dir, "output"), "utf8");
+      if (output.includes("skip=true")) return true;
+      // Tuesday's chunks.
+      expect(output).toContain("night=2");
+      return false;
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  const early = "2026-12-15T01:20:00Z";
+  const self = {
+    id: 9,
+    created_at: "2026-12-15T13:50:00Z",
+    conclusion: null,
+  };
+
+  it("runs the night when no earlier run that day did", () => {
+    expect(skips([self])).toBe(false);
+  });
+
+  it("runs nothing after a run that finished, well or badly", () => {
+    for (const conclusion of ["success", "failure"])
+      expect(skips([self, { id: 1, created_at: early, conclusion }])).toBe(
+        true,
+      );
+  });
+
+  it("runs nothing after a run GitHub calls cancelled because one chunk hit the 6-hour limit", () => {
+    expect(
+      skips([self, { id: 1, created_at: early, conclusion: "cancelled" }], {
+        1: [
+          { name: "plan", conclusion: "success" },
+          { name: "chunk 1", conclusion: "cancelled" },
+          { name: "chunk 2", conclusion: "success" },
+        ],
+      }),
+    ).toBe(true);
+  });
+
+  it("runs the night after a run cancelled before any chunk finished", () => {
+    const cancelled = { id: 1, created_at: early, conclusion: "cancelled" };
+    expect(skips([self, cancelled])).toBe(false);
+    expect(
+      skips([self, cancelled], {
+        1: [
+          { name: "plan", conclusion: "success" },
+          { name: "chunk 1", conclusion: "cancelled" },
+        ],
+      }),
+    ).toBe(false);
   });
 });
 

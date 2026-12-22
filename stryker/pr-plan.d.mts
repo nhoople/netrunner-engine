@@ -11,6 +11,7 @@ interface Report {
   testFiles?: Record<string, { tests: { id: string }[] }>;
 }
 export declare const PR_SHARDS: number;
+export declare function withMutants(mutate: string[]): Promise<string[]>;
 export declare function prShard(
   mutate: string[],
   shard: number,
@@ -30,7 +31,7 @@ export declare function prTests(
   mutate: string[],
   changedSince: (commit: string) => string[] | null,
   allTests: string[],
-): string[] | null;
+): { tests: string[]; why?: undefined } | { tests: null; why: string };
 export declare function reusable(changedFiles: string[]): boolean;
 export declare function runAgainInFull(
   status: number,

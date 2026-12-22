@@ -15,10 +15,31 @@
  *   reused only when every file changed since is a test file or Markdown
  *   (reusable): the code under test and the test helpers are as they were.
  */
+import { existsSync } from "node:fs";
 import { entryMinutes } from "./baseline.mjs";
 
 /** The runners a pull request's mutation job is split across. */
 export const PR_SHARDS = 4;
+
+/** The file of a scope entry, `file` or `file:from-to`. */
+const entryFile = (entry) => entry.replace(/:\d+-\d+$/, "");
+
+/**
+ * The scope entries whose file has a mutant. Stryker has nothing to do in a
+ * file with none (types alone, or a list of re-exports) and leaves it out of
+ * its reports, so the coverage map can never hold one: left in, it would
+ * make its shard run every test.
+ */
+export async function withMutants(mutate) {
+  const files = [...new Set(mutate.map(entryFile))].filter((f) =>
+    existsSync(f),
+  );
+  // Imported here, not above: CI's `mutation-plan` job imports this module
+  // with no packages installed, and that one needs Stryker's instrumenter.
+  const { mutantSpans } = await import("./baseline-costs.mjs");
+  const spans = await mutantSpans(files);
+  return mutate.filter((entry) => spans[entryFile(entry)]?.length !== 0);
+}
 
 /**
  * The scope entries shard `shard` (1 to `count`) mutates: the costliest
@@ -108,25 +129,34 @@ export function mergeCoverageMap(previous, reports, commit) {
  * The test files a shard runs: those the map says covered its files, and
  * every test file changed since the oldest commit the map measured them at
  * (`changedSince(commit)`, null when git cannot tell), kept to `allTests`.
- * Null, meaning every test, when the map lacks one of the files, git cannot
- * tell, or nothing is left.
+ * `tests` is null, meaning every test, when the map lacks one of the files,
+ * git cannot tell, or nothing is left; `why` then says which, and names the
+ * files or the commit.
  */
 export function prTests(map, mutate, changedSince, allTests) {
-  const files = [...new Set(mutate.map((entry) => entry.split(":")[0]))];
-  const known = files.map((rel) => map?.files?.[rel]);
-  if (known.length === 0 || known.some((f) => !f)) return null;
-  const oldest = known.map((f) => f.commit);
+  const files = [...new Set(mutate.map(entryFile))];
+  const every = (why) => ({ tests: null, why });
+  if (files.length === 0) return every("the shard has no files");
+  const missing = files.filter((rel) => !map?.files?.[rel]);
+  if (missing.length > 0)
+    return every(`the coverage map lacks ${missing.join(", ")}`);
+  const known = files.map((rel) => map.files[rel]);
   const changed = [];
-  for (const commit of new Set(oldest)) {
+  for (const commit of new Set(known.map((f) => f.commit))) {
     const since = changedSince(commit);
-    if (!since) return null;
+    if (!since)
+      return every(
+        `git could not tell what changed since ${commit}, where the coverage map measured ${files.filter((rel) => map.files[rel].commit === commit).join(", ")}`,
+      );
     changed.push(...since);
   }
   const all = new Set(allTests);
   const tests = new Set(
     [...known.flatMap((f) => f.tests), ...changed].filter((t) => all.has(t)),
   );
-  return tests.size === 0 ? null : [...tests].sort();
+  return tests.size === 0
+    ? every(`the coverage map has no test for ${files.join(", ")}`)
+    : { tests: [...tests].sort() };
 }
 
 /**

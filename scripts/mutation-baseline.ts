@@ -151,7 +151,7 @@ export function baselineReport(
   const lines = [
     "## Whole-engine mutation baseline",
     "",
-    `${chunks} chunk report(s), ${scores.length} file(s) with mutants. A score is killed ÷ (killed + survived + no coverage); a timeout counts as killed. Static mutants (code that runs once, when a module loads) are left out: Stryker's \`ignoreStatic\` marks them ignored, so they count in Mutants but not in the score.`,
+    `${chunks} chunk report(s), ${scores.length} file(s) with mutants. A score is killed ÷ (killed + survived + no coverage); a timeout counts as killed. Static mutants (code that runs once, when a module loads) that no test covers on its own are left out: Stryker's \`ignoreStatic\` marks them ignored, so they count in Mutants but not in the score.`,
     "",
     ...(crossing > 0
       ? [
@@ -219,6 +219,8 @@ export interface WorkflowRun {
   createdAt: string;
   event: string;
   conclusion: string;
+  /** For a cancelled run: whether a chunk of it finished (one hit the 6-hour limit, and the rest ran). */
+  ranChunks?: boolean;
 }
 
 const DAYS = [
@@ -242,8 +244,9 @@ export const NIGHTS_END = "<!-- /nights -->";
  * one whose files are spread over several nights names this night's), the
  * minutes the cost table gives them, and the night's last scheduled run in
  * `runs` (a run is the night of the UTC day it was queued). Only the first
- * scheduled run queued on a day that was not cancelled counts: a later one
- * that day is the backup time, and the workflow runs nothing for it.
+ * scheduled run queued on a day that did the night counts (one cancelled
+ * before any chunk finished did not): a later one that day is the backup
+ * time, and the workflow runs nothing for it.
  */
 export function nightsTable(
   nights: string[][],
@@ -259,8 +262,13 @@ export function nightsTable(
   });
   const firstOfDay = new Map<string, WorkflowRun>();
   for (const r of runs) {
-    // As the workflow counts them: a cancelled run leaves the day to the next.
-    if (r.event !== "schedule" || r.conclusion === "cancelled") continue;
+    // As the workflow counts them: a run cancelled before any chunk finished
+    // leaves the day to the next.
+    if (
+      r.event !== "schedule" ||
+      (r.conclusion === "cancelled" && !r.ranChunks)
+    )
+      continue;
     const day = r.createdAt.slice(0, 10);
     const first = firstOfDay.get(day);
     if (!first || r.createdAt < first.createdAt) firstOfDay.set(day, r);
@@ -325,6 +333,20 @@ if (
       { encoding: "utf8" },
     ),
   ) as WorkflowRun[];
+  for (const run of runs)
+    if (run.conclusion === "cancelled")
+      run.ranChunks =
+        execFileSync(
+          "gh",
+          [
+            "api",
+            "--paginate",
+            `repos/nhoople/netrunner-engine/actions/runs/${run.databaseId}/jobs?per_page=100`,
+            "--jq",
+            '.jobs[] | select((.name | startswith("chunk ")) and .conclusion == "success") | .id',
+          ],
+          { encoding: "utf8" },
+        ).trim() !== "";
   const table = nightsTable(baselineNights(), runs);
   const out = arg("write");
   if (!out) console.log(table);

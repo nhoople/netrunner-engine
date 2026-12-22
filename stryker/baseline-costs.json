@@ -1,8 +1,8 @@
 {
-  "source": "baseline run(s) 49456953749 49638198964 49795742672: each mutant's test time ÷ 4 × 1.15, the latest run's where several ran it; a file no report covered keeps its minutes from the table before; the mutants of src/effects/counters/removeKinds.ts src/state/install/installRunner.ts:732-902 src/timing/graph/movementSteps.ts:324-521 share the 360 minutes that chunk ran out of time at",
+  "source": "baseline run(s) 49456953749 49638198964 49795742672 49914698388 50128562518 50241131055 50359968809 50452882999 50590389897 50659778403: each mutant's test time ÷ 4 × 1.08, the latest run's where several ran it; a file no report covered keeps its minutes from the table before; the mutants of src/effects/primitiveNames.ts src/state/install/installRunner.ts:732-902 src/timing/graph/movementSteps.ts:1-193 share the 415 minutes that chunk ran out of time at; the mutants of src/cards/copyOptionalCardFields.ts:380-412 src/cards/load.ts src/state/access/access.ts:195-359 share the 1048 minutes that chunk ran out of time at; the mutants of src/state/access/accessTrash.ts:413-626 src/state/setupAndEnd/createGame.ts src/state/uninstallAndPosition/runPosition.ts share the 379 minutes that chunk ran out of time at; the mutants of src/legality/checkpointRules.ts:758-99999 src/legality/query.ts:1-161 share the 418 minutes that chunk ran out of time at; the mutants of src/legality/candidateClicks.ts:1-132 src/legality/query.ts:162-248 share the 355 minutes that chunk ran out of time at; the mutants of src/legality/candidateRun.ts:491-549 src/legality/checkpoints.ts:403-503 src/state/counters/advanceable.ts share the 394 minutes that chunk ran out of time at",
   "pieceMinutes": 60,
   "files": {
-    "src/actions/access.ts": { "minutes": 40.7 },
+    "src/actions/access.ts": { "minutes": 55.2 },
     "src/actions/accessActions.ts": { "minutes": 34.4 },
     "src/actions/apply.ts": {
       "minutes": 618.1,
@@ -25,15 +25,15 @@
     "src/actions/chooseOption.ts": {
       "minutes": 485.4,
       "pieces": [
-        [1, 67.1],
-        [218, 41.1],
-        [270, 56.8],
-        [374, 46.1],
-        [472, 45.2],
-        [528, 63.8],
-        [651, 58.8],
-        [761, 46.9],
-        [872, 59.6]
+        [1, 66.8],
+        [219, 41],
+        [271, 56.6],
+        [375, 47.6],
+        [481, 45.1],
+        [537, 63.5],
+        [660, 55.8],
+        [767, 49.6],
+        [881, 59.4]
       ],
       "crossing": 8
     },
@@ -46,7 +46,7 @@
       "crossing": 0
     },
     "src/actions/installCorp.ts": { "minutes": 3.3 },
-    "src/actions/installRunner.ts": { "minutes": 1.3 },
+    "src/actions/installRunner.ts": { "minutes": 1.5 },
     "src/actions/paidAbility.ts": {
       "minutes": 332.1,
       "pieces": [
@@ -75,17 +75,17 @@
       "minutes": 457.4,
       "pieces": [
         [1, 61.2],
-        [284, 45.3],
-        [451, 65.6],
-        [625, 58.1],
-        [795, 46.6],
-        [931, 65.6],
-        [1071, 55],
-        [1243, 60]
+        [285, 45.3],
+        [452, 65.6],
+        [627, 58.1],
+        [797, 46.6],
+        [933, 65.6],
+        [1082, 55],
+        [1254, 60]
       ],
       "crossing": 3
     },
-    "src/actions/rez.ts": { "minutes": 52.2 },
+    "src/actions/rez.ts": { "minutes": 56.9 },
     "src/actions/run.ts": {
       "minutes": 102.8,
       "pieces": [
@@ -107,65 +107,99 @@
     "src/api/library.ts": {
       "minutes": 71.7,
       "pieces": [
-        [1, 41.8],
-        [279, 29.9]
+        [1, 35],
+        [268, 36.7]
       ],
       "crossing": 0
     },
     "src/cards/cardDef.ts": { "minutes": 0 },
     "src/cards/copyOptionalCardFields.ts": {
-      "minutes": 1593.7,
+      "minutes": 1883.6,
       "pieces": [
-        [1, 55.5],
-        [153, 63.6],
-        [185, 57.8],
-        [222, 58.8],
-        [261, 62.6],
-        [289, 54.3],
-        [313, 63.4],
-        [358, 56],
-        [380, 60.2],
-        [413, 57.3],
-        [437, 59.3],
-        [483, 55.5],
-        [518, 61.1],
-        [560, 57.5],
-        [594, 64.8],
-        [617, 59.2],
-        [659, 60.8],
-        [701, 54.6],
-        [738, 59.2],
-        [791, 60.3],
-        [842, 57.4],
-        [892, 60.3],
-        [932, 59],
-        [962, 56.3],
-        [1019, 61.2],
-        [1071, 58.7],
-        [1108, 59]
+        [1, 62],
+        [127, 65.5],
+        [165, 48],
+        [186, 56.2],
+        [213, 65.7],
+        [242, 51.1],
+        [269, 56.5],
+        [286, 63.8],
+        [313, 60.9],
+        [347, 58.8],
+        [383, 57.4],
+        [414, 57.5],
+        [429, 63.5],
+        [466, 52.6],
+        [500, 65.2],
+        [539, 57.1],
+        [583, 60.3],
+        [605, 57.4],
+        [643, 58.5],
+        [687, 58.4],
+        [718, 60.9],
+        [759, 55.4],
+        [795, 63.8],
+        [838, 55],
+        [871, 61],
+        [922, 51.4],
+        [955, 61.2],
+        [988, 65.1],
+        [1019, 54.7],
+        [1055, 64],
+        [1089, 57.2],
+        [1108, 57.1]
       ],
-      "crossing": 26
+      "crossing": 31
     },
     "src/cards/instantiateCard.ts": {
-      "minutes": 94.5,
+      "minutes": 109.5,
       "pieces": [
-        [1, 51.6],
-        [96, 42.9]
+        [1, 56.2],
+        [96, 53.3]
       ],
       "crossing": 2
     },
-    "src/cards/load.ts": { "minutes": 4.4 },
+    "src/cards/load.ts": {
+      "minutes": 1320.3,
+      "pieces": [
+        [1, 67],
+        [188, 35],
+        [195, 69.9],
+        [234, 55.5],
+        [262, 59.6],
+        [280, 61.2],
+        [317, 52.1],
+        [348, 55.8],
+        [375, 54.3],
+        [408, 63],
+        [441, 58.7],
+        [465, 52.1],
+        [478, 61.6],
+        [514, 53.8],
+        [532, 59.6],
+        [558, 60.7],
+        [580, 61.3],
+        [610, 56.8],
+        [648, 42.9],
+        [666, 68.4],
+        [695, 58.4],
+        [712, 59.1],
+        [733, 53.3]
+      ],
+      "crossing": 25
+    },
     "src/cards/shortGame.ts": { "minutes": 0.2 },
     "src/cards/stubs.ts": {
-      "minutes": 406.9,
+      "minutes": 440.8,
       "pieces": [
-        [1, 59.5],
-        [172, 51.7],
-        [378, 63.2],
-        [669, 66.9],
-        [869, 53.4],
-        [955, 56.2],
-        [1025, 55.9]
+        [1, 49.1],
+        [147, 56.1],
+        [378, 63.5],
+        [512, 52.9],
+        [811, 49.9],
+        [914, 67.5],
+        [955, 57.2],
+        [1025, 44.7]
       ],
       "crossing": 2
     },
@@ -178,84 +212,71 @@
       ],
       "crossing": 0
     },
-    "src/debug/applyHook.ts": { "minutes": 0.4 },
+    "src/debug/abilityFire.ts": { "minutes": 0.4 },
+    "src/debug/applyHook.ts": { "minutes": 0.1 },
     "src/debug/invariants.ts": {
-      "minutes": 256.3,
+      "minutes": 258.7,
       "pieces": [
-        [1, 56.1],
-        [143, 33.7],
-        [245, 62.2],
-        [365, 49.5],
-        [461, 54.8]
+        [1, 58.8],
+        [286, 32],
+        [301, 65.7],
+        [370, 39.8],
+        [461, 62.4]
       ],
-      "crossing": 3
+      "crossing": 5
     },
-    "src/debug/legalityAgreement.ts": {
-      "minutes": 85.4,
-      "pieces": [
-        [1, 43.4],
-        [193, 42]
-      ],
-      "crossing": 1
-    },
-    "src/debug/stepHook.ts": { "minutes": 0.9 },
+    "src/debug/legalityAgreement.ts": { "minutes": 29.1 },
+    "src/debug/stepHook.ts": { "minutes": 1.1 },
     "src/demo/passIdle.ts": { "minutes": 24.9 },
     "src/demo/verticalSlice.ts": { "minutes": 8.1 },
     "src/effects/abilityRecord.ts": {
-      "minutes": 121.4,
+      "minutes": 742.1,
       "pieces": [
-        [1, 44.3],
-        [238, 36.2],
-        [301, 40.9]
+        [1, 56.9],
+        [252, 51],
+        [417, 58.7],
+        [456, 67.1],
+        [490, 48.3],
+        [522, 64.2],
+        [549, 45.1],
+        [582, 66.1],
+        [644, 51.8],
+        [677, 74.8],
+        [690, 43.8],
+        [739, 52.3],
+        [814, 62.1]
       ],
-      "crossing": 2
+      "crossing": 12
     },
-    "src/effects/access/accessKinds.ts": {
-      "minutes": 74.1,
+    "src/effects/access/accessKinds.ts": { "minutes": 55.2 },
+    "src/effects/access/breachKinds.ts": { "minutes": 12.7 },
+    "src/effects/continuation.ts": { "minutes": 0.2 },
+    "src/effects/continuous/continuousKinds.ts": {
+      "minutes": 79.7,
       "pieces": [
-        [1, 36.6],
-        [739, 37.5]
+        [1, 40],
+        [778, 39.7]
       ],
       "crossing": 1
     },
-    "src/effects/access/breachKinds.ts": { "minutes": 6.7 },
-    "src/effects/continuation.ts": { "minutes": 0.1 },
-    "src/effects/continuous/continuousKinds.ts": {
-      "minutes": 124.4,
-      "pieces": [
-        [1, 40.6],
-        [535, 42],
-        [1018, 41.8]
-      ],
-      "crossing": 2
-    },
-    "src/effects/continuous/forbidKinds.ts": { "minutes": 4.9 },
-    "src/effects/continuous/iceStrength.ts": { "minutes": 0.3 },
+    "src/effects/continuous/forbidKinds.ts": { "minutes": 8.5 },
+    "src/effects/continuous/iceStrength.ts": { "minutes": 0.4 },
     "src/effects/coreKinds.ts": { "minutes": 0 },
-    "src/effects/counters/counterKinds.ts": { "minutes": 26.8 },
-    "src/effects/counters/counterPrimitives.ts": { "minutes": 19 },
-    "src/effects/counters/placeKinds.ts": { "minutes": 34.4 },
-    "src/effects/counters/removeKinds.ts": {
-      "minutes": 191.5,
-      "pieces": [
-        [1, 54.6],
-        [144, 49.5],
-        [248, 48.1],
-        [339, 39.3]
-      ],
-      "crossing": 3
-    },
+    "src/effects/counters/counterKinds.ts": { "minutes": 34.4 },
+    "src/effects/counters/counterPrimitives.ts": { "minutes": 18.7 },
+    "src/effects/counters/placeKinds.ts": { "minutes": 27.3 },
+    "src/effects/counters/removeKinds.ts": { "minutes": 27.1 },
     "src/effects/damageAndPrevention/damageAndPreventionKinds.ts": {
-      "minutes": 28.7
+      "minutes": 28.6
     },
-    "src/effects/damageAndPrevention/damagePrimitives.ts": { "minutes": 28.4 },
+    "src/effects/damageAndPrevention/damagePrimitives.ts": { "minutes": 37.5 },
     "src/effects/eval.ts": {
-      "minutes": 223.2,
+      "minutes": 194.9,
       "pieces": [
-        [1, 58.3],
-        [457, 53.1],
-        [602, 58.5],
-        [800, 53.3]
+        [1, 50.9],
+        [462, 46.4],
+        [607, 51.1],
+        [805, 46.5]
       ],
       "crossing": 1
     },
@@ -266,7 +287,7 @@
       "minutes": 69.1,
       "pieces": [
         [1, 34],
-        [1032, 35.1]
+        [1037, 35.1]
       ],
       "crossing": 1
     },
@@ -344,48 +365,7 @@
     "src/effects/ir/gainPrimitive.ts": { "minutes": 0 },
     "src/effects/ir/hostPrimitive.ts": { "minutes": 0 },
     "src/effects/ir/installPrimitive.ts": { "minutes": 0 },
-    "src/effects/ir/knownKinds.ts": {
-      "minutes": 2101,
-      "pieces": [
-        [1, 57.7],
-        [45, 59.2],
-        [85, 57.7],
-        [124, 59.2],
-        [164, 57.7],
-        [203, 59.2],
-        [243, 57.7],
-        [282, 59.2],
-        [322, 57.7],
-        [361, 57.7],
-        [400, 59.2],
-        [440, 57.7],
-        [479, 59.2],
-        [519, 57.7],
-        [558, 59.2],
-        [598, 57.7],
-        [637, 59.2],
-        [677, 57.7],
-        [716, 57.7],
-        [755, 59.2],
-        [795, 57.7],
-        [834, 59.2],
-        [874, 57.7],
-        [913, 59.2],
-        [953, 57.7],
-        [992, 59.2],
-        [1032, 57.7],
-        [1071, 57.7],
-        [1110, 59.2],
-        [1150, 57.7],
-        [1189, 59.2],
-        [1229, 57.7],
-        [1268, 59.2],
-        [1308, 57.7],
-        [1347, 59.2],
-        [1387, 57.7]
-      ],
-      "crossing": 35
-    },
+    "src/effects/ir/knownKinds.ts": { "minutes": 0 },
     "src/effects/ir/lookPrimitive.ts": { "minutes": 0 },
     "src/effects/ir/movePrimitive.ts": { "minutes": 0 },
     "src/effects/ir/otherPrimitive.ts": { "minutes": 0 },
@@ -407,117 +387,111 @@
     "src/effects/ir/validate.ts": {
       "minutes": 4232.8,
       "pieces": [
-        [1, 57.2],
-        [66, 61],
-        [91, 53.4],
-        [113, 68.6],
-        [127, 55.9],
+        [1, 57.1],
+        [66, 60.9],
+        [91, 53.3],
+        [113, 68.5],
+        [127, 55.8],
         [142, 58.4],
-        [160, 48.3],
-        [178, 61],
-        [188, 82.6],
+        [160, 76.1],
+        [179, 33],
+        [188, 82.5],
         [217, 45.7],
         [232, 58.4],
-        [258, 61],
-        [288, 67.3],
-        [315, 52.1],
-        [331, 69.9],
+        [258, 60.9],
+        [288, 67.2],
+        [315, 52],
+        [331, 69.8],
         [354, 54.6],
         [375, 62.2],
-        [393, 66.1],
+        [393, 66],
         [422, 54.6],
-        [440, 66.1],
-        [454, 52.1],
-        [472, 47],
-        [485, 68.6],
+        [440, 69.8],
+        [455, 48.2],
+        [472, 46.9],
+        [485, 68.5],
         [503, 54.6],
-        [518, 67.3],
+        [518, 67.2],
         [541, 62.2],
         [561, 62.2],
         [579, 54.6],
-        [599, 61],
+        [599, 60.9],
         [623, 58.4],
-        [640, 61],
-        [665, 53.4],
-        [681, 72.4],
-        [706, 39.4],
-        [717, 58.4],
-        [738, 61],
-        [753, 64.8],
-        [773, 49.5],
-        [791, 81.3],
-        [819, 52.1],
-        [838, 61],
-        [861, 57.2],
-        [886, 59.7],
-        [902, 61],
-        [925, 57.2],
-        [945, 62.2],
-        [972, 71.1],
-        [996, 58.4],
-        [1020, 53.4],
-        [1040, 41.9],
-        [1055, 76.2],
-        [1077, 59.7],
-        [1099, 43.2],
-        [1114, 66.1],
-        [1136, 75],
-        [1155, 47],
-        [1170, 53.4],
-        [1185, 69.9],
-        [1204, 61],
-        [1223, 71.1],
-        [1242, 43.2],
-        [1254, 66.1],
-        [1269, 52.1],
-        [1283, 53.4],
-        [1298, 73.7],
-        [1322, 52.1],
-        [1346, 69.9],
-        [1376, 59.7],
-        [1402, 54.6],
-        [1425, 59.7],
-        [1460, 57.2]
+        [640, 60.9],
+        [665, 53.3],
+        [681, 77.4],
+        [707, 39.3],
+        [718, 58.4],
+        [739, 60.9],
+        [754, 64.7],
+        [774, 49.5],
+        [792, 81.2],
+        [820, 52],
+        [839, 60.9],
+        [862, 57.1],
+        [887, 59.6],
+        [903, 60.9],
+        [926, 57.1],
+        [946, 62.2],
+        [973, 71.1],
+        [997, 58.4],
+        [1021, 53.3],
+        [1041, 41.9],
+        [1056, 64.7],
+        [1076, 71.1],
+        [1100, 43.1],
+        [1115, 66],
+        [1137, 54.6],
+        [1150, 67.2],
+        [1171, 53.3],
+        [1186, 69.8],
+        [1205, 60.9],
+        [1224, 45.7],
+        [1236, 68.5],
+        [1255, 66],
+        [1270, 52],
+        [1284, 53.3],
+        [1299, 73.6],
+        [1323, 52],
+        [1347, 69.8],
+        [1377, 59.6],
+        [1403, 54.6],
+        [1426, 59.6],
+        [1461, 57.1]
       ],
-      "crossing": 216
+      "crossing": 234
     },
-    "src/effects/keywordsAndCredits/abilityCreditGain.ts": { "minutes": 22 },
+    "src/effects/keywordsAndCredits/abilityCreditGain.ts": { "minutes": 31 },
     "src/effects/keywordsAndCredits/badPublicityPrimitives.ts": {
-      "minutes": 8.4
+      "minutes": 13.5
     },
-    "src/effects/keywordsAndCredits/creditPrimitives.ts": {
-      "minutes": 68.4,
-      "pieces": [
-        [1, 34.6],
-        [142, 33.8]
-      ],
-      "crossing": 3
-    },
-    "src/effects/keywordsAndCredits/creditTally.ts": { "minutes": 14.2 },
-    "src/effects/keywordsAndCredits/gainKinds.ts": { "minutes": 11.9 },
+    "src/effects/keywordsAndCredits/creditPrimitives.ts": { "minutes": 54.6 },
+    "src/effects/keywordsAndCredits/creditTally.ts": { "minutes": 14.1 },
+    "src/effects/keywordsAndCredits/gainKinds.ts": { "minutes": 5.5 },
     "src/effects/keywordsAndCredits/hostedCreditPrimitives.ts": {
-      "minutes": 16
+      "minutes": 23.3
     },
     "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts": {
-      "minutes": 84.1,
+      "minutes": 86.9,
       "pieces": [
-        [1, 44.2],
-        [105, 39.9]
-      ],
-      "crossing": 0
-    },
-    "src/effects/keywordsAndCredits/payKinds.ts": { "minutes": 14.4 },
-    "src/effects/keywordsAndCredits/tagPrimitives.ts": { "minutes": 49.9 },
-    "src/effects/primitiveNames.ts": { "minutes": 0 },
-    "src/effects/rez/derezKinds.ts": { "minutes": 36.3 },
-    "src/effects/rez/rezDuringRunHooks.ts": { "minutes": 25.4 },
-    "src/effects/rez/rezKinds.ts": {
-      "minutes": 96.9,
-      "pieces": [
-        [1, 48.7],
-        [966, 48.2]
+        [1, 43.6],
+        [920, 43.3]
       ],
       "crossing": 1
+    },
+    "src/effects/keywordsAndCredits/payKinds.ts": { "minutes": 17.4 },
+    "src/effects/keywordsAndCredits/tagPrimitives.ts": { "minutes": 37.3 },
+    "src/effects/primitiveNames.ts": { "minutes": 1.5 },
+    "src/effects/rez/derezKinds.ts": { "minutes": 31.1 },
+    "src/effects/rez/rezDuringRunHooks.ts": { "minutes": 40.9 },
+    "src/effects/rez/rezKinds.ts": {
+      "minutes": 150.9,
+      "pieces": [
+        [1, 44.3],
+        [141, 56.7],
+        [641, 50]
+      ],
+      "crossing": 2
     },
     "src/effects/run/encounterPrimitives.ts": { "minutes": 6.6 },
     "src/effects/run/runKinds.ts": { "minutes": 26.6 },
@@ -530,37 +504,45 @@
       "crossing": 0
     },
     "src/effects/run/setKinds.ts": { "minutes": 10.3 },
-    "src/effects/searchAndDeck/addKinds.ts": { "minutes": 36.3 },
+    "src/effects/searchAndDeck/addKinds.ts": { "minutes": 33.8 },
     "src/effects/searchAndDeck/archivesAndHeapRetrievalKinds.ts": {
-      "minutes": 10.2
+      "minutes": 12.2
     },
-    "src/effects/searchAndDeck/deckOrderKinds.ts": { "minutes": 37.2 },
+    "src/effects/searchAndDeck/deckOrderKinds.ts": { "minutes": 27.2 },
     "src/effects/searchAndDeck/draw.ts": {
-      "minutes": 228.3,
+      "minutes": 259.3,
       "pieces": [
-        [1, 62.2],
-        [126, 50.3],
-        [199, 66.6],
-        [232, 49.2]
+        [1, 60.9],
+        [126, 38.8],
+        [150, 43.6],
+        [202, 71.5],
+        [232, 44.4]
       ],
-      "crossing": 0
+      "crossing": 2
     },
-    "src/effects/searchAndDeck/searchAndArrange.ts": { "minutes": 8.9 },
-    "src/effects/searchAndDeck/searchAndShuffleKinds.ts": { "minutes": 21.8 },
-    "src/effects/searchAndDeck/searchKinds.ts": { "minutes": 47.7 },
-    "src/effects/searchAndDeck/shuffleKinds.ts": { "minutes": 25.9 },
-    "src/effects/setupAndEnd/setupAndEndKinds.ts": { "minutes": 13.5 },
-    "src/effects/swap/swapKinds.ts": { "minutes": 53.4 },
+    "src/effects/searchAndDeck/searchAndArrange.ts": { "minutes": 7.1 },
+    "src/effects/searchAndDeck/searchAndShuffleKinds.ts": { "minutes": 23.2 },
+    "src/effects/searchAndDeck/searchKinds.ts": { "minutes": 47 },
+    "src/effects/searchAndDeck/shuffleKinds.ts": { "minutes": 32.5 },
+    "src/effects/setupAndEnd/setupAndEndKinds.ts": { "minutes": 12.7 },
+    "src/effects/swap/swapKinds.ts": {
+      "minutes": 69.7,
+      "pieces": [
+        [1, 35.2],
+        [631, 34.5]
+      ],
+      "crossing": 1
+    },
     "src/effects/triggers/chooseCard.ts": { "minutes": 4.3 },
     "src/effects/triggers/chooseCards.ts": {
       "minutes": 220.7,
       "pieces": [
-        [1, 47.1],
-        [106, 51.8],
-        [232, 67.3],
-        [335, 54.4]
+        [1, 43.2],
+        [111, 72],
+        [263, 49.6],
+        [342, 56]
       ],
-      "crossing": 1
+      "crossing": 2
     },
     "src/effects/triggers/chooseKinds.ts": { "minutes": 30.9 },
     "src/effects/triggers/firstTimeEachTurnTriggers.ts": {
@@ -572,348 +554,402 @@
       "crossing": 1
     },
     "src/effects/triggers/resolveKinds.ts": { "minutes": 27.4 },
-    "src/effects/turnAndActions/breakAndPlayHooks.ts": { "minutes": 30.6 },
-    "src/effects/turnAndActions/breakKinds.ts": { "minutes": 29.3 },
-    "src/effects/turnAndActions/clickPrimitives.ts": { "minutes": 16.1 },
-    "src/effects/turnAndActions/playKinds.ts": { "minutes": 16.5 },
+    "src/effects/turnAndActions/breakAndPlayHooks.ts": { "minutes": 43.5 },
+    "src/effects/turnAndActions/breakKinds.ts": { "minutes": 31.9 },
+    "src/effects/turnAndActions/clickPrimitives.ts": { "minutes": 14.6 },
+    "src/effects/turnAndActions/playKinds.ts": { "minutes": 21.2 },
     "src/effects/turnAndActions/psiPrimitives.ts": { "minutes": 4.3 },
-    "src/effects/turnAndActions/scoreAndForfeitKinds.ts": { "minutes": 11.6 },
-    "src/effects/turnAndActions/tracePrimitives.ts": { "minutes": 5.8 },
-    "src/effects/turnAndActions/turnAndActionKinds.ts": { "minutes": 23.8 },
+    "src/effects/turnAndActions/scoreAndForfeitKinds.ts": { "minutes": 9.7 },
+    "src/effects/turnAndActions/tracePrimitives.ts": { "minutes": 4.8 },
+    "src/effects/turnAndActions/turnAndActionKinds.ts": { "minutes": 29.7 },
     "src/effects/uninstallAndPosition/moveKinds.ts": { "minutes": 30.2 },
     "src/effects/uninstallAndPosition/returnKinds.ts": { "minutes": 13.6 },
     "src/effects/uninstallAndPosition/uninstallAndPositionKinds.ts": {
       "minutes": 16
     },
     "src/effects/visibility/cardNames.ts": { "minutes": 0.5 },
-    "src/effects/visibility/exposeAndReveal.ts": { "minutes": 2.7 },
-    "src/effects/visibility/lookKinds.ts": { "minutes": 33.1 },
-    "src/effects/visibility/revealKinds.ts": { "minutes": 34.8 },
+    "src/effects/visibility/exposeAndReveal.ts": { "minutes": 2.3 },
+    "src/effects/visibility/lookKinds.ts": { "minutes": 27 },
+    "src/effects/visibility/revealKinds.ts": { "minutes": 40.6 },
     "src/effects/visibility/visibilityKinds.ts": {
-      "minutes": 64.2,
+      "minutes": 61.9,
       "pieces": [
-        [1, 32.5],
-        [778, 31.7]
+        [1, 30.9],
+        [965, 31]
       ],
       "crossing": 1
     },
     "src/index.ts": { "minutes": 0 },
     "src/legality/candidateClicks.ts": {
-      "minutes": 792.4,
+      "minutes": 1224.2,
       "pieces": [
-        [1, 57.9],
-        [133, 53.9],
-        [200, 59.6],
-        [259, 58.4],
-        [326, 55],
-        [414, 47.1],
-        [451, 77.1],
-        [594, 43.7],
-        [637, 57.9],
-        [700, 59],
-        [763, 50.5],
-        [807, 45.4],
-        [877, 78.3],
-        [971, 48.8]
+        [1, 72.2],
+        [104, 49.6],
+        [122, 51.6],
+        [136, 51.5],
+        [203, 67],
+        [267, 70.2],
+        [367, 32.9],
+        [393, 58.4],
+        [435, 61.5],
+        [448, 69.3],
+        [465, 70.5],
+        [617, 41.7],
+        [676, 33.3],
+        [685, 95.8],
+        [692, 52.9],
+        [721, 40.1],
+        [763, 58.5],
+        [792, 76.3],
+        [891, 66.5],
+        [930, 37.6],
+        [1000, 66.8]
       ],
-      "crossing": 29
+      "crossing": 51
     },
     "src/legality/candidatePending.ts": {
-      "minutes": 105.6,
+      "minutes": 117,
       "pieces": [
-        [1, 52.9],
-        [303, 52.7]
-      ],
-      "crossing": 1
-    },
-    "src/legality/candidateRun.ts": {
-      "minutes": 800.3,
-      "pieces": [
-        [1, 55.9],
-        [124, 57.9],
-        [172, 59.9],
-        [238, 48],
-        [284, 61.9],
-        [340, 63.2],
-        [394, 60.5],
-        [441, 52],
-        [491, 56.6],
-        [550, 53.3],
-        [584, 67.8],
-        [649, 59.9],
-        [695, 44.8],
-        [741, 58.6]
-      ],
-      "crossing": 41
-    },
-    "src/legality/candidates.ts": { "minutes": 35 },
-    "src/legality/checkpointFirstEachTurnMarks.ts": {
-      "minutes": 341.6,
-      "pieces": [
-        [1, 58.1],
-        [329, 52.5],
-        [563, 58.7],
-        [837, 57.8],
-        [1089, 56.6],
-        [1341, 57.8]
-      ],
-      "crossing": 0
-    },
-    "src/legality/checkpointHookMarks.ts": {
-      "minutes": 394,
-      "pieces": [
-        [1, 43.4],
-        [103, 66.7],
-        [214, 59.9],
-        [325, 54.7],
-        [427, 53.9],
-        [529, 59.2],
-        [626, 56.2]
+        [1, 55.3],
+        [514, 61.7]
       ],
       "crossing": 2
     },
-    "src/legality/checkpointRules.ts": {
-      "minutes": 478.2,
+    "src/legality/candidateRun.ts": {
+      "minutes": 1286.4,
       "pieces": [
-        [1, 54.6],
-        [173, 58.9],
-        [291, 59.5],
-        [408, 67.5],
-        [547, 48.5],
-        [613, 74.3],
-        [683, 52.2],
-        [755, 62.6]
+        [1, 52],
+        [112, 60],
+        [124, 64.1],
+        [176, 60.7],
+        [263, 54.2],
+        [340, 52.4],
+        [388, 64.4],
+        [471, 62.1],
+        [487, 53.5],
+        [488, 74.3],
+        [518, 58.2],
+        [539, 45],
+        [555, 60.5],
+        [567, 43.5],
+        [589, 63.6],
+        [605, 72.3],
+        [617, 65.4],
+        [651, 49.9],
+        [655, 38.4],
+        [662, 83],
+        [670, 55.1],
+        [700, 53.7]
       ],
-      "crossing": 0
+      "crossing": 69
     },
-    "src/legality/checkpointRunMarks.ts": {
-      "minutes": 417.8,
+    "src/legality/candidates.ts": { "minutes": 59.2 },
+    "src/legality/checkpointFirstEachTurnMarks.ts": {
+      "minutes": 617.3,
       "pieces": [
-        [1, 66.4],
-        [245, 44.6],
-        [334, 74.1],
-        [524, 54.9],
-        [637, 53.4],
-        [742, 62.2],
-        [882, 62.2]
-      ],
-      "crossing": 0
-    },
-    "src/legality/checkpoints.ts": {
-      "minutes": 332.6,
-      "pieces": [
-        [1, 63.5],
-        [299, 47.5],
-        [403, 56.1],
-        [504, 51.5],
-        [564, 59],
-        [656, 55]
-      ],
-      "crossing": 4
-    },
-    "src/legality/priority.ts": {
-      "minutes": 183.9,
-      "pieces": [
-        [1, 37.9],
-        [98, 55.4],
-        [189, 38.8],
-        [258, 51.8]
-      ],
-      "crossing": 0
-    },
-    "src/legality/query.ts": {
-      "minutes": 576,
-      "pieces": [
-        [1, 57.4],
-        [162, 58],
-        [249, 49.4],
-        [402, 72],
-        [516, 64.7],
-        [563, 48.8],
-        [617, 52.5],
-        [687, 59.8],
-        [757, 65.3],
-        [834, 48.2]
-      ],
-      "crossing": 21
-    },
-    "src/legality/trial.ts": { "minutes": 0 },
-    "src/state/access/access.ts": {
-      "minutes": 398.2,
-      "pieces": [
-        [1, 66.4],
-        [195, 55.3],
-        [360, 53.7],
-        [496, 54],
-        [660, 56],
-        [848, 55.6],
-        [1024, 57.3]
-      ],
-      "crossing": 1
-    },
-    "src/state/access/accessAbilityHooks.ts": { "minutes": 29.7 },
-    "src/state/access/accessCard.ts": {
-      "minutes": 412.5,
-      "pieces": [
-        [1, 60.6],
-        [207, 61.6],
-        [317, 54.3],
-        [397, 54.3],
-        [528, 76.7],
-        [649, 42.5],
-        [737, 62.6]
+        [1, 52.6],
+        [287, 58.1],
+        [563, 49.4],
+        [716, 61.8],
+        [758, 51.3],
+        [811, 46.9],
+        [975, 71.6],
+        [1045, 63.3],
+        [1137, 62.2],
+        [1224, 51.1],
+        [1426, 49]
       ],
       "crossing": 3
     },
-    "src/state/access/accessFilter.ts": {
-      "minutes": 99,
+    "src/legality/checkpointHookMarks.ts": {
+      "minutes": 619,
       "pieces": [
-        [1, 47.8],
-        [80, 51.2]
+        [1, 56.1],
+        [58, 50.3],
+        [214, 70],
+        [255, 54],
+        [295, 60.9],
+        [393, 61.7],
+        [434, 41.2],
+        [495, 42.8],
+        [529, 72.8],
+        [593, 57.7],
+        [660, 51.5]
       ],
-      "crossing": 0
+      "crossing": 5
     },
-    "src/state/access/accessOutsideBreach.ts": { "minutes": 5.7 },
-    "src/state/access/accessTrash.ts": {
-      "minutes": 173.4,
+    "src/legality/checkpointRules.ts": {
+      "minutes": 732,
       "pieces": [
-        [1, 70.3],
-        [413, 42.4],
-        [627, 60.7]
+        [1, 55.1],
+        [74, 70.3],
+        [161, 46.2],
+        [233, 50.2],
+        [408, 54.8],
+        [524, 60.4],
+        [603, 58.2],
+        [653, 59.1],
+        [695, 52.3],
+        [746, 58.2],
+        [787, 60],
+        [809, 45],
+        [826, 62.2]
       ],
-      "crossing": 0
+      "crossing": 3
     },
-    "src/state/access/breachAlreadyReplaced.ts": { "minutes": 3.6 },
-    "src/state/access/candidateZones.ts": {
-      "minutes": 114.9,
+    "src/legality/checkpointRunMarks.ts": {
+      "minutes": 795.5,
       "pieces": [
-        [1, 59.2],
-        [154, 55.7]
+        [1, 62.9],
+        [140, 47.6],
+        [212, 47.5],
+        [304, 82],
+        [404, 46.7],
+        [444, 52.1],
+        [524, 72.3],
+        [637, 32.8],
+        [677, 65.4],
+        [742, 49],
+        [813, 74.2],
+        [882, 37.2],
+        [920, 81.5],
+        [950, 44.4]
       ],
-      "crossing": 0
+      "crossing": 3
     },
-    "src/state/access/gripInsteadOfBreach.ts": { "minutes": 19.6 },
-    "src/state/access/preAccess.ts": { "minutes": 44.1 },
-    "src/state/cardFlags/cardDeclarations.ts": {
-      "minutes": 393.9,
+    "src/legality/checkpoints.ts": {
+      "minutes": 507.1,
       "pieces": [
-        [1, 63.1],
-        [295, 55.8],
-        [410, 50.2],
-        [525, 60.2],
-        [668, 52],
-        [851, 49.8],
-        [878, 62.8]
+        [1, 62.2],
+        [262, 53.1],
+        [385, 54.1],
+        [421, 48.5],
+        [457, 63],
+        [489, 56.8],
+        [511, 46.1],
+        [529, 72.3],
+        [548, 50.9]
+      ],
+      "crossing": 17
+    },
+    "src/legality/priority.ts": {
+      "minutes": 332.9,
+      "pieces": [
+        [1, 56.8],
+        [53, 66.4],
+        [81, 47.3],
+        [108, 50.2],
+        [150, 57.5],
+        [234, 54.7]
       ],
       "crossing": 2
     },
-    "src/state/cardFlags/staticFlags.ts": {
-      "minutes": 342.7,
+    "src/legality/query.ts": {
+      "minutes": 1085.2,
       "pieces": [
-        [1, 57.9],
-        [135, 58.5],
-        [237, 59],
-        [311, 45.7],
-        [385, 56.7],
-        [510, 64.8]
+        [1, 54.7],
+        [110, 57.9],
+        [128, 57.9],
+        [151, 57.3],
+        [173, 58.5],
+        [202, 55.8],
+        [230, 62.7],
+        [253, 60.9],
+        [265, 51.7],
+        [417, 56.2],
+        [448, 54.8],
+        [488, 44.2],
+        [525, 71.6],
+        [582, 52.2],
+        [617, 55.4],
+        [673, 59.6],
+        [717, 65.4],
+        [757, 50.6],
+        [845, 57.7]
       ],
-      "crossing": 1
+      "crossing": 21
     },
-    "src/state/continuous/abilities.ts": { "minutes": 9.2 },
-    "src/state/continuous/active.ts": {
-      "minutes": 102.4,
+    "src/legality/trial.ts": { "minutes": 6.3 },
+    "src/state/access/access.ts": {
+      "minutes": 364.7,
       "pieces": [
-        [1, 40.6],
-        [66, 61.8]
+        [1, 53.1],
+        [148, 40.7],
+        [410, 62.8],
+        [574, 61.7],
+        [622, 41.4],
+        [675, 60.3],
+        [806, 44.6]
+      ],
+      "crossing": 5
+    },
+    "src/state/access/accessAbilityHooks.ts": { "minutes": 35.2 },
+    "src/state/access/accessCard.ts": {
+      "minutes": 393.9,
+      "pieces": [
+        [1, 44.4],
+        [133, 69.6],
+        [249, 50.7],
+        [329, 54.5],
+        [397, 72.3],
+        [468, 47.1],
+        [649, 55.3]
+      ],
+      "crossing": 2
+    },
+    "src/state/access/accessFilter.ts": {
+      "minutes": 109,
+      "pieces": [
+        [1, 53.8],
+        [62, 55.2]
       ],
       "crossing": 0
     },
-    "src/state/continuous/breakerMods.ts": { "minutes": 1.5 },
-    "src/state/continuous/continuousCosts.ts": {
-      "minutes": 235.4,
+    "src/state/access/accessOutsideBreach.ts": { "minutes": 9 },
+    "src/state/access/accessTrash.ts": {
+      "minutes": 293.1,
       "pieces": [
-        [1, 45.4],
-        [121, 71.3],
-        [179, 63.9],
-        [182, 54.7]
+        [1, 67.3],
+        [201, 53.7],
+        [413, 49.2],
+        [513, 67],
+        [627, 55.8]
+      ],
+      "crossing": 0
+    },
+    "src/state/access/breachAlreadyReplaced.ts": { "minutes": 3.4 },
+    "src/state/access/candidateZones.ts": {
+      "minutes": 88.8,
+      "pieces": [
+        [1, 45.3],
+        [154, 43.5]
+      ],
+      "crossing": 0
+    },
+    "src/state/access/gripInsteadOfBreach.ts": { "minutes": 16.7 },
+    "src/state/access/preAccess.ts": { "minutes": 34.9 },
+    "src/state/cardFlags/cardDeclarations.ts": {
+      "minutes": 403.5,
+      "pieces": [
+        [1, 61.1],
+        [316, 63.9],
+        [462, 46.6],
+        [594, 58.7],
+        [710, 66.6],
+        [854, 40.1],
+        [901, 66.6]
+      ],
+      "crossing": 1
+    },
+    "src/state/cardFlags/staticFlags.ts": {
+      "minutes": 344.2,
+      "pieces": [
+        [1, 54.8],
+        [158, 72.1],
+        [237, 44.7],
+        [297, 50.2],
+        [368, 58.2],
+        [407, 64.2]
+      ],
+      "crossing": 0
+    },
+    "src/state/continuous/abilities.ts": { "minutes": 9.5 },
+    "src/state/continuous/active.ts": {
+      "minutes": 161.6,
+      "pieces": [
+        [1, 41.9],
+        [43, 62.4],
+        [81, 57.3]
+      ],
+      "crossing": 1
+    },
+    "src/state/continuous/breakerMods.ts": { "minutes": 2.5 },
+    "src/state/continuous/continuousCosts.ts": {
+      "minutes": 199.5,
+      "pieces": [
+        [1, 49.7],
+        [101, 61],
+        [148, 24.8],
+        [179, 63.9]
       ],
       "crossing": 4
     },
     "src/state/continuous/continuousEffects.ts": {
-      "minutes": 155.4,
+      "minutes": 144.6,
       "pieces": [
-        [1, 48.7],
-        [232, 51.6],
-        [444, 55.1]
+        [1, 45.9],
+        [146, 43.4],
+        [357, 55.3]
       ],
-      "crossing": 0
+      "crossing": 1
     },
     "src/state/continuous/continuousSubs.ts": {
-      "minutes": 126.8,
+      "minutes": 151.5,
       "pieces": [
-        [1, 40.3],
-        [182, 44.9],
-        [241, 41.6]
+        [1, 49],
+        [182, 42.5],
+        [241, 60.1]
       ],
       "crossing": 0
     },
     "src/state/continuous/currents.ts": {
-      "minutes": 145.9,
+      "minutes": 226.1,
       "pieces": [
-        [1, 43.2],
-        [42, 47.2],
-        [125, 55.6]
+        [1, 69.6],
+        [42, 51.6],
+        [58, 48.3],
+        [134, 56.6]
       ],
-      "crossing": 0
+      "crossing": 1
     },
-    "src/state/continuous/handSize.ts": { "minutes": 32.3 },
+    "src/state/continuous/handSize.ts": { "minutes": 48.8 },
     "src/state/continuous/handSizeSubroutines.ts": { "minutes": 0.5 },
-    "src/state/continuous/lingeringEffects.ts": { "minutes": 48.8 },
-    "src/state/continuous/lockdowns.ts": { "minutes": 12.8 },
-    "src/state/counters/advanceTargets.ts": { "minutes": 1.1 },
-    "src/state/counters/advanceable.ts": { "minutes": 4.8 },
-    "src/state/counters/powerCounters.ts": { "minutes": 47.7 },
+    "src/state/continuous/lingeringEffects.ts": { "minutes": 42.5 },
+    "src/state/continuous/lockdowns.ts": { "minutes": 15.8 },
+    "src/state/counters/advanceTargets.ts": { "minutes": 2.1 },
+    "src/state/counters/advanceable.ts": { "minutes": 40.8 },
+    "src/state/counters/powerCounters.ts": { "minutes": 43.4 },
     "src/state/damageAndPrevention/damage.ts": {
-      "minutes": 115.1,
+      "minutes": 161.8,
       "pieces": [
-        [1, 70.5],
-        [632, 44.6]
+        [1, 66.9],
+        [389, 48.2],
+        [632, 46.7]
       ],
       "crossing": 0
     },
-    "src/state/damageAndPrevention/prevent.ts": { "minutes": 17.9 },
+    "src/state/damageAndPrevention/prevent.ts": { "minutes": 19.7 },
     "src/state/events.ts": { "minutes": 3.6 },
-    "src/state/hostingAndTrash/host.ts": { "minutes": 46.7 },
+    "src/state/hostingAndTrash/host.ts": { "minutes": 43.8 },
     "src/state/hostingAndTrash/trash.ts": {
-      "minutes": 87.2,
+      "minutes": 84.6,
       "pieces": [
         [1, 42.1],
-        [293, 45.1]
+        [446, 42.5]
       ],
       "crossing": 0
     },
     "src/state/hostingAndTrash/trashHooks.ts": {
-      "minutes": 393.6,
+      "minutes": 342.1,
       "pieces": [
-        [1, 58.8],
-        [252, 50],
-        [344, 65.9],
-        [392, 37.7],
-        [661, 77.2],
-        [781, 45],
-        [879, 59]
+        [1, 61.6],
+        [236, 52.5],
+        [417, 55.5],
+        [598, 58.4],
+        [806, 60.2],
+        [981, 53.9]
       ],
-      "crossing": 0
+      "crossing": 1
     },
-    "src/state/hostingAndTrash/trashPrevent.ts": { "minutes": 36.8 },
+    "src/state/hostingAndTrash/trashPrevent.ts": { "minutes": 22.7 },
     "src/state/ids.ts": { "minutes": 3.7 },
     "src/state/install/firstInstallDiscount.ts": {
-      "minutes": 73.8,
+      "minutes": 104.7,
       "pieces": [
-        [1, 32.6],
-        [30, 41.2]
+        [1, 58.1],
+        [15, 46.6]
       ],
-      "crossing": 0
+      "crossing": 2
     },
     "src/state/install/installCorp.ts": {
       "minutes": 584.8,
@@ -932,86 +968,101 @@
       "crossing": 4
     },
     "src/state/install/installRunner.ts": {
-      "minutes": 478.9,
+      "minutes": 642.7,
       "pieces": [
-        [1, 45.4],
-        [428, 70.8],
-        [531, 67.1],
-        [805, 56.9],
-        [985, 57.3],
-        [1102, 68.1],
-        [1122, 40.6],
-        [1197, 72.6]
+        [1, 51.2],
+        [428, 59.4],
+        [456, 63.5],
+        [589, 58.7],
+        [744, 64.6],
+        [805, 66.1],
+        [870, 41.3],
+        [1073, 63.4],
+        [1113, 57.4],
+        [1130, 52.1],
+        [1284, 64.9]
       ],
-      "crossing": 2
+      "crossing": 7
     },
-    "src/state/install/playArea.ts": { "minutes": 30.1 },
+    "src/state/install/playArea.ts": { "minutes": 46.7 },
     "src/state/install/programHardwareInstall.ts": {
-      "minutes": 291.1,
+      "minutes": 210.9,
       "pieces": [
-        [1, 69.2],
-        [98, 53.9],
-        [140, 51.2],
-        [231, 56.9],
-        [314, 59.9]
-      ],
-      "crossing": 3
-    },
-    "src/state/install/virusInstall.ts": { "minutes": 40.7 },
-    "src/state/keywordsAndCredits/badPublicityHooks.ts": { "minutes": 3.2 },
-    "src/state/keywordsAndCredits/corpCausedCreditLoss.ts": { "minutes": 8.1 },
-    "src/state/keywordsAndCredits/costs.ts": {
-      "minutes": 670.9,
-      "pieces": [
-        [1, 61.7],
-        [189, 58.2],
-        [317, 51.7],
-        [434, 51.2],
-        [478, 55.1],
-        [525, 62.1],
-        [630, 59.9],
-        [730, 47.8],
-        [788, 56.5],
-        [896, 56.5],
-        [994, 49.9],
-        [1133, 60.4]
-      ],
-      "crossing": 10
-    },
-    "src/state/keywordsAndCredits/hostedCredits.ts": { "minutes": 30.4 },
-    "src/state/keywordsAndCredits/keywords.ts": { "minutes": 6.5 },
-    "src/state/keywordsAndCredits/outsidePoolSpend.ts": { "minutes": 2.7 },
-    "src/state/keywordsAndCredits/runnerCredits.ts": {
-      "minutes": 491.1,
-      "pieces": [
-        [1, 55.4],
-        [185, 42.4],
-        [294, 64.9],
-        [433, 43.5],
-        [518, 61],
-        [615, 68.4],
-        [763, 55.8],
-        [854, 50.9],
-        [966, 48.8]
+        [1, 58.1],
+        [112, 46.6],
+        [228, 54.4],
+        [300, 51.7]
       ],
       "crossing": 2
     },
-    "src/state/keywordsAndCredits/tags.ts": { "minutes": 29.8 },
-    "src/state/rez/active.ts": { "minutes": 0.5 },
-    "src/state/rez/iceRezHooks.ts": { "minutes": 57.4 },
-    "src/state/rez/rez.ts": {
-      "minutes": 590.9,
+    "src/state/install/virusInstall.ts": { "minutes": 29.3 },
+    "src/state/keywordsAndCredits/badPublicityHooks.ts": { "minutes": 5.6 },
+    "src/state/keywordsAndCredits/corpCausedCreditLoss.ts": { "minutes": 8.2 },
+    "src/state/keywordsAndCredits/costs.ts": {
+      "minutes": 690.2,
       "pieces": [
-        [1, 63],
-        [248, 53.8],
-        [386, 62.6],
-        [553, 60.1],
-        [749, 58.8],
-        [945, 49.1],
-        [1077, 64.3],
-        [1207, 58.4],
-        [1326, 66.8],
-        [1471, 54.2]
+        [1, 58.5],
+        [178, 53.6],
+        [271, 55.1],
+        [434, 62.2],
+        [478, 53.3],
+        [500, 62.7],
+        [525, 58.1],
+        [730, 55.9],
+        [810, 61.1],
+        [1002, 53.5],
+        [1096, 69.1],
+        [1172, 47]
+      ],
+      "crossing": 11
+    },
+    "src/state/keywordsAndCredits/hostedCredits.ts": { "minutes": 15.3 },
+    "src/state/keywordsAndCredits/keywords.ts": { "minutes": 4.3 },
+    "src/state/keywordsAndCredits/outsidePoolSpend.ts": { "minutes": 3.2 },
+    "src/state/keywordsAndCredits/runnerCredits.ts": {
+      "minutes": 710.6,
+      "pieces": [
+        [1, 62.1],
+        [215, 54.6],
+        [404, 61.1],
+        [511, 47.4],
+        [667, 71.1],
+        [722, 55.7],
+        [741, 69.2],
+        [780, 56.2],
+        [803, 48],
+        [854, 57.8],
+        [921, 59.6],
+        [1008, 68]
+      ],
+      "crossing": 11
+    },
+    "src/state/keywordsAndCredits/tags.ts": { "minutes": 33.2 },
+    "src/state/rez/active.ts": { "minutes": 3.4 },
+    "src/state/rez/iceRezHooks.ts": {
+      "minutes": 109.8,
+      "pieces": [
+        [1, 57.7],
+        [156, 52.1]
+      ],
+      "crossing": 1
+    },
+    "src/state/rez/rez.ts": {
+      "minutes": 726.2,
+      "pieces": [
+        [1, 48.1],
+        [211, 66.8],
+        [352, 43.9],
+        [486, 65.3],
+        [554, 45.2],
+        [881, 61.8],
+        [996, 58.1],
+        [1207, 59.3],
+        [1237, 48.7],
+        [1366, 62.2],
+        [1421, 45.8],
+        [1482, 68],
+        [1515, 53.1]
       ],
       "crossing": 2
     },
@@ -1021,33 +1072,31 @@
     "src/state/run/jackOutCosts.ts": { "minutes": 26.9 },
     "src/state/run/onEncounter.ts": { "minutes": 17 },
     "src/state/run/run.ts": {
-      "minutes": 241.4,
+      "minutes": 274,
       "pieces": [
-        [1, 48.6],
-        [190, 47],
-        [297, 49.6],
-        [423, 48.1],
-        [547, 48.1]
+        [1, 55.5],
+        [233, 51.7],
+        [320, 61.9],
+        [438, 47.2],
+        [516, 57.7]
       ],
-      "crossing": 2
+      "crossing": 3
     },
     "src/state/run/runHooks.ts": {
-      "minutes": 660.9,
+      "minutes": 599,
       "pieces": [
-        [1, 56.2],
-        [159, 44.8],
-        [270, 70.3],
-        [431, 43.9],
-        [542, 51.9],
-        [663, 57.1],
-        [823, 62.8],
-        [979, 54.8],
-        [1158, 52.9],
-        [1272, 56.6],
-        [1371, 55.2],
-        [1478, 54.3]
+        [1, 46.6],
+        [96, 68.4],
+        [210, 69.8],
+        [344, 55],
+        [588, 58.5],
+        [786, 60.9],
+        [848, 57.6],
+        [1128, 63.7],
+        [1290, 55.5],
+        [1395, 63.1]
       ],
-      "crossing": 4
+      "crossing": 3
     },
     "src/state/run/runInitiateTax.ts": { "minutes": 18.7 },
     "src/state/run/runLegality.ts": { "minutes": 55.6 },
@@ -1060,156 +1109,179 @@
       "crossing": 0
     },
     "src/state/searchAndDeck/hiddenSearch.ts": { "minutes": 0 },
-    "src/state/setupAndEnd/additionalIdentities.ts": { "minutes": 10 },
-    "src/state/setupAndEnd/beforeFirstTurnHooks.ts": { "minutes": 0 },
-    "src/state/setupAndEnd/createGame.ts": { "minutes": 34.6 },
-    "src/state/setupAndEnd/gameEnd.ts": { "minutes": 58.4 },
-    "src/state/setupAndEnd/identityFace.ts": { "minutes": 3.7 },
-    "src/state/setupAndEnd/identityFlipHooks.ts": { "minutes": 14.8 },
-    "src/state/setupAndEnd/setupGame.ts": {
-      "minutes": 68.7,
+    "src/state/setupAndEnd/additionalIdentities.ts": { "minutes": 9.4 },
+    "src/state/setupAndEnd/beforeFirstTurnHooks.ts": { "minutes": 0.1 },
+    "src/state/setupAndEnd/createGame.ts": {
+      "minutes": 94.1,
       "pieces": [
-        [1, 39.2],
-        [211, 29.5]
+        [1, 54.1],
+        [150, 40]
       ],
       "crossing": 0
     },
-    "src/state/setupAndEnd/startingHand.ts": { "minutes": 5.4 },
-    "src/state/swap/swap.ts": { "minutes": 12.3 },
-    "src/state/triggers/cardLifecycleHooks.ts": {
-      "minutes": 66.6,
+    "src/state/setupAndEnd/gameEnd.ts": {
+      "minutes": 111.5,
       "pieces": [
-        [1, 34.9],
-        [197, 31.7]
+        [1, 46.3],
+        [93, 65.2]
+      ],
+      "crossing": 0
+    },
+    "src/state/setupAndEnd/identityFace.ts": { "minutes": 1.7 },
+    "src/state/setupAndEnd/identityFlipHooks.ts": { "minutes": 13.9 },
+    "src/state/setupAndEnd/setupGame.ts": {
+      "minutes": 83.4,
+      "pieces": [
+        [1, 36.7],
+        [215, 46.7]
+      ],
+      "crossing": 1
+    },
+    "src/state/setupAndEnd/startingHand.ts": { "minutes": 5.2 },
+    "src/state/swap/swap.ts": { "minutes": 10.8 },
+    "src/state/triggers/cardLifecycleHooks.ts": {
+      "minutes": 165.7,
+      "pieces": [
+        [1, 66],
+        [104, 54.3],
+        [317, 45.4]
       ],
       "crossing": 0
     },
     "src/state/triggers/checkpointSnapshot.ts": {
-      "minutes": 123.8,
+      "minutes": 110,
       "pieces": [
-        [1, 45.4],
-        [99, 36],
-        [120, 42.3]
+        [1, 48],
+        [112, 62]
       ],
-      "crossing": 3
+      "crossing": 1
     },
     "src/state/triggers/companionHooks.ts": { "minutes": 1.1 },
-    "src/state/triggers/hostDuration.ts": { "minutes": 10.1 },
-    "src/state/triggers/inlineConditionalHooks.ts": { "minutes": 8.6 },
-    "src/state/triggers/miscConditionalHooks.ts": { "minutes": 38.7 },
+    "src/state/triggers/hostDuration.ts": { "minutes": 10.4 },
+    "src/state/triggers/inlineConditionalHooks.ts": { "minutes": 9.6 },
+    "src/state/triggers/miscConditionalHooks.ts": { "minutes": 48.8 },
     "src/state/triggers/pendingAbilities.ts": {
-      "minutes": 231.9,
+      "minutes": 298.6,
       "pieces": [
-        [1, 61],
-        [103, 68.6],
-        [140, 37],
-        [182, 65.3]
+        [1, 64],
+        [103, 55.3],
+        [133, 72.6],
+        [140, 49],
+        [217, 57.7]
       ],
-      "crossing": 13
+      "crossing": 14
     },
     "src/state/triggers/pendingChoice.ts": {
-      "minutes": 81.4,
+      "minutes": 127.7,
       "pieces": [
-        [1, 43.4],
-        [78, 38]
+        [1, 43.2],
+        [42, 45.3],
+        [78, 39.2]
       ],
-      "crossing": 0
+      "crossing": 2
     },
-    "src/state/triggers/replacements.ts": { "minutes": 10.9 },
-    "src/state/triggers/storedConditionalHooks.ts": { "minutes": 6.6 },
+    "src/state/triggers/replacements.ts": { "minutes": 21.1 },
+    "src/state/triggers/storedConditionalHooks.ts": { "minutes": 10.5 },
     "src/state/triggers/storedTriggers.ts": {
-      "minutes": 319,
+      "minutes": 366,
       "pieces": [
-        [1, 51],
-        [126, 44.9],
-        [203, 54.3],
-        [294, 67.6],
-        [414, 59.3],
-        [522, 42.1]
+        [1, 61.7],
+        [126, 30.9],
+        [203, 74.9],
+        [294, 49.3],
+        [322, 47.6],
+        [385, 54.9],
+        [467, 46.7]
       ],
-      "crossing": 0
+      "crossing": 1
     },
-    "src/state/triggers/strengthIncrease.ts": { "minutes": 18.4 },
+    "src/state/triggers/strengthIncrease.ts": { "minutes": 12 },
     "src/state/triggers/triggerPredicates.ts": {
-      "minutes": 287.7,
+      "minutes": 443.1,
       "pieces": [
-        [1, 57.4],
-        [1009, 56.4],
-        [1165, 59.8],
-        [1342, 59.5],
-        [1513, 54.6]
+        [1, 56.2],
+        [1009, 63.7],
+        [1084, 52.7],
+        [1121, 52.6],
+        [1153, 39],
+        [1214, 68.1],
+        [1235, 45.3],
+        [1451, 65.4]
       ],
-      "crossing": 3
+      "crossing": 6
     },
-    "src/state/turnAndActions/agendaHooks.ts": { "minutes": 7.2 },
+    "src/state/turnAndActions/agendaHooks.ts": { "minutes": 10.4 },
     "src/state/turnAndActions/break.ts": {
-      "minutes": 124.5,
+      "minutes": 96.8,
       "pieces": [
-        [1, 41.8],
-        [309, 44.1],
-        [547, 38.6]
+        [1, 50.7],
+        [439, 46.1]
       ],
       "crossing": 0
     },
-    "src/state/turnAndActions/clickHooks.ts": { "minutes": 56.3 },
+    "src/state/turnAndActions/clickHooks.ts": { "minutes": 52.2 },
     "src/state/turnAndActions/corpActionHooks.ts": {
-      "minutes": 69.9,
+      "minutes": 126,
       "pieces": [
-        [1, 35.4],
-        [97, 34.5]
+        [1, 48.7],
+        [48, 39],
+        [82, 38.3]
       ],
       "crossing": 1
     },
-    "src/state/turnAndActions/corpTurnBeginHooks.ts": { "minutes": 34.4 },
-    "src/state/turnAndActions/corpTurnEndHooks.ts": { "minutes": 7.7 },
-    "src/state/turnAndActions/firstClickMust.ts": { "minutes": 40 },
-    "src/state/turnAndActions/phaseEndHooks.ts": { "minutes": 26 },
-    "src/state/turnAndActions/psi.ts": { "minutes": 4.6 },
-    "src/state/turnAndActions/runnerTurnBeginHooks.ts": { "minutes": 18.7 },
-    "src/state/turnAndActions/runnerTurnEndHooks.ts": { "minutes": 3.9 },
+    "src/state/turnAndActions/corpTurnBeginHooks.ts": { "minutes": 53.4 },
+    "src/state/turnAndActions/corpTurnEndHooks.ts": { "minutes": 14.6 },
+    "src/state/turnAndActions/firstClickMust.ts": { "minutes": 13.2 },
+    "src/state/turnAndActions/phaseEndHooks.ts": { "minutes": 43.4 },
+    "src/state/turnAndActions/psi.ts": { "minutes": 5 },
+    "src/state/turnAndActions/runnerTurnBeginHooks.ts": { "minutes": 39 },
+    "src/state/turnAndActions/runnerTurnEndHooks.ts": { "minutes": 8.4 },
     "src/state/turnAndActions/scoring.ts": {
-      "minutes": 212.5,
+      "minutes": 220.5,
       "pieces": [
-        [1, 56],
-        [120, 46.4],
-        [179, 60.1],
-        [288, 50]
+        [1, 56.1],
+        [134, 61.8],
+        [288, 47.7],
+        [343, 54.9]
       ],
-      "crossing": 1
+      "crossing": 2
     },
-    "src/state/turnAndActions/trace.ts": { "minutes": 9.3 },
+    "src/state/turnAndActions/trace.ts": { "minutes": 12.5 },
     "src/state/turnAndActions/turn.ts": {
-      "minutes": 1455.3,
+      "minutes": 1657.7,
       "pieces": [
-        [1, 57.9],
-        [47, 57.9],
-        [88, 57.9],
-        [116, 60],
-        [153, 57.9],
-        [187, 57.9],
-        [221, 60],
-        [243, 55.9],
-        [276, 60],
-        [311, 56.6],
-        [354, 57.9],
-        [398, 57.9],
-        [426, 57.9],
-        [459, 60],
-        [507, 66.2],
-        [552, 45.5],
-        [598, 70.4],
-        [642, 60],
-        [690, 47.6],
-        [709, 47.6],
-        [734, 78.6],
-        [765, 39.3],
-        [782, 68.3],
-        [806, 66.2],
-        [841, 49.7]
+        [1, 60.8],
+        [32, 57.3],
+        [55, 61.9],
+        [83, 54.3],
+        [120, 65],
+        [157, 54.1],
+        [198, 58.9],
+        [220, 63.2],
+        [233, 62.5],
+        [246, 57.1],
+        [272, 57],
+        [294, 56.2],
+        [317, 60.3],
+        [347, 60.8],
+        [379, 58.5],
+        [397, 58.1],
+        [410, 58.5],
+        [423, 62.8],
+        [441, 57.3],
+        [455, 58.1],
+        [481, 61.7],
+        [507, 56.6],
+        [530, 55.2],
+        [552, 60.2],
+        [598, 72.5],
+        [719, 44.9],
+        [772, 64.3],
+        [845, 59.5]
       ],
-      "crossing": 30
+      "crossing": 45
     },
-    "src/state/turnAndActions/whenScored.ts": { "minutes": 0.8 },
+    "src/state/turnAndActions/whenScored.ts": { "minutes": 0.9 },
     "src/state/types/abilities.ts": { "minutes": 0 },
     "src/state/types/actions.ts": { "minutes": 0 },
     "src/state/types/card.ts": { "minutes": 0 },
@@ -1229,25 +1301,33 @@
     "src/state/types/shared.ts": { "minutes": 0 },
     "src/state/types/turn.ts": { "minutes": 0 },
     "src/state/types/windows.ts": { "minutes": 0 },
-    "src/state/uninstallAndPosition/rearrange.ts": { "minutes": 0.6 },
-    "src/state/uninstallAndPosition/runPosition.ts": { "minutes": 42.9 },
-    "src/state/uninstallAndPosition/uninstall.ts": { "minutes": 17.7 },
-    "src/state/visibility/expose.ts": { "minutes": 2.9 },
-    "src/state/visibility/reveal.ts": {
-      "minutes": 77.9,
+    "src/state/uninstallAndPosition/rearrange.ts": { "minutes": 0.4 },
+    "src/state/uninstallAndPosition/runPosition.ts": {
+      "minutes": 168.7,
       "pieces": [
-        [1, 39.5],
-        [128, 38.4]
+        [1, 61.1],
+        [151, 48.1],
+        [269, 59.5]
       ],
-      "crossing": 1
+      "crossing": 0
+    },
+    "src/state/uninstallAndPosition/uninstall.ts": { "minutes": 18.9 },
+    "src/state/visibility/expose.ts": { "minutes": 3 },
+    "src/state/visibility/reveal.ts": {
+      "minutes": 75.8,
+      "pieces": [
+        [1, 29.8],
+        [112, 46]
+      ],
+      "crossing": 0
     },
     "src/state/visibility/seatRefs.ts": { "minutes": 17.8 },
     "src/state/visibility/seatVisibility.ts": {
       "minutes": 125.5,
       "pieces": [
-        [1, 41.7],
-        [257, 41.5],
-        [504, 42.3]
+        [1, 42.5],
+        [268, 41.5],
+        [513, 41.5]
       ],
       "crossing": 0
     },
@@ -1265,104 +1345,105 @@
     },
     "src/timing/breachReplacementOrder.ts": { "minutes": 24.6 },
     "src/timing/graph.ts": { "minutes": 13.9 },
-    "src/timing/graph/approachIceSteps.ts": { "minutes": 21.6 },
+    "src/timing/graph/approachIceSteps.ts": { "minutes": 27.8 },
     "src/timing/graph/breachSteps.ts": {
-      "minutes": 115.8,
+      "minutes": 123,
       "pieces": [
-        [1, 56.2],
-        [174, 59.6]
+        [1, 46.1],
+        [158, 42.6],
+        [218, 34.3]
       ],
       "crossing": 4
     },
     "src/timing/graph/corpTurnSteps.ts": {
-      "minutes": 222.5,
+      "minutes": 247.1,
       "pieces": [
-        [1, 53.3],
-        [137, 62.1],
-        [306, 61.5],
-        [421, 45.6]
+        [1, 41.1],
+        [98, 68.6],
+        [162, 37.7],
+        [286, 40.6],
+        [403, 59.1]
       ],
-      "crossing": 7
+      "crossing": 8
     },
     "src/timing/graph/encounterIceSteps.ts": {
-      "minutes": 464.4,
+      "minutes": 393,
       "pieces": [
-        [1, 52.2],
-        [156, 62.5],
-        [341, 71.6],
-        [466, 45.3],
-        [542, 58.7],
-        [674, 56.8],
-        [972, 56.5],
-        [1199, 60.7]
+        [1, 55.8],
+        [249, 50.4],
+        [463, 66.2],
+        [504, 55.4],
+        [655, 55],
+        [932, 47.6],
+        [1143, 62.6]
       ],
-      "crossing": 19
+      "crossing": 20
     },
     "src/timing/graph/movementSteps.ts": {
-      "minutes": 264.1,
+      "minutes": 401.5,
       "pieces": [
-        [1, 46.9],
-        [142, 59.3],
-        [321, 48.5],
-        [396, 60.6],
-        [471, 48.7]
+        [1, 46.7],
+        [60, 55.3],
+        [96, 72.2],
+        [142, 62.7],
+        [194, 55.8],
+        [321, 63.7],
+        [459, 44.9]
       ],
-      "crossing": 13
+      "crossing": 17
     },
-    "src/timing/graph/openingSteps.ts": { "minutes": 38.5 },
+    "src/timing/graph/openingSteps.ts": { "minutes": 31.9 },
     "src/timing/graph/runEndsSteps.ts": {
-      "minutes": 308.6,
+      "minutes": 292.4,
       "pieces": [
-        [1, 43.5],
-        [173, 63.5],
-        [284, 51.7],
-        [393, 46.9],
-        [438, 47.2],
-        [533, 55.9]
+        [1, 62.6],
+        [232, 52.6],
+        [353, 62.3],
+        [435, 52.5],
+        [533, 62.4]
       ],
-      "crossing": 15
+      "crossing": 11
     },
     "src/timing/graph/runInitiationSteps.ts": {
-      "minutes": 84.3,
+      "minutes": 96,
       "pieces": [
-        [1, 47.5],
-        [170, 36.8]
+        [1, 54],
+        [170, 42]
       ],
       "crossing": 1
     },
     "src/timing/graph/runnerTurnSteps.ts": {
-      "minutes": 211.9,
+      "minutes": 186.1,
       "pieces": [
-        [1, 51.1],
-        [212, 61],
-        [241, 47.4],
-        [394, 52.4]
+        [1, 47.3],
+        [212, 45.7],
+        [260, 46.7],
+        [413, 46.4]
       ],
       "crossing": 7
     },
     "src/timing/graph/stepHelpers.ts": {
-      "minutes": 261.9,
+      "minutes": 260.1,
       "pieces": [
-        [1, 65],
-        [149, 38.7],
-        [172, 57.5],
-        [224, 58.1],
-        [471, 42.7]
+        [1, 43.6],
+        [114, 67.1],
+        [171, 44.6],
+        [209, 46.7],
+        [368, 58.1]
       ],
       "crossing": 0
     },
     "src/timing/graph/successSteps.ts": {
-      "minutes": 385.5,
+      "minutes": 357.9,
       "pieces": [
-        [1, 44],
-        [148, 58.2],
-        [216, 65.9],
-        [283, 49.1],
-        [322, 66.5],
-        [538, 44.3],
-        [629, 57.6]
+        [1, 46.8],
+        [148, 70.3],
+        [255, 61.5],
+        [299, 63.7],
+        [342, 55.5],
+        [557, 60]
       ],
-      "crossing": 22
+      "crossing": 18
     },
     "src/timing/labels.ts": { "minutes": 0 },
     "src/timing/machine.ts": {

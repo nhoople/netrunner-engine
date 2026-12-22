@@ -7,17 +7,17 @@
  *   node stryker/baseline-costs.mjs "<run ids>" <folder of baseline-*.json>...
  *
  * A chunk that ran out of time leaves no report, so its mutants would cost
- * their file's mean. Name each such chunk's entries and the minutes it ran
- * (`--overran "<entries>=<minutes>"`, once per chunk, before the run ids):
+ * their file's mean. Name each such chunk's entries and its minutes: those it
+ * ran plus those its log says Stryker still expected (`--overran "<entries>=<minutes>"`, once per chunk, before the run ids):
  * its mutants no report priced then share what the chunk's priced ones leave
  * of those minutes (priceOverran).
  *
  * A mutant's minutes are its test time from the reports ÷ Stryker's
- * concurrency, times OVERHEAD (a static mutant's are none: the nightly run
- * leaves them out); a file's minutes are its mutants'. A file over
- * PIECE_MINUTES is cut by line into pieces of about PIECE_MINUTES, by those
- * minutes. Stryker mutates only a node that lies wholly
- * inside a line range, so a node that crosses a cut (a whole function body, a
+ * concurrency, times OVERHEAD (none for a static mutant no test covers on
+ * its own: the nightly run leaves those out); a file's minutes are its
+ * mutants'. A file over PIECE_MINUTES is cut by line into pieces of about
+ * PIECE_MINUTES, by those minutes. Stryker mutates only a node that lies
+ * wholly inside a line range, so a node that crosses a cut (a whole function body, a
  * large object) is left out of every piece; each cut goes where the fewest
  * mutants cross it, near its share of the file's minutes, and `crossing`
  * counts the ones left out.
@@ -36,11 +36,12 @@ export const PIECE_MINUTES = 60;
 /** Stryker's concurrency in stryker/base.mjs: test minutes ÷ this ≈ elapsed minutes. */
 const CONCURRENCY = 4;
 /**
- * Elapsed time over test time ÷ CONCURRENCY. In run 48602091576 a finished
- * chunk's mutation time in its log was 1.04 to 1.3 times its mutants' summed
- * test time ÷ 4.
+ * Elapsed time over test time ÷ CONCURRENCY. Over the 387 finished chunks of
+ * nine runs (49638198964 to 50659778403), a chunk's job took 18.5 minutes
+ * (setup and the first test run, which the budget in stryker/baseline.mjs
+ * leaves room for) plus 1.08 times its mutants' summed test time ÷ 4.
  */
-const OVERHEAD = 1.15;
+const OVERHEAD = 1.08;
 
 /**
  * Where to cut a file whose mutants span `spans` ([first line, last line,
@@ -165,10 +166,9 @@ export async function mutantSpans(files) {
 /**
  * Prices, in `measured`, the mutants of chunks that ran out of time
  * (`overran`: each chunk's entries, `file` or `file:from-to`, and the
- * minutes it ran): a mutant wholly inside an entry that no report priced
- * gets an equal share of the minutes the entries' priced mutants leave. The
- * chunk ran at least that long, so this is the least it costs. `spans` are
- * each file's mutants (mutantSpans).
+ * minutes it needed): a mutant wholly inside an entry that no report priced
+ * gets an equal share of the minutes the entries' priced mutants leave.
+ * `spans` are each file's mutants (mutantSpans).
  */
 export function priceOverran(measured, spans, overran) {
   for (const { entries, minutes } of overran) {
@@ -237,6 +237,13 @@ export async function costTable(
  * minutes are its test time from the report ÷ Stryker's concurrency, times
  * OVERHEAD; a timeout's test time is the time Stryker waited for it, and a
  * mutant no test covers costs nothing.
+ *
+ * A static mutant (code that runs when a module loads) costs nothing only
+ * when no test covers it on its own: the nightly run's `ignoreStatic` leaves
+ * just those out. One that tests cover too runs like any other, and a loop's
+ * is a timeout of 10 to 20 minutes. Priced at nothing, they were over half
+ * of the test time of run 50659778403, and chunks packed for two hours ran
+ * for up to 18.
  */
 export function measuredMinutes(reports) {
   const out = {};
@@ -250,10 +257,11 @@ export function measuredMinutes(reports) {
       for (const m of mutants)
         byKey.set(
           mutantKey(m),
-          // The nightly run leaves static mutants out (ignoreStatic in
-          // stryker/baseline.config.mjs), so a report from before it did
-          // prices them at nothing.
-          m.static ? 0 : ((m.duration ?? 0) / 60000 / CONCURRENCY) * OVERHEAD,
+          // A report from before the nightly run left them out has a time
+          // for a static mutant no test covers.
+          m.static && !m.coveredBy?.length
+            ? 0
+            : ((m.duration ?? 0) / 60000 / CONCURRENCY) * OVERHEAD,
         );
     }
   return out;

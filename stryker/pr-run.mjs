@@ -39,14 +39,20 @@ import {
 } from "node:fs";
 import { resolve } from "node:path";
 import { prTestFiles } from "./areas.mjs";
-import { prShard, prTests, reusable, runAgainInFull } from "./pr-plan.mjs";
+import {
+  prShard,
+  prTests,
+  reusable,
+  runAgainInFull,
+  withMutants,
+} from "./pr-plan.mjs";
 
 const dir = "reports/mutation";
 const [shard, count] = (process.env.MUTATION_SHARD ?? "1/1")
   .split("/")
   .map(Number);
 const scope = JSON.parse(readFileSync(`${dir}/pr-scope.json`, "utf8"));
-const mutate = prShard(scope.mutate, shard, count);
+const mutate = prShard(await withMutants(scope.mutate), shard, count);
 const summary = [`### Mutation shard ${shard} of ${count}`, ""];
 const say = (line) => {
   console.log(line);
@@ -99,16 +105,17 @@ if (process.env.MUTATION_TESTS_MODE === "all")
 else if (!mapFile || !existsSync(mapFile))
   say("Tests: every test (no coverage map).");
 else {
-  tests = prTests(
+  const narrowed = prTests(
     JSON.parse(readFileSync(mapFile, "utf8")),
     mutate,
     changedSince,
     prTestFiles(),
   );
+  tests = narrowed.tests;
   say(
     tests
       ? `Tests: ${tests.length} of ${prTestFiles().length} test files, by the coverage map.`
-      : "Tests: every test (the coverage map lacks a file, or git could not tell what changed).",
+      : `Tests: every test (${narrowed.why}).`,
   );
 }
 
