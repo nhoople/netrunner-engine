@@ -7,18 +7,17 @@
  *   node stryker/baseline-costs.mjs "<run ids>" <folder of baseline-*.json>...
  *
  * A chunk that ran out of time leaves no report, so its mutants would cost
- * their file's mean. Name each such chunk's entries and the minutes it ran
- * (`--overran "<entries>=<minutes>"`, once per chunk, before the run ids):
+ * their file's mean. Name each such chunk's entries and its minutes: those it
+ * ran plus those its log says Stryker still expected (`--overran "<entries>=<minutes>"`, once per chunk, before the run ids):
  * its mutants no report priced then share what the chunk's priced ones leave
  * of those minutes (priceOverran).
  *
  * A mutant's minutes are its test time from the reports ÷ Stryker's
  * concurrency, times OVERHEAD (none for a static mutant no test covers on
  * its own: the nightly run leaves those out); a file's minutes are its
- * mutants'. A file over
- * PIECE_MINUTES is cut by line into pieces of about PIECE_MINUTES, by those
- * minutes. Stryker mutates only a node that lies wholly
- * inside a line range, so a node that crosses a cut (a whole function body, a
+ * mutants'. A file over PIECE_MINUTES is cut by line into pieces of about
+ * PIECE_MINUTES, by those minutes. Stryker mutates only a node that lies
+ * wholly inside a line range, so a node that crosses a cut (a whole function body, a
  * large object) is left out of every piece; each cut goes where the fewest
  * mutants cross it, near its share of the file's minutes, and `crossing`
  * counts the ones left out.
@@ -167,10 +166,9 @@ export async function mutantSpans(files) {
 /**
  * Prices, in `measured`, the mutants of chunks that ran out of time
  * (`overran`: each chunk's entries, `file` or `file:from-to`, and the
- * minutes it ran): a mutant wholly inside an entry that no report priced
- * gets an equal share of the minutes the entries' priced mutants leave. The
- * chunk ran at least that long, so this is the least it costs. `spans` are
- * each file's mutants (mutantSpans).
+ * minutes it needed): a mutant wholly inside an entry that no report priced
+ * gets an equal share of the minutes the entries' priced mutants leave.
+ * `spans` are each file's mutants (mutantSpans).
  */
 export function priceOverran(measured, spans, overran) {
   for (const { entries, minutes } of overran) {

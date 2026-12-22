@@ -16,7 +16,6 @@
  *   (reusable): the code under test and the test helpers are as they were.
  */
 import { existsSync } from "node:fs";
-import { mutantSpans } from "./baseline-costs.mjs";
 import { entryMinutes } from "./baseline.mjs";
 
 /** The runners a pull request's mutation job is split across. */
@@ -35,6 +34,9 @@ export async function withMutants(mutate) {
   const files = [...new Set(mutate.map(entryFile))].filter((f) =>
     existsSync(f),
   );
+  // Imported here, not above: CI's `mutation-plan` job imports this module
+  // with no packages installed, and that one needs Stryker's instrumenter.
+  const { mutantSpans } = await import("./baseline-costs.mjs");
   const spans = await mutantSpans(files);
   return mutate.filter((entry) => spans[entryFile(entry)]?.length !== 0);
 }

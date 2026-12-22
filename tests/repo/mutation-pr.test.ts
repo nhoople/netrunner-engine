@@ -4,7 +4,13 @@
  * last results (stryker/pr-plan.mjs, run by stryker/pr-run.mjs in CI).
  */
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -275,6 +281,23 @@ describe("the tests a shard runs", () => {
 });
 
 describe("reusing the last results", () => {
+  it("loads with no packages installed, as CI's mutation-plan job imports it", () => {
+    expect(job("mutation-plan")).not.toContain("npm ci");
+    const dir = mkdtempSync(join(tmpdir(), "pr-plan-"));
+    cpSync("stryker", join(dir, "stryker"), { recursive: true });
+    const run = spawnSync(
+      process.execPath,
+      [
+        "--input-type=module",
+        "-e",
+        'import { reusable } from "./stryker/pr-plan.mjs"; console.log(reusable(["a.md"]));',
+      ],
+      { cwd: dir, encoding: "utf8" },
+    );
+    expect(run.stderr).toBe("");
+    expect(run.stdout.trim()).toBe("true");
+  });
+
   it("is allowed only when every changed file is a test file or Markdown", () => {
     expect(reusable([])).toBe(true);
     expect(reusable(["tests/a/b.test.ts", "docs/x.md"])).toBe(true);
