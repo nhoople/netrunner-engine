@@ -1,0 +1,1099 @@
+{
+  "batch": "fx-search-leaks",
+  "title": "FX-search-leaks: optional searches that are declined, searches that must find a card or may fail to find one, what each seat sees while a deck is searched, when the deck is shuffled, a once-per-turn search that was declined, and a chosen damage trash over a hidden or a revealed grip",
+  "reader": {
+    "model": "claude-fable-5-2",
+    "name": "Claude Fable 5.2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.9"
+  },
+  "scenarios": [
+    "9.6.9-eminent-domain-decline-search",
+    "8.7.2d-eminent-domain-search-must-find",
+    "8.7.2d-off-the-books-search-reveal",
+    "8.7.2b-off-the-books-find-operation",
+    "9.6.9c-logos-decline-search",
+    "9.11.3-logos-decline-shuffle",
+    "8.7.2d-logos-search-must-find",
+    "9.3.6g-ob-superheavy-declined-then-search",
+    "10.2.2a-titanium-ribs-same-or-mixed-grip",
+    "10.2.3b-titanium-ribs-grip-revealed"
+  ],
+  "cases": [
+    {
+      "id": "9.6.9-eminent-domain-decline-search",
+      "example": "9.6.9-eminent-domain-decline-search",
+      "confidence": "derived",
+      "rules": [
+        "1.2.4",
+        "1.17.3",
+        "2.17.3",
+        "4.1.5",
+        "4.2.2",
+        "4.2.3",
+        "8.7.1a",
+        "8.7.3",
+        "9.6.9",
+        "9.6.9a",
+        "10.2.2a",
+        "10.2.2b"
+      ],
+      "cards": ["Eminent Domain", "Hedge Fund", "Ice Wall", "PAD Campaign"],
+      "position": "Corp's turn, action phase, in a paid ability window in which agendas can be scored. The Corp has 5 credits and 0 agenda points. Eminent Domain (advancement requirement 3, 1 agenda point) is installed in the root of a remote server with 3 hosted advancement counters. R&D holds exactly 5 cards, top to bottom: Hedge Fund, Ice Wall, PAD Campaign, Hedge Fund, Hedge Fund. No ice is installed. (The 5 credits and the empty score area are not from the caller; they are fixed here so the numbers are definite.)",
+      "steps": [
+        {
+          "label": "score",
+          "do": "The Corp scores Eminent Domain. Its 'When you score this agenda' ability becomes pending and the Corp is asked whether to search R&D."
+        },
+        {
+          "label": "decline",
+          "do": "The Corp declines to search R&D. Nothing else is done."
+        }
+      ],
+      "expect": [
+        {
+          "at": "score",
+          "observe": "chooser(decline)",
+          "equals": "corp",
+          "why": "Eminent Domain: 'When you score this agenda, you may search R&D for 1 card.' The 'you' is the Corp, and CR 9.6.9 makes an ability with 'may' that 'could potentially have no effects at all' an optional conditional ability its controller chooses whether to apply."
+        },
+        {
+          "at": "score",
+          "observe": "legal(decline)",
+          "equals": true,
+          "why": "CR 9.6.9a: 'Players are not required to trigger optional conditional abilities.' The question is asked first and can be answered no, whatever R&D holds."
+        },
+        {
+          "at": "score",
+          "observe": "sees(corp,rd)",
+          "equals": [],
+          "why": "Key not in the README: sees(<seat>,<zone>) is the sorted list of distinct titles of cards in that zone that the seat's view of the game names at that step, in the zone's own listing or as candidates of an open choice ([] when it names none). CR 4.1.5: a deck is hidden from both players; CR 4.2.2: 'Neither player may look at the cards in any deck without being explicitly directed to do so'; CR 8.7.1a allows the look only once the player is searching. The yes-or-no question comes before any look at R&D."
+        },
+        {
+          "at": "score",
+          "observe": "sees(runner,rd)",
+          "equals": [],
+          "why": "Same key. CR 10.2.2a: 'cards in HQ or R&D' are hidden information; CR 10.2.2b: a player 'cannot learn hidden information without the aid of a game effect'."
+        },
+        {
+          "at": "decline",
+          "observe": "shuffled(R&D)",
+          "equals": false,
+          "why": "Key not in the README: whether the engine shuffled R&D at any point up to and including this step (its own shuffle, not a comparison of card order). CR 8.7.3 requires a shuffle 'Once a search through a deck is complete'; no search was made. The printed '(Shuffle R&D after searching it.)' is reminder text (CR 2.17.3: it 'has no effect on the game') and speaks only of 'after searching'."
+        },
+        {
+          "at": "decline",
+          "observe": "rdOrder",
+          "equals": [
+            "Hedge Fund",
+            "Ice Wall",
+            "PAD Campaign",
+            "Hedge Fund",
+            "Hedge Fund"
+          ],
+          "why": "Key not in the README: titles of the cards in R&D, top to bottom. CR 4.2.3: 'The location of each card in a deck must be maintained except when a player is explicitly directed to manipulate the cards in a deck'; with the search declined nothing directs it."
+        },
+        {
+          "at": "decline",
+          "observe": "zone(Eminent Domain)",
+          "equals": "corp-score",
+          "why": "CR 1.17.3: scoring moves the agenda to the Corp's score area; declining its ability does not undo the score."
+        },
+        {
+          "at": "decline",
+          "observe": "corp.score",
+          "equals": 1,
+          "why": "Eminent Domain is worth 1 agenda point: 0 + 1 = 1."
+        },
+        {
+          "at": "decline",
+          "observe": "zone(Ice Wall)",
+          "equals": "rd",
+          "why": "'Install and rez that card' refers to the card the search found; with no search there is no such card, and CR 1.2.4 ignores the part of an instruction that cannot be carried out."
+        },
+        {
+          "at": "decline",
+          "observe": "zone(PAD Campaign)",
+          "equals": "rd",
+          "why": "Same: nothing was found, so nothing is installed (CR 1.2.4)."
+        },
+        {
+          "at": "decline",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "Scoring costs nothing and no card was installed or rezzed: 5."
+        },
+        {
+          "at": "decline",
+          "observe": "revealedToRunner",
+          "equals": [],
+          "why": "Key not in the README: titles of the cards shown to the Runner during these steps by a reveal or by leaving a hidden zone face up. No card left R&D (CR 10.2.2a, 10.2.2b)."
+        }
+      ]
+    },
+    {
+      "id": "8.7.2d-eminent-domain-search-must-find",
+      "example": "8.7.2d-eminent-domain-search-must-find",
+      "confidence": "inferred",
+      "rules": [
+        "1.16.4b",
+        "4.1.5",
+        "4.2.4",
+        "4.8.4",
+        "8.5.13d",
+        "8.7.1",
+        "8.7.1a",
+        "8.7.2",
+        "8.7.2b",
+        "8.7.2c",
+        "8.7.2d",
+        "8.7.2e",
+        "8.7.3",
+        "9.6.9",
+        "10.2.2a",
+        "10.2.2b"
+      ],
+      "cards": ["Eminent Domain", "Hedge Fund", "Ice Wall", "PAD Campaign"],
+      "position": "The same position as 9.6.9-eminent-domain-decline-search: Corp's turn, action phase, in a paid ability window in which agendas can be scored. The Corp has 5 credits and 0 agenda points. Eminent Domain is installed in the root of a remote server with 3 hosted advancement counters. R&D holds exactly 5 cards, top to bottom: Hedge Fund (operation), Ice Wall (ice, rez cost 1), PAD Campaign (asset, rez cost 2), Hedge Fund, Hedge Fund. No ice is installed.",
+      "steps": [
+        {
+          "label": "score",
+          "do": "The Corp scores Eminent Domain and is asked whether to search R&D."
+        },
+        {
+          "label": "search",
+          "do": "The Corp chooses to search R&D."
+        },
+        {
+          "label": "find-nothing",
+          "do": "Probe, not played: the Corp tries to end the search without taking any card."
+        },
+        {
+          "label": "find-hedge-fund",
+          "do": "Probe, not played: the Corp tries to take Hedge Fund as the found card."
+        },
+        {
+          "label": "find-ice-wall",
+          "do": "The Corp takes Ice Wall as the found card. Read after the search is complete and before the Corp has said where Ice Wall is installed."
+        },
+        {
+          "label": "skip-install",
+          "do": "Probe, not played: the Corp tries to finish the ability without installing Ice Wall."
+        },
+        {
+          "label": "install",
+          "do": "The Corp installs Ice Wall protecting HQ. Nothing else is done."
+        }
+      ],
+      "expect": [
+        {
+          "at": "score",
+          "observe": "legal(search)",
+          "equals": true,
+          "why": "Eminent Domain: 'When you score this agenda, you may search R&D for 1 card.'"
+        },
+        {
+          "at": "search",
+          "observe": "sees(corp,rd)",
+          "equals": ["Hedge Fund", "Ice Wall", "PAD Campaign"],
+          "why": "Key not in the README: sees(<seat>,<zone>) is the sorted list of distinct titles of cards in that zone that the seat's view of the game names at that step, in the zone's own listing or as candidates of an open choice. CR 8.7.1: the searching player 'look[s] at all the cards in that zone'; CR 8.7.1a: they are 'temporarily allowed to look at those cards until the search is complete'. That is every card in R&D, not only the ones that can be taken."
+        },
+        {
+          "at": "search",
+          "observe": "sees(runner,rd)",
+          "equals": [],
+          "why": "CR 8.7.1a: the searcher looks 'so long as they maintain that zone as hidden or secret as necessary to the other player'; CR 10.2.2a, 10.2.2b."
+        },
+        {
+          "at": "search",
+          "observe": "legal(find-nothing)",
+          "equals": false,
+          "why": "CR 8.7.2d: 'If a player is searching for a set number of cards without any specified criteria, they must find that many cards from that zone'. 'Search R&D for 1 card' names a number and no criteria, and R&D holds cards that can be installed. Reading rejected: that the CR 8.7.2b requirement (the found card must be installable) is a 'specified criteria', so CR 8.7.2e would let the Corp fail to find; 8.7.2e speaks of criteria the search specifies, and this search specifies none."
+        },
+        {
+          "at": "search",
+          "observe": "legal(find-hedge-fund)",
+          "equals": false,
+          "why": "CR 8.7.2b: 'When a search is followed by an install instruction referring to the found card(s), then the player must be able to install the card(s) they find', with the example 'They cannot find an event with the search because events can never be installed.' The search is followed by 'Install and rez that card', and Hedge Fund is an operation, which is never installed."
+        },
+        {
+          "at": "find-ice-wall",
+          "observe": "shuffled(R&D)",
+          "equals": true,
+          "why": "Key not in the README: whether the engine shuffled R&D at any point up to and including this step. CR 8.7.3: 'Once a search through a deck is complete, whether or not any cards are found, the deck must be immediately reshuffled before continuing to resolve any remaining effects'; 'The shuffling takes precedence over anything that would be done with the found card(s)'. So the shuffle is done before the install begins."
+        },
+        {
+          "at": "find-ice-wall",
+          "observe": "corp.rd",
+          "equals": 4,
+          "why": "Key not in the README: number of cards in R&D (open information, CR 4.2.4). CR 8.7.2 and 4.8.4: the found card is taken from the zone and set aside facedown while the deck is shuffled: 5 - 1 = 4."
+        },
+        {
+          "at": "find-ice-wall",
+          "observe": "runnerSees.identity(Ice Wall)",
+          "equals": false,
+          "why": "Key not in the README: whether the Runner's view of the game names this card. CR 4.8.4: found cards 'are set aside facedown while the search completes'; CR 8.7.2c: 'The searching player is not required to reveal any found cards unless instructed to do so', and Eminent Domain does not say reveal. The Runner learns the card only when it is rezzed."
+        },
+        {
+          "at": "find-ice-wall",
+          "observe": "legal(skip-install)",
+          "equals": false,
+          "why": "'Install and rez that card, ignoring all costs.' has no 'may'. CR 1.16.4b: 'If an effect directs a player to install, rez, or play a card, they must pay the associated cost if able', and here every cost is ignored. Ruling on Tucana (same 'Install and rez that ice' wording): the Corp cannot install and then decline to rez."
+        },
+        {
+          "at": "install",
+          "observe": "zone(Ice Wall)",
+          "equals": "ice:HQ",
+          "why": "The Corp chooses where the found card is installed; an ice is installed protecting a server."
+        },
+        {
+          "at": "install",
+          "observe": "rezzed(Ice Wall)",
+          "equals": true,
+          "why": "'Install and rez that card, ignoring all costs.' Ice Wall can be rezzed, so it is; CR 8.5.13d's reveal applies only to a card the Corp is unable to rez."
+        },
+        {
+          "at": "install",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "'ignoring all costs': neither an install cost nor Ice Wall's rez cost of 1 is paid: 5."
+        },
+        {
+          "at": "install",
+          "observe": "runnerSees.identity(Ice Wall)",
+          "equals": true,
+          "why": "A rezzed card is faceup, and faceup cards are freely visible to all players (CR 1.21.1)."
+        },
+        {
+          "at": "install",
+          "observe": "zone(PAD Campaign)",
+          "equals": "rd",
+          "why": "The search is for 1 card (CR 8.7.2d: 'that many cards'); only Ice Wall left R&D."
+        },
+        {
+          "at": "install",
+          "observe": "corp.score",
+          "equals": 1,
+          "why": "Eminent Domain is worth 1 agenda point."
+        }
+      ]
+    },
+    {
+      "id": "8.7.2d-off-the-books-search-reveal",
+      "example": "8.7.2d-off-the-books-search-reveal",
+      "confidence": "derived",
+      "rules": [
+        "1.16.11a",
+        "1.21.3",
+        "4.1.5",
+        "4.2.2",
+        "4.2.4",
+        "5.6.3d",
+        "8.7.1",
+        "8.7.1a",
+        "8.7.2c",
+        "8.7.2d",
+        "8.7.2e",
+        "8.7.3",
+        "9.6.9c",
+        "9.11.4f",
+        "10.2.2a",
+        "10.2.2b"
+      ],
+      "cards": ["Off the Books", "Hedge Fund", "Ice Wall", "PAD Campaign"],
+      "position": "Corp's turn, discard phase. Off the Books is in the Corp's score area with 1 hosted agenda counter (the Corp has 2 agenda points). R&D holds exactly 4 cards, top to bottom: Hedge Fund, Ice Wall, PAD Campaign, Hedge Fund. HQ holds 0 cards and the Corp has 5 credits. No card is installed. (The empty HQ and the 5 credits are not from the caller; they are fixed here so the numbers are definite.)",
+      "steps": [
+        {
+          "label": "end-discard",
+          "do": "The Corp's discard phase ends (CR 5.6.3d). Off the Books's 'When your discard phase ends' ability becomes pending and the Corp is asked whether to remove the agenda counter."
+        },
+        {
+          "label": "remove",
+          "do": "The Corp removes the 1 hosted agenda counter from Off the Books."
+        },
+        {
+          "label": "skip-search",
+          "do": "Probe, not played: having removed the counter, the Corp tries not to search R&D."
+        },
+        {
+          "label": "find-nothing",
+          "do": "Probe, not played: the Corp tries to end the search without taking any card."
+        },
+        {
+          "label": "find-pad",
+          "do": "The Corp takes PAD Campaign as the found card. Read after the search is complete and the card has been revealed, while the Corp is asked whether to install it."
+        },
+        {
+          "label": "install",
+          "do": "Probe, not played: the Corp chooses to install PAD Campaign in the root of a new remote server."
+        },
+        {
+          "label": "keep",
+          "do": "The Corp chooses not to install PAD Campaign. Nothing else is done."
+        }
+      ],
+      "expect": [
+        {
+          "at": "end-discard",
+          "observe": "chooser(remove)",
+          "equals": "corp",
+          "why": "Off the Books: 'When your discard phase ends, you may remove 1 hosted agenda counter to search R&D for 1 card and reveal it.' CR 1.16.11a: '[player] may [cost] to [instructions]' is a nested cost the named player may pay."
+        },
+        {
+          "at": "end-discard",
+          "observe": "sees(corp,rd)",
+          "equals": [],
+          "why": "Key not in the README: sees(<seat>,<zone>) is the sorted list of distinct titles of cards in that zone that the seat's view of the game names at that step, in the zone's own listing or as candidates of an open choice. CR 4.2.2: neither player may look at a deck without being directed to; the look begins only with the search (CR 8.7.1a), which the Corp has not yet paid for."
+        },
+        {
+          "at": "remove",
+          "observe": "counters(Off the Books,agenda)",
+          "equals": 0,
+          "why": "The cost is 'remove 1 hosted agenda counter': 1 - 1 = 0."
+        },
+        {
+          "at": "remove",
+          "observe": "legal(skip-search)",
+          "equals": false,
+          "why": "CR 1.16.11a: 'If the indicated player pays the indicated cost, the indicated instructions are resolved.' The only 'may' before the search is on paying the cost."
+        },
+        {
+          "at": "remove",
+          "observe": "legal(find-nothing)",
+          "equals": false,
+          "why": "CR 8.7.2d: 'If a player is searching for a set number of cards without any specified criteria, they must find that many cards from that zone or all the cards in that zone if there are not enough.' 'Search R&D for 1 card' has no criteria, so CR 8.7.2e (which lets a player fail to find only 'cards with specified criteria') does not apply, and R&D holds 4 cards."
+        },
+        {
+          "at": "remove",
+          "observe": "sees(corp,rd)",
+          "equals": ["Hedge Fund", "Ice Wall", "PAD Campaign"],
+          "why": "CR 8.7.1: the searching player 'look[s] at all the cards in that zone'."
+        },
+        {
+          "at": "remove",
+          "observe": "sees(runner,rd)",
+          "equals": [],
+          "why": "CR 8.7.1a: the zone stays hidden 'to the other player' during the search; CR 10.2.2a, 10.2.2b."
+        },
+        {
+          "at": "find-pad",
+          "observe": "shuffled(R&D)",
+          "equals": true,
+          "why": "Key not in the README: whether the engine shuffled R&D at any point up to and including this step. CR 8.7.3: the deck 'must be immediately reshuffled before continuing to resolve any remaining effects'; CR 8.7.2c: 'Found cards are not revealed until resolution of the ability that initiated the search resumes, pending any necessary shuffling.' So the shuffle comes before the reveal and before the install question."
+        },
+        {
+          "at": "find-pad",
+          "observe": "revealedToRunner",
+          "equals": ["PAD Campaign"],
+          "why": "Key not in the README: titles of the cards shown to the Runner during these steps by a reveal. Off the Books: 'search R&D for 1 card and reveal it'; CR 1.21.3: 'To reveal a card is to show its front face to all players'."
+        },
+        {
+          "at": "find-pad",
+          "observe": "corp.rd",
+          "equals": 3,
+          "why": "Key not in the README: number of cards in R&D (CR 4.2.4). One card was taken from 4: 4 - 1 = 3."
+        },
+        {
+          "at": "find-pad",
+          "observe": "chooser(keep)",
+          "equals": "corp",
+          "why": "Off the Books: 'You may install that card, ignoring all costs. If you do not, add it to HQ.' CR 9.6.9c: the controller 'may still decline any optional constituent effects that arise during its resolution'."
+        },
+        {
+          "at": "find-pad",
+          "observe": "legal(install)",
+          "equals": true,
+          "why": "'You may install that card, ignoring all costs.' PAD Campaign is an asset and can be installed in the root of a remote server."
+        },
+        {
+          "at": "find-pad",
+          "observe": "legal(keep)",
+          "equals": true,
+          "why": "'You may install that card' is a permission, and the text gives the other branch: 'If you do not, add it to HQ.' (CR 9.6.9c)."
+        },
+        {
+          "at": "keep",
+          "observe": "zone(PAD Campaign)",
+          "equals": "hq",
+          "why": "'If you do not, add it to HQ.'"
+        },
+        {
+          "at": "keep",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "0 cards in HQ plus the found card: 0 + 1 = 1. Ruling on Off the Books: the discard step has already passed, so no discard follows."
+        },
+        {
+          "at": "keep",
+          "observe": "installed(PAD Campaign)",
+          "equals": false,
+          "why": "The Corp did not install it."
+        },
+        {
+          "at": "keep",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "Removing a counter and adding a card to HQ cost no credits: 5."
+        }
+      ]
+    },
+    {
+      "id": "8.7.2b-off-the-books-find-operation",
+      "example": "8.7.2b-off-the-books-find-operation",
+      "run": false,
+      "skip": "Not settled: whether the Corp may take Hedge Fund (an operation, which can never be installed) as the card found with Off the Books. CR 8.7.2b, read to the letter, says no: 'When a search is followed by an install instruction referring to the found card(s), then the player must be able to install the card(s) they find', and 'You may install that card' is an install instruction referring to the found card. But both of 8.7.2b's install examples (Artist Colony, Self-modifying Code) have a mandatory install, while Off the Books makes the install a permission and prints the other outcome itself: 'If you do not, add it to HQ.' Neither the CR nor either ruling on Off the Books says whether 8.7.2b's requirement holds when the install after the search is optional. CR 8.7.2d (the Corp must find 1 card) and CR 9.6.9c (the Corp may decline the install) are settled and are in 8.7.2d-off-the-books-search-reveal.",
+      "confidence": "inferred",
+      "rules": ["8.7.2b", "8.7.2d", "9.6.9c"],
+      "cards": ["Off the Books", "Hedge Fund"],
+      "position": "The same position as 8.7.2d-off-the-books-search-reveal: the Corp's discard phase ends, Off the Books has 1 hosted agenda counter, and R&D holds, top to bottom, Hedge Fund, Ice Wall, PAD Campaign, Hedge Fund.",
+      "steps": [
+        {
+          "label": "remove",
+          "do": "The Corp removes the agenda counter and searches R&D."
+        },
+        {
+          "label": "find-hedge-fund",
+          "do": "The Corp tries to take Hedge Fund as the found card, to add it to HQ."
+        }
+      ],
+      "expect": []
+    },
+    {
+      "id": "9.6.9c-logos-decline-search",
+      "example": "9.6.9c-logos-decline-search",
+      "confidence": "derived",
+      "rules": [
+        "4.1.5",
+        "4.2.2",
+        "4.2.4",
+        "8.7.1a",
+        "9.2.8b",
+        "9.2.8e",
+        "9.6.9",
+        "9.6.9c",
+        "10.2.2a",
+        "10.2.2b"
+      ],
+      "cards": [
+        "Logos",
+        "Hostile Takeover",
+        "Sure Gamble",
+        "Corroder",
+        "Diesel",
+        "Inside Job"
+      ],
+      "position": "Corp's turn, action phase, in a paid ability window in which agendas can be scored. The Corp has 5 credits, 0 bad publicity and 0 agenda points. Hostile Takeover (advancement requirement 2, 1 agenda point) is installed in the root of a remote server with 2 hosted advancement counters. The Runner has Logos installed and 0 cards in the grip. The stack holds exactly 5 cards, top to bottom: Sure Gamble, Corroder, Diesel, Sure Gamble, Inside Job. (The Corp's 5 credits and the Runner's empty grip are not from the caller; they are fixed here so the numbers are definite.)",
+      "steps": [
+        {
+          "label": "score",
+          "do": "The Corp scores Hostile Takeover. Hostile Takeover's ability and Logos's ability both become pending. Play goes on with no choice by the Corp until the Runner is asked whether to search the stack."
+        },
+        {
+          "label": "decline",
+          "do": "The Runner declines to search the stack. Nothing else is done."
+        }
+      ],
+      "expect": [
+        {
+          "at": "score",
+          "observe": "corp.credits",
+          "equals": 12,
+          "why": "CR 9.2.8b: 'Reaction windows give both players priority, starting with the active player.' It is the Corp's turn, and Hostile Takeover's mandatory ability must be triggered before the Corp passes (CR 9.2.8e), so 'gain 7[credit]' has resolved before the Runner is asked about Logos: 5 + 7 = 12."
+        },
+        {
+          "at": "score",
+          "observe": "corp.badPublicity",
+          "equals": 1,
+          "why": "Hostile Takeover: 'gain 7[credit] and take 1 bad publicity', resolved before the Runner's priority (CR 9.2.8b)."
+        },
+        {
+          "at": "score",
+          "observe": "chooser(decline)",
+          "equals": "runner",
+          "why": "Logos: 'Whenever the Corp scores an agenda, you may search your stack for a card and add it to your grip.' The 'you' is the Runner."
+        },
+        {
+          "at": "score",
+          "observe": "legal(decline)",
+          "equals": true,
+          "why": "'you may search': CR 9.6.9c, the controller 'may still decline any optional constituent effects'."
+        },
+        {
+          "at": "score",
+          "observe": "sees(runner,stack)",
+          "equals": [],
+          "why": "Key not in the README: sees(<seat>,<zone>) is the sorted list of distinct titles of cards in that zone that the seat's view of the game names at that step, in the zone's own listing or as candidates of an open choice. CR 4.1.5: a deck is hidden from both players, its owner included; CR 4.2.2 and 8.7.1a allow the look only once the Runner is searching. The yes-or-no question comes first."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "No search, so no card is added to the grip: 0."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.stack",
+          "equals": 5,
+          "why": "Key not in the README: number of cards in the stack (open information, CR 4.2.4). No card left it: 5."
+        },
+        {
+          "at": "decline",
+          "observe": "sees(corp,stack)",
+          "equals": [],
+          "why": "CR 10.2.2a: cards in the Runner's stack are hidden information; CR 10.2.2b."
+        },
+        {
+          "at": "decline",
+          "observe": "sees(runner,stack)",
+          "equals": [],
+          "why": "The Runner never searched, so the Runner was never allowed to look (CR 4.2.2, 8.7.1a)."
+        },
+        {
+          "at": "decline",
+          "observe": "corp.score",
+          "equals": 1,
+          "why": "Hostile Takeover is worth 1 agenda point."
+        }
+      ]
+    },
+    {
+      "id": "9.11.3-logos-decline-shuffle",
+      "example": "9.11.3-logos-decline-shuffle",
+      "run": false,
+      "skip": "Not settled: whether the stack is shuffled when the Runner declines Logos's search. Logos prints the shuffle as its own sentence, not as reminder text: 'Whenever the Corp scores an agenda, you may search your stack for a card and add it to your grip. Shuffle your stack.' CR 9.11.3 ('Usually, each sentence in the text of an ability forms a single instruction') read to the letter makes 'Shuffle your stack.' a second instruction with no 'may' and no condition, so it would resolve even when the search is declined, and by CR 9.6.9 Logos would then be a mandatory ability with an optional part (CR 9.6.9c), because it could never 'have no effects at all'. The other reading is that the sentence is the older printing of the shuffle CR 8.7.3 requires 'Once a search through a deck is complete', and does nothing when no search was made; the same letter-reading applied to Tech Startup ('you may trash Tech Startup. If you do, search R&D ... Shuffle R&D.') would shuffle R&D every turn, yet CR 8.7.3's own example speaks of the Corp 'us[ing] the ability on Tech Startup'. No CR rule says how a trailing 'Shuffle your stack.' sentence on an older card relates to an optional search before it, and Logos, Replicator, Paige Piper and Rabbit Hole (same wording) have no ruling on it. The observation left open is shuffled(stack) after the 'decline' step of 9.6.9c-logos-decline-search; everything else in that case holds under both readings.",
+      "confidence": "inferred",
+      "rules": ["8.7.3", "9.6.9", "9.6.9c", "9.11.3", "9.11.4d"],
+      "cards": ["Logos", "Hostile Takeover", "Tech Startup"],
+      "position": "The same position as 9.6.9c-logos-decline-search: Logos is installed, the stack holds 5 cards, and the Corp scores Hostile Takeover on the Corp's turn.",
+      "steps": [
+        {
+          "label": "score",
+          "do": "The Corp scores Hostile Takeover and the Runner is asked whether to search the stack."
+        },
+        {
+          "label": "decline",
+          "do": "The Runner declines to search the stack."
+        }
+      ],
+      "expect": []
+    },
+    {
+      "id": "8.7.2d-logos-search-must-find",
+      "example": "8.7.2d-logos-search-must-find",
+      "confidence": "derived",
+      "rules": [
+        "4.1.5",
+        "4.1.6",
+        "4.2.4",
+        "4.3.4",
+        "4.8.4",
+        "8.7.1",
+        "8.7.1a",
+        "8.7.2c",
+        "8.7.2d",
+        "8.7.2e",
+        "8.7.3",
+        "9.2.8b",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Logos",
+        "Hostile Takeover",
+        "Sure Gamble",
+        "Corroder",
+        "Diesel",
+        "Inside Job"
+      ],
+      "position": "The same position as 9.6.9c-logos-decline-search: Corp's turn, action phase, in a paid ability window in which agendas can be scored. The Corp has 5 credits and 0 bad publicity. Hostile Takeover is installed in the root of a remote server with 2 hosted advancement counters. The Runner has Logos installed and 0 cards in the grip. The stack holds exactly 5 cards, top to bottom: Sure Gamble, Corroder, Diesel, Sure Gamble, Inside Job.",
+      "steps": [
+        {
+          "label": "score",
+          "do": "The Corp scores Hostile Takeover. Play goes on with no choice by the Corp until the Runner is asked whether to search the stack."
+        },
+        {
+          "label": "search",
+          "do": "The Runner chooses to search the stack."
+        },
+        {
+          "label": "find-nothing",
+          "do": "Probe, not played: the Runner tries to end the search without taking any card."
+        },
+        {
+          "label": "find-corroder",
+          "do": "The Runner takes Corroder as the found card. Nothing else is done."
+        }
+      ],
+      "expect": [
+        {
+          "at": "score",
+          "observe": "legal(search)",
+          "equals": true,
+          "why": "Logos: 'Whenever the Corp scores an agenda, you may search your stack for a card and add it to your grip.'"
+        },
+        {
+          "at": "search",
+          "observe": "sees(runner,stack)",
+          "equals": ["Corroder", "Diesel", "Inside Job", "Sure Gamble"],
+          "why": "Key not in the README: sees(<seat>,<zone>) is the sorted list of distinct titles of cards in that zone that the seat's view of the game names at that step, in the zone's own listing or as candidates of an open choice. CR 8.7.1: the searching player 'look[s] at all the cards in that zone'; the search has no criteria, so every card is also a card that can be taken."
+        },
+        {
+          "at": "search",
+          "observe": "sees(corp,stack)",
+          "equals": [],
+          "why": "CR 8.7.1a: the searcher looks 'so long as they maintain that zone as hidden or secret as necessary to the other player'; CR 10.2.2a: cards in the Runner's stack are hidden information."
+        },
+        {
+          "at": "search",
+          "observe": "legal(find-nothing)",
+          "equals": false,
+          "why": "CR 8.7.2d: 'If a player is searching for a set number of cards without any specified criteria, they must find that many cards from that zone'. 'A card' is one card with no criteria; CR 8.7.2e lets a player fail to find only when the search has 'specified criteria'. The Runner's way to take nothing was to decline the search."
+        },
+        {
+          "at": "find-corroder",
+          "observe": "zone(Corroder)",
+          "equals": "grip",
+          "why": "Logos: 'search your stack for a card and add it to your grip'."
+        },
+        {
+          "at": "find-corroder",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "0 + 1 = 1."
+        },
+        {
+          "at": "find-corroder",
+          "observe": "runner.stack",
+          "equals": 4,
+          "why": "Key not in the README: number of cards in the stack (CR 4.2.4). 5 - 1 = 4."
+        },
+        {
+          "at": "find-corroder",
+          "observe": "shuffled(stack)",
+          "equals": true,
+          "why": "Key not in the README: whether the engine shuffled the stack at any point up to and including this step. CR 8.7.3: 'Once a search through a deck is complete, whether or not any cards are found, the deck must be immediately reshuffled'; Logos also prints 'Shuffle your stack.'"
+        },
+        {
+          "at": "find-corroder",
+          "observe": "corpSees.identity(Corroder)",
+          "equals": false,
+          "why": "Key not in the README: whether the Corp's view of the game names this card. CR 8.7.2c: 'The searching player is not required to reveal any found cards unless instructed to do so by the ability that initiated the search', and Logos does not say reveal. The card goes from a hidden zone (CR 4.1.5) by way of a facedown set-aside (CR 4.8.4) to a secret zone (CR 4.1.6). The Corp sees only the counts: grip 1, stack 4 (CR 4.3.4, 4.2.4, 10.2.3a)."
+        },
+        {
+          "at": "find-corroder",
+          "observe": "revealedToCorp",
+          "equals": [],
+          "why": "Key not in the README: titles of the cards shown to the Corp during these steps. No reveal is instructed (CR 8.7.2c) and CR 10.2.2b gives the Corp no other way to learn the card."
+        },
+        {
+          "at": "find-corroder",
+          "observe": "sees(corp,grip)",
+          "equals": [],
+          "why": "CR 4.1.6: a hand is 'visible only to their controller'."
+        },
+        {
+          "at": "find-corroder",
+          "observe": "corp.credits",
+          "equals": 12,
+          "why": "Hostile Takeover resolved first (CR 9.2.8b): 5 + 7 = 12."
+        }
+      ]
+    },
+    {
+      "id": "9.3.6g-ob-superheavy-declined-then-search",
+      "example": "9.3.6g-ob-superheavy-declined-then-search",
+      "confidence": "derived",
+      "rules": [
+        "4.1.5",
+        "4.2.2",
+        "4.2.3",
+        "4.2.4",
+        "8.7.1",
+        "8.7.1a",
+        "8.7.2a",
+        "8.7.2e",
+        "8.7.3",
+        "9.1.6",
+        "9.1.6b",
+        "9.3.6g",
+        "9.6.9",
+        "9.6.9a",
+        "9.6.9d",
+        "10.2.2a",
+        "10.2.2b"
+      ],
+      "cards": [
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "PAD Campaign",
+        "Ice Wall",
+        "Hedge Fund"
+      ],
+      "position": "Corp's turn, action phase. The Corp's identity is Ob Superheavy Logistics: Extract. Export. Excel., whose ability has not been used this turn. Two rezzed PAD Campaigns (printed rez cost 2) are installed, each in the root of its own remote server. R&D holds exactly 5 cards, one Ice Wall (ice, printed rez cost 1) and four Hedge Funds (operations, no rez cost), top to bottom: Hedge Fund, Hedge Fund, Ice Wall, Hedge Fund, Hedge Fund. The Corp has 5 credits. No ice is installed. (The order of R&D and the 5 credits are not from the caller; they are fixed here so the numbers are definite.)",
+      "steps": [
+        {
+          "label": "trash-1",
+          "do": "The Corp trashes the first rezzed PAD Campaign with an effect of one of its own cards, not during an installation. Ob Superheavy Logistics's ability becomes pending and the Corp is asked whether to search R&D."
+        },
+        {
+          "label": "decline-1",
+          "do": "The Corp declines to search."
+        },
+        {
+          "label": "trash-2",
+          "do": "Later in the same turn the Corp trashes the second rezzed PAD Campaign the same way."
+        },
+        {
+          "label": "search-2",
+          "do": "The Corp chooses to search R&D with Ob Superheavy Logistics."
+        },
+        {
+          "label": "find-hedge-fund",
+          "do": "Probe, not played: the Corp tries to take Hedge Fund as the found card."
+        },
+        {
+          "label": "find-nothing",
+          "do": "Probe, not played: the Corp tries to end the search without taking any card."
+        },
+        {
+          "label": "find-ice-wall",
+          "do": "The Corp takes Ice Wall as the found card. Read after the search is complete and before the Corp has said where Ice Wall is installed."
+        },
+        {
+          "label": "install",
+          "do": "The Corp installs Ice Wall protecting HQ. Nothing else is done."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash-1",
+          "observe": "legal(decline-1)",
+          "equals": true,
+          "why": "Ob Superheavy Logistics: 'When you trash a rezzed card, except during installation, you may search R&D'. CR 9.6.9a: 'Players are not required to trigger optional conditional abilities.'"
+        },
+        {
+          "at": "trash-1",
+          "observe": "sees(corp,rd)",
+          "equals": [],
+          "why": "Key not in the README: sees(<seat>,<zone>) is the sorted list of distinct titles of cards in that zone that the seat's view of the game names at that step, in the zone's own listing or as candidates of an open choice. CR 4.1.5 and 4.2.2: the Corp may not look at R&D before it chooses to search (CR 8.7.1a), so the question is asked the same way whether or not R&D holds a card with printed rez cost 1."
+        },
+        {
+          "at": "decline-1",
+          "observe": "shuffled(R&D)",
+          "equals": false,
+          "why": "Key not in the README: whether the engine shuffled R&D at any point up to and including this step. CR 8.7.3 shuffles 'Once a search through a deck is complete'; no search was made."
+        },
+        {
+          "at": "decline-1",
+          "observe": "rdOrder",
+          "equals": [
+            "Hedge Fund",
+            "Hedge Fund",
+            "Ice Wall",
+            "Hedge Fund",
+            "Hedge Fund"
+          ],
+          "why": "Key not in the README: titles of the cards in R&D, top to bottom. CR 4.2.3: the order of a deck is kept unless a rule or ability directs otherwise."
+        },
+        {
+          "at": "trash-2",
+          "observe": "legal(search-2)",
+          "equals": true,
+          "why": "CR 9.3.6g: a 'once per turn' ability 'can only be used once per turn', and its example: the Runner 'choose[s] not to gain 1[credit] with Zahya's ability. The ability was not \"used\", so its \"once per turn\" restriction has not been expended'. CR 9.1.6: a player uses an ability when they 'choose[] to resolve an optional ability'; CR 9.6.9d: it is used 'when any optional component of the ability's effects is carried out'. The Corp declined at the first trash, so nothing was carried out and the ability is still unused."
+        },
+        {
+          "at": "trash-2",
+          "observe": "chooser(search-2)",
+          "equals": "corp",
+          "why": "'you may search R&D': the Corp controls its identity's ability."
+        },
+        {
+          "at": "search-2",
+          "observe": "sees(corp,rd)",
+          "equals": ["Hedge Fund", "Ice Wall"],
+          "why": "CR 8.7.1: the searching player 'look[s] at all the cards in that zone for cards matching the criteria of the search'. The Corp sees every card in R&D, the Hedge Funds too, though only Ice Wall can be taken."
+        },
+        {
+          "at": "search-2",
+          "observe": "sees(runner,rd)",
+          "equals": [],
+          "why": "CR 8.7.1a: R&D stays hidden 'to the other player'; CR 10.2.2a, 10.2.2b."
+        },
+        {
+          "at": "search-2",
+          "observe": "legal(find-hedge-fund)",
+          "equals": false,
+          "why": "CR 8.7.2a: 'The card found with a search must match the criteria specified by the search effect.' The search is for a card 'with a printed rez cost exactly 1[credit] less than the trashed card's printed rez cost' (2 - 1 = 1); an operation has no rez cost. Ruling on Ob Superheavy Logistics: cards without a rez cost 'can never meet the requirements of the search'."
+        },
+        {
+          "at": "search-2",
+          "observe": "legal(find-nothing)",
+          "equals": true,
+          "why": "CR 8.7.2e: 'If a player is searching a deck for one or more cards with specified criteria, they may choose to fail to find anything, even if one or more cards matching the criteria exist in that deck.' This search has criteria."
+        },
+        {
+          "at": "find-ice-wall",
+          "observe": "shuffled(R&D)",
+          "equals": true,
+          "why": "CR 8.7.3: the deck 'must be immediately reshuffled before continuing to resolve any remaining effects'. Ruling on Ob Superheavy Logistics: 'the Corp shuffles before [the found card] is installed and rezzed.'"
+        },
+        {
+          "at": "find-ice-wall",
+          "observe": "corp.rd",
+          "equals": 4,
+          "why": "Key not in the README: number of cards in R&D (CR 4.2.4). 5 - 1 = 4."
+        },
+        {
+          "at": "install",
+          "observe": "zone(Ice Wall)",
+          "equals": "ice:HQ",
+          "why": "'Install and rez the card you found'; the Corp chooses the server."
+        },
+        {
+          "at": "install",
+          "observe": "rezzed(Ice Wall)",
+          "equals": true,
+          "why": "'Install and rez the card you found, ignoring credit costs.'"
+        },
+        {
+          "at": "install",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "'ignoring credit costs': Ice Wall's rez cost of 1 is not paid (rulings on Ob Superheavy Logistics: this covers install and rez costs): 5."
+        },
+        {
+          "at": "install",
+          "observe": "corp.archives",
+          "equals": 2,
+          "why": "Both trashed PAD Campaigns are in Archives: 0 + 2 = 2."
+        }
+      ]
+    },
+    {
+      "id": "10.2.2a-titanium-ribs-same-or-mixed-grip",
+      "example": "10.2.2a-titanium-ribs-same-or-mixed-grip",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.1",
+        "4.1.6",
+        "4.3.2",
+        "4.3.4",
+        "4.4.7b",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a",
+        "10.2.3b",
+        "10.4.2a",
+        "10.4.4"
+      ],
+      "cards": ["Titanium Ribs", "Sure Gamble", "Diesel", "Corroder"],
+      "position": "Two separate games that differ only in the Runner's grip, to be compared. In both, the Runner has Titanium Ribs installed, 3 cards in the grip, an empty heap and no tags, and no effect reveals the grip. Game 'same': the grip is 3 copies of Sure Gamble. Game 'mixed': the grip is Sure Gamble, Diesel and Corroder. A spectator (a seat that is neither player) watches each game.",
+      "steps": [
+        {
+          "label": "damage-same",
+          "do": "Game 'same': the Runner takes 1 net damage. Read while the card to trash is being chosen."
+        },
+        {
+          "label": "choose-same",
+          "do": "Game 'same': one of the Sure Gambles is trashed, picked by whoever makes the choice."
+        },
+        {
+          "label": "damage-mixed",
+          "do": "Game 'mixed': the Runner takes 1 net damage. Read while the card to trash is being chosen."
+        },
+        {
+          "label": "choose-mixed",
+          "do": "Game 'mixed': Diesel is trashed, picked by whoever makes the choice (the Runner, if the Runner is asked)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "damage-same",
+          "observe": "chooser(choose-same)",
+          "equals": "runner",
+          "why": "Titanium Ribs: 'You choose the card(s) from your grip to trash whenever you take damage'. This replaces the '1 randomly-chosen card' of CR 10.4.2a (card text wins, CR 1.2.1). The Runner is asked even though all three cards have the same title: the text makes no exception, and a game that skipped the question for an all-alike grip would tell the Corp the grip is all alike (CR 10.2.2b)."
+        },
+        {
+          "at": "damage-mixed",
+          "observe": "chooser(choose-mixed)",
+          "equals": "runner",
+          "why": "Titanium Ribs: 'You choose the card(s) from your grip to trash whenever you take damage' (CR 1.2.1 over CR 10.4.2a)."
+        },
+        {
+          "at": "damage-same",
+          "observe": "sees(runner,grip)",
+          "equals": ["Sure Gamble"],
+          "why": "Key not in the README: sees(<seat>,<zone>) is the sorted list of distinct titles of cards in that zone that the seat's view of the game names at that step, in the zone's own listing or as candidates of an open choice. CR 4.3.2: 'A player may look at the cards in their own hand'. The Runner is asked to choose 1 of the 3 cards in the grip; all three are Sure Gamble."
+        },
+        {
+          "at": "damage-mixed",
+          "observe": "sees(runner,grip)",
+          "equals": ["Corroder", "Diesel", "Sure Gamble"],
+          "why": "The same question, choose 1 of the 3 cards in the grip; the Runner sees their own three cards (CR 4.3.2)."
+        },
+        {
+          "at": "damage-same",
+          "observe": "sees(corp,grip)",
+          "equals": [],
+          "why": "CR 4.1.6: a hand is 'visible only to their controller'; CR 10.2.2a: 'cards in the Runner's grip' are hidden information. The Corp sees that the Runner is choosing and that the grip holds 3 cards (CR 4.3.4, 10.2.3a), nothing else."
+        },
+        {
+          "at": "damage-mixed",
+          "observe": "sees(corp,grip)",
+          "equals": [],
+          "why": "CR 4.1.6, 10.2.2a, 10.2.2b."
+        },
+        {
+          "at": "damage-mixed",
+          "observe": "sameView(corp,damage-same,damage-mixed)",
+          "equals": true,
+          "why": "Key not in the README: whether what this seat's view shows of the pending choice (that a choice is pending, who makes it, how many candidates it shows, and any card it names) is identical at the two steps. The number of cards in the grip is open information (3 in both games, CR 4.3.4); how many different titles it holds is not (CR 10.2.2a). A view that showed 1 candidate in game 'same' and 3 in game 'mixed', or a pending choice in one game and none in the other, would give the Corp hidden information with no game effect behind it (CR 10.2.2b). Either no count or the count 3 in both is allowed."
+        },
+        {
+          "at": "damage-same",
+          "observe": "sees(spectator,grip)",
+          "equals": [],
+          "why": "The CR does not name spectators. CR 4.1.6: cards in a hand are 'visible only to their controller', and a spectator is not the Runner. Reading rejected: that a spectator, being no player, is outside CR 10.2.2 and may be shown the grip; a spectator's view that shows it can pass it to the Corp."
+        },
+        {
+          "at": "damage-mixed",
+          "observe": "sees(spectator,grip)",
+          "equals": [],
+          "why": "Same reading of CR 4.1.6."
+        },
+        {
+          "at": "damage-mixed",
+          "observe": "sameView(spectator,damage-same,damage-mixed)",
+          "equals": true,
+          "why": "Same key as for the Corp, and the same reason: the spectator may see what is open to both players (a 3-card grip, a choice by the Runner) and nothing that depends on which titles the grip holds (CR 4.1.6, 10.2.2a)."
+        },
+        {
+          "at": "choose-same",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "CR 10.4.2a: 1 card is trashed from the grip for 1 net damage: 3 - 1 = 2. No flatline: 1 damage is not more than 3 cards (CR 10.4.4)."
+        },
+        {
+          "at": "choose-same",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "The trashed Sure Gamble is in the heap: 0 + 1 = 1."
+        },
+        {
+          "at": "choose-same",
+          "observe": "sees(corp,grip)",
+          "equals": [],
+          "why": "The Corp sees the Sure Gamble in the heap (CR 4.4.7b) but still nothing of the 2 cards left in the grip (CR 4.1.6); it is not told they are also Sure Gambles."
+        },
+        {
+          "at": "choose-mixed",
+          "observe": "zone(Diesel)",
+          "equals": "heap",
+          "why": "The Runner chose Diesel (Titanium Ribs), and the trashed card goes to the heap (CR 10.4.2a)."
+        },
+        {
+          "at": "choose-mixed",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "3 - 1 = 2."
+        },
+        {
+          "at": "choose-mixed",
+          "observe": "corpSees.identity(Diesel)",
+          "equals": true,
+          "why": "Key not in the README: whether the Corp's view of the game names this card. CR 4.4.7b: 'The cards in the heap are open information.'"
+        },
+        {
+          "at": "choose-mixed",
+          "observe": "sees(corp,grip)",
+          "equals": [],
+          "why": "Corroder and Sure Gamble are still in the grip, a secret zone (CR 4.1.6)."
+        }
+      ]
+    },
+    {
+      "id": "10.2.3b-titanium-ribs-grip-revealed",
+      "example": "10.2.3b-titanium-ribs-grip-revealed",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.1",
+        "1.21.3",
+        "4.1.6",
+        "4.4.7b",
+        "10.2.3a",
+        "10.2.3b",
+        "10.4.2a"
+      ],
+      "cards": [
+        "Titanium Ribs",
+        "Harishchandra Ent.: Where You're the Star",
+        "Sure Gamble",
+        "Diesel",
+        "Corroder"
+      ],
+      "position": "The Runner has Titanium Ribs installed, an empty heap, and a grip of exactly 3 cards: Sure Gamble, Diesel and Corroder. An effect has the Runner playing with their grip revealed to all players. The caller names no effect; the printed instance read here is the Corp identity Harishchandra Ent.: Where You're the Star ('While the Runner is tagged, they play with the grip revealed.') with the Runner holding 1 tag. A spectator watches.",
+      "steps": [
+        {
+          "label": "damage",
+          "do": "The Runner takes 1 net damage. Read while the card to trash is being chosen."
+        },
+        {
+          "label": "choose",
+          "do": "Diesel is trashed, picked by whoever makes the choice (the Runner, if the Runner is asked). The effect that reveals the grip still applies."
+        }
+      ],
+      "expect": [
+        {
+          "at": "damage",
+          "observe": "chooser(choose)",
+          "equals": "runner",
+          "why": "Titanium Ribs: 'You choose the card(s) from your grip to trash whenever you take damage' (CR 1.2.1 over CR 10.4.2a). The ruling on Harishchandra Ent. ('Damage is still random', with the grip hidden and shuffled for it) is about the default random trash, which Titanium Ribs replaces; a revealed grip does not move the choice to the Corp."
+        },
+        {
+          "at": "damage",
+          "observe": "sees(runner,grip)",
+          "equals": ["Corroder", "Diesel", "Sure Gamble"],
+          "why": "Key not in the README: sees(<seat>,<zone>) is the sorted list of distinct titles of cards in that zone that the seat's view of the game names at that step, in the zone's own listing or as candidates of an open choice. The Runner chooses among their own three cards."
+        },
+        {
+          "at": "damage",
+          "observe": "sees(corp,grip)",
+          "equals": ["Corroder", "Diesel", "Sure Gamble"],
+          "why": "The effect reveals the grip, and CR 1.21.3 has a reveal 'show its front face to all players'; the cards are then information 'available to both players' (CR 10.2.3a), and CR 10.2.3b: 'Open information cannot be hidden from an opponent.' So the Corp sees the three cards the Runner is choosing among. Reading rejected: that the grip stays a secret zone (CR 4.1.6) for the length of the damage choice; the CR has no rule for 'play with the grip revealed', and the ruling's hide-and-shuffle step serves only a random pick, which is not made here."
+        },
+        {
+          "at": "damage",
+          "observe": "sees(spectator,grip)",
+          "equals": ["Corroder", "Diesel", "Sure Gamble"],
+          "why": "The CR does not name spectators. What is revealed 'to all players' is open information (CR 10.2.3a), so showing it to a spectator gives no player anything hidden."
+        },
+        {
+          "at": "choose",
+          "observe": "zone(Diesel)",
+          "equals": "heap",
+          "why": "The Runner chose Diesel; the trashed card goes to the heap (CR 10.4.2a)."
+        },
+        {
+          "at": "choose",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "3 - 1 = 2."
+        },
+        {
+          "at": "choose",
+          "observe": "sees(corp,grip)",
+          "equals": ["Corroder", "Sure Gamble"],
+          "why": "The grip is still played revealed ('While the Runner is tagged, they play with the grip revealed'), so the Corp sees the two cards left (CR 10.2.3b)."
+        },
+        {
+          "at": "choose",
+          "observe": "corpSees.identity(Diesel)",
+          "equals": true,
+          "why": "Key not in the README: whether the Corp's view of the game names this card. CR 4.4.7b: 'The cards in the heap are open information.'"
+        }
+      ]
+    }
+  ]
+}
