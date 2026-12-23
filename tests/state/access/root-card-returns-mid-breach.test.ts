@@ -334,6 +334,8 @@ describe("while the Runner is asked whether the card that entered the root becom
       };
       const same = candidates(RETURNED);
       const other = candidates(OTHER);
+      // The upgrade that left for HQ is no candidate either (CR 7.4.5).
+      expect(same).toEqual({ runner: [], spectator: [] });
       expect(other.runner).not.toContain("<entered>");
       expect(other.spectator).not.toContain("<entered>");
       expect(same).toEqual(other);

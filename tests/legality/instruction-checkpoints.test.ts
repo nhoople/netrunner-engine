@@ -34,6 +34,7 @@
  * CR 10.3.2 is checked after the frame closes and stays closed when nothing
  * is marked pending.
  */
+import { HQ_RANDOM_CANDIDATE } from "../../src/state/access/candidateZones.js";
 import { setZone } from "../helpers/setup.js";
 import { moveCard } from "../../src/state/zones.js";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -863,6 +864,8 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     const pad = instantiateCard("ash-2x3zb9cy", "pad-2", "corp:hq");
     s.cards["pad-2"] = pad;
     setZone(s, "corp:hq", ["pad-2"]);
+    // Another card in HQ, so its random card is a candidate throughout.
+    putCard(s, "hedge-fund", "corp:hq");
     s.timing.structure = "breach";
     s.run = {
       attackedServerId: "hq",
@@ -871,8 +874,8 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
       position: null,
       successful: true,
       accessedCardIds: [],
-      accessCandidates: ["already"],
-      randomAccessLimit: 0,
+      accessCandidates: [HQ_RANDOM_CANDIDATE],
+      randomAccessLimit: 1,
       encounter: null,
       endedTheRun: false,
       cannotJackOut: false,
@@ -896,7 +899,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
       optionId: "root-access:no:pad-2",
     });
     expect(declined.servers.hq.root).toContain("pad-2");
-    expect(declined.run?.accessCandidates).toEqual(["already"]);
+    expect(declined.run?.accessCandidates).toEqual([HQ_RANDOM_CANDIDATE]);
   });
 
   it("flatlines before I've Had Worse can draw (CR 10.4.3)", () => {

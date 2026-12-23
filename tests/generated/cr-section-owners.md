@@ -44,7 +44,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.9 | Counters and Tokens | area 12 |  | 10 | 25 | 10 |
 | 1.10 | Credits | area 15 |  | 37 | 67 | 25 |
 | 1.11 | Clicks | area 11 |  | 31 | 13 | 7 |
-| 1.12 | Objects | area 2 |  | 60 | 133 | 48 |
+| 1.12 | Objects | area 2 |  | 62 | 141 | 49 |
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 167 | 303 | 81 |
 | 1.14 | Ownership and Control | area 11 |  | 118 | 267 | 95 |
 | 1.15 | Targets | area 11 |  | 77 | 385 | 116 |
@@ -108,9 +108,9 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.8 | Run Ends Phase | area 14 |  | 58 | 78 | 24 |
 | 6.9 | Steps of a Run | area 14 |  | 155 | 577 | 146 |
 | 7.1 | Accessing Cards | area 8 |  | 166 | 315 | 83 |
-| 7.2 | Steps of Accessing a Card | area 8 |  | 21 | 72 | 38 |
-| 7.3 | Breaching Servers | area 8 |  | 145 | 312 | 68 |
-| 7.4 | Determining Candidates | area 8 |  | 95 | 191 | 37 |
+| 7.2 | Steps of Accessing a Card | area 8 |  | 21 | 73 | 39 |
+| 7.3 | Breaching Servers | area 8 |  | 145 | 315 | 69 |
+| 7.4 | Determining Candidates | area 8 |  | 95 | 209 | 38 |
 | 7.5 | Steps of Breaching a Server | area 8 |  | 2 | 14 | 3 |
 | 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 277 | 579 | 124 |
 | 8.2 | Card Movements | reference | 8.2.2 → fidelity | 14 | 49 | 22 |
@@ -121,7 +121,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.7 | Searching for Cards | area 13 |  | 246 | 529 | 66 |
 | 8.8 | Swapping Cards | area 3 |  | 98 | 178 | 35 |
 | 9.1 | General | fidelity |  | 146 | 140 | 56 |
-| 9.2 | Timing and Priority | fidelity |  | 202 | 368 | 118 |
+| 9.2 | Timing and Priority | fidelity |  | 202 | 369 | 119 |
 | 9.3 | Interpreting Card Text | fidelity |  | 95 | 154 | 54 |
 | 9.4 | Static Abilities | standardization |  | 8 | 18 | 6 |
 | 9.5 | Paid Abilities | area 11 |  | 136 | 57 | 26 |
@@ -133,13 +133,13 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 67 | 23 |
 | 9.12 | Other Rules and Terminology | standardization |  | 186 | 510 | 105 |
 | 10.1 | General | reference |  | 25 | 36 | 17 |
-| 10.2 | Information | area 4 |  | 424 | 1565 | 264 |
-| 10.3 | Checkpoints | fidelity |  | 268 | 288 | 69 |
+| 10.2 | Information | area 4 |  | 425 | 1573 | 265 |
+| 10.3 | Checkpoints | fidelity |  | 268 | 291 | 70 |
 | 10.4 | Damage | area 9 |  | 48 | 81 | 35 |
 | 10.5 | Tags | area 15 |  | 20 | 5 | 4 |
 | 10.6 | Bad Publicity | area 15 |  | 7 | 13 | 6 |
 | 10.7 | Link | area 15 |  | 0 | 6 | 2 |
-| 10.8 | Traces | area 11 |  | 42 | 127 | 36 |
+| 10.8 | Traces | area 11 |  | 42 | 128 | 37 |
 | 10.9 | Load and Empty | area 15 |  | 0 | 3 | 2 |
 | 10.10 | Charge | area 15 |  | 8 | 4 | 1 |
 | 10.11 | Mark | area 15 |  | 11 | 8 | 4 |

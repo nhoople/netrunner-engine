@@ -71,10 +71,7 @@ import {
   markCorpTurnBegin,
   markRunnerTurnBegin,
 } from "./checkpointHookMarks.js";
-import {
-  noteCandidateAdded,
-  pruneDepartedCandidates,
-} from "../state/access/candidateZones.js";
+import { noteCandidateAdded } from "../state/access/candidateZones.js";
 import {
   markBuiltToLastFromCheckpointDiff,
   markHadNoTagsFromCheckpointDiff,
@@ -620,15 +617,14 @@ export function declareRootEntry(
   const run = state.run;
   const cite = CR.checkpointCardEnteringRoot.number;
   if (decision === "yes" && run) {
-    // The card in the root is a new object (CR 1.12.1). If its old object
-    // was a candidate, that one ceased first (CR 7.4.5). The root card is
-    // chosen by the Runner, not at random, so it is one more access on top
-    // of the limit the engine counts for a remote breach. During a breach
-    // of HQ or R&D the limit counts only hand or deck choices (CR 7.3.5).
-    pruneDepartedCandidates(state);
-    const alreadyCandidate = run.accessCandidates.includes(cardId);
+    // The card in the root is a new object (CR 1.12.1), whose old object
+    // ceased to be a candidate before this question was asked
+    // (`checkCardsEnteringRootDuringBreach`). The root card is chosen by the
+    // Runner, not at random, so it is one more access on top of the limit
+    // the engine counts for a remote breach. During a breach of HQ or R&D
+    // the limit counts only hand or deck choices (CR 7.3.5).
     noteCandidateAdded(state, cardId);
-    if (!alreadyCandidate) countAddedRootCandidate(run);
+    countAddedRootCandidate(run);
     log(
       state,
       `The Runner adds the card that entered the root as a candidate for access (CR ${cite}).`,
