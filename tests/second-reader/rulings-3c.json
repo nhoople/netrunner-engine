@@ -1,11 +1,13 @@
 {
   "batch": "rulings-3c",
-  "title": "Positions met while testing official rulings, second half, that no ruling settles by itself",
-  "reader": { "model": "claude-fable-5-2" },
+  "title": "TL-rulings-3c: positions met while testing rulings that no ruling settles (Pichação on unrezzed ice, Virtual Service Agent broken and swapped by a decoder, Shackleton Grid and Paricia's credits, N-Pot fully broken and Hippo)",
+  "reader": { "model": "claude-fable-5-2", "name": "Claude Fable 5.2" },
   "sources": { "cr": "v26.03", "cards": "v1.148.10" },
+  "scenarios": ["pichacao-unrezzed-ice","virtual-service-agent-decoder-swap","shackleton-grid-paricia","n-pot-hippo"],
   "cases": [
     {
       "id": "pichacao-unrezzed-ice",
+      "example": "pichacao-unrezzed-ice",
       "confidence": "derived",
       "rules": ["1.8.3a", "1.11.3a", "5.7.1a", "6.1.3e", "6.4.4", "6.6.2", "6.9.2c", "6.9.4a", "9.6.2", "9.6.9"],
       "cards": ["Pichação", "Ice Wall"],
@@ -50,6 +52,7 @@
     },
     {
       "id": "virtual-service-agent-decoder-swap",
+      "example": "virtual-service-agent-decoder-swap",
       "confidence": "derived",
       "rules": [
         "3.9.5g",
@@ -126,6 +129,7 @@
     },
     {
       "id": "shackleton-grid-paricia",
+      "example": "shackleton-grid-paricia",
       "confidence": "derived",
       "rules": [
         "1.10.2",
@@ -204,6 +208,7 @@
     },
     {
       "id": "n-pot-hippo",
+      "example": "n-pot-hippo",
       "confidence": "derived",
       "rules": ["1.14.4b", "6.5.7a", "6.5.7b", "8.5.10", "9.5.2f", "9.5.7f", "9.6.5a", "9.6.9", "9.8.5"],
       "cards": ["N-Pot", "Hippo"],

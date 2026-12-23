@@ -1762,5 +1762,90 @@
     "rule": "1.16.1b",
     "area": "area 10",
     "note": "Extract's trash is a cost, and a cost a \"cannot\" forbids cannot be paid (CR 1.16.1b, 1.2.2). The engine lets the Corp choose Architect, which no player can trash, and then pays the 3 credits with Architect still installed. Stavka, Anvil, Svyatogor Excavator and Kimberlite Field use the same kind, may_trash_installed (not run)."
+  },
+  {
+    "batch": "rulings-3c",
+    "case": "pichacao-unrezzed-ice",
+    "observations": [
+      {
+        "key": "norez::triggered(Pichação)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "take::runner.clicks",
+        "expected": 4,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.9.4a",
+    "area": "area 11",
+    "note": "The Runner passes an unrezzed host ice, and the engine does not offer Pichação's click."
+  },
+  {
+    "batch": "rulings-3c",
+    "case": "virtual-service-agent-decoder-swap",
+    "observations": [
+      {
+        "key": "after::runner.tags",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.2.1",
+    "area": "area 11",
+    "note": "Virtual Service Agent's subroutine was broken with a decoder. The engine gives its tag once Inversificator's swap has been offered as the ice is passed."
+  },
+  {
+    "batch": "rulings-3c",
+    "case": "shackleton-grid-paricia",
+    "observations": [
+      {
+        "key": "trash::triggered(Shackleton Grid)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "trash::zone(PAD Campaign)",
+        "expected": "root:remote",
+        "engine": "archives"
+      },
+      {
+        "key": "damage::runner.grip",
+        "expected": 1,
+        "engine": 5
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.10.4",
+    "area": "area 15",
+    "note": "The Runner pays a trash cost with 2 of Paricia's credits. The engine does not offer Shackleton Grid's damage."
+  },
+  {
+    "batch": "rulings-3c",
+    "case": "n-pot-hippo",
+    "observations": [
+      {
+        "key": "break::triggered(Hippo)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "hippo::zone(N-Pot)",
+        "expected": "archives",
+        "engine": "ice:HQ"
+      },
+      {
+        "key": "hippo::zone(Hippo)",
+        "expected": "removed",
+        "engine": "rig"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.5.7a",
+    "area": "area 11",
+    "note": "The Runner breaks all three subroutines of N-Pot with its own ability. The engine does not offer Hippo."
   }
 ]
