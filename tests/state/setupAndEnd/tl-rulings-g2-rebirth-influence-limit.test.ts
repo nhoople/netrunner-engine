@@ -34,7 +34,7 @@ import { pick } from "../../rulings/rulings-helpers.js";
 
 beforeAll(() => {
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 function identityDef(s: GameState): string | undefined {

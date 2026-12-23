@@ -101,7 +101,7 @@ function trashes(means: AccessTrashMeans): boolean {
  * Forbid's "cannot steal or trash Corp cards this run", or Pinhole
  * Threading's "if that card is an agenda, you cannot steal or trash it
  * during this access". A "cannot" wins over every means (CR 1.2.2;
- * Carnivore's ruling 4, Ansel 1.0's ruling 3).
+ * Carnivore's ruling 5, Ansel 1.0's ruling 4).
  */
 export function stealOrTrashBlocked(
   state: GameState,

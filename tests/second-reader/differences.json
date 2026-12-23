@@ -527,10 +527,9 @@
         "engine": "removed"
       }
     ],
-    "verdict": "cr-open",
+    "verdict": "reader-wrong",
     "rule": "9.5.2f",
-    "note": "The ruling says Spin Doctor's ability cannot be used with nothing in Archives and only 1 card in R&D, because nothing would change. CR v26.03 has no rule that an ability must change the game state: a paid ability can be used whenever its cost is paid (9.5.2f), and 'up to 2' allows 0. The engine follows the CR and lets the Corp use it",
-    "area": "area 11"
+    "note": "The ruling says Spin Doctor's ability cannot be used with nothing in Archives and only 1 card in R&D, because nothing would change. CR v26.03 has no rule that an ability must change the game state: a paid ability can be used whenever its cost is paid (9.5.2f), and 'up to 2' allows 0. The engine follows the CR and lets the Corp use it Settled 2026-12-21: follow the pinned CR (CR 25.04 removed the rule the ruling rests on, docs/cr-removed-rules.md). The expectation was corrected."
   },
   {
     "batch": "rulings-sample-1",
@@ -758,10 +757,9 @@
         "engine": true
       }
     ],
-    "verdict": "cr-open",
+    "verdict": "reader-wrong",
     "rule": "8.6.7",
-    "note": "The ruling says Divert Power can be played only if at least one card could be derezzed or rezzed, because it must be able to change the game state. CR v26.03 has no such rule for playing an operation: 8.6.7 needs only the play cost and the card's own restrictions. The engine follows the CR and lets the Corp play it. The same question as spin-doctor#2-b. Recommended: adopt the two rulings as one rule.",
-    "area": "area 11"
+    "note": "The ruling says Divert Power can be played only if at least one card could be derezzed or rezzed, because it must be able to change the game state. CR v26.03 has no such rule for playing an operation: 8.6.7 needs only the play cost and the card's own restrictions. The engine follows the CR and lets the Corp play it. The same question as spin-doctor#2-b. Settled 2026-12-21: follow the pinned CR (CR 25.04 removed the rule the ruling rests on, docs/cr-removed-rules.md). The expectation was corrected."
   },
   {
     "batch": "rulings-sample-3",
@@ -813,10 +811,9 @@
         "engine": true
       }
     ],
-    "verdict": "cr-open",
+    "verdict": "reader-wrong",
     "rule": "8.6.7",
-    "note": "The ruling says Mitosis can be played only with at least 1 card in HQ that could be installed. CR v26.03 has no such rule: 8.6.7 needs only the play cost and the card's own restrictions, and 1.15.2e reads the other way (with too few valid targets, choose as many as possible). The engine follows the CR and offers the play. The same open question as spin-doctor#2-b and divert-power#1#b. Recommended: adopt the three rulings as one rule.",
-    "area": "area 11"
+    "note": "The ruling says Mitosis can be played only with at least 1 card in HQ that could be installed. CR v26.03 has no such rule: 8.6.7 needs only the play cost and the card's own restrictions, and 1.15.2e reads the other way (with too few valid targets, choose as many as possible). The engine follows the CR and offers the play. The same open question as spin-doctor#2-b and divert-power#1#b. Settled 2026-12-21: follow the pinned CR (CR 25.04 removed the rule the ruling rests on, docs/cr-removed-rules.md). The expectation was corrected."
   },
   {
     "batch": "rulings-sample-4",
@@ -878,10 +875,9 @@
         "engine": true
       }
     ],
-    "verdict": "cr-open",
+    "verdict": "reader-wrong",
     "rule": "9.5.2f",
-    "note": "The ruling says Reconstruction Contract's ability cannot be used with no installed card that can be advanced, because it could not change the game state. CR v26.03 has no such rule: 9.5.2f needs only the cost paid and the card's own restrictions. The engine follows the CR and offers the ability. The same open question as spin-doctor#2-b, divert-power#1#b and mitosis#1#b. Recommended: adopt the four rulings as one rule.",
-    "area": "area 11"
+    "note": "The ruling says Reconstruction Contract's ability cannot be used with no installed card that can be advanced, because it could not change the game state. CR v26.03 has no such rule: 9.5.2f needs only the cost paid and the card's own restrictions. The engine follows the CR and offers the ability. The same open question as spin-doctor#2-b, divert-power#1#b and mitosis#1#b. Settled 2026-12-21: follow the pinned CR (CR 25.04 removed the rule the ruling rests on, docs/cr-removed-rules.md). The expectation was corrected."
   },
   {
     "batch": "rulings-sample-4",

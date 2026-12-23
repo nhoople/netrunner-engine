@@ -42,7 +42,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 /** Take one listed action exactly, with no passing around it. */
@@ -328,15 +328,15 @@ describe("Populist Rally", () => {
       (a) => a.type === "play_event" && a.cardId === `populist-rally-${n}`,
     );
 
-  it.skip("Populist Rally: it cannot be played when the Corp already has 0 clicks to spend on their next turn (ruling 1; filed, area 11, CR 1.2.1: it can be played with 0 clicks left for the Corp)", () => {
+  it("Populist Rally: it can be played when the Corp already has 0 clicks to spend on their next turn (ruling 1; outdated, docs/cr-removed-rules.md: CR version 25.04 removed the rule it rests on)", () => {
     let s = turnTwo();
     for (const n of [1, 2, 3]) s = play(s, `populist-rally-${n}`);
     s = toRunnerAction(s);
     expect(s.runner.clicks).toBe(1);
-    expect(canRally(s, 4)).toBe(false);
+    expect(canRally(s, 4)).toBe(true);
     expect(
       applyAction(s, { type: "play_event", cardId: "populist-rally-4" }).ok,
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it("Populist Rally: it can be played while the Corp still has a click to lose on their next turn (ruling 1; control)", () => {
@@ -452,7 +452,7 @@ describe("Pushing the Envelope", () => {
 // ---------------------------------------------------------------------------
 
 describe("Rebirth", () => {
-  it.skip("Rebirth: Apex, Adam and Sunny Lebeau, with no other identity in their factions, cannot play it (ruling 1; follow-up; filed, area 10, CR 1.2.1: Apex, Adam and Sunny can play it)", () => {
+  it("Rebirth: Apex, Adam and Sunny Lebeau, with no other identity in their factions, can still play it (ruling 1; follow-up; outdated, docs/cr-removed-rules.md: CR version 25.04 removed the rule it seems to rest on)", () => {
     for (const identity of [
       "apex-invasive-predator",
       "sunny-lebeau-security-specialist",
@@ -469,7 +469,7 @@ describe("Rebirth", () => {
       expect(
         has(s, (a) => a.type === "play_event" && a.cardId === "rebirth-1"),
         identity,
-      ).toBe(false);
+      ).toBe(true);
     }
   });
 });
@@ -494,7 +494,7 @@ describe("Recon", () => {
     return s;
   }
 
-  it("Recon: the Runner may jack out at the first encounter even when it is with the inner ice, the outer ice having been left unrezzed (ruling 1)", () => {
+  it("Recon: the Runner may jack out at the first encounter even when it is with the inner ice, the outer ice having been left unrezzed (ruling 2)", () => {
     const s = toInnerEncounter({
       type: "play_event",
       cardId: "recon-1",
@@ -507,7 +507,7 @@ describe("Recon", () => {
     expect(after.runner.discardPile).toContain("recon-1");
   });
 
-  it("Recon: without Recon the Runner cannot jack out during that encounter (ruling 1; control)", () => {
+  it("Recon: without Recon the Runner cannot jack out during that encounter (ruling 2; control)", () => {
     const s = toInnerEncounter({ type: "basic_run", serverId: "hq" });
     expect(choiceIds(s)).not.toContain("jack_out");
     expect(has(s, (a) => a.type === "jack_out")).toBe(false);
@@ -889,7 +889,7 @@ describe("Scavenge", () => {
     return s;
   }
 
-  it("Scavenge: the program trashed to play it can be reinstalled from the heap, and Devadatta Drone's when-installed ability places its 2 power counters again (ruling 1)", () => {
+  it("Scavenge: the program trashed to play it can be reinstalled from the heap, and Devadatta Drone's when-installed ability places its 2 power counters again (ruling 3)", () => {
     let s = rig();
     const credits = s.runner.credits;
     s = choose(s, "trash-own-program:devadatta-drone-1");

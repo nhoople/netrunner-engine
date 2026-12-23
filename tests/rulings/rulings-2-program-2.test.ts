@@ -1,18 +1,17 @@
 /**
  * Official rulings on programs, TL-rulings-2 batch program-2 (CR audit tool 1.14).
  *
- * Each it() names a card, states the ruling's answer in plain words, and
- * ends with the ruling number at the cards pin (vendor/cards-data/rulings/rulings/,
+ * Each it() names a card, states the ruling's answer in plain words, and ends
+ * with the ruling number at the cards pin (vendor/cards-data/rulings/rulings/,
  * numbered in file order). tests/rulings/rulings.test.ts reads these titles.
- * Where NetrunnerDB has since revised a ruling the title says so and the
- * current answer is tested; a follow-up answer our data cut off is its own
- * test. A ruling the card's page no longer carries is kept only where the
- * printed text or the CR gives the same answer, named in its comment.
- * Expected values come from the ruling, the printed text and the CR
- * (v26.03), never from the engine. Every board is reached by legal moves
- * with the game builder (tests/helpers/game.ts); a credit pool is set
- * directly only where how it got there is not what the test is about, and
- * each such line says so.
+ * Where netrunnerdb.com has replaced a ruling, the replacement is cited and
+ * tested; a follow-up answer our data cut off is its own test. A ruling the
+ * card's page no longer carries is kept only where the printed text or the CR
+ * gives the same answer, named in its comment. Expected values come from the
+ * ruling, the printed text and the CR (v26.03), never from the engine. Every
+ * board is reached by legal moves with the game builder
+ * (tests/helpers/game.ts); a credit pool is set directly only where how it got
+ * there is not what the test is about, and each such line says so.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -46,7 +45,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 /** Take one listed action exactly, with no passing around it. */
@@ -247,7 +246,7 @@ describe("program rulings, batch program-2 (TL-rulings-2)", () => {
 
   // --- Net Shield -------------------------------------------------------
 
-  it("Net Shield: against Neural Katana's 3 net damage it prevents only 1, so the Runner still loses 2 cards (ruling 1; CR 10.4)", () => {
+  it("Net Shield: against Neural Katana's 3 net damage it prevents only 1, so the Runner still loses 2 cards (ruling 3; CR 10.4)", () => {
     // The ruling is no longer on the card's page. The printed text gives the
     // same answer: "pay 1[credit] to prevent 1 net damage", once, "the first
     // time each turn you would suffer net damage".
@@ -270,7 +269,7 @@ describe("program rulings, batch program-2 (TL-rulings-2)", () => {
     });
   });
 
-  it("Net Shield: a second installed Net Shield cannot prevent more of the same net damage (ruling 2; CR 10.4)", () => {
+  it("Net Shield: a second installed Net Shield cannot prevent more of the same net damage (ruling 3; CR 10.4)", () => {
     let s = newGame({
       hq: ["neural-katana"],
       grip: [
@@ -362,7 +361,7 @@ describe("program rulings, batch program-2 (TL-rulings-2)", () => {
 
   // --- Overmind ---------------------------------------------------------
 
-  it("Overmind: installed as the Runner's only program with 4 MU, its own 1 MU already counts, so it gets 3 power counters (ruling 1; CR 3.9.3)", () => {
+  it("Overmind: installed as the Runner's only program with 4 MU, its own 1 MU already counts, so it gets 3 power counters (ruling 2; CR 3.9.3)", () => {
     let s = newGame({ grip: ["overmind"] });
     s = endTurn(s);
     s = runnerInstall(s, "overmind-1");
@@ -408,7 +407,7 @@ describe("program rulings, batch program-2 (TL-rulings-2)", () => {
     expect(listed(s, breakSub("mongoose-1"))).toBe(true);
   });
 
-  it("Paintbrush: with no run after it is used, the gained subtype ends as the turn passes to the Corp, so on the Runner's next run Mongoose cannot break Ice Wall (ruling 1; revised)", () => {
+  it("Paintbrush: with no run after it is used, the gained subtype ends as the turn passes to the Corp, so on the Runner's next run Mongoose cannot break Ice Wall (ruling 2)", () => {
     const { s: start, wall } = paintedBoard();
     let s = start;
     s = paintSentry(s, wall);
@@ -422,7 +421,7 @@ describe("program rulings, batch program-2 (TL-rulings-2)", () => {
 
   // --- Panchatantra -----------------------------------------------------
 
-  it.skip("Panchatantra: the Runner may give the encountered ice any subtype printed on a card other than barrier, code gate or sentry, every other ice subtype included (ruling 1; revised; filed, area 11, CR 2.16.6: the subtype list is wrong)", () => {
+  it.skip("Panchatantra: the Runner may give the encountered ice any subtype printed on a card other than barrier, code gate or sentry, every other ice subtype included (ruling 2; filed, area 11, CR 2.16.6: the subtype list is wrong)", () => {
     let s = newGame({ hq: ["ice-wall"], grip: ["panchatantra"] });
     const [wall] = inHq(s, "ice-wall");
     s = corpInstall(s, wall!, { ice: "hq" });
@@ -536,7 +535,7 @@ describe("program rulings, batch program-2 (TL-rulings-2)", () => {
 
   // --- Parasite ---------------------------------------------------------
 
-  it.skip("Parasite: on ice derezzed by Emergency Shutdown it still gets its virus counter, and the derezzed ice, which has no strength, is not trashed (ruling 1; filed, area 11, CR 3.4.4: ice derezzed with no strength is trashed)", () => {
+  it.skip("Parasite: on ice derezzed by Emergency Shutdown it still gets its virus counter, and the derezzed ice, which has no strength, is not trashed (ruling 4; filed, area 11, CR 3.4.4: ice derezzed with no strength is trashed)", () => {
     let s = newGame({
       hq: ["ice-wall"],
       grip: ["parasite", "emergency-shutdown"],
@@ -580,7 +579,7 @@ describe("program rulings, batch program-2 (TL-rulings-2)", () => {
     ).toBe(true);
   });
 
-  it("Parasite: it cannot be installed on Djinn, since it must be installed on a piece of ice (ruling 2)", () => {
+  it("Parasite: it cannot be installed on Djinn, since it must be installed on a piece of ice (ruling 4)", () => {
     let s = newGame({ grip: ["djinn", "parasite"] });
     s = endTurn(s);
     s = runnerInstall(s, "djinn-1");
@@ -622,7 +621,7 @@ describe("program rulings, batch program-2 (TL-rulings-2)", () => {
     return { s, hqOuter: b!, hqInner: a!, rdIce: c! };
   }
 
-  it("Pawn: after a successful run it moves inward onto ice hosting Rook, another caïssa (ruling 1)", () => {
+  it("Pawn: after a successful run it moves inward onto ice hosting Rook, another caïssa (ruling 3)", () => {
     const { s: start, hqOuter, hqInner } = caissaBoard();
     let s = start;
     s = runnerInstall(s, "rook-1");
@@ -639,7 +638,7 @@ describe("program rulings, batch program-2 (TL-rulings-2)", () => {
     expect(s.cards["rook-1"]?.hostId).toBe(hqInner);
   });
 
-  it("Pawn: Rook cannot move onto the ice hosting Pawn (ruling 1)", () => {
+  it("Pawn: Rook cannot move onto the ice hosting Pawn (ruling 3)", () => {
     const { s: start, hqOuter, hqInner } = caissaBoard();
     let s = start;
     s = runnerInstall(s, "rook-1");
@@ -816,7 +815,7 @@ describe("program rulings, batch program-2 (TL-rulings-2)", () => {
     return { s, hqOuter: b!, hqInner: a!, rdOuter: d!, rdInner: c! };
   }
 
-  it("Rook: hosted on HQ's outer ice it may move to HQ's other ice or to R&D's ice in the same row counted from the innermost, not to R&D's innermost (ruling 1)", () => {
+  it("Rook: hosted on HQ's outer ice it may move to HQ's other ice or to R&D's ice in the same row counted from the innermost, not to R&D's innermost (ruling 3)", () => {
     const {
       s: start,
       hqOuter,
@@ -888,12 +887,12 @@ describe("program rulings, batch program-2 (TL-rulings-2)", () => {
     expect(listed(s, breakSub("sadyojata-1"))).toBe(true);
   });
 
-  it('Sadyojata: NEXT Bronze, already a code gate, still has only 2 subtypes after Rielle "Kit" Peddler gives it code gate, so Sadyojata cannot break it (ruling 1; CR 2.16.5)', () => {
+  it('Sadyojata: NEXT Bronze, already a code gate, still has only 2 subtypes after Rielle "Kit" Peddler gives it code gate, so Sadyojata cannot break it (ruling 3; CR 2.16.5)', () => {
     const s = kitEncounter("next-bronze");
     expect(listed(s, breakSub("sadyojata-1"))).toBe(false);
   });
 
-  it("Sadyojata: it can swap itself with another copy of Sadyojata from the grip (ruling 1; follow-up)", () => {
+  it("Sadyojata: it can swap itself with another copy of Sadyojata from the grip (ruling 2)", () => {
     let s = newGame({ grip: ["sadyojata", "sadyojata"] });
     s = endTurn(s);
     s.runner.credits = 10; // install and swap costs
@@ -945,7 +944,7 @@ describe("program rulings, batch program-2 (TL-rulings-2)", () => {
 
   // --- Snitch -----------------------------------------------------------
 
-  it("Snitch: approaching unrezzed outermost ice, the Runner exposes it and then jacks out before encountering it (ruling 1)", () => {
+  it("Snitch: approaching unrezzed outermost ice, the Runner exposes it and then jacks out before encountering it (ruling 3)", () => {
     let s = newGame({ hq: ["ice-wall"], grip: ["snitch"] });
     const [wall] = inHq(s, "ice-wall");
     s = corpInstall(s, wall!, { ice: "hq" });
@@ -963,7 +962,7 @@ describe("program rulings, batch program-2 (TL-rulings-2)", () => {
     expect(s.cards[wall!]?.rezzed).toBe(false);
   });
 
-  it("Snitch: when Zaibatsu Loyalty prevents the expose, the Runner may still jack out (ruling 2)", () => {
+  it("Snitch: when Zaibatsu Loyalty prevents the expose, the Runner may still jack out (ruling 3)", () => {
     let s = newGame({
       hq: ["ice-wall", "zaibatsu-loyalty"],
       grip: ["snitch"],
@@ -1058,7 +1057,7 @@ describe("program rulings, batch program-2 (TL-rulings-2)", () => {
 
   // --- Vamadeva ---------------------------------------------------------
 
-  it("Vamadeva: after it breaks Tyrant's only subroutine, a second one added by Firmware Updates cannot be broken by it, since the ice no longer has exactly 1 subroutine (ruling 1)", () => {
+  it("Vamadeva: after it breaks Tyrant's only subroutine, a second one added by Firmware Updates cannot be broken by it, since the ice no longer has exactly 1 subroutine (ruling 3)", () => {
     let s = newGame({
       hq: ["tyrant", "firmware-updates"],
       grip: ["vamadeva"],
@@ -1089,7 +1088,7 @@ describe("program rulings, batch program-2 (TL-rulings-2)", () => {
     expect(listed(s, breakSub("vamadeva-1"))).toBe(false);
   });
 
-  it("Vamadeva: it can swap itself with another copy of Vamadeva from the grip (ruling 1; follow-up)", () => {
+  it("Vamadeva: it can swap itself with another copy of Vamadeva from the grip (ruling 2)", () => {
     let s = newGame({ grip: ["vamadeva", "vamadeva"] });
     s = endTurn(s);
     s.runner.credits = 10; // install and swap costs

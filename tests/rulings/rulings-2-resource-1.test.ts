@@ -2,16 +2,16 @@
  * Official rulings on Runner resources, Aaron Marrón to Keros Mcintyre
  * (TL-rulings-2, batch resource-1).
  *
- * Each it() names a card, states the ruling's answer in plain words, and
- * ends with the ruling number at the cards pin (vendor/cards-data/rulings/rulings/,
+ * Each it() names a card, states the ruling's answer in plain words, and ends
+ * with the ruling number at the cards pin (vendor/cards-data/rulings/rulings/,
  * numbered in file order). tests/rulings/rulings.test.ts reads these titles.
- * These rulings are NetrunnerDB FAQ or release-notes answers, rechecked
- * against each card's netrunnerdb.com page in December 2026. A title ending
- * "revised" follows the page's newer answer; "follow-up" tests a later
- * question on the same page that the pinned data cut off. A ruling no longer
- * on the page is kept only where the card text or the CR gives the same
- * answer, named in its comment. A test the engine fails stays a plain it()
- * for the caller to file.
+ * These rulings are NetrunnerDB FAQ or release-notes answers, rechecked against
+ * each card's netrunnerdb.com page in December 2026. Where netrunnerdb.com has
+ * replaced a ruling, the replacement is cited and tested; "follow-up" tests a
+ * later question on the same page that the pinned data cut off. A ruling no
+ * longer on the page is kept only where the card text or the CR gives the same
+ * answer, named in its comment. A test the engine fails stays a plain it() for
+ * the caller to file.
  *
  * Every game is set up from `newGame` (or `setupGame` for Adam's directives)
  * by actions `legalActions` lists. A number in a player's pool is set
@@ -54,7 +54,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 /** Answer the open choice with the option whose id is `id`. */
@@ -144,7 +144,7 @@ function runUntilChoice(
 }
 
 describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
-  it.skip("Aaron Marrón: usable with no tags while the stack has a card, not usable with no tags and an empty stack (ruling 1; filed, area 13, CR 1.2.1: usable with no tags and an empty stack)", () => {
+  it("Aaron Marrón: usable with no tags, with a card in the stack or with an empty stack (ruling 1; its empty-stack half is outdated, docs/cr-removed-rules.md: CR version 25.04 removed the rule it rests on)", () => {
     let s = newGame({ hq: ["hostile-takeover"], grip: ["aaron-marron"] });
     s = endTurn(s);
     s = runnerInstall(s, "aaron-marron-1");
@@ -170,8 +170,8 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     expect(s.cards["aaron-marron-1"]!.powerCounters).toBe(1);
     expect(
       paidAbility(s, "aaron-marron-1"),
-      "no tags, empty stack: not usable",
-    ).toBeUndefined();
+      "no tags, empty stack: usable",
+    ).toBeDefined();
   });
 
   it.skip("Aeneas Informant: removing an accessed card from the game with Salsette Slums does not trash it, so the Runner may reveal it and gain 1 credit (ruling 1; filed, area 15, CR 1.2.1: no credit when the accessed card is removed from game)", () => {
@@ -342,7 +342,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     expect(s.cards["sure-gamble-1"]!.zone).toBe("runner:stack");
   });
 
-  it("Assimilator: Apex can use it to turn a facedown non-virtual resource faceup (ruling 1)", () => {
+  it("Assimilator: Apex can use it to turn a facedown non-virtual resource faceup (ruling 3)", () => {
     let s = newGame({
       runnerIdentity: "apex-invasive-predator",
       grip: ["assimilator", "daily-casts"],
@@ -368,7 +368,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     expect(s.cards["daily-casts-1"]!.faceup).toBe(true);
   });
 
-  it("Assimilator: turning a console faceup while another console is installed trashes the older one (ruling 1; follow-up)", () => {
+  it("Assimilator: turning a console faceup while another console is installed trashes the older one (ruling 2)", () => {
     let s = newGame({
       runnerIdentity: "apex-invasive-predator",
       grip: ["assimilator", "desperado", "maw"],
@@ -393,7 +393,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     expect(s.cards["desperado-1"]!.zone).toBe("runner:heap");
   });
 
-  it("“Baklan” Bochkin: its ability can be used only while the Runner encounters ice, not outside an encounter (ruling 1; revised, CR 9.5.6c)", () => {
+  it("“Baklan” Bochkin: its ability can be used only while the Runner encounters ice, not outside an encounter (ruling 3; CR 9.5.6c)", () => {
     let s = newGame({ hq: ["ice-wall"], grip: ["baklan-bochkin"] });
     s = corpInstall(s, "ice-wall-1", { ice: "hq" });
     s = endTurn(s);
@@ -410,7 +410,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     ).toBeDefined();
   });
 
-  it("“Baklan” Bochkin: the Corp cannot rez the ice again straight after Baklan derezzes it, as no rez is allowed during the encounter (ruling 1; follow-up)", () => {
+  it("“Baklan” Bochkin: the Corp cannot rez the ice again straight after Baklan derezzes it, as no rez is allowed during the encounter (ruling 4)", () => {
     let s = newGame({ hq: ["ice-wall"], grip: ["baklan-bochkin"] });
     s = corpInstall(s, "ice-wall-1", { ice: "hq" });
     s = endTurn(s);
@@ -430,7 +430,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     expect(s.cards["ice-wall-1"]!.rezzed).toBe(false);
   });
 
-  it("Bank Job: the Runner can take credits from it after a successful run on an empty remote server (ruling 1)", () => {
+  it("Bank Job: the Runner can take credits from it after a successful run on an empty remote server (ruling 2)", () => {
     let s = newGame({ hq: ["ice-wall"], grip: ["bank-job"] });
     s = corpInstall(s, "ice-wall-1", "new");
     const server = serverOf(s, "ice-wall-1");
@@ -609,7 +609,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     });
   });
 
-  it.skip("Bug Out Bag: installed with Career Fair, it gets as many power counters as the credits actually paid (ruling 1; filed, area 12, CR 1.2.1: power counters do not match the credits paid)", () => {
+  it("Bug Out Bag: installed with Career Fair, it gets as many power counters as the X the Runner chose, not the discounted credits paid (ruling 2)", () => {
     let s = newGame({ grip: ["bug-out-bag", "career-fair"] });
     s = endTurn(s);
     s = play(s, "career-fair-1");
@@ -619,13 +619,12 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     s = toAction(s);
     // X is 5; Career Fair lowers the install cost by 3, so 2 is paid.
     expectStateDelta(before, s, { "runner.credits": -2 });
-    expect(s.cards["bug-out-bag-1"]!.powerCounters).toBe(2);
+    expect(s.cards["bug-out-bag-1"]!.powerCounters).toBe(5);
   });
 
-  // This ruling is no longer on the card's page. The CR gives the same answer:
-  // X is kept only until the install is complete (CR 8.5.11b), and after that it
+  // The CR gives the same answer: X is kept only until the install is complete (CR 8.5.11b), and after that it
   // is treated as 0 (CR 9.12.2e).
-  it("Bug Out Bag: once installed its install cost counts as 0, so Best Defense can trash it with the Runner untagged (ruling 1; follow-up)", () => {
+  it("Bug Out Bag: once installed its install cost counts as 0, so Best Defense can trash it with the Runner untagged (ruling 3)", () => {
     let s = newGame({ hq: ["best-defense"], grip: ["bug-out-bag"] });
     s = endTurn(s);
     s = runnerInstall(s, "bug-out-bag-1");
@@ -1184,7 +1183,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     expect(s.runner.clicks).toBe(5);
   });
 
-  it("Enhanced Vision: the card shown to the Runner is no longer revealed afterwards, during access (ruling 1)", () => {
+  it("Enhanced Vision: the card shown to the Runner is no longer revealed afterwards, during access (ruling 2)", () => {
     let s = newGame({ hq: ["hedge-fund"], grip: ["enhanced-vision"] });
     s = endTurn(s);
     s = runnerInstall(s, "enhanced-vision-1");
@@ -1197,7 +1196,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     expect(view.opponent.revealedHand).toBeUndefined();
   });
 
-  it("Fencer Fueno: after a successful run its hosted credits can pay any cost during that run, such as a trash cost (ruling 1)", () => {
+  it("Fencer Fueno: after a successful run its hosted credits can pay any cost during that run, such as a trash cost (ruling 2)", () => {
     let s = newGame({ hq: ["tech-startup"], grip: ["fencer-fueno"] });
     s = corpInstall(s, "tech-startup-1", "new");
     const server = serverOf(s, "tech-startup-1");
@@ -1218,7 +1217,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     expect(s.cards["fencer-fueno-1"]!.hostedCredits ?? 0).toBe(0);
   });
 
-  it.skip("Film Critic: once it hosts an accessed agenda, the agenda's other “when accessed” abilities do not resolve, so Fetal AI does no net damage (ruling 1; filed, area 11, CR 1.2.1: other when-accessed abilities still resolve)", () => {
+  it.skip("Film Critic: once it hosts an accessed agenda, the agenda's other “when accessed” abilities do not resolve, so Fetal AI does no net damage (ruling 5; filed, area 11, CR 1.2.1: other when-accessed abilities still resolve)", () => {
     let s = newGame({
       hq: ["fetal-ai"],
       grip: ["film-critic", "sure-gamble", "sure-gamble"],
@@ -1240,7 +1239,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     expect(s.runner.hand).toEqual(before.runner.hand);
   });
 
-  it("Film Critic: hosting an agenda and adding it to the score area are not stealing it, so NAPD Contract's steal cost is not paid (ruling 2)", () => {
+  it("Film Critic: hosting an agenda and adding it to the score area are not stealing it, so NAPD Contract's steal cost is not paid (ruling 5)", () => {
     let s = newGame({ hq: ["napd-contract"], grip: ["film-critic"] });
     s = corpInstall(s, "napd-contract-1", "new");
     const server = serverOf(s, "napd-contract-1");
@@ -1267,7 +1266,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     expect(s.runner.credits).toBe(0);
   });
 
-  it("Film Critic: the Runner cannot trash the agenda it hosts, even on accessing another agenda (ruling 3)", () => {
+  it("Film Critic: the Runner cannot trash the agenda it hosts, even on accessing another agenda (ruling 5)", () => {
     let s = newGame({
       hq: ["napd-contract", "fetal-ai"],
       grip: ["film-critic", "sure-gamble", "sure-gamble", "sure-gamble"],
@@ -1298,7 +1297,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     expect(s.cards["napd-contract-1"]!.zone).toBe("hosted:film-critic-1");
   });
 
-  it("Film Critic: it hosts an agenda only through its access ability; a stolen agenda cannot be moved onto it (ruling 4)", () => {
+  it("Film Critic: it hosts an agenda only through its access ability; a stolen agenda cannot be moved onto it (ruling 5)", () => {
     let s = newGame({ hq: ["hostile-takeover"], grip: ["film-critic"] });
     s = corpInstall(s, "hostile-takeover-1", "new");
     const server = serverOf(s, "hostile-takeover-1");
@@ -1580,7 +1579,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     expect(s.cards["jarogniew-mercs-1"]!.zone).toBe("runner:installed");
   });
 
-  it.skip("Kasi String: installing another Kasi String while one is in the score area does nothing to the scored one (ruling 1; filed, area 15, CR 1.10: another Kasi String disturbs the scored one)", () => {
+  it.skip("Kasi String: installing another Kasi String while one is in the score area does nothing to the scored one (ruling 2; filed, area 15, CR 1.10: another Kasi String disturbs the scored one)", () => {
     let s = newGame({
       hq: ["tech-startup"],
       grip: ["kasi-string", "kasi-string"],

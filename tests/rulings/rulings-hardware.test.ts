@@ -51,7 +51,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 const WALK_ORDER: Action["type"][] = [
@@ -186,7 +186,7 @@ describe("Carnivore", () => {
   });
 
   // With Ansel 1.0 ruling 3 (CR 1.2.2).
-  it("Carnivore: after Ansel 1.0's last subroutine resolves, it cannot trash accessed cards either (ruling 4; CR 1.2.2)", () => {
+  it("Carnivore: after Ansel 1.0's last subroutine resolves, it cannot trash accessed cards either (ruling 5; CR 1.2.2)", () => {
     let s = runnerTurn(fresh(), 10);
     s.servers.hq.ice = [];
     installIce(s, "ansel-1-0", "ansel-1", "hq");

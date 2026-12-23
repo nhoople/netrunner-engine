@@ -80,6 +80,11 @@ export type Batch = {
   sources: { cr: string; cards: string };
   /** A rulings batch: the ids of the cards whose rulings it samples. */
   cards?: string[];
+  /**
+   * Rulings on those cards that a later cards pin added, so the batch has no
+   * reading of them. `tests/baselines/rulings.json` tracks their tests.
+   */
+  laterRulings?: string[];
   /** A batch of jinteki scenarios: their names. */
   scenarios?: string[];
   cases: Case[];

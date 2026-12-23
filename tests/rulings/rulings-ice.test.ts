@@ -43,7 +43,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 /**
@@ -104,7 +104,7 @@ describe("Ice rezzed during a run by a card ability", () => {
     expect(s.runner.tags).toBe(1);
   });
 
-  it("Stavka: rezzed by Send a Message during a run on its server, its rez ability still triggers (ruling 1)", () => {
+  it("Stavka: rezzed by Send a Message during a run on its server, its rez ability still triggers (ruling 2)", () => {
     const s = rezBySendAMessage("stavka", "stv-1", (x) =>
       installRoot(x, "pad-campaign", "pad-1"),
     );
@@ -134,7 +134,7 @@ describe("Archer", () => {
     expect(s.corp.credits).toBe(0);
   });
 
-  it("Archer: forfeiting Braintrust with 1 agenda counter still lowers the rez cost, so Archer costs 3 (ruling 2)", () => {
+  it("Archer: forfeiting Braintrust with 1 agenda counter still lowers the rez cost, so Archer costs 3 (ruling 3)", () => {
     let s = runnerTurn(fresh(), 10);
     s.servers.hq.ice = [];
     installIce(s, "archer", "ar-1", "hq", false);
@@ -432,7 +432,7 @@ describe("Ansel 1.0", () => {
   // After "The Runner cannot steal or trash Corp cards for the remainder
   // of this run", no way of trashing is offered, Carnivore's included:
   // "cannot" wins (CR 1.2.2).
-  it("Ansel 1.0: after its third subroutine resolves, the Runner cannot trash an accessed card with Carnivore either (ruling 3; CR 1.2.2)", () => {
+  it("Ansel 1.0: after its third subroutine resolves, the Runner cannot trash an accessed card with Carnivore either (ruling 4; CR 1.2.2)", () => {
     let s = runnerTurn(fresh(), 10);
     s.servers.hq.ice = [];
     installIce(s, "ansel-1-0", "ansel-1", "hq");

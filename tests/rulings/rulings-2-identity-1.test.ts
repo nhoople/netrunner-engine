@@ -2,16 +2,16 @@
  * Official rulings on identities, 419 to Tennin Institute (TL-rulings-2,
  * batch identity-1).
  *
- * Each it() names a card, states the ruling's answer in plain words, and
- * ends with the ruling number at the cards pin (vendor/cards-data/rulings/rulings/,
+ * Each it() names a card, states the ruling's answer in plain words, and ends
+ * with the ruling number at the cards pin (vendor/cards-data/rulings/rulings/,
  * numbered in file order). tests/rulings/rulings.test.ts reads these titles.
- * These rulings are NetrunnerDB FAQ or release-notes answers, rechecked
- * against each card's netrunnerdb.com page in December 2026. A title ending
- * "revised" follows the page's newer answer; "follow-up" tests a later
- * question on the same page that the pinned data cut off. A ruling no longer
- * on the page is kept only where the card text or the CR gives the same
- * answer, named in its comment. A test the engine fails stays a plain it()
- * for the caller to file.
+ * These rulings are NetrunnerDB FAQ or release-notes answers, rechecked against
+ * each card's netrunnerdb.com page in December 2026. Where netrunnerdb.com has
+ * replaced a ruling, the replacement is cited and tested; "follow-up" tests a
+ * later question on the same page that the pinned data cut off. A ruling no
+ * longer on the page is kept only where the card text or the CR gives the same
+ * answer, named in its comment. A test the engine fails stays a plain it() for
+ * the caller to file.
  *
  * Every game is set up from `newGame` (or `setupGame` for a game's setup
  * steps) by actions `legalActions` lists. A number in a player's pool is set
@@ -52,7 +52,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 /** Answer the open choice with the option whose id is `id`. */
@@ -267,7 +267,7 @@ describe("AgInfusion: New Miracles for a New World", () => {
     expect(s.run?.phase).toBe("encounter_ice");
   });
 
-  it("AgInfusion: redirected to a server with no ice, the Runner goes to the Movement Phase and may jack out before approaching the server (ruling 3)", () => {
+  it("AgInfusion: redirected to a server with no ice, the Runner goes to the Movement Phase and may jack out before approaching the server (ruling 5)", () => {
     let s = redirect("archives");
     expect(s.run?.attackedServerId).toBe("archives");
     for (let i = 0; i < 5 && !offers(s, "jack_out"); i++) {
@@ -310,7 +310,7 @@ describe("Alice Merchant: Clan Agitator", () => {
 });
 
 describe("Andromeda: Dispossessed Ristie", () => {
-  it("Andromeda: a mulligan draws a new starting hand of 9 cards (ruling 1)", () => {
+  it("Andromeda: a mulligan draws a new starting hand of 9 cards (ruling 2)", () => {
     let s = setupGame({
       corp: { identityId: "haas-bioroid-precision-design", cards: CORP_DECK },
       runner: {
@@ -454,12 +454,12 @@ describe("Edward Kim: Humanity's Hammer", () => {
     return accessFromHq(s, "hedge-fund-2");
   }
 
-  it("Edward Kim: after the first operation accessed is in Archives, he cannot trash another operation accessed that turn (ruling 1)", () => {
+  it("Edward Kim: after the first operation accessed is in Archives, he cannot trash another operation accessed that turn (ruling 2)", () => {
     const s = hedgeFundInHq(true);
     expect(s.cards["hedge-fund-2"]!.zone).toBe("corp:hq");
   });
 
-  it("Edward Kim: control, the first operation accessed in a turn, in HQ, is trashed (ruling 1)", () => {
+  it("Edward Kim: control, the first operation accessed in a turn, in HQ, is trashed (ruling 2)", () => {
     const s = hedgeFundInHq(false);
     expect(s.cards["hedge-fund-2"]!.zone).toBe("corp:archives");
   });
@@ -503,7 +503,7 @@ describe("Freedom Khumalo: Crypto-Anarchist", () => {
 });
 
 describe("Gagarin Deep Space: Expanding the Horizon", () => {
-  it("Gagarin Deep Space: the Runner may decline to pay 1 credit, and then does not access the card (ruling 1)", () => {
+  it("Gagarin Deep Space: the Runner may decline to pay 1 credit, and then does not access the card (ruling 2)", () => {
     let s = newGame({
       corpIdentity: "gagarin-deep-space-expanding-the-horizon",
       hq: ["pad-campaign"],
@@ -590,7 +590,7 @@ function passOnce(s: GameState): GameState {
 }
 
 describe("Haas-Bioroid: Architects of Tomorrow", () => {
-  it("Haas-Bioroid: Architects of Tomorrow: a bioroid trashed while encountered is not passed, so the ability is still there when the Runner passes a bioroid later that turn (ruling 1; CR 6.9.4a)", () => {
+  it("Haas-Bioroid: Architects of Tomorrow: a bioroid trashed while encountered is not passed, so the ability is still there when the Runner passes a bioroid later that turn (ruling 2; CR 6.9.4a)", () => {
     let s = newGame({
       corpIdentity: "haas-bioroid-architects-of-tomorrow",
       hq: ["eli-1-0", "fairchild-1-0", "eli-1-0"],
@@ -690,7 +690,7 @@ describe("Hoshiko Shiro: Untold Protagonist", () => {
 });
 
 describe("Iain Stirling: Retired Spook", () => {
-  it("Iain Stirling: with Shi.Kyū in the Runner's score area as -1 and the Corp on 0 points, he gains 2 credits when his turn begins (ruling 1)", () => {
+  it("Iain Stirling: with Shi.Kyū in the Runner's score area as -1 and the Corp on 0 points, he gains 2 credits when his turn begins (ruling 2)", () => {
     let s = newGame({
       runnerIdentity: "iain-stirling-retired-spook",
       hq: ["shi-kyu"],
@@ -825,7 +825,7 @@ function toNextChoice(s: GameState, limit = 12): GameState {
 }
 
 describe("Jesminder Sareen: Girl Behind the Curtain", () => {
-  it.skip("Jesminder Sareen: after New Angeles City Hall avoids the first tag of a run, she does not avoid the second tag that run (ruling 1; filed, area 11, CR 1.2.1: City Hall is not offered for the first tag)", () => {
+  it.skip("Jesminder Sareen: after New Angeles City Hall avoids the first tag of a run, she does not avoid the second tag that run (ruling 3; filed, area 11, CR 1.2.1: City Hall is not offered for the first tag)", () => {
     // The ruling's example is Data Raven, whose tag is a cost the Runner
     // cannot choose while Jesminder would prevent it (ruling 2). Bandwidth's
     // subroutine gives a tag outright, which keeps the question the same.
@@ -876,12 +876,12 @@ describe("Jesminder Sareen: Girl Behind the Curtain", () => {
     return toRunnerAction(s);
   }
 
-  it("Jesminder Sareen: she avoids the tag from John Masanori after an unsuccessful run (ruling 1; follow-up)", () => {
+  it("Jesminder Sareen: she avoids the tag from John Masanori after an unsuccessful run (ruling 3; follow-up)", () => {
     const s = unsuccessfulRun("jesminder-sareen-girl-behind-the-curtain");
     expect(s.runner.tags).toBe(0);
   });
 
-  it("Jesminder Sareen: control, another identity takes John Masanori's tag (ruling 1; follow-up)", () => {
+  it("Jesminder Sareen: control, another identity takes John Masanori's tag (ruling 3; follow-up)", () => {
     const s = unsuccessfulRun("kate-mac-mccaffrey-digital-tinker");
     expect(s.runner.tags).toBe(1);
   });
@@ -1112,7 +1112,7 @@ describe("Lat: Ethical Freelancer", () => {
 });
 
 describe("Leela Patel: Trained Pragmatist", () => {
-  it("Leela Patel: when she steals an agenda during a breach of HQ with 2 accesses, the unrezzed card goes to HQ before the second access (ruling 1; revised)", () => {
+  it("Leela Patel: when she steals an agenda during a breach of HQ with 2 accesses, the unrezzed card goes to HQ before the second access (ruling 2)", () => {
     let s = newGame({
       runnerIdentity: "leela-patel-trained-pragmatist",
       hq: ["hostile-takeover", "pad-campaign", "hedge-fund"],
@@ -1148,7 +1148,7 @@ describe("MirrorMorph: Endless Iteration", () => {
     return play(s, `${third}-1`);
   }
 
-  it.skip("MirrorMorph: when the third action is a terminal operation, the Corp takes no further action but may still gain 1 credit (ruling 1; revised; filed, area 11, CR 5.2.4: no choice is offered after a terminal action)", () => {
+  it.skip("MirrorMorph: when the third action is a terminal operation, the Corp takes no further action but may still gain 1 credit (ruling 3; filed, area 11, CR 5.2.4: no choice is offered after a terminal action)", () => {
     // MCA Informant is terminal; John Masanori is a connection to host it on.
     let s = threeActions("mca-informant", "john-masanori");
     s = choose(s, "host:john-masanori-1");
@@ -1160,7 +1160,7 @@ describe("MirrorMorph: Endless Iteration", () => {
     expectStateDelta(before, s, { "corp.credits": 1 });
   });
 
-  it("MirrorMorph: control, after a non-terminal third action the Corp is offered the credit or another action (ruling 1; revised)", () => {
+  it("MirrorMorph: control, after a non-terminal third action the Corp is offered the credit or another action (ruling 3)", () => {
     const s = threeActions("hedge-fund");
     expect(optionIds(s)).toEqual(
       expect.arrayContaining(["gain-1", "extra-action"]),
@@ -1255,10 +1255,10 @@ describe("Nasir Meidan: Cyber Explorer", () => {
     return s;
   }
 
-  it.skip("Nasir Meidan: he also loses his bad publicity credits when his ability resolves (ruling 1; filed, area 15, CR 1.2.1: Nasir keeps his bad publicity credits)", () => {
+  it("Nasir Meidan: he keeps his bad publicity credits when his ability resolves (ruling 5; outdated in that part, docs/cr-removed-rules.md: CR version 26.03 took them out of the credit pool, CR 10.6.2)", () => {
     const s = nasirEncounter({ credits: 7, badPublicity: 1 });
     expect(s.runner.credits).toBe(1);
-    expect(getPublicView(s, "runner").badPublicityFund).toBe(0);
+    expect(getPublicView(s, "runner").badPublicityFund).toBe(1);
   });
 
   it("Nasir Meidan: ice rezzed during the approach to it counts as just rezzed, so he loses his credits and gains its rez cost (ruling 2)", () => {
@@ -1269,19 +1269,19 @@ describe("Nasir Meidan: Cyber Explorer", () => {
     expect(s.runner.credits).toBe(1);
   });
 
-  it("Nasir Meidan: with Tread Lightly, he gains Tithe's increased rez cost of 4 (ruling 3)", () => {
+  it("Nasir Meidan: with Tread Lightly, he gains Tithe's increased rez cost of 4 (ruling 5)", () => {
     const s = nasirEncounter({ credits: 7, event: "tread-lightly" });
     expect(s.runner.credits).toBe(4);
   });
 
-  it("Nasir Meidan: with Bribery, he gains only Tithe's rez cost of 1, not the additional cost (ruling 4)", () => {
+  it("Nasir Meidan: with Bribery, he gains only Tithe's rez cost of 1, not the additional cost (ruling 5)", () => {
     const s = nasirEncounter({ credits: 7, event: "bribery", x: 2 });
     expect(s.runner.credits).toBe(1);
   });
 });
 
 describe("Noise: Hacker Extraordinaire", () => {
-  it("Noise: the card his ability trashes from R&D goes to Archives facedown (ruling 1; revised, CR 4.4.6b)", () => {
+  it("Noise: the card his ability trashes from R&D goes to Archives facedown (ruling 2; CR 4.4.6b)", () => {
     let s = newGame({
       runnerIdentity: "noise-hacker-extraordinaire",
       // The Corp draws Hedge Fund at the start of its turn: Enigma is on top.
@@ -1322,7 +1322,7 @@ describe("Omar Keung: Conspiracy Theorist", () => {
     expect(optionIds(s).join(" ")).toMatch(/rd/);
   });
 
-  it.skip("Omar Keung: Manegarm Skunkworks in the root of R&D has no effect on a run he redirects to R&D (ruling 2; filed, area 11, CR 1.2.1: no run starts)", () => {
+  it.skip("Omar Keung: Manegarm Skunkworks in the root of R&D has no effect on a run he redirects to R&D (ruling 3; filed, area 11, CR 1.2.1: no run starts)", () => {
     let s = omarRun(["manegarm-skunkworks"]);
     expect(s.run?.attackedServerId, "a run on Archives").toBe("archives");
     const before = snapshot(s);
@@ -1387,7 +1387,7 @@ describe("NBN: Controlling the Message", () => {
 });
 
 describe("Pālanā Foods: Sustainable Growth", () => {
-  it.skip("Pālanā Foods: the Corp gains 1 credit for Safety First's draw on the Runner's turn and 1 for Drug Dealer's draw on the Corp's turn (ruling 1; filed, area 15, CR 1.2.1: the Corp gains no credits)", () => {
+  it.skip("Pālanā Foods: the Corp gains 1 credit for Safety First's draw on the Runner's turn and 1 for Drug Dealer's draw on the Corp's turn (ruling 2; filed, area 15, CR 1.2.1: the Corp gains no credits)", () => {
     let s = newGame({
       corpIdentity: "palana-foods-sustainable-growth",
       grip: ["safety-first", "drug-dealer"],
@@ -1404,7 +1404,7 @@ describe("Pālanā Foods: Sustainable Growth", () => {
 });
 
 describe("Saraswati Mnemonics: Endless Exploration", () => {
-  it.skip("Saraswati Mnemonics: the card she installed can first be rezzed at step 5.6.2a of the Corp's next turn, after the mandatory draw (ruling 1; filed, area 11, CR 5.6.1d: the rez window comes before the mandatory draw)", () => {
+  it.skip("Saraswati Mnemonics: the card she installed can first be rezzed at step 5.6.2a of the Corp's next turn, after the mandatory draw (ruling 2; filed, area 11, CR 5.6.1d: the rez window comes before the mandatory draw)", () => {
     let s = newGame({
       corpIdentity: "saraswati-mnemonics-endless-exploration",
       hq: ["pad-campaign"],
@@ -1580,7 +1580,7 @@ describe("Tennin Institute: The Secrets Within", () => {
     return s;
   }
 
-  it("Tennin Institute: it cannot place an advancement counter on itself, since an identity is not installed (ruling 1)", () => {
+  it("Tennin Institute: it cannot place an advancement counter on itself, since an identity is not installed (ruling 3)", () => {
     const s = tenninChoice();
     expect(optionIds(s).join(" ")).toContain("pad-campaign-1");
     expect(optionIds(s).join(" ")).not.toContain(
@@ -1588,7 +1588,7 @@ describe("Tennin Institute: The Secrets Within", () => {
     );
   });
 
-  it.skip("Tennin Institute: it may place an advancement counter on an installed Runner card (ruling 2; filed, area 12, CR 1.2.1: a Runner card cannot be targeted)", () => {
+  it.skip("Tennin Institute: it may place an advancement counter on an installed Runner card (ruling 3; filed, area 12, CR 1.2.1: a Runner card cannot be targeted)", () => {
     const s = tenninChoice();
     expect(optionIds(s).join(" ")).toContain("runner-program-1");
   });

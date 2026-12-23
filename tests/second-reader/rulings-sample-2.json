@@ -40,6 +40,14 @@
     "diviner",
     "dj-fenris"
   ],
+  "laterRulings": [
+    "ansel-1-0#4",
+    "azef-protocol#4",
+    "carnivore#5",
+    "carpe-diem#4",
+    "divide-and-conquer#3",
+    "divide-and-conquer#4"
+  ],
   "blind": "Written from the rulings data, the printed card text and the CR only (the lookup skill, with the modelled abilities, the 'unsupported' line and the other model fields filtered out of its card view; two ruling files, dj-fenris and divide-and-conquer, were read directly where the skill's view ended in a question with no answer, and the data has none). The engine's code, its tests (the tool 1.14 rulings tests among them), the baselines, and every drivers file, the harness and the comparison test of this folder were not opened before this file was committed. The session had read: this folder's README, the head of rulings-sample-1.json and jnet-runs.json (the format and the card list), the plan, and engine #965's PR body, which names the class P1-l gave each jinteki scenario and lists its findings (none is about a card in this batch except Malapert Data Vault and Ob Superheavy Logistics by name only).",
   "defaults": "Unless a case says otherwise: the Runner has the default 4 MU and no link, both identities are blank, servers have no ice, the Corp has 5 credits and the Runner 5, the Runner has 4 clicks and the Corp 3 at the start of their turn, zones not mentioned hold only cards with no relevant abilities, neither player spends credits on a trace, the Runner trashes no accessed card, and the Corp declines to rez or use anything not listed in the steps. 'accessed' lists every card accessed during the steps, in order.",
   "cases": [
@@ -2563,8 +2571,8 @@
       "expect": [
         {
           "observe": "legal(play)",
-          "equals": false,
-          "why": "With no card that could be derezzed or rezzed, the operation could not change the game state."
+          "equals": true,
+          "why": "corrected 2026-12-23: CR v26.03 has no rule that a play or an ability must be able to change the game state (removed in CR 25.04, docs/cr-removed-rules.md; decision 2026-12-21), so this is legal."
         },
         {
           "observe": "corp.credits",

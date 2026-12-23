@@ -32,6 +32,13 @@
     "wildcat-strike",
     "zahya-sadeghi-versatile-smuggler"
   ],
+  "laterRulings": [
+    "stavka#2",
+    "steelskin-scarring#5",
+    "the-twinning#8",
+    "tread-lightly#2",
+    "wildcat-strike#2"
+  ],
   "blind": "Written from the rulings data, the printed card text and the CR only (the lookup skill, with the modelled abilities, the 'unsupported' line and the other model fields filtered out of its card view). The engine's code, its tests (the tool 1.14 rulings tests among them), the baselines, and every drivers file, the harness and the comparison test of this folder were not opened before this file was committed; it was written straight after rulings-sample-2, -3 and -4, before any driver of this slice existed. The session had read: this folder's README, the head of rulings-sample-1.json and jnet-runs.json (the format and the card list), the plan, and engine #965's PR body, which names the class P1-l gave each jinteki scenario and lists its findings. Those that touch cards used here are not leaned on: Labor Rights trashed instead of removed from the game (steelskin-scarring#4), The Class Act's bottom-of-stack card left out of the stack (verbal-plasticity#1), forced encounters outside a run (virtuoso#9), and Buffer Drive with one card in the stack. Each outcome is the ruling's own answer.",
   "defaults": "Unless a case says otherwise: the Runner has the default 4 MU and no link, both identities are blank, servers have no ice, the Corp has 5 credits and the Runner 5, the Runner has 4 clicks and the Corp 3 at the start of their turn, zones not mentioned hold only cards with no relevant abilities, neither player spends credits on a trace, the Runner trashes no accessed card, and the Corp declines to rez or use anything not listed in the steps. 'accessed' lists every card accessed during the steps, in order.",
   "cases": [

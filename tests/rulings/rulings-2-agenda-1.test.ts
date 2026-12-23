@@ -2,17 +2,16 @@
  * Official rulings on agendas, TL-rulings-2 batch agenda-1 (CR audit tool
  * 1.14).
  *
- * Each it() names a card, states the ruling's answer in plain words, and
- * ends with the ruling number at the cards pin (vendor/cards-data/rulings/rulings/,
+ * Each it() names a card, states the ruling's answer in plain words, and ends
+ * with the ruling number at the cards pin (vendor/cards-data/rulings/rulings/,
  * numbered in file order). tests/rulings/rulings.test.ts reads these titles.
  * Each ruling was rechecked against its card's NetrunnerDB page as it reads
- * today: a ruling the page has revised is tested on the page's answer and
- * its title ends "revised"; a later question on the page has its own test,
- * titled "follow-up"; a ruling no longer on the page is kept only where the
- * CR or the printed text gives the same answer, cited in its comment. Every
- * game is set up by legal moves from `newGame`; the expected values come
- * from the ruling, the printed text and the CR (v26.03), not from the
- * engine.
+ * today: where netrunnerdb.com has replaced a ruling, the replacement is cited
+ * and tested; a later question on the page has its own test, titled
+ * "follow-up"; a ruling no longer on the page is kept only where the CR or the
+ * printed text gives the same answer, cited in its comment. Every game is set
+ * up by legal moves from `newGame`; the expected values come from the ruling,
+ * the printed text and the CR (v26.03), not from the engine.
  */
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -52,7 +51,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 afterEach(() => setRng(null));
@@ -292,7 +291,7 @@ describe("Cyberdex Sandbox", () => {
 // ---------------------------------------------------------------------------
 
 describe("Glenn Station", () => {
-  it("Glenn Station: it hosts no card when it is scored, only through its click ability (ruling 2)", () => {
+  it("Glenn Station: it hosts no card when it is scored, only through its click ability (ruling 3)", () => {
     let s = game({ hq: ["glenn-station", "hedge-fund"] });
     s.corp.credits = 20; // enough to advance; not what the test is about
     s = installAndScore(s, "glenn-station-1");
@@ -425,7 +424,7 @@ function approachArcher(s: GameState): GameState {
 }
 
 describe("Glenn Station", () => {
-  it("Glenn Station: when it is forfeited, the card it hosts is trashed (ruling 1)", () => {
+  it("Glenn Station: when it is forfeited, the card it hosts is trashed (ruling 3)", () => {
     let s = game({ hq: ["glenn-station", "hedge-fund", "archer"] });
     s.corp.credits = 30; // enough to advance and rez; not what the test is about
     s = installAndScore(s, "glenn-station-1");
@@ -452,7 +451,7 @@ describe("Braintrust", () => {
   // each effect that lowers it before it is paid, and CR 1.16.10b pays every
   // additional cost at once with the cost it adds to, so Braintrust still
   // lowers Archer's rez cost while it is the agenda forfeited to pay it.
-  it("Braintrust: with 1 agenda counter, forfeiting it to rez Archer costs 3 credits plus the forfeit (ruling 1; CR 1.16.10b)", () => {
+  it("Braintrust: with 1 agenda counter, forfeiting it to rez Archer costs 3 credits plus the forfeit (ruling 2; CR 1.16.10b)", () => {
     let s = game({ hq: ["braintrust", "archer"] });
     s.corp.credits = 30; // enough to advance and rez; not what the test is about
     // 5 advancement counters: 2 over 3, so 1 agenda counter.
@@ -529,7 +528,7 @@ describe("NAPD Contract", () => {
     return take(s, { type: "access_card", cardId: "napd-contract-1" });
   }
 
-  it("NAPD Contract: a Runner who accesses it in R&D may steal it by paying 4 credits (ruling 1)", () => {
+  it("NAPD Contract: a Runner who accesses it in R&D may steal it by paying 4 credits (ruling 3)", () => {
     const s = accessNapd();
     const before = snapshot(s);
     const after = take(s, { type: "steal_agenda", cardId: "napd-contract-1" });
@@ -537,7 +536,7 @@ describe("NAPD Contract", () => {
     expectStateDelta(before, after, { "runner.credits": -4 });
   });
 
-  it("NAPD Contract: when the Runner does not pay to steal it from R&D, it is not revealed (ruling 1)", () => {
+  it("NAPD Contract: when the Runner does not pay to steal it from R&D, it is not revealed (ruling 3)", () => {
     let s = accessNapd();
     s = take(s, { type: "finish_access" });
     expect(s.corp.deck).toContain("napd-contract-1");
@@ -580,7 +579,7 @@ describe("Obokata Protocol", () => {
 });
 
 describe("Fetal AI", () => {
-  it("Fetal AI: a Runner who accesses it in Archives must pay 2 credits to steal it, and suffers no net damage (ruling 1)", () => {
+  it("Fetal AI: a Runner who accesses it in Archives must pay 2 credits to steal it, and suffers no net damage (ruling 2)", () => {
     let s = game({ hq: ["fetal-ai", ...PAD.slice(0, 5)] });
     // The Corp clicks for credits, then discards Fetal AI to hand size.
     for (let i = 0; i < 30; i++) {
@@ -692,7 +691,7 @@ describe("Transport Monopoly", () => {
 });
 
 describe("Viral Weaponization", () => {
-  it("Viral Weaponization: its damage comes during the Corp's turn, so Genetics Pavilion does not stop I've Had Worse drawing all 3 cards (ruling 1)", () => {
+  it("Viral Weaponization: its damage comes during the Corp's turn, so Genetics Pavilion does not stop I've Had Worse drawing all 3 cards (ruling 2)", () => {
     let s = game({
       hq: ["viral-weaponization", "genetics-pavilion"],
       grip: ["ive-had-worse"],
@@ -713,7 +712,7 @@ describe("Viral Weaponization", () => {
 });
 
 describe("False Lead", () => {
-  it("False Lead: the Corp may forfeit 2 copies after the Runner gains clicks, and the Runner's turn goes on to the discard phase with no clicks (ruling 2)", () => {
+  it("False Lead: the Corp may forfeit 2 copies after the Runner gains clicks, and the Runner's turn goes on to the discard phase with no clicks (ruling 4)", () => {
     let s = game({ hq: ["false-lead", "false-lead"] });
     s.corp.credits = 20; // enough to advance; not what the test is about
     s = installAndScore(s, "false-lead-1");
@@ -966,7 +965,7 @@ describe("Merger", () => {
 });
 
 describe("Megaprix Qualifier", () => {
-  it.skip("Megaprix Qualifier: a copy with an agenda counter in the Runner's score area is worth its printed 1 point (ruling 1; filed, area 12, CR 1.2.1: the copy with an agenda counter is worth 2 points, not 1)", () => {
+  it.skip("Megaprix Qualifier: a copy with an agenda counter in the Runner's score area is worth its printed 1 point (ruling 3; filed, area 12, CR 1.2.1: the copy with an agenda counter is worth 2 points, not 1)", () => {
     let s = game({
       hq: [
         "megaprix-qualifier",
@@ -992,7 +991,7 @@ describe("Megaprix Qualifier", () => {
     expect(points(s, "runner")).toBe(1);
   });
 
-  it("Megaprix Qualifier: Bifrost Array can trigger its scoring ability, which places an agenda counter when another copy is scored (ruling 1; follow-up)", () => {
+  it("Megaprix Qualifier: Bifrost Array can trigger its scoring ability, which places an agenda counter when another copy is scored (ruling 2)", () => {
     let s = game({
       hq: ["megaprix-qualifier", "megaprix-qualifier", "bifrost-array"],
     });
@@ -1124,7 +1123,7 @@ describe("NEXT Wave 2", () => {
     return s;
   }
 
-  it("NEXT Wave 2: Bifrost Array can trigger its scoring ability, which may do 1 core damage with a rezzed NEXT ice (ruling 1; revised)", () => {
+  it("NEXT Wave 2: Bifrost Array can trigger its scoring ability, which may do 1 core damage with a rezzed NEXT ice (ruling 2)", () => {
     let s = scoredWithNextIce("bifrost-array");
     expect(s.runner.coreDamage).toBe(0);
     s = installAndScore(s, "bifrost-array-1");
@@ -1132,7 +1131,7 @@ describe("NEXT Wave 2", () => {
     expect(s.runner.coreDamage).toBe(1);
   });
 
-  it("NEXT Wave 2: 24/7 News Cycle can resolve its scoring ability, which may do 1 core damage with a rezzed NEXT ice (ruling 1; revised)", () => {
+  it("NEXT Wave 2: 24/7 News Cycle can resolve its scoring ability, which may do 1 core damage with a rezzed NEXT ice (ruling 2)", () => {
     let s = scoredWithNextIce("24-7-news-cycle");
     expect(s.runner.coreDamage).toBe(0);
     s = play(s, "24-7-news-cycle-1");
@@ -1144,7 +1143,7 @@ describe("NEXT Wave 2", () => {
 });
 
 describe("Mandatory Upgrades", () => {
-  it("Mandatory Upgrades: forfeiting it during the Corp's turn does not take away the click already gained that turn (ruling 1; revised)", () => {
+  it("Mandatory Upgrades: forfeiting it during the Corp's turn does not take away the click already gained that turn (ruling 2)", () => {
     let s = game({
       hq: ["mandatory-upgrades", "hostile-takeover", "24-7-news-cycle"],
     });
@@ -1333,11 +1332,12 @@ describe("Project Kusanagi", () => {
   const useKusanagi = (a: Action) =>
     a.type === "use_paid_ability" && a.cardId === "project-kusanagi-1";
 
-  it.skip("Project Kusanagi: the Corp cannot use it during a run while no ice is rezzed (ruling 1; filed, area 11, CR 1.2.1: Kusanagi is usable with no ice rezzed)", () => {
+  it("Project Kusanagi: the Corp can use it during a run while no ice is rezzed (ruling 1; outdated, docs/cr-removed-rules.md: CR version 25.04 removed the rule it rests on)", () => {
     let s = scoredKusanagi();
     s = startRun(s, "hq", "approach_ice", 0);
-    for (let i = 0; i < 30 && s.run; i++) {
-      expect(listed(s, useKusanagi)).toBe(false);
+    let offered = false;
+    for (let i = 0; i < 30 && s.run && !offered; i++) {
+      offered = listed(s, useKusanagi);
       const l = legalActions(s);
       const next =
         l.find((a) => a.type === "pass_window") ??
@@ -1346,6 +1346,9 @@ describe("Project Kusanagi", () => {
       if (!next) break;
       s = take(s, next);
     }
+    expect(s.cards["ice-wall-1"]!.rezzed).toBe(false);
+    expect(s.cards["enigma-1"]!.rezzed).toBe(false);
+    expect(offered).toBe(true);
   });
 
   it("Project Kusanagi: with a rezzed ice somewhere, the Corp may use it and may choose an unrezzed ice (ruling 1)", () => {
@@ -1503,22 +1506,22 @@ describe("The Cleaners", () => {
     return { before, after: s.runner.hand.length, offered };
   }
 
-  it("The Cleaners: Flare's 2 meat damage that cannot be prevented is increased to 3 (ruling 1; revised)", () => {
+  it("The Cleaners: Flare's 2 meat damage that cannot be prevented is increased to 3 (ruling 3)", () => {
     const { before, after } = flareRun("the-cleaners");
     expect(after).toBe(before - 3);
   });
 
-  it("The Cleaners: control, without The Cleaners Flare does 2 meat damage (ruling 1; revised)", () => {
+  it("The Cleaners: control, without The Cleaners Flare does 2 meat damage (ruling 3)", () => {
     const { before, after } = flareRun("armored-servers");
     expect(after).toBe(before - 2);
   });
 
-  it("The Cleaners: the extra meat damage added to Flare's unpreventable damage cannot be prevented either (ruling 2)", () => {
+  it("The Cleaners: the extra meat damage added to Flare's unpreventable damage cannot be prevented either (ruling 3)", () => {
     const { offered } = flareRun("the-cleaners");
     expect(offered).toBe(false);
   });
 
-  it("The Cleaners: control, Plascrete Carapace can prevent Scorched Earth's preventable meat damage with The Cleaners scored (ruling 2)", () => {
+  it("The Cleaners: control, Plascrete Carapace can prevent Scorched Earth's preventable meat damage with The Cleaners scored (ruling 3)", () => {
     let s = game({
       hq: ["the-cleaners", "scorched-earth"],
       grip: [
@@ -1535,6 +1538,47 @@ describe("The Cleaners", () => {
     s.runner.tags = 1; // Scorched Earth: "Play only if the Runner is tagged."
     s = take(s, { type: "play_operation", cardId: "scorched-earth-1" });
     expect(listed(s, plascretePrevent)).toBe(true);
+  });
+
+  it("The Cleaners: on the Runner's turn the Runner may prevent the 2 meat damage before The Cleaners increases it, which then raises it from 0 to 1 (ruling 3; CR 9.2.9c, 9.9.7a)", () => {
+    let s = game({
+      hq: ["the-cleaners", "dedicated-response-team"],
+      grip: [
+        "plascrete-carapace",
+        ...Array.from({ length: 6 }, () => "sure-gamble"),
+      ],
+    });
+    s.corp.credits = 30; // enough to advance and rez; not what the test is about
+    s = corpInstall(s, "dedicated-response-team-1", "new");
+    s = toRunnerAction(s);
+    s = runnerInstall(s, "plascrete-carapace-1");
+    s = toCorpAction(s);
+    s = rez(scoreDeclining(s, "the-cleaners-1"), "dedicated-response-team-1");
+    s = toRunnerAction(s);
+    s.runner.tags = 1; // Dedicated Response Team: "If the Runner is tagged"
+    const before = s.runner.hand.length;
+    // A successful run on Archives; as it ends, 2 meat damage is about to be
+    // done. The Runner, the active player, has priority first.
+    s = startRun(s, "archives", "movement", null);
+    let prevented = 0;
+    for (let i = 0; i < 30 && s.timingKey !== "runner.takeAction"; i++) {
+      const prevent = legalActions(s).find(plascretePrevent);
+      if (prevent && prevented < 2) {
+        // The Cleaners has not added its 1 yet.
+        expect(s.pendingDamage?.remaining).toBe(2 - prevented);
+        prevented += 1;
+        s = take(s, prevent);
+      } else if (listed(s, (a) => a.type === "accept_damage")) {
+        s = take(s, { type: "accept_damage" });
+      } else if (s.pendingChoice) {
+        s = take(s, { type: "choose_option", optionId: optionIds(s)[0]! });
+      } else {
+        s = take(s, { type: "pass_window" });
+      }
+    }
+    expect(prevented).toBe(2);
+    expect(s.runner.hand.length).toBe(before - 1);
+    expect(s.cards["plascrete-carapace-1"]!.powerCounters).toBe(2);
   });
 });
 

@@ -48,7 +48,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 /** Answer the open choice with `optionId`. */
@@ -150,7 +150,7 @@ function oversightOnIceWall(identity?: string): GameState {
 }
 
 describe("Oversight AI", () => {
-  it("Oversight AI: playing it gives Haas-Bioroid: Engineering the Future no credit for an install (ruling 1; CR 1.13.6d)", () => {
+  it("Oversight AI: playing it gives Haas-Bioroid: Engineering the Future no credit for an install (ruling 4; CR 1.13.6d)", () => {
     let s = oversightOnIceWall("haas-bioroid-engineering-the-future");
     const credits = s.corp.credits;
     s = play(s, "oversight-ai-1");
@@ -159,14 +159,14 @@ describe("Oversight AI", () => {
     expect(s.corp.credits).toBe(credits - 1);
   });
 
-  it("Oversight AI: control, the first install of the turn does give Engineering the Future 1 credit (ruling 1)", () => {
+  it("Oversight AI: control, the first install of the turn does give Engineering the Future 1 credit (ruling 4)", () => {
     let s = oversightOnIceWall("haas-bioroid-engineering-the-future");
     const credits = s.corp.credits;
     s = corpInstall(s, "pad-campaign-1", "new");
     expect(s.corp.credits).toBe(credits + 1);
   });
 
-  it("Oversight AI: while active it is a condition counter hosted on the ice, not an operation in Archives (ruling 2; CR 8.6.6b)", () => {
+  it("Oversight AI: while active it is a condition counter hosted on the ice, not an operation in Archives (ruling 4; CR 8.6.6b)", () => {
     let s = oversightOnIceWall();
     s = play(s, "oversight-ai-1");
     s = choose(s, "oa:ice-wall-1");
@@ -178,7 +178,7 @@ describe("Oversight AI", () => {
     ]);
   });
 
-  it("Oversight AI: when its host ice is uninstalled, it is trashed to Archives (ruling 3; CR 1.13.13)", () => {
+  it("Oversight AI: when its host ice is uninstalled, it is trashed to Archives (ruling 4; CR 1.13.13)", () => {
     let s = oversightOnIceWall();
     s = play(s, "oversight-ai-1");
     s = choose(s, "oa:ice-wall-1");
@@ -212,13 +212,13 @@ function powerShutdownTurn(ran: boolean): GameState {
 }
 
 describe("Power Shutdown", () => {
-  it("Power Shutdown: the Corp can play it while the Runner has no installed cards (ruling 3)", () => {
+  it("Power Shutdown: the Corp can play it while the Runner has no installed cards (ruling 4)", () => {
     const s = powerShutdownTurn(true);
     expect(s.runner.installed).toEqual([]);
     expect(playable(s, "power-shutdown-1")).toBe(true);
   });
 
-  it("Power Shutdown: control, it cannot be played when the Runner made no run during their last turn (ruling 3)", () => {
+  it("Power Shutdown: control, it cannot be played when the Runner made no run during their last turn (ruling 4)", () => {
     const s = powerShutdownTurn(false);
     expect(playable(s, "power-shutdown-1")).toBe(false);
   });
@@ -372,7 +372,7 @@ describe("Violet Level Clearance", () => {
 // ---------------------------------------------------------------------------
 
 describe("Product Recall", () => {
-  it.skip("Product Recall: the credits gained count Industrial Genomics' increase to the trash cost (ruling 1; filed, area 15, CR 1.2.1: the gain ignores the trash cost increase)", () => {
+  it.skip("Product Recall: the credits gained count Industrial Genomics' increase to the trash cost (ruling 3; filed, area 15, CR 1.2.1: the gain ignores the trash cost increase)", () => {
     let s = newGame({
       hq: [
         "pad-campaign",
@@ -476,7 +476,7 @@ describe("Restore", () => {
 // ---------------------------------------------------------------------------
 
 describe("Restoring Face", () => {
-  it.skip("Restoring Face: the Corp can reveal and trash an installed unrezzed sysop, and removes up to 2 bad publicity (ruling 1; filed, cut C, CR 1.21.3: an installed unrezzed sysop is not offered)", () => {
+  it.skip("Restoring Face: the Corp can reveal and trash an installed unrezzed sysop, and removes up to 2 bad publicity (ruling 2; filed, cut C, CR 1.21.3: an installed unrezzed sysop is not offered)", () => {
     let s = newGame({
       hq: ["ash-2x3zb9cy", "restoring-face"],
       rd: ["hedge-fund"],
@@ -596,7 +596,7 @@ describe("Sacrifice", () => {
     expect(s.corp.credits).toBe(credits + 2);
   });
 
-  it.skip("Sacrifice: it cannot be played while the Corp has no bad publicity (ruling 1; follow-up; filed, area 11, CR 1.2.1: playable with no bad publicity)", () => {
+  it("Sacrifice: it can be played while the Corp has no bad publicity (ruling 1; follow-up; outdated, docs/cr-removed-rules.md: CR version 25.04 removed the rule it rests on)", () => {
     let s = newGame({
       hq: ["hostile-takeover", "sacrifice"],
       rd: ["hedge-fund"],
@@ -606,7 +606,7 @@ describe("Sacrifice", () => {
     // Hostile Takeover gave 1 bad publicity; set to none, since the ruling
     // is about having none, not about how it was removed.
     s.corp.badPublicity = 0;
-    expect(playable(s, "sacrifice-1")).toBe(false);
+    expect(playable(s, "sacrifice-1")).toBe(true);
   });
 
   it("Sacrifice: control, with 1 bad publicity and an agenda to forfeit it can be played (ruling 1; follow-up)", () => {
@@ -886,7 +886,7 @@ describe("Success", () => {
 // ---------------------------------------------------------------------------
 
 describe("Sunset", () => {
-  it("Sunset: the Runner sees which ice moved where (ruling 1; CR 8.3.2)", () => {
+  it("Sunset: the Runner sees which ice moved where (ruling 2; CR 8.3.2)", () => {
     let s = newGame({
       hq: ["ice-wall", "enigma", "sunset"],
       rd: ["hedge-fund"],
@@ -952,11 +952,11 @@ function targetedMarketing(named: string, runnerCard: string): number {
 }
 
 describe("Targeted Marketing", () => {
-  it.skip("Targeted Marketing: the Corp gains nothing when the Runner plays the named current, which trashes Targeted Marketing first (ruling 1; filed, area 15, CR 1.2.1: it gains credits after the named current trashes it)", () => {
+  it.skip("Targeted Marketing: the Corp gains nothing when the Runner plays the named current, which trashes Targeted Marketing first (ruling 2; filed, area 15, CR 1.2.1: it gains credits after the named current trashes it)", () => {
     expect(targetedMarketing("employee-strike", "employee-strike")).toBe(0);
   });
 
-  it("Targeted Marketing: control, the Corp gains 10 credits when the Runner plays another named card (ruling 1)", () => {
+  it("Targeted Marketing: control, the Corp gains 10 credits when the Runner plays another named card (ruling 2)", () => {
     expect(targetedMarketing("sure-gamble", "sure-gamble")).toBe(10);
   });
 });
@@ -966,7 +966,7 @@ describe("Targeted Marketing", () => {
 // ---------------------------------------------------------------------------
 
 describe("The All-Seeing I", () => {
-  it("The All-Seeing I: the Corp does not need bad publicity to play it (ruling 1)", () => {
+  it("The All-Seeing I: the Corp does not need bad publicity to play it (ruling 2)", () => {
     let s = newGame({
       hq: ["the-all-seeing-i"],
       rd: ["hedge-fund"],

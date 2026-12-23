@@ -55,7 +55,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 // ---------------------------------------------------------------------------
@@ -70,7 +70,7 @@ describe("Weyland Consortium: Built to Last", () => {
     return s;
   }
 
-  it("Weyland Consortium: Built to Last: advancing a card with no advancement counters gains 2 credits; advancing it again gains nothing (ruling 1)", () => {
+  it("Weyland Consortium: Built to Last: advancing a card with no advancement counters gains 2 credits; advancing it again gains nothing (ruling 4)", () => {
     let s = weyland();
     const before = snapshot(s);
     s = must(s, { type: "advance", cardId: "ht-1" });
@@ -1156,7 +1156,7 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel.", () => {
   // search and install, and reads the trashed card (no counters, no root).
   // The checkpoint's reaction window resolves Ob in full first
   // (CR 9.11.1a, 10.3.2).
-  it.skip("Ob Superheavy Logistics: trashing Reconstruction Contract, the Corp may move its counters onto the card Ob just installed (ruling 16; filed, area 11, CR 9.11.1a: the effect resolves before Ob's search)", () => {
+  it.skip("Ob Superheavy Logistics: trashing Reconstruction Contract, the Corp may move its counters onto the card Ob just installed (ruling 27; filed, area 11, CR 9.11.1a: the effect resolves before Ob's search)", () => {
     let s = corpTurn(fresh(), 5);
     setIdentity(s, "corp", "ob-superheavy-logistics-extract-export-excel");
     installRoot(s, "reconstruction-contract", "rc-1").advancementCounters = 2;
@@ -1175,7 +1175,7 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel.", () => {
 
   // Filed with ruling 16: the effect finds Calibration Testing "not in a
   // server root" and resolves before Ob installs (CR 9.11.1a, 10.3.2).
-  it("Ob Superheavy Logistics: trashing Calibration Testing, the Corp may install a card in its root and place the counter on it, since 'this server' is the one it was in (ruling 17)", () => {
+  it("Ob Superheavy Logistics: trashing Calibration Testing, the Corp may install a card in its root and place the counter on it, since 'this server' is the one it was in (ruling 26)", () => {
     let s = corpTurn(fresh(), 5);
     setIdentity(s, "corp", "ob-superheavy-logistics-extract-export-excel");
     installRoot(s, "calibration-testing", "ct-1");

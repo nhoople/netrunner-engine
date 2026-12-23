@@ -52,7 +52,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 /** Walk on to the Runner's next action (see `walkThrough`). */
@@ -604,7 +604,7 @@ describe("Security Testing", () => {
     expect(state.runner.credits).toBe(5);
   });
 
-  it("Security Testing: a breach of HQ replaced by its 2 credits is not a breach, so Docklands Pass adds an access on the next HQ run (ruling 2)", () => {
+  it("Security Testing: a breach of HQ replaced by its 2 credits is not a breach, so Docklands Pass adds an access on the next HQ run (ruling 3)", () => {
     let s = securityTestingHq();
     installRunner(s, "docklands-pass", "dp-1");
     s = must(s, { type: "basic_run", serverId: "hq" });

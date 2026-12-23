@@ -236,14 +236,22 @@ for (const { name, chapter, drivers } of BATCHES) {
       ? `every example of CR chapter ${chapter} at the pin`
       : batch.scenarios
         ? "every scenario the batch lists"
-        : "every ruling on the sampled cards at the pin";
+        : "every ruling on the sampled cards at the pin that the batch does not list as later";
     it(`${scope} has an entry, and every position has a driver`, () => {
       const have = new Set(batch.cases.map((c) => c.example));
       const wanted = chapter
         ? exampleNumbers(chapter)
         : (batch.scenarios ?? rulingNames(batch.cards ?? []));
       expect(wanted.length).toBeGreaterThan(0);
-      expect(wanted.filter((n) => !have.has(n))).toEqual([]);
+      // Rulings a later cards pin added have no reading in this batch. The
+      // batch names them, and `tests/baselines/rulings.json` tracks them.
+      const later = batch.laterRulings ?? [];
+      expect(later.filter((n) => !wanted.includes(n) || have.has(n))).toEqual(
+        [],
+      );
+      expect(wanted.filter((n) => !have.has(n) && !later.includes(n))).toEqual(
+        [],
+      );
       const toRun = batch.cases.filter((c) => c.run !== false);
       expect(toRun.filter((c) => !drivers[c.id]).map((c) => c.id)).toEqual([]);
       for (const c of batch.cases.filter((c) => c.run === false)) {

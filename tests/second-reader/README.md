@@ -73,6 +73,8 @@ A case with `"run": false` has no engine run. Its `skip` says why (for example, 
 
 A case may use another key when its `expect` entry explains it in `why`.
 
+A rulings batch covers its cards' rulings at the cards pin it was read at (`sources.cards`). `laterRulings` names the rulings a later pin added to those cards: the batch has no reading of them, and `tests/baselines/rulings.json` tracks their tests. The coverage test fails when a pin adds one that is not listed.
+
 ## Differences
 
 `differences.json` holds every difference the comparison has found, each with the observations that differed (the expected value and the engine's) and a verdict. A difference starts as `pending`. `cr-checker` then reads the case, and the verdict becomes one of:
