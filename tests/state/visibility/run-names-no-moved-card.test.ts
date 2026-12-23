@@ -124,8 +124,45 @@ function rich(s: GameState): GameState {
   return s;
 }
 
-const run = (s: GameState, serverId: "hq" | "rd"): GameState =>
-  act(s, { type: "basic_run", serverId });
+/** A name for the next run to begin with, as if its card had since moved. */
+let earlierName: { field: Field; card: string } | null = null;
+
+function run(s: GameState, serverId: "hq" | "rd"): GameState {
+  s = act(s, { type: "basic_run", serverId });
+  return earlierName
+    ? withEarlierName(s, earlierName.field, earlierName.card)
+    : s;
+}
+
+/**
+ * `field` names the object `card` was before it went through a hidden zone,
+ * so the Runner and a spectator lost track of it. Written by hand, where no
+ * legal line is known in which one card does the same thing twice in a run.
+ */
+function withEarlierName(s: GameState, field: Field, card: string): GameState {
+  s = structuredClone(s);
+  const [held, place] = LISTS.includes(field)
+    ? [[card], `${field}[]`]
+    : RECORDS.includes(field)
+      ? [{ [card]: [] }, `${field}{}`]
+      : [card, field];
+  Object.assign(s.run!, { [field]: held });
+  s.run!.earlierObjectNames = [
+    { place, cardId: card, count: 1, lost: { runner: 1, spectator: 1 } },
+  ];
+  return s;
+}
+
+const LISTS: readonly Field[] = [
+  "iceRezzedThisRunIds",
+  "lokiIceIds",
+  "peepingTomIceIds",
+  "thunderboltGrantedIceIds",
+];
+const RECORDS: readonly Field[] = [
+  "kgEncounterBonusSubtypes",
+  "persistentAccessCaps",
+];
 
 const breaching = (s: GameState): boolean =>
   s.timingKey === "breach.awaitAccess";
@@ -251,11 +288,15 @@ function iceWallDerezzed(): Line {
     newGame({
       corpIdentity: POETRI,
       runnerIdentity: LEELA,
-      hq: ["ice-wall", "hostile-takeover"],
+      hq: ["ice-wall", "hostile-takeover", "brasilia-government-grid"],
       grip: ["window-of-opportunity"],
     }),
   );
   s = corpInstall(s, card, { ice: "hq" });
+  // A card in the root, so the breach goes on after the theft. It is rezzed,
+  // so Ice Wall is the only card Leela can return.
+  s = corpInstall(s, "brasilia-government-grid-1", { root: "hq" });
+  s = rez(s, "brasilia-government-grid-1");
   s = endTurn(toCorpAction(endTurn(s)));
   // An earlier run, in which the Corp rezzes Ice Wall and it ends the run.
   s = walk(run(s, "hq"), (x) => !x.run, { rez: [card] });
@@ -811,4 +852,155 @@ describe("a run field names a card a viewer can follow, or the new object for wh
       }
     },
   );
+});
+
+/**
+ * The new object does what the run named the old one for: the seats watched
+ * it, so the name for that is shown, and the earlier one stays hidden
+ * (CR 1.12.1, 10.2.3a).
+ */
+describe("a card that does the same thing again as a new object is named for it (CR 1.12.1)", () => {
+  /** The Runner breaks the inner Drafter with the Golden installed again. */
+  function goldenBreaksAgain(): GameState {
+    const card = "golden-1";
+    let s = walk(
+      lineOf("goldenCompile").back,
+      (x) =>
+        encountering("drafter-1")(x) &&
+        legalActions(x).some(usesAbility(card, "golden-pump")),
+      { rez: ["drafter-1"], answer: prefer("decline") },
+    );
+    s = take(s, usesAbility(card, "golden-pump"));
+    return walkAndTake(s, (l) => l.find((a) => a.type === "break_subroutine"));
+  }
+
+  it.each(["breakersThatBroke", "programsUsedThisRun"] as const)(
+    "%s shows the Corp and a spectator Golden's second use, after its first",
+    (field) => {
+      const s = goldenBreaksAgain();
+      for (const viewer of NOT_RUNNER) {
+        const ref = refOf(s, viewer, "golden-1");
+        expect(getPublicView(s, viewer).run![field], viewer).toEqual([
+          null,
+          ref,
+        ]);
+      }
+    },
+  );
+
+  const AGAIN: Array<[Field, LineName, string]> = [
+    ["iceRezzedThisRunIds", "himitsuBroken", "himitsu-bako-1"],
+    ["kgEncounterBonusSubtypes", "himitsuBroken", "himitsu-bako-1"],
+    ["lokiIceIds", "loki", "loki-1"],
+    ["peepingTomIceIds", "peepingTom", "peeping-tom-1"],
+    ["thunderboltGrantedIceIds", "hakarl", "hakarl-1-0-1"],
+    ["howlerId", "howler", "howler-1"],
+    ["persistentAccessCaps", "flagship", "flagship-1"],
+  ];
+
+  it.each(AGAIN)("%s (%s)", (field, name, card) => {
+    earlierName = { field, card };
+    let named: GameState;
+    try {
+      named = LINES[name]().named;
+    } finally {
+      earlierName = null;
+    }
+    for (const viewer of NOT_CORP) {
+      const ref = refOf(named, viewer, card);
+      expect(fieldText(named, viewer, field), viewer).toContain(ref);
+      if (!LISTS.includes(field)) continue;
+      expect(getPublicView(named, viewer).run![field], viewer).toEqual([
+        null,
+        ref,
+      ]);
+    }
+  });
+
+  it("stealForbiddenAccessCardId (futurePerfect), to the Runner who accesses it", () => {
+    const card = "the-future-perfect-1";
+    const field = "stealForbiddenAccessCardId";
+    const plain = getPublicView(lineOf("futurePerfect").named, "runner").run!;
+    expect(plain[field], "control").toMatch(/^obj/);
+    earlierName = { field, card };
+    try {
+      const { named } = LINES.futurePerfect();
+      expect(getPublicView(named, "runner").run![field]).toMatch(/^obj/);
+    } finally {
+      earlierName = null;
+    }
+  });
+});
+
+/**
+ * Chum: "The next piece of ice the Runner encounters during this run gets +2
+ * strength. When that encounter ends, if the Runner did not fully break that
+ * ice, do 3 net damage." The run names Chum until then, so a Chum that moved
+ * before that encounter is not named in it either (CR 1.12.1, 10.2.2b).
+ */
+describe("Chum is named during the next encounter only if it has not moved", () => {
+  function nextEncounter(moved: boolean): GameState {
+    let s = rich(newGame({ hq: ["chum", "ice-wall"] }));
+    s = corpInstall(s, "ice-wall-1", { ice: "rd" });
+    s = corpInstall(s, "chum-1", { ice: "rd" });
+    const rezzed = ["chum-1", "ice-wall-1"];
+    s = walk(run(endTurn(s), "rd"), (x) => !!x.run?.chumNextIce, {
+      rez: rezzed,
+    });
+    if (moved) {
+      s = structuredClone(s);
+      s.run!.earlierObjectNames = [
+        {
+          place: "chumNextIce.chumSourceId",
+          cardId: "chum-1",
+          count: 1,
+          lost: { runner: 1, spectator: 1 },
+        },
+      ];
+    }
+    return walk(s, encountering("ice-wall-1"), { rez: rezzed });
+  }
+
+  it.each([false, true])("moved: %s", (moved) => {
+    const s = nextEncounter(moved);
+    for (const viewer of NOT_CORP) {
+      const ref = refOf(s, viewer, "chum-1");
+      const shown = fieldText(s, viewer, "chumActiveEncounter");
+      expect(shown.includes(ref), viewer).toBe(!moved);
+    }
+  });
+});
+
+/**
+ * Window of Opportunity: "When that run ends, the Corp may rez the ice
+ * derezzed this way, ignoring all costs." Ice that left play is not that ice
+ * (CR 1.12.2), and an offer to rez it would tell the Runner which card it is (CR 10.2.2b).
+ */
+describe("Window of Opportunity's offer is for the ice it derezzed (CR 1.12.2)", () => {
+  /** Is the Corp offered that rez as the run ends? */
+  function offered(s: GameState, answer: string): boolean {
+    let seen = false;
+    walk(s, (x) => !x.run, {
+      answer: (x) => {
+        if (optionIds(x).includes(answer)) return answer;
+        seen = true;
+        return optionIds(x).find((id) => id.startsWith("decline"));
+      },
+    });
+    return seen;
+  }
+
+  it("control: it is offered when the ice has not moved", () => {
+    expect(offered(lineOf("iceWallDerezzed").named, "breach")).toBe(true);
+  });
+
+  it("it is not offered for the ice installed again", () => {
+    expect(offered(lineOf("iceWallDerezzed").back, "breach")).toBe(false);
+  });
+
+  it("it is not offered for the ice in HQ", () => {
+    const { hidden } = lineOf("iceWallDerezzed");
+    const s = pick(hidden, "choose-cards-done");
+    expect(offered(s, "breach")).toBe(false);
+  });
 });

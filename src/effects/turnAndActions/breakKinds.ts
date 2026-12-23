@@ -2,6 +2,7 @@
  * Primitive kinds for breaking subroutines. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { listCardInRun } from "../../state/visibility/runCardNames.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { effectiveIceSubtypes } from "../../cards/stubs.js";
@@ -61,10 +62,7 @@ function breakOneSub(
     state,
     `${label} — break "${ice?.subroutines?.[idx]?.text ?? `sub ${idx}`}" on ${ice?.title}.`,
   );
-  if (!state.run!.breakersThatBroke) state.run!.breakersThatBroke = [];
-  if (!state.run!.breakersThatBroke.includes(sourceId)) {
-    state.run!.breakersThatBroke.push(sourceId);
-  }
+  listCardInRun(state.run!, "breakersThatBroke", sourceId);
   return { ok: true };
 }
 
@@ -267,10 +265,7 @@ export function applyBreakKinds(
         log(state, `Break host subroutine — no unbroken subs.`);
         return { ok: true };
       }
-      if (!state.run!.breakersThatBroke) state.run!.breakersThatBroke = [];
-      if (!state.run!.breakersThatBroke.includes(sourceId)) {
-        state.run!.breakersThatBroke.push(sourceId);
-      }
+      listCardInRun(state.run!, "breakersThatBroke", sourceId);
       maybeFireFluxFirstBreakCharge(state);
       return { ok: true };
     }
@@ -338,10 +333,7 @@ export function applyBreakKinds(
         log(state, `Break encounter subroutine — no unbroken subs.`);
         return { ok: true };
       }
-      if (!state.run!.breakersThatBroke) state.run!.breakersThatBroke = [];
-      if (!state.run!.breakersThatBroke.includes(sourceId)) {
-        state.run!.breakersThatBroke.push(sourceId);
-      }
+      listCardInRun(state.run!, "breakersThatBroke", sourceId);
       if ((source.subtypes ?? []).includes("decoder")) {
         enc.brokePrintedSubWithDecoder = true;
       }
@@ -492,10 +484,7 @@ export function applyBreakKinds(
         const sub = state.cards[enc.iceId]?.subroutines?.[idx];
         log(state, `${source.title} breaks "${sub?.text ?? `sub ${idx}`}".`);
       }
-      if (!state.run!.breakersThatBroke) state.run!.breakersThatBroke = [];
-      if (!state.run!.breakersThatBroke.includes(sourceId)) {
-        state.run!.breakersThatBroke.push(sourceId);
-      }
+      listCardInRun(state.run!, "breakersThatBroke", sourceId);
       return { ok: true };
     }
 
@@ -596,10 +585,7 @@ export function applyBreakKinds(
         state,
         `Sage — break "${ice?.subroutines?.[idx]?.text ?? `sub ${idx}`}" on ${ice?.title}.`,
       );
-      if (!state.run!.breakersThatBroke) state.run!.breakersThatBroke = [];
-      if (!state.run!.breakersThatBroke.includes(sourceId)) {
-        state.run!.breakersThatBroke.push(sourceId);
-      }
+      listCardInRun(state.run!, "breakersThatBroke", sourceId);
       return { ok: true };
     }
     case "break_all_destroyer_subroutines_on_encounter": {
@@ -689,10 +675,7 @@ export function applyBreakKinds(
           `Savant — break "${ice?.subroutines?.[i]?.text ?? `sub ${i}`}" on ${ice?.title}.`,
         );
       }
-      if (!state.run!.breakersThatBroke) state.run!.breakersThatBroke = [];
-      if (!state.run!.breakersThatBroke.includes(sourceId)) {
-        state.run!.breakersThatBroke.push(sourceId);
-      }
+      listCardInRun(state.run!, "breakersThatBroke", sourceId);
       return { ok: true };
     }
     case "break_first_subroutine": {

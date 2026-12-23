@@ -33,6 +33,7 @@ import {
   cardsDataPresent,
   crDataPresent,
   createInitialState,
+  getPublicView,
   legalActions,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
@@ -42,10 +43,19 @@ import type { Viewer } from "../../../src/state/types/publicView.js";
 import type { RunState } from "../../../src/state/types/run.js";
 import {
   carryEarlierNames,
+  listCardInRun,
   nameCardInRun,
+  namedAgainInRun,
+  objectNamedInRun,
 } from "../../../src/state/visibility/runCardNames.js";
 import { moveCard, settleObjects } from "../../../src/state/zones.js";
-import { act, corpInstall, endTurn, newGame } from "../../helpers/game.js";
+import {
+  act,
+  corpInstall,
+  endTurn,
+  newGame,
+  startRun,
+} from "../../helpers/game.js";
 import { engineIdView } from "../../helpers/seatView.js";
 import {
   newRemote,
@@ -288,7 +298,7 @@ describe("a card the run names is not tied to the facedown card it becomes (CR 1
       expect(named(s, viewer, ice), `${viewer}, not moved`).toBe(true);
     }
     throughHq(s, ice);
-    // The Corp may look at its own facedown card at any time (CR 10.2.3b).
+    // The Corp may look at its own facedown card at any time (CR 1.21.2a).
     expect(named(s, "corp", ice), "corp, reinstalled").toBe(true);
     expect(named(s, "runner", ice), "runner, reinstalled").toBe(false);
     expect(named(s, "spectator", ice), "spectator, reinstalled").toBe(false);
@@ -313,6 +323,37 @@ describe("the new object is named once the run names it (CR 1.12.1, 7.1.2)", () 
     const { s, ice } = runNaming("lastPassedUnrezzedIceId", "card");
     throughHq(s, ice);
     nameCardInRun(s.run!, "lastPassedUnrezzedIceId", ice);
+    settleObjects(s);
+    expect(named(s, "runner", ice), "runner").toBe(true);
+    expect(named(s, "spectator", ice), "spectator").toBe(true);
+  });
+
+  it("a list that holds each card once names the new object after the earlier one", () => {
+    const { s, ice } = runNaming("iceRezzedThisRunIds[]", "card");
+    const run = s.run!;
+    listCardInRun(run, "iceRezzedThisRunIds", ice);
+    listCardInRun(run, "iceRezzedThisRunIds", "other");
+    expect(run.iceRezzedThisRunIds, "held once").toEqual([ice, "other"]);
+    throughHq(s, ice);
+    for (let time = 0; time < 2; time++) {
+      listCardInRun(run, "iceRezzedThisRunIds", ice);
+    }
+    settleObjects(s);
+    expect(run.iceRezzedThisRunIds).toEqual([ice, "other", ice]);
+    // The first entry stays hidden: it would say the two are one card.
+    for (const viewer of ["runner", "spectator"] as const) {
+      const shown = engineIdView(s, viewer).run!.iceRezzedThisRunIds!;
+      expect(shown[0], viewer).toBeNull();
+      expect(shown[2], viewer).toBe(ice);
+    }
+  });
+
+  it("a record that names a card again shows it, and no other card's entry", () => {
+    const { s, ice } = runNaming("kgEncounterBonusSubtypes{}", "card");
+    throughHq(s, ice);
+    namedAgainInRun(s.run!, "kgEncounterBonusSubtypes{}", "other");
+    expect(named(s, "runner", ice), "another card named").toBe(false);
+    namedAgainInRun(s.run!, "kgEncounterBonusSubtypes{}", ice);
     settleObjects(s);
     expect(named(s, "runner", ice), "runner").toBe(true);
     expect(named(s, "spectator", ice), "spectator").toBe(true);
@@ -391,5 +432,74 @@ describe("the second run of Always Have a Backup Plan names only the ice encount
     const s = secondRun(true);
     expect(named(s, "runner", "ice-wall-1"), "runner").toBe(false);
     expect(named(s, "spectator", "ice-wall-1"), "spectator").toBe(false);
+  });
+});
+
+/**
+ * One card's id can end with another's: Cloud Eater's and Eater's do. Eater
+ * going to the heap says nothing about Cloud Eater, which has not moved, so
+ * it stays the ice the run names (CR 1.12.2) and stays shown (CR 10.2.3b).
+ */
+describe("a card moving does not hide another whose id ends with its id (CR 1.12.2, 10.2.3b)", () => {
+  function eaterMoves(names: (run: RunState) => void): GameState {
+    let s = newGame({ hq: ["cloud-eater"], grip: ["eater"] });
+    s = endTurn(corpInstall(s, "cloud-eater-1", { ice: "hq" }));
+    s.corp.credits = 20;
+    s = startRun(s, "hq", "encounter_ice", 0, { rez: ["cloud-eater-1"] });
+    s = structuredClone(s);
+    names(s.run!);
+    moveCard(s, "eater-1", "runner:heap");
+    s.cards["eater-1"]!.faceup = true;
+    settleObjects(s);
+    return s;
+  }
+
+  it("a list of cards and an ability used still name Cloud Eater", () => {
+    const s = eaterMoves((run) => {
+      run.iceRezzedThisRunIds = ["cloud-eater-1"];
+      run.usedAbilitiesThisRun = ["cloud-eater-1:ability"];
+    });
+    for (const viewer of ["corp", "runner", "spectator"] as const) {
+      const run = getPublicView(s, viewer).run!;
+      expect(run.iceRezzedThisRunIds, viewer).toEqual([
+        expect.stringMatching(/^obj\w+$/),
+      ]);
+      expect(run.usedAbilitiesThisRun, viewer).toEqual([
+        expect.stringMatching(/^obj\w+:ability$/),
+      ]);
+    }
+  });
+
+  it("the ice a field names is still that ice", () => {
+    const s = eaterMoves((run) => {
+      run.eventDerezzedIceId = "cloud-eater-1";
+    });
+    expect(objectNamedInRun(s.run!, "eventDerezzedIceId")).toBe(
+      "cloud-eater-1",
+    );
+  });
+
+  it("Eater in the grip does not name a facedown Cloud Eater (CR 10.2.2a)", () => {
+    let s = newGame({ hq: ["cloud-eater"], grip: ["eater"] });
+    s = endTurn(corpInstall(s, "cloud-eater-1", { ice: "hq" }));
+    s = startRun(s, "hq", "approach_ice", 0);
+    s = structuredClone(s);
+    s.run!.passedIceIds = ["cloud-eater-1"];
+    for (const viewer of ["corp", "runner", "spectator"] as const) {
+      const view = getPublicView(s, viewer);
+      const { id } = view.servers.find((server) => server.id === "hq")!.ice[0]!;
+      expect(id, viewer).toMatch(/^obj\w+$/);
+      expect(view.run!.passedIceIds, viewer).toEqual([id]);
+    }
+  });
+
+  it("control: Eater itself is a new object", () => {
+    const s = eaterMoves((run) => {
+      run.programsUsedThisRun = ["eater-1"];
+      run.usedAbilitiesThisRun = ["eater-1:ability"];
+    });
+    const run = getPublicView(s, "corp").run!;
+    expect(run.programsUsedThisRun).toEqual([null]);
+    expect(run.usedAbilitiesThisRun).toEqual(["[hidden]:ability"]);
   });
 });

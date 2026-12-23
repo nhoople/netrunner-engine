@@ -210,7 +210,7 @@ export function resolveDelayedRunEndOrder(
   const run = state.run;
   if (!run) return;
   run.delayedRunEndOrderResolved = true;
-  const trashIds = (run.breakersThatBroke ?? []).filter(
+  const trashIds = [...new Set(run.breakersThatBroke)].filter(
     (id) => state.cards[id]?.trashAfterBreakingThisRun,
   );
   if (optionId === "delayed-run-end:compile-first") {

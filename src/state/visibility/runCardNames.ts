@@ -30,11 +30,17 @@ const VIEWERS: readonly Viewer[] = ["corp", "runner", "spectator"];
 /** The engine's own note, which is not itself a place that names a card. */
 const NOTE: keyof RunState = "earlierObjectNames";
 
-/** True when `text` is `cardId` or holds it as a whole token. */
-function names(text: string, cardId: string): boolean {
+/**
+ * True when `text` is `cardId` or holds it as a whole token, and not only as
+ * the end of a longer id (Eater's in Cloud Eater's).
+ */
+function names(state: GameState, text: string, cardId: string): boolean {
   if (text === cardId) return true;
-  if (!text.includes(cardId)) return false;
-  return tokenPattern([cardId])?.test(text) ?? false;
+  if (!text.includes(cardId) || state.cards[text]) return false;
+  const ids = Object.keys(state.cards).filter(
+    (id) => id.includes(cardId) && text.includes(id),
+  );
+  return text.match(tokenPattern([cardId, ...ids])!)?.includes(cardId) ?? false;
 }
 
 /**
@@ -57,7 +63,8 @@ function placesNaming(
 ): Map<string, number> {
   const found = new Map<string, number>();
   const visit = (text: string, place: string): void => {
-    if (names(text, cardId)) found.set(place, (found.get(place) ?? 0) + 1);
+    if (names(state, text, cardId))
+      found.set(place, (found.get(place) ?? 0) + 1);
   };
   const walk = (item: unknown, place: string): void => {
     if (typeof item === "string") visit(item, place);
@@ -165,8 +172,7 @@ type RunCardField = {
  * name the object it was before it moved: ice passed, returned to HQ,
  * installed again and passed again is known to the Runner who just passed
  * it (CR 1.12.1). For a field that keeps its value until it is set again;
- * one that is cleared first needs no such call (`settleEarlierObjects`),
- * and neither does a list, where a new name comes after the earlier ones.
+ * one that is cleared first needs no such call (`settleEarlierObjects`).
  */
 export function nameCardInRun(
   run: RunState,
@@ -180,6 +186,104 @@ export function nameCardInRun(
   );
 }
 
+/** The run's lists of card ids. */
+type RunCardList = {
+  [K in keyof RunState]-?: string[] extends RunState[K] ? K : never;
+}[keyof RunState];
+
+/**
+ * `list`, the run's list at `place` that holds each card once, with `cardId`
+ * on it. A card only there from before it moved is a new object
+ * (CR 1.12.1), so it is added again after the earlier name: a Corp who
+ * watched a reinstalled icebreaker break again sees it there, and cannot
+ * tell which earlier entry was the same card. So such a list can hold an id
+ * twice, and a rule that reads it takes each card once.
+ */
+export function withCardNamed(
+  run: RunState,
+  place: string,
+  list: readonly string[] | undefined,
+  cardId: string,
+): string[] {
+  const held = list ?? [];
+  const earlier =
+    run.earlierObjectNames?.find(
+      (note) => note.place === place && note.cardId === cardId,
+    )?.count ?? 0;
+  const count = held.filter((id) => id === cardId).length;
+  return count > earlier ? [...held] : [...held, cardId];
+}
+
+/** Add `cardId` to `field`, a list that holds each card once (`withCardNamed`). */
+export function listCardInRun(
+  run: RunState,
+  field: RunCardList,
+  cardId: string,
+): void {
+  run[field] = withCardNamed(run, `${field}[]`, run[field], cardId);
+}
+
+/**
+ * A record of the run names `cardId`, its key at `place` (`x{}`), again, as
+ * the object it is. A record has one entry for a card, so the new name takes
+ * the earlier one's place. True when the entry was of an earlier object: what
+ * it held then is not the new object's (CR 1.12.2).
+ */
+export function namedAgainInRun(
+  run: RunState,
+  place: string,
+  cardId: string,
+): boolean {
+  const notes = run.earlierObjectNames ?? [];
+  const others = notes.filter(
+    (note) => note.place !== place || note.cardId !== cardId,
+  );
+  if (others.length === notes.length) return false;
+  run.earlierObjectNames = others;
+  return true;
+}
+
+/** The run's records of one card id for each card. */
+type RunCardPairs = {
+  [K in keyof RunState]-?: NonNullable<RunState[K]> extends Record<
+    string,
+    string
+  >
+    ? string extends keyof NonNullable<RunState[K]>
+      ? K
+      : never
+    : never;
+}[keyof RunState];
+
+/**
+ * Set the run's record `field` to hold `namedId` for `keyId`, both as they
+ * are now (CR 1.12.1). The entry goes last, after every earlier name of
+ * `namedId`: another card's entry may name the object it was before.
+ */
+export function pairCardsInRun(
+  run: RunState,
+  field: RunCardPairs,
+  keyId: string,
+  namedId: string,
+): void {
+  const { [keyId]: was, ...rest } = run[field] ?? {};
+  if (was !== undefined) {
+    const index = Object.entries(run[field]!)
+      .filter(([, id]) => id === was)
+      .findIndex(([key]) => key === keyId);
+    // One name of `was` fewer: of the earlier object, if among its first.
+    const less = (count: number): number => (index < count ? count - 1 : count);
+    run.earlierObjectNames = run.earlierObjectNames?.map((note) => {
+      if (note.place !== `${field}.*` || note.cardId !== was) return note;
+      const lost: EarlierObjectName["lost"] = {};
+      for (const viewer of VIEWERS) lost[viewer] = less(note.lost[viewer] ?? 0);
+      return { ...note, count: less(note.count), lost };
+    });
+  }
+  run[field] = { ...rest, [keyId]: namedId };
+  namedAgainInRun(run, keyPlace(field), keyId);
+}
+
 /**
  * The card `field` names, unless it has become a new object since: the ice
  * the Runner encountered is not the ice it was installed as later
@@ -189,8 +293,11 @@ export function objectNamedInRun(
   run: RunState,
   field: RunCardField,
 ): string | undefined {
-  const moved = run.earlierObjectNames?.some((note) => note.place === field);
-  return moved ? undefined : (run[field] ?? undefined);
+  const cardId = run[field] ?? undefined;
+  const moved = run.earlierObjectNames?.some(
+    (note) => note.place === field && note.cardId === cardId,
+  );
+  return moved ? undefined : cardId;
 }
 
 /**
@@ -235,7 +342,7 @@ export function withoutLostCards<T extends object>(
   const lostIn = (text: string, place: string): Set<string> => {
     const lost = new Set<string>();
     for (const [cardId, count] of left.get(place) ?? []) {
-      if (count === 0 || !names(text, cardId)) continue;
+      if (count === 0 || !names(state, text, cardId)) continue;
       lost.add(cardId);
       left.get(place)!.set(cardId, count - 1);
     }
@@ -243,7 +350,11 @@ export function withoutLostCards<T extends object>(
   };
   const walk = (item: unknown, place: string): unknown => {
     if (typeof item === "string") {
-      return redactSecretIds(item, lostIn(item, place));
+      return redactSecretIds(
+        item,
+        lostIn(item, place),
+        Object.keys(state.cards),
+      );
     }
     if (Array.isArray(item)) {
       return item.map((inner) => walk(inner, itemPlace(place)));
@@ -251,8 +362,9 @@ export function withoutLostCards<T extends object>(
     if (item && typeof item === "object") {
       const out: Record<string, unknown> = {};
       for (const [key, inner] of Object.entries(item)) {
-        if (lostIn(key, keyPlace(place)).size > 0) continue;
-        out[key] = walk(inner, innerPlace(state, place, key));
+        // Walked also when the key is hidden, so that its names are counted.
+        const held = walk(inner, innerPlace(state, place, key));
+        if (lostIn(key, keyPlace(place)).size === 0) out[key] = held;
       }
       return out;
     }

@@ -1,6 +1,11 @@
 /**
  * Breaking ice subroutines, including bioroid break and the Tyrs Hand interrupt.
  */
+import {
+  listCardInRun,
+  pairCardsInRun,
+  withCardNamed,
+} from "../state/visibility/runCardNames.js";
 import { rezCard } from "../state/rez/rez.js";
 import { noteRunnerClickDuringRun } from "../state/turnAndActions/clickHooks.js";
 import { log } from "../state/setupAndEnd/createGame.js";
@@ -170,22 +175,23 @@ export function breakSubroutine(
   // Mayfly's trash is a delayed "when the run ends" ability. An encounter
   // outside a run never creates that ability (CR 9.6.13d).
   if (!run.encounterOutsideRun) {
-    if (!run.breakersThatBroke) run.breakersThatBroke = [];
-    if (!run.breakersThatBroke.includes(breakerId)) {
-      run.breakersThatBroke.push(breakerId);
-    }
+    listCardInRun(run, "breakersThatBroke", breakerId);
   }
   if (run.encounter) {
-    if (!run.encounter.breakersThatBrokeThisEncounter) {
-      run.encounter.breakersThatBrokeThisEncounter = [];
-    }
-    if (!run.encounter.breakersThatBrokeThisEncounter.includes(breakerId)) {
-      run.encounter.breakersThatBrokeThisEncounter.push(breakerId);
-    }
+    run.encounter.breakersThatBrokeThisEncounter = withCardNamed(
+      run,
+      "encounter.breakersThatBrokeThisEncounter[]",
+      run.encounter.breakersThatBrokeThisEncounter,
+      breakerId,
+    );
   }
   if (breaker.breakOnAtMostOneIcePerRun && run.encounter?.iceId) {
-    run.kgBreakerUsedOnIceIds = run.kgBreakerUsedOnIceIds ?? {};
-    run.kgBreakerUsedOnIceIds[breakerId] = run.encounter.iceId;
+    pairCardsInRun(
+      run,
+      "kgBreakerUsedOnIceIds",
+      breakerId,
+      run.encounter.iceId,
+    );
   }
   if ((breaker.subtypes ?? []).includes("decoder")) {
     run.encounter.brokePrintedSubWithDecoder = true;

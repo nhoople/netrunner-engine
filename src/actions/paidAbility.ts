@@ -1,6 +1,7 @@
 /**
  * Paid abilities on installed cards and identities.
  */
+import { listCardInRun } from "../state/visibility/runCardNames.js";
 import { deferContinuationAfter } from "../effects/continuation.js";
 import { trashInterruptRelevant } from "../state/hostingAndTrash/trashPrevent.js";
 import {
@@ -413,8 +414,7 @@ export function paidAbilityXCostPayer(
 function noteProgramUsedThisRun(state: GameState, card: CardInstance): void {
   const run = state.run;
   if (!run || card.side !== "runner" || card.type !== "program") return;
-  const used = run.programsUsedThisRun ?? [];
-  if (!used.includes(card.id)) run.programsUsedThisRun = [...used, card.id];
+  listCardInRun(run, "programsUsedThisRun", card.id);
 }
 
 export function usePaidAbility(

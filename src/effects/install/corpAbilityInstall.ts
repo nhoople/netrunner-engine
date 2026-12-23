@@ -652,7 +652,7 @@ function afterInstall(
   const { state, sourceId } = ctx;
   if (action.thenTrashSourceAndDerezAtRunEnd && state.run) {
     // Howler: the run-end step trashes the source and derezzes this ice.
-    state.run.howlerId = sourceId;
+    nameCardInRun(state.run, "howlerId", sourceId);
     nameCardInRun(state.run, "howlerInstalledIceId", cardId);
   }
   if (action.thenRunnerApproachesIt && state.run) {

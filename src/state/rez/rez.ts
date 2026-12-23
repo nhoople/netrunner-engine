@@ -12,7 +12,7 @@
  * rez (CR 8.1.2e). `canRez` says whether a rez could happen, for the
  * choices that offer one.
  */
-import { nameCardInRun } from "../visibility/runCardNames.js";
+import { listCardInRun, nameCardInRun } from "../visibility/runCardNames.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { moveCard } from "../zones.js";
 import { onCardRezzed } from "../cardFlags/staticFlags.js";
@@ -1408,10 +1408,7 @@ function turnIceFaceup(
     state.turn.rezzedThisTurnIds.push(cardId);
   }
   if (state.run) {
-    if (!state.run.iceRezzedThisRunIds) state.run.iceRezzedThisRunIds = [];
-    if (!state.run.iceRezzedThisRunIds.includes(cardId)) {
-      state.run.iceRezzedThisRunIds.push(cardId);
-    }
+    listCardInRun(state.run, "iceRezzedThisRunIds", cardId);
     // EMP Device counts every ice rezzed this run.
     if (state.run.bfMaxIceRezThisRun !== undefined) {
       state.run.bfIceRezzedThisRun = (state.run.bfIceRezzedThisRun ?? 0) + 1;

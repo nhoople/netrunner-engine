@@ -60,8 +60,8 @@ function markForRunEnd(state: GameState, mark: MarkInstalledProgram): void {
   const run = state.run;
   if (!run) return;
   if (mark.until === "run_end_add_to_stack_bottom") {
-    // Compile: "When that run ends, add that program to the bottom of your
-    // stack."
+    // Compile: "When the run ends, add that program to the bottom of your
+    // stack if it is still installed."
     nameCardInRun(run, "winCompileInstalledProgramId", mark.cardId);
   } else if (mark.unlessSubtype !== undefined) {
     // Arissana: "When that run ends, trash that program if it is not a
@@ -69,7 +69,7 @@ function markForRunEnd(state: GameState, mark: MarkInstalledProgram): void {
     nameCardInRun(run, "identityInstalledProgramId", mark.cardId);
     run.identityInstalledProgramTrashUnlessSubtype = mark.unlessSubtype;
   } else {
-    // Diana's Hunt: "When the run ends, trash each program installed this
+    // Diana's Hunt: "When that run ends, trash all programs installed this
     // way."
     run.dianaInstalledProgramIds = [
       ...(run.dianaInstalledProgramIds ?? []),

@@ -390,6 +390,11 @@ export function applyCorpHandAndDeckTrashKinds(
         trashCard(state, hqId, { by: "corp", cause: "cost" });
         if (state.run) {
           state.run.reencounterIceId = iceId;
+          carryEarlierNames(
+            state.run,
+            "pendingReencounterIceId",
+            "reencounterIceId",
+          );
           state.run.pendingReencounterIceId = undefined;
         }
         log(

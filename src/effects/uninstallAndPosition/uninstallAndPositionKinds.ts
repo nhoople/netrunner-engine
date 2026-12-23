@@ -748,7 +748,7 @@ export function applyUninstallAndPositionKinds(
         return { ok: true };
       }
       trashCard(state, sourceId, { by: "corp" });
-      const used = (state.run?.breakersThatBroke ?? []).filter(
+      const used = [...new Set(state.run?.breakersThatBroke)].filter(
         (id) =>
           state.runner.installed.includes(id) &&
           (state.cards[id]?.subtypes ?? []).includes("icebreaker"),

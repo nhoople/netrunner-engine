@@ -1,5 +1,8 @@
 /** The run's encounter ice phase (CR 11.4 step 3, CR 6.9.3); part of STEPS in timing/graph.ts. */
-import { nameCardInRun } from "../../state/visibility/runCardNames.js";
+import {
+  carryEarlierNames,
+  nameCardInRun,
+} from "../../state/visibility/runCardNames.js";
 import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
 import { iceStrengthCannotBeLowered } from "../../cards/stubs.js";
 import {
@@ -572,6 +575,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             netDamageIfNotFullyBroken: chum.netDamageIfNotFullyBroken,
             chumSourceId: chum.chumSourceId,
           };
+          carryEarlierNames(runState, "chumNextIce", "chumActiveEncounter");
           log(
             s,
             `Chum — ${ice.title} gets +${chum.strengthBonus} strength this encounter.`,
