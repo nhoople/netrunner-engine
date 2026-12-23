@@ -28,7 +28,7 @@ import {
   noteCandidateAdded,
   pruneDepartedCandidates,
 } from "./candidateZones.js";
-import { beginBreach } from "../run/run.js";
+import { beginBreach, serverBeingBreached } from "../run/run.js";
 
 /** The Twinning: remove power for bonus HQ/R&D access at breach begin. */
 /**
@@ -1061,12 +1061,16 @@ function rdDeckCandidate(state: GameState): string | null {
 }
 
 /**
- * The candidates as they are now, for a seat's view. The engine drops a card
- * that left the breached server when the breach next reads its candidates
- * (`pruneDepartedCandidates`), but it ceased to be one as it left (CR 7.4.5),
- * and R&D's top card is chosen again as cards leave the deck (CR 7.4.7a). The
- * list the engine still holds would show, while the Corp installs a facedown
- * card, whether it is one that was a candidate (CR 10.2.2a).
+ * The candidates as they are now, for a seat's view and the legal moves. The
+ * engine drops a card that left the breached server when the breach next
+ * reads its candidates (`pruneDepartedCandidates`), but it ceased to be one
+ * as it left (CR 7.4.5), and R&D's top card is chosen again as cards leave
+ * or enter the deck (CR 7.4.7a). The list the engine still holds would show,
+ * while the Corp installs a facedown card, whether it is one that was a
+ * candidate (CR 10.2.2a, 10.2.2b).
+ *
+ * R&D's deck has one candidate at a time, so an upgrade that went from the
+ * root into the deck is not a second one (CR 7.4.6c, 7.4.7, 7.4.7a).
  */
 export function candidatesNow(
   state: GameState,
@@ -1079,16 +1083,33 @@ export function candidatesNow(
   const inRoot = cardsInRoot(state, run.attackedServerId);
   // The deck's candidate has no zone noted until the breach next reads its
   // candidates; a candidate that is not noted and not in the root is it.
-  const fromDeck = (id: string) =>
+  const ofDeck = (id: string) =>
     run.attackedServerId === "rd" &&
-    (zones.get(id) ?? (inRoot.includes(id) ? null : "corp:rd")) === "corp:rd";
+    (state.cards[id]?.zone === "corp:rd" ||
+      (zones.get(id) ?? (inRoot.includes(id) ? null : "corp:rd")) ===
+        "corp:rd");
   // A card that left the root and is in it again is a new object (CR 1.12.1).
-  const entered = run.cardsEnteredRootSinceCheckpoint ?? [];
-  const ids = run.accessCandidates.flatMap((id) => {
-    if (id === HQ_RANDOM_CANDIDATE) return [id];
-    if (fromDeck(id)) return rdDeckCandidate(state) ?? [];
-    return !entered.includes(id) && isStillCandidate(state, id) ? [id] : [];
-  });
+  // One that has since left the root for Archives may be a candidate there
+  // (CR 7.4.6d).
+  const entered = (run.cardsEnteredRootSinceCheckpoint ?? []).filter((id) =>
+    inRoot.includes(id),
+  );
+  // The deck has its candidate from the breach's first count of accesses to
+  // its end, during an access too (CR 7.4.7a), whichever cards are stored:
+  // a stored card that went into the deck must not be what shows it.
+  const deckPresented =
+    run.attackedServerId === "rd" &&
+    run.randomAccessLimit !== null &&
+    (serverBeingBreached(state) || run.accessesInsteadOfBreach === true);
+  const top = deckPresented ? rdDeckCandidate(state) : null;
+  const ids = [
+    ...(top ? [top] : []),
+    ...run.accessCandidates.filter(
+      (id) =>
+        id === HQ_RANDOM_CANDIDATE ||
+        (!ofDeck(id) && !entered.includes(id) && isStillCandidate(state, id)),
+    ),
+  ];
   return {
     accessCandidates: ids,
     ...(run.accessCandidateZones
@@ -1100,6 +1121,13 @@ export function candidatesNow(
         }
       : {}),
   };
+}
+
+/** The candidates the Runner may choose now (CR 7.3.4): what `access_card` accepts. */
+export function offeredCandidates(state: GameState): string[] {
+  return candidatesNow(state).accessCandidates.filter((id) =>
+    isStillCandidate(state, id),
+  );
 }
 
 /**

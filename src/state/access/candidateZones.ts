@@ -19,7 +19,7 @@
  * This check reads where the card is, not how it got there, so it covers
  * moves that do not yet go through `moveCard`. `beginBreachAccess`, the
  * breach's "are there candidates" step and `access_card` use it; the
- * legal-move list reads `isStillCandidate`, so it offers only what
+ * legal-move list reads `offeredCandidates`, so it offers only what
  * `access_card` accepts.
  */
 

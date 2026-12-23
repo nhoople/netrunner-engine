@@ -435,7 +435,7 @@ export function checkCardsEnteringRootDuringBreach(state: GameState): void {
   // A card in the root is a new object (CR 1.12.1), so its old object ceased
   // to be a candidate (CR 7.4.5) before the Runner is asked, and whatever
   // they answer. Otherwise the candidates and the accesses left would show
-  // whether a facedown card is one that was in this root before (CR 10.2.2a).
+  // whether a facedown card is one that was in this root before (CR 10.2.2b).
   // R&D's deck candidate is chosen again as cards leave the deck (CR 7.4.7a),
   // so its absence would show that the card came from the top.
   refreshRdDeckCandidate(state);

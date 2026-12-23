@@ -1,0 +1,215 @@
+{
+  "batch": "tl-rulings-3-rd-reentry",
+  "reader": { "model": "claude-fable-5-2" },
+  "sources": { "cr": "v26.03", "cards": "v1.148.10" },
+  "cases": [
+    {
+      "id": "7.4.7a-root-card-shuffled-into-rd-before-first-choice",
+      "confidence": "derived",
+      "rules": [
+        "1.12.1",
+        "1.12.3",
+        "4.1.7a",
+        "7.3.4",
+        "7.3.5",
+        "7.3.5a",
+        "7.4.1a",
+        "7.4.1c",
+        "7.4.3",
+        "7.4.4",
+        "7.4.5",
+        "7.4.6c",
+        "7.4.7",
+        "7.4.7a"
+      ],
+      "cards": [],
+      "position": "The Runner is breaching R&D. The random access limit of this breach is 1 (the default; no effect changes it). R&D's deck holds 5 cards. The root of R&D holds two unrezzed upgrades, X and Z, with no ability that bears on access. The Runner has not chosen any candidate yet. The effect in the 'shuffle-in' step is a given board event from an unnamed ability.",
+      "steps": [
+        {
+          "label": "shuffle-in",
+          "do": "Before the Runner chooses any candidate, the unnamed effect moves X from the root of R&D into R&D's deck, and the deck (now 6 cards) is shuffled. The Runner is then presented with the current candidates and has not chosen one."
+        }
+      ],
+      "expect": [
+        {
+          "at": "shuffle-in",
+          "observe": "candidates.deck.count",
+          "equals": 1,
+          "why": "Key not in the README: the number of cards in the Corp's deck that are candidates of the breach at this moment. CR 7.4.7a: 'whenever any cards enter, leave, or are reordered within the Corp's deck, all cards in the Corp's deck cease to be candidates. Then, if the random access limit has not been reached, the topmost eligible card in the deck becomes a candidate.' The limit is 1 (CR 7.3.5a) and counts the times the Runner chooses a candidate from the deck (CR 7.3.5), which is 0 so far: X was a candidate in the root (CR 7.4.1a) but was never chosen, and a root card is not a deck candidate anyway. So exactly one deck card is a candidate (CR 7.4.7 'presented with 1 candidate from the Corp's deck at a time'), not zero and not all six."
+        },
+        {
+          "at": "shuffle-in",
+          "observe": "candidates.deck.positions",
+          "equals": [1],
+          "why": "Key not in the README: the positions of the deck cards that are candidates, counted from the top of the deck with 1 for the top card (CR 4.1.7a). CR 7.4.7a makes 'the topmost eligible card in the deck' the candidate; a card is eligible 'if the Runner has not already chosen to access that object and is not prohibited from accessing that object in this breach'. The Runner has chosen nothing and nothing is prohibited, so every deck card is eligible and the top card is the candidate, whichever card the shuffle put there. X is a new object in the deck (CR 1.12.1; CR 7.4.5 'the moved card could be a new object, which could be eligible to become a new candidate if appropriate') and gets no special treatment: CR 7.4.6c says it 'could become a candidate ... depending on the random access limit and its position within the deck', so it is the candidate only if it is the top card."
+        },
+        {
+          "at": "shuffle-in",
+          "observe": "candidate(Z)",
+          "equals": true,
+          "why": "Key not in the README: whether Z is a current candidate of the breach. CR 7.4.1a: 'Each card in the root of the breached server is a candidate.' Z is still in the root, has not been chosen (CR 7.4.3) and is not prohibited. CR 7.4.7a and 7.4.4 act only on cards in the Corp's deck, and the limit is not reached in any case."
+        }
+      ]
+    },
+    {
+      "id": "7.4.4-root-card-shuffled-into-rd-after-limit-reached",
+      "confidence": "derived",
+      "rules": [
+        "1.12.1",
+        "1.12.3",
+        "1.12.6",
+        "7.3.4",
+        "7.3.5",
+        "7.3.5a",
+        "7.4.1a",
+        "7.4.1c",
+        "7.4.3",
+        "7.4.4",
+        "7.4.6c",
+        "7.4.7",
+        "7.4.7a"
+      ],
+      "cards": [],
+      "position": "The Runner is breaching R&D. The random access limit of this breach is 1 (the default; no effect changes it). R&D's deck holds 5 cards. The root of R&D holds two unrezzed upgrades, X and Z, with no ability that bears on access. The effect in the 'shuffle-in' step is a given board event from an unnamed ability.",
+      "steps": [
+        {
+          "label": "access-deck",
+          "do": "The Runner chooses the candidate in the deck (the top card) and accesses it. They do not trash or steal it, so it stays in R&D, and the access is complete. The Runner has not chosen X or Z."
+        },
+        {
+          "label": "shuffle-in",
+          "do": "After that access is complete and before the Runner chooses again, the unnamed effect moves X from the root of R&D into R&D's deck, and the deck (now 6 cards) is shuffled. The Runner is then presented with the current candidates and has not chosen one."
+        }
+      ],
+      "expect": [
+        {
+          "at": "shuffle-in",
+          "observe": "candidates.deck.count",
+          "equals": 0,
+          "why": "Key not in the README: the number of cards in the Corp's deck that are candidates of the breach at this moment. The Runner has chosen one candidate from the deck, which is the whole random access limit of 1 (CR 7.3.5 'The Runner can only choose candidates from the Corp's hand or deck a limited number of times', 7.3.5a). CR 7.4.4: 'When the random access limit is reached during a breach of HQ or R&D, all candidates in the zone corresponding to the breached server cease to be candidates, and no cards in that zone can become candidates for the remainder of that breach.' CR 7.4.7a agrees: after cards enter or are reordered in the deck a new top candidate is made only 'if the random access limit has not been reached'. The shuffle makes every deck card a new object (CR 1.12.3), X included (CR 1.12.1), but new objects do not reopen the limit: it 'will not change for the remainder of that breach' (CR 7.3.5), and CR 7.4.6c makes a card entering the deck a candidate only 'depending on the random access limit'."
+        },
+        {
+          "at": "shuffle-in",
+          "observe": "candidate(Z)",
+          "equals": true,
+          "why": "Key not in the README: whether Z is a current candidate of the breach. CR 7.4.1a: 'Each card in the root of the breached server is a candidate.' Z is still in the root and has not been chosen (CR 7.4.3). CR 7.4.4 removes only the candidates 'in the zone corresponding to the breached server', which is the deck, not the root, so the breach goes on with Z (CR 7.3.4 'until there are no longer any candidates')."
+        }
+      ]
+    },
+    {
+      "id": "7.4.7a-root-card-shuffled-into-rd-limit-2-after-one-access",
+      "confidence": "derived",
+      "rules": [
+        "1.12.1",
+        "1.12.3",
+        "1.12.4",
+        "1.12.6",
+        "4.1.7a",
+        "7.3.4",
+        "7.3.5",
+        "7.3.5b",
+        "7.4.1a",
+        "7.4.1c",
+        "7.4.3",
+        "7.4.4",
+        "7.4.6c",
+        "7.4.7",
+        "7.4.7a"
+      ],
+      "cards": [],
+      "position": "The Runner is breaching R&D. The random access limit of this breach is 2 (an effect let the Runner access 1 additional card, applied before the limit was set). R&D's deck holds 5 cards. The root of R&D holds two unrezzed upgrades, X and Z, with no ability that bears on access. The effect in the 'shuffle-in' step is a given board event from an unnamed ability.",
+      "steps": [
+        {
+          "label": "access-deck",
+          "do": "The Runner chooses the candidate in the deck (the top card) and accesses it. They do not trash or steal it, so it stays in R&D, and the access is complete. The Runner has not chosen X or Z."
+        },
+        {
+          "label": "shuffle-in",
+          "do": "After that access is complete and before the Runner chooses again, the unnamed effect moves X from the root of R&D into R&D's deck, and the deck (now 6 cards) is shuffled. The Runner is then presented with the current candidates and has not chosen one. The expectations hold for every result of the shuffle, including one that leaves the physical card accessed in 'access-deck' on top."
+        }
+      ],
+      "expect": [
+        {
+          "at": "shuffle-in",
+          "observe": "candidates.deck.count",
+          "equals": 1,
+          "why": "Key not in the README: the number of cards in the Corp's deck that are candidates of the breach at this moment. The Runner has chosen 1 candidate from the deck against a limit of 2 (CR 7.3.5, 7.3.5b), so the limit is not reached and CR 7.4.4 does not apply yet. CR 7.4.7a: 'whenever any cards enter, leave, or are reordered within the Corp's deck, all cards in the Corp's deck cease to be candidates. Then, if the random access limit has not been reached, the topmost eligible card in the deck becomes a candidate.' One card, not more: CR 7.4.7 'Cards are made candidates 1 at a time'. The earlier choice still counts although its object is gone (CR 1.12.6 example: the object 'ceases to exist, but still counts against the number of cards the Runner can access from R&D during this breach'), so this is the last deck candidate of the breach."
+        },
+        {
+          "at": "shuffle-in",
+          "observe": "candidates.deck.positions",
+          "equals": [1],
+          "why": "Key not in the README: the positions of the deck cards that are candidates, counted from the top of the deck with 1 for the top card (CR 4.1.7a). The candidate is 'the topmost eligible card', and a card is eligible 'if the Runner has not already chosen to access that object' (CR 7.4.7a). The shuffle moved every deck card to an unknown location, so each is a new object (CR 1.12.3: 'A card that moves from its location to a hidden or secret location becomes a new object, even if the new location is in the same zone', and its example of cards 'shuffled along with the rest of R&D'), and X is a new object by CR 1.12.1. No object now in the deck has been chosen, so all 6 are eligible and the top card is the candidate, even if it is the physical card accessed first. CR 7.4.7a's first example says so for a rearrangement: 'The cards returned to the top of R&D are new objects, so the Runner must continue the breach from the top of R&D and will access Celebrity Gift again.' The second example of CR 7.4.7a, where the card accessed first is skipped, does not apply: there the card only moved down by one known place and 'is still the object that was accessed first' (CR 1.12.4)."
+        },
+        {
+          "at": "shuffle-in",
+          "observe": "candidate(Z)",
+          "equals": true,
+          "why": "Key not in the README: whether Z is a current candidate of the breach. CR 7.4.1a: 'Each card in the root of the breached server is a candidate.' Z is still in the root and has not been chosen (CR 7.4.3). CR 7.4.7a acts only on 'cards in the Corp's deck'."
+        }
+      ]
+    },
+    {
+      "id": "7.1.2-rd-access-then-shuffle-and-draw-corp-knowledge",
+      "confidence": "inferred",
+      "rules": [
+        "1.12.1",
+        "1.12.2",
+        "1.12.3",
+        "1.12.6",
+        "1.21.2",
+        "4.1.5",
+        "4.1.6",
+        "4.1.7a",
+        "4.2.2",
+        "4.2.3",
+        "4.2.4",
+        "4.3.2",
+        "4.6.7a",
+        "7.1.1",
+        "7.1.2",
+        "7.3.1a",
+        "7.4.1c",
+        "10.2.2a",
+        "10.2.2b",
+        "10.2.3a"
+      ],
+      "cards": [],
+      "position": "The Runner is making a run on R&D and breaches it. The top card of R&D's deck is card A. A is not an agenda or an upgrade, and has no ability that reveals it or acts when it is accessed. The Corp has not looked at the top of R&D by any effect and does not otherwise know which card is there. The Corp effect in the 'shuffle' step and the draw in the 'draw' step are given board events.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "During the breach the Runner accesses A, the top card of R&D. The Runner does not trash it, cannot steal it, reveals nothing and says nothing. A stays on top of R&D and the access is complete."
+        },
+        {
+          "label": "shuffle",
+          "do": "Later in the same run a Corp effect shuffles R&D."
+        },
+        {
+          "label": "draw",
+          "do": "The Corp then draws cards from R&D into HQ. One of the cards drawn is A."
+        }
+      ],
+      "expect": [
+        {
+          "at": "access",
+          "observe": "corp.learnsAccessedCard",
+          "equals": false,
+          "why": "Key not in the README: true when anything the engine gives the Corp seat by the end of this step (its view of the game, a prompt, or its record of the run) identifies which card the Runner accessed in R&D, by title, by face, or by an identifier the Corp seat can match to a card it can see. CR 7.1.2: 'While the Runner is accessing a card, the Corp is allowed to look at it as well, except when the card is being accessed from R&D.' The deck is a hidden zone (CR 4.1.5) and 'Neither player may look at the cards in any deck without being explicitly directed to do so by a rule or card ability' (CR 4.2.2); CR 7.1.2 directs only the Runner here. CR 10.2.2b: 'A player cannot learn hidden information without the aid of a game effect, rule, or another player verbally communicating the information', and the Runner communicates nothing. What the Corp may know is open: that the Runner accessed 1 card, and that it was the top card of R&D (CR 7.4.1c, 4.1.7a)."
+        },
+        {
+          "at": "draw",
+          "observe": "corp.knowsDrawnCardWasAccessed",
+          "equals": false,
+          "why": "Key not in the README: true when anything the engine gives the Corp seat other than its record of the run (for example a mark on the card in its view of HQ, or an identifier on that card that matches one the Corp seat was given for the access) lets it tell that A in HQ is the card the Runner accessed. The Corp may look at A in its hand (CR 4.1.6, 4.3.2), so it knows what A is. It does not know that A is the accessed card. At the access the Corp could not look at the card (CR 7.1.2) and knew it only by its location, the top of R&D (CR 4.1.7a, 4.2.3). The shuffle ended that: every card moved to an unknown location and became a new object (CR 1.12.3, with its example of cards 'shuffled along with the rest of R&D ... moved to an unknown location'), the accessed object ceased to exist (CR 1.12.6), and A became another new object when drawn (CR 1.12.1), with 'no memory of the objects they were in the past' (CR 1.12.2). Which card the Runner saw is 'information about the game ... or cards unavailable to one or more players' (CR 10.2.2a), and no rule or effect in this position gives it to the Corp (CR 10.2.2b). Without the shuffle the answer would differ: the Corp could follow the top card by its location into its hand."
+        },
+        {
+          "at": "draw",
+          "observe": "corp.recordNamesAccessedCard",
+          "equals": false,
+          "why": "Key not in the README: true when a record of the run shown to the Corp seat (a log or history entry for the access) names A as the card accessed, by title or by an identifier the Corp seat can match to the card now in its hand. Reading chosen: a record a player can read is a way for that player to learn information, so it is bound by CR 10.2.2b ('A player cannot learn hidden information without the aid of a game effect, rule, or another player verbally communicating the information'). The identity of the card accessed from R&D was hidden from the Corp when it happened (CR 7.1.2, 4.2.2) and no later rule or effect in this position hands it over, so the record may say that the Runner accessed 1 card from R&D (open information, CR 10.2.3a and 4.2.4) but may not say which. Reading rejected: once A is in HQ the Corp may look at it (CR 4.3.2), so A's identity is no longer hidden from the Corp and the record may fill in its title. That reading mixes two facts: what the card in the Corp's hand is, which the Corp knows, and that this card is the one the Runner saw, which stays hidden from the Corp (CR 10.2.2a) because the shuffle cut the link between the accessed object and any later location (CR 1.12.3, 1.12.2). The CR has no rule about records or logs as such, which is why this case is 'inferred'."
+        }
+      ]
+    }
+  ]
+}

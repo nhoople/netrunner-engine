@@ -1,0 +1,157 @@
+{
+  "batch": "tl-rulings-3-flagship-root-entry",
+  "reader": { "model": "claude-fable-5-2" },
+  "sources": { "cr": "v26.03", "cards": "v1.148.10" },
+  "cases": [
+    {
+      "id": "7.4.2-flagship-rezzed-poetri-root-install",
+      "confidence": "derived",
+      "rules": [
+        "1.2.2",
+        "1.12.1",
+        "1.17.7",
+        "3.6.1",
+        "4.6.7a",
+        "6.9.5b",
+        "7.2.1",
+        "7.2.3",
+        "7.3.4",
+        "7.3.4a",
+        "7.3.5",
+        "7.3.5a",
+        "7.4.1a",
+        "7.4.1b",
+        "7.4.2",
+        "7.4.2a",
+        "7.4.2b",
+        "7.4.3",
+        "7.4.4",
+        "7.4.5",
+        "7.4.6a",
+        "10.3.1j"
+      ],
+      "cards": [
+        "Flagship",
+        "Poétrï Luxury Brands: All the Rage",
+        "Heinlein Grid",
+        "Offworld Office"
+      ],
+      "position": "The Corp's identity is Poétrï Luxury Brands: All the Rage. HQ (the Corp's hand) holds 2 cards: Offworld Office (an agenda worth 2 points whose only ability is a when-scored credit gain, chosen by the reader as the agenda with no ability that bears on access) and Heinlein Grid. The root of HQ holds 1 card, a rezzed Flagship. No ice protects HQ. The Corp has 20 credits. The Runner has 20 credits, no installed cards and no abilities that matter. The random access limit for the breach is 1. It is the Runner's turn.",
+      "steps": [
+        {
+          "label": "breach",
+          "do": "The Runner runs HQ and breaches it. Their first choice is a card from HQ, and the card accessed is Offworld Office. The Runner steals it."
+        },
+        {
+          "label": "install",
+          "do": "Poétrï's 'Whenever an agenda is stolen' ability resolves. The Corp installs Heinlein Grid from HQ facedown in the root of HQ and trashes nothing."
+        },
+        {
+          "label": "declare",
+          "do": "The checkpoint after the install. If the rules have the Runner declare whether Heinlein Grid becomes a candidate, the Runner says yes."
+        },
+        {
+          "label": "choose",
+          "do": "The breach goes on to the Runner's next choice of a card to access."
+        },
+        {
+          "label": "end",
+          "do": "The Runner accesses every card the breach lets them access, trashing none, until the breach ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "choose",
+          "observe": "candidates",
+          "equals": ["Flagship"],
+          "why": "Key not in the README: the titles of the current candidates of the breach (CR 7.3.4), sorted alphabetically because candidates are a set. Flagship is a candidate from the start (7.4.1a, a card in the root of the breached server), has not been chosen (7.4.3), and its own text exempts it ('cannot access more than 1 card other than this upgrade'). Heinlein Grid is not one. Flagship is rezzed, so during this run on HQ the Runner 'cannot access more than 1 card other than this upgrade', and 7.4.2b reads such text as: 'as long as the Runner has accessed a card during the indicated run, they are prohibited from accessing other cards during that run'. The Runner accessed Offworld Office at 7.2.1, before the steal (7.2.3) that sets off Poétrï (1.17.7), so when Heinlein Grid enters the root the prohibition already covers it. 7.4.2: an object the Runner is prohibited from accessing 'cannot become a candidate as long as accessing it remains prohibited'. That 'cannot' beats the Runner's yes under 7.4.6a and 10.3.1j (1.2.2). The Heinlein Grid in the root is a new object (1.12.1), but the count on Flagship is of cards accessed in the run, and Offworld Office is already 1. Nothing is left in HQ, and the random access limit of 1 is reached in any case (7.4.4). The 7.4.2a example shows the same working: after one card in HQ is accessed 'Flagship's restriction applies and all the other cards in HQ cease to be candidates'. Flagship ruling 6 (2026-04-10) applies it to a root: with Flagship and 1 other upgrade in the root of R&D, 'They cannot access all 3 cards'."
+        },
+        {
+          "at": "end",
+          "observe": "accessed",
+          "equals": ["Offworld Office", "Flagship"],
+          "why": "Offworld Office is first by the steps. Flagship is then the only candidate, and 7.3.4 has the Runner choose and access candidates 'until there are no longer any candidates', so Flagship is accessed second and, once chosen, stops being a candidate (7.4.3). The Runner does not trash it, so its ability stays active to the end of the breach and 7.4.2a (candidates reevaluated when a prohibiting ability becomes inactive) never applies. Heinlein Grid is never a candidate (7.4.2), so it is not accessed. Flagship's 'Runs against this server cannot be declared successful' does not stop the breach: the 7.4.2a and 7.4.2b examples both have the Runner breach HQ 'during a run on HQ while Flagship is rezzed in the root of HQ' (6.9.5b)."
+        }
+      ]
+    },
+    {
+      "id": "7.4.6a-flagship-unrezzed-poetri-root-install",
+      "confidence": "derived",
+      "rules": [
+        "1.8.4",
+        "1.8.4a",
+        "1.8.6",
+        "1.12.1",
+        "1.17.7",
+        "3.6.1",
+        "3.6.3",
+        "4.6.7a",
+        "6.9.5b",
+        "7.2.1",
+        "7.2.3",
+        "7.3.4",
+        "7.3.4a",
+        "7.3.5",
+        "7.3.5a",
+        "7.4.1a",
+        "7.4.1b",
+        "7.4.2",
+        "7.4.2b",
+        "7.4.3",
+        "7.4.4",
+        "7.4.5",
+        "7.4.6a",
+        "10.3.1j"
+      ],
+      "cards": [
+        "Flagship",
+        "Poétrï Luxury Brands: All the Rage",
+        "Heinlein Grid",
+        "Offworld Office"
+      ],
+      "position": "The Corp's identity is Poétrï Luxury Brands: All the Rage. HQ (the Corp's hand) holds 2 cards: Offworld Office (an agenda worth 2 points whose only ability is a when-scored credit gain, chosen by the reader as the agenda with no ability that bears on access) and Heinlein Grid. The root of HQ holds 1 card, a Flagship that is installed facedown and unrezzed and stays unrezzed through the breach. No ice protects HQ. The Corp has 20 credits. The Runner has 20 credits, no installed cards and no abilities that matter. The random access limit for the breach is 1. It is the Runner's turn.",
+      "steps": [
+        {
+          "label": "breach",
+          "do": "The Runner runs HQ and breaches it. Their first choice is a card from HQ, and the card accessed is Offworld Office. The Runner steals it."
+        },
+        {
+          "label": "install",
+          "do": "Poétrï's 'Whenever an agenda is stolen' ability resolves. The Corp installs Heinlein Grid from HQ facedown in the root of HQ and trashes nothing."
+        },
+        {
+          "label": "declare",
+          "do": "The checkpoint after the install. If the rules have the Runner declare whether Heinlein Grid becomes a candidate, the Runner says yes."
+        },
+        {
+          "label": "choose",
+          "do": "The breach goes on to the Runner's next choice of a card to access."
+        },
+        {
+          "label": "end",
+          "do": "The Runner accesses every card the breach lets them access, trashing none, until the breach ends. The steps do not say in which order the Runner takes the cards in the root."
+        }
+      ],
+      "expect": [
+        {
+          "at": "choose",
+          "observe": "candidates",
+          "equals": ["Flagship", "Heinlein Grid"],
+          "why": "Key not in the README: the titles of the current candidates of the breach (CR 7.3.4), sorted alphabetically because candidates are a set. Both are facedown, so the titles are the engine's, not what the Runner sees. Flagship is unrezzed and so inactive (3.6.3: upgrades 'remain inactive until the Corp rezzes them'; 1.8.4: inactive cards 'are unable to affect the game'; 1.8.6), so nothing prohibits any access and 7.4.2 does not apply. Flagship is a candidate from the start (7.4.1a) and has not been chosen (7.4.3). Heinlein Grid entered the root of the breached server during the breach, so at step 10.3.1j of the next checkpoint 'the Runner declares whether or not it becomes a candidate' (7.4.6a), and the Runner says yes. Poétrï ruling 2 (2025-06-29) says the same of a card Poétrï installs in the root of the server being breached: 'the Runner declares at that time whether the new card becomes a candidate for access or not'. Reaching the random access limit of 1 does not stop it: 7.4.4 removes and bars only candidates 'in the zone corresponding to the breached server', which for HQ is the Corp's hand (4.6.7a), not the root. Nothing is left in HQ itself."
+        },
+        {
+          "at": "end",
+          "observe": "accessed.first",
+          "equals": "Offworld Office",
+          "why": "Key not in the README: the title of the first card accessed in the breach. The steps have the Runner access and steal Offworld Office first (7.3.4a, 7.2.3). Split from the full list because the order of the two cards in the root is the Runner's choice (7.3.4: 'They choose 1 of those cards and access it') and the steps do not fix it."
+        },
+        {
+          "at": "end",
+          "observe": "accessed.sorted",
+          "equals": ["Flagship", "Heinlein Grid", "Offworld Office"],
+          "why": "Key not in the README: the titles of the cards accessed in the breach, sorted alphabetically, because the Runner chooses the order of the two cards in the root. 7.3.4: the Runner chooses and accesses candidates and 'This process repeats until there are no longer any candidates', so after Offworld Office the Runner accesses both Flagship and Heinlein Grid, 3 cards in all. Each stops being a candidate once chosen (7.4.3), neither is trashed, and Flagship stays unrezzed, so no prohibition arises (the Flagship ruling 1 case, a Flagship rezzed during the breach, does not come up)."
+        }
+      ]
+    }
+  ]
+}

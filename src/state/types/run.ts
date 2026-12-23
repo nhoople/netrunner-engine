@@ -400,7 +400,8 @@ export interface RunState {
   bonusAccessBeforeOtherBreach?: number;
   /**
    * The access procedure under way is not a breach: Counter Surveillance's
-   * accesses "instead of breaching" (CR 7.1.10). Set as each begins.
+   * accesses "instead of breaching" (CR 7.1.10). Set as each begins, and
+   * cleared as it completes.
    */
   accessesInsteadOfBreach?: boolean;
   /**

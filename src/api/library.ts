@@ -445,8 +445,10 @@ function playerView(
  * Edward Kim, Credit Crash or By Any Means will trash, and Credit Crash's
  * mark that its card is met, set as the access begins) are left out: they
  * would tell a seat what kind of card is accessed in R&D (CR 7.1.2), or
- * link a card a seat saw to the new object it became (CR 1.12.1). So is the
- * engine's own count of accesses under SYNC BRE: it is taken from the cards
+ * link a card a seat saw to the new object it became (CR 1.12.1). The cards
+ * an access cap took out of the candidates, and those that entered the root
+ * and wait for the Runner's declaration (CR 10.3.1j), are left out for the
+ * same reason (CR 10.2.2b). So is the engine's own count of accesses under SYNC BRE: it is taken from the cards
  * in HQ or R&D the Runner has yet to access, so it can tell which card left.
  *
  * The candidates are shown as they are now (`candidatesNow`), and a card
@@ -466,6 +468,9 @@ function publicRun(
     trashFirstNonAgendaAccessUsed: _crashUsed,
     byAnyMeansCardId: _bam,
     reducedZoneAccessesLeft: _zoneAccesses,
+    prunedAccessCandidateIds: _pruned,
+    cardsEnteredRootSinceCheckpoint: _entered,
+    pendingRootEntryIds: _undeclared,
     ...rest
   } = run;
   const copy: PublicRunState = {
@@ -483,8 +488,10 @@ function publicRun(
  * that was accessed (CR 1.12.1). Otherwise an id would tell that a facedown
  * card is one that was accessed before it left play or HQ (CR 10.2.2a). The
  * Runner still knows an accessed card as it is installed from HQ (CR 7.3.1a's
- * example), and the Corp sees its own cards. The engine's note that the
- * Runner followed a card is no access, so a spectator is not shown it.
+ * example). The Corp sees its own cards, but not those in R&D (CR 7.1.2): a
+ * card accessed there that was then shuffled in and drawn is a new object,
+ * and its id would name a card of R&D the Corp never saw. The engine's note
+ * that the Runner followed a card is no access, so a spectator is not shown it.
  */
 function shownAccesses(
   state: GameState,
@@ -493,7 +500,7 @@ function shownAccesses(
 ): Pick<PublicRunState, "accessedCardIds" | "accessedCardZones"> {
   const notes = run.accessedCardZones ?? [];
   const shown = (note: (typeof notes)[number]): boolean =>
-    viewer === "corp" ||
+    (viewer === "corp" && note.zone !== "corp:rd") ||
     note.objectNumber === undefined ||
     note.objectNumber === (state.cards[note.cardId]?.objectNumber ?? 0) ||
     (viewer === "runner" &&
