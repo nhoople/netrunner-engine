@@ -837,7 +837,7 @@ describe("Flagship rulings (CR 7.4.2b, 7.4.1, 9.12.5a, 6.1.2)", () => {
     return s;
   }
 
-  it.skip("Flagship: rezzed in the middle of a breach after 1 card was accessed, it leaves only itself to access, and the run stays successful (ruling 1; filed, area 10, CR 7.4.2, 7.4.2b: the other cards of R&D can still be accessed)", () => {
+  it.skip("Flagship: rezzed in the middle of a breach after 1 card was accessed, it leaves only itself to access, and the run stays successful (ruling 1; filed, area 11, CR 7.4.2, 7.4.2b: the other cards of R&D can still be accessed)", () => {
     let s = suratOffers();
     const grip = s.runner.hand.length;
     s = pass(pick(s, /flagship-1/));
@@ -1013,20 +1013,20 @@ describe("Flagship rulings (CR 7.4.2b, 7.4.1, 9.12.5a, 6.1.2)", () => {
     expect(finishRun(hostFlagship(second)).accessed).toEqual(top.slice(1));
   });
 
-  it.skip("Flagship: until Cupellation hosts it, its limit stops the accesses bought from The Twinning after the first card (ruling 4; follow-up; filed, area 10, CR 7.4.2, 7.4.2b: with additional accesses, a second card of R&D can be accessed under the limit)", () => {
+  it.skip("Flagship: until Cupellation hosts it, its limit stops the accesses bought from The Twinning after the first card (ruling 4; follow-up; filed, area 11, CR 7.4.2, 7.4.2b: with additional accesses, a second card of R&D can be accessed under the limit)", () => {
     let s = removeTwo(twinningAsks(true, 1));
     s = leave(access(s, s.corp.deck[0]!));
     expect(offers(s)).toEqual(["flagship-1"]);
   });
 
-  it.skip("control: trashing Flagship for 4 leaves its limit in force, so The Twinning's accesses give only 1 card besides it (filed, area 10, CR 9.12.5a, 7.4.2b: 3 cards of R&D can be accessed)", () => {
+  it.skip("control: trashing Flagship for 4 leaves its limit in force, so The Twinning's accesses give only 1 card besides it (filed, area 11, CR 9.12.5a, 7.4.2b: 3 cards of R&D can be accessed)", () => {
     let s = removeTwo(twinningAsks(true, 4));
     s = pass(trashAccessed(access(s, "flagship-1"), "flagship-1"));
     expect(s.runner.credits).toBe(0);
     expect(finishRun(s).accessed).toHaveLength(1);
   });
 
-  it.skip("Flagship: The Twinning's counters may still be removed under its limit, but give no second card besides it (ruling 5; filed, area 10, CR 7.4.2b, 7.3.5b: 3 cards of R&D can be accessed)", () => {
+  it.skip("Flagship: The Twinning's counters may still be removed under its limit, but give no second card besides it (ruling 5; filed, area 11, CR 7.4.2b, 7.3.5b: 3 cards of R&D can be accessed)", () => {
     const asked = twinningAsks(true, 1);
     expect(optionIds(asked).some((id) => /access:2$/.test(id))).toBe(true);
     const { accessed } = finishRun(removeTwo(asked));
@@ -1063,7 +1063,7 @@ describe("Flagship rulings (CR 7.4.2b, 7.4.1, 9.12.5a, 6.1.2)", () => {
     return listed(s, (a) => a.type === "finish_access") ? leave(s) : s;
   }
 
-  it.skip("Flagship: accessing Prisec in the root uses up the 1 other card, so the top card of R&D can no longer be accessed (ruling 6; filed, area 10, CR 7.4.2, 7.4.2b: the top card can still be accessed)", () => {
+  it.skip("Flagship: accessing Prisec in the root uses up the 1 other card, so the top card of R&D can no longer be accessed (ruling 6; filed, area 11, CR 7.4.2, 7.4.2b: the top card can still be accessed)", () => {
     const s = look(flagshipAndPrisec(true), "prisec-1");
     expect(offers(s)).toEqual(["flagship-1"]);
     expect(finishRun(s).accessed).toEqual(["flagship-1"]);

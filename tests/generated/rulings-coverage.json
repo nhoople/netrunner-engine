@@ -1100,7 +1100,7 @@
       "rulings-3b-operation-1.test.ts › Cultivate: the Runner sees one card trashed facedown, one added to HQ and three put back, but not which positions they came from or went to (ruling 1; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)"
     ],
     "cupellation#1": [
-      "rulings-3b-program-1.test.ts › Cupellation: hosting Flagship during a breach of R&D ends its limit, so with R&D Interface the Runner goes on to access the second card of R&D (ruling 1; filed, area 10, CR 7.4.2, 7.4.2a, 7.4.2b: with R&D Interface, a second card of R&D can be accessed while the limit still applies)"
+      "rulings-3b-program-1.test.ts › Cupellation: hosting Flagship during a breach of R&D ends its limit, so with R&D Interface the Runner goes on to access the second card of R&D (ruling 1; filed, area 11, CR 7.4.2, 7.4.2a, 7.4.2b: with R&D Interface, a second card of R&D can be accessed while the limit still applies)"
     ],
     "cupellation#2": [
       "rulings-3b-program-1.test.ts › Cupellation: trashed for more accesses in HQ, it takes the hosted Marilyn Campaign to Archives, with no offer to shuffle it into R&D (ruling 2; CR 1.13.13, 9.1.7, 1.8.3a)"
@@ -1581,7 +1581,7 @@
       "rulings-2-resource-1.test.ts › Find the Truth: with Steve Cambridge, the Runner may look at the top card of R&D before using Steve Cambridge, choosing the order (ruling 2; filed, area 13, CR 9.6: blocked by the Find the Truth row)"
     ],
     "flagship#1": [
-      "rulings-3b-upgrade-1.test.ts › Flagship: rezzed in the middle of a breach after 1 card was accessed, it leaves only itself to access, and the run stays successful (ruling 1; filed, area 10, CR 7.4.2, 7.4.2b: the other cards of R&D can still be accessed)"
+      "rulings-3b-upgrade-1.test.ts › Flagship: rezzed in the middle of a breach after 1 card was accessed, it leaves only itself to access, and the run stays successful (ruling 1; filed, area 11, CR 7.4.2, 7.4.2b: the other cards of R&D can still be accessed)"
     ],
     "flagship#2": [
       "rulings-3b-upgrade-1.test.ts › Flagship: a run on Archives that breaches R&D through Eru Ayase-Pessoa is not a run against R&D, so it is successful and the Runner accesses 2 cards besides Flagship (ruling 2; filed, area 11, CR 6.1.2, 6.1.2a: the run is treated as a run against R&D, so it is not declared successful)"
@@ -1591,14 +1591,14 @@
     ],
     "flagship#4": [
       "rulings-3b-upgrade-1.test.ts › Flagship: once Cupellation hosts it, the 2 accesses bought from The Twinning as the breach began are there to use, 3 cards of R&D in all (ruling 4; CR 7.4.2a, 9.12.5a, 7.3.5b)",
-      "rulings-3b-upgrade-1.test.ts › Flagship: until Cupellation hosts it, its limit stops the accesses bought from The Twinning after the first card (ruling 4; follow-up; filed, area 10, CR 7.4.2, 7.4.2b: with additional accesses, a second card of R&D can be accessed under the limit)"
+      "rulings-3b-upgrade-1.test.ts › Flagship: until Cupellation hosts it, its limit stops the accesses bought from The Twinning after the first card (ruling 4; follow-up; filed, area 11, CR 7.4.2, 7.4.2b: with additional accesses, a second card of R&D can be accessed under the limit)"
     ],
     "flagship#5": [
-      "rulings-3b-upgrade-1.test.ts › Flagship: The Twinning's counters may still be removed under its limit, but give no second card besides it (ruling 5; filed, area 10, CR 7.4.2b, 7.3.5b: 3 cards of R&D can be accessed)"
+      "rulings-3b-upgrade-1.test.ts › Flagship: The Twinning's counters may still be removed under its limit, but give no second card besides it (ruling 5; filed, area 11, CR 7.4.2b, 7.3.5b: 3 cards of R&D can be accessed)"
     ],
     "flagship#6": [
       "rulings-3b-upgrade-1.test.ts › Flagship: accessing the top card of R&D uses up the 1 other card, so Prisec in the root can no longer be accessed, whenever Flagship itself is accessed (ruling 6; CR 7.4.1a, 7.4.2b)",
-      "rulings-3b-upgrade-1.test.ts › Flagship: accessing Prisec in the root uses up the 1 other card, so the top card of R&D can no longer be accessed (ruling 6; filed, area 10, CR 7.4.2, 7.4.2b: the top card can still be accessed)"
+      "rulings-3b-upgrade-1.test.ts › Flagship: accessing Prisec in the root uses up the 1 other card, so the top card of R&D can no longer be accessed (ruling 6; filed, area 11, CR 7.4.2, 7.4.2b: the top card can still be accessed)"
     ],
     "flame-out#1": [
       "rulings-2-hardware-1.test.ts › Flame-out: its credits cannot pay the install cost of the program Self-modifying Code finds (ruling 1; filed, cut C, CR 1.13.2: blocked by the Self-modifying Code row)"

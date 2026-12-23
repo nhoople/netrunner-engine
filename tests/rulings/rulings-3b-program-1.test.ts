@@ -1002,7 +1002,7 @@ describe("Program rulings, batch program-1: Cupellation (CR 1.13.2b, 7.2.2)", ()
     return leave(r.state);
   }
 
-  it.skip("Cupellation: hosting Flagship during a breach of R&D ends its limit, so with R&D Interface the Runner goes on to access the second card of R&D (ruling 1; filed, area 10, CR 7.4.2, 7.4.2a, 7.4.2b: with R&D Interface, a second card of R&D can be accessed while the limit still applies)", () => {
+  it.skip("Cupellation: hosting Flagship during a breach of R&D ends its limit, so with R&D Interface the Runner goes on to access the second card of R&D (ruling 1; filed, area 11, CR 7.4.2, 7.4.2a, 7.4.2b: with R&D Interface, a second card of R&D can be accessed while the limit still applies)", () => {
     let s = topOfRdAccessed();
     // Only 1 card besides Flagship while its limit applies.
     expect(offers(s)).toEqual(["flagship-1"]);
@@ -1012,7 +1012,7 @@ describe("Program rulings, batch program-1: Cupellation (CR 1.13.2b, 7.2.2)", ()
     expect(finishRun(s).accessed).toEqual(["ice-wall-1"]);
   });
 
-  it.skip("control: trashing Flagship while accessing it in R&D leaves its limit in force, and no more cards are accessed (filed, area 10, CR 7.4.2b, 9.12.5a: with R&D Interface, a second card of R&D can still be accessed)", () => {
+  it.skip("control: trashing Flagship while accessing it in R&D leaves its limit in force, and no more cards are accessed (filed, area 11, CR 7.4.2b, 9.12.5a: with R&D Interface, a second card of R&D can still be accessed)", () => {
     let s = accessFlagship(topOfRdAccessed());
     s = take(s, find(s, trashes("flagship-1")));
     expect(finishRun(s).accessed).toEqual([]);
