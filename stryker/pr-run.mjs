@@ -59,7 +59,8 @@ const [shard, count] = (process.env.MUTATION_SHARD ?? "1/1")
   .split("/")
   .map(Number);
 const scope = JSON.parse(readFileSync(`${dir}/pr-scope.json`, "utf8"));
-const mutate = prShard(await withMutants(scope.mutate), shard, count);
+const withAny = await withMutants(scope.mutate);
+const mutate = prShard(withAny, shard, count);
 const summary = [`### Mutation shard ${shard} of ${count}`, ""];
 const say = (line) => {
   console.log(line);
@@ -80,6 +81,9 @@ const done = (status) => {
 };
 
 mkdirSync(dir, { recursive: true });
+const without = scope.mutate.filter((entry) => !withAny.includes(entry));
+if (without.length > 0)
+  say(`Left out, with no mutant to run: ${without.join(", ")}`);
 if (mutate.length === 0) {
   say("No entries for this shard.");
   done(0);

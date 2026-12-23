@@ -25,10 +25,13 @@ export const PR_SHARDS = 4;
 const entryFile = (entry) => entry.replace(/:\d+-\d+$/, "");
 
 /**
- * The scope entries whose file has a mutant to run. Stryker has nothing to do
- * in a file with none (types alone, or a list of re-exports) and leaves it
- * out of its reports, so the coverage map can never hold one: left in, it
- * would make its shard run every test.
+ * The scope entries with a mutant to run: one that lies wholly inside the
+ * entry's lines, as Stryker asks, and that nothing turns off (a
+ * `// Stryker disable` comment, or stryker/log-lines.mjs). Left in, an entry
+ * with none (a comment, an import, a type, a plain log line) would make its
+ * shard run its tests once and then mutate nothing. A file with none is also
+ * left out of Stryker's reports, so the coverage map can never hold it, and
+ * its shard would run every test.
  */
 export async function withMutants(mutate) {
   const files = [...new Set(mutate.map(entryFile))].filter((f) =>
@@ -38,7 +41,14 @@ export async function withMutants(mutate) {
   // with no packages installed, and that one needs Stryker's instrumenter.
   const { mutantSpans } = await import("./baseline-costs.mjs");
   const spans = await mutantSpans(files);
-  return mutate.filter((entry) => spans[entryFile(entry)]?.length !== 0);
+  return mutate.filter((entry) => {
+    const inFile = spans[entryFile(entry)];
+    // Not a file here: kept, for Stryker to say so.
+    if (!inFile) return true;
+    const range = /:(\d+)-(\d+)$/.exec(entry);
+    const [from, to] = range ? [+range[1], +range[2]] : [1, Infinity];
+    return inFile.some(({ span }) => span[0] >= from && span[1] <= to);
+  });
 }
 
 /**

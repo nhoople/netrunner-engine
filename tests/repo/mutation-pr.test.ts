@@ -17,6 +17,7 @@ import { tmpdir } from "node:os";
 import { delimiter, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { MARKER, prList } from "../../scripts/mutation-pr-list.js";
+import { mutantSpans } from "../../stryker/baseline-costs.mjs";
 import {
   mergeCoverageMap,
   prShard,
@@ -209,16 +210,55 @@ describe("the scope a pull request's shards split", () => {
   it("leaves out a file with no mutants, which the coverage map can never hold", async () => {
     expect(
       await withMutants([
+        "src/effects/ir/searchPrimitive.ts",
         "src/effects/ir/searchPrimitive.ts:1-40",
-        "src/state/rez/rez.ts:1-40",
-        "src/state/rez/rez.ts:50-60",
+        "src/state/rez/rez.ts",
         "src/not/there.ts",
+        "src/not/there.ts:1-2",
       ]),
     ).toEqual([
-      "src/state/rez/rez.ts:1-40",
-      "src/state/rez/rez.ts:50-60",
+      "src/state/rez/rez.ts",
       "src/not/there.ts",
+      "src/not/there.ts:1-2",
     ]);
+  });
+
+  /** The first line of `file` that `pattern` matches, and `lines` - 1 after it, as a scope entry. */
+  const entryAt = (file: string, pattern: RegExp, lines = 1) => {
+    const at = readFileSync(file, "utf8")
+      .split("\n")
+      .findIndex((l) => pattern.test(l));
+    expect(at, `${file} has no line like ${pattern}`).toBeGreaterThanOrEqual(0);
+    return `${file}:${at + 1}-${at + lines}`;
+  };
+
+  it("leaves out lines with no mutant to run: a comment, an import, a plain log line, one turned off by a comment", async () => {
+    const setup = "src/state/setupAndEnd/setupGame.ts";
+    const without = [
+      entryAt("src/state/access/accessTrash.ts", /^ \* Threading's "if that/),
+      entryAt(setup, /^import /),
+      entryAt(setup, /^ *log\(state, .+\);$/),
+      entryAt(
+        "src/demo/verticalSlice.ts",
+        /Stryker disable next-line StringLiteral: the Corp's credits/,
+        2,
+      ),
+    ];
+    const kept = entryAt(setup, /^ *if \(!drawStartingHand\(state, side\)\)/);
+    expect(await withMutants([...without, kept])).toEqual([kept]);
+  });
+
+  it("keeps an entry only when a whole mutant lies inside it, as Stryker does", async () => {
+    // A block's mutant needs its first and last line; the brace alone has none.
+    const file = "src/state/setupAndEnd/setupGame.ts";
+    const { span } = (await mutantSpans([file]))[file]!.find(({ key }) =>
+      / BlockStatement /.test(key),
+    )!;
+    const [from, to] = span;
+    expect(to).toBeGreaterThan(from);
+    expect(
+      await withMutants([`${file}:${to}-${to}`, `${file}:${from}-${to}`]),
+    ).toEqual([`${file}:${from}-${to}`]);
   });
 });
 
