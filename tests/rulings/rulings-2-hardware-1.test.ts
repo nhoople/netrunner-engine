@@ -2,15 +2,15 @@
  * Official rulings on hardware, Acacia to Supercorridor (TL-rulings-2, batch
  * hardware-1; CR audit tool 1.14).
  *
- * Each it() names a card, states the ruling's answer in plain words, and
- * ends with the ruling number at the cards pin (vendor/cards-data/rulings/rulings/,
+ * Each it() names a card, states the ruling's answer in plain words, and ends
+ * with the ruling number at the cards pin (vendor/cards-data/rulings/rulings/,
  * numbered in file order). tests/rulings/rulings.test.ts reads these titles.
  * These rulings are NetrunnerDB FAQ or release-notes answers. Where
- * NetrunnerDB has since revised a ruling the title says so and the current
- * answer is tested; a follow-up answer our data cut off is its own test. A
- * ruling the card's page no longer carries is kept only where the printed
- * text or the CR gives the same answer, named in its comment. A test the
- * engine fails stays a plain it() for the caller to file.
+ * netrunnerdb.com has replaced a ruling, the replacement is cited and tested; a
+ * follow-up answer our data cut off is its own test. A ruling the card's page
+ * no longer carries is kept only where the printed text or the CR gives the
+ * same answer, named in its comment. A test the engine fails stays a plain it()
+ * for the caller to file.
  *
  * Expected values come from the ruling, the printed text and the CR
  * (v26.03), never from the engine. Every game is set up from `newGame` by
@@ -50,7 +50,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 /** Answer the open choice with the option whose id is `id`. */
@@ -293,7 +293,7 @@ describe("Brain Chip", () => {
   /** Grip: Brain Chip, the starting program and 5 Sure Gambles. */
   const grip = ["brain-chip", ...Array<string>(5).fill("sure-gamble")];
 
-  it.skip("Brain Chip: with News Team as the Runner's only agenda (−1 point), it does not lower their memory limit or maximum hand size (ruling 1; filed, area 11, CR 5.5.3a: a Runner card agenda's negative points lower hand size and memory)", () => {
+  it.skip("Brain Chip: with News Team as the Runner's only agenda (−1 point), it does not lower their memory limit or maximum hand size (ruling 2; filed, area 11, CR 5.5.3a: a Runner card agenda's negative points lower hand size and memory)", () => {
     let s = newGame({ rd: ["hedge-fund", "news-team"], grip });
     s = endTurn(s);
     s = runnerInstall(s, "brain-chip-1");
@@ -312,7 +312,7 @@ describe("Brain Chip", () => {
   });
 
   // Control: a stolen 1-point agenda raises the memory limit by 1.
-  it("Brain Chip: a stolen agenda worth 1 point raises the Runner's memory limit by 1 (ruling 1)", () => {
+  it("Brain Chip: a stolen agenda worth 1 point raises the Runner's memory limit by 1 (ruling 2)", () => {
     let s = newGame({ rd: ["hedge-fund", "hostile-takeover"], grip });
     s = endTurn(s);
     s = runnerInstall(s, "brain-chip-1");
@@ -610,7 +610,7 @@ function dinosaurusFull(grip: string[]): GameState {
 }
 
 describe("Dinosaurus", () => {
-  it.skip("Dinosaurus: the Runner may install another icebreaker onto it, trashing the icebreaker it already hosts (ruling 1; filed, cut C, CR 1.2.1: a second icebreaker cannot be installed onto Dinosaurus)", () => {
+  it.skip("Dinosaurus: the Runner may install another icebreaker onto it, trashing the icebreaker it already hosts (ruling 3; filed, cut C, CR 1.2.1: a second icebreaker cannot be installed onto Dinosaurus)", () => {
     let s = dinosaurusFull(["corroder", "gordian-blade"]);
     s = act(s, {
       type: "basic_install",
@@ -636,7 +636,7 @@ describe("Dinosaurus", () => {
     expect(s.runner.discardPile).toContain("corroder-1");
   });
 
-  it("Dinosaurus: with no free MU, the Runner installs an icebreaker onto an empty Dinosaurus without trashing a program (ruling 2)", () => {
+  it("Dinosaurus: with no free MU, the Runner installs an icebreaker onto an empty Dinosaurus without trashing a program (ruling 3)", () => {
     let s = dinosaurusFull(["corroder"]);
     const installed = [...s.runner.installed];
     s = act(s, {
@@ -667,7 +667,7 @@ function e3At(ice: string): GameState {
 }
 
 describe("e3 Feedback Implants", () => {
-  it("e3 Feedback Implants: after 1 click breaks a subroutine on Ansel 1.0, the Runner pays credits to break the rest, each e3 break meeting its own condition again (ruling 1)", () => {
+  it("e3 Feedback Implants: after 1 click breaks a subroutine on Ansel 1.0, the Runner pays credits to break the rest, each e3 break meeting its own condition again (ruling 3)", () => {
     let s = e3At("ansel-1-0");
     const clicks = s.runner.clicks;
     const credits = s.runner.credits;
@@ -704,7 +704,7 @@ describe("e3 Feedback Implants", () => {
 // ---------------------------------------------------------------------------
 
 describe("Ekomind", () => {
-  it.skip("Ekomind: with 5 cards in the grip and DZMZ Optimizer installed, the Runner's memory limit is 6 (ruling 1; filed, cut C, CR 1.2.1: DZMZ Optimizer does not raise the memory limit as stated)", () => {
+  it.skip("Ekomind: with 5 cards in the grip and DZMZ Optimizer installed, the Runner's memory limit is 6 (ruling 2; filed, cut C, CR 1.2.1: DZMZ Optimizer does not raise the memory limit as stated)", () => {
     let s = newGame({
       grip: [
         "ekomind",
@@ -1049,13 +1049,13 @@ const corroderBreaks = (s: GameState) =>
   );
 
 describe("Gebrselassie", () => {
-  it("Gebrselassie: a strength boost on the host icebreaker lasts for the rest of the turn, so Corroder still meets the next Wall of Static's strength (ruling 1; revised)", () => {
+  it("Gebrselassie: a strength boost on the host icebreaker lasts for the rest of the turn, so Corroder still meets the next Wall of Static's strength (ruling 2)", () => {
     const s = secondWall(true);
     expect(corroderBreaks(s)).toBe(true);
   });
 
   // Control: without Gebrselassie the boost ends with the encounter.
-  it("Gebrselassie: without it, Corroder's boost ends with the encounter and it must pump again at the next Wall of Static (ruling 1; revised)", () => {
+  it("Gebrselassie: without it, Corroder's boost ends with the encounter and it must pump again at the next Wall of Static (ruling 2)", () => {
     const s = secondWall(false);
     expect(corroderBreaks(s)).toBe(false);
   });
@@ -1400,7 +1400,7 @@ function mayaRun(top: string): GameState {
 }
 
 describe("Maya", () => {
-  it.skip("Maya: a card the Runner stole cannot be added to the bottom of R&D (ruling 1; revised; filed, area 13, CR 1.2.1: Maya offers a stolen card for the bottom of R&D)", () => {
+  it.skip("Maya: a card the Runner stole cannot be added to the bottom of R&D (ruling 2; filed, area 13, CR 1.2.1: Maya offers a stolen card for the bottom of R&D)", () => {
     let s = mayaRun("hostile-takeover");
     for (let i = 0; i < 6 && s.pendingChoice; i++) {
       expect(optionIds(s)).not.toContain("accept");
@@ -1412,7 +1412,7 @@ describe("Maya", () => {
   });
 
   // Control: for a card left in R&D, Maya is offered.
-  it("Maya: for a card the Runner left in R&D, adding it to the bottom of R&D is offered (ruling 1; revised)", () => {
+  it("Maya: for a card the Runner left in R&D, adding it to the bottom of R&D is offered (ruling 2)", () => {
     const s = mayaRun("pad-campaign");
     expect(optionIds(s)).toContain("accept");
   });
@@ -1966,7 +1966,7 @@ describe("Simulchip", () => {
 // ---------------------------------------------------------------------------
 
 describe("Sports Hopper", () => {
-  it("Sports Hopper: with an empty stack and Tech Trader installed, it can still be used (ruling 1; revised)", () => {
+  it("Sports Hopper: with an empty stack and Tech Trader installed, it can still be used (ruling 2)", () => {
     let s = newGame({ grip: ["sports-hopper", "tech-trader"] });
     s = endTurn(s);
     // Credits for the installs; how the Runner got them is not the point.
@@ -2279,7 +2279,7 @@ function pheromonesSpent(): GameState {
 
 describe("Mirror", () => {
   // Filed under area 15: Mirror refills past the current X (CR 1.10.5d).
-  it.skip("Mirror: after Cyberdex Virus Suite purges Pheromones during the R&D run, Pheromones already holds at least X credits, so Mirror puts no credit on it (ruling 1; filed, area 15, CR 1.10.5d: Mirror replaces a credit when the card already holds X or more)", () => {
+  it.skip("Mirror: after Cyberdex Virus Suite purges Pheromones during the R&D run, Pheromones already holds at least X credits, so Mirror puts no credit on it (ruling 2; filed, area 15, CR 1.10.5d: Mirror replaces a credit when the card already holds X or more)", () => {
     let s = pheromonesSpent();
     s = mirrorRdRun(s, "pheromones-1", true);
     // X is now 0 and Pheromones still holds 1 credit: no more than X can
@@ -2289,7 +2289,7 @@ describe("Mirror", () => {
   });
 
   // Control: with no purge, X stays 3 and Mirror replaces 1 spent credit.
-  it("Mirror: with Pheromones' virus counters left alone, a successful R&D run puts 1 spent credit back on it, up to X (ruling 1)", () => {
+  it("Mirror: with Pheromones' virus counters left alone, a successful R&D run puts 1 spent credit back on it, up to X (ruling 2)", () => {
     let s = pheromonesSpent();
     s = mirrorRdRun(s, "pheromones-1", false);
     expect(s.cards["pheromones-1"]!.virusCounters ?? 0).toBe(3);
@@ -2300,7 +2300,7 @@ describe("Mirror", () => {
   // Runner's identity (CR 1.10.5b, 1.10.5c; the refill reads only installed
   // cards), so Whizzard holds none to spend or replace. The same root as the
   // Ele "Smoke" Scovak row in area 15.
-  it.skip("Mirror: it targets no card, so a successful R&D run can put 1 spent recurring credit back on the identity Whizzard: Master Gamer (ruling 1; follow-up; filed, area 15, CR 1.10.5b: blocked, the identity's recurring credits are never placed or refilled)", () => {
+  it.skip("Mirror: it targets no card, so a successful R&D run can put 1 spent recurring credit back on the identity Whizzard: Master Gamer (ruling 3; filed, area 15, CR 1.10.5b: blocked, the identity's recurring credits are never placed or refilled)", () => {
     let s = newGame({
       hq: ["melange-mining-corp"],
       grip: ["mirror"],

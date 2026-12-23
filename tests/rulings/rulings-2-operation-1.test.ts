@@ -1,16 +1,16 @@
 /**
  * Official rulings on operations, first batch (TL-rulings-2).
  *
- * Each it() names a card, states the ruling's answer in plain words, and
- * ends with the ruling number at the cards pin (vendor/cards-data/rulings/rulings/,
+ * Each it() names a card, states the ruling's answer in plain words, and ends
+ * with the ruling number at the cards pin (vendor/cards-data/rulings/rulings/,
  * numbered in file order). tests/rulings/rulings.test.ts reads these titles.
- * These rulings are NetrunnerDB FAQ or release-notes answers; some are
- * verified by the NSG rules team. Where a ruling's follow-up question was cut
- * off, the test checks only the answered part and says so; the follow-up is
- * tested separately, as on the card's page on 2026-12-19, titled
- * "(ruling N; follow-up)". A ruling the page has since changed is tested as
- * the page has it now, titled "(ruling N; revised)". Every game is set up by
- * legal moves from `newGame` (tests/helpers/game.ts).
+ * These rulings are NetrunnerDB FAQ or release-notes answers; some are verified
+ * by the NSG rules team. Where a ruling's follow-up question was cut off, the
+ * test checks only the answered part and says so; the follow-up is tested
+ * separately, as on the card's page on 2026-12-19, titled "(ruling N;
+ * follow-up)". Where netrunnerdb.com has replaced a ruling, the replacement is
+ * cited and tested. Every game is set up by legal moves from `newGame`
+ * (tests/helpers/game.ts).
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -45,7 +45,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 /** Spend the active player's remaining clicks on credits (CR 5.6.2, 5.7.1). */
@@ -103,7 +103,7 @@ function traceNoSpend(s: GameState): GameState {
 // ---------------------------------------------------------------------------
 
 describe("Accelerated Diagnostics", () => {
-  it.skip("Accelerated Diagnostics: the cards looked at stay in R&D, so Anonymous Tip played with it draws them (ruling 1; filed, area 13, CR 1.21.2: the cards looked at leave R&D)", () => {
+  it.skip("Accelerated Diagnostics: the cards looked at stay in R&D, so Anonymous Tip played with it draws them (ruling 7; filed, area 13, CR 1.21.2: the cards looked at leave R&D)", () => {
     // R&D after the mandatory draw takes the Ice Wall: Anonymous Tip,
     // Beanstalk Royalties, Hedge Fund, then PAD Campaign.
     let s = newGame({
@@ -128,7 +128,7 @@ describe("Accelerated Diagnostics", () => {
     );
   });
 
-  it.skip("Accelerated Diagnostics: the Corp may play the operations it looked at in any order, not topmost first (ruling 2; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)", () => {
+  it.skip("Accelerated Diagnostics: the Corp may play the operations it looked at in any order, not topmost first (ruling 7; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)", () => {
     let s = newGame({
       hq: ["accelerated-diagnostics"],
       rd: ["ice-wall", "beanstalk-royalties", "hedge-fund", "pad-campaign"],
@@ -155,7 +155,7 @@ describe("Accelerated Diagnostics", () => {
     );
   });
 
-  it.skip("Accelerated Diagnostics: an operation played with it resolves fully before the next is played or the rest are trashed (ruling 3; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)", () => {
+  it.skip("Accelerated Diagnostics: an operation played with it resolves fully before the next is played or the rest are trashed (ruling 7; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)", () => {
     let s = newGame({
       hq: ["accelerated-diagnostics"],
       rd: ["ice-wall", "fully-operational", "beanstalk-royalties", "ice-wall"],
@@ -176,7 +176,7 @@ describe("Accelerated Diagnostics", () => {
     expect(s.corp.discardPile).toContain("ice-wall-2");
   });
 
-  it.skip("Accelerated Diagnostics: a looked-at card that leaves the top 3 of R&D cannot be played (ruling 4; filed, area 13, CR 1.21.2: blocked by the Accelerated Diagnostics look row)", () => {
+  it.skip("Accelerated Diagnostics: a looked-at card that leaves the top 3 of R&D cannot be played (ruling 7; filed, area 13, CR 1.21.2: blocked by the Accelerated Diagnostics look row)", () => {
     // Anonymous Tip draws Beanstalk Royalties, which was looked at.
     let s = newGame({
       hq: ["accelerated-diagnostics"],
@@ -199,7 +199,7 @@ describe("Accelerated Diagnostics", () => {
     expect(s.corp.hand).toContain("beanstalk-royalties-1");
   });
 
-  it.skip("Accelerated Diagnostics: a card moved into the top 3 of R&D after it is played cannot be played with it (ruling 5; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)", () => {
+  it.skip("Accelerated Diagnostics: a card moved into the top 3 of R&D after it is played cannot be played with it (ruling 7; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)", () => {
     // Heritage Committee draws 3 and puts Beanstalk Royalties from HQ on
     // top of R&D.
     let s = newGame({
@@ -224,7 +224,7 @@ describe("Accelerated Diagnostics", () => {
     expect(s.corp.deck).toContain("beanstalk-royalties-1");
   });
 
-  it.skip("Accelerated Diagnostics: once an operation played with it shuffles R&D, the rest of its effect is ignored (ruling 6; filed, area 13, CR 1.12.3: a shuffle does not end the rest of the effect)", () => {
+  it.skip("Accelerated Diagnostics: once an operation played with it shuffles R&D, the rest of its effect is ignored (ruling 7; filed, area 13, CR 1.12.3: a shuffle does not end the rest of the effect)", () => {
     // This ruling is no longer on the card's page. The CR gives the same
     // answer: a card that moves to a hidden location becomes a new object
     // even in the same zone (CR 1.12.3), and the old object ceases to exist
@@ -264,7 +264,7 @@ describe("Accelerated Diagnostics", () => {
 // ---------------------------------------------------------------------------
 
 describe("Ad Blitz", () => {
-  it("Ad Blitz: each advertisement chosen is both installed and rezzed (ruling 1)", () => {
+  it("Ad Blitz: each advertisement chosen is both installed and rezzed (ruling 2)", () => {
     let s = newGame({ hq: ["ad-blitz", "pad-campaign"] });
     s = play(s, "ad-blitz-1");
     for (let i = 0; i < 6 && s.pendingChoice; i++) {
@@ -287,7 +287,7 @@ describe("Ad Blitz", () => {
 // ---------------------------------------------------------------------------
 
 describe("Aggressive Negotiation", () => {
-  it("Aggressive Negotiation: an agenda scored in the paid ability window of the Corp's draw phase counts as scored this turn (ruling 1; CR 5.6.1b)", () => {
+  it("Aggressive Negotiation: an agenda scored in the paid ability window of the Corp's draw phase counts as scored this turn (ruling 2; CR 5.6.1b)", () => {
     let s = newGame({ hq: ["aggressive-negotiation", "hostile-takeover"] });
     s = corpInstall(s, "hostile-takeover-1", "new");
     s = advance(s, "hostile-takeover-1");
@@ -352,7 +352,7 @@ describe("Audacity", () => {
 // ---------------------------------------------------------------------------
 
 describe("Bad Times", () => {
-  it.skip("Bad Times: the Runner chooses which memory is lost, such as Deep Red's, and keeps programs that still fit (ruling 1; filed, cut C, CR 1.20.4b: the Runner may only trash a Corroder, not choose Deep Red's MU)", () => {
+  it.skip("Bad Times: the Runner chooses which memory is lost, such as Deep Red's, and keeps programs that still fit (ruling 2; filed, cut C, CR 1.20.4b: the Runner may only trash a Corroder, not choose Deep Red's MU)", () => {
     let s = newGame({
       hq: ["bad-times"],
       grip: ["deep-red", "corroder", "corroder", "corroder"],
@@ -416,7 +416,7 @@ describe("Best Defense", () => {
     expect(optionIds(s).some((id) => id.includes("sure-gamble-1"))).toBe(false);
   });
 
-  it("Best Defense: it cannot trash a Corp card (ruling 2)", () => {
+  it("Best Defense: it cannot trash a Corp card (ruling 3)", () => {
     let s = newGame({
       hq: ["best-defense", "ice-wall", "pad-campaign"],
       grip: ["corroder"],
@@ -483,7 +483,7 @@ describe("Building Blocks", () => {
         r.cards.some((c) => c.defId === "ice-wall"),
     );
 
-  it.skip("Building Blocks: installing with it triggers 419, which resolves before the barrier counts as rezzed, so the Runner can expose it (ruling 1; revised; filed, area 11, CR 1.21.4: 419 never lets the barrier be exposed)", () => {
+  it.skip("Building Blocks: installing with it triggers 419, which resolves before the barrier counts as rezzed, so the Runner can expose it (ruling 2; filed, area 11, CR 1.21.4: 419 never lets the barrier be exposed)", () => {
     // The page now says (verified by the NSG rules team) that 419 meets its
     // condition while it is being installed and resolves before the card counts
     // as rezzed. CR 8.5.15: "install and rez" installs the card normally,
@@ -539,7 +539,7 @@ const corpMayAct = (s: GameState) =>
 // ---------------------------------------------------------------------------
 
 describe("Casting Call", () => {
-  it("Casting Call: an agenda installed faceup with it is not active, unless it can be installed faceup by its own ability (ruling 1; CR 1.8.3)", () => {
+  it("Casting Call: an agenda installed faceup with it is not active, unless it can be installed faceup by its own ability (ruling 3; CR 1.8.3)", () => {
     // Control: Oaktown Renovation installs faceup by its own text, so it is
     // active: "Whenever you advance this agenda, gain 2[credit]."
     let c = newGame({ hq: ["casting-call", "oaktown-renovation"] });
@@ -560,7 +560,7 @@ describe("Casting Call", () => {
     expect(s.corp.clicks).toBe(3);
   });
 
-  it("Casting Call: it is trashed when its host agenda is uninstalled (ruling 2; CR 1.13.13)", () => {
+  it("Casting Call: it is trashed when its host agenda is uninstalled (ruling 3; CR 1.13.13)", () => {
     let s = newGame({ hq: ["casting-call", "hostile-takeover"] });
     s = play(s, "casting-call-1");
     s = pickWhile(s, ["hostile-takeover-1", "new"]);
@@ -1100,7 +1100,7 @@ describe("Hellion Beta Test", () => {
 // ---------------------------------------------------------------------------
 
 describe("Housekeeping", () => {
-  it("Housekeeping: installing the Runner's only grip card is not prevented and nothing is trashed (ruling 1)", () => {
+  it("Housekeeping: installing the Runner's only grip card is not prevented and nothing is trashed (ruling 2)", () => {
     let s = newGame({ hq: ["housekeeping"], grip: ["corroder"] });
     s = endTurn(s);
     // The Runner installs the other starting card a turn before Housekeeping.
@@ -1225,13 +1225,9 @@ describe("Kill Switch", () => {
 // ---------------------------------------------------------------------------
 
 describe("Liquidation", () => {
-  it.skip("Liquidation: it cannot be played while the Corp has no rezzed card (ruling 1; answered part only; filed, area 11, CR 1.2.1: playable with no rezzed card)", () => {
+  it("Liquidation: it can be played while the Corp has no rezzed card (ruling 1; outdated, docs/cr-removed-rules.md: CR version 25.04 removed the rule it rests on)", () => {
     let s = newGame({ hq: ["liquidation", "pad-campaign"] });
     s = corpInstall(s, "pad-campaign-1", "new");
-    s = act(s, { type: "pass_window" });
-    expect(playable(s, "liquidation-1")).toBe(false);
-    // Control: once PAD Campaign is rezzed it is playable.
-    s = rez(s, "pad-campaign-1");
     s = act(s, { type: "pass_window" });
     expect(playable(s, "liquidation-1")).toBe(true);
   });

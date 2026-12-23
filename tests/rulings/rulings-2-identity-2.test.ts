@@ -38,7 +38,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 function take(s: GameState, action: Action): GameState {
@@ -114,7 +114,7 @@ describe("The Foundry: Refining the Process", () => {
   // deck for cards with specified criteria may fail to find anything even
   // when a match is there. The printed "Shuffle R&D." follows the search
   // whatever it found.
-  it("The Foundry: the Corp may find nothing when another copy of the rezzed ice is in R&D, and R&D is still shuffled (ruling 1; revised, CR 8.7.2e)", () => {
+  it("The Foundry: the Corp may find nothing when another copy of the rezzed ice is in R&D, and R&D is still shuffled (ruling 2; CR 8.7.2e)", () => {
     const { s, rdBefore } = foundrySearch();
     const findNothing = s.pendingChoice?.options.find(
       (o) => o.id !== "choose-card:tithe-2" && !/tithe/i.test(o.label),
@@ -134,7 +134,7 @@ describe("The Foundry: Refining the Process", () => {
     expect(after.corp.deck).not.toEqual(rdBefore);
   });
 
-  it("The Foundry: the Corp may instead find the other copy, which goes to HQ, and R&D is shuffled (ruling 1; revised, CR 8.7.2e)", () => {
+  it("The Foundry: the Corp may instead find the other copy, which goes to HQ, and R&D is shuffled (ruling 2; CR 8.7.2e)", () => {
     const { s, rdBefore } = foundrySearch();
     const tithe = s.pendingChoice?.options.find(
       (o) => o.id === "choose-card:tithe-2",

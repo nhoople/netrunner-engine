@@ -49,7 +49,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 /** Replace the Runner's stack with `n` copies of `defId`, ids `st-1`… */
@@ -119,7 +119,7 @@ describe("Carpe Diem", () => {
   // makes R&D the mark and runs it gains no click from Sable, though the
   // same run with no earlier R&D run does. Sable's "first time each turn"
   // counts runs from before R&D was the mark (CR 10.11.5).
-  it.skip("Carpe Diem: a successful run made before the server became the mark is not a run on the mark; a later run on it is (ruling 3; filed, area 15, CR 10.11.5: the earlier run uses up the first run on the mark)", () => {
+  it.skip("Carpe Diem: a successful run made before the server became the mark is not a run on the mark; a later run on it is (ruling 4; filed, area 15, CR 10.11.5: the earlier run uses up the first run on the mark)", () => {
     let s = runnerTurn(fresh());
     setIdentity(s, "runner", "nyusha-sable-sintashta-symphonic-prodigy");
     clearCorpHand(s);
@@ -273,7 +273,7 @@ describe("Guinea Pig", () => {
 });
 
 describe("Wildcat Strike", () => {
-  it("Wildcat Strike: the Corp may choose the draw with fewer than 4 cards in the stack (ruling 1)", () => {
+  it("Wildcat Strike: the Corp may choose the draw with fewer than 4 cards in the stack (ruling 2)", () => {
     let s = runnerTurn(fresh(), 2);
     stack(s, 2);
     toHand(s, "runner", "wildcat-strike", "ws-1");
@@ -295,7 +295,7 @@ describe("Tread Lightly", () => {
   // Fixed in FX-legal-moves: the approach candidates try the rez through
   // apply's own cost (src/legality/trial.ts) instead of a copy that left out
   // Asteroid Belt's advancement discount (CR 1.16.2a).
-  it("Tread Lightly: Asteroid Belt with 4 advancement counters costs 0 to rez: 9, plus 3, minus 12, and the rez is a legal move (ruling 1; CR 1.16.2a)", () => {
+  it("Tread Lightly: Asteroid Belt with 4 advancement counters costs 0 to rez: 9, plus 3, minus 12, and the rez is a legal move (ruling 2; CR 1.16.2a)", () => {
     let s = runnerTurn(fresh());
     s.servers.hq.ice = [];
     installIce(s, "asteroid-belt", "ab-1", "hq", false).advancementCounters = 4;
@@ -632,7 +632,7 @@ describe("Networking", () => {
 
   // An event added to the grip during its play is not trashed at step
   // 8.6.7g, and it is in one zone (CR 8.6.7g, 4.1.2b).
-  it("Networking: added back to the grip it is never trashed, so Aniccam draws nothing (ruling 1; CR 8.6.7g, 4.1.2b)", () => {
+  it("Networking: added back to the grip it is never trashed, so Aniccam draws nothing (ruling 2; CR 8.6.7g, 4.1.2b)", () => {
     const s = networking(true);
     expect(s.runner.tags).toBe(0);
     expect(s.runner.hand).toEqual(["nw-1"]);

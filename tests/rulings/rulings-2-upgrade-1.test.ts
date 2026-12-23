@@ -1,16 +1,16 @@
 /**
  * Official rulings on upgrades, TL-rulings-2 batch upgrade-1 (CR audit tool 1.14).
  *
- * Each it() names a card, states the ruling's answer in plain words, and
- * ends with the ruling number at the cards pin (vendor/cards-data/rulings/rulings/,
+ * Each it() names a card, states the ruling's answer in plain words, and ends
+ * with the ruling number at the cards pin (vendor/cards-data/rulings/rulings/,
  * numbered in file order). tests/rulings/rulings.test.ts reads these titles.
  * Each ruling was rechecked against its card's NetrunnerDB page as it reads
- * today: a ruling the page has revised is tested on the page's answer and
- * its title ends "revised"; a later question on the page has its own test,
- * titled "follow-up"; a ruling no longer on the page is kept only where the
- * CR or the printed text gives the same answer, cited in its comment. Every
- * game is set up by legal moves from `newGame`; the expected values come
- * from the ruling, the printed text and the CR (v26.03), not from the engine.
+ * today: where netrunnerdb.com has replaced a ruling, the replacement is cited
+ * and tested; a later question on the page has its own test, titled
+ * "follow-up"; a ruling no longer on the page is kept only where the CR or the
+ * printed text gives the same answer, cited in its comment. Every game is set
+ * up by legal moves from `newGame`; the expected values come from the ruling,
+ * the printed text and the CR (v26.03), not from the engine.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -44,7 +44,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 // ---------------------------------------------------------------------------
@@ -193,7 +193,7 @@ function awakeningServer(
 }
 
 describe("Awakening Center", () => {
-  it("Awakening Center: hosted ice rezzed by another card (Oversight AI) is not encountered, because only a rez by Awakening Center brings the encounter (ruling 1)", () => {
+  it("Awakening Center: hosted ice rezzed by another card (Oversight AI) is not encountered, because only a rez by Awakening Center brings the encounter (ruling 5)", () => {
     // Printed: "you may rez 1 hosted piece of ice ... If you do, the Runner
     // encounters that ice." The Eli is already rezzed by Oversight AI, so
     // nothing can be rezzed this way and the Runner reaches the breach.
@@ -223,14 +223,14 @@ describe("Awakening Center", () => {
     expect(s.run?.breaching).toBe(true);
   });
 
-  it("Awakening Center: control, an unrezzed hosted bioroid is offered to be rezzed and encountered once the Runner passes the ice (ruling 1; CR 6.9.4a)", () => {
+  it("Awakening Center: control, an unrezzed hosted bioroid is offered to be rezzed and encountered once the Runner passes the ice (ruling 5; CR 6.9.4a)", () => {
     const built = awakeningServer([], ["eli-1-0-1"]);
     let s = runOn(built.s, built.srv);
     s = passUntil(s, (x) => !!x.pendingChoice);
     expect(choiceIds(s).some((o) => o.includes("eli-1-0-1"))).toBe(true);
   });
 
-  it("Awakening Center: only one hosted ice is encountered in a run, even with two bioroids hosted (ruling 2)", () => {
+  it("Awakening Center: only one hosted ice is encountered in a run, even with two bioroids hosted (ruling 5)", () => {
     const built = awakeningServer([], ["eli-1-0-1", "eli-1-0-2"]);
     let s = built.s;
     // Credits are set so the Corp can pay for either rez; how it got them is
@@ -279,7 +279,7 @@ describe("Awakening Center", () => {
     expect(s.cards["eli-1-0-2"]!.rezzed ?? false).toBe(false);
   });
 
-  it("Awakening Center: Tyr's Hand cannot stop a break on ice hosted on Awakening Center, which does not protect the server (ruling 3)", () => {
+  it("Awakening Center: Tyr's Hand cannot stop a break on ice hosted on Awakening Center, which does not protect the server (ruling 5)", () => {
     const built = awakeningServer(["tyrs-hand"], ["eli-1-0-1"], {
       rootExtra: "tyrs-hand-1",
     });
@@ -318,7 +318,7 @@ describe("Awakening Center", () => {
     expect(prevent).toBe(false);
   });
 
-  it("Awakening Center: control, Tyr's Hand can stop a break on a bioroid that protects its server (ruling 3)", () => {
+  it("Awakening Center: control, Tyr's Hand can stop a break on a bioroid that protects its server (ruling 5)", () => {
     let s = newGame({ hq: ["tyrs-hand", "eli-1-0"] });
     s = corpInstall(s, "tyrs-hand-1", "new");
     const srv = serverOf(s, "tyrs-hand-1");
@@ -425,7 +425,7 @@ describe("Ben Musashi", () => {
     );
   }
 
-  it.skip("Ben Musashi: a Runner who steals must take the 2 net damage and cannot prevent it, since it is a cost (ruling 1; revised; filed, area 11, CR 1.16.1a: a cost the player chose to pay can be prevented)", () => {
+  it.skip("Ben Musashi: a Runner who steals must take the 2 net damage and cannot prevent it, since it is a cost (ruling 2; filed, area 11, CR 1.16.1a: a cost the player chose to pay can be prevented)", () => {
     // CR 1.16.1a: paying a cost cannot be changed or cancelled by an
     // optional interrupt. Feedback Filter's prevention is such an interrupt.
     let s = atSteal();
@@ -680,23 +680,23 @@ describe("Caprice Nisei", () => {
     return passUntil(s, (x) => psiOpen(x) || !!x.run?.breaching || !x.run);
   }
 
-  it("Caprice Nisei: rezzed as late as the approach of the innermost ice, she still plays her Psi Game in that run (ruling 1; CR 6.9.2)", () => {
+  it("Caprice Nisei: rezzed as late as the approach of the innermost ice, she still plays her Psi Game in that run (ruling 3; CR 6.9.2)", () => {
     const s = rezAt(capriceServer(true).s, "run.approachPaw");
     expect(psiOpen(s)).toBe(true);
   });
 
-  it("Caprice Nisei: rezzed only after the Runner passed the last ice, she does not trigger in that run (ruling 1; CR 6.9.4a)", () => {
+  it("Caprice Nisei: rezzed only after the Runner passed the last ice, she does not trigger in that run (ruling 3; CR 6.9.4a)", () => {
     const s = rezAt(capriceServer(true).s, "run.afterMovePaw");
     expect(psiOpen(s)).toBe(false);
     expect(s.run?.breaching).toBe(true);
   });
 
-  it("Caprice Nisei: control, with ice protecting the server, rezzed in the initiation window she plays her Psi Game once the ice is passed (ruling 2; revised)", () => {
+  it("Caprice Nisei: control, with ice protecting the server, rezzed in the initiation window she plays her Psi Game once the ice is passed (ruling 3)", () => {
     const s = rezAt(capriceServer(true).s, "run.initiatePaw");
     expect(psiOpen(s)).toBe(true);
   });
 
-  it.skip("Caprice Nisei: with no ice, she triggers once the initiation phase is over and may be rezzed in its paid ability window (ruling 2; revised; filed, area 11, CR 6.9.1e: no paid ability window at initiation with no ice)", () => {
+  it.skip("Caprice Nisei: with no ice, she triggers once the initiation phase is over and may be rezzed in its paid ability window (ruling 3; filed, area 11, CR 6.9.1e: no paid ability window at initiation with no ice)", () => {
     const s = rezAt(capriceServer(false).s, "run.initiatePaw");
     expect(psiOpen(s)).toBe(true);
   });
@@ -784,7 +784,7 @@ describe("Cyberdex Virus Suite", () => {
 // ---------------------------------------------------------------------------
 
 describe("Daruma", () => {
-  it("Daruma: in the root of HQ it can swap the other upgrade in that root with one in HQ (ruling 1; revised)", () => {
+  it("Daruma: in the root of HQ it can swap the other upgrade in that root with one in HQ (ruling 2)", () => {
     let s = newGame({ hq: ["daruma", "manta-grid", "caprice-nisei"] });
     s = corpInstall(s, "daruma-1", { root: "hq" });
     s = rez(s, "daruma-1");
@@ -802,7 +802,7 @@ describe("Daruma", () => {
     expect(s.corp.discardPile).toContain("daruma-1");
   });
 
-  it("Daruma: in a remote it can swap a card into the root of HQ (ruling 1; follow-up)", () => {
+  it("Daruma: in a remote it can swap a card into the root of HQ (ruling 2; follow-up)", () => {
     let s = newGame({ hq: ["daruma", "ben-musashi", "caprice-nisei"] });
     s = corpInstall(s, "daruma-1", "new");
     const srv = serverOf(s, "daruma-1");
@@ -917,7 +917,7 @@ describe("Fractal Threat Matrix", () => {
     return passUntil(s, (x) => !!x.pendingChoice);
   }
 
-  it("Fractal Threat Matrix: when Troll's encounter ability ends the run, no subroutines were broken and nothing is trashed from the stack (ruling 1)", () => {
+  it("Fractal Threat Matrix: when Troll's encounter ability ends the run, no subroutines were broken and nothing is trashed from the stack (ruling 2)", () => {
     let s = trollEncounter();
     const stack = s.runner.deck.length;
     s = choose(s, "troll-etr");
@@ -925,7 +925,7 @@ describe("Fractal Threat Matrix", () => {
     expect(s.runner.deck.length).toBe(stack);
   });
 
-  it("Fractal Threat Matrix: when Troll does not end the run, all of its 0 subroutines count as broken and the top 2 cards of the stack are trashed (ruling 1)", () => {
+  it("Fractal Threat Matrix: when Troll does not end the run, all of its 0 subroutines count as broken and the top 2 cards of the stack are trashed (ruling 2)", () => {
     let s = trollEncounter();
     const stack = s.runner.deck.length;
     const heap = s.runner.discardPile.length;
@@ -1127,8 +1127,8 @@ describe("Helheim Servers", () => {
     return offered;
   }
 
-  it.skip("Helheim Servers: cannot be used in HQ's root while no ice protects HQ, since it could change nothing (ruling 1; filed, area 11, CR 1.2.1: Helheim can be used with no ice)", () => {
-    expect(offeredDuringRun(helheimRun(false))).toBe(false);
+  it("Helheim Servers: can be used in HQ's root while no ice protects HQ (ruling 1; outdated, docs/cr-removed-rules.md: CR version 25.04 removed the rule it rests on)", () => {
+    expect(offeredDuringRun(helheimRun(false))).toBe(true);
   });
 
   it("Helheim Servers: control, usable during a run on HQ while ice protects HQ (ruling 1)", () => {
@@ -1539,7 +1539,7 @@ describe("Midori", () => {
     expect(offered).toBe(false);
   });
 
-  it("Midori: the swapped-in ice is installed without paying its install cost (ruling 2)", () => {
+  it("Midori: the swapped-in ice is installed without paying its install cost (ruling 6)", () => {
     const start = midoriServer();
     let s = start.s;
     const srv = start.srv;
@@ -1553,7 +1553,7 @@ describe("Midori", () => {
     expect(s.cards["ice-wall-1"]!.zone).toBe("corp:hq");
   });
 
-  it("Midori: after the Runner exposes the ice with Snitch and does not jack out, the swap still happens (ruling 3)", () => {
+  it("Midori: after the Runner exposes the ice with Snitch and does not jack out, the swap still happens (ruling 6)", () => {
     let s = newGame({ hq: ["midori", "ice-wall", "enigma"], grip: ["snitch"] });
     s = corpInstall(s, "midori-1", "new");
     const srv = serverOf(s, "midori-1");
@@ -1570,7 +1570,7 @@ describe("Midori", () => {
     expect(s.servers[srv]!.ice).toEqual(["enigma-1"]);
   });
 
-  it("Midori: rezzed before the first ice is approached, she can swap that ice; rezzed only after, she cannot (ruling 4; CR 6.9.1e)", () => {
+  it("Midori: rezzed before the first ice is approached, she can swap that ice; rezzed only after, she cannot (ruling 6; CR 6.9.1e)", () => {
     const start = midoriServer(false);
     let s = start.s;
     const srv = start.srv;
@@ -1602,7 +1602,7 @@ describe("Midori", () => {
     expect(u.servers[t.srv]!.ice).toEqual(["ice-wall-1"]);
   });
 
-  it.skip("Midori: Amazon Industrial Zone can rez the ice Midori swaps in (ruling 5; filed, area 11, CR 1.2.1: Amazon Industrial Zone cannot rez the swapped ice)", () => {
+  it.skip("Midori: Amazon Industrial Zone can rez the ice Midori swaps in (ruling 6; filed, area 11, CR 1.2.1: Amazon Industrial Zone cannot rez the swapped ice)", () => {
     const start = midoriServer();
     let s = start.s;
     const srv = start.srv;
@@ -1621,7 +1621,7 @@ describe("Midori", () => {
     expect(s.cards["enigma-1"]!.rezzed).toBe(true);
   });
 
-  it("Midori: control, Amazon Industrial Zone offers to rez ice the Corp installs on its server (ruling 5)", () => {
+  it("Midori: control, Amazon Industrial Zone offers to rez ice the Corp installs on its server (ruling 6)", () => {
     let s = newGame({ hq: ["amazon-industrial-zone", "enigma"] });
     s = corpInstall(s, "amazon-industrial-zone-1", "new");
     const srv = serverOf(s, "amazon-industrial-zone-1");
@@ -1639,7 +1639,7 @@ describe("Midori", () => {
 });
 
 describe("Navi Mumbai City Grid", () => {
-  it("Navi Mumbai City Grid: the Runner may still click to break a bioroid's subroutine during a run on its server (ruling 1; revised)", () => {
+  it("Navi Mumbai City Grid: the Runner may still click to break a bioroid's subroutine during a run on its server (ruling 2)", () => {
     let s = newGame({ hq: ["navi-mumbai-city-grid", "eli-1-0"] });
     s = corpInstall(s, "navi-mumbai-city-grid-1", "new");
     const srv = serverOf(s, "navi-mumbai-city-grid-1");
@@ -1658,7 +1658,7 @@ describe("Navi Mumbai City Grid", () => {
     expect(s.runner.clicks).toBe(clicks - 1);
   });
 
-  it("Navi Mumbai City Grid: the Runner may still use e3 Feedback Implants after breaking with an icebreaker (ruling 1; revised)", () => {
+  it("Navi Mumbai City Grid: the Runner may still use e3 Feedback Implants after breaking with an icebreaker (ruling 2)", () => {
     let s = newGame({
       hq: ["navi-mumbai-city-grid", "eli-1-0"],
       grip: ["e3-feedback-implants", "corroder"],
@@ -1729,7 +1729,7 @@ describe("Tempus", () => {
 });
 
 describe("The Twins", () => {
-  it("The Twins: the Runner encounters the passed ice again, with no chance to jack out first (ruling 1; revised)", () => {
+  it("The Twins: the Runner encounters the passed ice again, with no chance to jack out first (ruling 2)", () => {
     let s = newGame({
       hq: ["the-twins", "ice-wall", "ice-wall"],
       grip: ["corroder"],
@@ -2014,7 +2014,7 @@ describe("Red Herrings", () => {
     );
   };
 
-  it("Red Herrings: an R&D agenda the Runner cannot pay to steal is not revealed to the Corp (ruling 1)", () => {
+  it("Red Herrings: an R&D agenda the Runner cannot pay to steal is not revealed to the Corp (ruling 2)", () => {
     let s = accessAgenda(0);
     expect(listed(s, (a) => a.type === "steal_agenda")).toBe(false);
     expect(corpSees(s)).toBe(false);
@@ -2031,7 +2031,7 @@ describe("Red Herrings", () => {
     expect(s.run).toBeFalsy();
   });
 
-  it("Red Herrings: control, an agenda the Runner pays to steal is seen by the Corp (ruling 1)", () => {
+  it("Red Herrings: control, an agenda the Runner pays to steal is seen by the Corp (ruling 2)", () => {
     let s = accessAgenda(10);
     s = act(s, {
       type: "steal_agenda",
@@ -2076,7 +2076,7 @@ describe("Self-destruct", () => {
     };
   }
 
-  it("Self-destruct: with one ice, X is 1 and a Runner with 1 link beats the trace (ruling 1; CR 10.8.4)", () => {
+  it("Self-destruct: with one ice, X is 1 and a Runner with 1 link beats the trace (ruling 2; CR 10.8.4)", () => {
     const { s, hand } = fire(true);
     expect(engineIdView(s, "runner").self.link).toBe(1);
     expect(s.cards["ice-wall-1"]!.zone).toBe("corp:archives");
@@ -2084,7 +2084,7 @@ describe("Self-destruct", () => {
     expect(s.runner.hand.length).toBe(hand);
   });
 
-  it("Self-destruct: control, a Runner with no link takes the 3 net damage (ruling 1; CR 10.8.4)", () => {
+  it("Self-destruct: control, a Runner with no link takes the 3 net damage (ruling 2; CR 10.8.4)", () => {
     const fired = fire(false);
     let s = fired.s;
     const hand = fired.hand;
@@ -2139,7 +2139,7 @@ describe("Tori Hanzō", () => {
     return s;
   }
 
-  it.skip("Tori Hanzō: on the Runner's turn, once the Runner prevents some of the net damage, Tori can no longer replace it (ruling 1; revised; filed, area 11, CR 9.2.9c: simultaneous triggers are not ordered by the Runner)", () => {
+  it.skip("Tori Hanzō: on the Runner's turn, once the Runner prevents some of the net damage, Tori can no longer replace it (ruling 3; filed, area 11, CR 9.2.9c: simultaneous triggers are not ordered by the Runner)", () => {
     let s = katanaRun(1);
     expect(s.pendingDamage?.type).toBe("net");
     expect(filterListed(s)).toBe(true);
@@ -2147,7 +2147,7 @@ describe("Tori Hanzō", () => {
     expect(toriListed(s)).toBe(false);
   });
 
-  it.skip("Tori Hanzō: on the Corp's turn (An Offer You Can't Refuse), the Corp decides on Tori before the Runner may prevent (ruling 1; revised; filed, area 11, CR 9.2.9c: simultaneous triggers are not ordered by the Runner)", () => {
+  it.skip("Tori Hanzō: on the Corp's turn (An Offer You Can't Refuse), the Corp decides on Tori before the Runner may prevent (ruling 3; filed, area 11, CR 9.2.9c: simultaneous triggers are not ordered by the Runner)", () => {
     let s = newGame({
       hq: ["tori-hanzo", "neural-katana", "an-offer-you-cant-refuse"],
       grip: ["feedback-filter", ...GRIP],
@@ -2177,7 +2177,7 @@ describe("Tori Hanzō", () => {
     expect(filterListed(s)).toBe(false);
   });
 
-  it("Tori Hanzō: when the run's first net damage was replaced, Tori cannot be used on later net damage in that run (ruling 2; revised)", () => {
+  it("Tori Hanzō: when the run's first net damage was replaced, Tori cannot be used on later net damage in that run (ruling 3)", () => {
     let s = katanaRun(2);
     s = useAbility(s, "tori-hanzo-1", "tori-first-net");
     for (let i = 0; i < 4 && s.pendingChoice; i++) {
@@ -2197,7 +2197,7 @@ describe("Tori Hanzō", () => {
     expect(toriListed(s)).toBe(false);
   });
 
-  it("Tori Hanzō: when the run's first net damage was all prevented, Tori cannot be used on later net damage in that run (ruling 2; revised)", () => {
+  it("Tori Hanzō: when the run's first net damage was all prevented, Tori cannot be used on later net damage in that run (ruling 3)", () => {
     let s = katanaRun(2);
     for (let i = 0; i < 3; i++)
       s = useAbility(s, "feedback-filter-1", "ff-net");

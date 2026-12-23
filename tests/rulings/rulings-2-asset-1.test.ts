@@ -1,17 +1,16 @@
 /**
  * Official rulings on assets, TL-rulings-2 batch asset-1 (CR audit tool 1.14).
  *
- * Each it() names a card, states the ruling's answer in plain words, and
- * ends with the ruling number at the cards pin (vendor/cards-data/rulings/rulings/,
+ * Each it() names a card, states the ruling's answer in plain words, and ends
+ * with the ruling number at the cards pin (vendor/cards-data/rulings/rulings/,
  * numbered in file order). tests/rulings/rulings.test.ts reads these titles.
  * Each ruling was rechecked against its card's NetrunnerDB page as it reads
- * today: a ruling the page has revised is tested on the page's answer and
- * its title ends "revised"; a later question on the page has its own test,
- * titled "follow-up"; a ruling no longer on the page is kept only where the
- * CR or the printed text gives the same answer, cited in its comment. Every
- * game is set up by
- * legal moves from `newGame`; the expected values come from the ruling, the
- * printed text and the CR (v26.03), not from the engine.
+ * today: where netrunnerdb.com has replaced a ruling, the replacement is cited
+ * and tested; a later question on the page has its own test, titled
+ * "follow-up"; a ruling no longer on the page is kept only where the CR or the
+ * printed text gives the same answer, cited in its comment. Every game is set
+ * up by legal moves from `newGame`; the expected values come from the ruling,
+ * the printed text and the CR (v26.03), not from the engine.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -53,7 +52,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 // ---------------------------------------------------------------------------
@@ -241,7 +240,7 @@ describe("Marilyn Campaign", () => {
 // ---------------------------------------------------------------------------
 
 describe("Hostile Infrastructure", () => {
-  it("Hostile Infrastructure: it does not resolve when the Corp trashes its own card, even for a Runner ability such as Noise's (ruling 1; CR 1.14.5)", () => {
+  it("Hostile Infrastructure: it does not resolve when the Corp trashes its own card, even for a Runner ability such as Noise's (ruling 3; CR 1.14.5)", () => {
     let s = newGame({
       hq: ["hostile-infrastructure", "pad-campaign"],
       grip: ["datasucker", "sure-gamble", "sure-gamble"],
@@ -271,7 +270,7 @@ describe("Hostile Infrastructure", () => {
     expect(s.runner.discardPile.length).toBe(1);
   });
 
-  it("Hostile Infrastructure: trashed at the same time as another Corp card, it triggers for each card trashed and does 1 net damage that many times (ruling 2; CR 9.6.6)", () => {
+  it("Hostile Infrastructure: trashed at the same time as another Corp card, it triggers for each card trashed and does 1 net damage that many times (ruling 3; CR 9.6.6)", () => {
     let s = newGame({
       hq: ["hostile-infrastructure", "pad-campaign"],
       grip: ["apocalypse", "sure-gamble", "sure-gamble", "sure-gamble"],
@@ -407,7 +406,7 @@ describe("Bioroid Work Crew", () => {
 });
 
 describe("PAD Factory", () => {
-  it("PAD Factory: the Corp cannot choose a card that is not installed to place the token on (ruling 1; CR 1.15)", () => {
+  it("PAD Factory: the Corp cannot choose a card that is not installed to place the token on (ruling 3; CR 1.15)", () => {
     let s = newGame({ hq: ["pad-factory", "hostile-takeover", "hedge-fund"] });
     s = corpInstall(s, "pad-factory-1", "new");
     s = rez(s, "pad-factory-1");
@@ -441,7 +440,7 @@ describe("Mumbad City Hall", () => {
 // ---------------------------------------------------------------------------
 
 describe("Mark Yale", () => {
-  it("Mark Yale: spending an agenda counter for its paid ability also gains 1 from its other ability, 3 in all (ruling 1)", () => {
+  it("Mark Yale: spending an agenda counter for its paid ability also gains 1 from its other ability, 3 in all (ruling 2)", () => {
     let s = newGame({ hq: ["firmware-updates", "mark-yale"] });
     s = installAndScore(s, "firmware-updates-1");
     // The default identity's score trigger: declined.
@@ -522,7 +521,7 @@ function accessedAmbush(defId: string, programs: string[]): GameState {
 }
 
 describe("Aggressive Secretary", () => {
-  it.skip("Aggressive Secretary: the programs are trashed at the same time (ruling 1; filed, area 11, CR 9.12.2a: the programs are not trashed at the same time)", () => {
+  it.skip("Aggressive Secretary: the programs are trashed at the same time (ruling 3; filed, area 11, CR 9.12.2a: the programs are not trashed at the same time)", () => {
     // Three programs, two advancement tokens: the Corp picks two.
     let s = accessedAmbush("aggressive-secretary", [
       "runner-program-1",
@@ -554,7 +553,7 @@ describe("Aggressive Secretary", () => {
   // tied to a trash, so it is aggregated into one trash of that many
   // programs (CR 9.12.2b, 9.12.2c), which acts on the set of chosen
   // programs at once (9.12.2a); a set holds each program once.
-  it("Aggressive Secretary: the Corp cannot trash the same program more than once (ruling 2; CR 9.12.2b)", () => {
+  it("Aggressive Secretary: the Corp cannot trash the same program more than once (ruling 3; CR 9.12.2b)", () => {
     let s = accessedAmbush("aggressive-secretary", ["runner-program-1"]);
     const credits = s.corp.credits;
     s = choose(s, "pay");
@@ -616,7 +615,7 @@ describe("Cerebral Overwriter", () => {
 // ---------------------------------------------------------------------------
 
 describe("Allele Repression", () => {
-  it.skip("Allele Repression: it can add itself to HQ as its own ability resolves (ruling 1; filed, area 13, CR 8.8.4: it cannot add itself to HQ as its ability resolves)", () => {
+  it.skip("Allele Repression: it can add itself to HQ as its own ability resolves (ruling 2; filed, area 13, CR 8.8.4: it cannot add itself to HQ as its ability resolves)", () => {
     let s = newGame({ hq: ["allele-repression"] });
     s = corpInstall(s, "allele-repression-1", "new");
     s = rez(s, "allele-repression-1");
@@ -780,7 +779,7 @@ function boost(s: GameState): GameState {
 }
 
 describe("IT Department", () => {
-  it.skip("IT Department: the boost is a constant ability that keeps tracking the power counters on it (ruling 1; filed, area 12, CR 1.2.1: the boost does not track the counters on it)", () => {
+  it.skip("IT Department: the boost is a constant ability that keeps tracking the power counters on it (ruling 3; filed, area 12, CR 1.2.1: the boost does not track the counters on it)", () => {
     let s = itDepartmentAtFive();
     const base = hqIceStrength(s)!;
     s = boost(s);
@@ -791,7 +790,7 @@ describe("IT Department", () => {
     expect(hqIceStrength(s)).toBe(base + 6);
   });
 
-  it.skip("IT Department: each use gives +1 for its spent counter plus 1 for each counter still on it, so 5 counters give +5, then +8, then +9 (ruling 2; filed, area 12, CR 1.2.1: the boost does not track the counters on it)", () => {
+  it.skip("IT Department: each use gives +1 for its spent counter plus 1 for each counter still on it, so 5 counters give +5, then +8, then +9 (ruling 3; filed, area 12, CR 1.2.1: the boost does not track the counters on it)", () => {
     let s = itDepartmentAtFive();
     const base = hqIceStrength(s)!;
     s = boost(s);
@@ -1060,7 +1059,7 @@ function beforeTurnTwoDraw(hq: string[], rd: string[]): [GameState, string[]] {
 }
 
 describe("Daily Business Show", () => {
-  it.skip("Daily Business Show: two copies stack, so the first draw draws 2 more and each adds 1 of them to the bottom of R&D (ruling 1; filed, area 11, CR 9.2.8d: two copies do not stack as the ruling says)", () => {
+  it.skip("Daily Business Show: two copies stack, so the first draw draws 2 more and each adds 1 of them to the bottom of R&D (ruling 2; filed, area 11, CR 9.2.8d: two copies do not stack as the ruling says)", () => {
     const rd = [
       "hedge-fund",
       "pad-campaign",
@@ -1161,7 +1160,7 @@ describe("Political Dealings", () => {
   // update, verified): the installed agenda is a new object, no longer a
   // drawn card (CR 1.12.1), so Daily Business Show must take the other
   // drawn card, still in HQ.
-  it.skip("Political Dealings: after it installs the agenda from a Daily Business Show draw, the Corp must add the other drawn card, not the installed agenda, to the bottom of R&D (ruling 1; revised; filed, area 13, CR 1.12.1: the installed agenda is also sent to the bottom of R&D)", () => {
+  it.skip("Political Dealings: after it installs the agenda from a Daily Business Show draw, the Corp must add the other drawn card, not the installed agenda, to the bottom of R&D (ruling 2; filed, area 13, CR 1.12.1: the installed agenda is also sent to the bottom of R&D)", () => {
     const { s, drawn, offeredInstalled } = dealingsDraw([
       "hedge-fund",
       "hostile-takeover",
@@ -1176,7 +1175,7 @@ describe("Political Dealings", () => {
     expect(s.corp.hand).not.toContain(other);
   });
 
-  it.skip("Political Dealings: when Daily Business Show draws two agendas and it installs both, neither installed agenda goes to the bottom of R&D (ruling 1; follow-up; filed, area 13, CR 1.12.1: the installed agendas are also sent to the bottom of R&D)", () => {
+  it.skip("Political Dealings: when Daily Business Show draws two agendas and it installs both, neither installed agenda goes to the bottom of R&D (ruling 2; follow-up; filed, area 13, CR 1.12.1: the installed agendas are also sent to the bottom of R&D)", () => {
     const { s, drawn, offeredInstalled } = dealingsDraw([
       "hedge-fund",
       "hostile-takeover",
@@ -1323,7 +1322,7 @@ describe("Fumiko Yamamori", () => {
   // reaction window opens at once (10.3.2), and Caprice Nisei's "end the
   // run" is the next sentence, a later instruction (9.11.3). So the meat
   // damage comes before the run ends.
-  it("Fumiko Yamamori: when the Runner loses Caprice Nisei's psi game, the meat damage comes before the run ends (ruling 1; revised, CR 10.14.5)", () => {
+  it("Fumiko Yamamori: when the Runner loses Caprice Nisei's psi game, the meat damage comes before the run ends (ruling 2; CR 10.14.5)", () => {
     let s = newGame({
       hq: ["fumiko-yamamori", "caprice-nisei", "ice-wall"],
       grip: ["sure-gamble", "sure-gamble"],
@@ -1476,7 +1475,7 @@ describe("Aryabhata Tech", () => {
   // Tech's first. That matches the CR: "if successful" abilities are
   // conditional abilities (10.8.5), and the Corp orders its own pending
   // abilities (9.2.8d).
-  it.skip("Aryabhata Tech: Virgo's tag and Aryabhata Tech both become pending from a successful trace and the Corp orders them; resolving Virgo's first, the Runner with 2 credits avoids the tag with New Angeles City Hall (ruling 1; revised; filed, area 11, CR 9.2.8d: the Corp is not offered the order)", () => {
+  it.skip("Aryabhata Tech: Virgo's tag and Aryabhata Tech both become pending from a successful trace and the Corp orders them; resolving Virgo's first, the Runner with 2 credits avoids the tag with New Angeles City Hall (ruling 2; filed, area 11, CR 9.2.8d: the Corp is not offered the order)", () => {
     const { s, avoided, ordered, corpBefore } = virgoTrace(true, "Virgo");
     expect(ordered).toBe(true);
     expect(avoided).toBe(true);
@@ -1491,7 +1490,7 @@ describe("Aryabhata Tech", () => {
     expect(c.s.runner.tags).toBe(0);
   });
 
-  it("Aryabhata Tech: when the Corp resolves Aryabhata Tech first, the Runner with 2 credits loses 1 before there is a tag to avoid, cannot pay New Angeles City Hall, and takes the tag (ruling 1; follow-up)", () => {
+  it("Aryabhata Tech: when the Corp resolves Aryabhata Tech first, the Runner with 2 credits loses 1 before there is a tag to avoid, cannot pay New Angeles City Hall, and takes the tag (ruling 2; follow-up)", () => {
     const { s, avoided, corpBefore } = virgoTrace(true, "Aryabhata");
     expect(avoided).toBe(false);
     expect(s.runner.credits).toBe(1);
@@ -1754,7 +1753,7 @@ describe("Malia Z0L0K4 follow-up", () => {
 });
 
 describe("Mumbad City Hall follow-up", () => {
-  it.skip("Mumbad City Hall: the Corp cannot use it when R&D is empty; searching and shuffling an empty deck changes nothing (ruling 2; follow-up; filed, area 11, CR 1.16.1: it can be used with R&D empty)", () => {
+  it("Mumbad City Hall: the Corp can use it when R&D is empty (ruling 2; follow-up; outdated, docs/cr-removed-rules.md: CR version 25.04 removed the rule it rests on)", () => {
     const usable = (rdCards: number) => {
       let s = newGame({
         hq: ["mumbad-city-hall"],
@@ -1767,9 +1766,8 @@ describe("Mumbad City Hall follow-up", () => {
       s = passUntil(s, (x) => x.timingKey === "corp.takeAction");
       return listed(s, paid("mumbad-city-hall-1"));
     };
-    // Control: with one card in R&D it may be used.
     expect(usable(1)).toBe(true);
-    expect(usable(0)).toBe(false);
+    expect(usable(0)).toBe(true);
   });
 });
 

@@ -9,7 +9,8 @@
  * area's words (`AREA_WORDS`, taken from the titles of the CR sections the
  * area owns in tests/cr-citations/cr-section-owners.json). A card's rank in
  * an area is the number of its rulings that touch it, then its rulings in
- * all. A card can be on several lists.
+ * all. A card can be on several lists. A ruling netrunnerdb.com has replaced
+ * (`supersededBy`) is not counted: its replacement is.
  *
  * The lists are generated to tests/generated/tricky-cards-by-area.json and
  * checked fresh here; regenerate with
@@ -52,6 +53,8 @@ const AREA_WORDS: Record<string, RegExp> = {
 interface Ruling {
   question: string;
   answer: string;
+  /** The later ruling of the same card that replaced this one. */
+  supersededBy?: number;
 }
 
 interface CardRulings {
@@ -95,14 +98,15 @@ function trickyCards(): Record<string, Entry[]> {
     if (!words) throw new Error(`${tag}: an open area with no AREA_WORDS`);
     const entries: Entry[] = [];
     for (const card of cards) {
-      const touching = card.rulings.filter((r) =>
+      const current = card.rulings.filter((r) => r.supersededBy === undefined);
+      const touching = current.filter((r) =>
         words.test(`${r.question}\n${r.answer}`),
       ).length;
       if (touching === 0) continue;
       entries.push({
         card: card.cardId,
         touching,
-        rulings: card.rulings.length,
+        rulings: current.length,
         filed: card.rulings.filter((_, i) =>
           filed.has(`${card.cardId}#${i + 1}`),
         ).length,

@@ -39,7 +39,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 /** Take one listed action exactly, with no passing around it. */
@@ -270,7 +270,7 @@ describe("Gold Farmer", () => {
 // ---------------------------------------------------------------------------
 
 describe("Asteroid Belt", () => {
-  it("Asteroid Belt: with 4 hosted advancement counters it costs 0 to rez during a Tread Lightly run, increases applied before reductions (ruling 1; CR 1.16.2a)", () => {
+  it("Asteroid Belt: with 4 hosted advancement counters it costs 0 to rez during a Tread Lightly run, increases applied before reductions (ruling 2; CR 1.16.2a)", () => {
     let s = newGame({ hq: ["asteroid-belt"], grip: ["tread-lightly"] });
     s = corpInstall(s, "asteroid-belt-1", { ice: "hq" });
     s = advance(s, "asteroid-belt-1");
@@ -444,7 +444,7 @@ describe("Kakugo", () => {
 // ---------------------------------------------------------------------------
 
 describe("Mlinzi", () => {
-  it.skip("Mlinzi: with 1 card in the stack the Runner cannot trash the top 2, 3 or 4 cards instead, so every subroutine does its net damage (ruling 1; filed, area 11, CR 1.16.1: the Runner may trash cards that are not there)", () => {
+  it.skip("Mlinzi: with 1 card in the stack the Runner cannot trash the top 2, 3 or 4 cards instead, so every subroutine does its net damage (ruling 2; filed, area 11, CR 1.16.1: the Runner may trash cards that are not there)", () => {
     let s = newGame({ hq: ["mlinzi"], grip: Array(8).fill("sure-gamble") });
     s.corp.credits = 10; // pool for the rez
     s = corpInstall(s, "mlinzi-1", { ice: "hq" });
@@ -576,7 +576,7 @@ describe("Executive Functioning", () => {
     expect(grip - s.runner.hand.length).toBe(1);
   });
 
-  it("Executive Functioning: its core damage needs the trace to succeed, so against 4 link Trace[4] does nothing (ruling 1; CR 10.8.4)", () => {
+  it("Executive Functioning: its core damage needs the trace to succeed, so against 4 link Trace[4] does nothing (ruling 2; CR 10.8.4)", () => {
     let s = traceBoard("executive-functioning", "hq", [
       "access-to-globalsec",
       "reflection",
@@ -599,7 +599,7 @@ describe("Holmegaard", () => {
     expect(accessListed(s)).toBe(false);
   });
 
-  it("Holmegaard: the Runner is stopped from accessing only if the trace succeeds, so against 4 link the Runner still accesses R&D (ruling 1; CR 10.8.4)", () => {
+  it("Holmegaard: the Runner is stopped from accessing only if the trace succeeds, so against 4 link the Runner still accesses R&D (ruling 2; CR 10.8.4)", () => {
     let s = traceBoard("holmegaard", "rd", [
       "access-to-globalsec",
       "reflection",
@@ -683,7 +683,7 @@ describe("Archangel", () => {
   // netrunnerdb.com page. CR 6.5.9a gives the same answer on its own: an
   // ability that makes the Runner encounter ice without moving them resolves
   // a whole Encounter Ice Phase, so subroutines can be broken as in a run.
-  it("Archangel: encountered on access, the Runner follows the encounter step of a run and can break its subroutine, so no card is added to the grip (ruling 1; CR 6.5.9a)", () => {
+  it("Archangel: encountered on access, the Runner follows the encounter step of a run and can break its subroutine, so no card is added to the grip (ruling 4; CR 6.5.9a)", () => {
     let s = encounterOnAccess(["gordian-blade"]);
     expect(encountering("archangel-1")(s)).toBe(true);
     // Gordian Blade 2 + 4 = 6, Archangel's strength.
@@ -697,7 +697,7 @@ describe("Archangel", () => {
     expect(listed(s, (a) => a.type === "finish_access")).toBe(true);
   });
 
-  it.skip("Archangel: trashed from HQ by Utopia Shard during the encounter on access, the encounter ends at once and its subroutine does not resolve (ruling 2; filed, area 11, CR 8.5.10: the encounter does not end when ice is trashed)", () => {
+  it.skip("Archangel: trashed from HQ by Utopia Shard during the encounter on access, the encounter ends at once and its subroutine does not resolve (ruling 4; filed, area 11, CR 8.5.10: the encounter does not end when ice is trashed)", () => {
     let s = encounterOnAccess(
       ["utopia-shard"],
       // The Corp installs its other card so HQ holds only Archangel.
@@ -713,7 +713,7 @@ describe("Archangel", () => {
     expect(s.runner.hand).not.toContain("runner-program-1");
   });
 
-  it("Archangel: it is not rezzed while encountered on access, so Datasucker cannot lower its strength (ruling 3)", () => {
+  it("Archangel: it is not rezzed while encountered on access, so Datasucker cannot lower its strength (ruling 4)", () => {
     let s = encounterOnAccess(
       ["gordian-blade", "datasucker"],
       undefined,
@@ -746,7 +746,7 @@ describe("Archangel", () => {
 // ---------------------------------------------------------------------------
 
 describe("Authenticator", () => {
-  it.skip("Authenticator: once the Runner chooses to take the tag to bypass it, they cannot then avoid that tag with New Angeles City Hall; they take it and bypass (ruling 1; revised; filed, area 11, CR 1.2.1: City Hall can still avoid a tag chosen as a cost)", () => {
+  it.skip("Authenticator: once the Runner chooses to take the tag to bypass it, they cannot then avoid that tag with New Angeles City Hall; they take it and bypass (ruling 2; filed, area 11, CR 1.2.1: City Hall can still avoid a tag chosen as a cost)", () => {
     let s = newGame({ hq: ["authenticator"], grip: ["new-angeles-city-hall"] });
     s = corpInstall(s, "authenticator-1", { ice: "hq" });
     s = toRunnerAction(s);
@@ -771,7 +771,7 @@ describe("Authenticator", () => {
     expect(listed(s, (a) => a.type === "access_card")).toBe(true);
   });
 
-  it.skip("Authenticator: Jesminder Sareen, with no tag avoided yet this run, cannot bypass it, since her identity would avoid the tag; its subroutines resolve (ruling 1; follow-up; filed, area 11, CR 1.2.1: Jesminder can bypass despite avoiding the tag)", () => {
+  it.skip("Authenticator: Jesminder Sareen, with no tag avoided yet this run, cannot bypass it, since her identity would avoid the tag; its subroutines resolve (ruling 3; filed, area 11, CR 1.2.1: Jesminder can bypass despite avoiding the tag)", () => {
     let s = newGame({
       hq: ["authenticator"],
       runnerIdentity: "jesminder-sareen-girl-behind-the-curtain",
@@ -877,7 +877,7 @@ describe("Chum", () => {
     return s;
   }
 
-  it("Chum: if the Runner jacks out without breaking Chum, no other ice is encountered that run, so no net damage is done (ruling 1)", () => {
+  it("Chum: if the Runner jacks out without breaking Chum, no other ice is encountered that run, so no net damage is done (ruling 3)", () => {
     let s = chumBoard();
     const grip = s.runner.hand.length;
     s = take(s, { type: "jack_out" });
@@ -894,7 +894,7 @@ describe("Chum", () => {
     expect(grip - s.runner.hand.length).toBe(3);
   });
 
-  it("Chum: the next ice encountered that run gets +2 strength, and when its encounter ends fully broken no net damage is done (ruling 2; revised)", () => {
+  it("Chum: the next ice encountered that run gets +2 strength, and when its encounter ends fully broken no net damage is done (ruling 3)", () => {
     let s = chumBoard(["corroder"]);
     s.runner.credits = 10; // pool for the pump and the break
     s = walkRun(s, ["ice-wall-1"], encountering("ice-wall-1"));
@@ -1096,7 +1096,7 @@ describe("Mganga", () => {
 });
 
 describe("Mind Game", () => {
-  it("Mind Game: moved to a server with ice, the Runner may jack out before encountering that ice by adding an installed card to the bottom of the stack (ruling 1; answered part)", () => {
+  it("Mind Game: moved to a server with ice, the Runner may jack out before encountering that ice by adding an installed card to the bottom of the stack (ruling 3; answered part)", () => {
     let s = newGame({ hq: ["mind-game", "ice-wall"] });
     s.corp.credits = 15; // pool for the rezzes and the bid
     s = corpInstall(s, "ice-wall-1", { ice: "rd" });
@@ -1130,7 +1130,7 @@ describe("Mind Game", () => {
 });
 
 describe("Mirāju", () => {
-  it("Mirāju: breaking its subroutine does not move the Runner at once; the encounter goes on, and only when the Runner would pass it do they move to Archives and the Corp derezzes it (ruling 1; answered part)", () => {
+  it("Mirāju: breaking its subroutine does not move the Runner at once; the encounter goes on, and only when the Runner would pass it do they move to Archives and the Corp derezzes it (ruling 2; answered part)", () => {
     let s = newGame({ hq: ["miraju"], grip: ["gordian-blade"] });
     s.corp.credits = 10; // pool for the rez
     s = corpInstall(s, "miraju-1", { ice: "hq" });
@@ -1412,7 +1412,7 @@ describe("Metamorph", () => {
     expect(s.servers["remote-2"]!.root).toEqual(["pad-campaign-1"]);
   });
 
-  it("Metamorph: it cannot swap Bamboo Dome out of the root of R&D into a remote, since a card can be swapped only where it may be installed (ruling 1; revised)", () => {
+  it("Metamorph: it cannot swap Bamboo Dome out of the root of R&D into a remote, since a card can be swapped only where it may be installed (ruling 2)", () => {
     let s = newGame({ hq: ["metamorph", "bamboo-dome"] });
     s.corp.credits = 20; // pool for the rez
     s = corpInstall(s, "metamorph-1", { ice: "hq" });
@@ -1423,7 +1423,7 @@ describe("Metamorph", () => {
     expect(s.servers["remote-1"]!.root).toEqual(["corp-asset-1"]);
   });
 
-  it("Metamorph: it cannot swap an asset into a server that already holds an asset, so it offers no swap of the other server's upgrade with that asset (ruling 1; follow-up)", () => {
+  it("Metamorph: it cannot swap an asset into a server that already holds an asset, so it offers no swap of the other server's upgrade with that asset (ruling 3)", () => {
     let s = newGame({ hq: ["metamorph", "pad-campaign", "ash-2x3zb9cy"] });
     s.corp.credits = 20; // pool for the rez
     s = corpInstall(s, "metamorph-1", { ice: "hq" });
@@ -1453,7 +1453,7 @@ describe("Metamorph", () => {
 });
 
 describe("Mother Goddess", () => {
-  it("Mother Goddess: unrezzed, it does not gain bioroid from a rezzed Fairchild 1.0, so Bioroid Efficiency Research cannot rez it (ruling 1)", () => {
+  it("Mother Goddess: unrezzed, it does not gain bioroid from a rezzed Fairchild 1.0, so Bioroid Efficiency Research cannot rez it (ruling 2)", () => {
     let s = newGame({
       hq: [
         "mother-goddess",
@@ -1728,7 +1728,7 @@ describe("Loki follow-up", () => {
 });
 
 describe("Mind Game follow-up", () => {
-  it("Mind Game: its subroutine resolved by Wormhole moves the Runner to a server other than Wormhole's, and Mind Game's own server is allowed (ruling 1; follow-up)", () => {
+  it("Mind Game: its subroutine resolved by Wormhole moves the Runner to a server other than Wormhole's, and Mind Game's own server is allowed (ruling 2)", () => {
     let s = newGame({ hq: ["wormhole", "mind-game"] });
     s.corp.credits = 30; // pool for the rezzes and the bids
     s = corpInstall(s, "mind-game-1", { ice: "rd" });
@@ -1757,7 +1757,7 @@ describe("Mind Game follow-up", () => {
 });
 
 describe("Mirāju follow-up", () => {
-  it("Mirāju: the Corp may decline to draw and still shuffles 1 card from HQ into R&D (ruling 1; follow-up)", () => {
+  it("Mirāju: the Corp may decline to draw and still shuffles 1 card from HQ into R&D (ruling 3)", () => {
     let s = newGame({ hq: ["miraju"], rd: ["hedge-fund"] });
     s.corp.credits = 10; // pool for the rez
     s = corpInstall(s, "miraju-1", { ice: "hq" });

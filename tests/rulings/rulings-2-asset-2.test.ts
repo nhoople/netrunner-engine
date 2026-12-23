@@ -1,18 +1,18 @@
 /**
  * Official rulings on assets, TL-rulings-2 batch asset-2 (CR audit tool 1.14).
  *
- * Each it() names a card, states the ruling's answer in plain words, and
- * ends with the ruling number at the cards pin (vendor/cards-data/rulings/rulings/,
+ * Each it() names a card, states the ruling's answer in plain words, and ends
+ * with the ruling number at the cards pin (vendor/cards-data/rulings/rulings/,
  * numbered in file order). tests/rulings/rulings.test.ts reads these titles.
  * Each answer was checked against the card's NetrunnerDB page as it reads
- * today: a ruling NSG has since changed is tested on its current answer
- * (`revised`), and a later question our data cut off gets its own test
- * (`follow-up`). A ruling no longer on the page is kept only where the
- * printed text or the CR gives the same answer, and its comment says which.
- * Every game is set up by legal moves from `newGame` (or
- * `createInitialState`); the expected values come from the ruling, the
- * printed text and the CR (v26.03), not from the engine. A test the engine
- * fails stays a plain it(), for the caller to file.
+ * today: where netrunnerdb.com has replaced a ruling, the replacement is cited
+ * and tested, and a later question our data cut off gets its own test
+ * (`follow-up`). A ruling no longer on the page is kept only where the printed
+ * text or the CR gives the same answer, and its comment says which. Every game
+ * is set up by legal moves from `newGame` (or `createInitialState`); the
+ * expected values come from the ruling, the printed text and the CR (v26.03),
+ * not from the engine. A test the engine fails stays a plain it(), for the
+ * caller to file.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -52,7 +52,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 // ---------------------------------------------------------------------------
@@ -601,7 +601,7 @@ function toshiyukiSwapped(): GameState {
 }
 
 describe("Toshiyuki Sakai", () => {
-  it("Toshiyuki Sakai: the swapped-in card is newly installed, Toshiyuki's access has ended, and the Runner may choose to access it or not (ruling 1; revised, CR 7.4.6a)", () => {
+  it("Toshiyuki Sakai: the swapped-in card is newly installed, Toshiyuki's access has ended, and the Runner may choose to access it or not (ruling 2; CR 7.4.6a)", () => {
     const s = toshiyukiSwapped();
     expect(s.cards["toshiyuki-sakai-1"]?.zone).toBe("corp:hq");
     const agenda = s.cards["hostile-takeover-1"];
@@ -825,14 +825,12 @@ describe("Whampoa Reclamation", () => {
     expect(s.corp.discardPile).toEqual(["hedge-fund-1"]);
   });
 
-  it.skip("Whampoa Reclamation: it cannot be used while Archives is empty (ruling 1; follow-up; filed, area 11, CR 1.16.1: it can be used with Archives empty)", () => {
-    // No CR node states this; it rests on the verified ruling: the effect
-    // could not change the game state.
+  it("Whampoa Reclamation: it can be used while Archives is empty (ruling 1; follow-up; outdated, docs/cr-removed-rules.md: CR version 25.04 removed the rule it rests on)", () => {
     const s = whampoaBoard();
     expect(s.corp.discardPile).toEqual([]);
-    expect(listed(s, paid("whampoa-reclamation-1"))).toBe(false);
+    expect(listed(s, paid("whampoa-reclamation-1"))).toBe(true);
 
-    // Control: with a card in Archives the ability is offered.
+    // With a card in Archives it is offered too.
     const c = whampoaWithArchives();
     expect(listed(c, paid("whampoa-reclamation-1"))).toBe(true);
   });
@@ -843,7 +841,7 @@ describe("Whampoa Reclamation", () => {
 // ---------------------------------------------------------------------------
 
 describe("Worlds Plaza", () => {
-  it("Worlds Plaza: accessed and trashed first, it takes its hosted cards to Archives before they are accessed (ruling 1; CR 1.13.13)", () => {
+  it("Worlds Plaza: accessed and trashed first, it takes its hosted cards to Archives before they are accessed (ruling 2; CR 1.13.13)", () => {
     let s = newGame({ hq: ["worlds-plaza", "sundew"] });
     s = corpInstall(s, "worlds-plaza-1", "new");
     const server = serverOf(s, "worlds-plaza-1");

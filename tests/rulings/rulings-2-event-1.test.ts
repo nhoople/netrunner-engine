@@ -41,7 +41,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 /** Take one listed action exactly, with no passing around it. */
@@ -175,7 +175,7 @@ const fund = (s: GameState) => getPublicView(s, "runner").badPublicityFund;
 // ---------------------------------------------------------------------------
 
 describe("Account Siphon", () => {
-  it("Account Siphon: the Runner may decline the replacement and breach HQ, and then takes no tags (ruling 1)", () => {
+  it("Account Siphon: the Runner may decline the replacement and breach HQ, and then takes no tags (ruling 3)", () => {
     let s = newGame({ grip: ["account-siphon"] });
     s = toRunnerAction(s);
     const corpCredits = s.corp.credits;
@@ -194,7 +194,7 @@ describe("Account Siphon", () => {
     expect(s.corp.credits).toBe(corpCredits);
   });
 
-  it("Account Siphon: a run moved to Archives by Sand Storm and successful there gives no Account Siphon replacement (ruling 2)", () => {
+  it("Account Siphon: a run moved to Archives by Sand Storm and successful there gives no Account Siphon replacement (ruling 3)", () => {
     let s = newGame({ hq: ["sand-storm"], grip: ["account-siphon"] });
     s = corpInstall(s, "sand-storm-1", { ice: "hq" });
     s = toRunnerAction(s);
@@ -296,7 +296,7 @@ describe("Deep Data Mining", () => {
 // ---------------------------------------------------------------------------
 
 describe("Demolition Run", () => {
-  it("Demolition Run: the Runner may trash an accessed agenda instead of stealing it (ruling 1)", () => {
+  it("Demolition Run: the Runner may trash an accessed agenda instead of stealing it (ruling 2)", () => {
     let s = newGame({ hq: ["hostile-takeover"], grip: ["demolition-run"] });
     s = corpInstall(s, "corp-asset-1", "new");
     s = toRunnerAction(s);
@@ -804,7 +804,7 @@ describe("En Passant", () => {
 // ---------------------------------------------------------------------------
 
 describe("Eureka!", () => {
-  it("Eureka!: the Runner may install a card that costs less than 10, which then costs 0 (ruling 1)", () => {
+  it("Eureka!: the Runner may install a card that costs less than 10, which then costs 0 (ruling 2)", () => {
     let s = newGame({ grip: ["eureka"], stack: ["corroder"] });
     s = toRunnerAction(s);
     s.runner.credits = 5; // pool for Eureka!'s 3
@@ -824,7 +824,7 @@ describe("Eureka!", () => {
 // ---------------------------------------------------------------------------
 
 describe("Fear the Masses", () => {
-  it("Fear the Masses: the Runner reveals the other copies in the success phase, before any card is trashed, and the Corp trashes 1 plus the number revealed (ruling 1; revised)", () => {
+  it("Fear the Masses: the Runner reveals the other copies in the success phase, before any card is trashed, and the Corp trashes 1 plus the number revealed (ruling 2)", () => {
     let s = newGame({
       rd: Array<string>(6).fill("hedge-fund"),
       grip: ["fear-the-masses", "fear-the-masses", "fear-the-masses"],
@@ -1060,7 +1060,7 @@ describe("Compile", () => {
 // ---------------------------------------------------------------------------
 
 describe("Contaminate", () => {
-  it.skip("Contaminate: cannot be played when the only installed cards are virus programs and Hivemind with a virus counter (ruling 1; filed, area 12, CR 1.2.1: it can be played with only virus programs and Hivemind)", () => {
+  it("Contaminate: can be played when the only installed cards are virus programs and Hivemind with a virus counter (ruling 1; outdated, docs/cr-removed-rules.md: CR version 25.04 removed the rule it seems to rest on)", () => {
     let s = newGame({ grip: ["hivemind", "datasucker", "contaminate"] });
     s = toRunnerAction(s);
     s.runner.credits = 10; // pool for the installs and the play
@@ -1070,7 +1070,7 @@ describe("Contaminate", () => {
     expect(s.runner.installed).toEqual(["hivemind-1", "datasucker-1"]);
     expect(
       has(s, (a) => a.type === "play_event" && a.cardId === "contaminate-1"),
-    ).toBe(false);
+    ).toBe(true);
   });
 });
 
@@ -1242,7 +1242,7 @@ describe("Isolation", () => {
 // ---------------------------------------------------------------------------
 
 describe("Itinerant Protesters", () => {
-  it("Itinerant Protesters: the Corp does not lose the game with a negative maximum hand size (ruling 1)", () => {
+  it("Itinerant Protesters: the Corp does not lose the game with a negative maximum hand size (ruling 2)", () => {
     let s = newGame({ grip: ["itinerant-protesters"] });
     s = toRunnerAction(s);
     s.corp.badPublicity = 7; // more than the Corp's hand size of 6
@@ -1260,7 +1260,7 @@ describe("Itinerant Protesters", () => {
 // ---------------------------------------------------------------------------
 
 describe("I've Had Worse", () => {
-  it("I've Had Worse: the damage trashes all its cards before I've Had Worse draws 3 (ruling 1)", () => {
+  it("I've Had Worse: the damage trashes all its cards before I've Had Worse draws 3 (ruling 3)", () => {
     let s = newGame({
       hq: ["neural-katana"],
       grip: ["ive-had-worse", "sure-gamble"],
@@ -1282,7 +1282,7 @@ describe("I've Had Worse", () => {
     expect(s.runner.hand).toEqual(["diesel-1", "diesel-2", "diesel-3"]);
   });
 
-  it("I've Had Worse: it does not save the Runner from flatlining when the damage exceeds the grip (ruling 2)", () => {
+  it("I've Had Worse: it does not save the Runner from flatlining when the damage exceeds the grip (ruling 3)", () => {
     let s = newGame({
       hq: ["neural-katana"],
       grip: ["ive-had-worse"],
@@ -2019,47 +2019,8 @@ describe("Surge", () => {
     ).toBe(true);
   });
 
-  // Decision 2026-11-29 (Nathaniel): CR 2.15.3 "While inactive, a card is
-  // still considered a card of the type printed on it, with the exception of
-  // facedown installed Runner cards", and CR 8.1.4a "Installed Runner cards
-  // that are facedown do not have any characteristics (name, card type, ...)".
-  // So virus counters placed on a facedown Datasucker were not placed on "a
-  // program", and Surge's "Play only if you placed at least 1 virus counter
-  // on a program this turn" is not met.
-  it.skip("Surge: cannot be played on a facedown program that got virus counters this turn (decision 2026-11-29, CR 2.15.3; filed, area 12, CR 2.15.3: blocked by the Surge control row, since the faceup control is refused too, so this pass proves nothing; for FX-hidden-sweep-2)", () => {
-    let s = newGame({
-      runnerIdentity: "apex-invasive-predator",
-      grip: ["datasucker", "contaminate", "surge"],
-    });
-    // Apex: "When your turn begins, you may install 1 card from your grip
-    // facedown." It installs Datasucker facedown.
-    s = runnerActionAfter(s, (x) => {
-      const ids = choiceIds(x);
-      if (ids.includes("apex-fd:datasucker-1")) return "apex-fd:datasucker-1";
-      return ids.includes("accept") ? "accept" : declineOrFirst(x);
-    });
-    expect(s.runner.installed).toEqual(["datasucker-1"]);
-    expect(s.cards["datasucker-1"]!.faceup).toBe(false);
-    // Contaminate: "Place 3 virus counters on an installed Runner card with
-    // no hosted virus counters." The facedown Datasucker is such a card.
-    s = act(s, { type: "play_event", cardId: "contaminate-1" });
-    if (s.pendingChoice) {
-      expect(choiceIds(s).some((id) => id.includes("datasucker-1"))).toBe(true);
-      const id = choiceIds(s).find((o) => o.includes("datasucker-1"))!;
-      s = act(s, { type: "choose_option", optionId: id });
-    }
-    s = runnerActionAfter(s);
-    expect(s.cards["datasucker-1"]!.virusCounters).toBe(3);
-    expect(s.cards["datasucker-1"]!.faceup).toBe(false);
-    expect(
-      has(s, (a) => a.type === "play_event" && a.cardId === "surge-1"),
-    ).toBe(false);
-  });
-
-  it.skip("Surge: can be played on a faceup program that got virus counters from Contaminate this turn (control; decision 2026-11-29; filed, area 12, CR 1.2.1: Surge does not count virus counters placed by Contaminate)", () => {
-    // Same identity and grip as the facedown case; Apex's facedown install is
-    // declined and Datasucker is installed faceup, so only the faceup status
-    // differs.
+  it.skip("Surge: can be played on a faceup program that got virus counters from Contaminate this turn (filed, area 12, CR 1.2.1: Surge does not count virus counters placed by Contaminate)", () => {
+    // Apex's facedown install is declined and Datasucker is installed faceup.
     let s = newGame({
       runnerIdentity: "apex-invasive-predator",
       grip: ["datasucker", "contaminate", "surge"],

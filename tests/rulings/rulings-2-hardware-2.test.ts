@@ -1,15 +1,15 @@
 /**
  * Official rulings on hardware, TL-rulings-2 batch hardware-2 (CR audit tool 1.14).
  *
- * Each it() names a card, states the ruling's answer in plain words, and
- * ends with the ruling number at the cards pin (vendor/cards-data/rulings/rulings/,
+ * Each it() names a card, states the ruling's answer in plain words, and ends
+ * with the ruling number at the cards pin (vendor/cards-data/rulings/rulings/,
  * numbered in file order). tests/rulings/rulings.test.ts reads these titles.
  * Expected values come from the ruling as the card's NetrunnerDB page has it
- * today, the printed text and the CR (v26.03), never from the engine. A
- * ruling NSG has since revised is tested as revised, and its title says so.
+ * today, the printed text and the CR (v26.03), never from the engine. Where
+ * netrunnerdb.com has replaced a ruling, the replacement is cited and tested.
  * Every board is reached by legal moves with the game builder
- * (tests/helpers/game.ts); a credit pool is set directly only where how it
- * got there is not what the test is about, and each such line says so.
+ * (tests/helpers/game.ts); a credit pool is set directly only where how it got
+ * there is not what the test is about, and each such line says so.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -40,7 +40,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 /** Take one listed action exactly, with no passing around it. */
@@ -291,7 +291,7 @@ describe("Top Hat", () => {
 // ---------------------------------------------------------------------------
 
 describe("Turntable", () => {
-  it("Turntable: swapped agendas keep their hosted counters, and the one now in the Runner's score area has no active text (ruling 1; CR 8.8.4c)", () => {
+  it("Turntable: swapped agendas keep their hosted counters, and the one now in the Runner's score area has no active text (ruling 2; CR 8.8.4c)", () => {
     let s = newGame({
       hq: ["efficiency-committee", "hostile-takeover"],
       grip: ["turntable"],
@@ -350,7 +350,7 @@ describe("Turntable", () => {
 // ---------------------------------------------------------------------------
 
 describe("Zer0", () => {
-  it.skip("Zer0: the net damage paid as its cost cannot be prevented (ruling 1; revised; filed, area 11, CR 1.16.1a: Feedback Filter is offered on the net damage paid as a cost)", () => {
+  it.skip("Zer0: the net damage paid as its cost cannot be prevented (ruling 2; filed, area 11, CR 1.16.1a: Feedback Filter is offered on the net damage paid as a cost)", () => {
     let s = newGame({
       grip: ["zer0", "feedback-filter", "sure-gamble", "sure-gamble"],
       stack: ["diesel", "diesel"],
@@ -382,6 +382,21 @@ describe("Zer0", () => {
       "runner.deck.length": -2,
       "runner.discardPile.length": 1,
     });
+  });
+
+  it.skip("Zer0: its ability cannot be used while Guru Davinder is installed, since his mandatory prevention keeps the damage cost from being paid (ruling 2; filed, area 11, CR 1.16.1b: the ability is still offered)", () => {
+    const board = (withGuru: boolean) => {
+      let s = newGame({
+        grip: ["zer0", "guru-davinder", "sure-gamble", "sure-gamble"],
+        stack: ["diesel", "diesel"],
+      });
+      s = toRunnerAction(endTurn(s));
+      s = toRunnerAction(runnerInstall(s, "zer0-1"));
+      if (withGuru) s = toRunnerAction(runnerInstall(s, "guru-davinder-1"));
+      return legalActions(s).some(paid("zer0-1", "zer0"));
+    };
+    expect(board(false), "without Guru Davinder").toBe(true);
+    expect(board(true), "with Guru Davinder").toBe(false);
   });
 
   it("Zer0: control: Feedback Filter may prevent net damage that is not a cost (CR 10.4)", () => {

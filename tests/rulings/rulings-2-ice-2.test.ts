@@ -1,13 +1,13 @@
 /**
  * Official rulings on ice, TL-rulings-2 batch ice-2 (CR audit tool 1.14).
  *
- * Each it() names a card, states the ruling's answer in plain words, and
- * ends with the ruling number at the cards pin (vendor/cards-data/rulings/rulings/,
+ * Each it() names a card, states the ruling's answer in plain words, and ends
+ * with the ruling number at the cards pin (vendor/cards-data/rulings/rulings/,
  * numbered in file order). tests/rulings/rulings.test.ts reads these titles.
- * A ruling marked "revised" tests the answer NetrunnerDB gives today; a
- * "follow-up" tests an answer our copy of the ruling cut off. Expected
- * values come from the ruling, the printed text and the CR (v26.03), never
- * from the engine. Every board is reached by legal moves with the game
+ * Where netrunnerdb.com has replaced a ruling, the replacement is cited and
+ * tested; a "follow-up" tests an answer our copy of the ruling cut off.
+ * Expected values come from the ruling, the printed text and the CR (v26.03),
+ * never from the engine. Every board is reached by legal moves with the game
  * builder (tests/helpers/game.ts).
  */
 import { beforeAll, describe, expect, it } from "vitest";
@@ -36,7 +36,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 /** Take one listed action exactly, with no passing around it. */
@@ -342,7 +342,7 @@ describe("Rime", () => {
 // ---------------------------------------------------------------------------
 
 describe("RSVP", () => {
-  it("RSVP: after its subroutine, the Runner can still use a paid ability that costs 0 credits, Yog.0 breaking Enigma, but not one that costs 1 (ruling 1)", () => {
+  it("RSVP: after its subroutine, the Runner can still use a paid ability that costs 0 credits, Yog.0 breaking Enigma, but not one that costs 1 (ruling 2)", () => {
     let s = newGame({ hq: ["rsvp", "enigma"], grip: ["yog-0", "corroder"] });
     s.corp.credits = 10; // pool for the rezzes
     s = corpInstall(s, "enigma-1", { ice: "hq" });
@@ -432,7 +432,7 @@ describe("Seidr Adaptive Barrier", () => {
 // ---------------------------------------------------------------------------
 
 describe("Sensei", () => {
-  it("Sensei: outermost of 3 ice on a remote, it gives each later ice one End the run after its subroutines, not one after each: Eli 1.0 has 3, Ice Wall has 2 (ruling 1)", () => {
+  it("Sensei: outermost of 3 ice on a remote, it gives each later ice one End the run after its subroutines, not one after each: Eli 1.0 has 3, Ice Wall has 2 (ruling 2)", () => {
     let s = newGame({
       hq: ["sensei", "eli-1-0", "ice-wall", "pad-campaign"],
       grip: ["corroder"],
@@ -535,7 +535,7 @@ function matchedTraceAtFive(
 }
 
 describe("Sagittarius", () => {
-  it.skip("Sagittarius: boosted to trace strength 5 and matched by 5 link, the trace fails but 1 program is still trashed (ruling 1; filed, area 11, CR 10.8.2: the trace has no boost window)", () => {
+  it.skip("Sagittarius: boosted to trace strength 5 and matched by 5 link, the trace fails but 1 program is still trashed (ruling 2; filed, area 11, CR 10.8.2: the trace has no boost window)", () => {
     const { before, after } = matchedTraceAtFive("sagittarius", ["corroder"]);
     const programs = (s: GameState) =>
       s.runner.installed.filter((id) => s.cards[id]!.type === "program");
@@ -545,7 +545,7 @@ describe("Sagittarius", () => {
 });
 
 describe("Taurus", () => {
-  it.skip("Taurus: boosted to trace strength 5 and matched by 5 link, the trace fails but 1 piece of hardware is still trashed (ruling 1; filed, area 11, CR 10.8.2: the trace has no boost window)", () => {
+  it.skip("Taurus: boosted to trace strength 5 and matched by 5 link, the trace fails but 1 piece of hardware is still trashed (ruling 2; filed, area 11, CR 10.8.2: the trace has no boost window)", () => {
     const { before, after } = matchedTraceAtFive("taurus", [
       "akamatsu-mem-chip",
     ]);
@@ -557,7 +557,7 @@ describe("Taurus", () => {
 });
 
 describe("Virgo", () => {
-  it.skip("Virgo: boosted to trace strength 5 and matched by 5 link, the trace fails but the Runner still takes 1 tag (ruling 1; filed, area 11, CR 10.8.2: the trace has no boost window)", () => {
+  it.skip("Virgo: boosted to trace strength 5 and matched by 5 link, the trace fails but the Runner still takes 1 tag (ruling 2; filed, area 11, CR 10.8.2: the trace has no boost window)", () => {
     const { before, after } = matchedTraceAtFive("virgo", []);
     expect(before.runner.tags).toBe(0);
     expect(after.runner.tags).toBe(1);
@@ -688,7 +688,7 @@ describe("Sandstone", () => {
     expect(listed(s, yusufAbility)).toBe(true);
   });
 
-  it("Sandstone: the Runner cannot spend the virus counters on Sandstone, which the Corp controls, for Yusuf (ruling 1; CR 1.14.2f)", () => {
+  it("Sandstone: the Runner cannot spend the virus counters on Sandstone, which the Corp controls, for Yusuf (ruling 2; CR 1.14.2f)", () => {
     const s = yusufMeetsSandstone(false);
     expect(listed(s, yusufAbility)).toBe(false);
   });
@@ -770,7 +770,7 @@ describe("SYNC BRE", () => {
 // ---------------------------------------------------------------------------
 
 describe("Thimblerig", () => {
-  it("Thimblerig: the Corp may swap it when the Runner passes it, and swapping in Kakugo does no net damage, as Kakugo was not the ice passed (ruling 1; follow-up)", () => {
+  it("Thimblerig: the Corp may swap it when the Runner passes it, and swapping in Kakugo does no net damage, as Kakugo was not the ice passed (ruling 4)", () => {
     let s = newGame({ hq: ["thimblerig", "kakugo"], grip: ["yog-0"] });
     s.corp.credits = 15; // pool for the rezzes
     s = corpInstall(s, "thimblerig-1", { ice: "hq" });
@@ -793,7 +793,7 @@ describe("Thimblerig", () => {
     expect(s.runner.discardPile).toEqual([]);
   });
 
-  it("Thimblerig: swapped in by Inversificator after the Runner fully broke Enigma, it may not then be swapped by the Corp on that pass (ruling 1)", () => {
+  it("Thimblerig: swapped in by Inversificator after the Runner fully broke Enigma, it may not then be swapped by the Corp on that pass (ruling 3)", () => {
     let s = newGame({
       hq: ["thimblerig", "enigma"],
       grip: ["inversificator"],
@@ -865,7 +865,7 @@ describe("Tithonium", () => {
 // ---------------------------------------------------------------------------
 
 describe("TMI", () => {
-  it("TMI: derezzed by its failed trace while approached, the Corp may rez it again in the same window (ruling 1; CR 6.9.2b)", () => {
+  it("TMI: derezzed by its failed trace while approached, the Corp may rez it again in the same window (ruling 2; CR 6.9.2b)", () => {
     let s = newGame({
       hq: ["tmi"],
       grip: ["access-to-globalsec"],
@@ -1034,7 +1034,7 @@ describe("Waiver", () => {
 // ---------------------------------------------------------------------------
 
 describe("Wormhole", () => {
-  it("Wormhole: resolving Data Raven's trace subroutine puts the power counter on Data Raven, not on Wormhole (ruling 1)", () => {
+  it("Wormhole: resolving Data Raven's trace subroutine puts the power counter on Data Raven, not on Wormhole (ruling 2)", () => {
     let s = newGame({ hq: ["wormhole", "data-raven"] });
     s.corp.credits = 20; // pool for the rezzes
     s = corpInstall(s, "data-raven-1", { ice: "rd" });

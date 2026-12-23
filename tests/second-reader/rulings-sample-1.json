@@ -39,6 +39,17 @@
     "urtica-cipher",
     "weyland-consortium-built-to-last"
   ],
+  "laterRulings": [
+    "archer#3",
+    "archer#4",
+    "funhouse#4",
+    "meridian#3",
+    "no-free-lunch#2",
+    "spin-doctor#4",
+    "spin-doctor#5",
+    "spin-doctor#6",
+    "weyland-consortium-built-to-last#4"
+  ],
   "blind": "Written from the rulings data, the printed card text and the CR (the lookup skill, with the modelled abilities filtered out of its card view; three ruling files were read directly where the skill dropped part of the text) only. The engine's rulings tests (tool 1.14) and its code for these cards were not read. Committed before the comparison for this batch existed. The same session had just written the drivers for CR chapter 9, so it had seen how the engine plays those positions (among them Casting Call, Data Raven, Tollbooth with Femme Fatale, Urtica Cipher with Prāna Condenser, Weyland Consortium: Built to Last, and the run that cannot go on after a paid damage interrupt); it had also read the first part of the tool 1.14 hand-over note, which lists that session's findings on identity, event and ice rulings. Nothing here leans on either: each outcome is the ruling's own answer.",
   "defaults": "Unless a case says otherwise: the Runner has the default 4 MU and no link, both identities are blank, servers have no ice, the Corp has 5 credits and the Runner 5, the Runner has 4 clicks and the Corp 3 at the start of their turn, zones not mentioned hold only cards with no relevant abilities, neither player spends credits on a trace, the Runner trashes no accessed card, and the Corp declines to rez or use anything not listed in the steps. 'accessed' lists every card accessed during the steps, in order.",
   "cases": [
@@ -1705,12 +1716,13 @@
       "expect": [
         {
           "observe": "legal(use)",
-          "equals": false,
-          "why": "With 1 card in R&D nothing is shuffled, so the ability would not change the game state."
+          "equals": true,
+          "why": "corrected 2026-12-23: CR v26.03 has no rule that a play or an ability must be able to change the game state (removed in CR 25.04, docs/cr-removed-rules.md; decision 2026-12-21), so this is legal."
         },
         {
           "observe": "zone(Spin Doctor)",
-          "equals": "root:remote"
+          "equals": "removed",
+          "why": "corrected 2026-12-23: CR v26.03 has no rule that a play or an ability must be able to change the game state (removed in CR 25.04, docs/cr-removed-rules.md; decision 2026-12-21), so this is legal."
         }
       ]
     },

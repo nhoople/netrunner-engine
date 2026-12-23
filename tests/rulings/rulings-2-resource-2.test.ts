@@ -39,7 +39,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 /** Answer the open choice with the option whose id is `id`. */
@@ -199,7 +199,7 @@ describe("Logic Bomb", () => {
 });
 
 describe("Order of Sol", () => {
-  it("Order of Sol: paying 5 credits to play Sure Gamble from a pool of 5 empties the pool, so the Runner gains 1 credit during that play and ends with 10 (ruling 1)", () => {
+  it("Order of Sol: paying 5 credits to play Sure Gamble from a pool of 5 empties the pool, so the Runner gains 1 credit during that play and ends with 10 (ruling 2)", () => {
     let s = newGame({ grip: ["order-of-sol", "sure-gamble"] });
     s = endTurn(s);
     s = runnerInstall(s, "order-of-sol-1");
@@ -555,7 +555,7 @@ describe("Personal Workshop", () => {
     return s;
   }
 
-  it("Personal Workshop: a card hosted by its first ability is not installed and is inactive, so a hosted Desperado gives no credit on a successful run (ruling 1)", () => {
+  it("Personal Workshop: a card hosted by its first ability is not installed and is inactive, so a hosted Desperado gives no credit on a successful run (ruling 5)", () => {
     let s = workshop("desperado");
     expect(s.runner.installed).not.toContain("desperado-1");
     const credits = s.runner.credits;
@@ -564,7 +564,7 @@ describe("Personal Workshop", () => {
     expect(s.runner.credits).toBe(credits);
   });
 
-  it("Personal Workshop: a program installed from it follows the normal install rules, so with no free memory the Runner must trash an installed program (ruling 2)", () => {
+  it("Personal Workshop: a program installed from it follows the normal install rules, so with no free memory the Runner must trash an installed program (ruling 5)", () => {
     let s = newGame({
       grip: [
         "personal-workshop",
@@ -606,7 +606,7 @@ describe("Personal Workshop", () => {
     expect(s.runner.discardPile).toContain("runner-program-1");
   });
 
-  it.skip("Personal Workshop: a hosted Parasite whose last power counter is removed while no ice is rezzed is trashed instead of installed (ruling 3; filed, area 12, CR 1.2.1: a hosted Parasite at 0 counters is not trashed)", () => {
+  it.skip("Personal Workshop: a hosted Parasite whose last power counter is removed while no ice is rezzed is trashed instead of installed (ruling 5; filed, area 12, CR 1.2.1: a hosted Parasite at 0 counters is not trashed)", () => {
     let s = workshop("parasite");
     expect(s.cards["parasite-1"]!.powerCounters).toBe(2);
     s = act(s, use("personal-workshop-1", "personal-workshop-remove"));
@@ -615,7 +615,7 @@ describe("Personal Workshop", () => {
     expect(s.runner.discardPile).toContain("parasite-1");
   });
 
-  it("Personal Workshop: when it is uninstalled, its hosted cards are trashed and their counters removed (ruling 4)", () => {
+  it("Personal Workshop: when it is uninstalled, its hosted cards are trashed and their counters removed (ruling 5)", () => {
     let s = workshop("desperado");
     s = passTurn(s);
     // A tag, so the Corp may trash a resource; how the Runner got it is
@@ -753,14 +753,14 @@ describe("Same Old Thing and The Shadow Net", () => {
 
   // CR 1.11.4: a priority event is played only with the basic action, and
   // only if no other click has been spent; a card ability is not that action.
-  it.skip("Same Old Thing: it cannot play the priority event Peace in Our Time from the heap (ruling 1; filed, area 11, CR 1.11.4: a priority event can be played)", () => {
+  it.skip("Same Old Thing: it cannot play the priority event Peace in Our Time from the heap (ruling 2; filed, area 11, CR 1.11.4: a priority event can be played)", () => {
     let s = heapEvents();
     s = act(s, use("same-old-thing-1", "sot-play"));
     expect(optionIds(s)).not.toContain("play-heap:peace-in-our-time-1");
   });
 
   // Control: the same ability plays a non-priority event from the heap.
-  it("Same Old Thing: it plays Sure Gamble from the heap, paying its play cost (ruling 1; CR 1.11.4)", () => {
+  it("Same Old Thing: it plays Sure Gamble from the heap, paying its play cost (ruling 2; CR 1.11.4)", () => {
     let s = heapEvents();
     const credits = s.runner.credits;
     s = act(s, use("same-old-thing-1", "sot-play"));
@@ -902,7 +902,7 @@ describe("Spoilers (control)", () => {
 });
 
 describe("The Supplier", () => {
-  it("The Supplier: Daily Casts installed from it when the turn begins gives no credits that turn (ruling 1)", () => {
+  it("The Supplier: Daily Casts installed from it when the turn begins gives no credits that turn (ruling 2)", () => {
     let s = newGame({ grip: ["the-supplier", "daily-casts"] });
     s = endTurn(s);
     // Credits for the installs; how the Runner got them is not the point.
@@ -1011,7 +1011,7 @@ describe("Temple of the Liberated Mind", () => {
   // CR 5.7.2b-c: the discard phase has a paid ability window, and the
   // Runner then loses unspent clicks; no action is taken after the action
   // phase.
-  it("Temple of the Liberated Mind: a click gained in the discard phase cannot be spent on an action and is lost (ruling 1; CR 5.7.2c)", () => {
+  it("Temple of the Liberated Mind: a click gained in the discard phase cannot be spent on an action and is lost (ruling 2; CR 5.7.2c)", () => {
     let s = temple();
     s = act(s, { type: "basic_gain_credit" });
     s = drive(s, (x) => x.timingKey === "runner.discardPaw");
@@ -1026,7 +1026,7 @@ describe("Temple of the Liberated Mind", () => {
 
   // CR 5.7.1b: a paid ability window opens after the Runner gains their
   // allotted clicks and before the turn formally begins.
-  it("Temple of the Liberated Mind: a click gained before the turn formally begins adds to the allotted clicks for actions (ruling 1; CR 5.7.1b)", () => {
+  it("Temple of the Liberated Mind: a click gained before the turn formally begins adds to the allotted clicks for actions (ruling 2; CR 5.7.1b)", () => {
     let s = temple();
     s = act(s, { type: "basic_gain_credit" });
     s = drive(s, (x) => x.timingKey === "corp.takeAction");
@@ -1153,7 +1153,7 @@ describe("The Nihilist", () => {
     return choose(s, "nihilist-rm:the-nihilist-1:2");
   }
 
-  it.skip("The Nihilist: with R&D empty, the Corp cannot trash a card to stop the draw, so the Runner draws 2 (ruling 1; filed, area 13, CR 1.2.1: it is offered with R&D empty)", () => {
+  it.skip("The Nihilist: with R&D empty, the Corp cannot trash a card to stop the draw, so the Runner draws 2 (ruling 2; filed, area 13, CR 1.2.1: it is offered with R&D empty)", () => {
     let s = nihilist(0);
     expect(s.corp.deck).toHaveLength(0);
     const hand = s.runner.hand.length;
@@ -1163,7 +1163,7 @@ describe("The Nihilist", () => {
   });
 
   // Control: with a card in R&D the Corp trashes it and the Runner draws none.
-  it("The Nihilist: with a card in R&D, the Corp may trash it so the Runner draws nothing (ruling 1)", () => {
+  it("The Nihilist: with a card in R&D, the Corp may trash it so the Runner draws nothing (ruling 2)", () => {
     let s = nihilist(1);
     const hand = s.runner.hand.length;
     s = choose(s, "trash-top-rd");
@@ -1171,7 +1171,7 @@ describe("The Nihilist", () => {
     expect(s.runner.hand).toHaveLength(hand);
   });
 
-  it("The Nihilist: with the Runner's stack empty, the Corp may choose not to trash, and the draw does nothing (ruling 1; follow-up)", () => {
+  it("The Nihilist: with the Runner's stack empty, the Corp may choose not to trash, and the draw does nothing (ruling 2; follow-up)", () => {
     let s = newGame({ grip: ["the-nihilist", "cache"] });
     s = endTurn(s);
     // Credits for the installs; how the Runner got them is not the point.
@@ -1259,7 +1259,7 @@ describe("The Turning Wheel", () => {
 });
 
 describe("Trickster Taka", () => {
-  it("Trickster Taka: after choosing to take the tag at turn end, the Runner may prevent it with Decoy and keeps Taka (ruling 1)", () => {
+  it("Trickster Taka: after choosing to take the tag at turn end, the Runner may prevent it with Decoy and keeps Taka (ruling 2)", () => {
     let s = newGame({ grip: ["trickster-taka", "decoy"] });
     s = endTurn(s);
     // Credits for the installs; how the Runner got them is not the point.
@@ -1573,7 +1573,7 @@ describe("The Black File", () => {
   // This ruling is no longer on the card's page. The printed text gives the
   // same answer: the Corp cannot win except by flatline, so only the Runner's
   // 7 points end the game.
-  it("The Black File: when both players have 7 or more agenda points while it is installed, the Runner wins (ruling 1)", () => {
+  it("The Black File: when both players have 7 or more agenda points while it is installed, the Runner wins (ruling 2)", () => {
     let s = newGame({
       hq: ["priority-requisition", "priority-requisition", "hostile-takeover"],
       rd: [

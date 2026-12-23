@@ -35,7 +35,7 @@ describe("core", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.9");
+      assertCardsPinnedTag("v1.148.10");
     });
 
     describe("FFG Core Set final 7 clears", () => {
@@ -438,7 +438,7 @@ describe("core", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.9");
+      assertCardsPinnedTag("v1.148.10");
     });
 
     describe("FFG Core Set kickoff (floor v1.86.0 → set-complete v1.87.0)", () => {
@@ -569,7 +569,7 @@ describe("core", () => {
       if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
       if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
       assertPinnedTag("v26.03");
-      assertCardsPinnedTag("v1.148.9");
+      assertCardsPinnedTag("v1.148.10");
     });
 
     describe("FFG Core Set additional clears (floor v1.86.0 → v1.87.0)", () => {

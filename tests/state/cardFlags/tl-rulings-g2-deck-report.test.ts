@@ -27,7 +27,7 @@ import type {
 
 beforeAll(() => {
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 const NEUTRAL = new Set(["neutral-corp", "neutral-runner"]);

@@ -15,6 +15,8 @@
  * a filed ruling may go on after a semicolon: `(ruling 1; filed, area 16,
  * CR 1.7.1: …)`.
  *
+ * - A ruling netrunnerdb.com has replaced (`supersededBy: n` in the cards data)
+ *   needs no test and may not be cited: cite ruling n, which replaced it.
  * - A ruling the engine plays wrong is a finding, not a fix: an `it.skip`
  *   or `it.todo` whose title names the ruling and the CR rule, filed under
  *   its area in the CR audit plan. It counts as cited, and the generated
@@ -23,6 +25,10 @@
  *   shrink. `unreachable` holds rulings no supported card can reach, each
  *   with a dated reason; `uncited` holds the rest by card type, for later
  *   batches.
+ * - A tested ruling is fully tested when every test citing it runs, and partly
+ *   tested when one of them is skipped: some of its answer is a filed finding.
+ *   `openParts` in the baseline names what else in a cited ruling no test
+ *   checks yet, in our own words; it makes the ruling partly tested too.
  * - tests/generated/rulings-coverage.json is the per-type table. Regenerate
  *   with UPDATE_RULINGS_COVERAGE=1 npx vitest run tests/rulings/rulings.test.ts
  */
@@ -36,7 +42,7 @@ import {
 } from "../../src/index.js";
 import { itCalls } from "../cr-citations/cr-citations.js";
 
-const CARDS_TAG = "v1.148.9";
+const CARDS_TAG = "v1.148.10";
 
 beforeAll(() => {
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
@@ -48,7 +54,14 @@ const RULINGS_DIR = join(ROOT, "vendor/cards-data/rulings/rulings");
 const BASELINE_PATH = join(ROOT, "tests/baselines/rulings.json");
 const TABLE_PATH = join(ROOT, "tests/generated/rulings-coverage.json");
 
-type Ruling = { key: string; cardId: string; n: number; type: string };
+type Ruling = {
+  key: string;
+  cardId: string;
+  n: number;
+  type: string;
+  /** The later ruling of the same card that replaced this one. */
+  supersededBy?: number;
+};
 
 type Baseline = {
   _comment: string;
@@ -57,6 +70,8 @@ type Baseline = {
   unreachable: Record<string, string>;
   /** card type -> `card#n` not yet tested */
   uncited: Record<string, string[]>;
+  /** `card#n` cited by a test -> the part of its answer no test checks yet */
+  openParts: Record<string, string>;
 };
 
 type Coverage = {
@@ -65,7 +80,9 @@ type Coverage = {
   totals: {
     rulings: number;
     cards: number;
-    tested: number;
+    superseded: number;
+    fullyTested: number;
+    partlyTested: number;
     filed: number;
     unreachable: number;
     uncited: number;
@@ -73,12 +90,15 @@ type Coverage = {
   types: Array<{
     type: string;
     rulings: number;
-    tested: number;
+    fullyTested: number;
+    partlyTested: number;
     filed: number;
     uncited: number;
   }>;
   /** `card#n` -> `file › it title` for each test that cites it */
   rulings: Record<string, string[]>;
+  /** `card#n` with a passing test, and a skipped one or an open part */
+  partlyTested: string[];
   /** `card#n` cited only by it.skip / it.todo: the filed findings */
   filed: string[];
 };
@@ -101,16 +121,19 @@ function loadRulings(): Ruling[] {
     if (!file.endsWith(".json")) continue;
     const data = JSON.parse(readFileSync(join(RULINGS_DIR, file), "utf8")) as {
       cardId: string;
-      rulings: unknown[];
+      rulings: Array<{ supersededBy?: number }>;
     };
     const def = catalog.get(data.cardId);
     if (!def) throw new Error(`rulings/${file}: no card ${data.cardId}`);
-    data.rulings.forEach((_, i) => {
+    data.rulings.forEach((ruling, i) => {
       out.push({
         key: `${data.cardId}#${i + 1}`,
         cardId: data.cardId,
         n: i + 1,
         type: def.type,
+        ...(ruling.supersededBy === undefined
+          ? {}
+          : { supersededBy: ruling.supersededBy }),
       });
     });
   }
@@ -147,7 +170,7 @@ type Citations = {
 };
 
 function rulingCitations(rulings: Ruling[]): Citations {
-  const known = new Set(rulings.map((r) => r.key));
+  const known = new Map(rulings.map((r) => [r.key, r]));
   const names = cardNames(new Set(rulings.map((r) => r.cardId)));
   const tested = new Map<string, string[]>();
   const filed = new Map<string, string[]>();
@@ -177,8 +200,15 @@ function rulingCitations(rulings: Ruling[]): Citations {
       for (const c of cites) {
         for (const n of c[1]!.match(/\d+/g)!) {
           const key = `${card}#${n}`;
-          if (!known.has(key)) {
+          const ruling = known.get(key);
+          if (!ruling) {
             problems.push(`${where}: ${key} is not a ruling at the pin`);
+            continue;
+          }
+          if (ruling.supersededBy !== undefined) {
+            problems.push(
+              `${where}: ${key} was replaced by ruling ${ruling.supersededBy}: cite that one`,
+            );
             continue;
           }
           const into = isFiled ? filed : tested;
@@ -191,10 +221,12 @@ function rulingCitations(rulings: Ruling[]): Citations {
 }
 
 function computeCoverage(
-  rulings: Ruling[],
+  all: Ruling[],
   cites: Citations,
   unreachable: Set<string>,
+  openParts: Record<string, string>,
 ): Coverage {
+  const rulings = all.filter((r) => r.supersededBy === undefined);
   const byRuling: Record<string, string[]> = {};
   for (const r of rulings) {
     byRuling[r.key] = [
@@ -203,6 +235,9 @@ function computeCoverage(
     ];
   }
   const isTested = (r: Ruling) => cites.tested.has(r.key);
+  const isPartly = (r: Ruling) =>
+    isTested(r) && (cites.filed.has(r.key) || r.key in openParts);
+  const isFully = (r: Ruling) => isTested(r) && !isPartly(r);
   const isFiled = (r: Ruling) => !isTested(r) && cites.filed.has(r.key);
   const isUncited = (r: Ruling) =>
     byRuling[r.key]!.length === 0 && !unreachable.has(r.key);
@@ -215,7 +250,9 @@ function computeCoverage(
     totals: {
       rulings: rulings.length,
       cards: new Set(rulings.map((r) => r.cardId)).size,
-      tested: rulings.filter(isTested).length,
+      superseded: all.length - rulings.length,
+      fullyTested: rulings.filter(isFully).length,
+      partlyTested: rulings.filter(isPartly).length,
       filed: rulings.filter(isFiled).length,
       unreachable: rulings.filter((r) => unreachable.has(r.key)).length,
       uncited: rulings.filter(isUncited).length,
@@ -226,31 +263,45 @@ function computeCoverage(
         return {
           type,
           rulings: mine.length,
-          tested: mine.filter(isTested).length,
+          fullyTested: mine.filter(isFully).length,
+          partlyTested: mine.filter(isPartly).length,
           filed: mine.filter(isFiled).length,
           uncited: mine.filter(isUncited).length,
         };
       })
       .sort((a, b) => b.rulings - a.rulings || a.type.localeCompare(b.type)),
     rulings: byRuling,
+    partlyTested: rulings.filter(isPartly).map((r) => r.key),
     filed: rulings.filter(isFiled).map((r) => r.key),
   };
 }
 
 describe("Official rulings as tests (CR audit 1.14)", () => {
-  const rulings = loadRulings();
-  const cites = rulingCitations(rulings);
+  const all = loadRulings();
+  const rulings = all.filter((r) => r.supersededBy === undefined);
+  const cites = rulingCitations(all);
   const baseline = JSON.parse(readFileSync(BASELINE_PATH, "utf8")) as Baseline;
   const unreachable = new Set(Object.keys(baseline.unreachable));
-  const coverage = computeCoverage(rulings, cites, unreachable);
+  const coverage = computeCoverage(all, cites, unreachable, baseline.openParts);
 
   it("finds every ruling at the cards pin", () => {
-    expect(rulings.length).toBe(886);
-    expect(new Set(rulings.map((r) => r.cardId)).size).toBe(653);
+    expect(all.length).toBe(1661);
+    expect(new Set(all.map((r) => r.cardId)).size).toBe(893);
+    expect(all.length - rulings.length, "superseded").toBe(200);
     expect(baseline.cardsTag).toBe(CARDS_TAG);
   });
 
-  it("every ruling citation names a card with rulings, a ruling at the pin, and for a filed ruling its CR rule", () => {
+  it("a superseded ruling names a later ruling of the same card that is not itself superseded", () => {
+    const byKey = new Map(all.map((r) => [r.key, r]));
+    const wrong = all.filter((r) => {
+      if (r.supersededBy === undefined) return false;
+      const by = byKey.get(`${r.cardId}#${r.supersededBy}`);
+      return !by || by.n <= r.n || by.supersededBy !== undefined;
+    });
+    expect(wrong.map((r) => r.key)).toEqual([]);
+  });
+
+  it("every ruling citation names a card with rulings, a ruling at the pin that is not superseded, and for a filed ruling its CR rule", () => {
     expect(cites.problems).toEqual([]);
   });
 
@@ -266,10 +317,17 @@ describe("Official rulings as tests (CR audit 1.14)", () => {
     ).toEqual([]);
     expect(
       listed.filter((k) => !uncited.includes(k)),
-      "ruling(s) now cited, or not at the pin: remove from " +
+      "ruling(s) now cited, superseded, or not at the pin: remove from " +
         "tests/baselines/rulings.json",
     ).toEqual([]);
     expect(new Set(listed).size, "a ruling listed twice").toBe(listed.length);
+  });
+
+  it("every open part in the baseline belongs to a ruling a passing test cites", () => {
+    for (const [k, part] of Object.entries(baseline.openParts)) {
+      expect(cites.tested.has(k), k).toBe(true);
+      expect(part.length, k).toBeGreaterThan(10);
+    }
   });
 
   it("the baseline lists uncited rulings under their card type, and unreachable ones with a dated reason", () => {

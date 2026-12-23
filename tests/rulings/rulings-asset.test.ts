@@ -43,7 +43,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 function giveRunnerCards(s: GameState, n: number): void {
@@ -162,7 +162,7 @@ describe("Spin Doctor", () => {
     expect(s.rngState).not.toBe(rng);
   });
 
-  it("Spin Doctor: with Archives empty the Corp may still use it, to shuffle R&D (ruling 2)", () => {
+  it("Spin Doctor: with Archives empty the Corp may still use it, to shuffle R&D (ruling 6)", () => {
     let s = corpTurn(fresh(), 5);
     installRoot(s, "spin-doctor", "sd-1");
     expect(s.corp.discardPile).toEqual([]);

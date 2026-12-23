@@ -422,7 +422,7 @@
     {
       "date": "2026-12-22",
       "engine": "v1.148.60",
-      "cards": "v1.148.9",
+      "cards": "v1.148.10",
       "counts": {
         "knownPrimitiveKinds": 1418,
         "oneCardKinds": 729,

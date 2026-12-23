@@ -47,7 +47,7 @@ beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
   assertPinnedTag("v26.03");
-  assertCardsPinnedTag("v1.148.9");
+  assertCardsPinnedTag("v1.148.10");
 });
 
 /** Take one listed action exactly, with no passing around it. */
@@ -182,7 +182,7 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
     expect(listed(s, breakSub("aghora-1", 0))).toBe(true);
   });
 
-  it("Aghora: Rototurret, printed rez cost 4, rezzed for 5 under Reina Roja, still cannot have its subroutines broken by Aghora (ruling 1)", () => {
+  it("Aghora: Rototurret, printed rez cost 4, rezzed for 5 under Reina Roja, still cannot have its subroutines broken by Aghora (ruling 3)", () => {
     let s = newGame({
       hq: ["rototurret"],
       grip: ["aghora"],
@@ -202,7 +202,7 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
     expect(listed(s, breakSub("aghora-1"))).toBe(false);
   });
 
-  it("Aghora: its swap can bring in another copy of Aghora from the grip (ruling 1; follow-up)", () => {
+  it("Aghora: its swap can bring in another copy of Aghora from the grip (ruling 2)", () => {
     let s = newGame({ hq: ["ice-wall"], grip: ["aghora", "aghora"] });
     s = corpInstall(s, "ice-wall-1", { ice: "hq" });
     s = endTurn(s);
@@ -372,7 +372,7 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
 
   // --- Bishop -----------------------------------------------------------
 
-  it("Bishop: hosted on ice protecting a central server it moves only to ice protecting a remote server, and from there only to ice protecting a central server (ruling 1)", () => {
+  it("Bishop: hosted on ice protecting a central server it moves only to ice protecting a remote server, and from there only to ice protecting a central server (ruling 3)", () => {
     let s = newGame({
       hq: ["ice-wall", "ice-wall", "ice-wall"],
       grip: ["bishop"],
@@ -398,7 +398,7 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
     );
   });
 
-  it("Bishop: hosted on a non-ice card (Djinn), it can move to ice protecting any server (ruling 2)", () => {
+  it("Bishop: hosted on a non-ice card (Djinn), it can move to ice protecting any server (ruling 3)", () => {
     let s = newGame({
       hq: ["ice-wall", "ice-wall", "ice-wall"],
       grip: ["djinn", "bishop"],
@@ -549,7 +549,7 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
   // The netrunnerdb.com page today gives this ruling with Leech and Devil
   // Charm as its examples (our data has Datasucker and Null: Whistleblower);
   // these tests follow the page.
-  it("Chisel: Leech used in the encounter's paid ability window comes after Chisel's check, so Enigma brought to 0 strength is not trashed (ruling 1; revised, CR 6.9.3b)", () => {
+  it("Chisel: Leech used in the encounter's paid ability window comes after Chisel's check, so Enigma brought to 0 strength is not trashed (ruling 4; CR 6.9.3b)", () => {
     let s = newGame({ hq: ["enigma"], grip: ["leech", "chisel"] });
     s = corpInstall(s, "enigma-1", { ice: "hq" });
     s = endTurn(s);
@@ -573,7 +573,7 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
     expect(s.cards["enigma-1"]?.zone).toBe("server:hq:ice");
   });
 
-  it.skip("Chisel: with Devil Charm's −6 resolved first, Chisel sees Enigma below 0 strength and trashes it (ruling 1; revised; filed, area 11, CR 9.2.8d: Devil Charm loss does not trigger Chisel)", () => {
+  it.skip("Chisel: with Devil Charm's −6 resolved first, Chisel sees Enigma below 0 strength and trashes it (ruling 4; filed, area 11, CR 9.2.8d: Devil Charm loss does not trigger Chisel)", () => {
     let s = newGame({ hq: ["enigma"], grip: ["chisel", "devil-charm"] });
     s = corpInstall(s, "enigma-1", { ice: "hq" });
     s = endTurn(s);
@@ -598,7 +598,7 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
 
   // Scaled: Chisel's 3 counters from Contaminate plus the −1 of Ice Carver
   // and of The Tungsten Tailor bring Seraph (5) to 0, as 5 counters would.
-  it.skip("Chisel: on the Runner's turn, Chisel trashes Seraph at 0 strength before Seraph's own encounter ability resolves, so the Runner pays nothing (ruling 1; follow-up; filed, area 11, CR 9.2.8b: Seraph encounter ability still resolves first)", () => {
+  it.skip("Chisel: on the Runner's turn, Chisel trashes Seraph at 0 strength before Seraph's own encounter ability resolves, so the Runner pays nothing (ruling 4; follow-up; filed, area 11, CR 9.2.8b: Seraph encounter ability still resolves first)", () => {
     let s = newGame({
       hq: ["seraph"],
       grip: ["chisel", "contaminate", "ice-carver", "the-tungsten-tailor"],
@@ -647,7 +647,7 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
   });
 
   // The page today names The Tungsten Tailor (our data: Ice Carver).
-  it("Chisel: The Tungsten Tailor's −1 already applies as the encounter begins, so Chisel sees Ice Wall at 0 strength and trashes it (ruling 2; revised)", () => {
+  it("Chisel: The Tungsten Tailor's −1 already applies as the encounter begins, so Chisel sees Ice Wall at 0 strength and trashes it (ruling 3)", () => {
     let s = newGame({
       hq: ["ice-wall"],
       grip: ["chisel", "the-tungsten-tailor"],
@@ -714,7 +714,7 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
 
   // --- Copycat ----------------------------------------------------------
 
-  it("Copycat: ice bypassed with Inside Job is also passed, so Copycat triggers and the run continues from the copy on R&D (ruling 1)", () => {
+  it("Copycat: ice bypassed with Inside Job is also passed, so Copycat triggers and the run continues from the copy on R&D (ruling 2)", () => {
     let s = newGame({
       hq: ["ice-wall", "ice-wall"],
       grip: ["copycat", "inside-job"],
@@ -839,7 +839,7 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
 
   // --- Dhegdheer --------------------------------------------------------
 
-  it("Dhegdheer: a program installed onto it costs 1 credit less (ruling 1)", () => {
+  it("Dhegdheer: a program installed onto it costs 1 credit less (ruling 2)", () => {
     let s = newGame({ grip: ["dhegdheer", "aumakua"] });
     s = endTurn(s);
     s = runnerInstall(s, "dhegdheer-1");
@@ -925,7 +925,7 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
 
   // --- Djinn ------------------------------------------------------------
 
-  it("Djinn: installing Djinn does not move an already installed program onto it, and no action can later (ruling 1)", () => {
+  it("Djinn: installing Djinn does not move an already installed program onto it, and no action can later (ruling 3)", () => {
     let s = newGame({ grip: ["djinn", "exer"] });
     s = endTurn(s);
     s.runner.credits = 10; // install costs
@@ -945,7 +945,7 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
     ).toBe(false);
   });
 
-  it("Djinn: installing a non-icebreaker program, the Runner may install it in the rig or onto Djinn (ruling 2)", () => {
+  it("Djinn: installing a non-icebreaker program, the Runner may install it in the rig or onto Djinn (ruling 3)", () => {
     let s = newGame({ grip: ["djinn", "datasucker"] });
     s = endTurn(s);
     s.runner.credits = 10; // install costs
@@ -970,7 +970,7 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
 
   // --- Eater ------------------------------------------------------------
 
-  it("Eater: after Eater breaks on the Archives run, the cards in Archives are turned faceup but none is accessed (ruling 1)", () => {
+  it("Eater: after Eater breaks on the Archives run, the cards in Archives are turned faceup but none is accessed (ruling 2)", () => {
     let s = newGame({
       hq: [
         "ice-wall",
@@ -1028,7 +1028,7 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
     expect(endlessHungerRun("ice-wall").length).toBe(1);
   });
 
-  it.skip("Endless Hunger: it cannot break Pop-up Window's subroutine, which only includes the words end the run, so the run ends (ruling 1; filed, area 11, CR 1.2.1: it breaks a subroutine it cannot break)", () => {
+  it.skip("Endless Hunger: it cannot break Pop-up Window's subroutine, which only includes the words end the run, so the run ends (ruling 2; filed, area 11, CR 1.2.1: it breaks a subroutine it cannot break)", () => {
     expect(endlessHungerRun("pop-up-window")).toEqual([]);
   });
 
@@ -1347,13 +1347,13 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
     return choose(s, "keyhole-trash:pad-campaign-1");
   }
 
-  it.skip("Keyhole: the card it trashes goes to Archives faceup (ruling 1; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)", () => {
+  it.skip("Keyhole: the card it trashes goes to Archives faceup (ruling 3; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)", () => {
     const s = keyholeRun(false);
     expect(s.cards["pad-campaign-1"]?.zone).toBe("corp:archives");
     expect(s.cards["pad-campaign-1"]?.faceup).toBe(true);
   });
 
-  it.skip("Keyhole: trashed by Grim during its own run, its replacement still happens and a card from R&D is trashed (ruling 2; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)", () => {
+  it.skip("Keyhole: trashed by Grim during its own run, its replacement still happens and a card from R&D is trashed (ruling 3; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)", () => {
     const s = keyholeRun(true);
     expect(s.cards["keyhole-1"]?.zone).toBe("runner:heap");
     expect(s.cards["pad-campaign-1"]?.zone).toBe("corp:archives");
@@ -1361,7 +1361,7 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
 
   // --- Knight -----------------------------------------------------------
 
-  it("Knight: hosted on the outermost ice of HQ it cannot move to the ice next to it, but can move to other ice, including on R&D (ruling 1)", () => {
+  it("Knight: hosted on the outermost ice of HQ it cannot move to the ice next to it, but can move to other ice, including on R&D (ruling 3)", () => {
     let s = newGame({
       hq: ["ice-wall", "ice-wall", "ice-wall", "ice-wall"],
       grip: ["knight"],
@@ -1383,7 +1383,7 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
     expect(choiceIds(s)).toContain("host:ice-wall-4");
   });
 
-  it("Knight: hosted on a non-ice card (Dhegdheer), it can move to any ice (ruling 2)", () => {
+  it("Knight: hosted on a non-ice card (Dhegdheer), it can move to any ice (ruling 3)", () => {
     let s = newGame({
       hq: ["ice-wall", "ice-wall"],
       grip: ["knight", "dhegdheer"],
