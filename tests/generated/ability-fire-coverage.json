@@ -618,7 +618,7 @@
     "city-works-project#2": 1,
     "clan-vengeance#1": 1,
     "climactic-showdown#1": 9,
-    "clone-chip#0": 15,
+    "clone-chip#0": 14,
     "clone-retirement#1": 4,
     "clone-suffrage-movement#0": 8,
     "clones-are-not-people#2": 1,
@@ -780,7 +780,7 @@
     "emergent-creativity#1": 15,
     "eminent-domain#0": 7,
     "eminent-domain#1": 11,
-    "emp-device#0": 7,
+    "emp-device#0": 8,
     "emptied-mind#1": 1,
     "en-passant#1": 4,
     "encore#2": 1,
@@ -992,12 +992,12 @@
     "hoshiko-shiro-untold-protagonist#3": 3,
     "hostage#1": 7,
     "hostile-infrastructure#1": 30,
-    "hostile-takeover#0": 134,
+    "hostile-takeover#0": 133,
     "houdini#2": 2,
     "hourglass#0": 5,
     "hourglass#1": 5,
     "hourglass#2": 5,
-    "howler#0": 9,
+    "howler#0": 10,
     "hudson-1-0#1": 10,
     "hudson-1-0#2": 10,
     "human-first#1": 1,
@@ -1268,7 +1268,7 @@
     "mganga#0": 1,
     "midnight-3-arcology#0": 4,
     "midori#2": 15,
-    "mind-game#0": 10,
+    "mind-game#0": 9,
     "minds-eye#3": 2,
     "mindscaping#0": 2,
     "minelayer#0": 2,
@@ -1287,7 +1287,7 @@
     "moshing#1": 2,
     "mother-goddess#2": 1,
     "mr-hendrik#0": 4,
-    "mti-mwekundu-life-improved#1": 10,
+    "mti-mwekundu-life-improved#1": 9,
     "muertos-gang-member#0": 5,
     "muertos-gang-member#1": 3,
     "mumbad-city-hall#0": 5,
@@ -1412,9 +1412,9 @@
     "peregrine#1": 1,
     "perfect-recall#2": 2,
     "persephone#1": 4,
-    "personal-workshop#1": 18,
-    "personal-workshop#2": 9,
-    "personal-workshop#3": 9,
+    "personal-workshop#1": 19,
+    "personal-workshop#2": 10,
+    "personal-workshop#3": 10,
     "personalized-portal#0": 1,
     "petty-cash#1": 6,
     "petty-cash#2": 3,
@@ -1610,7 +1610,7 @@
     "seidr-laboratories-destiny-defined#0": 4,
     "self-destruct#1": 4,
     "self-growth-program#1": 1,
-    "self-modifying-code#0": 29,
+    "self-modifying-code#0": 27,
     "sell-out#1": 3,
     "sensei#0": 3,
     "sensie-actors-union#0": 2,
@@ -1698,7 +1698,7 @@
     "sub-boost#0": 6,
     "subcontract#1": 22,
     "subliminal-messaging#0": 2,
-    "success#2": 9,
+    "success#2": 7,
     "successful-demonstration#1": 1,
     "successful-field-test#0": 2,
     "sunset#0": 5,
@@ -1845,8 +1845,8 @@
     "unregistered-s-w-35#0": 6,
     "unsmiling-tsarevna#0": 1,
     "unsmiling-tsarevna#3": 1,
-    "upayoga#0": 1,
-    "upayoga#1": 2,
+    "upayoga#0": 2,
+    "upayoga#1": 3,
     "urban-art-vernissage#1": 7,
     "urtica-cipher#0": 10,
     "utopia-shard#3": 3,
@@ -1905,7 +1905,7 @@
     "working-prototype#2": 5,
     "world-tree#1": 10,
     "worlds-plaza#3": 13,
-    "wormhole#2": 5,
+    "wormhole#2": 4,
     "wotan#3": 2,
     "wyldside#1": 2,
     "wyrm#2": 1,
@@ -7285,7 +7285,7 @@
         "class": "paid",
         "name": "clone-chip-install",
         "area": "area 6",
-        "tests": 15,
+        "tests": 14,
         "sweeps": 5
       }
     ],
@@ -9343,7 +9343,7 @@
         "class": "paid",
         "name": "emp-device-limit-rez",
         "area": "area 7",
-        "tests": 7,
+        "tests": 8,
         "sweeps": 6
       }
     ],
@@ -12170,7 +12170,7 @@
         "ability": "hostile-takeover#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 134,
+        "tests": 133,
         "sweeps": 1
       }
     ],
@@ -12251,7 +12251,7 @@
         "class": "subroutine",
         "name": "howler-install",
         "area": "area 5",
-        "tests": 9,
+        "tests": 10,
         "sweeps": 4
       }
     ],
@@ -15358,7 +15358,7 @@
         "class": "subroutine",
         "name": "mind-game-psi",
         "area": "area 11",
-        "tests": 10,
+        "tests": 9,
         "sweeps": 4
       }
     ],
@@ -15606,7 +15606,7 @@
         "class": "conditional",
         "name": "Once per turn → When the Runner approaches a server, you may install 1 piece of ice from HQ in the innermost position protecting that server, ignoring all costs. The Runner moves to that ice and approaches it. If this is not the first time they have approached ice this run, they may jack out.",
         "area": "area 5",
-        "tests": 10,
+        "tests": 9,
         "sweeps": 1
       }
     ],
@@ -17276,7 +17276,7 @@
         "class": "paid",
         "name": "personal-workshop-host",
         "area": "area 1",
-        "tests": 18,
+        "tests": 19,
         "sweeps": 6
       },
       {
@@ -17284,14 +17284,14 @@
         "class": "paid",
         "name": "personal-workshop-remove",
         "area": "area 1",
-        "tests": 9,
+        "tests": 10,
         "sweeps": 7
       },
       {
         "ability": "personal-workshop#3",
         "class": "conditional",
         "area": "area 1",
-        "tests": 9,
+        "tests": 10,
         "sweeps": 7
       }
     ],
@@ -19629,7 +19629,7 @@
         "class": "paid",
         "name": "smc-search",
         "area": "area 13",
-        "tests": 29,
+        "tests": 27,
         "sweeps": 5
       }
     ],
@@ -20840,7 +20840,7 @@
         "ability": "success#2",
         "class": "play",
         "area": "area 12",
-        "tests": 9,
+        "tests": 7,
         "sweeps": 3
       }
     ],
@@ -22687,7 +22687,7 @@
         "class": "subroutine",
         "name": "upayoga-psi",
         "area": "area 11",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 3
       },
       {
@@ -22695,7 +22695,7 @@
         "class": "subroutine",
         "name": "upayoga-resolve-psi",
         "area": "area 11",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 2
       }
     ],
@@ -23633,7 +23633,7 @@
         "class": "subroutine",
         "name": "wormhole-resolve",
         "area": "area 11",
-        "tests": 5,
+        "tests": 4,
         "sweeps": 3
       }
     ],

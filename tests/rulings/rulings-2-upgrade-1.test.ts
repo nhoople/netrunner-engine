@@ -230,7 +230,7 @@ describe("Awakening Center", () => {
     expect(choiceIds(s).some((o) => o.includes("eli-1-0-1"))).toBe(true);
   });
 
-  it("Awakening Center: only one hosted ice is encountered in a run, even with two bioroids hosted (ruling 5)", () => {
+  it("Awakening Center: each time the Runner passes all of the ice, only one hosted ice is encountered, even with two bioroids hosted (ruling 5; outdated in that part, CR 6.9.4a: the limit is per pass, not per run)", () => {
     const built = awakeningServer([], ["eli-1-0-1", "eli-1-0-2"]);
     let s = built.s;
     // Credits are set so the Corp can pay for either rez; how it got them is
@@ -1845,7 +1845,7 @@ describe("Mumbad City Grid", () => {
     return { s, srv };
   }
 
-  it.skip("Mumbad City Grid: after the Runner uses Copycat to move to a Wall of Static on another server, the grid cannot swap the first one (ruling 1; filed, area 11, CR 9.2.8b: the grid can swap the ice after the move)", () => {
+  it.skip("Mumbad City Grid: after the Runner uses Copycat to move to a Wall of Static on another server, the grid can still swap the first one (ruling 1; outdated in that part, CR 9.6.11: a pending ability stays usable; filed, area 11, CR 9.2.8b: the Corp's grid is asked before the Runner's Copycat)", () => {
     const start = mumbadSetup("copycat", "wall-of-static");
     let s = start.s;
     const srv = start.srv;
@@ -1862,8 +1862,8 @@ describe("Mumbad City Grid", () => {
       s = choose(s, pick);
     }
     expect(s.runner.discardPile).toContain("copycat-1");
-    expect(choiceIds(s).some((o) => o.startsWith("mumbad-swap"))).toBe(false);
-    expect(s.servers[srv]!.ice).toEqual(ice);
+    s = choose(s, "mumbad-swap:ice-wall-1");
+    expect(s.servers[srv]!.ice).toEqual([...ice].reverse());
   });
 
   it("Mumbad City Grid: control, after the Runner passes the Wall of Static the grid may swap it (ruling 1)", () => {

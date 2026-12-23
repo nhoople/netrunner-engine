@@ -668,7 +668,7 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
 
   // --- Consume ----------------------------------------------------------
 
-  it.skip("Consume: with 1 counter on Consume and 1 on Hivemind, Consume gains 2 credits for each (4) and removes both counters (ruling 1; scaled from 2 and 2; filed, area 12, CR 1.2.1: it does not count the counters on Hivemind)", () => {
+  it.skip("Consume: with 1 counter on Consume and 1 on Hivemind, Consume gains 2 credits for each (4) and removes only its own counter (ruling 1; scaled from 2 and 2; outdated in that part, CR 1.9.4; filed, area 12, CR 1.2.1: it does not count the counters on Hivemind)", () => {
     let s = newGame({ hq: ["pad-campaign"], grip: ["consume", "hivemind"] });
     s = endTurn(s);
     s.runner.credits = 10; // install and trash costs
@@ -687,7 +687,6 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
     expectStateDelta(before, s, {
       "runner.credits": 4,
       "cards.consume-1.virusCounters": -1,
-      "cards.hivemind-1.virusCounters": -1,
     });
   });
 
