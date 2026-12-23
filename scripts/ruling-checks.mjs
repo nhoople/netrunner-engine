@@ -10,12 +10,15 @@
  * - `cr`: the CR version it was judged against.
  * - `checked`: the day we judged it. It is not NetrunnerDB's date.
  * - `verdict`: `holds` (the text and the CR give the same answer), `outdated`
- *   (they contradict it, in whole or in part) or `gap` (they leave the
- *   question open, and the ruling is the only source).
+ *   (they contradict it, in whole or in part, and we follow the CR), `gap`
+ *   (they leave the question open, and the ruling is the only source) or
+ *   `followed` (they contradict it, and we follow the ruling because
+ *   Nathaniel decided so for that ruling; no session chooses it).
  * - `rules`: the CR rules that decide it; empty when the printed text alone does.
  * - `hash`: the ruling's fingerprint, so that a later cards pin that changes
  *   the ruling shows here.
- * - `reason`: one sentence in our own words, on every outdated or gap entry.
+ * - `reason`: one sentence in our own words, on every entry but a `holds`. A `followed`
+ *   one names his decision and its date.
  *
  * The record never holds the ruling's text. tests/rulings/ruling-checks.test.ts
  * runs `recordProblems` on it.
@@ -27,7 +30,8 @@
  *     an earlier entry for the same ruling. Saves nothing when one is wrong.
  *   node scripts/ruling-checks.mjs changelog <version.yaml> ...
  *     For a new CR version: lists the checked rulings that rest on a rule its
- *     changelog names, every gap, and the names the pinned CR does not have.
+ *     changelog names, every gap and followed ruling, and the names the pinned
+ *     CR does not have.
  *     It adds to reading the changelog and does not replace it: a changelog
  *     entry can remove a rule without naming it.
  */
@@ -36,7 +40,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 export const RECORD_PATH = "tests/rulings/ruling-checks.json";
-const VERDICTS = ["holds", "outdated", "gap"];
+const VERDICTS = ["holds", "outdated", "gap", "followed"];
 const COMMENT =
   "Official rulings judged against the printed text and the CR. Written by scripts/ruling-checks.mjs, which describes the fields. No ruling text goes in here.";
 
@@ -203,9 +207,16 @@ function changelog(files) {
   console.log(`\nChecked rulings that rest on those rules: ${hits.length}`);
   for (const { key, verdict, rules } of hits)
     console.log(`- ${key} (${verdict}; CR ${rules.join(", ")})`);
-  const gaps = Object.entries(checks).filter(([, e]) => e.verdict === "gap");
-  console.log(`\nGaps the new version may have filled: ${gaps.length}`);
-  for (const [key, e] of gaps) console.log(`- ${key}: ${e.reason}`);
+  for (const [verdict, title] of [
+    ["gap", "Gaps the new version may have filled"],
+    ["followed", "Rulings followed against the CR, which it may have settled"],
+  ]) {
+    const open = Object.entries(checks).filter(
+      ([, e]) => e.verdict === verdict,
+    );
+    console.log(`\n${title}: ${open.length}`);
+    for (const [key, e] of open) console.log(`- ${key}: ${e.reason}`);
+  }
 }
 
 if (

@@ -53,6 +53,9 @@ describe("what the record refuses", () => {
   it("takes a complete entry", () => {
     expect(problems(good)).toEqual([]);
     expect(problems({ ...good, verdict: "gap", reason: "Why." })).toEqual([]);
+    expect(problems({ ...good, verdict: "followed", reason: "Why." })).toEqual(
+      [],
+    );
   });
 
   it.each([
@@ -71,6 +74,11 @@ describe("what the record refuses", () => {
     [
       "a gap with a blank reason",
       { ...good, verdict: "gap", reason: " " },
+      ruling,
+    ],
+    [
+      "a followed ruling without a reason",
+      { ...good, verdict: "followed" },
       ruling,
     ],
     ["a missing date", { ...good, checked: undefined }, ruling],
