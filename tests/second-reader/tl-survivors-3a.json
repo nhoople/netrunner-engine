@@ -874,6 +874,36 @@
         { "at": "third-install", "observe": "corp.hq", "equals": 0, "why": "All 3 other cards were installed." },
         { "at": "third-install", "observe": "corp.clicks", "equals": 2, "why": "One click, spent to play the operation; the installs are part of its effect." }
       ]
+    },
+    {
+      "id": "word-on-the-street-scored-state",
+      "confidence": "derived",
+      "rules": ["10.1.3", "1.17.1", "1.17.3f", "1.17.4", "1.21.1", "8.1.1", "8.1.4f", "1.8.3a", "1.14.2b", "1.16.10", "1.16.10c"],
+      "cards": ["Word on the Street", "Hostile Takeover", "Offworld Office"],
+      "position": "Word on the Street is installed faceup in the Runner's rig. It is the Corp's action phase with 3 clicks and 5 credits; the Corp's score area is empty and it has no bad publicity. Hostile Takeover (advancement requirement 2, 1 agenda point) is in HQ: three clicks install, advance and advance it, so no card effect is needed to score it the turn it is installed. Added by the reader to test the Runner-side ability: Offworld Office was installed in another remote on an earlier turn and has 4 advancement counters. The Runner has 5 credits, 2 cards in the grip, 5 in the stack and an empty heap.",
+      "steps": [
+        { "label": "install-and-advance", "do": "The Corp installs Hostile Takeover in the root of a new remote, then advances it twice (1 credit each). The paid ability window after the third action opens." },
+        { "label": "score-hostile-takeover", "do": "The Corp scores Hostile Takeover, paying Word on the Street's additional cost. Hostile Takeover's own ability resolves." },
+        { "label": "score-offworld-office", "do": "In the same window the Corp scores Offworld Office, the agenda it did not install this turn. Its own ability resolves and any reaction window closes." }
+      ],
+      "expect": [
+        { "at": "install-and-advance", "observe": "legal(score-hostile-takeover)", "equals": true, "why": "Hostile Takeover has 2 counters against a requirement of 2 (CR 1.17.3a). Word on the Street: 'As an additional cost to score an agenda the Corp installed this turn, they must add this resource to their score area'. The Corp can pay that cost, so it can score (CR 1.16.10)." },
+        { "at": "score-hostile-takeover", "observe": "zone(Word on the Street)", "equals": "corp-score", "why": "Printed: 'add this resource to their score area as an agenda worth -1 agenda points'. Paid as the additional cost, before Hostile Takeover is added to the score area (CR 1.16.10c)." },
+        { "at": "score-hostile-takeover", "observe": "installed(Word on the Street)", "equals": false, "why": "It left the play area for the Corp's score area; the Corp controls it there (CR 1.14.2b)." },
+        { "at": "score-hostile-takeover", "observe": "agendaPoints(Word on the Street)", "equals": -1, "why": "Key not in the README table: the agenda points the card itself adds to the score of the player whose score area it is in. Printed: 'an agenda worth -1 agenda points'; CR 10.1.3: the converted card 'gains only those properties specified in the effect converting it'." },
+        { "at": "score-hostile-takeover", "observe": "corp.score", "equals": 0, "why": "CR 1.17.1: 'The sum of all agenda points on agendas in a player's score area'. Hostile Takeover 1, Word on the Street -1." },
+        { "at": "score-hostile-takeover", "observe": "faceup(Word on the Street)", "equals": true, "why": "CR 1.17.4: 'Agendas are always added to the score area faceup, regardless of their previous faceup/facedown status.' The score area is a public zone whose cards are faceup or facedown (CR 1.21.1)." },
+        { "at": "score-hostile-takeover", "observe": "rezzed(Word on the Street)", "equals": false, "why": "CR 8.1.1: only an installed, faceup asset, upgrade or piece of ice is rezzed; 'Runner cards, faceup agendas, operations, events, and counters are neither rezzed nor unrezzed'. The card is a faceup agenda in a score area, not installed (and as a Runner card it never was rezzed, CR 8.1.4f)." },
+        { "at": "score-hostile-takeover", "observe": "corp.credits", "equals": 10, "why": "5 less 2 for the two advances, plus Hostile Takeover's 'gain 7[credit]'." },
+        { "at": "score-hostile-takeover", "observe": "corp.badPublicity", "equals": 1, "why": "Hostile Takeover: 'take 1 bad publicity'." },
+        { "at": "score-hostile-takeover", "observe": "runner.credits", "equals": 5, "why": "Word on the Street's second ability needs 'an agenda they did not install this turn'; Hostile Takeover was installed this turn. Word on the Street itself is 'not considered scored' (CR 1.17.3f)." },
+        { "at": "score-offworld-office", "observe": "zone(Word on the Street)", "equals": "corp-score", "why": "Its Runner-side ability can no longer be used. CR 10.1.3: 'the card loses all its previous properties and gains only those properties specified in the effect converting it', which are the -1 agenda points and 'You cannot forfeit this agenda.' The ruling on the card: it 'is converted into an agenda without any properties except the ones specified by the conversion process'. So 'When the Corp scores an agenda they did not install this turn, trash this resource, gain 4[credit], and draw 1 card' is gone, and the card is not trashed." },
+        { "at": "score-offworld-office", "observe": "runner.credits", "equals": 5, "why": "No 4 credits: the ability no longer exists (CR 10.1.3)." },
+        { "at": "score-offworld-office", "observe": "runner.grip", "equals": 2, "why": "No card drawn, for the same reason." },
+        { "at": "score-offworld-office", "observe": "runner.heap", "equals": 0, "why": "Word on the Street was not trashed." },
+        { "at": "score-offworld-office", "observe": "corp.score", "equals": 2, "why": "Hostile Takeover 1, Word on the Street -1, Offworld Office 2 (CR 1.17.1)." },
+        { "at": "score-offworld-office", "observe": "corp.credits", "equals": 17, "why": "10 plus Offworld Office's 'gain 7[credit]'." }
+      ]
     }
   ]
 }
