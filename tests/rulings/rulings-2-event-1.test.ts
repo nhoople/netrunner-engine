@@ -1366,7 +1366,7 @@ describe("Khusyuk", () => {
 // ---------------------------------------------------------------------------
 
 describe("Lean and Mean", () => {
-  it("Lean and Mean: with four programs at the start of the run, trashing one during the run gives no +2 strength (ruling 1; answered part)", () => {
+  it.skip("Lean and Mean: with four programs at the start of the run, trashing one during the run gives icebreakers the +2 strength (ruling 1; answered part; outdated; filed, area 10, CR 9.4.2: the program count is checked all run, not only at its start)", () => {
     let s = newGame({
       hq: ["wall-of-static"],
       grip: [
@@ -1407,9 +1407,9 @@ describe("Lean and Mean", () => {
     });
     s = pickPart(s, "nothing");
     expect(s.runner.discardPile).toContain("self-modifying-code-1");
-    // Marjanah (strength 1) cannot break Wall of Static (strength 3)
-    // without +2.
-    expect(canBreak(s)).toBe(false);
+    // 3 programs are left, so Marjanah (strength 1) gets the +2 and can
+    // break Wall of Static (strength 3).
+    expect(canBreak(s)).toBe(true);
   });
 
   it("Lean and Mean: with three programs at the start of the run, icebreakers have +2 strength (control; ruling 1)", () => {
@@ -1811,7 +1811,7 @@ describe("Khusyuk (follow-up)", () => {
 });
 
 describe("Lean and Mean (follow-up)", () => {
-  it("Lean and Mean: with three programs at the start of the run, a fourth installed by Clone Chip during the run does not remove the +2 strength (ruling 1; follow-up)", () => {
+  it.skip("Lean and Mean: with three programs at the start of the run, a fourth installed by Clone Chip during the run removes the +2 strength (ruling 1; follow-up; outdated; filed, area 10, CR 9.4.2: the program count is checked all run, not only at its start)", () => {
     let s = newGame({
       hq: ["wall-of-static"],
       grip: [
@@ -1866,12 +1866,12 @@ describe("Lean and Mean (follow-up)", () => {
     }
     if (s.pendingChoice) s = pickPart(s, "self-modifying-code-1");
     expect(s.runner.installed).toContain("self-modifying-code-1");
-    expect(canBreak(s)).toBe(true);
+    expect(canBreak(s)).toBe(false);
   });
 });
 
 describe("Marathon (follow-up)", () => {
-  it.skip("Marathon: a run moved to another remote and successful there still gives the click and returns Marathon, and the server moved to is the one barred (ruling 1; follow-up; filed, area 13, CR 4.1.2b: a card in both the grip and the play area)", () => {
+  it.skip("Marathon: a run moved to another remote and successful there still gives the click and returns Marathon, and the server first run on is the one barred (ruling 1; follow-up; outdated in the last part, CR 1.2.1: its text bars the server the run was made on; filed, area 13, CR 4.1.2b: a card in both the grip and the play area)", () => {
     let s = newGame({
       hq: ["sand-storm", "pad-campaign", "pad-campaign"],
       grip: ["marathon"],
@@ -1895,10 +1895,10 @@ describe("Marathon (follow-up)", () => {
     expect(s.runner.hand).toContain("marathon-1");
     s = runnerActionAfter(s);
     expect(has(s, (a) => a.type === "basic_run" && a.serverId === second)).toBe(
-      false,
+      true,
     );
     expect(has(s, (a) => a.type === "basic_run" && a.serverId === first)).toBe(
-      true,
+      false,
     );
   });
 });

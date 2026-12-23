@@ -6,8 +6,8 @@
     "cards": 893,
     "superseded": 200,
     "fullyTested": 506,
-    "partlyTested": 162,
-    "filed": 151,
+    "partlyTested": 157,
+    "filed": 156,
     "unreachable": 31,
     "uncited": 611
   },
@@ -23,33 +23,33 @@
     {
       "type": "resource",
       "rulings": 179,
-      "fullyTested": 64,
-      "partlyTested": 29,
+      "fullyTested": 65,
+      "partlyTested": 28,
       "filed": 22,
       "uncited": 61
     },
     {
       "type": "identity",
       "rulings": 175,
-      "fullyTested": 71,
+      "fullyTested": 70,
       "partlyTested": 12,
-      "filed": 16,
+      "filed": 17,
       "uncited": 75
     },
     {
       "type": "ice",
       "rulings": 171,
       "fullyTested": 64,
-      "partlyTested": 16,
-      "filed": 20,
+      "partlyTested": 14,
+      "filed": 22,
       "uncited": 70
     },
     {
       "type": "event",
       "rulings": 164,
       "fullyTested": 67,
-      "partlyTested": 22,
-      "filed": 14,
+      "partlyTested": 21,
+      "filed": 15,
       "uncited": 60
     },
     {
@@ -63,16 +63,16 @@
     {
       "type": "operation",
       "rulings": 126,
-      "fullyTested": 34,
-      "partlyTested": 21,
-      "filed": 23,
+      "fullyTested": 32,
+      "partlyTested": 22,
+      "filed": 24,
       "uncited": 46
     },
     {
       "type": "hardware",
       "rulings": 124,
-      "fullyTested": 38,
-      "partlyTested": 19,
+      "fullyTested": 39,
+      "partlyTested": 18,
       "filed": 12,
       "uncited": 51
     },
@@ -87,8 +87,8 @@
     {
       "type": "agenda",
       "rulings": 98,
-      "fullyTested": 29,
-      "partlyTested": 8,
+      "fullyTested": 30,
+      "partlyTested": 7,
       "filed": 9,
       "uncited": 50
     }
@@ -319,7 +319,7 @@
     "au-co-the-gold-standard-in-clones#2": [],
     "au-co-the-gold-standard-in-clones#3": [],
     "audacity#1": [
-      "rulings-2-operation-1.test.ts › Audacity: it counts itself toward the cards in HQ, so it needs itself and 2 other cards (ruling 1)"
+      "rulings-2-operation-1.test.ts › Audacity: its text asks for at least 2 other cards in HQ, so with only 1 other card it cannot be played (ruling 1; outdated in that part, CR 1.2.1: Audacity itself is not in the count)"
     ],
     "audrey-v2#1": [],
     "aumakua#1": [
@@ -341,7 +341,7 @@
     "awakening-center#5": [
       "rulings-2-upgrade-1.test.ts › Awakening Center: hosted ice rezzed by another card (Oversight AI) is not encountered, because only a rez by Awakening Center brings the encounter (ruling 5)",
       "rulings-2-upgrade-1.test.ts › Awakening Center: control, an unrezzed hosted bioroid is offered to be rezzed and encountered once the Runner passes the ice (ruling 5; CR 6.9.4a)",
-      "rulings-2-upgrade-1.test.ts › Awakening Center: only one hosted ice is encountered in a run, even with two bioroids hosted (ruling 5)",
+      "rulings-2-upgrade-1.test.ts › Awakening Center: each time the Runner passes all of the ice, only one hosted ice is encountered, even with two bioroids hosted (ruling 5; outdated in that part, CR 6.9.4a: the limit is per pass, not per run)",
       "rulings-2-upgrade-1.test.ts › Awakening Center: Tyr's Hand cannot stop a break on ice hosted on Awakening Center, which does not protect the server (ruling 5)",
       "rulings-2-upgrade-1.test.ts › Awakening Center: control, Tyr's Hand can stop a break on a bioroid that protects its server (ruling 5)"
     ],
@@ -430,7 +430,7 @@
     "bellona#1": [
       "rulings-2-agenda-1.test.ts › Bellona: control, GameNET gains the Corp 1 credit when Tollbooth makes the Runner pay 3 credits on a run (ruling 1)",
       "rulings-2-agenda-1.test.ts › Bellona: paying its 5 credits to steal it is spending caused by a Corp card ability, so GameNET gains the Corp 1 credit (ruling 1; filed, area 11, CR 1.16.10: GameNET gives the Corp no credit for the steal cost)",
-      "rulings-2-agenda-1.test.ts › Bellona: with 2 advancement counters and NAPD Cordon active, the Runner pays both costs at once, 13 credits, and GameNET gains the Corp 1 credit once (ruling 1; follow-up, CR 1.16.10b; filed, area 11, CR 1.16.2b: question: the engine gives GameNET no credit; the unverified 2020-04-23 ruling says 1, the second reader 2)"
+      "rulings-2-agenda-1.test.ts › Bellona: with 2 advancement counters and NAPD Cordon active, the Runner pays both costs at once, 13 credits, and GameNET gains the Corp 1 credit for each, 2 in all (ruling 1; follow-up, CR 1.16.10b; outdated in that part, CR 1.16.2b; filed, area 11, CR 1.16.10: GameNET gives the Corp no credit for the steal costs)"
     ],
     "ben-musashi#2": [
       "rulings-2-upgrade-1.test.ts › Ben Musashi: a Runner who steals must take the 2 net damage and cannot prevent it, since it is a cost (ruling 2; filed, area 11, CR 1.16.1a: a cost the player chose to pay can be prevented)"
@@ -443,7 +443,8 @@
       "rulings-2-operation-1.test.ts › Best Defense: a facedown Runner card has no install cost, so it cannot be trashed (ruling 1; CR 4.6.4d)"
     ],
     "best-defense#3": [
-      "rulings-2-operation-1.test.ts › Best Defense: it cannot trash a Corp card (ruling 3)"
+      "rulings-2-operation-1.test.ts › Best Defense: it cannot trash an installed asset, which has no install cost (ruling 3; answered part; CR 2.3.4)",
+      "rulings-2-operation-1.test.ts › Best Defense: it can trash ice, whose install cost is the number of other ice on its server (ruling 3; outdated in that part; filed, area 11, CR 2.3.4a, 3.4.6: only the Runner's cards are offered)"
     ],
     "beta-build#1": [],
     "beta-build#2": [],
@@ -751,7 +752,7 @@
     "consulting-visit#2": [],
     "consume#1": [
       "rulings-2-program-1.test.ts › Consume: when Apocalypse trashes a Corp card, Consume gets its virus counter before it is turned facedown, and keeps it facedown (ruling 1; follow-up)",
-      "rulings-2-program-1.test.ts › Consume: with 1 counter on Consume and 1 on Hivemind, Consume gains 2 credits for each (4) and removes both counters (ruling 1; scaled from 2 and 2; filed, area 12, CR 1.2.1: it does not count the counters on Hivemind)"
+      "rulings-2-program-1.test.ts › Consume: with 1 counter on Consume and 1 on Hivemind, Consume gains 2 credits for each (4) and removes only its own counter (ruling 1; scaled from 2 and 2; outdated in that part, CR 1.9.4; filed, area 12, CR 1.2.1: it does not count the counters on Hivemind)"
     ],
     "contaminate#1": [
       "rulings-2-event-1.test.ts › Contaminate: can be played when the only installed cards are virus programs and Hivemind with a virus counter (ruling 1; outdated, docs/cr-removed-rules.md: CR version 25.04 removed the rule it seems to rest on)"
@@ -876,9 +877,9 @@
       "rulings-2-operation-1.test.ts › Death and Taxes: it triggers when the Runner trashes one of their own installed cards (ruling 1)"
     ],
     "dedicated-neural-net#1": [
+      "rulings-2-agenda-1.test.ts › Dedicated Neural Net: after the Corp wins the psi game on a Legwork run, the Corp picks 1 card each time the Runner goes to access a card in HQ, 3 times (ruling 1; outdated in that part, CR 7.3.4b: not a set of 3 that the Runner orders)",
       "rulings-2-agenda-1.test.ts › Dedicated Neural Net: control, when the psi bids match, the Runner accesses HQ at random as usual (ruling 1)",
-      "rulings-2-agenda-1.test.ts › Dedicated Neural Net: has no effect on an Information Sifting run, the Runner accesses every card in the pile they chose (ruling 1; follow-up)",
-      "rulings-2-agenda-1.test.ts › Dedicated Neural Net: after the Corp wins the psi game on a Legwork run, the Corp picks a set of 3 cards and the Runner picks the order to access them in (ruling 1; filed, area 11, CR 1.2.1: no set of 3 cards is chosen)"
+      "rulings-2-agenda-1.test.ts › Dedicated Neural Net: has no effect on an Information Sifting run, the Runner accesses every card in the pile they chose (ruling 1; follow-up)"
     ],
     "dedicated-processor#1": [
       "rulings-2-hardware-1.test.ts › Dedicated Processor: on an icebreaker hosted on Baba Yaga, Baba Yaga gains its \"2 credits: +4 strength\" (ruling 1; filed, area 11, CR 1.2.1: a hosted icebreaker does not gain Baba Yaga's ability)"
@@ -1043,7 +1044,7 @@
     "eminent-domain#4": [],
     "emp-device#1": [
       "rulings-2-hardware-1.test.ts › EMP Device: ice the Corp rezzed earlier in the run does not count, so after it is used the Corp may still rez 1 piece of ice, but not a second (ruling 1)",
-      "rulings-2-hardware-1.test.ts › EMP Device: Howler rezzed after it installs a bioroid but cannot rez it, and Howler is not trashed when the run ends (ruling 1; follow-up; filed, area 11, CR 1.2.1: EMP Device lets Howler be rezzed and left in play after the run)"
+      "rulings-2-hardware-1.test.ts › EMP Device: Howler rezzed after it installs a bioroid but cannot rez it, and Howler is still trashed when the run ends (ruling 1; follow-up; outdated in that part, CR 1.2.1: its text now asks only that ice was installed)"
     ],
     "emptied-mind#1": [
       "rulings-2-resource-1.test.ts › Emptied Mind: control, with an empty grip as the turn begins the Runner gains a click (ruling 1)",
@@ -1204,8 +1205,8 @@
       "rulings-2-event-1.test.ts › Forged Activation Orders: the Corp cannot rez Akitaro Watanabe in response, so the ice costs its full rez cost (ruling 2)"
     ],
     "formicary#1": [
-      "rulings-2-ice-1.test.ts › Formicary: after Mti Mwekundu's ice is installed it cannot be used, but once the Runner passes that ice and approaches the server again it can (ruling 1; follow-up)",
-      "rulings-2-ice-1.test.ts › Formicary: after the Runner passes a first Formicary moved to the server, they approach the server again and the Corp can use a second one (ruling 1; answered part; filed, area 11, CR 1.2.1: a Formicary rezzed and moved at the approach to the server is never encountered, and the run goes on to success)"
+      "rulings-2-ice-1.test.ts › Formicary: after the Runner passes a first Formicary moved to the server, they approach the server again and the Corp can use a second one (ruling 1; answered part; filed, area 11, CR 1.2.1: a Formicary rezzed and moved at the approach to the server is never encountered, and the run goes on to success)",
+      "rulings-2-ice-1.test.ts › Formicary: after Mti Mwekundu's ice is installed it can still be used in the same window, and again once the Runner passes that ice and approaches the server (ruling 1; follow-up; outdated in the first part; filed, area 11, CR 9.2.8d, 9.2.8f: Formicary is a paid ability, and its window is gone after Mti Mwekundu)"
     ],
     "fractal-threat-matrix#2": [
       "rulings-2-upgrade-1.test.ts › Fractal Threat Matrix: when Troll's encounter ability ends the run, no subroutines were broken and nothing is trashed from the stack (ruling 2)",
@@ -1664,8 +1665,8 @@
       "rulings-2-identity-1.test.ts › Lat: with Safety First, both abilities meet their condition as the turn ends and the Runner chooses their order (ruling 1; follow-up; filed, area 11, CR 5.7.2d: simultaneous triggers are not ordered by the Runner)"
     ],
     "lean-and-mean#1": [
-      "rulings-2-event-1.test.ts › Lean and Mean: with four programs at the start of the run, trashing one during the run gives no +2 strength (ruling 1; answered part)",
-      "rulings-2-event-1.test.ts › Lean and Mean: with three programs at the start of the run, a fourth installed by Clone Chip during the run does not remove the +2 strength (ruling 1; follow-up)"
+      "rulings-2-event-1.test.ts › Lean and Mean: with four programs at the start of the run, trashing one during the run gives icebreakers the +2 strength (ruling 1; answered part; outdated; filed, area 10, CR 9.4.2: the program count is checked all run, not only at its start)",
+      "rulings-2-event-1.test.ts › Lean and Mean: with three programs at the start of the run, a fourth installed by Clone Chip during the run removes the +2 strength (ruling 1; follow-up; outdated; filed, area 10, CR 9.4.2: the program count is checked all run, not only at its start)"
     ],
     "leech#1": [
       "rulings-program.test.ts › Leech: unlike Datasucker it needs no rezzed ice, so it works on Archangel encountered from R&D (ruling 1; CR 9.1.8h, 8.1.1)",
@@ -1735,7 +1736,7 @@
       "rulings-2-resource-2.test.ts › Logic Bomb: it can be used with no clicks left, since losing them is its effect, not its cost (ruling 2)"
     ],
     "loki#1": [
-      "rulings-2-ice-1.test.ts › Loki: with no cards in the grip and at least 2 in the stack, the Runner can still shuffle the grip into the stack to keep the run going (ruling 1)"
+      "rulings-2-ice-1.test.ts › Loki: with no cards in the grip, the Runner can still shuffle the grip into the stack to keep the run going (ruling 1)"
     ],
     "loki#2": [
       "rulings-2-ice-1.test.ts › Loki: a gained Kitsune subroutine resolves, but its self-reference does not mean Kitsune, so Kitsune is not trashed when the breach ends (ruling 2; answered part; CR 10.1.5)",
@@ -1828,7 +1829,7 @@
     "manuel-lattes-de-moura#3": [],
     "marathon#1": [
       "rulings-2-event-1.test.ts › Marathon: after an unsuccessful Marathon run the Runner still cannot run that server again this turn (ruling 1; answered part)",
-      "rulings-2-event-1.test.ts › Marathon: a run moved to another remote and successful there still gives the click and returns Marathon, and the server moved to is the one barred (ruling 1; follow-up; filed, area 13, CR 4.1.2b: a card in both the grip and the play area)"
+      "rulings-2-event-1.test.ts › Marathon: a run moved to another remote and successful there still gives the click and returns Marathon, and the server first run on is the one barred (ruling 1; follow-up; outdated in the last part, CR 1.2.1: its text bars the server the run was made on; filed, area 13, CR 4.1.2b: a card in both the grip and the play area)"
     ],
     "marilyn-campaign#1": [
       "rulings-2-asset-1.test.ts › Marilyn Campaign: installed but unrezzed, the Corp cannot shuffle it into R&D when it is trashed (ruling 1; CR 9.3.7c)"
@@ -1937,7 +1938,7 @@
       "rulings-2-upgrade-1.test.ts › Midori: Amazon Industrial Zone can rez the ice Midori swaps in (ruling 6; filed, area 11, CR 1.2.1: Amazon Industrial Zone cannot rez the swapped ice)"
     ],
     "mind-game#2": [
-      "rulings-2-ice-1.test.ts › Mind Game: its subroutine resolved by Wormhole moves the Runner to a server other than Wormhole's, and Mind Game's own server is allowed (ruling 2)"
+      "rulings-2-ice-1.test.ts › Mind Game: its subroutine resolved by Wormhole moves the Runner to a server other than Mind Game's own, and Wormhole's server is allowed (ruling 2; outdated in that part; filed, area 11, CR 4.6.6j, 9.1.3a: the engine rules out Wormhole's server instead)"
     ],
     "mind-game#3": [
       "rulings-2-ice-1.test.ts › Mind Game: moved to a server with ice, the Runner may jack out before encountering that ice by adding an installed card to the bottom of the stack (ruling 3; answered part)"
@@ -2014,7 +2015,7 @@
     "mumbad-city-grid#1": [
       "rulings-2-upgrade-1.test.ts › Mumbad City Grid: control, after the Runner passes the Wall of Static the grid may swap it (ruling 1)",
       "rulings-2-upgrade-1.test.ts › Mumbad City Grid: a Paper Wall trashed when fully broken cannot be swapped (ruling 1; follow-up)",
-      "rulings-2-upgrade-1.test.ts › Mumbad City Grid: after the Runner uses Copycat to move to a Wall of Static on another server, the grid cannot swap the first one (ruling 1; filed, area 11, CR 9.2.8b: the grid can swap the ice after the move)"
+      "rulings-2-upgrade-1.test.ts › Mumbad City Grid: after the Runner uses Copycat to move to a Wall of Static on another server, the grid can still swap the first one (ruling 1; outdated in that part, CR 9.6.11: a pending ability stays usable; filed, area 11, CR 9.2.8b: the Corp's grid is asked before the Runner's Copycat)"
     ],
     "mumbad-city-hall#1": [],
     "mumbad-city-hall#2": [
@@ -2071,7 +2072,7 @@
       "rulings-2-agenda-1.test.ts › NAPD Contract: when the Runner does not pay to steal it from R&D, it is not revealed (ruling 3)"
     ],
     "napd-cordon#1": [
-      "rulings-2-operation-1.test.ts › NAPD Cordon: with Bellona, the Runner pays both additional costs at once, 13 credits, and GameNET gains 1 only once (ruling 1; filed, area 11, CR 1.16.2b: question: the engine gives GameNET no credit; the unverified 2020-04-23 ruling says 1, the second reader 2)"
+      "rulings-2-operation-1.test.ts › NAPD Cordon: with Bellona, the Runner pays both additional costs at once, 13 credits, and GameNET gains 1 for each, 2 in all (ruling 1; outdated in that part, CR 1.16.2b; filed, area 11, CR 1.16.10: GameNET gives the Corp no credit for the steal costs)"
     ],
     "nasir-meidan-cyber-explorer#2": [
       "rulings-2-identity-1.test.ts › Nasir Meidan: ice rezzed during the approach to it counts as just rezzed, so he loses his credits and gains its rez cost (ruling 2)"
@@ -2406,8 +2407,8 @@
     "personal-workshop#5": [
       "rulings-2-resource-2.test.ts › Personal Workshop: a card hosted by its first ability is not installed and is inactive, so a hosted Desperado gives no credit on a successful run (ruling 5)",
       "rulings-2-resource-2.test.ts › Personal Workshop: a program installed from it follows the normal install rules, so with no free memory the Runner must trash an installed program (ruling 5)",
-      "rulings-2-resource-2.test.ts › Personal Workshop: when it is uninstalled, its hosted cards are trashed and their counters removed (ruling 5)",
-      "rulings-2-resource-2.test.ts › Personal Workshop: a hosted Parasite whose last power counter is removed while no ice is rezzed is trashed instead of installed (ruling 5; filed, area 12, CR 1.2.1: a hosted Parasite at 0 counters is not trashed)"
+      "rulings-2-resource-2.test.ts › Personal Workshop: a hosted Parasite whose last power counter is removed while no ice is rezzed is not installed and stays hosted (ruling 5; outdated in that part, CR 8.5.14, 9.6.7d: nothing trashes it)",
+      "rulings-2-resource-2.test.ts › Personal Workshop: when it is uninstalled, its hosted cards are trashed and their counters removed (ruling 5)"
     ],
     "personality-profiles#2": [],
     "petty-cash#1": [],
@@ -2560,7 +2561,7 @@
     "raindrops-cut-stone#6": [],
     "raman-rai#1": [
       "rulings-2-asset-2.test.ts › Raman Rai: the revealed card swapped into Archives enters faceup, following the CR against the ruling (ruling 1; CR 8.8.4a)",
-      "rulings-2-asset-2.test.ts › Raman Rai: with Political Dealings, the Corp orders the two draw abilities, and whichever resolves first leaves the other nothing to act on (ruling 1; follow-up, CR 9.2.8d; filed, area 11, CR 9.2.8d: the Corp is not offered the order)"
+      "rulings-2-asset-2.test.ts › Raman Rai: with Political Dealings, the Corp orders the two draw abilities, and Political Dealings can still install the agenda Raman Rai drew (ruling 1; follow-up, CR 9.2.8d; outdated in that part, CR 8.4.3b; filed, area 11, CR 9.2.8d: the Corp is not offered the order)"
     ],
     "raman-rai#2": [],
     "ramujan-reliant-550-bmi#1": [
@@ -2642,6 +2643,7 @@
     ],
     "rip-deal#1": [
       "rulings-2-event-2.test.ts › Rip Deal: cards in the root of HQ are still accessed but do not add to the number of heap cards added to the grip (ruling 1)",
+      "rulings-2-event-2.test.ts › Rip Deal: with fewer cards in the heap than it adds, it cannot be used (ruling 1; follow-up; outdated in that part; filed, area 11, CR 1.16.11a, 1.16.1: a cost must be paid in full, but the engine adds what the heap has)",
       "rulings-2-event-2.test.ts › Rip Deal: Nerve Agent gets its counter for the successful run before the Runner decides on Rip Deal, so it counts toward the cards added (ruling 1; follow-up; filed, area 11, CR 1.2.1: blocked by the Nerve Agent and Medium row)"
     ],
     "rip-deal#2": [],
@@ -2999,7 +3001,7 @@
       "rulings-2-operation-2.test.ts › Success: with Jemison Astronautics, Jemison's placement resolves before Success advances (ruling 1; follow-up, CR 1.16.10c)"
     ],
     "success#2": [
-      "rulings-2-operation-2.test.ts › Success: with Weyland Consortium: Built to Last, only the first of its advancements gains 2 credits (ruling 2)"
+      "rulings-2-operation-2.test.ts › Success: with Weyland Consortium: Built to Last, each of its advancements gains 2 credits (ruling 2; outdated; filed, area 12, CR 9.6.6a, 9.6.4b: no checkpoint comes between them, but the engine pays once)"
     ],
     "sundew#1": [
       "rulings-2-asset-2.test.ts › Sundew: the Corp gains 2 credits as the Runner spends their first click on an action that does not run Sundew's server, before that action resolves (ruling 1)"
@@ -3311,7 +3313,7 @@
     "unleash#2": [],
     "upayoga#1": [
       "rulings-2-ice-2.test.ts › Upayoga: a Runner with only 1 credit who loses the psi game loses that credit (ruling 1)",
-      "rulings-2-ice-2.test.ts › Upayoga: a Runner with no credits in the pool who loses the psi game loses 2 credits from Ghost Runner, usable during the run (ruling 1; follow-up; filed, area 15, CR 1.2.1: Ghost Runner does not lose the credits)"
+      "rulings-2-ice-2.test.ts › Upayoga: a Runner with no credits in the pool who loses the psi game loses nothing, and Ghost Runner keeps its 3 hosted credits (ruling 1; follow-up; outdated, CR 1.10.3b, 1.10.4c)"
     ],
     "urban-art-vernissage#1": [],
     "urban-art-vernissage#2": [],
@@ -3440,7 +3442,7 @@
       "rulings-identity.test.ts › Weyland Consortium: Built to Last: Seamless Launch places advancement counters without advancing, so the Corp gains nothing (ruling 2)"
     ],
     "weyland-consortium-built-to-last#3": [
-      "rulings-identity.test.ts › Weyland Consortium: Built to Last: Success advances one at a time, so only the first advancement gains 2 credits (ruling 3)"
+      "rulings-identity.test.ts › Weyland Consortium: Built to Last: each of Success's advancements gains 2 credits (ruling 3; outdated; filed, area 12, CR 9.6.6a, 9.6.4b: no checkpoint comes between them, but the engine pays once)"
     ],
     "weyland-consortium-built-to-last#4": [
       "rulings-identity.test.ts › Weyland Consortium: Built to Last: advancing a card with no advancement counters gains 2 credits; advancing it again gains nothing (ruling 4)"
@@ -3526,6 +3528,7 @@
     "assimilator#3",
     "bellona#1",
     "berserker#1",
+    "best-defense#3",
     "black-level-clearance#1",
     "bloom#1",
     "boomerang#1",
@@ -3545,7 +3548,6 @@
     "councilman#1",
     "credit-crash#1",
     "cyberfeeder#1",
-    "dedicated-neural-net#1",
     "deuces-wild#1",
     "dinosaurus#3",
     "direct-access#1",
@@ -3554,14 +3556,12 @@
     "divide-and-conquer#1",
     "dj-fenris#1",
     "dummy-box#1",
-    "emp-device#1",
     "emptied-mind#1",
     "enforcing-loyalty#1",
     "engram-flush#1",
     "fencer-fueno#2",
     "film-critic#5",
     "flower-sermon#1",
-    "formicary#1",
     "friends-in-high-places#1",
     "fully-operational#1",
     "gachapon#1",
@@ -3590,7 +3590,6 @@
     "khusyuk#1",
     "la-costa-grid#1",
     "lat-ethical-freelancer#1",
-    "lean-and-mean#1",
     "leela-patel-trained-pragmatist#2",
     "levy-advanced-research-lab#1",
     "loki#1",
@@ -3617,7 +3616,6 @@
     "pad-tap#1",
     "paperclip#1",
     "parasite#4",
-    "personal-workshop#5",
     "political-graffiti#1",
     "political-operative#1",
     "predictive-planogram#1",
@@ -3668,7 +3666,6 @@
     "tori-hanzo#3",
     "toshiyuki-sakai#2",
     "tranquility-home-grid#1",
-    "upayoga#1",
     "violet-level-clearance#1",
     "wake-up-call#1",
     "wall-to-wall#1",
@@ -3737,6 +3734,7 @@
     "find-the-truth#1",
     "find-the-truth#2",
     "flame-out#1",
+    "formicary#1",
     "frantic-coding#1",
     "freedom-through-equality#1",
     "funhouse#1",
@@ -3753,6 +3751,7 @@
     "kasi-string#2",
     "keyhole#3",
     "kill-switch#1",
+    "lean-and-mean#1",
     "letheia-nisei#1",
     "liberated-chela#1",
     "longevity-serum#1",
@@ -3764,6 +3763,7 @@
     "maui#1",
     "medium#1",
     "megaprix-qualifier#3",
+    "mind-game#2",
     "mirror#3",
     "mlinzi#2",
     "mobius#1",
@@ -3811,6 +3811,7 @@
     "steelskin-scarring#4",
     "steve-cambridge-master-grifter#3",
     "stoneship-chart-room#2",
+    "success#2",
     "taurus#2",
     "the-class-act#2",
     "the-outfit-family-owned-and-operated#1",
@@ -3827,6 +3828,7 @@
     "warden-fatuma#1",
     "warroid-tracker#1",
     "weyland-consortium-builder-of-nations#1",
+    "weyland-consortium-built-to-last#3",
     "zahya-sadeghi-versatile-smuggler#1",
     "zer0#2"
   ]

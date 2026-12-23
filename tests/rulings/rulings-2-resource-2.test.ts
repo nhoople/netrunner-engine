@@ -606,13 +606,14 @@ describe("Personal Workshop", () => {
     expect(s.runner.discardPile).toContain("runner-program-1");
   });
 
-  it.skip("Personal Workshop: a hosted Parasite whose last power counter is removed while no ice is rezzed is trashed instead of installed (ruling 5; filed, area 12, CR 1.2.1: a hosted Parasite at 0 counters is not trashed)", () => {
+  it("Personal Workshop: a hosted Parasite whose last power counter is removed while no ice is rezzed is not installed and stays hosted (ruling 5; outdated in that part, CR 8.5.14, 9.6.7d: nothing trashes it)", () => {
     let s = workshop("parasite");
     expect(s.cards["parasite-1"]!.powerCounters).toBe(2);
     s = act(s, use("personal-workshop-1", "personal-workshop-remove"));
     s = act(s, use("personal-workshop-1", "personal-workshop-remove"));
     expect(s.runner.installed).not.toContain("parasite-1");
-    expect(s.runner.discardPile).toContain("parasite-1");
+    expect(s.runner.discardPile).not.toContain("parasite-1");
+    expect(s.cards["parasite-1"]!.hostId).toBe("personal-workshop-1");
   });
 
   it("Personal Workshop: when it is uninstalled, its hosted cards are trashed and their counters removed (ruling 5)", () => {

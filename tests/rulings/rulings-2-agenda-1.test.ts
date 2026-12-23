@@ -787,7 +787,7 @@ describe("Bellona", () => {
     expectStateDelta(before, s, { "runner.credits": -3, "corp.credits": -7 });
   });
 
-  it.skip("Bellona: with 2 advancement counters and NAPD Cordon active, the Runner pays both costs at once, 13 credits, and GameNET gains the Corp 1 credit once (ruling 1; follow-up, CR 1.16.10b; filed, area 11, CR 1.16.2b: question: the engine gives GameNET no credit; the unverified 2020-04-23 ruling says 1, the second reader 2)", () => {
+  it.skip("Bellona: with 2 advancement counters and NAPD Cordon active, the Runner pays both costs at once, 13 credits, and GameNET gains the Corp 1 credit for each, 2 in all (ruling 1; follow-up, CR 1.16.10b; outdated in that part, CR 1.16.2b; filed, area 11, CR 1.16.10: GameNET gives the Corp no credit for the steal costs)", () => {
     let s = game({
       hq: ["bellona", "napd-cordon"],
       corpIdentity: "gamenet-where-dreams-are-real",
@@ -806,7 +806,7 @@ describe("Bellona", () => {
       s = choose(s, optionIds(s)[0]!);
     }
     expect(s.runner.scoreArea).toContain("bellona-1");
-    expectStateDelta(before, s, { "runner.credits": -13, "corp.credits": 1 });
+    expectStateDelta(before, s, { "runner.credits": -13, "corp.credits": 2 });
   });
 });
 
@@ -1733,11 +1733,32 @@ describe("Dedicated Neural Net", () => {
     );
   }
 
-  it.skip("Dedicated Neural Net: after the Corp wins the psi game on a Legwork run, the Corp picks a set of 3 cards and the Runner picks the order to access them in (ruling 1; filed, area 11, CR 1.2.1: no set of 3 cards is chosen)", () => {
-    const s = toPsi("legwork", 1);
-    const offered = runnerAccessOptions(s);
-    expect(offered).not.toContain("hq:random-card");
-    expect(offered).toHaveLength(3);
+  it("Dedicated Neural Net: after the Corp wins the psi game on a Legwork run, the Corp picks 1 card each time the Runner goes to access a card in HQ, 3 times (ruling 1; outdated in that part, CR 7.3.4b: not a set of 3 that the Runner orders)", () => {
+    let s = toPsi("legwork", 1);
+    const picked: string[] = [];
+    for (const card of ["ice-wall-1", "enigma-1", "hostile-takeover-1"]) {
+      // The Runner still chooses to access a card in the Corp's hand...
+      expect(s.pendingChoice).toBeNull();
+      s = act(s, { type: "access_card", cardId: "hq:random-card" });
+      // ...and the Corp, not chance, picks which of those left it is.
+      expect(s.pendingChoice?.chooser).toBe("corp");
+      expect(optionIds(s).sort()).toEqual(
+        s.corp.hand
+          .filter((id) => !picked.includes(id))
+          .map((id) => `corp-hq-access:${id}`)
+          .sort(),
+      );
+      s = take(s, {
+        type: "choose_option",
+        optionId: `corp-hq-access:${card}`,
+      });
+      picked.push(card);
+      if (card !== "hostile-takeover-1") s = act(s, { type: "finish_access" });
+    }
+    s = act(s, { type: "steal_agenda", cardId: "hostile-takeover-1" });
+    expect(s.runner.scoreArea).toContain("hostile-takeover-1");
+    // Legwork allows 3 cards from HQ, so there is no 4th access.
+    expect(runnerAccessOptions(s)).toEqual([]);
   });
 
   it("Dedicated Neural Net: control, when the psi bids match, the Runner accesses HQ at random as usual (ruling 1)", () => {

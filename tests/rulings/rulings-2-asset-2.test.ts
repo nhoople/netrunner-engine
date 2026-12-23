@@ -243,7 +243,7 @@ describe("Raman Rai", () => {
     expect(runnerSees(s)).toContain("hostile-takeover-2");
   });
 
-  it.skip("Raman Rai: with Political Dealings, the Corp orders the two draw abilities, and whichever resolves first leaves the other nothing to act on (ruling 1; follow-up, CR 9.2.8d; filed, area 11, CR 9.2.8d: the Corp is not offered the order)", () => {
+  it.skip("Raman Rai: with Political Dealings, the Corp orders the two draw abilities, and Political Dealings can still install the agenda Raman Rai drew (ruling 1; follow-up, CR 9.2.8d; outdated in that part, CR 8.4.3b; filed, area 11, CR 9.2.8d: the Corp is not offered the order)", () => {
     // Political Dealings first: it installs the drawn agenda, which is no
     // longer drawn (CR 8.4.3a), so Raman Rai has nothing to swap.
     let p = ramanAndDealings();
@@ -259,8 +259,7 @@ describe("Raman Rai", () => {
 
     // Raman Rai first: the Corp may choose this order (CR 9.2.8d). The
     // drawn agenda goes to Archives and the one from Archives is drawn in
-    // its place (CR 8.4.3b); Political Dealings' agenda has left the draw
-    // (CR 8.4.3a), so it installs nothing.
+    // its place (CR 8.4.3b), so Political Dealings may install that one.
     let r = ramanAndDealings();
     r = resolveFirst(r, "raman-rai-1", "Raman Rai");
     expect(r.pendingChoice?.sourceId).toBe("raman-rai-1");
@@ -271,7 +270,7 @@ describe("Raman Rai", () => {
       x.pendingChoice?.sourceId === "political-dealings-1" &&
       x.pendingChoice.options.some((o) => /install/i.test(o.label));
     r = drive(r, atCorpAction);
-    expect(offersInstall(r)).toBe(false);
+    expect(offersInstall(r)).toBe(true);
     expect(r.corp.hand).toContain("hostile-takeover-1");
     expect(r.corp.discardPile).toContain("hostile-takeover-2");
   });

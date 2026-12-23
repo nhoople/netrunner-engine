@@ -103,7 +103,7 @@ describe("Weyland Consortium: Built to Last", () => {
     });
   });
 
-  it("Weyland Consortium: Built to Last: Success advances one at a time, so only the first advancement gains 2 credits (ruling 3)", () => {
+  it.skip("Weyland Consortium: Built to Last: each of Success's advancements gains 2 credits (ruling 3; outdated; filed, area 12, CR 9.6.6a, 9.6.4b: no checkpoint comes between them, but the engine pays once)", () => {
     let s = weyland();
     put(s, "priority-requisition", "pr-1", "corp:score");
     s.corp.scoreArea.push("pr-1");
@@ -118,9 +118,10 @@ describe("Weyland Consortium: Built to Last", () => {
         ids[0]!;
       s = must(s, { type: "choose_option", optionId: pick });
     }
-    // Priority Requisition's requirement is 5: five advancements, one gain.
+    // Priority Requisition's requirement is 5: five advancements of a card that had
+    // no counter at the checkpoint before them, 2 credits each.
     expectStateDelta(before, s, {
-      "corp.credits": 2,
+      "corp.credits": 10,
       "cards.ht-1.advancementCounters": 5,
     });
   });

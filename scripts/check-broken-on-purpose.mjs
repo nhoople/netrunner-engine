@@ -42,6 +42,7 @@ export const CHECK_TOOLS = [
   "tests/cr-examples/cr-example-coverage.test.ts",
   // Tool 1.14.
   "tests/rulings/rulings.test.ts",
+  "tests/rulings/ruling-checks.test.ts",
   // Tools 1.3 and 1.15: the playouts, their harness and the timing walk.
   "tests/playout/",
   // Tool 1.12 and the printed-text sweep record.

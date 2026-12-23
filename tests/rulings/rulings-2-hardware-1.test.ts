@@ -795,7 +795,7 @@ describe("EMP Device", () => {
     expect(walked.s.cards["ice-wall-1"]!.rezzed).toBeFalsy();
   });
 
-  it.skip("EMP Device: Howler rezzed after it installs a bioroid but cannot rez it, and Howler is not trashed when the run ends (ruling 1; follow-up; filed, area 11, CR 1.2.1: EMP Device lets Howler be rezzed and left in play after the run)", () => {
+  it("EMP Device: Howler rezzed after it installs a bioroid but cannot rez it, and Howler is still trashed when the run ends (ruling 1; follow-up; outdated in that part, CR 1.2.1: its text now asks only that ice was installed)", () => {
     let s = newGame({ hq: ["howler", "ansel-1-0"], grip: ["emp-device"] });
     s = corpInstall(s, "howler-1", { ice: "hq" });
     s = endTurn(s);
@@ -815,8 +815,7 @@ describe("EMP Device", () => {
     s = drive(s, (x) => !x.run && x.timingKey.startsWith("runner.action"));
     expect(s.cards["ansel-1-0-1"]!.zone).toBe("server:hq:ice");
     expect(s.cards["ansel-1-0-1"]!.rezzed).toBeFalsy();
-    expect(s.corp.discardPile).not.toContain("howler-1");
-    expect(s.cards["howler-1"]!.zone).toBe("server:hq:ice");
+    expect(s.corp.discardPile).toContain("howler-1");
   });
 });
 
