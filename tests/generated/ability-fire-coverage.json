@@ -8,7 +8,7 @@
     "abilities": 2303,
     "firedInPlayouts": 129,
     "neverFired": 2174,
-    "neverFiredNoTest": 730,
+    "neverFiredNoTest": 727,
     "neverRun": 72,
     "byArea": {
       "area 1": {
@@ -78,7 +78,7 @@
       },
       "area 15": {
         "neverFired": 436,
-        "noTest": 184,
+        "noTest": 181,
         "neverRun": 25
       },
       "fidelity": {
@@ -423,8 +423,8 @@
     "anvil#2": 2,
     "apex-invasive-predator#2": 203,
     "apocalypse#1": 30,
-    "archangel#2": 22,
-    "archangel#3": 12,
+    "archangel#2": 27,
+    "archangel#3": 17,
     "architect#1": 13,
     "architect#2": 11,
     "architect-deployment-test#0": 11,
@@ -525,7 +525,7 @@
     "bookmark#1": 2,
     "bookmark#2": 2,
     "boom#2": 3,
-    "boomerang#2": 7,
+    "boomerang#2": 13,
     "border-control#0": 4,
     "border-control#1": 5,
     "border-control#2": 4,
@@ -664,7 +664,7 @@
     "corroder#1": 57,
     "cortex-lock#0": 1,
     "cortez-chip#0": 7,
-    "counter-surveillance#0": 14,
+    "counter-surveillance#0": 16,
     "creative-commission#0": 5,
     "credit-kiting#1": 1,
     "crescentus#0": 1,
@@ -684,7 +684,7 @@
     "cyberdex-sandbox#2": 2,
     "cyberdex-trial#0": 5,
     "cyberdex-virus-suite#1": 6,
-    "cyberdex-virus-suite#2": 7,
+    "cyberdex-virus-suite#2": 10,
     "daeg-first-net-cat#1": 1,
     "daily-casts#2": 13,
     "daily-quest#1": 3,
@@ -728,7 +728,7 @@
     "district-99#1": 8,
     "diversion-of-funds#2": 3,
     "divert-power#0": 7,
-    "divested-trust#0": 6,
+    "divested-trust#0": 14,
     "divide-and-conquer#1": 14,
     "diviner#0": 15,
     "dj-fenris#2": 9,
@@ -746,8 +746,8 @@
     "dr-nuka-vrolyck#3": 1,
     "dr-vientiane-keeling#2": 1,
     "dr-vientiane-keeling#3": 1,
-    "drafter#0": 14,
-    "drafter#1": 19,
+    "drafter#0": 22,
+    "drafter#1": 27,
     "drago-ivanov#2": 2,
     "dreamnet#1": 1,
     "drive-by#1": 5,
@@ -803,6 +803,9 @@
     "envelopment#3": 9,
     "environmental-testing#0": 5,
     "equivocation#1": 3,
+    "errand-boy#0": 25,
+    "errand-boy#1": 25,
+    "errand-boy#2": 25,
     "eru-ayase-pessoa#1": 1,
     "esa-afontov-eco-insurrectionist#1": 16,
     "esca#1": 3,
@@ -832,8 +835,8 @@
     "ezam#1": 3,
     "ezam#2": 3,
     "faerie#2": 3,
-    "fairchild-1-0#1": 10,
-    "fairchild-1-0#2": 10,
+    "fairchild-1-0#1": 12,
+    "fairchild-1-0#2": 12,
     "fairchild-2-0#1": 3,
     "fairchild-2-0#2": 3,
     "fairchild-2-0#3": 2,
@@ -902,7 +905,7 @@
     "gamedragon-pro#2": 8,
     "gamenet-where-dreams-are-real#0": 6,
     "gang-sign#0": 11,
-    "ganked#1": 74,
+    "ganked#1": 109,
     "gaslight#0": 1,
     "gatekeeper#1": 3,
     "gatekeeper#2": 2,
@@ -937,7 +940,7 @@
     "guinea-pig#0": 4,
     "gyri-labyrinth#0": 2,
     "haas-bioroid-engineering-the-future#0": 27,
-    "haas-bioroid-precision-design#1": 198,
+    "haas-bioroid-precision-design#1": 206,
     "hades-fragment#2": 1,
     "hades-shard#3": 8,
     "hafrun#0": 2,
@@ -997,7 +1000,7 @@
     "hourglass#0": 5,
     "hourglass#1": 5,
     "hourglass#2": 5,
-    "howler#0": 10,
+    "howler#0": 12,
     "hudson-1-0#1": 10,
     "hudson-1-0#2": 10,
     "human-first#1": 1,
@@ -1014,7 +1017,7 @@
     "hyperbaric#1": 3,
     "iain-stirling-retired-spook#0": 2,
     "ibrahim-salem#3": 14,
-    "ice-wall#2": 222,
+    "ice-wall#2": 225,
     "ichi-1-0#0": 4,
     "ichi-1-0#1": 4,
     "ichi-1-0#2": 4,
@@ -1133,7 +1136,7 @@
     "leave-no-trace#1": 3,
     "leech#0": 2,
     "leech#1": 6,
-    "leela-patel-trained-pragmatist#1": 1,
+    "leela-patel-trained-pragmatist#1": 69,
     "leo-construction-labor-solutions#0": 5,
     "let-them-dream#1": 36,
     "lethe#0": 3,
@@ -1283,7 +1286,7 @@
     "mobius#1": 1,
     "modded#0": 2,
     "monolith#3": 1,
-    "moon-pool#0": 10,
+    "moon-pool#0": 15,
     "moshing#1": 2,
     "mother-goddess#2": 1,
     "mr-hendrik#0": 4,
@@ -1360,7 +1363,7 @@
     "nyusha-sable-sintashta-symphonic-prodigy#1": 5,
     "nyusha-sable-sintashta-symphonic-prodigy#2": 4,
     "o2-shortage#0": 2,
-    "ob-superheavy-logistics-extract-export-excel#0": 55,
+    "ob-superheavy-logistics-extract-export-excel#0": 57,
     "observe-and-destroy#1": 9,
     "oduduwa#1": 2,
     "off-the-books#0": 13,
@@ -1377,7 +1380,7 @@
     "oracle-thinktank#1": 1,
     "orca#2": 2,
     "order-of-sol#1": 6,
-    "otoroshi#0": 15,
+    "otoroshi#0": 17,
     "otto-campaign#0": 1,
     "oversight-ai#0": 6,
     "owl#0": 6,
@@ -1431,7 +1434,7 @@
     "plascrete-carapace#2": 6,
     "plutus#1": 2,
     "poetri-luxury-brands-all-the-rage#0": 8,
-    "poetri-luxury-brands-all-the-rage#1": 14,
+    "poetri-luxury-brands-all-the-rage#1": 78,
     "poison-vial#2": 1,
     "political-graffiti#3": 4,
     "political-operative#1": 16,
@@ -1665,8 +1668,8 @@
     "spec-work#1": 2,
     "special-order#0": 8,
     "special-report#0": 2,
-    "spin-doctor#1": 8,
-    "spin-doctor#2": 13,
+    "spin-doctor#1": 21,
+    "spin-doctor#2": 26,
     "spoilers#0": 2,
     "sports-hopper#1": 9,
     "spot-the-prey#0": 4,
@@ -1717,8 +1720,8 @@
     "syn-attack#1": 3,
     "synapse-global-faster-than-thought#0": 19,
     "synapse-global-faster-than-thought#1": 17,
-    "sync-bre#0": 3,
-    "sync-bre#1": 10,
+    "sync-bre#0": 58,
+    "sync-bre#1": 69,
     "sync-rerouting#2": 7,
     "synthetic-blood#1": 1,
     "takobi#1": 8,
@@ -4842,7 +4845,7 @@
         "class": "conditional",
         "name": "When the Runner accesses this ice anywhere except in Archives, you may pay 3[credit]. If you do, they encounter it.",
         "area": "area 15",
-        "tests": 22,
+        "tests": 27,
         "sweeps": 2
       },
       {
@@ -4850,7 +4853,7 @@
         "class": "subroutine",
         "name": "archangel-trace",
         "area": "area 11",
-        "tests": 12,
+        "tests": 17,
         "sweeps": 4
       }
     ],
@@ -6118,7 +6121,7 @@
         "class": "paid",
         "name": "boomerang-break",
         "area": "area 11",
-        "tests": 7,
+        "tests": 13,
         "sweeps": 3
       }
     ],
@@ -7775,7 +7778,7 @@
         "class": "paid",
         "name": "counter-surveillance-run",
         "area": "area 14",
-        "tests": 14,
+        "tests": 16,
         "sweeps": 6
       }
     ],
@@ -8054,7 +8057,7 @@
         "class": "paid",
         "name": "cvs-purge",
         "area": "area 12",
-        "tests": 7,
+        "tests": 10,
         "sweeps": 6
       }
     ],
@@ -8732,7 +8735,7 @@
         "ability": "divested-trust#0",
         "class": "conditional",
         "area": "area 11",
-        "tests": 6,
+        "tests": 14,
         "sweeps": 1
       }
     ],
@@ -8919,7 +8922,7 @@
         "class": "subroutine",
         "name": "drafter-archives",
         "area": "area 15",
-        "tests": 14,
+        "tests": 22,
         "sweeps": 3
       },
       {
@@ -8927,7 +8930,7 @@
         "class": "subroutine",
         "name": "drafter-install",
         "area": "area 5",
-        "tests": 19,
+        "tests": 27,
         "sweeps": 3
       }
     ],
@@ -9677,7 +9680,7 @@
         "class": "subroutine",
         "name": "errand-boy-1",
         "area": "area 15",
-        "tests": 0,
+        "tests": 25,
         "sweeps": 3
       },
       {
@@ -9685,7 +9688,7 @@
         "class": "subroutine",
         "name": "errand-boy-2",
         "area": "area 15",
-        "tests": 0,
+        "tests": 25,
         "sweeps": 3
       },
       {
@@ -9693,7 +9696,7 @@
         "class": "subroutine",
         "name": "errand-boy-3",
         "area": "area 15",
-        "tests": 0,
+        "tests": 25,
         "sweeps": 3
       }
     ],
@@ -10143,7 +10146,7 @@
         "class": "subroutine",
         "name": "fairchild-1-0-pay-or-trash-1",
         "area": "area 15",
-        "tests": 10,
+        "tests": 12,
         "sweeps": 4
       },
       {
@@ -10151,7 +10154,7 @@
         "class": "subroutine",
         "name": "fairchild-1-0-pay-or-trash-2",
         "area": "area 15",
-        "tests": 10,
+        "tests": 12,
         "sweeps": 4
       }
     ],
@@ -11451,7 +11454,7 @@
         "ability": "haas-bioroid-precision-design#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 198,
+        "tests": 206,
         "sweeps": 1
       }
     ],
@@ -12250,7 +12253,7 @@
         "class": "subroutine",
         "name": "howler-install",
         "area": "area 5",
-        "tests": 10,
+        "tests": 12,
         "sweeps": 4
       }
     ],
@@ -12481,7 +12484,7 @@
         "class": "subroutine",
         "name": "iw-etr",
         "area": "area 14",
-        "tests": 222,
+        "tests": 225,
         "sweeps": 3
       }
     ],
@@ -13825,7 +13828,7 @@
         "class": "conditional",
         "name": "Whenever an agenda is scored or stolen, add 1 unrezzed card to HQ.",
         "area": "area 11",
-        "tests": 1,
+        "tests": 69,
         "sweeps": 0
       }
     ],
@@ -15545,7 +15548,7 @@
         "class": "paid",
         "name": "moon-pool-resolve",
         "area": "area 11",
-        "tests": 10,
+        "tests": 15,
         "sweeps": 6
       }
     ],
@@ -16605,7 +16608,7 @@
         "ability": "ob-superheavy-logistics-extract-export-excel#0",
         "class": "conditional",
         "area": "area 13",
-        "tests": 55,
+        "tests": 57,
         "sweeps": 0
       }
     ],
@@ -16858,7 +16861,7 @@
         "class": "subroutine",
         "name": "otoroshi-place-access",
         "area": "area 12",
-        "tests": 15,
+        "tests": 17,
         "sweeps": 4
       }
     ],
@@ -17544,7 +17547,7 @@
         "class": "conditional",
         "name": "Whenever an agenda is stolen, you may install 1 non-agenda card from HQ.",
         "area": "area 5",
-        "tests": 14,
+        "tests": 78,
         "sweeps": 0
       }
     ],
@@ -21094,7 +21097,7 @@
         "class": "subroutine",
         "name": "sync-bre-tag",
         "area": "area 11",
-        "tests": 3,
+        "tests": 58,
         "sweeps": 3
       },
       {
@@ -21102,7 +21105,7 @@
         "class": "subroutine",
         "name": "sync-bre-access",
         "area": "area 11",
-        "tests": 10,
+        "tests": 69,
         "sweeps": 3
       }
     ],
