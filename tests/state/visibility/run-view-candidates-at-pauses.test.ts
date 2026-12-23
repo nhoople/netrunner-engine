@@ -13,6 +13,7 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
+  applyAction,
   assertCardsPinnedTag,
   assertPinnedTag,
   cardsDataPresent,
@@ -20,6 +21,7 @@ import {
   getPublicView,
   legalActions,
 } from "../../../src/index.js";
+import { HQ_RANDOM_CANDIDATE } from "../../../src/state/access/candidateZones.js";
 import type { GameState } from "../../../src/index.js";
 import { trashCard } from "../../../src/state/hostingAndTrash/trash.js";
 import {
@@ -77,7 +79,7 @@ const everySeat = (candidates: number, zones: string[]) =>
   SEATS.map(() => ({ candidates, zones }));
 
 describe("a breach of R&D stops for Mercury before its accesses are counted (CR 7.3.5b)", () => {
-  it("no seat is shown a candidate while the Runner decides whether to access 1 more; after that each is shown the deck's (CR 7.4.7a)", () => {
+  it("no seat is shown a candidate while the Runner decides whether to access 1 more; after that each is shown the deck's (CR 7.4.1c)", () => {
     let s = endTurn(
       newGame({
         rd: Array(6).fill("pad-campaign"),
@@ -164,7 +166,7 @@ describe("Counter Surveillance's accesses of R&D stop for an encounter Ganked! f
   });
 });
 
-describe("a breach of HQ with an upgrade in the root (CR 7.4.4)", () => {
+describe("a breach of HQ with an upgrade in the root (CR 7.3.4a, 7.4.1a)", () => {
   /** The Runner may choose the upgrade, or a random card of HQ. */
   function breachOfHq(): GameState {
     let s = newGame({ hq: ["simone-diego", "hedge-fund"] });
@@ -178,11 +180,34 @@ describe("a breach of HQ with an upgrade in the root (CR 7.4.4)", () => {
     expect(shown(s)).toEqual(everySeat(2, ["server:hq:root"]));
   });
 
-  it("when HQ empties during the access of the upgrade, the candidates shown do not change with it (CR 10.2.2b)", () => {
-    const s = must(breachOfHq(), { type: "access_card", cardId: UPGRADE });
+  it("when the last card of HQ the Runner has not seen leaves during the access of the upgrade, the candidates shown do not change: they would show that it was not the one seen (CR 10.2.2b)", () => {
+    let s = newGame({
+      hq: ["simone-diego", "hedge-fund", "ice-wall"],
+      grip: ["hq-interface"],
+    });
+    s = endTurn(corpInstall(s, UPGRADE, { root: "hq" }));
+    for (const id of s.corp.hand.filter((x) => !/^hedge|^ice-w/.test(x))) {
+      trashCard(s, id, { by: "corp" });
+    }
+    expect(s.corp.hand).toHaveLength(2);
+    s = runnerInstall(s, "hq-interface-1");
+    s = walk(act(s, { type: "basic_run", serverId: "hq" }), choosing);
+    const result = applyAction(s, {
+      type: "access_card",
+      cardId: HQ_RANDOM_CANDIDATE,
+    });
+    if (!result.ok) throw new Error(result.error);
+    const seen = result.accessedCardId!;
+    s = walk(result.state, choosing);
+    s = must(s, { type: "access_card", cardId: UPGRADE });
     const before = shown(s);
     expect(before.map((x) => x.candidates)).toEqual([1, 1, 1]);
-    for (const id of [...s.corp.hand]) trashCard(s, id, { by: "corp" });
+    trashCard(
+      s,
+      s.corp.hand.find((id) => id !== seen)!,
+      { by: "corp" },
+    );
+    expect(s.corp.hand).toEqual([seen]);
     expect(shown(s)).toEqual(before);
   });
 });

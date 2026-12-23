@@ -206,7 +206,7 @@ describe("cards that enter or leave under SYNC BRE (CR 7.4.5, 7.4.6d)", () => {
   });
 });
 
-describe("Heliamphora hosts a card instead of an access (CR 7.3.6)", () => {
+describe("Heliamphora hosts a card instead of an access (CR 7.4.3)", () => {
   it("under SYNC BRE that uses one of Archives' accesses: with 3 cards there, the Runner hosts 1 and accesses 1", () => {
     let s = newGame({ hq: ["hedge-fund"], grip: ["heliamphora"] });
     s = endTurn(s);
@@ -243,7 +243,7 @@ describe("the last candidate leaves the breached server during an access (CR 7.4
 });
 
 describe("the breach goes on while a candidate remains (CR 7.3.4)", () => {
-  it("the Runner may not finish a breach with a card left to access, and the refusal cites the rule", () => {
+  it("the Runner may not finish a breach with a card left to access, and the refusal cites the rule for a card in the root (CR 7.4.1a)", () => {
     let s = board("hq", { hq: ["hedge-fund"] });
     s = walk(act(s, { type: "basic_run", serverId: "hq" }), choosing);
     const result = applyAction(s, { type: "finish_breach" });
