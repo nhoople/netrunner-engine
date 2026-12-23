@@ -44,7 +44,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.9 | Counters and Tokens | area 12 |  | 10 | 25 | 10 |
 | 1.10 | Credits | area 15 |  | 37 | 67 | 25 |
 | 1.11 | Clicks | area 11 |  | 31 | 13 | 7 |
-| 1.12 | Objects | area 2 |  | 60 | 132 | 47 |
+| 1.12 | Objects | area 2 |  | 60 | 133 | 48 |
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 167 | 303 | 81 |
 | 1.14 | Ownership and Control | area 11 |  | 118 | 267 | 95 |
 | 1.15 | Targets | area 11 |  | 77 | 385 | 116 |
@@ -107,10 +107,10 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.7 | Success | area 14 |  | 72 | 103 | 36 |
 | 6.8 | Run Ends Phase | area 14 |  | 58 | 78 | 24 |
 | 6.9 | Steps of a Run | area 14 |  | 155 | 577 | 146 |
-| 7.1 | Accessing Cards | area 8 |  | 165 | 315 | 83 |
-| 7.2 | Steps of Accessing a Card | area 8 |  | 21 | 71 | 37 |
-| 7.3 | Breaching Servers | area 8 |  | 144 | 273 | 66 |
-| 7.4 | Determining Candidates | area 8 |  | 91 | 154 | 35 |
+| 7.1 | Accessing Cards | area 8 |  | 166 | 315 | 83 |
+| 7.2 | Steps of Accessing a Card | area 8 |  | 21 | 72 | 38 |
+| 7.3 | Breaching Servers | area 8 |  | 145 | 312 | 68 |
+| 7.4 | Determining Candidates | area 8 |  | 95 | 191 | 37 |
 | 7.5 | Steps of Breaching a Server | area 8 |  | 2 | 14 | 3 |
 | 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 277 | 579 | 124 |
 | 8.2 | Card Movements | reference | 8.2.2 → fidelity | 14 | 49 | 22 |
@@ -139,7 +139,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 10.5 | Tags | area 15 |  | 20 | 5 | 4 |
 | 10.6 | Bad Publicity | area 15 |  | 7 | 13 | 6 |
 | 10.7 | Link | area 15 |  | 0 | 6 | 2 |
-| 10.8 | Traces | area 11 |  | 42 | 121 | 34 |
+| 10.8 | Traces | area 11 |  | 42 | 127 | 36 |
 | 10.9 | Load and Empty | area 15 |  | 0 | 3 | 2 |
 | 10.10 | Charge | area 15 |  | 8 | 4 | 1 |
 | 10.11 | Mark | area 15 |  | 11 | 8 | 4 |
