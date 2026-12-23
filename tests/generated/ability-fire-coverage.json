@@ -8,8 +8,8 @@
     "abilities": 2303,
     "firedInPlayouts": 129,
     "neverFired": 2174,
-    "neverFiredNoTest": 731,
-    "neverRun": 73,
+    "neverFiredNoTest": 729,
+    "neverRun": 72,
     "byArea": {
       "area 1": {
         "neverFired": 283,
@@ -63,8 +63,8 @@
       },
       "area 12": {
         "neverFired": 189,
-        "noTest": 57,
-        "neverRun": 10
+        "noTest": 56,
+        "neverRun": 9
       },
       "area 13": {
         "neverFired": 153,
@@ -78,7 +78,7 @@
       },
       "area 15": {
         "neverFired": 436,
-        "noTest": 185,
+        "noTest": 184,
         "neverRun": 25
       },
       "fidelity": {
@@ -353,6 +353,8 @@
     "15-minutes#2": 1,
     "24-7-news-cycle#1": 13,
     "a-teia-ip-recovery#1": 10,
+    "aaron-marron#1": 1,
+    "aaron-marron#2": 1,
     "abagnale#1": 1,
     "abagnale#2": 2,
     "ablative-barrier#0": 1,
@@ -419,7 +421,7 @@
     "anvil#0": 7,
     "anvil#1": 2,
     "anvil#2": 2,
-    "apex-invasive-predator#2": 202,
+    "apex-invasive-predator#2": 203,
     "apocalypse#1": 30,
     "archangel#2": 22,
     "archangel#3": 12,
@@ -547,7 +549,7 @@
     "buffer-drive#1": 8,
     "buffer-drive#2": 1,
     "bug#1": 3,
-    "bug-out-bag#1": 5,
+    "bug-out-bag#1": 6,
     "build-script#0": 1,
     "builder#0": 2,
     "builder#1": 4,
@@ -579,7 +581,7 @@
     "capstone#1": 6,
     "captain-padma-isbister-intrepid-explorer#1": 3,
     "capybara#1": 5,
-    "career-fair#0": 1,
+    "career-fair#0": 2,
     "careful-planning#1": 8,
     "carpe-diem#0": 12,
     "casting-call#0": 11,
@@ -704,7 +706,7 @@
     "debbie-downtown-moreira#2": 1,
     "decoy#0": 21,
     "dedicated-processor#1": 8,
-    "dedicated-response-team#0": 10,
+    "dedicated-response-team#0": 11,
     "dedication-ceremony#0": 1,
     "deep-dive#1": 10,
     "defense-construct#1": 1,
@@ -935,7 +937,7 @@
     "guinea-pig#0": 4,
     "gyri-labyrinth#0": 2,
     "haas-bioroid-engineering-the-future#0": 27,
-    "haas-bioroid-precision-design#1": 196,
+    "haas-bioroid-precision-design#1": 198,
     "hades-fragment#2": 1,
     "hades-shard#3": 8,
     "hafrun#0": 2,
@@ -960,7 +962,7 @@
     "hayley-kaplan-universal-scholar#0": 2,
     "heartbeat#2": 2,
     "hearts-and-minds#0": 5,
-    "hedge-fund#0": 106,
+    "hedge-fund#0": 107,
     "helheim-servers#1": 4,
     "heliamphora#1": 1,
     "helium-3-deposit#0": 3,
@@ -980,7 +982,7 @@
     "hive#3": 1,
     "hive#4": 1,
     "hive#5": 1,
-    "hivemind#1": 8,
+    "hivemind#1": 9,
     "hokusai-grid#0": 6,
     "holmegaard#0": 11,
     "holmegaard#1": 10,
@@ -990,7 +992,7 @@
     "hoshiko-shiro-untold-protagonist#3": 3,
     "hostage#1": 7,
     "hostile-infrastructure#1": 30,
-    "hostile-takeover#0": 132,
+    "hostile-takeover#0": 134,
     "houdini#2": 2,
     "hourglass#0": 5,
     "hourglass#1": 5,
@@ -1068,7 +1070,7 @@
     "jinteki-biotech-life-imagined#3": 6,
     "john-masanori#1": 5,
     "john-masanori#2": 7,
-    "joshua-b#1": 6,
+    "joshua-b#1": 7,
     "jua#0": 9,
     "jua#1": 11,
     "juli-moreira-lee#3": 1,
@@ -1307,7 +1309,7 @@
     "n-pot#0": 1,
     "nanisivik-grid#0": 11,
     "nanoetching-matrix#1": 1,
-    "nasir-meidan-cyber-explorer#0": 10,
+    "nasir-meidan-cyber-explorer#0": 11,
     "nasx#1": 2,
     "nathaniel-gnat-hall-one-of-a-kind#1": 1,
     "nbn-controlling-the-message#0": 3,
@@ -1426,7 +1428,7 @@
     "pivot#1": 13,
     "plan-b#1": 11,
     "planned-assault#1": 12,
-    "plascrete-carapace#2": 5,
+    "plascrete-carapace#2": 6,
     "plutus#1": 2,
     "poetri-luxury-brands-all-the-rage#0": 8,
     "poetri-luxury-brands-all-the-rage#1": 14,
@@ -1435,7 +1437,7 @@
     "political-operative#1": 16,
     "pop-up-window#0": 9,
     "pop-up-window#1": 7,
-    "populist-rally#1": 1,
+    "populist-rally#1": 2,
     "power-grid-overload#1": 5,
     "power-nap#1": 1,
     "power-shutdown#1": 8,
@@ -1460,7 +1462,7 @@
     "project-ingatan#0": 7,
     "project-ingatan#1": 5,
     "project-junebug#1": 4,
-    "project-kusanagi#0": 1,
+    "project-kusanagi#0": 2,
     "project-kusanagi#1": 3,
     "project-vacheron#2": 1,
     "project-vitruvius#0": 1,
@@ -1905,7 +1907,7 @@
     "worlds-plaza#3": 13,
     "wormhole#2": 5,
     "wotan#3": 2,
-    "wyldside#1": 1,
+    "wyldside#1": 2,
     "wyrm#2": 1,
     "yagura#0": 5,
     "your-digital-life#0": 1,
@@ -4033,7 +4035,7 @@
         "ability": "aaron-marron#1",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 0
       },
       {
@@ -4041,7 +4043,7 @@
         "class": "paid",
         "name": "aaron-marron-tag-draw",
         "area": "area 15",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 5
       }
     ],
@@ -4802,7 +4804,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may install 1 card from your grip facedown.",
         "area": "area 6",
-        "tests": 202,
+        "tests": 203,
         "sweeps": 1
       }
     ],
@@ -6360,7 +6362,7 @@
         "ability": "bug-out-bag#1",
         "class": "conditional",
         "area": "area 5",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 1
       }
     ],
@@ -6724,7 +6726,7 @@
         "class": "play",
         "name": "Install 1 resource from your grip, paying 3[credit] less.",
         "area": "area 6",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 3
       }
     ],
@@ -8417,7 +8419,7 @@
         "class": "conditional",
         "name": "If the Runner is tagged, Dedicated Response Team gains \"Whenever a successful run ends, do 2 meat damage.\"",
         "area": "area 9",
-        "tests": 10,
+        "tests": 11,
         "sweeps": 0
       }
     ],
@@ -11450,7 +11452,7 @@
         "ability": "haas-bioroid-precision-design#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 196,
+        "tests": 198,
         "sweeps": 1
       }
     ],
@@ -12066,7 +12068,7 @@
         "ability": "hivemind#1",
         "class": "conditional",
         "area": "area 12",
-        "tests": 8,
+        "tests": 9,
         "sweeps": 0
       }
     ],
@@ -12168,7 +12170,7 @@
         "ability": "hostile-takeover#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 132,
+        "tests": 134,
         "sweeps": 1
       }
     ],
@@ -13167,7 +13169,7 @@
         "ability": "joshua-b#1",
         "class": "conditional",
         "area": "area 11",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 2
       }
     ],
@@ -15963,7 +15965,7 @@
         "ability": "nasir-meidan-cyber-explorer#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 10,
+        "tests": 11,
         "sweeps": 0
       }
     ],
@@ -17516,7 +17518,7 @@
         "class": "paid",
         "name": "plascrete-prevent-meat",
         "area": "area 9",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 3
       }
     ],
@@ -17599,7 +17601,7 @@
         "ability": "populist-rally#1",
         "class": "play",
         "area": "area 11",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -17924,7 +17926,7 @@
         "ability": "project-kusanagi#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 1
       },
       {
@@ -23685,7 +23687,7 @@
         "class": "conditional",
         "name": "When your turn begins, draw 2 cards and lose [click].",
         "area": "area 13",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 1
       }
     ],
