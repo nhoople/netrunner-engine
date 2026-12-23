@@ -98,7 +98,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 5.5 | Discard Phase | area 11 |  | 24 | 116 | 51 |
 | 5.6 | Steps of the Corp's Turn | area 11 |  | 9 | 126 | 65 |
 | 5.7 | Steps of the Runner's Turn | area 11 |  | 4 | 40 | 26 |
-| 6.1 | General | area 14 |  | 82 | 175 | 50 |
+| 6.1 | General | area 14 |  | 83 | 183 | 51 |
 | 6.2 | Position | area 2 |  | 158 | 250 | 45 |
 | 6.3 | Initiation | area 14 |  | 20 | 28 | 9 |
 | 6.4 | Approach Ice | area 14 |  | 10 | 13 | 4 |
@@ -107,16 +107,16 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.7 | Success | area 14 |  | 72 | 103 | 36 |
 | 6.8 | Run Ends Phase | area 14 |  | 58 | 78 | 24 |
 | 6.9 | Steps of a Run | area 14 |  | 155 | 577 | 146 |
-| 7.1 | Accessing Cards | area 8 |  | 168 | 324 | 85 |
+| 7.1 | Accessing Cards | area 8 |  | 170 | 328 | 86 |
 | 7.2 | Steps of Accessing a Card | area 8 |  | 21 | 73 | 39 |
-| 7.3 | Breaching Servers | area 8 |  | 147 | 323 | 71 |
-| 7.4 | Determining Candidates | area 8 |  | 105 | 305 | 46 |
+| 7.3 | Breaching Servers | area 8 |  | 147 | 324 | 72 |
+| 7.4 | Determining Candidates | area 8 |  | 106 | 313 | 47 |
 | 7.5 | Steps of Breaching a Server | area 8 |  | 2 | 19 | 4 |
 | 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 277 | 579 | 124 |
 | 8.2 | Card Movements | reference | 8.2.2 → fidelity | 14 | 49 | 22 |
 | 8.3 | Arranging and Rearranging Cards | area 2 |  | 30 | 72 | 17 |
 | 8.4 | Drawing Cards | area 13 |  | 51 | 36 | 14 |
-| 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 483 | 1565 | 222 |
+| 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 483 | 1566 | 223 |
 | 8.6 | Playing Events and Operations | area 11 |  | 105 | 111 | 32 |
 | 8.7 | Searching for Cards | area 13 |  | 246 | 529 | 66 |
 | 8.8 | Swapping Cards | area 3 |  | 98 | 178 | 35 |
@@ -133,8 +133,8 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 68 | 24 |
 | 9.12 | Other Rules and Terminology | standardization |  | 186 | 510 | 105 |
 | 10.1 | General | reference |  | 25 | 36 | 17 |
-| 10.2 | Information | area 4 |  | 430 | 1616 | 269 |
-| 10.3 | Checkpoints | fidelity |  | 269 | 301 | 72 |
+| 10.2 | Information | area 4 |  | 431 | 1617 | 270 |
+| 10.3 | Checkpoints | fidelity |  | 269 | 305 | 73 |
 | 10.4 | Damage | area 9 |  | 48 | 81 | 35 |
 | 10.5 | Tags | area 15 |  | 20 | 5 | 4 |
 | 10.6 | Bad Publicity | area 15 |  | 7 | 13 | 6 |

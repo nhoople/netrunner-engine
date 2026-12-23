@@ -29,6 +29,7 @@ import {
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
+  getPublicView,
   legalActions,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
@@ -258,6 +259,24 @@ describe("SYNC BRE and The Maker's Eye: the Runner accesses 3 cards in all, not 
     s = stealFromRd(s, RD[0]!);
     s = trashRootCard(s, GRID);
     s = stealFromRd(s, RD[1]!);
+    expectBreachOver(s, { stolen: RD.slice(0, 2), trashed: [GRID] });
+  });
+
+  it("SYNC BRE: during the last access of the total, each seat is still shown a candidate in the deck, so that it does not tell when the total runs out (CR 7.4.7a, 10.2.2b)", () => {
+    let s = breachCentral("rd", eye);
+    s = stealFromRd(s, RD[0]!);
+    s = trashRootCard(s, GRID);
+    // The third and last access; the random access limit of 3 has 1 left.
+    s = act(s, { type: "access_card", cardId: RD[1]! });
+    for (const seat of ["corp", "runner", "spectator"] as const) {
+      const run = getPublicView(s, seat).run!;
+      expect(run.accessCandidates, seat).toHaveLength(1);
+      expect(
+        run.accessCandidateZones?.map((c) => c.zone),
+        seat,
+      ).toEqual(["corp:rd"]);
+    }
+    s = act(s, { type: "steal_agenda", cardId: RD[1]! });
     expectBreachOver(s, { stolen: RD.slice(0, 2), trashed: [GRID] });
   });
 

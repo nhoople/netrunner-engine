@@ -1055,6 +1055,10 @@ function rdDeckCandidate(state: GameState): string | null {
   if (!run || run.randomAccessLimit === 0 || run.cannotAccessCardsThisRun) {
     return null;
   }
+  // The number of cards to access "instead of breaching" is reached, so the
+  // procedure ends (CR 7.1.10). SYNC BRE's total is not read here: it stays
+  // hidden, and a missing candidate would tell when it ran out (CR 10.2.2b).
+  if (run.accessesInsteadOfBreach && run.accessTotalLeft === 0) return null;
   const { deck } = state.corp;
   const order = run.accessFromBottomOfRd ? [...deck].reverse() : deck;
   return eligibleForRandomAccess(state, order)[0] ?? null;
@@ -1094,9 +1098,10 @@ export function candidatesNow(
   const entered = (run.cardsEnteredRootSinceCheckpoint ?? []).filter((id) =>
     inRoot.includes(id),
   );
-  // The deck has its candidate from the breach's first count of accesses to
-  // its end, during an access too (CR 7.4.7a), whichever cards are stored:
-  // a stored card that went into the deck must not be what shows it.
+  // The deck has its candidate from the breach's first count of accesses
+  // until the random access limit is reached (CR 7.4.4) or the breach ends,
+  // during an access too (CR 7.4.7a), whichever cards are stored: a stored
+  // card that went into the deck must not be what shows it.
   const deckPresented =
     run.attackedServerId === "rd" &&
     run.randomAccessLimit !== null &&
