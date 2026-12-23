@@ -312,6 +312,7 @@ export function becomeNewObjects(
 ): void {
   for (const id of ids) {
     const card = state.cards[id];
+    // Stryker disable next-line ConditionalExpression: every id passed here names a card
     if (card) newObject(state, card, { ...card });
   }
 }

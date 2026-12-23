@@ -315,6 +315,7 @@ export function stringsIn(value: unknown, out: Set<string>): void {
 export function redactSecretIds<T>(
   value: T,
   secret: ReadonlySet<string>,
+  // Stryker disable next-line ArrayDeclaration: no secret id is part of the stand-in id
   known: Iterable<string> = [],
 ): T {
   const secretPattern = tokenPattern(secret);

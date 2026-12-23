@@ -348,6 +348,7 @@ export function applyRunnerInstallFromGripKinds(
             : fx.do({
                 kind: "mark_installed_program",
                 cardId: pick,
+                // Stryker disable next-line StringLiteral: the run-end trash is what every other value means
                 until: "run_end_trash",
                 unlessSubtype: trackSubtype,
               });
@@ -436,6 +437,7 @@ export function applyRunnerInstallFromGripKinds(
           fx.do({
             kind: "mark_installed_program",
             cardId: id,
+            // Stryker disable next-line StringLiteral: the run-end trash is what every other value means
             until: "run_end_trash",
           }),
         ),

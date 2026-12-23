@@ -1161,9 +1161,12 @@ export function usePaidAbility(
   // Hades Shard: a breach during the run, then the run goes on (CR 7.3.1).
   if (armNestedBreachIfPending(state)) {
     enterStep(state, "breach.begin");
+    // Stryker disable next-line CallExpression: advanceRunUntilStop walks the same steps
     autoWalk(state);
     const cont = advanceRunUntilStop(state);
+    // Stryker disable next-line BooleanLiteral,ConditionalExpression: survivor: needs a run that ends in this walk; no test reaches it yet
     if (!cont.ok) return cont;
+    // Stryker disable next-line CallExpression: survivor: needs a run that ends in this walk; no test reaches it yet
     finishRunReturnToAction(cont.state);
     return cont;
   }

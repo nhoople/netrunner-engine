@@ -25,22 +25,17 @@ import type { ZoneId } from "../types/shared.js";
 import { redactSecretIds, runnerSeesAccessedCard } from "./seatVisibility.js";
 import { tokenPattern, trackableBy } from "./seatRefs.js";
 
-const VIEWERS: readonly Viewer[] = ["corp", "runner", "spectator"];
-
-/** The engine's own note, which is not itself a place that names a card. */
-const NOTE: keyof RunState = "earlierObjectNames";
-
 /**
  * True when `text` is `cardId` or holds it as a whole token, and not only as
  * the end of a longer id (Eater's in Cloud Eater's).
  */
 function names(state: GameState, text: string, cardId: string): boolean {
+  // Stryker disable ConditionalExpression: only shortcuts; the pattern below gives the same answer
   if (text === cardId) return true;
-  if (!text.includes(cardId) || state.cards[text]) return false;
-  const ids = Object.keys(state.cards).filter(
-    (id) => id.includes(cardId) && text.includes(id),
-  );
-  return text.match(tokenPattern([cardId, ...ids])!)?.includes(cardId) ?? false;
+  if (!text.includes(cardId)) return false;
+  // Stryker restore ConditionalExpression
+  const ids = tokenPattern([cardId, ...Object.keys(state.cards)])!;
+  return text.match(ids)?.includes(cardId) ?? false;
 }
 
 /**
@@ -48,8 +43,12 @@ function names(state: GameState, text: string, cardId: string): boolean {
  * items of a list share a place, since a list may lose its first item, and
  * so do the entries of a record keyed by card ids.
  */
-const itemPlace = (place: string): string => `${place}[]`;
-const keyPlace = (place: string): string => `${place}{}`;
+function itemPlace(place: string): string {
+  return `${place}[]`;
+}
+function keyPlace(place: string): string {
+  return `${place}{}`;
+}
 function innerPlace(state: GameState, place: string, key: string): string {
   if (state.cards[key]) return `${place}.*`;
   return place ? `${place}.${key}` : key;
@@ -70,9 +69,11 @@ function placesNaming(
     if (typeof item === "string") visit(item, place);
     else if (Array.isArray(item)) {
       for (const inner of item) walk(inner, itemPlace(place));
-    } else if (item && typeof item === "object") {
+    } else if (item) {
+      // A number or `true` has no entries.
       for (const [key, inner] of Object.entries(item)) {
-        if (item === run && key === NOTE) continue;
+        // The notes themselves are not a place that names a card.
+        if (key === "earlierObjectNames") continue;
         visit(key, keyPlace(place));
         walk(inner, innerPlace(state, place, key));
       }
@@ -88,7 +89,8 @@ function placesNaming(
  * (CR 7.3.1a's example); `from` is the zone it is moving from, if it is.
  */
 function lostBy(state: GameState, card: CardInstance, from?: ZoneId): Viewer[] {
-  return VIEWERS.filter(
+  const viewers: readonly Viewer[] = ["corp", "runner", "spectator"];
+  return viewers.filter(
     (viewer) =>
       !trackableBy(card, viewer) &&
       !(viewer === "runner" && runnerSeesAccessedCard(state, card.id, from)),
@@ -104,25 +106,31 @@ export function noteEarlierObject(state: GameState, was: CardInstance): void {
   const run = state.run;
   if (!run) return;
   const places = placesNaming(state, run, was.id);
-  const others = (run.earlierObjectNames ?? []).filter(
-    (note) => note.cardId !== was.id,
-  );
-  if (places.size === 0) {
-    if (run.earlierObjectNames) run.earlierObjectNames = others;
-    return;
-  }
-  const earlier = new Map(
-    (run.earlierObjectNames ?? [])
-      .filter((note) => note.cardId === was.id)
-      .map((note) => [note.place, note]),
-  );
+  if (places.size === 0 && !run.earlierObjectNames) return;
+  const before = run.earlierObjectNames ?? [];
   const lost = lostBy(state, was, was.zone);
   const notes = [...places].map(([place, count]): EarlierObjectName => {
-    const lostCounts = { ...earlier.get(place)?.lost };
-    for (const viewer of lost) lostCounts[viewer] = count;
-    return { place, cardId: was.id, count, lost: lostCounts };
+    const earlier = before.find(
+      (note) => note.place === place && note.cardId === was.id,
+    );
+    const all = { ...earlier?.lost };
+    for (const viewer of lost) all[viewer] = count;
+    return { place, cardId: was.id, count, lost: all };
   });
-  run.earlierObjectNames = [...others, ...notes];
+  run.earlierObjectNames = [
+    ...before.filter((note) => note.cardId !== was.id),
+    ...notes,
+  ];
+}
+
+/** The `lost` counts of `note`, each as `change` makes it. */
+function lostCounts(
+  note: EarlierObjectName,
+  change: (count: number) => number,
+): EarlierObjectName["lost"] {
+  return Object.fromEntries(
+    Object.entries(note.lost).map(([viewer, count]) => [viewer, change(count)]),
+  );
 }
 
 /**
@@ -134,23 +142,14 @@ export function noteEarlierObject(state: GameState, was: CardInstance): void {
 export function settleEarlierObjects(state: GameState): void {
   const run = state.run;
   if (!run?.earlierObjectNames) return;
-  const places = new Map<string, Map<string, number>>();
   const kept: EarlierObjectName[] = [];
   for (const note of run.earlierObjectNames) {
     const card = state.cards[note.cardId];
     if (!card) continue;
-    let named = places.get(note.cardId);
-    if (!named) {
-      named = placesNaming(state, run, note.cardId);
-      places.set(note.cardId, named);
-    }
-    const count = Math.min(note.count, named.get(note.place) ?? 0);
+    const named = placesNaming(state, run, note.cardId).get(note.place) ?? 0;
+    const count = Math.min(note.count, named);
     if (count === 0) continue;
-    const lost: EarlierObjectName["lost"] = {};
-    for (const viewer of VIEWERS) {
-      const before = Math.min(note.lost[viewer] ?? 0, count);
-      if (before > 0) lost[viewer] = before;
-    }
+    const lost = lostCounts(note, (before) => Math.min(before, count));
     for (const viewer of lostBy(state, card)) lost[viewer] = count;
     kept.push({ ...note, count, lost });
   }
@@ -159,8 +158,9 @@ export function settleEarlierObjects(state: GameState): void {
 }
 
 /** True when `place` is `at` or inside what `at` holds. */
-const within = (place: string, at: string): boolean =>
-  place.startsWith(at) && /^($|[.[{])/.test(place.slice(at.length));
+function within(place: string, at: string): boolean {
+  return place.startsWith(at) && /^($|[.[{])/.test(place.slice(at.length));
+}
 
 /** The run's fields that hold one card id. */
 type RunCardField = {
@@ -234,11 +234,10 @@ export function namedAgainInRun(
   place: string,
   cardId: string,
 ): boolean {
-  const notes = run.earlierObjectNames ?? [];
-  const others = notes.filter(
+  const others = run.earlierObjectNames?.filter(
     (note) => note.place !== place || note.cardId !== cardId,
   );
-  if (others.length === notes.length) return false;
+  if (others?.length === run.earlierObjectNames?.length) return false;
   run.earlierObjectNames = others;
   return true;
 }
@@ -275,9 +274,7 @@ export function pairCardsInRun(
     const less = (count: number): number => (index < count ? count - 1 : count);
     run.earlierObjectNames = run.earlierObjectNames?.map((note) => {
       if (note.place !== `${field}.*` || note.cardId !== was) return note;
-      const lost: EarlierObjectName["lost"] = {};
-      for (const viewer of VIEWERS) lost[viewer] = less(note.lost[viewer] ?? 0);
-      return { ...note, count: less(note.count), lost };
+      return { ...note, count: less(note.count), lost: lostCounts(note, less) };
     });
   }
   run[field] = { ...rest, [keyId]: namedId };
@@ -341,10 +338,12 @@ export function withoutLostCards<T extends object>(
   if (left.size === 0) return shown;
   const lostIn = (text: string, place: string): Set<string> => {
     const lost = new Set<string>();
-    for (const [cardId, count] of left.get(place) ?? []) {
+    const at = left.get(place);
+    if (!at) return lost;
+    for (const [cardId, count] of at) {
       if (count === 0 || !names(state, text, cardId)) continue;
       lost.add(cardId);
-      left.get(place)!.set(cardId, count - 1);
+      at.set(cardId, count - 1);
     }
     return lost;
   };

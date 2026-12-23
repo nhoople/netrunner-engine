@@ -263,6 +263,7 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
           );
           if (
             runState.mayRezEventDerezzedIceOnRunEndIgnoreCosts &&
+            // Stryker disable next-line ConditionalExpression: with no ice to name, the ability offers nothing
             derezzedIceId
           ) {
             const iceId = derezzedIceId;

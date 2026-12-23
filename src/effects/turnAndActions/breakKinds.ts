@@ -615,6 +615,7 @@ export function applyBreakKinds(
           cites: [],
         };
       }
+      // Stryker disable next-line StringLiteral: the name is log text only
       return breakOneSub(state, sourceId, "Adept");
     }
 
@@ -667,6 +668,7 @@ export function applyBreakKinds(
         return { ok: true };
       }
       if (resolved === "sentry") {
+        // Stryker disable next-line StringLiteral: the name is log text only
         return breakOneSub(state, sourceId, "Savant");
       }
       for (const i of breakNextSubroutines(state, sourceId, 2)) {

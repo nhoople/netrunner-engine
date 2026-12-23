@@ -146,8 +146,7 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
     "auto",
     // An access outside a breach goes back to where the game was; one in
     // a breach goes on to the breach's next candidate (11.5_5).
-    (s) =>
-      s.run?.accessOutsideBreach ? endAccessOutsideBreach(s) : "breach.access",
+    (s) => endAccessOutsideBreach(s),
     {
       onResolve: (s) => {
         endAccessVisibility(s, s.run?.accessingCardId);

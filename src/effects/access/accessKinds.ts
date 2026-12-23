@@ -737,6 +737,7 @@ export function applyAccessKinds(
         trashIceAtBreachEnd: sourceId,
       });
       log(state, `Kitsune — breach HQ; the chosen card is accessed first.`);
+      // Stryker disable next-line CallExpression: the choice this resolves arms the breach too
       armNestedBreachIfPending(state);
       return { ok: true };
     }

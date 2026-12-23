@@ -356,6 +356,7 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
               }
             }
             // The encounter with this ice ends (CR 6.9.3e).
+            // Stryker disable next-line ConditionalExpression: an encounter with other ice has had its end noted by here
             if (runState.encounter?.iceId === iceId) noteEncounterEnds(s);
             // Sipa: "The first time each turn you pass the outermost piece
             // of ice protecting a server after fully breaking it, you may

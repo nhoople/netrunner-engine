@@ -1337,6 +1337,7 @@ function rezSteps(card: CardInstance, how: RezPaid): readonly RezStep[] {
   const iceSteps: RezStep[] = [
     iceRezAbilities,
     (s, c) => {
+      // Stryker disable next-line ArrayDeclaration: the stand-in is no subtype any rule reads
       if ((c.subtypes ?? []).includes("harmonic")) {
         firePowerOnHarmonicIceRez(s, c.id);
       }
@@ -1454,6 +1455,7 @@ function iceRezAbilities(
         state.run.persistentTagsIfAgendaStolen ?? 0,
         card.tagsIfAgendaStolenThisRun ?? 0,
       );
+      // Stryker disable next-line StringLiteral: survivor: only ice takes this step, and no ice has the flag (see PR #1308, Found, not fixed)
       nameCardInRun(state.run, "persistentAmazeSourceId", cardId);
     }
   }

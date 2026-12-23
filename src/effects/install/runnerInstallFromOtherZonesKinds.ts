@@ -72,6 +72,7 @@ function markForRunEnd(state: GameState, mark: MarkInstalledProgram): void {
     // Diana's Hunt: "When that run ends, trash all programs installed this
     // way."
     run.dianaInstalledProgramIds = [
+      // Stryker disable next-line ArrayDeclaration: a run starts with an empty list
       ...(run.dianaInstalledProgramIds ?? []),
       mark.cardId,
     ];

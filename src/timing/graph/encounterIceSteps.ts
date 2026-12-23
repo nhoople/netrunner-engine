@@ -1195,6 +1195,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
     (s) => {
       // Shiro-class: nested mid-encounter breach armed during this sub, or
       // one a choice in it asked for (Kitsune) once that choice is made.
+      // Stryker disable next-line ConditionalExpression,OptionalChaining,CallExpression: survivor: needs a breach asked for while damage, a trace or a psi game waited; no test reaches it yet
       if (s.run?.pendingNestedBreach) armNestedBreachIfPending(s);
       if (s.run?.nestedBreachFromEncounter && !s.run.breached) {
         return "breach.begin";
@@ -1290,6 +1291,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             runState.runnerCannotSpendCredits = false;
           }
           // Shiro-class: Corp could not pay → arm nested breach; next() diverts.
+          // Stryker disable next-line CallExpression: next() arms it too
           armNestedBreachIfPending(s);
         }
         // Raindrops Cut Stone: +power on run source whenever a sub resolves

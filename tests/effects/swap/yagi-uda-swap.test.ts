@@ -131,6 +131,16 @@ describe("Project Yagi-Uda swaps the encountered ice into HQ (CR 8.8.4b, 6.2.7c)
     expect(t.timingKey).toBe("run.jackOutWindow");
   });
 
+  it("the encounter that ended counts for Chief Slee (CR 6.2.7c)", () => {
+    const s = encountering(
+      runOn("hq", [["ice-wall", "new"]], [["chief-slee", "slee"]]),
+      "a",
+    );
+    expect(pick(s, "new", "a").ok).toBe(true);
+    // Ice Wall's one subroutine is unbroken when the encounter ends.
+    expect(pass(s).cards["slee"]!.powerCounters ?? 0).toBe(1);
+  });
+
   it("the Runner passes the position, not the ice swapped into it (CR 8.5.10, 6.2.7e; decided 2026-11-29)", () => {
     const s = encountering(runOn("hq", [["ice-wall", "new"]]), "a");
     pick(s, "new", "a");

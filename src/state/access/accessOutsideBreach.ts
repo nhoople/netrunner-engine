@@ -213,6 +213,7 @@ export function endAccessOutsideBreach(state: GameState): string {
   if ("priorCannotStealOrTrashAgendas" in outside) {
     run.cannotStealOrTrashAgendas = outside.priorCannotStealOrTrashAgendas;
   }
+  // Stryker disable next-line ConditionalExpression: with none set aside, the run has no encounter to lose
   if (outside.encounter) {
     run.encounter = outside.encounter;
     carryEarlierNames(run, "accessOutsideBreach.encounter", "encounter");
