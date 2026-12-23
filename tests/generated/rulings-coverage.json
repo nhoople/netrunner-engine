@@ -5,92 +5,92 @@
     "rulings": 1461,
     "cards": 893,
     "superseded": 200,
-    "fullyTested": 687,
-    "partlyTested": 243,
-    "filed": 189,
-    "unreachable": 38,
-    "uncited": 304
+    "fullyTested": 885,
+    "partlyTested": 325,
+    "filed": 206,
+    "unreachable": 45,
+    "uncited": 0
   },
   "types": [
     {
       "type": "program",
       "rulings": 183,
-      "fullyTested": 95,
-      "partlyTested": 15,
+      "fullyTested": 124,
+      "partlyTested": 25,
       "filed": 28,
-      "uncited": 39
+      "uncited": 0
     },
     {
       "type": "resource",
       "rulings": 179,
-      "fullyTested": 84,
-      "partlyTested": 41,
-      "filed": 26,
-      "uncited": 25
+      "fullyTested": 98,
+      "partlyTested": 51,
+      "filed": 27,
+      "uncited": 0
     },
     {
       "type": "identity",
       "rulings": 175,
-      "fullyTested": 92,
-      "partlyTested": 31,
-      "filed": 19,
-      "uncited": 31
+      "fullyTested": 110,
+      "partlyTested": 42,
+      "filed": 20,
+      "uncited": 0
     },
     {
       "type": "ice",
       "rulings": 171,
-      "fullyTested": 91,
-      "partlyTested": 21,
+      "fullyTested": 112,
+      "partlyTested": 31,
       "filed": 26,
-      "uncited": 32
+      "uncited": 0
     },
     {
       "type": "event",
       "rulings": 164,
-      "fullyTested": 87,
-      "partlyTested": 25,
-      "filed": 15,
-      "uncited": 35
+      "fullyTested": 103,
+      "partlyTested": 36,
+      "filed": 23,
+      "uncited": 0
     },
     {
       "type": "asset",
       "rulings": 131,
-      "fullyTested": 54,
-      "partlyTested": 19,
+      "fullyTested": 74,
+      "partlyTested": 26,
       "filed": 15,
-      "uncited": 29
+      "uncited": 0
     },
     {
       "type": "operation",
       "rulings": 126,
-      "fullyTested": 42,
-      "partlyTested": 25,
-      "filed": 26,
-      "uncited": 30
+      "fullyTested": 65,
+      "partlyTested": 29,
+      "filed": 27,
+      "uncited": 0
     },
     {
       "type": "hardware",
       "rulings": 124,
-      "fullyTested": 54,
-      "partlyTested": 35,
+      "fullyTested": 69,
+      "partlyTested": 39,
       "filed": 12,
-      "uncited": 19
+      "uncited": 0
     },
     {
       "type": "upgrade",
       "rulings": 110,
-      "fullyTested": 41,
-      "partlyTested": 18,
+      "fullyTested": 66,
+      "partlyTested": 31,
       "filed": 11,
-      "uncited": 39
+      "uncited": 0
     },
     {
       "type": "agenda",
       "rulings": 98,
-      "fullyTested": 47,
-      "partlyTested": 13,
-      "filed": 11,
-      "uncited": 25
+      "fullyTested": 64,
+      "partlyTested": 15,
+      "filed": 17,
+      "uncited": 0
     }
   ],
   "rulings": {
@@ -2724,9 +2724,17 @@
       "rulings-3b-identity-2.test.ts › Méliès U: a successful run on a remote server does not flip it, and the Corp gains 1 credit when the Runner's action phase ends (ruling 4)",
       "rulings-3b-identity-2.test.ts › Méliès U: once flipped, both players see which copy it is, also when its back side does nothing (ruling 4; filed, area 10, CR 10.2.3a: a seat's view shows neither the side nor the copy)"
     ],
-    "mercury-chrome-libertador#1": [],
-    "mercury-chrome-libertador#2": [],
-    "mercury-chrome-libertador#3": [],
+    "mercury-chrome-libertador#1": [
+      "rulings-3c-identity-1.test.ts › Mercury: control, after Corroder breaks Ice Wall's subroutine she is offered nothing and accesses 1 card (ruling 1)",
+      "rulings-3c-identity-1.test.ts › Mercury: passing Konjin, which has no subroutines, is not breaking one, so she may access 1 more card (ruling 1; filed, area 11, CR 10.14.6d: matching bids start Konjin's psi game again without end)"
+    ],
+    "mercury-chrome-libertador#2": [
+      "rulings-3c-identity-1.test.ts › Mercury: with Divide and Conquer the extra access goes to HQ or to R&D, never both, and is offered again when declined (ruling 2)"
+    ],
+    "mercury-chrome-libertador#3": [
+      "rulings-3c-identity-1.test.ts › Mercury: with Eru Ayase-Pessoa's run on Archives, which breaches R&D instead, she may access 1 more card from R&D (ruling 3)",
+      "rulings-3c-identity-1.test.ts › Mercury: control, breaking Ice Wall's subroutine on the way to Archives leaves 1 card accessed from R&D (ruling 3)"
+    ],
     "merger#1": [
       "rulings-2-agenda-1.test.ts › Merger: at 6 points each, swapping the Corp's Merger for the Runner's Global Food Initiative brings both to 7 and the game ends in a draw (ruling 1; CR 1.7.1a)"
     ],
@@ -2736,7 +2744,10 @@
     "meridian#2": [
       "rulings-ice.test.ts › Meridian: Loki copying its subroutine offers the Runner to add Loki to their score area (ruling 2)"
     ],
-    "meridian#3": [],
+    "meridian#3": [
+      "rulings-3c-ice-1.test.ts › Meridian: after Banner's ability, refusing the ice gives the Corp 4 credits but does not end the run (ruling 3)",
+      "rulings-3c-ice-1.test.ts › Meridian: control, without Banner's ability the Corp gains 4 credits and the run ends (ruling 3)"
+    ],
     "mestnichestvo#1": [
       "rulings-ice.test.ts › Mestnichestvo: its last counter spent, it is not advanced when the encounter ends, so Builder of Nations does no damage (ruling 1)"
     ],
@@ -2771,8 +2782,14 @@
     "minds-eye#1": [
       "rulings-hardware.test.ts › Mind's Eye: its breach of R&D takes eXer's additional access, but not the cards in R&D's root (ruling 1)"
     ],
-    "mindscaping#1": [],
-    "mindscaping#2": [],
+    "mindscaping#1": [
+      "rulings-3c-operation-1.test.ts › Mindscaping: with no tags the Corp may play it and pick the damage mode, which does nothing (ruling 1; outdated, see docs/cr-removed-rules.md)",
+      "rulings-3c-operation-1.test.ts › Mindscaping: control, with 1 tag the damage mode does 1 net damage (rulings 1, 2)"
+    ],
+    "mindscaping#2": [
+      "rulings-3c-operation-1.test.ts › Mindscaping: control, with 1 tag the damage mode does 1 net damage (rulings 1, 2)",
+      "rulings-3c-operation-1.test.ts › Mindscaping: the damage is exactly the number of tags, and 3 when there are more, with no smaller amount to pick (ruling 2)"
+    ],
     "mining-accident#1": [
       "rulings-2-event-1.test.ts › Mining Accident: a Corp with fewer than 5 credits must take the bad publicity (ruling 1)"
     ],
@@ -2789,12 +2806,24 @@
     "mirror#3": [
       "rulings-2-hardware-1.test.ts › Mirror: it targets no card, so a successful R&D run can put 1 spent recurring credit back on the identity Whizzard: Master Gamer (ruling 3; filed, area 15, CR 1.10.5b: blocked, the identity's recurring credits are never placed or refilled)"
     ],
-    "mirrormorph-endless-iteration#2": [],
+    "mirrormorph-endless-iteration#2": [
+      "rulings-3c-identity-1.test.ts › MirrorMorph: Petty Cash's own ability is a different action from the basic play of an operation (ruling 2)",
+      "rulings-3c-identity-1.test.ts › MirrorMorph: control, two operations played from HQ are the same action, so it offers nothing (ruling 2)",
+      "rulings-3c-identity-1.test.ts › MirrorMorph: Wage Workers counts Petty Cash's own ability apart, so it pays after the third basic play (ruling 2)"
+    ],
     "mirrormorph-endless-iteration#3": [
       "rulings-2-identity-1.test.ts › MirrorMorph: control, after a non-terminal third action the Corp is offered the credit or another action (ruling 3)",
       "rulings-2-identity-1.test.ts › MirrorMorph: when the third action is a terminal operation, the Corp takes no further action but may still gain 1 credit (ruling 3; filed, area 11, CR 5.2.4: no choice is offered after a terminal action)"
     ],
-    "mirrormorph-endless-iteration#4": [],
+    "mirrormorph-endless-iteration#4": [
+      "rulings-3c-identity-1.test.ts › MirrorMorph: a current played as the third action ends Employee Strike in time for the offer (ruling 4)",
+      "rulings-3c-identity-1.test.ts › MirrorMorph: control, with Employee Strike still active after the third action there is no offer (ruling 4)",
+      "rulings-3c-identity-1.test.ts › MirrorMorph: Calvin B4L3Y installed as the third action cannot be rezzed before the offer, so his ability is not the extra action (ruling 4)",
+      "rulings-3c-identity-1.test.ts › MirrorMorph: control, Calvin B4L3Y rezzed earlier can be the extra action (ruling 4)",
+      "rulings-3c-identity-1.test.ts › MirrorMorph: the Runner has no window between the third action and the extra one, nor before the Corp scores the agenda it advanced (ruling 4)",
+      "rulings-3c-identity-1.test.ts › MirrorMorph: control, Clot installed with Clone Chip before the third action stops the score this turn (ruling 4)",
+      "rulings-3c-identity-1.test.ts › MirrorMorph: after an install, Shipment from Kaguya and a credit, the extra action advances Hostile Takeover and it is scored before Clone Chip can fetch Clot (ruling 4; filed, area 11, CR 5.2.5b: an operation that asks for a choice is not counted as an action, so nothing is offered)"
+    ],
     "mitosis#1": [
       "rulings-operation.test.ts › Mitosis: the Corp may play it and install 0 cards, its choice of targets under CR 1.15.2 (ruling 1)"
     ],
@@ -2802,10 +2831,23 @@
     "mitosis#3": [
       "rulings-operation.test.ts › Mitosis: each card goes in a new remote server of its own, never an existing one (ruling 3)"
     ],
-    "mitosis#4": [],
-    "mitra-aman#1": [],
-    "mitra-aman#2": [],
-    "mitra-aman#3": [],
+    "mitosis#4": [
+      "rulings-3c-operation-1.test.ts › Mitosis: A Teia's install comes between its two installs and makes the second remote, so no third is made and the second card stays in HQ (ruling 4)",
+      "rulings-3c-operation-1.test.ts › Mitosis: control, with A Teia's install declined the second card gets the second remote and both get 2 counters (ruling 4)"
+    ],
+    "mitra-aman#1": [
+      "rulings-3c-upgrade-1.test.ts › Mitra Aman: the approached Architect is swapped with Enigma from Archives, although no player can trash it; it arrives faceup and Mitra Aman is the only card trashed (ruling 1)",
+      "rulings-3c-upgrade-1.test.ts › Mitra Aman: control, Forked trashes a fully broken Drafter but not Architect, which cannot be trashed (ruling 1; CR 1.2.2)"
+    ],
+    "mitra-aman#2": [
+      "rulings-3c-upgrade-1.test.ts › Mitra Aman: the swap costs nothing and never offers to trash other ice: Palisade goes to HQ, Enigma takes its outer position unrezzed, and Ice Wall stays (ruling 2; CR 8.8.4b)",
+      "rulings-3c-upgrade-1.test.ts › Mitra Aman: control, the basic action to install Enigma there offers to trash ice first and charges 2 for the 2 ice that stay (ruling 2; CR 8.5.6, 8.5.11)"
+    ],
+    "mitra-aman#3": [
+      "rulings-3c-upgrade-1.test.ts › Mitra Aman: with no ice in HQ or Archives the Corp may still trash it for 3 credits, and Ice Wall is still the ice approached (ruling 3)",
+      "rulings-3c-upgrade-1.test.ts › Mitra Aman: the Corp may trash it for 3 credits and decline the swap, and Enigma stays in HQ (ruling 3)",
+      "rulings-3c-upgrade-1.test.ts › Mitra Aman: control, a Corp that does not trash it gains nothing and is offered no swap (ruling 3)"
+    ],
     "mlinzi#2": [
       "rulings-2-ice-1.test.ts › Mlinzi: with 1 card in the stack the Runner cannot trash the top 2, 3 or 4 cards instead, so every subroutine does its net damage (ruling 2; filed, area 11, CR 1.16.1: the Runner may trash cards that are not there)"
     ],
@@ -2826,7 +2868,10 @@
     "mother-goddess#2": [
       "rulings-2-ice-1.test.ts › Mother Goddess: unrezzed, it does not gain bioroid from a rezzed Fairchild 1.0, so Bioroid Efficiency Research cannot rez it (ruling 2)"
     ],
-    "mr-hendrik#1": [],
+    "mr-hendrik#1": [
+      "rulings-3c-upgrade-1.test.ts › Mr. Hendrik: losing all clicks to prevent the first copy's damage leaves none for the second copy, whose damage the Runner takes (ruling 1)",
+      "rulings-3c-upgrade-1.test.ts › Mr. Hendrik: control, a Runner who takes the first copy's damage keeps their clicks and may lose them to prevent the second (ruling 1)"
+    ],
     "mti-mwekundu-life-improved#1": [
       "rulings-2-identity-1.test.ts › Mti Mwekundu: the Corp may trash other ice protecting the server when installing ice with her ability (ruling 1)",
       "rulings-2-identity-1.test.ts › Mti Mwekundu: K. P. Lynn meets its condition a second time when the Runner passes the ice Mti installed (ruling 1; follow-up)"
@@ -2836,7 +2881,10 @@
     ],
     "mumba-temple#1": [],
     "mumba-temple#3": [],
-    "mumba-temple#4": [],
+    "mumba-temple#4": [
+      "rulings-3c-asset-1.test.ts › Mumba Temple: when Spin Doctor leaves the game, it stays rezzed and its 2 recurring credits still refill and pay rez costs (ruling 4)",
+      "rulings-3c-asset-1.test.ts › Mumba Temple: likewise The Professor's programs stay installed, work and can be installed after Cerebral Static blanks the identity (ruling 4)"
+    ],
     "mumbad-city-grid#1": [
       "rulings-2-upgrade-1.test.ts › Mumbad City Grid: control, after the Runner passes the Wall of Static the grid may swap it (ruling 1)",
       "rulings-2-upgrade-1.test.ts › Mumbad City Grid: a Paper Wall trashed when fully broken cannot be swapped (ruling 1; follow-up)",
@@ -2847,7 +2895,12 @@
       "rulings-2-asset-1.test.ts › Mumbad City Hall: the Corp may use it with one card in R&D, alliance or not (ruling 2; CR 1.16.1)",
       "rulings-2-asset-1.test.ts › Mumbad City Hall: the Corp can use it when R&D is empty (ruling 2; follow-up; outdated, docs/cr-removed-rules.md: CR version 25.04 removed the rule it rests on)"
     ],
-    "mumbad-city-hall#3": [],
+    "mumbad-city-hall#3": [
+      "rulings-3c-asset-1.test.ts › Mumbad City Hall: the Corp may find nothing though R&D holds an alliance card they could install; the click is spent and R&D is only shuffled (ruling 3; outdated, see docs/cr-removed-rules.md)",
+      "rulings-3c-asset-1.test.ts › Mumbad City Hall: it may be used with R&D empty; the click is spent, nothing is found and the game goes on (ruling 3; outdated, see docs/cr-removed-rules.md)",
+      "rulings-3c-asset-1.test.ts › Mumbad City Hall: with 0 credits, Consulting Visit cannot be found, since it could not be played (ruling 3; outdated, see docs/cr-removed-rules.md; filed, area 11, CR 8.7.2b: the search offers a card the Corp cannot play)",
+      "rulings-3c-asset-1.test.ts › Mumbad City Hall: control, with the credits and clicks for it Consulting Visit is found and played, all costs paid (ruling 3; outdated, see docs/cr-removed-rules.md; filed, area 11, CR 8.6.1: the operation found goes to HQ and is not played)"
+    ],
     "mumbad-construction-co#1": [
       "rulings-2-asset-1.test.ts › Mumbad Construction Co.: moving its advancement token to a public agenda is not advancing it, so Oaktown Renovation gains nothing (ruling 1; CR 8.2.4)"
     ],
@@ -2856,18 +2909,37 @@
       "rulings-2-upgrade-1.test.ts › Mumbad Virtual Tour: a Runner with 2 credits and a full Ghost Runner must spend its credits to trash it (ruling 1; follow-up, CR 9.12.3a)"
     ],
     "mumbad-virtual-tour#2": [],
-    "muse#1": [],
-    "muse#2": [],
-    "muse#3": [],
-    "muse#4": [],
-    "muse#5": [],
+    "muse#1": [
+      "rulings-3c-program-1.test.ts › Muse: control, with its search resolved first at 0 credits, Magnum Opus cannot be paid for and cannot be found (ruling 1)",
+      "rulings-3c-program-1.test.ts › Muse: with Environmental Testing's 4th counter resolved first, its 9 credits pay for the Magnum Opus Muse finds (ruling 1; filed, area 11, CR 9.2.8d: no order is offered, and the 9 credits come only after Muse's search)"
+    ],
+    "muse#2": [
+      "rulings-3c-program-1.test.ts › Muse: with no ice installed, a trojan cannot be found, not even Ika, which could be installed without a host; Corroder can, and is hosted on Muse (ruling 2)",
+      "rulings-3c-program-1.test.ts › Muse: control, with an unrezzed Ice Wall installed, Botulus and Ika can both be found and are hosted on that ice (ruling 2)"
+    ],
+    "muse#3": [
+      "rulings-3c-program-1.test.ts › Muse: Corroder's host is Muse, so Muse cannot be trashed while Corroder is installed, though Mimic can (ruling 3; CR 8.5.16b, 8.5.16c)",
+      "rulings-3c-program-1.test.ts › Muse: Botulus's host is Ice Wall, so Muse can be trashed while Botulus is installed, and Botulus still gets its virus counter (ruling 3; CR 8.5.16b, 8.5.16c)"
+    ],
+    "muse#4": [
+      "rulings-3c-program-1.test.ts › Muse: a Corroder trashed as Muse is installed is in the heap in time for Muse to find it there, and is installed again for 2 (ruling 4; CR 8.5.16c, 8.5.16f)"
+    ],
+    "muse#5": [
+      "rulings-3c-program-1.test.ts › Muse: Magnum Opus hosted on it still takes 2 memory, so only 1 of 4 is free: Mimic fits, and a program that takes 2 makes the Runner trash one (ruling 5; CR 3.9.3, 1.20.3)",
+      "rulings-3c-program-1.test.ts › Muse: control, Djinn's text keeps the memory of a hosted Magnum Opus from counting, so the program that takes 2 fits (ruling 5; CR 3.9.3)"
+    ],
     "museum-of-history#2": [],
-    "museum-of-history#3": [],
+    "museum-of-history#3": [
+      "rulings-3c-asset-1.test.ts › Museum of History: with 50 cards at first and 49 after Spin Doctor leaves the game, it still shuffles a card from Archives into R&D as the turn begins (ruling 3)"
+    ],
     "mwanza-city-grid#1": [
       "rulings-2-upgrade-1.test.ts › Mwanza City Grid: cards the Runner trashed while accessing them still count, 2 credits each (ruling 1)",
       "rulings-2-upgrade-1.test.ts › Mwanza City Grid: the grid is not one of the R&D cards; the Runner still accesses 4 cards from R&D (ruling 1; follow-up, CR 4.6.7c)"
     ],
-    "mycoweb#1": [],
+    "mycoweb#1": [
+      "rulings-3c-ice-1.test.ts › Mycoweb: control, without Chromatophores it is no sentry, so its third subroutine chooses nothing and one piece of ice is installed (ruling 1)",
+      "rulings-3c-ice-1.test.ts › Mycoweb: made a sentry by Chromatophores, it may choose its own subroutines with its third, the third again and then the first, and so installs a second piece of ice (ruling 1; filed, area 11, CR 10.1.6b: Mycoweb is never offered for its own third subroutine)"
+    ],
     "mystic-maemi#1": [
       "rulings-2-resource-2.test.ts › Mystic Maemi: a program its last ability trashes from the grip lets District 99 place a power counter (ruling 1)",
       "rulings-2-resource-2.test.ts › Mystic Maemi: Isolation can be paid with Maemi's credits for its play cost while Maemi itself is trashed for the additional cost (ruling 1; follow-up)"
@@ -2876,21 +2948,63 @@
       "rulings-2-resource-2.test.ts › Mystic Maemi: installed with Pantograph after an agenda is stolen, it was not active when the steal happened and gets no credit (ruling 2)",
       "rulings-2-resource-2.test.ts › Mystic Maemi: installed before an agenda is stolen, it places 1 credit on itself (ruling 2)"
     ],
-    "n-pot#1": [],
-    "nanisivik-grid#1": [],
-    "nanisivik-grid#2": [],
-    "nanisivik-grid#3": [],
-    "nanisivik-grid#4": [],
-    "nanisivik-grid#5": [],
-    "nanisivik-grid#6": [],
+    "n-pot#1": [
+      "rulings-3c-ice-1.test.ts › N-Pot: at threat 0 its last two subroutines still resolve, doing nothing, so Ryō's ability applies when the run succeeds (ruling 1)",
+      "rulings-3c-ice-1.test.ts › N-Pot: with only the first subroutine broken it is not fully broken, so Hippo is not offered (ruling 1)",
+      "rulings-3c-ice-1.test.ts › N-Pot: control, with all three subroutines broken for 9 credits none resolved, so Ryō's ability gives nothing (ruling 1)",
+      "rulings-3c-ice-1.test.ts › N-Pot: control, with all three subroutines broken by its own ability Hippo may trash it (ruling 1; filed, area 11, CR 6.5.7a: Hippo is not offered)"
+    ],
+    "nanisivik-grid#1": [
+      "rulings-3c-upgrade-1.test.ts › Nanisivik Grid: Drafter's first subroutine, resolved from Archives, may add that same Drafter to HQ (ruling 1; CR 1.15.2c)",
+      "rulings-3c-upgrade-1.test.ts › Nanisivik Grid: control, a Corp that adds no card leaves Drafter faceup in Archives (ruling 1; CR 1.15.2c)"
+    ],
+    "nanisivik-grid#2": [
+      "rulings-3c-upgrade-1.test.ts › Nanisivik Grid: Brân 1.0's first subroutine installs nothing, since ice in Archives has no position to install inward from (ruling 2; CR 8.5.14)",
+      "rulings-3c-upgrade-1.test.ts › Nanisivik Grid: Bloom's second subroutine installs nothing, since ice in Archives has no position to install inward from (ruling 2; CR 8.5.14)",
+      "rulings-3c-upgrade-1.test.ts › Nanisivik Grid: control, an encountered Brân 1.0 installs Enigma directly inward from it at no cost (ruling 2; CR 8.5.14)"
+    ],
+    "nanisivik-grid#3": [
+      "rulings-3c-upgrade-1.test.ts › Nanisivik Grid: control, Bloom encountered while protecting HQ may install Enigma on Archives but not on HQ (ruling 3; CR 4.6.6j)",
+      "rulings-3c-upgrade-1.test.ts › Nanisivik Grid: Bloom's first subroutine, resolved from Archives, installs Enigma protecting any server but Archives, at no cost (ruling 3; filed, area 11, CR 4.6.6j: Archives is offered and the attacked server is not)"
+    ],
+    "nanisivik-grid#4": [
+      "rulings-3c-upgrade-1.test.ts › Nanisivik Grid: Surveyor in Archives protects no server, so its trace is 0 against 0 link and gives no tags, although ice protects Archives and HQ (ruling 4; CR 9.12.2e, 4.4.4)",
+      "rulings-3c-upgrade-1.test.ts › Nanisivik Grid: control, an encountered Surveyor traces at twice the ice protecting its server: 2 alone, 4 with Ice Wall (ruling 4; CR 9.12.2e)",
+      "rulings-3c-upgrade-1.test.ts › Nanisivik Grid: the Corp may still spend credits to raise the trace of a Surveyor in Archives (ruling 4; filed, area 11, CR 10.8.2: the trace has no boost window)",
+      "rulings-3c-upgrade-1.test.ts › Nanisivik Grid: NEXT Sapphire's first subroutine, resolved from Archives, draws no cards although a rezzed NEXT ice is installed (ruling 4; filed, area 11, CR 9.12.2e: X counts the rezzed NEXT ice, so a draw of 1 is offered)"
+    ],
+    "nanisivik-grid#5": [
+      "rulings-3c-upgrade-1.test.ts › Nanisivik Grid: with Mind Game in Archives the Runner may still jack out, by adding an installed card to the bottom of the stack (ruling 5; CR 9.10.1)",
+      "rulings-3c-upgrade-1.test.ts › Nanisivik Grid: control, an encountered Mind Game moves the Runner to the chosen server instead of passing it (ruling 5; CR 9.9.8)",
+      "rulings-3c-upgrade-1.test.ts › Nanisivik Grid: with Mind Game in Archives the Runner passes no ice, so they are not moved, and a Runner who does not jack out breaches the remote (ruling 5; filed, area 11, CR 9.9.8, 6.9.4a: the run moves to the chosen server)"
+    ],
+    "nanisivik-grid#6": [
+      "rulings-3c-upgrade-1.test.ts › Nanisivik Grid: Free Lunch in Archives gets no power counter, so the Corp has nothing to spend (ruling 6; CR 1.13.1a, 10.3.1l)",
+      "rulings-3c-upgrade-1.test.ts › Nanisivik Grid: control, each unbroken subroutine of an encountered Free Lunch places a power counter the Corp can spend (ruling 6; CR 1.13.1a)"
+    ],
     "nanoetching-matrix#1": [
       "rulings-2-asset-1.test.ts › Nanoetching Matrix: its last ability does not trigger when it is unrezzed (ruling 1; CR 9.3.7c)"
     ],
-    "nanoetching-matrix#2": [],
-    "nanuq#1": [],
-    "nanuq#2": [],
-    "nanuq#3": [],
-    "nanuq#4": [],
+    "nanoetching-matrix#2": [
+      "rulings-3c-asset-1.test.ts › Nanoetching Matrix: the abilities of three copies are three different actions, so Wage Workers gives no click and the action phase ends (ruling 2; CR 5.2.5b)",
+      "rulings-3c-asset-1.test.ts › Nanoetching Matrix: control, the basic action for 1 credit taken three times does make Wage Workers give 1 click (ruling 2)"
+    ],
+    "nanuq#1": [
+      "rulings-3c-program-1.test.ts › Nanuq: Beta Build putting it on top of the stack uninstalls it, so it is removed from the game and the stack keeps the top card it had (ruling 1; CR 8.5.1b)",
+      "rulings-3c-program-1.test.ts › Nanuq: control, Gordian Blade stays on top of the stack after Beta Build (ruling 1)"
+    ],
+    "nanuq#2": [
+      "rulings-3c-program-1.test.ts › Nanuq: control, trashed faceup after another installed card was trashed this turn, it is removed from the game and nothing is drawn (rulings 2, 3, 4)",
+      "rulings-3c-program-1.test.ts › Nanuq: trashed as another program is installed, it is removed from the game and Reaver still draws 1 card (ruling 2; filed, area 10, CR 9.1.8g: Reaver does not see the trash of a card that is then removed from the game)"
+    ],
+    "nanuq#3": [
+      "rulings-3c-program-1.test.ts › Nanuq: control, trashed faceup after another installed card was trashed this turn, it is removed from the game and nothing is drawn (rulings 2, 3, 4)",
+      "rulings-3c-program-1.test.ts › Nanuq: installed facedown by Apex and trashed for Endless Hunger, it stays in the heap, faceup (ruling 3; filed, area 10, CR 8.1.4a, 9.6.5b: the facedown Nanuq's ability still removes it from the game)"
+    ],
+    "nanuq#4": [
+      "rulings-3c-program-1.test.ts › Nanuq: control, trashed faceup after another installed card was trashed this turn, it is removed from the game and nothing is drawn (rulings 2, 3, 4)",
+      "rulings-3c-program-1.test.ts › Nanuq: turned facedown by Apocalypse, it stays installed and is not removed from the game (ruling 4; CR 8.1.4d)"
+    ],
     "napd-contract#2": [],
     "napd-contract#3": [
       "rulings-2-agenda-1.test.ts › NAPD Contract: a Runner who accesses it in R&D may steal it by paying 4 credits (ruling 3)",
@@ -2931,9 +3045,19 @@
     "nbn-reality-plus#4": [
       "rulings-identity.test.ts › NBN: Reality Plus: a Snare! drawn into HQ by the tag's draw ends the access, so the Runner cannot trash it (ruling 4; CR 7.1.7)"
     ],
-    "nbn-reality-plus#5": [],
-    "nbn-reality-plus#6": [],
-    "nebula-talent-management-making-stars#1": [],
+    "nbn-reality-plus#5": [
+      "rulings-3c-identity-1.test.ts › NBN: Reality Plus: its 2 credits come too late to be lost to Transfer of Wealth, so the Runner gains 6 from 5 credits and 4 from 2 (ruling 5)",
+      "rulings-3c-identity-1.test.ts › NBN: Reality Plus: control, after an earlier tag this turn Transfer of Wealth gives the Corp nothing (ruling 5)",
+      "rulings-3c-identity-1.test.ts › NBN: Reality Plus: with Transfer of Wealth it resolves after the tag and the loss, and before the Runner gains credits (ruling 5; filed, area 11, CR 9.6.5a: the Runner has already gained them when the identity's choice opens)"
+    ],
+    "nbn-reality-plus#6": [
+      "rulings-3c-identity-1.test.ts › NBN: Reality Plus: cards it draws because of Behold! during a breach of R&D leave the deck, and the accesses go on from the new top (ruling 6)",
+      "rulings-3c-identity-1.test.ts › NBN: Reality Plus: control, when it gains credits instead the second access is the next card (ruling 6)"
+    ],
+    "nebula-talent-management-making-stars#1": [
+      "rulings-3c-identity-1.test.ts › Nebula Talent Management: control, on its flipped side Hedge Fund as the first operation gives a click, and the Corp goes on (ruling 1)",
+      "rulings-3c-identity-1.test.ts › Nebula Talent Management: on its flipped side, Hard-Hitting News as the first operation still ends the action phase, click or no click (ruling 1; filed, area 11, CR 5.4.3e: the click it gives is kept and the Corp gets another action)"
+    ],
     "nerve-agent#1": [
       "rulings-2-program-2.test.ts › Nerve Agent: as the Runner breaches HQ, before any card is accessed, they choose a number less than its virus counters, then access that many more cards (ruling 1; filed, area 11, CR 7.3.4: the extra-access choice loops)"
     ],
@@ -2966,7 +3090,9 @@
       "rulings-2-operation-1.test.ts › NEXT Activation Command: Quetzal, a non-icebreaker card, cannot break a subroutine while it is active (ruling 1; answered part only)",
       "rulings-2-operation-1.test.ts › NEXT Activation Command: the Runner cannot click through a bioroid, which is not an icebreaker (ruling 1; follow-up; filed, area 11, CR 1.2.1: a bioroid is treated as an icebreaker)"
     ],
-    "next-big-thing#1": [],
+    "next-big-thing#1": [
+      "rulings-3c-agenda-1.test.ts › Next Big Thing: from the Runner's score area only the Corp may use it, on their own turn (ruling 1)"
+    ],
     "next-wave-2#2": [
       "rulings-2-agenda-1.test.ts › NEXT Wave 2: Bifrost Array can trigger its scoring ability, which may do 1 core damage with a rezzed NEXT ice (ruling 2)",
       "rulings-2-agenda-1.test.ts › NEXT Wave 2: 24/7 News Cycle can resolve its scoring ability, which may do 1 core damage with a rezzed NEXT ice (ruling 2)"
@@ -2974,11 +3100,22 @@
     "nfr#1": [
       "rulings-2-program-2.test.ts › Nfr: on the Runner's turn, after fully breaking Ice Wall it has its power counter before The Twins makes the Runner encounter Ice Wall again (ruling 1; CR 9.2.8d)"
     ],
-    "nga#1": [],
-    "nga#2": [],
-    "nga#3": [],
-    "nga#4": [],
-    "nga#5": [],
+    "nga#1": [
+      "rulings-3c-program-1.test.ts › Nga: the Corp, not the Runner, trashes the sabotaged card, from HQ or R&D, so Demolisher pays nothing for it and still pays for the Runner's first trash that turn (ruling 1; CR 10.12.1, 1.14.5a)"
+    ],
+    "nga#2": [
+      "rulings-3c-program-1.test.ts › Nga: with one card left in HQ and R&D together, sabotage 2 trashes it, and that is all (ruling 2; CR 10.12.3b)"
+    ],
+    "nga#3": [
+      "rulings-3c-program-1.test.ts › Nga: with 1 card in R&D, the Corp has to take at least 1 of the 2 cards from HQ (ruling 3; CR 10.12.3a)",
+      "rulings-3c-program-1.test.ts › Nga: control, with 3 cards in R&D the Corp may take none from HQ, and the top 2 of R&D are trashed (ruling 3; CR 10.12.2)"
+    ],
+    "nga#4": [
+      "rulings-3c-program-1.test.ts › Nga: with 1 card in HQ, the Corp trashes 2 cards all the same: that card and the top of R&D, or the top 2 of R&D (ruling 4; CR 10.12.1, 10.12.2)"
+    ],
+    "nga#5": [
+      "rulings-3c-program-1.test.ts › Nga: the Corp picks from HQ without seeing the top of R&D; both cards enter Archives facedown, where the Corp sees them and the Runner does not (ruling 5; CR 10.12.2, 10.12.2b, 4.4.6c)"
+    ],
     "ngo-front#1": [
       "rulings-2-asset-1.test.ts › NGO Front: after Pravdivost Consulting places a counter on it at a successful run, the Corp cannot use it before the breach; no paid ability window comes (ruling 1; CR 6.7.1)"
     ],
@@ -2988,25 +3125,54 @@
     "nightdancer#1": [
       "rulings-2-ice-1.test.ts › Nightdancer: when its subroutines resolve while the Runner has no click to lose, the Corp still has an additional click for each on its next turn (ruling 1)"
     ],
-    "nightmare-archive#1": [],
-    "nightmare-archive#2": [],
+    "nightmare-archive#1": [
+      "rulings-3c-asset-1.test.ts › Nightmare Archive: Caldera may prevent its core damage for 3 credits, and it is still removed from the game (ruling 1)",
+      "rulings-3c-asset-1.test.ts › Nightmare Archive: control, without Caldera the core damage trashes a card and lowers the maximum hand size, and it is removed from the game (ruling 1)"
+    ],
+    "nightmare-archive#2": [
+      "rulings-3c-asset-1.test.ts › Nightmare Archive: control, still in HQ when the core damage comes from Stimhack, it may be trashed for the sabotage (ruling 2)",
+      "rulings-3c-asset-1.test.ts › Nightmare Archive: it is out of the game before Esâ Afontov's ability can be used, so it cannot be trashed for that sabotage (ruling 2; filed, area 10, CR 9.11.3: Esâ Afontov's ability resolves before the card is removed)"
+    ],
     "no-free-lunch#1": [
       "rulings-resource.test.ts › No Free Lunch: it cannot be used while Gachapon's install is resolving, only with priority in a paid ability window (ruling 1)"
     ],
-    "no-free-lunch#2": [],
+    "no-free-lunch#2": [
+      "rulings-3c-resource-1.test.ts › No Free Lunch: the tag from the Ping the Corp just rezzed cannot be removed before the Corp spends it on B-1001 (ruling 2)",
+      "rulings-3c-resource-1.test.ts › No Free Lunch: control, once the Corp passes instead, the Runner removes the tag and B-1001 has nothing to pay with (ruling 2; follow-up)"
+    ],
     "no-one-home#1": [
       "rulings-2-resource-2.test.ts › No One Home: against Snare!, it triggers after the Corp pays 4, and if the trace fails the Runner chooses to prevent the net damage instead of the tag (ruling 1; follow-up; filed, area 11, CR 1.2.1: no choice between preventing damage and avoiding the tag)"
     ],
-    "no-one-home#2": [],
+    "no-one-home#2": [
+      "rulings-3c-resource-1.test.ts › No One Home: it is offered on Snare! after the Corp paid 4 credits and before any tag or damage (ruling 2)",
+      "rulings-3c-resource-1.test.ts › No One Home: control, with no earlier tag or net damage that turn the newly installed copy is offered against the tag (ruling 2; follow-up)",
+      "rulings-3c-resource-1.test.ts › No One Home: after the trace fails, the Runner picks between no tag and no net damage (ruling 2; filed, area 11, CR 1.2.1: the tag is prevented with no choice)",
+      "rulings-3c-resource-1.test.ts › No One Home: two copies are used one after the other, and together prevent the tag and the net damage (ruling 2; follow-up; filed, area 11, CR 1.2.1: the first copy prevents the tag with no choice, and the second is not offered against the net damage)",
+      "rulings-3c-resource-1.test.ts › No One Home: a second copy installed after net damage was already prevented that turn is not offered against a tag (ruling 2; follow-up; filed, area 11, CR 9.2.9e: the trace cannot start while the net damage is pending)"
+    ],
     "noise-hacker-extraordinaire#2": [
       "rulings-2-identity-1.test.ts › Noise: the card his ability trashes from R&D goes to Archives facedown (ruling 2; CR 4.4.6b)"
     ],
-    "nonequivalent-exchange#1": [],
+    "nonequivalent-exchange#1": [
+      "rulings-3c-operation-1.test.ts › Nonequivalent Exchange: the Corp either has both players gain 2 or neither, never only one (ruling 1)"
+    ],
     "nova-initiumia-catalyst-impetus#1": [],
-    "nova-initiumia-catalyst-impetus#2": [],
-    "nurse-hanh#1": [],
-    "nuvem-sa-law-of-the-land#1": [],
-    "nuvem-sa-law-of-the-land#2": [],
+    "nova-initiumia-catalyst-impetus#2": [
+      "rulings-3c-identity-1.test.ts › Nova Initiumia: control, Corroder trashed from Topan: Ormas Leader's grip gives Storgotic Resonator 1 counter (ruling 2)",
+      "rulings-3c-identity-1.test.ts › Nova Initiumia: a neutral card does not match its faction, so Storgotic Resonator gets no counter when one is trashed (ruling 2; filed, area 10, CR 2.13.1: a neutral card counts as matching a neutral identity, so it gets 1)"
+    ],
+    "nurse-hanh#1": [
+      "rulings-3c-resource-1.test.ts › Nurse Hạnh: facedown agendas Moon Pool reveals from Archives and shuffles away are not turned faceup, so the Runner draws nothing (ruling 1)",
+      "rulings-3c-resource-1.test.ts › Nurse Hạnh: control, breaching Archives turns the same 2 cards faceup and the Runner draws 2 (ruling 1; follow-up)"
+    ],
+    "nuvem-sa-law-of-the-land#1": [
+      "rulings-3c-identity-1.test.ts › Nuvem SA: after Hard-Hitting News the Corp still looks at the top of R&D and may trash it for 2 credits, then its action phase is over (ruling 1)",
+      "rulings-3c-identity-1.test.ts › Nuvem SA: control, leaving the card there gives no credits and R&D stays as it was (ruling 1)"
+    ],
+    "nuvem-sa-law-of-the-land#2": [
+      "rulings-3c-identity-1.test.ts › Nuvem SA: the top of R&D trashed by the Corp for Marrow's sabotage pays it 2 credits (ruling 2)",
+      "rulings-3c-identity-1.test.ts › Nuvem SA: control, a card trashed from HQ for the sabotage pays nothing (ruling 2)"
+    ],
     "nyashia#1": [
       "rulings-2-program-2.test.ts › Nyashia: on one breach of R&D the Runner may remove only 1 power counter, for 1 more card (ruling 1)"
     ],
@@ -3080,10 +3246,27 @@
     "ob-superheavy-logistics-extract-export-excel#21": [
       "rulings-identity.test.ts › Ob Superheavy Logistics: R&D is shuffled when Spin Doctor is found, before it is installed and draws 2 (ruling 21)"
     ],
-    "ob-superheavy-logistics-extract-export-excel#22": [],
-    "ob-superheavy-logistics-extract-export-excel#23": [],
-    "ob-superheavy-logistics-extract-export-excel#24": [],
-    "ob-superheavy-logistics-extract-export-excel#25": [],
+    "ob-superheavy-logistics-extract-export-excel#22": [
+      "rulings-3c-identity-1.test.ts › Ob Superheavy Logistics: Word on the Street that Baz installs during the score pays the Runner when Azef Protocol was installed on an earlier turn (ruling 22)",
+      "rulings-3c-identity-1.test.ts › Ob Superheavy Logistics: Word on the Street that Baz installs during the score adds no cost to an Azef Protocol installed this turn (ruling 22; filed, area 11, CR 1.16.10b: its additional cost is still taken after the others)",
+      "rulings-3c-identity-1.test.ts › Ob Superheavy Logistics: control, Word on the Street installed before the score starts must go to the Corp's score area, for 1 point less (ruling 22; filed, area 10, CR 8.1.4f: Word on the Street counts as rezzed in the Corp's score area)"
+    ],
+    "ob-superheavy-logistics-extract-export-excel#23": [
+      "rulings-3c-identity-1.test.ts › Ob Superheavy Logistics: only the printed rez cost counts, so for Funhouse (5) it finds Neural Katana (4) and never Biawak, whatever could be forfeited (ruling 23)",
+      "rulings-3c-identity-1.test.ts › Ob Superheavy Logistics: control, finding nothing installs nothing and R&D is shuffled (ruling 23)"
+    ],
+    "ob-superheavy-logistics-extract-export-excel#24": [
+      "rulings-3c-identity-1.test.ts › Ob Superheavy Logistics: when Baz declines at both rezzes, Boomerang stays in the grip and he gets no later chance to install it (ruling 24)",
+      "rulings-3c-identity-1.test.ts › Ob Superheavy Logistics: control, when Hafrún chooses Marjanah, the Boomerang Baz installed can still break Stavka's subroutines (ruling 24)",
+      "rulings-3c-identity-1.test.ts › Ob Superheavy Logistics: Baz installs Boomerang on Stavka's rez, before Stavka's ability and the search, and Hafrún may choose it (ruling 24; filed, area 11, CR 9.2.8b: the ice's own abilities resolve before his)",
+      "rulings-3c-identity-1.test.ts › Ob Superheavy Logistics: Baz installs Boomerang on Hafrún's rez, before Hafrún's ability, which may choose it (ruling 24; filed, area 11, CR 9.2.8b: the ice's own abilities resolve before his)",
+      "rulings-3c-identity-1.test.ts › Ob Superheavy Logistics: once Hafrún's ability has resolved, Baz is not asked again about these rezzes (ruling 24; filed, area 11, CR 9.2.8b: the ice's own abilities resolve before his)"
+    ],
+    "ob-superheavy-logistics-extract-export-excel#25": [
+      "rulings-3c-identity-1.test.ts › Ob Superheavy Logistics: once Lamplighter is trashed the emptied remote is gone, so AMAZE Amusements goes elsewhere and gives no tags (ruling 25)",
+      "rulings-3c-identity-1.test.ts › Ob Superheavy Logistics: control, with Ice Wall also protecting the remote AMAZE Amusements may go in its root (ruling 25)",
+      "rulings-3c-identity-1.test.ts › Ob Superheavy Logistics: control, AMAZE Amusements installed in the remote that Ice Wall keeps gives 2 tags as the run ends (ruling 25; filed, area 10, CR 9.6.5b: AMAZE Amusements that enters play during the run gives no tags)"
+    ],
     "ob-superheavy-logistics-extract-export-excel#26": [
       "rulings-identity.test.ts › Ob Superheavy Logistics: trashing Calibration Testing, the Corp may install a card in its root and place the counter on it, since 'this server' is the one it was in (ruling 26)"
     ],
@@ -3103,8 +3286,12 @@
     "oduduwa#1": [
       "rulings-2-ice-1.test.ts › Oduduwa: X is counted after the first advancement counter is placed on it, so on the first encounter the Corp may place 1 on another ice (ruling 1)"
     ],
-    "off-the-books#1": [],
-    "off-the-books#2": [],
+    "off-the-books#1": [
+      "rulings-3c-agenda-1.test.ts › Off the Books: scored with 3 advancement counters beside a rezzed SanSan City Grid it gets 1 agenda counter, and none beside an unrezzed one (ruling 1)"
+    ],
+    "off-the-books#2": [
+      "rulings-3c-agenda-1.test.ts › Off the Books: the card it finds may be a sixth card in HQ, and the Corp does not discard again (ruling 2)"
+    ],
     "omar-keung-conspiracy-theorist#1": [
       "rulings-2-identity-1.test.ts › Omar Keung: the Runner chooses HQ or R&D only when the run would be declared successful, not when using the ability (ruling 1; filed, area 11, CR 1.2.1: no run starts)"
     ],
@@ -3115,12 +3302,29 @@
       "rulings-2-event-1.test.ts › On the Lam: Street Peddler cannot install it (ruling 1; follow-up)",
       "rulings-2-event-1.test.ts › On the Lam: using its ability does not trigger Wasteland (ruling 1; filed, area 11, CR 1.2.1: the prevention is never offered)"
     ],
-    "oppo-research#1": [],
-    "oppo-research#2": [],
-    "oppo-research#3": [],
-    "oppo-research#4": [],
-    "oracle-thinktank#1": [],
-    "orca#1": [],
+    "oppo-research#1": [
+      "rulings-3c-operation-1.test.ts › Oppo Research: the Corp's action phase ends once all of it has resolved, whether or not the 5 credits are paid (ruling 1)",
+      "rulings-3c-operation-1.test.ts › Oppo Research: control, below threat 3 no payment is offered, and the action phase still ends (ruling 1)"
+    ],
+    "oppo-research#2": [
+      "rulings-3c-operation-1.test.ts › Oppo Research: control, when Reality Plus draws 2 cards instead, 3 credits cannot pay the 5 and the Runner keeps 2 tags (ruling 2)",
+      "rulings-3c-operation-1.test.ts › Oppo Research: Reality Plus resolves between its two abilities, so the 2 credits it gives help pay the 5 (ruling 2; filed, area 11, CR 9.7.1: once Reality Plus has resolved, the threat ability is dropped and the Corp is never asked to pay)"
+    ],
+    "oppo-research#3": [
+      "rulings-3c-operation-1.test.ts › Oppo Research: No One Home can stop only the first 2 tags, and is offered before the Corp decides on the payment (ruling 3)",
+      "rulings-3c-operation-1.test.ts › Oppo Research: control, below threat 3 No One Home leaves the Runner with no tags at all (ruling 3)"
+    ],
+    "oppo-research#4": [
+      "rulings-3c-operation-1.test.ts › Oppo Research: at threat 3, paying the 5 credits gives 2 tags on top of the first 2, for 4 in all (ruling 4)",
+      "rulings-3c-operation-1.test.ts › Oppo Research: control, with the payment declined or below threat 3 the Runner has 2 tags (ruling 4)"
+    ],
+    "oracle-thinktank#1": [
+      "rulings-3c-agenda-1.test.ts › Oracle Thinktank: from the Runner's score area only the Corp may use it, on their own turn (ruling 1)"
+    ],
+    "orca#1": [
+      "rulings-3c-program-1.test.ts › Orca: its first full break charges Earthrise Hotel, from 3 counters to 4 or from 2 to 3 (ruling 1)",
+      "rulings-3c-program-1.test.ts › Orca: control, an installed card with no power counter cannot be charged (ruling 1)"
+    ],
     "order-of-sol#2": [
       "rulings-2-resource-2.test.ts › Order of Sol: paying 5 credits to play Sure Gamble from a pool of 5 empties the pool, so the Runner gains 1 credit during that play and ends with 10 (ruling 2)"
     ],
@@ -3191,9 +3395,17 @@
     "patchwork#1": [
       "rulings-hardware.test.ts › Patchwork: with only 3 credits the Runner may play Sure Gamble, trashing a grip card to pay 2 less (ruling 1)"
     ],
-    "patchwork#2": [],
-    "patchwork#3": [],
-    "patchwork#4": [],
+    "patchwork#2": [
+      "rulings-3c-hardware-1.test.ts › Patchwork: control, trashing Sure Gamble to it leaves too few cards for Moshing's additional cost, and with 3 more cards in the grip Moshing resolves (ruling 2)",
+      "rulings-3c-hardware-1.test.ts › Patchwork: 2 cards drawn from Steelskin Scarring, trashed to it as Moshing is played, can be trashed for Moshing's additional cost (ruling 2; filed, area 11, CR 9.9.6c: the cost is checked before Patchwork is used, so the play is refused)"
+    ],
+    "patchwork#3": [
+      "rulings-3c-hardware-1.test.ts › Patchwork: the event was named before it is used, so cards drawn from Steelskin Scarring cannot be played in its place (ruling 3; CR 1.15.2f)"
+    ],
+    "patchwork#4": [
+      "rulings-3c-hardware-1.test.ts › Patchwork: control, Diesel trashed to it gives no credits, so the 2 credits it takes off must be enough by themselves (ruling 4)",
+      "rulings-3c-hardware-1.test.ts › Patchwork: Strike Fund, trashed to it, gives its 2 credits in time to pay for Sure Gamble or Earthrise Hotel (ruling 4; filed, area 11, CR 9.9.6c, 8.5.16d: the cost is checked against the credits held before the trash, so the play and the install are refused)"
+    ],
     "patron#1": [
       "rulings-2-resource-2.test.ts › Patron: with an empty stack, a successful run on the chosen server is still replaced, so there is no breach and no draw (ruling 1)"
     ],
@@ -3213,8 +3425,14 @@
     "peeping-tom#1": [
       "rulings-2-ice-2.test.ts › Peeping Tom: the subroutines it gains last only for the run, so on a later run naming a type the grip lacks it has none (ruling 1)"
     ],
-    "peer-review#1": [],
-    "peer-review#2": [],
+    "peer-review#1": [
+      "rulings-3c-operation-1.test.ts › Peer Review: control, The Zwicky Group's draw is offered after the credits of Hedge Fund, and with another identity Peer Review has nothing here to install (ruling 1)",
+      "rulings-3c-operation-1.test.ts › Peer Review: The Zwicky Group draws after the 7 credits and before the install, so the drawn card can be installed (ruling 1; filed, area 10, CR 9.7.2d: The Zwicky Group's draw is never offered for the credits of Peer Review)",
+      "rulings-3c-operation-1.test.ts › Peer Review: control, with The Zwicky Group's draw declined nothing in HQ can go in a remote root (ruling 1; filed, area 10, CR 9.7.2d: The Zwicky Group's draw is never offered for the credits of Peer Review)"
+    ],
+    "peer-review#2": [
+      "rulings-3c-operation-1.test.ts › Peer Review: the Runner is shown the revealed cards but not which card is then installed (ruling 2)"
+    ],
     "pelangi#1": [
       "rulings-2-program-2.test.ts › Pelangi: the subtype chosen must be an ice subtype that exists, so a program subtype like fracter is not offered and every ice subtype is (ruling 1; filed, area 11, CR 2.16.7d: only 3 subtypes are offered)"
     ],
@@ -3224,8 +3442,15 @@
     "penumbral-toolkit#1": [
       "rulings-2-resource-2.test.ts › Penumbral Toolkit: Whitespace's lose 3 credits takes only from the credit pool, not from credits hosted on the Toolkit (ruling 1)"
     ],
-    "perfect-recall#1": [],
-    "perfect-recall#2": [],
+    "perfect-recall#1": [
+      "rulings-3c-upgrade-1.test.ts › Perfect Recall: Light the Fire! trashes the unrezzed PAD Campaign in the remote, because the Runner cannot see that it is a copy of the revealed card (ruling 1; followed)",
+      "rulings-3c-upgrade-1.test.ts › Perfect Recall: control, Light the Fire! does not trash a rezzed PAD Campaign, which the Runner can see is a copy of the revealed card (ruling 1; filed, area 11, CR 1.2.2: it is trashed; followed)",
+      "rulings-3c-upgrade-1.test.ts › Perfect Recall: Clan Vengeance trashes the revealed PAD Campaign, the only card in HQ, at random as usual (ruling 1; filed, area 12, CR 1.12.6: its counters are counted after it is trashed for the cost, so it trashes nothing; followed)"
+    ],
+    "perfect-recall#2": [
+      "rulings-3c-upgrade-1.test.ts › Perfect Recall: control, a Corp that never used the ability in that run loses Hostile Takeover to the Runner (ruling 2; CR 7.2.3)",
+      "rulings-3c-upgrade-1.test.ts › Perfect Recall: trashed after its ability is used, it still stops the Runner from stealing the installed Hostile Takeover until the run ends; on a later run they can steal it (ruling 2; filed, area 11, CR 9.10.1: the agenda can be stolen)"
+    ],
     "persephone#1": [
       "rulings-2-program-2.test.ts › Persephone: after both of Pup's subroutines resolve, the Runner trashes 1 card from the stack and the top 2 cards of R&D are trashed (ruling 1)"
     ],
@@ -3235,23 +3460,58 @@
       "rulings-2-resource-2.test.ts › Personal Workshop: a hosted Parasite whose last power counter is removed while no ice is rezzed is not installed and stays hosted (ruling 5; outdated in that part, CR 8.5.14, 9.6.7d: nothing trashes it)",
       "rulings-2-resource-2.test.ts › Personal Workshop: when it is uninstalled, its hosted cards are trashed and their counters removed (ruling 5)"
     ],
-    "personality-profiles#2": [],
-    "petty-cash#1": [],
-    "petty-cash#2": [],
-    "petty-cash#3": [],
-    "petty-cash#4": [],
+    "personality-profiles#2": [
+      "rulings-3c-agenda-1.test.ts › Personality Profiles: with Hostage the only card in the grip nothing is trashed, and the connection is still added and installed (ruling 2)",
+      "rulings-3c-agenda-1.test.ts › Personality Profiles: Hostage's search trashes a card from the grip, never the connection it found (ruling 2; filed, area 13, CR 8.7.5: Hostage's search does not trigger Personality Profiles)"
+    ],
+    "petty-cash#1": [
+      "rulings-3c-operation-1.test.ts › Petty Cash: played by its own ability it is not a basic play action, so Wage Workers waits for the third one after it (ruling 1)",
+      "rulings-3c-operation-1.test.ts › Petty Cash: its own ability, a basic play and a basic credit are three different actions for MirrorMorph (ruling 1)",
+      "rulings-3c-operation-1.test.ts › Petty Cash: control, played from HQ it is the same action as the next basic play, and MirrorMorph offers nothing (ruling 1)"
+    ],
+    "petty-cash#2": [
+      "rulings-3c-operation-1.test.ts › Petty Cash: played from Archives it leaves the game without going back there, so Regenesis still finds nothing added to Archives this turn (ruling 2)",
+      "rulings-3c-operation-1.test.ts › Petty Cash: control, played from HQ it is trashed to Archives, and Regenesis offers nothing (ruling 2)"
+    ],
+    "petty-cash#3": [
+      "rulings-3c-operation-1.test.ts › Petty Cash: Humanoid Resources, used as the first action, can play it, since that action is not finished (ruling 3)",
+      "rulings-3c-operation-1.test.ts › Petty Cash: control, after Biotic Labor an action is finished, so Humanoid Resources cannot play it (ruling 3; filed, area 11, CR 5.2.2a: Petty Cash is offered and played, its play restriction is not checked)"
+    ],
+    "petty-cash#4": [
+      "rulings-3c-operation-1.test.ts › Petty Cash: rezzing a card is not an action, so it can still be played after one (ruling 4)",
+      "rulings-3c-operation-1.test.ts › Petty Cash: after a basic action, or a card's click ability, it can be played neither from HQ nor from Archives (ruling 4)"
+    ],
     "pharos#1": [
       "rulings-ice.test.ts › Pharos: the Corp can advance it while it is unrezzed (ruling 1; filed, area 12, CR 1.18.3: Pharos cannot be advanced at all)"
     ],
-    "phat-gioan-baotixita#1": [],
-    "phat-gioan-baotixita#2": [],
-    "physarum-entangler#1": [],
-    "physarum-entangler#2": [],
-    "pichacao#1": [],
+    "phat-gioan-baotixita#1": [
+      "rulings-3c-asset-1.test.ts › Phật Gioan Baotixita: the Corp may keep the counters but not decline the ability, so 1 net damage is done (ruling 1)",
+      "rulings-3c-asset-1.test.ts › Phật Gioan Baotixita: control, removing both counters does 3 net damage (ruling 1)"
+    ],
+    "phat-gioan-baotixita#2": [
+      "rulings-3c-asset-1.test.ts › Phật Gioan Baotixita: with no counters it does 1 net damage when the turn's first agenda is stolen, and nothing for the second (ruling 2)",
+      "rulings-3c-asset-1.test.ts › Phật Gioan Baotixita: with no counters it does 1 net damage when the turn's first agenda is scored, and nothing for the second (ruling 2)"
+    ],
+    "physarum-entangler#1": [
+      "rulings-3c-program-1.test.ts › Physarum Entangler: after AgInfusion moves the Runner to R&D, the open window is finished before the encounter, so Simulchip can install it on Enigma (ruling 1; outdated: CR 6.1.3d)",
+      "rulings-3c-program-1.test.ts › Physarum Entangler: installed on Enigma in that window, it is there as the encounter begins, and 2 credits bypass Enigma (ruling 1; outdated: CR 6.1.3d; filed, area 11, CR 6.1.3d: the Runner passes the new server's ice without an encounter)",
+      "rulings-3c-program-1.test.ts › Physarum Entangler: control, installed on Enigma only once the encounter has begun, it comes too late to bypass it (ruling 1; filed, area 11, CR 6.9.3a, 9.6.5b: the bypass is a paid ability usable at any time in the encounter)"
+    ],
+    "physarum-entangler#2": [
+      "rulings-3c-program-1.test.ts › Physarum Entangler: bypassing Anansi for 3 credits stops its subroutines, but Anansi was not fully broken, so it does 3 net damage as the encounter ends (ruling 2; CR 6.5.7a, 6.5.8a)",
+      "rulings-3c-program-1.test.ts › Physarum Entangler: control, with Anansi's 3 subroutines broken by Orca instead, the encounter ends with no damage (ruling 2; CR 6.5.7a)"
+    ],
+    "pichacao#1": [
+      "rulings-3c-program-1.test.ts › Pichação: passing ice that hosts two copies gives 2 clicks; the copy resolved first stays on the ice and the second goes to the grip (ruling 1)",
+      "rulings-3c-program-1.test.ts › Pichação: control, with either copy's click declined the Runner gains 1 click and both copies stay on the ice (ruling 1)"
+    ],
     "ping#1": [
       "rulings-ice.test.ts › Ping: rezzed by Send a Message during a run on its server, it gives the Runner a tag (ruling 1)"
     ],
-    "ping#2": [],
+    "ping#2": [
+      "rulings-3c-ice-1.test.ts › Ping: rezzed in its approach it gives 1 tag, and the Corp may spend that tag on B-1001 before the Runner may act (ruling 2)",
+      "rulings-3c-ice-1.test.ts › Ping: control, when the Corp passes instead the Runner may trash No Free Lunch, and B-1001 has no tag left to use (ruling 2)"
+    ],
     "pinhole-threading#1": [
       "rulings-event.test.ts › Pinhole Threading: its access is not a breach, so Aumakua gets no counter (ruling 1; CR 6.7.4b)"
     ],
@@ -3267,21 +3527,55 @@
     "pinhole-threading#5": [
       "rulings-event.test.ts › Pinhole Threading: on a run on a central server, Cezve's credits pay to trash an asset accessed in a remote root (ruling 5)"
     ],
-    "piranhas#1": [],
-    "pivot#1": [],
-    "pivot#2": [],
-    "plutus#1": [],
-    "plutus#2": [],
-    "plutus#3": [],
-    "poetri-luxury-brands-all-the-rage#1": [],
-    "poetri-luxury-brands-all-the-rage#2": [],
-    "poetri-luxury-brands-all-the-rage#3": [],
-    "poison-vial#1": [],
+    "piranhas#1": [
+      "rulings-3c-ice-1.test.ts › Piranhas: Steelskin Scarring trashed by the net damage draws 2 cards before the last subroutine counts the grip (ruling 1)",
+      "rulings-3c-ice-1.test.ts › Piranhas: control, when the damage trashes Sure Gamble the grip is empty and the run ends (ruling 1)"
+    ],
+    "pivot#1": [
+      "rulings-3c-operation-1.test.ts › Pivot: its threat ability can install Slash and Burn Agriculture but not use its ability from HQ, which needs an action of its own (ruling 1)"
+    ],
+    "pivot#2": [
+      "rulings-3c-operation-1.test.ts › Pivot: the operation its threat ability plays is not another play action, so Wage Workers counts one for both (ruling 2; filed, area 11, CR 5.2.5a: playing an operation that asks for a choice is not counted as taking the action)",
+      "rulings-3c-operation-1.test.ts › Pivot: control, with Biotic Labor played by a basic action instead, the third operation gives the click (ruling 2; filed, area 11, CR 5.2.5a: playing an operation that asks for a choice is not counted as taking the action)"
+    ],
+    "plutus#1": [
+      "rulings-3c-asset-1.test.ts › Plutus: the operation it plays goes from the play area out of the game, not to Archives, so Regenesis can still add the facedown agenda (ruling 1)",
+      "rulings-3c-asset-1.test.ts › Plutus: control, Beanstalk Royalties played from HQ goes to Archives, and Regenesis adds nothing (ruling 1)"
+    ],
+    "plutus#2": [
+      "rulings-3c-asset-1.test.ts › Plutus: Hedge Fund played from Archives as the turn begins costs its 5 credits but no click (ruling 2)",
+      "rulings-3c-asset-1.test.ts › Plutus: control, Hedge Fund played from HQ with the basic action spends a click (ruling 2)",
+      "rulings-3c-asset-1.test.ts › Plutus: Blue Level Clearance played from Archives still costs its extra click, so the Corp starts the action phase with 2 clicks (ruling 2; filed, area 11, CR 1.16.10: the extra click is not spent)"
+    ],
+    "plutus#3": [
+      "rulings-3c-asset-1.test.ts › Plutus: the 3 HQ cards trashed to rez it are faceup in Archives, where the Runner sees them (ruling 3)",
+      "rulings-3c-asset-1.test.ts › Plutus: control, a card discarded to hand size is facedown in Archives, and the Runner does not see which it is (ruling 3)"
+    ],
+    "poetri-luxury-brands-all-the-rage#1": [
+      "rulings-3c-identity-1.test.ts › Poétrï Luxury Brands: Palisade, already accessed in HQ, is still known to the Runner once installed (ruling 1)",
+      "rulings-3c-identity-1.test.ts › Poétrï Luxury Brands: when Enigma, not yet accessed, is installed the Runner sees an unknown card, and Palisade still in HQ (ruling 1)",
+      "rulings-3c-identity-1.test.ts › Poétrï Luxury Brands: control, with no install Palisade stays visible in HQ until the breach ends (ruling 1)"
+    ],
+    "poetri-luxury-brands-all-the-rage#2": [
+      "rulings-3c-identity-1.test.ts › Poétrï Luxury Brands: Byte! installed in the server being breached is accessed only if the Runner makes it a candidate (ruling 2)",
+      "rulings-3c-identity-1.test.ts › Poétrï Luxury Brands: control, Byte! installed in another remote is not accessed in this breach, and the Runner is not asked (ruling 2)"
+    ],
+    "poetri-luxury-brands-all-the-rage#3": [
+      "rulings-3c-identity-1.test.ts › Poétrï Luxury Brands: the Runner can tell that the card installed from R&D was the second from the top, not the third (ruling 3; filed, area 13, CR 4.1.7a, 10.2.3b: the Runner's view is the same whichever of the 3 cards was installed)",
+      "rulings-3c-identity-1.test.ts › Poétrï Luxury Brands: a PAD Campaign it installs from the top 3 of R&D is hidden from the Runner, and the other two stay in order, unseen (ruling 3; filed, area 13, CR 4.1.2b: while the Corp looks, the cards are in no zone list)",
+      "rulings-3c-identity-1.test.ts › Poétrï Luxury Brands: control, installing none of the 3 cards leaves R&D unchanged and shows the Runner nothing (ruling 3; filed, area 13, CR 4.1.2b: while the Corp looks, the cards are in no zone list)"
+    ],
+    "poison-vial#1": [
+      "rulings-3c-hardware-1.test.ts › Poison Vial: a subroutine broken with Ansel 1.0's own ability counts as one the Runner has broken, so it may be used for the other two (ruling 1)"
+    ],
     "political-dealings#2": [
       "rulings-2-asset-1.test.ts › Political Dealings: after it installs the agenda from a Daily Business Show draw, the Corp must add the other drawn card, not the installed agenda, to the bottom of R&D (ruling 2; filed, area 13, CR 1.12.1: the installed agenda is also sent to the bottom of R&D)",
       "rulings-2-asset-1.test.ts › Political Dealings: when Daily Business Show draws two agendas and it installs both, neither installed agenda goes to the bottom of R&D (ruling 2; follow-up; filed, area 13, CR 1.12.1: the installed agendas are also sent to the bottom of R&D)"
     ],
-    "political-dealings#3": [],
+    "political-dealings#3": [
+      "rulings-3c-asset-1.test.ts › Political Dealings: an agenda Fast Track adds to HQ is not drawn, so there is no offer to install it (ruling 3)",
+      "rulings-3c-asset-1.test.ts › Political Dealings: control, the same agenda drawn with the basic action may be revealed and installed (ruling 3)"
+    ],
     "political-graffiti#1": [
       "rulings-2-event-2.test.ts › Political Graffiti: hosted on AstroScript Pilot Program, the agenda is worth 1 agenda point (ruling 1)",
       "rulings-2-event-2.test.ts › Political Graffiti: hosted on Project Beale with 1 agenda counter, the agenda is worth 2 agenda points (ruling 1; follow-up)"
@@ -3295,8 +3589,14 @@
       "rulings-2-event-2.test.ts › Populist Rally: it can be played when the Corp already has 0 clicks to spend on their next turn (ruling 1; outdated, docs/cr-removed-rules.md: CR version 25.04 removed the rule it rests on)",
       "rulings-2-event-2.test.ts › Populist Rally: it can be played while the Corp still has a click to lose on their next turn (ruling 1; control)"
     ],
-    "power-shutdown#1": [],
-    "power-shutdown#2": [],
+    "power-shutdown#1": [
+      "rulings-3c-operation-1.test.ts › Power Shutdown: the number is set before any card is seen, those cards go at once, and the Runner must trash the one program it reaches (ruling 1)",
+      "rulings-3c-operation-1.test.ts › Power Shutdown: control, with 2 cards no installed card is cheap enough and none is trashed (ruling 1)"
+    ],
+    "power-shutdown#2": [
+      "rulings-3c-operation-1.test.ts › Power Shutdown: the number stops at the size of R&D, so with 4 cards left Carmen is out of reach, and an empty R&D does not lose the game yet (ruling 2)",
+      "rulings-3c-operation-1.test.ts › Power Shutdown: control, with 5 cards in R&D it reaches Carmen (ruling 2)"
+    ],
     "power-shutdown#4": [
       "rulings-2-operation-2.test.ts › Power Shutdown: the Corp can play it while the Runner has no installed cards (ruling 4)",
       "rulings-2-operation-2.test.ts › Power Shutdown: control, it cannot be played when the Runner made no run during their last turn (ruling 4)"
@@ -3322,12 +3622,30 @@
       "rulings-2-operation-2.test.ts › Preemptive Action: after it resolves the Corp's action phase ends, so the clicks left go unused (ruling 1; filed, area 13, CR 4.1.2b: a card is in both the play area and removed from game)",
       "rulings-2-operation-2.test.ts › Preemptive Action: played first with Subcontract, it ends the action phase, no second operation is played and Subcontract is trashed (ruling 1; follow-up; filed, area 13, CR 4.1.2b: a card is in both the play area and removed from game)"
     ],
-    "pretty-mary-da-silva#1": [],
-    "pretty-mary-da-silva#2": [],
-    "pretty-mary-da-silva#3": [],
-    "privileged-access#1": [],
-    "privileged-access#2": [],
-    "privileged-access#3": [],
+    "pretty-mary-da-silva#1": [
+      "rulings-3c-resource-1.test.ts › “Pretty” Mary da Silva: she resolves before Mwanza City Grid allows more accesses, so she adds none: 4 cards of R&D and the grid (ruling 1; filed, cut C, CR 7.3.5b, 9.6.5d: with her choice the grid counts twice and she still adds 1, 8 cards in all)",
+      "rulings-3c-resource-1.test.ts › “Pretty” Mary da Silva: control, with The Maker's Eye the Runner may access 3 before the grid's 3, so she adds 1: 7 cards of R&D (ruling 1; follow-up; filed, cut C, CR 7.3.5b: with her choice the grid counts twice, 10 cards in all)"
+    ],
+    "pretty-mary-da-silva#2": [
+      "rulings-3c-resource-1.test.ts › “Pretty” Mary da Silva: an upgrade in the root is not one of the accesses she counts, so she adds none (ruling 2; CR 4.6.7c, 7.3.5)",
+      "rulings-3c-resource-1.test.ts › “Pretty” Mary da Silva: control, with The Maker's Eye and the upgrade she adds 1, for 4 cards of R&D (ruling 2; follow-up)"
+    ],
+    "pretty-mary-da-silva#3": [
+      "rulings-3c-resource-1.test.ts › “Pretty” Mary da Silva: the one access every breach gives is not enough for her (ruling 3)",
+      "rulings-3c-resource-1.test.ts › “Pretty” Mary da Silva: with The Twinning's extra access taken first, she adds another, for 3 cards (ruling 3; follow-up)",
+      "rulings-3c-resource-1.test.ts › “Pretty” Mary da Silva: control, with The Twinning's counter kept she adds none, for 1 card (ruling 3; follow-up)",
+      "rulings-3c-resource-1.test.ts › “Pretty” Mary da Silva: control, used before The Twinning she adds none, for 2 cards (ruling 3; follow-up; filed, area 11, CR 9.2.8d: the Runner is not asked which ability to resolve first; The Twinning always comes first)"
+    ],
+    "privileged-access#1": [
+      "rulings-3c-event-1.test.ts › Privileged Access: a tag from Ping is not a tag taken with the event, so nothing is installed from the heap (ruling 1)"
+    ],
+    "privileged-access#2": [
+      "rulings-3c-event-1.test.ts › Privileged Access: with 3 credits the Runner installs the resource, then the program, and has 0 credits (ruling 2)",
+      "rulings-3c-event-1.test.ts › Privileged Access: both installs wait at the same time, so the Runner may resolve the program's first (ruling 2; filed, area 11, CR 9.2.8d: the engine always resolves the resource's install first)"
+    ],
+    "privileged-access#3": [
+      "rulings-3c-event-1.test.ts › Privileged Access: at threat 3 one play installs both a resource for 2 less and a program at full cost (ruling 3; CR 9.3.6f)"
+    ],
     "product-recall#2": [],
     "product-recall#3": [
       "rulings-2-operation-2.test.ts › Product Recall: the credits gained count Industrial Genomics' increase to the trash cost (ruling 3; filed, area 15, CR 1.2.1: the gain ignores the trash cost increase)"
@@ -3335,8 +3653,12 @@
     "prognostic-q-loop#1": [
       "rulings-2-hardware-1.test.ts › Prognostic Q-Loop: a program it installs costs its install cost as well as the 1 credit to use it (ruling 1)"
     ],
-    "project-ingatan#1": [],
-    "project-ingatan#2": [],
+    "project-ingatan#1": [
+      "rulings-3c-agenda-1.test.ts › Project Ingatan: scored with 3 advancement counters beside a rezzed SanSan City Grid it gets 1 agenda counter, and none beside an unrezzed one (ruling 1)"
+    ],
+    "project-ingatan#2": [
+      "rulings-3c-agenda-1.test.ts › Project Ingatan: a card discarded in this same discard phase may be installed from Archives (ruling 2)"
+    ],
     "project-kusanagi#1": [
       "rulings-2-agenda-1.test.ts › Project Kusanagi: the Corp can use it during a run while no ice is rezzed (ruling 1; outdated, docs/cr-removed-rules.md: CR version 25.04 removed the rule it rests on)",
       "rulings-2-agenda-1.test.ts › Project Kusanagi: with a rezzed ice somewhere, the Corp may use it and may choose an unrezzed ice (ruling 1)"
@@ -3352,8 +3674,13 @@
       "rulings-2-agenda-1.test.ts › Project Yagi-Uda: swapping the approached ice keeps the Runner approaching that position, the Runner may jack out, and the Corp may rez the swapped-in ice (ruling 1)",
       "rulings-2-agenda-1.test.ts › Project Yagi-Uda: the Corp cannot swap a card in HQ with a card in R&D, only with installed cards (ruling 1; follow-up)"
     ],
-    "proprionegation#1": [],
-    "proprionegation#2": [],
+    "proprionegation#1": [
+      "rulings-3c-agenda-1.test.ts › Proprionegation: with no ice on Archives the Runner has no position and may jack out before approaching it (ruling 1)"
+    ],
+    "proprionegation#2": [
+      "rulings-3c-agenda-1.test.ts › Proprionegation: with ice on Archives the Runner approaches and encounters it before any chance to jack out (ruling 2)",
+      "rulings-3c-agenda-1.test.ts › Proprionegation: the first chance to jack out comes after the rezzed ice on Archives is passed (ruling 2)"
+    ],
     "psych-mike#1": [
       "rulings-resource.test.ts › Psych Mike: accessing the same R&D card twice in a run (Shiro, then the run's breach) gains 2 credits (ruling 1; CR 6.9.6d)"
     ],
@@ -3378,12 +3705,24 @@
     "quetzal-free-spirit#1": [
       "rulings-identity.test.ts › Quetzal: Free Spirit: the break is a paid ability, used in the encounter's paid ability window for 0 credits, once per turn (ruling 1)"
     ],
-    "raindrops-cut-stone#1": [],
-    "raindrops-cut-stone#2": [],
-    "raindrops-cut-stone#3": [],
-    "raindrops-cut-stone#4": [],
-    "raindrops-cut-stone#5": [],
-    "raindrops-cut-stone#6": [],
+    "raindrops-cut-stone#1": [
+      "rulings-3c-event-1.test.ts › Raindrops Cut Stone: a subroutine resolved by trashing Ice Wall for ZATO City Grid counts, so the Runner draws 1 card (ruling 1; filed, area 11, CR 9.6.6: a subroutine resolved by another card's ability places no counter)"
+    ],
+    "raindrops-cut-stone#2": [
+      "rulings-3c-event-1.test.ts › Raindrops Cut Stone: two Ravana 1.0 make a loop, and each subroutine of the times the Corp names counts, so the Runner draws the whole stack (ruling 2; filed, area 11, CR 10.1.6a, 9.6.6: a subroutine resolved by another card's ability places no counter, so only Ravana 1.0's own 2 count)"
+    ],
+    "raindrops-cut-stone#3": [
+      "rulings-3c-event-1.test.ts › Raindrops Cut Stone: a subroutine Ravana 1.0 resolves on Hudson 1.0 counts as well as Ravana 1.0's own, 4 in all (ruling 3; filed, area 11, CR 9.6.6: a subroutine resolved by another card's ability places no counter, so 2 are counted)"
+    ],
+    "raindrops-cut-stone#4": [
+      "rulings-3c-event-1.test.ts › Raindrops Cut Stone: a run in which no subroutine resolves still gives 3 credits, and no card (ruling 4; CR 9.12.2b)"
+    ],
+    "raindrops-cut-stone#5": [
+      "rulings-3c-event-1.test.ts › Raindrops Cut Stone: Enigma's two subroutines give 2 cards, but the 3 credits come once (ruling 5; CR 9.12.2b)"
+    ],
+    "raindrops-cut-stone#6": [
+      "rulings-3c-event-1.test.ts › Raindrops Cut Stone: Eli 1.0's first subroutine ends the run, so its second never resolves and 1 card is drawn (ruling 6; CR 9.8.7c)"
+    ],
     "raman-rai#1": [
       "rulings-2-asset-2.test.ts › Raman Rai: the revealed card swapped into Archives enters faceup, following the CR against the ruling (ruling 1; CR 8.8.4a)",
       "rulings-2-asset-2.test.ts › Raman Rai: with Political Dealings, the Corp orders the two draw abilities, and Political Dealings can still install the agenda Raman Rai drew (ruling 1; follow-up, CR 9.2.8d; outdated in that part, CR 8.4.3b; filed, area 11, CR 9.2.8d: the Corp is not offered the order)"
@@ -3396,11 +3735,25 @@
     "ravana-1-0#1": [
       "rulings-ice.test.ts › Ravana 1.0: with only Ravanas as rezzed bioroids, its subroutine loops to no effect (ruling 1; filed, area 11, CR 10.1.6a: the loop overflows the call stack)"
     ],
-    "read-write-share#1": [],
-    "read-write-share#2": [],
-    "read-write-share#3": [],
-    "read-write-share#4": [],
-    "read-write-share#5": [],
+    "read-write-share#1": [
+      "rulings-3c-program-1.test.ts › Read-Write Share: Dyson Mem Chip hosted on it is trashed with it, by the game and not by the Runner, so Hiram gives no look at R&D (ruling 1; CR 10.3.1g, 1.13.13, 1.14.5a)",
+      "rulings-3c-program-1.test.ts › Read-Write Share: control, the Runner trashing Clone Chip to use it does give Hiram's look at the top card of R&D (ruling 1; CR 1.14.5a)"
+    ],
+    "read-write-share#2": [
+      "rulings-3c-program-1.test.ts › Read-Write Share: control, with Easy Mark already trashed this turn, Aniccam draws nothing for the hosted Sure Gamble (ruling 2; CR 1.8.4b)",
+      "rulings-3c-program-1.test.ts › Read-Write Share: Sure Gamble hosted on it is trashed with it, and Aniccam draws 1 card for that event (ruling 2; filed, area 10, CR 10.3.1g: a hosted event trashed with its host never counts for Aniccam)"
+    ],
+    "read-write-share#3": [
+      "rulings-3c-program-1.test.ts › Read-Write Share: with an empty stack, the Runner may still host a card as the turn begins; nothing is drawn and the game goes on (ruling 3; CR 1.16.11a, 1.2.4)",
+      "rulings-3c-program-1.test.ts › Read-Write Share: control, with a card in the stack the Runner also draws it (ruling 3)"
+    ],
+    "read-write-share#4": [
+      "rulings-3c-program-1.test.ts › Read-Write Share: with 4 cards hosted, the Runner cannot host a fifth, so nothing is drawn as the turn begins (ruling 4; CR 1.16.1c, 1.16.11a)"
+    ],
+    "read-write-share#5": [
+      "rulings-3c-program-1.test.ts › Read-Write Share: its own ability shuffles the 3 hosted cards into the stack untrashed, so Aniccam draws nothing, and the Corp learns only how many there were (ruling 5; CR 9.5.5, 4.8.5)",
+      "rulings-3c-program-1.test.ts › Read-Write Share: control, trashed as Mimic is installed, its 3 hosted cards go to the heap faceup, where the Corp sees them (ruling 5; CR 10.3.1g)"
+    ],
     "rebirth#1": [
       "rulings-2-event-2.test.ts › Rebirth: Apex, Adam and Sunny Lebeau, with no other identity in their factions, can still play it (ruling 1; follow-up; outdated, docs/cr-removed-rules.md: CR version 25.04 removed the rule it seems to rest on)"
     ],
@@ -3415,7 +3768,11 @@
     "red-team#1": [
       "rulings-resource.test.ts › Red Team: a Sneakdoor Beta run counts as a run on Archives, so Red Team cannot run Archives later that turn (ruling 1)"
     ],
-    "reduced-service#1": [],
+    "reduced-service#1": [
+      "rulings-3c-upgrade-1.test.ts › Reduced Service: a Runner with 1 credit cannot run its server, since the bad publicity credit comes only after the cost is paid (ruling 1)",
+      "rulings-3c-upgrade-1.test.ts › Reduced Service: a Runner with 2 credits pays both to run its server, and still has the bad publicity credit to spend (ruling 1)",
+      "rulings-3c-upgrade-1.test.ts › Reduced Service: control, with no power counters a Runner with 1 credit runs its server and keeps the credit (ruling 1)"
+    ],
     "reeducation#1": [
       "rulings-2-agenda-1.test.ts › Reeducation: when the Runner has fewer grip cards than the Corp added, they add none to the stack (ruling 1)",
       "rulings-2-agenda-1.test.ts › Reeducation: control, with at least as many grip cards as the Corp added, the Runner adds that many to the stack (ruling 1)"
@@ -3471,9 +3828,15 @@
       "rulings-2-event-2.test.ts › Rip Deal: with fewer cards in the heap than it adds, it cannot be used (ruling 1; follow-up; outdated in that part; filed, area 11, CR 1.16.11a, 1.16.1: a cost must be paid in full, but the engine adds what the heap has)",
       "rulings-2-event-2.test.ts › Rip Deal: Nerve Agent gets its counter for the successful run before the Runner decides on Rip Deal, so it counts toward the cards added (ruling 1; follow-up; filed, area 11, CR 1.2.1: blocked by the Nerve Agent and Medium row)"
     ],
-    "rip-deal#2": [],
-    "ritual#1": [],
-    "ritual#2": [],
+    "rip-deal#2": [
+      "rulings-3c-event-1.test.ts › Rip Deal: with 3 accesses allowed the Runner adds 3 cards, although HQ holds 1 (ruling 2; filed, area 11, CR 7.3.5b: the engine adds no more cards than HQ holds)"
+    ],
+    "ritual#1": [
+      "rulings-3c-event-1.test.ts › Ritual: it may be played with the last click, which is spent first, so it draws nothing (ruling 1; filed, area 11, CR 5.2.2: the engine counts the click spent to play it and draws 1)"
+    ],
+    "ritual#2": [
+      "rulings-3c-event-1.test.ts › Ritual: played with the first of 4 clicks it draws 3 cards and leaves the 3 clicks (ruling 2; filed, area 11, CR 5.2.2: the engine counts the click spent to play it and draws 4)"
+    ],
     "rng-key#1": [
       "rulings-2-program-2.test.ts › RNG Key: it triggers only once a turn, so after a successful run on HQ a successful run on R&D that turn does not trigger it (ruling 1)"
     ],
@@ -3486,7 +3849,11 @@
     "rosetta-2-0#1": [
       "rulings-2-resource-2.test.ts › Rosetta 2.0: removing a program hosted on Dhegdheer lowers the new install by the removed program's printed cost, not what was paid for it (ruling 1)"
     ],
-    "rotary#1": [],
+    "rotary#1": [
+      "rulings-3c-hardware-1.test.ts › Rotary: control, without it Manuel Lattes de Moura adds a card only for a Runner tagged before the breach (ruling 1)",
+      "rulings-3c-hardware-1.test.ts › Rotary: a tag taken with it on a breach comes too late for Manuel Lattes de Moura, so the Runner accesses 2 cards from HQ or R&D (ruling 1; filed, area 11, CR 9.6.5c: Rotary asks again after each answer, so the breach never goes on)",
+      "rulings-3c-hardware-1.test.ts › Rotary: a Runner already tagged before the breach also gets Manuel Lattes de Moura's card, so they access 3 (ruling 1; filed, area 11, CR 9.6.5c: Rotary asks again after each answer, so the breach never goes on)"
+    ],
     "rover-algorithm#1": [
       "rulings-2-operation-2.test.ts › Rover Algorithm: with its host ice derezzed, it still gains a power counter when the Runner passes that ice (ruling 1; filed, area 12, CR 1.9.5j: blocked by the Rover Algorithm row)",
       "rulings-2-operation-2.test.ts › Rover Algorithm: it gains a power counter when the Runner passes its rezzed host ice, as printed (ruling 1; filed, area 12, CR 1.2.1: Rover never gets its power counter)"
@@ -3518,14 +3885,33 @@
     "running-hot#4": [
       "rulings-event.test.ts › Running Hot: the Runner may play it even when the core damage will flatline them at the end of the turn (ruling 4)"
     ],
-    "ryo-phoenix-ono-out-of-the-ashes#1": [],
-    "ryo-phoenix-ono-out-of-the-ashes#2": [],
-    "ryo-phoenix-ono-out-of-the-ashes#3": [],
-    "s-dobrado#1": [],
-    "s-dobrado#2": [],
-    "saci#1": [],
-    "saci#2": [],
-    "sacrifice-zone-expansion#1": [],
+    "ryo-phoenix-ono-out-of-the-ashes#1": [
+      "rulings-3c-identity-1.test.ts › Ryō “Phoenix” Ōno: his credit and the card the Corp trashes from HQ come before the breach, which finds 1 card left (ruling 1)",
+      "rulings-3c-identity-1.test.ts › Ryō “Phoenix” Ōno: control, when every subroutine of Tithe is broken he gains nothing and HQ keeps its 2 cards (ruling 1)"
+    ],
+    "ryo-phoenix-ono-out-of-the-ashes#2": [
+      "rulings-3c-identity-1.test.ts › Ryō “Phoenix” Ōno: a run that Enigma ended does not use up his ability; the next success through Tithe does (ruling 2)"
+    ],
+    "ryo-phoenix-ono-out-of-the-ashes#3": [
+      "rulings-3c-identity-1.test.ts › Ryō “Phoenix” Ōno: a successful run where no subroutine resolved does not use up his ability; the next success through Tithe does (ruling 3)"
+    ],
+    "s-dobrado#1": [
+      "rulings-3c-event-1.test.ts › S-Dobrado: forfeiting an agenda to rez Archer lowers the threat level from 4 to 2, so no bypass is offered (ruling 1; filed, area 10, CR 9.3.6f: the threat level is read before the forfeit, so the bypass is offered)"
+    ],
+    "s-dobrado#2": [
+      "rulings-3c-event-1.test.ts › S-Dobrado: the encounter Ganked! forces is the run's second, so 1 click bypasses it and the breach goes on (ruling 2; filed, area 11, CR 6.5.9a: the engine passes the forced encounter with ice bypassed earlier, with no bypass offered and no subroutine resolved)"
+    ],
+    "saci#1": [
+      "rulings-3c-program-2.test.ts › Saci: derezzing the Magnet that hosts it gives it its ability back in time to gain 3 credits (ruling 1)",
+      "rulings-3c-program-2.test.ts › Saci: control, derezzing another piece of ice gains nothing (ruling 1)"
+    ],
+    "saci#2": [
+      "rulings-3c-program-2.test.ts › Saci: when the Magnet hosting it is rezzed it has already lost its ability, so the Runner gains nothing (ruling 2)",
+      "rulings-3c-program-2.test.ts › Saci: control, when the Enigma hosting it is rezzed the Runner gains 3 credits (ruling 2)"
+    ],
+    "sacrifice-zone-expansion#1": [
+      "rulings-3c-agenda-1.test.ts › Sacrifice Zone Expansion: once scored it has no advancement counters, so a successful run costs the Runner no cards (ruling 1)"
+    ],
     "sacrifice#1": [
       "rulings-2-operation-2.test.ts › Sacrifice: with fewer bad publicity than the forfeited Project Beale's 3 points, all of it is removed and that many credits gained (ruling 1)",
       "rulings-2-operation-2.test.ts › Sacrifice: it can be played while the Corp has no bad publicity (ruling 1; follow-up; outdated, docs/cr-removed-rules.md: CR version 25.04 removed the rule it rests on)",
@@ -3549,9 +3935,14 @@
       "rulings-2-ice-2.test.ts › Saisentan: Marcus Batty used during the encounter after the Corp chose events resolves a subroutine whose extra damage applies, 2 events trashed (ruling 1; follow-up; filed, area 11, CR 1.2.1: Marcus Batty's resolved subroutine does not apply the extra damage)",
       "rulings-2-ice-2.test.ts › Saisentan: Marcus Batty used before the encounter, with no card type chosen, resolves a subroutine that does just 1 net damage (ruling 1; follow-up; filed, area 11, CR 6.9.2b: Marcus Batty is not offered during the approach)"
     ],
-    "salems-hospitality#1": [],
+    "salems-hospitality#1": [
+      "rulings-3c-operation-1.test.ts › Salem's Hospitality: it can be played with no cards in the grip; the Corp still names a card and nothing is trashed (ruling 1; outdated, see docs/cr-removed-rules.md)",
+      "rulings-3c-operation-1.test.ts › Salem's Hospitality: control, a Sure Gamble in the grip is revealed with the rest and trashed when named (ruling 1)"
+    ],
     "salems-hospitality#2": [],
-    "salems-hospitality#3": [],
+    "salems-hospitality#3": [
+      "rulings-3c-operation-1.test.ts › Salem's Hospitality: losing one of the 6 NBN cards that make it free of influence changes nothing during the game (ruling 3)"
+    ],
     "salsette-slums#1": [
       "rulings-2-resource-2.test.ts › Salsette Slums: a card accessed earlier and later trashed with Political Operative goes to Archives, not out of the game (ruling 1)",
       "rulings-2-resource-2.test.ts › Salsette Slums: the Runner may trash the first accessed card normally and use it on the second accessed card that turn (ruling 1; follow-up)"
@@ -3567,27 +3958,50 @@
       "rulings-2-ice-2.test.ts › Sandstone: the Runner cannot spend the virus counters on Sandstone, which the Corp controls, for Yusuf (ruling 2; CR 1.14.2f)"
     ],
     "sansan-city-grid#1": [],
-    "sansan-city-grid#2": [],
+    "sansan-city-grid#2": [
+      "rulings-3c-upgrade-1.test.ts › SanSan City Grid: Project Ingatan scored there with 3 advancement counters gets 1 agenda counter, since its requirement is 2 (ruling 2)",
+      "rulings-3c-upgrade-1.test.ts › SanSan City Grid: control, while it is unrezzed Project Ingatan scored with 3 advancement counters gets no agenda counter (ruling 2)"
+    ],
     "saraswati-mnemonics-endless-exploration#2": [
       "rulings-2-identity-1.test.ts › Saraswati Mnemonics: the card she installed can first be rezzed at step 5.6.2a of the Corp's next turn, after the mandatory draw (ruling 2; filed, area 11, CR 5.6.1d: the rez window comes before the mandatory draw)"
     ],
     "savant#1": [
       "rulings-2-program-2.test.ts › Savant: its ability can break just 1 code gate subroutine, Quandary's only one (ruling 1)"
     ],
-    "scapegoat#1": [],
-    "scatter-field#1": [],
-    "scatter-field#2": [],
-    "scatter-field#3": [],
+    "scapegoat#1": [
+      "rulings-3c-operation-1.test.ts › Scapegoat: the Runner may pick the bad publicity mode with or without bad publicity to remove, and no card is shuffled away (ruling 1)",
+      "rulings-3c-operation-1.test.ts › Scapegoat: control, with the other mode the Corp picks Corroder, which goes into the stack, and bad publicity stays (ruling 1)"
+    ],
+    "scatter-field#1": [
+      "rulings-3c-ice-1.test.ts › Scatter Field: trashed for the Ice Wall its own subroutine installs, it does not end the run, and the Runner goes to R&D without meeting Ice Wall (ruling 1)",
+      "rulings-3c-ice-1.test.ts › Scatter Field: control, when Ice Wall is installed without trashing it, its second subroutine ends the run (ruling 1)"
+    ],
+    "scatter-field#2": [
+      "rulings-3c-ice-1.test.ts › Scatter Field: M.I.C. trashed during its approach leaves it alone on the server with strength 4 at once and in the encounter (ruling 2)",
+      "rulings-3c-ice-1.test.ts › Scatter Field: control, with M.I.C. still protecting the server it has strength 0 in the encounter (ruling 2)"
+    ],
+    "scatter-field#3": [
+      "rulings-3c-ice-1.test.ts › Scatter Field: an unrezzed Ice Wall on the same server counts, so it has strength 0 (ruling 3)",
+      "rulings-3c-ice-1.test.ts › Scatter Field: control, with the Ice Wall on another server it has strength 4 (ruling 3)"
+    ],
     "scavenge#2": [
       "rulings-2-event-2.test.ts › Scavenge: as part of the install, the Runner trashes installed programs to make room for the program it installs (ruling 2; CR 8.5.6c)"
     ],
     "scavenge#3": [
       "rulings-2-event-2.test.ts › Scavenge: the program trashed to play it can be reinstalled from the heap, and Devadatta Drone's when-installed ability places its 2 power counters again (ruling 3)"
     ],
-    "scrounge#1": [],
-    "scrounge#2": [],
-    "scrounge#3": [],
-    "scrounge#4": [],
+    "scrounge#1": [
+      "rulings-3c-event-1.test.ts › Scrounge: with memory full a program must still be installed, trashing one to fit it, before one may go under the stack (ruling 1)"
+    ],
+    "scrounge#2": [
+      "rulings-3c-event-1.test.ts › Scrounge: it can be played with no credits left for an install, only to put a program under the stack (ruling 2; CR 1.2.4)"
+    ],
+    "scrounge#3": [
+      "rulings-3c-event-1.test.ts › Scrounge: the only program in the heap must be installed when the Runner can pay, and cannot go under the stack instead (ruling 3)"
+    ],
+    "scrounge#4": [
+      "rulings-3c-event-1.test.ts › Scrounge: a program trashed to make room for the install is in the heap in time to go under the stack (ruling 4; CR 8.5.16c)"
+    ],
     "scrubber#1": [
       "rulings-resource.test.ts › Scrubber: installed it gets 2 credits, and before the Runner's turn begins it refills to 2, adding none when it has 2 or more (ruling 1; filed, area 15, CR 1.10.5a: the refill lowers 3 hosted credits to 2)"
     ],
@@ -3603,9 +4017,18 @@
     "seamless-launch#3": [
       "rulings-operation.test.ts › Seamless Launch: placing counters is not advancing, so Oaktown Renovation gains nothing (ruling 3)"
     ],
-    "sebastiao-souza-pessoa-activist-organizer#1": [],
-    "sebastiao-souza-pessoa-activist-organizer#2": [],
-    "sebastiao-souza-pessoa-activist-organizer#3": [],
+    "sebastiao-souza-pessoa-activist-organizer#1": [
+      "rulings-3c-identity-1.test.ts › Sebastião Souza Pessoa: control, at an inner Funhouse Acme Consulting adds no tag, so he may install Kati Jones for 0 (ruling 1)",
+      "rulings-3c-identity-1.test.ts › Sebastião Souza Pessoa: with Acme Consulting's additional tag at the outermost ice he already had a tag, so Funhouse's tag offers no install (ruling 1; filed, area 15, CR 1.9.4: the additional tag is not counted, so the install is offered)"
+    ],
+    "sebastiao-souza-pessoa-activist-organizer#2": [
+      "rulings-3c-identity-1.test.ts › Sebastião Souza Pessoa: being tagged through Paparazzi is not having a tag, so his first tag lets him install Kati Jones for 0 (ruling 2)",
+      "rulings-3c-identity-1.test.ts › Sebastião Souza Pessoa: control, a second tag taken while he has 1 offers no install (ruling 2)"
+    ],
+    "sebastiao-souza-pessoa-activist-organizer#3": [
+      "rulings-3c-identity-1.test.ts › Sebastião Souza Pessoa: to trash Kati Jones the Corp also trashes a card of its choice from HQ, and cannot do it with HQ empty (ruling 3)",
+      "rulings-3c-identity-1.test.ts › Sebastião Souza Pessoa: control, trashing Daily Casts, not a connection, costs no card from HQ (ruling 3)"
+    ],
     "security-testing#1": [
       "rulings-resource.test.ts › Security Testing: trashed during the run on the chosen server, it does not replace the breach (ruling 1)"
     ],
@@ -3622,9 +4045,19 @@
     "self-modifying-code#1": [
       "rulings-2-program-2.test.ts › Self-modifying Code: the program found is installed paying its install cost, 2 for Corroder on top of the ability's 2 (ruling 1; CR 1.16.6, 8.5.11)"
     ],
-    "semak-samun#1": [],
-    "semak-samun#2": [],
-    "semak-samun#3": [],
+    "semak-samun#1": [
+      "rulings-3c-ice-1.test.ts › Semak-samun: control, Neural Katana's 3 net damage is no cost, so AirbladeX (JSRF Ed.) may prevent it (ruling 1)",
+      "rulings-3c-ice-1.test.ts › Semak-samun: the 3 net damage the Runner chooses to suffer cannot be prevented with AirbladeX (JSRF Ed.) (ruling 1; filed, area 11, CR 1.16.11b: a prevention is offered for damage that pays a cost)"
+    ],
+    "semak-samun#2": [
+      "rulings-3c-ice-1.test.ts › Semak-samun: control, Prāna Condenser may prevent 1 of Neural Katana's 3 net damage for a power counter and 3 credits (ruling 2)",
+      "rulings-3c-ice-1.test.ts › Semak-samun: Prāna Condenser is not offered for the 3 net damage the Runner chooses to suffer (ruling 2; filed, area 11, CR 1.16.11b: a prevention is offered for damage that pays a cost)"
+    ],
+    "semak-samun#3": [
+      "rulings-3c-ice-1.test.ts › Semak-samun: Mayfly may not break its printed subroutine, which resolves (ruling 3)",
+      "rulings-3c-ice-1.test.ts › Semak-samun: control, Corroder, a fracter, may break both subroutines (ruling 3)",
+      "rulings-3c-ice-1.test.ts › Semak-samun: Mayfly may break the subroutine it gained from Thunderbolt Armaments: Peace Through Power, but not the printed one (ruling 3; filed, area 11, CR 1.2.1: the gained subroutine is refused as well)"
+    ],
     "send-a-message#1": [
       "rulings-agenda.test.ts › Send a Message: Archer is rezzed ignoring its additional cost, so no agenda is forfeited (ruling 1)"
     ],
@@ -3636,24 +4069,44 @@
       "rulings-2-asset-2.test.ts › Sensie Actors Union: when Blue Sun first takes the server's only ice back to HQ, Sensie's draw goes ahead (ruling 2; follow-up, CR 9.2.8d)",
       "rulings-2-asset-2.test.ts › Sensie Actors Union: with Daily Business Show the Corp draws 4, adds 1 drawn card to the bottom of R&D, then 1 card from HQ (ruling 2; filed, area 13, CR 1.2.1: the Daily Business Show bottom card is not the one the ruling gives)"
     ],
-    "sericulture-expansion#1": [],
+    "sericulture-expansion#1": [
+      "rulings-3c-agenda-1.test.ts › Sericulture Expansion: scored with 3 advancement counters beside a rezzed SanSan City Grid it gets 1 agenda counter, and none beside an unrezzed one (ruling 1)"
+    ],
     "service-outage#1": [
       "rulings-2-operation-2.test.ts › Service Outage: control, the Runner's first basic run of the turn costs 1 credit more (ruling 1)",
       "rulings-2-operation-2.test.ts › Service Outage: the Runner may decline its additional cost on a run an event makes; no run starts and the next run is still the first (ruling 1; filed, area 11, CR 1.16.10a: no offer to decline the additional cost)"
     ],
-    "service-outage#2": [],
+    "service-outage#2": [
+      "rulings-3c-operation-1.test.ts › Service Outage: its 1 credit is due before the bad publicity credit comes, so it must be in the credit pool (ruling 2)",
+      "rulings-3c-operation-1.test.ts › Service Outage: control, without it a Runner with no credits can run and gets the bad publicity credit (ruling 2)"
+    ],
     "severnius-stim-implant#1": [
       "rulings-2-hardware-1.test.ts › Severnius Stim Implant: the chosen cards go to the heap when the run starts (ruling 1)",
       "rulings-2-hardware-1.test.ts › Severnius Stim Implant: a later run on the same server accesses no additional card (ruling 1; follow-up)"
     ],
-    "shackleton-grid#1": [],
-    "shackleton-grid#2": [],
+    "shackleton-grid#1": [
+      "rulings-3c-upgrade-1.test.ts › Shackleton Grid: trashed first with credits from the pool, it does nothing when PAD Campaign is then trashed with Paricia's credits (ruling 1)",
+      "rulings-3c-upgrade-1.test.ts › Shackleton Grid: control, still rezzed there when PAD Campaign is trashed with credits from Scrubber or Paricia, it may do 4 meat damage (ruling 1; filed, area 15, CR 1.10.4: hosted credits spent on a trash cost do not trigger it)"
+    ],
+    "shackleton-grid#2": [
+      "rulings-3c-upgrade-1.test.ts › Shackleton Grid: control, trashed with 3 credits from the pool it offers the Corp no damage (ruling 2)",
+      "rulings-3c-upgrade-1.test.ts › Shackleton Grid: trashed with the bad publicity credit and 2 from the pool, it may do 4 meat damage before it is trashed (ruling 2; filed, area 15, CR 10.6.2: the bad publicity credit cannot pay a trash cost)",
+      "rulings-3c-upgrade-1.test.ts › Shackleton Grid: with 3 cards in the grip that damage flatlines the Runner, and the Corp wins with Shackleton Grid still installed (ruling 2; filed, area 15, CR 10.6.2: the bad publicity credit cannot pay a trash cost)"
+    ],
     "shipment-from-tennin#1": [
       "rulings-2-operation-2.test.ts › Shipment from Tennin: control, on turn 2 after a Runner turn with no successful run it can be played (ruling 1)",
       "rulings-2-operation-2.test.ts › Shipment from Tennin: the Corp cannot play it on their first turn, as the Runner has had no last turn (ruling 1; filed, area 11, CR 1.2.1: playable on the first turn)"
     ],
-    "shred#1": [],
-    "shred#2": [],
+    "shred#1": [
+      "rulings-3c-event-2.test.ts › Shred: an End the run that Banner stopped is not the first one, so Shred applies to the next piece of ice (ruling 1)",
+      "rulings-3c-event-2.test.ts › Shred: control, without Banner it applies at Ice Wall, and Enigma then ends the run with no choice (ruling 1)"
+    ],
+    "shred#2": [
+      "rulings-3c-event-2.test.ts › Shred: a tag taken for Funhouse keeps the run going without using up Shred, which applies at Quandary (ruling 2)",
+      "rulings-3c-event-2.test.ts › Shred: control, when the Runner refuses Funhouse's tag Shred applies there, and Quandary then ends the run with no choice (ruling 2)",
+      "rulings-3c-event-2.test.ts › Shred: 3 net damage suffered for Semak-samun keeps the run going without using up Shred (ruling 2)",
+      "rulings-3c-event-2.test.ts › Shred: 5 credits paid for Manegarm Skunkworks do not use it up, so it applies to Anoetic Void (ruling 2)"
+    ],
     "sifr#1": [
       "rulings-2-hardware-1.test.ts › Şifr: it cannot be used on Lotus Field, whose strength cannot be lowered (ruling 1)",
       "rulings-2-hardware-1.test.ts › Şifr: it is offered on Ice Wall (ruling 1)",
@@ -3663,37 +4116,87 @@
       "rulings-2-hardware-1.test.ts › Şifr: after Şifr, installing Paperclip from the heap leaves Wraparound at 0, so Crypsis breaks with no pump (ruling 1; follow-up; CR 9.12.1a)"
     ],
     "sifr#2": [],
-    "sifr#3": [],
-    "simulation-reset#1": [],
+    "sifr#3": [
+      "rulings-3c-hardware-1.test.ts › Şifr: Sandburg's bonus is added on top of the strength of 0, with the 2 credits Bulwark gains counted, so Bulwark is at 3 and Faust must be boosted (ruling 3)",
+      "rulings-3c-hardware-1.test.ts › Şifr: control, Bulwark is at 2 when no AI is installed, and at 11 when Şifr is not used (ruling 3)",
+      "rulings-3c-hardware-1.test.ts › Şifr: the maximum hand size it takes comes back when the Runner's next turn begins (ruling 3; CR 9.4.1)"
+    ],
+    "simulation-reset#1": [
+      "rulings-3c-operation-1.test.ts › Simulation Reset: the Corp may trash no cards; then none is shuffled in or drawn, and the operation still leaves the game (ruling 1)",
+      "rulings-3c-operation-1.test.ts › Simulation Reset: control, trashing 1 card shuffles 1 card from Archives into R&D and draws 1 (ruling 1)"
+    ],
     "simulchip#1": [
       "rulings-2-hardware-1.test.ts › Simulchip: Harbinger trashed and turned facedown counts as a program trashed this turn, so no extra program is trashed (ruling 1)",
       "rulings-2-hardware-1.test.ts › Simulchip: a facedown Harbinger trashed again has no card type, so the extra cost applies and with no program to trash it cannot be used (ruling 1; follow-up)"
     ],
-    "simulchip#2": [],
-    "sipa#1": [],
-    "sipa#2": [],
-    "sipa#3": [],
-    "sipa#4": [],
-    "sisyphus-protocol#1": [],
-    "sisyphus-protocol#2": [],
-    "sisyphus-protocol#3": [],
-    "sisyphus-protocol#4": [],
-    "sisyphus-protocol#5": [],
-    "sisyphus-protocol#6": [],
-    "sisyphus-protocol#7": [],
+    "simulchip#2": [
+      "rulings-3c-hardware-1.test.ts › Simulchip: the program trashed for its additional cost may be the one it installs, for 0 credits (ruling 2)",
+      "rulings-3c-hardware-1.test.ts › Simulchip: a second one may be used with no program in the heap; it is trashed, nothing else is, and nothing is installed (ruling 2)"
+    ],
+    "sipa#1": [
+      "rulings-3c-program-2.test.ts › Sipa: control, one copy makes one swap and offers no more (ruling 1)",
+      "rulings-3c-program-2.test.ts › Sipa: two copies both trigger on one pass, and the second moves the passed ice again, from where the first put it (ruling 1; filed, area 10, CR 9.6.6: only one copy offers its swap)"
+    ],
+    "sipa#2": [
+      "rulings-3c-program-2.test.ts › Sipa: does nothing for ice passed behind another piece, nor for ice that is outermost later that turn but passed unbroken (ruling 2)",
+      "rulings-3c-program-2.test.ts › Sipa: control, fully breaking the ice again once it is outermost lets the Runner swap it (ruling 2)"
+    ],
+    "sipa#3": [
+      "rulings-3c-program-2.test.ts › Sipa: resolves before Tatu-Bola's own swap, which then puts ice from HQ where Sipa moved Tatu-Bola (ruling 3)",
+      "rulings-3c-program-2.test.ts › Sipa: control, when the Runner declines, Tatu-Bola's swap puts the ice from HQ on R&D (ruling 3)"
+    ],
+    "sipa#4": [
+      "rulings-3c-program-2.test.ts › Sipa: only the first fully broken outermost ice passed each turn counts, even on another server and whether or not the first offer was used (ruling 4; CR 9.3.2b)",
+      "rulings-3c-program-2.test.ts › Sipa: control, an unrezzed ice passed earlier does not use up the turn's first time (ruling 4; CR 9.3.2b)"
+    ],
+    "sisyphus-protocol#1": [
+      "rulings-3c-agenda-1.test.ts › Sisyphus Protocol: Knowledge Seeker derezzed by its third virus counter as the encounter ends is passed unrezzed, so the Corp is offered nothing (ruling 1; filed, area 11, CR 6.9.3e: Sisyphus Protocol is offered beside the derez)"
+    ],
+    "sisyphus-protocol#2": [
+      "rulings-3c-agenda-1.test.ts › Sisyphus Protocol: Kyuban pays 2 credits once for a pass, and nothing after the forced encounter (ruling 2; filed, area 11, CR 6.5.9a: the forced encounter ends in a second pass, and Kyuban pays again)"
+    ],
+    "sisyphus-protocol#3": [
+      "rulings-3c-agenda-1.test.ts › Sisyphus Protocol: Physarum Entangler may bypass Enigma in the forced encounter, which ends at once with the run going on (ruling 3)"
+    ],
+    "sisyphus-protocol#4": [
+      "rulings-3c-agenda-1.test.ts › Sisyphus Protocol: ice trashed with Hippo is never passed, so passing the next Enigma is what triggers it (ruling 4; filed, area 11, CR 8.5.10: Hippo goes to the heap and the ice stays installed)"
+    ],
+    "sisyphus-protocol#5": [
+      "rulings-3c-agenda-1.test.ts › Sisyphus Protocol: it still resolves for a bypassed Enigma that Capybara derezzed, but paying forces no encounter, and it is used up for the turn (ruling 5; filed, area 11, CR 6.5.8a: Sisyphus Protocol is not offered for the derezzed ice, and is offered for the next one)"
+    ],
+    "sisyphus-protocol#6": [
+      "rulings-3c-agenda-1.test.ts › Sisyphus Protocol: after Inversificator swaps the passed Enigma to HQ, the Runner encounters Enigma again, not the ice that took its place (ruling 6; filed, area 11, CR 6.5.9a: the Corp pays and no second encounter happens)"
+    ],
+    "sisyphus-protocol#7": [
+      "rulings-3c-agenda-1.test.ts › Sisyphus Protocol: two scored copies each force an encounter for the same pass, three encounters in all (ruling 7; filed, area 11, CR 9.6.2: after the first copy's encounter the second copy is never offered)"
+    ],
     "skorpios-defense-systems-persuasive-power#1": [
       "rulings-2-identity-1.test.ts › Skorpios Defense Systems: Employee Strike trashed when an agenda is scored is not removed from the game (ruling 1)",
       "rulings-2-identity-1.test.ts › Skorpios Defense Systems: after Scorched Earth the Corp may choose any of the cards trashed together (ruling 1; follow-up)"
     ],
-    "skorpios-defense-systems-persuasive-power#2": [],
-    "slash-and-burn-agriculture#1": [],
-    "slash-and-burn-agriculture#2": [],
+    "skorpios-defense-systems-persuasive-power#2": [
+      "rulings-3c-identity-1.test.ts › Skorpios Defense Systems: I've Had Worse removed from the game instead of trashed never reaches the heap, so the Runner draws nothing (ruling 2)",
+      "rulings-3c-identity-1.test.ts › Skorpios Defense Systems: control, when the Corp lets it go to the heap the Runner draws 3 cards (ruling 2)"
+    ],
+    "slash-and-burn-agriculture#1": [
+      "rulings-3c-agenda-1.test.ts › Slash and Burn Agriculture: used from HQ, it is shown to the Runner and lies faceup in Archives (ruling 1)"
+    ],
+    "slash-and-burn-agriculture#2": [
+      "rulings-3c-agenda-1.test.ts › Slash and Burn Agriculture: its ability works from HQ, and not from a server or Archives (ruling 2)",
+      "rulings-3c-agenda-1.test.ts › Slash and Burn Agriculture: its ability cannot be used from the Corp's score area (ruling 2; filed, area 10, CR 9.1.8b: it is offered there, and using it trashes the scored agenda)"
+    ],
     "slipstream#1": [
       "rulings-2-resource-2.test.ts › Slipstream: it does not trigger when the encountered ice is trashed during the encounter, as Data Mine trashes itself (ruling 1; CR 8.5.10)",
       "rulings-2-resource-2.test.ts › Slipstream: passing a rezzed Ice Wall lets the Runner trash it to move (ruling 1; CR 8.5.10)",
       "rulings-2-resource-2.test.ts › Slipstream: ice position counts from the innermost, so passing HQ's only ice offers R&D's innermost ice and not its outermost (ruling 1; follow-up)"
     ],
-    "slipstream#2": [],
+    "slipstream#2": [
+      "rulings-3c-resource-1.test.ts › Slipstream: used as Kakugo is passed, it moves the Runner first and Kakugo still does 1 net damage (ruling 2)",
+      "rulings-3c-resource-1.test.ts › Slipstream: jacking out with it does not avoid Kakugo's net damage (ruling 2; follow-up)",
+      "rulings-3c-resource-1.test.ts › Slipstream: control, passing Palisade the same way does no damage (ruling 2; follow-up)",
+      "rulings-3c-resource-1.test.ts › Slipstream: a run moved to a remote by the Corp's AgInfusion may go on there, though Front Company forbids starting it there (ruling 2; follow-up; CR 6.3.2a, 6.2.8b)",
+      "rulings-3c-resource-1.test.ts › Slipstream: the Runner moved by AgInfusion encounters the Palisade protecting the remote (ruling 2; follow-up; CR 6.2.8a; filed, area 11, CR 1.14.5: the Runner passes the new server's ice without an encounter)"
+    ],
     "smartware-distributor#1": [
       "rulings-resource.test.ts › Smartware Distributor: its action places 3 credits even when credits are already on it (ruling 1)"
     ],
@@ -3713,10 +4216,22 @@
       "rulings-2-program-2.test.ts › Snitch: approaching unrezzed outermost ice, the Runner exposes it and then jacks out before encountering it (ruling 3)",
       "rulings-2-program-2.test.ts › Snitch: when Zaibatsu Loyalty prevents the expose, the Runner may still jack out (ruling 3)"
     ],
-    "solidarity-badge#1": [],
-    "sorocaban-blade#1": [],
-    "sorocaban-blade#2": [],
-    "spark-of-inspiration#1": [],
+    "solidarity-badge#1": [
+      "rulings-3c-hardware-1.test.ts › Solidarity Badge: as the turn begins its counter is removed to take away a tag or to draw a card, not both (ruling 1)",
+      "rulings-3c-hardware-1.test.ts › Solidarity Badge: control, with no counter on it nothing is offered as the turn begins and the tag stays (ruling 1)"
+    ],
+    "sorocaban-blade#1": [
+      "rulings-3c-ice-1.test.ts › Sorocaban Blade: after it trashed a resource, the Runner may still trash their own program for the subroutine it gained from Thunderbolt Armaments: Peace Through Power, and the run goes on (ruling 1)",
+      "rulings-3c-ice-1.test.ts › Sorocaban Blade: control, when the Runner trashes nothing for the gained subroutine the run ends (ruling 1)"
+    ],
+    "sorocaban-blade#2": [
+      "rulings-3c-ice-1.test.ts › Sorocaban Blade: its first subroutine has to trash the only resource, and the program then stays installed (ruling 2)",
+      "rulings-3c-ice-1.test.ts › Sorocaban Blade: control, with no resource installed its third subroutine trashes the program (ruling 2)"
+    ],
+    "spark-of-inspiration#1": [
+      "rulings-3c-event-2.test.ts › Spark of Inspiration: the Runner may decline the install, and all the set-aside cards go back into the stack (ruling 1)",
+      "rulings-3c-event-2.test.ts › Spark of Inspiration: control, accepting installs Gordian Blade for 0 and only the other two go back (ruling 1)"
+    ],
     "spear-phishing#1": [
       "rulings-2-event-2.test.ts › Spear Phishing: the innermost ice is bypassed each time it is encountered, including again after The Twins (ruling 1)",
       "rulings-2-event-2.test.ts › Spear Phishing: without it, the same Ice Wall ends the run (ruling 1; control)"
@@ -3728,8 +4243,17 @@
       "rulings-asset.test.ts › Spin Doctor: the Corp may remove it choosing no card in Archives, and R&D is still shuffled (ruling 1)"
     ],
     "spin-doctor#3": [],
-    "spin-doctor#4": [],
-    "spin-doctor#5": [],
+    "spin-doctor#4": [
+      "rulings-3c-asset-1.test.ts › Spin Doctor: its server is gone at once but the run is not, so in the same window the Runner may pay for Self-modifying Code from Overclock (ruling 4; outdated: CR 4.6.8e)",
+      "rulings-3c-asset-1.test.ts › Spin Doctor: control, when the Runner passes instead, the run ends with no access and Overclock can no longer pay for Self-modifying Code (ruling 4; outdated: CR 4.6.8e)",
+      "rulings-3c-asset-1.test.ts › Spin Doctor: in that window Self-modifying Code installs Corroder with 2 more of Overclock's credits (ruling 4; outdated: CR 4.6.8e; filed, area 15, CR 1.10.3c: the search offers only what the credit pool can pay)",
+      "rulings-3c-asset-1.test.ts › Spin Doctor: the run ends as soon as that window closes (ruling 4; outdated: CR 4.6.8e; filed, area 11, CR 4.6.8e: the run goes on through the later windows of the movement phase)"
+    ],
+    "spin-doctor#5": [
+      "rulings-3c-asset-1.test.ts › Spin Doctor: removed during a run with Hannah \"Wheels\" Pilintra, it leaves the run neither successful nor unsuccessful, so the Runner takes no tag (ruling 5)",
+      "rulings-3c-asset-1.test.ts › Spin Doctor: control, while it stays, jacking out of the run with Hannah \"Wheels\" Pilintra gives the Runner 1 tag (ruling 5)",
+      "rulings-3c-asset-1.test.ts › Spin Doctor: that run with Hannah \"Wheels\" Pilintra ends as soon as the window closes (ruling 5; filed, area 11, CR 4.6.8e: the run goes on through the later windows of the movement phase)"
+    ],
     "spin-doctor#6": [
       "rulings-asset.test.ts › Spin Doctor: with Archives empty the Corp may still use it, to shuffle R&D (ruling 6)"
     ],
@@ -3743,7 +4267,10 @@
     "sportsmetal-go-big-or-go-home#1": [
       "rulings-identity.test.ts › Sportsmetal: after the Corp draws 2 off a mid-breach steal, the Runner goes on accessing the new top card of R&D (ruling 1; filed, area 10, CR 9.3.7c: Sportsmetal never triggers)"
     ],
-    "spree#1": [],
+    "spree#1": [
+      "rulings-3c-event-2.test.ts › Spree: it moves the installed Botulus to the ice, still with its 1 virus counter, and cannot pick Tranquilizer in the grip (ruling 1)",
+      "rulings-3c-event-2.test.ts › Spree: with no trojan installed it cannot put one from the grip on the ice (ruling 1)"
+    ],
     "spy-camera#1": [],
     "standard-procedure#1": [
       "rulings-2-operation-2.test.ts › Standard Procedure: the Corp may name a Corp card type, but only a real card type (ruling 1; filed, cut C, CR 1.2.1: only Runner card types are offered)"
@@ -3752,7 +4279,10 @@
       "rulings-2-program-2.test.ts › Stargate: after its run ends unsuccessfully, it cannot be used again that turn (ruling 1; follow-up)",
       "rulings-2-program-2.test.ts › Stargate: the 2 revealed cards not trashed go back to R&D in their original order (ruling 1; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)"
     ],
-    "starlit-knight#1": [],
+    "starlit-knight#1": [
+      "rulings-3c-ice-1.test.ts › Starlit Knight: at threat 4 against a Runner with no tags it gains nothing, gives 2 tags and lets the run go on (ruling 1)",
+      "rulings-3c-ice-1.test.ts › Starlit Knight: control, against a Runner with 1 tag it has a third subroutine that ends the run after the 2 tags (ruling 1)"
+    ],
     "stavka#2": [
       "rulings-ice.test.ts › Stavka: rezzed by Send a Message during a run on its server, its rez ability still triggers (ruling 2)"
     ],
@@ -3768,10 +4298,20 @@
     "steelskin-scarring#4": [
       "rulings-event.test.ts › Steelskin Scarring: trashed from the top of the stack by Labor Rights, it lets the Runner draw 2 before Labor Rights goes on (ruling 4; filed, area 11, CR 9.11.3: Steelskin draws between Labor Rights' trashes)"
     ],
-    "steelskin-scarring#5": [],
-    "stegodon-mk-iv#1": [],
-    "stegodon-mk-iv#2": [],
-    "stegodon-mk-iv#3": [],
+    "steelskin-scarring#5": [
+      "rulings-3c-event-2.test.ts › Steelskin Scarring: trashed by The Price, it lets the Runner draw 2 once all four cards are in the heap, before any install is offered (ruling 5)",
+      "rulings-3c-event-2.test.ts › Steelskin Scarring: control, fifth from the top it is not trashed by The Price and gives no draw (ruling 5)",
+      "rulings-3c-event-2.test.ts › Steelskin Scarring: after its draw the Runner still installs one of The Price's four cards (ruling 5; filed, area 11, CR 9.11.3: The Price's install is never offered after the draw)"
+    ],
+    "stegodon-mk-iv#1": [
+      "rulings-3c-agenda-1.test.ts › Stegodon MK IV: with two scored copies one derez gives each icebreaker -4 strength for that run (ruling 1)"
+    ],
+    "stegodon-mk-iv#2": [
+      "rulings-3c-agenda-1.test.ts › Stegodon MK IV: ice derezzed by something else, Cell Portal by its own subroutine, weakens icebreakers too (ruling 2)"
+    ],
+    "stegodon-mk-iv#3": [
+      "rulings-3c-agenda-1.test.ts › Stegodon MK IV: an icebreaker installed after the derez has -2 strength at once, until the run ends (ruling 3)"
+    ],
     "steve-cambridge-master-grifter#1": [
       "rulings-2-identity-1.test.ts › Steve Cambridge: with fewer than 2 cards in the heap his ability does nothing (ruling 1)",
       "rulings-2-identity-1.test.ts › Steve Cambridge: control, with 2 cards in the heap his ability is offered (ruling 1)"
@@ -3785,7 +4325,10 @@
     "steve-cambridge-master-grifter#4": [
       "rulings-2-identity-1.test.ts › Steve Cambridge: Utopia Shard he returns to the grip cannot install itself on that run (ruling 4)"
     ],
-    "stick-and-poke#1": [],
+    "stick-and-poke#1": [
+      "rulings-3c-resource-1.test.ts › Stick and Poke: Tsakhia “Bankhar” Gantulga replaces the subroutine it adds as well as Palisade's own: 2 net damage, no card, and the run goes on (ruling 1)",
+      "rulings-3c-resource-1.test.ts › Stick and Poke: control, with another server chosen its subroutine does 1 net damage and draws 1 card, then Palisade ends the run (ruling 1; follow-up)"
+    ],
     "sting#1": [
       "rulings-2-agenda-1.test.ts › Sting!: the first copy does 1 net damage, a copy the other player then steals does 2, and a third copy scored by the first player does 2 (ruling 1)"
     ],
@@ -3793,7 +4336,9 @@
       "rulings-2-operation-2.test.ts › Stock Buy-Back: after it resolves the Corp's action phase ends, so the clicks left go unused (ruling 1; CR 5.4.3)",
       "rulings-2-operation-2.test.ts › Stock Buy-Back: played first with Subcontract, it ends the action phase, no second operation is played and Subcontract is trashed (ruling 1; follow-up; filed, area 11, CR 5.4.3c: Subcontract still plays a second operation)"
     ],
-    "stoke-the-embers#1": [],
+    "stoke-the-embers#1": [
+      "rulings-3c-agenda-1.test.ts › Stoke the Embers: installed with Political Dealings as it is drawn, it is installed from R&D and its ability triggers (ruling 1)"
+    ],
     "stoneship-chart-room#1": [
       "rulings-resource.test.ts › Stoneship Chart Room: a card with 2 power counters has one, so it can be charged (ruling 1)"
     ],
@@ -3804,15 +4349,38 @@
       "rulings-2-asset-2.test.ts › Storgotic Resonator: gets no counter when a Runner current of the Runner's faction is trashed by the rules after an agenda is scored (ruling 1)",
       "rulings-2-asset-2.test.ts › Storgotic Resonator: gets no counter when the Corp trashes a daemon and the rules trash the hosted card of the Runner's faction (ruling 1; follow-up, CR 1.13.13)"
     ],
-    "stowaway#1": [],
+    "stowaway#1": [
+      "rulings-3c-program-2.test.ts › Stowaway: installed by Illumination after the run was successful, it gives nothing for that run, but 2 credits for the next (ruling 1)",
+      "rulings-3c-program-2.test.ts › Stowaway: control, already on the ice before Illumination is played, it gives 2 credits for that run (ruling 1)"
+    ],
     "street-magic#1": [
       "rulings-2-resource-2.test.ts › Street Magic: the Runner chooses the order of the unbroken subroutines and they then resolve one at a time in that order (ruling 1)"
     ],
-    "strike-fund#1": [],
-    "strike-fund#2": [],
-    "strike-fund#3": [],
-    "strike-fund#4": [],
-    "strike-fund#5": [],
+    "strike-fund#1": [
+      "rulings-3c-event-2.test.ts › Strike Fund: trashed to Patchwork by a Runner who could already pay, it gives its 2 credits (ruling 1)",
+      "rulings-3c-event-2.test.ts › Strike Fund: control, Diesel trashed to Patchwork gives no credits, so 1 credit is not enough and 2 is (ruling 1)",
+      "rulings-3c-event-2.test.ts › Strike Fund: trashed to Patchwork, its 2 credits help pay for Gordian Blade (ruling 1; filed, area 11, CR 8.5.16d, 9.1.2a: the install is not listed with 1 credit)",
+      "rulings-3c-event-2.test.ts › Strike Fund: trashed to Patchwork, its 2 credits help pay for Sure Gamble (ruling 1; filed, area 11, CR 8.6.7b, 9.1.2a: the play is not listed with 1 credit)"
+    ],
+    "strike-fund#2": [
+      "rulings-3c-event-2.test.ts › Strike Fund: trashed by Labor Rights, it gives 2 credits before the shuffle and may then be shuffled in itself (ruling 2)",
+      "rulings-3c-event-2.test.ts › Strike Fund: control, fourth from the top it is not trashed by Labor Rights and gives no credits (ruling 2)",
+      "rulings-3c-event-2.test.ts › Strike Fund: Labor Rights trashes all three cards before the Runner may gain 2 credits (ruling 2; filed, area 11, CR 9.11.3: Strike Fund's ability opens after the first card is trashed)",
+      "rulings-3c-event-2.test.ts › Strike Fund: the Labor Rights that trashed it is removed from the game, not put in the heap (ruling 2; filed, area 11, CR 1.2.1: it is trashed instead)"
+    ],
+    "strike-fund#3": [
+      "rulings-3c-event-2.test.ts › Strike Fund: resolved before Buffer Drive, it gives 2 credits, and Buffer Drive may still put it on the bottom of the stack (ruling 3)",
+      "rulings-3c-event-2.test.ts › Strike Fund: the Runner may resolve Buffer Drive first, and putting Strike Fund on the bottom of the stack loses its credits (ruling 3; filed, area 11, CR 9.2.8d: no order is offered, Strike Fund always resolves first)",
+      "rulings-3c-event-2.test.ts › Strike Fund: control, when Buffer Drive goes first and takes another card, Strike Fund still gives 2 credits (ruling 3; filed, area 11, CR 9.2.8d: no order is offered, Strike Fund always resolves first)"
+    ],
+    "strike-fund#4": [
+      "rulings-3c-event-2.test.ts › Strike Fund: discarded to maximum hand size it is not trashed, so it gives no credits (ruling 4)",
+      "rulings-3c-event-2.test.ts › Strike Fund: control, trashed from the grip by Tithe's net damage it gives 2 credits (ruling 4)"
+    ],
+    "strike-fund#5": [
+      "rulings-3c-event-2.test.ts › Strike Fund: played, it gives 4 credits and not 2 more for going to the heap (ruling 5)",
+      "rulings-3c-event-2.test.ts › Strike Fund: control, trashed from the grip with 1 credit it gives 2 credits and not 4 (ruling 5)"
+    ],
     "subcontract#1": [
       "rulings-2-operation-2.test.ts › Subcontract: credits gained from the first operation can pay for the second (ruling 1)",
       "rulings-2-operation-2.test.ts › Subcontract: a Hedge Fund drawn by Anonymous Tip played first can be played second (ruling 1; follow-up)"
@@ -3841,8 +4409,14 @@
       "rulings-2-hardware-1.test.ts › Supercorridor: equal credits as the turn ends give 2 credits (ruling 1)",
       "rulings-2-hardware-1.test.ts › Supercorridor: credits that differ as the turn ends but match once Citadel Sanctuary's trace resolves still give 2 credits (ruling 1; filed, area 11, CR 1.2.1: blocked by the Citadel Sanctuary row)"
     ],
-    "superdeep-borehole#1": [],
-    "superdeep-borehole#2": [],
+    "superdeep-borehole#1": [
+      "rulings-3c-asset-1.test.ts › Superdeep Borehole: Elizabeth Mills removes only the Corp's own bad publicity, so with none the 6 hosted stay (ruling 1)",
+      "rulings-3c-asset-1.test.ts › Superdeep Borehole: once the Corp has taken 1, Elizabeth Mills removes that one and the 5 hosted stay (ruling 1)"
+    ],
+    "superdeep-borehole#2": [
+      "rulings-3c-asset-1.test.ts › Superdeep Borehole: the 6 bad publicity hosted on it give the Runner no credits for a run (ruling 2)",
+      "rulings-3c-asset-1.test.ts › Superdeep Borehole: once the Corp has taken 1, the Runner has 1 credit for a run, and none for the 5 still hosted (ruling 2)"
+    ],
     "svyatogor-excavator#1": [
       "rulings-asset.test.ts › Svyatogor Excavator: Rashida Jaheem installed by Ob after its trash missed this turn's trigger, so Rashida cannot be used (ruling 1)"
     ],
@@ -3857,12 +4431,26 @@
       "rulings-2-ice-2.test.ts › SYNC BRE: its second subroutine's access penalty lasts only for the rest of that run, so a later HQ run accesses 1 card (ruling 1)",
       "rulings-2-ice-2.test.ts › SYNC BRE: on Archives after its second subroutine the Runner accesses all but one card, choosing which (ruling 1; follow-up)"
     ],
-    "sync-bre#2": [],
-    "sync-bre#3": [],
+    "sync-bre#2": [
+      "rulings-3c-ice-1.test.ts › SYNC BRE: Information Sifting replaces the breach, so every card of the chosen pile is accessed although the second trace succeeded (ruling 2)",
+      "rulings-3c-ice-1.test.ts › SYNC BRE: control, on a plain run the same trace leaves no card of HQ to access (ruling 2)"
+    ],
+    "sync-bre#3": [
+      "rulings-3c-ice-1.test.ts › SYNC BRE: in Archives with 3 cards all turn faceup, and the Runner accesses the 2 they choose (ruling 3)",
+      "rulings-3c-ice-1.test.ts › SYNC BRE: control, when the second trace fails all 3 cards in Archives are accessed (ruling 3)",
+      "rulings-3c-ice-1.test.ts › SYNC BRE: in a remote server with 1 card nothing is accessed (ruling 3)",
+      "rulings-3c-ice-1.test.ts › SYNC BRE: in a remote server with 2 cards the Runner accesses the 1 they choose (ruling 3)",
+      "rulings-3c-ice-1.test.ts › SYNC BRE: with The Maker's Eye the Runner makes 3 of the 4 accesses, with or without Hokusai Grid in the root (ruling 3)",
+      "rulings-3c-ice-1.test.ts › SYNC BRE: control, when the second trace fails The Maker's Eye gives all 4 accesses (ruling 3)"
+    ],
     "sync-rerouting#1": [
       "rulings-2-operation-2.test.ts › SYNC Rerouting: the Runner may choose the tag rather than pay, then avoid it (ruling 1; CR 9.12.3d)"
     ],
-    "synchrocyclotron#1": [],
+    "synchrocyclotron#1": [
+      "rulings-3c-asset-1.test.ts › Synchrocyclotron: Blue Level Clearance may be played with the last click as the turn's first double (ruling 1)",
+      "rulings-3c-asset-1.test.ts › Synchrocyclotron: control, unrezzed it does not help, and with 1 click Blue Level Clearance cannot be played (ruling 1)",
+      "rulings-3c-asset-1.test.ts › Synchrocyclotron: control, after an earlier double this turn the next one costs both clicks again (ruling 1)"
+    ],
     "system-seizure#1": [
       "rulings-2-event-2.test.ts › System Seizure: the boost lasts for the rest of the run it was used in, but not into the next run that turn (ruling 1)",
       "rulings-2-event-2.test.ts › System Seizure: a boost made outside a run resets at once (ruling 1; follow-up; filed, area 11, CR 3.9.5d: a boost made outside a run does not reset at once)"
@@ -3877,11 +4465,25 @@
       "rulings-2-operation-2.test.ts › Targeted Marketing: control, the Corp gains 10 credits when the Runner plays another named card (ruling 2)",
       "rulings-2-operation-2.test.ts › Targeted Marketing: the Corp gains nothing when the Runner plays the named current, which trashes Targeted Marketing first (ruling 2; filed, area 15, CR 1.2.1: it gains credits after the named current trashes it)"
     ],
-    "tatu-bola#1": [],
-    "tatu-bola#2": [],
-    "tatu-bola#3": [],
-    "tatu-bola#4": [],
-    "tatu-bola#5": [],
+    "tatu-bola#1": [
+      "rulings-3c-ice-1.test.ts › Tatu-Bola: the Runner first moves it to a remote with Sipa, and the Corp then swaps it there with Enigma from HQ (ruling 1)",
+      "rulings-3c-ice-1.test.ts › Tatu-Bola: control, when the Runner declines Sipa, Enigma takes its place on R&D (ruling 1)"
+    ],
+    "tatu-bola#2": [
+      "rulings-3c-ice-1.test.ts › Tatu-Bola: its swap costs nothing and trashes none of the other ice on the server (ruling 2)",
+      "rulings-3c-ice-1.test.ts › Tatu-Bola: control, a normal install of Enigma on that server does let the Corp trash ice there first (ruling 2; CR 8.5.6b)"
+    ],
+    "tatu-bola#3": [
+      "rulings-3c-ice-1.test.ts › Tatu-Bola: control, when the Runner does not use Hippo the Corp may swap it as it is passed and gain 4 credits (ruling 3)",
+      "rulings-3c-ice-1.test.ts › Tatu-Bola: trashed with Hippo, it is never passed, so the Corp gets no swap and no credits (ruling 3; filed, area 11, CR 8.5.10: Hippo goes to the heap, the ice stays installed and the swap is offered)"
+    ],
+    "tatu-bola#4": [
+      "rulings-3c-ice-1.test.ts › Tatu-Bola: the Corp may rez an asset or upgrade in its approach but not in its encounter, and is asked about the swap first (ruling 4; CR 6.9.3b, 9.2.7c, 6.9.4a)"
+    ],
+    "tatu-bola#5": [
+      "rulings-3c-ice-1.test.ts › Tatu-Bola: swapped on a remote server, the new ice counts as installed there, so A Teia: IP Recovery may install a card on the other remote for free (ruling 5)",
+      "rulings-3c-ice-1.test.ts › Tatu-Bola: control, swapped on a central server it gives no install from A Teia: IP Recovery (ruling 5)"
+    ],
     "taurus#2": [
       "rulings-2-ice-2.test.ts › Taurus: boosted to trace strength 5 and matched by 5 link, the trace fails but 1 piece of hardware is still trashed (ruling 2; filed, area 11, CR 10.8.2: the trace has no boost window)"
     ],
@@ -3911,7 +4513,9 @@
       "rulings-2-resource-2.test.ts › The Back: triggering Sports Hopper's trash ability during a run is using hardware, so it places 1 power counter (ruling 1)",
       "rulings-2-resource-2.test.ts › The Back: using Sports Hopper outside a run places no power counter (ruling 1)"
     ],
-    "the-basalt-spire#1": [],
+    "the-basalt-spire#1": [
+      "rulings-3c-agenda-1.test.ts › The Basalt Spire: the card trashed from R&D to pay for the ability may be the card added to HQ (ruling 1)"
+    ],
     "the-black-file#2": [
       "rulings-2-resource-2.test.ts › The Black File: when both players have 7 or more agenda points while it is installed, the Runner wins (ruling 2)"
     ],
@@ -3937,9 +4541,19 @@
       "rulings-2-hardware-2.test.ts › The Gauntlet: an ice fully broken and then derezzed during the run still counts (ruling 1)",
       "rulings-2-hardware-2.test.ts › The Gauntlet: an ice fully broken and then trashed during the run no longer counts (ruling 1; CR 4.6.9)"
     ],
-    "the-holo-man#1": [],
-    "the-holo-man#2": [],
-    "the-holo-man#3": [],
+    "the-holo-man#1": [
+      "rulings-3c-upgrade-1.test.ts › The Holo Man: after Jinja City Grid installs the Enigma being drawn, it places 3 advancement counters, because Enigma was not installed from HQ (ruling 1)",
+      "rulings-3c-upgrade-1.test.ts › The Holo Man: control, after Enigma is drawn into HQ and installed with the basic action it places only 2 (ruling 1)"
+    ],
+    "the-holo-man#2": [
+      "rulings-3c-upgrade-1.test.ts › The Holo Man: control, the basic action to advance a card is not offered for Reconstruction Contract, but is for Ice Wall (ruling 2; CR 1.18.3)",
+      "rulings-3c-upgrade-1.test.ts › The Holo Man: it can place its 3 advancement counters on Reconstruction Contract, which cannot be advanced (ruling 2; filed, area 12, CR 1.18.2: only cards that can be advanced are offered)",
+      "rulings-3c-upgrade-1.test.ts › The Holo Man: it places 2 advancement counters on Reconstruction Contract after an install from HQ (ruling 2; filed, area 12, CR 1.18.2: only cards that can be advanced are offered)"
+    ],
+    "the-holo-man#3": [
+      "rulings-3c-upgrade-1.test.ts › The Holo Man: as the turn begins it may move to the root of HQ, R&D, Archives or the other remote, but not to a new remote (ruling 3; CR 4.6.8b, 8.2.1a)",
+      "rulings-3c-upgrade-1.test.ts › The Holo Man: control, the basic install action can create a new remote for a card from HQ (ruling 3; CR 4.6.8b)"
+    ],
     "the-nihilist#2": [
       "rulings-2-resource-2.test.ts › The Nihilist: with a card in R&D, the Corp may trash it so the Runner draws nothing (ruling 2)",
       "rulings-2-resource-2.test.ts › The Nihilist: with the Runner's stack empty, the Corp may choose not to trash, and the draw does nothing (ruling 2; follow-up)",
@@ -3950,7 +4564,10 @@
       "rulings-2-event-2.test.ts › The Noble Path: it does not prevent Dedicated Response Team's meat damage, dealt when the successful run ends (ruling 1; follow-up)",
       "rulings-2-event-2.test.ts › The Noble Path: with the Runner untagged, Dedicated Response Team deals no damage (ruling 1; control)"
     ],
-    "the-noble-path#2": [],
+    "the-noble-path#2": [
+      "rulings-3c-event-2.test.ts › The Noble Path: it prevents the meat damage Checkpoint's trace set up for when the run is successful (ruling 2)",
+      "rulings-3c-event-2.test.ts › The Noble Path: control, on a basic run Checkpoint's 3 meat damage flatlines a Runner with 2 cards (ruling 2)"
+    ],
     "the-outfit-family-owned-and-operated#1": [
       "rulings-2-identity-2.test.ts › The Outfit: against Valencia Estevez the Corp starts with 1 bad publicity but does not gain 3 credits for it (ruling 1; filed, area 15, CR 1.2.1: Valencia's starting bad publicity is never applied)"
     ],
@@ -3958,7 +4575,10 @@
       "rulings-2-event-2.test.ts › The Price of Freedom: the Corp cannot take the advance action, but Shipment from SanSan still places advancement tokens (ruling 1)",
       "rulings-2-event-2.test.ts › The Price of Freedom: without it, the Corp may take the advance action (ruling 1; control)"
     ],
-    "the-price#1": [],
+    "the-price#1": [
+      "rulings-3c-event-2.test.ts › The Price: control, with no Steelskin Scarring among the four, Gordian Blade is installed for 1 credit (ruling 1)",
+      "rulings-3c-event-2.test.ts › The Price: a trashed Steelskin Scarring resolves first, and then one of the four trashed cards may be installed, not one that was drawn (ruling 1; filed, area 11, CR 9.11.3: the install is never offered after the draw)"
+    ],
     "the-shadow-net#1": [
       "rulings-2-resource-2.test.ts › The Shadow Net: it cannot play the priority event Peace in Our Time, since its own click was spent to use it (ruling 1; filed, area 11, CR 1.11.4: a priority event can be played)"
     ],
@@ -3972,7 +4592,10 @@
       "rulings-2-resource-2.test.ts › The Turning Wheel: after naming HQ, breaching HQ that run accesses 1 additional card (ruling 2)",
       "rulings-2-resource-2.test.ts › The Turning Wheel: after naming R&D, a breach of HQ gets no extra access, since the extra card comes from the named server (ruling 2; follow-up; filed, area 11, CR 1.2.1: HQ breach gets an extra access after naming R&D)"
     ],
-    "the-turning-wheel#3": [],
+    "the-turning-wheel#3": [
+      "rulings-3c-resource-1.test.ts › The Turning Wheel: used while encountering an Archangel accessed in R&D, it is paid for but adds no access to that breach (ruling 3)",
+      "rulings-3c-resource-1.test.ts › The Turning Wheel: control, used before the breach it makes 4 accesses (ruling 3; follow-up)"
+    ],
     "the-twinning#1": [
       "rulings-resource.test.ts › The Twinning: spending Prepaid VoicePAD's recurring credit to play an event places a power counter (ruling 1)"
     ],
@@ -3994,33 +4617,74 @@
     "the-twinning#7": [
       "rulings-resource.test.ts › The Twinning: credits spent from Paladin Poemu to install it place no counter, since it is not yet active (ruling 7)"
     ],
-    "the-twinning#8": [],
+    "the-twinning#8": [
+      "rulings-3c-resource-1.test.ts › The Twinning: Flagship does not stop the Runner from removing 1 or 2 counters as R&D is breached (ruling 8)",
+      "rulings-3c-resource-1.test.ts › The Twinning: control, with Flagship unrezzed 2 removed counters give 3 cards of R&D (ruling 8; follow-up)",
+      "rulings-3c-resource-1.test.ts › The Twinning: with Flagship rezzed, 2 removed counters still leave 1 card of R&D besides Flagship (ruling 8; filed, area 11, CR 7.4.2b, 7.3.5b: 3 cards of R&D can be accessed)"
+    ],
     "the-twins#2": [
       "rulings-2-upgrade-1.test.ts › The Twins: the Runner encounters the passed ice again, with no chance to jack out first (ruling 2)"
     ],
-    "the-wizard-s-chest#1": [],
-    "the-wizard-s-chest#2": [],
-    "the-wizard-s-chest#3": [],
-    "the-zwicky-group-invisible-hands#1": [],
-    "thimblerig#2": [],
+    "the-wizard-s-chest#1": [
+      "rulings-3c-hardware-1.test.ts › The Wizard’s Chest: Bug Out Bag installed with it has X = 0, so it has no counters and no credits are spent (ruling 1)",
+      "rulings-3c-hardware-1.test.ts › The Wizard’s Chest: control, Bug Out Bag installed from the grip with X = 3 costs 3 credits and gets 3 counters (ruling 1)"
+    ],
+    "the-wizard-s-chest#2": [
+      "rulings-3c-hardware-1.test.ts › The Wizard’s Chest: with one hardware in the stack every card is set aside, and that one may be installed without paying (ruling 2; CR 1.2.4)",
+      "rulings-3c-hardware-1.test.ts › The Wizard’s Chest: with no hardware in the stack nothing can be installed and the whole stack goes back (ruling 2; CR 1.2.4)"
+    ],
+    "the-wizard-s-chest#3": [
+      "rulings-3c-hardware-1.test.ts › The Wizard’s Chest: both hardware may be declined, and then every set-aside card goes back to the stack (ruling 3; CR 1.2.4)"
+    ],
+    "the-zwicky-group-invisible-hands#1": [
+      "rulings-3c-identity-1.test.ts › The Zwicky Group: the card drawn with the identity can be the one Mindscaping puts back on R&D (ruling 1)",
+      "rulings-3c-identity-1.test.ts › The Zwicky Group: control, declining leaves the 2 cards drawn before one goes back (ruling 1)",
+      "rulings-3c-identity-1.test.ts › The Zwicky Group: its extra draw is offered only after Mindscaping's 4 credits and 2 cards (ruling 1; filed, area 11, CR 9.11.3: it is offered between the credits and the draw)"
+    ],
+    "thimblerig#2": [
+      "rulings-3c-ice-1.test.ts › Thimblerig: swapped by Inversificator as it is passed, it may still swap itself from its new place (ruling 2)",
+      "rulings-3c-ice-1.test.ts › Thimblerig: control, trashed with Hippo when fully broken, it is never passed and offers no swap (ruling 2; filed, area 11, CR 8.5.10: Hippo goes to the heap and the ice stays installed)"
+    ],
     "thimblerig#3": [
       "rulings-2-ice-2.test.ts › Thimblerig: swapped in by Inversificator after the Runner fully broke Enigma, it may not then be swapped by the Corp on that pass (ruling 3)"
     ],
     "thimblerig#4": [
       "rulings-2-ice-2.test.ts › Thimblerig: the Corp may swap it when the Runner passes it, and swapping in Kakugo does no net damage, as Kakugo was not the ice passed (ruling 4)"
     ],
-    "thule-subsea-safety-below#1": [],
-    "thule-subsea-safety-below#2": [],
+    "thule-subsea-safety-below#1": [
+      "rulings-3c-identity-1.test.ts › Thule Subsea: cards that Esâ's sabotage puts in Archives during its breach are accessed too, and stay facedown (ruling 1)",
+      "rulings-3c-identity-1.test.ts › Thule Subsea: control, paying a click and 2 credits means no core damage, no sabotage and nothing more to access (ruling 1)"
+    ],
+    "thule-subsea-safety-below#2": [
+      "rulings-3c-identity-1.test.ts › Thule Subsea: Feedback Filter may prevent the core damage, and the Runner keeps the click and the credits (ruling 2)",
+      "rulings-3c-identity-1.test.ts › Thule Subsea: control, with nothing prevented there is 1 core damage, and the click and credits are kept (ruling 2)"
+    ],
     "thunder-art-gallery#1": [
       "rulings-resource.test.ts › Thunder Art Gallery: a program installed with it after Citadel Sanctuary removes a tag at the end of the turn gains Autoscripter's click, which cannot be spent (ruling 1)"
     ],
-    "thunderbolt-armaments-peace-through-power#1": [],
-    "time-bomb#1": [],
-    "time-bomb#2": [],
-    "time-bomb#3": [],
-    "time-bomb#4": [],
-    "time-bomb#5": [],
-    "time-bomb#6": [],
+    "thunderbolt-armaments-peace-through-power#1": [
+      "rulings-3c-identity-1.test.ts › Thunderbolt Armaments: the strength and the subroutine Neural Katana gains last for the run in which it was rezzed, not for the next (ruling 1)",
+      "rulings-3c-identity-1.test.ts › Thunderbolt Armaments: control, Ice Wall, neither AP nor destroyer, gains no strength and no subroutine (ruling 1)"
+    ],
+    "time-bomb#1": [
+      "rulings-3c-hardware-1.test.ts › Time Bomb: the Corp trashes the sabotaged cards, so Demolisher gives nothing for them and still pays for the first card the Runner trashes (ruling 1)"
+    ],
+    "time-bomb#2": [
+      "rulings-3c-hardware-1.test.ts › Time Bomb: a sabotage 2 with only one card left in HQ and R&D together trashes that card, and the game goes on (ruling 2; CR 10.12.3b)"
+    ],
+    "time-bomb#3": [
+      "rulings-3c-hardware-1.test.ts › Time Bomb: with 1 card in R&D a sabotage 2 makes the Corp choose at least 1 card from HQ (ruling 3; CR 10.12.3a)"
+    ],
+    "time-bomb#4": [
+      "rulings-3c-hardware-1.test.ts › Time Bomb: trashing the only card in HQ does not end a sabotage 2; the rest comes from the top of R&D (ruling 4; CR 10.12.2)"
+    ],
+    "time-bomb#5": [
+      "rulings-3c-hardware-1.test.ts › Time Bomb: the Corp does not see the R&D cards while it chooses, and sees them once they are facedown in Archives with the HQ card (ruling 5)"
+    ],
+    "time-bomb#6": [
+      "rulings-3c-hardware-1.test.ts › Time Bomb: installed with Rigging Up it has its first counter in time to be charged, so it goes off a turn sooner (ruling 6; CR 9.1.2a, 10.10.3)",
+      "rulings-3c-hardware-1.test.ts › Time Bomb: control, it keeps 1 counter when the charge is declined, and Dyson Mem Chip installed the same way is not charged (ruling 6; CR 10.10.3)"
+    ],
     "tithonium#1": [
       "rulings-2-ice-2.test.ts › Tithonium: a Pawn hosted on it is trashed when it is rezzed, since it cannot host cards (ruling 1)",
       "rulings-2-ice-2.test.ts › Tithonium: Oversight AI may rez it and is then installed on it as a hosted condition counter (ruling 1; follow-up; filed, cut C, CR 1.2.1: Oversight AI goes to Archives instead of being hosted)"
@@ -4028,7 +4692,10 @@
     "tmi#2": [
       "rulings-2-ice-2.test.ts › TMI: derezzed by its failed trace while approached, the Corp may rez it again in the same window (ruling 2; CR 6.9.2b)"
     ],
-    "tocsin#1": [],
+    "tocsin#1": [
+      "rulings-3c-ice-1.test.ts › Tocsin: it may find both Rainbow and ${other}, with ${how} (ruling 1)",
+      "rulings-3c-ice-1.test.ts › Tocsin: control, with only barriers in R&D it finds just one of them (ruling 1)"
+    ],
     "tollbooth#1": [
       "rulings-ice.test.ts › Tollbooth: a Runner who cannot pay 3 pays nothing and the run ends (ruling 1)"
     ],
@@ -4038,11 +4705,17 @@
     "tollbooth#3": [
       "rulings-ice.test.ts › Tollbooth: bypassed by Inside Job, its toll never resolves (ruling 3)"
     ],
-    "top-down-solutions#1": [],
+    "top-down-solutions#1": [
+      "rulings-3c-operation-1.test.ts › Top-Down Solutions: a card drawn with Tranquility Home Grid after the first install can be the second install (ruling 1)",
+      "rulings-3c-operation-1.test.ts › Top-Down Solutions: control, with the 2 credits taken Nico Campaign stays on top of R&D and cannot be installed (ruling 1)"
+    ],
     "top-hat#1": [
       "rulings-2-hardware-2.test.ts › Top Hat: the Runner chooses which of the top 5 R&D cards to access without seeing them first (ruling 1; CR 4.2.2)"
     ],
-    "topan-ormas-leader#1": [],
+    "topan-ormas-leader#1": [
+      "rulings-3c-identity-1.test.ts › Topan: control, a program installed with his ability brings only the meat damage (ruling 1)",
+      "rulings-3c-identity-1.test.ts › Topan: with Feedback Filter as the first hardware of the turn, the Runner chooses whether Masterwork (v37)'s draw or the meat damage comes first, and both happen (ruling 1; filed, area 11, CR 9.2.8d: the damage is done at once and Masterwork never draws)"
+    ],
     "tori-hanzo#3": [
       "rulings-2-upgrade-1.test.ts › Tori Hanzō: when the run's first net damage was replaced, Tori cannot be used on later net damage in that run (ruling 3)",
       "rulings-2-upgrade-1.test.ts › Tori Hanzō: when the run's first net damage was all prevented, Tori cannot be used on later net damage in that run (ruling 3)",
@@ -4052,14 +4725,26 @@
     "toshiyuki-sakai#2": [
       "rulings-2-asset-2.test.ts › Toshiyuki Sakai: the swapped-in card is newly installed, Toshiyuki's access has ended, and the Runner may choose to access it or not (ruling 2; CR 7.4.6a)"
     ],
-    "touch-ups#1": [],
-    "touchstone#1": [],
+    "touch-ups#1": [
+      "rulings-3c-operation-1.test.ts › Touch-ups: the Corp, not the Runner, picks which 2 cards of the named type go into the stack (ruling 1)",
+      "rulings-3c-operation-1.test.ts › Touch-ups: control, with program named only Corroder can be picked (ruling 1)"
+    ],
+    "touchstone#1": [
+      "rulings-3c-hardware-1.test.ts › Touchstone: the Rigging Up that installs it was the turn's first event, so it gets no credit until the first event of the next turn (ruling 1)",
+      "rulings-3c-hardware-1.test.ts › Touchstone: control, installed before any event was played, it gets a credit for the turn's first (ruling 1)"
+    ],
     "tranquility-home-grid#1": [
       "rulings-2-upgrade-1.test.ts › Tranquility Home Grid: cannot be installed in the root of a central server, even unrezzed (ruling 1; CR 8.5.12)",
       "rulings-2-upgrade-1.test.ts › Tranquility Home Grid: cannot be swapped into the root of a central server (ruling 1; follow-up, CR 8.5.12, CR 8.8.2)"
     ],
-    "tranquility-home-grid#2": [],
-    "tranquility-home-grid#3": [],
+    "tranquility-home-grid#2": [
+      "rulings-3c-upgrade-2.test.ts › Tranquility Home Grid: control, left where it is, it gives nothing for the second install in that root this turn (ruling 2; CR 9.6.5c)",
+      "rulings-3c-upgrade-2.test.ts › Tranquility Home Grid: moved to another remote by Lotus Haze after it resolved, it resolves again for the first install in that remote's root (ruling 2; filed, area 10, CR 4.6.6i, 9.3.6g: it does not resolve a second time that turn)"
+    ],
+    "tranquility-home-grid#3": [
+      "rulings-3c-upgrade-2.test.ts › Tranquility Home Grid: installed and rezzed by Restore as the first install of the turn, it does not resolve for its own install (ruling 3; CR 8.5.15, 8.1.2e)",
+      "rulings-3c-upgrade-2.test.ts › Tranquility Home Grid: control, already rezzed, it gives 2 credits or 1 card for the turn's first install in its root (ruling 3)"
+    ],
     "tranquilizer#1": [
       "rulings-program.test.ts › Tranquilizer: after it derezzes its host it stays hosted with its counters (ruling 1)"
     ],
@@ -4072,7 +4757,11 @@
     "tranquilizer#4": [
       "rulings-program.test.ts › Tranquilizer: the Corp may rez its host with 3 counters on it; the ice is derezzed again when the Runner's turn begins (ruling 4)"
     ],
-    "transfer-of-wealth#1": [],
+    "transfer-of-wealth#1": [
+      "rulings-3c-event-2.test.ts › Transfer of Wealth: the Corp keeps the 2 credits from NBN: Reality Plus, and the Runner gains only for the credits lost (ruling 1)",
+      "rulings-3c-event-2.test.ts › Transfer of Wealth: control, after an earlier tag this turn NBN: Reality Plus gives nothing (ruling 1)",
+      "rulings-3c-event-2.test.ts › Transfer of Wealth: NBN: Reality Plus resolves after the tag and the loss, and before the Runner gains credits (ruling 1; filed, area 11, CR 9.11.3: the Runner has already gained them when the identity's choice opens)"
+    ],
     "transparency-initiative#1": [
       "rulings-2-operation-2.test.ts › Transparency Initiative: it cannot be installed on an agenda already faceup, such as a public agenda (ruling 1; filed, area 10, CR 10.1.3: a faceup agenda is offered as a host)"
     ],
@@ -4083,16 +4772,40 @@
     "tread-lightly#2": [
       "rulings-event.test.ts › Tread Lightly: Asteroid Belt with 4 advancement counters costs 0 to rez: 9, plus 3, minus 12, and the rez is a legal move (ruling 2; CR 1.16.2a)"
     ],
-    "tree-line#1": [],
-    "tree-line#2": [],
-    "tremolo#1": [],
-    "tributary#1": [],
+    "tree-line#1": [
+      "rulings-3c-ice-1.test.ts › Tree Line: its first ability is used from HQ with no copy installed, and puts 3 advancement counters on Ice Wall (ruling 1)",
+      "rulings-3c-ice-1.test.ts › Tree Line: control, the only copy being installed, its first ability is not available (ruling 1)"
+    ],
+    "tree-line#2": [
+      "rulings-3c-ice-1.test.ts › Tree Line: after Banner's ability its subroutine still gives the Corp 1 credit but does not end the run (ruling 2)",
+      "rulings-3c-ice-1.test.ts › Tree Line: control, without Banner's ability the Corp gains 1 credit and the run ends (ruling 2)"
+    ],
+    "tremolo#1": [
+      "rulings-3c-program-2.test.ts › Tremolo: with 4 cybernetic hardware installed breaking costs 0 credits, and the 1 credit too many is not gained (ruling 1)",
+      "rulings-3c-program-2.test.ts › Tremolo: control, with 2 cybernetic hardware installed breaking costs 1 credit, so it cannot be used with 0 (ruling 1)"
+    ],
+    "tributary#1": [
+      "rulings-3c-ice-1.test.ts › Tributary: resolved before Front Company, it moves to Archives, leaves that server without ice, and the Runner takes 2 net damage and approaches it (ruling 1)",
+      "rulings-3c-ice-1.test.ts › Tributary: control, with Front Company resolved first its server still has ice, so there is no damage although Tributary then moves (ruling 1)"
+    ],
     "trick-of-light#1": [
       "rulings-2-operation-2.test.ts › Trick of Light: it moves advancement counters only from another installed card (ruling 1; CR 1.17.5)"
     ],
-    "trick-shot#1": [],
-    "trick-shot#2": [],
-    "trick-shot#3": [],
+    "trick-shot#1": [
+      "rulings-3c-event-2.test.ts › Trick Shot: in the second run, redirected to R&D, the Runner accesses only 1 card (ruling 1)",
+      "rulings-3c-event-2.test.ts › Trick Shot: control, the first run on R&D gives it 2 credits and the Runner a second card (ruling 1)",
+      "rulings-3c-event-2.test.ts › Trick Shot: in the second run it still has its 6 credits, and gets no more when that run succeeds on R&D (ruling 1; filed, area 15, CR 1.10.4c: the credits left after the first run are gone in the second)"
+    ],
+    "trick-shot#2": [
+      "rulings-3c-event-2.test.ts › Trick Shot: redirected to HQ, it gets no more credits, and the Runner may still run a remote server afterwards (ruling 2)",
+      "rulings-3c-event-2.test.ts › Trick Shot: control, with no redirect it gets 2 credits and the Runner accesses 2 cards from R&D (ruling 2)",
+      "rulings-3c-event-2.test.ts › Trick Shot: redirected to HQ, the Runner accesses 1 card and Trick Shot stays at 4 credits (ruling 2; filed, area 11, CR 6.7.4a: the additional access still applies on HQ)"
+    ],
+    "trick-shot#3": [
+      "rulings-3c-event-2.test.ts › Trick Shot: when Arissana's trash resolves first, Corroder is gone before the remote run starts (ruling 3)",
+      "rulings-3c-event-2.test.ts › Trick Shot: control, a Botulus installed with Arissana is not trashed when either run ends (ruling 3)",
+      "rulings-3c-event-2.test.ts › Trick Shot: with Arissana's trash also waiting, the Runner may run the remote first and break Ice Wall with the installed Corroder (ruling 3; filed, area 11, CR 9.2.8d: Corroder is trashed at once, before Trick Shot's run is offered)"
+    ],
     "trickster-taka#2": [
       "rulings-2-resource-2.test.ts › Trickster Taka: after choosing to take the tag at turn end, the Runner may prevent it with Decoy and keeps Taka (ruling 2)"
     ],
@@ -4106,21 +4819,68 @@
       "rulings-asset.test.ts › Trieste Model Bioroids: Quetzal: Free Spirit's ability cannot break the chosen ice's subroutines (ruling 3)"
     ],
     "trieste-model-bioroids#4": [],
-    "tsakhia-bankhar-gantulga#1": [],
-    "tsakhia-bankhar-gantulga#2": [],
-    "tsakhia-bankhar-gantulga#3": [],
-    "tsakhia-bankhar-gantulga#4": [],
-    "tsakhia-bankhar-gantulga#5": [],
-    "tsakhia-bankhar-gantulga#6": [],
-    "tsakhia-bankhar-gantulga#7": [],
-    "tucana#1": [],
-    "tucana#2": [],
-    "tucana#3": [],
-    "tucana#4": [],
-    "tucana#5": [],
-    "tunnel-vision#1": [],
-    "tunnel-vision#2": [],
-    "tunnel-vision#3": [],
+    "tsakhia-bankhar-gantulga#1": [
+      "rulings-3c-resource-1.test.ts › Tsakhia “Bankhar” Gantulga: once Klevetnik takes its abilities away, no subroutine is replaced, in that encounter or a later one (ruling 1; CR 9.1.9a)",
+      "rulings-3c-resource-1.test.ts › Tsakhia “Bankhar” Gantulga: control, when the Corp gives no credits Klevetnik's subroutine is replaced by 1 net damage and the run goes on (ruling 1; follow-up; CR 9.8.9)"
+    ],
+    "tsakhia-bankhar-gantulga#2": [
+      "rulings-3c-resource-1.test.ts › Tsakhia “Bankhar” Gantulga: control, with Archives chosen the forced Neural Katana does 3 net damage (ruling 2; follow-up; CR 6.5.9a)",
+      "rulings-3c-resource-1.test.ts › Tsakhia “Bankhar” Gantulga: the encounter Konjin forces falls within the first encounter on the chosen server, so Neural Katana does 1 net damage (ruling 2; CR 6.5.9a, 6.5.9c; filed, area 11, CR 6.5.9a: the subroutine is not replaced, so it does 3 net damage)"
+    ],
+    "tsakhia-bankhar-gantulga#3": [
+      "rulings-3c-resource-1.test.ts › Tsakhia “Bankhar” Gantulga: a subroutine ZATO City Grid resolves by trashing the ice resolves after the encounter, so Neural Katana does its full 3 net damage (ruling 3; CR 1.16.11a, 9.11.4f, 8.5.10)",
+      "rulings-3c-resource-1.test.ts › Tsakhia “Bankhar” Gantulga: control, when the Corp keeps the ice its subroutine is replaced by 1 net damage (ruling 3; follow-up; CR 9.8.9)"
+    ],
+    "tsakhia-bankhar-gantulga#4": [
+      "rulings-3c-resource-1.test.ts › Tsakhia “Bankhar” Gantulga: the chosen server still counts for a first encounter with the turn's last click (ruling 4)",
+      "rulings-3c-resource-1.test.ts › Tsakhia “Bankhar” Gantulga: control, choosing HQ again on the next turn replaces the subroutine again, and choosing R&D does not (ruling 4; follow-up)",
+      "rulings-3c-resource-1.test.ts › Tsakhia “Bankhar” Gantulga: the choice ends with its turn: when the Runner declines on the next one, Palisade ends the run (ruling 4; filed, area 10, CR 9.10.3b: the server chosen the turn before still counts)"
+    ],
+    "tsakhia-bankhar-gantulga#5": [
+      "rulings-3c-resource-1.test.ts › Tsakhia “Bankhar” Gantulga: the replaced subroutine is still one of Neural Katana's that resolved, for Persephone and for First Responders (ruling 5)",
+      "rulings-3c-resource-1.test.ts › Tsakhia “Bankhar” Gantulga: control, with the subroutine broken Persephone trashes nothing from R&D and First Responders cannot be used (ruling 5; follow-up)"
+    ],
+    "tsakhia-bankhar-gantulga#6": [
+      "rulings-3c-resource-1.test.ts › Tsakhia “Bankhar” Gantulga: control, with Palisade left unrezzed Neural Katana is the first encounter and does 1 net damage (ruling 6; follow-up; CR 6.9.3a)",
+      "rulings-3c-resource-1.test.ts › Tsakhia “Bankhar” Gantulga: a bypassed encounter with Palisade was the first one, so the Neural Katana behind it does 3 net damage (ruling 6; CR 6.9.3a, 6.5.8a; filed, area 11, CR 6.9.3a, 6.5.8a: the bypassed encounter is not counted as the first, so the subroutine is replaced)"
+    ],
+    "tsakhia-bankhar-gantulga#7": [
+      "rulings-3c-resource-1.test.ts › Tsakhia “Bankhar” Gantulga: only the first encounter is affected, Palisade's, and Neural Katana after it does 3 net damage (ruling 7; outdated: CR 6.9.3a)",
+      "rulings-3c-resource-1.test.ts › Tsakhia “Bankhar” Gantulga: after a first run on HQ that met no rezzed ice, the first encounter comes in the second run and is affected (ruling 7; outdated: CR 6.4.4, 6.9.3a)",
+      "rulings-3c-resource-1.test.ts › Tsakhia “Bankhar” Gantulga: control, when Palisade was encountered in the first run it ends the second (ruling 7; follow-up; CR 6.9.3a)"
+    ],
+    "tucana#1": [
+      "rulings-3c-upgrade-2.test.ts › Tucana: a Corp with 1 credit has to rez the Biawak it found, by forfeiting its only agenda for 10 of the 11 left to pay (ruling 1; CR 1.16.2e, 1.16.4b)",
+      "rulings-3c-upgrade-2.test.ts › Tucana: control, with 0 credits even the forfeit is not enough, so Biawak is shown and left unrezzed and the agenda is kept (ruling 1; CR 1.16.4b, 8.5.13d)",
+      "rulings-3c-upgrade-2.test.ts › Tucana: control, with 11 credits the Corp may pay for Biawak with credits alone and keep the agenda (ruling 1; CR 1.16.2e)"
+    ],
+    "tucana#2": [
+      "rulings-3c-upgrade-2.test.ts › Tucana: control, after another install the same turn 419: Amoral Scammer is not offered, and the ice is rezzed (ruling 2; CR 9.6.5c)",
+      "rulings-3c-upgrade-2.test.ts › Tucana: when its install is the Corp's first of the turn, 419: Amoral Scammer may expose the ice while it is still facedown, and only then is it rezzed (ruling 2; filed, area 11, CR 8.5.15, 1.21.4: the ice is already rezzed when the expose is offered)"
+    ],
+    "tucana#3": [
+      "rulings-3c-upgrade-2.test.ts › Tucana: a Corp with 0 credits may find and install Pharos, which it shows and leaves unrezzed (ruling 3; CR 8.7.2b, 1.16.4b, 8.5.13d)",
+      "rulings-3c-upgrade-2.test.ts › Tucana: control, a Corp with 4 credits rezzes Pharos for all 4 (ruling 3)"
+    ],
+    "tucana#4": [
+      "rulings-3c-upgrade-2.test.ts › Tucana: a Corp that can pay for the Hortum it found has to rez it (ruling 4; CR 1.16.4b)",
+      "rulings-3c-upgrade-2.test.ts › Tucana: the Corp may refuse the forfeit Archer asks for, and then pays no rez cost, shows Archer and leaves it unrezzed (ruling 4; CR 1.16.4c, 8.5.13d)"
+    ],
+    "tucana#5": [
+      "rulings-3c-upgrade-2.test.ts › Tucana: the Corp divides the discount between the install and the rez cost of Logjam, and pays 4 in all rather than 7 (ruling 5; CR 1.16.2f)",
+      "rulings-3c-upgrade-2.test.ts › Tucana: control, on a server with no ice what the Corp takes off the install cost of 0 is wasted (ruling 5; CR 1.16.2f)"
+    ],
+    "tunnel-vision#1": [
+      "rulings-3c-program-2.test.ts › Tunnel Vision: with Virtuoso too, one server is picked as the turn begins, whichever goes first, and Carpe Diem keeps and runs it (ruling 1)",
+      "rulings-3c-program-2.test.ts › Tunnel Vision: control, the mark ends with the turn, and the next turn picks among all three central servers again (ruling 1)"
+    ],
+    "tunnel-vision#2": [
+      "rulings-3c-program-2.test.ts › Tunnel Vision: installed during the turn it sets no mark, so it breaks nothing on any central server until the next turn begins and sets one (ruling 2)"
+    ],
+    "tunnel-vision#3": [
+      "rulings-3c-program-2.test.ts › Tunnel Vision: the mark Backstitching set stays after Backstitching is trashed, and Carpe Diem runs that server; the mark ends with the turn (ruling 3)",
+      "rulings-3c-program-2.test.ts › Tunnel Vision: breaks ice on the mark that Carpe Diem set earlier in the turn, with the event already in the heap; the mark ends with the turn (ruling 3)"
+    ],
     "turntable#2": [
       "rulings-2-hardware-2.test.ts › Turntable: swapped agendas keep their hosted counters, and the one now in the Runner's score area has no active text (ruling 2; CR 8.8.4c)"
     ],
@@ -4128,20 +4888,41 @@
       "rulings-2-ice-2.test.ts › Týr: trashed by Hippo after the Runner spent 3 clicks breaking it, the Corp still gets 3 more allotted clicks next turn (ruling 1; filed, area 11, CR 1.2.1: Hippo is not offered after the break)",
       "rulings-2-ice-2.test.ts › Týr: when Tyr's Hand prevents the break after the Runner lost the click, the Corp still gets the extra allotted click (ruling 1; follow-up; filed, area 11, CR 1.2.1: a prevented break does not count for Tyr's extra click)"
     ],
-    "umbrella#1": [],
-    "underdome-irregulars#1": [],
-    "underdome-irregulars#2": [],
+    "umbrella#1": [
+      "rulings-3c-program-2.test.ts › Umbrella: control, a player who says no draws nothing while the other draws 1 (ruling 1)",
+      "rulings-3c-program-2.test.ts › Umbrella: the Runner says whether to draw, then the Corp does, and only then do both draw (ruling 1; filed, area 11, CR 8.4.4a: the Runner draws before the Corp is asked)"
+    ],
+    "underdome-irregulars#1": [
+      "rulings-3c-resource-1.test.ts › Underdome Irregulars: the 2 cards are drawn before the discard step, where the Runner goes from 7 back to 5 (ruling 1; CR 5.5.4c)",
+      "rulings-3c-resource-1.test.ts › Underdome Irregulars: control, removing the tag instead leaves 5 cards and nothing to discard (ruling 1; follow-up)"
+    ],
+    "underdome-irregulars#2": [
+      "rulings-3c-resource-1.test.ts › Underdome Irregulars: it counts ice rezzed earlier in the turn, before it was installed (ruling 2; CR 9.6.5d)",
+      "rulings-3c-resource-1.test.ts › Underdome Irregulars: control, with no ice rezzed that turn it is trashed for nothing (ruling 2; follow-up)"
+    ],
     "unity#1": [
       "rulings-program.test.ts › Unity: its boost adds the number of installed icebreakers to Unity alone (ruling 1)"
     ],
-    "unleash#1": [],
-    "unleash#2": [],
+    "unleash#1": [
+      "rulings-3c-operation-1.test.ts › Unleash: Synapse Global installs ice as the tag is paid, and Unleash can then rez that ice and use a subroutine (ruling 1)",
+      "rulings-3c-operation-1.test.ts › Unleash: control, with the install declined there is no ice to rez and no subroutine to use (ruling 1)"
+    ],
+    "unleash#2": [
+      "rulings-3c-operation-1.test.ts › Unleash: ice that is already rezzed cannot be chosen, so only the tag is removed (ruling 2)",
+      "rulings-3c-operation-1.test.ts › Unleash: control, unrezzed ice is rezzed for free and the Corp may use one of its subroutines (ruling 2)"
+    ],
     "upayoga#1": [
       "rulings-2-ice-2.test.ts › Upayoga: a Runner with only 1 credit who loses the psi game loses that credit (ruling 1)",
       "rulings-2-ice-2.test.ts › Upayoga: a Runner with no credits in the pool who loses the psi game loses nothing, and Ghost Runner keeps its 3 hosted credits (ruling 1; follow-up; outdated, CR 1.10.3b, 1.10.4c)"
     ],
-    "urban-art-vernissage#1": [],
-    "urban-art-vernissage#2": [],
+    "urban-art-vernissage#1": [
+      "rulings-3c-resource-1.test.ts › Urban Art Vernissage: only a trojan that is not also a virus may be taken back: Saci, not Botulus or Mimic (ruling 1)",
+      "rulings-3c-resource-1.test.ts › Urban Art Vernissage: control, with only Botulus and Mimic installed nothing can be chosen and no credits are placed (ruling 1; follow-up)"
+    ],
+    "urban-art-vernissage#2": [
+      "rulings-3c-resource-1.test.ts › Urban Art Vernissage: Saci on Magnet has lost its abilities but is still a trojan and no virus, so it may be taken back (ruling 2; CR 9.1.9a)",
+      "rulings-3c-resource-1.test.ts › Urban Art Vernissage: control, Botulus on Magnet is still a virus and may not be taken back (ruling 2; follow-up; CR 9.1.9a)"
+    ],
     "urtica-cipher#1": [
       "rulings-asset.test.ts › Urtica Cipher: the Corp can advance it while it is unrezzed (ruling 1)"
     ],
@@ -4155,19 +4936,32 @@
       "rulings-2-resource-2.test.ts › Utopia Shard: returned to the grip by Steve Cambridge during a successful HQ run, it cannot then install itself (ruling 1)",
       "rulings-2-resource-2.test.ts › Utopia Shard: already in the grip when the HQ run succeeds, it may be installed instead of breaching (ruling 1)"
     ],
-    "valentao#1": [],
-    "valentina-ferreira-carvalho#1": [],
+    "valentao#1": [
+      "rulings-3c-ice-1.test.ts › Valentão: its last subroutine ignores an unspent bad publicity credit, so 4 credits against 3 ends the run (ruling 1)",
+      "rulings-3c-ice-1.test.ts › Valentão: control, 4 credits against 4 in the Runner's pool does not end the run (ruling 1)"
+    ],
+    "valentina-ferreira-carvalho#1": [
+      "rulings-3c-resource-1.test.ts › Valentina Ferreira Carvalho: removing the tag with the threat ability also gives the credit of the first ability (ruling 1)",
+      "rulings-3c-resource-1.test.ts › Valentina Ferreira Carvalho: control, taking the 2 credits instead leaves the tag and gives nothing more (ruling 1; follow-up)"
+    ],
     "vamadeva#2": [
       "rulings-2-program-2.test.ts › Vamadeva: it can swap itself with another copy of Vamadeva from the grip (ruling 2)"
     ],
     "vamadeva#3": [
       "rulings-2-program-2.test.ts › Vamadeva: after it breaks Tyrant's only subroutine, a second one added by Firmware Updates cannot be broken by it, since the ice no longer has exactly 1 subroutine (ruling 3)"
     ],
-    "vampyronassa#1": [],
+    "vampyronassa#1": [
+      "rulings-3c-ice-1.test.ts › Vampyronassa: ${what}, and the run goes on (ruling 1)"
+    ],
     "vaporframe-fabricator#1": [
       "rulings-2-asset-2.test.ts › Vaporframe Fabricator: its click ability may install a card in the root of its own server (ruling 1)"
     ],
-    "vera-ivanovna-shuyskaya#1": [],
+    "vera-ivanovna-shuyskaya#1": [
+      "rulings-3c-asset-1.test.ts › Vera Ivanovna Shuyskaya: control, with her unrezzed Azef Protocol's 2 meat damage empties the grip and the Runner survives (ruling 1)",
+      "rulings-3c-asset-1.test.ts › Vera Ivanovna Shuyskaya: control, on an agenda with no damage she may reveal the grip and trash 1 card (ruling 1)",
+      "rulings-3c-asset-1.test.ts › Vera Ivanovna Shuyskaya: the Corp may resolve Azef Protocol first; its 2 meat damage empties the grip, and Vera has nothing to trash (ruling 1; filed, area 11, CR 9.2.8d: no order is offered and Azef Protocol's damage is lost)",
+      "rulings-3c-asset-1.test.ts › Vera Ivanovna Shuyskaya: the Corp may resolve her first; she trashes 1 of the 2 cards, and Azef Protocol's 2 meat damage flatlines the Runner (ruling 1; filed, area 11, CR 9.2.8d: no order is offered and Azef Protocol's damage is lost)"
+    ],
     "verbal-plasticity#1": [
       "rulings-resource.test.ts › Verbal Plasticity: with The Class Act, the draw becomes 2 first, so The Class Act looks at 3 and 1 goes to the bottom (ruling 1; filed, area 11, CR 9.9.3d: the basic draw skips The Class Act's interrupt)"
     ],
@@ -4182,9 +4976,19 @@
     "virgo#2": [
       "rulings-2-ice-2.test.ts › Virgo: boosted to trace strength 5 and matched by 5 link, the trace fails but the Runner still takes 1 tag (ruling 2; filed, area 11, CR 10.8.2: the trace has no boost window)"
     ],
-    "virtual-service-agent#1": [],
-    "virtual-service-agent#2": [],
-    "virtual-service-agent#3": [],
+    "virtual-service-agent#1": [
+      "rulings-3c-ice-1.test.ts › Virtual Service Agent: broken with Mayfly and swapped to HQ with Sipa as it is passed, it still gives the Runner 1 tag (ruling 1)",
+      "rulings-3c-ice-1.test.ts › Virtual Service Agent: control, broken and swapped with Inversificator, a decoder, it gives no tag (ruling 1; filed, area 11, CR 1.2.1: once a swap is offered as the ice is passed, the decoder break is forgotten and the Runner is tagged)"
+    ],
+    "virtual-service-agent#2": [
+      "rulings-3c-ice-1.test.ts › Virtual Service Agent: with Tsakhia \"Bankhar\" Gantulga its unbroken subroutine does 1 net damage in place of the credit loss, and passing it still gives 1 tag (ruling 2)",
+      "rulings-3c-ice-1.test.ts › Virtual Service Agent: control, with its subroutine broken by Gordian Blade there is no damage and no tag (ruling 2)"
+    ],
+    "virtual-service-agent#3": [
+      "rulings-3c-ice-1.test.ts › Virtual Service Agent: a bypass with Inside Job keeps its subroutine from resolving, so no credit is lost to it (ruling 3)",
+      "rulings-3c-ice-1.test.ts › Virtual Service Agent: control, broken with Gordian Blade it gives no tag as it is passed (ruling 3)",
+      "rulings-3c-ice-1.test.ts › Virtual Service Agent: bypassed with Inside Job, its subroutine takes no credit but passing it gives the Runner 1 tag (ruling 3; filed, area 11, CR 6.5.8a: passing it after a bypass gives no tag)"
+    ],
     "virtuoso#1": [
       "rulings-hardware.test.ts › Virtuoso: the mark it identifies stays the Runner's mark after Virtuoso leaves play (ruling 1)"
     ],
@@ -4221,21 +5025,48 @@
     "voter-intimidation#1": [
       "rulings-2-operation-2.test.ts › Voter Intimidation: Fan Site in the Runner's score area counts as an agenda, so it can be played (ruling 1; filed, area 10, CR 10.1.3: Fan Site in the score area is not counted as an agenda)"
     ],
-    "vovo-ozetti#1": [],
+    "vovo-ozetti#1": [
+      "rulings-3c-upgrade-2.test.ts › Vovô Ozetti: at threat 4 it does not lower its own rez cost, so a Corp with 0 credits cannot rez it and a Corp with 1 pays it (ruling 1; CR 9.1.7)",
+      "rulings-3c-upgrade-2.test.ts › Vovô Ozetti: control, once rezzed at threat 4 it makes PAD Campaign in the same root free to rez; below threat 4 it does not (ruling 1; CR 9.3.6f)"
+    ],
     "vrcation#1": [
       "rulings-event.test.ts › VRcation: the Runner may play it with 1 click left; losing a click is part of the effect, not a cost (ruling 1)"
     ],
-    "wage-workers#1": [],
-    "wage-workers#2": [],
-    "wage-workers#3": [],
-    "wage-workers#4": [],
-    "wage-workers#5": [],
-    "wage-workers#6": [],
-    "wage-workers#7": [],
+    "wage-workers#1": [
+      "rulings-3c-asset-1.test.ts › Wage Workers: Petty Cash's own ability is another action than playing an operation, so the click comes only after the third Hedge Fund (ruling 1; CR 5.2.5b)",
+      "rulings-3c-asset-1.test.ts › Wage Workers: for MirrorMorph too, Petty Cash's own ability, playing an operation and gaining 1 credit are three different actions (ruling 1; CR 5.2.5b)",
+      "rulings-3c-asset-1.test.ts › Wage Workers: control, playing two Hedge Funds from HQ is the same action twice, and MirrorMorph offers nothing (ruling 1; CR 5.2.5a)"
+    ],
+    "wage-workers#2": [
+      "rulings-3c-asset-1.test.ts › Wage Workers: control, the basic action for 1 credit taken three times gives 1 click (rulings 2, 3)",
+      "rulings-3c-asset-1.test.ts › Wage Workers: purging virus counters is one action that costs 3 clicks, so it gives no click (ruling 2; CR 5.2.6h, 5.2.5a)"
+    ],
+    "wage-workers#3": [
+      "rulings-3c-asset-1.test.ts › Wage Workers: control, the basic action for 1 credit taken three times gives 1 click (rulings 2, 3)",
+      "rulings-3c-asset-1.test.ts › Wage Workers: using three copies of Nanoetching Matrix once each is not taking one action three times (ruling 3; CR 5.2.5b)"
+    ],
+    "wage-workers#4": [
+      "rulings-3c-asset-1.test.ts › Wage Workers: rezzed just before the third time the same action is taken, it counts the two before and gives 1 click (ruling 4; CR 9.6.5b)",
+      "rulings-3c-asset-1.test.ts › Wage Workers: control, rezzed only after the third action it gives no click for it (ruling 4; CR 9.6.5b)"
+    ],
+    "wage-workers#5": [
+      "rulings-3c-asset-1.test.ts › Wage Workers: it triggers once for the third credit action and again for the third play action of the same turn (ruling 5; CR 5.2.5a, 9.6.4)"
+    ],
+    "wage-workers#6": [
+      "rulings-3c-asset-1.test.ts › Wage Workers: six play actions in a turn give a click only after the third, not after the sixth (ruling 6; CR 5.2.5a)",
+      "rulings-3c-asset-1.test.ts › Wage Workers: control, three credit actions after the three Biotic Labors give a second click (ruling 6; CR 5.2.5a)"
+    ],
+    "wage-workers#7": [
+      "rulings-3c-asset-1.test.ts › Wage Workers: the click comes when the third play action is finished, before the next paid ability window, so the action phase goes on (ruling 7; CR 5.2.2d, 5.6.2b)",
+      "rulings-3c-asset-1.test.ts › Wage Workers: control, unrezzed, the action phase ends after the third Hedge Fund (ruling 7; CR 5.6.2b)"
+    ],
     "waiver#1": [
       "rulings-2-ice-2.test.ts › Waiver: a trace exceeding link by 1 trashes a card whose cost is X, such as Bribery, and keeps Sure Gamble (ruling 1)"
     ],
-    "wake-implant-v2a-jrj#1": [],
+    "wake-implant-v2a-jrj#1": [
+      "rulings-3c-hardware-1.test.ts › WAKE Implant v2A-JRJ: its meat damage can be prevented with Muresh Bodysuit, and it stays installed and works (ruling 1)",
+      "rulings-3c-hardware-1.test.ts › WAKE Implant v2A-JRJ: control, with nothing to prevent the damage a card is trashed from the grip and it is installed all the same (ruling 1)"
+    ],
     "wake-up-call#1": [
       "rulings-2-operation-2.test.ts › Wake Up Call: it cannot be played when the Runner has no installed hardware or non-virtual resource (ruling 1; follow-up)",
       "rulings-2-operation-2.test.ts › Wake Up Call: the Runner trashes the chosen Jarogniew Mercs even with another resource installed (ruling 1; filed, area 13, CR 4.1.2b: a card is in both the play area and removed from game)"
@@ -4250,7 +5081,12 @@
     "warden-fatuma#2": [
       "rulings-2-asset-2.test.ts › Warden Fatuma: Loki copying another bioroid's subroutines has two of Fatuma's lose-a-click subroutines (ruling 2)"
     ],
-    "warm-reception#1": [],
+    "warm-reception#1": [
+      "rulings-3c-asset-1.test.ts › Warm Reception: right after installing a card with it, the Corp may derez it to derez another card (ruling 1)",
+      "rulings-3c-asset-1.test.ts › Warm Reception: the same offer comes when the Corp installs nothing (ruling 1)",
+      "rulings-3c-asset-1.test.ts › Warm Reception: declined then, the derez is not offered again during the turn (ruling 1)",
+      "rulings-3c-asset-1.test.ts › Warm Reception: control, when the ice it installs protects its own server, the derez is not offered (ruling 1)"
+    ],
     "warroid-tracker#1": [
       "rulings-2-upgrade-1.test.ts › Warroid Tracker: in R&D's root, it triggers when the Runner trashes a card from R&D with Keyhole (ruling 1; filed, area 11, CR 1.2.1: Warroid Tracker does not trigger on a Keyhole trash)",
       "rulings-2-upgrade-1.test.ts › Warroid Tracker: Adonis Campaign trashed first, then the tracker: it triggers twice (ruling 1; follow-up; filed, area 11, CR 1.2.1: Warroid Tracker triggers the wrong number of times)",
@@ -4293,15 +5129,43 @@
     "wildcat-strike#2": [
       "rulings-event.test.ts › Wildcat Strike: the Corp may choose the draw with fewer than 4 cards in the stack (ruling 2)"
     ],
-    "window-of-opportunity#1": [],
-    "word-on-the-street#1": [],
-    "word-on-the-street#2": [],
-    "word-on-the-street#3": [],
-    "working-prototype#1": [],
-    "world-tree#1": [],
-    "world-tree#2": [],
-    "world-tree#3": [],
-    "world-tree#4": [],
+    "window-of-opportunity#1": [
+      "rulings-3c-event-2.test.ts › Window of Opportunity: Cezve's credits cannot pay for its install, so 1 credit is not enough for Corroder (ruling 1)",
+      "rulings-3c-event-2.test.ts › Window of Opportunity: Corroder is paid for from the credit pool before the run, and Cezve can pay to break Ice Wall during it (ruling 1)"
+    ],
+    "word-on-the-street#1": [
+      "rulings-3c-resource-1.test.ts › Word on the Street: installed that late for an agenda installed on an earlier turn, it is trashed for 4 credits and a card (ruling 1; follow-up)",
+      "rulings-3c-resource-1.test.ts › Word on the Street: installed with Baz while an agenda installed this turn is being scored, it adds nothing to the cost already paid and stays installed (ruling 1; filed, area 11, CR 1.16.10b: its additional cost is still taken)",
+      "rulings-3c-resource-1.test.ts › Word on the Street: control, installed before the score began it goes to the Corp's score area as part of the cost, for 1 point in all (ruling 1; follow-up; filed, area 10, CR 8.1.4f: Word on the Street counts as rezzed in the Corp's score area)"
+    ],
+    "word-on-the-street#2": [
+      "rulings-3c-resource-1.test.ts › Word on the Street: control, a second copy the Runner installs trashes the first (rulings 2, 3; follow-up)",
+      "rulings-3c-resource-1.test.ts › Word on the Street: a copy made into a Corp agenda has no name left to be unique, so a newly installed copy trashes nothing (ruling 2; filed, area 10, CR 10.1.3: the converted copy is trashed to the heap)"
+    ],
+    "word-on-the-street#3": [
+      "rulings-3c-resource-1.test.ts › Word on the Street: control, a second copy the Runner installs trashes the first (rulings 2, 3; follow-up)",
+      "rulings-3c-resource-1.test.ts › Word on the Street: two copies made into Corp agendas both stay in the score area, at -1 each (ruling 3; filed, area 10, CR 10.1.3: the first converted copy is trashed when the second is installed)"
+    ],
+    "working-prototype#1": [
+      "rulings-3c-asset-1.test.ts › Working Prototype: with no resource installed the 5-counter ability may still be used for its 6 credits (ruling 1)",
+      "rulings-3c-asset-1.test.ts › Working Prototype: control, with Kati Jones installed she also goes to the top of the stack (ruling 1)"
+    ],
+    "world-tree#1": [
+      "rulings-3c-program-2.test.ts › World Tree: a facedown card can be trashed to it but has no type, so no card can be found, and the stack is still shuffled (ruling 1)",
+      "rulings-3c-program-2.test.ts › World Tree: control, a faceup Cache is a program, so a program is found and installed for 3 credits less (ruling 1)"
+    ],
+    "world-tree#2": [
+      "rulings-3c-program-2.test.ts › World Tree: control, with only 4 memory in use no program is trashed before the search (ruling 2; CR 10.3.1e)",
+      "rulings-3c-program-2.test.ts › World Tree: trashing the Akamatsu Mem Chip that holds 5 memory of programs makes the Runner trash one before searching, though the T400 Memory Diamond found gives the memory back (ruling 2; filed, area 11, CR 1.16.3, 10.3.1e: once the program is trashed, the search never happens)"
+    ],
+    "world-tree#3": [
+      "rulings-3c-program-2.test.ts › World Tree: Reaver draws the stack's only program before the search, which then finds nothing (ruling 3; CR 1.16.3, 9.1.2a)",
+      "rulings-3c-program-2.test.ts › World Tree: control, without Reaver nothing is drawn and the program is found and installed (ruling 3; CR 8.7.2a)"
+    ],
+    "world-tree#4": [
+      "rulings-3c-program-2.test.ts › World Tree: the successful run on R&D that triggers it already lets Tapwrm be found and installed, during that same run (ruling 4; CR 6.9.5a, 8.7.2b)",
+      "rulings-3c-program-2.test.ts › World Tree: control, on a remote server with no central server run this turn Tapwrm cannot be found, though Corroder can (ruling 4; CR 8.7.2b)"
+    ],
     "worlds-plaza#2": [
       "rulings-2-asset-2.test.ts › Worlds Plaza: accessed and trashed first, it takes its hosted cards to Archives before they are accessed (ruling 2; CR 1.13.13)"
     ],
@@ -4312,25 +5176,64 @@
     "wyrm#1": [
       "rulings-2-program-2.test.ts › Wyrm: its -1 strength ability can be used only on encountered ice, and only once Wyrm's strength is at least the ice's (ruling 1; CR 3.9.5f, 3.9.5g)"
     ],
-    "yakov-erikovich-avdakov#1": [],
-    "yakov-erikovich-avdakov#2": [],
+    "yakov-erikovich-avdakov#1": [
+      "rulings-3c-upgrade-2.test.ts › Yakov Erikovich Avdakov: rezzing a second copy loses the first to the uniqueness rule, which counts as no player trashing it, so the Corp pays only the 2 to rez (ruling 1; CR 10.1.1, 10.3.1d)",
+      "rulings-3c-upgrade-2.test.ts › Yakov Erikovich Avdakov: control, trashed by the Runner on access it gives the Corp 2 credits (ruling 1; CR 9.1.8g)"
+    ],
+    "yakov-erikovich-avdakov#2": [
+      "rulings-3c-upgrade-2.test.ts › Yakov Erikovich Avdakov: trashed first, it pays for itself but not for the PAD Campaign trashed after it in the same breach (ruling 2; CR 9.12.5a)",
+      "rulings-3c-upgrade-2.test.ts › Yakov Erikovich Avdakov: control, trashed after PAD Campaign it pays 2 credits for each (ruling 2)"
+    ],
     "yog-0#1": [],
-    "your-digital-life#1": [],
+    "your-digital-life#1": [
+      "rulings-3c-operation-1.test.ts › Your Digital Life: it has left HQ when the cards there are counted, so from 5 cards it gains 4 credits (ruling 1)",
+      "rulings-3c-operation-1.test.ts › Your Digital Life: control, as the only card in HQ it gains nothing (ruling 1)"
+    ],
     "zahya-sadeghi-versatile-smuggler#1": [
       "rulings-identity.test.ts › Zahya Sadeghi: a card the Runner accesses again after Bacterial Programming rearranges R&D counts again (ruling 1; filed, area 13, CR 4.1.2b: Bacterial Programming leaves a card outside R&D's list)"
     ],
     "zahya-sadeghi-versatile-smuggler#2": [
       "rulings-identity.test.ts › Zahya Sadeghi: a card accessed through Otoroshi counts even when the HQ run then ends unsuccessfully (ruling 2; CR 7.1.1)"
     ],
-    "zato-city-grid#1": [],
-    "zato-city-grid#2": [],
-    "zato-city-grid#3": [],
-    "zato-city-grid#4": [],
-    "zato-city-grid#5": [],
-    "zato-city-grid#6": [],
-    "zato-city-grid#7": [],
-    "zato-city-grid#8": [],
-    "zato-city-grid#9": [],
+    "zato-city-grid#1": [
+      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: Wraparound installed by Ob Superheavy Logistics as Enigma is trashed is outward from the Runner, who stays in Enigma's old position, may jack out, and goes on to Ice Wall (ruling 1; outdated: CR 6.2.4)",
+      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: control, on the next run at that server the Runner meets Wraparound first (ruling 1; CR 6.2.6a)"
+    ],
+    "zato-city-grid#2": [
+      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: Surveyor trashed for its tag subroutine traces at 0, so against 0 link it fails and gives no tags (ruling 2; CR 9.12.2e)",
+      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: control, Surveyor kept and unbroken traces at 6 and gives 2 tags (ruling 2; CR 9.12.2e)",
+      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: control, NEXT Sapphire kept beside a rezzed NEXT Bronze draws up to 2 cards (ruling 2; CR 9.12.2e)",
+      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: NEXT Sapphire trashed for its draw subroutine draws nothing, though NEXT Bronze is rezzed (ruling 2; filed, area 11, CR 9.12.2e: X counts the rezzed NEXT Bronze and 1 card is drawn)"
+    ],
+    "zato-city-grid#3": [
+      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: Wave trashed for its subroutine does not count itself, so the Corp gains 1 credit for the other rezzed Wave (ruling 3; CR 8.1.1, 10.3.4)",
+      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: control, Wave kept counts itself, and the Corp gains 2 credits (ruling 3; CR 8.1.1)"
+    ],
+    "zato-city-grid#4": [
+      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: control, the Runner may take the kept Meridian as an agenda worth -1 point, and then the Corp gains nothing and the run goes on (ruling 4; CR 9.1.4)",
+      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: Meridian trashed for its subroutine stays in Archives whatever the Runner answers, and the Corp gains 4 credits and ends the run (ruling 4; filed, area 11, CR 1.12.1, 1.12.2: the Runner can still add it to their score area from Archives)"
+    ],
+    "zato-city-grid#5": [
+      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: Enigma trashed to end the run is no longer encountered, so Tsakhia \"Bankhar\" Gantulga replaces nothing: the run ends with no net damage (ruling 5; CR 6.2.7c, 8.5.10, 9.9.8b)",
+      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: control, with Enigma kept each of its 2 subroutines does 1 net damage instead, and the run goes on (ruling 5; CR 9.9.8b)"
+    ],
+    "zato-city-grid#6": [
+      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: Envelopment trashed for an End the run subroutine its counters gave it still ends the run (ruling 6; CR 1.15.4)",
+      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: control, with no counters left on Envelopment only the subroutine that trashes it can be chosen, and the run goes on (ruling 6; CR 1.15.4)"
+    ],
+    "zato-city-grid#7": [
+      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: control, Colossus kept with 3 advancement counters gives 2 tags and trashes a program and a resource (ruling 7)",
+      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: Colossus trashed with 3 advancement counters has none as its first subroutine resolves, so it gives 1 tag (ruling 7; filed, area 12, CR 10.3.1g, 10.3.4: the subroutine still counts the 3 counters and gives 2 tags)",
+      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: Colossus trashed with 3 advancement counters for its second subroutine trashes 1 program and no resource (ruling 7; filed, area 12, CR 10.3.1g, 10.3.4: the subroutine still counts the 3 counters and a resource is trashed too)"
+    ],
+    "zato-city-grid#8": [
+      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: Masvingo trashed with 5 unbroken subroutines puts 5 power counters on Chief Slee, and the chosen one ends the run (ruling 8; CR 8.5.10, 9.8.4c)",
+      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: control, Masvingo trashed with 2 unbroken subroutines puts 2 power counters on Chief Slee (ruling 8)"
+    ],
+    "zato-city-grid#9": [
+      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: Anansi trashed for its net damage subroutine is inactive as the encounter ends, so the Runner takes 1 net damage and not 3 more (ruling 9; CR 8.5.10, 9.6.5b, 9.1.8g)",
+      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: control, Anansi kept and unbroken does 1 net damage, then 3 more as the encounter ends (ruling 9; CR 9.6.5b)"
+    ],
     "zealous-judge#1": [
       "rulings-2-asset-2.test.ts › Zealous Judge: License Acquisition may install it while the Runner is not tagged, and it stays unrezzed (ruling 1; follow-up, CR 8.5.13d)",
       "rulings-2-asset-2.test.ts › Zealous Judge: Worlds Plaza cannot install it while the Runner is not tagged, as it could not be rezzed (ruling 1; filed, area 11, CR 8.5.13d: Worlds Plaza offers the install while the Runner is untagged)"
@@ -4512,32 +5415,68 @@
     "melies-city-luxury-line#1",
     "melies-u-only-the-brightest#2",
     "melies-u-only-the-brightest#4",
+    "mercury-chrome-libertador#1",
     "meridian#1",
     "midori#6",
     "mirror#2",
     "mirrormorph-endless-iteration#3",
+    "mirrormorph-endless-iteration#4",
     "mumbad-city-grid#1",
+    "mumbad-city-hall#3",
+    "muse#1",
     "mwanza-city-grid#1",
+    "mycoweb#1",
+    "n-pot#1",
+    "nanisivik-grid#3",
+    "nanisivik-grid#4",
+    "nanisivik-grid#5",
+    "nanuq#2",
+    "nanuq#3",
+    "nbn-reality-plus#5",
+    "nebula-talent-management-making-stars#1",
     "net-shield#3",
     "netchip#1",
     "next-activation-command#1",
+    "nightmare-archive#2",
+    "no-one-home#2",
+    "nova-initiumia-catalyst-impetus#2",
+    "ob-superheavy-logistics-extract-export-excel#22",
+    "ob-superheavy-logistics-extract-export-excel#24",
+    "ob-superheavy-logistics-extract-export-excel#25",
     "on-the-lam#1",
+    "oppo-research#2",
     "out-of-the-ashes#1",
     "pad-factory#3",
     "pad-tap#1",
     "paperclip#1",
     "parasite#4",
+    "patchwork#2",
+    "patchwork#4",
+    "peer-review#1",
+    "perfect-recall#1",
+    "perfect-recall#2",
+    "personality-profiles#2",
+    "petty-cash#3",
+    "physarum-entangler#1",
+    "pichacao#1",
+    "plutus#2",
     "political-graffiti#1",
     "political-operative#1",
     "predictive-planogram#1",
+    "pretty-mary-da-silva#3",
+    "privileged-access#2",
     "project-vacheron#1",
     "project-yagi-uda#1",
     "psych-mike#1",
+    "raindrops-cut-stone#5",
     "raman-rai#1",
+    "read-write-share#2",
+    "read-write-share#5",
     "rejig#1",
     "restore#1",
     "rime#1",
     "rip-deal#1",
+    "rotary#1",
     "rsvp#2",
     "rumor-mill#1",
     "run-amok#1",
@@ -4546,43 +5485,89 @@
     "salsette-slums#1",
     "same-old-thing#2",
     "sandstone#2",
+    "sebastiao-souza-pessoa-activist-organizer#1",
+    "semak-samun#1",
+    "semak-samun#2",
+    "semak-samun#3",
     "sensie-actors-union#2",
     "service-outage#1",
+    "shackleton-grid#1",
+    "shackleton-grid#2",
     "shipment-from-tennin#1",
     "sifr#1",
+    "simulation-reset#1",
     "simulchip#1",
+    "sipa#1",
     "skorpios-defense-systems-persuasive-power#1",
+    "slash-and-burn-agriculture#2",
     "slipstream#1",
+    "slipstream#2",
     "special-report#1",
+    "spin-doctor#4",
+    "spin-doctor#5",
     "spoilers#1",
     "stargate#1",
     "stavka#2",
+    "steelskin-scarring#5",
     "stock-buy-back#1",
+    "strike-fund#1",
+    "strike-fund#2",
+    "strike-fund#3",
     "subcontract#1",
     "success#1",
     "supercorridor#1",
     "system-seizure#1",
     "targeted-marketing#2",
+    "tatu-bola#3",
+    "tatu-bola#5",
     "temple-of-the-liberated-mind#2",
     "tempus#1",
     "tennin-institute-the-secrets-within#3",
     "the-back#1",
     "the-class-act#1",
     "the-cleaners#3",
+    "the-holo-man#2",
     "the-nihilist#2",
     "the-noble-path#1",
+    "the-price#1",
     "the-turning-wheel#2",
+    "the-twinning#8",
+    "the-wizard-s-chest#2",
+    "the-zwicky-group-invisible-hands#1",
+    "thimblerig#2",
     "thunder-art-gallery#1",
     "tithonium#1",
+    "topan-ormas-leader#1",
     "tori-hanzo#3",
     "toshiyuki-sakai#2",
     "tranquility-home-grid#1",
+    "tranquility-home-grid#2",
+    "transfer-of-wealth#1",
+    "trick-shot#1",
+    "trick-shot#2",
+    "trick-shot#3",
+    "tsakhia-bankhar-gantulga#2",
+    "tsakhia-bankhar-gantulga#4",
+    "tsakhia-bankhar-gantulga#6",
+    "tucana#2",
+    "umbrella#1",
+    "vera-ivanovna-shuyskaya#1",
     "violet-level-clearance#1",
+    "virtual-service-agent#1",
+    "virtual-service-agent#3",
+    "wage-workers#7",
     "wake-up-call#1",
     "wall-to-wall#1",
     "weyland-consortium-built-to-last#4",
     "whistleblower#1",
     "wildcat-strike#2",
+    "word-on-the-street#1",
+    "word-on-the-street#2",
+    "word-on-the-street#3",
+    "world-tree#2",
+    "zato-city-grid#2",
+    "zato-city-grid#4",
+    "zato-city-grid#7",
     "zealous-judge#1"
   ],
   "filed": [
@@ -4730,18 +5715,29 @@
     "pelangi#1",
     "pharos#1",
     "pinhole-threading#4",
+    "pivot#2",
+    "poetri-luxury-brands-all-the-rage#3",
     "political-dealings#2",
     "prana-condenser#1",
     "preemptive-action#1",
+    "pretty-mary-da-silva#1",
     "product-recall#3",
     "psychokinesis#1",
     "puffer#1",
     "quarantine-system#1",
+    "raindrops-cut-stone#1",
+    "raindrops-cut-stone#2",
+    "raindrops-cut-stone#3",
     "ravana-1-0#1",
     "restoring-face#2",
+    "rip-deal#2",
+    "ritual#1",
+    "ritual#2",
     "rook#2",
     "rover-algorithm#1",
     "running-hot#2",
+    "s-dobrado#1",
+    "s-dobrado#2",
     "sadaka#1",
     "sagittarius#2",
     "saisentan#1",
@@ -4749,6 +5745,12 @@
     "scrubber#1",
     "seamless-launch#1",
     "seamless-launch#2",
+    "sisyphus-protocol#1",
+    "sisyphus-protocol#2",
+    "sisyphus-protocol#4",
+    "sisyphus-protocol#5",
+    "sisyphus-protocol#6",
+    "sisyphus-protocol#7",
     "sportsmetal-go-big-or-go-home#1",
     "standard-procedure#1",
     "steelskin-scarring#3",
