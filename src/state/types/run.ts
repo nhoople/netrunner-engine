@@ -4,7 +4,7 @@ import type { Effect } from "../../effects/ir/effect.js";
 import type { Primitive } from "../../effects/ir/primitive.js";
 import type { StartsRunSpec } from "./abilities.js";
 import type { ServerId } from "./servers.js";
-import type { CardType, ZoneId } from "./shared.js";
+import type { CardType, Side, ZoneId } from "./shared.js";
 
 /** A choice the breach offers before a candidate is accessed (`state/access/preAccess.ts`). */
 export type PreAccessKind =
@@ -186,7 +186,26 @@ export interface AccessOutsideBreach {
   then?: Effect;
 }
 
+/**
+ * A place in the run that names a card as the object it was before it moved
+ * (CR 1.12.1), written by `visibility/runCardNames.ts`.
+ */
+export interface EarlierObjectName {
+  /** Where in the run: `passedIceIds[]`, `encounter.iceId`. */
+  place: string;
+  cardId: string;
+  /** How many of the names there are of the earlier object: the first ones. */
+  count: number;
+  /** How many of them each viewer has lost track of (CR 10.2.2a). */
+  lost: Partial<Record<Side | "spectator", number>>;
+}
+
 export interface RunState {
+  /**
+   * The names in this run of cards that have since become new objects
+   * (CR 1.12.1), for the seat views. Never sent to a seat.
+   */
+  earlierObjectNames?: EarlierObjectName[];
   attackedServerId: ServerId;
   phase: RunPhase;
   /** Ice index being approached/encountered, or null when past ice. */

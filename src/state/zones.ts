@@ -23,6 +23,10 @@ import type { GameState } from "./types/game.js";
 import type { PlayerState } from "./types/players.js";
 import type { ServerId } from "./types/servers.js";
 import type { Side, ZoneId } from "./types/shared.js";
+import {
+  noteEarlierObject,
+  settleEarlierObjects,
+} from "./visibility/runCardNames.js";
 
 /** A player's zone lists, by `PlayerState` field. */
 type PlayerZoneList =
@@ -201,6 +205,7 @@ export function moveCard(
   const ref = zoneListOf(state, to);
   if (!card || !ref) return false;
   const fromZone = card.zone;
+  const was = { ...card };
   // A card removed from the game never leaves that zone (CR 4.9.5).
   if (fromZone === "removed-from-game" && to !== fromZone) return false;
   if (card.hostId && endsHosting(fromZone, to)) unhostCard(state, cardId);
@@ -237,7 +242,7 @@ export function moveCard(
   // A card that moves to a hidden location becomes a new object even in the
   // same zone, such as a card rearranged within a deck (CR 1.12.3).
   if (from !== objectZoneOf(state, to) || (!stayed && isDeckZone(to))) {
-    newObject(state, card);
+    newObject(state, card, was);
     // Effects on the previous object end, whatever path moved the card
     // (CR 1.12.2).
     endEffectsOnPreviousObject(state, cardId);
@@ -307,14 +312,22 @@ export function becomeNewObjects(
 ): void {
   for (const id of ids) {
     const card = state.cards[id];
-    if (card) newObject(state, card);
+    if (card) newObject(state, card, { ...card });
   }
 }
 
-/** The card is a new object in its zone (CR 1.12.1). */
-function newObject(state: GameState, card: CardInstance): void {
+/**
+ * The card is a new object in its zone (CR 1.12.1). `was` is the card as it
+ * stood before it moved.
+ */
+function newObject(
+  state: GameState,
+  card: CardInstance,
+  was: CardInstance,
+): void {
   card.objectNumber = (card.objectNumber ?? 0) + 1;
   card.objectZone = objectZoneOf(state, card.zone);
+  noteEarlierObject(state, was);
 }
 
 /**
@@ -334,8 +347,11 @@ export function settleObjects(state: GameState): void {
     }
     const zone = objectZoneOf(state, card.zone);
     if (card.objectZone === undefined) card.objectZone = zone;
-    else if (card.objectZone !== zone) newObject(state, card);
+    else if (card.objectZone !== zone) {
+      newObject(state, card, { ...card, zone: card.objectZone as ZoneId });
+    }
   }
+  settleEarlierObjects(state);
 }
 
 /**

@@ -16,6 +16,7 @@
  * (`newAccessShell`): it is neither a run nor a breach, and it is gone once
  * the access is complete.
  */
+import { carryEarlierNames } from "../visibility/runCardNames.js";
 import type { GameState } from "../types/game.js";
 import type { ServerId } from "../types/servers.js";
 import type { AccessOutsideBreach, PendingAccess } from "../types/run.js";
@@ -154,6 +155,11 @@ export function startPendingAccess(state: GameState): boolean {
       state.timingKey === "run.resolveSub" ? "run.checkSubs" : state.timingKey;
     if (state.run.encounter) {
       outside.encounter = state.run.encounter;
+      carryEarlierNames(
+        state.run,
+        "encounter",
+        "accessOutsideBreach.encounter",
+      );
       state.run.encounter = null;
     }
   }
@@ -207,7 +213,10 @@ export function endAccessOutsideBreach(state: GameState): string {
   if ("priorCannotStealOrTrashAgendas" in outside) {
     run.cannotStealOrTrashAgendas = outside.priorCannotStealOrTrashAgendas;
   }
-  if (outside.encounter) run.encounter = outside.encounter;
+  if (outside.encounter) {
+    run.encounter = outside.encounter;
+    carryEarlierNames(run, "accessOutsideBreach.encounter", "encounter");
+  }
   run.breachStoleOrTrashed = outside.priorBreachStoleOrTrashed ?? false;
   // The card was accessed, but not during a breach: the run's breach later
   // neither shows it to the Runner nor counts it as accessed (CR 7.3.1,

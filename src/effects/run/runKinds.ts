@@ -35,6 +35,7 @@ import {
 } from "../../state/visibility/seatVisibility.js";
 import { autoResolveTrace } from "../../state/turnAndActions/trace.js";
 import { revealCards } from "../../state/visibility/reveal.js";
+import { objectNamedInRun } from "../../state/visibility/runCardNames.js";
 import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { addCompileInstalledToBottom } from "../install/runnerInstallFromOtherZonesKinds.js";
 import { removeCardFromGame } from "../../state/uninstallAndPosition/uninstall.js";
@@ -334,7 +335,7 @@ export function applyRunKinds(
         return { ok: true };
       }
       const serverId = state.run.attackedServerId;
-      const lastIce = state.run.lastEncounteredIceId;
+      const lastIce = objectNamedInRun(state.run, "lastEncounteredIceId");
       if (
         !openPendingChoose(state, {
           sourceId,

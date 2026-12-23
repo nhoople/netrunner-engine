@@ -3,6 +3,10 @@
  * bonuses, breach replacements. The kind registry (`applyCoreKinds`)
  * dispatches here.
  */
+import {
+  carryEarlierNames,
+  nameCardInRun,
+} from "../../state/visibility/runCardNames.js";
 import { deferBreachInsteadDecision } from "../../timing/breachReplacementOrder.js";
 import { trashAccessedCard } from "../../state/access/accessTrash.js";
 import { accessCardOutsideBreach } from "../../state/access/accessOutsideBreach.js";
@@ -863,7 +867,7 @@ export function applyAccessKinds(
     case "dtwn_rng_key_set_number": {
       if (!state.run) return { ok: true };
       state.run.dtwnRngKeyNamedNumber = action.named;
-      state.run.dtwnRngKeySourceId = sourceId;
+      nameCardInRun(state.run, "dtwnRngKeySourceId", sourceId);
       state.run.dtwnRngKeyPendingReveal = true;
       log(
         state,
@@ -1003,6 +1007,12 @@ export function applyAccessKinds(
         if (parent && parent.iceId !== iceId) {
           state.run.suspendedEncounter = structuredClone(parent);
           state.run.resumeEncounterIceId = parent.iceId;
+          carryEarlierNames(state.run, "encounter", "suspendedEncounter");
+          carryEarlierNames(
+            state.run,
+            "encounter.iceId",
+            "resumeEncounterIceId",
+          );
           log(
             state,
             `After ${ice.title}, return to ${state.cards[parent.iceId]?.title ?? parent.iceId}'s subroutines (CR ${CR.forcedEncounter.number}).`,
@@ -1093,6 +1103,11 @@ export function applyAccessKinds(
         cannotAccessRoot,
         resumeIceId: state.run.encounter?.iceId ?? sourceId,
       };
+      carryEarlierNames(
+        state.run,
+        "encounter.iceId",
+        "pendingNestedBreach.resumeIceId",
+      );
       log(
         state,
         `${state.cards[sourceId]?.title ?? sourceId} — Runner will breach ${server}${

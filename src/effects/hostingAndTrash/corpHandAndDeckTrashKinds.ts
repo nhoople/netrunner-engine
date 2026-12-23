@@ -2,6 +2,7 @@
  * Primitive kinds for trashing and discarding Corp cards from HQ and R&D. The
  * kind registry (`applyCoreKinds`) dispatches here.
  */
+import { carryEarlierNames } from "../../state/visibility/runCardNames.js";
 import { canRez, rezOptionLabel } from "../../state/rez/rez.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
@@ -427,6 +428,11 @@ export function applyCorpHandAndDeckTrashKinds(
       // Not visible to the Runner when trashed: facedown (CR 4.4.6b).
       trashCard(state, hqId, { by: "corp", cause: "cost" });
       state.run.reencounterIceId = state.run.pendingReencounterIceId;
+      carryEarlierNames(
+        state.run,
+        "pendingReencounterIceId",
+        "reencounterIceId",
+      );
       state.run.pendingReencounterIceId = undefined;
       log(
         state,

@@ -35,6 +35,7 @@ import { uninstallCard } from "../../state/uninstallAndPosition/uninstall.js";
 import type { GameState } from "../../state/types/game.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { createPendingAbilityInstance } from "../../state/triggers/pendingAbilities.js";
+import { nameCardInRun } from "../../state/visibility/runCardNames.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
 import { openHiddenZoneChoice } from "../../state/visibility/hiddenZoneChoice.js";
 
@@ -47,6 +48,34 @@ export function addCompileInstalledToBottom(state: GameState): void {
   uninstallCard(state, id, "deck-bottom", {
     logLine: `Compile — add ${card.title} to bottom of stack.`,
   });
+}
+
+type MarkInstalledProgram = Extract<
+  Primitive,
+  { kind: "mark_installed_program" }
+>;
+
+/** Note the program in the run, for the step where the run ends. */
+function markForRunEnd(state: GameState, mark: MarkInstalledProgram): void {
+  const run = state.run;
+  if (!run) return;
+  if (mark.until === "run_end_add_to_stack_bottom") {
+    // Compile: "When that run ends, add that program to the bottom of your
+    // stack."
+    nameCardInRun(run, "winCompileInstalledProgramId", mark.cardId);
+  } else if (mark.unlessSubtype !== undefined) {
+    // Arissana: "When that run ends, trash that program if it is not a
+    // trojan."
+    nameCardInRun(run, "identityInstalledProgramId", mark.cardId);
+    run.identityInstalledProgramTrashUnlessSubtype = mark.unlessSubtype;
+  } else {
+    // Diana's Hunt: "When the run ends, trash each program installed this
+    // way."
+    run.dianaInstalledProgramIds = [
+      ...(run.dianaInstalledProgramIds ?? []),
+      mark.cardId,
+    ];
+  }
 }
 
 export function applyRunnerInstallFromOtherZonesKinds(
@@ -77,10 +106,14 @@ export function applyRunnerInstallFromOtherZonesKinds(
         (state.turn.dtwnKabonesaTrackedInstallIds ??= []).push(action.cardId);
         return { ok: true };
       }
+      if (action.until !== "run_end_return_to_stack") {
+        markForRunEnd(state, action);
+        return { ok: true };
+      }
       // Beta Build: "When that run ends, if that program has not been
       // uninstalled, add it to the top of your stack."
       if (state.run) {
-        state.run.betaBuildTrackedInstallId = action.cardId;
+        nameCardInRun(state.run, "betaBuildTrackedInstallId", action.cardId);
       } else {
         // The run starts after the install; it takes the id from Beta Build.
         (

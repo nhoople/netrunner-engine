@@ -1,4 +1,5 @@
 /** The run's encounter ice phase (CR 11.4 step 3, CR 6.9.3); part of STEPS in timing/graph.ts. */
+import { nameCardInRun } from "../../state/visibility/runCardNames.js";
 import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
 import { iceStrengthCannotBeLowered } from "../../cards/stubs.js";
 import {
@@ -115,7 +116,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           runState.inazumaLockNextEncounter = false;
         }
         runState.iceEncounteredCount = (runState.iceEncounteredCount ?? 0) + 1;
-        runState.lastEncounteredIceId = iceId;
+        nameCardInRun(runState, "lastEncounteredIceId", iceId);
         if (
           runState.mayJackOutOnFirstIceEncounter &&
           !runState.reconJackOutOffered &&

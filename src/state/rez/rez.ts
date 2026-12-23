@@ -12,6 +12,7 @@
  * rez (CR 8.1.2e). `canRez` says whether a rez could happen, for the
  * choices that offer one.
  */
+import { nameCardInRun } from "../visibility/runCardNames.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { moveCard } from "../zones.js";
 import { onCardRezzed } from "../cardFlags/staticFlags.js";
@@ -1391,7 +1392,7 @@ function turnIceFaceup(
   trashCardsOnForbiddenHosts(state);
   onCardRezzed(state, card);
   if (state.run && state.timingKey === "run.approachPaw") {
-    state.run.iceRezzedDuringApproachId = cardId;
+    nameCardInRun(state.run, "iceRezzedDuringApproachId", cardId);
   }
   if (state.turn.socialEngineeringMarkedIce === cardId) {
     const gainAmt = card.rezCost ?? 0;
@@ -1456,7 +1457,7 @@ function iceRezAbilities(
         state.run.persistentTagsIfAgendaStolen ?? 0,
         card.tagsIfAgendaStolenThisRun ?? 0,
       );
-      state.run.persistentAmazeSourceId = cardId;
+      nameCardInRun(state.run, "persistentAmazeSourceId", cardId);
     }
   }
   if (card.onRez) {

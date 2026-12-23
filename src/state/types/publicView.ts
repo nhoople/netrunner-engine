@@ -111,6 +111,7 @@ export type PublicRunState = Omit<
   | "prunedAccessCandidateIds"
   | "cardsEnteredRootSinceCheckpoint"
   | "pendingRootEntryIds"
+  | "earlierObjectNames"
 > & {
   accessCandidates: (string | null)[];
   accessedCardIds: (string | null)[];

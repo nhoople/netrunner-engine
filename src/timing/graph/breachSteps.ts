@@ -1,4 +1,5 @@
 /** Breaching a server (CR 11.5) and accessing a card within it (CR 11.6); part of STEPS in timing/graph.ts. */
+import { carryEarlierNames } from "../../state/visibility/runCardNames.js";
 import {
   beginBreachAccess,
   countAddedZoneCards,
@@ -280,6 +281,7 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
           }
           if (suspended?.iceId === parentId) {
             run.encounter = suspended;
+            carryEarlierNames(run, "suspendedEncounter", "encounter");
           } else {
             const subs = parent.subroutines ?? [];
             run.encounter = {
