@@ -988,9 +988,9 @@ function zoneAccessesLeft(state: GameState, zone: string[]): number {
  * taken off.
  */
 export function countAddedZoneCards(state: GameState): void {
-  const run = state.run;
+  const run = state.run!;
   if (
-    run?.reducedZoneAccessesLeft === undefined ||
+    run.reducedZoneAccessesLeft === undefined ||
     // Stryker disable next-line ConditionalExpression: the two are set together, so this only narrows the type.
     run.accessTotalLeft === undefined
   ) {
