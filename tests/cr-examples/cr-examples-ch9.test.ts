@@ -381,6 +381,7 @@ describe("CR examples, chapter 9", () => {
         "delayed-run-end:trash-first",
       ]),
     );
+    const { credits } = s.runner;
     const pending = at(s.log, "Compile and Mayfly become pending");
     expect(s.log[pending]).toContain(CR.abilityIndependent.number);
 
@@ -397,6 +398,7 @@ describe("CR examples, chapter 9", () => {
     expect(chose).toBeLessThan(bottom);
     expect(bottom).toBeLessThan(nothing);
     expect(s.runner.deck).toEqual(["under-1", "mf-1"]);
+    expect(s.runner.credits).toBe(credits);
     expect(s.cards["mf-1"]?.zone).toBe("runner:stack");
     expect(s.runner.installed).not.toContain("mf-1");
     expect(s.runner.discardPile).not.toContain("mf-1");
