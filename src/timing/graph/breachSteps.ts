@@ -350,8 +350,6 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
             );
           }
         }
-        // Accesses "instead of breaching" are over too (CR 7.1.10).
-        if (s.run) s.run.accessesInsteadOfBreach = false;
       },
     },
   ),

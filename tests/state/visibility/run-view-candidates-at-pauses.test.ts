@@ -13,6 +13,7 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
+  CR,
   applyAction,
   assertCardsPinnedTag,
   assertPinnedTag,
@@ -20,9 +21,11 @@ import {
   crDataPresent,
   getPublicView,
   legalActions,
+  occurCheckpoint,
 } from "../../../src/index.js";
 import { HQ_RANDOM_CANDIDATE } from "../../../src/state/access/candidateZones.js";
 import type { GameState } from "../../../src/index.js";
+import { moveCard } from "../../../src/state/zones.js";
 import { trashCard } from "../../../src/state/hostingAndTrash/trash.js";
 import {
   act,
@@ -32,6 +35,7 @@ import {
   runnerInstall,
 } from "../../helpers/game.js";
 import { engineIdView } from "../../helpers/seatView.js";
+import { putCard } from "../../helpers/setup.js";
 import { walk } from "../../helpers/walk.js";
 import {
   must,
@@ -209,5 +213,31 @@ describe("a breach of HQ with an upgrade in the root (CR 7.3.4a, 7.4.1a)", () =>
     );
     expect(s.corp.hand).toEqual([seen]);
     expect(shown(s)).toEqual(before);
+  });
+
+  it("when the upgrade goes back to HQ, a card enters the root, and the checkpoint stops for the Runner to trash a program, no seat is shown whether it is the same card (CR 1.12.1, 10.2.2b)", () => {
+    const shownWhenEnters = (enters: string) => {
+      const s = breachOfHq();
+      const checkpoint = () =>
+        occurCheckpoint(
+          s,
+          "instruction",
+          "a card moved",
+          [CR.checkpointCardEnteringRoot],
+          "test",
+        );
+      moveCard(s, UPGRADE, "corp:hq");
+      checkpoint();
+      moveCard(s, enters, "server:hq:root");
+      // 5 memory used of 4: the Runner chooses what to trash (CR 10.3.1e).
+      for (let i = 0; i < 5; i++) putCard(s, "corroder", "runner:installed");
+      checkpoint();
+      expect(optionIds(s)).toHaveLength(5);
+      expect(s.cards[enters]!.zone).toBe("server:hq:root");
+      return shown(s);
+    };
+    // HQ's random card is the only candidate until the Runner declares.
+    expect(shownWhenEnters(UPGRADE)).toEqual(everySeat(1, []));
+    expect(shownWhenEnters("hedge-fund-1")).toEqual(everySeat(1, []));
   });
 });
