@@ -44,7 +44,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.9 | Counters and Tokens | area 12 |  | 10 | 30 | 13 |
 | 1.10 | Credits | area 15 |  | 37 | 74 | 30 |
 | 1.11 | Clicks | area 11 |  | 31 | 15 | 9 |
-| 1.12 | Objects | area 2 |  | 79 | 216 | 70 |
+| 1.12 | Objects | area 2 |  | 79 | 219 | 72 |
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 167 | 342 | 98 |
 | 1.14 | Ownership and Control | area 11 |  | 118 | 291 | 106 |
 | 1.15 | Targets | area 11 |  | 77 | 411 | 129 |
@@ -99,7 +99,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 5.6 | Steps of the Corp's Turn | area 11 |  | 9 | 143 | 71 |
 | 5.7 | Steps of the Runner's Turn | area 11 |  | 4 | 61 | 32 |
 | 6.1 | General | area 14 |  | 83 | 232 | 66 |
-| 6.2 | Position | area 2 |  | 158 | 266 | 52 |
+| 6.2 | Position | area 2 |  | 158 | 267 | 52 |
 | 6.3 | Initiation | area 14 |  | 20 | 43 | 17 |
 | 6.4 | Approach Ice | area 14 |  | 10 | 14 | 5 |
 | 6.5 | Encounter Ice | area 11 |  | 139 | 170 | 50 |
@@ -107,7 +107,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.7 | Success | area 14 |  | 72 | 128 | 46 |
 | 6.8 | Run Ends Phase | area 14 |  | 58 | 85 | 28 |
 | 6.9 | Steps of a Run | area 14 |  | 155 | 685 | 168 |
-| 7.1 | Accessing Cards | area 8 |  | 169 | 346 | 96 |
+| 7.1 | Accessing Cards | area 8 |  | 169 | 347 | 97 |
 | 7.2 | Steps of Accessing a Card | area 8 |  | 21 | 83 | 42 |
 | 7.3 | Breaching Servers | area 8 |  | 148 | 383 | 87 |
 | 7.4 | Determining Candidates | area 8 |  | 105 | 366 | 57 |
@@ -133,7 +133,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 114 | 38 |
 | 9.12 | Other Rules and Terminology | standardization |  | 186 | 556 | 118 |
 | 10.1 | General | reference |  | 25 | 53 | 26 |
-| 10.2 | Information | area 4 |  | 438 | 1645 | 277 |
+| 10.2 | Information | area 4 |  | 438 | 1647 | 279 |
 | 10.3 | Checkpoints | fidelity |  | 269 | 358 | 90 |
 | 10.4 | Damage | area 9 |  | 48 | 87 | 38 |
 | 10.5 | Tags | area 15 |  | 20 | 6 | 5 |

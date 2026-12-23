@@ -364,7 +364,7 @@
     "account-siphon#1": 22,
     "active-policing#2": 9,
     "ad-blitz#2": 10,
-    "adept#2": 1,
+    "adept#2": 2,
     "adjusted-chronotype#1": 1,
     "adjusted-matrix#1": 11,
     "adonis-campaign#0": 13,
@@ -544,7 +544,7 @@
     "boto#3": 2,
     "botulus#1": 25,
     "botulus#2": 25,
-    "botulus#3": 5,
+    "botulus#3": 6,
     "brahman#1": 9,
     "brain-cage#2": 3,
     "brain-rewiring#0": 2,
@@ -1664,7 +1664,7 @@
     "sadaka#0": 2,
     "sadaka#1": 5,
     "sadyojata#2": 3,
-    "sage#2": 1,
+    "sage#2": 3,
     "sagittarius#0": 2,
     "saisentan#0": 6,
     "saisentan#2": 5,
@@ -1678,7 +1678,7 @@
     "sandstone#0": 3,
     "saraswati-mnemonics-endless-exploration#0": 5,
     "satellite-uplink#0": 11,
-    "savant#2": 3,
+    "savant#2": 4,
     "savoir-faire#1": 5,
     "scapegoat#0": 3,
     "scapenet#1": 6,
@@ -4305,7 +4305,7 @@
         "class": "paid",
         "name": "adept-break",
         "area": "area 11",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 6
       }
     ],
@@ -6335,7 +6335,7 @@
         "class": "paid",
         "name": "break-host",
         "area": "area 11",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 7
       }
     ],
@@ -19304,7 +19304,7 @@
         "class": "paid",
         "name": "sage-break",
         "area": "area 11",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 6
       }
     ],
@@ -19500,7 +19500,7 @@
         "class": "paid",
         "name": "savant-break",
         "area": "area 11",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 6
       }
     ],
