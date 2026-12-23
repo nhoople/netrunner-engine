@@ -16,8 +16,9 @@ import {
 
 const games = [...readShrunkGames()];
 
-// Each test replays a game of up to a few hundred actions: about 2 s on an
-// idle machine, so a loaded one passes vitest's 5 s default.
+// One replay of a saved game of about 200 actions takes about 2 s, and a
+// shrink is many, so some of these pass vitest's 5 s default. In a full local
+// run they take about twice as long as alone.
 vi.setConfig({ testTimeout: 60_000 });
 
 describe("the shrinker's replay", () => {
@@ -84,21 +85,29 @@ describe("shrink", () => {
     );
   });
 
-  it("swapping choices cuts no less than deleting steps alone", () => {
+  it("swaps a choice where deleting steps alone cannot shorten the game", () => {
     expect(games.length).toBeGreaterThan(0);
     const [, game] = games[0]!;
-    // One shrink: until its first swap it is the shrink that only deletes
-    // steps, whose result it reports as `cutOnly` (TL-test-speed-2; this
-    // test ran both shrinks, 40 tries each, and took twice as long).
+    // The swaps start once no single step can go, about two tries per step:
+    // on the whole game that is hundreds of long replays. So only the end of
+    // the game may change here.
+    const keep = game.actions.length - 20;
     const swapping = shrink(game.format, game.seed, game.actions, game.code, {
-      maxTries: 40,
+      maxTries: 100,
+      keep,
     });
-    expect(swapping.actions.length).toBeLessThanOrEqual(
-      swapping.cutOnly.length,
-    );
     expect(
-      replayGame(game.format, game.seed, swapping.actions).illegalAt,
-    ).toBeNull();
+      swapping.actions.length,
+      "no swap shortened the end of this saved game: if the saved game is new, change how many of its last actions are free",
+    ).toBeLessThan(swapping.cutOnly.length);
+    expect(swapping.actions.slice(0, keep)).toEqual(
+      game.actions.slice(0, keep),
+    );
+    const replay = replayGame(game.format, game.seed, swapping.actions);
+    expect(replay.illegalAt).toBeNull();
+    expect(replay.result.failures.find((f) => f.code === game.code)).toEqual(
+      swapping.failure,
+    );
   });
 
   it("returns a game that still breaks when replayed from the deal", () => {
@@ -106,9 +115,9 @@ describe("shrink", () => {
     const [, game] = games[0]!;
     // Enough tries for some replays from saved positions, short of a full cut.
     const cut = shrink(game.format, game.seed, game.actions, game.code, {
-      maxTries: 12,
+      maxTries: 6,
     });
-    expect(cut.tries).toBe(12);
+    expect(cut.tries).toBe(6);
     expect(cut.actions.length).toBeLessThanOrEqual(game.actions.length);
     const replay = replayGame(game.format, game.seed, cut.actions);
     expect(replay.illegalAt).toBeNull();

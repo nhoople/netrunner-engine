@@ -311,6 +311,10 @@ export interface ShrinkResult {
  * from the position just before that step: the moves before it are the
  * same, and so is the game there. The result replays strictly
  * (`replayGame`): every move in it was legal where it came.
+ *
+ * The first `keep` moves stay as they are, and only the moves after them are
+ * cut or swapped. A cut takes about two tries per move it may drop before the
+ * first swap, so this is how a test reaches the swaps in a few short tries.
  */
 export function shrink(
   format: Format,
@@ -321,7 +325,13 @@ export function shrink(
     limitMs = 10 * 60_000,
     maxTries = Infinity,
     swaps = true,
-  }: { limitMs?: number; maxTries?: number; swaps?: boolean } = {},
+    keep = 0,
+  }: {
+    limitMs?: number;
+    maxTries?: number;
+    swaps?: boolean;
+    keep?: number;
+  } = {},
 ): ShrinkResult {
   const deadline = Date.now() + limitMs;
   const outOfTime = () => Date.now() > deadline || tries >= maxTries;
@@ -375,11 +385,12 @@ export function shrink(
   const cut = (): boolean => {
     let blocks = 2;
     for (;;) {
-      if (best.list.length === 0) return true;
+      const free = best.list.length - keep;
+      if (free <= 0) return true;
       if (outOfTime()) return false;
-      const size = Math.ceil(best.list.length / blocks);
+      const size = Math.ceil(free / blocks);
       let dropped = false;
-      for (let at = 0; at < best.list.length && !dropped; at += size) {
+      for (let at = keep; at < best.list.length && !dropped; at += size) {
         if (outOfTime()) return false;
         const next = attempt(
           [...best.list.slice(0, at), ...best.list.slice(at + size)],
@@ -394,13 +405,13 @@ export function shrink(
       }
       if (dropped) continue;
       if (size === 1) return true;
-      blocks = Math.min(blocks * 2, best.list.length);
+      blocks = Math.min(blocks * 2, free);
     }
   };
   // One pass of choice swaps, last step first; true when one shortened it.
   const swap = (): boolean => {
     let shortened = false;
-    for (let at = best.list.length - 1; at >= 0; at--) {
+    for (let at = best.list.length - 1; at >= keep; at--) {
       if (at >= best.list.length) continue;
       const here = canonical(best.list[at]);
       for (const other of best.legal[at] ?? []) {
