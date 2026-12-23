@@ -113,6 +113,7 @@ describe("card coverage of the full-game run", () => {
     ).toThrow("1 game(s) have no coverage (first: startup seed 2)");
   });
 
+  // About a second on GitHub; past vitest's 5 s limit on a busy computer.
   it("records a game without changing how it plays", () => {
     const record = recordGame();
     const recorded = playout("startup", 3, 60, undefined, record.applied, {
@@ -124,7 +125,7 @@ describe("card coverage of the full-game run", () => {
     expect(coverage.installed.length).toBeGreaterThan(0);
     for (const id of coverage.installed) expect(coverage.dealt).toContain(id);
     for (const id of coverage.rezzed) expect(coverage.installed).toContain(id);
-  });
+  }, 20_000);
 
   // The workers load the engine through tsx, with its own ability fire
   // recorder (src/debug/abilityFire.ts): what they record matches what

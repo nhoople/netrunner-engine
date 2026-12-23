@@ -442,6 +442,7 @@ describe("every look and search kind", () => {
     expect(kinds.length).toBeGreaterThan(40);
   });
 
+  // About a second on GitHub; past vitest's 5 s limit on a busy computer.
   it("opens no choice that shows the other player a card from a deck", () => {
     const leaks: string[] = [];
     let opened = 0;
@@ -476,7 +477,7 @@ describe("every look and search kind", () => {
     }
     expect(leaks).toEqual([]);
     expect(opened).toBeGreaterThan(20);
-  });
+  }, 20_000);
 });
 
 describe("revealing cards", () => {
