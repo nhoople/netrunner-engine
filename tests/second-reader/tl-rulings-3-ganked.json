@@ -1,0 +1,546 @@
+{
+  "batch": "tl-rulings-3-ganked",
+  "reader": { "model": "claude-fable-5-2" },
+  "sources": { "cr": "v26.03", "cards": "v1.148.10" },
+  "cases": [
+    {
+      "id": "7.4.2-ganked-eater-hq",
+      "confidence": "derived",
+      "rules": [
+        "1.2.2",
+        "1.19.1",
+        "4.6.4b",
+        "6.1.3c",
+        "6.5.9a",
+        "6.5.9c",
+        "6.8.5",
+        "6.9.5a",
+        "6.9.5b",
+        "6.9.5c",
+        "7.1.3",
+        "7.1.7",
+        "7.3.4",
+        "7.4.1a",
+        "7.4.1b",
+        "7.4.2",
+        "7.4.3",
+        "7.5.4",
+        "7.5.7"
+      ],
+      "cards": ["Ganked!", "Errand Boy", "Experiential Data", "Eater"],
+      "position": "A run on HQ is in its Success Phase and the Runner is breaching HQ (CR 6.9.5b); no card has been accessed yet. The caller's position did not say whether a run is in progress: it is taken to be one, because Eater's text speaks of 'this run'. Eater has not been used during this run. The root of HQ holds Ganked! (unrezzed) and one unrezzed Experiential Data. One rezzed Errand Boy protects HQ (strength 1: Experiential Data is unrezzed, so it adds nothing). HQ holds 1 card, operation H, with no ability that bears on access. The Runner has Eater installed (strength 2) and 5 credits. The Corp has 5 credits. No other card matters.",
+      "steps": [
+        {
+          "label": "access-ganked",
+          "do": "The Runner chooses Ganked! in the root of HQ and accesses it."
+        },
+        {
+          "label": "trash",
+          "do": "The Corp uses Ganked!'s ability: it trashes Ganked! and chooses Errand Boy. The Runner encounters Errand Boy."
+        },
+        {
+          "label": "break",
+          "do": "In that encounter the Runner pays 1 credit to break Errand Boy's first subroutine with Eater. Eater's strength is not raised."
+        },
+        {
+          "label": "encounter-ends",
+          "do": "The Runner breaks nothing more. Errand Boy's two unbroken subroutines resolve, and each time the Corp chooses to gain 1 credit. The encounter ends."
+        },
+        {
+          "label": "more",
+          "do": "The breach goes on. If the engine presents any card for access, the Runner chooses it (Experiential Data first, then the card in HQ) and trashes nothing. If it presents none, nothing is chosen. The run is let finish."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "zone(Ganked!)",
+          "equals": "archives",
+          "why": "Printed text: 'you may trash it to choose a rezzed piece of ice protecting this server'. CR 1.19.1: 'Trashing is the act of moving an object to its owner's discard pile.' CR 7.1.3 makes the access ability active although Ganked! is unrezzed."
+        },
+        {
+          "at": "break",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Eater printed text: '1[credit]: Break 1 subroutine.' Eater's strength 2 is at least Errand Boy's 1 (Experiential Data is unrezzed and so inactive, CR 4.6.4b). 5 - 1 = 4. The forced encounter is a full Encounter Ice Phase (CR 6.1.3c, 6.5.9a), so the Runner may break in it."
+        },
+        {
+          "at": "break",
+          "observe": "run.active",
+          "equals": true,
+          "why": "Eater's second sentence forbids access; it does not end the run. The encounter is still going on, and the breach is only found to have no candidates when the game returns to it (CR 6.5.9a: 'After the encounter, return to the effect that caused the encounter and proceed from there')."
+        },
+        {
+          "at": "encounter-ends",
+          "observe": "corp.credits",
+          "equals": 7,
+          "why": "Errand Boy printed text, twice: 'The Corp gains 1[credit] or draws 1 card.' One of three subroutines was broken; the Corp takes the credit both times. 5 + 2 = 7."
+        },
+        {
+          "at": "more",
+          "observe": "legal(more)",
+          "equals": false,
+          "why": "Eater printed text: 'You cannot access cards for the remainder of this run.' CR 7.4.2: 'If at any time the Runner is prohibited from accessing an object, that object ceases to be a candidate. It cannot become a candidate as long as accessing it remains prohibited.' Experiential Data (CR 7.4.1a) and the card in HQ (CR 7.4.1b) therefore stop being candidates the moment Eater's ability resolves. Ganked! itself stopped being one when it was chosen (CR 7.4.3). CR 7.3.4: the choosing 'repeats until there are no longer any candidates'; CR 7.5.4: 'The Runner chooses a candidate. If they cannot, skip to step 7.5.7.' The Ganked! ruling about Hudson 1.0 (2020, not verified) gives the same result for another 'cannot access' effect resolved in a Ganked! encounter: 'the permission to access the designated number of cards is overridden by the \"cannot\" ability' (CR 1.2.2). The value false means the engine offers the Runner no card to access."
+        },
+        {
+          "at": "more",
+          "observe": "accessed",
+          "equals": ["Ganked!"],
+          "why": "Ganked! was accessed before Eater was used. No candidate is left afterwards (CR 7.4.2), so nothing else is accessed."
+        },
+        {
+          "at": "more",
+          "observe": "zone(Experiential Data)",
+          "equals": "root:HQ",
+          "why": "It is never accessed (CR 7.4.2), so the Runner has no chance to trash it. Nothing else moves it."
+        },
+        {
+          "at": "more",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "The card in HQ is never accessed (CR 7.4.2), and the Corp chose credits over draws on both of Errand Boy's subroutines."
+        },
+        {
+          "at": "more",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "The run was declared successful at step 6.9.5a, before the breach (CR 6.9.5b). The breach ends for want of candidates (CR 7.5.7), not through an 'end the run' effect; the run then goes on to step 6.9.5c and the Run Ends Phase in the ordinary way. Eater's prohibition lasts until step 6.9.6d (CR 6.8.5)."
+        }
+      ]
+    },
+    {
+      "id": "7.4.2-ganked-eater-archives",
+      "confidence": "derived",
+      "rules": [
+        "1.2.2",
+        "1.12.1",
+        "1.19.1",
+        "4.4.6b",
+        "6.5.9a",
+        "6.9.5a",
+        "7.1.2",
+        "7.1.3",
+        "7.3.2",
+        "7.3.4",
+        "7.4.1a",
+        "7.4.1d",
+        "7.4.2",
+        "7.4.3",
+        "7.4.5",
+        "7.4.6d",
+        "7.5.2",
+        "7.5.4",
+        "7.5.7"
+      ],
+      "cards": ["Ganked!", "Errand Boy", "Experiential Data", "Eater"],
+      "position": "A run on Archives is in its Success Phase and the Runner is about to breach Archives (CR 6.9.5b). The caller's position did not say whether a run is in progress: it is taken to be one, because Eater's text speaks of 'this run'. Eater has not been used during this run. The root of Archives holds Ganked! (unrezzed) and one unrezzed Experiential Data. One rezzed Errand Boy protects Archives (strength 1). Archives holds 1 card, operation H, facedown, with no ability that bears on access. The Runner has Eater installed (strength 2) and 5 credits. The Corp has 5 credits. No other card matters.",
+      "steps": [
+        {
+          "label": "access-ganked",
+          "do": "The breach of Archives begins. The Runner chooses Ganked! in the root of Archives and accesses it."
+        },
+        {
+          "label": "trash",
+          "do": "The Corp uses Ganked!'s ability: it trashes Ganked! and chooses Errand Boy. The Runner encounters Errand Boy."
+        },
+        {
+          "label": "break",
+          "do": "In that encounter the Runner pays 1 credit to break Errand Boy's first subroutine with Eater. Eater's strength is not raised."
+        },
+        {
+          "label": "encounter-ends",
+          "do": "The Runner breaks nothing more. Errand Boy's two unbroken subroutines resolve, and each time the Corp chooses to gain 1 credit. The encounter ends."
+        },
+        {
+          "label": "more",
+          "do": "The breach goes on. If the engine presents any card for access, the Runner chooses it (Ganked! in Archives first, then H, then Experiential Data) and trashes nothing. If it presents none, nothing is chosen. The run is let finish."
+        }
+      ],
+      "expect": [
+        {
+          "at": "access-ganked",
+          "observe": "faceup(H)",
+          "equals": true,
+          "why": "CR 7.3.2: 'When the Runner breaches Archives, all the facedown cards in the Corp's discard pile are turned faceup before the Runner accesses any cards' (step 7.5.2). Eater had not been used yet; the Eater ruling (2024-09-20) says the cards are turned faceup even when it has."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Ganked!)",
+          "equals": "archives",
+          "why": "Printed text: 'you may trash it to choose a rezzed piece of ice protecting this server'. CR 1.19.1: trashing moves it to the Corp's discard pile."
+        },
+        {
+          "at": "trash",
+          "observe": "faceup(Ganked!)",
+          "equals": true,
+          "why": "CR 4.4.6b: 'If a Corp card is visible to the Runner when it is trashed or discarded, it is put in Archives faceup.' The Runner was accessing Ganked! when the Corp trashed it, and CR 7.1.2 says 'While the Runner is accessing a card, the Runner is allowed to look at that card'."
+        },
+        {
+          "at": "trash",
+          "observe": "corp.archives",
+          "equals": 2,
+          "why": "H plus Ganked! (CR 1.19.1)."
+        },
+        {
+          "at": "encounter-ends",
+          "observe": "corp.credits",
+          "equals": 7,
+          "why": "Two unbroken Errand Boy subroutines, a credit each: 5 + 2 = 7."
+        },
+        {
+          "at": "more",
+          "observe": "legal(more)",
+          "equals": false,
+          "why": "When Ganked! entered the discard pile it became a candidate as a new object (CR 7.4.6d: 'If a card enters the Corp's discard pile during a breach of Archives, that card becomes a candidate'; CR 1.12.1; CR 7.4.5). Then Eater's ability resolved: 'You cannot access cards for the remainder of this run.' CR 7.4.2: 'If at any time the Runner is prohibited from accessing an object, that object ceases to be a candidate. It cannot become a candidate as long as accessing it remains prohibited.' So Ganked! in Archives, H (CR 7.4.1d) and Experiential Data (CR 7.4.1a) all stop being candidates, and the breach ends at step 7.5.4 for want of one (CR 7.3.4, 7.5.7). The value false means the engine offers the Runner no card to access."
+        },
+        {
+          "at": "more",
+          "observe": "accessed",
+          "equals": ["Ganked!"],
+          "why": "Only the access of Ganked! in the root happened before the prohibition. The Eater ruling (2024-09-20): 'all cards are turned faceup but no individual cards are accessed.'"
+        },
+        {
+          "at": "more",
+          "observe": "zone(Experiential Data)",
+          "equals": "root:Archives",
+          "why": "Never accessed (CR 7.4.2), so never trashed."
+        },
+        {
+          "at": "more",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "Declared successful at step 6.9.5a before the breach. The breach ends because no candidate is left (CR 7.5.7), not through an 'end the run' effect."
+        }
+      ]
+    },
+    {
+      "id": "7.4.6d-ganked-accessed-again-in-archives",
+      "confidence": "stated",
+      "rules": [
+        "1.12.1",
+        "1.12.2",
+        "1.16.1",
+        "1.16.11a",
+        "1.19.1",
+        "4.4.6b",
+        "4.6.6i",
+        "6.1.3c",
+        "6.5.9a",
+        "7.1.2",
+        "7.1.3",
+        "7.1.5b",
+        "7.4.3",
+        "7.4.5",
+        "7.4.6d",
+        "7.5.4",
+        "9.1.8a"
+      ],
+      "cards": ["Ganked!", "Errand Boy"],
+      "position": "A run on Archives is in its Success Phase and the Runner is about to breach Archives (CR 6.9.5b). The root of Archives holds Ganked! (unrezzed) and nothing else. One rezzed Errand Boy protects Archives. Archives (the discard pile) is empty. The Runner has no Eater and no ability that matters. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "access-root",
+          "do": "The breach of Archives begins. The Runner chooses Ganked! in the root of Archives and accesses it."
+        },
+        {
+          "label": "trash",
+          "do": "The Corp uses Ganked!'s ability: it trashes Ganked! and chooses Errand Boy. The Runner encounters Errand Boy."
+        },
+        {
+          "label": "encounter-ends",
+          "do": "The Runner breaks nothing. Errand Boy's three subroutines resolve, and each time the Corp chooses to gain 1 credit. The encounter ends; the run has not been ended."
+        },
+        {
+          "label": "access-archives",
+          "do": "The Runner chooses Ganked!, now in Archives, and accesses it."
+        },
+        {
+          "label": "trash-again",
+          "do": "The Corp tries to use Ganked!'s ability again during this access: trash Ganked! to choose Errand Boy."
+        },
+        {
+          "label": "finish",
+          "do": "The breach and the run are let finish. The Runner trashes nothing."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "faceup(Ganked!)",
+          "equals": true,
+          "why": "CR 4.4.6b: a Corp card 'visible to the Runner when it is trashed' is 'put in Archives faceup'; the Runner was accessing it (CR 7.1.2)."
+        },
+        {
+          "at": "encounter-ends",
+          "observe": "corp.credits",
+          "equals": 8,
+          "why": "Errand Boy, three times: 'The Corp gains 1[credit] or draws 1 card.' 5 + 3 = 8."
+        },
+        {
+          "at": "encounter-ends",
+          "observe": "run.active",
+          "equals": true,
+          "why": "No subroutine of Errand Boy ends the run. After the forced encounter the game returns to the breach (CR 6.5.9a), which still has a candidate."
+        },
+        {
+          "at": "access-archives",
+          "observe": "legal(access-archives)",
+          "equals": true,
+          "why": "CR 7.4.6d: 'If a card enters the Corp's discard pile during a breach of Archives, that card becomes a candidate.' The card in Archives is a new object (CR 1.12.1), so the choice of the old object in the root (CR 7.4.3) does not bar it. CR 7.4.5's example says so of an upgrade trashed during a breach of Archives: 'the Runner will access the same physical card twice during this breach.'"
+        },
+        {
+          "at": "access-archives",
+          "observe": "accessed",
+          "equals": ["Ganked!", "Ganked!"],
+          "why": "Once in the root, once in Archives (CR 7.4.5 example, CR 7.4.6d)."
+        },
+        {
+          "at": "trash-again",
+          "observe": "legal(trash-again)",
+          "equals": false,
+          "why": "Ganked! ruling (Uprising Release Notes, 2020-04-15; marked not verified on netrunnerdb.com): 'Can the Corp use Ganked! if the Runner accesses it from Archives? No. The Corp is not able to trash cards that are already in Archives, so they cannot pay the cost of Ganked!'s ability.' The CR agrees by definition: CR 1.19.1 'Trashing is the act of moving an object to its owner's discard pile', and the card is already there; the trash is a nested cost (CR 1.16.11a, '[player] may [cost] to [instructions]'), and CR 1.16.1 says a player who 'cannot pay the full cost ... cannot use the effect associated with that cost'. The ability does meet its trigger condition (CR 7.1.3, 9.1.8a) and 'this server' is Archives with Errand Boy protecting it (CR 4.6.6i), so the cost is the only bar. The new object carries no once-only limit from the old one (CR 1.12.2), so the cost is also the only thing the answer rests on. The CR has no sentence of its own that a card in a discard pile cannot be trashed; CR 7.1.5b says it only of the Runner."
+        },
+        {
+          "at": "finish",
+          "observe": "corp.credits",
+          "equals": 8,
+          "why": "There was one encounter with Errand Boy, not two: the second use of Ganked! is not possible (ruling above, CR 1.16.1)."
+        },
+        {
+          "at": "finish",
+          "observe": "zone(Ganked!)",
+          "equals": "archives",
+          "why": "The Corp cannot trash it again and the Runner cannot trash a card in the Corp's discard pile (CR 7.1.5b). It stays where it is."
+        },
+        {
+          "at": "finish",
+          "observe": "corp.archives",
+          "equals": 1,
+          "why": "Ganked! only."
+        },
+        {
+          "at": "finish",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "Declared successful at step 6.9.5a. After the second access no candidate is left (CR 7.4.3, 7.5.4) and the breach and run end in the ordinary way."
+        }
+      ]
+    },
+    {
+      "id": "7.4.7a-rd-candidates-during-access",
+      "confidence": "inferred",
+      "rules": [
+        "7.3.4",
+        "7.3.5a",
+        "7.3.5b",
+        "7.4.1a",
+        "7.4.1c",
+        "7.4.3",
+        "7.4.4",
+        "7.4.7",
+        "7.4.7a",
+        "7.5.3"
+      ],
+      "cards": ["The Maker's Eye"],
+      "position": "The Runner played The Maker's Eye, the run on R&D was successful, and the Runner is breaching R&D with a random access limit of 3. R&D holds 4 cards, from the top T1, T2, T3, T4: four different operations with no ability that bears on access. The root of R&D holds two unrezzed upgrades, U1 and U2, with no ability that bears on access. No card has been chosen yet. The Runner has no other ability that matters and trashes nothing.",
+      "steps": [
+        {
+          "label": "choose-top",
+          "do": "The Runner chooses the candidate in the Corp's deck (T1, the top card) and is accessing it. The access has not finished: the Runner has not yet used or declined a mid-access ability. T1 is still the top card of R&D."
+        },
+        {
+          "label": "finish-access",
+          "do": "The access of T1 finishes. T1 stays on top of R&D. The Runner is presented with candidates again and has not chosen yet."
+        },
+        {
+          "label": "rest",
+          "do": "The breach goes on until it ends. Each time the Runner is presented with candidates they choose the candidate in the deck if there is one, otherwise U1, otherwise U2. Nothing is trashed or moved."
+        }
+      ],
+      "expect": [
+        {
+          "at": "choose-top",
+          "observe": "candidates",
+          "equals": ["R&D#2", "U1", "U2"],
+          "why": "Key not in the README: the cards that are candidates (CR 7.3.3) at this moment, sorted. A card in a root is named by its title; a card in the Corp's deck is named 'R&D#n', with n its place from the top at this moment (1 is the top card). Reading chosen: CR 7.4.7a to the letter, 'After the Runner chooses a candidate from the Corp's deck ... all cards in the Corp's deck cease to be candidates. Then, if the random access limit has not been reached, the topmost eligible card in the deck becomes a candidate', so the next deck card becomes a candidate as soon as T1 is chosen, while T1 is still being accessed. The limit is 3 (CR 7.3.5a default 1, plus 2 from The Maker's Eye, CR 7.3.5b) and 1 has been used. T1 is not eligible: CR 7.4.3 'Once the Runner chooses a candidate for access, it ceases to be a candidate for the remainder of that breach', and 7.4.7a 'eligible ... if the Runner has not already chosen to access that object'. T2 is the topmost eligible card. U1 and U2 are candidates since the breach began (CR 7.4.1a). Reading rejected: that the next deck candidate is only made when the Runner is next presented with candidates (CR 7.3.4; CR 7.4.7 'presented with 1 candidate from the Corp's deck at a time in turn'; the Seidr Laboratories example under 7.4.7a says the 2nd card 'now becomes a candidate' after the first is accessed and left in place), under which the value during the access would be ['U1', 'U2']. The two readings present the same cards to the Runner at every choice; they differ only in this mid-access state."
+        },
+        {
+          "at": "finish-access",
+          "observe": "candidates",
+          "equals": ["R&D#2", "U1", "U2"],
+          "why": "Same key. Both readings agree here. CR 7.4.7a, Seidr Laboratories example: 'They first access the top card of the Corp's deck and leave it in place. The 2nd card from the top now becomes a candidate'. CR 7.4.1a for the upgrades."
+        },
+        {
+          "at": "rest",
+          "observe": "accessed",
+          "equals": ["T1", "T2", "T3", "U1", "U2"],
+          "why": "Titles stand for the cards the driver uses. Three deck cards, working down from the top (CR 7.4.7, 7.4.7a), then the limit of 3 is reached and 'all candidates in the zone corresponding to the breached server cease to be candidates' (CR 7.4.4), so T4 is not accessed. Then the two upgrades (CR 7.4.1a) in the order the steps fix."
+        }
+      ]
+    },
+    {
+      "id": "7.4.7a-rd-shuffle-during-access",
+      "confidence": "derived",
+      "rules": [
+        "1.12.1",
+        "1.12.3",
+        "1.12.6",
+        "7.3.5",
+        "7.3.5a",
+        "7.3.5b",
+        "7.3.5c",
+        "7.4.1a",
+        "7.4.3",
+        "7.4.4",
+        "7.4.6c",
+        "7.4.7",
+        "7.4.7a"
+      ],
+      "cards": ["The Maker's Eye"],
+      "position": "The Runner played The Maker's Eye, the run on R&D was successful, and the Runner is breaching R&D with a random access limit of 3. R&D holds 4 cards, from the top T1, T2, T3, T4: four different operations with no ability that bears on access. The root of R&D holds two unrezzed upgrades, U1 and U2, with no ability that bears on access. Archives holds one facedown card, operation F, with no ability that bears on access; F has not been in or in the root of R&D during this breach. No card has been chosen yet. The Runner has no other ability that matters and trashes nothing. No printed card combination is offered for the 'shuffle' step: it is a given board event from an unnamed ability.",
+      "steps": [
+        {
+          "label": "choose-top",
+          "do": "The Runner chooses the candidate in the Corp's deck (T1, the top card) and is accessing it. The access has not finished. T1 is still the top card of R&D."
+        },
+        {
+          "label": "shuffle",
+          "do": "While that access is going on, the unnamed ability shuffles F from Archives into R&D. R&D now holds 5 cards in an order neither player knows."
+        },
+        {
+          "label": "access-new-top",
+          "do": "When the Runner is next presented with candidates, they choose the candidate in the deck, access it, trash nothing and leave it in place. They are then presented with candidates again and have not chosen yet."
+        },
+        {
+          "label": "access-next",
+          "do": "The Runner again chooses the candidate in the deck, accesses it, trashes nothing and leaves it in place. They are then presented with candidates again and have not chosen yet."
+        },
+        {
+          "label": "rest",
+          "do": "The breach goes on until it ends: the Runner chooses U1, then U2, and trashes nothing."
+        }
+      ],
+      "expect": [
+        {
+          "at": "shuffle",
+          "observe": "candidates",
+          "equals": ["R&D#1", "U1", "U2"],
+          "why": "Key not in the README: the cards that are candidates (CR 7.3.3) at this moment, sorted. A card in a root is named by its title; a card in the Corp's deck is named 'R&D#n', with n its place from the top at this moment (1 is the top card). CR 7.4.7a: 'whenever any cards enter, leave, or are reordered within the Corp's deck, all cards in the Corp's deck cease to be candidates. Then, if the random access limit has not been reached, the topmost eligible card in the deck becomes a candidate. A card is eligible for this purpose if the Runner has not already chosen to access that object'. The limit is 3 and 1 choice has been made (CR 7.3.5c; CR 1.12.6 example: an object that ceased to exist 'still counts against the number of cards the Runner can access from R&D during this breach'). After a shuffle every card in R&D is a new object (CR 1.12.3: 'A card that moves from its location to a hidden or secret location becomes a new object, even if the new location is in the same zone', with the example of cards 'shuffled along with the rest of R&D'), so none of the five has been chosen 'as that object' and the new top card is eligible whichever physical card it is: T1 again, F, or another. The Bacterial Programming example under 7.4.7a states the same for rearranged cards: 'The cards returned to the top of R&D are new objects, so the Runner must continue the breach from the top of R&D and will access Celebrity Gift again.' U1 and U2 are untouched (CR 7.4.1a)."
+        },
+        {
+          "at": "access-new-top",
+          "observe": "candidates",
+          "equals": ["R&D#2", "U1", "U2"],
+          "why": "Same key. The card now on top has been chosen (CR 7.4.3) and stays the same object because it was left in place, so the topmost eligible card is the second from the top (CR 7.4.7a). Two of the 3 deck choices are used."
+        },
+        {
+          "at": "access-next",
+          "observe": "candidates",
+          "equals": ["U1", "U2"],
+          "why": "Same key. Three candidates have been chosen from the deck: T1 before the shuffle and two after it. CR 7.3.5: the limit 'will not change for the remainder of that breach'. CR 7.4.4: 'When the random access limit is reached ... all candidates in the zone corresponding to the breached server cease to be candidates, and no cards in that zone can become candidates for the remainder of that breach.'"
+        },
+        {
+          "at": "rest",
+          "observe": "accessed.count",
+          "equals": 5,
+          "why": "Key not in the README: the length of the README's 'accessed' list, used because the shuffle makes the titles after T1 unknown. T1, two deck cards after the shuffle (CR 7.4.7a, 7.4.4), U1 and U2 (CR 7.4.1a). T1's access counts although the shuffle cut it short: the card was accessed at step 7.2.1 before it moved."
+        }
+      ]
+    },
+    {
+      "id": "7.4.7a-rd-shuffle-former-root-candidate",
+      "confidence": "derived",
+      "rules": [
+        "1.12.1",
+        "1.12.2",
+        "1.12.3",
+        "1.12.6",
+        "4.4.6b",
+        "7.3.5c",
+        "7.4.1a",
+        "7.4.3",
+        "7.4.5",
+        "7.4.6a",
+        "7.4.6c",
+        "7.4.7a"
+      ],
+      "cards": ["The Maker's Eye"],
+      "position": "The Runner played The Maker's Eye, the run on R&D was successful, and the Runner is breaching R&D with a random access limit of 3. R&D holds 4 cards, from the top T1, T2, T3, T4: four different operations with no ability that bears on access. When the breach began the root of R&D held three unrezzed upgrades, U1, U2 and U3, with no ability that bears on access; all three were candidates. Before the Runner chose any card, an unnamed ability trashed U3, which the Runner had not seen, so it lies facedown in Archives. The root now holds U1 and U2. The Runner has no other ability that matters and trashes nothing. No printed card combination is offered for the trash or for the 'shuffle' step: they are given board events. The driver fixes the result of the shuffle so that U3 is the top card of R&D afterwards; the expectations are the same for any order, but only this order tells the two answers apart.",
+      "steps": [
+        {
+          "label": "choose-top",
+          "do": "The Runner chooses the candidate in the Corp's deck (T1, the top card) and is accessing it. The access has not finished. T1 is still the top card of R&D."
+        },
+        {
+          "label": "shuffle",
+          "do": "While that access is going on, the unnamed ability shuffles U3 from Archives into R&D. R&D now holds 5 cards; U3 is on top."
+        },
+        {
+          "label": "access-new-top",
+          "do": "When the Runner is next presented with candidates, they choose the candidate in the deck (the top card, U3) and access it. They trash nothing."
+        }
+      ],
+      "expect": [
+        {
+          "at": "shuffle",
+          "observe": "candidates",
+          "equals": ["R&D#1", "U1", "U2"],
+          "why": "Key not in the README: the cards that are candidates (CR 7.3.3) at this moment, sorted. A card in a root is named by its title; a card in the Corp's deck is named 'R&D#n', with n its place from the top at this moment (1 is the top card). The answer does not depend on U3 having been a candidate in the root. CR 7.4.5: 'If a candidate leaves the breached server, it ceases to be a candidate. Note that the moved card could be a new object, which could be eligible to become a new candidate if appropriate.' U3 became a new object in Archives and another in R&D (CR 1.12.1), and 'Cards and counters have no memory of the objects they were in the past' (CR 1.12.2). CR 7.4.7a's test is about the object: eligible 'if the Runner has not already chosen to access that object'. So the top card of R&D becomes the deck's candidate exactly as it would for a card that was never in the root (CR 7.4.6c). The same holds if the Runner had chosen and accessed U3 in the root (CR 7.4.3 speaks of 'it', the object; CR 7.4.5 example: 'the Runner will access the same physical card twice during this breach') or had declined it under CR 7.4.6a ('that object cannot be a candidate for the remainder of the breach')."
+        },
+        {
+          "at": "access-new-top",
+          "observe": "legal(access-new-top)",
+          "equals": true,
+          "why": "U3 on top of R&D is the topmost eligible card and 1 of 3 deck choices has been used (CR 7.4.7a, 7.3.5c), so the Runner may choose it."
+        },
+        {
+          "at": "access-new-top",
+          "observe": "accessed",
+          "equals": ["T1", "U3"],
+          "why": "Titles stand for the cards the driver uses. T1 was accessed before the shuffle; U3, a new object in R&D, is accessed after it (CR 7.4.5, 7.4.7a)."
+        }
+      ]
+    },
+    {
+      "id": "7.1.7-rd-shuffle-ends-access",
+      "confidence": "inferred",
+      "rules": ["1.12.3", "1.12.6", "7.1.4", "7.1.5", "7.1.7", "7.2.2", "7.4.7a"],
+      "cards": ["The Maker's Eye"],
+      "position": "The Runner played The Maker's Eye, the run on R&D was successful, and the Runner is breaching R&D with a random access limit of 3. R&D holds 4 cards, from the top A, T2, T3, T4. A is an asset with a trash cost of 2 and no ability that bears on access; the others are operations with no such ability. The root of R&D is empty. Archives holds one facedown card, operation F. The Runner has 5 credits and no other ability that matters. No printed card combination is offered for the 'shuffle' step: it is a given board event from an unnamed ability.",
+      "steps": [
+        {
+          "label": "choose-top",
+          "do": "The Runner chooses the candidate in the Corp's deck (A, the top card) and is accessing it. The Runner has not yet used or declined a mid-access ability."
+        },
+        {
+          "label": "shuffle",
+          "do": "While that access is going on, the unnamed ability shuffles F from Archives into R&D. R&D now holds 5 cards in an order neither player knows."
+        },
+        {
+          "label": "trash-a",
+          "do": "The Runner tries to pay 2 credits to trash A with the basic trash ability, as part of the access that was going on before the shuffle."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash-a",
+          "observe": "legal(trash-a)",
+          "equals": false,
+          "why": "Reading chosen: the shuffle ends the access. CR 7.1.7: 'If a card moves to another location while it is being accessed, the access ends immediately.' CR 1.12.3 treats a shuffle as such a move: 'A card that moves from its location to a hidden or secret location becomes a new object, even if the new location is in the same zone', and its example says shuffled cards 'were moved to an unknown location in R&D' and can no longer be acted on by the ability that was looking at them. The object the Runner was accessing has ceased to exist (CR 1.12.6), so the mid-access opportunity of CR 7.1.4 and 7.2.2 for that access is gone. Reading rejected: that 'another location' in CR 7.1.7 means only a move out of the deck, so the access of the physical card A goes on after the shuffle and the Runner may still trash it. CR 7.1.7 does not name shuffles, and no example covers a deck shuffled during an access from it."
+        },
+        {
+          "at": "trash-a",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "No trash cost was paid, because the access had ended (CR 7.1.7)."
+        },
+        {
+          "at": "trash-a",
+          "observe": "zone(A)",
+          "equals": "rd",
+          "why": "A was shuffled with the rest of R&D and was not trashed."
+        }
+      ]
+    }
+  ]
+}

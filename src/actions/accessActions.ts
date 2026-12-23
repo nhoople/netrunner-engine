@@ -13,7 +13,11 @@ import { CR } from "../timing/labels.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
 import { hostCorpCardFaceupOn } from "./access.js";
 import { offerPreAccessChoice } from "../state/access/preAccess.js";
-import { accessLimitEndsBreach } from "../state/access/access.js";
+import {
+  accessLimitEndsBreach,
+  offeredCandidates,
+  refreshRdDeckCandidate,
+} from "../state/access/access.js";
 import {
   HQ_RANDOM_CANDIDATE,
   drawHqCandidate,
@@ -161,6 +165,9 @@ export function applyAccessAction(
           CR.newObject,
         ]);
       }
+      // R&D's deck has one candidate, the topmost card not yet chosen, as the
+      // deck is now (CR 7.4.7a).
+      refreshRdDeckCandidate(next);
       if (!next.run.accessCandidates.includes(action.cardId)) {
         return fail("Card is not an access candidate.", [CR.remoteCandidates]);
       }
@@ -265,10 +272,7 @@ export function applyAccessAction(
       if (next.run.accessingCardId) {
         return fail("Finish current access first.", [CR.breach]);
       }
-      if (
-        next.run.accessCandidates.some((id) => isStillCandidate(next, id)) &&
-        !accessLimitEndsBreach(next)
-      ) {
+      if (offeredCandidates(next).length > 0 && !accessLimitEndsBreach(next)) {
         return fail("Candidates remain.", [CR.remoteCandidates]);
       }
       enterStep(next, "breach.complete");

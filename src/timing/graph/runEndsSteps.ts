@@ -34,6 +34,7 @@ import { CR } from "../labels.js";
 import { noteEncounterEnds } from "../../state/run/encounterEnd.js";
 import { firstDecl } from "../../state/continuous/continuousSubs.js";
 import { activeCreditLockEvent } from "../../state/keywordsAndCredits/runnerCredits.js";
+import { endBreachWithRun } from "../../state/access/access.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import type { TimingStepDef } from "../graph.js";
@@ -78,6 +79,7 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
         } else {
           // The run moves to the Run Ends Phase (CR 6.9.6, 6.8.1).
           setRunPhase(s, "run_ends");
+          endBreachWithRun(s);
         }
         // Chum: the run ended during the boosted encounter, so the encounter
         // ended too and Chum's delayed conditional ability is met. It

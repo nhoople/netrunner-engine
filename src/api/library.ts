@@ -18,6 +18,7 @@ import {
   openAdvancement,
   openCardName,
   openHostedCredits,
+  runnerSeesAccessedCard,
   seatPayload,
   seatPendingView,
   secretIdsFrom,
@@ -26,6 +27,8 @@ import {
   type HiddenCards,
   idNames,
 } from "../state/visibility/seatVisibility.js";
+import { candidatesNow } from "../state/access/access.js";
+import { installSourceZone } from "../state/install/playArea.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
 import { lingeringPlayAreaIds, objectZoneOf } from "../state/zones.js";
 import { isInstalled } from "../state/uninstallAndPosition/uninstall.js";
@@ -442,9 +445,21 @@ function playerView(
  * Edward Kim, Credit Crash or By Any Means will trash, and Credit Crash's
  * mark that its card is met, set as the access begins) are left out: they
  * would tell a seat what kind of card is accessed in R&D (CR 7.1.2), or
- * link a card a seat saw to the new object it became (CR 1.12.1).
+ * link a card a seat saw to the new object it became (CR 1.12.1). The cards
+ * an access cap took out of the candidates, and those that entered the root
+ * and wait for the Runner's declaration (CR 10.3.1j), are left out for the
+ * same reason (CR 10.2.2b). So is the engine's own count of accesses under SYNC BRE: it is taken from the cards
+ * in HQ or R&D the Runner has yet to access, so it can tell which card left.
+ *
+ * The candidates are shown as they are now (`candidatesNow`), and a card
+ * accessed that has since become a new object is null in the lists of
+ * accessed cards (`shownAccesses`).
  */
-function publicRun(run: NonNullable<GameState["run"]>): PublicRunState {
+function publicRun(
+  state: GameState,
+  run: NonNullable<GameState["run"]>,
+  viewer: Viewer,
+): PublicRunState {
   const {
     accessedObjectsThisRun: _objects,
     neutralizeAllThreatsCardId: _nat,
@@ -452,16 +467,69 @@ function publicRun(run: NonNullable<GameState["run"]>): PublicRunState {
     trashFirstNonAgendaCardId: _crash,
     trashFirstNonAgendaAccessUsed: _crashUsed,
     byAnyMeansCardId: _bam,
+    reducedZoneAccessesLeft: _zoneAccesses,
+    prunedAccessCandidateIds: _pruned,
+    cardsEnteredRootSinceCheckpoint: _entered,
+    pendingRootEntryIds: _undeclared,
     ...rest
   } = run;
-  const copy = structuredClone(rest);
-  if (copy.accessedCardZones) {
-    copy.accessedCardZones = copy.accessedCardZones.map(({ cardId, zone }) => ({
-      cardId,
-      zone,
-    }));
-  }
+  const copy: PublicRunState = {
+    ...structuredClone(rest),
+    ...candidatesNow(state),
+    ...shownAccesses(state, run, viewer),
+  };
+  if (run.reducedZoneAccessesLeft !== undefined) delete copy.accessTotalLeft;
   return copy;
+}
+
+/**
+ * The cards accessed this run, as `viewer` may hold them: each access keeps
+ * its place and its zone, and its card id only while the card is the object
+ * that was accessed (CR 1.12.1). Otherwise an id would tell that a facedown
+ * card is one that was accessed before it left play or HQ (CR 10.2.2a). The
+ * Runner still knows an accessed card as it is installed from HQ (CR 7.3.1a's
+ * example). The Corp sees its own cards, but not those in R&D (CR 7.1.2): a
+ * card accessed there that was then shuffled in and drawn is a new object,
+ * and its id would name a card of R&D the Corp never saw. The engine's note
+ * that the Runner followed a card is no access, so a spectator is not shown it.
+ */
+function shownAccesses(
+  state: GameState,
+  run: NonNullable<GameState["run"]>,
+  viewer: Viewer,
+): Pick<PublicRunState, "accessedCardIds" | "accessedCardZones"> {
+  const notes = run.accessedCardZones ?? [];
+  const shown = (note: (typeof notes)[number]): boolean =>
+    (viewer === "corp" && note.zone !== "corp:rd") ||
+    note.objectNumber === undefined ||
+    note.objectNumber === (state.cards[note.cardId]?.objectNumber ?? 0) ||
+    (viewer === "runner" &&
+      runnerSeesAccessedCard(
+        state,
+        note.cardId,
+        installSourceZone(state, note.cardId),
+      ));
+  // The nth access of a card is its nth note. An access noted without its
+  // object (an access outside the procedure) is shown as it is.
+  const notesOf = new Map<string, typeof notes>();
+  for (const note of notes) {
+    if (note.followed) continue;
+    notesOf.set(note.cardId, [...(notesOf.get(note.cardId) ?? []), note]);
+  }
+  const accessedCardIds = run.accessedCardIds.map((id) => {
+    const note = notesOf.get(id)?.shift();
+    return !note || shown(note) ? id : null;
+  });
+  if (!run.accessedCardZones) return { accessedCardIds };
+  return {
+    accessedCardIds,
+    accessedCardZones: notes
+      .filter((note) => viewer !== "spectator" || !note.followed)
+      .map((note) => ({
+        cardId: shown(note) ? note.cardId : null,
+        zone: note.zone,
+      })),
+  };
 }
 
 /**
@@ -608,7 +676,7 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
         };
       }),
     })),
-    run: state.run ? publicRun(state.run) : null,
+    run: state.run ? publicRun(state, state.run, viewer) : null,
     trace: state.trace ? structuredClone(state.trace) : null,
     pendingDamage: state.pendingDamage
       ? structuredClone(state.pendingDamage)
