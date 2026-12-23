@@ -428,7 +428,7 @@ describe("Customized Secretary", () => {
   const board = () =>
     installed({ grip: ["customized-secretary"], stack: STACK }, C, 2);
 
-  it.skip("reveals the top 5 and offers only the programs among them, in any number (filed, area 13, CR 1.15.2b)", () => {
+  it("reveals the top 5 and offers only the programs among them, in any number (CR 1.15.2b)", () => {
     let s = board();
     expect(s.pendingChoice?.chooser).toBe("runner");
     // Not the sixth card, Gordian Blade, and not the event or resource.
@@ -454,7 +454,7 @@ describe("Customized Secretary", () => {
     expect(s.runner.discardPile).toEqual([]);
   });
 
-  it.skip("may host none: every revealed card stays in the stack (filed, area 13, CR 1.15.3)", () => {
+  it("may host none: every revealed card stays in the stack (CR 1.15.3)", () => {
     const s = pick(board(), "done");
     expect(on(s, C)).toEqual([]);
     expect(s.pendingChoice).toBeNull();
@@ -486,7 +486,7 @@ describe("Customized Secretary", () => {
     expect(s.runner.deck).toHaveLength(9);
   });
 
-  it.skip("installs a hosted program for a click and its full cost (filed, area 13, CR 1.16.1)", () => {
+  it("installs a hosted program for a click and its full cost (CR 1.16.1)", () => {
     let s = pick(pick(board(), "corroder-1"), "done");
     s = toRunnerAction(s);
     const ability = legalActions(s).find(

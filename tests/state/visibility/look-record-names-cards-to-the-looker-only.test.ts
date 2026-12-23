@@ -86,7 +86,7 @@ const CASES = [
 ];
 
 describe.each(CASES)("$card: the $looker looks at the top of a deck", (c) => {
-  it.skip("the looker's own record names the source, the looker and every card (filed, area 13, CR 1.21.2)", () => {
+  it("the looker's own record names the source, the looker and every card (CR 1.21.2)", () => {
     const looks = getPublicView(c.look(), c.looker).looks;
     expect(looks).toHaveLength(1);
     expect(looks[0]!.by).toBe(c.looker);
@@ -96,7 +96,7 @@ describe.each(CASES)("$card: the $looker looks at the top of a deck", (c) => {
     );
   });
 
-  it.skip("the other player's and a spectator's view of the look names none of the cards (filed, area 13, CR 1.21.2, 10.2.2a)", () => {
+  it("the other player's and a spectator's view of the look names none of the cards (CR 1.21.2, 10.2.2a)", () => {
     const s = c.look();
     for (const viewer of c.others) {
       const looks = JSON.stringify(getPublicView(s, viewer).looks);
