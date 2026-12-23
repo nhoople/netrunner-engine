@@ -19,7 +19,7 @@
  * This check reads where the card is, not how it got there, so it covers
  * moves that do not yet go through `moveCard`. `beginBreachAccess`, the
  * breach's "are there candidates" step and `access_card` use it; the
- * legal-move list reads `isStillCandidate`, so it offers only what
+ * legal-move list reads `offeredCandidates`, so it offers only what
  * `access_card` accepts.
  */
 
@@ -89,8 +89,8 @@ export function isStillCandidate(state: GameState, cardId: string): boolean {
 
 /**
  * `cardId` becomes a candidate as the object it is now (CR 1.12.1): for a
- * card the Runner declares a candidate at 10.3.1j. If its old object was a
- * candidate still listed, that entry now stands for the new object.
+ * card the Runner declares a candidate at 10.3.1j, whose old object has
+ * already ceased to be one (`pruneDepartedCandidates`).
  */
 export function noteCandidateAdded(state: GameState, cardId: string): void {
   const run = state.run;
@@ -150,8 +150,16 @@ export function replaceHqRandomCandidate(
  * since a card can leave HQ facedown. `HQ_RANDOM_CANDIDATE` stands for the
  * cards in the Corp's hand, not for one card, so it has no zone to leave;
  * `refreshHqHandCandidate` offers it while one of them can be drawn.
+ *
+ * `entered` are cards that entered the breached root since the last
+ * checkpoint. Each is a new object (CR 1.12.1), so its old object is dropped
+ * even where it left this same root and came back, which its zone alone
+ * cannot show.
  */
-export function pruneDepartedCandidates(state: GameState): void {
+export function pruneDepartedCandidates(
+  state: GameState,
+  entered: readonly string[] = [],
+): void {
   const run = state.run;
   if (!run) return;
   const noted: { cardId: string; zone: ZoneId }[] = [];
@@ -164,7 +172,7 @@ export function pruneDepartedCandidates(state: GameState): void {
     }
     const card = state.cards[id];
     if (!card) continue;
-    if (!isStillCandidate(state, id)) {
+    if (entered.includes(id) || !isStillCandidate(state, id)) {
       dropped += 1;
       continue;
     }

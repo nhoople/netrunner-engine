@@ -1,5 +1,7 @@
 /** The checkpoint's other steps, CR 10.3.1b through 10.3.1l: expired durations, agenda point wins, uniqueness, hosting and memory restrictions, remotes, positions, cards entering a breached root, discard piles. */
 import { serverBeingBreached } from "../state/run/run.js";
+import { pruneDepartedCandidates } from "../state/access/candidateZones.js";
+import { cardsInRoot } from "../state/hostingAndTrash/host.js";
 import type { GameState } from "../state/types/game.js";
 import type { CardInstance } from "../state/types/card.js";
 import type { RuleCite } from "../state/types/restrictions.js";
@@ -408,7 +410,12 @@ export function offerRootEntry(state: GameState, ids: string[]): void {
 export function checkCardsEnteringRootDuringBreach(state: GameState): void {
   const cite = CR.checkpointCardEnteringRoot.number;
   const run = state.run;
-  const entered = run?.cardsEnteredRootSinceCheckpoint ?? [];
+  // A card that has left the root again is a new object, so the card that
+  // entered it is gone (CR 1.12.1): the Runner declares nothing for it.
+  const inRoot = run ? cardsInRoot(state, run.attackedServerId) : [];
+  const entered = (run?.cardsEnteredRootSinceCheckpoint ?? []).filter((id) =>
+    inRoot.includes(id),
+  );
   if (run) run.cardsEnteredRootSinceCheckpoint = [];
   if (!run || !serverBeingBreached(state)) {
     log(
@@ -424,6 +431,11 @@ export function checkCardsEnteringRootDuringBreach(state: GameState): void {
     );
     return;
   }
+  // A card in the root is a new object (CR 1.12.1), so its old object ceased
+  // to be a candidate (CR 7.4.5) before the Runner is asked, and whatever
+  // they answer. Otherwise the candidates and the accesses left would show
+  // whether a facedown card is one that was in this root before (CR 10.2.2b).
+  pruneDepartedCandidates(state, entered);
   if (state.pendingChoice) {
     run.cardsEnteredRootSinceCheckpoint = entered;
     log(

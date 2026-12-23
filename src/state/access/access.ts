@@ -24,10 +24,11 @@ import { setBreachedServer } from "../uninstallAndPosition/runPosition.js";
 import {
   HQ_RANDOM_CANDIDATE,
   eligibleForRandomAccess,
+  isStillCandidate,
   noteCandidateAdded,
   pruneDepartedCandidates,
 } from "./candidateZones.js";
-import { beginBreach } from "../run/run.js";
+import { beginBreach, serverBeingBreached } from "../run/run.js";
 
 /** The Twinning: remove power for bonus HQ/R&D access at breach begin. */
 /**
@@ -544,6 +545,7 @@ function buildBreachCandidates(state: GameState): void {
   // Each breach notes its own candidates' zones (CR 7.4.5).
   run.accessCandidateZones = [];
   delete run.accessTotalLeft;
+  delete run.reducedZoneAccessesLeft;
 
   if (run.accessCandidatesPreset) {
     run.accessCandidatesPreset = false;
@@ -792,8 +794,9 @@ function buildBreachCandidates(state: GameState): void {
         }
       }
     }
-    run.randomAccessLimit = lessRunReduction(state, limit);
+    run.randomAccessLimit = limit;
     refreshHqHandCandidate(state);
+    setReducedBreachTotal(state, state.corp.hand);
     log(
       state,
       `Breach HQ: access up to ${run.randomAccessLimit} card(s) from HQ at random (CR ${CR.hqAccess.number}, ${CR.hqRandomCandidate.number}, ${CR.breachCentralAccessCount.number}).`,
@@ -822,13 +825,15 @@ function buildBreachCandidates(state: GameState): void {
       );
     }
     remaining += run.bonusAccess ?? 0;
-    run.randomAccessLimit = lessRunReduction(state, remaining);
+    run.randomAccessLimit = remaining;
+    // Stryker disable next-line CallExpression: "are there candidates" chooses the deck's candidate again before an access.
     refreshRdDeckCandidate(state);
     log(
       state,
       `Breach R&D: access up to ${run.randomAccessLimit} (CR ${CR.rdAccess.number}, ${CR.breachCentralAccessCount.number}).`,
     );
     applyRunAccessRestrictions(state);
+    setReducedBreachTotal(state, state.corp.deck);
     return;
   }
 
@@ -858,6 +863,7 @@ function buildFixedTotalCandidates(state: GameState, total: number): void {
   } else if (serverId === "rd") {
     run.accessCandidates = [...root];
     run.randomAccessLimitZoneOnly = true;
+    // Stryker disable next-line CallExpression: "are there candidates" chooses the deck's candidate again before an access.
     refreshRdDeckCandidate(state);
   } else if (serverId === "archives") {
     run.accessCandidates = [...state.corp.discardPile, ...root];
@@ -909,26 +915,96 @@ export function addCandidateDuringBreach(
   const run = state.run;
   if (!run || run.accessCandidates.includes(cardId)) return;
   noteCandidateAdded(state, cardId);
-  if (run.randomAccessLimit !== null && !run.randomAccessLimitZoneOnly) {
+  countAddedRootCandidate(run);
+}
+
+/**
+ * A card that became a candidate during the breach, chosen by the Runner and
+ * not at random, adds one access where the breach counts its accesses
+ * against its candidates: a remote, Archives under SYNC BRE, or the total
+ * SYNC BRE lowers during a breach of HQ or R&D. The random access limit
+ * there counts only hand or deck choices (CR 7.3.5), and Counter
+ * Surveillance's fixed total does not grow (CR 7.1.10).
+ */
+export function countAddedRootCandidate(run: RunState): void {
+  if (run.randomAccessLimit === null) return;
+  if (!run.randomAccessLimitZoneOnly) {
     run.randomAccessLimit += 1;
+  } else if (
+    run.accessTotalLeft !== undefined &&
+    !run.accessesInsteadOfBreach
+  ) {
+    run.accessTotalLeft += 1;
   }
 }
 
 /**
- * SYNC BRE: "access 1 fewer card" on each breach for the rest of the run.
- * During a breach of HQ or R&D that lowers the random access limit, set
- * with every other change at the beginning of the breach (CR 7.3.5,
- * 7.3.5b by analogy); it does not go below 0.
+ * SYNC BRE: "access 1 fewer card" during a breach of HQ or R&D. No CR rule
+ * covers accessing fewer cards, so this follows the ruling on its page
+ * (decision 2026-12-22): one access comes off the breach's total, root cards
+ * included, and the Runner chooses the order, so they choose which card they
+ * miss. The random access limit itself does not change (CR 7.3.5a). `zone` is
+ * the Corp's hand or deck. The total is counted as the breach begins: the
+ * cards the Runner may choose from `zone`, plus the candidates in the root.
  */
-function lessRunReduction(state: GameState, limit: number): number {
-  const fewer = state.run?.breachAccessReduction ?? 0;
-  if (fewer <= 0) return limit;
-  const reduced = Math.max(0, limit - fewer);
+export function setReducedBreachTotal(state: GameState, zone: string[]): void {
+  const run = state.run!;
+  const fewer = run.breachAccessReduction ?? 0;
+  if (fewer <= 0) return;
+  applyRunAccessRestrictions(state);
+  const fromZone = zoneAccessesLeft(state, zone);
+  const fromRoot = run.accessCandidates.filter(
+    (id) => id !== HQ_RANDOM_CANDIDATE && !zone.includes(id),
+  ).length;
+  const total = fromZone + fromRoot;
+  run.accessTotalLeft = Math.max(0, total - fewer);
+  run.reducedZoneAccessesLeft = fromZone;
   log(
     state,
-    `SYNC BRE — access ${fewer} fewer card(s): random access limit ${limit} → ${reduced} (CR ${CR.randomAccessLimit.number}).`,
+    `SYNC BRE — access ${fewer} fewer card(s): ${run.accessTotalLeft} of ${total}.`,
   );
-  return reduced;
+}
+
+/**
+ * How many cards the Runner may still choose from `zone`, the Corp's hand or
+ * deck, in this breach: those they are not prohibited from accessing
+ * (CR 7.4.2, 7.4.2b), up to the random access limit (CR 7.3.5).
+ */
+function zoneAccessesLeft(state: GameState, zone: string[]): number {
+  if (otherAccessCapReached(state)) return 0;
+  return Math.min(
+    state.run!.randomAccessLimit ?? 0,
+    eligibleForRandomAccess(state, zone).length,
+  );
+}
+
+/**
+ * Under SYNC BRE, cards that entered the Corp's hand or deck since the last
+ * access, where the random access limit has room for them, each add one
+ * access to the breach's total (CR 7.4.6b, 7.4.6c). A card that only takes
+ * the place of a counted card that left adds none. No rule or ruling covers a
+ * total whose cards change: a counted root card that returns to the hand adds
+ * one there, where the limit has room, and its access in the root is not
+ * taken off.
+ */
+export function countAddedZoneCards(state: GameState): void {
+  const run = state.run!;
+  if (
+    run.reducedZoneAccessesLeft === undefined ||
+    // Stryker disable next-line ConditionalExpression: the two are set together, so this only narrows the type.
+    run.accessTotalLeft === undefined
+  ) {
+    return;
+  }
+  const now = zoneAccessesLeft(
+    state,
+    run.attackedServerId === "hq" ? state.corp.hand : state.corp.deck,
+  );
+  const added = now - run.reducedZoneAccessesLeft;
+  // Stryker disable next-line EqualityOperator: adding 0 and keeping the same count changes nothing.
+  if (added <= 0) return;
+  run.accessTotalLeft += added;
+  run.reducedZoneAccessesLeft = now;
 }
 
 /**
@@ -952,6 +1028,9 @@ export function spendAccessLimitOnChoice(
   if (run.randomAccessLimitZoneOnly && !zone.includes(cardId)) {
     return;
   }
+  if (run.reducedZoneAccessesLeft !== undefined) {
+    run.reducedZoneAccessesLeft = Math.max(0, run.reducedZoneAccessesLeft - 1);
+  }
   run.randomAccessLimit = Math.max(0, run.randomAccessLimit - 1);
 }
 
@@ -966,12 +1045,90 @@ export function spendAccessLimitOnChoice(
 export function accessLimitEndsBreach(state: GameState): boolean {
   const run = state.run;
   if (!run) return false;
-  // A fixed total counts every card chosen (Counter Surveillance).
+  // A total counts every card chosen (Counter Surveillance, SYNC BRE).
   if (run.accessTotalLeft !== undefined && run.accessTotalLeft <= 0) {
     return true;
   }
   if (run.randomAccessLimit === null) return false;
   return run.randomAccessLimit <= 0 && !run.randomAccessLimitZoneOnly;
+}
+
+/** The card in R&D's deck that is a candidate now, if any (CR 7.4.7a). */
+function rdDeckCandidate(state: GameState): string | null {
+  const run = state.run;
+  if (!run || run.randomAccessLimit === 0 || run.cannotAccessCardsThisRun) {
+    return null;
+  }
+  // The number of cards to access "instead of breaching" is reached, so the
+  // procedure ends (CR 7.1.10). SYNC BRE's total is not read here: it stays
+  // hidden, and a missing candidate would tell when it ran out (CR 10.2.2b).
+  if (run.accessesInsteadOfBreach && run.accessTotalLeft === 0) return null;
+  const { deck } = state.corp;
+  const order = run.accessFromBottomOfRd ? [...deck].reverse() : deck;
+  return eligibleForRandomAccess(state, order)[0] ?? null;
+}
+
+/**
+ * The candidates as they are now, for a seat's view and the legal moves. The
+ * engine drops a card that left the breached server when the breach next
+ * reads its candidates (`pruneDepartedCandidates`), but it ceased to be one
+ * as it left (CR 7.4.5), and R&D's top card is chosen again as cards leave
+ * or enter the deck (CR 7.4.7a). The list the engine still holds would show,
+ * while the Corp installs a facedown card, whether it is one that was a
+ * candidate (CR 10.2.2a, 10.2.2b).
+ *
+ * R&D's deck has one candidate at a time, so an upgrade that went from the
+ * root into the deck is not a second one (CR 7.4.6c, 7.4.7, 7.4.7a).
+ */
+export function candidatesNow(
+  state: GameState,
+): Pick<RunState, "accessCandidates" | "accessCandidateZones"> {
+  const run = state.run;
+  if (!run) return { accessCandidates: [] };
+  const root = cardsInRoot(state, run.attackedServerId);
+  const stays = (id: string): boolean => {
+    // HQ's random card is offered until the breach next reads its candidates:
+    // dropping it as the hand changes would show which card left (CR 10.2.2b).
+    if (id === HQ_RANDOM_CANDIDATE) return true;
+    if (root.includes(id)) {
+      // A card that left the root and is in it again is a new object
+      // (CR 1.12.1). One that has since left the root for Archives may be a
+      // candidate there (CR 7.4.6d).
+      if (run.cardsEnteredRootSinceCheckpoint?.includes(id)) return false;
+    } else if (run.attackedServerId === "rd") {
+      // R&D's one candidate outside the root is the deck's: `top`, below.
+      return false;
+    }
+    return isStillCandidate(state, id);
+  };
+  // The deck has its candidate from the breach's first count of accesses
+  // until the random access limit is reached (CR 7.4.4) or the breach ends,
+  // during an access too (CR 7.4.7a), whichever cards are stored: a stored
+  // card that went into the deck must not be what shows it.
+  const deckPresented =
+    run.attackedServerId === "rd" &&
+    run.randomAccessLimit !== null &&
+    (serverBeingBreached(state) || run.accessesInsteadOfBreach === true);
+  const top = deckPresented ? rdDeckCandidate(state) : null;
+  const ids = [...(top ? [top] : []), ...run.accessCandidates.filter(stays)];
+  return {
+    accessCandidates: ids,
+    ...(run.accessCandidateZones
+      ? {
+          accessCandidateZones: ids.flatMap((cardId) => {
+            const card = state.cards[cardId];
+            return card ? [{ cardId, zone: card.zone }] : [];
+          }),
+        }
+      : {}),
+  };
+}
+
+/** The candidates the Runner may choose now (CR 7.3.4): what `access_card` accepts. */
+export function offeredCandidates(state: GameState): string[] {
+  return candidatesNow(state).accessCandidates.filter((id) =>
+    isStillCandidate(state, id),
+  );
 }
 
 /**
@@ -984,11 +1141,7 @@ export function refreshRdDeckCandidate(state: GameState): void {
   const deck = state.corp.deck;
   const inDeck = new Set(deck);
   const kept = run.accessCandidates.filter((id) => !inDeck.has(id));
-  let top: string | null = null;
-  if (run.randomAccessLimit !== 0 && !run.cannotAccessCardsThisRun) {
-    const order = run.accessFromBottomOfRd ? [...deck].reverse() : deck;
-    top = eligibleForRandomAccess(state, order)[0] ?? null;
-  }
+  const top = rdDeckCandidate(state);
   run.accessCandidates = run.cannotAccessCardsThisRun
     ? []
     : top
@@ -1172,6 +1325,20 @@ export function armNestedBreachIfPending(state: GameState): boolean {
     } (CR ${CR.breach.number}).`,
   );
   return true;
+}
+
+/**
+ * The run was ended: a breach in progress ends with it, and nothing is a
+ * candidate for access any more (CR 6.1.4a). So do accesses made instead of
+ * breaching (CR 7.1.10).
+ */
+export function endBreachWithRun(state: GameState): void {
+  const run = state.run;
+  if (!run) return;
+  run.breaching = false;
+  run.accessesInsteadOfBreach = false;
+  run.accessCandidates = [];
+  if (run.accessCandidateZones) run.accessCandidateZones = [];
 }
 
 /**

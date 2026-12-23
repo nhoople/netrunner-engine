@@ -1,3 +1,5 @@
+import { cardsInRoot } from "../state/hostingAndTrash/host.js";
+import { countAddedRootCandidate } from "../state/access/access.js";
 import type {
   CheckpointFrame,
   CheckpointKind,
@@ -70,10 +72,7 @@ import {
   markCorpTurnBegin,
   markRunnerTurnBegin,
 } from "./checkpointHookMarks.js";
-import {
-  noteCandidateAdded,
-  pruneDepartedCandidates,
-} from "../state/access/candidateZones.js";
+import { noteCandidateAdded } from "../state/access/candidateZones.js";
 import {
   markBuiltToLastFromCheckpointDiff,
   markHadNoTagsFromCheckpointDiff,
@@ -619,21 +618,14 @@ export function declareRootEntry(
   const run = state.run;
   const cite = CR.checkpointCardEnteringRoot.number;
   if (decision === "yes" && run) {
-    // The card in the root is a new object (CR 1.12.1). If its old object
-    // was a candidate, that one ceased first (CR 7.4.5). The root card is
-    // chosen by the Runner, not at random, so it is one more access on top
-    // of the limit the engine counts for a remote breach. During a breach
-    // of HQ or R&D the limit counts only hand or deck choices (CR 7.3.5).
-    pruneDepartedCandidates(state);
-    const alreadyCandidate = run.accessCandidates.includes(cardId);
+    // The card in the root is a new object (CR 1.12.1), whose old object
+    // ceased to be a candidate before this question was asked
+    // (`checkCardsEnteringRootDuringBreach`). The root card is chosen by the
+    // Runner, not at random, so it is one more access on top of the limit
+    // the engine counts for a remote breach. During a breach of HQ or R&D
+    // the limit counts only hand or deck choices (CR 7.3.5).
     noteCandidateAdded(state, cardId);
-    if (
-      !alreadyCandidate &&
-      run.randomAccessLimit !== null &&
-      !run.randomAccessLimitZoneOnly
-    ) {
-      run.randomAccessLimit += 1;
-    }
+    countAddedRootCandidate(run);
     log(
       state,
       `The Runner adds the card that entered the root as a candidate for access (CR ${cite}).`,
@@ -644,9 +636,12 @@ export function declareRootEntry(
       `The Runner does not add the card that entered the root as a candidate for access (CR ${cite}).`,
     );
   }
-  const rest = run?.pendingRootEntryIds ?? [];
-  if (run) run.pendingRootEntryIds = undefined;
-  if (rest.length > 0) offerRootEntry(state, rest);
+  // A card that has left the root since is a new object (CR 1.12.1).
+  if (!run?.pendingRootEntryIds) return;
+  const inRoot = cardsInRoot(state, run.attackedServerId);
+  const rest = run.pendingRootEntryIds.filter((id) => inRoot.includes(id));
+  run.pendingRootEntryIds = undefined;
+  offerRootEntry(state, rest);
 }
 
 /**

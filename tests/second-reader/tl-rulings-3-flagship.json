@@ -1,0 +1,147 @@
+{
+  "batch": "tl-rulings-3-flagship",
+  "reader": {
+    "model": "claude-fable-5-2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.10"
+  },
+  "cases": [
+    {
+      "id": "flagship-rd-after-earlier-access",
+      "confidence": "derived",
+      "rules": [
+        "7.4.2b",
+        "7.4.2",
+        "7.4.1a",
+        "7.4.1c",
+        "7.4.7a",
+        "7.3.4",
+        "7.3.5",
+        "7.3.5a",
+        "6.9.5b"
+      ],
+      "cards": [
+        "Flagship",
+        "Otoroshi",
+        "PAD Campaign",
+        "Hedge Fund"
+      ],
+      "position": "Corp: Flagship is installed and rezzed in the root of R&D. Otoroshi is installed unrezzed as the only ice protecting R&D, and the Corp has enough credits to rez it (rez cost 2). PAD Campaign is installed unrezzed in the root of a remote server. R&D holds 5 cards, all Hedge Fund. Runner: 5 credits, no installed cards, no link. It is the Runner's turn with a click to spend. Nothing increases the number of cards the Runner accesses from R&D.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner takes the basic action to run R&D. The Corp rezzes Otoroshi when the Runner approaches it. The Runner encounters Otoroshi and breaks no subroutine."
+        },
+        {
+          "label": "otoroshi",
+          "do": "Otoroshi's subroutine resolves. The Corp chooses PAD Campaign (it may place 0 to 3 advancement counters on it; the number does not matter here). The Runner does not pay 3 credits and so accesses PAD Campaign. The Runner does not trash PAD Campaign."
+        },
+        {
+          "label": "breach-begins",
+          "do": "The run goes on: the Runner passes Otoroshi, does not jack out, and breaches R&D. Read the candidates as the breach begins, before the Runner chooses any card to access."
+        },
+        {
+          "label": "breach-ends",
+          "do": "The Runner accesses every card the breach lets them access, one at a time, and trashes none of them, until no candidate is left and the breach ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "breach-begins",
+          "observe": "candidates",
+          "equals": [
+            "Flagship"
+          ],
+          "why": "Not a README key: the titles of the cards that are candidates for access at this point of the breach, sorted by title. Flagship: \"During each run against this server, the Runner cannot access more than 1 card other than this upgrade.\" The Runner has already accessed PAD Campaign during this run on R&D, and PAD Campaign is a card other than Flagship. CR 7.4.2b: \"as long as the Runner has accessed a card during the indicated run, they are prohibited from accessing other cards during that run\", and this holds \"even if a card was accessed before the breach began\". CR 7.4.2: a card the Runner is prohibited from accessing \"ceases to be a candidate\" and \"cannot become a candidate as long as accessing it remains prohibited\", so the top card of R&D (CR 7.4.1c) is not a candidate, and no card below it is eligible either (CR 7.4.7a: eligible only if the Runner \"is not prohibited from accessing that object in this breach\"). Flagship is in the root of the breached server (CR 7.4.1a) and its own text excepts it. The example under CR 7.4.2b says the same for HQ after an Otoroshi access: \"since the Runner is not allowed to access any cards other than Flagship, none of the cards in the Corp's hand will be candidates.\""
+        },
+        {
+          "at": "breach-begins",
+          "observe": "breach.randomAccessLimit",
+          "equals": 1,
+          "why": "Not a README key: the random access limit set for this breach of R&D (CR 7.3.5). CR 7.3.5a: \"By default, the random access limit is 1.\" CR 7.4.2b: the Flagship kind of ability \"never affects the random access limit, even if a card was accessed before the breach began\" (its example: \"The random access limit is still set to 2\" with Docklands Pass). So the limit is 1, not 0; the R&D cards are kept out by the prohibition, not by the limit."
+        },
+        {
+          "at": "breach-ends",
+          "observe": "accessed",
+          "equals": [
+            "Flagship"
+          ],
+          "why": "Flagship is the only candidate (see above). CR 7.3.4: the Runner chooses 1 of the current candidates and accesses it, and \"This process repeats until there are no longer any candidates.\" After Flagship is chosen it ceases to be a candidate (CR 7.4.3), the prohibition on every other card still applies (Flagship is still rezzed and installed), so nothing is left and the breach ends. No card of R&D is accessed. PAD Campaign was accessed before the breach, so it is not in the breach's list."
+        }
+      ]
+    },
+    {
+      "id": "flagship-rd-no-earlier-access",
+      "confidence": "derived",
+      "rules": [
+        "7.4.1a",
+        "7.4.1c",
+        "7.4.2b",
+        "7.4.2",
+        "7.4.3",
+        "7.4.4",
+        "7.4.7a",
+        "7.3.4",
+        "7.3.5",
+        "7.3.5a",
+        "6.9.5b"
+      ],
+      "cards": [
+        "Flagship",
+        "PAD Campaign",
+        "Hedge Fund"
+      ],
+      "position": "Corp: Flagship is installed and rezzed in the root of R&D. No ice protects R&D. PAD Campaign is installed unrezzed in the root of a remote server. R&D holds 5 cards, all Hedge Fund. Runner: 5 credits, no installed cards, no link. It is the Runner's turn with a click to spend. Nothing increases the number of cards the Runner accesses from R&D, and no card has been accessed this run before the breach.",
+      "steps": [
+        {
+          "label": "breach-begins",
+          "do": "The Runner takes the basic action to run R&D, does not jack out, and breaches R&D. Read the candidates as the breach begins, before the Runner chooses any card to access."
+        },
+        {
+          "label": "top-card",
+          "do": "The Runner chooses the top card of R&D first and accesses it (a Hedge Fund; nothing to trash or steal). Read the candidates after that access is complete."
+        },
+        {
+          "label": "breach-ends",
+          "do": "The Runner accesses every card the breach still lets them access, one at a time, and trashes none of them, until no candidate is left and the breach ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "breach-begins",
+          "observe": "candidates",
+          "equals": [
+            "Flagship",
+            "Hedge Fund"
+          ],
+          "why": "Not a README key: the titles of the cards that are candidates for access at this point of the breach, sorted by title. \"Hedge Fund\" is one card, the top card of R&D. CR 7.4.1a: \"Each card in the root of the breached server is a candidate\" (Flagship). CR 7.4.1c: \"If the breached server is R&D, the top card of the Corp's deck is a candidate.\" CR 7.4.2b on Flagship's kind of ability: \"The ability has no effect on breaches or candidates until a card has been accessed.\" No card has been accessed this run, so nothing is prohibited yet."
+        },
+        {
+          "at": "breach-begins",
+          "observe": "breach.randomAccessLimit",
+          "equals": 1,
+          "why": "Not a README key: the random access limit set for this breach of R&D (CR 7.3.5). CR 7.3.5a: \"By default, the random access limit is 1.\" CR 7.4.2b: Flagship's ability \"never affects the random access limit\"."
+        },
+        {
+          "at": "top-card",
+          "observe": "candidates",
+          "equals": [
+            "Flagship"
+          ],
+          "why": "Same key as above. The accessed Hedge Fund ceased to be a candidate when chosen (CR 7.4.3). No other card of R&D becomes one, for two reasons that agree: the random access limit of 1 is reached (CR 7.4.4: \"no cards in that zone can become candidates for the remainder of that breach\"), and the Runner has now accessed 1 card other than Flagship during this run, so every other card but Flagship is prohibited (Flagship's text; CR 7.4.2b, 7.4.2). Flagship stays a candidate: it is in the root (CR 7.4.1a), has not been chosen, and its text excepts itself (\"other than this upgrade\")."
+        },
+        {
+          "at": "breach-ends",
+          "observe": "accessed",
+          "equals": [
+            "Hedge Fund",
+            "Flagship"
+          ],
+          "why": "CR 7.3.4: the choose-and-access process \"repeats until there are no longer any candidates\", so after the top card the Runner accesses Flagship, the one candidate left, and then the breach ends. Exactly one Hedge Fund is accessed. The ruling of 2026-04-10 on Flagship reads the same way: \"The Runner can access Flagship, and they can either access the other upgrade or they can access the top card of R&D.\""
+        }
+      ]
+    }
+  ]
+}

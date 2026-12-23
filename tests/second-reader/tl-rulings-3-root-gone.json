@@ -1,0 +1,257 @@
+{
+  "batch": "tl-rulings-3-root-gone",
+  "reader": { "model": "claude-fable-5-2" },
+  "sources": { "cr": "v26.03", "cards": "v1.148.10" },
+  "cases": [
+    {
+      "id": "7.4.6a-root-entry-trashed-during-archives-breach",
+      "confidence": "inferred",
+      "rules": [
+        "1.12.1",
+        "1.12.2",
+        "1.12.6",
+        "4.6.7a",
+        "4.6.8f",
+        "7.3.2a",
+        "7.3.3",
+        "7.3.4",
+        "7.4.1a",
+        "7.4.1d",
+        "7.4.3",
+        "7.4.5",
+        "7.4.6a",
+        "7.4.6d",
+        "10.3.1e",
+        "10.3.1j",
+        "10.3.5"
+      ],
+      "cards": [],
+      "position": "The Runner is breaching Archives and has not accessed a card yet. Archives (the discard pile) holds one card, operation H. The root of Archives holds one card, upgrade S. Upgrade X is in HQ. X, S and H stand for any cards of those types with no ability that bears on access. The Runner has no abilities that matter and trashes nothing they access. No printed card combination is known to reach the 'enter' and 'resolve' steps: they are a given board event from an unnamed ability.",
+      "steps": [
+        {
+          "label": "enter",
+          "do": "Before the Runner's first access, the unnamed ability moves X from HQ into the root of Archives. Another choice is still open, so the Runner's declaration about X (CR 10.3.1j) cannot be made yet and is not made."
+        },
+        {
+          "label": "resolve",
+          "do": "The open choice is resolved, and its result trashes X from the root of Archives to Archives. The Runner has made no declaration about X."
+        },
+        {
+          "label": "breach",
+          "do": "The breach goes on until it ends. Each time the Runner is presented with candidates they choose the first of S, H, X that is a candidate (the order is the Runner's own choice under CR 7.3.4; it is fixed here only so the list can be compared). They trash nothing and use no ability. If the engine asks for a declaration about X anyway, the driver counts it and answers yes."
+        }
+      ],
+      "expect": [
+        {
+          "at": "resolve",
+          "observe": "declarations(X)",
+          "equals": 0,
+          "why": "Key not in the README: the number of times, from the start of the breach to the end of this step, the engine has asked the Runner to declare whether X becomes a candidate (CR 10.3.1j). Reading chosen: the declaration is about an object. CR 7.4.6a: 'the Runner decides whether that card becomes a candidate ... If the Runner chooses for the card not to become a candidate, then that object cannot be a candidate for the remainder of the breach.' The X that entered the root ceased to exist when it was trashed (CR 1.12.1 'When a card or counter moves from one zone to another, it becomes a new object'; CR 1.12.6 'its previous object ceases to exist'), and CR 7.3.3 compiles candidates only 'from the cards in the root of the breached server and ... the cards in the zone that corresponds to that server', so nothing is left to decide when step 10.3.1j is reached. In CR terms step 10.3.1j had not been reached while X was in the root: either the entry and the trash are one instruction (CR 10.3.5 puts the checkpoint after it), or the choice belongs to an earlier step of the same checkpoint (CR 10.3.1e, as in CR 4.6.8f). Reading rejected: CR 10.3.1j read to the letter ('1 or more cards entered the root of that server since the previous checkpoint, for each such card, the Runner declares'), helped by CR 1.12.6 ('can still be remembered by rules ... that refer to past game states'), would ask the Runner once about the root object, with an answer that can change nothing."
+        },
+        {
+          "at": "resolve",
+          "observe": "candidates",
+          "equals": ["H@archives", "S@root:Archives", "X@archives"],
+          "why": "Key not in the README: the current candidates of the breach, each as Card@zone with the README's zone names, sorted by title (the order carries no meaning). H and S were candidates from the start (CR 7.4.1d 'each card in the Corp's discard pile is a candidate', CR 7.4.1a 'Each card in the root of the breached server is a candidate') and have not been chosen. The X in the root was never a candidate and no longer exists (CR 1.12.1, 7.3.3). The X now in Archives is a new object and a candidate with no declaration: CR 7.4.6d 'If a card enters the Corp's discard pile during a breach of Archives, that card becomes a candidate', whether it is faceup or facedown there (CR 7.3.2a)."
+        },
+        {
+          "at": "breach",
+          "observe": "declarations(X)",
+          "equals": 0,
+          "why": "Same key and reading as at 'resolve'. Nothing later in the breach calls for a declaration either: CR 10.3.1j covers only cards that 'entered the root', and the X in Archives became a candidate by CR 7.4.6d, which gives the Runner no choice."
+        },
+        {
+          "at": "breach",
+          "observe": "accessed",
+          "equals": ["S", "H", "X"],
+          "why": "CR 7.3.4: 'They choose 1 of those cards and access it. This process repeats until there are no longer any candidates.' The three candidates are S, H and the X in Archives, chosen in the order the step fixes. X is accessed once only: the root object was never a candidate, so this is not the twice-accessed card of the CR 7.4.5 example, and CR 7.4.3 removes each chosen candidate."
+        }
+      ]
+    },
+    {
+      "id": "7.4.6a-root-entry-returned-to-hq-during-remote-breach",
+      "confidence": "inferred",
+      "rules": [
+        "1.12.1",
+        "1.12.2",
+        "1.12.6",
+        "4.6.8f",
+        "7.3.3",
+        "7.3.4",
+        "7.4.1a",
+        "7.4.1b",
+        "7.4.3",
+        "7.4.6a",
+        "10.3.1e",
+        "10.3.1h",
+        "10.3.1j",
+        "10.3.5"
+      ],
+      "cards": [],
+      "position": "The Runner is breaching a remote server and has not accessed a card yet. The root of that server holds one card, upgrade S. Upgrade X is in HQ. X and S stand for any upgrades with no ability that bears on access. The Runner has no abilities that matter and trashes nothing they access. No printed card combination is known to reach the 'enter' and 'resolve' steps: they are a given board event from an unnamed ability.",
+      "steps": [
+        {
+          "label": "enter",
+          "do": "Before the Runner's first access, the unnamed ability moves X from HQ into the root of the breached remote server. Another choice is still open, so the Runner's declaration about X (CR 10.3.1j) cannot be made yet and is not made."
+        },
+        {
+          "label": "resolve",
+          "do": "The open choice is resolved, and its result returns X from the root to HQ. The Runner has made no declaration about X."
+        },
+        {
+          "label": "breach",
+          "do": "The breach goes on until it ends. The Runner chooses every candidate they are presented with, S first when it is one, trashes nothing and uses no ability. If the engine asks for a declaration about X anyway, the driver counts it and answers yes."
+        }
+      ],
+      "expect": [
+        {
+          "at": "resolve",
+          "observe": "declarations(X)",
+          "equals": 0,
+          "why": "Key not in the README: the number of times, from the start of the breach to the end of this step, the engine has asked the Runner to declare whether X becomes a candidate (CR 10.3.1j). Reading chosen: the declaration of CR 7.4.6a is about 'that object', and the X that entered the root ceased to exist when it moved to HQ (CR 1.12.1, 1.12.6). CR 7.3.3 compiles candidates only from the root of the breached server (and, for a central server, its zone), so there is nothing to decide when step 10.3.1j is reached. Step 10.3.1j had not been reached while X was in the root (one instruction, CR 10.3.5, or a choice in an earlier step of the same checkpoint, CR 10.3.1e and 4.6.8f). Reading rejected: CR 10.3.1j to the letter ('cards entered the root of that server since the previous checkpoint, for each such card, the Runner declares'), with CR 1.12.6 letting a rule remember a past object, would ask the Runner once, with an answer that can change nothing."
+        },
+        {
+          "at": "resolve",
+          "observe": "candidates",
+          "equals": ["S@root:remote"],
+          "why": "Key not in the README: the current candidates of the breach, each as Card@zone, sorted by title. S has been a candidate from the start (CR 7.4.1a) and has not been chosen. X is in HQ: cards in the Corp's hand are candidates only 'If the breached server is HQ' (CR 7.4.1b), and CR 7.3.3 draws a remote breach's candidates from the root alone. The server still exists because S is in its root (CR 10.3.1h)."
+        },
+        {
+          "at": "breach",
+          "observe": "declarations(X)",
+          "equals": 0,
+          "why": "Same key and reading as at 'resolve': X is never again in the root during this breach, so CR 10.3.1j has no card to ask about."
+        },
+        {
+          "at": "breach",
+          "observe": "accessed",
+          "equals": ["S"],
+          "why": "CR 7.3.4: the Runner accesses candidates 'until there are no longer any candidates'. S is the only one (CR 7.4.1a, 7.4.3); X in HQ is outside the breached server (CR 7.3.3)."
+        }
+      ]
+    },
+    {
+      "id": "7.4.6a-root-entry-trashed-during-remote-breach",
+      "confidence": "inferred",
+      "rules": [
+        "1.12.1",
+        "1.12.2",
+        "1.12.6",
+        "4.6.8f",
+        "7.3.3",
+        "7.3.4",
+        "7.4.1a",
+        "7.4.1d",
+        "7.4.3",
+        "7.4.6a",
+        "7.4.6d",
+        "10.3.1e",
+        "10.3.1h",
+        "10.3.1j",
+        "10.3.5"
+      ],
+      "cards": [],
+      "position": "The Runner is breaching a remote server and has not accessed a card yet. The root of that server holds one card, upgrade S. Upgrade X is in HQ. X and S stand for any upgrades with no ability that bears on access. The Runner has no abilities that matter and trashes nothing they access. No printed card combination is known to reach the 'enter' and 'resolve' steps: they are a given board event from an unnamed ability.",
+      "steps": [
+        {
+          "label": "enter",
+          "do": "Before the Runner's first access, the unnamed ability moves X from HQ into the root of the breached remote server. Another choice is still open, so the Runner's declaration about X (CR 10.3.1j) cannot be made yet and is not made."
+        },
+        {
+          "label": "resolve",
+          "do": "The open choice is resolved, and its result trashes X from the root to Archives. The Runner has made no declaration about X."
+        },
+        {
+          "label": "breach",
+          "do": "The breach goes on until it ends. The Runner chooses every candidate they are presented with, S first when it is one, trashes nothing and uses no ability. If the engine asks for a declaration about X anyway, the driver counts it and answers yes."
+        }
+      ],
+      "expect": [
+        {
+          "at": "resolve",
+          "observe": "declarations(X)",
+          "equals": 0,
+          "why": "Key not in the README: the number of times, from the start of the breach to the end of this step, the engine has asked the Runner to declare whether X becomes a candidate (CR 10.3.1j). Reading chosen: the declaration of CR 7.4.6a is about 'that object', and the X that entered the root ceased to exist when it was trashed (CR 1.12.1, 1.12.6). CR 7.3.3 compiles a remote breach's candidates only from the root, so there is nothing to decide when step 10.3.1j is reached. Step 10.3.1j had not been reached while X was in the root (one instruction, CR 10.3.5, or a choice in an earlier step of the same checkpoint, CR 10.3.1e and 4.6.8f). Reading rejected: CR 10.3.1j to the letter ('cards entered the root of that server since the previous checkpoint, for each such card, the Runner declares'), with CR 1.12.6 letting a rule remember a past object, would ask the Runner once, with an answer that can change nothing."
+        },
+        {
+          "at": "resolve",
+          "observe": "candidates",
+          "equals": ["S@root:remote"],
+          "why": "Key not in the README: the current candidates of the breach, each as Card@zone, sorted by title. S has been a candidate from the start (CR 7.4.1a) and has not been chosen. X is in Archives: cards in the discard pile are candidates only 'If the breached server is Archives' (CR 7.4.1d), and CR 7.4.6d applies only 'during a breach of Archives'. CR 7.3.3 draws a remote breach's candidates from the root alone. The server still exists because S is in its root (CR 10.3.1h)."
+        },
+        {
+          "at": "breach",
+          "observe": "declarations(X)",
+          "equals": 0,
+          "why": "Same key and reading as at 'resolve': X is never again in the root during this breach, so CR 10.3.1j has no card to ask about."
+        },
+        {
+          "at": "breach",
+          "observe": "accessed",
+          "equals": ["S"],
+          "why": "CR 7.3.4: the Runner accesses candidates 'until there are no longer any candidates'. S is the only one (CR 7.4.1a, 7.4.3); X in Archives is outside the breached server (CR 7.3.3)."
+        }
+      ]
+    },
+    {
+      "id": "7.4.6a-root-entry-stays-during-remote-breach",
+      "confidence": "derived",
+      "rules": [
+        "1.12.4",
+        "7.3.3",
+        "7.3.4",
+        "7.4.1a",
+        "7.4.3",
+        "7.4.6a",
+        "10.3.1j",
+        "10.3.5"
+      ],
+      "cards": ["Drafter", "Ganked!"],
+      "position": "The Runner is breaching a remote server and has not accessed a card yet. The root of that server holds one card, upgrade S. Upgrade X is in HQ. X and S stand for any upgrades with no ability that bears on access. The Runner has no abilities that matter and trashes nothing they access. No printed card combination is known to reach the 'enter' and 'resolve' steps: they are a given board event from an unnamed ability.",
+      "steps": [
+        {
+          "label": "enter",
+          "do": "Before the Runner's first access, the unnamed ability moves X from HQ into the root of the breached remote server. Another choice is still open, so the Runner's declaration about X (CR 10.3.1j) cannot be made yet and is not made."
+        },
+        {
+          "label": "resolve",
+          "do": "The open choice is resolved, and its result leaves X where it is, in the root of the breached server."
+        },
+        {
+          "label": "declare",
+          "do": "Before choosing any candidate, the Runner answers yes to every declaration they are asked to make."
+        },
+        {
+          "label": "breach",
+          "do": "The breach goes on until it ends. Each time the Runner is presented with candidates they choose the first of S, X that is a candidate (the order is the Runner's own choice under CR 7.3.4; it is fixed here only so the list can be compared). They trash nothing, use no ability, and answer yes to any further declaration."
+        }
+      ],
+      "expect": [
+        {
+          "at": "declare",
+          "observe": "declarations(X)",
+          "equals": 1,
+          "why": "Key not in the README: the number of times, from the start of the breach to the end of this step, the engine has asked the Runner to declare whether X becomes a candidate. CR 7.4.6a: 'If a card enters the root of a server during a breach of that server, the Runner decides whether that card becomes a candidate during step 10.3.1j of the next checkpoint.' CR 10.3.1j: 'for each such card, the Runner declares whether or not it becomes a candidate for access in this breach', as in its example ('When the installation is completed, the Runner declares whether or not the installed card becomes a candidate'). X entered the root and is still that object there (CR 1.12.4), so the declaration the open choice held back is owed once that choice is resolved, and before the Runner is next presented with candidates (CR 7.3.4, 10.3.5)."
+        },
+        {
+          "at": "declare",
+          "observe": "candidates",
+          "equals": ["S@root:remote", "X@root:remote"],
+          "why": "Key not in the README: the current candidates of the breach, each as Card@zone, sorted by title. S has been a candidate from the start (CR 7.4.1a) and has not been chosen. The Runner declared that X becomes a candidate (CR 7.4.6a, 10.3.1j), and X is in the root of the breached server (CR 7.3.3)."
+        },
+        {
+          "at": "breach",
+          "observe": "declarations(X)",
+          "equals": 1,
+          "why": "Same key. The decision is made once: CR 10.3.1j asks only about cards that 'entered the root of that server since the previous checkpoint', and X does not enter it again."
+        },
+        {
+          "at": "breach",
+          "observe": "accessed",
+          "equals": ["S", "X"],
+          "why": "CR 7.3.4: 'They choose 1 of those cards and access it. This process repeats until there are no longer any candidates.' CR 10.3.1j example: 'If it does become a candidate, the Runner will select it for access later in the breach.' Both S and X are candidates, chosen in the order the step fixes, each once (CR 7.4.3)."
+        }
+      ]
+    }
+  ]
+}

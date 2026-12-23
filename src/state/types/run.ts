@@ -400,7 +400,8 @@ export interface RunState {
   bonusAccessBeforeOtherBreach?: number;
   /**
    * The access procedure under way is not a breach: Counter Surveillance's
-   * accesses "instead of breaching" (CR 7.1.10). Set as each begins.
+   * accesses "instead of breaching" (CR 7.1.10). Set as each begins, and
+   * cleared as it completes.
    */
   accessesInsteadOfBreach?: boolean;
   /**
@@ -553,8 +554,18 @@ export interface RunState {
    * instead of its own limits; the server is not breached (CR 7.1.10).
    */
   accessTotal?: number;
-  /** Accesses left of the breach's fixed total, when it has one. */
+  /**
+   * Accesses left of the breach's total, root cards included, when it has
+   * one: Counter Surveillance's `accessTotal`, or a breach of HQ or R&D
+   * under SYNC BRE. No seat is shown SYNC BRE's: it counts cards in HQ or R&D
+   * the Runner has yet to access, so it can tell which card left (CR 10.2.2a).
+   */
   accessTotalLeft?: number;
+  /**
+   * Under SYNC BRE: how many of `accessTotalLeft` were counted for cards in
+   * the Corp's hand or deck, so a card that enters there can add one.
+   */
+  reducedZoneAccessesLeft?: number;
   /** Signal Jamming: cards cannot be installed until the run ends. */
   forbidInstallsUntilRunEnd?: boolean;
   /** The Turning Wheel: named central for +1 access this run. */
