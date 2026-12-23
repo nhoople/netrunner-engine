@@ -553,10 +553,7 @@ describe("under SYNC BRE in a breach of HQ with a random access limit of 3, the 
           spectator: getPublicView(s, "spectator").run!.accessTotalLeft,
         };
       };
-      const y = left(Y);
-      // SYNC BRE limits the breach, so a number is shown.
-      expect(y.runner).toBeTypeOf("number");
-      expect(left(Z)).toEqual(y);
+      expect(left(Z)).toEqual(left(Y));
     });
   }
 });

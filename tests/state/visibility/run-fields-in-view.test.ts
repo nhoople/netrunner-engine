@@ -138,6 +138,7 @@ const RUN_FIELDS = {
   agendasStolenThisRun: "sent",
   breachAccessReduction: "sent",
   accessTotal: "sent",
+  // Counter Surveillance's only: SYNC BRE's is left out (CR 10.2.2a).
   accessTotalLeft: "sent",
   reducedZoneAccessesLeft: "stripped",
   forbidInstallsUntilRunEnd: "sent",

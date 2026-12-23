@@ -556,7 +556,8 @@ export interface RunState {
   /**
    * Accesses left of the breach's total, root cards included, when it has
    * one: Counter Surveillance's `accessTotal`, or a breach of HQ or R&D
-   * under SYNC BRE.
+   * under SYNC BRE. No seat is shown SYNC BRE's: it counts cards in HQ or R&D
+   * the Runner has yet to access, so it can tell which card left (CR 10.2.2a).
    */
   accessTotalLeft?: number;
   /**

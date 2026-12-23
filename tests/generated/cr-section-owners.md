@@ -44,7 +44,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.9 | Counters and Tokens | area 12 |  | 10 | 25 | 10 |
 | 1.10 | Credits | area 15 |  | 37 | 67 | 25 |
 | 1.11 | Clicks | area 11 |  | 31 | 13 | 7 |
-| 1.12 | Objects | area 2 |  | 62 | 141 | 49 |
+| 1.12 | Objects | area 2 |  | 67 | 154 | 51 |
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 167 | 303 | 81 |
 | 1.14 | Ownership and Control | area 11 |  | 118 | 267 | 95 |
 | 1.15 | Targets | area 11 |  | 77 | 385 | 116 |
@@ -53,7 +53,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.18 | Advancing Cards | area 12 |  | 29 | 102 | 36 |
 | 1.19 | Trashing | area 1 |  | 134 | 96 | 54 |
 | 1.20 | Memory | area 6 |  | 1 | 40 | 10 |
-| 1.21 | Card Visibility | area 4 |  | 196 | 576 | 168 |
+| 1.21 | Card Visibility | area 4 |  | 196 | 577 | 169 |
 | 2.1 | Name | reference |  | 1 | 0 | 0 |
 | 2.2 | Unique Symbol | reference |  | 0 | 0 | 0 |
 | 2.3 | Play Cost, Install Cost, or Rez Cost | reference |  | 0 | 7 | 3 |
@@ -82,7 +82,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 3.8 | Hardware | reference | 3.8.5 → area 6 | 1 | 9 | 3 |
 | 3.9 | Programs | reference | 3.9.3 → area 6; 3.9.5 → area 11 | 60 | 227 | 48 |
 | 3.10 | Resources | reference |  | 0 | 0 | 0 |
-| 4.1 | General | reference |  | 64 | 171 | 66 |
+| 4.1 | General | reference |  | 64 | 172 | 67 |
 | 4.2 | Deck | area 13 |  | 2 | 15 | 6 |
 | 4.3 | Hand | area 4 | 4.3.6 → area 11 | 0 | 27 | 15 |
 | 4.4 | Discard Pile | area 1 |  | 67 | 136 | 38 |
@@ -109,14 +109,14 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.9 | Steps of a Run | area 14 |  | 155 | 577 | 146 |
 | 7.1 | Accessing Cards | area 8 |  | 166 | 315 | 83 |
 | 7.2 | Steps of Accessing a Card | area 8 |  | 21 | 73 | 39 |
-| 7.3 | Breaching Servers | area 8 |  | 145 | 315 | 69 |
-| 7.4 | Determining Candidates | area 8 |  | 95 | 209 | 38 |
+| 7.3 | Breaching Servers | area 8 |  | 146 | 319 | 70 |
+| 7.4 | Determining Candidates | area 8 |  | 99 | 227 | 40 |
 | 7.5 | Steps of Breaching a Server | area 8 |  | 2 | 14 | 3 |
 | 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 277 | 579 | 124 |
 | 8.2 | Card Movements | reference | 8.2.2 → fidelity | 14 | 49 | 22 |
 | 8.3 | Arranging and Rearranging Cards | area 2 |  | 30 | 72 | 17 |
 | 8.4 | Drawing Cards | area 13 |  | 51 | 36 | 14 |
-| 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 483 | 1553 | 220 |
+| 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 483 | 1560 | 221 |
 | 8.6 | Playing Events and Operations | area 11 |  | 105 | 111 | 32 |
 | 8.7 | Searching for Cards | area 13 |  | 246 | 529 | 66 |
 | 8.8 | Swapping Cards | area 3 |  | 98 | 178 | 35 |
@@ -133,8 +133,8 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 67 | 23 |
 | 9.12 | Other Rules and Terminology | standardization |  | 186 | 510 | 105 |
 | 10.1 | General | reference |  | 25 | 36 | 17 |
-| 10.2 | Information | area 4 |  | 425 | 1573 | 265 |
-| 10.3 | Checkpoints | fidelity |  | 268 | 291 | 70 |
+| 10.2 | Information | area 4 |  | 428 | 1591 | 266 |
+| 10.3 | Checkpoints | fidelity |  | 268 | 299 | 71 |
 | 10.4 | Damage | area 9 |  | 48 | 81 | 35 |
 | 10.5 | Tags | area 15 |  | 20 | 5 | 4 |
 | 10.6 | Bad Publicity | area 15 |  | 7 | 13 | 6 |

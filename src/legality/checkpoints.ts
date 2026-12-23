@@ -1,3 +1,4 @@
+import { cardsInRoot } from "../state/hostingAndTrash/host.js";
 import { countAddedRootCandidate } from "../state/access/access.js";
 import type {
   CheckpointFrame,
@@ -635,7 +636,11 @@ export function declareRootEntry(
       `The Runner does not add the card that entered the root as a candidate for access (CR ${cite}).`,
     );
   }
-  const rest = run?.pendingRootEntryIds ?? [];
+  // A card that has left the root since is a new object (CR 1.12.1).
+  const inRoot = run ? cardsInRoot(state, run.attackedServerId) : [];
+  const rest = (run?.pendingRootEntryIds ?? []).filter((id) =>
+    inRoot.includes(id),
+  );
   if (run) run.pendingRootEntryIds = undefined;
   if (rest.length > 0) offerRootEntry(state, rest);
 }

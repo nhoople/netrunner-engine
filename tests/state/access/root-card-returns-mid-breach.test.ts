@@ -289,8 +289,6 @@ describe("under SYNC BRE, an upgrade that leaves the breached root for HQ and is
     it(`in a breach of HQ with a random access limit of 3, the accesses left that the Runner and a spectator are shown are the same whichever upgrade is installed, taking the ${first === "root" ? "card in the root" : "cards in HQ"} first (CR 1.12.1, 10.2.2a, 10.2.2b)`, () => {
       const same = playOn(toDeclaration("HQ", RETURNED), "yes", first);
       const other = playOn(toDeclaration("HQ", OTHER), "yes", first);
-      // Under SYNC BRE the views do show a number.
-      expect(other.totals[0]!.runner).toBeTypeOf("number");
       expect(same.totals).toEqual(other.totals);
     });
   }

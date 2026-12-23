@@ -89,7 +89,9 @@ export interface LookEvent {
  * The run as a viewer sees it. A card id the viewer may not hold is null
  * (CR 4.1.5, 10.2.2a): in the Corp's view, the R&D cards the Runner is
  * offered, accessing and accessed (CR 7.1.2); in the spectator's, the HQ
- * card the Runner is accessing too.
+ * card the Runner is accessing too; in the Runner's and the spectator's, an
+ * accessed card that has since become a new object (CR 1.12.1). The accesses
+ * left are absent under SYNC BRE.
  */
 export type PublicRunState = Omit<
   RunState,

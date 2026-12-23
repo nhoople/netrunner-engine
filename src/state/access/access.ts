@@ -24,6 +24,7 @@ import { setBreachedServer } from "../uninstallAndPosition/runPosition.js";
 import {
   HQ_RANDOM_CANDIDATE,
   eligibleForRandomAccess,
+  isStillCandidate,
   noteCandidateAdded,
   pruneDepartedCandidates,
 } from "./candidateZones.js";
@@ -979,8 +980,10 @@ function zoneAccessesLeft(state: GameState, zone: string[]): number {
  * Under SYNC BRE, cards that entered the Corp's hand or deck since the last
  * access, where the random access limit has room for them, each add one
  * access to the breach's total (CR 7.4.6b, 7.4.6c). A card that only takes
- * the place of a counted card that left adds none, so the Runner still misses
- * exactly the number SYNC BRE says.
+ * the place of a counted card that left adds none. No rule or ruling covers a
+ * total whose cards change: a counted root card that returns to the hand adds
+ * one there, where the limit has room, and its access in the root is not
+ * taken off.
  */
 export function countAddedZoneCards(state: GameState): void {
   const run = state.run;
@@ -1046,6 +1049,59 @@ export function accessLimitEndsBreach(state: GameState): boolean {
   return run.randomAccessLimit <= 0 && !run.randomAccessLimitZoneOnly;
 }
 
+/** The card in R&D's deck that is a candidate now, if any (CR 7.4.7a). */
+function rdDeckCandidate(state: GameState): string | null {
+  const run = state.run;
+  if (!run || run.randomAccessLimit === 0 || run.cannotAccessCardsThisRun) {
+    return null;
+  }
+  const { deck } = state.corp;
+  const order = run.accessFromBottomOfRd ? [...deck].reverse() : deck;
+  return eligibleForRandomAccess(state, order)[0] ?? null;
+}
+
+/**
+ * The candidates as they are now, for a seat's view. The engine drops a card
+ * that left the breached server when the breach next reads its candidates
+ * (`pruneDepartedCandidates`), but it ceased to be one as it left (CR 7.4.5),
+ * and R&D's top card is chosen again as cards leave the deck (CR 7.4.7a). The
+ * list the engine still holds would show, while the Corp installs a facedown
+ * card, whether it is one that was a candidate (CR 10.2.2a).
+ */
+export function candidatesNow(
+  state: GameState,
+): Pick<RunState, "accessCandidates" | "accessCandidateZones"> {
+  const run = state.run;
+  if (!run) return { accessCandidates: [] };
+  const zones = new Map(
+    (run.accessCandidateZones ?? []).map((note) => [note.cardId, note.zone]),
+  );
+  const inRoot = cardsInRoot(state, run.attackedServerId);
+  // The deck's candidate has no zone noted until the breach next reads its
+  // candidates; a candidate that is not noted and not in the root is it.
+  const fromDeck = (id: string) =>
+    run.attackedServerId === "rd" &&
+    (zones.get(id) ?? (inRoot.includes(id) ? null : "corp:rd")) === "corp:rd";
+  // A card that left the root and is in it again is a new object (CR 1.12.1).
+  const entered = run.cardsEnteredRootSinceCheckpoint ?? [];
+  const ids = run.accessCandidates.flatMap((id) => {
+    if (id === HQ_RANDOM_CANDIDATE) return [id];
+    if (fromDeck(id)) return rdDeckCandidate(state) ?? [];
+    return !entered.includes(id) && isStillCandidate(state, id) ? [id] : [];
+  });
+  return {
+    accessCandidates: ids,
+    ...(run.accessCandidateZones
+      ? {
+          accessCandidateZones: ids.flatMap((cardId) => {
+            const card = state.cards[cardId];
+            return card ? [{ cardId, zone: card.zone }] : [];
+          }),
+        }
+      : {}),
+  };
+}
+
 /**
  * R&D presents one deck card at a time: the topmost object the Runner has
  * not already chosen to access (CR 7.4.7a). Root upgrades stay candidates.
@@ -1056,11 +1112,7 @@ export function refreshRdDeckCandidate(state: GameState): void {
   const deck = state.corp.deck;
   const inDeck = new Set(deck);
   const kept = run.accessCandidates.filter((id) => !inDeck.has(id));
-  let top: string | null = null;
-  if (run.randomAccessLimit !== 0 && !run.cannotAccessCardsThisRun) {
-    const order = run.accessFromBottomOfRd ? [...deck].reverse() : deck;
-    top = eligibleForRandomAccess(state, order)[0] ?? null;
-  }
+  const top = rdDeckCandidate(state);
   run.accessCandidates = run.cannotAccessCardsThisRun
     ? []
     : top
