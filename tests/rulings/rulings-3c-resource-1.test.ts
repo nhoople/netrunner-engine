@@ -1364,7 +1364,7 @@ describe("Word on the Street (CR 1.16.10b, 1.16.10c, 9.6.5b, 10.1.1, 10.1.3)", (
     s = pick(pick(pick(s, "search"), "palisade-1"), "install-dest:hq");
     expect(isRezzed(s, "palisade-1")).toBe(true);
     // The cost is paid and the agenda is not scored yet.
-    expect(zone(s, AZEF)).not.toBe("corp:scoreArea");
+    expect(zone(s, AZEF)).not.toBe("corp:score");
     return s;
   }
 
@@ -1424,7 +1424,7 @@ describe("Word on the Street (CR 1.16.10b, 1.16.10c, 9.6.5b, 10.1.1, 10.1.3)", (
   it.skip("Word on the Street: a copy made into a Corp agenda has no name left to be unique, so a newly installed copy trashes nothing (ruling 2; filed, area 10, CR 10.1.3: the converted copy is trashed to the heap)", () => {
     const s = secondCopy();
     expect(zone(s, NEWER)).toBe("runner:installed");
-    expect(zone(s, WORD)).toBe("corp:scoreArea");
+    expect(zone(s, WORD)).toBe("corp:score");
     expect(corpPoints(s)).toBe(0);
   });
 
