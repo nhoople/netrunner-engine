@@ -1,0 +1,143 @@
+{
+  "batch": "tl-rulings-3-root-return",
+  "reader": { "model": "claude-fable-5-2" },
+  "sources": { "cr": "v26.03", "cards": "v1.148.10" },
+  "cases": [
+    {
+      "id": "7.4.6a-sync-bre-same-card-returns",
+      "confidence": "inferred",
+      "rules": ["1.12.1", "1.12.6", "4.6.8d", "7.3.4", "7.3.5b", "7.4.1a", "7.4.3", "7.4.5", "7.4.6a", "9.2.8b", "10.3.1h", "10.3.1j"],
+      "cards": ["SYNC BRE", "Leela Patel: Trained Pragmatist", "Poétrï Luxury Brands: All the Rage"],
+      "position": "The Runner is Leela Patel: Trained Pragmatist, the Corp is Poétrï Luxury Brands: All the Rage, and it is the Runner's turn. A remote server holds 2 cards in its root: agenda A and unrezzed upgrade X. HQ holds 1 card, upgrade Y. A, X and Y stand for cards with no ability and no additional cost that bears on accessing, stealing or installing them; the Runner trashes nothing. Reader's assumption, needed for the steps to be playable: a piece of ice protects the remote (SYNC BRE, whose second subroutine's trace succeeded earlier in this run), so the server still exists at the checkpoint where its root is empty (CR 4.6.8d, 10.3.1h). SYNC BRE's 'whenever the Runner breaches a server for the remainder of this run, they access 1 fewer card' applies to this breach. The run on the remote is successful.",
+      "steps": [
+        { "label": "breach", "do": "The Runner breaches the remote server with SYNC BRE's effect in place." },
+        { "label": "access-a", "do": "The Runner chooses A, accesses it and steals it." },
+        { "label": "leela", "do": "Leela Patel's ability resolves first (the Runner is the active player): the Runner adds X to HQ." },
+        { "label": "poetri", "do": "Poétrï Luxury Brands' second ability resolves: the Corp installs X from HQ into the root of the same remote server." },
+        { "label": "declare", "do": "At the checkpoint after the install, the Runner declares that the card that entered the root (X) becomes a candidate." },
+        { "label": "finish", "do": "The Runner chooses and accesses every candidate the breach still offers, trashing nothing, until the breach ends." }
+      ],
+      "expect": [
+        {
+          "at": "leela",
+          "observe": "zone(X)",
+          "equals": "hq",
+          "why": "Leela Patel, printed: 'Whenever an agenda is scored or stolen, add 1 unrezzed card to HQ.' X leaves the breached server, so that object ceases to be a candidate (CR 7.4.5) and the card in HQ is a new object (CR 1.12.1)."
+        },
+        {
+          "at": "poetri",
+          "observe": "zone(X)",
+          "equals": "root:remote",
+          "why": "Poétrï, printed: 'Whenever an agenda is stolen, you may install 1 non-agenda card from HQ.' The remote still exists because ice protects it (CR 4.6.8d), so it can be the destination. The installed X is again a new object (CR 1.12.1), one that entered the root during the breach."
+        },
+        {
+          "at": "declare",
+          "observe": "chooser(declare)",
+          "equals": "runner",
+          "why": "CR 10.3.1j: 'for each such card, the Runner declares whether or not it becomes a candidate for access in this breach.' CR 7.4.6a says the same. The returned X is one of 'such' cards: CR 7.4.5 notes that 'the moved card could be a new object, which could be eligible to become a new candidate'."
+        },
+        {
+          "at": "finish",
+          "observe": "accessed",
+          "equals": ["A", "X"],
+          "why": "The CR does not define 'access 1 fewer card' (7.3.5b covers only 'access additional cards' in HQ and R&D), so this rests on the house decision: one access comes off the total the breach would allow, counted as the breach begins, root cards included; a card that enters during the breach and becomes a candidate still adds one access. At the start the candidates are A and X (CR 7.4.1a), so 2 - 1 = 1 access, spent on A. The X that Poétrï installs is a new object that entered the root (CR 1.12.1, 7.4.5) and the Runner made it a candidate (CR 7.4.6a), so it adds one access and the Runner accesses it (CR 7.3.4). Readings rejected: (a) the returning X was already in the count taken at the start, so it adds nothing and the total is 1: rejected because CR 1.12.1 and 1.12.6 make it a different object from the one counted, and CR 7.4.5 treats such a card as any other entering card; (b) the SYNC BRE ruling's 'the Runner will not be able to access the last card' applied to whatever candidate is last, total 1: rejected because that ruling describes positions where nothing enters, and the house decision counts at the start; (c) a candidate that leaves takes its access out of the count, total 1: the house decision fixes the count as the breach begins and names no such reduction."
+        },
+        {
+          "at": "finish",
+          "observe": "accessed.count",
+          "equals": 2,
+          "why": "Not a README key: the number of cards accessed in this breach, the length of 'accessed'. 1 access from the count at the start (2 candidates less SYNC BRE's 1), plus 1 for the card that entered the root and became a candidate (house decision; CR 7.4.6a, 1.12.1)."
+        }
+      ]
+    },
+    {
+      "id": "7.4.6a-sync-bre-other-card-enters",
+      "confidence": "inferred",
+      "rules": ["1.12.1", "4.6.8d", "7.3.4", "7.3.5b", "7.4.1a", "7.4.3", "7.4.5", "7.4.6a", "9.2.8b", "10.3.1h", "10.3.1j"],
+      "cards": ["SYNC BRE", "Leela Patel: Trained Pragmatist", "Poétrï Luxury Brands: All the Rage"],
+      "position": "As 7.4.6a-sync-bre-same-card-returns: the Runner is Leela Patel, the Corp is Poétrï Luxury Brands, Runner's turn. A remote server holds agenda A and unrezzed upgrade X in its root; HQ holds 1 card, upgrade Y. A, X and Y have no ability or additional cost that bears on accessing, stealing or installing them; the Runner trashes nothing. Reader's assumption: SYNC BRE protects the remote, so the server still exists while its root is empty (CR 4.6.8d, 10.3.1h). SYNC BRE's 'access 1 fewer card' effect applies to this breach. The run on the remote is successful.",
+      "steps": [
+        { "label": "breach", "do": "The Runner breaches the remote server with SYNC BRE's effect in place." },
+        { "label": "access-a", "do": "The Runner chooses A, accesses it and steals it." },
+        { "label": "leela", "do": "Leela Patel's ability resolves first: the Runner adds X to HQ. HQ now holds X and Y." },
+        { "label": "poetri", "do": "Poétrï Luxury Brands' second ability resolves: the Corp installs Y from HQ into the root of the same remote server." },
+        { "label": "declare", "do": "At the checkpoint after the install, the Runner declares that the card that entered the root (Y) becomes a candidate." },
+        { "label": "finish", "do": "The Runner chooses and accesses every candidate the breach still offers, trashing nothing, until the breach ends." }
+      ],
+      "expect": [
+        {
+          "at": "poetri",
+          "observe": "zone(Y)",
+          "equals": "root:remote",
+          "why": "Poétrï, printed: 'Whenever an agenda is stolen, you may install 1 non-agenda card from HQ.' The remote still exists because ice protects it (CR 4.6.8d)."
+        },
+        {
+          "at": "finish",
+          "observe": "zone(X)",
+          "equals": "hq",
+          "why": "Leela Patel, printed: 'add 1 unrezzed card to HQ.' Nothing moves X afterwards. It left the breached server, so it is not a candidate (CR 7.4.5), and HQ is not the server being breached."
+        },
+        {
+          "at": "declare",
+          "observe": "chooser(declare)",
+          "equals": "runner",
+          "why": "CR 10.3.1j: 'for each such card, the Runner declares whether or not it becomes a candidate for access in this breach.'"
+        },
+        {
+          "at": "finish",
+          "observe": "accessed",
+          "equals": ["A", "Y"],
+          "why": "House decision, where the CR is silent on 'access 1 fewer card' (7.3.5b covers only additional accesses): the count is taken as the breach begins, 2 candidates (A and X, CR 7.4.1a) less 1 = 1 access, spent on A. Y entered the root during the breach and the Runner made it a candidate (CR 7.4.6a, 10.3.1j), which adds one access, so the Runner accesses Y (CR 7.3.4). Same total as when X itself returns, because the CR treats the returned X as a new object exactly like Y (CR 1.12.1). Readings rejected: the SYNC BRE ruling's 'will not be able to access the last card' applied to Y as the last candidate (total 1), which the house decision's count at the start does not support; and X's departure taking an access out of the count (total 1), which the house decision does not say."
+        },
+        {
+          "at": "finish",
+          "observe": "accessed.count",
+          "equals": 2,
+          "why": "Not a README key: the number of cards accessed in this breach, the length of 'accessed'. 1 access from the count at the start, plus 1 for the entering card the Runner made a candidate (house decision; CR 7.4.6a)."
+        }
+      ]
+    },
+    {
+      "id": "7.4.6a-returned-card-declined",
+      "confidence": "derived",
+      "rules": ["1.12.1", "1.12.2", "4.6.8d", "7.3.4", "7.4.1a", "7.4.3", "7.4.5", "7.4.6a", "9.2.8b", "10.3.1h", "10.3.1j"],
+      "cards": ["Leela Patel: Trained Pragmatist", "Poétrï Luxury Brands: All the Rage"],
+      "position": "The Runner is Leela Patel: Trained Pragmatist, the Corp is Poétrï Luxury Brands: All the Rage, Runner's turn. A remote server holds agenda A and unrezzed upgrade X in its root; HQ holds 1 card, upgrade Y. A, X and Y have no ability or additional cost that bears on accessing, stealing or installing them. Reader's assumption: a piece of ice protects the remote, so the server still exists while its root is empty (CR 4.6.8d, 10.3.1h). No effect changes how many cards the Runner accesses: SYNC BRE's effect does not apply. The run on the remote is successful.",
+      "steps": [
+        { "label": "breach", "do": "The Runner breaches the remote server." },
+        { "label": "access-a", "do": "The Runner chooses A, accesses it and steals it." },
+        { "label": "leela", "do": "Leela Patel's ability resolves first: the Runner adds X to HQ." },
+        { "label": "poetri", "do": "Poétrï Luxury Brands' second ability resolves: the Corp installs X from HQ into the root of the same remote server." },
+        { "label": "declare", "do": "At the checkpoint after the install, the Runner declares that the card that entered the root (X) does not become a candidate." },
+        { "label": "access-x", "do": "Later in the same breach, the Runner tries to choose X for access." },
+        { "label": "finish", "do": "The breach runs to its end." }
+      ],
+      "expect": [
+        {
+          "at": "declare",
+          "observe": "chooser(declare)",
+          "equals": "runner",
+          "why": "CR 10.3.1j: 'for each such card, the Runner declares whether or not it becomes a candidate for access in this breach.' The returned X is a new object that entered the root (CR 1.12.1, 7.4.5), so the declaration is offered for it; it is not a candidate automatically for having been one at the start (CR 7.4.5: 'If a candidate leaves the breached server, it ceases to be a candidate')."
+        },
+        {
+          "at": "access-x",
+          "observe": "legal(access-x)",
+          "equals": false,
+          "why": "CR 7.4.6a: 'If the Runner chooses for the card not to become a candidate, then that object cannot be a candidate for the remainder of the breach.' X does not move again, so it stays that object (CR 1.12.1), and the Runner only chooses among current candidates (CR 7.3.4). Poétrï ruling 2 (2025-06-29) confirms the declaration is made 'at that time'."
+        },
+        {
+          "at": "finish",
+          "observe": "accessed",
+          "equals": ["A"],
+          "why": "A was chosen and accessed (CR 7.4.3). The first X ceased to be a candidate when it left for HQ (CR 7.4.5) and the reinstalled X was declined (CR 7.4.6a), so no candidates remain and the breach ends (CR 7.3.4: 'This process repeats until there are no longer any candidates')."
+        },
+        {
+          "at": "finish",
+          "observe": "zone(X)",
+          "equals": "root:remote",
+          "why": "Poétrï installed X in the root and nothing moves it afterwards: it is never accessed (CR 7.4.6a), and the Runner's decision does not uninstall it."
+        }
+      ]
+    }
+  ]
+}
