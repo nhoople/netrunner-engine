@@ -1332,6 +1332,20 @@ export function armNestedBreachIfPending(state: GameState): boolean {
 }
 
 /**
+ * The run was ended: a breach in progress ends with it, and nothing is a
+ * candidate for access any more (CR 6.1.4a). So do accesses made instead of
+ * breaching (CR 7.1.10).
+ */
+export function endBreachWithRun(state: GameState): void {
+  const run = state.run;
+  if (!run) return;
+  run.breaching = false;
+  run.accessesInsteadOfBreach = false;
+  run.accessCandidates = [];
+  if (run.accessCandidateZones) run.accessCandidateZones = [];
+}
+
+/**
  * A breach other than the run's own begins. The run's access bonus is for
  * its breach of the attacked server once the run is successful (CR 6.9.5b;
  * The Maker's Eye: "if successful, ... when you breach R&D"), so another

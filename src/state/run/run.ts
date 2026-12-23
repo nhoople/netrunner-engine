@@ -279,20 +279,6 @@ export function completeBreach(state: GameState): void {
 }
 
 /**
- * The run was ended: a breach in progress ends with it, and nothing is a
- * candidate for access any more (CR 6.1.4a). So do accesses made instead of
- * breaching (CR 7.1.10).
- */
-export function endBreachWithRun(state: GameState): void {
-  const run = state.run;
-  if (!run) return;
-  run.breaching = false;
-  run.accessesInsteadOfBreach = false;
-  run.accessCandidates = [];
-  if (run.accessCandidateZones) run.accessCandidateZones = [];
-}
-
-/**
  * How the run in progress stands: declared successful, declared
  * unsuccessful, or neither (CR 6.7.2, 6.8.4, 6.8.4a, 6.8.4b).
  */

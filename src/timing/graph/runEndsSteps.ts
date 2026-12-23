@@ -34,11 +34,11 @@ import { CR } from "../labels.js";
 import { noteEncounterEnds } from "../../state/run/encounterEnd.js";
 import { firstDecl } from "../../state/continuous/continuousSubs.js";
 import { activeCreditLockEvent } from "../../state/keywordsAndCredits/runnerCredits.js";
+import { endBreachWithRun } from "../../state/access/access.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import type { TimingStepDef } from "../graph.js";
 import {
-  endBreachWithRun,
   endEncounterOutsideRun,
   mayBeDeclaredUnsuccessful,
   newBreachShell,
