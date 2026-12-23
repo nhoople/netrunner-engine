@@ -1698,10 +1698,10 @@
         "engine": 3
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "5.7.1d",
     "area": "area 11",
-    "note": "MCA Austerity Policy's click is lost when the turn formally begins (CR 5.7.1d), after the window of CR 5.7.1b. The engine has already taken it when the Runner gains clicks (CR 5.7.1a)."
+    "note": "MCA Austerity Policy's click is lost when the turn formally begins (CR 5.7.1d), after the window of CR 5.7.1b. The engine lowers the clicks gained (CR 5.7.1a) instead, because the card data uses allotted_clicks_next_turn. Load Testing prints the same sentence and uses the same kind (not run). Also skipped in tests/rulings/rulings-3b-operation-1.test.ts."
   },
   {
     "batch": "rulings-3b",
@@ -1718,10 +1718,10 @@
         "engine": "none"
       }
     ],
-    "verdict": "pending",
-    "rule": "6.5.8a",
+    "verdict": "engine-wrong",
+    "rule": "6.1.3d",
     "area": "area 11",
-    "note": "A bypass ends the encounter (CR 6.5.8a, 6.1.3d), so Cloud Eater's ability for an encounter ending triggers. The engine passes the ice and Cloud Eater does nothing."
+    "note": "A bypass moves the run to the next phase (CR 6.5.8a), which ends the encounter with a checkpoint (CR 6.1.3d), so Cloud Eater's ability triggers; the examples of CR 9.2.8f and 6.8.5 and Anansi ruling 1 read it the same way. The engine leaves Cloud Eater out when the ice was bypassed, though it triggers Anansi there."
   },
   {
     "batch": "rulings-3b",
@@ -1743,10 +1743,10 @@
         "engine": 3
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "6.9.4g",
     "area": "area 11",
-    "note": "Passing unrezzed ice is passing it (CR 6.9.4a), so when the Runner would approach Archives (CR 6.9.4g) Baker lets them pay to change the attacked server. With ice on Archives the engine never offers it."
+    "note": "Passing unrezzed ice is passing it (CR 6.9.4a), so when the Runner would approach Archives (CR 6.9.4g) Baker lets them pay to change the attacked server. The engine offers it only when the run starts with no ice on Archives. Also skipped in tests/rulings/rulings-3b-program-1.test.ts."
   },
   {
     "batch": "rulings-3b",
@@ -1758,9 +1758,9 @@
         "engine": true
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "1.16.1b",
     "area": "area 10",
-    "note": "Extract's trash is a cost, and a cost a \"cannot\" forbids cannot be paid (CR 1.16.1b, 1.2.2). The engine lets the Corp choose Architect, which no player can trash."
+    "note": "Extract's trash is a cost, and a cost a \"cannot\" forbids cannot be paid (CR 1.16.1b, 1.2.2). The engine lets the Corp choose Architect, which no player can trash, and then pays the 3 credits with Architect still installed. Stavka, Anvil, Svyatogor Excavator and Kimberlite Field use the same kind, may_trash_installed (not run)."
   }
 ]
