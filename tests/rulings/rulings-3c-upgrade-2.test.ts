@@ -517,7 +517,7 @@ describe("Yakov Erikovich Avdakov (CR 10.3.1d, 9.1.8g)", () => {
   const YAKOV2 = "yakov-erikovich-avdakov-2";
   const PADC = "pad-campaign-1";
 
-  it("Yakov Erikovich Avdakov: when a second copy is rezzed the first is trashed by the game, not by a player, so the Corp only pays the 2 to rez (ruling 1; CR 10.1.1, 10.3.1d)", () => {
+  it("Yakov Erikovich Avdakov: rezzing a second copy loses the first to the uniqueness rule, which counts as no player trashing it, so the Corp pays only the 2 to rez (ruling 1; CR 10.1.1, 10.3.1d)", () => {
     let s = game({ hq: copies("yakov-erikovich-avdakov", 2) });
     s = rez(corpInstall(s, YAKOV, "new"), YAKOV);
     const remote = serverOf(s, YAKOV);

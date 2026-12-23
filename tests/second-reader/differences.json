@@ -1778,10 +1778,10 @@
         "engine": 3
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "6.9.4a",
     "area": "area 11",
-    "note": "The Runner passes an unrezzed host ice, and the engine does not offer Pichação's click."
+    "note": "Unrezzed ice is passed like any other (CR 6.9.2c, 6.9.4a), and only conditions about ice passed after an encounter ask for one (CR 6.1.3e). The engine offers Pichação's click only when the host ice is rezzed and was not bypassed; a bypass passes the ice too (CR 6.5.8a). Kyuban uses the same trigger (not run)."
   },
   {
     "batch": "rulings-3c",
@@ -1793,10 +1793,10 @@
         "engine": 1
       }
     ],
-    "verdict": "pending",
-    "rule": "1.2.1",
+    "verdict": "engine-wrong",
+    "rule": "8.8.3",
     "area": "area 11",
-    "note": "Virtual Service Agent's subroutine was broken with a decoder. The engine gives its tag once Inversificator's swap has been offered as the ice is passed."
+    "note": "A swap changes nothing else about the game (CR 8.8.3), so the decoder still broke the printed subroutine and there is no tag. The engine forgets how the ice was broken once a swap is offered as the ice is passed. Also skipped in tests/rulings/rulings-3c-ice-1.test.ts."
   },
   {
     "batch": "rulings-3c",
@@ -1818,10 +1818,10 @@
         "engine": 5
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "1.10.4",
     "area": "area 15",
-    "note": "The Runner pays a trash cost with 2 of Paricia's credits. The engine does not offer Shackleton Grid's damage."
+    "note": "Credits on a card are not in the credit pool (CR 1.10.4), so Paricia's 2 credits meet Shackleton Grid's condition, and its damage comes after the cost is paid and before the trash (CR 1.16.3, 9.6.5a). The engine does not note these credits as spent from outside the pool, and offers Shackleton Grid only in an encounter. Also skipped in tests/rulings/rulings-3c-upgrade-1.test.ts."
   },
   {
     "batch": "rulings-3c",
@@ -1843,9 +1843,9 @@
         "engine": "rig"
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "6.5.7a",
     "area": "area 11",
-    "note": "The Runner breaks all three subroutines of N-Pot with its own ability. The engine does not offer Hippo."
+    "note": "The Runner fully breaks ice the first time all its subroutines are broken, whatever broke them (CR 6.5.7a). The engine offers Hippo only after an icebreaker's break, not after break_subroutine_on_self. Negotiator, Hákarl 1.0, Markus 1.0, Kamali 1.0 and Hudson 1.0 use the same kind (not run). Also skipped in tests/rulings/rulings-3c-ice-1.test.ts."
   }
 ]
