@@ -1,13 +1,37 @@
 {
   "batch": "rulings-3b",
-  "reader": { "model": "claude-fable-5-2" },
-  "sources": { "cr": "v26.03", "cards": "v1.148.10" },
+  "title": "TL-rulings-3b: positions met while testing rulings that no ruling settles (MCA Austerity Policy's lost click, a bypassed Cloud Eater, Baker with unrezzed ice on Archives, Extract and Architect)",
+  "reader": {
+    "model": "claude-fable-5-2",
+    "name": "Claude Fable 5.2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.10"
+  },
+  "scenarios": [
+    "mca-austerity-clicks",
+    "cloud-eater-bypassed",
+    "baker-unrezzed-ice",
+    "extract-architect"
+  ],
   "cases": [
     {
       "id": "mca-austerity-clicks",
+      "example": "mca-austerity-clicks",
       "confidence": "derived",
-      "rules": ["5.7.1a", "5.7.1b", "5.7.1d", "5.7.1e", "5.7.1f", "1.11.2b", "1.11.3b"],
-      "cards": ["MCA Austerity Policy"],
+      "rules": [
+        "5.7.1a",
+        "5.7.1b",
+        "5.7.1d",
+        "5.7.1e",
+        "5.7.1f",
+        "1.11.2b",
+        "1.11.3b"
+      ],
+      "cards": [
+        "MCA Austerity Policy"
+      ],
       "position": "The Corp's turn. The Corp has 5 credits, 3 clicks and 3 cards in HQ. Its only installed card is a rezzed MCA Austerity Policy in a remote server, with 0 power counters. The Corp spends its first click on MCA Austerity Policy's first ability (the asset now holds 1 power counter), spends its other 2 clicks to gain 1 credit each (7 credits), and ends its turn without discarding. The Runner has 5 credits, 5 cards in the grip, 0 tags and nothing installed. No other card or effect changes how many clicks the Runner gets or has.",
       "steps": [
         {
@@ -36,9 +60,25 @@
     },
     {
       "id": "cloud-eater-bypassed",
+      "example": "cloud-eater-bypassed",
       "confidence": "derived",
-      "rules": ["6.5.8a", "6.5.8b", "6.1.3d", "6.5.9", "9.6.5a", "9.6.5b", "9.2.8f", "6.9.2b", "6.9.3a", "1.16.11b"],
-      "cards": ["Cloud Eater", "Inside Job", "Access to Globalsec"],
+      "rules": [
+        "6.5.8a",
+        "6.5.8b",
+        "6.1.3d",
+        "6.5.9",
+        "9.6.5a",
+        "9.6.5b",
+        "9.2.8f",
+        "6.9.2b",
+        "6.9.3a",
+        "1.16.11b"
+      ],
+      "cards": [
+        "Cloud Eater",
+        "Inside Job",
+        "Access to Globalsec"
+      ],
       "position": "The Runner's turn, with 4 clicks, 5 credits, 0 tags and 5 cards in the grip: Inside Job and 4 other cards that do nothing while in the grip. The Runner's only installed card is Access to Globalsec (a resource that only gives 1 link). The Corp has 12 credits. The only ice is one unrezzed Cloud Eater protecting HQ. There are no other installed Corp cards.",
       "steps": [
         {
@@ -75,9 +115,22 @@
     },
     {
       "id": "baker-unrezzed-ice",
+      "example": "baker-unrezzed-ice",
       "confidence": "derived",
-      "rules": ["6.9.2c", "6.9.4a", "6.9.4f", "6.9.4g", "6.1.2b", "6.1.2d", "1.2.1"],
-      "cards": ["Baker", "Ice Wall", "Ghost Runner"],
+      "rules": [
+        "6.9.2c",
+        "6.9.4a",
+        "6.9.4f",
+        "6.9.4g",
+        "6.1.2b",
+        "6.1.2d",
+        "1.2.1"
+      ],
+      "cards": [
+        "Baker",
+        "Ice Wall",
+        "Ghost Runner"
+      ],
       "position": "The Runner's turn, with 4 clicks and 2 credits in the credit pool. Installed: Baker (not yet used this turn) and Ghost Runner (a stealth resource) holding 3 credits. The Corp has 5 credits. Archives is protected by one unrezzed Ice Wall and nothing else; HQ and R&D have no ice and no cards in their roots. HQ holds 1 card, a Hedge Fund.",
       "steps": [
         {
@@ -118,9 +171,22 @@
     },
     {
       "id": "extract-architect",
+      "example": "extract-architect",
       "confidence": "derived",
-      "rules": ["1.16.1", "1.16.1b", "1.16.11a", "1.2.1", "1.2.2", "1.2.4", "1.15.2b", "1.15.2e"],
-      "cards": ["Extract", "Architect"],
+      "rules": [
+        "1.16.1",
+        "1.16.1b",
+        "1.16.11a",
+        "1.2.1",
+        "1.2.2",
+        "1.2.4",
+        "1.15.2b",
+        "1.15.2e"
+      ],
+      "cards": [
+        "Extract",
+        "Architect"
+      ],
       "position": "The Corp's turn, with 3 clicks and 5 credits. HQ holds 1 card, Extract (play cost 3). The Corp's only installed card is a rezzed Architect protecting HQ. The Runner has nothing installed that matters.",
       "steps": [
         {

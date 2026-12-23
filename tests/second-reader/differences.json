@@ -1687,5 +1687,80 @@
     "rule": "8.7.1a",
     "area": "area 13",
     "note": "A searching player looks at every card in the deck (CR 8.7.1, 8.7.1a). The engine shows only the cards the search may find, so a card that does not match is not named. Already filed for area 13 (no seat view consults mayLookAtHiddenZone during a search); it hides cards the seat may see and shows none it may not."
+  },
+  {
+    "batch": "rulings-3b",
+    "case": "mca-austerity-clicks",
+    "observations": [
+      {
+        "key": "window::runner.clicks",
+        "expected": 4,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "5.7.1d",
+    "area": "area 11",
+    "note": "MCA Austerity Policy's click is lost when the turn formally begins (CR 5.7.1d), after the window of CR 5.7.1b. The engine has already taken it when the Runner gains clicks (CR 5.7.1a)."
+  },
+  {
+    "batch": "rulings-3b",
+    "case": "cloud-eater-bypassed",
+    "observations": [
+      {
+        "key": "bypassed::triggered(Cloud Eater)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "bypassed::chooser(bypassed)",
+        "expected": "runner",
+        "engine": "none"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.5.8a",
+    "area": "area 11",
+    "note": "A bypass ends the encounter (CR 6.5.8a, 6.1.3d), so Cloud Eater's ability for an encounter ending triggers. The engine passes the ice and Cloud Eater does nothing."
+  },
+  {
+    "batch": "rulings-3b",
+    "case": "baker-unrezzed-ice",
+    "observations": [
+      {
+        "key": "approach::legal(approach)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "after::run.attackedServer",
+        "expected": "HQ",
+        "engine": "Archives"
+      },
+      {
+        "key": "after::counters(Ghost Runner,credit)",
+        "expected": 2,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.9.4g",
+    "area": "area 11",
+    "note": "Passing unrezzed ice is passing it (CR 6.9.4a), so when the Runner would approach Archives (CR 6.9.4g) Baker lets them pay to change the attacked server. With ice on Archives the engine never offers it."
+  },
+  {
+    "batch": "rulings-3b",
+    "case": "extract-architect",
+    "observations": [
+      {
+        "key": "resolve::legal(resolve)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.16.1b",
+    "area": "area 10",
+    "note": "Extract's trash is a cost, and a cost a \"cannot\" forbids cannot be paid (CR 1.16.1b, 1.2.2). The engine lets the Corp choose Architect, which no player can trash."
   }
 ]
