@@ -32,6 +32,7 @@ import {
 import { HQ_RANDOM_CANDIDATE } from "../../../src/state/access/candidateZones.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
 import { trashCard } from "../../../src/state/hostingAndTrash/trash.js";
+import { moveCard } from "../../../src/state/zones.js";
 import { anyOrder } from "../../helpers/choices.js";
 import {
   act,
@@ -59,6 +60,12 @@ const offers = (s: GameState): string[] =>
   legalActions(s).flatMap((a) => (a.type === "access_card" ? [a.cardId] : []));
 
 const choosing = (s: GameState) => !s.pendingChoice && offers(s).length > 0;
+
+/** The cards the Corp has discarded so far leave the game. */
+function emptyArchives(s: GameState): void {
+  for (const id of [...s.corp.discardPile])
+    moveCard(s, id, "removed-from-game");
+}
 
 /** SYNC BRE's second subroutine resolves in the run in progress. */
 function syncBre(s: GameState): GameState {
@@ -150,10 +157,7 @@ describe("cards that enter or leave under SYNC BRE (CR 7.4.5, 7.4.6d)", () => {
   it("in Archives, an upgrade the Runner trashes from the root into Archives is a new candidate, and adds one access (CR 7.4.6d, 1.12.1)", () => {
     const play = (trash: boolean) => {
       let s = board("archives", { hq: ["hedge-fund"] });
-      for (const id of [...s.corp.discardPile]) {
-        delete s.cards[id];
-      }
-      s.corp.discardPile.length = 0;
+      emptyArchives(s);
       trashCard(s, HEDGE, { by: "corp" });
       s = walk(syncBreRun(s, "archives"), choosing);
       expect(anyOrder(offers(s))).toEqual(anyOrder([GRID, HEDGE]));
@@ -210,8 +214,7 @@ describe("Heliamphora hosts a card instead of an access (CR 7.4.3)", () => {
   it("under SYNC BRE that uses one of Archives' accesses: with 3 cards there, the Runner hosts 1 and accesses 1", () => {
     let s = newGame({ hq: ["hedge-fund"], grip: ["heliamphora"] });
     s = endTurn(s);
-    for (const id of [...s.corp.discardPile]) delete s.cards[id];
-    s.corp.discardPile.length = 0;
+    emptyArchives(s);
     for (let i = 0; i < 3; i++) putCard(s, "ice-wall", "corp:archives");
     s = runnerInstall(s, "heliamphora-1");
     s = walk(syncBreRun(s, "archives"), choosing);
