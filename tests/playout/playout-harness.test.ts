@@ -70,6 +70,7 @@ describe("playout decks", () => {
     }
   });
 
+  // About a second on GitHub; past vitest's 5 s limit on a busy computer.
   it("builds legal coverage decks that hold every supported card in 200 seeds (CR 1.4)", () => {
     const pool = coveragePool();
     const catalog = loadCardCatalog();
@@ -94,7 +95,7 @@ describe("playout decks", () => {
     // pass are the only cards a focus can leave out.
     for (const id of never) expect(catalog.get(id)!.type, id).toBe("agenda");
     expect(never.length).toBeLessThan(5);
-  });
+  }, 20_000);
 
   it("keeps banned cards and the Gateway starter identities out (CR 1.4.1a, 1.4.8)", () => {
     const startup = formatPool("startup");
