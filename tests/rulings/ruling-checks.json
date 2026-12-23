@@ -756,6 +756,7 @@
     "pantograph#1": {"cr":"26.03","checked":"2026-12-23","verdict":"holds","rules":["7.3.5","7.3.5b"],"hash":"0018d3078f19"},
     "pantograph#2": {"cr":"26.03","checked":"2026-12-23","verdict":"holds","rules":["9.6.5b"],"hash":"e8b925b72406"},
     "paperclip#1": {"cr":"26.03","checked":"2026-12-23","verdict":"holds","rules":["1.16.4a","9.5.6c","9.6.5b"],"hash":"d4d5e1682c5f"},
+    "parasite#4": {"cr":"26.03","checked":"2026-12-23","verdict":"followed","rules":["1.8.4b","2.7.1","3.4.4"],"hash":"e5763a3b64c5","reason":"CR 26.03 reads the other way (inactive ice seems to keep its printed strength, so Parasite could trash it); we follow the ruling that derezzed ice has no strength, Nathaniel's decision 2026-12-23."},
     "paricia#2": {"cr":"26.03","checked":"2026-12-23","verdict":"holds","rules":["1.10.4b","7.1.5"],"hash":"5620180fe661"},
     "patchwork#1": {"cr":"26.03","checked":"2026-12-23","verdict":"holds","rules":["9.9.10","9.9.6c","8.6.7b"],"hash":"a4557f78d1a7"},
     "patron#1": {"cr":"26.03","checked":"2026-12-23","verdict":"holds","rules":["9.9.8","1.2.4"],"hash":"1d4797c0b6b8"},
