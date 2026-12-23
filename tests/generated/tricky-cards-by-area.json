@@ -75,7 +75,7 @@
         "card": "raindrops-cut-stone",
         "touching": 4,
         "rulings": 6,
-        "filed": 0
+        "filed": 3
       },
       {
         "card": "tranquilizer",
@@ -173,7 +173,7 @@
         "card": "raindrops-cut-stone",
         "touching": 2,
         "rulings": 6,
-        "filed": 0
+        "filed": 3
       },
       {
         "card": "muse",
@@ -217,7 +217,7 @@
         "card": "raindrops-cut-stone",
         "touching": 5,
         "rulings": 6,
-        "filed": 0
+        "filed": 3
       },
       {
         "card": "biawak",
