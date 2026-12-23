@@ -642,6 +642,38 @@ describe("Rip Deal", () => {
     ).toBe(1);
   });
 
+  it.skip("Rip Deal: with fewer cards in the heap than it adds, it cannot be used (ruling 1; follow-up; outdated in that part; filed, area 11, CR 1.16.11a, 1.16.1: a cost must be paid in full, but the engine adds what the heap has)", () => {
+    let s = newGame({
+      hq: ["hedge-fund", "hedge-fund", "hedge-fund"],
+      grip: ["hq-interface", "rip-deal", "sure-gamble"],
+    });
+    s = toRunnerAction(s);
+    s.runner.credits = 10; // pool for HQ Interface and the events
+    s = runnerInstall(s, "hq-interface-1");
+    s = play(s, "sure-gamble-1");
+    expect(s.runner.discardPile).toEqual(["sure-gamble-1"]);
+    s = act(s, {
+      type: "play_event",
+      cardId: "rip-deal-1",
+      serverId: "hq",
+    });
+    // The Runner may access 2 cards in HQ, and the heap has only 1 to add.
+    const offers: string[] = [];
+    const accessed: string[] = [];
+    for (let i = 0; i < 20 && s.run; i++) {
+      s = walk(s);
+      if (!s.pendingChoice) break;
+      const ids = choiceIds(s);
+      offers.push(...ids.filter((id) => /^decl:rip:.*:[1-9]/.test(id)));
+      if (ids.includes("breach")) s = choose(s, "breach");
+      else s = walkOut(s, { accessed });
+    }
+    expect(offers).toEqual([]);
+    // The breach goes on as usual, and the heap keeps its card.
+    expect(accessed.length).toBe(2);
+    expect(s.runner.discardPile).toContain("sure-gamble-1");
+  });
+
   it.skip("Rip Deal: Nerve Agent gets its counter for the successful run before the Runner decides on Rip Deal, so it counts toward the cards added (ruling 1; follow-up; filed, area 11, CR 1.2.1: blocked by the Nerve Agent and Medium row)", () => {
     let s = newGame({
       hq: ["hedge-fund", "hedge-fund", "hedge-fund"],
