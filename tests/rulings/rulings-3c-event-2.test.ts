@@ -902,7 +902,7 @@ describe("Trick Shot (CR 6.7.4, 6.7.4a, 6.7.4b, 6.1.2b, 6.8.5, 9.2.8d)", () => {
   }
 
   /** PAD Campaign in a remote, Ice Wall before R&D or the remote, and Trick Shot played. */
-  function trickShot(iceOn: "rd" | "remote", deal: Partial<Deal> = {}) {
+  function trickShot(iceOn: "rd" | "remote", deal: Omit<Deal, "hq"> = {}) {
     let s = game({
       hq: ["ice-wall", "pad-campaign", ...copies("hedge-fund", 3)],
       ...deal,

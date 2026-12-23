@@ -118,6 +118,13 @@ const isListed = (s: GameState, match: (a: Action) => boolean) =>
 /** Install a card in a new remote server and rez it. */
 const rezzed = (s: GameState, id: string) => rez(corpInstall(s, id, "new"), id);
 
+/** Take one action exactly, with no passing for a player who can only pass. */
+function take(s: GameState, action: Action): GameState {
+  const r = applyAction(s, action);
+  if (!r.ok) throw new Error(`${action.type} at ${s.timingKey}: ${r.error}`);
+  return r.state;
+}
+
 /** Use a card's paid ability; the named one when it has several. */
 function use(s: GameState, cardId: string, abilityId?: string): GameState {
   const action = legalActions(s).find(
@@ -127,7 +134,7 @@ function use(s: GameState, cardId: string, abilityId?: string): GameState {
       (abilityId === undefined || a.abilityId === abilityId),
   );
   if (!action) throw new Error(`${cardId} has no ability at ${s.timingKey}`);
-  return must(s, action);
+  return take(s, action);
 }
 
 /** `actions` one after the other, each at the Corp's next action. */
@@ -202,7 +209,7 @@ function finishRun(s: GameState) {
 
 /** Pass until `cardId`'s ability can be used, and use it. */
 function passAndUse(s: GameState, cardId: string): GameState {
-  for (let i = 0; i < 6 && !paidAbility(s, cardId); i++) s = must(s, PASS);
+  for (let i = 0; i < 6 && !paidAbility(s, cardId); i++) s = take(s, PASS);
   return use(s, cardId);
 }
 
@@ -776,7 +783,7 @@ describe("Spin Doctor: a remote server that loses its last card during a run (CR
     expect(s.timingKey).toBe(window);
     expect(zone(s, SPIN)).toBe("removed-from-game");
     expect(remotes(s)).toEqual([]);
-    s = must(s, PASS);
+    s = take(s, PASS);
     expect(s.timingKey).toBe(window);
     expect(s.run).not.toBeNull();
     return s;
@@ -786,7 +793,7 @@ describe("Spin Doctor: a remote server that loses its last card during a run (CR
   function windowCloses(s: GameState): GameState {
     const window = s.timingKey;
     for (let i = 0; i < 2 && s.run && s.timingKey === window; i++) {
-      s = must(s, PASS);
+      s = take(s, PASS);
     }
     return s;
   }
@@ -1219,7 +1226,7 @@ describe("Wage Workers and Nanoetching Matrix (CR 5.2.5a, 5.2.5b, 5.2.2d, 5.2.6h
     );
     expect(s.corp.clicks).toBe(1);
     const { credits } = s.corp;
-    s = must(s, threeHedges[2]!);
+    s = take(s, threeHedges[2]!);
     // The next window: Hedge Fund is done and the click is already there.
     expect(s.timingKey).toBe("corp.actionPaw");
     expect(isListed(s, (a) => a.type === "pass_window")).toBe(true);
