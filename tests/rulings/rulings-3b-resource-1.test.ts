@@ -549,16 +549,15 @@ describe("Resource rulings, batch resource-1: X in a cost, and what is hosted (C
     "maglectric-rapid-748-mod",
   ];
 
-  it.each([
+  for (const [what, found] of [
     [
       "a virus and a weapon card",
       ["fermenter-1", "maglectric-rapid-748-mod-1"],
     ],
     ["2 virus cards", ["fermenter-1", "botulus-1"]],
     ["only 1 card although others qualify", ["fermenter-1"]],
-  ])(
-    "Asmund Pudlat: may find %s and host them faceup, not installed (ruling 2; CR 2.1.5, 8.7.2e)",
-    (_, found) => {
+  ] as const) {
+    it(`Asmund Pudlat: may find ${what} and host them faceup, not installed (ruling 2; CR 2.1.5, 8.7.2e)`, () => {
       let s = asmund(ASMUND_STACK);
       for (const id of found) s = pick(s, new RegExp(`^choose-card:${id}$`));
       if (s.pendingChoice) s = pick(s, /^choose-cards-done$/);
@@ -569,8 +568,8 @@ describe("Resource rulings, batch resource-1: X in a cost, and what is hosted (C
         expect(zone(s, id)).toBe(`hosted:${ASMUND}`);
         expect(s.runner.installed).not.toContain(id);
       }
-    },
-  );
+    });
+  }
 
   it("Asmund Pudlat: control, once 1 copy of Fermenter is found the other copy cannot be, as the names must differ (ruling 2; CR 2.1.5)", () => {
     let s = asmund(ASMUND_STACK);
@@ -940,12 +939,11 @@ describe("Cacophony and sabotage (CR 10.12.1, 10.12.2, 10.12.3)", () => {
       s.corp.hand.find((id) => id.startsWith("hedge-fund-"))!,
     );
 
-  it.each([
+  for (const [what, rd, corp, inHq, inRd] of [
     ["1 card in HQ and none in R&D", ["enigma"], undefined, 1, 0],
     ["none in HQ and 1 card in R&D", ["hedge-fund", "enigma"], playHedge, 0, 1],
-  ] as const)(
-    "Cacophony: with %s, the sabotage of 3 trashes that 1 card facedown and the game goes on until the Corp must draw (ruling 2; CR 10.12.3b)",
-    (_, rd, corp, inHq, inRd) => {
+  ] as const) {
+    it(`Cacophony: with ${what}, the sabotage of 3 trashes that 1 card facedown and the game goes on until the Corp must draw (ruling 2; CR 10.12.3b)`, () => {
       let s = twoCounters({ rd: [...rd], ...(corp ? { corp } : {}) });
       expect(s.corp.hand).toHaveLength(inHq);
       expect(s.corp.deck).toHaveLength(inRd);
@@ -961,8 +959,8 @@ describe("Cacophony and sabotage (CR 10.12.1, 10.12.2, 10.12.3)", () => {
       s = drive(s, (x) => x.done);
       expect(s.winner).toBe("runner");
       expect(s.activeSide).toBe("corp");
-    },
-  );
+    });
+  }
 
   it("Cacophony: with 5 cards in HQ and 1 in R&D the Corp must choose 2 or 3 cards from HQ; 0 or 1 is refused, and 3 cards are trashed either way (ruling 3; CR 10.12.3a)", () => {
     let s = twoCounters({

@@ -544,18 +544,17 @@ describe("Program rulings, batch program-1: Baker (CR 6.1.2b, 6.1.2d)", () => {
     return pass(s);
   }
 
-  it.each([
+  for (const [what, server, card] of [
     ["HQ", "hq", "hedge-fund-1"],
     ["R&D", "rd", "enigma-1"],
-  ] as const)(
-    "Baker: trashed by “Knickknack” O’Brian as its run begins, it still lets the Runner pay a stealth credit to approach and breach %s instead of Archives (ruling 1; CR 9.5.4, 9.1.4)",
-    (_name, server, card) => {
+  ] as const) {
+    it(`Baker: trashed by “Knickknack” O’Brian as its run begins, it still lets the Runner pay a stealth credit to approach and breach ${what} instead of Archives (ruling 1; CR 9.5.4, 9.1.4)`, () => {
       let s = bakerTrashedMidRun(true);
       expect(bakerAsked(s)).toBe(true);
       s = redirect(s, server);
       expect(finishRun(s).accessed).toEqual([card]);
-    },
-  );
+    });
+  }
 
   it("control: with no stealth credit, Baker's payment is not possible and the run breaches Archives (CR 1.16.1)", () => {
     let s = bakerTrashedMidRun(false);
@@ -637,13 +636,12 @@ describe("Program rulings, batch program-1: Baker (CR 6.1.2b, 6.1.2d)", () => {
     s.pendingChoice?.chooser === "runner" &&
     s.pendingChoice.sourceId === "manegarm-skunkworks-1";
 
-  it.each([
+  for (const [what, option, delta, reaches] of [
     ["pays 5 credits", /5/, { credits: -5, clicks: 0 }, true],
     ["spends 2 clicks", /click/, { credits: 0, clicks: -2 }, true],
     ["does neither", /end the run/i, { credits: 0, clicks: 0 }, false],
-  ] as const)(
-    "Baker: a run changed to HQ approaches HQ, so Manegarm Skunkworks in its root ends the run unless the Runner pays; here the Runner %s (ruling 3; CR 6.1.2d, 6.9.4g)",
-    (_what, option, delta, reaches) => {
+  ] as const) {
+    it(`Baker: a run changed to HQ approaches HQ, so Manegarm Skunkworks in its root ends the run unless the Runner pays; here the Runner ${what} (ruling 3; CR 6.1.2d, 6.9.4g)`, () => {
       let s = pass(redirect(skunkworksAt("hq"), "hq"));
       expect(skunkworksAsks(s)).toBe(true);
       const { credits, clicks } = pools(s);
@@ -656,8 +654,8 @@ describe("Program rulings, batch program-1: Baker (CR 6.1.2b, 6.1.2d)", () => {
         reaches ? [HQ_RANDOM_CANDIDATE, "manegarm-skunkworks-1"] : [],
       );
       expect(!!s.run).toBe(reaches);
-    },
-  );
+    });
+  }
 
   it("Baker: a run changed to HQ never approaches Archives, so Manegarm Skunkworks in the root of Archives does nothing (ruling 3; CR 6.1.2d, 6.6.6)", () => {
     let s = redirect(skunkworksAt("archives"), "hq");
@@ -1153,9 +1151,8 @@ describe("Program rulings, batch program-1: Cupellation (CR 1.13.2b, 7.2.2)", ()
 
   // --- ruling 6 ---------------------------------------------------------
 
-  it.each(["hedge-fund-1", "pad-campaign-1"])(
-    "Cupellation: %s accessed in Archives can be hosted faceup for 1 credit, and leaves Archives (ruling 6; CR 7.2.2, 9.5.2c)",
-    (card) => {
+  for (const card of ["hedge-fund-1", "pad-campaign-1"] as const) {
+    it(`Cupellation: ${card} accessed in Archives can be hosted faceup for 1 credit, and leaves Archives (ruling 6; CR 7.2.2, 9.5.2c)`, () => {
       let s = breachArchives(["hedge-fund", "pad-campaign"]);
       s = take(s, { type: "access_card", cardId: card });
       // The basic trash ability is not usable there (CR 7.1.5b).
@@ -1164,8 +1161,8 @@ describe("Program rulings, batch program-1: Cupellation (CR 1.13.2b, 7.2.2)", ()
       expect(s.corp.discardPile).toHaveLength(1);
       expect(s.corp.discardPile).not.toContain(card);
       expect(inServer(s, card)).toBe(false);
-    },
-  );
+    });
+  }
 
   it("control: an agenda accessed in Archives cannot be hosted on Cupellation; it is stolen (CR 7.2.3)", () => {
     let s = breachArchives(["hostile-takeover"]);

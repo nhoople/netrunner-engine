@@ -670,12 +670,11 @@ describe("Program rulings, batch program-2: Heliamphora (CR 7.3.2a, 1.2.4)", () 
   const toCorpTakeAction = (s: GameState) =>
     pass(s, (x) => x.timingKey === "corp.takeAction");
 
-  it.each([
+  for (const [what, kept, drawn, inHq, left] of [
     ["1 card in HQ trashes that card", 0, "enigma", 1, 0],
     ["no card in HQ trashes none", 0, "biotic-labor", 0, 0],
-  ] as const)(
-    "Heliamphora: the Corp may purge with fewer than 2 cards in HQ; %s, and Heliamphora is trashed (ruling 2; CR 1.2.4, 10.1.2)",
-    (_what, kept, drawn, inHq, left) => {
+  ] as const) {
+    it(`Heliamphora: the Corp may purge with fewer than 2 cards in HQ; ${what}, and Heliamphora is trashed (ruling 2; CR 1.2.4, 10.1.2)`, () => {
       let s = purge(kept, drawn);
       expect(s.corp.hand).toHaveLength(inHq);
       const discarded = s.corp.discardPile.length;
@@ -687,8 +686,8 @@ describe("Program rulings, batch program-2: Heliamphora (CR 7.3.2a, 1.2.4)", () 
       expect(s.corp.hand).toHaveLength(left);
       expect(s.corp.discardPile).toHaveLength(discarded + inHq);
       expect(s.runner.discardPile).toEqual(["heliamphora-1"]);
-    },
-  );
+    });
+  }
 
   it("control: with 3 cards in HQ, purging trashes exactly 2 of them for Heliamphora", () => {
     let s = purge(2, "enigma");
@@ -1235,12 +1234,11 @@ describe("Program rulings, batch program-2: Living Mural (CR 9.10.1, 3.9.5g, 3.9
     return toInterface(s, `${outer}-1`);
   }
 
-  it.each([
+  for (const [what, host, hostStrength] of [
     ["Curtain Wall, stronger than it", "curtain-wall", 6],
     ["Quandary, weaker than it", "quandary", 0],
-  ] as const)(
-    "Living Mural: hosted on %s, it still has to match the strength of the Neural Katana being encountered, 1 credit for strength 3, before it can break (ruling 2; CR 3.9.5g, 9.3.6c)",
-    (_what, host, hostStrength) => {
+  ] as const) {
+    it(`Living Mural: hosted on ${what}, it still has to match the strength of the Neural Katana being encountered, 1 credit for strength 3, before it can break (ruling 2; CR 3.9.5g, 9.3.6c)`, () => {
       let s = muralAgainst("neural-katana", host);
       expect(iceStrength(s, `${host}-1`)).toBe(hostStrength);
       expect(iceStrength(s, "neural-katana-1")).toBe(3);
@@ -1251,8 +1249,8 @@ describe("Program rulings, batch program-2: Living Mural (CR 9.10.1, 3.9.5g, 3.9
       s = pass(breakWithMural(s, 0), pastIce);
       expect(s.run?.phase).toBe("movement");
       expect(s.runner.hand).toHaveLength(grip);
-    },
-  );
+    });
+  }
 
   it("control: against Rototurret, strength 0, Living Mural on Curtain Wall breaks without paying for strength (CR 3.9.5g)", () => {
     const s = muralAgainst("rototurret", "curtain-wall");

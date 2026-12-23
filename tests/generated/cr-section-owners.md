@@ -36,8 +36,8 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.1 | General | reference |  | 1 | 1 | 1 |
 | 1.2 | Golden Rules | reference |  | 267 | 772 | 199 |
 | 1.3 | Symbols | reference |  | 0 | 1 | 1 |
-| 1.4 | Deck Construction | area 16 |  | 7 | 54 | 8 |
-| 1.5 | Extra Cards | area 16 |  | 38 | 63 | 15 |
+| 1.4 | Deck Construction | area 16 |  | 7 | 55 | 9 |
+| 1.5 | Extra Cards | area 16 |  | 38 | 65 | 16 |
 | 1.6 | Starting the Game | area 16 |  | 60 | 96 | 29 |
 | 1.7 | Ending the Game | area 16 |  | 35 | 76 | 24 |
 | 1.8 | Cards | reference |  | 49 | 61 | 21 |
@@ -56,9 +56,9 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.21 | Card Visibility | area 4 |  | 196 | 580 | 170 |
 | 2.1 | Name | reference |  | 1 | 0 | 0 |
 | 2.2 | Unique Symbol | reference |  | 0 | 0 | 0 |
-| 2.3 | Play Cost, Install Cost, or Rez Cost | reference |  | 0 | 7 | 3 |
+| 2.3 | Play Cost, Install Cost, or Rez Cost | reference |  | 0 | 12 | 5 |
 | 2.4 | Advancement Requirement | reference |  | 0 | 0 | 0 |
-| 2.5 | Agenda Points | reference |  | 1 | 0 | 0 |
+| 2.5 | Agenda Points | reference |  | 1 | 1 | 1 |
 | 2.6 | Trash Cost | reference |  | 1 | 2 | 1 |
 | 2.7 | Strength | reference |  | 0 | 0 | 0 |
 | 2.8 | Memory Cost | reference |  | 0 | 0 | 0 |
@@ -67,32 +67,32 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 2.11 | Minimum Deck Size | area 16 |  | 2 | 3 | 1 |
 | 2.12 | Influence Limit | area 16 |  | 2 | 3 | 1 |
 | 2.13 | Faction Affiliation | reference |  | 0 | 0 | 0 |
-| 2.14 | Influence Cost | area 16 |  | 2 | 12 | 1 |
-| 2.15 | Card Type | reference |  | 0 | 1 | 1 |
-| 2.16 | Subtypes | reference |  | 2 | 14 | 4 |
+| 2.14 | Influence Cost | area 16 |  | 2 | 14 | 3 |
+| 2.15 | Card Type | reference |  | 0 | 4 | 3 |
+| 2.16 | Subtypes | reference |  | 2 | 21 | 7 |
 | 2.17 | Text Box | reference |  | 0 | 0 | 0 |
-| 2.18 | Server Indicator | reference |  | 1 | 3 | 2 |
-| 3.1 | Identities | reference |  | 10 | 12 | 6 |
-| 3.2 | Agendas | reference |  | 2 | 13 | 6 |
+| 2.18 | Server Indicator | reference |  | 1 | 6 | 4 |
+| 3.1 | Identities | reference |  | 10 | 13 | 7 |
+| 3.2 | Agendas | reference |  | 2 | 17 | 8 |
 | 3.3 | Assets | reference |  | 1 | 6 | 2 |
 | 3.4 | Ice | reference |  | 10 | 11 | 8 |
 | 3.5 | Operations | reference | 3.5.1 → area 11 | 19 | 14 | 7 |
-| 3.6 | Upgrades | reference | 3.6.5 → area 5 | 3 | 9 | 4 |
+| 3.6 | Upgrades | reference | 3.6.5 → area 5 | 3 | 13 | 6 |
 | 3.7 | Events | reference |  | 6 | 11 | 5 |
 | 3.8 | Hardware | reference | 3.8.5 → area 6 | 1 | 9 | 3 |
-| 3.9 | Programs | reference | 3.9.3 → area 6; 3.9.5 → area 11 | 60 | 227 | 48 |
+| 3.9 | Programs | reference | 3.9.3 → area 6; 3.9.5 → area 11 | 60 | 241 | 51 |
 | 3.10 | Resources | reference |  | 0 | 0 | 0 |
 | 4.1 | General | reference |  | 64 | 172 | 67 |
 | 4.2 | Deck | area 13 |  | 2 | 15 | 6 |
 | 4.3 | Hand | area 4 | 4.3.6 → area 11 | 0 | 27 | 15 |
-| 4.4 | Discard Pile | area 1 |  | 67 | 136 | 38 |
+| 4.4 | Discard Pile | area 1 |  | 67 | 139 | 41 |
 | 4.5 | Score Area | area 11 |  | 0 | 3 | 2 |
-| 4.6 | Play Area | area 5 | 4.6.2 → area 4; 4.6.3 → area 4; 4.6.4e → area 11; 4.6.5d → area 11; 4.6.8e → area 14; 4.6.9 → area 2 | 90 | 193 | 83 |
+| 4.6 | Play Area | area 5 | 4.6.2 → area 4; 4.6.3 → area 4; 4.6.4e → area 11; 4.6.5d → area 11; 4.6.8e → area 14; 4.6.9 → area 2 | 90 | 215 | 90 |
 | 4.7 | Bank | reference |  | 0 | 0 | 0 |
 | 4.8 | Set Aside | area 13 | 4.8.5 → area 2; 4.8.6 → area 4; 4.8.7 → area 4 | 29 | 16 | 11 |
 | 4.9 | Remove from the Game | area 2 |  | 17 | 45 | 17 |
-| 5.1 | General | area 11 |  | 18 | 7 | 3 |
-| 5.2 | Actions | area 11 |  | 222 | 73 | 35 |
+| 5.1 | General | area 11 |  | 18 | 8 | 4 |
+| 5.2 | Actions | area 11 |  | 222 | 84 | 37 |
 | 5.3 | Draw Phase | area 11 |  | 5 | 8 | 5 |
 | 5.4 | Action Phase | area 11 |  | 16 | 11 | 3 |
 | 5.5 | Discard Phase | area 11 |  | 24 | 116 | 51 |
@@ -137,15 +137,15 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 10.3 | Checkpoints | fidelity |  | 269 | 308 | 74 |
 | 10.4 | Damage | area 9 |  | 48 | 81 | 35 |
 | 10.5 | Tags | area 15 |  | 20 | 5 | 4 |
-| 10.6 | Bad Publicity | area 15 |  | 7 | 13 | 6 |
+| 10.6 | Bad Publicity | area 15 |  | 7 | 15 | 8 |
 | 10.7 | Link | area 15 |  | 0 | 6 | 2 |
 | 10.8 | Traces | area 11 |  | 42 | 128 | 37 |
 | 10.9 | Load and Empty | area 15 |  | 0 | 3 | 2 |
 | 10.10 | Charge | area 15 |  | 8 | 4 | 1 |
 | 10.11 | Mark | area 15 |  | 11 | 8 | 4 |
-| 10.12 | Sabotage | area 15 |  | 30 | 23 | 8 |
-| 10.13 | Dividends | area 15 |  | 11 | 5 | 2 |
-| 10.14 | Bidding | area 11 |  | 15 | 15 | 8 |
+| 10.12 | Sabotage | area 15 |  | 30 | 35 | 9 |
+| 10.13 | Dividends | area 15 |  | 11 | 7 | 3 |
+| 10.14 | Bidding | area 11 |  | 15 | 19 | 9 |
 | 11.1 | Overview | reference |  | 0 | 0 | 0 |
 | 11.2 | Timing Structure of The Corp's Turn | reference |  | 1 | 3 | 3 |
 | 11.3 | Timing Structure of The Runner's Turn | reference |  | 1 | 0 | 0 |

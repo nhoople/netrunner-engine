@@ -488,49 +488,53 @@ describe("Resource rulings, batch resource-1: Eru Ayase-Pessoa and Fransofia War
 describe("Resource rulings, batch resource-1: abilities that can do only part, and a server that ceases to exist (CR 1.2.4, 4.6.8e, 9.9.8)", () => {
   // --- Friend of a Friend -----------------------------------------------
 
-  it.each([
+  for (const [what, tags] of [
     ["with 0 tags the Runner may still use the first ability for 5 credits", 0],
     ["control, with 1 tag the Runner gains 5 credits and removes it", 1],
-  ])("Friend of a Friend: %s (ruling 1; CR 1.2.4)", (_, tags) => {
-    let s = runnerTurn(
-      game({ hq: ["enigma"], grip: ["friend-of-a-friend"] }),
-      10,
-      "friend-of-a-friend-1",
-    );
-    s.runner.tags = tags;
-    s = pass(s, atAction);
-    const { clicks, credits } = s.runner;
-    s = settled(use(s, "friend-of-a-friend-1", "fof-untag"));
-    expect(s.runner.clicks).toBe(clicks - 1);
-    expect(s.runner.credits).toBe(credits + 5);
-    expect(s.runner.tags).toBe(0);
-    expect(zone(s, "friend-of-a-friend-1")).toBe("runner:heap");
-  });
+  ] as const) {
+    it(`Friend of a Friend: ${what} (ruling 1; CR 1.2.4)`, () => {
+      let s = runnerTurn(
+        game({ hq: ["enigma"], grip: ["friend-of-a-friend"] }),
+        10,
+        "friend-of-a-friend-1",
+      );
+      s.runner.tags = tags;
+      s = pass(s, atAction);
+      const { clicks, credits } = s.runner;
+      s = settled(use(s, "friend-of-a-friend-1", "fof-untag"));
+      expect(s.runner.clicks).toBe(clicks - 1);
+      expect(s.runner.credits).toBe(credits + 5);
+      expect(s.runner.tags).toBe(0);
+      expect(zone(s, "friend-of-a-friend-1")).toBe("runner:heap");
+    });
+  }
 
   // --- Hannah "Wheels" Pilintra -----------------------------------------
 
   const HANNAH = "hannah-wheels-pilintra-1";
 
-  it.each([
+  for (const [what, tags] of [
     [
       "with 0 tags and 2 clicks the Runner may still use the second ability and has 3 clicks after it",
       0,
     ],
     ["control, with 1 tag the second ability removes it as well", 1],
-  ])('Hannah "Wheels" Pilintra: %s (ruling 1; CR 1.2.4)', (_, tags) => {
-    let s = runnerTurn(
-      game({ hq: ["enigma"], grip: ["hannah-wheels-pilintra"] }),
-      10,
-      HANNAH,
-    );
-    s.runner.tags = tags;
-    s = settled(act(s, { type: "basic_gain_credit" }));
-    expect(s.runner.clicks).toBe(2);
-    s = settled(use(s, HANNAH, "wheels-remove-tag"));
-    expect(s.runner.clicks).toBe(3);
-    expect(s.runner.tags).toBe(0);
-    expect(zone(s, HANNAH)).toBe("runner:heap");
-  });
+  ] as const) {
+    it(`Hannah "Wheels" Pilintra: ${what} (ruling 1; CR 1.2.4)`, () => {
+      let s = runnerTurn(
+        game({ hq: ["enigma"], grip: ["hannah-wheels-pilintra"] }),
+        10,
+        HANNAH,
+      );
+      s.runner.tags = tags;
+      s = settled(act(s, { type: "basic_gain_credit" }));
+      expect(s.runner.clicks).toBe(2);
+      s = settled(use(s, HANNAH, "wheels-remove-tag"));
+      expect(s.runner.clicks).toBe(3);
+      expect(s.runner.tags).toBe(0);
+      expect(zone(s, HANNAH)).toBe("runner:heap");
+    });
+  }
 
   /** Hannah's run on the remote with Spin Doctor in its root, behind Ice Wall or no ice. */
   function hannahRuns(iceWall: boolean): GameState {
@@ -756,15 +760,14 @@ describe("Juli Moreira Lee (CR 5.2.1, 5.2.2c, 9.3.2b, 1.12.6)", () => {
     expect(juli(state)).toEqual({ counters: 4, clicks: 1 });
   });
 
-  it.each(["smartware-distributor", "telework-contract"])(
-    "Juli Moreira Lee: control, the click ability of %s is an action, so 1 counter is removed and 1 click gained (ruling 3; CR 5.2.1)",
-    (card) => {
+  for (const card of ["smartware-distributor", "telework-contract"] as const) {
+    it(`Juli Moreira Lee: control, the click ability of ${card} is an action, so 1 counter is removed and 1 click gained (ruling 3; CR 5.2.1)`, () => {
       let s = juliReady(card);
       expect(juli(s)).toEqual({ counters: 4, clicks: 2 });
       s = settled(use(s, `${card}-1`));
       expect(juli(s)).toEqual({ counters: 3, clicks: 2 });
-    },
-  );
+    });
+  }
 
   it.skip("Juli Moreira Lee: control, Red Team's click ability is an action, so 1 counter is removed and 1 click gained (ruling 3; filed, area 11, CR 5.2.1, 5.2.2c: an action whose effect is a run never triggers her)", () => {
     let s = juliReady("red-team");

@@ -245,7 +245,7 @@ describe("A Teia: IP Recovery, remote limit (CR 4.6.8f, 10.3.1e, 9.2.9)", () => 
     return s;
   }
 
-  it("A Teia: control, Extract, which trashes a card the Corp chooses, cannot trash the rezzed Architect but can trash PAD Campaign (ruling 1, CR 1.2.2)", () => {
+  it("A Teia: control, Extract, which trashes a card the Corp chooses, cannot trash the rezzed Architect but can trash PAD Campaign (ruling 1; CR 1.2.2)", () => {
     let s = extract();
     if (optionIds(s).includes("trash:architect-1")) {
       s = pick(s, "trash:architect-1");
@@ -329,7 +329,7 @@ describe("A Teia: IP Recovery, remote limit (CR 4.6.8f, 10.3.1e, 9.2.9)", () => 
     return next;
   }
 
-  it("A Teia: with Mitosis its extra install comes right after the first card, and using it leaves no room for the second (ruling 3, CR 8.5.5, 9.11.4b, 9.6.5a)", () => {
+  it("A Teia: with Mitosis its extra install comes right after the first card, and using it leaves no room for the second (ruling 3; CR 8.5.5, 9.11.4b, 9.6.5a)", () => {
     let s = firstMitosisCard();
     expect(remotes(s)).toHaveLength(1);
     expect(chooserCard(s)).toBe("a-teia-ip-recovery-1");
@@ -347,7 +347,7 @@ describe("A Teia: IP Recovery, remote limit (CR 4.6.8f, 10.3.1e, 9.2.9)", () => 
     expect(s.cards["nico-campaign-1"]!.advancementCounters ?? 0).toBe(0);
   });
 
-  it("A Teia: control, declining it lets Mitosis make the second remote, and it is not offered again after that card (ruling 3, CR 8.5.5, 9.11.4b, 9.6.5a)", () => {
+  it("A Teia: control, declining it lets Mitosis make the second remote, and it is not offered again after that card (ruling 3; CR 8.5.5, 9.11.4b, 9.6.5a)", () => {
     let s = pick(firstMitosisCard(), NONE);
     s = pick(s, "nico-campaign-1");
     if (s.pendingChoice) s = pick(s, "install-dest:__new_remote__");
@@ -396,7 +396,7 @@ describe("A Teia: IP Recovery, remote limit (CR 4.6.8f, 10.3.1e, 9.2.9)", () => 
     return { s, server, corpBefore };
   }
 
-  it("A Teia: ice that Tatu-Bola swaps in on a remote is installed there, so the Corp may install a card in the other remote for free (ruling 4, CR 8.8.4b)", () => {
+  it("A Teia: ice that Tatu-Bola swaps in on a remote is installed there, so the Corp may install a card in the other remote for free (ruling 4; CR 8.8.4b)", () => {
     const { s: swapped, server, corpBefore } = swapTatuBola("remote");
     let s = swapped;
     expect(chooserCard(s)).toBe("a-teia-ip-recovery-1");
@@ -411,7 +411,7 @@ describe("A Teia: IP Recovery, remote limit (CR 4.6.8f, 10.3.1e, 9.2.9)", () => 
     expect(s.corp.credits).toBe(corpBefore + 4);
   });
 
-  it("A Teia: control, the same swap on HQ does not trigger it (ruling 4, CR 8.8.4b)", () => {
+  it("A Teia: control, the same swap on HQ does not trigger it (ruling 4; CR 8.8.4b)", () => {
     const { s, corpBefore } = swapTatuBola("hq");
     expect(s.pendingChoice).toBeNull();
     expect(s.corp.credits).toBe(corpBefore + 4);
@@ -518,7 +518,7 @@ describe("Arissana Rocha Nahu: Street Artist (CR 1.13.1a, 1.13.6c, 9.2.7a, 6.9.2
     return startRun(s, "hq", "approach_ice", 0);
   }
 
-  it("Arissana Rocha Nahu: when the Runner and then the Corp pass on approach, the unrezzed ice is passed, and her ability is next usable after it (ruling 2, CR 9.2.7a, 6.9.2c, 6.9.4a, 6.9.4b)", () => {
+  it("Arissana Rocha Nahu: when the Runner and then the Corp pass on approach, the unrezzed ice is passed, and her ability is next usable after it (ruling 2; CR 9.2.7a, 6.9.2c, 6.9.4a, 6.9.4b)", () => {
     let s = approaching();
     // Before passing priority she may use it.
     expect(paidAbility(s, `${ARISSANA}-1`)).toBeDefined();
@@ -531,7 +531,7 @@ describe("Arissana Rocha Nahu: Street Artist (CR 1.13.1a, 1.13.6c, 9.2.7a, 6.9.2
     expect(s.cards["corroder-1"]!.zone).toBe("runner:installed");
   });
 
-  it("Arissana Rocha Nahu: control, after the Corp acts in that window the Runner has priority again while still approaching the ice (ruling 2, CR 9.2.7a, 6.9.2b)", () => {
+  it("Arissana Rocha Nahu: control, after the Corp acts in that window the Runner has priority again while still approaching the ice (ruling 2; CR 9.2.7a, 6.9.2b)", () => {
     let s = pass(approaching());
     s = must(s, { type: "rez_asset", cardId: "pad-campaign-1" });
     // The Corp may keep acting until it passes (CR 9.2.7f).
@@ -640,7 +640,7 @@ describe("AU Co.: The Gold Standard in Clones (CR 10.4.1, 9.2.8d, 9.6.5d, 1.15.2
     return s;
   }
 
-  it("AU Co.: counters from Reaper Function and Cohort Guidance Program, resolved first as the turn begins, pay for its look the same turn (ruling 2, CR 9.2.8d, 1.16.11a, 9.1.2a)", () => {
+  it("AU Co.: counters from Reaper Function and Cohort Guidance Program, resolved first as the turn begins, pay for its look the same turn (ruling 2; CR 9.2.8d, 1.16.11a, 9.1.2a)", () => {
     let s = reaperThenCohort(threeAtTurnBegin());
     s = pick(s, "look");
     expect(counters(s)).toBe(0);
@@ -651,7 +651,7 @@ describe("AU Co.: The Gold Standard in Clones (CR 10.4.1, 9.2.8d, 9.6.5d, 1.15.2
     expect(s.cards["tithe-1"]!.zone).toBe("corp:hq");
   });
 
-  it("AU Co.: control, resolved first with 0 counters it is not offered again once the 2 counters arrive (ruling 2, CR 9.2.8d)", () => {
+  it("AU Co.: control, resolved first with 0 counters it is not offered again once the 2 counters arrive (ruling 2; CR 9.2.8d)", () => {
     let s = pickLabel(threeAtTurnBegin(), /AU Co/);
     if (chooserCard(s) === `${AU}-1` && optionIds(s).includes("decline")) {
       s = pick(s, "decline");
@@ -687,7 +687,7 @@ describe("AU Co.: The Gold Standard in Clones (CR 10.4.1, 9.2.8d, 9.6.5d, 1.15.2
     return pick(s, `${defId}-1`);
   }
 
-  it("AU Co.: the looked-at card goes to Archives facedown, the other two to HQ, and the Runner does not see which cards they are (ruling 3, CR 1.15.2a)", () => {
+  it("AU Co.: the looked-at card goes to Archives facedown, the other two to HQ, and the Runner does not see which cards they are (ruling 3; CR 1.15.2a)", () => {
     for (const trashed of TOP3) {
       const s = lookAndTrash(trashed);
       expect(s.cards[`${trashed}-1`]!.zone).toBe("corp:archives");
@@ -781,7 +781,7 @@ describe("BANGUN: When Disaster Strikes (CR 7.2.1, 9.2.2d, 9.2.8b, 7.1.7, 9.2.8f
     return act(s, { type: "access_card", cardId: "offworld-office-1" });
   }
 
-  it("BANGUN: the 2 meat damage and the tag come together, so Sebastião has no connection left to install (ruling 2, CR 9.11.3, 9.6.5a, 10.3.5)", () => {
+  it("BANGUN: the 2 meat damage and the tag come together, so Sebastião has no connection left to install (ruling 2; CR 9.11.3, 9.6.5a, 10.3.5)", () => {
     const s = sebastiao(1, true);
     expect(s.runner.tags).toBe(1);
     expect(s.runner.hand).toEqual([]);
@@ -790,7 +790,7 @@ describe("BANGUN: When Disaster Strikes (CR 7.2.1, 9.2.2d, 9.2.8b, 7.1.7, 9.2.8f
     expect(optionIds(s).filter((id) => id !== "decline")).toEqual([]);
   });
 
-  it("BANGUN: control, with 3 connections Sebastião may install the one the damage left, for 2 less (ruling 2, CR 9.11.3, 9.6.5a, 10.3.5)", () => {
+  it("BANGUN: control, with 3 connections Sebastião may install the one the damage left, for 2 less (ruling 2; CR 9.11.3, 9.6.5a, 10.3.5)", () => {
     let s = sebastiao(3, false);
     expect(s.runner.tags).toBe(1);
     expect(s.runner.discardPile).toHaveLength(2);
@@ -821,7 +821,7 @@ describe("BANGUN: When Disaster Strikes (CR 7.2.1, 9.2.2d, 9.2.8b, 7.1.7, 9.2.8f
     return s;
   }
 
-  it("BANGUN: a faceup agenda is not an unrezzed card, so Hermes cannot return it to HQ, only the unrezzed PAD Campaign (ruling 3, CR 8.1.1, 3.2.3a)", () => {
+  it("BANGUN: a faceup agenda is not an unrezzed card, so Hermes cannot return it to HQ, only the unrezzed PAD Campaign (ruling 3; CR 8.1.1, 3.2.3a)", () => {
     let s = hermesAfterSteal(true);
     expect(optionIds(s).some((id) => id.includes("offworld"))).toBe(false);
     s = pick(s, "pad-campaign-1");
@@ -829,7 +829,7 @@ describe("BANGUN: When Disaster Strikes (CR 7.2.1, 9.2.2d, 9.2.8b, 7.1.7, 9.2.8f
     expect(s.cards["offworld-office-1"]!.zone).toMatch(/^server:/);
   });
 
-  it("BANGUN: control, the same agenda facedown is unrezzed and Hermes may return it to HQ (ruling 3, CR 8.1.1, 3.2.3a)", () => {
+  it("BANGUN: control, the same agenda facedown is unrezzed and Hermes may return it to HQ (ruling 3; CR 8.1.1, 3.2.3a)", () => {
     const s = pick(hermesAfterSteal(false), "offworld-office-1");
     expect(s.cards["offworld-office-1"]!.zone).toBe("corp:hq");
   });
@@ -844,7 +844,7 @@ describe("BANGUN: When Disaster Strikes (CR 7.2.1, 9.2.2d, 9.2.8b, 7.1.7, 9.2.8f
     return pick(play(s, "mitosis-1"), "offworld-office-1");
   }
 
-  it("BANGUN: Mitosis may install an agenda faceup with its 2 advancement counters, and accessing it does 2 meat damage and gives 1 tag (ruling 4, CR 1.2.1, 8.5.2)", () => {
+  it("BANGUN: Mitosis may install an agenda faceup with its 2 advancement counters, and accessing it does 2 meat damage and gives 1 tag (ruling 4; CR 1.2.1, 8.5.2)", () => {
     let s = pick(mitosisOffworld(BANGUN), ":faceup");
     s = pick(s, "choose-cards-done");
     expect(s.cards["offworld-office-1"]!.advancementCounters).toBe(2);
@@ -856,7 +856,7 @@ describe("BANGUN: When Disaster Strikes (CR 7.2.1, 9.2.2d, 9.2.8b, 7.1.7, 9.2.8f
     expect(s.runner.tags).toBe(1);
   });
 
-  it("BANGUN: control, with another identity Mitosis installs the agenda facedown and the Runner cannot see it (ruling 4, CR 1.2.1, 8.5.2)", () => {
+  it("BANGUN: control, with another identity Mitosis installs the agenda facedown and the Runner cannot see it (ruling 4; CR 1.2.1, 8.5.2)", () => {
     let s = mitosisOffworld(PLAIN_CORP);
     expect(optionIds(s).some((id) => id.includes("faceup"))).toBe(false);
     if (optionIds(s).some((id) => id.startsWith("install-dest:"))) {
@@ -1048,7 +1048,7 @@ describe("Barry “Baz” Wong: Tri-Maf Veteran (CR 1.16.10b, 1.16.10c, 9.6.5b, 
     expect(boomerangBreaks(s)).toBe(false);
   });
 
-  it("Barry “Baz” Wong: control, the Boomerang he installs in that window breaks Stavka's subroutines when Hafrún does not choose it (ruling 2, CR 9.1.2a)", () => {
+  it("Barry “Baz” Wong: control, the Boomerang he installs in that window breaks Stavka's subroutines when Hafrún does not choose it (ruling 2; CR 9.1.2a)", () => {
     let s = stavkaRezzed();
     for (let i = 0; i < 12 && s.pendingChoice; i++) {
       const ids = optionIds(s);
@@ -1065,7 +1065,7 @@ describe("Barry “Baz” Wong: Tri-Maf Veteran (CR 1.16.10b, 1.16.10c, 9.6.5b, 
     expect(boomerangBreaks(s)).toBe(true);
   });
 
-  it("Barry “Baz” Wong: control, when he declines each time Hafrún cannot choose the Boomerang in the grip, and it cannot be installed later (ruling 2, CR 9.2.8a, 9.6.11)", () => {
+  it("Barry “Baz” Wong: control, when he declines each time Hafrún cannot choose the Boomerang in the grip, and it cannot be installed later (ruling 2; CR 9.2.8a, 9.6.11)", () => {
     let s = stavkaRezzed();
     let offers = 0;
     for (let i = 0; i < 12 && s.pendingChoice; i++) {
@@ -1118,7 +1118,7 @@ describe("Barry “Baz” Wong: Tri-Maf Veteran (CR 1.16.10b, 1.16.10c, 9.6.5b, 
     return s;
   }
 
-  it("Barry “Baz” Wong: Fransofia Ward installed as Ice Wall is rezzed can bypass it in the same run, the Corp having 15 credits left (ruling 3, CR 6.9.2b, 6.9.2c, 6.9.3a, 9.6.5a)", () => {
+  it("Barry “Baz” Wong: Fransofia Ward installed as Ice Wall is rezzed can bypass it in the same run, the Corp having 15 credits left (ruling 3; CR 6.9.2b, 6.9.2c, 6.9.3a, 9.6.5a)", () => {
     let s = fransofia(16);
     s = must(s, paidAbility(s, "fransofia-ward-1")!);
     expect(s.cards["fransofia-ward-1"]!.zone).toBe("runner:heap");
@@ -1127,7 +1127,7 @@ describe("Barry “Baz” Wong: Tri-Maf Veteran (CR 1.16.10b, 1.16.10c, 9.6.5b, 
     expect(s.run?.phase).toBe("success");
   });
 
-  it("Barry “Baz” Wong: control, with 14 credits left after the rez there is no bypass and Ice Wall ends the run (ruling 3, CR 6.9.2b, 6.9.2c, 6.9.3a, 9.6.5a)", () => {
+  it("Barry “Baz” Wong: control, with 14 credits left after the rez there is no bypass and Ice Wall ends the run (ruling 3; CR 6.9.2b, 6.9.2c, 6.9.3a, 9.6.5a)", () => {
     let s = fransofia(15);
     expect(paidAbility(s, "fransofia-ward-1")).toBeUndefined();
     s = drive(s, (x) => !x.run || x.run.phase === "success");

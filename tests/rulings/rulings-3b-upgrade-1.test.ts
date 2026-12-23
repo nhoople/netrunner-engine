@@ -1378,14 +1378,14 @@ describe("Jinja City Grid to Manegarm Skunkworks rulings (CR 1.12.1, 5.6.1, 9.12
     expect(trashIt(gridAndPad(true), "pad-campaign-1").runner.credits).toBe(4);
   });
 
-  it.skip("control: Mahkota Langit Grid trashed while rezzed keeps its increase for the rest of the run, so PAD Campaign costs 6 (filed, area 10, CR 9.12.5a: PAD Campaign costs 4 once the grid is trashed)", () => {
+  it.skip("Mahkota Langit Grid: control, trashed while rezzed, it keeps its increase for the rest of the run, so PAD Campaign costs 6 (ruling 2; filed, area 10, CR 9.12.5a: PAD Campaign costs 4 once the grid is trashed)", () => {
     let s = trashIt(gridAndPad(true), grid);
     expect(s.runner.credits).toBe(8);
     s = trashIt(s, "pad-campaign-1");
     expect(s.runner.credits).toBe(2);
   });
 
-  it.skip("control: an unrezzed Mahkota Langit Grid still in the root does not raise PAD Campaign's trash cost (filed, area 10, CR 1.8.3a: PAD Campaign costs 6)", () => {
+  it.skip("Mahkota Langit Grid: control, unrezzed and still in the root, it does not raise PAD Campaign's trash cost (ruling 2; filed, area 10, CR 1.8.3a: PAD Campaign costs 6)", () => {
     expect(trashIt(gridAndPad(false), "pad-campaign-1").runner.credits).toBe(6);
   });
 

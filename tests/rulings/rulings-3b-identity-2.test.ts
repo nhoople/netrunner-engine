@@ -317,7 +317,7 @@ describe("Hiram “0mission” Svensson: what is a look, and whose trash it is (
     expect(s.corp.deck).toEqual(before.corp.deck);
   });
 
-  it("Hiram “0mission” Svensson: control, Satellite Uplink does expose, so the Corp may rez Zaibatsu Loyalty and pay 1 to prevent it (ruling 1, CR 1.21.4)", () => {
+  it("Hiram “0mission” Svensson: control, Satellite Uplink does expose, so the Corp may rez Zaibatsu Loyalty and pay 1 to prevent it (ruling 1; CR 1.21.4)", () => {
     let s = play(zaibatsu(["satellite-uplink"]), "satellite-uplink-1");
     s = pick(s, "zaibatsu-loyalty-1");
     expect(s.pendingChoice?.chooser).toBe("corp");
@@ -355,7 +355,7 @@ describe("Hiram “0mission” Svensson: what is a look, and whose trash it is (
     expect(looks(toRunnerAction(s))).toEqual(before);
   });
 
-  it("Hiram “0mission” Svensson: control, paying Boomerang's trash cost is the Runner trashing hardware, and gives a look (ruling 2, CR 1.14.5a)", () => {
+  it("Hiram “0mission” Svensson: control, paying Boomerang's trash cost is the Runner trashing hardware, and gives a look (ruling 2; CR 1.14.5a)", () => {
     let s = hiram(["boomerang"], ["ice-wall"], (x) =>
       corpInstall(x, "ice-wall-1", { ice: "hq" }),
     );
@@ -370,7 +370,7 @@ describe("Hiram “0mission” Svensson: what is a look, and whose trash it is (
     expect(looks(s).at(-1)).toEqual([title(s, s.corp.deck[0]!)]);
   });
 
-  it("Hiram “0mission” Svensson: a second Desperado sends the first to the heap by the game's rules, so the Runner looks once, for the install (ruling 9, CR 10.1.1, 10.3.1d)", () => {
+  it("Hiram “0mission” Svensson: a second Desperado sends the first to the heap by the game's rules, so the Runner looks once, for the install (ruling 9; CR 10.1.1, 10.3.1d)", () => {
     let s = hiram(["desperado", "desperado"]);
     s = toRunnerAction(runnerInstall(s, "desperado-1"));
     expect(looks(s)).toHaveLength(1);
@@ -1115,7 +1115,7 @@ describe("Méliès U: Only the Brightest (CR 2.18.1, 1.5.2b, 3.1.1a, 6.1.2d, 6.7
     expect(creditsAtRunnerTurnEnd(game("hq"))).toBe(1);
   });
 
-  it("Méliès U: the Corp may set any of the 3 copies each turn, and the Runner's view does not show which, nor whether it changed (ruling 4, CR 1.5.2b)", () => {
+  it("Méliès U: the Corp may set any of the 3 copies each turn, and the Runner's view does not show which, nor whether it changed (ruling 4; CR 1.5.2b)", () => {
     const seen = (s: GameState) => seenBy(s, "runner");
     expect(new Set(CENTRALS.map((face) => seen(game(face)))).size).toBe(1);
     // The next turn it is set again, to the same copy or to another.
