@@ -134,7 +134,7 @@
       "position": "The Runner's turn, with 4 clicks and 2 credits in the credit pool. Installed: Baker (not yet used this turn) and Ghost Runner (a stealth resource) holding 3 credits. The Corp has 5 credits. Archives is protected by one unrezzed Ice Wall and nothing else; HQ and R&D have no ice and no cards in their roots. HQ holds 1 card, a Hedge Fund.",
       "steps": [
         {
-          "label": "approach",
+          "label": "approach server",
           "do": "The Runner spends 1 click on Baker's ability and runs Archives. The Runner approaches Ice Wall; the Corp does not rez it. The Runner passes Ice Wall, does not jack out, and both players pass the paid ability windows. The game reaches the point where the Runner would approach Archives (CR 6.9.4g). The move in question: the Runner pays Baker's 1 credit, taking it from Ghost Runner, to change the attacked server."
         },
         {
@@ -144,7 +144,7 @@
       ],
       "expect": [
         {
-          "at": "approach",
+          "at": "approach server",
           "observe": "legal(approach)",
           "equals": true,
           "why": "CR 6.9.2c sends the run from an unrezzed approached ice to the Movement Phase, and CR 6.9.4a says \"If the Runner's position corresponds to a piece of ice, the Runner passes that ice\", with no requirement that it be rezzed, and that with no position further in, \"conditions related to passing all of the ice protecting a server are also met\". The Runner then reaches CR 6.9.4g and would approach Archives, which is the moment Baker names: \"When you would approach Archives (after passing all ice), you may pay 1[credit] to instead change the attacked server to HQ or R&D\". The cost must come from a stealth card (Baker's last sentence); Ghost Runner is a stealth card with 3 credits that its text allows to be used during a run."

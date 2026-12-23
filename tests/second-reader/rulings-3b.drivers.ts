@@ -110,8 +110,8 @@ const bakerUnrezzedIce: Driver = (r) => {
     x.pendingChoice?.sourceId === "baker-1" && hasOption(x, "HQ");
   const last = s;
   s = drive(s, runOver);
-  r.snap("approach", s);
-  r.fact("legal(approach)", asked(s), "approach");
+  r.snap("approach server", s);
+  r.fact("legal(approach)", asked(s), "approach server");
   if (asked(s)) {
     const hq = s.pendingChoice!.options.find((o) => o.label.includes("HQ"))!;
     s = raw(s, { type: "choose_option", optionId: hq.id });

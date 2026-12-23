@@ -1728,7 +1728,7 @@
     "case": "baker-unrezzed-ice",
     "observations": [
       {
-        "key": "approach::legal(approach)",
+        "key": "approach server::legal(approach)",
         "expected": true,
         "engine": false
       },
