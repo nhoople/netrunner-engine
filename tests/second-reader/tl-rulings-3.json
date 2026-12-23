@@ -1,0 +1,281 @@
+{
+  "batch": "tl-rulings-3",
+  "reader": { "model": "claude-fable-5-2" },
+  "sources": { "cr": "v26.03", "cards": "v1.148.10" },
+  "cases": [
+    {
+      "id": "tlr3-lean-and-mean-1a",
+      "confidence": "inferred",
+      "rules": ["9.11.5", "9.3.2c", "9.3.5", "9.3.7a", "9.4.1", "9.4.2", "9.4.4", "8.6.5", "6.8.5", "9.10.1"],
+      "cards": ["Lean and Mean", "Marjanah", "Self-modifying Code", "Datasucker", "Cloak", "Wall of Static"],
+      "position": "Runner's turn. The Runner has exactly 4 programs installed: Marjanah (printed strength 1, no strength bought), Self-modifying Code, Datasucker (no virus counters) and Cloak. Those cost 5 MU together, so the position gives the Runner a memory limit of at least 5 and no program is trashed for memory. The Runner has at least 2 credits for Self-modifying Code after paying for Lean and Mean. HQ is protected by one piece of ice, Wall of Static (strength 3, one subroutine), unrezzed. The Runner plays Lean and Mean and runs HQ.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Corp rezzes Wall of Static as it is approached and the Runner encounters it. Nobody has changed any strength yet."
+        },
+        {
+          "label": "smc",
+          "do": "During the encounter the Runner uses Self-modifying Code (2 credits, trashing it). The search finds no program, so nothing is installed. The Runner now has 3 programs installed."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "strength(Marjanah)",
+          "equals": 1,
+          "why": "Lean and Mean: 'If you have 3 or fewer programs installed, all icebreakers have +2 strength during this run.' The Runner has 4 programs, so the static condition is not met (CR 9.4.2) and Marjanah keeps its printed strength of 1."
+        },
+        {
+          "at": "smc",
+          "observe": "strength(Marjanah)",
+          "equals": 3,
+          "why": "The sentence after 'Make a run.' is not an instruction of the play ability: CR 9.11.5 calls it a linked ability that applies during the run. It holds a declaration ('have +2 strength', CR 9.3.5) and a static condition ('If you have 3 or fewer programs installed', CR 9.3.2c), so it is a static ability (CR 9.3.7a) that applies continuously (CR 9.4.1) and only while its condition is met (CR 9.4.2). Lean and Mean stays active in the play area for the whole run (CR 8.6.5). A static ability has no duration and makes no lingering effect (CR 9.4.4), so nothing is fixed when the run begins. Once Self-modifying Code is trashed the Runner has 3 programs, the condition is met, and Marjanah has 1 + 2 = 3. Rejected reading: the Lean and Mean ruling (ANCUR UFAQ, Michael Boggs, dated 2024-02-02 on netrunnerdb.com), which says the card 'checks the number of programs installed as the run is initiated' and so gives 1 here. That treats the sentence as an instruction making a lingering effect (CR 9.10.1); it is older than CR v26.03 and CR 9.11.5 and 9.4.2 say otherwise."
+        }
+      ]
+    },
+    {
+      "id": "tlr3-lean-and-mean-1b",
+      "confidence": "inferred",
+      "rules": ["9.11.5", "9.3.2c", "9.3.5", "9.3.7a", "9.4.1", "9.4.2", "9.4.4", "8.6.5", "6.8.5", "9.10.1"],
+      "cards": ["Lean and Mean", "Marjanah", "Self-modifying Code", "Datasucker", "Cloak", "Clone Chip", "Wall of Static"],
+      "position": "Runner's turn. The Runner has exactly 3 programs installed: Marjanah (printed strength 1, no strength bought), Datasucker (no virus counters) and Cloak, and has Clone Chip installed. Self-modifying Code (install cost 0, 2 MU) is in the heap. The position gives the Runner a memory limit of at least 5, so installing Self-modifying Code trashes no program for memory. HQ is protected by one piece of ice, Wall of Static (strength 3, one subroutine), unrezzed. The Runner plays Lean and Mean and runs HQ.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Corp rezzes Wall of Static as it is approached and the Runner encounters it. Nobody has changed any strength yet."
+        },
+        {
+          "label": "chip",
+          "do": "During the encounter the Runner uses Clone Chip (trashing it) to install Self-modifying Code from the heap, trashing no other program. The Runner now has 4 programs installed."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "strength(Marjanah)",
+          "equals": 3,
+          "why": "Lean and Mean: 'If you have 3 or fewer programs installed, all icebreakers have +2 strength during this run.' The Runner has 3 programs, the static condition is met (CR 9.4.2), and Marjanah has 1 + 2 = 3."
+        },
+        {
+          "at": "chip",
+          "observe": "strength(Marjanah)",
+          "equals": 1,
+          "why": "The sentence is a linked static ability that applies during the run (CR 9.11.5, 9.3.7a), not an instruction. Its constrained part applies 'only if that condition is met' (CR 9.4.2), continuously (CR 9.4.1), and it has no duration and cannot make a lingering effect (CR 9.4.4). With Self-modifying Code installed the Runner has 4 programs, the condition is no longer met, and Marjanah is back to its printed 1. Rejected reading: the Lean and Mean ruling (ANCUR UFAQ, Michael Boggs, dated 2024-02-02 on netrunnerdb.com), which answers this very question 'No. Lean and Mean checks the number of programs installed as the run is initiated', so icebreakers would keep +2 and Marjanah would be 3. It is older than CR v26.03, and CR 9.11.5 with 9.4.2 and 9.4.4 does not let the bonus be fixed at the start of the run."
+        }
+      ]
+    },
+    {
+      "id": "tlr3-formicary-1",
+      "confidence": "inferred",
+      "rules": [
+        "6.9.4g",
+        "6.6.6",
+        "6.4.2",
+        "6.5.2",
+        "6.7.3",
+        "6.8.2b",
+        "6.8.2c",
+        "6.2.8a",
+        "9.2.2b",
+        "9.2.4c",
+        "9.2.8a",
+        "9.2.8b",
+        "9.2.8d",
+        "9.2.8e",
+        "9.2.8f",
+        "9.6.4a",
+        "9.6.10",
+        "9.6.11",
+        "9.1.8c"
+      ],
+      "cards": ["Formicary", "Mti Mwekundu: Life Improved", "Ice Wall"],
+      "position": "Runner's turn. The Corp's identity is Mti Mwekundu: Life Improved, not yet used this turn. Formicary (rez cost 2) is installed unrezzed protecting R&D. HQ has no ice. Ice Wall is in HQ (the Corp's hand). The Corp has 10 credits. The Runner runs HQ.",
+      "steps": [
+        {
+          "label": "approach",
+          "do": "With no ice to approach, the Runner approaches the server HQ (step 6.9.4g). The abilities of Mti Mwekundu and Formicary both meet their trigger conditions and are pending in the same reaction window."
+        },
+        {
+          "label": "mti",
+          "do": "The Runner passes priority. The Corp uses Mti Mwekundu first and installs Ice Wall from HQ in the innermost position protecting HQ, ignoring all costs. The Runner moves to Ice Wall and approaches it. This is the first ice approached this run, so there is no jack out. The ability has fully resolved."
+        },
+        {
+          "label": "formicary",
+          "do": "Right after that, with the Corp's priority in the same reaction window, the Corp uses Formicary's ability: rez Formicary, move it to the innermost position protecting HQ, and the Runner moves to it and encounters it."
+        },
+        {
+          "label": "again",
+          "do": "Another line of play from `mti`: the Corp does not use Formicary in that window and does not rez Ice Wall. The Runner passes the unrezzed Ice Wall, does not jack out, and approaches the server HQ once more. The Corp uses Formicary's ability in the reaction window that follows."
+        }
+      ],
+      "expect": [
+        {
+          "at": "formicary",
+          "observe": "legal(formicary)",
+          "equals": true,
+          "why": "Both abilities became pending in one reaction window, and that set is fixed (CR 9.2.8a). The Corp 'may trigger their pending abilities in any order until they decide to pass' (CR 9.2.8d) and gets priority again after resolving one (CR 9.2.4c). A pending instance is lost only if its ability becomes inactive (CR 9.6.10; Formicary is still installed and its rez-timing ability is active while unrezzed, CR 9.1.8c) or its window closes (CR 9.6.11). CR 9.2.8f closes a reaction window early only when it 'opens due to a timing structure beginning' and that structure ends. This window opened at step 6.9.4g, the last substantive step of the Movement Phase, not at the beginning of a phase (CR 9.2.2b). The CR says approaching ice and encountering ice are subject to 9.2.8f (CR 6.4.2, 6.5.2) and says no such thing of approaching the server (CR 6.6.6); the example under CR 6.8.2c puts 'the reaction window following step 6.9.4g, while Formicary's ability is still pending' among the windows that are 'completed normally', not those of 6.8.2b that close under 9.2.8f. So Mti moving the Runner to the Approach Ice Phase (CR 6.2.8a) does not close the window, Formicary is still pending, and the Corp may use it. Rejected reading: the Formicary ruling (ANCUR UFAQ 24, Michael Boggs, dated 2023-09-14 on netrunnerdb.com): 'once either ability from Formicary or Mti Mwekundu resolves, the Runner is no longer approaching the server and the other ability cannot be triggered.' It is older than CR v26.03, and no rule in the pinned CR ends a pending instance because its trigger condition has stopped being true."
+        },
+        {
+          "at": "again",
+          "observe": "legal(again)",
+          "equals": true,
+          "why": "Passing with an optional ability still pending only loses that instance (CR 9.2.8e). After the Runner passes Ice Wall there is no position further in, so step 6.9.4g happens again: 'The Runner approaches the attacked server. Conditions related to the Runner approaching a server are met.' Formicary's 'Whenever the Runner approaches a server' is met again and a new instance becomes pending (CR 9.6.4a). The Formicary ruling agrees on this part: 'if the Runner passes the piece of ice encountered this way, they will approach the server again and these abilities can meet their trigger condition again.'"
+        }
+      ]
+    },
+    {
+      "id": "tlr3-mind-game-2",
+      "confidence": "inferred",
+      "rules": ["4.6.6i", "4.6.6j", "9.1.3a", "9.8.8", "9.8.9", "6.2.8b"],
+      "cards": ["Mind Game", "Wormhole"],
+      "position": "Runner's turn. Mind Game is rezzed protecting R&D and is the only ice there. Wormhole is rezzed protecting HQ and is the only ice there. Archives has no ice. There are no remote servers. The Runner runs HQ, encounters Wormhole and does not break its subroutine. The subroutine resolves and the Corp chooses Mind Game's subroutine to resolve. Both players secretly spend credits and the amounts differ.",
+      "steps": [
+        {
+          "label": "choose-server",
+          "do": "Mind Game's subroutine reaches 'choose another server' and the Corp chooses the server the Runner will move to."
+        }
+      ],
+      "expect": [
+        {
+          "at": "choose-server",
+          "observe": "legal(R&D)",
+          "equals": false,
+          "why": "Key: whether the Corp may choose that server at `choose-server`. CR 4.6.6j: 'If an ability on a card currently or previously located in a server, its root, or protecting it refers to \"another server\", this means any server except \"this server\" as interpreted by rule 4.6.6i.' The subroutine is printed on Mind Game, so Mind Game is its source (CR 9.1.3a); only Tsakhia \"Bankhar\" Gantulga's replacement gives a subroutine a different source (CR 9.8.9), and the Wormhole ruling of 2024-10-25 says the same ('the subroutine that resolves is not considered to be on Wormhole'). Mind Game is protecting R&D, so 'this server' is R&D (CR 4.6.6i) and R&D is the one server that cannot be chosen. Rejected reading: the Mind Game ruling (NSG Rules Team, 2023-12-08): 'the Corp moves the runner to a different server from the one where Wormhole is installed. Mind Game's position is not considered', which would allow R&D. It is older than CR v26.03; it fits only the last sentence of 4.6.6j ('any server except the attacked server'), which applies only 'if neither of the previous cases apply', and the first case does apply."
+        },
+        {
+          "at": "choose-server",
+          "observe": "legal(HQ)",
+          "equals": true,
+          "why": "Key: whether the Corp may choose that server at `choose-server`. By CR 4.6.6j and 4.6.6i, 'another server' on Mind Game means any server except the one Mind Game protects (R&D). HQ is not that server, so it may be chosen even though it is the attacked server and the one Wormhole protects; the Runner then moves to the outermost position of HQ (CR 6.2.8b). Rejected reading: the Mind Game ruling of 2023-12-08, which excludes Wormhole's server (HQ)."
+        },
+        {
+          "at": "choose-server",
+          "observe": "legal(Archives)",
+          "equals": true,
+          "why": "Key: whether the Corp may choose that server at `choose-server`. Archives is neither Mind Game's server nor the attacked server, so it is 'another server' under every reading of CR 4.6.6j, and the ruling of 2023-12-08 allows it too."
+        }
+      ]
+    },
+    {
+      "id": "tlr3-success-2",
+      "confidence": "inferred",
+      "rules": ["1.18.1", "9.3.3f", "9.3.4c", "9.11.1", "9.11.3", "9.11.4b", "9.6.4b", "9.6.5d", "9.6.6a", "10.3.1a", "10.3.5", "8.6.7"],
+      "cards": ["Success", "Weyland Consortium: Built to Last", "Vanity Project", "Priority Requisition"],
+      "position": "Corp's turn, action phase, 3 clicks left. The Corp's identity is Weyland Consortium: Built to Last. The Corp has 5 credits. Priority Requisition (advancement requirement 5; its only text is a 'when you score' rez) is in the Corp's score area. Vanity Project (advancement requirement 6, no text) is installed in a remote server with no advancement counters. Success (play cost 0) is in HQ. Nothing else changes credits.",
+      "steps": [
+        {
+          "label": "success",
+          "do": "The Corp plays Success, paying 0 credits, forfeiting Priority Requisition and spending the extra 2 clicks, and advances Vanity Project with it (X = 5). Success has fully resolved, and every instance of Built to Last's ability that it caused has resolved."
+        }
+      ],
+      "expect": [
+        {
+          "at": "success",
+          "observe": "counters(Vanity Project,advancement)",
+          "equals": 5,
+          "why": "Success: 'Advance a card X times. X equals the advancement requirement of the agenda just forfeited.' Priority Requisition's requirement is 5, and to advance a card is to place 1 advancement counter on it (CR 1.18.1), so Vanity Project has 5."
+        },
+        {
+          "at": "success",
+          "observe": "corp.credits",
+          "equals": 15,
+          "why": "'Advance a card X times.' is one sentence and so one instruction (CR 9.11.3); CR 9.11.4b splits a sentence only for playing, installing or accessing more than one card, and the sentence defining X is a restriction (CR 9.3.3f). An instruction is atomic (CR 9.3.4c) and no checkpoint falls inside it (CR 9.11.1: no cost is paid in it), so all 5 advancements happen between two consecutive checkpoints. Built to Last's 'Whenever you advance a card' is met 5 times, and 'multiple instances of that ability become pending in the next reaction window' (CR 9.6.4b). For each instance, 'had no advancement counters' is read from 'the game state at the time of step 10.3.1a of the checkpoint immediately preceding the checkpoint in which the ability became pending' (CR 9.6.6a), whose example is this very identity: 'the requirement is checked against the state of the game at the previous checkpoint'. All 5 instances became pending in the same checkpoint, and at the one before it Vanity Project had no counters, so each gains 2 credits: 5 + 10 = 15. Success costs no credits. Rejected reading: the ruling on Success and on Built to Last (NSG Rules Team, 2021-10-11, dated 2024-04-12 on Success): 'Success advances its target multiple times in sequence, not simultaneously. Only the first advancement can meet Weyland Consortium: Built to Last's trigger condition, so the Corp can gain 2', which gives 7. It is older than CR v26.03; even if the advancements are in sequence, they are inside one instruction, and CR 9.6.6a fixes what 'had' looks at by checkpoint, not by the moment of each advancement (the Built to Last ruling 'at the time the Corp advances it' is rejected for the same reason)."
+        }
+      ]
+    },
+    {
+      "id": "tlr3-mumbad-city-grid-1",
+      "confidence": "inferred",
+      "rules": ["6.9.4a", "6.6.2", "6.4.2", "6.5.2", "9.2.1", "9.2.8a", "9.2.8b", "9.2.8d", "9.2.8f", "9.6.8", "9.6.10", "9.6.11", "6.2.7e", "6.2.8a", "8.8.3"],
+      "cards": ["Mumbad City Grid", "Copycat", "Wall of Static", "Ice Wall"],
+      "position": "Runner's turn. A remote server has Mumbad City Grid rezzed in its root and two pieces of ice: Ice Wall innermost and unrezzed, and a rezzed Wall of Static outermost. HQ is protected by one piece of ice, a second Wall of Static, rezzed. The Runner has Copycat installed. The Runner runs the remote server, encounters the outer Wall of Static, breaks its subroutine and passes it.",
+      "steps": [
+        {
+          "label": "pass",
+          "do": "The outer Wall of Static has just been passed (step 6.9.4a). Copycat's ability (Runner) and Mumbad City Grid's ability (Corp) are both pending in the same reaction window, and nobody has acted in it yet."
+        },
+        {
+          "label": "copycat",
+          "do": "The Runner trashes Copycat and chooses the rezzed Wall of Static protecting HQ. The run continues as if the Runner had just passed that ice. The Runner then passes priority."
+        },
+        {
+          "label": "grid",
+          "do": "With priority in the same reaction window, the Corp uses Mumbad City Grid to swap the Wall of Static that was passed on the remote server with Ice Wall on the same server."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pass",
+          "observe": "chooser(first-trigger)",
+          "equals": "runner",
+          "why": "Key: which player gets priority first in the reaction window, and so may use an ability first. CR 9.2.8b: 'Reaction windows give both players priority, starting with the active player. When the active player passes, the inactive player receives priority.' It is the Runner's turn, so the Runner is the active player (CR 9.2.1)."
+        },
+        {
+          "at": "grid",
+          "observe": "legal(grid)",
+          "equals": true,
+          "why": "Mumbad City Grid's instance became pending in this window together with Copycat's (CR 9.2.8a), and the Corp receives priority in it when the Runner passes (CR 9.2.8b) and may then trigger a pending ability (CR 9.6.8, 9.2.8d). A pending instance is lost only if the ability becomes inactive (CR 9.6.10; Mumbad City Grid is still rezzed in its root) or the window closes (CR 9.6.11). CR 9.2.8f closes a window early only if it opened due to a timing structure beginning and that structure ended; the CR makes approach and encounter triggers subject to it (CR 6.4.2, 6.5.2) and says no such thing of passing ice (CR 6.6.2), and in any case Copycat leaves the run in the Movement Phase ('continues as if you had just passed the chosen piece of ice'), so no timing structure has ended. The printed text still fits: 'that ice' is the Wall of Static that was passed, it and Ice Wall both still protect 'this server', and two installed ice can be swapped (CR 8.8.3). The Runner being elsewhere does not matter (CR 6.2.7e). Rejected reading: the Mumbad City Grid ruling (UFAQ, Damon Stone, dated 2025-10-24 on netrunnerdb.com): 'No. The Runner is no longer passing that Wall of Static, so Mumbad City Grid's trigger condition has expired.' It is older than CR v26.03, and the pinned CR has no rule by which a pending instance expires because the event that triggered it is over."
+        }
+      ]
+    },
+    {
+      "id": "tlr3-rip-deal-1",
+      "confidence": "inferred",
+      "rules": ["1.16.1", "1.16.11", "1.16.11a", "1.16.11c", "9.11.4f", "1.2.1", "1.2.4", "7.3.5", "7.5.3"],
+      "cards": ["Rip Deal"],
+      "position": "Runner's turn. HQ holds 5 cards and its root is empty. The Runner played Rip Deal, the run on HQ is successful and the breach of HQ has begun. Bonuses the Runner has make the number of cards in HQ they may access 3. The Runner's heap holds exactly 1 card at that moment.",
+      "steps": [
+        {
+          "label": "determine",
+          "do": "The number of cards in HQ the Runner is allowed to access in this breach is determined: 3 (step 7.5.3). Rip Deal's ability meets its trigger condition."
+        },
+        {
+          "label": "use",
+          "do": "The Runner chooses to use Rip Deal's 'you may add that many cards from your heap to your grip'."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": false,
+          "why": "Rip Deal: 'you may add that many cards from your heap to your grip. If you do, you cannot access any cards in HQ during this breach.' That is the form CR 1.16.11a gives for a nested cost: '[player] may [cost]. If [you/they] do, [instructions]' ('If you do' after a 'may', CR 1.16.11c). The cost is adding 3 cards from the heap to the grip, and CR 1.16.1 says: 'If a player cannot pay the full cost of an action or ability all at once with cards and counters they control, they cannot use the effect associated with that cost.' With 1 card in the heap the Runner cannot add 3, so the cost cannot be paid and the option cannot be taken. The printed text says 'that many' and does not contradict this (CR 1.2.1). Since the move is not legal, the heap stays at 1 card and the Runner goes on to access cards in HQ as normal. Rejected readings: the Rip Deal ruling (ANCUR UFAQ, Michael Boggs, dated 2023-05-31 on netrunnerdb.com): 'If the Runner would access three cards from HQ, but there are only two cards in the heap, can the Runner still use Rip Deal to add those cards to grip? Yes.' It is older than CR v26.03 and treats the sentence as an effect carried out as far as possible (CR 1.2.4), which would make the move legal, empty the heap (runner.heap 0) and bar access to cards in HQ; CR 1.16.11a makes it a cost, and a cost is paid in full or not at all."
+        }
+      ]
+    },
+    {
+      "id": "tlr3-best-defense-3",
+      "confidence": "inferred",
+      "rules": ["1.15.2b", "1.16.4a", "1.16.6a", "1.16.6b", "1.16.6c", "2.3.4", "2.3.4a", "3.4.6", "8.5.11a", "1.2.1"],
+      "cards": ["Best Defense", "Ice Wall", "PAD Campaign", "Corroder"],
+      "position": "Corp's turn, action phase. HQ is protected by one piece of ice, Ice Wall, installed and unrezzed. No other ice is installed on any server. PAD Campaign is installed facedown in the root of a remote server. The Runner has Corroder (install cost 2) installed and has 5 tags. The Corp has Best Defense in HQ, and the click and the 2 credits to play it.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Best Defense and chooses the installed card it trashes."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(trash Corroder)",
+          "equals": true,
+          "why": "Key: whether the Corp may choose that card as the one Best Defense trashes. Best Defense: 'Trash 1 installed card with an install cost equal to or less than the number of tags the Runner has.' A program's install cost is the one listed on it (CR 1.16.6a, 2.3.4): Corroder's is 2, and 2 is not more than 5 tags, so it is a valid target (CR 1.15.2b)."
+        },
+        {
+          "at": "play",
+          "observe": "legal(trash PAD Campaign)",
+          "equals": false,
+          "why": "Key: whether the Corp may choose that card as the one Best Defense trashes. Best Defense needs a card 'with an install cost'. 'There is no cost to install an asset, upgrade, or agenda' (CR 1.16.6c), 'Assets, agendas, upgrades, and facedown Runner cards have no install cost' (CR 8.5.11a), and 'Ice are the only Corp cards with install costs' (CR 3.4.6). Having no install cost is not having one of 0, so PAD Campaign is not a valid target (CR 1.15.2b). The Best Defense ruling (NSG Rules Team, 2023-12-16) agrees for this card."
+        },
+        {
+          "at": "play",
+          "observe": "legal(trash Ice Wall)",
+          "equals": true,
+          "why": "Key: whether the Corp may choose that card as the one Best Defense trashes. The pinned CR says ice has an install cost: 'Ice also has an install cost, but it does not appear on the card' (CR 2.3.4a), and 'Ice are the only Corp cards with install costs. The install cost of a piece of ice is not a printed value but instead a calculated value based on the number of other ice already protecting the relevant server' (CR 3.4.6); install costs are 'inherent properties of cards' (CR 1.16.4a). No other ice protects HQ, so Ice Wall's install cost is 0, which is not more than 5 tags, and it is an 'installed card with an install cost equal to or less than the number of tags'. Best Defense's text does not limit itself to Runner cards (CR 1.2.1). Rejected readings: (1) the Best Defense ruling (NSG Rules Team, 2023-12-16): 'Can Best Defense trash a Corp card? No. Corp cards don't have install costs.' It is older than CR v26.03 and CR 3.4.6 says the opposite for ice. (2) That an ice has an install cost only while it is being installed, because CR 1.16.6b and 8.5.11a word the amount for 'the server that ice will be installed protecting' and 'at the time the cost is to be paid'; CR 2.3.4a and 3.4.6 say ice has the cost without that limit. If the count were of all ice on the server including itself it would be 1, still not more than 5."
+        }
+      ]
+    }
+  ]
+}
