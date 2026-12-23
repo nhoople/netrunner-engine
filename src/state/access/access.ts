@@ -826,6 +826,7 @@ function buildBreachCandidates(state: GameState): void {
     }
     remaining += run.bonusAccess ?? 0;
     run.randomAccessLimit = remaining;
+    // Stryker disable next-line CallExpression: "are there candidates" chooses the deck's candidate again before an access.
     refreshRdDeckCandidate(state);
     log(
       state,
@@ -862,6 +863,7 @@ function buildFixedTotalCandidates(state: GameState, total: number): void {
   } else if (serverId === "rd") {
     run.accessCandidates = [...root];
     run.randomAccessLimitZoneOnly = true;
+    // Stryker disable next-line CallExpression: "are there candidates" chooses the deck's candidate again before an access.
     refreshRdDeckCandidate(state);
   } else if (serverId === "archives") {
     run.accessCandidates = [...state.corp.discardPile, ...root];
@@ -989,6 +991,7 @@ export function countAddedZoneCards(state: GameState): void {
   const run = state.run;
   if (
     run?.reducedZoneAccessesLeft === undefined ||
+    // Stryker disable next-line ConditionalExpression: the two are set together, so this only narrows the type.
     run.accessTotalLeft === undefined
   ) {
     return;
@@ -998,6 +1001,7 @@ export function countAddedZoneCards(state: GameState): void {
     run.attackedServerId === "hq" ? state.corp.hand : state.corp.deck,
   );
   const added = now - run.reducedZoneAccessesLeft;
+  // Stryker disable next-line EqualityOperator: adding 0 and keeping the same count changes nothing.
   if (added <= 0) return;
   run.accessTotalLeft += added;
   run.reducedZoneAccessesLeft = now;
@@ -1081,23 +1085,22 @@ export function candidatesNow(
 ): Pick<RunState, "accessCandidates" | "accessCandidateZones"> {
   const run = state.run;
   if (!run) return { accessCandidates: [] };
-  const zones = new Map(
-    (run.accessCandidateZones ?? []).map((note) => [note.cardId, note.zone]),
-  );
-  const inRoot = cardsInRoot(state, run.attackedServerId);
-  // The deck's candidate has no zone noted until the breach next reads its
-  // candidates; a candidate that is not noted and not in the root is it.
-  const ofDeck = (id: string) =>
-    run.attackedServerId === "rd" &&
-    (state.cards[id]?.zone === "corp:rd" ||
-      (zones.get(id) ?? (inRoot.includes(id) ? null : "corp:rd")) ===
-        "corp:rd");
-  // A card that left the root and is in it again is a new object (CR 1.12.1).
-  // One that has since left the root for Archives may be a candidate there
-  // (CR 7.4.6d).
-  const entered = (run.cardsEnteredRootSinceCheckpoint ?? []).filter((id) =>
-    inRoot.includes(id),
-  );
+  const root = cardsInRoot(state, run.attackedServerId);
+  const stays = (id: string): boolean => {
+    // HQ's random card is offered until the breach next reads its candidates:
+    // dropping it as the hand changes would show which card left (CR 10.2.2b).
+    if (id === HQ_RANDOM_CANDIDATE) return true;
+    if (root.includes(id)) {
+      // A card that left the root and is in it again is a new object
+      // (CR 1.12.1). One that has since left the root for Archives may be a
+      // candidate there (CR 7.4.6d).
+      if (run.cardsEnteredRootSinceCheckpoint?.includes(id)) return false;
+    } else if (run.attackedServerId === "rd") {
+      // R&D's one candidate outside the root is the deck's: `top`, below.
+      return false;
+    }
+    return isStillCandidate(state, id);
+  };
   // The deck has its candidate from the breach's first count of accesses
   // until the random access limit is reached (CR 7.4.4) or the breach ends,
   // during an access too (CR 7.4.7a), whichever cards are stored: a stored
@@ -1107,14 +1110,7 @@ export function candidatesNow(
     run.randomAccessLimit !== null &&
     (serverBeingBreached(state) || run.accessesInsteadOfBreach === true);
   const top = deckPresented ? rdDeckCandidate(state) : null;
-  const ids = [
-    ...(top ? [top] : []),
-    ...run.accessCandidates.filter(
-      (id) =>
-        id === HQ_RANDOM_CANDIDATE ||
-        (!ofDeck(id) && !entered.includes(id) && isStillCandidate(state, id)),
-    ),
-  ];
+  const ids = [...(top ? [top] : []), ...run.accessCandidates.filter(stays)];
   return {
     accessCandidates: ids,
     ...(run.accessCandidateZones

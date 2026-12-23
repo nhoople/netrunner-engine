@@ -637,12 +637,11 @@ export function declareRootEntry(
     );
   }
   // A card that has left the root since is a new object (CR 1.12.1).
-  const inRoot = run ? cardsInRoot(state, run.attackedServerId) : [];
-  const rest = (run?.pendingRootEntryIds ?? []).filter((id) =>
-    inRoot.includes(id),
-  );
-  if (run) run.pendingRootEntryIds = undefined;
-  if (rest.length > 0) offerRootEntry(state, rest);
+  if (!run?.pendingRootEntryIds) return;
+  const inRoot = cardsInRoot(state, run.attackedServerId);
+  const rest = run.pendingRootEntryIds.filter((id) => inRoot.includes(id));
+  run.pendingRootEntryIds = undefined;
+  offerRootEntry(state, rest);
 }
 
 /**

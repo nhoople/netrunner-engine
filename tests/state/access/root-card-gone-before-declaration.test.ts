@@ -38,6 +38,7 @@ import {
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import type { Effect } from "../../../src/effects/ir/effect.js";
+import { declareRootEntry } from "../../../src/legality/checkpoints.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
 import { moveCard } from "../../../src/state/zones.js";
 import { anyOrder } from "../../helpers/choices.js";
@@ -209,5 +210,59 @@ describe("an upgrade that entered the root of a breached remote server and left 
     const { accessed, asked } = playOut(s);
     expect(anyOrder(asked)).toEqual(anyOrder(DECLARATION));
     expect(anyOrder(accessed)).toEqual(anyOrder([STAYS, ENTERED]));
+  });
+});
+
+describe("two upgrades enter the breached root at once (CR 10.3.1j)", () => {
+  /** The second of them, by the order they entered. */
+  const SECOND = "manta-grid-1";
+
+  /** The Runner is asked about the first; the second waits. */
+  function bothEnter(): GameState {
+    let s = newGame({
+      hq: ["experiential-data", "simone-diego", "manta-grid"],
+    });
+    s = corpInstall(s, STAYS, "new");
+    const server = serverOf(s, STAYS);
+    s = startRun(s, server, "breach", null);
+    for (const id of [ENTERED, SECOND]) {
+      expect(moveCard(s, id, `server:${server}:root`)).toBeTruthy();
+    }
+    occurCheckpoint(
+      s,
+      "instruction",
+      "Two cards entered the breached root",
+      [CR.checkpointCardEnteringRoot],
+      "test",
+    );
+    expect(anyOrder(optionIds(s))).toEqual(anyOrder(DECLARATION));
+    return s;
+  }
+
+  it("the Runner declares for each: a yes for both makes both candidates (CR 10.3.1j, 7.4.6a)", () => {
+    const { accessed, asked } = playOut(bothEnter());
+    expect(anyOrder(asked)).toEqual(
+      anyOrder([
+        ...DECLARATION,
+        `root-access:yes:${SECOND}`,
+        `root-access:no:${SECOND}`,
+      ]),
+    );
+    expect(anyOrder(accessed)).toEqual(anyOrder([STAYS, ENTERED, SECOND]));
+  });
+
+  it("when the second leaves the root before the Runner has declared for the first, they are not asked about it (CR 1.12.1)", () => {
+    const s = bothEnter();
+    moveCard(s, SECOND, "corp:hq");
+    const { accessed, asked } = playOut(s);
+    expect(anyOrder(asked)).toEqual(anyOrder(DECLARATION));
+    expect(anyOrder(accessed)).toEqual(anyOrder([STAYS, ENTERED]));
+  });
+
+  it("with the run over there is nothing left to declare for (CR 6.1.4a)", () => {
+    const s = newGame();
+    declareRootEntry(s, "yes", ENTERED);
+    expect(s.run).toBeNull();
+    expect(s.pendingChoice ?? null).toBeNull();
   });
 });
