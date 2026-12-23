@@ -1,0 +1,268 @@
+{
+  "batch": "rulings-3c",
+  "title": "Positions met while testing official rulings, second half, that no ruling settles by itself",
+  "reader": { "model": "claude-fable-5-2" },
+  "sources": { "cr": "v26.03", "cards": "v1.148.10" },
+  "cases": [
+    {
+      "id": "pichacao-unrezzed-ice",
+      "confidence": "derived",
+      "rules": ["1.8.3a", "1.11.3a", "5.7.1a", "6.1.3e", "6.4.4", "6.6.2", "6.9.2c", "6.9.4a", "9.6.2", "9.6.9"],
+      "cards": ["Pichação", "Ice Wall"],
+      "position": "The Runner's turn, with 4 clicks and 5 credits. The Runner's only installed card is Pichação, hosted on the only ice in play: an unrezzed Ice Wall protecting HQ. The Runner has gained no clicks this turn other than the 4 the turn allots. The Corp has 5 credits and 3 cards in HQ, none of which matters.",
+      "steps": [
+        { "label": "run", "do": "The Runner spends a click to run HQ (4 clicks down to 3)." },
+        {
+          "label": "norez",
+          "do": "The Runner approaches Ice Wall and the Corp does not rez it. Play goes on to the first point after Ice Wall where either the Runner is asked something about Pichação or the Runner approaches the server."
+        },
+        {
+          "label": "take",
+          "do": "If the Runner is offered anything by Pichação there, they accept it. If nothing is offered, this step does nothing."
+        }
+      ],
+      "expect": [
+        {
+          "at": "norez",
+          "observe": "triggered(Pichação)",
+          "equals": true,
+          "why": "This batch's own key: true when the game is waiting on a choice whose source is Pichação. CR 6.9.2c sends an approach to unrezzed ice straight to the Movement Phase, and CR 6.6.2 says 'If the Movement Phase was reached from the Approach Ice Phase or the Encounter Ice Phase, the Runner passes the ice in their position'; CR 6.9.4a: 'the Runner passes that ice. Conditions related to passing ice are met.' Pichação prints 'Whenever you pass host ice, you may gain [click]' with no 'after encountering it' (the wording CR 6.1.3e restricts), and it is active as an installed faceup Runner card whatever its host's state (CR 1.8.3a). So the optional ability is pending (CR 9.6.2, 9.6.9) and the Runner is offered the click."
+        },
+        {
+          "at": "norez",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "4 clicks less the 1 spent on the run action (CR 5.2.7f). Nothing has been gained yet: the Pichação choice is still open."
+        },
+        {
+          "at": "take",
+          "observe": "runner.clicks",
+          "equals": 4,
+          "why": "Pichação: 'you may gain [click]'. 3 + 1 = 4 (CR 1.11.3a)."
+        },
+        {
+          "at": "take",
+          "observe": "zone(Pichação)",
+          "equals": "hosted:Ice Wall",
+          "why": "Pichação: 'If this is not the first time you gained [click] during a run this turn, add this program to your grip.' This is the first click gained during a run this turn (the 4 allotted clicks of CR 5.7.1a were gained before any run), so the condition is false and Pichação stays hosted on Ice Wall."
+        }
+      ]
+    },
+    {
+      "id": "virtual-service-agent-decoder-swap",
+      "confidence": "derived",
+      "rules": [
+        "3.9.5g",
+        "6.1.3e",
+        "6.1.3f",
+        "6.2.2f",
+        "6.2.7e",
+        "6.5.7a",
+        "6.5.7b",
+        "6.9.4a",
+        "8.2.11",
+        "8.8.3",
+        "9.2.8b",
+        "9.6.2",
+        "9.8.5"
+      ],
+      "cards": ["Virtual Service Agent", "Inversificator", "Ice Wall"],
+      "position": "The Runner's turn, with 4 clicks, 10 credits and 0 tags. The Runner's only installed card is Inversificator (strength 2, a decoder). Virtual Service Agent (strength 2, one printed subroutine) is the only ice protecting R&D, rezzed. An unrezzed Ice Wall is the only ice protecting HQ. The Corp has 5 credits. Neither Inversificator nor Virtual Service Agent has been used this turn.",
+      "steps": [
+        {
+          "label": "break",
+          "do": "The Runner spends a click to run R&D, encounters Virtual Service Agent, raises Inversificator's strength as far as needed (it is already 2 against 2) and pays 1 credit to break the one subroutine with Inversificator."
+        },
+        {
+          "label": "swap",
+          "do": "The Runner passes Virtual Service Agent. Wherever Inversificator offers to swap that ice, the Runner accepts and chooses Ice Wall. Any other ability that has met its condition resolves."
+        },
+        { "label": "after", "do": "All of that has resolved and the run is at the approach to the server." }
+      ],
+      "expect": [
+        {
+          "at": "after",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "Virtual Service Agent: 'Whenever the Runner passes this ice after encountering it, if they did not break its printed subroutine with a decoder during that encounter, give them 1 tag.' The Runner did break it with Inversificator, whose printed subtypes are 'icebreaker, decoder', so the ability gives no tag. The ruling on both cards says a 'when the runner passes this ice' ability can still resolve after Inversificator swaps the ice away, and CR 8.8.3 says swapped installed cards 'remain installed throughout the process of swapping, and do not otherwise affect any other part of the game state': the swap changes neither the ability's standing nor what happened in the encounter. Whichever of the two pass abilities resolves first (the Runner's, as active player, CR 9.2.8b), the answer is 0 tags."
+        },
+        {
+          "at": "after",
+          "observe": "zone(Virtual Service Agent)",
+          "equals": "ice:HQ",
+          "why": "Inversificator: 'The first time each turn you pass a piece of ice after an encounter during which this program fully broke that ice, you may swap it with another installed piece of ice.' Inversificator broke every subroutine, so it fully broke the ice (CR 6.5.7a, 6.5.7b), and the pass follows that encounter directly (CR 6.1.3e, 6.1.3f, 6.9.4a). CR 8.2.11: 'To swap a pair of cards is to move each card to the other's location simultaneously'; CR 6.2.2f gives each the other's position."
+        },
+        {
+          "at": "after",
+          "observe": "zone(Ice Wall)",
+          "equals": "ice:R&D",
+          "why": "The other half of the same swap (CR 8.2.11, 6.2.2f). CR 6.2.7e: the Runner is not moved and the run's timing step does not change, so the Runner goes on to approach R&D without approaching Ice Wall."
+        },
+        {
+          "at": "after",
+          "observe": "rezzed(Virtual Service Agent)",
+          "equals": true,
+          "why": "CR 8.8.3: two swapped installed cards 'remain installed throughout the process of swapping, and do not otherwise affect any other part of the game state', so the rezzed ice stays rezzed."
+        },
+        {
+          "at": "after",
+          "observe": "rezzed(Ice Wall)",
+          "equals": false,
+          "why": "CR 8.8.3, as above: the unrezzed ice stays unrezzed, and the Runner never approaches it in its new position (CR 6.2.7e), so the Corp gets no window to rez it."
+        },
+        {
+          "at": "after",
+          "observe": "runner.credits",
+          "equals": 9,
+          "why": "10 less 1 for Inversificator's 'Interface → 1[credit]: Break 1 code gate subroutine.' No strength credit is needed: 2 is already 'greater than or equal to the strength of the encountered ice' (CR 3.9.5g). The broken subroutine ('The Runner loses 1[credit]') does not resolve (CR 9.8.5, 6.9.3c)."
+        },
+        {
+          "at": "after",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 6.2.7e: a swap of the ice in the Runner's position during the Movement Phase does not move the Runner or change the timing step. The run on R&D goes on to the approach to the server (CR 6.9.4g)."
+        }
+      ]
+    },
+    {
+      "id": "shackleton-grid-paricia",
+      "confidence": "derived",
+      "rules": [
+        "1.10.2",
+        "1.10.3c",
+        "1.10.4",
+        "1.10.4b",
+        "1.16.3",
+        "6.9.5b",
+        "7.1.5",
+        "7.2.2",
+        "9.5.7b",
+        "9.6.5a",
+        "9.6.9",
+        "10.4.2a"
+      ],
+      "cards": ["Shackleton Grid", "Paricia", "PAD Campaign"],
+      "position": "The Runner's turn, with 4 clicks, 5 credits in the credit pool and 5 cards in the grip (none matters). The Runner's only installed card is Paricia with 2 hosted credits. One remote server holds PAD Campaign (printed trash cost 4) and a rezzed Shackleton Grid in its root, with no ice. Shackleton Grid has not been used this turn. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner spends a click to run that server and, in the breach, accesses PAD Campaign first."
+        },
+        {
+          "label": "trash",
+          "do": "The Runner uses the basic trash ability on PAD Campaign, paying its trash cost of 4 with Paricia's 2 hosted credits and 2 credits from the credit pool."
+        },
+        {
+          "label": "damage",
+          "do": "If the Corp is offered anything by Shackleton Grid, it accepts. If not, this step does nothing. Read before the Runner answers anything about accessing Shackleton Grid itself."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "triggered(Shackleton Grid)",
+          "equals": true,
+          "why": "This batch's own key: true when the game is waiting on a choice whose source is Shackleton Grid. Shackleton Grid: 'When the Runner spends credits from outside their credit pool during a run against this server, you may do 4 meat damage.' CR 1.10.4: 'Credits on a player's card are not in that player's credit pool', so Paricia's 2 hosted credits are spent from outside the pool, and the breach is part of the run (CR 6.9.5b). The cost-paid checkpoint (CR 1.16.3, 9.5.7b) marks the ability pending and a reaction window opens for the Corp (CR 9.6.5a). Shackleton Grid's ruling of 2026-04-10 reads hosted and bad publicity credits this way. The reading rejected: that CR 1.10.4b's 'as if they were in the player's credit pool' makes hosted credits count as pool credits; that phrase grants permission to spend them and does not move them."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(PAD Campaign)",
+          "equals": "root:remote",
+          "why": "Read while the Shackleton Grid choice is open. Paying the cost has its own checkpoint, ahead of the trash effect, so the damage comes while the asset is still installed (CR 9.5.7b, then 9.5.7c to 9.5.7e; shackleton-grid#2 agrees)."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "The cost is already paid when the Corp is asked: 5 less the 2 pool credits (CR 1.10.3c: 'the player chooses how to divide the credits they are spending from among the allowed locations'; Paricia: 'You can spend hosted credits to pay trash costs of assets')."
+        },
+        {
+          "at": "trash",
+          "observe": "counters(Paricia,credit)",
+          "equals": 0,
+          "why": "Both hosted credits went to the trash cost: 2 from Paricia plus 2 from the pool make PAD Campaign's 4."
+        },
+        {
+          "at": "damage",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "Shackleton Grid: 'you may do 4 meat damage', and the Corp accepts. CR 10.4.2a: one card trashed from the grip for each point. 5 - 4 = 1, and the Runner is not flatlined."
+        },
+        {
+          "at": "damage",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "Nothing after the trash cost changes the credit pool: meat damage costs the Runner no credits."
+        },
+        {
+          "at": "damage",
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives",
+          "why": "After the reaction window closes, the basic trash ability's effect resolves: 'Pay the trash cost of the accessed card: Trash it' (CR 7.1.5, 9.5.7e)."
+        }
+      ]
+    },
+    {
+      "id": "n-pot-hippo",
+      "confidence": "derived",
+      "rules": ["1.14.4b", "6.5.7a", "6.5.7b", "8.5.10", "9.5.2f", "9.5.7f", "9.6.5a", "9.6.9", "9.8.5"],
+      "cards": ["N-Pot", "Hippo"],
+      "position": "The Runner's turn, with 4 clicks and 12 credits. The Runner's only installed card is Hippo, not yet used this turn. A rezzed N-Pot (three subroutines) is the only ice protecting HQ, so it is the outermost. Both players' score areas are empty and the threat level is 0. The Corp has 5 credits.",
+      "steps": [
+        { "label": "encounter", "do": "The Runner spends a click to run HQ and encounters N-Pot." },
+        {
+          "label": "break",
+          "do": "The Runner uses N-Pot's own ability three times, paying 3 credits each time and breaking each of its three subroutines."
+        },
+        {
+          "label": "hippo",
+          "do": "If the Runner is offered anything by Hippo, they accept it. If not, this step does nothing. Read right after that choice resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "break",
+          "observe": "legal(break)",
+          "equals": true,
+          "why": "N-Pot: '3[credit]: Break 1 subroutine on this ice. Only the Runner can use this ability.' CR 1.14.4b: 'Some abilities state that they can only be used by a specific player. The specified player controls each such ability, even if they do not control its source.' It is an ordinary paid ability, usable any number of times in the encounter's window (CR 9.5.2f), and the Runner has 12 credits for the 9 it costs."
+        },
+        {
+          "at": "break",
+          "observe": "triggered(Hippo)",
+          "equals": true,
+          "why": "This batch's own key: true when the game is waiting on a choice whose source is Hippo. Hippo: 'The first time each turn you fully break the outermost piece of ice protecting the attacked server during a run, you may remove this hardware from the game to trash that ice.' CR 6.5.7a: 'the Runner fully breaks the encountered ice the first time all subroutines on that ice are broken', whatever card the breaking abilities are on; CR 6.5.7b only adds that the single object used (N-Pot) 'also' fully breaks it. N-Pot's ruling says all three subroutines exist at threat 0 and count toward fully breaking. Hippo's own ruling has it meet its condition at the last break, not at the end of the encounter. The reading rejected: that breaking with an ability printed on a Corp card is not the Runner fully breaking the ice."
+        },
+        {
+          "at": "break",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "12 - 3 x 3 = 3."
+        },
+        {
+          "at": "hippo",
+          "observe": "zone(N-Pot)",
+          "equals": "archives",
+          "why": "Hippo: '... to trash that ice.' The Runner accepts, so N-Pot goes to the Corp's discard pile (CR 8.2.12)."
+        },
+        {
+          "at": "hippo",
+          "observe": "zone(Hippo)",
+          "equals": "removed",
+          "why": "Hippo: 'you may remove this hardware from the game to trash that ice.'"
+        },
+        {
+          "at": "hippo",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "Hippo's ability costs no credits; the pool stays at 12 - 9 = 3."
+        },
+        {
+          "at": "hippo",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 8.5.10: when ice is uninstalled while being encountered, 'the encounter ends without completing any further steps of that timing structure. The Runner passes the position the uninstalled ice had occupied, and the run continues.'"
+        }
+      ]
+    }
+  ]
+}
