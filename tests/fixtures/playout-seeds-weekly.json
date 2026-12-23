@@ -255,6 +255,15 @@
     },
     {
       "format": "startup",
+      "deckSeed": 194,
+      "step": 120,
+      "code": "REFUSED",
+      "recorded": "2026-12-21",
+      "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
+      "area": "area 11"
+    },
+    {
+      "format": "startup",
       "deckSeed": 200,
       "step": 22,
       "code": "REFUSED",
@@ -440,15 +449,6 @@
       "code": "REFUSED",
       "recorded": "2026-11-28",
       "detail": "use_paid_ability at run.passIcePaw: Must trash an installed Corp card — none available.",
-      "area": "area 11"
-    },
-    {
-      "format": "standard",
-      "deckSeed": 27,
-      "step": 165,
-      "code": "REFUSED",
-      "recorded": "2026-12-16",
-      "detail": "choose_option at corp.takeAction: Insufficient credits to play operation.",
       "area": "area 11"
     },
     {
@@ -706,19 +706,10 @@
     {
       "format": "eternal",
       "deckSeed": 28,
-      "step": 28,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "play_event at runner.takeAction: Play requires an installed seedy.",
-      "area": "area 11"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 31,
-      "step": 109,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "play_event at runner.takeAction: No hardware to trash for Trade-In.",
+      "step": 49,
+      "code": "MULTIPLE_ZONES",
+      "recorded": "2026-12-21",
+      "detail": "corp:preemptive-action:23 (Preemptive Action) is in corp:play-area, removed-from-game",
       "area": "area 11"
     },
     {
@@ -737,15 +728,6 @@
       "code": "NO_LEGAL_ACTION",
       "recorded": "2026-12-16",
       "detail": "at run.resolveSub",
-      "area": "area 11"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 46,
-      "step": 176,
-      "code": "REFUSED",
-      "recorded": "2026-12-16",
-      "detail": "play_event at runner.takeAction: Play requires an installed seedy.",
       "area": "area 11"
     },
     {
@@ -777,21 +759,12 @@
     },
     {
       "format": "eternal",
-      "deckSeed": 63,
-      "step": 55,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "play_event at runner.takeAction: Play requires an installed seedy.",
-      "area": "area 11"
-    },
-    {
-      "format": "eternal",
       "deckSeed": 66,
-      "step": 132,
-      "code": "REFUSED",
-      "recorded": "2026-12-16",
-      "detail": "play_event at runner.takeAction: Play requires an installed seedy.",
-      "area": "area 11"
+      "step": 103,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-21",
+      "detail": "runner:john-masanori:25 (John Masanori) is in runner:stack and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "eternal",
@@ -809,15 +782,6 @@
       "code": "REFUSED",
       "recorded": "2026-12-16",
       "detail": "play_operation at corp.takeAction: Play requires forfeiting an agenda.",
-      "area": "area 11"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 80,
-      "step": 27,
-      "code": "REFUSED",
-      "recorded": "2026-12-16",
-      "detail": "play_event at runner.takeAction: Must trash an installed program — none available.",
       "area": "area 11"
     },
     {
@@ -854,15 +818,6 @@
       "code": "MULTIPLE_ZONES",
       "recorded": "2026-11-28",
       "detail": "corp:preemptive-action:28 (Preemptive Action) is in corp:play-area, removed-from-game",
-      "area": "area 11"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 92,
-      "step": 179,
-      "code": "REFUSED",
-      "recorded": "2026-12-16",
-      "detail": "play_event at runner.takeAction: Play requires an installed seedy.",
       "area": "area 11"
     },
     {
@@ -939,15 +894,6 @@
     },
     {
       "format": "eternal",
-      "deckSeed": 119,
-      "step": 23,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "play_event at runner.takeAction: Must trash an installed connection resource — none available.",
-      "area": "area 11"
-    },
-    {
-      "format": "eternal",
       "deckSeed": 125,
       "step": 87,
       "code": "REFUSED",
@@ -975,15 +921,6 @@
     },
     {
       "format": "eternal",
-      "deckSeed": 138,
-      "step": 110,
-      "code": "REFUSED",
-      "recorded": "2026-12-16",
-      "detail": "play_event at runner.takeAction: Play requires an installed seedy.",
-      "area": "area 11"
-    },
-    {
-      "format": "eternal",
       "deckSeed": 144,
       "step": 61,
       "code": "NO_ZONE",
@@ -1007,15 +944,6 @@
       "code": "MULTIPLE_ZONES",
       "recorded": "2026-12-16",
       "detail": "corp:preemptive-action:25 (Preemptive Action) is in corp:play-area, removed-from-game",
-      "area": "area 11"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 158,
-      "step": 160,
-      "code": "REFUSED",
-      "recorded": "2026-11-28",
-      "detail": "play_event at runner.takeAction: Must trash an installed connection resource — none available.",
       "area": "area 11"
     },
     {
@@ -1061,15 +989,6 @@
       "code": "REFUSED",
       "recorded": "2026-11-28",
       "detail": "use_paid_ability at run.initiatePaw: That ability is only legal after an operation resolves.",
-      "area": "area 11"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 186,
-      "step": 76,
-      "code": "REFUSED",
-      "recorded": "2026-12-16",
-      "detail": "play_event at runner.takeAction: Must trash an installed program — none available.",
       "area": "area 11"
     },
     {
