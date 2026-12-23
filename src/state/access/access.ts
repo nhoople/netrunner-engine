@@ -544,6 +544,7 @@ function buildBreachCandidates(state: GameState): void {
   // Each breach notes its own candidates' zones (CR 7.4.5).
   run.accessCandidateZones = [];
   delete run.accessTotalLeft;
+  delete run.reducedZoneAccessesLeft;
 
   if (run.accessCandidatesPreset) {
     run.accessCandidatesPreset = false;
@@ -792,8 +793,9 @@ function buildBreachCandidates(state: GameState): void {
         }
       }
     }
-    run.randomAccessLimit = lessRunReduction(state, limit);
+    run.randomAccessLimit = limit;
     refreshHqHandCandidate(state);
+    setReducedBreachTotal(state, state.corp.hand);
     log(
       state,
       `Breach HQ: access up to ${run.randomAccessLimit} card(s) from HQ at random (CR ${CR.hqAccess.number}, ${CR.hqRandomCandidate.number}, ${CR.breachCentralAccessCount.number}).`,
@@ -822,13 +824,14 @@ function buildBreachCandidates(state: GameState): void {
       );
     }
     remaining += run.bonusAccess ?? 0;
-    run.randomAccessLimit = lessRunReduction(state, remaining);
+    run.randomAccessLimit = remaining;
     refreshRdDeckCandidate(state);
     log(
       state,
       `Breach R&D: access up to ${run.randomAccessLimit} (CR ${CR.rdAccess.number}, ${CR.breachCentralAccessCount.number}).`,
     );
     applyRunAccessRestrictions(state);
+    setReducedBreachTotal(state, state.corp.deck);
     return;
   }
 
@@ -909,26 +912,92 @@ export function addCandidateDuringBreach(
   const run = state.run;
   if (!run || run.accessCandidates.includes(cardId)) return;
   noteCandidateAdded(state, cardId);
-  if (run.randomAccessLimit !== null && !run.randomAccessLimitZoneOnly) {
+  countAddedRootCandidate(run);
+}
+
+/**
+ * A card that became a candidate during the breach, chosen by the Runner and
+ * not at random, adds one access where the breach counts its accesses
+ * against its candidates: a remote, Archives under SYNC BRE, or the total
+ * SYNC BRE lowers during a breach of HQ or R&D. The random access limit
+ * there counts only hand or deck choices (CR 7.3.5), and Counter
+ * Surveillance's fixed total does not grow (CR 7.1.10).
+ */
+export function countAddedRootCandidate(run: RunState): void {
+  if (run.randomAccessLimit === null) return;
+  if (!run.randomAccessLimitZoneOnly) {
     run.randomAccessLimit += 1;
+  } else if (
+    run.accessTotalLeft !== undefined &&
+    !run.accessesInsteadOfBreach
+  ) {
+    run.accessTotalLeft += 1;
   }
 }
 
 /**
- * SYNC BRE: "access 1 fewer card" on each breach for the rest of the run.
- * During a breach of HQ or R&D that lowers the random access limit, set
- * with every other change at the beginning of the breach (CR 7.3.5,
- * 7.3.5b by analogy); it does not go below 0.
+ * SYNC BRE: "access 1 fewer card" during a breach of HQ or R&D. No CR rule
+ * covers accessing fewer cards, so this follows the ruling on its page
+ * (decision 2026-12-22): one access comes off the breach's total, root cards
+ * included, and the Runner chooses the order, so they choose which card they
+ * miss. The random access limit itself does not change (CR 7.3.5a). `zone` is
+ * the Corp's hand or deck. The total is counted as the breach begins: the
+ * cards the Runner may choose from `zone`, plus the candidates in the root.
  */
-function lessRunReduction(state: GameState, limit: number): number {
-  const fewer = state.run?.breachAccessReduction ?? 0;
-  if (fewer <= 0) return limit;
-  const reduced = Math.max(0, limit - fewer);
+export function setReducedBreachTotal(state: GameState, zone: string[]): void {
+  const run = state.run!;
+  const fewer = run.breachAccessReduction ?? 0;
+  if (fewer <= 0) return;
+  applyRunAccessRestrictions(state);
+  const fromZone = zoneAccessesLeft(state, zone);
+  const fromRoot = run.accessCandidates.filter(
+    (id) => id !== HQ_RANDOM_CANDIDATE && !zone.includes(id),
+  ).length;
+  const total = fromZone + fromRoot;
+  run.accessTotalLeft = Math.max(0, total - fewer);
+  run.reducedZoneAccessesLeft = fromZone;
   log(
     state,
-    `SYNC BRE — access ${fewer} fewer card(s): random access limit ${limit} → ${reduced} (CR ${CR.randomAccessLimit.number}).`,
+    `SYNC BRE — access ${fewer} fewer card(s): ${run.accessTotalLeft} of ${total}.`,
   );
-  return reduced;
+}
+
+/**
+ * How many cards the Runner may still choose from `zone`, the Corp's hand or
+ * deck, in this breach: those they are not prohibited from accessing
+ * (CR 7.4.2, 7.4.2b), up to the random access limit (CR 7.3.5).
+ */
+function zoneAccessesLeft(state: GameState, zone: string[]): number {
+  if (otherAccessCapReached(state)) return 0;
+  return Math.min(
+    state.run!.randomAccessLimit ?? 0,
+    eligibleForRandomAccess(state, zone).length,
+  );
+}
+
+/**
+ * Under SYNC BRE, cards that entered the Corp's hand or deck since the last
+ * access, where the random access limit has room for them, each add one
+ * access to the breach's total (CR 7.4.6b, 7.4.6c). A card that only takes
+ * the place of a counted card that left adds none, so the Runner still misses
+ * exactly the number SYNC BRE says.
+ */
+export function countAddedZoneCards(state: GameState): void {
+  const run = state.run;
+  if (
+    run?.reducedZoneAccessesLeft === undefined ||
+    run.accessTotalLeft === undefined
+  ) {
+    return;
+  }
+  const now = zoneAccessesLeft(
+    state,
+    run.attackedServerId === "hq" ? state.corp.hand : state.corp.deck,
+  );
+  const added = now - run.reducedZoneAccessesLeft;
+  if (added <= 0) return;
+  run.accessTotalLeft += added;
+  run.reducedZoneAccessesLeft = now;
 }
 
 /**
@@ -952,6 +1021,9 @@ export function spendAccessLimitOnChoice(
   if (run.randomAccessLimitZoneOnly && !zone.includes(cardId)) {
     return;
   }
+  if (run.reducedZoneAccessesLeft !== undefined) {
+    run.reducedZoneAccessesLeft = Math.max(0, run.reducedZoneAccessesLeft - 1);
+  }
   run.randomAccessLimit = Math.max(0, run.randomAccessLimit - 1);
 }
 
@@ -966,7 +1038,7 @@ export function spendAccessLimitOnChoice(
 export function accessLimitEndsBreach(state: GameState): boolean {
   const run = state.run;
   if (!run) return false;
-  // A fixed total counts every card chosen (Counter Surveillance).
+  // A total counts every card chosen (Counter Surveillance, SYNC BRE).
   if (run.accessTotalLeft !== undefined && run.accessTotalLeft <= 0) {
     return true;
   }

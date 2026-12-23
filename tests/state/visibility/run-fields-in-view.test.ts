@@ -139,6 +139,7 @@ const RUN_FIELDS = {
   breachAccessReduction: "sent",
   accessTotal: "sent",
   accessTotalLeft: "sent",
+  reducedZoneAccessesLeft: "stripped",
   forbidInstallsUntilRunEnd: "sent",
   tlmTurningWheelBonusServer: "sent",
   preventAllDamageThisRun: "sent",

@@ -2,6 +2,7 @@
  * Static declarations that name one card's procedure. Each function runs
  * at the moment that declaration describes.
  */
+import { setReducedBreachTotal } from "../access/access.js";
 import { markFaceupWithoutRez } from "../rez/active.js";
 import type { RunState } from "../types/run.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
@@ -675,8 +676,13 @@ export function maybeRipDeal(state: GameState): void {
   // is active while it resolves (CR 1.8.3a, 3.7.1). "That many" is the
   // number of HQ cards the Runner may access: the random access limit
   // (CR 7.3.5), which a Flagship cap does not change (CR 7.4.2b), at most
-  // the cards in HQ.
-  const allowed = Math.min(run.randomAccessLimit, inHq);
+  // the cards in HQ, and at most the breach's total under SYNC BRE.
+  const allowed = Math.min(
+    run.randomAccessLimit,
+    inHq,
+    run.accessTotalLeft ?? Infinity,
+  );
+  if (allowed === 0) return;
   const sources = [
     ...(run.runSourceId ? [run.runSourceId] : []),
     ...state.runner.installed,
@@ -1216,6 +1222,8 @@ export function resolveDeclaration(
       // from the Corp's hand is left (CR 7.3.5, 7.4.4); root cards stay.
       dropHqHandCandidates(state);
       run.randomAccessLimit = 0;
+      // Under SYNC BRE the total now counts the root alone.
+      setReducedBreachTotal(state, state.corp.hand);
     }
     // "Add that many cards from your heap to your grip": the Runner chooses
     // which (CR 1.2.1). With no more than that many, all of them.

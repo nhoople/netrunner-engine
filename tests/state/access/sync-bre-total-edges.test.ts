@@ -6,9 +6,9 @@
  * server for the remainder of this run, they access 1 fewer card."
  *
  * No CR rule covers accessing fewer cards. Decided by the project's owner
- * (2026-12-22): the 1 comes off the number of cards the Runner could access
- * as the breach begins, root cards included, not off the random access
- * limit. A card that enters during the breach and that the Runner may
+ * (2026-12-22): the 1 comes off the breach's total, root cards included, not
+ * off the random access limit. The total is counted as the breach begins: the
+ * cards the Runner may choose from HQ or R&D, plus the root. A card that enters during the breach and that the Runner may
  * access adds one access back, as it would without SYNC BRE.
  *
  * 1. Cards added to HQ during the breach. CR 7.3.5: the random access limit
@@ -340,26 +340,29 @@ describe("SYNC BRE with a card added to HQ after the random access limit is reac
 });
 
 /**
- * Flagship is rezzed in the root of HQ, protected by Otoroshi
+ * Flagship is rezzed in the root of `server`, protected by Otoroshi
  * (outermost) and SYNC BRE. In the run Otoroshi makes the Runner access PAD
  * Campaign in a remote, which they leave there; then SYNC BRE's traces
  * resolve, and the breach follows. Returns the cards accessed in the breach.
  */
-function flagshipBreach(second: SecondTrace): string[] {
+function flagshipBreach(
+  second: SecondTrace,
+  server: "hq" | "rd" = "hq",
+): string[] {
   let s = newGame({
     hq: ["flagship", "sync-bre", "otoroshi", "pad-campaign"],
     grip: LINK_CARDS,
   });
   // Set directly: how the Corp got the credits is not what this tests.
   s.corp.credits = 20;
-  s = corpInstall(s, FLAGSHIP, { root: "hq" });
+  s = corpInstall(s, FLAGSHIP, { root: server });
   s = rez(s, FLAGSHIP);
-  s = corpInstall(s, SYNC_BRE, { ice: "hq" });
-  s = corpInstall(s, OTOROSHI, { ice: "hq" });
+  s = corpInstall(s, SYNC_BRE, { ice: server });
+  s = corpInstall(s, OTOROSHI, { ice: server });
   s = toCorpAction(endTurn(s));
   s = corpInstall(s, PAD, "new");
   s = linkFor(toRunnerAction(endTurn(s)), second);
-  s = act(s, { type: "basic_run", serverId: "hq" });
+  s = act(s, { type: "basic_run", serverId: server });
 
   s = rezOnApproach(s, OTOROSHI);
   s = drive(s, (x) => !x.run);
@@ -368,7 +371,7 @@ function flagshipBreach(second: SecondTrace): string[] {
   // The Runner is accessing PAD Campaign (they may pay its trash cost).
   expect(listed(s, "trash_accessed", PAD)).toBeDefined();
   s = must(s, { type: "finish_access" });
-  expect(serverOf(s, PAD)).not.toBe("hq");
+  expect(serverOf(s, PAD)).not.toBe(server);
 
   s = toBreach(rezOnApproach(s, SYNC_BRE));
   expect(s.corp.hand.length).toBeGreaterThan(0);
@@ -383,5 +386,9 @@ describe("SYNC BRE when Flagship already stops every other access in HQ (CR 7.4.
 
   it("control: with SYNC BRE's second trace failed, the Runner accesses Flagship and nothing else in the breach (CR 7.4.2b, 7.4.1a)", () => {
     expect(flagshipBreach("fails")).toEqual([FLAGSHIP]);
+  });
+
+  it.skip("control: on R&D, the Runner accesses Flagship and not the top card of R&D (filed, area 11, CR 7.4.2b)", () => {
+    expect(flagshipBreach("fails", "rd")).toEqual([FLAGSHIP]);
   });
 });

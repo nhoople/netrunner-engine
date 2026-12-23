@@ -827,7 +827,7 @@ describe("rearranged R&D cards are new objects (CR 1.12.3, 7.4.7a)", () => {
   });
 });
 
-describe('SYNC BRE\'s "access 1 fewer card": the HQ and R&D limit drops by 1; a remote or Archives accesses 1 fewer than its candidates (CR 7.3.5, 7.3.5b, 7.4.6)', () => {
+describe('SYNC BRE\'s "access 1 fewer card": one access comes off the total of the breach on every server (CR 7.3.5, 7.3.5b, 7.4.6)', () => {
   /** Run `server` on `s` and fire SYNC BRE's second subroutine. */
   function syncBreRun2(s: GameState, server: ServerId): GameState {
     const sync = putCard(s, "sync-bre", "corp:archives");
@@ -932,6 +932,83 @@ describe('SYNC BRE\'s "access 1 fewer card": the HQ and R&D limit drops by 1; a 
     const s = syncBreRun("hq", ["hq-interface"]);
     putCard(s, "hedge-fund", "corp:hq");
     putCard(s, "ice-wall", "corp:hq");
+    const accessed: string[] = [];
+    playOn(s, accessed);
+    expect(accessed).toHaveLength(1);
+  });
+
+  it("on HQ with a random access limit of 3 and 2 cards in HQ, the Runner accesses 1: the access comes off the cards there are, not the limit (CR 7.3.5)", () => {
+    const s = syncBreRun("hq", ["hq-interface", "hq-interface"]);
+    putCard(s, "hedge-fund", "corp:hq");
+    putCard(s, "ice-wall", "corp:hq");
+    const accessed: string[] = [];
+    playOn(s, accessed);
+    expect(accessed).toHaveLength(1);
+  });
+
+  it("on R&D with a random access limit of 3 and 2 cards in R&D, the Runner accesses 1 (CR 7.3.5)", () => {
+    const s = syncBreRun("rd", ["r-d-interface", "r-d-interface"]);
+    stackRd(s, ["hedge-fund", "ice-wall"]);
+    const accessed: string[] = [];
+    playOn(s, accessed);
+    expect(accessed).toHaveLength(1);
+  });
+
+  it("on HQ, a card installed in its root during the breach still adds one access (CR 7.4.6a, 7.3.5b)", () => {
+    let s = runnerTurn();
+    const grid = putCard(s, "manta-grid", "server:hq:root");
+    putCard(s, "manta-grid", "server:hq:root");
+    putCard(s, "hedge-fund", "corp:hq");
+    const extra = putCard(s, "manta-grid", "corp:hq");
+    s = syncBreRun2(s, "hq");
+    s = walk(
+      s,
+      (x) => x.run?.accessingCardId === grid.id,
+      (_x, ids) => ids.find((id) => id === grid.id),
+    );
+    moveCard(s, extra.id, "server:hq:root");
+    s = walk(s, (x) =>
+      Boolean(
+        x.pendingChoice?.options.some((o) => o.id.startsWith("root-access:")),
+      ),
+    );
+    s = must(s, {
+      type: "choose_option",
+      optionId: `root-access:yes:${extra.id}`,
+    });
+    const accessed = [grid.id];
+    playOn(s, accessed);
+    // The HQ card and 2 upgrades less 1, and 1 more for the upgrade that
+    // entered: 3 of the 4 cards.
+    expect(accessed).toHaveLength(3);
+  });
+
+  it("with Rip Deal, the Runner adds 1 card from the heap for the HQ card and misses 1 of the 2 cards in HQ's root (CR 7.3.5)", () => {
+    let s = runnerTurn();
+    putCard(s, "manta-grid", "server:hq:root");
+    putCard(s, "manta-grid", "server:hq:root");
+    putCard(s, "hedge-fund", "corp:hq");
+    const heap = putCard(s, "sure-gamble", "runner:heap");
+    const deal = putCard(s, "rip-deal", "runner:grip");
+    s.runner.credits = 10;
+    s = must(s, { type: "play_event", cardId: deal.id, serverId: "hq" });
+    const sync = putCard(s, "sync-bre", "corp:archives");
+    moveCard(s, sync.id, "removed-from-game");
+    evalEffect(
+      { state: s, sourceId: sync.id },
+      fx.do({ kind: "breach_reduce_access_remainder_of_run", amount: 1 }),
+    );
+    s = walk(s, (x) =>
+      Boolean(
+        x.pendingChoice?.options.some((o) => o.id.startsWith("decl:rip:")),
+      ),
+    );
+    const add = s.pendingChoice!.options.find((o) =>
+      o.id.startsWith("decl:rip:"),
+    )!;
+    expect(add.label).toBe("Add 1 from the heap to the grip");
+    s = must(s, { type: "choose_option", optionId: add.id });
+    expect(s.runner.hand).toContain(heap.id);
     const accessed: string[] = [];
     playOn(s, accessed);
     expect(accessed).toHaveLength(1);

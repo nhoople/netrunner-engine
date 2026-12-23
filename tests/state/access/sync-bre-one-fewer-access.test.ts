@@ -10,7 +10,8 @@
  * - CR 7.3.5: "Before the Runner begins accessing cards during a breach of
  *   HQ or R&D, the random access limit for that breach is determined".
  *   CR 7.3.5a: "By default, the random access limit is 1." CR 7.3.5b: "access
- *   additional cards" increases it. So the limit is 1 + 2 - 1 = 2.
+ *   additional cards" increases it, here to 1 + 2 = 3. SYNC BRE takes one
+ *   access off that breach, so 2 are left.
  *
  * The brief named SYNC BRE's "flipped side"; SYNC BRE is a piece of ice and
  * has no other side, so this follows its printed subroutine (CR 1.2.1).

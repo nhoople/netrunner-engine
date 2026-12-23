@@ -442,7 +442,8 @@ function playerView(
  * Edward Kim, Credit Crash or By Any Means will trash, and Credit Crash's
  * mark that its card is met, set as the access begins) are left out: they
  * would tell a seat what kind of card is accessed in R&D (CR 7.1.2), or
- * link a card a seat saw to the new object it became (CR 1.12.1).
+ * link a card a seat saw to the new object it became (CR 1.12.1). So is the
+ * engine's own count of accesses under SYNC BRE.
  */
 function publicRun(run: NonNullable<GameState["run"]>): PublicRunState {
   const {
@@ -452,6 +453,7 @@ function publicRun(run: NonNullable<GameState["run"]>): PublicRunState {
     trashFirstNonAgendaCardId: _crash,
     trashFirstNonAgendaAccessUsed: _crashUsed,
     byAnyMeansCardId: _bam,
+    reducedZoneAccessesLeft: _zoneAccesses,
     ...rest
   } = run;
   const copy = structuredClone(rest);

@@ -1,6 +1,7 @@
 /** Breaching a server (CR 11.5) and accessing a card within it (CR 11.6); part of STEPS in timing/graph.ts. */
 import {
   beginBreachAccess,
+  countAddedZoneCards,
   refreshHqHandCandidate,
   refreshRdDeckCandidate,
   accessLimitEndsBreach,
@@ -58,6 +59,7 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
       // (CR 7.4.5); then HQ's random card is offered from the hand as it is.
       pruneDepartedCandidates(s);
       refreshHqHandCandidate(s);
+      countAddedZoneCards(s);
       const cands = s.run!.accessCandidates;
       if (cands.length === 0 || accessLimitEndsBreach(s)) {
         log(

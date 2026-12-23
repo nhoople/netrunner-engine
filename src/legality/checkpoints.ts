@@ -1,3 +1,4 @@
+import { countAddedRootCandidate } from "../state/access/access.js";
 import type {
   CheckpointFrame,
   CheckpointKind,
@@ -627,13 +628,7 @@ export function declareRootEntry(
     pruneDepartedCandidates(state);
     const alreadyCandidate = run.accessCandidates.includes(cardId);
     noteCandidateAdded(state, cardId);
-    if (
-      !alreadyCandidate &&
-      run.randomAccessLimit !== null &&
-      !run.randomAccessLimitZoneOnly
-    ) {
-      run.randomAccessLimit += 1;
-    }
+    if (!alreadyCandidate) countAddedRootCandidate(run);
     log(
       state,
       `The Runner adds the card that entered the root as a candidate for access (CR ${cite}).`,

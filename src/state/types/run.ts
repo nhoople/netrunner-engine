@@ -553,8 +553,17 @@ export interface RunState {
    * instead of its own limits; the server is not breached (CR 7.1.10).
    */
   accessTotal?: number;
-  /** Accesses left of the breach's fixed total, when it has one. */
+  /**
+   * Accesses left of the breach's total, root cards included, when it has
+   * one: Counter Surveillance's `accessTotal`, or a breach of HQ or R&D
+   * under SYNC BRE.
+   */
   accessTotalLeft?: number;
+  /**
+   * Under SYNC BRE: how many of `accessTotalLeft` were counted for cards in
+   * the Corp's hand or deck, so a card that enters there can add one.
+   */
+  reducedZoneAccessesLeft?: number;
   /** Signal Jamming: cards cannot be installed until the run ends. */
   forbidInstallsUntilRunEnd?: boolean;
   /** The Turning Wheel: named central for +1 access this run. */

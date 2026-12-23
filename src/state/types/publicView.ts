@@ -104,6 +104,7 @@ export type PublicRunState = Omit<
   | "trashFirstNonAgendaCardId"
   | "trashFirstNonAgendaAccessUsed"
   | "byAnyMeansCardId"
+  | "reducedZoneAccessesLeft"
 > & {
   accessCandidates: (string | null)[];
   accessedCardIds: (string | null)[];
