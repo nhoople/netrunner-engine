@@ -29,11 +29,22 @@ import {
   legalActions,
 } from "../../../src/index.js";
 import type { Action, GameState, ZoneId } from "../../../src/index.js";
+import { evalEffect } from "../../../src/effects/eval.js";
+import { addCandidateDuringBreach } from "../../../src/state/access/access.js";
+import { trashCard } from "../../../src/state/hostingAndTrash/trash.js";
 import type {
   PublicRunState,
   Viewer,
 } from "../../../src/state/types/publicView.js";
-import { moveCard } from "../../../src/state/zones.js";
+import {
+  listCardInRun,
+  nameCardInRun,
+} from "../../../src/state/visibility/runCardNames.js";
+import {
+  cardsInZone,
+  moveCard,
+  settleObjects,
+} from "../../../src/state/zones.js";
 import {
   act,
   corpInstall,
@@ -136,20 +147,52 @@ function run(s: GameState, serverId: "hq" | "rd"): GameState {
 
 /**
  * `field` names the object `card` was before it went through a hidden zone,
- * so the Runner and a spectator lost track of it. Written by hand, where no
- * legal line is known in which one card does the same thing twice in a run.
+ * so the Runner and a spectator lost track of it. The field is set with what
+ * the engine sets it with, and `moveCard` moves the card, where no legal line
+ * is known in which one card does the same thing twice in a run.
  */
 function withEarlierName(s: GameState, field: Field, card: string): GameState {
   s = structuredClone(s);
-  const [held, place] = LISTS.includes(field)
-    ? [[card], `${field}[]`]
-    : RECORDS.includes(field)
-      ? [{ [card]: [] }, `${field}{}`]
-      : [card, field];
-  Object.assign(s.run!, { [field]: held });
-  s.run!.earlierObjectNames = [
-    { place, cardId: card, count: 1, lost: { runner: 1, spectator: 1 } },
-  ];
+  const run = s.run!;
+  switch (field) {
+    case "iceRezzedThisRunIds":
+    case "lokiIceIds":
+    case "peepingTomIceIds":
+    case "thunderboltGrantedIceIds":
+      listCardInRun(run, field, card);
+      break;
+    case "howlerId":
+    case "stealForbiddenAccessCardId":
+      nameCardInRun(run, field, card);
+      break;
+    case "kgEncounterBonusSubtypes":
+      evalEffect(
+        { state: s, sourceId: card },
+        {
+          op: "do",
+          action: {
+            kind: "panchatantra_apply_subtype",
+            iceId: card,
+            subtype: "ap",
+          },
+        },
+      );
+      break;
+    default:
+      throw new Error(`no earlier name is set up for ${field}`);
+  }
+  return movedAndBack(s, card);
+}
+
+/** The card goes through HQ (or R&D, from HQ) and back to its place. */
+function movedAndBack(s: GameState, card: string): GameState {
+  s = structuredClone(s);
+  const { zone } = s.cards[card]!;
+  const index = cardsInZone(s, zone).indexOf(card);
+  moveCard(s, card, zone === "corp:hq" ? "corp:rd" : "corp:hq");
+  settleObjects(s);
+  moveCard(s, card, zone, { index });
+  settleObjects(s);
   return s;
 }
 
@@ -158,10 +201,6 @@ const LISTS: readonly Field[] = [
   "lokiIceIds",
   "peepingTomIceIds",
   "thunderboltGrantedIceIds",
-];
-const RECORDS: readonly Field[] = [
-  "kgEncounterBonusSubtypes",
-  "persistentAccessCaps",
 ];
 
 const breaching = (s: GameState): boolean =>
@@ -895,7 +934,6 @@ describe("a card that does the same thing again as a new object is named for it 
     ["peepingTomIceIds", "peepingTom", "peeping-tom-1"],
     ["thunderboltGrantedIceIds", "hakarl", "hakarl-1-0-1"],
     ["howlerId", "howler", "howler-1"],
-    ["persistentAccessCaps", "flagship", "flagship-1"],
   ];
 
   it.each(AGAIN)("%s (%s)", (field, name, card) => {
@@ -914,6 +952,25 @@ describe("a card that does the same thing again as a new object is named for it 
         null,
         ref,
       ]);
+    }
+  });
+
+  it("persistentAccessCaps (flagship), trashed again from the root of HQ", () => {
+    const card = "flagship-1";
+    let s = structuredClone(lineOf("flagship").back);
+    // No legal line is known in which it is accessed twice in one breach, and
+    // its own limit ends that breach, so the engine's own trash is called.
+    addCandidateDuringBreach(s, card);
+    s = walk(s, (x) => x.run?.accessingCardId === card, {
+      answer: prefer("choose-cards-done", `root-access:yes:${card}`),
+    });
+    s = structuredClone(s);
+    s.cards[card]!.rezzed = true;
+    trashCard(s, card, { by: "runner", cause: "cost" });
+    for (const viewer of NOT_CORP) {
+      const ref = refOf(s, viewer, card);
+      const shown = fieldText(s, viewer, "persistentAccessCaps");
+      expect(shown, viewer).toContain(ref);
     }
   });
 
@@ -947,17 +1004,7 @@ describe("Chum is named during the next encounter only if it has not moved", () 
     s = walk(run(endTurn(s), "rd"), (x) => !!x.run?.chumNextIce, {
       rez: rezzed,
     });
-    if (moved) {
-      s = structuredClone(s);
-      s.run!.earlierObjectNames = [
-        {
-          place: "chumNextIce.chumSourceId",
-          cardId: "chum-1",
-          count: 1,
-          lost: { runner: 1, spectator: 1 },
-        },
-      ];
-    }
+    if (moved) s = movedAndBack(s, "chum-1");
     return walk(s, encountering("ice-wall-1"), { rez: rezzed });
   }
 

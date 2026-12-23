@@ -317,10 +317,15 @@ export function redactSecretIds<T>(
   secret: ReadonlySet<string>,
   known: Iterable<string> = [],
 ): T {
-  if (secret.size === 0) return value;
-  const pattern = tokenPattern(new Set([...secret, ...known]))!;
-  const redacted = (text: string) =>
-    text.replace(pattern, (id) => (secret.has(id) ? "[hidden]" : id));
+  const secretPattern = tokenPattern(secret);
+  if (!secretPattern) return value;
+  // Made only for a text that names a secret id: most name none.
+  let pattern: RegExp | null = null;
+  const redacted = (text: string) => {
+    if (text.search(secretPattern) < 0) return text;
+    pattern ??= tokenPattern(new Set([...secret, ...known]))!;
+    return text.replace(pattern, (id) => (secret.has(id) ? "[hidden]" : id));
+  };
   const walk = (item: unknown): unknown => {
     if (typeof item === "string") {
       if (secret.has(item)) return null;

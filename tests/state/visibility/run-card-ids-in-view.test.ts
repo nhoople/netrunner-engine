@@ -484,7 +484,7 @@ describe("a card moving does not hide another whose id ends with its id (CR 1.12
     s = endTurn(corpInstall(s, "cloud-eater-1", { ice: "hq" }));
     s = startRun(s, "hq", "approach_ice", 0);
     s = structuredClone(s);
-    s.run!.passedIceIds = ["cloud-eater-1"];
+    listCardInRun(s.run!, "passedIceIds", "cloud-eater-1");
     for (const viewer of ["corp", "runner", "spectator"] as const) {
       const view = getPublicView(s, viewer);
       const { id } = view.servers.find((server) => server.id === "hq")!.ice[0]!;
