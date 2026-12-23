@@ -273,7 +273,7 @@
         "card": "cupellation",
         "touching": 3,
         "rulings": 8,
-        "filed": 0
+        "filed": 1
       },
       {
         "card": "lotus-haze",
@@ -297,7 +297,7 @@
         "card": "flagship",
         "touching": 2,
         "rulings": 6,
-        "filed": 0
+        "filed": 3
       },
       {
         "card": "crisium-grid",
@@ -309,7 +309,7 @@
         "card": "hush",
         "touching": 2,
         "rulings": 5,
-        "filed": 0
+        "filed": 2
       }
     ]
   }

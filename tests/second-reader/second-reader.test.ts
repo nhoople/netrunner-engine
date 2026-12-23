@@ -55,6 +55,7 @@ import { drivers as fxHiddenSweep1c } from "./fx-hidden-sweep-1c.drivers.js";
 import { drivers as fxHiddenSweep1d } from "./fx-hidden-sweep-1d.drivers.js";
 import { drivers as fxHiddenSweep2 } from "./fx-hidden-sweep-2.drivers.js";
 import { drivers as fxSearchLeaks } from "./fx-search-leaks.drivers.js";
+import { drivers as rulings3b } from "./rulings-3b.drivers.js";
 import type { Driver } from "./driving.js";
 
 /**
@@ -96,6 +97,7 @@ const BATCHES: Array<{
   { name: "fx-hidden-sweep-1d", drivers: fxHiddenSweep1d },
   { name: "fx-hidden-sweep-2", drivers: fxHiddenSweep2 },
   { name: "fx-search-leaks", drivers: fxSearchLeaks },
+  { name: "rulings-3b", drivers: rulings3b },
 ];
 
 /**
