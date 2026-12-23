@@ -93,7 +93,7 @@
       "position": "Runner's turn. The Corp's identity is Mti Mwekundu: Life Improved, not yet used this turn. Formicary (rez cost 2) is installed unrezzed protecting R&D. HQ has no ice. Ice Wall is in HQ (the Corp's hand). The Corp has 10 credits. The Runner runs HQ.",
       "steps": [
         {
-          "label": "approach",
+          "label": "at-hq",
           "do": "With no ice to approach, the Runner approaches the server HQ (step 6.9.4g). The abilities of Mti Mwekundu and Formicary both meet their trigger conditions and are pending in the same reaction window."
         },
         {

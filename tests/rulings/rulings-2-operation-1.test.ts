@@ -331,7 +331,7 @@ describe("Ark Lockdown", () => {
 // ---------------------------------------------------------------------------
 
 describe("Audacity", () => {
-  it("Audacity: it counts itself toward the cards in HQ, so it needs itself and 2 other cards (ruling 1)", () => {
+  it("Audacity: its text asks for at least 2 other cards in HQ, so with only 1 other card it cannot be played (ruling 1; outdated in that part, CR 1.2.1: Audacity itself is not in the count)", () => {
     // HQ: Audacity, Hedge Fund and the card drawn at the mandatory draw.
     let s = newGame({ hq: ["audacity", "hedge-fund"] });
     expect(s.corp.hand).toHaveLength(3);
@@ -416,7 +416,8 @@ describe("Best Defense", () => {
     expect(optionIds(s).some((id) => id.includes("sure-gamble-1"))).toBe(false);
   });
 
-  it("Best Defense: it cannot trash a Corp card (ruling 3)", () => {
+  /** Best Defense just played: Ice Wall alone on HQ, PAD Campaign in a remote. */
+  function bestDefenseOnBothSides(): GameState {
     let s = newGame({
       hq: ["best-defense", "ice-wall", "pad-campaign"],
       grip: ["corroder"],
@@ -428,11 +429,20 @@ describe("Best Defense", () => {
     s = endTurn(s);
     // Tags for Best Defense's limit; how the Runner has them is not the point.
     s.runner.tags = 5;
-    s = play(s, "best-defense-1");
+    return play(s, "best-defense-1");
+  }
+
+  it("Best Defense: it cannot trash an installed asset, which has no install cost (ruling 3; answered part; CR 2.3.4)", () => {
+    const s = bestDefenseOnBothSides();
     expect(optionIds(s)).toContain("best-defense:corroder-1");
-    for (const corpCard of ["ice-wall-1", "pad-campaign-1"]) {
-      expect(optionIds(s).some((id) => id.includes(corpCard))).toBe(false);
-    }
+    expect(optionIds(s).some((id) => id.includes("pad-campaign-1"))).toBe(
+      false,
+    );
+  });
+
+  it.skip("Best Defense: it can trash ice, whose install cost is the number of other ice on its server (ruling 3; outdated in that part; filed, area 11, CR 2.3.4a, 3.4.6: only the Runner's cards are offered)", () => {
+    const s = bestDefenseOnBothSides();
+    expect(optionIds(s)).toContain("best-defense:ice-wall-1");
   });
 });
 
@@ -1262,7 +1272,7 @@ describe("Mass Commercialization", () => {
 // ---------------------------------------------------------------------------
 
 describe("NAPD Cordon", () => {
-  it.skip("NAPD Cordon: with Bellona, the Runner pays both additional costs at once, 13 credits, and GameNET gains 1 only once (ruling 1; filed, area 11, CR 1.16.2b: question: the engine gives GameNET no credit; the unverified 2020-04-23 ruling says 1, the second reader 2)", () => {
+  it.skip("NAPD Cordon: with Bellona, the Runner pays both additional costs at once, 13 credits, and GameNET gains 1 for each, 2 in all (ruling 1; outdated in that part, CR 1.16.2b; filed, area 11, CR 1.16.10: GameNET gives the Corp no credit for the steal costs)", () => {
     let s = newGame({
       hq: ["napd-cordon", "bellona"],
       corpIdentity: "gamenet-where-dreams-are-real",
@@ -1286,7 +1296,7 @@ describe("NAPD Cordon", () => {
     s = drive(s, (x) => !x.run);
     expect(s.runner.scoreArea).toContain("bellona-1");
     expect(s.runner.credits).toBe(runnerBefore - 13);
-    expect(s.corp.credits).toBe(corpBefore + 1);
+    expect(s.corp.credits).toBe(corpBefore + 2);
   });
 });
 

@@ -871,13 +871,13 @@ describe("Success", () => {
     expect(s.pendingChoice?.sourceId).toBe("success-1");
   });
 
-  it("Success: with Weyland Consortium: Built to Last, only the first of its advancements gains 2 credits (ruling 2)", () => {
+  it.skip("Success: with Weyland Consortium: Built to Last, each of its advancements gains 2 credits (ruling 2; outdated; filed, area 12, CR 9.6.6a, 9.6.4b: no checkpoint comes between them, but the engine pays once)", () => {
     let s = successTurn("weyland-consortium-built-to-last");
     const credits = s.corp.credits;
     s = play(s, "success-1");
     s = choose(s, "adv:ice-wall-1");
     expect(s.cards["ice-wall-1"]!.advancementCounters).toBe(2);
-    expect(s.corp.credits).toBe(credits + 2);
+    expect(s.corp.credits).toBe(credits + 4);
   });
 });
 

@@ -988,13 +988,11 @@ describe("Upayoga", () => {
     expect(s.runner.credits).toBe(0);
   });
 
-  it.skip("Upayoga: a Runner with no credits in the pool who loses the psi game loses 2 credits from Ghost Runner, usable during the run (ruling 1; follow-up; filed, area 15, CR 1.2.1: Ghost Runner does not lose the credits)", () => {
-    let s = losePsi(["ghost-runner"], 0);
-    if (s.pendingChoice?.sourceId === "ghost-runner-1") {
-      s = choose(s, choiceIds(s)[0]!);
-    }
+  it("Upayoga: a Runner with no credits in the pool who loses the psi game loses nothing, and Ghost Runner keeps its 3 hosted credits (ruling 1; follow-up; outdated, CR 1.10.3b, 1.10.4c)", () => {
+    const s = losePsi(["ghost-runner"], 0);
+    expect(s.pendingChoice?.sourceId).not.toBe("ghost-runner-1");
     expect(s.runner.credits).toBe(0);
-    expect(s.cards["ghost-runner-1"]!.hostedCredits).toBe(1);
+    expect(s.cards["ghost-runner-1"]!.hostedCredits).toBe(3);
   });
 });
 
