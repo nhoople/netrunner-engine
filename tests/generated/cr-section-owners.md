@@ -135,7 +135,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 10.1 | General | reference |  | 25 | 68 | 32 |
 | 10.2 | Information | area 4 |  | 446 | 1763 | 304 |
 | 10.3 | Checkpoints | fidelity |  | 269 | 365 | 93 |
-| 10.4 | Damage | area 9 |  | 49 | 145 | 55 |
+| 10.4 | Damage | area 9 |  | 49 | 146 | 55 |
 | 10.5 | Tags | area 15 |  | 20 | 11 | 8 |
 | 10.6 | Bad Publicity | area 15 |  | 7 | 22 | 12 |
 | 10.7 | Link | area 15 |  | 0 | 6 | 2 |
