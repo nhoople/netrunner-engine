@@ -285,8 +285,8 @@ export function canSwapCards(
 /**
  * What everyone can tell about whether ice `a` and ice `b` may swap
  * (CR 8.8.2): that it is legal, that it is not, or that it turns on what a
- * facedown one of them is, since Awakening Center hosts only bioroid ice. A
- * list of legal swaps must not tell them the last (CR 10.2.2a, 10.2.2b).
+ * facedown one of them is, since Awakening Center hosts only bioroid ice.
+ * What a facedown card is stays hidden information (CR 10.2.2a, 10.2.2b).
  */
 export function iceSwapInOpenView(
   state: GameState,
