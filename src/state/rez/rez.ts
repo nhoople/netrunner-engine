@@ -1455,7 +1455,7 @@ function iceRezAbilities(
         state.run.persistentTagsIfAgendaStolen ?? 0,
         card.tagsIfAgendaStolenThisRun ?? 0,
       );
-      // Stryker disable next-line StringLiteral: survivor: only ice takes this step, and no ice has the flag (see PR #1308, Found, not fixed)
+      // Stryker disable next-line StringLiteral,CallExpression: survivor: only ice takes this step, and no ice has the flag (see PR #1308, Found, not fixed)
       nameCardInRun(state.run, "persistentAmazeSourceId", cardId);
     }
   }

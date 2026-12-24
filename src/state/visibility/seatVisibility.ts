@@ -323,6 +323,7 @@ export function redactSecretIds<T>(
   // Made only for a text that names a secret id: most name none.
   let pattern: RegExp | null = null;
   const redacted = (text: string) => {
+    // Stryker disable next-line ConditionalExpression: only a shortcut; the pattern below leaves such a text as it is
     if (text.search(secretPattern) < 0) return text;
     pattern ??= tokenPattern(new Set([...secret, ...known]))!;
     return text.replace(pattern, (id) => (secret.has(id) ? "[hidden]" : id));
