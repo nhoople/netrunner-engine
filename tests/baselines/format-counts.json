@@ -429,6 +429,17 @@
         "cardDefFlags": 603
       },
       "reason": "shrink"
+    },
+    {
+      "date": "2026-12-24",
+      "engine": "v1.148.63",
+      "cards": "v1.148.10",
+      "counts": {
+        "knownPrimitiveKinds": 1418,
+        "oneCardKinds": 729,
+        "cardDefFlags": 602
+      },
+      "reason": "FX-facedown-upgrades: the persistent field is gone; one shared check says whether an installed Corp card's ability is active"
     }
   ]
 }
