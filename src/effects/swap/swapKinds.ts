@@ -24,7 +24,7 @@ import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import { serverIdForIce } from "../../cards/stubs.js";
 import {
   canSwapCards,
-  iceSwapTurnsOnHiddenFace,
+  iceSwapInOpenView,
   swapCards,
   swapLocationOf,
 } from "../../state/swap/swap.js";
@@ -848,23 +848,22 @@ export function applySwapKinds(
         partners.some((other) => canSwapCards(state, id, other, { chooser })),
       );
       // Which ice the Corp may pick can turn on what a facedown ice is:
-      // Awakening Center hosts only bioroid ice (CR 8.8.2). `undecided` holds
-      // the ice of each such swap that would add a pick to those the Runner
-      // can tell are legal. The choice then opens even with nothing to pick,
-      // and how many picks it has is hidden (CR 10.2.2a, 10.2.2b). Otherwise
-      // the count is open information (CR 10.2.3a).
-      const undecided = ice
-        .filter(
-          (id) =>
-            !partners.some((other) =>
-              canSwapCards(state, id, other, { chooser: "runner" }),
-            ),
-        )
-        .flatMap((id) =>
-          partners
-            .filter((other) => iceSwapTurnsOnHiddenFace(state, id, other))
-            .flatMap((other) => [id, other]),
-        );
+      // Awakening Center hosts only bioroid ice, and a swap keeps to that
+      // (CR 8.8.2). `undecided` holds the ice of each such swap that would
+      // add a pick to those everyone can tell are legal. The choice then
+      // opens even with nothing to pick, and how many picks it has is hidden
+      // (CR 10.2.2a, 10.2.2b). Otherwise the count is open information and
+      // may not be hidden (CR 10.2.3a, 10.2.3b).
+      const undecided = ice.flatMap((id) => {
+        const swaps = partners.map((other) => ({
+          other,
+          known: iceSwapInOpenView(state, id, other),
+        }));
+        if (swaps.some(({ known }) => known === "legal")) return [];
+        return swaps
+          .filter(({ known }) => known === "turns on a facedown ice")
+          .flatMap(({ other }) => [id, other]);
+      });
       const countHidden =
         chooser === "corp" && facesHiddenFromOthers(state, "corp", undecided);
       if (left.length === 0 && !countHidden) {

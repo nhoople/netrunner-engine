@@ -588,6 +588,30 @@ describe("Echo gains a power counter only while it is rezzed (CR 9.1.7, 9.6.5b)"
     }
   });
 
+  it("an ice picked earlier that is unrezzed again by the next pick: each option still names only its own ice to the Runner (CR 10.2.3a)", () => {
+    let s = game({ hq: ["shoot-the-moon", "echo", "echo", "pulse"] });
+    s = corpInstall(s, ECHO, { ice: "rd" });
+    s = corpInstall(s, "echo-2", { ice: "archives" });
+    s = toCorpAction(endTurn(toRunnerAction(endTurn(s))));
+    s = corpInstall(s, PULSE, { ice: "hq" });
+    // How the Runner was tagged is not under test.
+    s.runner.tags = 3;
+    s = act(s, { type: "play_operation", cardId: "shoot-the-moon-1" });
+    s = pick(s, `stm-rez:${PULSE}`);
+    const labels = () =>
+      getPublicView(s, "runner").pendingChoice!.options.map((o) => o.label);
+    const before = labels();
+    // The two Echoes, and to stop here.
+    expect(before).toHaveLength(3);
+    // Nor is what unrezzed the ice again.
+    Object.assign(s.cards[PULSE]!, { rezzed: false, faceup: false });
+    const after = labels();
+    expect(after.filter((l) => /Archives/.test(l))).toHaveLength(1);
+    expect(after.filter((l) => /R&D/.test(l))).toHaveLength(1);
+    expect(after.join()).not.toMatch(/HQ| and /);
+    expect(after).toEqual(before);
+  });
+
   it("control, rezzed together with Vanilla, which is not harmonic: Echo counts only its own rez (CR 9.6.5b)", () => {
     expect(shootTheMoon(VANILLA, ECHO).cards[ECHO]!.powerCounters).toBe(1);
   });

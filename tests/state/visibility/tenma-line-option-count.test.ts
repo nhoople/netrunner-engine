@@ -8,7 +8,8 @@
  *   facedown ice may trade with the ice there tells whether it is a bioroid.
  * - CR 10.2.2a, 10.2.2b: a facedown card in play is hidden information, and
  *   a player may not learn it without a game effect.
- * - CR 10.2.3a: what does not turn on a hidden card is open information.
+ * - CR 10.2.3a, 10.2.3b: what does not turn on a hidden card is open
+ *   information, and may not be hidden.
  *
  * Tenma Line (asset): "[click]: Swap 2 pieces of installed ice." Metamorph
  * (ice) swaps "2 other installed pieces of ice". Tāo Salonga (Runner
@@ -159,7 +160,39 @@ describe("the count is hidden when it turns on a facedown ice (CR 8.8.2, 10.2.2a
   });
 });
 
-describe("the count stays visible when no facedown ice decides it (CR 10.2.3a)", () => {
+describe("the count stays visible when no facedown ice decides it (CR 10.2.3a, 10.2.3b)", () => {
+  it("an ice on each of two Awakening Centers, both facedown: only bioroids can be there, so 2 picks, then 1", () => {
+    let s = newGame({
+      hq: ["tenma-line", "awakening-center", "awakening-center"],
+    });
+    putCard(s, "eli-1-0", "corp:hq", { id: "hosted" });
+    putCard(s, "viktor-1-0", "corp:hq", { id: "hosted-2" });
+    // Clicks and credits to build the board in one turn, as above.
+    s.corp.clicks = 12;
+    s.corp.credits = 40;
+    s = rez(corpInstall(s, "tenma-line-1", "new"), "tenma-line-1");
+    for (const [center, root, cardId] of [
+      [CENTER, "hq", "hosted"],
+      ["awakening-center-2", "rd", "hosted-2"],
+    ] as const) {
+      s = rez(corpInstall(s, center, { root }), center);
+      s = act(s, {
+        type: "basic_install",
+        cardId,
+        destination: { kind: "host_upgrade", hostId: center },
+      });
+    }
+    s = useTenma(toCorpAction(s));
+    const second = choose(s, "tenma:hosted");
+    for (const viewer of OTHERS) {
+      expect(counted(s, viewer)).toBe(2);
+      expect(counted(second, viewer)).toBe(1);
+    }
+    const end = choose(second, "tenma:hosted-2");
+    expect(end.cards.hosted?.hostId).toBe("awakening-center-2");
+    expect(end.cards["hosted-2"]?.hostId).toBe(CENTER);
+  });
+
   it("facedown ice in two servers, none on Awakening Center: 2 picks, then 1", () => {
     const s = useTenma(board({ rd: viktor, archives: enigma }));
     const second = choose(s, "tenma:rd");

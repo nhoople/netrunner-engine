@@ -146,10 +146,11 @@ function rootAccepts(
 }
 
 /**
- * Who judges whether a swap is legal: the player choosing, or
- * "any-facedown", for whom a facedown ice could be any ice.
+ * Who judges whether a swap is legal: the player choosing; "open", by what
+ * everyone can work out; or "any-facedown", for whom a facedown ice could be
+ * any ice.
  */
-type SwapJudge = Side | "any-facedown";
+type SwapJudge = Side | "open" | "any-facedown";
 
 /**
  * May `incoming` be hosted where `outgoing` is (CR 8.8.2)? Awakening Center
@@ -170,6 +171,12 @@ function hostAccepts(
     if (incoming.type !== "ice") return false;
     if (judge === "any-facedown" && !incoming.rezzed) return true;
     if (!(incoming.subtypes ?? []).includes("bioroid")) return false;
+    // Only a bioroid could have come to such a host, so everyone knows a
+    // facedown ice on one is a bioroid (CR 8.8.2, 10.2.3a).
+    if (judge === "open") {
+      const on = state.cards[incoming.hostId ?? ""];
+      return Boolean(incoming.rezzed || on?.hostsBioroidIceIgnoreInstallCost);
+    }
     return judge !== "runner" || Boolean(incoming.rezzed);
   }
   return incoming.type === outgoing.type;
@@ -276,20 +283,20 @@ export function canSwapCards(
 }
 
 /**
- * Does whether ice `a` and ice `b` may swap turn on what a facedown one of
- * them is (CR 8.8.2)? True when the Runner cannot tell that the swap is
- * legal and it would be if the facedown ice were a bioroid (Awakening
- * Center). A list of legal swaps must not tell them (CR 10.2.2a, 10.2.2b).
+ * What everyone can tell about whether ice `a` and ice `b` may swap
+ * (CR 8.8.2): that it is legal, that it is not, or that it turns on what a
+ * facedown one of them is, since Awakening Center hosts only bioroid ice. A
+ * list of legal swaps must not tell them the last (CR 10.2.2a, 10.2.2b).
  */
-export function iceSwapTurnsOnHiddenFace(
+export function iceSwapInOpenView(
   state: GameState,
   a: string,
   b: string,
-): boolean {
-  return (
-    !swapIsLegal(state, a, b, "runner") &&
-    swapIsLegal(state, a, b, "any-facedown")
-  );
+): "legal" | "illegal" | "turns on a facedown ice" {
+  if (swapIsLegal(state, a, b, "open")) return "legal";
+  return swapIsLegal(state, a, b, "any-facedown")
+    ? "turns on a facedown ice"
+    : "illegal";
 }
 
 function swapIsLegal(
