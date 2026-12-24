@@ -272,6 +272,7 @@ const RUN_FIELDS = {
   accessOnlyCardIds: "sent",
   forbiddenAccessCardIds: "sent",
   prunedAccessCandidateIds: "stripped",
+  earlierObjectNames: "stripped",
   persistentAccessCaps: "sent",
   identityInstalledProgramId: "sent",
   identityInstalledProgramTrashUnlessSubtype: "sent",
@@ -302,7 +303,11 @@ describe("every field of the run is decided for the seats' views (CR 7.1.2, 10.2
     const run = s.run as unknown as Record<string, unknown>;
     // Give every stripped field a value, so leaving it out is what is tested.
     for (const [field, view] of Object.entries(RUN_FIELDS)) {
-      if (view === "stripped" && run[field] === undefined) run[field] = true;
+      // The view reads this one, a list of notes, to leave names out.
+      if (field === "earlierObjectNames") run[field] = [];
+      else if (view === "stripped" && run[field] === undefined) {
+        run[field] = true;
+      }
     }
     for (const [field] of Object.entries(run)) {
       expect(

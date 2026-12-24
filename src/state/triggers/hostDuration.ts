@@ -12,6 +12,7 @@
  * duration" for the rest of that run (lingering; independent of the current).
  */
 
+import { listCardInRun } from "../visibility/runCardNames.js";
 import { log } from "../setupAndEnd/createGame.js";
 import {
   addLingeringEffect,
@@ -110,8 +111,7 @@ export function maybeGrantSystemSeizureRunDuration(
     );
     return;
   }
-  const grants = (state.run.strengthDurationRunInsteadBreakerIds ??= []);
-  if (!grants.includes(breakerId)) grants.push(breakerId);
+  listCardInRun(state.run, "strengthDurationRunInsteadBreakerIds", breakerId);
   log(
     state,
     `System Seizure — ${breaker} gains strength increases lasting for the remainder of the run (CR ${CR.ordinalWould.number}, ${CR.applyingReplacementEffects.number}).`,

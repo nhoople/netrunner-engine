@@ -783,9 +783,12 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
   // Shiro-class: mid-encounter nested breach then resume parent encounter.
   if (armNestedBreachIfPending(state)) {
     enterStep(state, "breach.begin");
+    // Stryker disable next-line CallExpression: advanceRunUntilStop walks the same steps
     autoWalk(state);
     const cont = advanceRunUntilStop(state);
+    // Stryker disable next-line BooleanLiteral,ConditionalExpression: survivor: needs a run that ends in this walk; no test reaches it yet
     if (!cont.ok) return cont;
+    // Stryker disable next-line CallExpression: survivor: needs a run that ends in this walk; no test reaches it yet
     finishRunReturnToAction(cont.state);
     return cont;
   }

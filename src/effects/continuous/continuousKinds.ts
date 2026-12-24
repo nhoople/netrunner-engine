@@ -3,6 +3,10 @@
  * granted subtypes and subroutines, blanking, can't-restrictions, hand size
  * and memory. The kind registry (`applyCoreKinds`) dispatches here.
  */
+import {
+  listCardInRun,
+  namedAgainInRun,
+} from "../../state/visibility/runCardNames.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 import { iceAtRunnerPosition } from "../../state/uninstallAndPosition/runPosition.js";
 import {
@@ -370,10 +374,7 @@ export function applyContinuousKinds(
         effect: { op: "do" as const, action: { kind: "end_the_run" as const } },
       };
       ice.subroutines = [...(ice.subroutines ?? []), granted];
-      if (!run.thunderboltGrantedIceIds) run.thunderboltGrantedIceIds = [];
-      if (!run.thunderboltGrantedIceIds.includes(iceId!)) {
-        run.thunderboltGrantedIceIds.push(iceId!);
-      }
+      listCardInRun(run, "thunderboltGrantedIceIds", iceId!);
       if (run.encounter?.iceId === iceId) {
         run.encounter.broken.push(false);
       }
@@ -487,10 +488,7 @@ export function applyContinuousKinds(
         log(state, `Sensei — no run.`);
         return { ok: true };
       }
-      if (!state.run.senseiEtrSourceIds) state.run.senseiEtrSourceIds = [];
-      if (!state.run.senseiEtrSourceIds.includes(sourceId)) {
-        state.run.senseiEtrSourceIds.push(sourceId);
-      }
+      listCardInRun(state.run, "senseiEtrSourceIds", sourceId);
       log(
         state,
         `${source.title} — other ice gains End the run after printed for remainder of run.`,
@@ -673,9 +671,7 @@ export function applyContinuousKinds(
         ...structuredClone(self.baseSubroutines),
       ];
       // "For the remainder of this run" (CR 9.10.1): restored at run end.
-      if (!(state.run.lokiIceIds ?? []).includes(sourceId)) {
-        state.run.lokiIceIds = [...(state.run.lokiIceIds ?? []), sourceId];
-      }
+      listCardInRun(state.run, "lokiIceIds", sourceId);
       if (state.run.encounter?.iceId === sourceId) {
         resetEncounterBreaks(
           state.run.encounter,
@@ -1094,7 +1090,14 @@ export function applyContinuousKinds(
       if (!run) return { ok: true };
       noteEncounterAnyIceAbilityUsed(state, sourceId);
       run.kgEncounterBonusSubtypes = run.kgEncounterBonusSubtypes ?? {};
-      const list = run.kgEncounterBonusSubtypes[action.iceId] ?? [];
+      // A subtype the ice gained before it moved is not this object's.
+      const list = namedAgainInRun(
+        run,
+        "kgEncounterBonusSubtypes{}",
+        action.iceId,
+      )
+        ? []
+        : (run.kgEncounterBonusSubtypes[action.iceId] ?? []);
       if (!list.includes(action.subtype)) list.push(action.subtype);
       run.kgEncounterBonusSubtypes[action.iceId] = list;
       if (!(ice.subtypes ?? []).includes(action.subtype)) {
@@ -1169,12 +1172,7 @@ export function applyContinuousKinds(
         },
       };
       ice.subroutines = [...(ice.subroutines ?? []), granted];
-      if (!state.run.thunderboltGrantedIceIds) {
-        state.run.thunderboltGrantedIceIds = [];
-      }
-      if (!state.run.thunderboltGrantedIceIds.includes(iceId)) {
-        state.run.thunderboltGrantedIceIds.push(iceId);
-      }
+      listCardInRun(state.run, "thunderboltGrantedIceIds", iceId);
       if (state.run.encounter?.iceId === iceId) {
         state.run.encounter.broken.push(false);
       }
@@ -1285,8 +1283,7 @@ export function applyContinuousKinds(
       // "It gains X subroutines for the remainder of this run": each
       // encounter adds X more, and the run's end removes them (CR 9.10.1).
       const run = state.run!;
-      const restored = (run.thunderboltGrantedIceIds ??= []);
-      if (!restored.includes(sourceId)) restored.push(sourceId);
+      listCardInRun(run, "thunderboltGrantedIceIds", sourceId);
       const have = (ice.subroutines ?? []).length;
       const extras = Array.from({ length: n }, (_, i) => ({
         id: `${ice.defId}-komainu-${have + i}`,

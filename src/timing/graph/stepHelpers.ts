@@ -592,7 +592,7 @@ export const SNITCH_EXPOSE = "snitch-expose";
 export function offerDelayedRunEndOrder(s: GameState): boolean {
   const runState = s.run;
   if (!runState || runState.delayedRunEndOrderResolved) return false;
-  const trashIds = (runState.breakersThatBroke ?? []).filter((id) => {
+  const trashIds = [...new Set(runState.breakersThatBroke)].filter((id) => {
     const card = s.cards[id];
     return (
       Boolean(card?.trashAfterBreakingThisRun) &&

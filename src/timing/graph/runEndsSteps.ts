@@ -1,4 +1,5 @@
 /** The run ends phase (CR 11.4 step 6, CR 6.9.6, 6.8); part of STEPS in timing/graph.ts. */
+import { objectNamedInRun } from "../../state/visibility/runCardNames.js";
 import { derezCard } from "../../state/rez/rez.js";
 import { noteKasiStringOnRunEnd } from "../../state/cardFlags/cardDeclarations.js";
 import {
@@ -252,12 +253,20 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
           runState.resumeAfterDelayedOrder = false;
         } else {
           clearTldrSubroutineCopies(s);
-          // Window: Corp may rez the ice derezzed at run begin (before cleanup).
+          // Window: Corp may rez the ice derezzed at run begin (before
+          // cleanup). Ice that left play since is not that ice (CR 1.12.2),
+          // and an offer to rez it would show the Runner which facedown card
+          // it is now (CR 10.2.2b).
+          const derezzedIceId = objectNamedInRun(
+            runState,
+            "eventDerezzedIceId",
+          );
           if (
             runState.mayRezEventDerezzedIceOnRunEndIgnoreCosts &&
-            runState.eventDerezzedIceId
+            // Stryker disable next-line ConditionalExpression: with no ice to name, the ability offers nothing
+            derezzedIceId
           ) {
-            const iceId = runState.eventDerezzedIceId;
+            const iceId = derezzedIceId;
             runState.mayRezEventDerezzedIceOnRunEndIgnoreCosts = false;
             runState.endedTheRun = true;
             const src = runState.runSourceId ?? iceId;
@@ -369,7 +378,7 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
           if (offerDelayedRunEndOrder(s)) return;
         }
         // Mayfly: trash if it broke a sub this run
-        for (const breakerId of runState.breakersThatBroke ?? []) {
+        for (const breakerId of new Set(runState.breakersThatBroke)) {
           const br = s.cards[breakerId];
           if (!br?.trashAfterBreakingThisRun) continue;
           if (!s.runner.installed.includes(breakerId)) continue;

@@ -497,6 +497,7 @@ describe("Savant (CR 9.8.5)", () => {
       op: "do",
       action: { kind: "break_sentry_or_code_gates" },
     });
+    expect(t.pendingChoice?.chooser).toBe("runner");
     expect(optionIds(t)).toEqual(["savant:sentry", "savant:code-gate"]);
     const next = choose(t, "savant:code-gate");
     expect(next.run!.encounter!.broken).toEqual([true]);

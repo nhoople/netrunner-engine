@@ -1,4 +1,5 @@
 /** Hooks that fire when ice is rezzed during a run, moved out of `effects/eval.ts`. */
+import { listCardInRun } from "../../state/visibility/runCardNames.js";
 import type { GameState } from "../../state/types/game.js";
 import { addIceStrengthBoostThisRun } from "../../state/continuous/lingeringEffects.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
@@ -68,12 +69,7 @@ export function fireIceRezDuringRunHooks(
           },
         };
         ice.subroutines = [...(ice.subroutines ?? []), granted];
-        if (!state.run.thunderboltGrantedIceIds) {
-          state.run.thunderboltGrantedIceIds = [];
-        }
-        if (!state.run.thunderboltGrantedIceIds.includes(iceId)) {
-          state.run.thunderboltGrantedIceIds.push(iceId);
-        }
+        listCardInRun(state.run, "thunderboltGrantedIceIds", iceId);
         if (state.run.encounter?.iceId === iceId) {
           state.run.encounter.broken.push(false);
         }

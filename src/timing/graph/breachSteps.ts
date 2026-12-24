@@ -1,4 +1,5 @@
 /** Breaching a server (CR 11.5) and accessing a card within it (CR 11.6); part of STEPS in timing/graph.ts. */
+import { carryEarlierNames } from "../../state/visibility/runCardNames.js";
 import {
   beginBreachAccess,
   countAddedZoneCards,
@@ -145,8 +146,11 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
     "auto",
     // An access outside a breach goes back to where the game was; one in
     // a breach goes on to the breach's next candidate (11.5_5).
-    (s) =>
-      s.run?.accessOutsideBreach ? endAccessOutsideBreach(s) : "breach.access",
+    // In braces, so that a change to this function puts one line, not the
+    // whole table, in CI's mutation scope (scripts/mutation-scope.ts).
+    (s) => {
+      return endAccessOutsideBreach(s);
+    },
     {
       onResolve: (s) => {
         endAccessVisibility(s, s.run?.accessingCardId);
@@ -280,6 +284,7 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
           }
           if (suspended?.iceId === parentId) {
             run.encounter = suspended;
+            carryEarlierNames(run, "suspendedEncounter", "encounter");
           } else {
             const subs = parent.subroutines ?? [];
             run.encounter = {

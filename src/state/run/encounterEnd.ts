@@ -129,8 +129,7 @@ export function noteEncounterEnds(s: GameState): void {
   }
   // Crypsis: if this breaker broke a sub, remove 1 virus or trash.
   // Tycoon: Corp gains credits if this breaker broke a sub.
-  const brokeBreakers =
-    runState.encounter?.breakersThatBrokeThisEncounter ?? [];
+  const brokeBreakers = new Set(encounter.breakersThatBrokeThisEncounter);
   for (const bid of brokeBreakers) {
     const br = s.cards[bid];
     if (!br) continue;
