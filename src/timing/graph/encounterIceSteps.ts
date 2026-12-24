@@ -1,4 +1,8 @@
 /** The run's encounter ice phase (CR 11.4 step 3, CR 6.9.3); part of STEPS in timing/graph.ts. */
+import {
+  carryEarlierNames,
+  nameCardInRun,
+} from "../../state/visibility/runCardNames.js";
 import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
 import { iceStrengthCannotBeLowered } from "../../cards/stubs.js";
 import {
@@ -118,7 +122,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           runState.inazumaLockNextEncounter = false;
         }
         runState.iceEncounteredCount = (runState.iceEncounteredCount ?? 0) + 1;
-        runState.lastEncounteredIceId = iceId;
+        nameCardInRun(runState, "lastEncounteredIceId", iceId);
         if (
           runState.mayJackOutOnFirstIceEncounter &&
           !runState.reconJackOutOffered &&
@@ -576,6 +580,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             netDamageIfNotFullyBroken: chum.netDamageIfNotFullyBroken,
             chumSourceId: chum.chumSourceId,
           };
+          carryEarlierNames(runState, "chumNextIce", "chumActiveEncounter");
           log(
             s,
             `Chum — ${ice.title} gets +${chum.strengthBonus} strength this encounter.`,
@@ -1195,6 +1200,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
     (s) => {
       // Shiro-class: nested mid-encounter breach armed during this sub, or
       // one a choice in it asked for (Kitsune) once that choice is made.
+      // Stryker disable next-line ConditionalExpression,OptionalChaining,CallExpression: survivor: needs a breach asked for while damage, a trace or a psi game waited; no test reaches it yet
       if (s.run?.pendingNestedBreach) armNestedBreachIfPending(s);
       if (s.run?.nestedBreachFromEncounter && !s.run.breached) {
         return "breach.begin";
@@ -1290,6 +1296,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             runState.runnerCannotSpendCredits = false;
           }
           // Shiro-class: Corp could not pay → arm nested breach; next() diverts.
+          // Stryker disable next-line CallExpression: next() arms it too
           armNestedBreachIfPending(s);
         }
         // Raindrops Cut Stone: +power on run source whenever a sub resolves

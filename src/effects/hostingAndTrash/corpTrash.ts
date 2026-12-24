@@ -2,6 +2,7 @@
  * The hooks that fire when a Corp card is trashed to Archives. The trash
  * itself is `trashCard` in `src/state/hostingAndTrash/trash.ts`.
  */
+import { namedAgainInRun } from "../../state/visibility/runCardNames.js";
 import { serverBeingBreached } from "../../state/run/run.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 import { addCandidateDuringBreach } from "../../state/access/access.js";
@@ -288,6 +289,7 @@ export function noteCorpCardTrashedToArchives(
       ...(state.run.persistentAccessCaps ?? {}),
       [cardId]: card.maxAccessOtherThanSelf,
     };
+    namedAgainInRun(state.run, "persistentAccessCaps{}", cardId);
   }
   if (wasInstalled) {
     onInstalledCorpCardTrashed(state, card, wasRezzed, trashedBy);

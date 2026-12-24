@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is rez.
  * The effect switch in eval.ts dispatches here.
  */
+import { objectNamedInRun } from "../../state/visibility/runCardNames.js";
 import { moveRunnerToIce } from "../../state/uninstallAndPosition/runPosition.js";
 import {
   type EffectCtx,
@@ -769,7 +770,8 @@ export function applyRezKinds(
     }
 
     case "may_rez_event_derezzed_ice_ignore_costs": {
-      const iceId = state.run?.eventDerezzedIceId;
+      const iceId =
+        state.run && objectNamedInRun(state.run, "eventDerezzedIceId");
       if (!iceId || !canRez(state, iceId, { costMode: "ignore_all" })) {
         log(state, `May rez event-derezzed ice — none it can rez.`);
         return { ok: true };

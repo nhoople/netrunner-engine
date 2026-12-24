@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is set.
  * The effect switch in eval.ts dispatches here.
  */
+import { carryEarlierNames } from "../../state/visibility/runCardNames.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { GameState } from "../../state/types/game.js";
 import type { Primitive } from "../ir/primitive.js";
@@ -147,6 +148,7 @@ export function applySetKinds(
       }
       if (state.run.encounter) {
         state.run.suspendedEncounter = structuredClone(state.run.encounter);
+        carryEarlierNames(state.run, "encounter", "suspendedEncounter");
       }
       state.run.resumeEncounterIceId = sourceId;
       state.run.forceEncounterIceId = action.iceId;

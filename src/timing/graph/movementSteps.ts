@@ -1,5 +1,9 @@
 /** The run's movement phase, through approaching the server (CR 11.4 step 4, CR 6.9.4); part of STEPS in timing/graph.ts. */
 import {
+  carryEarlierNames,
+  nameCardInRun,
+} from "../../state/visibility/runCardNames.js";
+import {
   setRunnerPosition,
   moveRunnerInward,
 } from "../../state/uninstallAndPosition/runPosition.js";
@@ -107,6 +111,7 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
           // where it left them.
           if (s.run.suspendedEncounter?.iceId === parentId) {
             s.run.encounter = s.run.suspendedEncounter;
+            carryEarlierNames(s.run, "suspendedEncounter", "encounter");
           } else {
             const subs = parent.subroutines ?? [];
             s.run.encounter = {
@@ -258,9 +263,9 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
                 ...(s.turn.currentRunPassedUnrezzedIceIds ?? []),
                 iceId,
               ];
-              runState.lastPassedUnrezzedIceId = iceId;
+              nameCardInRun(runState, "lastPassedUnrezzedIceId", iceId);
             } else if (ice.rezzed && !passReplaced) {
-              runState.lastPassedRezzedIceId = iceId;
+              nameCardInRun(runState, "lastPassedRezzedIceId", iceId);
               // Mass-Driver: when this program fully breaks a piece of ice,
               // the first N subs of the next encounter this run do not
               // resolve (CR 6.5.7b: only when it broke every subroutine).
@@ -351,6 +356,7 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
               }
             }
             // The encounter with this ice ends (CR 6.9.3e).
+            // Stryker disable next-line ConditionalExpression: an encounter with other ice has had its end noted by here
             if (runState.encounter?.iceId === iceId) noteEncounterEnds(s);
             // Sipa: "The first time each turn you pass the outermost piece
             // of ice protecting a server after fully breaking it, you may

@@ -308,25 +308,36 @@ export function stringsIn(value: unknown, out: Set<string>): void {
  * string that is such an id becomes null, an id inside a longer string
  * becomes `[hidden]`, and an object key that names one is left out, so an
  * id-keyed record cannot carry it either. Arrays keep their length: how
- * many cards there are is open information (CR 10.2.3a).
+ * many cards there are is open information (CR 10.2.3a). One id can end
+ * with another (Cloud Eater's with Eater's), so `known` gives the game's
+ * other ids: a secret one is not looked for inside those.
  */
-export function redactSecretIds<T>(value: T, secret: ReadonlySet<string>): T {
-  const pattern = tokenPattern(secret);
-  if (!pattern) return value;
-  const named = (text: string) => {
-    pattern.lastIndex = 0;
-    return pattern.test(text);
+export function redactSecretIds<T>(
+  value: T,
+  secret: ReadonlySet<string>,
+  // Stryker disable next-line ArrayDeclaration: no secret id is part of the stand-in id
+  known: Iterable<string> = [],
+): T {
+  const secretPattern = tokenPattern(secret);
+  if (!secretPattern) return value;
+  // Made only for a text that names a secret id: most name none.
+  let pattern: RegExp | null = null;
+  const redacted = (text: string) => {
+    // Stryker disable next-line ConditionalExpression: only a shortcut; the pattern below leaves such a text as it is
+    if (text.search(secretPattern) < 0) return text;
+    pattern ??= tokenPattern(new Set([...secret, ...known]))!;
+    return text.replace(pattern, (id) => (secret.has(id) ? "[hidden]" : id));
   };
   const walk = (item: unknown): unknown => {
     if (typeof item === "string") {
       if (secret.has(item)) return null;
-      return named(item) ? item.replace(pattern, "[hidden]") : item;
+      return redacted(item);
     }
     if (Array.isArray(item)) return item.map(walk);
     if (item && typeof item === "object") {
       const out: Record<string, unknown> = {};
       for (const [key, inner] of Object.entries(item)) {
-        if (secret.has(key) || named(key)) continue;
+        if (redacted(key) !== key) continue;
         out[key] = walk(inner);
       }
       return out;
@@ -350,7 +361,7 @@ export function seatPayload<T>(
   hidden: HiddenCards = hiddenCards(state, viewer),
 ): T {
   return toSeatRefs(
-    redactSecretIds(value, hidden.ids),
+    redactSecretIds(value, hidden.ids, Object.keys(state.cards)),
     seatRefs(state, viewer),
   );
 }
