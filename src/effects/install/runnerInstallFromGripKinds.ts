@@ -342,11 +342,17 @@ export function applyRunnerInstallFromGripKinds(
       const finish = (pick: string): EvalResult => {
         // Arissana: "When that run ends, trash that program if it is not a
         // trojan." The run-end step checks the program is still installed.
-        if (state.run && trackSubtype !== undefined) {
-          state.run.identityInstalledProgramId = pick;
-          state.run.identityInstalledProgramTrashUnlessSubtype = trackSubtype;
-        }
-        return evalEffect(ctx, installRunnerCardEffect(pick, spec));
+        const mark =
+          trackSubtype === undefined
+            ? undefined
+            : fx.do({
+                kind: "mark_installed_program",
+                cardId: pick,
+                // Stryker disable next-line StringLiteral: the run-end trash is what every other value means
+                until: "run_end_trash",
+                unlessSubtype: trackSubtype,
+              });
+        return evalEffect(ctx, installRunnerCardEffect(pick, spec, mark));
       };
       if (action.cardId && programs.includes(action.cardId)) {
         return finish(action.cardId);
@@ -423,15 +429,18 @@ export function applyRunnerInstallFromGripKinds(
       // "When the run ends, trash each program installed this way": the
       // run-end step trashes those still installed.
       const id = action.cardId;
-      if (state.run) {
-        state.run.dianaInstalledProgramIds = [
-          ...(state.run.dianaInstalledProgramIds ?? []),
-          id,
-        ];
-      }
       return evalEffect(
         ctx,
-        installRunnerCardEffect(id, { from: "grip", ignoreCosts: "all" }),
+        installRunnerCardEffect(
+          id,
+          { from: "grip", ignoreCosts: "all" },
+          fx.do({
+            kind: "mark_installed_program",
+            cardId: id,
+            // Stryker disable next-line StringLiteral: the run-end trash is what every other value means
+            until: "run_end_trash",
+          }),
+        ),
       );
     }
 
@@ -590,15 +599,17 @@ export function applyRunnerInstallFromGripKinds(
         log(state, `Compile — the Runner finds nothing.`);
         return { ok: true };
       }
-      if (state.run) {
-        state.run.winCompileInstalledProgramId = action.cardId;
-      }
       return evalEffect(
         ctx,
-        installRunnerCardEffect(action.cardId, {
-          from: action.zone,
-          ignoreCosts: "all",
-        }),
+        installRunnerCardEffect(
+          action.cardId,
+          { from: action.zone, ignoreCosts: "all" },
+          fx.do({
+            kind: "mark_installed_program",
+            cardId: action.cardId,
+            until: "run_end_add_to_stack_bottom",
+          }),
+        ),
       );
     }
     case "install_program_from_grip": {

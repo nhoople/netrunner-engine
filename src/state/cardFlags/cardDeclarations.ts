@@ -2,6 +2,7 @@
  * Static declarations that name one card's procedure. Each function runs
  * at the moment that declaration describes.
  */
+import { nameCardInRun } from "../visibility/runCardNames.js";
 import { setReducedBreachTotal } from "../access/access.js";
 import { markFaceupWithoutRez } from "../rez/active.js";
 import type { RunState } from "../types/run.js";
@@ -1153,7 +1154,7 @@ export function resolveDeclaration(
       subtractRunnerCreditPool(state, cost);
       // The encounter step bypasses this ice when the Runner encounters it
       // after this approach (CR 6.5.8a).
-      state.run.bypassNextEncounterIceId = iceId;
+      nameCardInRun(state.run, "bypassNextEncounterIceId", iceId);
       log(state, `Charlatan — pay ${cost}¢; bypass the ice when encountered.`);
     }
     if (iceId) offerGpiOnApproach(state, iceId);

@@ -27,6 +27,7 @@ import {
   type HiddenCards,
   idNames,
 } from "../state/visibility/seatVisibility.js";
+import { withoutLostCards } from "../state/visibility/runCardNames.js";
 import { candidatesNow } from "../state/access/access.js";
 import { installSourceZone } from "../state/install/playArea.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
@@ -453,7 +454,8 @@ function playerView(
  *
  * The candidates are shown as they are now (`candidatesNow`), and a card
  * accessed that has since become a new object is null in the lists of
- * accessed cards (`shownAccesses`).
+ * accessed cards (`shownAccesses`). Anywhere else in the run, a card that
+ * moved out of the viewer's sight is no longer named (`withoutLostCards`).
  */
 function publicRun(
   state: GameState,
@@ -471,10 +473,11 @@ function publicRun(
     prunedAccessCandidateIds: _pruned,
     cardsEnteredRootSinceCheckpoint: _entered,
     pendingRootEntryIds: _undeclared,
+    earlierObjectNames: _earlier,
     ...rest
   } = run;
   const copy: PublicRunState = {
-    ...structuredClone(rest),
+    ...withoutLostCards(state, structuredClone(rest), viewer),
     ...candidatesNow(state),
     ...shownAccesses(state, run, viewer),
   };

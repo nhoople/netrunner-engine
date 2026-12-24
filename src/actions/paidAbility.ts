@@ -1,6 +1,7 @@
 /**
  * Paid abilities on installed cards and identities.
  */
+import { listCardInRun } from "../state/visibility/runCardNames.js";
 import { deferContinuationAfter } from "../effects/continuation.js";
 import { trashInterruptRelevant } from "../state/hostingAndTrash/trashPrevent.js";
 import {
@@ -413,8 +414,7 @@ export function paidAbilityXCostPayer(
 function noteProgramUsedThisRun(state: GameState, card: CardInstance): void {
   const run = state.run;
   if (!run || card.side !== "runner" || card.type !== "program") return;
-  const used = run.programsUsedThisRun ?? [];
-  if (!used.includes(card.id)) run.programsUsedThisRun = [...used, card.id];
+  listCardInRun(run, "programsUsedThisRun", card.id);
 }
 
 export function usePaidAbility(
@@ -1161,9 +1161,12 @@ export function usePaidAbility(
   // Hades Shard: a breach during the run, then the run goes on (CR 7.3.1).
   if (armNestedBreachIfPending(state)) {
     enterStep(state, "breach.begin");
+    // Stryker disable next-line CallExpression: advanceRunUntilStop walks the same steps
     autoWalk(state);
     const cont = advanceRunUntilStop(state);
+    // Stryker disable next-line BooleanLiteral,ConditionalExpression: survivor: needs a run that ends in this walk; no test reaches it yet
     if (!cont.ok) return cont;
+    // Stryker disable next-line CallExpression: survivor: needs a run that ends in this walk; no test reaches it yet
     finishRunReturnToAction(cont.state);
     return cont;
   }

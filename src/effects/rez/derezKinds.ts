@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is derez.
  * The effect switch in eval.ts dispatches here.
  */
+import { nameCardInRun } from "../../state/visibility/runCardNames.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
@@ -271,7 +272,7 @@ export function applyDerezKinds(
       }
       derezCard(state, action.cardId, { by: derezzer(state, sourceId) });
       if (state.run) {
-        state.run.eventDerezzedIceId = action.cardId;
+        nameCardInRun(state.run, "eventDerezzedIceId", action.cardId);
       }
       return { ok: true };
     }

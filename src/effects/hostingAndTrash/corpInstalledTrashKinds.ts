@@ -418,8 +418,8 @@ export function applyCorpInstalledTrashKinds(
     }
 
     case "trash_ice_rezzed_this_run": {
-      const ids = state.run?.iceRezzedThisRunIds ?? [];
-      const targets = ids.filter((id) => {
+      const ids = new Set(state.run?.iceRezzedThisRunIds);
+      const targets = [...ids].filter((id) => {
         const c = state.cards[id];
         if (!c || c.type !== "ice") return false;
         // Still installed protecting a server.

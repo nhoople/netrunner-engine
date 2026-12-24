@@ -1,4 +1,5 @@
 import { cardsInRoot } from "../hostingAndTrash/host.js";
+import { carryEarlierNames } from "../visibility/runCardNames.js";
 import { getCardDef } from "../../cards/load.js";
 import { runnerIsTagged } from "../keywordsAndCredits/tags.js";
 import { openPendingChoose } from "../triggers/pendingChoice.js";
@@ -1259,6 +1260,7 @@ export function breachServerNow(
     ...kitsune,
     ...(run.encounter ? { resumeIceId: run.encounter.iceId } : {}),
   };
+  carryEarlierNames(run, "encounter.iceId", "pendingNestedBreach.resumeIceId");
 }
 
 /**
@@ -1287,8 +1289,14 @@ export function armNestedBreachIfPending(state: GameState): boolean {
   if (pending.resumeIceId) {
     if (run.encounter) {
       run.suspendedEncounter = structuredClone(run.encounter);
+      carryEarlierNames(run, "encounter", "suspendedEncounter");
     }
     run.resumeEncounterIceId = pending.resumeIceId;
+    carryEarlierNames(
+      run,
+      "pendingNestedBreach.resumeIceId",
+      "resumeEncounterIceId",
+    );
     run.nestedBreachFromEncounter = true;
   } else {
     // The run goes on from where it was when the breach completes.
@@ -1308,9 +1316,19 @@ export function armNestedBreachIfPending(state: GameState): boolean {
   // (CR 1.2.1, 7.3.4a).
   if (pending.firstAccessCardId) {
     run.firstHqAccessCardId = pending.firstAccessCardId;
+    carryEarlierNames(
+      run,
+      "pendingNestedBreach.firstAccessCardId",
+      "firstHqAccessCardId",
+    );
   }
   if (pending.trashIceAtBreachEnd) {
     run.kitsuneIceToTrashAtBreachEnd = pending.trashIceAtBreachEnd;
+    carryEarlierNames(
+      run,
+      "pendingNestedBreach.trashIceAtBreachEnd",
+      "kitsuneIceToTrashAtBreachEnd",
+    );
   }
   run.breachStoleOrTrashed = false;
   run.breached = false;
@@ -1404,9 +1422,19 @@ export function beginQueuedBreach(s: GameState): boolean {
   run.cannotAccessRoot = next.cannotAccessRoot ?? false;
   if (next.firstAccessCardId) {
     run.firstHqAccessCardId = next.firstAccessCardId;
+    carryEarlierNames(
+      run,
+      "queuedBreachesAfterCurrent[].firstAccessCardId",
+      "firstHqAccessCardId",
+    );
   }
   if (next.trashIceAtBreachEnd) {
     run.kitsuneIceToTrashAtBreachEnd = next.trashIceAtBreachEnd;
+    carryEarlierNames(
+      run,
+      "queuedBreachesAfterCurrent[].trashIceAtBreachEnd",
+      "kitsuneIceToTrashAtBreachEnd",
+    );
   }
   run.wakeImplantPending = false;
   run.wakeImplantResolved = false;
