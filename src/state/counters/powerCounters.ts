@@ -205,12 +205,14 @@ export function countHarmonicIceRezzedTogether(
   iceId: string,
   earlier: readonly string[],
 ): void {
-  const card = state.cards[iceId];
-  if (!card?.powerCounterOnHarmonicIceRez) return;
+  const card = state.cards[iceId]!;
+  if (!card.powerCounterOnHarmonicIceRez) return;
   if (!installedAbilitiesActive(state, iceId)) return;
   const n = earlier.filter((id) =>
-    (state.cards[id]?.subtypes ?? []).includes("harmonic"),
+    // Stryker disable next-line ArrayDeclaration: equivalent: Stryker's placeholder is no subtype
+    (state.cards[id]!.subtypes ?? []).includes("harmonic"),
   ).length;
+  // Stryker disable next-line ConditionalExpression: equivalent: placing 0 counters changes nothing but the log
   if (n === 0) return;
   card.powerCounters = (card.powerCounters ?? 0) + n;
   log(

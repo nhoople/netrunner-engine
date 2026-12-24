@@ -144,7 +144,7 @@ function stealAdditionalCreditsFromProtectingServerRoot(
   let total = 0;
   for (const id of server.root) {
     if (!installedAbilitiesActive(state, id)) continue;
-    total += state.cards[id]?.stealAdditionalCreditsFromProtectingServer ?? 0;
+    total += state.cards[id]!.stealAdditionalCreditsFromProtectingServer ?? 0;
   }
   return total;
 }
@@ -188,10 +188,12 @@ export function payStealAdditionalCosts(
   agendaId: string,
   serverId: string,
 ): ApplyResult {
+  // Not stopped by a cost that asks the Runner to choose cards (Degree Mill):
+  // the steal follows that choice, so the other costs are paid, or the steal
+  // refused, before it is made (CR 1.16.10b).
   for (const eff of stealAdditionalCosts(state, serverId, agendaId)) {
     const r = evalEffect({ state, sourceId: agendaId }, eff);
     if (!r.ok) return fail(r.error, r.cites);
-    if (state.pendingChoice) return ok(state);
   }
   return ok(state);
 }

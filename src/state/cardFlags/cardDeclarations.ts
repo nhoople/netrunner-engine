@@ -249,6 +249,7 @@ export function ensureConditionalSubroutine(
     Object.values(state.cards).some(
       (card) =>
         (card.zone === "corp:play-area" || card.zone === "runner:play-area") &&
+        // Stryker disable next-line ArrayDeclaration: equivalent: Stryker's placeholder is no subtype
         (card.subtypes ?? []).includes("current"),
     );
   const mark = `${ice.id}:conditional-etr`;

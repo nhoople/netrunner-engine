@@ -98,7 +98,7 @@ export function trashingKeepsScoreRestriction(
 ): boolean {
   if (agenda.type !== "agenda") return true;
   const reduction = installedAbilitiesActive(state, trashId)
-    ? (state.cards[trashId]?.advancementRequirementReduction ?? 0)
+    ? (state.cards[trashId]!.advancementRequirementReduction ?? 0)
     : 0;
   if (reduction <= 0) return true;
   const req = effectiveAdvancementRequirement(state, agenda) + reduction;

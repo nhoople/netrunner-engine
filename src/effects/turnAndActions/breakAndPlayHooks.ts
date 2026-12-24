@@ -58,10 +58,10 @@ export function fireAfterBreakSubroutineHooks(
   if (state.run?.attackedServerId && runnerIsTagged(state)) {
     const root = state.servers[state.run.attackedServerId]?.root ?? [];
     for (const sid of root) {
-      const up = state.cards[sid];
-      const amt = up?.gainCreditsOnBreakSubThisServerIfTagged;
-      if (!up || typeof amt !== "number") continue;
       if (!installedAbilitiesActive(state, sid)) continue;
+      const up = state.cards[sid]!;
+      const amt = up.gainCreditsOnBreakSubThisServerIfTagged;
+      if (typeof amt !== "number") continue;
       state.corp.credits += amt;
       log(
         state,

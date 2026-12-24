@@ -174,6 +174,7 @@ function hostAccepts(
     // Only a bioroid could have come to such a host, so everyone knows a
     // facedown ice on one is a bioroid (CR 8.8.2, 10.2.3a).
     if (judge === "open") {
+      // Stryker disable next-line StringLiteral: equivalent: no card has the placeholder's id
       const on = state.cards[incoming.hostId ?? ""];
       return Boolean(incoming.rezzed || on?.hostsBioroidIceIgnoreInstallCost);
     }
@@ -294,9 +295,11 @@ export function iceSwapInOpenView(
   b: string,
 ): "legal" | "illegal" | "turns on a facedown ice" {
   if (swapIsLegal(state, a, b, "open")) return "legal";
-  return swapIsLegal(state, a, b, "any-facedown")
-    ? "turns on a facedown ice"
-    : "illegal";
+  if (!swapIsLegal(state, a, b, "any-facedown")) {
+    // Stryker disable next-line StringLiteral: equivalent: callers only compare the answer with the other two
+    return "illegal";
+  }
+  return "turns on a facedown ice";
 }
 
 function swapIsLegal(
@@ -338,15 +341,16 @@ export function swapCards(
   b: string,
   options: SwapOptions = {},
 ): SwapResult {
-  const at = swapLocationOf(state, a);
-  const bt = swapLocationOf(state, b);
-  if (!at || !bt || !canSwapCards(state, a, b, options)) {
+  if (!canSwapCards(state, a, b, options)) {
     log(
       state,
       `That swap does nothing: a card cannot be swapped into a location it may not occupy (CR ${CR.swapOnlyToValidLocation.number}).`,
     );
     return { swapped: false };
   }
+  // A legal swap has a location for both cards.
+  const at = swapLocationOf(state, a)!;
+  const bt = swapLocationOf(state, b)!;
   const names = `${openCardName(state, a, "runner")} and ${openCardName(state, b, "runner")}`;
   if (at.installed && bt.installed) {
     const runRule = runRuleOfSwap(state, [a, b], null);

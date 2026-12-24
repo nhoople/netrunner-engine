@@ -21,6 +21,7 @@ import { passIdle } from "../../../src/demo/passIdle.js";
 import type { GameState } from "../../../src/state/types/game.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
 import {
+  installCorpOnHost,
   newRemote,
   playToRunnerAction,
   putCard,
@@ -135,6 +136,35 @@ describe("ezaM's swap with another ice (CR 8.8.2, 10.2.2a)", () => {
     expect(labelOf(s, "swap-ice:iw-1")).toBe("Swap with Ice Wall");
     expect(s.pendingChoice?.optionCountHidden).toBe(true);
     expect(s.servers.hq.ice).toEqual(["ez-1"]);
+  });
+});
+
+describe("the Runner's swap of ice protecting the attacked server (CR 8.8.2, 10.2.2a)", () => {
+  it("offers ice on Awakening Center only for ice the Runner can see is a bioroid", () => {
+    const offered = (rezzed: boolean) => {
+      const s = createInitialState();
+      putCard(s, "awakening-center", "server:hq:root", { id: "ac-1" });
+      rez(s, "ac-1");
+      const hosted = installCorpOnHost(s, "eli-1-0", "ac-1");
+      rez(s, hosted.id);
+      putCard(s, "viktor-1-0", "server:rd:ice", { id: "vik-1" });
+      if (rezzed) rez(s, "vik-1");
+      putCard(s, "ice-wall", "server:archives:ice", { id: "iw-1" });
+      putCard(s, "enigma", "server:archives:ice", { id: "en-1" });
+      const r = evalEffect(
+        { state: s, sourceId: s.runner.identityId },
+        fx.do({
+          kind: "swap_protecting_attacked_ice_pick_other",
+          protectingIceId: "vik-1",
+        }),
+      );
+      expect(r.ok).toBe(true);
+      return (s.pendingChoice?.options ?? []).flatMap((o) =>
+        [hosted.id, "iw-1", "en-1"].filter((id) => o.id.endsWith(id)),
+      );
+    };
+    expect(offered(false).sort()).toEqual(["en-1", "iw-1"]);
+    expect(offered(true)).toHaveLength(3);
   });
 });
 

@@ -569,7 +569,7 @@ function additionalCostToTrash(
   cardId: string,
 ): Effect | undefined {
   return installedAbilitiesActive(state, cardId)
-    ? state.cards[cardId]?.trashAdditionalCost
+    ? state.cards[cardId]!.trashAdditionalCost
     : undefined;
 }
 

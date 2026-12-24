@@ -544,7 +544,7 @@ export function stealDecision(
         for (const sid of root) {
           if (!installedAbilitiesActive(state, sid)) continue;
           stealCredits +=
-            state.cards[sid]?.stealAdditionalCreditsFromProtectingServer ?? 0;
+            state.cards[sid]!.stealAdditionalCreditsFromProtectingServer ?? 0;
         }
       }
       stealCredits += stealAdditionalCreditsFromActiveLockdowns(state, id);
@@ -556,6 +556,7 @@ export function stealDecision(
       const hasAdditionalCost =
         stealClicks > 0 ||
         stealCredits > 0 ||
+        // Stryker disable next-line StringLiteral: equivalent: no server has the placeholder's id
         stealAdditionalCosts(state, attacked ?? "", id).length > 0;
       if (
         !damagePrevented &&

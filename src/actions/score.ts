@@ -415,18 +415,14 @@ export function fireScoreOrStealSideEffects(
     }
   }
 
-  // Vera Ivanovna-class: rezzed Corp installed onAgendaScoredOrStolen
-  {
-    const veraIds = [];
-    for (const server of Object.values(state.servers)) {
-      for (const id of [...server.root, ...server.ice]) {
-        if (!state.cards[id]?.onAgendaScoredOrStolen) continue;
-        if (!installedAbilitiesActive(state, id)) continue;
-        veraIds.push(id);
-      }
-    }
-    fireOnAgendaScoredOrStolen(state, veraIds);
-  }
+  // Vera Ivanovna-class: rezzed Corp installed onAgendaScoredOrStolen, which
+  // the call below looks for among the active installed cards.
+  fireOnAgendaScoredOrStolen(
+    state,
+    Object.values(state.servers)
+      .flatMap((server) => [...server.root, ...server.ice])
+      .filter((id) => installedAbilitiesActive(state, id)),
+  );
 
   if (
     (state.turn.inlineConditionalPending ?? []).length > 0 ||

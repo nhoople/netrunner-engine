@@ -354,6 +354,7 @@ export function removeCardFromCurrentZone(
   // the rest of what she hosted (CR 1.13.13).
   if (
     card?.returnHostedBadPublicityOnUninstall &&
+    // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: taking 0 bad publicity changes nothing but the log
     (card.badPublicityCounters ?? 0) > 0 &&
     installedAbilitiesActive(state, cardId)
   ) {

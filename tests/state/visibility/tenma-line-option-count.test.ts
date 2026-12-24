@@ -282,5 +282,32 @@ describe("the count stays visible when no facedown ice decides it (CR 10.2.3a, 1
     for (const viewer of ["runner", "corp", "spectator"] as const) {
       expect(counted(s, viewer)).toBe(3);
     }
+    expect(s.pendingChoice?.hiddenFromOpponent ?? false).toBe(false);
+  });
+});
+
+describe("the picks are marked hidden from the other side whenever the count is, or one is facedown (CR 10.2.2a, 10.2.2b)", () => {
+  const marked = (s: GameState) => s.pendingChoice?.hiddenFromOpponent ?? false;
+
+  it("one facedown ice among rezzed ones: hidden", () => {
+    const s = useTenma(board({ rd: viktor, archives: up(enigma) }));
+    expect(ids(s)).toHaveLength(2);
+    expect(marked(s)).toBe(true);
+  });
+
+  it("every ice rezzed: not hidden", () => {
+    const s = useTenma(board({ rd: up(viktor), archives: up(enigma) }));
+    expect(ids(s)).toHaveLength(2);
+    expect(marked(s)).toBe(false);
+  });
+
+  it("only a rezzed pick left, its count hidden: hidden, or the mark would tell that the facedown ice is no bioroid", () => {
+    const s = useTenma(
+      board({ hosted: up(eli), rd: up(viktor), archives: enigma }),
+    );
+    const second = choose(s, "tenma:hosted");
+    expect(ids(second)).toEqual(["tenma:rd"]);
+    expect(counted(second, "runner")).toBe("hidden");
+    expect(marked(second)).toBe(true);
   });
 });

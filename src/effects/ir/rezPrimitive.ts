@@ -50,7 +50,7 @@ export type RezPrimitive =
       kind: "rez_one_protecting_attacked_ignore_costs";
       cardId: string;
       remaining: number;
-      rezzed?: string[];
+      rezzed: string[];
     }
   /**
    * The Corp may rez 1 installed card paying `discount` less (Executive
@@ -73,7 +73,7 @@ export type RezPrimitive =
    * Shoot the Moon: rez `cardId`, then offer the next; without it, the next.
    * `rezzed`: the ice it has already rezzed, in order.
    */
-  | { kind: "rez_pick"; cardId?: string; rezzed?: string[] }
+  | { kind: "rez_pick"; cardId?: string; rezzed: string[] }
   | { kind: "may_corp_rez_ignoring_cost" }
   | { kind: "rez_emp_device_limit_ice_this_run" }
   | { kind: "may_rez_surat_discount"; discount?: number }

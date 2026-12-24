@@ -548,6 +548,7 @@ function orderSubtypeLayer(
   return orderByDependency(
     collectSubtypeLayerSteps(state),
     (a, b) => subtypeStepDependsOn(state, a, b),
+    // Stryker disable next-line ArrayDeclaration: equivalent: no card has the placeholder's id, so nothing more counts as blanked
     (e) => (e.layer === "blank" ? e.targetIds : []),
   );
 }

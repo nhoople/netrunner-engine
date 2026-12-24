@@ -56,6 +56,7 @@ import {
   cardsDataPresent,
   crDataPresent,
   effectiveIceSubtypes,
+  fx,
   getPublicView,
   legalActions,
 } from "../../../src/index.js";
@@ -68,6 +69,7 @@ import {
   endTurn,
   installAndScore,
   newGame,
+  play,
   rez,
   runnerInstall,
   score,
@@ -109,6 +111,9 @@ const HOUND = "news-hound-1";
 const PAYWALL = "paywall-implementation-1";
 const WENDIGO = "wendigo-1";
 const CRADLE = "cats-cradle-1";
+const MEETING = "hacktivist-meeting-1";
+const PHAT = "phat-gioan-baotixita";
+const POWERS = "the-powers-that-be-1";
 
 const game = (cards: Deal) =>
   newGame({ corpIdentity: "the-syndicate-profit-over-principle", ...cards });
@@ -309,6 +314,96 @@ describe("Daniela Jorge Inácio adds a cost to steal only while she is rezzed (C
     expect(after.runner.scoreArea).toEqual([MERGER]);
     expectTwoGripCardsToStack(s, after);
   });
+
+  it("rezzed, with a cost the game cannot carry out: the steal is refused and nothing changes (CR 1.16.10b)", () => {
+    const { s } = breachWithMerger("daniela-jorge-inacio", true, GRIP_OF_3);
+    const accessing = access(s, MERGER);
+    // No printed cost fails once the steal is offered, so one is put here:
+    // she is no icebreaker, and her strength cannot be raised.
+    accessing.cards[DANIELA]!.stealAdditionalCostFromProtectingServer = fx.do({
+      kind: "pump_strength",
+      amount: 1,
+    });
+    const before = snapshot(accessing);
+    const r = applyAction(accessing, { type: "steal_agenda", cardId: MERGER });
+    expect(r.ok).toBe(false);
+    expect(accessing).toEqual(before);
+  });
+
+  /**
+   * The Runner, with Corroder and Gordian Blade installed, accesses Degree
+   * Mill in the root of a remote that Daniela is in, and steals it.
+   */
+  function stealDegreeMill(rezzed: boolean) {
+    const before = accessDegreeMill("daniela-jorge-inacio", rezzed);
+    let s = step(before, { type: "steal_agenda", cardId: "degree-mill-1" });
+    expect(s.pendingChoice).not.toBeNull();
+    // Her cost is paid with Degree Mill's, not after the steal.
+    expect(s.runner.hand).toHaveLength(
+      before.runner.hand.length - (rezzed ? 2 : 0),
+    );
+    while (s.pendingChoice) {
+      expect(s.runner.scoreArea, "not stolen before its cost is paid").toEqual(
+        [],
+      );
+      const card = s.pendingChoice.options.find((o) =>
+        /corroder|gordian/i.test(o.id),
+      );
+      s = step(s, { type: "choose_option", optionId: card!.id });
+    }
+    expect(s.runner.scoreArea).toEqual(["degree-mill-1"]);
+    expect(s.runner.installed).toEqual([]);
+    return { before, s };
+  }
+
+  /** The access that `stealDegreeMill` steals in, with `upgrade` for her. */
+  function accessDegreeMill(upgrade: string, rezzed: boolean) {
+    const id = `${upgrade}-1`;
+    let s = game({
+      hq: [upgrade, "degree-mill"],
+      grip: ["corroder", "gordian-blade", ...GRIP_OF_3],
+    });
+    s = corpInstall(s, id, "new");
+    const server = serverOf(s, id);
+    s = corpInstall(s, "degree-mill-1", { root: server });
+    if (rezzed) s = rez(s, id);
+    s = endTurn(s);
+    // Credits to install both programs: how the Runner got them is not
+    // under test.
+    s.runner.credits = 20;
+    s = toRunnerAction(
+      runnerInstall(runnerInstall(s, CORRODER), "gordian-blade-1"),
+    );
+    s = startRunAt(s, server, "breach", null);
+    return access(s, "degree-mill-1");
+  }
+
+  it("unrezzed: Degree Mill in her root is stolen for its own additional cost alone (CR 9.1.7)", () => {
+    const { before, s } = stealDegreeMill(false);
+    expect(s.runner.hand).toEqual(before.runner.hand);
+    expect(s.runner.deck).toHaveLength(before.runner.deck.length + 2);
+  });
+
+  it("control, rezzed: stealing Degree Mill from her root costs both its own additional cost and hers (CR 1.16.10, 1.16.10b)", () => {
+    const { before, s } = stealDegreeMill(true);
+    expect(s.runner.hand).toHaveLength(before.runner.hand.length - 2);
+    expect(s.runner.deck).toHaveLength(before.runner.deck.length + 4);
+  });
+
+  it.each([
+    [0, false],
+    [1, true],
+  ])(
+    "Degree Mill beside a rezzed Strongbox, with %i clicks left: the steal is offered: %s (CR 1.16.10b)",
+    (clicks, offered) => {
+      const s = accessDegreeMill("strongbox", true);
+      // How the Runner spent the others is not under test.
+      s.runner.clicks = clicks;
+      expect(legalActions(s).some((a) => a.type === "steal_agenda")).toBe(
+        offered,
+      );
+    },
+  );
 });
 
 /** The Runner accesses Daniela, alone in a remote's root. */
@@ -474,11 +569,16 @@ describe("Henry Phillips pays only while he is rezzed and has his ability (CR 9.
    */
   function corpGainFromBreak(rezzed: boolean, how: "light the fire" | "basic") {
     let s = game({
-      hq: ["henry-phillips", "vanilla"],
+      hq: ["henry-phillips", "vanilla", "red-herrings"],
       grip: ["corroder", "light-the-fire", "sure-gamble"],
     });
     s = corpInstall(s, HENRY, "new");
     const server = serverOf(s, HENRY);
+    // Another active card beside him, with no such ability.
+    s = rez(
+      corpInstall(s, "red-herrings-1", { root: server }),
+      "red-herrings-1",
+    );
     s = corpInstall(s, VANILLA, { ice: server });
     if (rezzed) s = rez(s, HENRY);
     s = runnerInstall(runnerInstall(endTurn(s), CORRODER), LTF);
@@ -557,14 +657,29 @@ describe("Echo gains a power counter only while it is rezzed (CR 9.1.7, 9.6.5b)"
   });
 
   /** Shoot the Moon, with a tag for each of these, rezzes them in this order. */
-  function shootTheMoon(...order: string[]) {
+  const shootTheMoon = (...order: string[]) => moonShot(order, false);
+  /** The same, with Hush hosted on the first Echo. */
+  const shootTheMoonWithHush = (...order: string[]) => moonShot(order, true);
+
+  function moonShot(order: string[], hush: boolean) {
     let s = game({
       hq: ["shoot-the-moon", "echo", "echo", "pulse", "vanilla"],
+      grip: ["hush"],
     });
     s = corpInstall(s, ECHO, { ice: "rd" });
     s = corpInstall(s, "echo-2", { ice: "archives" });
     s = corpInstall(s, PULSE, { ice: "hq" });
-    s = toCorpAction(endTurn(toRunnerAction(endTurn(s))));
+    s = toRunnerAction(endTurn(s));
+    if (hush) {
+      s = act(s, {
+        type: "basic_install",
+        cardId: "hush-1",
+        destination: { kind: "host_ice", iceId: ECHO },
+      });
+      expect(s.cards["hush-1"]!.hostId).toBe(ECHO);
+      s = toRunnerAction(s);
+    }
+    s = toCorpAction(endTurn(s));
     s = corpInstall(s, VANILLA, { ice: "rd" });
     // How the Runner was tagged is not under test.
     s.runner.tags = order.length;
@@ -615,6 +730,17 @@ describe("Echo gains a power counter only while it is rezzed (CR 9.1.7, 9.6.5b)"
   it("control, rezzed together with Vanilla, which is not harmonic: Echo counts only its own rez (CR 9.6.5b)", () => {
     expect(shootTheMoon(VANILLA, ECHO).cards[ECHO]!.powerCounters).toBe(1);
   });
+
+  it("control, Vanilla rezzed after Echo: Vanilla, which has no such ability, gets no counter", () => {
+    const s = shootTheMoon(ECHO, VANILLA);
+    expect(s.cards[VANILLA]!.powerCounters ?? 0).toBe(0);
+    expect(s.cards[ECHO]!.powerCounters).toBe(1);
+  });
+
+  it("an Echo that Hush has taken the abilities of counts no ice rezzed with it (CR 9.1.9a)", () => {
+    const s = shootTheMoonWithHush(PULSE, ECHO);
+    expect(s.cards[ECHO]!.powerCounters ?? 0).toBe(0);
+  });
 });
 
 describe("News Hound gains its subroutine only while it is rezzed (CR 9.1.7)", () => {
@@ -623,11 +749,16 @@ describe("News Hound gains its subroutine only while it is rezzed (CR 9.1.7)", (
   const TRACE = "Trace[3]. If successful, give the Runner 1 tag.";
 
   /** The Runner approaches News Hound on R&D, with a current active or not. */
-  function approachHound(current: boolean) {
-    let s = game({ hq: ["news-hound", "paywall-implementation"] });
+  function approachHound(current: "corp" | "runner" | null) {
+    let s = game({
+      hq: ["news-hound", "paywall-implementation"],
+      grip: ["hacktivist-meeting"],
+    });
     s = corpInstall(s, HOUND, { ice: "rd" });
-    if (current) s = act(s, { type: "play_operation", cardId: PAYWALL });
-    s = run(toRunnerAction(endTurn(s)), "rd", "basic");
+    if (current === "corp") s = play(s, PAYWALL);
+    s = toRunnerAction(endTurn(s));
+    if (current === "runner") s = toRunnerAction(play(s, MEETING));
+    s = run(s, "rd", "basic");
     s = drive(s, (x) => mayTake(x, "rez_ice"));
     expect(s.cards[HOUND]!.rezzed).toBe(false);
     return s;
@@ -640,17 +771,22 @@ describe("News Hound gains its subroutine only while it is rezzed (CR 9.1.7)", (
     );
 
   it("unrezzed, approached while a current is active: it has only its printed subroutine (CR 9.1.7)", () => {
-    expect(texts(approachHound(true))).toEqual([TRACE]);
+    expect(texts(approachHound("corp"))).toEqual([TRACE]);
   });
 
   it("control, rezzed during that approach: it has End the run after its printed subroutine when encountered (CR 9.1.7, 9.8.3d)", () => {
-    const s = encounter(approachHound(true));
+    const s = encounter(approachHound("corp"));
     expect(texts(s)).toEqual([TRACE, "End the run."]);
     expect(s.run!.encounter!.broken).toEqual([false, false]);
   });
 
+  it("control, rezzed while the Runner's current is active: it has End the run too (CR 9.1.7)", () => {
+    const s = encounter(approachHound("runner"));
+    expect(texts(s)).toEqual([TRACE, "End the run."]);
+  });
+
   it("control, rezzed with no current active: it is encountered with only its printed subroutine (CR 9.4.2)", () => {
-    const s = encounter(approachHound(false));
+    const s = encounter(approachHound(null));
     expect(texts(s)).toEqual([TRACE]);
     expect(s.run!.encounter!.broken).toEqual([false]);
   });
@@ -688,5 +824,55 @@ describe("Wendigo swaps its subtype only while it is rezzed (CR 9.1.7, 8.1.2e)",
       [...effectiveIceSubtypes(rezWendigo(counters).s, WENDIGO)].sort();
     expect(subtypes(1)).toEqual(["barrier", "morph"]);
     expect(subtypes(0)).toEqual(["code gate", "morph"]);
+  });
+});
+
+describe("an asset that acts when an agenda is scored does so only while it is rezzed (CR 1.8.3a, 9.1.7)", () => {
+  /** Merger, installed with 3 advancement counters and ready to score, and `assets`. */
+  function readyToScore(assets: { id: string; rezzed: boolean }[]) {
+    let s = game({
+      hq: ["merger", ...assets.map(({ id }) => id.replace(/-\d$/, ""))],
+      grip: ["sure-gamble", "sure-gamble", "sure-gamble"],
+    });
+    s = corpInstall(s, MERGER, "new");
+    // Counters, clicks and credits to build the board in one turn: how the
+    // Corp came by them is not under test.
+    s.corp.clicks = 10;
+    s.corp.credits = 20;
+    for (const { id, rezzed } of assets) {
+      s = corpInstall(s, id, "new");
+      if (rezzed) s = rez(s, id);
+      expect(s.cards[id]!.rezzed).toBe(rezzed);
+    }
+    s = toCorpAction(endTurn(s));
+    s.corp.credits = 20;
+    return advance(advance(advance(s, MERGER), MERGER), MERGER);
+  }
+
+  it("The Powers That Be, unrezzed: nothing is offered (CR 9.1.7)", () => {
+    const s = score(readyToScore([{ id: POWERS, rezzed: false }]), MERGER);
+    expect(s.corp.scoreArea).toEqual([MERGER]);
+    expect(s.pendingChoice ?? null).toBeNull();
+  });
+
+  it("control, The Powers That Be, rezzed: the Corp may install a card (CR 9.1.7)", () => {
+    const s = score(readyToScore([{ id: POWERS, rezzed: true }]), MERGER);
+    expect(s.corp.scoreArea).toEqual([MERGER]);
+    expect(s.pendingChoice?.sourceId).toBe(POWERS);
+  });
+
+  it("Phật Gioan Baotixita, one rezzed and one not: only the rezzed one does net damage (CR 9.1.7, 10.4.2a)", () => {
+    let s = readyToScore([
+      { id: `${PHAT}-1`, rezzed: true },
+      { id: `${PHAT}-2`, rezzed: false },
+    ]);
+    const grip = s.runner.hand.length;
+    s = score(s, MERGER);
+    while (s.pendingChoice) {
+      expect(s.pendingChoice.sourceId).toBe(`${PHAT}-1`);
+      s = pick(s, "remove-0");
+    }
+    expect(s.corp.scoreArea).toEqual([MERGER]);
+    expect(s.runner.hand).toHaveLength(grip - 1);
   });
 });

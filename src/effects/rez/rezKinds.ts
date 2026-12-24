@@ -61,10 +61,7 @@ function noteRezzedTogether(
   if (last) countHarmonicIceRezzedTogether(state, last, rezzed.slice(0, -1));
 }
 
-function applyShootTheMoonPick(
-  ctx: EffectCtx,
-  rezzed: string[] = [],
-): PrimResult {
+function applyShootTheMoonPick(ctx: EffectCtx, rezzed: string[]): PrimResult {
   const { state, sourceId } = ctx;
   const unrezzed = rezzableInstalled(
     state,
@@ -859,7 +856,7 @@ export function applyRezKinds(
           fx.do({
             kind: "rez_up_to_ice_protecting_attacked_ignore_costs",
             maxIce: remaining,
-            rezzed: [...(action.rezzed ?? []), action.cardId],
+            rezzed: [...action.rezzed, action.cardId],
           }),
         ),
       );
@@ -1070,7 +1067,7 @@ export function applyRezKinds(
         return { ok: true };
       }
       state.turn.shootTheMoonRemaining = Math.min(tags, unrezzed.length);
-      return applyShootTheMoonPick(ctx);
+      return applyShootTheMoonPick(ctx, []);
     }
     case "rez_pick": {
       // Shoot the Moon: rez the chosen ice ignoring all costs (CR 1.16.5c),
@@ -1082,12 +1079,12 @@ export function applyRezKinds(
             rezEffect(action.cardId, { costMode: "ignore_all" }),
             fx.do({
               kind: "rez_pick",
-              rezzed: [...(action.rezzed ?? []), action.cardId],
+              rezzed: [...action.rezzed, action.cardId],
             }),
           ),
         );
       }
-      noteRezzedTogether(state, action.rezzed ?? []);
+      noteRezzedTogether(state, action.rezzed);
       state.turn.shootTheMoonRemaining =
         (state.turn.shootTheMoonRemaining ?? 1) - 1;
       if ((state.turn.shootTheMoonRemaining ?? 0) > 0) {

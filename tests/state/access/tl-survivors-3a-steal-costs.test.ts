@@ -459,6 +459,10 @@ describe("Utopia Fragment, scored: 'the Runner must pay 2[credit] for each advan
     expectDecline(accessInRemote(board(), BEALE, 4), BEALE);
   });
 
+  it("2 counters, 5 credits: the steal takes 4 (CR 1.16.2b, 1.16.10)", () => {
+    expectSteal(accessInRemote(board(), BEALE, 5), BEALE, { credits: 1 });
+  });
+
   it("control: an agenda in HQ with no counters is stolen for 0 credits (CR 1.16.2b, 7.1.6)", () => {
     // The next test checks that the Runner may decline a cost of 0.
     const s = accessAgenda(board(), "hq", TAKEOVER, 4);

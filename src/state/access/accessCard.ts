@@ -60,7 +60,6 @@ import {
 import { fireScoreOrStealSideEffects } from "../../actions/score.js";
 import {
   payStealAdditionalCosts,
-  stealAdditionalCosts,
   stealAdditionalCreditsForAgenda,
   stealForbiddenThisAccess,
   stealNetOrMeatPrevented,
@@ -809,16 +808,10 @@ export function stealAccessedAgenda(
       `Runner pays ${stealCredits}¢ additional cost to steal ${agenda.title} → ${next.runner.credits}¢.`,
     );
   }
-  if (stealAdditionalCosts(next, stealServerId, cardId).length > 0) {
-    next.pendingStealAgendaId = cardId;
-    const paid = payStealAdditionalCosts(next, cardId, stealServerId);
-    if (!paid.ok) {
-      next.pendingStealAgendaId = null;
-      return paid;
-    }
-    if (next.pendingChoice) return ok(next);
-    next.pendingStealAgendaId = null;
-  }
+  next.pendingStealAgendaId = cardId;
+  const paid = payStealAdditionalCosts(next, cardId, stealServerId);
+  if (!paid.ok || next.pendingChoice) return paid;
+  next.pendingStealAgendaId = null;
   return completeStealAgenda(next, cardId);
 }
 
@@ -834,6 +827,7 @@ export function completeStealAgenda(
   const sideFx = fireScoreOrStealSideEffects(
     state,
     cardId,
+    // Stryker disable next-line StringLiteral: equivalent: the kind is only compared with "score"
     "steal",
     stealServerId,
   );

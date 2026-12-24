@@ -182,9 +182,7 @@ function swapWithOtherIceOptions(
   idPrefix: string,
 ): ChoiceOption[] {
   return installedIceIds(state)
-    .filter(
-      (id) => id !== firstId && canSwapCards(state, firstId, id, { chooser }),
-    )
+    .filter((id) => canSwapCards(state, firstId, id, { chooser }))
     .map((id) =>
       swapOption(
         state,
@@ -234,10 +232,10 @@ export function applySwapKinds(
         log(state, `Midori — no approached ice.`);
         return { ok: true };
       }
-      const hqIce = state.corp.hand.filter(
-        (id) =>
-          state.cards[id]?.type === "ice" &&
-          canSwapCards(state, approachedId, id),
+      // Only ice may take an ice's place (CR 8.8.2), so canSwapCards keeps
+      // only ice.
+      const hqIce = state.corp.hand.filter((id) =>
+        canSwapCards(state, approachedId, id),
       );
       openPendingChoose(state, {
         sourceId,
@@ -263,10 +261,9 @@ export function applySwapKinds(
     case "swap_approached_ice_with_hq": {
       const approachedId = iceAtRunnerPosition(state);
       const replacementId = action.replacementIceId;
+      // Stryker disable next-line ConditionalExpression: equivalent: with no approached ice there is no card to swap, which canSwapCards refuses below
+      if (!approachedId) return { ok: true };
       if (
-        !state.run ||
-        !approachedId ||
-        state.cards[replacementId]?.type !== "ice" ||
         !state.corp.hand.includes(replacementId) ||
         !canSwapCards(state, approachedId, replacementId)
       ) {
@@ -277,8 +274,9 @@ export function applySwapKinds(
       // optional part is carried out, as here (CR 9.6.9d). Declining did not
       // use it.
       if (state.cards[sourceId]?.onApproachIceOncePerRun) {
-        state.run.approachIceTriggersFiredIds = [
-          ...(state.run.approachIceTriggersFiredIds ?? []),
+        const run = state.run!;
+        run.approachIceTriggersFiredIds = [
+          ...(run.approachIceTriggersFiredIds ?? []),
           sourceId,
         ];
       }
@@ -601,9 +599,7 @@ export function applySwapKinds(
         return { ok: true };
       }
       const candidates = [...state.corp.hand, ...state.corp.discardPile].filter(
-        (id) =>
-          state.cards[id]?.type === "ice" &&
-          canSwapCards(state, approachedId, id),
+        (id) => canSwapCards(state, approachedId, id),
       );
       // The choice opens even when HQ and Archives hold no eligible ice,
       // with only the decline, so whether the Corp is asked does not tell
@@ -747,7 +743,8 @@ export function applySwapKinds(
       if (!swapLocationOf(state, sourceId)?.installed) return { ok: true };
       const grip = state.runner.hand.filter(
         (id) =>
-          (state.cards[id]?.subtypes ?? []).includes(subtype) &&
+          // Stryker disable next-line ArrayDeclaration: equivalent: Stryker's placeholder is no subtype
+          (state.cards[id]!.subtypes ?? []).includes(subtype) &&
           canSwapCards(state, sourceId, id),
       );
       const options = grip.map((cardId) =>
@@ -862,6 +859,7 @@ export function applySwapKinds(
           other,
           known: iceSwapInOpenView(state, id, other),
         }));
+        // Stryker disable next-line ArrayDeclaration: equivalent: no card has the placeholder's id, and facesHiddenFromOthers skips an id with no card
         if (swaps.some(({ known }) => known === "legal")) return [];
         return swaps
           .filter(({ known }) => known === "turns on a facedown ice")
@@ -907,7 +905,7 @@ export function applySwapKinds(
         // whether a facedown ice is among the picks.
         hiddenFromOpponent:
           countHidden ||
-          (chooser === "corp" && left.some((id) => !state.cards[id]?.rezzed)),
+          (chooser === "corp" && left.some((id) => !state.cards[id]!.rezzed)),
         optionCountHidden: countHidden,
         logLine:
           picked.length === 0
@@ -923,8 +921,9 @@ export function applySwapKinds(
         log(state, `Turntable — no stolen agenda to swap.`);
         return { ok: true };
       }
-      const corpScored = state.corp.scoreArea.filter(
-        (id) => id !== stolenId && canSwapCards(state, stolenId, id),
+      // Only an agenda may take an agenda's place in a score area (CR 8.8.2).
+      const corpScored = state.corp.scoreArea.filter((id) =>
+        canSwapCards(state, stolenId, id),
       );
       if (corpScored.length === 0) {
         log(state, `Turntable — Corp score area empty.`);
@@ -1127,7 +1126,6 @@ export function applySwapKindsWhenSourceExists(
           : undefined;
       for (const hqId of state.corp.hand) {
         for (const archId of state.corp.discardPile) {
-          if (!canSwapCards(state, hqId, archId)) continue;
           options.push(
             swapOption(
               state,

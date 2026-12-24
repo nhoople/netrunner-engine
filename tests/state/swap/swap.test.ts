@@ -92,6 +92,11 @@ function choose(s: GameState, optionId: string): GameState {
   return passIdle(r.state);
 }
 
+/** Nothing but the text log differs. */
+function expectNothingChanged(before: GameState, after: GameState) {
+  expect({ ...after, log: [] }).toEqual({ ...before, log: [] });
+}
+
 function optionIds(s: GameState): string[] {
   return (s.pendingChoice?.options ?? []).map((o) => o.id);
 }
@@ -235,6 +240,8 @@ describe("one card installed: it is uninstalled and the other installed in its p
     rez(s, "tb-1");
     putCard(s, "ice-wall", "corp:hq", { id: "iw-1" });
     putCard(s, "enigma", "corp:hq", { id: "en-1" });
+    // Not ice, so it may not take her place (CR 8.8.2).
+    putCard(s, "hedge-fund", "corp:hq", { id: "hf-1" });
     s.corp.credits = 1;
     evalEffect(
       { state: s, sourceId: "tb-1" },
@@ -369,6 +376,33 @@ describe("one card installed: it is uninstalled and the other installed in its p
     swapCards(t, "outer", "iw-2");
     expect(t.run?.position).toBe(1);
     expect(iceAtRunnerPosition(t)).toBe("tb-1");
+  });
+
+  it("Midori swaps the approached ice only with ice that is in HQ: with any other card nothing happens, and her one use this run is not spent (CR 1.2.1, 8.8.2, 9.6.9d)", () => {
+    const s = board();
+    putCard(s, "ice-wall", "server:hq:ice", { id: "iw-1" });
+    const t = startRunAt(playToRunnerAction(s), "hq", "approach_ice", 0);
+    putCard(t, "midori", "server:hq:root", { id: "midori-1" });
+    rez(t, "midori-1");
+    putCard(t, "enigma", "corp:hq", { id: "in-hq" });
+    putCard(t, "tollbooth", "corp:archives", { id: "in-archives" });
+    putCard(t, "hedge-fund", "corp:hq", { id: "not-ice" });
+    const swapWith = (replacementIceId: string) =>
+      evalEffect(
+        { state: t, sourceId: "midori-1" },
+        fx.do({ kind: "swap_approached_ice_with_hq", replacementIceId }),
+      );
+    const fired = t.run!.approachIceTriggersFiredIds ?? [];
+    for (const id of ["in-archives", "not-ice"]) {
+      const before = snapshot(t);
+      expect(swapWith(id), id).toMatchObject({ ok: true });
+      expectNothingChanged(before, t);
+      expect(t.run!.approachIceTriggersFiredIds ?? [], id).toEqual(fired);
+    }
+    // Control: ice in HQ takes the place, and the use is spent.
+    expect(swapWith("in-hq")).toMatchObject({ ok: true });
+    expect(t.servers.hq.ice).toEqual(["in-hq"]);
+    expect(t.run!.approachIceTriggersFiredIds).toContain("midori-1");
   });
 });
 
@@ -549,6 +583,28 @@ describe("two cards swapped between other zones (CR 8.8.4, 8.8.4c)", () => {
     // Revealed as it moved, so it enters Archives faceup (CR 8.8.4a).
     expect(s.cards["drawn-1"]?.faceup).toBe(true);
     expect(s.cards["arch-1"]?.faceup).toBe(false);
+  });
+
+  it("Raman Rai with an Archives card that has left Archives: no click is lost and nothing is revealed or swapped (CR 8.8.2)", () => {
+    const s = board();
+    newRemote(s, "raman-rai", "raman-1");
+    rez(s, "raman-1");
+    putCard(s, "hedge-fund", "corp:hq", { id: "drawn-1" });
+    putCard(s, "beanstalk-royalties", "corp:hq", { id: "left-1" });
+    s.corp.clicks = 2;
+    const before = snapshot(s);
+    expect(
+      evalEffect(
+        { state: s, sourceId: "raman-1" },
+        fx.do({
+          kind: "swap_drawn_card",
+          drawnId: "drawn-1",
+          archivesId: "left-1",
+        }),
+      ),
+    ).toMatchObject({ ok: true });
+    expectNothingChanged(before, s);
+    expect(s.turn.siRamanRaiUsedThisTurn ?? false).toBe(false);
   });
 
   it("Allele Repression swaps once per advancement token, one HQ card for one Archives card each time (CR 8.8.4, 1.2.1)", () => {

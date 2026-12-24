@@ -949,7 +949,7 @@ export function runnerTrashCostForCard(
   if (host) {
     for (const id of host.root) {
       if (!installedAbilitiesActive(state, id)) continue;
-      const rootInc = state.cards[id]?.rootTrashCostIncreaseThisServer ?? 0;
+      const rootInc = state.cards[id]!.rootTrashCostIncreaseThisServer ?? 0;
       if (rootInc > 0) cost += rootInc;
     }
   }
@@ -957,7 +957,7 @@ export function runnerTrashCostForCard(
   if (!host) return cost;
   for (const id of host.root) {
     if (!installedAbilitiesActive(state, id)) continue;
-    cost += state.cards[id]?.serverRootAssetTrashCostBonus ?? 0;
+    cost += state.cards[id]!.serverRootAssetTrashCostBonus ?? 0;
   }
   return cost;
 }
