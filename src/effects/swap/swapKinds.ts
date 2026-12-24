@@ -853,7 +853,10 @@ export function applySwapKinds(
       // add a pick to those everyone can tell are legal. The choice then
       // opens even with nothing to pick, and how many picks it has is hidden
       // (CR 10.2.2a, 10.2.2b). Otherwise the count is open information and
-      // may not be hidden (CR 10.2.3a, 10.2.3b).
+      // may not be hidden (CR 10.2.3a, 10.2.3b), as when only 2 ice are
+      // there to swap: after the first pick, the other is the one pick left.
+      // With more ice it stays hidden even if it must be 1, since that would
+      // tell which ice was picked first, and so what a facedown one is.
       const undecided = ice.flatMap((id) => {
         const swaps = partners.map((other) => ({
           other,
@@ -864,8 +867,11 @@ export function applySwapKinds(
           .filter(({ known }) => known === "turns on a facedown ice")
           .flatMap(({ other }) => [id, other]);
       });
+      const onlyPickLeft = picked.length === 1 && ice.length === 2;
       const countHidden =
-        chooser === "corp" && facesHiddenFromOthers(state, "corp", undecided);
+        chooser === "corp" &&
+        !onlyPickLeft &&
+        facesHiddenFromOthers(state, "corp", undecided);
       if (left.length === 0 && !countHidden) {
         log(state, `Swap 2 pieces of installed ice — no legal swap.`);
         return { ok: true };

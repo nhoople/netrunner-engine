@@ -160,6 +160,35 @@ describe("the count is hidden when it turns on a facedown ice (CR 8.8.2, 10.2.2a
   });
 });
 
+describe("the second pick, when a facedown ice may decide it (CR 10.2.2a, 10.2.3b)", () => {
+  it("only 2 ice to swap: the one pick left is counted", () => {
+    const s = useTenma(board({ hosted: eli, rd: viktor }));
+    for (const first of ["tenma:hosted", "tenma:rd"]) {
+      const second = choose(s, first);
+      expect(ids(second)).toHaveLength(1);
+      for (const viewer of OTHERS) expect(counted(second, viewer)).toBe(1);
+    }
+  });
+
+  it("4 ice: a count of 1 is hidden, since it would tell that the hosted ice was picked and the facedown one is a bioroid", () => {
+    const s = board({ hosted: eli, rd: viktor, archives: up(enigma) });
+    putCard(s, "ice-wall", "corp:hq", { id: "extra" });
+    const four = corpInstall(s, "extra", { ice: "hq" });
+    Object.assign(four.cards.extra!, { rezzed: true, faceup: true });
+    const first = useTenma(toCorpAction(four));
+    const fromHosted = choose(first, "tenma:hosted");
+    expect(ids(fromHosted)).toEqual(["tenma:rd"]);
+    const fromFacedown = choose(first, "tenma:rd");
+    expect(ids(fromFacedown)).toHaveLength(3);
+    for (const viewer of OTHERS) {
+      expect(counted(fromHosted, viewer)).toBe("hidden");
+      expect(getPublicView(fromHosted, viewer).pendingChoice).toEqual(
+        getPublicView(fromFacedown, viewer).pendingChoice,
+      );
+    }
+  });
+});
+
 describe("the count stays visible when no facedown ice decides it (CR 10.2.3a, 10.2.3b)", () => {
   it("an ice on each of two Awakening Centers, both facedown: only bioroids can be there, so 2 picks, then 1", () => {
     let s = newGame({
