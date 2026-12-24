@@ -1223,7 +1223,7 @@
         { "label": "encounter", "do": "The Runner approaches Thimblerig and encounters it, the first ice encountered this run." },
         { "label": "pass", "do": "Inside Job bypasses Thimblerig and the Runner passes it." },
         { "label": "swap", "do": "The Corp uses Thimblerig's 'whenever the Runner passes this ice' ability to swap it with Ice Wall." },
-        { "label": "approach", "do": "Nobody acts in the windows that follow and the Runner does not jack out. The run goes on to the Runner's next approach." }
+        { "label": "next_ice", "do": "Nobody acts in the windows that follow and the Runner does not jack out. The run goes on to the Runner's next approach." }
       ],
       "expect": [
         { "at": "pass", "observe": "run.active", "equals": true, "why": "CR 6.5.8a: 'the Encounter Ice Phase is aborted and the Runner immediately proceeds to pass that ice.' CR 6.5.8b: the subroutines 'are neither broken nor resolved', so 'End the run' does not resolve." },
@@ -1232,10 +1232,10 @@
         { "at": "swap", "observe": "iceOrder(R&D)", "equals": ["Ice Wall", "Thimblerig"], "why": "Not a README key: the ice protecting R&D, outermost first. CR 6.2.2f: 'The first ice will occupy the position previously held by the second ice (and vice-versa'." },
         { "at": "swap", "observe": "rezzed(Ice Wall)", "equals": false, "why": "CR 8.8.3: the cards 'remain installed throughout the process of swapping, and do not otherwise affect any other part of the game state.' A swap does not rez or show unrezzed ice." },
         { "at": "swap", "observe": "rezzed(Thimblerig)", "equals": true, "why": "CR 8.8.3." },
-        { "at": "approach", "observe": "run.approaching", "equals": "Thimblerig", "why": "Not a README key: the title of the ice the Runner is approaching. CR 6.2.7e: when the ice in the Runner's position is swapped during the Movement Phase, 'the Runner is not moved and the current timing step of the run does not change'; its example: the Runner 'has still passed their position (but has not passed the new ice occupying that position) and will proceed to the next position in step 6.9.4d. They will not approach or encounter the new ice.' So Ice Wall, now outermost, is not approached, and the next position inward now holds Thimblerig (CR 6.9.4d, 6.9.4f). It is rezzed, so a second encounter follows, and Inside Job bypasses only 'The first time you encounter a piece of ice during that run'." },
-        { "at": "approach", "observe": "run.active", "equals": true, "why": "Nothing has ended the run." },
-        { "at": "approach", "observe": "runner.clicks", "equals": 3, "why": "One click to play the event (CR 5.2.7e)." },
-        { "at": "approach", "observe": "runner.credits", "equals": 3, "why": "5 - 2 for Inside Job's play cost." }
+        { "at": "next_ice", "observe": "run.approaching", "equals": "Thimblerig", "why": "Not a README key: the title of the ice the Runner is approaching. CR 6.2.7e: when the ice in the Runner's position is swapped during the Movement Phase, 'the Runner is not moved and the current timing step of the run does not change'; its example: the Runner 'has still passed their position (but has not passed the new ice occupying that position) and will proceed to the next position in step 6.9.4d. They will not approach or encounter the new ice.' So Ice Wall, now outermost, is not approached, and the next position inward now holds Thimblerig (CR 6.9.4d, 6.9.4f). It is rezzed, so a second encounter follows, and Inside Job bypasses only 'The first time you encounter a piece of ice during that run'." },
+        { "at": "next_ice", "observe": "run.active", "equals": true, "why": "Nothing has ended the run." },
+        { "at": "next_ice", "observe": "runner.clicks", "equals": 3, "why": "One click to play the event (CR 5.2.7e)." },
+        { "at": "next_ice", "observe": "runner.credits", "equals": 3, "why": "5 - 2 for Inside Job's play cost." }
       ]
     },
     {
@@ -1249,7 +1249,7 @@
         { "label": "encounter", "do": "The Runner approaches Thimblerig and encounters it, the first ice encountered this run." },
         { "label": "pass", "do": "Inside Job bypasses Thimblerig and the Runner passes it." },
         { "label": "swap", "do": "The Corp uses Thimblerig's 'whenever the Runner passes this ice' ability to swap it with Quandary, which protects HQ." },
-        { "label": "approach", "do": "Nobody acts in the windows that follow and the Runner does not jack out. The run goes on to the Runner's next approach." }
+        { "label": "next_ice", "do": "Nobody acts in the windows that follow and the Runner does not jack out. The run goes on to the Runner's next approach." }
       ],
       "expect": [
         { "at": "pass", "observe": "legal(swap)", "equals": true, "why": "Thimblerig: 'swap this ice with another installed piece of ice'. Quandary is installed; it need not protect the attacked server. The trigger is met by the bypass (CR 6.5.8a, 6.9.4a)." },
@@ -1257,9 +1257,9 @@
         { "at": "swap", "observe": "zone(Quandary)", "equals": "ice:R&D", "why": "CR 6.2.2f." },
         { "at": "swap", "observe": "rezzed(Quandary)", "equals": false, "why": "CR 8.8.3: swapped installed cards 'do not otherwise affect any other part of the game state.'" },
         { "at": "swap", "observe": "rezzed(Thimblerig)", "equals": true, "why": "CR 8.8.3." },
-        { "at": "approach", "observe": "run.approaching", "equals": "Ice Wall", "why": "Not a README key: the title of the ice the Runner is approaching. CR 6.2.7e and its second example: the Runner has passed the position, does not approach the ice swapped into it (Quandary), and proceeds to the next position inward in step 6.9.4d, which holds Ice Wall." },
-        { "at": "approach", "observe": "run.server", "equals": "R&D", "why": "Not a README key: the attacked server. CR 6.2.7e: 'the Runner is not moved'. The run does not follow Thimblerig to HQ (that is CR 6.2.7d, for a swap during an encounter, and the encounter was aborted by the bypass)." },
-        { "at": "approach", "observe": "run.active", "equals": true, "why": "Nothing has ended the run." }
+        { "at": "next_ice", "observe": "run.approaching", "equals": "Ice Wall", "why": "Not a README key: the title of the ice the Runner is approaching. CR 6.2.7e and its second example: the Runner has passed the position, does not approach the ice swapped into it (Quandary), and proceeds to the next position inward in step 6.9.4d, which holds Ice Wall." },
+        { "at": "next_ice", "observe": "run.server", "equals": "R&D", "why": "Not a README key: the attacked server. CR 6.2.7e: 'the Runner is not moved'. The run does not follow Thimblerig to HQ (that is CR 6.2.7d, for a swap during an encounter, and the encounter was aborted by the bypass)." },
+        { "at": "next_ice", "observe": "run.active", "equals": true, "why": "Nothing has ended the run." }
       ]
     },
     {
