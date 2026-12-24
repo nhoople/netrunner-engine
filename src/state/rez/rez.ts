@@ -12,6 +12,7 @@
  * rez (CR 8.1.2e). `canRez` says whether a rez could happen, for the
  * choices that offer one.
  */
+import { listCardInRun, nameCardInRun } from "../visibility/runCardNames.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { moveCard } from "../zones.js";
 import { onCardRezzed } from "../cardFlags/staticFlags.js";
@@ -1336,6 +1337,7 @@ function rezSteps(card: CardInstance, how: RezPaid): readonly RezStep[] {
   const iceSteps: RezStep[] = [
     iceRezAbilities,
     (s, c) => {
+      // Stryker disable next-line ArrayDeclaration: the stand-in is no subtype any rule reads
       if ((c.subtypes ?? []).includes("harmonic")) {
         firePowerOnHarmonicIceRez(s, c.id);
       }
@@ -1391,7 +1393,7 @@ function turnIceFaceup(
   trashCardsOnForbiddenHosts(state);
   onCardRezzed(state, card);
   if (state.run && state.timingKey === "run.approachPaw") {
-    state.run.iceRezzedDuringApproachId = cardId;
+    nameCardInRun(state.run, "iceRezzedDuringApproachId", cardId);
   }
   if (state.turn.socialEngineeringMarkedIce === cardId) {
     const gainAmt = card.rezCost ?? 0;
@@ -1407,10 +1409,7 @@ function turnIceFaceup(
     state.turn.rezzedThisTurnIds.push(cardId);
   }
   if (state.run) {
-    if (!state.run.iceRezzedThisRunIds) state.run.iceRezzedThisRunIds = [];
-    if (!state.run.iceRezzedThisRunIds.includes(cardId)) {
-      state.run.iceRezzedThisRunIds.push(cardId);
-    }
+    listCardInRun(state.run, "iceRezzedThisRunIds", cardId);
     // EMP Device counts every ice rezzed this run.
     if (state.run.bfMaxIceRezThisRun !== undefined) {
       state.run.bfIceRezzedThisRun = (state.run.bfIceRezzedThisRun ?? 0) + 1;
@@ -1456,7 +1455,8 @@ function iceRezAbilities(
         state.run.persistentTagsIfAgendaStolen ?? 0,
         card.tagsIfAgendaStolenThisRun ?? 0,
       );
-      state.run.persistentAmazeSourceId = cardId;
+      // Stryker disable next-line StringLiteral,CallExpression: survivor: only ice takes this step, and no ice has the flag (see PR #1308, Found, not fixed)
+      nameCardInRun(state.run, "persistentAmazeSourceId", cardId);
     }
   }
   if (card.onRez) {

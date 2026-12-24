@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is pay.
  * The effect switch in eval.ts dispatches here.
  */
+import { carryEarlierNames } from "../../state/visibility/runCardNames.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
@@ -322,6 +323,11 @@ export function applyPayKinds(
       }
       state.corp.credits -= action.credits;
       state.run.reencounterIceId = state.run.pendingReencounterIceId;
+      carryEarlierNames(
+        state.run,
+        "pendingReencounterIceId",
+        "reencounterIceId",
+      );
       state.run.pendingReencounterIceId = undefined;
       log(state, `Pay ${action.credits}¢ — Runner will encounter ice again.`);
       return { ok: true };

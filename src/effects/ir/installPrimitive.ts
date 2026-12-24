@@ -312,14 +312,21 @@ export type InstallPrimitive =
   /** Internal: after Gachapon install/decline — choose shuffle then RFG rest. */
   | { kind: "install_gachapon_after_choice" }
   /**
-   * The program a search found and installed: Beta Build returns it to the
-   * top of the stack when the run ends, Kabonesa Wu removes it from the
-   * game when the turn ends.
+   * The program an ability installed, and what the ability does with it
+   * later: Beta Build returns it to the top of the stack when the run ends,
+   * and Compile to the bottom; Diana's Hunt trashes it when the run ends,
+   * and Arissana does unless it has `unlessSubtype`; Kabonesa Wu removes it
+   * from the game when the turn ends.
    */
   | {
       kind: "mark_installed_program";
       cardId: string;
-      until: "run_end_return_to_stack" | "turn_end_remove_from_game";
+      until:
+        | "run_end_return_to_stack"
+        | "run_end_add_to_stack_bottom"
+        | "run_end_trash"
+        | "turn_end_remove_from_game";
+      unlessSubtype?: string;
     }
   /**
    * Reanimation Protocol: install and rez 1 ice from Archives paying

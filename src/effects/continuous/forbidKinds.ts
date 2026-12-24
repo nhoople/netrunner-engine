@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is forbid.
  * The effect switch in eval.ts dispatches here.
  */
+import { nameCardInRun } from "../../state/visibility/runCardNames.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Primitive } from "../ir/primitive.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
@@ -43,7 +44,7 @@ export function applyForbidKinds(
       // until the next card is accessed (CR 1.2.1).
       const run = state.run;
       if (run?.accessingCardId) {
-        run.stealForbiddenAccessCardId = run.accessingCardId;
+        nameCardInRun(run, "stealForbiddenAccessCardId", run.accessingCardId);
         log(
           state,
           `${source?.title ?? sourceId} — the Runner cannot steal it during this access.`,

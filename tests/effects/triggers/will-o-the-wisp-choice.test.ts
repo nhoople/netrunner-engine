@@ -85,6 +85,8 @@ describe("Will-o'-the-Wisp: the Corp chooses which icebreaker is moved (CR 1.15.
     it(`the Corp picks ${picked} and it, not ${other}, goes to the bottom of the stack (CR 1.15.2)`, () => {
       let s = wispChoosesBreaker();
       expect(getPublicView(s, "corp").pendingChoice?.chooser).toBe("corp");
+      // One must be chosen: there is no option to decline (CR 1.15.2).
+      expect(s.pendingChoice?.options).toHaveLength(2);
       const option = s.pendingChoice?.options.find((o) =>
         o.id.includes(picked),
       );
