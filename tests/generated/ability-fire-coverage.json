@@ -8,7 +8,7 @@
     "abilities": 2303,
     "firedInPlayouts": 129,
     "neverFired": 2174,
-    "neverFiredNoTest": 544,
+    "neverFiredNoTest": 543,
     "neverRun": 47,
     "byArea": {
       "area 1": {
@@ -58,7 +58,7 @@
       },
       "area 11": {
         "neverFired": 506,
-        "noTest": 154,
+        "noTest": 153,
         "neverRun": 7
       },
       "area 12": {
@@ -1433,6 +1433,7 @@
     "new-angeles-city-hall#1": 3,
     "new-angeles-sol-your-news#0": 5,
     "new-construction#1": 11,
+    "news-hound#1": 1,
     "next-big-thing#0": 4,
     "next-big-thing#1": 4,
     "next-big-thing#2": 1,
@@ -16406,7 +16407,7 @@
         "class": "subroutine",
         "name": "news-hound-trace",
         "area": "area 11",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 3
       }
     ],
