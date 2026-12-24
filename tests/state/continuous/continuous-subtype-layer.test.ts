@@ -116,4 +116,17 @@ describe("continuous subtype layer (CR 9.12)", () => {
       "sentry",
     ]);
   });
+
+  it("ice in HQ has its printed subtypes, or none if it prints none", () => {
+    const s = createInitialState();
+    s.cards["ansel-1"] = instantiateCard("ansel-1-0", "ansel-1", "corp:hq");
+    s.corp.hand.push("ansel-1");
+    expect(effectiveIceSubtypes(s, "ansel-1").sort()).toEqual([
+      "bioroid",
+      "destroyer",
+      "sentry",
+    ]);
+    delete s.cards["ansel-1"].subtypes;
+    expect(effectiveIceSubtypes(s, "ansel-1")).toEqual([]);
+  });
 });
