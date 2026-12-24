@@ -166,6 +166,65 @@ describe("the Runner's swap of ice protecting the attacked server (CR 8.8.2, 10.
     expect(offered(false).sort()).toEqual(["en-1", "iw-1"]);
     expect(offered(true)).toHaveLength(3);
   });
+
+  it("Inversificator offers a passed ice no swap with ice on Awakening Center unless the Runner can see the passed ice is a bioroid", () => {
+    const offered = (rezzed: boolean) => {
+      const s = createInitialState();
+      putCard(s, "awakening-center", "server:hq:root", { id: "ac-1" });
+      rez(s, "ac-1");
+      rez(s, installCorpOnHost(s, "eli-1-0", "ac-1", { id: "eli-1" }).id);
+      putCard(s, "viktor-1-0", "server:rd:ice", { id: "vik-1" });
+      if (rezzed) rez(s, "vik-1");
+      putCard(s, "ice-wall", "server:archives:ice", { id: "iw-1" });
+      const r = evalEffect(
+        { state: s, sourceId: s.runner.identityId },
+        fx.do({ kind: "may_swap_passed_ice", iceId: "vik-1" }),
+      );
+      expect(r.ok).toBe(true);
+      return optionIds(s).sort();
+    };
+    expect(offered(false)).toEqual(["decline", "swap:iw-1"]);
+    expect(offered(true)).toEqual(["decline", "swap:eli-1", "swap:iw-1"]);
+  });
+
+  /** Cordyceps's swap in a run on HQ, which only Viktor 1.0 protects. */
+  function cordycepsOnHq(others: (s: GameState) => void): GameState {
+    const s = runOn(createInitialState(), "hq", []);
+    putCard(s, "viktor-1-0", "server:hq:ice", { id: "vik-1" });
+    others(s);
+    const r = evalEffect(
+      { state: s, sourceId: s.runner.identityId },
+      fx.do({ kind: "may_swap_protecting_attacked_ice_with_other_installed" }),
+    );
+    expect(r.ok).toBe(true);
+    return s;
+  }
+
+  it("Cordyceps asks nothing when the ice protecting the server is the only installed ice", () => {
+    expect(cordycepsOnHq(() => {}).pendingChoice ?? null).toBeNull();
+  });
+
+  it("Cordyceps offers the protecting ice when another ice is installed", () => {
+    const s = cordycepsOnHq((t) => {
+      putCard(t, "ice-wall", "server:rd:ice", { id: "iw-1" });
+    });
+    expect(optionIds(s)).toEqual(["decline", "swap-protecting:vik-1"]);
+  });
+
+  it("Cordyceps asks nothing when the only other ice is on Awakening Center and the Runner cannot see the protecting ice is a bioroid", () => {
+    const withHosted = (rezzed: boolean) =>
+      cordycepsOnHq((t) => {
+        putCard(t, "awakening-center", "server:rd:root", { id: "ac-1" });
+        rez(t, "ac-1");
+        rez(t, installCorpOnHost(t, "eli-1-0", "ac-1").id);
+        if (rezzed) rez(t, "vik-1");
+      });
+    expect(withHosted(false).pendingChoice ?? null).toBeNull();
+    expect(optionIds(withHosted(true))).toEqual([
+      "decline",
+      "swap-protecting:vik-1",
+    ]);
+  });
 });
 
 describe("Thimblerig's may-swap with another installed ice (CR 8.8.2, 10.2.2a)", () => {

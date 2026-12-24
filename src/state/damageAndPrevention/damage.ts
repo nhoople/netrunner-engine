@@ -70,11 +70,12 @@ function titaniumRibsChoosesGripTrash(state: GameState): boolean {
  * Chronos Protocol: the Corp selects the first card, or selects none and
  * leaves all of them to chance ("you may"). The rest are random, and all
  * leave together (CR 10.4.3a). The damage then finishes as any other does,
- * so what follows suffering damage is met here too.
+ * so what follows suffering damage is met here too. A `selectedId` that names
+ * no card in the grip means no card is selected.
  */
 export function resolveChronosFirstNetPick(
   state: GameState,
-  cardId: string | null,
+  selectedId: string,
 ): void {
   const total = state.turn.uotChronosTrashRemaining ?? 0;
   const owed = state.turn.uotChronosNetAmount ?? total;
@@ -86,7 +87,7 @@ export function resolveChronosFirstNetPick(
   // The card may have left the grip since, for another cost to steal the same
   // agenda (Ben Musashi, Daniela Jorge Inácio). The damage is still suffered,
   // from the grip as it now is (CR 10.4.3, 1.16.10b).
-  if (!state.runner.hand.some((id) => id === cardId)) cardId = null;
+  const cardId = state.runner.hand.find((id) => id === selectedId) ?? null;
   const first = cardId === null ? [] : [cardId];
   const rest = state.runner.hand.filter((id) => id !== cardId);
   const random = pickRandomSubset(

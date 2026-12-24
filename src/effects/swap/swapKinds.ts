@@ -190,6 +190,7 @@ function swapWithOtherIceOptions(
         `Swap with ${openCardName(state, id, chooser)}`,
         firstId,
         id,
+        // Stryker disable next-line ObjectLiteral: equivalent: the filter above kept only swaps legal for this chooser, and those are legal by the cards' real types too
         { chooser },
       ),
     );
@@ -274,11 +275,8 @@ export function applySwapKinds(
       // optional part is carried out, as here (CR 9.6.9d). Declining did not
       // use it.
       if (state.cards[sourceId]?.onApproachIceOncePerRun) {
-        const run = state.run!;
-        run.approachIceTriggersFiredIds = [
-          ...(run.approachIceTriggersFiredIds ?? []),
-          sourceId,
-        ];
+        // Every run begins with this list, empty.
+        state.run!.approachIceTriggersFiredIds!.push(sourceId);
       }
       // The Runner now approaches the new ice (CR 6.2.7b); "if you do, the
       // Runner may jack out".
@@ -537,8 +535,10 @@ export function applySwapKinds(
         log(state, `May swap protecting ice — no attacked server.`);
         return { ok: true };
       }
-      const eligible = (state.servers[sid]?.ice ?? []).filter(
-        (pid) => swapWithOtherIceOptions(state, pid, "runner", "").length > 0,
+      const eligible = state.servers[sid]!.ice.filter((pid) =>
+        installedIceIds(state).some((id) =>
+          canSwapCards(state, pid, id, { chooser: "runner" }),
+        ),
       );
       if (eligible.length === 0) {
         log(

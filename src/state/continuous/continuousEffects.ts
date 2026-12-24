@@ -588,14 +588,12 @@ export function resolveIceSubtypeMap(state: GameState): Map<string, string[]> {
     for (const subtype of step.lose) loseSubtype(counts, subtype);
     for (const subtype of step.gain) gainSubtype(counts, subtype);
     if (!step.copyOtherRezzedIce) continue;
-    if (!state.cards[step.targetIceId]?.rezzed) continue;
     for (const server of Object.values(state.servers)) {
       for (const otherId of server.ice) {
+        // Stryker disable next-line ConditionalExpression: equivalent: it would only count Mother Goddess's own subtypes twice, and nothing removes one from it
         if (otherId === step.targetIceId) continue;
-        if (!state.cards[otherId]?.rezzed) continue;
-        const otherCounts = byIce.get(otherId);
-        if (!otherCounts) continue;
-        for (const subtype of otherCounts.keys()) {
+        if (!state.cards[otherId]!.rezzed) continue;
+        for (const subtype of ensure(otherId).keys()) {
           gainSubtype(counts, subtype);
         }
       }

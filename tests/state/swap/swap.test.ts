@@ -404,6 +404,22 @@ describe("one card installed: it is uninstalled and the other installed in its p
     expect(t.servers.hq.ice).toEqual(["in-hq"]);
     expect(t.run!.approachIceTriggersFiredIds).toContain("midori-1");
   });
+
+  it("with no ice approached, ice in HQ takes no place", () => {
+    const s = board();
+    putCard(s, "enigma", "corp:hq", { id: "in-hq" });
+    const before = snapshot(s);
+    expect(
+      evalEffect(
+        { state: s, sourceId: s.corp.identityId },
+        fx.do({
+          kind: "swap_approached_ice_with_hq",
+          replacementIceId: "in-hq",
+        }),
+      ),
+    ).toMatchObject({ ok: true });
+    expectNothingChanged(before, s);
+  });
 });
 
 describe("two installed cards trade places and stay installed (CR 8.8.3, 8.8.3a)", () => {
