@@ -146,7 +146,11 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
     "auto",
     // An access outside a breach goes back to where the game was; one in
     // a breach goes on to the breach's next candidate (11.5_5).
-    (s) => endAccessOutsideBreach(s),
+    // In braces, so that a change to this function puts one line, not the
+    // whole table, in CI's mutation scope (scripts/mutation-scope.ts).
+    (s) => {
+      return endAccessOutsideBreach(s);
+    },
     {
       onResolve: (s) => {
         endAccessVisibility(s, s.run?.accessingCardId);
