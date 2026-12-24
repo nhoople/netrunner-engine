@@ -1,0 +1,909 @@
+{
+  "batch": "tl-survivors-3a",
+  "reader": { "model": "claude-fable-5-2" },
+  "sources": { "cr": "v26.03", "cards": "v1.148.10" },
+  "cases": [
+    {
+      "id": "ambush-overwriter-0",
+      "confidence": "derived",
+      "rules": ["1.16.1", "1.16.11a", "9.12.2e", "10.4.2b"],
+      "cards": ["Cerebral Overwriter"],
+      "position": "Cerebral Overwriter is installed, unrezzed, in the root of a new remote with 0 advancement counters and no ice. The Corp has exactly 3 credits. The Runner's grip holds 5 cards.",
+      "steps": [
+        { "label": "access", "do": "The Runner runs the remote, the run is successful and the Runner accesses Cerebral Overwriter. The Corp is asked whether to pay 3 credits." },
+        { "label": "pay", "do": "The Corp pays the 3 credits." }
+      ],
+      "expect": [
+        { "at": "access", "observe": "legal(pay)", "equals": true, "why": "Printed: 'you may pay 3[credit] to do X core damage', a nested cost (CR 1.16.11a). CR 1.16.1 only stops a cost the player cannot pay in full; the Corp has 3 credits. No rule makes the payment depend on X being above 0 (project decision of 2026-12-21: an ability may be used even when it cannot change the game state)." },
+        { "at": "pay", "observe": "corp.credits", "equals": 0, "why": "3 credits less the 3 paid (CR 1.16.11a: the indicated player pays the indicated cost)." },
+        { "at": "pay", "observe": "runner.grip", "equals": 5, "why": "X is the number of hosted advancement counters, 0, so the instruction does 0 core damage: no card is trashed (CR 10.4.2b trashes 1 card for each point of damage suffered)." }
+      ]
+    },
+    {
+      "id": "ambush-junebug-0",
+      "confidence": "derived",
+      "rules": ["1.16.1", "1.16.11a", "9.12.2b", "9.12.2c"],
+      "cards": ["Project Junebug"],
+      "position": "Project Junebug is installed, unrezzed, in the root of a new remote with 0 advancement counters and no ice. The Corp has exactly 1 credit. The Runner's grip holds 5 cards.",
+      "steps": [
+        { "label": "access", "do": "The Runner runs the remote, the run is successful and the Runner accesses Project Junebug. The Corp is asked whether to pay 1 credit." },
+        { "label": "pay", "do": "The Corp pays the 1 credit." }
+      ],
+      "expect": [
+        { "at": "access", "observe": "legal(pay)", "equals": true, "why": "Printed: 'If you pay 1[credit] when the Runner accesses Project Junebug, do 2 net damage for each advancement token'. The Corp can pay the cost in full (CR 1.16.1); nothing ties the payment to there being a counter." },
+        { "at": "pay", "observe": "corp.credits", "equals": 0, "why": "1 credit less the 1 paid." },
+        { "at": "pay", "observe": "runner.grip", "equals": 5, "why": "CR 9.12.2b: a 'for each' quantity is aggregated, and 'if a value aggregated in this way is less than or equal to 0, instead the part of the effect associated with that value does not take place at all'. 2 x 0 counters = 0 net damage." }
+      ]
+    },
+    {
+      "id": "ambush-edge-of-world-0",
+      "confidence": "derived",
+      "rules": ["1.16.1", "1.16.11a", "9.12.2b", "9.12.2c"],
+      "cards": ["Edge of World"],
+      "position": "Edge of World is installed, unrezzed, in the root of a remote that no ice protects. The Corp has exactly 3 credits. The Runner's grip holds 5 cards.",
+      "steps": [
+        { "label": "access", "do": "The Runner runs the remote, the run is successful and the Runner accesses Edge of World. The Corp is asked whether to pay 3 credits." },
+        { "label": "pay", "do": "The Corp pays the 3 credits." }
+      ],
+      "expect": [
+        { "at": "access", "observe": "legal(pay)", "equals": true, "why": "Printed: 'you may pay 3[credit]. If you do, do 1 core damage for each piece of ice protecting this server', the nested-cost form of CR 1.16.11a. The Corp can pay in full (CR 1.16.1); no rule forbids paying when the count is 0." },
+        { "at": "pay", "observe": "corp.credits", "equals": 0, "why": "3 credits less the 3 paid." },
+        { "at": "pay", "observe": "runner.grip", "equals": 5, "why": "CR 9.12.2b: 1 core damage for each of 0 pieces of ice aggregates to 0, so the damage 'does not take place at all'." }
+      ]
+    },
+    {
+      "id": "romp-breach-choice",
+      "confidence": "derived",
+      "rules": ["9.9.8", "9.9.8c", "6.7.4b", "6.7.4c", "1.2.1"],
+      "cards": ["Exploratory Romp", "Offworld Office", "Ice Wall"],
+      "position": "Remote A: Offworld Office with 5 advancement counters in the root, and an unrezzed Ice Wall with 2 advancement counters protecting it. Remote B: one card with 1 advancement counter in its root. The Runner has Exploratory Romp in the grip and the credits and click to play it.",
+      "steps": [
+        { "label": "run-successful", "do": "The Runner plays Exploratory Romp on remote A. The Corp rezzes nothing (Ice Wall stays unrezzed) and the run is successful. The game reaches the point where the breach would begin (CR 6.9.5b)." },
+        { "label": "breach-normally", "do": "Alternative, not played: the Runner chooses to breach remote A and access Offworld Office as normal, in place of Exploratory Romp's effect." },
+        { "label": "remove-2-from-office", "do": "The Runner removes 2 advancement counters from Offworld Office with Exploratory Romp. The run ends." }
+      ],
+      "expect": [
+        { "at": "run-successful", "observe": "legal(breach-normally)", "equals": false, "why": "Printed: 'If successful, instead of breaching that server, remove up to 3 advancement counters', with no 'you may'. CR 9.9.8: 'Once created, replacement effects apply automatically and do not require players to explicitly trigger them.' CR 6.7.4c gives a decision only for an effect the Runner 'can optionally carry out instead of breaching' (compare Account Siphon's 'you may')." },
+        { "at": "remove-2-from-office", "observe": "accessed", "equals": [], "why": "The breach was replaced (CR 6.7.4b), so no card is accessed." },
+        { "at": "remove-2-from-office", "observe": "zone(Offworld Office)", "equals": "root:remote", "why": "Not accessed, so not stolen; it stays installed." },
+        { "at": "remove-2-from-office", "observe": "runner.score", "equals": 0, "why": "Nothing was stolen." }
+      ]
+    },
+    {
+      "id": "romp-how-many",
+      "confidence": "derived",
+      "rules": ["1.2.1", "1.15.1", "1.15.2b", "1.15.2e", "9.9.8"],
+      "cards": ["Exploratory Romp", "Offworld Office", "Ice Wall"],
+      "position": "Remote A: Offworld Office with 5 advancement counters in the root, and an unrezzed Ice Wall with 2 advancement counters protecting it. Remote B: one card with 1 advancement counter in its root. The Runner has Exploratory Romp in the grip and the credits and click to play it.",
+      "steps": [
+        { "label": "run-successful", "do": "The Runner plays Exploratory Romp on remote A. The Corp rezzes nothing and the run is successful. The Runner is asked which counters to remove." },
+        { "label": "remove-1-from-office", "do": "Alternative, not played: remove 1 counter from Offworld Office." },
+        { "label": "remove-3-from-office", "do": "Alternative, not played: remove 3 counters from Offworld Office." },
+        { "label": "remove-4-from-office", "do": "Alternative, not played: remove 4 counters from Offworld Office." },
+        { "label": "remove-1-from-ice-wall", "do": "Alternative, not played: remove 1 counter from Ice Wall." },
+        { "label": "remove-2-from-ice-wall", "do": "Alternative, not played: remove 2 counters from Ice Wall." },
+        { "label": "remove-1-from-each", "do": "Alternative, not played: remove 1 counter from Offworld Office and 1 from Ice Wall." },
+        { "label": "remove-1-from-remote-b", "do": "Alternative, not played: remove 1 counter from the card in the root of remote B." },
+        { "label": "remove-2-from-office", "do": "The Runner removes 2 advancement counters from Offworld Office. The run ends." }
+      ],
+      "expect": [
+        { "at": "run-successful", "observe": "legal(remove-1-from-office)", "equals": true, "why": "Printed: 'remove up to 3 advancement counters from 1 card in the root of or protecting the attacked server'. 1 is within 'up to 3' and Offworld Office is in the root of the attacked server." },
+        { "at": "run-successful", "observe": "legal(remove-2-from-office)", "equals": true, "why": "2 is within 'up to 3'. The CR's Trick of Light example under 1.15.1 reads 'up to 2 advancement counters from 1 other card' as a choice of how many counters, all on the same card." },
+        { "at": "run-successful", "observe": "legal(remove-3-from-office)", "equals": true, "why": "3 is the printed maximum and Offworld Office hosts 5." },
+        { "at": "run-successful", "observe": "legal(remove-4-from-office)", "equals": false, "why": "Printed maximum is 3." },
+        { "at": "run-successful", "observe": "legal(remove-1-from-ice-wall)", "equals": true, "why": "Ice Wall is 'protecting the attacked server'; the text does not require the card to be rezzed." },
+        { "at": "run-successful", "observe": "legal(remove-2-from-ice-wall)", "equals": true, "why": "2 is within 'up to 3' and Ice Wall hosts 2." },
+        { "at": "run-successful", "observe": "legal(remove-1-from-each)", "equals": false, "why": "Printed: 'from 1 card'. The counters removed must all be on one card (CR 1.15.1, Trick of Light example: 'If 2 tokens are chosen, they must be hosted on the same card')." },
+        { "at": "run-successful", "observe": "legal(remove-1-from-remote-b)", "equals": false, "why": "The card must be 'in the root of or protecting the attacked server' (CR 1.15.2b: only valid targets may be chosen); remote B was not attacked." },
+        { "at": "remove-2-from-office", "observe": "counters(Offworld Office,advancement)", "equals": 3, "why": "5 less the 2 removed." },
+        { "at": "remove-2-from-office", "observe": "counters(Ice Wall,advancement)", "equals": 2, "why": "Counters come from 1 card only; Ice Wall was not the chosen card." }
+      ]
+    },
+    {
+      "id": "romp-how-many#zero",
+      "confidence": "inferred",
+      "rules": ["9.12.6b", "1.2.4", "9.9.8"],
+      "cards": ["Exploratory Romp", "Offworld Office", "Ice Wall"],
+      "position": "The same as romp-how-many: remote A has Offworld Office (5 advancement counters) in the root and an unrezzed Ice Wall (2 advancement counters) protecting it. Remote B: one card with 1 advancement counter.",
+      "steps": [
+        { "label": "run-successful", "do": "The Runner plays Exploratory Romp on remote A. The Corp rezzes nothing and the run is successful. The Runner is asked which counters to remove." },
+        { "label": "remove-0", "do": "The Runner removes no counter. The run ends." }
+      ],
+      "expect": [
+        { "at": "run-successful", "observe": "legal(remove-0)", "equals": true, "why": "Reading chosen: 'up to 3' includes 0. The CR has no general rule for 'up to'; the nearest is CR 9.12.6b, where 'up to' lets the player 'choose not to resolve any more modes'. Reading rejected: CR 1.2.4 ('as much of that instruction as possible is carried out') forces at least 1 counter when one is there; rejected because 'up to' makes the number the Runner's choice, so removing 0 carries the instruction out in full." },
+        { "at": "remove-0", "observe": "counters(Offworld Office,advancement)", "equals": 5, "why": "No counter was removed." },
+        { "at": "remove-0", "observe": "accessed", "equals": [], "why": "The breach is replaced whatever number is chosen (CR 9.9.8: the replacement applies automatically)." }
+      ]
+    },
+    {
+      "id": "romp-none-advanced",
+      "confidence": "derived",
+      "rules": ["9.9.8", "9.9.8c", "6.7.4b", "1.2.4"],
+      "cards": ["Exploratory Romp", "Offworld Office", "Ice Wall", "Political Graffiti", "Glut Cipher"],
+      "position": "Remote A: Offworld Office with no advancement counter in the root, and an unrezzed Ice Wall with no advancement counter protecting it. Remote B: one card with 1 advancement counter in its root. The Runner has Exploratory Romp in the grip and the credits and click to play it.",
+      "steps": [
+        { "label": "run-successful", "do": "The Runner plays Exploratory Romp on remote A. The Corp rezzes nothing and the run is successful. Exploratory Romp's effect is carried out as far as it can be, and the run ends." }
+      ],
+      "expect": [
+        { "at": "run-successful", "observe": "run.outcome", "equals": "successful", "why": "Given: the run is successful (CR 6.9.5a)." },
+        { "at": "run-successful", "observe": "accessed", "equals": [], "why": "The replacement is not optional (no 'you may') and applies automatically (CR 9.9.8); CR 1.2.4 then has the Runner do as much of 'remove up to 3 advancement counters' as possible, which is nothing. The server is not breached. The rulings on two other mandatory 'instead of breaching' events say the same: Political Graffiti ('is not optional, so resolve as much of it as you can ... the Runner does not access cards') and Glut Cipher ('The Runner does not access any cards')." },
+        { "at": "run-successful", "observe": "zone(Offworld Office)", "equals": "root:remote", "why": "Not accessed, so not stolen." },
+        { "at": "run-successful", "observe": "runner.score", "equals": 0, "why": "Nothing was stolen." }
+      ]
+    },
+    {
+      "id": "retrieval-run-no-program",
+      "confidence": "inferred",
+      "rules": ["6.7.4c", "9.9.8", "9.9.8c", "1.2.4", "7.3.2", "9.6.9c"],
+      "cards": ["Retrieval Run", "Offworld Office"],
+      "position": "The Runner has Retrieval Run in the grip and the credits and click to play it. The heap holds no program (Retrieval Run is in the play area while the run it started goes on, and is an event in any case). Archives holds exactly one card, Offworld Office, facedown. No ice protects Archives and its root is empty.",
+      "steps": [
+        { "label": "run-successful", "do": "The Runner plays Retrieval Run. The run on Archives is successful. The game reaches the point where the breach would begin (CR 6.9.5b) and the Runner decides between Retrieval Run's effect and breaching." },
+        { "label": "choose-instead", "do": "The Runner chooses Retrieval Run's effect ('install 1 program from your heap, ignoring all costs') in place of breaching Archives. The run ends." }
+      ],
+      "expect": [
+        { "at": "run-successful", "observe": "legal(choose-instead)", "equals": true, "why": "Reading chosen: CR 6.7.4c lets the Runner decide, when the breach would begin, to 'optionally carry out' the effect instead of breaching; no rule limits that decision to when a program is there, and the project decision of 2026-12-21 lets an ability be used even when it cannot change the game state. Reading rejected: with no program in the heap there is nothing the Runner 'may install', so the replacement cannot be chosen and Archives must be breached. The CR does not say which; CR 9.12.3c (choose only what can be fully resolved) covers 'must' choices only." },
+        { "at": "choose-instead", "observe": "accessed", "equals": [], "why": "The chosen effect replaces the breach (printed 'instead of breaching Archives'; CR 9.9.8). CR 1.2.4: the install is carried out as far as possible, which is not at all. No breach, so no access." },
+        { "at": "choose-instead", "observe": "faceup(Offworld Office)", "equals": false, "why": "Cards in Archives are turned faceup 'when the Runner breaches Archives' (CR 7.3.2); there was no breach." },
+        { "at": "choose-instead", "observe": "zone(Offworld Office)", "equals": "archives", "why": "Not accessed, so not stolen." },
+        { "at": "choose-instead", "observe": "runner.score", "equals": 0, "why": "Nothing was stolen." }
+      ]
+    },
+    {
+      "id": "traffic-analyzer-link",
+      "confidence": "derived",
+      "rules": ["10.8.2", "10.8.3", "10.8.4", "10.8.6"],
+      "cards": ["Traffic Analyzer", "Enigma"],
+      "position": "Traffic Analyzer is rezzed in the root of R&D. An unrezzed Enigma (rez cost 3) protects R&D. The Corp has 30 credits. The Runner has 5 credits and 0 link.",
+      "steps": [
+        { "label": "rez-enigma", "do": "The Runner runs R&D and approaches Enigma. The Corp rezzes Enigma, paying 3 credits. Traffic Analyzer's Trace[2] begins and the Corp spends nothing on it. The Runner is asked how much to spend on link." },
+        { "label": "runner-spends-2", "do": "The Runner spends 2 credits on link. The trace is determined." }
+      ],
+      "expect": [
+        { "at": "rez-enigma", "observe": "legal(runner-spends-2)", "equals": true, "why": "CR 10.8.3: 'the Runner has the opportunity to spend credits to establish their link strength', with no limit other than the credits they have (5)." },
+        { "at": "runner-spends-2", "observe": "runner.credits", "equals": 3, "why": "5 less the 2 spent on link." },
+        { "at": "runner-spends-2", "observe": "corp.credits", "equals": 27, "why": "30 less Enigma's rez cost of 3. Trace strength is 2 + 0 = 2 and link strength is 0 + 2 = 2; CR 10.8.4: 'If the link strength is equal to or greater than the trace strength, then the trace attempt is unsuccessful', so Traffic Analyzer's 'If successful, the Corp gains 1[credit]' does not apply." }
+      ]
+    },
+    {
+      "id": "saci-and-baz-order",
+      "confidence": "derived",
+      "rules": ["9.2.8", "9.2.8b", "9.2.8d", "9.2.8e", "9.6.2", "9.6.5b", "9.6.9", "1.16.4b"],
+      "cards": ["Barry “Baz” Wong: Tri-Maf Veteran", "Saci", "Compromised Employee", "Enigma"],
+      "position": "The Runner's identity is Barry \"Baz\" Wong. Saci is installed on an unrezzed Enigma protecting R&D. Compromised Employee (install cost 2) is the only card in the grip. The Runner has 0 credits. The Corp has 10 credits (enough to rez Enigma for 3). It is the Runner's turn.",
+      "steps": [
+        { "label": "rez-enigma", "do": "The Runner runs R&D and approaches Enigma. The Corp rezzes Enigma. Saci's ability and Barry \"Baz\" Wong's ability are both pending; nothing has resolved yet." },
+        { "label": "baz-first-install", "do": "Alternative, not played: the Runner resolves Barry \"Baz\" Wong's ability before Saci's and installs Compromised Employee with it." },
+        { "label": "saci-first", "do": "The Runner resolves Saci's ability first." },
+        { "label": "baz-install", "do": "The Runner then resolves Barry \"Baz\" Wong's ability and installs Compromised Employee from the grip, paying its install cost." }
+      ],
+      "expect": [
+        { "at": "rez-enigma", "observe": "chooser(rez-enigma)", "equals": "runner", "why": "Both abilities met their trigger condition on the same rez and are pending in one reaction window (CR 9.6.2, 9.2.8a). The Runner controls both; CR 9.2.8d: 'The player with priority during a reaction window may trigger their pending abilities in any order ... they do not need to trigger mandatory abilities before optional ones.' The key reads who picks the order of the two abilities." },
+        { "at": "rez-enigma", "observe": "runner.credits", "equals": 0, "why": "Neither ability has resolved when the order is chosen; Saci's 3 credits come only when it resolves." },
+        { "at": "rez-enigma", "observe": "legal(baz-first-install)", "equals": false, "why": "With 0 credits the Runner cannot pay Compromised Employee's install cost of 2; CR 1.16.4b: 'If they cannot, the card is not installed'. (Triggering Baz's ability first and installing nothing is still allowed.)" },
+        { "at": "saci-first", "observe": "runner.credits", "equals": 3, "why": "Saci: 'Whenever host ice is rezzed or derezzed, gain 3[credit].'" },
+        { "at": "saci-first", "observe": "legal(baz-install)", "equals": true, "why": "Barry \"Baz\" Wong: 'Whenever the Corp rezzes a piece of ice, you may install 1 resource or piece of hardware from your grip.' The Runner now has 3 credits for the install cost of 2." },
+        { "at": "baz-install", "observe": "runner.credits", "equals": 1, "why": "3 less the install cost of 2. Compromised Employee's 'Gain 1[credit] whenever the Corp rezzes a piece of ice' was not active when Enigma was rezzed, so it does not become pending (CR 9.6.5b)." },
+        { "at": "baz-install", "observe": "zone(Compromised Employee)", "equals": "rig", "why": "Installed by Barry \"Baz\" Wong's ability." }
+      ]
+    },
+    {
+      "id": "saci-and-surat-runner-turn",
+      "confidence": "derived",
+      "rules": ["9.2.8b", "9.2.8e", "9.6.9", "9.6.9b"],
+      "cards": ["Surat City Grid", "Saci", "Enigma", "Ice Wall"],
+      "position": "Surat City Grid is rezzed in the root of R&D. Saci is installed on an unrezzed Enigma protecting R&D. An unrezzed Ice Wall protects HQ. The Corp has 20 credits and the Runner has 4. It is the Runner's turn.",
+      "steps": [
+        { "label": "rez-enigma", "do": "The Runner runs R&D and approaches Enigma. The Corp rezzes Enigma, paying 3 credits. Play goes on until the Corp is asked whether to use Surat City Grid's ability." }
+      ],
+      "expect": [
+        { "at": "rez-enigma", "observe": "runner.credits", "equals": 7, "why": "CR 9.2.8b: 'Reaction windows give both players priority, starting with the active player', the Runner on their own turn. Saci's ability is mandatory (no 'may'; CR 9.6.9), and CR 9.2.8e: 'The player with priority cannot pass if they control any pending mandatory abilities.' So Saci's 3 credits are gained before the Corp gets priority for Surat City Grid: 4 + 3 = 7." },
+        { "at": "rez-enigma", "observe": "chooser(rez-enigma)", "equals": "corp", "why": "Surat City Grid's 'you may rez 1 card' is the Corp's optional ability; the choice the step stops at is the Corp's." },
+        { "at": "rez-enigma", "observe": "corp.credits", "equals": 17, "why": "20 less Enigma's rez cost of 3; Surat City Grid has not been used yet." }
+      ]
+    },
+    {
+      "id": "collective-consciousness-blank",
+      "confidence": "derived",
+      "rules": ["9.1.7", "9.6.5b", "9.12.1d"],
+      "cards": ["Collective Consciousness", "Enigma"],
+      "position": "Collective Consciousness is installed but has lost all its abilities (its text box is treated as blank) for the whole of the run. An unrezzed Enigma protects R&D. The Runner's grip holds 2 cards and the stack 5 (numbers chosen by the reader so the draw can be counted). The Corp has 10 credits.",
+      "steps": [
+        { "label": "rez-ice", "do": "The Runner runs R&D and approaches Enigma. The Corp rezzes Enigma. Any reaction window closes." }
+      ],
+      "expect": [
+        { "at": "rez-ice", "observe": "runner.grip", "equals": 2, "why": "The Runner draws 0 cards. 'Draw 1 card whenever the Corp rezzes a piece of ice' is an ability Collective Consciousness no longer has, so it is not active (CR 9.1.7) and, by CR 9.6.5b, 'can only recognize its trigger condition occurring if the ability is active'. CR 9.12.1d: an effect is not applied when it comes from an ability no longer present." }
+      ]
+    },
+    {
+      "id": "surat-light-the-fire",
+      "confidence": "derived",
+      "rules": ["9.6.5b", "9.12.1d", "9.1.7"],
+      "cards": ["Surat City Grid", "Light the Fire!", "Enigma", "Ice Wall"],
+      "position": "Surat City Grid is rezzed in the root of a remote that an unrezzed Enigma protects. An unrezzed Ice Wall protects HQ. The Runner has Light the Fire! installed, a click, and at least 1 card in the grip for the core damage. The Corp has 10 credits.",
+      "steps": [
+        { "label": "rez-enigma", "do": "The Runner uses Light the Fire! and runs the remote. The Runner approaches Enigma and the Corp rezzes it, paying 3 credits. Any reaction window closes." },
+        { "label": "use-surat", "do": "Alternative, not played: the Corp uses Surat City Grid's ability to rez Ice Wall, paying 2 credits less." }
+      ],
+      "expect": [
+        { "at": "rez-enigma", "observe": "legal(use-surat)", "equals": false, "why": "Light the Fire!: 'During that run, cards in the root of the attacked server lose all abilities.' Surat City Grid is in that root, so its 'Whenever you rez another card ...' ability is not active when Enigma is rezzed and cannot become pending (CR 9.6.5b). The ruling on Luana Campos under Light the Fire! reads the same way: the ability 'is not active during a run made with Light the Fire!'." },
+        { "at": "rez-enigma", "observe": "rezzed(Ice Wall)", "equals": false, "why": "Nothing lets the Corp rez it: Surat City Grid has no ability, and the Runner is not approaching Ice Wall (CR 6.4.3)." },
+        { "at": "rez-enigma", "observe": "corp.credits", "equals": 7, "why": "10 less Enigma's rez cost of 3." }
+      ]
+    },
+    {
+      "id": "jeitinho-no-click",
+      "confidence": "derived",
+      "rules": ["1.16.1", "1.16.11a", "9.1.6", "9.3.6f", "1.17.1a", "9.1.8b"],
+      "cards": ["Jeitinho", "Inside Job", "Enigma"],
+      "position": "The Corp has scored 3 agenda points. Jeitinho is in the heap. A rezzed Enigma protects HQ. The Runner has Inside Job in the grip, 3 credits and exactly 1 click left.",
+      "steps": [
+        { "label": "bypass", "do": "The Runner spends the last click and 2 credits to play Inside Job on HQ, encounters Enigma (the first ice encountered) and bypasses it. Jeitinho's threat ability has met its trigger condition." },
+        { "label": "install-jeitinho", "do": "Alternative, not played: the Runner spends a click to install Jeitinho from the heap with its own ability." }
+      ],
+      "expect": [
+        { "at": "bypass", "observe": "legal(install-jeitinho)", "equals": false, "why": "Jeitinho: 'you may spend [click] to install this hardware from your heap' is a nested cost (CR 1.16.11a). The Runner has 0 clicks; CR 1.16.1: 'If a player cannot pay the full cost ... they cannot use the effect associated with that cost.' The threat level is 3 (CR 1.17.1a), so the ability is active (CR 9.3.6f) and only the cost stops it." },
+        { "at": "bypass", "observe": "zone(Jeitinho)", "equals": "heap", "why": "The install cannot be paid for, so the card stays where it was." },
+        { "at": "bypass", "observe": "runner.clicks", "equals": 0, "why": "The last click was spent to play Inside Job." },
+        { "at": "bypass", "observe": "runner.credits", "equals": 1, "why": "3 less Inside Job's play cost of 2." }
+      ]
+    },
+    {
+      "id": "maui-ice-trashed",
+      "confidence": "derived",
+      "rules": ["1.10.5a", "1.10.5c", "1.10.5d"],
+      "cards": ["Māui"],
+      "position": "Māui is installed. 2 pieces of ice protect HQ. The Runner's turn has begun and Māui holds 2 credits.",
+      "steps": [
+        { "label": "turn-ends", "do": "During the turn one of the 2 pieces of ice protecting HQ is trashed. The Runner spends no credit from Māui. The Runner's turn ends." },
+        { "label": "next-turn-begins", "do": "The Corp takes a turn that changes nothing here. The Runner's next turn begins, with 1 piece of ice protecting HQ; recurring credits are refilled (CR 5.7.1c)." }
+      ],
+      "expect": [
+        { "at": "turn-ends", "observe": "counters(Māui,credit)", "equals": 2, "why": "Māui ruling: 'If a piece of ice protecting HQ is trashed during a run on HQ, does Māui ever lose a credit? No. The number of pieces of ice protecting HQ sets the value of X, but does not affect the credits currently hosted on Māui.'" },
+        { "at": "next-turn-begins", "observe": "counters(Māui,credit)", "equals": 2, "why": "CR 1.10.5a refills only 'if there are fewer than N credits on this card'; X is now 1 and Māui holds 2, so nothing is placed. Nothing is taken off either: the ruling says 'the recurring credit mechanic never removes credits that are already there' (CR 1.10.5d: 'refilled only up to the indicated number')." }
+      ]
+    },
+    {
+      "id": "adrian-seis-archives-trash",
+      "confidence": "inferred",
+      "rules": ["7.4.2", "7.4.5", "7.4.6d", "1.12.1", "1.12.2", "1.12.6a", "9.10.1", "7.3.2", "10.14.6d"],
+      "cards": ["Adrian Seis", "Hedge Fund"],
+      "position": "Adrian Seis is rezzed in the root of Archives. Archives holds one other card, Hedge Fund, facedown. No ice protects Archives. The Runner has 10 credits and the Corp 10 (numbers chosen by the reader: enough for any bid and for the trash cost of 2).",
+      "steps": [
+        { "label": "psi", "do": "The Runner runs Archives and the run is successful. Adrian Seis's Psi Game is played and the bids differ." },
+        { "label": "trash-adrian", "do": "The Runner breaches Archives, accesses Adrian Seis in the root and pays its trash cost of 2. Adrian Seis moves to Archives. The breach goes on until there is no candidate left, and the run ends." }
+      ],
+      "expect": [
+        { "at": "trash-adrian", "observe": "accessed", "equals": ["Adrian Seis"], "why": "Reading chosen: nothing more is accessed. 'If the bids differ, the Runner cannot access cards other than this upgrade for the remainder of that run' is a lingering effect that outlives its source (CR 9.10.1). 'This upgrade' is the object that was in the root; the trashed card 'becomes a new object' in Archives (CR 1.12.1) and 'cards ... have no memory of the objects they were in the past' (CR 1.12.2), so the copy in Archives is a card other than 'this upgrade' and, like Hedge Fund, is prohibited and cannot become a candidate (CR 7.4.2), despite CR 7.4.6d. Reading rejected: the card in Archives is still 'this upgrade', so, as in the example under CR 7.4.5, 'the Runner will access the same physical card twice'." },
+        { "at": "trash-adrian", "observe": "zone(Adrian Seis)", "equals": "archives", "why": "The Runner paid its trash cost." },
+        { "at": "trash-adrian", "observe": "zone(Hedge Fund)", "equals": "archives", "why": "Never accessed; it stays in Archives." },
+        { "at": "trash-adrian", "observe": "faceup(Hedge Fund)", "equals": true, "why": "CR 7.3.2: 'When the Runner breaches Archives, all the facedown cards in the Corp's discard pile are turned faceup before the Runner accesses any cards.' The breach took place even though Hedge Fund could not be accessed." }
+      ]
+    },
+    {
+      "id": "ash-archives-trash",
+      "confidence": "inferred",
+      "rules": ["7.4.2", "7.4.5", "7.4.6d", "1.12.1", "1.12.2", "1.12.6a", "9.10.1", "10.1.5", "7.3.2", "10.8.4"],
+      "cards": ["Ash 2X3ZB9CY", "Hedge Fund"],
+      "position": "Ash 2X3ZB9CY is rezzed in the root of Archives. Archives holds one other card, Hedge Fund, facedown. No ice protects Archives. The Runner has 0 link and 10 credits; the Corp has 10 credits (numbers chosen by the reader).",
+      "steps": [
+        { "label": "trace", "do": "The Runner runs Archives and the run is successful. Ash's Trace[4] is successful (neither player spends: 4 against 0)." },
+        { "label": "trash-ash", "do": "The Runner breaches Archives, accesses Ash 2X3ZB9CY in the root and pays its trash cost of 3. Ash moves to Archives. The breach goes on until there is no candidate left, and the run ends." }
+      ],
+      "expect": [
+        { "at": "trash-ash", "observe": "accessed", "equals": ["Ash 2X3ZB9CY"], "why": "Reading chosen: nothing more is accessed. CR 10.1.5: 'If a card references its own name without using the word \"copy\", treat that name as if it said \"this object\"', so 'cannot access any cards other than Ash 2X3ZB9CY' excepts only the object that was in the root. Trashed, the card is a new object in Archives (CR 1.12.1, 1.12.2), prohibited like every other card, and cannot become a candidate (CR 7.4.2). The lingering effect lasts 'for the remainder of this run' whatever happens to Ash (CR 9.10.1). Reading rejected: 'Ash 2X3ZB9CY' means any card of that name, so the copy now in Archives is accessed again as in the example under CR 7.4.5." },
+        { "at": "trash-ash", "observe": "zone(Ash 2X3ZB9CY)", "equals": "archives", "why": "The Runner paid its trash cost." },
+        { "at": "trash-ash", "observe": "zone(Hedge Fund)", "equals": "archives", "why": "Never accessed." },
+        { "at": "trash-ash", "observe": "faceup(Hedge Fund)", "equals": true, "why": "CR 7.3.2: facedown cards in Archives are turned faceup when the Runner breaches Archives, before any access." }
+      ]
+    },
+    {
+      "id": "adrian-and-ash-differ#a",
+      "confidence": "derived",
+      "rules": ["9.2.8b", "9.2.8d", "9.2.8e", "9.6.2", "9.6.9b", "7.4.2", "10.8.4", "10.14.6d"],
+      "cards": ["Adrian Seis", "Ash 2X3ZB9CY", "PAD Campaign"],
+      "position": "Adrian Seis and Ash 2X3ZB9CY are both rezzed in the root of one remote, with an unrezzed PAD Campaign. No ice protects the remote. The Runner has 2 link and 10 credits; the Corp has 10 credits (credits chosen by the reader).",
+      "steps": [
+        { "label": "adrian-first", "do": "The Runner runs the remote and the run is successful. The Corp resolves Adrian Seis's ability first; the Psi Game's bids differ." },
+        { "label": "ash-second", "do": "Play goes on with Ash's ability: if a trace begins, the Corp spends nothing and the Runner spends nothing." },
+        { "label": "breach", "do": "The Runner breaches the remote and accesses every card they are allowed to. The run ends." }
+      ],
+      "expect": [
+        { "at": "ash-second", "observe": "traceResolved(Ash 2X3ZB9CY)", "equals": true, "why": "Key not in the README table: true when Ash's Trace[4] was carried out to a result during this run. Both abilities met their trigger condition when the run became successful and are pending in the same reaction window (CR 9.6.2). Ash's is mandatory, and the Corp 'cannot pass if they control any pending mandatory abilities' (CR 9.2.8e, 9.6.9b); Adrian Seis's result does not remove it. The trace is successful: 4 against link 2 (CR 10.8.4)." },
+        { "at": "breach", "observe": "accessed", "equals": [], "why": "Adrian Seis (bids differ): 'the Runner cannot access cards other than this upgrade'. Ash (trace successful): 'the Runner cannot access any cards other than Ash 2X3ZB9CY'. Each card is prohibited by at least one of the two, so none is a candidate (CR 7.4.2) and the breach ends with no access." }
+      ]
+    },
+    {
+      "id": "adrian-and-ash-differ#b",
+      "confidence": "derived",
+      "rules": ["9.2.8b", "9.2.8d", "9.2.8e", "9.6.2", "9.6.9b", "7.4.2", "10.8.4", "10.14.6d"],
+      "cards": ["Adrian Seis", "Ash 2X3ZB9CY", "PAD Campaign"],
+      "position": "The same as adrian-and-ash-differ#a: Adrian Seis and Ash 2X3ZB9CY both rezzed in the root of one remote with an unrezzed PAD Campaign, no ice, Runner 2 link and 10 credits, Corp 10 credits.",
+      "steps": [
+        { "label": "ash-first", "do": "The Runner runs the remote and the run is successful. The Corp resolves Ash's ability first; neither player spends on the trace." },
+        { "label": "adrian-second", "do": "Play goes on with Adrian Seis's ability: if a Psi Game is played, the bids differ." },
+        { "label": "breach", "do": "The Runner breaches the remote and accesses every card they are allowed to. The run ends." }
+      ],
+      "expect": [
+        { "at": "adrian-second", "observe": "psiGamePlayed(Adrian Seis)", "equals": true, "why": "Key not in the README table: true when Adrian Seis's Psi Game was played during this run. Its ability is mandatory ('play a Psi Game', no 'may') and pending in the same reaction window as Ash's (CR 9.6.2); the Corp cannot pass with it pending (CR 9.2.8e). Ash's successful trace (4 against link 2, CR 10.8.4) does not remove it." },
+        { "at": "breach", "observe": "accessed", "equals": [], "why": "The order does not change the result: Ash's effect prohibits every card but Ash, Adrian Seis's (bids differ) prohibits every card but Adrian Seis. No card is a candidate (CR 7.4.2)." }
+      ]
+    },
+    {
+      "id": "adrian-and-ash-match",
+      "confidence": "derived",
+      "rules": ["9.2.8d", "9.2.8e", "9.6.2", "7.4.2", "7.3.4", "10.8.4", "10.14.6d"],
+      "cards": ["Adrian Seis", "Ash 2X3ZB9CY", "PAD Campaign"],
+      "position": "Adrian Seis and Ash 2X3ZB9CY are both rezzed in the root of one remote, with an unrezzed PAD Campaign. No ice protects the remote. The Runner has 2 link and 10 credits; the Corp has 10 credits (credits chosen by the reader).",
+      "steps": [
+        { "label": "adrian-first", "do": "The Runner runs the remote and the run is successful. The Corp resolves Adrian Seis's ability first; the Psi Game's bids match." },
+        { "label": "ash-second", "do": "Ash's trace follows; the Corp spends nothing and the Runner spends nothing." },
+        { "label": "breach", "do": "The Runner breaches the remote and accesses every card they are allowed to, trashing none. The run ends." }
+      ],
+      "expect": [
+        { "at": "breach", "observe": "accessed", "equals": ["Ash 2X3ZB9CY"], "why": "Adrian Seis (bids match): 'the Runner cannot access this upgrade for the remainder of that run'. Ash (trace 4 against link 2, successful by CR 10.8.4): 'the Runner cannot access any cards other than Ash 2X3ZB9CY'. Adrian Seis and PAD Campaign are prohibited and cease to be candidates (CR 7.4.2); Ash is the only candidate and is accessed (CR 7.3.4)." }
+      ]
+    },
+    {
+      "id": "flagship-gone-mid-breach",
+      "confidence": "derived",
+      "rules": ["7.4.2", "7.4.2a", "7.4.2b", "7.4.3", "7.3.5", "9.12.5a", "9.12.5b", "6.9.3b"],
+      "cards": ["Flagship", "Ash 2X3ZB9CY", "Archangel", "Tollbooth", "Quandary", "HQ Interface", "Political Operative"],
+      "position": "Flagship is rezzed and Ash 2X3ZB9CY is unrezzed in the root of HQ. No ice protects HQ. HQ holds exactly Archangel, Tollbooth and Quandary. The Runner has HQ Interface and Political Operative installed and 12 credits; the Corp has 10 credits (credits chosen by the reader). The Corp does not rez Ash.",
+      "steps": [
+        { "label": "encounter-archangel", "do": "The Runner runs HQ and breaches it. The first card accessed is Archangel from HQ. The Corp pays 3 credits for its access ability and the Runner encounters Archangel." },
+        { "label": "trash-flagship", "do": "During that encounter's paid ability window the Runner trashes Political Operative and pays 4 credits to trash Flagship (trash cost 4). The encounter then finishes without the run ending and without a Runner card leaving play (the Runner matches Archangel's trace, or breaks the subroutine). The breach resumes and the Runner is asked which card to access next." },
+        { "label": "access-ash", "do": "The Runner accesses Ash 2X3ZB9CY in the root of HQ and does not trash it." },
+        { "label": "access-second-hq-card", "do": "The Runner accesses one more card from HQ (Tollbooth or Quandary, at random) and the breach goes on until there is no candidate left." },
+        { "label": "access-third-hq-card", "do": "Alternative, not played: after the second card from HQ, the Runner accesses the last card in HQ too." }
+      ],
+      "expect": [
+        { "at": "trash-flagship", "observe": "zone(Flagship)", "equals": "archives", "why": "Political Operative: '[trash], X[credit]: Trash 1 rezzed card with trash cost equal to X.' A paid ability, usable in the encounter's paid ability window (CR 6.9.3b)." },
+        { "at": "trash-flagship", "observe": "legal(access-ash)", "equals": true, "why": "Flagship's restriction is flagged Persistent, but CR 9.12.5a makes an ability persist only 'when the Runner trashes a rezzed card they are accessing'; the Runner is accessing Archangel, not Flagship, so the ability simply becomes inactive. CR 7.4.2a: candidates are then reevaluated and each card 'in or in the root of the breached server' that the ability had prohibited becomes a candidate again. Ash is one." },
+        { "at": "trash-flagship", "observe": "legal(access-second-hq-card)", "equals": true, "why": "CR 7.4.2a, as in its Cupellation example: 'the cards in HQ become candidates again, except for the card the Runner previously accessed'. The random access limit was set to 2 at the start of the breach by HQ Interface (CR 7.3.5, 7.4.2b: Flagship 'never affects the random access limit') and only Archangel has used it." },
+        { "at": "access-second-hq-card", "observe": "legal(access-third-hq-card)", "equals": false, "why": "The random access limit of 2 is reached: Archangel and one more card from HQ (CR 7.4.4)." },
+        { "at": "access-second-hq-card", "observe": "accessed.count", "equals": 3, "why": "Key not in the README table: the length of the `accessed` list, used because the second card from HQ is random. Archangel, Ash 2X3ZB9CY and one of Tollbooth or Quandary." }
+      ]
+    },
+    {
+      "id": "mca-additional-tag",
+      "confidence": "derived",
+      "rules": ["1.9.4", "10.5.2", "10.5.3", "5.2.6g", "1.13.13"],
+      "cards": ["MCA Informant", "Kati Jones", "Daily Casts"],
+      "position": "MCA Informant is hosted on Kati Jones as a condition counter. Daily Casts is also installed. The Runner has no tag counters. It is the Corp's action phase; the Corp has 6 credits and 3 clicks.",
+      "steps": [
+        { "label": "action-window", "do": "The Corp's action window opens." },
+        { "label": "trash-daily-casts", "do": "The Corp takes the basic action '[click], 2[credit]: Trash 1 resource' on Daily Casts." },
+        { "label": "trash-kati-jones", "do": "The Corp takes the same basic action on Kati Jones." }
+      ],
+      "expect": [
+        { "at": "action-window", "observe": "runner.tags", "equals": 0, "why": "The README reads this key as counters on the player; MCA Informant places none (CR 1.9.4: 'without placing or giving those counters')." },
+        { "at": "action-window", "observe": "legal(trash-daily-casts)", "equals": true, "why": "MCA Informant: 'The Runner is considered to have 1 additional tag.' CR 1.9.4: such a counter 'conveys all the same information and effects as a counter of the specified type would', so the Runner is tagged (CR 10.5.2) and the Corp may 'spend [click] and 2[credit] to trash one of the Runner's resource cards' (CR 10.5.3). Any resource qualifies, not only the host." },
+        { "at": "action-window", "observe": "legal(trash-kati-jones)", "equals": true, "why": "Same rule; Kati Jones is a resource." },
+        { "at": "trash-daily-casts", "observe": "zone(Daily Casts)", "equals": "heap", "why": "Trashed by the basic action (CR 5.2.6g)." },
+        { "at": "trash-daily-casts", "observe": "corp.credits", "equals": 4, "why": "6 less the 2 the action costs." },
+        { "at": "trash-daily-casts", "observe": "corp.clicks", "equals": 2, "why": "3 less the click the action costs." },
+        { "at": "trash-daily-casts", "observe": "legal(trash-kati-jones)", "equals": true, "why": "MCA Informant is still hosted on Kati Jones, so the Runner is still tagged." },
+        { "at": "trash-kati-jones", "observe": "zone(Kati Jones)", "equals": "heap", "why": "Trashed by the basic action." },
+        { "at": "trash-kati-jones", "observe": "zone(MCA Informant)", "equals": "archives", "why": "CR 1.13.13: 'If a host card changes zones ... all objects hosted on that card ... are trashed during the next checkpoint.' It is a Corp card, so it goes to Archives." },
+        { "at": "trash-kati-jones", "observe": "corp.credits", "equals": 2, "why": "4 less 2." }
+      ]
+    },
+    {
+      "id": "oversight-ai-when#a",
+      "confidence": "inferred",
+      "rules": ["6.5.7a", "9.5.7f", "9.6.5a", "10.3.1a", "1.13.13", "10.3.1g"],
+      "cards": ["Oversight AI", "Ice Wall", "Corroder"],
+      "position": "Oversight AI is hosted on a rezzed Ice Wall (1 subroutine, no advancement counter, strength 1) protecting R&D. The Runner has Corroder installed and 5 credits (chosen by the reader).",
+      "steps": [
+        { "label": "break", "do": "The Runner runs R&D and encounters Ice Wall. In the encounter's paid ability window the Runner pays 1 credit to break Ice Wall's subroutine with Corroder. Read right after that ability and anything it sets off have resolved, before the Runner does anything else." },
+        { "label": "run-ends", "do": "The run goes on to its end." }
+      ],
+      "expect": [
+        { "at": "break", "observe": "installed(Ice Wall)", "equals": false, "why": "The condition 'all its subroutines are broken during a single encounter' is met the moment the last subroutine is broken (CR 6.5.7a: 'the first time all subroutines on that ice are broken'). A checkpoint follows the resolution of Corroder's ability (CR 9.5.7f); there the condition counter's ability becomes pending (CR 10.3.1a) and its reaction window 'is fully resolved and closed before the game proceeds' (CR 9.6.5a). So, on the reading chosen, Ice Wall is trashed at once, inside the encounter. Reading rejected: 'during a single encounter' is judged only when the encounter ends, so the ice is trashed then; rejected because the condition cannot stop being true once the last subroutine is broken, and no rule defers a condition that is already met." },
+        { "at": "break", "observe": "zone(Oversight AI)", "equals": "archives", "why": "Its host changed zones, so it is trashed at the next checkpoint (CR 1.13.13, 10.3.1g); the Oversight AI ruling: 'Oversight AI is trashed to the Archives if the host ice is uninstalled.'" },
+        { "at": "run-ends", "observe": "installed(Ice Wall)", "equals": false, "why": "It was trashed during the encounter and nothing returns it." }
+      ]
+    },
+    {
+      "id": "oversight-ai-when#b",
+      "confidence": "inferred",
+      "rules": ["6.5.7a", "9.5.7f", "9.6.5a", "10.3.1a", "10.1.5"],
+      "cards": ["Bioroid Efficiency Research", "Eli 1.0"],
+      "position": "Bioroid Efficiency Research is hosted on a rezzed Eli 1.0 (2 subroutines) protecting R&D. The Runner has 4 clicks at the start of the turn.",
+      "steps": [
+        { "label": "first-break", "do": "The Runner spends a click to run R&D and encounters Eli 1.0. In the encounter's paid ability window the Runner loses a click to break the first subroutine with Eli 1.0's own ability." },
+        { "label": "second-break", "do": "The Runner loses another click to break the second subroutine. Read right after that ability and anything it sets off have resolved, before the Runner does anything else." }
+      ],
+      "expect": [
+        { "at": "first-break", "observe": "rezzed(Eli 1.0)", "equals": true, "why": "Only 1 of the 2 subroutines is broken; the condition 'all of its subroutines are broken' is not met." },
+        { "at": "second-break", "observe": "rezzed(Eli 1.0)", "equals": false, "why": "With the second break all subroutines are broken in this encounter (CR 6.5.7a). In the checkpoint after the breaking ability resolves (CR 9.5.7f) the condition counter's ability becomes pending and resolves at once (CR 10.3.1a, 9.6.5a): 'Trash Bioroid Efficiency Research and derez host ice'. That is the reading chosen. Reading rejected: the condition is judged only when the encounter ends, so the derez and trash wait until then; rejected because the condition is already met at the second break and no rule defers it." },
+        { "at": "second-break", "observe": "zone(Bioroid Efficiency Research)", "equals": "archives", "why": "The same ability trashes Bioroid Efficiency Research itself (CR 10.1.5: its own name means this object)." },
+        { "at": "second-break", "observe": "installed(Eli 1.0)", "equals": true, "why": "The ice is derezzed, not trashed." }
+      ]
+    },
+    {
+      "id": "skorpios-aimor",
+      "confidence": "derived",
+      "rules": ["9.12.2a", "9.12.2b", "9.12.2c", "9.6.6", "9.9.4b", "9.2.9a"],
+      "cards": ["Skorpios Defense Systems: Persuasive Power", "Aimor"],
+      "position": "The Corp's identity is Skorpios Defense Systems. A rezzed Aimor protects R&D. The Runner's stack holds 6 cards and the heap is empty. No Runner card has been removed from the game by Skorpios this turn.",
+      "steps": [
+        { "label": "subroutine", "do": "The Runner runs R&D, encounters Aimor and breaks nothing. Aimor's subroutine resolves: 'Trash the top 3 cards of the stack.' Play stops when the Corp is asked about Skorpios's ability." },
+        { "label": "remove-one", "do": "The Corp removes 1 of the offered cards from the game. The rest of the subroutine resolves." }
+      ],
+      "expect": [
+        { "at": "subroutine", "observe": "offered(Skorpios Defense Systems)", "equals": 3, "why": "Key not in the README table: the number of cards the Corp is choosing among in the Skorpios choice now open. 'Trash the top 3 cards of the stack' is one instruction that trashes the 3 cards together (CR 9.12.2a; trashing a number of cards from a location is aggregated, CR 9.12.2c). Skorpios: 'Whenever 1 or more Runner cards would be trashed, set those cards aside ... You may remove 1 of them from the game.' All 3 are set aside and offered together." },
+        { "at": "remove-one", "observe": "choices(Skorpios Defense Systems)", "equals": 1, "why": "Key not in the README table: how many separate remove-from-game choices Skorpios gave the Corp for this trash. One imminent instruction, so one interrupt window (CR 9.2.9a) and one pending instance of the '1 or more cards would be trashed' interrupt (CR 9.9.4b); compare the Warroid Tracker example under CR 9.12.2a ('at least 1 card' sees a single event)." },
+        { "at": "remove-one", "observe": "runner.heap", "equals": 2, "why": "3 cards trashed, 1 removed from the game; 'add all of those cards that are still set aside to the heap'." }
+      ]
+    },
+    {
+      "id": "skorpios-severnius",
+      "confidence": "derived",
+      "rules": ["9.12.2a", "9.12.2c", "9.6.6", "9.9.4b", "9.2.9a"],
+      "cards": ["Skorpios Defense Systems: Persuasive Power", "Severnius Stim Implant"],
+      "position": "The Corp's identity is Skorpios Defense Systems. The Runner has Severnius Stim Implant installed, a click, 5 cards in the grip and an empty heap. No Runner card has been removed from the game by Skorpios this turn.",
+      "steps": [
+        { "label": "use-severnius", "do": "The Runner uses Severnius Stim Implant and chooses 2 cards from the grip to trash. Play stops when the Corp is asked about Skorpios's ability." },
+        { "label": "remove-one", "do": "The Corp removes 1 of the offered cards from the game. The run on HQ or R&D begins." }
+      ],
+      "expect": [
+        { "at": "use-severnius", "observe": "offered(Skorpios Defense Systems)", "equals": 2, "why": "Key not in the README table: the number of cards the Corp is choosing among in the Skorpios choice now open. 'Trash 2 or more cards from your grip' is one instruction; the cards chosen are trashed together (CR 9.12.2a), so both are set aside by one resolution of Skorpios's interrupt." },
+        { "at": "remove-one", "observe": "choices(Skorpios Defense Systems)", "equals": 1, "why": "Key not in the README table: how many separate remove-from-game choices Skorpios gave the Corp for this trash. One instruction, one interrupt window, one instance (CR 9.2.9a, 9.9.4b)." },
+        { "at": "remove-one", "observe": "runner.heap", "equals": 1, "why": "2 trashed, 1 removed from the game." },
+        { "at": "remove-one", "observe": "runner.grip", "equals": 3, "why": "5 less the 2 trashed." }
+      ]
+    },
+    {
+      "id": "skorpios-capstone",
+      "confidence": "derived",
+      "rules": ["9.12.2a", "9.12.2b", "9.12.2c", "9.6.6", "9.9.4b", "9.2.9a"],
+      "cards": ["Skorpios Defense Systems: Persuasive Power", "Capstone", "Corroder", "Clot"],
+      "position": "The Corp's identity is Skorpios Defense Systems. The Runner has Capstone, one Corroder and one Clot installed, and a click. The grip holds exactly a second Corroder and a second Clot. The heap is empty and the stack holds 5 cards. No Runner card has been removed from the game by Skorpios this turn.",
+      "steps": [
+        { "label": "use-capstone", "do": "The Runner uses Capstone and trashes both Corroder and Clot from the grip. Play stops when the Corp is asked about Skorpios's ability." },
+        { "label": "remove-one", "do": "The Corp removes Corroder from the game. Capstone's ability finishes resolving." }
+      ],
+      "expect": [
+        { "at": "use-capstone", "observe": "offered(Skorpios Defense Systems)", "equals": 2, "why": "Key not in the README table: the number of cards the Corp is choosing among in the Skorpios choice now open. 'Trash any number of cards from your grip' is one instruction; the 2 cards are trashed together (CR 9.12.2a) and set aside together." },
+        { "at": "remove-one", "observe": "choices(Skorpios Defense Systems)", "equals": 1, "why": "Key not in the README table: how many separate remove-from-game choices Skorpios gave the Corp for this trash. One instruction, one interrupt window, one instance (CR 9.2.9a, 9.9.4b)." },
+        { "at": "remove-one", "observe": "runner.heap", "equals": 1, "why": "Clot goes to the heap; Corroder was removed from the game." },
+        { "at": "remove-one", "observe": "runner.grip", "equals": 2, "why": "The grip is emptied by the trash, then 'For each trashed card of which you have another copy installed, draw 1 card': 2 cards (one draw of 2, CR 9.12.2b). The removed Corroder still counts as trashed: the Skorpios ruling on Clone Chip says the ability 'replaces the Clone Chip entering the heap ... it doesn't replace the trash event'." }
+      ]
+    },
+    {
+      "id": "skorpios-frantic-coding#a",
+      "confidence": "derived",
+      "rules": ["9.12.2a", "9.12.2c", "9.6.6", "9.9.4b", "9.2.9a", "4.8.2", "4.8.6"],
+      "cards": ["Skorpios Defense Systems: Persuasive Power", "Frantic Coding"],
+      "position": "The Corp's identity is Skorpios Defense Systems. The Runner has Frantic Coding in the grip, a click and 10 credits. The stack holds 12 cards (chosen by the reader); 5 of its top 10 cards are programs. The heap is empty. No Runner card has been removed from the game by Skorpios this turn.",
+      "steps": [
+        { "label": "install-one", "do": "The Runner plays Frantic Coding, looks at the top 10 cards and installs one of the 5 programs. 'Trash the rest of those cards' follows. Play stops when the Corp is asked about Skorpios's ability." },
+        { "label": "remove-one", "do": "The Corp removes 1 of the offered cards from the game. Frantic Coding finishes resolving and is trashed." }
+      ],
+      "expect": [
+        { "at": "install-one", "observe": "offered(Skorpios Defense Systems)", "equals": 9, "why": "Key not in the README table: the number of cards the Corp is choosing among in the Skorpios choice now open. 'Trash the rest of those cards' is one instruction trashing the 9 looked-at cards that were not installed, together (CR 9.12.2a). The installed program is not among them." },
+        { "at": "install-one", "observe": "setAside", "equals": 9, "why": "Key not in the README table: the number of Runner cards in the set-aside zone. Skorpios: 'set those cards aside instead of adding them to the heap. You can look at those cards. You may remove 1 of them from the game. Then, add all of those cards that are still set aside to the heap.' So while the Corp chooses, the 9 cards are in the set-aside zone (CR 4.8.2), faceup (CR 4.8.6), neither in the stack nor in the heap." },
+        { "at": "install-one", "observe": "runner.heap", "equals": 0, "why": "The 9 cards reach the heap only after the Corp's choice ('Then, add ...'); Frantic Coding itself is still in the play area." },
+        { "at": "install-one", "observe": "runner.stack", "equals": 2, "why": "Key not in the README table: the number of cards in the stack. 12 less the 1 installed and the 9 set aside." },
+        { "at": "remove-one", "observe": "choices(Skorpios Defense Systems)", "equals": 1, "why": "Key not in the README table: how many separate remove-from-game choices Skorpios gave the Corp from the play of Frantic Coding to its trashing. One for the 9 cards. When Frantic Coding itself is trashed afterwards there is no second one: 'Ignore this ability if you have already removed a card from the game with it this turn.'" },
+        { "at": "remove-one", "observe": "runner.heap", "equals": 9, "why": "8 of the 9 trashed cards, plus Frantic Coding." }
+      ]
+    },
+    {
+      "id": "skorpios-frantic-coding#b",
+      "confidence": "derived",
+      "rules": ["9.12.2a", "9.9.4b", "9.2.9a", "9.6.9"],
+      "cards": ["Skorpios Defense Systems: Persuasive Power", "Frantic Coding"],
+      "position": "The same as skorpios-frantic-coding#a: Skorpios Defense Systems, Frantic Coding in the grip, a click and 10 credits, a stack of 12 with 5 programs among the top 10, an empty heap.",
+      "steps": [
+        { "label": "decline", "do": "The Runner plays Frantic Coding, installs one of the 5 programs, and the other 9 looked-at cards are trashed. The Corp is asked about Skorpios's ability and removes nothing. Frantic Coding finishes resolving and would be trashed. Play stops when the Corp is next asked anything." }
+      ],
+      "expect": [
+        { "at": "decline", "observe": "offered(Skorpios Defense Systems)", "equals": 1, "why": "Key not in the README table: the number of cards the Corp is choosing among in the Skorpios choice now open. The Corp removed nothing the first time, so the ability is not ignored when Frantic Coding itself would be trashed after resolving: a second, separate trash of 1 card. The Skorpios ruling: 'Can Skorpios Defense Systems remove an event from the game after the Runner plays and resolves it? Yes.'" },
+        { "at": "decline", "observe": "runner.heap", "equals": 9, "why": "The 9 trashed cards were added to the heap when the Corp declined; Frantic Coding is set aside while the Corp chooses." }
+      ]
+    },
+    {
+      "id": "maemi-empty-grip",
+      "confidence": "derived",
+      "rules": ["9.12.3c", "1.13.13"],
+      "cards": ["Mystic Maemi"],
+      "position": "Mystic Maemi is installed with 3 hosted credits. The Runner's grip is empty and the credit pool holds 0 credits (chosen by the reader). The Runner's turn is ending.",
+      "steps": [
+        { "label": "turn-ends", "do": "The Runner's turn ends and Mystic Maemi's last ability resolves, up to the Runner's choice between its two options." },
+        { "label": "trash-from-grip", "do": "Alternative, not played: the Runner chooses 'trash 1 card from your grip at random'." },
+        { "label": "trash-maemi", "do": "The Runner chooses 'trash this resource'." }
+      ],
+      "expect": [
+        { "at": "turn-ends", "observe": "legal(trash-from-grip)", "equals": false, "why": "CR 9.12.3c: when a 'must' ability gives a choice between effects, 'that player must choose an effect that can be fully resolved'. With an empty grip, trashing 1 card from it cannot be." },
+        { "at": "turn-ends", "observe": "legal(trash-maemi)", "equals": true, "why": "'Trash this resource' can be fully resolved, so it is the option the Runner must choose (CR 9.12.3c)." },
+        { "at": "turn-ends", "observe": "chooser(turn-ends)", "equals": "runner", "why": "Printed: 'you must trash 1 card from your grip at random or trash this resource'; 'you' is the Runner." },
+        { "at": "trash-maemi", "observe": "zone(Mystic Maemi)", "equals": "heap", "why": "Trashed by its own ability." },
+        { "at": "trash-maemi", "observe": "runner.credits", "equals": 0, "why": "The hosted credits are trashed with their host (CR 1.13.13) and go back to the bank; nothing moves them to the credit pool." }
+      ]
+    },
+    {
+      "id": "bloodletter-one-card#a",
+      "confidence": "derived",
+      "rules": ["9.12.3c"],
+      "cards": ["Bloodletter", "Corroder"],
+      "position": "A rezzed Bloodletter protects R&D. The Runner's stack holds exactly 1 card. One program is installed (the reader names it Corroder so it can be read) and the heap is empty.",
+      "steps": [
+        { "label": "subroutine", "do": "The Runner runs R&D, encounters Bloodletter and breaks nothing. Its subroutine resolves, up to the Runner's choice." },
+        { "label": "trash-stack", "do": "Alternative, not played: the Runner chooses 'the top 2 cards of the stack'." },
+        { "label": "trash-program", "do": "The Runner chooses '1 installed program' and trashes Corroder." }
+      ],
+      "expect": [
+        { "at": "subroutine", "observe": "legal(trash-stack)", "equals": false, "why": "CR 9.12.3c: the Runner 'must choose an effect that can be fully resolved'. Trashing the top 2 cards of a 1-card stack cannot be fully resolved." },
+        { "at": "subroutine", "observe": "legal(trash-program)", "equals": true, "why": "Trashing 1 installed program can be fully resolved, so it is the option the Runner must take." },
+        { "at": "trash-program", "observe": "installed(Corroder)", "equals": false, "why": "Trashed by the subroutine." },
+        { "at": "trash-program", "observe": "runner.stack", "equals": 1, "why": "Key not in the README table: the number of cards in the stack. The stack option was not chosen." }
+      ]
+    },
+    {
+      "id": "bloodletter-one-card#b",
+      "confidence": "derived",
+      "rules": ["9.12.3c", "1.2.4"],
+      "cards": ["Bloodletter"],
+      "position": "A rezzed Bloodletter protects R&D. The Runner's stack holds exactly 1 card. No program is installed and the heap is empty.",
+      "steps": [
+        { "label": "subroutine", "do": "The Runner runs R&D, encounters Bloodletter and breaks nothing. Its subroutine resolves in full." }
+      ],
+      "expect": [
+        { "at": "subroutine", "observe": "runner.stack", "equals": 1, "why": "Key not in the README table: the number of cards in the stack. CR 9.12.3c: 'If none of the choices can be fully resolved, then the \"must\" ability does nothing.' Neither 1 installed program nor 2 cards of the stack can be trashed in full, so the 1 card is not trashed. The example there (Fairchild 2.0: 'the Runner can neither pay 2[credit] nor trash an installed card, so nothing happens') is the same shape. This rule is the specific one; CR 1.2.4 ('as much as possible') would otherwise have trashed the 1 card." },
+        { "at": "subroutine", "observe": "runner.heap", "equals": 0, "why": "Nothing was trashed." }
+      ]
+    },
+    {
+      "id": "severnius-one-card#a",
+      "confidence": "inferred",
+      "rules": ["1.15.2", "1.15.2e", "1.15.3", "1.2.4", "1.16.1", "9.5.6", "9.5.2a"],
+      "cards": ["Severnius Stim Implant"],
+      "position": "Severnius Stim Implant is installed. The Runner's grip holds exactly 1 card, the heap is empty, and the Runner has 2 clicks. It is the Runner's action phase.",
+      "steps": [
+        { "label": "action-window", "do": "The Runner's action window opens." },
+        { "label": "use-severnius", "do": "The Runner spends a click to use Severnius Stim Implant and names HQ for the run. Read once the run has begun." }
+      ],
+      "expect": [
+        { "at": "action-window", "observe": "legal(use-severnius)", "equals": true, "why": "Reading chosen: the trigger cost is only '[click]', which the Runner can pay (CR 1.16.1); 'Trash 2 or more cards from your grip' is an instruction after the colon, not a cost (the ruling: 'The cards are trashed as the run is initiated'), and CR 9.5.6 lists no restriction that fits. Reading rejected: '2 or more' is a requirement for using the ability, so it cannot be used with fewer than 2 cards in the grip. The CR has no rule that says so." },
+        { "at": "use-severnius", "observe": "runner.grip", "equals": 0, "why": "Reading chosen: CR 1.15.2e: 'If there are not enough valid targets available, then that player chooses as many distinct targets as possible', and CR 1.2.4: 'as much of that instruction as possible is carried out'. So the 1 card is trashed. Reading rejected: since 2 cannot be trashed, no card is." },
+        { "at": "use-severnius", "observe": "runner.heap", "equals": 1, "why": "The 1 card trashed from the grip." },
+        { "at": "use-severnius", "observe": "run.active", "equals": true, "why": "'Run HQ or R&D' is the next instruction and does not depend on how many cards were trashed. (The breach bonus is 1 card 'for every 2 cards you trashed': 0.)" },
+        { "at": "use-severnius", "observe": "runner.clicks", "equals": 1, "why": "2 less the click the ability costs." }
+      ]
+    },
+    {
+      "id": "severnius-one-card#b",
+      "confidence": "inferred",
+      "rules": ["1.15.2e", "1.15.3", "1.2.4", "1.16.1", "9.5.6", "9.5.2a"],
+      "cards": ["Severnius Stim Implant"],
+      "position": "Severnius Stim Implant is installed. The Runner's grip is empty, the heap is empty, and the Runner has 2 clicks. It is the Runner's action phase.",
+      "steps": [
+        { "label": "action-window", "do": "The Runner's action window opens." },
+        { "label": "use-severnius", "do": "The Runner spends a click to use Severnius Stim Implant and names HQ for the run. Read once the run has begun." }
+      ],
+      "expect": [
+        { "at": "action-window", "observe": "legal(use-severnius)", "equals": true, "why": "Reading chosen: the only cost is the click (CR 1.16.1), no rule such as CR 9.5.6 restricts the ability, and the project decision of 2026-12-21 lets an ability be used even when part of it cannot change the game state. Reading rejected: with no card to trash the ability cannot be used." },
+        { "at": "use-severnius", "observe": "runner.heap", "equals": 0, "why": "CR 1.2.4: the part of the instruction that cannot be carried out is ignored; there is no card to trash." },
+        { "at": "use-severnius", "observe": "run.active", "equals": true, "why": "'Run HQ or R&D' still resolves." },
+        { "at": "use-severnius", "observe": "runner.clicks", "equals": 1, "why": "2 less the click the ability costs." }
+      ]
+    },
+    {
+      "id": "null-empty-grip",
+      "confidence": "inferred",
+      "rules": ["1.16.1", "1.16.11a", "9.1.6", "9.1.6b", "9.6.9d", "9.3.6g"],
+      "cards": ["Null: Whistleblower", "Ice Wall"],
+      "position": "The Runner's identity is Null: Whistleblower. A rezzed Ice Wall with no advancement counter (strength 1) protects R&D. The Runner's grip is empty, the stack holds 5 cards, and the Runner has 4 clicks and no icebreaker. Null's ability has not been used this turn.",
+      "steps": [
+        { "label": "first-encounter", "do": "The Runner runs R&D and encounters Ice Wall with an empty grip. Null's ability has met its trigger condition." },
+        { "label": "use-null-empty-grip", "do": "Alternative, not played: the Runner answers yes to 'you may trash 1 card from your grip'." },
+        { "label": "draw", "do": "The Runner breaks nothing, Ice Wall ends the run, and the Runner spends a click to draw 1 card." },
+        { "label": "second-encounter", "do": "In the same turn the Runner runs R&D again and encounters Ice Wall with 1 card in the grip." },
+        { "label": "use-null-later", "do": "The Runner uses Null's ability, trashing the 1 card from the grip." }
+      ],
+      "expect": [
+        { "at": "first-encounter", "observe": "legal(use-null-empty-grip)", "equals": false, "why": "Reading chosen: 'you may trash 1 card from your grip. If you do, ...' is a nested cost (CR 1.16.11a) and with an empty grip it cannot be paid; CR 1.16.1: 'they cannot use the effect associated with that cost'. So there is no yes to give. Reading rejected: under the project decision of 2026-12-21 the yes is allowed and simply does nothing; rejected because that decision yields to a rule that says otherwise, and CR 1.16.1 does." },
+        { "at": "first-encounter", "observe": "strength(Ice Wall)", "equals": 1, "why": "The cost was not paid, so 'that ice gets -2 strength' is not resolved (CR 1.16.11a: 'Otherwise, that part of the ability is not resolved')." },
+        { "at": "second-encounter", "observe": "legal(use-null-later)", "equals": true, "why": "The once-per-turn use is not spent. CR 9.3.6g: the flag limits how often the ability is 'used', and CR 9.1.6b, 9.6.9d: a conditional ability is used 'when any optional component of the ability's effects is carried out'. Nothing optional was carried out at the first encounter (compare the Zahya Sadeghi example under CR 9.3.6g)." },
+        { "at": "use-null-later", "observe": "runner.grip", "equals": 0, "why": "The 1 card was trashed to pay the nested cost." },
+        { "at": "use-null-later", "observe": "runner.heap", "equals": 1, "why": "The card trashed from the grip." }
+      ]
+    },
+    {
+      "id": "bloo-moose-empty-heap",
+      "confidence": "inferred",
+      "rules": ["1.16.1", "1.16.11a", "9.6.9c"],
+      "cards": ["Bloo Moose"],
+      "position": "Bloo Moose is installed. The Runner's heap is empty and the Runner has 5 credits (chosen by the reader). The Runner's turn is about to begin.",
+      "steps": [
+        { "label": "turn-begins", "do": "The Runner's turn begins and Bloo Moose's ability has met its trigger condition." },
+        { "label": "bloo-moose-yes", "do": "Alternative, not played: the Runner answers yes to 'you may remove 1 card in the heap from the game'." },
+        { "label": "action-phase", "do": "The start of the turn finishes and the Runner's first action window opens." }
+      ],
+      "expect": [
+        { "at": "turn-begins", "observe": "legal(bloo-moose-yes)", "equals": false, "why": "Reading chosen: 'you may remove 1 card in the heap from the game. If you do, gain 2[credit]' is a nested cost (CR 1.16.11a). With an empty heap it cannot be paid, and CR 1.16.1: 'they cannot use the effect associated with that cost'. Reading rejected: under the project decision of 2026-12-21 the yes is allowed and does nothing; rejected because CR 1.16.1 is a rule that says otherwise." },
+        { "at": "action-phase", "observe": "runner.credits", "equals": 5, "why": "The cost was not paid, so 'gain 2[credit]' is not resolved (CR 1.16.11a). On either reading the credits do not change." },
+        { "at": "action-phase", "observe": "runner.heap", "equals": 0, "why": "Nothing entered or left the heap." }
+      ]
+    },
+    {
+      "id": "tributary-rezzed-during-first-run",
+      "confidence": "inferred",
+      "rules": ["9.3.2b", "9.6.5b", "9.6.5c", "6.4.3", "1.12.6"],
+      "cards": ["Tributary"],
+      "position": "Tributary is installed unrezzed, protecting HQ. No ice protects R&D or Archives. It is the Runner's turn and no run has been made this turn. CR 6.4.3 gives the Corp no way to rez ice the Runner is not approaching ('the Corp only gains the ability to rez the piece of ice being approached'), so the rez in the first step needs a card effect that the driver supplies (for example a rezzed Surat City Grid in the root of R&D and another unrezzed card in that root, rezzed during the run). The Corp has enough credits.",
+      "steps": [
+        { "label": "run-rd", "do": "The Runner's first run of the turn is on R&D. The Corp rezzes nothing before the run begins. During the run, after it has begun, the Corp rezzes Tributary through the supplied card effect. The run ends." },
+        { "label": "run-archives", "do": "The Runner runs Archives in the same turn. Read as that run begins." },
+        { "label": "use-tributary", "do": "Alternative, not played: the Corp uses Tributary's 'The first time each turn a run begins' ability to move it to protect Archives." }
+      ],
+      "expect": [
+        { "at": "run-archives", "observe": "legal(use-tributary)", "equals": false, "why": "Reading chosen: 'The first time each turn a run begins' is the whole trigger condition (CR 9.3.2b: ordinal phrases such as 'the first time' belong to it), and CR 9.6.5c lets the ability recognize it only 'if all the stipulations and requirements listed in the trigger condition are met at the moment'. The run on Archives is the second time a run begins this turn. Tributary was not active for the first, so it missed it (CR 9.6.5b) and gets no instance. Reading rejected: the ability counts only the runs that begin while it is active, so the Archives run is its 'first'. The CR says outright that past occurrences count only for 'would' abilities (CR 9.9.5a); for this one it is the reader's choice." },
+        { "at": "run-archives", "observe": "rezzed(Tributary)", "equals": true, "why": "It was rezzed during the first run and nothing derezzed it." },
+        { "at": "run-archives", "observe": "zone(Tributary)", "equals": "ice:HQ", "why": "The ability did not become pending, so the ice has not moved." }
+      ]
+    },
+    {
+      "id": "nuvem-expendable-click-ability",
+      "confidence": "derived",
+      "rules": ["9.5.2a", "5.2.1", "1.21.2", "9.6.5", "9.6.5a", "9.5.7", "9.6.9c", "1.12.6"],
+      "cards": ["Nuvem SA: Law of the Land", "Slash and Burn Agriculture", "Priority Requisition", "Enigma"],
+      "position": "The Corp's identity is Nuvem SA: Law of the Land. Slash and Burn Agriculture is in HQ. Priority Requisition is installed in the root of a remote with 0 advancement counters. The top card of R&D is Enigma. The Corp has 5 credits and 3 clicks, it is the Corp's action phase, and no card has been trashed from R&D this turn.",
+      "steps": [
+        { "label": "use-slash-and-burn", "do": "The Corp uses Slash and Burn Agriculture's ability from HQ (a click, 1 credit, reveal and trash it from HQ) and names Priority Requisition for the 2 advancement counters. Play goes on until the Corp is asked something by Nuvem SA's ability, or the next action window opens if it never is." },
+        { "label": "nuvem-trash", "do": "The Corp trashes the card it looked at with Nuvem SA's ability." }
+      ],
+      "expect": [
+        { "at": "use-slash-and-burn", "observe": "chooser(use-slash-and-burn)", "equals": "corp", "why": "Nuvem SA's ability does trigger, and the choice the step stops at is its 'You may trash that card', made by the Corp. Slash and Burn Agriculture's ability is an action (CR 9.5.2a: its trigger cost begins with [click]) on a card with the expendable subtype, so 'Whenever you finish resolving ... an action on an expendable card' is met. The card is in Archives by then; the ability still sees the action it was the source of (CR 1.12.6)." },
+        { "at": "use-slash-and-burn", "observe": "counters(Priority Requisition,advancement)", "equals": 2, "why": "The look comes after the counters are placed: the trigger is 'finish resolving', so the ability becomes pending only in the checkpoint after the action's last instruction has resolved (CR 9.5.7f, 9.6.5a)." },
+        { "at": "use-slash-and-burn", "observe": "legal(nuvem-trash)", "equals": true, "why": "Printed: 'look at the top card of R&D. You may trash that card.' The Corp is shown Enigma (CR 1.21.2) and may trash it." },
+        { "at": "use-slash-and-burn", "observe": "corp.credits", "equals": 4, "why": "5 less the 1 credit in the trigger cost." },
+        { "at": "use-slash-and-burn", "observe": "corp.clicks", "equals": 2, "why": "3 less the click in the trigger cost." },
+        { "at": "use-slash-and-burn", "observe": "zone(Slash and Burn Agriculture)", "equals": "archives", "why": "Trashed from HQ as part of the trigger cost." },
+        { "at": "use-slash-and-burn", "observe": "faceup(Slash and Burn Agriculture)", "equals": true, "why": "Ruling: 'Is Slash and Burn Agriculture trashed faceup when using its expendable ability? Yes.'" },
+        { "at": "nuvem-trash", "observe": "zone(Enigma)", "equals": "archives", "why": "Trashed from the top of R&D by Nuvem SA's ability." },
+        { "at": "nuvem-trash", "observe": "corp.credits", "equals": 6, "why": "Nuvem SA: 'The first time you trash a card from R&D during each of your turns, gain 2[credit].' 4 + 2." }
+      ]
+    },
+    {
+      "id": "supercorridor-decline#a",
+      "confidence": "derived",
+      "rules": ["9.6.6", "9.6.2", "9.6.8a", "9.2.8e", "9.6.9a", "9.6.9c", "5.7.2d"],
+      "cards": ["Supercorridor", "Aesop’s Pawnshop"],
+      "position": "Supercorridor is a Runner console and its text reads 'When your turn ends', so the turn that matters is the Runner's (the case as given spoke of the Corp's turn and of the Corp answering; see supercorridor-decline#b for the Corp's turn). Supercorridor is installed. The Runner's turn is ending; the Runner and the Corp each have 5 credits (chosen by the reader) and the Runner's grip is within the maximum hand size.",
+      "steps": [
+        { "label": "turn-ends", "do": "The Runner's turn ends (CR 5.7.2d). Supercorridor's ability has met its trigger condition and the Runner is asked whether to gain 2 credits." },
+        { "label": "decline", "do": "The Runner answers no. Play goes on until the Corp's turn has begun and the Corp is about to draw." }
+      ],
+      "expect": [
+        { "at": "turn-ends", "observe": "chooser(turn-ends)", "equals": "runner", "why": "Printed: 'When your turn ends, if you and the Corp have the same number of credits, you may gain 2[credit].' 'You' is the Runner, who controls the console." },
+        { "at": "decline", "observe": "offers(Supercorridor)", "equals": 1, "why": "Key not in the README table: how many times the Runner was asked by Supercorridor's ability from the end of that turn until the step's end. CR 9.6.6: the checkpoint 'marks an instance of the ability as pending for each occurrence of the change that was looked for'; the turn ends once (CR 5.7.2d), so there is one instance. Declined, it is gone: optional abilities passed on with pending 'lose their pending status without being triggered' (CR 9.2.8e), and one triggered 'loses its pending status' (CR 9.6.8a) with its optional effect declined (CR 9.6.9c). Nothing makes a second instance. The ruling on Aesop's Pawnshop says the same of turn-begins abilities: 'there is only one opportunity ... to meet their trigger condition'." },
+        { "at": "decline", "observe": "runner.credits", "equals": 5, "why": "The Runner declined the 2 credits." },
+        { "at": "decline", "observe": "corp.credits", "equals": 5, "why": "Nothing changed the Corp's credits." }
+      ]
+    },
+    {
+      "id": "supercorridor-decline#b",
+      "confidence": "derived",
+      "rules": ["9.6.5c", "5.6.3d"],
+      "cards": ["Supercorridor"],
+      "position": "Supercorridor is installed. The Corp's turn is ending; the Runner and the Corp each have 5 credits (chosen by the reader).",
+      "steps": [
+        { "label": "corp-turn-ends", "do": "The Corp's turn ends (CR 5.6.3d). Play goes on until the Runner's turn has begun and the first action window is open." }
+      ],
+      "expect": [
+        { "at": "corp-turn-ends", "observe": "offers(Supercorridor)", "equals": 0, "why": "Key not in the README table: how many times the Runner was asked by Supercorridor's ability during the step. The trigger condition is 'When your turn ends', the Runner's turn; the Corp's turn ending does not meet it (CR 9.6.5c)." },
+        { "at": "corp-turn-ends", "observe": "runner.credits", "equals": 5, "why": "No ability gave the Runner credits." }
+      ]
+    },
+    {
+      "id": "fueno-taka-pay-once#a",
+      "confidence": "derived",
+      "rules": ["9.6.6", "9.6.2", "9.6.8a", "9.2.8e", "9.12.3c", "5.7.2d"],
+      "cards": ["Fencer Fueno"],
+      "position": "Fencer Fueno is installed with 3 hosted credits. The Runner's turn is ending; the Runner has 5 credits in the credit pool and a grip within the maximum hand size. No run is in progress.",
+      "steps": [
+        { "label": "turn-ends", "do": "The Runner's turn ends (CR 5.7.2d). Fencer Fueno's last ability resolves up to the Runner's choice." },
+        { "label": "pay", "do": "The Runner chooses to pay 1 credit. Play goes on until the Corp's turn has begun and the Corp is about to draw." },
+        { "label": "trash-fueno", "do": "Alternative, not played: the Runner chooses to trash Fencer Fueno." }
+      ],
+      "expect": [
+        { "at": "turn-ends", "observe": "chooser(turn-ends)", "equals": "runner", "why": "Printed: 'you must pay 1[credit] or trash this resource'." },
+        { "at": "turn-ends", "observe": "legal(pay)", "equals": true, "why": "The Runner has 5 credits, so paying 1 can be fully resolved (CR 9.12.3c)." },
+        { "at": "turn-ends", "observe": "legal(trash-fueno)", "equals": true, "why": "Trashing the resource can be fully resolved too; the choice is the Runner's (CR 9.12.3c)." },
+        { "at": "pay", "observe": "offers(Fencer Fueno)", "equals": 1, "why": "Key not in the README table: how many times the Runner was asked by Fencer Fueno's turn-end ability from the end of that turn until the step's end. The turn ends once, so one instance becomes pending (CR 9.6.6); once triggered it 'loses its pending status' (CR 9.6.8a). That 3 credits are still hosted afterwards does not meet the trigger condition 'When your turn ends' a second time." },
+        { "at": "pay", "observe": "runner.credits", "equals": 4, "why": "5 less the 1 paid, once. The hosted credits cannot pay it: they can be spent only 'for the remainder of that run' after a successful run." },
+        { "at": "pay", "observe": "counters(Fencer Fueno,credit)", "equals": 3, "why": "The payment came from the credit pool." },
+        { "at": "pay", "observe": "installed(Fencer Fueno)", "equals": true, "why": "The Runner paid, so the resource is not trashed." }
+      ]
+    },
+    {
+      "id": "fueno-taka-pay-once#b",
+      "confidence": "derived",
+      "rules": ["9.6.6", "9.6.2", "9.6.8a", "9.2.8e", "9.12.3c", "5.7.2d"],
+      "cards": ["Trickster Taka"],
+      "position": "Trickster Taka is installed with 3 hosted credits. The Runner's turn is ending; the Runner has no tags, 5 credits, and a grip within the maximum hand size.",
+      "steps": [
+        { "label": "turn-ends", "do": "The Runner's turn ends (CR 5.7.2d). Trickster Taka's last ability resolves up to the Runner's choice." },
+        { "label": "take-tag", "do": "The Runner chooses to take 1 tag. Play goes on until the Corp's turn has begun and the Corp is about to draw." }
+      ],
+      "expect": [
+        { "at": "turn-ends", "observe": "legal(take-tag)", "equals": true, "why": "Printed: 'you must take 1 tag or trash this resource'. Taking 1 tag can be fully resolved (CR 9.12.3c)." },
+        { "at": "take-tag", "observe": "offers(Trickster Taka)", "equals": 1, "why": "Key not in the README table: how many times the Runner was asked by Trickster Taka's turn-end ability from the end of that turn until the step's end. One occurrence of the turn ending, one instance (CR 9.6.6), spent when it is triggered (CR 9.6.8a)." },
+        { "at": "take-tag", "observe": "runner.tags", "equals": 1, "why": "1 tag, taken once." },
+        { "at": "take-tag", "observe": "installed(Trickster Taka)", "equals": true, "why": "The Runner took the tag, so the resource is not trashed." },
+        { "at": "take-tag", "observe": "counters(Trickster Taka,credit)", "equals": 3, "why": "The ability does not touch the hosted credits." },
+        { "at": "take-tag", "observe": "runner.credits", "equals": 5, "why": "Nothing was paid." }
+      ]
+    },
+    {
+      "id": "sudden-commandment-second-mandate#a",
+      "confidence": "derived",
+      "rules": ["9.1.2", "8.6.7", "8.6.7f", "9.3.6f", "1.17.1a", "1.16.11a"],
+      "cards": ["Sudden Commandment"],
+      "position": "The Corp has 3 agenda points in its score area (added by the reader so that the Threat 3 ability is active). Earlier this turn the Corp played one mandate operation as an action (the driver names it; a first Sudden Commandment with which the Corp played nothing and paid nothing also serves). Now the Corp has 10 credits, 2 clicks, Sudden Commandment in HQ and at least 2 cards in R&D.",
+      "steps": [
+        { "label": "play", "do": "The Corp spends a click and 1 credit to play Sudden Commandment, draws 2 cards and plays no operation with it. Play goes on until the Corp is asked about paying 3 credits, or until the next action window opens if it never is." },
+        { "label": "pay-3", "do": "Alternative, not played: the Corp pays 3 credits to gain a click." }
+      ],
+      "expect": [
+        { "at": "play", "observe": "legal(pay-3)", "equals": false, "why": "Printed: 'Threat 3 → If this operation is the first mandate you played this turn, you may pay 3[credit] to gain [click].' The threat level is 3 (CR 1.17.1a, 9.3.6f), but this Sudden Commandment is the second mandate the Corp played this turn, so the condition is false and the nested cost is never offered." },
+        { "at": "play", "observe": "corp.credits", "equals": 9, "why": "10 less the play cost of 1." },
+        { "at": "play", "observe": "corp.clicks", "equals": 1, "why": "2 less the click spent to play the operation; no click was gained." }
+      ]
+    },
+    {
+      "id": "sudden-commandment-second-mandate#b",
+      "confidence": "derived",
+      "rules": ["9.1.2", "9.1.2a", "8.6.2", "8.6.7", "8.6.7d", "8.6.7f", "9.3.6f", "1.17.1a", "1.16.11a"],
+      "cards": ["Sudden Commandment"],
+      "position": "The Corp has 3 agenda points in its score area (added by the reader so that the Threat 3 ability is active). The Corp has played no operation this turn. It has 10 credits, 3 clicks, two copies of Sudden Commandment in HQ and at least 4 cards in R&D, none of them a card it will play.",
+      "steps": [
+        { "label": "play-first-copy", "do": "The Corp spends a click and 1 credit to play the first Sudden Commandment, draws 2 cards and, with 'You may play 1 non-terminal operation from HQ', plays the second Sudden Commandment, paying its play cost of 1." },
+        { "label": "second-copy-resolves", "do": "The second copy resolves in full: the Corp draws 2 cards and plays no operation with it. Play goes on until the Corp is next asked anything." },
+        { "label": "second-copy-pay-3", "do": "Alternative, not played: while the second copy is resolving, the Corp pays 3 credits to gain a click with the second copy's Threat 3 ability." },
+        { "label": "first-copy-pay-3", "do": "The first copy's Threat 3 ability resolves and the Corp pays 3 credits to gain a click." }
+      ],
+      "expect": [
+        { "at": "play-first-copy", "observe": "corp.credits", "equals": 8, "why": "10 less 1 for each copy: a card played through an ability still has its play cost paid unless the ability says to ignore it (CR 8.6.2)." },
+        { "at": "play-first-copy", "observe": "legal(second-copy-pay-3)", "equals": false, "why": "The second copy is not 'the first mandate you played this turn': the first copy was put into play and met 'conditions related to playing' (CR 8.6.7d) before it. Its Threat 3 line offers nothing." },
+        { "at": "second-copy-resolves", "observe": "legal(first-copy-pay-3)", "equals": true, "why": "The play of the second copy happens inside the first copy's second instruction; the first copy's instructions then go on in printed order (CR 9.1.2). The first copy is still the first mandate the Corp played this turn, whatever was played after it, the threat level is 3, and the Corp has 8 credits for the nested cost (CR 1.16.11a)." },
+        { "at": "second-copy-resolves", "observe": "chooser(first-copy-pay-3)", "equals": "corp", "why": "'you may pay 3[credit]': the Corp's choice, and the question the step stops at is the first copy's, not the second's." },
+        { "at": "first-copy-pay-3", "observe": "corp.credits", "equals": 5, "why": "8 less the 3 paid." },
+        { "at": "first-copy-pay-3", "observe": "corp.clicks", "equals": 3, "why": "3 less the click spent to play the first copy, plus the click gained. The second copy was played by an effect and cost no click." }
+      ]
+    },
+    {
+      "id": "tri-maf-blanked",
+      "confidence": "inferred",
+      "rules": ["9.1.7", "9.1.8b", "9.1.8g", "9.6.5b", "9.12.1d", "1.12.2", "10.5.3"],
+      "cards": ["Tri-maf Contact", "Malia Z0L0K4", "Luana Campos", "Light the Fire!"],
+      "position": "Tri-maf Contact is installed. Malia Z0L0K4 is rezzed and chose Tri-maf Contact, which has lost its printed abilities. The Runner has 1 tag and 4 cards in the grip. It is the Corp's action phase; the Corp has 5 credits and 3 clicks (chosen by the reader).",
+      "steps": [
+        { "label": "trash-tri-maf", "do": "The Corp spends a click and 2 credits on the basic action to trash Tri-maf Contact. Any reaction window closes." }
+      ],
+      "expect": [
+        { "at": "trash-tri-maf", "observe": "runner.grip", "equals": 4, "why": "Reading chosen: no meat damage. 'When this resource is trashed, suffer 3 meat damage' is a printed ability the installed card does not have (Malia Z0L0K4: 'The chosen resource loses its printed abilities'), so it is not active when the trash happens (CR 9.1.7) and cannot recognize its trigger condition (CR 9.6.5b). CR 9.1.8g keeps a leaving card's ability going only where it 'remains active', which presumes it was active before the move. The rulings on Luana Campos read a lost or inactive leave-play ability the same way ('is not active during a run made with Light the Fire!, so the Corp will not take any bad publicity'), though that ability is an interrupt. Reading rejected: the card in the heap is a new object that Malia no longer affects (CR 1.12.2), and its ability is 'active in that zone' under CR 9.1.8b because it can only ever meet its condition by reaching the heap, as in the I've Had Worse example; then the Runner suffers 3 meat damage and has 1 card left. Rejected because the trigger names 'this resource', the installed object, and that reading would also deal the damage when Tri-maf Contact is trashed from the grip or stack." },
+        { "at": "trash-tri-maf", "observe": "zone(Tri-maf Contact)", "equals": "heap", "why": "Trashed by the basic action (CR 10.5.3)." },
+        { "at": "trash-tri-maf", "observe": "runner.heap", "equals": 1, "why": "Only Tri-maf Contact; no card was trashed from the grip." },
+        { "at": "trash-tri-maf", "observe": "corp.credits", "equals": 3, "why": "5 less the 2 the basic action costs." }
+      ]
+    },
+    {
+      "id": "aesop-tri-maf-steelskin",
+      "confidence": "derived",
+      "rules": ["1.16.11a", "1.16.3", "9.1.2", "9.1.2a", "9.11.4f", "10.3.2", "9.1.8g", "9.1.8b", "10.4.3", "10.4.4", "9.6.5a"],
+      "cards": ["Aesop’s Pawnshop", "Tri-maf Contact", "Steelskin Scarring"],
+      "position": "Aesop's Pawnshop and Tri-maf Contact are installed. The Runner has 10 credits, a grip of exactly 3 cards, one of them Steelskin Scarring, an empty heap and 5 cards in the stack (chosen by the reader). The Runner's turn is beginning.",
+      "steps": [
+        { "label": "use-aesop", "do": "The Runner's turn begins. The Runner uses Aesop's Pawnshop and trashes Tri-maf Contact. Play goes on, with nothing prevented, until the Runner is asked by Steelskin Scarring whether to draw 2 cards." },
+        { "label": "steelskin-accept", "do": "The Runner accepts and draws 2 cards. Play goes on until the Runner's first action window opens." }
+      ],
+      "expect": [
+        { "at": "use-aesop", "observe": "runner.credits", "equals": 10, "why": "Aesop's Pawnshop: 'you may trash 1 of your other installed cards. If you do, gain 3[credit].' The trash is a nested cost (CR 1.16.11a) and the choice to pay it 'ends an instruction' (CR 9.11.4f); a checkpoint follows the payment (CR 1.16.3). There Tri-maf Contact's 'When this resource is trashed, suffer 3 meat damage' becomes pending (CR 9.1.8g) and a reaction window opens at once (CR 10.3.2). CR 9.1.2a: 'more recent abilities fully resolve before the next instruction of the original ability', so the damage, and Steelskin Scarring's ability that the damage sets off, come before 'gain 3[credit]'." },
+        { "at": "use-aesop", "observe": "runner.grip", "equals": 0, "why": "3 meat damage against a grip of 3: all 3 cards are trashed together (CR 10.4.3). The Runner is not flatlined, which takes more damage than cards in the grip (CR 10.4.4)." },
+        { "at": "use-aesop", "observe": "zone(Steelskin Scarring)", "equals": "heap", "why": "Trashed from the grip by the damage; its 'When this event is trashed from your grip or stack, you may draw 2 cards' is active in the heap (CR 9.1.8b) and is the offer the step stops at." },
+        { "at": "use-aesop", "observe": "runner.heap", "equals": 4, "why": "Tri-maf Contact and the 3 cards from the grip." },
+        { "at": "steelskin-accept", "observe": "order", "equals": ["meat damage", "Steelskin Scarring offer", "Aesop's Pawnshop credits"], "why": "Key not in the README table: the order in which the three things happened. Each newer pending ability resolves in full before the older one goes on (CR 9.1.2a, 9.6.5a: the reaction window 'is fully resolved and closed before the game proceeds to the next instruction')." },
+        { "at": "steelskin-accept", "observe": "runner.grip", "equals": 2, "why": "Steelskin Scarring: 'you may draw 2 cards'." },
+        { "at": "steelskin-accept", "observe": "runner.credits", "equals": 13, "why": "10 plus Aesop's Pawnshop's 3, gained last." }
+      ]
+    },
+    {
+      "id": "strike-fund-and-steelskin",
+      "confidence": "derived",
+      "rules": ["9.6.4b", "9.6.2", "9.2.8b", "9.2.8d", "9.1.8b", "9.12.2a"],
+      "cards": ["Frantic Coding", "Strike Fund", "Steelskin Scarring"],
+      "position": "It is the Runner's action phase. The Runner has 5 credits, a click, and Frantic Coding as the only card in the grip. The stack holds 14 cards (chosen by the reader); its top 10 include Strike Fund and Steelskin Scarring and no program. The heap is empty.",
+      "steps": [
+        { "label": "play-frantic-coding", "do": "The Runner plays Frantic Coding (3 credits), looks at the top 10 cards, installs nothing (none is a program), and the 10 cards are trashed. Play stops when the Runner is asked anything." },
+        { "label": "steelskin-first", "do": "Alternative, not played: the Runner resolves Steelskin Scarring's ability before Strike Fund's." },
+        { "label": "strike-fund-first", "do": "The Runner resolves Strike Fund's ability first and accepts the 2 credits." },
+        { "label": "steelskin-second", "do": "The Runner then resolves Steelskin Scarring's ability and draws 2 cards. Frantic Coding finishes resolving and is trashed." }
+      ],
+      "expect": [
+        { "at": "play-frantic-coding", "observe": "chooser(play-frantic-coding)", "equals": "runner", "why": "Both make an offer. The 10 cards are looked at where they lie and trashed from the stack in one instruction (CR 9.12.2a), so 'When this event is trashed from your grip or stack' is met for Strike Fund and for Steelskin Scarring in the same checkpoint (rulings on both cards with Labor Rights: trashed from the top of the stack, 'ability will trigger'). Both abilities are the Runner's and pending in one reaction window; CR 9.2.8d: 'The player with priority during a reaction window may trigger their pending abilities in any order'. The key reads who picks the order." },
+        { "at": "play-frantic-coding", "observe": "legal(strike-fund-first)", "equals": true, "why": "Strike Fund's ability is pending and the Runner may take it first (CR 9.2.8d)." },
+        { "at": "play-frantic-coding", "observe": "legal(steelskin-first)", "equals": true, "why": "Steelskin Scarring's ability is pending too and may be taken first (CR 9.2.8d)." },
+        { "at": "play-frantic-coding", "observe": "runner.credits", "equals": 2, "why": "5 less Frantic Coding's play cost of 3; no offer has been answered." },
+        { "at": "play-frantic-coding", "observe": "runner.heap", "equals": 10, "why": "The 10 looked-at cards; Frantic Coding is still in the play area." },
+        { "at": "strike-fund-first", "observe": "runner.credits", "equals": 4, "why": "Strike Fund: 'you may gain 2[credit]'." },
+        { "at": "steelskin-second", "observe": "runner.grip", "equals": 2, "why": "Steelskin Scarring: 'you may draw 2 cards', from the 4 left in the stack; the grip was empty." },
+        { "at": "steelskin-second", "observe": "runner.heap", "equals": 11, "why": "The 10 trashed cards and Frantic Coding, trashed after it resolved (CR 8.6.7g)." }
+      ]
+    },
+    {
+      "id": "snare-two-strike-funds",
+      "confidence": "derived",
+      "rules": ["9.6.4b", "9.6.2", "9.2.8d", "9.1.8a", "9.1.8b", "10.4.2a", "10.4.3", "10.4.4", "1.7.2b", "1.16.11a"],
+      "cards": ["Snare!", "Strike Fund", "Corroder"],
+      "position": "It is the Runner's turn. The Runner has 5 credits, no tags, an empty heap and a grip of exactly 3 cards: Strike Fund, a second Strike Fund, and Corroder (named by the reader). HQ holds exactly one card, Snare!. No ice protects HQ. The Corp has 4 credits.",
+      "steps": [
+        { "label": "access-snare", "do": "The Runner runs HQ, the run is successful and the Runner accesses Snare!. The Corp pays 4 credits. Nothing is prevented or avoided: the Runner takes the tag and suffers the 3 net damage. The Runner accepts every offer made by a trashed card, does not trash Snare!, and the run ends." }
+      ],
+      "expect": [
+        { "at": "access-snare", "observe": "runner.tags", "equals": 1, "why": "Snare!: 'you may pay 4[credit]. If you do, give the Runner 1 tag and do 3 net damage.'" },
+        { "at": "access-snare", "observe": "runner.grip", "equals": 0, "why": "3 net damage trashes 3 cards, together (CR 10.4.2a, 10.4.3)." },
+        { "at": "access-snare", "observe": "runner.flatlined", "equals": false, "why": "Key not in the README table: whether the Runner has been flatlined. CR 10.4.4: flatlined 'if the Runner takes more damage than the number of cards in their grip'; 3 damage against 3 cards is not more." },
+        { "at": "access-snare", "observe": "offers(Strike Fund)", "equals": 2, "why": "Key not in the README table: how many times the Runner was asked 'you may gain 2[credit]' by a Strike Fund during the step. Each trashed copy is its own source with its own instance of 'When this event is trashed from your grip or stack' (CR 9.6.2); both are pending in the reaction window after the damage (CR 10.4.3 example: 'After all the cards have been randomly selected and placed in the heap', the trashed card 'meets its trigger condition')." },
+        { "at": "access-snare", "observe": "runner.credits", "equals": 9, "why": "5 plus 2 from each of the two Strike Funds." },
+        { "at": "access-snare", "observe": "runner.heap", "equals": 3, "why": "The 3 cards trashed by the damage." },
+        { "at": "access-snare", "observe": "corp.credits", "equals": 0, "why": "4 less the 4 paid for Snare!." }
+      ]
+    },
+    {
+      "id": "mirrormorph-shipment-zone",
+      "confidence": "derived",
+      "rules": ["8.6.1", "8.6.7a", "8.6.7c", "8.6.7f", "8.6.7g", "9.11.4b", "9.1.2b"],
+      "cards": ["Shipment from MirrorMorph", "PAD Campaign", "Ice Wall", "Offworld Office"],
+      "position": "It is the Corp's action phase. HQ holds exactly 4 cards: Shipment from MirrorMorph, PAD Campaign, Ice Wall and Offworld Office (the three installable cards are named by the reader). Archives is empty. The Corp has 5 credits and 3 clicks and no remote server.",
+      "steps": [
+        { "label": "first-install", "do": "The Corp spends a click and 1 credit to play Shipment from MirrorMorph and installs PAD Campaign in the root of a new remote. Play stops when the Corp is asked for the second card to install." },
+        { "label": "third-install", "do": "The Corp installs Ice Wall protecting a new remote, then Offworld Office in the root of another new remote. The operation finishes and the next action window opens." }
+      ],
+      "expect": [
+        { "at": "first-install", "observe": "zone(Shipment from MirrorMorph)", "equals": "play-area", "why": "Value not in the README table: the play area, as an operation being played and not installed. CR 8.6.7a: 'Place the card faceup into the play area'; it stays there while its play ability resolves (CR 8.6.7f), and each of the up to 3 installs is its own instruction of that ability (CR 9.11.4b, with this card as the example). It is trashed only at CR 8.6.7g, after the last one." },
+        { "at": "first-install", "observe": "corp.hq", "equals": 2, "why": "4 less the operation, which left HQ when it was played, and the 1 card installed." },
+        { "at": "first-install", "observe": "corp.archives", "equals": 0, "why": "The operation is not in Archives yet (CR 8.6.7g comes after CR 8.6.7f)." },
+        { "at": "first-install", "observe": "corp.credits", "equals": 4, "why": "5 less the play cost of 1; the first card in the root of a new remote has no install cost." },
+        { "at": "third-install", "observe": "zone(Shipment from MirrorMorph)", "equals": "archives", "why": "CR 8.6.7g: 'Trash the card', once its play abilities have resolved (CR 8.6.1)." },
+        { "at": "third-install", "observe": "corp.archives", "equals": 1, "why": "Only the operation." },
+        { "at": "third-install", "observe": "corp.hq", "equals": 0, "why": "All 3 other cards were installed." },
+        { "at": "third-install", "observe": "corp.clicks", "equals": 2, "why": "One click, spent to play the operation; the installs are part of its effect." }
+      ]
+    },
+    {
+      "id": "word-on-the-street-scored-state",
+      "confidence": "derived",
+      "rules": ["10.1.3", "1.17.1", "1.17.3f", "1.17.4", "1.21.1", "8.1.1", "8.1.4f", "1.8.3a", "1.14.2b", "1.16.10", "1.16.10c"],
+      "cards": ["Word on the Street", "Hostile Takeover", "Offworld Office"],
+      "position": "Word on the Street is installed faceup in the Runner's rig. It is the Corp's action phase with 3 clicks and 5 credits; the Corp's score area is empty and it has no bad publicity. Hostile Takeover (advancement requirement 2, 1 agenda point) is in HQ: three clicks install, advance and advance it, so no card effect is needed to score it the turn it is installed. Added by the reader to test the Runner-side ability: Offworld Office was installed in another remote on an earlier turn and has 4 advancement counters. The Runner has 5 credits, 2 cards in the grip, 5 in the stack and an empty heap.",
+      "steps": [
+        { "label": "install-and-advance", "do": "The Corp installs Hostile Takeover in the root of a new remote, then advances it twice (1 credit each). The paid ability window after the third action opens." },
+        { "label": "score-hostile-takeover", "do": "The Corp scores Hostile Takeover, paying Word on the Street's additional cost. Hostile Takeover's own ability resolves." },
+        { "label": "score-offworld-office", "do": "In the same window the Corp scores Offworld Office, the agenda it did not install this turn. Its own ability resolves and any reaction window closes." }
+      ],
+      "expect": [
+        { "at": "install-and-advance", "observe": "legal(score-hostile-takeover)", "equals": true, "why": "Hostile Takeover has 2 counters against a requirement of 2 (CR 1.17.3a). Word on the Street: 'As an additional cost to score an agenda the Corp installed this turn, they must add this resource to their score area'. The Corp can pay that cost, so it can score (CR 1.16.10)." },
+        { "at": "score-hostile-takeover", "observe": "zone(Word on the Street)", "equals": "corp-score", "why": "Printed: 'add this resource to their score area as an agenda worth -1 agenda points'. Paid as the additional cost, before Hostile Takeover is added to the score area (CR 1.16.10c)." },
+        { "at": "score-hostile-takeover", "observe": "installed(Word on the Street)", "equals": false, "why": "It left the play area for the Corp's score area; the Corp controls it there (CR 1.14.2b)." },
+        { "at": "score-hostile-takeover", "observe": "agendaPoints(Word on the Street)", "equals": -1, "why": "Key not in the README table: the agenda points the card itself adds to the score of the player whose score area it is in. Printed: 'an agenda worth -1 agenda points'; CR 10.1.3: the converted card 'gains only those properties specified in the effect converting it'." },
+        { "at": "score-hostile-takeover", "observe": "corp.score", "equals": 0, "why": "CR 1.17.1: 'The sum of all agenda points on agendas in a player's score area'. Hostile Takeover 1, Word on the Street -1." },
+        { "at": "score-hostile-takeover", "observe": "faceup(Word on the Street)", "equals": true, "why": "CR 1.17.4: 'Agendas are always added to the score area faceup, regardless of their previous faceup/facedown status.' The score area is a public zone whose cards are faceup or facedown (CR 1.21.1)." },
+        { "at": "score-hostile-takeover", "observe": "rezzed(Word on the Street)", "equals": false, "why": "CR 8.1.1: only an installed, faceup asset, upgrade or piece of ice is rezzed; 'Runner cards, faceup agendas, operations, events, and counters are neither rezzed nor unrezzed'. The card is a faceup agenda in a score area, not installed (and as a Runner card it never was rezzed, CR 8.1.4f)." },
+        { "at": "score-hostile-takeover", "observe": "corp.credits", "equals": 10, "why": "5 less 2 for the two advances, plus Hostile Takeover's 'gain 7[credit]'." },
+        { "at": "score-hostile-takeover", "observe": "corp.badPublicity", "equals": 1, "why": "Hostile Takeover: 'take 1 bad publicity'." },
+        { "at": "score-hostile-takeover", "observe": "runner.credits", "equals": 5, "why": "Word on the Street's second ability needs 'an agenda they did not install this turn'; Hostile Takeover was installed this turn. Word on the Street itself is 'not considered scored' (CR 1.17.3f)." },
+        { "at": "score-offworld-office", "observe": "zone(Word on the Street)", "equals": "corp-score", "why": "Its Runner-side ability can no longer be used. CR 10.1.3: 'the card loses all its previous properties and gains only those properties specified in the effect converting it', which are the -1 agenda points and 'You cannot forfeit this agenda.' The ruling on the card: it 'is converted into an agenda without any properties except the ones specified by the conversion process'. So 'When the Corp scores an agenda they did not install this turn, trash this resource, gain 4[credit], and draw 1 card' is gone, and the card is not trashed." },
+        { "at": "score-offworld-office", "observe": "runner.credits", "equals": 5, "why": "No 4 credits: the ability no longer exists (CR 10.1.3)." },
+        { "at": "score-offworld-office", "observe": "runner.grip", "equals": 2, "why": "No card drawn, for the same reason." },
+        { "at": "score-offworld-office", "observe": "runner.heap", "equals": 0, "why": "Word on the Street was not trashed." },
+        { "at": "score-offworld-office", "observe": "corp.score", "equals": 2, "why": "Hostile Takeover 1, Word on the Street -1, Offworld Office 2 (CR 1.17.1)." },
+        { "at": "score-offworld-office", "observe": "corp.credits", "equals": 17, "why": "10 plus Offworld Office's 'gain 7[credit]'." }
+      ]
+    }
+  ]
+}

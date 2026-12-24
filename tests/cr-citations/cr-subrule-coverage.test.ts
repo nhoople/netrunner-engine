@@ -244,6 +244,7 @@ describe("CR subrule coverage (CR audit 1.17)", () => {
     ]);
   });
 
+  // Reads every test file: past vitest's 5 s limit on a busy computer.
   it("every rule number an it() title cites with `CR` exists at the pin", () => {
     const numbers = new Set(loadNodes().map((n) => n.number));
     const unknown: string[] = [];
@@ -255,7 +256,7 @@ describe("CR subrule coverage (CR audit 1.17)", () => {
       }
     }
     expect(unknown).toEqual([]);
-  });
+  }, 20_000);
 
   it("every CR subrule is cited by a test or listed in the baseline under its owner", () => {
     const problems: string[] = [];
