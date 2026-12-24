@@ -1,0 +1,165 @@
+/**
+ * How many credits an active installed card holds is open to both players
+ * (written from the rules and the printed text alone).
+ *
+ * - CR 1.9.5a: credit counters "can also be placed on cards".
+ * - CR 1.10.5a: "N{recurring}" means "When this card becomes active, place N
+ *   credits on it", so recurring credits are credits on the card.
+ * - CR 10.2.3a: open information is "available to both players", and includes
+ *   "any other information continuously available to both players".
+ * - Simone Diego: "2[recurring-credit] You can spend hosted credits to take
+ *   the basic action to advance cards in the root of or protecting this
+ *   server."
+ * - The Root: "3[recurring-credit] Use these credits to advance, install, and
+ *   rez cards."
+ * - Sahasrara: "2[recurring-credit] Use these credits to install programs".
+ * - Marilyn Campaign, the control, holds credits that are not recurring: "When
+ *   you rez this asset, load 8[credit] onto it." and "When your turn begins,
+ *   take 2[credit] from this asset."
+ *
+ * No rule names a field, so a test accepts any number with "credit" in its
+ * name that a view gives for the card: see `shownCredits`.
+ *
+ * Set directly: the credit pools, and the Corp's clicks on turn 1 while the
+ * board is installed. How the players got them is not what is tested. The pool
+ * is 0 when a hosted credit is spent, so nothing else can have paid.
+ */
+import { describe, expect, it } from "vitest";
+import type { GameState } from "../../../src/index.js";
+import type { Viewer } from "../../../src/state/types/publicView.js";
+import {
+  advance,
+  corpInstall,
+  newGame,
+  rez,
+  runnerInstall,
+  serverOf,
+  toCorpAction,
+  toRunnerAction,
+} from "../../helpers/game.js";
+import type { Deal } from "../../helpers/game.js";
+import { engineIdView } from "../../helpers/seatView.js";
+
+const VIEWERS: readonly Viewer[] = ["corp", "runner", "spectator"];
+
+/**
+ * The credit numbers `viewer`'s view gives for the card `id`: every number
+ * whose name has "credit" in it on an entry for the card, wherever the view
+ * keeps that entry. An entry is an object whose `id` or `cardId` is the card,
+ * or what a table keyed by card id holds for it.
+ */
+function shownCredits(s: GameState, viewer: Viewer, id: string): number[] {
+  const shown: number[] = [];
+  const read = (name: string, value: unknown) => {
+    if (/credit/i.test(name) && typeof value === "number") shown.push(value);
+  };
+  const visit = (node: unknown, name: string): void => {
+    if (typeof node !== "object" || node === null) return;
+    const entry = node as Record<string, unknown>;
+    if (entry["id"] === id || entry["cardId"] === id) {
+      for (const [key, value] of Object.entries(entry)) read(key, value);
+    }
+    for (const [key, value] of Object.entries(entry)) {
+      if (key === id) {
+        read(name, value);
+        if (typeof value === "object" && value !== null) {
+          for (const [k, v] of Object.entries(value)) read(k, v);
+        }
+      }
+      visit(value, Array.isArray(node) ? name : key);
+    }
+  };
+  visit(engineIdView(s, viewer), "");
+  return shown;
+}
+
+/** `viewer` is shown `full` credits on `id` in `before`, and `left` in `after`. */
+function expectShown(
+  viewer: Viewer,
+  id: string,
+  [before, full]: readonly [GameState, number],
+  [after, left]: readonly [GameState, number],
+): void {
+  expect(
+    shownCredits(before, viewer, id),
+    `${viewer}'s view of ${id} holding ${full}`,
+  ).toContain(full);
+  expect(
+    shownCredits(after, viewer, id),
+    `${viewer}'s view of ${id} holding ${left}`,
+  ).toContain(left);
+}
+
+/** Turn 1 of the Corp, with credits and clicks enough to install the board. */
+function setUp(cards: Deal): GameState {
+  const s = newGame(cards);
+  s.corp.credits = 40;
+  s.corp.clicks = 8;
+  return s;
+}
+
+/** The Corp's next turn, its first action. */
+const nextCorpTurn = (s: GameState) => toCorpAction(toRunnerAction(s));
+
+describe("the number of credits on an active installed card is open to every viewer", () => {
+  /** `card` rezzed in a remote that Ice Wall protects; the ice is advanced once. */
+  function advancedFrom(card: string, full: number): [GameState, GameState] {
+    const id = `${card}-1`;
+    let s = setUp({ hq: [card, "ice-wall"] });
+    s = corpInstall(s, id, "new");
+    s = corpInstall(s, "ice-wall-1", { ice: serverOf(s, id) });
+    s = nextCorpTurn(rez(s, id));
+    s.corp.credits = 0;
+    expect(s.cards[id]!.rezzed).toBe(true);
+    expect(s.cards[id]!.recurringCredits).toBe(full);
+
+    const after = advance(structuredClone(s), "ice-wall-1");
+    expect(after.cards["ice-wall-1"]!.advancementCounters).toBe(1);
+    expect(after.corp.credits).toBe(0);
+    expect(after.cards[id]!.recurringCredits).toBe(full - 1);
+    return [s, after];
+  }
+
+  it.skip.each(VIEWERS)(
+    "Simone Diego: the %s view shows 2 recurring credits, and 1 after an advance spent one (filed, area 15, CR 1.9.5a, 1.10.5a, 10.2.3a)",
+    (viewer) => {
+      const [full, spent] = advancedFrom("simone-diego", 2);
+      expectShown(viewer, "simone-diego-1", [full, 2], [spent, 1]);
+    },
+  );
+
+  it.skip.each(VIEWERS)(
+    "The Root: the %s view shows 3 recurring credits, and 2 after an advance spent one (filed, area 15, CR 1.9.5a, 1.10.5a, 10.2.3a)",
+    (viewer) => {
+      const [full, spent] = advancedFrom("the-root", 3);
+      expectShown(viewer, "the-root-1", [full, 3], [spent, 2]);
+    },
+  );
+
+  it.skip.each(VIEWERS)(
+    "Sahasrara, a Runner card: the %s view shows 2 recurring credits, and 1 after installing Datasucker spent one (filed, area 15, CR 1.9.5a, 1.10.5a, 10.2.3a)",
+    (viewer) => {
+      const id = "sahasrara-1";
+      let s = toRunnerAction(newGame({ grip: ["sahasrara", "datasucker"] }));
+      s = toRunnerAction(runnerInstall(s, id));
+      s.runner.credits = 0;
+      expect(s.cards[id]!.recurringCredits).toBe(2);
+
+      const after = runnerInstall(structuredClone(s), "datasucker-1");
+      expect(after.runner.installed).toEqual([id, "datasucker-1"]);
+      expect(after.runner.credits).toBe(0);
+      expect(after.cards[id]!.recurringCredits).toBe(1);
+      expectShown(viewer, id, [s, 2], [after, 1]);
+    },
+  );
+
+  it.each(VIEWERS)(
+    "control, credits that are not recurring: the %s view shows 8 on Marilyn Campaign as she is rezzed, and 6 once the Corp's next turn began (CR 1.9.5a, 10.2.3a)",
+    (viewer) => {
+      const id = "marilyn-campaign-1";
+      let s = setUp({ hq: ["marilyn-campaign"] });
+      s = rez(corpInstall(s, id, "new"), id);
+      expectShown(viewer, id, [s, 8], [nextCorpTurn(s), 6]);
+    },
+  );
+});

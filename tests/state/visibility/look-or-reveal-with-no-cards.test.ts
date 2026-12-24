@@ -90,7 +90,7 @@ describe("Rolodex: looking at the top 5 cards of the stack (CR 1.2.4, 1.21.2)", 
     expectRunnerMayAct(toRunnerAction(s));
   });
 
-  it.skip("control: with cards in the stack, the Runner's view records the look and the Runner is asked to arrange them (filed, area 13)", () => {
+  it("control: with cards in the stack, the Runner's view records the look and the Runner is asked to arrange them", () => {
     const s = installed(false);
     expect(getPublicView(s, "runner").looks).toHaveLength(1);
     expect(s.pendingChoice?.chooser).toBe("runner");
