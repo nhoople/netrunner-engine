@@ -3,6 +3,7 @@
  * cards faceup or facedown. The kind registry (`applyCoreKinds`) dispatches
  * here.
  */
+import { listCardInRun } from "../../state/visibility/runCardNames.js";
 import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
 import { hasTrashCost } from "../../state/access/access.js";
 import {
@@ -380,10 +381,7 @@ export function applyVisibilityKinds(
       }));
       ice.subroutines = [...gained];
       resetEncounterBreaks(run.encounter, ice.subroutines.length);
-      if (!run.peepingTomIceIds) run.peepingTomIceIds = [];
-      if (!run.peepingTomIceIds.includes(sourceId)) {
-        run.peepingTomIceIds.push(sourceId);
-      }
+      listCardInRun(run, "peepingTomIceIds", sourceId);
       log(
         state,
         `${ice.title} — gains ${n} ETR-unless-tag subroutine(s) for the remainder of this run (${action.cardType}).`,

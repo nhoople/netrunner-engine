@@ -9,6 +9,7 @@
  * `installCorpCard` (CR 8.5.16). An ability that names a destination that
  * cannot be used installs nothing (CR 8.5.14).
  */
+import { nameCardInRun } from "../../state/visibility/runCardNames.js";
 import {
   isBeingInstalled,
   placeInPlayArea,
@@ -651,8 +652,8 @@ function afterInstall(
   const { state, sourceId } = ctx;
   if (action.thenTrashSourceAndDerezAtRunEnd && state.run) {
     // Howler: the run-end step trashes the source and derezzes this ice.
-    state.run.howlerId = sourceId;
-    state.run.howlerInstalledIceId = cardId;
+    nameCardInRun(state.run, "howlerId", sourceId);
+    nameCardInRun(state.run, "howlerInstalledIceId", cardId);
   }
   if (action.thenRunnerApproachesIt && state.run) {
     // Mti Mwekundu: "The Runner moves to that ice and approaches it. If
