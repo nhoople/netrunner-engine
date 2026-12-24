@@ -35,6 +35,100 @@
       "NO_ZONE": "area 13"
     }
   },
+  "tests/effects/visibility/tl-survivors-3a-deck-looks-runner.test.ts": {
+    "Blueberry!™ Diesel: look at the top 2, maybe put 1 on the bottom, draw 2 (CR 1.2.4, 1.21.2, 4.2.3) > of 7 cards only the Runner sees 2; the second is put on the bottom, and the first and third are drawn (CR 1.21.2, 4.2.3)": {
+      "NO_ZONE": "area 13"
+    },
+    "Blueberry!™ Diesel: look at the top 2, maybe put 1 on the bottom, draw 2 (CR 1.2.4, 1.21.2, 4.2.3) > the Corp sees the same choice whatever the 2 cards are (CR 10.2.2a, 10.2.2b)": {
+      "NO_ZONE": "area 13"
+    },
+    "Blueberry!™ Diesel: look at the top 2, maybe put 1 on the bottom, draw 2 (CR 1.2.4, 1.21.2, 4.2.3) > with 1 card in the stack, it is looked at and drawn wherever it is put (CR 1.2.4)": {
+      "NO_ZONE": "area 13"
+    },
+    "Blueberry!™ Diesel: look at the top 2, maybe put 1 on the bottom, draw 2 (CR 1.2.4, 1.21.2, 4.2.3) > with neither put on the bottom, both are drawn and the rest keep their order (CR 4.2.3)": {
+      "NO_ZONE": "area 13"
+    },
+    "Paragon: the first successful run each turn may gain 1 credit and look at the top of the stack (CR 1.2.4, 1.21.2, 4.2.3) > accepted and left on top, the stack is in the same order (CR 4.2.3)": {
+      "NO_ZONE": "area 13"
+    },
+    "Paragon: the first successful run each turn may gain 1 credit and look at the top of the stack (CR 1.2.4, 1.21.2, 4.2.3) > accepted, the Runner gains 1 and sees the top card; put on the bottom, the others move up in order (CR 1.21.2, 4.2.3)": {
+      "NO_ZONE": "area 13"
+    },
+    "Paragon: the first successful run each turn may gain 1 credit and look at the top of the stack (CR 1.2.4, 1.21.2, 4.2.3) > the Corp sees the same choice whatever the top card is (CR 10.2.2a, 10.2.2b)": {
+      "NO_ZONE": "area 13"
+    },
+    "The Class Act: the first draw of a turn looks at 1 card more than it draws (CR 9.9.3d, 1.2.4, 4.2.3) > an event that draws 5 looks at 6 of 7 cards; the one chosen goes to the bottom and the other 5 are drawn (CR 9.9.3d, 4.2.3)": {
+      "NO_ZONE": "area 13"
+    },
+    "The Class Act: the first draw of a turn looks at 1 card more than it draws (CR 9.9.3d, 1.2.4, 4.2.3) > the Corp sees the same choice whatever the cards are (CR 10.2.2a, 10.2.2b)": {
+      "NO_ZONE": "area 13"
+    },
+    "The Class Act: the first draw of a turn looks at 1 card more than it draws (CR 9.9.3d, 1.2.4, 4.2.3) > with 3 cards in the stack all 3 are looked at, one goes to the bottom, and all 3 are then drawn (CR 1.2.4)": {
+      "NO_ZONE": "area 13"
+    }
+  },
+  "tests/effects/visibility/tl-survivors-3a-deck-looks.test.ts": {
+    "Architect Deployment Test looks at the top 5 of R&D when scored (CR 1.21.2, 4.2.3, 1.16.2a) > an asset is installed and rezzed; an agenda is installed and stays facedown (CR 1.2.4)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect Deployment Test looks at the top 5 of R&D when scored (CR 1.21.2, 4.2.3, 1.16.2a) > declined, nothing is installed and R&D is in the same order (CR 4.2.3)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect Deployment Test looks at the top 5 of R&D when scored (CR 1.21.2, 4.2.3, 1.16.2a) > the Corp sees 5 of 7 cards; Enigma is installed outermost and rezzed with no credits, and the rest keep their order (CR 4.2.3)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect Deployment Test looks at the top 5 of R&D when scored (CR 1.21.2, 4.2.3, 1.16.2a) > the Runner sees the same choice whether 4 of the 5 cards can be installed or none (CR 10.2.2a, 10.2.2b)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect Deployment Test looks at the top 5 of R&D when scored (CR 1.21.2, 4.2.3, 1.16.2a) > with 2 cards in R&D the Corp sees both and may install the ice (CR 1.2.4)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect's subroutines (CR 1.21.2, 4.2.3, 8.5.11a, 10.2.2a) > an agenda installed this way is unrezzed in a new remote (CR 8.5.16)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect's subroutines (CR 1.21.2, 4.2.3, 8.5.11a, 10.2.2a) > declined, R&D keeps its order and the second subroutine offers the cards in HQ, whose install cost is paid (CR 4.2.3, 8.5.11a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect's subroutines (CR 1.21.2, 4.2.3, 8.5.11a, 10.2.2a) > the Corp sees 5 of 7 cards and may install any of them but the operation; Enigma goes outside Architect with no credits, unrezzed (CR 8.5.11a, 4.2.3)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect's subroutines (CR 1.21.2, 4.2.3, 8.5.11a, 10.2.2a) > the Runner sees the same choice whether 4 of the 5 cards can be installed or none (CR 10.2.2a, 10.2.2b)": {
+      "NO_ZONE": "area 13"
+    },
+    "Architect's subroutines (CR 1.21.2, 4.2.3, 8.5.11a, 10.2.2a) > with 2 cards in R&D the Corp sees both and may install either (CR 1.2.4)": {
+      "NO_ZONE": "area 13"
+    },
+    "Cultivate: look at 5, trash 1, add 1 to HQ, arrange the rest (CR 1.2.4, 4.2.3, 8.3.1a, 8.3.3) > of 7 cards the Corp sees 5; 1 is trashed facedown, 1 goes to HQ, 3 go back in the order it picks, above the 2 it did not see (CR 8.3.3, 4.2.3)": {
+      "NO_ZONE": "area 13"
+    },
+    "Cultivate: look at 5, trash 1, add 1 to HQ, arrange the rest (CR 1.2.4, 4.2.3, 8.3.1a, 8.3.3) > the Runner sees the same at each step whatever the 5 cards are (CR 10.2.2a, 10.2.2b)": {
+      "NO_ZONE": "area 13"
+    },
+    "Cultivate: look at 5, trash 1, add 1 to HQ, arrange the rest (CR 1.2.4, 4.2.3, 8.3.1a, 8.3.3) > with 1 card it is trashed and none goes to HQ (CR 1.2.4)": {
+      "NO_ZONE": "area 13"
+    },
+    "Cultivate: look at 5, trash 1, add 1 to HQ, arrange the rest (CR 1.2.4, 4.2.3, 8.3.1a, 8.3.3) > with 2 cards one is trashed and the other goes to HQ; none is left to arrange (CR 1.2.4, 8.3.1a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Data Hound with a short stack (CR 1.2.4, 8.3.1a) > with one card in the stack, that card is looked at and trashed and there is nothing to arrange (CR 1.2.4, 8.3.1a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Poétrï Luxury Brands: a scored agenda looks at the top 3 of R&D (CR 1.21.2, 4.2.3, 8.5.11a, 10.2.2a) > declined, nothing is installed or paid and R&D is in the same order (CR 4.2.3)": {
+      "NO_ZONE": "area 13"
+    },
+    "Poétrï Luxury Brands: a scored agenda looks at the top 3 of R&D (CR 1.21.2, 4.2.3, 8.5.11a, 10.2.2a) > the Corp sees 3 of 5 cards and may install the ice or the asset, not the agenda; the ice pays its install cost and the others keep their order (CR 8.5.11a, 4.2.3)": {
+      "NO_ZONE": "area 13"
+    },
+    "Poétrï Luxury Brands: a scored agenda looks at the top 3 of R&D (CR 1.21.2, 4.2.3, 8.5.11a, 10.2.2a) > the Runner sees the same choice whether the 3 cards hold two installable cards or none (CR 10.2.2a, 10.2.2b)": {
+      "NO_ZONE": "area 13"
+    },
+    "Poétrï Luxury Brands: a scored agenda looks at the top 3 of R&D (CR 1.21.2, 4.2.3, 8.5.11a, 10.2.2a) > the asset may go only in the root of a remote, at no cost, facedown (CR 8.5.16)": {
+      "NO_ZONE": "area 13"
+    },
+    "Poétrï Luxury Brands: a scored agenda looks at the top 3 of R&D (CR 1.21.2, 4.2.3, 8.5.11a, 10.2.2a) > with 2 cards in R&D the Corp sees both and may install the ice (CR 1.2.4)": {
+      "NO_ZONE": "area 13"
+    }
+  },
   "tests/jnet-scenarios/jnet-interactions-cards.test.ts": {
     "installing with Masterwork (CR 10.3.1d, Boomerang's printed text) > Masterwork installs a second Boomerang as a run begins: the first, unique copy is trashed, the new one chooses its ice, and no choice is left open (CR 10.3.1d)": {
       "NO_ZONE": "area 13"
@@ -73,6 +167,17 @@
       "NO_ZONE": "area 13"
     },
     "the engine agrees with a blind reading of The jinteki multi-card scenarios (scenarios_test) (read by Claude Fable 5.2) > Scenario masterwork-overinstall-boomerang-complex-case#b: Masterwork's draw with The Class Act resolves first, then Boomerang's ability, choosing Tree Line, and the new Boomerang breaks Tree Line's subroutine": {
+      "NO_ZONE": "area 13"
+    }
+  },
+  "tests/state/hostingAndTrash/tl-survivors-3a-hosting-hosts.test.ts": {
+    "Customized Secretary > installs a hosted program for a click and its full cost (CR 1.16.1)": {
+      "NO_ZONE": "area 13"
+    },
+    "Customized Secretary > may host none: every revealed card stays in the stack (CR 1.15.3)": {
+      "NO_ZONE": "area 13"
+    },
+    "Customized Secretary > reveals the top 5 and offers only the programs among them, in any number (CR 1.15.2b)": {
       "NO_ZONE": "area 13"
     }
   },
@@ -242,8 +347,47 @@
       "NO_ZONE": "area 13"
     }
   },
+  "tests/state/visibility/deck-top-look-during-and-after-views.test.ts": {
+    "Express Delivery: the runner looks at the top cards of the stack and chooses among them > once the ability has finished, no seat's view shows the cards that stayed in the deck, the looker's included (CR 1.21.6, 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Express Delivery: the runner looks at the top cards of the stack and chooses among them > while the player chooses, the cards deeper in the deck stay unknown to that player too (CR 1.21.2, 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Express Delivery: the runner looks at the top cards of the stack and chooses among them > while the player chooses, the other player's and a spectator's views name none of the cards (CR 1.21.2, 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Express Delivery: the runner looks at the top cards of the stack and chooses among them > while the player still has a choice to make about the cards, their own view names every card looked at (CR 1.21.2, 1.21.6)": {
+      "NO_ZONE": "area 13"
+    },
+    "Rolodex: the runner looks at the top cards of the stack and chooses among them > once the ability has finished, no seat's view shows the cards that stayed in the deck, the looker's included (CR 1.21.6, 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Rolodex: the runner looks at the top cards of the stack and chooses among them > while the player chooses, the cards deeper in the deck stay unknown to that player too (CR 1.21.2, 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Rolodex: the runner looks at the top cards of the stack and chooses among them > while the player chooses, the other player's and a spectator's views name none of the cards (CR 1.21.2, 10.2.2a)": {
+      "NO_ZONE": "area 13"
+    },
+    "Rolodex: the runner looks at the top cards of the stack and chooses among them > while the player still has a choice to make about the cards, their own view names every card looked at (CR 1.21.2, 1.21.6)": {
+      "NO_ZONE": "area 13"
+    }
+  },
   "tests/state/visibility/install-pick-runner-view.test.ts": {
     "the Runner's view while the Corp picks a card to install does not show which hidden cards qualify (CR 10.2.2a, 10.2.2b) > Psychokinesis, the top 5 of R&D holding PAD Campaign or no agenda, asset or upgrade: the Runner sees the same game (CR 10.2.2a, 10.2.2b)": {
+      "NO_ZONE": "area 13"
+    }
+  },
+  "tests/state/visibility/look-or-reveal-with-no-cards.test.ts": {
+    "Rolodex: looking at the top 5 cards of the stack (CR 1.2.4, 1.21.2) > control: with cards in the stack, the Runner's view records the look and the Runner is asked to arrange them": {
+      "NO_ZONE": "area 13"
+    }
+  },
+  "tests/state/visibility/look-record-names-cards-to-the-looker-only.test.ts": {
+    "Express Delivery: the runner looks at the top of a deck > the looker's own record names the source, the looker and every card (CR 1.21.2)": {
+      "NO_ZONE": "area 13"
+    },
+    "Express Delivery: the runner looks at the top of a deck > the other player's and a spectator's view of the look names none of the cards (CR 1.21.2, 10.2.2a)": {
       "NO_ZONE": "area 13"
     }
   },
