@@ -120,21 +120,21 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.6 | Playing Events and Operations | area 11 |  | 105 | 158 | 44 |
 | 8.7 | Searching for Cards | area 13 |  | 246 | 564 | 80 |
 | 8.8 | Swapping Cards | area 3 |  | 98 | 239 | 46 |
-| 9.1 | General | fidelity |  | 146 | 401 | 97 |
-| 9.2 | Timing and Priority | fidelity |  | 202 | 505 | 148 |
+| 9.1 | General | fidelity |  | 146 | 402 | 98 |
+| 9.2 | Timing and Priority | fidelity |  | 202 | 511 | 149 |
 | 9.3 | Interpreting Card Text | fidelity |  | 95 | 225 | 80 |
 | 9.4 | Static Abilities | standardization |  | 8 | 63 | 13 |
 | 9.5 | Paid Abilities | area 11 |  | 136 | 93 | 39 |
 | 9.6 | Conditional Abilities | fidelity |  | 278 | 575 | 141 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 9 | 2 |
 | 9.8 | Subroutines | area 11 |  | 45 | 89 | 20 |
-| 9.9 | Interrupts and Replacement Effects | fidelity |  | 219 | 320 | 73 |
+| 9.9 | Interrupts and Replacement Effects | fidelity |  | 219 | 322 | 74 |
 | 9.10 | Lingering Effects | standardization |  | 92 | 89 | 31 |
-| 9.11 | Identifying Instructions | fidelity |  | 38 | 121 | 39 |
+| 9.11 | Identifying Instructions | fidelity |  | 38 | 125 | 40 |
 | 9.12 | Other Rules and Terminology | standardization |  | 186 | 661 | 140 |
 | 10.1 | General | reference |  | 25 | 68 | 32 |
 | 10.2 | Information | area 4 |  | 438 | 1747 | 301 |
-| 10.3 | Checkpoints | fidelity |  | 269 | 363 | 92 |
+| 10.3 | Checkpoints | fidelity |  | 269 | 365 | 93 |
 | 10.4 | Damage | area 9 |  | 48 | 143 | 54 |
 | 10.5 | Tags | area 15 |  | 20 | 11 | 8 |
 | 10.6 | Bad Publicity | area 15 |  | 7 | 22 | 12 |
