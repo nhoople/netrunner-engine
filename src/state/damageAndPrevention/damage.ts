@@ -83,7 +83,10 @@ export function resolveChronosFirstNetPick(
   state.turn.uotChronosNetAmount = undefined;
   state.turn.uotChronosSourceId = undefined;
   if (total <= 0) return;
-  if (cardId !== null && !state.runner.hand.includes(cardId)) return;
+  // The card may have left the grip since, for another cost to steal the same
+  // agenda (Ben Musashi, Daniela Jorge Inácio). The damage is still suffered,
+  // from the grip as it now is (CR 10.4.3, 1.16.10b).
+  if (!state.runner.hand.some((id) => id === cardId)) cardId = null;
   const first = cardId === null ? [] : [cardId];
   const rest = state.runner.hand.filter((id) => id !== cardId);
   const random = pickRandomSubset(

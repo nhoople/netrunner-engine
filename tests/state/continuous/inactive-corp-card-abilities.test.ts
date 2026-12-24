@@ -406,6 +406,43 @@ describe("Daniela Jorge Inácio adds a cost to steal only while she is rezzed (C
   );
 });
 
+describe("Chronos Protocol selects a card for Obokata Protocol's cost to steal, and another cost takes that card first (CR 1.16.10b, 10.4.3)", () => {
+  it.each([
+    ["ben-musashi", 6, 0],
+    ["daniela-jorge-inacio", 4, 2],
+  ])(
+    "beside a rezzed %s: all 4 net damage is still suffered before the steal",
+    (upgrade, toHeap, toStack) => {
+      const id = `${upgrade}-1`;
+      let s = newGame({
+        corpIdentity: "chronos-protocol-selective-mind-mapping",
+        hq: [upgrade, "obokata-protocol"],
+        grip: Array<string>(8).fill("sure-gamble"),
+      });
+      s = corpInstall(s, id, "new");
+      const server = serverOf(s, id);
+      s = corpInstall(s, "obokata-protocol-1", { root: server });
+      s = startRunAt(endTurn(rez(s, id)), server, "breach", null);
+      const before = access(s, "obokata-protocol-1");
+      s = step(before, { type: "steal_agenda", cardId: "obokata-protocol-1" });
+      expect(s.pendingChoice?.chooser).toBe("corp");
+      expect(s.runner.scoreArea).toEqual([]);
+      const gone = before.runner.hand.find((c) => !s.runner.hand.includes(c));
+      s = step(s, { type: "choose_option", optionId: `chronos:${gone}` });
+      // The engine asks for the steal again here, its cost already paid.
+      if (mayTake(s, "steal_agenda")) {
+        s = step(s, { type: "steal_agenda", cardId: "obokata-protocol-1" });
+      }
+      expect(s.runner.scoreArea).toEqual(["obokata-protocol-1"]);
+      expect(s.runner.hand).toHaveLength(before.runner.hand.length - 6);
+      expect(s.runner.discardPile).toHaveLength(
+        before.runner.discardPile.length + toHeap,
+      );
+      expect(s.runner.deck).toHaveLength(before.runner.deck.length + toStack);
+    },
+  );
+});
+
 /** The Runner accesses Daniela, alone in a remote's root. */
 function accessDaniela(rezzed: boolean, grip: string[], withNat = false) {
   let s = game({
