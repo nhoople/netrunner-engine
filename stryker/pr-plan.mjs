@@ -81,7 +81,7 @@ const MIN_PART = 10;
  * entry, or, for an entry that would take more than a shard's even share, a
  * part of one: `<entry>@<from>-<to>`, its mutants that start on those lines.
  * The parts of an entry follow one another, so each of its mutants is in
- * exactly one, also a mutant that crosses a cut (stryker/part-checker.mjs).
+ * exactly one, also a mutant that crosses a cut (stryker/part-lines.mjs).
  * The cuts are cutFile's, as the nightly pieces', by the cost table's minutes.
  */
 export async function prParts(mutate, count = PR_SHARDS, price = entryMinutes) {
@@ -137,19 +137,41 @@ function mutantCosts(spans, pieces = [[1, spans.length]]) {
 /** The scope entry a unit of prParts is, or is a part of. */
 export const partEntry = (unit) => unit.replace(/@\d+-(\d+|Infinity)$/, "");
 
-/** Whether a mutant of `file` that starts on `line` (1-based) is one of these units'. */
-export function ownsMutant(units, file, line) {
+/** The first and last line a mutant of a unit starts on. */
+function unitLines(unit) {
+  const [from, to] = entryLines(partEntry(unit));
+  const part = /@(\d+)-(\d+|Infinity)$/.exec(unit);
+  return part
+    ? [Math.max(from, Number(part[1])), Math.min(to, Number(part[2]))]
+    : [from, to];
+}
+
+/** Whether lines `first` to `last` (1-based) of `file` hold one of these units' lines. */
+export function touchesOwn(units, file, first, last) {
   return units.some((unit) => {
-    const entry = partEntry(unit);
-    if (entryFile(entry) !== file) return false;
-    const [from, to] = entryLines(entry);
-    const part = /@(\d+)-(\d+|Infinity)$/.exec(unit);
-    return (
-      line >= from &&
-      line <= to &&
-      (!part || (line >= Number(part[1]) && line <= Number(part[2])))
-    );
+    if (entryFile(partEntry(unit)) !== file) return false;
+    const [from, to] = unitLines(unit);
+    return first <= to && last >= from;
   });
+}
+
+/** Whether a mutant of `file` that starts on `line` (1-based) is one of these units'. */
+export const ownsMutant = (units, file, line) =>
+  touchesOwn(units, file, line, line);
+
+/** Past the end of any file: Stryker's ranges need a last line. */
+const LAST_LINE = 999999;
+
+/**
+ * What Stryker is given to mutate for a unit: a whole entry as it is, a part
+ * from its first line to the entry's end, so that a mutant that starts in
+ * the part and ends after it is inside (stryker/part-lines.mjs).
+ */
+export function partRange(unit) {
+  const entry = partEntry(unit);
+  if (entry === unit) return entry;
+  const to = Math.min(entryLines(entry)[1], LAST_LINE);
+  return `${entryFile(entry)}:${unitLines(unit)[0]}-${to}`;
 }
 
 /** A shard's Stryker report with only the mutants of its own units. */
@@ -172,8 +194,10 @@ export function keepOwn(report, units) {
 
 /**
  * The scope entries shard `shard` (1 to `count`) mutates: the costliest
- * entry first, each to the shard with the fewest minutes so far. The same
- * scope and costs give the same shards; each shard's entries are sorted.
+ * entry first, each to the shard with the fewest minutes so far. Two parts
+ * of one entry (prParts, which makes at most `count`) go to different
+ * shards, as stryker/part-lines.mjs needs. The same scope and costs give the
+ * same shards; each shard's entries are sorted.
  */
 export function prShard(
   mutate,
@@ -189,9 +213,14 @@ export function prShard(
   const shards = Array.from({ length: count }, () => ({
     minutes: 0,
     entries: [],
+    parts: new Set(),
   }));
   for (const { entry, minutes } of priced) {
-    const least = shards.reduce((a, b) => (b.minutes < a.minutes ? b : a));
+    const whole = partEntry(entry);
+    const least = shards
+      .filter((s) => entry === whole || !s.parts.has(whole))
+      .reduce((a, b) => (b.minutes < a.minutes ? b : a));
+    least.parts.add(whole);
     least.minutes += minutes;
     least.entries.push(entry);
   }

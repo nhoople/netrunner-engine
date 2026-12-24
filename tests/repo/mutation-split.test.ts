@@ -1,22 +1,87 @@
 /**
  * One file's mutants split across a pull request's mutation shards
- * (prParts in stryker/pr-plan.mjs, stryker/part-checker.mjs): every mutant
- * is tested in exactly one shard, also one that crosses a cut.
+ * (prParts in stryker/pr-plan.mjs, stryker/part-lines.mjs): every mutant
+ * is tested in exactly one shard, also one that crosses a cut. Stryker's own
+ * instrumenter places the mutants, so what a shard is said to test here is
+ * what Stryker would run for it.
  */
+import { readFileSync } from "node:fs";
+import { Instrumenter } from "@stryker-mutator/instrumenter";
 import { describe, expect, it } from "vitest";
-import { mutantSpans } from "../../stryker/baseline-costs.mjs";
+import { mutantKey, mutantSpans } from "../../stryker/baseline-costs.mjs";
+import { logLines } from "../../stryker/log-lines.mjs";
+import { partLines } from "../../stryker/part-lines.mjs";
 import {
   keepOwn,
   ownsMutant,
   partEntry,
+  partRange,
   prParts,
   prShard,
 } from "../../stryker/pr-plan.mjs";
-import { strykerPlugins } from "../../stryker/part-checker.mjs";
 
 const COUNT = 4;
 const breach = "src/timing/graph/breachSteps.ts";
 const encounter = "src/timing/graph/encounterIceSteps.ts";
+
+const quiet = () => false;
+const silent = () => {};
+const logger = {
+  isTraceEnabled: quiet,
+  isDebugEnabled: quiet,
+  isInfoEnabled: quiet,
+  isWarnEnabled: quiet,
+  isErrorEnabled: quiet,
+  isFatalEnabled: quiet,
+  trace: silent,
+  debug: silent,
+  info: silent,
+  warn: silent,
+  error: silent,
+  fatal: silent,
+};
+
+/** The mutants Stryker runs for a shard with these units, as `file key`. */
+async function live(units: string[]) {
+  const ranges = new Map<string, object[]>();
+  for (const unit of units) {
+    const m = /^(.+?)(?::(\d+)-(\d+))?$/.exec(partRange(unit))!;
+    // As Stryker reads a range: 0-based lines, whole.
+    ranges.set(m[1]!, [
+      ...(ranges.get(m[1]!) ?? []),
+      {
+        start: { line: Number(m[2] ?? 1) - 1, column: 0 },
+        end: { line: Number(m[3] ?? 999999) - 1, column: 999999 },
+      },
+    ]);
+  }
+  const { mutants } = await new Instrumenter(logger as never).instrument(
+    [...ranges].map(([name, mutate]) => ({
+      name,
+      content: readFileSync(name, "utf8"),
+      mutate: mutate as never,
+    })),
+    {
+      plugins: null,
+      excludedMutations: [],
+      ignorers: [logLines as never, partLines(units) as never],
+      noHeader: false,
+    },
+  );
+  const oneBased = (p: { line: number; column: number }) => ({
+    line: p.line + 1,
+    column: p.column + 1,
+  });
+  return mutants
+    .filter((m) => m.status !== "Ignored")
+    .map((m) => {
+      const location = {
+        start: oneBased(m.location.start),
+        end: oneBased(m.location.end),
+      };
+      return `${m.fileName} ${mutantKey({ ...m, location })}`;
+    });
+}
 
 /** Each shard's units for a scope, and the mutants it tests as `file key`. */
 async function split(scope: string[]) {
@@ -38,11 +103,7 @@ async function split(scope: string[]) {
   const shards = Array.from({ length: COUNT }, (_, i) =>
     prShard(units, i + 1, COUNT, (unit) => minutes.get(unit)!),
   );
-  const tested = shards.map((own) =>
-    all
-      .filter(({ file, span }) => ownsMutant(own, file, span[0]))
-      .map(({ file, key }) => `${file} ${key}`),
-  );
+  const tested = await Promise.all(shards.map(live));
   return {
     minutes,
     shards,
@@ -57,8 +118,6 @@ describe("splitting a large file across the shards", () => {
       const { tested, all, shards } = await split([file]);
       expect(tested.flat().sort()).toEqual(all.sort());
       expect(tested.map((t) => t.length > 0)).toEqual([true, true, true, true]);
-      // Every shard mutates the same lines, so a mutant that crosses a cut
-      // is still inside them; the part says which are its own.
       expect(new Set(shards.flat().map(partEntry))).toEqual(new Set([file]));
     }
   });
@@ -72,6 +131,40 @@ describe("splitting a large file across the shards", () => {
     const { tested, all, shards } = await split(scope);
     expect(tested.flat().sort()).toEqual(all.sort());
     for (const unit of shards.flat()) expect(scope).toContain(partEntry(unit));
+  });
+
+  it("tests a mutant that crosses a cut, in the shard its first line is in", async () => {
+    const { minutes, tested } = await split([encounter]);
+    const cuts = [...minutes.keys()]
+      .slice(1)
+      .map((u) => +/@(\d+)/.exec(u)![1]!);
+    const spans = (await mutantSpans([encounter]))[encounter]!;
+    const crossing = spans.filter(({ span }) =>
+      cuts.some((cut) => span[0] < cut && span[1] >= cut),
+    );
+    expect(crossing.length).toBeGreaterThan(0);
+    for (const { key } of crossing)
+      expect(tested.flat().filter((t) => t === `${encounter} ${key}`)).toEqual([
+        `${encounter} ${key}`,
+      ]);
+  });
+
+  it("never gives a shard two parts of one entry", () => {
+    const minutes: Record<string, number> = {
+      "src/a.ts@1-9": 30,
+      "src/a.ts@10-Infinity": 30,
+      "src/b.ts": 90,
+      "src/c.ts": 100,
+    };
+    const shards = [1, 2, 3].map((n) =>
+      prShard(Object.keys(minutes), n, 3, (unit) => minutes[unit]!),
+    );
+    // The third shard has the fewest minutes after the first part.
+    expect(shards).toEqual([
+      ["src/c.ts"],
+      ["src/a.ts@10-Infinity", "src/b.ts"],
+      ["src/a.ts@1-9"],
+    ]);
   });
 
   it("leaves no shard with more than about its share of the minutes", async () => {
@@ -112,32 +205,16 @@ describe("a shard's own mutants", () => {
     expect(partEntry(own[1]!)).toBe("src/b.ts");
   });
 
-  it("are the only ones Stryker tests, and the only ones left in the shard's report", async () => {
-    const was = process.env.MUTATION_PARTS;
-    try {
-      process.env.MUTATION_PARTS = JSON.stringify(own);
-      const checker = new strykerPlugins[0]!.injectableClass();
-      await checker.init();
-      // Stryker gives a checker 0-based lines and a path in its sandbox.
-      const mutants = [29, 30, 59, 60].map((line) => ({
-        id: String(line),
-        fileName: "/w/.stryker-tmp/sandbox-1/src/a.ts",
-        location: { start: { line, column: 0 } },
-      }));
-      expect(await checker.group(mutants)).toEqual([["29", "30", "59", "60"]]);
-      const checked = await checker.check(mutants);
-      expect(
-        Object.entries(checked).map(([id, { status }]) => [id, status]),
-      ).toEqual([
-        ["29", "compileError"],
-        ["30", "passed"],
-        ["59", "passed"],
-        ["60", "compileError"],
-      ]);
-    } finally {
-      if (was === undefined) delete process.env.MUTATION_PARTS;
-      else process.env.MUTATION_PARTS = was;
-    }
+  it("are given to Stryker from the part's first line to the entry's end", () => {
+    expect(own.map(partRange)).toEqual([
+      "src/a.ts:31-90",
+      "src/b.ts",
+      "src/c.ts:5-9",
+    ]);
+    expect(partRange("src/a.ts@31-60")).toBe("src/a.ts:31-999999");
+  });
+
+  it("are the only ones left in the shard's report", () => {
     const at = (line: number, status: string) => ({
       status,
       location: { start: { line } },
@@ -147,12 +224,7 @@ describe("a shard's own mutants", () => {
         files: {
           "src/a.ts": {
             language: "ts",
-            // A static mutant is Ignored before any checker sees it.
-            mutants: [
-              at(30, "Ignored"),
-              at(31, "Killed"),
-              at(61, "CompileError"),
-            ],
+            mutants: [at(30, "Killed"), at(31, "Killed"), at(61, "Ignored")],
           },
         },
         schemaVersion: "1",

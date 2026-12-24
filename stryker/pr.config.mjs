@@ -8,7 +8,7 @@
  * that shard's entries and the test files the pull request changes, which
  * run first (stryker/likely-tests.mjs), MUTATION_TESTS (read by
  * stryker/vitest.config.mjs) may narrow the tests, MUTATION_PARTS names the
- * shard's part of a file split across shards (stryker/part-checker.mjs), and
+ * shard's part of a file split across shards (stryker/part-lines.mjs), and
  * MUTATION_REUSE=1 lets Stryker reuse the pull request's last results
  * (reports/mutation/pr-incremental.json). Never run it locally: CI's
  * `mutation` job does.
@@ -51,10 +51,10 @@ export default {
   plugins: parts
     ? [
         ...config.plugins,
-        fileURLToPath(new URL("./part-checker.mjs", import.meta.url)),
+        fileURLToPath(new URL("./part-lines.mjs", import.meta.url)),
       ]
     : config.plugins,
-  checkers: parts ? ["part"] : [],
+  ignorers: parts ? [...config.ignorers, "part-lines"] : config.ignorers,
   // A change that only touches comments or types has no mutants.
   allowEmpty: existsSync(scopeFile),
   // The first run is every engine test with coverage per test, in one

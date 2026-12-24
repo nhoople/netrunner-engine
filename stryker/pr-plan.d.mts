@@ -19,6 +19,13 @@ export declare function prParts(
   price?: (entry: string) => number,
 ): Promise<Map<string, number>>;
 export declare function partEntry(unit: string): string;
+export declare function partRange(unit: string): string;
+export declare function touchesOwn(
+  units: string[],
+  file: string,
+  first: number,
+  last: number,
+): boolean;
 export declare function ownsMutant(
   units: string[],
   file: string,

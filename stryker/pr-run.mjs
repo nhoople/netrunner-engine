@@ -50,6 +50,7 @@ import { verdict } from "./caught.mjs";
 import {
   keepOwn,
   partEntry,
+  partRange,
   prParts,
   prShard,
   prTests,
@@ -70,7 +71,7 @@ const minutes = await prParts(withAny, count);
 const units = prShard([...minutes.keys()], shard, count, (unit) =>
   minutes.get(unit),
 );
-const mutate = [...new Set(units.map(partEntry))];
+const mutate = units.map(partRange);
 const split = units.some((unit) => partEntry(unit) !== unit);
 const summary = [`### Mutation shard ${shard} of ${count}`, ""];
 const say = (line) => {
@@ -229,8 +230,7 @@ function stryker(narrowed, everyStatic = false) {
     stdio: "inherit",
     env,
   });
-  // Out of the saved results too: reused, another shard's mutant would stay
-  // refused if a later push gave it to this shard.
+  // Out of the saved results too, which hold only what this shard tested.
   if (split)
     for (const file of [`${dir}/pr.json`, `${dir}/pr-incremental.json`])
       if (existsSync(file))
