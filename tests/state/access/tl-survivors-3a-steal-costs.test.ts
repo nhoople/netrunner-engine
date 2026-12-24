@@ -319,7 +319,7 @@ describe("Red Herrings: 'As an additional cost to steal an agenda from this serv
     expectSteal(s, BEALE, {});
   });
 
-  it.skip("unrezzed in the same server, it adds no cost: the Runner must steal, for nothing (filed, area 10, CR 7.1.6, 9.1.7)", () => {
+  it("unrezzed in the same server, it adds no cost: the Runner must steal, for nothing (CR 7.1.6, 9.1.7)", () => {
     const s = access(5, { rezzed: false });
     expectMustSteal(s, BEALE);
     expectSteal(s, BEALE, {});
@@ -457,6 +457,10 @@ describe("Utopia Fragment, scored: 'the Runner must pay 2[credit] for each advan
 
   it.skip("2 counters, 4 credits: the Runner may decline, keeping all 4 (filed, area 10, CR 1.16.10a)", () => {
     expectDecline(accessInRemote(board(), BEALE, 4), BEALE);
+  });
+
+  it("2 counters, 5 credits: the steal takes 4 (CR 1.16.2b, 1.16.10)", () => {
+    expectSteal(accessInRemote(board(), BEALE, 5), BEALE, { credits: 1 });
   });
 
   it("control: an agenda in HQ with no counters is stolen for 0 credits (CR 1.16.2b, 7.1.6)", () => {

@@ -247,7 +247,9 @@ export function applyAccessKinds(
         log(state, `${source?.title ?? sourceId} — no card is being accessed.`);
         return { ok: true };
       }
+      // Stryker disable next-line ObjectLiteral: equivalent: this means refuses nothing, costs nothing and only names the card in the log
       const done = trashAccessedCard(state, cardId, {
+        // Stryker disable next-line StringLiteral: equivalent: as above
         kind: "ability_at_no_cost",
         sourceId,
       });

@@ -1,7 +1,10 @@
 /** Agenda scoring / stealing and game-end checks. */
 
 import { markFaceupWithoutRez, markNotRezzed } from "../rez/active.js";
-import { abilitiesSuppressed } from "../continuous/abilities.js";
+import {
+  abilitiesSuppressed,
+  installedAbilitiesActive,
+} from "../continuous/abilities.js";
 import { isCardActive } from "../continuous/active.js";
 import { log } from "../setupAndEnd/createGame.js";
 import {
@@ -346,9 +349,14 @@ export function removeCardFromCurrentZone(
       { hostId: cardId, hostedIds: [...(card.hostedCardIds ?? [])] },
     ];
   }
+  // Luana Campos: only if her ability was active as she left
+  // (CR 9.1.7, 9.1.9a). Otherwise her counters go to the bank with
+  // the rest of what she hosted (CR 1.13.13).
   if (
     card?.returnHostedBadPublicityOnUninstall &&
-    (card.badPublicityCounters ?? 0) > 0
+    // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: taking 0 bad publicity changes nothing but the log
+    (card.badPublicityCounters ?? 0) > 0 &&
+    installedAbilitiesActive(state, cardId)
   ) {
     const take = card.badPublicityCounters ?? 0;
     card.badPublicityCounters = 0;

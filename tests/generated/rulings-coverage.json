@@ -5,9 +5,9 @@
     "rulings": 1461,
     "cards": 893,
     "superseded": 200,
-    "fullyTested": 885,
-    "partlyTested": 325,
-    "filed": 206,
+    "fullyTested": 891,
+    "partlyTested": 321,
+    "filed": 204,
     "unreachable": 45,
     "uncited": 0
   },
@@ -23,8 +23,8 @@
     {
       "type": "resource",
       "rulings": 179,
-      "fullyTested": 98,
-      "partlyTested": 51,
+      "fullyTested": 99,
+      "partlyTested": 50,
       "filed": 27,
       "uncited": 0
     },
@@ -39,9 +39,9 @@
     {
       "type": "ice",
       "rulings": 171,
-      "fullyTested": 112,
+      "fullyTested": 114,
       "partlyTested": 31,
-      "filed": 26,
+      "filed": 24,
       "uncited": 0
     },
     {
@@ -55,8 +55,8 @@
     {
       "type": "asset",
       "rulings": 131,
-      "fullyTested": 74,
-      "partlyTested": 26,
+      "fullyTested": 76,
+      "partlyTested": 24,
       "filed": 15,
       "uncited": 0
     },
@@ -87,8 +87,8 @@
     {
       "type": "agenda",
       "rulings": 98,
-      "fullyTested": 64,
-      "partlyTested": 15,
+      "fullyTested": 65,
+      "partlyTested": 14,
       "filed": 17,
       "uncited": 0
     }
@@ -737,7 +737,7 @@
       "rulings-2-ice-1.test.ts › Bloom: its first subroutine resolved by Wormhole may install ice on any server Bloom does not protect, including Wormhole's (ruling 1; follow-up)"
     ],
     "bloop#1": [
-      "rulings-3b-ice-1.test.ts › Bloop: derezzing Echo to rez it gives Echo no power counter, and Echo keeps the ones it had (ruling 1; filed, area 10, CR 9.6.5b: the derezzed Echo gains a third counter)"
+      "rulings-3b-ice-1.test.ts › Bloop: derezzing Echo to rez it gives Echo no power counter, and Echo keeps the ones it had (ruling 1; CR 9.6.5b)"
     ],
     "boomerang#1": [
       "rulings-2-hardware-1.test.ts › Boomerang: after its chosen ice is derezzed and rezzed again, it can still be used during an encounter with that ice (ruling 1)",
@@ -1373,7 +1373,7 @@
       "rulings-ice.test.ts › Echo: rezzing Echo places a power counter on it from its own ability (ruling 1)"
     ],
     "echo#2": [
-      "rulings-3b-ice-1.test.ts › Echo: derezzed to rez Bloop, it is no longer active to gain a counter for that rez, and keeps the ones it had (ruling 2; filed, area 10, CR 9.6.5b: the derezzed Echo gains a third counter)"
+      "rulings-3b-ice-1.test.ts › Echo: derezzed to rez Bloop, it is no longer active to gain a counter for that rez, and keeps the ones it had (ruling 2; CR 9.6.5b)"
     ],
     "editorial-division-ad-nihilum#1": [
       "rulings-3b-identity-1.test.ts › Editorial Division: control, trashing Luana Campos with nothing hosted takes no bad publicity and offers no search (ruling 1)",
@@ -2379,8 +2379,8 @@
       "rulings-resource.test.ts › Light the Fire!: Security Testing's breach replacement and Light the Fire!'s trash both apply (ruling 6)"
     ],
     "light-the-fire#7": [
-      "rulings-3b-resource-2.test.ts › Light the Fire!: control, Luana Campos trashed for 3 credits in an ordinary run gives the Corp the 1 bad publicity back (ruling 7; CR 1.13.13)",
-      "rulings-3b-resource-2.test.ts › Light the Fire!: Luana Campos has lost her abilities when she is trashed, so the bad publicity hosted on her goes away instead of back to the Corp (ruling 7; filed, area 10, CR 9.1.9a, 1.13.13: the Corp takes it)"
+      "rulings-3b-resource-2.test.ts › Light the Fire!: Luana Campos has lost her abilities when she is trashed, so the bad publicity hosted on her goes away instead of back to the Corp (ruling 7; CR 9.1.9a, 1.13.13)",
+      "rulings-3b-resource-2.test.ts › Light the Fire!: control, Luana Campos trashed for 3 credits in an ordinary run gives the Corp the 1 bad publicity back (ruling 7; CR 1.13.13)"
     ],
     "light-the-fire#8": [
       "rulings-3b-resource-2.test.ts › Light the Fire!: Perfect Recall has no ability in the attacked server; moved to HQ's root by Lotus Haze it works again in the same run and is not trashed (ruling 8; CR 9.1.9, 9.12.1d)",
@@ -2398,7 +2398,7 @@
     ],
     "lightning-laboratory#2": [
       "rulings-3b-agenda-1.test.ts › Lightning Laboratory: two copies of Echo it rezzes together each see both rezzes, for 2 power counters each (ruling 2; CR 9.12.2a, 9.6.5b, 9.6.4b)",
-      "rulings-3b-agenda-1.test.ts › Lightning Laboratory: control, Echo rezzed one after the other gives the first 2 power counters and the second 1 (ruling 2; filed, area 10, CR 9.1.7, 9.6.5b: an unrezzed Echo also gains a counter when another is rezzed)"
+      "rulings-3b-agenda-1.test.ts › Lightning Laboratory: control, Echo rezzed one after the other gives the first 2 power counters and the second 1 (ruling 2; CR 9.1.7, 9.6.5b)"
     ],
     "lilypad#1": [
       "rulings-3b-hardware-2.test.ts › LilyPAD: control, Begemot is the second program of the turn, so only its core damage happens (ruling 1)",
@@ -2485,12 +2485,12 @@
       "rulings-3b-asset-2.test.ts › Luana Campos: derezzed she keeps the counter, which still is not the Corp's, so the Runner gets no credit for it on a run (ruling 2)"
     ],
     "luana-campos#3": [
-      "rulings-3b-asset-2.test.ts › Luana Campos: rezzed and with her abilities, trashed on access she gives the Corp the hosted bad publicity (rulings 3, 4; follow-up)",
-      "rulings-3b-asset-2.test.ts › Luana Campos: trashed by Light the Fire! while she has no abilities, she gives the Corp no bad publicity (ruling 3; filed, area 10, CR 9.1.9a: the Corp takes the hosted counter, as if she still had her ability)"
+      "rulings-3b-asset-2.test.ts › Luana Campos: trashed by Light the Fire! while she has no abilities, she gives the Corp no bad publicity (ruling 3; CR 9.1.9a)",
+      "rulings-3b-asset-2.test.ts › Luana Campos: rezzed and with her abilities, trashed on access she gives the Corp the hosted bad publicity (rulings 3, 4; follow-up)"
     ],
     "luana-campos#4": [
       "rulings-3b-asset-2.test.ts › Luana Campos: rezzed and with her abilities, trashed on access she gives the Corp the hosted bad publicity (rulings 3, 4; follow-up)",
-      "rulings-3b-asset-2.test.ts › Luana Campos: derezzed and then trashed on access, she gives the Corp no bad publicity (ruling 4; filed, area 10, CR 9.1.7: the Corp takes the hosted counter although she is unrezzed)"
+      "rulings-3b-asset-2.test.ts › Luana Campos: derezzed and then trashed on access, she gives the Corp no bad publicity (ruling 4; CR 9.1.7)"
     ],
     "luana-campos#5": [
       "rulings-3b-asset-2.test.ts › Luana Campos: with no counter on her, Extract trashing her gives no bad publicity and Editorial Division no search (ruling 5; follow-up)",
@@ -2557,8 +2557,8 @@
     ],
     "mahkota-langit-grid#2": [
       "rulings-3b-upgrade-1.test.ts › Mahkota Langit Grid: trashed while unrezzed, it raises no trash cost, so PAD Campaign then costs its printed 4 (ruling 2; CR 9.12.5a, 1.8.3a)",
-      "rulings-3b-upgrade-1.test.ts › Mahkota Langit Grid: control, trashed while rezzed, it keeps its increase for the rest of the run, so PAD Campaign costs 6 (ruling 2; filed, area 10, CR 9.12.5a: PAD Campaign costs 4 once the grid is trashed)",
-      "rulings-3b-upgrade-1.test.ts › Mahkota Langit Grid: control, unrezzed and still in the root, it does not raise PAD Campaign's trash cost (ruling 2; filed, area 10, CR 1.8.3a: PAD Campaign costs 6)"
+      "rulings-3b-upgrade-1.test.ts › Mahkota Langit Grid: control, unrezzed and still in the root, it does not raise PAD Campaign's trash cost (ruling 2; CR 1.8.3a)",
+      "rulings-3b-upgrade-1.test.ts › Mahkota Langit Grid: control, trashed while rezzed, it keeps its increase for the rest of the run, so PAD Campaign costs 6 (ruling 2; filed, area 10, CR 9.12.5a: PAD Campaign costs 4 once the grid is trashed)"
     ],
     "maintenance-access#1": [
       "rulings-3b-event-1.test.ts › Maintenance Access: Méliès U flips for the successful run on HQ, and only the copy whose back side names HQ answers it (ruling 1; CR 2.18.1, 6.1.2d, 6.7.2)",
@@ -5383,9 +5383,7 @@
     "leela-patel-trained-pragmatist#2",
     "leo-construction-labor-solutions#1",
     "levy-advanced-research-lab#1",
-    "light-the-fire#7",
     "light-the-fire#9",
-    "lightning-laboratory#2",
     "lilypad#1",
     "lionsmane#1",
     "living-mural#3",
@@ -5394,8 +5392,6 @@
     "lotus-haze#2",
     "lotus-haze#3",
     "lotus-haze#4",
-    "luana-campos#3",
-    "luana-campos#4",
     "luana-campos#5",
     "lycian-multi-munition#1",
     "lycian-multi-munition#3",
@@ -5602,7 +5598,6 @@
     "bioroid-work-crew#1",
     "blood-in-the-water#1",
     "blood-in-the-water#2",
-    "bloop#1",
     "brasilia-government-grid#1",
     "building-blocks#2",
     "by-any-means#1",
@@ -5632,7 +5627,6 @@
     "disrupter#1",
     "e3-feedback-implants#2",
     "earth-station-sea-headquarters#1",
-    "echo#2",
     "ekomind#2",
     "election-day#1",
     "en-passant#1",

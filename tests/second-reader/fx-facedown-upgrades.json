@@ -1,0 +1,461 @@
+{
+  "batch": "fx-facedown-upgrades",
+  "title": "FX-facedown-upgrades: Daniela Jorge Inácio's additional costs, rezzed and unrezzed, with a grip that can or cannot pay",
+  "reader": {
+    "model": "claude-fable-5-2",
+    "name": "Claude Fable 5.2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.10"
+  },
+  "scenarios": [
+    "1.16.10b-daniela-steal-one-card",
+    "1.16.10-daniela-steal-two-cards",
+    "1.16.10b-daniela-trash-one-card",
+    "1.16.10-daniela-trash-two-cards",
+    "9.1.7-daniela-unrezzed-trash-no-cards",
+    "9.1.7-daniela-unrezzed-steal-no-cards",
+    "1.16.1c-azef-cost-trashes-other-server-sansan"
+  ],
+  "cases": [
+    {
+      "id": "1.16.10b-daniela-steal-one-card",
+      "example": "1.16.10b-daniela-steal-one-card",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "1.17.3d",
+        "7.1.6",
+        "7.1.6a",
+        "7.2.3",
+        "7.2.4",
+        "1.8.3a",
+        "9.1.7"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio",
+        "Project Atlas"
+      ],
+      "position": "A remote server with no ice. Its root holds Daniela Jorge Inácio (rezzed) and Project Atlas (installed, 0 advancement counters). The Corp has no other installed cards. The Runner has nothing installed, exactly 1 card in the grip, 10 credits, 0 tags, an empty score area and plenty of cards in the stack.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs the remote server, the run is successful, and in the breach the Runner accesses Project Atlas while Daniela Jorge Inácio is still installed and rezzed in the same root. The Runner uses no mid-access ability."
+        },
+        {
+          "label": "steal",
+          "do": "The Runner tries to steal Project Atlas. The access of Project Atlas then ends (CR 7.2.4)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "steal",
+          "observe": "legal(steal)",
+          "equals": false,
+          "why": "Daniela is installed and rezzed, so she is active (CR 1.8.3a) and so is her second ability (CR 9.1.7): 'As an additional cost to steal an agenda from this server or its root, the Runner must add 2 cards from the grip at random to the bottom of the stack.' The Runner has 1 card in the grip. CR 1.16.1: 'If a player cannot pay the full cost ... they cannot use the effect associated with that cost.' CR 1.16.10b: 'If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur.'"
+        },
+        {
+          "at": "steal",
+          "observe": "zone(Project Atlas)",
+          "equals": "root:remote",
+          "why": "The steal cannot occur (CR 1.16.10b). CR 1.17.3d: the Runner does not steal an accessed agenda when 'there is an additional cost to steal that agenda and the Runner cannot ... pay it'. The access completes (CR 7.2.4) with the agenda where it was."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "CR 1.16.10b: a cost that cannot be paid in full is not paid at all ('they do not pay any of the costs'), so the 1 card stays in the grip."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "Project Atlas was not stolen, so the Runner's score area is still empty (CR 1.17.1)."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10-daniela-steal-two-cards",
+      "example": "1.16.10-daniela-steal-two-cards",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.10",
+        "1.16.10a",
+        "1.16.10c",
+        "1.17.1",
+        "1.17.3",
+        "7.1.6",
+        "7.1.6a",
+        "7.2.3",
+        "8.2.10",
+        "1.8.3a",
+        "9.1.7"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio",
+        "Project Atlas"
+      ],
+      "position": "A remote server with no ice. Its root holds Daniela Jorge Inácio (rezzed) and Project Atlas (installed, 0 advancement counters). The Corp has no other installed cards. The Runner has nothing installed, exactly 2 cards in the grip, 10 credits, 0 tags, an empty score area and plenty of cards in the stack.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs the remote server, the run is successful, and in the breach the Runner accesses Project Atlas while Daniela Jorge Inácio is still installed and rezzed in the same root. The Runner uses no mid-access ability."
+        },
+        {
+          "label": "steal",
+          "do": "The Runner tries to steal Project Atlas, paying any additional cost to do so. The access of Project Atlas then ends (CR 7.2.4)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "steal",
+          "observe": "legal(steal)",
+          "equals": true,
+          "why": "Daniela's active second ability adds 'add 2 cards from the grip at random to the bottom of the stack' as an additional cost to steal an agenda from this server's root. The Runner has exactly 2 cards in the grip, so the full cost can be paid (CR 1.16.1, 1.16.10) and the Runner may choose to pay it and steal (CR 1.16.10a, 7.1.6a)."
+        },
+        {
+          "at": "steal",
+          "observe": "zone(Project Atlas)",
+          "equals": "runner-score",
+          "why": "The additional cost is paid, then the steal is carried out (CR 1.16.10c). CR 8.2.10: 'To steal an agenda is to move it from its current zone to the Runner's score area.'"
+        },
+        {
+          "at": "steal",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "Paying Daniela's additional cost moves 2 cards from the grip to the bottom of the stack: 2 - 2 = 0."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.score",
+          "equals": 2,
+          "why": "Project Atlas is worth 2 agenda points and is the only agenda in the Runner's score area (CR 1.17.1)."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-daniela-trash-one-card",
+      "example": "1.16.10b-daniela-trash-one-card",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "7.1.5",
+        "7.2.2",
+        "7.2.4",
+        "1.8.3a",
+        "9.1.7"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio"
+      ],
+      "position": "A remote server with no ice. Its root holds only Daniela Jorge Inácio (rezzed, trash cost 2). The Corp has no other installed cards. The Runner has nothing installed, exactly 1 card in the grip, 10 credits, 0 tags and plenty of cards in the stack.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs the remote server, the run is successful, and in the breach the Runner accesses Daniela Jorge Inácio."
+        },
+        {
+          "label": "trash",
+          "do": "The Runner tries to use the basic trash ability on Daniela Jorge Inácio, paying her trash cost. The access then ends (CR 7.2.4)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "legal(trash)",
+          "equals": false,
+          "why": "Daniela is rezzed and so active (CR 1.8.3a, 9.1.7). Her first ability: 'As an additional cost to trash this upgrade, the Runner must add 2 cards from the grip at random to the bottom of the stack.' The basic trash ability's cost is her trash cost (CR 7.1.5), and CR 1.16.10 says 'A player must pay all additional costs along with any regular costs in order to initiate an effect.' With 1 card in the grip the Runner cannot pay 2 cards, so CR 1.16.1 ('they cannot use the effect associated with that cost') and CR 1.16.10b ('the corresponding effects cannot occur') forbid the trash, even though the Runner has the 2 credits."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Daniela Jorge Inácio)",
+          "equals": "root:remote",
+          "why": "The basic trash ability cannot be used, so Daniela is not trashed and stays installed in the root when the access completes (CR 7.2.4)."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "CR 1.16.10b: 'A player cannot pay the original cost or any of the additional costs individually. If they cannot pay for all of the costs at once, then they do not pay any of the costs'. The 1 card stays in the grip."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "CR 1.16.10b: none of the costs is paid, so the 2-credit trash cost is not spent: 10 credits remain."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10-daniela-trash-two-cards",
+      "example": "1.16.10-daniela-trash-two-cards",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "7.1.5",
+        "7.2.2",
+        "7.1.7",
+        "8.2.12",
+        "1.19.1",
+        "1.8.3a",
+        "9.1.7"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio"
+      ],
+      "position": "A remote server with no ice. Its root holds only Daniela Jorge Inácio (rezzed, trash cost 2). The Corp has no other installed cards. The Runner has nothing installed, exactly 2 cards in the grip, 10 credits, 0 tags and plenty of cards in the stack.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs the remote server, the run is successful, and in the breach the Runner accesses Daniela Jorge Inácio."
+        },
+        {
+          "label": "trash",
+          "do": "The Runner tries to use the basic trash ability on Daniela Jorge Inácio, paying her trash cost and any additional cost. The access then ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "legal(trash)",
+          "equals": true,
+          "why": "The cost to trash Daniela is her trash cost of 2 credits (CR 7.1.5) plus her additional cost, 'add 2 cards from the grip at random to the bottom of the stack', paid together (CR 1.16.10b). The Runner has 10 credits and exactly 2 cards in the grip, so the full cost can be paid (CR 1.16.1)."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Daniela Jorge Inácio)",
+          "equals": "archives",
+          "why": "CR 7.1.5: 'Pay the trash cost of the accessed card: Trash it.' CR 8.2.12: 'To trash a card is to move it from its current zone to its owner's discard pile', which for a Corp card is Archives."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "Daniela's additional cost moves 2 cards from the grip to the bottom of the stack: 2 - 2 = 0."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.credits",
+          "equals": 8,
+          "why": "The Runner pays Daniela's trash cost of 2 credits (CR 7.1.5): 10 - 2 = 8."
+        }
+      ]
+    },
+    {
+      "id": "9.1.7-daniela-unrezzed-trash-no-cards",
+      "example": "9.1.7-daniela-unrezzed-trash-no-cards",
+      "confidence": "derived",
+      "rules": [
+        "1.8.3a",
+        "1.8.3c",
+        "1.8.4",
+        "1.8.4a",
+        "1.8.6",
+        "9.1.7",
+        "9.1.8",
+        "9.1.8b",
+        "9.1.8d",
+        "9.1.8e",
+        "9.3.3a",
+        "9.3.3h",
+        "7.1.2",
+        "7.1.5",
+        "7.2.2",
+        "8.2.12",
+        "1.16.1",
+        "1.16.10"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio"
+      ],
+      "position": "A remote server with no ice. Its root holds only Daniela Jorge Inácio, installed but not rezzed (trash cost 2). The Corp does not rez her during the run and has no other installed cards. The Runner has nothing installed, 0 cards in the grip, 10 credits, 0 tags and plenty of cards in the stack.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs the remote server, the run is successful, and in the breach the Runner accesses the unrezzed Daniela Jorge Inácio."
+        },
+        {
+          "label": "trash",
+          "do": "The Runner tries to use the basic trash ability on Daniela Jorge Inácio, paying her trash cost. The access then ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "legal(trash)",
+          "equals": true,
+          "why": "An unrezzed installed Corp card is inactive (CR 1.8.3a: only 'Corp cards that are installed and rezzed' are active; CR 1.8.3c: 'installed unrezzed, and thus inactive'). CR 9.1.7: 'By default, a card's abilities are active if and only if that card is active.' No exception in CR 9.1.8 covers Daniela's first ability: 9.1.8d names the cost 'to install, rez, or play their source card' and 9.1.8e 'an additional cost to steal their source card', and neither names a cost to trash; CR 9.3.3a likewise lists only play, install, rez and steal, and CR 9.3.3h says other text is not a restriction. The ability is not tied to one zone either (CR 9.1.8b). Being accessed lets the Runner look at her (CR 7.1.2) and does not rez her. So there is no additional cost: the whole cost is her trash cost of 2 credits (CR 7.1.5), which the Runner with 10 credits can pay with 0 cards in the grip. Rejected reading: that an additional cost to trash its own source applies while the source is unrezzed, by analogy with 9.1.8d and 9.1.8e; the CR lists those exceptions by name and trash is not among them."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Daniela Jorge Inácio)",
+          "equals": "archives",
+          "why": "CR 7.1.5: 'Pay the trash cost of the accessed card: Trash it.' CR 8.2.12: a trashed card moves to its owner's discard pile, Archives."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "The grip was empty and no card is added to or taken from it: the inactive ability (CR 9.1.7) asks for nothing."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.credits",
+          "equals": 8,
+          "why": "The Runner pays the trash cost of 2 credits (CR 7.1.5): 10 - 2 = 8."
+        }
+      ]
+    },
+    {
+      "id": "9.1.7-daniela-unrezzed-steal-no-cards",
+      "example": "9.1.7-daniela-unrezzed-steal-no-cards",
+      "confidence": "derived",
+      "rules": [
+        "1.8.3a",
+        "1.8.3c",
+        "1.8.4",
+        "1.8.4a",
+        "1.8.6",
+        "9.1.7",
+        "9.1.8",
+        "9.1.8e",
+        "9.1.8i",
+        "9.3.6e",
+        "9.12.5a",
+        "7.1.6",
+        "7.2.3",
+        "1.17.1",
+        "1.17.3d",
+        "8.2.10"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio",
+        "Project Atlas"
+      ],
+      "position": "A remote server with no ice. Its root holds Daniela Jorge Inácio, installed but not rezzed, and Project Atlas (installed, 0 advancement counters). The Corp does not rez Daniela during the run and has no other installed cards. The Runner has nothing installed, 0 cards in the grip, 10 credits, 0 tags, an empty score area and plenty of cards in the stack.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs the remote server, the run is successful, and in the breach the Runner accesses Project Atlas first, while Daniela Jorge Inácio is still installed and unrezzed in the same root. The Runner uses no mid-access ability."
+        },
+        {
+          "label": "steal",
+          "do": "The Runner tries to steal Project Atlas. The access of Project Atlas then ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "steal",
+          "observe": "legal(steal)",
+          "equals": true,
+          "why": "Unrezzed Daniela is inactive (CR 1.8.3a, 1.8.3c), so her abilities are inactive (CR 9.1.7). The 'Persistent' flag does not change that here: CR 9.12.5a makes a persistent ability persist only 'When the Runner trashes a rezzed card they are accessing', and CR 9.1.8e covers only 'an additional cost to steal their source card', while Daniela's cost is on stealing another card, an agenda in her server. With no additional cost, CR 7.1.6 and 7.2.3 apply: 'If the accessed card is an agenda, the Runner must steal it.' An empty grip does not stop the steal. Rejected reading: that the persistent flag or 9.1.8e keeps an unrezzed upgrade's additional cost to steal in force."
+        },
+        {
+          "at": "steal",
+          "observe": "zone(Project Atlas)",
+          "equals": "runner-score",
+          "why": "CR 7.2.3: the Runner must steal the accessed agenda (CR 1.17.3d: the Runner cannot decline when there is no additional cost). CR 8.2.10: stealing moves it to the Runner's score area."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "The grip was empty and nothing is paid from it: Daniela's inactive ability (CR 9.1.7) adds no cost."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.score",
+          "equals": 2,
+          "why": "Project Atlas is worth 2 agenda points and is the only agenda in the Runner's score area (CR 1.17.1)."
+        }
+      ]
+    },
+    {
+      "id": "1.16.1c-azef-cost-trashes-other-server-sansan",
+      "example": "1.16.1c-azef-cost-trashes-other-server-sansan",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.1c",
+        "1.16.10",
+        "1.16.10b",
+        "1.16.10c",
+        "1.17.1",
+        "1.17.3",
+        "1.17.3a",
+        "1.17.3c",
+        "1.19.1",
+        "3.2.2a",
+        "3.2.2b",
+        "4.4.6b",
+        "8.1.1",
+        "8.2.9",
+        "8.2.12",
+        "9.2.7d"
+      ],
+      "cards": [
+        "Azef Protocol",
+        "SanSan City Grid"
+      ],
+      "position": "Standard two-player game. The Corp's turn, action phase, in a paid ability window in which the Corp may score agendas (CR 9.2.7d); no run. Remote server 1: its root holds only a rezzed SanSan City Grid, no ice. Remote server 2: its root holds only an installed, unrezzed Azef Protocol (printed advancement requirement 3, 2 agenda points) with exactly 3 advancement counters, no ice. The Corp has no other installed cards, so SanSan City Grid is the only installed Corp card other than Azef Protocol. The Corp has 30 credits. HQ, R&D and the Runner's cards do not matter.",
+      "steps": [
+        {
+          "label": "score",
+          "do": "The Corp scores Azef Protocol, paying its additional cost with the only card that can pay it: it trashes SanSan City Grid from the root of remote server 1."
+        }
+      ],
+      "expect": [
+        {
+          "at": "score",
+          "observe": "legal(score)",
+          "equals": true,
+          "why": "CR 1.17.3a: 'The Corp can only score an agenda that has advancement counters on it greater than or equal to its advancement requirement.' SanSan City Grid prints 'Each agenda in the root of this server gets −1 advancement requirement', and Azef Protocol is in the root of a different server, so its requirement is the printed 3 and its 3 counters meet it. Azef Protocol prints 'As an additional cost to score this agenda, trash 1 of your other installed cards', and SanSan City Grid is one of the Corp's other installed cards, so the full cost can be paid (CR 1.16.1, 1.16.10). CR 1.16.1c forbids paying a cost only 'in a way that would result in any restriction no longer being met': its example bars trashing SanSan City Grid when the grid is in Azef Protocol's own server with 2 counters, 'because paying the cost this way would return Azef Protocol's advancement requirement to 3'. Here the requirement is 3 with or without the grid and the agenda has 3 counters, so the restriction is still met after the grid is trashed and the payment is allowed."
+        },
+        {
+          "at": "score",
+          "observe": "zone(SanSan City Grid)",
+          "equals": "archives",
+          "why": "Azef Protocol: 'trash 1 of your other installed cards'. SanSan City Grid is the Corp's only other installed card, so it is the card trashed, and CR 1.16.10 says 'A player must pay all additional costs ... in order to initiate an effect'. CR 1.19.1 and 8.2.12: to trash a card is to move it to its owner's discard pile, which for the Corp is Archives."
+        },
+        {
+          "at": "score",
+          "observe": "installed(SanSan City Grid)",
+          "equals": false,
+          "why": "CR 8.2.12: trashing moves the card from its current zone to its owner's discard pile, so it has left the root of remote server 1 and is no longer installed."
+        },
+        {
+          "at": "score",
+          "observe": "faceup(SanSan City Grid)",
+          "equals": true,
+          "why": "CR 4.4.6b: 'If a Corp card is visible to the Runner when it is trashed or discarded, it is put in Archives faceup.' The grid was rezzed, which is installed and faceup (CR 8.1.1), so the Runner could see it when it was trashed."
+        },
+        {
+          "at": "score",
+          "observe": "zone(Azef Protocol)",
+          "equals": "corp-score",
+          "why": "CR 8.2.9: 'To score an agenda is to move it from its current zone to the Corp's score area.' The cost was paid legally (CR 1.16.1c is met, see legal(score)), and after the checkpoint that follows the payment (CR 1.16.10c) Azef Protocol is still installed with 3 counters against a requirement of 3, so the scoring is carried out. The Azef Protocol ruling of 2022-11-20 and the CR 1.16.10c example both describe the agenda being added to the score area after the cost's checkpoint."
+        },
+        {
+          "at": "score",
+          "observe": "corp.score",
+          "equals": 2,
+          "why": "CR 1.17.1: 'The sum of all agenda points on agendas in a player's score area is that player's score.' Azef Protocol is worth 2 agenda points (CR 3.2.2b) and is the only agenda the position puts in the Corp's score area."
+        },
+        {
+          "at": "score",
+          "observe": "corp.credits",
+          "equals": 30,
+          "why": "The only cost to score is Azef Protocol's 'trash 1 of your other installed cards'; no credits are part of it, and CR 1.17.3c says scoring 'does not cost {click} and is not an action'. Azef Protocol's 'When you score this agenda, do 2 meat damage' and SanSan City Grid's text move no credits. 30 − 0 = 30."
+        }
+      ]
+    }
+  ]
+}

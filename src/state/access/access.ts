@@ -10,7 +10,10 @@ import {
   applyRunAccessRestrictions,
   otherAccessCapReached,
 } from "./accessFilter.js";
-import { abilitiesSuppressed } from "../continuous/abilities.js";
+import {
+  abilitiesSuppressed,
+  installedAbilitiesActive,
+} from "../continuous/abilities.js";
 import type { Effect } from "../../effects/ir/effect.js";
 import type { GameState } from "../types/game.js";
 import type { RunState } from "../types/run.js";
@@ -276,12 +279,9 @@ function staticBreachAccessBonuses(
   const inRoot = cardsInRoot(state, serverId);
   const sources = [...state.runner.installed, ...inRoot];
   for (const rid of sources) {
-    if (abilitiesSuppressed(state, rid)) continue;
+    // A Corp upgrade in the root counts only while rezzed (CR 9.1.7).
+    if (!installedAbilitiesActive(state, rid)) continue;
     const card = state.cards[rid];
-    // Corp root upgrades must be rezzed (or persistent) to contribute.
-    if (inRoot.includes(rid) && !card?.rezzed && !card?.persistent) {
-      continue;
-    }
     const n =
       serverId === "hq"
         ? (card?.bonusAccessOnHqBreach ?? 0)

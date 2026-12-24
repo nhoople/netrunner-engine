@@ -1,7 +1,10 @@
 /**
  * Action-phase end conditionals. Notes queues for 10.3.1a (phase 3).
  */
-import { abilitiesSuppressed } from "../continuous/abilities.js";
+import {
+  abilitiesSuppressed,
+  installedAbilitiesActive,
+} from "../continuous/abilities.js";
 import type { GameState } from "../types/game.js";
 import type { StoredConditionalEffectKey } from "../types/pendingAbilities.js";
 
@@ -65,10 +68,9 @@ export function noteCorpActionPhaseEnd(state: GameState): void {
   }
   for (const server of Object.values(state.servers)) {
     for (const id of server.root) {
-      if (abilitiesSuppressed(state, id)) continue;
       const card = state.cards[id];
       if (!card?.onCorpActionPhaseEnd) continue;
-      if (!card.rezzed && !card.persistent) continue;
+      if (!installedAbilitiesActive(state, id)) continue;
       pushCorp(state, {
         cardId: id,
         abilityKey: "on-corp-action-phase-end",

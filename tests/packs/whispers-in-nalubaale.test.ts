@@ -2,6 +2,7 @@
  * whispers-in-nalubaale play tests.
  */
 import { describe, expect, it, beforeAll } from "vitest";
+import { hasAbilityFlag } from "../../src/effects/abilityRecord.js";
 import {
   assertCardsPinnedTag,
   assertPinnedTag,
@@ -83,7 +84,11 @@ describe("whispers-in-nalubaale", () => {
             (d) => d.kind === "per_advancement",
           ),
         ).toBe(true);
-        expect(getCardDef("overseer-matrix").persistent).toBe(true);
+        expect(
+          getCardDef("overseer-matrix").abilities?.some((a) =>
+            hasAbilityFlag(a.flag, "persistent"),
+          ),
+        ).toBe(true);
         expect(
           getCardDef("overseer-matrix")
             .mayPayCreditsToTagWhenRunnerTrashesFromThisServerOrRoot?.credits,

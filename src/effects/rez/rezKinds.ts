@@ -15,7 +15,10 @@ import { type Primitive } from "../ir/primitive.js";
 import { fx } from "../ir/fx.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
-import { syncEtrPerPowerCounterSubs } from "../../state/counters/powerCounters.js";
+import {
+  countHarmonicIceRezzedTogether,
+  syncEtrPerPowerCounterSubs,
+} from "../../state/counters/powerCounters.js";
 import { CR } from "../../timing/labels.js";
 import { moveIce } from "../../state/uninstallAndPosition/rearrange.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
@@ -49,7 +52,16 @@ import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 type PrimResult =
   { ok: true } | { ok: false; error: string; cites: RuleCite[] };
 
-function applyShootTheMoonPick(ctx: EffectCtx): PrimResult {
+/** The ice an ability last rezzed counts the others it rezzed (CR 9.12.2a). */
+function noteRezzedTogether(
+  state: EffectCtx["state"],
+  rezzed: readonly string[],
+): void {
+  const last = rezzed.at(-1);
+  if (last) countHarmonicIceRezzedTogether(state, last, rezzed.slice(0, -1));
+}
+
+function applyShootTheMoonPick(ctx: EffectCtx, rezzed: string[]): PrimResult {
   const { state, sourceId } = ctx;
   const unrezzed = rezzableInstalled(
     state,
@@ -68,7 +80,7 @@ function applyShootTheMoonPick(ctx: EffectCtx): PrimResult {
       ...unrezzed.map((id) => ({
         id: `stm-rez:${id}`,
         label: `Rez ${state.cards[id]!.title} (ignoring costs) [${remaining} left]`,
-        effect: fx.do({ kind: "rez_pick", cardId: id }),
+        effect: fx.do({ kind: "rez_pick", cardId: id, rezzed }),
       })),
       {
         id: "stm-done",
@@ -785,6 +797,8 @@ export function applyRezKinds(
     }
 
     case "rez_up_to_ice_protecting_attacked_ignore_costs": {
+      const rezzed = action.rezzed ?? [];
+      noteRezzedTogether(state, rezzed);
       if (!state.run) {
         log(state, `Rez protecting ice — no run.`);
         return { ok: true };
@@ -820,6 +834,7 @@ export function applyRezKinds(
                 kind: "rez_one_protecting_attacked_ignore_costs" as const,
                 cardId: id,
                 remaining: maxIce - 1,
+                rezzed,
               },
             },
           })),
@@ -841,6 +856,7 @@ export function applyRezKinds(
           fx.do({
             kind: "rez_up_to_ice_protecting_attacked_ignore_costs",
             maxIce: remaining,
+            rezzed: [...action.rezzed, action.cardId],
           }),
         ),
       );
@@ -1051,7 +1067,7 @@ export function applyRezKinds(
         return { ok: true };
       }
       state.turn.shootTheMoonRemaining = Math.min(tags, unrezzed.length);
-      return applyShootTheMoonPick(ctx);
+      return applyShootTheMoonPick(ctx, []);
     }
     case "rez_pick": {
       // Shoot the Moon: rez the chosen ice ignoring all costs (CR 1.16.5c),
@@ -1061,14 +1077,18 @@ export function applyRezKinds(
           ctx,
           fx.seq(
             rezEffect(action.cardId, { costMode: "ignore_all" }),
-            fx.do({ kind: "rez_pick" }),
+            fx.do({
+              kind: "rez_pick",
+              rezzed: [...action.rezzed, action.cardId],
+            }),
           ),
         );
       }
+      noteRezzedTogether(state, action.rezzed);
       state.turn.shootTheMoonRemaining =
         (state.turn.shootTheMoonRemaining ?? 1) - 1;
       if ((state.turn.shootTheMoonRemaining ?? 0) > 0) {
-        return applyShootTheMoonPick(ctx);
+        return applyShootTheMoonPick(ctx, action.rezzed);
       }
       state.turn.shootTheMoonRemaining = undefined;
       return { ok: true };

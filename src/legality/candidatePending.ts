@@ -20,7 +20,10 @@ import {
   corpPsiSpendable,
   runnerPsiSpendable,
 } from "../state/turnAndActions/psi.js";
-import { abilitiesSuppressed } from "../state/continuous/abilities.js";
+import {
+  abilitiesSuppressed,
+  installedAbilitiesActive,
+} from "../state/continuous/abilities.js";
 import { accessHiddenFromASeat } from "../state/visibility/seatVisibility.js";
 import { conditionalInterruptRequiresActiveAtOpen } from "../state/keywordsAndCredits/tags.js";
 import { stealAdditionalCreditsFromActiveLockdowns } from "../state/continuous/lockdowns.js";
@@ -504,7 +507,7 @@ export function stealDecision(
       for (const sid of root) {
         const up = state.cards[sid];
         if (!up?.cannotStealUnlessCopyInRunnerScore) continue;
-        if (!up.rezzed && !up.persistent) continue;
+        if (!installedAbilitiesActive(state, sid)) continue;
         const hasCopy = state.runner.scoreArea.some(
           (rid) => state.cards[rid]?.title === card.title,
         );
@@ -539,11 +542,9 @@ export function stealDecision(
       if (attacked) {
         const root = state.servers[attacked]?.root ?? [];
         for (const sid of root) {
-          if (abilitiesSuppressed(state, sid)) continue;
-          const c = state.cards[sid];
-          if (!c) continue;
-          if (!c.rezzed && !c.persistent) continue;
-          stealCredits += c.stealAdditionalCreditsFromProtectingServer ?? 0;
+          if (!installedAbilitiesActive(state, sid)) continue;
+          stealCredits +=
+            state.cards[sid]!.stealAdditionalCreditsFromProtectingServer ?? 0;
         }
       }
       stealCredits += stealAdditionalCreditsFromActiveLockdowns(state, id);
@@ -555,6 +556,7 @@ export function stealDecision(
       const hasAdditionalCost =
         stealClicks > 0 ||
         stealCredits > 0 ||
+        // Stryker disable next-line StringLiteral: equivalent: no server has the placeholder's id
         stealAdditionalCosts(state, attacked ?? "", id).length > 0;
       if (
         !damagePrevented &&

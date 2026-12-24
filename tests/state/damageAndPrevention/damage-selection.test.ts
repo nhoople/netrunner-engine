@@ -9,12 +9,19 @@ import {
   CR,
   crDataPresent,
   dealDamage,
+  evalEffect,
   instantiateCard,
   pickRandomSubset,
   seedRng,
   setRng,
 } from "../../../src/index.js";
+import {
+  coversKind,
+  expectStateDelta,
+  snapshot,
+} from "../../effects/kind-coverage.js";
 import { eventsOf } from "../../helpers/events.js";
+import { newGame } from "../../helpers/game.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -83,5 +90,31 @@ describe("CR G1 — random simultaneous damage trash (10.4.2a / 10.4.3)", () => 
     expect(r).toBe("flatline");
     expect(s.winner).toBe("corp");
     expect(s.runner.hand).toHaveLength(0);
+  });
+});
+
+describe("Chronos Protocol's options carry the pick as their effect (CR 10.4.2a)", () => {
+  it("the effect of an option trashes the card it names, and no other", () => {
+    const s = newGame({
+      corpIdentity: "chronos-protocol-selective-mind-mapping",
+      grip: ["easy-mark", "easy-mark", "easy-mark"],
+    });
+    const identity = s.corp.identityId;
+    dealDamage(s, "net", 1, identity);
+    const option = s.pendingChoice!.options.find(
+      (o) => o.id === "chronos:easy-mark-2",
+    )!;
+    s.pendingChoice = null;
+    coversKind("trash_chronos_pick");
+    const before = snapshot(s);
+    expect(
+      evalEffect({ state: s, sourceId: identity }, option.effect!),
+    ).toMatchObject({ ok: true });
+    expectStateDelta(before, s, {
+      "runner.discardPile": { from: [], to: ["easy-mark-2"] },
+    });
+    expect(s.runner.hand).toEqual(
+      before.runner.hand.filter((id) => id !== "easy-mark-2"),
+    );
   });
 });

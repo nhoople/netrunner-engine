@@ -509,9 +509,13 @@ function collectSubtypeLayerSteps(state: GameState): SubtypeLayerStep[] {
       }
       // Wendigo-class: the ice's own static swap at an odd advancement
       // count. It comes from the ice's ability, so a blank of the ice drops
-      // it (CR 9.12.1d).
+      // it (CR 9.12.1d), and unrezzed ice has no active ability (CR 9.1.7).
       const morph = ice.morphOddAdvancementSubtypeSwap;
-      if (morph && (ice.advancementCounters ?? 0) % 2 === 1) {
+      if (
+        morph &&
+        isCardActive(state, iceId) &&
+        (ice.advancementCounters ?? 0) % 2 === 1
+      ) {
         steps.push({
           layer: "subtype",
           id: `morph:${iceId}`,
@@ -544,6 +548,7 @@ function orderSubtypeLayer(
   return orderByDependency(
     collectSubtypeLayerSteps(state),
     (a, b) => subtypeStepDependsOn(state, a, b),
+    // Stryker disable next-line ArrayDeclaration: equivalent: no card has the placeholder's id, so nothing more counts as blanked
     (e) => (e.layer === "blank" ? e.targetIds : []),
   );
 }
@@ -583,14 +588,12 @@ export function resolveIceSubtypeMap(state: GameState): Map<string, string[]> {
     for (const subtype of step.lose) loseSubtype(counts, subtype);
     for (const subtype of step.gain) gainSubtype(counts, subtype);
     if (!step.copyOtherRezzedIce) continue;
-    if (!state.cards[step.targetIceId]?.rezzed) continue;
     for (const server of Object.values(state.servers)) {
       for (const otherId of server.ice) {
+        // Stryker disable next-line ConditionalExpression: equivalent: it would only count Mother Goddess's own subtypes twice, and nothing removes one from it
         if (otherId === step.targetIceId) continue;
-        if (!state.cards[otherId]?.rezzed) continue;
-        const otherCounts = byIce.get(otherId);
-        if (!otherCounts) continue;
-        for (const subtype of otherCounts.keys()) {
+        if (!state.cards[otherId]!.rezzed) continue;
+        for (const subtype of ensure(otherId).keys()) {
           gainSubtype(counts, subtype);
         }
       }
@@ -615,6 +618,8 @@ export function unsettledSubtypeLoops(state: GameState): string[][] {
   );
 }
 
+// Stryker disable ArrayDeclaration: equivalent: every printed ice has a subtype and nothing removes the list, so the empty fallback of resolveIceSubtypes is never read
+
 /** Effective subtypes for one ice via the continuous subtype layer. */
 export function resolveIceSubtypes(state: GameState, iceId: string): string[] {
   const ice = state.cards[iceId];
@@ -624,3 +629,4 @@ export function resolveIceSubtypes(state: GameState, iceId: string): string[] {
   }
   return resolveIceSubtypeMap(state).get(iceId) ?? [...(ice.subtypes ?? [])];
 }
+// Stryker restore ArrayDeclaration

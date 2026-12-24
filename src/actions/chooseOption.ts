@@ -228,7 +228,7 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
       ]);
     }
     state.pendingChoice = null;
-    resolveChronosFirstNetPick(state, cardId === "random" ? null : cardId);
+    resolveChronosFirstNetPick(state, cardId);
     return ok(state);
   }
   if (optionId.startsWith("diwan:")) {

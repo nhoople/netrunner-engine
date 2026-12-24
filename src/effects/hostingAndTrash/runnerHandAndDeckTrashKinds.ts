@@ -1025,10 +1025,7 @@ export function applyRunnerHandAndDeckTrashKindsWhenSourceExists(
   switch (action.kind) {
     case "trash_chronos_pick": {
       // An empty id is the Corp selecting no card.
-      resolveChronosFirstNetPick(
-        state,
-        action.cardId === "" ? null : action.cardId,
-      );
+      resolveChronosFirstNetPick(state, action.cardId);
       return { ok: true };
     }
     default:

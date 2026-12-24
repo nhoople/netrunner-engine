@@ -12,7 +12,10 @@ import type {
 import type { CardInstance } from "../state/types/card.js";
 import type { GameState } from "../state/types/game.js";
 import type { ServerId } from "../state/types/servers.js";
-import { abilitiesSuppressed } from "../state/continuous/abilities.js";
+import {
+  abilitiesSuppressed,
+  installedAbilitiesActive,
+} from "../state/continuous/abilities.js";
 import { scoredAgendaBreakerPenaltyIfIceDerezzed } from "../state/continuous/breakerMods.js";
 import { scoredAgendaIceSubtypeStrengthBonus } from "../state/continuous/breakerMods.js";
 import { resolveIceSubtypes } from "../state/continuous/continuousEffects.js";
@@ -945,21 +948,16 @@ export function runnerTrashCostForCard(
   const host = hostServerForCard(state, cardId);
   if (host) {
     for (const id of host.root) {
-      if (abilitiesSuppressed(state, id)) continue;
-      const up = state.cards[id];
-      if (!up?.rezzed && !up?.persistent) continue;
-      const rootInc = up?.rootTrashCostIncreaseThisServer ?? 0;
+      if (!installedAbilitiesActive(state, id)) continue;
+      const rootInc = state.cards[id]!.rootTrashCostIncreaseThisServer ?? 0;
       if (rootInc > 0) cost += rootInc;
     }
   }
   if (card.type !== "asset") return cost;
   if (!host) return cost;
   for (const id of host.root) {
-    if (abilitiesSuppressed(state, id)) continue;
-    const up = state.cards[id];
-    if (!up?.serverRootAssetTrashCostBonus) continue;
-    if (!up.rezzed && !up.persistent) continue;
-    cost += up.serverRootAssetTrashCostBonus;
+    if (!installedAbilitiesActive(state, id)) continue;
+    cost += state.cards[id]!.serverRootAssetTrashCostBonus ?? 0;
   }
   return cost;
 }

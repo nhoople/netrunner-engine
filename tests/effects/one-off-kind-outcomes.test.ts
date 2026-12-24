@@ -8326,9 +8326,12 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "turntable", "tt-1", "runner:installed");
     put(s, "hostile-takeover", "stolen-1", "runner:score");
     put(s, "priority-requisition", "corp-1", "corp:score");
+    // In a score area, but no agenda: it may not take the stolen one's place
+    // in the Runner's (CR 8.8.2).
+    put(s, "pad-campaign", "corp-2", "corp:score");
     setZone(s, "runner:installed", ["tt-1"]);
     setZone(s, "runner:score", ["stolen-1"]);
-    setZone(s, "corp:score", ["corp-1"]);
+    setZone(s, "corp:score", ["corp-1", "corp-2"]);
     s.turn.lastStolenAgendaId = "stolen-1";
     runKind(s, "tt-1", "swap_stolen_with_corp_scored");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
@@ -8340,7 +8343,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     });
     if (!after.ok) throw new Error(after.error);
     expect(after.state.runner.scoreArea).toEqual(["corp-1"]);
-    expect(after.state.corp.scoreArea).toEqual(["stolen-1"]);
+    expect(after.state.corp.scoreArea).toContain("stolen-1");
+    expect(after.state.corp.scoreArea).toContain("corp-2");
+    expect(after.state.corp.scoreArea).toHaveLength(2);
   });
 
   it("Toshiyuki Sakai: swaps with an HQ agenda/asset, keeping advancements", () => {

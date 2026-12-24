@@ -1385,7 +1385,7 @@ describe("Jinja City Grid to Manegarm Skunkworks rulings (CR 1.12.1, 5.6.1, 9.12
     expect(s.runner.credits).toBe(2);
   });
 
-  it.skip("Mahkota Langit Grid: control, unrezzed and still in the root, it does not raise PAD Campaign's trash cost (ruling 2; filed, area 10, CR 1.8.3a: PAD Campaign costs 6)", () => {
+  it("Mahkota Langit Grid: control, unrezzed and still in the root, it does not raise PAD Campaign's trash cost (ruling 2; CR 1.8.3a)", () => {
     expect(trashIt(gridAndPad(false), "pad-campaign-1").runner.credits).toBe(6);
   });
 

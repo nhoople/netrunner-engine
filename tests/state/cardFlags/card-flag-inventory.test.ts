@@ -68,7 +68,7 @@
  * `setVia`: "field" is a top-level JSON property; "declaration" is a static
  * ability `declaration: { field, value }` that `applyAbilityRecords` copies onto
  * the card; "flag" is a CR 9.3.6 ability flag the loader turns into a field
- * (`persistent`). A card "sets" an entry when the loaded `CardDef` has it
+ * of the same name (none now). A card "sets" an entry when the loaded `CardDef` has it
  * defined, so the loader's mapping is the one the engine sees.
  *
  * Reader kinds: from a read, the test climbs to the guarded region (the `then`

@@ -685,6 +685,16 @@ describe("e3 Feedback Implants", () => {
     expect(s.runner.installed).toContain("e3-feedback-implants-1");
   });
 
+  it("e3 Feedback Implants: the Runner may decline, and then pays nothing and leaves the other subroutines unbroken (printed text: 'you may pay')", () => {
+    let s = e3At("ansel-1-0");
+    const credits = s.runner.credits;
+    s = act(s, { type: "break_bioroid_subroutine", subIndex: 0 });
+    s = choose(s, "decline");
+    expect(s.pendingChoice).toBeFalsy();
+    expect(s.runner.credits).toBe(credits);
+    expect(s.run?.encounter?.broken).toEqual([true, false, false]);
+  });
+
   // The ruling is no longer on the card's NetrunnerDB page. The CR gives
   // the same answer: breaking 2 subroutines at once meets "whenever you
   // break a subroutine" twice, so 2 instances become pending (CR 9.6.4b),

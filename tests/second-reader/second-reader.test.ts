@@ -47,6 +47,7 @@ import { drivers as rulings4 } from "./rulings-sample-4.drivers.js";
 import { drivers as rulings5 } from "./rulings-sample-5.drivers.js";
 import { drivers as fxHostLeaks } from "./fx-host-leaks.drivers.js";
 import { drivers as fxChoiceLeaks } from "./fx-choice-leaks.drivers.js";
+import { drivers as fxFacedownUpgrades } from "./fx-facedown-upgrades.drivers.js";
 import { drivers as fxRevealLeaks } from "./fx-reveal-leaks.drivers.js";
 import { drivers as fxFilterLeaks } from "./fx-filter-leaks.drivers.js";
 import { drivers as fxHiddenSweep1a } from "./fx-hidden-sweep-1a.drivers.js";
@@ -91,6 +92,7 @@ const BATCHES: Array<{
   { name: "fx-host-leaks", drivers: fxHostLeaks },
   { name: "fx-choice-leaks", drivers: fxChoiceLeaks },
   { name: "fx-reveal-leaks", drivers: fxRevealLeaks },
+  { name: "fx-facedown-upgrades", drivers: fxFacedownUpgrades },
   { name: "fx-filter-leaks", drivers: fxFilterLeaks },
   { name: "fx-hidden-sweep-1a", drivers: fxHiddenSweep1a },
   { name: "fx-hidden-sweep-1b", drivers: fxHiddenSweep1b },

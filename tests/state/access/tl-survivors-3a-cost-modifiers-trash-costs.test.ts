@@ -152,7 +152,7 @@ describe("Mahkota Langit Grid: assets in the root of its server cost 2 more to t
     expectTrashCost(runAndAccess(s, PAD_2), PAD_2, 4);
   });
 
-  it.skip("unrezzed: PAD Campaign beside it, accessed before the Grid, costs 4 (filed, area 10, CR 9.4.1, 1.8.4a)", () => {
+  it("unrezzed: PAD Campaign beside it, accessed before the Grid, costs 4 (CR 9.4.1, 1.8.4a)", () => {
     expectTrashCost(runAndAccess(board(false), PAD), PAD, 4);
   });
 

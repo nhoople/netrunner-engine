@@ -40,11 +40,17 @@ export type RezPrimitive =
    */
   | { kind: "rez_move_innermost"; rezDiscount?: number }
   | { kind: "may_rez_event_derezzed_ice_ignore_costs" }
-  | { kind: "rez_up_to_ice_protecting_attacked_ignore_costs"; maxIce: number }
+  /** `rezzed`: the ice this ability has already rezzed, in order. */
+  | {
+      kind: "rez_up_to_ice_protecting_attacked_ignore_costs";
+      maxIce: number;
+      rezzed?: string[];
+    }
   | {
       kind: "rez_one_protecting_attacked_ignore_costs";
       cardId: string;
       remaining: number;
+      rezzed: string[];
     }
   /**
    * The Corp may rez 1 installed card paying `discount` less (Executive
@@ -63,8 +69,11 @@ export type RezPrimitive =
   | { kind: "rez_for_expose_interrupt"; cardId: string }
   | { kind: "corp_rez"; iceId: string }
   | { kind: "rez_ice_per_tag" }
-  /** Shoot the Moon: rez `cardId`, then offer the next; without it, the next. */
-  | { kind: "rez_pick"; cardId?: string }
+  /**
+   * Shoot the Moon: rez `cardId`, then offer the next; without it, the next.
+   * `rezzed`: the ice it has already rezzed, in order.
+   */
+  | { kind: "rez_pick"; cardId?: string; rezzed: string[] }
   | { kind: "may_corp_rez_ignoring_cost" }
   | { kind: "rez_emp_device_limit_ice_this_run" }
   | { kind: "may_rez_surat_discount"; discount?: number }

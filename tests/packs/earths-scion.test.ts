@@ -2,6 +2,7 @@
  * earths-scion play tests.
  */
 import { describe, expect, it, beforeAll } from "vitest";
+import { hasAbilityFlag } from "../../src/effects/abilityRecord.js";
 import {
   assertCardsPinnedTag,
   assertPinnedTag,
@@ -57,7 +58,11 @@ describe("earths-scion", () => {
             .bioroidWorkCrewRequireAfterOperationPaidWindow,
         ).toBe(true);
         expect(getCardDef("bamboo-dome").installServers).toEqual(["rd"]);
-        expect(getCardDef("ben-musashi").persistent).toBe(true);
+        expect(
+          getCardDef("ben-musashi").abilities?.some((a) =>
+            hasAbilityFlag(a.flag, "persistent"),
+          ),
+        ).toBe(true);
         expect(
           getCardDef("henry-phillips").gainCreditsOnBreakSubThisServerIfTagged,
         ).toBe(2);

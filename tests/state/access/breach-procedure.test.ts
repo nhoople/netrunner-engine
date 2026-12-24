@@ -515,11 +515,18 @@ describe("Neutralize All Threats (CR 7.1.5d, 1.16.10a, 9.12.3e)", () => {
   }
 
   it("reveals the card it applies to, to both players", () => {
-    const { s } = natAccess("daniela-jorge-inacio", false);
+    // The Runner can pay for PAD Campaign, so the trash is made at once: stop
+    // at the reveal, not at a choice.
+    let s = runnerTurn();
+    putCard(s, "neutralize-all-threats", "runner:installed");
+    const server = newRemote(s);
+    putCard(s, "pad-campaign", `server:${server}:root`);
+    s = must(s, { type: "basic_run", serverId: server });
+    s = walk(s, (x) => (x.reveals?.length ?? 0) > 0);
     expect(s.reveals?.at(-1)).toMatchObject({
       revealedBy: "runner",
       sourceTitle: "Neutralize All Threats",
-      cards: [{ title: "Daniela Jorge Inácio" }],
+      cards: [{ title: "PAD Campaign" }],
     });
   });
 

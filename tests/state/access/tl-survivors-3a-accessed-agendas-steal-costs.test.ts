@@ -237,8 +237,8 @@ describe("A facedown upgrade adds no cost to steal, so the Runner must steal (CR
     mustStealForNothing("strongbox");
   });
 
-  it.skip.each(["ben-musashi", "red-herrings"])(
-    "with %s unrezzed in its server, Hostile Takeover must be stolen, and the Runner pays nothing (filed, area 10, CR 9.1.7, 7.1.6)",
+  it.each(["ben-musashi", "red-herrings"])(
+    "with %s unrezzed in its server, Hostile Takeover must be stolen, and the Runner pays nothing (CR 9.1.7, 7.1.6)",
     mustStealForNothing,
   );
 });

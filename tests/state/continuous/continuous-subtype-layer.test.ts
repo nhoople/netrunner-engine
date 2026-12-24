@@ -13,6 +13,7 @@ import {
   instantiateCard,
 } from "../../../src/index.js";
 import { abilitiesSuppressed } from "../../../src/state/continuous/abilities.js";
+import { hostCard, putCard } from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -85,5 +86,35 @@ describe("continuous subtype layer (CR 9.12)", () => {
 
     expect(abilitiesSuppressed(s, "mg-1")).toBe(true);
     expect(effectiveIceSubtypes(s, "mg-1")).not.toContain("bioroid");
+  });
+
+  it("Mother Goddess gains nothing from unrezzed ice, and other ice gains nothing from rezzed ice", () => {
+    const s = createInitialState();
+    putCard(s, "mother-goddess", "server:hq:ice", { id: "mg-1" }).rezzed = true;
+    putCard(s, "ansel-1-0", "server:rd:ice", { id: "ansel-1" });
+    putCard(s, "ice-wall", "server:rd:ice", { id: "iw-1" }).rezzed = true;
+    hostCard(s, "egret", "iw-1", { installed: true });
+
+    expect(effectiveIceSubtypes(s, "mg-1").sort()).toEqual([
+      "barrier",
+      "code gate",
+      "mythic",
+      "sentry",
+    ]);
+    expect(effectiveIceSubtypes(s, "iw-1").sort()).toEqual([
+      "barrier",
+      "code gate",
+      "sentry",
+    ]);
+  });
+
+  it("ice in HQ has its printed subtypes", () => {
+    const s = createInitialState();
+    putCard(s, "ansel-1-0", "corp:hq", { id: "ansel-1" });
+    expect(effectiveIceSubtypes(s, "ansel-1").sort()).toEqual([
+      "bioroid",
+      "destroyer",
+      "sentry",
+    ]);
   });
 });

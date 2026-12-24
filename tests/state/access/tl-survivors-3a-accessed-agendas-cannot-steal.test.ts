@@ -265,7 +265,7 @@ describe("Old Hollywood Grid: the Runner cannot steal from its server an agenda 
     expect(runnerSeesRoot(s, server)).toEqual([[GRID, "Old Hollywood Grid"]]);
   });
 
-  it.skip("facedown in Project Beale's own server, the Grid does nothing: Project Beale must be stolen (filed, area 10, CR 9.1.7, 1.8.3c, 7.1.6)", () => {
+  it("facedown in Project Beale's own server, the Grid does nothing: Project Beale must be stolen (CR 9.1.7, 1.8.3c, 7.1.6)", () => {
     let s = newGame({ hq: ["project-beale", "old-hollywood-grid"] });
     s = corpInstall(s, BEALE, "new");
     const server = serverOf(s, BEALE);

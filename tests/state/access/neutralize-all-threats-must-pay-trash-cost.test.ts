@@ -35,6 +35,7 @@ import {
   corpInstall,
   endTurn,
   newGame,
+  rez,
   runnerInstall,
   serverOf,
   startRun,
@@ -87,9 +88,11 @@ function board(opts: {
   deal: Deal;
   rig: readonly string[];
   credits: number;
+  rezzed?: boolean;
 }): { s: GameState; remote: ServerId } {
   let s = newGame(opts.deal);
   s = corpInstall(s, opts.installed, "new");
+  if (opts.rezzed) s = rez(s, opts.installed);
   const remote = serverOf(s, opts.installed);
   s = toRunnerAction(endTurn(s));
   // Set directly once the rig is paid for: whether the Runner can pay the
@@ -210,6 +213,7 @@ describe("Neutralize All Threats reveals the card it applies to (CR 7.1.5d, 7.1.
 });
 
 describe("Neutralize All Threats and an additional cost to trash (CR 9.12.3e, 1.16.10a, 7.1.5d)", () => {
+  /** Daniela is rezzed: facedown, her additional cost is not active (CR 9.1.7). */
   function atDaniela(): { s: GameState; start: GameState } {
     const { s: start, remote } = board({
       installed: "daniela-jorge-inacio-1",
@@ -219,6 +223,7 @@ describe("Neutralize All Threats and an additional cost to trash (CR 9.12.3e, 1.
       },
       rig: [NAT, IMP],
       credits: 10,
+      rezzed: true,
     });
     return {
       s: accessIn(start, remote, "daniela-jorge-inacio-1"),

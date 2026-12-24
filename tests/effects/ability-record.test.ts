@@ -446,7 +446,7 @@ describe("CR 9.3 ability records", () => {
     expect(paid.startsRun.onSuccessfulRun.op).toBe("do");
   });
 
-  it("sets persistent from the ability flag", () => {
+  it("a persistent ability does not mark the whole card (CR 9.12.5a)", () => {
     const card: Record<string, unknown> = {
       abilities: [
         {
@@ -462,7 +462,7 @@ describe("CR 9.3 ability records", () => {
       ],
     };
     expect(applyAbilityRecords(card)).toBeNull();
-    expect(card.persistent).toBe(true);
+    expect(card).not.toHaveProperty("persistent");
     expect(card.stealAdditionalCreditsFromProtectingServer).toBe(5);
   });
 

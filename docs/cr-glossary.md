@@ -73,7 +73,7 @@ Action window ≠ PAW. Convenience aliases must be named `actionPaw`, not `actio
 
 ## Ability flags (CR 9.3.6)
 
-Printed on each ability as `flag` / `flagRule` (`AbilityFlag` on `AbilityRecord` and `PaidAbility`). Words: `access`, `interface`, `interrupt`, `persistent`, `once_per_turn`, and `{ threat: N }`. Paid checks read `flag` only; load folds legacy `oncePerTurn` / `requiresThreat` into `flag`. `CardInstance.persistent` is derived from the ability flag at load — not a card-declaration field. Trigger cost (**1.16.9**) is `PaidAbility.cost`.
+Printed on each ability as `flag` / `flagRule` (`AbilityFlag` on `AbilityRecord` and `PaidAbility`). Words: `access`, `interface`, `interrupt`, `persistent`, `once_per_turn`, and `{ threat: N }`. Paid checks read `flag` only; load folds legacy `oncePerTurn` / `requiresThreat` into `flag`. No card-wide field copies `persistent`: persistence begins when the Runner trashes the active card while accessing it (**9.12.5a**). Trigger cost (**1.16.9**) is `PaidAbility.cost`.
 
 ## Dividends (CR 10.13)
 

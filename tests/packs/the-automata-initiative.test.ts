@@ -1,5 +1,6 @@
 import { setZone } from "../helpers/setup.js";
 import { describe, expect, it, beforeAll } from "vitest";
+import { hasAbilityFlag } from "../../src/effects/abilityRecord.js";
 import {
   assertCardsPinnedTag,
   assertPinnedTag,
@@ -510,7 +511,9 @@ describe("the-automata-initiative", () => {
         const def = getCardDef("tucana");
         expect(def.unsupported).toEqual([]);
         expect(def.remoteOnly).toBe(true);
-        expect(def.persistent).toBe(true);
+        expect(
+          def.abilities?.some((a) => hasAbilityFlag(a.flag, "persistent")),
+        ).toBe(true);
         expect(validateEffectTree(def.onAgendaScoredOrStolen!)).toBeNull();
       });
       it("wires Starlit Knight Threat ETR + tags", () => {

@@ -42,7 +42,10 @@ import {
   PREDICATE_FIRST_CORP_CARD_INSTALL,
   PREDICATE_FIRST_CORP_ROOT_INSTALL,
 } from "../state/triggers/triggerPredicates.js";
-import { abilitiesSuppressed } from "../state/continuous/abilities.js";
+import {
+  abilitiesSuppressed,
+  installedAbilitiesActive,
+} from "../state/continuous/abilities.js";
 import { createPendingAbilityInstance } from "../state/triggers/pendingAbilities.js";
 import {
   FIRST_CORP_CARD_TRASH_ANY,
@@ -127,8 +130,7 @@ export function markFirstAgendaScoredOrStolen(
     for (const id of [...server.root, ...server.ice]) {
       const card = state.cards[id];
       if (!card?.onFirstAgendaScoredOrStolenThisTurn) continue;
-      if (!card.rezzed && !card.persistent) continue;
-      if (abilitiesSuppressed(state, id)) continue;
+      if (!installedAbilitiesActive(state, id)) continue;
       any = true;
       createPendingAbilityInstance(state, {
         abilityKey: "on-first-agenda-scored-or-stolen",

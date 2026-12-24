@@ -2,6 +2,7 @@
  * elevation play tests.
  */
 import { describe, expect, it, beforeAll } from "vitest";
+import { hasAbilityFlag } from "../../src/effects/abilityRecord.js";
 import {
   assertCardsPinnedTag,
   assertPinnedTag,
@@ -667,7 +668,9 @@ describe("elevation", () => {
         const c = getCardDef("mahkota-langit-grid");
         expect(c.recurringCreditsMax).toBe(2);
         expect(c.recurringSpendFor).toEqual(["rez_host_server"]);
-        expect(c.persistent).toBe(true);
+        expect(
+          c.abilities?.some((a) => hasAbilityFlag(a.flag, "persistent")),
+        ).toBe(true);
         expect(c.serverRootAssetTrashCostBonus).toBe(2);
       });
     });

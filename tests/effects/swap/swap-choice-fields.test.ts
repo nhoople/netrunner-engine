@@ -21,6 +21,7 @@ import { passIdle } from "../../../src/demo/passIdle.js";
 import type { GameState } from "../../../src/state/types/game.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
 import {
+  installCorpOnHost,
   newRemote,
   playToRunnerAction,
   putCard,
@@ -135,6 +136,94 @@ describe("ezaM's swap with another ice (CR 8.8.2, 10.2.2a)", () => {
     expect(labelOf(s, "swap-ice:iw-1")).toBe("Swap with Ice Wall");
     expect(s.pendingChoice?.optionCountHidden).toBe(true);
     expect(s.servers.hq.ice).toEqual(["ez-1"]);
+  });
+});
+
+describe("the Runner's swap of ice protecting the attacked server (CR 8.8.2, 10.2.2a)", () => {
+  it("offers ice on Awakening Center only for ice the Runner can see is a bioroid", () => {
+    const offered = (rezzed: boolean) => {
+      const s = createInitialState();
+      putCard(s, "awakening-center", "server:hq:root", { id: "ac-1" });
+      rez(s, "ac-1");
+      const hosted = installCorpOnHost(s, "eli-1-0", "ac-1");
+      rez(s, hosted.id);
+      putCard(s, "viktor-1-0", "server:rd:ice", { id: "vik-1" });
+      if (rezzed) rez(s, "vik-1");
+      putCard(s, "ice-wall", "server:archives:ice", { id: "iw-1" });
+      putCard(s, "enigma", "server:archives:ice", { id: "en-1" });
+      const r = evalEffect(
+        { state: s, sourceId: s.runner.identityId },
+        fx.do({
+          kind: "swap_protecting_attacked_ice_pick_other",
+          protectingIceId: "vik-1",
+        }),
+      );
+      expect(r.ok).toBe(true);
+      return (s.pendingChoice?.options ?? []).flatMap((o) =>
+        [hosted.id, "iw-1", "en-1"].filter((id) => o.id.endsWith(id)),
+      );
+    };
+    expect(offered(false).sort()).toEqual(["en-1", "iw-1"]);
+    expect(offered(true)).toHaveLength(3);
+  });
+
+  it("Inversificator offers a passed ice no swap with ice on Awakening Center unless the Runner can see the passed ice is a bioroid", () => {
+    const offered = (rezzed: boolean) => {
+      const s = createInitialState();
+      putCard(s, "awakening-center", "server:hq:root", { id: "ac-1" });
+      rez(s, "ac-1");
+      rez(s, installCorpOnHost(s, "eli-1-0", "ac-1", { id: "eli-1" }).id);
+      putCard(s, "viktor-1-0", "server:rd:ice", { id: "vik-1" });
+      if (rezzed) rez(s, "vik-1");
+      putCard(s, "ice-wall", "server:archives:ice", { id: "iw-1" });
+      const r = evalEffect(
+        { state: s, sourceId: s.runner.identityId },
+        fx.do({ kind: "may_swap_passed_ice", iceId: "vik-1" }),
+      );
+      expect(r.ok).toBe(true);
+      return optionIds(s).sort();
+    };
+    expect(offered(false)).toEqual(["decline", "swap:iw-1"]);
+    expect(offered(true)).toEqual(["decline", "swap:eli-1", "swap:iw-1"]);
+  });
+
+  /** Cordyceps's swap in a run on HQ, which only Viktor 1.0 protects. */
+  function cordycepsOnHq(others: (s: GameState) => void): GameState {
+    const s = runOn(createInitialState(), "hq", []);
+    putCard(s, "viktor-1-0", "server:hq:ice", { id: "vik-1" });
+    others(s);
+    const r = evalEffect(
+      { state: s, sourceId: s.runner.identityId },
+      fx.do({ kind: "may_swap_protecting_attacked_ice_with_other_installed" }),
+    );
+    expect(r.ok).toBe(true);
+    return s;
+  }
+
+  it("Cordyceps asks nothing when the ice protecting the server is the only installed ice", () => {
+    expect(cordycepsOnHq(() => {}).pendingChoice ?? null).toBeNull();
+  });
+
+  it("Cordyceps offers the protecting ice when another ice is installed", () => {
+    const s = cordycepsOnHq((t) => {
+      putCard(t, "ice-wall", "server:rd:ice", { id: "iw-1" });
+    });
+    expect(optionIds(s)).toEqual(["decline", "swap-protecting:vik-1"]);
+  });
+
+  it("Cordyceps asks nothing when the only other ice is on Awakening Center and the Runner cannot see the protecting ice is a bioroid", () => {
+    const withHosted = (rezzed: boolean) =>
+      cordycepsOnHq((t) => {
+        putCard(t, "awakening-center", "server:rd:root", { id: "ac-1" });
+        rez(t, "ac-1");
+        rez(t, installCorpOnHost(t, "eli-1-0", "ac-1").id);
+        if (rezzed) rez(t, "vik-1");
+      });
+    expect(withHosted(false).pendingChoice ?? null).toBeNull();
+    expect(optionIds(withHosted(true))).toEqual([
+      "decline",
+      "swap-protecting:vik-1",
+    ]);
   });
 });
 

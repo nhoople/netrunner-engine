@@ -6,7 +6,10 @@ import { nameCardInRun } from "../visibility/runCardNames.js";
 import { setReducedBreachTotal } from "../access/access.js";
 import { markFaceupWithoutRez } from "../rez/active.js";
 import type { RunState } from "../types/run.js";
-import { abilitiesSuppressed } from "../continuous/abilities.js";
+import {
+  abilitiesSuppressed,
+  installedAbilitiesActive,
+} from "../continuous/abilities.js";
 import { subtractRunnerCreditPool } from "../keywordsAndCredits/runnerCredits.js";
 import { noteTargetedMarketing } from "../continuous/currents.js";
 import { noteAzmariNamedTypeMatch } from "../install/programHardwareInstall.js";
@@ -235,16 +238,20 @@ export function daemonInstallDiscount(host: CardInstance | undefined): number {
   return host?.daemonHostInstallCreditDiscount ?? 0;
 }
 
-function ensureConditionalSubroutine(
+export function ensureConditionalSubroutine(
   state: GameState,
   ice: CardInstance,
 ): void {
   if (!ice.gainsEtrSubroutineWhileCurrentActive) return;
-  const current = Object.values(state.cards).some(
-    (card) =>
-      (card.zone === "corp:play-area" || card.zone === "runner:play-area") &&
-      (card.subtypes ?? []).includes("current"),
-  );
+  // An unrezzed News Hound's ability is not active (CR 9.1.7).
+  const current =
+    installedAbilitiesActive(state, ice.id) &&
+    Object.values(state.cards).some(
+      (card) =>
+        (card.zone === "corp:play-area" || card.zone === "runner:play-area") &&
+        // Stryker disable next-line ArrayDeclaration: equivalent: Stryker's placeholder is no subtype
+        (card.subtypes ?? []).includes("current"),
+    );
   const mark = `${ice.id}:conditional-etr`;
   const has = (ice.subroutines ?? []).some((sub) => sub.id === mark);
   if (current && !has) {
@@ -306,8 +313,7 @@ export function offerGpiJackOut(state: GameState, sourceId: string): void {
 }
 
 export function noteApproachIce(state: GameState, iceId: string): void {
-  const ice = state.cards[iceId];
-  if (ice) ensureConditionalSubroutine(state, ice);
+  ensureConditionalSubroutine(state, state.cards[iceId]);
   // One offer at a time: GPI Net Tap's follows Charlatan's once it is
   // answered (CR 9.6.4b).
   if (offerCharlatanBypass(state, iceId)) return;

@@ -35,13 +35,13 @@ export interface CardCostsAndRequirements {
    */
   stealAdditionalCost?: Effect;
   /**
-   * Additional cost Effect IR before trashing this installed/accessed card
-   * (Daniela Jorge Inácio).
+   * Additional cost Effect IR before trashing this card, while it is
+   * installed and rezzed (CR 9.1.7, Daniela Jorge Inácio).
    */
   trashAdditionalCost?: Effect;
   /**
-   * Additional cost when stealing an agenda from a server this card protects
-   * (persistent OK while unrezzed).
+   * Additional cost when stealing an agenda from a server this card protects,
+   * while this card is rezzed (CR 9.1.7, Ben Musashi).
    */
   stealAdditionalCostFromProtectingServer?: Effect;
   /**

@@ -1987,10 +1987,12 @@ describe("midnight-sun", () => {
     });
 
     describe("MS Echo powerCounterOnHarmonicIceRez", () => {
-      it("places power on Echo when any harmonic ice is rezzed", () => {
+      it("places power on a rezzed Echo when any harmonic ice is rezzed", () => {
         let s = createInitialState();
         s = structuredClone(s);
         const echo = instantiateCard("echo", "echo-1", "server:hq:ice");
+        // Its ability is active only while it is rezzed (CR 1.8.3a, 9.1.7).
+        echo.rezzed = true;
         echo.powerCounters = 0;
         s.cards["echo-1"] = echo;
         s.servers.hq.ice = ["echo-1"];

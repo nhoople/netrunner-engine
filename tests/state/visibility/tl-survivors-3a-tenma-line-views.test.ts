@@ -279,14 +279,14 @@ describe("Tenma Line: the Runner and a spectator see the same game whatever the 
     );
   });
 
-  // The Corp's option count is shown, and it follows which facedown ice are
-  // bioroid: the fix hides the count (`optionCountHidden`), as other choices do.
-  it.skip.each([
+  // How many options the Corp has follows which facedown ice are bioroid, so
+  // the count is hidden (`optionCountHidden`), as in other choices.
+  it.each([
     { what: "two facedown ice", picks: [A, B] },
     { what: "a facedown ice, then the rezzed Ice Wall", picks: [A, WALL] },
     { what: "the rezzed Ice Wall, then a facedown ice", picks: [WALL, B] },
   ])(
-    "same views at both picks and after the swap, however many swaps are legal: $what (filed, cut C, CR 10.2.2a, 10.2.2b)",
+    "same views at both picks and after the swap, however many swaps are legal: $what (CR 10.2.2a, 10.2.2b)",
     ({ picks }) => {
       const games = [NO_OTHER, A_BIOROID, BOTH_BIOROID, OTHER_HOSTED];
       const walks = games.map((g) => walk(g, picks));
@@ -300,7 +300,7 @@ describe("Tenma Line: the Runner and a spectator see the same game whatever the 
     },
   );
 
-  it.skip("same views when the hosted ice trades with another facedown bioroid (filed, cut C, CR 10.2.2a, 10.2.2b)", () => {
+  it("same views when the hosted ice trades with another facedown bioroid (CR 10.2.2a, 10.2.2b)", () => {
     const games = [A_BIOROID, BOTH_BIOROID, OTHER_HOSTED];
     const walks = games.map((g) => walk(g, [HOSTED, A]));
     expectSameViews(walks);
@@ -310,7 +310,7 @@ describe("Tenma Line: the Runner and a spectator see the same game whatever the 
     }
   });
 
-  it.skip("same views when the second pick has one legal ice or two (filed, cut C, CR 10.2.2a, 10.2.2b)", () => {
+  it("same views when the second pick has one legal ice or two (CR 10.2.2a, 10.2.2b)", () => {
     const games: Facedown[] = [
       { name: "one legal", hosted: "eli-1-0", a: "enigma" },
       { name: "two legal", hosted: "eli-1-0", a: "viktor-1-0" },

@@ -6,7 +6,10 @@
  */
 import { markNotRezzed } from "../state/rez/active.js";
 import { log } from "../state/setupAndEnd/createGame.js";
-import { abilitiesSuppressed } from "../state/continuous/abilities.js";
+import {
+  abilitiesSuppressed,
+  installedAbilitiesActive,
+} from "../state/continuous/abilities.js";
 import { evalEffect } from "../effects/eval.js";
 import { stealAdditionalCreditsFromActiveLockdowns } from "../state/continuous/lockdowns.js";
 import type { ApplyResult } from "../state/types/actions.js";
@@ -98,10 +101,9 @@ export function stealAdditionalCosts(
   const server = state.servers[serverId as ServerId];
   if (!server) return out;
   for (const id of server.root) {
-    if (abilitiesSuppressed(state, id)) continue;
     const c = state.cards[id];
     if (!c?.stealAdditionalCostFromProtectingServer) continue;
-    if (!c.rezzed && !c.persistent) continue;
+    if (!installedAbilitiesActive(state, id)) continue;
     out.push(c.stealAdditionalCostFromProtectingServer);
   }
   return out;
@@ -141,11 +143,8 @@ function stealAdditionalCreditsFromProtectingServerRoot(
   if (!server) return 0;
   let total = 0;
   for (const id of server.root) {
-    if (abilitiesSuppressed(state, id)) continue;
-    const c = state.cards[id];
-    if (!c) continue;
-    if (!c.rezzed && !c.persistent) continue;
-    total += c.stealAdditionalCreditsFromProtectingServer ?? 0;
+    if (!installedAbilitiesActive(state, id)) continue;
+    total += state.cards[id]!.stealAdditionalCreditsFromProtectingServer ?? 0;
   }
   return total;
 }
@@ -189,10 +188,12 @@ export function payStealAdditionalCosts(
   agendaId: string,
   serverId: string,
 ): ApplyResult {
+  // Not stopped by a cost that asks the Runner to choose cards (Degree Mill):
+  // the steal follows that choice, so the other costs are paid, or the steal
+  // refused, before it is made (CR 1.16.10b).
   for (const eff of stealAdditionalCosts(state, serverId, agendaId)) {
     const r = evalEffect({ state, sourceId: agendaId }, eff);
     if (!r.ok) return fail(r.error, r.cites);
-    if (state.pendingChoice) return ok(state);
   }
   return ok(state);
 }

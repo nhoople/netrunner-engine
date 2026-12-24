@@ -847,7 +847,7 @@ describe("Light the Fire! (CR 9.1.9, 9.1.9a, 9.1.9b, 9.12.1d, 1.13.13, 1.2.2)", 
     return s;
   }
 
-  it.skip("Light the Fire!: Luana Campos has lost her abilities when she is trashed, so the bad publicity hosted on her goes away instead of back to the Corp (ruling 7; filed, area 10, CR 9.1.9a, 1.13.13: the Corp takes it)", () => {
+  it("Light the Fire!: Luana Campos has lost her abilities when she is trashed, so the bad publicity hosted on her goes away instead of back to the Corp (ruling 7; CR 9.1.9a, 1.13.13)", () => {
     const { state, outcomes } = finish(use(luanaHosts(), FIRE));
     expect(outcomes).toEqual(["successful"]);
     expect(zone(state, LUANA)).toBe("corp:archives");

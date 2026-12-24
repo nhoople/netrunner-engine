@@ -802,6 +802,8 @@ describe("Lightning Laboratory (CR 1.15.2e, 1.2.4, 9.12.2a, 9.6.5b)", () => {
   function rezWith(s: GameState, ...ids: string[]): GameState {
     const { credits } = s.corp;
     s = pick(s, "lightning-spend");
+    // The Corp rezzes, so the Corp picks which ice.
+    expect(s.pendingChoice?.chooser).toBe("corp");
     for (const id of ids) s = pick(s, `rez-protecting:${id}`);
     if (s.pendingChoice) s = pick(s, "done-rez-protecting");
     expect(agendaCounters(s, LAB)).toBe(0);
@@ -862,7 +864,7 @@ describe("Lightning Laboratory (CR 1.15.2e, 1.2.4, 9.12.2a, 9.6.5b)", () => {
     expect(power(alone, "echo-1")).toBe(1);
   });
 
-  it.skip("Lightning Laboratory: control, Echo rezzed one after the other gives the first 2 power counters and the second 1 (ruling 2; filed, area 10, CR 9.1.7, 9.6.5b: an unrezzed Echo also gains a counter when another is rezzed)", () => {
+  it("Lightning Laboratory: control, Echo rezzed one after the other gives the first 2 power counters and the second 1 (ruling 2; CR 9.1.7, 9.6.5b)", () => {
     // The counter rezzes the inner one; the Corp pays for the outer one after.
     const { s: asked } = runOn(["echo", "echo"]);
     let s = rezWith(asked, "echo-1");

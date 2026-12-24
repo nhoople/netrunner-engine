@@ -258,7 +258,6 @@ export function instantiateCardWithEmptyFields(
     gainClickOnFirstRunEventThisTurn: def.gainClickOnFirstRunEventThisTurn,
     playRequiresOtherGripCardsGte: def.playRequiresOtherGripCardsGte,
     remoteOnly: def.remoteOnly,
-    persistent: def.persistent,
     serverRootAssetTrashCostBonus: def.serverRootAssetTrashCostBonus,
     corpCardTrashCostReduction: def.corpCardTrashCostReduction,
     rezOnlyDuringCorpTurn: def.rezOnlyDuringCorpTurn,

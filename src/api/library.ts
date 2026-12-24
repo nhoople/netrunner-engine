@@ -243,6 +243,25 @@ function chooserOption(
   return { ...option, label: `Choose ${names.join(" and ")}` };
 }
 
+/**
+ * Every string an option's effect holds, the card ids it acts on among them.
+ * The ice "rez up to N" has already rezzed (`rezzed`) are not what the option
+ * does, so they are left out of what names it.
+ */
+function namedByEffect(
+  option: PendingChoice["options"][number],
+): ReadonlySet<string> {
+  const { effect } = option;
+  const named = new Set<string>();
+  stringsIn(
+    effect.op === "do" && "rezzed" in effect.action
+      ? { ...effect.action, rezzed: undefined }
+      : effect,
+    named,
+  );
+  return named;
+}
+
 /** The cards an option names whose face `hidden` hides, and that `where` accepts. */
 function facelessNamed(
   state: GameState,
@@ -250,8 +269,7 @@ function facelessNamed(
   hidden: HiddenCards,
   where: (id: string) => boolean,
 ): string[] {
-  const named = new Set<string>();
-  stringsIn(option.effect, named);
+  const named = namedByEffect(option);
   return Object.keys(state.cards).filter(
     (id) =>
       hidden.face.has(id) &&
@@ -310,8 +328,7 @@ function publicPendingChoice(
     : // Stryker disable next-line ArrayDeclaration: no option label holds Stryker's placeholder text
       [];
   copy.options = copy.options.map((option, index) => {
-    const named = new Set<string>();
-    stringsIn(option.effect, named);
+    const named = namedByEffect(option);
     const secret =
       choice.hiddenFromOpponent === true ||
       [...named].some((value) => hiddenSet.has(value)) ||

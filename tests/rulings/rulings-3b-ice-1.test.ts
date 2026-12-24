@@ -630,11 +630,11 @@ describe("Bloop and Echo (CR 8.1.2e, 9.6.5b, 1.12.5, 1.13.13)", () => {
     expect(power(s, "echo-1")).toBe(3);
   });
 
-  it.skip("Bloop: derezzing Echo to rez it gives Echo no power counter, and Echo keeps the ones it had (ruling 1; filed, area 10, CR 9.6.5b: the derezzed Echo gains a third counter)", () => {
+  it("Bloop: derezzing Echo to rez it gives Echo no power counter, and Echo keeps the ones it had (ruling 1; CR 9.6.5b)", () => {
     echoGainsNothing();
   });
 
-  it.skip("Echo: derezzed to rez Bloop, it is no longer active to gain a counter for that rez, and keeps the ones it had (ruling 2; filed, area 10, CR 9.6.5b: the derezzed Echo gains a third counter)", () => {
+  it("Echo: derezzed to rez Bloop, it is no longer active to gain a counter for that rez, and keeps the ones it had (ruling 2; CR 9.6.5b)", () => {
     echoGainsNothing();
   });
 });

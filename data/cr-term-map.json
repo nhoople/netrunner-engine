@@ -1863,8 +1863,7 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "AbilityFlag.persistent",
-        "CardInstance.persistent"
+        "AbilityFlag.persistent"
       ],
       "aliasesBanned": [],
       "notes": "Verb form of the persistent ability flag (CR 9.3.6e); flag is first-class.",
@@ -1875,8 +1874,7 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "AbilityFlag.persistent",
-        "CardInstance.persistent"
+        "AbilityFlag.persistent"
       ],
       "aliasesBanned": [],
       "notes": "",

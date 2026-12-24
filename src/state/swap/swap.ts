@@ -146,6 +146,13 @@ function rootAccepts(
 }
 
 /**
+ * Who judges whether a swap is legal: the player choosing; "open", by what
+ * everyone can work out; or "any-facedown", for whom a facedown ice could be
+ * any ice.
+ */
+type SwapJudge = Side | "open" | "any-facedown";
+
+/**
  * May `incoming` be hosted where `outgoing` is (CR 8.8.2)? Awakening Center
  * hosts only bioroid ice; the Runner can rely only on a subtype they may
  * see, so for the Runner the ice must be rezzed (Tāo Salonga ruling 2).
@@ -156,14 +163,22 @@ function hostAccepts(
   hostId: string,
   incoming: CardInstance,
   outgoing: CardInstance,
-  chooser: Side | undefined,
+  judge: SwapJudge | undefined,
 ): boolean {
   const host = state.cards[hostId];
   if (!host) return false;
   if (host.hostsBioroidIceIgnoreInstallCost) {
     if (incoming.type !== "ice") return false;
+    if (judge === "any-facedown" && !incoming.rezzed) return true;
     if (!(incoming.subtypes ?? []).includes("bioroid")) return false;
-    return chooser !== "runner" || Boolean(incoming.rezzed);
+    // Only a bioroid could have come to such a host, so everyone knows a
+    // facedown ice on one is a bioroid (CR 8.8.2, 10.2.3a).
+    if (judge === "open") {
+      // Stryker disable next-line StringLiteral: equivalent: no card has the placeholder's id
+      const on = state.cards[incoming.hostId ?? ""];
+      return Boolean(incoming.rezzed || on?.hostsBioroidIceIgnoreInstallCost);
+    }
+    return judge !== "runner" || Boolean(incoming.rezzed);
   }
   return incoming.type === outgoing.type;
 }
@@ -176,7 +191,7 @@ function canOccupy(
   incomingId: string,
   at: SwapLocation,
   outgoingId: string,
-  chooser: Side | undefined,
+  judge: SwapJudge | undefined,
 ): boolean {
   const incoming = state.cards[incomingId];
   const outgoing = state.cards[outgoingId];
@@ -184,7 +199,7 @@ function canOccupy(
   // A hosted place keeps its host's rule, installed onto it or not
   // (CR 8.8.2, 1.13).
   if (at.hostId) {
-    if (!hostAccepts(state, at.hostId, incoming, outgoing, chooser)) {
+    if (!hostAccepts(state, at.hostId, incoming, outgoing, judge)) {
       return false;
     }
     if (at.zone.startsWith("hosted:")) return at.installed;
@@ -265,6 +280,34 @@ export function canSwapCards(
   b: string,
   options: SwapOptions = {},
 ): boolean {
+  return swapIsLegal(state, a, b, options.chooser);
+}
+
+/**
+ * What everyone can tell about whether ice `a` and ice `b` may swap
+ * (CR 8.8.2): that it is legal, that it is not, or that it turns on what a
+ * facedown one of them is, since Awakening Center hosts only bioroid ice.
+ * What a facedown card is stays hidden information (CR 10.2.2a, 10.2.2b).
+ */
+export function iceSwapInOpenView(
+  state: GameState,
+  a: string,
+  b: string,
+): "legal" | "illegal" | "turns on a facedown ice" {
+  if (swapIsLegal(state, a, b, "open")) return "legal";
+  if (!swapIsLegal(state, a, b, "any-facedown")) {
+    // Stryker disable next-line StringLiteral: equivalent: callers only compare the answer with the other two
+    return "illegal";
+  }
+  return "turns on a facedown ice";
+}
+
+function swapIsLegal(
+  state: GameState,
+  a: string,
+  b: string,
+  judge: SwapJudge | undefined,
+): boolean {
   if (a === b) return false;
   const at = swapLocationOf(state, a);
   const bt = swapLocationOf(state, b);
@@ -274,10 +317,7 @@ export function canSwapCards(
     if (!uninstallDestinationFor(outside.zone)) return false;
   }
   if (at.zone === bt.zone && at.hostId === bt.hostId) return true;
-  return (
-    canOccupy(state, a, bt, b, options.chooser) &&
-    canOccupy(state, b, at, a, options.chooser)
-  );
+  return canOccupy(state, a, bt, b, judge) && canOccupy(state, b, at, a, judge);
 }
 
 export type SwapResult =
@@ -301,15 +341,16 @@ export function swapCards(
   b: string,
   options: SwapOptions = {},
 ): SwapResult {
-  const at = swapLocationOf(state, a);
-  const bt = swapLocationOf(state, b);
-  if (!at || !bt || !canSwapCards(state, a, b, options)) {
+  if (!canSwapCards(state, a, b, options)) {
     log(
       state,
       `That swap does nothing: a card cannot be swapped into a location it may not occupy (CR ${CR.swapOnlyToValidLocation.number}).`,
     );
     return { swapped: false };
   }
+  // A legal swap has a location for both cards.
+  const at = swapLocationOf(state, a)!;
+  const bt = swapLocationOf(state, b)!;
   const names = `${openCardName(state, a, "runner")} and ${openCardName(state, b, "runner")}`;
   if (at.installed && bt.installed) {
     const runRule = runRuleOfSwap(state, [a, b], null);
