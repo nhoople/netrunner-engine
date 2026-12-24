@@ -827,6 +827,20 @@ describe("News Hound gains its subroutine only while it is rezzed (CR 9.1.7)", (
     expect(texts(s)).toEqual([TRACE]);
     expect(s.run!.encounter!.broken).toEqual([false]);
   });
+
+  it("already rezzed when a current is played: it has End the run from its next approach on, before it is encountered (CR 9.1.7, 9.4.1)", () => {
+    let s = encounter(approachHound(null));
+    // How the first encounter ends is not under test.
+    s = drive(s, (x) => !x.run);
+    while (s.pendingChoice) {
+      s = drive(pick(s, ""), (x) => !x.run);
+    }
+    expect(texts(s)).toEqual([TRACE]);
+    s = toRunnerAction(play(s, MEETING));
+    s = startRunAt(s, "rd", "approach_ice", 0);
+    expect(s.run!.encounter ?? null).toBeNull();
+    expect(texts(s)).toEqual([TRACE, "End the run."]);
+  });
 });
 
 describe("Wendigo swaps its subtype only while it is rezzed (CR 9.1.7, 8.1.2e)", () => {

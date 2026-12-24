@@ -300,6 +300,13 @@ describe("moveCard: a card's zone and the list it sits in always agree (CR 4.1.1
     expect(listsHolding(s, "runnerCard")).toEqual(["runner:grip"]);
   });
 
+  it("an id that is not a card leaves no zone, and changes nothing", () => {
+    const s = board();
+    const before = structuredClone(s);
+    expect(removeCardFromCurrentZone(s, "nobody")).toBe(true);
+    expect(s).toEqual(before);
+  });
+
   it("a move to a host that is not a card changes nothing", () => {
     const s = board();
     expect(moveCard(s, "runnerCard", "hosted:nobody")).toBe(false);

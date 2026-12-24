@@ -564,6 +564,19 @@ describe("Luana Campos (CR 10.1.1, 10.3.1d, 1.13.3, 9.1.9a, 1.8.4a, 1.13.13)", (
     expect(badPublicity(s)).toBe(0);
   });
 
+  it("control, Superdeep Borehole, which has no such ability: trashed while rezzed, its 6 hosted bad publicity go to the bank and not to the Corp (CR 1.13.13)", () => {
+    const HOLE = "superdeep-borehole-1";
+    let s = game(["superdeep-borehole"]);
+    s.corp.credits = 10;
+    s = rez(corpInstall(s, HOLE, "new"), HOLE);
+    expect(hosted(s, HOLE)).toBe(6);
+    s = takeA(run(runnerTurn(s, 10), serverOf(s, HOLE)), accesses);
+    s = pass(takeA(s, trashes(HOLE)));
+    expect(zone(s, HOLE)).toBe("corp:archives");
+    expect(hosted(s, HOLE)).toBe(0);
+    expect(badPublicity(s)).toBe(0);
+  });
+
   it.skip("Luana Campos: the bad publicity taken when Extract trashes her lets Editorial Division search R&D for Too Big to Fail (ruling 5; filed, area 15, CR 10.6.1: the Corp takes the counter, but no search is offered)", () => {
     let s = luana({
       corp: EDITORIAL,

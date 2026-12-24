@@ -313,8 +313,7 @@ export function offerGpiJackOut(state: GameState, sourceId: string): void {
 }
 
 export function noteApproachIce(state: GameState, iceId: string): void {
-  const ice = state.cards[iceId];
-  if (ice) ensureConditionalSubroutine(state, ice);
+  ensureConditionalSubroutine(state, state.cards[iceId]);
   // One offer at a time: GPI Net Tap's follows Charlatan's once it is
   // answered (CR 9.6.4b).
   if (offerCharlatanBypass(state, iceId)) return;
