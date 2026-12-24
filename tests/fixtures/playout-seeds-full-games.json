@@ -21,15 +21,6 @@
     },
     {
       "format": "startup",
-      "deckSeed": 36,
-      "step": 251,
-      "code": "NEGATIVE_CREDITS",
-      "recorded": "2026-12-07",
-      "detail": "runner has -1 credits",
-      "area": "area 15"
-    },
-    {
-      "format": "startup",
       "deckSeed": 64,
       "step": 297,
       "code": "NO_ZONE",
@@ -75,6 +66,15 @@
     },
     {
       "format": "startup",
+      "deckSeed": 152,
+      "step": 883,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-23",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "startup",
       "deckSeed": 162,
       "step": 215,
       "code": "NEGATIVE_CREDITS",
@@ -99,15 +99,6 @@
       "recorded": "2026-12-07",
       "detail": "corp:scatter-field:30 (Scatter Field) is in corp:rd and in no zone list",
       "area": "area 13"
-    },
-    {
-      "format": "startup",
-      "deckSeed": 194,
-      "step": 272,
-      "code": "REFUSED",
-      "recorded": "2026-12-07",
-      "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
-      "area": "area 11"
     },
     {
       "format": "core",
@@ -156,6 +147,24 @@
     },
     {
       "format": "standard",
+      "deckSeed": 14,
+      "step": 218,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-23",
+      "detail": "runner has -2 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "standard",
+      "deckSeed": 22,
+      "step": 376,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-23",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "standard",
       "deckSeed": 54,
       "step": 793,
       "code": "NO_ZONE",
@@ -201,30 +210,12 @@
     },
     {
       "format": "standard",
-      "deckSeed": 180,
-      "step": 412,
-      "code": "NEGATIVE_CREDITS",
-      "recorded": "2026-12-08",
-      "detail": "runner has -1 credits",
-      "area": "area 15"
-    },
-    {
-      "format": "standard",
       "deckSeed": 194,
       "step": 671,
       "code": "NEGATIVE_CREDITS",
       "recorded": "2026-12-17",
       "detail": "runner has -1 credits",
       "area": "area 15"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 5,
-      "step": 478,
-      "code": "REFUSED",
-      "recorded": "2026-12-03",
-      "detail": "play_event at runner.takeAction: Play requires an installed seedy.",
-      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -243,6 +234,15 @@
       "recorded": "2026-12-03",
       "detail": "basic_trash_resource at corp.takeAction: Cannot trash this resource while another resource is installed.",
       "area": "area 15"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 66,
+      "step": 1101,
+      "code": "RUNNER_CARD_REZZED",
+      "recorded": "2026-12-23",
+      "detail": "runner:jeitinho:23 (Jeitinho) is a Runner card marked rezzed",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -273,12 +273,30 @@
     },
     {
       "format": "eternal",
+      "deckSeed": 114,
+      "step": 283,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-23",
+      "detail": "runner:calling-in-favors:6 (Calling in Favors) is in runner:stack and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "eternal",
       "deckSeed": 116,
       "step": 320,
       "code": "NEGATIVE_CREDITS",
       "recorded": "2026-12-07",
       "detail": "runner has -1 credits",
       "area": "area 15"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 119,
+      "step": 241,
+      "code": "REFUSED",
+      "recorded": "2026-12-23",
+      "detail": "play_operation at corp.takeAction: Play requires forfeiting an agenda.",
+      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -328,7 +346,7 @@
     {
       "format": "eternal",
       "deckSeed": 192,
-      "step": 349,
+      "step": 277,
       "code": "MULTIPLE_ZONES",
       "recorded": "2026-12-03",
       "detail": "corp:genotyping:9 (Genotyping) is in corp:play-area, removed-from-game",
@@ -336,19 +354,10 @@
     },
     {
       "format": "standard_meta",
-      "deckSeed": 24,
-      "step": 561,
-      "code": "NO_ZONE",
-      "recorded": "2026-12-03",
-      "detail": "corp:the-basalt-spire:43 (The Basalt Spire) is in corp:rd and in no zone list",
-      "area": "area 13"
-    },
-    {
-      "format": "standard_meta",
-      "deckSeed": 33,
-      "step": 212,
+      "deckSeed": 43,
+      "step": 619,
       "code": "REFUSED",
-      "recorded": "2026-12-07",
+      "recorded": "2026-12-23",
       "detail": "choose_option at corp.takeAction: Insufficient credits to play operation.",
       "area": "area 11"
     },
@@ -363,12 +372,21 @@
     },
     {
       "format": "standard_meta",
-      "deckSeed": 73,
-      "step": 365,
-      "code": "REFUSED",
-      "recorded": "2026-12-07",
-      "detail": "choose_option at corp.takeAction: Insufficient credits to play operation.",
-      "area": "area 11"
+      "deckSeed": 53,
+      "step": 866,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-23",
+      "detail": "runner:bravado:3 (Bravado) is in runner:stack and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "standard_meta",
+      "deckSeed": 74,
+      "step": 381,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-23",
+      "detail": "corp:the-basalt-spire:43 (The Basalt Spire) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "standard_meta",
@@ -426,12 +444,12 @@
     },
     {
       "format": "standard_meta",
-      "deckSeed": 124,
-      "step": 307,
-      "code": "NO_ZONE",
-      "recorded": "2026-12-08",
-      "detail": "corp:hansei-review:9 (Hansei Review) is in corp:rd and in no zone list",
-      "area": "area 13"
+      "deckSeed": 133,
+      "step": 564,
+      "code": "REFUSED",
+      "recorded": "2026-12-23",
+      "detail": "choose_option at runner.discard: Not in discard step.",
+      "area": "area 11"
     },
     {
       "format": "standard_meta",
@@ -507,12 +525,30 @@
     },
     {
       "format": "startup_meta",
-      "deckSeed": 17,
-      "step": 316,
+      "deckSeed": 7,
+      "step": 334,
       "code": "NEGATIVE_CREDITS",
-      "recorded": "2026-12-07",
+      "recorded": "2026-12-23",
       "detail": "runner has -1 credits",
       "area": "area 15"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 67,
+      "step": 216,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-23",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 67,
+      "step": 305,
+      "code": "REFUSED",
+      "recorded": "2026-12-23",
+      "detail": "use_paid_ability at run.encounterPaw: Corp encounter ability must be a scored agenda.",
+      "area": "area 11"
     },
     {
       "format": "startup_meta",
@@ -544,11 +580,11 @@
     {
       "format": "startup_meta",
       "deckSeed": 157,
-      "step": 504,
-      "code": "NEGATIVE_CREDITS",
-      "recorded": "2026-12-07",
-      "detail": "runner has -1 credits",
-      "area": "area 15"
+      "step": 452,
+      "code": "REFUSED",
+      "recorded": "2026-12-23",
+      "detail": "use_paid_ability at run.encounterPaw: Corp encounter ability must be a scored agenda.",
+      "area": "area 11"
     },
     {
       "format": "startup_meta",
@@ -625,11 +661,20 @@
     {
       "format": "coverage",
       "deckSeed": 9,
-      "step": 675,
+      "step": 271,
       "code": "REFUSED",
       "recorded": "2026-12-16",
       "detail": "basic_install at corp.takeAction: Insufficient credits for install cost.",
       "area": "area 11"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 12,
+      "step": 601,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-23",
+      "detail": "corp:changeling:2 (Changeling) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "coverage",
@@ -648,6 +693,15 @@
       "recorded": "2026-12-16",
       "detail": "runner:cacophony:0 (Cacophony) is in runner:stack and in no zone list",
       "area": "area 13"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 18,
+      "step": 586,
+      "code": "REFUSED",
+      "recorded": "2026-12-23",
+      "detail": "use_paid_ability at corp.actionPaw: That ability is only legal after an operation resolves.",
+      "area": "area 11"
     },
     {
       "format": "coverage",
@@ -696,21 +750,21 @@
     },
     {
       "format": "coverage",
-      "deckSeed": 51,
-      "step": 241,
-      "code": "NEGATIVE_CREDITS",
-      "recorded": "2026-12-16",
-      "detail": "runner has -1 credits",
-      "area": "area 15"
+      "deckSeed": 49,
+      "step": 605,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-23",
+      "detail": "runner:spy-camera:21 (Spy Camera) is in runner:stack and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "coverage",
       "deckSeed": 51,
-      "step": 209,
-      "code": "NO_ZONE",
+      "step": 237,
+      "code": "NEGATIVE_CREDITS",
       "recorded": "2026-12-16",
-      "detail": "runner:saker:6 (Saker) is in runner:stack and in no zone list",
-      "area": "area 13"
+      "detail": "runner has -1 credits",
+      "area": "area 15"
     },
     {
       "format": "coverage",
@@ -751,11 +805,11 @@
     {
       "format": "coverage",
       "deckSeed": 86,
-      "step": 405,
-      "code": "REFUSED",
-      "recorded": "2026-12-16",
-      "detail": "play_event at runner.takeAction: Must trash an installed connection resource — none available.",
-      "area": "area 11"
+      "step": 557,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-23",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
     },
     {
       "format": "coverage",
@@ -858,15 +912,6 @@
     },
     {
       "format": "coverage",
-      "deckSeed": 147,
-      "step": 685,
-      "code": "NO_ZONE",
-      "recorded": "2026-12-16",
-      "detail": "corp:replanting:19 (Replanting) is in corp:rd and in no zone list",
-      "area": "area 13"
-    },
-    {
-      "format": "coverage",
       "deckSeed": 171,
       "step": 456,
       "code": "REFUSED",
@@ -876,20 +921,29 @@
     },
     {
       "format": "coverage",
+      "deckSeed": 176,
+      "step": 315,
+      "code": "MULTIPLE_ZONES",
+      "recorded": "2026-12-23",
+      "detail": "corp:preemptive-action:41 (Preemptive Action) is in corp:play-area, removed-from-game",
+      "area": "area 11"
+    },
+    {
+      "format": "coverage",
+      "deckSeed": 178,
+      "step": 641,
+      "code": "REFUSED",
+      "recorded": "2026-12-23",
+      "detail": "play_event at runner.takeAction: Play requires a successful central run this turn.",
+      "area": "area 11"
+    },
+    {
+      "format": "coverage",
       "deckSeed": 182,
       "step": 791,
       "code": "REFUSED",
       "recorded": "2026-12-16",
       "detail": "play_operation at corp.takeAction: Play requires forfeiting an agenda.",
-      "area": "area 11"
-    },
-    {
-      "format": "coverage",
-      "deckSeed": 188,
-      "step": 222,
-      "code": "REFUSED",
-      "recorded": "2026-12-16",
-      "detail": "play_event at runner.takeAction: Must trash an installed connection resource — none available.",
       "area": "area 11"
     },
     {
