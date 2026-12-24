@@ -146,6 +146,12 @@ function rootAccepts(
 }
 
 /**
+ * Who judges whether a swap is legal: the player choosing, or
+ * "any-facedown", for whom a facedown ice could be any ice.
+ */
+type SwapJudge = Side | "any-facedown";
+
+/**
  * May `incoming` be hosted where `outgoing` is (CR 8.8.2)? Awakening Center
  * hosts only bioroid ice; the Runner can rely only on a subtype they may
  * see, so for the Runner the ice must be rezzed (Tāo Salonga ruling 2).
@@ -156,14 +162,15 @@ function hostAccepts(
   hostId: string,
   incoming: CardInstance,
   outgoing: CardInstance,
-  chooser: Side | undefined,
+  judge: SwapJudge | undefined,
 ): boolean {
   const host = state.cards[hostId];
   if (!host) return false;
   if (host.hostsBioroidIceIgnoreInstallCost) {
     if (incoming.type !== "ice") return false;
+    if (judge === "any-facedown" && !incoming.rezzed) return true;
     if (!(incoming.subtypes ?? []).includes("bioroid")) return false;
-    return chooser !== "runner" || Boolean(incoming.rezzed);
+    return judge !== "runner" || Boolean(incoming.rezzed);
   }
   return incoming.type === outgoing.type;
 }
@@ -176,7 +183,7 @@ function canOccupy(
   incomingId: string,
   at: SwapLocation,
   outgoingId: string,
-  chooser: Side | undefined,
+  judge: SwapJudge | undefined,
 ): boolean {
   const incoming = state.cards[incomingId];
   const outgoing = state.cards[outgoingId];
@@ -184,7 +191,7 @@ function canOccupy(
   // A hosted place keeps its host's rule, installed onto it or not
   // (CR 8.8.2, 1.13).
   if (at.hostId) {
-    if (!hostAccepts(state, at.hostId, incoming, outgoing, chooser)) {
+    if (!hostAccepts(state, at.hostId, incoming, outgoing, judge)) {
       return false;
     }
     if (at.zone.startsWith("hosted:")) return at.installed;
@@ -265,6 +272,32 @@ export function canSwapCards(
   b: string,
   options: SwapOptions = {},
 ): boolean {
+  return swapIsLegal(state, a, b, options.chooser);
+}
+
+/**
+ * Does whether ice `a` and ice `b` may swap turn on what a facedown one of
+ * them is (CR 8.8.2)? True when the Runner cannot tell that the swap is
+ * legal and it would be if the facedown ice were a bioroid (Awakening
+ * Center). A list of legal swaps must not tell them (CR 10.2.2a, 10.2.2b).
+ */
+export function iceSwapTurnsOnHiddenFace(
+  state: GameState,
+  a: string,
+  b: string,
+): boolean {
+  return (
+    !swapIsLegal(state, a, b, "runner") &&
+    swapIsLegal(state, a, b, "any-facedown")
+  );
+}
+
+function swapIsLegal(
+  state: GameState,
+  a: string,
+  b: string,
+  judge: SwapJudge | undefined,
+): boolean {
   if (a === b) return false;
   const at = swapLocationOf(state, a);
   const bt = swapLocationOf(state, b);
@@ -274,10 +307,7 @@ export function canSwapCards(
     if (!uninstallDestinationFor(outside.zone)) return false;
   }
   if (at.zone === bt.zone && at.hostId === bt.hostId) return true;
-  return (
-    canOccupy(state, a, bt, b, options.chooser) &&
-    canOccupy(state, b, at, a, options.chooser)
-  );
+  return canOccupy(state, a, bt, b, judge) && canOccupy(state, b, at, a, judge);
 }
 
 export type SwapResult =

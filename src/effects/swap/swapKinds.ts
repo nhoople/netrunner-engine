@@ -24,6 +24,7 @@ import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import { serverIdForIce } from "../../cards/stubs.js";
 import {
   canSwapCards,
+  iceSwapTurnsOnHiddenFace,
   swapCards,
   swapLocationOf,
 } from "../../state/swap/swap.js";
@@ -842,20 +843,31 @@ export function applySwapKinds(
       // pieces of ice", chosen one at a time by the player making the swap
       // (CR 1.14.5, 8.8.1). Two copies of the same ice in different places are
       // different picks, so each is named by its place.
-      const left =
-        picked.length === 0
-          ? ice.filter((id) =>
-              ice.some(
-                (other) =>
-                  other !== id && canSwapCards(state, id, other, { chooser }),
-              ),
-            )
-          : ice.filter(
-              (id) =>
-                id !== picked[0] &&
-                canSwapCards(state, picked[0]!, id, { chooser }),
-            );
-      if (left.length === 0 || (picked.length === 0 && ice.length < 2)) {
+      const partners = picked.length === 0 ? ice : [picked[0]!];
+      const left = ice.filter((id) =>
+        partners.some((other) => canSwapCards(state, id, other, { chooser })),
+      );
+      // Which ice the Corp may pick can turn on what a facedown ice is:
+      // Awakening Center hosts only bioroid ice (CR 8.8.2). `undecided` holds
+      // the ice of each such swap that would add a pick to those the Runner
+      // can tell are legal. The choice then opens even with nothing to pick,
+      // and how many picks it has is hidden (CR 10.2.2a, 10.2.2b). Otherwise
+      // the count is open information (CR 10.2.3a).
+      const undecided = ice
+        .filter(
+          (id) =>
+            !partners.some((other) =>
+              canSwapCards(state, id, other, { chooser: "runner" }),
+            ),
+        )
+        .flatMap((id) =>
+          partners
+            .filter((other) => iceSwapTurnsOnHiddenFace(state, id, other))
+            .flatMap((other) => [id, other]),
+        );
+      const countHidden =
+        chooser === "corp" && facesHiddenFromOthers(state, "corp", undecided);
+      if (left.length === 0 && !countHidden) {
         log(state, `Swap 2 pieces of installed ice — no legal swap.`);
         return { ok: true };
       }
@@ -872,6 +884,9 @@ export function applySwapKinds(
         chooser,
         options: [
           ...(mayDecline ? [declineOption(chooser)] : []),
+          ...(left.length === 0
+            ? [declineOption(chooser, "No legal swap")]
+            : []),
           ...left.map((id) => ({
             id: `tenma:${id}`,
             label: `${picked.length === 0 ? "Swap" : "With"} ${name(id)}`,
@@ -883,8 +898,12 @@ export function applySwapKinds(
             }),
           })),
         ],
+        // Set whenever the count is hidden, so that the flag does not tell
+        // whether a facedown ice is among the picks.
         hiddenFromOpponent:
-          chooser === "corp" && left.some((id) => !state.cards[id]?.rezzed),
+          countHidden ||
+          (chooser === "corp" && left.some((id) => !state.cards[id]?.rezzed)),
+        optionCountHidden: countHidden,
         logLine:
           picked.length === 0
             ? `${source?.title ?? "Swap"} — the ${chooser === "corp" ? "Corp" : "Runner"} chooses 2 pieces of installed ice to swap.`
