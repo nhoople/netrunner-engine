@@ -24,4 +24,5 @@ export declare function likelyFirst(
 export declare function rankFirst<S extends { moduleId: string }>(
   specs: S[],
   likely: string[],
+  failed?: (spec: S) => boolean,
 ): S[];

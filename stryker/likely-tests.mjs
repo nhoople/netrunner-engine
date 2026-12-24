@@ -106,11 +106,17 @@ export function likelyFirst(table, mutate, changed = []) {
   return [...new Set([...changed, ...mergeRanked(lists), ...table.tests])];
 }
 
-/** `specs` with the test files `likely` names first, in its order; the rest keep theirs. */
-export function rankFirst(specs, likely) {
+/**
+ * `specs` in the order to run them: those that `failed` on an earlier mutant,
+ * then the test files `likely` names, in its order, then the rest. The failed
+ * ones and the rest keep the order they came in.
+ */
+export function rankFirst(specs, likely, failed = () => false) {
   const place = new Map(likely.map((t, i) => [t, i]));
   const of = (spec) =>
-    place.get(repoPath(spec.moduleId, "tests")) ?? likely.length;
+    failed(spec)
+      ? -1
+      : (place.get(repoPath(spec.moduleId, "tests")) ?? likely.length);
   return specs
     .map((spec) => [spec, of(spec)])
     .sort(([, x], [, y]) => x - y)

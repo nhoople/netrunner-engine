@@ -10,8 +10,8 @@
  *
  * - COVERAGE_MAP (a file): the shard runs only the tests that covered its
  *   files in the nightly baseline and the test files changed since, when
- *   that leaves out more than half of them (prTests). If a mutant then
- *   survives, times out, or has no test, or Stryker fails, the shard runs
+ *   that leaves out more than three quarters of them (prTests). If a mutant
+ *   then survives, times out, or has no test, or Stryker fails, the shard runs
  *   again with every test, and that run's verdict stands (runAgainInFull in
  *   stryker/pr-plan.mjs).
  * - REUSE_FROM (`<head>_<base>`: the pull request's head and its base

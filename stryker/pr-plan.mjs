@@ -7,9 +7,9 @@
  *   share is cut into parts first (prParts), each mutant in one part.
  * - Each shard runs only the test files that covered its files in the
  *   nightly baseline, plus every test file changed since (prTests), when
- *   that leaves out more than half of them (NARROW_BELOW). The coverage map
- *   comes from the nightly chunk reports (mergeCoverageMap), kept in the
- *   Actions cache. A mutant a test kills is killed by the whole
+ *   that leaves out more than three quarters of them (NARROW_BELOW). The
+ *   coverage map comes from the nightly chunk reports (mergeCoverageMap),
+ *   kept in the Actions cache. A mutant a test kills is killed by the whole
  *   suite too, so a narrowed run that kills every mutant is the full run's
  *   verdict; on anything else stryker/pr-run.mjs runs the shard again with
  *   every test, and that run's verdict stands.
@@ -26,14 +26,20 @@ export const PR_SHARDS = 4;
 /**
  * A shard is narrowed only when the coverage map keeps less than this share
  * of the test files. A mutant runs only the tests that cover it either way,
- * so narrowing shortens Stryker's first pass over the tests and nothing
- * else: 15 to 25 minutes, times the share of test files left out. A narrowed
- * run that leaves a mutant open is thrown away and costs all of its minutes.
- * In CI runs 51537415577, 51569604410 and 51595108986 the map kept 78% to
- * 99% of the files: 11 of 12 shards ran again in full, with the same
- * results, after 25 to 56 minutes, and the largest cut saved about 4.
+ * so narrowing shortens Stryker's first pass over the tests (14 to 25
+ * minutes) and nothing else. A narrowed run that leaves a mutant open is
+ * thrown away and costs all of its minutes. Measured in CI:
+ *
+ * - Runs 51537415577, 51569604410 and 51595108986: the map kept 78% to 99% of
+ *   the files, the largest cut saved about 4 minutes, and 11 of 12 shards ran
+ *   again in full, with the same results, after 25 to 56 minutes.
+ * - Run 51661843399: the map kept 48%, which saved 5 to 8 minutes, and 3 of 4
+ *   shards ran again in full, with the same results, after 52 to 77 minutes.
+ *
+ * No run had a map that kept less, so the quarter is a judgement: there the
+ * first pass is at least 10 minutes shorter.
  */
-export const NARROW_BELOW = 0.5;
+export const NARROW_BELOW = 0.25;
 
 /** The file of a scope entry, `file` or `file:from-to`. */
 const entryFile = (entry) => entry.replace(/:\d+-\d+$/, "");

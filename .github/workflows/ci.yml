@@ -213,7 +213,7 @@ jobs:
   # as its test failures (TL-ci-rounds; stryker/pr-run.mjs packs the scope
   # by the cost table, and splits an entry too large for one). Each shard
   # narrows its tests by the nightly coverage map when that leaves out over
-  # half of them, and reuses the pull request's last results when only tests
+  # three quarters of them, and reuses the pull request's last results when only tests
   # changed; on anything but a pass it runs again with every test, in full,
   # and that verdict stands. `mutation-list` merges the shards' survivors.
   mutation:

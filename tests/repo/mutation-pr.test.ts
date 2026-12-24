@@ -285,7 +285,7 @@ describe("the tests a shard runs", () => {
     "tests/b.test.ts",
     "tests/new.test.ts",
     "tests/x.test.ts",
-    ...others(5),
+    ...others(13),
   ];
   const since = (commit: string) =>
     commit === "c2" ? ["tests/new.test.ts"] : [];
@@ -301,16 +301,16 @@ describe("the tests a shard runs", () => {
     });
   });
 
-  it("runs every test at once, and says why, when the map would leave out half of them or fewer", () => {
+  it("runs every test at once, and says why, when the map would keep a quarter of them or more", () => {
     const mutate = ["src/a.ts:1-4", "src/b.ts"];
-    // 4 of 9 are kept above. One test file fewer, and half are.
-    expect(prTests(map, mutate, since, all.slice(0, 8))).toEqual({
+    // 4 of 17 are kept above. One test file fewer, and a quarter are.
+    expect(prTests(map, mutate, since, all.slice(0, 16))).toEqual({
       tests: null,
-      why: "the coverage map keeps 4 of 8 test files, too many for a narrowed run to save time",
+      why: "the coverage map keeps 4 of 16 test files, too many for a narrowed run to save time",
     });
-    // The timing check's shards: 867 to 1,097 of 1,113 files, 11 of 12 run
-    // again in full.
-    expect(NARROW_BELOW).toBe(0.5);
+    // breachSteps.ts, CI run 51661843399: 530 of 1,113 files, and 3 of 4
+    // shards ran again in full.
+    expect(NARROW_BELOW).toBeLessThan(530 / 1113);
   });
 
   it("runs every test, and says why, when the map lacks a file, git cannot tell, or no test is left", () => {

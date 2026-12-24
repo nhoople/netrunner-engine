@@ -5,9 +5,15 @@
  * its time runs out.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { strykerConfig } from "../../stryker/base.mjs";
 import {
@@ -37,6 +43,28 @@ const report = (
       .map((t) => [t, { tests: [{ id: `${t}#1` }] }]),
   ),
 });
+/** Writes a vitest reporter that adds each test file to ORDER_FILE as it starts. */
+function orderReporter(dir: string): string {
+  const reporter = join(dir, "reporter.mjs");
+  writeFileSync(
+    reporter,
+    `import { appendFileSync } from "node:fs";
+export default class {
+  onTestModuleStart(m) {
+    appendFileSync(process.env.ORDER_FILE, m.moduleId + "\\n");
+  }
+}
+`,
+  );
+  return reporter;
+}
+/** The test files ORDER_FILE names, from `tests/` on. */
+const started = (file: string) =>
+  readFileSync(file, "utf8")
+    .trim()
+    .split("\n")
+    .map((t) => t.replace(/^.*?(?=tests\/)/, ""));
+
 const [a, b, c, d] = ["a", "b", "c", "d"].map((n) => `tests/${n}.test.ts`) as [
   string,
   string,
@@ -121,18 +149,20 @@ describe("the order a run's test files go in", () => {
     const dir = mkdtempSync(join(tmpdir(), "likely-"));
     const list = join(dir, "tests.json");
     writeFileSync(list, JSON.stringify(files));
-    // Names each test file as it starts.
-    const reporter = join(dir, "reporter.mjs");
+    // The config itself, with an empty cache: this checkout's may hold a
+    // failure of one of these files, which would go first.
+    const config = join(dir, "vitest.config.mjs");
     writeFileSync(
-      reporter,
-      `import { appendFileSync } from "node:fs";
-export default class {
-  onTestModuleStart(m) {
-    appendFileSync(process.env.ORDER_FILE, m.moduleId + "\\n");
-  }
-}
+      config,
+      `import config from ${JSON.stringify(resolve("stryker/vitest.config.mjs"))};
+export default {
+  ...config,
+  root: ${JSON.stringify(resolve("."))},
+  cacheDir: ${JSON.stringify(join(dir, "cache"))},
+};
 `,
     );
+    const reporter = orderReporter(dir);
     const order = (likely: string[]) => {
       const out = join(dir, `${likely.length}-${likely[0]!.length}.txt`);
       // `-t` with no match loads each file in turn and runs no test.
@@ -142,7 +172,7 @@ export default class {
           "vitest",
           "run",
           "--config",
-          "stryker/vitest.config.mjs",
+          config,
           "--maxWorkers=1",
           `--reporter=${reporter}`,
           "-t",
@@ -160,10 +190,7 @@ export default class {
         },
       );
       expect(existsSync(out), run.stdout + run.stderr).toBe(true);
-      return readFileSync(out, "utf8")
-        .trim()
-        .split("\n")
-        .map((t) => t.replace(/^.*?(?=tests\/)/, ""));
+      return started(out);
     };
     expect(order([files[2]!, files[0]!])).toEqual([
       files[2],
@@ -175,6 +202,58 @@ export default class {
       files[2],
       files[0],
     ]);
+  }, 60_000);
+
+  it("puts a file that failed on an earlier mutant before the listed ones, until it passes", () => {
+    // A small project of its own: each file fails when FAIL names it.
+    const dir = mkdtempSync(join(tmpdir(), "likely-failed-"));
+    mkdirSync(join(dir, "tests"));
+    for (const n of ["a", "b", "c"])
+      writeFileSync(
+        join(dir, `tests/${n}.test.ts`),
+        `test("x", () => expect(process.env.FAIL).not.toBe("${n}"));\n`,
+      );
+    const config = join(dir, "vitest.config.mjs");
+    writeFileSync(
+      config,
+      `import LikelyFirst from ${JSON.stringify(resolve("stryker/likely-first.mjs"))};
+export default {
+  root: ${JSON.stringify(dir)},
+  cacheDir: ${JSON.stringify(join(dir, "cache"))},
+  test: { globals: true, sequence: { sequencer: LikelyFirst } },
+};
+`,
+    );
+    const reporter = orderReporter(dir);
+    let runs = 0;
+    const order = (fail: string) => {
+      const out = join(dir, `${++runs}.txt`);
+      const run = spawnSync(
+        "npx",
+        [
+          "vitest",
+          "run",
+          "--config",
+          config,
+          "--maxWorkers=1",
+          `--reporter=${reporter}`,
+        ],
+        {
+          env: {
+            ...process.env,
+            FAIL: fail,
+            MUTATION_LIKELY: JSON.stringify([b, a]),
+            ORDER_FILE: out,
+          },
+          encoding: "utf8",
+        },
+      );
+      expect(existsSync(out), run.stdout + run.stderr).toBe(true);
+      return started(out);
+    };
+    expect(order("c")).toEqual([b, a, c]);
+    expect(order("")).toEqual([c, b, a]);
+    expect(order("")).toEqual([b, a, c]);
   }, 60_000);
 
   it("reaches the test workers from every Stryker config", () => {
