@@ -1358,8 +1358,8 @@ Card counts are from cards `v1.148.10` (2016 cards).
 | `rez_may_resolve_sub` | — | 1 | card |
 | `rez_move_innermost` | `rezDiscount?: number` | 1 | card, engine |
 | `rez_one` | `cardId: string`, `discount: number`, `remaining: number`, `cardIds: string[]` | 0 | engine |
-| `rez_one_protecting_attacked_ignore_costs` | `cardId: string`, `remaining: number`, `rezzed?: string[]` | 0 | engine |
-| `rez_pick` | `cardId?: string`, `rezzed?: string[]` | 0 | engine |
+| `rez_one_protecting_attacked_ignore_costs` | `cardId: string`, `remaining: number`, `rezzed: string[]` | 0 | engine |
+| `rez_pick` | `cardId?: string`, `rezzed: string[]` | 0 | engine |
 | `rez_sensor_net_bioroid_ignoring_costs_derez_turn_end` | — | 1 | card |
 | `rez_sensor_net_bioroid_resolve` | `cardId: string` | 0 | engine |
 | `rez_spend_credits_for_power_counters` | `amount: number` | 0 | engine |
