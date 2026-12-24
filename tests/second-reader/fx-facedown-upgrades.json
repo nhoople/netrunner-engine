@@ -15,7 +15,8 @@
     "1.16.10b-daniela-trash-one-card",
     "1.16.10-daniela-trash-two-cards",
     "9.1.7-daniela-unrezzed-trash-no-cards",
-    "9.1.7-daniela-unrezzed-steal-no-cards"
+    "9.1.7-daniela-unrezzed-steal-no-cards",
+    "1.16.1c-azef-cost-trashes-other-server-sansan"
   ],
   "cases": [
     {
@@ -374,6 +375,85 @@
           "observe": "runner.score",
           "equals": 2,
           "why": "Project Atlas is worth 2 agenda points and is the only agenda in the Runner's score area (CR 1.17.1)."
+        }
+      ]
+    },
+    {
+      "id": "1.16.1c-azef-cost-trashes-other-server-sansan",
+      "example": "1.16.1c-azef-cost-trashes-other-server-sansan",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.1c",
+        "1.16.10",
+        "1.16.10b",
+        "1.16.10c",
+        "1.17.1",
+        "1.17.3",
+        "1.17.3a",
+        "1.17.3c",
+        "1.19.1",
+        "3.2.2a",
+        "3.2.2b",
+        "4.4.6b",
+        "8.1.1",
+        "8.2.9",
+        "8.2.12",
+        "9.2.7d"
+      ],
+      "cards": [
+        "Azef Protocol",
+        "SanSan City Grid"
+      ],
+      "position": "Standard two-player game. The Corp's turn, action phase, in a paid ability window in which the Corp may score agendas (CR 9.2.7d); no run. Remote server 1: its root holds only a rezzed SanSan City Grid, no ice. Remote server 2: its root holds only an installed, unrezzed Azef Protocol (printed advancement requirement 3, 2 agenda points) with exactly 3 advancement counters, no ice. The Corp has no other installed cards, so SanSan City Grid is the only installed Corp card other than Azef Protocol. The Corp has 30 credits. HQ, R&D and the Runner's cards do not matter.",
+      "steps": [
+        {
+          "label": "score",
+          "do": "The Corp scores Azef Protocol, paying its additional cost with the only card that can pay it: it trashes SanSan City Grid from the root of remote server 1."
+        }
+      ],
+      "expect": [
+        {
+          "at": "score",
+          "observe": "legal(score)",
+          "equals": true,
+          "why": "CR 1.17.3a: 'The Corp can only score an agenda that has advancement counters on it greater than or equal to its advancement requirement.' SanSan City Grid prints 'Each agenda in the root of this server gets −1 advancement requirement', and Azef Protocol is in the root of a different server, so its requirement is the printed 3 and its 3 counters meet it. Azef Protocol prints 'As an additional cost to score this agenda, trash 1 of your other installed cards', and SanSan City Grid is one of the Corp's other installed cards, so the full cost can be paid (CR 1.16.1, 1.16.10). CR 1.16.1c forbids paying a cost only 'in a way that would result in any restriction no longer being met': its example bars trashing SanSan City Grid when the grid is in Azef Protocol's own server with 2 counters, 'because paying the cost this way would return Azef Protocol's advancement requirement to 3'. Here the requirement is 3 with or without the grid and the agenda has 3 counters, so the restriction is still met after the grid is trashed and the payment is allowed."
+        },
+        {
+          "at": "score",
+          "observe": "zone(SanSan City Grid)",
+          "equals": "archives",
+          "why": "Azef Protocol: 'trash 1 of your other installed cards'. SanSan City Grid is the Corp's only other installed card, so it is the card trashed, and CR 1.16.10 says 'A player must pay all additional costs ... in order to initiate an effect'. CR 1.19.1 and 8.2.12: to trash a card is to move it to its owner's discard pile, which for the Corp is Archives."
+        },
+        {
+          "at": "score",
+          "observe": "installed(SanSan City Grid)",
+          "equals": false,
+          "why": "CR 8.2.12: trashing moves the card from its current zone to its owner's discard pile, so it has left the root of remote server 1 and is no longer installed."
+        },
+        {
+          "at": "score",
+          "observe": "faceup(SanSan City Grid)",
+          "equals": true,
+          "why": "CR 4.4.6b: 'If a Corp card is visible to the Runner when it is trashed or discarded, it is put in Archives faceup.' The grid was rezzed, which is installed and faceup (CR 8.1.1), so the Runner could see it when it was trashed."
+        },
+        {
+          "at": "score",
+          "observe": "zone(Azef Protocol)",
+          "equals": "corp-score",
+          "why": "CR 8.2.9: 'To score an agenda is to move it from its current zone to the Corp's score area.' The cost was paid legally (CR 1.16.1c is met, see legal(score)), and after the checkpoint that follows the payment (CR 1.16.10c) Azef Protocol is still installed with 3 counters against a requirement of 3, so the scoring is carried out. The Azef Protocol ruling of 2022-11-20 and the CR 1.16.10c example both describe the agenda being added to the score area after the cost's checkpoint."
+        },
+        {
+          "at": "score",
+          "observe": "corp.score",
+          "equals": 2,
+          "why": "CR 1.17.1: 'The sum of all agenda points on agendas in a player's score area is that player's score.' Azef Protocol is worth 2 agenda points (CR 3.2.2b) and is the only agenda the position puts in the Corp's score area."
+        },
+        {
+          "at": "score",
+          "observe": "corp.credits",
+          "equals": 30,
+          "why": "The only cost to score is Azef Protocol's 'trash 1 of your other installed cards'; no credits are part of it, and CR 1.17.3c says scoring 'does not cost {click} and is not an action'. Azef Protocol's 'When you score this agenda, do 2 meat damage' and SanSan City Grid's text move no credits. 30 − 0 = 30."
         }
       ]
     }
