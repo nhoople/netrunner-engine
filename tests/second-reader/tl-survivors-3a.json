@@ -2029,6 +2029,382 @@
         { "at": "swap", "observe": "runnerSees(B)", "equals": false, "why": "Not a README key: whether the Runner's view shows the title of B. It is facedown and nothing touched it (CR 10.2.2a)." },
         { "at": "swap", "observe": "same for the Runner and for a spectator in game 1 and game 2 (swap)", "equals": true, "why": "Plain words, not a README key: everything shown to the Runner, and everything shown to a spectator, after the swap, compared between the two games. The CR does not mention spectators. This reading takes a spectator as someone who has been given neither player's hidden information, so they see open information only (CR 10.2.3a: 'information ... that is available to both players'). The games differ only in the front faces of A and B, which are hidden: CR 10.2.2a, hidden information 'includes facedown cards in play'. CR 10.2.2b: 'A player cannot learn hidden information without the aid of a game effect, rule, or another player verbally communicating the information.' Tenma Line reveals nothing and no rule does. In both games they see the facedown card from Awakening Center now protecting Archives and the facedown ice from Archives now hosted on Awakening Center. Each facedown card can be followed from its old place to its new one: facedown installed cards are distinct (CR 1.13.7c: 'Like other facedown installed cards, installed cards hosted facedown are distinct'; CR 8.1.4b says the same of Runner cards). The games differ only in B, which is untouched and facedown." }
       ]
+    },
+    {
+      "id": "jeitinho-turn-end#a",
+      "confidence": "derived",
+      "rules": ["9.1.6", "9.6.5", "9.6.7", "9.2.8", "5.7.2", "5.7.2a", "5.7.2b", "5.7.2c", "5.7.2d", "5.7.2e", "5.6.1a", "9.2.8b", "9.2.8c", "9.1.6b", "10.1.3", "1.17.3f", "10.3.1c", "9.3.2b", "9.6.6", "9.6.5a", "9.2.8a", "9.6.5c"],
+      "cards": ["Jeitinho"],
+      "position": "Runner's turn, action phase over: the Runner has spent the last click (0 clicks left). The caller gives no credit total: this reading uses 5 credits and a grip of 5, so nothing is discarded. Jeitinho is installed; the Runner has no other hardware and an empty score area (no assassination agendas, 0 agenda points). This turn the Runner made a successful run on each of HQ, R&D and Archives. Corp has 10 credits.",
+      "steps": [
+        { "label": "discard-phase", "do": "The Runner's discard phase runs: no card is discarded (CR 5.7.2a), both players pass in the paid ability window (CR 5.7.2b), no click is lost (CR 5.7.2c)." },
+        { "label": "turn-ends", "do": "The Runner's turn formally ends (CR 5.7.2d). A reaction window opens and the Runner has priority." },
+        { "label": "accept", "do": "The Runner accepts Jeitinho's offer." },
+        { "label": "next", "do": "Both players pass, the reaction window closes, the Runner's turn is complete (CR 5.7.2e) and the Corp's turn opens with CR 5.6.1a." }
+      ],
+      "expect": [
+        { "at": "turn-ends", "observe": "chooser(accept)", "equals": "runner", "why": "Jeitinho: 'When your turn ends, if you made a successful run on HQ, R&D, and Archives this turn, you may add this hardware to your score area as an assassination agenda worth 0 agenda points. Then, if you have 3 assassination agendas in your score area, you win the game.' The Runner controls it, and as active player has priority first in the reaction window (CR 9.2.8b)." },
+        { "at": "turn-ends", "observe": "installed(Jeitinho)", "equals": true, "why": "Nothing happens to Jeitinho before the Runner answers." },
+        { "at": "accept", "observe": "legal(accept)", "equals": true, "why": "The Runner made a successful run on HQ, R&D and Archives this turn, and the ability is pending in this window (CR 9.2.8c). 'you may' leaves the choice to the Runner; by choosing to do it the Runner uses Jeitinho (CR 9.1.6, 9.1.6b)." },
+        { "at": "accept", "observe": "zone(Jeitinho)", "equals": "runner-score", "why": "'add this hardware to your score area as an assassination agenda worth 0 agenda points.'" },
+        { "at": "accept", "observe": "installed(Jeitinho)", "equals": false, "why": "It left the play area for the score area. CR 10.1.3: 'the card loses all its previous properties and gains only those properties specified in the effect converting it.' It is no longer hardware and no longer has its abilities." },
+        { "at": "accept", "observe": "hasSubtype(Jeitinho,assassination)", "equals": true, "why": "It is now an agenda with the subtype assassination (CR 10.1.3)." },
+        { "at": "accept", "observe": "runner.score", "equals": 0, "why": "'worth 0 agenda points.' It is not stolen either (CR 1.17.3f)." },
+        { "at": "accept", "observe": "the game has ended", "equals": false, "why": "Plain words, not a README key. 'Then, if you have 3 assassination agendas in your score area, you win the game.' The Runner has 1. The score is 0, below 7 (CR 10.3.1c)." },
+        { "at": "next", "observe": "times Jeitinho's offer was made in this turn end", "equals": 1, "why": "Plain words, not a README key: how many times during this turn end the Runner is asked whether to add Jeitinho to the score area. Jeitinho: 'When your turn ends, if you made a successful run on HQ, R&D, and Archives this turn, you may add this hardware to your score area as an assassination agenda worth 0 agenda points. Then, if you have 3 assassination agendas in your score area, you win the game.' 'When your turn ends' is a trigger condition (CR 9.3.2b), met once, at CR 5.7.2d: 'The Runner's turn formally ends. Conditions related to the turn or discard phase ending are met.' CR 9.6.6: the next checkpoint 'marks an instance of the ability as pending for each occurrence of the change that was looked for'. One occurrence, one instance, one reaction window (CR 9.6.5a, 9.2.8a). The repetition in CR 9.6.7 ('an effect that must be performed repeatedly, if possible, while the condition is true') is for abilities with a static condition instead of a trigger condition; the 'if you made a successful run ...' clause here is a further requirement of the trigger condition (CR 9.6.5c), not a static condition standing in for one. After accepting, the card in the score area has no ability left to make an offer (CR 10.1.3)." },
+        { "at": "next", "observe": "corp.clicks", "equals": 3, "why": "What comes next is the Corp's turn. CR 5.7.2e: 'The Runner's discard phase and turn are complete. Play proceeds to the Corp's turn.' CR 5.6.1a: 'The Corp gains their allotted clicks (default [click][click][click]).'" },
+        { "at": "next", "observe": "zone(Jeitinho)", "equals": "runner-score", "why": "It stays in the score area." }
+      ]
+    },
+    {
+      "id": "jeitinho-turn-end#b",
+      "confidence": "derived",
+      "rules": ["9.1.6", "9.6.5", "9.6.7", "9.2.8", "5.7.2", "5.7.2a", "5.7.2b", "5.7.2c", "5.7.2d", "5.7.2e", "5.6.1a", "9.2.8b", "9.6.9a", "9.2.8e", "9.6.9c", "9.3.2b", "9.6.6", "9.6.5a", "9.2.8a", "9.6.5c", "9.6.11"],
+      "cards": ["Jeitinho"],
+      "position": "As jeitinho-turn-end#a. Runner's turn, action phase over: the Runner has spent the last click (0 clicks left). The caller gives no credit total: this reading uses 5 credits and a grip of 5, so nothing is discarded. Jeitinho is installed; the Runner has no other hardware and an empty score area (no assassination agendas, 0 agenda points). This turn the Runner made a successful run on each of HQ, R&D and Archives. Corp has 10 credits.",
+      "steps": [
+        { "label": "discard-phase", "do": "The Runner's discard phase runs: no card is discarded (CR 5.7.2a), both players pass in the paid ability window (CR 5.7.2b), no click is lost (CR 5.7.2c)." },
+        { "label": "turn-ends", "do": "The Runner's turn formally ends (CR 5.7.2d). A reaction window opens and the Runner has priority." },
+        { "label": "decline", "do": "The Runner declines Jeitinho's offer." },
+        { "label": "next", "do": "Both players pass, the reaction window closes, the Runner's turn is complete (CR 5.7.2e) and the Corp's turn opens with CR 5.6.1a." }
+      ],
+      "expect": [
+        { "at": "turn-ends", "observe": "chooser(decline)", "equals": "runner", "why": "Jeitinho: 'When your turn ends, if you made a successful run on HQ, R&D, and Archives this turn, you may add this hardware to your score area as an assassination agenda worth 0 agenda points. Then, if you have 3 assassination agendas in your score area, you win the game.' The Runner controls it, and as active player has priority first in the reaction window (CR 9.2.8b)." },
+        { "at": "decline", "observe": "legal(decline)", "equals": true, "why": "'you may'. CR 9.6.9a: 'Players are not required to trigger optional conditional abilities.' CR 9.2.8e: the player 'may pass with optional conditional abilities still pending, in which case those abilities lose their pending status without being triggered.' If the ability is read as mandatory with an optional part, the Runner declines that part instead (CR 9.6.9c); the result is the same." },
+        { "at": "decline", "observe": "zone(Jeitinho)", "equals": "rig", "why": "Nothing moves it." },
+        { "at": "decline", "observe": "installed(Jeitinho)", "equals": true, "why": "It stays installed and active. The Runner has not used it (CR 9.1.6: a player uses an optional ability when they choose to resolve it)." },
+        { "at": "decline", "observe": "runner.score", "equals": 0, "why": "Nothing was added." },
+        { "at": "decline", "observe": "the game has ended", "equals": false, "why": "Plain words, not a README key. The Runner has no assassination agenda." },
+        { "at": "next", "observe": "times Jeitinho's offer was made in this turn end", "equals": 1, "why": "Plain words, not a README key: how many times during this turn end the Runner is asked whether to add Jeitinho to the score area. Jeitinho: 'When your turn ends, if you made a successful run on HQ, R&D, and Archives this turn, you may add this hardware to your score area as an assassination agenda worth 0 agenda points. Then, if you have 3 assassination agendas in your score area, you win the game.' 'When your turn ends' is a trigger condition (CR 9.3.2b), met once, at CR 5.7.2d: 'The Runner's turn formally ends. Conditions related to the turn or discard phase ending are met.' CR 9.6.6: the next checkpoint 'marks an instance of the ability as pending for each occurrence of the change that was looked for'. One occurrence, one instance, one reaction window (CR 9.6.5a, 9.2.8a). The repetition in CR 9.6.7 ('an effect that must be performed repeatedly, if possible, while the condition is true') is for abilities with a static condition instead of a trigger condition; the 'if you made a successful run ...' clause here is a further requirement of the trigger condition (CR 9.6.5c), not a static condition standing in for one. Declining does not bring the offer back: the instance lost its pending status (CR 9.2.8e, 9.6.11) and the turn does not end a second time." },
+        { "at": "next", "observe": "corp.clicks", "equals": 3, "why": "What comes next is the Corp's turn (CR 5.7.2e), which opens with CR 5.6.1a: 'The Corp gains their allotted clicks (default [click][click][click]).'" },
+        { "at": "next", "observe": "zone(Jeitinho)", "equals": "rig", "why": "Still installed as the Corp's turn opens." }
+      ]
+    },
+    {
+      "id": "dedication-ceremony-until-next-turn",
+      "confidence": "inferred",
+      "rules": ["5.6.1", "1.17.2", "5.6.2a", "5.6.1a", "5.6.1b", "5.6.1c", "5.6.1d", "5.6.1e", "5.6.1f", "1.17.3a", "9.2.7d", "1.2.2", "5.7.1b", "5.7.1e", "5.7.2b", "1.17.3", "5.1.4", "5.1.4c", "9.10.1", "3.5.1c", "10.3.1b", "9.2.8c", "1.17.3c"],
+      "cards": ["Dedication Ceremony", "Oaktown Renovation"],
+      "position": "Corp's turn, action phase, 1 click left, 10 credits, score area empty. HQ holds Dedication Ceremony and 3 other cards; R&D has cards to draw. Oaktown Renovation (advancement requirement 4, 2 agenda points) is installed faceup, alone in the root of a remote server, with 1 advancement counter. No ice. The Runner has 5 credits and a grip of 5.",
+      "steps": [
+        { "label": "play", "do": "The Corp spends its last click and 1 credit to play Dedication Ceremony on Oaktown Renovation." },
+        { "label": "score-same-turn", "do": "In the paid ability window that follows the action (CR 5.6.2a) the Corp tries to score Oaktown Renovation." },
+        { "label": "runner-turn", "do": "The Corp's turn ends with no discard. The Runner's whole turn passes with no run: the Runner spends each of 4 clicks to gain 1 credit. The Corp does nothing in it." },
+        { "label": "clicks", "do": "The Corp's next turn opens: the Corp gains its clicks (CR 5.6.1a)." },
+        { "label": "score-draw-phase", "do": "In the paid ability window of the draw phase (CR 5.6.1b) the Corp tries to score Oaktown Renovation." },
+        { "label": "begin", "do": "The window closes. Recurring credits refill (CR 5.6.1c: the Corp has none), the Corp's turn formally begins (CR 5.6.1d), the Corp makes its mandatory draw (CR 5.6.1e) and the draw phase is complete (CR 5.6.1f)." },
+        { "label": "score", "do": "In the first paid ability window of the action phase (CR 5.6.2a), before any action, the Corp scores Oaktown Renovation." }
+      ],
+      "expect": [
+        { "at": "play", "observe": "counters(Oaktown Renovation,advancement)", "equals": 4, "why": "Dedication Ceremony: 'Place 3 advancement tokens on a faceup card. You cannot score that card until your next turn begins.' Oaktown Renovation is faceup ('Install only faceup'). 1 + 3." },
+        { "at": "play", "observe": "corp.credits", "equals": 9, "why": "10 - 1 play cost. Oaktown Renovation's 'Whenever you advance this agenda, gain 2[credit]' is not met: placing advancement counters by an effect is not advancing (cards pin ruling 1 on Dedication Ceremony; ruling 1 on Oaktown Renovation)." },
+        { "at": "play", "observe": "corp.clicks", "equals": 0, "why": "The play action's click." },
+        { "at": "score-same-turn", "observe": "legal(score-same-turn)", "equals": false, "why": "Dedication Ceremony: 'Place 3 advancement tokens on a faceup card. You cannot score that card until your next turn begins.' The agenda has 4 counters against a requirement of 4 (CR 1.17.3a), and the window allows scoring (CR 5.6.2a, 9.2.7d), but CR 1.2.2: 'the \"cannot\" ability takes precedence.'" },
+        { "at": "runner-turn", "observe": "zone(Oaktown Renovation)", "equals": "root:remote", "why": "No window of the Runner's turn lets the Corp score: CR 5.7.1b, 5.7.1e and 5.7.2b are marked (P) (R) only, and CR 1.17.3 has the Corp score 'during certain paid ability windows on their turn'. The restriction is also still in force." },
+        { "at": "clicks", "observe": "corp.clicks", "equals": 3, "why": "CR 5.6.1a: 'The Corp gains their allotted clicks (default [click][click][click]).' No scoring option here: it is not a priority window." },
+        { "at": "score-draw-phase", "observe": "legal(score-draw-phase)", "equals": false, "why": "CR 5.6.1b is a window in which 'the Corp may score agendas', but the Corp's next turn has not begun yet. CR 5.1.4: 'The beginning and end of each player's turn are formalized as particular steps of the turn timing structures.' That step is CR 5.6.1d, 'The Corp's turn formally begins', which comes after this window. CR 5.1.4c: effects 'can occur before the \"turn begins\" step ... even though their turn has not yet formally begun'. So 'until your next turn begins' has not run out (CR 9.10.1: a lingering effect stays 'for the duration specified'), and the 'cannot' still wins (CR 1.2.2). CR 3.5.1c reads the like wording on lockdowns the same way: the effect expires 'Once the Corp's turn begins', at the step where 'turn begins' abilities are marked pending. No rule names the wording 'until your next turn begins', so this is a reading. Rejected reading: the Corp's next turn begins when its timing structure opens at CR 5.6.1a, which would let the Corp score in this window; CR 5.1.4 and 5.1.4c speak against it." },
+        { "at": "begin", "observe": "zone(Oaktown Renovation)", "equals": "root:remote", "why": "CR 5.6.1c, 5.6.1d, 5.6.1e and 5.6.1f hold no paid ability window, so no scoring option (CR 9.2.7d: scoring is an option in windows marked (S)). At CR 5.6.1d the Corp's turn begins and the restriction's duration passes; it is removed at the next checkpoint (CR 10.3.1b). A reaction window at that step, if one opened, would not allow scoring either (CR 9.2.8c)." },
+        { "at": "begin", "observe": "counters(Oaktown Renovation,advancement)", "equals": 4, "why": "Nothing removed or added counters." },
+        { "at": "score", "observe": "legal(score)", "equals": true, "why": "CR 5.6.2a is the first window marked (S) after CR 5.6.1d. The restriction has expired, and 4 counters meet the requirement of 4 (CR 1.17.3a). This is the first moment the Corp may score it." },
+        { "at": "score", "observe": "zone(Oaktown Renovation)", "equals": "corp-score", "why": "Scored." },
+        { "at": "score", "observe": "corp.score", "equals": 2, "why": "Oaktown Renovation is worth 2 agenda points. 2 is below 7, so the game goes on (CR 1.17.2)." },
+        { "at": "score", "observe": "corp.clicks", "equals": 3, "why": "CR 1.17.3c: 'Scoring an agenda does not cost [click] and is not an action.'" },
+        { "at": "score", "observe": "corp.credits", "equals": 9, "why": "Scoring costs nothing and Oaktown Renovation has no 'when scored' ability." }
+      ]
+    },
+    {
+      "id": "dewi-offers#a-yes",
+      "confidence": "derived",
+      "rules": ["9.6.5", "9.1.6", "3.1.1a", "1.20.2", "1.20.3", "1.20.4a", "6.9.5a", "9.6.5a", "9.6.5d", "9.1.6b", "9.1.7", "9.2.8", "9.2.8a"],
+      "cards": ["Dewi Subrotoputri: Pedagogical Dhalang", "Gordian Blade", "Corroder", "Mimic"],
+      "position": "Runner's turn, 4 clicks, 5 credits. The Runner's identity is Dewi Subrotoputri: Pedagogical Dhalang, front face up. Memory limit 4 MU (CR 1.20.2). Installed programs: Gordian Blade, Gordian Blade, Corroder and Mimic, 1 MU each, so all 4 MU are used and none is unused. Nothing else is installed. Archives is empty and has no ice. Corp has 10 credits. The CR does not define '[mu] is full': this reading takes it as no unused MU (CR 1.20.3, 1.20.4a).",
+      "steps": [
+        { "label": "run", "do": "The Runner spends a click to run Archives. The run is declared successful (CR 6.9.5a)." },
+        { "label": "flip", "do": "The Runner triggers Dewi Subrotoputri's ability and chooses to flip." },
+        { "label": "end", "do": "The run goes on: the breach of the empty Archives accesses nothing, and the run ends." }
+      ],
+      "expect": [
+        { "at": "run", "observe": "chooser(flip)", "equals": "runner", "why": "Dewi Subrotoputri, front face: 'Whenever you make a successful run, if your [mu] is full, you may flip this identity and gain 1[credit].' CR 6.9.5a: 'The run is declared successful. Conditions related to a successful run are met.' The ability becomes pending and a reaction window opens before the breach (CR 9.6.5a); the Runner controls it." },
+        { "at": "run", "observe": "abilities the Runner may trigger at the successful run", "equals": ["Dewi Subrotoputri: Pedagogical Dhalang"], "why": "Plain words, not a README key: the sources of the pending abilities offered to the Runner in this reaction window. Only the identity has a successful-run ability; the icebreakers have none. One offer: flip and gain 1 credit together, or neither." },
+        { "at": "run", "observe": "faces of the identity whose ability may be listed for the Runner to trigger", "equals": ["front"], "why": "Plain words, not a README key: of the identity's two faces, 'front' and 'back', those whose ability may be offered to the Runner in the reaction window at the successful run. The front face is up, so only its ability is active and pending; the back face's is not. CR 3.1.1a: 'Only the side of a double-sided identity that is currently faceup is active at any given time.' CR 9.1.7: an inactive ability is not eligible to be resolved, and only 'active conditional abilities become pending by meeting their conditions' (CR 9.2.8)." },
+        { "at": "run", "observe": "identityFace(Runner)", "equals": "front", "why": "Not a README key: which face of the Runner's identity is up, 'front' or 'back'. Nothing has flipped it yet." },
+        { "at": "flip", "observe": "legal(flip)", "equals": true, "why": "Dewi Subrotoputri, front face: 'Whenever you make a successful run, if your [mu] is full, you may flip this identity and gain 1[credit].' The Runner's MU is full when the ability resolves, which is when it is checked (CR 9.6.5d; cards pin ruling 1 on Dewi Subrotoputri, rules team: both sides look at the Runner's MU as the ability resolves). 'you may': the Runner chooses, and by choosing uses the identity (CR 9.1.6, 9.1.6b)." },
+        { "at": "flip", "observe": "identityFace(Runner)", "equals": "back", "why": "Not a README key: which face of the Runner's identity is up, 'front' or 'back'. 'flip this identity'. CR 3.1.1a: 'Only the side of a double-sided identity that is currently faceup is active at any given time', so the front face's ability is now inactive." },
+        { "at": "flip", "observe": "runner.credits", "equals": 6, "why": "'and gain 1[credit]'. 5 + 1." },
+        { "at": "end", "observe": "identityFace(Runner)", "equals": "back", "why": "Not a README key: which face of the Runner's identity is up, 'front' or 'back'. No second flip in this run. Back face, Dewi Subrotoputri: Shadow Guide (printed text as the caller gave it; the lookup script does not show this face): 'Whenever you make a successful run, if you have at least 1 unused [mu], you may flip this identity and draw 1 card.' This face was not active when the run was declared successful, so its ability did not meet its condition then and is not pending (CR 3.1.1a, 9.1.7). CR 9.2.8a: a reaction window holds 'the fixed set of conditional abilities that met their conditions just before the window opened'. The Runner also has no unused MU." },
+        { "at": "end", "observe": "runner.credits", "equals": 6, "why": "Nothing else changes the credits." },
+        { "at": "end", "observe": "runner.clicks", "equals": 3, "why": "One click for the run." },
+        { "at": "end", "observe": "run.outcome", "equals": "successful", "why": "The run was declared successful at CR 6.9.5a." }
+      ]
+    },
+    {
+      "id": "dewi-offers#a-no",
+      "confidence": "derived",
+      "rules": ["9.6.5", "9.1.6", "3.1.1a", "1.20.2", "1.20.3", "1.20.4a", "6.9.5a", "9.6.5a", "9.6.9a", "9.6.6", "9.1.7", "9.2.8"],
+      "cards": ["Dewi Subrotoputri: Pedagogical Dhalang", "Gordian Blade", "Corroder", "Mimic"],
+      "position": "As dewi-offers#a-yes. Runner's turn, 4 clicks, 5 credits. The Runner's identity is Dewi Subrotoputri: Pedagogical Dhalang, front face up. Memory limit 4 MU (CR 1.20.2). Installed programs: Gordian Blade, Gordian Blade, Corroder and Mimic, 1 MU each, so all 4 MU are used and none is unused. Nothing else is installed. Archives is empty and has no ice. Corp has 10 credits. The CR does not define '[mu] is full': this reading takes it as no unused MU (CR 1.20.3, 1.20.4a).",
+      "steps": [
+        { "label": "run", "do": "The Runner spends a click to run Archives. The run is declared successful (CR 6.9.5a)." },
+        { "label": "decline", "do": "The Runner declines Dewi Subrotoputri's offer." },
+        { "label": "end", "do": "The run goes on: the breach of the empty Archives accesses nothing, and the run ends." }
+      ],
+      "expect": [
+        { "at": "run", "observe": "chooser(decline)", "equals": "runner", "why": "Dewi Subrotoputri, front face: 'Whenever you make a successful run, if your [mu] is full, you may flip this identity and gain 1[credit].' CR 6.9.5a: 'The run is declared successful. Conditions related to a successful run are met.' The ability becomes pending and a reaction window opens before the breach (CR 9.6.5a); the Runner controls it." },
+        { "at": "run", "observe": "abilities the Runner may trigger at the successful run", "equals": ["Dewi Subrotoputri: Pedagogical Dhalang"], "why": "Plain words, not a README key: the sources of the pending abilities offered to the Runner in this reaction window. Only the identity has a successful-run ability; the icebreakers have none. One offer: flip and gain 1 credit together, or neither." },
+        { "at": "run", "observe": "faces of the identity whose ability may be listed for the Runner to trigger", "equals": ["front"], "why": "Plain words, not a README key: of the identity's two faces, 'front' and 'back', those whose ability may be offered to the Runner in the reaction window at the successful run. The front face is up, so only its ability is active and pending; the back face's is not. CR 3.1.1a: 'Only the side of a double-sided identity that is currently faceup is active at any given time.' CR 9.1.7: an inactive ability is not eligible to be resolved, and only 'active conditional abilities become pending by meeting their conditions' (CR 9.2.8)." },
+        { "at": "run", "observe": "identityFace(Runner)", "equals": "front", "why": "Not a README key: which face of the Runner's identity is up, 'front' or 'back'. Nothing has flipped it yet." },
+        { "at": "decline", "observe": "legal(decline)", "equals": true, "why": "'you may'. CR 9.6.9a: 'Players are not required to trigger optional conditional abilities.'" },
+        { "at": "decline", "observe": "identityFace(Runner)", "equals": "front", "why": "Not a README key: which face of the Runner's identity is up, 'front' or 'back'. Not flipped." },
+        { "at": "decline", "observe": "runner.credits", "equals": 5, "why": "The credit comes only with the flip." },
+        { "at": "end", "observe": "runner.credits", "equals": 5, "why": "Unchanged." },
+        { "at": "end", "observe": "identityFace(Runner)", "equals": "front", "why": "Not a README key: which face of the Runner's identity is up, 'front' or 'back'. The offer is not made again in this run: the run is declared successful once (CR 9.6.6)." }
+      ]
+    },
+    {
+      "id": "dewi-offers#b",
+      "confidence": "derived",
+      "rules": ["9.6.5", "9.1.6", "3.1.1a", "1.20.2", "1.20.3", "1.20.4a", "6.9.5a", "9.6.5d", "9.6.5c", "9.1.7", "9.2.8"],
+      "cards": ["Dewi Subrotoputri: Pedagogical Dhalang", "Gordian Blade", "Corroder", "Mimic"],
+      "position": "Runner's turn, 4 clicks, 5 credits. The Runner's identity is Dewi Subrotoputri: Pedagogical Dhalang, front face up. Memory limit 4 MU (CR 1.20.2). Installed programs: Gordian Blade, Corroder and Mimic, 1 MU each, so 3 MU are used and 1 is unused. Nothing else is installed. Archives is empty and has no ice. Corp has 10 credits. The CR does not define '[mu] is full': this reading takes it as no unused MU (CR 1.20.3, 1.20.4a).",
+      "steps": [
+        { "label": "run", "do": "The Runner spends a click to run Archives. The run is declared successful (CR 6.9.5a)." },
+        { "label": "answer", "do": "If Dewi Subrotoputri's ability is offered, the Runner triggers it (answers yes to anything it asks). If nothing is offered, the Runner does nothing." },
+        { "label": "end", "do": "The run goes on: the breach of the empty Archives accesses nothing, and the run ends." }
+      ],
+      "expect": [
+        { "at": "run", "observe": "the back face's ability may be listed for the Runner to trigger", "equals": false, "why": "Plain words, not a README key. The front face is up. CR 3.1.1a: 'Only the side of a double-sided identity that is currently faceup is active at any given time.' CR 9.1.7: an inactive ability is not eligible to be resolved, and only 'active conditional abilities become pending by meeting their conditions' (CR 9.2.8). Back face, Dewi Subrotoputri: Shadow Guide (printed text as the caller gave it; the lookup script does not show this face): 'Whenever you make a successful run, if you have at least 1 unused [mu], you may flip this identity and draw 1 card.' The Runner has 1 unused MU, which that text asks for, but the face is down, so its flip and draw are not on offer. Whether the front face's ability is listed is read in dewi-offers#b-listed." },
+        { "at": "answer", "observe": "identityFace(Runner)", "equals": "front", "why": "Not a README key: which face of the Runner's identity is up, 'front' or 'back'. Dewi Subrotoputri, front face: 'Whenever you make a successful run, if your [mu] is full, you may flip this identity and gain 1[credit].' The Runner has 1 unused MU, so the MU is not full when the ability would resolve, and the 'you may flip ... and gain 1[credit]' never arises (CR 9.6.5d; cards pin ruling 1 on Dewi Subrotoputri, rules team: both sides look at the Runner's MU as the ability resolves). Nothing else is pending that could fill the MU first. The result is the same if the 'if' clause is read as part of the trigger condition (CR 9.6.5c): then the ability never becomes pending." },
+        { "at": "answer", "observe": "runner.credits", "equals": 5, "why": "No credit: it comes only with the flip, and the flip needs a full MU." },
+        { "at": "end", "observe": "identityFace(Runner)", "equals": "front", "why": "Not a README key: which face of the Runner's identity is up, 'front' or 'back'. Still the front face." },
+        { "at": "end", "observe": "runner.credits", "equals": 5, "why": "Unchanged." },
+        { "at": "end", "observe": "runner.clicks", "equals": 3, "why": "One click for the run." },
+        { "at": "end", "observe": "run.outcome", "equals": "successful", "why": "The run was declared successful at CR 6.9.5a." }
+      ]
+    },
+    {
+      "id": "dewi-offers#b-listed",
+      "confidence": "inferred",
+      "rules": ["9.6.5", "9.1.6", "3.1.1a", "1.20.2", "1.20.3", "1.20.4a", "6.9.5a", "9.2.8c", "9.6.5d", "9.2.8e", "9.6.5c", "9.1.7", "9.2.8"],
+      "cards": ["Dewi Subrotoputri: Pedagogical Dhalang", "Gordian Blade", "Corroder", "Mimic"],
+      "position": "As dewi-offers#b. Runner's turn, 4 clicks, 5 credits. The Runner's identity is Dewi Subrotoputri: Pedagogical Dhalang, front face up. Memory limit 4 MU (CR 1.20.2). Installed programs: Gordian Blade, Corroder and Mimic, 1 MU each, so 3 MU are used and 1 is unused. Nothing else is installed. Archives is empty and has no ice. Corp has 10 credits. The CR does not define '[mu] is full': this reading takes it as no unused MU (CR 1.20.3, 1.20.4a).",
+      "steps": [
+        { "label": "run", "do": "The Runner spends a click to run Archives. The run is declared successful (CR 6.9.5a)." }
+      ],
+      "expect": [
+        { "at": "run", "observe": "the Runner has the option to trigger Dewi Subrotoputri's ability", "equals": true, "why": "Plain words, not a README key: whether the pending ability may be listed for the Runner in the reaction window at the successful run. Cards pin ruling 1 on Dewi Subrotoputri (rules team), in paraphrase: the ability is pending alongside an 'If successful' ability of the same run, and it looks at the MU only as it resolves. So it is pending here although the MU is not full, and CR 9.2.8c gives the Runner 'the option to trigger a pending conditional ability they control'. Triggering it does nothing (CR 9.6.5d), and so does passing (CR 9.2.8e): no flip and no credit either way (dewi-offers#b). Rejected reading: the 'if your [mu] is full' clause is part of the trigger condition (CR 9.6.5c), so with 1 unused MU nothing becomes pending and nothing is listed; the ruling's wording speaks against it. The CR does not say whether an option that can change nothing has to be shown to the player." },
+        { "at": "run", "observe": "faces of the identity whose ability may be listed for the Runner to trigger", "equals": ["front"], "why": "Plain words, not a README key: of the identity's two faces, 'front' and 'back', those whose ability may be offered to the Runner in the reaction window at the successful run. The front face's ability is the pending one (see the expectation above); the back face is down and inactive. CR 3.1.1a: 'Only the side of a double-sided identity that is currently faceup is active at any given time.' CR 9.1.7: an inactive ability is not eligible to be resolved, and only 'active conditional abilities become pending by meeting their conditions' (CR 9.2.8). Rejected reading, as above: nothing is listed at all." }
+      ]
+    },
+    {
+      "id": "dewi-offers#c-yes",
+      "confidence": "derived",
+      "rules": ["9.6.5", "9.1.6", "3.1.1a", "1.20.2", "1.20.3", "1.20.4a", "6.9.5a", "9.1.7", "9.2.8", "9.6.5d", "9.6.5c"],
+      "cards": ["Dewi Subrotoputri: Pedagogical Dhalang", "Gordian Blade", "Corroder", "Mimic"],
+      "position": "Runner's turn, 4 clicks, 5 credits, a grip of 5 cards and 10 cards in the stack. The Runner's identity is Dewi Subrotoputri: Pedagogical Dhalang with its back face up (Dewi Subrotoputri: Shadow Guide). Memory limit 4 MU (CR 1.20.2). Installed programs: Gordian Blade, Gordian Blade, Corroder and Mimic, 1 MU each, so all 4 MU are used and none is unused. Nothing else is installed. Archives is empty and has no ice. Corp has 10 credits. Unused MU is the memory limit less the memory cost of the installed programs (CR 1.20.3, 1.20.4a).",
+      "steps": [
+        { "label": "run", "do": "The Runner spends a click to run Archives. The run is declared successful (CR 6.9.5a)." },
+        { "label": "answer", "do": "If the identity's ability is offered, the Runner triggers it (answers yes to anything it asks). If nothing is offered, the Runner does nothing." },
+        { "label": "end", "do": "The run goes on: the breach of the empty Archives accesses nothing, and the run ends." }
+      ],
+      "expect": [
+        { "at": "run", "observe": "the front face's ability may be listed for the Runner to trigger", "equals": false, "why": "Plain words, not a README key. The back face is up. CR 3.1.1a: 'Only the side of a double-sided identity that is currently faceup is active at any given time.' CR 9.1.7: an inactive ability is not eligible to be resolved, and only 'active conditional abilities become pending by meeting their conditions' (CR 9.2.8). Front face: 'Whenever you make a successful run, if your [mu] is full, you may flip this identity and gain 1[credit].' The Runner's MU is full, which that text asks for, but the face is down, so its flip and credit are not on offer. Whether the back face's ability is listed is read in dewi-offers#c-listed." },
+        { "at": "answer", "observe": "identityFace(Runner)", "equals": "back", "why": "Not a README key: which face of the Runner's identity is up, 'front' or 'back'. Back face, Dewi Subrotoputri: Shadow Guide (printed text as the caller gave it; the lookup script does not show this face): 'Whenever you make a successful run, if you have at least 1 unused [mu], you may flip this identity and draw 1 card.' The Runner has no unused MU when the ability would resolve, so the 'you may flip this identity and draw 1 card' never arises (CR 9.6.5d; cards pin ruling 1 on Dewi Subrotoputri, rules team: both sides look at the Runner's MU as the ability resolves). Nothing else is pending that could free MU first. The result is the same if the 'if' clause is read as part of the trigger condition (CR 9.6.5c): then the ability never becomes pending." },
+        { "at": "answer", "observe": "runner.grip", "equals": 5, "why": "No card drawn: the draw comes only with the flip, and the flip needs 1 unused MU." },
+        { "at": "answer", "observe": "runner.stack", "equals": 10, "why": "Not a README key: the number of cards in the stack. Nothing was drawn." },
+        { "at": "answer", "observe": "runner.credits", "equals": 5, "why": "The back face gives no credit, and the front face's credit is not on offer." },
+        { "at": "end", "observe": "identityFace(Runner)", "equals": "back", "why": "Not a README key: which face of the Runner's identity is up, 'front' or 'back'. Still the back face." },
+        { "at": "end", "observe": "runner.grip", "equals": 5, "why": "Unchanged." },
+        { "at": "end", "observe": "runner.clicks", "equals": 3, "why": "One click for the run." },
+        { "at": "end", "observe": "run.outcome", "equals": "successful", "why": "The run was declared successful at CR 6.9.5a." }
+      ]
+    },
+    {
+      "id": "dewi-offers#c-no",
+      "confidence": "derived",
+      "rules": ["9.6.5", "9.1.6", "3.1.1a", "1.20.2", "1.20.3", "1.20.4a", "6.9.5a", "9.1.7", "9.2.8", "9.6.5d", "9.6.5c"],
+      "cards": ["Dewi Subrotoputri: Pedagogical Dhalang", "Gordian Blade", "Corroder", "Mimic"],
+      "position": "As dewi-offers#c-yes. Runner's turn, 4 clicks, 5 credits, a grip of 5 cards and 10 cards in the stack. The Runner's identity is Dewi Subrotoputri: Pedagogical Dhalang with its back face up (Dewi Subrotoputri: Shadow Guide). Memory limit 4 MU (CR 1.20.2). Installed programs: Gordian Blade, Gordian Blade, Corroder and Mimic, 1 MU each, so all 4 MU are used and none is unused. Nothing else is installed. Archives is empty and has no ice. Corp has 10 credits. Unused MU is the memory limit less the memory cost of the installed programs (CR 1.20.3, 1.20.4a).",
+      "steps": [
+        { "label": "run", "do": "The Runner spends a click to run Archives. The run is declared successful (CR 6.9.5a)." },
+        { "label": "decline", "do": "If the identity's ability is offered, the Runner declines it. If nothing is offered, the Runner does nothing." },
+        { "label": "end", "do": "The run goes on: the breach of the empty Archives accesses nothing, and the run ends." }
+      ],
+      "expect": [
+        { "at": "run", "observe": "the front face's ability may be listed for the Runner to trigger", "equals": false, "why": "Plain words, not a README key. The back face is up. CR 3.1.1a: 'Only the side of a double-sided identity that is currently faceup is active at any given time.' CR 9.1.7: an inactive ability is not eligible to be resolved, and only 'active conditional abilities become pending by meeting their conditions' (CR 9.2.8). Front face: 'Whenever you make a successful run, if your [mu] is full, you may flip this identity and gain 1[credit].' The Runner's MU is full, which that text asks for, but the face is down, so its flip and credit are not on offer. Whether the back face's ability is listed is read in dewi-offers#c-listed." },
+        { "at": "decline", "observe": "identityFace(Runner)", "equals": "back", "why": "Not a README key: which face of the Runner's identity is up, 'front' or 'back'. Back face, Dewi Subrotoputri: Shadow Guide (printed text as the caller gave it; the lookup script does not show this face): 'Whenever you make a successful run, if you have at least 1 unused [mu], you may flip this identity and draw 1 card.' The Runner has no unused MU when the ability would resolve, so the 'you may flip this identity and draw 1 card' never arises (CR 9.6.5d; cards pin ruling 1 on Dewi Subrotoputri, rules team: both sides look at the Runner's MU as the ability resolves). Nothing else is pending that could free MU first. The result is the same if the 'if' clause is read as part of the trigger condition (CR 9.6.5c): then the ability never becomes pending." },
+        { "at": "decline", "observe": "runner.grip", "equals": 5, "why": "No card drawn: the draw comes only with the flip, and the flip needs 1 unused MU." },
+        { "at": "decline", "observe": "runner.stack", "equals": 10, "why": "Not a README key: the number of cards in the stack. Nothing was drawn." },
+        { "at": "decline", "observe": "runner.credits", "equals": 5, "why": "The back face gives no credit, and the front face's credit is not on offer." },
+        { "at": "end", "observe": "identityFace(Runner)", "equals": "back", "why": "Not a README key: which face of the Runner's identity is up, 'front' or 'back'. Still the back face." },
+        { "at": "end", "observe": "runner.grip", "equals": 5, "why": "Unchanged." },
+        { "at": "end", "observe": "runner.clicks", "equals": 3, "why": "One click for the run." },
+        { "at": "end", "observe": "run.outcome", "equals": "successful", "why": "The run was declared successful at CR 6.9.5a." }
+      ]
+    },
+    {
+      "id": "dewi-offers#c-listed",
+      "confidence": "inferred",
+      "rules": ["9.6.5", "9.1.6", "3.1.1a", "1.20.2", "1.20.3", "1.20.4a", "6.9.5a", "9.2.8c", "9.6.5d", "9.2.8e", "9.6.5c", "9.1.7", "9.2.8"],
+      "cards": ["Dewi Subrotoputri: Pedagogical Dhalang", "Gordian Blade", "Corroder", "Mimic"],
+      "position": "As dewi-offers#c-yes. Runner's turn, 4 clicks, 5 credits, a grip of 5 cards and 10 cards in the stack. The Runner's identity is Dewi Subrotoputri: Pedagogical Dhalang with its back face up (Dewi Subrotoputri: Shadow Guide). Memory limit 4 MU (CR 1.20.2). Installed programs: Gordian Blade, Gordian Blade, Corroder and Mimic, 1 MU each, so all 4 MU are used and none is unused. Nothing else is installed. Archives is empty and has no ice. Corp has 10 credits. Unused MU is the memory limit less the memory cost of the installed programs (CR 1.20.3, 1.20.4a).",
+      "steps": [
+        { "label": "run", "do": "The Runner spends a click to run Archives. The run is declared successful (CR 6.9.5a)." }
+      ],
+      "expect": [
+        { "at": "run", "observe": "the Runner has the option to trigger the back face's ability", "equals": true, "why": "Plain words, not a README key: whether the pending ability may be listed for the Runner in the reaction window at the successful run. Back face, Dewi Subrotoputri: Shadow Guide (printed text as the caller gave it; the lookup script does not show this face): 'Whenever you make a successful run, if you have at least 1 unused [mu], you may flip this identity and draw 1 card.' Cards pin ruling 1 on Dewi Subrotoputri (rules team), in paraphrase: the abilities on both sides look at the MU only as they resolve, and are pending alongside an 'If successful' ability of the same run. So the back face's ability is pending here although no MU is unused, and CR 9.2.8c gives the Runner 'the option to trigger a pending conditional ability they control'. Triggering it does nothing (CR 9.6.5d), and so does passing (CR 9.2.8e): no flip and no draw either way (dewi-offers#c-yes, dewi-offers#c-no). Rejected reading: the 'if you have at least 1 unused [mu]' clause is part of the trigger condition (CR 9.6.5c), so with a full MU nothing becomes pending and nothing is listed; the ruling speaks against it. The CR does not say whether an option that can change nothing has to be shown to the player." },
+        { "at": "run", "observe": "faces of the identity whose ability may be listed for the Runner to trigger", "equals": ["back"], "why": "Plain words, not a README key: of the identity's two faces, 'front' and 'back', those whose ability may be offered to the Runner in the reaction window at the successful run. The back face's ability is the pending one (see the expectation above); the front face is down and inactive. CR 3.1.1a: 'Only the side of a double-sided identity that is currently faceup is active at any given time.' CR 9.1.7: an inactive ability is not eligible to be resolved, and only 'active conditional abilities become pending by meeting their conditions' (CR 9.2.8). Rejected reading, as above: nothing is listed at all." }
+      ]
+    },
+    {
+      "id": "dewi-offers#d-yes",
+      "confidence": "derived",
+      "rules": ["9.6.5", "9.1.6", "3.1.1a", "1.20.2", "1.20.3", "1.20.4a", "6.9.5a", "9.6.5a", "9.1.7", "9.2.8", "9.6.5d", "9.1.6b", "1.8.5", "9.2.8a"],
+      "cards": ["Dewi Subrotoputri: Pedagogical Dhalang", "Gordian Blade", "Corroder", "Mimic"],
+      "position": "Runner's turn, 4 clicks, 5 credits, a grip of 5 cards and 10 cards in the stack. The Runner's identity is Dewi Subrotoputri: Pedagogical Dhalang with its back face up (Dewi Subrotoputri: Shadow Guide). Memory limit 4 MU (CR 1.20.2). Installed programs: Gordian Blade, Corroder and Mimic, 1 MU each, so 3 MU are used and 1 is unused. Nothing else is installed. Archives is empty and has no ice. Corp has 10 credits. Unused MU is the memory limit less the memory cost of the installed programs (CR 1.20.3, 1.20.4a).",
+      "steps": [
+        { "label": "run", "do": "The Runner spends a click to run Archives. The run is declared successful (CR 6.9.5a)." },
+        { "label": "flip", "do": "The Runner triggers the identity's ability and chooses to flip." },
+        { "label": "end", "do": "The run goes on: the breach of the empty Archives accesses nothing, and the run ends." }
+      ],
+      "expect": [
+        { "at": "run", "observe": "chooser(flip)", "equals": "runner", "why": "Back face, Dewi Subrotoputri: Shadow Guide (printed text as the caller gave it; the lookup script does not show this face): 'Whenever you make a successful run, if you have at least 1 unused [mu], you may flip this identity and draw 1 card.' CR 6.9.5a: 'The run is declared successful. Conditions related to a successful run are met.' The back face is up and active (CR 3.1.1a), so its ability becomes pending and a reaction window opens before the breach (CR 9.6.5a); the Runner controls it." },
+        { "at": "run", "observe": "faces of the identity whose ability may be listed for the Runner to trigger", "equals": ["back"], "why": "Plain words, not a README key: of the identity's two faces, 'front' and 'back', those whose ability may be offered to the Runner in the reaction window at the successful run. The back face is up, so only its ability is active and pending; the front face's is not. CR 3.1.1a: 'Only the side of a double-sided identity that is currently faceup is active at any given time.' CR 9.1.7: an inactive ability is not eligible to be resolved, and only 'active conditional abilities become pending by meeting their conditions' (CR 9.2.8). One offer: flip and draw 1 card together, or neither." },
+        { "at": "run", "observe": "the front face's ability may be listed for the Runner to trigger", "equals": false, "why": "Plain words, not a README key. The back face is up. CR 3.1.1a: 'Only the side of a double-sided identity that is currently faceup is active at any given time.' CR 9.1.7: an inactive ability is not eligible to be resolved, and only 'active conditional abilities become pending by meeting their conditions' (CR 9.2.8). Front face: 'Whenever you make a successful run, if your [mu] is full, you may flip this identity and gain 1[credit].' The face is down, and the Runner's MU is not full either." },
+        { "at": "run", "observe": "identityFace(Runner)", "equals": "back", "why": "Not a README key: which face of the Runner's identity is up, 'front' or 'back'. Nothing has flipped it yet." },
+        { "at": "flip", "observe": "legal(flip)", "equals": true, "why": "Back face, Dewi Subrotoputri: Shadow Guide (printed text as the caller gave it; the lookup script does not show this face): 'Whenever you make a successful run, if you have at least 1 unused [mu], you may flip this identity and draw 1 card.' The Runner has 1 unused MU when the ability resolves, which is when it is checked (CR 9.6.5d; cards pin ruling 1 on Dewi Subrotoputri). 'you may': the Runner chooses, and by choosing uses the identity (CR 9.1.6, 9.1.6b)." },
+        { "at": "flip", "observe": "identityFace(Runner)", "equals": "front", "why": "Not a README key: which face of the Runner's identity is up, 'front' or 'back'. 'flip this identity'. The front face is now the active one (CR 3.1.1a)." },
+        { "at": "flip", "observe": "runner.grip", "equals": 6, "why": "'and draw 1 card'. CR 1.8.5: to draw is to take cards 'from the top of their deck and put them into their hand'. 5 + 1." },
+        { "at": "flip", "observe": "runner.stack", "equals": 9, "why": "Not a README key: the number of cards in the stack. 10 - 1." },
+        { "at": "flip", "observe": "runner.credits", "equals": 5, "why": "The back face gives a card, not a credit. The front face's 'gain 1[credit]' is not on offer: that face was down when the run was declared successful." },
+        { "at": "end", "observe": "identityFace(Runner)", "equals": "front", "why": "Not a README key: which face of the Runner's identity is up, 'front' or 'back'. No second flip in this run. The front face was not active when the run was declared successful, so its ability did not meet its condition then and is not pending (CR 3.1.1a, 9.1.7). CR 9.2.8a: a reaction window holds 'the fixed set of conditional abilities that met their conditions just before the window opened'. The Runner's MU is also not full." },
+        { "at": "end", "observe": "runner.credits", "equals": 5, "why": "Unchanged." },
+        { "at": "end", "observe": "runner.grip", "equals": 6, "why": "One card drawn, no more." },
+        { "at": "end", "observe": "runner.clicks", "equals": 3, "why": "One click for the run." },
+        { "at": "end", "observe": "run.outcome", "equals": "successful", "why": "The run was declared successful at CR 6.9.5a." }
+      ]
+    },
+    {
+      "id": "dewi-offers#d-no",
+      "confidence": "derived",
+      "rules": ["9.6.5", "9.1.6", "3.1.1a", "1.20.2", "1.20.3", "1.20.4a", "6.9.5a", "9.6.5a", "9.1.7", "9.2.8", "9.6.9a", "9.6.6"],
+      "cards": ["Dewi Subrotoputri: Pedagogical Dhalang", "Gordian Blade", "Corroder", "Mimic"],
+      "position": "As dewi-offers#d-yes. Runner's turn, 4 clicks, 5 credits, a grip of 5 cards and 10 cards in the stack. The Runner's identity is Dewi Subrotoputri: Pedagogical Dhalang with its back face up (Dewi Subrotoputri: Shadow Guide). Memory limit 4 MU (CR 1.20.2). Installed programs: Gordian Blade, Corroder and Mimic, 1 MU each, so 3 MU are used and 1 is unused. Nothing else is installed. Archives is empty and has no ice. Corp has 10 credits. Unused MU is the memory limit less the memory cost of the installed programs (CR 1.20.3, 1.20.4a).",
+      "steps": [
+        { "label": "run", "do": "The Runner spends a click to run Archives. The run is declared successful (CR 6.9.5a)." },
+        { "label": "decline", "do": "The Runner declines the identity's offer." },
+        { "label": "end", "do": "The run goes on: the breach of the empty Archives accesses nothing, and the run ends." }
+      ],
+      "expect": [
+        { "at": "run", "observe": "chooser(decline)", "equals": "runner", "why": "Back face, Dewi Subrotoputri: Shadow Guide (printed text as the caller gave it; the lookup script does not show this face): 'Whenever you make a successful run, if you have at least 1 unused [mu], you may flip this identity and draw 1 card.' CR 6.9.5a: 'The run is declared successful. Conditions related to a successful run are met.' The back face is up and active (CR 3.1.1a), so its ability becomes pending and a reaction window opens before the breach (CR 9.6.5a); the Runner controls it." },
+        { "at": "run", "observe": "faces of the identity whose ability may be listed for the Runner to trigger", "equals": ["back"], "why": "Plain words, not a README key: of the identity's two faces, 'front' and 'back', those whose ability may be offered to the Runner in the reaction window at the successful run. The back face is up, so only its ability is active and pending; the front face's is not. CR 3.1.1a: 'Only the side of a double-sided identity that is currently faceup is active at any given time.' CR 9.1.7: an inactive ability is not eligible to be resolved, and only 'active conditional abilities become pending by meeting their conditions' (CR 9.2.8). One offer: flip and draw 1 card together, or neither." },
+        { "at": "run", "observe": "the front face's ability may be listed for the Runner to trigger", "equals": false, "why": "Plain words, not a README key. The back face is up. CR 3.1.1a: 'Only the side of a double-sided identity that is currently faceup is active at any given time.' CR 9.1.7: an inactive ability is not eligible to be resolved, and only 'active conditional abilities become pending by meeting their conditions' (CR 9.2.8). Front face: 'Whenever you make a successful run, if your [mu] is full, you may flip this identity and gain 1[credit].' The face is down, and the Runner's MU is not full either." },
+        { "at": "run", "observe": "identityFace(Runner)", "equals": "back", "why": "Not a README key: which face of the Runner's identity is up, 'front' or 'back'. Nothing has flipped it yet." },
+        { "at": "decline", "observe": "legal(decline)", "equals": true, "why": "'you may'. CR 9.6.9a: 'Players are not required to trigger optional conditional abilities.'" },
+        { "at": "decline", "observe": "identityFace(Runner)", "equals": "back", "why": "Not a README key: which face of the Runner's identity is up, 'front' or 'back'. Not flipped." },
+        { "at": "decline", "observe": "runner.grip", "equals": 5, "why": "The card comes only with the flip." },
+        { "at": "decline", "observe": "runner.stack", "equals": 10, "why": "Not a README key: the number of cards in the stack. Nothing was drawn." },
+        { "at": "decline", "observe": "runner.credits", "equals": 5, "why": "Unchanged." },
+        { "at": "end", "observe": "identityFace(Runner)", "equals": "back", "why": "Not a README key: which face of the Runner's identity is up, 'front' or 'back'. The offer is not made again in this run: the run is declared successful once (CR 9.6.6)." },
+        { "at": "end", "observe": "runner.grip", "equals": 5, "why": "Unchanged." },
+        { "at": "end", "observe": "runner.clicks", "equals": 3, "why": "One click for the run." }
+      ]
+    },
+    {
+      "id": "flux-capacitor-no-target#a",
+      "confidence": "derived",
+      "rules": ["10.10.1", "10.10.2", "1.15.2", "1.2.4", "9.1.6", "6.9.3b", "1.15.2b", "9.3.2b", "9.6.5a", "1.15.2e", "1.15.3"],
+      "cards": ["Flux Capacitor", "Enigma", "Gordian Blade"],
+      "position": "Runner's turn, 4 clicks, 5 credits. HQ is protected by one rezzed Enigma (2 subroutines), which hosts Flux Capacitor. The Runner also has Gordian Blade installed. No installed card of either player has a power counter. Corp has 10 credits.",
+      "steps": [
+        { "label": "break-1", "do": "The Runner spends a click to run HQ, encounters Enigma, and in the paid ability window (CR 6.9.3b) pays 1 credit to Gordian Blade to break Enigma's first subroutine." },
+        { "label": "charge", "do": "The Runner tries to charge Gordian Blade with Flux Capacitor's ability." }
+      ],
+      "expect": [
+        { "at": "break-1", "observe": "runner.credits", "equals": 4, "why": "Gordian Blade: 'Interface → 1[credit]: Break 1 code gate subroutine.' 5 - 1. Its strength 2 matches Enigma's 2." },
+        { "at": "charge", "observe": "legal(charge)", "equals": false, "why": "CR 10.10.1: 'To charge is to place 1 power counter on a card that already has at least 1 hosted power counter. Cards with no hosted power counters cannot be charged.' CR 10.10.2: 'Only cards in the indicated set with at least 1 hosted power counter are valid targets.' CR 1.15.2b: only valid targets may be chosen." },
+        { "at": "charge", "observe": "cards the Runner may choose to charge", "equals": [], "why": "Plain words, not a README key: the cards the Runner may choose to charge with Flux Capacitor, by title. Flux Capacitor: 'The first time you break a subroutine during each encounter with host ice, you may charge 1 of your installed cards.' This is the first subroutine the Runner breaks in this encounter with the host ice, so the trigger condition is met and the ability becomes pending (CR 9.3.2b, 9.6.5a). But none of the Runner's installed cards has a power counter, so there is no valid target (CR 10.10.2). If the Runner triggers the ability anyway, no target is announced (CR 1.15.2e) and it resolves doing nothing (CR 1.15.3, 1.2.4). So there is nothing to choose and nothing to accept. Whether an offer with nothing to choose is still listed is read in flux-capacitor-no-target#a-offer." },
+        { "at": "charge", "observe": "counters(Gordian Blade,power)", "equals": 0, "why": "Nothing can be charged." },
+        { "at": "charge", "observe": "counters(Flux Capacitor,power)", "equals": 0, "why": "Flux Capacitor has no power counter and cannot charge itself (CR 10.10.1)." },
+        { "at": "charge", "observe": "runner.credits", "equals": 4, "why": "The ability has no cost." }
+      ]
+    },
+    {
+      "id": "flux-capacitor-no-target#a-offer",
+      "confidence": "inferred",
+      "rules": ["10.10.1", "10.10.2", "1.15.2", "1.2.4", "9.1.6", "6.9.3b", "9.3.2b", "9.6.5a", "9.2.8c", "1.15.2e", "1.15.3"],
+      "cards": ["Flux Capacitor", "Enigma", "Gordian Blade"],
+      "position": "As flux-capacitor-no-target#a. Runner's turn, 4 clicks, 5 credits. HQ is protected by one rezzed Enigma (2 subroutines), which hosts Flux Capacitor. The Runner also has Gordian Blade installed. No installed card of either player has a power counter. Corp has 10 credits.",
+      "steps": [
+        { "label": "break-1", "do": "The Runner spends a click to run HQ, encounters Enigma, and in the paid ability window (CR 6.9.3b) pays 1 credit to Gordian Blade to break Enigma's first subroutine." }
+      ],
+      "expect": [
+        { "at": "break-1", "observe": "the Runner has the option to trigger Flux Capacitor's ability", "equals": true, "why": "Plain words, not a README key: whether the pending ability may be listed for the Runner after the first break. Flux Capacitor: 'The first time you break a subroutine during each encounter with host ice, you may charge 1 of your installed cards.' This is the first subroutine the Runner breaks in this encounter with the host ice, so the trigger condition is met and the ability becomes pending (CR 9.3.2b, 9.6.5a). CR 9.2.8c gives the Runner 'the option to trigger a pending conditional ability they control'. A lack of targets does not stop the trigger: CR 1.15.2e, 'If there are not enough valid targets available, then that player chooses as many distinct targets as possible and the remaining targets are not announced', and the instruction then does as much as it can, which is nothing (CR 1.15.3, 1.2.4). So an offer may be listed, with no card to choose (flux-capacitor-no-target#a). Rejected reading: with no card that can be charged the ability cannot be triggered and no offer is made. The CR does not say whether an option that can change nothing has to be shown to the player." }
+      ]
+    },
+    {
+      "id": "flux-capacitor-no-target#b",
+      "confidence": "derived",
+      "rules": ["10.10.1", "10.10.2", "1.15.2", "1.2.4", "9.1.6", "6.9.3b", "9.3.2b", "9.6.5a", "1.14.5", "9.6.9a", "9.1.6b"],
+      "cards": ["Flux Capacitor", "Enigma", "Gordian Blade", "Earthrise Hotel"],
+      "position": "Runner's turn, 4 clicks, 5 credits. HQ is protected by one rezzed Enigma (2 subroutines), which hosts Flux Capacitor. The Runner also has Gordian Blade installed and Earthrise Hotel installed with 1 power counter on it. No other installed card has a power counter. Corp has 10 credits.",
+      "steps": [
+        { "label": "break-1", "do": "The Runner spends a click to run HQ, encounters Enigma, and in the paid ability window (CR 6.9.3b) pays 1 credit to Gordian Blade to break Enigma's first subroutine." },
+        { "label": "charge", "do": "The Runner uses Flux Capacitor's ability and charges Earthrise Hotel." }
+      ],
+      "expect": [
+        { "at": "break-1", "observe": "runner.credits", "equals": 4, "why": "Gordian Blade: 'Interface → 1[credit]: Break 1 code gate subroutine.' 5 - 1." },
+        { "at": "break-1", "observe": "chooser(charge)", "equals": "runner", "why": "Flux Capacitor: 'The first time you break a subroutine during each encounter with host ice, you may charge 1 of your installed cards.' This is the first subroutine the Runner breaks in this encounter with the host ice, so the trigger condition is met and the ability becomes pending (CR 9.3.2b, 9.6.5a). The Runner controls it and chooses the target (CR 1.14.5, 10.10.2)." },
+        { "at": "break-1", "observe": "cards the Runner may choose to charge", "equals": ["Earthrise Hotel"], "why": "Plain words, not a README key: the cards the Runner may choose to charge with Flux Capacitor, by title. CR 10.10.2: 'Only cards in the indicated set with at least 1 hosted power counter are valid targets.' The set is 'your installed cards'. Earthrise Hotel has 1 power counter; Gordian Blade and Flux Capacitor have none. The Runner may also decline ('you may', CR 9.6.9a)." },
+        { "at": "charge", "observe": "legal(charge)", "equals": true, "why": "Earthrise Hotel is the Runner's installed card and has a power counter (CR 10.10.1, 10.10.2). By choosing to do it the Runner uses Flux Capacitor (CR 9.1.6, 9.1.6b)." },
+        { "at": "charge", "observe": "counters(Earthrise Hotel,power)", "equals": 2, "why": "CR 10.10.1: 'To charge is to place 1 power counter on a card that already has at least 1 hosted power counter.' 1 + 1." },
+        { "at": "charge", "observe": "runner.credits", "equals": 4, "why": "The ability has no cost." }
+      ]
+    },
+    {
+      "id": "flux-capacitor-no-target#c",
+      "confidence": "derived",
+      "rules": ["10.10.1", "10.10.2", "1.15.2", "1.2.4", "9.1.6", "6.9.3b", "9.3.2b", "9.6.5a", "1.14.5", "9.6.9a", "9.6.6"],
+      "cards": ["Flux Capacitor", "Enigma", "Gordian Blade", "Earthrise Hotel"],
+      "position": "As flux-capacitor-no-target#b. Runner's turn, 4 clicks, 5 credits. HQ is protected by one rezzed Enigma (2 subroutines), which hosts Flux Capacitor. The Runner also has Gordian Blade installed and Earthrise Hotel installed with 1 power counter on it. No other installed card has a power counter. Corp has 10 credits.",
+      "steps": [
+        { "label": "break-1", "do": "The Runner spends a click to run HQ, encounters Enigma, and in the paid ability window (CR 6.9.3b) pays 1 credit to Gordian Blade to break Enigma's first subroutine." },
+        { "label": "charge", "do": "The Runner uses Flux Capacitor's ability and charges Earthrise Hotel." },
+        { "label": "break-2", "do": "In the same paid ability window the Runner pays 1 credit to Gordian Blade to break Enigma's second subroutine." },
+        { "label": "charge-2", "do": "The Runner tries to charge Earthrise Hotel with Flux Capacitor's ability again." }
+      ],
+      "expect": [
+        { "at": "break-1", "observe": "runner.credits", "equals": 4, "why": "Gordian Blade: 'Interface → 1[credit]: Break 1 code gate subroutine.' 5 - 1." },
+        { "at": "break-1", "observe": "chooser(charge)", "equals": "runner", "why": "Flux Capacitor: 'The first time you break a subroutine during each encounter with host ice, you may charge 1 of your installed cards.' This is the first subroutine the Runner breaks in this encounter with the host ice, so the trigger condition is met and the ability becomes pending (CR 9.3.2b, 9.6.5a). The Runner controls it and chooses the target (CR 1.14.5, 10.10.2)." },
+        { "at": "break-1", "observe": "cards the Runner may choose to charge", "equals": ["Earthrise Hotel"], "why": "Plain words, not a README key: the cards the Runner may choose to charge with Flux Capacitor, by title. CR 10.10.2: 'Only cards in the indicated set with at least 1 hosted power counter are valid targets.' The set is 'your installed cards'. Earthrise Hotel has 1 power counter; Gordian Blade and Flux Capacitor have none. The Runner may also decline ('you may', CR 9.6.9a)." },
+        { "at": "charge", "observe": "counters(Earthrise Hotel,power)", "equals": 2, "why": "Charged once: 1 + 1 (CR 10.10.1)." },
+        { "at": "break-2", "observe": "runner.credits", "equals": 3, "why": "A second credit to Gordian Blade: 4 - 1." },
+        { "at": "charge-2", "observe": "legal(charge-2)", "equals": false, "why": "Flux Capacitor: 'The first time you break a subroutine during each encounter with host ice, you may charge 1 of your installed cards.' 'The first time ... during each encounter' is an ordinal trigger condition (CR 9.3.2b). It was met by the first break, and the second break in the same encounter is not a first time, so no new instance becomes pending and no offer is made (CR 9.6.6). The same holds had the Runner declined at the first break (flux-capacitor-no-target#c-declined)." },
+        { "at": "charge-2", "observe": "counters(Earthrise Hotel,power)", "equals": 2, "why": "No second charge." },
+        { "at": "charge-2", "observe": "runner.credits", "equals": 3, "why": "Nothing more was paid." }
+      ]
+    },
+    {
+      "id": "flux-capacitor-no-target#c-declined",
+      "confidence": "derived",
+      "rules": ["10.10.1", "10.10.2", "1.15.2", "1.2.4", "9.1.6", "6.9.3b", "9.3.2b", "9.6.5a", "1.14.5", "9.6.9a", "9.6.6", "9.2.8e"],
+      "cards": ["Flux Capacitor", "Enigma", "Gordian Blade", "Earthrise Hotel"],
+      "position": "As flux-capacitor-no-target#b. Runner's turn, 4 clicks, 5 credits. HQ is protected by one rezzed Enigma (2 subroutines), which hosts Flux Capacitor. The Runner also has Gordian Blade installed and Earthrise Hotel installed with 1 power counter on it. No other installed card has a power counter. Corp has 10 credits.",
+      "steps": [
+        { "label": "break-1", "do": "The Runner spends a click to run HQ, encounters Enigma, and in the paid ability window (CR 6.9.3b) pays 1 credit to Gordian Blade to break Enigma's first subroutine." },
+        { "label": "decline", "do": "The Runner declines Flux Capacitor's offer." },
+        { "label": "break-2", "do": "In the same paid ability window the Runner pays 1 credit to Gordian Blade to break Enigma's second subroutine." },
+        { "label": "charge-2", "do": "The Runner tries to charge Earthrise Hotel with Flux Capacitor's ability now." }
+      ],
+      "expect": [
+        { "at": "break-1", "observe": "runner.credits", "equals": 4, "why": "Gordian Blade: 'Interface → 1[credit]: Break 1 code gate subroutine.' 5 - 1." },
+        { "at": "break-1", "observe": "chooser(decline)", "equals": "runner", "why": "Flux Capacitor: 'The first time you break a subroutine during each encounter with host ice, you may charge 1 of your installed cards.' This is the first subroutine the Runner breaks in this encounter with the host ice, so the trigger condition is met and the ability becomes pending (CR 9.3.2b, 9.6.5a). The Runner controls it and chooses the target (CR 1.14.5, 10.10.2)." },
+        { "at": "break-1", "observe": "cards the Runner may choose to charge", "equals": ["Earthrise Hotel"], "why": "Plain words, not a README key: the cards the Runner may choose to charge with Flux Capacitor, by title. CR 10.10.2: 'Only cards in the indicated set with at least 1 hosted power counter are valid targets.' The set is 'your installed cards'. Earthrise Hotel has 1 power counter; Gordian Blade and Flux Capacitor have none. The Runner may also decline ('you may', CR 9.6.9a)." },
+        { "at": "decline", "observe": "counters(Earthrise Hotel,power)", "equals": 1, "why": "'you may': the Runner declined (CR 9.6.9a), so nothing was placed." },
+        { "at": "break-2", "observe": "runner.credits", "equals": 3, "why": "A second credit to Gordian Blade: 4 - 1." },
+        { "at": "charge-2", "observe": "legal(charge-2)", "equals": false, "why": "Flux Capacitor: 'The first time you break a subroutine during each encounter with host ice, you may charge 1 of your installed cards.' 'The first time ... during each encounter' is an ordinal trigger condition (CR 9.3.2b). It was met by the first break, and the second break in the same encounter is not a first time, so no new instance becomes pending and no offer is made (CR 9.6.6). Declining at the first break does not save the offer for later: the pending instance was lost when the Runner passed (CR 9.2.8e), and the condition counts breaks, not uses (CR 9.1.6 is about when an ability is used, which this condition does not ask)." },
+        { "at": "charge-2", "observe": "counters(Earthrise Hotel,power)", "equals": 1, "why": "No second charge." },
+        { "at": "charge-2", "observe": "runner.credits", "equals": 3, "why": "Nothing more was paid." }
+      ]
     }
   ]
 }
