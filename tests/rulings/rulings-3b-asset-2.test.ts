@@ -536,7 +536,7 @@ describe("Luana Campos (CR 10.1.1, 10.3.1d, 1.13.3, 9.1.9a, 1.8.4a, 1.13.13)", (
     expect(fund(c)).toBe(1);
   });
 
-  it.skip("Luana Campos: trashed by Light the Fire! while she has no abilities, she gives the Corp no bad publicity (ruling 3; filed, area 10, CR 9.1.9a: the Corp takes the hosted counter, as if she still had her ability)", () => {
+  it("Luana Campos: trashed by Light the Fire! while she has no abilities, she gives the Corp no bad publicity (ruling 3; CR 9.1.9a)", () => {
     let s = luana({ grip: ["light-the-fire", "sure-gamble", "sure-gamble"] });
     s = runnerTurn(s, 10, "light-the-fire-1");
     s = act(s, {
@@ -558,7 +558,7 @@ describe("Luana Campos (CR 10.1.1, 10.3.1d, 1.13.3, 9.1.9a, 1.8.4a, 1.13.13)", (
     expect(hosted(s, LUANA)).toBe(0);
   });
 
-  it.skip("Luana Campos: derezzed and then trashed on access, she gives the Corp no bad publicity (ruling 4; filed, area 10, CR 9.1.7: the Corp takes the hosted counter although she is unrezzed)", () => {
+  it("Luana Campos: derezzed and then trashed on access, she gives the Corp no bad publicity (ruling 4; CR 9.1.7)", () => {
     const s = accessAndTrashLuana(divertPower(luana({ hq: ["divert-power"] })));
     expect(hosted(s, LUANA)).toBe(0);
     expect(badPublicity(s)).toBe(0);

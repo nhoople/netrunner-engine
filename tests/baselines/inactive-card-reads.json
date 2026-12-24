@@ -1,0 +1,985 @@
+{
+  "ownTest": {
+    "src/actions/access.ts#stealAdditionalCreditsTotal": [
+      "stealAdditionalCreditsWhileRezzed"
+    ],
+    "src/actions/apply.ts#applyResolved": [
+      "corpGainsOnFirstRunnerBasicGainCreditEachTurn",
+      "paidAbilities"
+    ],
+    "src/actions/breakSubroutine.ts#maybeFireOnHostFullyBrokenThisEncounter": [
+      "onFullyBreakProtectingIce",
+      "trashSelfWhenFullyBrokenByRunner"
+    ],
+    "src/actions/breakSubroutine.ts#maybeOpenTyrsHandInterrupt": [
+      "preventSubroutineBreakOnBioroidByTrash"
+    ],
+    "src/actions/breakSubroutine.ts#resolveTyrsHandRezDuringBreakInterrupt": [
+      "preventSubroutineBreakOnBioroidByTrash"
+    ],
+    "src/actions/costCards.ts#costCardNeedForAction": [
+      "rezAdditionalCostDerezSubtype",
+      "rezAdditionalCostForfeitAgenda"
+    ],
+    "src/actions/paidAbility.ts#usePaidAbility": [
+      "bioroidWorkCrewRequireAfterOperationPaidWindow",
+      "paidAbilitiesOncePerTurn"
+    ],
+    "src/actions/phase.ts#passWindow": [
+      "afterMandatoryDraw"
+    ],
+    "src/actions/play.ts#operationAfterResolveIsQuiet": [
+      "onRezOrPlayOutOfFactionGainCredits"
+    ],
+    "src/actions/run.ts#dailyBusinessShowSource": [
+      "interruptFirstDrawBottomOne"
+    ],
+    "src/actions/score.ts#advanceCard": [
+      "recurringSpendFor"
+    ],
+    "src/actions/score.ts#fireScoreOrStealSideEffects": [
+      "powerCounterOnAgendaScoredOrStolenFromThisServer",
+      "searchRdNonAgendaOnScoreFromServer"
+    ],
+    "src/actions/score.ts#scoreAgendaAction": [
+      "coreDamageOnAgendaScoredFromThisServer",
+      "handSizeBonus",
+      "onAgendaScored",
+      "onAgendaScoredFromThisServer"
+    ],
+    "src/cards/stubs.ts#applyAdvanceIceRecurringTowardAdvance": [
+      "recurringSpendFor"
+    ],
+    "src/cards/stubs.ts#applyAdvanceThisServerRecurringTowardAdvance": [
+      "recurringSpendFor"
+    ],
+    "src/cards/stubs.ts#continuousIceRezCostReduction": [
+      "bioroidIceRezCostReductionPerRunnerClickRemaining",
+      "iceRezCostReductionProtectingThisServer"
+    ],
+    "src/cards/stubs.ts#effectiveIceStrength": [
+      "advancedIceProtectingThisServerStrengthBonus",
+      "iceProtectingThisServerStrengthBonus",
+      "iceStrengthBonusPerFiveCorpCreditsWhenCorpCreditsGte",
+      "sameServerIceStrengthBonus",
+      "strengthBonusAtAdvancements",
+      "strengthBonusIfInstalledSubtype",
+      "strengthBonusIfNoInstalledSubtype",
+      "strengthBonusIfOutermostOnServer",
+      "strengthBonusIfRezzedThisTurn",
+      "strengthBonusIfSoleIceProtectingServer",
+      "strengthBonusPerIceProtectingThisServer",
+      "strengthBonusPerIcebreaker",
+      "strengthBonusPerRezzedIceWithSubtype",
+      "strengthBonusPerRunnerTag",
+      "strengthBonusProtectingArchives",
+      "strengthBonusProtectingHq",
+      "strengthBonusProtectingRd",
+      "strengthBonusProtectingRemote",
+      "strengthBonusWhileTagged",
+      "strengthCannotBeLowered",
+      "strengthPerAdvancement",
+      "strengthPerCorpCardInHq",
+      "strengthPerVirusCounter"
+    ],
+    "src/cards/stubs.ts#hostServerRezSpenders": [
+      "recurringSpendFor"
+    ],
+    "src/cards/stubs.ts#installedCardsTrashCostBonusTotal": [
+      "installedCardsTrashCostBonus"
+    ],
+    "src/cards/stubs.ts#rezCostDiscountPerOtherUnrezzedIce": [
+      "rezCostDiscountPerOtherUnrezzedIce"
+    ],
+    "src/cards/stubs.ts#rezCostDiscountPerRezzedSubtype": [
+      "rezCostDiscountPerRezzedSubtype"
+    ],
+    "src/cards/stubs.ts#runnerTrashCostForCard": [
+      "trashCostIncreasePerHostedCard"
+    ],
+    "src/effects/access/accessKinds.ts#applyAccessKinds": [
+      "onAccess"
+    ],
+    "src/effects/counters/counterPrimitives.ts#applyCounterPrimitive": [
+      "onPowerCountersEmpty",
+      "runnerHandSizePenaltyPerPowerCounter",
+      "scoreWhenPowerEmpty",
+      "strengthPerPowerCounter",
+      "trashWhenPowerEmpty"
+    ],
+    "src/effects/hostingAndTrash/corpHandAndDeckTrashKinds.ts#applyCorpHandAndDeckTrashKinds": [
+      "dynamicEtrSubroutineCountFromCorpHandSize"
+    ],
+    "src/effects/hostingAndTrash/corpInstalledTrashKinds.ts#trashCorpCardSet": [
+      "netDamageWheneverRunnerTrashesCorpCard",
+      "onRunnerTrashFromThisServerRootOrProtecting"
+    ],
+    "src/effects/hostingAndTrash/corpTrash.ts#activeRonaldFives": [
+      "runnerLosesClickWhenTrashesCorpCard"
+    ],
+    "src/effects/hostingAndTrash/corpTrash.ts#corpTrashRefused": [
+      "playersCannotTrashThisIce"
+    ],
+    "src/effects/hostingAndTrash/corpTrash.ts#markStaticHostTrashConditions": [
+      "playersCannotTrashThisIce"
+    ],
+    "src/effects/hostingAndTrash/corpTrash.ts#maybeFireHostileArchitecture": [
+      "meatDamageOnInstalledCorpTrashOncePerTurn"
+    ],
+    "src/effects/hostingAndTrash/corpTrash.ts#maybeFireWarroidTracker": [
+      "onRunnerTrashFromThisServerRootOrProtecting"
+    ],
+    "src/effects/hostingAndTrash/corpTrash.ts#maybeFireYakovCredits": [
+      "creditsOnTrashFromThisServer"
+    ],
+    "src/effects/hostingAndTrash/corpTrash.ts#noteCorpCardTrashedToArchives": [
+      "maxAccessOtherThanSelf",
+      "netDamageWheneverRunnerTrashesCorpCard",
+      "onTrash"
+    ],
+    "src/effects/hostingAndTrash/hostKinds.ts#applyHostKinds": [
+      "maxHostedCards",
+      "paidAbilities"
+    ],
+    "src/effects/hostingAndTrash/hostedCardKinds.ts#applyHostedCardKinds": [
+      "maxHostedCards",
+      "paidAbilities"
+    ],
+    "src/effects/hostingAndTrash/runnerInstalledTrashKinds.ts#applyRunnerInstalledTrashKinds": [
+      "maxInstalledRunnerTrashesPerEncounter"
+    ],
+    "src/effects/keywordsAndCredits/creditPrimitives.ts#applyCreditPrimitive": [
+      "nasxMaySpendUpTo2OnAbilityCreditGainToPlacePower"
+    ],
+    "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts#fireSiAfterCorpRezOrPlay": [
+      "onRezOrPlayOutOfFactionGainCredits"
+    ],
+    "src/effects/rez/rezDuringRunHooks.ts#fireIceRezDuringRunHooks": [
+      "oncePerTurnOnRezIceProtectingThisServerDuringRun"
+    ],
+    "src/effects/rez/rezKinds.ts#applyRezKindsWhenSourceExists": [
+      "maxHostedCards"
+    ],
+    "src/effects/rez/rezKinds.ts#fireDagAfterCorpRez": [
+      "onRezOtherCardInRootOrProtectingMayRezDiscount"
+    ],
+    "src/effects/searchAndDeck/draw.ts#openDbsBottomChoice": [
+      "interruptFirstDrawBottomOne"
+    ],
+    "src/effects/swap/swapKinds.ts#applySwapKinds": [
+      "onApproachIceOncePerRun"
+    ],
+    "src/effects/swap/swapKinds.ts#ramanRaiAsking": [
+      "onDrawMayLoseClickRevealSwapArchivesSameTypeOncePerTurn"
+    ],
+    "src/effects/triggers/chooseKinds.ts#applyChooseKinds": [
+      "onAccess"
+    ],
+    "src/effects/turnAndActions/turnAndActionKinds.ts#applyTurnAndActionKinds": [
+      "strengthBonusPerIceProtectingThisServer"
+    ],
+    "src/effects/turnAndActions/turnAndActionKinds.ts#fireSiAfterPaidAbilityClicks": [
+      "gainClickFirstTimeSpendClicksGteOnSameActionEachTurn"
+    ],
+    "src/legality/candidateClicks.ts#addClickActions": [
+      "hostAssetsOrAgendas",
+      "hostsBioroidIceIgnoreInstallCost",
+      "longTermInvestmentGainAbilityAtHostedCredits",
+      "paidAbilities",
+      "recurringSpendFor"
+    ],
+    "src/legality/candidatePending.ts#collectPendingCandidates": [
+      "paidAbilities",
+      "preventSubroutineBreakOnBioroidByTrash"
+    ],
+    "src/legality/candidatePending.ts#stealDecision": [
+      "stealAdditionalCreditsWhileRezzed"
+    ],
+    "src/legality/candidateRun.ts#addPaidWindowCandidates": [
+      "bioroidBreakMaxSubs",
+      "paidAbilities",
+      "rezAsNonIceDuringRunsOnServer"
+    ],
+    "src/legality/candidateRun.ts#addPaidWindowCandidates.consider": [
+      "bryanStinsonPlayArchivesTransactionWhileRunnerLt6c",
+      "paidAbilities",
+      "paidAbilitiesOncePerTurn"
+    ],
+    "src/legality/checkpointFirstEachTurnMarks.ts#markFirstArchivesRunBegin": [
+      "onFirstArchivesRunBeginThisTurn"
+    ],
+    "src/legality/checkpointFirstEachTurnMarks.ts#markFirstRunBegin": [
+      "onFirstRunBeginThisTurn"
+    ],
+    "src/legality/checkpointFirstEachTurnMarks.ts#markFirstTrashMatchingRunnerIdFaction": [
+      "onFirstTrashMatchingRunnerIdentityFactionEachTurn"
+    ],
+    "src/legality/checkpointHookMarks.ts#markDrawConditionals": [
+      "onDrawAgendaMayRevealAndInstall",
+      "onDrawIceMayRevealAndInstallProtectingThisServerPayingLess",
+      "onDrawMayLoseClickRevealSwapArchivesSameTypeOncePerTurn"
+    ],
+    "src/legality/checkpointHookMarks.ts#markUnsuccessfulRunServer": [
+      "onUnsuccessfulRunOnThisServer"
+    ],
+    "src/legality/checkpointRules.ts#hostedOnForbiddenHost": [
+      "cannotHostCards"
+    ],
+    "src/legality/checkpointRunMarks.ts#markApproachIce": [
+      "onApproachIce"
+    ],
+    "src/legality/checkpointRunMarks.ts#markApproachServer": [
+      "onApproachServer"
+    ],
+    "src/legality/checkpointRunMarks.ts#markEncounterEnd": [
+      "onEncounterEnd"
+    ],
+    "src/legality/checkpointRunMarks.ts#markEncounterEndRezzedThisTurn": [
+      "onEncounterEndIfRezzedThisTurn"
+    ],
+    "src/legality/checkpointRunMarks.ts#markIceOnPass": [
+      "onPass"
+    ],
+    "src/legality/checkpointRunMarks.ts#markPassAllIceProtectingServer": [
+      "onPassAllIceProtectingServer"
+    ],
+    "src/legality/checkpointRunMarks.ts#markPassRezzedIceProtectingServer": [
+      "onPassRezzedIceProtectingThisServer"
+    ],
+    "src/legality/checkpointRunMarks.ts#markSuccessfulRunEnd": [
+      "onSuccessfulRunEnd"
+    ],
+    "src/legality/query.ts#gateAction": [
+      "paidAbilities"
+    ],
+    "src/state/access/accessCard.ts#fireAccessAbilities": [
+      "addSelfToCorpScoreOnAgendaAccess",
+      "mustRevealAgendasAccessedFromRd",
+      "mustRevealWhenAccessedFromRd",
+      "onAccess",
+      "onAccessRequiresInstalled",
+      "onAccessRequiresRezzed",
+      "skipOnAccessFromArchives"
+    ],
+    "src/state/access/accessFilter.ts#otherAccessCaps": [
+      "maxAccessOtherThanSelf"
+    ],
+    "src/state/cardFlags/cardDeclarations.ts#consideredAdvancement": [
+      "iceProtectingThisServerAdditionalAdvancementCounters"
+    ],
+    "src/state/cardFlags/cardDeclarations.ts#naviMumbaiBlocksPaidAbilities": [
+      "blockRunnerPaidAbilitiesExceptIcebreakersAndMidAccess"
+    ],
+    "src/state/cardFlags/cardDeclarations.ts#noteSubroutineBrokenOnApIce": [
+      "synthDnaFirstApSubBrokenEachTurnNetDamage"
+    ],
+    "src/state/cardFlags/cardDeclarations.ts#onCardAdvanced": [
+      "oberthFirstAdvanceThisServerAdditionalAdvancement"
+    ],
+    "src/state/cardFlags/cardDeclarations.ts#onCorpCardInstalledInRemote": [
+      "placePowerCounterOnInstallCardInRemoteRoot"
+    ],
+    "src/state/cardFlags/cardDeclarations.ts#onIceRezzed": [
+      "mayMoveAnyAdvancementsFromSelfToRezzedIce"
+    ],
+    "src/state/cardFlags/cardDeclarations.ts#onRunnerTrashedFromServer": [
+      "mayPayCreditsToTagWhenRunnerTrashesFromThisServerOrRoot"
+    ],
+    "src/state/cardFlags/cardDeclarations.ts#onSuccessfulRunEnded": [
+      "additionalClickNextTurnOnSuccessfulRunEndIfRunnerLt6cOrNoClicks",
+      "recurringCreditsMax"
+    ],
+    "src/state/cardFlags/cardDeclarations.ts#onTagsRemoved": [
+      "netAnalyticsMayDrawWhenRunnerAvoidsOrRemovesTags"
+    ],
+    "src/state/cardFlags/cardDeclarations.ts#resolveDeclaration": [
+      "recurringCreditsMax"
+    ],
+    "src/state/cardFlags/cardDeclarations.ts#runnerCannotTrashWhileRezzed": [
+      "cannotBeTrashedByRunnerWhileRezzed"
+    ],
+    "src/state/cardFlags/cardDeclarations.ts#runnerHeapLocked": [
+      "cardsCannotLeaveRunnerHeap"
+    ],
+    "src/state/cardFlags/cardDeclarations.ts#syncLongTermInvestment": [
+      "longTermInvestmentGainAbilityAtHostedCredits",
+      "paidAbilities"
+    ],
+    "src/state/cardFlags/staticFlags.ts#breachCreditGain": [
+      "gainCreditsPerCardAccessedDuringBreach"
+    ],
+    "src/state/cardFlags/staticFlags.ts#geneticsPavilionDrawLimit": [
+      "runnerCannotDrawMoreThanPerTurn"
+    ],
+    "src/state/cardFlags/staticFlags.ts#onCardRezzed": [
+      "badPublicityOnRez"
+    ],
+    "src/state/cardFlags/staticFlags.ts#onInstalledCorpCardTrashed": [
+      "onTrashWhileRezzedTakeBadPublicity"
+    ],
+    "src/state/cardFlags/staticFlags.ts#traceBaseBonus": [
+      "traceBaseStrengthBonusDuringRunOnThisServer"
+    ],
+    "src/state/continuous/continuousCosts.ts#collectRunnerInstallCostDeltas": [
+      "hardwareInstallCostIncrease",
+      "programInstallCostIncrease",
+      "virtualResourceInstallCostIncrease"
+    ],
+    "src/state/continuous/continuousEffects.ts#collectBlankingEffects": [
+      "hostedProgramsLoseAbilities"
+    ],
+    "src/state/continuous/continuousEffects.ts#collectSubtypeGrantEffects": [
+      "continuousSubtypeGrants"
+    ],
+    "src/state/continuous/currents.ts#runnerCannotPlayCurrentEvents": [
+      "runnerCannotPlayCurrentEvents"
+    ],
+    "src/state/continuous/handSize.ts#computeRunnerMaxHandSize": [
+      "handSizeBonus",
+      "runnerHandSizeBonus",
+      "runnerHandSizePenaltyPerPowerCounter"
+    ],
+    "src/state/counters/advanceable.ts#mayAdvanceInstalledCard": [
+      "canAdvanceOnlyWhenRezzed"
+    ],
+    "src/state/counters/advanceable.ts#printsCanBeAdvanced": [
+      "canAdvance"
+    ],
+    "src/state/counters/powerCounters.ts#fireHostedCreditsOnAnyIceRez": [
+      "hostedCreditsOnAnyIceRez"
+    ],
+    "src/state/counters/powerCounters.ts#firePowerCounterOnAnyCardRez": [
+      "powerCounterOnAnyCardRez"
+    ],
+    "src/state/counters/powerCounters.ts#firePowerOnHarmonicIceRez": [
+      "powerCounterOnHarmonicIceRez"
+    ],
+    "src/state/counters/powerCounters.ts#syncNextSubtypeEtrSubs": [
+      "dynamicEtrSubroutineCountFromRezzedIceSubtype"
+    ],
+    "src/state/damageAndPrevention/damage.ts#sufferPickedDamage": [
+      "amplifyNetDamageOnTrashChosenEncounterType",
+      "placeAdvancementOnSufferMeatDamage"
+    ],
+    "src/state/hostingAndTrash/trash.ts#trashByCheckpoint": [
+      "onTrash"
+    ],
+    "src/state/hostingAndTrash/trash.ts#trashCorpCard": [
+      "mayShuffleIntoRdWhenTrashed",
+      "onTrashWhileAccessed"
+    ],
+    "src/state/hostingAndTrash/trashHooks.ts#fireMeatDamageWhenRunnerTakesTags": [
+      "meatDamageWhenRunnerTakesTags"
+    ],
+    "src/state/hostingAndTrash/trashHooks.ts#noteFirstInstallInServerRootThisTurn": [
+      "onFirstInstallInThisServerRootThisTurn"
+    ],
+    "src/state/hostingAndTrash/trashHooks.ts#noteHostileInfrastructure": [
+      "netDamageWheneverRunnerTrashesCorpCard"
+    ],
+    "src/state/hostingAndTrash/trashHooks.ts#noteTrashMatchingRunnerIdentityFaction": [
+      "onFirstTrashMatchingRunnerIdentityFactionEachTurn"
+    ],
+    "src/state/install/installCorp.ts#corpCreatedRemote": [
+      "gainCreditsOnCreateServer"
+    ],
+    "src/state/install/installCorp.ts#corpHostRefusal": [
+      "hostAssetsOnly",
+      "hostAssetsOrAgendas",
+      "hostsBioroidIceIgnoreInstallCost",
+      "maxHostedCards"
+    ],
+    "src/state/install/installCorp.ts#installSteps": [
+      "trashSelfOnCorpIceInstall"
+    ],
+    "src/state/install/installCorp.ts#offerAmazonIndustrialZoneRez": [
+      "mayImmediatelyRezIceOnInstallProtectingThisServerDiscount"
+    ],
+    "src/state/install/installRunner.ts#finishInstall": [
+      "handSizeBonus",
+      "recurringCreditsMax"
+    ],
+    "src/state/install/installRunner.ts#runnerInstallCost": [
+      "runnerFirstInstallCostIncreasePerPowerCounterOnThis"
+    ],
+    "src/state/install/programHardwareInstall.ts#noteInstalledThisTurn": [
+      "mayGainCreditWhenRunnerInstallsProgramHardwareOrVirtual"
+    ],
+    "src/state/keywordsAndCredits/costs.ts#effectiveEventPlayCost": [
+      "eventPlayExtraCostIfCopyInHeap"
+    ],
+    "src/state/keywordsAndCredits/costs.ts#firstDoubleOperationClickDiscountAvailable": [
+      "firstDoubleOperationClickDiscount"
+    ],
+    "src/state/keywordsAndCredits/costs.ts#noteCorpSpentAgendaCounters": [
+      "gainCreditsOnSpendAgendaCounter"
+    ],
+    "src/state/keywordsAndCredits/costs.ts#payCost": [
+      "trashWhenPowerEmpty"
+    ],
+    "src/state/keywordsAndCredits/outsidePoolSpend.ts#noteOutsidePoolSpendTriggers": [
+      "onSpendCreditsOutsidePoolDuringRunOncePerTurn"
+    ],
+    "src/state/keywordsAndCredits/runnerCredits.ts#hostedInstallSpendCards": [
+      "hostedCreditsSpendFor"
+    ],
+    "src/state/keywordsAndCredits/runnerCredits.ts#refillRecurringCredits": [
+      "recurringCreditsMax",
+      "recurringCreditsMaxEqualsRemoteServers",
+      "recurringCreditsMaxEqualsRunnerLink"
+    ],
+    "src/state/rez/iceRezHooks.ts#noteOnAnyIceRez": [
+      "onRezIceProtectingThisServer"
+    ],
+    "src/state/rez/rez.ts#derezCostTargets": [
+      "rezAdditionalCostDerezSubtype"
+    ],
+    "src/state/rez/rez.ts#iceRezAbilities": [
+      "onRez",
+      "tagsIfAgendaStolenThisRun"
+    ],
+    "src/state/rez/rez.ts#rezOnlyCreditCards.scoped": [
+      "recurringSpendFor"
+    ],
+    "src/state/rez/rez.ts#rezRefusal": [
+      "rezOnlyDuringCorpActionPhase",
+      "rezOnlyDuringCorpTurn",
+      "rezRequiresTagged"
+    ],
+    "src/state/rez/rez.ts#turnRootCardFaceup": [
+      "badPublicityCountersOnRez",
+      "powerCountersOnRez"
+    ],
+    "src/state/rez/rez.ts#watchdogFirstIceRezReduction": [
+      "firstIceRezCostReductionPerRunnerTag"
+    ],
+    "src/state/run/encounterEnd.ts#noteEncounterEnds": [
+      "loseClickOnProtectingIceEncounterEndIfBroke",
+      "placePowerPerUnbrokenSubOnAnyEncounterEnd",
+      "trashTopOfStackWhenAllSubsBrokenOnProtectingIce"
+    ],
+    "src/state/run/jackOutCosts.ts#portAnsonSources": [
+      "jackOutOnThisServerTrashRunnerProgram"
+    ],
+    "src/state/run/run.ts#initiateRun": [
+      "onRunDeclaredOnThisServerIfTagged",
+      "refundCreditsIfRunBeginsOnThisServerDuringClickAction"
+    ],
+    "src/state/run/runHooks.ts#anyFirstRunBeginSource": [
+      "onFirstRunBeginThisTurn"
+    ],
+    "src/state/run/runHooks.ts#note": [
+      "onApproachIce",
+      "onApproachIceOncePerRun",
+      "onApproachServer",
+      "onApproachServerOncePerRun",
+      "onEncounterEndIfNotFullyBroken",
+      "onEncounterEndIfPrintedSubroutineBroken",
+      "onPass"
+    ],
+    "src/state/run/runHooks.ts#noteApproachServer": [
+      "onApproachServer"
+    ],
+    "src/state/run/runHooks.ts#noteEncounterEndIfRezzed": [
+      "onEncounterEnd"
+    ],
+    "src/state/run/runHooks.ts#noteFirstArchivesRunBegin": [
+      "onFirstArchivesRunBeginThisTurn"
+    ],
+    "src/state/run/runHooks.ts#noteOnApproachIce": [
+      "onApproachIce"
+    ],
+    "src/state/run/runHooks.ts#notePassAllIceProtectingServer": [
+      "onPassAllIceProtectingServer"
+    ],
+    "src/state/run/runHooks.ts#notePassRezzedIceProtectingServer": [
+      "onPassRezzedIceProtectingThisServer"
+    ],
+    "src/state/run/runHooks.ts#noteSuccessfulRunEnd": [
+      "onSuccessfulRunEnd"
+    ],
+    "src/state/run/runHooks.ts#noteSuccessfulRunServerAbilities": [
+      "onSuccessfulRunOnThisServer",
+      "onSuccessfulRunThisServer"
+    ],
+    "src/state/run/runHooks.ts#noteUnsuccessfulRunServerAbilities": [
+      "onUnsuccessfulRunOnThisServer"
+    ],
+    "src/state/run/runHooks.ts#successfulRunSourceIds": [
+      "onSuccessfulRun"
+    ],
+    "src/state/run/runInitiateTax.ts#additionalRunInitiateTax": [
+      "additionalRunCostTrashAgendaFromScoreUnlessSuccessfulHqThisTurn",
+      "additionalRunInitiateClicks",
+      "additionalRunInitiatePerPowerCounter"
+    ],
+    "src/state/run/runLegality.ts#firstRunCannotTargetRemoteActive": [
+      "firstRunCannotTargetRemote"
+    ],
+    "src/state/run/runLegality.ts#offTheGridBlocksServer": [
+      "blocksRunnerRunsOnHostServer"
+    ],
+    "src/state/run/runStart.ts#collectPersistentAmazeTags": [
+      "tagsIfAgendaStolenThisRun"
+    ],
+    "src/state/setupAndEnd/gameEnd.ts#checkWinConditions": [
+      "winWhenBadPublicityCountersEmpty"
+    ],
+    "src/state/swap/swap.ts#hostAccepts": [
+      "hostsBioroidIceIgnoreInstallCost"
+    ],
+    "src/state/triggers/cardLifecycleHooks.ts#fireOnRez": [
+      "onRez"
+    ],
+    "src/state/triggers/storedTriggers.ts#fireFirstAdvancementOnServer": [
+      "onFirstAdvancementOnServerThisTurn"
+    ],
+    "src/state/triggers/storedTriggers.ts#fireWouldTakeBadPublicity": [
+      "onWouldTakeBadPublicity"
+    ],
+    "src/state/turnAndActions/break.ts#midwayStationBreakTax": [
+      "runnerIcebreakerAbilityAdditionalCostOnThisServer"
+    ],
+    "src/state/turnAndActions/clickHooks.ts#maybeFireSundewOnClickSpend": [
+      "gainCreditsOnFirstRunnerClickSpendThisTurn",
+      "refundCreditsIfRunBeginsOnThisServerDuringClickAction"
+    ],
+    "src/state/turnAndActions/clickHooks.ts#noteRunnerClickDuringRun": [
+      "runnerLosesAllCreditsOnClickLossDuringRunOnThisServer"
+    ],
+    "src/state/turnAndActions/corpActionHooks.ts#noteCorpActionType": [
+      "wageWorkersTrackActions"
+    ],
+    "src/state/turnAndActions/psi.ts#resolvePsi": [
+      "firstRevealSecretlySpentCreditsGainThatManyEachTurn",
+      "meatDamageWhenSecretSpendAmountsDiffer"
+    ],
+    "src/state/turnAndActions/scoring.ts#effectiveAdvancementRequirement": [
+      "advancementRequirementReduction"
+    ],
+    "src/state/turnAndActions/trace.ts#corpCreditsForTrace": [
+      "recurringSpendFor"
+    ],
+    "src/state/turnAndActions/trace.ts#resolveTrace": [
+      "onAnySuccessfulTraceGainAndRunnerLose"
+    ],
+    "src/state/visibility/expose.ts#beginExpose": [
+      "mayRezWhenCardWouldBeExposed"
+    ],
+    "src/state/visibility/expose.ts#exposeLegalTargets": [
+      "cardsCannotBeExposedThisServer"
+    ],
+    "src/state/visibility/expose.ts#hasPayableExposeInterrupt": [
+      "paidAbilities"
+    ],
+    "src/timing/graph/corpTurnSteps.ts#onResolve": [
+      "allottedClicksBonus",
+      "onCorpTurnEnd",
+      "onTurnBegin"
+    ],
+    "src/timing/graph/encounterIceSteps.ts#onResolve": [
+      "dynamicEtrSubroutineCountFromCorpAgendaPoints",
+      "dynamicEtrSubroutineCountFromCorpHandSize",
+      "dynamicEtrSubroutineCountFromRezzedIceSubtype",
+      "iceGainsTrashToResolveChosenSubOnEncounter",
+      "onEncounter",
+      "paidAbilities"
+    ],
+    "src/timing/graph/movementSteps.ts#onResolve": [
+      "approachServerEtrUnlessCreditsPerAdvancedIce",
+      "approachServerTax",
+      "onEncounterEndIfPrintedSubroutineBroken",
+      "onPassIceProtectingThisServerMaySwap"
+    ],
+    "src/timing/graph/runEndsSteps.ts#onResolve": [
+      "tagsIfAgendaStolenThisRun"
+    ],
+    "src/timing/graph/runnerTurnSteps.ts#onResolve": [
+      "onRunnerTurnBegin"
+    ],
+    "src/timing/graph/stepHelpers.ts#iceBypassBlockedByServerUpgrade": [
+      "cannotBeBypassed",
+      "iceCannotBeBypassedThisServer"
+    ],
+    "src/timing/graph/stepHelpers.ts#meetPassAllIceConditions": [
+      "hostsBioroidIceIgnoreInstallCost"
+    ],
+    "src/timing/graph/stepHelpers.ts#sweepDerezAtAnyTurnEnd": [
+      "derezAtAnyTurnEnd"
+    ],
+    "src/timing/graph/successSteps.ts#onResolve": [
+      "removePowerCounterOnAnySuccessfulRun",
+      "trashSelfOnCorpSuccessfulHqRun"
+    ],
+    "src/timing/graph/successSteps.ts#successBlockedOn": [
+      "runsCannotBeSuccessful"
+    ]
+  },
+  "noTest": {
+    "src/actions/apply.ts#resumeAfterEncounterStartTrace": [
+      "paidAbilities"
+    ],
+    "src/actions/breakSubroutine.ts#breakBioroidSubroutine": [
+      "bioroidBreakGivesCorpAllottedClickNextTurn"
+    ],
+    "src/actions/breakSubroutine.ts#breakBioroidSubroutines": [
+      "bioroidBreakGivesCorpAllottedClickNextTurn",
+      "bioroidBreakMaxSubs"
+    ],
+    "src/actions/breakSubroutine.ts#breakSubroutine": [
+      "runnerLoseCreditsOnBreakPrintedSubroutine",
+      "trashTopOfStackOnBreakSubIfRunnerHasAi"
+    ],
+    "src/actions/breakSubroutine.ts#finalizePendingSubroutineBreak": [
+      "bioroidBreakGivesCorpAllottedClickNextTurn"
+    ],
+    "src/actions/chooseOption.ts#chooseOption": [
+      "paidAbilities"
+    ],
+    "src/actions/paidAbility.ts#noteRunnerLostClicksOnCorpIce": [
+      "bioroidBreakGivesCorpAllottedClickNextTurn"
+    ],
+    "src/actions/rez.ts#rezzesAsNonIce": [
+      "rezAsNonIceDuringRunsOnServer"
+    ],
+    "src/cards/stubs.ts#cardExport": [
+      "onRez",
+      "paidAbilities",
+      "strengthBonusProtectingArchives",
+      "strengthBonusProtectingHq",
+      "strengthBonusProtectingRd",
+      "strengthBonusProtectingRemote"
+    ],
+    "src/cards/stubs.ts#effectiveBreakerStrength": [
+      "strengthBonusPerIcebreaker",
+      "strengthPerPowerCounter",
+      "strengthPerVirusCounter",
+      "threatStrengthBonus"
+    ],
+    "src/cards/stubs.ts#iceBlocksAiBreak": [
+      "cannotBreakWithAi",
+      "cannotBreakWithAiAtAdvancements"
+    ],
+    "src/cards/stubs.ts#iceBreakExceptSubtype": [
+      "cannotBreakExceptSubtype"
+    ],
+    "src/cards/stubs.ts#iceStrengthCannotBeLowered": [
+      "strengthCannotBeLowered"
+    ],
+    "src/cards/stubs.ts#rezCostDiscountIfAgendaScoredOrStolenThisTurn": [
+      "rezCostDiscountIfAgendaScoredOrStolenThisTurn"
+    ],
+    "src/cards/stubs.ts#rootRezCostReduction": [
+      "rootRezCostReductionThisServer",
+      "rootRezCostReductionThisServerIfThreat"
+    ],
+    "src/effects/hostingAndTrash/corpTrash.ts#maybeFireThreatGiveTagsOnRezzedTrash": [
+      "threatGiveTagsOnRezzedTrash"
+    ],
+    "src/effects/hostingAndTrash/corpTrash.ts#noteRonaldFiveForTrash": [
+      "runnerLosesClickWhenTrashesCorpCard"
+    ],
+    "src/effects/install/corpInstallThenRezOrAdvanceKinds.ts#applyCorpInstallThenRezOrAdvanceKindsWhenSourceExists": [
+      "maxHostedCards"
+    ],
+    "src/effects/ir/validate.ts#validateEffectTree": [
+      "onAccess"
+    ],
+    "src/effects/keywordsAndCredits/hostedCreditPrimitives.ts#takeHostedCredits": [
+      "clicksOnHostedEmpty",
+      "drawOnHostedEmpty",
+      "mayShuffleIntoRdWhenTrashed",
+      "trashWhenHostedCreditsEmpty"
+    ],
+    "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts#applyKeywordAndCreditKinds": [
+      "recurringCreditsMaxEqualsRemoteServers"
+    ],
+    "src/effects/searchAndDeck/searchAndArrange.ts#heapCardsWithTrashAbilities": [
+      "paidAbilities"
+    ],
+    "src/effects/turnAndActions/breakAndPlayHooks.ts#fireAfterBreakSubroutineHooks": [
+      "gainCreditWheneverRunnerBreaksSubroutine"
+    ],
+    "src/legality/checkpointHookMarks.ts#markCorpTurnEnd": [
+      "onCorpTurnEnd"
+    ],
+    "src/legality/checkpointRunMarks.ts#markBypass": [
+      "onBypass"
+    ],
+    "src/legality/checkpointRunMarks.ts#markEncounterEndNotFullyBroken": [
+      "onEncounterEndIfNotFullyBroken"
+    ],
+    "src/legality/checkpointRunMarks.ts#markEncounterEndPrintedSubroutineBroken": [
+      "onEncounterEndIfPrintedSubroutineBroken"
+    ],
+    "src/legality/checkpointRunMarks.ts#markSuccessfulRun": [
+      "onSuccessfulRun"
+    ],
+    "src/state/access/accessAbilityHooks.ts#noteAccessedCardAbilities": [
+      "onAccessNotFromRd",
+      "onAccessWhileInstalled"
+    ],
+    "src/state/access/accessTrash.ts#findCupellationHost": [
+      "maxHostedCards"
+    ],
+    "src/state/access/accessTrash.ts#mustTrashAccessed": [
+      "mustTrashWhenAccessedWhileInstalled"
+    ],
+    "src/state/cardFlags/cardDeclarations.ts#ensureConditionalSubroutine": [
+      "gainsEtrSubroutineWhileCurrentActive"
+    ],
+    "src/state/cardFlags/cardDeclarations.ts#hostLimitReason": [
+      "hostAssetsOnly",
+      "hostAssetsOrAgendas"
+    ],
+    "src/state/cardFlags/cardDeclarations.ts#notePowerCounters": [
+      "trashWhenPowerCountersEmpty",
+      "trashWhenPowerEmpty"
+    ],
+    "src/state/cardFlags/cardDeclarations.ts#onRunnerTurnBegan": [
+      "onTurnBegin"
+    ],
+    "src/state/cardFlags/cardDeclarations.ts#paidAbilitiesIncludingHosted": [
+      "paidAbilities"
+    ],
+    "src/state/cardFlags/staticFlags.ts#installBlockReason": [
+      "hqOrRdRootOnly"
+    ],
+    "src/state/continuous/continuousEffects.ts#collectSubtypeLayerSteps": [
+      "morphOddAdvancementSubtypeSwap"
+    ],
+    "src/state/continuous/continuousSubs.ts#gainedSubDecls": [
+      "continuousGainedSubDecls"
+    ],
+    "src/state/continuous/handSizeSubroutines.ts#syncCorpHandSizeSubroutines": [
+      "dynamicEtrSubroutineCountFromCorpHandSize"
+    ],
+    "src/state/counters/powerCounters.ts#firePowerCounterOnAnyCorpInstall": [
+      "powerCounterOnAnyCorpInstall"
+    ],
+    "src/state/counters/powerCounters.ts#syncEtrPerPowerCounterSubs": [
+      "etrSubroutinesPerPowerCounter"
+    ],
+    "src/state/counters/powerCounters.ts#syncGainsSubroutinesPerAdvancement": [
+      "continuousGainedSubDecls"
+    ],
+    "src/state/damageAndPrevention/damage.ts#dealDamage": [
+      "paidAbilities"
+    ],
+    "src/state/damageAndPrevention/damage.ts#hasPayableDamageInterrupt": [
+      "paidAbilities"
+    ],
+    "src/state/damageAndPrevention/prevent.ts#pendingMandatoryDamageInterrupts": [
+      "paidAbilities"
+    ],
+    "src/state/hostingAndTrash/trashHooks.ts#fireCorpOnTrash": [
+      "onTrash"
+    ],
+    "src/state/hostingAndTrash/trashHooks.ts#noteRunnerCardTrashedToHeap": [
+      "onTrash"
+    ],
+    "src/state/hostingAndTrash/trashHooks.ts#noteRunnerInstalledCardTrashing": [
+      "maxInstalledRunnerTrashesPerEncounter"
+    ],
+    "src/state/hostingAndTrash/trashPrevent.ts#hasPayableTrashInterrupt": [
+      "paidAbilities"
+    ],
+    "src/state/install/installCorp.ts#corpInstallDestinationRefusal": [
+      "installServers",
+      "remoteOnly"
+    ],
+    "src/state/install/installCorp.ts#isRegion": [
+      "limitOnePerServer"
+    ],
+    "src/state/install/installCorp.ts#planInstall": [
+      "hostsBioroidIceIgnoreInstallCost",
+      "installServers"
+    ],
+    "src/state/install/installRunner.ts#hostSlotsLeft": [
+      "maxHostedCards"
+    ],
+    "src/state/install/installRunner.ts#runnerHostRefusal": [
+      "maxHostedCards"
+    ],
+    "src/state/keywordsAndCredits/runnerCredits.ts#creditsAvailableForInstall": [
+      "recurringSpendFor"
+    ],
+    "src/state/keywordsAndCredits/runnerCredits.ts#programUseRecurringCreditsAvailable": [
+      "recurringSpendFor"
+    ],
+    "src/state/keywordsAndCredits/runnerCredits.ts#recurringCreditsForCentralRun": [
+      "recurringSpendFor"
+    ],
+    "src/state/keywordsAndCredits/runnerCredits.ts#recurringCreditsForProgramOrHardware": [
+      "recurringSpendFor"
+    ],
+    "src/state/keywordsAndCredits/runnerCredits.ts#recurringMatchesPurpose": [
+      "recurringSpendFor"
+    ],
+    "src/state/keywordsAndCredits/runnerCredits.ts#refillRecurringCredits.hasRecurringPool": [
+      "recurringCreditsMax",
+      "recurringCreditsMaxEqualsRemoteServers",
+      "recurringCreditsMaxEqualsRunnerLink"
+    ],
+    "src/state/keywordsAndCredits/runnerCredits.ts#runnerCardsForHostedSpend": [
+      "hostedCreditsSpendFor"
+    ],
+    "src/state/keywordsAndCredits/runnerCredits.ts#spendCreditsForInstall": [
+      "recurringSpendFor"
+    ],
+    "src/state/keywordsAndCredits/runnerCredits.ts#spendRunnerCreditsFor": [
+      "recurringSpendFor"
+    ],
+    "src/state/keywordsAndCredits/runnerCredits.ts#takeFromCentralRunRecurring": [
+      "recurringSpendFor"
+    ],
+    "src/state/keywordsAndCredits/runnerCredits.ts#takeFromProgramOrHardwareRecurring": [
+      "recurringSpendFor"
+    ],
+    "src/state/keywordsAndCredits/tags.ts#hasPayableTagInterrupt": [
+      "paidAbilities"
+    ],
+    "src/state/rez/rez.ts#chooseRezPowerCounters": [
+      "rezSpendCreditsForPowerCounters"
+    ],
+    "src/state/rez/rez.ts#loadRecurringCredits": [
+      "recurringCreditsMax",
+      "recurringCreditsMaxEqualsRemoteServers",
+      "recurringCreditsMaxEqualsRunnerLink"
+    ],
+    "src/state/rez/rez.ts#quoteRezCost": [
+      "rezCostIncreasePerCorpCardInHq",
+      "rezCostReductionPerAdvancement"
+    ],
+    "src/state/rez/rez.ts#rezAdditionalCosts": [
+      "rezAdditionalCost",
+      "rezAdditionalCostDerezSubtype",
+      "rezAdditionalCostForfeitAgenda"
+    ],
+    "src/state/rez/rez.ts#rezForfeitPays": [
+      "rezForfeitAgendaPays"
+    ],
+    "src/state/rez/rez.ts#rootCardRezAbilities": [
+      "handSizeBonus"
+    ],
+    "src/state/run/endTheRun.ts#hasPayableEndTheRunInterrupt": [
+      "paidAbilities"
+    ],
+    "src/state/run/onEncounter.ts#resolvePendingOnEncounter": [
+      "onEncounter"
+    ],
+    "src/state/run/onEncounter.ts#runnerHasWhenEncounteredInterrupt": [
+      "paidAbilities"
+    ],
+    "src/state/run/onEncounter.ts#securityNexusTraceOffered": [
+      "paidAbilities"
+    ],
+    "src/state/run/runHooks.ts#note": [
+      "onEncounterEndIfRezzedThisTurn"
+    ],
+    "src/state/run/runHooks.ts#noteBypassTriggers": [
+      "onBypass"
+    ],
+    "src/state/run/runHooks.ts#noteEncounterEndIfNotFullyBroken": [
+      "onEncounterEndIfNotFullyBroken"
+    ],
+    "src/state/run/runHooks.ts#noteEncounterEndIfPrintedSubroutineBroken": [
+      "onEncounterEndIfPrintedSubroutineBroken"
+    ],
+    "src/state/run/runHooks.ts#noteEncounterEndIfRezzedThisTurn": [
+      "onEncounterEndIfRezzedThisTurn"
+    ],
+    "src/state/run/runHooks.ts#noteOnSuccessfulRun": [
+      "onSuccessfulRun"
+    ],
+    "src/state/run/runHooks.ts#queueSuccessfulRun": [
+      "onSuccessfulRun"
+    ],
+    "src/state/run/runStart.ts#modifiersFromStartsRun": [
+      "onSuccessfulRun"
+    ],
+    "src/state/swap/swap.ts#rootAccepts": [
+      "installServers",
+      "remoteOnly"
+    ],
+    "src/state/swap/swap.ts#rootAccepts.oneOfAKind": [
+      "limitOnePerServer"
+    ],
+    "src/state/triggers/cardLifecycleHooks.ts#fireOnAccess": [
+      "onAccess"
+    ],
+    "src/state/triggers/cardLifecycleHooks.ts#fireOnEncounterEnd": [
+      "onEncounterEnd"
+    ],
+    "src/state/triggers/cardLifecycleHooks.ts#fireOnFullyBreak": [
+      "onFullyBreak"
+    ],
+    "src/state/triggers/cardLifecycleHooks.ts#fireOnMovedToServerRoot": [
+      "onMovedToServerRoot"
+    ],
+    "src/state/triggers/cardLifecycleHooks.ts#noteRunnerFullyBreak": [
+      "onFullyBreak"
+    ],
+    "src/state/triggers/miscConditionalHooks.ts#fireOnAgendaScoredOrStolen": [
+      "onAgendaScoredOrStolen"
+    ],
+    "src/state/triggers/miscConditionalHooks.ts#fireOnDiscardPhaseEnd": [
+      "onDiscardPhaseEnd"
+    ],
+    "src/state/triggers/storedTriggers.ts#fireExposeWhileInstalled": [
+      "onExposeWhileInstalled"
+    ],
+    "src/state/turnAndActions/break.ts#breakerExemptFromCap": [
+      "maxPrintedSubsBreakExceptSubtype"
+    ],
+    "src/state/turnAndActions/break.ts#printedBreakCap": [
+      "maxPrintedSubsBreakablePerEncounterAtAdvancements"
+    ],
+    "src/state/turnAndActions/corpTurnBeginHooks.ts#noteCorpOnTurnBegin": [
+      "onTurnBegin"
+    ],
+    "src/state/turnAndActions/corpTurnEndHooks.ts#noteOnCorpTurnEnd": [
+      "onCorpTurnEnd"
+    ],
+    "src/state/turnAndActions/phaseEndHooks.ts#noteCorpActionPhaseEnd": [
+      "onCorpActionPhaseEnd"
+    ],
+    "src/state/turnAndActions/runnerTurnBeginHooks.ts#noteOnRunnerTurnBegin": [
+      "onRunnerTurnBegin"
+    ],
+    "src/state/turnAndActions/runnerTurnBeginHooks.ts#noteRunnerIdentityOnTurnBegin": [
+      "onTurnBegin"
+    ],
+    "src/state/turnAndActions/runnerTurnBeginHooks.ts#noteRunnerRigTurnBegin": [
+      "onTurnBegin"
+    ],
+    "src/state/turnAndActions/runnerTurnBeginHooks.ts#noteRunnerScoreOnTurnBegin": [
+      "onTurnBegin"
+    ],
+    "src/state/turnAndActions/scoring.ts#runnerScoredAgendaPointsModifier": [
+      "runnerScoredAgendaPointsModifier"
+    ],
+    "src/state/turnAndActions/trace.ts#resolveTrace.fireTraceHook": [
+      "onSuccessfulTraceDuringRun"
+    ],
+    "src/state/turnAndActions/trace.ts#spendCorpCreditsForTrace.trySpend": [
+      "recurringSpendFor"
+    ],
+    "src/state/visibility/seatVisibility.ts#revealedWhileAccessed": [
+      "mustRevealWhenAccessedFromRd"
+    ],
+    "src/timing/graph/encounterIceSteps.ts#<module>": [
+      "dynamicEtrSubroutineCountFromCorpHandSize"
+    ],
+    "src/timing/graph/encounterIceSteps.ts#onResolve": [
+      "threatCannotSpendCreditsDuringSubs"
+    ],
+    "src/timing/graph/movementSteps.ts#<module>": [
+      "paidAbilities"
+    ],
+    "src/timing/graph/runnerTurnSteps.ts#onResolve": [
+      "allottedClicksBonus",
+      "runnerAllottedClicksBonus"
+    ]
+  }
+}

@@ -1,4 +1,5 @@
 /** Legal targets and restrictions for trashing installed cards (CR 1.16.1c), and the first-R&D-trash hook. */
+import { installedAbilitiesActive } from "../../state/continuous/abilities.js";
 import type { GameState } from "../../state/types/game.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { CR } from "../../timing/labels.js";
@@ -96,11 +97,9 @@ export function trashingKeepsScoreRestriction(
   trashId: string,
 ): boolean {
   if (agenda.type !== "agenda") return true;
-  const up = state.cards[trashId];
-  const reduction =
-    up?.rezzed || up?.persistent
-      ? (up.advancementRequirementReduction ?? 0)
-      : 0;
+  const reduction = installedAbilitiesActive(state, trashId)
+    ? (state.cards[trashId]?.advancementRequirementReduction ?? 0)
+    : 0;
   if (reduction <= 0) return true;
   const req = effectiveAdvancementRequirement(state, agenda) + reduction;
   return (agenda.advancementCounters ?? 0) >= req;

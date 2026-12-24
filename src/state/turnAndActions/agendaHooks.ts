@@ -1,6 +1,6 @@
 /** First agenda scored/stolen this turn (Phật Gioan-class). */
 
-import { abilitiesSuppressed } from "../continuous/abilities.js";
+import { installedAbilitiesActive } from "../continuous/abilities.js";
 import type { GameState } from "../types/game.js";
 
 /**
@@ -15,8 +15,7 @@ export function fireFirstAgendaScoredOrStolenThisTurn(state: GameState): void {
     for (const id of [...server.root, ...server.ice]) {
       const card = state.cards[id];
       if (!card?.onFirstAgendaScoredOrStolenThisTurn) continue;
-      if (!card.rezzed && !card.persistent) continue;
-      if (abilitiesSuppressed(state, id)) continue;
+      if (!installedAbilitiesActive(state, id)) continue;
       state.turn.firstAgendaScoredOrStolenMetPending = true;
       return;
     }

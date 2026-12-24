@@ -3,6 +3,7 @@
  */
 import { HQ_RANDOM_CANDIDATE } from "../../src/state/access/candidateZones.js";
 import { describe, expect, it, beforeAll } from "vitest";
+import { hasAbilityFlag } from "../../src/effects/abilityRecord.js";
 import {
   assertCardsPinnedTag,
   assertPinnedTag,
@@ -1270,7 +1271,9 @@ describe("system-core-2019", () => {
 
       it("Red Herrings is Persistent with server steal credit cost", () => {
         const def = getCardDef("red-herrings");
-        expect(def.persistent).toBe(true);
+        expect(
+          def.abilities?.some((a) => hasAbilityFlag(a.flag, "persistent")),
+        ).toBe(true);
         expect(def.stealAdditionalCreditsFromProtectingServer).toBe(5);
       });
 

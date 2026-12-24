@@ -1847,5 +1847,65 @@
     "rule": "6.5.7a",
     "area": "area 11",
     "note": "The Runner fully breaks ice the first time all its subroutines are broken, whatever broke them (CR 6.5.7a). The engine offers Hippo only after an icebreaker's break, not after break_subroutine_on_self. Negotiator, Hákarl 1.0, Markus 1.0, Kamali 1.0 and Hudson 1.0 use the same kind (not run). Also skipped in tests/rulings/rulings-3c-ice-1.test.ts."
+  },
+  {
+    "batch": "fx-facedown-upgrades",
+    "case": "1.16.10b-daniela-steal-one-card",
+    "observations": [
+      {
+        "key": "steal::legal(steal)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "steal::zone(Project Atlas)",
+        "expected": "root:remote",
+        "engine": "runner-score"
+      },
+      {
+        "key": "steal::runner.grip",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "steal::runner.score",
+        "expected": 0,
+        "engine": 2
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.16.10b",
+    "area": "area 15",
+    "note": "A cost that cannot be paid in full is not paid at all, and the move is not allowed (CR 1.16.10b). The engine takes the 1 card there is as Daniela's 2-card additional cost and lets the Runner steal. Also skipped in tests/state/continuous/inactive-corp-card-abilities.test.ts."
+  },
+  {
+    "batch": "fx-facedown-upgrades",
+    "case": "1.16.10b-daniela-trash-one-card",
+    "observations": [
+      {
+        "key": "trash::legal(trash)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "trash::zone(Daniela Jorge Inácio)",
+        "expected": "root:remote",
+        "engine": "archives"
+      },
+      {
+        "key": "trash::runner.grip",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "trash::runner.credits",
+        "expected": 10,
+        "engine": 8
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.16.10b",
+    "area": "area 15",
+    "note": "A cost that cannot be paid in full is not paid at all, and the move is not allowed (CR 1.16.10b). The engine takes the 1 card there is as Daniela's 2-card additional cost and lets the Runner trash her. Also skipped in tests/state/continuous/inactive-corp-card-abilities.test.ts."
   }
 ]

@@ -1,13 +1,43 @@
 {
   "batch": "fx-facedown-upgrades",
-  "reader": { "model": "claude-fable-5-2" },
-  "sources": { "cr": "v26.03", "cards": "v1.148.10" },
+  "title": "FX-facedown-upgrades: Daniela Jorge Inácio's additional costs, rezzed and unrezzed, with a grip that can or cannot pay",
+  "reader": {
+    "model": "claude-fable-5-2",
+    "name": "Claude Fable 5.2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.10"
+  },
+  "scenarios": [
+    "1.16.10b-daniela-steal-one-card",
+    "1.16.10-daniela-steal-two-cards",
+    "1.16.10b-daniela-trash-one-card",
+    "1.16.10-daniela-trash-two-cards",
+    "9.1.7-daniela-unrezzed-trash-no-cards",
+    "9.1.7-daniela-unrezzed-steal-no-cards"
+  ],
   "cases": [
     {
       "id": "1.16.10b-daniela-steal-one-card",
+      "example": "1.16.10b-daniela-steal-one-card",
       "confidence": "derived",
-      "rules": ["1.16.1", "1.16.10", "1.16.10b", "1.17.3d", "7.1.6", "7.1.6a", "7.2.3", "7.2.4", "1.8.3a", "9.1.7"],
-      "cards": ["Daniela Jorge Inácio", "Project Atlas"],
+      "rules": [
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "1.17.3d",
+        "7.1.6",
+        "7.1.6a",
+        "7.2.3",
+        "7.2.4",
+        "1.8.3a",
+        "9.1.7"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio",
+        "Project Atlas"
+      ],
       "position": "A remote server with no ice. Its root holds Daniela Jorge Inácio (rezzed) and Project Atlas (installed, 0 advancement counters). The Corp has no other installed cards. The Runner has nothing installed, exactly 1 card in the grip, 10 credits, 0 tags, an empty score area and plenty of cards in the stack.",
       "steps": [
         {
@@ -48,9 +78,26 @@
     },
     {
       "id": "1.16.10-daniela-steal-two-cards",
+      "example": "1.16.10-daniela-steal-two-cards",
       "confidence": "derived",
-      "rules": ["1.16.1", "1.16.10", "1.16.10a", "1.16.10c", "1.17.1", "1.17.3", "7.1.6", "7.1.6a", "7.2.3", "8.2.10", "1.8.3a", "9.1.7"],
-      "cards": ["Daniela Jorge Inácio", "Project Atlas"],
+      "rules": [
+        "1.16.1",
+        "1.16.10",
+        "1.16.10a",
+        "1.16.10c",
+        "1.17.1",
+        "1.17.3",
+        "7.1.6",
+        "7.1.6a",
+        "7.2.3",
+        "8.2.10",
+        "1.8.3a",
+        "9.1.7"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio",
+        "Project Atlas"
+      ],
       "position": "A remote server with no ice. Its root holds Daniela Jorge Inácio (rezzed) and Project Atlas (installed, 0 advancement counters). The Corp has no other installed cards. The Runner has nothing installed, exactly 2 cards in the grip, 10 credits, 0 tags, an empty score area and plenty of cards in the stack.",
       "steps": [
         {
@@ -91,9 +138,21 @@
     },
     {
       "id": "1.16.10b-daniela-trash-one-card",
+      "example": "1.16.10b-daniela-trash-one-card",
       "confidence": "derived",
-      "rules": ["1.16.1", "1.16.10", "1.16.10b", "7.1.5", "7.2.2", "7.2.4", "1.8.3a", "9.1.7"],
-      "cards": ["Daniela Jorge Inácio"],
+      "rules": [
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "7.1.5",
+        "7.2.2",
+        "7.2.4",
+        "1.8.3a",
+        "9.1.7"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio"
+      ],
       "position": "A remote server with no ice. Its root holds only Daniela Jorge Inácio (rezzed, trash cost 2). The Corp has no other installed cards. The Runner has nothing installed, exactly 1 card in the grip, 10 credits, 0 tags and plenty of cards in the stack.",
       "steps": [
         {
@@ -134,9 +193,23 @@
     },
     {
       "id": "1.16.10-daniela-trash-two-cards",
+      "example": "1.16.10-daniela-trash-two-cards",
       "confidence": "derived",
-      "rules": ["1.16.1", "1.16.10", "1.16.10b", "7.1.5", "7.2.2", "7.1.7", "8.2.12", "1.19.1", "1.8.3a", "9.1.7"],
-      "cards": ["Daniela Jorge Inácio"],
+      "rules": [
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "7.1.5",
+        "7.2.2",
+        "7.1.7",
+        "8.2.12",
+        "1.19.1",
+        "1.8.3a",
+        "9.1.7"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio"
+      ],
       "position": "A remote server with no ice. Its root holds only Daniela Jorge Inácio (rezzed, trash cost 2). The Corp has no other installed cards. The Runner has nothing installed, exactly 2 cards in the grip, 10 credits, 0 tags and plenty of cards in the stack.",
       "steps": [
         {
@@ -177,9 +250,31 @@
     },
     {
       "id": "9.1.7-daniela-unrezzed-trash-no-cards",
+      "example": "9.1.7-daniela-unrezzed-trash-no-cards",
       "confidence": "derived",
-      "rules": ["1.8.3a", "1.8.3c", "1.8.4", "1.8.4a", "1.8.6", "9.1.7", "9.1.8", "9.1.8b", "9.1.8d", "9.1.8e", "9.3.3a", "9.3.3h", "7.1.2", "7.1.5", "7.2.2", "8.2.12", "1.16.1", "1.16.10"],
-      "cards": ["Daniela Jorge Inácio"],
+      "rules": [
+        "1.8.3a",
+        "1.8.3c",
+        "1.8.4",
+        "1.8.4a",
+        "1.8.6",
+        "9.1.7",
+        "9.1.8",
+        "9.1.8b",
+        "9.1.8d",
+        "9.1.8e",
+        "9.3.3a",
+        "9.3.3h",
+        "7.1.2",
+        "7.1.5",
+        "7.2.2",
+        "8.2.12",
+        "1.16.1",
+        "1.16.10"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio"
+      ],
       "position": "A remote server with no ice. Its root holds only Daniela Jorge Inácio, installed but not rezzed (trash cost 2). The Corp does not rez her during the run and has no other installed cards. The Runner has nothing installed, 0 cards in the grip, 10 credits, 0 tags and plenty of cards in the stack.",
       "steps": [
         {
@@ -220,9 +315,30 @@
     },
     {
       "id": "9.1.7-daniela-unrezzed-steal-no-cards",
+      "example": "9.1.7-daniela-unrezzed-steal-no-cards",
       "confidence": "derived",
-      "rules": ["1.8.3a", "1.8.3c", "1.8.4", "1.8.4a", "1.8.6", "9.1.7", "9.1.8", "9.1.8e", "9.1.8i", "9.3.6e", "9.12.5a", "7.1.6", "7.2.3", "1.17.1", "1.17.3d", "8.2.10"],
-      "cards": ["Daniela Jorge Inácio", "Project Atlas"],
+      "rules": [
+        "1.8.3a",
+        "1.8.3c",
+        "1.8.4",
+        "1.8.4a",
+        "1.8.6",
+        "9.1.7",
+        "9.1.8",
+        "9.1.8e",
+        "9.1.8i",
+        "9.3.6e",
+        "9.12.5a",
+        "7.1.6",
+        "7.2.3",
+        "1.17.1",
+        "1.17.3d",
+        "8.2.10"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio",
+        "Project Atlas"
+      ],
       "position": "A remote server with no ice. Its root holds Daniela Jorge Inácio, installed but not rezzed, and Project Atlas (installed, 0 advancement counters). The Corp does not rez Daniela during the run and has no other installed cards. The Runner has nothing installed, 0 cards in the grip, 10 credits, 0 tags, an empty score area and plenty of cards in the stack.",
       "steps": [
         {

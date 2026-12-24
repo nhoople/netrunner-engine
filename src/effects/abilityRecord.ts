@@ -428,7 +428,6 @@ export function applyAbilityRecords(
     if (err) return err;
     const record = ability as AbilityRecord;
     const effect = withCondition(record);
-    if (hasFlag(record.flag, "persistent")) card.persistent = true;
 
     if (record.class === "play") {
       // The record is the play text (CR 9.3.7d). Readers use playEffectFromCard.
@@ -616,11 +615,6 @@ export function hasAbilityFlag(
   word: string,
 ): boolean {
   return flagList(flag).some((item) => item === word);
-}
-
-/** @deprecated prefer hasAbilityFlag */
-function hasFlag(flag: AbilityFlagValue | undefined, word: string): boolean {
-  return hasAbilityFlag(flag, word);
 }
 
 export function threatValue(

@@ -1,7 +1,10 @@
 /** Hooks after a subroutine is broken and after an operation or event resolves, moved out of `effects/eval.ts`. */
 import type { GameState } from "../../state/types/game.js";
 import { allSubroutinesBrokenByRunner } from "../../state/turnAndActions/break.js";
-import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
+import {
+  abilitiesSuppressed,
+  installedAbilitiesActive,
+} from "../../state/continuous/abilities.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { runnerIsTagged } from "../../state/keywordsAndCredits/tags.js";
 import { addBreakerStrengthBoostThisRun } from "../../state/continuous/lingeringEffects.js";
@@ -57,9 +60,8 @@ export function fireAfterBreakSubroutineHooks(
     for (const sid of root) {
       const up = state.cards[sid];
       const amt = up?.gainCreditsOnBreakSubThisServerIfTagged;
-      if (!up || (!up.rezzed && !up.persistent) || typeof amt !== "number") {
-        continue;
-      }
+      if (!up || typeof amt !== "number") continue;
+      if (!installedAbilitiesActive(state, sid)) continue;
       state.corp.credits += amt;
       log(
         state,

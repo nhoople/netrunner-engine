@@ -2,6 +2,7 @@
  * old-hollywood play tests.
  */
 import { describe, expect, it, beforeAll } from "vitest";
+import { hasAbilityFlag } from "../../src/effects/abilityRecord.js";
 import {
   assertCardsPinnedTag,
   assertPinnedTag,
@@ -58,7 +59,11 @@ describe("old-hollywood", () => {
         );
         expect(getCardDef("early-premiere").onTurnBegin).toBeTruthy();
         expect(playEffectFromCard(getCardDef("casting-call"))).toBeTruthy();
-        expect(getCardDef("old-hollywood-grid").persistent).toBe(true);
+        expect(
+          getCardDef("old-hollywood-grid").abilities?.some((a) =>
+            hasAbilityFlag(a.flag, "persistent"),
+          ),
+        ).toBe(true);
         expect(
           getCardDef("old-hollywood-grid").cannotStealUnlessCopyInRunnerScore,
         ).toBe(true);

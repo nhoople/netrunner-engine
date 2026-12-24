@@ -82,7 +82,7 @@ export interface CardDef {
    */
   stealAdditionalCreditsWhileRezzed?: number;
   /**
-   * While rezzed (or Persistent), additional credits to steal an agenda from
+   * While rezzed, additional credits to steal an agenda from
    * this server or its root (Red Herrings).
    */
   stealAdditionalCreditsFromProtectingServer?: number;
@@ -207,11 +207,6 @@ export interface CardDef {
   onCreditsGainedFromAgendaOrOperationAbility?: Effect;
   /** Install only on a remote server (ZATO City Grid). */
   remoteOnly?: boolean;
-  /**
-   * Derived at load from any ability with `flag: persistent` (CR 9.3.6e).
-   * Not a card-declaration field.
-   */
-  persistent?: boolean;
   /** Rez only during Corp turn (Front Company). */
   rezOnlyDuringCorpTurn?: boolean;
   /** "Rez only during your action phase" (Daily Quest, CR 5.6.2a). */

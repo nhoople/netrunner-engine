@@ -32,7 +32,7 @@ import { must, walkThrough } from "../../rulings/rulings-helpers.js";
 describe("Divide and Conquer breaches Archives, then HQ, then R&D, and accesses nothing in the roots of HQ and R&D (printed text, CR 7.3)", () => {
   it("the Runner accesses the Archives card, then 1 card from HQ, then the top of R&D; neither Red Herrings is accessed", () => {
     let s = newGame({
-      hq: ["red-herrings", "red-herrings", "hostile-takeover", "hedge-fund"],
+      hq: ["red-herrings", "red-herrings", "enigma", "hedge-fund"],
       rd: ["beanstalk-royalties", "project-atlas"],
       grip: ["divide-and-conquer"],
     });

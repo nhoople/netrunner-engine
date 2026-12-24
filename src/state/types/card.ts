@@ -64,9 +64,8 @@ export interface CardInstance
    */
   stealAdditionalCreditsWhileRezzed?: number;
   /**
-   * While rezzed (or Persistent), Runner must pay this many credits as an
-   * additional cost to steal an agenda from this server or its root (Red
-   * Herrings).
+   * While rezzed, Runner must pay this many credits as an additional cost to
+   * steal an agenda from this server or its root (Red Herrings).
    */
   stealAdditionalCreditsFromProtectingServer?: number;
   /**
@@ -115,11 +114,6 @@ export interface CardInstance
   threatCannotSpendCreditsDuringSubs?: number;
   /** Corp may only install this card in a remote (ZATO City Grid). */
   remoteOnly?: boolean;
-  /**
-   * Derived from any ability with `flag: persistent` (CR 9.3.6e).
-   * Not a card-declaration field — set at load from ability records.
-   */
-  persistent?: boolean;
   /**
    * Facedown set-aside group id shared by cards set aside by the same effect
    * (CR 4.8.7). Undefined when faceup or not set aside.

@@ -408,7 +408,6 @@ export function copyOptionalCardFields(card: CardInstance, def: CardDef): void {
     );
   }
   if (def.remoteOnly) card.remoteOnly = true;
-  if (def.persistent) card.persistent = true;
   if (def.rezOnlyDuringCorpTurn) card.rezOnlyDuringCorpTurn = true;
   if (def.firstRunCannotTargetRemote) card.firstRunCannotTargetRemote = true;
   if (def.iceGainsTrashToResolveChosenSubOnEncounter) {

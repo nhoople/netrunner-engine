@@ -23,7 +23,10 @@ import type { GameState } from "../types/game.js";
 import type { Action } from "../types/actions.js";
 import type { RuleCite } from "../types/restrictions.js";
 import { CR } from "../../timing/labels.js";
-import { abilitiesSuppressed } from "../continuous/abilities.js";
+import {
+  abilitiesSuppressed,
+  installedAbilitiesActive,
+} from "../continuous/abilities.js";
 import {
   runnerCannotTrashWhileRezzed,
   spendVirusCounters,
@@ -47,6 +50,7 @@ import {
   wasAbilityUsed,
 } from "../turnAndActions/turn.js";
 import { dealDamage } from "../damageAndPrevention/damage.js";
+import type { Effect } from "../../effects/ir/effect.js";
 import { drawOne } from "../../actions/phase.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { evalEffect } from "../../effects/eval.js";
@@ -555,6 +559,21 @@ export function meansForAction(
 }
 
 /**
+ * The additional cost the Runner pays to trash the accessed card, or
+ * undefined (Daniela Jorge Inácio). It is an ability of that card, and
+ * CR 9.1.8 makes no exception for a cost to trash, so it applies only while
+ * the card is installed and rezzed (CR 9.1.7).
+ */
+function additionalCostToTrash(
+  state: GameState,
+  cardId: string,
+): Effect | undefined {
+  return installedAbilitiesActive(state, cardId)
+    ? state.cards[cardId]?.trashAdditionalCost
+    : undefined;
+}
+
+/**
  * The "must trash, if able" that applies to this access, or null:
  * Mumbad Virtual Tour accessed while installed allows any mid-access
  * ability that trashes it (CR 7.1.5c); Neutralize All Threats allows only
@@ -578,7 +597,7 @@ export function mustTrashAccessed(
     // A "must" cannot force an additional cost the player wishes to decline
     // (CR 1.16.10a, 9.12.3e): with one to trash this card (Daniela Jorge
     // Inácio), the Runner may still pass.
-    if (card.trashAdditionalCost && !abilitiesSuppressed(state, cardId)) {
+    if (additionalCostToTrash(state, cardId)) {
       return "basic_or_pass";
     }
     return "basic";
@@ -745,15 +764,13 @@ export function trashAccessedCard(
     case "basic": {
       // An additional cost to trash (CR 1.16.10) is paid first; its choice
       // may pause, and the trash resumes once it is made.
-      if (card.trashAdditionalCost) {
+      const additional = additionalCostToTrash(state, cardId);
+      if (additional) {
         if (state.pendingTrashAccessedCardId === cardId) {
           state.pendingTrashAccessedCardId = null;
         } else {
           state.pendingTrashAccessedCardId = cardId;
-          const r = evalEffect(
-            { state, sourceId: cardId },
-            card.trashAdditionalCost,
-          );
+          const r = evalEffect({ state, sourceId: cardId }, additional);
           if (!r.ok) {
             state.pendingTrashAccessedCardId = null;
             return { ok: false, error: r.error, cites: r.cites };

@@ -1,8 +1,8 @@
 {
   "cardsPin": "v1.148.10",
   "counts": {
-    "cardDefFlags": 603,
-    "cardDefBoolean": 334,
+    "cardDefFlags": 602,
+    "cardDefBoolean": 333,
     "cardDefNumber": 269,
     "schemaProperties": 860,
     "schemaByType": {
@@ -15,7 +15,7 @@
       "oneOf": 3,
       "string": 13
     },
-    "entries": 869,
+    "entries": 868,
     "withKindBuildingReader": 55,
     "unread": 14,
     "unset": 18
@@ -13707,75 +13707,6 @@
         "resolve_breach_replacement"
       ]
     },
-    "persistent": {
-      "cardDef": "boolean",
-      "schema": null,
-      "flag": true,
-      "cardCount": 7,
-      "cards": [
-        "ben-musashi",
-        "daniela-jorge-inacio",
-        "mahkota-langit-grid",
-        "old-hollywood-grid",
-        "overseer-matrix",
-        "red-herrings",
-        "tucana"
-      ],
-      "setVia": [
-        "flag"
-      ],
-      "readers": [
-        {
-          "site": "src/actions/access.ts#stealAdditionalCosts",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/access.ts#stealAdditionalCreditsFromProtectingServerRoot",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/score.ts#fireScoreOrStealSideEffects",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/score.ts#scoreAgendaAction",
-          "kinds": []
-        },
-        {
-          "site": "src/cards/stubs.ts#runnerTrashCostForCard",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/hostingAndTrash/trashTargetsAndHooks.ts#trashingKeepsScoreRestriction",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/turnAndActions/breakAndPlayHooks.ts#fireAfterBreakSubroutineHooks",
-          "kinds": []
-        },
-        {
-          "site": "src/legality/candidatePending.ts#stealDecision",
-          "kinds": []
-        },
-        {
-          "site": "src/legality/checkpointFirstEachTurnMarks.ts#markFirstAgendaScoredOrStolen",
-          "kinds": []
-        },
-        {
-          "site": "src/state/access/access.ts#staticBreachAccessBonuses",
-          "kinds": []
-        },
-        {
-          "site": "src/state/turnAndActions/agendaHooks.ts#fireFirstAgendaScoredOrStolenThisTurn",
-          "kinds": []
-        },
-        {
-          "site": "src/state/turnAndActions/phaseEndHooks.ts#noteCorpActionPhaseEnd",
-          "kinds": []
-        }
-      ],
-      "kinds": []
-    },
     "personalWorkshop": {
       "cardDef": "boolean",
       "schema": "boolean",
@@ -22632,11 +22563,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/state/access/accessTrash.ts#mustTrashAccessed",
-          "kinds": []
-        },
-        {
-          "site": "src/state/access/accessTrash.ts#trashAccessedCard",
+          "site": "src/state/access/accessTrash.ts#additionalCostToTrash",
           "kinds": []
         }
       ],

@@ -4,7 +4,10 @@
  */
 import { whenScoredEffect } from "../state/turnAndActions/whenScored.js";
 import { log } from "../state/setupAndEnd/createGame.js";
-import { abilitiesSuppressed } from "../state/continuous/abilities.js";
+import {
+  abilitiesSuppressed,
+  installedAbilitiesActive,
+} from "../state/continuous/abilities.js";
 import { evalEffect } from "../effects/eval.js";
 import {
   checkpointAfterInstruction,
@@ -417,10 +420,8 @@ export function fireScoreOrStealSideEffects(
     const veraIds = [];
     for (const server of Object.values(state.servers)) {
       for (const id of [...server.root, ...server.ice]) {
-        if (abilitiesSuppressed(state, id)) continue;
-        const card = state.cards[id];
-        if (!card?.onAgendaScoredOrStolen) continue;
-        if (!card.rezzed && !card.persistent) continue;
+        if (!state.cards[id]?.onAgendaScoredOrStolen) continue;
+        if (!installedAbilitiesActive(state, id)) continue;
         veraIds.push(id);
       }
     }
@@ -685,7 +686,7 @@ export function scoreAgendaAction(
     for (const id of [...server.root, ...server.ice]) {
       const installed = state.cards[id];
       if (!installed?.onAgendaScored) continue;
-      if (!installed.rezzed && !installed.persistent) continue;
+      if (!installedAbilitiesActive(state, id)) continue;
       noteStoredConditional(state, {
         cardId: id,
         abilityKey: "on-agenda-scored",
