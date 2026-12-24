@@ -8,7 +8,7 @@
     "abilities": 2303,
     "firedInPlayouts": 129,
     "neverFired": 2174,
-    "neverFiredNoTest": 545,
+    "neverFiredNoTest": 544,
     "neverRun": 47,
     "byArea": {
       "area 1": {
@@ -33,7 +33,7 @@
       },
       "area 5": {
         "neverFired": 55,
-        "noTest": 3,
+        "noTest": 2,
         "neverRun": 1
       },
       "area 6": {
@@ -1532,8 +1532,8 @@
     "personalized-portal#0": 1,
     "petty-cash#1": 21,
     "petty-cash#2": 12,
-    "phat-gioan-baotixita#1": 15,
-    "phat-gioan-baotixita#2": 13,
+    "phat-gioan-baotixita#1": 16,
+    "phat-gioan-baotixita#2": 14,
     "pheromones#2": 1,
     "philotic-entanglement#2": 3,
     "phoneutria#0": 2,
@@ -1606,7 +1606,7 @@
     "public-support#2": 1,
     "public-trail#0": 17,
     "puffer#2": 4,
-    "pulse#0": 8,
+    "pulse#0": 9,
     "pulse#1": 3,
     "pulse#2": 3,
     "punitive-counterstrike#0": 9,
@@ -1771,7 +1771,7 @@
     "shiro#1": 25,
     "shiv#3": 2,
     "shock#1": 15,
-    "shoot-the-moon#1": 4,
+    "shoot-the-moon#1": 6,
     "side-hustle#0": 3,
     "side-hustle#1": 3,
     "signal-jamming#0": 12,
@@ -1888,7 +1888,7 @@
     "tempus#2": 2,
     "temujin-contract#1": 4,
     "temujin-contract#4": 3,
-    "tenma-line#0": 36,
+    "tenma-line#0": 39,
     "tennin-institute-the-secrets-within#0": 5,
     "test-ground#1": 1,
     "test-run#0": 20,
@@ -1913,6 +1913,7 @@
     "the-nihilist#2": 3,
     "the-noble-path#0": 11,
     "the-personal-touch#1": 10,
+    "the-powers-that-be#1": 1,
     "the-price#0": 11,
     "the-price-of-freedom#0": 6,
     "the-source#3": 6,
@@ -17538,7 +17539,7 @@
         "class": "conditional",
         "name": "The first time each turn an agenda is scored or stolen, you may remove up to 2 hosted power counters. Do 1 net damage plus 1 net damage for each power counter removed this way.",
         "area": "area 12",
-        "tests": 13,
+        "tests": 14,
         "sweeps": 1
       }
     ],
@@ -18300,7 +18301,7 @@
         "class": "conditional",
         "name": "When you rez this ice during a run against this server, the Runner loses [click].",
         "area": "area 11",
-        "tests": 8,
+        "tests": 9,
         "sweeps": 2
       },
       {
@@ -20224,7 +20225,7 @@
         "class": "play",
         "name": "Rez 1 piece of ice for each tag the Runner has, ignoring all costs.",
         "area": "area 7",
-        "tests": 4,
+        "tests": 6,
         "sweeps": 3
       }
     ],
@@ -21525,7 +21526,7 @@
         "class": "paid",
         "name": "tenma-swap",
         "area": "area 3",
-        "tests": 36,
+        "tests": 39,
         "sweeps": 6
       }
     ],
@@ -21769,7 +21770,7 @@
         "class": "conditional",
         "name": "Whenever you score an agenda, you may install 1 card from HQ or Archives, ignoring all costs.",
         "area": "area 5",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 1
       }
     ],
