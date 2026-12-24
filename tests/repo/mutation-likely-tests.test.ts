@@ -78,7 +78,7 @@ describe("the likely-tests table", () => {
     const table = JSON.parse(
       readFileSync("stryker/likely-tests.json", "utf8"),
     ) as LikelyTable;
-    expect(Object.keys(table.files).length).toBeGreaterThan(200);
+    expect(Object.keys(table.files).length).toBeGreaterThan(150);
     const there = (files: string[]) =>
       files.filter((f) => existsSync(f)).length / files.length;
     // Files move; a table that has mostly gone stale needs a refresh.

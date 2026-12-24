@@ -1,187 +1,766 @@
 {
-  "source": "baseline run(s) 51273871632: the test files that were first to fail on each file's mutants, the most first",
+  "source": "baseline run(s) 50241131055 50359968809 50452882999 50590389897 50749695850 51001216311 51273871632: the test files that were first to fail on each file's mutants, the most first",
   "tests": [
     "tests/second-reader/second-reader.test.ts",
-    "tests/playout/shrink.test.ts",
     "tests/effects/one-off-kind-outcomes.test.ts",
     "tests/state/triggers/pending-abilities.test.ts",
-    "tests/state/uninstallAndPosition/uninstall-and-run-position.test.ts",
-    "tests/rulings/rulings-2-upgrade-1.test.ts",
-    "tests/legality/instruction-checkpoints.test.ts",
-    "tests/rulings/rulings-2-agenda-1.test.ts",
-    "tests/rulings/rulings-2-resource-2.test.ts",
     "tests/packs/midnight-sun.test.ts",
-    "tests/rulings/rulings-2-identity-1.test.ts",
-    "tests/state/access/breach-procedure.test.ts",
-    "tests/rulings/rulings-2-hardware-1.test.ts",
     "tests/cr-examples/cr-examples-ch9.test.ts",
-    "tests/confidence/confidence-regression-goldens.test.ts",
-    "tests/timing/choice-timing.test.ts",
-    "tests/state/events.test.ts",
-    "tests/rulings/rulings-2-ice-1.test.ts",
-    "tests/state/run/run-flow-cleanup.test.ts",
-    "tests/state/run/run-hook-rows.test.ts",
-    "tests/rulings/rulings-2-resource-1.test.ts",
-    "tests/rulings/rulings-2-event-1.test.ts",
-    "tests/state/install/runner-effect-install.test.ts",
-    "tests/state/run/deeper-run.test.ts",
-    "tests/state/setupAndEnd/identity-face.test.ts",
-    "tests/state/turnAndActions/mirrormorph-extra-action.test.ts",
-    "tests/printed/sweep-fixes-s3ef.test.ts",
-    "tests/packs/parhelion.test.ts",
-    "tests/state/run/run-kinds.test.ts",
-    "tests/state/triggers/tl-rulings-c-breach-replacements.test.ts",
-    "tests/printed/sweep-fixes-s3cd.test.ts",
-    "tests/state/setupAndEnd/jinteki-biotech-flip-chosen-copy.test.ts",
-    "tests/state/run/tl-rulings-g6-initiation-approach.test.ts",
+    "tests/legality/instruction-checkpoints.test.ts",
     "tests/cards/card-executes.test.ts",
-    "tests/cr-examples/cr-examples-ch1.test.ts",
-    "tests/state/rez/printed-rez-limits-and-derez.test.ts",
-    "tests/cr-examples/cr-examples-ch6.test.ts",
-    "tests/playout/log-off-and-lean-cards.test.ts",
     "tests/printed/sweep-fixes-s3ij.test.ts",
-    "tests/blanked/blanked-aiz-lampades.test.ts",
-    "tests/effects/ability-record.test.ts",
-    "tests/rulings/rulings-2-program-1.test.ts",
-    "tests/state/access/breach-replacements-and-access-tax.test.ts",
-    "tests/state/access/candidates-leaving-server.test.ts",
-    "tests/state/access/khusyuk-set-aside-and-access-one.test.ts",
-    "tests/state/access/tl-rulings-g9-information-sifting.test.ts",
-    "tests/state/cardFlags/static-flags.test.ts",
-    "tests/state/hostingAndTrash/unregistered-s-w-35.test.ts",
-    "tests/state/keywordsAndCredits/nested-unless.test.ts",
-    "tests/state/run/run-initiate-tax.test.ts",
-    "tests/state/setupAndEnd/setup-game.test.ts",
-    "tests/state/visibility/subliminal-messaging-turn-begin-views.test.ts",
-    "tests/rulings/rulings-2-event-2.test.ts",
-    "tests/state/setupAndEnd/rebirth-same-faction-identity.test.ts",
-    "tests/printed/sweep-fixes-s1.test.ts",
+    "tests/packs/parhelion.test.ts",
+    "tests/timing/choice-timing.test.ts",
+    "tests/playout/shrink.test.ts",
+    "tests/printed/sweep-fixes-s3ef.test.ts",
+    "tests/printed/sweep-fixes-s3klm.test.ts",
+    "tests/state/access/breach-procedure.test.ts",
+    "tests/playout/legality-agreement-decklists.test.ts",
+    "tests/packs/the-automata-initiative.test.ts",
+    "tests/rulings/rulings-2-upgrade-1.test.ts",
+    "tests/confidence/confidence-regression-goldens.test.ts",
+    "tests/playout/playout-blockers.test.ts",
+    "tests/state/uninstallAndPosition/uninstall-and-run-position.test.ts",
+    "tests/state/install/runner-effect-install.test.ts",
+    "tests/printed/sweep-fixes-s3gh.test.ts",
+    "tests/legality/legality-agreement-coverage-sweep.test.ts",
+    "tests/printed/sweep-fixes-s3cd.test.ts",
+    "tests/state/run/run-kinds.test.ts",
+    "tests/rulings/rulings-2-ice-1.test.ts",
+    "tests/rulings/rulings-2-resource-1.test.ts",
+    "tests/packs/system-core-2019.test.ts",
+    "tests/rulings/rulings-2-hardware-1.test.ts",
+    "tests/state/run/run-hook-rows.test.ts",
+    "tests/state/run/run-flow-cleanup.test.ts",
+    "tests/rulings/rulings-2-identity-1.test.ts",
+    "tests/rulings/rulings-2-agenda-1.test.ts",
+    "tests/rulings/rulings-2-event-1.test.ts",
+    "tests/packs/uprising.test.ts",
+    "tests/rulings/rulings-2-resource-2.test.ts",
+    "tests/printed/sweep-fixes-s2.test.ts",
+    "tests/playout/log-off-and-lean-cards.test.ts",
+    "tests/state/events.test.ts",
+    "tests/packs/downfall.test.ts",
+    "tests/cr-examples/cr-examples-ch1.test.ts",
+    "tests/state/turnAndActions/mirrormorph-extra-action.test.ts",
+    "tests/playout/legality-agreement-startup-core.test.ts",
+    "tests/blanked/blanked-ice-break-scored.test.ts",
     "tests/state/swap/swap.test.ts",
-    "tests/rulings/rulings-2-operation-2.test.ts",
-    "tests/game-export/game-exports.test.ts",
-    "tests/blanked/blanked-clot-interdiction.test.ts",
-    "tests/debug/invariants.test.ts",
-    "tests/printed/sweep-fixes-s3a.test.ts",
-    "tests/state/access/access-outside-breach.test.ts",
-    "tests/state/access/tl-rulings-g9-mid-access.test.ts",
-    "tests/state/hostingAndTrash/hosting-and-trash.test.ts",
-    "tests/state/run/run-end-card-abilities.test.ts",
-    "tests/state/run/run-procedure.test.ts",
-    "tests/state/searchAndDeck/corp-searches-find-only-matching-cards.test.ts",
+    "tests/effects/keywordsAndCredits/credit-tally-and-search.test.ts",
+    "tests/state/install/muse-compile-search-offers.test.ts",
+    "tests/rulings/rulings-2-asset-2.test.ts",
+    "tests/state/setupAndEnd/jinteki-biotech-flip-chosen-copy.test.ts",
+    "tests/state/visibility/cut-b5-visibility.test.ts",
+    "tests/playout/timing-walk-startup-core.test.ts",
+    "tests/packs/trace-amount.test.ts",
+    "tests/state/cardFlags/static-flags.test.ts",
+    "tests/timing/timing-fixes-rf1.test.ts",
+    "tests/printed/sweep-fixes-s1.test.ts",
     "tests/state/setupAndEnd/tl-rulings-g1-game-end.test.ts",
+    "tests/effects/triggers/player-chooses-effect-cards.test.ts",
+    "tests/effects/visibility/hidden-install-picks.test.ts",
+    "tests/state/run/deeper-run.test.ts",
+    "tests/state/run/run-initiate-tax.test.ts",
+    "tests/playout/timing-walk-decklists.test.ts",
+    "tests/state/install/runner-stack-install.test.ts",
+    "tests/state/rez/printed-rez-limits-and-derez.test.ts",
+    "tests/state/continuous/continuous-effects-reaudit.test.ts",
+    "tests/state/hostingAndTrash/hosting-and-trash.test.ts",
+    "tests/blanked/blanked-keiko-bling.test.ts",
+    "tests/rulings/rulings-identity.test.ts",
+    "tests/rulings/rulings-2-program-1.test.ts",
+    "tests/state/searchAndDeck/corp-searches-find-only-matching-cards.test.ts",
+    "tests/api/short-game.test.ts",
+    "tests/state/visibility/tl-rulings-g4-same-views.test.ts",
+    "tests/state/rez/rez-routing.test.ts",
+    "tests/cr-examples/cr-examples-ch10.test.ts",
+    "tests/playout/full-games.test.ts",
+    "tests/blanked/blanked-aiz-lampades.test.ts",
+    "tests/state/run/lucky-charm-prevents-end-the-run.test.ts",
+    "tests/state/run/tl-rulings-g6-initiation-approach.test.ts",
+    "tests/state/triggers/tl-rulings-c-breach-replacements.test.ts",
+    "tests/state/run/tl-rulings-g8-run-ends.test.ts",
+    "tests/rulings/rulings-2-event-2.test.ts",
+    "tests/state/visibility/archives-choice-open-paths.test.ts",
+    "tests/state/continuous/current-statics.test.ts",
+    "tests/state/install/tl-rulings-d-install.test.ts",
+    "tests/debug/ability-fire-recorder.test.ts",
+    "tests/effects/triggers/choose-card.test.ts",
+    "tests/state/continuous/facedown-cards-give-no-hand-size.test.ts",
+    "tests/state/install/runner-install-procedure.test.ts",
+    "tests/state/keywordsAndCredits/hosted-credits.test.ts",
+    "tests/state/run/jeitinho-bypass-inline.test.ts",
+    "tests/state/setupAndEnd/identity-face.test.ts",
+    "tests/cr-examples/cr-examples-ch6.test.ts",
+    "tests/state/hostingAndTrash/unregistered-s-w-35.test.ts",
+    "tests/effects/triggers/commercialization-chosen-ice-credits.test.ts",
+    "tests/confidence/confidence-cannot-legality-sweep.test.ts",
+    "tests/state/visibility/fx-choice-leaks-known-zone-shortcuts.test.ts",
+    "tests/rulings/tl-rulings-f-cards.test.ts",
+    "tests/blanked/blanked-maui-ashigaru-host.test.ts",
+    "tests/debug/invariants.test.ts",
+    "tests/state/turnAndActions/break-strength-and-restrictions.test.ts",
+    "tests/state/hostingAndTrash/leo-construction-trash-bioroid-end-run.test.ts",
+    "tests/rulings/tl-rulings-b-cards.test.ts",
+    "tests/blanked/blanked-clot-interdiction.test.ts",
+    "tests/packs/elevation.test.ts",
+    "tests/state/continuous/continuous-effects-rf2.test.ts",
+    "tests/state/keywordsAndCredits/cost-card-choices.test.ts",
+    "tests/blanked/blanked-hosted-credits.test.ts",
+    "tests/state/visibility/visibility-scenario-fixes.test.ts",
+    "tests/legality/fx-hidden-sweep-1d-misc-mutants.test.ts",
+    "tests/jnet-scenarios/jnet-interactions-cards.test.ts",
     "tests/state/triggers/stored-triggers.test.ts",
+    "tests/blanked/blanked-damage-hosted-gte.test.ts",
+    "tests/rulings/rulings-2-operation-2.test.ts",
+    "tests/state/install/corp-install-procedure.test.ts",
+    "tests/state/setupAndEnd/rebirth-same-faction-identity.test.ts",
+    "tests/state/hostingAndTrash/who-trashed-counts.test.ts",
+    "tests/state/access/candidates-leaving-server.test.ts",
+    "tests/state/install/corp-install-from-hq.test.ts",
+    "tests/state/install/mercia-b4ll4rd-ice-install.test.ts",
+    "tests/rulings/rulings-2-operation-1.test.ts",
+    "tests/playout/playouts-startup.test.ts",
+    "tests/jnet-scenarios/jnet-interactions-rules.test.ts",
+    "tests/blanked/blanked-continuous-numerics.test.ts",
+    "tests/state/triggers/fx-hidden-sweep-1d-full-break-mutants.test.ts",
+    "tests/playout/playouts-core-standard-eternal.test.ts",
+    "tests/blanked/blanked-underway-tour-sync.test.ts",
+    "tests/state/run/run-end-card-abilities.test.ts",
+    "tests/playout/refusal-fuzz.test.ts",
+    "tests/playout/timing-walk-standard-eternal.test.ts",
+    "tests/state/access/khusyuk-set-aside-and-access-one.test.ts",
+    "tests/state/visibility/fx-hidden-sweep-1c-runner-costs.test.ts",
+    "tests/state/install/heap-install-retrieval-test-run.test.ts",
+    "tests/blanked/blanked-steal-play-costs.test.ts",
+    "tests/effects/triggers/lycian-multi-munition-subtype-choice.test.ts",
+    "tests/legality/legality.test.ts",
+    "tests/playout/playouts-decklists.test.ts",
+    "tests/timing/timing-fixes-rf1b.test.ts",
+    "tests/rulings/rulings-2-program-2.test.ts",
+    "tests/state/continuous/current-trashed-once-by-the-rules.test.ts",
+    "tests/state/visibility/fx-hidden-sweep-1b-corp-trash-operations.test.ts",
+    "tests/state/run/tl-rulings-g7-movement.test.ts",
+    "tests/state/damageAndPrevention/first-time-prevention-recon-drone-fall-guy.test.ts",
+    "tests/legality/reprise-after-divested-trust-forfeit.test.ts",
+    "tests/state/install/tl-rulings-g5-memory.test.ts",
+    "tests/state/visibility/card-searches-same-views-whatever-zone-holds.test.ts",
+    "tests/effects/effect-ir.test.ts",
+    "tests/state/visibility/hidden-zone-choices.test.ts",
+    "tests/blanked/blanked-run-tax-advancement.test.ts",
+    "tests/state/move-card.test.ts",
+    "tests/effects/ability-record.test.ts",
+    "tests/legality/legality-agreement-identity-alias.test.ts",
+    "tests/playout/card-coverage.test.ts",
+    "tests/state/access/breach-replacements-and-access-tax.test.ts",
+    "tests/state/access/tl-rulings-g10-cr-7-4-candidates.test.ts",
+    "tests/state/access/tl-rulings-g9-information-sifting.test.ts",
+    "tests/state/cardFlags/tl-rulings-g2-deck-report.test.ts",
+    "tests/state/continuous/hackerspace-companion-and-connection.test.ts",
+    "tests/state/keywordsAndCredits/nested-unless.test.ts",
+    "tests/state/setupAndEnd/game-end.test.ts",
+    "tests/state/setupAndEnd/mulligan.test.ts",
+    "tests/state/triggers/nuvem-gains-only-on-first-rd-trash-each-turn.test.ts",
+    "tests/state/triggers/reaction-window-order.test.ts",
+    "tests/state/uninstallAndPosition/lotus-haze-moves-rezzed-upgrade.test.ts",
+    "tests/state/visibility/fx-hidden-sweep-1d-additional-costs.test.ts",
+    "tests/state/visibility/subliminal-messaging-turn-begin-views.test.ts",
+    "tests/packs/magnum-opus.test.ts",
+    "tests/state/searchAndDeck/stack-search-triggers-personality-profiles.test.ts",
+    "tests/rulings/rulings-ice.test.ts",
+    "tests/effects/triggers/chimera-chosen-subtype-breakers.test.ts",
+    "tests/game-export/game-exports.test.ts",
+    "tests/printed/sweep-fixes-s3a.test.ts",
+    "tests/state/visibility/fx-hidden-sweep-1d-triggers.test.ts",
+    "tests/state/rez/derez-card.test.ts",
+    "tests/state/setupAndEnd/setup-identities-backfill.test.ts",
+    "tests/blanked/blanked-power-counters.test.ts",
+    "tests/cr-examples/cr-examples-ch8.test.ts",
+    "tests/state/hostingAndTrash/who-trashes.test.ts",
+    "tests/state/access/tl-rulings-g10-cr-7-5-breach-steps.test.ts",
+    "tests/state/visibility/corp-rd-look-seat-view.test.ts",
+    "tests/blanked/blanked-aesop-oberth-anson.test.ts",
+    "tests/blanked/blanked-recurring-server-locks.test.ts",
+    "tests/legality/illegal-intent-refusals.test.ts",
+    "tests/state/run/cut-b5-run-leftovers.test.ts",
+    "tests/rulings/rulings-resource.test.ts",
+    "tests/state/turnAndActions/runner-break-on-corp-ice.test.ts",
+    "tests/cr-examples/cr-examples-ch7.test.ts",
+    "tests/legality/uniqueness-and-archives-facing.test.ts",
+    "tests/state/visibility/analog-dreamers-facedown-option-views.test.ts",
+    "tests/helpers/setup.test.ts",
+    "tests/blanked/blanked-pad-tap-sweep-expose.test.ts",
+    "tests/state/access/lamplighter-trashed-by-steal-outside-run.test.ts",
+    "tests/blanked/blanked-static-locks.test.ts",
+    "tests/legality/basic-action-legality.test.ts",
+    "tests/actions/operation-from-archives-not-play-action.test.ts",
+    "tests/blanked/blanked-steal-score-locks.test.ts",
+    "tests/blanked/blanked-sundew-awakening-llds.test.ts",
+    "tests/blanked/blanked-wage-workers-pass.test.ts",
+    "tests/effects/triggers/climactic-showdown-server-choice.test.ts",
+    "tests/effects/triggers/urban-art-vernissage-returns-non-virus-trojan.test.ts",
+    "tests/playout/playout-invariant-step.test.ts",
+    "tests/printed/sweep-fixes-cut-a1.test.ts",
+    "tests/state/access/access-outside-breach.test.ts",
+    "tests/state/counters/firmware-updates.test.ts",
+    "tests/state/damageAndPrevention/prevention.test.ts",
+    "tests/state/hostingAndTrash/read-write-share-limit-and-empty-zones.test.ts",
+    "tests/state/install/stack-set-aside-install-procedure.test.ts",
+    "tests/state/keywordsAndCredits/azef-protocol-cost-keeps-advancement-requirement-met.test.ts",
+    "tests/state/rez/rez-procedure.test.ts",
+    "tests/state/run/run-procedure.test.ts",
+    "tests/state/setupAndEnd/setup-game.test.ts",
+    "tests/state/uninstallAndPosition/isaac-liberdade-moved-to-root-offers-counter.test.ts",
+    "tests/state/visibility/accelerated-beta-test-look-views.test.ts",
+    "tests/state/visibility/access-notes-hidden-card-views.test.ts",
+    "tests/state/visibility/fx-hidden-sweep-1b-runner-cost-events.test.ts",
     "tests/state/visibility/play-area-public-view.test.ts",
     "tests/state/visibility/reveal-expose-seat-views.test.ts",
-    "tests/packs/the-automata-initiative.test.ts",
-    "tests/rulings/rulings-2-asset-2.test.ts",
-    "tests/rulings/rulings-identity.test.ts",
-    "tests/state/access/lamplighter-trashed-by-steal-outside-run.test.ts",
-    "tests/state/setupAndEnd/game-end.test.ts",
-    "tests/timing/timing-fixes-rf1.test.ts",
-    "tests/state/access/access-procedure.test.ts",
-    "tests/printed/sweep-fixes-s3klm.test.ts",
+    "tests/state/visibility/tyrs-hand-break-window.test.ts",
+    "tests/effects/triggers/player-chooses-cards.test.ts",
+    "tests/packs/creation-and-control.test.ts",
     "tests/state/access/hangeki-ice-access-not-in-rd.test.ts",
-    "tests/state/hostingAndTrash/who-trashes.test.ts",
-    "tests/state/install/next-design-opening-ice-install.test.ts",
-    "tests/state/setupAndEnd/setup-identities-backfill.test.ts",
-    "tests/helpers/setup.test.ts",
-    "tests/playout/playout-blockers.test.ts",
-    "tests/rulings/tl-rulings-b-cards.test.ts",
-    "tests/state/access/quest-completed-ganked-kitsune-hq-breach.test.ts",
-    "tests/state/move-card.test.ts",
-    "tests/state/run/ice-uninstalled-during-run.test.ts",
-    "tests/state/searchAndDeck/runner-searches-find-only-matching-cards.test.ts",
-    "tests/state/setupAndEnd/tl-rulings-g1-setup.test.ts",
-    "tests/state/visibility/fx-hidden-sweep-1d-corp-amounts.test.ts",
-    "tests/blanked/blanked-continuous-numerics.test.ts",
-    "tests/blanked/blanked-patchwork-access.test.ts",
-    "tests/cr-examples/cr-examples-ch7.test.ts",
-    "tests/packs/magnum-opus.test.ts",
-    "tests/playout/timing-walk-startup-core.test.ts",
-    "tests/state/access/tl-rulings-e-extra-breaches.test.ts",
-    "tests/state/run/cut-b5-run-leftovers.test.ts",
+    "tests/state/install/effect-install-memory.test.ts",
+    "tests/legality/legality-agreement.test.ts",
+    "tests/packs/what-lies-ahead.test.ts",
+    "tests/state/install/corp-install-remaining.test.ts",
+    "tests/state/install/effect-install-grip-heap-procedure.test.ts",
+    "tests/state/visibility/rng-key-reveal-access-views.test.ts",
+    "tests/state/visibility/tl-rulings-i-cr-4-4-archives-face.test.ts",
+    "tests/packs/reign-and-reverie.test.ts",
+    "tests/state/visibility/au-co-look-at-rd-views.test.ts",
+    "tests/state/visibility/corp-swap-choices-same-views-whatever-hidden-cards.test.ts",
+    "tests/state/hostingAndTrash/fx-hidden-sweep-1d-trash-mutants.test.ts",
+    "tests/state/visibility/fx-hidden-sweep-1b-runner-programs.test.ts",
     "tests/state/run/jack-out-by-effect-triggers.test.ts",
-    "tests/state/visibility/fx-hidden-sweep-1d-triggers.test.ts",
-    "tests/blanked/blanked-underway-tour-sync.test.ts",
+    "tests/blanked/blanked-fenris-film-cpc-lti.test.ts",
+    "tests/state/hostingAndTrash/tl-rulings-h-hosting.test.ts",
+    "tests/state/access/encounter-from-hidden-zone.test.ts",
+    "tests/state/hostingAndTrash/bioroid-efficiency-research-condition-counter.test.ts",
+    "tests/state/turnAndActions/icebreaker-strength.test.ts",
+    "tests/blanked/blanked-currents-click-phase.test.ts",
+    "tests/blanked/blanked-psi-tag-starlight.test.ts",
+    "tests/blanked/blanked-recurring-spend.test.ts",
+    "tests/effects/continuous/icebreaker-pump.test.ts",
+    "tests/effects/visibility/looks-and-reveals.test.ts",
+    "tests/legality/legality-agreement-report-key.test.ts",
+    "tests/packs/core.test.ts",
+    "tests/playout/legality-agreement-standard-eternal.test.ts",
+    "tests/state/access/tl-rulings-g9-mid-access.test.ts",
+    "tests/state/continuous/continuous-costs-layer.test.ts",
+    "tests/state/continuous/continuous-gained-subs.test.ts",
+    "tests/state/continuous/obelus-hand-size-per-tag.test.ts",
+    "tests/state/continuous/tl-rulings-g9-persistent.test.ts",
+    "tests/state/hostingAndTrash/aggressive-secretary-trash-per-advancement.test.ts",
+    "tests/state/hostingAndTrash/personal-workshop-host-from-grip.test.ts",
+    "tests/state/install/clone-chip-reboot-heap-install.test.ts",
+    "tests/state/install/ice-position-bloom-fast-break-timely.test.ts",
+    "tests/state/install/install-trash-prevented-program-does-not-fit.test.ts",
+    "tests/state/install/ip-enforcement-install-from-score-area.test.ts",
+    "tests/state/uninstallAndPosition/tl-rulings-g3-positions-and-objects.test.ts",
+    "tests/state/visibility/advance-targets-move-and-multi-same-views.test.ts",
+    "tests/state/visibility/fx-expose.test.ts",
+    "tests/state/visibility/fx-hidden-sweep-1d-runner-amounts.test.ts",
+    "tests/state/visibility/install-trash-step-same-views-facedown-asset-or-upgrade.test.ts",
+    "tests/effects/continuous/sifr-strength-set.test.ts",
     "tests/jnet-scenarios/jnet-interactions-runs.test.ts",
-    "tests/legality/legality-agreement-coverage-sweep.test.ts",
-    "tests/playout/timing-walk-decklists.test.ts",
-    "tests/rulings/rulings-2-operation-1.test.ts",
-    "tests/state/run/lucky-charm-prevents-end-the-run.test.ts",
+    "tests/state/cardFlags/card-declarations.test.ts",
+    "tests/state/counters/placed-counters-grip-costs-search.test.ts",
+    "tests/state/install/runner-install-6d.test.ts",
+    "tests/blanked/blanked-patchwork-access.test.ts",
+    "tests/cr-examples/cr-examples-ch3.test.ts",
+    "tests/cr/engine.test.ts",
+    "tests/effects/triggers/blue-sun-returns-rezzed-card-at-turn-begin.test.ts",
+    "tests/effects/triggers/game-over-runner-pays-to-prevent-each-trash.test.ts",
+    "tests/effects/triggers/konjin-corp-chooses-other-ice.test.ts",
+    "tests/legality/legality-agreement-partial-list.test.ts",
+    "tests/legality/printed-advancement-requirement.test.ts",
+    "tests/state/access/deep-dive-access-outside-run.test.ts",
+    "tests/state/continuous/targeted-marketing.test.ts",
+    "tests/state/hostingAndTrash/dj-fenris-hosts-gmod-from-identity-pile.test.ts",
+    "tests/state/hostingAndTrash/freelancer-trash-up-to-two-resources.test.ts",
+    "tests/state/install/next-design-opening-ice-install.test.ts",
+    "tests/state/keywordsAndCredits/forfeit-self-cost.test.ts",
+    "tests/state/rez/facedown-runner-card-has-no-subtypes.test.ts",
+    "tests/state/searchAndDeck/runner-searches-find-only-matching-cards.test.ts",
+    "tests/state/visibility/corp-install-from-hq-prompts-same-view-whatever-hidden-card.test.ts",
+    "tests/state/visibility/trick-of-light-open-and-hidden-choice-views.test.ts",
+    "tests/blanked/blanked-bonus-access.test.ts",
+    "tests/blanked/blanked-comet-gpi-engolo.test.ts",
+    "tests/blanked/blanked-draw-trace-access.test.ts",
+    "tests/blanked/blanked-ice-static-strength.test.ts",
+    "tests/blanked/blanked-lifecycle-ice-rez.test.ts",
+    "tests/effects/triggers/helpful-ai-chosen-icebreaker.test.ts",
+    "tests/effects/triggers/security-subcontract-trash-rezzed-ice-cost.test.ts",
+    "tests/effects/triggers/will-o-the-wisp-choice.test.ts",
+    "tests/packs/system-gateway.test.ts",
+    "tests/state/access/detente-return-two-and-access.test.ts",
+    "tests/state/access/quest-completed-ganked-kitsune-hq-breach.test.ts",
+    "tests/state/hostingAndTrash/eavesdrop-tithonium.test.ts",
+    "tests/state/install/effect-install-hosted-trojan.test.ts",
+    "tests/state/install/install-and-rez.test.ts",
+    "tests/state/install/play-area-waiting-inactive.test.ts",
+    "tests/state/install/reanimation-protocol-install-and-rez.test.ts",
+    "tests/state/run/facedown-lucky-charm-is-inactive.test.ts",
+    "tests/state/run/ice-uninstalled-during-run.test.ts",
+    "tests/state/setupAndEnd/tl-rulings-g1-setup.test.ts",
+    "tests/state/turnAndActions/trace-tie.test.ts",
+    "tests/state/visibility/area-4-seat-filter.test.ts",
+    "tests/state/visibility/formicary-unrezzed-approach-views.test.ts",
+    "tests/state/visibility/fx-hidden-sweep-1d-corp-amounts.test.ts",
+    "tests/state/visibility/install-trash-step-same-view-whatever-facedown-cards.test.ts",
+    "tests/state/visibility/rez-offer-same-view-whatever-hidden-facts.test.ts",
+    "tests/blanked/blanked-rez-cost-continuous.test.ts",
+    "tests/confidence/confidence-interaction-smoke.test.ts",
+    "tests/effects/triggers/charm-offensive-trashes-rezzed-copy-of-accessed-card.test.ts",
+    "tests/legality/legality-agreement-apply-crash.test.ts",
+    "tests/packs/future-proof.test.ts",
+    "tests/playout/timing-walk-learn-to-play.test.ts",
+    "tests/state/access/tl-rulings-e-extra-breaches.test.ts",
+    "tests/state/access/whistleblower-named-agenda-stolen-ignoring-costs.test.ts",
+    "tests/state/install/howler-install-rez-bioroid-run-end.test.ts",
+    "tests/state/run/encounter-end-fires-however-it-ends.test.ts",
+    "tests/state/setupAndEnd/tl-rulings-g1-identity-faces.test.ts",
+    "tests/state/triggers/printed-trigger-choices.test.ts",
+    "tests/state/uninstallAndPosition/owl-adds-program-to-stack-top.test.ts",
+    "tests/state/uninstallAndPosition/reprise-runner-chooses-corp-card-to-hq.test.ts",
+    "tests/state/visibility/rez-offer-open-facts.test.ts",
+    "tests/state/visibility/stack-search-install-views.test.ts",
+    "tests/state/visibility/tl-rulings-g4-reveal-ends.test.ts",
+    "tests/timing/timing-chart.test.ts",
+    "tests/effects/continuous/ice-strength-9121a-order.test.ts",
+    "tests/effects/triggers/kraken-corp-chooses-which-ice-to-trash.test.ts",
+    "tests/legality/legality-agreement-finished-game.test.ts",
+    "tests/state/access/access-procedure.test.ts",
+    "tests/state/hostingAndTrash/lab-dog-runner-trashes-hardware-triggers-death-and-taxes.test.ts",
+    "tests/state/hostingAndTrash/spree-hosts-trojan-on-attacked-ice.test.ts",
+    "tests/state/install/a-teia-install-from-hq.test.ts",
+    "tests/state/install/corp-install-process.test.ts",
+    "tests/state/install/patchwork-install.test.ts",
+    "tests/state/install/political-dealings-install-drawn-agenda.test.ts",
+    "tests/state/rez/blackguard-expose-rez-decline-additional-cost.test.ts",
     "tests/state/run/run-steps.test.ts",
     "tests/state/run/tl-rulings-f-run.test.ts",
+    "tests/state/turnAndActions/trace-credits.test.ts",
     "tests/state/uninstallAndPosition/encountered-ice-leaves-position.test.ts",
+    "tests/state/visibility/chooser-label-sites.test.ts",
+    "tests/state/visibility/deck-search-same-views-whatever-deck-holds.test.ts",
     "tests/state/visibility/fx-card-id.test.ts",
-    "tests/playout/refusal-fuzz.test.ts",
-    "tests/state/access/encounter-from-hidden-zone.test.ts",
-    "tests/state/visibility/fx-hidden-sweep-1c-runner-costs.test.ts",
-    "tests/state/visibility/fx-hidden-sweep-1d-runner-amounts.test.ts",
+    "tests/state/visibility/fx-hidden-sweep-1b-host-on-ice.test.ts",
+    "tests/state/visibility/fx-view.test.ts",
+    "tests/state/visibility/install-root-facedown-trash-views.test.ts",
+    "tests/state/visibility/rez-offer-views.test.ts",
+    "tests/blanked/blanked-tyrs-mumbad.test.ts",
+    "tests/confidence/confidence-fail-closed-probes.test.ts",
+    "tests/effects/swap/approach-swap-uninstall.test.ts",
+    "tests/effects/triggers/back-channels-remote-root-card-choice.test.ts",
+    "tests/effects/triggers/hangeki-installed-card-choice.test.ts",
+    "tests/effects/visibility/hidden-install-counts.test.ts",
+    "tests/legality/legality-agreement-apply-hook.test.ts",
+    "tests/packs/harden-unsupported.test.ts",
+    "tests/state/continuous/chairman-hiro-rezzed-lowers-hand-size.test.ts",
+    "tests/state/hostingAndTrash/chain-reaction-trash-installed-cards.test.ts",
+    "tests/state/hostingAndTrash/destroyer-ice-program-filters.test.ts",
+    "tests/state/hostingAndTrash/director-haas-trash-record.test.ts",
+    "tests/state/hostingAndTrash/tl-rulings-h-trash-abilities.test.ts",
+    "tests/state/install/rosetta-kabonesa-emergent-search.test.ts",
+    "tests/state/keywordsAndCredits/networking-pay-to-return-to-grip.test.ts",
+    "tests/state/rez/cortez-chip-tithonium-forfeit.test.ts",
+    "tests/state/uninstallAndPosition/bullfrog-moves-run-to-another-server.test.ts",
+    "tests/state/uninstallAndPosition/runner-moved-by-ability.test.ts",
+    "tests/state/visibility/fx-faceup.test.ts",
     "tests/state/visibility/hq-random-access-chosen-at-access-views.test.ts",
-    "tests/playout/legality-agreement-decklists.test.ts",
+    "tests/state/visibility/searched-card-revealed-to-both-seats.test.ts",
+    "tests/cards/card-data.test.ts",
+    "tests/cr-examples/cr-examples-ch4.test.ts",
+    "tests/effects/swap/tl-rulings-g-daruma-alone.test.ts",
+    "tests/effects/triggers/cortez-chip-chosen-ice-rez-cost.test.ts",
+    "tests/legality/inactive-and-unmet-paid-abilities.test.ts",
+    "tests/playout/legality-agreement-learn-to-play.test.ts",
     "tests/rulings/rulings-2-asset-1.test.ts",
     "tests/rulings/rulings-2-ice-2.test.ts",
-    "tests/state/install/muse-compile-search-offers.test.ts",
+    "tests/rulings/rulings-program.test.ts",
+    "tests/state/access/dedicated-neural-net-corp-chooses.test.ts",
+    "tests/state/hostingAndTrash/power-shutdown-install-cost-limit.test.ts",
+    "tests/state/install/asa-group-same-server-install.test.ts",
+    "tests/state/install/mti-mwekundu-install-innermost-approach.test.ts",
+    "tests/state/install/test-run-install-after-harbinger-returns-to-stack.test.ts",
+    "tests/state/keywordsAndCredits/forfeit-for-rez-cost-fires-forfeit-ability.test.ts",
+    "tests/state/rez/miraju-derez-after-broken-encounter.test.ts",
     "tests/state/run/aginfusion-trash-approached-ice-redirect.test.ts",
-    "tests/state/setupAndEnd/flatline-from-hand-size-at-discard-step.test.ts"
+    "tests/state/triggers/facedown-trash-trigger.test.ts",
+    "tests/state/visibility/choices-naming-hidden-cards-same-views.test.ts",
+    "tests/state/visibility/facedown-runner-card-is-not-a-program.test.ts"
   ],
   "files": {
-    "src/cr/load.ts": [23, 46, 59],
-    "src/effects/abilityRecord.ts": [0, 40, 3, 15, 19, 9, 97, 4, 113, 37],
-    "src/effects/continuation.ts": [0, 34],
-    "src/effects/coreKinds.ts": [3],
-    "src/effects/eval.ts": [0, 7, 20, 27, 9, 91, 100, 71, 78, 1],
-    "src/effects/primitiveNames.ts": [25, 47],
-    "src/effects/run/encounterPrimitives.ts": [0, 28, 33, 2, 13, 15],
-    "src/effects/run/runKinds.ts": [2, 0, 28, 12, 33, 84, 95, 71, 8, 20],
-    "src/effects/run/runPrimitives.ts": [0, 48, 70, 1, 80, 2, 99, 106, 33, 7],
-    "src/effects/run/setKinds.ts": [0, 44, 60, 30, 17, 8, 21, 5, 114],
-    "src/state/access/accessAbilityHooks.ts": [3, 0, 68, 12, 14, 85, 15],
+    "src/actions/access.ts": [0, 131, 23, 21, 274, 42, 18, 330, 361, 225],
+    "src/actions/accessActions.ts": [0, 13, 26, 3, 14, 115, 74, 1, 126, 379],
+    "src/actions/apply.ts": [0, 22, 42, 4, 140, 104, 14, 217, 358, 232],
+    "src/actions/breakSubroutine.ts": [
+      0, 122, 16, 3, 4, 215, 235, 71, 349, 389
+    ],
+    "src/actions/chooseOption.ts": [0, 4, 67, 94, 13, 31, 79, 263, 1, 35],
+    "src/actions/costCards.ts": [0, 56, 104, 140, 14, 50, 191, 347, 68, 114],
+    "src/actions/paidAbility.ts": [0, 14, 3, 9, 42, 4, 21, 35, 183, 36],
+    "src/actions/phase.ts": [0, 74, 43, 3, 31, 26, 223, 216, 146, 119],
+    "src/actions/play.ts": [0, 5, 212, 4, 33, 14, 40, 3, 118, 131],
+    "src/actions/rez.ts": [0, 65, 14, 180, 268, 3, 220, 60, 4, 384],
+    "src/actions/run.ts": [0, 24, 18, 13, 5, 54, 79, 231, 26, 1],
+    "src/actions/score.ts": [0, 3, 8, 257, 282, 93, 180, 32, 101, 118],
+    "src/actions/spendClick.ts": [47, 26, 15, 0],
+    "src/cards/copyOptionalCardFields.ts": [
+      0, 29, 2, 240, 105, 70, 27, 173, 4, 23
+    ],
+    "src/cards/instantiateCard.ts": [0, 1, 18, 66, 8, 44, 309, 327, 27, 15],
+    "src/cards/shortGame.ts": [69],
+    "src/cards/stubs.ts": [0, 3, 15, 102, 280, 7, 176, 43, 27, 63],
+    "src/cr/load.ts": [58, 52, 97],
+    "src/debug/abilityFire.ts": [83, 150],
+    "src/debug/applyHook.ts": [37, 18],
+    "src/debug/invariants.ts": [0, 97, 198, 1, 38, 10, 234, 15, 55, 374],
+    "src/debug/legalityAgreement.ts": [
+      22, 149, 14, 242, 272, 42, 312, 329, 355
+    ],
+    "src/debug/stepHook.ts": [50, 0],
+    "src/demo/passIdle.ts": [18, 26, 0, 10, 3, 38, 166, 73, 127, 107],
+    "src/demo/verticalSlice.ts": [17, 58, 144, 69],
+    "src/effects/abilityRecord.ts": [0, 148, 2, 9, 29, 3, 315, 19, 129, 37],
+    "src/effects/access/accessKinds.ts": [1, 0, 77, 11, 186, 13, 6, 7, 128, 55],
+    "src/effects/access/breachKinds.ts": [
+      1, 0, 72, 23, 30, 51, 130, 346, 262, 53
+    ],
+    "src/effects/continuation.ts": [0, 40],
+    "src/effects/continuous/continuousKinds.ts": [
+      1, 0, 6, 23, 267, 11, 261, 7, 356, 54
+    ],
+    "src/effects/continuous/forbidKinds.ts": [1, 8, 12, 0, 93, 6, 23, 166, 9],
+    "src/effects/continuous/iceStrength.ts": [4],
+    "src/effects/coreKinds.ts": [2],
+    "src/effects/eval.ts": [0, 32, 26, 8, 3, 306, 170, 15, 12, 10],
+    "src/effects/hostingAndTrash/corpHandAndDeckTrashKinds.ts": [
+      1, 0, 70, 6, 8, 227, 31, 119, 28, 380
+    ],
+    "src/effects/hostingAndTrash/corpInstalledTrashKinds.ts": [
+      1, 0, 3, 138, 270, 290, 311, 328, 352, 6
+    ],
+    "src/effects/hostingAndTrash/corpTrash.ts": [
+      0, 47, 36, 8, 21, 114, 64, 227, 53, 4
+    ],
+    "src/effects/hostingAndTrash/hostKinds.ts": [
+      0, 1, 203, 251, 276, 6, 28, 332, 235, 35
+    ],
+    "src/effects/hostingAndTrash/hostedCardKinds.ts": [
+      1, 0, 145, 67, 6, 136, 25, 345, 170, 378
+    ],
+    "src/effects/hostingAndTrash/runnerHandAndDeckTrashKinds.ts": [
+      0, 1, 8, 35, 6, 7, 33, 49, 94, 28
+    ],
+    "src/effects/hostingAndTrash/runnerInstalledTrashKinds.ts": [
+      1, 0, 7, 6, 277, 138, 229, 99, 359, 21
+    ],
+    "src/effects/hostingAndTrash/trashTargetsAndHooks.ts": [
+      0, 99, 205, 159, 1, 36, 32, 331, 6, 21
+    ],
+    "src/effects/install/corpIceInstallKinds.ts": [
+      0, 1, 25, 253, 60, 116, 6, 32, 28, 382
+    ],
+    "src/effects/install/corpInstallFromArchivesAndRdKinds.ts": [
+      0, 1, 210, 6, 8, 299, 177, 334, 57, 15
+    ],
+    "src/effects/install/corpInstallFromHqKinds.ts": [
+      1, 116, 46, 255, 145, 177, 0, 333, 354, 20
+    ],
+    "src/effects/install/corpInstallThenRezOrAdvanceKinds.ts": [
+      1, 0, 5, 57, 82, 222, 317, 336, 120, 381
+    ],
+    "src/effects/install/corpInstallTrashFirst.ts": [57, 0, 7, 260],
+    "src/effects/install/installChoices.ts": [46, 20],
+    "src/effects/install/runnerEffectInstall.ts": [
+      0, 20, 130, 254, 61, 136, 46, 335, 265, 383
+    ],
+    "src/effects/install/runnerInstallFromGripKinds.ts": [
+      0, 1, 20, 49, 33, 296, 6, 26, 219, 119
+    ],
+    "src/effects/install/runnerInstallFromOtherZonesKinds.ts": [
+      0, 61, 1, 252, 219, 142, 6, 130, 164, 33
+    ],
+    "src/effects/install/runnerStackSearchInstall.ts": [
+      3, 61, 0, 259, 32, 107, 324
+    ],
+    "src/effects/ir/fx.ts": [3, 8, 27, 15, 217, 39, 0, 51, 40, 45],
+    "src/effects/ir/validate.ts": [1, 37, 0, 3, 144, 4, 24, 107, 350, 370],
+    "src/effects/keywordsAndCredits/abilityCreditGain.ts": [0, 92, 15],
+    "src/effects/keywordsAndCredits/badPublicityPrimitives.ts": [
+      1, 0, 45, 109, 178, 5, 9
+    ],
+    "src/effects/keywordsAndCredits/creditPrimitives.ts": [
+      0, 45, 3, 42, 27, 7, 6, 22, 52, 188
+    ],
+    "src/effects/keywordsAndCredits/creditTally.ts": [
+      0, 7, 1, 3, 164, 23, 45, 4, 8, 6
+    ],
+    "src/effects/keywordsAndCredits/gainKinds.ts": [
+      0, 132, 167, 92, 225, 289, 15, 90
+    ],
+    "src/effects/keywordsAndCredits/hostedCreditPrimitives.ts": [
+      0, 102, 27, 18, 110, 60, 14
+    ],
+    "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts": [
+      1, 0, 7, 6, 3, 232, 8, 4, 9, 11
+    ],
+    "src/effects/keywordsAndCredits/payKinds.ts": [
+      0, 12, 71, 250, 40, 70, 34, 27, 9, 54
+    ],
+    "src/effects/keywordsAndCredits/tagPrimitives.ts": [
+      0, 3, 21, 238, 72, 45, 313, 12, 182, 14
+    ],
+    "src/effects/primitiveNames.ts": [41, 91],
+    "src/effects/rez/derezKinds.ts": [0, 62, 3, 171, 1, 125, 36, 342, 6, 39],
+    "src/effects/rez/rezDuringRunHooks.ts": [36, 63, 0, 103, 1, 18],
+    "src/effects/rez/rezKinds.ts": [1, 0, 62, 6, 170, 308, 323, 348, 71, 30],
+    "src/effects/run/encounterPrimitives.ts": [0, 24, 6, 1, 4, 9],
+    "src/effects/run/runKinds.ts": [1, 0, 24, 28, 18, 164, 6, 15, 35, 26],
+    "src/effects/run/runPrimitives.ts": [
+      0, 156, 214, 175, 1, 6, 231, 75, 10, 95
+    ],
+    "src/effects/run/setKinds.ts": [0, 128, 169, 25, 23, 35, 33, 16, 1, 118],
+    "src/effects/searchAndDeck/addKinds.ts": [
+      1, 0, 12, 8, 49, 6, 321, 27, 127, 373
+    ],
+    "src/effects/searchAndDeck/archivesAndHeapRetrievalKinds.ts": [
+      1, 0, 80, 243, 165, 56, 6, 60, 70, 49
+    ],
+    "src/effects/searchAndDeck/deckOrderKinds.ts": [
+      1, 0, 199, 7, 9, 12, 39, 56, 15, 95
+    ],
+    "src/effects/searchAndDeck/draw.ts": [0, 5, 21, 7, 11, 12, 4, 108, 1, 371],
+    "src/effects/searchAndDeck/searchAndArrange.ts": [
+      0, 134, 1, 241, 4, 174, 9, 143, 40, 2
+    ],
+    "src/effects/searchAndDeck/searchAndShuffleKinds.ts": [
+      1, 0, 68, 143, 7, 186, 6, 264, 362, 9
+    ],
+    "src/effects/searchAndDeck/searchKinds.ts": [
+      0, 68, 1, 82, 5, 143, 61, 46, 165, 20
+    ],
+    "src/effects/searchAndDeck/shuffleKinds.ts": [
+      1, 0, 106, 181, 12, 60, 11, 54, 6, 134
+    ],
+    "src/effects/setupAndEnd/setupAndEndKinds.ts": [
+      48, 1, 113, 172, 34, 60, 319, 123, 6, 14
+    ],
+    "src/effects/swap/swapKinds.ts": [1, 0, 44, 16, 67, 5, 6, 228, 369, 372],
+    "src/effects/triggers/chooseCard.ts": [84, 129, 91, 258, 216, 50],
+    "src/effects/triggers/chooseCards.ts": [
+      0, 3, 21, 7, 4, 307, 106, 79, 60, 54
+    ],
+    "src/effects/triggers/chooseKinds.ts": [
+      0, 6, 196, 111, 271, 1, 92, 167, 353, 132
+    ],
+    "src/effects/triggers/firstTimeEachTurnTriggers.ts": [2, 0, 193, 1, 28],
+    "src/effects/triggers/resolveKinds.ts": [
+      1, 0, 204, 21, 28, 165, 6, 51, 118, 8
+    ],
+    "src/effects/turnAndActions/breakAndPlayHooks.ts": [51, 0, 65, 159, 14],
+    "src/effects/turnAndActions/breakKinds.ts": [
+      1, 0, 6, 12, 54, 95, 236, 183, 9, 4
+    ],
+    "src/effects/turnAndActions/clickPrimitives.ts": [
+      0, 45, 15, 11, 6, 292, 21
+    ],
+    "src/effects/turnAndActions/playKinds.ts": [
+      49, 94, 192, 80, 82, 1, 23, 0, 6, 70
+    ],
+    "src/effects/turnAndActions/psiPrimitives.ts": [0, 6],
+    "src/effects/turnAndActions/scoreAndForfeitKinds.ts": [
+      1, 0, 141, 19, 6, 11, 71, 80, 53, 9
+    ],
+    "src/effects/turnAndActions/tracePrimitives.ts": [0, 6],
+    "src/effects/turnAndActions/turnAndActionKinds.ts": [
+      1, 0, 80, 72, 6, 175, 4, 343, 40, 9
+    ],
+    "src/effects/uninstallAndPosition/moveKinds.ts": [
+      0, 161, 209, 256, 283, 36, 6, 78, 365, 388
+    ],
+    "src/effects/uninstallAndPosition/returnKinds.ts": [
+      1, 0, 197, 8, 269, 230, 322, 141, 363, 4
+    ],
+    "src/effects/uninstallAndPosition/uninstallAndPositionKinds.ts": [
+      1, 0, 19, 16, 6, 291, 320, 25, 366, 385
+    ],
+    "src/legality/candidateClicks.ts": [
+      0, 14, 42, 244, 191, 138, 8, 22, 18, 123
+    ],
+    "src/legality/candidatePending.ts": [
+      0, 22, 4, 249, 21, 215, 56, 100, 119, 8
+    ],
+    "src/legality/candidateRun.ts": [0, 3, 14, 65, 190, 42, 183, 15, 5, 90],
+    "src/legality/candidates.ts": [0, 18, 66, 14, 24],
+    "src/legality/checkpointFirstEachTurnMarks.ts": [
+      2, 0, 108, 137, 114, 182, 78, 10, 82, 3
+    ],
+    "src/legality/checkpointHookMarks.ts": [2, 0, 5, 82, 9, 117, 78, 109, 20],
+    "src/legality/checkpointRules.ts": [
+      5, 0, 120, 2, 1, 226, 122, 19, 351, 233
+    ],
+    "src/legality/checkpointRunMarks.ts": [
+      0, 2, 29, 9, 139, 78, 325, 100, 76, 224
+    ],
+    "src/legality/checkpoints.ts": [5, 0, 2, 4, 185, 93, 13, 337, 139, 133],
+    "src/legality/priority.ts": [0, 5, 17, 1, 120, 305, 326, 4, 187, 3],
+    "src/legality/query.ts": [0, 133, 42, 18, 14, 220, 4, 3, 22, 21],
+    "src/legality/trial.ts": [0, 162, 107],
+    "src/state/access/access.ts": [0, 13, 36, 9, 8, 284, 176, 12, 17, 91],
+    "src/state/access/accessAbilityHooks.ts": [2, 0, 109, 17, 28, 100, 9, 218],
+    "src/state/access/accessCard.ts": [
+      0, 14, 211, 100, 224, 4, 316, 13, 367, 375
+    ],
+    "src/state/access/accessFilter.ts": [
+      0, 152, 15, 184, 1, 286, 40, 176, 11, 13
+    ],
     "src/state/access/accessOutsideBreach.ts": [
-      0, 9, 61, 74, 79, 86, 2, 105, 57, 21
+      0, 3, 200, 189, 218, 294, 1, 100, 168, 118
     ],
-    "src/state/access/accessTrash.ts": [0, 39, 62, 11, 21, 10, 93, 54, 13, 77],
-    "src/state/access/breachAlreadyReplaced.ts": [0, 29, 3],
-    "src/state/access/candidateZones.ts": [0, 43, 11, 72, 1, 54, 94, 52, 14, 2],
-    "src/state/access/gripInsteadOfBreach.ts": [22, 8, 0, 29],
-    "src/state/access/preAccess.ts": [0, 42, 58, 1],
-    "src/state/events.ts": [16, 0, 4],
-    "src/state/ids.ts": [0, 45],
-    "src/state/rez/active.ts": [9, 0, 63],
-    "src/state/rng.ts": [0, 11, 66, 1, 2, 89, 7],
-    "src/state/run/run.ts": [0, 49, 65, 18, 21, 11, 1, 2, 111, 5],
-    "src/state/run/runHooks.ts": [19, 0, 3, 5, 10, 15, 38, 57, 9, 17],
-    "src/state/setupAndEnd/beforeFirstTurnHooks.ts": [6, 3],
+    "src/state/access/accessTrash.ts": [0, 74, 13, 245, 266, 33, 54, 31, 40, 1],
+    "src/state/access/breachAlreadyReplaced.ts": [0, 77, 2, 53],
+    "src/state/access/candidateZones.ts": [
+      0, 115, 13, 54, 47, 233, 10, 184, 17, 7
+    ],
+    "src/state/access/gripInsteadOfBreach.ts": [20, 0, 35, 77, 1],
+    "src/state/access/preAccess.ts": [0, 151, 101, 10, 99],
+    "src/state/cardFlags/cardDeclarations.ts": [
+      12, 7, 0, 188, 178, 285, 28, 79, 263, 265
+    ],
+    "src/state/cardFlags/staticFlags.ts": [52, 154, 0, 12, 3, 7, 11, 4, 43, 37],
+    "src/state/continuous/abilities.ts": [21, 0, 93, 5],
+    "src/state/continuous/active.ts": [0, 112, 12, 7, 4, 298, 55, 3, 11, 53],
+    "src/state/continuous/breakerMods.ts": [11, 15, 0, 43, 8],
+    "src/state/continuous/continuousCosts.ts": [
+      0, 121, 81, 246, 5, 3, 14, 17, 4, 43
+    ],
+    "src/state/continuous/continuousEffects.ts": [
+      0, 103, 7, 1, 81, 287, 63, 226, 6, 4
+    ],
+    "src/state/continuous/continuousSubs.ts": [0, 124, 23, 247, 4, 63, 1, 173],
+    "src/state/continuous/currents.ts": [
+      0, 81, 137, 123, 275, 101, 7, 4, 34, 11
+    ],
+    "src/state/continuous/handSize.ts": [
+      85, 155, 8, 248, 0, 55, 18, 23, 357, 261
+    ],
+    "src/state/continuous/handSizeSubroutines.ts": [4, 0, 96],
+    "src/state/continuous/lingeringEffects.ts": [
+      0, 2, 1, 5, 54, 63, 221, 23, 29, 17
+    ],
+    "src/state/continuous/lockdowns.ts": [34, 78, 98, 0],
+    "src/state/counters/advanceTargets.ts": [0, 3, 201, 73, 1],
+    "src/state/counters/powerCounters.ts": [0, 96, 23, 3, 105, 173, 27, 18, 9],
+    "src/state/damageAndPrevention/prevent.ts": [
+      4, 0, 202, 5, 6, 1, 310, 66, 140, 11
+    ],
+    "src/state/events.ts": [38, 24, 0, 19],
+    "src/state/hostingAndTrash/host.ts": [0, 38, 64, 13, 1, 295, 222, 147, 230],
+    "src/state/hostingAndTrash/trash.ts": [
+      0, 64, 53, 136, 114, 185, 229, 118, 360, 387
+    ],
+    "src/state/ids.ts": [0, 153],
+    "src/state/install/firstInstallDiscount.ts": [39, 0],
+    "src/state/install/playArea.ts": [86, 0, 73, 126, 29, 139],
+    "src/state/keywordsAndCredits/badPublicityHooks.ts": [0, 10, 2],
+    "src/state/keywordsAndCredits/corpCausedCreditLoss.ts": [0, 40],
+    "src/state/keywordsAndCredits/costs.ts": [
+      0, 4, 3, 104, 279, 293, 9, 1, 264, 65
+    ],
+    "src/state/keywordsAndCredits/hostedCredits.ts": [87, 110, 0],
+    "src/state/keywordsAndCredits/keywords.ts": [0, 3, 56, 108, 29, 72, 2],
+    "src/state/keywordsAndCredits/outsidePoolSpend.ts": [2],
+    "src/state/keywordsAndCredits/runnerCredits.ts": [
+      0, 4, 105, 3, 179, 223, 12, 1, 15, 20
+    ],
+    "src/state/keywordsAndCredits/tags.ts": [
+      0, 7, 4, 2, 12, 66, 314, 21, 119, 189
+    ],
+    "src/state/rez/active.ts": [3, 0, 64],
+    "src/state/rez/iceRezHooks.ts": [88, 2, 0, 10, 30],
+    "src/state/rez/rez.ts": [0, 71, 206, 3, 171, 297, 101, 65, 364, 70],
+    "src/state/rng.ts": [0, 13, 68, 10, 281, 1, 73, 32],
+    "src/state/run/encounterEnd.ts": [
+      0, 135, 16, 30, 111, 17, 318, 25, 168, 139
+    ],
+    "src/state/run/endTheRun.ts": [75, 0, 39, 127, 166, 300],
+    "src/state/run/jackOutCosts.ts": [24, 25, 5, 32, 28, 0, 127, 38, 1],
+    "src/state/run/onEncounter.ts": [0, 25, 30, 2, 9, 288, 90],
+    "src/state/run/run.ts": [0, 59, 207, 30, 33, 13, 10, 1, 126, 16],
+    "src/state/run/runHooks.ts": [29, 0, 2, 16, 31, 9, 7, 168, 3, 25],
+    "src/state/run/runInitiateTax.ts": [59, 34, 76, 146, 30, 123, 4, 95, 0],
+    "src/state/run/runLegality.ts": [0, 15, 27, 33, 179, 3, 126],
+    "src/state/run/runStart.ts": [0, 33, 3, 15, 73, 79, 60, 125, 182, 119],
+    "src/state/searchAndDeck/hiddenSearch.ts": [5],
+    "src/state/setupAndEnd/beforeFirstTurnHooks.ts": [5, 2],
     "src/state/setupAndEnd/createGame.ts": [
-      0, 1, 37, 2, 81, 14, 5, 102, 115, 6
+      0, 10, 37, 1, 278, 17, 16, 262, 368, 5
     ],
-    "src/state/setupAndEnd/gameEnd.ts": [7, 8, 67, 75, 0, 27, 1, 26, 34, 121],
-    "src/state/setupAndEnd/identityFace.ts": [24, 31, 53, 15],
-    "src/state/setupAndEnd/setupGame.ts": [1, 50, 0, 73, 82, 90, 37, 103, 53],
-    "src/state/setupAndEnd/startingHand.ts": [10, 1],
-    "src/state/uninstallAndPosition/rearrange.ts": [4, 0, 36, 7],
+    "src/state/setupAndEnd/gameEnd.ts": [55, 157, 0, 8, 32, 35, 11, 40, 10, 9],
+    "src/state/setupAndEnd/identityFace.ts": [89, 48, 34, 113, 9],
+    "src/state/setupAndEnd/setupGame.ts": [
+      10, 0, 208, 66, 172, 302, 37, 22, 113, 73
+    ],
+    "src/state/setupAndEnd/startingHand.ts": [31, 158, 10, 0],
+    "src/state/swap/swap.ts": [44, 0, 5, 174, 112, 228],
+    "src/state/triggers/pendingChoice.ts": [
+      20, 0, 5, 56, 1, 304, 57, 39, 61, 177
+    ],
+    "src/state/turnAndActions/agendaHooks.ts": [2],
+    "src/state/turnAndActions/break.ts": [
+      0, 98, 1, 7, 8, 95, 190, 23, 236, 135
+    ],
+    "src/state/turnAndActions/clickHooks.ts": [0, 27, 194, 237],
+    "src/state/turnAndActions/corpActionHooks.ts": [41, 0, 195, 39, 1, 60, 50],
+    "src/state/turnAndActions/corpTurnBeginHooks.ts": [0, 2, 17, 70],
+    "src/state/turnAndActions/corpTurnEndHooks.ts": [2, 9],
+    "src/state/turnAndActions/firstClickMust.ts": [4, 11, 0, 239, 63],
+    "src/state/turnAndActions/phaseEndHooks.ts": [2, 117, 17],
+    "src/state/turnAndActions/psi.ts": [0, 22, 7, 1, 95, 23, 72],
+    "src/state/turnAndActions/runnerTurnBeginHooks.ts": [0, 160, 2, 106, 17, 3],
+    "src/state/turnAndActions/runnerTurnEndHooks.ts": [9, 11],
+    "src/state/turnAndActions/scoring.ts": [
+      0, 3, 8, 11, 273, 146, 147, 142, 19, 141
+    ],
+    "src/state/turnAndActions/trace.ts": [
+      43, 0, 22, 27, 51, 303, 1, 340, 72, 5
+    ],
+    "src/state/turnAndActions/turn.ts": [
+      0, 2, 12, 142, 11, 221, 27, 169, 7, 63
+    ],
+    "src/state/turnAndActions/whenScored.ts": [0, 13, 53],
+    "src/state/uninstallAndPosition/rearrange.ts": [19, 0, 90, 1, 32],
     "src/state/uninstallAndPosition/runPosition.ts": [
-      0, 4, 2, 18, 1, 88, 55, 108, 13, 36
+      0, 19, 1, 30, 10, 301, 44, 339, 4, 90
     ],
-    "src/state/uninstallAndPosition/uninstall.ts": [4, 0, 6, 55, 13, 87],
-    "src/state/zones.ts": [2, 0, 69, 16, 4, 83, 77, 110, 13, 56],
+    "src/state/uninstallAndPosition/uninstall.ts": [19, 0, 4, 44, 5, 66, 147],
+    "src/state/zones.ts": [0, 1, 213, 187, 19, 38, 4, 344, 147, 32],
     "src/timing/graph/approachIceSteps.ts": [
-      5, 32, 0, 18, 9, 1, 96, 38, 10, 120
+      16, 76, 0, 30, 3, 10, 50, 7, 31, 386
     ],
-    "src/timing/graph/breachSteps.ts": [0, 20, 11, 10, 5, 1, 12, 109, 57, 116],
-    "src/timing/graph/corpTurnSteps.ts": [0, 51, 15, 56, 31, 5, 92, 30, 7, 52],
+    "src/timing/graph/breachSteps.ts": [
+      0, 26, 13, 31, 16, 10, 28, 341, 168, 14
+    ],
+    "src/timing/graph/corpTurnSteps.ts": [
+      0, 163, 9, 111, 48, 16, 121, 23, 32, 79
+    ],
     "src/timing/graph/encounterIceSteps.ts": [
-      0, 41, 12, 52, 17, 10, 98, 13, 21, 118
+      0, 67, 28, 79, 25, 31, 181, 4, 33, 377
     ],
     "src/timing/graph/movementSteps.ts": [
-      0, 5, 17, 18, 8, 14, 54, 107, 10, 117
+      0, 16, 25, 30, 35, 17, 54, 338, 31, 376
     ],
-    "src/timing/graph/openingSteps.ts": [6, 0, 1],
-    "src/timing/graph/runEndsSteps.ts": [0, 14, 30, 17, 38, 36, 13, 12, 11, 8],
-    "src/timing/graph/runInitiationSteps.ts": [0, 35, 64, 14, 1, 7],
+    "src/timing/graph/openingSteps.ts": [5, 0, 10],
+    "src/timing/graph/runEndsSteps.ts": [0, 17, 23, 25, 7, 90, 4, 28, 13, 35],
+    "src/timing/graph/runInitiationSteps.ts": [0, 62, 125, 17, 10, 32],
     "src/timing/graph/runnerTurnSteps.ts": [
-      0, 26, 21, 13, 20, 27, 12, 8, 35, 1
+      0, 11, 33, 4, 26, 8, 28, 35, 62, 10
     ],
-    "src/timing/graph/stepHelpers.ts": [0, 5, 26, 76, 13, 6, 17, 101, 112, 119],
-    "src/timing/graph/successSteps.ts": [0, 8, 12, 27, 18, 32, 7, 104, 78, 38]
+    "src/timing/graph/stepHelpers.ts": [0, 16, 11, 53, 4, 5, 25, 124, 234, 46],
+    "src/timing/graph/successSteps.ts": [0, 35, 28, 8, 30, 76, 32, 60, 12, 7]
   }
 }
