@@ -1907,5 +1907,40 @@
     "rule": "1.16.10b",
     "area": "area 15",
     "note": "A cost that cannot be paid in full is not paid at all, and the move is not allowed (CR 1.16.10b). The engine takes the 1 card there is as Daniela's 2-card additional cost and lets the Runner trash her. Also skipped in tests/state/continuous/inactive-corp-card-abilities.test.ts."
+  },
+  {
+    "batch": "fx-facedown-upgrades",
+    "case": "1.16.1c-azef-cost-trashes-other-server-sansan",
+    "observations": [
+      {
+        "key": "score::legal(score)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "score::zone(SanSan City Grid)",
+        "expected": "archives",
+        "engine": "root:remote"
+      },
+      {
+        "key": "score::installed(SanSan City Grid)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "score::zone(Azef Protocol)",
+        "expected": "corp-score",
+        "engine": "root:remote"
+      },
+      {
+        "key": "score::corp.score",
+        "expected": 2,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.16.1c",
+    "area": "area 11",
+    "note": "Trashing a card as a cost is barred only when a restriction would then no longer be met (CR 1.16.1c). SanSan City Grid lowers the advancement requirement only in its own server, so Azef Protocol's 3 counters are enough without it. The engine counts the reduction as lost wherever the grid is, and refuses the score."
   }
 ]

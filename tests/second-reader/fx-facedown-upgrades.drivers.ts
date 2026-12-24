@@ -2,19 +2,28 @@
  * Second reader, FX-facedown-upgrades: one driver per case in
  * `fx-facedown-upgrades.json`. Daniela Jorge Inácio in the root of a remote
  * server, rezzed or not, and the Runner with two, one or no cards in the
- * grip, stealing an agenda beside her or trashing her. A driver builds the
+ * grip, stealing an agenda beside her or trashing her; and Azef Protocol
+ * scored with a SanSan City Grid in another server. A driver builds the
  * position, plays the listed steps and reports. It does not say what should
  * happen.
  *
  * The batch's own keys:
  * - `legal(steal)`, `legal(trash)`: whether the engine offers that move for
  *   the card being accessed.
+ * - `legal(score)`: whether the engine carries out the score.
  *
  * Not a test file: vitest only runs `*.test.ts`.
  */
 import { must } from "../rulings/rulings-helpers.js";
-import { Board, offered } from "./harness.js";
-import { drive, idle, run, stackOf, toAccessOf } from "./driving.js";
+import { accepts, Board, offered } from "./harness.js";
+import {
+  corpWindow,
+  drive,
+  idle,
+  run,
+  stackOf,
+  toAccessOf,
+} from "./driving.js";
 import type { Driver } from "./driving.js";
 
 const DANIELA = "daniela-jorge-inacio";
@@ -74,4 +83,17 @@ export const drivers: Record<string, Driver> = {
     rezzed: false,
     grip: 0,
   }),
+  "1.16.1c-azef-cost-trashes-other-server-sansan": (r) => {
+    const b = new Board(r, "corp", 30);
+    b.remote("sansan-city-grid", true);
+    const [azef] = b.remote("azef-protocol");
+    b.card(azef).advancementCounters = 3;
+    b.grip("sure-gamble", "sure-gamble", "sure-gamble");
+    let s = corpWindow(b.s);
+    const score = { type: "score_agenda", cardId: azef } as const;
+    const legal = accepts(s, score);
+    r.fact("legal(score)", legal);
+    if (legal) s = drive(must(s, score), idle);
+    r.snap("score", s);
+  },
 };
