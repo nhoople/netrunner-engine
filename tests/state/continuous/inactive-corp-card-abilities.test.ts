@@ -31,6 +31,16 @@
  * - Light the Fire!: "Run a remote server. During that run, cards in the
  *   root of the attacked server lose all abilities. When that run is
  *   successful, trash all cards in the root of the attacked server."
+ * - Echo: "Whenever you rez a piece of harmonic ice, place 1 power counter
+ *   on this ice."
+ * - Shoot the Moon: "Rez 1 piece of ice for each tag the Runner has,
+ *   ignoring all costs."
+ * - News Hound: "If a current is active, this ice gains '[subroutine] End the
+ *   run.' after its other subroutines."
+ * - Wendigo: "While Wendigo has an odd number of advancement tokens on it, it
+ *   gains barrier and loses code gate."
+ * - Cat's Cradle: "The rez cost of each piece of code gate ice is increased
+ *   by 1[credit]."
  * - Transport Monopoly: "Hosted agenda counter: This run cannot be declared
  *   successful." The Runner still breaches the server (CR 6.9.5b).
  *
@@ -45,6 +55,7 @@ import {
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
+  effectiveIceSubtypes,
   getPublicView,
   legalActions,
 } from "../../../src/index.js";
@@ -92,6 +103,12 @@ const LTF = "light-the-fire-1";
 const NAT = "neutralize-all-threats-1";
 const CORRODER = "corroder-1";
 const VANILLA = "vanilla-1";
+const ECHO = "echo-1";
+const PULSE = "pulse-1";
+const HOUND = "news-hound-1";
+const PAYWALL = "paywall-implementation-1";
+const WENDIGO = "wendigo-1";
+const CRADLE = "cats-cradle-1";
 
 const game = (cards: Deal) =>
   newGame({ corpIdentity: "the-syndicate-profit-over-principle", ...cards });
@@ -501,5 +518,151 @@ describe("Henry Phillips pays only while he is rezzed and has his ability (CR 9.
 
   it("unrezzed, during an ordinary run: the same break gains the Corp nothing (CR 9.1.7)", () => {
     expect(corpGainFromBreak(false, "basic").gain).toBe(0);
+  });
+});
+
+describe("Echo gains a power counter only while it is rezzed (CR 9.1.7, 9.6.5b)", () => {
+  /**
+   * Echo protects R&D, rezzed or not, and the Corp rezzes Pulse, a harmonic
+   * ice, on HQ.
+   */
+  function pulseRezzedBeside(rezzed: boolean) {
+    let s = game({ hq: ["echo", "pulse"], grip: ["sure-gamble"] });
+    s = corpInstall(s, ECHO, { ice: "rd" });
+    s = corpInstall(s, PULSE, { ice: "hq" });
+    s = toRunnerAction(endTurn(s));
+    if (rezzed) {
+      s = run(s, "rd", "basic");
+      s = drive(s, (x) => mayTake(x, "rez_ice"));
+      s = must(s, { type: "rez_ice", cardId: ECHO });
+      // Echo's own rez gives it 1 counter, so its subroutine ends the run.
+      s = drive(s, atRunnerAction);
+    }
+    s = run(s, "hq", "basic");
+    s = drive(s, (x) => mayTake(x, "rez_ice"));
+    s = must(s, { type: "rez_ice", cardId: PULSE });
+    expect(s.cards[PULSE]!.rezzed).toBe(true);
+    expect(s.cards[ECHO]!.rezzed).toBe(rezzed);
+    return s;
+  }
+
+  it("unrezzed: rezzing another harmonic ice puts no counter on it (CR 9.1.7)", () => {
+    const s = pulseRezzedBeside(false);
+    expect(s.cards[ECHO]!.powerCounters ?? 0).toBe(0);
+  });
+
+  it("control, rezzed: it gains a counter for the other rez, 2 in all (CR 9.6.5b)", () => {
+    const s = pulseRezzedBeside(true);
+    expect(s.cards[ECHO]!.powerCounters).toBe(2);
+  });
+
+  /** Shoot the Moon, with a tag for each of these, rezzes them in this order. */
+  function shootTheMoon(...order: string[]) {
+    let s = game({
+      hq: ["shoot-the-moon", "echo", "echo", "pulse", "vanilla"],
+    });
+    s = corpInstall(s, ECHO, { ice: "rd" });
+    s = corpInstall(s, "echo-2", { ice: "archives" });
+    s = corpInstall(s, PULSE, { ice: "hq" });
+    s = toCorpAction(endTurn(toRunnerAction(endTurn(s))));
+    s = corpInstall(s, VANILLA, { ice: "rd" });
+    // How the Runner was tagged is not under test.
+    s.runner.tags = order.length;
+    s = act(s, { type: "play_operation", cardId: "shoot-the-moon-1" });
+    for (const id of order) s = pick(s, `stm-rez:${id}`);
+    expect(s.pendingChoice).toBeNull();
+    for (const id of order) expect(s.cards[id]!.rezzed).toBe(true);
+    return s;
+  }
+
+  it("rezzed together with other harmonic ice by Shoot the Moon, each Echo counts every one, whatever the order (CR 9.12.2a, 9.11.3, 9.6.5b)", () => {
+    for (const order of [
+      [ECHO, "echo-2", PULSE],
+      [PULSE, "echo-2", ECHO],
+    ]) {
+      const s = shootTheMoon(...order);
+      expect(s.cards[ECHO]!.powerCounters, `${order[0]} first`).toBe(3);
+      expect(s.cards["echo-2"]!.powerCounters, `${order[0]} first`).toBe(3);
+      expect(s.cards[ECHO]!.subroutines).toHaveLength(3);
+      expect(s.cards["echo-2"]!.subroutines).toHaveLength(3);
+    }
+  });
+
+  it("control, rezzed together with Vanilla, which is not harmonic: Echo counts only its own rez (CR 9.6.5b)", () => {
+    expect(shootTheMoon(VANILLA, ECHO).cards[ECHO]!.powerCounters).toBe(1);
+  });
+});
+
+describe("News Hound gains its subroutine only while it is rezzed (CR 9.1.7)", () => {
+  const texts = (s: GameState) =>
+    (s.cards[HOUND]!.subroutines ?? []).map((sub) => sub.text);
+  const TRACE = "Trace[3]. If successful, give the Runner 1 tag.";
+
+  /** The Runner approaches News Hound on R&D, with a current active or not. */
+  function approachHound(current: boolean) {
+    let s = game({ hq: ["news-hound", "paywall-implementation"] });
+    s = corpInstall(s, HOUND, { ice: "rd" });
+    if (current) s = act(s, { type: "play_operation", cardId: PAYWALL });
+    s = run(toRunnerAction(endTurn(s)), "rd", "basic");
+    s = drive(s, (x) => mayTake(x, "rez_ice"));
+    expect(s.cards[HOUND]!.rezzed).toBe(false);
+    return s;
+  }
+
+  const encounter = (s: GameState) =>
+    drive(
+      must(s, { type: "rez_ice", cardId: HOUND }),
+      (x) => x.run?.encounter?.iceId === HOUND,
+    );
+
+  it("unrezzed, approached while a current is active: it has only its printed subroutine (CR 9.1.7)", () => {
+    expect(texts(approachHound(true))).toEqual([TRACE]);
+  });
+
+  it("control, rezzed during that approach: it has End the run after its printed subroutine when encountered (CR 9.1.7, 9.8.3d)", () => {
+    const s = encounter(approachHound(true));
+    expect(texts(s)).toEqual([TRACE, "End the run."]);
+    expect(s.run!.encounter!.broken).toEqual([false, false]);
+  });
+
+  it("control, rezzed with no current active: it is encountered with only its printed subroutine (CR 9.4.2)", () => {
+    const s = encounter(approachHound(false));
+    expect(texts(s)).toEqual([TRACE]);
+    expect(s.run!.encounter!.broken).toEqual([false]);
+  });
+});
+
+describe("Wendigo swaps its subtype only while it is rezzed (CR 9.1.7, 8.1.2e)", () => {
+  /**
+   * The Runner, with Cat's Cradle installed, approaches an unrezzed Wendigo
+   * that has `counters` advancement counters, and the Corp rezzes it.
+   */
+  function rezWendigo(counters: 0 | 1) {
+    let s = game({ hq: ["wendigo"], grip: ["cats-cradle"] });
+    s = corpInstall(s, WENDIGO, { ice: "rd" });
+    if (counters) s = advance(s, WENDIGO);
+    s = runnerInstall(toRunnerAction(endTurn(s)), CRADLE);
+    s = run(s, "rd", "basic");
+    s = drive(s, (x) => mayTake(x, "rez_ice"));
+    const before = s.corp.credits;
+    s = must(s, { type: "rez_ice", cardId: WENDIGO });
+    const cost = before - s.corp.credits;
+    s = drive(s, (x) => x.run?.encounter?.iceId === WENDIGO);
+    return { cost, s };
+  }
+
+  it("unrezzed with 1 advancement counter: it is still a code gate, so Cat's Cradle makes it cost 3 to rez (CR 9.1.7)", () => {
+    expect(rezWendigo(1).cost).toBe(3);
+  });
+
+  it("control, unrezzed with no counter: it costs 3 to rez beside Cat's Cradle (CR 1.16.2a)", () => {
+    expect(rezWendigo(0).cost).toBe(3);
+  });
+
+  it("control, rezzed: with 1 counter it is a barrier and not a code gate, and with none a code gate (CR 9.1.7)", () => {
+    const subtypes = (counters: 0 | 1) =>
+      [...effectiveIceSubtypes(rezWendigo(counters).s, WENDIGO)].sort();
+    expect(subtypes(1)).toEqual(["barrier", "morph"]);
+    expect(subtypes(0)).toEqual(["code gate", "morph"]);
   });
 });

@@ -5,7 +5,10 @@
 
 import { evalEffect } from "../../effects/eval.js";
 import { CR } from "../../timing/labels.js";
-import { abilitiesSuppressed } from "../continuous/abilities.js";
+import {
+  abilitiesSuppressed,
+  installedAbilitiesActive,
+} from "../continuous/abilities.js";
 import { isCardActive } from "../continuous/active.js";
 import { log } from "../setupAndEnd/createGame.js";
 import type { CardInstance } from "../types/card.js";
@@ -177,8 +180,9 @@ export function firePowerOnHarmonicIceRez(
     for (const id of server.ice) {
       const card = state.cards[id];
       if (!card?.powerCounterOnHarmonicIceRez) continue;
-      // CR 9.12.1d — blanked Echo does not place power.
-      if (abilitiesSuppressed(state, id)) continue;
+      // An unrezzed or blanked Echo's ability is not active (CR 9.1.7,
+      // 9.1.9a).
+      if (!installedAbilitiesActive(state, id)) continue;
       // Include the just-rezzed Echo itself if it has the flag.
       card.powerCounters = (card.powerCounters ?? 0) + 1;
       log(
@@ -188,6 +192,32 @@ export function firePowerOnHarmonicIceRez(
       syncEtrPerPowerCounterSubs(card, state);
     }
   }
+}
+
+/**
+ * Lightning Laboratory and Shoot the Moon rez their ice together (CR 9.12.2a,
+ * 9.11.3), but the engine rezzes it one piece at a time. An Echo rezzed after
+ * others was not active for their rezzes, so once it is rezzed it counts the
+ * harmonic ice among `earlier`, the ice the same ability already rezzed.
+ */
+export function countHarmonicIceRezzedTogether(
+  state: GameState,
+  iceId: string,
+  earlier: readonly string[],
+): void {
+  const card = state.cards[iceId];
+  if (!card?.powerCounterOnHarmonicIceRez) return;
+  if (!installedAbilitiesActive(state, iceId)) return;
+  const n = earlier.filter((id) =>
+    (state.cards[id]?.subtypes ?? []).includes("harmonic"),
+  ).length;
+  if (n === 0) return;
+  card.powerCounters = (card.powerCounters ?? 0) + n;
+  log(
+    state,
+    `${card.title} — place ${n} power (harmonic ice rezzed with it) → ${card.powerCounters}.`,
+  );
+  syncEtrPerPowerCounterSubs(card, state);
 }
 
 /**

@@ -349,7 +349,7 @@ export function removeCardFromCurrentZone(
       { hostId: cardId, hostedIds: [...(card.hostedCardIds ?? [])] },
     ];
   }
-  // Luana Campos, "when uninstalled": only if she was active then
+  // Luana Campos: only if her ability was active as she left
   // (CR 9.1.7, 9.1.9a). Otherwise her counters go to the bank with
   // the rest of what she hosted (CR 1.13.13).
   if (

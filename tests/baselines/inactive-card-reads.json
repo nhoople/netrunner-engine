@@ -351,9 +351,6 @@
     "src/state/counters/powerCounters.ts#firePowerCounterOnAnyCardRez": [
       "powerCounterOnAnyCardRez"
     ],
-    "src/state/counters/powerCounters.ts#firePowerOnHarmonicIceRez": [
-      "powerCounterOnHarmonicIceRez"
-    ],
     "src/state/counters/powerCounters.ts#syncNextSubtypeEtrSubs": [
       "dynamicEtrSubroutineCountFromRezzedIceSubtype"
     ],

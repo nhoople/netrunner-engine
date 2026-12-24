@@ -509,9 +509,13 @@ function collectSubtypeLayerSteps(state: GameState): SubtypeLayerStep[] {
       }
       // Wendigo-class: the ice's own static swap at an odd advancement
       // count. It comes from the ice's ability, so a blank of the ice drops
-      // it (CR 9.12.1d).
+      // it (CR 9.12.1d), and unrezzed ice has no active ability (CR 9.1.7).
       const morph = ice.morphOddAdvancementSubtypeSwap;
-      if (morph && (ice.advancementCounters ?? 0) % 2 === 1) {
+      if (
+        morph &&
+        isCardActive(state, iceId) &&
+        (ice.advancementCounters ?? 0) % 2 === 1
+      ) {
         steps.push({
           layer: "subtype",
           id: `morph:${iceId}`,

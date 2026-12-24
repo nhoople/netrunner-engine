@@ -21,7 +21,10 @@ import { log } from "../../state/setupAndEnd/createGame.js";
 import { CR } from "../labels.js";
 import { syncCorpHandSizeSubroutines } from "../../state/continuous/handSizeSubroutines.js";
 import { syncNextSubtypeEtrSubs } from "../../state/counters/powerCounters.js";
-import { noteEncounterIce } from "../../state/cardFlags/cardDeclarations.js";
+import {
+  ensureConditionalSubroutine,
+  noteEncounterIce,
+} from "../../state/cardFlags/cardDeclarations.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import {
   addIceStrengthBoostThisEncounter,
@@ -491,6 +494,8 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           if (ice.dynamicEtrSubroutineCountFromRezzedIceSubtype) {
             syncNextSubtypeEtrSubs(s, iceId);
           }
+          // News Hound may have been rezzed during its approach.
+          ensureConditionalSubroutine(s, ice);
           grantTldrSubroutineCopies(s, iceId);
           runState.encounter = {
             iceId,

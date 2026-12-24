@@ -15467,6 +15467,10 @@
       ],
       "readers": [
         {
+          "site": "src/state/counters/powerCounters.ts#countHarmonicIceRezzedTogether",
+          "kinds": []
+        },
+        {
           "site": "src/state/counters/powerCounters.ts#firePowerOnHarmonicIceRez",
           "kinds": []
         }
@@ -19872,6 +19876,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/counters/powerCounters.ts#countHarmonicIceRezzedTogether",
+          "kinds": []
+        },
+        {
           "site": "src/state/counters/powerCounters.ts#firePowerOnHarmonicIceRez",
           "kinds": []
         },
@@ -21636,6 +21644,10 @@
         },
         {
           "site": "src/state/counters/advanceTargets.ts#openAdvanceTargetChoice",
+          "kinds": []
+        },
+        {
+          "site": "src/state/counters/powerCounters.ts#countHarmonicIceRezzedTogether",
           "kinds": []
         },
         {

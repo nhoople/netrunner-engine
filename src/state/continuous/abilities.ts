@@ -24,8 +24,8 @@ export function abilitiesSuppressed(state: GameState, cardId: string): boolean {
 
 /**
  * Whether the abilities of the installed card `cardId` are active: the card
- * is active, a Corp card rezzed and a Runner card faceup (CR 1.8.3a, 9.1.7),
- * and it has not lost its abilities (CR 9.1.9a). False for a card that is
+ * is active (CR 9.1.7), so a Corp card is rezzed and a Runner card faceup
+ * (CR 1.8.3a), and it has not lost its abilities (CR 9.1.9a). False for a card that is
  * not installed, and for an installed agenda (CR 1.8.3c).
  *
  * Every reader of an ability of an installed Corp card asks this, so a card
