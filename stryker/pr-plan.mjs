@@ -5,8 +5,8 @@
  * - The scope (scripts/mutation-scope.ts) is split across PR_SHARDS runners,
  *   packed by the cost table's minutes (prShard).
  * - Each shard runs only the test files that covered its files in the
- *   nightly baseline, plus every test file changed since (prTests). The
- *   coverage map comes from the nightly chunk reports (mergeCoverageMap),
+ *   nightly baseline, plus every test file changed since (prTests), when
+ *   that leaves out more than half of them (NARROW_BELOW). The coverage map comes from the nightly chunk reports (mergeCoverageMap),
  *   kept in the Actions cache. A mutant a test kills is killed by the whole
  *   suite too, so a narrowed run that kills every mutant is the full run's
  *   verdict; on anything else stryker/pr-run.mjs runs the shard again with
@@ -20,6 +20,18 @@ import { entryMinutes } from "./baseline.mjs";
 
 /** The runners a pull request's mutation job is split across. */
 export const PR_SHARDS = 4;
+
+/**
+ * A shard is narrowed only when the coverage map keeps less than this share
+ * of the test files. A mutant runs only the tests that cover it either way,
+ * so narrowing shortens Stryker's first pass over the tests and nothing
+ * else: 15 to 25 minutes, times the share of test files left out. A narrowed
+ * run that leaves a mutant open is thrown away and costs all of its minutes.
+ * In CI runs 51537415577, 51569604410 and 51595108986 the map kept 78% to
+ * 99% of the files: 11 of 12 shards ran again in full, with the same
+ * results, after 25 to 56 minutes, and the largest cut saved about 4.
+ */
+export const NARROW_BELOW = 0.5;
 
 /** The file of a scope entry, `file` or `file:from-to`. */
 const entryFile = (entry) => entry.replace(/:\d+-\d+$/, "");
@@ -140,8 +152,8 @@ export function mergeCoverageMap(previous, reports, commit) {
  * every test file changed since the oldest commit the map measured them at
  * (`changedSince(commit)`, null when git cannot tell), kept to `allTests`.
  * `tests` is null, meaning every test, when the map lacks one of the files,
- * git cannot tell, or nothing is left; `why` then says which, and names the
- * files or the commit.
+ * git cannot tell, nothing is left, or too much is (NARROW_BELOW); `why` then
+ * says which, and names the files or the commit.
  */
 export function prTests(map, mutate, changedSince, allTests) {
   const files = [...new Set(mutate.map(entryFile))];
@@ -164,9 +176,13 @@ export function prTests(map, mutate, changedSince, allTests) {
   const tests = new Set(
     [...known.flatMap((f) => f.tests), ...changed].filter((t) => all.has(t)),
   );
-  return tests.size === 0
-    ? every(`the coverage map has no test for ${files.join(", ")}`)
-    : { tests: [...tests].sort() };
+  if (tests.size === 0)
+    return every(`the coverage map has no test for ${files.join(", ")}`);
+  if (tests.size >= all.size * NARROW_BELOW)
+    return every(
+      `the coverage map keeps ${tests.size} of ${all.size} test files, too many for a narrowed run to save time`,
+    );
+  return { tests: [...tests].sort() };
 }
 
 /**

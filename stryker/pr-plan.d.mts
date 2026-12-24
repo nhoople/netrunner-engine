@@ -11,6 +11,7 @@ interface Report {
   testFiles?: Record<string, { tests: { id: string }[] }>;
 }
 export declare const PR_SHARDS: number;
+export declare const NARROW_BELOW: number;
 export declare function withMutants(mutate: string[]): Promise<string[]>;
 export declare function prShard(
   mutate: string[],

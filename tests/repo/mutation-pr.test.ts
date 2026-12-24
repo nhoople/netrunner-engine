@@ -19,6 +19,7 @@ import { describe, expect, it } from "vitest";
 import { MARKER, prList } from "../../scripts/mutation-pr-list.js";
 import { mutantSpans } from "../../stryker/baseline-costs.mjs";
 import {
+  NARROW_BELOW,
   mergeCoverageMap,
   prShard,
   prTests,
@@ -276,11 +277,14 @@ describe("the tests a shard runs", () => {
       "src/empty.ts": { commit: "c1", tests: [] },
     },
   };
+  const others = (n: number) =>
+    Array.from({ length: n }, (_, i) => `tests/z${i}.test.ts`);
   const all = [
     "tests/a.test.ts",
     "tests/b.test.ts",
     "tests/new.test.ts",
     "tests/x.test.ts",
+    ...others(5),
   ];
   const since = (commit: string) =>
     commit === "c2" ? ["tests/new.test.ts"] : [];
@@ -294,6 +298,18 @@ describe("the tests a shard runs", () => {
         "tests/x.test.ts",
       ],
     });
+  });
+
+  it("runs every test at once, and says why, when the map would leave out half of them or fewer", () => {
+    const mutate = ["src/a.ts:1-4", "src/b.ts"];
+    // 4 of 9 are kept above. One test file fewer, and half are.
+    expect(prTests(map, mutate, since, all.slice(0, 8))).toEqual({
+      tests: null,
+      why: "the coverage map keeps 4 of 8 test files, too many for a narrowed run to save time",
+    });
+    // The timing check's shards: 867 to 1,097 of 1,113 files, 11 of 12 run
+    // again in full.
+    expect(NARROW_BELOW).toBe(0.5);
   });
 
   it("runs every test, and says why, when the map lacks a file, git cannot tell, or no test is left", () => {

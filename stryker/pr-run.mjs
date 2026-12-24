@@ -9,7 +9,8 @@
  * changes its verdict:
  *
  * - COVERAGE_MAP (a file): the shard runs only the tests that covered its
- *   files in the nightly baseline and the test files changed since. If a
+ *   files in the nightly baseline and the test files changed since, when
+ *   that leaves out more than half of them (prTests). If a
  *   mutant then survives, times out, or has no test, or Stryker fails, the
  *   shard runs again with every test, and that run's verdict stands
  *   (runAgainInFull in stryker/pr-plan.mjs).
