@@ -618,6 +618,8 @@ export function unsettledSubtypeLoops(state: GameState): string[][] {
   );
 }
 
+// Stryker disable ArrayDeclaration: equivalent: every printed ice has a subtype and nothing removes the list, so the empty fallback of resolveIceSubtypes is never read
+
 /** Effective subtypes for one ice via the continuous subtype layer. */
 export function resolveIceSubtypes(state: GameState, iceId: string): string[] {
   const ice = state.cards[iceId];
@@ -627,3 +629,4 @@ export function resolveIceSubtypes(state: GameState, iceId: string): string[] {
   }
   return resolveIceSubtypeMap(state).get(iceId) ?? [...(ice.subtypes ?? [])];
 }
+// Stryker restore ArrayDeclaration

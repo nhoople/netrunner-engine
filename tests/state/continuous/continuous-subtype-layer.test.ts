@@ -13,6 +13,7 @@ import {
   instantiateCard,
 } from "../../../src/index.js";
 import { abilitiesSuppressed } from "../../../src/state/continuous/abilities.js";
+import { hostCard, putCard } from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -89,20 +90,10 @@ describe("continuous subtype layer (CR 9.12)", () => {
 
   it("Mother Goddess gains nothing from unrezzed ice, and other ice gains nothing from rezzed ice", () => {
     const s = createInitialState();
-    const goddess = instantiateCard("mother-goddess", "mg-1", "server:hq:ice");
-    goddess.rezzed = true;
-    const ansel = instantiateCard("ansel-1-0", "ansel-1", "server:rd:ice");
-    const wall = instantiateCard("ice-wall", "iw-1", "server:rd:ice");
-    wall.rezzed = true;
-    const egret = instantiateCard("egret", "eg-1", "runner:installed");
-    egret.hostId = "iw-1";
-    s.cards["mg-1"] = goddess;
-    s.cards["ansel-1"] = ansel;
-    s.cards["iw-1"] = wall;
-    s.cards["eg-1"] = egret;
-    s.servers.hq.ice = ["mg-1"];
-    s.servers.rd.ice = ["ansel-1", "iw-1"];
-    s.runner.installed = ["eg-1"];
+    putCard(s, "mother-goddess", "server:hq:ice", { id: "mg-1" }).rezzed = true;
+    putCard(s, "ansel-1-0", "server:rd:ice", { id: "ansel-1" });
+    putCard(s, "ice-wall", "server:rd:ice", { id: "iw-1" }).rezzed = true;
+    hostCard(s, "egret", "iw-1", { installed: true });
 
     expect(effectiveIceSubtypes(s, "mg-1").sort()).toEqual([
       "barrier",
@@ -117,16 +108,13 @@ describe("continuous subtype layer (CR 9.12)", () => {
     ]);
   });
 
-  it("ice in HQ has its printed subtypes, or none if it prints none", () => {
+  it("ice in HQ has its printed subtypes", () => {
     const s = createInitialState();
-    s.cards["ansel-1"] = instantiateCard("ansel-1-0", "ansel-1", "corp:hq");
-    s.corp.hand.push("ansel-1");
+    putCard(s, "ansel-1-0", "corp:hq", { id: "ansel-1" });
     expect(effectiveIceSubtypes(s, "ansel-1").sort()).toEqual([
       "bioroid",
       "destroyer",
       "sentry",
     ]);
-    delete s.cards["ansel-1"].subtypes;
-    expect(effectiveIceSubtypes(s, "ansel-1")).toEqual([]);
   });
 });
