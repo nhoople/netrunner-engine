@@ -48,8 +48,8 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 167 | 385 | 105 |
 | 1.14 | Ownership and Control | area 11 |  | 118 | 335 | 120 |
 | 1.15 | Targets | area 11 |  | 77 | 444 | 136 |
-| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 357 | 1019 | 241 |
-| 1.17 | Score, Scoring and Stealing | area 11 |  | 48 | 95 | 42 |
+| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 357 | 1021 | 241 |
+| 1.17 | Score, Scoring and Stealing | area 11 |  | 48 | 96 | 42 |
 | 1.18 | Advancing Cards | area 12 |  | 29 | 110 | 40 |
 | 1.19 | Trashing | area 1 |  | 134 | 103 | 58 |
 | 1.20 | Memory | area 6 |  | 1 | 41 | 11 |
@@ -107,7 +107,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.7 | Success | area 14 |  | 72 | 149 | 50 |
 | 6.8 | Run Ends Phase | area 14 |  | 58 | 85 | 28 |
 | 6.9 | Steps of a Run | area 14 |  | 155 | 739 | 181 |
-| 7.1 | Accessing Cards | area 8 |  | 169 | 395 | 103 |
+| 7.1 | Accessing Cards | area 8 |  | 169 | 396 | 103 |
 | 7.2 | Steps of Accessing a Card | area 8 |  | 21 | 83 | 42 |
 | 7.3 | Breaching Servers | area 8 |  | 147 | 413 | 94 |
 | 7.4 | Determining Candidates | area 8 |  | 105 | 450 | 61 |

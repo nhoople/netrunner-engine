@@ -460,10 +460,26 @@ describe("Utopia Fragment, scored: 'the Runner must pay 2[credit] for each advan
   });
 
   it("control: an agenda in HQ with no counters is stolen for 0 credits (CR 1.16.2b, 7.1.6)", () => {
-    // Whether the Runner may decline a cost of 0 is not checked here.
+    // The next test checks that the Runner may decline a cost of 0.
     const s = accessAgenda(board(), "hq", TAKEOVER, 4);
     expect(legalActions(s)).toContainEqual(stealOf(TAKEOVER));
     expectSteal(s, TAKEOVER, {});
+  });
+
+  it.skip("no counters: the additional cost is 0, so the Runner may steal for 0 credits or decline (filed, area 10, CR 1.16.1d, 1.16.10a, 1.17.3d, 7.1.6a)", () => {
+    // No CR sentence settles whether a cost worked out as 0 is still an
+    // additional cost to steal. This rests on the maintainer's decision of
+    // 2026-12-23: it is, so the Runner may decline it.
+    const s = accessAgenda(board(), "hq", TAKEOVER, 4);
+    const copy = snapshot(s);
+    expectMayStealOrDecline(s, TAKEOVER);
+    expectSteal(s, TAKEOVER, {});
+
+    // From the same position, the Runner declines: the breach and the run
+    // end, with the agenda still in HQ and the credits unspent.
+    const ended = table(playOn(expectDecline(copy, TAKEOVER)));
+    expect(ended.hq).toContain(TAKEOVER);
+    expect(ended.credits).toBe(4);
   });
 });
 
