@@ -4,11 +4,13 @@
  * test that runs the engine for a pull request run (STRYKER_AREA=pr) or a
  * chunk of the whole-engine baseline (STRYKER_AREA=baseline-<chunk>). A pull
  * request shard may name a narrower list in MUTATION_TESTS (a JSON file,
- * written by stryker/pr-run.mjs).
+ * written by stryker/pr-run.mjs). The test files likeliest to catch a mutant
+ * go first (stryker/likely-first.mjs).
  */
 import { readFileSync } from "node:fs";
 import { defineConfig } from "vitest/config";
 import { prTestFiles, testFilesFor } from "./areas.mjs";
+import LikelyFirst from "./likely-first.mjs";
 
 const area = process.env.STRYKER_AREA;
 if (!area)
@@ -26,5 +28,6 @@ export default defineConfig({
           : testFilesFor(area),
     exclude: ["**/node_modules/**", "**/dist/**", "tests/jnet/**"],
     setupFiles: ["tests/setup/invariants.ts"],
+    sequence: { sequencer: LikelyFirst },
   },
 });

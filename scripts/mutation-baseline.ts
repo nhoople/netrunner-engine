@@ -6,8 +6,9 @@
  *   npx tsx scripts/mutation-baseline.ts <folder of baseline-*.json> [--report FILE] [--survivors FILE] [--expect JSON]
  *
  * `--report` gets a table per owning area and file: mutants, killed,
- * survived, no coverage and the score. `--survivors` gets every mutant that
- * survived or that no test ran, by area and file, for the coordinator to file
+ * survived, timed out, no coverage and the score (stryker/caught.mjs says
+ * which count as killed). `--survivors` gets every mutant that survived,
+ * timed out or that no test ran, by area and file, for the coordinator to file
  * under each area's "Found, not fixed". A file's area is the Phase 3 area
  * whose stryker/areas.mjs list names it, or else its folder under src/.
  * `--expect` takes the run's chunk numbers as a JSON array, and the report
@@ -23,6 +24,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { ownerOf } from "../stryker/areas.mjs";
 import { baselineCosts, baselineNights } from "../stryker/baseline.mjs";
+import { isCaught, verdict } from "../stryker/caught.mjs";
 import { readReports, reportOrder } from "../stryker/baseline-costs.mjs";
 
 export { ownerOf };
@@ -32,6 +34,7 @@ interface Mutant {
   mutatorName: string;
   replacement?: string;
   status: string;
+  statusReason?: string;
   static?: boolean;
   location: {
     start: { line: number; column: number };
@@ -49,16 +52,18 @@ export interface FileScore {
   mutants: number;
   killed: number;
   survived: number;
+  /** Stopped by the clock, with no test failing: not proven either way. */
+  timedOut: number;
   noCoverage: number;
-  /** Survived and no-coverage mutants. */
+  /** Survived, timed-out and no-coverage mutants. */
   open: Mutant[];
 }
 
-/** Killed ÷ (killed + survived + no coverage), as docs/mutation-scores.md counts it; timeouts count as killed. */
+/** Killed ÷ (killed + survived + timed out + no coverage), as docs/mutation-scores.md counts it. */
 export function score(
-  s: Pick<FileScore, "killed" | "survived" | "noCoverage">,
+  s: Pick<FileScore, "killed" | "survived" | "timedOut" | "noCoverage">,
 ): number {
-  const total = s.killed + s.survived + s.noCoverage;
+  const total = s.killed + s.survived + s.timedOut + s.noCoverage;
   return total === 0 ? 100 : (100 * s.killed) / total;
 }
 
@@ -77,8 +82,10 @@ export function fileScores(reports: Iterable<Report>): FileScore[] {
         .replace(/^.*?(?=src\/)/, "");
       const seen = byFile.get(file) ?? new Map<string, Mutant>();
       byFile.set(file, seen);
-      for (const { mutatorName, replacement, status, location } of mutants) {
+      for (const m of mutants) {
+        const { mutatorName, replacement, location } = m;
         const { start, end } = location;
+        const status = verdict(m);
         // Only the fields the scores use: a whole run's reports are gigabytes.
         seen.set(
           `${start.line}:${start.column}-${end?.line}:${end?.column} ${mutatorName} ${replacement ?? ""}`,
@@ -93,14 +100,17 @@ export function fileScores(reports: Iterable<Report>): FileScore[] {
       mutants: seen.size,
       killed: 0,
       survived: 0,
+      timedOut: 0,
       noCoverage: 0,
       open: [],
     };
     for (const m of seen.values()) {
-      if (m.status === "Killed" || m.status === "Timeout") s.killed++;
+      if (isCaught(m.status)) s.killed++;
       else if (m.status === "Survived") s.survived++;
+      else if (m.status === "Timeout") s.timedOut++;
       else if (m.status === "NoCoverage") s.noCoverage++;
-      if (m.status === "Survived" || m.status === "NoCoverage") s.open.push(m);
+      if (["Survived", "Timeout", "NoCoverage"].includes(m.status))
+        s.open.push(m);
     }
     return s;
   });
@@ -123,20 +133,24 @@ function byArea(scores: FileScore[]): Map<string, FileScore[]> {
 
 function sum(
   scores: FileScore[],
-): Pick<FileScore, "mutants" | "killed" | "survived" | "noCoverage"> {
+): Pick<
+  FileScore,
+  "mutants" | "killed" | "survived" | "timedOut" | "noCoverage"
+> {
   return scores.reduce(
     (t, s) => ({
       mutants: t.mutants + s.mutants,
       killed: t.killed + s.killed,
       survived: t.survived + s.survived,
+      timedOut: t.timedOut + s.timedOut,
       noCoverage: t.noCoverage + s.noCoverage,
     }),
-    { mutants: 0, killed: 0, survived: 0, noCoverage: 0 },
+    { mutants: 0, killed: 0, survived: 0, timedOut: 0, noCoverage: 0 },
   );
 }
 
 const row = (name: string, t: ReturnType<typeof sum>) =>
-  `| ${name} | ${t.mutants} | ${t.killed} | ${t.survived} | ${t.noCoverage} | ${score(t).toFixed(1)}% |`;
+  `| ${name} | ${t.mutants} | ${t.killed} | ${t.survived} | ${t.timedOut} | ${t.noCoverage} | ${score(t).toFixed(1)}% |`;
 
 /** The report: the whole engine, then each area and its files. */
 export function baselineReport(
@@ -148,11 +162,11 @@ export function baselineReport(
   crossing = 0,
 ): string {
   const head =
-    "| | Mutants | Killed | Survived | No coverage | Score |\n|---|---|---|---|---|---|";
+    "| | Mutants | Killed | Survived | Timed out | No coverage | Score |\n|---|---|---|---|---|---|---|";
   const lines = [
     "## Whole-engine mutation baseline",
     "",
-    `${chunks} chunk report(s), ${scores.length} file(s) with mutants. A score is killed ÷ (killed + survived + no coverage); a timeout counts as killed. Static mutants (code that runs once, when a module loads) that no test covers on its own are left out: Stryker's \`ignoreStatic\` marks them ignored, so they count in Mutants but not in the score. So do a plain log line's (\`stryker/log-lines.mjs\`).`,
+    `${chunks} chunk report(s), ${scores.length} file(s) with mutants. A score is killed ÷ (killed + survived + timed out + no coverage). Killed means a test failed, or the mutant ran in circles until Stryker's loop limit; one that ran out of time is not proven, and counts against the score (\`stryker/caught.mjs\`). Static mutants (code that runs once, when a module loads) that no test covers on its own are left out: Stryker's \`ignoreStatic\` marks them ignored, so they count in Mutants but not in the score. So do a plain log line's (\`stryker/log-lines.mjs\`).`,
     "",
     ...(crossing > 0
       ? [
@@ -185,13 +199,20 @@ export function baselineReport(
   return `${lines.join("\n")}\n`;
 }
 
+/** How the list words each open verdict. */
+const OPEN_AS: Record<string, string> = {
+  NoCoverage: "(no test runs it)",
+  Survived: "survived",
+  Timeout: "(timed out)",
+};
+
 /**
- * Every survived and no-coverage mutant, by area and file, under `title`
+ * Every survived, timed-out and no-coverage mutant, by area and file, under `title`
  * (the pull request list, scripts/mutation-pr-list.ts, gives its own).
  */
 export function survivorList(
   scores: FileScore[],
-  title = "# Mutation baseline: survived and no-coverage mutants",
+  title = "# Mutation baseline: survived, timed-out and no-coverage mutants",
 ): string {
   const lines = [title, ""];
   for (const [area, files] of byArea(scores)) {
@@ -205,7 +226,7 @@ export function survivorList(
           .replace(/\s+/g, " ")
           .slice(0, 80);
         lines.push(
-          `- line ${m.location.start.line}: ${m.mutatorName} ${m.status === "NoCoverage" ? "(no test runs it)" : "survived"}${replacement ? `: \`${replacement.replace(/`/g, "'")}\`` : ""}`,
+          `- line ${m.location.start.line}: ${m.mutatorName} ${OPEN_AS[m.status] ?? m.status}${replacement ? `: \`${replacement.replace(/`/g, "'")}\`` : ""}`,
         );
       }
       lines.push("");

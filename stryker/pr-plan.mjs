@@ -3,11 +3,13 @@
  * as pure functions; stryker/pr-run.mjs runs them in CI.
  *
  * - The scope (scripts/mutation-scope.ts) is split across PR_SHARDS runners,
- *   packed by the cost table's minutes (prShard).
+ *   packed by the cost table's minutes (prShard). An entry over a runner's
+ *   share is cut into parts first (prParts), each mutant in one part.
  * - Each shard runs only the test files that covered its files in the
  *   nightly baseline, plus every test file changed since (prTests), when
- *   that leaves out more than half of them (NARROW_BELOW). The coverage map comes from the nightly chunk reports (mergeCoverageMap),
- *   kept in the Actions cache. A mutant a test kills is killed by the whole
+ *   that leaves out more than half of them (NARROW_BELOW). The coverage map
+ *   comes from the nightly chunk reports (mergeCoverageMap), kept in the
+ *   Actions cache. A mutant a test kills is killed by the whole
  *   suite too, so a narrowed run that kills every mutant is the full run's
  *   verdict; on anything else stryker/pr-run.mjs runs the shard again with
  *   every test, and that run's verdict stands.
@@ -16,7 +18,7 @@
  *   (reusable): the code under test and the test helpers are as they were.
  */
 import { existsSync } from "node:fs";
-import { entryMinutes } from "./baseline.mjs";
+import { baselineCosts, entryMinutes } from "./baseline.mjs";
 
 /** The runners a pull request's mutation job is split across. */
 export const PR_SHARDS = 4;
@@ -35,6 +37,12 @@ export const NARROW_BELOW = 0.5;
 
 /** The file of a scope entry, `file` or `file:from-to`. */
 const entryFile = (entry) => entry.replace(/:\d+-\d+$/, "");
+
+/** The first and last line of a scope entry. */
+const entryLines = (entry) => {
+  const range = /:(\d+)-(\d+)$/.exec(entry);
+  return range ? [+range[1], +range[2]] : [1, Infinity];
+};
 
 /**
  * The scope entries with a mutant to run: one that lies wholly inside the
@@ -57,10 +65,109 @@ export async function withMutants(mutate) {
     const inFile = spans[entryFile(entry)];
     // Not a file here: kept, for Stryker to say so.
     if (!inFile) return true;
-    const range = /:(\d+)-(\d+)$/.exec(entry);
-    const [from, to] = range ? [+range[1], +range[2]] : [1, Infinity];
+    const [from, to] = entryLines(entry);
     return inFile.some(({ span }) => span[0] >= from && span[1] <= to);
   });
+}
+
+/**
+ * The least minutes a part of an entry is worth a runner of its own: every
+ * runner spends 15 to 25 minutes on its first pass over the tests.
+ */
+const MIN_PART = 10;
+
+/**
+ * The units `count` shards share, and each one's minutes. A unit is a scope
+ * entry, or, for an entry that would take more than a shard's even share, a
+ * part of one: `<entry>@<from>-<to>`, its mutants that start on those lines.
+ * The parts of an entry follow one another, so each of its mutants is in
+ * exactly one, also a mutant that crosses a cut (stryker/part-checker.mjs).
+ * The cuts are cutFile's, as the nightly pieces', by the cost table's minutes.
+ */
+export async function prParts(mutate, count = PR_SHARDS, price = entryMinutes) {
+  const minutes = new Map(mutate.map((entry) => [entry, price(entry)]));
+  const total = [...minutes.values()].reduce((t, m) => t + m, 0);
+  const share = Math.max(total / count, MIN_PART);
+  const large = mutate.filter(
+    (entry) => minutes.get(entry) > share && existsSync(entryFile(entry)),
+  );
+  if (large.length === 0 || count < 2) return minutes;
+  // As in withMutants: that module needs installed packages.
+  const { cutFile, mutantSpans } = await import("./baseline-costs.mjs");
+  const spans = await mutantSpans([...new Set(large.map(entryFile))]);
+  const costs = baselineCosts();
+  const units = new Map();
+  for (const [entry, m] of minutes) {
+    if (!large.includes(entry)) {
+      units.set(entry, m);
+      continue;
+    }
+    const file = entryFile(entry);
+    const [from, to] = entryLines(entry);
+    const { pieces } = cutFile(
+      mutantCosts(spans[file], costs.files[file]?.pieces).filter(
+        ([first, last]) => first >= from && last <= to,
+      ),
+      m,
+      share,
+    );
+    if (pieces.length < 2) units.set(entry, m);
+    else
+      pieces.forEach(([first, part], i) =>
+        units.set(
+          `${entry}@${first}-${(pieces[i + 1]?.[0] ?? Infinity) - 1}`,
+          part,
+        ),
+      );
+  }
+  return units;
+}
+
+/** A file's mutants as cutFile takes them, each at its even share of the minutes of the cost table's piece it starts in. */
+function mutantCosts(spans, pieces = [[1, spans.length]]) {
+  const pieceOf = (line) => pieces.findLastIndex(([from]) => from <= line);
+  const inPiece = pieces.map(() => 0);
+  for (const { span } of spans) inPiece[pieceOf(span[0])]++;
+  return spans.map(({ span }) => {
+    const at = pieceOf(span[0]);
+    return [...span, pieces[at][1] / inPiece[at]];
+  });
+}
+
+/** The scope entry a unit of prParts is, or is a part of. */
+export const partEntry = (unit) => unit.replace(/@\d+-(\d+|Infinity)$/, "");
+
+/** Whether a mutant of `file` that starts on `line` (1-based) is one of these units'. */
+export function ownsMutant(units, file, line) {
+  return units.some((unit) => {
+    const entry = partEntry(unit);
+    if (entryFile(entry) !== file) return false;
+    const [from, to] = entryLines(entry);
+    const part = /@(\d+)-(\d+|Infinity)$/.exec(unit);
+    return (
+      line >= from &&
+      line <= to &&
+      (!part || (line >= Number(part[1]) && line <= Number(part[2])))
+    );
+  });
+}
+
+/** A shard's Stryker report with only the mutants of its own units. */
+export function keepOwn(report, units) {
+  return {
+    ...report,
+    files: Object.fromEntries(
+      Object.entries(report.files).map(([file, result]) => [
+        file,
+        {
+          ...result,
+          mutants: result.mutants.filter((m) =>
+            ownsMutant(units, repoPath(file, "src"), m.location.start.line),
+          ),
+        },
+      ]),
+    ),
+  };
 }
 
 /**
@@ -92,7 +199,7 @@ export function prShard(
 }
 
 /** `src/...` or `tests/...` from a path a report may give whole. */
-const repoPath = (file, top) =>
+export const repoPath = (file, top) =>
   file
     .split("\\")
     .join("/")
@@ -199,15 +306,13 @@ export function reusable(changedFiles) {
 /**
  * Whether a narrowed or reused shard run must run again with every test: on
  * any failure, a missing report, a mutant that survived or that no test
- * covered, and a mutant
- * that timed out. Stryker counts a timeout as caught, and a narrowed run's
- * time limits come from its own shorter dry run: on 2026-12-17 (CI run
- * 49980263195) 20 mutants that survived every test timed out in the narrowed
+ * covered, and a mutant that timed out by the clock (stryker/caught.mjs). A
+ * narrowed run's time limits come from its own shorter dry run: on
+ * 2026-12-17 (CI run 49980263195) 20 mutants that survived every test timed out in the narrowed
  * run, so only the full run may decide them.
  *
  * @param {number} status Stryker's exit status
- * @param {Record<string, number> | null} byStatus each mutant status's
- *   count, or null when Stryker wrote no report
+ * @param {Record<string, number> | null} byStatus each verdict's count, or null when Stryker wrote no report
  */
 export function runAgainInFull(status, byStatus) {
   return (

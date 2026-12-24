@@ -10,10 +10,10 @@
  *
  * - COVERAGE_MAP (a file): the shard runs only the tests that covered its
  *   files in the nightly baseline and the test files changed since, when
- *   that leaves out more than half of them (prTests). If a
- *   mutant then survives, times out, or has no test, or Stryker fails, the
- *   shard runs again with every test, and that run's verdict stands
- *   (runAgainInFull in stryker/pr-plan.mjs).
+ *   that leaves out more than half of them (prTests). If a mutant then
+ *   survives, times out, or has no test, or Stryker fails, the shard runs
+ *   again with every test, and that run's verdict stands (runAgainInFull in
+ *   stryker/pr-plan.mjs).
  * - REUSE_FROM (`<head>_<base>`: the pull request's head and its base
  *   branch's commit when the last run mutated their merge, whose Stryker
  *   results reports/mutation/pr-incremental.json holds; a run on a branch
@@ -46,7 +46,11 @@ import {
 } from "node:fs";
 import { resolve } from "node:path";
 import { prTestFiles } from "./areas.mjs";
+import { verdict } from "./caught.mjs";
 import {
+  keepOwn,
+  partEntry,
+  prParts,
   prShard,
   prTests,
   reusable,
@@ -61,7 +65,13 @@ const [shard, count] = (process.env.MUTATION_SHARD ?? "1/1")
   .map(Number);
 const scope = JSON.parse(readFileSync(`${dir}/pr-scope.json`, "utf8"));
 const withAny = await withMutants(scope.mutate);
-const mutate = prShard(withAny, shard, count);
+// Each unit is an entry, or a part of one too large for a runner.
+const minutes = await prParts(withAny, count);
+const units = prShard([...minutes.keys()], shard, count, (unit) =>
+  minutes.get(unit),
+);
+const mutate = [...new Set(units.map(partEntry))];
+const split = units.some((unit) => partEntry(unit) !== unit);
 const summary = [`### Mutation shard ${shard} of ${count}`, ""];
 const say = (line) => {
   console.log(line);
@@ -76,7 +86,7 @@ const done = (status) => {
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary.join("\n")}\n`);
   writeFileSync(
     `${dir}/pr-result.json`,
-    `${JSON.stringify({ shard, count, entries: mutate, status, ...outcome }, null, 2)}\n`,
+    `${JSON.stringify({ shard, count, entries: units, status, ...outcome }, null, 2)}\n`,
   );
   process.exit(status);
 };
@@ -89,11 +99,9 @@ if (mutate.length === 0) {
   say("No entries for this shard.");
   done(0);
 }
-writeFileSync(
-  `${dir}/pr-shard.json`,
-  `${JSON.stringify({ mutate }, null, 2)}\n`,
+say(
+  `${units.length} scope entries: ${units.join(", ")}${split ? " (after @: the lines its mutants start on; other shards test the rest)" : ""}`,
 );
-say(`${mutate.length} scope entries: ${mutate.join(", ")}`);
 
 const git = (...args) => {
   try {
@@ -109,6 +117,23 @@ const changedSince = (commit) => {
     ? null
     : out.split("\n").filter((f) => /^tests\/.+\.test\.ts$/.test(f));
 };
+
+// The test files this branch changes: against the base (the first parent of
+// the merge commit CI checks out), or where a branch left master. They run
+// first, so a mutant one of them answers is caught at once.
+const base =
+  git("rev-parse", "--verify", "--quiet", "HEAD^2") === null
+    ? git("merge-base", "origin/master", "HEAD")
+    : "HEAD^1";
+const changedTests = (base && changedSince(base.trim())) ?? [];
+if (changedTests.length > 0)
+  say(
+    `Run first: the ${changedTests.length} test file(s) this branch changes.`,
+  );
+writeFileSync(
+  `${dir}/pr-shard.json`,
+  `${JSON.stringify({ mutate, changedTests }, null, 2)}\n`,
+);
 
 let tests = null;
 const mapFile = process.env.COVERAGE_MAP;
@@ -177,6 +202,8 @@ function stryker(narrowed, everyStatic = false) {
   delete env.MUTATION_TESTS;
   delete env.MUTATION_REUSE;
   delete env.MUTATION_STATIC;
+  delete env.MUTATION_PARTS;
+  if (split) env.MUTATION_PARTS = JSON.stringify(units);
   if (narrowed && tests) {
     writeFileSync(
       `${dir}/pr-tests.json`,
@@ -202,12 +229,23 @@ function stryker(narrowed, everyStatic = false) {
     stdio: "inherit",
     env,
   });
+  // Out of the saved results too: reused, another shard's mutant would stay
+  // refused if a later push gave it to this shard.
+  if (split)
+    for (const file of [`${dir}/pr.json`, `${dir}/pr-incremental.json`])
+      if (existsSync(file))
+        writeFileSync(
+          file,
+          JSON.stringify(
+            keepOwn(JSON.parse(readFileSync(file, "utf8")), units),
+          ),
+        );
   return run.status ?? 1;
 }
 
 /**
- * Each status's count in the shard's report, e.g. "Killed 120, Survived 1",
- * and how many static mutants no test has been tried on (untriedStatic).
+ * Each verdict's count (stryker/caught.mjs) in the shard's report, e.g.
+ * "Killed 120, Survived 1", and how many static mutants no test has been tried on (untriedStatic).
  */
 function counts() {
   if (!existsSync(`${dir}/pr.json`))
@@ -215,7 +253,7 @@ function counts() {
   const report = JSON.parse(readFileSync(`${dir}/pr.json`, "utf8"));
   const by = {};
   for (const { mutants } of Object.values(report.files))
-    for (const m of mutants) by[m.status] = (by[m.status] ?? 0) + 1;
+    for (const m of mutants) by[verdict(m)] = (by[verdict(m)] ?? 0) + 1;
   return {
     by,
     untried: untriedStatic(report).length,
@@ -258,6 +296,13 @@ if (result.untried > 0) {
     say(`${result.untried} static mutant(s) are still untried.`);
     status ||= 1;
   }
+}
+// Stryker's own verdict passes a mutant that ran out of time.
+if (result.by?.Timeout > 0) {
+  say(
+    `${result.by.Timeout} mutant(s) timed out: no test failed on them in the time every test needs, so they are not proven caught. Add a test that fails on each; the test files a pull request changes run first.`,
+  );
+  status ||= 1;
 }
 say(`Result: exit ${status}, ${result.text}.`);
 outcome = { counts: result.by };

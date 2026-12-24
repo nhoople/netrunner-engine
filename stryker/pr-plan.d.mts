@@ -13,6 +13,26 @@ interface Report {
 export declare const PR_SHARDS: number;
 export declare const NARROW_BELOW: number;
 export declare function withMutants(mutate: string[]): Promise<string[]>;
+export declare function prParts(
+  mutate: string[],
+  count?: number,
+  price?: (entry: string) => number,
+): Promise<Map<string, number>>;
+export declare function partEntry(unit: string): string;
+export declare function ownsMutant(
+  units: string[],
+  file: string,
+  line: number,
+): boolean;
+export declare function keepOwn<
+  R extends {
+    files: Record<
+      string,
+      { mutants: { location: { start: { line: number } } }[] }
+    >;
+  },
+>(report: R, units: string[]): R;
+export declare function repoPath(file: string, top: string): string;
 export declare function prShard(
   mutate: string[],
   shard: number,

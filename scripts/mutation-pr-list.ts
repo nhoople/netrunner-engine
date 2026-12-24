@@ -7,8 +7,8 @@
  * `<folder>` holds the shards' `mutation-report-<N>/` artifacts as CI's
  * `mutation-list` job downloads them: each has the shard's Stryker report
  * (pr.json) and its outcome (pr-result.json, written by stryker/pr-run.mjs).
- * The list gives each shard's outcome, then every mutant that survived or
- * that no test ran, by owning area and file, with its line and mutation
+ * The list gives each shard's outcome, then every mutant that survived, timed
+ * out (stryker/caught.mjs) or that no test ran, by owning area and file, with its line and mutation
  * (survivorList in scripts/mutation-baseline.ts). A shard with no report
  * (cancelled, timed out, or failed before Stryker wrote one) is named, so a
  * short list is never mistaken for a whole one. A static mutant the shard
@@ -89,6 +89,7 @@ export function prList({
   }
   const scores = fileScores(reports);
   const survived = scores.reduce((t, s) => t + s.survived, 0);
+  const timedOut = scores.reduce((t, s) => t + s.timedOut, 0);
   const untested = scores.reduce((t, s) => t + s.noCoverage, 0);
   const where = [
     commit && `commit \`${commit.slice(0, 12)}\``,
@@ -110,15 +111,15 @@ export function prList({
     lines.push(
       "No shard sent a report: the pull request changed no src/ line to mutate, or every shard stopped before Stryker ran (the run says which).",
     );
-  else if (survived + untested === 0)
+  else if (survived + timedOut + untested === 0)
     lines.push(
       missing.length
         ? `No open mutant in the shards that reported. Shard(s) ${missing.join(", ")} sent no report, so this list may be short.`
-        : "No mutant survived, and every mutant has a test that runs it.",
+        : "No mutant survived or timed out, and every mutant has a test that runs it.",
     );
   else {
     lines.push(
-      `**${survived + untested} open mutant(s): ${survived} survived, ${untested} no test runs.** Add a test that fails on each. If one cannot change behaviour, turn it off where it sits, with the reason: \`// Stryker disable next-line <mutator>: <why>\`.${missing.length ? ` Shard(s) ${missing.join(", ")} sent no report, so this list may be short.` : ""}`,
+      `**${survived + timedOut + untested} open mutant(s): ${survived} survived, ${timedOut} timed out, ${untested} no test runs.** Add a test that fails on each: the test files a pull request changes run first, so one that timed out is then caught in time. If one cannot change behaviour, turn it off where it sits, with the reason: \`// Stryker disable next-line <mutator>: <why>\`.${missing.length ? ` Shard(s) ${missing.join(", ")} sent no report, so this list may be short.` : ""}`,
       "",
       survivorList(scores, "### By area and file").trimEnd(),
     );
