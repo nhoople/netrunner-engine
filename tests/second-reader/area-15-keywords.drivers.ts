@@ -21,11 +21,14 @@
  *   an event.
  * - `known(corp,runner grip)`: whether the Corp's view shows every card in
  *   the grip.
+ * - `serverCards(remote)`: the titles of the cards the engine lists in the
+ *   root of the remote server or protecting it.
+ * - `server.exists(remote)`: whether the engine still has that server.
  *
  * Not a test file: vitest only runs `*.test.ts`.
  */
 import { getPublicView, legalActions } from "../../src/index.js";
-import type { Action, GameState } from "../../src/index.js";
+import type { Action, GameState, ServerId } from "../../src/index.js";
 import { recomputeRunnerLink } from "../../src/state/hostingAndTrash/trashHooks.js";
 import { engineIdView } from "../helpers/seatView.js";
 import type { Driver } from "./driving.js";
@@ -545,6 +548,31 @@ const paparazziPredictiveModel: Driver = (r) => {
   r.snap("access", on(run(b.s, server)));
 };
 
+const taggedPredictiveModel: Driver = (r) => {
+  const b = new Board(r, "runner");
+  b.s.runner.tags = 1;
+  const [, server] = b.remote("quantum-predictive-model");
+  const id = server as ServerId;
+  const mark = accessMark(b.s);
+  const snapServer = (label: string, s: GameState) => {
+    r.snap(label, s);
+    const at = s.servers[id];
+    r.fact(
+      "serverCards(remote)",
+      [...(at?.root ?? []), ...(at?.ice ?? [])].map(
+        (card) => s.cards[card]!.title,
+      ),
+      label,
+    );
+  };
+  let s = on(run(b.s, server), (x) => accessedAfter(x, mark).length > 0);
+  snapServer("access", s);
+  r.fact("accessed", accessedAfter(s, mark), "access");
+  s = on(s);
+  snapServer("end", s);
+  r.fact("server.exists(remote)", Boolean(s.servers[id]), "end");
+};
+
 const paparazziThreedee: Driver = (r) => {
   const b = new Board(r, "runner");
   b.rig("paparazzi");
@@ -844,6 +872,7 @@ export const drivers: Record<string, Driver> = {
   "9.1.9a-malia-maxwell-james": maliaMaxwellJames,
   "10.5.2-paparazzi-counts#a": paparazziMarketResearch,
   "10.5.2-paparazzi-counts#b": paparazziPredictiveModel,
+  "4.1.2b-quantum-predictive-model-tagged": taggedPredictiveModel,
   "10.5.2-paparazzi-counts#c": paparazziThreedee,
   "10.5.2-paparazzi-counts#d": paparazziDroneScreen,
   "10.5.2-paparazzi-counts#e": paparazziIpEnforcement,

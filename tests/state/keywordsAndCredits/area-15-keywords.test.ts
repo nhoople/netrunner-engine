@@ -633,7 +633,7 @@ describe("a Runner with 0 tags and Paparazzi ('You are tagged.') is tagged (CR 1
     expect(areas).toEqual({ corp: [agenda], runner: [] });
   });
 
-  it.skip("Quantum Predictive Model accessed by a Runner with a tag moves to the Corp's score area and is no longer in its server (filed, area 15, CR 4.1.1c, 4.1.2b)", () => {
+  it.skip("Quantum Predictive Model accessed by a Runner with a tag moves to the Corp's score area and is no longer in its server (filed, area 11, CR 4.1.1c, 4.1.2b)", () => {
     const { s, agenda, areas } = modelAccessed("a tag");
     expect(areas).toEqual({ corp: [agenda], runner: [] });
     expect(
