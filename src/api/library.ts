@@ -208,9 +208,9 @@ export function pendingOptionHiddenFromOpponent(
         option.label.includes(title),
       ))
   );
-  // Stryker restore all
 }
 
+// Stryker restore all
 /**
  * The chooser's own option, named by open information where it names an
  * installed card whose face the chooser may not see. A facedown installed

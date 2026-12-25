@@ -882,9 +882,9 @@ export function applyDeckOrderKinds(
           kind: "dtwn_bacterial_partition",
         }) ?? { ok: true }
       );
-      // Stryker restore LogicalOperator,ObjectLiteral,BooleanLiteral
     }
 
+    // Stryker restore LogicalOperator,ObjectLiteral,BooleanLiteral
     case "dtwn_bacterial_finish": {
       for (const id of action.toHq) {
         state.corp.hand.push(id);
@@ -999,8 +999,8 @@ export function applyDeckOrderKinds(
             kind: "add_n_hq_to_top_rd_continue",
             remaining: remaining - 1,
           });
-          // Stryker restore ObjectLiteral,StringLiteral,ArithmeticOperator
         }
+        // Stryker restore ObjectLiteral,StringLiteral,ArithmeticOperator
         return { ok: true };
       }
       openPendingChoose(state, {
