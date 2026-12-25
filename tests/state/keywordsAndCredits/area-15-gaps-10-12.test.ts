@@ -281,7 +281,7 @@ describe("Esâ Afontov sabotages while an agenda in R&D is being accessed (CR 7.
   }
   const spareCards = ["sure-gamble", "sure-gamble", "sure-gamble"];
 
-  it.skip("when the agenda being accessed is trashed from the top of R&D, its access ends, nothing is stolen, and the run finishes (filed, area 15)", () => {
+  it("when the agenda being accessed is trashed from the top of R&D, it goes facedown to Archives, its access ends, nothing is stolen, and the run finishes (CR 7.1.7, 10.12.2a)", () => {
     let s = esaMidAccess();
     // The Corp cannot look at the second card before deciding (CR 10.12.2b).
     expect(JSON.stringify(seats(s).corp)).not.toContain(PAD);
@@ -302,7 +302,7 @@ describe("Esâ Afontov sabotages while an agenda in R&D is being accessed (CR 7.
     expect(toRunnerAction(s).runner.clicks).toBe(3);
   });
 
-  it.skip("with accesses left from The Maker's Eye, the Runner goes on to access the new top card of R&D (filed, area 15, CR 7.4.7a)", () => {
+  it("with accesses left from The Maker's Eye, the Runner goes on to access the new top card of R&D (CR 7.4.7a)", () => {
     let s = step(esaMidAccess(true), sabotageWith([]));
     expect(legalActions(s), "a player has a legal action").not.toEqual([]);
     s = walk(

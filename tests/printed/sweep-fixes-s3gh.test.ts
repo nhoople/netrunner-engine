@@ -270,6 +270,7 @@ describe("Lab Dog", () => {
     installRunner(s, "the-toolbox", "hw-1");
     installRunner(s, "dyson-mem-chip", "hw-2");
     runOn(s, "hq");
+    s.timingKey = "run.jackOutWindow"; // A step of a run, not an action.
     evalAs(s, "ld-1", sub(s, "ld-1", 0));
     expect(s.pendingTrashProgram?.chooser).toBe("runner");
     const legal = queryLegality(s).legal.filter(

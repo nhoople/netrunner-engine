@@ -844,6 +844,8 @@ describe("uprising", () => {
           cannotJackOut: false,
           accessingCardId: null,
         };
+        s.activeSide = "runner";
+        s.timingKey = "run.initiatePaw"; // A step of a run, not an action.
 
         const r = evalEffect(
           { state: s, sourceId: "sync-3" },

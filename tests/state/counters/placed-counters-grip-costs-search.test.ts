@@ -141,6 +141,7 @@ describe("Dummy Box needs a grip card of the same type (CR 1.16.1)", () => {
     const s = table();
     s.activeSide = "corp";
     s.timingKey = "corp.takeAction";
+    s.corp.clicks = 1; // The Corp's turn goes on after the trash.
     const box = put(s, "dummy-box", "db", "runner:installed");
     box.faceup = true;
     box.abilities = [

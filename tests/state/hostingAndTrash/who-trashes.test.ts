@@ -50,6 +50,7 @@ function board(activeSide: "corp" | "runner"): GameState {
   const s = createInitialState();
   s.activeSide = activeSide;
   s.timingKey = activeSide === "corp" ? "corp.takeAction" : "runner.takeAction";
+  s[activeSide].clicks = 1; // The turn goes on after each answer.
   s.priorityStack = [];
   setZone(s, "corp:hq", []);
   setZone(s, "runner:grip", []);
@@ -192,6 +193,7 @@ describe("Shred", () => {
       ).faceup = false;
       s.corp.hand.push(`hq-${i}`);
     }
+    s.timingKey = "run.jackOutWindow"; // Where a run in movement waits.
     // No ice protects remote-1: the Runner has no position there.
     s.run = {
       attackedServerId: "remote-1",

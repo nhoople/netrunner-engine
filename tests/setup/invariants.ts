@@ -21,6 +21,7 @@ import { fileURLToPath } from "node:url";
 import { afterAll, afterEach, expect } from "vitest";
 import { setApplyHook } from "../../src/debug/applyHook.js";
 import { checkInvariants, type Problem } from "../../src/debug/invariants.js";
+import { noLegalMoveAfterAnswer } from "../../src/debug/noLegalMove.js";
 
 /** Test file → test name → problem code → the CR audit area that clears it. */
 type Baseline = Record<string, Record<string, Record<string, string | null>>>;
@@ -42,8 +43,10 @@ function currentTest(): string {
   return expect.getState().currentTestName ?? OUTSIDE_TEST;
 }
 
-setApplyHook((state) => {
+setApplyHook((state, _action, _events, before) => {
+  const stuck = noLegalMoveAfterAnswer(before, state);
   const problems = checkInvariants(state);
+  if (stuck) problems.push(stuck);
   if (problems.length === 0) return;
   const name = currentTest();
   let codes = seen.get(name);

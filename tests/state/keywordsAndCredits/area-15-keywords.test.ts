@@ -419,13 +419,11 @@ describe("a tag given by any card may be prevented with Decoy (CR 10.5.1, 9.9.5)
 });
 
 describe("after Overseer Matrix's offer, the breach goes on (CR 7.1.7, 7.3.4)", () => {
-  // The fix is a slice of its own. Until then the game stops here: after
-  // either answer neither player has a legal action.
-  it.skip.each([
+  it.each([
     ["Pay 1", 1],
     ["Decline", 0],
   ] as const)(
-    "the Corp answers '%s' when PAD Campaign is trashed from its server: the Runner next accesses Overseer Matrix and has %i tags (filed, area 15, CR 7.1.7, 7.3.4): the game is stuck",
+    "the Corp answers '%s' when PAD Campaign is trashed from its server: the Runner next accesses Overseer Matrix and has %i tags (CR 7.1.7, 7.3.4)",
     (answer, tags) => {
       let s = game({ hq: ["overseer-matrix", "pad-campaign"] });
       s = corpInstall(s, "pad-campaign-1", "new");
@@ -433,6 +431,7 @@ describe("after Overseer Matrix's offer, the breach goes on (CR 7.1.7, 7.3.4)", 
         root: serverOf(s, "pad-campaign-1"),
       });
       s = endTurn(rez(s, "overseer-matrix-1"));
+      s.runner.credits = 10; // To trash both, so each access stops for them.
       s = takeOffer(accessAndTrash(s, "pad-campaign-1"), answer);
       expect(legalActions(s)).not.toEqual([]);
       s = playOn(s, (x) => x.run?.accessingCardId === "overseer-matrix-1");

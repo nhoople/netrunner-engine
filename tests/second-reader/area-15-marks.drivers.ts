@@ -793,6 +793,12 @@ export const drivers: Record<string, Driver> = {
     r.fact("legal(probe-steal)", !!listed(s, "steal_agenda"), "probe-steal");
     s = r.snap("after", esaRunOn(s));
     r.fact("accessed", accessedAfter(s, mark), "after");
+    // The paid ability window after the run comes before the next action.
+    s = walk(
+      s,
+      (x) =>
+        x.timingKey === "runner.takeAction" || legalActions(x).length === 0,
+    );
     r.fact("legal(after)", !!listed(s, "basic_gain_credit"), "after");
   },
 

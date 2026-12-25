@@ -17013,7 +17013,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/chooseOption.ts#chooseOption",
+          "site": "src/actions/chooseOption.ts#goOnAfterAnswer",
           "kinds": []
         },
         {
@@ -20320,6 +20320,10 @@
           "kinds": []
         },
         {
+          "site": "src/actions/chooseOption.ts#goOnAfterAnswer",
+          "kinds": []
+        },
+        {
           "site": "src/actions/costCards.ts#offer",
           "kinds": []
         },
@@ -23248,6 +23252,10 @@
         },
         {
           "site": "src/actions/chooseOption.ts#chooseOption",
+          "kinds": []
+        },
+        {
+          "site": "src/actions/chooseOption.ts#goOnAfterAnswer",
           "kinds": []
         },
         {
