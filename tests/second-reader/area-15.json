@@ -1,10 +1,97 @@
 {
   "batch": "area-15",
-  "reader": { "model": "claude-fable-5-2" },
+  "title": "Area 15 (keywords and credits): positions whose test failed on the engine",
+  "reader": { "model": "claude-fable-5-2", "name": "Claude Fable 5.2" },
   "sources": { "cr": "v26.03", "cards": "v1.148.10" },
+  "scenarios": [
+    "1.10.4c-napd-ghost-runner",
+    "1.10.4c-napd-overclock",
+    "10.6.2-bellona-fund",
+    "10.6.2-trash-cost-fund",
+    "1.16.2c-vamp-x-ghost-runner",
+    "1.2.2-rsvp-overclock-break",
+    "10.14.4-caprice-bid-shown",
+    "1.10.3b-stimhack-whitespace",
+    "1.10.5b-cyberfeeder-turned-faceup",
+    "1.10.4b-cyberfeeder-break",
+    "1.10.5c-net-celebrity",
+    "10.6.2-popup-window-fund",
+    "10.6.2-tollbooth-fund",
+    "10.6.2-manegarm-fund",
+    "1.2.2-rsvp-access",
+    "1.10.3b-rsvp-whitespace",
+    "1.10.4c-aircheck",
+    "10.14.3-caprice-fund",
+    "1.16.10b-gamenet-bellona",
+    "10.14.4b-gamenet-psi",
+    "10.6.2-smc-fund",
+    "1.10.4b-silencer-corroder",
+    "1.10.4b-silencer-mimic",
+    "1.10.4b-lockpick",
+    "1.10.4b-dyson",
+    "1.10.3c-houdini-cloak",
+    "1.10.4b-flame-out",
+    "1.10.4b-cloak-smc",
+    "1.10.4b-cloak-mu-safecracker",
+    "1.10.3b-ixodidae",
+    "1.16.2c-paperclip-x",
+    "10.5.4-remove-tag-valentina",
+    "10.5.4-remove-tag-thunder-art",
+    "9.2.8b-remove-tag-order",
+    "1.15.2b-trash-action-jarogniew",
+    "9.2.8b-sebastiao-mr-stone",
+    "8.1.4a-facedown-resource",
+    "10.5.2-paparazzi-harishchandra",
+    "10.5.2-paparazzi-harishchandra-spectator",
+    "9.6.7-acme-zona-sul",
+    "9.6.7-tagged-resource-installed",
+    "10.6.3c-expose-ireress",
+    "1.9.4-corporate-scandal",
+    "9.2.8b-editorial-flint",
+    "9.9.5b-broadcast-square-profiteering",
+    "1.16.1-cacophony-counters",
+    "9.9.5b-reality-plus-jesminder",
+    "1.16.1-reality-plus-arruaceiras",
+    "9.9.4-decoy-other-tags",
+    "9.3.2b-first-time-before-installed",
+    "10.7.1-kate-cerebral-static",
+    "9.1.9a-malia-maxwell-james",
+    "10.5.2-paparazzi-counts",
+    "9.12.2c-luana-trashed",
+    "9.9.4-tallie-perrault",
+    "1.9.4-acme-resistor",
+    "9.12.2c-net-analytics-cards",
+    "3.9.3c-forger-memory",
+    "10.7.1-cerebral-static-globalsec",
+    "9.6.5d-lovegood-globalsec",
+    "9.6.10-lovegood-underworld",
+    "9.6.10-lovegood-daily-casts",
+    "8.1.4a-apocalypse-globalsec",
+    "8.1.4e-assimilator-dyson",
+    "1.10.5a-net-police-refill",
+    "10.12.3a-two-time-bombs",
+    "7.1.7-esa-mid-access",
+    "10.12.2a-esa-accessed-card-facing",
+    "7.4.7a-esa-mid-access-makers-eye",
+    "9.2.8b-marrow-regenesis",
+    "9.6.10-marrow-kimberlite",
+    "10.13.1-big-deal-dividends",
+    "10.10.2-daeg-aaron",
+    "10.10.2-flux-curupira",
+    "9.6.10-above-the-law-daeg",
+    "1.17.3f-kasi-charge",
+    "1.17.3f-kasi-run",
+    "9.1.9a-magnet-flux",
+    "9.2.8f-tollbooth-backstitching",
+    "9.2.8e-backstitching-window",
+    "10.11.5-jak-virtuoso",
+    "6.1.3c-konjin-tunnel-vision",
+    "10.8.3-trace-spend-no-link"
+  ],
   "cases": [
     {
       "id": "1.10.4c-napd-ghost-runner",
+      "example": "1.10.4c-napd-ghost-runner",
       "confidence": "derived",
       "rules": ["1.10.3c", "1.10.4c", "1.16.10b", "1.17.3d", "7.1.6a"],
       "cards": ["NAPD Contract", "Ghost Runner"],
@@ -57,6 +144,7 @@
     },
     {
       "id": "1.10.4c-napd-overclock",
+      "example": "1.10.4c-napd-overclock",
       "confidence": "derived",
       "rules": ["1.10.3c", "1.10.4c", "1.16.10b", "7.1.6a", "8.6.5"],
       "cards": ["NAPD Contract", "Overclock"],
@@ -97,6 +185,7 @@
     },
     {
       "id": "10.6.2-bellona-fund",
+      "example": "10.6.2-bellona-fund",
       "confidence": "derived",
       "rules": ["10.6.2", "10.6.3a", "1.10.3c", "1.16.10b", "7.1.6a"],
       "cards": ["Bellona"],
@@ -137,6 +226,7 @@
     },
     {
       "id": "10.6.2-trash-cost-fund",
+      "example": "10.6.2-trash-cost-fund",
       "confidence": "derived",
       "rules": ["10.6.2", "1.10.3c", "7.1.5"],
       "cards": ["PAD Campaign"],
@@ -171,6 +261,7 @@
     },
     {
       "id": "1.16.2c-vamp-x-ghost-runner#a",
+      "example": "1.16.2c-vamp-x-ghost-runner",
       "confidence": "derived",
       "rules": ["1.16.2c", "1.16.1", "1.16.1d", "1.16.11a", "1.10.3c", "1.10.4c", "6.9.5"],
       "cards": ["Vamp", "Ghost Runner"],
@@ -203,6 +294,7 @@
     },
     {
       "id": "1.16.2c-vamp-x-ghost-runner#b",
+      "example": "1.16.2c-vamp-x-ghost-runner",
       "confidence": "derived",
       "rules": ["1.16.2c", "1.16.1", "1.16.1d", "1.16.11a", "1.10.3c", "1.10.4c", "6.9.5"],
       "cards": ["Vamp", "Ghost Runner"],
@@ -235,6 +327,7 @@
     },
     {
       "id": "1.2.2-rsvp-overclock-break",
+      "example": "1.2.2-rsvp-overclock-break",
       "confidence": "derived",
       "rules": ["1.2.2", "1.10.4", "1.10.4c", "10.14.3", "1.16.1"],
       "cards": ["RSVP", "Overclock", "Ghost Runner", "Corroder", "Ice Wall"],
@@ -260,6 +353,7 @@
     },
     {
       "id": "10.14.4-caprice-bid-shown",
+      "example": "10.14.4-caprice-bid-shown",
       "confidence": "derived",
       "rules": ["10.14.2", "10.14.3", "10.14.4", "10.14.6b", "10.14.6c", "1.10.3c", "1.10.4c", "10.2.3a"],
       "cards": ["Caprice Nisei", "Ghost Runner"],
@@ -309,6 +403,7 @@
     },
     {
       "id": "1.10.3b-stimhack-whitespace",
+      "example": "1.10.3b-stimhack-whitespace",
       "confidence": "inferred",
       "rules": ["1.2.1", "1.10.3b", "1.10.2", "1.13.3"],
       "cards": ["Stimhack", "Whitespace"],
@@ -334,6 +429,7 @@
     },
     {
       "id": "1.10.5b-cyberfeeder-turned-faceup",
+      "example": "1.10.5b-cyberfeeder-turned-faceup",
       "confidence": "derived",
       "rules": ["1.10.5a", "1.10.5b", "8.1.4a", "8.1.4e"],
       "cards": ["Cyberfeeder", "Assimilator", "Apex: Invasive Predator"],
@@ -361,6 +457,7 @@
     },
     {
       "id": "1.10.4b-cyberfeeder-break",
+      "example": "1.10.4b-cyberfeeder-break",
       "confidence": "derived",
       "rules": ["1.10.3c", "1.10.4b", "9.1.6c", "3.9.5g"],
       "cards": ["Cyberfeeder", "Corroder", "Ice Wall"],
@@ -394,6 +491,7 @@
     },
     {
       "id": "1.10.5c-net-celebrity",
+      "example": "1.10.5c-net-celebrity",
       "confidence": "derived",
       "rules": ["1.10.5a", "1.10.5b", "1.10.5c", "1.10.5d", "5.7.1c", "8.6.6c", "8.6.7c"],
       "cards": ["Net Celebrity"],
@@ -432,6 +530,7 @@
     },
     {
       "id": "10.6.2-popup-window-fund",
+      "example": "10.6.2-popup-window-fund",
       "confidence": "derived",
       "rules": ["10.6.2", "1.16.11b", "1.10.3c"],
       "cards": ["Pop-up Window"],
@@ -471,6 +570,7 @@
     },
     {
       "id": "10.6.2-tollbooth-fund",
+      "example": "10.6.2-tollbooth-fund",
       "confidence": "derived",
       "rules": ["10.6.2", "1.10.3c", "1.2.3"],
       "cards": ["Tollbooth"],
@@ -514,6 +614,7 @@
     },
     {
       "id": "10.6.2-manegarm-fund",
+      "example": "10.6.2-manegarm-fund",
       "confidence": "derived",
       "rules": ["10.6.2", "1.16.1", "1.16.11b", "1.10.3c", "6.9.4g"],
       "cards": ["Manegarm Skunkworks"],
@@ -564,6 +665,7 @@
     },
     {
       "id": "1.2.2-rsvp-access#a",
+      "example": "1.2.2-rsvp-access",
       "confidence": "derived",
       "rules": ["1.2.2", "1.16.1", "7.1.5"],
       "cards": ["RSVP", "PAD Campaign"],
@@ -586,6 +688,7 @@
     },
     {
       "id": "1.2.2-rsvp-access#b",
+      "example": "1.2.2-rsvp-access",
       "confidence": "derived",
       "rules": ["1.2.2", "1.16.1", "1.16.10b", "1.17.3d", "7.1.6a"],
       "cards": ["RSVP", "NAPD Contract"],
@@ -616,6 +719,7 @@
     },
     {
       "id": "1.10.3b-rsvp-whitespace",
+      "example": "1.10.3b-rsvp-whitespace",
       "confidence": "derived",
       "rules": ["1.10.3", "1.10.3b", "1.10.3c"],
       "cards": ["RSVP", "Whitespace"],
@@ -634,6 +738,7 @@
     },
     {
       "id": "1.10.4c-aircheck#a",
+      "example": "1.10.4c-aircheck",
       "confidence": "derived",
       "rules": ["1.10.3c", "1.10.4c", "1.16.11b", "8.6.5"],
       "cards": ["Aircheck", "Pop-up Window"],
@@ -673,6 +778,7 @@
     },
     {
       "id": "1.10.4c-aircheck#b",
+      "example": "1.10.4c-aircheck",
       "confidence": "derived",
       "rules": ["1.2.2", "1.10.4c", "1.16.1", "7.1.5", "8.6.5"],
       "cards": ["Aircheck", "Corroder", "PAD Campaign"],
@@ -701,6 +807,7 @@
     },
     {
       "id": "10.14.3-caprice-fund",
+      "example": "10.14.3-caprice-fund",
       "confidence": "derived",
       "rules": ["10.14.3", "10.14.6b", "10.6.2", "1.10.3c"],
       "cards": ["Caprice Nisei"],
@@ -733,6 +840,7 @@
     },
     {
       "id": "1.16.10b-gamenet-bellona",
+      "example": "1.16.10b-gamenet-bellona",
       "confidence": "derived",
       "rules": ["1.16.10b", "1.10.3c", "7.1.6a"],
       "cards": ["GameNET: Where Dreams are Real", "Bellona"],
@@ -760,6 +868,7 @@
     },
     {
       "id": "10.14.4b-gamenet-psi",
+      "example": "10.14.4b-gamenet-psi",
       "confidence": "derived",
       "rules": ["10.14.4", "10.14.4b", "10.14.5", "10.14.6c"],
       "cards": ["GameNET: Where Dreams are Real", "Caprice Nisei"],
@@ -787,6 +896,7 @@
     },
     {
       "id": "10.6.2-smc-fund",
+      "example": "10.6.2-smc-fund",
       "confidence": "derived",
       "rules": ["10.6.2", "1.10.3c", "1.16.4b", "1.16.6a"],
       "cards": ["Self-modifying Code", "Gordian Blade"],
@@ -836,6 +946,7 @@
     },
     {
       "id": "1.10.4b-silencer-corroder",
+      "example": "1.10.4b-silencer-corroder",
       "confidence": "derived",
       "rules": ["1.10.4", "1.10.4b", "1.16.1"],
       "cards": ["Silencer", "Corroder", "Ice Wall"],
@@ -861,6 +972,7 @@
     },
     {
       "id": "1.10.4b-silencer-mimic",
+      "example": "1.10.4b-silencer-mimic",
       "confidence": "derived",
       "rules": ["1.10.3c", "1.10.4b", "9.1.6c", "3.9.5g"],
       "cards": ["Silencer", "Mimic", "Architect"],
@@ -894,6 +1006,7 @@
     },
     {
       "id": "1.10.4b-lockpick#a",
+      "example": "1.10.4b-lockpick",
       "confidence": "derived",
       "rules": ["1.10.4", "1.10.4b", "1.16.1"],
       "cards": ["Lockpick", "Corroder", "Ice Wall"],
@@ -919,6 +1032,7 @@
     },
     {
       "id": "1.10.4b-lockpick#b",
+      "example": "1.10.4b-lockpick",
       "confidence": "derived",
       "rules": ["1.10.3c", "1.10.4b", "3.9.5g"],
       "cards": ["Lockpick", "Gordian Blade", "Enigma"],
@@ -952,6 +1066,7 @@
     },
     {
       "id": "1.10.4b-dyson#a",
+      "example": "1.10.4b-dyson",
       "confidence": "derived",
       "rules": ["1.10.4", "1.10.4b", "1.16.1"],
       "cards": ["Dyson Fractal Generator", "Gordian Blade", "Enigma"],
@@ -983,6 +1098,7 @@
     },
     {
       "id": "1.10.4b-dyson#b",
+      "example": "1.10.4b-dyson",
       "confidence": "derived",
       "rules": ["1.10.3c", "1.10.4b", "3.9.5g"],
       "cards": ["Dyson Fractal Generator", "Corroder", "Ice Wall"],
@@ -1016,6 +1132,7 @@
     },
     {
       "id": "1.10.3c-houdini-cloak",
+      "example": "1.10.3c-houdini-cloak",
       "confidence": "derived",
       "rules": ["1.10.3c", "1.10.4b", "1.10.4c", "1.16.1c", "3.9.5c"],
       "cards": ["Houdini", "Cloak", "Overclock", "Enigma"],
@@ -1061,6 +1178,7 @@
     },
     {
       "id": "1.10.4b-flame-out",
+      "example": "1.10.4b-flame-out",
       "confidence": "derived",
       "rules": ["1.10.3c", "1.10.4b", "1.13.10", "3.9.5g"],
       "cards": ["Flame-out", "Corroder", "Ice Wall"],
@@ -1094,6 +1212,7 @@
     },
     {
       "id": "1.10.4b-cloak-smc#a",
+      "example": "1.10.4b-cloak-smc",
       "confidence": "derived",
       "rules": ["1.10.4", "1.10.4b", "1.16.1"],
       "cards": ["Cloak", "Self-modifying Code"],
@@ -1121,6 +1240,7 @@
     },
     {
       "id": "1.10.4b-cloak-smc#b",
+      "example": "1.10.4b-cloak-smc",
       "confidence": "derived",
       "rules": ["1.10.3c", "1.10.4", "1.10.4b"],
       "cards": ["Cloak", "Self-modifying Code"],
@@ -1154,6 +1274,7 @@
     },
     {
       "id": "1.10.4b-cloak-mu-safecracker",
+      "example": "1.10.4b-cloak-mu-safecracker",
       "confidence": "derived",
       "rules": ["1.10.4", "1.10.4b", "1.16.1", "1.16.11a"],
       "cards": ["Mu Safecracker", "Cloak"],
@@ -1176,6 +1297,7 @@
     },
     {
       "id": "1.10.3b-ixodidae#a",
+      "example": "1.10.3b-ixodidae",
       "confidence": "derived",
       "rules": ["1.10.3", "1.10.3b", "1.10.3c"],
       "cards": ["Ixodidae", "Snare!"],
@@ -1197,6 +1319,7 @@
     },
     {
       "id": "1.10.3b-ixodidae#b",
+      "example": "1.10.3b-ixodidae",
       "confidence": "derived",
       "rules": ["1.10.3a", "1.10.3b", "1.10.3c", "1.16.2c", "9.12.2c"],
       "cards": ["Ixodidae", "Vamp"],
@@ -1230,6 +1353,7 @@
     },
     {
       "id": "1.16.2c-paperclip-x",
+      "example": "1.16.2c-paperclip-x",
       "confidence": "derived",
       "rules": ["1.16.2c", "1.16.1", "1.16.1d", "10.6.2", "1.10.3c"],
       "cards": ["Paperclip", "Wall of Static"],
@@ -1262,6 +1386,7 @@
     },
     {
       "id": "10.5.4-remove-tag-valentina",
+      "example": "10.5.4-remove-tag-valentina",
       "confidence": "derived",
       "rules": ["10.5.4", "5.2.7g", "9.6.5a"],
       "cards": ["Valentina Ferreira Carvalho"],
@@ -1295,6 +1420,7 @@
     },
     {
       "id": "10.5.4-remove-tag-thunder-art",
+      "example": "10.5.4-remove-tag-thunder-art",
       "confidence": "derived",
       "rules": ["10.5.4", "9.6.9", "8.5.16"],
       "cards": ["Thunder Art Gallery", "Daily Casts"],
@@ -1353,6 +1479,7 @@
     },
     {
       "id": "9.2.8b-remove-tag-order",
+      "example": "9.2.8b-remove-tag-order",
       "confidence": "derived",
       "rules": ["9.2.8b", "9.2.8e", "10.5.4"],
       "cards": ["Thunder Art Gallery", "Daily Casts", "Net Analytics"],
@@ -1394,6 +1521,7 @@
     },
     {
       "id": "1.15.2b-trash-action-jarogniew",
+      "example": "1.15.2b-trash-action-jarogniew",
       "confidence": "inferred",
       "rules": ["1.15.2b", "1.2.2", "10.5.3", "5.2.6g", "1.2.4"],
       "cards": ["Jarogniew Mercs", "Daily Casts"],
@@ -1439,6 +1567,7 @@
     },
     {
       "id": "9.2.8b-sebastiao-mr-stone",
+      "example": "9.2.8b-sebastiao-mr-stone",
       "confidence": "derived",
       "rules": ["9.2.8b", "9.2.8e", "9.6.6a", "10.4.2", "1.16.11b"],
       "cards": ["Sebastião Souza Pessoa: Activist Organizer", "Kati Jones", "Sure Gamble", "Mr. Stone", "Funhouse"],
@@ -1510,6 +1639,7 @@
     },
     {
       "id": "8.1.4a-facedown-resource",
+      "example": "8.1.4a-facedown-resource",
       "confidence": "derived",
       "rules": ["8.1.4a", "8.1.4b", "10.2.2a", "10.2.2b", "10.5.3"],
       "cards": ["Apex: Invasive Predator", "Daily Casts", "Wasteland"],
@@ -1562,6 +1692,7 @@
     },
     {
       "id": "10.5.2-paparazzi-harishchandra",
+      "example": "10.5.2-paparazzi-harishchandra",
       "confidence": "derived",
       "rules": ["1.2.1", "10.5.2", "1.21.3", "10.2.3a"],
       "cards": ["Paparazzi", "Harishchandra Ent.: Where You're the Star"],
@@ -1586,6 +1717,7 @@
     },
     {
       "id": "10.5.2-paparazzi-harishchandra-spectator",
+      "example": "10.5.2-paparazzi-harishchandra-spectator",
       "confidence": "inferred",
       "rules": ["1.21.3", "10.2.3a", "10.2.2a"],
       "cards": ["Paparazzi", "Harishchandra Ent.: Where You're the Star"],
@@ -1599,6 +1731,7 @@
     },
     {
       "id": "9.6.7-acme-zona-sul",
+      "example": "9.6.7-acme-zona-sul",
       "confidence": "derived",
       "rules": ["9.6.7", "9.6.7b", "1.9.4", "10.5.2", "6.9.3a", "6.9.3b"],
       "cards": ["Acme Consulting: The Truth You Need", "Zona Sul Shipping", "Enigma"],
@@ -1639,6 +1772,7 @@
     },
     {
       "id": "9.6.7-tagged-resource-installed#a",
+      "example": "9.6.7-tagged-resource-installed",
       "confidence": "derived",
       "rules": ["9.6.7", "9.6.7b", "8.5.16", "10.5.2"],
       "cards": ["Rachel Beckman"],
@@ -1672,6 +1806,7 @@
     },
     {
       "id": "9.6.7-tagged-resource-installed#b",
+      "example": "9.6.7-tagged-resource-installed",
       "confidence": "derived",
       "rules": ["9.6.7", "9.6.7b", "8.5.16", "10.5.2"],
       "cards": ["Zona Sul Shipping"],
@@ -1699,6 +1834,7 @@
     },
     {
       "id": "9.6.7-tagged-resource-installed#c",
+      "example": "9.6.7-tagged-resource-installed",
       "confidence": "derived",
       "rules": ["9.6.7", "9.6.7b", "1.2.1", "10.5.2"],
       "cards": ["Rachel Beckman", "Zona Sul Shipping", "Paparazzi"],
@@ -1738,6 +1874,7 @@
     },
     {
       "id": "10.6.3c-expose-ireress",
+      "example": "10.6.3c-expose-ireress",
       "confidence": "derived",
       "rules": ["9.8.3d", "10.6.3a", "10.6.3c", "1.10.3b", "6.9.3b"],
       "cards": ["Exposé", "Ireress"],
@@ -1801,6 +1938,7 @@
     },
     {
       "id": "1.9.4-corporate-scandal",
+      "example": "1.9.4-corporate-scandal",
       "confidence": "derived",
       "rules": ["1.9.4", "9.1.8c"],
       "cards": ["Corporate Scandal", "Blackmail", "Investigative Journalism"],
@@ -1832,6 +1970,7 @@
     },
     {
       "id": "9.2.8b-editorial-flint",
+      "example": "9.2.8b-editorial-flint",
       "confidence": "derived",
       "rules": ["9.2.8b", "9.2.8e", "7.3.4", "1.16.11b"],
       "cards": ["Editorial Division: Ad Nihilum", "Public Trail", "Raymond Flint", "Mining Accident"],
@@ -1888,6 +2027,7 @@
     },
     {
       "id": "9.9.5b-broadcast-square-profiteering#a",
+      "example": "9.9.5b-broadcast-square-profiteering",
       "confidence": "derived",
       "rules": ["10.8.4", "10.8.3", "9.12.2b", "9.12.2c", "9.9.4"],
       "cards": ["The Outfit: Family Owned and Operated", "Broadcast Square", "Profiteering"],
@@ -1929,6 +2069,7 @@
     },
     {
       "id": "9.9.5b-broadcast-square-profiteering#b",
+      "example": "9.9.5b-broadcast-square-profiteering",
       "confidence": "derived",
       "rules": ["10.8.4", "9.9.5b", "9.9.4", "9.12.2b"],
       "cards": ["The Outfit: Family Owned and Operated", "Broadcast Square", "Profiteering"],
@@ -1964,6 +2105,7 @@
     },
     {
       "id": "1.16.1-cacophony-counters#a",
+      "example": "1.16.1-cacophony-counters",
       "confidence": "derived",
       "rules": ["1.16.1", "1.16.11a", "5.7.1"],
       "cards": ["Cacophony"],
@@ -1997,6 +2139,7 @@
     },
     {
       "id": "1.16.1-cacophony-counters#b",
+      "example": "1.16.1-cacophony-counters",
       "confidence": "derived",
       "rules": ["1.16.1", "1.16.11a", "5.7.1"],
       "cards": ["Cacophony"],
@@ -2030,6 +2173,7 @@
     },
     {
       "id": "9.9.5b-reality-plus-jesminder",
+      "example": "9.9.5b-reality-plus-jesminder",
       "confidence": "stated",
       "rules": ["9.9.5b", "9.9.5a", "9.6.5b"],
       "cards": ["NBN: Reality Plus", "Jesminder Sareen: Girl Behind the Curtain", "Bandwidth"],
@@ -2077,6 +2221,7 @@
     },
     {
       "id": "1.16.1-reality-plus-arruaceiras",
+      "example": "1.16.1-reality-plus-arruaceiras",
       "confidence": "derived",
       "rules": ["1.16.1", "1.16.1b", "9.5.7b", "9.6.5a"],
       "cards": ["NBN: Reality Plus", "Arruaceiras Crew", "Enigma"],
@@ -2114,6 +2259,7 @@
     },
     {
       "id": "9.9.4-decoy-other-tags#a",
+      "example": "9.9.4-decoy-other-tags",
       "confidence": "derived",
       "rules": ["9.9.4", "9.9.4d", "9.9.5"],
       "cards": ["Decoy", "Better Citizen Program", "Corroder"],
@@ -2148,6 +2294,7 @@
     },
     {
       "id": "9.9.4-decoy-other-tags#b",
+      "example": "9.9.4-decoy-other-tags",
       "confidence": "derived",
       "rules": ["9.9.4", "9.9.4d", "9.3.6f", "1.17.1a"],
       "cards": ["Decoy", "Public Access Plaza", "Kimberlite Field"],
@@ -2188,6 +2335,7 @@
     },
     {
       "id": "9.9.4-decoy-other-tags#c",
+      "example": "9.9.4-decoy-other-tags",
       "confidence": "derived",
       "rules": ["9.9.4", "9.9.4d", "1.16.11a", "7.3.4"],
       "cards": ["Decoy", "Overseer Matrix", "PAD Campaign"],
@@ -2238,6 +2386,7 @@
     },
     {
       "id": "9.3.2b-first-time-before-installed#a",
+      "example": "9.3.2b-first-time-before-installed",
       "confidence": "inferred",
       "rules": ["9.3.2b", "9.6.5b", "10.11.5"],
       "cards": ["Nga"],
@@ -2279,6 +2428,7 @@
     },
     {
       "id": "9.3.2b-first-time-before-installed#b",
+      "example": "9.3.2b-first-time-before-installed",
       "confidence": "inferred",
       "rules": ["9.3.2b", "9.6.5b", "10.11.5"],
       "cards": ["Cacophony", "PAD Campaign"],
@@ -2311,6 +2461,7 @@
     },
     {
       "id": "10.7.1-kate-cerebral-static",
+      "example": "10.7.1-kate-cerebral-static",
       "confidence": "derived",
       "rules": ["2.9.1", "2.9.2", "10.7.1", "9.1.9a"],
       "cards": ["Kate \"Mac\" McCaffrey", "Cerebral Static", "Cyberfeeder"],
@@ -2342,6 +2493,7 @@
     },
     {
       "id": "9.1.9a-malia-maxwell-james",
+      "example": "9.1.9a-malia-maxwell-james",
       "confidence": "derived",
       "rules": ["10.7.1", "9.1.9a"],
       "cards": ["Malia Z0L0K4", "Maxwell James"],
@@ -2373,6 +2525,7 @@
     },
     {
       "id": "10.5.2-paparazzi-counts#a",
+      "example": "10.5.2-paparazzi-counts",
       "confidence": "derived",
       "rules": ["1.2.1", "10.5.2", "9.6.5c"],
       "cards": ["Paparazzi", "Market Research"],
@@ -2397,6 +2550,7 @@
     },
     {
       "id": "10.5.2-paparazzi-counts#b",
+      "example": "10.5.2-paparazzi-counts",
       "confidence": "derived",
       "rules": ["1.2.1", "10.5.2", "9.6.5c", "1.17.3e"],
       "cards": ["Paparazzi", "Quantum Predictive Model"],
@@ -2427,6 +2581,7 @@
     },
     {
       "id": "10.5.2-paparazzi-counts#c",
+      "example": "10.5.2-paparazzi-counts",
       "confidence": "derived",
       "rules": ["1.2.1", "10.5.2", "5.6.1"],
       "cards": ["Paparazzi", "Reality Threedee"],
@@ -2445,6 +2600,7 @@
     },
     {
       "id": "10.5.2-paparazzi-counts#d",
+      "example": "10.5.2-paparazzi-counts",
       "confidence": "derived",
       "rules": ["1.2.1", "1.2.2", "9.3.3g", "10.8.4", "10.4.2"],
       "cards": ["Paparazzi", "Drone Screen"],
@@ -2477,6 +2633,7 @@
     },
     {
       "id": "10.5.2-paparazzi-counts#e",
+      "example": "10.5.2-paparazzi-counts",
       "confidence": "derived",
       "rules": ["1.2.1", "10.5.2", "10.5.1"],
       "cards": ["Paparazzi", "IP Enforcement", "Hostile Takeover"],
@@ -2516,6 +2673,7 @@
     },
     {
       "id": "9.12.2c-luana-trashed#a",
+      "example": "9.12.2c-luana-trashed",
       "confidence": "derived",
       "rules": ["1.13.3", "9.12.2b", "9.12.2c", "9.9.4"],
       "cards": ["The Outfit: Family Owned and Operated", "Luana Campos"],
@@ -2549,6 +2707,7 @@
     },
     {
       "id": "9.12.2c-luana-trashed#b",
+      "example": "9.12.2c-luana-trashed",
       "confidence": "derived",
       "rules": ["9.9.4", "9.9.4b", "10.8.4", "9.9.5b"],
       "cards": ["The Outfit: Family Owned and Operated", "Luana Campos", "Broadcast Square"],
@@ -2590,6 +2749,7 @@
     },
     {
       "id": "9.9.4-tallie-perrault",
+      "example": "9.9.4-tallie-perrault",
       "confidence": "derived",
       "rules": ["9.9.4", "9.9.4d", "1.16.11a", "1.16.1a", "8.6.7"],
       "cards": ["The Outfit: Family Owned and Operated", "Tallie Perrault", "Decoy", "Economic Warfare"],
@@ -2646,6 +2806,7 @@
     },
     {
       "id": "1.9.4-acme-resistor",
+      "example": "1.9.4-acme-resistor",
       "confidence": "derived",
       "rules": ["1.9.4"],
       "cards": ["Acme Consulting: The Truth You Need", "Resistor"],
@@ -2677,6 +2838,7 @@
     },
     {
       "id": "9.12.2c-net-analytics-cards#a",
+      "example": "9.12.2c-net-analytics-cards",
       "confidence": "derived",
       "rules": ["9.12.2b", "9.12.2c", "9.6.6"],
       "cards": ["Net Analytics", "Misdirection"],
@@ -2711,6 +2873,7 @@
     },
     {
       "id": "9.12.2c-net-analytics-cards#b",
+      "example": "9.12.2c-net-analytics-cards",
       "confidence": "derived",
       "rules": ["9.12.2b", "9.12.2c", "9.6.6", "9.9.4d"],
       "cards": ["Net Analytics", "Sacrificial Clone", "Marrow"],
@@ -2757,6 +2920,7 @@
     },
     {
       "id": "3.9.3c-forger-memory",
+      "example": "3.9.3c-forger-memory",
       "confidence": "derived",
       "rules": ["3.9.3c", "10.3.1e", "9.5.7b", "9.5.7e", "9.5.4", "10.7.1"],
       "cards": ["Kate \"Mac\" McCaffrey", "Forger", "ZU.13 Key Master", "Corroder", "Mimic"],
@@ -2806,6 +2970,7 @@
     },
     {
       "id": "10.7.1-cerebral-static-globalsec#a",
+      "example": "10.7.1-cerebral-static-globalsec",
       "confidence": "derived",
       "rules": ["10.7.1", "2.9.1", "10.1.1", "10.8.4"],
       "cards": ["Kate \"Mac\" McCaffrey", "Cerebral Static", "Access to Globalsec", "Hunter"],
@@ -2841,6 +3006,7 @@
     },
     {
       "id": "10.7.1-cerebral-static-globalsec#b",
+      "example": "10.7.1-cerebral-static-globalsec",
       "confidence": "derived",
       "rules": ["10.7.1", "2.9.1", "9.1.8c"],
       "cards": ["Kate \"Mac\" McCaffrey", "Cerebral Static", "Access to Globalsec", "Globalsec Security Clearance"],
@@ -2871,6 +3037,7 @@
     },
     {
       "id": "9.6.5d-lovegood-globalsec",
+      "example": "9.6.5d-lovegood-globalsec",
       "confidence": "derived",
       "rules": ["9.6.5d", "9.2.8d", "9.1.9a", "10.7.1"],
       "cards": ["Kate \"Mac\" McCaffrey", "Access to Globalsec", "Underworld Contact", "Dr. Lovegood"],
@@ -2896,6 +3063,7 @@
     },
     {
       "id": "9.6.10-lovegood-underworld",
+      "example": "9.6.10-lovegood-underworld",
       "confidence": "derived",
       "rules": ["9.6.10", "9.2.8d", "9.1.9a"],
       "cards": ["Kate \"Mac\" McCaffrey", "Access to Globalsec", "Underworld Contact", "Dr. Lovegood"],
@@ -2921,6 +3089,7 @@
     },
     {
       "id": "9.6.10-lovegood-daily-casts",
+      "example": "9.6.10-lovegood-daily-casts",
       "confidence": "derived",
       "rules": ["9.6.10", "9.1.9a", "9.2.8d"],
       "cards": ["Dr. Lovegood", "Daily Casts"],
@@ -2958,6 +3127,7 @@
     },
     {
       "id": "8.1.4a-apocalypse-globalsec",
+      "example": "8.1.4a-apocalypse-globalsec",
       "confidence": "derived",
       "rules": ["8.1.4a", "8.1.4d", "3.1.1b", "10.7.1"],
       "cards": ["Kate \"Mac\" McCaffrey", "Access to Globalsec", "Apocalypse"],
@@ -2994,6 +3164,7 @@
     },
     {
       "id": "8.1.4e-assimilator-dyson",
+      "example": "8.1.4e-assimilator-dyson",
       "confidence": "derived",
       "rules": ["8.1.4a", "8.1.4e", "10.7.1", "1.20.2"],
       "cards": ["Apex: Invasive Predator", "Assimilator", "Dyson Mem Chip"],
@@ -3046,6 +3217,7 @@
     },
     {
       "id": "1.10.5a-net-police-refill",
+      "example": "1.10.5a-net-police-refill",
       "confidence": "inferred",
       "rules": ["1.10.5a", "1.10.5c", "1.10.5d", "5.6.1c"],
       "cards": ["Net Police"],
@@ -3064,6 +3236,7 @@
     },
     {
       "id": "10.12.3a-two-time-bombs",
+      "example": "10.12.3a-two-time-bombs",
       "confidence": "derived",
       "rules": ["9.2.8d", "10.12.2", "10.12.2a", "10.12.3a"],
       "cards": ["Time Bomb"],
@@ -3139,6 +3312,7 @@
     },
     {
       "id": "7.1.7-esa-mid-access",
+      "example": "7.1.7-esa-mid-access",
       "confidence": "derived",
       "rules": ["7.1.7", "7.1.6", "7.3.5a", "7.3.5c", "10.12.2", "10.8.4", "10.4.2", "6.9.5"],
       "cards": ["Esâ Afontov: Eco-Insurrectionist", "Kill Switch", "Hostile Takeover", "PAD Campaign", "Ice Wall"],
@@ -3247,6 +3421,7 @@
     },
     {
       "id": "10.12.2a-esa-accessed-card-facing",
+      "example": "10.12.2a-esa-accessed-card-facing",
       "confidence": "inferred",
       "rules": ["10.12.2a", "4.4.6b", "7.1.2"],
       "cards": ["Esâ Afontov: Eco-Insurrectionist", "Kill Switch", "Hostile Takeover", "PAD Campaign"],
@@ -3272,6 +3447,7 @@
     },
     {
       "id": "7.4.7a-esa-mid-access-makers-eye",
+      "example": "7.4.7a-esa-mid-access-makers-eye",
       "confidence": "derived",
       "rules": ["7.4.7a", "7.3.5b", "7.3.5c", "7.1.7", "10.12.2"],
       "cards": ["Esâ Afontov: Eco-Insurrectionist", "Kill Switch", "The Maker's Eye", "Hostile Takeover", "PAD Campaign", "Ice Wall", "Hedge Fund"],
@@ -3316,6 +3492,7 @@
     },
     {
       "id": "9.2.8b-marrow-regenesis",
+      "example": "9.2.8b-marrow-regenesis",
       "confidence": "derived",
       "rules": ["9.2.8b", "9.2.8e", "1.17.3e", "10.12.2"],
       "cards": ["Marrow", "Regenesis", "Hostile Takeover"],
@@ -3378,6 +3555,7 @@
     },
     {
       "id": "9.6.10-marrow-kimberlite#a",
+      "example": "9.6.10-marrow-kimberlite",
       "confidence": "derived",
       "rules": ["9.2.8b", "9.2.8e", "10.12.2"],
       "cards": ["Marrow", "Kimberlite Field", "PAD Campaign"],
@@ -3415,6 +3593,7 @@
     },
     {
       "id": "9.6.10-marrow-kimberlite#b",
+      "example": "9.6.10-marrow-kimberlite",
       "confidence": "derived",
       "rules": ["9.6.10", "9.2.8b", "4.4.6b"],
       "cards": ["Marrow", "Kimberlite Field", "PAD Campaign"],
@@ -3462,6 +3641,7 @@
     },
     {
       "id": "10.13.1-big-deal-dividends#a",
+      "example": "10.13.1-big-deal-dividends",
       "confidence": "derived",
       "rules": ["10.13.1", "10.13.2", "5.4.3d", "5.4.3e", "5.6.3d"],
       "cards": ["Big Deal", "Project Ingatan", "PAD Campaign"],
@@ -3511,6 +3691,7 @@
     },
     {
       "id": "10.13.1-big-deal-dividends#b",
+      "example": "10.13.1-big-deal-dividends",
       "confidence": "derived",
       "rules": ["10.13.1", "10.13.2", "5.4.3d", "5.4.3e", "5.6.3d"],
       "cards": ["Big Deal", "Embedded Reporting", "Hedge Fund"],
@@ -3554,6 +3735,7 @@
     },
     {
       "id": "10.10.2-daeg-aaron",
+      "example": "10.10.2-daeg-aaron",
       "confidence": "derived",
       "rules": ["9.2.8d", "10.10.1", "10.10.2", "1.15.2"],
       "cards": ["Daeg, First Net-Cat", "Aaron Marrón", "Earthrise Hotel", "Hostile Takeover"],
@@ -3608,6 +3790,7 @@
     },
     {
       "id": "10.10.2-flux-curupira#a",
+      "example": "10.10.2-flux-curupira",
       "confidence": "derived",
       "rules": ["6.5.7a", "6.5.7b", "9.2.8d", "10.10.1", "10.10.2"],
       "cards": ["Flux Capacitor", "Curupira", "Earthrise Hotel", "Ice Wall"],
@@ -3665,6 +3848,7 @@
     },
     {
       "id": "10.10.2-flux-curupira#b",
+      "example": "10.10.2-flux-curupira",
       "confidence": "derived",
       "rules": ["6.5.7a", "6.5.7b", "9.2.8d", "10.10.1", "10.10.2"],
       "cards": ["Flux Capacitor", "Curupira", "Earthrise Hotel", "Ice Wall"],
@@ -3706,6 +3890,7 @@
     },
     {
       "id": "9.6.10-above-the-law-daeg#a",
+      "example": "9.6.10-above-the-law-daeg",
       "confidence": "derived",
       "rules": ["9.2.8b", "9.6.10", "10.10.1"],
       "cards": ["Above the Law", "Daeg, First Net-Cat", "Earthrise Hotel"],
@@ -3747,6 +3932,7 @@
     },
     {
       "id": "9.6.10-above-the-law-daeg#b",
+      "example": "9.6.10-above-the-law-daeg",
       "confidence": "derived",
       "rules": ["9.2.8b", "9.6.9a", "10.10.1", "10.10.2"],
       "cards": ["Above the Law", "Daeg, First Net-Cat", "Earthrise Hotel"],
@@ -3788,6 +3974,7 @@
     },
     {
       "id": "1.17.3f-kasi-charge#a",
+      "example": "1.17.3f-kasi-charge",
       "confidence": "derived",
       "rules": ["10.10.1", "9.6.7", "10.1.3", "10.3.1c", "1.17.2"],
       "cards": ["Kasi String", "Flux Capacitor", "Corroder", "Ice Wall"],
@@ -3821,6 +4008,7 @@
     },
     {
       "id": "1.17.3f-kasi-charge#b",
+      "example": "1.17.3f-kasi-charge",
       "confidence": "derived",
       "rules": ["10.10.1", "9.6.7", "10.1.3", "1.17.3f", "10.3.1c"],
       "cards": ["Kasi String", "Flux Capacitor", "Corroder", "Ice Wall", "Aaron Marrón"],
@@ -3860,6 +4048,7 @@
     },
     {
       "id": "1.17.3f-kasi-run",
+      "example": "1.17.3f-kasi-run",
       "confidence": "derived",
       "rules": ["1.17.3f", "9.6.7", "10.1.3", "10.3.1c"],
       "cards": ["Kasi String", "PAD Campaign", "Aaron Marrón"],
@@ -3899,6 +4088,7 @@
     },
     {
       "id": "9.1.9a-magnet-flux",
+      "example": "9.1.9a-magnet-flux",
       "confidence": "derived",
       "rules": ["9.1.9a", "9.6.5b"],
       "cards": ["Magnet", "Flux Capacitor", "Ice Wall", "Gordian Blade", "Earthrise Hotel"],
@@ -3949,6 +4139,7 @@
     },
     {
       "id": "9.2.8f-tollbooth-backstitching#a",
+      "example": "9.2.8f-tollbooth-backstitching",
       "confidence": "derived",
       "rules": ["9.2.8b", "9.2.8e", "9.2.8f", "6.5.8a", "6.9.3a", "9.6.11"],
       "cards": ["Backstitching", "Tollbooth", "Hedge Fund"],
@@ -4011,6 +4202,7 @@
     },
     {
       "id": "9.2.8f-tollbooth-backstitching#b",
+      "example": "9.2.8f-tollbooth-backstitching",
       "confidence": "derived",
       "rules": ["9.2.8b", "9.2.8e", "9.2.8f", "6.5.8a", "6.9.3a", "9.6.11"],
       "cards": ["Backstitching", "Tollbooth", "Hedge Fund"],
@@ -4083,6 +4275,7 @@
     },
     {
       "id": "9.2.8e-backstitching-window",
+      "example": "9.2.8e-backstitching-window",
       "confidence": "derived",
       "rules": ["6.9.3a", "6.9.3b", "9.2.8c", "9.2.8e", "9.5.2f", "9.6.11"],
       "cards": ["Backstitching", "Enigma", "Gordian Blade"],
@@ -4150,6 +4343,7 @@
     },
     {
       "id": "10.11.5-jak-virtuoso#a",
+      "example": "10.11.5-jak-virtuoso",
       "confidence": "derived",
       "rules": ["9.2.8d", "10.11.2", "10.11.5", "5.7.1d"],
       "cards": ["Jak Sinclair", "Virtuoso", "Hedge Fund", "Ice Wall"],
@@ -4187,6 +4381,7 @@
     },
     {
       "id": "10.11.5-jak-virtuoso#b",
+      "example": "10.11.5-jak-virtuoso",
       "confidence": "derived",
       "rules": ["9.2.8d", "10.11.2", "10.11.5", "5.7.1d"],
       "cards": ["Jak Sinclair", "Virtuoso", "Hedge Fund", "Ice Wall"],
@@ -4246,6 +4441,7 @@
     },
     {
       "id": "6.1.3c-konjin-tunnel-vision#a",
+      "example": "6.1.3c-konjin-tunnel-vision",
       "confidence": "derived",
       "rules": ["6.1.3c", "6.5.9a", "6.5.9b", "10.11.1"],
       "cards": ["Konjin", "Tunnel Vision", "Enigma"],
@@ -4290,6 +4486,7 @@
     },
     {
       "id": "6.1.3c-konjin-tunnel-vision#b",
+      "example": "6.1.3c-konjin-tunnel-vision",
       "confidence": "derived",
       "rules": ["6.1.3c", "6.5.9a", "10.11.1"],
       "cards": ["Konjin", "Tunnel Vision", "Enigma"],
@@ -4337,6 +4534,7 @@
     },
     {
       "id": "10.8.3-trace-spend-no-link#a",
+      "example": "10.8.3-trace-spend-no-link",
       "confidence": "derived",
       "rules": ["10.8.2", "10.8.3", "10.8.4", "10.7.1"],
       "cards": ["Warroid Tracker", "PAD Campaign", "Cyberfeeder", "Daily Casts"],
@@ -4396,6 +4594,7 @@
     },
     {
       "id": "10.8.3-trace-spend-no-link#b",
+      "example": "10.8.3-trace-spend-no-link",
       "confidence": "derived",
       "rules": ["10.8.2", "10.8.3", "10.8.4", "10.8.5"],
       "cards": ["Taurus", "Cyberfeeder"],
