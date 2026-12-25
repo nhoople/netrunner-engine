@@ -52,6 +52,7 @@ async function mutants(body: string, imports = IMPORTS) {
       excludedMutations: [],
       ignorers: [logLines as never],
       noHeader: false,
+      legacyDecorators: true,
     },
   );
   const ignored = all.filter((m) => m.status === "Ignored");

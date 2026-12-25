@@ -70,6 +70,7 @@ async function live(units: string[]) {
       excludedMutations: [],
       ignorers: [logLines as never, partLines(units) as never],
       noHeader: false,
+      legacyDecorators: true,
     },
   );
   const oneBased = (p: { line: number; column: number }) => ({
