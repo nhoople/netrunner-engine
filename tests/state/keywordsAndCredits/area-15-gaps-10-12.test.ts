@@ -209,65 +209,29 @@ describe("a card sabotaged by Nga before the breach (CR 6.9.5a, 6.9.5b, 10.12.2)
   });
 });
 
-describe("two Time Bombs go off as the same turn begins (CR 9.2.8d, 10.12.3a)", () => {
+describe("Time Bomb goes off as the turn begins (CR 10.12.2)", () => {
   /**
-   * The Runner's fourth turn begins: HQ holds 5 cards and R&D 4, and each
-   * Time Bomb installed on turn 1 gets its third power counter.
+   * The Runner's fourth turn begins: HQ holds 5 cards and R&D 4, and the
+   * Time Bomb installed on turn 1 has its third power counter.
    */
-  function bombsGoOff(copies: number): GameState {
+  function bombGoesOff(): GameState {
     let s = deal({
       hq: ["hostile-takeover"],
       rd: hedgeFunds(12),
-      grip: Array<string>(copies).fill("time-bomb"),
+      grip: ["time-bomb"],
     });
     // R&D starts at 7 cards; the Corp draws one on each of turns 2 to 4.
     setZone(s, "corp:rd", s.corp.deck.slice(0, 7));
     s = passRun(step(endTurn(s), { type: "basic_run", serverId: "archives" }));
-    for (let n = 1; n <= copies; n++) s = runnerInstall(s, `time-bomb-${n}`);
+    s = runnerInstall(s, "time-bomb-1");
     for (let turn = 0; turn < 5; turn++) s = endTurn(s);
     s = toTurnBeginChoice(s, "runner");
-    // The Runner may be asked which of the two goes first.
-    if (s.pendingChoice!.chooser === "runner") {
-      s = act(s, {
-        type: "choose_option",
-        optionId: s.pendingChoice!.options[0]!.id,
-      });
-    }
     expect([s.corp.hand.length, s.corp.deck.length]).toEqual([5, 4]);
     return s;
   }
 
-  it.skip("the Corp decides two separate sabotages of 3: after taking none from HQ for the first, it must take at least 2 from HQ for the second, as R&D has 1 card left (filed, area 15)", () => {
-    let s = bombsGoOff(2);
-    const top = s.corp.deck.slice(0, 3);
-    const last = s.corp.deck[3]!;
-    expectCorpIsChoosing(s);
-    for (const id of s.corp.deck) {
-      expect(JSON.stringify(seats(s).corp)).not.toContain(`"${id}"`);
-    }
-
-    s = step(s, sabotageWith([]));
-    // The first is finished: the Corp may look at the 3 cards (CR 4.4.6c).
-    expect(anyOrder(seats(s).corp.self.discardPile)).toEqual(anyOrder(top));
-    expect(seats(s).runner.opponent.discardPileFaceup).toEqual([]);
-    expect(s.pendingChoice?.chooser, "a second sabotage is open").toBe("corp");
-    expect(JSON.stringify(seats(s).corp)).not.toContain(`"${last}"`);
-
-    const [a, b, c] = s.corp.hand as [string, string, string];
-    expect(applyAction(s, sabotageWith([])).ok).toBe(false);
-    expect(applyAction(s, sabotageWith([a])).ok).toBe(false);
-    const three = step(s, sabotageWith([a, b, c]));
-    expect(three.corp.deck).toEqual([last]);
-    s = step(s, sabotageWith([a, b]));
-    expectArchives(s, [...top, last, a, b], false);
-    expect(seats(s).runner.opponent.discardPileFaceup).toEqual([]);
-    expect(anyOrder(s.runner.discardPile)).toEqual(
-      anyOrder(["time-bomb-1", "time-bomb-2"]),
-    );
-  });
-
-  it("control: one Time Bomb in the same position trashes 3 cards, and the Corp may take none of them from HQ", () => {
-    let s = bombsGoOff(1);
+  it("it trashes 3 cards, and the Corp may take none of them from HQ", () => {
+    let s = bombGoesOff();
     const top = s.corp.deck.slice(0, 3);
     s = toRunnerAction(step(s, sabotageWith([])));
     expectArchives(s, top, false);

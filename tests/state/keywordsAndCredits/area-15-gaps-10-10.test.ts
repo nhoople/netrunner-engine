@@ -152,12 +152,16 @@ const counters = (s: GameState) =>
 /**
  * From the point where a player is charging a card (their offer accepted):
  * which cards could be chosen, and the state once `wanted` is charged. With
- * one valid target no question need open: the card charged is the choice.
+ * one valid target no question need open: the card charged is the choice. The
+ * log names it, since another card's ability may place counters just after.
  */
 function chargeOne(before: GameState, s: GameState, wanted: string) {
   if (!s.pendingChoice) {
+    const lines = s.log.slice(before.log.length).join("\n");
     const charged = Object.keys(s.cards).filter(
-      (id) => power(s, id) > power(before, id),
+      (id) =>
+        power(s, id) > power(before, id) &&
+        lines.includes(`Charge ${s.cards[id]!.title} `),
     );
     return { choices: charged, s };
   }
@@ -282,7 +286,7 @@ describe("Daeg, First Net-Cat and Aaron Marrón both see one agenda (CR 9.2.8d, 
       expect(counters(daeg.s)).toEqual({ [AARON]: 3, [HOTEL]: hotel });
     });
 
-    it.skip(`an agenda is ${how}, Daeg first: Aaron Marrón has no counter and cannot be charged, only Earthrise Hotel can, and he ends with 2 (filed, area 15, CR 10.10.2, 1.15.2)`, () => {
+    it(`an agenda is ${how}, Daeg first: Aaron Marrón has no counter and cannot be charged, only Earthrise Hotel can, and he ends with 2 (CR 10.10.2, 1.15.2)`, () => {
       const s = position();
       const hotel = power(s, HOTEL);
       expect(labels(s)).toEqual(LABELS);
