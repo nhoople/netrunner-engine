@@ -577,8 +577,9 @@ process.exit(run.status);
     });
   });
 
+  const timeout = { status: "Timeout", coveredBy: ["1"] };
+
   it("fail the shard when one timed out by the clock, though Stryker passes it", () => {
-    const timeout = { status: "Timeout", coveredBy: ["1"] };
     const slow = shardRun([{ status: 0, mutants: [killed, timeout] }]);
     expect(slow.status, slow.out).toBe(1);
     expect(slow.result).toMatchObject({
@@ -586,6 +587,9 @@ process.exit(run.status);
       counts: { Killed: 1, Timeout: 1 },
     });
     expect(slow.out).toContain("1 mutant(s) timed out");
+  });
+
+  it("pass the shard when one ran past the loop limit", () => {
     const loop = shardRun([
       {
         status: 0,

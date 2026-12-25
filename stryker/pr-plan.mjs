@@ -191,6 +191,8 @@ export async function prShards(
   price = entryMinutes,
   atLoadMinutes = AT_LOAD_MINUTES,
 ) {
+  // No choice to make, so nothing to read.
+  if (most <= PR_SHARDS) return most;
   const units = await prParts(mutate, PR_SHARDS, price, atLoadMinutes);
   const minutes = [...units.values()].reduce((t, m) => t + m, 0);
   return Math.min(
