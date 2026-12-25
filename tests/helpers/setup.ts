@@ -584,6 +584,13 @@ export interface StartRunAtOptions {
    * it the walk stops at the first step in the phase and position.
    */
   step?: string;
+  /**
+   * Answers a choice that opens before the stop, with an option's id (a
+   * "when a run begins" ability, an upgrade the Runner passes). Without it,
+   * or when it returns undefined, such a choice throws. A choice open at the
+   * stop itself is left open for the test.
+   */
+  answer?: (s: GameState) => string | undefined;
 }
 
 /**
@@ -596,8 +603,9 @@ export interface StartRunAtOptions {
  * the Corp rezzes only the ice in `options.rez`.
  *
  * `s` must be at a point where the Runner may take the run action; reach it
- * with `playToRunnerAction`. Throws when the run ends, a choice opens, or
- * the walk passes the phase and position without stopping there.
+ * with `playToRunnerAction`. Throws when the run ends, a choice opens that
+ * `options.answer` does not answer, or the walk passes the phase and
+ * position without stopping there.
  */
 export function startRunAt(
   s: GameState,
@@ -633,9 +641,14 @@ export function startRunAt(
     seen.push(`${s.timingKey} ${s.run.phase}/${s.run.position}`);
     if (at(s)) return s;
     if (s.pendingChoice) {
-      throw new Error(
-        `startRunAt: a choice opened at ${s.timingKey} before ${phase}/${position}`,
-      );
+      const optionId = options.answer?.(s);
+      if (optionId === undefined) {
+        throw new Error(
+          `startRunAt: a choice opened at ${s.timingKey} before ${phase}/${position} (${s.pendingChoice.options.map((o) => o.id).join(", ")}): answer it with options.answer`,
+        );
+      }
+      s = apply(s, { type: "choose_option", optionId });
+      continue;
     }
     const legal = legalActions(s);
     const rez = legal.find(

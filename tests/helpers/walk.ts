@@ -14,7 +14,8 @@
  *   first, then access, steal, finish, continue, pass) until `stop` holds,
  *   answering each choice with `answer` (the one-option "Breach" question
  *   itself, as the game builder does) or throwing on it.
- * - `chooseByLabel` answers the open choice by the text of an option.
+ * - To answer one choice by an option's label, use `optionFor` or `takeOffer`
+ *   (`tests/helpers/game.ts`).
  * - `walkRecording` is `walk` that records each viewer's `getPublicView` at
  *   every point; `expectSameViewSequences` compares two such records, and
  *   `expectSameViews` compares two states' views now (CR 10.2.2a: what a

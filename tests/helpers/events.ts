@@ -34,3 +34,13 @@ export function pendingFrom(
   ).length;
   return stored + pending;
 }
+
+/** The events of one kind, in order. */
+export function ofKind<K extends GameEvent["kind"]>(
+  events: readonly GameEvent[],
+  kind: K,
+): Extract<GameEvent, { kind: K }>[] {
+  return events.filter(
+    (e): e is Extract<GameEvent, { kind: K }> => e.kind === kind,
+  );
+}
