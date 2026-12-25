@@ -1978,10 +1978,10 @@
         "engine": 0
       }
     ],
-    "verdict": "pending",
-    "rule": "1.10.3c",
+    "verdict": "engine-wrong",
+    "rule": "1.10.4c",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Ghost Runner's credits can pay a steal cost, so 1 from the pool and 3 from Ghost Runner cover it. The engine does not offer the steal"
   },
   {
     "batch": "area-15",
@@ -2003,10 +2003,10 @@
         "engine": 0
       }
     ],
-    "verdict": "pending",
-    "rule": "1.10.3c",
+    "verdict": "engine-wrong",
+    "rule": "1.10.4c",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Overclock's credits can be spent on anything during its run, the steal cost included. The engine does not offer the steal"
   },
   {
     "batch": "area-15",
@@ -2033,10 +2033,10 @@
         "engine": 0
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "10.6.2",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "The bad publicity fund can pay an additional cost to steal: 3 from the pool and 2 from the fund. The engine does not offer the steal"
   },
   {
     "batch": "area-15",
@@ -2058,10 +2058,10 @@
         "engine": "root:remote"
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "10.6.2",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "The bad publicity fund can pay a trash cost: 2 from the pool and 2 from the fund. The engine does not offer the trash"
   },
   {
     "batch": "area-15",
@@ -2073,10 +2073,10 @@
         "engine": false
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "1.16.2c",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "X can be as large as the Runner can pay, and Ghost Runner's credits can be spent as the run is still on. The engine counts only the pool"
   },
   {
     "batch": "area-15",
@@ -2088,10 +2088,10 @@
         "engine": false
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "1.16.2c",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "X can be as large as the Runner can pay, and Ghost Runner's credits can be spent as the run is still on. The engine counts only the pool"
   },
   {
     "batch": "area-15",
@@ -2103,10 +2103,10 @@
         "engine": true
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "1.2.2",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "RSVP says the Runner cannot spend credits, and \"cannot\" beats the permission on Overclock. The engine lets Overclock pay for a break"
   },
   {
     "batch": "area-15",
@@ -2123,10 +2123,10 @@
         "engine": null
       }
     ],
-    "verdict": "pending",
-    "rule": "10.14.2",
+    "verdict": "engine-wrong",
+    "rule": "10.14.4",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Both players learn the bids of a psi game once they are revealed. The engine's view tells neither seat the other's bid"
   },
   {
     "batch": "area-15",
@@ -2143,10 +2143,10 @@
         "engine": false
       }
     ],
-    "verdict": "pending",
-    "rule": "1.2.1",
+    "verdict": "engine-wrong",
+    "rule": "1.10.3b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Stimhack's credits are the Runner's to lose, so Whitespace takes 3 of 10 and the run goes on with 7. The engine counts only the pool, takes 1 and ends the run"
   },
   {
     "batch": "area-15",
@@ -2158,10 +2158,10 @@
         "engine": 0
       }
     ],
-    "verdict": "pending",
-    "rule": "1.10.5a",
+    "verdict": "engine-wrong",
+    "rule": "1.10.5b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Turned faceup by Assimilator, Cyberfeeder becomes active, so its recurring credit is placed. The engine places none"
   },
   {
     "batch": "area-15",
@@ -2178,10 +2178,10 @@
         "engine": 1
       }
     ],
-    "verdict": "pending",
-    "rule": "1.10.3c",
+    "verdict": "engine-wrong",
+    "rule": "1.10.4b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Cyberfeeder's credit can pay for an icebreaker's ability with an empty pool. The engine does not offer the break"
   },
   {
     "batch": "area-15",
@@ -2198,10 +2198,10 @@
         "engine": 0
       }
     ],
-    "verdict": "pending",
-    "rule": "1.10.5a",
+    "verdict": "engine-wrong",
+    "rule": "1.10.5b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "A current's recurring credit is placed when it becomes active and refilled as the Runner's turn begins. The engine never places one on Net Celebrity"
   },
   {
     "batch": "area-15",
@@ -2218,10 +2218,10 @@
         "engine": false
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "10.6.2",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "The bad publicity fund can pay Pop-up Window's 1 credit. The engine does not offer it and ends the run"
   },
   {
     "batch": "area-15",
@@ -2238,10 +2238,10 @@
         "engine": false
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "10.6.2",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "The Runner must pay Tollbooth's 3 if able, and the bad publicity fund makes them able. The engine ends the run"
   },
   {
     "batch": "area-15",
@@ -2258,10 +2258,10 @@
         "engine": 3
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "10.6.2",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "The bad publicity fund can pay Manegarm Skunkworks's 5 credits. The engine offers only the end of the run"
   },
   {
     "batch": "area-15",
@@ -2278,10 +2278,10 @@
         "engine": 6
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "1.2.2",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "RSVP says the Runner cannot spend credits, so the trash cost cannot be paid. The engine lets the Runner pay it"
   },
   {
     "batch": "area-15",
@@ -2303,10 +2303,10 @@
         "engine": 6
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "1.2.2",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "RSVP says the Runner cannot spend credits, so the additional cost to steal cannot be paid. The engine takes the credits and allows the steal"
   },
   {
     "batch": "area-15",
@@ -2318,10 +2318,10 @@
         "engine": 5
       }
     ],
-    "verdict": "pending",
-    "rule": "1.10.3",
+    "verdict": "engine-wrong",
+    "rule": "1.10.3b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "RSVP stops the Runner from spending credits, not from losing them, so Whitespace takes 3. The engine takes none"
   },
   {
     "batch": "area-15",
@@ -2333,10 +2333,10 @@
         "engine": 4
       }
     ],
-    "verdict": "pending",
-    "rule": "1.10.3c",
+    "verdict": "engine-wrong",
+    "rule": "1.10.4c",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Under Aircheck only its own credits can be spent, so the payment comes from Aircheck. The engine takes nothing from it"
   },
   {
     "batch": "area-15",
@@ -2358,10 +2358,10 @@
         "engine": 0
       }
     ],
-    "verdict": "pending",
-    "rule": "1.2.2",
+    "verdict": "engine-wrong",
+    "rule": "1.10.4c",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Under Aircheck only its own 3 credits can be spent, so a cost of 4 cannot be paid. The engine takes the fourth from the pool"
   },
   {
     "batch": "area-15",
@@ -2378,10 +2378,10 @@
         "engine": false
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "10.14.3",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "A psi bid is a credit payment, so the Runner may bid the 2 in the bad publicity fund. The engine offers only 0"
   },
   {
     "batch": "area-15",
@@ -2393,10 +2393,10 @@
         "engine": 0
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "1.16.10b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "The additional cost to steal is credits the Runner spends, so GameNET gives the Corp 1. The engine gives none"
   },
   {
     "batch": "area-15",
@@ -2408,10 +2408,10 @@
         "engine": 0
       }
     ],
-    "verdict": "pending",
-    "rule": "10.14.4",
+    "verdict": "engine-wrong",
+    "rule": "10.14.4b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "A psi bid is spent, so GameNET gives the Corp 1. The engine gives none"
   },
   {
     "batch": "area-15",
@@ -2438,10 +2438,10 @@
         "engine": "stack"
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "10.6.2",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "The bad publicity fund can help pay an install made during a run by Self-modifying Code. The engine does not offer Gordian Blade"
   },
   {
     "batch": "area-15",
@@ -2453,10 +2453,10 @@
         "engine": true
       }
     ],
-    "verdict": "pending",
-    "rule": "1.10.4",
+    "verdict": "engine-wrong",
+    "rule": "1.10.4b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Silencer's credit pays only for killers. The engine offers Corroder's pump with an empty pool, and taking it leaves the Runner on -1"
   },
   {
     "batch": "area-15",
@@ -2473,10 +2473,10 @@
         "engine": 1
       }
     ],
-    "verdict": "pending",
-    "rule": "1.10.3c",
+    "verdict": "engine-wrong",
+    "rule": "1.10.4b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Silencer's credit pays for a killer's ability, and Mimic is a killer. The engine does not offer the break with an empty pool"
   },
   {
     "batch": "area-15",
@@ -2488,10 +2488,10 @@
         "engine": true
       }
     ],
-    "verdict": "pending",
-    "rule": "1.10.4",
+    "verdict": "engine-wrong",
+    "rule": "1.10.4b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Lockpick's credit pays only for decoders. The engine offers Corroder's pump with an empty pool, and taking it leaves the Runner on -1"
   },
   {
     "batch": "area-15",
@@ -2508,10 +2508,10 @@
         "engine": 1
       }
     ],
-    "verdict": "pending",
-    "rule": "1.10.3c",
+    "verdict": "engine-wrong",
+    "rule": "1.10.4b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Lockpick's credit pays for a decoder's ability, and Gordian Blade is a decoder. The engine does not offer the break with an empty pool"
   },
   {
     "batch": "area-15",
@@ -2523,10 +2523,10 @@
         "engine": true
       }
     ],
-    "verdict": "pending",
-    "rule": "1.10.4",
+    "verdict": "engine-wrong",
+    "rule": "1.10.4b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Dyson Fractal Generator's credit pays only for fracters. The engine offers Gordian Blade's pump with an empty pool, and taking it leaves the Runner on -1"
   },
   {
     "batch": "area-15",
@@ -2543,10 +2543,10 @@
         "engine": 1
       }
     ],
-    "verdict": "pending",
-    "rule": "1.10.3c",
+    "verdict": "engine-wrong",
+    "rule": "1.10.4b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Dyson Fractal Generator's credit pays for a fracter's ability, and Corroder is a fracter. The engine does not offer the break with an empty pool"
   },
   {
     "batch": "area-15",
@@ -2563,10 +2563,10 @@
         "engine": 9
       }
     ],
-    "verdict": "pending",
-    "rule": "1.10.3c",
+    "verdict": "engine-wrong",
+    "rule": "1.10.4b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Flame-out's credits pay for the program hosted on it. The engine does not offer the hosted Corroder's break with an empty pool"
   },
   {
     "batch": "area-15",
@@ -2583,10 +2583,10 @@
         "engine": false
       }
     ],
-    "verdict": "pending",
-    "rule": "1.10.4",
+    "verdict": "engine-wrong",
+    "rule": "1.10.4b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Cloak's credit pays only for icebreakers, and Self-modifying Code is not one. The engine lets Cloak pay for it"
   },
   {
     "batch": "area-15",
@@ -2603,10 +2603,10 @@
         "engine": 0
       }
     ],
-    "verdict": "pending",
-    "rule": "1.10.3c",
+    "verdict": "engine-wrong",
+    "rule": "1.10.4b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Cloak's credit pays only for icebreakers, so Self-modifying Code is paid from the pool. The engine spends Cloak's credit"
   },
   {
     "batch": "area-15",
@@ -2623,10 +2623,10 @@
         "engine": 0
       }
     ],
-    "verdict": "pending",
-    "rule": "1.10.4",
+    "verdict": "engine-wrong",
+    "rule": "1.10.4b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Cloak's credit pays only for icebreakers, and Mu Safecracker is hardware. The engine lets Cloak pay for it"
   },
   {
     "batch": "area-15",
@@ -2638,10 +2638,10 @@
         "engine": 5
       }
     ],
-    "verdict": "pending",
-    "rule": "1.10.3",
+    "verdict": "engine-wrong",
+    "rule": "1.10.3b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Paying for Snare! is spending credits, not losing them, so Ixodidae gives nothing. The engine gives the Runner 1"
   },
   {
     "batch": "area-15",
@@ -2653,10 +2653,10 @@
         "engine": 0
       }
     ],
-    "verdict": "pending",
-    "rule": "1.10.3a",
+    "verdict": "engine-wrong",
+    "rule": "1.10.3b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Vamp makes the Corp lose 3 credits at once, so Ixodidae gives 1. The engine gives none"
   },
   {
     "batch": "area-15",
@@ -2673,10 +2673,10 @@
         "engine": false
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "1.16.2c",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "X may be 0, and up to what the Runner can pay with the bad publicity fund counted. The engine offers 1 up to the pool only"
   },
   {
     "batch": "area-15",
@@ -2688,10 +2688,10 @@
         "engine": 1
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "10.5.4",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Removing a tag with the basic action meets Valentina Ferreira Carvalho, which gives 1 credit. The engine gives none"
   },
   {
     "batch": "area-15",
@@ -2718,10 +2718,10 @@
         "engine": 0
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "10.5.4",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Removing a tag with the basic action meets Thunder Art Gallery, which may install Daily Casts. The engine never offers it"
   },
   {
     "batch": "area-15",
@@ -2738,10 +2738,10 @@
         "engine": "grip"
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.2.8b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "On the Runner's turn the Runner's pending abilities resolve first. The engine asks the Corp first and never offers Thunder Art Gallery"
   },
   {
     "batch": "area-15",
@@ -2763,10 +2763,10 @@
         "engine": 3
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "1.15.2b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "The Corp may choose a resource that cannot be trashed: the cost is paid and nothing happens. The engine refuses the action it listed"
   },
   {
     "batch": "area-15",
@@ -2798,10 +2798,10 @@
         "engine": false
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.2.8b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "On the Runner's turn the Runner's install resolves before the Corp's Mr. Stone. The engine resolves Mr. Stone first"
   },
   {
     "batch": "area-15",
@@ -2818,10 +2818,10 @@
         "engine": true
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "8.1.4a",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "A facedown Runner card has no type, so the Corp cannot trash it as a resource. The engine lists it, which tells the Corp what it is (seat leak)"
   },
   {
     "batch": "area-15",
@@ -2833,10 +2833,10 @@
         "engine": false
       }
     ],
-    "verdict": "pending",
-    "rule": "1.2.1",
+    "verdict": "engine-wrong",
+    "rule": "10.5.2",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Paparazzi makes the Runner tagged with no tags, so Harishchandra Ent. shows the grip. The engine keeps it hidden"
   },
   {
     "batch": "area-15",
@@ -2853,10 +2853,10 @@
         "engine": "rig"
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.6.7",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Acme Consulting makes the Runner tagged during the encounter, so Zona Sul Shipping trashes itself. The engine keeps it"
   },
   {
     "batch": "area-15",
@@ -2868,10 +2868,10 @@
         "engine": "rig"
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.6.7",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Installed while the Runner is tagged, the card trashes itself at the next checkpoint. The engine leaves it installed"
   },
   {
     "batch": "area-15",
@@ -2883,10 +2883,10 @@
         "engine": "rig"
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.6.7",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Installed while the Runner is tagged, the card trashes itself at the next checkpoint. The engine leaves it installed"
   },
   {
     "batch": "area-15",
@@ -2903,10 +2903,10 @@
         "engine": "rig"
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.6.7",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Tagged by Paparazzi, the Runner installs a card that trashes itself when they are tagged. The engine leaves it installed"
   },
   {
     "batch": "area-15",
@@ -2928,10 +2928,10 @@
         "engine": 3
       }
     ],
-    "verdict": "pending",
-    "rule": "9.8.3d",
+    "verdict": "engine-wrong",
+    "rule": "10.6.3c",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "The Corp may remove 2 bad publicity as Exposé is trashed, which changes Ireress but not this run's fund. The engine removes none"
   },
   {
     "batch": "area-15",
@@ -2948,10 +2948,10 @@
         "engine": false
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "1.9.4",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Corporate Scandal makes the Corp considered to have 1 more bad publicity, which meets both cards' requirement. The engine refuses both"
   },
   {
     "batch": "area-15",
@@ -2970,10 +2970,10 @@
         ]
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.2.8b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "On the Runner's turn Raymond Flint's breach comes before Editorial Division's search. The engine resolves the search first"
   },
   {
     "batch": "area-15",
@@ -2985,10 +2985,10 @@
         "engine": 8
       }
     ],
-    "verdict": "pending",
-    "rule": "10.8.4",
+    "verdict": "engine-wrong",
+    "rule": "9.12.2c",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Taking 3 bad publicity by one instruction is one event, so The Outfit pays 3 once and Profiteering pays 15. The engine leaves the Corp on 8, not 23"
   },
   {
     "batch": "area-15",
@@ -3000,10 +3000,10 @@
         "engine": true
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "1.16.1",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Cacophony's cost of 2 power counters cannot be paid with none. The engine offers it"
   },
   {
     "batch": "area-15",
@@ -3015,10 +3015,10 @@
         "engine": true
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "1.16.1",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Cacophony's cost of 2 power counters cannot be paid with 1. The engine offers it"
   },
   {
     "batch": "area-15",
@@ -3035,10 +3035,10 @@
         "engine": 5
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.9.5b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "A prevented tag was never taken, so the next tag is the first this turn and NBN: Reality Plus pays 2. The engine counts the prevented one"
   },
   {
     "batch": "area-15",
@@ -3055,10 +3055,10 @@
         "engine": 5
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "1.16.1",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "A tag taken as a cost is still taken, so NBN: Reality Plus pays 2. The engine pays nothing"
   },
   {
     "batch": "area-15",
@@ -3080,10 +3080,10 @@
         "engine": "rig"
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.9.4",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Decoy may prevent the tag from Better Citizen Program. The engine opens no window for it"
   },
   {
     "batch": "area-15",
@@ -3100,10 +3100,10 @@
         "engine": 1
       }
     ],
-    "verdict": "pending",
-    "rule": "9.9.4",
+    "verdict": "engine-wrong",
+    "rule": "9.9.4d",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Decoy may prevent the tag that Public Access Plaza threatens. The engine opens no window for it"
   },
   {
     "batch": "area-15",
@@ -3135,10 +3135,10 @@
         "engine": "in-progress"
       }
     ],
-    "verdict": "pending",
-    "rule": "9.9.4",
+    "verdict": "engine-wrong",
+    "rule": "9.9.4d",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Decoy may prevent the tag from Overseer Matrix, and the breach goes on. The engine opens no window and leaves the game with no legal move"
   },
   {
     "batch": "area-15",
@@ -3150,10 +3150,10 @@
         "engine": true
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.3.2b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "\"The first time each turn\" counts the whole turn, also before Nga was installed. The engine treats the next event as the first"
   },
   {
     "batch": "area-15",
@@ -3165,10 +3165,10 @@
         "engine": 1
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.3.2b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "\"The first time each turn\" counts the whole turn, also before Cacophony was installed. The engine treats the next event as the first"
   },
   {
     "batch": "area-15",
@@ -3180,10 +3180,10 @@
         "engine": 0
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "2.9.1",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Base link is printed on the identity and is not an ability, so Cerebral Static leaves Kate on 1 link. The engine gives 0"
   },
   {
     "batch": "area-15",
@@ -3195,10 +3195,10 @@
         "engine": 1
       }
     ],
-    "verdict": "pending",
-    "rule": "10.7.1",
-    "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "verdict": "engine-wrong",
+    "rule": "9.1.9a",
+    "area": "area 10",
+    "note": "Blanked by Malia Z0L0K4, Maxwell James gives no link. The engine still counts it"
   },
   {
     "batch": "area-15",
@@ -3215,10 +3215,10 @@
         "engine": 2
       }
     ],
-    "verdict": "pending",
-    "rule": "1.2.1",
+    "verdict": "engine-wrong",
+    "rule": "10.5.2",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Paparazzi makes the Runner tagged with no tags, so Market Research is worth 3. The engine does not count Paparazzi"
   },
   {
     "batch": "area-15",
@@ -3240,10 +3240,10 @@
         "engine": 1
       }
     ],
-    "verdict": "pending",
-    "rule": "1.2.1",
+    "verdict": "engine-wrong",
+    "rule": "10.5.2",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Paparazzi makes the Runner tagged with no tags, which Quantum Predictive Model checks. The engine does not count Paparazzi"
   },
   {
     "batch": "area-15",
@@ -3255,10 +3255,10 @@
         "engine": 6
       }
     ],
-    "verdict": "pending",
-    "rule": "1.2.1",
+    "verdict": "engine-wrong",
+    "rule": "10.5.2",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Paparazzi makes the Runner tagged with no tags, so Reality Threedee gives the Corp 2 credits. The engine does not count Paparazzi"
   },
   {
     "batch": "area-15",
@@ -3275,10 +3275,10 @@
         "engine": 3
       }
     ],
-    "verdict": "pending",
-    "rule": "1.2.1",
+    "verdict": "engine-wrong",
+    "rule": "10.5.2",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Paparazzi makes the Runner tagged with no tags, so Drone Screen traces for 1 damage. The engine does not count Paparazzi"
   },
   {
     "batch": "area-15",
@@ -3290,10 +3290,10 @@
         "engine": 0
       }
     ],
-    "verdict": "pending",
-    "rule": "1.2.1",
+    "verdict": "engine-wrong",
+    "rule": "10.5.2",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Paparazzi keeps the Runner tagged once their last tag is removed, so IP Enforcement places its advancement counter. The engine does not count Paparazzi"
   },
   {
     "batch": "area-15",
@@ -3305,10 +3305,10 @@
         "engine": 5
       }
     ],
-    "verdict": "pending",
-    "rule": "1.13.3",
+    "verdict": "engine-wrong",
+    "rule": "9.12.2c",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "As Luana Campos is trashed the Corp takes the bad publicity on her, so The Outfit pays 3. The engine gives none"
   },
   {
     "batch": "area-15",
@@ -3325,10 +3325,10 @@
         "engine": 2
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.9.4",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Broadcast Square may prevent the bad publicity that Luana Campos gives. The engine never opens its trace"
   },
   {
     "batch": "area-15",
@@ -3350,10 +3350,10 @@
         "engine": 5
       }
     ],
-    "verdict": "pending",
-    "rule": "9.9.4",
+    "verdict": "engine-wrong",
+    "rule": "9.9.4d",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Decoy may prevent Tallie Perrault's tag, and the bad publicity still lands, so The Outfit pays 3. The engine offers no Decoy and pays nothing"
   },
   {
     "batch": "area-15",
@@ -3365,10 +3365,10 @@
         "engine": 0
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "1.9.4",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Acme Consulting makes the Runner considered to have 1 more tag, so Resistor has strength 1. The engine gives 0"
   },
   {
     "batch": "area-15",
@@ -3385,10 +3385,10 @@
         "engine": 3
       }
     ],
-    "verdict": "pending",
-    "rule": "9.12.2b",
+    "verdict": "engine-wrong",
+    "rule": "9.12.2c",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Misdirection removes a tag, so Net Analytics may draw 1. The engine never offers it"
   },
   {
     "batch": "area-15",
@@ -3405,10 +3405,10 @@
         "engine": 3
       }
     ],
-    "verdict": "pending",
-    "rule": "9.12.2b",
+    "verdict": "engine-wrong",
+    "rule": "9.12.2c",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Sacrificial Clone removes the tags, so Net Analytics may draw 1. The engine never offers it"
   },
   {
     "batch": "area-15",
@@ -3420,10 +3420,10 @@
         "engine": 1
       }
     ],
-    "verdict": "pending",
-    "rule": "3.9.3c",
+    "verdict": "engine-wrong",
+    "rule": "9.5.7b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Forger's ability still resolves when trashing it as the cost leaves too little memory. The engine does not remove the tag"
   },
   {
     "batch": "area-15",
@@ -3445,10 +3445,10 @@
         "engine": 1
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "10.7.1",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Cerebral Static leaves base link alone, so link is 2, then 3, and Hunter's trace of 3 fails. The engine drops the base link"
   },
   {
     "batch": "area-15",
@@ -3470,10 +3470,10 @@
         "engine": 10
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "10.7.1",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Cerebral Static leaves base link alone, so link is 2 and the install that needs it is legal. The engine drops the base link, and the answer depends on which card came first"
   },
   {
     "batch": "area-15",
@@ -3490,10 +3490,10 @@
         "engine": 2
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.6.5d",
-    "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "area": "area 10",
+    "note": "Blanked by Dr. Lovegood first, Access to Globalsec gives no link, so Underworld Contact pays nothing. The engine still counts the link"
   },
   {
     "batch": "area-15",
@@ -3505,10 +3505,10 @@
         "engine": 2
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.6.10",
-    "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "area": "area 10",
+    "note": "Blanked while its ability waits, Underworld Contact loses that ability. The engine still resolves it"
   },
   {
     "batch": "area-15",
@@ -3535,10 +3535,10 @@
         "engine": "heap"
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.6.10",
-    "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "area": "area 10",
+    "note": "Blanked while its ability waits, Daily Casts loses that ability and keeps 2 credits. The engine takes them and trashes it"
   },
   {
     "batch": "area-15",
@@ -3550,10 +3550,10 @@
         "engine": 2
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "8.1.4a",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Turned facedown by Apocalypse, Access to Globalsec gives no link. The engine still counts it"
   },
   {
     "batch": "area-15",
@@ -3565,10 +3565,10 @@
         "engine": 0
       }
     ],
-    "verdict": "pending",
-    "rule": "8.1.4a",
+    "verdict": "engine-wrong",
+    "rule": "8.1.4e",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Turned faceup by Assimilator, Dyson Mem Chip gives its 1 link. The engine gives none"
   },
   {
     "batch": "area-15",
@@ -3580,10 +3580,10 @@
         "engine": 2
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "1.10.5a",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Refilling places credits only up to the number and takes none away, so 3 stay. The engine sets the pile to the lower number"
   },
   {
     "batch": "area-15",
@@ -3610,10 +3610,10 @@
         "engine": false
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "7.1.7",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "The accessed card moved, so the access ends and the run finishes. The engine leaves the game with no legal move"
   },
   {
     "batch": "area-15",
@@ -3636,10 +3636,10 @@
         "engine": "in-progress"
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "7.4.7a",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "The accessed card moved, so the breach goes on with the new top card of R&D. The engine leaves the game with no legal move"
   },
   {
     "batch": "area-15",
@@ -3656,10 +3656,10 @@
         "engine": 0
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.2.8b",
-    "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "area": "area 11",
+    "note": "Both players' abilities wait for the same score, so Marrow's sabotage still resolves after Regenesis. The engine loses it"
   },
   {
     "batch": "area-15",
@@ -3671,10 +3671,10 @@
         "engine": 0
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.2.8b",
-    "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "area": "area 11",
+    "note": "The Corp declines Kimberlite Field, so Marrow's waiting sabotage still resolves. The engine loses it"
   },
   {
     "batch": "area-15",
@@ -3691,10 +3691,10 @@
         "engine": false
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "10.13.1",
-    "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "area": "area 11",
+    "note": "An agenda scored by Big Deal gets its Dividends counter for the advancement to spare. The engine places none"
   },
   {
     "batch": "area-15",
@@ -3716,10 +3716,10 @@
         "engine": 0
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "10.13.1",
-    "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "area": "area 11",
+    "note": "An agenda scored by Big Deal gets its Dividends counters for the advancement to spare. The engine places none"
   },
   {
     "batch": "area-15",
@@ -3731,10 +3731,10 @@
         "engine": true
       }
     ],
-    "verdict": "pending",
-    "rule": "6.5.7a",
-    "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "verdict": "engine-wrong",
+    "rule": "9.2.8d",
+    "area": "area 11",
+    "note": "Flux Capacitor and Curupira wait together and the Runner orders them; with Flux Capacitor first Curupira has no counter to charge. The engine offers no order and lets it be charged"
   },
   {
     "batch": "area-15",
@@ -3751,10 +3751,10 @@
         "engine": "rig"
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.2.8b",
-    "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "area": "area 11",
+    "note": "On the Corp's turn Above the Law resolves first and may trash Daeg, whose waiting ability is then lost. The engine asks the Runner first and never makes the Corp's offer"
   },
   {
     "batch": "area-15",
@@ -3766,10 +3766,10 @@
         "engine": "runner"
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.2.8b",
-    "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "area": "area 11",
+    "note": "On the Corp's turn Above the Law is offered before Daeg's charge. The engine asks the Runner first and never makes the Corp's offer"
   },
   {
     "batch": "area-15",
@@ -3791,10 +3791,10 @@
         "engine": null
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "10.10.1",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Charging places a power counter, so Kasi String at its fourth goes to the score area and the Runner wins. The engine leaves it installed"
   },
   {
     "batch": "area-15",
@@ -3811,10 +3811,10 @@
         "engine": 5
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "10.10.1",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Charging places a power counter, so Kasi String at its fourth goes to the score area for 1 point. The engine leaves it installed"
   },
   {
     "batch": "area-15",
@@ -3826,10 +3826,10 @@
         "engine": 5
       }
     ],
-    "verdict": "pending",
-    "rule": "1.17.3f",
+    "verdict": "engine-wrong",
+    "rule": "10.1.3",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Kasi String in the score area is worth 1 agenda point. The engine moves it there and counts 0"
   },
   {
     "batch": "area-15",
@@ -3846,10 +3846,10 @@
         "engine": 4
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.1.9a",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Flux Capacitor hosted on a rezzed Magnet is blank, so it charges nothing. The engine still offers the charge"
   },
   {
     "batch": "area-15",
@@ -3881,10 +3881,10 @@
         "engine": "unsuccessful"
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.2.8b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "On the Runner's turn Backstitching resolves before Tollbooth and bypasses it, so nothing is paid. The engine resolves Tollbooth first and ends the run"
   },
   {
     "batch": "area-15",
@@ -3911,10 +3911,10 @@
         "engine": 2
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.2.8b",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "On the Runner's turn Backstitching resolves before Tollbooth and bypasses it, so nothing is paid. The engine takes the 3 credits first"
   },
   {
     "batch": "area-15",
@@ -3936,10 +3936,10 @@
         "engine": true
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "6.9.3a",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Backstitching resolves or is declined as the encounter begins, before any breaking. The engine offers it later, as a paid ability"
   },
   {
     "batch": "area-15",
@@ -3954,10 +3954,10 @@
         "engine": []
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.2.8d",
-    "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "area": "area 10",
+    "note": "Jak Sinclair's ability makes a run, here on the mark Virtuoso has just identified. The engine asks for no server and starts no run"
   },
   {
     "batch": "area-15",
@@ -3978,10 +3978,10 @@
         "engine": []
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "9.2.8d",
-    "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "area": "area 10",
+    "note": "Jak Sinclair's ability makes a run, here before Virtuoso has identified a mark. The engine asks for no server and starts no run"
   },
   {
     "batch": "area-15",
@@ -3993,10 +3993,10 @@
         "engine": true
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "6.1.3c",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Whether ice protects the mark depends on where the ice is, not on the attacked server. The engine allows a break it should refuse"
   },
   {
     "batch": "area-15",
@@ -4023,10 +4023,10 @@
         "engine": "unsuccessful"
       }
     ],
-    "verdict": "pending",
+    "verdict": "engine-wrong",
     "rule": "6.1.3c",
     "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "note": "Whether ice protects the mark depends on where the ice is, not on the attacked server. The engine refuses a legal break"
   },
   {
     "batch": "area-15",
@@ -4068,10 +4068,10 @@
         "engine": false
       }
     ],
-    "verdict": "pending",
-    "rule": "10.8.2",
-    "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "verdict": "engine-wrong",
+    "rule": "10.8.3",
+    "area": "area 11",
+    "note": "Both players may spend credits on a trace whatever the Runner's link is. The engine resolves the trace at once and asks nobody"
   },
   {
     "batch": "area-15",
@@ -4098,9 +4098,9 @@
         "engine": false
       }
     ],
-    "verdict": "pending",
-    "rule": "10.8.2",
-    "area": "area 15",
-    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+    "verdict": "engine-wrong",
+    "rule": "10.8.3",
+    "area": "area 11",
+    "note": "Both players may spend credits on a trace whatever the Runner's link is. The engine resolves the trace at once and trashes the card"
   }
 ]

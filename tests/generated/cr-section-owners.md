@@ -85,7 +85,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 4.1 | General | reference |  | 64 | 198 | 76 |
 | 4.2 | Deck | area 13 |  | 2 | 62 | 14 |
 | 4.3 | Hand | area 4 | 4.3.6 → area 11 | 0 | 27 | 15 |
-| 4.4 | Discard Pile | area 1 |  | 67 | 157 | 52 |
+| 4.4 | Discard Pile | area 1 |  | 67 | 156 | 52 |
 | 4.5 | Score Area | area 11 |  | 0 | 3 | 2 |
 | 4.6 | Play Area | area 5 | 4.6.2 → area 4; 4.6.3 → area 4; 4.6.4e → area 11; 4.6.5d → area 11; 4.6.8e → area 14; 4.6.9 → area 2 | 90 | 236 | 99 |
 | 4.7 | Bank | reference |  | 0 | 0 | 0 |
@@ -121,7 +121,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.7 | Searching for Cards | area 13 |  | 246 | 564 | 80 |
 | 8.8 | Swapping Cards | area 3 |  | 103 | 247 | 47 |
 | 9.1 | General | fidelity |  | 159 | 473 | 107 |
-| 9.2 | Timing and Priority | fidelity |  | 202 | 566 | 160 |
+| 9.2 | Timing and Priority | fidelity |  | 202 | 565 | 160 |
 | 9.3 | Interpreting Card Text | fidelity |  | 93 | 235 | 84 |
 | 9.4 | Static Abilities | standardization |  | 8 | 70 | 15 |
 | 9.5 | Paid Abilities | area 11 |  | 136 | 101 | 42 |
