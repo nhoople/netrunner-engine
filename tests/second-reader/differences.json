@@ -1942,5 +1942,2165 @@
     "rule": "1.16.1c",
     "area": "area 11",
     "note": "Trashing a card as a cost is barred only when a restriction would then no longer be met (CR 1.16.1c). SanSan City Grid lowers the advancement requirement only in its own server, so Azef Protocol's 3 counters are enough without it. The engine counts the reduction as lost wherever the grid is, and refuses the score."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.4c-napd-ghost-runner",
+    "observations": [
+      {
+        "key": "steal::legal(steal)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "steal::runner.credits",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "steal::counters(Ghost Runner,credit)",
+        "expected": 0,
+        "engine": 3
+      },
+      {
+        "key": "steal::zone(Ghost Runner)",
+        "expected": "heap",
+        "engine": "rig"
+      },
+      {
+        "key": "steal::zone(NAPD Contract)",
+        "expected": "runner-score",
+        "engine": "root:remote"
+      },
+      {
+        "key": "steal::runner.score",
+        "expected": 2,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.10.3c",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.4c-napd-overclock",
+    "observations": [
+      {
+        "key": "steal::legal(steal)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "steal::counters(Overclock,credit)",
+        "expected": 1,
+        "engine": 5
+      },
+      {
+        "key": "steal::runner.score",
+        "expected": 2,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.10.3c",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.6.2-bellona-fund",
+    "observations": [
+      {
+        "key": "steal::legal(steal)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "steal::runner.credits",
+        "expected": 0,
+        "engine": 3
+      },
+      {
+        "key": "steal::runner.badPublicityFund",
+        "expected": 0,
+        "engine": 2
+      },
+      {
+        "key": "steal::runner.score",
+        "expected": 3,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.6.2",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.6.2-trash-cost-fund",
+    "observations": [
+      {
+        "key": "trash::legal(trash)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "trash::runner.credits",
+        "expected": 0,
+        "engine": 2
+      },
+      {
+        "key": "trash::zone(PAD Campaign)",
+        "expected": "archives",
+        "engine": "root:remote"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.6.2",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.16.2c-vamp-x-ghost-runner#a",
+    "observations": [
+      {
+        "key": "x-3::legal(x-3)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.16.2c",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.16.2c-vamp-x-ghost-runner#b",
+    "observations": [
+      {
+        "key": "x-5::legal(x-5)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.16.2c",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.2.2-rsvp-overclock-break",
+    "observations": [
+      {
+        "key": "break::legal(break)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.2.2",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.14.4-caprice-bid-shown",
+    "observations": [
+      {
+        "key": "reveal::known(corp,runner-bid)",
+        "expected": 2,
+        "engine": null
+      },
+      {
+        "key": "reveal::known(runner,runner-bid)",
+        "expected": 2,
+        "engine": null
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.14.2",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.3b-stimhack-whitespace",
+    "observations": [
+      {
+        "key": "sub-1::runner.credits+counters(Stimhack,credit)",
+        "expected": 7,
+        "engine": 9
+      },
+      {
+        "key": "sub-2::run.active",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.2.1",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.5b-cyberfeeder-turned-faceup",
+    "observations": [
+      {
+        "key": "turn-faceup::counters(Cyberfeeder,credit)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.10.5a",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.4b-cyberfeeder-break",
+    "observations": [
+      {
+        "key": "break::legal(break)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "break::counters(Cyberfeeder,credit)",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.10.3c",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.5c-net-celebrity",
+    "observations": [
+      {
+        "key": "play::counters(Net Celebrity,credit)",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "next-turn::counters(Net Celebrity,credit)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.10.5a",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.6.2-popup-window-fund",
+    "observations": [
+      {
+        "key": "pay::legal(pay)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "pay::run.active",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.6.2",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.6.2-tollbooth-fund",
+    "observations": [
+      {
+        "key": "pay::legal(pay)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "pay::run.active",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.6.2",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.6.2-manegarm-fund",
+    "observations": [
+      {
+        "key": "pay-credits::legal(pay-credits)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "pay-credits::runner.credits",
+        "expected": 0,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.6.2",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.2.2-rsvp-access#a",
+    "observations": [
+      {
+        "key": "trash::legal(trash)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "trash::runner.credits",
+        "expected": 10,
+        "engine": 6
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.2.2",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.2.2-rsvp-access#b",
+    "observations": [
+      {
+        "key": "steal::legal(steal)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "steal::runner.score",
+        "expected": 0,
+        "engine": 2
+      },
+      {
+        "key": "steal::runner.credits",
+        "expected": 10,
+        "engine": 6
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.2.2",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.3b-rsvp-whitespace",
+    "observations": [
+      {
+        "key": "sub-1::runner.credits",
+        "expected": 2,
+        "engine": 5
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.10.3",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.4c-aircheck#a",
+    "observations": [
+      {
+        "key": "pay::counters(Aircheck,credit)",
+        "expected": 3,
+        "engine": 4
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.10.3c",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.4c-aircheck#b",
+    "observations": [
+      {
+        "key": "trash::legal(trash)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "trash::runner.credits",
+        "expected": 5,
+        "engine": 4
+      },
+      {
+        "key": "trash::counters(Aircheck,credit)",
+        "expected": 3,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.2.2",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.14.3-caprice-fund",
+    "observations": [
+      {
+        "key": "bid-1::legal(bid-1)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "bid-2::legal(bid-2)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.14.3",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.16.10b-gamenet-bellona",
+    "observations": [
+      {
+        "key": "steal::gained(corp,GameNET: Where Dreams are Real)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.16.10b",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.14.4b-gamenet-psi",
+    "observations": [
+      {
+        "key": "psi::gained(corp,GameNET: Where Dreams are Real)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.14.4",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.6.2-smc-fund",
+    "observations": [
+      {
+        "key": "install::legal(install)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "install::runner.credits",
+        "expected": 0,
+        "engine": 2
+      },
+      {
+        "key": "install::runner.badPublicityFund",
+        "expected": 0,
+        "engine": 2
+      },
+      {
+        "key": "install::zone(Gordian Blade)",
+        "expected": "rig",
+        "engine": "stack"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.6.2",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.4b-silencer-corroder",
+    "observations": [
+      {
+        "key": "pump::legal(pump)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.10.4",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.4b-silencer-mimic",
+    "observations": [
+      {
+        "key": "break::legal(break)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "break::counters(Silencer,credit)",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.10.3c",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.4b-lockpick#a",
+    "observations": [
+      {
+        "key": "pump::legal(pump)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.10.4",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.4b-lockpick#b",
+    "observations": [
+      {
+        "key": "break::legal(break)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "break::counters(Lockpick,credit)",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.10.3c",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.4b-dyson#a",
+    "observations": [
+      {
+        "key": "pump::legal(pump)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.10.4",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.4b-dyson#b",
+    "observations": [
+      {
+        "key": "break::legal(break)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "break::counters(Dyson Fractal Generator,credit)",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.10.3c",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.4b-flame-out",
+    "observations": [
+      {
+        "key": "break::legal(break)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "break::counters(Flame-out,credit)",
+        "expected": 8,
+        "engine": 9
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.10.3c",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.4b-cloak-smc#a",
+    "observations": [
+      {
+        "key": "use::legal(use)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "use::installed(Self-modifying Code)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.10.4",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.4b-cloak-smc#b",
+    "observations": [
+      {
+        "key": "use::runner.credits",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "use::counters(Cloak,credit)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.10.3c",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.4b-cloak-mu-safecracker",
+    "observations": [
+      {
+        "key": "pay::legal(pay)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "pay::counters(Cloak,credit)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.10.4",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.3b-ixodidae#a",
+    "observations": [
+      {
+        "key": "corp-pays::runner.credits",
+        "expected": 4,
+        "engine": 5
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.10.3",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.3b-ixodidae#b",
+    "observations": [
+      {
+        "key": "vamp::runner.credits",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.10.3a",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.16.2c-paperclip-x",
+    "observations": [
+      {
+        "key": "x-0::legal(x-0)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "x-5::legal(x-5)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.16.2c",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.5.4-remove-tag-valentina",
+    "observations": [
+      {
+        "key": "remove::runner.credits",
+        "expected": 2,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.5.4",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.5.4-remove-tag-thunder-art",
+    "observations": [
+      {
+        "key": "install::legal(install)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "install::runner.credits",
+        "expected": 0,
+        "engine": 2
+      },
+      {
+        "key": "install::zone(Daily Casts)",
+        "expected": "rig",
+        "engine": "grip"
+      },
+      {
+        "key": "install::counters(Daily Casts,credit)",
+        "expected": 8,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.5.4",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.2.8b-remove-tag-order",
+    "observations": [
+      {
+        "key": "remove::chooser(remove)",
+        "expected": "runner",
+        "engine": "corp"
+      },
+      {
+        "key": "runner-answers::zone(Daily Casts)",
+        "expected": "rig",
+        "engine": "grip"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.2.8b",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.15.2b-trash-action-jarogniew",
+    "observations": [
+      {
+        "key": "name-mercs::legal(name-mercs)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "name-mercs::corp.credits",
+        "expected": 3,
+        "engine": 5
+      },
+      {
+        "key": "name-mercs::corp.clicks",
+        "expected": 2,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.15.2b",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.2.8b-sebastiao-mr-stone",
+    "observations": [
+      {
+        "key": "install::legal(install)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "install::zone(Kati Jones)",
+        "expected": "rig",
+        "engine": "heap"
+      },
+      {
+        "key": "damage::runner.grip",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "damage::zone(Sure Gamble)",
+        "expected": "heap",
+        "engine": "grip"
+      },
+      {
+        "key": "damage::installed(Kati Jones)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.2.8b",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "8.1.4a-facedown-resource",
+    "observations": [
+      {
+        "key": "probe-facedown::legal(probe-facedown)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "probe-facedown::known(corp,facedown card is a resource)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "8.1.4a",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.5.2-paparazzi-harishchandra",
+    "observations": [
+      {
+        "key": "look::known(corp,runner grip)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.2.1",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.6.7-acme-zona-sul",
+    "observations": [
+      {
+        "key": "encounter::installed(Zona Sul Shipping)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "encounter::zone(Zona Sul Shipping)",
+        "expected": "heap",
+        "engine": "rig"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.6.7",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.6.7-tagged-resource-installed#a",
+    "observations": [
+      {
+        "key": "install::zone(Rachel Beckman)",
+        "expected": "heap",
+        "engine": "rig"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.6.7",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.6.7-tagged-resource-installed#b",
+    "observations": [
+      {
+        "key": "install::zone(Zona Sul Shipping)",
+        "expected": "heap",
+        "engine": "rig"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.6.7",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.6.7-tagged-resource-installed#c",
+    "observations": [
+      {
+        "key": "install::zone(Rachel Beckman)",
+        "expected": "heap",
+        "engine": "rig"
+      },
+      {
+        "key": "install::zone(Zona Sul Shipping)",
+        "expected": "heap",
+        "engine": "rig"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.6.7",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.6.3c-expose-ireress",
+    "observations": [
+      {
+        "key": "expose::corp.badPublicity",
+        "expected": 1,
+        "engine": 3
+      },
+      {
+        "key": "subs::runner.credits",
+        "expected": 4,
+        "engine": 2
+      },
+      {
+        "key": "second-run::runner.badPublicityFund",
+        "expected": 1,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.8.3d",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.9.4-corporate-scandal",
+    "observations": [
+      {
+        "key": "probe-journalism::legal(probe-journalism)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "probe-blackmail::legal(probe-blackmail)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.9.4",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.2.8b-editorial-flint",
+    "observations": [
+      {
+        "key": "accident::chooser(accident)",
+        "expected": "runner",
+        "engine": "corp"
+      },
+      {
+        "key": "editorial::accessed",
+        "expected": [],
+        "engine": [
+          "Public Trail"
+        ]
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.2.8b",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.9.5b-broadcast-square-profiteering#a",
+    "observations": [
+      {
+        "key": "resolve::corp.credits",
+        "expected": 23,
+        "engine": 8
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.8.4",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.16.1-cacophony-counters#a",
+    "observations": [
+      {
+        "key": "end-actions::legal(end-actions)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.16.1",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.16.1-cacophony-counters#b",
+    "observations": [
+      {
+        "key": "end-actions::legal(end-actions)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.16.1",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.9.5b-reality-plus-jesminder",
+    "observations": [
+      {
+        "key": "identity::legal(identity)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "identity::corp.credits",
+        "expected": 7,
+        "engine": 5
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.9.5b",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.16.1-reality-plus-arruaceiras",
+    "observations": [
+      {
+        "key": "identity::legal(identity)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "identity::corp.credits",
+        "expected": 7,
+        "engine": 5
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.16.1",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.9.4-decoy-other-tags#a",
+    "observations": [
+      {
+        "key": "decoy::legal(decoy)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "decoy::runner.tags",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "decoy::zone(Decoy)",
+        "expected": "heap",
+        "engine": "rig"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.9.4",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.9.4-decoy-other-tags#b",
+    "observations": [
+      {
+        "key": "decoy::legal(decoy)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "decoy::runner.tags",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.9.4",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.9.4-decoy-other-tags#c",
+    "observations": [
+      {
+        "key": "decoy::legal(decoy)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "decoy::runner.tags",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "continue::accessed",
+        "expected": [
+          "PAD Campaign",
+          "Overseer Matrix"
+        ],
+        "engine": [
+          "PAD Campaign"
+        ]
+      },
+      {
+        "key": "continue::run.outcome",
+        "expected": "successful",
+        "engine": "in-progress"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.9.4",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.3.2b-first-time-before-installed#a",
+    "observations": [
+      {
+        "key": "run-2::legal(run-2)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.3.2b",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.3.2b-first-time-before-installed#b",
+    "observations": [
+      {
+        "key": "trash-2::counters(Cacophony,power)",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.3.2b",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.7.1-kate-cerebral-static",
+    "observations": [
+      {
+        "key": "install::runner.link",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "2.9.1",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.1.9a-malia-maxwell-james",
+    "observations": [
+      {
+        "key": "rez::runner.link",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.7.1",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.5.2-paparazzi-counts#a",
+    "observations": [
+      {
+        "key": "score::counters(Market Research,agenda)",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "score::corp.score",
+        "expected": 3,
+        "engine": 2
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.2.1",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.5.2-paparazzi-counts#b",
+    "observations": [
+      {
+        "key": "access::zone(Quantum Predictive Model)",
+        "expected": "corp-score",
+        "engine": "runner-score"
+      },
+      {
+        "key": "access::corp.score",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "access::runner.score",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.2.1",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.5.2-paparazzi-counts#c",
+    "observations": [
+      {
+        "key": "turn-begins::corp.credits",
+        "expected": 7,
+        "engine": 6
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.2.1",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.5.2-paparazzi-counts#d",
+    "observations": [
+      {
+        "key": "trace::legal(trace)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "damage::runner.grip",
+        "expected": 2,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.2.1",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.5.2-paparazzi-counts#e",
+    "observations": [
+      {
+        "key": "play::counters(Hostile Takeover,advancement)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.2.1",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.12.2c-luana-trashed#a",
+    "observations": [
+      {
+        "key": "trash::corp.credits",
+        "expected": 8,
+        "engine": 5
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.13.3",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.12.2c-luana-trashed#b",
+    "observations": [
+      {
+        "key": "trace::legal(trace)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "resolve::corp.badPublicity",
+        "expected": 0,
+        "engine": 2
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.9.4",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.9.4-tallie-perrault",
+    "observations": [
+      {
+        "key": "decoy::legal(decoy)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "decoy::runner.tags",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "decoy::corp.credits",
+        "expected": 8,
+        "engine": 5
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.9.4",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.9.4-acme-resistor",
+    "observations": [
+      {
+        "key": "encounter::strength(Resistor)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.9.4",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.12.2c-net-analytics-cards#a",
+    "observations": [
+      {
+        "key": "draw::legal(draw)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "draw::corp.hq",
+        "expected": 4,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.12.2b",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.12.2c-net-analytics-cards#b",
+    "observations": [
+      {
+        "key": "draw::legal(draw)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "draw::corp.hq",
+        "expected": 4,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.12.2b",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "3.9.3c-forger-memory",
+    "observations": [
+      {
+        "key": "resolve::runner.tags",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "3.9.3c",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.7.1-cerebral-static-globalsec#a",
+    "observations": [
+      {
+        "key": "first::runner.link",
+        "expected": 2,
+        "engine": 1
+      },
+      {
+        "key": "second::runner.link",
+        "expected": 3,
+        "engine": 2
+      },
+      {
+        "key": "hunter::runner.tags",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.7.1",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.7.1-cerebral-static-globalsec#b",
+    "observations": [
+      {
+        "key": "install::legal(install)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "install::zone(Globalsec Security Clearance)",
+        "expected": "rig",
+        "engine": "grip"
+      },
+      {
+        "key": "install::runner.credits",
+        "expected": 8,
+        "engine": 10
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.7.1",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.6.5d-lovegood-globalsec",
+    "observations": [
+      {
+        "key": "lovegood::runner.link",
+        "expected": 1,
+        "engine": 2
+      },
+      {
+        "key": "contact::runner.credits",
+        "expected": 1,
+        "engine": 2
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.6.5d",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.6.10-lovegood-underworld",
+    "observations": [
+      {
+        "key": "done::runner.credits",
+        "expected": 1,
+        "engine": 2
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.6.10",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.6.10-lovegood-daily-casts",
+    "observations": [
+      {
+        "key": "done::runner.credits",
+        "expected": 20,
+        "engine": 22
+      },
+      {
+        "key": "done::counters(Daily Casts,credit)",
+        "expected": 2,
+        "engine": 0
+      },
+      {
+        "key": "done::installed(Daily Casts)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "done::zone(Daily Casts)",
+        "expected": "rig",
+        "engine": "heap"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.6.10",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "8.1.4a-apocalypse-globalsec",
+    "observations": [
+      {
+        "key": "play::runner.link",
+        "expected": 1,
+        "engine": 2
+      }
+    ],
+    "verdict": "pending",
+    "rule": "8.1.4a",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "8.1.4e-assimilator-dyson",
+    "observations": [
+      {
+        "key": "assimilate::runner.link",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "8.1.4a",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.5a-net-police-refill",
+    "observations": [
+      {
+        "key": "turn-begins::counters(Net Police,credit)",
+        "expected": 3,
+        "engine": 2
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.10.5a",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "7.1.7-esa-mid-access",
+    "observations": [
+      {
+        "key": "sabotage::accessing",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "after::run.active",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "after::run.outcome",
+        "expected": "successful",
+        "engine": "in-progress"
+      },
+      {
+        "key": "after::legal(after)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "7.1.7",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "7.4.7a-esa-mid-access-makers-eye",
+    "observations": [
+      {
+        "key": "after::accessed",
+        "expected": [
+          "Hostile Takeover",
+          "Ice Wall",
+          "Hedge Fund"
+        ],
+        "engine": [
+          "Hostile Takeover"
+        ]
+      },
+      {
+        "key": "after::run.outcome",
+        "expected": "successful",
+        "engine": "in-progress"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "7.4.7a",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.2.8b-marrow-regenesis",
+    "observations": [
+      {
+        "key": "sabotage::chooser(sabotage)",
+        "expected": "corp",
+        "engine": "nobody"
+      },
+      {
+        "key": "sabotage::corp.archives",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.2.8b",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.6.10-marrow-kimberlite#a",
+    "observations": [
+      {
+        "key": "sabotage::corp.archives",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.2.8b",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.13.1-big-deal-dividends#a",
+    "observations": [
+      {
+        "key": "play::counters(Project Ingatan,agenda)",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "discard-end::legal(discard-end)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.13.1",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.13.1-big-deal-dividends#b",
+    "observations": [
+      {
+        "key": "play::counters(Embedded Reporting,agenda)",
+        "expected": 2,
+        "engine": 0
+      },
+      {
+        "key": "discard-end::legal(discard-end)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "discard-end::counters(Embedded Reporting,agenda)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.13.1",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.10.2-flux-curupira#a",
+    "observations": [
+      {
+        "key": "probe-charge-curupira::legal(probe-charge-curupira)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.5.7a",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.6.10-above-the-law-daeg#a",
+    "observations": [
+      {
+        "key": "score::chooser(score)",
+        "expected": "corp",
+        "engine": "runner"
+      },
+      {
+        "key": "trash-daeg::zone(Daeg, First Net-Cat)",
+        "expected": "heap",
+        "engine": "rig"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.2.8b",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.6.10-above-the-law-daeg#b",
+    "observations": [
+      {
+        "key": "score::chooser(score)",
+        "expected": "corp",
+        "engine": "runner"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.2.8b",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.17.3f-kasi-charge#a",
+    "observations": [
+      {
+        "key": "charge::zone(Kasi String)",
+        "expected": "runner-score",
+        "engine": "rig"
+      },
+      {
+        "key": "charge::runner.score",
+        "expected": 7,
+        "engine": 6
+      },
+      {
+        "key": "charge::game.winner",
+        "expected": "runner",
+        "engine": null
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.10.1",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.17.3f-kasi-charge#b",
+    "observations": [
+      {
+        "key": "charge::zone(Kasi String)",
+        "expected": "runner-score",
+        "engine": "rig"
+      },
+      {
+        "key": "charge::runner.score",
+        "expected": 6,
+        "engine": 5
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.10.1",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.17.3f-kasi-run",
+    "observations": [
+      {
+        "key": "run::runner.score",
+        "expected": 6,
+        "engine": 5
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.17.3f",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.1.9a-magnet-flux",
+    "observations": [
+      {
+        "key": "probe-charge::legal(probe-charge)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "probe-charge::counters(Earthrise Hotel,power)",
+        "expected": 3,
+        "engine": 4
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.1.9a",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.2.8f-tollbooth-backstitching#a",
+    "observations": [
+      {
+        "key": "encounter::chooser(encounter)",
+        "expected": "runner",
+        "engine": "nobody"
+      },
+      {
+        "key": "bypass::legal(bypass)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "bypass::zone(Backstitching)",
+        "expected": "heap",
+        "engine": "rig"
+      },
+      {
+        "key": "bypass::run.active",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "finish::run.outcome",
+        "expected": "successful",
+        "engine": "unsuccessful"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.2.8b",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.2.8f-tollbooth-backstitching#b",
+    "observations": [
+      {
+        "key": "encounter::chooser(encounter)",
+        "expected": "runner",
+        "engine": "nobody"
+      },
+      {
+        "key": "probe-pay-first::legal(probe-pay-first)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "bypass::runner.credits",
+        "expected": 5,
+        "engine": 2
+      },
+      {
+        "key": "finish::runner.credits",
+        "expected": 5,
+        "engine": 2
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.2.8b",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.2.8e-backstitching-window",
+    "observations": [
+      {
+        "key": "encounter::chooser(encounter)",
+        "expected": "runner",
+        "engine": "nobody"
+      },
+      {
+        "key": "probe-break-first::legal(probe-break-first)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "probe-late::legal(probe-late)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.9.3a",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.11.5-jak-virtuoso#a",
+    "observations": [
+      {
+        "key": "jak::accessed",
+        "expected": [
+          "Ice Wall",
+          "Hedge Fund"
+        ],
+        "engine": []
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.2.8d",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.11.5-jak-virtuoso#b",
+    "observations": [
+      {
+        "key": "jak::accessed",
+        "expected": [
+          "Ice Wall"
+        ],
+        "engine": []
+      },
+      {
+        "key": "virtuoso::accessed",
+        "expected": [
+          "Ice Wall"
+        ],
+        "engine": []
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.2.8d",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "6.1.3c-konjin-tunnel-vision#a",
+    "observations": [
+      {
+        "key": "probe-break::legal(probe-break)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.1.3c",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "6.1.3c-konjin-tunnel-vision#b",
+    "observations": [
+      {
+        "key": "break::legal(break)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "break::runner.credits",
+        "expected": 38,
+        "engine": 40
+      },
+      {
+        "key": "finish::runner.clicks",
+        "expected": 3,
+        "engine": 2
+      },
+      {
+        "key": "finish::run.outcome",
+        "expected": "successful",
+        "engine": "unsuccessful"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.1.3c",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.8.3-trace-spend-no-link#a",
+    "observations": [
+      {
+        "key": "trash::chooser(trash)",
+        "expected": "corp",
+        "engine": "runner"
+      },
+      {
+        "key": "corp-spend::legal(corp-spend)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "corp-spend::corp.credits",
+        "expected": 39,
+        "engine": 40
+      },
+      {
+        "key": "runner-spend::legal(runner-spend)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "runner-spend::runner.credits",
+        "expected": 31,
+        "engine": 36
+      },
+      {
+        "key": "runner-spend::installed(Cyberfeeder)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "runner-spend::installed(Daily Casts)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.8.2",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
+  },
+  {
+    "batch": "area-15",
+    "case": "10.8.3-trace-spend-no-link#b",
+    "observations": [
+      {
+        "key": "encounter::chooser(encounter)",
+        "expected": "corp",
+        "engine": "nobody"
+      },
+      {
+        "key": "runner-spend::legal(runner-spend)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "runner-spend::runner.credits",
+        "expected": 38,
+        "engine": 40
+      },
+      {
+        "key": "runner-spend::installed(Cyberfeeder)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "10.8.2",
+    "area": "area 15",
+    "note": "The blind reading and the engine differ; cr-checker has not judged it yet."
   }
 ]
