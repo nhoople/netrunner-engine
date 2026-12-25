@@ -418,6 +418,30 @@ describe("a tag given by any card may be prevented with Decoy (CR 10.5.1, 9.9.5)
   });
 });
 
+describe("after Overseer Matrix's offer, the breach goes on (CR 7.1.7, 7.3.4)", () => {
+  // The fix is a slice of its own. Until then the game stops here: after
+  // either answer neither player has a legal action.
+  it.skip.each([
+    ["Pay 1", 1],
+    ["Decline", 0],
+  ] as const)(
+    "the Corp answers '%s' when PAD Campaign is trashed from its server: the Runner next accesses Overseer Matrix and has %i tags (filed, area 10, CR 7.1.7, 7.3.4): the game is stuck",
+    (answer, tags) => {
+      let s = game({ hq: ["overseer-matrix", "pad-campaign"] });
+      s = corpInstall(s, "pad-campaign-1", "new");
+      s = corpInstall(s, "overseer-matrix-1", {
+        root: serverOf(s, "pad-campaign-1"),
+      });
+      s = endTurn(rez(s, "overseer-matrix-1"));
+      s = takeOffer(accessAndTrash(s, "pad-campaign-1"), answer);
+      expect(legalActions(s)).not.toEqual([]);
+      s = playOn(s, (x) => x.run?.accessingCardId === "overseer-matrix-1");
+      expect(s.run?.accessingCardId).toBe("overseer-matrix-1");
+      expect(s.runner.tags).toBe(tags);
+    },
+  );
+});
+
 describe("'the first time each turn' counts what happened before the card arrived (CR 9.3.2b, 9.6.5b, 9.6.5c)", () => {
   it("Nga installed after a successful run: the next successful run this turn is not the first, so no sabotage is offered (CR 9.6.5c)", () => {
     let s = runOut(endTurn(game({ grip: ["nga"] })), "archives");
