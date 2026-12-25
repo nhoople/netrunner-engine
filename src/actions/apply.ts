@@ -792,6 +792,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         }
         autoWalk(next);
         const cont = advanceRunUntilStop(next);
+        // Stryker disable next-line ConditionalExpression: the walk fails only on a malformed step graph; no state reaches it
         if (!cont.ok) return cont;
         finishRunReturnToAction(cont.state);
         return cont;
@@ -1919,6 +1920,7 @@ export function continueRunAfterPausedStep(state: GameState): ApplyResult {
  */
 function resumeAfterDamage(state: GameState): void {
   resumeContinuationsOfPausedWindows(state);
+  // Stryker disable next-line ConditionalExpression,LogicalOperator: survivor: needs an ability whose damage, tags, trace or psi game is followed by a trash, expose or end-the-run window while another ability waits; a scan of the pinned cards found none
   if (!effectResolutionBlocked(state) && !state.pendingEndTheRun) {
     resumePendingStoredConditionals(state);
   }

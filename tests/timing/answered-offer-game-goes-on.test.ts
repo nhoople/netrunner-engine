@@ -687,3 +687,58 @@ describe("an offer answered during the Runner's action: the action finishes and 
     expectTurnEnds(s, "runner");
   });
 });
+
+describe("an answer during a run: what it opened is settled first, and the run goes on once (CR 9.2.9, 6.9.3c, 7.3.4)", () => {
+  it("Ichi 1.0's first subroutine trashes Corroder: Sacrificial Construct's interrupt window opens, and the second subroutine asks only after it is passed (CR 9.2.9, 6.9.3c)", () => {
+    let s = game({
+      hq: ["ichi-1-0"],
+      grip: ["corroder", "mimic", "marjanah", "sacrificial-construct"],
+    });
+    s.corp.credits = 20;
+    s.runner.credits = 20;
+    s = endTurn(corpInstall(s, "ichi-1-0-1", { ice: "rd" }));
+    const rig = ["corroder-1", "mimic-1", "marjanah-1"];
+    for (const id of [...rig, "sacrificial-construct-1"]) {
+      s = runnerInstall(toRunnerAction(s), id);
+    }
+    s = act(toRunnerAction(s), { type: "basic_run", serverId: "rd" });
+    s = walk(s, (x) => x.pendingTrashProgram != null, { rez: ["ichi-1-0-1"] });
+
+    s = act(s, { type: "choose_trash_program", cardId: "corroder-1" });
+    expect(moves(s)).toEqual(
+      expect.arrayContaining(["accept_installed_trash", "use_paid_ability"]),
+    );
+    expect(s.runner.discardPile).toEqual([]);
+    expect(s.pendingTrashProgram, "the next subroutine waits").toBeNull();
+
+    s = takeListed(s, { type: "accept_installed_trash" }).state;
+    expect(s.runner.discardPile).toEqual(["corroder-1"]);
+    expect(moves(s), "the second subroutine asks").toEqual([
+      "choose_trash_program",
+    ]);
+  });
+
+  it("Akiko Nisei's bids match and the first card accessed is Snare!: after the Corp's answer the Runner accesses 1 more card, and the breach does not begin again (CR 7.3.4, 10.14.5)", () => {
+    let s = game({
+      runnerIdentity: "akiko-nisei-head-case",
+      rd: ["ice-wall", "snare", "snare", ...Array<string>(4).fill("ice-wall")],
+      grip: Array<string>(5).fill("sure-gamble"),
+    });
+    s.corp.credits = 20;
+    s = act(toRunnerAction(endTurn(s)), { type: "basic_run", serverId: "rd" });
+    s = walk(s, (x) => x.psi != null);
+    s = act(s, { type: "psi_runner_bid", amount: 0 });
+    s = act(s, { type: "psi_corp_bid", amount: 0 });
+
+    for (const id of ["snare-1", "snare-2"]) {
+      s = takeListed(s, { type: "access_card", cardId: id }).state;
+      s = answer(s, "Pay 4¢: tag + 3 net");
+      expect(moves(s), "the access of Snare! goes on").toContain(
+        "finish_access",
+      );
+      s = takeListed(s, { type: "trash_accessed", cardId: id }).state;
+    }
+    expect(s.run, "2 cards were accessed, so the run ends").toBeNull();
+    expectWindowAfterAction(s, "runner");
+  });
+});

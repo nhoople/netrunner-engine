@@ -65,6 +65,15 @@ describe("noLegalMoveAfterAnswer", () => {
     });
   });
 
+  it("names everything the game waited for: a sabotage waits on the Corp's choice of cards too (CR 9.2.2, 10.12.2)", () => {
+    const asks = padTapAsks();
+    const sabotage = { amount: 1, sourceId: "pad-tap-1" };
+    const before = { ...asks, pendingSabotage: sabotage };
+    expect(noLegalMoveAfterAnswer(before, stuck(asks))?.message).toBe(
+      "no player has a legal move at corp.takeAction once the pendingChoice, pendingSabotage was answered",
+    );
+  });
+
   it("reports nothing when the answer lets the game go on", () => {
     const asks = padTapAsks();
     const answered = act(asks, optionFor(asks, "Decline"));
