@@ -6,6 +6,7 @@
  * text, not against jnet. The class of each scenario is recorded in
  * tests/jnet/manifest.json.
  */
+import { act } from "../helpers/game.js";
 import { accessFromHq } from "../helpers/setup.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -404,17 +405,12 @@ describe("hidden information after a breach (CR 1.21.1, 10.12.2a)", () => {
   });
 
   // jnet: game.core.scenarios-test/esa-v-thule-hidden-info-known
-  // Engine bug, filed under area 15 (10.12 sabotage): the Corp must pick
-  // the cards from HQ one by one and cannot choose to trash fewer from HQ
-  // and the rest from the top of R&D.
-  it.skip("the Corp may sabotage from the top of R&D instead of HQ, and Vanilla, which the Runner accessed, still goes to Archives facedown (CR 10.12.2, 10.12.2a; filed, area 15)", () => {
+  it("the Corp may sabotage from the top of R&D instead of HQ, and Vanilla, which the Runner accessed, still goes to Archives facedown (CR 10.12.2, 10.12.2a)", () => {
     const b = esaIntoSabotage();
     let { s } = b;
     const { vanilla, iw } = b;
-    s = choose(
-      s,
-      optionLabels(s).find((l) => /Done|R&D|none/i.test(l))!,
-    );
+    // None from HQ: both come from the top of R&D.
+    s = act(s, { type: "resolve_sabotage", hqCardIds: [] });
     s = settle(s);
     expect(s.cards[vanilla]!.zone).toBe("corp:archives");
     expect(s.cards[iw]!.zone).toBe("corp:archives");
