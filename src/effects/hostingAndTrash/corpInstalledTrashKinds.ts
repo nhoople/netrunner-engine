@@ -1414,9 +1414,9 @@ export function applyCorpInstalledTrashKinds(
           trashedCost: action.trashedCost,
         }) ?? { ok: true }
       );
-      // Stryker restore LogicalOperator,ObjectLiteral,BooleanLiteral
     }
 
+    // Stryker restore LogicalOperator,ObjectLiteral,BooleanLiteral
     case "trash_bacterial_one": {
       const looked =
         (source as { dtwnBacterialLooked?: string[] }).dtwnBacterialLooked ??
@@ -1434,9 +1434,9 @@ export function applyCorpInstalledTrashKinds(
           kind: "dtwn_bacterial_partition",
         }) ?? { ok: true }
       );
-      // Stryker restore LogicalOperator,ObjectLiteral,BooleanLiteral
     }
 
+    // Stryker restore LogicalOperator,ObjectLiteral,BooleanLiteral
     case "trash_rezzed_paying_trash_cost": {
       const targets: string[] = [];
       for (const server of Object.values(state.servers)) {

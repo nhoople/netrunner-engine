@@ -259,13 +259,15 @@ export const ownsMutant = (units, file, line) =>
   touchesOwn(units, file, line, line);
 
 /**
- * The lines of a file's `// Stryker disable` and `// Stryker restore`
- * comments that hold from there on (not `next-line`), each with the code
+ * The lines of the `// Stryker disable` and `// Stryker restore` comments in
+ * a file's text that hold from there on (not `next-line`), each with the code
  * after it. Stryker reads such a comment only when that code is in the lines
  * it is given, so a shard without it would test mutants that are turned off.
+ * It also reads one only when that code is a statement, a `case` or the like
+ * of its own (tests/repo/stryker-comments.test.ts).
  */
-function switchLines(file) {
-  const lines = readFileSync(file, "utf8").split("\n");
+export function switchLines(text) {
+  const lines = text.split("\n");
   return lines.flatMap((line, i) => {
     if (!/^\s*\/\/ ?Stryker (disable|restore) (?!next-line)/.test(line))
       return [];
@@ -295,7 +297,7 @@ export async function partRanges(unit) {
       .map(({ span }) => span[1]);
     return ends.length > 0 ? [[from, Math.max(...ends)]] : [];
   });
-  return [...pieces, ...switchLines(file)].map(
+  return [...pieces, ...switchLines(readFileSync(file, "utf8"))].map(
     ([from, to]) => `${file}:${from}-${to}`,
   );
 }

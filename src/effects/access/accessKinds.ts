@@ -792,8 +792,8 @@ export function applyAccessKinds(
           ok: true,
         }
       );
-      // Stryker restore LogicalOperator,ObjectLiteral,BooleanLiteral
     }
+    // Stryker restore LogicalOperator,ObjectLiteral,BooleanLiteral
     case "breach_instead_keyhole": {
       if (state.run) state.run.skipBreach = true;
       // Deck top is index 0 (commitDraw shifts).
@@ -822,8 +822,8 @@ export function applyAccessKinds(
             cardId: looked[0]!,
           }) ?? { ok: true }
         );
-        // Stryker restore LogicalOperator,ObjectLiteral,BooleanLiteral
       }
+      // Stryker restore LogicalOperator,ObjectLiteral,BooleanLiteral
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
