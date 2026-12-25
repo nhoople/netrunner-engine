@@ -53,7 +53,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.18 | Advancing Cards | area 12 |  | 29 | 113 | 41 |
 | 1.19 | Trashing | area 1 |  | 134 | 103 | 58 |
 | 1.20 | Memory | area 6 |  | 1 | 43 | 12 |
-| 1.21 | Card Visibility | area 4 |  | 196 | 705 | 200 |
+| 1.21 | Card Visibility | area 4 |  | 196 | 706 | 200 |
 | 2.1 | Name | reference |  | 1 | 2 | 1 |
 | 2.2 | Unique Symbol | reference |  | 0 | 0 | 0 |
 | 2.3 | Play Cost, Install Cost, or Rez Cost | reference |  | 0 | 12 | 5 |
@@ -89,7 +89,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 4.5 | Score Area | area 11 |  | 0 | 3 | 2 |
 | 4.6 | Play Area | area 5 | 4.6.2 → area 4; 4.6.3 → area 4; 4.6.4e → area 11; 4.6.5d → area 11; 4.6.8e → area 14; 4.6.9 → area 2 | 90 | 236 | 99 |
 | 4.7 | Bank | reference |  | 0 | 0 | 0 |
-| 4.8 | Set Aside | area 13 | 4.8.5 → area 2; 4.8.6 → area 4; 4.8.7 → area 4 | 29 | 23 | 16 |
+| 4.8 | Set Aside | area 13 | 4.8.5 → area 2; 4.8.6 → area 4; 4.8.7 → area 4 | 29 | 24 | 17 |
 | 4.9 | Remove from the Game | area 2 |  | 17 | 57 | 21 |
 | 5.1 | General | area 11 |  | 18 | 9 | 5 |
 | 5.2 | Actions | area 11 |  | 222 | 126 | 43 |
@@ -107,9 +107,9 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.7 | Success | area 14 |  | 72 | 149 | 50 |
 | 6.8 | Run Ends Phase | area 14 |  | 58 | 88 | 29 |
 | 6.9 | Steps of a Run | area 14 |  | 155 | 759 | 187 |
-| 7.1 | Accessing Cards | area 8 |  | 169 | 405 | 108 |
+| 7.1 | Accessing Cards | area 8 |  | 169 | 407 | 109 |
 | 7.2 | Steps of Accessing a Card | area 8 |  | 21 | 86 | 44 |
-| 7.3 | Breaching Servers | area 8 |  | 148 | 419 | 96 |
+| 7.3 | Breaching Servers | area 8 |  | 148 | 421 | 97 |
 | 7.4 | Determining Candidates | area 8 |  | 105 | 469 | 63 |
 | 7.5 | Steps of Breaching a Server | area 8 |  | 2 | 32 | 9 |
 | 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 277 | 661 | 149 |
@@ -133,8 +133,8 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 128 | 43 |
 | 9.12 | Other Rules and Terminology | standardization |  | 188 | 668 | 143 |
 | 10.1 | General | reference |  | 25 | 68 | 32 |
-| 10.2 | Information | area 4 |  | 446 | 1773 | 309 |
-| 10.3 | Checkpoints | fidelity |  | 269 | 378 | 97 |
+| 10.2 | Information | area 4 |  | 446 | 1776 | 309 |
+| 10.3 | Checkpoints | fidelity |  | 269 | 379 | 98 |
 | 10.4 | Damage | area 9 |  | 49 | 146 | 55 |
 | 10.5 | Tags | area 15 |  | 20 | 38 | 10 |
 | 10.6 | Bad Publicity | area 15 |  | 7 | 50 | 17 |
