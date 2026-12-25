@@ -24,6 +24,10 @@
     {
       "tag": "cut C",
       "name": "Paired cut C, and its cleanup"
+    },
+    {
+      "tag": "round 2",
+      "name": "Round 2: what round 1 filed"
     }
   ],
   "total": {
