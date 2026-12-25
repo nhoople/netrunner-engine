@@ -152,16 +152,13 @@ const counters = (s: GameState) =>
 /**
  * From the point where a player is charging a card (their offer accepted):
  * which cards could be chosen, and the state once `wanted` is charged. With
- * one valid target no question need open: the card charged is the choice. The
- * log names it, since another card's ability may place counters just after.
+ * one valid target no question need open: the card charged is the choice, the
+ * one with more counters than in `without`, the state with no charge.
  */
-function chargeOne(before: GameState, s: GameState, wanted: string) {
+function chargeOne(without: GameState, s: GameState, wanted: string) {
   if (!s.pendingChoice) {
-    const lines = s.log.slice(before.log.length).join("\n");
     const charged = Object.keys(s.cards).filter(
-      (id) =>
-        power(s, id) > power(before, id) &&
-        lines.includes(`Charge ${s.cards[id]!.title} `),
+      (id) => power(s, id) > power(without, id),
     );
     return { choices: charged, s };
   }
@@ -175,7 +172,7 @@ function chargeOne(before: GameState, s: GameState, wanted: string) {
 
 /** Accept the open "you may charge" and charge `wanted`. */
 const acceptCharge = (s: GameState, wanted: string) =>
-  chargeOne(s, takeOffer(s), wanted);
+  chargeOne(declineOffer(s), takeOffer(s), wanted);
 
 /** Trash Stoneship Chart Room to charge `wanted`, right now. */
 const stoneshipCharge = (s: GameState, wanted: string) =>

@@ -403,13 +403,10 @@ function mayCharge(s: GameState, sourceId: string, cardId: string): boolean {
   const yes = accept(s);
   if (!yes || s.pendingChoice!.options.length > 2) return false;
   const next = step(s, yes);
-  // One card to charge: the engine may charge it without asking which. The
-  // log tells that card from one given a counter by its own ability.
+  // One card to charge: the engine may charge it without asking which. It then
+  // has more counters than if the offer had been declined.
   if (!asksFrom(next, sourceId)) {
-    const title = s.cards[cardId]!.title;
-    return next.log
-      .slice(s.log.length)
-      .some((line) => JSON.stringify(line).includes(`Charge ${title} `));
+    return power(next, cardId) > power(declineOffer(s), cardId);
   }
   return legalOption(next, cardId);
 }
