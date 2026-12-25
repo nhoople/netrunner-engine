@@ -97,7 +97,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 5.4 | Action Phase | area 11 |  | 16 | 18 | 6 |
 | 5.5 | Discard Phase | area 11 |  | 24 | 125 | 60 |
 | 5.6 | Steps of the Corp's Turn | area 11 |  | 9 | 181 | 79 |
-| 5.7 | Steps of the Runner's Turn | area 11 |  | 4 | 79 | 34 |
+| 5.7 | Steps of the Runner's Turn | area 11 |  | 5 | 81 | 34 |
 | 6.1 | General | area 14 |  | 83 | 240 | 68 |
 | 6.2 | Position | area 2 |  | 158 | 292 | 56 |
 | 6.3 | Initiation | area 14 |  | 20 | 43 | 17 |
@@ -117,11 +117,11 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.3 | Arranging and Rearranging Cards | area 2 |  | 30 | 97 | 20 |
 | 8.4 | Drawing Cards | area 13 |  | 51 | 47 | 20 |
 | 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 483 | 1688 | 255 |
-| 8.6 | Playing Events and Operations | area 11 |  | 105 | 168 | 47 |
+| 8.6 | Playing Events and Operations | area 11 |  | 105 | 169 | 47 |
 | 8.7 | Searching for Cards | area 13 |  | 246 | 564 | 80 |
 | 8.8 | Swapping Cards | area 3 |  | 103 | 247 | 47 |
 | 9.1 | General | fidelity |  | 159 | 473 | 107 |
-| 9.2 | Timing and Priority | fidelity |  | 207 | 592 | 162 |
+| 9.2 | Timing and Priority | fidelity |  | 208 | 594 | 162 |
 | 9.3 | Interpreting Card Text | fidelity |  | 93 | 235 | 84 |
 | 9.4 | Static Abilities | standardization |  | 8 | 70 | 15 |
 | 9.5 | Paid Abilities | area 11 |  | 136 | 101 | 42 |
@@ -145,7 +145,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 10.11 | Mark | area 15 |  | 11 | 25 | 7 |
 | 10.12 | Sabotage | area 15 |  | 30 | 91 | 17 |
 | 10.13 | Dividends | area 15 |  | 11 | 21 | 7 |
-| 10.14 | Bidding | area 11 |  | 15 | 54 | 16 |
+| 10.14 | Bidding | area 11 |  | 15 | 57 | 17 |
 | 11.1 | Overview | reference |  | 0 | 0 | 0 |
 | 11.2 | Timing Structure of The Corp's Turn | reference |  | 1 | 3 | 3 |
 | 11.3 | Timing Structure of The Runner's Turn | reference |  | 1 | 0 | 0 |
