@@ -17,7 +17,8 @@
  * module loads), even one that tests also cover on their own. ignoreStatic
  * gives such a mutant its covering tests only, as the nightly run does, and
  * leaves the rest Ignored; pr-run.mjs then runs again with MUTATION_STATIC=1,
- * which tests those, and only those, against every test.
+ * which tests those, and only those, against every test, the files likeliest
+ * to catch one first (AT_LOAD_FIRST).
  *
  * Any mutant that survives, times out by the clock (stryker/caught.mjs), or
  * that no test runs, fails the run. A mutant that cannot change behaviour (an
@@ -29,6 +30,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { strykerConfig } from "./base.mjs";
 import { TIMEOUT_FACTOR } from "./caught.mjs";
+import { AT_LOAD_FIRST } from "./likely-tests.mjs";
 
 const scopePath =
   process.env.MUTATION_SCOPE_FILE ?? "reports/mutation/pr-scope.json";
@@ -44,7 +46,10 @@ const parts = process.env.MUTATION_PARTS !== undefined;
 
 const everyStatic = process.env.MUTATION_STATIC === "1";
 
-const config = strykerConfig("pr", scope.mutate, scope.changedTests);
+const config = strykerConfig("pr", scope.mutate, [
+  ...(scope.changedTests ?? []),
+  ...(everyStatic ? AT_LOAD_FIRST : []),
+]);
 
 export default {
   ...config,

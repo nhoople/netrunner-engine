@@ -2,7 +2,7 @@
  * One list of every mutant a pull request's mutation run left open, all its
  * shards merged (TL-ci-rounds), so one round of tests can answer them all:
  *
- *   npx tsx scripts/mutation-pr-list.ts <folder> [--shards 4] [--commit SHA] [--run URL]
+ *   npx tsx scripts/mutation-pr-list.ts <folder> [--shards 8] [--commit SHA] [--run URL]
  *
  * `<folder>` holds the shards' `mutation-report-<N>/` artifacts as CI's
  * `mutation-list` job downloads them: each has the shard's Stryker report
@@ -20,7 +20,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { untriedStatic } from "../stryker/pr-plan.mjs";
+import { MAX_PR_SHARDS, untriedStatic } from "../stryker/pr-plan.mjs";
 import { fileScores, survivorList } from "./mutation-baseline.js";
 
 /** The first line of the pull request comment, which the job finds it by. */
@@ -58,7 +58,7 @@ function outcome(result: ShardResult | null, hasReport: boolean): string {
 
 export function prList({
   dir,
-  shards = 4,
+  shards = MAX_PR_SHARDS,
   commit,
   run,
 }: {
@@ -136,14 +136,14 @@ if (resolve(process.argv[1] ?? "") === resolve(import.meta.filename)) {
   const dir = args[0];
   if (!dir || dir.startsWith("--")) {
     console.error(
-      "usage: npx tsx scripts/mutation-pr-list.ts <folder> [--shards 4] [--commit SHA] [--run URL]",
+      "usage: npx tsx scripts/mutation-pr-list.ts <folder> [--shards 8] [--commit SHA] [--run URL]",
     );
     process.exit(1);
   }
   process.stdout.write(
     prList({
       dir,
-      shards: Number(arg("shards") ?? 4),
+      shards: Number(arg("shards") ?? MAX_PR_SHARDS),
       commit: arg("commit"),
       run: arg("run"),
     }),

@@ -18,6 +18,7 @@ import {
   partRange,
   prParts,
   prShard,
+  prShards,
 } from "../../stryker/pr-plan.mjs";
 
 const COUNT = 4;
@@ -189,6 +190,20 @@ describe("splitting a large file across the shards", () => {
     );
     // Without their price, one shard had 49 of 78 and ran out of time.
     expect(Math.max(...each)).toBeLessThan(atLoad.length / 2);
+  });
+
+  it("gives a scope more shards when its mutants would take one past 45 minutes, up to the runners there are", async () => {
+    const many = Array.from({ length: 10 }, (_, i) => `src/none-${i}.ts`);
+    const shards = (minutes: number, most?: number) =>
+      prShards(many, most, () => minutes / many.length);
+    expect(await shards(0)).toBe(4);
+    expect(await shards(180)).toBe(4);
+    expect(await shards(181)).toBe(5);
+    expect(await shards(1000)).toBe(8);
+    expect(await shards(1000, 1)).toBe(1);
+    // By the cost table, and its code that runs at load: CI run 51705978587
+    // stopped two of its 4 shards at 180 minutes.
+    expect(await prShards([breach])).toBe(8);
   });
 
   it("does not split an entry within a shard's share, or one of a few minutes", async () => {

@@ -11,6 +11,7 @@ interface Report {
   testFiles?: Record<string, { tests: { id: string }[] }>;
 }
 export declare const PR_SHARDS: number;
+export declare const MAX_PR_SHARDS: number;
 export declare const NARROW_BELOW: number;
 export declare function withMutants(mutate: string[]): Promise<string[]>;
 export declare function prParts(
@@ -19,6 +20,12 @@ export declare function prParts(
   price?: (entry: string) => number,
   atLoadMinutes?: number,
 ): Promise<Map<string, number>>;
+export declare function prShards(
+  mutate: string[],
+  most?: number,
+  price?: (entry: string) => number,
+  atLoadMinutes?: number,
+): Promise<number>;
 export declare function partEntry(unit: string): string;
 export declare function partRange(unit: string): string;
 export declare function touchesOwn(

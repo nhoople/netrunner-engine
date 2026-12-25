@@ -2,8 +2,8 @@
  * How a pull request's mutation run is split and narrowed (TL-test-speed-2),
  * as pure functions; stryker/pr-run.mjs runs them in CI.
  *
- * - The scope (scripts/mutation-scope.ts) is split across PR_SHARDS runners,
- *   packed by the cost table's minutes (prShard). An entry over a runner's
+ * - The scope (scripts/mutation-scope.ts) is split across 4 to 8 runners
+ *   (prShards), packed by the cost table's minutes (prShard). An entry over a runner's
  *   share is cut into parts first (prParts), each mutant in one part.
  * - Each shard runs only the test files that covered its files in the
  *   nightly baseline, plus every test file changed since (prTests), when
@@ -20,8 +20,23 @@
 import { existsSync } from "node:fs";
 import { baselineCosts, entryMinutes } from "./baseline.mjs";
 
-/** The runners a pull request's mutation job is split across. */
+/**
+ * The runners a pull request's mutation run is split across: PR_SHARDS, or
+ * more for a scope that is long by the cost table, up to MAX_PR_SHARDS
+ * (prShards). CI's `mutation` job starts MAX_PR_SHARDS runners each time, and
+ * those not needed stop before Stryker.
+ */
 export const PR_SHARDS = 4;
+export const MAX_PR_SHARDS = 8;
+
+/**
+ * The minutes of mutants a runner is given before the scope gets another one.
+ * A runner may also start Stryker twice, at 17 to 26 minutes each, so 45 is
+ * about 95 minutes in all, half the job's 180-minute limit: the cost table
+ * can be out by a factor of two. On 4 runners breachSteps.ts, 357 minutes by
+ * the table, had two stopped at 180 minutes (CI run 51705978587).
+ */
+const SHARD_MINUTES = 45;
 
 /**
  * A shard is narrowed only when the coverage map keeps less than this share
@@ -88,7 +103,9 @@ const MIN_PART = 10;
  * them on their own, so the nights leave them out and the table has them at
  * nothing, but a pull request runs them against every test. In CI run
  * 51672087473 they took 3 to 5 minutes each, and the runner that had 49 of
- * breachSteps.ts's 78 was stopped at 180 minutes.
+ * breachSteps.ts's 78 was stopped at 180 minutes. One that survives takes 5
+ * to 8 minutes, and one a test catches should take seconds (AT_LOAD_FIRST in
+ * stryker/likely-tests.mjs).
  */
 const AT_LOAD_MINUTES = 3;
 
@@ -162,6 +179,24 @@ export async function prParts(
       );
   }
   return units;
+}
+
+/**
+ * How many of the `most` runners a scope uses: one for each SHARD_MINUTES of
+ * its mutants, and no fewer than PR_SHARDS.
+ */
+export async function prShards(
+  mutate,
+  most = MAX_PR_SHARDS,
+  price = entryMinutes,
+  atLoadMinutes = AT_LOAD_MINUTES,
+) {
+  const units = await prParts(mutate, PR_SHARDS, price, atLoadMinutes);
+  const minutes = [...units.values()].reduce((t, m) => t + m, 0);
+  return Math.min(
+    most,
+    Math.max(PR_SHARDS, Math.ceil(minutes / SHARD_MINUTES)),
+  );
 }
 
 /**

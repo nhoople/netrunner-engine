@@ -20,6 +20,7 @@ import { MARKER, prList } from "../../scripts/mutation-pr-list.js";
 import { mutantSpans } from "../../stryker/baseline-costs.mjs";
 import { TIMEOUT_FACTOR, isCaught, verdict } from "../../stryker/caught.mjs";
 import {
+  MAX_PR_SHARDS,
   NARROW_BELOW,
   mergeCoverageMap,
   prShard,
@@ -82,11 +83,14 @@ describe("pull request mutation shards", () => {
     expect(() => prShard(["src/a.ts"], 0, 4, price)).toThrow(/not 1 to 4/);
   });
 
-  it("runs 4 shards beside the test shards, not after them, each through pr-run.mjs", () => {
+  it("starts every runner a scope may use beside the test shards, not after them, each through pr-run.mjs", () => {
     expect(job("mutation")).toMatch(/^ {4}needs: mutation-plan$/m);
     expect(job("mutation")).not.toMatch(/needs:.*\btests\b/);
-    expect(ci).toContain("shard: [1, 2, 3, 4]");
-    expect(ci).toContain("MUTATION_SHARD: ${{ matrix.shard }}/4");
+    const runners = Array.from({ length: MAX_PR_SHARDS }, (_, i) => i + 1);
+    expect(job("mutation")).toContain(`shard: [${runners.join(", ")}]`);
+    expect(ci).toContain(
+      `MUTATION_SHARD: \${{ matrix.shard }}/${MAX_PR_SHARDS}`,
+    );
     expect(ci).toContain("node stryker/pr-run.mjs");
   });
 
@@ -667,6 +671,7 @@ describe("the list of every shard's open mutants", () => {
     );
     const list = prList({
       dir: root,
+      shards: 4,
       commit: "0123456789abcdef",
       run: "https://example.test/run/1",
     });
@@ -714,7 +719,7 @@ describe("the list of every shard's open mutants", () => {
 
   it("says when nothing is open, and when no shard reported at all", () => {
     const root = mkdtempSync(join(tmpdir(), "mutation-list-"));
-    for (const shard of [1, 2, 3, 4])
+    for (let shard = 1; shard <= MAX_PR_SHARDS; shard++)
       shardDir(
         root,
         shard,
@@ -742,7 +747,7 @@ describe("the list of every shard's open mutants", () => {
       );
     // Shard 2's dry run failed: it wrote its result, with no counts and no pr.json.
     shardDir(root, 2, { status: 1 });
-    const list = prList({ dir: root });
+    const list = prList({ dir: root, shards: 4 });
     expect(list).toContain("| 2 | 1 | **failed** (exit 1): no report |");
     expect(list).not.toContain("No mutant survived");
     expect(list).toContain(
@@ -759,7 +764,7 @@ describe("the list of every shard's open mutants", () => {
     );
     const run = spawnSync(process.execPath, [resolve("stryker/pr-run.mjs")], {
       cwd: root,
-      env: { ...process.env, MUTATION_SHARD: "3/4", GITHUB_STEP_SUMMARY: "" },
+      env: { ...process.env, MUTATION_SHARD: "7/8", GITHUB_STEP_SUMMARY: "" },
       encoding: "utf8",
     });
     expect(run.status, run.stderr).toBe(0);
@@ -768,8 +773,8 @@ describe("the list of every shard's open mutants", () => {
         readFileSync(join(root, "reports/mutation/pr-result.json"), "utf8"),
       ),
     ).toEqual({
-      shard: 3,
-      count: 4,
+      shard: 7,
+      count: 8,
       entries: [],
       status: 0,
       counts: null,

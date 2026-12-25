@@ -93,6 +93,19 @@ export function likelyTable(previous, reports, source) {
 }
 
 /**
+ * The test files that go first when a pull request's mutants in code that
+ * runs at load run against every test (stryker/pr-run.mjs). The table has no
+ * list for those: the nights leave them out. In CI runs 51672087473 and
+ * 51705978587 these three made 38 of the 48 catches in breachSteps.ts, 23 of
+ * them only after 3,600 to 7,000 other tests, 4 to 16 minutes each.
+ */
+export const AT_LOAD_FIRST = [
+  "tests/timing/timing-chart.test.ts",
+  "tests/cr/engine.test.ts",
+  "tests/playout/timing-walk-startup-core.test.ts",
+];
+
+/**
  * The test files a run mutating `mutate` (`file` or `file:from-to`) tries
  * first: those `changed` (a pull request's own), then the ones likeliest to
  * catch a mutant of its files, then the rest of the table. A mutant's own

@@ -13,10 +13,11 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { strykerConfig } from "../../stryker/base.mjs";
 import {
+  AT_LOAD_FIRST,
   likelyFirst,
   likelyTable,
   rankFirst,
@@ -138,6 +139,38 @@ describe("the order a run's test files go in", () => {
     expect(
       rankFirst(specs, [a, b]).map((s) => s.moduleId.slice("/sandbox/".length)),
     ).toEqual([a, b, "tests/z.test.ts", "tests/y.test.ts"]);
+  });
+
+  it("puts the files that catch code run at load first, in the run that tests it, after the pull request's own", () => {
+    for (const file of AT_LOAD_FIRST) expect(existsSync(file), file).toBe(true);
+    const dir = mkdtempSync(join(tmpdir(), "at-load-"));
+    const scope = join(dir, "scope.json");
+    writeFileSync(
+      scope,
+      JSON.stringify({ mutate: ["src/x.ts"], changedTests: [a] }),
+    );
+    const order = (everyStatic: string) => {
+      const run = spawnSync(
+        process.execPath,
+        [
+          "--input-type=module",
+          "-e",
+          'await import("./stryker/pr.config.mjs"); console.log(process.env.MUTATION_LIKELY)',
+        ],
+        {
+          env: {
+            ...process.env,
+            MUTATION_SCOPE_FILE: relative(process.cwd(), scope),
+            MUTATION_STATIC: everyStatic,
+          },
+          encoding: "utf8",
+        },
+      );
+      expect(run.status, run.stderr).toBe(0);
+      return JSON.parse(run.stdout) as string[];
+    };
+    expect(order("1").slice(0, 4)).toEqual([a, ...AT_LOAD_FIRST]);
+    expect(order("").slice(0, 4)).not.toEqual([a, ...AT_LOAD_FIRST]);
   });
 
   it("is the order vitest runs them in under stryker/vitest.config.mjs", () => {

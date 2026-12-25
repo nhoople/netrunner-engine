@@ -16,6 +16,7 @@ export declare function likelyTable(
   }>,
   source: string,
 ): LikelyTable;
+export declare const AT_LOAD_FIRST: string[];
 export declare function likelyFirst(
   table: LikelyTable,
   mutate: string[],

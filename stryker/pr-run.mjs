@@ -1,7 +1,10 @@
 /**
  * One shard of a pull request's mutation run, in CI (TL-test-speed-2):
  *
- *   MUTATION_SHARD=2/4 node stryker/pr-run.mjs
+ *   MUTATION_SHARD=2/8 node stryker/pr-run.mjs
+ *
+ * The second number is how many runners CI started. A scope uses some of them
+ * (prShards in stryker/pr-plan.mjs); the others stop here with nothing to do.
  *
  * Reads the scope scripts/mutation-scope.ts wrote and runs Stryker
  * (stryker/pr.config.mjs) on this shard's entries (prShard in
@@ -53,6 +56,7 @@ import {
   partRange,
   prParts,
   prShard,
+  prShards,
   prTests,
   reusable,
   runAgainInFull,
@@ -61,19 +65,21 @@ import {
 } from "./pr-plan.mjs";
 
 const dir = "reports/mutation";
-const [shard, count] = (process.env.MUTATION_SHARD ?? "1/1")
+const [shard, runners] = (process.env.MUTATION_SHARD ?? "1/1")
   .split("/")
   .map(Number);
 const scope = JSON.parse(readFileSync(`${dir}/pr-scope.json`, "utf8"));
 const withAny = await withMutants(scope.mutate);
 // Each unit is an entry, or a part of one too large for a runner.
+const count = await prShards(withAny, runners);
 const minutes = await prParts(withAny, count);
-const units = prShard([...minutes.keys()], shard, count, (unit) =>
-  minutes.get(unit),
-);
+const units =
+  shard > count
+    ? []
+    : prShard([...minutes.keys()], shard, count, (unit) => minutes.get(unit));
 const mutate = units.map(partRange);
 const split = units.some((unit) => partEntry(unit) !== unit);
-const summary = [`### Mutation shard ${shard} of ${count}`, ""];
+const summary = [`### Mutation shard ${shard} of ${runners}`, ""];
 const say = (line) => {
   console.log(line);
   summary.push(line);
@@ -87,7 +93,7 @@ const done = (status) => {
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary.join("\n")}\n`);
   writeFileSync(
     `${dir}/pr-result.json`,
-    `${JSON.stringify({ shard, count, entries: units, status, ...outcome }, null, 2)}\n`,
+    `${JSON.stringify({ shard, count: runners, entries: units, status, ...outcome }, null, 2)}\n`,
   );
   process.exit(status);
 };
@@ -97,7 +103,7 @@ const without = scope.mutate.filter((entry) => !withAny.includes(entry));
 if (without.length > 0)
   say(`Left out, with no mutant to run: ${without.join(", ")}`);
 if (mutate.length === 0) {
-  say("No entries for this shard.");
+  say(`No entries for this shard: the scope is split across ${count}.`);
   done(0);
 }
 say(
