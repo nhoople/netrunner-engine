@@ -3111,7 +3111,7 @@ describe("parhelion", () => {
         const filler = instantiateCard("sure-gamble", "fill-1", "runner:stack");
         // Orca costs 10, the most of any printed program: with an empty pool
         // the install is legal only at the full discount.
-        s.cards["orca-1"] = instantiateCard("orca", "orca-1", "runner:stack");
+        putCard(s, "orca", "runner:stack", { id: "orca-1" });
         const filler2 = instantiateCard(
           "sure-gamble",
           "fill-2",
