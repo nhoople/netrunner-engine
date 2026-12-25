@@ -4,7 +4,7 @@
 import { setZone } from "../helpers/setup.js";
 import { moveCard } from "../../src/state/zones.js";
 import { checkpointAfterInstruction } from "../../src/legality/checkpoints.js";
-import { putCard, newRemote, testCard } from "../helpers/setup.js";
+import { putCard, newRemote } from "../helpers/setup.js";
 import { hostCard } from "../../src/state/hostingAndTrash/host.js";
 import { describe, expect, it, beforeAll } from "vitest";
 import { canSeeCard } from "../../src/state/visibility/seatVisibility.js";
@@ -3109,13 +3109,9 @@ describe("parhelion", () => {
         let s = createInitialState();
         s = structuredClone(s);
         const filler = instantiateCard("sure-gamble", "fill-1", "runner:stack");
-        // No real program costs 12: the discount leaves 2 to pay.
-        testCard(s, "leech", "runner:stack", {
-          id: "test-prog-1",
-          title: "Test card: program costing 12",
-          installCost: 12,
-          memoryCost: 1,
-        });
+        // Orca costs 10, the most of any printed program: with an empty pool
+        // the install is legal only at the full discount.
+        s.cards["orca-1"] = instantiateCard("orca", "orca-1", "runner:stack");
         const filler2 = instantiateCard(
           "sure-gamble",
           "fill-2",
@@ -3124,8 +3120,8 @@ describe("parhelion", () => {
         s.cards["fill-1"] = filler;
         s.cards["fill-2"] = filler2;
         // Top of stack = index 0 (shift order).
-        setZone(s, "runner:stack", ["fill-1", "test-prog-1", "fill-2"]);
-        s.runner.credits = 5;
+        setZone(s, "runner:stack", ["fill-1", "orca-1", "fill-2"]);
+        s.runner.credits = 0;
         setZone(s, "runner:installed", []);
         const src = instantiateCard(
           "spark-of-inspiration",
@@ -3143,12 +3139,12 @@ describe("parhelion", () => {
         expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
           anyOrder(["install", "decline"]),
         );
-        expect(s.runner.setAside).toEqual(["fill-1", "test-prog-1"]);
+        expect(s.runner.setAside).toEqual(["fill-1", "orca-1"]);
         expect(s.runner.deck).toEqual(["fill-2"]);
 
         s = must(s, { type: "choose_option", optionId: "install" });
-        expect(s.runner.installed).toContain("test-prog-1");
-        expect(s.runner.credits).toBe(3); // 12 − 10 = 2; 5 − 2 = 3
+        expect(s.runner.installed).toContain("orca-1");
+        expect(s.runner.credits).toBe(0); // 10 − 10 = 0
         expect(s.runner.setAside ?? []).toEqual([]);
         expect(s.runner.deck.sort()).toEqual(["fill-1", "fill-2"].sort());
         expect(s.cards["fill-1"]!.zone).toBe("runner:stack");
