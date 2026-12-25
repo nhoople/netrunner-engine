@@ -425,7 +425,7 @@ describe("after Overseer Matrix's offer, the breach goes on (CR 7.1.7, 7.3.4)", 
     ["Pay 1", 1],
     ["Decline", 0],
   ] as const)(
-    "the Corp answers '%s' when PAD Campaign is trashed from its server: the Runner next accesses Overseer Matrix and has %i tags (filed, area 10, CR 7.1.7, 7.3.4): the game is stuck",
+    "the Corp answers '%s' when PAD Campaign is trashed from its server: the Runner next accesses Overseer Matrix and has %i tags (filed, area 15, CR 7.1.7, 7.3.4): the game is stuck",
     (answer, tags) => {
       let s = game({ hq: ["overseer-matrix", "pad-campaign"] });
       s = corpInstall(s, "pad-campaign-1", "new");
