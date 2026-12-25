@@ -17,7 +17,7 @@
  *   reused only when every file changed since is a test file or Markdown
  *   (reusable): the code under test and the test helpers are as they were.
  */
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { baselineCosts, entryMinutes } from "./baseline.mjs";
 
 /**
@@ -259,10 +259,27 @@ export const ownsMutant = (units, file, line) =>
   touchesOwn(units, file, line, line);
 
 /**
+ * The lines of a file's `// Stryker disable` and `// Stryker restore`
+ * comments that hold from there on (not `next-line`), each with the code
+ * after it. Stryker reads such a comment only when that code is in the lines
+ * it is given, so a shard without it would test mutants that are turned off.
+ */
+function switchLines(file) {
+  const lines = readFileSync(file, "utf8").split("\n");
+  return lines.flatMap((line, i) => {
+    if (!/^\s*\/\/ ?Stryker (disable|restore) (?!next-line)/.test(line))
+      return [];
+    const code = lines.findIndex((l, j) => j > i && !/^\s*(\/\/|$)/.test(l));
+    return code < 0 ? [] : [[i + 1, code + 1]];
+  });
+}
+
+/**
  * What Stryker is given to mutate for a unit: a whole entry as it is; for a
  * part, each of its pieces from its first line to the last line of a mutant
  * that starts in it, so that one that ends after the piece is inside
- * (stryker/part-lines.mjs).
+ * (stryker/part-lines.mjs), then the comments that turn mutants off or on in
+ * the file (switchLines).
  */
 export async function partRanges(unit) {
   const entry = partEntry(unit);
@@ -272,12 +289,15 @@ export async function partRanges(unit) {
   const { mutantSpans } = await import("./baseline-costs.mjs");
   const spans = (await mutantSpans([file]))[file];
   const end = entryLines(entry)[1];
-  return unitLines(unit).flatMap(([from, to]) => {
+  const pieces = unitLines(unit).flatMap(([from, to]) => {
     const ends = spans
       .filter(({ span }) => span[0] >= from && span[0] <= to && span[1] <= end)
       .map(({ span }) => span[1]);
-    return ends.length > 0 ? [`${file}:${from}-${Math.max(...ends)}`] : [];
+    return ends.length > 0 ? [[from, Math.max(...ends)]] : [];
   });
+  return [...pieces, ...switchLines(file)].map(
+    ([from, to]) => `${file}:${from}-${to}`,
+  );
 }
 
 /** A shard's Stryker report with only the mutants of its own units. */

@@ -161,6 +161,19 @@ describe("splitting a large file across the shards", () => {
       ]);
   });
 
+  it("leaves out in every shard what a Stryker comment turns off from there on, as the whole file does", async () => {
+    const file = "src/effects/access/accessKinds.ts";
+    const { tested, all, shards } = await split([file]);
+    const lines = readFileSync(file, "utf8").split("\n");
+    const off = lines.findIndex((l) => /Stryker disable (?!next-line)/.test(l));
+    expect(off).toBeGreaterThan(0);
+    // The comment is in one shard's lines only.
+    expect(shards.flat().filter((u) => ownsMutant([u], file, off + 1))).toEqual(
+      [expect.stringContaining("@")],
+    );
+    expect(tested.flat().sort()).toEqual(all.sort());
+  });
+
   it("never gives a shard two parts of one entry", () => {
     const minutes: Record<string, number> = {
       "src/a.ts@1-9": 30,

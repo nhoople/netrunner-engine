@@ -6,7 +6,9 @@
  * a range's edge (a whole function body, a large object), so no shard would
  * test it. Instead, a shard mutates from each of its pieces' first line to
  * the last line of any mutant that starts in the piece (partRanges), and this
- * plugin has Stryker ignore the code there that is another shard's.
+ * plugin has Stryker ignore the code there that is another shard's. A shard is
+ * also given the lines of the file's `// Stryker disable` and `restore`
+ * comments, so that they hold in every part as they do in the whole file.
  *
  * Ignoring a piece of code ignores all of the code inside it, so only a
  * piece that touches none of the shard's lines is ignored. That holds every
