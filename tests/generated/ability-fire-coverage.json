@@ -624,7 +624,7 @@
     "charlatan#0": 6,
     "charlotte-cacador#2": 4,
     "charm-offensive#1": 9,
-    "chastushka#1": 16,
+    "chastushka#1": 17,
     "chatterjee-university#1": 1,
     "chatterjee-university#2": 5,
     "checkpoint#1": 7,
@@ -692,7 +692,7 @@
     "corsair#1": 1,
     "cortex-lock#0": 1,
     "cortez-chip#0": 7,
-    "counter-surveillance#0": 19,
+    "counter-surveillance#0": 20,
     "creative-commission#0": 5,
     "credit-kiting#1": 1,
     "crescentus#0": 1,
@@ -1561,7 +1561,7 @@
     "plascrete-carapace#2": 9,
     "plutus#1": 5,
     "poetri-luxury-brands-all-the-rage#0": 14,
-    "poetri-luxury-brands-all-the-rage#1": 95,
+    "poetri-luxury-brands-all-the-rage#1": 96,
     "poison-vial#2": 2,
     "political-graffiti#3": 7,
     "political-operative#1": 19,
@@ -1876,7 +1876,7 @@
     "synapse-global-faster-than-thought#0": 21,
     "synapse-global-faster-than-thought#1": 17,
     "sync-bre#0": 66,
-    "sync-bre#1": 83,
+    "sync-bre#1": 84,
     "sync-rerouting#2": 7,
     "synthetic-blood#1": 1,
     "take-a-dive#1": 3,
@@ -7208,7 +7208,7 @@
         "ability": "chastushka#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 16,
+        "tests": 17,
         "sweeps": 1
       }
     ],
@@ -7982,7 +7982,7 @@
         "class": "paid",
         "name": "counter-surveillance-run",
         "area": "area 14",
-        "tests": 19,
+        "tests": 20,
         "sweeps": 6
       }
     ],
@@ -17751,7 +17751,7 @@
         "class": "conditional",
         "name": "Whenever an agenda is stolen, you may install 1 non-agenda card from HQ.",
         "area": "area 5",
-        "tests": 95,
+        "tests": 96,
         "sweeps": 0
       }
     ],
@@ -21309,7 +21309,7 @@
         "class": "subroutine",
         "name": "sync-bre-access",
         "area": "area 11",
-        "tests": 83,
+        "tests": 84,
         "sweeps": 3
       }
     ],
