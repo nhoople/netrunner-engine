@@ -159,6 +159,7 @@ export async function mutantSpans(files) {
         excludedMutations: [],
         ignorers: [noteFunctions, logLines],
         noHeader: false,
+        legacyDecorators: true,
       },
     );
     const run = mutants.filter((m) => m.status !== "Ignored");
