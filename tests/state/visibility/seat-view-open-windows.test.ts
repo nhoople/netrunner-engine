@@ -80,6 +80,23 @@ describe("a sabotage while the Corp is picking cards from HQ (CR 10.12.2)", () =
       expect(shown).toEqual(engineIdView(before, seat).pendingSabotage);
     }
   });
+
+  it("the options the Runner and a spectator are shown carry no effect of the Corp's: each is a gain of 0 credits (CR 10.2.2a)", () => {
+    const s = sabotage();
+    for (const [seat, side] of [
+      ["runner", "runner"],
+      ["spectator", "corp"],
+    ] as const) {
+      const options = engineIdView(s, seat).pendingChoice!.options;
+      expect(options.length).toBeGreaterThan(0);
+      for (const option of options) {
+        expect(option.effect).toEqual({
+          op: "do",
+          action: { kind: "gain_credits", side, amount: 0 },
+        });
+      }
+    }
+  });
 });
 
 describe("an interrupt window on a card about to be trashed (CR 9.2.9)", () => {
