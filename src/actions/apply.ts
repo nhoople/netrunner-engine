@@ -764,8 +764,12 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       case "psi_corp_bid": {
         const err = psiCorpBid(next, action.amount);
         if (err) return fail(err, [CR.trace]);
+        // With no run or access to walk on, what the bids interrupted goes on
+        // (CR 9.2.2): an action, with the paid ability window after it
+        // (Infiltration exposing Psychic Field; CR 5.7.1), or an open window.
+        if (!next.run) return resumeAfterAnswer(next);
         // Resume R&D breach after onBreachRd psi (Akiko Nisei).
-        if (next.run?.onBreachRdPending) {
+        if (next.run.onBreachRdPending) {
           next.run.onBreachRdPending = false;
           beginBreachAccess(next);
           if (next.pendingChoice || next.psi) return ok(next);
@@ -787,13 +791,10 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           return ok(next);
         }
         autoWalk(next);
-        if (next.run) {
-          const cont = advanceRunUntilStop(next);
-          if (!cont.ok) return cont;
-          finishRunReturnToAction(cont.state);
-          return cont;
-        }
-        return ok(next);
+        const cont = advanceRunUntilStop(next);
+        if (!cont.ok) return cont;
+        finishRunReturnToAction(cont.state);
+        return cont;
       }
       default:
         return fail("Psi game in progress — Runner then Corp must bid.", [

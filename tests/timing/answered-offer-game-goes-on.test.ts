@@ -625,4 +625,65 @@ describe("an offer answered during the Runner's action: the action finishes and 
   it("control: Running Hot on the Runner's last click, and Esâ Afontov does not draw or sabotage: the Runner gains 3 clicks and the window opens before their next action (CR 10.3.4, 8.6.7, 5.7.1)", () => {
     expectRunningHotResolves(answer(runningHot(), "Decline"));
   });
+
+  /** Infiltration exposes Psychic Field: both players bid 0 or 1 credit. */
+  function exposePsychicField(clicks: number, runner: number, corp: number) {
+    let s = game({
+      hq: ["psychic-field"],
+      grip: ["infiltration", "sure-gamble", "diesel"],
+    });
+    s = endTurn(corpInstall(s, "psychic-field-1", "new"));
+    s = play(downTo(s, "runner", clicks), "infiltration-1");
+    s = answer(s, "Expose 1 card");
+    s = answer(s, "Decline to rez");
+    expect(s.psi, "the psi game is on").toBeTruthy();
+    expect(s.runner.hand).toHaveLength(3);
+    s = act(s, { type: "psi_runner_bid", amount: runner });
+    return act(s, { type: "psi_corp_bid", amount: corp });
+  }
+
+  /** The two bids, and how many cards the Runner has left after them. */
+  const BIDS = [
+    ["bid the same: no damage", 0, 0, 3],
+    ["bid different amounts: 3 net damage", 0, 1, 0],
+  ] as const;
+
+  it.each(BIDS)(
+    "Infiltration on the Runner's last click exposes Psychic Field, and the players %s: the window opens, then the Corp's turn begins (CR 10.14.5, 5.7.1, 9.2.4)",
+    (_, runner, corp, left) => {
+      const s = exposePsychicField(1, runner, corp);
+      expect(s.runner.hand).toHaveLength(left);
+      expectTurnEnds(s, "runner");
+    },
+  );
+
+  it.each(BIDS)(
+    "Infiltration with a click left over exposes Psychic Field, and the players %s: the window opens before the Runner's next action (CR 10.14.5, 5.7.1)",
+    (_, runner, corp, left) => {
+      const s = exposePsychicField(2, runner, corp);
+      expect(s.runner.hand).toHaveLength(left);
+      expectWindowAfterAction(s, "runner");
+      const next = toRunnerAction(s);
+      expect(next.turnNumber).toBe(s.turnNumber);
+      expect(next.runner.clicks).toBe(1);
+      expect(moves(next)).toContain("basic_gain_credit");
+    },
+  );
+
+  it("Dirty Laundry on the Runner's last click, and Snowflake's bids differ: the run ends, Dirty Laundry is trashed, and the Corp's turn begins (CR 8.6.7g, 10.14.5, 9.2.4)", () => {
+    let s = game({ hq: ["snowflake"], grip: ["dirty-laundry"] });
+    s = endTurn(corpInstall(s, "snowflake-1", { ice: "hq" }));
+    s = downTo(s, "runner", 1);
+    s = act(s, {
+      type: "play_event",
+      cardId: "dirty-laundry-1",
+      serverId: "hq",
+    });
+    s = walk(s, (x) => x.psi != null, { rez: ["snowflake-1"] });
+    s = act(s, { type: "psi_runner_bid", amount: 0 });
+    s = act(s, { type: "psi_corp_bid", amount: 1 });
+    expect(s.run).toBeNull();
+    expect(s.runner.discardPile).toEqual(["dirty-laundry-1"]);
+    expectTurnEnds(s, "runner");
+  });
 });
