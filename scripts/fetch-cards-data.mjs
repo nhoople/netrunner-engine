@@ -6,7 +6,6 @@
  */
 import {
   cpSync,
-  createWriteStream,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -17,10 +16,9 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
-import { Readable } from "node:stream";
 import { execFileSync } from "node:child_process";
+import { download } from "./download.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const pin = JSON.parse(readFileSync(join(root, "data/cards-pin.json"), "utf8"));
@@ -55,17 +53,13 @@ function copyDataTree(srcDataDir) {
 async function fetchFromArchive() {
   const url = pin.archiveUrl;
   process.stdout.write(`Fetching archive ${url}\n`);
-  const res = await fetch(url, {
-    headers: { "User-Agent": "netrunner-engine-fetch-cards" },
-    redirect: "follow",
+  const archive = await download(url, {
+    "User-Agent": "netrunner-engine-fetch-cards",
   });
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status} for ${url}`);
-  }
   const tmp = mkdtempSync(join(tmpdir(), "cards-data-"));
   const tgz = join(tmp, "cards.tgz");
   try {
-    await pipeline(Readable.fromWeb(res.body), createWriteStream(tgz));
+    writeFileSync(tgz, archive);
     execFileSync("tar", ["-xzf", tgz, "-C", tmp], { stdio: "inherit" });
     const entries = readdirSync(tmp).filter((n) => n !== "cards.tgz");
     if (entries.length !== 1) {

@@ -2,4 +2,5 @@
 export declare function strykerConfig(
   name: string,
   mutate: string[],
+  changedTests?: string[],
 ): { plugins: string[]; ignorers: string[] };

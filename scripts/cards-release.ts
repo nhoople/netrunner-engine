@@ -19,6 +19,7 @@
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { download } from "./download.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const PIN = "data/cards-pin.json";
@@ -132,10 +133,15 @@ async function listRuns(): Promise<Run[]> {
   };
   if (process.env.GH_TOKEN)
     headers.Authorization = `Bearer ${process.env.GH_TOKEN}`;
-  const res = await fetch(url, { headers });
-  if (res.status === 404) return [];
-  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-  return ((await res.json()) as { workflow_runs: Run[] }).workflow_runs;
+  let body: Buffer;
+  try {
+    body = await download(url, headers);
+  } catch (error) {
+    if ((error as { status?: number }).status === 404) return [];
+    throw error;
+  }
+  return (JSON.parse(body.toString("utf8")) as { workflow_runs: Run[] })
+    .workflow_runs;
 }
 
 async function main(argv: string[]): Promise<number> {

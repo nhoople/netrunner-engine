@@ -795,7 +795,11 @@ describe("mutation baseline report", () => {
           mutants: [
             mutant("Killed", 3),
             mutant("Survived", 9),
-            mutant("Timeout", 4),
+            {
+              ...mutant("Timeout", 4),
+              statusReason: "Hit limit reached (501/500)",
+            },
+            mutant("Timeout", 6),
             mutant("NoCoverage", 2),
           ],
         },
@@ -815,12 +819,16 @@ describe("mutation baseline report", () => {
     expect(ownerOf("src/effects/misc/thing.ts")).toBe("src/effects/misc/");
   });
 
-  it("counts a timeout as killed, and lists survivors by line", () => {
+  it("counts a timeout as killed only at the loop limit, and lists open mutants by line", () => {
     const rez = scores.find((s) => s.file === "src/state/rez/rez.ts")!;
-    expect([rez.mutants, rez.killed, rez.survived, rez.noCoverage]).toEqual([
-      4, 2, 1, 1,
-    ]);
-    expect(rez.open.map((m) => m.location.start.line)).toEqual([2, 9]);
+    expect([
+      rez.mutants,
+      rez.killed,
+      rez.survived,
+      rez.timedOut,
+      rez.noCoverage,
+    ]).toEqual([5, 2, 1, 1, 1]);
+    expect(rez.open.map((m) => m.location.start.line)).toEqual([2, 6, 9]);
     expect(scores.map((s) => s.file)).toContain("src/effects/misc/thing.ts");
   });
 
@@ -868,10 +876,15 @@ describe("mutation baseline report", () => {
 
   it("reports the whole engine and each area, and lists each open mutant", () => {
     const report = baselineReport(scores, 2);
-    expect(report).toContain("| **Whole engine** | 5 | 3 | 1 | 1 | 60.0% |");
-    expect(report).toContain("| 7. Rez and derez | 4 | 2 | 1 | 1 | 50.0% |");
+    expect(report).toContain(
+      "| **Whole engine** | 6 | 3 | 1 | 1 | 1 | 50.0% |",
+    );
+    expect(report).toContain(
+      "| 7. Rez and derez | 5 | 2 | 1 | 1 | 1 | 40.0% |",
+    );
     const survivors = survivorList(scores);
     expect(survivors).toContain("- line 2: StringLiteral (no test runs it)");
+    expect(survivors).toContain("- line 6: StringLiteral (timed out)");
     expect(survivors).toContain("- line 9: StringLiteral survived");
     expect(survivors).not.toContain("src/effects/misc/");
     expect(report).not.toContain("No report from");

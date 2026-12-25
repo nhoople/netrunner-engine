@@ -208,15 +208,16 @@ jobs:
   # lines it changes and the statements that call a function it changed
   # (scripts/mutation-scope.ts), against every test that runs the engine. A
   # mutant that survives, or that no test runs, fails the PR.
-  # A pull request's changed src lines, mutated across 4 runners alongside
+  # A pull request's changed src lines, mutated across 4 to 8 runners alongside
   # the test shards, not after them, so its survivors come in the same round
   # as its test failures (TL-ci-rounds; stryker/pr-run.mjs packs the scope
-  # by the cost table). Each shard narrows its tests by the nightly coverage
-  # map and reuses the pull request's last results when only tests changed;
-  # on anything but a pass it runs again with every test, in full, and that
-  # verdict stands. `mutation-list` merges the shards' survivors.
+  # by the cost table, and splits an entry too large for one). Each shard
+  # narrows its tests by the nightly coverage map when that leaves out over
+  # three quarters of them, and reuses the pull request's last results when only tests
+  # changed; on anything but a pass it runs again with every test, in full,
+  # and that verdict stands. `mutation-list` merges the shards' survivors.
   mutation:
-    name: mutation ${{ matrix.shard }}/4
+    name: mutation ${{ matrix.shard }}/8
     needs: mutation-plan
     if: ${{ github.event_name == 'pull_request' || inputs.mutation_scope != '' }}
     runs-on: ubuntu-24.04
@@ -225,12 +226,15 @@ jobs:
     concurrency:
       group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.run_id }}-mutation-${{ matrix.shard }}
       cancel-in-progress: ${{ needs.mutation-plan.outputs.keep_last != 'true' }}
-    # A shard may run twice: narrowed, then in full on anything but a pass.
+    # A shard that narrowed its tests or reused results may run twice: again
+    # in full on anything but a pass.
     timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        # MAX_PR_SHARDS in stryker/pr-plan.mjs. A scope uses 4, or more when
+        # it is long; the rest stop before Stryker.
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -289,7 +293,7 @@ jobs:
         id: run
         if: ${{ steps.scope.outputs.count != '0' }}
         env:
-          MUTATION_SHARD: ${{ matrix.shard }}/4
+          MUTATION_SHARD: ${{ matrix.shard }}/8
           COVERAGE_MAP: coverage-map/coverage-map.json
           LAST_KEY: ${{ steps.last.outputs.cache-matched-key }}
           MUTATION_TESTS_MODE: ${{ inputs.mutation_tests }}
@@ -299,7 +303,7 @@ jobs:
           if [ -n "$LAST_KEY" ]; then export REUSE_FROM="${LAST_KEY##*-}"; fi
           if ! node stryker/pr-run.mjs; then
             echo
-            echo "A mutant survived, or no test ran it: the report above lists each one."
+            echo "A mutant survived, timed out, or no test ran it: the report above lists each one."
             echo "Add a test that fails on it. If it cannot change behaviour, turn it off"
             echo "where it sits, with the reason:"
             echo "  // Stryker disable next-line <mutator>: <why>"
