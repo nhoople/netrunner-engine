@@ -17,6 +17,7 @@ export declare function prParts(
   mutate: string[],
   count?: number,
   price?: (entry: string) => number,
+  atLoadMinutes?: number,
 ): Promise<Map<string, number>>;
 export declare function partEntry(unit: string): string;
 export declare function partRange(unit: string): string;

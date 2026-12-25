@@ -83,39 +83,74 @@ export async function withMutants(mutate) {
 const MIN_PART = 10;
 
 /**
+ * A runner's minutes for one mutant in code that runs when a module loads (a
+ * table, a text), on top of the cost table's. Most have no test that covers
+ * them on their own, so the nights leave them out and the table has them at
+ * nothing, but a pull request runs them against every test. In CI run
+ * 51672087473 they took 3 to 5 minutes each, and the runner that had 49 of
+ * breachSteps.ts's 78 was stopped at 180 minutes.
+ */
+const AT_LOAD_MINUTES = 3;
+
+/**
  * The units `count` shards share, and each one's minutes. A unit is a scope
  * entry, or, for an entry that would take more than a shard's even share, a
  * part of one: `<entry>@<from>-<to>`, its mutants that start on those lines.
  * The parts of an entry follow one another, so each of its mutants is in
  * exactly one, also a mutant that crosses a cut (stryker/part-lines.mjs).
- * The cuts are cutFile's, as the nightly pieces', by the cost table's minutes.
+ * The cuts are cutFile's, as the nightly pieces', by the cost table's minutes
+ * and AT_LOAD_MINUTES.
  */
-export async function prParts(mutate, count = PR_SHARDS, price = entryMinutes) {
-  const minutes = new Map(mutate.map((entry) => [entry, price(entry)]));
+export async function prParts(
+  mutate,
+  count = PR_SHARDS,
+  price = entryMinutes,
+  atLoadMinutes = AT_LOAD_MINUTES,
+) {
+  // One shard takes everything: nothing to balance, so nothing to read.
+  if (count < 2) return new Map(mutate.map((entry) => [entry, price(entry)]));
+  // As in withMutants: that module needs installed packages.
+  const { cutFile, mutantSpans } = await import("./baseline-costs.mjs");
+  const spans = await mutantSpans(
+    [...new Set(mutate.map(entryFile))].filter((f) => existsSync(f)),
+  );
+  const costs = baselineCosts();
+  /** An entry's mutants, as cutFile takes them. */
+  const inEntry = (entry) => {
+    const file = entryFile(entry);
+    const [from, to] = entryLines(entry);
+    return mutantCosts(
+      spans[file] ?? [],
+      costs.files[file]?.pieces,
+      atLoadMinutes,
+    ).filter(([first, last]) => first >= from && last <= to);
+  };
+  const minutes = new Map(
+    mutate.map((entry) => [
+      entry,
+      price(entry) +
+        inEntry(entry).filter(([, , , atLoad]) => atLoad).length *
+          atLoadMinutes,
+    ]),
+  );
   const total = [...minutes.values()].reduce((t, m) => t + m, 0);
   const share = Math.max(total / count, MIN_PART);
   const large = mutate.filter(
     (entry) => minutes.get(entry) > share && existsSync(entryFile(entry)),
   );
-  if (large.length === 0 || count < 2) return minutes;
-  // As in withMutants: that module needs installed packages.
-  const { cutFile, mutantSpans } = await import("./baseline-costs.mjs");
-  const spans = await mutantSpans([...new Set(large.map(entryFile))]);
-  const costs = baselineCosts();
+  if (large.length === 0) return minutes;
   const units = new Map();
   for (const [entry, m] of minutes) {
     if (!large.includes(entry)) {
       units.set(entry, m);
       continue;
     }
-    const file = entryFile(entry);
-    const [from, to] = entryLines(entry);
     const { pieces } = cutFile(
-      mutantCosts(spans[file], costs.files[file]?.pieces).filter(
-        ([first, last]) => first >= from && last <= to,
-      ),
+      inEntry(entry),
       m,
-      share,
+      // A part for each shard, so two large entries fill the shards evenly.
+      // A hair over, so rounding never makes one part more.
+      Math.max((m / count) * (1 + 1e-9), MIN_PART),
     );
     if (pieces.length < 2) units.set(entry, m);
     else
@@ -129,14 +164,19 @@ export async function prParts(mutate, count = PR_SHARDS, price = entryMinutes) {
   return units;
 }
 
-/** A file's mutants as cutFile takes them, each at its even share of the minutes of the cost table's piece it starts in. */
-function mutantCosts(spans, pieces = [[1, spans.length]]) {
+/**
+ * A file's mutants as cutFile takes them, and whether each one's code runs at
+ * load. Each costs its even share of the minutes of the cost table's piece it
+ * starts in; one that runs at load, `atLoadMinutes` more.
+ */
+function mutantCosts(spans, pieces = [[1, spans.length]], atLoadMinutes) {
   const pieceOf = (line) => pieces.findLastIndex(([from]) => from <= line);
   const inPiece = pieces.map(() => 0);
   for (const { span } of spans) inPiece[pieceOf(span[0])]++;
-  return spans.map(({ span }) => {
+  return spans.map(({ span, atLoad }) => {
     const at = pieceOf(span[0]);
-    return [...span, pieces[at][1] / inPiece[at]];
+    const extra = atLoad ? atLoadMinutes : 0;
+    return [...span, pieces[at][1] / inPiece[at] + extra, atLoad];
   });
 }
 

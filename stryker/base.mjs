@@ -6,8 +6,8 @@ import { fileURLToPath } from "node:url";
 import { areas } from "./areas.mjs";
 import { likelyFirst, likelyTests } from "./likely-tests.mjs";
 
-/** The plugin's full path: knip and Stryker resolve a relative one differently. */
-const LOG_LINES = fileURLToPath(new URL("./log-lines.mjs", import.meta.url));
+/** A plugin's full path: knip and Stryker resolve a relative one differently. */
+const plugin = (file) => fileURLToPath(new URL(file, import.meta.url));
 
 export function areaConfig(name) {
   const area = areas[name];
@@ -31,13 +31,19 @@ export function strykerConfig(name, mutate, changedTests = []) {
   );
   return {
     $schema: "../node_modules/@stryker-mutator/core/schema/stryker-schema.json",
-    testRunner: "vitest",
+    // Stryker's vitest runner, with each test file told its own tests. Knip
+    // takes the name for a package, so knip.json excepts it.
+    testRunner: "vitest-by-file",
     vitest: {
       configFile: "stryker/vitest.config.mjs",
       // Run the area's own test list, not vitest's import-graph guess.
       related: false,
     },
-    plugins: ["@stryker-mutator/vitest-runner", LOG_LINES],
+    plugins: [
+      "@stryker-mutator/vitest-runner",
+      plugin("./by-file-runner.mjs"),
+      plugin("./log-lines.mjs"),
+    ],
     // A plain log line's mutants, which no test could catch.
     ignorers: ["log-lines"],
     mutate,

@@ -15,13 +15,12 @@
 
 /**
  * Stryker lets a mutant run this many times its tests' measured time (plus
- * the config's timeoutMS and the first pass's overhead). That time leaves out
- * loading the test files, so a mutant that every test passes takes 1.4 to 2
- * times as long: Stryker's default of 1.5 stopped mutants that would have
- * survived, and mutants whose failing test came late. At 4 a pass has twice
- * the time it needs, so what still times out is stuck or very slow. One long
- * limit from the start, not a second try: a second Stryker run costs its
- * first pass over every test again, 15 to 25 minutes.
+ * the config's timeoutMS and the first pass's overhead). The time is measured
+ * with one test process running, and mutants run four at once, each slower.
+ * Stryker's default of 1.5 stopped mutants that would have survived, and
+ * mutants whose failing test came late. At 4, what still times out is stuck or
+ * very slow. One long limit from the start, not a second try: a second
+ * Stryker run costs its first pass over every test again, 15 to 25 minutes.
  */
 export const TIMEOUT_FACTOR = 4;
 

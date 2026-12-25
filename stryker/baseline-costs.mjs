@@ -114,7 +114,11 @@ export function mutantKey(m) {
   return `${start.line}:${start.column}-${end.line}:${end.column} ${m.mutatorName} ${m.replacement ?? ""}`;
 }
 
-/** Each file's mutants that Stryker runs (none it ignores), as it places them: their [first line, last line] (1-based) and key. */
+/**
+ * Each file's mutants that Stryker runs (none it ignores), as it places
+ * them: their [first line, last line] (1-based), key, and whether their code
+ * is outside every function, so runs when the module loads (`atLoad`).
+ */
 export async function mutantSpans(files) {
   const quiet = () => false;
   const log = {
@@ -134,6 +138,14 @@ export async function mutantSpans(files) {
   const instrumenter = new Instrumenter(log);
   const out = {};
   for (const rel of files) {
+    const functions = [];
+    // Ignores nothing: Stryker shows an ignorer every node.
+    const noteFunctions = {
+      shouldIgnore({ node }) {
+        if (/Function|Method/.test(node.type) && node.loc)
+          functions.push(node.loc);
+      },
+    };
     const { mutants } = await instrumenter.instrument(
       [
         {
@@ -145,13 +157,14 @@ export async function mutantSpans(files) {
       {
         plugins: null,
         excludedMutations: [],
-        ignorers: [logLines],
+        ignorers: [noteFunctions, logLines],
         noHeader: false,
       },
     );
     const run = mutants.filter((m) => m.status !== "Ignored");
     out[rel] = run.map((m) => ({
       span: [m.location.start.line + 1, m.location.end.line + 1],
+      atLoad: !functions.some((f) => isInside(m.location, f)),
       key: mutantKey({
         ...m,
         location: {
@@ -168,6 +181,14 @@ export async function mutantSpans(files) {
     }));
   }
   return out;
+}
+
+/** Whether `a` lies inside `b` and is not all of it. Babel counts lines from 1, Stryker's mutants here from 0. */
+function isInside(a, b) {
+  const from =
+    a.start.line + 1 - b.start.line || a.start.column - b.start.column;
+  const to = b.end.line - (a.end.line + 1) || b.end.column - a.end.column;
+  return from >= 0 && to >= 0 && from + to > 0;
 }
 
 /**

@@ -176,11 +176,26 @@ describe("splitting a large file across the shards", () => {
       );
   });
 
+  it("shares out the code that runs when the module loads, which the cost table has at nothing", async () => {
+    const spans = (await mutantSpans([breach]))[breach]!;
+    const atLoad = spans.filter((m) => m.atLoad);
+    // The text and tables of the step list; not the code of its functions.
+    expect(atLoad.length).toBeGreaterThan(COUNT);
+    expect(atLoad.length).toBeLessThan(spans.length);
+    const { shards } = await split([breach]);
+    const each = shards.map(
+      (own) =>
+        atLoad.filter(({ span }) => ownsMutant(own, breach, span[0])).length,
+    );
+    // Without their price, one shard had 49 of 78 and ran out of time.
+    expect(Math.max(...each)).toBeLessThan(atLoad.length / 2);
+  });
+
   it("does not split an entry within a shard's share, or one of a few minutes", async () => {
     const two = ["src/a.ts:1-9", "src/b.ts"];
     // Not files here, so neither has mutants to split by.
     expect([...(await prParts(two, COUNT, () => 50)).keys()]).toEqual(two);
-    expect([...(await prParts([breach], COUNT, () => 9)).keys()]).toEqual([
+    expect([...(await prParts([breach], COUNT, () => 9, 0)).keys()]).toEqual([
       breach,
     ]);
     expect([...(await prParts([breach], 1, () => 90)).keys()]).toEqual([

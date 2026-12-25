@@ -13,5 +13,6 @@
     "scripts/**/*.{mjs,ts}",
     "stryker/**/*.mjs",
     "tests/**/*.ts"
-  ]
+  ],
+  "ignoreDependencies": ["@stryker-mutator/vitest-by-file-runner"]
 }
