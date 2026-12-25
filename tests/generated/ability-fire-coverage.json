@@ -622,7 +622,7 @@
     "charlatan#0": 6,
     "charlotte-cacador#2": 4,
     "charm-offensive#1": 9,
-    "chastushka#1": 16,
+    "chastushka#1": 17,
     "chatterjee-university#1": 1,
     "chatterjee-university#2": 5,
     "checkpoint#1": 7,
@@ -7189,7 +7189,7 @@
         "ability": "chastushka#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 16,
+        "tests": 17,
         "sweeps": 1
       }
     ],
