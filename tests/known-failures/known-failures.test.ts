@@ -151,7 +151,23 @@ describe("known failures by area", () => {
       titleAreas("Crisium Grid (ruling 1; filed, area 14: no breach)"),
     ).toEqual(["area 14"]);
     expect(titleAreas("Labor Rights (filed, cut C)")).toEqual(["cut C"]);
+    expect(titleAreas("Jackson Howard (filed, round 2: CR 1.2.3)")).toEqual([
+      "round 2",
+    ]);
     expect(titleAreas("moved from area 2 to the run")).toEqual([]);
+    expect(titleAreas("in round 2 the Corp bids again")).toEqual([]);
+  });
+
+  it("round 2 owns an entry no area still to run does", () => {
+    const skipped = (area: string) => ({
+      list: "skipped tests" as const,
+      where: "tests/x.test.ts:1: a finished area's card",
+      area,
+    });
+    expect(untagged([skipped("round 2")])).toEqual([]);
+    expect(untagged([skipped("round 3")])).toEqual([
+      expect.stringContaining('names "round 3", which is not an open area'),
+    ]);
   });
 
   it("the generated table plan-status reads is current", () => {

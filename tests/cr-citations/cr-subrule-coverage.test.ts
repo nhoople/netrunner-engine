@@ -227,6 +227,8 @@ describe("CR subrule coverage (CR audit 1.17)", () => {
       'describe("runs", () => {',
       '  IT("inside a running describe 1.1.7", () => {});',
       "});",
+      'IT.skip.each([[1], [2]])("skipped table 1.1.8, row %i", () => {});',
+      'IT.each([[1], [2]])("running table 1.1.9, row %i", () => {});',
     ]
       .join("\n")
       .replace(/\bIT\b/g, "it");
@@ -241,6 +243,7 @@ describe("CR subrule coverage (CR audit 1.17)", () => {
       "no: RF: wrong path 1.1.4",
       "no: inside a skipped describe 1.1.6",
       "runs: inside a running describe 1.1.7",
+      "no: skipped table 1.1.8, row %i",
     ]);
   });
 

@@ -89,17 +89,23 @@ export function itTitles(text: string): string[] {
  * Every `it()` in a test file's text, in order, with its modifier (`skip`
  * for `it.skip`, `todo` for `it.todo`, null for a plain `it`) and whether it
  * runs as a passing test: not when it, or a `describe()` around it, is
- * `skip`, `todo`, `fails`, `skipIf` or `runIf` (NOT_RUN).
+ * `skip`, `todo`, `fails`, `skipIf` or `runIf` (NOT_RUN). A table that does
+ * not run (`it.skip.each(rows)("…")`) is read as one call, so a filed one is
+ * listed; a running table is not read.
  */
 export function itCalls(
   text: string,
 ): Array<{ title: string; modifier: string | null; runs: boolean }> {
-  const notRun = notRunRanges(text);
-  return [...text.matchAll(IT_TITLE)].map((m) => ({
+  const { ranges, tables } = notRunCalls(text);
+  const calls = [...text.matchAll(IT_TITLE)].map((m) => ({
+    index: m.index,
     title: m[3]!,
     modifier: m[1] ?? null,
-    runs: !notRun.some(([from, to]) => m.index >= from && m.index < to),
+    runs: !ranges.some(([from, to]) => m.index >= from && m.index < to),
   }));
+  return [...calls, ...tables.map((t) => ({ ...t, runs: false }))]
+    .sort((a, b) => a.index - b.index)
+    .map(({ title, modifier, runs }) => ({ title, modifier, runs }));
 }
 
 /**
@@ -109,16 +115,22 @@ export function itCalls(
  */
 const NOT_RUN = new Set(["skip", "todo", "fails", "skipIf", "runIf"]);
 
-/**
- * The `[start, end)` offsets of each `describe`, `it` or `test` call with a
- * NOT_RUN modifier anywhere in its callee: `describe.skip(…)`, `it.fails(…)`,
- * `it.skipIf(c)(…)`, `describe.skip.each(rows)(…)`.
- */
-function notRunRanges(text: string): Array<[number, number]> {
+type NotRunCalls = {
+  /**
+   * The `[start, end)` offsets of each `describe`, `it` or `test` call with a
+   * NOT_RUN modifier anywhere in its callee: `describe.skip(…)`,
+   * `it.fails(…)`, `it.skipIf(c)(…)`, `describe.skip.each(rows)(…)`.
+   */
+  ranges: Array<[number, number]>;
+  /** The `it` tables among them (`it.skip.each(rows)("…")`), with titles. */
+  tables: Array<{ index: number; title: string; modifier: string }>;
+};
+
+function notRunCalls(text: string): NotRunCalls {
+  const out: NotRunCalls = { ranges: [], tables: [] };
   // `it.concurrent.skip` too: a modifier anywhere in the chain.
-  if (!/\.(?:skip|todo|fails|skipIf|runIf)\b/.test(text)) return [];
+  if (!/\.(?:skip|todo|fails|skipIf|runIf)\b/.test(text)) return out;
   const sf = ts.createSourceFile("test.ts", text, ts.ScriptTarget.Latest);
-  const out: Array<[number, number]> = [];
   const visit = (node: ts.Node): void => {
     if (ts.isCallExpression(node)) {
       let callee: ts.Expression = node.expression;
@@ -134,8 +146,22 @@ function notRunRanges(text: string): Array<[number, number]> {
         ts.isIdentifier(callee) &&
         ["describe", "it", "test"].includes(callee.text) &&
         modifiers.some((m) => NOT_RUN.has(m))
-      )
-        out.push([node.getStart(sf), node.end]);
+      ) {
+        const index = node.getStart(sf);
+        out.ranges.push([index, node.end]);
+        const title = node.arguments[0];
+        if (
+          callee.text === "it" &&
+          modifiers.includes("each") &&
+          title &&
+          (ts.isStringLiteralLike(title) || ts.isTemplateExpression(title))
+        )
+          out.tables.push({
+            index,
+            title: title.getText(sf).slice(1, -1),
+            modifier: modifiers.find((m) => NOT_RUN.has(m))!,
+          });
+      }
     }
     ts.forEachChild(node, visit);
   };

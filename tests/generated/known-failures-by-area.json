@@ -24,6 +24,10 @@
     {
       "tag": "cut C",
       "name": "Paired cut C, and its cleanup"
+    },
+    {
+      "tag": "round 2",
+      "name": "Round 2: what round 1 filed"
     }
   ],
   "total": {
@@ -31,7 +35,7 @@
     "playouts (CI)": 1,
     "playouts (weekly)": 189,
     "playouts (full games)": 106,
-    "skipped tests": 1043,
+    "skipped tests": 1280,
     "log-reading tests": 89
   },
   "lists": {
@@ -53,11 +57,11 @@
       "area 11": 46
     },
     "skipped tests": {
-      "area 15": 75,
+      "area 15": 267,
       "area 12": 48,
       "area 13": 135,
-      "area 11": 567,
-      "area 10": 104,
+      "area 11": 597,
+      "area 10": 119,
       "cut C": 114
     },
     "log-reading tests": {

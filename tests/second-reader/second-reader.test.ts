@@ -58,6 +58,9 @@ import { drivers as fxHiddenSweep2 } from "./fx-hidden-sweep-2.drivers.js";
 import { drivers as fxSearchLeaks } from "./fx-search-leaks.drivers.js";
 import { drivers as rulings3b } from "./rulings-3b.drivers.js";
 import { drivers as rulings3c } from "./rulings-3c.drivers.js";
+import { drivers as area15Credits } from "./area-15-credits.drivers.js";
+import { drivers as area15Keywords } from "./area-15-keywords.drivers.js";
+import { drivers as area15Marks } from "./area-15-marks.drivers.js";
 import type { Driver } from "./driving.js";
 
 /**
@@ -102,6 +105,10 @@ const BATCHES: Array<{
   { name: "fx-search-leaks", drivers: fxSearchLeaks },
   { name: "rulings-3b", drivers: rulings3b },
   { name: "rulings-3c", drivers: rulings3c },
+  {
+    name: "area-15",
+    drivers: { ...area15Credits, ...area15Keywords, ...area15Marks },
+  },
 ];
 
 /**
@@ -304,7 +311,8 @@ for (const { name, chapter, drivers } of BATCHES) {
           known.observations,
         );
       }
-    });
+      // One test plays every open position of its batch: over 100 in one.
+    }, 120_000);
   });
 }
 

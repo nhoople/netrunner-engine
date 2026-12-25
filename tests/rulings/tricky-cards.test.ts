@@ -93,7 +93,7 @@ function trickyCards(): Record<string, Entry[]> {
   const cards = loadCards();
   const out: Record<string, Entry[]> = {};
   for (const { tag } of OPEN_AREAS) {
-    if (tag === "cut C") continue; // no subject of its own
+    if (tag === "cut C" || tag === "round 2") continue; // no subject of its own
     const words = AREA_WORDS[tag];
     if (!words) throw new Error(`${tag}: an open area with no AREA_WORDS`);
     const entries: Entry[] = [];

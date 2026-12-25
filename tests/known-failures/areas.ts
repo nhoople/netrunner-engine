@@ -4,15 +4,17 @@
  * (docs/plans/cr-audit-standardization-program.md in nhoople/netrunner).
  * Every known-failure entry names one of them (tests/known-failures/).
  *
- * An entry is tagged with the area that clears it: `area 14`, or `cut B`
- * for the cleanup that rides with a paired cut. A skipped test carries the
- * tag in its title as `filed, area 14` (the rulings' and second reader's
- * wording); a JSON entry carries it in an `area` field.
+ * An entry is tagged with the area that clears it: `area 14`, `cut B` for
+ * the cleanup that rides with a paired cut, or `round 2` for a problem no
+ * area still to run owns, such as one in a finished area's code (the plan's
+ * "Rounds" section). A skipped test carries the tag in its title as
+ * `filed, area 14` (the rulings' and second reader's wording); a JSON entry
+ * carries it in an `area` field.
  *
  * When an area is done, its session clears its entries and deletes its row
  * here, so the check fails on any entry still tagged with it. A finished
- * area's leftover moves to the next area that touches its code, or to the
- * next paired cut's cleanup (the plan's decision of 2026-12-02).
+ * area's leftover moves to an area still to run that owns the procedure, or
+ * to `round 2`.
  */
 export const OPEN_AREAS = [
   { tag: "area 15", name: "Keywords and credits" },
@@ -24,6 +26,7 @@ export const OPEN_AREAS = [
   },
   { tag: "area 10", name: "Card flags and declarations" },
   { tag: "cut C", name: "Paired cut C, and its cleanup" },
+  { tag: "round 2", name: "Round 2: what round 1 filed" },
 ] as const;
 
 export type AreaTag = (typeof OPEN_AREAS)[number]["tag"];
@@ -49,8 +52,8 @@ export function isOpenArea(tag: string): tag is AreaTag {
   return TAGS.has(tag);
 }
 
-/** `filed, area 14` or `filed, cut B` in a test title. */
-const TITLE_TAG = /\bfiled, (area \d+|cut [A-Z]\d?)\b/g;
+/** `filed, area 14`, `filed, cut B` or `filed, round 2` in a test title. */
+const TITLE_TAG = /\bfiled, (area \d+|cut [A-Z]\d?|round \d+)\b/g;
 
 /**
  * The area tags a test title names (`filed, area 14`), open or not, so the

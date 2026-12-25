@@ -25,6 +25,15 @@
  * test's to make, with `act`. Each returns the new state; none changes the
  * state it is given except `newGame`'s own.
  *
+ * To reach and answer a choice: `toTurnBeginChoice` plays on to one that
+ * opens as a turn begins, and `takeOffer` and `declineOffer` answer a "you
+ * may"; `optionFor` is the action that picks an option by its label.
+ *
+ * To check one action: `takeListed` takes it only if it is listed right now,
+ * and returns the state before it, the state after it and its events.
+ * `actWithEvents` is `act` that also returns the events. `runToAccess` runs
+ * a server and stops while the Runner is accessing a named card.
+ *
  * What a test may still set directly, saying so in a comment: a number in a
  * player's pool (credits, tags, bad publicity) when how it got there is not
  * what the test is about.
@@ -35,11 +44,13 @@ import {
   legalActions,
 } from "../../src/index.js";
 import type { Action, GameState } from "../../src/index.js";
+import type { GameEvent } from "../../src/state/types/events.js";
 import type { ServerId } from "../../src/state/types/servers.js";
 import type { ZoneId } from "../../src/state/types/shared.js";
 import { answerBreachOnly, passIdle } from "../../src/demo/passIdle.js";
 import { putCard, replaceIdentity, startRunAt } from "./setup.js";
 import type { ReachableRunPhase, StartRunAtOptions } from "./setup.js";
+import { walk } from "./walk.js";
 
 /** Card definition ids to deal, each dealt as `<defId>-<n>` (`putCard`'s ids). */
 export interface Deal {
@@ -167,14 +178,19 @@ function discardChoice(s: GameState): string | undefined {
   return undefined;
 }
 
-function take(s: GameState, action: Action): GameState {
+function take(
+  s: GameState,
+  action: Action,
+  events: GameEvent[] = [],
+): GameState {
   const result = applyAction(s, action);
   if (!result.ok) {
     throw new Error(
       `${action.type} refused at ${s.timingKey}: ${result.error}`,
     );
   }
-  return passIdle(result.state);
+  events.push(...result.events);
+  return passIdle(result.state, (pass) => events.push(...pass.events));
 }
 
 /**
@@ -189,11 +205,12 @@ function takeWhenLegal(
   s: GameState,
   find: (legal: readonly Action[]) => Action | undefined,
   what: string,
+  events?: GameEvent[],
 ): GameState {
   for (let step = 0; step < 50; step++) {
     const legal = legalActions(s);
     const action = find(legal);
-    if (action) return take(s, action);
+    if (action) return take(s, action, events);
     const pass = legal.find((a) => a.type === "pass_window");
     if (
       !pass ||
@@ -226,6 +243,115 @@ export function act(s: GameState, action: Action): GameState {
     (legal) => legal.find((a) => sameAction(a, action)),
     JSON.stringify(action),
   );
+}
+
+/**
+ * `act`, with the events the action recorded: its own, then those of the
+ * passes made after it for a seat with nothing to do. The windows passed
+ * before the action are not in the list.
+ */
+export function actWithEvents(
+  s: GameState,
+  action: Action,
+): { state: GameState; events: GameEvent[] } {
+  const events: GameEvent[] = [];
+  const state = takeWhenLegal(
+    s,
+    (legal) => legal.find((a) => sameAction(a, action)),
+    JSON.stringify(action),
+    events,
+  );
+  return { state, events };
+}
+
+/**
+ * Take `action`, which must be listed at this moment, and nothing else: no
+ * window is passed before or after it. Returns the state before it, the
+ * state after it, and the events it recorded.
+ */
+export function takeListed(
+  s: GameState,
+  action: Action,
+): { before: GameState; state: GameState; events: GameEvent[] } {
+  const legal = legalActions(s);
+  const listed = legal.find((a) => sameAction(a, action));
+  if (!listed) {
+    throw new Error(
+      `takeListed: ${JSON.stringify(action)} is not listed at ${s.timingKey} (${legal.map((a) => a.type).join(", ")})`,
+    );
+  }
+  const before = structuredClone(s);
+  const result = applyAction(s, listed);
+  if (!result.ok) {
+    throw new Error(
+      `${action.type} refused at ${s.timingKey}: ${result.error}`,
+    );
+  }
+  return { before, state: result.state, events: result.events };
+}
+
+/** The action that picks the open choice's one option labelled `label`. */
+export function optionFor(s: GameState, label: string): Action {
+  const options = s.pendingChoice?.options ?? [];
+  const found = options.filter((o) => o.label === label);
+  if (found.length !== 1) {
+    throw new Error(
+      `optionFor: ${found.length} options are labelled "${label}" at ${s.timingKey} (${options.map((o) => o.label).join(", ")})`,
+    );
+  }
+  return { type: "choose_option", optionId: found[0]!.id };
+}
+
+/** An option that turns an offer down, or stops choosing. */
+const DECLINES = /^(decline|done|none)(-|$)/;
+
+/** The open choice's options, after passing the priority windows before it. */
+function openOffer(s: GameState, who: string) {
+  for (let step = 0; step < 50 && !s.pendingChoice; step++) {
+    const pass = legalActions(s).find((a) => a.type === "pass_window");
+    if (!pass || s.done || s.timingKey.endsWith(".takeAction")) break;
+    s = take(s, pass);
+  }
+  if (!s.pendingChoice) {
+    throw new Error(`${who}: no choice is open at ${s.timingKey}`);
+  }
+  return { s, options: s.pendingChoice.options };
+}
+
+/**
+ * Say yes to the open "you may" (or the next one to open in the windows
+ * before the next action). With one way to accept, that option is taken;
+ * with more, `which` names one by its id or by part of its label. Throws
+ * when no choice opens or the option is not exactly one.
+ */
+export function takeOffer(state: GameState, which?: string): GameState {
+  const { s, options } = openOffer(state, "takeOffer");
+  const accepts = options.filter((o) => !DECLINES.test(o.id));
+  const exact = accepts.filter((o) => o.id === which);
+  const found =
+    which === undefined
+      ? accepts
+      : exact.length > 0
+        ? exact
+        : accepts.filter((o) => o.label.includes(which));
+  if (found.length !== 1) {
+    throw new Error(
+      `takeOffer: ${found.length} options match at ${s.timingKey} (${options.map((o) => `${o.id}: ${o.label}`).join(", ")})`,
+    );
+  }
+  return act(s, { type: "choose_option", optionId: found[0]!.id });
+}
+
+/** Say no to the open "you may" (or the next to open, as `takeOffer`). Throws when it cannot be declined. */
+export function declineOffer(state: GameState): GameState {
+  const { s, options } = openOffer(state, "declineOffer");
+  const found = options.filter((o) => DECLINES.test(o.id));
+  if (found.length !== 1) {
+    throw new Error(
+      `declineOffer: the choice at ${s.timingKey} cannot be declined (${options.map((o) => `${o.id}: ${o.label}`).join(", ")})`,
+    );
+  }
+  return act(s, { type: "choose_option", optionId: found[0]!.id });
 }
 
 /** The same action: the same fields with the same values, none left out. */
@@ -367,6 +493,30 @@ export function toRunnerAction(s: GameState): GameState {
 }
 
 /**
+ * Play on passively to `side`'s next turn beginning with a choice open: a
+ * "when your turn begins" ability asking its question, or the order of
+ * several (CR 5.6.1d, 5.7.1d, 9.2.8d). From inside that player's turn it is
+ * their next turn. Throws when their action comes first, so no choice opened.
+ */
+export function toTurnBeginChoice(
+  s: GameState,
+  side: "corp" | "runner",
+): GameState {
+  // Both players' turns share a turn number, so watch for the other's turn.
+  let fresh = false;
+  return playUntil(s, (x) => {
+    if (x.activeSide !== side) fresh = true;
+    if (x.activeSide !== side || !fresh) return false;
+    if (atAction(side)(x)) {
+      throw new Error(
+        `toTurnBeginChoice: no choice opened as the ${side}'s turn began`,
+      );
+    }
+    return !!x.pendingChoice && !discardChoice(x);
+  });
+}
+
+/**
  * Play on to the Runner's next action and start a run there, walking it to
  * `phase` at `position` with `startRunAt` (tests/helpers/setup.ts), whose
  * options name the ice the Corp rezzes on approach.
@@ -379,6 +529,31 @@ export function startRun(
   options: StartRunAtOptions = {},
 ): GameState {
   return startRunAt(toRunnerAction(s), server, phase, position, options);
+}
+
+/**
+ * Run `server` from the Runner's next action and stop while they are
+ * accessing `cardId` (CR 7.2.2), before they steal it, trash it or finish.
+ * Cards the breach offers first are accessed on the way, and an agenda among
+ * them is stolen. Throws when a choice opens after the breach begins, or the
+ * run ends without accessing the card.
+ */
+export function runToAccess(
+  s: GameState,
+  server: ServerId,
+  cardId: string,
+  options: StartRunAtOptions = {},
+): GameState {
+  // One listed step at a time: `passIdle` would go on past an access where
+  // finishing it is all the Runner may do.
+  const at = walk(
+    startRun(s, server, "breach", null, options),
+    (x) => !x.run || x.run.accessingCardId === cardId,
+  );
+  if (!at.run) {
+    throw new Error(`runToAccess: the run ended without accessing ${cardId}`);
+  }
+  return at;
 }
 
 /**

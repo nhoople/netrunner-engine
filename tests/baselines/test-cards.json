@@ -56,12 +56,6 @@
       "reason": "How the engine skips a breach for a run event that sabotages 2; no printed skip-breach event sabotages 2 (Chastushka sabotages 4)"
     },
     {
-      "id": "test-prog-1",
-      "file": "tests/packs/parhelion.test.ts",
-      "area": "area 15",
-      "reason": "Spark of Inspiration's 10-credit reduction against a program costing 12; no printed program costs 12"
-    },
-    {
       "id": "test-ag-1",
       "file": "tests/state/access/access-a-card.test.ts",
       "area": "area 10",
