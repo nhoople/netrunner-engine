@@ -106,10 +106,10 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.6 | Movement | area 14 |  | 9 | 27 | 10 |
 | 6.7 | Success | area 14 |  | 72 | 149 | 50 |
 | 6.8 | Run Ends Phase | area 14 |  | 58 | 88 | 29 |
-| 6.9 | Steps of a Run | area 14 |  | 154 | 759 | 187 |
+| 6.9 | Steps of a Run | area 14 |  | 154 | 761 | 188 |
 | 7.1 | Accessing Cards | area 8 |  | 170 | 415 | 110 |
 | 7.2 | Steps of Accessing a Card | area 8 |  | 21 | 86 | 44 |
-| 7.3 | Breaching Servers | area 8 |  | 149 | 427 | 98 |
+| 7.3 | Breaching Servers | area 8 |  | 149 | 429 | 98 |
 | 7.4 | Determining Candidates | area 8 |  | 105 | 469 | 63 |
 | 7.5 | Steps of Breaching a Server | area 8 |  | 2 | 32 | 9 |
 | 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 277 | 661 | 149 |
@@ -121,7 +121,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.7 | Searching for Cards | area 13 |  | 246 | 564 | 80 |
 | 8.8 | Swapping Cards | area 3 |  | 103 | 247 | 47 |
 | 9.1 | General | fidelity |  | 159 | 473 | 107 |
-| 9.2 | Timing and Priority | fidelity |  | 208 | 594 | 162 |
+| 9.2 | Timing and Priority | fidelity |  | 208 | 597 | 162 |
 | 9.3 | Interpreting Card Text | fidelity |  | 93 | 235 | 84 |
 | 9.4 | Static Abilities | standardization |  | 8 | 70 | 15 |
 | 9.5 | Paid Abilities | area 11 |  | 136 | 101 | 42 |
@@ -143,9 +143,9 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 10.9 | Load and Empty | area 15 |  | 0 | 32 | 6 |
 | 10.10 | Charge | area 15 |  | 8 | 40 | 7 |
 | 10.11 | Mark | area 15 |  | 11 | 25 | 7 |
-| 10.12 | Sabotage | area 15 |  | 30 | 91 | 17 |
+| 10.12 | Sabotage | area 15 |  | 30 | 92 | 18 |
 | 10.13 | Dividends | area 15 |  | 11 | 21 | 7 |
-| 10.14 | Bidding | area 11 |  | 15 | 57 | 17 |
+| 10.14 | Bidding | area 11 |  | 15 | 58 | 17 |
 | 11.1 | Overview | reference |  | 0 | 0 | 0 |
 | 11.2 | Timing Structure of The Corp's Turn | reference |  | 1 | 3 | 3 |
 | 11.3 | Timing Structure of The Runner's Turn | reference |  | 1 | 0 | 0 |

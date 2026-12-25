@@ -8,7 +8,7 @@
     "abilities": 2303,
     "firedInPlayouts": 129,
     "neverFired": 2174,
-    "neverFiredNoTest": 534,
+    "neverFiredNoTest": 533,
     "neverRun": 46,
     "byArea": {
       "area 1": {
@@ -58,7 +58,7 @@
       },
       "area 11": {
         "neverFired": 506,
-        "noTest": 149,
+        "noTest": 148,
         "neverRun": 6
       },
       "area 12": {
@@ -389,6 +389,7 @@
     "aircheck#1": 5,
     "akhet#3": 1,
     "akhet#4": 3,
+    "akiko-nisei-head-case#1": 1,
     "alarm-clock#1": 1,
     "alexa-belsky#1": 4,
     "algernon#1": 2,
@@ -1039,7 +1040,7 @@
     "hayley-kaplan-universal-scholar#0": 2,
     "heartbeat#2": 2,
     "hearts-and-minds#0": 6,
-    "hedge-fund#0": 229,
+    "hedge-fund#0": 230,
     "helheim-servers#1": 5,
     "heliamphora#1": 4,
     "helium-3-deposit#0": 3,
@@ -1098,8 +1099,8 @@
     "iain-stirling-retired-spook#0": 2,
     "ibrahim-salem#3": 14,
     "ice-wall#2": 304,
-    "ichi-1-0#0": 4,
-    "ichi-1-0#1": 4,
+    "ichi-1-0#0": 5,
+    "ichi-1-0#1": 5,
     "ichi-1-0#2": 4,
     "ichi-2-0#1": 3,
     "ichi-2-0#2": 3,
@@ -1797,7 +1798,7 @@
     "slipstream#0": 12,
     "smartware-distributor#0": 7,
     "smartware-distributor#1": 4,
-    "snare#1": 52,
+    "snare#1": 53,
     "snatch-and-grab#0": 13,
     "sneakdoor-beta#0": 29,
     "snoop#0": 1,
@@ -4661,7 +4662,7 @@
         "class": "conditional",
         "name": "Whenever you breach R&D, you and the Corp secretly spend 0[credit], 1[credit], or 2[credit]. Reveal spent credits. If you and the Corp spent the same number of credits, access 1 additional card.",
         "area": "area 11",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 1
       }
     ],
@@ -12697,7 +12698,7 @@
         "class": "subroutine",
         "name": "ichi-1-0-trash-1",
         "area": "area 1",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 3
       },
       {
@@ -12705,7 +12706,7 @@
         "class": "subroutine",
         "name": "ichi-1-0-trash-2",
         "area": "area 1",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 3
       },
       {
@@ -20433,7 +20434,7 @@
         "class": "conditional",
         "name": "When the Runner accesses this asset anywhere except in Archives, you may pay 4[credit]. If you do, give the Runner 1 tag and do 3 net damage.",
         "area": "area 15",
-        "tests": 52,
+        "tests": 53,
         "sweeps": 2
       }
     ],
