@@ -194,8 +194,9 @@ describe("the plugin is on", () => {
 
   it("in the settings every Stryker run shares, by a path and name that load", async () => {
     const { plugins, ignorers } = strykerConfig("pr", []);
-    const own = plugins.filter((p) => isAbsolute(p));
+    const own = plugins.filter((p) => p.endsWith("/log-lines.mjs"));
     expect(own).toHaveLength(1);
+    expect(isAbsolute(own[0]!)).toBe(true);
     const loaded = (await import(own[0]!)) as {
       strykerPlugins: typeof strykerPlugins;
     };

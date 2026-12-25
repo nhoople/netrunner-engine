@@ -2,13 +2,13 @@
  * One list of every mutant a pull request's mutation run left open, all its
  * shards merged (TL-ci-rounds), so one round of tests can answer them all:
  *
- *   npx tsx scripts/mutation-pr-list.ts <folder> [--shards 4] [--commit SHA] [--run URL]
+ *   npx tsx scripts/mutation-pr-list.ts <folder> [--shards 8] [--commit SHA] [--run URL]
  *
  * `<folder>` holds the shards' `mutation-report-<N>/` artifacts as CI's
  * `mutation-list` job downloads them: each has the shard's Stryker report
  * (pr.json) and its outcome (pr-result.json, written by stryker/pr-run.mjs).
- * The list gives each shard's outcome, then every mutant that survived or
- * that no test ran, by owning area and file, with its line and mutation
+ * The list gives each shard's outcome, then every mutant that survived, timed
+ * out (stryker/caught.mjs) or that no test ran, by owning area and file, with its line and mutation
  * (survivorList in scripts/mutation-baseline.ts). A shard with no report
  * (cancelled, timed out, or failed before Stryker wrote one) is named, so a
  * short list is never mistaken for a whole one. A static mutant the shard
@@ -20,7 +20,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { untriedStatic } from "../stryker/pr-plan.mjs";
+import { MAX_PR_SHARDS, untriedStatic } from "../stryker/pr-plan.mjs";
 import { fileScores, survivorList } from "./mutation-baseline.js";
 
 /** The first line of the pull request comment, which the job finds it by. */
@@ -58,7 +58,7 @@ function outcome(result: ShardResult | null, hasReport: boolean): string {
 
 export function prList({
   dir,
-  shards = 4,
+  shards = MAX_PR_SHARDS,
   commit,
   run,
 }: {
@@ -89,6 +89,7 @@ export function prList({
   }
   const scores = fileScores(reports);
   const survived = scores.reduce((t, s) => t + s.survived, 0);
+  const timedOut = scores.reduce((t, s) => t + s.timedOut, 0);
   const untested = scores.reduce((t, s) => t + s.noCoverage, 0);
   const where = [
     commit && `commit \`${commit.slice(0, 12)}\``,
@@ -110,15 +111,15 @@ export function prList({
     lines.push(
       "No shard sent a report: the pull request changed no src/ line to mutate, or every shard stopped before Stryker ran (the run says which).",
     );
-  else if (survived + untested === 0)
+  else if (survived + timedOut + untested === 0)
     lines.push(
       missing.length
         ? `No open mutant in the shards that reported. Shard(s) ${missing.join(", ")} sent no report, so this list may be short.`
-        : "No mutant survived, and every mutant has a test that runs it.",
+        : "No mutant survived or timed out, and every mutant has a test that runs it.",
     );
   else {
     lines.push(
-      `**${survived + untested} open mutant(s): ${survived} survived, ${untested} no test runs.** Add a test that fails on each. If one cannot change behaviour, turn it off where it sits, with the reason: \`// Stryker disable next-line <mutator>: <why>\`.${missing.length ? ` Shard(s) ${missing.join(", ")} sent no report, so this list may be short.` : ""}`,
+      `**${survived + timedOut + untested} open mutant(s): ${survived} survived, ${timedOut} timed out, ${untested} no test runs.** Add a test that fails on each: the test files a pull request changes run first, so one that timed out is then caught in time. If one cannot change behaviour, turn it off where it sits, with the reason: \`// Stryker disable next-line <mutator>: <why>\`.${missing.length ? ` Shard(s) ${missing.join(", ")} sent no report, so this list may be short.` : ""}`,
       "",
       survivorList(scores, "### By area and file").trimEnd(),
     );
@@ -135,14 +136,14 @@ if (resolve(process.argv[1] ?? "") === resolve(import.meta.filename)) {
   const dir = args[0];
   if (!dir || dir.startsWith("--")) {
     console.error(
-      "usage: npx tsx scripts/mutation-pr-list.ts <folder> [--shards 4] [--commit SHA] [--run URL]",
+      "usage: npx tsx scripts/mutation-pr-list.ts <folder> [--shards 8] [--commit SHA] [--run URL]",
     );
     process.exit(1);
   }
   process.stdout.write(
     prList({
       dir,
-      shards: Number(arg("shards") ?? 4),
+      shards: Number(arg("shards") ?? MAX_PR_SHARDS),
       commit: arg("commit"),
       run: arg("run"),
     }),

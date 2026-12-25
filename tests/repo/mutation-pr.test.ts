@@ -18,7 +18,10 @@ import { delimiter, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { MARKER, prList } from "../../scripts/mutation-pr-list.js";
 import { mutantSpans } from "../../stryker/baseline-costs.mjs";
+import { TIMEOUT_FACTOR, isCaught, verdict } from "../../stryker/caught.mjs";
 import {
+  MAX_PR_SHARDS,
+  NARROW_BELOW,
   mergeCoverageMap,
   prShard,
   prTests,
@@ -80,11 +83,14 @@ describe("pull request mutation shards", () => {
     expect(() => prShard(["src/a.ts"], 0, 4, price)).toThrow(/not 1 to 4/);
   });
 
-  it("runs 4 shards beside the test shards, not after them, each through pr-run.mjs", () => {
+  it("starts every runner a scope may use beside the test shards, not after them, each through pr-run.mjs", () => {
     expect(job("mutation")).toMatch(/^ {4}needs: mutation-plan$/m);
     expect(job("mutation")).not.toMatch(/needs:.*\btests\b/);
-    expect(ci).toContain("shard: [1, 2, 3, 4]");
-    expect(ci).toContain("MUTATION_SHARD: ${{ matrix.shard }}/4");
+    const runners = Array.from({ length: MAX_PR_SHARDS }, (_, i) => i + 1);
+    expect(job("mutation")).toContain(`shard: [${runners.join(", ")}]`);
+    expect(ci).toContain(
+      `MUTATION_SHARD: \${{ matrix.shard }}/${MAX_PR_SHARDS}`,
+    );
     expect(ci).toContain("node stryker/pr-run.mjs");
   });
 
@@ -276,11 +282,14 @@ describe("the tests a shard runs", () => {
       "src/empty.ts": { commit: "c1", tests: [] },
     },
   };
+  const others = (n: number) =>
+    Array.from({ length: n }, (_, i) => `tests/z${i}.test.ts`);
   const all = [
     "tests/a.test.ts",
     "tests/b.test.ts",
     "tests/new.test.ts",
     "tests/x.test.ts",
+    ...others(13),
   ];
   const since = (commit: string) =>
     commit === "c2" ? ["tests/new.test.ts"] : [];
@@ -294,6 +303,18 @@ describe("the tests a shard runs", () => {
         "tests/x.test.ts",
       ],
     });
+  });
+
+  it("runs every test at once, and says why, when the map would keep a quarter of them or more", () => {
+    const mutate = ["src/a.ts:1-4", "src/b.ts"];
+    // 4 of 17 are kept above. One test file fewer, and a quarter are.
+    expect(prTests(map, mutate, since, all.slice(0, 16))).toEqual({
+      tests: null,
+      why: "the coverage map keeps 4 of 16 test files, too many for a narrowed run to save time",
+    });
+    // breachSteps.ts, CI run 51661843399: 530 of 1,113 files, and 3 of 4
+    // shards ran again in full.
+    expect(NARROW_BELOW).toBeLessThan(530 / 1113);
   });
 
   it("runs every test, and says why, when the map lacks a file, git cannot tell, or no test is left", () => {
@@ -357,9 +378,32 @@ describe("reusing the last results", () => {
   });
 });
 
+describe("which mutants are caught (stryker/caught.mjs)", () => {
+  const loop = {
+    status: "Timeout",
+    statusReason: "Hit limit reached (501/500)",
+  };
+
+  it("a failed test and the loop limit catch one; a timeout by the clock does not", () => {
+    expect(verdict({ status: "Killed" })).toBe("Killed");
+    expect(verdict(loop)).toBe("LoopLimit");
+    // Stryker gives a timeout by the clock no reason.
+    expect(verdict({ status: "Timeout" })).toBe("Timeout");
+    expect(verdict({ status: "Timeout", statusReason: "slow" })).toBe(
+      "Timeout",
+    );
+    expect(
+      ["Killed", "LoopLimit", "Timeout", "Survived", "NoCoverage"].filter(
+        isCaught,
+      ),
+    ).toEqual(["Killed", "LoopLimit"]);
+  });
+});
+
 describe("running a narrowed or reused shard again in full", () => {
   it("does so on a failure, no report, or any mutant not killed, a timeout included", () => {
     expect(runAgainInFull(0, { Killed: 9, Ignored: 2 })).toBe(false);
+    expect(runAgainInFull(0, { Killed: 9, LoopLimit: 1 })).toBe(false);
     expect(runAgainInFull(1, { Killed: 9 })).toBe(true);
     expect(runAgainInFull(0, null)).toBe(true);
     expect(runAgainInFull(0, { Killed: 9, Survived: 1 })).toBe(true);
@@ -406,11 +450,15 @@ describe("static mutants, which run when a module loads", () => {
   it("run only their covering tests, and against every test in the second run alone", () => {
     expect(config({ MUTATION_STATIC: "", MUTATION_REUSE: "" })).toMatchObject({
       ignoreStatic: true,
-      timeoutFactor: 1.5,
+      timeoutFactor: TIMEOUT_FACTOR,
       force: true,
     });
     expect(config({ MUTATION_STATIC: "1", MUTATION_REUSE: "1" })).toMatchObject(
-      { ignoreStatic: false, timeoutFactor: 4, force: false },
+      {
+        ignoreStatic: false,
+        timeoutFactor: TIMEOUT_FACTOR,
+        force: false,
+      },
     );
   });
 
@@ -529,6 +577,32 @@ process.exit(run.status);
     });
   });
 
+  const timeout = { status: "Timeout", coveredBy: ["1"] };
+
+  it("fail the shard when one timed out by the clock, though Stryker passes it", () => {
+    const slow = shardRun([{ status: 0, mutants: [killed, timeout] }]);
+    expect(slow.status, slow.out).toBe(1);
+    expect(slow.result).toMatchObject({
+      status: 1,
+      counts: { Killed: 1, Timeout: 1 },
+    });
+    expect(slow.out).toContain("1 mutant(s) timed out");
+  });
+
+  it("pass the shard when one ran past the loop limit", () => {
+    const loop = shardRun([
+      {
+        status: 0,
+        mutants: [
+          killed,
+          { ...timeout, statusReason: "Hit limit reached (501/500)" },
+        ],
+      },
+    ]);
+    expect(loop.status, loop.out).toBe(0);
+    expect(loop.result).toMatchObject({ counts: { Killed: 1, LoopLimit: 1 } });
+  });
+
   it("fail the shard when one is still untried, whatever Stryker says", () => {
     const run = shardRun([
       { status: 0, mutants: [killed, untried] },
@@ -579,12 +653,13 @@ describe("the list of every shard's open mutants", () => {
     shardDir(
       root,
       1,
-      { status: 1, counts: { Killed: 3, Survived: 1 } },
+      { status: 1, counts: { Killed: 3, Survived: 1, Timeout: 1 } },
       {
         "/home/runner/work/x/src/state/rez/rez.ts": {
           mutants: [
             mutant("Killed", 3),
             mutant("Survived", 12, "EqualityOperator"),
+            mutant("Timeout", 20),
           ],
         },
       },
@@ -600,6 +675,7 @@ describe("the list of every shard's open mutants", () => {
     );
     const list = prList({
       dir: root,
+      shards: 4,
       commit: "0123456789abcdef",
       run: "https://example.test/run/1",
     });
@@ -608,18 +684,21 @@ describe("the list of every shard's open mutants", () => {
       "For commit `0123456789ab`, [run](https://example.test/run/1).",
     );
     expect(list).toContain(
-      "| 1 | 1 | **failed** (exit 1): Killed 3, Survived 1 |",
+      "| 1 | 1 | **failed** (exit 1): Killed 3, Survived 1, Timeout 1 |",
     );
     expect(list).toContain("| 2 | 0 | no entries |");
     expect(list).toContain("| 3 | 1 | **failed** (exit 1): NoCoverage 1 |");
     expect(list).toMatch(/\| 4 \| \? \| \*\*no report\*\*/);
-    expect(list).toContain("**2 open mutant(s): 1 survived, 1 no test runs.**");
+    expect(list).toContain(
+      "**3 open mutant(s): 1 survived, 1 timed out, 1 no test runs.**",
+    );
     expect(list).toContain(
       "Shard(s) 4 sent no report, so this list may be short.",
     );
     expect(list).toContain("### By area and file");
     expect(list).toContain("src/state/rez/rez.ts");
     expect(list).toContain("- line 12: EqualityOperator survived");
+    expect(list).toContain("- line 20: StringLiteral (timed out)");
     expect(list).toContain("- line 40: StringLiteral (no test runs it)");
     expect(list).not.toContain("/home/runner");
   });
@@ -635,14 +714,16 @@ describe("the list of every shard's open mutants", () => {
       },
     });
     const list = prList({ dir: root, shards: 1 });
-    expect(list).toContain("**1 open mutant(s): 0 survived, 1 no test runs.**");
+    expect(list).toContain(
+      "**1 open mutant(s): 0 survived, 0 timed out, 1 no test runs.**",
+    );
     expect(list).toContain("- line 7: StringLiteral (no test runs it)");
     expect(list).not.toContain("line 8");
   });
 
   it("says when nothing is open, and when no shard reported at all", () => {
     const root = mkdtempSync(join(tmpdir(), "mutation-list-"));
-    for (const shard of [1, 2, 3, 4])
+    for (let shard = 1; shard <= MAX_PR_SHARDS; shard++)
       shardDir(
         root,
         shard,
@@ -652,7 +733,7 @@ describe("the list of every shard's open mutants", () => {
         },
       );
     expect(prList({ dir: root })).toContain(
-      "No mutant survived, and every mutant has a test that runs it.",
+      "No mutant survived or timed out, and every mutant has a test that runs it.",
     );
     expect(
       prList({ dir: mkdtempSync(join(tmpdir(), "mutation-list-")) }),
@@ -670,7 +751,7 @@ describe("the list of every shard's open mutants", () => {
       );
     // Shard 2's dry run failed: it wrote its result, with no counts and no pr.json.
     shardDir(root, 2, { status: 1 });
-    const list = prList({ dir: root });
+    const list = prList({ dir: root, shards: 4 });
     expect(list).toContain("| 2 | 1 | **failed** (exit 1): no report |");
     expect(list).not.toContain("No mutant survived");
     expect(list).toContain(
@@ -687,7 +768,7 @@ describe("the list of every shard's open mutants", () => {
     );
     const run = spawnSync(process.execPath, [resolve("stryker/pr-run.mjs")], {
       cwd: root,
-      env: { ...process.env, MUTATION_SHARD: "3/4", GITHUB_STEP_SUMMARY: "" },
+      env: { ...process.env, MUTATION_SHARD: "7/8", GITHUB_STEP_SUMMARY: "" },
       encoding: "utf8",
     });
     expect(run.status, run.stderr).toBe(0);
@@ -696,8 +777,8 @@ describe("the list of every shard's open mutants", () => {
         readFileSync(join(root, "reports/mutation/pr-result.json"), "utf8"),
       ),
     ).toEqual({
-      shard: 3,
-      count: 4,
+      shard: 7,
+      count: 8,
       entries: [],
       status: 0,
       counts: null,
