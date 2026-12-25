@@ -4643,6 +4643,112 @@
           "why": "Taurus: \"Trace[2]. If successful, trash 1 piece of hardware. If your trace strength is 5 or greater, trash 1 piece of hardware.\" CR 10.8.4: 2 against 2 is unsuccessful, and the trace strength 2 is below 5 (CR 10.8.5 makes the second sentence its own condition), so no hardware is trashed."
         }
       ]
+    },
+    {
+      "id": "4.1.2b-quantum-predictive-model-tagged",
+      "confidence": "derived",
+      "rules": ["4.1.1c", "4.1.2b", "7.1.2", "7.1.6", "7.1.7", "7.2.1", "10.5.2", "9.6.5c", "1.17.1", "1.17.3e", "1.17.4", "4.6.8e", "8.5.8", "10.3.1h", "6.9.5"],
+      "cards": ["Quantum Predictive Model"],
+      "position": "Runner's turn. The Runner has 1 tag and no Paparazzi. Quantum Predictive Model (1 agenda point) is the only card in the root of a remote server with no ice; it is unrezzed and has no counters. Both score areas are empty.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs that remote server, the run succeeds, and the Runner accesses Quantum Predictive Model. Its ability resolves."
+        },
+        { "label": "end", "do": "The run is over." }
+      ],
+      "expect": [
+        {
+          "at": "access",
+          "observe": "zone(Quantum Predictive Model)",
+          "equals": "corp-score",
+          "why": "Quantum Predictive Model: \"When the Runner accesses this agenda while they are tagged, add it to your score area.\" CR 10.5.2: the Runner is tagged with 1 tag, and the stipulation is met at the moment of the access (CR 7.2.1, 9.6.5c). CR 4.1.1c and 4.1.2b: the card is in exactly one zone and the move is instantaneous, so it is in the Corp's score area and nowhere else."
+        },
+        {
+          "at": "access",
+          "observe": "installed(Quantum Predictive Model)",
+          "equals": false,
+          "why": "CR 4.1.2b: \"The card is never in both zones at once\". Once it is in the score area it is no longer installed in the root of the remote server."
+        },
+        {
+          "at": "access",
+          "observe": "faceup(Quantum Predictive Model)",
+          "equals": true,
+          "why": "CR 1.17.4: \"Agendas are always added to the score area faceup, regardless of their previous faceup/facedown status.\""
+        },
+        {
+          "at": "access",
+          "observe": "serverCards(remote)",
+          "equals": [],
+          "why": "Key outside the README table: the titles of the cards installed in the root of the remote server or protecting it. Quantum Predictive Model was the only one and has left (CR 4.1.1c: a card exists in exactly 1 zone at a time)."
+        },
+        {
+          "at": "access",
+          "observe": "corp.score",
+          "equals": 1,
+          "why": "CR 1.17.1: the score is the sum of the agenda points on agendas in the score area; Quantum Predictive Model is worth 1."
+        },
+        {
+          "at": "access",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "CR 7.1.7: \"If a card moves to another location while it is being accessed, the access ends immediately.\" The Runner steals only an agenda they are still accessing (CR 7.1.6), so nothing is stolen."
+        },
+        {
+          "at": "access",
+          "observe": "accessed",
+          "equals": ["Quantum Predictive Model"],
+          "why": "The card was accessed (CR 7.2.1) before its ability moved it; it was the only candidate."
+        },
+        {
+          "at": "end",
+          "observe": "run.active",
+          "equals": false,
+          "why": "The breach has no other candidate, and by CR 4.6.8e, when a server ceases to exist during a run against it, \"the run ends\"."
+        },
+        {
+          "at": "end",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "CR 6.9.5: the run was declared successful before the breach. CR 4.6.8e makes a run on a server that ceased to exist \"neither\" only \"Unless the run has already been declared either successful or unsuccessful\"."
+        },
+        {
+          "at": "end",
+          "observe": "zone(Quantum Predictive Model)",
+          "equals": "corp-score",
+          "why": "Nothing moves it again; it stays in the Corp's score area (CR 4.1.1c)."
+        },
+        {
+          "at": "end",
+          "observe": "serverCards(remote)",
+          "equals": [],
+          "why": "The remote server holds no card."
+        },
+        {
+          "at": "end",
+          "observe": "server.exists(remote)",
+          "equals": false,
+          "why": "Key outside the README table: whether the remote server still exists. CR 4.6.8e: \"During checkpoints, a remote server ceases to exist if there are no cards installed in its root and no cards installed protecting it.\" (also CR 8.5.8 and 10.3.1h)."
+        },
+        {
+          "at": "end",
+          "observe": "corp.score",
+          "equals": 1,
+          "why": "CR 1.17.1; unchanged."
+        },
+        {
+          "at": "end",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "Nothing was stolen."
+        },
+        {
+          "at": "end",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "Nothing removed the tag."
+        }
+      ]
     }
   ]
 }
