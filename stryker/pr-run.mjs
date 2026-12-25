@@ -53,7 +53,7 @@ import { verdict } from "./caught.mjs";
 import {
   keepOwn,
   partEntry,
-  partRange,
+  partRanges,
   prParts,
   prShard,
   prShards,
@@ -77,7 +77,7 @@ const units =
   shard > count
     ? []
     : prShard([...minutes.keys()], shard, count, (unit) => minutes.get(unit));
-const mutate = units.map(partRange);
+const mutate = (await Promise.all(units.map(partRanges))).flat();
 const split = units.some((unit) => partEntry(unit) !== unit);
 const summary = [`### Mutation shard ${shard} of ${runners}`, ""];
 const say = (line) => {

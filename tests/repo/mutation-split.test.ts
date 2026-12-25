@@ -15,7 +15,7 @@ import {
   keepOwn,
   ownsMutant,
   partEntry,
-  partRange,
+  partRanges,
   prParts,
   prShard,
   prShards,
@@ -42,11 +42,14 @@ const logger = {
   fatal: silent,
 };
 
-/** The mutants Stryker runs for a shard with these units, as `file key`. */
+/**
+ * The mutants Stryker runs for a shard with these units, as `file key`: the
+ * shard's `own`, which its report keeps (keepOwn), and any `extra`.
+ */
 async function live(units: string[]) {
   const ranges = new Map<string, object[]>();
-  for (const unit of units) {
-    const m = /^(.+?)(?::(\d+)-(\d+))?$/.exec(partRange(unit))!;
+  for (const range of (await Promise.all(units.map(partRanges))).flat()) {
+    const m = /^(.+?)(?::(\d+)-(\d+))?$/.exec(range)!;
     // As Stryker reads a range: 0-based lines, whole.
     ranges.set(m[1]!, [
       ...(ranges.get(m[1]!) ?? []),
@@ -73,15 +76,19 @@ async function live(units: string[]) {
     line: p.line + 1,
     column: p.column + 1,
   });
-  return mutants
-    .filter((m) => m.status !== "Ignored")
-    .map((m) => {
-      const location = {
-        start: oneBased(m.location.start),
-        end: oneBased(m.location.end),
-      };
-      return `${m.fileName} ${mutantKey({ ...m, location })}`;
-    });
+  const own: string[] = [];
+  const extra: string[] = [];
+  for (const m of mutants) {
+    if (m.status === "Ignored") continue;
+    const location = {
+      start: oneBased(m.location.start),
+      end: oneBased(m.location.end),
+    };
+    (ownsMutant(units, m.fileName, location.start.line) ? own : extra).push(
+      `${m.fileName} ${mutantKey({ ...m, location })}`,
+    );
+  }
+  return { own, extra };
 }
 
 /** Each shard's units for a scope, and the mutants it tests as `file key`. */
@@ -104,11 +111,12 @@ async function split(scope: string[]) {
   const shards = Array.from({ length: COUNT }, (_, i) =>
     prShard(units, i + 1, COUNT, (unit) => minutes.get(unit)!),
   );
-  const tested = await Promise.all(shards.map(live));
+  const runs = await Promise.all(shards.map(live));
   return {
     minutes,
     shards,
-    tested,
+    tested: runs.map(({ own }) => own),
+    extra: runs.flatMap(({ extra }) => extra),
     all: all.map(({ file, key }) => `${file} ${key}`),
   };
 }
@@ -116,10 +124,12 @@ async function split(scope: string[]) {
 describe("splitting a large file across the shards", () => {
   it("tests every mutant of a whole file in exactly one shard, and gives each shard some", async () => {
     for (const file of [breach, encounter]) {
-      const { tested, all, shards } = await split([file]);
+      const { tested, extra, all, shards } = await split([file]);
       expect(tested.flat().sort()).toEqual(all.sort());
       expect(tested.map((t) => t.length > 0)).toEqual([true, true, true, true]);
       expect(new Set(shards.flat().map(partEntry))).toEqual(new Set([file]));
+      // Tested in a second shard too, and left out of its report.
+      expect(extra.length).toBeLessThan(all.length / 10);
     }
   });
 
@@ -137,8 +147,9 @@ describe("splitting a large file across the shards", () => {
   it("tests a mutant that crosses a cut, in the shard its first line is in", async () => {
     const { minutes, tested } = await split([encounter]);
     const cuts = [...minutes.keys()]
-      .slice(1)
-      .map((u) => +/@(\d+)/.exec(u)![1]!);
+      .flatMap((unit) => partEntry(unit) !== unit && unit.split("@")[1]!)
+      .flatMap((lines) => (lines || "").split(","))
+      .map((lines) => Number.parseInt(lines));
     const spans = (await mutantSpans([encounter]))[encounter]!;
     const crossing = spans.filter(({ span }) =>
       cuts.some((cut) => span[0] < cut && span[1] >= cut),
@@ -192,6 +203,28 @@ describe("splitting a large file across the shards", () => {
     expect(Math.max(...each)).toBeLessThan(atLoad.length / 2);
   });
 
+  it("deals neighbouring lines to different shards, so a cluster no test catches is not one shard's", async () => {
+    const spans = (await mutantSpans([breach]))[breach]!;
+    // Any 13 load-time mutants in a row: CI run 51733686392 had one shard
+    // with 13 that all survived, and stopped it at 180 minutes.
+    const lines = spans
+      .filter((m) => m.atLoad)
+      .map(({ span }) => span[0])
+      .sort((a, b) => a - b);
+    const units = [...(await prParts([breach], 8)).keys()];
+    expect(units).toHaveLength(8);
+    const most = lines.slice(12).map((_, i) => {
+      const row = lines.slice(i, i + 13);
+      return Math.max(
+        ...units.map(
+          (unit) =>
+            row.filter((line) => ownsMutant([unit], breach, line)).length,
+        ),
+      );
+    });
+    expect(Math.max(...most)).toBeLessThanOrEqual(7);
+  });
+
   it("gives a scope more shards when its mutants would take one past 45 minutes, up to the runners there are", async () => {
     const many = Array.from({ length: 10 }, (_, i) => `src/none-${i}.ts`);
     const shards = (minutes: number, most?: number) =>
@@ -235,13 +268,36 @@ describe("a shard's own mutants", () => {
     expect(partEntry(own[1]!)).toBe("src/b.ts");
   });
 
-  it("are given to Stryker from the part's first line to the entry's end", () => {
-    expect(own.map(partRange)).toEqual([
-      "src/a.ts:31-90",
-      "src/b.ts",
-      "src/c.ts:5-9",
+  it("are those that start in any piece of a part", () => {
+    const unit = "src/a.ts:1-90@5-9,31-60,81-Infinity";
+    expect(partEntry(unit)).toBe("src/a.ts:1-90");
+    const owned = [4, 5, 9, 10, 30, 31, 60, 61, 80, 81, 90, 91].filter((line) =>
+      ownsMutant([unit], "src/a.ts", line),
+    );
+    expect(owned).toEqual([5, 9, 31, 60, 81, 90]);
+  });
+
+  it("are given to Stryker from each piece's first line to the last line of a mutant that starts in it", async () => {
+    expect(await partRanges("src/b.ts")).toEqual(["src/b.ts"]);
+    expect(await partRanges("src/c.ts:5-9")).toEqual(["src/c.ts:5-9"]);
+    const spans = (await mutantSpans([breach]))[breach]!;
+    const end = (from: number, to: number, last = Infinity) =>
+      Math.max(
+        ...spans
+          .filter((m) => m.span[0] >= from && m.span[0] <= to)
+          .map((m) => m.span[1])
+          .filter((line) => line <= last),
+      );
+    // A body that starts in 150-160 ends after it.
+    expect(end(150, 160)).toBeGreaterThan(160);
+    expect(await partRanges(`${breach}@150-160,234-Infinity`)).toEqual([
+      `${breach}:150-${end(150, 160)}`,
+      `${breach}:234-${end(234, Infinity)}`,
     ]);
-    expect(partRange("src/a.ts@31-60")).toBe("src/a.ts:31-999999");
+    // Never past the entry's own last line.
+    expect(await partRanges(`${breach}:1-161@150-160`)).toEqual([
+      `${breach}:150-${end(150, 160, 161)}`,
+    ]);
   });
 
   it("are the only ones left in the shard's report", () => {

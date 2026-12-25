@@ -27,7 +27,7 @@ export declare function prShards(
   atLoadMinutes?: number,
 ): Promise<number>;
 export declare function partEntry(unit: string): string;
-export declare function partRange(unit: string): string;
+export declare function partRanges(unit: string): Promise<string[]>;
 export declare function touchesOwn(
   units: string[],
   file: string,

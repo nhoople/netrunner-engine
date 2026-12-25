@@ -104,19 +104,30 @@ const MIN_PART = 10;
  * nothing, but a pull request runs them against every test. In CI run
  * 51672087473 they took 3 to 5 minutes each, and the runner that had 49 of
  * breachSteps.ts's 78 was stopped at 180 minutes. One that survives takes 5
- * to 8 minutes, and one a test catches should take seconds (AT_LOAD_FIRST in
- * stryker/likely-tests.mjs).
+ * to 12 minutes, and one a test catches takes seconds (AT_LOAD_FIRST in
+ * stryker/likely-tests.mjs). Nothing tells them apart before the run, so this
+ * is their average, and DEAL_MINUTES spreads them.
  */
 const AT_LOAD_MINUTES = 3;
 
 /**
+ * The minutes of an entry's neighbouring lines that stay together when it is
+ * cut. The pieces are dealt out in turn, because mutants no test catches come
+ * in clusters: as one block of lines per runner, one had 13 load-time mutants
+ * in a row that all ran against every test, and was stopped at 180 minutes
+ * while others took 50 (CI run 51733686392). Smaller pieces would cut through
+ * more mutants, which two runners then both test (stryker/part-lines.mjs).
+ */
+const DEAL_MINUTES = 6;
+
+/**
  * The units `count` shards share, and each one's minutes. A unit is a scope
  * entry, or, for an entry that would take more than a shard's even share, a
- * part of one: `<entry>@<from>-<to>`, its mutants that start on those lines.
- * The parts of an entry follow one another, so each of its mutants is in
- * exactly one, also a mutant that crosses a cut (stryker/part-lines.mjs).
- * The cuts are cutFile's, as the nightly pieces', by the cost table's minutes
- * and AT_LOAD_MINUTES.
+ * part of one: `<entry>@<from>-<to>,<from>-<to>...`, its mutants that start
+ * on those lines. The pieces of an entry follow one another and each goes to
+ * one part, so each of its mutants is in exactly one, also a mutant that
+ * crosses a cut (stryker/part-lines.mjs). The cuts are cutFile's, as the
+ * nightly pieces', by the cost table's minutes and AT_LOAD_MINUTES.
  */
 export async function prParts(
   mutate,
@@ -162,21 +173,22 @@ export async function prParts(
       units.set(entry, m);
       continue;
     }
-    const { pieces } = cutFile(
-      inEntry(entry),
-      m,
-      // A part for each shard, so two large entries fill the shards evenly.
-      // A hair over, so rounding never makes one part more.
-      Math.max((m / count) * (1 + 1e-9), MIN_PART),
+    // A part for each shard, so two large entries fill the shards evenly.
+    const parts = Array.from(
+      { length: Math.min(count, Math.ceil(m / MIN_PART)) },
+      () => ({ minutes: 0, lines: [] }),
     );
-    if (pieces.length < 2) units.set(entry, m);
+    const { pieces } = cutFile(inEntry(entry), m, DEAL_MINUTES);
+    pieces.forEach(([first, piece], i) => {
+      const least = parts.reduce((a, b) => (b.minutes < a.minutes ? b : a));
+      least.minutes += piece;
+      least.lines.push(`${first}-${(pieces[i + 1]?.[0] ?? Infinity) - 1}`);
+    });
+    const used = parts.filter(({ lines }) => lines.length > 0);
+    if (used.length < 2) units.set(entry, m);
     else
-      pieces.forEach(([first, part], i) =>
-        units.set(
-          `${entry}@${first}-${(pieces[i + 1]?.[0] ?? Infinity) - 1}`,
-          part,
-        ),
-      );
+      for (const part of used)
+        units.set(`${entry}@${part.lines.join(",")}`, part.minutes);
   }
   return units;
 }
@@ -217,24 +229,28 @@ function mutantCosts(spans, pieces = [[1, spans.length]], atLoadMinutes) {
   });
 }
 
-/** The scope entry a unit of prParts is, or is a part of. */
-export const partEntry = (unit) => unit.replace(/@\d+-(\d+|Infinity)$/, "");
+/** The lines of a part, after its entry. */
+const PART = /@(\d+-(?:\d+|Infinity)(?:,\d+-(?:\d+|Infinity))*)$/;
 
-/** The first and last line a mutant of a unit starts on. */
+/** The scope entry a unit of prParts is, or is a part of. */
+export const partEntry = (unit) => unit.replace(PART, "");
+
+/** The first and last lines between which a unit's mutants start. */
 function unitLines(unit) {
   const [from, to] = entryLines(partEntry(unit));
-  const part = /@(\d+)-(\d+|Infinity)$/.exec(unit);
-  return part
-    ? [Math.max(from, Number(part[1])), Math.min(to, Number(part[2]))]
-    : [from, to];
+  const part = PART.exec(unit);
+  if (!part) return [[from, to]];
+  return part[1].split(",").map((lines) => {
+    const [first, last] = lines.split("-").map(Number);
+    return [Math.max(from, first), Math.min(to, last)];
+  });
 }
 
 /** Whether lines `first` to `last` (1-based) of `file` hold one of these units' lines. */
 export function touchesOwn(units, file, first, last) {
   return units.some((unit) => {
     if (entryFile(partEntry(unit)) !== file) return false;
-    const [from, to] = unitLines(unit);
-    return first <= to && last >= from;
+    return unitLines(unit).some(([from, to]) => first <= to && last >= from);
   });
 }
 
@@ -242,19 +258,26 @@ export function touchesOwn(units, file, first, last) {
 export const ownsMutant = (units, file, line) =>
   touchesOwn(units, file, line, line);
 
-/** Past the end of any file: Stryker's ranges need a last line. */
-const LAST_LINE = 999999;
-
 /**
- * What Stryker is given to mutate for a unit: a whole entry as it is, a part
- * from its first line to the entry's end, so that a mutant that starts in
- * the part and ends after it is inside (stryker/part-lines.mjs).
+ * What Stryker is given to mutate for a unit: a whole entry as it is; for a
+ * part, each of its pieces from its first line to the last line of a mutant
+ * that starts in it, so that one that ends after the piece is inside
+ * (stryker/part-lines.mjs).
  */
-export function partRange(unit) {
+export async function partRanges(unit) {
   const entry = partEntry(unit);
-  if (entry === unit) return entry;
-  const to = Math.min(entryLines(entry)[1], LAST_LINE);
-  return `${entryFile(entry)}:${unitLines(unit)[0]}-${to}`;
+  if (entry === unit) return [entry];
+  const file = entryFile(entry);
+  // As in withMutants: that module needs installed packages.
+  const { mutantSpans } = await import("./baseline-costs.mjs");
+  const spans = (await mutantSpans([file]))[file];
+  const end = entryLines(entry)[1];
+  return unitLines(unit).flatMap(([from, to]) => {
+    const ends = spans
+      .filter(({ span }) => span[0] >= from && span[0] <= to && span[1] <= end)
+      .map(({ span }) => span[1]);
+    return ends.length > 0 ? [`${file}:${from}-${Math.max(...ends)}`] : [];
+  });
 }
 
 /** A shard's Stryker report with only the mutants of its own units. */
@@ -279,8 +302,8 @@ export function keepOwn(report, units) {
  * The scope entries shard `shard` (1 to `count`) mutates: the costliest
  * entry first, each to the shard with the fewest minutes so far. Two parts
  * of one entry (prParts, which makes at most `count`) go to different
- * shards, as stryker/part-lines.mjs needs. The same scope and costs give the
- * same shards; each shard's entries are sorted.
+ * shards, so that no shard has more than its share of one file. The same
+ * scope and costs give the same shards; each shard's entries are sorted.
  */
 export function prShard(
   mutate,
