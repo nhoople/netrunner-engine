@@ -53,7 +53,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.18 | Advancing Cards | area 12 |  | 29 | 113 | 41 |
 | 1.19 | Trashing | area 1 |  | 134 | 103 | 58 |
 | 1.20 | Memory | area 6 |  | 1 | 43 | 12 |
-| 1.21 | Card Visibility | area 4 |  | 196 | 704 | 199 |
+| 1.21 | Card Visibility | area 4 |  | 196 | 705 | 200 |
 | 2.1 | Name | reference |  | 1 | 2 | 1 |
 | 2.2 | Unique Symbol | reference |  | 0 | 0 | 0 |
 | 2.3 | Play Cost, Install Cost, or Rez Cost | reference |  | 0 | 12 | 5 |
@@ -121,19 +121,19 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.7 | Searching for Cards | area 13 |  | 246 | 564 | 80 |
 | 8.8 | Swapping Cards | area 3 |  | 103 | 247 | 47 |
 | 9.1 | General | fidelity |  | 159 | 473 | 107 |
-| 9.2 | Timing and Priority | fidelity |  | 202 | 565 | 159 |
+| 9.2 | Timing and Priority | fidelity |  | 202 | 566 | 160 |
 | 9.3 | Interpreting Card Text | fidelity |  | 93 | 235 | 84 |
 | 9.4 | Static Abilities | standardization |  | 8 | 70 | 15 |
 | 9.5 | Paid Abilities | area 11 |  | 136 | 101 | 42 |
 | 9.6 | Conditional Abilities | fidelity |  | 278 | 631 | 152 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 9 | 2 |
 | 9.8 | Subroutines | area 11 |  | 45 | 93 | 22 |
-| 9.9 | Interrupts and Replacement Effects | fidelity |  | 219 | 335 | 76 |
+| 9.9 | Interrupts and Replacement Effects | fidelity |  | 219 | 336 | 77 |
 | 9.10 | Lingering Effects | standardization |  | 92 | 91 | 32 |
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 128 | 43 |
 | 9.12 | Other Rules and Terminology | standardization |  | 188 | 668 | 143 |
 | 10.1 | General | reference |  | 25 | 68 | 32 |
-| 10.2 | Information | area 4 |  | 446 | 1771 | 308 |
+| 10.2 | Information | area 4 |  | 446 | 1773 | 309 |
 | 10.3 | Checkpoints | fidelity |  | 269 | 378 | 97 |
 | 10.4 | Damage | area 9 |  | 49 | 146 | 55 |
 | 10.5 | Tags | area 15 |  | 20 | 38 | 10 |
@@ -143,7 +143,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 10.9 | Load and Empty | area 15 |  | 0 | 32 | 6 |
 | 10.10 | Charge | area 15 |  | 8 | 40 | 7 |
 | 10.11 | Mark | area 15 |  | 11 | 25 | 7 |
-| 10.12 | Sabotage | area 15 |  | 30 | 87 | 15 |
+| 10.12 | Sabotage | area 15 |  | 30 | 89 | 16 |
 | 10.13 | Dividends | area 15 |  | 11 | 21 | 7 |
 | 10.14 | Bidding | area 11 |  | 15 | 54 | 16 |
 | 11.1 | Overview | reference |  | 0 | 0 | 0 |
