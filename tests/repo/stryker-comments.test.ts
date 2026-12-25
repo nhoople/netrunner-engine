@@ -18,7 +18,7 @@ import { describe, expect, it } from "vitest";
 import { switchLines } from "../../stryker/pr-plan.mjs";
 
 /** Code no comment above it can lead: a closing bracket, or the rest of an expression or statement. */
-const LEADS_NOTHING = /^\s*([)}\]?:.,;&|=]|(else|catch|finally|while)\b)/;
+const LEADS_NOTHING = /^\s*([)}\]?:,;&|=]|\.(?!\.\.)|(else|catch|finally)\b)/;
 
 const isCode = (line: string) => !/^\s*(\/\/|$)/.test(line);
 
@@ -129,6 +129,16 @@ const PLACES: [string, boolean, string][] = [
     "last in a function",
     false,
     `function f() {\n${OFF}\nreturn "x";\n${ON}\n}\n\nfunction g() {\nreturn "end";\n}`,
+  ],
+  [
+    "before a loop",
+    true,
+    `function f(a) {\n${OFF}\na("x");\n${ON}\nwhile (a("end")) a();\n}`,
+  ],
+  [
+    "before a spread",
+    true,
+    `const l = [\n${OFF}\n"x",\n${ON}\n...f("end"),\n];`,
   ],
   [
     "before the rest of an expression",
