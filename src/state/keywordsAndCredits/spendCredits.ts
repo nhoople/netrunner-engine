@@ -69,7 +69,10 @@ export function creditsAvailable(
   return total(sourcesFor(state, side, use, terms));
 }
 
-/** `side` can pay `amount` in full for `use` (CR 1.16.1). A cost of 0 can always be paid (CR 1.16.1d). */
+/**
+ * `side` can pay `amount` in full for `use` (CR 1.16.1). A cost of 0 can be paid
+ * (CR 1.16.1d), unless some of it must be stealth credits (CR 1.16.1c).
+ */
 export function canSpendCredits(
   state: GameState,
   side: Side,

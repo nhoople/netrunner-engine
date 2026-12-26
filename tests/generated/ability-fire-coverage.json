@@ -691,7 +691,7 @@
     "corporate-town#1": 9,
     "corporate-troubleshooter#0": 2,
     "corporate-war#0": 4,
-    "corroder#1": 107,
+    "corroder#1": 108,
     "corsair#1": 1,
     "cortex-lock#0": 1,
     "cortez-chip#0": 7,
@@ -7945,7 +7945,7 @@
         "class": "paid",
         "name": "corroder-pump",
         "area": "area 11",
-        "tests": 107,
+        "tests": 108,
         "sweeps": 5
       }
     ],
@@ -10534,7 +10534,7 @@
         "name": "fawkes-pump",
         "area": "area 11",
         "tests": 2,
-        "sweeps": 6
+        "sweeps": 3
       }
     ],
     "fear-the-masses": [
