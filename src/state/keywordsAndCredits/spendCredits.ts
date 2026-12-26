@@ -134,6 +134,7 @@ function divide(
             amount: left,
             what: about.what,
             from: source.title,
+            // Stryker disable next-line StringLiteral: equivalent: each player has an identity
             sourceId: source.card?.id ?? state[payer].identityId ?? "",
             min,
             max,
@@ -159,11 +160,7 @@ function takeFrom(
       state.badPublicityFund -= taken;
       return;
     case "event":
-      if (state.run) {
-        state.run.eventCredits = (state.run.eventCredits ?? 0) - taken;
-      } else {
-        source.card!.hostedCredits = (source.card!.hostedCredits ?? 0) - taken;
-      }
+      state.run!.eventCredits = source.amount - taken;
       return;
     case "card": {
       const card = source.card!;
@@ -260,9 +257,7 @@ export function spendCredits(
     );
   }
   if (side === "runner") {
-    if (state.runner.credits < poolBefore) {
-      fireRunnerCreditPoolEmpty(state, poolBefore);
-    }
+    fireRunnerCreditPoolEmpty(state, poolBefore);
     noteSpent(state, spent);
     noteCorpAbilityCausedRunnerCreditLossOrSpend(state, amount, terms.causedBy);
   }

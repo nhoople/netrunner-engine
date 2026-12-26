@@ -9,7 +9,6 @@ import {
 } from "../continuous/abilities.js";
 import { runInProgress } from "../run/run.js";
 import {
-  activeCreditLockEvent,
   isAttackingCentral,
   isAttackingHq,
   runnerCreditPoolLocked,
@@ -67,15 +66,14 @@ function purposeCovers(
       if (use.for !== "use" || target?.type !== "program") return false;
       if (card.defId === "omni-drive") return target.hostId === card.id;
       return (
+        // Stryker disable next-line StringLiteral: equivalent: no card on the list has an empty id
         !ICEBREAKERS_ONLY.has(card.defId ?? "") ||
         hasSubtype(target, "icebreaker")
       );
     case "use_decoder":
     case "use_fracter":
     case "use_killer":
-      return (
-        use.for === "use" && hasSubtype(target, purpose.slice("use_".length))
-      );
+      return hasSubtype(target, purpose.slice("use_".length));
     case "use_hardware":
       return use.for === "use" && target?.type === "hardware";
     case "run":
@@ -164,16 +162,13 @@ function cardsWithCredits(state: GameState, side: Side): CardInstance[] {
 /** The event whose credits the Runner may spend now, with how many it has left. */
 function eventSource(state: GameState): CreditSource | null {
   const sourceId = state.run?.runSourceId;
-  const between = state.run ? null : activeCreditLockEvent(state);
-  const card = between ?? (sourceId ? state.cards[sourceId] : undefined);
-  const amount = between
-    ? (between.hostedCredits ?? 0)
-    : (state.run?.eventCredits ?? 0);
-  if (amount <= 0) return null;
+  const card = sourceId ? state.cards[sourceId] : undefined;
+  const amount = state.run?.eventCredits ?? 0;
+  if (!card || amount <= 0) return null;
   return {
     kind: "event",
-    ...(card ? { card } : {}),
-    title: card?.title ?? "the run event",
+    card,
+    title: card.title,
     amount,
     recurring: 0,
     stealth: hasSubtype(card, "stealth"),

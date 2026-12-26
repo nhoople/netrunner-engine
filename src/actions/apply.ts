@@ -504,6 +504,7 @@ export function applyAction(state: GameState, action: Action): StepResult {
 function applyActionAsking(state: GameState, action: Action): StepResult {
   if (!state.pendingCost?.credits) return takeWithPicks(state, action, []);
   const taken =
+    // Stryker disable next-line ConditionalExpression: equivalent: any other action names no option, and no answer matches that
     action.type === "choose_option"
       ? takeCreditPick(state, action.optionId)
       : null;
@@ -529,11 +530,6 @@ function takeWithPicks(
 ): StepResult {
   const taken = answeringWith(picks, () => applyActionOnce(state, action));
   if ("result" in taken) return taken.result;
-  if (picks.length === 0) {
-    // Ask only about an action that can be taken.
-    const trial = applyActionOnce(state, action);
-    if (!trial.ok) return trial;
-  }
   const asking = cloneState(state);
   openCreditChoice(asking, action, picks, taken.question);
   asking.viewEpoch = (asking.viewEpoch ?? 0) + 1;

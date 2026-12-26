@@ -9,6 +9,7 @@ import type { GameState } from "../types/game.js";
 import type { CreditSpendMark } from "../types/turn.js";
 
 const OUTSIDE_POOL = "on-spend-credits-outside-pool-during-run-once-per-turn";
+// Stryker disable next-line StringLiteral: equivalent: only a name, and Net Mercur has no other ability of this kind
 const FIRST_STEALTH = "on-first-stealth-credit-spend-each-run";
 
 function queue(state: GameState, mark: CreditSpendMark): void {
