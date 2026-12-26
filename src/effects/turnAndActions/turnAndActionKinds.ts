@@ -1,3 +1,4 @@
+import { playingCard } from "../../state/keywordsAndCredits/creditSources.js";
 /**
  * Primitive kinds for clicks, playing operations and events, traces, psi games
  * and turn steps. The kind registry (`applyCoreKinds`) dispatches here.
@@ -263,10 +264,7 @@ export function applyTurnAndActionKinds(
         const card = state.cards[id]!;
         return (
           card.type === "operation" &&
-          canSpendCredits(state, "corp", card.playCost ?? 0, {
-            for: "play",
-            cardId: id,
-          })
+          canSpendCredits(state, "corp", card.playCost ?? 0, playingCard(id))
         );
       });
       // The choice opens while any looked-at card is left, with only "play no
@@ -585,7 +583,7 @@ export function applyTurnAndActionKinds(
       const card = state.cards[action.cardId];
       if (!card) return { ok: true };
       const cost = card.playCost ?? 0;
-      const use = { for: "play" as const, cardId: action.cardId };
+      const use = playingCard(action.cardId);
       if (!spendCredits(state, "corp", cost, use)) {
         log(state, `Cannot afford ${card.title} (${cost}¢).`);
         return { ok: true };
@@ -940,7 +938,7 @@ export function applyTurnAndActionKinds(
         return { ok: true };
       }
       const cost = card.playCost ?? 0;
-      if (!canSpendCredits(state, "runner", cost, { for: "play", cardId })) {
+      if (!canSpendCredits(state, "runner", cost, playingCard(cardId))) {
         // The stack was searched, so it is still shuffled (CR 8.7.3).
         shuffleRunnerStack(state);
         // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
@@ -949,7 +947,7 @@ export function applyTurnAndActionKinds(
         noteSearchConditionalAbilities(state);
         return { ok: true };
       }
-      spendCredits(state, "runner", cost, { for: "play", cardId });
+      spendCredits(state, "runner", cost, playingCard(cardId));
       state.runner.deck.splice(idx, 1);
       shuffleRunnerStack(state);
       // A search trigger becomes pending after the shuffle, before the

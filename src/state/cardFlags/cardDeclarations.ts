@@ -288,14 +288,7 @@ function offerCharlatanBypass(state: GameState, iceId: string): boolean {
   if (!run || !ice?.rezzed || !state.turn.charlatanArmed) return false;
   if (source?.defId !== "charlatan") return false;
   const cost = Math.max(0, iceStrength(state, iceId));
-  if (
-    !canSpendCredits(
-      state,
-      "runner",
-      cost,
-      creditUseOf(state, "runner", source.id),
-    )
-  ) {
+  if (!canSpendCredits(state, "runner", cost, creditUseOf(state, source.id))) {
     state.turn.charlatanArmed = false;
     return false;
   }
@@ -1171,7 +1164,7 @@ export function resolveDeclaration(
         state,
         "runner",
         cost,
-        creditUseOf(state, "runner", state.run?.runSourceId ?? ""),
+        creditUseOf(state, state.run?.runSourceId ?? ""),
       )
     ) {
       // The encounter step bypasses this ice when the Runner encounters it
@@ -1202,12 +1195,7 @@ export function resolveDeclaration(
     if (
       ice &&
       sourceId &&
-      spendCredits(
-        state,
-        "runner",
-        cost,
-        creditUseOf(state, "runner", sourceId),
-      )
+      spendCredits(state, "runner", cost, creditUseOf(state, sourceId))
     ) {
       state.turn.engoloUsedCardIds = [
         ...(state.turn.engoloUsedCardIds ?? []),
@@ -1315,7 +1303,7 @@ export function resolveDeclaration(
   }
   if (optionId.startsWith("decl:overseer:")) {
     const sourceId = optionId.slice("decl:overseer:".length);
-    if (spendCredits(state, "corp", 1, creditUseOf(state, "corp", sourceId))) {
+    if (spendCredits(state, "corp", 1, creditUseOf(state, sourceId))) {
       state.runner.tags += 1;
       log(
         state,

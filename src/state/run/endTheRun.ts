@@ -1,3 +1,4 @@
+import { creditUseOf } from "../keywordsAndCredits/creditSources.js";
 /** End-the-run interrupt window helpers (Lucky Charm-class; CR 9.9.3a). */
 
 import { log } from "../setupAndEnd/createGame.js";
@@ -32,10 +33,12 @@ export function hasPayableEndTheRunInterrupt(state: GameState): boolean {
       if ((cost.powerCounters ?? 0) > (card.powerCounters ?? 0)) continue;
       if ((cost.clicks ?? 0) > state.runner.clicks) continue;
       if (
-        !canSpendCredits(state, "runner", cost.credits ?? 0, {
-          for: "use",
-          cardId: id,
-        })
+        !canSpendCredits(
+          state,
+          "runner",
+          cost.credits ?? 0,
+          creditUseOf(state, id),
+        )
       )
         continue;
       if (cost.rfgSelf && !state.runner.installed.includes(id)) continue;

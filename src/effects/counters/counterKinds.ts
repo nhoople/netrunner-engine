@@ -402,7 +402,7 @@ export function applyCounterKinds(
       const max = creditsAvailable(
         state,
         "runner",
-        creditUseOf(state, "runner", sourceId),
+        creditUseOf(state, sourceId),
       );
       if (typeof action.amount === "number") {
         const n = Math.min(action.amount, max);
@@ -756,7 +756,7 @@ export function applyCounterKinds(
       if ((action.amount ?? 0) <= 0) return { ok: true };
       const maxSpend = Math.min(
         2,
-        creditsAvailable(state, "corp", creditUseOf(state, "corp", sourceId)),
+        creditsAvailable(state, "corp", creditUseOf(state, sourceId)),
       );
       if (maxSpend <= 0) {
         log(state, `NASX — cannot spend to place power.`);
@@ -801,7 +801,7 @@ export function applyCounterKinds(
       const max = creditsAvailable(
         state,
         "runner",
-        creditUseOf(state, "runner", sourceId),
+        creditUseOf(state, sourceId),
       );
       const amounts = Array.from({ length: max + 1 }, (_, i) => i);
       openPendingChoose(state, {

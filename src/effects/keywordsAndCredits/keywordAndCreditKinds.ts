@@ -122,13 +122,9 @@ export function applyKeywordAndCreditKinds(
       const need = action.amount;
       if (need <= 0) return { ok: true };
       if (
-        !spendCredits(
-          state,
-          "runner",
-          need,
-          creditUseOf(state, "runner", sourceId),
-          { stealth: "all" },
-        )
+        !spendCredits(state, "runner", need, creditUseOf(state, sourceId), {
+          stealth: "all",
+        })
       ) {
         return {
           ok: false,
@@ -527,7 +523,7 @@ export function applyKeywordAndCreditKinds(
       const max = creditsAvailable(
         state,
         "runner",
-        creditUseOf(state, "runner", sourceId),
+        creditUseOf(state, sourceId),
       );
       const options: { id: string; label: string; effect: Effect }[] = [];
       for (let x = 0; x <= max; x++) {
@@ -1198,7 +1194,7 @@ export function applyKeywordAndCreditKinds(
       const credits = creditsAvailable(
         state,
         "runner",
-        creditUseOf(state, "runner", sourceId),
+        creditUseOf(state, sourceId),
       );
       if (tags <= 0 || credits <= 0) {
         log(state, `Misdirection — no tags or credits.`);

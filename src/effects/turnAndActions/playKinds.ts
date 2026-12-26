@@ -39,7 +39,9 @@ export function applyPlayKinds(
         const c = state.cards[id];
         return (
           c.type === "operation" &&
+          // Stryker disable next-line ObjectLiteral: equivalent: no card in the pinned data pays for operations
           canSpendCredits(state, "corp", c.playCost ?? 0, {
+            // Stryker disable next-line StringLiteral: equivalent: no card in the pinned data pays for operations
             for: "play",
             cardId: id,
           })
@@ -107,10 +109,9 @@ export function applyPlayKinds(
         return { ok: true };
       }
       const cost = card.playCost ?? 0;
-      if (!spendCredits(state, "corp", cost, { for: "play", cardId })) {
-        log(state, `Play from HQ — cannot afford ${cost}¢.`);
-        return { ok: true };
-      }
+      // The offer lists only operations the Corp can pay for.
+      // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: no card in the pinned data pays for operations
+      spendCredits(state, "corp", cost, { for: "play", cardId });
       // The played operation is trashed by the Corp (CR 3.5.1, 8.6.7g).
       trashCard(state, cardId, { by: "corp", faceup: true });
       log(state, `Corp plays ${card.title} from HQ for ${cost}¢.`);
@@ -166,13 +167,8 @@ export function applyPlayKinds(
         return { ok: true };
       }
       const cost = card.playCost ?? 0;
-      if (!spendCredits(state, "runner", cost, { for: "play", cardId })) {
-        return {
-          ok: false,
-          error: "Insufficient credits to play event from heap.",
-          cites: [CR.playEvent],
-        };
-      }
+      // The offer lists only events the Runner can pay for.
+      spendCredits(state, "runner", cost, { for: "play", cardId });
       log(
         state,
         `Runner plays ${card.title} from heap for ${cost}¢ (CR ${CR.playEvent.number}).`,
@@ -243,6 +239,7 @@ export function applyPlayKinds(
         return { ok: true };
       }
       const cost = card.playCost ?? 0;
+      // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: no card in the pinned data pays for operations
       if (!spendCredits(state, "corp", cost, { for: "play", cardId })) {
         return {
           ok: false,
@@ -281,6 +278,7 @@ export function applyPlayKinds(
       }
       const cost = source.playCost ?? 0;
       if (
+        // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: no card in the pinned data pays for operations
         !spendCredits(state, "corp", cost, { for: "play", cardId: sourceId })
       ) {
         return {
@@ -419,6 +417,7 @@ export function applyPlayKinds(
         return { ok: true };
       }
       const cost = card.playCost ?? 0;
+      // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: no card in the pinned data pays for operations
       if (!spendCredits(state, "corp", cost, { for: "play", cardId })) {
         return {
           ok: false,

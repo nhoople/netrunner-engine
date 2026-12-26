@@ -1,3 +1,4 @@
+import { playingCard } from "../state/keywordsAndCredits/creditSources.js";
 /** chooseOption: resolve the option a player picked in an open choice (the choose_option action), with the two helpers only it uses. */
 import { canSpendCredits } from "../state/keywordsAndCredits/spendCredits.js";
 import { isJackOutCostOption } from "../state/run/jackOutCosts.js";
@@ -330,10 +331,7 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     if (
       !Number.isInteger(chosenX) ||
       chosenX < 0 ||
-      !canSpendCredits(state, "corp", chosenX + increase, {
-        for: "play",
-        cardId,
-      })
+      !canSpendCredits(state, "corp", chosenX + increase, playingCard(cardId))
     ) {
       return fail("Illegal value of X.", [CR.playCostX]);
     }

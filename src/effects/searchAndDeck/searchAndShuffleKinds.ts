@@ -625,11 +625,7 @@ export function applySearchAndShuffleKinds(
       }
       // Runner may pay 2¢ per card to trash instead of shuffle.
       const maxPrevent = Math.floor(
-        creditsAvailable(
-          state,
-          "runner",
-          creditUseOf(state, "runner", sourceId),
-        ) / 2,
+        creditsAvailable(state, "runner", creditUseOf(state, sourceId)) / 2,
       );
       const options: { id: string; label: string; effect: Effect }[] = [];
       for (let n = 0; n <= Math.min(maxPrevent, hq.length); n++) {

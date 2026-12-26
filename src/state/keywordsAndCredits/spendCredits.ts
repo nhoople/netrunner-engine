@@ -22,6 +22,7 @@ import { creditsFromSource } from "./creditChoice.js";
 import {
   countsAsPool,
   creditSources,
+  sourcesInPool,
   type CreditSource,
   type CreditUse,
 } from "./creditSources.js";
@@ -99,7 +100,6 @@ export function canSpendAfter(
   use: CreditUse,
 ): boolean {
   if (!canSpendCredits(state, side, first.amount, first.use)) return false;
-  if (amount <= 0) return true;
   const later = creditSources(state, side, use);
   const onlyFirst = creditSources(state, side, first.use).reduce(
     (sum, source) => {
@@ -117,28 +117,29 @@ export function canSpendAfter(
  * What the credits are for, in the words of the question. Everyone sees the
  * question, so a facedown Corp card goes by its place (CR 10.2.2a, 10.2.3b).
  */
-function wordsFor(state: GameState, use: CreditUse): string {
-  const name = "cardId" in use ? nameOpenToAll(state, use.cardId) : "a card";
+function wordsFor(state: GameState, payer: Side, use: CreditUse): string {
   switch (use.for) {
     case "trace":
       return "the trace";
     case "remove_tag":
       return "removing a tag";
-    case "other":
-      return "a cost";
     case "use":
-      return `using ${name}`;
+      return state.cards[use.cardId]!.side === payer
+        ? `using ${nameOpenToAll(state, use.cardId)}`
+        : "a cost";
     case "install":
-      return `installing ${name}`;
+      return `installing ${nameOpenToAll(state, use.cardId)}`;
     case "play":
-      return `playing ${name}`;
+      return `playing ${nameOpenToAll(state, use.cardId)}`;
     case "trash":
       // The Corp may not look at a card accessed from R&D (CR 7.1.2).
       return "trashing the accessed card";
     case "rez":
-      return `rezzing ${name}`;
+      return `rezzing ${nameOpenToAll(state, use.cardId)}`;
     case "advance":
-      return `advancing ${name}`;
+      return `advancing ${nameOpenToAll(state, use.cardId)}`;
+    default:
+      return "a cost";
   }
 }
 
@@ -230,6 +231,7 @@ export function placeCreditsOnEvent(
   amount: number,
 ): void {
   const event = state.cards[eventId]!;
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: placing 0 credits leaves as many
   if (amount > 0) event.hostedCredits = (event.hostedCredits ?? 0) + amount;
 }
 
@@ -237,6 +239,7 @@ export function placeCreditsOnEvent(
 export function takeCreditsOffEvent(state: GameState, eventId: string): number {
   const event = state.cards[eventId]!;
   const hosted = event.hostedCredits ?? 0;
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: an event with no credits still has none
   if (hosted > 0) event.hostedCredits = 0;
   return hosted;
 }
@@ -312,7 +315,7 @@ export function spendCredits(
     amount,
     sourcesFor(state, side, use, terms),
     {
-      what: () => terms.what ?? wordsFor(state, use),
+      what: () => terms.what ?? wordsFor(state, side, use),
       lose: false,
       stealth: typeof terms.stealth === "number" ? terms.stealth : 0,
     },
@@ -339,51 +342,21 @@ export function spendCredits(
   return true;
 }
 
-/** The credits `side` can lose: the pool, and Stimhack's, which count as in it. */
-function losableSources(state: GameState, side: Side): CreditSource[] {
-  if (side === "runner" && runnerCreditPoolLocked(state)) return [];
-  const sources: CreditSource[] = [];
-  const amount = state.run?.eventCredits ?? 0;
-  const event = state.run?.runSourceId
-    ? state.cards[state.run.runSourceId]
-    : undefined;
-  if (side === "runner" && amount > 0 && event) {
-    const source: CreditSource = {
-      kind: "event",
-      card: event,
-      title: event.title,
-      amount,
-      recurring: 0,
-      stealth: false,
-    };
-    if (countsAsPool(source)) sources.push(source);
-  }
-  sources.push({
-    kind: "pool",
-    title: "the credit pool",
-    amount: Math.max(0, state[side].credits),
-    recurring: 0,
-    stealth: false,
-  });
-  return sources;
-}
-
 /**
  * The credits in `side`'s credit pool, counting Stimhack's: what "has N or
  * fewer credits" looks at (CR 1.10.2) and what they can lose.
  */
 export function creditsInPool(state: GameState, side: Side): number {
-  const sources = losableSources(state, side);
-  return sources.length > 0 ? total(sources) : state[side].credits;
+  return total(sourcesInPool(state, side));
 }
 
 /** Ixodidae: the Corp lost at least 1 credit, which a payment is not. */
 function gainWhenCorpLosesCredits(state: GameState): void {
   for (const id of state.runner.installed) {
-    const card = state.cards[id];
-    const gain = card?.gainCreditsWhenCorpLosesCredits ?? 0;
+    const card = state.cards[id]!;
+    const gain = card.gainCreditsWhenCorpLosesCredits;
     // A facedown or blanked card's ability is not active (CR 8.1.4a).
-    if (!card || gain <= 0 || abilitiesSuppressed(state, id)) continue;
+    if (!gain || abilitiesSuppressed(state, id)) continue;
     state.runner.credits += gain;
     log(
       state,
@@ -404,7 +377,9 @@ export function loseCredits(
   amount: number,
   causedBy?: string,
 ): number {
-  const sources = losableSources(state, side);
+  // Aircheck: "you cannot spend or lose credits from your credit pool".
+  if (side === "runner" && runnerCreditPoolLocked(state)) return 0;
+  const sources = sourcesInPool(state, side);
   const lost = Math.min(Math.max(0, amount), total(sources));
   if (lost <= 0) return 0;
   const parts = divide(state, side, lost, sources, {
@@ -415,9 +390,7 @@ export function loseCredits(
   const poolBefore = state[side].credits;
   for (const { source, taken } of parts) takeFrom(state, side, source, taken);
   if (side === "runner") {
-    if (state.runner.credits < poolBefore) {
-      fireRunnerCreditPoolEmpty(state, poolBefore);
-    }
+    fireRunnerCreditPoolEmpty(state, poolBefore);
     noteCorpAbilityCausedRunnerCreditLossOrSpend(state, lost, causedBy);
   } else {
     gainWhenCorpLosesCredits(state);

@@ -419,8 +419,7 @@ function offerCupellationHqBreach(
     if (abilitiesSuppressed(state, id)) continue;
     const card = state.cards[id];
     if (!card?.onBreachHqIfHostingCorpCard) continue;
-    if (!canSpendCredits(state, "runner", 1, creditUseOf(state, "runner", id)))
-      continue;
+    if (!canSpendCredits(state, "runner", 1, creditUseOf(state, id))) continue;
     const hosted = card.hostedCardIds ?? [];
     const hasCorp = hosted.some((hid) => state.cards[hid]?.side === "corp");
     if (!hasCorp) continue;

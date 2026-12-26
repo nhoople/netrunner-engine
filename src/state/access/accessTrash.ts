@@ -597,7 +597,7 @@ export function findCupellationHost(state: GameState): string | null {
     const max = card.maxHostedCards ?? Infinity;
     const have = card.hostedCardIds?.length ?? 0;
     if (have >= max) continue;
-    const use = creditUseOf(state, "runner", id);
+    const use = creditUseOf(state, id);
     if (!canSpendCredits(state, "runner", spec.creditCost, use)) continue;
     return id;
   }

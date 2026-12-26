@@ -920,9 +920,7 @@ function planInstall(
         installUse(card, server),
       )
     ) {
-      return fail("Insufficient credits for install cost.", [
-        { number: "8.5.11", id: "sec_install_cost" },
-      ]);
+      return fail("Insufficient credits for install cost.", [CR.installCost]);
     }
     return cannotPayRezAfter(
       s,
@@ -941,9 +939,7 @@ function planInstall(
     )
   ) {
     return refuse(
-      fail("Insufficient credits for install cost.", [
-        { number: "8.5.11", id: "sec_install_cost" },
-      ]),
+      fail("Insufficient credits for install cost.", [CR.installCost]),
     );
   }
   const rezRefused = cannotPayRezAfter(

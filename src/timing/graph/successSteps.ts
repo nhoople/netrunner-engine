@@ -1,3 +1,4 @@
+import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
 /** The run's success phase (CR 11.4 step 5, CR 6.9.5); part of STEPS in timing/graph.ts. */
 import { canSpendCredits } from "../../state/keywordsAndCredits/spendCredits.js";
 import {
@@ -474,7 +475,7 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
               s,
               "runner",
               spec.credits,
-              { for: "use", cardId: id },
+              creditUseOf(s, id),
               { stealth: "all" },
             );
             const options: Array<{

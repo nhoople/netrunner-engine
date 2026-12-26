@@ -64,6 +64,7 @@ export function activeRunEvent(state: GameState): CardInstance | null {
  */
 export function activeCreditLockEvent(state: GameState): CardInstance | null {
   const card = activeRunEvent(state);
+  // Stryker disable next-line OptionalChaining: equivalent: the card in the play area here is always a run event
   return card?.runEvent?.blockCreditPoolSpendAndLose ? card : null;
 }
 

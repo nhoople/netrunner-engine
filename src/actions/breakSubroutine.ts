@@ -390,7 +390,7 @@ export function resolveTyrsHandRezDuringBreakInterrupt(
   }
   // "You may rez this upgrade": the rez procedure, with its rez cost's
   // modifiers and additional costs (CR 8.1.2b, 1.16.2a, 1.16.4c).
-  const rezzed = rezCard(state, cardId, { costMode: "pay" });
+  const rezzed = rezCard(state, cardId);
   if (rezzed.ok && card.rezzed) {
     const ice = state.cards[pending.iceId];
     log(

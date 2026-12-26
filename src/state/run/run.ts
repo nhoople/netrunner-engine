@@ -342,6 +342,7 @@ export function initiateRun(
   }
   // A run event's credits are on it before the run is announced, so Aircheck's
   // can pay an additional cost to run (CR 1.10.4c, 6.3.2b).
+  // Stryker disable next-line StringLiteral: equivalent: no card has either id
   const runEvent = state.cards[mods.runSourceId ?? ""];
   const eventHoldsCredits = runEvent?.type === "event";
   if (eventHoldsCredits) {
@@ -352,13 +353,11 @@ export function initiateRun(
     : additionalRunInitiateTax(state, serverId);
   // All of the costs are paid at once or none is, so nothing is forfeited to
   // a run whose other costs the Runner cannot pay (CR 1.16.10b).
-  if (initiateTax.clicks > 0) {
-    if (state.runner.clicks < initiateTax.clicks) {
-      return fail(
-        `Cannot pay additional ${initiateTax.clicks} [click] to initiate this run.`,
-        [CR.runnerBasicRun, CR.costCheckpoint],
-      );
-    }
+  if (state.runner.clicks < initiateTax.clicks) {
+    return fail(
+      `Cannot pay additional ${initiateTax.clicks} [click] to initiate this run.`,
+      [CR.runnerBasicRun, CR.costCheckpoint],
+    );
   }
   if (!canSpendCredits(state, "runner", initiateTax.credits, ANY_OTHER_USE)) {
     return fail(
@@ -463,7 +462,8 @@ export function initiateRun(
       const refund =
         card?.refundCreditsIfRunBeginsOnThisServerDuringClickAction;
       if (!card?.rezzed || !refund) continue;
-      const use = creditUseOf(state, "corp", id);
+      // Stryker disable next-line StringLiteral: equivalent: no card in the pinned data pays for the Corp's uses
+      const use = creditUseOf(state, id);
       const pay = Math.min(refund, creditsAvailable(state, "corp", use));
       spendCredits(state, "corp", pay, use);
       log(

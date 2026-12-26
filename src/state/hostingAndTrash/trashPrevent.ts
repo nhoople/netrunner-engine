@@ -1,3 +1,4 @@
+import { creditUseOf } from "../keywordsAndCredits/creditSources.js";
 /** Trash-interrupt helpers for Sacrificial Construct and Harbinger (CR 9.9.4c). */
 
 import { log } from "../setupAndEnd/createGame.js";
@@ -97,10 +98,12 @@ function hasPayableTrashInterrupt(
         : { clicks: ab.clickCost, credits: ab.creditCost };
       if ((cost.clicks ?? 0) > state.runner.clicks) continue;
       if (
-        !canSpendCredits(state, "runner", cost.credits ?? 0, {
-          for: "use",
-          cardId: id,
-        })
+        !canSpendCredits(
+          state,
+          "runner",
+          cost.credits ?? 0,
+          creditUseOf(state, id),
+        )
       )
         continue;
       if (cost.trashSelf && !state.runner.installed.includes(id)) continue;

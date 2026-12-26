@@ -240,11 +240,7 @@ export function applyDamageAndPreventionKinds(
     }
 
     case "brain_rewiring_spend_credits_force_bottom_draw": {
-      const max = creditsAvailable(
-        state,
-        "corp",
-        creditUseOf(state, "corp", sourceId),
-      );
+      const max = creditsAvailable(state, "corp", creditUseOf(state, sourceId));
       if (max <= 0) {
         log(state, `Brain Rewiring — no credits.`);
         return { ok: true };
@@ -613,11 +609,7 @@ export function applyDamageAndPreventionKinds(
     case "spend_shi_kyu_for_net_damage": {
       // Printed: spend any number of credits; Runner suffers that much net
       // unless they add this asset to their score area as −1 AP (CR 1.2.1).
-      const max = creditsAvailable(
-        state,
-        "corp",
-        creditUseOf(state, "corp", sourceId),
-      );
+      const max = creditsAvailable(state, "corp", creditUseOf(state, sourceId));
       const opts: { id: string; label: string; effect: Effect }[] = [];
       for (let n = 0; n <= Math.min(max, 20); n++) {
         if (n === 0) {

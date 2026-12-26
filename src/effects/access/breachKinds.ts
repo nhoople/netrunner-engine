@@ -297,7 +297,7 @@ export function applyBreachKinds(
       const maxSpend = creditsAvailable(
         state,
         "runner",
-        creditUseOf(state, "runner", sourceId),
+        creditUseOf(state, sourceId),
       );
       const options: Array<{ id: string; label: string; effect: Effect }> = [
         {

@@ -1,4 +1,7 @@
-import { ANY_OTHER_USE } from "../state/keywordsAndCredits/creditSources.js";
+import {
+  ANY_OTHER_USE,
+  FOR_TRACE,
+} from "../state/keywordsAndCredits/creditSources.js";
 import {
   canSpendCredits,
   creditsAvailable,
@@ -94,9 +97,7 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
     );
     if (!runnerFirst) {
       actions.push({ type: "boost_trace", credits: 0 });
-      const corpTraceCredits = creditsAvailable(state, "corp", {
-        for: "trace",
-      });
+      const corpTraceCredits = creditsAvailable(state, "corp", FOR_TRACE);
       if (corpTraceCredits > 0) {
         for (let c = 1; c <= Math.min(corpTraceCredits, 5); c++) {
           actions.push({ type: "boost_trace", credits: c });
@@ -106,7 +107,7 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
     }
     // Runner spends credits to raise link strength (CR 10.8.3 / 10.8.6d).
     actions.push({ type: "spend_link", amount: 0 });
-    const linkCredits = creditsAvailable(state, "runner", { for: "trace" });
+    const linkCredits = creditsAvailable(state, "runner", FOR_TRACE);
     for (let c = 1; c <= Math.min(linkCredits, 5); c++) {
       actions.push({ type: "spend_link", amount: c });
     }

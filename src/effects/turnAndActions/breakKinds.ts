@@ -419,11 +419,7 @@ export function applyBreakKinds(
       const hostedId = faceupHosted[0]!;
       const maxX = Math.min(
         unbroken,
-        creditsAvailable(
-          state,
-          "runner",
-          creditUseOf(state, "runner", sourceId),
-        ),
+        creditsAvailable(state, "runner", creditUseOf(state, sourceId)),
       );
       if (maxX < 1) {
         log(state, `${source.title} — insufficient credits to break.`);
@@ -918,7 +914,7 @@ export function applyBreakKinds(
       const maxX = creditsAvailable(
         state,
         "runner",
-        creditUseOf(state, "runner", sourceId),
+        creditUseOf(state, sourceId),
       );
       const options: { id: string; label: string; effect: Effect }[] = [];
       for (let x = 0; x <= maxX; x++) {

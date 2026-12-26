@@ -52,7 +52,7 @@ export function canPayForAbility(
     ctx.state,
     payer,
     amount,
-    creditUseOf(ctx.state, payer, ctx.sourceId),
+    creditUseOf(ctx.state, ctx.sourceId),
   );
 }
 
@@ -64,7 +64,7 @@ export function payForAbility(
 ): EvalResult {
   const { state, sourceId } = ctx;
   if (
-    !spendCredits(state, payer, amount, creditUseOf(state, payer, sourceId), {
+    !spendCredits(state, payer, amount, creditUseOf(state, sourceId), {
       causedBy: sourceId,
     })
   ) {
