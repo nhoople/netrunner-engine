@@ -125,7 +125,9 @@
     "1.10.4b-code-siphon-sahasrara",
     "1.16.3-miss-bones-fall-guy",
     "1.10.3c-aircheck-earth-station",
-    "1.10.4c-overclock-earth-station"
+    "1.10.4c-overclock-earth-station",
+    "1.16.10b-ikawah-heinlein",
+    "1.16.10b-ikawah-heinlein-exact"
   ],
   "cases": [
     {
@@ -10198,6 +10200,118 @@
           "observe": "run.active",
           "equals": true,
           "why": "The additional cost was paid in full with the cost it adds to (CR 1.16.10), so the run on HQ was initiated (CR 6.9.1a to 6.9.1c)."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-ikawah-heinlein",
+      "example": "1.16.10b-ikawah-heinlein",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3b",
+        "1.16.1",
+        "1.16.3",
+        "1.16.10",
+        "1.16.10b",
+        "1.16.10c",
+        "1.17.3",
+        "6.9.5b",
+        "7.1.6",
+        "7.1.6a",
+        "8.2.10",
+        "9.6.2",
+        "10.3.1a",
+        "10.3.4"
+      ],
+      "cards": [
+        "Ikawah Project",
+        "Heinlein Grid"
+      ],
+      "position": "It is the Runner's turn, in the action phase. HQ holds exactly one card, Ikawah Project (a 5/3 agenda). Heinlein Grid is installed and rezzed in the root of HQ. No ice protects HQ, and the Corp has no bad publicity. The Runner has nothing installed and no cards that matter in the grip. The Runner has taken the basic action to run HQ: with the run begun, the Runner has 3 clicks left and 7 credits in the credit pool.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The run on HQ goes on with no ice to approach and becomes successful. The Runner breaches HQ and chooses to access Ikawah Project first, before Heinlein Grid, so Heinlein Grid is still rezzed and active in the root of HQ."
+        },
+        {
+          "label": "steal",
+          "do": "The Runner chooses to pay Ikawah Project's additional cost to steal it (a click and 2 credits from the credit pool) and steals it. Read when the steal is finished and every ability that became pending from paying that cost has resolved, before Heinlein Grid is accessed."
+        }
+      ],
+      "expect": [
+        {
+          "at": "steal",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "Ikawah Project: 'As an additional cost to steal Ikawah Project, the Runner must spend [click] and 2[credit].' CR 1.16.10b: 'A player must pay all additional costs simultaneously with the cost that is being added to ... A player cannot pay the original cost or any of the additional costs individually.' So the click and the 2 credits leave together: 7 - 2 = 5 credits, before Heinlein Grid can do anything. The click was spent during a run on HQ, so Heinlein Grid's condition is met ('Whenever the Runner loses or spends [click] during a run on this server, they lose all credits in their credit pool'); it becomes pending at the checkpoint that follows the payment (CR 1.16.3, 10.3.4, 10.3.1a, 9.6.2) and resolves there, as the CR 1.16.10b example says of abilities that trigger from paying such a cost ('After all costs have been paid, abilities ... can then resolve'). The Runner loses the 5 credits left (CR 1.10.3b). 5 - 5 = 0."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "The Runner had 3 clicks during the run and Ikawah Project's additional cost to steal includes one of them: 'the Runner must spend [click] and 2[credit]'. 3 - 1 = 2. Heinlein Grid takes credits, not clicks."
+        },
+        {
+          "at": "steal",
+          "observe": "zone(Ikawah Project)",
+          "equals": "runner-score",
+          "why": "The whole additional cost was paid at once (CR 1.16.10, 1.16.10b), so the steal goes ahead: 'The Runner can steal an agenda to their score area while accessing it' (CR 1.17.3), and to steal is 'to move it from its current zone to the Runner's score area' (CR 8.2.10). Heinlein Grid resolves after the cost is paid and takes only credits, so it does not undo the payment or stop the steal (CR 1.16.10c: the additional cost is paid and a checkpoint is resolved 'before performing the usual procedure to carry out that effect')."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-ikawah-heinlein-exact",
+      "example": "1.16.10b-ikawah-heinlein-exact",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3b",
+        "1.16.1",
+        "1.16.3",
+        "1.16.10",
+        "1.16.10b",
+        "1.16.10c",
+        "1.17.3",
+        "6.9.5b",
+        "7.1.6",
+        "7.1.6a",
+        "8.2.10",
+        "9.6.2",
+        "10.3.1a",
+        "10.3.4"
+      ],
+      "cards": [
+        "Ikawah Project",
+        "Heinlein Grid"
+      ],
+      "position": "It is the Runner's turn, in the action phase. HQ holds exactly one card, Ikawah Project (a 5/3 agenda). Heinlein Grid is installed and rezzed in the root of HQ. No ice protects HQ, and the Corp has no bad publicity. The Runner has nothing installed and no cards that matter in the grip. The Runner has taken the basic action to run HQ: with the run begun, the Runner has 3 clicks left and exactly 2 credits in the credit pool.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The run on HQ goes on with no ice to approach and becomes successful. The Runner breaches HQ and chooses to access Ikawah Project first, before Heinlein Grid, so Heinlein Grid is still rezzed and active in the root of HQ."
+        },
+        {
+          "label": "steal",
+          "do": "The Runner chooses to pay Ikawah Project's additional cost to steal it (a click and 2 credits from the credit pool) and steals it. Read when the steal is finished and every ability that became pending from paying that cost has resolved, before Heinlein Grid is accessed."
+        }
+      ],
+      "expect": [
+        {
+          "at": "steal",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "The Runner pays Ikawah Project's click and 2 credits simultaneously (CR 1.16.10b), which empties the credit pool: 2 - 2 = 0. Heinlein Grid's ability then resolves at the checkpoint after the payment (CR 1.16.3, 10.3.4) and has nothing to take: under CR 1.10.3b the player moves the credits from the credit pool to the bank, and its example says 'If the Runner's credit pool is empty, the effect does nothing.' The pool stays at 0."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "The Runner had 3 clicks during the run and Ikawah Project's additional cost to steal includes one of them: 'the Runner must spend [click] and 2[credit]'. 3 - 1 = 2. Heinlein Grid takes credits, not clicks."
+        },
+        {
+          "at": "steal",
+          "observe": "zone(Ikawah Project)",
+          "equals": "runner-score",
+          "why": "The Runner can pay the full cost all at once with what they control, a click and exactly 2 credits (CR 1.16.1), and the click is not paid apart from the credits (CR 1.16.10b: 'A player cannot pay the original cost or any of the additional costs individually'), so Heinlein Grid cannot empty the credit pool between the click and the credits. Heinlein Grid's ability only becomes pending at the checkpoint after the whole cost is paid (CR 1.16.3, 1.16.10c, 10.3.4). The cost is paid, so the Runner steals the agenda they are accessing (CR 7.1.6, 1.17.3), which moves it to the Runner's score area (CR 8.2.10)."
         }
       ]
     }
