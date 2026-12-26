@@ -21,6 +21,15 @@
     },
     {
       "format": "startup",
+      "deckSeed": 38,
+      "step": 199,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-16",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "startup",
       "deckSeed": 42,
       "step": 95,
       "code": "NO_ZONE",
@@ -75,15 +84,6 @@
     },
     {
       "format": "startup",
-      "deckSeed": 69,
-      "step": 80,
-      "code": "REFUSED",
-      "recorded": "2026-12-26",
-      "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
-      "area": "area 11"
-    },
-    {
-      "format": "startup",
       "deckSeed": 86,
       "step": 28,
       "code": "REFUSED",
@@ -99,6 +99,15 @@
       "recorded": "2026-11-28",
       "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
       "area": "area 11"
+    },
+    {
+      "format": "startup",
+      "deckSeed": 95,
+      "step": 74,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-16",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
     },
     {
       "format": "startup",
@@ -126,6 +135,15 @@
       "recorded": "2026-12-16",
       "detail": "corp:petty-cash:29 (Petty Cash) is in corp:rd and in no zone list",
       "area": "area 13"
+    },
+    {
+      "format": "startup",
+      "deckSeed": 104,
+      "step": 181,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-16",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
     },
     {
       "format": "startup",
@@ -225,6 +243,15 @@
       "recorded": "2026-12-16",
       "detail": "choose_option at access.stealAgenda: Stowaway can only be installed on a piece of ice.",
       "area": "area 11"
+    },
+    {
+      "format": "startup",
+      "deckSeed": 190,
+      "step": 173,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-16",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
     },
     {
       "format": "startup",
@@ -498,6 +525,15 @@
     },
     {
       "format": "standard",
+      "deckSeed": 115,
+      "step": 168,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-16",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "standard",
       "deckSeed": 122,
       "step": 25,
       "code": "REFUSED",
@@ -562,7 +598,7 @@
     {
       "format": "standard",
       "deckSeed": 152,
-      "step": 35,
+      "step": 34,
       "code": "NO_ZONE",
       "recorded": "2026-11-28",
       "detail": "runner:t400-memory-diamond:35 (T400 Memory Diamond) is in runner:stack and in no zone list",
@@ -678,6 +714,24 @@
     },
     {
       "format": "eternal",
+      "deckSeed": 35,
+      "step": 63,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-16",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 35,
+      "step": 68,
+      "code": "NO_LEGAL_ACTION",
+      "recorded": "2026-12-16",
+      "detail": "at run.resolveSub",
+      "area": "area 11"
+    },
+    {
+      "format": "eternal",
       "deckSeed": 49,
       "step": 120,
       "code": "MULTIPLE_ZONES",
@@ -711,6 +765,15 @@
       "recorded": "2026-12-21",
       "detail": "runner:john-masanori:25 (John Masanori) is in runner:stack and in no zone list",
       "area": "area 13"
+    },
+    {
+      "format": "eternal",
+      "deckSeed": 71,
+      "step": 191,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-16",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
     },
     {
       "format": "eternal",
@@ -765,15 +828,6 @@
       "recorded": "2026-11-28",
       "detail": "corp:genotyping:14 (Genotyping) is in corp:play-area, removed-from-game",
       "area": "area 11"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 97,
-      "step": 174,
-      "code": "REFUSED",
-      "recorded": "2026-12-26",
-      "detail": "choose_option at corp.actionPaw: The Corp cannot pay 1¢ (CR 1.16.1).",
-      "area": "area 15"
     },
     {
       "format": "eternal",
@@ -832,10 +886,10 @@
     {
       "format": "eternal",
       "deckSeed": 118,
-      "step": 108,
+      "step": 70,
       "code": "NO_ZONE",
       "recorded": "2026-12-05",
-      "detail": "runner:officer-frank:25 (Officer Frank) is in runner:stack and in no zone list",
+      "detail": "runner:hard-at-work:13 (Hard at Work) is in runner:stack and in no zone list",
       "area": "area 13"
     },
     {
@@ -954,6 +1008,15 @@
       "recorded": "2026-12-02",
       "detail": "corp:malapert-data-vault:20 (Malapert Data Vault) is in corp:rd and in no zone list",
       "area": "area 13"
+    },
+    {
+      "format": "standard_meta",
+      "deckSeed": 8,
+      "step": 162,
+      "code": "REFUSED",
+      "recorded": "2026-12-16",
+      "detail": "choose_option at corp.takeAction: Insufficient credits to play operation.",
+      "area": "area 11"
     },
     {
       "format": "standard_meta",
@@ -1080,6 +1143,15 @@
       "recorded": "2026-12-02",
       "detail": "choose_option at corp.takeAction: Insufficient credits to play operation.",
       "area": "area 11"
+    },
+    {
+      "format": "standard_meta",
+      "deckSeed": 74,
+      "step": 159,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-16",
+      "detail": "corp:hedge-fund:12 (Hedge Fund) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "standard_meta",
@@ -1467,6 +1539,15 @@
       "recorded": "2026-12-02",
       "detail": "use_paid_ability at run.initiatePaw: Must trash an installed Corp card — none available.",
       "area": "area 11"
+    },
+    {
+      "format": "startup_meta",
+      "deckSeed": 190,
+      "step": 148,
+      "code": "NEGATIVE_CREDITS",
+      "recorded": "2026-12-16",
+      "detail": "runner has -1 credits",
+      "area": "area 15"
     },
     {
       "format": "startup_meta",
