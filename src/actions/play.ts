@@ -1,6 +1,13 @@
 /**
  * Playing an operation or an event, including the Patchwork discount.
  */
+import {
+  canSpendAfter,
+  canSpendCredits,
+  creditsAvailable,
+  spendCredits,
+} from "../state/keywordsAndCredits/spendCredits.js";
+import { additionalRunInitiateTax } from "../state/run/runInitiateTax.js";
 import { withCharacteristics } from "../state/visibility/facedown.js";
 import { log } from "../state/setupAndEnd/createGame.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
@@ -32,10 +39,6 @@ import {
   firstDoubleOperationClickDiscountAvailable,
   operationAndEventPlayCostIncreaseTotal,
 } from "../state/keywordsAndCredits/costs.js";
-import {
-  runnerCreditsFor,
-  spendRunnerCreditsFor,
-} from "../state/keywordsAndCredits/runnerCredits.js";
 import { forfeitSpecificAgenda } from "./rez.js";
 import { hasActiveLockdown } from "../state/continuous/lockdowns.js";
 import {
@@ -690,7 +693,7 @@ export function playOperation(
   }
   const cost =
     (card.playCost ?? 0) + operationAndEventPlayCostIncreaseTotal(state);
-  if (state.corp.credits < cost) {
+  if (!canSpendCredits(state, "corp", cost, { for: "play", cardId })) {
     return fail("Insufficient credits to play operation.", [CR.playOperation]);
   }
   if (card.playAdditionalCostForfeitAgenda) {
@@ -729,9 +732,10 @@ export function playOperation(
     // (Psychographics), and IP Enforcement's X is also the tags it removes
     // as an additional cost: X is at most the Runner's tags, and may be 0
     // (CR 1.16.1d, 8.6.2a).
+    const spendable = creditsAvailable(state, "corp", { for: "play", cardId });
     const maxX = card.playCostXMaxRunnerTags
-      ? Math.min(state.corp.credits - increase, state.runner.tags)
-      : state.corp.credits - increase;
+      ? Math.min(spendable - increase, state.runner.tags)
+      : spendable - increase;
     if (maxX < 0) {
       return fail("Insufficient credits to play operation.", [
         CR.playOperation,
@@ -802,7 +806,7 @@ export function continuePlayedOperation(
     log(state, `X chosen as ${chosenX} (CR ${CR.playCostX.number}).`);
   }
   withCostCheckpoint(state, "play_operation", () => {
-    state.corp.credits -= paidCredits;
+    spendCredits(state, "corp", paidCredits, { for: "play", cardId });
     log(
       state,
       `Play cost of ${paidCredits}¢ paid (CR ${CR.playCostStep.number}).`,
@@ -1165,12 +1169,35 @@ export function playEvent(
     state.turn.patchworkPendingDiscountThisAction = pw.discount;
   }
   if (card.briberyPlayCostX && state.turn.briberyCardId !== cardId) {
-    const maxX = state.runner.credits;
+    const maxX = creditsAvailable(state, "runner", { for: "play", cardId });
+    // X is announced before the costs are paid, and the cost to run the server
+    // is one the Runner must still be able to pay (CR 1.16.2c, 1.16.10b).
+    const toRun = serverId
+      ? additionalRunInitiateTax(state, serverId).credits
+      : 0;
+    const payable = Array.from({ length: maxX + 1 }, (_, x) => x).filter((x) =>
+      canSpendAfter(
+        state,
+        "runner",
+        {
+          amount: effectiveEventPlayCost(state, x, card),
+          use: { for: "play", cardId },
+        },
+        toRun,
+        { for: "other" },
+      ),
+    );
+    if (payable.length === 0) {
+      return fail(`Cannot pay additional ${toRun}¢ to initiate this run.`, [
+        CR.playEvent,
+        CR.costCheckpoint,
+      ]);
+    }
     state.turn.briberyServerId = serverId;
     openPendingChoose(state, {
       sourceId: cardId,
       chooser: "runner",
-      options: Array.from({ length: maxX + 1 }, (_, x) => ({
+      options: payable.map((x) => ({
         id: `bribery-x:${x}`,
         label: `X = ${x}`,
         effect: {
@@ -1191,7 +1218,7 @@ export function playEvent(
     ? (state.turn.briberyX ?? 0)
     : card.playCost;
   const cost = effectiveEventPlayCost(state, printedCost, card);
-  if (runnerCreditsFor(state, "play_event") < cost) {
+  if (!canSpendCredits(state, "runner", cost, { for: "play", cardId })) {
     state.turn.patchworkPendingDiscountThisAction = 0;
     return fail("Insufficient credits to play event.", [
       CR.playEvent,
@@ -1213,7 +1240,7 @@ export function playEvent(
   }
   placeEventInPlayArea(state, cardId, blingHostId);
   withCostCheckpoint(state, "play_event", () => {
-    spendRunnerCreditsFor(state, cost, "play_event");
+    spendCredits(state, "runner", cost, { for: "play", cardId });
     log(state, `Play cost of ${cost}¢ paid (CR ${CR.playCostStep.number}).`);
   });
   state.turn.patchworkPendingDiscountThisAction = 0;
@@ -1371,12 +1398,6 @@ export function playEvent(
       );
     }
     const mods = modifiersFromStartsRun(state, card.runEvent, cardId);
-    // Concerto: hosted credits on the played event become run eventCredits.
-    const hosted = card.hostedCredits ?? 0;
-    if (hosted > 0) {
-      mods.eventCredits = (mods.eventCredits ?? 0) + hosted;
-      card.hostedCredits = 0;
-    }
     state.playedRunEventId = cardId;
     log(
       state,

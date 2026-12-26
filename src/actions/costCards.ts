@@ -433,7 +433,7 @@ export function openCreditChoice(
   picks: readonly number[],
   question: CreditQuestion,
 ): void {
-  const { payer, amount, from, sourceId, min, max } = question;
+  const { payer, amount, lose, from, sourceId, min, max } = question;
   const what = question.what();
   const choice = state.pendingChoice;
   const cost = state.pendingCost;
@@ -457,7 +457,9 @@ export function openCreditChoice(
       label: `${min + i} from ${from}`,
       effect: NO_EFFECT,
     })),
-    prompt: `Paying ${amount}[credit] for ${what}: choose how many come from ${from}.`,
+    prompt: lose
+      ? `Losing ${amount}[credit]: choose how many come from ${from}.`
+      : `Paying ${amount}[credit] for ${what}: choose how many come from ${from}.`,
   });
 }
 

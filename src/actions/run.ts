@@ -420,16 +420,10 @@ export function startPendingRun(state: GameState): ApplyResult | null {
     if (pending.backupPlanBypassIceId !== undefined) {
       mods.backupPlanBypassIceId = pending.backupPlanBypassIceId;
     }
-    // Aircheck's follow-up run: the event is still active, so its hosted
-    // credits are spendable and the credit pool stays locked (CR 8.6.5).
-    const lockEvent = activeCreditLockEvent(state);
-    if (lockEvent && lockEvent.id === pending.sourceId) {
+    // Aircheck's follow-up run: the event is still active, so the credit pool
+    // stays locked (CR 8.6.5).
+    if (activeCreditLockEvent(state)?.id === pending.sourceId) {
       mods.blockCreditPoolSpendAndLose = true;
-      const hosted = lockEvent.hostedCredits ?? 0;
-      if (hosted > 0) {
-        mods.eventCredits = (mods.eventCredits ?? 0) + hosted;
-        lockEvent.hostedCredits = 0;
-      }
     }
     const walked = startRun(state, pending.serverId as ServerId, mods);
     if (!walked.ok) return walked;

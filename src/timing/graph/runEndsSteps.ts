@@ -34,7 +34,7 @@ import {
 import { CR } from "../labels.js";
 import { noteEncounterEnds } from "../../state/run/encounterEnd.js";
 import { firstDecl } from "../../state/continuous/continuousSubs.js";
-import { activeCreditLockEvent } from "../../state/keywordsAndCredits/runnerCredits.js";
+import { activeRunEvent } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { endBreachWithRun } from "../../state/access/access.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
@@ -660,13 +660,13 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
         }
         // The next checkpoint expires run-duration lingerings (CR 10.3.1b).
         s.turn.runDurationPassed = true;
-        // Aircheck: its credits are hosted on the event, which stays active
-        // until its run-end ability resolves. What is left of them goes
-        // back onto it for the follow-up run (CR 8.6.5, 1.2.1).
-        const lockEvent = activeCreditLockEvent(s);
-        if (lockEvent && (runState.eventCredits ?? 0) > 0) {
-          lockEvent.hostedCredits =
-            (lockEvent.hostedCredits ?? 0) + (runState.eventCredits ?? 0);
+        // A run event's credits are hosted on it, and it stays active until
+        // its run-end ability resolves. What is left of them goes back onto
+        // it for the follow-up run of Aircheck or Trick Shot (CR 8.6.5).
+        const runEvent = activeRunEvent(s);
+        if (runEvent && (runState.eventCredits ?? 0) > 0) {
+          runEvent.hostedCredits =
+            (runEvent.hostedCredits ?? 0) + (runState.eventCredits ?? 0);
           runState.eventCredits = 0;
         }
         endRun(s);

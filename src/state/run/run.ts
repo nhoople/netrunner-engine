@@ -15,12 +15,19 @@
  * Approaching the server (CR 6.9.4g) and the breach (CR 6.9.5b) are steps
  * inside the Movement and Success Phases, not phases of their own.
  */
+import { creditUseOf } from "../keywordsAndCredits/creditSources.js";
+import {
+  canSpendCredits,
+  spendCredits,
+  creditsAvailable,
+  placeCreditsOnEvent,
+  takeCreditsOffEvent,
+} from "../keywordsAndCredits/spendCredits.js";
 import { endAccessOfMovedCard } from "../access/accessCard.js";
 import { evalEffect } from "../../effects/eval.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { addBreakerStrengthBoostThisRun } from "../continuous/lingeringEffects.js";
 import { recordEvent } from "../events.js";
-import { subtractRunnerCreditPool } from "../keywordsAndCredits/runnerCredits.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { fireOnRunDeclaredOnThisServerIfTagged } from "../triggers/miscConditionalHooks.js";
 import { openPendingChoose } from "../triggers/pendingChoice.js";
@@ -330,9 +337,34 @@ export function initiateRun(
       CR.announceServer,
     ]);
   }
+  // A run event's credits are on it before the run is announced, so Aircheck's
+  // can pay an additional cost to run (CR 1.10.4c, 6.3.2b).
+  const runEvent = state.cards[mods.runSourceId ?? ""];
+  const eventHoldsCredits = runEvent?.type === "event";
+  if (eventHoldsCredits) {
+    placeCreditsOnEvent(state, runEvent.id, mods.eventCredits ?? 0);
+  }
   const initiateTax = mods.backupPlanIgnoreAdditionalCosts
     ? { credits: 0, clicks: 0 }
     : additionalRunInitiateTax(state, serverId);
+  // All of the costs are paid at once or none is, so nothing is forfeited to
+  // a run whose other costs the Runner cannot pay (CR 1.16.10b).
+  if (initiateTax.clicks > 0) {
+    if (state.runner.clicks < initiateTax.clicks) {
+      return fail(
+        `Cannot pay additional ${initiateTax.clicks} [click] to initiate this run.`,
+        [CR.runnerBasicRun, CR.costCheckpoint],
+      );
+    }
+  }
+  if (
+    !canSpendCredits(state, "runner", initiateTax.credits, { for: "other" })
+  ) {
+    return fail(
+      `Cannot pay additional ${initiateTax.credits}¢ to initiate this run.`,
+      [CR.runnerBasicRun, CR.costCheckpoint],
+    );
+  }
   if (initiateTax.requireForfeitAgenda && !mods.hiredHelpAgendaTaxPaid) {
     const agendas = state.runner.scoreArea.filter(
       (id) => !state.cards[id]?.cannotForfeit,
@@ -397,22 +429,6 @@ export function initiateRun(
     }
   }
   if (initiateTax.clicks > 0) {
-    if (state.runner.clicks < initiateTax.clicks) {
-      return fail(
-        `Cannot pay additional ${initiateTax.clicks} [click] to initiate this run.`,
-        [CR.runnerBasicRun, CR.costCheckpoint],
-      );
-    }
-  }
-  if (initiateTax.credits > 0) {
-    if (state.runner.credits < initiateTax.credits) {
-      return fail(
-        `Cannot pay additional ${initiateTax.credits}¢ to initiate this run.`,
-        [CR.runnerBasicRun, CR.costCheckpoint],
-      );
-    }
-  }
-  if (initiateTax.clicks > 0) {
     state.runner.clicks -= initiateTax.clicks;
     state.turn.runnerClicksSpentThisTurn += initiateTax.clicks;
     log(
@@ -421,7 +437,7 @@ export function initiateRun(
     );
   }
   if (initiateTax.credits > 0) {
-    subtractRunnerCreditPool(state, initiateTax.credits);
+    spendCredits(state, "runner", initiateTax.credits, { for: "other" });
     log(
       state,
       `Runner pays ${initiateTax.credits}¢ additional cost to initiate run on ${serverId}.`,
@@ -446,8 +462,9 @@ export function initiateRun(
       const refund =
         card?.refundCreditsIfRunBeginsOnThisServerDuringClickAction;
       if (!card?.rezzed || !refund) continue;
-      const pay = Math.min(refund, state.corp.credits);
-      state.corp.credits -= pay;
+      const use = creditUseOf(state, "corp", id);
+      const pay = Math.min(refund, creditsAvailable(state, "corp", use));
+      spendCredits(state, "corp", pay, use);
       log(
         state,
         `${card.title} — pay ${pay}¢ (run began on this server during click action).`,
@@ -464,7 +481,9 @@ export function initiateRun(
     firstApproachedIceAdditionalRezCost:
       mods.firstApproachedIceAdditionalRezCost,
     briberyFirstIceRezConsumed: false,
-    eventCredits: mods.eventCredits,
+    eventCredits: eventHoldsCredits
+      ? takeCreditsOffEvent(state, runEvent.id)
+      : mods.eventCredits,
     runSourceId: mods.runSourceId,
     successTiedToServers: mods.successTiedToServers,
     onSuccessfulRunEffect: mods.onSuccessfulRunEffect,

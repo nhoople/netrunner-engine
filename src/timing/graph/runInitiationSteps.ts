@@ -1,4 +1,6 @@
 /** The run's initiation phase (CR 11.4 step 1, CR 6.9.1); part of STEPS in timing/graph.ts. */
+import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
+import { canSpendCredits } from "../../state/keywordsAndCredits/spendCredits.js";
 import { run } from "./stepHelpers.js";
 import { noteRunHooks } from "../../state/run/runHooks.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
@@ -8,8 +10,6 @@ import {
   setAttackedServer,
   setRunnerPosition,
 } from "../../state/uninstallAndPosition/runPosition.js";
-import { stealthHostedCreditsAvailable } from "../../state/keywordsAndCredits/runnerCredits.js";
-import { canPayCost } from "../../state/keywordsAndCredits/costs.js";
 import type { TimingStepDef } from "../graph.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { setRunPhase } from "../../state/run/run.js";
@@ -185,12 +185,17 @@ export const RUN_INITIATION_STEP_DEFS: Record<string, TimingStepDef> = {
           return;
         }
         runState.archivesApproachRedirectUsed = true;
-        const canPay =
-          stealthHostedCreditsAvailable(s) >= cost &&
-          canPayCost(s, "runner", {
-            credits: cost,
-            creditsFromStealthOnly: true,
-          });
+        const canPay = canSpendCredits(
+          s,
+          "runner",
+          cost,
+          creditUseOf(
+            s,
+            "runner",
+            runState.runSourceId ?? s.runner.identityId ?? "",
+          ),
+          { stealth: "all" },
+        );
         const options: Array<{
           id: string;
           label: string;

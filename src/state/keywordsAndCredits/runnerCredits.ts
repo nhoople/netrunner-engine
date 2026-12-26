@@ -88,16 +88,24 @@ export function recurringCreditsForCentralRun(state: GameState): number {
 }
 
 /**
+ * The run event still in the play area (CR 8.6.5). What is left of its
+ * credits stays on it between its run and its follow-up run (Aircheck,
+ * Trick Shot).
+ */
+export function activeRunEvent(state: GameState): CardInstance | null {
+  const id = state.playedRunEventId;
+  const card = id ? state.cards[id] : undefined;
+  return card?.zone === "runner:play-area" ? card : null;
+}
+
+/**
  * Aircheck: the run event that hosts credits and locks the Runner's credit
  * pool "while this event is active" (CR 8.6.5): from its play until it
  * leaves the play area, including between its run and the follow-up run.
  */
 export function activeCreditLockEvent(state: GameState): CardInstance | null {
-  const id = state.playedRunEventId;
-  const card = id ? state.cards[id] : undefined;
-  if (!card || card.zone !== "runner:play-area") return null;
-  if (!card.runEvent?.blockCreditPoolSpendAndLose) return null;
-  return card;
+  const card = activeRunEvent(state);
+  return card?.runEvent?.blockCreditPoolSpendAndLose ? card : null;
 }
 
 /** The Runner cannot lose or spend credits from their credit pool. */
