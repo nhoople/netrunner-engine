@@ -1,5 +1,5 @@
 /**
- * Second reader, area 15: one driver per case for the 24 cases of
+ * Second reader, area 15: one driver per case for the 26 cases of
  * `area-15.json` on which credits pay for a thing and who chooses them
  * (slice 15b). A driver builds the position by legal moves, sets only the
  * credit pools, the Corp's bad publicity, the clicks left, the grip's size and
@@ -30,7 +30,7 @@ import {
   toCorpAction,
   toRunnerAction,
 } from "../helpers/game.js";
-import { setZone } from "../helpers/setup.js";
+import { accessFromHq, setZone } from "../helpers/setup.js";
 import { walk } from "../helpers/walk.js";
 import {
   accessInRemote,
@@ -290,6 +290,29 @@ const payToRunHq =
     if (toTheEnd) r.snap("run-ends", go(run, idle));
   };
 
+/** The Runner steals Ikawah Project from HQ, with Heinlein Grid rezzed there. */
+const ikawahHeinlein =
+  (credits: number): Driver =>
+  (r) => {
+    const agenda = "ikawah-project-1";
+    const grid = "heinlein-grid-1";
+    let s = runnerAction(
+      { hq: ["ikawah-project", "heinlein-grid"] },
+      { clicks: 4 },
+      (x) => corpInstall(x, grid, { root: "hq" }),
+    );
+    setZone(s, "corp:hq", [agenda]);
+    names(r, s, agenda);
+    s = act(s, { type: "basic_run", serverId: "hq" });
+    s = walk(s, (x) => legalActions(x).some((a) => a.type === "access_card"), {
+      rez: [grid],
+    });
+    s = withNumbers(s, { runner: credits });
+    if (!s.cards[grid]!.rezzed) throw new Error("Heinlein Grid is not rezzed");
+    s = r.snap("run", accessFromHq(s, agenda));
+    r.snap("steal", attempt(s, { type: "steal_agenda", cardId: agenda }));
+  };
+
 export const drivers: Record<string, Driver> = {
   "1.10.3c-aircheck-earth-station": payToRunHq("aircheck", true),
   "1.10.4c-overclock-earth-station": payToRunHq("overclock", false),
@@ -306,4 +329,6 @@ export const drivers: Record<string, Driver> = {
   "1.10.4b-the-root-advance": theRootAdvance,
   "1.10.4b-code-siphon-sahasrara": codeSiphon,
   "1.16.3-miss-bones-fall-guy#b": missBonesFallGuy,
+  "1.16.10b-ikawah-heinlein": ikawahHeinlein(7),
+  "1.16.10b-ikawah-heinlein-exact": ikawahHeinlein(2),
 };

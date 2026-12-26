@@ -184,7 +184,9 @@ describe("the question about an additional rez cost names the card that rezzes (
     });
     const asked = choose(s, "fao-rez");
     expect(asked.pendingChoice?.sourceId).toBe("fao");
-    expect(ids(asked).filter((id) => id.startsWith("rez-additional:"))).toHaveLength(2);
+    expect(
+      ids(asked).filter((id) => id.startsWith("rez-additional:")),
+    ).toHaveLength(2);
   });
 });
 
