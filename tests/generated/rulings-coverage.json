@@ -5,9 +5,9 @@
     "rulings": 1461,
     "cards": 893,
     "superseded": 200,
-    "fullyTested": 894,
-    "partlyTested": 321,
-    "filed": 201,
+    "fullyTested": 896,
+    "partlyTested": 320,
+    "filed": 200,
     "unreachable": 45,
     "uncited": 0
   },
@@ -23,9 +23,9 @@
     {
       "type": "resource",
       "rulings": 179,
-      "fullyTested": 99,
+      "fullyTested": 100,
       "partlyTested": 50,
-      "filed": 27,
+      "filed": 26,
       "uncited": 0
     },
     {
@@ -47,8 +47,8 @@
     {
       "type": "event",
       "rulings": 164,
-      "fullyTested": 105,
-      "partlyTested": 36,
+      "fullyTested": 106,
+      "partlyTested": 35,
       "filed": 21,
       "uncited": 0
     },
@@ -3062,7 +3062,7 @@
       "rulings-2-program-2.test.ts › Nerve Agent: as the Runner breaches HQ, before any card is accessed, they choose a number less than its virus counters, then access that many more cards (ruling 1; filed, area 11, CR 7.3.4: the extra-access choice loops)"
     ],
     "net-mercur#1": [
-      "rulings-2-resource-2.test.ts › Net Mercur: its hosted credits pay for anything as the pool does, but are not lost when the Runner loses all credits in their pool (ruling 1; filed, area 15, CR 1.2.1: blocked by the Net Mercur row)"
+      "rulings-2-resource-2.test.ts › Net Mercur: its hosted credits pay for anything as the pool does, but are not lost when the Runner loses all credits in their pool (ruling 1)"
     ],
     "net-quarantine#1": [
       "rulings-2-agenda-1.test.ts › Net Quarantine: link from installed cards is treated as 0 too, so trace 3 beats a Runner with 3 link (ruling 1)",
@@ -4245,8 +4245,8 @@
     "spin-doctor#3": [],
     "spin-doctor#4": [
       "rulings-3c-asset-1.test.ts › Spin Doctor: its server is gone at once but the run is not, so in the same window the Runner may pay for Self-modifying Code from Overclock (ruling 4; outdated: CR 4.6.8e)",
+      "rulings-3c-asset-1.test.ts › Spin Doctor: in that window Self-modifying Code installs Corroder with 2 more of Overclock's credits (ruling 4; outdated: CR 4.6.8e, CR 1.10.3c)",
       "rulings-3c-asset-1.test.ts › Spin Doctor: control, when the Runner passes instead, the run ends with no access and Overclock can no longer pay for Self-modifying Code (ruling 4; outdated: CR 4.6.8e)",
-      "rulings-3c-asset-1.test.ts › Spin Doctor: in that window Self-modifying Code installs Corroder with 2 more of Overclock's credits (ruling 4; outdated: CR 4.6.8e; filed, area 15, CR 1.10.3c: the search offers only what the credit pool can pay)",
       "rulings-3c-asset-1.test.ts › Spin Doctor: the run ends as soon as that window closes (ruling 4; outdated: CR 4.6.8e; filed, area 11, CR 4.6.8e: the run goes on through the later windows of the movement phase)"
     ],
     "spin-doctor#5": [
@@ -4793,8 +4793,7 @@
     ],
     "trick-shot#1": [
       "rulings-3c-event-2.test.ts › Trick Shot: in the second run, redirected to R&D, the Runner accesses only 1 card (ruling 1)",
-      "rulings-3c-event-2.test.ts › Trick Shot: control, the first run on R&D gives it 2 credits and the Runner a second card (ruling 1)",
-      "rulings-3c-event-2.test.ts › Trick Shot: in the second run it still has its 6 credits, and gets no more when that run succeeds on R&D (ruling 1; filed, area 15, CR 1.10.4c: the credits left after the first run are gone in the second)"
+      "rulings-3c-event-2.test.ts › Trick Shot: control, the first run on R&D gives it 2 credits and the Runner a second card (ruling 1)"
     ],
     "trick-shot#2": [
       "rulings-3c-event-2.test.ts › Trick Shot: redirected to HQ, it gets no more credits, and the Runner may still run a remote server afterwards (ruling 2)",
@@ -5539,7 +5538,6 @@
     "tranquility-home-grid#1",
     "tranquility-home-grid#2",
     "transfer-of-wealth#1",
-    "trick-shot#1",
     "trick-shot#2",
     "trick-shot#3",
     "tsakhia-bankhar-gantulga#2",
@@ -5689,7 +5687,6 @@
     "mobius#1",
     "napd-cordon#1",
     "nerve-agent#1",
-    "net-mercur#1",
     "no-one-home#1",
     "ob-superheavy-logistics-extract-export-excel#15",
     "ob-superheavy-logistics-extract-export-excel#27",
