@@ -341,15 +341,15 @@
     "tests/printed/printed-board.test.ts > printed one-instruction subroutines > changes the board by the number printed on the subroutine": 60,
     "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 15 (keywords and credits): positions whose test failed on the engine (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 63,
     "tests/state/visibility/two-worlds.test.ts > (outside a test)": 730,
-    "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > follows the last option when a choice has two ways to continue": 321,
+    "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > follows the last option when a choice has two ways to continue": 320,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > refuses an encounter ability with no encounter, and passes that check once one is open": 28,
-    "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > skips an instruction with no card to act on, and continues once a card is there": 316,
+    "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > skips an instruction with no card to act on, and continues once a card is there": 315,
     "tests/timing/choice-timing.test.ts > conditional abilities resolve on their turn step > follows a choice opened when the turn, run, encounter, or success step resolves": 232,
     "tests/timing/choice-timing.test.ts > interrupt windows and subroutine resolution > resolves the next unbroken subroutine on its encounter step": 299,
     "tests/timing/choice-timing.test.ts > interrupt windows and subroutine resolution > uses an interrupt-only ability while that interrupt is open": 29,
     "tests/timing/choice-timing.test.ts > later turn steps > resolves turn end, approach, pass, breach, and access": 73,
     "tests/timing/choice-timing.test.ts > later turn steps > scores an agenda from its server and steals an accessed agenda": 109,
-    "tests/timing/choice-timing.test.ts > paid-ability choices stay on the step that allowed them > refuses a paid ability with no window open, and keeps a choice on that step": 321
+    "tests/timing/choice-timing.test.ts > paid-ability choices stay on the step that allowed them > refuses a paid ability with no window open, and keeps a choice on that step": 320
   },
   "handBuiltTests": {
     "15-minutes#2": 1,
@@ -692,7 +692,7 @@
     "corporate-town#1": 9,
     "corporate-troubleshooter#0": 2,
     "corporate-war#0": 4,
-    "corroder#1": 107,
+    "corroder#1": 108,
     "corsair#1": 1,
     "cortex-lock#0": 1,
     "cortez-chip#0": 7,
@@ -2787,7 +2787,7 @@
     "fast-track#0": 2,
     "faust#1": 5,
     "faust#2": 4,
-    "fawkes#1": 6,
+    "fawkes#1": 3,
     "fear-the-masses#2": 1,
     "federal-fundraising#0": 3,
     "feedback-filter#0": 3,
@@ -7944,7 +7944,7 @@
         "class": "paid",
         "name": "corroder-pump",
         "area": "area 11",
-        "tests": 107,
+        "tests": 108,
         "sweeps": 5
       }
     ],
@@ -10533,7 +10533,7 @@
         "name": "fawkes-pump",
         "area": "area 11",
         "tests": 2,
-        "sweeps": 6
+        "sweeps": 3
       }
     ],
     "fear-the-masses": [
