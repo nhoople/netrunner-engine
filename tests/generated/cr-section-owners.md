@@ -42,13 +42,13 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.7 | Ending the Game | area 16 |  | 35 | 89 | 32 |
 | 1.8 | Cards | reference |  | 51 | 102 | 39 |
 | 1.9 | Counters and Tokens | area 12 |  | 10 | 41 | 17 |
-| 1.10 | Credits | area 15 |  | 61 | 244 | 44 |
+| 1.10 | Credits | area 15 |  | 61 | 245 | 44 |
 | 1.11 | Clicks | area 11 |  | 31 | 15 | 9 |
 | 1.12 | Objects | area 2 |  | 79 | 229 | 75 |
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 168 | 390 | 108 |
 | 1.14 | Ownership and Control | area 11 |  | 119 | 340 | 124 |
 | 1.15 | Targets | area 11 |  | 77 | 453 | 139 |
-| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 364 | 1086 | 254 |
+| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 364 | 1088 | 254 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 48 | 106 | 47 |
 | 1.18 | Advancing Cards | area 12 |  | 29 | 113 | 41 |
 | 1.19 | Trashing | area 1 |  | 134 | 103 | 58 |
@@ -131,7 +131,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.9 | Interrupts and Replacement Effects | fidelity |  | 219 | 338 | 78 |
 | 9.10 | Lingering Effects | standardization |  | 92 | 91 | 32 |
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 128 | 43 |
-| 9.12 | Other Rules and Terminology | standardization |  | 188 | 668 | 143 |
+| 9.12 | Other Rules and Terminology | standardization |  | 188 | 669 | 144 |
 | 10.1 | General | reference |  | 25 | 68 | 32 |
 | 10.2 | Information | area 4 |  | 449 | 1776 | 309 |
 | 10.3 | Checkpoints | fidelity |  | 270 | 382 | 99 |
