@@ -17,6 +17,7 @@ import {
 } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
 import {
+  optionFor,
   act,
   corpInstall,
   endTurn,
@@ -214,6 +215,11 @@ describe("Prepaid VoicePAD's credit pays for events (CR 1.10.4b)", () => {
     });
     // 2 credits in all: enough for Dirty Laundry, not for Sure Gamble.
     expect(labels(x)).toEqual(["Play Dirty Laundry (2¢)"]);
+    const played = act(x, optionFor(x, "Play Dirty Laundry (2¢)"));
+    expect([
+      played.runner.credits,
+      played.cards["prepaid-voicepad-1"]!.recurringCredits,
+    ]).toEqual([0, 0]);
   });
 
   it("an event whose cost is X", () => {
@@ -252,5 +258,19 @@ describe("Prepaid VoicePAD's credit pays for events (CR 1.10.4b)", () => {
     };
     expect(offered(1)).toBe(false);
     expect(offered(2)).toBe(true);
+  });
+});
+
+describe("A player forbidden to run (CR 1.2.2)", () => {
+  it("is not offered the basic action to run", () => {
+    const s = toRunnerAction(newGame({}));
+    const runs = () => legalActions(s).some((a) => a.type === "basic_run");
+    expect(runs()).toBe(true);
+    s.restrictions.push({
+      forbid: "basic_run",
+      cite: { number: "1.2.2", id: "test" },
+      source: "test",
+    });
+    expect(runs()).toBe(false);
   });
 });

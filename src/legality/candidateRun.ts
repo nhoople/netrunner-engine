@@ -347,7 +347,6 @@ export function addPaidWindowCandidates(
         }
         if (
           card.bryanStinsonPlayArchivesTransactionWhileRunnerLt6c &&
-          ab.id === "bryan-stinson-play-tx" &&
           creditsInPool(state, "runner") >= 6
         ) {
           continue;

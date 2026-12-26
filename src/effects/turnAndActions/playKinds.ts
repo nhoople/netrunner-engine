@@ -121,9 +121,9 @@ export function applyPlayKinds(
 
     case "play_event_from_heap_paying_costs": {
       const candidates = state.runner.discardPile.filter((id) => {
-        const c = state.cards[id];
+        const c = state.cards[id]!;
         return (
-          c?.type === "event" &&
+          c.type === "event" &&
           canSpendCredits(state, "runner", c.playCost ?? 0, {
             for: "play",
             cardId: id,

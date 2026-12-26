@@ -793,7 +793,9 @@ export function applyRezKinds(
       const maxIce = Math.max(0, action.maxIce);
       if (maxIce <= 0) return { ok: true };
       const server = state.servers[state.run.attackedServerId];
-      const unrezzed = (server?.ice ?? []).filter((id) =>
+      // A remote whose last card is trashed in a paid ability window is gone
+      // before its run ends (CR 4.6.8e).
+      const unrezzed = (server ? server.ice : []).filter((id) =>
         canRez(state, id, { costMode: "ignore_all" }),
       );
       if (unrezzed.length === 0) {

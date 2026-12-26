@@ -1002,9 +1002,7 @@ function resolveRez(
     kind: "rez_card_resolve",
     cardId,
     less: options.less ?? 0,
-    ...(options.costMode && options.costMode !== "pay"
-      ? { costMode: options.costMode }
-      : {}),
+    costMode: options.costMode,
     ...(options.by === "action" ? { byAction: true } : {}),
     additionalForfeitId: additional.forfeit,
     additionalDerezId: additional.derez,

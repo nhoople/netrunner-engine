@@ -18055,10 +18055,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/spendCredits.ts#nameOpenToAll",
-          "kinds": []
-        },
-        {
           "site": "src/state/run/runHooks.ts#noteSuccessfulRunEnd",
           "kinds": []
         },
@@ -21992,10 +21988,6 @@
         },
         {
           "site": "src/state/keywordsAndCredits/spendCredits.ts#gainWhenCorpLosesCredits",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/spendCredits.ts#nameOpenToAll",
           "kinds": []
         },
         {

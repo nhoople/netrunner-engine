@@ -211,6 +211,36 @@ describe("Spark Agency: the first advertisement rezzed each turn makes the Runne
     s = rezPad(s, 1);
     expect([s.runner.credits, s.run!.eventCredits]).toEqual([3, 4]);
   });
+
+  it("while Aircheck is active the Corp still loses its credits", () => {
+    const s = spark("aircheck");
+    s.corp.credits = 3;
+    loseCredits(s, "corp", 2);
+    expect(s.corp.credits).toBe(1);
+  });
+});
+
+describe("GameNET: a Corp card that makes the Runner lose credits during a run (CR 9.3.7c)", () => {
+  /** A run on HQ against GameNET; a card there makes the Runner lose 1. */
+  function lost(causedBy: string): number {
+    let s = toRunnerAction(
+      newGame({ corpIdentity: "gamenet-where-dreams-are-real" }),
+    );
+    putRezzed(s, "pad-campaign", newRemote(s));
+    putCard(s, "corroder", "runner:installed");
+    s = act(s, { type: "basic_run", serverId: "hq" });
+    const before = s.corp.credits;
+    loseCredits(s, "runner", 1, causedBy);
+    return s.corp.credits - before;
+  }
+
+  it("gains the Corp 1", () => {
+    expect(lost("pad-campaign-1")).toBe(1);
+  });
+
+  it("nothing when a Runner card caused the loss", () => {
+    expect(lost("corroder-1")).toBe(0);
+  });
 });
 
 describe("Heinlein Grid: a click lost or spent during a run on its server costs the Runner the whole pool (CR 1.10.3b, 1.11.3b)", () => {

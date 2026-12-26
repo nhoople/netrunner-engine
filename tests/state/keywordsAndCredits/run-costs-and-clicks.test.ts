@@ -328,23 +328,31 @@ describe("Patchwork's 2 credits off and a run's additional cost are counted toge
     expect(lists(dirtyLaundry(3, false), play)).toBe(true);
   });
 
-  const overclock = { ...play, cardId: "overclock-1" } as const;
-
-  it("the same for Overclock (play cost 1), which does something before its run", () => {
+  it("the same for Beta Build (play cost 3), which asks something before its run", () => {
+    const betaBuild = { ...play, cardId: "beta-build-1" } as const;
     const on = (pool: number) =>
-      eventOnHq("overclock", "patchwork", pool, true);
-    expect(lists(on(1), overclock)).toBe(true);
-    expect(lists(on(0), overclock)).toBe(false);
+      eventOnHq("beta-build", "patchwork", pool, true);
+    expect(lists(on(2), betaBuild)).toBe(true);
+    expect(lists(on(1), betaBuild)).toBe(false);
   });
 
-  it("Prepaid VoicePAD's credit pays Overclock's play cost and not the cost to run (CR 1.10.4b)", () => {
+  it("Prepaid VoicePAD's credit pays Window of Opportunity's play cost and not the cost to run (CR 1.10.4b)", () => {
+    const opportunity = {
+      ...play,
+      cardId: "window-of-opportunity-1",
+    } as const;
     const on = (pool: number) => {
-      const s = eventOnHq("overclock", "prepaid-voicepad", pool, true);
+      const s = eventOnHq(
+        "window-of-opportunity",
+        "prepaid-voicepad",
+        pool,
+        true,
+      );
       s.cards["prepaid-voicepad"]!.recurringCredits = 1;
       return s;
     };
-    expect(lists(on(1), overclock)).toBe(true);
-    expect(lists(on(0), overclock)).toBe(false);
+    expect(lists(on(1), opportunity)).toBe(true);
+    expect(lists(on(0), opportunity)).toBe(false);
   });
 });
 

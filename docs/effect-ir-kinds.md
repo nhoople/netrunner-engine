@@ -1346,7 +1346,7 @@ Card counts are from cards `v1.148.10` (2016 cards).
 | `rez_bioroid_and_host` | — | 1 | card |
 | `rez_card_continue` | `cardId: string`, `from: number`, `how: import("../../state/rez/rez.js").RezPaid` | 0 | engine |
 | `rez_card_ignoring_costs` | — | 1 | card |
-| `rez_card_resolve` | `cardId: string`, `less: number`, `costMode?: "ignore" \| "ignore_credits" \| "ignore_all"`, `byAction?: boolean`, `credits?: boolean`, `forfeitId?: string`, `additionalPaid?: boolean`, `additionalForfeitId?: string`, `additionalDerezId?: string`, `effectCostPaid?: boolean`, `quoted?: { cost: number; additionalCredits: number }` | 0 | engine |
+| `rez_card_resolve` | `cardId: string`, `less: number`, `costMode?: "pay" \| "ignore" \| "ignore_credits" \| "ignore_all"`, `byAction?: boolean`, `credits?: boolean`, `forfeitId?: string`, `additionalPaid?: boolean`, `additionalForfeitId?: string`, `additionalDerezId?: string`, `effectCostPaid?: boolean`, `quoted?: { cost: number; additionalCredits: number }` | 0 | engine |
 | `rez_continue` | `remaining: number`, `discount: number`, `cardIds: string[]` | 0 | engine |
 | `rez_emp_device_limit_ice_this_run` | — | 1 | card |
 | `rez_for_expose_interrupt` | `cardId: string` | 0 | engine |

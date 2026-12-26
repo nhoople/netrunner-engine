@@ -37,9 +37,11 @@ export function emptyRunnerCreditPool(state: GameState): void {
  */
 export function noteInstalledCardCreditSpend(
   state: GameState,
-  fromCard?: CardInstance,
+  fromCard: CardInstance,
 ): void {
-  if (fromCard && (fromCard.subtypes ?? []).includes("companion")) {
+  // An event or an identity in the play area is not installed (CR 3.7.1).
+  if (!state.runner.installed.includes(fromCard.id)) return;
+  if ((fromCard.subtypes ?? []).includes("companion")) {
     maybeFireCompanionInstallOrSpendCredits(state);
   }
   if (state.turn.installedCardCreditSpendThisTurn) return;

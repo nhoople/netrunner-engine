@@ -131,6 +131,11 @@ describe("419: Amoral Scammer", () => {
     expect(optionIds(s)).toContain("accept");
     s = choose(s, "accept");
     expect(s.pendingChoice?.chooser, "the second decision").toBe("corp");
+    // The Corp does not pay: the card is exposed (CR 1.21.4).
+    // It may first rez a card that answers an expose, and has none.
+    s = choose(s, "expose");
+    s = choose(s, "decline-rez");
+    expect(s.turn.exposureCounts).toEqual({ "pad-campaign-1": 1 });
   });
 });
 

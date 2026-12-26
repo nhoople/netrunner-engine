@@ -1,4 +1,5 @@
 /** Which credits may pay for a thing: the credit pool, the bad publicity fund, and credits on cards (CR 1.10.3c, 1.10.4b, 1.10.5a, 10.6.2). */
+import { lingeringPlayAreaIds } from "../zones.js";
 import type { GameState } from "../types/game.js";
 import type { CardInstance } from "../types/card.js";
 import type { Side } from "../types/shared.js";
@@ -106,11 +107,8 @@ function purposeCovers(
     case "use_hardware":
       return use.for === "use" && target!.type === "hardware";
     case "install_virus":
-      return (
-        use.for === "install" &&
-        target!.type === "program" &&
-        hasSubtype(target, "virus")
-      );
+      // Only programs have the virus subtype.
+      return use.for === "install" && hasSubtype(target, "virus");
     case "install_program":
       return use.for === "install" && target!.type === "program";
     case "install_hardware":
@@ -124,6 +122,7 @@ function purposeCovers(
     case "play_event": {
       if (use.for !== "play") return false;
       const only = card.recurringSpendForPlayEventSubtypes;
+      // Stryker disable next-line MethodExpression: equivalent: the one card with a list (Public Terminal) names one subtype
       return !only?.length || only.some((s) => hasSubtype(target, s));
     }
     case "trash":
@@ -208,24 +207,22 @@ function hostedCovers(
   const purposes = card.hostedCreditsSpendFor ?? [];
   if (use.for === "play") return purposes.includes("play_event");
   if (use.for === "trash") {
-    // Miss Bones: "Use these credits to trash installed cards." Bahia Bands
-    // pays any trash cost.
-    return (
-      purposes.includes("trash") &&
-      (card.defId !== "miss-bones" || target!.zone.startsWith("server:"))
-    );
+    if (!purposes.includes("trash")) return false;
+    // Miss Bones: "Use these credits to trash installed cards."
+    if (card.defId === "miss-bones") return target!.zone.startsWith("server:");
+    // Bahia Bands: "for the remainder of this run", its own: not in a breach
+    // after that run, nor in the next run.
+    // A lingering effect lasts only for its stated duration (CR 9.10.1).
+    return state.run?.runSourceId === card.id;
   }
   if (use.for !== "install" || !purposes.includes("install")) return false;
   const types: readonly string[] | undefined =
     card.hostedCreditsSpendForInstallTypes;
   if (types?.length && !types.includes(target!.type)) return false;
+  // Open Market: "You can spend hosted credits to install connection and job
+  // resources." Only resources with those subtypes are ever installed.
   const subtypes = card.hostedCreditsSpendForInstallSubtypes;
-  if (
-    subtypes?.length &&
-    !(
-      target!.type === "resource" && subtypes.some((s) => hasSubtype(target, s))
-    )
-  ) {
+  if (subtypes?.length && !subtypes.some((s) => hasSubtype(target, s))) {
     return false;
   }
   // Stryker disable next-line ArrayDeclaration: equivalent: no card has a subtype of the replaced name
@@ -234,18 +231,28 @@ function hostedCovers(
   );
 }
 
-/** Active installed cards of `side` whose abilities may let it spend credits on them. */
+/**
+ * Active cards of `side` whose abilities may let it spend credits on them.
+ * A played event is one of them (Bahia Bands).
+ *
+ * An event is active while it is in the play area (CR 1.8.3a).
+ */
 function cardsWithCredits(state: GameState, side: Side): CardInstance[] {
-  if (side === "runner") return activeAmong(state, state.runner.installed);
+  if (side === "runner") {
+    const played = lingeringPlayAreaIds(state, side);
+    return [
+      ...played.map((id) => state.cards[id]!),
+      ...activeAmong(state, state.runner.installed),
+    ];
+  }
   // Because We Built It's credit is on the identity. The Runner's identity
   // joins when the engine places the credit on Ele "Smoke" Scovak.
-  const identityId = state.corp.identityId;
-  const identity = abilitiesSuppressed(state, identityId)
-    ? []
-    : [state.cards[identityId]!];
+  const identity = [state.corp.identityId].filter(
+    (id) => !abilitiesSuppressed(state, id),
+  );
   const servers = Object.values(state.servers);
   return [
-    ...identity,
+    ...identity.map((id) => state.cards[id]!),
     ...activeAmong(
       state,
       servers.flatMap((server) => [...server.root, ...server.ice]),

@@ -96,7 +96,7 @@ export type RezPrimitive =
       kind: "rez_card_resolve";
       cardId: string;
       less: number;
-      costMode?: "ignore" | "ignore_credits" | "ignore_all";
+      costMode?: "pay" | "ignore" | "ignore_credits" | "ignore_all";
       byAction?: boolean;
       credits?: boolean;
       forfeitId?: string;

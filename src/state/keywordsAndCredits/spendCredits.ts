@@ -374,6 +374,7 @@ export function loseCredits(
   const lost = Math.min(Math.max(0, amount), total(sources));
   if (lost <= 0) return 0;
   const parts = divide(state, side, lost, sources, {
+    // Stryker disable next-line StringLiteral,ArrowFunction: equivalent: the question about a loss does not say what it is for
     what: () => "a loss of credits",
     lose: true,
     stealth: 0,
