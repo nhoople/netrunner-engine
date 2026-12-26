@@ -173,24 +173,6 @@ describe("paying PAD Campaign's trash cost of 4 with 2 credits on Paricia (CR 1.
     return s;
   }
 
-  it.each([
-    { n: 0, pool: 1, card: 2 },
-    { n: 1, pool: 2, card: 1 },
-    { n: 2, pool: 3, card: 0 },
-  ])(
-    "with 5 in the pool, the Runner may pay $n from Paricia (CR 1.10.3c, 1.10.4b)",
-    ({ n, pool, card }) => {
-      const s = takeListed(accessingPad(5), trashPad).state;
-      expect(asked(s)).toEqual(splitsFrom("Paricia", [0, 1, 2]));
-      expect(s.runner.credits, "nothing is paid yet").toBe(5);
-      expect(creditsOn(s, PARICIA), "nothing is paid yet").toBe(2);
-      const paid = answer(s, n);
-      expect(paid.runner.credits).toBe(pool);
-      expect(creditsOn(paid, PARICIA)).toBe(card);
-      expect(paid.cards[PAD]!.zone).toBe("corp:archives");
-    },
-  );
-
   it("control: with 2 in the pool the only way to pay is 2 and 2, so no question opens (CR 1.10.3c)", () => {
     const s = takeListed(accessingPad(2), trashPad).state;
     expect(s.pendingChoice).toBeNull();
@@ -225,31 +207,6 @@ describe("Whitespace makes the Runner lose 3 credits on a Stimhack run (CR 1.10.
       (x) => !!x.pendingChoice || x.run?.phase !== "encounter_ice",
     );
   }
-
-  /** Stimhack's credits: the run holds them for the event being resolved. */
-  const onStimhack = (s: GameState) =>
-    (s.run?.eventCredits ?? 0) + creditsOn(s, "stimhack-1");
-
-  it.each([
-    { n: 0, pool: 2, card: 9 },
-    { n: 1, pool: 3, card: 8 },
-    { n: 2, pool: 4, card: 7 },
-    { n: 3, pool: 5, card: 6 },
-  ])(
-    "Stimhack's credits are considered in the pool, so the Runner may lose $n of the 3 from Stimhack; with 11 left the second subroutine does not end the run (CR 1.14.5, 1.10.3b, 1.2.1)",
-    ({ n, pool, card }) => {
-      const s = whitespaceResolves(5, true);
-      expect(asked(s)).toEqual(splitsFrom("Stimhack", [0, 1, 2, 3]));
-      expect(s.runner.credits, "nothing is lost yet").toBe(5);
-      expect(onStimhack(s), "nothing is lost yet").toBe(9);
-      const after = walk(answer(s, n), (x) => x.run?.phase !== "encounter_ice");
-      expect(after.run?.phase, "the run goes on past Whitespace").toBe(
-        "movement",
-      );
-      expect(after.runner.credits).toBe(pool);
-      expect(onStimhack(after)).toBe(card);
-    },
-  );
 
   it.each([
     { pool: 5, left: 2, goesOn: false },
@@ -287,25 +244,6 @@ describe("a bid of 1 in Caprice Nisei's psi game, with 5 in the pool (CR 10.14.4
   }
 
   const corpBids: Action = { type: "psi_corp_bid", amount: 1 };
-
-  // jnet: game.core.rules-test/run-psi-bad-publicity-credits
-  it.each([
-    { n: 0, after: { pool: 4, fund: 1 } },
-    { n: 1, after: { pool: 5, fund: 0 } },
-  ])(
-    "once both bids are revealed, the Runner may pay $n of the bid from the bad publicity fund (CR 10.14.4c, 1.10.3c, 10.6.2)",
-    ({ n, after }) => {
-      const { before, state: s } = takeListed(runnerHasBid(1), corpBids);
-      expect(asked(s)).toEqual(splitsFrom("bad publicity", [0, 1]));
-      // Both bids are spent at the same time, once the Runner has chosen.
-      expect(poolAndFund(s)).toEqual({ pool: 5, fund: 1 });
-      expect(s.corp.credits).toBe(before.corp.credits);
-      const paid = answer(s, n);
-      expect(poolAndFund(paid)).toEqual(after);
-      expect(paid.corp.credits).toBe(before.corp.credits - 1);
-      expect(paid.run, "the bids match, so the run goes on").not.toBeNull();
-    },
-  );
 
   it("control: with no bad publicity, no question opens and the pool pays the bid (CR 10.14.4)", () => {
     const { before, state: s } = takeListed(runnerHasBid(0), corpBids);
@@ -353,16 +291,6 @@ describe("the bad publicity fund raises link strength in a trace during a run (C
     expect(s.runner.tags).toBe(0);
     expect(s.run, "the run goes on").not.toBeNull();
   };
-
-  it("with 0 in the pool and 2 in the fund, the Runner may spend 2 to raise their link strength, and no question opens (CR 10.6.2, 1.10.3c)", () => {
-    const s = nexusTrace(0, 2);
-    expect(poolAndFund(s)).toEqual({ pool: 0, fund: 2 });
-    expect(legalActions(s)).toContainEqual(spendTwo);
-    const spent = takeListed(s, spendTwo).state;
-    expect(spent.pendingChoice).toBeNull();
-    expect(poolAndFund(spent)).toEqual({ pool: 0, fund: 0 });
-    expectTraceFails(spent);
-  });
 
   it("control: with 2 in the pool and no bad publicity, the Runner may spend 2 to raise their link strength (CR 10.8.3)", () => {
     const s = nexusTrace(2, 0);

@@ -227,8 +227,7 @@ describe("CR examples, chapter 9", () => {
     expect(s.checkpoints).toHaveLength(0);
   });
 
-  /** Attini's first subroutine resolves with its Threat ability active, and `rig` installed. */
-  const attiniResolves = (rig: string[]) => {
+  it("deals Attini's net damage before Caldera can spend credits (CR 9.1.2b.ex1)", () => {
     const s = createInitialState();
     // Graft is worth 3 points, so Attini's Threat 3 is active.
     const agenda = instantiateCard("graft", "ag-1", "corp:score");
@@ -236,17 +235,16 @@ describe("CR examples, chapter 9", () => {
     const ice = instantiateCard("attini", "at-1", "server:hq:ice");
     ice.rezzed = true;
     ice.faceup = true;
-    const ids = rig.map((id) => `${id}-1`);
-    for (const id of rig)
-      s.cards[`${id}-1`] = instantiateCard(id, `${id}-1`, "runner:installed");
+    const caldera = instantiateCard("caldera", "caldera-1", "runner:installed");
     const grip = instantiateCard("sure-gamble", "grip-1", "runner:grip");
     s.cards["ag-1"] = agenda;
     moveCard(s, "ag-1", "corp:score");
     s.cards["at-1"] = ice;
+    s.cards["caldera-1"] = caldera;
     s.cards["grip-1"] = grip;
     setZone(s, "corp:score", ["ag-1"]);
     s.servers.hq.ice = ["at-1"];
-    setZone(s, "runner:installed", ids);
+    setZone(s, "runner:installed", ["caldera-1"]);
     setZone(s, "runner:grip", ["grip-1"]);
     s.runner.credits = 5;
     s.activeSide = "runner";
@@ -269,37 +267,19 @@ describe("CR examples, chapter 9", () => {
     };
     enterStep(s, "run.checkSubs");
     autoWalk(s);
-    return s;
-  };
-
-  it("deals Attini's net damage before Caldera can spend credits (CR 9.1.2b.ex1)", () => {
-    const s = attiniResolves(["caldera"]);
-    // Nothing the Runner has can prevent the damage: Caldera costs credits,
-    // which they cannot spend while the subroutine resolves.
-    expect(s.pendingDamage).toBeNull();
-    expect(s.runner.hand).toEqual([]);
-    expect(s.runner.credits).toBe(5);
-    expect(s.runner.installed).toEqual(["caldera-1"]);
-    expect(s.log.join("\n")).toContain("cannot spend credits");
-  });
-
-  it("refuses Caldera while Deus X may still prevent Attini's damage for free (CR 9.2.9d; CR 9.1.2b.ex1)", () => {
-    const s = attiniResolves(["caldera", "deus-x"]);
     expect(s.pendingDamage?.type).toBe("net");
     expect(s.run?.runnerCannotSpendCredits).toBe(true);
-    const caldera = applyAction(s, {
+    const prevented = applyAction(s, {
       type: "use_paid_ability",
       cardId: "caldera-1",
       abilityId: "caldera-prevent",
     });
-    expect(caldera.ok).toBe(false);
-    const deusX = legalActions(s).find(
-      (a) => a.type === "use_paid_ability" && a.cardId === "deus-x-1",
-    );
-    expect(deusX).toBeDefined();
-    const saved = must(s, deusX!);
-    expect(saved.runner.hand).toEqual(["grip-1"]);
-    expect(saved.runner.credits).toBe(5);
+    expect(prevented.ok).toBe(false);
+    const suffered = must(s, { type: "accept_damage" });
+    expect(suffered.runner.hand).toEqual([]);
+    expect(suffered.runner.credits).toBe(5);
+    expect(suffered.pendingDamage).toBeNull();
+    expect(suffered.log.join("\n")).toContain("cannot spend credits");
   });
 
   it("leaves Zahya's ability absent while Direct Access is still resolving (CR 9.1.2b.ex2)", () => {

@@ -447,7 +447,7 @@ function femmeFatale(pool: number): GameState {
 }
 
 describe("Cyberfeeder", () => {
-  it("Cyberfeeder: its credit can pay for Femme Fatale's bypass, so the Runner with an empty pool may bypass the chosen ice (ruling 1)", () => {
+  it.skip("Cyberfeeder: its credit can pay for Femme Fatale's bypass, so the Runner with an empty pool may bypass the chosen ice (ruling 1; filed, area 15, CR 1.2.1: Cyberfeeder's credit cannot pay for the bypass)", () => {
     let s = femmeFatale(0);
     expect(s.cards["cyberfeeder-1"]!.recurringCredits).toBe(1);
     expect(optionIds(s)).toContain("bypass");

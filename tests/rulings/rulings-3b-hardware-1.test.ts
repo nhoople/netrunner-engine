@@ -32,7 +32,6 @@ import {
   rez,
   runnerInstall,
   serverOf,
-  payWith,
 } from "../helpers/game.js";
 import type { Deal } from "../helpers/game.js";
 import { setZone } from "../helpers/setup.js";
@@ -923,8 +922,8 @@ describe("Bling (CR 5.7.2, 1.13.10, 1.13.12, 1.16.4)", () => {
     expect(market(s)).toBe(6);
     const { credits } = s.runner;
     let t = runnerInstall(s, "kati-jones-1");
-    // Kati Jones costs 2, and Open Market's credits may pay all of it.
-    t = payWith(t, 2);
+    if (t.pendingChoice && asked(t)?.sourceId !== BLING)
+      throw new Error("the payment asks: choose Open Market's credits");
     expect(asked(t)).toBeNull();
     t = pass(t, atAction);
     expect(t.runner.installed).toContain("kati-jones-1");

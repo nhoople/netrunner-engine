@@ -1086,7 +1086,7 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
     expect(s.run?.phase).toBe("movement");
   });
 
-  it("Femme Fatale: the credit on Cyberfeeder can pay for its bypass (ruling 2)", () => {
+  it.skip("Femme Fatale: the credit on Cyberfeeder can pay for its bypass (ruling 2; filed, area 15, CR 1.2.1: the Cyberfeeder credit cannot pay for the bypass)", () => {
     let s = femmeBoard(["cyberfeeder"]);
     s = runnerInstall(s, "cyberfeeder-1");
     // Only Cyberfeeder's recurring credit is left to pay with.

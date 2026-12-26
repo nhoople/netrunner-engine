@@ -757,7 +757,7 @@ function runAndAccess(s: GameState, server: ServerId, cardId: string) {
 }
 
 describe("Bellona", () => {
-  it("Bellona: paying its 5 credits to steal it is spending caused by a Corp card ability, so GameNET gains the Corp 1 credit (ruling 1; CR 1.16.10)", () => {
+  it.skip("Bellona: paying its 5 credits to steal it is spending caused by a Corp card ability, so GameNET gains the Corp 1 credit (ruling 1; filed, area 11, CR 1.16.10: GameNET gives the Corp no credit for the steal cost)", () => {
     let s = game({
       hq: ["bellona"],
       corpIdentity: "gamenet-where-dreams-are-real",

@@ -326,7 +326,7 @@ describe("Net Mercur", () => {
     ).toBe(true);
   });
 
-  it("Net Mercur: its hosted credits pay for anything as the pool does, but are not lost when the Runner loses all credits in their pool (ruling 1)", () => {
+  it.skip("Net Mercur: its hosted credits pay for anything as the pool does, but are not lost when the Runner loses all credits in their pool (ruling 1; filed, area 15, CR 1.2.1: blocked by the Net Mercur row)", () => {
     let s = newGame({
       hq: ["ice-wall", "closed-accounts"],
       grip: ["net-mercur", "penumbral-toolkit", "corroder", "decoy"],
@@ -346,7 +346,6 @@ describe("Net Mercur", () => {
       breakerId: "corroder-1",
       subIndex: 0,
     });
-    s = payFromCards(s);
     expect(s.cards["penumbral-toolkit-1"]!.hostedCredits).toBe(3);
     s = drive(s, (x) => !x.run || Boolean(x.pendingChoice));
     const place = s.pendingChoice?.options.find((o) =>

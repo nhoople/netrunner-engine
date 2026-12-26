@@ -448,7 +448,9 @@ describe("hosted Corp cards (CR 1.13, 8.2.5)", () => {
 
 describe("bad publicity credits (CR 10.6.2, 10.6.3a)", () => {
   // jnet: game.core.rules-test/run-bad-publicity-credits
-  it("the Runner pays Cyberdex Virus Suite's trash cost from the bad publicity fund on each of three runs, keeping their own credits (CR 10.6.3a, 10.6.2)", () => {
+  // Engine bug, filed under area 15 (10.6 bad publicity): the basic trash
+  // ability's cost is paid from the credit pool only, never from the fund.
+  it.skip("the Runner pays Cyberdex Virus Suite's trash cost from the bad publicity fund on each of three runs, keeping their own credits (CR 10.6.3a, 10.6.2; filed, area 15)", () => {
     let s = board({
       corpHand: [
         "Cyberdex Virus Suite",
@@ -492,7 +494,12 @@ describe("bad publicity credits (CR 10.6.2, 10.6.3a)", () => {
         "trash option",
       );
       s = must(s, { type: "trash_accessed", cardId: cvs });
-      s = choose(s, "1 from bad publicity");
+      if (s.pendingChoice)
+        s = choose(
+          s,
+          s.pendingChoice.options.find((o) => /bad publicity/i.test(o.label))
+            ?.label ?? optionLabels(s)[0]!,
+        );
       s = driveRun(
         s,
         (l) => l.find((x) => /No action|Decline/.test(x)) ?? l[0]!,

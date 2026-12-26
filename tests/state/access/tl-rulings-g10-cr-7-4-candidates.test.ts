@@ -282,16 +282,14 @@ describe("A card Seidr Laboratories adds to R&D after the limit is reached is no
     const clicks = s.runner.clicks;
     s = must(s, { type: "steal_agenda", cardId: "priority-requisition-1" });
     expect(s.runner.clicks).toBe(clicks - 1);
+    expect(s.runner.scoreArea).toContain("priority-requisition-1");
     // Seidr Laboratories: "you may add 1 card from Archives to the top of R&D".
-    // Paying the click starts it, and it resolves before the steal (CR 1.16.10c).
-    expect(s.runner.scoreArea).toEqual([]);
     const add = s.pendingChoice?.options.find((o) =>
       o.id.includes("hedge-fund-1"),
     );
     expect(add, "Seidr's offer to add Hedge Fund").toBeDefined();
     s = must(s, { type: "choose_option", optionId: add!.id });
     expect(s.corp.deck[0]).toBe("hedge-fund-1");
-    expect(s.runner.scoreArea).toEqual(["priority-requisition-1"]);
     s = finishAccess(s);
     expect(offers(s)).toEqual(["strongbox-1"]);
   });

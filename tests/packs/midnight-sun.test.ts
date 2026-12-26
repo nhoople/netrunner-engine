@@ -1446,11 +1446,9 @@ describe("midnight-sun", () => {
         payCost(s, "runner", { credits: 2 }, "test:cezve");
         expect(s.cards["cz-1"].recurringCredits).toBe(0);
         expect(s.runner.credits).toBe(0);
-        expect(
-          s.log.some((l) =>
-            /Spend 2¢ from Cezve recurring credits \(run_central\)/.test(l),
-          ),
-        ).toBe(true);
+        expect(s.log.some((l) => /Spend 2¢ from Cezve \(CR /.test(l))).toBe(
+          true,
+        );
 
         s = withCezve({ bank: 0, pool: 2, server: "remote-1" });
         expect(canPayCost(s, "runner", { credits: 1 })).toBe(false);
@@ -1568,11 +1566,9 @@ describe("midnight-sun", () => {
         });
         expect(s.cards["cz-1"].recurringCredits).toBe(1);
         expect(s.runner.credits).toBe(0);
-        expect(
-          s.log.some((l) =>
-            /Spend 1¢ from Cezve recurring credits \(run_central\)/.test(l),
-          ),
-        ).toBe(true);
+        expect(s.log.some((l) => /Spend 1¢ from Cezve \(CR /.test(l))).toBe(
+          true,
+        );
       });
 
       it("cannot break on a remote using only Cezve recurring", () => {
