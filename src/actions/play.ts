@@ -1,6 +1,7 @@
 /**
  * Playing an operation or an event, including the Patchwork discount.
  */
+import { ANY_OTHER_USE } from "../state/keywordsAndCredits/creditSources.js";
 import {
   canSpendAfter,
   canSpendCredits,
@@ -1184,7 +1185,7 @@ export function playEvent(
           use: { for: "play", cardId },
         },
         toRun,
-        { for: "other" },
+        ANY_OTHER_USE,
       ),
     );
     if (payable.length === 0) {

@@ -34,6 +34,9 @@ export type CreditUse =
   /** Anything else: only credits that pay for anything do. */
   | { for: "other" };
 
+/** A payment no card names, so only credits that pay for anything do. */
+export const ANY_OTHER_USE: CreditUse = { for: "other" };
+
 /** One location a payment may take credits from (CR 1.10.3c). */
 export interface CreditSource {
   kind: "pool" | "fund" | "event" | "card";
@@ -187,7 +190,7 @@ function hostedCovers(
   if (card.spendHostedCreditsDuringRuns && runInProgress(state)) {
     // Fencer Fueno: "Whenever you make a successful run, you can spend hosted
     // credits for the remainder of that run."
-    return card.defId !== "fencer-fueno" || state.run?.successful === true;
+    return card.defId !== "fencer-fueno" || state.run!.successful === true;
   }
   if (
     card.spendHostedCreditsToUseProgramsDuringRuns &&
@@ -200,8 +203,7 @@ function hostedCovers(
   if (
     card.spendHostedCreditsToUseHostedProgram &&
     use.for === "use" &&
-    target?.type === "program" &&
-    target.hostId === card.id
+    target?.hostId === card.id
   ) {
     return true;
   }
@@ -371,5 +373,5 @@ export function creditUseOf(
 ): CreditUse {
   return state.cards[sourceId]?.side === payer
     ? { for: "use", cardId: sourceId }
-    : { for: "other" };
+    : ANY_OTHER_USE;
 }

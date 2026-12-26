@@ -40,6 +40,7 @@ function usedWhenChosen(effect: Effect, abilityId: string): Effect {
                   action: {
                     kind: "mark_ability_used",
                     abilityId,
+                    // Stryker disable next-line StringLiteral: equivalent: anything but "run" is once per turn
                     oncePer: "turn",
                   },
                 },

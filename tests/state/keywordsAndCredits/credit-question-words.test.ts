@@ -14,7 +14,7 @@ import {
   cardsDataPresent,
   crDataPresent,
 } from "../../../src/index.js";
-import type { GameState } from "../../../src/index.js";
+import type { Action, GameState } from "../../../src/index.js";
 import {
   act,
   corpInstall,
@@ -64,17 +64,22 @@ describe("the question of which credits to pay with (CR 1.10.3c)", () => {
     s.runner.credits = 5;
     s.corp.badPublicity = 1;
     s = startRun(s, "rd", "encounter_ice", 0, { rez: ["ice-wall-1"] });
-    s = takeListed(s, {
-      type: "break_subroutine",
-      breakerId: "corroder-1",
-      subIndex: 0,
-    }).state;
-    expect(read(s)).toEqual({
-      who: "runner",
-      prompt:
-        "Paying 1[credit] for using Corroder: choose how many come from bad publicity.",
-      labels: ["0 from bad publicity", "1 from bad publicity"],
-    });
+    // Its break and its pump are both uses of it (CR 9.1.6).
+    for (const use of [
+      { type: "break_subroutine", breakerId: "corroder-1", subIndex: 0 },
+      {
+        type: "use_paid_ability",
+        cardId: "corroder-1",
+        abilityId: "corroder-pump",
+      },
+    ] as Action[]) {
+      expect(read(takeListed(s, use).state)).toEqual({
+        who: "runner",
+        prompt:
+          "Paying 1[credit] for using Corroder: choose how many come from bad publicity.",
+        labels: ["0 from bad publicity", "1 from bad publicity"],
+      });
+    }
   });
 
   it("says a tag is being removed, and the pool pays what Net Mercur does not (CR 1.10.4c)", () => {
