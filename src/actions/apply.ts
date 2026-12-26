@@ -1568,22 +1568,16 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       }
       // Wireless Net Pavilion's additional cost is paid with the rest of the
       // cost, all at once (CR 1.16.10b).
-      const extra = wirelessNetPavilionExtra(next);
-      if (!canSpendCredits(next, "corp", extra, { for: "other" })) {
-        return fail(
-          `Wireless Net Pavilion — must pay ${extra}¢ additional cost.`,
-          [CR.corpBasicTrashResource],
-        );
-      }
-      const pay = basicTrashResourceCreditCost(next);
-      if (!canSpendCredits(next, "corp", extra + pay, { for: "other" })) {
+      const pay =
+        basicTrashResourceCreditCost(next) + wirelessNetPavilionExtra(next);
+      if (!canSpendCredits(next, "corp", pay, { for: "other" })) {
         return fail(`Need ${pay}¢ to trash a resource.`, [
           CR.corpBasicTrashResource,
         ]);
       }
       let bad: ApplyResult | null = null;
       withCostCheckpoint(next, "basic_trash_resource", () => {
-        spendCredits(next, "corp", extra + pay, { for: "other" });
+        spendCredits(next, "corp", pay, { for: "other" });
         bad = spendClick(next);
       });
       if (bad) return bad;

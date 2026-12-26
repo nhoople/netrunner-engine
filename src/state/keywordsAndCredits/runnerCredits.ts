@@ -353,82 +353,6 @@ function takeFromHostedCreditsDuringRuns(
   return left;
 }
 
-/**
- * Trickster Taka-class: spend hosted ¢ to use programs during runs
- * (does not trash when empty).
- */
-function takeFromHostedCreditsToUseProgramsDuringRuns(
-  state: GameState,
-  amount: number,
-): number {
-  if (!state.run || amount <= 0) return amount;
-  let left = amount;
-  for (const id of state.runner.installed) {
-    if (left <= 0) break;
-    if (abilitiesSuppressed(state, id)) continue;
-    const card = state.cards[id];
-    if (!card?.spendHostedCreditsToUseProgramsDuringRuns) continue;
-    const pool = card.hostedCredits ?? 0;
-    if (pool <= 0) continue;
-    const take = Math.min(left, pool);
-    card.hostedCredits = pool - take;
-    left -= take;
-    if (take > 0) {
-      log(
-        state,
-        `Spend ${take}¢ from ${card.title} hosted credits (use programs during run).`,
-      );
-      noteInstalledCardCreditSpend(state, card);
-      noteOutsidePoolSpend(state);
-    }
-  }
-  return left;
-}
-
-/**
- * Spend Runner credits drawing from `run_central` recurring (when attacking a
- * central), then run event credits, then hosted-during-run pools, then bank.
- */
-export function spendRunnerCredits(state: GameState, amount: number): void {
-  let left = amount;
-  if (left <= 0) return;
-  left = takeFromCentralRunRecurring(state, left);
-  left = takeFromProgramOrHardwareRecurring(state, left, "program");
-  left = takeFromHostedCreditsToUseProgramsDuringRuns(state, left);
-  if (left > 0 && state.run && (state.run.eventCredits ?? 0) > 0) {
-    const fromEvent = Math.min(left, state.run.eventCredits ?? 0);
-    state.run.eventCredits = (state.run.eventCredits ?? 0) - fromEvent;
-    left -= fromEvent;
-    if (fromEvent > 0) {
-      log(state, `Spend ${fromEvent}¢ from run event credits.`);
-      noteOutsidePoolSpend(state);
-    }
-  }
-  left = takeFromHostedCreditsDuringRuns(state, left);
-  if (left > 0 && state.run && state.badPublicityFund > 0) {
-    const fromBp = Math.min(left, state.badPublicityFund);
-    state.badPublicityFund -= fromBp;
-    left -= fromBp;
-    if (fromBp > 0) {
-      log(
-        state,
-        `Spend ${fromBp}¢ from bad publicity fund (CR ${CR.badPublicityFund.number}).`,
-      );
-      noteOutsidePoolSpend(state);
-    }
-  }
-  if (runnerCreditPoolLocked(state)) {
-    if (left > 0) {
-      log(
-        state,
-        `Cannot spend ${left}¢ from credit pool (Aircheck-class block).`,
-      );
-    }
-    return;
-  }
-  subtractRunnerCreditPool(state, left);
-}
-
 /** Recurring ¢ from Mantle-class use_program / use_hardware pools. */
 function recurringCreditsForProgramOrHardware(
   state: GameState,
@@ -526,39 +450,6 @@ function takeFromProgramOrHardwareRecurring(
       ) {
         state.turn.counterSpendSourceIds.push(id);
       }
-    }
-  }
-  return left;
-}
-
-function takeFromCentralRunRecurring(state: GameState, amount: number): number {
-  if (!isAttackingCentral(state) || amount <= 0) return amount;
-  let left = amount;
-  for (const id of state.runner.installed) {
-    if (left <= 0) break;
-    if (abilitiesSuppressed(state, id)) continue;
-    const card = state.cards[id];
-    const purposes = card.recurringSpendFor ?? [];
-    const ok =
-      purposes.includes("run_central") ||
-      (purposes.includes("run_hq") && isAttackingHq(state));
-    if (!ok) continue;
-    const pool = card.recurringCredits ?? 0;
-    if (pool <= 0) continue;
-    const take = Math.min(left, pool);
-    card.recurringCredits = pool - take;
-    left -= take;
-    if (take > 0) {
-      const label =
-        purposes.includes("run_hq") && !purposes.includes("run_central")
-          ? "run_hq"
-          : "run_central";
-      log(
-        state,
-        `Spend ${take}¢ from ${card.title} recurring credits (${label}).`,
-      );
-      noteInstalledCardCreditSpend(state, card);
-      noteOutsidePoolSpend(state);
     }
   }
   return left;

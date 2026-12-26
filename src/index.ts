@@ -450,7 +450,6 @@ export {
 export {
   refillRecurringCredits,
   runnerAvailableCredits,
-  spendRunnerCredits,
   runnerCreditsFor,
   spendRunnerCreditsFor,
   isAttackingCentral,

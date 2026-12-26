@@ -811,9 +811,6 @@
     "src/state/keywordsAndCredits/runnerCredits.ts#spendRunnerCreditsFor": [
       "recurringSpendFor"
     ],
-    "src/state/keywordsAndCredits/runnerCredits.ts#takeFromCentralRunRecurring": [
-      "recurringSpendFor"
-    ],
     "src/state/keywordsAndCredits/runnerCredits.ts#takeFromProgramOrHardwareRecurring": [
       "recurringSpendFor"
     ],

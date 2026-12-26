@@ -1,0 +1,361 @@
+/**
+ * Which credits may pay for a thing, and what paying with them records
+ * (CR 1.10.3c, 1.10.4b, 1.10.4d, 9.1.6): Fencer Fueno, The Toolbox,
+ * Multithreader, Flame-out, Ghost Runner, Overclock and Shackleton Grid. Also
+ * the costs a player cannot pay (CR 1.16.1).
+ *
+ * Every position is played with the game builder (tests/helpers/game.ts). Set
+ * directly: a credit pool and the credits on a card, since how they got there
+ * is not what these tests are about.
+ */
+import { beforeAll, describe, expect, it } from "vitest";
+import {
+  applyAction,
+  assertCardsPinnedTag,
+  assertPinnedTag,
+  cardsDataPresent,
+  crDataPresent,
+  legalActions,
+} from "../../../src/index.js";
+import type { Action, GameState } from "../../../src/index.js";
+import {
+  answeringWith,
+  creditsFromSource,
+} from "../../../src/state/keywordsAndCredits/creditChoice.js";
+import { creditSources } from "../../../src/state/keywordsAndCredits/creditSources.js";
+import { creditsAvailable } from "../../../src/state/keywordsAndCredits/spendCredits.js";
+import {
+  act,
+  actFromCards,
+  corpInstall,
+  declineOffer,
+  endTurn,
+  newGame,
+  payFromCards,
+  payWith,
+  rez,
+  runnerInstall,
+  runToAccess,
+  serverOf,
+  startRun,
+  takeOffer,
+  toCorpAction,
+  toRunnerAction,
+} from "../../helpers/game.js";
+import { walk } from "../../helpers/walk.js";
+
+beforeAll(() => {
+  if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
+  if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
+  assertPinnedTag("v26.03");
+  assertCardsPinnedTag("v1.148.10");
+});
+
+/** The action is not offered, and the engine refuses it with `message`. */
+function expectRefused(s: GameState, action: Action, message: RegExp): void {
+  expect(legalActions(s)).not.toContainEqual(action);
+  const result = applyAction(s, action);
+  expect(result).toMatchObject({ ok: false });
+  expect(JSON.stringify(result)).toMatch(message);
+  expect(!result.ok && result.cites).toHaveLength(1);
+}
+
+/** The Runner's turn, with these cards installed in this order and 20 credits. */
+function withInstalled(ids: readonly string[], hq: string[] = []): GameState {
+  let s = newGame({ hq, grip: [...ids, ...Array<string>(6).fill("diesel")] });
+  s = toRunnerAction(s);
+  s.runner.credits = 40; // pool: how it came about does not matter
+  for (const id of ids) {
+    s = runnerInstall(toRunnerAction(s), `${id}-1`);
+  }
+  s = toRunnerAction(s);
+  s.runner.credits = 20;
+  return s;
+}
+
+const titles = (s: GameState, cardId: string) =>
+  creditSources(s, "runner", { for: "use", cardId }).map((x) => x.title);
+
+describe("Which cards' credits may pay (CR 1.10.4b)", () => {
+  it("Fencer Fueno's credits can be spent only once the run is successful", () => {
+    const s = withInstalled(["fencer-fueno"], ["pad-campaign"]);
+    s.cards["fencer-fueno-1"]!.hostedCredits = 2;
+    const available = (x: GameState) =>
+      creditsAvailable(x, "runner", { for: "other" }) - x.runner.credits;
+    expect(available(s)).toBe(0);
+    const running = startRun(s, "rd", "movement", null);
+    expect(running.run?.successful ?? false).toBe(false);
+    expect(available(running)).toBe(0);
+    const accessing = runToAccess(s, "hq", "pad-campaign-1");
+    expect(accessing.run?.successful).toBe(true);
+    expect(available(accessing)).toBe(2);
+  });
+
+  it("The Toolbox pays for using an icebreaker, not for using hardware or for another cost", () => {
+    const s = withInstalled(["the-toolbox", "corroder"]);
+    const pool = s.runner.credits;
+    const available = (use: Parameters<typeof creditsAvailable>[2]) =>
+      creditsAvailable(s, "runner", use) - pool;
+    expect(available({ for: "use", cardId: "corroder-1" })).toBe(2);
+    expect(available({ for: "other" })).toBe(0);
+    expect(available({ for: "use", cardId: "the-toolbox-1" })).toBe(0);
+  });
+
+  it("Multithreader pays for using any program, not for using hardware", () => {
+    const s = withInstalled(["multithreader", "the-toolbox"]);
+    const pool = s.runner.credits;
+    const available = (cardId: string) =>
+      creditsAvailable(s, "runner", { for: "use", cardId }) - pool;
+    expect(available("multithreader-1")).toBe(2);
+    expect(available("the-toolbox-1")).toBe(0);
+  });
+
+  it("recurring credits are asked for first, whatever was installed first, and a card with none left is not asked for", () => {
+    const s = withInstalled(["miss-bones", "the-toolbox", "corroder"]);
+    expect(titles(s, "corroder-1")).toEqual(["The Toolbox", "the credit pool"]);
+    s.cards["the-toolbox-1"]!.recurringCredits = 0;
+    expect(titles(s, "corroder-1")).toEqual(["the credit pool"]);
+  });
+});
+
+describe("RSVP (CR 1.10.3c)", () => {
+  it("only the Runner cannot spend credits for the rest of the run: the Corp still can", () => {
+    let s = newGame({ hq: ["rsvp"], grip: ["diesel"] });
+    s = endTurn(corpInstall(s, "rsvp-1", { ice: "rd" }));
+    s = startRun(s, "rd", "encounter_ice", 0, { rez: ["rsvp-1"] });
+    expect(creditsAvailable(s, "runner", { for: "other" })).toBe(5);
+    s = walk(s, (x) => x.run?.phase === "movement");
+    expect(creditsAvailable(s, "runner", { for: "other" })).toBe(0);
+    expect(s.corp.credits).toBeGreaterThan(0);
+    expect(creditsAvailable(s, "corp", { for: "other" })).toBe(s.corp.credits);
+  });
+});
+
+describe("Asking which credits pay (CR 1.10.3c)", () => {
+  const question = {
+    payer: "runner" as const,
+    amount: 3,
+    what: () => "a cost",
+    from: "Paricia",
+    sourceId: "paricia-1",
+    min: 0,
+    max: 3,
+    lose: false,
+  };
+
+  it("an error that is no question is not taken for one", () => {
+    expect(() =>
+      answeringWith([], () => {
+        throw new Error("broken");
+      }),
+    ).toThrow("broken");
+  });
+
+  it("the answers count only for the action they were given for", () => {
+    expect(answeringWith([1], () => creditsFromSource(question))).toEqual({
+      result: 1,
+    });
+    answeringWith([1], () => 0);
+    expect(creditsFromSource(question)).toBe(3);
+  });
+});
+
+describe("Shackleton Grid, once per turn (CR 9.1.6b, 9.3.6g)", () => {
+  const GRID = "shackleton-grid-1";
+  const pump: Action = {
+    type: "use_paid_ability",
+    cardId: "corroder-1",
+    abilityId: "corroder-pump",
+  };
+  const breakIt: Action = {
+    type: "break_subroutine",
+    breakerId: "corroder-1",
+    subIndex: 0,
+  };
+
+  /** At Ice Wall in front of Shackleton Grid, with 2 credits on The Toolbox. */
+  function atIceWall(): GameState {
+    let s = newGame({
+      hq: ["shackleton-grid", "ice-wall"],
+      grip: ["the-toolbox", "corroder", ...Array<string>(9).fill("diesel")],
+    });
+    s = rez(corpInstall(s, GRID, { root: "rd" }), GRID);
+    s = endTurn(corpInstall(s, "ice-wall-1", { ice: "rd" }));
+    s.runner.credits = 20; // pool: how it came about does not matter
+    s = runnerInstall(runnerInstall(s, "the-toolbox-1"), "corroder-1");
+    return startRun(s, "rd", "encounter_ice", 0, { rez: ["ice-wall-1"] });
+  }
+
+  it("the Corp used it: a second payment from a card this turn does nothing more", () => {
+    const s = atIceWall();
+    const once = takeOffer(actFromCards(s, pump));
+    expect(once.runner.hand).toHaveLength(s.runner.hand.length - 4);
+    const twice = actFromCards(once, breakIt);
+    expect(twice.cards["the-toolbox-1"]!.recurringCredits).toBe(0);
+    expect(twice.pendingChoice).toBeNull();
+    expect(twice.runner.hand).toEqual(once.runner.hand);
+  });
+
+  it("the Corp declined: the next payment from a card asks again", () => {
+    const s = atIceWall();
+    const declined = declineOffer(actFromCards(s, pump));
+    expect(declined.runner.hand).toEqual(s.runner.hand);
+    const again = actFromCards(declined, breakIt);
+    expect(again.pendingChoice).toMatchObject({
+      chooser: "corp",
+      sourceId: GRID,
+    });
+  });
+});
+
+describe("Shackleton Grid, when a trash cost is paid from outside the pool (CR 1.10.4d)", () => {
+  /** PAD Campaign beside a rezzed Shackleton Grid in a remote. */
+  function besideGrid(): { s: GameState; server: ReturnType<typeof serverOf> } {
+    let s = newGame({
+      hq: ["shackleton-grid", "pad-campaign"],
+      grip: ["ghost-runner", "overclock", ...Array<string>(8).fill("diesel")],
+    });
+    s = corpInstall(s, "pad-campaign-1", "new");
+    const server = serverOf(s, "pad-campaign-1");
+    s = corpInstall(s, "shackleton-grid-1", { root: server });
+    s = endTurn(rez(s, "shackleton-grid-1"));
+    s.runner.credits = 20; // pool: how it came about does not matter
+    return { s, server };
+  }
+  const trashPad = (s: GameState) =>
+    payFromCards(act(s, { type: "trash_accessed", cardId: "pad-campaign-1" }));
+  const asksGrid = {
+    chooser: "corp",
+    sourceId: "shackleton-grid-1",
+  };
+
+  it("Ghost Runner's credits: the Corp may do 4 meat damage", () => {
+    const { s, server } = besideGrid();
+    const ready = runnerInstall(s, "ghost-runner-1");
+    const at = runToAccess(ready, server, "pad-campaign-1");
+    const paid = trashPad(at);
+    expect(paid.cards["ghost-runner-1"]?.hostedCredits ?? 0).toBe(0);
+    expect(paid.pendingChoice).toMatchObject(asksGrid);
+  });
+
+  it("Overclock's credits: the Corp may do 4 meat damage", () => {
+    const { s, server } = besideGrid();
+    const running = act(s, {
+      type: "play_event",
+      cardId: "overclock-1",
+      serverId: server,
+    });
+    const at = walk(
+      running,
+      (x) => x.run?.accessingCardId === "pad-campaign-1",
+    );
+    const paid = trashPad(at);
+    expect(paid.pendingChoice).toMatchObject(asksGrid);
+  });
+});
+
+describe("A cost a player cannot pay (CR 1.16.1)", () => {
+  it("Wireless Net Pavilion: the Corp needs 4 credits to trash a resource, and pays all 4", () => {
+    let s = withInstalled(["wireless-net-pavilion"]);
+    s.runner.tags = 1;
+    s = toCorpAction(endTurn(s));
+    const trash: Action = {
+      type: "basic_trash_resource",
+      cardId: "wireless-net-pavilion-1",
+    };
+    s.corp.credits = 3;
+    expectRefused(s, trash, /Need 4¢ to trash a resource\./);
+    s.corp.credits = 4;
+    const after = act(s, trash);
+    expect(after.corp.credits).toBe(0);
+    expect(after.runner.discardPile).toContain("wireless-net-pavilion-1");
+  });
+
+  it("Vic's ability needs 1 credit, and takes it", () => {
+    let s = newGame({
+      runnerIdentity: "virtual-intelligence-p-i-you-can-call-me-vic",
+      grip: ["diesel"],
+      stack: Array<string>(10).fill("diesel"),
+    });
+    s = toRunnerAction(s);
+    s.runner.tags = 1;
+    const draw = legalActions(s).find((a) =>
+      JSON.stringify(a).includes("vic-draw-untag"),
+    )!;
+    expect(draw).toBeDefined();
+    const after = act(s, draw);
+    expect(after.runner.credits).toBe(s.runner.credits - 1);
+    expect(after.log.join("\n")).toContain(
+      "Cost paid (identity:vic-draw-untag)",
+    );
+    s.runner.credits = 0;
+    expectRefused(s, draw, /Cannot pay identity ability cost\./);
+  });
+
+  it("Hellion Alpha Test can be played only after a turn in which the Runner installed a resource", () => {
+    const playIt: Action = {
+      type: "play_operation",
+      cardId: "hellion-alpha-test-1",
+    };
+    let s = newGame({
+      hq: ["hellion-alpha-test"],
+      grip: ["wireless-net-pavilion"],
+    });
+    const none = toCorpAction(endTurn(toRunnerAction(s)));
+    // Only the refusal: the list of legal actions still names it here.
+    expect(applyAction(none, playIt)).toMatchObject({ ok: false });
+    expect(JSON.stringify(applyAction(none, playIt))).toContain(
+      "installed a resource during their last turn",
+    );
+    s = runnerInstall(toRunnerAction(s), "wireless-net-pavilion-1");
+    expect(legalActions(toCorpAction(endTurn(s)))).toContainEqual(playIt);
+  });
+});
+
+describe("Flame-out (CR 1.10.4d)", () => {
+  /** Corroder on Flame-out, at Ice Wall on R&D, in an encounter with it. */
+  function hosted(): GameState {
+    let s = newGame({
+      hq: ["ice-wall"],
+      grip: ["flame-out", "corroder"],
+    });
+    s = endTurn(corpInstall(s, "ice-wall-1", { ice: "rd" }));
+    s.runner.credits = 20; // pool: how it came about does not matter
+    s = runnerInstall(s, "flame-out-1");
+    s = act(s, {
+      type: "basic_install",
+      cardId: "corroder-1",
+      destination: { kind: "host_card", hostId: "flame-out-1" },
+    } as Action);
+    return startRun(s, "rd", "encounter_ice", 0, { rez: ["ice-wall-1"] });
+  }
+
+  it("its program is trashed at the end of a turn in which its credits were spent", () => {
+    const s = hosted();
+    const breakIt: Action = {
+      type: "break_subroutine",
+      breakerId: "corroder-1",
+      subIndex: 0,
+    };
+    const paid = actFromCards(s, breakIt);
+    expect(paid.cards["flame-out-1"]!.hostedCredits).toBe(8);
+    expect(toCorpAction(endTurn(paid)).runner.discardPile).toContain(
+      "corroder-1",
+    );
+  });
+
+  it("its program stays when the credits spent came from the pool", () => {
+    const paid = payWith(
+      act(hosted(), {
+        type: "break_subroutine",
+        breakerId: "corroder-1",
+        subIndex: 0,
+      }),
+      0,
+    );
+    expect(paid.cards["flame-out-1"]!.hostedCredits).toBe(9);
+    expect(toCorpAction(endTurn(paid)).runner.discardPile).not.toContain(
+      "corroder-1",
+    );
+  });
+});
