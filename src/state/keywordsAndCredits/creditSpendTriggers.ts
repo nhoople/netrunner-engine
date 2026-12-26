@@ -76,8 +76,10 @@ const PLACE_OR_DRAW: Effect = {
 export function noteOutsidePoolSpend(state: GameState): void {
   const run = state.run;
   if (!run) return;
+  // Stryker disable next-line ArrayDeclaration: equivalent: the attacked server exists, and an unknown id is no card
   for (const id of state.servers[run.attackedServerId]?.root ?? []) {
     const card = state.cards[id];
+    // Stryker disable next-line OptionalChaining: equivalent: every id in a root is a card
     const effect = card?.onSpendCreditsOutsidePoolDuringRunOncePerTurn;
     if (!card || !effect || !installedAbilitiesActive(state, id)) continue;
     if (state.turn.usedAbilities.includes(`${id}:${OUTSIDE_POOL}`)) continue;

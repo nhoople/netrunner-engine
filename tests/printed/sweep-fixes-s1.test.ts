@@ -538,6 +538,13 @@ describe("Lampades", () => {
     beginBreachAccess(t);
     t = must(t, { type: "access_card", cardId: HQ_RANDOM_CANDIDATE });
     expect(offered(t)).toBe(true);
+    t = must(t, {
+      type: "access_trash_paying_printed_cost_from_stealth",
+      cardId: "as-1",
+      lampadesId: "lamp-1",
+    });
+    expect(t.corp.discardPile).toContain("as-1");
+    expect(t.log.join("\n")).toContain("Cost paid (lampades-access-trash)");
   });
 });
 

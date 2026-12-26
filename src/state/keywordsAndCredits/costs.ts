@@ -418,7 +418,9 @@ function takeCostCards(
 
 /** Paying a cost of `source`'s ability is using that card (CR 9.1.6). */
 function useOf(source: CardInstance | undefined): CreditUse {
-  return source ? { for: "use", cardId: source.id } : { for: "other" };
+  if (source) return { for: "use", cardId: source.id };
+  // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: "other" is the use no card's credits name, so nothing compares it
+  return { for: "other" };
 }
 
 function stealthTerms(cost: CostSpec): PaymentTerms {

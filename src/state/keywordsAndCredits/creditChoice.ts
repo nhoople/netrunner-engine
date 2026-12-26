@@ -29,7 +29,7 @@ export interface CreditQuestion {
 /** Thrown by a payment to ask `question`; only `answeringWith` catches it. */
 class CreditQuestionAsked extends Error {
   constructor(readonly question: CreditQuestion) {
-    super("A payment waits for a choice of credits.");
+    super();
   }
 }
 

@@ -18332,10 +18332,6 @@
         {
           "site": "src/state/keywordsAndCredits/creditSources.ts#hostedCovers",
           "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/spendCredits.ts#noteCardUsedForCredits",
-          "kinds": []
         }
       ],
       "kinds": []
@@ -18358,10 +18354,6 @@
         },
         {
           "site": "src/state/keywordsAndCredits/runnerCredits.ts#hostedCreditsSpendableToUseProgramsDuringRuns",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromHostedCreditsToUseProgramsDuringRuns",
           "kinds": []
         }
       ],
@@ -22040,10 +22032,6 @@
         },
         {
           "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromHostedCreditsDuringRuns",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromHostedCreditsToUseProgramsDuringRuns",
           "kinds": []
         },
         {
