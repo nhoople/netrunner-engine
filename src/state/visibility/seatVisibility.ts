@@ -15,7 +15,10 @@ import {
 import type { CardInstance } from "../types/card.js";
 import type { GameState } from "../types/game.js";
 import type { PendingAbilityInstance } from "../types/pendingAbilities.js";
-import type { PendingEffectContinuation } from "../types/pendingChoices.js";
+import type {
+  PendingChoice,
+  PendingEffectContinuation,
+} from "../types/pendingChoices.js";
 import type { PublicHostedCardView, Viewer } from "../types/publicView.js";
 import type { ReactionWindowFrame } from "../types/windows.js";
 import type { ZoneId } from "../types/shared.js";
@@ -584,10 +587,20 @@ export function choiceCountHiddenFrom(
   viewer: Viewer,
   hidden: HiddenCards = hiddenCards(state, viewer),
 ): boolean {
-  const choice = state.pendingChoice;
-  if (!choice || choice.chooser === viewer || shownTo(choice, viewer)) {
-    return false;
-  }
+  // A question of which credits to pay with stands in for the choice it
+  // waits on, and tells no more than that choice would (CR 10.2.2b).
+  return [state.pendingChoice, state.pendingCost?.credits?.choice].some(
+    (choice) => choice && isHiddenChoice(state, viewer, hidden, choice),
+  );
+}
+
+function isHiddenChoice(
+  state: GameState,
+  viewer: Viewer,
+  hidden: HiddenCards,
+  choice: PendingChoice,
+): boolean {
+  if (choice.chooser === viewer || shownTo(choice, viewer)) return false;
   if (choice.optionCountHidden) return true;
   // A pick among cards the chooser is looking at and the viewer may not see
   // (Psychokinesis, Poétrï, Architect, Accelerated Diagnostics at the top of

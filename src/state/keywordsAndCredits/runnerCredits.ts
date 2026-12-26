@@ -7,7 +7,10 @@ import { fireRunnerCreditPoolEmpty } from "../triggers/storedTriggers.js";
 import { maybeFireCompanionInstallOrSpendCredits } from "../triggers/companionHooks.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
-import { noteOutsideCreditPoolSpendDuringRun } from "./outsidePoolSpend.js";
+import {
+  noteOutsidePoolSpend,
+  noteStealthSpend,
+} from "./creditSpendTriggers.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
 import { CR } from "../../timing/labels.js";
 
@@ -274,20 +277,6 @@ export function takeFromHostedCreditsForAnything(
   return left;
 }
 
-function maybeFireNetMercur(state: GameState, taken: number): void {
-  if (taken <= 0 || !state.run) return;
-  if (state.turn.esNetMercurStealthUsedThisRun) return;
-  for (const id of state.runner.installed) {
-    if (abilitiesSuppressed(state, id)) continue;
-    const card = state.cards[id];
-    if (!card?.firstStealthSpendEachRunPlaceCreditOrDraw) continue;
-    state.turn.esNetMercurStealthUsedThisRun = true;
-    state.turn.esNetMercurPendingSourceId = id;
-    log(state, `Net Mercur — first stealth spend this run.`);
-    break;
-  }
-}
-
 export function takeFromStealthHostedCredits(
   state: GameState,
   amount: number,
@@ -311,8 +300,8 @@ export function takeFromStealthHostedCredits(
         if (state.runner.installed.includes(id)) {
           noteInstalledCardCreditSpend(state, card);
         }
-        noteOutsideCreditPoolSpendDuringRun(state);
-        maybeFireNetMercur(state, take);
+        noteOutsidePoolSpend(state);
+        noteStealthSpend(state);
       }
     }
     if (left <= 0) break;
@@ -331,8 +320,8 @@ export function takeFromStealthHostedCredits(
         if (state.runner.installed.includes(id)) {
           noteInstalledCardCreditSpend(state, card);
         }
-        noteOutsideCreditPoolSpendDuringRun(state);
-        maybeFireNetMercur(state, take);
+        noteOutsidePoolSpend(state);
+        noteStealthSpend(state);
       }
     }
   }
@@ -351,7 +340,7 @@ export function takeFromStealthHostedCredits(
           state,
           `Spend ${take}¢ from stealth event credits on ${src.title}.`,
         );
-        noteOutsideCreditPoolSpendDuringRun(state);
+        noteOutsidePoolSpend(state);
       }
     }
   }
@@ -380,7 +369,7 @@ export function takeFromHostedCreditsDuringRuns(
         `Spend ${take}¢ from ${card.title} hosted credits (during run).`,
       );
       noteInstalledCardCreditSpend(state, card);
-      noteOutsideCreditPoolSpendDuringRun(state);
+      noteOutsidePoolSpend(state);
       if ((card.hostedCredits ?? 0) <= 0) {
         // Penumbral Toolkit-class: trash when empty.
         if (state.runner.installed.includes(id)) {
@@ -420,7 +409,7 @@ export function takeFromHostedCreditsToUseProgramsDuringRuns(
         `Spend ${take}¢ from ${card.title} hosted credits (use programs during run).`,
       );
       noteInstalledCardCreditSpend(state, card);
-      noteOutsideCreditPoolSpendDuringRun(state);
+      noteOutsidePoolSpend(state);
     }
   }
   return left;
@@ -442,7 +431,7 @@ export function spendRunnerCredits(state: GameState, amount: number): void {
     left -= fromEvent;
     if (fromEvent > 0) {
       log(state, `Spend ${fromEvent}¢ from run event credits.`);
-      noteOutsideCreditPoolSpendDuringRun(state);
+      noteOutsidePoolSpend(state);
     }
   }
   left = takeFromHostedCreditsDuringRuns(state, left);
@@ -455,7 +444,7 @@ export function spendRunnerCredits(state: GameState, amount: number): void {
         state,
         `Spend ${fromBp}¢ from bad publicity fund (CR ${CR.badPublicityFund.number}).`,
       );
-      noteOutsideCreditPoolSpendDuringRun(state);
+      noteOutsidePoolSpend(state);
     }
   }
   if (runnerCreditPoolLocked(state)) {
@@ -602,7 +591,7 @@ export function takeFromCentralRunRecurring(
         `Spend ${take}¢ from ${card.title} recurring credits (${label}).`,
       );
       noteInstalledCardCreditSpend(state, card);
-      noteOutsideCreditPoolSpendDuringRun(state);
+      noteOutsidePoolSpend(state);
     }
   }
   return left;
@@ -985,7 +974,7 @@ export function spendRunnerCreditsFor(
     state.run.eventCredits = (state.run.eventCredits ?? 0) - fromEvent;
     left -= fromEvent;
     if (fromEvent > 0) {
-      noteOutsideCreditPoolSpendDuringRun(state);
+      noteOutsidePoolSpend(state);
     }
   }
   left = takeFromHostedCreditsDuringRuns(state, left);

@@ -905,8 +905,6 @@ export type OtherPrimitive =
        */
       kind: "spend_credits_place_power_counters";
       amount?: number;
-      /** Recurring credits for using programs may pay too; default: when the source is a program. */
-      includeProgramRecurring?: boolean;
     }
   | { kind: "charlatan_run_any_server" }
   | { kind: "break_sentry_or_barrier" }
@@ -1119,8 +1117,12 @@ export type OtherPrimitive =
   | { kind: "spend_push_your_luck_secret_guess" }
   | { kind: "score_agenda_from_hq"; cardId: string }
   | { kind: "break_all_destroyer_subroutines_on_encounter" }
-  /** Engine-built: an optional part was carried out, so a once-per-run ability is used (CR 9.6.9d). */
-  | { kind: "mark_ability_used_this_run"; abilityId: string }
+  /**
+   * Engine-built: a "once per run" or "once per turn" ability whose text says
+   * "you may" is used only when its controller chooses to resolve it
+   * (CR 9.3.6g, 9.1.6b, 9.6.9d).
+   */
+  | { kind: "mark_ability_used"; abilityId: string; oncePer: "run" | "turn" }
   /** Escher: may instead of breach HQ — rearrange any ice on any servers. */
   | { kind: "rearrange_ice_instead_of_breach" }
   /** Chum: next ice +strength; if not fully broken at encounter end → net damage. */

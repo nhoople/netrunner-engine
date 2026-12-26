@@ -105,7 +105,11 @@ export type RecurringSpendPurpose =
   /** Pheromones: spend recurring credits during runs on HQ. */
   | "run_hq"
   /** Simone Diego: spend recurring to advance cards in root/protecting this server. */
-  | "advance_cards_this_server";
+  | "advance_cards_this_server"
+  /** Net Celebrity: anything, during a run. */
+  | "run"
+  /** Dedicated Technician Team: installing ice protecting this server. */
+  | "install_ice_this_server";
 
 export interface Subroutine {
   id: string;

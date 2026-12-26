@@ -432,8 +432,8 @@ export interface RunState {
   accessCount?: number;
   /** Times the Runner accessed a card in R&D during this run (Psych Mike). */
   rdAccessCount?: number;
-  /** Runner spent credits outside their credit pool this run (Shackleton). */
-  outsidePoolCreditSpendThisRun?: boolean;
+  /** The Runner spent credits from a stealth card this run (Net Mercur). */
+  stealthCreditsSpent?: boolean;
   /** Beta Build: program installed by the event for return-on-end. */
   betaBuildTrackedInstallId?: string;
   /** Perfect Recall: titles Runner cannot steal/trash this run. */

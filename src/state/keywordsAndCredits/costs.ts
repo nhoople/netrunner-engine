@@ -27,28 +27,17 @@ import {
   withCostCheckpoint,
   occurCheckpoint,
 } from "../../legality/checkpoints.js";
-import { noteOutsideCreditPoolSpendDuringRun } from "./outsidePoolSpend.js";
 import { effectiveIceStrength } from "../../cards/stubs.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
 import { hostCard, unhostCard } from "../hostingAndTrash/host.js";
 import { removeCardFromGame } from "../uninstallAndPosition/uninstall.js";
 import {
-  stealthHostedCreditsAvailable,
-  runnerAvailableCredits,
-  recurringCreditsForProgramOrHardware,
-  hostedCreditsSpendableToUseProgramsDuringRuns,
-  hostedCreditsSpendableForAnything,
-  takeFromStealthHostedCredits,
-  takeFromHostedCreditsForAnything,
-  takeFromHostedCreditsDuringRuns,
-  takeFromProgramOrHardwareRecurring,
-  takeFromCentralRunRecurring,
-  takeFromHostedCreditsToUseProgramsDuringRuns,
-  runnerCreditPoolLocked,
-  subtractRunnerCreditPool,
-  noteInstalledCardCreditSpend,
-  spendCreditsForInstall,
-} from "./runnerCredits.js";
+  canSpendCredits,
+  spendCredits,
+  spendRecurringFrom,
+  type PaymentTerms,
+} from "./spendCredits.js";
+import type { CreditUse } from "./creditSources.js";
 
 /** Installed programs eligible for Simulchip-class additional trash cost. */
 function installedProgramsForSimulchipCost(
@@ -426,6 +415,18 @@ function takeCostCards(
   return [...named, ...filler].slice(0, count);
 }
 
+/** Paying a cost of `source`'s ability is using that card (CR 9.1.6). */
+function useOf(source: CardInstance | undefined): CreditUse {
+  return source ? { for: "use", cardId: source.id } : { for: "other" };
+}
+
+function stealthTerms(cost: CostSpec): PaymentTerms {
+  if (cost.creditsFromStealthOnly) return { stealth: "all" };
+  return cost.minCreditsFromStealth
+    ? { stealth: cost.minCreditsFromStealth }
+    : {};
+}
+
 export function canPayCost(
   state: GameState,
   side: Side,
@@ -435,32 +436,10 @@ export function canPayCost(
   const p = side === "corp" ? state.corp : state.runner;
   if ((cost.clicks ?? 0) + (cost.loseClicks ?? 0) > p.clicks) return false;
   const creditNeed = cost.credits ?? 0;
-  if (side === "runner") {
-    if (cost.creditsFromStealthOnly) {
-      if (creditNeed > stealthHostedCreditsAvailable(state)) return false;
-    } else if ((cost.minCreditsFromStealth ?? 0) > 0) {
-      const minS = cost.minCreditsFromStealth ?? 0;
-      if (stealthHostedCreditsAvailable(state) < minS) return false;
-      let available = runnerAvailableCredits(state);
-      if (source?.type === "program") {
-        available += recurringCreditsForProgramOrHardware(state, "program");
-        available += hostedCreditsSpendableToUseProgramsDuringRuns(state);
-      }
-      available += hostedCreditsSpendableForAnything(state);
-      if (creditNeed > available) return false;
-    } else {
-      let available = runnerAvailableCredits(state);
-      if (source?.type === "program") {
-        available += recurringCreditsForProgramOrHardware(state, "program");
-        available += hostedCreditsSpendableToUseProgramsDuringRuns(state);
-      } else if (source?.type === "hardware") {
-        available += recurringCreditsForProgramOrHardware(state, "hardware");
-      }
-      available += hostedCreditsSpendableForAnything(state);
-      if (creditNeed > available) return false;
-    }
-  } else {
-    if (creditNeed > p.credits) return false;
+  if (
+    !canSpendCredits(state, side, creditNeed, useOf(source), stealthTerms(cost))
+  ) {
+    return false;
   }
   if ((cost.recurringCredits ?? 0) > 0) {
     if (
@@ -492,20 +471,6 @@ export function canPayCost(
     ) {
       return false;
     }
-  }
-  if (
-    (cost.credits ?? 0) > 0 &&
-    side === "runner" &&
-    state.run?.runnerCannotSpendCreditsForRun
-  ) {
-    return false;
-  }
-  if (
-    (cost.credits ?? 0) > 0 &&
-    side === "runner" &&
-    state.run?.runnerCannotSpendCredits
-  ) {
-    return false;
   }
   if ((cost.addHostedCardsToHq ?? 0) > 0) {
     // A cost that cannot be paid in full cannot be paid (CR 1.16.1).
@@ -644,132 +609,13 @@ export function payCost(
         `${side === "corp" ? "Corp" : "Runner"} loses ${lost} [click] as a cost (CR ${CR.spendClicks.number}).`,
       );
     }
-    let creditsLeft = cost.credits ?? 0;
-    if (side === "runner") {
-      if (cost.creditsFromStealthOnly) {
-        creditsLeft = takeFromStealthHostedCredits(state, creditsLeft);
-        if (creditsLeft > 0) {
-          // Should not happen when canPayCost gated; leave unpaid remainder.
-          log(
-            state,
-            `Stealth-only cost shortfall ${creditsLeft}¢ (insufficient stealth hosted credits).`,
-          );
-        }
-        creditsLeft = 0;
-      } else if ((cost.minCreditsFromStealth ?? 0) > 0) {
-        const minS = cost.minCreditsFromStealth ?? 0;
-        const before = creditsLeft;
-        const afterStealth = takeFromStealthHostedCredits(state, minS);
-        const takenStealth = minS - afterStealth;
-        creditsLeft = before - takenStealth;
-        creditsLeft = takeFromHostedCreditsForAnything(state, creditsLeft);
-        creditsLeft = takeFromHostedCreditsDuringRuns(state, creditsLeft);
-        // The pool covers the remainder first so stealth-source recurring
-        // credits stay available for later stealth minimums; recurring
-        // credits only cover a shortfall the pool cannot (canPayCost
-        // already counted them toward this cost).
-        if (creditsLeft > p.credits && source?.type === "program") {
-          const subs = source.subtypes ?? [];
-          const shortfall = creditsLeft - p.credits;
-          creditsLeft -=
-            shortfall -
-            takeFromProgramOrHardwareRecurring(
-              state,
-              shortfall,
-              "program",
-              subs.includes("decoder"),
-              subs.includes("fracter"),
-              subs.includes("killer"),
-            );
-        } else if (creditsLeft > p.credits && source?.type === "hardware") {
-          const shortfall = creditsLeft - p.credits;
-          creditsLeft -=
-            shortfall -
-            takeFromProgramOrHardwareRecurring(state, shortfall, "hardware");
-        }
-        // remainder from pool below
-      } else {
-        creditsLeft = takeFromCentralRunRecurring(state, creditsLeft);
-        if (source?.type === "program") {
-          const subs = source.subtypes ?? [];
-          creditsLeft = takeFromProgramOrHardwareRecurring(
-            state,
-            creditsLeft,
-            "program",
-            subs.includes("decoder"),
-            subs.includes("fracter"),
-            subs.includes("killer"),
-          );
-          creditsLeft = takeFromHostedCreditsToUseProgramsDuringRuns(
-            state,
-            creditsLeft,
-          );
-        } else if (source?.type === "hardware") {
-          creditsLeft = takeFromProgramOrHardwareRecurring(
-            state,
-            creditsLeft,
-            "hardware",
-          );
-        }
-        if (state.run && (state.run.eventCredits ?? 0) > 0) {
-          const fromEvent = Math.min(creditsLeft, state.run.eventCredits ?? 0);
-          state.run.eventCredits = (state.run.eventCredits ?? 0) - fromEvent;
-          creditsLeft -= fromEvent;
-          if (fromEvent > 0) {
-            log(
-              state,
-              `Spend ${fromEvent}¢ from run event credits (Overclock pool).`,
-            );
-            noteOutsideCreditPoolSpendDuringRun(state);
-          }
-        }
-        creditsLeft = takeFromHostedCreditsDuringRuns(state, creditsLeft);
-        creditsLeft = takeFromHostedCreditsForAnything(state, creditsLeft);
-      }
-    }
-    if (side === "runner" && runnerCreditPoolLocked(state)) {
-      if (creditsLeft > 0) {
-        log(
-          state,
-          `Cannot spend ${creditsLeft}¢ from credit pool (Aircheck-class block).`,
-        );
-      }
-      creditsLeft = 0;
-    }
-    if (side === "runner" && source?.hostId) {
-      const flame = state.cards[source.hostId];
-      if (
-        flame?.spendHostedCreditsToUseHostedProgram &&
-        !abilitiesSuppressed(state, source.hostId) &&
-        creditsLeft > 0
-      ) {
-        const pool = flame.hostedCredits ?? 0;
-        const take = Math.min(creditsLeft, pool);
-        flame.hostedCredits = pool - take;
-        creditsLeft -= take;
-        // Flame-out: "When a turn ends in which you used credits on
-        // Flame-out, trash hosted program" (CR 1.2.1).
-        if (take > 0) {
-          const used = state.turn.hostedCreditsUsedCardIds ?? [];
-          if (!used.includes(flame.id)) {
-            state.turn.hostedCreditsUsedCardIds = [...used, flame.id];
-          }
-        }
-      }
-    }
     if (cost.trashSelf) onTrashAbility(state, side);
-    if (side === "runner") subtractRunnerCreditPool(state, creditsLeft);
-    else p.credits -= creditsLeft;
+    spendCredits(state, side, cost.credits ?? 0, useOf(source), {
+      ...stealthTerms(cost),
+      causedBy: source?.id,
+    });
     if (source && (cost.recurringCredits ?? 0) > 0) {
-      source.recurringCredits =
-        (source.recurringCredits ?? 0) - (cost.recurringCredits ?? 0);
-      if (
-        side === "runner" &&
-        state.runner.installed.includes(source.id) &&
-        (cost.recurringCredits ?? 0) > 0
-      ) {
-        noteInstalledCardCreditSpend(state, source);
-      }
+      spendRecurringFrom(state, side, source, cost.recurringCredits!);
     }
     if (source && (cost.virusCounters ?? 0) > 0) {
       source.virusCounters =
@@ -1082,7 +928,10 @@ export function payInstallCost(
   }
   try {
     withCostCheckpoint(state, "install_cost", () => {
-      spendCreditsForInstall(state, side, amount, forCard);
+      const use: CreditUse = forCard
+        ? { for: "install", cardId: forCard.id, serverId: destinationServerId }
+        : { for: "other" };
+      spendCredits(state, side, amount, use);
     });
   } finally {
     state.turn.installDestinationServerId = spared;

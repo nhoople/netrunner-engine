@@ -1,4 +1,5 @@
 /** The run's encounter ice phase (CR 11.4 step 3, CR 6.9.3); part of STEPS in timing/graph.ts. */
+import { canSpendCredits } from "../../state/keywordsAndCredits/spendCredits.js";
 import {
   carryEarlierNames,
   nameCardInRun,
@@ -67,7 +68,6 @@ import {
   syncWardenBeforeSubroutines,
   syncHostedSubBoost,
 } from "./stepHelpers.js";
-import { noteOutsidePoolSpendTriggers } from "../../state/keywordsAndCredits/outsidePoolSpend.js";
 import {
   maybeOfferSubroutineOrder,
   takeNextSubroutineIndex,
@@ -1060,7 +1060,9 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
               if (femme.chosenIceId !== iceId) continue;
               const n = (ice.subroutines ?? []).length;
               const cost = n;
-              if (s.runner.credits >= cost) {
+              if (
+                canSpendCredits(s, "runner", cost, { for: "use", cardId: rid })
+              ) {
                 openPendingChoose(s, {
                   sourceId: rid,
                   chooser: "runner",
@@ -1074,8 +1076,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
                           {
                             op: "do",
                             action: {
-                              kind: "lose_credits",
-                              side: "runner",
+                              kind: "runner_pay_credits",
                               amount: cost,
                             },
                           },
@@ -1163,12 +1164,6 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
         "use_paid_ability",
         "pass_window",
       ],
-      onResolve: (s) => {
-        noteOutsidePoolSpendTriggers(s);
-        if ((s.turn.outsidePoolSpendPending ?? []).length > 0) {
-          checkpointAfterInstruction(s, "run.encounterPaw");
-        }
-      },
     },
   ),
   "run.checkSubs": run(

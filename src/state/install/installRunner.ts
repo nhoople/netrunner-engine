@@ -1233,7 +1233,6 @@ function afterInstalled(
         op: "do",
         action: {
           kind: "spend_credits_place_power_counters",
-          includeProgramRecurring: true,
         },
       },
       logLine: `${card.title} becomes pending — installed (may spend credits for power counters).`,
