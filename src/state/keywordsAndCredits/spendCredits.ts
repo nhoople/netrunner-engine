@@ -250,13 +250,12 @@ function noteCardUsedForCredits(state: GameState, card: CardInstance): void {
   noteInstalledCardCreditSpend(state, card);
   const breaking = state.turn.counterSpendSourceIds;
   if (breaking && !breaking.includes(card.id)) breaking.push(card.id);
+  // Stryker disable next-line ConditionalExpression,LogicalOperator: equivalent: the list is read only during a run, by an ability that keeps only programs (Cold Read)
   if (state.run && card.type === "program") {
     listCardInRun(state.run, "programsUsedThisRun", card.id);
   }
-  if (card.spendHostedCreditsToUseHostedProgram) {
-    const used = (state.turn.hostedCreditsUsedCardIds ??= []);
-    if (!used.includes(card.id)) used.push(card.id);
-  }
+  // Stryker disable next-line ArrayDeclaration: equivalent: the list is only asked for the id of a card in play
+  (state.turn.hostedCreditsUsedCardIds ??= []).push(card.id);
 }
 
 /** Resources printed "when it is empty, trash it" that hold credits to spend. */

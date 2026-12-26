@@ -558,12 +558,9 @@ export function beginRunnerTurnFlags(state: GameState): void {
     runnerStoleOrTrashedCorpCardLastTurn:
       state.turn.runnerStoleOrTrashedCorpCardThisTurn,
     runnerTrashedCorpCardLastTurn: state.turn.runnerTrashedCorpCardThisTurn,
-    runnerTrashedAccessedCardLastTurn:
-      state.turn.runnerTrashedAccessedCardThisTurn ?? false,
     lastRunPassedUnrezzedIceIds: state.turn.lastRunPassedUnrezzedIceIds,
     runnerMadeRunLastTurn: state.turn.runnerMadeRunThisTurn,
     runnerInstalledResourceLastTurn: state.turn.runnerInstalledResourceThisTurn,
-    runnerInstalledResourceThisTurn: false,
     accessedACardLastTurn: state.turn.accessedACardLastTurn,
     corpScoredAgendaLastTurn: corpScoredLast,
   });
