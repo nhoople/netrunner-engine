@@ -1,5 +1,4 @@
 /** Hooks after a subroutine is broken and after an operation or event resolves, moved out of `effects/eval.ts`. */
-import { canPayForAbility } from "../keywordsAndCredits/paidOptions.js";
 import type { GameState } from "../../state/types/game.js";
 import { allSubroutinesBrokenByRunner } from "../../state/turnAndActions/break.js";
 import {
@@ -108,7 +107,7 @@ export function fireAfterBreakSubroutineHooks(
           },
         },
       ];
-      if (canPayForAbility({ state, sourceId: id }, "runner", credits)) {
+      if (state.runner.credits >= credits) {
         options.unshift({
           id: `pay-break:${credits}`,
           label: `Pay ${credits}¢ to break 1 subroutine`,
@@ -118,7 +117,8 @@ export function fireAfterBreakSubroutineHooks(
               {
                 op: "do",
                 action: {
-                  kind: "runner_pay_credits",
+                  kind: "lose_credits",
+                  side: "runner",
                   amount: credits,
                 },
               },

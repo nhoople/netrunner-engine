@@ -1,9 +1,5 @@
 /** Trace initiation and resolution (CR 10.8). */
 
-import {
-  loseCredits,
-  spendCredits,
-} from "../keywordsAndCredits/spendCredits.js";
 import { evalEffect, type EffectCtx } from "../../effects/eval.js";
 import type { Effect } from "../../effects/ir/effect.js";
 import { occurCheckpoint } from "../../legality/checkpoints.js";
@@ -11,10 +7,70 @@ import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
 import type { GameState } from "../types/game.js";
 import { CR } from "../../timing/labels.js";
+import {
+  runnerCreditsFor,
+  spendRunnerCreditsFor,
+  subtractRunnerCreditPool,
+} from "../keywordsAndCredits/runnerCredits.js";
 import { traceBaseBonus } from "../cardFlags/staticFlags.js";
 import { prepareTraceSpendOrder } from "../cardFlags/cardDeclarations.js";
 import { fireOnSuccessfulTraceDuringRun } from "../triggers/miscConditionalHooks.js";
 import { nextId } from "../ids.js";
+
+/** Credits available for Corp trace boosts (bank + Making News-class recurring). */
+export function corpCreditsForTrace(state: GameState): number {
+  let total = state.corp.credits;
+  const id = state.cards[state.corp.identityId];
+  if (
+    id &&
+    !abilitiesSuppressed(state, id.id) &&
+    (id.recurringSpendFor ?? []).includes("trace")
+  ) {
+    total += id.recurringCredits ?? 0;
+  }
+  for (const server of Object.values(state.servers)) {
+    for (const rid of [...server.root, ...server.ice]) {
+      const card = state.cards[rid];
+      if (!card?.rezzed || abilitiesSuppressed(state, rid)) continue;
+      if ((card.recurringSpendFor ?? []).includes("trace")) {
+        total += card.recurringCredits ?? 0;
+      }
+    }
+  }
+  return total;
+}
+
+/** Spend Corp credits for a trace boost, preferring `trace` recurring pools. */
+function spendCorpCreditsForTrace(state: GameState, amount: number): void {
+  let left = amount;
+  if (left <= 0) return;
+  const trySpend = (cardId: string): void => {
+    if (left <= 0) return;
+    if (abilitiesSuppressed(state, cardId)) return;
+    const card = state.cards[cardId];
+    if (!card) return;
+    if (!(card.recurringSpendFor ?? []).includes("trace")) return;
+    const pool = card.recurringCredits ?? 0;
+    if (pool <= 0) return;
+    const take = Math.min(left, pool);
+    card.recurringCredits = pool - take;
+    left -= take;
+    if (take > 0) {
+      log(
+        state,
+        `Spend ${take}¢ from ${card.title} recurring credits (trace).`,
+      );
+    }
+  };
+  trySpend(state.corp.identityId);
+  for (const server of Object.values(state.servers)) {
+    for (const rid of [...server.root, ...server.ice]) {
+      if (!state.cards[rid]?.rezzed) continue;
+      trySpend(rid);
+    }
+  }
+  state.corp.credits -= left;
+}
 
 export function startTrace(
   state: GameState,
@@ -74,9 +130,10 @@ export function boostTrace(state: GameState, credits: number): string | null {
     return "The Runner spends for this trace first.";
   }
   if (credits < 0) return "Cannot spend negative credits.";
-  if (!spendCredits(state, "corp", credits, { for: "trace" })) {
+  if (corpCreditsForTrace(state) < credits) {
     return "Insufficient Corp credits.";
   }
+  spendCorpCreditsForTrace(state, credits);
   state.trace.corpSpent += credits;
   log(
     state,
@@ -89,13 +146,15 @@ export function boostTrace(state: GameState, credits: number): string | null {
  * Runner spends credits to increase link strength (CR 10.8.3 / 10.8.6d).
  * `amount` is credits spent (Action type remains `spend_link` for API stability).
  * Link strength = base link + credits spent this attempt.
+ * Prefers Compromised Employee-class `trace` recurring credits.
  */
 export function spendLink(state: GameState, amount: number): string | null {
   if (!state.trace) return "No trace in progress.";
   if (amount < 0) return "Cannot spend negative credits.";
-  if (!spendCredits(state, "runner", amount, { for: "trace" })) {
+  if (runnerCreditsFor(state, "trace") < amount) {
     return "Insufficient Runner credits.";
   }
+  spendRunnerCreditsFor(state, amount, "trace");
   if (state.trace.runnerSpendsFirst) state.trace.runnerSpendLocked = true;
   state.trace.runnerLinkSpent += amount;
   // Net Quarantine: Corp gains 1¢ for every 2¢ Runner spends for link.
@@ -171,7 +230,8 @@ export function resolveTrace(
           continue;
         const { gain, lose } = card.onAnySuccessfulTraceGainAndRunnerLose;
         state.corp.credits += gain;
-        const lost = loseCredits(state, "runner", lose, rid);
+        const lost = Math.min(lose, state.runner.credits);
+        subtractRunnerCreditPool(state, lost);
         log(
           state,
           `${card.title} — successful trace: Corp +${gain}¢, Runner −${lost}¢.`,

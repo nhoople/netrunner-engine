@@ -3,7 +3,6 @@ import type { GameState } from "../types/game.js";
 import type { CardInstance } from "../types/card.js";
 import type { Side } from "../types/shared.js";
 import type { RecurringSpendPurpose } from "../types/abilities.js";
-import type { ServerId } from "../types/servers.js";
 import {
   abilitiesSuppressed,
   installedAbilitiesActive,
@@ -20,17 +19,8 @@ import {
 export type CreditUse =
   /** Using a card: its paid ability, or a cost its ability asks for. */
   | { for: "use"; cardId: string }
-  /** Installing a card, for the Corp's in or protecting `serverId`. */
-  | { for: "install"; cardId: string; serverId?: ServerId }
-  /** Playing an event or operation. */
-  | { for: "play"; cardId: string }
-  /** A card's trash cost. */
-  | { for: "trash"; cardId: string }
-  | { for: "trace" }
   /** The basic action to remove a tag. */
   | { for: "remove_tag" }
-  | { for: "rez"; cardId: string }
-  | { for: "advance"; cardId: string }
   /** Anything else: only credits that pay for anything do. */
   | { for: "other" };
 
@@ -64,17 +54,6 @@ const ICEBREAKERS_ONLY: ReadonlySet<string> = new Set([
 export const hasSubtype = (card: CardInstance | undefined, subtype: string) =>
   (card?.subtypes ?? []).some((s) => s.toLowerCase() === subtype);
 
-/** The server `cardId` is in the root of or protecting, or its host is (CR 8.5.1a). */
-function serverHolding(state: GameState, cardId: string): ServerId | null {
-  for (const server of Object.values(state.servers)) {
-    if (server.root.includes(cardId) || server.ice.includes(cardId)) {
-      return server.id;
-    }
-  }
-  const hostId = state.cards[cardId]?.hostId;
-  return hostId ? serverHolding(state, hostId) : null;
-}
-
 /** `purpose`, printed on `card`, covers `use` (CR 1.10.4b). */
 function purposeCovers(
   state: GameState,
@@ -83,10 +62,6 @@ function purposeCovers(
   use: CreditUse,
 ): boolean {
   const target = "cardId" in use ? state.cards[use.cardId] : undefined;
-  const inThisServer = () =>
-    target !== undefined &&
-    serverHolding(state, target.id) !== null &&
-    serverHolding(state, target.id) === serverHolding(state, card.id);
   switch (purpose) {
     case "use_program":
       if (use.for !== "use" || target?.type !== "program") return false;
@@ -103,58 +78,16 @@ function purposeCovers(
       );
     case "use_hardware":
       return use.for === "use" && target?.type === "hardware";
-    case "install_virus":
-      return (
-        use.for === "install" &&
-        target?.type === "program" &&
-        hasSubtype(target, "virus")
-      );
-    case "install_program":
-      return use.for === "install" && target?.type === "program";
-    case "install_hardware":
-      return use.for === "install" && target?.type === "hardware";
-    case "install_ice_this_server":
-      return (
-        use.for === "install" &&
-        target?.type === "ice" &&
-        use.serverId !== undefined &&
-        use.serverId === serverHolding(state, card.id)
-      );
-    case "play_event": {
-      if (use.for !== "play") return false;
-      const only = card.recurringSpendForPlayEventSubtypes;
-      return !only?.length || only.some((s) => hasSubtype(target, s));
-    }
-    case "trash":
-      return use.for === "trash";
-    case "trash_asset":
-      return use.for === "trash" && target?.type === "asset";
-    case "trace":
-      return use.for === "trace";
-    case "basic_remove_tag":
-      return use.for === "remove_tag";
     case "run":
       return runInProgress(state);
     case "run_central":
       return runInProgress(state) && isAttackingCentral(state);
     case "run_hq":
       return runInProgress(state) && isAttackingHq(state);
-    case "rez":
-      return use.for === "rez";
-    case "rez_ice":
-      return use.for === "rez" && target?.type === "ice";
-    case "rez_host_server":
-      return (
-        use.for === "rez" &&
-        (target?.type === "ice" || target?.type === "asset") &&
-        inThisServer()
-      );
-    case "rez_ice_protecting_this_server":
-      return use.for === "rez" && target?.type === "ice" && inThisServer();
-    case "advance_ice":
-      return use.for === "advance" && target?.type === "ice";
-    case "advance_cards_this_server":
-      return use.for === "advance" && inThisServer();
+    default:
+      // The other purposes (installs, plays, trashes, rezzes, traces) come
+      // here with the payments that use them.
+      return false;
   }
 }
 
@@ -164,10 +97,6 @@ function recurringCovers(
   card: CardInstance,
   use: CreditUse,
 ): boolean {
-  // The Root: "Use these credits to advance, install, and rez cards."
-  if (card.defId === "the-root") {
-    return use.for === "advance" || use.for === "install" || use.for === "rez";
-  }
   return (card.recurringSpendFor ?? []).some((purpose) =>
     purposeCovers(state, card, purpose, use),
   );
@@ -202,33 +131,7 @@ function hostedCovers(
   ) {
     return true;
   }
-  const purposes = card.hostedCreditsSpendFor ?? [];
-  if (use.for === "play") return purposes.includes("play_event");
-  if (use.for === "trash") {
-    // Miss Bones: "Use these credits to trash installed cards." Bahia Bands
-    // pays any trash cost.
-    return (
-      purposes.includes("trash") &&
-      (card.defId !== "miss-bones" ||
-        (target?.zone ?? "").startsWith("server:"))
-    );
-  }
-  if (use.for !== "install" || !purposes.includes("install")) return false;
-  const types: readonly string[] | undefined =
-    card.hostedCreditsSpendForInstallTypes;
-  if (types?.length && !types.includes(target!.type)) return false;
-  const subtypes = card.hostedCreditsSpendForInstallSubtypes;
-  if (
-    subtypes?.length &&
-    !(
-      target!.type === "resource" && subtypes.some((s) => hasSubtype(target, s))
-    )
-  ) {
-    return false;
-  }
-  return !(card.hostedCreditsSpendForInstallExcludeSubtypes ?? []).some((s) =>
-    hasSubtype(target, s),
-  );
+  return false;
 }
 
 /**

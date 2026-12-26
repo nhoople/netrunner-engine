@@ -2,12 +2,6 @@
  * Primitive kinds for placing, moving and removing counters and advancement
  * tokens. The kind registry (`applyCoreKinds`) dispatches here.
  */
-import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
-import {
-  canPayForAbility,
-  payForAbility,
-} from "../keywordsAndCredits/paidOptions.js";
-import { creditsAvailable } from "../../state/keywordsAndCredits/spendCredits.js";
 import { type Effect } from "../ir/effect.js";
 import { fx } from "../ir/fx.js";
 import { type Primitive } from "../ir/primitive.js";
@@ -21,6 +15,11 @@ import {
 } from "../../state/counters/advanceTargets.js";
 import { CR } from "../../timing/labels.js";
 import { chargeCard } from "../../state/keywordsAndCredits/keywords.js";
+import {
+  programUseRecurringCreditsAvailable,
+  spendProgramUseRecurringCredits,
+  subtractRunnerCreditPool,
+} from "../../state/keywordsAndCredits/runnerCredits.js";
 import { canPayCost, payCost } from "../../state/keywordsAndCredits/costs.js";
 import { dealDamage } from "../../state/damageAndPrevention/damage.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
@@ -399,16 +398,21 @@ export function applyCounterKinds(
 
     case "spend_credits_place_power_counters": {
       const title = source?.title ?? sourceId;
-      const max = creditsAvailable(
-        state,
-        "runner",
-        creditUseOf(state, "runner", sourceId),
-      );
+      // A program's own ability: credits for using programs may pay it
+      // (CR 1.10.3c: Cyberfeeder pays for Atman's first ability; Mammon).
+      const useRecurring =
+        action.includeProgramRecurring ?? source?.type === "program";
+      const recurring = useRecurring
+        ? programUseRecurringCreditsAvailable(state)
+        : 0;
+      const max = Math.max(0, state.runner.credits) + recurring;
       if (typeof action.amount === "number") {
         const n = Math.min(action.amount, max);
         if (n <= 0 || !source) return { ok: true };
-        const paid = payForAbility(ctx, "runner", n);
-        if (!paid.ok) return paid;
+        const fromRecurring = useRecurring
+          ? spendProgramUseRecurringCredits(state, n)
+          : 0;
+        subtractRunnerCreditPool(state, n - fromRecurring);
         source.powerCounters = (source.powerCounters ?? 0) + n;
         log(state, `${title} — spend ${n}¢ for ${n} power counter(s).`);
         return { ok: true };
@@ -426,6 +430,7 @@ export function applyCounterKinds(
           effect: fx.do({
             kind: "spend_credits_place_power_counters",
             amount: n,
+            includeProgramRecurring: useRecurring,
           }),
         });
       }
@@ -739,9 +744,11 @@ export function applyCounterKinds(
     case "pay_place_advancements_resolve": {
       const n = action.amount ?? 0;
       const cardId = action.cardId;
-      if (!cardId || n <= 0) return { ok: true };
-      const paid = payForAbility(ctx, "corp", n);
-      if (!paid.ok) return paid;
+      if (!cardId || n <= 0 || state.corp.credits < n) {
+        log(state, `Herald — cannot pay.`);
+        return { ok: true };
+      }
+      state.corp.credits -= n;
       const card = state.cards[cardId]!;
       card.advancementCounters = (card.advancementCounters ?? 0) + n;
       log(
@@ -754,10 +761,7 @@ export function applyCounterKinds(
     case "may_spend_to_place_power": {
       // NASX: "spend up to 2 credits", whatever the gain was (CR 1.2.1).
       if ((action.amount ?? 0) <= 0) return { ok: true };
-      const maxSpend = Math.min(
-        2,
-        creditsAvailable(state, "corp", creditUseOf(state, "corp", sourceId)),
-      );
+      const maxSpend = Math.min(2, state.corp.credits);
       if (maxSpend <= 0) {
         log(state, `NASX — cannot spend to place power.`);
         return { ok: true };
@@ -788,9 +792,8 @@ export function applyCounterKinds(
       const n = action.amount ?? 0;
       const nasxId = action.nasxId ?? sourceId;
       const nasx = state.cards[nasxId];
-      if (!nasx || n <= 0) return { ok: true };
-      const paid = payForAbility(ctx, "corp", n);
-      if (!paid.ok) return paid;
+      if (!nasx || n <= 0 || state.corp.credits < n) return { ok: true };
+      state.corp.credits -= n;
       nasx.powerCounters = (nasx.powerCounters ?? 0) + n;
       log(state, `NASX — spend ${n}¢ → ${nasx.powerCounters} power.`);
       return { ok: true };
@@ -798,11 +801,7 @@ export function applyCounterKinds(
     case "place_x_counters": {
       // The printed card places X counters for X paid, with no cap beyond
       // what the Runner can pay (CR 1.2.1: card text wins).
-      const max = creditsAvailable(
-        state,
-        "runner",
-        creditUseOf(state, "runner", sourceId),
-      );
+      const max = state.runner.credits;
       const amounts = Array.from({ length: max + 1 }, (_, i) => i);
       openPendingChoose(state, {
         sourceId,
@@ -1376,7 +1375,7 @@ export function applyCounterKindsWhenSourceExists(
     }
 
     case "pay_place_advancement": {
-      if (!canPayForAbility(ctx, "corp", 1)) {
+      if (state.corp.credits < 1) {
         log(state, `Early Premiere — insufficient credits.`);
         return { ok: true };
       }
@@ -1409,8 +1408,8 @@ export function applyCounterKindsWhenSourceExists(
     }
 
     case "resolve_early_premiere": {
-      const paid = payForAbility(ctx, "corp", 1);
-      if (!paid.ok) return paid;
+      if (state.corp.credits < 1) return { ok: true };
+      state.corp.credits -= 1;
       const card = state.cards[action.cardId];
       if (!card) return { ok: true };
       card.advancementCounters = (card.advancementCounters ?? 0) + 1;

@@ -37,6 +37,7 @@ import {
   spendRecurringFrom,
   type PaymentTerms,
 } from "./spendCredits.js";
+import { spendCreditsForInstall } from "./runnerCredits.js";
 import type { CreditUse } from "./creditSources.js";
 
 /** Installed programs eligible for Simulchip-class additional trash cost. */
@@ -928,10 +929,7 @@ export function payInstallCost(
   }
   try {
     withCostCheckpoint(state, "install_cost", () => {
-      const use: CreditUse = forCard
-        ? { for: "install", cardId: forCard.id, serverId: destinationServerId }
-        : { for: "other" };
-      spendCredits(state, side, amount, use);
+      spendCreditsForInstall(state, side, amount, forCard);
     });
   } finally {
     state.turn.installDestinationServerId = spared;

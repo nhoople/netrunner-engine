@@ -905,6 +905,8 @@ export type OtherPrimitive =
        */
       kind: "spend_credits_place_power_counters";
       amount?: number;
+      /** Recurring credits for using programs may pay too; default: when the source is a program. */
+      includeProgramRecurring?: boolean;
     }
   | { kind: "charlatan_run_any_server" }
   | { kind: "break_sentry_or_barrier" }

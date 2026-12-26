@@ -1,5 +1,3 @@
-import { creditsInPool } from "../state/keywordsAndCredits/spendCredits.js";
-import { paidOption } from "./keywordsAndCredits/paidOptions.js";
 import { facedownInstalledRunnerCard } from "../state/continuous/active.js";
 import { addRestriction, occurCheckpoint } from "../legality/checkpoints.js";
 
@@ -512,20 +510,28 @@ function evalCond(ctx: EffectCtx, cond: Cond): boolean {
     }
     case "credits_gt_other_side": {
       const side = resolveSide(ctx, cond.side);
-      const mine = creditsInPool(state, side);
-      const theirs = creditsInPool(state, side === "corp" ? "runner" : "corp");
+      const mine = side === "corp" ? state.corp.credits : state.runner.credits;
+      const theirs =
+        side === "corp" ? state.runner.credits : state.corp.credits;
       return mine > theirs;
     }
     case "credits_eq_other_side": {
       const side = resolveSide(ctx, cond.side);
-      const mine = creditsInPool(state, side);
-      const theirs = creditsInPool(state, side === "corp" ? "runner" : "corp");
+      const mine = side === "corp" ? state.corp.credits : state.runner.credits;
+      const theirs =
+        side === "corp" ? state.runner.credits : state.corp.credits;
       return mine === theirs;
     }
-    case "credits_lte":
-      return creditsInPool(state, resolveSide(ctx, cond.side)) <= cond.amount;
-    case "credits_gte":
-      return creditsInPool(state, resolveSide(ctx, cond.side)) >= cond.amount;
+    case "credits_lte": {
+      const side = resolveSide(ctx, cond.side);
+      const p = side === "corp" ? state.corp : state.runner;
+      return p.credits <= cond.amount;
+    }
+    case "credits_gte": {
+      const side = resolveSide(ctx, cond.side);
+      const p = side === "corp" ? state.corp : state.runner;
+      return p.credits >= cond.amount;
+    }
     case "protecting_remote":
       return iceProtectsRemote(state, sourceId);
     case "protecting_central":
@@ -979,21 +985,14 @@ function evalEffect(ctx: EffectCtx, effect: Effect): EvalResult {
       return { ok: true };
     }
     case "choose": {
-      const options = effect.options.map((o) => ({
-        id: o.id,
-        label: o.label,
-        ...paidOption(ctx, structuredClone(o.effect), effect.chooser, (cond) =>
-          evalCond(ctx, cond),
-        ),
-      }));
-      // A player cannot pay a cost they cannot pay in full (CR 1.16.1).
-      const payable = options.filter((o) => o.payable);
       openPendingChoose(ctx.state, {
         sourceId: ctx.sourceId,
         chooser: effect.chooser,
-        options: (payable.length > 0 ? payable : options).map(
-          ({ id, label, effect }) => ({ id, label, effect }),
-        ),
+        options: effect.options.map((o) => ({
+          id: o.id,
+          label: o.label,
+          effect: structuredClone(o.effect),
+        })),
         logLine: `Choice pending for ${effect.chooser} (${effect.options.length} options) from ${ctx.state.cards[ctx.sourceId].title}.`,
       });
       return { ok: true };

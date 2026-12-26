@@ -4,8 +4,8 @@
 import {
   canSpendCredits,
   spendCredits,
-  loseCredits,
 } from "../state/keywordsAndCredits/spendCredits.js";
+import { subtractRunnerCreditPool } from "../state/keywordsAndCredits/runnerCredits.js";
 import {
   listCardInRun,
   pairCardsInRun,
@@ -221,7 +221,8 @@ export function breakSubroutine(
   }
   const loseOnBreak = ice.runnerLoseCreditsOnBreakPrintedSubroutine ?? 0;
   if (loseOnBreak > 0) {
-    const lost = loseCredits(state, "runner", loseOnBreak, ice.id);
+    const lost = Math.min(loseOnBreak, state.runner.credits);
+    subtractRunnerCreditPool(state, lost);
     log(
       state,
       `${ice.title} — Runner loses ${lost}¢ for breaking a printed subroutine → ${state.runner.credits}¢.`,
