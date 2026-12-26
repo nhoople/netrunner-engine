@@ -678,10 +678,7 @@ function addClickActions(
             const extra = effectiveOperationExtraClicks(state, card);
             const clicksNeeded = 1 + extra;
             if (
-              canSpendCredits(state, "corp", cost, {
-                for: "play",
-                cardId: id,
-              }) &&
+              state.corp.credits >= cost &&
               state.corp.clicks >= clicksNeeded &&
               playRestrictionOk(state, id)
             ) {
