@@ -99,14 +99,8 @@ export function beginExpose(
     withCorpCardsInstalledOnThem(state, server.root),
   );
   const mayRez = rootCards.filter((id) => {
-    const c = state.cards[id];
-    return (
-      c &&
-      !c.rezzed &&
-      c.mayRezWhenCardWouldBeExposed &&
-      c.type === "asset" &&
-      canRez(state, id)
-    );
+    const c = state.cards[id]!;
+    return !c.rezzed && c.mayRezWhenCardWouldBeExposed && canRez(state, id);
   });
   // A card the Runner can see (faceup, though unrezzed) is open
   // information: it opens the offer only when it is one the Corp can rez.

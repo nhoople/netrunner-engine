@@ -754,14 +754,14 @@ function addClickActions(
             if (!isRunTargetAllowed(state, s.id)) continue;
             const tax = additionalRunInitiateTax(state, s.id);
             if (
-              (tax.clicks > 0 && state.runner.clicks < 1 + tax.clicks) ||
+              state.runner.clicks < 1 + tax.clicks ||
               !canSpendCredits(state, "runner", tax.credits, ANY_OTHER_USE)
             )
               continue;
             if (
               tax.requireForfeitAgenda &&
               state.runner.scoreArea.filter(
-                (id) => !state.cards[id]?.cannotForfeit,
+                (id) => !state.cards[id]!.cannotForfeit,
               ).length === 0
             ) {
               continue;
@@ -822,16 +822,15 @@ function addClickActions(
             // the list asks apply rather than copying the cost.
             // So too for credits asked to run a server: which credits may pay
             // them depends on the event (CR 6.3.2b, 1.10.4c).
-            const push = (action: Action) => {
+            const pushPlay = (serverId?: ServerId) => {
               const asksApply =
                 card.playAdditionalCost ||
-                ("serverId" in action &&
-                  action.serverId !== undefined &&
-                  additionalRunInitiateTax(state, action.serverId).credits > 0);
-              if (asksApply && !applyTakes(state, action)) return;
-              actions.push(action);
-            };
-            const pushPlay = (serverId?: ServerId) => {
+                // Stryker disable next-line ConditionalExpression,LogicalOperator: equivalent: apply refuses only a play it cannot take, so asking it more often gives the same list
+                (serverId && additionalRunInitiateTax(state, serverId).credits);
+              const push = (action: Action) => {
+                if (asksApply && !applyTakes(state, action)) return;
+                actions.push(action);
+              };
               if (canPayBase) {
                 push(
                   serverId
@@ -866,16 +865,14 @@ function addClickActions(
                 }
                 const tax = additionalRunInitiateTax(state, sid);
                 if (
-                  tax.clicks > 0 &&
                   state.runner.clicks <
-                    eventClicksToPlay(state, card) + tax.clicks
+                  eventClicksToPlay(state, card) + tax.clicks
                 ) {
                   continue;
                 }
                 // An event that asks something before its run would ask it, then
                 // have every answer refused (CR 1.16.10b).
                 if (
-                  tax.credits > 0 &&
                   hasPlayEffect(card) &&
                   !canSpendAfter(
                     state,

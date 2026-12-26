@@ -790,7 +790,6 @@ export interface RezPaid {
 
 /** The options of `rezCard`. */
 export interface RezOptions extends RezCheckOptions {
-  costMode: RezCostMode;
   /**
    * How to pay the rez cost, once the Corp has chosen. Left out, the Corp
    * is asked when the card has an alternate payment it could use
@@ -839,7 +838,7 @@ export interface RezOptions extends RezCheckOptions {
 export function rezCard(
   state: GameState,
   cardId: string,
-  options: RezOptions,
+  options: RezOptions = {},
 ): ApplyResult {
   const card = state.cards[cardId];
   if (!rezzable(card)) {
@@ -1002,7 +1001,9 @@ function resolveRez(
     kind: "rez_card_resolve",
     cardId,
     less: options.less ?? 0,
-    ...(options.costMode === "pay" ? {} : { costMode: options.costMode }),
+    ...(options.costMode && options.costMode !== "pay"
+      ? { costMode: options.costMode }
+      : {}),
     ...(options.by === "action" ? { byAction: true } : {}),
     additionalForfeitId: additional.forfeit,
     additionalDerezId: additional.derez,
@@ -1499,6 +1500,7 @@ function chooseRezPowerCounters(state: GameState, card: CardInstance): void {
   const max = card.rezSpendCreditsForPowerCounters.max;
   const affordable = Math.min(
     max,
+    // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: no card in the pinned data pays for the Corp's uses, so the pool alone pays
     creditsAvailable(state, "corp", { for: "use", cardId: card.id }),
   );
   if (affordable <= 0) return;

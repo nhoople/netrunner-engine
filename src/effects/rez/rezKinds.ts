@@ -524,7 +524,6 @@ export function applyRezKinds(
           return { ok: true };
         }
         const rezzed = rezCard(state, action.cardId, {
-          costMode: "pay",
           less: 7,
           sourceId,
         });
@@ -658,10 +657,7 @@ export function applyRezKinds(
       const goOn: Effect = fx.do({ kind: "may_expose_after_rez_continue" });
       const card = state.cards[action.cardId];
       if (!card || card.rezzed) return evalEffect(ctx, goOn);
-      const rezzed = rezCard(state, action.cardId, {
-        costMode: "pay",
-        sourceId,
-      });
+      const rezzed = rezCard(state, action.cardId, { sourceId });
       if (!rezzed.ok) {
         log(state, `${rezzed.error} It is not rezzed.`);
         return evalEffect(ctx, goOn);

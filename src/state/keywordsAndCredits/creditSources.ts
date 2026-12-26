@@ -74,7 +74,7 @@ function serverHolding(state: GameState, cardId: string): ServerId | null {
       return server.id;
     }
   }
-  const hostId = state.cards[cardId]?.hostId;
+  const hostId = state.cards[cardId]!.hostId;
   return hostId ? serverHolding(state, hostId) : null;
 }
 
@@ -87,13 +87,11 @@ function purposeCovers(
 ): boolean {
   const target = "cardId" in use ? state.cards[use.cardId] : undefined;
   const inThisServer = () =>
-    target !== undefined &&
-    serverHolding(state, target.id) !== null &&
-    serverHolding(state, target.id) === serverHolding(state, card.id);
+    serverHolding(state, target!.id) === serverHolding(state, card.id);
   switch (purpose) {
     case "use_program":
-      if (use.for !== "use" || target?.type !== "program") return false;
-      if (card.defId === "omni-drive") return target.hostId === card.id;
+      if (use.for !== "use" || target!.type !== "program") return false;
+      if (card.defId === "omni-drive") return target!.hostId === card.id;
       return (
         // Stryker disable next-line StringLiteral: equivalent: no card on the list has an empty id
         !ICEBREAKERS_ONLY.has(card.defId ?? "") ||
@@ -106,22 +104,21 @@ function purposeCovers(
         use.for === "use" && hasSubtype(target, purpose.slice("use_".length))
       );
     case "use_hardware":
-      return use.for === "use" && target?.type === "hardware";
+      return use.for === "use" && target!.type === "hardware";
     case "install_virus":
       return (
         use.for === "install" &&
-        target?.type === "program" &&
+        target!.type === "program" &&
         hasSubtype(target, "virus")
       );
     case "install_program":
-      return use.for === "install" && target?.type === "program";
+      return use.for === "install" && target!.type === "program";
     case "install_hardware":
-      return use.for === "install" && target?.type === "hardware";
+      return use.for === "install" && target!.type === "hardware";
     case "install_ice_this_server":
       return (
         use.for === "install" &&
-        target?.type === "ice" &&
-        use.serverId !== undefined &&
+        target!.type === "ice" &&
         use.serverId === serverHolding(state, card.id)
       );
     case "play_event": {
@@ -132,7 +129,7 @@ function purposeCovers(
     case "trash":
       return use.for === "trash";
     case "trash_asset":
-      return use.for === "trash" && target?.type === "asset";
+      return use.for === "trash" && target!.type === "asset";
     case "trace":
       return use.for === "trace";
     case "basic_remove_tag":
@@ -144,17 +141,17 @@ function purposeCovers(
     case "rez":
       return use.for === "rez";
     case "rez_ice":
-      return use.for === "rez" && target?.type === "ice";
+      return use.for === "rez" && target!.type === "ice";
     case "rez_host_server":
       return (
         use.for === "rez" &&
-        (target?.type === "ice" || target?.type === "asset") &&
+        (target!.type === "ice" || target!.type === "asset") &&
         inThisServer()
       );
     case "rez_ice_protecting_this_server":
-      return use.for === "rez" && target?.type === "ice" && inThisServer();
+      return use.for === "rez" && target!.type === "ice" && inThisServer();
     case "advance_ice":
-      return use.for === "advance" && target?.type === "ice";
+      return use.for === "advance" && target!.type === "ice";
     case "advance_cards_this_server":
       return use.for === "advance" && inThisServer();
     // Stryker disable next-line ConditionalExpression: equivalent: with no case taken the answer is undefined, which covers not
@@ -203,7 +200,7 @@ function hostedCovers(
   if (
     card.spendHostedCreditsToUseHostedProgram &&
     use.for === "use" &&
-    target?.hostId === card.id
+    target!.hostId === card.id
   ) {
     return true;
   }
@@ -285,6 +282,23 @@ export function countsAsPool(source: CreditSource): boolean {
   return source.kind === "pool" || source.card?.defId === "stimhack";
 }
 
+function poolSource(state: GameState, side: Side): CreditSource {
+  return {
+    kind: "pool",
+    title: "the credit pool",
+    amount: state[side].credits,
+    recurring: 0,
+    stealth: false,
+  };
+}
+
+/** Where the credits in `side`'s credit pool are: the pool, and Stimhack. */
+export function sourcesInPool(state: GameState, side: Side): CreditSource[] {
+  const pool = poolSource(state, side);
+  const event = side === "runner" ? eventSource(state) : null;
+  return event && countsAsPool(event) ? [event, pool] : [pool];
+}
+
 /** The Runner may not spend credits at all now (RSVP, Attini). */
 function runnerMayNotSpend(state: GameState): boolean {
   return Boolean(
@@ -348,15 +362,12 @@ export function creditSources(
       stealth: false,
     });
   }
-  const pool = state[side].credits;
-  if (pool > 0 && !(side === "runner" && runnerCreditPoolLocked(state))) {
-    sources.push({
-      kind: "pool",
-      title: "the credit pool",
-      amount: pool,
-      recurring: 0,
-      stealth: false,
-    });
+  const pool = poolSource(state, side);
+  if (
+    pool.amount > 0 &&
+    !(side === "runner" && runnerCreditPoolLocked(state))
+  ) {
+    sources.push(pool);
   }
   return sources;
 }
