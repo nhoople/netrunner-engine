@@ -1402,7 +1402,8 @@ export function evaluateTriggerPredicate(
       void diff;
       return {
         kind: "credit_spend",
-        marks: [...state.turn.creditSpendPending],
+        // A game saved before this list existed has none.
+        marks: [...(state.turn.creditSpendPending ?? [])],
       };
     }
     case "before_first_turn": {

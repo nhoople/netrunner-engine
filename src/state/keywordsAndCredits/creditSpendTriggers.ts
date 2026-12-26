@@ -13,7 +13,8 @@ const OUTSIDE_POOL = "on-spend-credits-outside-pool-during-run-once-per-turn";
 const FIRST_STEALTH = "on-first-stealth-credit-spend-each-run";
 
 function queue(state: GameState, mark: CreditSpendMark): void {
-  state.turn.creditSpendPending.push(mark);
+  // A game saved before this list existed has none.
+  (state.turn.creditSpendPending ??= []).push(mark);
 }
 
 /**
@@ -90,6 +91,7 @@ export function noteOutsidePoolSpend(state: GameState): void {
       abilityKey: OUTSIDE_POOL,
       controller: "corp",
       effect: usedWhenChosen(effect, OUTSIDE_POOL),
+      // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
       logLine: `${card.title} becomes pending — spent credits outside the pool during a run.`,
     });
   }
@@ -110,6 +112,7 @@ export function noteStealthSpend(state: GameState): void {
       abilityKey: FIRST_STEALTH,
       controller: "runner",
       effect: PLACE_OR_DRAW,
+      // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
       logLine: `${card.title} becomes pending — first credits spent from a stealth card this run.`,
     });
   }

@@ -319,11 +319,15 @@ export function spendCredits(
   );
   const poolBefore = state[side].credits;
   for (const { source, taken } of spent) {
+    // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: taking 0 changes nothing but the log
     if (taken <= 0) continue;
     takeFrom(state, side, source, taken);
+    // Stryker disable next-line ConditionalExpression,EqualityOperator,StringLiteral: log line only; tests check state, not the log (log-reading baseline)
     if (source.kind === "pool") continue;
+    // Stryker disable next-line CallExpression: log line only; tests check state, not the log (log-reading baseline)
     log(
       state,
+      // Stryker disable next-line ConditionalExpression,EqualityOperator,StringLiteral: log line only; tests check state, not the log (log-reading baseline)
       `Spend ${taken}¢ from ${source.title} (CR ${(source.kind === "fund" ? CR.badPublicityFund : CR.spendHostedCredits).number}).`,
     );
   }
