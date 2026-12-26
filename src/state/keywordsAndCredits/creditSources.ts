@@ -20,6 +20,9 @@ export type CreditUse =
   /** Anything else: only credits that pay for anything do. */
   | { for: "other" };
 
+/** A payment no card names, so only credits that pay for anything do. */
+export const ANY_OTHER_USE: CreditUse = { for: "other" };
+
 /** One location a payment may take credits from (CR 1.10.3c). */
 export interface CreditSource {
   kind: "pool" | "fund" | "event" | "card";
