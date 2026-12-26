@@ -94,7 +94,7 @@
     "mayExposeApproachedUnrezzedIceOncePerRunThenMayJackOut": [
       "expose",
       "gain_credits",
-      "mark_ability_used_this_run",
+      "mark_ability_used",
       "may_jack_out"
     ],
     "mayInstallOnScoreOrSteal": [
@@ -4458,7 +4458,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#maybeFireNetMercur",
+          "site": "src/state/keywordsAndCredits/creditSpendTriggers.ts#noteStealthSpend",
           "kinds": []
         }
       ],
@@ -6641,6 +6641,22 @@
           "kinds": []
         },
         {
+          "site": "src/state/keywordsAndCredits/creditSources.ts#countsAsPool",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/creditSources.ts#hostedCovers",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/creditSources.ts#purposeCovers",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/spendCredits.ts#noteSpent",
+          "kinds": []
+        },
+        {
           "site": "src/state/run/encounterEnd.ts#noteEncounterEnds",
           "kinds": []
         },
@@ -7973,7 +7989,7 @@
           "kinds": [
             "expose",
             "gain_credits",
-            "mark_ability_used_this_run",
+            "mark_ability_used",
             "may_jack_out"
           ]
         }
@@ -7981,7 +7997,7 @@
       "kinds": [
         "expose",
         "gain_credits",
-        "mark_ability_used_this_run",
+        "mark_ability_used",
         "may_jack_out"
       ]
     },
@@ -12569,7 +12585,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/outsidePoolSpend.ts#noteOutsidePoolSpendTriggers",
+          "site": "src/state/keywordsAndCredits/creditSpendTriggers.ts#noteOutsidePoolSpend",
           "kinds": []
         }
       ],
@@ -13614,10 +13630,6 @@
         },
         {
           "site": "src/state/keywordsAndCredits/costs.ts#abilityCost",
-          "kinds": []
-        },
-        {
-          "site": "src/timing/graph/successSteps.ts#SUCCESS_STEP_DEFS.onResolve",
           "kinds": []
         }
       ],
@@ -16069,6 +16081,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/keywordsAndCredits/creditSources.ts#recurringCovers",
+          "kinds": []
+        },
+        {
           "site": "src/state/keywordsAndCredits/runnerCredits.ts#creditsAvailableForInstall",
           "kinds": []
         },
@@ -18244,6 +18260,14 @@
       ],
       "readers": [
         {
+          "site": "src/state/keywordsAndCredits/creditSources.ts#creditSources",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/creditSources.ts#hostedCovers",
+          "kinds": []
+        },
+        {
           "site": "src/state/keywordsAndCredits/runnerCredits.ts#hostedCreditsSpendableDuringRuns",
           "kinds": []
         },
@@ -18275,11 +18299,11 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#hostedCreditsSpendableForAnything",
+          "site": "src/state/keywordsAndCredits/creditSources.ts#creditSources",
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromHostedCreditsForAnything",
+          "site": "src/state/keywordsAndCredits/creditSources.ts#hostedCovers",
           "kinds": []
         }
       ],
@@ -18298,7 +18322,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/costs.ts#payCost",
+          "site": "src/state/keywordsAndCredits/creditSources.ts#hostedCovers",
           "kinds": []
         }
       ],
@@ -18317,11 +18341,11 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#hostedCreditsSpendableToUseProgramsDuringRuns",
+          "site": "src/state/keywordsAndCredits/creditSources.ts#hostedCovers",
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromHostedCreditsToUseProgramsDuringRuns",
+          "site": "src/state/keywordsAndCredits/runnerCredits.ts#hostedCreditsSpendableToUseProgramsDuringRuns",
           "kinds": []
         }
       ],
@@ -19944,7 +19968,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/costs.ts#payCost",
+          "site": "src/state/keywordsAndCredits/creditSources.ts#hasSubtype.hasSubtype",
           "kinds": []
         },
         {
@@ -19965,14 +19989,6 @@
         },
         {
           "site": "src/state/keywordsAndCredits/runnerCredits.ts#spendCreditsForInstall",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#stealthHostedCreditsAvailable",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromStealthHostedCredits",
           "kinds": []
         },
         {
@@ -21943,6 +21959,22 @@
           "kinds": []
         },
         {
+          "site": "src/state/keywordsAndCredits/creditSources.ts#creditSources",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/creditSources.ts#eventSource",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/creditSpendTriggers.ts#noteOutsidePoolSpend",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/creditSpendTriggers.ts#noteStealthSpend",
+          "kinds": []
+        },
+        {
           "site": "src/state/keywordsAndCredits/hostedCredits.ts#maybeFireHostedCreditsGte",
           "kinds": []
         },
@@ -21960,10 +21992,6 @@
         },
         {
           "site": "src/state/keywordsAndCredits/keywords.ts#resolveSabotageAmount",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/outsidePoolSpend.ts#noteOutsidePoolSpendTriggers",
           "kinds": []
         },
         {
@@ -21991,19 +22019,15 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromHostedCreditsForAnything",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromHostedCreditsToUseProgramsDuringRuns",
-          "kinds": []
-        },
-        {
           "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromProgramOrHardwareRecurring",
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromStealthHostedCredits",
+          "site": "src/state/keywordsAndCredits/spendCredits.ts#noteSpent",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/spendCredits.ts#wordsFor",
           "kinds": []
         },
         {
@@ -23102,6 +23126,10 @@
         {
           "site": "src/effects/keywordsAndCredits/hostedCreditPrimitives.ts#takeHostedCredits",
           "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/spendCredits.ts#noteSpent",
+          "kinds": []
         }
       ],
       "kinds": []
@@ -24066,6 +24094,14 @@
           "kinds": []
         },
         {
+          "site": "src/state/keywordsAndCredits/creditSources.ts#hostedCovers",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/creditSources.ts#purposeCovers",
+          "kinds": []
+        },
+        {
           "site": "src/state/keywordsAndCredits/runnerCredits.ts#creditsAvailableForInstall",
           "kinds": []
         },
@@ -24079,6 +24115,10 @@
         },
         {
           "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromProgramOrHardwareRecurring",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/spendCredits.ts#noteCardUsedForCredits",
           "kinds": []
         },
         {

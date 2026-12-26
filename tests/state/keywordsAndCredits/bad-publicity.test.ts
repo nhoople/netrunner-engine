@@ -9,12 +9,14 @@ import {
   createInitialState,
   CR,
   crDataPresent,
-  runnerAvailableCredits,
-  spendRunnerCredits,
 } from "../../../src/index.js";
 import type { Action } from "../../../src/state/types/actions.js";
 import type { GameState } from "../../../src/state/types/game.js";
 import { passIdle } from "../../../src/demo/passIdle.js";
+import {
+  creditsAvailable,
+  spendCredits,
+} from "../../../src/state/keywordsAndCredits/spendCredits.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -94,8 +96,8 @@ describe("CR G5 — bad publicity fund (11.4_1_b / 10.6.2)", () => {
       cannotJackOut: false,
       accessingCardId: null,
     };
-    expect(runnerAvailableCredits(s)).toBe(4); // 1 bank + 3 BP
-    spendRunnerCredits(s, 2);
+    expect(creditsAvailable(s, "runner", { for: "other" })).toBe(4); // 1 bank + 3 BP
+    spendCredits(s, "runner", 2, { for: "other" });
     // Prefer BP fund before bank after other special pools.
     expect(s.badPublicityFund).toBe(1);
     expect(s.runner.credits).toBe(1);

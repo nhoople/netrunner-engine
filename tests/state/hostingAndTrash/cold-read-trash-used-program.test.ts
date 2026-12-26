@@ -37,6 +37,7 @@ import {
   serverOf,
   toCorpAction,
   toRunnerAction,
+  actFromCards,
 } from "../../helpers/game.js";
 import { drive } from "../../rulings/rulings-helpers.js";
 
@@ -118,7 +119,11 @@ function coldRead(
     s = rez(s, ice);
     s = drive(s, (x) => x.run?.phase === "encounter_ice");
     for (let i = 0; i < subs; i++) {
-      s = act(s, { type: "break_subroutine", breakerId: breaker, subIndex: i });
+      s = actFromCards(s, {
+        type: "break_subroutine",
+        breakerId: breaker,
+        subIndex: i,
+      });
     }
   }
   return drive(s, (x) => !x.run);

@@ -1163,7 +1163,7 @@ export const KNOWN_PRIMITIVE_KINDS = new Set([
   "may_breach_instead_vamp",
   "resolve_vamp",
   "set_skip_breach",
-  "mark_ability_used_this_run",
+  "mark_ability_used",
   "rearrange_ice_instead_of_breach",
   "may_breach_instead_exploratory_romp",
   "choose_exploratory_romp_card",

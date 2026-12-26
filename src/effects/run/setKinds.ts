@@ -10,7 +10,10 @@ import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { enterSetAside } from "../../state/zones.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
-import { markAbilityUsedThisRun } from "../../state/turnAndActions/turn.js";
+import {
+  markAbilityUsed,
+  markAbilityUsedThisRun,
+} from "../../state/turnAndActions/turn.js";
 
 export function applySetKinds(
   ctx: EffectCtx,
@@ -64,8 +67,10 @@ export function applySetKinds(
       return { ok: true };
     }
 
-    case "mark_ability_used_this_run": {
-      markAbilityUsedThisRun(state, sourceId, action.abilityId);
+    case "mark_ability_used": {
+      if (action.oncePer === "run")
+        markAbilityUsedThisRun(state, sourceId, action.abilityId);
+      else markAbilityUsed(state, sourceId, action.abilityId);
       return { ok: true };
     }
 

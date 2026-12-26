@@ -414,9 +414,6 @@
     "src/state/keywordsAndCredits/costs.ts#payCost": [
       "trashWhenPowerEmpty"
     ],
-    "src/state/keywordsAndCredits/outsidePoolSpend.ts#noteOutsidePoolSpendTriggers": [
-      "onSpendCreditsOutsidePoolDuringRunOncePerTurn"
-    ],
     "src/state/keywordsAndCredits/runnerCredits.ts#hostedInstallSpendCards": [
       "hostedCreditsSpendFor"
     ],
@@ -797,6 +794,9 @@
     ],
     "src/state/install/installRunner.ts#runnerHostRefusal": [
       "maxHostedCards"
+    ],
+    "src/state/keywordsAndCredits/creditSources.ts#recurringCovers": [
+      "recurringSpendFor"
     ],
     "src/state/keywordsAndCredits/runnerCredits.ts#creditsAvailableForInstall": [
       "recurringSpendFor"

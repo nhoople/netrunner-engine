@@ -43,6 +43,7 @@ import {
   snapshot,
 } from "../effects/kind-coverage.js";
 import { answerBreachOnly } from "../../src/demo/passIdle.js";
+import { payFromCards } from "../helpers/game.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -964,7 +965,7 @@ describe("Flame-out (CR 1.2.1)", () => {
     t = startRunAt(t, "hq", "encounter_ice", 0);
     const brk = paidOn(t, cor.id)[0];
     expect(brk).toBeDefined();
-    t = act(t, brk!);
+    t = payFromCards(act(t, brk!));
     expect(t.turn.hostedCreditsUsedCardIds).toContain(flame.id);
     trashFlameOutHostedPrograms(t);
     expect(t.cards[cor.id]!.zone).toBe("runner:heap");

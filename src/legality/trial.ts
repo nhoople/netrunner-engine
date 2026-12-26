@@ -11,6 +11,7 @@
  * (the window, the target, rezzed or not) and this tries the move itself.
  */
 import { applyActionCore } from "../actions/apply.js";
+import { withoutAsking } from "../state/keywordsAndCredits/creditChoice.js";
 import type { Action } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
 import type { Effect } from "../effects/ir/effect.js";
@@ -20,7 +21,7 @@ import type { Effect } from "../effects/ir/effect.js";
  * `state` is not changed (CR 1.16.1, 1.16.2a, 1.16.10b).
  */
 export function applyTakes(state: GameState, action: Action): boolean {
-  return applyActionCore(state, action).ok;
+  return withoutAsking(() => applyActionCore(state, action).ok);
 }
 
 /**

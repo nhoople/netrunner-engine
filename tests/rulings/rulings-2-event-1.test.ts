@@ -35,6 +35,7 @@ import {
   serverOf,
   toCorpAction,
   toRunnerAction,
+  payFromCards,
 } from "../helpers/game.js";
 
 beforeAll(() => {
@@ -984,7 +985,7 @@ describe("Always Have a Backup Plan", () => {
 // ---------------------------------------------------------------------------
 
 describe("Cold Read", () => {
-  it.skip("Cold Read: spending Cloak's credit during the run uses Cloak, so the Runner may trash Cloak (ruling 1; filed, area 15, CR 1.2.1: spending Cloak's credit does not count as using Cloak)", () => {
+  it("Cold Read: spending Cloak's credit during the run uses Cloak, so the Runner may trash Cloak (ruling 1)", () => {
     let s = newGame({ hq: ["ice-wall"], grip: ["cloak", "cold-read"] });
     s = corpInstall(s, "ice-wall-1", { ice: "hq" });
     s = toRunnerAction(s);
@@ -1001,6 +1002,7 @@ describe("Cold Read", () => {
       breakerId: "runner-program-1",
       subIndex: 0,
     });
+    s = payFromCards(s);
     expect(s.cards["cloak-1"]!.recurringCredits).toBe(0);
     for (let i = 0; i < 10 && s.run; i++) {
       s = walk(s);

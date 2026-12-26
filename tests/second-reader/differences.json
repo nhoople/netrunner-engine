@@ -459,6 +459,25 @@
   },
   {
     "batch": "rulings-sample-1",
+    "case": "funhouse#1",
+    "observations": [
+      {
+        "key": "::runner.tags",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "::run.outcome",
+        "expected": "unsuccessful",
+        "engine": "in-progress"
+      }
+    ],
+    "verdict": "reader-wrong",
+    "rule": "1.16.1a",
+    "note": "The reader had the Runner prevent the tag with Decoy and Funhouse then end the run. Paying a cost cannot be changed by an optional interrupt (CR 1.16.1a), so Decoy cannot be used on a tag taken as a nested cost: the tag is taken and the run goes on. The expectation was corrected; the ruling’s answer (the Runner cannot keep the run by preventing the tag) agrees with it"
+  },
+  {
+    "batch": "rulings-sample-1",
     "case": "longevity-serum#1",
     "observations": [
       {
@@ -545,25 +564,6 @@
     "rule": "1.18.2",
     "area": "area 12",
     "note": "The position places Seamless Launch's counters on a PAD Campaign, which the engine does not offer as a target (see seamless-launch#1). The credits agree; the counters are not placed"
-  },
-  {
-    "batch": "rulings-sample-1",
-    "case": "funhouse#1",
-    "observations": [
-      {
-        "key": "::runner.tags",
-        "expected": 0,
-        "engine": 1
-      },
-      {
-        "key": "::run.outcome",
-        "expected": "unsuccessful",
-        "engine": "in-progress"
-      }
-    ],
-    "verdict": "reader-wrong",
-    "rule": "1.16.1a",
-    "note": "The reader had the Runner prevent the tag with Decoy and Funhouse then end the run. Paying a cost cannot be changed by an optional interrupt (CR 1.16.1a), so Decoy cannot be used on a tag taken as a nested cost: the tag is taken and the run goes on. The expectation was corrected; the ruling’s answer (the Runner cannot keep the run by preventing the tag) agrees with it"
   },
   {
     "batch": "jnet-runs",
@@ -1047,7 +1047,7 @@
     ],
     "verdict": "engine-wrong",
     "rule": "1.10.5a",
-    "note": "Recurring credits are placed on any card that has them when it becomes active, an identity included. programUseRecurringCreditsAvailable (src/state/keywordsAndCredits/runnerCredits.ts) reads only installed cards, so Ele \"Smoke\" Scovak's credit is never offered and the credit pool pays. Already a skipped test in tests/rulings/rulings-resource.test.ts.",
+    "note": "Ele \"Smoke\" Scovak's recurring credit cannot be spent yet, so the pool pays. The engine does not place that credit in a game either. Slice 15b's pull request on recurring credits adds both.",
     "area": "area 15"
   },
   {
@@ -1993,11 +1993,6 @@
         "engine": false
       },
       {
-        "key": "steal::counters(Overclock,credit)",
-        "expected": 1,
-        "engine": 5
-      },
-      {
         "key": "steal::runner.score",
         "expected": 2,
         "engine": 0
@@ -2095,21 +2090,6 @@
   },
   {
     "batch": "area-15",
-    "case": "1.2.2-rsvp-overclock-break",
-    "observations": [
-      {
-        "key": "break::legal(break)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.2.2",
-    "area": "area 15",
-    "note": "RSVP says the Runner cannot spend credits, and \"cannot\" beats the permission on Overclock. The engine lets Overclock pay for a break"
-  },
-  {
-    "batch": "area-15",
     "case": "10.14.4-caprice-bid-shown",
     "observations": [
       {
@@ -2162,26 +2142,6 @@
     "rule": "1.10.5b",
     "area": "area 15",
     "note": "Turned faceup by Assimilator, Cyberfeeder becomes active, so its recurring credit is placed. The engine places none"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.4b-cyberfeeder-break",
-    "observations": [
-      {
-        "key": "break::legal(break)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "break::counters(Cyberfeeder,credit)",
-        "expected": 0,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.4b",
-    "area": "area 15",
-    "note": "Cyberfeeder's credit can pay for an icebreaker's ability with an empty pool. The engine does not offer the break"
   },
   {
     "batch": "area-15",
@@ -2442,191 +2402,6 @@
     "rule": "10.6.2",
     "area": "area 15",
     "note": "The bad publicity fund can help pay an install made during a run by Self-modifying Code. The engine does not offer Gordian Blade"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.4b-silencer-corroder",
-    "observations": [
-      {
-        "key": "pump::legal(pump)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.4b",
-    "area": "area 15",
-    "note": "Silencer's credit pays only for killers. The engine offers Corroder's pump with an empty pool, and taking it leaves the Runner on -1"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.4b-silencer-mimic",
-    "observations": [
-      {
-        "key": "break::legal(break)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "break::counters(Silencer,credit)",
-        "expected": 0,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.4b",
-    "area": "area 15",
-    "note": "Silencer's credit pays for a killer's ability, and Mimic is a killer. The engine does not offer the break with an empty pool"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.4b-lockpick#a",
-    "observations": [
-      {
-        "key": "pump::legal(pump)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.4b",
-    "area": "area 15",
-    "note": "Lockpick's credit pays only for decoders. The engine offers Corroder's pump with an empty pool, and taking it leaves the Runner on -1"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.4b-lockpick#b",
-    "observations": [
-      {
-        "key": "break::legal(break)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "break::counters(Lockpick,credit)",
-        "expected": 0,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.4b",
-    "area": "area 15",
-    "note": "Lockpick's credit pays for a decoder's ability, and Gordian Blade is a decoder. The engine does not offer the break with an empty pool"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.4b-dyson#a",
-    "observations": [
-      {
-        "key": "pump::legal(pump)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.4b",
-    "area": "area 15",
-    "note": "Dyson Fractal Generator's credit pays only for fracters. The engine offers Gordian Blade's pump with an empty pool, and taking it leaves the Runner on -1"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.4b-dyson#b",
-    "observations": [
-      {
-        "key": "break::legal(break)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "break::counters(Dyson Fractal Generator,credit)",
-        "expected": 0,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.4b",
-    "area": "area 15",
-    "note": "Dyson Fractal Generator's credit pays for a fracter's ability, and Corroder is a fracter. The engine does not offer the break with an empty pool"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.4b-flame-out",
-    "observations": [
-      {
-        "key": "break::legal(break)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "break::counters(Flame-out,credit)",
-        "expected": 8,
-        "engine": 9
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.4b",
-    "area": "area 15",
-    "note": "Flame-out's credits pay for the program hosted on it. The engine does not offer the hosted Corroder's break with an empty pool"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.4b-cloak-smc#a",
-    "observations": [
-      {
-        "key": "use::legal(use)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "use::installed(Self-modifying Code)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.4b",
-    "area": "area 15",
-    "note": "Cloak's credit pays only for icebreakers, and Self-modifying Code is not one. The engine lets Cloak pay for it"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.4b-cloak-smc#b",
-    "observations": [
-      {
-        "key": "use::runner.credits",
-        "expected": 0,
-        "engine": 1
-      },
-      {
-        "key": "use::counters(Cloak,credit)",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.4b",
-    "area": "area 15",
-    "note": "Cloak's credit pays only for icebreakers, so Self-modifying Code is paid from the pool. The engine spends Cloak's credit"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.4b-cloak-mu-safecracker",
-    "observations": [
-      {
-        "key": "pay::legal(pay)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "pay::counters(Cloak,credit)",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.4b",
-    "area": "area 15",
-    "note": "Cloak's credit pays only for icebreakers, and Mu Safecracker is hardware. The engine lets Cloak pay for it"
   },
   {
     "batch": "area-15",
@@ -4106,5 +3881,100 @@
     "rule": "1.2.1",
     "area": "area 15",
     "note": "Comet allows a second event without a click after the first resolves. The engine accepts the offer, then asks a click for the second event"
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.5a-mumba-derez-rez",
+    "observations": [
+      {
+        "key": "rez::counters(Mumba Temple,credit)",
+        "expected": 4,
+        "engine": 2
+      },
+      {
+        "key": "next-turn::counters(Mumba Temple,credit)",
+        "expected": 4,
+        "engine": 2
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.10.5a",
+    "area": "area 15",
+    "note": "A card that becomes active places its recurring credits on top of any left on it; only the refill each turn is limited (CR 1.10.5d). The engine sets the credits back to 2 instead"
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.5a-smoke-corroder",
+    "observations": [
+      {
+        "key": "encounter::counters(Ele \"Smoke\" Scovak: Cynosure of the Net,credit)",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "break::legal(break)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "next-turn::counters(Ele \"Smoke\" Scovak: Cynosure of the Net,credit)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.10.5a",
+    "area": "area 15",
+    "note": "Recurring credits are placed on any card that has them when it becomes active, an identity included. The engine places none on the Runner's identity"
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.4b-smoke-smc#a",
+    "observations": [
+      {
+        "key": "smc::counters(Ele \"Smoke\" Scovak: Cynosure of the Net,credit)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.10.5a",
+    "area": "area 15",
+    "note": "The engine places no recurring credit on the Runner's identity"
+  },
+  {
+    "batch": "area-15",
+    "case": "1.10.4b-smoke-smc#b",
+    "observations": [
+      {
+        "key": "smc::counters(Ele \"Smoke\" Scovak: Cynosure of the Net,credit)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.10.5a",
+    "area": "area 15",
+    "note": "The engine places no recurring credit on the Runner's identity"
+  },
+  {
+    "batch": "area-15",
+    "case": "1.16.3-miss-bones-fall-guy#b",
+    "observations": [
+      {
+        "key": "run-ends::zone(Miss Bones)",
+        "expected": "heap",
+        "engine": "rig"
+      },
+      {
+        "key": "run-ends::installed(Miss Bones)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.6.7",
+    "area": "area 15",
+    "note": "A card with no credits left on it is trashed again at the next checkpoint after its trash was prevented. Belongs with loading and emptying cards (slice 15d)"
   }
 ]

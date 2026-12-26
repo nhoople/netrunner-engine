@@ -19,6 +19,7 @@ import {
   corpInstall,
   endTurn,
   newGame,
+  payFromCards,
   rez,
   runnerInstall,
   serverOf,
@@ -116,8 +117,7 @@ const virtualServiceAgentSwap: Driver = (r) => {
 
 /**
  * PAD Campaign, beside a rezzed Shackleton Grid, is trashed with Paricia's
- * 2 credits and 2 from the pool. The engine spends Paricia's credits first
- * without asking.
+ * 2 credits and 2 from the pool, which the Runner chooses.
  */
 const shackletonParicia: Driver = (r) => {
   const grid = "shackleton-grid-1";
@@ -143,7 +143,7 @@ const shackletonParicia: Driver = (r) => {
   s.corp.credits = 5;
   s.runner.credits = 5;
   s = r.snap("access", toAccessOf(run(s, remote), pad));
-  s = raw(s, { type: "trash_accessed", cardId: pad });
+  s = payFromCards(raw(s, { type: "trash_accessed", cardId: pad }));
   r.snap("trash", s);
   r.fact("triggered(Shackleton Grid)", waitsOn(s, grid), "trash");
   if (waitsOn(s, grid)) {

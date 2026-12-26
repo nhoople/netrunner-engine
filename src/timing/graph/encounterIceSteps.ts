@@ -67,7 +67,6 @@ import {
   syncWardenBeforeSubroutines,
   syncHostedSubBoost,
 } from "./stepHelpers.js";
-import { noteOutsidePoolSpendTriggers } from "../../state/keywordsAndCredits/outsidePoolSpend.js";
 import {
   maybeOfferSubroutineOrder,
   takeNextSubroutineIndex,
@@ -1163,12 +1162,6 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
         "use_paid_ability",
         "pass_window",
       ],
-      onResolve: (s) => {
-        noteOutsidePoolSpendTriggers(s);
-        if ((s.turn.outsidePoolSpendPending ?? []).length > 0) {
-          checkpointAfterInstruction(s, "run.encounterPaw");
-        }
-      },
     },
   ),
   "run.checkSubs": run(

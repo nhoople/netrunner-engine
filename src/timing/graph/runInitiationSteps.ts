@@ -8,8 +8,8 @@ import {
   setAttackedServer,
   setRunnerPosition,
 } from "../../state/uninstallAndPosition/runPosition.js";
-import { stealthHostedCreditsAvailable } from "../../state/keywordsAndCredits/runnerCredits.js";
-import { canPayCost } from "../../state/keywordsAndCredits/costs.js";
+import { useOf } from "../../state/keywordsAndCredits/costs.js";
+import { canSpendCredits } from "../../state/keywordsAndCredits/spendCredits.js";
 import type { TimingStepDef } from "../graph.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { setRunPhase } from "../../state/run/run.js";
@@ -185,12 +185,14 @@ export const RUN_INITIATION_STEP_DEFS: Record<string, TimingStepDef> = {
           return;
         }
         runState.archivesApproachRedirectUsed = true;
-        const canPay =
-          stealthHostedCreditsAvailable(s) >= cost &&
-          canPayCost(s, "runner", {
-            credits: cost,
-            creditsFromStealthOnly: true,
-          });
+        const bakerId = runState.runSourceId ?? s.runner.identityId;
+        const canPay = canSpendCredits(
+          s,
+          "runner",
+          cost,
+          useOf(s.cards[bakerId]),
+          { stealth: "all" },
+        );
         const options: Array<{
           id: string;
           label: string;
@@ -233,7 +235,7 @@ export const RUN_INITIATION_STEP_DEFS: Record<string, TimingStepDef> = {
           },
         });
         openPendingChoose(s, {
-          sourceId: runState.runSourceId ?? s.runner.identityId,
+          sourceId: bakerId,
           chooser: "runner",
           options,
           logLine: `Baker — may pay ${cost}¢ from stealth to approach HQ or R&D.`,

@@ -76,7 +76,6 @@ type AbilityDeclaration = {
 type AbilityCost = {
   clicks?: number;
   credits?: number;
-  recurringCredits?: number;
   virusCounters?: number;
   agendaCounters?: number;
   powerCounters?: number;

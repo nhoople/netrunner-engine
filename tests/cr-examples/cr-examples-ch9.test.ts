@@ -51,6 +51,7 @@ import { passIdle } from "../../src/demo/passIdle.js";
 import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
 import { engineIdView } from "../helpers/seatView.js";
 import { anyOrder } from "../helpers/choices.js";
+import { payFromCards } from "../helpers/game.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -4504,6 +4505,7 @@ describe("CR examples, chapter 9", () => {
     let withPay = start();
     withPay = must(withPay, { type: "access_card", cardId: "mvt-1" });
     withPay = must(withPay, { type: "trash_accessed", cardId: "mvt-1" });
+    withPay = payFromCards(withPay);
     expect(withPay.corp.discardPile).toContain("mvt-1");
     expect(withPay.cards["imp-1"]?.virusCounters).toBe(1);
   });

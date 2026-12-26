@@ -45,6 +45,7 @@ import {
   walkThrough,
   serverOf,
 } from "./rulings-helpers.js";
+import { payFromCards } from "../helpers/game.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -162,11 +163,7 @@ describe("Botulus", () => {
 // ---------------------------------------------------------------------------
 
 describe("Cezve", () => {
-  // Filed under area 15: with 0 in the pool, Masterwork's run-begin
-  // install finds "no installable affordable cards", though the run on HQ
-  // has begun and Cezve's 2 credits cover the cost (CR 6.9.1c). With 2 in
-  // the pool the install is offered.
-  it.skip("Cezve: the run is in progress when Masterwork's run-begin install resolves, so Cezve's credits pay for it (ruling 1; filed, area 15, CR 6.9.1c: Cezve's credits are not counted for the run-begin install)", () => {
+  it("Cezve: the run is in progress when Masterwork's run-begin install resolves, so Cezve's credits pay for it (ruling 1; CR 6.9.1c)", () => {
     let s = runnerTurn(fresh(), 0);
     s.servers.hq.ice = [];
     installRunner(s, "masterwork-v37", "mw-1");
@@ -482,8 +479,9 @@ describe("Ika", () => {
     // spend Flame-out's credits on Ika's host ability instead.
     s.timingKey = "runner.actionPaw";
     s = must(s, ability(s, "ika-1", "ika-host")!);
+    s = payFromCards(s);
     if (s.pendingChoice) s = pick(s, "ichi-1");
-    s = drive(s, atRunnerAction);
+    s = drive(payFromCards(s), atRunnerAction);
     expect(s.cards["fo-1"]!.hostedCredits).toBe(7);
     expect(s.cards["ika-1"]!.hostId).toBe("ichi-1");
     s = toCorpTurn(s);

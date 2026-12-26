@@ -10,7 +10,8 @@ import {
   costCardNeed,
   type CostCardNeed,
 } from "../state/keywordsAndCredits/costs.js";
-import { log } from "../state/setupAndEnd/createGame.js";
+import { cloneState, log } from "../state/setupAndEnd/createGame.js";
+import type { CreditQuestion } from "../state/keywordsAndCredits/creditChoice.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
 import { agendaPointsFor } from "../state/turnAndActions/scoring.js";
 import { runnerAbilityCarrierIds } from "../state/setupAndEnd/additionalIdentities.js";
@@ -420,6 +421,65 @@ export function openCostXChoice(
     xValues: [...xValues],
   };
   offer(state);
+}
+
+/**
+ * Ask the payer how many credits come from one source (CR 1.10.3c). `state`
+ * is a copy of the game before `action`, which waits with the answers so far.
+ */
+export function openCreditChoice(
+  state: GameState,
+  action: Action,
+  picks: readonly number[],
+  question: CreditQuestion,
+): void {
+  const { payer, amount, from, sourceId, min, max } = question;
+  const what = question.what();
+  const choice = state.pendingChoice;
+  const cost = state.pendingCost;
+  state.pendingCost = {
+    action,
+    payer,
+    candidates: [],
+    count: 1,
+    picked: [],
+    what,
+    hidden: false,
+    sourceId,
+    credits: { picks: [...picks], choice, cost },
+  };
+  state.pendingChoice = null;
+  openPendingChoose(state, {
+    sourceId,
+    chooser: payer,
+    options: Array.from({ length: max - min + 1 }, (_, i) => ({
+      id: `credit-source:${min + i}`,
+      label: `${min + i} from ${from}`,
+      effect: NO_EFFECT,
+    })),
+    prompt: `Paying ${amount}[credit] for ${what}: choose how many come from ${from}.`,
+  });
+}
+
+/**
+ * The action that waits for a choice of credits, with the answer added, and
+ * the game as it was before that action; null when `optionId` is no answer.
+ */
+export function takeCreditPick(
+  state: GameState,
+  optionId: string,
+): { before: GameState; action: Action; picks: number[] } | null {
+  const pending = state.pendingCost!;
+  const { picks, choice, cost } = pending.credits!;
+  if (!state.pendingChoice!.options.some((o) => o.id === optionId)) return null;
+  const before = cloneState(state);
+  before.pendingChoice = structuredClone(choice);
+  before.pendingCost = structuredClone(cost);
+  return {
+    before,
+    action: pending.action,
+    picks: [...picks, Number(optionId.slice("credit-source:".length))],
+  };
 }
 
 /**

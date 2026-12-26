@@ -202,7 +202,7 @@ describe("Snitch", () => {
     s = drive(s, (x) => x.pendingChoice?.sourceId === "sn-1");
     expect(approached(s)).toBe("inner");
     expect(labels(s).join(" ")).not.toMatch(/Ice Wall/);
-    coversKind("mark_ability_used_this_run");
+    coversKind("mark_ability_used");
     const before = snapshot(s);
     s = pick(s, "snitch-expose");
     expectStateDelta(before, s, {

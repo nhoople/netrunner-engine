@@ -2,6 +2,11 @@
  * Breaking ice subroutines, including bioroid break and the Tyrs Hand interrupt.
  */
 import {
+  canSpendCredits,
+  spendCredits,
+} from "../state/keywordsAndCredits/spendCredits.js";
+import { subtractRunnerCreditPool } from "../state/keywordsAndCredits/runnerCredits.js";
+import {
   listCardInRun,
   pairCardsInRun,
   withCardNamed,
@@ -39,11 +44,6 @@ import {
   subroutineBreakBlock,
   subroutineBrokenByRunner,
 } from "../state/turnAndActions/break.js";
-import {
-  runnerAvailableCreditsForBreaker,
-  spendRunnerCredits,
-  subtractRunnerCreditPool,
-} from "../state/keywordsAndCredits/runnerCredits.js";
 import { noteHardwareUsedDuringRun } from "./paidAbility.js";
 import type { ApplyResult } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
@@ -131,12 +131,13 @@ export function breakSubroutine(
     cost = 0;
   } else {
     cost = breakActionCost(state, breakerId);
-    if (runnerAvailableCreditsForBreaker(state) < cost) {
+    const use = { for: "use", cardId: breakerId } as const;
+    if (!canSpendCredits(state, "runner", cost, use)) {
       return fail("Insufficient credits to break.", [CR.encounterBreakPaw]);
     }
     state.turn.counterSpendSourceIds = [];
     withCostCheckpoint(state, "break_subroutine", () => {
-      spendRunnerCredits(state, cost);
+      spendCredits(state, "runner", cost, use);
     });
     const counterSources = state.turn.counterSpendSourceIds ?? [];
     state.turn.counterSpendSourceIds = undefined;

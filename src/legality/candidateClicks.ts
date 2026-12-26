@@ -1,3 +1,4 @@
+import { canSpendCredits } from "../state/keywordsAndCredits/spendCredits.js";
 import {
   corpHostRefusal,
   corpInstallDestinationRefusal,
@@ -737,6 +738,7 @@ function addClickActions(
               continue;
             }
             const cost = abilityCost(ab, state, card);
+            // Stryker disable next-line StringLiteral: equivalent: only a credit cost reads the side by name, and no ability that starts a run has one
             if (!canPayCost(state, "runner", cost, card)) continue;
             for (const sid of serversMatchingSpec(state, ab.startsRun)) {
               if (!isServerAllowedForSpec(state, ab.startsRun, sid)) continue;
@@ -781,11 +783,10 @@ function addClickActions(
           }
         }
         if (
-          step.allows?.includes("basic_remove_tag") &&
-          !isForbidden(state, "basic_remove_tag") &&
           state.runner.tags > 0 &&
-          runnerCreditsFor(state, "basic_remove_tag") >=
-            basicRemoveTagCreditCost(state)
+          canSpendCredits(state, "runner", basicRemoveTagCreditCost(state), {
+            for: "remove_tag",
+          })
         ) {
           actions.push({ type: "basic_remove_tag" });
         }

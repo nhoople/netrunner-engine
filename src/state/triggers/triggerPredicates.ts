@@ -9,6 +9,7 @@ import type { CheckpointDiff } from "./checkpointSnapshot.js";
 import type { GameState } from "../types/game.js";
 import type { ServerId } from "../types/servers.js";
 import type { Side } from "../types/shared.js";
+import type { CreditSpendMark } from "../types/turn.js";
 import type { ValRunnerTriggerFamily } from "../../effects/triggers/firstTimeEachTurnTriggers.js";
 
 export type { ValRunnerTriggerFamily };
@@ -417,8 +418,8 @@ export type TriggerPredicate =
       kind: "encounter_ability";
     }
   | {
-      /** Outside-pool spend conditionals since previous checkpoint. */
-      kind: "outside_pool_spend";
+      /** Abilities that trigger on spending credits, since previous checkpoint. */
+      kind: "credit_spend";
     }
   | {
       /** Corp identity before-first-turn since previous checkpoint. */
@@ -797,13 +798,8 @@ export type TriggerPredicateMatch =
       }>;
     }
   | {
-      kind: "outside_pool_spend";
-      marks: Array<{
-        cardId: string;
-        abilityKey: string;
-        effectKey: string;
-        logLine: string;
-      }>;
+      kind: "credit_spend";
+      marks: CreditSpendMark[];
     }
   | {
       kind: "before_first_turn";
@@ -1402,11 +1398,13 @@ export function evaluateTriggerPredicate(
         marks: [...(state.turn.encounterAbilityPending ?? [])],
       };
     }
-    case "outside_pool_spend": {
+    case "credit_spend": {
       void diff;
       return {
-        kind: "outside_pool_spend",
-        marks: [...(state.turn.outsidePoolSpendPending ?? [])],
+        kind: "credit_spend",
+        // A game saved before this list existed has none.
+        // Stryker disable next-line ArrayDeclaration: equivalent: a mark that names no card is passed over
+        marks: [...(state.turn.creditSpendPending ?? [])],
       };
     }
     case "before_first_turn": {
@@ -1831,8 +1829,8 @@ export const PREDICATE_ENCOUNTER_ABILITY: TriggerPredicate = {
   kind: "encounter_ability",
 };
 
-export const PREDICATE_OUTSIDE_POOL_SPEND: TriggerPredicate = {
-  kind: "outside_pool_spend",
+export const PREDICATE_CREDIT_SPEND: TriggerPredicate = {
+  kind: "credit_spend",
 };
 
 export const PREDICATE_BEFORE_FIRST_TURN: TriggerPredicate = {

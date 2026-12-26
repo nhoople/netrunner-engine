@@ -1,8 +1,14 @@
 {
   "batch": "area-15",
   "title": "Area 15 (keywords and credits): positions whose test failed on the engine",
-  "reader": { "model": "claude-fable-5-2", "name": "Claude Fable 5.2" },
-  "sources": { "cr": "v26.03", "cards": "v1.148.10" },
+  "reader": {
+    "model": "claude-fable-5-2",
+    "name": "Claude Fable 5.2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.10"
+  },
   "scenarios": [
     "1.10.4c-napd-ghost-runner",
     "1.10.4c-napd-overclock",
@@ -105,18 +111,41 @@
     "5.7.1-better-citizen-decline",
     "5.6.2-esa-hypoxia",
     "5.6.2-mindscaping-accept",
-    "5.6.2-bigger-picture-accept"
+    "5.6.2-bigger-picture-accept",
+    "1.10.3c-corroder-pool-over-fund",
+    "10.6.2-corroder-fund-over-pool",
+    "1.10.3c-cyberfeeder-pool-chosen",
+    "1.10.5a-mumba-derez-rez",
+    "1.10.4b-omni-drive-not-hosted",
+    "1.10.4b-omni-drive-hosted",
+    "1.10.5a-smoke-corroder",
+    "1.10.4b-smoke-smc",
+    "1.10.4b-code-siphon-sahasrara",
+    "1.16.3-miss-bones-fall-guy",
+    "1.10.4c-overclock-earth-station"
   ],
   "cases": [
     {
       "id": "1.10.4c-napd-ghost-runner",
       "example": "1.10.4c-napd-ghost-runner",
       "confidence": "derived",
-      "rules": ["1.10.3c", "1.10.4c", "1.16.10b", "1.17.3d", "7.1.6a"],
-      "cards": ["NAPD Contract", "Ghost Runner"],
+      "rules": [
+        "1.10.3c",
+        "1.10.4c",
+        "1.16.10b",
+        "1.17.3d",
+        "7.1.6a"
+      ],
+      "cards": [
+        "NAPD Contract",
+        "Ghost Runner"
+      ],
       "position": "Runner's turn. NAPD Contract is the only card in a remote server's root. The Runner has 1 credit in the credit pool and an installed Ghost Runner with 3 credits on it. No bad publicity.",
       "steps": [
-        { "label": "access", "do": "The Runner runs the remote server and accesses NAPD Contract." },
+        {
+          "label": "access",
+          "do": "The Runner runs the remote server and accesses NAPD Contract."
+        },
         {
           "label": "steal",
           "do": "The Runner pays NAPD Contract's additional cost of 4 credits (1 from the pool, 3 from Ghost Runner) and steals it."
@@ -165,11 +194,23 @@
       "id": "1.10.4c-napd-overclock",
       "example": "1.10.4c-napd-overclock",
       "confidence": "derived",
-      "rules": ["1.10.3c", "1.10.4c", "1.16.10b", "7.1.6a", "8.6.5"],
-      "cards": ["NAPD Contract", "Overclock"],
+      "rules": [
+        "1.10.3c",
+        "1.10.4c",
+        "1.16.10b",
+        "7.1.6a",
+        "8.6.5"
+      ],
+      "cards": [
+        "NAPD Contract",
+        "Overclock"
+      ],
       "position": "Runner's turn. NAPD Contract is the only card in a remote server's root. The Runner has 0 credits in the credit pool. The run is the one Overclock made, and Overclock still has its 5 credits on it. No Ghost Runner, no bad publicity.",
       "steps": [
-        { "label": "access", "do": "During Overclock's run the Runner accesses NAPD Contract." },
+        {
+          "label": "access",
+          "do": "During Overclock's run the Runner accesses NAPD Contract."
+        },
         {
           "label": "steal",
           "do": "The Runner pays the additional cost of 4 credits from Overclock and steals NAPD Contract. Read right after the steal, before the run ends."
@@ -206,11 +247,22 @@
       "id": "10.6.2-bellona-fund",
       "example": "10.6.2-bellona-fund",
       "confidence": "derived",
-      "rules": ["10.6.2", "10.6.3a", "1.10.3c", "1.16.10b", "7.1.6a"],
-      "cards": ["Bellona"],
+      "rules": [
+        "10.6.2",
+        "10.6.3a",
+        "1.10.3c",
+        "1.16.10b",
+        "7.1.6a"
+      ],
+      "cards": [
+        "Bellona"
+      ],
       "position": "Runner's turn, run in progress on a remote server whose root holds only Bellona. The Corp has 2 bad publicity, so the bad publicity fund holds 2 unspent credits. The Runner has 3 credits in the credit pool.",
       "steps": [
-        { "label": "access", "do": "The Runner accesses Bellona." },
+        {
+          "label": "access",
+          "do": "The Runner accesses Bellona."
+        },
         {
           "label": "steal",
           "do": "The Runner pays Bellona's additional cost of 5 credits (3 from the pool, 2 from the fund) and steals it."
@@ -247,11 +299,20 @@
       "id": "10.6.2-trash-cost-fund",
       "example": "10.6.2-trash-cost-fund",
       "confidence": "derived",
-      "rules": ["10.6.2", "1.10.3c", "7.1.5"],
-      "cards": ["PAD Campaign"],
+      "rules": [
+        "10.6.2",
+        "1.10.3c",
+        "7.1.5"
+      ],
+      "cards": [
+        "PAD Campaign"
+      ],
       "position": "Runner's turn, run in progress on a remote server whose root holds only PAD Campaign (trash cost 4). The Corp has 2 bad publicity, so the fund holds 2 unspent credits. The Runner has 2 credits in the credit pool.",
       "steps": [
-        { "label": "access", "do": "The Runner accesses PAD Campaign." },
+        {
+          "label": "access",
+          "do": "The Runner accesses PAD Campaign."
+        },
         {
           "label": "trash",
           "do": "The Runner pays PAD Campaign's trash cost of 4 (2 from the pool, 2 from the fund)."
@@ -282,13 +343,33 @@
       "id": "1.16.2c-vamp-x-ghost-runner#a",
       "example": "1.16.2c-vamp-x-ghost-runner",
       "confidence": "derived",
-      "rules": ["1.16.2c", "1.16.1", "1.16.1d", "1.16.11a", "1.10.3c", "1.10.4c", "6.9.5"],
-      "cards": ["Vamp", "Ghost Runner"],
+      "rules": [
+        "1.16.2c",
+        "1.16.1",
+        "1.16.1d",
+        "1.16.11a",
+        "1.10.3c",
+        "1.10.4c",
+        "6.9.5"
+      ],
+      "cards": [
+        "Vamp",
+        "Ghost Runner"
+      ],
       "position": "Runner's turn. The Runner plays Vamp and the run on HQ is successful. The Runner has 0 credits in the credit pool and an installed Ghost Runner with 3 credits. The Corp has 10 credits and no bad publicity. Vamp's offer to spend X credits is open.",
       "steps": [
-        { "label": "x-0", "do": "Probe: the Runner chooses X = 0." },
-        { "label": "x-3", "do": "Probe from the same position: the Runner chooses X = 3." },
-        { "label": "x-4", "do": "Probe from the same position: the Runner chooses X = 4." }
+        {
+          "label": "x-0",
+          "do": "Probe: the Runner chooses X = 0."
+        },
+        {
+          "label": "x-3",
+          "do": "Probe from the same position: the Runner chooses X = 3."
+        },
+        {
+          "label": "x-4",
+          "do": "Probe from the same position: the Runner chooses X = 4."
+        }
       ],
       "expect": [
         {
@@ -315,13 +396,33 @@
       "id": "1.16.2c-vamp-x-ghost-runner#b",
       "example": "1.16.2c-vamp-x-ghost-runner",
       "confidence": "derived",
-      "rules": ["1.16.2c", "1.16.1", "1.16.1d", "1.16.11a", "1.10.3c", "1.10.4c", "6.9.5"],
-      "cards": ["Vamp", "Ghost Runner"],
+      "rules": [
+        "1.16.2c",
+        "1.16.1",
+        "1.16.1d",
+        "1.16.11a",
+        "1.10.3c",
+        "1.10.4c",
+        "6.9.5"
+      ],
+      "cards": [
+        "Vamp",
+        "Ghost Runner"
+      ],
       "position": "As #a, but the Runner has 2 credits in the credit pool (after playing Vamp). Ghost Runner has 3 credits, the Corp has 10 credits. Vamp's offer to spend X credits is open.",
       "steps": [
-        { "label": "x-0", "do": "Probe: the Runner chooses X = 0." },
-        { "label": "x-5", "do": "Probe from the same position: the Runner chooses X = 5." },
-        { "label": "x-6", "do": "Probe from the same position: the Runner chooses X = 6." }
+        {
+          "label": "x-0",
+          "do": "Probe: the Runner chooses X = 0."
+        },
+        {
+          "label": "x-5",
+          "do": "Probe from the same position: the Runner chooses X = 5."
+        },
+        {
+          "label": "x-6",
+          "do": "Probe from the same position: the Runner chooses X = 6."
+        }
       ],
       "expect": [
         {
@@ -348,12 +449,30 @@
       "id": "1.2.2-rsvp-overclock-break",
       "example": "1.2.2-rsvp-overclock-break",
       "confidence": "derived",
-      "rules": ["1.2.2", "1.10.4", "1.10.4c", "10.14.3", "1.16.1"],
-      "cards": ["RSVP", "Overclock", "Ghost Runner", "Corroder", "Ice Wall"],
+      "rules": [
+        "1.2.2",
+        "1.10.4",
+        "1.10.4c",
+        "10.14.3",
+        "1.16.1"
+      ],
+      "cards": [
+        "RSVP",
+        "Overclock",
+        "Ghost Runner",
+        "Corroder",
+        "Ice Wall"
+      ],
       "position": "Runner's turn, Overclock's run, 5 credits still on Overclock. The Runner has 0 credits in the credit pool, an installed Ghost Runner with 3 credits, and Corroder installed. Earlier in this run RSVP's subroutine resolved. The Runner is now encountering a rezzed Ice Wall (strength 1).",
       "steps": [
-        { "label": "break", "do": "Probe: the Runner uses Corroder's \"1 credit: Break 1 barrier subroutine.\"" },
-        { "label": "pump", "do": "Probe from the same position: the Runner uses Corroder's \"1 credit: +1 strength.\"" }
+        {
+          "label": "break",
+          "do": "Probe: the Runner uses Corroder's \"1 credit: Break 1 barrier subroutine.\""
+        },
+        {
+          "label": "pump",
+          "do": "Probe from the same position: the Runner uses Corroder's \"1 credit: +1 strength.\""
+        }
       ],
       "expect": [
         {
@@ -374,12 +493,30 @@
       "id": "10.14.4-caprice-bid-shown",
       "example": "10.14.4-caprice-bid-shown",
       "confidence": "derived",
-      "rules": ["10.14.2", "10.14.3", "10.14.4", "10.14.6b", "10.14.6c", "1.10.3c", "1.10.4c", "10.2.3a"],
-      "cards": ["Caprice Nisei", "Ghost Runner"],
+      "rules": [
+        "10.14.2",
+        "10.14.3",
+        "10.14.4",
+        "10.14.6b",
+        "10.14.6c",
+        "1.10.3c",
+        "1.10.4c",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Caprice Nisei",
+        "Ghost Runner"
+      ],
       "position": "Runner's turn, run in progress on a server with a rezzed Caprice Nisei in its root. The Runner has passed all the ice, so Caprice Nisei's ability resolves. The Runner has 0 credits in the credit pool and an installed Ghost Runner with 3 credits. No bad publicity. The Corp bids 1.",
       "steps": [
-        { "label": "bid-2", "do": "The Runner bids 2." },
-        { "label": "reveal", "do": "The bids are revealed and paid for, and Caprice Nisei's ability finishes." }
+        {
+          "label": "bid-2",
+          "do": "The Runner bids 2."
+        },
+        {
+          "label": "reveal",
+          "do": "The bids are revealed and paid for, and Caprice Nisei's ability finishes."
+        }
       ],
       "expect": [
         {
@@ -424,12 +561,26 @@
       "id": "1.10.3b-stimhack-whitespace",
       "example": "1.10.3b-stimhack-whitespace",
       "confidence": "inferred",
-      "rules": ["1.2.1", "1.10.3b", "1.10.2", "1.13.3"],
-      "cards": ["Stimhack", "Whitespace"],
+      "rules": [
+        "1.2.1",
+        "1.10.3b",
+        "1.10.2",
+        "1.13.3"
+      ],
+      "cards": [
+        "Stimhack",
+        "Whitespace"
+      ],
       "position": "Runner's turn, Stimhack's run, 9 credits on Stimhack. The Runner has 1 credit in the credit pool. The Runner encounters a rezzed Whitespace and breaks nothing.",
       "steps": [
-        { "label": "sub-1", "do": "Whitespace's first subroutine resolves: \"The Runner loses 3 credits.\"" },
-        { "label": "sub-2", "do": "Whitespace's second subroutine resolves: \"If the Runner has 6 credits or less, end the run.\"" }
+        {
+          "label": "sub-1",
+          "do": "Whitespace's first subroutine resolves: \"The Runner loses 3 credits.\""
+        },
+        {
+          "label": "sub-2",
+          "do": "Whitespace's second subroutine resolves: \"If the Runner has 6 credits or less, end the run.\""
+        }
       ],
       "expect": [
         {
@@ -450,8 +601,17 @@
       "id": "1.10.5b-cyberfeeder-turned-faceup",
       "example": "1.10.5b-cyberfeeder-turned-faceup",
       "confidence": "derived",
-      "rules": ["1.10.5a", "1.10.5b", "8.1.4a", "8.1.4e"],
-      "cards": ["Cyberfeeder", "Assimilator", "Apex: Invasive Predator"],
+      "rules": [
+        "1.10.5a",
+        "1.10.5b",
+        "8.1.4a",
+        "8.1.4e"
+      ],
+      "cards": [
+        "Cyberfeeder",
+        "Assimilator",
+        "Apex: Invasive Predator"
+      ],
       "position": "The Runner is Apex: Invasive Predator, with Assimilator installed and a Cyberfeeder that was installed facedown on an earlier turn. It is the middle of the Runner's turn, with at least 2 clicks left.",
       "steps": [
         {
@@ -478,8 +638,17 @@
       "id": "1.10.4b-cyberfeeder-break",
       "example": "1.10.4b-cyberfeeder-break",
       "confidence": "derived",
-      "rules": ["1.10.3c", "1.10.4b", "9.1.6c", "3.9.5g"],
-      "cards": ["Cyberfeeder", "Corroder", "Ice Wall"],
+      "rules": [
+        "1.10.3c",
+        "1.10.4b",
+        "9.1.6c",
+        "3.9.5g"
+      ],
+      "cards": [
+        "Cyberfeeder",
+        "Corroder",
+        "Ice Wall"
+      ],
       "position": "Runner's turn, run in progress. The Runner has 0 credits in the credit pool, Cyberfeeder installed with 1 credit on it, and Corroder (strength 2) installed. No bad publicity. The Runner is encountering a rezzed Ice Wall (strength 1).",
       "steps": [
         {
@@ -512,11 +681,24 @@
       "id": "1.10.5c-net-celebrity",
       "example": "1.10.5c-net-celebrity",
       "confidence": "derived",
-      "rules": ["1.10.5a", "1.10.5b", "1.10.5c", "1.10.5d", "5.7.1c", "8.6.6c", "8.6.7c"],
-      "cards": ["Net Celebrity"],
+      "rules": [
+        "1.10.5a",
+        "1.10.5b",
+        "1.10.5c",
+        "1.10.5d",
+        "5.7.1c",
+        "8.6.6c",
+        "8.6.7c"
+      ],
+      "cards": [
+        "Net Celebrity"
+      ],
       "position": "Runner's turn. The Runner has Net Celebrity in the grip and at least 1 credit to play it. No other current is active.",
       "steps": [
-        { "label": "play", "do": "The Runner plays Net Celebrity. Read right after." },
+        {
+          "label": "play",
+          "do": "The Runner plays Net Celebrity. Read right after."
+        },
         {
           "label": "spend",
           "do": "Later this turn the Runner makes a run and spends Net Celebrity's credit during it."
@@ -551,8 +733,14 @@
       "id": "10.6.2-popup-window-fund",
       "example": "10.6.2-popup-window-fund",
       "confidence": "derived",
-      "rules": ["10.6.2", "1.16.11b", "1.10.3c"],
-      "cards": ["Pop-up Window"],
+      "rules": [
+        "10.6.2",
+        "1.16.11b",
+        "1.10.3c"
+      ],
+      "cards": [
+        "Pop-up Window"
+      ],
       "position": "Runner's turn, run in progress. The Corp has 1 bad publicity, so the fund holds 1 unspent credit. The Runner has 0 credits in the credit pool. The Runner encounters a rezzed Pop-up Window and does not break its subroutine.",
       "steps": [
         {
@@ -591,8 +779,14 @@
       "id": "10.6.2-tollbooth-fund",
       "example": "10.6.2-tollbooth-fund",
       "confidence": "derived",
-      "rules": ["10.6.2", "1.10.3c", "1.2.3"],
-      "cards": ["Tollbooth"],
+      "rules": [
+        "10.6.2",
+        "1.10.3c",
+        "1.2.3"
+      ],
+      "cards": [
+        "Tollbooth"
+      ],
       "position": "Runner's turn, run in progress. The Corp has 3 bad publicity, so the fund holds 3 unspent credits. The Runner has 0 credits in the credit pool. The Runner encounters a rezzed Tollbooth.",
       "steps": [
         {
@@ -635,11 +829,22 @@
       "id": "10.6.2-manegarm-fund",
       "example": "10.6.2-manegarm-fund",
       "confidence": "derived",
-      "rules": ["10.6.2", "1.16.1", "1.16.11b", "1.10.3c", "6.9.4g"],
-      "cards": ["Manegarm Skunkworks"],
+      "rules": [
+        "10.6.2",
+        "1.16.1",
+        "1.16.11b",
+        "1.10.3c",
+        "6.9.4g"
+      ],
+      "cards": [
+        "Manegarm Skunkworks"
+      ],
       "position": "Runner's turn, run in progress on a server with a rezzed Manegarm Skunkworks in its root. The Runner has 0 clicks left, 3 credits in the credit pool, and the fund holds 2 unspent credits (the Corp has 2 bad publicity). The Runner approaches the server and Manegarm Skunkworks's ability resolves.",
       "steps": [
-        { "label": "spend-clicks", "do": "Probe: the Runner chooses to spend click, click." },
+        {
+          "label": "spend-clicks",
+          "do": "Probe: the Runner chooses to spend click, click."
+        },
         {
           "label": "decline",
           "do": "Probe from the same position: the Runner pays neither cost, and the run ends."
@@ -686,10 +891,22 @@
       "id": "1.2.2-rsvp-access#a",
       "example": "1.2.2-rsvp-access",
       "confidence": "derived",
-      "rules": ["1.2.2", "1.16.1", "7.1.5"],
-      "cards": ["RSVP", "PAD Campaign"],
+      "rules": [
+        "1.2.2",
+        "1.16.1",
+        "7.1.5"
+      ],
+      "cards": [
+        "RSVP",
+        "PAD Campaign"
+      ],
       "position": "Runner's turn, run in progress. RSVP's subroutine resolved earlier in this run. The Runner has 10 credits in the credit pool. The Runner accesses PAD Campaign (trash cost 4).",
-      "steps": [{ "label": "trash", "do": "Probe: the Runner pays PAD Campaign's trash cost of 4." }],
+      "steps": [
+        {
+          "label": "trash",
+          "do": "Probe: the Runner pays PAD Campaign's trash cost of 4."
+        }
+      ],
       "expect": [
         {
           "at": "trash",
@@ -709,11 +926,23 @@
       "id": "1.2.2-rsvp-access#b",
       "example": "1.2.2-rsvp-access",
       "confidence": "derived",
-      "rules": ["1.2.2", "1.16.1", "1.16.10b", "1.17.3d", "7.1.6a"],
-      "cards": ["RSVP", "NAPD Contract"],
+      "rules": [
+        "1.2.2",
+        "1.16.1",
+        "1.16.10b",
+        "1.17.3d",
+        "7.1.6a"
+      ],
+      "cards": [
+        "RSVP",
+        "NAPD Contract"
+      ],
       "position": "Runner's turn, run in progress. RSVP's subroutine resolved earlier in this run. The Runner has 10 credits in the credit pool. The Runner accesses NAPD Contract.",
       "steps": [
-        { "label": "steal", "do": "Probe: the Runner pays NAPD Contract's additional cost of 4 and steals it." }
+        {
+          "label": "steal",
+          "do": "Probe: the Runner pays NAPD Contract's additional cost of 4 and steals it."
+        }
       ],
       "expect": [
         {
@@ -740,11 +969,21 @@
       "id": "1.10.3b-rsvp-whitespace",
       "example": "1.10.3b-rsvp-whitespace",
       "confidence": "derived",
-      "rules": ["1.10.3", "1.10.3b", "1.10.3c"],
-      "cards": ["RSVP", "Whitespace"],
+      "rules": [
+        "1.10.3",
+        "1.10.3b",
+        "1.10.3c"
+      ],
+      "cards": [
+        "RSVP",
+        "Whitespace"
+      ],
       "position": "Runner's turn, run in progress. RSVP's subroutine resolved earlier in this run. The Runner has 5 credits in the credit pool. The Runner then encounters a rezzed Whitespace and breaks nothing.",
       "steps": [
-        { "label": "sub-1", "do": "Whitespace's first subroutine resolves: \"The Runner loses 3 credits.\"" }
+        {
+          "label": "sub-1",
+          "do": "Whitespace's first subroutine resolves: \"The Runner loses 3 credits.\""
+        }
       ],
       "expect": [
         {
@@ -759,8 +998,16 @@
       "id": "1.10.4c-aircheck#a",
       "example": "1.10.4c-aircheck",
       "confidence": "derived",
-      "rules": ["1.10.3c", "1.10.4c", "1.16.11b", "8.6.5"],
-      "cards": ["Aircheck", "Pop-up Window"],
+      "rules": [
+        "1.10.3c",
+        "1.10.4c",
+        "1.16.11b",
+        "8.6.5"
+      ],
+      "cards": [
+        "Aircheck",
+        "Pop-up Window"
+      ],
       "position": "Runner's turn, the run Aircheck made on HQ or R&D, 4 credits on Aircheck. The Runner has 5 credits in the credit pool. No bad publicity. The Runner encounters a rezzed Pop-up Window and does not break its subroutine.",
       "steps": [
         {
@@ -799,10 +1046,25 @@
       "id": "1.10.4c-aircheck#b",
       "example": "1.10.4c-aircheck",
       "confidence": "derived",
-      "rules": ["1.2.2", "1.10.4c", "1.16.1", "7.1.5", "8.6.5"],
-      "cards": ["Aircheck", "Corroder", "PAD Campaign"],
+      "rules": [
+        "1.2.2",
+        "1.10.4c",
+        "1.16.1",
+        "7.1.5",
+        "8.6.5"
+      ],
+      "cards": [
+        "Aircheck",
+        "Corroder",
+        "PAD Campaign"
+      ],
       "position": "Runner's turn, a run by Aircheck. Aircheck started with 4 credits; the Runner spent 1 of them on Corroder earlier in the run, so 3 are left on it. The Runner has 5 credits in the credit pool. No bad publicity. The Runner accesses PAD Campaign (trash cost 4) while Aircheck is still active.",
-      "steps": [{ "label": "trash", "do": "Probe: the Runner pays PAD Campaign's trash cost of 4." }],
+      "steps": [
+        {
+          "label": "trash",
+          "do": "Probe: the Runner pays PAD Campaign's trash cost of 4."
+        }
+      ],
       "expect": [
         {
           "at": "trash",
@@ -828,13 +1090,29 @@
       "id": "10.14.3-caprice-fund",
       "example": "10.14.3-caprice-fund",
       "confidence": "derived",
-      "rules": ["10.14.3", "10.14.6b", "10.6.2", "1.10.3c"],
-      "cards": ["Caprice Nisei"],
+      "rules": [
+        "10.14.3",
+        "10.14.6b",
+        "10.6.2",
+        "1.10.3c"
+      ],
+      "cards": [
+        "Caprice Nisei"
+      ],
       "position": "Runner's turn, run in progress on a server with a rezzed Caprice Nisei in its root. The Corp has 2 bad publicity, so the fund holds 2 unspent credits. The Runner has 0 credits in the credit pool. The Runner has passed all the ice and Caprice Nisei's ability asks for bids.",
       "steps": [
-        { "label": "bid-0", "do": "Probe: the Runner bids 0." },
-        { "label": "bid-1", "do": "Probe from the same position: the Runner bids 1." },
-        { "label": "bid-2", "do": "Probe from the same position: the Runner bids 2." }
+        {
+          "label": "bid-0",
+          "do": "Probe: the Runner bids 0."
+        },
+        {
+          "label": "bid-1",
+          "do": "Probe from the same position: the Runner bids 1."
+        },
+        {
+          "label": "bid-2",
+          "do": "Probe from the same position: the Runner bids 2."
+        }
       ],
       "expect": [
         {
@@ -861,8 +1139,15 @@
       "id": "1.16.10b-gamenet-bellona",
       "example": "1.16.10b-gamenet-bellona",
       "confidence": "derived",
-      "rules": ["1.16.10b", "1.10.3c", "7.1.6a"],
-      "cards": ["GameNET: Where Dreams are Real", "Bellona"],
+      "rules": [
+        "1.16.10b",
+        "1.10.3c",
+        "7.1.6a"
+      ],
+      "cards": [
+        "GameNET: Where Dreams are Real",
+        "Bellona"
+      ],
       "position": "The Corp's identity is GameNET: Where Dreams are Real. Runner's turn, run in progress. The Runner has 6 credits in the credit pool. No bad publicity. The Runner accesses Bellona.",
       "steps": [
         {
@@ -889,8 +1174,16 @@
       "id": "10.14.4b-gamenet-psi",
       "example": "10.14.4b-gamenet-psi",
       "confidence": "derived",
-      "rules": ["10.14.4", "10.14.4b", "10.14.5", "10.14.6c"],
-      "cards": ["GameNET: Where Dreams are Real", "Caprice Nisei"],
+      "rules": [
+        "10.14.4",
+        "10.14.4b",
+        "10.14.5",
+        "10.14.6c"
+      ],
+      "cards": [
+        "GameNET: Where Dreams are Real",
+        "Caprice Nisei"
+      ],
       "position": "The Corp's identity is GameNET: Where Dreams are Real. Runner's turn, run in progress on a server with a rezzed Caprice Nisei in its root. The Runner has 6 credits in the credit pool. No bad publicity. The Runner has passed all the ice and Caprice Nisei's ability resolves. The Corp's own bid is not fixed by this case.",
       "steps": [
         {
@@ -917,8 +1210,16 @@
       "id": "10.6.2-smc-fund",
       "example": "10.6.2-smc-fund",
       "confidence": "derived",
-      "rules": ["10.6.2", "1.10.3c", "1.16.4b", "1.16.6a"],
-      "cards": ["Self-modifying Code", "Gordian Blade"],
+      "rules": [
+        "10.6.2",
+        "1.10.3c",
+        "1.16.4b",
+        "1.16.6a"
+      ],
+      "cards": [
+        "Self-modifying Code",
+        "Gordian Blade"
+      ],
       "position": "Runner's turn, run in progress. The Corp has 2 bad publicity, so the fund holds 2 unspent credits. The Runner has 4 credits in the credit pool, Self-modifying Code installed, and Gordian Blade (install cost 4) in the stack.",
       "steps": [
         {
@@ -967,12 +1268,26 @@
       "id": "1.10.4b-silencer-corroder",
       "example": "1.10.4b-silencer-corroder",
       "confidence": "derived",
-      "rules": ["1.10.4", "1.10.4b", "1.16.1"],
-      "cards": ["Silencer", "Corroder", "Ice Wall"],
+      "rules": [
+        "1.10.4",
+        "1.10.4b",
+        "1.16.1"
+      ],
+      "cards": [
+        "Silencer",
+        "Corroder",
+        "Ice Wall"
+      ],
       "position": "Runner's turn, run in progress. The Runner has 0 credits in the credit pool, Silencer installed with 1 credit on it, and Corroder installed. No bad publicity. The Runner is encountering a rezzed Ice Wall.",
       "steps": [
-        { "label": "break", "do": "Probe: the Runner uses Corroder's \"1 credit: Break 1 barrier subroutine.\"" },
-        { "label": "pump", "do": "Probe from the same position: the Runner uses Corroder's \"1 credit: +1 strength.\"" }
+        {
+          "label": "break",
+          "do": "Probe: the Runner uses Corroder's \"1 credit: Break 1 barrier subroutine.\""
+        },
+        {
+          "label": "pump",
+          "do": "Probe from the same position: the Runner uses Corroder's \"1 credit: +1 strength.\""
+        }
       ],
       "expect": [
         {
@@ -993,8 +1308,17 @@
       "id": "1.10.4b-silencer-mimic",
       "example": "1.10.4b-silencer-mimic",
       "confidence": "derived",
-      "rules": ["1.10.3c", "1.10.4b", "9.1.6c", "3.9.5g"],
-      "cards": ["Silencer", "Mimic", "Architect"],
+      "rules": [
+        "1.10.3c",
+        "1.10.4b",
+        "9.1.6c",
+        "3.9.5g"
+      ],
+      "cards": [
+        "Silencer",
+        "Mimic",
+        "Architect"
+      ],
       "position": "Runner's turn, run in progress. The Runner has 0 credits in the credit pool, Silencer installed with 1 credit on it, and Mimic (strength 3) installed. No bad publicity. The Runner is encountering a rezzed Architect (strength 3).",
       "steps": [
         {
@@ -1027,12 +1351,26 @@
       "id": "1.10.4b-lockpick#a",
       "example": "1.10.4b-lockpick",
       "confidence": "derived",
-      "rules": ["1.10.4", "1.10.4b", "1.16.1"],
-      "cards": ["Lockpick", "Corroder", "Ice Wall"],
+      "rules": [
+        "1.10.4",
+        "1.10.4b",
+        "1.16.1"
+      ],
+      "cards": [
+        "Lockpick",
+        "Corroder",
+        "Ice Wall"
+      ],
       "position": "Runner's turn, run in progress. The Runner has 0 credits in the credit pool, Lockpick installed with 1 credit on it, and Corroder installed. No bad publicity. The Runner is encountering a rezzed Ice Wall.",
       "steps": [
-        { "label": "break", "do": "Probe: the Runner uses Corroder's \"1 credit: Break 1 barrier subroutine.\"" },
-        { "label": "pump", "do": "Probe from the same position: the Runner uses Corroder's \"1 credit: +1 strength.\"" }
+        {
+          "label": "break",
+          "do": "Probe: the Runner uses Corroder's \"1 credit: Break 1 barrier subroutine.\""
+        },
+        {
+          "label": "pump",
+          "do": "Probe from the same position: the Runner uses Corroder's \"1 credit: +1 strength.\""
+        }
       ],
       "expect": [
         {
@@ -1053,8 +1391,16 @@
       "id": "1.10.4b-lockpick#b",
       "example": "1.10.4b-lockpick",
       "confidence": "derived",
-      "rules": ["1.10.3c", "1.10.4b", "3.9.5g"],
-      "cards": ["Lockpick", "Gordian Blade", "Enigma"],
+      "rules": [
+        "1.10.3c",
+        "1.10.4b",
+        "3.9.5g"
+      ],
+      "cards": [
+        "Lockpick",
+        "Gordian Blade",
+        "Enigma"
+      ],
       "position": "Runner's turn, run in progress. The Runner has 0 credits in the credit pool, Lockpick installed with 1 credit on it, and Gordian Blade (strength 2) installed. No bad publicity. The Runner is encountering a rezzed Enigma (strength 2).",
       "steps": [
         {
@@ -1087,8 +1433,16 @@
       "id": "1.10.4b-dyson#a",
       "example": "1.10.4b-dyson",
       "confidence": "derived",
-      "rules": ["1.10.4", "1.10.4b", "1.16.1"],
-      "cards": ["Dyson Fractal Generator", "Gordian Blade", "Enigma"],
+      "rules": [
+        "1.10.4",
+        "1.10.4b",
+        "1.16.1"
+      ],
+      "cards": [
+        "Dyson Fractal Generator",
+        "Gordian Blade",
+        "Enigma"
+      ],
       "position": "Runner's turn, run in progress. The Runner has 0 credits in the credit pool, Dyson Fractal Generator installed with 1 credit on it, and Gordian Blade installed. No bad publicity. The Runner is encountering a rezzed Enigma.",
       "steps": [
         {
@@ -1119,8 +1473,16 @@
       "id": "1.10.4b-dyson#b",
       "example": "1.10.4b-dyson",
       "confidence": "derived",
-      "rules": ["1.10.3c", "1.10.4b", "3.9.5g"],
-      "cards": ["Dyson Fractal Generator", "Corroder", "Ice Wall"],
+      "rules": [
+        "1.10.3c",
+        "1.10.4b",
+        "3.9.5g"
+      ],
+      "cards": [
+        "Dyson Fractal Generator",
+        "Corroder",
+        "Ice Wall"
+      ],
       "position": "Runner's turn, run in progress. The Runner has 0 credits in the credit pool, Dyson Fractal Generator installed with 1 credit on it, and Corroder (strength 2) installed. No bad publicity. The Runner is encountering a rezzed Ice Wall (strength 1).",
       "steps": [
         {
@@ -1155,8 +1517,19 @@
       "confidence": "derived",
       "run": false,
       "skip": "The engine leaves the Runner on -1 credits here, and tests/setup/invariants.ts refuses a new test that does so. The skipped Houdini test in tests/state/keywordsAndCredits/area-15-credits-pay-2.test.ts holds the fault; area 15 turns this case on when it fixes it.",
-      "rules": ["1.10.3c", "1.10.4b", "1.10.4c", "1.16.1c", "3.9.5c"],
-      "cards": ["Houdini", "Cloak", "Overclock", "Enigma"],
+      "rules": [
+        "1.10.3c",
+        "1.10.4b",
+        "1.10.4c",
+        "1.16.1c",
+        "3.9.5c"
+      ],
+      "cards": [
+        "Houdini",
+        "Cloak",
+        "Overclock",
+        "Enigma"
+      ],
       "position": "Runner's turn, Overclock's run, 5 credits on Overclock. The Runner has 0 credits in the credit pool, Cloak installed with 1 credit on it, and Houdini (strength 2) installed. No bad publicity. The Runner is encountering a rezzed Enigma.",
       "steps": [
         {
@@ -1201,8 +1574,17 @@
       "id": "1.10.4b-flame-out",
       "example": "1.10.4b-flame-out",
       "confidence": "derived",
-      "rules": ["1.10.3c", "1.10.4b", "1.13.10", "3.9.5g"],
-      "cards": ["Flame-out", "Corroder", "Ice Wall"],
+      "rules": [
+        "1.10.3c",
+        "1.10.4b",
+        "1.13.10",
+        "3.9.5g"
+      ],
+      "cards": [
+        "Flame-out",
+        "Corroder",
+        "Ice Wall"
+      ],
       "position": "Runner's turn, run in progress. Flame-out is installed with 9 credits on it and hosts Corroder (strength 2). The Runner has 0 credits in the credit pool. No bad publicity. The Runner is encountering a rezzed Ice Wall (strength 1).",
       "steps": [
         {
@@ -1235,8 +1617,15 @@
       "id": "1.10.4b-cloak-smc#a",
       "example": "1.10.4b-cloak-smc",
       "confidence": "derived",
-      "rules": ["1.10.4", "1.10.4b", "1.16.1"],
-      "cards": ["Cloak", "Self-modifying Code"],
+      "rules": [
+        "1.10.4",
+        "1.10.4b",
+        "1.16.1"
+      ],
+      "cards": [
+        "Cloak",
+        "Self-modifying Code"
+      ],
       "position": "Runner's turn, no run. The Runner has 1 credit in the credit pool, Cloak installed with 1 credit on it, and Self-modifying Code installed.",
       "steps": [
         {
@@ -1263,8 +1652,15 @@
       "id": "1.10.4b-cloak-smc#b",
       "example": "1.10.4b-cloak-smc",
       "confidence": "derived",
-      "rules": ["1.10.3c", "1.10.4", "1.10.4b"],
-      "cards": ["Cloak", "Self-modifying Code"],
+      "rules": [
+        "1.10.3c",
+        "1.10.4",
+        "1.10.4b"
+      ],
+      "cards": [
+        "Cloak",
+        "Self-modifying Code"
+      ],
       "position": "Runner's turn, no run. The Runner has 2 credits in the credit pool, Cloak installed with 1 credit on it, and Self-modifying Code installed. The stack's contents are not fixed by this case.",
       "steps": [
         {
@@ -1297,10 +1693,23 @@
       "id": "1.10.4b-cloak-mu-safecracker",
       "example": "1.10.4b-cloak-mu-safecracker",
       "confidence": "derived",
-      "rules": ["1.10.4", "1.10.4b", "1.16.1", "1.16.11a"],
-      "cards": ["Mu Safecracker", "Cloak"],
+      "rules": [
+        "1.10.4",
+        "1.10.4b",
+        "1.16.1",
+        "1.16.11a"
+      ],
+      "cards": [
+        "Mu Safecracker",
+        "Cloak"
+      ],
       "position": "Runner's turn. The Runner has Mu Safecracker installed, Cloak installed with 1 credit on it, and 0 credits in the credit pool. No bad publicity. The Runner makes a successful run on HQ and Mu Safecracker offers \"you may pay 1 credit to access 1 additional card when you breach HQ\".",
-      "steps": [{ "label": "pay", "do": "Probe: the Runner pays the 1 credit for Mu Safecracker's offer." }],
+      "steps": [
+        {
+          "label": "pay",
+          "do": "Probe: the Runner pays the 1 credit for Mu Safecracker's offer."
+        }
+      ],
       "expect": [
         {
           "at": "pay",
@@ -1320,8 +1729,15 @@
       "id": "1.10.3b-ixodidae#a",
       "example": "1.10.3b-ixodidae",
       "confidence": "derived",
-      "rules": ["1.10.3", "1.10.3b", "1.10.3c"],
-      "cards": ["Ixodidae", "Snare!"],
+      "rules": [
+        "1.10.3",
+        "1.10.3b",
+        "1.10.3c"
+      ],
+      "cards": [
+        "Ixodidae",
+        "Snare!"
+      ],
       "position": "Runner's turn, run in progress on HQ. The Runner has Ixodidae installed, 4 credits in the credit pool and at least 3 cards in the grip (so the net damage does not end the game; the grip size is this reader's addition and does not bear on the credits). The Corp has at least 4 credits. The Runner accesses Snare! in HQ.",
       "steps": [
         {
@@ -1342,8 +1758,17 @@
       "id": "1.10.3b-ixodidae#b",
       "example": "1.10.3b-ixodidae",
       "confidence": "derived",
-      "rules": ["1.10.3a", "1.10.3b", "1.10.3c", "1.16.2c", "9.12.2c"],
-      "cards": ["Ixodidae", "Vamp"],
+      "rules": [
+        "1.10.3a",
+        "1.10.3b",
+        "1.10.3c",
+        "1.16.2c",
+        "9.12.2c"
+      ],
+      "cards": [
+        "Ixodidae",
+        "Vamp"
+      ],
       "position": "Runner's turn. The Runner has Ixodidae installed and 3 credits in the credit pool, no tags. The Corp has 5 credits. The Runner plays Vamp (play cost 0) and the run on HQ is successful.",
       "steps": [
         {
@@ -1376,13 +1801,31 @@
       "id": "1.16.2c-paperclip-x",
       "example": "1.16.2c-paperclip-x",
       "confidence": "derived",
-      "rules": ["1.16.2c", "1.16.1", "1.16.1d", "10.6.2", "1.10.3c"],
-      "cards": ["Paperclip", "Wall of Static"],
+      "rules": [
+        "1.16.2c",
+        "1.16.1",
+        "1.16.1d",
+        "10.6.2",
+        "1.10.3c"
+      ],
+      "cards": [
+        "Paperclip",
+        "Wall of Static"
+      ],
       "position": "Runner's turn, run in progress. The Corp has 2 bad publicity, so the fund holds 2 unspent credits. The Runner has 3 credits in the credit pool and Paperclip (strength 1) installed. The Runner is encountering a rezzed Wall of Static (strength 3).",
       "steps": [
-        { "label": "x-0", "do": "Probe: the Runner uses Paperclip's \"X credits: +X strength...\" ability with X = 0." },
-        { "label": "x-5", "do": "Probe from the same position: the Runner uses it with X = 5." },
-        { "label": "x-6", "do": "Probe from the same position: the Runner uses it with X = 6." }
+        {
+          "label": "x-0",
+          "do": "Probe: the Runner uses Paperclip's \"X credits: +X strength...\" ability with X = 0."
+        },
+        {
+          "label": "x-5",
+          "do": "Probe from the same position: the Runner uses it with X = 5."
+        },
+        {
+          "label": "x-6",
+          "do": "Probe from the same position: the Runner uses it with X = 6."
+        }
       ],
       "expect": [
         {
@@ -1409,8 +1852,14 @@
       "id": "10.5.4-remove-tag-valentina",
       "example": "10.5.4-remove-tag-valentina",
       "confidence": "derived",
-      "rules": ["10.5.4", "5.2.7g", "9.6.5a"],
-      "cards": ["Valentina Ferreira Carvalho"],
+      "rules": [
+        "10.5.4",
+        "5.2.7g",
+        "9.6.5a"
+      ],
+      "cards": [
+        "Valentina Ferreira Carvalho"
+      ],
       "position": "Runner's turn, 4 clicks, 3 credits, 1 tag. Valentina Ferreira Carvalho is installed. The brief calls her the Runner's identity, but the printed card is a resource (connection, install cost 2), so she is installed in the rig here; the Runner's identity has no relevant ability.",
       "steps": [
         {
@@ -1443,11 +1892,21 @@
       "id": "10.5.4-remove-tag-thunder-art",
       "example": "10.5.4-remove-tag-thunder-art",
       "confidence": "derived",
-      "rules": ["10.5.4", "9.6.9", "8.5.16"],
-      "cards": ["Thunder Art Gallery", "Daily Casts"],
+      "rules": [
+        "10.5.4",
+        "9.6.9",
+        "8.5.16"
+      ],
+      "cards": [
+        "Thunder Art Gallery",
+        "Daily Casts"
+      ],
       "position": "Runner's turn, 4 clicks, 4 credits, 1 tag, no tag avoided or removed yet this turn. Thunder Art Gallery is installed. The brief calls it the Runner's identity, but the printed card is a resource (install cost 3), so it is installed in the rig here. The grip is exactly Daily Casts (install cost 3).",
       "steps": [
-        { "label": "remove", "do": "The Runner takes the basic action: click and 2 credits to remove 1 tag." },
+        {
+          "label": "remove",
+          "do": "The Runner takes the basic action: click and 2 credits to remove 1 tag."
+        },
         {
           "label": "install",
           "do": "The Runner uses Thunder Art Gallery's ability to install Daily Casts from the grip."
@@ -1502,16 +1961,30 @@
       "id": "9.2.8b-remove-tag-order",
       "example": "9.2.8b-remove-tag-order",
       "confidence": "derived",
-      "rules": ["9.2.8b", "9.2.8e", "10.5.4"],
-      "cards": ["Thunder Art Gallery", "Daily Casts", "Net Analytics"],
+      "rules": [
+        "9.2.8b",
+        "9.2.8e",
+        "10.5.4"
+      ],
+      "cards": [
+        "Thunder Art Gallery",
+        "Daily Casts",
+        "Net Analytics"
+      ],
       "position": "As 10.5.4-remove-tag-thunder-art (Runner's turn, 4 clicks, 4 credits, 1 tag, Thunder Art Gallery installed as the resource it is, grip exactly Daily Casts), and the Corp has a rezzed Net Analytics and 3 cards in HQ.",
       "steps": [
         {
           "label": "remove",
           "do": "The Runner takes the basic action to remove the tag. Thunder Art Gallery and Net Analytics both become pending."
         },
-        { "label": "runner-answers", "do": "The Runner installs Daily Casts with Thunder Art Gallery." },
-        { "label": "corp-answers", "do": "The Corp uses Net Analytics' ability to draw 1 card." }
+        {
+          "label": "runner-answers",
+          "do": "The Runner installs Daily Casts with Thunder Art Gallery."
+        },
+        {
+          "label": "corp-answers",
+          "do": "The Corp uses Net Analytics' ability to draw 1 card."
+        }
       ],
       "expect": [
         {
@@ -1544,8 +2017,17 @@
       "id": "1.15.2b-trash-action-jarogniew",
       "example": "1.15.2b-trash-action-jarogniew",
       "confidence": "inferred",
-      "rules": ["1.15.2b", "1.2.2", "10.5.3", "5.2.6g", "1.2.4"],
-      "cards": ["Jarogniew Mercs", "Daily Casts"],
+      "rules": [
+        "1.15.2b",
+        "1.2.2",
+        "10.5.3",
+        "5.2.6g",
+        "1.2.4"
+      ],
+      "cards": [
+        "Jarogniew Mercs",
+        "Daily Casts"
+      ],
       "position": "Corp's turn, 3 clicks, 5 credits. The Runner has 1 tag, and Jarogniew Mercs (with 4 power counters) and Daily Casts installed.",
       "steps": [
         {
@@ -1590,16 +2072,34 @@
       "id": "9.2.8b-sebastiao-mr-stone",
       "example": "9.2.8b-sebastiao-mr-stone",
       "confidence": "derived",
-      "rules": ["9.2.8b", "9.2.8e", "9.6.6a", "10.4.2", "1.16.11b"],
-      "cards": ["Sebastião Souza Pessoa: Activist Organizer", "Kati Jones", "Sure Gamble", "Mr. Stone", "Funhouse"],
+      "rules": [
+        "9.2.8b",
+        "9.2.8e",
+        "9.6.6a",
+        "10.4.2",
+        "1.16.11b"
+      ],
+      "cards": [
+        "Sebastião Souza Pessoa: Activist Organizer",
+        "Kati Jones",
+        "Sure Gamble",
+        "Mr. Stone",
+        "Funhouse"
+      ],
       "position": "Runner's turn. Runner identity Sebastião Souza Pessoa, 5 credits, 0 tags, grip exactly Kati Jones (connection resource, install cost 2) and Sure Gamble. The Corp has a rezzed Mr. Stone and a rezzed Funhouse as the only ice protecting HQ.",
       "steps": [
         {
           "label": "tag",
           "do": "The Runner runs HQ, encounters Funhouse and takes 1 tag for its encounter ability. Sebastião's ability and Mr. Stone's ability both become pending."
         },
-        { "label": "install", "do": "The Runner uses Sebastião's ability to install Kati Jones from the grip." },
-        { "label": "damage", "do": "Mr. Stone's ability resolves." }
+        {
+          "label": "install",
+          "do": "The Runner uses Sebastião's ability to install Kati Jones from the grip."
+        },
+        {
+          "label": "damage",
+          "do": "Mr. Stone's ability resolves."
+        }
       ],
       "expect": [
         {
@@ -1662,15 +2162,28 @@
       "id": "8.1.4a-facedown-resource",
       "example": "8.1.4a-facedown-resource",
       "confidence": "derived",
-      "rules": ["8.1.4a", "8.1.4b", "10.2.2a", "10.2.2b", "10.5.3"],
-      "cards": ["Apex: Invasive Predator", "Daily Casts", "Wasteland"],
+      "rules": [
+        "8.1.4a",
+        "8.1.4b",
+        "10.2.2a",
+        "10.2.2b",
+        "10.5.3"
+      ],
+      "cards": [
+        "Apex: Invasive Predator",
+        "Daily Casts",
+        "Wasteland"
+      ],
       "position": "Corp's turn, 3 clicks, 5 credits. Runner identity Apex, 1 tag. Installed: a faceup Wasteland (a virtual resource) and a facedown Daily Casts (installed facedown with Apex's ability on an earlier turn).",
       "steps": [
         {
           "label": "probe-facedown",
           "do": "Probe: the Corp takes the basic action (click, 2 credits: trash 1 resource) and names the facedown card."
         },
-        { "label": "trash-wasteland", "do": "The Corp takes the basic action and names Wasteland." }
+        {
+          "label": "trash-wasteland",
+          "do": "The Corp takes the basic action and names Wasteland."
+        }
       ],
       "expect": [
         {
@@ -1715,11 +2228,22 @@
       "id": "10.5.2-paparazzi-harishchandra",
       "example": "10.5.2-paparazzi-harishchandra",
       "confidence": "derived",
-      "rules": ["1.2.1", "10.5.2", "1.21.3", "10.2.3a"],
-      "cards": ["Paparazzi", "Harishchandra Ent.: Where You're the Star"],
+      "rules": [
+        "1.2.1",
+        "10.5.2",
+        "1.21.3",
+        "10.2.3a"
+      ],
+      "cards": [
+        "Paparazzi",
+        "Harishchandra Ent.: Where You're the Star"
+      ],
       "position": "Corp identity Harishchandra Ent. The Runner has Paparazzi installed, 0 tags and 2 cards in the grip (Sure Gamble and Daily Casts).",
       "steps": [
-        { "label": "look", "do": "Nothing is played: the position is read as it stands, from the Corp's seat." }
+        {
+          "label": "look",
+          "do": "Nothing is played: the position is read as it stands, from the Corp's seat."
+        }
       ],
       "expect": [
         {
@@ -1740,11 +2264,21 @@
       "id": "10.5.2-paparazzi-harishchandra-spectator",
       "example": "10.5.2-paparazzi-harishchandra-spectator",
       "confidence": "inferred",
-      "rules": ["1.21.3", "10.2.3a", "10.2.2a"],
-      "cards": ["Paparazzi", "Harishchandra Ent.: Where You're the Star"],
+      "rules": [
+        "1.21.3",
+        "10.2.3a",
+        "10.2.2a"
+      ],
+      "cards": [
+        "Paparazzi",
+        "Harishchandra Ent.: Where You're the Star"
+      ],
       "position": "As 10.5.2-paparazzi-harishchandra: Harishchandra Ent., Paparazzi installed, 0 tags, 2 cards in the grip. A spectator watches the game.",
       "steps": [
-        { "label": "look", "do": "Nothing is played: the position is read as it stands, from a spectator's seat." }
+        {
+          "label": "look",
+          "do": "Nothing is played: the position is read as it stands, from a spectator's seat."
+        }
       ],
       "expect": [],
       "run": false,
@@ -1754,11 +2288,25 @@
       "id": "9.6.7-acme-zona-sul",
       "example": "9.6.7-acme-zona-sul",
       "confidence": "derived",
-      "rules": ["9.6.7", "9.6.7b", "1.9.4", "10.5.2", "6.9.3a", "6.9.3b"],
-      "cards": ["Acme Consulting: The Truth You Need", "Zona Sul Shipping", "Enigma"],
+      "rules": [
+        "9.6.7",
+        "9.6.7b",
+        "1.9.4",
+        "10.5.2",
+        "6.9.3a",
+        "6.9.3b"
+      ],
+      "cards": [
+        "Acme Consulting: The Truth You Need",
+        "Zona Sul Shipping",
+        "Enigma"
+      ],
       "position": "Runner's turn. Corp identity Acme Consulting. A rezzed Enigma is the only ice protecting HQ. The Runner has 0 tags and Zona Sul Shipping installed with 2 credits on it.",
       "steps": [
-        { "label": "approach-ice", "do": "The Runner runs HQ and approaches Enigma." },
+        {
+          "label": "approach-ice",
+          "do": "The Runner runs HQ and approaches Enigma."
+        },
         {
           "label": "encounter",
           "do": "The Runner encounters Enigma; the abilities that became pending as the encounter began are resolved, and the paid ability window of step 6.9.3b opens."
@@ -1795,8 +2343,15 @@
       "id": "9.6.7-tagged-resource-installed#a",
       "example": "9.6.7-tagged-resource-installed",
       "confidence": "derived",
-      "rules": ["9.6.7", "9.6.7b", "8.5.16", "10.5.2"],
-      "cards": ["Rachel Beckman"],
+      "rules": [
+        "9.6.7",
+        "9.6.7b",
+        "8.5.16",
+        "10.5.2"
+      ],
+      "cards": [
+        "Rachel Beckman"
+      ],
       "position": "Runner's turn, 10 credits, 1 tag. Rachel Beckman (install cost 8) is in the grip.",
       "steps": [
         {
@@ -1829,8 +2384,15 @@
       "id": "9.6.7-tagged-resource-installed#b",
       "example": "9.6.7-tagged-resource-installed",
       "confidence": "derived",
-      "rules": ["9.6.7", "9.6.7b", "8.5.16", "10.5.2"],
-      "cards": ["Zona Sul Shipping"],
+      "rules": [
+        "9.6.7",
+        "9.6.7b",
+        "8.5.16",
+        "10.5.2"
+      ],
+      "cards": [
+        "Zona Sul Shipping"
+      ],
       "position": "Runner's turn, 5 credits, 1 tag. Zona Sul Shipping (install cost 2) is in the grip.",
       "steps": [
         {
@@ -1857,8 +2419,17 @@
       "id": "9.6.7-tagged-resource-installed#c",
       "example": "9.6.7-tagged-resource-installed",
       "confidence": "derived",
-      "rules": ["9.6.7", "9.6.7b", "1.2.1", "10.5.2"],
-      "cards": ["Rachel Beckman", "Zona Sul Shipping", "Paparazzi"],
+      "rules": [
+        "9.6.7",
+        "9.6.7b",
+        "1.2.1",
+        "10.5.2"
+      ],
+      "cards": [
+        "Rachel Beckman",
+        "Zona Sul Shipping",
+        "Paparazzi"
+      ],
       "position": "Runner's turn, 0 tags. Rachel Beckman and Zona Sul Shipping are installed (both were installed with 0 tags). Paparazzi (install cost 0) is in the grip. The brief asks about one card; both are placed here so that each is read.",
       "steps": [
         {
@@ -1897,8 +2468,17 @@
       "id": "10.6.3c-expose-ireress",
       "example": "10.6.3c-expose-ireress",
       "confidence": "derived",
-      "rules": ["9.8.3d", "10.6.3a", "10.6.3c", "1.10.3b", "6.9.3b"],
-      "cards": ["Exposé", "Ireress"],
+      "rules": [
+        "9.8.3d",
+        "10.6.3a",
+        "10.6.3c",
+        "1.10.3b",
+        "6.9.3b"
+      ],
+      "cards": [
+        "Exposé",
+        "Ireress"
+      ],
       "position": "Runner's turn, 3 clicks left, 5 credits. The Corp has 3 bad publicity and an installed, rezzed Exposé with 2 advancement counters. A rezzed Ireress is the only ice protecting Archives, which is empty.",
       "steps": [
         {
@@ -1961,12 +2541,25 @@
       "id": "1.9.4-corporate-scandal",
       "example": "1.9.4-corporate-scandal",
       "confidence": "derived",
-      "rules": ["1.9.4", "9.1.8c"],
-      "cards": ["Corporate Scandal", "Blackmail", "Investigative Journalism"],
+      "rules": [
+        "1.9.4",
+        "9.1.8c"
+      ],
+      "cards": [
+        "Corporate Scandal",
+        "Blackmail",
+        "Investigative Journalism"
+      ],
       "position": "Runner's turn, 3 clicks, 10 credits. The Corp has 0 bad publicity. Corporate Scandal is the active current. Blackmail and Investigative Journalism are in the grip.",
       "steps": [
-        { "label": "probe-journalism", "do": "Probe: the Runner installs Investigative Journalism." },
-        { "label": "probe-blackmail", "do": "Probe: the Runner plays Blackmail." }
+        {
+          "label": "probe-journalism",
+          "do": "Probe: the Runner installs Investigative Journalism."
+        },
+        {
+          "label": "probe-blackmail",
+          "do": "Probe: the Runner plays Blackmail."
+        }
       ],
       "expect": [
         {
@@ -1993,15 +2586,28 @@
       "id": "9.2.8b-editorial-flint",
       "example": "9.2.8b-editorial-flint",
       "confidence": "derived",
-      "rules": ["9.2.8b", "9.2.8e", "7.3.4", "1.16.11b"],
-      "cards": ["Editorial Division: Ad Nihilum", "Public Trail", "Raymond Flint", "Mining Accident"],
+      "rules": [
+        "9.2.8b",
+        "9.2.8e",
+        "7.3.4",
+        "1.16.11b"
+      ],
+      "cards": [
+        "Editorial Division: Ad Nihilum",
+        "Public Trail",
+        "Raymond Flint",
+        "Mining Accident"
+      ],
       "position": "Runner's turn. Editorial Division: Ad Nihilum is the Corp's identity (the brief calls it rezzed; the printed card is an identity). The Corp has 0 bad publicity and has taken none this turn; HQ is empty; R&D holds Public Trail (a gray ops operation) among other cards. The Runner has Raymond Flint installed, has made a successful run on a central server this turn, and has Mining Accident in the grip.",
       "steps": [
         {
           "label": "accident",
           "do": "The Runner plays Mining Accident; the Corp does not pay 5 credits and takes 1 bad publicity. Editorial Division and Raymond Flint both become pending."
         },
-        { "label": "flint", "do": "Raymond Flint's ability resolves: the Runner breaches HQ." },
+        {
+          "label": "flint",
+          "do": "Raymond Flint's ability resolves: the Runner breaches HQ."
+        },
         {
           "label": "editorial",
           "do": "The Corp uses Editorial Division's ability, searches R&D and takes Public Trail."
@@ -2050,12 +2656,28 @@
       "id": "9.9.5b-broadcast-square-profiteering#a",
       "example": "9.9.5b-broadcast-square-profiteering",
       "confidence": "derived",
-      "rules": ["10.8.4", "10.8.3", "9.12.2b", "9.12.2c", "9.9.4"],
-      "cards": ["The Outfit: Family Owned and Operated", "Broadcast Square", "Profiteering"],
+      "rules": [
+        "10.8.4",
+        "10.8.3",
+        "9.12.2b",
+        "9.12.2c",
+        "9.9.4"
+      ],
+      "cards": [
+        "The Outfit: Family Owned and Operated",
+        "Broadcast Square",
+        "Profiteering"
+      ],
       "position": "Corp's turn. Corp identity The Outfit, 5 credits, 0 bad publicity, a rezzed Broadcast Square, and an installed Profiteering with 3 advancement counters. The Runner has 5 credits and 0 link.",
       "steps": [
-        { "label": "score", "do": "The Corp scores Profiteering and chooses to take 3 bad publicity." },
-        { "label": "trace", "do": "Broadcast Square's trace[3]: the Corp spends 0 credits and the Runner spends 3." },
+        {
+          "label": "score",
+          "do": "The Corp scores Profiteering and chooses to take 3 bad publicity."
+        },
+        {
+          "label": "trace",
+          "do": "Broadcast Square's trace[3]: the Corp spends 0 credits and the Runner spends 3."
+        },
         {
           "label": "resolve",
           "do": "Profiteering finishes resolving and every ability that became pending is resolved."
@@ -2092,12 +2714,27 @@
       "id": "9.9.5b-broadcast-square-profiteering#b",
       "example": "9.9.5b-broadcast-square-profiteering",
       "confidence": "derived",
-      "rules": ["10.8.4", "9.9.5b", "9.9.4", "9.12.2b"],
-      "cards": ["The Outfit: Family Owned and Operated", "Broadcast Square", "Profiteering"],
+      "rules": [
+        "10.8.4",
+        "9.9.5b",
+        "9.9.4",
+        "9.12.2b"
+      ],
+      "cards": [
+        "The Outfit: Family Owned and Operated",
+        "Broadcast Square",
+        "Profiteering"
+      ],
       "position": "As 9.9.5b-broadcast-square-profiteering#a: Corp's turn, The Outfit, 5 credits, 0 bad publicity, a rezzed Broadcast Square, Profiteering installed with 3 advancement counters; the Runner has 5 credits and 0 link.",
       "steps": [
-        { "label": "score", "do": "The Corp scores Profiteering and chooses to take 3 bad publicity." },
-        { "label": "trace", "do": "Broadcast Square's trace[3]: neither player spends credits." },
+        {
+          "label": "score",
+          "do": "The Corp scores Profiteering and chooses to take 3 bad publicity."
+        },
+        {
+          "label": "trace",
+          "do": "Broadcast Square's trace[3]: neither player spends credits."
+        },
         {
           "label": "resolve",
           "do": "Profiteering finishes resolving and every ability that became pending is resolved."
@@ -2128,8 +2765,14 @@
       "id": "1.16.1-cacophony-counters#a",
       "example": "1.16.1-cacophony-counters",
       "confidence": "derived",
-      "rules": ["1.16.1", "1.16.11a", "5.7.1"],
-      "cards": ["Cacophony"],
+      "rules": [
+        "1.16.1",
+        "1.16.11a",
+        "5.7.1"
+      ],
+      "cards": [
+        "Cacophony"
+      ],
       "position": "Runner's turn. Cacophony is installed with 0 power counters. HQ has 5 cards, R&D 20, Archives is empty.",
       "steps": [
         {
@@ -2162,8 +2805,14 @@
       "id": "1.16.1-cacophony-counters#b",
       "example": "1.16.1-cacophony-counters",
       "confidence": "derived",
-      "rules": ["1.16.1", "1.16.11a", "5.7.1"],
-      "cards": ["Cacophony"],
+      "rules": [
+        "1.16.1",
+        "1.16.11a",
+        "5.7.1"
+      ],
+      "cards": [
+        "Cacophony"
+      ],
       "position": "Runner's turn. Cacophony is installed with 1 power counter. HQ has 5 cards, R&D 20, Archives is empty.",
       "steps": [
         {
@@ -2196,16 +2845,30 @@
       "id": "9.9.5b-reality-plus-jesminder",
       "example": "9.9.5b-reality-plus-jesminder",
       "confidence": "stated",
-      "rules": ["9.9.5b", "9.9.5a", "9.6.5b"],
-      "cards": ["NBN: Reality Plus", "Jesminder Sareen: Girl Behind the Curtain", "Bandwidth"],
+      "rules": [
+        "9.9.5b",
+        "9.9.5a",
+        "9.6.5b"
+      ],
+      "cards": [
+        "NBN: Reality Plus",
+        "Jesminder Sareen: Girl Behind the Curtain",
+        "Bandwidth"
+      ],
       "position": "Runner's turn. Corp identity NBN: Reality Plus, 5 credits. Runner identity Jesminder Sareen, 0 tags, no tag taken yet this turn. The brief names no source for the second tag; here two rezzed Bandwidth protect R&D, and both are encountered in the same run with no subroutine broken.",
       "steps": [
         {
           "label": "first-tag",
           "do": "The Runner runs R&D. The outer Bandwidth's subroutine resolves; Jesminder Sareen's ability prevents the tag."
         },
-        { "label": "second-tag", "do": "The inner Bandwidth's subroutine resolves and the Runner takes the tag." },
-        { "label": "identity", "do": "The Corp resolves NBN: Reality Plus and chooses to gain 2 credits." }
+        {
+          "label": "second-tag",
+          "do": "The inner Bandwidth's subroutine resolves and the Runner takes the tag."
+        },
+        {
+          "label": "identity",
+          "do": "The Corp resolves NBN: Reality Plus and chooses to gain 2 credits."
+        }
       ],
       "expect": [
         {
@@ -2244,12 +2907,27 @@
       "id": "1.16.1-reality-plus-arruaceiras",
       "example": "1.16.1-reality-plus-arruaceiras",
       "confidence": "derived",
-      "rules": ["1.16.1", "1.16.1b", "9.5.7b", "9.6.5a"],
-      "cards": ["NBN: Reality Plus", "Arruaceiras Crew", "Enigma"],
+      "rules": [
+        "1.16.1",
+        "1.16.1b",
+        "9.5.7b",
+        "9.6.5a"
+      ],
+      "cards": [
+        "NBN: Reality Plus",
+        "Arruaceiras Crew",
+        "Enigma"
+      ],
       "position": "Runner's turn. Corp identity NBN: Reality Plus, 5 credits. The Runner has 0 tags, has taken no tag this turn, has Arruaceiras Crew installed, and is encountering a rezzed Enigma (strength 2) during a run on HQ.",
       "steps": [
-        { "label": "crew", "do": "The Runner uses Arruaceiras Crew's first ability, paying its cost: take 1 tag." },
-        { "label": "identity", "do": "The Corp resolves NBN: Reality Plus and chooses to gain 2 credits." }
+        {
+          "label": "crew",
+          "do": "The Runner uses Arruaceiras Crew's first ability, paying its cost: take 1 tag."
+        },
+        {
+          "label": "identity",
+          "do": "The Corp resolves NBN: Reality Plus and chooses to gain 2 credits."
+        }
       ],
       "expect": [
         {
@@ -2282,15 +2960,26 @@
       "id": "9.9.4-decoy-other-tags#a",
       "example": "9.9.4-decoy-other-tags",
       "confidence": "derived",
-      "rules": ["9.9.4", "9.9.4d", "9.9.5"],
-      "cards": ["Decoy", "Better Citizen Program", "Corroder"],
+      "rules": [
+        "9.9.4",
+        "9.9.4d",
+        "9.9.5"
+      ],
+      "cards": [
+        "Decoy",
+        "Better Citizen Program",
+        "Corroder"
+      ],
       "position": "Runner's turn, 5 credits, 0 tags. Better Citizen Program is in the Corp's score area. The Runner has Decoy installed and Corroder in the grip; no run event has been played and no icebreaker installed this turn.",
       "steps": [
         {
           "label": "install",
           "do": "The Runner installs Corroder; the Corp uses Better Citizen Program to give the Runner 1 tag."
         },
-        { "label": "decoy", "do": "While the tag is imminent, the Runner trashes Decoy to prevent it." }
+        {
+          "label": "decoy",
+          "do": "While the tag is imminent, the Runner trashes Decoy to prevent it."
+        }
       ],
       "expect": [
         {
@@ -2317,15 +3006,27 @@
       "id": "9.9.4-decoy-other-tags#b",
       "example": "9.9.4-decoy-other-tags",
       "confidence": "derived",
-      "rules": ["9.9.4", "9.9.4d", "9.3.6f", "1.17.1a"],
-      "cards": ["Decoy", "Public Access Plaza", "Kimberlite Field"],
+      "rules": [
+        "9.9.4",
+        "9.9.4d",
+        "9.3.6f",
+        "1.17.1a"
+      ],
+      "cards": [
+        "Decoy",
+        "Public Access Plaza",
+        "Kimberlite Field"
+      ],
       "position": "Runner's turn, 5 credits, 0 tags, Decoy installed. The Corp has 2 agenda points (a scored Kimberlite Field), so the threat level is 2. A rezzed Public Access Plaza (trash cost 2) is alone in a remote server with no ice.",
       "steps": [
         {
           "label": "trash",
           "do": "The Runner runs the remote, accesses Public Access Plaza and pays 2 credits to trash it. Its ability gives the Runner 1 tag."
         },
-        { "label": "decoy", "do": "While the tag is imminent, the Runner trashes Decoy to prevent it." }
+        {
+          "label": "decoy",
+          "do": "While the tag is imminent, the Runner trashes Decoy to prevent it."
+        }
       ],
       "expect": [
         {
@@ -2358,15 +3059,27 @@
       "id": "9.9.4-decoy-other-tags#c",
       "example": "9.9.4-decoy-other-tags",
       "confidence": "derived",
-      "rules": ["9.9.4", "9.9.4d", "1.16.11a", "7.3.4"],
-      "cards": ["Decoy", "Overseer Matrix", "PAD Campaign"],
+      "rules": [
+        "9.9.4",
+        "9.9.4d",
+        "1.16.11a",
+        "7.3.4"
+      ],
+      "cards": [
+        "Decoy",
+        "Overseer Matrix",
+        "PAD Campaign"
+      ],
       "position": "Runner's turn, 10 credits, 0 tags, Decoy installed. A remote server with no ice holds PAD Campaign (trash cost 4) and, in its root, a rezzed Overseer Matrix (trash cost 2). The Corp has 5 credits.",
       "steps": [
         {
           "label": "trash",
           "do": "The Runner runs the remote, breaches it, accesses PAD Campaign first and pays 4 credits to trash it. The Corp pays 1 credit for Overseer Matrix to give the Runner 1 tag."
         },
-        { "label": "decoy", "do": "While the tag is imminent, the Runner trashes Decoy to prevent it." },
+        {
+          "label": "decoy",
+          "do": "While the tag is imminent, the Runner trashes Decoy to prevent it."
+        },
         {
           "label": "continue",
           "do": "The breach goes on: the Runner accesses the remaining card and does not trash it."
@@ -2394,7 +3107,10 @@
         {
           "at": "continue",
           "observe": "accessed",
-          "equals": ["PAD Campaign", "Overseer Matrix"],
+          "equals": [
+            "PAD Campaign",
+            "Overseer Matrix"
+          ],
           "why": "CR 7.3.4: the breach repeats its access step while candidates remain; Overseer Matrix in the root is still a candidate after PAD Campaign has been trashed and the tag answered."
         },
         {
@@ -2409,12 +3125,24 @@
       "id": "9.3.2b-first-time-before-installed#a",
       "example": "9.3.2b-first-time-before-installed",
       "confidence": "inferred",
-      "rules": ["9.3.2b", "9.6.5b", "10.11.5"],
-      "cards": ["Nga"],
+      "rules": [
+        "9.3.2b",
+        "9.6.5b",
+        "10.11.5"
+      ],
+      "cards": [
+        "Nga"
+      ],
       "position": "Runner's turn, 4 clicks, 5 credits. Archives is empty and has no ice; HQ has 5 cards, R&D 20. Nga is in the grip. No successful run has been made this turn.",
       "steps": [
-        { "label": "run-1", "do": "The Runner runs Archives; the run is successful." },
-        { "label": "install", "do": "The Runner installs Nga." },
+        {
+          "label": "run-1",
+          "do": "The Runner runs Archives; the run is successful."
+        },
+        {
+          "label": "install",
+          "do": "The Runner installs Nga."
+        },
         {
           "label": "run-2",
           "do": "The Runner runs Archives again; the run is successful. Probe: the Runner uses Nga's ability to sabotage 1."
@@ -2451,15 +3179,25 @@
       "id": "9.3.2b-first-time-before-installed#b",
       "example": "9.3.2b-first-time-before-installed",
       "confidence": "inferred",
-      "rules": ["9.3.2b", "9.6.5b", "10.11.5"],
-      "cards": ["Cacophony", "PAD Campaign"],
+      "rules": [
+        "9.3.2b",
+        "9.6.5b",
+        "10.11.5"
+      ],
+      "cards": [
+        "Cacophony",
+        "PAD Campaign"
+      ],
       "position": "Runner's turn, 4 clicks, 15 credits. Two remote servers with no ice each hold one PAD Campaign (trash cost 4). Cacophony (install cost 3) is in the grip. The Runner has stolen or trashed no Corp card this turn.",
       "steps": [
         {
           "label": "trash-1",
           "do": "The Runner runs the first remote, accesses PAD Campaign and pays 4 credits to trash it."
         },
-        { "label": "install", "do": "The Runner installs Cacophony." },
+        {
+          "label": "install",
+          "do": "The Runner installs Cacophony."
+        },
         {
           "label": "trash-2",
           "do": "The Runner runs the second remote, accesses PAD Campaign and pays 4 credits to trash it."
@@ -2484,12 +3222,27 @@
       "id": "10.7.1-kate-cerebral-static",
       "example": "10.7.1-kate-cerebral-static",
       "confidence": "derived",
-      "rules": ["2.9.1", "2.9.2", "10.7.1", "9.1.9a"],
-      "cards": ["Kate \"Mac\" McCaffrey", "Cerebral Static", "Cyberfeeder"],
+      "rules": [
+        "2.9.1",
+        "2.9.2",
+        "10.7.1",
+        "9.1.9a"
+      ],
+      "cards": [
+        "Kate \"Mac\" McCaffrey",
+        "Cerebral Static",
+        "Cyberfeeder"
+      ],
       "position": "Runner's turn, 5 credits. Runner identity Kate \"Mac\" McCaffrey (base link 1). Cerebral Static is the active current. The Runner has no installed card that gives link, has installed nothing this turn, and has Cyberfeeder (hardware, install cost 2, no link) in the grip.",
       "steps": [
-        { "label": "static", "do": "Nothing is played: the position is read as it stands." },
-        { "label": "install", "do": "The Runner installs Cyberfeeder." }
+        {
+          "label": "static",
+          "do": "Nothing is played: the position is read as it stands."
+        },
+        {
+          "label": "install",
+          "do": "The Runner installs Cyberfeeder."
+        }
       ],
       "expect": [
         {
@@ -2516,12 +3269,24 @@
       "id": "9.1.9a-malia-maxwell-james",
       "example": "9.1.9a-malia-maxwell-james",
       "confidence": "derived",
-      "rules": ["10.7.1", "9.1.9a"],
-      "cards": ["Malia Z0L0K4", "Maxwell James"],
+      "rules": [
+        "10.7.1",
+        "9.1.9a"
+      ],
+      "cards": [
+        "Malia Z0L0K4",
+        "Maxwell James"
+      ],
       "position": "Runner's turn, 10 credits. The Runner's identity has base link 0 and no relevant ability. Maxwell James (\"+1 link\") is installed, so the link is 1. The Corp has an unrezzed Malia Z0L0K4 alone in a remote server with no ice, and enough credits to rez it.",
       "steps": [
-        { "label": "rez", "do": "The Corp rezzes Malia Z0L0K4 and chooses Maxwell James." },
-        { "label": "trash", "do": "The Runner runs the remote, accesses Malia Z0L0K4 and pays its trash cost." }
+        {
+          "label": "rez",
+          "do": "The Corp rezzes Malia Z0L0K4 and chooses Maxwell James."
+        },
+        {
+          "label": "trash",
+          "do": "The Runner runs the remote, accesses Malia Z0L0K4 and pays its trash cost."
+        }
       ],
       "expect": [
         {
@@ -2548,11 +3313,21 @@
       "id": "10.5.2-paparazzi-counts#a",
       "example": "10.5.2-paparazzi-counts",
       "confidence": "derived",
-      "rules": ["1.2.1", "10.5.2", "9.6.5c"],
-      "cards": ["Paparazzi", "Market Research"],
+      "rules": [
+        "1.2.1",
+        "10.5.2",
+        "9.6.5c"
+      ],
+      "cards": [
+        "Paparazzi",
+        "Market Research"
+      ],
       "position": "Corp's turn. The Runner has Paparazzi installed and 0 tags. Market Research (2 agenda points) is installed with 4 advancement counters; the Corp's score area is empty.",
       "steps": [
-        { "label": "score", "do": "The Corp scores Market Research." }
+        {
+          "label": "score",
+          "do": "The Corp scores Market Research."
+        }
       ],
       "expect": [
         {
@@ -2573,11 +3348,22 @@
       "id": "10.5.2-paparazzi-counts#b",
       "example": "10.5.2-paparazzi-counts",
       "confidence": "derived",
-      "rules": ["1.2.1", "10.5.2", "9.6.5c", "1.17.3e"],
-      "cards": ["Paparazzi", "Quantum Predictive Model"],
+      "rules": [
+        "1.2.1",
+        "10.5.2",
+        "9.6.5c",
+        "1.17.3e"
+      ],
+      "cards": [
+        "Paparazzi",
+        "Quantum Predictive Model"
+      ],
       "position": "Runner's turn. The Runner has Paparazzi installed and 0 tags. Quantum Predictive Model (1 agenda point) is the only card in a remote server with no ice. Both score areas are empty.",
       "steps": [
-        { "label": "access", "do": "The Runner runs the remote and accesses Quantum Predictive Model." }
+        {
+          "label": "access",
+          "do": "The Runner runs the remote and accesses Quantum Predictive Model."
+        }
       ],
       "expect": [
         {
@@ -2604,11 +3390,21 @@
       "id": "10.5.2-paparazzi-counts#c",
       "example": "10.5.2-paparazzi-counts",
       "confidence": "derived",
-      "rules": ["1.2.1", "10.5.2", "5.6.1"],
-      "cards": ["Paparazzi", "Reality Threedee"],
+      "rules": [
+        "1.2.1",
+        "10.5.2",
+        "5.6.1"
+      ],
+      "cards": [
+        "Paparazzi",
+        "Reality Threedee"
+      ],
       "position": "The Runner has Paparazzi installed and 0 tags. The Corp has 5 credits and a rezzed Reality Threedee, and no other ability that applies when its turn begins.",
       "steps": [
-        { "label": "turn-begins", "do": "The Corp's turn begins and Reality Threedee's ability resolves." }
+        {
+          "label": "turn-begins",
+          "do": "The Corp's turn begins and Reality Threedee's ability resolves."
+        }
       ],
       "expect": [
         {
@@ -2623,13 +3419,31 @@
       "id": "10.5.2-paparazzi-counts#d",
       "example": "10.5.2-paparazzi-counts",
       "confidence": "derived",
-      "rules": ["1.2.1", "1.2.2", "9.3.3g", "10.8.4", "10.4.2"],
-      "cards": ["Paparazzi", "Drone Screen"],
+      "rules": [
+        "1.2.1",
+        "1.2.2",
+        "9.3.3g",
+        "10.8.4",
+        "10.4.2"
+      ],
+      "cards": [
+        "Paparazzi",
+        "Drone Screen"
+      ],
       "position": "Runner's turn. The Runner has Paparazzi installed, 0 tags, 0 link and 3 cards in the grip. A remote server with no ice holds a rezzed Drone Screen and PAD Campaign.",
       "steps": [
-        { "label": "run", "do": "The Runner starts a run on that remote." },
-        { "label": "trace", "do": "Drone Screen's trace[3] starts; neither player spends credits." },
-        { "label": "damage", "do": "The trace's \"if successful\" ability resolves." }
+        {
+          "label": "run",
+          "do": "The Runner starts a run on that remote."
+        },
+        {
+          "label": "trace",
+          "do": "Drone Screen's trace[3] starts; neither player spends credits."
+        },
+        {
+          "label": "damage",
+          "do": "The trace's \"if successful\" ability resolves."
+        }
       ],
       "expect": [
         {
@@ -2656,8 +3470,16 @@
       "id": "10.5.2-paparazzi-counts#e",
       "example": "10.5.2-paparazzi-counts",
       "confidence": "derived",
-      "rules": ["1.2.1", "10.5.2", "10.5.1"],
-      "cards": ["Paparazzi", "IP Enforcement", "Hostile Takeover"],
+      "rules": [
+        "1.2.1",
+        "10.5.2",
+        "10.5.1"
+      ],
+      "cards": [
+        "Paparazzi",
+        "IP Enforcement",
+        "Hostile Takeover"
+      ],
       "position": "Corp's turn, 3 clicks. The Runner has Paparazzi installed, 1 tag, and a stolen Hostile Takeover (printed agenda point value 1) as the only card in their score area. IP Enforcement is in HQ.",
       "steps": [
         {
@@ -2696,8 +3518,16 @@
       "id": "9.12.2c-luana-trashed#a",
       "example": "9.12.2c-luana-trashed",
       "confidence": "derived",
-      "rules": ["1.13.3", "9.12.2b", "9.12.2c", "9.9.4"],
-      "cards": ["The Outfit: Family Owned and Operated", "Luana Campos"],
+      "rules": [
+        "1.13.3",
+        "9.12.2b",
+        "9.12.2c",
+        "9.9.4"
+      ],
+      "cards": [
+        "The Outfit: Family Owned and Operated",
+        "Luana Campos"
+      ],
       "position": "Runner's turn, 10 credits. Corp identity The Outfit, 5 credits, 0 bad publicity of its own. A rezzed Luana Campos (trash cost 3) with 2 bad publicity counters hosted on her is alone in a remote server with no ice.",
       "steps": [
         {
@@ -2730,16 +3560,31 @@
       "id": "9.12.2c-luana-trashed#b",
       "example": "9.12.2c-luana-trashed",
       "confidence": "derived",
-      "rules": ["9.9.4", "9.9.4b", "10.8.4", "9.9.5b"],
-      "cards": ["The Outfit: Family Owned and Operated", "Luana Campos", "Broadcast Square"],
+      "rules": [
+        "9.9.4",
+        "9.9.4b",
+        "10.8.4",
+        "9.9.5b"
+      ],
+      "cards": [
+        "The Outfit: Family Owned and Operated",
+        "Luana Campos",
+        "Broadcast Square"
+      ],
       "position": "As 9.12.2c-luana-trashed#a (The Outfit, 5 credits, 0 bad publicity, a rezzed Luana Campos with 2 hosted bad publicity counters alone in a remote; the Runner has 10 credits and 0 link), and the Corp also has a rezzed Broadcast Square in another server.",
       "steps": [
         {
           "label": "trash",
           "do": "The Runner runs the remote, accesses Luana Campos and pays 3 credits to trash her. Luana Campos' interrupt makes \"take all hosted bad publicity\" imminent."
         },
-        { "label": "trace", "do": "Broadcast Square's trace[3] starts; neither player spends credits." },
-        { "label": "resolve", "do": "Every remaining ability is resolved." }
+        {
+          "label": "trace",
+          "do": "Broadcast Square's trace[3] starts; neither player spends credits."
+        },
+        {
+          "label": "resolve",
+          "do": "Every remaining ability is resolved."
+        }
       ],
       "expect": [
         {
@@ -2772,11 +3617,25 @@
       "id": "9.9.4-tallie-perrault",
       "example": "9.9.4-tallie-perrault",
       "confidence": "derived",
-      "rules": ["9.9.4", "9.9.4d", "1.16.11a", "1.16.1a", "8.6.7"],
-      "cards": ["The Outfit: Family Owned and Operated", "Tallie Perrault", "Decoy", "Economic Warfare"],
+      "rules": [
+        "9.9.4",
+        "9.9.4d",
+        "1.16.11a",
+        "1.16.1a",
+        "8.6.7"
+      ],
+      "cards": [
+        "The Outfit: Family Owned and Operated",
+        "Tallie Perrault",
+        "Decoy",
+        "Economic Warfare"
+      ],
       "position": "Corp's turn. Corp identity The Outfit, 5 credits, 0 bad publicity. The Runner has 10 credits, 0 tags, Tallie Perrault and Decoy installed, and made a successful run during their last turn. The brief names no operation; Economic Warfare (gray ops, play cost 0) is in HQ.",
       "steps": [
-        { "label": "play", "do": "The Corp plays Economic Warfare; it resolves and is trashed." },
+        {
+          "label": "play",
+          "do": "The Corp plays Economic Warfare; it resolves and is trashed."
+        },
         {
           "label": "tallie",
           "do": "The Runner chooses to use Tallie Perrault's ability; its instruction becomes imminent."
@@ -2829,12 +3688,23 @@
       "id": "1.9.4-acme-resistor",
       "example": "1.9.4-acme-resistor",
       "confidence": "derived",
-      "rules": ["1.9.4"],
-      "cards": ["Acme Consulting: The Truth You Need", "Resistor"],
+      "rules": [
+        "1.9.4"
+      ],
+      "cards": [
+        "Acme Consulting: The Truth You Need",
+        "Resistor"
+      ],
       "position": "Runner's turn. Corp identity Acme Consulting. A rezzed Resistor (printed strength 0) is the outermost and only ice protecting HQ. The Runner has 0 tags.",
       "steps": [
-        { "label": "approach-ice", "do": "The Runner runs HQ and approaches Resistor." },
-        { "label": "encounter", "do": "The Runner encounters Resistor." }
+        {
+          "label": "approach-ice",
+          "do": "The Runner runs HQ and approaches Resistor."
+        },
+        {
+          "label": "encounter",
+          "do": "The Runner encounters Resistor."
+        }
       ],
       "expect": [
         {
@@ -2861,15 +3731,25 @@
       "id": "9.12.2c-net-analytics-cards#a",
       "example": "9.12.2c-net-analytics-cards",
       "confidence": "derived",
-      "rules": ["9.12.2b", "9.12.2c", "9.6.6"],
-      "cards": ["Net Analytics", "Misdirection"],
+      "rules": [
+        "9.12.2b",
+        "9.12.2c",
+        "9.6.6"
+      ],
+      "cards": [
+        "Net Analytics",
+        "Misdirection"
+      ],
       "position": "Runner's turn, 4 clicks, 5 credits, 2 tags, Misdirection installed. The Corp has a rezzed Net Analytics and 3 cards in HQ.",
       "steps": [
         {
           "label": "remove",
           "do": "The Runner uses Misdirection with X = 2: two clicks and 2 credits, removing 2 tags."
         },
-        { "label": "draw", "do": "The Corp draws with Net Analytics each time the ability is offered." }
+        {
+          "label": "draw",
+          "do": "The Corp draws with Net Analytics each time the ability is offered."
+        }
       ],
       "expect": [
         {
@@ -2896,15 +3776,27 @@
       "id": "9.12.2c-net-analytics-cards#b",
       "example": "9.12.2c-net-analytics-cards",
       "confidence": "derived",
-      "rules": ["9.12.2b", "9.12.2c", "9.6.6", "9.9.4d"],
-      "cards": ["Net Analytics", "Sacrificial Clone", "Marrow"],
+      "rules": [
+        "9.12.2b",
+        "9.12.2c",
+        "9.6.6",
+        "9.9.4d"
+      ],
+      "cards": [
+        "Net Analytics",
+        "Sacrificial Clone",
+        "Marrow"
+      ],
       "position": "Runner's turn, 5 credits, 2 tags, Sacrificial Clone installed, 2 cards in the grip besides Marrow. The Corp has a rezzed Net Analytics and 3 cards in HQ. The brief names no source of damage; here the Runner installs Marrow, whose own ability does 1 core damage.",
       "steps": [
         {
           "label": "clone",
           "do": "The Runner installs Marrow; while its 1 core damage is imminent, the Runner trashes Sacrificial Clone to use its ability."
         },
-        { "label": "draw", "do": "The Corp draws with Net Analytics each time the ability is offered." }
+        {
+          "label": "draw",
+          "do": "The Corp draws with Net Analytics each time the ability is offered."
+        }
       ],
       "expect": [
         {
@@ -2943,8 +3835,21 @@
       "id": "3.9.3c-forger-memory",
       "example": "3.9.3c-forger-memory",
       "confidence": "derived",
-      "rules": ["3.9.3c", "10.3.1e", "9.5.7b", "9.5.7e", "9.5.4", "10.7.1"],
-      "cards": ["Kate \"Mac\" McCaffrey", "Forger", "ZU.13 Key Master", "Corroder", "Mimic"],
+      "rules": [
+        "3.9.3c",
+        "10.3.1e",
+        "9.5.7b",
+        "9.5.7e",
+        "9.5.4",
+        "10.7.1"
+      ],
+      "cards": [
+        "Kate \"Mac\" McCaffrey",
+        "Forger",
+        "ZU.13 Key Master",
+        "Corroder",
+        "Mimic"
+      ],
       "position": "Runner's turn. Runner identity Kate \"Mac\" McCaffrey (base link 1). Forger (\"+1 link\") is installed, so the link is 2. The Runner has 1 tag. Installed programs: three Corroder, Mimic and ZU.13 Key Master. The memory limit is 4 and 4 memory is used, because ZU.13 Key Master costs 0 MU at 2 link or more. The heap is empty.",
       "steps": [
         {
@@ -2993,12 +3898,28 @@
       "id": "10.7.1-cerebral-static-globalsec#a",
       "example": "10.7.1-cerebral-static-globalsec",
       "confidence": "derived",
-      "rules": ["10.7.1", "2.9.1", "10.1.1", "10.8.4"],
-      "cards": ["Kate \"Mac\" McCaffrey", "Cerebral Static", "Access to Globalsec", "Hunter"],
+      "rules": [
+        "10.7.1",
+        "2.9.1",
+        "10.1.1",
+        "10.8.4"
+      ],
+      "cards": [
+        "Kate \"Mac\" McCaffrey",
+        "Cerebral Static",
+        "Access to Globalsec",
+        "Hunter"
+      ],
       "position": "Runner's turn, 4 clicks, 10 credits, 0 tags. Runner identity Kate \"Mac\" McCaffrey (base link 1); Cerebral Static is the active current. Two Access to Globalsec (install cost 1) are in the grip. A rezzed Hunter is the only ice protecting HQ.",
       "steps": [
-        { "label": "first", "do": "The Runner installs one Access to Globalsec." },
-        { "label": "second", "do": "The Runner installs the second Access to Globalsec." },
+        {
+          "label": "first",
+          "do": "The Runner installs one Access to Globalsec."
+        },
+        {
+          "label": "second",
+          "do": "The Runner installs the second Access to Globalsec."
+        },
         {
           "label": "hunter",
           "do": "The Runner runs HQ, encounters Hunter and does not break its subroutine. On Hunter's trace[3] neither player spends credits."
@@ -3029,11 +3950,23 @@
       "id": "10.7.1-cerebral-static-globalsec#b",
       "example": "10.7.1-cerebral-static-globalsec",
       "confidence": "derived",
-      "rules": ["10.7.1", "2.9.1", "9.1.8c"],
-      "cards": ["Kate \"Mac\" McCaffrey", "Cerebral Static", "Access to Globalsec", "Globalsec Security Clearance"],
+      "rules": [
+        "10.7.1",
+        "2.9.1",
+        "9.1.8c"
+      ],
+      "cards": [
+        "Kate \"Mac\" McCaffrey",
+        "Cerebral Static",
+        "Access to Globalsec",
+        "Globalsec Security Clearance"
+      ],
       "position": "Runner's turn, 3 clicks, 10 credits. Runner identity Kate \"Mac\" McCaffrey (base link 1); Cerebral Static is the active current. One Access to Globalsec is installed. Globalsec Security Clearance (install cost 2) is in the grip.",
       "steps": [
-        { "label": "install", "do": "The Runner installs Globalsec Security Clearance." }
+        {
+          "label": "install",
+          "do": "The Runner installs Globalsec Security Clearance."
+        }
       ],
       "expect": [
         {
@@ -3060,12 +3993,28 @@
       "id": "9.6.5d-lovegood-globalsec",
       "example": "9.6.5d-lovegood-globalsec",
       "confidence": "derived",
-      "rules": ["9.6.5d", "9.2.8d", "9.1.9a", "10.7.1"],
-      "cards": ["Kate \"Mac\" McCaffrey", "Access to Globalsec", "Underworld Contact", "Dr. Lovegood"],
+      "rules": [
+        "9.6.5d",
+        "9.2.8d",
+        "9.1.9a",
+        "10.7.1"
+      ],
+      "cards": [
+        "Kate \"Mac\" McCaffrey",
+        "Access to Globalsec",
+        "Underworld Contact",
+        "Dr. Lovegood"
+      ],
       "position": "Runner identity Kate \"Mac\" McCaffrey (base link 1). Access to Globalsec, Underworld Contact and Dr. Lovegood are installed; the link is 2; the pool is 1 credit. The Runner's turn begins, and the abilities of Dr. Lovegood and Underworld Contact are both pending.",
       "steps": [
-        { "label": "lovegood", "do": "The Runner resolves Dr. Lovegood first and chooses Access to Globalsec." },
-        { "label": "contact", "do": "Underworld Contact's ability resolves; nothing else is pending." }
+        {
+          "label": "lovegood",
+          "do": "The Runner resolves Dr. Lovegood first and chooses Access to Globalsec."
+        },
+        {
+          "label": "contact",
+          "do": "Underworld Contact's ability resolves; nothing else is pending."
+        }
       ],
       "expect": [
         {
@@ -3086,12 +4035,27 @@
       "id": "9.6.10-lovegood-underworld",
       "example": "9.6.10-lovegood-underworld",
       "confidence": "derived",
-      "rules": ["9.6.10", "9.2.8d", "9.1.9a"],
-      "cards": ["Kate \"Mac\" McCaffrey", "Access to Globalsec", "Underworld Contact", "Dr. Lovegood"],
+      "rules": [
+        "9.6.10",
+        "9.2.8d",
+        "9.1.9a"
+      ],
+      "cards": [
+        "Kate \"Mac\" McCaffrey",
+        "Access to Globalsec",
+        "Underworld Contact",
+        "Dr. Lovegood"
+      ],
       "position": "As 9.6.5d-lovegood-globalsec: Kate \"Mac\" McCaffrey (base link 1); Access to Globalsec, Underworld Contact and Dr. Lovegood installed; link 2; pool 1 credit. The Runner's turn begins with the abilities of Dr. Lovegood and Underworld Contact both pending.",
       "steps": [
-        { "label": "lovegood", "do": "The Runner resolves Dr. Lovegood first and chooses Underworld Contact." },
-        { "label": "done", "do": "Everything still pending is resolved." }
+        {
+          "label": "lovegood",
+          "do": "The Runner resolves Dr. Lovegood first and chooses Underworld Contact."
+        },
+        {
+          "label": "done",
+          "do": "Everything still pending is resolved."
+        }
       ],
       "expect": [
         {
@@ -3112,12 +4076,25 @@
       "id": "9.6.10-lovegood-daily-casts",
       "example": "9.6.10-lovegood-daily-casts",
       "confidence": "derived",
-      "rules": ["9.6.10", "9.1.9a", "9.2.8d"],
-      "cards": ["Dr. Lovegood", "Daily Casts"],
+      "rules": [
+        "9.6.10",
+        "9.1.9a",
+        "9.2.8d"
+      ],
+      "cards": [
+        "Dr. Lovegood",
+        "Daily Casts"
+      ],
       "position": "Dr. Lovegood and Daily Casts (with 2 credits left on it) are installed; the pool is 20 credits. The Runner's turn begins, and the abilities of Dr. Lovegood and Daily Casts are both pending.",
       "steps": [
-        { "label": "lovegood", "do": "The Runner resolves Dr. Lovegood first and chooses Daily Casts." },
-        { "label": "done", "do": "Everything still pending is resolved." }
+        {
+          "label": "lovegood",
+          "do": "The Runner resolves Dr. Lovegood first and chooses Daily Casts."
+        },
+        {
+          "label": "done",
+          "do": "Everything still pending is resolved."
+        }
       ],
       "expect": [
         {
@@ -3150,11 +4127,23 @@
       "id": "8.1.4a-apocalypse-globalsec",
       "example": "8.1.4a-apocalypse-globalsec",
       "confidence": "derived",
-      "rules": ["8.1.4a", "8.1.4d", "3.1.1b", "10.7.1"],
-      "cards": ["Kate \"Mac\" McCaffrey", "Access to Globalsec", "Apocalypse"],
+      "rules": [
+        "8.1.4a",
+        "8.1.4d",
+        "3.1.1b",
+        "10.7.1"
+      ],
+      "cards": [
+        "Kate \"Mac\" McCaffrey",
+        "Access to Globalsec",
+        "Apocalypse"
+      ],
       "position": "Runner's turn. Runner identity Kate \"Mac\" McCaffrey (base link 1) with Access to Globalsec installed (link 2). The Runner has made successful runs on HQ, R&D and Archives this turn and has Apocalypse in the grip with the credits to play it.",
       "steps": [
-        { "label": "play", "do": "The Runner plays Apocalypse." }
+        {
+          "label": "play",
+          "do": "The Runner plays Apocalypse."
+        }
       ],
       "expect": [
         {
@@ -3187,11 +4176,23 @@
       "id": "8.1.4e-assimilator-dyson",
       "example": "8.1.4e-assimilator-dyson",
       "confidence": "derived",
-      "rules": ["8.1.4a", "8.1.4e", "10.7.1", "1.20.2"],
-      "cards": ["Apex: Invasive Predator", "Assimilator", "Dyson Mem Chip"],
+      "rules": [
+        "8.1.4a",
+        "8.1.4e",
+        "10.7.1",
+        "1.20.2"
+      ],
+      "cards": [
+        "Apex: Invasive Predator",
+        "Assimilator",
+        "Dyson Mem Chip"
+      ],
       "position": "Runner's turn, 4 clicks. Runner identity Apex (link 0, memory limit 4). Assimilator and a facedown Dyson Mem Chip are installed; no other installed card gives link or memory.",
       "steps": [
-        { "label": "before", "do": "Nothing is played: the position is read as it stands." },
+        {
+          "label": "before",
+          "do": "Nothing is played: the position is read as it stands."
+        },
         {
           "label": "assimilate",
           "do": "The Runner uses Assimilator (two clicks) to turn the facedown Dyson Mem Chip faceup."
@@ -3240,11 +4241,21 @@
       "id": "1.10.5a-net-police-refill",
       "example": "1.10.5a-net-police-refill",
       "confidence": "inferred",
-      "rules": ["1.10.5a", "1.10.5c", "1.10.5d", "5.6.1c"],
-      "cards": ["Net Police"],
+      "rules": [
+        "1.10.5a",
+        "1.10.5c",
+        "1.10.5d",
+        "5.6.1c"
+      ],
+      "cards": [
+        "Net Police"
+      ],
       "position": "The Corp has a rezzed Net Police that was rezzed while the Runner's link was 3 and still holds its 3 recurring credits, none spent. The Runner's link has since fallen to 2 and stays 2.",
       "steps": [
-        { "label": "turn-begins", "do": "The Corp's next turn begins; recurring credits are refilled (step 5.6.1c)." }
+        {
+          "label": "turn-begins",
+          "do": "The Corp's next turn begins; recurring credits are refilled (step 5.6.1c)."
+        }
       ],
       "expect": [
         {
@@ -3261,8 +4272,15 @@
       "confidence": "derived",
       "run": false,
       "skip": "The position cannot happen: Time Bomb is unique, so installing the second trashes the first (CR 10.3.1d). The engine does that.",
-      "rules": ["9.2.8d", "10.12.2", "10.12.2a", "10.12.3a"],
-      "cards": ["Time Bomb"],
+      "rules": [
+        "9.2.8d",
+        "10.12.2",
+        "10.12.2a",
+        "10.12.3a"
+      ],
+      "cards": [
+        "Time Bomb"
+      ],
       "position": "The Runner's turn begins with two Time Bombs installed, each with 3 power counters. HQ has 5 cards, R&D has 4, Archives is empty.",
       "steps": [
         {
@@ -3273,8 +4291,14 @@
           "label": "second",
           "do": "The Runner resolves the second Time Bomb: it is trashed and the Corp is asked which cards from HQ to trash for sabotage 3."
         },
-        { "label": "probe-one", "do": "Probe: the Corp names exactly 1 card from HQ." },
-        { "label": "finish", "do": "The Corp names exactly 2 cards from HQ, and the sabotage resolves." }
+        {
+          "label": "probe-one",
+          "do": "Probe: the Corp names exactly 1 card from HQ."
+        },
+        {
+          "label": "finish",
+          "do": "The Corp names exactly 2 cards from HQ, and the sabotage resolves."
+        }
       ],
       "expect": [
         {
@@ -3337,8 +4361,23 @@
       "id": "7.1.7-esa-mid-access",
       "example": "7.1.7-esa-mid-access",
       "confidence": "derived",
-      "rules": ["7.1.7", "7.1.6", "7.3.5a", "7.3.5c", "10.12.2", "10.8.4", "10.4.2", "6.9.5"],
-      "cards": ["Esâ Afontov: Eco-Insurrectionist", "Kill Switch", "Hostile Takeover", "PAD Campaign", "Ice Wall"],
+      "rules": [
+        "7.1.7",
+        "7.1.6",
+        "7.3.5a",
+        "7.3.5c",
+        "10.12.2",
+        "10.8.4",
+        "10.4.2",
+        "6.9.5"
+      ],
+      "cards": [
+        "Esâ Afontov: Eco-Insurrectionist",
+        "Kill Switch",
+        "Hostile Takeover",
+        "PAD Campaign",
+        "Ice Wall"
+      ],
       "position": "Runner's turn, 4 clicks. Runner identity Esâ Afontov (link 0), no core damage suffered yet this turn, 2 cards in the grip and at least 3 in the stack (the brief gives no grip; 2 cards are placed so that the damage does not flatline the Runner). Kill Switch is the active current. HQ has 2 cards and Archives is empty. R&D has no ice and, from the top: Hostile Takeover, PAD Campaign, Ice Wall, Hedge Fund, then more cards. Neither player has scored anything.",
       "steps": [
         {
@@ -3349,7 +4388,10 @@
           "label": "sabotage",
           "do": "The Runner uses Esâ Afontov's ability: draw 1 card and sabotage 2. The Corp names no card from HQ."
         },
-        { "label": "probe-steal", "do": "Probe: the Runner steals Hostile Takeover." },
+        {
+          "label": "probe-steal",
+          "do": "Probe: the Runner steals Hostile Takeover."
+        },
         {
           "label": "after",
           "do": "Every remaining step of the breach and the run is carried out. Probe: the Runner takes a basic action (gain 1 credit)."
@@ -3413,7 +4455,9 @@
         {
           "at": "after",
           "observe": "accessed",
-          "equals": ["Hostile Takeover"],
+          "equals": [
+            "Hostile Takeover"
+          ],
           "why": "CR 7.3.5a: the random access limit is 1, and the one access made counts towards it (CR 7.3.5c says even a chosen candidate that is not accessed counts), so the breach is over."
         },
         {
@@ -3446,8 +4490,17 @@
       "id": "10.12.2a-esa-accessed-card-facing",
       "example": "10.12.2a-esa-accessed-card-facing",
       "confidence": "inferred",
-      "rules": ["10.12.2a", "4.4.6b", "7.1.2"],
-      "cards": ["Esâ Afontov: Eco-Insurrectionist", "Kill Switch", "Hostile Takeover", "PAD Campaign"],
+      "rules": [
+        "10.12.2a",
+        "4.4.6b",
+        "7.1.2"
+      ],
+      "cards": [
+        "Esâ Afontov: Eco-Insurrectionist",
+        "Kill Switch",
+        "Hostile Takeover",
+        "PAD Campaign"
+      ],
       "position": "As 7.1.7-esa-mid-access: Runner's turn, 4 clicks. Runner identity Esâ Afontov (link 0), no core damage suffered yet this turn, 2 cards in the grip and at least 3 in the stack (the brief gives no grip; 2 cards are placed so that the damage does not flatline the Runner). Kill Switch is the active current. HQ has 2 cards and Archives is empty. R&D has no ice and, from the top: Hostile Takeover, PAD Campaign, Ice Wall, Hedge Fund, then more cards. Neither player has scored anything.",
       "steps": [
         {
@@ -3472,8 +4525,22 @@
       "id": "7.4.7a-esa-mid-access-makers-eye",
       "example": "7.4.7a-esa-mid-access-makers-eye",
       "confidence": "derived",
-      "rules": ["7.4.7a", "7.3.5b", "7.3.5c", "7.1.7", "10.12.2"],
-      "cards": ["Esâ Afontov: Eco-Insurrectionist", "Kill Switch", "The Maker's Eye", "Hostile Takeover", "PAD Campaign", "Ice Wall", "Hedge Fund"],
+      "rules": [
+        "7.4.7a",
+        "7.3.5b",
+        "7.3.5c",
+        "7.1.7",
+        "10.12.2"
+      ],
+      "cards": [
+        "Esâ Afontov: Eco-Insurrectionist",
+        "Kill Switch",
+        "The Maker's Eye",
+        "Hostile Takeover",
+        "PAD Campaign",
+        "Ice Wall",
+        "Hedge Fund"
+      ],
       "position": "As 7.1.7-esa-mid-access, but the run is made with The Maker's Eye, played from the grip (the grip holds 2 other cards after it is played). Runner's turn, 4 clicks. Runner identity Esâ Afontov (link 0), no core damage suffered yet this turn, 2 cards in the grip and at least 3 in the stack (the brief gives no grip; 2 cards are placed so that the damage does not flatline the Runner). Kill Switch is the active current. HQ has 2 cards and Archives is empty. R&D has no ice and, from the top: Hostile Takeover, PAD Campaign, Ice Wall, Hedge Fund, then more cards. Neither player has scored anything.",
       "steps": [
         {
@@ -3484,7 +4551,10 @@
           "label": "sabotage",
           "do": "The Runner uses Esâ Afontov's ability: draw 1 card and sabotage 2. The Corp names no card from HQ."
         },
-        { "label": "after", "do": "The breach goes on until it is complete; the Runner trashes nothing." }
+        {
+          "label": "after",
+          "do": "The breach goes on until it is complete; the Runner trashes nothing."
+        }
       ],
       "expect": [
         {
@@ -3496,7 +4566,11 @@
         {
           "at": "after",
           "observe": "accessed",
-          "equals": ["Hostile Takeover", "Ice Wall", "Hedge Fund"],
+          "equals": [
+            "Hostile Takeover",
+            "Ice Wall",
+            "Hedge Fund"
+          ],
           "why": "The Maker's Eye: \"access 2 additional cards when you breach R&D\", so the random access limit is 3 (CR 7.3.5b) and one access has been used. CR 7.4.7a: \"whenever any cards enter, leave, or are reordered within the Corp's deck, all cards in the Corp's deck cease to be candidates. Then, if the random access limit has not been reached, the topmost eligible card in the deck becomes a candidate.\" The top card is now Ice Wall, then Hedge Fund."
         },
         {
@@ -3517,13 +4591,31 @@
       "id": "9.2.8b-marrow-regenesis",
       "example": "9.2.8b-marrow-regenesis",
       "confidence": "derived",
-      "rules": ["9.2.8b", "9.2.8e", "1.17.3e", "10.12.2"],
-      "cards": ["Marrow", "Regenesis", "Hostile Takeover"],
+      "rules": [
+        "9.2.8b",
+        "9.2.8e",
+        "1.17.3e",
+        "10.12.2"
+      ],
+      "cards": [
+        "Marrow",
+        "Regenesis",
+        "Hostile Takeover"
+      ],
       "position": "Corp's turn, 5 credits, 0 bad publicity. The Runner has Marrow installed. Archives holds exactly one card, a facedown Hostile Takeover put there on an earlier turn; no Corp card has been added to Archives this turn. Regenesis is installed with 3 advancement counters. HQ has 3 cards, R&D 20. The Corp's score area is empty.",
       "steps": [
-        { "label": "score", "do": "The Corp scores Regenesis. Regenesis and Marrow both become pending." },
-        { "label": "regenesis", "do": "The Corp uses Regenesis' ability on Hostile Takeover." },
-        { "label": "sabotage", "do": "Marrow's ability resolves: sabotage 1. The Corp names no card from HQ." }
+        {
+          "label": "score",
+          "do": "The Corp scores Regenesis. Regenesis and Marrow both become pending."
+        },
+        {
+          "label": "regenesis",
+          "do": "The Corp uses Regenesis' ability on Hostile Takeover."
+        },
+        {
+          "label": "sabotage",
+          "do": "Marrow's ability resolves: sabotage 1. The Corp names no card from HQ."
+        }
       ],
       "expect": [
         {
@@ -3580,12 +4672,26 @@
       "id": "9.6.10-marrow-kimberlite#a",
       "example": "9.6.10-marrow-kimberlite",
       "confidence": "derived",
-      "rules": ["9.2.8b", "9.2.8e", "10.12.2"],
-      "cards": ["Marrow", "Kimberlite Field", "PAD Campaign"],
+      "rules": [
+        "9.2.8b",
+        "9.2.8e",
+        "10.12.2"
+      ],
+      "cards": [
+        "Marrow",
+        "Kimberlite Field",
+        "PAD Campaign"
+      ],
       "position": "Corp's turn. The Runner has Marrow (printed install cost 2) installed. The Corp has a rezzed PAD Campaign (rez cost 2), Kimberlite Field installed with 4 advancement counters, 3 cards in HQ, 20 in R&D, and an empty Archives.",
       "steps": [
-        { "label": "score", "do": "The Corp scores Kimberlite Field and declines its ability." },
-        { "label": "sabotage", "do": "Marrow's ability resolves: sabotage 1. The Corp names no card from HQ." }
+        {
+          "label": "score",
+          "do": "The Corp scores Kimberlite Field and declines its ability."
+        },
+        {
+          "label": "sabotage",
+          "do": "Marrow's ability resolves: sabotage 1. The Corp names no card from HQ."
+        }
       ],
       "expect": [
         {
@@ -3618,16 +4724,30 @@
       "id": "9.6.10-marrow-kimberlite#b",
       "example": "9.6.10-marrow-kimberlite",
       "confidence": "derived",
-      "rules": ["9.6.10", "9.2.8b", "4.4.6b"],
-      "cards": ["Marrow", "Kimberlite Field", "PAD Campaign"],
+      "rules": [
+        "9.6.10",
+        "9.2.8b",
+        "4.4.6b"
+      ],
+      "cards": [
+        "Marrow",
+        "Kimberlite Field",
+        "PAD Campaign"
+      ],
       "position": "As 9.6.10-marrow-kimberlite#a: Corp's turn; the Runner has Marrow (printed install cost 2) installed; the Corp has a rezzed PAD Campaign (rez cost 2), Kimberlite Field with 4 advancement counters, 3 cards in HQ, 20 in R&D, and an empty Archives.",
       "steps": [
-        { "label": "score", "do": "The Corp scores Kimberlite Field. Kimberlite Field and Marrow both become pending." },
+        {
+          "label": "score",
+          "do": "The Corp scores Kimberlite Field. Kimberlite Field and Marrow both become pending."
+        },
         {
           "label": "kimberlite",
           "do": "The Corp resolves Kimberlite Field first: it trashes PAD Campaign and then trashes Marrow."
         },
-        { "label": "done", "do": "Everything still pending is resolved." }
+        {
+          "label": "done",
+          "do": "Everything still pending is resolved."
+        }
       ],
       "expect": [
         {
@@ -3666,8 +4786,18 @@
       "id": "10.13.1-big-deal-dividends#a",
       "example": "10.13.1-big-deal-dividends",
       "confidence": "derived",
-      "rules": ["10.13.1", "10.13.2", "5.4.3d", "5.4.3e", "5.6.3d"],
-      "cards": ["Big Deal", "Project Ingatan", "PAD Campaign"],
+      "rules": [
+        "10.13.1",
+        "10.13.2",
+        "5.4.3d",
+        "5.4.3e",
+        "5.6.3d"
+      ],
+      "cards": [
+        "Big Deal",
+        "Project Ingatan",
+        "PAD Campaign"
+      ],
       "position": "Corp's turn, 17 credits. Project Ingatan (advancement requirement 3) is installed with no advancement counters. Big Deal is in HQ. Archives holds one PAD Campaign (placed so that Project Ingatan's ability has a card to install).",
       "steps": [
         {
@@ -3716,8 +4846,18 @@
       "id": "10.13.1-big-deal-dividends#b",
       "example": "10.13.1-big-deal-dividends",
       "confidence": "derived",
-      "rules": ["10.13.1", "10.13.2", "5.4.3d", "5.4.3e", "5.6.3d"],
-      "cards": ["Big Deal", "Embedded Reporting", "Hedge Fund"],
+      "rules": [
+        "10.13.1",
+        "10.13.2",
+        "5.4.3d",
+        "5.4.3e",
+        "5.6.3d"
+      ],
+      "cards": [
+        "Big Deal",
+        "Embedded Reporting",
+        "Hedge Fund"
+      ],
       "position": "Corp's turn, 17 credits. Embedded Reporting (advancement requirement 3) is installed with no advancement counters. Big Deal is in HQ. R&D contains a Hedge Fund (placed so that Embedded Reporting's ability has an operation to find).",
       "steps": [
         {
@@ -3760,17 +4900,36 @@
       "id": "10.10.2-daeg-aaron",
       "example": "10.10.2-daeg-aaron",
       "confidence": "derived",
-      "rules": ["9.2.8d", "10.10.1", "10.10.2", "1.15.2"],
-      "cards": ["Daeg, First Net-Cat", "Aaron Marrón", "Earthrise Hotel", "Hostile Takeover"],
+      "rules": [
+        "9.2.8d",
+        "10.10.1",
+        "10.10.2",
+        "1.15.2"
+      ],
+      "cards": [
+        "Daeg, First Net-Cat",
+        "Aaron Marrón",
+        "Earthrise Hotel",
+        "Hostile Takeover"
+      ],
       "position": "Runner's turn. Daeg, First Net-Cat, Aaron Marrón (0 power counters) and Earthrise Hotel (3 power counters) are installed. Hostile Takeover is alone in a remote server with no ice.",
       "steps": [
         {
           "label": "steal",
           "do": "The Runner runs the remote and steals Hostile Takeover. Daeg's and Aaron Marrón's abilities are both pending."
         },
-        { "label": "probe-charge-aaron", "do": "Probe: the Runner resolves Daeg first and charges Aaron Marrón." },
-        { "label": "daeg", "do": "The Runner resolves Daeg first and charges Earthrise Hotel." },
-        { "label": "aaron", "do": "Aaron Marrón's ability resolves." }
+        {
+          "label": "probe-charge-aaron",
+          "do": "Probe: the Runner resolves Daeg first and charges Aaron Marrón."
+        },
+        {
+          "label": "daeg",
+          "do": "The Runner resolves Daeg first and charges Earthrise Hotel."
+        },
+        {
+          "label": "aaron",
+          "do": "Aaron Marrón's ability resolves."
+        }
       ],
       "expect": [
         {
@@ -3815,8 +4974,19 @@
       "id": "10.10.2-flux-curupira#a",
       "example": "10.10.2-flux-curupira",
       "confidence": "derived",
-      "rules": ["6.5.7a", "6.5.7b", "9.2.8d", "10.10.1", "10.10.2"],
-      "cards": ["Flux Capacitor", "Curupira", "Earthrise Hotel", "Ice Wall"],
+      "rules": [
+        "6.5.7a",
+        "6.5.7b",
+        "9.2.8d",
+        "10.10.1",
+        "10.10.2"
+      ],
+      "cards": [
+        "Flux Capacitor",
+        "Curupira",
+        "Earthrise Hotel",
+        "Ice Wall"
+      ],
       "position": "Runner's turn, 40 credits. A rezzed Ice Wall (strength 1, one subroutine) is the only ice protecting HQ and hosts Flux Capacitor. Curupira (strength 1, 0 power counters) and Earthrise Hotel (3 power counters) are installed.",
       "steps": [
         {
@@ -3827,8 +4997,14 @@
           "label": "probe-charge-curupira",
           "do": "Probe: the Runner resolves Flux Capacitor first and charges Curupira."
         },
-        { "label": "flux", "do": "The Runner resolves Flux Capacitor first and charges Earthrise Hotel." },
-        { "label": "curupira", "do": "Curupira's ability resolves." }
+        {
+          "label": "flux",
+          "do": "The Runner resolves Flux Capacitor first and charges Earthrise Hotel."
+        },
+        {
+          "label": "curupira",
+          "do": "Curupira's ability resolves."
+        }
       ],
       "expect": [
         {
@@ -3873,16 +5049,33 @@
       "id": "10.10.2-flux-curupira#b",
       "example": "10.10.2-flux-curupira",
       "confidence": "derived",
-      "rules": ["6.5.7a", "6.5.7b", "9.2.8d", "10.10.1", "10.10.2"],
-      "cards": ["Flux Capacitor", "Curupira", "Earthrise Hotel", "Ice Wall"],
+      "rules": [
+        "6.5.7a",
+        "6.5.7b",
+        "9.2.8d",
+        "10.10.1",
+        "10.10.2"
+      ],
+      "cards": [
+        "Flux Capacitor",
+        "Curupira",
+        "Earthrise Hotel",
+        "Ice Wall"
+      ],
       "position": "As 10.10.2-flux-curupira#a (Ice Wall on HQ hosting Flux Capacitor; Curupira with 0 power counters; Earthrise Hotel with 3), with the other order. The brief asks only whether the Runner may choose the order; this case reads the order it did not ask about.",
       "steps": [
         {
           "label": "break",
           "do": "The Runner runs HQ, encounters Ice Wall and pays 1 credit to break its only subroutine with Curupira. Flux Capacitor's and Curupira's abilities are both pending."
         },
-        { "label": "curupira", "do": "The Runner resolves Curupira's ability first." },
-        { "label": "flux", "do": "The Runner then resolves Flux Capacitor and charges Curupira." }
+        {
+          "label": "curupira",
+          "do": "The Runner resolves Curupira's ability first."
+        },
+        {
+          "label": "flux",
+          "do": "The Runner then resolves Flux Capacitor and charges Curupira."
+        }
       ],
       "expect": [
         {
@@ -3915,16 +5108,30 @@
       "id": "9.6.10-above-the-law-daeg#a",
       "example": "9.6.10-above-the-law-daeg",
       "confidence": "derived",
-      "rules": ["9.2.8b", "9.6.10", "10.10.1"],
-      "cards": ["Above the Law", "Daeg, First Net-Cat", "Earthrise Hotel"],
+      "rules": [
+        "9.2.8b",
+        "9.6.10",
+        "10.10.1"
+      ],
+      "cards": [
+        "Above the Law",
+        "Daeg, First Net-Cat",
+        "Earthrise Hotel"
+      ],
       "position": "Corp's turn. Above the Law is installed with 3 advancement counters. The Runner has Daeg, First Net-Cat and Earthrise Hotel (3 power counters) installed.",
       "steps": [
         {
           "label": "score",
           "do": "The Corp scores Above the Law. Above the Law's and Daeg's abilities are both pending."
         },
-        { "label": "trash-daeg", "do": "The Corp uses Above the Law to trash Daeg." },
-        { "label": "probe-charge", "do": "Probe: the Runner uses Daeg's ability to charge Earthrise Hotel." }
+        {
+          "label": "trash-daeg",
+          "do": "The Corp uses Above the Law to trash Daeg."
+        },
+        {
+          "label": "probe-charge",
+          "do": "Probe: the Runner uses Daeg's ability to charge Earthrise Hotel."
+        }
       ],
       "expect": [
         {
@@ -3957,16 +5164,31 @@
       "id": "9.6.10-above-the-law-daeg#b",
       "example": "9.6.10-above-the-law-daeg",
       "confidence": "derived",
-      "rules": ["9.2.8b", "9.6.9a", "10.10.1", "10.10.2"],
-      "cards": ["Above the Law", "Daeg, First Net-Cat", "Earthrise Hotel"],
+      "rules": [
+        "9.2.8b",
+        "9.6.9a",
+        "10.10.1",
+        "10.10.2"
+      ],
+      "cards": [
+        "Above the Law",
+        "Daeg, First Net-Cat",
+        "Earthrise Hotel"
+      ],
       "position": "As 9.6.10-above-the-law-daeg#a: Corp's turn; Above the Law installed with 3 advancement counters; the Runner has Daeg, First Net-Cat and Earthrise Hotel (3 power counters) installed.",
       "steps": [
         {
           "label": "score",
           "do": "The Corp scores Above the Law. Above the Law's and Daeg's abilities are both pending."
         },
-        { "label": "decline", "do": "The Corp trashes nothing with Above the Law and passes." },
-        { "label": "charge", "do": "The Runner uses Daeg's ability to charge Earthrise Hotel." }
+        {
+          "label": "decline",
+          "do": "The Corp trashes nothing with Above the Law and passes."
+        },
+        {
+          "label": "charge",
+          "do": "The Runner uses Daeg's ability to charge Earthrise Hotel."
+        }
       ],
       "expect": [
         {
@@ -3999,8 +5221,19 @@
       "id": "1.17.3f-kasi-charge#a",
       "example": "1.17.3f-kasi-charge",
       "confidence": "derived",
-      "rules": ["10.10.1", "9.6.7", "10.1.3", "10.3.1c", "1.17.2"],
-      "cards": ["Kasi String", "Flux Capacitor", "Corroder", "Ice Wall"],
+      "rules": [
+        "10.10.1",
+        "9.6.7",
+        "10.1.3",
+        "10.3.1c",
+        "1.17.2"
+      ],
+      "cards": [
+        "Kasi String",
+        "Flux Capacitor",
+        "Corroder",
+        "Ice Wall"
+      ],
       "position": "Runner's turn, 40 credits. The Runner has 6 agenda points and Kasi String installed with 3 power counters. The brief names no source for the charge: here a rezzed Ice Wall protects HQ and hosts Flux Capacitor, and Corroder is installed.",
       "steps": [
         {
@@ -4033,8 +5266,20 @@
       "id": "1.17.3f-kasi-charge#b",
       "example": "1.17.3f-kasi-charge",
       "confidence": "derived",
-      "rules": ["10.10.1", "9.6.7", "10.1.3", "1.17.3f", "10.3.1c"],
-      "cards": ["Kasi String", "Flux Capacitor", "Corroder", "Ice Wall", "Aaron Marrón"],
+      "rules": [
+        "10.10.1",
+        "9.6.7",
+        "10.1.3",
+        "1.17.3f",
+        "10.3.1c"
+      ],
+      "cards": [
+        "Kasi String",
+        "Flux Capacitor",
+        "Corroder",
+        "Ice Wall",
+        "Aaron Marrón"
+      ],
       "position": "As 1.17.3f-kasi-charge#a, but the Runner has 5 agenda points. Aaron Marrón is also installed with 0 power counters (placed here so that \"not stolen\" can be observed).",
       "steps": [
         {
@@ -4073,8 +5318,17 @@
       "id": "1.17.3f-kasi-run",
       "example": "1.17.3f-kasi-run",
       "confidence": "derived",
-      "rules": ["1.17.3f", "9.6.7", "10.1.3", "10.3.1c"],
-      "cards": ["Kasi String", "PAD Campaign", "Aaron Marrón"],
+      "rules": [
+        "1.17.3f",
+        "9.6.7",
+        "10.1.3",
+        "10.3.1c"
+      ],
+      "cards": [
+        "Kasi String",
+        "PAD Campaign",
+        "Aaron Marrón"
+      ],
       "position": "Runner's turn. The Runner has 5 agenda points, Kasi String installed with 3 power counters, and Aaron Marrón installed with 0 power counters (placed here so that \"not stolen\" can be observed). PAD Campaign is alone in a remote server with no ice. No run has been made this turn.",
       "steps": [
         {
@@ -4113,8 +5367,17 @@
       "id": "9.1.9a-magnet-flux",
       "example": "9.1.9a-magnet-flux",
       "confidence": "derived",
-      "rules": ["9.1.9a", "9.6.5b"],
-      "cards": ["Magnet", "Flux Capacitor", "Ice Wall", "Gordian Blade", "Earthrise Hotel"],
+      "rules": [
+        "9.1.9a",
+        "9.6.5b"
+      ],
+      "cards": [
+        "Magnet",
+        "Flux Capacitor",
+        "Ice Wall",
+        "Gordian Blade",
+        "Earthrise Hotel"
+      ],
       "position": "Runner's turn; both pools are 40 credits. A rezzed Ice Wall protects R&D and hosts Flux Capacitor. An unrezzed Magnet is the only ice protecting HQ. The Runner also has Gordian Blade and Earthrise Hotel (3 power counters) installed; the last two are placed here so that the subroutine can be broken and a charge would have a target.",
       "steps": [
         {
@@ -4125,7 +5388,10 @@
           "label": "break",
           "do": "The Runner encounters Magnet, pays 1 credit to raise Gordian Blade to strength 3 and 1 credit to break Magnet's subroutine."
         },
-        { "label": "probe-charge", "do": "Probe: the Runner uses Flux Capacitor's ability to charge Earthrise Hotel." }
+        {
+          "label": "probe-charge",
+          "do": "Probe: the Runner uses Flux Capacitor's ability to charge Earthrise Hotel."
+        }
       ],
       "expect": [
         {
@@ -4164,15 +5430,29 @@
       "id": "9.2.8f-tollbooth-backstitching#a",
       "example": "9.2.8f-tollbooth-backstitching",
       "confidence": "derived",
-      "rules": ["9.2.8b", "9.2.8e", "9.2.8f", "6.5.8a", "6.9.3a", "9.6.11"],
-      "cards": ["Backstitching", "Tollbooth", "Hedge Fund"],
+      "rules": [
+        "9.2.8b",
+        "9.2.8e",
+        "9.2.8f",
+        "6.5.8a",
+        "6.9.3a",
+        "9.6.11"
+      ],
+      "cards": [
+        "Backstitching",
+        "Tollbooth",
+        "Hedge Fund"
+      ],
       "position": "Runner's turn, 2 credits. Backstitching is installed and HQ was identified as the mark when the turn began. A rezzed Tollbooth is the only ice protecting HQ; HQ holds one card, Hedge Fund.",
       "steps": [
         {
           "label": "encounter",
           "do": "The Runner runs HQ and encounters Tollbooth. Tollbooth's ability and Backstitching's ability are both pending."
         },
-        { "label": "bypass", "do": "The Runner trashes Backstitching to bypass Tollbooth." },
+        {
+          "label": "bypass",
+          "do": "The Runner trashes Backstitching to bypass Tollbooth."
+        },
         {
           "label": "finish",
           "do": "The run goes on to its end; the Runner accesses the card in HQ and does not trash it."
@@ -4227,8 +5507,19 @@
       "id": "9.2.8f-tollbooth-backstitching#b",
       "example": "9.2.8f-tollbooth-backstitching",
       "confidence": "derived",
-      "rules": ["9.2.8b", "9.2.8e", "9.2.8f", "6.5.8a", "6.9.3a", "9.6.11"],
-      "cards": ["Backstitching", "Tollbooth", "Hedge Fund"],
+      "rules": [
+        "9.2.8b",
+        "9.2.8e",
+        "9.2.8f",
+        "6.5.8a",
+        "6.9.3a",
+        "9.6.11"
+      ],
+      "cards": [
+        "Backstitching",
+        "Tollbooth",
+        "Hedge Fund"
+      ],
       "position": "Runner's turn, 5 credits. Backstitching is installed and HQ was identified as the mark when the turn began. A rezzed Tollbooth is the only ice protecting HQ; HQ holds one card, Hedge Fund.",
       "steps": [
         {
@@ -4239,7 +5530,10 @@
           "label": "probe-pay-first",
           "do": "Probe: the Runner passes on Backstitching, pays Tollbooth's 3 credits when its ability resolves, and then trashes Backstitching to bypass Tollbooth."
         },
-        { "label": "bypass", "do": "The Runner trashes Backstitching to bypass Tollbooth." },
+        {
+          "label": "bypass",
+          "do": "The Runner trashes Backstitching to bypass Tollbooth."
+        },
         {
           "label": "finish",
           "do": "The run goes on to its end; the Runner accesses the card in HQ and does not trash it."
@@ -4300,8 +5594,19 @@
       "id": "9.2.8e-backstitching-window",
       "example": "9.2.8e-backstitching-window",
       "confidence": "derived",
-      "rules": ["6.9.3a", "6.9.3b", "9.2.8c", "9.2.8e", "9.5.2f", "9.6.11"],
-      "cards": ["Backstitching", "Enigma", "Gordian Blade"],
+      "rules": [
+        "6.9.3a",
+        "6.9.3b",
+        "9.2.8c",
+        "9.2.8e",
+        "9.5.2f",
+        "9.6.11"
+      ],
+      "cards": [
+        "Backstitching",
+        "Enigma",
+        "Gordian Blade"
+      ],
       "position": "Runner's turn, 40 credits. Backstitching and Gordian Blade are installed, and HQ was identified as the mark when the turn began. A rezzed Enigma is the only ice protecting HQ.",
       "steps": [
         {
@@ -4368,8 +5673,18 @@
       "id": "10.11.5-jak-virtuoso#a",
       "example": "10.11.5-jak-virtuoso",
       "confidence": "derived",
-      "rules": ["9.2.8d", "10.11.2", "10.11.5", "5.7.1d"],
-      "cards": ["Jak Sinclair", "Virtuoso", "Hedge Fund", "Ice Wall"],
+      "rules": [
+        "9.2.8d",
+        "10.11.2",
+        "10.11.5",
+        "5.7.1d"
+      ],
+      "cards": [
+        "Jak Sinclair",
+        "Virtuoso",
+        "Hedge Fund",
+        "Ice Wall"
+      ],
       "position": "The Runner's turn begins with Jak Sinclair and Virtuoso installed and 4 clicks. No server has ice. HQ holds exactly one card, Hedge Fund; the top card of R&D is Ice Wall. There is no mark yet, and the random choice of the mark gives R&D.",
       "steps": [
         {
@@ -4391,7 +5706,10 @@
         {
           "at": "jak",
           "observe": "accessed",
-          "equals": ["Ice Wall", "Hedge Fund"],
+          "equals": [
+            "Ice Wall",
+            "Hedge Fund"
+          ],
           "why": "Virtuoso: \"The first time each turn you make a successful run on your mark, if that server is HQ, access 1 additional card when you breach HQ. Otherwise, breach HQ when the run ends.\" R&D was already the mark when Jak Sinclair's run became successful, and it is not HQ, so HQ is breached as the run ends: Ice Wall from R&D, then the one card in HQ. A ruling on Virtuoso places this breach after the run has ended."
         },
         {
@@ -4406,8 +5724,18 @@
       "id": "10.11.5-jak-virtuoso#b",
       "example": "10.11.5-jak-virtuoso",
       "confidence": "derived",
-      "rules": ["9.2.8d", "10.11.2", "10.11.5", "5.7.1d"],
-      "cards": ["Jak Sinclair", "Virtuoso", "Hedge Fund", "Ice Wall"],
+      "rules": [
+        "9.2.8d",
+        "10.11.2",
+        "10.11.5",
+        "5.7.1d"
+      ],
+      "cards": [
+        "Jak Sinclair",
+        "Virtuoso",
+        "Hedge Fund",
+        "Ice Wall"
+      ],
       "position": "The Runner's turn begins with Jak Sinclair and Virtuoso installed and 4 clicks. No server has ice. HQ holds exactly one card, Hedge Fund; the top card of R&D is Ice Wall. There is no mark yet, and the random choice of the mark gives R&D.",
       "steps": [
         {
@@ -4427,7 +5755,9 @@
         {
           "at": "jak",
           "observe": "accessed",
-          "equals": ["Ice Wall"],
+          "equals": [
+            "Ice Wall"
+          ],
           "why": "CR 9.2.8d lets the Runner resolve Jak Sinclair first. There is no mark during this run, so Virtuoso's \"successful run on your mark\" is not met and HQ is not breached as the run ends."
         },
         {
@@ -4439,7 +5769,9 @@
         {
           "at": "virtuoso",
           "observe": "accessed",
-          "equals": ["Ice Wall"],
+          "equals": [
+            "Ice Wall"
+          ],
           "why": "CR 10.11.5: \"When a condition checks a game property related to a player's mark, it only checks from the moment that server was designated as the mark.\" The earlier run on R&D does not count afterwards either: HQ is still not breached."
         },
         {
@@ -4451,7 +5783,10 @@
         {
           "at": "second-run",
           "observe": "accessed",
-          "equals": ["Ice Wall", "Hedge Fund"],
+          "equals": [
+            "Ice Wall",
+            "Hedge Fund"
+          ],
           "why": "The cards accessed during and after the run of this step. CR 10.11.5 and its example (an earlier successful run on a server that was not yet the mark does not use up \"the first time\"): this is the first successful run on the mark this turn, the mark is not HQ, so Virtuoso breaches HQ when the run ends."
         },
         {
@@ -4466,8 +5801,17 @@
       "id": "6.1.3c-konjin-tunnel-vision#a",
       "example": "6.1.3c-konjin-tunnel-vision",
       "confidence": "derived",
-      "rules": ["6.1.3c", "6.5.9a", "6.5.9b", "10.11.1"],
-      "cards": ["Konjin", "Tunnel Vision", "Enigma"],
+      "rules": [
+        "6.1.3c",
+        "6.5.9a",
+        "6.5.9b",
+        "10.11.1"
+      ],
+      "cards": [
+        "Konjin",
+        "Tunnel Vision",
+        "Enigma"
+      ],
       "position": "Runner's turn, 4 clicks, 40 credits. Tunnel Vision is installed and HQ was identified as the mark when the turn began. A rezzed Konjin is the only ice protecting HQ; a rezzed Enigma protects R&D.",
       "steps": [
         {
@@ -4478,7 +5822,10 @@
           "label": "probe-break",
           "do": "Probe: the Runner pays 2 credits to break Enigma's subroutines with Tunnel Vision."
         },
-        { "label": "subs", "do": "The Runner breaks nothing and Enigma's subroutines resolve." }
+        {
+          "label": "subs",
+          "do": "The Runner breaks nothing and Enigma's subroutines resolve."
+        }
       ],
       "expect": [
         {
@@ -4511,8 +5858,16 @@
       "id": "6.1.3c-konjin-tunnel-vision#b",
       "example": "6.1.3c-konjin-tunnel-vision",
       "confidence": "derived",
-      "rules": ["6.1.3c", "6.5.9a", "10.11.1"],
-      "cards": ["Konjin", "Tunnel Vision", "Enigma"],
+      "rules": [
+        "6.1.3c",
+        "6.5.9a",
+        "10.11.1"
+      ],
+      "cards": [
+        "Konjin",
+        "Tunnel Vision",
+        "Enigma"
+      ],
       "position": "As 6.1.3c-konjin-tunnel-vision#a, but R&D was identified as the mark: Runner's turn, 4 clicks, 40 credits, Tunnel Vision installed; a rezzed Konjin is the only ice protecting HQ and a rezzed Enigma protects R&D.",
       "steps": [
         {
@@ -4559,16 +5914,32 @@
       "id": "10.8.3-trace-spend-no-link#a",
       "example": "10.8.3-trace-spend-no-link",
       "confidence": "derived",
-      "rules": ["10.8.2", "10.8.3", "10.8.4", "10.7.1"],
-      "cards": ["Warroid Tracker", "PAD Campaign", "Cyberfeeder", "Daily Casts"],
+      "rules": [
+        "10.8.2",
+        "10.8.3",
+        "10.8.4",
+        "10.7.1"
+      ],
+      "cards": [
+        "Warroid Tracker",
+        "PAD Campaign",
+        "Cyberfeeder",
+        "Daily Casts"
+      ],
       "position": "Runner's turn; both pools are 40 credits. The Runner has 0 link and has Cyberfeeder and Daily Casts installed. A remote server with no ice holds a rezzed Warroid Tracker and PAD Campaign (trash cost 4).",
       "steps": [
         {
           "label": "trash",
           "do": "The Runner runs the remote, accesses PAD Campaign and pays 4 credits to trash it. Warroid Tracker's trace[4] begins."
         },
-        { "label": "corp-spend", "do": "The Corp spends 1 credit on the trace." },
-        { "label": "runner-spend", "do": "The Runner spends 5 credits on the trace." }
+        {
+          "label": "corp-spend",
+          "do": "The Corp spends 1 credit on the trace."
+        },
+        {
+          "label": "runner-spend",
+          "do": "The Runner spends 5 credits on the trace."
+        }
       ],
       "expect": [
         {
@@ -4619,16 +5990,30 @@
       "id": "10.8.3-trace-spend-no-link#b",
       "example": "10.8.3-trace-spend-no-link",
       "confidence": "derived",
-      "rules": ["10.8.2", "10.8.3", "10.8.4", "10.8.5"],
-      "cards": ["Taurus", "Cyberfeeder"],
+      "rules": [
+        "10.8.2",
+        "10.8.3",
+        "10.8.4",
+        "10.8.5"
+      ],
+      "cards": [
+        "Taurus",
+        "Cyberfeeder"
+      ],
       "position": "Runner's turn; both pools are 40 credits. The Runner has 0 link, Cyberfeeder installed and no icebreaker. A rezzed Taurus is the only ice protecting HQ.",
       "steps": [
         {
           "label": "encounter",
           "do": "The Runner runs HQ, encounters Taurus and breaks nothing. Its subroutine resolves and the trace[2] begins."
         },
-        { "label": "corp-spend", "do": "The Corp spends nothing on the trace." },
-        { "label": "runner-spend", "do": "The Runner spends 2 credits on the trace." }
+        {
+          "label": "corp-spend",
+          "do": "The Corp spends nothing on the trace."
+        },
+        {
+          "label": "runner-spend",
+          "do": "The Runner spends 2 credits on the trace."
+        }
       ],
       "expect": [
         {
@@ -4668,15 +6053,36 @@
       "run": false,
       "skip": "The engine leaves the agenda in two zones here, the Corp's score area and the remote's root, and tests/setup/invariants.ts refuses a new test that does so. Its driver, run once, differed on 4 observations: at access the card is still installed and still in the remote's root; at the end it is still there and the remote still exists. The skipped test in tests/state/keywordsAndCredits/area-15-keywords.test.ts (Quantum Predictive Model, a tag) holds the fault; area 11 turns this case on when it fixes it.",
       "confidence": "derived",
-      "rules": ["4.1.1c", "4.1.2b", "7.1.2", "7.1.6", "7.1.7", "7.2.1", "10.5.2", "9.6.5c", "1.17.1", "1.17.3e", "1.17.4", "4.6.8e", "8.5.8", "10.3.1h", "6.9.5"],
-      "cards": ["Quantum Predictive Model"],
+      "rules": [
+        "4.1.1c",
+        "4.1.2b",
+        "7.1.2",
+        "7.1.6",
+        "7.1.7",
+        "7.2.1",
+        "10.5.2",
+        "9.6.5c",
+        "1.17.1",
+        "1.17.3e",
+        "1.17.4",
+        "4.6.8e",
+        "8.5.8",
+        "10.3.1h",
+        "6.9.5"
+      ],
+      "cards": [
+        "Quantum Predictive Model"
+      ],
       "position": "Runner's turn. The Runner has 1 tag and no Paparazzi. Quantum Predictive Model (1 agenda point) is the only card in the root of a remote server with no ice; it is unrezzed and has no counters. Both score areas are empty.",
       "steps": [
         {
           "label": "access",
           "do": "The Runner runs that remote server, the run succeeds, and the Runner accesses Quantum Predictive Model. Its ability resolves."
         },
-        { "label": "end", "do": "The run is over." }
+        {
+          "label": "end",
+          "do": "The run is over."
+        }
       ],
       "expect": [
         {
@@ -4718,7 +6124,9 @@
         {
           "at": "access",
           "observe": "accessed",
-          "equals": ["Quantum Predictive Model"],
+          "equals": [
+            "Quantum Predictive Model"
+          ],
           "why": "The card was accessed (CR 7.2.1) before its ability moved it; it was the only candidate."
         },
         {
@@ -7940,6 +9348,653 @@
           "observe": "runner.tags",
           "equals": 2,
           "why": "Tags stay until removed (CR 10.5.4)."
+        }
+      ]
+    },
+    {
+      "id": "1.10.3c-corroder-pool-over-fund",
+      "example": "1.10.3c-corroder-pool-over-fund",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3c",
+        "10.6.2",
+        "10.6.3a",
+        "6.9.1b",
+        "6.9.3b",
+        "3.9.5g"
+      ],
+      "cards": [
+        "Corroder",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn. The Corp has 1 bad publicity. The Runner has 5 credits in the credit pool and an installed Corroder (fracter, strength 2). A server is protected by one rezzed Ice Wall (barrier, strength 1, no advancement counters, one subroutine).",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs that server and encounters Ice Wall."
+        },
+        {
+          "label": "break",
+          "do": "In the encounter's paid ability window the Runner uses Corroder's 'Interface -> 1 credit: Break 1 barrier subroutine' on Ice Wall's subroutine and chooses to pay the 1 credit from the credit pool, leaving the bad publicity fund alone."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "runner.badPublicityFund",
+          "equals": 1,
+          "why": "CR 6.9.1b / 10.6.3a: 'the Runner adds 1 credit from the bank to the bad publicity fund for each bad publicity the Corp has.' The Corp has 1."
+        },
+        {
+          "at": "run",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "CR 10.6.2: credits in the bad publicity fund 'are not part of the Runner's credit pool', so filling the fund does not change the pool."
+        },
+        {
+          "at": "break",
+          "observe": "legal(break)",
+          "equals": true,
+          "why": "CR 1.10.3c: 'By default, the credits must come from the player's credit pool... If any such abilities apply, the player chooses how to divide the credits they are spending from among the allowed locations.' CR 10.6.2 says the Runner 'can' spend fund credits during runs, not that they must, so paying from the pool while the fund holds a credit is the Runner's choice. Corroder's strength 2 is at least Ice Wall's 1 (CR 3.9.5g)."
+        },
+        {
+          "at": "break",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Corroder: '1 credit: Break 1 barrier subroutine.' The Runner chose the pool: 5 - 1 = 4 (CR 1.10.3c)."
+        },
+        {
+          "at": "break",
+          "observe": "runner.badPublicityFund",
+          "equals": 1,
+          "why": "The Runner chose not to spend from the fund (CR 1.10.3c), and the fund is only emptied at step 6.9.6b when the run ends (CR 10.6.3b), so its 1 credit is still there."
+        }
+      ]
+    },
+    {
+      "id": "10.6.2-corroder-fund-over-pool",
+      "example": "10.6.2-corroder-fund-over-pool",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3c",
+        "10.6.2",
+        "10.6.3a",
+        "6.9.1b",
+        "6.9.3b",
+        "3.9.5g"
+      ],
+      "cards": [
+        "Corroder",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn. The Corp has 1 bad publicity. The Runner has 5 credits in the credit pool and an installed Corroder (fracter, strength 2). A server is protected by one rezzed Ice Wall (barrier, strength 1, no advancement counters, one subroutine).",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs that server and encounters Ice Wall."
+        },
+        {
+          "label": "break",
+          "do": "In the encounter's paid ability window the Runner uses Corroder's 'Interface -> 1 credit: Break 1 barrier subroutine' on Ice Wall's subroutine and chooses to pay the 1 credit from the bad publicity fund, leaving the credit pool alone."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "runner.badPublicityFund",
+          "equals": 1,
+          "why": "CR 6.9.1b / 10.6.3a: the Runner adds 1 credit to the bad publicity fund for each bad publicity the Corp has. The Corp has 1."
+        },
+        {
+          "at": "break",
+          "observe": "legal(break)",
+          "equals": true,
+          "why": "CR 10.6.2: 'The Runner can spend credits in the bad publicity fund during runs.' The rule names no kind of cost, so an icebreaker's trigger cost paid during the run qualifies; CR 1.10.3c lets the Runner choose the fund over the pool."
+        },
+        {
+          "at": "break",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The whole 1-credit cost came from the fund, which is 'not part of the Runner's credit pool' (CR 10.6.2), so the pool stays at 5."
+        },
+        {
+          "at": "break",
+          "observe": "runner.badPublicityFund",
+          "equals": 0,
+          "why": "The fund held 1 credit (CR 6.9.1b) and the Runner spent it on Corroder's 1-credit cost: 1 - 1 = 0."
+        }
+      ]
+    },
+    {
+      "id": "1.10.3c-cyberfeeder-pool-chosen",
+      "example": "1.10.3c-cyberfeeder-pool-chosen",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3c",
+        "1.10.4b",
+        "1.10.5a",
+        "6.9.3b",
+        "3.9.5g"
+      ],
+      "cards": [
+        "Cyberfeeder",
+        "Corroder",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn. The Corp has no bad publicity. The Runner has 5 credits in the credit pool, an installed Cyberfeeder with its 1 recurring credit on it, and an installed Corroder (strength 2). A server is protected by one rezzed Ice Wall (barrier, strength 1, one subroutine).",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs that server and encounters Ice Wall."
+        },
+        {
+          "label": "break",
+          "do": "The Runner uses Corroder's '1 credit: Break 1 barrier subroutine' on Ice Wall's subroutine and chooses to pay the 1 credit from the credit pool, not with Cyberfeeder's credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "break",
+          "observe": "legal(break)",
+          "equals": true,
+          "why": "CR 1.10.3c: when an ability allows spending hosted credits, 'the player chooses how to divide the credits they are spending from among the allowed locations.' Cyberfeeder's 'Use this credit to pay for using icebreakers' allows its credit to be used (CR 1.10.4b: 'can be spent'), it does not require it, so the pool is a legal choice."
+        },
+        {
+          "at": "break",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Corroder's break costs 1 credit and the Runner chose the pool: 5 - 1 = 4 (CR 1.10.3c)."
+        },
+        {
+          "at": "break",
+          "observe": "counters(Cyberfeeder,credit)",
+          "equals": 1,
+          "why": "The Runner chose not to spend Cyberfeeder's credit (CR 1.10.3c), and CR 1.10.4: a player 'can only interact with those credits as instructed by card abilities', so nothing else removes it."
+        }
+      ]
+    },
+    {
+      "id": "1.10.5a-mumba-derez-rez",
+      "example": "1.10.5a-mumba-derez-rez",
+      "confidence": "inferred",
+      "rules": [
+        "1.10.5a",
+        "1.10.5b",
+        "1.10.5c",
+        "1.10.5d",
+        "8.1.3",
+        "8.1.2e",
+        "1.13.13",
+        "5.6.1c"
+      ],
+      "cards": [
+        "Mumba Temple",
+        "Divert Power",
+        "Paricia"
+      ],
+      "position": "Corp's turn. Mumba Temple (2 recurring credits, 'Use these credits to rez cards', rez cost 1) is rezzed in the root of a remote server with 2 credits on it. The Corp has Divert Power in HQ and enough credits in the pool to pay Divert Power's play cost of 2 and Mumba Temple's rez cost from the pool. The Corp spends none of Mumba Temple's credits at any point.",
+      "steps": [
+        {
+          "label": "derez",
+          "do": "The Corp plays Divert Power and derezzes only Mumba Temple."
+        },
+        {
+          "label": "rez",
+          "do": "Later that turn the Corp rezzes Mumba Temple again (with Divert Power's 'You may rez a card' or in a later rez window; the credits on Mumba Temple are not used to pay for it)."
+        },
+        {
+          "label": "next-turn",
+          "do": "The Runner's turn passes with no rez. The Corp's next turn begins (step 5.6.1c has happened and the turn has formally begun)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "derez",
+          "observe": "rezzed(Mumba Temple)",
+          "equals": false,
+          "why": "Divert Power: 'Derez any number of cards.' CR 8.1.3: 'To derez a rezzed card is to turn it facedown.'"
+        },
+        {
+          "at": "derez",
+          "observe": "counters(Mumba Temple,credit)",
+          "equals": 2,
+          "why": "CR 8.1.3 and 8.1.3c: derezzing only turns the card facedown and 'has no component steps'. Hosted objects leave a card only when the host changes zones (CR 1.13.13), and a derezzed card stays installed where it was, so the 2 credits stay on it. Reading rejected: the credits return to the bank when the card stops being active; no rule says so."
+        },
+        {
+          "at": "rez",
+          "observe": "rezzed(Mumba Temple)",
+          "equals": true,
+          "why": "CR 8.1.2e: the Corp pays the rez cost and turns the card faceup."
+        },
+        {
+          "at": "rez",
+          "observe": "counters(Mumba Temple,credit)",
+          "equals": 4,
+          "why": "CR 1.10.5a: 'N recurring' means 'When this card becomes active, place N credits on it.' That half of the definition has no 'if there are fewer than N' condition, unlike the turn-begin half, and CR 1.10.5b says the placement happens 'as soon as the card is turned faceup'. The card becomes active again on the rez, so 2 more are placed on the 2 still there: 4. Reading rejected: CR 1.10.5d ('Recurring credits do not accumulate. They are refilled only up to the indicated number') makes the rez a top-up to 2. I rejected it because 1.10.5d speaks of the refill, which 1.10.5c places at step 5.6.1c, and the Paricia ruling's 'If there are already as many credits as the number indicated (or more)' allows for a card holding more than N."
+        },
+        {
+          "at": "next-turn",
+          "observe": "counters(Mumba Temple,credit)",
+          "equals": 4,
+          "why": "CR 1.10.5a: before the turn begins, 'if there are fewer than N credits on this card, place credits on it until there are N'. 4 is not fewer than 2, so none are placed, and CR 1.10.5d only limits the refill ('refilled only up to the indicated number'); nothing removes the extra credits. If the rez had left 2, this would also read 2."
+        }
+      ]
+    },
+    {
+      "id": "1.10.4b-omni-drive-not-hosted",
+      "example": "1.10.4b-omni-drive-not-hosted",
+      "confidence": "derived",
+      "rules": [
+        "1.10.4",
+        "1.10.4b",
+        "1.10.3c",
+        "1.16.1",
+        "1.13.10"
+      ],
+      "cards": [
+        "Omni-drive",
+        "Corroder",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn, during a run. The Runner has 0 credits in the credit pool. Omni-drive is installed with its 1 recurring credit on it and hosts no program. Corroder (strength 2) is installed, not hosted on anything. The Corp has no bad publicity. The Runner is encountering a rezzed Ice Wall (barrier, strength 1, one subroutine).",
+      "steps": [
+        {
+          "label": "break",
+          "do": "In the encounter's paid ability window the Runner tries to use Corroder's '1 credit: Break 1 barrier subroutine' on Ice Wall's subroutine, paying with the credit on Omni-drive."
+        }
+      ],
+      "expect": [
+        {
+          "at": "break",
+          "observe": "legal(break)",
+          "equals": false,
+          "why": "Omni-drive: 'Use this credit to pay for using the hosted program.' Corroder is not hosted on Omni-drive (CR 1.13.10: 'hosted' refers only to objects hosted on that card), so CR 1.10.4b does not let the credit be spent on Corroder: it can be spent 'for the specified actions or abilities' only. With 0 in the pool the Runner cannot pay the 1 credit, and CR 1.16.1: 'If a player cannot pay the full cost of an action or ability all at once with cards and counters they control, they cannot use the effect associated with that cost.'"
+        },
+        {
+          "at": "break",
+          "observe": "counters(Omni-drive,credit)",
+          "equals": 1,
+          "why": "The ability could not be used, so nothing was spent (CR 1.16.1, 1.10.4)."
+        },
+        {
+          "at": "break",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "Nothing was paid and nothing gained."
+        }
+      ]
+    },
+    {
+      "id": "1.10.4b-omni-drive-hosted",
+      "example": "1.10.4b-omni-drive-hosted",
+      "confidence": "derived",
+      "rules": [
+        "1.10.4b",
+        "1.10.3c",
+        "9.1.6a",
+        "3.9.5g"
+      ],
+      "cards": [
+        "Omni-drive",
+        "Corroder",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn, during a run. The Runner has 0 credits in the credit pool. Omni-drive is installed with its 1 recurring credit on it, and Corroder (1 MU, strength 2) is installed hosted on Omni-drive. The Corp has no bad publicity. The Runner is encountering a rezzed Ice Wall (barrier, strength 1, one subroutine).",
+      "steps": [
+        {
+          "label": "break",
+          "do": "In the encounter's paid ability window the Runner uses Corroder's '1 credit: Break 1 barrier subroutine' on Ice Wall's subroutine, paying with the credit on Omni-drive."
+        }
+      ],
+      "expect": [
+        {
+          "at": "break",
+          "observe": "legal(break)",
+          "equals": true,
+          "why": "Omni-drive: 'Use this credit to pay for using the hosted program.' Corroder is the hosted program, and paying a paid ability's trigger cost is using it (CR 9.1.6a), so CR 1.10.4b lets the credit be spent 'as if [it] were in the player's credit pool' for this. It covers the full 1-credit cost. The CR 1.10.3c example with Cyberfeeder and Atman is the same payment."
+        },
+        {
+          "at": "break",
+          "observe": "counters(Omni-drive,credit)",
+          "equals": 0,
+          "why": "The 1 credit on Omni-drive paid Corroder's cost: 1 - 1 = 0."
+        },
+        {
+          "at": "break",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "The pool was empty and was not used."
+        }
+      ]
+    },
+    {
+      "id": "1.10.5a-smoke-corroder",
+      "example": "1.10.5a-smoke-corroder",
+      "confidence": "derived",
+      "rules": [
+        "1.10.5a",
+        "1.10.5b",
+        "1.10.5c",
+        "1.10.5d",
+        "1.10.4b",
+        "9.1.6a",
+        "5.7.1c"
+      ],
+      "cards": [
+        "Ele \"Smoke\" Scovak: Cynosure of the Net",
+        "Corroder",
+        "Ice Wall"
+      ],
+      "position": "The Runner's identity is Ele \"Smoke\" Scovak: Cynosure of the Net (1 recurring credit, 'Use this credit to pay for using icebreakers'). Runner's turn: 0 credits in the credit pool, the identity's credit not yet spent, Corroder (strength 2) installed. The Corp has no bad publicity. A server is protected by one rezzed Ice Wall (barrier, strength 1, one subroutine).",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner runs that server and encounters Ice Wall. Nothing has been paid yet."
+        },
+        {
+          "label": "break",
+          "do": "The Runner uses Corroder's '1 credit: Break 1 barrier subroutine' on Ice Wall's subroutine, paying with the credit on the identity."
+        },
+        {
+          "label": "next-turn",
+          "do": "The turn ends, the Corp takes a turn, and the Runner's next turn begins (step 5.7.1c has happened and the turn has formally begun). The Runner has spent nothing more."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "counters(Ele \"Smoke\" Scovak: Cynosure of the Net,credit)",
+          "equals": 1,
+          "why": "CR 1.10.5a: 'When this card becomes active, place N credits on it', and the refill before each of the Runner's turns keeps it at N = 1 (CR 1.10.5c). The position has it unspent."
+        },
+        {
+          "at": "break",
+          "observe": "legal(break)",
+          "equals": true,
+          "why": "The identity: 'Use this credit to pay for using icebreakers.' Corroder is an icebreaker and paying its trigger cost is using it (CR 9.1.6a), so CR 1.10.4b lets the credit be spent as if it were in the pool. It covers the full 1-credit cost with the pool at 0."
+        },
+        {
+          "at": "break",
+          "observe": "counters(Ele \"Smoke\" Scovak: Cynosure of the Net,credit)",
+          "equals": 0,
+          "why": "The identity's 1 credit paid Corroder's cost: 1 - 1 = 0."
+        },
+        {
+          "at": "break",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "The pool was empty and was not used."
+        },
+        {
+          "at": "next-turn",
+          "observe": "counters(Ele \"Smoke\" Scovak: Cynosure of the Net,credit)",
+          "equals": 1,
+          "why": "CR 1.10.5a: 'Before abilities meet their trigger conditions for your turn beginning, if there are fewer than N credits on this card, place credits on it until there are N.' CR 1.10.5c: the Runner's recurring credits refill at step 5.7.1c. 0 is fewer than 1, so 1 is placed; CR 1.10.5d caps it at 1."
+        }
+      ]
+    },
+    {
+      "id": "1.10.4b-smoke-smc#a",
+      "example": "1.10.4b-smoke-smc",
+      "confidence": "derived",
+      "rules": [
+        "1.10.4",
+        "1.10.4b",
+        "1.16.1",
+        "9.1.6a"
+      ],
+      "cards": [
+        "Ele \"Smoke\" Scovak: Cynosure of the Net",
+        "Self-modifying Code"
+      ],
+      "position": "The Runner's identity is Ele \"Smoke\" Scovak: Cynosure of the Net with its 1 recurring credit unspent ('Use this credit to pay for using icebreakers'). Runner's turn, 0 credits in the credit pool. Self-modifying Code (a program with no icebreaker subtype; '2 credits, trash: Search your stack for 1 program. Install it.') is installed, and the stack holds a program. No run is in progress and the Corp has no bad publicity.",
+      "steps": [
+        {
+          "label": "smc",
+          "do": "In a paid ability window the Runner tries to use Self-modifying Code's ability, which needs 2 credits, counting on the identity's credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "smc",
+          "observe": "legal(smc)",
+          "equals": false,
+          "why": "The identity: 'Use this credit to pay for using icebreakers.' Paying Self-modifying Code's trigger cost is using Self-modifying Code (CR 9.1.6a), which is not an icebreaker, so CR 1.10.4b does not let the credit be spent on it. The Runner can therefore spend 0 of the 2 credits needed, and CR 1.16.1: a player who 'cannot pay the full cost... all at once' cannot use the ability."
+        },
+        {
+          "at": "smc",
+          "observe": "counters(Ele \"Smoke\" Scovak: Cynosure of the Net,credit)",
+          "equals": 1,
+          "why": "The ability could not be used, so nothing was spent."
+        },
+        {
+          "at": "smc",
+          "observe": "installed(Self-modifying Code)",
+          "equals": true,
+          "why": "The trash is part of the trigger cost that could not be paid in full (CR 1.16.1), so Self-modifying Code stays installed."
+        }
+      ]
+    },
+    {
+      "id": "1.10.4b-smoke-smc#b",
+      "example": "1.10.4b-smoke-smc",
+      "confidence": "derived",
+      "rules": [
+        "1.10.4",
+        "1.10.4b",
+        "1.16.1",
+        "9.1.6a"
+      ],
+      "cards": [
+        "Ele \"Smoke\" Scovak: Cynosure of the Net",
+        "Self-modifying Code"
+      ],
+      "position": "The Runner's identity is Ele \"Smoke\" Scovak: Cynosure of the Net with its 1 recurring credit unspent ('Use this credit to pay for using icebreakers'). Runner's turn, 1 credit in the credit pool. Self-modifying Code (a program with no icebreaker subtype; '2 credits, trash: Search your stack for 1 program. Install it.') is installed, and the stack holds a program. No run is in progress and the Corp has no bad publicity.",
+      "steps": [
+        {
+          "label": "smc",
+          "do": "In a paid ability window the Runner tries to use Self-modifying Code's ability, paying its 2 credits as 1 from the credit pool and the identity's credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "smc",
+          "observe": "legal(smc)",
+          "equals": false,
+          "why": "The identity's credit pays 'for using icebreakers' only, and Self-modifying Code is not an icebreaker (CR 1.10.4b, 9.1.6a), so the only credit the Runner can spend on this cost is the 1 in the pool. 1 is less than the 2 needed, and CR 1.16.1 requires the full cost all at once."
+        },
+        {
+          "at": "smc",
+          "observe": "runner.credits",
+          "equals": 1,
+          "why": "The ability could not be used, so nothing was spent (CR 1.16.1)."
+        },
+        {
+          "at": "smc",
+          "observe": "counters(Ele \"Smoke\" Scovak: Cynosure of the Net,credit)",
+          "equals": 1,
+          "why": "The ability could not be used, so nothing was spent."
+        },
+        {
+          "at": "smc",
+          "observe": "installed(Self-modifying Code)",
+          "equals": true,
+          "why": "The trash is part of the trigger cost that could not be paid in full (CR 1.16.1)."
+        }
+      ]
+    },
+    {
+      "id": "1.10.4b-code-siphon-sahasrara",
+      "example": "1.10.4b-code-siphon-sahasrara",
+      "confidence": "derived",
+      "rules": [
+        "1.10.4b",
+        "1.10.3c",
+        "1.16.2a",
+        "1.16.4a",
+        "1.16.4b"
+      ],
+      "cards": [
+        "Code Siphon",
+        "Sahasrara",
+        "Magnum Opus"
+      ],
+      "position": "Runner's turn, with a click to spend. The Runner has 0 credits in the credit pool, no tags, Code Siphon (play cost 0) in the grip, and an installed Sahasrara (1 MU) with 2 credits on it ('Use these credits to install programs'). Magnum Opus (install cost 5, 2 MU) is in the stack. Memory limit 4. R&D is protected by one piece of unrezzed ice, which the Corp does not rez. The Corp has no bad publicity.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner plays Code Siphon and runs R&D. The Corp leaves the ice unrezzed and the run is successful."
+        },
+        {
+          "label": "install",
+          "do": "Instead of breaching R&D the Runner searches the stack for Magnum Opus and installs it, paying with the 2 credits on Sahasrara. The rest of Code Siphon resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "legal(install)",
+          "equals": true,
+          "why": "Code Siphon: 'Install it, paying 3 credits less for each piece of ice protecting R&D.' One piece of ice protects R&D (rezzed or not), so the install cost is 5 - 3 = 2 (CR 1.16.2a). Sahasrara: 'Use these credits to install programs'; Magnum Opus is a program and installing it does not trash Sahasrara (1 + 2 MU fits in 4), so CR 1.10.4b lets Sahasrara's 2 credits pay the whole cost with the pool at 0. An install through a card effect still pays the install cost (CR 1.16.4a), which is what Sahasrara's credits are for."
+        },
+        {
+          "at": "install",
+          "observe": "zone(Magnum Opus)",
+          "equals": "rig",
+          "why": "The install cost of 2 was paid in full from Sahasrara, so Magnum Opus is installed (CR 1.16.4b)."
+        },
+        {
+          "at": "install",
+          "observe": "counters(Sahasrara,credit)",
+          "equals": 0,
+          "why": "Both of Sahasrara's credits paid the reduced install cost of 2: 2 - 2 = 0."
+        },
+        {
+          "at": "install",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "Code Siphon's play cost is 0 and the install was paid from Sahasrara, so the empty pool is unchanged."
+        },
+        {
+          "at": "install",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "Code Siphon: 'Install it... and then take 1 tag.' The install happened, so the Runner takes the tag."
+        },
+        {
+          "at": "install",
+          "observe": "accessed",
+          "equals": [],
+          "why": "Code Siphon: 'instead of breaching R&D, you may search your stack'. The Runner searched, so there is no breach and no card is accessed."
+        }
+      ]
+    },
+    {
+      "id": "1.16.3-miss-bones-fall-guy#b",
+      "example": "1.16.3-miss-bones-fall-guy",
+      "confidence": "inferred",
+      "rules": [
+        "9.3.2b",
+        "9.3.2c",
+        "9.6.3",
+        "9.6.7",
+        "9.6.7b",
+        "9.6.7c",
+        "9.6.7d",
+        "9.6.9b",
+        "10.3.3",
+        "10.3.1a",
+        "1.19.1"
+      ],
+      "cards": [
+        "Miss Bones",
+        "Fall Guy",
+        "PAD Campaign"
+      ],
+      "position": "The Corp has one remote server with no ice. Its root holds a rezzed PAD Campaign (trash cost 4). The Runner has Miss Bones installed with 4 credits left on her, Fall Guy installed, and 5 credits in the credit pool.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs the remote server. No one uses a paid ability, the run is successful, the Runner breaches the server and accesses PAD Campaign."
+        },
+        {
+          "label": "pay",
+          "do": "The Runner uses the basic trash ability on PAD Campaign and pays its trash cost of 4 with all 4 credits from Miss Bones and none from the credit pool. Play goes on, with no optional ability used, to the first point at which the Runner may use Fall Guy's interrupt ability, and stops there before Fall Guy is used. The observations at this step are read at that point."
+        },
+        {
+          "label": "fall-guy",
+          "do": "At that point the Runner uses Fall Guy's interrupt ability, trashing Fall Guy as its cost."
+        },
+        {
+          "label": "run-ends",
+          "do": "Play goes on, with every mandatory ability resolved and no other optional ability used, until the run has ended."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run-ends",
+          "observe": "zone(Miss Bones)",
+          "equals": "heap",
+          "why": "Reading chosen: \"When there are no credits left on Miss Bones, trash her\" has a static condition, \"a property of the game state that must be true\" (CR 9.3.2c), not a trigger condition. CR 9.6.7: such an ability describes \"an effect that must be performed repeatedly, if possible, while the condition is true\". The example under CR 9.6.7d has the same shape (Parasite, \"When the strength of host ice is 0 or less, trash it\"): \"If the effect of an interrupt ability prevents the ice from being trashed ... the condition is still true, so the ability will become pending again.\" Fall Guy prevents the first trashing, she still has no credits, and the instruction did have an expected effect when its interrupt window opened, so CR 9.6.7d does not hold the ability back. Once the first instance is no longer resolving (CR 9.6.7c), the next checkpoint (CR 10.3.3) marks it pending again; it is mandatory (CR 9.6.9b), Fall Guy is in the heap, and she is trashed (CR 1.19.1). Reading rejected: the condition is a trigger condition met once, by the change when her last credit is spent (CR 9.3.2b, 9.6.6), so after Fall Guy she would stay installed with 0 credits."
+        },
+        {
+          "at": "run-ends",
+          "observe": "installed(Miss Bones)",
+          "equals": false,
+          "why": "Same reading: she is in the heap, so she is not installed. Under the rejected reading this would be true."
+        }
+      ]
+    },
+    {
+      "id": "1.10.4c-overclock-earth-station",
+      "example": "1.10.4c-overclock-earth-station",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3c",
+        "1.10.4c",
+        "1.16.1",
+        "1.16.10",
+        "6.3.2b",
+        "6.3.4",
+        "6.9.1a",
+        "6.9.1c",
+        "8.6.7"
+      ],
+      "cards": [
+        "Overclock",
+        "Earth Station: SEA Headquarters"
+      ],
+      "position": "The Corp's identity is Earth Station: SEA Headquarters, on its front side (not flipped). The Corp has 5 credits, no bad publicity, one card in HQ, no ice protecting any server and no remote server. It is the Runner's turn, in the action phase, with 4 clicks left. The Runner has 5 credits in the credit pool, Overclock and one Sure Gamble in the grip, and nothing installed.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "Say whether the Runner may play Overclock choosing HQ as the server to run. If so, the Runner plays it and runs HQ. Read when the run has begun, before anything else is done in it."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "CR 1.16.1: a player must be able to pay the full cost with cards and counters they control. Overclock's play cost is 1, and Earth Station's additional cost to run HQ is 1. The pool of 5 covers both."
+        },
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "5 minus the play cost of 1 (step 8.6.7b), minus Earth Station's 'As an additional cost to run HQ, the Runner must pay 1[credit]'. That cost is paid when HQ is announced (CR 6.3.2b; the Earth Station ruling of 2026-04-10 places it at step 6.9.1a). Overclock says 'You can spend hosted credits during that run', and CR 6.3.4 says 'For purposes of abilities, the run formally begins only after the attacked server is announced and any costs are paid' (step 6.9.1c). Its example has a cost to initiate a run that 'is not spent during the run'. So Overclock's time period (CR 1.10.4c) is not yet active when the cost is paid, and by default 'the credits must come from the player's credit pool' (CR 1.10.3c). The reading set aside: step 6.9.1a is a step of the run (CR 6.1.1), so the hosted credits could pay and the Runner would choose. CR 6.3.4 rules that out in so many words."
+        },
+        {
+          "at": "play",
+          "observe": "counters(Overclock,credit)",
+          "equals": 5,
+          "why": "Overclock: 'Place 5[credit] on this event, then run any server.' None of the 5 can pay the additional cost to run, because it is paid before the run formally begins (CR 6.3.4, 6.3.2b), and nothing else has been done in the run."
+        },
+        {
+          "at": "play",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The additional cost was paid in full with the cost it adds to (CR 1.16.10), so the run on HQ was initiated (CR 6.9.1a to 6.9.1c)."
         }
       ]
     }

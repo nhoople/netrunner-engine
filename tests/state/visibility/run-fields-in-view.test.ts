@@ -98,7 +98,7 @@ const RUN_FIELDS = {
   accessOutsideBreach: "sent",
   accessCount: "sent",
   rdAccessCount: "sent",
-  outsidePoolCreditSpendThisRun: "sent",
+  stealthCreditsSpent: "sent",
   betaBuildTrackedInstallId: "sent",
   forbidStealTrashTitles: "sent",
   breachWhenRunEnds: "sent",

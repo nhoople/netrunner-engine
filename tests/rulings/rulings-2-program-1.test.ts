@@ -39,6 +39,7 @@ import {
   startRun,
   toCorpAction,
   toRunnerAction,
+  actFromCards,
 } from "../helpers/game.js";
 import { accessFromHq } from "../helpers/setup.js";
 import { drive, settle, walkThrough } from "./rulings-helpers.js";
@@ -1539,15 +1540,15 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
     s = runnerInstall(s, "corroder-1");
     expect(s.servers.hq.ice).toEqual(["enigma-1", "hive-1"]);
     s = startRun(s, "hq", "encounter_ice", 0, { rez: ["enigma-1"] });
-    s = act(s, use("mass-driver-1", "mass-driver-pump"));
-    s = act(s, brk("mass-driver-1", 0));
-    s = act(s, brk("mass-driver-1", 1));
+    s = actFromCards(s, use("mass-driver-1", "mass-driver-pump"));
+    s = actFromCards(s, brk("mass-driver-1", 0));
+    s = actFromCards(s, brk("mass-driver-1", 1));
     s = take(s, { type: "pass_window" });
     s = drive(s, (x) => listed(x, (a) => a.type === "rez_ice"));
     s = take(s, { type: "rez_ice", cardId: "hive-1" });
     s = drive(s, (x) => x.timingKey === "run.encounterPaw");
-    s = act(s, use("corroder-1", "corroder-pump"));
-    s = act(s, brk("corroder-1", hiveSub));
+    s = actFromCards(s, use("corroder-1", "corroder-pump"));
+    s = actFromCards(s, brk("corroder-1", hiveSub));
     return walkThrough(take(s, { type: "pass_window" })).accessed;
   }
 
