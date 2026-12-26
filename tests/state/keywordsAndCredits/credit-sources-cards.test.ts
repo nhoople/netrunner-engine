@@ -25,12 +25,14 @@ import {
   endTurn,
   newGame,
   optionFor,
+  payWith,
   play,
   rez,
   runnerInstall,
   serverOf,
   startRun,
   takeListed,
+  takeOffer,
   toCorpAction,
   toRunnerAction,
 } from "../../helpers/game.js";
@@ -377,5 +379,47 @@ describe("Sahasrara's credits pay for the program Code Siphon installs (CR 1.10.
 
   it("control: without Sahasrara and with an empty pool, Magnum Opus is not installed (CR 1.16.1)", () => {
     expectIllegal(choosingProgram(0, false), pickOpus);
+  });
+});
+
+describe("Shackleton Grid, when the Runner breaks a subroutine with a card's credit (CR 9.1.6b, 9.3.6g)", () => {
+  const GRID = "shackleton-grid-1";
+
+  /**
+   * R&D holds Shackleton Grid behind Ice Wall. The Runner meets the ice with
+   * at least 4 cards in hand, 1 credit on Cyberfeeder, and credits in the pool.
+   */
+  function atIceWall(): GameState {
+    let s = newGame({
+      hq: ["shackleton-grid", "ice-wall"],
+      grip: ["cyberfeeder", "corroder", ...Array<string>(5).fill("diesel")],
+    });
+    s = rez(corpInstall(s, GRID, { root: "rd" }), GRID);
+    s = endTurn(corpInstall(s, "ice-wall-1", { ice: "rd" }));
+    s.runner.credits = 9; // pool: how it came about does not matter
+    for (const id of ["cyberfeeder-1", "corroder-1"]) {
+      s = runnerInstall(s, id);
+    }
+    return encounterIceWall(s);
+  }
+
+  it("the Corp may do 4 meat damage when the credit comes from Cyberfeeder", () => {
+    const s = atIceWall();
+    const asked = payWith(act(s, breakIceWall), 1);
+    expect(asked.pendingChoice).toMatchObject({
+      chooser: "corp",
+      sourceId: GRID,
+    });
+    const done = takeOffer(asked);
+    expect(done.runner.hand).toHaveLength(s.runner.hand.length - 4);
+    expect(done.runner.credits).toBe(s.runner.credits);
+  });
+
+  it("control: it does nothing when the credit comes from the pool", () => {
+    const s = atIceWall();
+    const after = payWith(act(s, breakIceWall), 0);
+    expect(after.pendingChoice).toBeNull();
+    expect(after.runner.credits).toBe(s.runner.credits - 1);
+    expect(after.runner.hand).toEqual(s.runner.hand);
   });
 });
