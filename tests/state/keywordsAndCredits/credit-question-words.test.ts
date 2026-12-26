@@ -22,9 +22,11 @@ import {
   newGame,
   payWith,
   play,
+  rez,
   runnerInstall,
   startRun,
   takeListed,
+  toCorpAction,
   toRunnerAction,
 } from "../../helpers/game.js";
 
@@ -42,9 +44,9 @@ const read = (s: GameState) => ({
 });
 
 /** The Runner's action phase, with 5 credits in the pool and 1 on Net Mercur. */
-function withNetMercur(operation?: string): GameState {
+function withNetMercur(operation?: string, ...grip: string[]): GameState {
   let s = newGame({
-    grip: ["net-mercur"],
+    grip: ["net-mercur", ...grip],
     hq: operation ? [operation] : [],
   });
   if (operation) s = play(s, `${operation}-1`);
@@ -111,6 +113,87 @@ describe("the question of which credits to pay with (CR 1.10.3c)", () => {
     expect(s.pendingCost).toMatchObject({
       payer: "runner",
       what: "removing a tag",
+    });
+  });
+});
+
+/** The Corp's action phase with The Root rezzed, its 3 credits on it, and 9 in the pool. */
+function withTheRoot(...hq: string[]): GameState {
+  let s = newGame({ hq: ["the-root", ...hq] });
+  s.corp.credits = 20;
+  s = corpInstall(s, "the-root-1", "new");
+  s = rez(s, "the-root-1");
+  s.corp.credits = 9;
+  return s;
+}
+
+describe("the question names what a turn's payment is for (CR 1.10.3c)", () => {
+  it("a Runner card being installed", () => {
+    let s = withNetMercur(undefined, "corroder");
+    s = takeListed(s, {
+      type: "basic_install",
+      cardId: "corroder-1",
+      destination: { kind: "installed" },
+    }).state;
+    expect(read(s)).toEqual({
+      who: "runner",
+      prompt:
+        "Paying 2[credit] for installing Corroder: choose how many come from Net Mercur.",
+      labels: ["0 from Net Mercur", "1 from Net Mercur"],
+    });
+  });
+
+  it("an event being played", () => {
+    let s = withNetMercur(undefined, "sure-gamble");
+    s = takeListed(s, { type: "play_event", cardId: "sure-gamble-1" }).state;
+    expect(read(s)).toEqual({
+      who: "runner",
+      prompt:
+        "Paying 5[credit] for playing Sure Gamble: choose how many come from Net Mercur.",
+      labels: ["0 from Net Mercur", "1 from Net Mercur"],
+    });
+  });
+
+  it("ice the Corp rezzes", () => {
+    let s = withTheRoot("ice-wall");
+    s = corpInstall(s, "ice-wall-1", { ice: "hq" });
+    s = startRun(endTurn(s), "hq", "approach_ice", 0);
+    s = act(s, { type: "pass_window" });
+    s = takeListed(s, { type: "rez_ice", cardId: "ice-wall-1" }).state;
+    expect(read(s)).toEqual({
+      who: "corp",
+      prompt:
+        "Paying 1[credit] for rezzing the unrezzed ice protecting HQ, position 1 from the outermost: choose how many come from The Root.",
+      labels: ["0 from The Root", "1 from The Root"],
+    });
+  });
+
+  it("a facedown card the Corp advances, without naming it to the Runner (CR 10.2.2a)", () => {
+    let s = withTheRoot("ice-wall");
+    s = corpInstall(s, "ice-wall-1", { ice: "hq" });
+    s = toCorpAction(s);
+    s = takeListed(s, { type: "advance", cardId: "ice-wall-1" }).state;
+    expect(read(s)).toEqual({
+      who: "corp",
+      prompt:
+        "Paying 1[credit] for advancing the unrezzed ice protecting HQ, position 1 from the outermost: choose how many come from The Root.",
+      labels: ["0 from The Root", "1 from The Root"],
+    });
+  });
+
+  it("a facedown card the Corp installs, without naming it to the Runner (CR 10.2.2a)", () => {
+    let s = withTheRoot("ice-wall", "enigma");
+    s = corpInstall(s, "ice-wall-1", { ice: "hq" });
+    s = act(s, {
+      type: "basic_install",
+      cardId: "enigma-1",
+      destination: { kind: "protect", serverId: "hq" },
+    });
+    expect(read(s)).toEqual({
+      who: "corp",
+      prompt:
+        "Paying 1[credit] for installing a hidden card: choose how many come from The Root.",
+      labels: ["0 from The Root", "1 from The Root"],
     });
   });
 });
