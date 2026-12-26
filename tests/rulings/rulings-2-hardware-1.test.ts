@@ -41,6 +41,7 @@ import {
   startRun,
   toCorpAction,
   toRunnerAction,
+  payFromCards,
 } from "../helpers/game.js";
 import { anyOrder } from "../helpers/choices.js";
 import { memoryLimit } from "../../src/state/turnAndActions/turn.js";
@@ -446,7 +447,7 @@ function femmeFatale(pool: number): GameState {
 }
 
 describe("Cyberfeeder", () => {
-  it.skip("Cyberfeeder: its credit can pay for Femme Fatale's bypass, so the Runner with an empty pool may bypass the chosen ice (ruling 1; filed, area 15, CR 1.2.1: Cyberfeeder's credit cannot pay for the bypass)", () => {
+  it("Cyberfeeder: its credit can pay for Femme Fatale's bypass, so the Runner with an empty pool may bypass the chosen ice (ruling 1)", () => {
     let s = femmeFatale(0);
     expect(s.cards["cyberfeeder-1"]!.recurringCredits).toBe(1);
     expect(optionIds(s)).toContain("bypass");
@@ -2279,7 +2280,7 @@ function pheromonesSpent(): GameState {
     (x) => !x.run || legalActions(x).some((a) => a.type === "trash_accessed"),
   );
   s = act(s, { type: "trash_accessed", cardId: "melange-mining-corp-1" });
-  s = drive(s, (x) => !x.run);
+  s = drive(payFromCards(s), (x) => !x.run);
   expect(s.corp.discardPile).toContain("melange-mining-corp-1");
   expect(s.cards["pheromones-1"]!.virusCounters ?? 0).toBe(3);
   expect(s.cards["pheromones-1"]!.recurringCredits ?? 0).toBe(1);

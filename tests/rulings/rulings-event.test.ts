@@ -115,11 +115,7 @@ describe("Carpe Diem", () => {
     }
   });
 
-  // Filed under area 15: after a successful run on R&D, a Carpe Diem that
-  // makes R&D the mark and runs it gains no click from Sable, though the
-  // same run with no earlier R&D run does. Sable's "first time each turn"
-  // counts runs from before R&D was the mark (CR 10.11.5).
-  it.skip("Carpe Diem: a successful run made before the server became the mark is not a run on the mark; a later run on it is (ruling 4; filed, area 15, CR 10.11.5: the earlier run uses up the first run on the mark)", () => {
+  it("Carpe Diem: a successful run made before the server became the mark is not a run on the mark; a later run on it is (ruling 4; CR 10.11.5)", () => {
     let s = runnerTurn(fresh());
     setIdentity(s, "runner", "nyusha-sable-sintashta-symphonic-prodigy");
     clearCorpHand(s);

@@ -38,6 +38,7 @@ import {
   toCorpAction,
   toRunnerAction,
   toTurnBeginChoice,
+  payFromCards,
 } from "../../helpers/game.js";
 import {
   atCorpAction,
@@ -912,8 +913,8 @@ describe("Cataloguer's click ability breaches R&D outside a run (CR 7.3.1, 7.3.5
     for (const id of ["the-twinning-1", "prepaid-voicepad-1", "cataloguer-1"]) {
       s = runnerInstall(s, id);
     }
-    s = play(s, "sure-gamble-1");
-    s = play(endTurn(endTurn(s)), "sure-gamble-2");
+    s = payFromCards(play(s, "sure-gamble-1"));
+    s = payFromCards(play(endTurn(endTurn(s)), "sure-gamble-2"));
     expect(s.cards["the-twinning-1"]!.powerCounters).toBe(2);
     s = takeOffer(runOut(s, "rd"), "breach");
     s = act(s, { type: "choose_option", optionId: "decline" });

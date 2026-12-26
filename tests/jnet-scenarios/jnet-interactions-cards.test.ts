@@ -50,10 +50,7 @@ const noAction = (labels: string[]): string =>
 
 describe("paying with hosted credits (CR 1.10.5)", () => {
   // jnet: game.core.scenarios-test/mantle-cupellation-interaction-zero-credits
-  // Engine bug, filed under area 15 (1.10 credits): with an empty credit
-  // pool, Cupellation's access ability is not offered, though Mantle's
-  // hosted credit can pay for it ("spend hosted credits to use ... programs").
-  it.skip("with no credits in their pool, the Runner pays Cupellation's 1 credit with Mantle's recurring credit and hosts the accessed IPO (filed, area 15)", () => {
+  it("with no credits in their pool, the Runner pays Cupellation's 1 credit with Mantle's recurring credit and hosts the accessed IPO", () => {
     let s = board({
       corpHand: ["IPO"],
       runnerHand: ["Mantle", "Cupellation"],
@@ -69,13 +66,13 @@ describe("paying with hosted credits (CR 1.10.5)", () => {
     expect(s.cards[mantle]!.recurringCredits).toBe(1);
     s = must(settle(s), { type: "basic_run", serverId: "hq" });
     s = passUntil(s, (x) => x.timingKey === "breach.awaitAccess", "breach");
-    s = must(s, { type: "access_card", cardId: ipo });
+    s = accessFromHq(s, ipo);
     const host = legalActions(s).find(
-      (a) => a.type === "use_paid_ability" && a.cardId === cup,
+      (a) => a.type === "access_host_non_agenda_faceup",
     );
     expect(host).toBeTruthy();
+    // The pool is empty, so there is no choice of credits to make.
     s = must(s, host!);
-    if (s.pendingChoice) s = choose(s, "Mantle");
     expect(s.cards[cup]!.hostedCardIds ?? []).toContain(ipo);
     expect(s.cards[mantle]!.recurringCredits ?? 0).toBe(0);
     s = driveRun(s, noAction);

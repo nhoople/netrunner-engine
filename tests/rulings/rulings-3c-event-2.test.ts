@@ -33,6 +33,7 @@ import {
   runnerInstall,
   serverOf,
   toRunnerAction,
+  payFromCards,
 } from "../helpers/game.js";
 import type { Deal } from "../helpers/game.js";
 import { setZone } from "../helpers/setup.js";
@@ -940,7 +941,7 @@ describe("Trick Shot (CR 6.7.4, 6.7.4a, 6.7.4b, 6.1.2b, 6.8.5, 9.2.8d)", () => {
     expect(one.credits).toBe(6);
   });
 
-  it.skip("Trick Shot: in the second run it still has its 6 credits, and gets no more when that run succeeds on R&D (ruling 1; filed, area 15, CR 1.10.4c: the credits left after the first run are gone in the second)", () => {
+  it("Trick Shot: in the second run it still has its 6 credits, and gets no more when that run succeeds on R&D (ruling 1, CR 1.10.4c)", () => {
     const { s } = twice();
     expect(hosted(s)).toBe(6);
     expect(breach(s, "rd").credits).toBe(6);
@@ -985,8 +986,8 @@ describe("Trick Shot (CR 6.7.4, 6.7.4a, 6.7.4b, 6.1.2b, 6.8.5, 9.2.8d)", () => {
     expect(s.cards["ice-wall-1"]!.rezzed).toBe(true);
     s = playRun(s, "trick-shot-1", "rd");
     s = use(s, `${ARISSANA}-1`);
-    s = pick(s, `arissana-install:${program}-1`);
-    if (asks(s)) s = pick(s, "ice-wall-1");
+    s = payFromCards(pick(s, `arissana-install:${program}-1`));
+    if (asks(s)) s = payFromCards(pick(s, "ice-wall-1"));
     expect(s.runner.installed).toContain(`${program}-1`);
     // The engine may ask for an order as the run succeeds, before the breach.
     // It does not bear on the ruling, so the first option is taken.

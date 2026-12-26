@@ -33,6 +33,7 @@ import {
   runnerInstall,
   score,
   serverOf,
+  payFromCards,
 } from "../helpers/game.js";
 import type { Deal } from "../helpers/game.js";
 import { anyOrder } from "../helpers/choices.js";
@@ -882,7 +883,7 @@ describe("Shackleton Grid (CR 9.1.7, 9.12.5a, 10.6.2, 1.16.3)", () => {
   }
 
   // Paricia pays only for assets, so all 3 credits for the upgrade come from
-  // the pool; the engine would spend Scrubber's credits on it unasked.
+  // the pool.
   it("Shackleton Grid: trashed first with credits from the pool, it does nothing when PAD Campaign is then trashed with Paricia's credits (ruling 1)", () => {
     let s = shackleton({ install: "paricia", grip: 4, credits: 5 });
     s = trashAccessed(access(s, GRID), GRID);
@@ -902,18 +903,18 @@ describe("Shackleton Grid (CR 9.1.7, 9.12.5a, 10.6.2, 1.16.3)", () => {
   /** PAD Campaign is trashed first, with 2 credits from `source` and 2 from the pool. */
   function padFirst(source: "scrubber" | "paricia") {
     let s = shackleton({ install: source, grip: 4, credits: 5 });
-    s = trashAccessed(access(s, PAD), PAD);
+    s = payFromCards(trashAccessed(access(s, PAD), PAD));
     expect(s.cards[`${source}-1`]!.recurringCredits).toBe(0);
     expect(s.runner.credits).toBe(3);
     expect(doDamage(s).runner.hand).toEqual([]);
   }
 
-  it.skip("Shackleton Grid: control, still rezzed there when PAD Campaign is trashed with credits from Scrubber or Paricia, it may do 4 meat damage (ruling 1; filed, area 15, CR 1.10.4: hosted credits spent on a trash cost do not trigger it)", () => {
+  it("Shackleton Grid: control, still rezzed there when PAD Campaign is trashed with credits from Scrubber or Paricia, it may do 4 meat damage (ruling 1, CR 1.10.4b)", () => {
     padFirst("scrubber");
     padFirst("paricia");
   });
 
-  it.skip("Shackleton Grid: trashed with the bad publicity credit and 2 from the pool, it may do 4 meat damage before it is trashed (ruling 2; filed, area 15, CR 10.6.2: the bad publicity credit cannot pay a trash cost)", () => {
+  it("Shackleton Grid: trashed with the bad publicity credit and 2 from the pool, it may do 4 meat damage before it is trashed (ruling 2, CR 10.6.2)", () => {
     let s = shackleton({ grip: 5, credits: 2, badPublicity: 1 });
     s = trashAccessed(access(s, GRID), GRID);
     expect(s.runner.credits).toBe(0);
@@ -924,7 +925,7 @@ describe("Shackleton Grid (CR 9.1.7, 9.12.5a, 10.6.2, 1.16.3)", () => {
     expect(zone(s, GRID)).toBe("corp:archives");
   });
 
-  it.skip("Shackleton Grid: with 3 cards in the grip that damage flatlines the Runner, and the Corp wins with Shackleton Grid still installed (ruling 2; filed, area 15, CR 10.6.2: the bad publicity credit cannot pay a trash cost)", () => {
+  it("Shackleton Grid: with 3 cards in the grip that damage flatlines the Runner, and the Corp wins with Shackleton Grid still installed (ruling 2, CR 10.6.2)", () => {
     let s = shackleton({ grip: 3, credits: 2, badPublicity: 1 });
     s = doDamage(trashAccessed(access(s, GRID), GRID));
     expect(getPublicView(s, "corp").winner).toBe("corp");

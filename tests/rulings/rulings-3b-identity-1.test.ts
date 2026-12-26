@@ -40,6 +40,7 @@ import {
   startRun,
   toCorpAction,
   toRunnerAction,
+  payWith,
 } from "../helpers/game.js";
 import { accessFromHq, putCard, replaceIdentity } from "../helpers/setup.js";
 import {
@@ -1262,6 +1263,8 @@ describe("Editorial Division: Ad Nihilum (CR 1.13.3)", () => {
     s = act(s, { type: "access_card", cardId: "luana-campos-1" });
     const before = s.runner.credits;
     s = must(s, { type: "trash_accessed", cardId: "luana-campos-1" });
+    // The pool pays all of it, not the bad publicity fund.
+    if (s.pendingCost?.credits) s = payWith(s, 0);
     expect(s.runner.credits).toBe(before - 3);
     expect(s.cards["luana-campos-1"]!.zone).toBe("corp:archives");
     return s;

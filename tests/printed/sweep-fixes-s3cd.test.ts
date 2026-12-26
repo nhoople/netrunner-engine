@@ -1130,14 +1130,7 @@ describe("Atman", () => {
   it("when installed the Runner chooses how many credits to spend, 0 included (CR 9.6.9c; already fixed by RF-1b)", () => {
     const s = runnerTurn(fresh(), 3);
     installRunner(s, "atman", "at-1");
-    evalAs(
-      s,
-      "at-1",
-      fx.do({
-        kind: "spend_credits_place_power_counters",
-        includeProgramRecurring: true,
-      }),
-    );
+    evalAs(s, "at-1", fx.do({ kind: "spend_credits_place_power_counters" }));
     expect(optionIds(s).length).toBe(4);
     expect(s.runner.credits).toBe(3);
   });

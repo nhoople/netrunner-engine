@@ -40,6 +40,7 @@ import {
   toCorpAction,
   toRunnerAction,
   toTurnBeginChoice,
+  payFromCards,
 } from "../../helpers/game.js";
 import { expectSameViews, walk } from "../../helpers/walk.js";
 
@@ -132,7 +133,7 @@ describe("Sahasrara's credits and the program trashed to make room (CR 1.10.4b, 
     });
     s = withCredits(endTurn(s), { runner: 20 });
     for (const id of [SAHASRARA, "magnum-opus-1", CORRODER]) {
-      s = runnerInstall(s, id);
+      s = payFromCards(runnerInstall(s, id));
     }
     s = withCredits(endTurn(endTurn(s)), { runner: pool });
     expect(recurring(s, SAHASRARA)).toBe(2);
@@ -149,10 +150,12 @@ describe("Sahasrara's credits and the program trashed to make room (CR 1.10.4b, 
   /** Install the second Corroder, answering with the program to trash. */
   const trashAndInstall = (s: GameState, trashed: string) =>
     doneTrashing(
-      act(runnerInstall(s, SECOND), {
-        type: "choose_option",
-        optionId: `cost-card:${trashed}`,
-      }),
+      payFromCards(
+        act(runnerInstall(s, SECOND), {
+          type: "choose_option",
+          optionId: `cost-card:${trashed}`,
+        }),
+      ),
     );
 
   /** Install the second Corroder, naming the program trashed first. */
@@ -253,11 +256,11 @@ describe("Vamp's X can be paid with the credits on Ghost Runner (CR 1.10.3c, 1.1
     expect(accessed).toEqual([]);
   });
 
-  it.skip.each([
+  it.each([
     { pool: 0, most: 3 },
     { pool: 2, most: 5 },
   ])(
-    "with $pool in the pool and 3 on Ghost Runner, X may be up to $most; spending it all takes $most from the Corp, gives 1 tag and trashes Ghost Runner (filed, area 15, CR 1.10.3c, 1.10.4c)",
+    "with $pool in the pool and 3 on Ghost Runner, X may be up to $most; spending it all takes $most from the Corp, gives 1 tag and trashes Ghost Runner (CR 1.10.3c, 1.10.4c)",
     ({ pool, most }) => {
       const s = choosingX(pool, true);
       expect(applyAction(s, spend(most + 1)).ok).toBe(false);
@@ -311,7 +314,7 @@ describe("RSVP stops the Runner spending the credits on their cards for the rest
   it("control: with RSVP unrezzed, the credits on their cards pay for Corroder at Ice Wall (CR 1.10.4c)", () => {
     const s = atIceWall(false);
     for (const action of [pumpWith(CORRODER), breakWith(CORRODER)]) {
-      const after = takeListed(s, action).state;
+      const after = payFromCards(takeListed(s, action).state);
       expect(onRunEvent(after) + hosted(after, GHOST)).toBe(7);
       expect(after.runner.credits).toBe(0);
     }
@@ -321,7 +324,7 @@ describe("RSVP stops the Runner spending the credits on their cards for the rest
     expectRefused(atIceWall(true), pumpWith(CORRODER));
   });
 
-  it.skip("after RSVP's subroutine, Corroder cannot break Ice Wall's subroutine for 1 credit, with 5 credits on Overclock and 3 on Ghost Runner (filed, area 15, CR 1.16.1)", () => {
+  it("after RSVP's subroutine, Corroder cannot break Ice Wall's subroutine for 1 credit, with 5 credits on Overclock and 3 on Ghost Runner (CR 1.16.1)", () => {
     expectRefused(atIceWall(true), breakWith(CORRODER));
   });
 
@@ -601,7 +604,12 @@ describe("Stimhack's credits are in the credit pool during its run, so the Runne
       : act(s, { type: "basic_run", serverId: "hq" });
     s = walk(s, encountering(0), { rez: [WHITESPACE] });
     const met = total(s);
-    s = walk(s, (x) => !encountering(0)(x));
+    s = walk(s, (x) => !encountering(0)(x), {
+      // The loss of 3 is split between the pool and Stimhack.
+      answer: (x) =>
+        x.pendingChoice!.options.find((o) => o.id.startsWith("credit-source:"))!
+          .id,
+    });
     const left = s.run ? total(s) : undefined;
     const { after, accessed } = finishRun(s);
     return { met, left, accessed: accessed.length, s: after };
@@ -618,7 +626,7 @@ describe("Stimhack's credits are in the credit pool during its run, so the Runne
     expect(nine.s.runner.credits).toBe(6);
   });
 
-  it.skip("with 1 in the pool and 9 on Stimhack, the Runner loses 3 of 10; with 7 left Whitespace does not end the run (filed, area 15, CR 1.2.1, 1.10.3b)", () => {
+  it("with 1 in the pool and 9 on Stimhack, the Runner loses 3 of 10; with 7 left Whitespace does not end the run (CR 1.2.1, 1.10.3b)", () => {
     expect(throughWhitespace(1, true)).toMatchObject({
       met: 10,
       left: 7,
@@ -757,7 +765,7 @@ describe("Cyberfeeder's credit alone pays for each use of an icebreaker (CR 1.10
     paysFor(pumpWith(CORRODER));
   });
 
-  it.skip("breaking Ice Wall's subroutine for 1 credit is offered and spends it (filed, area 15, CR 1.10.4b, 1.16.1)", () => {
+  it("breaking Ice Wall's subroutine for 1 credit is offered and spends it (CR 1.10.4b, 1.16.1)", () => {
     paysFor(breakWith(CORRODER));
   });
 });

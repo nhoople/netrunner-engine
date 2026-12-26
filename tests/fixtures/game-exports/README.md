@@ -86,3 +86,7 @@ install a program from your grip during your turn" (`gripProgramsInstalledDuring
 `firstGripProgramInstallMetPending`, `firstGripProgramInstallUsedThisTurn`). The replayed
 state with those three fields removed hashes to the old final hash, so only the hash was
 updated.
+
+CR audit slice 15b added one turn field (`creditSpendPending`, the abilities a payment
+has set off and the next checkpoint will mark pending, CR 10.3.4). The replayed state
+with that field removed hashes to the old final hash, so only the hash was updated.

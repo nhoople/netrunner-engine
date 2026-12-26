@@ -261,18 +261,3 @@ export function creditSources(
   }
   return sources;
 }
-
-/**
- * What a payment asked for by `sourceId` is for. Paying for a card's own
- * ability uses that card (CR 9.1.6), so credits for using that card can pay.
- * What the other player's card asks for uses none of the payer's cards.
- */
-export function creditUseOf(
-  state: GameState,
-  payer: Side,
-  sourceId: string,
-): CreditUse {
-  return state.cards[sourceId]?.side === payer
-    ? { for: "use", cardId: sourceId }
-    : { for: "other" };
-}

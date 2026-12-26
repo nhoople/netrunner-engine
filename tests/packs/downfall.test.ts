@@ -16,8 +16,6 @@ import {
   queryLegality,
   runnerTrashCostForCard,
   effectiveIceSubtypes,
-  hostedCreditsSpendableToUseProgramsDuringRuns,
-  runnerAvailableCreditsForBreaker,
   additionalRunInitiateTax,
   occurCheckpoint,
   CR,
@@ -28,6 +26,7 @@ import {
   noteProgramOrHardwareInstalled,
   fireRemainderOfTurnOnInstallPrintedCostGte,
 } from "../../src/state/install/programHardwareInstall.js";
+import { putCard } from "../helpers/setup.js";
 import { emptyTurnBookkeeping } from "../../src/state/turnAndActions/turn.js";
 import { dealDamage } from "../../src/state/damageAndPrevention/damage.js";
 import {
@@ -41,6 +40,7 @@ import {
   preventPendingEndTheRun,
 } from "../../src/state/run/endTheRun.js";
 import { identityZone } from "../rulings/rulings-helpers.js";
+import { creditsAvailable } from "../../src/state/keywordsAndCredits/spendCredits.js";
 
 describe("downfall", () => {
   describe("df-v147-kickoff", () => {
@@ -1218,7 +1218,10 @@ describe("downfall", () => {
         s.cards["taka-1"] = taka;
         s.runner.installed = ["taka-1"];
         s.runner.credits = 0;
-        expect(hostedCreditsSpendableToUseProgramsDuringRuns(s)).toBe(0);
+        // A program to use the credits for (Trickster Taka, CR 1.10.4b).
+        const corroder = putCard(s, "corroder", "runner:installed");
+        const use = { for: "use", cardId: corroder.id } as const;
+        expect(creditsAvailable(s, "runner", use)).toBe(0);
         s.run = {
           attackedServerId: "hq",
           phase: "encounter_ice",
@@ -1232,8 +1235,8 @@ describe("downfall", () => {
           encounter: null,
           accessingCardId: null,
         };
-        expect(hostedCreditsSpendableToUseProgramsDuringRuns(s)).toBe(2);
-        expect(runnerAvailableCreditsForBreaker(s)).toBeGreaterThanOrEqual(2);
+        expect(creditsAvailable(s, "runner", use)).toBe(2);
+        expect(creditsAvailable(s, "runner", { for: "other" })).toBe(0);
       });
 
       it("The Nihilist first virus install + turn-begin may remove", () => {

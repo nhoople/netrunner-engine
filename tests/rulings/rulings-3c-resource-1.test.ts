@@ -37,6 +37,7 @@ import {
   serverOf,
   toCorpAction,
   toRunnerAction,
+  payFromCards,
 } from "../helpers/game.js";
 import type { Deal } from "../helpers/game.js";
 import { anyOrder } from "../helpers/choices.js";
@@ -517,7 +518,7 @@ describe("“Pretty” Mary da Silva (CR 7.3.5a, 7.3.5b, 9.2.8b, 9.2.8d, 9.6.5d)
     for (const id of [MARY, TWINNING, "prepaid-voicepad-1"]) {
       s = runnerInstall(s, id);
     }
-    s = play(s, "sure-gamble-1");
+    s = payFromCards(play(s, "sure-gamble-1"));
     expect(power(s, TWINNING)).toBe(1);
     s = nextRunnerTurn(s);
     return goOn(run(s, "rd"));
@@ -804,8 +805,8 @@ describe("The Twinning (CR 7.4.2b, 7.3.5b)", () => {
     if (flagshipRezzed) s = rez(s, "flagship-1");
     s = runnerInstall(endTurn(s), TWINNING);
     s = runnerInstall(s, "prepaid-voicepad-1");
-    s = play(s, "sure-gamble-1");
-    s = play(nextRunnerTurn(s), "sure-gamble-2");
+    s = payFromCards(play(s, "sure-gamble-1"));
+    s = payFromCards(play(nextRunnerTurn(s), "sure-gamble-2"));
     expect(power(s, TWINNING)).toBe(2);
     s = goOn(run(s, "rd"));
     expect(asksFrom(s, TWINNING)).toBe(true);

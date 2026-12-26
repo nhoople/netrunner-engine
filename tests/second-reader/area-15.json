@@ -105,7 +105,33 @@
     "5.7.1-better-citizen-decline",
     "5.6.2-esa-hypoxia",
     "5.6.2-mindscaping-accept",
-    "5.6.2-bigger-picture-accept"
+    "5.6.2-bigger-picture-accept",
+    "1.10.3c-corroder-pool-over-fund",
+    "10.6.2-corroder-fund-over-pool",
+    "1.10.3c-cyberfeeder-pool-chosen",
+    "1.10.3c-paricia-split",
+    "1.10.3b-stimhack-loss-from-stimhack",
+    "1.10.3b-stimhack-loss-from-pool",
+    "1.10.5a-mumba-derez-rez",
+    "1.10.4b-omni-drive-not-hosted",
+    "1.10.4b-omni-drive-hosted",
+    "1.10.5a-smoke-corroder",
+    "1.10.4b-smoke-smc",
+    "1.10.4b-technician-team-other-server",
+    "1.10.4b-the-root-advance",
+    "1.10.4b-code-siphon-sahasrara",
+    "10.14.4c-caprice-fund-after-reveal",
+    "1.10.4b-bahia-bands-trash-cost",
+    "1.16.10c-shackleton-grid-bellona-fund",
+    "10.3.4-shackleton-grid-cupellation-fund",
+    "1.16.3-cupellation-heartbeat",
+    "1.16.3-miss-bones-fall-guy",
+    "1.10.3c-aircheck-earth-station",
+    "1.10.4c-overclock-earth-station",
+    "10.6.2-net-shield-fund",
+    "10.6.2-new-angeles-city-hall-fund",
+    "10.6.2-fairchild-fund",
+    "10.14.4c-caprice-two-sources"
   ],
   "cases": [
     {
@@ -7940,6 +7966,2068 @@
           "observe": "runner.tags",
           "equals": 2,
           "why": "Tags stay until removed (CR 10.5.4)."
+        }
+      ]
+    },
+    {
+      "id": "1.10.3c-corroder-pool-over-fund",
+      "example": "1.10.3c-corroder-pool-over-fund",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3c",
+        "10.6.2",
+        "10.6.3a",
+        "6.9.1b",
+        "6.9.3b",
+        "3.9.5g"
+      ],
+      "cards": [
+        "Corroder",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn. The Corp has 1 bad publicity. The Runner has 5 credits in the credit pool and an installed Corroder (fracter, strength 2). A server is protected by one rezzed Ice Wall (barrier, strength 1, no advancement counters, one subroutine).",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs that server and encounters Ice Wall."
+        },
+        {
+          "label": "break",
+          "do": "In the encounter's paid ability window the Runner uses Corroder's 'Interface -> 1 credit: Break 1 barrier subroutine' on Ice Wall's subroutine and chooses to pay the 1 credit from the credit pool, leaving the bad publicity fund alone."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "runner.badPublicityFund",
+          "equals": 1,
+          "why": "CR 6.9.1b / 10.6.3a: 'the Runner adds 1 credit from the bank to the bad publicity fund for each bad publicity the Corp has.' The Corp has 1."
+        },
+        {
+          "at": "run",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "CR 10.6.2: credits in the bad publicity fund 'are not part of the Runner's credit pool', so filling the fund does not change the pool."
+        },
+        {
+          "at": "break",
+          "observe": "legal(break)",
+          "equals": true,
+          "why": "CR 1.10.3c: 'By default, the credits must come from the player's credit pool... If any such abilities apply, the player chooses how to divide the credits they are spending from among the allowed locations.' CR 10.6.2 says the Runner 'can' spend fund credits during runs, not that they must, so paying from the pool while the fund holds a credit is the Runner's choice. Corroder's strength 2 is at least Ice Wall's 1 (CR 3.9.5g)."
+        },
+        {
+          "at": "break",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Corroder: '1 credit: Break 1 barrier subroutine.' The Runner chose the pool: 5 - 1 = 4 (CR 1.10.3c)."
+        },
+        {
+          "at": "break",
+          "observe": "runner.badPublicityFund",
+          "equals": 1,
+          "why": "The Runner chose not to spend from the fund (CR 1.10.3c), and the fund is only emptied at step 6.9.6b when the run ends (CR 10.6.3b), so its 1 credit is still there."
+        }
+      ]
+    },
+    {
+      "id": "10.6.2-corroder-fund-over-pool",
+      "example": "10.6.2-corroder-fund-over-pool",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3c",
+        "10.6.2",
+        "10.6.3a",
+        "6.9.1b",
+        "6.9.3b",
+        "3.9.5g"
+      ],
+      "cards": [
+        "Corroder",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn. The Corp has 1 bad publicity. The Runner has 5 credits in the credit pool and an installed Corroder (fracter, strength 2). A server is protected by one rezzed Ice Wall (barrier, strength 1, no advancement counters, one subroutine).",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs that server and encounters Ice Wall."
+        },
+        {
+          "label": "break",
+          "do": "In the encounter's paid ability window the Runner uses Corroder's 'Interface -> 1 credit: Break 1 barrier subroutine' on Ice Wall's subroutine and chooses to pay the 1 credit from the bad publicity fund, leaving the credit pool alone."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "runner.badPublicityFund",
+          "equals": 1,
+          "why": "CR 6.9.1b / 10.6.3a: the Runner adds 1 credit to the bad publicity fund for each bad publicity the Corp has. The Corp has 1."
+        },
+        {
+          "at": "break",
+          "observe": "legal(break)",
+          "equals": true,
+          "why": "CR 10.6.2: 'The Runner can spend credits in the bad publicity fund during runs.' The rule names no kind of cost, so an icebreaker's trigger cost paid during the run qualifies; CR 1.10.3c lets the Runner choose the fund over the pool."
+        },
+        {
+          "at": "break",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The whole 1-credit cost came from the fund, which is 'not part of the Runner's credit pool' (CR 10.6.2), so the pool stays at 5."
+        },
+        {
+          "at": "break",
+          "observe": "runner.badPublicityFund",
+          "equals": 0,
+          "why": "The fund held 1 credit (CR 6.9.1b) and the Runner spent it on Corroder's 1-credit cost: 1 - 1 = 0."
+        }
+      ]
+    },
+    {
+      "id": "1.10.3c-cyberfeeder-pool-chosen",
+      "example": "1.10.3c-cyberfeeder-pool-chosen",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3c",
+        "1.10.4b",
+        "1.10.5a",
+        "6.9.3b",
+        "3.9.5g"
+      ],
+      "cards": [
+        "Cyberfeeder",
+        "Corroder",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn. The Corp has no bad publicity. The Runner has 5 credits in the credit pool, an installed Cyberfeeder with its 1 recurring credit on it, and an installed Corroder (strength 2). A server is protected by one rezzed Ice Wall (barrier, strength 1, one subroutine).",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs that server and encounters Ice Wall."
+        },
+        {
+          "label": "break",
+          "do": "The Runner uses Corroder's '1 credit: Break 1 barrier subroutine' on Ice Wall's subroutine and chooses to pay the 1 credit from the credit pool, not with Cyberfeeder's credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "break",
+          "observe": "legal(break)",
+          "equals": true,
+          "why": "CR 1.10.3c: when an ability allows spending hosted credits, 'the player chooses how to divide the credits they are spending from among the allowed locations.' Cyberfeeder's 'Use this credit to pay for using icebreakers' allows its credit to be used (CR 1.10.4b: 'can be spent'), it does not require it, so the pool is a legal choice."
+        },
+        {
+          "at": "break",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Corroder's break costs 1 credit and the Runner chose the pool: 5 - 1 = 4 (CR 1.10.3c)."
+        },
+        {
+          "at": "break",
+          "observe": "counters(Cyberfeeder,credit)",
+          "equals": 1,
+          "why": "The Runner chose not to spend Cyberfeeder's credit (CR 1.10.3c), and CR 1.10.4: a player 'can only interact with those credits as instructed by card abilities', so nothing else removes it."
+        }
+      ]
+    },
+    {
+      "id": "1.10.3c-paricia-split",
+      "example": "1.10.3c-paricia-split",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3c",
+        "1.10.4b",
+        "7.1.5"
+      ],
+      "cards": [
+        "Paricia",
+        "PAD Campaign"
+      ],
+      "position": "Runner's turn. The Runner has 5 credits in the credit pool and an installed Paricia with 2 credits on it. PAD Campaign (asset, trash cost 4) is installed in the root of a remote server. No bad publicity.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner makes a successful run on that remote and accesses PAD Campaign."
+        },
+        {
+          "label": "trash",
+          "do": "The Runner uses the basic trash ability on PAD Campaign, paying its trash cost of 4 as 1 credit from Paricia and 3 credits from the credit pool (leaving 1 credit on Paricia by choice)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "legal(trash)",
+          "equals": true,
+          "why": "Paricia: 'You can spend hosted credits to pay trash costs of assets.' CR 1.10.3c: 'the player chooses how to divide the credits they are spending from among the allowed locations', so 1 from Paricia and 3 from the pool is an allowed division of the 4; nothing makes the Runner empty Paricia first."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.credits",
+          "equals": 2,
+          "why": "Trash cost 4 (PAD Campaign), 1 of it paid from Paricia, 3 from the pool: 5 - 3 = 2."
+        },
+        {
+          "at": "trash",
+          "observe": "counters(Paricia,credit)",
+          "equals": 1,
+          "why": "2 credits on Paricia, 1 spent by the Runner's choice (CR 1.10.3c): 2 - 1 = 1."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives",
+          "why": "CR 7.1.5: 'Access -> Pay the trash cost of the accessed card: Trash it.' The full cost of 4 was paid, so PAD Campaign is trashed to Archives."
+        }
+      ]
+    },
+    {
+      "id": "1.10.3b-stimhack-loss-from-stimhack",
+      "example": "1.10.3b-stimhack-loss-from-stimhack",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.1",
+        "1.10.3b",
+        "1.10.4",
+        "1.10.4c",
+        "1.13.3",
+        "1.14.5",
+        "6.9.3c"
+      ],
+      "cards": [
+        "Stimhack",
+        "Whitespace"
+      ],
+      "position": "Runner's turn. The Runner has played Stimhack, which has 9 credits on it, and has 5 credits in the credit pool. The run Stimhack makes is on a server protected by one rezzed Whitespace (code gate, strength 0; first subroutine 'The Runner loses 3 credits', second 'If the Runner has 6 credits or less, end the run'). No bad publicity.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner encounters Whitespace and breaks no subroutine."
+        },
+        {
+          "label": "sub1",
+          "do": "Whitespace's first subroutine resolves. The Runner takes the whole loss of 3 from the credits on Stimhack."
+        },
+        {
+          "label": "sub2",
+          "do": "Whitespace's second subroutine resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "sub1",
+          "observe": "legal(sub1)",
+          "equals": true,
+          "why": "Stimhack: 'During that run, hosted credits are considered to be in your credit pool.' That directly contradicts CR 1.10.4 ('Credits on a player's card are not in that player's credit pool') and card text wins (CR 1.2.1), so during this run the 9 credits are pool credits. CR 1.10.3b: 'that player is forced to move the specified number of credits from their credit pool to the bank', and Whitespace says 'The Runner loses', so the Runner carries out the loss and picks which of their pool credits go (CR 1.14.5). Reading rejected: CR 1.10.3b 'Players cannot lose credits from cards' and CR 1.10.4c 'for any purpose (other than losing credits)' keep Stimhack's credits out of a loss. I rejected it because 1.10.4c describes an ability that 'specifies a time period during which a player is allowed to spend credits from a card', and Stimhack's printed text does not grant spending, it puts the credits in the pool; the Whitespace rulings that refuse Overclock and Penumbral Toolkit give as their reason that 'the abilities on these cards only allow players to spend their hosted credits', which is not Stimhack's wording."
+        },
+        {
+          "at": "sub1",
+          "observe": "counters(Stimhack,credit)",
+          "equals": 6,
+          "why": "The Runner chose Stimhack's credits for the loss of 3 (CR 1.10.3b, 1.14.5): 9 - 3 = 6."
+        },
+        {
+          "at": "sub1",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Read here as the credits physically in the credit pool, not counting those on Stimhack. None of the loss was taken from them, so 5 remain. If the engine reports Stimhack's credits inside this number, the sum key below is the one to compare."
+        },
+        {
+          "at": "sub1",
+          "observe": "runner.credits+counters(Stimhack,credit)",
+          "equals": 11,
+          "why": "5 + 9 = 14 credits considered to be in the pool (Stimhack), less the 3 lost to 'The Runner loses 3 credits' = 11, wherever the loss was taken from."
+        },
+        {
+          "at": "sub2",
+          "observe": "run.active",
+          "equals": true,
+          "why": "Whitespace: 'If the Runner has 6 credits or less, end the run.' Stimhack's 6 remaining credits 'are considered to be in your credit pool', so the Runner has 5 + 6 = 11, more than 6, and the run is not ended. The Whitespace ruling that hosted credits do not count toward the 6 rests on 'The Runner only has credits in their credit pool', which is where Stimhack puts its credits. Reading rejected: only the 5 credits physically in the pool count (CR 1.13.3), which would end the run."
+        }
+      ]
+    },
+    {
+      "id": "1.10.3b-stimhack-loss-from-pool",
+      "example": "1.10.3b-stimhack-loss-from-pool",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.1",
+        "1.10.3b",
+        "1.10.4",
+        "1.10.4c",
+        "1.13.3",
+        "1.14.5",
+        "6.9.3c"
+      ],
+      "cards": [
+        "Stimhack",
+        "Whitespace"
+      ],
+      "position": "Runner's turn. The Runner has played Stimhack, which has 9 credits on it, and has 5 credits in the credit pool. The run Stimhack makes is on a server protected by one rezzed Whitespace (code gate, strength 0; first subroutine 'The Runner loses 3 credits', second 'If the Runner has 6 credits or less, end the run'). No bad publicity.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner encounters Whitespace and breaks no subroutine."
+        },
+        {
+          "label": "sub1",
+          "do": "Whitespace's first subroutine resolves. The Runner takes the whole loss of 3 from the 5 credits physically in the credit pool, none from Stimhack."
+        },
+        {
+          "label": "sub2",
+          "do": "Whitespace's second subroutine resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "sub1",
+          "observe": "legal(sub1)",
+          "equals": true,
+          "why": "CR 1.10.3b: 'that player is forced to move the specified number of credits from their credit pool to the bank.' The 5 credits are in the pool under every reading, and 3 of them cover the whole loss. With Stimhack's credits also 'considered to be in your credit pool', the Runner, who carries out 'The Runner loses 3 credits' (CR 1.14.5), picks which pool credits go; no rule makes them take Stimhack's first. Reading rejected: Stimhack's credits must go first because they are returned at the end of the run anyway; no rule or printed text says so."
+        },
+        {
+          "at": "sub1",
+          "observe": "runner.credits",
+          "equals": 2,
+          "why": "Read here as the credits physically in the credit pool, not counting those on Stimhack: 5 - 3 = 2 (CR 1.10.3b). If the engine reports Stimhack's credits inside this number, the sum key below is the one to compare."
+        },
+        {
+          "at": "sub1",
+          "observe": "counters(Stimhack,credit)",
+          "equals": 9,
+          "why": "The Runner took none of the loss from Stimhack's credits, so all 9 remain."
+        },
+        {
+          "at": "sub1",
+          "observe": "runner.credits+counters(Stimhack,credit)",
+          "equals": 11,
+          "why": "5 + 9 = 14 credits considered to be in the pool (Stimhack), less the 3 lost = 11."
+        },
+        {
+          "at": "sub2",
+          "observe": "run.active",
+          "equals": true,
+          "why": "Whitespace: 'If the Runner has 6 credits or less, end the run.' Stimhack: 'During that run, hosted credits are considered to be in your credit pool', which contradicts CR 1.10.4 and 1.13.3 and wins (CR 1.2.1), so the Runner has 2 + 9 = 11, more than 6, and the run is not ended. Reading rejected: only the 2 credits physically in the pool count (CR 1.13.3 and the Whitespace ruling on Overclock, whose text only allows spending), which would end the run."
+        }
+      ]
+    },
+    {
+      "id": "1.10.5a-mumba-derez-rez",
+      "example": "1.10.5a-mumba-derez-rez",
+      "confidence": "inferred",
+      "rules": [
+        "1.10.5a",
+        "1.10.5b",
+        "1.10.5c",
+        "1.10.5d",
+        "8.1.3",
+        "8.1.2e",
+        "1.13.13",
+        "5.6.1c"
+      ],
+      "cards": [
+        "Mumba Temple",
+        "Divert Power",
+        "Paricia"
+      ],
+      "position": "Corp's turn. Mumba Temple (2 recurring credits, 'Use these credits to rez cards', rez cost 1) is rezzed in the root of a remote server with 2 credits on it. The Corp has Divert Power in HQ and enough credits in the pool to pay Divert Power's play cost of 2 and Mumba Temple's rez cost from the pool. The Corp spends none of Mumba Temple's credits at any point.",
+      "steps": [
+        {
+          "label": "derez",
+          "do": "The Corp plays Divert Power and derezzes only Mumba Temple."
+        },
+        {
+          "label": "rez",
+          "do": "Later that turn the Corp rezzes Mumba Temple again (with Divert Power's 'You may rez a card' or in a later rez window; the credits on Mumba Temple are not used to pay for it)."
+        },
+        {
+          "label": "next-turn",
+          "do": "The Runner's turn passes with no rez. The Corp's next turn begins (step 5.6.1c has happened and the turn has formally begun)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "derez",
+          "observe": "rezzed(Mumba Temple)",
+          "equals": false,
+          "why": "Divert Power: 'Derez any number of cards.' CR 8.1.3: 'To derez a rezzed card is to turn it facedown.'"
+        },
+        {
+          "at": "derez",
+          "observe": "counters(Mumba Temple,credit)",
+          "equals": 2,
+          "why": "CR 8.1.3 and 8.1.3c: derezzing only turns the card facedown and 'has no component steps'. Hosted objects leave a card only when the host changes zones (CR 1.13.13), and a derezzed card stays installed where it was, so the 2 credits stay on it. Reading rejected: the credits return to the bank when the card stops being active; no rule says so."
+        },
+        {
+          "at": "rez",
+          "observe": "rezzed(Mumba Temple)",
+          "equals": true,
+          "why": "CR 8.1.2e: the Corp pays the rez cost and turns the card faceup."
+        },
+        {
+          "at": "rez",
+          "observe": "counters(Mumba Temple,credit)",
+          "equals": 4,
+          "why": "CR 1.10.5a: 'N recurring' means 'When this card becomes active, place N credits on it.' That half of the definition has no 'if there are fewer than N' condition, unlike the turn-begin half, and CR 1.10.5b says the placement happens 'as soon as the card is turned faceup'. The card becomes active again on the rez, so 2 more are placed on the 2 still there: 4. Reading rejected: CR 1.10.5d ('Recurring credits do not accumulate. They are refilled only up to the indicated number') makes the rez a top-up to 2. I rejected it because 1.10.5d speaks of the refill, which 1.10.5c places at step 5.6.1c, and the Paricia ruling's 'If there are already as many credits as the number indicated (or more)' allows for a card holding more than N."
+        },
+        {
+          "at": "next-turn",
+          "observe": "counters(Mumba Temple,credit)",
+          "equals": 4,
+          "why": "CR 1.10.5a: before the turn begins, 'if there are fewer than N credits on this card, place credits on it until there are N'. 4 is not fewer than 2, so none are placed, and CR 1.10.5d only limits the refill ('refilled only up to the indicated number'); nothing removes the extra credits. If the rez had left 2, this would also read 2."
+        }
+      ]
+    },
+    {
+      "id": "1.10.4b-omni-drive-not-hosted",
+      "example": "1.10.4b-omni-drive-not-hosted",
+      "confidence": "derived",
+      "rules": [
+        "1.10.4",
+        "1.10.4b",
+        "1.10.3c",
+        "1.16.1",
+        "1.13.10"
+      ],
+      "cards": [
+        "Omni-drive",
+        "Corroder",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn, during a run. The Runner has 0 credits in the credit pool. Omni-drive is installed with its 1 recurring credit on it and hosts no program. Corroder (strength 2) is installed, not hosted on anything. The Corp has no bad publicity. The Runner is encountering a rezzed Ice Wall (barrier, strength 1, one subroutine).",
+      "steps": [
+        {
+          "label": "break",
+          "do": "In the encounter's paid ability window the Runner tries to use Corroder's '1 credit: Break 1 barrier subroutine' on Ice Wall's subroutine, paying with the credit on Omni-drive."
+        }
+      ],
+      "expect": [
+        {
+          "at": "break",
+          "observe": "legal(break)",
+          "equals": false,
+          "why": "Omni-drive: 'Use this credit to pay for using the hosted program.' Corroder is not hosted on Omni-drive (CR 1.13.10: 'hosted' refers only to objects hosted on that card), so CR 1.10.4b does not let the credit be spent on Corroder: it can be spent 'for the specified actions or abilities' only. With 0 in the pool the Runner cannot pay the 1 credit, and CR 1.16.1: 'If a player cannot pay the full cost of an action or ability all at once with cards and counters they control, they cannot use the effect associated with that cost.'"
+        },
+        {
+          "at": "break",
+          "observe": "counters(Omni-drive,credit)",
+          "equals": 1,
+          "why": "The ability could not be used, so nothing was spent (CR 1.16.1, 1.10.4)."
+        },
+        {
+          "at": "break",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "Nothing was paid and nothing gained."
+        }
+      ]
+    },
+    {
+      "id": "1.10.4b-omni-drive-hosted",
+      "example": "1.10.4b-omni-drive-hosted",
+      "confidence": "derived",
+      "rules": [
+        "1.10.4b",
+        "1.10.3c",
+        "9.1.6a",
+        "3.9.5g"
+      ],
+      "cards": [
+        "Omni-drive",
+        "Corroder",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn, during a run. The Runner has 0 credits in the credit pool. Omni-drive is installed with its 1 recurring credit on it, and Corroder (1 MU, strength 2) is installed hosted on Omni-drive. The Corp has no bad publicity. The Runner is encountering a rezzed Ice Wall (barrier, strength 1, one subroutine).",
+      "steps": [
+        {
+          "label": "break",
+          "do": "In the encounter's paid ability window the Runner uses Corroder's '1 credit: Break 1 barrier subroutine' on Ice Wall's subroutine, paying with the credit on Omni-drive."
+        }
+      ],
+      "expect": [
+        {
+          "at": "break",
+          "observe": "legal(break)",
+          "equals": true,
+          "why": "Omni-drive: 'Use this credit to pay for using the hosted program.' Corroder is the hosted program, and paying a paid ability's trigger cost is using it (CR 9.1.6a), so CR 1.10.4b lets the credit be spent 'as if [it] were in the player's credit pool' for this. It covers the full 1-credit cost. The CR 1.10.3c example with Cyberfeeder and Atman is the same payment."
+        },
+        {
+          "at": "break",
+          "observe": "counters(Omni-drive,credit)",
+          "equals": 0,
+          "why": "The 1 credit on Omni-drive paid Corroder's cost: 1 - 1 = 0."
+        },
+        {
+          "at": "break",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "The pool was empty and was not used."
+        }
+      ]
+    },
+    {
+      "id": "1.10.5a-smoke-corroder",
+      "example": "1.10.5a-smoke-corroder",
+      "confidence": "derived",
+      "rules": [
+        "1.10.5a",
+        "1.10.5b",
+        "1.10.5c",
+        "1.10.5d",
+        "1.10.4b",
+        "9.1.6a",
+        "5.7.1c"
+      ],
+      "cards": [
+        "Ele \"Smoke\" Scovak: Cynosure of the Net",
+        "Corroder",
+        "Ice Wall"
+      ],
+      "position": "The Runner's identity is Ele \"Smoke\" Scovak: Cynosure of the Net (1 recurring credit, 'Use this credit to pay for using icebreakers'). Runner's turn: 0 credits in the credit pool, the identity's credit not yet spent, Corroder (strength 2) installed. The Corp has no bad publicity. A server is protected by one rezzed Ice Wall (barrier, strength 1, one subroutine).",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner runs that server and encounters Ice Wall. Nothing has been paid yet."
+        },
+        {
+          "label": "break",
+          "do": "The Runner uses Corroder's '1 credit: Break 1 barrier subroutine' on Ice Wall's subroutine, paying with the credit on the identity."
+        },
+        {
+          "label": "next-turn",
+          "do": "The turn ends, the Corp takes a turn, and the Runner's next turn begins (step 5.7.1c has happened and the turn has formally begun). The Runner has spent nothing more."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "counters(Ele \"Smoke\" Scovak: Cynosure of the Net,credit)",
+          "equals": 1,
+          "why": "CR 1.10.5a: 'When this card becomes active, place N credits on it', and the refill before each of the Runner's turns keeps it at N = 1 (CR 1.10.5c). The position has it unspent."
+        },
+        {
+          "at": "break",
+          "observe": "legal(break)",
+          "equals": true,
+          "why": "The identity: 'Use this credit to pay for using icebreakers.' Corroder is an icebreaker and paying its trigger cost is using it (CR 9.1.6a), so CR 1.10.4b lets the credit be spent as if it were in the pool. It covers the full 1-credit cost with the pool at 0."
+        },
+        {
+          "at": "break",
+          "observe": "counters(Ele \"Smoke\" Scovak: Cynosure of the Net,credit)",
+          "equals": 0,
+          "why": "The identity's 1 credit paid Corroder's cost: 1 - 1 = 0."
+        },
+        {
+          "at": "break",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "The pool was empty and was not used."
+        },
+        {
+          "at": "next-turn",
+          "observe": "counters(Ele \"Smoke\" Scovak: Cynosure of the Net,credit)",
+          "equals": 1,
+          "why": "CR 1.10.5a: 'Before abilities meet their trigger conditions for your turn beginning, if there are fewer than N credits on this card, place credits on it until there are N.' CR 1.10.5c: the Runner's recurring credits refill at step 5.7.1c. 0 is fewer than 1, so 1 is placed; CR 1.10.5d caps it at 1."
+        }
+      ]
+    },
+    {
+      "id": "1.10.4b-smoke-smc#a",
+      "example": "1.10.4b-smoke-smc",
+      "confidence": "derived",
+      "rules": [
+        "1.10.4",
+        "1.10.4b",
+        "1.16.1",
+        "9.1.6a"
+      ],
+      "cards": [
+        "Ele \"Smoke\" Scovak: Cynosure of the Net",
+        "Self-modifying Code"
+      ],
+      "position": "The Runner's identity is Ele \"Smoke\" Scovak: Cynosure of the Net with its 1 recurring credit unspent ('Use this credit to pay for using icebreakers'). Runner's turn, 0 credits in the credit pool. Self-modifying Code (a program with no icebreaker subtype; '2 credits, trash: Search your stack for 1 program. Install it.') is installed, and the stack holds a program. No run is in progress and the Corp has no bad publicity.",
+      "steps": [
+        {
+          "label": "smc",
+          "do": "In a paid ability window the Runner tries to use Self-modifying Code's ability, which needs 2 credits, counting on the identity's credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "smc",
+          "observe": "legal(smc)",
+          "equals": false,
+          "why": "The identity: 'Use this credit to pay for using icebreakers.' Paying Self-modifying Code's trigger cost is using Self-modifying Code (CR 9.1.6a), which is not an icebreaker, so CR 1.10.4b does not let the credit be spent on it. The Runner can therefore spend 0 of the 2 credits needed, and CR 1.16.1: a player who 'cannot pay the full cost... all at once' cannot use the ability."
+        },
+        {
+          "at": "smc",
+          "observe": "counters(Ele \"Smoke\" Scovak: Cynosure of the Net,credit)",
+          "equals": 1,
+          "why": "The ability could not be used, so nothing was spent."
+        },
+        {
+          "at": "smc",
+          "observe": "installed(Self-modifying Code)",
+          "equals": true,
+          "why": "The trash is part of the trigger cost that could not be paid in full (CR 1.16.1), so Self-modifying Code stays installed."
+        }
+      ]
+    },
+    {
+      "id": "1.10.4b-smoke-smc#b",
+      "example": "1.10.4b-smoke-smc",
+      "confidence": "derived",
+      "rules": [
+        "1.10.4",
+        "1.10.4b",
+        "1.16.1",
+        "9.1.6a"
+      ],
+      "cards": [
+        "Ele \"Smoke\" Scovak: Cynosure of the Net",
+        "Self-modifying Code"
+      ],
+      "position": "The Runner's identity is Ele \"Smoke\" Scovak: Cynosure of the Net with its 1 recurring credit unspent ('Use this credit to pay for using icebreakers'). Runner's turn, 1 credit in the credit pool. Self-modifying Code (a program with no icebreaker subtype; '2 credits, trash: Search your stack for 1 program. Install it.') is installed, and the stack holds a program. No run is in progress and the Corp has no bad publicity.",
+      "steps": [
+        {
+          "label": "smc",
+          "do": "In a paid ability window the Runner tries to use Self-modifying Code's ability, paying its 2 credits as 1 from the credit pool and the identity's credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "smc",
+          "observe": "legal(smc)",
+          "equals": false,
+          "why": "The identity's credit pays 'for using icebreakers' only, and Self-modifying Code is not an icebreaker (CR 1.10.4b, 9.1.6a), so the only credit the Runner can spend on this cost is the 1 in the pool. 1 is less than the 2 needed, and CR 1.16.1 requires the full cost all at once."
+        },
+        {
+          "at": "smc",
+          "observe": "runner.credits",
+          "equals": 1,
+          "why": "The ability could not be used, so nothing was spent (CR 1.16.1)."
+        },
+        {
+          "at": "smc",
+          "observe": "counters(Ele \"Smoke\" Scovak: Cynosure of the Net,credit)",
+          "equals": 1,
+          "why": "The ability could not be used, so nothing was spent."
+        },
+        {
+          "at": "smc",
+          "observe": "installed(Self-modifying Code)",
+          "equals": true,
+          "why": "The trash is part of the trigger cost that could not be paid in full (CR 1.16.1)."
+        }
+      ]
+    },
+    {
+      "id": "1.10.4b-technician-team-other-server",
+      "example": "1.10.4b-technician-team-other-server",
+      "confidence": "derived",
+      "rules": [
+        "1.10.4",
+        "1.10.4b",
+        "1.16.1",
+        "1.16.6b",
+        "8.5.11a",
+        "8.5.6b"
+      ],
+      "cards": [
+        "Dedicated Technician Team",
+        "Ice Wall"
+      ],
+      "position": "Corp's turn, action phase, with clicks to spend. The Corp has 0 credits. Dedicated Technician Team is rezzed in the root of server A with 2 credits on it ('Use these credits to install ice protecting this server'). Server A is protected by one piece of ice. Server B, a different server, is also protected by one piece of ice. HQ holds two copies of Ice Wall.",
+      "steps": [
+        {
+          "label": "install-b",
+          "do": "The Corp tries to install an Ice Wall from HQ protecting server B, keeping the ice already there (trashing nothing), paying with Dedicated Technician Team's credits."
+        },
+        {
+          "label": "install-a",
+          "do": "The Corp installs an Ice Wall from HQ protecting server A, keeping the ice already there, paying with a credit from Dedicated Technician Team."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install-b",
+          "observe": "legal(install-b)",
+          "equals": false,
+          "why": "CR 1.16.6b / 8.5.11a: the install cost of ice is 1 credit for each piece of ice already protecting the destination server, so 1 credit here. Dedicated Technician Team: 'Use these credits to install ice protecting this server', and 'this server' is server A, where it is installed, so CR 1.10.4b does not let its credits pay for ice protecting server B. With 0 in the pool the Corp cannot pay the 1 credit (CR 1.16.1), and the cost 'must be paid before the card can become installed' (CR 8.5.11). (The Corp could make this install cost 0 by first trashing server B's ice, CR 8.5.6b; the step keeps that ice.)"
+        },
+        {
+          "at": "install-b",
+          "observe": "counters(Dedicated Technician Team,credit)",
+          "equals": 2,
+          "why": "The install could not be paid for, so nothing was spent."
+        },
+        {
+          "at": "install-a",
+          "observe": "legal(install-a)",
+          "equals": true,
+          "why": "The install cost is 1 credit (one piece of ice already protects server A, CR 1.16.6b), and the new ice protects the server Dedicated Technician Team is in, which is exactly what its credits may be used for (CR 1.10.4b: spent 'as if they were in the player's credit pool for the specified actions')."
+        },
+        {
+          "at": "install-a",
+          "observe": "counters(Dedicated Technician Team,credit)",
+          "equals": 1,
+          "why": "1 of its 2 credits paid the install cost of 1: 2 - 1 = 1."
+        },
+        {
+          "at": "install-a",
+          "observe": "corp.credits",
+          "equals": 0,
+          "why": "The pool was empty and was not used."
+        },
+        {
+          "at": "install-a",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "HQ held two Ice Walls; the install on server B did not happen and the one on server A did: 2 - 1 = 1."
+        }
+      ]
+    },
+    {
+      "id": "1.10.4b-the-root-advance",
+      "example": "1.10.4b-the-root-advance",
+      "confidence": "derived",
+      "rules": [
+        "1.10.4b",
+        "1.10.3c",
+        "5.2.6f",
+        "1.18.1",
+        "1.18.3"
+      ],
+      "cards": [
+        "The Root",
+        "Hostile Takeover"
+      ],
+      "position": "Corp's turn, action phase, with a click to spend. The Corp has 0 credits. The Root is rezzed in the root of one remote server with 3 credits on it ('Use these credits to advance, install, and rez cards'). Hostile Takeover (an agenda, advancement requirement 2) is installed in the root of another remote server with no advancement counters.",
+      "steps": [
+        {
+          "label": "advance",
+          "do": "The Corp takes the basic action 'click, 1 credit: Advance 1 installed card' on Hostile Takeover, paying the 1 credit from The Root."
+        }
+      ],
+      "expect": [
+        {
+          "at": "advance",
+          "observe": "legal(advance)",
+          "equals": true,
+          "why": "The Root: 'Use these credits to advance, install, and rez cards.' It names no server, so advancing a card in another remote is among 'the specified actions' its credits can pay for as if they were in the pool (CR 1.10.4b). The advance action costs a click and 1 credit (CR 5.2.6f) and an agenda can always be advanced (CR 1.18.3)."
+        },
+        {
+          "at": "advance",
+          "observe": "counters(The Root,credit)",
+          "equals": 2,
+          "why": "1 of The Root's 3 credits paid the advance action's 1 credit: 3 - 1 = 2."
+        },
+        {
+          "at": "advance",
+          "observe": "counters(Hostile Takeover,advancement)",
+          "equals": 1,
+          "why": "CR 1.18.1: 'To advance a card is to place an advancement counter from the bank on it.'"
+        },
+        {
+          "at": "advance",
+          "observe": "corp.credits",
+          "equals": 0,
+          "why": "The pool was empty and was not used."
+        }
+      ]
+    },
+    {
+      "id": "1.10.4b-code-siphon-sahasrara",
+      "example": "1.10.4b-code-siphon-sahasrara",
+      "confidence": "derived",
+      "rules": [
+        "1.10.4b",
+        "1.10.3c",
+        "1.16.2a",
+        "1.16.4a",
+        "1.16.4b"
+      ],
+      "cards": [
+        "Code Siphon",
+        "Sahasrara",
+        "Magnum Opus"
+      ],
+      "position": "Runner's turn, with a click to spend. The Runner has 0 credits in the credit pool, no tags, Code Siphon (play cost 0) in the grip, and an installed Sahasrara (1 MU) with 2 credits on it ('Use these credits to install programs'). Magnum Opus (install cost 5, 2 MU) is in the stack. Memory limit 4. R&D is protected by one piece of unrezzed ice, which the Corp does not rez. The Corp has no bad publicity.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner plays Code Siphon and runs R&D. The Corp leaves the ice unrezzed and the run is successful."
+        },
+        {
+          "label": "install",
+          "do": "Instead of breaching R&D the Runner searches the stack for Magnum Opus and installs it, paying with the 2 credits on Sahasrara. The rest of Code Siphon resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "legal(install)",
+          "equals": true,
+          "why": "Code Siphon: 'Install it, paying 3 credits less for each piece of ice protecting R&D.' One piece of ice protects R&D (rezzed or not), so the install cost is 5 - 3 = 2 (CR 1.16.2a). Sahasrara: 'Use these credits to install programs'; Magnum Opus is a program and installing it does not trash Sahasrara (1 + 2 MU fits in 4), so CR 1.10.4b lets Sahasrara's 2 credits pay the whole cost with the pool at 0. An install through a card effect still pays the install cost (CR 1.16.4a), which is what Sahasrara's credits are for."
+        },
+        {
+          "at": "install",
+          "observe": "zone(Magnum Opus)",
+          "equals": "rig",
+          "why": "The install cost of 2 was paid in full from Sahasrara, so Magnum Opus is installed (CR 1.16.4b)."
+        },
+        {
+          "at": "install",
+          "observe": "counters(Sahasrara,credit)",
+          "equals": 0,
+          "why": "Both of Sahasrara's credits paid the reduced install cost of 2: 2 - 2 = 0."
+        },
+        {
+          "at": "install",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "Code Siphon's play cost is 0 and the install was paid from Sahasrara, so the empty pool is unchanged."
+        },
+        {
+          "at": "install",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "Code Siphon: 'Install it... and then take 1 tag.' The install happened, so the Runner takes the tag."
+        },
+        {
+          "at": "install",
+          "observe": "accessed",
+          "equals": [],
+          "why": "Code Siphon: 'instead of breaching R&D, you may search your stack'. The Runner searched, so there is no breach and no card is accessed."
+        }
+      ]
+    },
+    {
+      "id": "10.14.4c-caprice-fund-after-reveal",
+      "example": "10.14.4c-caprice-fund-after-reveal",
+      "confidence": "derived",
+      "rules": [
+        "10.14.3",
+        "10.14.4",
+        "10.14.4c",
+        "10.14.5",
+        "10.6.2",
+        "10.6.3a",
+        "1.10.3c",
+        "6.9.1b"
+      ],
+      "cards": [
+        "Caprice Nisei"
+      ],
+      "position": "Runner's turn. The Corp has 1 bad publicity and at least 1 credit. The Runner has 5 credits in the credit pool and no cards with credits on them. Caprice Nisei is rezzed in the root of a server.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs Caprice Nisei's server and passes all of the ice protecting it, spending nothing on the way. Caprice Nisei's ability resolves."
+        },
+        {
+          "label": "bid",
+          "do": "The Corp secretly bids 1 credit and the Runner secretly bids 1 credit. The bids are revealed."
+        },
+        {
+          "label": "pay",
+          "do": "Having seen the Corp's bid of 1, the Runner chooses to pay their own bid of 1 with the credit in the bad publicity fund, not from the credit pool."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "runner.badPublicityFund",
+          "equals": 1,
+          "why": "CR 6.9.1b / 10.6.3a: 1 credit is added to the bad publicity fund for the Corp's 1 bad publicity. Nothing was spent before the psi game."
+        },
+        {
+          "at": "pay",
+          "observe": "chooser(pay)",
+          "equals": "runner",
+          "why": "CR 10.14.4c: 'If both players are bidding and a player has multiple sources of credits available from which to pay for their bid (see rule 1.10.3c), that player chooses how to pay after learning the number of credits their opponent bid.' The Runner has the pool and the fund; the Corp has only its pool."
+        },
+        {
+          "at": "pay",
+          "observe": "legal(pay)",
+          "equals": true,
+          "why": "CR 10.6.2: 'The Runner can spend credits in the bad publicity fund during runs.' Caprice Nisei's 'secretly spend' follows the bidding rules (CR 10.14.5), a bid is credits the player spends (CR 10.14.4), and this is during a run, so the fund's credit can pay the bid of 1; CR 1.10.3c and 10.14.4c give the Runner the choice of source."
+        },
+        {
+          "at": "pay",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The whole bid of 1 came from the fund, which is not part of the credit pool (CR 10.6.2), so the pool stays at 5."
+        },
+        {
+          "at": "pay",
+          "observe": "runner.badPublicityFund",
+          "equals": 0,
+          "why": "The fund's 1 credit paid the Runner's bid of 1: 1 - 1 = 0."
+        },
+        {
+          "at": "pay",
+          "observe": "run.active",
+          "equals": true,
+          "why": "Caprice Nisei: 'If you and the Runner spent a different number of credits, end the run.' Both spent 1, the same number whichever location the Runner's credit came from, so the run is not ended."
+        }
+      ]
+    },
+    {
+      "id": "1.10.4b-bahia-bands-trash-cost",
+      "example": "1.10.4b-bahia-bands-trash-cost",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3a",
+        "1.10.3c",
+        "1.10.4",
+        "1.10.4b",
+        "1.16.1",
+        "6.7.4",
+        "6.9.5",
+        "7.1.5",
+        "7.1.5a",
+        "8.6.7"
+      ],
+      "cards": [
+        "Bahia Bands",
+        "PAD Campaign"
+      ],
+      "position": "Runner's turn. The Runner has exactly 2 credits in the credit pool and Bahia Bands (play cost 2) in the grip. PAD Campaign (trash cost 4) is the top card of R&D. Nothing stops a run on R&D and nothing else is accessed there. No other card gives the Runner credits. The Corp has no bad publicity.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Bahia Bands, paying its play cost of 2 credits from the credit pool, and runs R&D."
+        },
+        {
+          "label": "resolve",
+          "do": "The run is successful. The Runner resolves \"Place 4 credits on this event\" and \"Draw 2 cards\"."
+        },
+        {
+          "label": "access",
+          "do": "The Runner breaches R&D and accesses PAD Campaign, the top card."
+        },
+        {
+          "label": "trash",
+          "do": "The Runner uses the basic trash ability on PAD Campaign, paying its trash cost of 4 credits with the 4 credits on Bahia Bands."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "Bahia Bands has a play cost of 2 and the Runner has 2: 2 - 2 = 0 (CR 8.6.7b, CR 1.10.3c)."
+        },
+        {
+          "at": "resolve",
+          "observe": "counters(Bahia Bands,credit)",
+          "equals": 4,
+          "why": "Bahia Bands: \"Place 4[credit] on this event.\" The event is still in the play area: it is trashed at CR 8.6.7g, after its play abilities, which include the whole run, have resolved (CR 8.6.7f). \"If successful\" resolves once the run becomes successful (CR 6.7.4, CR 6.9.5a), before the breach (CR 6.9.5b)."
+        },
+        {
+          "at": "resolve",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "CR 1.10.4: \"Credits on a player's card are not in that player's credit pool\". The 4 credits are placed on the event, not gained (CR 1.10.3a), so the pool stays at 0."
+        },
+        {
+          "at": "trash",
+          "observe": "legal(trash)",
+          "equals": true,
+          "why": "Bahia Bands: \"You can spend hosted credits to pay trash costs for the remainder of this run.\" CR 1.10.4b: credits an ability lets a player spend from a card \"can be spent from that card as if they were in the player's credit pool for the specified actions or abilities\". The basic trash ability is \"Access → Pay the trash cost of the accessed card: Trash it.\" (CR 7.1.5), PAD Campaign has a trash cost of 4 (CR 7.1.5a), the access is in the same run, and the 4 hosted credits pay the full cost at once (CR 1.16.1) with 0 from the pool (CR 1.10.3c)."
+        },
+        {
+          "at": "trash",
+          "observe": "counters(Bahia Bands,credit)",
+          "equals": 0,
+          "why": "All 4 hosted credits are spent on the trash cost of 4: the pool is empty, so they are the only credits that can pay it (CR 1.10.3c). 4 - 4 = 0."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "The pool was 0 and nothing was gained or spent from it: the trash cost came from Bahia Bands (CR 1.10.3c, CR 1.10.4)."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives",
+          "why": "CR 7.1.5: \"Pay the trash cost of the accessed card: Trash it.\" The cost is paid, so PAD Campaign is trashed from R&D to Archives."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10c-shackleton-grid-bellona-fund",
+      "example": "1.16.10c-shackleton-grid-bellona-fund",
+      "confidence": "derived",
+      "rules": [
+        "1.7.1",
+        "1.7.2a",
+        "1.7.2b",
+        "1.10.3c",
+        "1.10.4c",
+        "1.16.3",
+        "1.16.10b",
+        "1.16.10c",
+        "7.1.6a",
+        "9.6.5a",
+        "9.6.5b",
+        "9.6.9",
+        "10.3.1a",
+        "10.3.1c",
+        "10.3.2",
+        "10.3.4",
+        "10.4.3",
+        "10.4.4",
+        "10.6.2",
+        "10.6.3a"
+      ],
+      "cards": [
+        "Shackleton Grid",
+        "Bellona"
+      ],
+      "position": "Runner's turn. The Corp has 1 bad publicity. The root of a remote server holds an installed Bellona and a rezzed Shackleton Grid; no ice protects it. The Runner has 4 credits in the credit pool, 2 cards in the grip and 4 agenda points in the score area. A player wins at 7 agenda points. Shackleton Grid's ability has not been used this turn.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs the remote server, with 1 credit in the bad publicity fund for this run. The run is successful and the Runner accesses Bellona first."
+        },
+        {
+          "label": "pay",
+          "do": "The Runner pays Bellona's additional cost to steal it, 5 credits: 4 from the credit pool and 1 from the bad publicity fund."
+        },
+        {
+          "label": "damage",
+          "do": "The Corp uses Shackleton Grid's ability to do 4 meat damage, if the game offers it."
+        },
+        {
+          "label": "after",
+          "do": "Whatever is left of the access and the breach resolves, if the game has not ended."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pay",
+          "observe": "legal(pay)",
+          "equals": true,
+          "why": "Bellona: \"As an additional cost to steal this agenda, the Runner must pay 5[credit].\" CR 10.6.2: \"Credits in the bad publicity fund are controlled by the Runner, but are not part of the Runner's credit pool. The Runner can spend credits in the bad publicity fund during runs.\" A time period, so CR 1.10.4c lets them be spent \"as if they were in the player's credit pool for any purpose\". 4 + 1 = 5 pays the cost all at once (CR 1.16.10b), divided as the Runner chooses (CR 1.10.3c)."
+        },
+        {
+          "at": "pay",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "4 of the 5 credits come from the pool: 4 - 4 = 0 (CR 1.10.3c)."
+        },
+        {
+          "at": "pay",
+          "observe": "runner.badPublicityFund",
+          "equals": 0,
+          "why": "Not a README key: the number of credits in the bad publicity fund (CR 10.6.2). The fund held 1 for the Corp's 1 bad publicity (CR 10.6.3a) and that credit is spent on the cost: 1 - 1 = 0."
+        },
+        {
+          "at": "pay",
+          "observe": "zone(Bellona)",
+          "equals": "root:remote",
+          "why": "CR 1.16.10c: \"If an additional cost is required for an effect that does not normally require paying any cost, the additional cost is paid and a checkpoint is resolved before performing the usual procedure to carry out that effect.\" Stealing has no cost of its own, so after the payment a checkpoint and its reaction window come first, and Bellona has not been stolen yet."
+        },
+        {
+          "at": "pay",
+          "observe": "runner.score",
+          "equals": 4,
+          "why": "Bellona is not in the score area yet (CR 1.16.10c), so the Runner still has 4 agenda points."
+        },
+        {
+          "at": "damage",
+          "observe": "legal(damage)",
+          "equals": true,
+          "why": "Shackleton Grid: \"Once per turn → When the Runner spends credits from outside their credit pool during a run against this server, you may do 4 meat damage.\" The 1 credit from the bad publicity fund is \"not part of the Runner's credit pool\" (CR 10.6.2) and was spent during a run on Shackleton Grid's server. Shackleton Grid is rezzed and active at the checkpoint after the cost (CR 1.16.3, CR 10.3.4, CR 1.16.10c), so its ability becomes pending there (CR 10.3.1a, CR 9.6.5b) and a reaction window opens (CR 10.3.2) before the steal. Its ruling of 2026-04-10 says the same for a trash cost paid with bad publicity credits: \"Whenever a cost is paid, a checkpoint occurs before the effects associated with that cost resolve.\""
+        },
+        {
+          "at": "damage",
+          "observe": "chooser(damage)",
+          "equals": "corp",
+          "why": "Shackleton Grid: \"you may do 4 meat damage\". The Corp controls the ability and it is optional (CR 9.6.9)."
+        },
+        {
+          "at": "damage",
+          "observe": "winner",
+          "equals": "corp",
+          "why": "Not a README key: the player who has won the game, \"corp\", \"runner\" or \"none\". CR 1.7.2b: \"The Corp wins if the Runner is flatlined. The Runner is flatlined immediately if they suffer more damage than they have cards in their grip.\" 4 meat damage is more than the 2 cards in the grip (CR 10.4.4), and the game ends when a player meets a win condition (CR 1.7.1)."
+        },
+        {
+          "at": "after",
+          "observe": "zone(Bellona)",
+          "equals": "root:remote",
+          "why": "The game ended on the flatline (CR 1.7.1, CR 1.7.2b), inside the reaction window that comes before \"the usual procedure\" of stealing (CR 1.16.10c). Bellona is never stolen, although its additional cost was paid."
+        },
+        {
+          "at": "after",
+          "observe": "runner.score",
+          "equals": 4,
+          "why": "Bellona never reaches the score area, so the Runner stays at 4 and never has 4 + 3 = 7 agenda points (CR 1.7.2a, CR 10.3.1c)."
+        },
+        {
+          "at": "after",
+          "observe": "winner",
+          "equals": "corp",
+          "why": "Same key as at \"damage\". The Corp won by flatline (CR 1.7.2b) and the game ended there (CR 1.7.1): nothing later can give the Runner 7 points."
+        }
+      ]
+    },
+    {
+      "id": "10.3.4-shackleton-grid-cupellation-fund",
+      "example": "10.3.4-shackleton-grid-cupellation-fund",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3c",
+        "1.10.4c",
+        "1.16.3",
+        "7.1.7",
+        "9.5.2c",
+        "9.5.7b",
+        "9.5.7c",
+        "9.6.5a",
+        "9.6.5b",
+        "9.6.9",
+        "9.6.10",
+        "10.3.1a",
+        "10.3.2",
+        "10.3.4",
+        "10.4.2a",
+        "10.4.4",
+        "10.6.2",
+        "10.6.3a"
+      ],
+      "cards": [
+        "Shackleton Grid",
+        "Cupellation"
+      ],
+      "position": "Runner's turn. The Corp has 1 bad publicity. A rezzed Shackleton Grid is the only card in the root of a remote server; no ice protects it. The Runner has Cupellation installed with nothing hosted on it, 0 credits in the credit pool and 5 cards in the grip. Shackleton Grid's ability has not been used this turn.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs the remote server, with 1 credit in the bad publicity fund for this run. The run is successful and the Runner accesses Shackleton Grid."
+        },
+        {
+          "label": "pay",
+          "do": "The Runner uses Cupellation's access ability, paying its cost of 1 credit from the bad publicity fund."
+        },
+        {
+          "label": "damage",
+          "do": "The Corp uses Shackleton Grid's ability to do 4 meat damage, if the game offers it."
+        },
+        {
+          "label": "host",
+          "do": "The rest of Cupellation's ability resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pay",
+          "observe": "legal(pay)",
+          "equals": true,
+          "why": "Cupellation: \"Access → 1[credit]: Host the non-agenda card you are accessing faceup on this program.\" Shackleton Grid is an upgrade and Cupellation hosts nothing (\"Limit 1 hosted card.\"). CR 10.6.2: \"Credits in the bad publicity fund are controlled by the Runner, but are not part of the Runner's credit pool. The Runner can spend credits in the bad publicity fund during runs.\" A time period, so CR 1.10.4c lets the fund's credit pay any cost during the run, and with 0 in the pool it is the only credit that can (CR 1.10.3c)."
+        },
+        {
+          "at": "pay",
+          "observe": "runner.badPublicityFund",
+          "equals": 0,
+          "why": "Not a README key: the number of credits in the bad publicity fund (CR 10.6.2). It held 1 for the Corp's 1 bad publicity (CR 10.6.3a) and that credit is spent: 1 - 1 = 0."
+        },
+        {
+          "at": "pay",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "The pool was 0 and the cost came from the fund (CR 1.10.3c)."
+        },
+        {
+          "at": "pay",
+          "observe": "zone(Shackleton Grid)",
+          "equals": "root:remote",
+          "why": "CR 9.5.7b: \"Pay the trigger cost. ... (The cost-paid checkpoint then occurs.)\" Only after that does the instruction become imminent (CR 9.5.7c). CR 10.3.4: \"Whenever a player pays a cost, a checkpoint occurs immediately afterward, before continuing with the effect or timing structure in which the cost was paid.\" So with the cost paid, Shackleton Grid is still installed in the root while that checkpoint's reaction window is open."
+        },
+        {
+          "at": "pay",
+          "observe": "hostedCards(Cupellation)",
+          "equals": 0,
+          "why": "Cupellation's instruction has not resolved yet: the cost-paid checkpoint and its reaction window come first (CR 9.5.7b, CR 10.3.4, CR 10.3.2)."
+        },
+        {
+          "at": "damage",
+          "observe": "legal(damage)",
+          "equals": true,
+          "why": "Shackleton Grid: \"Once per turn → When the Runner spends credits from outside their credit pool during a run against this server, you may do 4 meat damage.\" The fund's credit is \"not part of the Runner's credit pool\" (CR 10.6.2) and was spent during a run on this server. Shackleton Grid is still active at the cost-paid checkpoint, so its ability becomes pending there (CR 10.3.1a, CR 9.6.5b) and the Corp may use it in the reaction window that opens (CR 10.3.2, CR 9.6.5a), before it is hosted. Its ruling of 2026-04-10 says so for a trash cost: \"Whenever a cost is paid, a checkpoint occurs before the effects associated with that cost resolve ... so Shackleton Grid is still active to see how that cost was paid.\" The same checkpoint follows a paid ability's trigger cost (CR 9.5.7b). Had the hosting come first, the ability would be inactive and could not resolve (CR 9.6.10)."
+        },
+        {
+          "at": "damage",
+          "observe": "chooser(damage)",
+          "equals": "corp",
+          "why": "Shackleton Grid: \"you may do 4 meat damage\". The Corp controls the ability and it is optional (CR 9.6.9)."
+        },
+        {
+          "at": "damage",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "CR 10.4.2a: \"For each point of damage suffered, the player responsible for the damage trashes 1 randomly-chosen card from the grip.\" 5 - 4 = 1. 4 damage is not more than 5 cards, so the Runner is not flatlined (CR 10.4.4)."
+        },
+        {
+          "at": "host",
+          "observe": "zone(Shackleton Grid)",
+          "equals": "hosted:Cupellation",
+          "why": "After the reaction window closes, \"the game proceeds to whatever was due to occur after the checkpoint that caused it to open\" (CR 10.3.2): Cupellation's instruction resolves and hosts the accessed card on it. The meat damage does not stop it: the cost was paid and Cupellation is still installed."
+        },
+        {
+          "at": "host",
+          "observe": "hostedCards(Cupellation)",
+          "equals": 1,
+          "why": "Cupellation: \"Host the non-agenda card you are accessing faceup on this program.\" Shackleton Grid is the one card hosted."
+        },
+        {
+          "at": "host",
+          "observe": "installed(Shackleton Grid)",
+          "equals": false,
+          "why": "Cupellation: \"(If it was installed, it becomes uninstalled.)\""
+        },
+        {
+          "at": "host",
+          "observe": "faceup(Shackleton Grid)",
+          "equals": true,
+          "why": "Cupellation hosts the card \"faceup on this program\"."
+        },
+        {
+          "at": "host",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "Nothing after the 4 meat damage changes the grip: 5 - 4 = 1 (CR 10.4.2a)."
+        }
+      ]
+    },
+    {
+      "id": "1.16.3-cupellation-heartbeat",
+      "example": "1.16.3-cupellation-heartbeat",
+      "confidence": "derived",
+      "rules": [
+        "1.16.3",
+        "10.3.4",
+        "10.3.1a",
+        "10.3.2",
+        "9.5.4",
+        "9.5.7",
+        "9.1.4",
+        "1.12.1",
+        "1.13.1a",
+        "1.13.2b",
+        "1.2.4",
+        "10.6.2",
+        "6.9.1b",
+        "6.9.6b",
+        "9.9.3",
+        "9.9.6b",
+        "10.4.2a",
+        "7.1.4",
+        "7.1.7",
+        "7.2",
+        "7.3.4"
+      ],
+      "cards": [
+        "Cupellation",
+        "Heartbeat",
+        "Shackleton Grid",
+        "PAD Campaign"
+      ],
+      "position": "The Corp has 1 bad publicity and one remote server with no ice. Its root holds a rezzed Shackleton Grid and a rezzed PAD Campaign. The Runner has Cupellation (nothing hosted on it) and Heartbeat installed, 5 credits in the credit pool and 5 cards in the grip.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs the remote server; 1 credit goes into the bad publicity fund for the run. No one uses a paid ability, the run is successful and the Runner breaches the server. The Runner chooses PAD Campaign as the first card to access."
+        },
+        {
+          "label": "cupellation",
+          "do": "While accessing PAD Campaign the Runner uses Cupellation's Access ability on it and pays the 1 credit with the credit in the bad publicity fund, none from the credit pool. The observations at this step are read at the next point where a player has a choice."
+        },
+        {
+          "label": "shackleton",
+          "do": "The Corp uses Shackleton Grid's ability to do 4 meat damage."
+        },
+        {
+          "label": "heartbeat",
+          "do": "While the 4 meat damage is about to be done, the Runner uses Heartbeat once, trashing Cupellation as its cost, and uses no other interrupt. The damage that is left is done."
+        },
+        {
+          "label": "access-grid",
+          "do": "The Runner accesses Shackleton Grid and does nothing to it."
+        },
+        {
+          "label": "run-ends",
+          "do": "The breach is over and the run ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "cupellation",
+          "observe": "legal(cupellation)",
+          "equals": true,
+          "why": "Cupellation: \"Access → 1[credit]: Host the non-agenda card you are accessing faceup on this program.\" PAD Campaign is an asset and nothing is hosted on Cupellation (\"Limit 1 hosted card.\"). CR 10.6.2: \"The Runner can spend credits in the bad publicity fund during runs\", and CR 1.10.3c lets the Runner choose which allowed location the credit comes from."
+        },
+        {
+          "at": "cupellation",
+          "observe": "zone(PAD Campaign)",
+          "equals": "root:remote",
+          "why": "CR 1.16.3 and 10.3.4: once the 1 credit is paid a checkpoint occurs \"immediately afterward, before continuing with the effect\". CR 9.5.7b-c: the host instruction is not even imminent until after that checkpoint. The checkpoint marks Shackleton Grid's ability pending (CR 10.3.1a) and a reaction window opens for it (CR 10.3.2), so the Corp is asked about Shackleton Grid while PAD Campaign is still installed in the root and nothing is hosted on Cupellation."
+        },
+        {
+          "at": "cupellation",
+          "observe": "hostedCards(Cupellation)",
+          "equals": 0,
+          "why": "Same reading: the host effect has not resolved when the cost checkpoint and its reaction window happen (CR 10.3.4, 9.5.7b-c)."
+        },
+        {
+          "at": "shackleton",
+          "observe": "legal(shackleton)",
+          "equals": true,
+          "why": "Shackleton Grid: \"Once per turn → When the Runner spends credits from outside their credit pool during a run against this server, you may do 4 meat damage.\" CR 10.6.2: credits in the bad publicity fund \"are not part of the Runner's credit pool\". The Shackleton Grid ruling of 2026-04-10 says bad publicity credits count and that the ability resolves at the checkpoint that follows paying a cost, before the effect that cost pays for."
+        },
+        {
+          "at": "shackleton",
+          "observe": "chooser(shackleton)",
+          "equals": "corp",
+          "why": "Shackleton Grid says \"you may\", and \"you\" is the Corp, who controls it."
+        },
+        {
+          "at": "heartbeat",
+          "observe": "legal(heartbeat)",
+          "equals": true,
+          "why": "Heartbeat: \"[interrupt] → Trash 1 of your installed cards: Prevent 1 damage.\" It is relevant to the imminent 4 meat damage (CR 9.9.3a, 9.9.3b) and Cupellation is one of the Runner's installed cards. No rule stops a card being trashed while an ability it was the source of waits to resolve: the ability became independent of Cupellation when its cost was paid (CR 9.5.4)."
+        },
+        {
+          "at": "heartbeat",
+          "observe": "zone(Cupellation)",
+          "equals": "heap",
+          "why": "Trashing Cupellation is the cost of Heartbeat's ability, and trashing moves a card to its owner's discard pile (CR 1.19.1)."
+        },
+        {
+          "at": "run-ends",
+          "observe": "zone(Cupellation)",
+          "equals": "heap",
+          "why": "It was trashed to pay for Heartbeat and nothing brings it back."
+        },
+        {
+          "at": "run-ends",
+          "observe": "zone(PAD Campaign)",
+          "equals": "root:remote",
+          "why": "When the Shackleton Grid reaction window closes, Cupellation's instruction \"Host the non-agenda card you are accessing faceup on this program\" resolves, but Cupellation has changed zones since the cost was paid. CR 9.1.4: \"If the source changes zones after that point, the ability cannot act on the source\" (the Mayfly example: \"With nothing to trash, the ability ... does nothing\"). The card in the heap is a new object (CR 1.12.1) and \"Only cards in score areas and the play area can host objects\" (CR 1.13.1a). So nothing is hosted, the impossible part is ignored (CR 1.2.4), and PAD Campaign does not move. The Runner has used the single mid-access ability of this access (CR 7.1.4, 7.2.2), so the access ends with PAD Campaign where it was."
+        },
+        {
+          "at": "run-ends",
+          "observe": "installed(PAD Campaign)",
+          "equals": true,
+          "why": "A Corp card becomes uninstalled this way only \"if an installed Corp card becomes hosted on a Runner card\" (CR 1.13.2b; Cupellation's reminder text says the same). It was not hosted, so it stays installed."
+        },
+        {
+          "at": "run-ends",
+          "observe": "rezzed(PAD Campaign)",
+          "equals": true,
+          "why": "It never left the root and nothing derezzes it."
+        },
+        {
+          "at": "run-ends",
+          "observe": "hostedCards(Cupellation)",
+          "equals": 0,
+          "why": "PAD Campaign is not hosted on Cupellation: a card in the heap cannot host (CR 1.13.1a) and the ability cannot act on its source after the zone change (CR 9.1.4)."
+        },
+        {
+          "at": "run-ends",
+          "observe": "zone(Shackleton Grid)",
+          "equals": "root:remote",
+          "why": "The Runner accesses it and uses no mid-access ability (CR 7.2.2 is a \"may\"), so it stays installed in the root."
+        },
+        {
+          "at": "run-ends",
+          "observe": "rezzed(Shackleton Grid)",
+          "equals": true,
+          "why": "Nothing derezzes or trashes it."
+        },
+        {
+          "at": "run-ends",
+          "observe": "zone(Heartbeat)",
+          "equals": "rig",
+          "why": "Heartbeat's cost is \"Trash 1 of your installed cards\", and the Runner chose Cupellation, not Heartbeat."
+        },
+        {
+          "at": "run-ends",
+          "observe": "accessed",
+          "equals": [
+            "PAD Campaign",
+            "Shackleton Grid"
+          ],
+          "why": "CR 7.3.4: the Runner chooses a candidate and accesses it, and \"this process repeats until there are no longer any candidates\". PAD Campaign was accessed first as the step says; Shackleton Grid is the other card in the root. The Runner survived the damage, so the breach goes on."
+        },
+        {
+          "at": "run-ends",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The only credit spent was the one in the bad publicity fund, which is not part of the credit pool (CR 10.6.2). Heartbeat's cost is a card, not credits. The credit pool keeps its 5; the empty fund has nothing to return (CR 6.9.6b)."
+        },
+        {
+          "at": "run-ends",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "Heartbeat prevents 1 of the 4 meat damage, which lowers the value to 3 (CR 9.9.6b). 1 card is trashed at random from the grip for each point (CR 10.4.2a): 5 - 3 = 2. 3 is not more than 5, so the Runner is not flatlined (CR 10.4.4)."
+        }
+      ]
+    },
+    {
+      "id": "1.16.3-miss-bones-fall-guy#a",
+      "example": "1.16.3-miss-bones-fall-guy",
+      "confidence": "derived",
+      "rules": [
+        "1.16.3",
+        "10.3.4",
+        "10.3.1a",
+        "10.3.2",
+        "9.5.7",
+        "9.6.5a",
+        "9.6.15",
+        "9.9.3a",
+        "9.9.4d",
+        "9.9.5",
+        "7.1.5",
+        "1.10.3c",
+        "1.10.4b",
+        "1.19.1",
+        "1.19.4"
+      ],
+      "cards": [
+        "Miss Bones",
+        "Fall Guy",
+        "PAD Campaign"
+      ],
+      "position": "The Corp has one remote server with no ice. Its root holds a rezzed PAD Campaign (trash cost 4). The Runner has Miss Bones installed with 4 credits left on her, Fall Guy installed, and 5 credits in the credit pool.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs the remote server. No one uses a paid ability, the run is successful, the Runner breaches the server and accesses PAD Campaign."
+        },
+        {
+          "label": "pay",
+          "do": "The Runner uses the basic trash ability on PAD Campaign and pays its trash cost of 4 with all 4 credits from Miss Bones and none from the credit pool. Play goes on, with no optional ability used, to the first point at which the Runner may use Fall Guy's interrupt ability, and stops there before Fall Guy is used. The observations at this step are read at that point."
+        },
+        {
+          "label": "fall-guy",
+          "do": "At that point the Runner uses Fall Guy's interrupt ability, trashing Fall Guy as its cost."
+        },
+        {
+          "label": "run-ends",
+          "do": "Play goes on, with every mandatory ability resolved and no other optional ability used, until the run has ended."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pay",
+          "observe": "legal(pay)",
+          "equals": true,
+          "why": "Miss Bones: \"Use these credits to trash installed cards.\" PAD Campaign is installed, and paying its trash cost is how the basic trash ability trashes it (CR 7.1.5), so her credits can be spent on it as if they were in the credit pool (CR 1.10.4b). The Runner chooses how to divide the payment (CR 1.10.3c) and takes all 4 from her."
+        },
+        {
+          "at": "pay",
+          "observe": "counters(Miss Bones,credit)",
+          "equals": 0,
+          "why": "4 credits on her, 4 spent: 4 - 4 = 0."
+        },
+        {
+          "at": "pay",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "None of the trash cost came from the credit pool."
+        },
+        {
+          "at": "pay",
+          "observe": "zone(Miss Bones)",
+          "equals": "rig",
+          "why": "The point read is the interrupt window for her \"trash her\" instruction (CR 9.6.15c), which opens before that instruction resolves, so she is still installed."
+        },
+        {
+          "at": "pay",
+          "observe": "zone(PAD Campaign)",
+          "equals": "root:remote",
+          "why": "CR 1.16.3 and 10.3.4: after the trash cost is paid a checkpoint occurs \"immediately afterward, before continuing with the effect\". That checkpoint sees no credits left on Miss Bones and marks \"When there are no credits left on Miss Bones, trash her\" pending (CR 10.3.1a); a reaction window opens at once (CR 10.3.2) and \"is fully resolved and closed before the game proceeds to the next instruction of the original effect\" (CR 9.6.5a). Her \"trash her\" instruction becomes imminent there, and its interrupt window is the first in which Fall Guy (\"Prevent a player from trashing another installed resource\") is relevant (CR 9.9.3a, 9.9.4d). The basic trash ability's \"Trash it\" has not become imminent yet (CR 9.5.7b-c), so PAD Campaign is still in the root. The Shackleton Grid ruling of 2026-04-10 states the same order for the basic trash ability: an ability that sees how the trash cost was paid resolves \"before the effect of the basic trash ability resolves and trashes the card\"."
+        },
+        {
+          "at": "pay",
+          "observe": "installed(PAD Campaign)",
+          "equals": true,
+          "why": "Same reading: it has not been trashed yet, so it is still installed and still being accessed."
+        },
+        {
+          "at": "fall-guy",
+          "observe": "legal(fall-guy)",
+          "equals": true,
+          "why": "Fall Guy: \"[interrupt] → [trash]: Prevent a player from trashing another installed resource.\" Miss Bones is an installed resource other than Fall Guy and the imminent instruction would trash her, so the interrupt is relevant (CR 9.9.3a) and a paid interrupt may be used while the Runner has priority in that window (CR 9.9.4d)."
+        },
+        {
+          "at": "fall-guy",
+          "observe": "zone(Fall Guy)",
+          "equals": "heap",
+          "why": "The [trash] cost trashes Fall Guy itself (CR 1.19.4), which moves it to its owner's discard pile (CR 1.19.1)."
+        },
+        {
+          "at": "run-ends",
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives",
+          "why": "When the reaction window closes, the game goes on to what was due after the checkpoint (CR 10.3.2): the basic trash ability's effect \"Trash it\" (CR 7.1.5). Fall Guy only prevents the trashing of a resource and is gone, and PAD Campaign is an asset, so it is trashed to the Corp's discard pile (CR 1.19.1)."
+        },
+        {
+          "at": "run-ends",
+          "observe": "zone(Fall Guy)",
+          "equals": "heap",
+          "why": "It was trashed to pay for its own interrupt."
+        },
+        {
+          "at": "run-ends",
+          "observe": "counters(Miss Bones,credit)",
+          "equals": 0,
+          "why": "All 4 were spent and nothing puts credits back on her (\"Place 12[credit] ... when she is installed\" happens only on install)."
+        },
+        {
+          "at": "run-ends",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The trash cost came from Miss Bones, and the Fall Guy ability used is the interrupt, not \"[trash]: Gain 2[credit]\". 5 + 0 = 5."
+        }
+      ]
+    },
+    {
+      "id": "1.16.3-miss-bones-fall-guy#b",
+      "example": "1.16.3-miss-bones-fall-guy",
+      "confidence": "inferred",
+      "rules": [
+        "9.3.2b",
+        "9.3.2c",
+        "9.6.3",
+        "9.6.7",
+        "9.6.7b",
+        "9.6.7c",
+        "9.6.7d",
+        "9.6.9b",
+        "10.3.3",
+        "10.3.1a",
+        "1.19.1"
+      ],
+      "cards": [
+        "Miss Bones",
+        "Fall Guy",
+        "PAD Campaign"
+      ],
+      "position": "The Corp has one remote server with no ice. Its root holds a rezzed PAD Campaign (trash cost 4). The Runner has Miss Bones installed with 4 credits left on her, Fall Guy installed, and 5 credits in the credit pool.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs the remote server. No one uses a paid ability, the run is successful, the Runner breaches the server and accesses PAD Campaign."
+        },
+        {
+          "label": "pay",
+          "do": "The Runner uses the basic trash ability on PAD Campaign and pays its trash cost of 4 with all 4 credits from Miss Bones and none from the credit pool. Play goes on, with no optional ability used, to the first point at which the Runner may use Fall Guy's interrupt ability, and stops there before Fall Guy is used. The observations at this step are read at that point."
+        },
+        {
+          "label": "fall-guy",
+          "do": "At that point the Runner uses Fall Guy's interrupt ability, trashing Fall Guy as its cost."
+        },
+        {
+          "label": "run-ends",
+          "do": "Play goes on, with every mandatory ability resolved and no other optional ability used, until the run has ended."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run-ends",
+          "observe": "zone(Miss Bones)",
+          "equals": "heap",
+          "why": "Reading chosen: \"When there are no credits left on Miss Bones, trash her\" has a static condition, \"a property of the game state that must be true\" (CR 9.3.2c), not a trigger condition. CR 9.6.7: such an ability describes \"an effect that must be performed repeatedly, if possible, while the condition is true\". The example under CR 9.6.7d has the same shape (Parasite, \"When the strength of host ice is 0 or less, trash it\"): \"If the effect of an interrupt ability prevents the ice from being trashed ... the condition is still true, so the ability will become pending again.\" Fall Guy prevents the first trashing, she still has no credits, and the instruction did have an expected effect when its interrupt window opened, so CR 9.6.7d does not hold the ability back. Once the first instance is no longer resolving (CR 9.6.7c), the next checkpoint (CR 10.3.3) marks it pending again; it is mandatory (CR 9.6.9b), Fall Guy is in the heap, and she is trashed (CR 1.19.1). Reading rejected: the condition is a trigger condition met once, by the change when her last credit is spent (CR 9.3.2b, 9.6.6), so after Fall Guy she would stay installed with 0 credits."
+        },
+        {
+          "at": "run-ends",
+          "observe": "installed(Miss Bones)",
+          "equals": false,
+          "why": "Same reading: she is in the heap, so she is not installed. Under the rejected reading this would be true."
+        }
+      ]
+    },
+    {
+      "id": "1.10.3c-aircheck-earth-station",
+      "example": "1.10.3c-aircheck-earth-station",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3c",
+        "1.10.4",
+        "1.10.4c",
+        "1.13.13",
+        "1.16.1",
+        "1.16.10",
+        "4.6.8d",
+        "6.3.2b",
+        "6.9.1a",
+        "6.9.5a",
+        "8.6.5",
+        "8.6.7",
+        "10.3.1l"
+      ],
+      "cards": [
+        "Aircheck",
+        "Earth Station: SEA Headquarters"
+      ],
+      "position": "The Corp's identity is Earth Station: SEA Headquarters, on its front side (not flipped). The Corp has 5 credits, no bad publicity, one card in HQ, no ice protecting any server and no remote server. It is the Runner's turn, in the action phase, with 4 clicks left. The Runner has 5 credits in the credit pool, Aircheck and one Sure Gamble in the grip, and nothing installed.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "Say whether the Runner may play Aircheck choosing HQ as the server to run. If so, the Runner plays it and runs HQ. Read when the run has begun, before anything else is done in it."
+        },
+        {
+          "label": "run-ends",
+          "do": "No one uses anything. The Runner accesses the one card in HQ and does nothing to it, and the run ends. Read once the run is over and Aircheck has finished resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "CR 1.16.1: a player must be able to pay the full cost with cards and counters they control. Aircheck's play cost is 1 and the pool holds 5. The cost is paid at step 8.6.7b, and the card is 'not yet active' until 8.6.7c, so 'you cannot lose or spend credits from your credit pool' (which applies 'While this event is active') does not yet apply. Earth Station's additional 1 credit to run HQ is due later, when HQ is announced (CR 6.3.2b), and by then Aircheck holds 4 credits the Runner can spend."
+        },
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "5 minus the play cost of 1, paid from the pool at step 8.6.7b before Aircheck is active (8.6.7a, 8.6.7c). Earth Station's 'As an additional cost to run HQ, the Runner must pay 1[credit]' is paid when HQ is announced (CR 6.3.2b; the Earth Station ruling of 2026-04-10 places it at step 6.9.1a). Aircheck is active then, and it says 'you cannot lose or spend credits from your credit pool', so none of that credit comes from the pool."
+        },
+        {
+          "at": "play",
+          "observe": "counters(Aircheck,credit)",
+          "equals": 3,
+          "why": "Aircheck: 'Place 4[credit] on this event. While this event is active, you can spend hosted credits'. That is a time period, so the hosted credits can be spent 'as if they were in the player's credit pool for any purpose' (CR 1.10.4c), which includes an additional cost to run. The place instruction comes before 'Run HQ or R&D', so the 4 credits are there when HQ is announced. The pool is closed, so Aircheck is the only allowed location (CR 1.10.3c) and the 1 credit for Earth Station comes from it: 4 minus 1."
+        },
+        {
+          "at": "play",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The additional cost was paid in full with the cost it adds to (CR 1.16.10), so the run on HQ was initiated (CR 6.9.1a to 6.9.1c)."
+        },
+        {
+          "at": "run-ends",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Nothing was spent or gained after the run began. The 3 credits left on Aircheck are 'not in that player's credit pool' (CR 1.10.4) and no ability tells the Runner to take them. When Aircheck is trashed they are trashed with it and return to the bank (CR 1.13.13, 10.3.1l)."
+        },
+        {
+          "at": "run-ends",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "No ice protects HQ and nothing ended the run, so it reached the Success Phase: CR 6.9.5a, 'The run is declared successful.'"
+        },
+        {
+          "at": "run-ends",
+          "observe": "zone(Aircheck)",
+          "equals": "heap",
+          "why": "CR 8.6.5: an event that initiates a run stays active in the play area for that run and until its abilities that trigger when the run ends have resolved. Aircheck's 'When that run ends, if it was successful, you may run a remote server' has no remote server to run (CR 4.6.8d: none exists), and no one uses anything. Aircheck is then trashed (CR 8.6.7g)."
+        },
+        {
+          "at": "run-ends",
+          "observe": "counters(Aircheck,credit)",
+          "equals": 0,
+          "why": "CR 1.13.13: when a host card changes zones, the objects hosted on it are trashed in the next checkpoint. CR 10.3.1l: 'Any counters in a discard pile are returned to the bank.'"
+        }
+      ]
+    },
+    {
+      "id": "1.10.4c-overclock-earth-station",
+      "example": "1.10.4c-overclock-earth-station",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3c",
+        "1.10.4c",
+        "1.16.1",
+        "1.16.10",
+        "6.3.2b",
+        "6.3.4",
+        "6.9.1a",
+        "6.9.1c",
+        "8.6.7"
+      ],
+      "cards": [
+        "Overclock",
+        "Earth Station: SEA Headquarters"
+      ],
+      "position": "The Corp's identity is Earth Station: SEA Headquarters, on its front side (not flipped). The Corp has 5 credits, no bad publicity, one card in HQ, no ice protecting any server and no remote server. It is the Runner's turn, in the action phase, with 4 clicks left. The Runner has 5 credits in the credit pool, Overclock and one Sure Gamble in the grip, and nothing installed.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "Say whether the Runner may play Overclock choosing HQ as the server to run. If so, the Runner plays it and runs HQ. Read when the run has begun, before anything else is done in it."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "CR 1.16.1: a player must be able to pay the full cost with cards and counters they control. Overclock's play cost is 1, and Earth Station's additional cost to run HQ is 1. The pool of 5 covers both."
+        },
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "5 minus the play cost of 1 (step 8.6.7b), minus Earth Station's 'As an additional cost to run HQ, the Runner must pay 1[credit]'. That cost is paid when HQ is announced (CR 6.3.2b; the Earth Station ruling of 2026-04-10 places it at step 6.9.1a). Overclock says 'You can spend hosted credits during that run', and CR 6.3.4 says 'For purposes of abilities, the run formally begins only after the attacked server is announced and any costs are paid' (step 6.9.1c). Its example has a cost to initiate a run that 'is not spent during the run'. So Overclock's time period (CR 1.10.4c) is not yet active when the cost is paid, and by default 'the credits must come from the player's credit pool' (CR 1.10.3c). The reading set aside: step 6.9.1a is a step of the run (CR 6.1.1), so the hosted credits could pay and the Runner would choose. CR 6.3.4 rules that out in so many words."
+        },
+        {
+          "at": "play",
+          "observe": "counters(Overclock,credit)",
+          "equals": 5,
+          "why": "Overclock: 'Place 5[credit] on this event, then run any server.' None of the 5 can pay the additional cost to run, because it is paid before the run formally begins (CR 6.3.4, 6.3.2b), and nothing else has been done in the run."
+        },
+        {
+          "at": "play",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The additional cost was paid in full with the cost it adds to (CR 1.16.10), so the run on HQ was initiated (CR 6.9.1a to 6.9.1c)."
+        }
+      ]
+    },
+    {
+      "id": "10.6.2-net-shield-fund",
+      "example": "10.6.2-net-shield-fund",
+      "confidence": "derived",
+      "rules": [
+        "10.6.2",
+        "10.6.3a",
+        "6.9.1b",
+        "1.10.3c",
+        "1.16.1",
+        "1.16.11a",
+        "9.9.1b",
+        "9.9.3a",
+        "9.9.4",
+        "9.9.6b",
+        "9.2.9c",
+        "10.4.2a",
+        "6.9.3c"
+      ],
+      "cards": [
+        "Net Shield",
+        "Neural Katana"
+      ],
+      "position": "Runner's turn, with a click to run. The Corp has 1 bad publicity. Neural Katana is rezzed and is the only ice protecting HQ. The Runner has 0 credits in the credit pool, Net Shield installed (not used this turn; the Runner has suffered no net damage this turn), no other installed card, and 4 cards in the grip, none of which has an ability that matters to damage or to being trashed.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner runs HQ; at step 6.9.1b 1 credit goes from the bank into the bad publicity fund. Nobody acts in the paid ability windows. The Runner encounters Neural Katana and breaks nothing, and the Corp resolves its subroutine \"Do 3 net damage.\" Stop when the 3 net damage is imminent and the Runner has priority in its interrupt window."
+        },
+        {
+          "label": "net-shield",
+          "do": "The Runner uses Net Shield to prevent 1 net damage, paying its 1 credit with the credit in the bad publicity fund."
+        },
+        {
+          "label": "damage",
+          "do": "Both players pass in the interrupt window and the net damage is suffered. Read before the run moves on, while the run is still in progress."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "runner.badPublicityFund",
+          "equals": 1,
+          "why": "CR 6.9.1b and 10.6.3a: the Runner adds 1 credit from the bank to the bad publicity fund for each bad publicity the Corp has. The Corp has 1."
+        },
+        {
+          "at": "encounter",
+          "observe": "legal(net-shield)",
+          "equals": true,
+          "why": "Net Shield: \"The first time each turn you would suffer net damage, you may pay 1 credit to prevent 1 net damage.\" It is an interrupt (CR 9.9.1b) that is relevant to the imminent net damage (CR 9.9.3a), and the Runner gets priority in the interrupt window (CR 9.2.9c). Its \"may pay 1 credit to\" is a nested cost (CR 1.16.11a). The pool is empty, but CR 10.6.2: \"Credits in the bad publicity fund are controlled by the Runner, but are not part of the Runner's credit pool. The Runner can spend credits in the bad publicity fund during runs.\" A run is in progress and the fund holds 1 credit, so the Runner can pay the full cost with counters they control (CR 1.16.1)."
+        },
+        {
+          "at": "net-shield",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "The credit pool held 0 and the 1 credit was spent from the bad publicity fund, which is not part of the credit pool (CR 10.6.2). Paying puts the credit back into the bank (CR 1.10.3c); the pool is not touched and does not go below 0."
+        },
+        {
+          "at": "net-shield",
+          "observe": "runner.badPublicityFund",
+          "equals": 0,
+          "why": "The fund held 1 credit (CR 6.9.1b) and that credit paid Net Shield's cost of 1 (CR 1.10.3c, 10.6.2): 1 - 1 = 0."
+        },
+        {
+          "at": "damage",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "Neural Katana: \"Do 3 net damage.\" Net Shield prevented 1, which lowers the amount of damage to 2 (CR 9.9.6b). For each point of net damage suffered, 1 randomly chosen card is trashed from the grip (CR 10.4.2a): 4 - 2 = 2."
+        },
+        {
+          "at": "damage",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "Nothing gives or takes credits after the payment; the pool still holds 0."
+        }
+      ]
+    },
+    {
+      "id": "10.6.2-new-angeles-city-hall-fund",
+      "example": "10.6.2-new-angeles-city-hall-fund",
+      "confidence": "derived",
+      "rules": [
+        "10.6.2",
+        "10.6.3a",
+        "6.9.1b",
+        "1.10.3c",
+        "1.16.1",
+        "9.9.1b",
+        "9.9.3a",
+        "9.9.4d",
+        "9.9.6a",
+        "9.9.7d",
+        "9.2.9c",
+        "6.9.3c"
+      ],
+      "cards": [
+        "New Angeles City Hall",
+        "Bandwidth",
+        "Data Raven"
+      ],
+      "position": "Runner's turn, with a click to run. The Corp has 2 bad publicity. Bandwidth is rezzed and is the only ice protecting HQ. The Runner has 0 credits in the credit pool, 0 tags, New Angeles City Hall installed and no other installed card. (Bandwidth is the ice chosen for this case: its one subroutine begins \"Give the Runner 1 tag.\" Data Raven was not used, because its tag on encounter is one side of \"they must take 1 tag or end the run\", which adds the separate question of whether that tag is a cost the Runner pays, CR 1.16.1a.)",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner runs HQ; at step 6.9.1b 2 credits go from the bank into the bad publicity fund. Nobody acts in the paid ability windows. The Runner encounters Bandwidth and breaks nothing, and the Corp resolves its subroutine. Stop when \"Give the Runner 1 tag.\" is imminent and the Runner has priority in its interrupt window."
+        },
+        {
+          "label": "city-hall",
+          "do": "The Runner uses New Angeles City Hall's ability \"2 credits: Prevent 1 tag.\", paying both credits from the bad publicity fund."
+        },
+        {
+          "label": "tag",
+          "do": "Both players pass in the interrupt window and the instruction to give 1 tag resolves. Read straight after the subroutine, while the run is still in progress and before it becomes successful or ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "runner.badPublicityFund",
+          "equals": 2,
+          "why": "CR 6.9.1b and 10.6.3a: the Runner adds 1 credit from the bank to the bad publicity fund for each bad publicity the Corp has. The Corp has 2."
+        },
+        {
+          "at": "encounter",
+          "observe": "legal(city-hall)",
+          "equals": true,
+          "why": "New Angeles City Hall: \"[interrupt] 2 credits: Prevent 1 tag.\" It is a paid ability interrupt (CR 9.9.1b), relevant to the imminent tag (CR 9.9.3a), and a player with priority in the interrupt window can use it (CR 9.9.4d, 9.2.9c). The pool is empty, but CR 10.6.2: \"Credits in the bad publicity fund are controlled by the Runner, but are not part of the Runner's credit pool. The Runner can spend credits in the bad publicity fund during runs.\" A run is in progress and the fund holds 2 credits, so the Runner can pay the full cost of 2 all at once with counters they control (CR 1.16.1)."
+        },
+        {
+          "at": "city-hall",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "The credit pool held 0 and both credits were spent from the bad publicity fund, which is not part of the credit pool (CR 10.6.2, 1.10.3c). The pool is not touched and does not go below 0."
+        },
+        {
+          "at": "city-hall",
+          "observe": "runner.badPublicityFund",
+          "equals": 0,
+          "why": "The fund held 2 credits (CR 6.9.1b) and both paid the cost of 2 (CR 1.10.3c, 10.6.2): 2 - 2 = 0."
+        },
+        {
+          "at": "tag",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "Bandwidth would give 1 tag and New Angeles City Hall prevented 1. Avoiding tags lowers the number the Runner would take, and that number \"must be greater than 0 for the effect giving tags to occur\" (CR 9.9.6a, 9.9.7d): 1 - 1 = 0, so no tag is given. The Runner started with 0 tags."
+        }
+      ]
+    },
+    {
+      "id": "10.6.2-fairchild-fund",
+      "example": "10.6.2-fairchild-fund",
+      "confidence": "derived",
+      "rules": [
+        "10.6.2",
+        "10.6.3a",
+        "6.9.1b",
+        "1.10.3c",
+        "1.16.1",
+        "1.16.11",
+        "6.9.3c"
+      ],
+      "cards": [
+        "Fairchild 1.0",
+        "Net Shield"
+      ],
+      "position": "Runner's turn, with a click to run. The Corp has 1 bad publicity (Fairchild 1.0's printed payment is 1 credit). Fairchild 1.0 is rezzed and is the only ice protecting HQ. The Runner has 0 credits in the credit pool and exactly one installed card, Net Shield.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner runs HQ; at step 6.9.1b 1 credit goes from the bank into the bad publicity fund. Nobody acts in the paid ability windows. The Runner encounters Fairchild 1.0 and breaks nothing (they do not use its \"Lose a click\" ability). The Corp resolves the first subroutine, \"The Runner must pay 1 credit or trash 1 of their installed cards.\" Stop when the Runner has to say how they resolve it."
+        },
+        {
+          "label": "trash",
+          "do": "Not played. This is the other answer at the same decision: the Runner trashes Net Shield, their only installed card. It is listed so its legality can be read at \"encounter\"."
+        },
+        {
+          "label": "pay",
+          "do": "The Runner pays 1 credit, taking it from the bad publicity fund. Read before the second subroutine resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "runner.badPublicityFund",
+          "equals": 1,
+          "why": "CR 6.9.1b and 10.6.3a: the Runner adds 1 credit from the bank to the bad publicity fund for each bad publicity the Corp has. The Corp has 1."
+        },
+        {
+          "at": "encounter",
+          "observe": "chooser(pay)",
+          "equals": "runner",
+          "why": "Fairchild 1.0: \"The Runner must pay 1 credit or trash 1 of their installed cards.\" The Runner is the one instructed, so the Runner picks which of the two to do. The ruling on Fairchild 1.0 says the Runner \"must follow the instructions to the extent that they are able\" and is forced into one side only when they cannot do the other."
+        },
+        {
+          "at": "encounter",
+          "observe": "legal(pay)",
+          "equals": true,
+          "why": "The pool is empty, but CR 10.6.2: \"Credits in the bad publicity fund are controlled by the Runner, but are not part of the Runner's credit pool. The Runner can spend credits in the bad publicity fund during runs.\" A run is in progress and the fund holds 1 credit, so the Runner is able to pay 1 credit (CR 1.10.3c, 1.16.1), whether or not the payment counts as a nested cost under CR 1.16.11. The ruling's \"if they have no credits, they will need to trash an installed card\" does not apply: the Runner has a credit they can spend."
+        },
+        {
+          "at": "encounter",
+          "observe": "legal(trash)",
+          "equals": true,
+          "why": "The printed \"or\" gives the Runner both ways, and Net Shield is an installed card of theirs, so trashing it is also open to them. Being able to pay does not oblige them to pay."
+        },
+        {
+          "at": "pay",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "The credit pool held 0 and the 1 credit was spent from the bad publicity fund, which is not part of the credit pool (CR 10.6.2, 1.10.3c). The pool is not touched and does not go below 0."
+        },
+        {
+          "at": "pay",
+          "observe": "runner.badPublicityFund",
+          "equals": 0,
+          "why": "The fund held 1 credit (CR 6.9.1b) and that credit made the payment of 1 (CR 1.10.3c, 10.6.2): 1 - 1 = 0."
+        },
+        {
+          "at": "pay",
+          "observe": "installed(Net Shield)",
+          "equals": true,
+          "why": "The Runner paid 1 credit, so the other side of the subroutine, \"trash 1 of their installed cards\", is not carried out. Net Shield stays installed. (The second subroutine has not resolved yet at this reading.)"
+        }
+      ]
+    },
+    {
+      "id": "10.14.4c-caprice-two-sources",
+      "example": "10.14.4c-caprice-two-sources",
+      "confidence": "derived",
+      "rules": [
+        "10.14.1",
+        "10.14.2",
+        "10.14.3",
+        "10.14.4",
+        "10.14.4a",
+        "10.14.4b",
+        "10.14.4c",
+        "10.14.5",
+        "1.10.3c",
+        "10.6.2",
+        "10.6.3a",
+        "10.6.3b",
+        "6.9.1b",
+        "6.9.6b",
+        "6.9.6c"
+      ],
+      "cards": [
+        "Caprice Nisei"
+      ],
+      "position": "Runner's turn, with a click to run. The Corp has 2 bad publicity and 5 credits. Caprice Nisei is rezzed in the root of HQ. No ice protects HQ. The Runner has 2 credits in the credit pool and no card that holds credits.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ; at step 6.9.1b 2 credits go from the bank into the bad publicity fund. Nobody acts in the paid ability window. There is no ice, so the Runner has passed all of the ice protecting HQ and Caprice Nisei's ability starts to resolve: each player is asked to secretly choose 0, 1 or 2 credits. Stop before either player has chosen."
+        },
+        {
+          "label": "bids",
+          "do": "The Runner secretly chooses 2 and the Corp secretly chooses 1, in whichever order they are asked; each names a number only. The bids are revealed. Stop before the Runner has spent any credits."
+        },
+        {
+          "label": "pay",
+          "do": "The Runner pays their bid of 2 with 1 credit from the credit pool and 1 credit from the bad publicity fund. The Corp pays 1 from its credit pool. The rest of Caprice Nisei's ability resolves and whatever follows from it is carried out to the end."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "runner.badPublicityFund",
+          "equals": 2,
+          "why": "CR 6.9.1b and 10.6.3a: the Runner adds 1 credit from the bank to the bad publicity fund for each bad publicity the Corp has. The Corp has 2."
+        },
+        {
+          "at": "run",
+          "observe": "legal(pay)",
+          "equals": false,
+          "why": "While bids are being selected a bid is only a number, chosen in secret (CR 10.14.1, 10.14.2; Caprice Nisei's \"secretly spend\" follows the rules for bidding, CR 10.14.5). A player with more than one source \"chooses how to pay after learning the number of credits their opponent bid\" (CR 10.14.4c). So at selection the Runner is neither asked for nor allowed to fix a split between the pool and the fund."
+        },
+        {
+          "at": "bids",
+          "observe": "chooser(pay)",
+          "equals": "runner",
+          "why": "CR 1.10.3c: \"the player chooses how to divide the credits they are spending from among the allowed locations.\" CR 10.14.4c: \"that player chooses how to pay\". The Runner can spend from the credit pool (2) and, during a run, from the bad publicity fund (2) (CR 10.6.2), so the Runner has multiple sources and the Runner decides the split. The Corp has one source and makes no such choice."
+        },
+        {
+          "at": "bids",
+          "observe": "known(runner,corp-bid)",
+          "equals": true,
+          "why": "Not a key from the README table; it follows the batch's known(viewer,fact) form and means the Runner has been shown the Corp's bid of 1 at the moment the Runner is asked how to pay. CR 10.14.4c: \"If both players are bidding and a player has multiple sources of credits available from which to pay for their bid (see rule 1.10.3c), that player chooses how to pay after learning the number of credits their opponent bid.\""
+        },
+        {
+          "at": "bids",
+          "observe": "legal(pay)",
+          "equals": true,
+          "why": "After the reveal the Runner must spend 2 credits (CR 10.14.4) and has 2 in the pool and 2 in the fund. 1 from each is one of the allowed ways to divide the payment (CR 1.10.3c, 10.6.2). Nothing makes the Runner empty one source first."
+        },
+        {
+          "at": "bids",
+          "observe": "runner.credits",
+          "equals": 2,
+          "why": "Selecting a bid spends nothing: credits are spent once the bid is revealed (CR 10.14.4), and with two sources the Runner first chooses how to pay, after learning the Corp's bid (CR 10.14.4c). That choice has not been made yet, so the pool still holds 2."
+        },
+        {
+          "at": "bids",
+          "observe": "runner.badPublicityFund",
+          "equals": 2,
+          "why": "For the same reason the fund still holds the 2 credits it got at step 6.9.1b: the Runner has not yet chosen how to pay (CR 10.14.4c)."
+        },
+        {
+          "at": "pay",
+          "observe": "runner.credits",
+          "equals": 1,
+          "why": "The Runner chose to spend 1 of the 2 credits from the credit pool (CR 1.10.3c, 10.14.4c): 2 - 1 = 1. The other credit came from the bad publicity fund, which is not part of the pool (CR 10.6.2)."
+        },
+        {
+          "at": "pay",
+          "observe": "corp.credits",
+          "equals": 4,
+          "why": "CR 10.14.4: \"Each player must spend a number of credits equal to their bid\". The Corp bid 1: 5 - 1 = 4."
+        },
+        {
+          "at": "pay",
+          "observe": "run.active",
+          "equals": false,
+          "why": "Caprice Nisei: \"If you and the Runner spent a different number of credits, end the run.\" The Runner spent 2 and the Corp spent 1, so the run ends. Credits from the bad publicity fund count as credits the Runner spent (CR 10.6.2)."
+        },
+        {
+          "at": "pay",
+          "observe": "run.outcome",
+          "equals": "unsuccessful",
+          "why": "The run ended before the Success Phase and HQ still exists, so the run becomes unsuccessful (CR 6.9.6c)."
+        },
+        {
+          "at": "pay",
+          "observe": "runner.badPublicityFund",
+          "equals": 0,
+          "why": "Read after the run has ended. 1 of the 2 fund credits paid half of the bid, which left 1 in the fund. Caprice Nisei then ended the run, and in the Run Ends Phase \"the Runner returns any remaining credits in the bad publicity fund to the bank\" (CR 6.9.6b, 10.6.3b). The ability resolves from the payment to \"end the run\" with no checkpoint or priority window between (CR 10.14.4a), so there is no later point in the run at which the fund holds 1; a reading taken between the payment and the end of the run would be 1."
         }
       ]
     }

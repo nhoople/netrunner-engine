@@ -730,7 +730,7 @@ describe("The Twinning", () => {
     expect(s.runner.credits).toBe(0);
     const start = s.log.length;
     s = must(s, { type: "break_subroutine", breakerId: "cor-1", subIndex: 0 });
-    expect(s.log.slice(start).join("\n")).toMatch(/run event credits/);
+    expect(s.log.slice(start).join("\n")).toMatch(/Spend 1¢ from Overclock/);
     expect(s.runner.credits).toBe(0);
     expect(s.cards["tw-1"]!.powerCounters ?? 0).toBe(0);
   });

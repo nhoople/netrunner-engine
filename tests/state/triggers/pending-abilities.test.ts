@@ -1464,8 +1464,8 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
   });
 
   it("marks outside-pool spend at 10.3.1a (phase 3 scanner)", async () => {
-    const { noteOutsidePoolSpendTriggers } =
-      await import("../../../src/state/keywordsAndCredits/outsidePoolSpend.js");
+    const { noteOutsidePoolSpend } =
+      await import("../../../src/state/keywordsAndCredits/creditSpendTriggers.js");
     const s = createInitialState();
     const grid = instantiateCard("shackleton-grid", "sg-1", "server:hq:root");
     grid.rezzed = true;
@@ -1483,15 +1483,13 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
       endedTheRun: false,
       cannotJackOut: false,
       accessingCardId: null,
-      outsidePoolCreditSpendThisRun: true,
     };
-    noteOutsidePoolSpendTriggers(s);
-    expect(s.run?.outsidePoolCreditSpendThisRun).toBe(false);
-    expect(s.turn.outsidePoolSpendAbilityUsedIds).toContain("sg-1");
-    expect(s.turn.outsidePoolSpendPending).toEqual([
+    noteOutsidePoolSpend(s);
+    expect(s.turn.creditSpendPending).toEqual([
       expect.objectContaining({
         cardId: "sg-1",
-        effectKey: "onSpendCreditsOutsidePoolDuringRunOncePerTurn",
+        abilityKey: "on-spend-credits-outside-pool-during-run-once-per-turn",
+        controller: "corp",
       }),
     ]);
     occurCheckpoint(
@@ -1501,7 +1499,7 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
       [CR.checkpointConditionalAbilities],
       "test",
     );
-    expect(s.turn.outsidePoolSpendPending).toEqual([]);
+    expect(s.turn.creditSpendPending).toEqual([]);
     expect(
       s.log.some((line) =>
         line.includes("becomes pending — spent credits outside the pool"),

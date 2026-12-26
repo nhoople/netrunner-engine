@@ -36,6 +36,7 @@ import {
   serverOf,
   toCorpAction,
   toRunnerAction,
+  payWith,
 } from "../helpers/game.js";
 import type { Deal } from "../helpers/game.js";
 import { accessFromHq, setZone } from "../helpers/setup.js";
@@ -645,7 +646,10 @@ describe("Program rulings, batch program-1: Baker (CR 6.1.2b, 6.1.2d)", () => {
       let s = pass(redirect(skunkworksAt("hq"), "hq"));
       expect(skunkworksAsks(s)).toBe(true);
       const { credits, clicks } = pools(s);
-      s = pass(pick(s, option), (x) => !x.run);
+      s = pick(s, option);
+      // Ghost Runner may pay too: the pool pays all of it.
+      if (s.pendingCost?.credits) s = payWith(s, 0);
+      s = pass(s, (x) => !x.run);
       expect(pools(s)).toMatchObject({
         credits: credits + delta.credits,
         clicks: clicks + delta.clicks,

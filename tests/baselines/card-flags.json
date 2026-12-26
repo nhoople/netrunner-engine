@@ -26,7 +26,7 @@
     ],
     "approachServerEtrUnlessCreditsPerAdvancedIce": [
       "end_the_run",
-      "lose_credits"
+      "runner_pay_credits"
     ],
     "aylaSetAside": [
       "shuffle_runner_card_into_stack"
@@ -94,7 +94,7 @@
     "mayExposeApproachedUnrezzedIceOncePerRunThenMayJackOut": [
       "expose",
       "gain_credits",
-      "mark_ability_used_this_run",
+      "mark_ability_used",
       "may_jack_out"
     ],
     "mayInstallOnScoreOrSteal": [
@@ -1345,13 +1345,13 @@
           "site": "src/timing/graph/movementSteps.ts#MOVEMENT_STEP_DEFS.onResolve",
           "kinds": [
             "end_the_run",
-            "lose_credits"
+            "runner_pay_credits"
           ]
         }
       ],
       "kinds": [
         "end_the_run",
-        "lose_credits"
+        "runner_pay_credits"
       ]
     },
     "approachServerTax": {
@@ -4458,7 +4458,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#maybeFireNetMercur",
+          "site": "src/state/keywordsAndCredits/creditSpendTriggers.ts#noteStealthSpend",
           "kinds": []
         }
       ],
@@ -5039,7 +5039,7 @@
       ],
       "readers": [
         {
-          "site": "src/effects/keywordsAndCredits/creditPrimitives.ts#applyCreditPrimitive",
+          "site": "src/state/keywordsAndCredits/spendCredits.ts#gainWhenCorpLosesCredits",
           "kinds": []
         }
       ],
@@ -5939,11 +5939,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#hostedInstallSpendCards",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#runnerCardsForHostedSpend",
+          "site": "src/state/keywordsAndCredits/creditSources.ts#hostedCovers",
           "kinds": []
         }
       ],
@@ -5962,7 +5958,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#runnerCardsForHostedSpend",
+          "site": "src/state/keywordsAndCredits/creditSources.ts#hostedCovers",
           "kinds": []
         }
       ],
@@ -5981,7 +5977,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#runnerCardsForHostedSpend",
+          "site": "src/state/keywordsAndCredits/creditSources.ts#hostedCovers",
           "kinds": []
         }
       ],
@@ -6000,7 +5996,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#runnerCardsForHostedSpend",
+          "site": "src/state/keywordsAndCredits/creditSources.ts#hostedCovers",
           "kinds": []
         }
       ],
@@ -6638,6 +6634,26 @@
         },
         {
           "site": "src/state/keywordsAndCredits/costs.ts#effectiveEventPlayCost",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/creditSources.ts#countsAsPool",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/creditSources.ts#hostedCovers",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/creditSources.ts#purposeCovers",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/creditSources.ts#recurringCovers",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/spendCredits.ts#noteSpent",
           "kinds": []
         },
         {
@@ -7973,7 +7989,7 @@
           "kinds": [
             "expose",
             "gain_credits",
-            "mark_ability_used_this_run",
+            "mark_ability_used",
             "may_jack_out"
           ]
         }
@@ -7981,7 +7997,7 @@
       "kinds": [
         "expose",
         "gain_credits",
-        "mark_ability_used_this_run",
+        "mark_ability_used",
         "may_jack_out"
       ]
     },
@@ -12569,7 +12585,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/outsidePoolSpend.ts#noteOutsidePoolSpendTriggers",
+          "site": "src/state/keywordsAndCredits/creditSpendTriggers.ts#noteOutsidePoolSpend",
           "kinds": []
         }
       ],
@@ -16049,71 +16065,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/score.ts#advanceCard",
-          "kinds": []
-        },
-        {
-          "site": "src/cards/stubs.ts#applyAdvanceIceRecurringTowardAdvance",
-          "kinds": []
-        },
-        {
-          "site": "src/cards/stubs.ts#applyAdvanceThisServerRecurringTowardAdvance",
-          "kinds": []
-        },
-        {
-          "site": "src/cards/stubs.ts#hostServerRezSpenders",
-          "kinds": []
-        },
-        {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#creditsAvailableForInstall",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#programUseRecurringCreditsAvailable",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#recurringCreditsForCentralRun",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#recurringCreditsForProgramOrHardware",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#recurringMatchesPurpose",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#spendCreditsForInstall",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#spendRunnerCreditsFor",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromCentralRunRecurring",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromProgramOrHardwareRecurring",
-          "kinds": []
-        },
-        {
-          "site": "src/state/rez/rez.ts#rezOnlyCreditCards.scoped",
-          "kinds": []
-        },
-        {
-          "site": "src/state/turnAndActions/trace.ts#corpCreditsForTrace",
-          "kinds": []
-        },
-        {
-          "site": "src/state/turnAndActions/trace.ts#spendCorpCreditsForTrace.trySpend",
+          "site": "src/state/keywordsAndCredits/creditSources.ts#recurringCovers",
           "kinds": []
         }
       ],
@@ -16132,7 +16084,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#recurringMatchesPurpose",
+          "site": "src/state/keywordsAndCredits/creditSources.ts#purposeCovers",
           "kinds": []
         }
       ],
@@ -17658,10 +17610,6 @@
           "kinds": []
         },
         {
-          "site": "src/actions/score.ts#advanceCard",
-          "kinds": []
-        },
-        {
           "site": "src/actions/score.ts#scoreAgendaAction",
           "kinds": []
         },
@@ -17671,10 +17619,6 @@
         },
         {
           "site": "src/api/library.ts#setAsideViews.push",
-          "kinds": []
-        },
-        {
-          "site": "src/cards/stubs.ts#applyAdvanceIceRecurringTowardAdvance",
           "kinds": []
         },
         {
@@ -17825,10 +17769,6 @@
         },
         {
           "site": "src/legality/candidateClicks.ts#addClickActionCandidates",
-          "kinds": []
-        },
-        {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
           "kinds": []
         },
         {
@@ -18043,7 +17983,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#hostedInstallSpendCards",
+          "site": "src/state/keywordsAndCredits/creditSources.ts#creditUseOf",
           "kinds": []
         },
         {
@@ -18051,7 +17991,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/rez/rez.ts#rezOnlyCreditCards.scoped",
+          "site": "src/state/keywordsAndCredits/spendCredits.ts#nameOpenToAll",
           "kinds": []
         },
         {
@@ -18244,19 +18184,11 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#hostedCreditsSpendableDuringRuns",
+          "site": "src/state/keywordsAndCredits/creditSources.ts#creditSources",
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#spendHostedCreditsDuringRuns",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromHostedCreditsDuringRuns",
-          "kinds": []
-        },
-        {
-          "site": "src/state/turnAndActions/psi.ts#spendRunnerPsiBid",
+          "site": "src/state/keywordsAndCredits/creditSources.ts#hostedCovers",
           "kinds": []
         }
       ],
@@ -18275,11 +18207,11 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#hostedCreditsSpendableForAnything",
+          "site": "src/state/keywordsAndCredits/creditSources.ts#creditSources",
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromHostedCreditsForAnything",
+          "site": "src/state/keywordsAndCredits/creditSources.ts#hostedCovers",
           "kinds": []
         }
       ],
@@ -18298,7 +18230,11 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/costs.ts#payCost",
+          "site": "src/state/keywordsAndCredits/creditSources.ts#hostedCovers",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/spendCredits.ts#noteCardUsedForCredits",
           "kinds": []
         }
       ],
@@ -18317,11 +18253,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#hostedCreditsSpendableToUseProgramsDuringRuns",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromHostedCreditsToUseProgramsDuringRuns",
+          "site": "src/state/keywordsAndCredits/creditSources.ts#hostedCovers",
           "kinds": []
         }
       ],
@@ -18514,6 +18446,10 @@
       "readers": [
         {
           "site": "src/actions/access.ts#stealAdditionalCreditsTotal",
+          "kinds": []
+        },
+        {
+          "site": "src/actions/access.ts#stealCreditsFromRunnerCards",
           "kinds": []
         },
         {
@@ -19944,35 +19880,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/costs.ts#payCost",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#creditsAvailableForInstall",
+          "site": "src/state/keywordsAndCredits/creditSources.ts#hasSubtype.hasSubtype",
           "kinds": []
         },
         {
           "site": "src/state/keywordsAndCredits/runnerCredits.ts#noteInstalledCardCreditSpend",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#recurringMatchesPurpose",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#runnerCardsForHostedSpend",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#spendCreditsForInstall",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#stealthHostedCreditsAvailable",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromStealthHostedCredits",
           "kinds": []
         },
         {
@@ -20451,14 +20363,6 @@
           ]
         },
         {
-          "site": "src/cards/stubs.ts#applyAdvanceIceRecurringTowardAdvance",
-          "kinds": []
-        },
-        {
-          "site": "src/cards/stubs.ts#applyAdvanceThisServerRecurringTowardAdvance",
-          "kinds": []
-        },
-        {
           "site": "src/cards/stubs.ts#cardExport",
           "kinds": []
         },
@@ -20744,10 +20648,6 @@
         },
         {
           "site": "src/effects/keywordsAndCredits/badPublicityPrimitives.ts#applyBadPublicityPrimitive",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/keywordsAndCredits/creditPrimitives.ts#applyCreditPrimitive",
           "kinds": []
         },
         {
@@ -21435,6 +21335,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/access/accessCard.ts#hostPaidFor",
+          "kinds": []
+        },
+        {
           "site": "src/state/access/accessCard.ts#resolveCardAccessed",
           "kinds": []
         },
@@ -21459,6 +21363,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/access/accessTrash.ts#carryOutTrash",
+          "kinds": []
+        },
+        {
           "site": "src/state/access/accessTrash.ts#finishAccessRefusal",
           "kinds": []
         },
@@ -21468,6 +21376,10 @@
         },
         {
           "site": "src/state/access/accessTrash.ts#trashAccessedCard",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessTrash.ts#whatWasPaidFor",
           "kinds": []
         },
         {
@@ -21943,6 +21855,22 @@
           "kinds": []
         },
         {
+          "site": "src/state/keywordsAndCredits/creditSources.ts#creditSources",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/creditSources.ts#eventSource",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/creditSpendTriggers.ts#noteOutsidePoolSpend",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/creditSpendTriggers.ts#noteStealthSpend",
+          "kinds": []
+        },
+        {
           "site": "src/state/keywordsAndCredits/hostedCredits.ts#maybeFireHostedCreditsGte",
           "kinds": []
         },
@@ -21963,47 +21891,27 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/outsidePoolSpend.ts#noteOutsidePoolSpendTriggers",
-          "kinds": []
-        },
-        {
           "site": "src/state/keywordsAndCredits/runnerCredits.ts#noteInstalledCardCreditSpend",
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#spendCreditsForInstall",
+          "site": "src/state/keywordsAndCredits/spendCredits.ts#gainWhenCorpLosesCredits",
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#spendHostedCreditsDuringRuns",
+          "site": "src/state/keywordsAndCredits/spendCredits.ts#losableSources",
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#spendRunnerCreditsFor",
+          "site": "src/state/keywordsAndCredits/spendCredits.ts#nameOpenToAll",
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromCentralRunRecurring",
+          "site": "src/state/keywordsAndCredits/spendCredits.ts#noteSpent",
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromHostedCreditsDuringRuns",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromHostedCreditsForAnything",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromHostedCreditsToUseProgramsDuringRuns",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromProgramOrHardwareRecurring",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromStealthHostedCredits",
+          "site": "src/state/keywordsAndCredits/spendCredits.ts#spendRecurringFrom",
           "kinds": []
         },
         {
@@ -22048,10 +21956,6 @@
         },
         {
           "site": "src/state/rez/rez.ts#payAdditionalCosts",
-          "kinds": []
-        },
-        {
-          "site": "src/state/rez/rez.ts#payRezCost",
           "kinds": []
         },
         {
@@ -22351,10 +22255,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/turnAndActions/psi.ts#spendRunnerPsiBid",
-          "kinds": []
-        },
-        {
           "site": "src/state/turnAndActions/runnerTurnBeginHooks.ts#noteOnRunnerTurnBegin",
           "kinds": []
         },
@@ -22384,10 +22284,6 @@
         },
         {
           "site": "src/state/turnAndActions/trace.ts#resolveTrace",
-          "kinds": []
-        },
-        {
-          "site": "src/state/turnAndActions/trace.ts#spendCorpCreditsForTrace.trySpend",
           "kinds": []
         },
         {
@@ -23102,6 +22998,10 @@
         {
           "site": "src/effects/keywordsAndCredits/hostedCreditPrimitives.ts#takeHostedCredits",
           "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/spendCredits.ts#noteSpent",
+          "kinds": []
         }
       ],
       "kinds": []
@@ -23291,10 +23191,6 @@
           "kinds": []
         },
         {
-          "site": "src/actions/score.ts#advanceCard",
-          "kinds": []
-        },
-        {
           "site": "src/actions/score.ts#scoreAgendaAction",
           "kinds": []
         },
@@ -23303,19 +23199,11 @@
           "kinds": []
         },
         {
-          "site": "src/cards/stubs.ts#applyAdvanceIceRecurringTowardAdvance",
-          "kinds": []
-        },
-        {
           "site": "src/cards/stubs.ts#cardExport",
           "kinds": []
         },
         {
           "site": "src/cards/stubs.ts#effectiveBreakerStrength",
-          "kinds": []
-        },
-        {
-          "site": "src/cards/stubs.ts#hostServerRezSpenders",
           "kinds": []
         },
         {
@@ -23791,10 +23679,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/access/accessTrash.ts#trashCostPurpose",
-          "kinds": []
-        },
-        {
           "site": "src/state/access/preAccess.ts#offerPreAccessChoice",
           "kinds": []
         },
@@ -24066,19 +23950,19 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#creditsAvailableForInstall",
+          "site": "src/state/keywordsAndCredits/creditSources.ts#cardsWithCredits",
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#runnerCardsForHostedSpend",
+          "site": "src/state/keywordsAndCredits/creditSources.ts#hostedCovers",
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#spendCreditsForInstall",
+          "site": "src/state/keywordsAndCredits/creditSources.ts#purposeCovers",
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromProgramOrHardwareRecurring",
+          "site": "src/state/keywordsAndCredits/spendCredits.ts#noteCardUsedForCredits",
           "kinds": []
         },
         {
@@ -24111,10 +23995,6 @@
         },
         {
           "site": "src/state/rez/rez.ts#rezLogLine",
-          "kinds": []
-        },
-        {
-          "site": "src/state/rez/rez.ts#rezOnlyCreditCards",
           "kinds": []
         },
         {

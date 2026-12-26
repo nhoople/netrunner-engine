@@ -42,6 +42,7 @@ import {
 } from "./driving.js";
 import type { Driver } from "./driving.js";
 import { engineIdView } from "../helpers/seatView.js";
+import { payFromCards } from "../helpers/game.js";
 
 /**
  * `run.outcome` is read from the turn's record of runs. A case that makes an
@@ -183,8 +184,8 @@ export const drivers: Record<string, Driver> = {
     b.hq("hedge-fund");
     let s = go(run(b.s, "hq"), encounterOrOver);
     debug("feeder:", JSON.stringify(b.card(feeder)).slice(0, 400));
-    s = breakSubs(s, mimic, 1);
-    s = go(s, encounterOrOver, [feeder, "cyberfeeder", "recurring"]);
+    s = payFromCards(breakSubs(s, mimic, 1));
+    s = go(s, encounterOrOver);
     r.cannotObserve(
       "used(Mimic)",
       "the state has no record of a card having been used",
@@ -1922,7 +1923,7 @@ function tourWithImp(r: Report, useImp: boolean): void {
     );
   }
   s = take(s, useImp ? "access_trash_with_virus" : "trash_accessed", tour);
-  s = go(s, idle);
+  s = go(payFromCards(s), idle);
   if (!useImp) {
     r.fact(
       "poolPlusScrubber",

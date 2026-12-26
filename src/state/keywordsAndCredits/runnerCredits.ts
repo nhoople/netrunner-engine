@@ -239,44 +239,6 @@ export function stealthHostedCreditsAvailable(state: GameState): number {
   return n;
 }
 
-export function hostedCreditsSpendableForAnything(state: GameState): number {
-  let n = 0;
-  for (const id of state.runner.installed) {
-    if (abilitiesSuppressed(state, id)) continue;
-    const card = state.cards[id];
-    if (!card?.spendHostedCreditsForAnything) continue;
-    n += card.hostedCredits ?? 0;
-  }
-  return n;
-}
-
-export function takeFromHostedCreditsForAnything(
-  state: GameState,
-  amount: number,
-): number {
-  if (amount <= 0) return amount;
-  let left = amount;
-  for (const id of state.runner.installed) {
-    if (left <= 0) break;
-    if (abilitiesSuppressed(state, id)) continue;
-    const card = state.cards[id];
-    if (!card?.spendHostedCreditsForAnything) continue;
-    const pool = card.hostedCredits ?? 0;
-    if (pool <= 0) continue;
-    const take = Math.min(left, pool);
-    card.hostedCredits = pool - take;
-    left -= take;
-    if (take > 0) {
-      log(
-        state,
-        `Spend ${take}¢ from ${card.title} hosted credits (anything).`,
-      );
-      noteInstalledCardCreditSpend(state, card);
-    }
-  }
-  return left;
-}
-
 export function takeFromStealthHostedCredits(
   state: GameState,
   amount: number,
@@ -347,7 +309,7 @@ export function takeFromStealthHostedCredits(
   return left;
 }
 
-export function takeFromHostedCreditsDuringRuns(
+function takeFromHostedCreditsDuringRuns(
   state: GameState,
   amount: number,
 ): number {
@@ -387,7 +349,7 @@ export function takeFromHostedCreditsDuringRuns(
  * Trickster Taka-class: spend hosted ¢ to use programs during runs
  * (does not trash when empty).
  */
-export function takeFromHostedCreditsToUseProgramsDuringRuns(
+function takeFromHostedCreditsToUseProgramsDuringRuns(
   state: GameState,
   amount: number,
 ): number {
@@ -460,7 +422,7 @@ export function spendRunnerCredits(state: GameState, amount: number): void {
 }
 
 /** Recurring ¢ from Mantle-class use_program / use_hardware pools. */
-export function recurringCreditsForProgramOrHardware(
+function recurringCreditsForProgramOrHardware(
   state: GameState,
   kind: "program" | "hardware" | "either" = "either",
 ): number {
@@ -494,7 +456,7 @@ export function recurringCreditsForProgramOrHardware(
   return n;
 }
 
-export function takeFromProgramOrHardwareRecurring(
+function takeFromProgramOrHardwareRecurring(
   state: GameState,
   amount: number,
   kind: "program" | "hardware" | "either" = "either",
@@ -561,10 +523,7 @@ export function takeFromProgramOrHardwareRecurring(
   return left;
 }
 
-export function takeFromCentralRunRecurring(
-  state: GameState,
-  amount: number,
-): number {
+function takeFromCentralRunRecurring(state: GameState, amount: number): number {
   if (!isAttackingCentral(state) || amount <= 0) return amount;
   let left = amount;
   for (const id of state.runner.installed) {

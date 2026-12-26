@@ -9,6 +9,7 @@ import {
   instantiateCard,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/state/types/game.js";
+import { payWith } from "../../helpers/game.js";
 
 beforeAll(() => {
   if (!crDataPresent()) {
@@ -86,7 +87,9 @@ describe("stealth credit costs", () => {
     const first = pump(s);
     expect(first.ok).toBe(true);
     if (!first.ok) return;
-    s = first.state;
+    // The pump costs 2 and either Mantle may pay the stealth credit: the
+    // first one does, and the pool pays the other.
+    s = payWith(first.state, 1, 0);
     expect(effectiveBreakerStrength(s, "hou-1")).toBe(6);
     expect(s.cards["man-1"]?.recurringCredits).toBe(0);
     expect(s.runner.credits).toBe(10);

@@ -30,8 +30,7 @@ import {
   play,
   rez,
   runnerInstall,
-  score,
-} from "../helpers/game.js";
+  score, payFromCards } from "../helpers/game.js";
 import { step, walk, walkToListed } from "../helpers/walk.js";
 
 beforeAll(() => {
@@ -937,14 +936,14 @@ describe("Flux Capacitor (CR 9.1.6, 10.10)", () => {
       const next = find(legalActions(s));
       if (!next) throw new Error(`no ${breaker} at ${s.timingKey}`);
       if (next.type === "break_subroutine") return s;
-      s = step(s, next);
+      s = payFromCards(step(s, next));
     }
   }
   /** Break subroutine `sub`, answering what opens with `picks`. */
   function breakSub(s: GameState, sub: number, picks: RegExp[]) {
     s = walkToListed(s, (l) => l.find(breaksWith("corroder-1", sub)));
     s = step(s, legalActions(s).find(breaksWith("corroder-1", sub))!);
-    return playOut(s, settled, picks);
+    return playOut(payFromCards(s), settled, picks);
   }
   const finish = (s: GameState) => playOut(s, runnerActs).s;
 
