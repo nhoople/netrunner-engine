@@ -2248,12 +2248,12 @@ function mirrorRdRun(s: GameState, cardId: string, purge: boolean): GameState {
  * holds 2 credits with 2 virus counters; a successful run on HQ makes it 3,
  * and 1 of its credits pays to trash Melange Mining Corp. (trash cost 1),
  * leaving 1 credit on Pheromones and 3 virus counters. The Runner at their
- * next action.
+ * next action. `alsoInGrip` is dealt to the grip as well.
  */
-function pheromonesSpent(): GameState {
+function pheromonesSpent(...alsoInGrip: string[]): GameState {
   let s = newGame({
     hq: ["cyberdex-virus-suite", "melange-mining-corp"],
-    grip: ["mirror", "pheromones"],
+    grip: ["mirror", "pheromones", ...alsoInGrip],
   });
   s = corpInstall(s, "cyberdex-virus-suite-1", "new");
   s = rez(s, "cyberdex-virus-suite-1");
@@ -2319,6 +2319,30 @@ describe("Mirror", () => {
     expect(s.cards["pheromones-1"]!.virusCounters ?? 0).toBe(2);
     s = mirrorRdRun(s, "pheromones-1", false);
     expect(s.cards["pheromones-1"]!.recurringCredits ?? 0).toBe(2);
+  });
+
+  it("Mirror: Pheromones trashed with no counters on it and installed again from the heap is a new object, so credits spent before are not its own and Mirror puts none on it (CR 1.12.1, 1.10.5a)", () => {
+    let s = pheromonesSpent("clone-chip", "corroder");
+    s = runnerInstall(s, "clone-chip-1");
+    // As its last credit spent and a purge would leave it.
+    s.cards["pheromones-1"]!.virusCounters = 0;
+    s.cards["pheromones-1"]!.recurringCredits = 0;
+    // Trashed as Corroder is installed, then installed with Clone Chip.
+    s = act(s, {
+      type: "basic_install",
+      cardId: "corroder-1",
+      destination: { kind: "installed" },
+      trashFirst: true,
+    });
+    s = choose(s, "cost-card:pheromones-1");
+    expect(s.runner.discardPile).toContain("pheromones-1");
+    s = act(s, use("clone-chip-1", "clone-chip-install"));
+    s = choose(s, "choose-cards-done");
+    expect(s.runner.installed).toContain("pheromones-1");
+    // Room for 1 credit, as a run on HQ would leave it.
+    s.cards["pheromones-1"]!.virusCounters = 1;
+    s = mirrorRdRun(toRunnerAction(s), "pheromones-1", false);
+    expect(s.cards["pheromones-1"]!.recurringCredits ?? 0).toBe(0);
   });
 
   it("Mirror: it targets no card, so a successful R&D run can put 1 spent recurring credit back on the identity Whizzard: Master Gamer (ruling 3; CR 1.10.5b)", () => {

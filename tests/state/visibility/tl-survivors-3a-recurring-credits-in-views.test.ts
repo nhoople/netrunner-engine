@@ -269,7 +269,10 @@ describe("the number of credits on a card outside the servers and the rig is ope
     "Mumba Temple: the %s view does not carry the engine's own count of spent credits (CR 10.2.3a)",
     (viewer) => {
       const id = "mumba-temple-1";
-      const s = rez(corpInstall(setUp({ hq: ["mumba-temple"] }), id, "new"), id);
+      const s = rez(
+        corpInstall(setUp({ hq: ["mumba-temple"] }), id, "new"),
+        id,
+      );
       s.cards[id]!.recurringCreditsSpent = 1;
       expect(shownCredits(s, viewer, id)).toContain(2);
       expect(JSON.stringify(engineIdView(s, viewer))).not.toContain(

@@ -487,6 +487,8 @@ export function checkDiscardPileCounters(state: GameState): void {
   for (const id of [...state.corp.discardPile, ...state.runner.discardPile]) {
     const card = state.cards[id];
     if (!card) continue;
+    // A new object has spent none of its credits (CR 1.12.1).
+    card.recurringCreditsSpent = 0;
     const sitting = discardPileCounters(card);
     if (sitting === 0) continue;
     if (state.run && state.run.runSourceId === id) continue;
@@ -514,7 +516,6 @@ function clearDiscardPileCounters(card: CardInstance): void {
   card.badPublicityCounters = 0;
   card.hostedCredits = 0;
   card.recurringCredits = 0;
-  card.recurringCreditsSpent = 0;
 }
 
 function discardPileCounters(card: CardInstance): number {
