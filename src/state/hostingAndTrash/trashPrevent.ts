@@ -9,6 +9,7 @@ import {
   noteRunnerCardTrashed,
   noteRunnerInstalledCardTrashing,
 } from "./trashHooks.js";
+import { canSpendCredits } from "../keywordsAndCredits/spendCredits.js";
 import { CR } from "../../timing/labels.js";
 import {
   allocateEffectIdentity,
@@ -95,7 +96,13 @@ function hasPayableTrashInterrupt(
         ? { ...ab.cost }
         : { clicks: ab.clickCost, credits: ab.creditCost };
       if ((cost.clicks ?? 0) > state.runner.clicks) continue;
-      if ((cost.credits ?? 0) > state.runner.credits) continue;
+      if (
+        !canSpendCredits(state, "runner", cost.credits ?? 0, {
+          for: "use",
+          cardId: id,
+        })
+      )
+        continue;
       if (cost.trashSelf && !state.runner.installed.includes(id)) continue;
       return true;
     }

@@ -30,9 +30,7 @@ import {
   play,
   rez,
   runnerInstall,
-  score,
-  payFromCards,
-} from "../helpers/game.js";
+  score, payFromCards } from "../helpers/game.js";
 import { step, walk, walkToListed } from "../helpers/walk.js";
 
 beforeAll(() => {

@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is return.
  * The effect switch in eval.ts dispatches here.
  */
+import { canPayForAbility } from "../keywordsAndCredits/paidOptions.js";
 import { markNotRezzed } from "../../state/rez/active.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
@@ -169,7 +170,7 @@ export function applyReturnKinds(
 
     case "may_return_self_to_grip": {
       const options: Array<{ id: string; label: string; effect: Effect }> = [];
-      if (state.runner.credits >= action.creditCost) {
+      if (canPayForAbility(ctx, "runner", action.creditCost)) {
         options.push({
           id: "return",
           label: `Pay ${action.creditCost}¢: add to grip`,
@@ -179,8 +180,7 @@ export function applyReturnKinds(
               {
                 op: "do",
                 action: {
-                  kind: "lose_credits",
-                  side: "runner",
+                  kind: "runner_pay_credits",
                   amount: action.creditCost,
                 },
               },

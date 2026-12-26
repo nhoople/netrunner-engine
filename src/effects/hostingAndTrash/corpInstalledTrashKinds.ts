@@ -2,6 +2,10 @@
  * Primitive kinds for trashing installed Corp cards. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import {
+  canPayForAbility,
+  payForAbility,
+} from "../keywordsAndCredits/paidOptions.js";
 import { derezCard } from "../../state/rez/rez.js";
 import { removeCardFromGame } from "../../state/uninstallAndPosition/uninstall.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
@@ -38,7 +42,6 @@ import {
   installLabel,
   installRunnerCardEffect,
 } from "../install/runnerInstallFromGripKinds.js";
-import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { revealCards, lookAtCards } from "../../state/visibility/reveal.js";
 import { installedRunnerIds } from "../visibility/visibilityKinds.js";
 import { random } from "../../state/rng.js";
@@ -355,7 +358,7 @@ export function applyCorpInstalledTrashKinds(
           remaining: action.remaining,
         });
       }
-      const canPay = state.runner.credits >= 3;
+      const canPay = canPayForAbility(ctx, "runner", 3);
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
@@ -371,8 +374,7 @@ export function applyCorpInstalledTrashKinds(
                       {
                         op: "do" as const,
                         action: {
-                          kind: "lose_credits" as const,
-                          side: "runner" as const,
+                          kind: "runner_pay_credits" as const,
                           amount: 3,
                         },
                       },
@@ -1444,7 +1446,7 @@ export function applyCorpInstalledTrashKinds(
           const c = state.cards[id];
           if (!c?.rezzed) continue;
           if (typeof c.trashCost !== "number") continue;
-          if (state.runner.credits < c.trashCost) continue;
+          if (!canPayForAbility(ctx, "runner", c.trashCost)) continue;
           targets.push(id);
         }
       }
@@ -1483,11 +1485,8 @@ export function applyCorpInstalledTrashKinds(
       const card = state.cards[cardId];
       if (!card?.rezzed) return { ok: true };
       const x = card.trashCost ?? 0;
-      if (state.runner.credits < x) {
-        log(state, `Political Operative — insufficient credits.`);
-        return { ok: true };
-      }
-      subtractRunnerCreditPool(state, x);
+      const paid = payForAbility(ctx, "runner", x);
+      if (!paid.ok) return paid;
       trashCard(state, cardId, { by: controllerOf(state, sourceId) });
       log(state, `Political Operative — pay ${x}¢; trash ${card.title}.`);
       return { ok: true };

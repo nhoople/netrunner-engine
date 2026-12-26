@@ -1,5 +1,7 @@
 /** Deferred onEncounter (when-encountered interrupt window). */
 
+import { creditUseOf } from "../keywordsAndCredits/creditSources.js";
+import { canSpendCredits } from "../keywordsAndCredits/spendCredits.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
 import type { GameState } from "../types/game.js";
@@ -51,10 +53,11 @@ export function chosenIceBypassOffered(
   if ((state.run?.bypassedIceIds ?? []).includes(iceId)) return false;
   if (state.turn.ftmRiggedResultsBypassIceId === iceId) return true;
   const n = state.cards[iceId]?.subroutines?.length ?? 0;
-  if (state.runner.credits < n) return false;
   for (const rid of state.runner.installed) {
     if (abilitiesSuppressed(state, rid)) continue;
-    if (state.cards[rid]?.chosenIceId === iceId) return true;
+    if (state.cards[rid]?.chosenIceId !== iceId) continue;
+    if (canSpendCredits(state, "runner", n, creditUseOf(state, "runner", rid)))
+      return true;
   }
   return false;
 }

@@ -14,6 +14,14 @@ export function sampleWrites(state: GameState): void {
   // A card's location written by hand, not through moveCard.
   state.cards["sample"]!.zone = "corp:hq";
   state.corp.hand.push("sample");
+  // Credits taken by hand, not through spendCredits.
+  state.runner.credits -= 1;
+  state.cards["sample"]!.recurringCredits = 0;
+  state.badPublicityFund = (state.badPublicityFund ?? 0) - 1;
+  // Credits gained or placed are not counted.
+  state.corp.credits += 1;
+  state.cards["sample"]!.hostedCredits =
+    (state.cards["sample"]!.hostedCredits ?? 0) + 1;
   // An untracked property on an untracked type is not counted.
   const view = { label: "" };
   view.label = "x";

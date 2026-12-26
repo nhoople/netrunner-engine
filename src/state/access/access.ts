@@ -1,3 +1,5 @@
+import { creditUseOf } from "../keywordsAndCredits/creditSources.js";
+import { canSpendCredits } from "../keywordsAndCredits/spendCredits.js";
 import { cardsInRoot } from "../hostingAndTrash/host.js";
 import { carryEarlierNames } from "../visibility/runCardNames.js";
 import { getCardDef } from "../../cards/load.js";
@@ -413,11 +415,12 @@ function offerCupellationHqBreach(
   if (serverId !== "hq") return false;
   const run = state.run;
   if (!run || run.cupellationBreachResolved) return false;
-  if (state.runner.credits < 1) return false;
   for (const id of state.runner.installed) {
     if (abilitiesSuppressed(state, id)) continue;
     const card = state.cards[id];
     if (!card?.onBreachHqIfHostingCorpCard) continue;
+    if (!canSpendCredits(state, "runner", 1, creditUseOf(state, "runner", id)))
+      continue;
     const hosted = card.hostedCardIds ?? [];
     const hasCorp = hosted.some((hid) => state.cards[hid]?.side === "corp");
     if (!hasCorp) continue;

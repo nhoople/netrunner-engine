@@ -1,4 +1,5 @@
 /** The run's success phase (CR 11.4 step 5, CR 6.9.5); part of STEPS in timing/graph.ts. */
+import { canSpendCredits } from "../../state/keywordsAndCredits/spendCredits.js";
 import {
   openBreachReplacementChoice,
   skipSecurityTesting,
@@ -14,10 +15,6 @@ import { onSuccessfulRunEnded } from "../../state/cardFlags/cardDeclarations.js"
 import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
 import { fireCorpIdentityFlippedSuccessfulHqOrRdRun } from "../../state/setupAndEnd/identityFlipHooks.js";
 import { runnerAbilityCarrierIds } from "../../state/setupAndEnd/additionalIdentities.js";
-import {
-  stealthHostedCreditsAvailable,
-  runnerAvailableCredits,
-} from "../../state/keywordsAndCredits/runnerCredits.js";
 import type { GameState } from "../../state/types/game.js";
 import type { ServerId } from "../../state/types/servers.js";
 import type { Effect } from "../../effects/ir/effect.js";
@@ -474,9 +471,13 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
             const stealthOnly = Boolean(
               card.paidAbilitiesUseStealthCreditsOnly,
             );
-            const canPay = stealthOnly
-              ? stealthHostedCreditsAvailable(s) >= spec.credits
-              : runnerAvailableCredits(s) >= spec.credits;
+            const canPay = canSpendCredits(
+              s,
+              "runner",
+              spec.credits,
+              { for: "use", cardId: id },
+              stealthOnly ? { stealth: "all" } : {},
+            );
             const options: Array<{
               id: string;
               label: string;
@@ -509,8 +510,7 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
                       : {
                           op: "do",
                           action: {
-                            kind: "lose_credits",
-                            side: "runner",
+                            kind: "runner_pay_credits",
                             amount: spec.credits,
                           },
                         },

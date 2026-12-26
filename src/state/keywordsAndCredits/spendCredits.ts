@@ -448,3 +448,22 @@ export function loseCredits(
   }
   return lost;
 }
+
+/**
+ * Move up to `amount` credits from `side`'s credit pool onto `card`: neither
+ * a payment nor a loss (CR 1.10.3b, 1.10.3c). Returns how many moved.
+ */
+export function moveCreditsFromPool(
+  state: GameState,
+  side: Side,
+  amount: number,
+  card: CardInstance,
+): number {
+  const before = state[side].credits;
+  const moved = Math.min(Math.max(0, amount), before);
+  if (moved <= 0) return 0;
+  state[side].credits -= moved;
+  card.hostedCredits = (card.hostedCredits ?? 0) + moved;
+  if (side === "runner") fireRunnerCreditPoolEmpty(state, before);
+  return moved;
+}

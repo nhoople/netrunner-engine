@@ -507,7 +507,7 @@ function forfeitableAgendas(state: GameState): string[] {
  * How the Corp pays a rez cost: credits, or an agenda forfeited for part or
  * all of it with credits for the rest (CR 1.16.2e).
  */
-type RezPayment = "credits" | { forfeit: string };
+export type RezPayment = "credits" | { forfeit: string };
 
 /** What is left of `cost` once a forfeit pays its part. */
 function leftAfterForfeit(

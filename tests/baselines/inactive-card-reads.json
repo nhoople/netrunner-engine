@@ -401,9 +401,6 @@
     "src/state/keywordsAndCredits/costs.ts#payCost": [
       "trashWhenPowerEmpty"
     ],
-    "src/state/keywordsAndCredits/runnerCredits.ts#hostedInstallSpendCards": [
-      "hostedCreditsSpendFor"
-    ],
     "src/state/keywordsAndCredits/runnerCredits.ts#refillRecurringCredits": [
       "recurringCreditsMax",
       "recurringCreditsMaxEqualsRemoteServers",
@@ -535,9 +532,6 @@
     "src/state/turnAndActions/scoring.ts#effectiveAdvancementRequirement": [
       "advancementRequirementReduction"
     ],
-    "src/state/turnAndActions/trace.ts#corpCreditsForTrace": [
-      "recurringSpendFor"
-    ],
     "src/state/turnAndActions/trace.ts#resolveTrace": [
       "onAnySuccessfulTraceGainAndRunnerLose"
     ],
@@ -594,6 +588,9 @@
     ]
   },
   "noTest": {
+    "src/actions/access.ts#stealCreditsFromRunnerCards": [
+      "stealAdditionalCreditsWhileRezzed"
+    ],
     "src/actions/apply.ts#resumeAfterEncounterStartTrace": [
       "paidAbilities"
     ],
@@ -785,37 +782,10 @@
     "src/state/keywordsAndCredits/creditSources.ts#recurringCovers": [
       "recurringSpendFor"
     ],
-    "src/state/keywordsAndCredits/runnerCredits.ts#creditsAvailableForInstall": [
-      "recurringSpendFor"
-    ],
-    "src/state/keywordsAndCredits/runnerCredits.ts#programUseRecurringCreditsAvailable": [
-      "recurringSpendFor"
-    ],
-    "src/state/keywordsAndCredits/runnerCredits.ts#recurringCreditsForCentralRun": [
-      "recurringSpendFor"
-    ],
-    "src/state/keywordsAndCredits/runnerCredits.ts#recurringCreditsForProgramOrHardware": [
-      "recurringSpendFor"
-    ],
-    "src/state/keywordsAndCredits/runnerCredits.ts#recurringMatchesPurpose": [
-      "recurringSpendFor"
-    ],
     "src/state/keywordsAndCredits/runnerCredits.ts#refillRecurringCredits.hasRecurringPool": [
       "recurringCreditsMax",
       "recurringCreditsMaxEqualsRemoteServers",
       "recurringCreditsMaxEqualsRunnerLink"
-    ],
-    "src/state/keywordsAndCredits/runnerCredits.ts#runnerCardsForHostedSpend": [
-      "hostedCreditsSpendFor"
-    ],
-    "src/state/keywordsAndCredits/runnerCredits.ts#spendRunnerCreditsFor": [
-      "recurringSpendFor"
-    ],
-    "src/state/keywordsAndCredits/runnerCredits.ts#takeFromCentralRunRecurring": [
-      "recurringSpendFor"
-    ],
-    "src/state/keywordsAndCredits/runnerCredits.ts#takeFromProgramOrHardwareRecurring": [
-      "recurringSpendFor"
     ],
     "src/state/keywordsAndCredits/tags.ts#hasPayableTagInterrupt": [
       "paidAbilities"
@@ -942,9 +912,6 @@
     ],
     "src/state/turnAndActions/trace.ts#resolveTrace.fireTraceHook": [
       "onSuccessfulTraceDuringRun"
-    ],
-    "src/state/turnAndActions/trace.ts#spendCorpCreditsForTrace.trySpend": [
-      "recurringSpendFor"
     ],
     "src/state/visibility/seatVisibility.ts#revealedWhileAccessed": [
       "mustRevealWhenAccessedFromRd"

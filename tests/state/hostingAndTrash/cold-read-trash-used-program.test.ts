@@ -36,9 +36,7 @@ import {
   runnerInstall,
   serverOf,
   toCorpAction,
-  toRunnerAction,
-  actFromCards,
-} from "../../helpers/game.js";
+  toRunnerAction, actFromCards } from "../../helpers/game.js";
 import { drive } from "../../rulings/rulings-helpers.js";
 
 const PROGRAMS = ["corroder-1", "gordian-blade-1", "datasucker-1"];

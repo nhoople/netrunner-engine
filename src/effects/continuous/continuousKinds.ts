@@ -3,6 +3,13 @@
  * granted subtypes and subroutines, blanking, can't-restrictions, hand size
  * and memory. The kind registry (`applyCoreKinds`) dispatches here.
  */
+import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
+import { payForAbility } from "../keywordsAndCredits/paidOptions.js";
+import {
+  creditsAvailable,
+  canSpendCredits,
+  spendCredits,
+} from "../../state/keywordsAndCredits/spendCredits.js";
 import {
   listCardInRun,
   namedAgainInRun,
@@ -23,7 +30,6 @@ import { noteEncounterAnyIceAbilityUsed } from "../../state/run/runHooks.js";
 import type { ServerId } from "../../state/types/servers.js";
 import { chooseCards } from "../triggers/chooseCards.js";
 import { iceStrengthCannotBeLowered } from "../../cards/stubs.js";
-import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import {
   addBreakerStrengthBoostThisEncounter,
@@ -218,8 +224,9 @@ export function applyContinuousKinds(
       const iceId = action.iceId;
       const x = action.amount;
       const ice = state.cards[iceId];
-      if (!ice?.rezzed || state.corp.credits < x) return { ok: true };
-      state.corp.credits -= x;
+      if (!ice?.rezzed) return { ok: true };
+      const paid = payForAbility(ctx, "corp", x);
+      if (!paid.ok) return paid;
       addIceStrengthBoostThisTurn(state, {
         createdBy: sourceId,
         iceId,
@@ -499,7 +506,11 @@ export function applyContinuousKinds(
     case "troubleshooter_fortify": {
       // Printed: X¢, trash — choose 1 rezzed ice protecting this server;
       // that ice gets +X strength for the remainder of the turn (CR 1.2.1).
-      const maxX = state.corp.credits;
+      const maxX = creditsAvailable(
+        state,
+        "corp",
+        creditUseOf(state, "corp", sourceId),
+      );
       if (maxX <= 0) {
         log(state, `Corporate Troubleshooter — no credits to spend.`);
         return { ok: true };
@@ -974,12 +985,13 @@ export function applyContinuousKinds(
     }
 
     case "spend_x_pump": {
-      const credits = state.runner.credits;
-      if (credits <= 0) {
-        log(state, `Fawkes — no credits to spend.`);
+      const use = creditUseOf(state, "runner", sourceId);
+      // X is at least 1, and at least 1 of it is from a stealth card.
+      if (!canSpendCredits(state, "runner", 1, use, { stealth: 1 })) {
+        log(state, `Fawkes — no stealth credit to spend.`);
         return { ok: true };
       }
-      const maxX = Math.min(credits, 20);
+      const maxX = creditsAvailable(state, "runner", use);
       const options: { id: string; label: string; effect: Effect }[] = [];
       for (let x = 1; x <= maxX; x++) {
         options.push({
@@ -1002,14 +1014,23 @@ export function applyContinuousKinds(
 
     case "spend_x_pump_resolve": {
       const x = action.amount ?? 1;
-      if (state.runner.credits < x) {
-        log(state, `Fawkes — cannot afford ${x}¢.`);
-        return { ok: true };
+      if (
+        !spendCredits(
+          state,
+          "runner",
+          x,
+          creditUseOf(state, "runner", sourceId),
+          {
+            stealth: 1,
+          },
+        )
+      ) {
+        return {
+          ok: false,
+          error: `Cannot spend ${x}¢ with at least 1 from a stealth card (CR ${CR.cost.number}).`,
+          cites: [CR.cost],
+        };
       }
-      // Stealth spend is enforced by paid ability cost.minCreditsFromStealth when
-      // the ability is paid normally; this leaf is also used from pendingChoice
-      // after the ability opened — deduct from pool (stealth accounting approx).
-      subtractRunnerCreditPool(state, x);
       if (!state.run) return { ok: true };
       addBreakerStrengthBoostThisRun(state, {
         createdBy: sourceId,

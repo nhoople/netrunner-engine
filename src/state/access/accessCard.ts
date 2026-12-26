@@ -19,7 +19,11 @@
  * the rest. Its events: `access_card` when a card is accessed, and
  * `steal_agenda` when one is stolen (recipe step 9).
  */
-import type { GameState } from "../types/game.js";
+import {
+  canSpendCredits,
+  spendCredits,
+} from "../keywordsAndCredits/spendCredits.js";
+import type { GameState, PaidAccessHost } from "../types/game.js";
 import type { ApplyResult } from "../types/actions.js";
 import type { ZoneId } from "../types/shared.js";
 import { CR } from "../../timing/labels.js";
@@ -50,7 +54,6 @@ import { setRunnerPosition } from "../uninstallAndPosition/runPosition.js";
 import { stealAgenda } from "../turnAndActions/scoring.js";
 import { noteRunnerClickDuringRun } from "../turnAndActions/clickHooks.js";
 import { programBannedThisRun } from "../turnAndActions/turn.js";
-import { subtractRunnerCreditPool } from "../keywordsAndCredits/runnerCredits.js";
 import { fireTdatdOnAgendaAccessedOrScored } from "../../effects/access/accessKinds.js";
 import { evalEffect } from "../../effects/eval.js";
 import {
@@ -59,8 +62,10 @@ import {
 } from "../../actions/run.js";
 import { fireScoreOrStealSideEffects } from "../../actions/score.js";
 import {
+  hostCorpCardFaceupOn,
   payStealAdditionalCosts,
   stealAdditionalCreditsForAgenda,
+  stealCreditsFromRunnerCards,
   stealForbiddenThisAccess,
   stealNetOrMeatPrevented,
 } from "../../actions/access.js";
@@ -68,12 +73,16 @@ import {
   stealAtMidAccess,
   stealDecision,
 } from "../../legality/candidatePending.js";
+import { creditUseOf } from "../keywordsAndCredits/creditSources.js";
+import { effectResolutionBlocked } from "../../effects/continuation.js";
+import { accessedCardMoved } from "./movedDuringAccess.js";
+import { payDuringAccess, takePaidAccess } from "./paidAccess.js";
 import { accessHiddenFromASeat } from "../visibility/seatVisibility.js";
 import {
   type AccessTrashMeans,
   type Refusal,
-  accessedCardMoved,
   accessTrashRefusal,
+  carryOutPaidTrash,
   finishAccessRefusal,
   meansForAction,
   midAccessActions,
@@ -764,8 +773,7 @@ export function stealAccessedAgenda(
   const stealServerId = next.run.attackedServerId;
   // A resumed steal: its costs were paid before the choice paused it.
   if (next.pendingStealAgendaId === cardId) {
-    next.pendingStealAgendaId = null;
-    return completeStealAgenda(next, cardId);
+    return stealNowPaidFor(next, cardId);
   }
   if (stealNetOrMeatPrevented(next, cardId, stealServerId)) {
     return fail(
@@ -787,7 +795,7 @@ export function stealAccessedAgenda(
     cardId,
     stealServerId,
   );
-  if (stealCredits > 0 && next.runner.credits < stealCredits) {
+  if (!canSpendCredits(next, "runner", stealCredits, { for: "other" })) {
     return fail(`Must pay ${stealCredits}¢ to steal ${agenda.title}.`, [
       CR.stealingAgenda,
       CR.additionalCost,
@@ -802,7 +810,17 @@ export function stealAccessedAgenda(
     );
   }
   if (stealCredits > 0) {
-    subtractRunnerCreditPool(next, stealCredits);
+    spendCredits(
+      next,
+      "runner",
+      stealCredits,
+      { for: "other" },
+      // The Source asks its credits for the Runner, not for the Corp.
+      {
+        causedBy:
+          stealCredits > stealCreditsFromRunnerCards(next) ? cardId : undefined,
+      },
+    );
     log(
       next,
       `Runner pays ${stealCredits}¢ additional cost to steal ${agenda.title} → ${next.runner.credits}¢.`,
@@ -811,8 +829,67 @@ export function stealAccessedAgenda(
   next.pendingStealAgendaId = cardId;
   const paid = payStealAdditionalCosts(next, cardId, stealServerId);
   if (!paid.ok || next.pendingChoice) return paid;
-  next.pendingStealAgendaId = null;
-  return completeStealAgenda(next, cardId);
+  return stealNowPaidFor(next, cardId);
+}
+
+/**
+ * Every additional cost to steal the agenda is paid: the abilities that
+ * started resolve, then the agenda is stolen (CR 1.16.10c).
+ */
+export function stealNowPaidFor(state: GameState, cardId: string): ApplyResult {
+  state.pendingStealAgendaId = null;
+  // The costs are already paid, so there is nothing left to pay here.
+  const waits = payDuringAccess(
+    state,
+    "steal_agenda",
+    { act: "steal", cardId },
+    () => {},
+  );
+  return waits ? ok(state) : carryOutPaidAccess(state);
+}
+
+/** Pay to host the accessed card faceup on `hostId`, then host it. */
+export function hostAccessedCard(
+  state: GameState,
+  cardId: string,
+  hostId: string,
+  cost: number,
+): ApplyResult {
+  const waits = payDuringAccess(
+    state,
+    "host_accessed",
+    { act: "host", cardId, hostId, cost },
+    () =>
+      spendCredits(state, "runner", cost, creditUseOf(state, "runner", hostId)),
+  );
+  return waits ? ok(state) : carryOutPaidAccess(state);
+}
+
+/**
+ * Host the accessed card, unless the card to host it on left play while the
+ * payment's effects resolved: its ability cannot act on a card that is a new
+ * object (CR 9.1.4). The accessed card then stays where it is.
+ */
+function hostPaidFor(state: GameState, paid: PaidAccessHost): void {
+  if (!state.runner.installed.includes(paid.hostId)) return;
+  hostCorpCardFaceupOn(state, paid.hostId, paid.cardId);
+  state.run!.accessingCardId = null;
+  log(
+    state,
+    `${state.cards[paid.hostId]!.title} — pay ${paid.cost}¢ to host accessed ${state.cards[paid.cardId]!.title}.`,
+  );
+}
+
+/** Do what the Runner paid for during the access, and go on (CR 1.16.3). */
+export function carryOutPaidAccess(state: GameState): ApplyResult {
+  const paid = takePaidAccess(state);
+  if (paid?.act === "steal") return completeStealAgenda(state, paid.cardId);
+  if (paid?.act === "trash") carryOutPaidTrash(state, paid);
+  if (paid?.act === "host") {
+    hostPaidFor(state, paid);
+  }
+  if (effectResolutionBlocked(state) || state.done) return ok(state);
+  return completeAccessAndContinue(state);
 }
 
 /** The agenda moves to the Runner's score area and the steal's abilities fire. */

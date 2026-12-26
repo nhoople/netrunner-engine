@@ -11,6 +11,10 @@
  * ability that offered it. Every change to the candidates goes through
  * `dropCandidate` (`candidateZones.ts`).
  */
+import {
+  spendCredits,
+  canSpendCredits,
+} from "../keywordsAndCredits/spendCredits.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { CR } from "../../timing/labels.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
@@ -192,7 +196,7 @@ export function offerPreAccessChoice(
       state,
       { kind: "access_tax", cardId, sourceId: state.corp.identityId },
       [
-        ...(state.runner.credits >= tax
+        ...(canSpendCredits(state, "runner", tax, { for: "other" })
           ? [option(`access-tax-pay:${cardId}`, `Pay ${tax}¢`)]
           : []),
         option(`access-tax-decline:${cardId}`, "Decline to pay"),
@@ -316,14 +320,21 @@ export function resolvePreAccessChoice(
       }
       if (optionId !== id("access-tax-pay")) return null;
       const tax = card ? remoteRootAccessTax(state, card) : 0;
-      if (state.runner.credits < tax) {
+      if (
+        !spendCredits(
+          state,
+          "runner",
+          tax,
+          { for: "other" },
+          { causedBy: sourceId },
+        )
+      ) {
         return {
           then: "refused",
           error: "Cannot pay the additional cost to access.",
         };
       }
       delete run.preAccessChoice;
-      state.runner.credits -= tax;
       log(
         state,
         `Paid ${tax}¢ to access ${card ? runnerName(state, cardId) : cardId}.`,

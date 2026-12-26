@@ -5,6 +5,7 @@ import { log } from "../setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { noteFirstTagThisTurn } from "../triggers/miscConditionalHooks.js";
 import type { GameState } from "../types/game.js";
+import { canSpendCredits } from "./spendCredits.js";
 import { CR } from "../../timing/labels.js";
 import {
   allocateEffectIdentity,
@@ -101,7 +102,13 @@ export function hasPayableTagInterrupt(state: GameState): boolean {
         : { clicks: ab.clickCost, credits: ab.creditCost };
       if ((cost.powerCounters ?? 0) > (card.powerCounters ?? 0)) continue;
       if ((cost.clicks ?? 0) > state.runner.clicks) continue;
-      if ((cost.credits ?? 0) > state.runner.credits) continue;
+      if (
+        !canSpendCredits(state, "runner", cost.credits ?? 0, {
+          for: "use",
+          cardId: id,
+        })
+      )
+        continue;
       if (cost.trashSelf && !state.runner.installed.includes(id)) continue;
       return true;
     }

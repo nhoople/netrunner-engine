@@ -2,6 +2,10 @@
  * Primitive kinds for starting runs, encounters, bypass and jacking out. The
  * kind registry (`applyCoreKinds`) dispatches here.
  */
+import {
+  canPayForAbility,
+  payForAbility,
+} from "../keywordsAndCredits/paidOptions.js";
 import { canRez, rezOptionLabel } from "../../state/rez/rez.js";
 import { offerGpiJackOut } from "../../state/cardFlags/cardDeclarations.js";
 import { effectiveRunnerTags } from "../../state/keywordsAndCredits/tags.js";
@@ -36,7 +40,6 @@ import {
 import { autoResolveTrace } from "../../state/turnAndActions/trace.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import { objectNamedInRun } from "../../state/visibility/runCardNames.js";
-import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { addCompileInstalledToBottom } from "../install/runnerInstallFromOtherZonesKinds.js";
 import { removeCardFromGame } from "../../state/uninstallAndPosition/uninstall.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
@@ -752,14 +755,12 @@ export function applyRunKinds(
         log(state, `Counter Surveillance — no tags; cannot pay; no access.`);
         return { ok: true };
       }
-      if (state.runner.credits < tags) {
-        log(
-          state,
-          `Counter Surveillance — cannot pay ${tags}¢ (have ${state.runner.credits}); no access.`,
-        );
+      if (!canPayForAbility(ctx, "runner", tags)) {
+        log(state, `Counter Surveillance — cannot pay ${tags}¢; no access.`);
         return { ok: true };
       }
-      subtractRunnerCreditPool(state, tags);
+      const paid = payForAbility(ctx, "runner", tags);
+      if (!paid.ok) return paid;
       log(state, `Counter Surveillance — pay ${tags}¢ (tags).`);
       const options: { id: string; label: string; effect: Effect }[] = [];
       for (let n = 0; n <= tags; n++) {

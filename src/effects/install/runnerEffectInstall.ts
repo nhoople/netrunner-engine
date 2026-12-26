@@ -21,6 +21,7 @@
  * offered exactly when its install would go ahead. An install that cannot
  * go ahead installs nothing (CR 8.5.14, 1.16.4b).
  */
+import { creditsAvailable } from "../../state/keywordsAndCredits/spendCredits.js";
 import {
   installRunnerCard,
   runnerInstallCostToPay,
@@ -40,7 +41,6 @@ import {
   patchworkDiscountSource,
 } from "../../actions/play.js";
 import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
-import { creditsAvailableForInstall } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import type { InstallDestination } from "../../state/types/actions.js";
@@ -503,7 +503,7 @@ export function applyInstallRunnerCard(
     // as the credits that can pay, plus the discount.
     const maxX = Math.max(
       0,
-      creditsAvailableForInstall(state, "runner", card) +
+      creditsAvailable(state, "runner", { for: "install", cardId }) +
         (action.discount ?? 0) +
         (patchworkFor(state, cardId, spec)?.amount ?? 0),
     );

@@ -2,6 +2,7 @@
  * Damage primitives. Deal, prevent, and pay-for-damage cases extracted from
  * eval.ts. Run-unless-damage and card-specific loops stay in the switch.
  */
+import { canPayForAbility } from "../keywordsAndCredits/paidOptions.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import {
   dealDamage,
@@ -154,7 +155,7 @@ export function applyDamagePrimitive(
     }
     case "may_pay_credits_for_core_damage": {
       const options: Array<{ id: string; label: string; effect: Effect }> = [];
-      if (state.corp.credits >= action.amount) {
+      if (canPayForAbility(ctx, "corp", action.amount)) {
         options.push({
           id: "pay",
           label: `Pay ${action.amount}¢: do ${action.damage} core damage`,
@@ -164,8 +165,7 @@ export function applyDamagePrimitive(
               {
                 op: "do",
                 action: {
-                  kind: "lose_credits",
-                  side: "corp",
+                  kind: "corp_pay_credits",
                   amount: action.amount,
                 },
               },
@@ -201,7 +201,7 @@ export function applyDamagePrimitive(
     case "may_pay_credits_for_core_damage_per_advancement": {
       const damage = source.advancementCounters ?? 0;
       const options: Array<{ id: string; label: string; effect: Effect }> = [];
-      if (damage > 0 && state.corp.credits >= action.amount) {
+      if (damage > 0 && canPayForAbility(ctx, "corp", action.amount)) {
         options.push({
           id: "pay",
           label: `Pay ${action.amount}¢: do ${damage} core damage`,
@@ -211,8 +211,7 @@ export function applyDamagePrimitive(
               {
                 op: "do",
                 action: {
-                  kind: "lose_credits",
-                  side: "corp",
+                  kind: "corp_pay_credits",
                   amount: action.amount,
                 },
               },
@@ -250,7 +249,7 @@ export function applyDamagePrimitive(
       const per = Math.max(1, action.per);
       const damage = per * (source.advancementCounters ?? 0);
       const options: Array<{ id: string; label: string; effect: Effect }> = [];
-      if (damage > 0 && state.corp.credits >= action.amount) {
+      if (damage > 0 && canPayForAbility(ctx, "corp", action.amount)) {
         options.push({
           id: "pay",
           label: `Pay ${action.amount}¢: do ${damage} net damage`,
@@ -260,8 +259,7 @@ export function applyDamagePrimitive(
               {
                 op: "do",
                 action: {
-                  kind: "lose_credits",
-                  side: "corp",
+                  kind: "corp_pay_credits",
                   amount: action.amount,
                 },
               },
@@ -324,7 +322,7 @@ export function applyDamagePrimitive(
       const server = serverHostingCard(state, sourceId);
       const iceCount = server?.ice.length ?? 0;
       const options: Array<{ id: string; label: string; effect: Effect }> = [];
-      if (iceCount > 0 && state.corp.credits >= action.amount) {
+      if (iceCount > 0 && canPayForAbility(ctx, "corp", action.amount)) {
         options.push({
           id: "pay",
           label: `Pay ${action.amount}¢: do ${iceCount} core damage`,
@@ -334,8 +332,7 @@ export function applyDamagePrimitive(
               {
                 op: "do",
                 action: {
-                  kind: "lose_credits",
-                  side: "corp",
+                  kind: "corp_pay_credits",
                   amount: action.amount,
                 },
               },

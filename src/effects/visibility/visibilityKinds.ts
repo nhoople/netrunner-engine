@@ -3,6 +3,11 @@
  * cards faceup or facedown. The kind registry (`applyCoreKinds`) dispatches
  * here.
  */
+import {
+  canPayForAbility,
+  payForAbility,
+} from "../keywordsAndCredits/paidOptions.js";
+import { creditsInPool } from "../../state/keywordsAndCredits/spendCredits.js";
 import { listCardInRun } from "../../state/visibility/runCardNames.js";
 import { runnerEffectCanInstall } from "../install/runnerEffectInstall.js";
 import { hasTrashCost } from "../../state/access/access.js";
@@ -29,7 +34,6 @@ import { type Effect } from "../ir/effect.js";
 import { type Primitive } from "../ir/primitive.js";
 import { fx } from "../ir/fx.js";
 import { chooseCards } from "../triggers/chooseCards.js";
-import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import {
   beginExpose,
@@ -1326,7 +1330,7 @@ export function applyVisibilityKinds(
 
     case "may_look_nihongai_top5_swap_hq": {
       const grip = state.runner.hand.length;
-      const credits = state.runner.credits;
+      const credits = creditsInPool(state, "runner");
       if (grip >= 2 && credits >= 6) {
         log(state, `Nihongai Grid — Runner has ≥2 grip and ≥6¢; no effect.`);
         return { ok: true };
@@ -1429,11 +1433,15 @@ export function applyVisibilityKinds(
         sourceId,
         chooser: "runner",
         options: [
-          {
-            id: "bug-pay",
-            label: `Pay 2¢ to reveal ${title}`,
-            effect: fx.do({ kind: "reveal_top_paid" }),
-          },
+          ...(canPayForAbility(ctx, "runner", 2)
+            ? [
+                {
+                  id: "bug-pay",
+                  label: `Pay 2¢ to reveal ${title}`,
+                  effect: fx.do({ kind: "reveal_top_paid" }),
+                },
+              ]
+            : []),
           {
             id: "bug-skip",
             label: "Decline",
@@ -1444,8 +1452,8 @@ export function applyVisibilityKinds(
       return { ok: true };
     }
     case "reveal_top_paid": {
-      if (state.runner.credits < 2) return { ok: true };
-      subtractRunnerCreditPool(state, 2);
+      const paid = payForAbility(ctx, "runner", 2);
+      if (!paid.ok) return paid;
       const id = state.turn.pendingCorpDrawnCardId;
       if (id && state.cards[id]) {
         revealCards(state, [id], sourceId);

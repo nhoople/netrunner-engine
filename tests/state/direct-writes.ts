@@ -24,12 +24,40 @@ export const ROOT = process.cwd();
 
 /** Owning state type → properties whose writes are procedure-owned. */
 const TRACKED: Record<string, readonly string[]> = {
-  CardInstance: ["zone", "hostId", "hostedCardIds", "rezzed"],
+  CardInstance: [
+    "zone",
+    "hostId",
+    "hostedCardIds",
+    "rezzed",
+    "hostedCredits",
+    "recurringCredits",
+  ],
   Server: ["ice", "root"],
-  PlayerState: ["installed", "hand", "deck", "discardPile", "scoreArea"],
-  GameState: ["removedFromGame", "winner", "winReason"],
-  RunState: ["position", "attackedServerId"],
+  PlayerState: [
+    "installed",
+    "hand",
+    "deck",
+    "discardPile",
+    "scoreArea",
+    "credits",
+  ],
+  GameState: ["removedFromGame", "winner", "winReason", "badPublicityFund"],
+  RunState: ["position", "attackedServerId", "eventCredits"],
 };
+
+/**
+ * Where a player's credits are: the pool, the bad publicity fund, a run
+ * event, and the cards that hold credits. A write that only adds to one
+ * (`+=`, `++`, `x.p = (x.p ?? 0) + n`) is a gain or a placement and is not
+ * counted; every other write may take credits away.
+ */
+export const CREDIT_PROPERTIES: readonly string[] = [
+  "credits",
+  "badPublicityFund",
+  "eventCredits",
+  "hostedCredits",
+  "recurringCredits",
+];
 
 /** Every tracked property, once. */
 export const TRACKED_PROPERTIES: readonly string[] = [
@@ -136,6 +164,30 @@ function trackedProperty(
   return null;
 }
 
+/** `node` only adds to its target: `+=`, `++`, or `x.p = (x.p ?? 0) + n`. */
+function onlyAdds(node: ts.Node): boolean {
+  if (ts.isPrefixUnaryExpression(node) || ts.isPostfixUnaryExpression(node)) {
+    return node.operator === ts.SyntaxKind.PlusPlusToken;
+  }
+  if (!ts.isBinaryExpression(node)) return false;
+  if (node.operatorToken.kind === ts.SyntaxKind.PlusEqualsToken) return true;
+  const sum = strip(node.right);
+  if (
+    node.operatorToken.kind !== ts.SyntaxKind.EqualsToken ||
+    !ts.isBinaryExpression(sum) ||
+    sum.operatorToken.kind !== ts.SyntaxKind.PlusToken
+  ) {
+    return false;
+  }
+  const was = strip(sum.left);
+  const same =
+    ts.isBinaryExpression(was) &&
+    was.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken
+      ? strip(was.left)
+      : was;
+  return same.getText() === strip(node.left).getText();
+}
+
 const ASSIGNMENT_OPERATORS = new Set<ts.SyntaxKind>([
   ts.SyntaxKind.EqualsToken,
   ts.SyntaxKind.PlusEqualsToken,
@@ -197,6 +249,7 @@ export function scanDirectWrites(samplePath?: string): DirectWrite[] {
     if (!sf) throw new Error(`not in program: ${path}`);
     const file = relative(ROOT, path).split("\\").join("/");
     const record = (node: ts.Node, property: string, kind: WriteKind): void => {
+      if (CREDIT_PROPERTIES.includes(property) && onlyAdds(node)) return;
       const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
       out.push({
         file,

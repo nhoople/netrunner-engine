@@ -459,25 +459,6 @@
   },
   {
     "batch": "rulings-sample-1",
-    "case": "funhouse#1",
-    "observations": [
-      {
-        "key": "::runner.tags",
-        "expected": 0,
-        "engine": 1
-      },
-      {
-        "key": "::run.outcome",
-        "expected": "unsuccessful",
-        "engine": "in-progress"
-      }
-    ],
-    "verdict": "reader-wrong",
-    "rule": "1.16.1a",
-    "note": "The reader had the Runner prevent the tag with Decoy and Funhouse then end the run. Paying a cost cannot be changed by an optional interrupt (CR 1.16.1a), so Decoy cannot be used on a tag taken as a nested cost: the tag is taken and the run goes on. The expectation was corrected; the ruling’s answer (the Runner cannot keep the run by preventing the tag) agrees with it"
-  },
-  {
-    "batch": "rulings-sample-1",
     "case": "longevity-serum#1",
     "observations": [
       {
@@ -564,6 +545,25 @@
     "rule": "1.18.2",
     "area": "area 12",
     "note": "The position places Seamless Launch's counters on a PAD Campaign, which the engine does not offer as a target (see seamless-launch#1). The credits agree; the counters are not placed"
+  },
+  {
+    "batch": "rulings-sample-1",
+    "case": "funhouse#1",
+    "observations": [
+      {
+        "key": "::runner.tags",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "::run.outcome",
+        "expected": "unsuccessful",
+        "engine": "in-progress"
+      }
+    ],
+    "verdict": "reader-wrong",
+    "rule": "1.16.1a",
+    "note": "The reader had the Runner prevent the tag with Decoy and Funhouse then end the run. Paying a cost cannot be changed by an optional interrupt (CR 1.16.1a), so Decoy cannot be used on a tag taken as a nested cost: the tag is taken and the run goes on. The expectation was corrected; the ruling’s answer (the Runner cannot keep the run by preventing the tag) agrees with it"
   },
   {
     "batch": "jnet-runs",
@@ -1037,21 +1037,6 @@
   },
   {
     "batch": "rulings-sample-5",
-    "case": "the-twinning#3",
-    "observations": [
-      {
-        "key": "::counters(The Twinning,power)",
-        "expected": 0,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.5a",
-    "note": "Ele \"Smoke\" Scovak's credit pays, but raising a breaker's strength still goes through the old payment (src/effects/counters/counterKinds.ts), which counts a credit from the identity as one from an installed card. Slice 15b moves that payment next.",
-    "area": "area 15"
-  },
-  {
-    "batch": "rulings-sample-5",
     "case": "the-twinning#4",
     "observations": [
       {
@@ -1139,56 +1124,6 @@
     "rule": "9.2.8d",
     "note": "The same position and driver as cookbook#1-b: the Runner orders their own simultaneous abilities, but the engine does not let Cookbook resolve first, so Tranquilizer never sees 3 counters and Ice Wall stays rezzed.",
     "area": "area 11"
-  },
-  {
-    "batch": "jnet-rules",
-    "case": "run-bad-publicity-credits",
-    "observations": [
-      {
-        "key": "remote::runner.credits",
-        "expected": 5,
-        "engine": 4
-      },
-      {
-        "key": "hq::runner.credits",
-        "expected": 5,
-        "engine": 3
-      },
-      {
-        "key": "rd::runner.credits",
-        "expected": 5,
-        "engine": 2
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.6.2",
-    "note": "The Runner can spend bad publicity credits during a run, and chooses which credits pay (1.10.3c). trash_accessed pays with spendRunnerCreditsFor (src/state/keywordsAndCredits/runnerCredits.ts), which never reads the bad publicity fund: the pool pays and the fund goes back unspent. Already a skipped test in tests/jnet/jnet-interactions-rules.test.ts.",
-    "area": "area 15"
-  },
-  {
-    "batch": "jnet-multi-card",
-    "case": "mantle-cupellation-interaction-zero-credits",
-    "observations": [
-      {
-        "key": "host::legal(host)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "host::zone(Hedge Fund)",
-        "expected": "hosted:Cupellation",
-        "engine": "hq"
-      },
-      {
-        "key": "host::counters(Mantle,credit)",
-        "expected": 0,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.4d",
-    "note": "Paying a program's paid ability is using that program (9.1.6a), so Mantle's credit can pay Cupellation's 1 credit. The offer (src/legality/candidatePending.ts) and the payment (src/actions/accessActions.ts) read only the credit pool, so with an empty pool the ability is not offered. Already filed by P1-l.",
-    "area": "area 15"
   },
   {
     "batch": "jnet-multi-card",
@@ -1800,31 +1735,6 @@
   },
   {
     "batch": "rulings-3c",
-    "case": "shackleton-grid-paricia",
-    "observations": [
-      {
-        "key": "trash::triggered(Shackleton Grid)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "trash::zone(PAD Campaign)",
-        "expected": "root:remote",
-        "engine": "archives"
-      },
-      {
-        "key": "damage::runner.grip",
-        "expected": 1,
-        "engine": 5
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.4",
-    "area": "area 15",
-    "note": "Credits on a card are not in the credit pool (CR 1.10.4), so Paricia's 2 credits meet Shackleton Grid's condition, and its damage comes after the cost is paid and before the trash (CR 1.16.3, 9.6.5a). The engine does not note these credits as spent from outside the pool, and offers Shackleton Grid only in an encounter. Also skipped in tests/rulings/rulings-3c-upgrade-1.test.ts."
-  },
-  {
-    "batch": "rulings-3c",
     "case": "n-pot-hippo",
     "observations": [
       {
@@ -1945,151 +1855,6 @@
   },
   {
     "batch": "area-15",
-    "case": "1.10.4c-napd-ghost-runner",
-    "observations": [
-      {
-        "key": "steal::legal(steal)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "steal::runner.credits",
-        "expected": 0,
-        "engine": 1
-      },
-      {
-        "key": "steal::counters(Ghost Runner,credit)",
-        "expected": 0,
-        "engine": 3
-      },
-      {
-        "key": "steal::zone(Ghost Runner)",
-        "expected": "heap",
-        "engine": "rig"
-      },
-      {
-        "key": "steal::zone(NAPD Contract)",
-        "expected": "runner-score",
-        "engine": "root:remote"
-      },
-      {
-        "key": "steal::runner.score",
-        "expected": 2,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.4c",
-    "area": "area 15",
-    "note": "Ghost Runner's credits can pay a steal cost, so 1 from the pool and 3 from Ghost Runner cover it. The engine does not offer the steal"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.4c-napd-overclock",
-    "observations": [
-      {
-        "key": "steal::legal(steal)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "steal::runner.score",
-        "expected": 2,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.4c",
-    "area": "area 15",
-    "note": "Overclock's credits can be spent on anything during its run, the steal cost included. The engine does not offer the steal"
-  },
-  {
-    "batch": "area-15",
-    "case": "10.6.2-bellona-fund",
-    "observations": [
-      {
-        "key": "steal::legal(steal)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "steal::runner.credits",
-        "expected": 0,
-        "engine": 3
-      },
-      {
-        "key": "steal::runner.badPublicityFund",
-        "expected": 0,
-        "engine": 2
-      },
-      {
-        "key": "steal::runner.score",
-        "expected": 3,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.6.2",
-    "area": "area 15",
-    "note": "The bad publicity fund can pay an additional cost to steal: 3 from the pool and 2 from the fund. The engine does not offer the steal"
-  },
-  {
-    "batch": "area-15",
-    "case": "10.6.2-trash-cost-fund",
-    "observations": [
-      {
-        "key": "trash::legal(trash)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "trash::runner.credits",
-        "expected": 0,
-        "engine": 2
-      },
-      {
-        "key": "trash::zone(PAD Campaign)",
-        "expected": "archives",
-        "engine": "root:remote"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.6.2",
-    "area": "area 15",
-    "note": "The bad publicity fund can pay a trash cost: 2 from the pool and 2 from the fund. The engine does not offer the trash"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.16.2c-vamp-x-ghost-runner#a",
-    "observations": [
-      {
-        "key": "x-3::legal(x-3)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.16.2c",
-    "area": "area 15",
-    "note": "X can be as large as the Runner can pay, and Ghost Runner's credits can be spent as the run is still on. The engine counts only the pool"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.16.2c-vamp-x-ghost-runner#b",
-    "observations": [
-      {
-        "key": "x-5::legal(x-5)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.16.2c",
-    "area": "area 15",
-    "note": "X can be as large as the Runner can pay, and Ghost Runner's credits can be spent as the run is still on. The engine counts only the pool"
-  },
-  {
-    "batch": "area-15",
     "case": "10.14.4-caprice-bid-shown",
     "observations": [
       {
@@ -2107,26 +1872,6 @@
     "rule": "10.14.4",
     "area": "area 15",
     "note": "Both players learn the bids of a psi game once they are revealed. The engine's view tells neither seat the other's bid"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.3b-stimhack-whitespace",
-    "observations": [
-      {
-        "key": "sub-1::runner.credits+counters(Stimhack,credit)",
-        "expected": 7,
-        "engine": 9
-      },
-      {
-        "key": "sub-2::run.active",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.3b",
-    "area": "area 15",
-    "note": "Stimhack's credits are the Runner's to lose, so Whitespace takes 3 of 10 and the run goes on with 7. The engine counts only the pool, takes 1 and ends the run"
   },
   {
     "batch": "area-15",
@@ -2162,286 +1907,6 @@
     "rule": "1.10.5b",
     "area": "area 15",
     "note": "A current's recurring credit is placed when it becomes active and refilled as the Runner's turn begins. The engine never places one on Net Celebrity"
-  },
-  {
-    "batch": "area-15",
-    "case": "10.6.2-popup-window-fund",
-    "observations": [
-      {
-        "key": "pay::legal(pay)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "pay::run.active",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.6.2",
-    "area": "area 15",
-    "note": "The bad publicity fund can pay Pop-up Window's 1 credit. The engine does not offer it and ends the run"
-  },
-  {
-    "batch": "area-15",
-    "case": "10.6.2-tollbooth-fund",
-    "observations": [
-      {
-        "key": "pay::legal(pay)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "pay::run.active",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.6.2",
-    "area": "area 15",
-    "note": "The Runner must pay Tollbooth's 3 if able, and the bad publicity fund makes them able. The engine ends the run"
-  },
-  {
-    "batch": "area-15",
-    "case": "10.6.2-manegarm-fund",
-    "observations": [
-      {
-        "key": "pay-credits::legal(pay-credits)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "pay-credits::runner.credits",
-        "expected": 0,
-        "engine": 3
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.6.2",
-    "area": "area 15",
-    "note": "The bad publicity fund can pay Manegarm Skunkworks's 5 credits. The engine offers only the end of the run"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.2.2-rsvp-access#a",
-    "observations": [
-      {
-        "key": "trash::legal(trash)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "trash::runner.credits",
-        "expected": 10,
-        "engine": 6
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.2.2",
-    "area": "area 15",
-    "note": "RSVP says the Runner cannot spend credits, so the trash cost cannot be paid. The engine lets the Runner pay it"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.2.2-rsvp-access#b",
-    "observations": [
-      {
-        "key": "steal::legal(steal)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "steal::runner.score",
-        "expected": 0,
-        "engine": 2
-      },
-      {
-        "key": "steal::runner.credits",
-        "expected": 10,
-        "engine": 6
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.2.2",
-    "area": "area 15",
-    "note": "RSVP says the Runner cannot spend credits, so the additional cost to steal cannot be paid. The engine takes the credits and allows the steal"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.3b-rsvp-whitespace",
-    "observations": [
-      {
-        "key": "sub-1::runner.credits",
-        "expected": 2,
-        "engine": 5
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.3b",
-    "area": "area 15",
-    "note": "RSVP stops the Runner from spending credits, not from losing them, so Whitespace takes 3. The engine takes none"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.4c-aircheck#a",
-    "observations": [
-      {
-        "key": "pay::counters(Aircheck,credit)",
-        "expected": 3,
-        "engine": 4
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.4c",
-    "area": "area 15",
-    "note": "Under Aircheck only its own credits can be spent, so the payment comes from Aircheck. The engine takes nothing from it"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.4c-aircheck#b",
-    "observations": [
-      {
-        "key": "trash::legal(trash)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "trash::runner.credits",
-        "expected": 5,
-        "engine": 4
-      },
-      {
-        "key": "trash::counters(Aircheck,credit)",
-        "expected": 3,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.4c",
-    "area": "area 15",
-    "note": "Under Aircheck only its own 3 credits can be spent, so a cost of 4 cannot be paid. The engine takes the fourth from the pool"
-  },
-  {
-    "batch": "area-15",
-    "case": "10.14.3-caprice-fund",
-    "observations": [
-      {
-        "key": "bid-1::legal(bid-1)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "bid-2::legal(bid-2)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.14.3",
-    "area": "area 15",
-    "note": "A psi bid is a credit payment, so the Runner may bid the 2 in the bad publicity fund. The engine offers only 0"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.16.10b-gamenet-bellona",
-    "observations": [
-      {
-        "key": "steal::gained(corp,GameNET: Where Dreams are Real)",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.16.10b",
-    "area": "area 15",
-    "note": "The additional cost to steal is credits the Runner spends, so GameNET gives the Corp 1. The engine gives none"
-  },
-  {
-    "batch": "area-15",
-    "case": "10.14.4b-gamenet-psi",
-    "observations": [
-      {
-        "key": "psi::gained(corp,GameNET: Where Dreams are Real)",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.14.4b",
-    "area": "area 15",
-    "note": "A psi bid is spent, so GameNET gives the Corp 1. The engine gives none"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.4b-cloak-mu-safecracker",
-    "observations": [
-      {
-        "key": "pay::legal(pay)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "pay::counters(Cloak,credit)",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.4b",
-    "area": "area 15",
-    "note": "Cloak's credit pays only for icebreakers, and Mu Safecracker is hardware. The engine lets Cloak pay for it"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.3b-ixodidae#a",
-    "observations": [
-      {
-        "key": "corp-pays::runner.credits",
-        "expected": 4,
-        "engine": 5
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.3b",
-    "area": "area 15",
-    "note": "Paying for Snare! is spending credits, not losing them, so Ixodidae gives nothing. The engine gives the Runner 1"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.3b-ixodidae#b",
-    "observations": [
-      {
-        "key": "vamp::runner.credits",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.3b",
-    "area": "area 15",
-    "note": "Vamp makes the Corp lose 3 credits at once, so Ixodidae gives 1. The engine gives none"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.16.2c-paperclip-x",
-    "observations": [
-      {
-        "key": "x-0::legal(x-0)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "x-5::legal(x-5)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.16.2c",
-    "area": "area 15",
-    "note": "X may be 0, and up to what the Runner can pay with the bad publicity fund counted. The engine offers 1 up to the pool only"
   },
   {
     "batch": "area-15",
@@ -3946,6 +3411,21 @@
     "rule": "1.10.5a",
     "area": "area 15",
     "note": "The engine places no recurring credit on the Runner's identity"
+  },
+  {
+    "batch": "area-15",
+    "case": "1.16.3-cupellation-heartbeat",
+    "observations": [
+      {
+        "key": "run-ends::runner.grip",
+        "expected": 2,
+        "engine": 1
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.9.6b",
+    "area": "area 15",
+    "note": "The choice of card to trash for Heartbeat's cost waits until all the damage is suffered, so it prevents none of it"
   },
   {
     "batch": "area-15",

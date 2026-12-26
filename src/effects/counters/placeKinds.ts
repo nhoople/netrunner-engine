@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is place.
  * The effect switch in eval.ts dispatches here.
  */
+import { canPayForAbility } from "../keywordsAndCredits/paidOptions.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 import {
   isInstalled,
@@ -679,7 +680,7 @@ export function applyPlaceKinds(
       if (!placeR.ok) return placeR;
       const credits = Math.max(0, action.credits);
       const title = state.cards[action.cardId]?.title ?? action.cardId;
-      if (credits > 0 && state.runner.credits >= credits) {
+      if (credits > 0 && canPayForAbility(ctx, "runner", credits)) {
         openPendingChoose(state, {
           sourceId,
           chooser: "runner",
@@ -690,8 +691,7 @@ export function applyPlaceKinds(
               effect: {
                 op: "do",
                 action: {
-                  kind: "lose_credits",
-                  side: "runner",
+                  kind: "runner_pay_credits",
                   amount: credits,
                 },
               },

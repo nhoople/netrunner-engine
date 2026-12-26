@@ -2,6 +2,10 @@
  * Primitive kinds for clicks, playing operations and events, traces, psi games
  * and turn steps. The kind registry (`applyCoreKinds`) dispatches here.
  */
+import {
+  canSpendCredits,
+  spendCredits,
+} from "../../state/keywordsAndCredits/spendCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { type Effect } from "../ir/effect.js";
 import { fx } from "../ir/fx.js";
@@ -37,7 +41,6 @@ import { playEffectFromCard } from "../abilityRecord.js";
 import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
 import { placeCurrentAfterPlay } from "../../state/continuous/currents.js";
 import { markAbilityUsed } from "../../state/turnAndActions/turn.js";
-import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { random } from "../../state/rng.js";
 import type { GameState } from "../../state/types/game.js";
 import { noteRunnerClickSpend } from "../../state/turnAndActions/clickHooks.js";
@@ -260,7 +263,10 @@ export function applyTurnAndActionKinds(
         const card = state.cards[id]!;
         return (
           card.type === "operation" &&
-          state.corp.credits >= (card.playCost ?? 0)
+          canSpendCredits(state, "corp", card.playCost ?? 0, {
+            for: "play",
+            cardId: id,
+          })
         );
       });
       // The choice opens while any looked-at card is left, with only "play no
@@ -579,11 +585,11 @@ export function applyTurnAndActionKinds(
       const card = state.cards[action.cardId];
       if (!card) return { ok: true };
       const cost = card.playCost ?? 0;
-      if (state.corp.credits < cost) {
+      const use = { for: "play" as const, cardId: action.cardId };
+      if (!spendCredits(state, "corp", cost, use)) {
         log(state, `Cannot afford ${card.title} (${cost}¢).`);
         return { ok: true };
       }
-      state.corp.credits -= cost;
       removeCardFromCurrentZone(state, action.cardId);
       placeCurrentAfterPlay(state, action.cardId, "corp");
       log(state, `Play current ${card.title} for ${cost}¢.`);
@@ -934,7 +940,7 @@ export function applyTurnAndActionKinds(
         return { ok: true };
       }
       const cost = card.playCost ?? 0;
-      if (state.runner.credits < cost) {
+      if (!canSpendCredits(state, "runner", cost, { for: "play", cardId })) {
         // The stack was searched, so it is still shuffled (CR 8.7.3).
         shuffleRunnerStack(state);
         // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
@@ -943,7 +949,7 @@ export function applyTurnAndActionKinds(
         noteSearchConditionalAbilities(state);
         return { ok: true };
       }
-      subtractRunnerCreditPool(state, cost);
+      spendCredits(state, "runner", cost, { for: "play", cardId });
       state.runner.deck.splice(idx, 1);
       shuffleRunnerStack(state);
       // A search trigger becomes pending after the shuffle, before the

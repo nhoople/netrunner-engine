@@ -2,6 +2,12 @@
  * Primitive kinds for breaking subroutines. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
+import {
+  canPayForAbility,
+  payForAbility,
+} from "../keywordsAndCredits/paidOptions.js";
+import { creditsAvailable } from "../../state/keywordsAndCredits/spendCredits.js";
 import { listCardInRun } from "../../state/visibility/runCardNames.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
@@ -27,7 +33,6 @@ import {
 } from "../eval.js";
 import { fireAfterBreakSubroutineHooks } from "./breakAndPlayHooks.js";
 import { iceStrength } from "../continuous/iceStrength.js";
-import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
 import { installedRunnerIds } from "../visibility/visibilityKinds.js";
@@ -314,8 +319,9 @@ export function applyBreakKinds(
           action.payCreditsPerBrokenSub > 0
         ) {
           const need = action.payCreditsPerBrokenSub;
-          if (state.runner.credits < need) break;
-          subtractRunnerCreditPool(state, need);
+          if (!canPayForAbility(ctx, "runner", need)) break;
+          const paid = payForAbility(ctx, "runner", need);
+          if (!paid.ok) return paid;
           log(
             state,
             `${source.title} pays ${need}¢ to break a subroutine → ${state.runner.credits}¢.`,
@@ -411,7 +417,14 @@ export function applyBreakKinds(
         return { ok: true };
       }
       const hostedId = faceupHosted[0]!;
-      const maxX = Math.min(unbroken, state.runner.credits);
+      const maxX = Math.min(
+        unbroken,
+        creditsAvailable(
+          state,
+          "runner",
+          creditUseOf(state, "runner", sourceId),
+        ),
+      );
       if (maxX < 1) {
         log(state, `${source.title} — insufficient credits to break.`);
         return { ok: true };
@@ -467,11 +480,8 @@ export function applyBreakKinds(
         log(state, `Matryoshka break resolve — invalid hosted copy.`);
         return { ok: true };
       }
-      if (state.runner.credits < action.amount) {
-        log(state, `Matryoshka break resolve — insufficient credits.`);
-        return { ok: true };
-      }
-      subtractRunnerCreditPool(state, action.amount);
+      const paid = payForAbility(ctx, "runner", action.amount);
+      if (!paid.ok) return paid;
       hosted.faceup = false;
       log(
         state,
@@ -904,14 +914,14 @@ export function applyBreakKinds(
       return offerSparedSubroutineChoice(state, sourceId, action.leave ?? 1);
     }
     case "spend_x_pump_and_break": {
-      const credits = state.runner.credits;
-      if (credits <= 0) {
-        log(state, `Paperclip — no credits to spend.`);
-        return { ok: true };
-      }
-      const maxX = Math.min(credits, 20);
+      // X is any number the Runner can pay, 0 included (CR 1.16.2c).
+      const maxX = creditsAvailable(
+        state,
+        "runner",
+        creditUseOf(state, "runner", sourceId),
+      );
       const options: { id: string; label: string; effect: Effect }[] = [];
-      for (let x = 1; x <= maxX; x++) {
+      for (let x = 0; x <= maxX; x++) {
         options.push({
           id: `paperclip-x:${x}`,
           label: `Spend ${x}¢: +${x} strength, break up to ${x}`,
@@ -932,11 +942,8 @@ export function applyBreakKinds(
 
     case "spend_x_pump_and_break_resolve": {
       const x = action.amount ?? 1;
-      if (state.runner.credits < x) {
-        log(state, `Paperclip — cannot afford ${x}¢.`);
-        return { ok: true };
-      }
-      subtractRunnerCreditPool(state, x);
+      const paid = payForAbility(ctx, "runner", x);
+      if (!paid.ok) return paid;
       if (!state.run) return { ok: true };
       addBreakerStrengthBoostThisEncounter(state, {
         createdBy: sourceId,

@@ -19,7 +19,14 @@
  * trigger on any means once the trash has resolved in full (CR 9.3.2b,
  * Carnivore's ruling 1).
  */
-import type { GameState } from "../types/game.js";
+import { creditUseOf } from "../keywordsAndCredits/creditSources.js";
+import {
+  canSpendCredits,
+  spendCredits,
+} from "../keywordsAndCredits/spendCredits.js";
+import type { GameState, PaidAccessTrash } from "../types/game.js";
+import { accessedCardMoved } from "./movedDuringAccess.js";
+import { payDuringAccess, takePaidAccess } from "./paidAccess.js";
 import type { Action } from "../types/actions.js";
 import type { RuleCite } from "../types/restrictions.js";
 import { CR } from "../../timing/labels.js";
@@ -33,10 +40,6 @@ import {
   virusCountersAvailable,
 } from "../cardFlags/cardDeclarations.js";
 import { canPayCost, payCost } from "../keywordsAndCredits/costs.js";
-import {
-  runnerCreditsFor,
-  spendRunnerCreditsFor,
-} from "../keywordsAndCredits/runnerCredits.js";
 import { runnerTrashCostForCard } from "../../cards/stubs.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
 import { noteAccessTrash } from "../hostingAndTrash/trashHooks.js";
@@ -122,39 +125,6 @@ export function stealOrTrashBlocked(
 }
 
 /**
- * The zone the card was in when this access began, from the note
- * `accessCard` writes (the last one, since a card can be accessed twice).
- * A note that follows the card into play (`noteAccessedCardFollowed`) is
- * not where an access began, so a card installed while it is accessed has
- * still moved (CR 7.1.7).
- */
-function accessedFromZone(
-  state: GameState,
-  cardId: string,
-): string | undefined {
-  const notes = state.run?.accessedCardZones ?? [];
-  for (let i = notes.length - 1; i >= 0; i--) {
-    const note = notes[i]!;
-    if (note.cardId === cardId && !note.followed) return note.zone;
-  }
-  return undefined;
-}
-
-/**
- * The card being accessed has moved to another location since its access
- * began, so the access has ended (CR 7.1.7): NBN: Reality Plus draws the
- * Snare! the Runner is accessing.
- */
-export function accessedCardMoved(state: GameState): boolean {
-  const id = state.run?.accessingCardId;
-  if (!id) return false;
-  const card = state.cards[id];
-  if (!card) return true;
-  const from = accessedFromZone(state, id);
-  return from !== undefined && from !== card.zone;
-}
-
-/**
  * Why no means can trash this accessed card, whatever it costs, or null.
  * The refusals every means shares (CR 7.1.5b, 7.1.7, 1.2.2).
  */
@@ -216,17 +186,13 @@ function basicTrashRefusal(state: GameState, cardId: string): Refusal | null {
   return null;
 }
 
-function trashCostPurpose(state: GameState, cardId: string) {
-  return state.cards[cardId]?.type === "asset"
-    ? ("trash_asset" as const)
-    : ("trash" as const);
-}
-
 /** The Runner can pay this card's trash cost from credits they may spend on it. */
 function canPayTrashCost(state: GameState, cardId: string): boolean {
-  return (
-    runnerCreditsFor(state, trashCostPurpose(state, cardId)) >=
-    runnerTrashCostForCard(state, cardId)
+  return canSpendCredits(
+    state,
+    "runner",
+    runnerTrashCostForCard(state, cardId),
+    { for: "trash", cardId },
   );
 }
 
@@ -631,7 +597,8 @@ export function findCupellationHost(state: GameState): string | null {
     const max = card.maxHostedCards ?? Infinity;
     const have = card.hostedCardIds?.length ?? 0;
     if (have >= max) continue;
-    if (state.runner.credits < spec.creditCost) continue;
+    const use = creditUseOf(state, "runner", id);
+    if (!canSpendCredits(state, "runner", spec.creditCost, use)) continue;
     return id;
   }
   return null;
@@ -756,7 +723,6 @@ export function trashAccessedCard(
     mustTrashRefusal(state, cardId, means);
   if (refusal)
     return { ok: false, error: refusal.reason, cites: refusal.cites };
-  const run = state.run!;
   const card = state.cards[cardId]!;
   let cost = 0;
   let what = "";
@@ -779,25 +745,18 @@ export function trashAccessedCard(
           state.pendingTrashAccessedCardId = null;
         }
       }
-      cost = runnerTrashCostForCard(state, cardId);
-      const purpose = trashCostPurpose(state, cardId);
-      if (runnerCreditsFor(state, purpose) < cost) {
+      if (!canPayTrashCost(state, cardId)) {
         return {
           ok: false,
           error: "Insufficient credits to trash.",
           cites: [CR.trashing],
         };
       }
-      spendRunnerCreditsFor(state, cost, purpose);
-      what = `Runner trashes accessed ${card.title} for ${cost}¢ (CR ${CR.basicTrashAbility.number}).`;
-      break;
+      return payTrashCost(state, cardId, means);
     }
     case "remove_paying_trash_cost": {
-      cost = runnerTrashCostForCard(state, cardId);
-      spendRunnerCreditsFor(state, cost, trashCostPurpose(state, cardId));
       state.turn.siSalsetteSlumsUsedThisTurn = true;
-      what = `Salsette Slums — pay ${cost}¢: remove ${card.title} from the game.`;
-      break;
+      return payTrashCost(state, cardId, means);
     }
     case "trash_grip_cards": {
       const source = state.cards[means.sourceId]!;
@@ -844,16 +803,18 @@ export function trashAccessedCard(
       const lamp = state.cards[means.sourceId]!;
       const printed = printedRezOrPlayCost(card)!;
       lamp.powerCounters = (lamp.powerCounters ?? 0) - 1;
-      payCost(
+      return payThenTrash(
         state,
-        "runner",
-        { credits: printed, creditsFromStealthOnly: true },
-        "lampades-access-trash",
-        lamp,
+        { act: "trash", cardId, means, cost: card.trashCost ?? 0 },
+        () =>
+          payCost(
+            state,
+            "runner",
+            { credits: printed, creditsFromStealthOnly: true },
+            "lampades-access-trash",
+            lamp,
+          ),
       );
-      cost = card.trashCost ?? 0;
-      what = `${lamp.title} — spend power + ${printed}¢ from stealth to trash accessed ${card.title}.`;
-      break;
     }
     case "trash_source_then_draw": {
       const gourmand = state.cards[means.sourceId]!;
@@ -875,6 +836,70 @@ export function trashAccessedCard(
       break;
     }
   }
+  carryOutTrash(state, cardId, means, cost, what);
+  return { ok: true, paused: false };
+}
+
+/** Pay the accessed card's trash cost, then trash it or remove it from the game. */
+function payTrashCost(
+  state: GameState,
+  cardId: string,
+  means: PaidAccessTrash["means"],
+): AccessTrashResult {
+  const cost = runnerTrashCostForCard(state, cardId);
+  return payThenTrash(state, { act: "trash", cardId, means, cost }, () =>
+    spendCredits(state, "runner", cost, { for: "trash", cardId }),
+  );
+}
+
+/**
+ * Pay to trash the accessed card, then trash it (or, for Salsette Slums,
+ * remove it from the game). The abilities that met their condition as the
+ * cost was paid resolve before the trash (CR 1.16.3, 10.3.4; Shackleton
+ * Grid's ruling 2). When one asks a player something, the trash waits.
+ */
+function payThenTrash(
+  state: GameState,
+  paid: PaidAccessTrash,
+  pay: () => void,
+): AccessTrashResult {
+  if (payDuringAccess(state, "trash_accessed", paid, pay)) {
+    return { ok: true, paused: true };
+  }
+  if (takePaidAccess(state)) carryOutPaidTrash(state, paid);
+  return { ok: true, paused: false };
+}
+
+/** Trash the accessed card whose trash cost is paid. */
+export function carryOutPaidTrash(
+  state: GameState,
+  paid: PaidAccessTrash,
+): void {
+  const { cardId, means, cost } = paid;
+  carryOutTrash(state, cardId, means, cost, whatWasPaidFor(state, paid));
+}
+
+function whatWasPaidFor(state: GameState, paid: PaidAccessTrash): string {
+  const title = state.cards[paid.cardId]!.title;
+  switch (paid.means.kind) {
+    case "basic":
+      return `Runner trashes accessed ${title} for ${paid.cost}¢ (CR ${CR.basicTrashAbility.number}).`;
+    case "printed_cost_from_stealth":
+      return `${state.cards[paid.means.sourceId]!.title} — trash accessed ${title} for stealth credits.`;
+    case "remove_paying_trash_cost":
+      return `Salsette Slums — pay ${paid.cost}¢: remove ${title} from the game.`;
+  }
+}
+
+/** The trash itself, its cost paid: trash the card, end the access, and note it. */
+function carryOutTrash(
+  state: GameState,
+  cardId: string,
+  means: AccessTrashMeans,
+  cost: number,
+  what: string,
+): void {
+  const run = state.run!;
   if (means.kind === "remove_paying_trash_cost") {
     // An installed card is uninstalled as it is removed (CR 8.5.1b, 4.9.2).
     removeCardFromGame(state, cardId);
@@ -901,5 +926,4 @@ export function trashAccessedCard(
   if (means.kind === "by_any_means") {
     dealDamage(state, "meat", 1, "by-any-means");
   }
-  return { ok: true, paused: false };
 }

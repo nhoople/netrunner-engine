@@ -128,7 +128,7 @@ const labels = (s: GameState) =>
 describe("GameNET: the Corp gains 1 when a Corp card's ability makes the Runner spend credits during a run (CR 1.2.1, 1.10.3c)", () => {
   const corpIdentity = "gamenet-where-dreams-are-real";
 
-  it.skip("stealing Bellona for 5 gains the Corp 1 (filed, area 15, CR 1.16.10b)", () => {
+  it("stealing Bellona for 5 gains the Corp 1 (CR 1.16.10b)", () => {
     const s = runToAccess(
       runnerAction({ hq: ["bellona"], corpIdentity }, { runner: 5 }),
       "hq",
@@ -171,7 +171,7 @@ describe("GameNET: the Corp gains 1 when a Corp card's ability makes the Runner 
     return s.corp.credits - before;
   }
 
-  it.skip("a bid of 1 in Caprice Nisei's psi game gains the Corp 1 (filed, area 15, CR 10.14.4c)", () => {
+  it("a bid of 1 in Caprice Nisei's psi game gains the Corp 1 (CR 10.14.4c)", () => {
     expect(capriceBid(1), "the Corp's gain").toBe(1);
   });
 
@@ -449,7 +449,7 @@ describe("Cloak's credit pays only for using icebreakers (CR 1.10.4b, 1.16.1)", 
     );
   }
 
-  it.skip("with Cloak the only stealth card, Mu Safecracker's 1 credit from a stealth card cannot be paid: Mu Safecracker is not an icebreaker (filed, area 15)", () => {
+  it("with Cloak the only stealth card, Mu Safecracker's 1 credit from a stealth card cannot be paid: Mu Safecracker is not an icebreaker", () => {
     const s = safecracker("cloak");
     expect(optionWith(s, "Pay 1"), `offered: ${labels(s)}`).toBeUndefined();
   });
@@ -467,7 +467,7 @@ describe("Cloak's credit pays only for using icebreakers (CR 1.10.4b, 1.16.1)", 
 // ---------------------------------------------------------------------------
 
 describe("Ixodidae: the Runner gains 1 when the Corp loses credits, not when the Corp pays them (CR 1.10.3b, 1.10.3c)", () => {
-  it.skip("the Corp paying 4 for Snare! gains the Runner nothing (filed, area 15)", () => {
+  it("the Corp paying 4 for Snare! gains the Runner nothing", () => {
     let s = runnerAction(
       {
         hq: ["snare"],
@@ -500,7 +500,7 @@ describe("Ixodidae: the Runner gains 1 when the Corp loses credits, not when the
     expect(s.runner.credits).toBe(5);
   });
 
-  it.skip("Vamp making the Corp lose 3 gains the Runner 1 (filed, area 15, CR 1.10.3b)", () => {
+  it("Vamp making the Corp lose 3 gains the Runner 1 (CR 1.10.3b)", () => {
     let s = runnerAction(
       { hq: ["hedge-fund"], grip: ["ixodidae", "vamp"] },
       { runner: 5, corp: 5 },
@@ -531,7 +531,7 @@ describe("during a run X in a cost of X credits may count the bad publicity fund
       abilityId: "paperclip-x",
     });
 
-  it.skip("with 3 credits in the pool and 2 in the fund, Paperclip's X may be 5, and all 5 are paid (filed, area 15)", () => {
+  it("with 3 credits in the pool and 2 in the fund, Paperclip's X may be 5, and all 5 are paid", () => {
     let s = paperclip({ runner: 3, badPublicity: 2 });
     expect([s.runner.credits, s.badPublicityFund]).toEqual([3, 2]);
     const five = optionWith(s, "Spend 5");

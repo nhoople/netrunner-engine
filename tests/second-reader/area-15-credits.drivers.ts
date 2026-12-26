@@ -110,7 +110,7 @@ const listed = (s: GameState, action: Action): boolean => {
  * not tried: the engine takes some of these breaks all the same and leaves the
  * Runner on -1 credits, which the state checks refuse.
  */
-const legal = (s: GameState, action: Action): boolean =>
+export const legal = (s: GameState, action: Action): boolean =>
   listed(s, action) && accepts(s, action);
 
 /** The state after the action if it is legal, or the state as it stands. */
@@ -144,7 +144,7 @@ const fund = (s: GameState): number => s.badPublicityFund ?? 0;
 export const reportFund = (r: Report, label: string, s: GameState) =>
   r.fact("runner.badPublicityFund", fund(s), label);
 
-const steal = (cardId: string): Action => ({
+export const steal = (cardId: string): Action => ({
   type: "steal_agenda",
   cardId,
 });
@@ -162,10 +162,10 @@ export const use = (cardId: string, abilityId: string): Action => ({
   cardId,
   abilityId,
 });
-const runOn = (s: GameState, serverId: ServerId): GameState =>
+export const runOn = (s: GameState, serverId: ServerId): GameState =>
   raw(s, { type: "basic_run", serverId });
 
-const inEncounter =
+export const inEncounter =
   (iceId: string) =>
   (s: GameState): boolean =>
     s.timingKey === "run.encounterPaw" && s.run?.encounter?.iceId === iceId;
@@ -336,7 +336,7 @@ function paperclipX(r: Report): void {
 // ---------------------------------------------------------------------------
 
 /** Caprice Nisei, rezzed, behind an unrezzed Ice Wall: run to her bids. */
-function capriceBids(
+export function capriceBids(
   numbers: Numbers,
   rig: string[] = [],
   corpIdentity?: string,
@@ -353,11 +353,11 @@ function capriceBids(
   );
 }
 
-const runnerBid = (amount: number): Action => ({
+export const runnerBid = (amount: number): Action => ({
   type: "psi_runner_bid",
   amount,
 });
-const corpBid = (amount: number): Action => ({
+export const corpBid = (amount: number): Action => ({
   type: "psi_corp_bid",
   amount,
 });
