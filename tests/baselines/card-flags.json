@@ -19980,14 +19980,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#stealthHostedCreditsAvailable",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromStealthHostedCredits",
-          "kinds": []
-        },
-        {
           "site": "src/state/rez/rez.ts#derezCostTargets",
           "kinds": []
         },
@@ -22003,10 +21995,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromStealthHostedCredits",
-          "kinds": []
-        },
-        {
           "site": "src/state/keywordsAndCredits/spendCredits.ts#gainWhenCorpLosesCredits",
           "kinds": []
         },
@@ -22020,10 +22008,6 @@
         },
         {
           "site": "src/state/keywordsAndCredits/spendCredits.ts#noteSpent",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/spendCredits.ts#wordsFor",
           "kinds": []
         },
         {

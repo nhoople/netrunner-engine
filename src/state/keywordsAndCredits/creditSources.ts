@@ -4,7 +4,10 @@ import type { CardInstance } from "../types/card.js";
 import type { Side } from "../types/shared.js";
 import type { RecurringSpendPurpose } from "../types/abilities.js";
 import type { ServerId } from "../types/servers.js";
-import { installedAbilitiesActive } from "../continuous/abilities.js";
+import {
+  abilitiesSuppressed,
+  installedAbilitiesActive,
+} from "../continuous/abilities.js";
 import { runInProgress } from "../run/run.js";
 import {
   activeCreditLockEvent,
@@ -233,13 +236,24 @@ function hostedCovers(
 
 /** Active installed cards of `side` whose abilities may let it spend credits on them. */
 function cardsWithCredits(state: GameState, side: Side): CardInstance[] {
-  const installed =
-    side === "runner"
-      ? state.runner.installed
-      : Object.values(state.servers).flatMap((server) => [
-          ...server.root,
-          ...server.ice,
-        ]);
+  if (side === "runner") return activeAmong(state, state.runner.installed);
+  // Because We Built It's credit is on the identity. The Runner's identity
+  // joins when the engine places the credit on Ele "Smoke" Scovak.
+  const identityId = state.corp.identityId;
+  const identity = abilitiesSuppressed(state, identityId)
+    ? []
+    : [state.cards[identityId]!];
+  const servers = Object.values(state.servers);
+  return [
+    ...identity,
+    ...activeAmong(
+      state,
+      servers.flatMap((server) => [...server.root, ...server.ice]),
+    ),
+  ];
+}
+
+function activeAmong(state: GameState, installed: string[]): CardInstance[] {
   return installed
     .filter((id) => installedAbilitiesActive(state, id))
     .map((id) => state.cards[id]!);
