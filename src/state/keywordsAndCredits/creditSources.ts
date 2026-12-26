@@ -193,7 +193,7 @@ function hostedCovers(
     card.spendHostedCreditsToUseProgramsDuringRuns &&
     runInProgress(state) &&
     use.for === "use" &&
-    target?.type === "program"
+    target!.type === "program"
   ) {
     return true;
   }
@@ -204,6 +204,7 @@ function hostedCovers(
   ) {
     return true;
   }
+  // Stryker disable next-line ArrayDeclaration: equivalent: no purpose has the replaced name
   const purposes = card.hostedCreditsSpendFor ?? [];
   if (use.for === "play") return purposes.includes("play_event");
   if (use.for === "trash") {
@@ -211,8 +212,7 @@ function hostedCovers(
     // pays any trash cost.
     return (
       purposes.includes("trash") &&
-      (card.defId !== "miss-bones" ||
-        (target?.zone ?? "").startsWith("server:"))
+      (card.defId !== "miss-bones" || target!.zone.startsWith("server:"))
     );
   }
   if (use.for !== "install" || !purposes.includes("install")) return false;
@@ -228,6 +228,7 @@ function hostedCovers(
   ) {
     return false;
   }
+  // Stryker disable next-line ArrayDeclaration: equivalent: no card has a subtype of the replaced name
   return !(card.hostedCreditsSpendForInstallExcludeSubtypes ?? []).some((s) =>
     hasSubtype(target, s),
   );

@@ -402,7 +402,7 @@ export function applyRezKinds(
         action.otherwise === "trash"
           ? fx.do({ kind: "trash_installed_corp_card", cardId: iceId })
           : fx.do({ kind: "move_unrezzed_ice_to_hq", iceId });
-      const rezzed = rezCard(state, iceId, { costMode: "pay", sourceId });
+      const rezzed = rezCard(state, iceId, { sourceId });
       if (rezzed.ok) return { ok: true };
       log(state, `${rezzed.error} It is not rezzed.`);
       return evalEffect(ctx, otherwise);
@@ -713,7 +713,6 @@ export function applyRezKinds(
         // "You may rez this ice. If you do, ..." The rez procedure
         // (CR 8.1.2b); the move waits for a choice the rez opens.
         const rezzed = rezCard(state, sourceId, {
-          costMode: "pay",
           less: discount,
           sourceId,
         });
@@ -961,6 +960,7 @@ export function applyRezKinds(
         options.push({
           id: "fao-rez",
           label: rezOptionLabel(state, iceId),
+          // Stryker disable next-line StringLiteral: equivalent: the rez is offered only when it can be made, so "otherwise" is not reached
           effect: fx.do({ kind: "rez_ice_by_id", iceId, otherwise: "trash" }),
         });
       }
@@ -1527,7 +1527,7 @@ export function applyRezKinds(
             forbidCorpRezIceDuringRun: true,
           })
         : fx.gainCredits("corp", 0);
-      const rezzed = rezCard(state, iceId, { costMode: "pay", sourceId });
+      const rezzed = rezCard(state, iceId, { sourceId });
       if (rezzed.ok) return { ok: true };
       log(state, `Cyber Threat — ${rezzed.error}`);
       return evalEffect(ctx, run);

@@ -308,10 +308,10 @@ function resolveBlackguardPendingInstance(
   // (CR 9.12.3e; Nathaniel, 2026-12-06). The card was just exposed, so the
   // choice tells the Runner nothing new.
   const rezzed = rezCard(state, targetId, {
-    costMode: "pay",
     sourceId: targetId,
     onDecline: {
       op: "do",
+      // Stryker disable next-line StringLiteral: equivalent: a gain of 0 does nothing for either side
       action: { kind: "gain_credits", side: "corp", amount: 0 },
     },
   });
