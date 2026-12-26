@@ -1,4 +1,6 @@
 /** Which credits may pay for a thing: the credit pool, the bad publicity fund, and credits on cards (CR 1.10.3c, 1.10.4b, 1.10.5a, 10.6.2). */
+import { lingeringPlayAreaIds } from "../zones.js";
+import { isCardActive } from "../continuous/active.js";
 import type { GameState } from "../types/game.js";
 import type { CardInstance } from "../types/card.js";
 import type { Side } from "../types/shared.js";
@@ -58,6 +60,9 @@ export interface CreditSource {
 const ICEBREAKERS_ONLY: ReadonlySet<string> = new Set([
   "cloak",
   "cyberfeeder",
+  "ele-smoke-scovak-cynosure-of-the-net",
+  // He gains the text of a hosted g-mod identity, and Smoke is the only one with recurring credits.
+  "dj-fenris",
   "spinal-modem",
   "the-toolbox",
 ]);
@@ -157,10 +162,8 @@ function purposeCovers(
       return use.for === "advance" && target?.type === "ice";
     case "advance_cards_this_server":
       return use.for === "advance" && inThisServer();
-    // Stryker disable next-line ConditionalExpression: equivalent: with no case taken the answer is undefined, which covers not
-    default:
-      // "run" (Net Celebrity) comes with the credits placed on that card.
-      return false;
+    case "run":
+      return runInProgress(state);
   }
 }
 
@@ -242,23 +245,18 @@ function hostedCovers(
  * to pay trash costs for the remainder of this run."
  */
 function cardsWithCredits(state: GameState, side: Side): CardInstance[] {
+  const played = lingeringPlayAreaIds(state, side).filter((id) =>
+    isCardActive(state, id),
+  );
+  const inPlayArea = [state[side].identityId, ...played]
+    .filter((id) => !abilitiesSuppressed(state, id))
+    .map((id) => state.cards[id]!);
   if (side === "runner") {
-    const event = state.cards[state.run?.runSourceId ?? ""];
-    const during =
-      event?.type === "event" && !abilitiesSuppressed(state, event.id)
-        ? [event]
-        : [];
-    return [...during, ...activeAmong(state, state.runner.installed)];
+    return [...inPlayArea, ...activeAmong(state, state.runner.installed)];
   }
-  // Because We Built It's credit is on the identity. The Runner's identity
-  // joins when the engine places the credit on Ele "Smoke" Scovak.
-  const identityId = state.corp.identityId;
-  const identity = abilitiesSuppressed(state, identityId)
-    ? []
-    : [state.cards[identityId]!];
   const servers = Object.values(state.servers);
   return [
-    ...identity,
+    ...inPlayArea,
     ...activeAmong(
       state,
       servers.flatMap((server) => [...server.root, ...server.ice]),

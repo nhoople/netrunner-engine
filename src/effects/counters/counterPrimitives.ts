@@ -3,7 +3,6 @@
  * from another number stay in eval.ts.
  */
 import { derezCard } from "../../state/rez/rez.js";
-import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { recomputeRunnerMaxHandSize } from "../../state/continuous/handSize.js";
 import {
@@ -36,12 +35,6 @@ export function applyCounterPrimitive(
         if (!state.turn.programsWithVirusPlacedThisTurn.includes(sourceId)) {
           state.turn.programsWithVirusPlacedThisTurn.push(sourceId);
         }
-      }
-      if (
-        source.recurringCreditsMaxEqualsVirusCounters &&
-        !abilitiesSuppressed(state, sourceId)
-      ) {
-        source.recurringCreditsMax = source.virusCounters ?? 0;
       }
       // Tranquilizer: at threshold, derez host ice.
       const threshold = source.derezHostAtVirus;

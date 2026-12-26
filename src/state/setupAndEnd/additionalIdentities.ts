@@ -3,6 +3,7 @@
  * Outside-game pile, g-mod host filter, gains-text sync, ability carriers,
  * and Rebirth same-faction identity switch.
  */
+import { placeRecurringCredits } from "../keywordsAndCredits/recurringCredits.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import type { CardInstance } from "../types/card.js";
 import type { GameState } from "../types/game.js";
@@ -28,6 +29,8 @@ const FENRIS_GAINS_TEXT_KEYS = [
   "onTakeTagsWhenUntagged",
   "connectionBasicTrashAdditionalCostTrashHq",
   "steveCambridge",
+  "recurringCreditsMax",
+  "recurringSpendFor",
 ] as const;
 
 /**
@@ -204,6 +207,7 @@ export function switchRunnerIdentity(
   moveCard(state, newIdentityId, "runner:identity");
   neu.faceup = true;
   state.runner.identityId = newIdentityId;
+  placeRecurringCredits(state, newIdentityId); // CR 1.10.5b
   // Caller recomputes Runner link (avoid fenris ↔ trashHooks cycle).
   log(
     state,

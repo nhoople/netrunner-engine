@@ -42,6 +42,12 @@ export function openHostedCredits(card: {
   return count > 0 ? count : null;
 }
 
+/** Recurring credits left on a card (CR 1.10.5, 10.2.3a). Zero stays unset. */
+export function openRecurringCredits(card: CardInstance): number | null {
+  const count = card.recurringCredits ?? 0;
+  return count > 0 ? count : null;
+}
+
 /**
  * Where the Runner accessed `cardId` this breach, if they did. Written when
  * the access begins (`accessCard`), reset with `accessedCardIds`.

@@ -36,7 +36,6 @@ import { type Effect } from "../ir/effect.js";
 import { fx } from "../ir/fx.js";
 import { type Primitive } from "../ir/primitive.js";
 import { controllerOf, trashCard } from "../../state/hostingAndTrash/trash.js";
-import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { memoryLimit, usedMemory } from "../../state/turnAndActions/turn.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import { startPsiGame } from "../../state/turnAndActions/psi.js";
@@ -56,31 +55,6 @@ function runnerHasInstalledSubtype(state: GameState, subtype: string): boolean {
       .map((s) => s.toLowerCase())
       .includes(subtype),
   );
-}
-
-function iceProtectingHqCount(state: EffectCtx["state"]): number {
-  return state.servers.hq?.ice.length ?? 0;
-}
-
-export function syncMauiRecurringCredits(state: EffectCtx["state"]): void {
-  for (const id of state.runner.installed) {
-    const card = state.cards[id];
-    if (!card?.recurringCreditsMaxEqualsIceProtectingHq) continue;
-    // Blanked Maui keeps a 0 pool (CR 9.12.1d).
-    if (abilitiesSuppressed(state, id)) {
-      card.recurringCreditsMax = 0;
-      card.recurringCredits = 0;
-      continue;
-    }
-    const max = iceProtectingHqCount(state);
-    card.recurringCreditsMax = max;
-    card.recurringCredits = max;
-  }
-}
-
-function remoteServerCount(state: EffectCtx["state"]): number {
-  return Object.keys(state.servers).filter((id) => id.startsWith("remote"))
-    .length;
 }
 
 /** Indian Union Stock Exchange: rez/play out-of-faction → gain credits. */
@@ -590,25 +564,6 @@ export function applyKeywordAndCreditKinds(
         });
       }
       openPendingChoose(state, { sourceId, chooser: "corp", options });
-      return { ok: true };
-    }
-    case "refresh_khondi_plaza_recurring": {
-      if (!source.recurringCreditsMaxEqualsRemoteServers) {
-        return { ok: true };
-      }
-      // Blanked Khondi keeps a 0 pool (CR 9.12.1d).
-      if (abilitiesSuppressed(state, sourceId)) {
-        source.recurringCreditsMax = 0;
-        source.recurringCredits = 0;
-        return { ok: true };
-      }
-      const n = remoteServerCount(state);
-      source.recurringCreditsMax = n;
-      source.recurringCredits = n;
-      log(
-        state,
-        `Khondi Plaza — recurring credits set to ${n} (remote servers).`,
-      );
       return { ok: true };
     }
     case "o2_shortage_runner_may_trash_random_grip_or_corp_gains_clicks": {

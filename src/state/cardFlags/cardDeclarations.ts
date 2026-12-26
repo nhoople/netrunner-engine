@@ -2,6 +2,10 @@
  * Static declarations that name one card's procedure. Each function runs
  * at the moment that declaration describes.
  */
+import {
+  cardsWithSpentRecurringCredit,
+  replaceSpentRecurringCredit,
+} from "../keywordsAndCredits/recurringCredits.js";
 import { creditUseOf } from "../keywordsAndCredits/creditSources.js";
 import {
   canSpendCredits,
@@ -432,17 +436,15 @@ export function onSuccessfulRunEnded(state: GameState): void {
       if (abilitiesSuppressed(state, id)) continue;
       const card = state.cards[id];
       if (!card?.onSuccessfulRdRunMayReplaceSpentRecurringCredit) continue;
-      // Mirror: "you may replace 1 spent recurring credit" on any of your
-      // cards that has spent one (CR 9.6.9: optional; 1.14.5: you choose).
-      const spent = state.runner.installed.filter((cid) => {
-        const c = state.cards[cid];
-        return (c?.recurringCredits ?? 0) < (c?.recurringCreditsMax ?? 0);
-      });
+      // Mirror: "you may replace 1 spent recurring credit". It names no
+      // player's card, so a Corp card's counts too (CR 9.6.9: optional;
+      // 1.14.5: you choose).
+      const spent = cardsWithSpentRecurringCredit(state);
       if (spent.length === 0) continue;
       offer(state, id, "runner", [
-        ...spent.map((cid) => ({
-          id: `decl:mirror:${cid}`,
-          label: `Replace 1 spent recurring credit on ${state.cards[cid]!.title}`,
+        ...spent.map((card) => ({
+          id: `decl:mirror:${card.id}`,
+          label: `Replace 1 spent recurring credit on ${card.title}`,
         })),
         { id: "decl:decline", label: "Decline" },
       ]);
@@ -1147,14 +1149,10 @@ export function resolveDeclaration(
     return "ok";
   }
   if (optionId.startsWith("decl:mirror:")) {
-    const card = state.cards[optionId.slice("decl:mirror:".length)];
-    if (
-      card &&
-      (card.recurringCredits ?? 0) < (card.recurringCreditsMax ?? 0)
-    ) {
-      card.recurringCredits = (card.recurringCredits ?? 0) + 1;
-      log(state, `Mirror — replace 1 spent recurring credit on ${card.title}.`);
-    }
+    const card = state.cards[optionId.slice("decl:mirror:".length)]!;
+    replaceSpentRecurringCredit(card);
+    // Stryker disable next-line StringLiteral,CallExpression: log line only; tests check state, not the log (log-reading baseline)
+    log(state, `Mirror — replace 1 spent recurring credit on ${card.title}.`);
     return "ok";
   }
   if (optionId.startsWith("decl:charlatan:")) {

@@ -120,7 +120,7 @@ describe("the number of credits on an active installed card is open to every vie
     return [s, after];
   }
 
-  it.skip.each(VIEWERS)(
+  it.each(VIEWERS)(
     "Simone Diego: the %s view shows 2 recurring credits, and 1 after an advance spent one (filed, area 15, CR 1.9.5a, 1.10.5a, 10.2.3a)",
     (viewer) => {
       const [full, spent] = advancedFrom("simone-diego", 2);
@@ -128,7 +128,7 @@ describe("the number of credits on an active installed card is open to every vie
     },
   );
 
-  it.skip.each(VIEWERS)(
+  it.each(VIEWERS)(
     "The Root: the %s view shows 3 recurring credits, and 2 after an advance spent one (filed, area 15, CR 1.9.5a, 1.10.5a, 10.2.3a)",
     (viewer) => {
       const [full, spent] = advancedFrom("the-root", 3);
@@ -136,7 +136,7 @@ describe("the number of credits on an active installed card is open to every vie
     },
   );
 
-  it.skip.each(VIEWERS)(
+  it.each(VIEWERS)(
     "Sahasrara, a Runner card: the %s view shows 2 recurring credits, and 1 after installing Datasucker spent one (filed, area 15, CR 1.9.5a, 1.10.5a, 10.2.3a)",
     (viewer) => {
       const id = "sahasrara-1";

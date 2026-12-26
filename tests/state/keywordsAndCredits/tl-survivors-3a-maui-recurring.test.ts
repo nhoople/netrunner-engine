@@ -86,7 +86,7 @@ describe("Māui: X follows the ice protecting HQ from turn to turn", () => {
     expect(s.cards["ice-wall-1"]!.rezzed).toBe(false);
   });
 
-  it.skip("when ice protecting HQ is trashed, the credits already on it stay, that turn and the next (filed, area 15, CR 1.10.5a, 1.10.5d)", () => {
+  it("when ice protecting HQ is trashed, the credits already on it stay, that turn and the next (filed, area 15, CR 1.10.5a, 1.10.5d)", () => {
     let s = mauiFirst(["enigma", "ice-wall"], ["run-amok"]);
     s = corpTurnInstalling(s, [
       ["ice-wall-1", "hq"],

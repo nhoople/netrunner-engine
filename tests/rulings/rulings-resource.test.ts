@@ -518,7 +518,7 @@ describe("Scrubber", () => {
   // there are more, though CR 1.10.5a places credits only when there are
   // fewer than 2. Installing and refilling from 1 to 2 work.
   // Ruling 1 is no longer on the card's page; CR 1.10.5a gives the same answer.
-  it.skip("Scrubber: installed it gets 2 credits, and before the Runner's turn begins it refills to 2, adding none when it has 2 or more (ruling 1; filed, area 15, CR 1.10.5a: the refill lowers 3 hosted credits to 2)", () => {
+  it("Scrubber: installed it gets 2 credits, and before the Runner's turn begins it refills to 2, adding none when it has 2 or more (ruling 1; filed, area 15, CR 1.10.5a: the refill lowers 3 hosted credits to 2)", () => {
     let s = runnerTurn(fresh(), 10);
     toHand(s, "runner", "scrubber", "sc-1");
     s = must(s, {
@@ -738,7 +738,7 @@ describe("The Twinning", () => {
   // Filed under area 15 (fix-now candidate): the engine reads recurring
   // credits for using programs only from installed cards, so Ele "Smoke"
   // Scovak's credit on the identity can never be spent (CR 1.10.5a).
-  it.skip("The Twinning: Ele \"Smoke\" Scovak's credit is on the identity, which is not installed, so no power counter (ruling 3; filed, area 15, CR 1.10.5a: the identity's recurring credit is never offered to pay)", () => {
+  it("The Twinning: Ele \"Smoke\" Scovak's credit is on the identity, which is not installed, so no power counter (ruling 3; filed, area 15, CR 1.10.5a: the identity's recurring credit is never offered to pay)", () => {
     let s = runnerTurn(fresh(), 0);
     setIdentity(
       s,
@@ -751,10 +751,7 @@ describe("The Twinning", () => {
     expect(s.cards["tw-1"]!.powerCounters ?? 0).toBe(0);
   });
 
-  // Filed under area 15: DJ Fenris's gained text leaves out recurring
-  // credits (FENRIS_GAINS_TEXT_KEYS), so Fenris hosting Ele "Smoke" Scovak
-  // has no credit to spend (CR 1.10.5a).
-  it.skip('The Twinning: DJ Fenris hosting Ele "Smoke" Scovak is installed, so spending its credit places a power counter (ruling 4; filed, area 15, CR 1.10.5a: Fenris does not gain the hosted identity\'s recurring credit)', () => {
+  it('The Twinning: DJ Fenris hosting Ele "Smoke" Scovak is installed, so spending its credit places a power counter (ruling 4; CR 1.10.4d)', () => {
     let s = runnerTurn(fresh(), 10);
     put(
       s,
@@ -772,6 +769,10 @@ describe("The Twinning", () => {
     if (s.pendingChoice) s = pick(s, "ele-1");
     s = drive(s, atRunnerAction);
     expect(s.cards["df-1"]!.hostedCardIds).toContain("ele-1");
+    // He was active before he gained the text, so his first credit comes as
+    // the Runner's next turn begins (DJ Fenris ruling 1; CR 1.10.5b, 1.10.5c).
+    expect(s.cards["df-1"]!.recurringCredits ?? 0).toBe(0);
+    s = toRunnerTurn(toCorpTurn(s));
     expect(s.cards["df-1"]!.recurringCredits).toBe(1);
     installRunner(s, "the-twinning", "tw-1");
     s.runner.credits = 0;

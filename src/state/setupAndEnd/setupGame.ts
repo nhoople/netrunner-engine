@@ -20,6 +20,7 @@
  * Every card moves through `moveCard` (CR 4.1), so each move records its
  * event; the game's end is `gameEnd.ts`.
  */
+import { placeRecurringCredits } from "../keywordsAndCredits/recurringCredits.js";
 import { instantiateCard } from "../../cards/instantiateCard.js";
 import { recomputeRunnerLink } from "../hostingAndTrash/trashHooks.js";
 import { corpStartsWithBadPublicity } from "../cardFlags/staticFlags.js";
@@ -131,6 +132,7 @@ export function setupGame(options: SetupGameOptions): GameState {
     identity.faceup = true;
     state.cards[identity.id] = identity;
     state[side].identityId = identity.id;
+    placeRecurringCredits(state, identity.id);
     const deckZone: ZoneId = side === "corp" ? "corp:rd" : "runner:stack";
     for (const card of piles[side]) {
       state.cards[card.id] = make(card.defId, card.id, deckZone);

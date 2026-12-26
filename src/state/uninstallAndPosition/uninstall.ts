@@ -195,6 +195,7 @@ function clearCounters(card: CardInstance): void {
   card.badPublicityCounters = undefined;
   card.hostedCredits = undefined;
   card.recurringCredits = undefined;
+  card.recurringCreditsSpent = undefined;
 }
 
 function place(

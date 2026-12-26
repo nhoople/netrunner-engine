@@ -9,7 +9,6 @@ import type { StoredConditionalEffectKey } from "../types/pendingAbilities.js";
 import { noteRunHooks } from "../run/runHooks.js";
 import { noteInlineConditional } from "../triggers/inlineConditionalHooks.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
-import { syncMauiRecurringCredits } from "../../effects/keywordsAndCredits/keywordAndCreditKinds.js";
 import { bypassIce } from "../run/run.js";
 
 type IceRezAbilityPendingMark = {
@@ -193,9 +192,8 @@ export function noteOnAnyIceRez(state: GameState, iceId: string): void {
   }
 }
 
-/** Note then mark at 10.3.1a; sync Maui recurring after (phase 3). */
+/** Note then mark at 10.3.1a (phase 3). */
 export function fireOnAnyIceRez(state: GameState, iceId: string): void {
   noteOnAnyIceRez(state, iceId);
   checkpointIfNoted(state, "ice.anyRez");
-  syncMauiRecurringCredits(state);
 }

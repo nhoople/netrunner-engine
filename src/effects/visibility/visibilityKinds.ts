@@ -3,6 +3,7 @@
  * cards faceup or facedown. The kind registry (`applyCoreKinds`) dispatches
  * here.
  */
+import { placeRecurringCredits } from "../../state/keywordsAndCredits/recurringCredits.js";
 import {
   canPayForAbility,
   payForAbility,
@@ -606,6 +607,7 @@ export function applyVisibilityKinds(
       }
       card.faceup = true;
       log(state, `Assimilator — turn ${card.title} faceup.`);
+      placeRecurringCredits(state, action.cardId); // CR 1.10.5b, 8.1.4e
       if (card.type === "event") {
         trashCard(state, action.cardId, { by: controllerOf(state, sourceId) });
         log(state, `Assimilator — trash event ${card.title}.`);

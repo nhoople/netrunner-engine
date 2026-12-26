@@ -35,12 +35,6 @@ export function noteVirusProgramInstalled(
       if (!state.turn.programsWithVirusPlacedThisTurn.includes(installedId)) {
         state.turn.programsWithVirusPlacedThisTurn.push(installedId);
       }
-      if (
-        installed.recurringCreditsMaxEqualsVirusCounters &&
-        !abilitiesSuppressed(state, installedId)
-      ) {
-        installed.recurringCreditsMax = installed.virusCounters ?? 0;
-      }
       log(
         state,
         `${card.title} — place 1 virus counter on ${installed.title}.`,

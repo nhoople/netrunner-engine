@@ -1,11 +1,9 @@
-/** What decides whether credits outside the credit pool can be spent (the attacked server, the active run event), the notes a spend from an installed card leaves, and the refill of recurring credits (CR 1.10, 8.6.5). */
+/** What decides whether credits outside the credit pool can be spent (the attacked server, the active run event), and the notes a spend from an installed card leaves (CR 1.10, 8.6.5). */
 import type { GameState } from "../types/game.js";
 import type { CardInstance } from "../types/card.js";
-import type { Side } from "../types/shared.js";
 import { maybeFireCompanionInstallOrSpendCredits } from "../triggers/companionHooks.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
-import { CR } from "../../timing/labels.js";
 
 /**
  * First time each turn the Runner spends credits from an installed card,
@@ -73,63 +71,4 @@ export function runnerCreditPoolLocked(state: GameState): boolean {
     Boolean(state.run?.blockCreditPoolSpendAndLose) ||
     activeCreditLockEvent(state) !== null
   );
-}
-
-/** Refill recurring credit pools on installed/rezzed cards for a side. */
-export function refillRecurringCredits(state: GameState, side: Side): void {
-  const hasRecurringPool = (c: {
-    recurringCreditsMax?: number;
-    recurringCreditsMaxEqualsRunnerLink?: boolean;
-    recurringCreditsMaxEqualsVirusCounters?: boolean;
-    recurringCreditsMaxEqualsRemoteServers?: boolean;
-    recurringCreditsMaxEqualsIceProtectingHq?: boolean;
-  }) =>
-    (c.recurringCreditsMax ?? 0) > 0 ||
-    Boolean(c.recurringCreditsMaxEqualsRunnerLink) ||
-    Boolean(c.recurringCreditsMaxEqualsVirusCounters) ||
-    Boolean(c.recurringCreditsMaxEqualsRemoteServers) ||
-    Boolean(c.recurringCreditsMaxEqualsIceProtectingHq);
-
-  const ids =
-    side === "corp"
-      ? Object.values(state.cards)
-          .filter(
-            (c) =>
-              c.side === "corp" &&
-              c.rezzed &&
-              !abilitiesSuppressed(state, c.id) &&
-              hasRecurringPool(c),
-          )
-          .map((c) => c.id)
-      : state.runner.installed.filter(
-          (id) =>
-            !abilitiesSuppressed(state, id) &&
-            hasRecurringPool(state.cards[id]),
-        );
-
-  for (const id of ids) {
-    const card = state.cards[id];
-    if (card.recurringCreditsMaxEqualsRunnerLink) {
-      card.recurringCreditsMax = state.runner.link;
-    }
-    if (card.recurringCreditsMaxEqualsVirusCounters) {
-      card.recurringCreditsMax = card.virusCounters ?? 0;
-    }
-    if (card.recurringCreditsMaxEqualsRemoteServers) {
-      card.recurringCreditsMax = Object.keys(state.servers).filter((sid) =>
-        sid.startsWith("remote"),
-      ).length;
-    }
-    if (card.recurringCreditsMaxEqualsIceProtectingHq) {
-      card.recurringCreditsMax = state.servers.hq?.ice.length ?? 0;
-    }
-    const max = card.recurringCreditsMax ?? 0;
-    card.recurringCredits = max;
-  }
-  if (ids.length > 0) {
-    log(
-      state,
-      `${side} recurring credits refill on ${ids.length} card(s) (CR ${CR.recurringCredits.number}).`,
-    );
-  }
 }

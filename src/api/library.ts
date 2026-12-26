@@ -18,6 +18,7 @@ import {
   openAdvancement,
   openCardName,
   openHostedCredits,
+  openRecurringCredits,
   runnerSeesAccessedCard,
   seatPayload,
   seatPendingView,
@@ -106,6 +107,18 @@ function openChosenIce(
     if (iceId) marks.push({ cardId, iceId });
   }
   return marks;
+}
+
+/** Credits on the cards a view names only by id; the Corp's servers carry their own (CR 1.9.5a, 10.2.3a). */
+function creditsOnCards(state: GameState, side: Side) {
+  const { identityId, installed } = state[side];
+  return [identityId, ...lingeringPlayAreaIds(state, side), ...installed]
+    .map((cardId) => ({
+      cardId,
+      hostedCredits: openHostedCredits(state.cards[cardId]!),
+      recurringCredits: openRecurringCredits(state.cards[cardId]!),
+    }))
+    .filter((card) => card.hostedCredits ?? card.recurringCredits);
 }
 
 function lingeringPlayAreaViews(
@@ -450,6 +463,7 @@ function playerView(
     scorePoints: agendaPointsFor(state, side),
     installed: [...player.installed],
     chosenIce: openChosenIce(state, player.installed),
+    creditsOnCards: creditsOnCards(state, side),
     playArea: lingeringPlayAreaViews(state, side, hidden),
     identityId: player.identityId,
   };
@@ -603,6 +617,7 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
     // (CR 1.9.5a, 4.6.3, 10.2.3a).
     advancementCounters: openAdvancement(state, card),
     hostedCredits: openHostedCredits(card),
+    recurringCredits: openRecurringCredits(card),
   });
 
   const view: PublicView = {
@@ -628,6 +643,7 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
       scorePoints: self.scorePoints,
       installed: self.installed,
       chosenIce: self.chosenIce,
+      creditsOnCards: self.creditsOnCards,
       playArea: self.playArea,
       identityId: self.identityId,
     },
@@ -646,6 +662,7 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
       scorePoints: opp.scorePoints,
       installed: opp.installed,
       chosenIce: opp.chosenIce,
+      creditsOnCards: opp.creditsOnCards,
       playArea: opp.playArea,
       identityId: opp.identityId,
     },

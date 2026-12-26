@@ -39,6 +39,13 @@ export interface PublicHostedCardView {
   side: Side;
 }
 
+/** The credit counters on one card (CR 1.9.5a). */
+interface PublicCardCredits {
+  cardId: string;
+  hostedCredits: number | null;
+  recurringCredits: number | null;
+}
+
 /** Lingering non-installed play-area card (ops/events/currents/lockdowns). */
 export interface PublicPlayAreaCardView {
   id: string;
@@ -161,6 +168,8 @@ export interface PublicView {
      * Ice named by an installed card. Open to both players (CR 10.2.3b).
      */
     chosenIce: Array<{ cardId: string; iceId: string }>;
+    /** Credit counters on this player's identity, on their cards in the play area and on `installed`. Open to every seat (CR 1.9.5a, CR 10.2.3a). */
+    creditsOnCards: PublicCardCredits[];
     /** Non-installed play-area partition (CR 4.6 / 8.6.x). */
     playArea: PublicPlayAreaCardView[];
     identityId: string;
@@ -187,6 +196,8 @@ export interface PublicView {
      * Ice named by an installed card. Open to both players (CR 10.2.3b).
      */
     chosenIce: Array<{ cardId: string; iceId: string }>;
+    /** Credit counters on this player's identity, on their cards in the play area and on `installed`. Open to every seat (CR 1.9.5a, CR 10.2.3a). */
+    creditsOnCards: PublicCardCredits[];
     /** Non-installed play-area partition (CR 4.6 / 8.6.x). */
     playArea: PublicPlayAreaCardView[];
     identityId: string;
@@ -210,6 +221,8 @@ export interface PublicView {
       advancementCounters: number | null;
       /** Credit counters on this ice. Open even when the face is hidden (CR 1.9.5a, CR 10.2.3a). */
       hostedCredits: number | null;
+      /** Recurring credits left on this card (CR 1.10.5, CR 10.2.3a). */
+      recurringCredits: number | null;
       /** Hosted cards under this ice (CR 4.6.5g/h). */
       hostedCards: PublicHostedCardView[];
     }>;
@@ -221,6 +234,8 @@ export interface PublicView {
       advancementCounters: number | null;
       /** Credit counters on this card. Open even when the face is hidden (CR 1.9.5a, CR 10.2.3a). */
       hostedCredits: number | null;
+      /** Recurring credits left on this card (CR 1.10.5, CR 10.2.3a). */
+      recurringCredits: number | null;
       /** Hosted cards under this root card (CR 4.6.5g/h). */
       hostedCards: PublicHostedCardView[];
     }>;

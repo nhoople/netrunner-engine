@@ -514,6 +514,7 @@ function clearDiscardPileCounters(card: CardInstance): void {
   card.badPublicityCounters = 0;
   card.hostedCredits = 0;
   card.recurringCredits = 0;
+  card.recurringCreditsSpent = 0;
 }
 
 function discardPileCounters(card: CardInstance): number {

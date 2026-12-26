@@ -105,11 +105,11 @@ describe("Mumba Temple, derezzed by Divert Power and rezzed again (CR 1.10.5a, 1
     return s;
   }
 
-  it.skip("rezzing it again places 2 more credits beside the 2 left on it, so it holds 4 (filed, area 15, CR 1.10.5a, 1.10.5b)", () => {
+  it("rezzing it again places 2 more credits beside the 2 left on it, so it holds 4 (filed, area 15, CR 1.10.5a, 1.10.5b)", () => {
     expect(creditsOn(rezzedAgain(), MUMBA)).toBe(4);
   });
 
-  it.skip("it still holds 4 as the Corp's next turn begins, since the refill only fills it up to 2 (filed, area 15, CR 1.10.5d)", () => {
+  it("it still holds 4 as the Corp's next turn begins, since the refill only fills it up to 2 (filed, area 15, CR 1.10.5d)", () => {
     expect(creditsOn(toCorpAction(endTurn(rezzedAgain())), MUMBA)).toBe(4);
   });
 
@@ -191,12 +191,12 @@ describe('Ele "Smoke" Scovak: a recurring credit for using icebreakers (CR 1.10.
     return { s, smoke };
   }
 
-  it.skip("the identity holds its credit from the Runner's first turn (filed, area 15, CR 1.10.5a, 1.10.5b)", () => {
+  it("the identity holds its credit from the Runner's first turn (filed, area 15, CR 1.10.5a, 1.10.5b)", () => {
     const { s, smoke } = firstTurn();
     expect(creditsOn(s, smoke)).toBe(1);
   });
 
-  it.skip("with an empty pool, its credit pays for Corroder to break a subroutine, and is back at the start of the Runner's next turn (filed, area 15, CR 1.10.4b, 1.10.5c)", () => {
+  it("with an empty pool, its credit pays for Corroder to break a subroutine, and is back at the start of the Runner's next turn (filed, area 15, CR 1.10.4b, 1.10.5c)", () => {
     const { s, smoke } = encounter(0);
     expect(legalActions(s)).toContainEqual(breakIceWall);
     const broken = takeListed(s, breakIceWall).state;
@@ -208,7 +208,7 @@ describe('Ele "Smoke" Scovak: a recurring credit for using icebreakers (CR 1.10.
     expect(creditsOn(endTurn(corpTurn), smoke)).toBe(1);
   });
 
-  it.skip("with 1 in the pool and 1 on the identity, the Runner cannot use Self-modifying Code, which costs 2 and is not an icebreaker (filed, area 15, CR 1.10.4b, 1.16.1)", () => {
+  it("with 1 in the pool and 1 on the identity, the Runner cannot use Self-modifying Code, which costs 2 and is not an icebreaker (filed, area 15, CR 1.10.4b, 1.16.1)", () => {
     const { s, smoke } = encounter(1);
     expect(creditsOn(s, smoke)).toBe(1);
     expectIllegal(s, SMC);
