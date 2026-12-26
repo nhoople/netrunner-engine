@@ -22,13 +22,7 @@ import {
   chooseBreakerSubtype,
   chooseInstalledIce,
 } from "./installRunner.js";
-import {
-  afterBasicAction,
-  getStep,
-  enterStep,
-  autoWalk,
-  leavePausedStep,
-} from "../timing/machine.js";
+import { afterBasicAction, enterStep, autoWalk } from "../timing/machine.js";
 import { usePaidAbility } from "./paidAbility.js";
 import { resolveDeclaration } from "../state/cardFlags/cardDeclarations.js";
 import {
@@ -70,6 +64,7 @@ import {
   resumeExclusiveChoicesIfPending,
   resumePendingEffectContinuation,
 } from "../effects/eval.js";
+import { effectResolutionBlocked } from "../effects/continuation.js";
 import { chooseNextSubroutineToResolve } from "../timing/subroutineOrder.js";
 import { chooseSparedSubroutine } from "../effects/turnAndActions/breakKinds.js";
 import { chooseSubroutinePosition } from "../effects/visibility/visibilityKinds.js";
@@ -92,6 +87,7 @@ import {
   ok,
   applyActionCore,
   continueRunAfterPausedStep,
+  resumeAfterAnswer,
 } from "./apply.js";
 
 /**
@@ -128,7 +124,7 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
       state,
       `The loop resolves ${times} time(s), then ends (CR ${CR.mandatoryLoop.number}).`,
     );
-    return ok(state);
+    return resumeAfterAnswer(state);
   }
   if (
     optionId.startsWith("decl:") ||
@@ -192,29 +188,7 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     }
     const outcome = resolveDeclaration(state, optionId);
     if (outcome === "jackout") return jackOut(state);
-    // A declaration offered inside a run step that has no window of its
-    // own (passing ice, CR 6.9.4a): the run goes on once it is answered.
-    if (
-      state.run &&
-      !state.run.endedTheRun &&
-      !state.pendingChoice &&
-      !state.pendingDamage &&
-      !state.pendingTags &&
-      !state.pendingTrashProgram &&
-      !state.pendingSabotage &&
-      !state.trace &&
-      !state.psi
-    ) {
-      const step = getStep(state);
-      if (step.kind === "auto" || step.kind === "branch") {
-        if (!leavePausedStep(state)) return ok(state);
-        const cont = advanceRunUntilStop(state);
-        if (!cont.ok) return cont;
-        finishRunReturnToAction(cont.state);
-        return cont;
-      }
-    }
-    return ok(state);
+    return resumeAfterAnswer(state);
   }
   if (isJackOutCostOption(optionId)) {
     state.pendingChoice = null;
@@ -229,7 +203,7 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     }
     state.pendingChoice = null;
     resolveChronosFirstNetPick(state, cardId);
-    return ok(state);
+    return resumeAfterAnswer(state);
   }
   if (optionId.startsWith("diwan:")) {
     const serverId = optionId.slice("diwan:".length);
@@ -241,7 +215,7 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     }
     state.pendingChoice = null;
     chooseServerOnInstalledCard(state, pending.sourceId, serverId);
-    return ok(state);
+    return resumeAfterAnswer(state);
   }
   if (optionId.startsWith("subtype:")) {
     const subtype = optionId.slice("subtype:".length);
@@ -252,7 +226,7 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     }
     state.pendingChoice = null;
     chooseBreakerSubtype(state, pending.sourceId, subtype);
-    return ok(state);
+    return resumeAfterAnswer(state);
   }
   if (
     optionId.startsWith("chosen-ice:") &&
@@ -266,7 +240,7 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     }
     state.pendingChoice = null;
     resolveRestrictionChoice(state, optionId);
-    return ok(state);
+    return resumeAfterAnswer(state);
   }
   if (optionId.startsWith("root-access:")) {
     const rest = optionId.slice("root-access:".length);
@@ -284,21 +258,7 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     // Sakai's swap installs the new card while he is accessed): once
     // answered, what it paused resumes, and the access of a card that moved
     // ends (CR 10.3.1j, 7.1.7).
-    if (state.pendingChoice) return ok(state);
-    resumePendingEffectContinuation(state);
-    if (
-      state.pendingChoice ||
-      state.pendingDamage ||
-      state.pendingTags ||
-      state.pendingTrashProgram ||
-      state.pendingSabotage ||
-      state.trace ||
-      state.psi
-    ) {
-      return ok(state);
-    }
-    if (state.run) return continueRunAfterPausedStep(state);
-    return ok(state);
+    return resumeAfterAnswer(state);
   }
   const option = pending.options.find((o) => o.id === optionId);
   if (!option) {
@@ -707,12 +667,18 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
   ) {
     state.run.runnerCannotSpendCredits = false;
   }
-  if (
-    state.pendingTrashProgram ||
-    state.pendingChoice ||
-    state.pendingSabotage ||
-    state.pendingDamage
-  ) {
+  return goOnAfterAnswer(state);
+}
+
+/**
+ * A player has answered what the game waited for (a choice, a sabotage, a
+ * damage or tag window) and the answer has resolved. Whatever the pause held
+ * up resolves next, and then the game goes on from where it stopped: the
+ * run, breach or access, or the action (CR 9.2.2, 7.1.7, 7.3.4). Nothing
+ * goes on while another answer is still due.
+ */
+export function goOnAfterAnswer(state: GameState): ApplyResult {
+  if (effectResolutionBlocked(state) || state.pendingEndTheRun) {
     return ok(state);
   }
   // A paid ability's effect deferred behind this choice still needs the

@@ -3118,27 +3118,12 @@
         "key": "decoy::runner.tags",
         "expected": 0,
         "engine": 1
-      },
-      {
-        "key": "continue::accessed",
-        "expected": [
-          "PAD Campaign",
-          "Overseer Matrix"
-        ],
-        "engine": [
-          "PAD Campaign"
-        ]
-      },
-      {
-        "key": "continue::run.outcome",
-        "expected": "successful",
-        "engine": "in-progress"
       }
     ],
     "verdict": "engine-wrong",
     "rule": "9.9.4d",
     "area": "area 15",
-    "note": "Decoy may prevent the tag from Overseer Matrix, and the breach goes on. The engine opens no window and leaves the game with no legal move"
+    "note": "Decoy may prevent the tag from Overseer Matrix. The engine opens no window"
   },
   {
     "batch": "area-15",
@@ -3412,21 +3397,6 @@
   },
   {
     "batch": "area-15",
-    "case": "3.9.3c-forger-memory",
-    "observations": [
-      {
-        "key": "resolve::runner.tags",
-        "expected": 0,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.5.7b",
-    "area": "area 15",
-    "note": "Forger's ability still resolves when trashing it as the cost leaves too little memory. The engine does not remove the tag"
-  },
-  {
-    "batch": "area-15",
     "case": "10.7.1-cerebral-static-globalsec#a",
     "observations": [
       {
@@ -3584,62 +3554,6 @@
     "rule": "1.10.5a",
     "area": "area 15",
     "note": "Refilling places credits only up to the number and takes none away, so 3 stay. The engine sets the pile to the lower number"
-  },
-  {
-    "batch": "area-15",
-    "case": "7.1.7-esa-mid-access",
-    "observations": [
-      {
-        "key": "sabotage::accessing",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "after::run.active",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "after::run.outcome",
-        "expected": "successful",
-        "engine": "in-progress"
-      },
-      {
-        "key": "after::legal(after)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "7.1.7",
-    "area": "area 15",
-    "note": "The accessed card moved, so the access ends and the run finishes. The engine leaves the game with no legal move"
-  },
-  {
-    "batch": "area-15",
-    "case": "7.4.7a-esa-mid-access-makers-eye",
-    "observations": [
-      {
-        "key": "after::accessed",
-        "expected": [
-          "Hostile Takeover",
-          "Ice Wall",
-          "Hedge Fund"
-        ],
-        "engine": [
-          "Hostile Takeover"
-        ]
-      },
-      {
-        "key": "after::run.outcome",
-        "expected": "successful",
-        "engine": "in-progress"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "7.4.7a",
-    "area": "area 15",
-    "note": "The accessed card moved, so the breach goes on with the new top card of R&D. The engine leaves the game with no legal move"
   },
   {
     "batch": "area-15",
@@ -4102,5 +4016,95 @@
     "rule": "10.8.3",
     "area": "area 11",
     "note": "Both players may spend credits on a trace whatever the Runner's link is. The engine resolves the trace at once and trashes the card"
+  },
+  {
+    "batch": "area-15",
+    "case": "5.6.2-net-analytics-draw",
+    "observations": [
+      {
+        "key": "play::zone(Backroom Machinations)",
+        "expected": "corp-score",
+        "engine": "archives"
+      },
+      {
+        "key": "play::corp.score",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "answer::legal(answer)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "answer::corp.hq",
+        "expected": 1,
+        "engine": 2
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.14.3a",
+    "area": "area 15",
+    "note": "The Corp removes the tag as a cost, so Net Analytics is not asked. The engine asks"
+  },
+  {
+    "batch": "area-15",
+    "case": "5.6.2-net-analytics-decline",
+    "observations": [
+      {
+        "key": "play::runner.credits",
+        "expected": 2,
+        "engine": 7
+      },
+      {
+        "key": "play::corp.credits",
+        "expected": 10,
+        "engine": 5
+      },
+      {
+        "key": "answer::legal(answer)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.14.3a",
+    "area": "area 15",
+    "note": "The Corp removes the tag, so Net Analytics is not asked. The engine asks, and holds Bigger Picture's credits until the answer"
+  },
+  {
+    "batch": "area-15",
+    "case": "5.7.1-comet-accept",
+    "observations": [
+      {
+        "key": "second::legal(second)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "second::runner.credits",
+        "expected": 18,
+        "engine": 14
+      },
+      {
+        "key": "second::runner.heap",
+        "expected": 2,
+        "engine": 1
+      },
+      {
+        "key": "second::runner.grip",
+        "expected": 1,
+        "engine": 2
+      },
+      {
+        "key": "another-action::runner.credits",
+        "expected": 18,
+        "engine": 14
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.2.1",
+    "area": "area 15",
+    "note": "Comet allows a second event without a click after the first resolves. The engine accepts the offer, then asks a click for the second event"
   }
 ]

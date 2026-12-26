@@ -132,7 +132,7 @@ describe("CR examples, chapter 8", () => {
   });
 
   it("does not place a District 99 counter when Sacrificial Construct prevents the trash (CR 8.2.2a.ex1)", () => {
-    const s = runnerTurn(createInitialState(), 0, 0);
+    const s = runnerTurn(createInitialState(), 1, 0);
     const program = instantiateCard("corroder", "prog-1", "runner:installed");
     const sac = instantiateCard(
       "sacrificial-construct",
@@ -764,7 +764,7 @@ describe("CR examples, chapter 8", () => {
   });
 
   it("lets Self-modifying Code install Imp by trashing a grip card for Patchwork (CR 8.7.2b.ex2)", () => {
-    const s = runnerTurn(createInitialState(), 0, 0);
+    const s = runnerTurn(createInitialState(), 1, 0);
     // Only the cards this example names are in the Runner's zones: setZone
     // sets the others aside.
     putCard(s, "self-modifying-code", "runner:heap", { id: "smc-1" });

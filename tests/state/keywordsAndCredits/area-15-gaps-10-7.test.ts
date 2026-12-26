@@ -151,7 +151,7 @@ describe("link falls below 2 while a cloud breaker is in full memory (CR 10.7.1,
     }
   });
 
-  it.skip("the tag Forger was trashed to remove is still removed once the Runner has trashed a program to meet their memory limit (filed, area 15, CR 9.5.7b, 9.1.4, 10.3.4)", () => {
+  it("the tag Forger was trashed to remove is still removed once the Runner has trashed a program to meet their memory limit (CR 9.5.7b, 9.1.4, 10.3.4)", () => {
     const { state: paid } = takeListed(fullMemory(false), removeTag);
     const mimic = paid.pendingChoice!.options.find((o) =>
       o.id.includes("mimic-1"),

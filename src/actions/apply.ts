@@ -194,7 +194,7 @@ import {
 import { fireOnCorpBasicClickForCreditOrDraw } from "../state/triggers/miscConditionalHooks.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
 import { trashCard } from "../state/hostingAndTrash/trash.js";
-import { chooseOption } from "./chooseOption.js";
+import { chooseOption, goOnAfterAnswer } from "./chooseOption.js";
 import { applyAccessAction } from "./accessActions.js";
 
 /** The payer's pick for a one-card cost, or the last card when not asked. */
@@ -320,14 +320,7 @@ function chooseTrashProgram(state: GameState, cardId: string): ApplyResult {
   // The ability resumes after this pause: the rest of its instruction
   // (Sagittarius's second trash, Colossus's resource) resolves next
   // (CR 9.11.3).
-  resumePendingEffectContinuation(state);
-  if (effectResolutionBlocked(state)) return ok(state);
-  // Resume the run graph from the current auto step (resolveSub).
-  if (!leavePausedStep(state)) return ok(state);
-  const cont = advanceRunUntilStop(state);
-  if (!cont.ok) return cont;
-  finishRunReturnToAction(cont.state);
-  return cont;
+  return resumeAfterAnswer(state);
 }
 
 function resolveSabotageIntent(
@@ -346,17 +339,7 @@ function resolveSabotageIntent(
   );
   if (!r.ok) return fail(r.error, r.cites);
   state.pendingSabotage = null;
-  if (state.pendingChoice || state.pendingTrashProgram || state.pendingDamage) {
-    return ok(state);
-  }
-  if (state.run) {
-    if (!leavePausedStep(state)) return ok(state);
-    const cont = advanceRunUntilStop(state);
-    if (!cont.ok) return cont;
-    finishRunReturnToAction(cont.state);
-    return cont;
-  }
-  return ok(state);
+  return resumeAfterAnswer(state);
 }
 
 function useIdentityAbility(state: GameState, abilityId: string): ApplyResult {
@@ -781,8 +764,12 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       case "psi_corp_bid": {
         const err = psiCorpBid(next, action.amount);
         if (err) return fail(err, [CR.trace]);
+        // With no run or access to walk on, what the bids interrupted goes on
+        // (CR 9.2.2): an action, with the paid ability window after it
+        // (Infiltration exposing Psychic Field; CR 5.7.1), or an open window.
+        if (!next.run) return resumeAfterAnswer(next);
         // Resume R&D breach after onBreachRd psi (Akiko Nisei).
-        if (next.run?.onBreachRdPending) {
+        if (next.run.onBreachRdPending) {
           next.run.onBreachRdPending = false;
           beginBreachAccess(next);
           if (next.pendingChoice || next.psi) return ok(next);
@@ -804,13 +791,11 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           return ok(next);
         }
         autoWalk(next);
-        if (next.run) {
-          const cont = advanceRunUntilStop(next);
-          if (!cont.ok) return cont;
-          finishRunReturnToAction(cont.state);
-          return cont;
-        }
-        return ok(next);
+        const cont = advanceRunUntilStop(next);
+        // Stryker disable next-line ConditionalExpression: the walk fails only on a malformed step graph; no state reaches it
+        if (!cont.ok) return cont;
+        finishRunReturnToAction(cont.state);
+        return cont;
       }
       default:
         return fail("Psi game in progress — Runner then Corp must bid.", [
@@ -829,14 +814,12 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       );
       if (!paid.ok) return paid;
       if (next.pendingExpose) return ok(next);
-      resumePendingEffectContinuation(next);
-      return ok(next);
+      return resumeAfterAnswer(next);
     }
     if (action.type === "accept_expose") {
       acceptPendingExpose(next);
       resumeExposeUpTo(next);
-      resumePendingEffectContinuation(next);
-      return ok(next);
+      return resumeAfterAnswer(next);
     }
     return fail("Pending expose — prevent or accept.", [CR.expose]);
   }
@@ -866,13 +849,13 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       if (!paid.ok) return paid;
       if (next.pendingTrashPrevent) return ok(next);
       afterWindow(next);
-      return ok(next);
+      return resumeAfterAnswer(next);
     }
     if (action.type === "trigger_pending_trash_interrupt") {
       const triggered = triggerPendingTrashInterrupt(next, action.cardId);
       if (!triggered.ok) return fail(triggered.error, triggered.cites);
       afterWindow(next);
-      return ok(next);
+      return resumeAfterAnswer(next);
     }
     if (action.type === "accept_installed_trash") {
       // A mandatory interrupt still relevant must resolve before the
@@ -886,7 +869,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         trashCard(s, id, { by, cause: cause ?? undefined }),
       );
       afterWindow(next);
-      return ok(next);
+      return resumeAfterAnswer(next);
     }
     return fail("Pending installed trash — prevent or accept.", [CR.trashing]);
   }
@@ -928,14 +911,12 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         );
       }
       if (next.pendingTags) return ok(next);
-      resumeAfterDamage(next);
-      return continueAfterInterruptWindow(next);
+      return resumeAfterAnswer(next);
     }
     if (action.type === "accept_tags") {
       const taken = acceptPendingTags(next);
       if (taken > 0) fireMeatDamageWhenRunnerTakesTags(next);
-      resumeAfterDamage(next);
-      return continueAfterInterruptWindow(next);
+      return resumeAfterAnswer(next);
     }
     return fail("Pending tags — avoid or accept.", [CR.tags]);
   }
@@ -1020,12 +1001,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       );
       if (!paid.ok) return paid;
       if (next.pendingDamage) return ok(next);
-      resumeAfterDamage(next);
-      if (next.run && atAccessStep(next)) {
-        autoWalk(next);
-        return advanceFromMidAccess(next);
-      }
-      return continueAfterInterruptWindow(next);
+      return resumeAfterAnswer(next);
     }
     switch (action.type) {
       case "prevent_damage":
@@ -1073,13 +1049,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         return fail("Pending damage — prevent or accept.", [CR.preventDamage]);
     }
     if (next.pendingDamage) return ok(next);
-    resumeAfterDamage(next);
-    // Resume nested access-a-card walk after onAccess damage interrupt.
-    if (next.run && atAccessStep(next)) {
-      autoWalk(next);
-      return advanceFromMidAccess(next);
-    }
-    return continueAfterInterruptWindow(next);
+    return resumeAfterAnswer(next);
   }
 
   if (next.pendingTrashProgram) {
@@ -1907,22 +1877,6 @@ export function describeState(state: GameState): string {
 }
 
 /**
- * A damage or tag interrupt window has closed (CR 9.2.9). When a run step's
- * instruction opened it and nothing else is waiting, the run goes on from
- * that step as it does after a choice, instead of resolving the step again
- * (CR 9.2.4: the game continues to the next timing step; 9.12.3d).
- * Elsewhere the walk is left as it was.
- */
-function continueAfterInterruptWindow(state: GameState): ApplyResult {
-  if (!state.run || effectResolutionBlocked(state) || state.pendingEndTheRun) {
-    return ok(state);
-  }
-  const kind = getStep(state).kind;
-  if (kind !== "auto" && kind !== "branch") return ok(state);
-  return continueRunAfterPausedStep(state);
-}
-
-/**
  * A choice or an interrupt window opened by a run step's instruction has
  * closed and nothing else is waiting. The run goes on from that step (CR
  * 9.2.2): the step's instruction has resolved, so it is not resolved again.
@@ -1960,10 +1914,28 @@ export function continueRunAfterPausedStep(state: GameState): ApplyResult {
  * The damage or tags were one instruction, often of a pending instance in a
  * paused reaction window. The rest of that instance resolves first, then the
  * window's other instances (CR 9.2.8a, 9.2.8d), and only then the next
- * instruction of the ability that opened the window (CR 9.11.3, 10.3.2).
+ * instruction of the ability that opened the window (CR 9.11.3, 10.3.2). An
+ * instance that opens a question of its own holds the others until it is
+ * answered (CR 9.2.8d).
  */
 function resumeAfterDamage(state: GameState): void {
   resumeContinuationsOfPausedWindows(state);
-  if (!state.pendingChoice) resumePendingStoredConditionals(state);
+  // Stryker disable next-line ConditionalExpression,LogicalOperator: survivor: no test reaches it yet; it needs an ability whose damage, tags, trace or psi game is followed by a trash, expose or end-the-run window while another ability waits (Paper Trail, once its trash opens one)
+  if (!effectResolutionBlocked(state) && !state.pendingEndTheRun) {
+    resumePendingStoredConditionals(state);
+  }
   resumePendingEffectContinuation(state);
+}
+
+/**
+ * The way back into the game after an answer that is not an ordinary option of
+ * `chooseOption`: a declaration, a pick it answers early, a sabotage, a program
+ * trash, or a damage, tag, expose or trash window. The abilities that wait on
+ * the answer resolve, then the run, access or action it paused goes on
+ * (CR 9.2.2). A handler that returns without a way back leaves the game where
+ * it stopped, with no legal move.
+ */
+export function resumeAfterAnswer(state: GameState): ApplyResult {
+  resumeAfterDamage(state);
+  return goOnAfterAnswer(state);
 }

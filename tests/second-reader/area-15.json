@@ -86,7 +86,26 @@
     "9.2.8e-backstitching-window",
     "10.11.5-jak-virtuoso",
     "6.1.3c-konjin-tunnel-vision",
-    "10.8.3-trace-spend-no-link"
+    "10.8.3-trace-spend-no-link",
+    "7.1.7-overseer-pay",
+    "7.1.7-overseer-decline",
+    "7.1.7-chronos-sting",
+    "7.1.7-chronos-hostile",
+    "7.1.7-padtap-nanoetching-take",
+    "7.1.7-padtap-nanoetching-decline",
+    "5.6.2-padtap-hedge-take",
+    "5.6.2-padtap-hedge-decline",
+    "5.6.2-chronos-neural-emp",
+    "5.6.2-bad-times-memory",
+    "5.6.2-net-analytics-draw",
+    "5.6.2-net-analytics-decline",
+    "5.7.1-comet-decline",
+    "5.7.1-comet-accept",
+    "5.7.1-better-citizen-tag",
+    "5.7.1-better-citizen-decline",
+    "5.6.2-esa-hypoxia",
+    "5.6.2-mindscaping-accept",
+    "5.6.2-bigger-picture-accept"
   ],
   "cases": [
     {
@@ -4749,6 +4768,3178 @@
           "observe": "runner.tags",
           "equals": 1,
           "why": "Nothing removed the tag."
+        }
+      ]
+    },
+    {
+      "id": "7.1.7-overseer-pay",
+      "example": "7.1.7-overseer-pay",
+      "confidence": "derived",
+      "rules": [
+        "7.1.5",
+        "7.1.7",
+        "7.2.2",
+        "7.3.4",
+        "7.4.1a",
+        "7.4.3",
+        "7.5.4",
+        "7.5.6",
+        "7.5.7",
+        "6.9.5",
+        "6.9.6",
+        "9.6.5a",
+        "10.3.2",
+        "5.7.1",
+        "5.2.7b",
+        "4.4.6b",
+        "9.6.9",
+        "10.5.1"
+      ],
+      "cards": [
+        "Overseer Matrix",
+        "PAD Campaign"
+      ],
+      "position": "Runner's turn. The Runner spent the first click to run a remote server with no ice and has 3 clicks left. The run is successful and the breach has begun. The root of that remote holds Overseer Matrix (rezzed) and PAD Campaign (unrezzed). The Runner has 10 credits, 0 tags and nothing installed that prevents or avoids tags. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Runner chooses PAD Campaign as the first card to access and pays its trash cost of 4 credits to trash it."
+        },
+        {
+          "label": "pay",
+          "do": "The Corp uses Overseer Matrix's ability and pays 1 credit."
+        },
+        {
+          "label": "next",
+          "do": "The breach goes on. The Runner accesses the remaining card in the root, Overseer Matrix (choosing it as the next candidate if the game asks)."
+        },
+        {
+          "label": "leave",
+          "do": "The Runner does not trash Overseer Matrix."
+        },
+        {
+          "label": "runner-action",
+          "do": "The Runner takes the basic action: spend a click to gain 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives",
+          "why": "CR 7.1.5: \"Access → Pay the trash cost of the accessed card: Trash it.\" PAD Campaign has trash cost 4."
+        },
+        {
+          "at": "trash",
+          "observe": "faceup(PAD Campaign)",
+          "equals": true,
+          "why": "CR 4.4.6b: \"If a Corp card is visible to the Runner when it is trashed or discarded, it is put in Archives faceup.\" The Runner was accessing it (CR 7.1.2)."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "10 credits less the trash cost of 4."
+        },
+        {
+          "at": "trash",
+          "observe": "chooser(pay)",
+          "equals": "corp",
+          "why": "Overseer Matrix: \"Whenever the Runner trashes a card from this server or its root, you may pay 1[credit] to give the Runner 1 tag.\" PAD Campaign was in the root of Overseer Matrix's server, the ability is the Corp's and it is optional (CR 9.6.9)."
+        },
+        {
+          "at": "trash",
+          "observe": "legal(pay)",
+          "equals": true,
+          "why": "The ability became pending at the checkpoint after the trash (CR 9.6.5a, 10.3.2) and the Corp has the 1 credit it asks for."
+        },
+        {
+          "at": "pay",
+          "observe": "corp.credits",
+          "equals": 4,
+          "why": "Overseer Matrix: \"you may pay 1[credit]\". 5 less 1."
+        },
+        {
+          "at": "pay",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "Overseer Matrix: \"to give the Runner 1 tag.\" Nothing prevents it."
+        },
+        {
+          "at": "pay",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 7.1.7 ended the access of PAD Campaign, not the breach. The reaction window for the trash \"is fully resolved and closed before the game proceeds\" (CR 9.6.5a), and then the breach goes on with Overseer Matrix still a candidate (CR 7.3.4, 7.4.1a)."
+        },
+        {
+          "at": "next",
+          "observe": "legal(next)",
+          "equals": true,
+          "why": "CR 7.1.7: \"If a card moves to another location while it is being accessed, the access ends immediately.\" Only that access ends, not the breach. CR 7.3.4: \"They choose 1 of those cards and access it. This process repeats until there are no longer any candidates.\" Overseer Matrix is in the root of the breached server and has not been chosen, so it is still a candidate (CR 7.4.1a, 7.4.3), and the breach returns to step 7.5.4 (CR 7.5.6)."
+        },
+        {
+          "at": "next",
+          "observe": "accessed",
+          "equals": [
+            "PAD Campaign",
+            "Overseer Matrix"
+          ],
+          "why": "Both cards in the root are candidates (CR 7.4.1a) and each is accessed once, in the order the Runner chose (CR 7.3.4, 7.5.4 to 7.5.6)."
+        },
+        {
+          "at": "leave",
+          "observe": "run.active",
+          "equals": false,
+          "why": "With no candidate left the breach is complete (CR 7.5.4: \"If they cannot, skip to step 7.5.7\"), the Success Phase is complete (CR 6.9.5c) and the Run Ends Phase finishes the run (CR 6.9.6d)."
+        },
+        {
+          "at": "leave",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "The run reached the Success Phase and was declared successful before the breach (CR 6.9.5a)."
+        },
+        {
+          "at": "leave",
+          "observe": "zone(Overseer Matrix)",
+          "equals": "root:remote",
+          "why": "The basic trash ability is optional (CR 7.2.2: \"The Runner may use a single mid-access ability\"). Not used, so the card stays where it is."
+        },
+        {
+          "at": "leave",
+          "observe": "rezzed(Overseer Matrix)",
+          "equals": true,
+          "why": "Accessing a card shows it to the Runner (CR 7.1.1, 7.1.2). It does not rez or derez it."
+        },
+        {
+          "at": "runner-action",
+          "observe": "legal(runner-action)",
+          "equals": true,
+          "why": "The run was the Runner's action. Once it is complete the game returns to the paid ability window and then the next action (CR 5.7.1g, 5.7.1e, 5.7.1f: \"If the Runner has any unspent [click], the Runner takes an action.\"). The Runner has 3 clicks left. CR 5.2.7b: \"[click]: Gain 1[credit].\""
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "3 clicks were left after the run. The basic action costs 1 (CR 5.2.7b)."
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "6 credits after the run, plus 1 from the basic action (CR 5.2.7b)."
+        },
+        {
+          "at": "leave",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "Overseer Matrix was accessed and left in place. No card was trashed in that access, so its ability did not meet its condition again."
+        }
+      ]
+    },
+    {
+      "id": "7.1.7-overseer-decline",
+      "example": "7.1.7-overseer-decline",
+      "confidence": "derived",
+      "rules": [
+        "7.1.5",
+        "7.1.7",
+        "7.2.2",
+        "7.3.4",
+        "7.4.1a",
+        "7.4.3",
+        "7.5.4",
+        "7.5.6",
+        "7.5.7",
+        "6.9.5",
+        "6.9.6",
+        "9.6.5a",
+        "10.3.2",
+        "5.7.1",
+        "5.2.7b",
+        "4.4.6b",
+        "9.6.9",
+        "10.5.1"
+      ],
+      "cards": [
+        "Overseer Matrix",
+        "PAD Campaign"
+      ],
+      "position": "Runner's turn. The Runner spent the first click to run a remote server with no ice and has 3 clicks left. The run is successful and the breach has begun. The root of that remote holds Overseer Matrix (rezzed) and PAD Campaign (unrezzed). The Runner has 10 credits, 0 tags and nothing installed that prevents or avoids tags. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Runner chooses PAD Campaign as the first card to access and pays its trash cost of 4 credits to trash it."
+        },
+        {
+          "label": "decline",
+          "do": "The Corp declines Overseer Matrix's ability and pays nothing."
+        },
+        {
+          "label": "next",
+          "do": "The breach goes on. The Runner accesses the remaining card in the root, Overseer Matrix (choosing it as the next candidate if the game asks)."
+        },
+        {
+          "label": "leave",
+          "do": "The Runner does not trash Overseer Matrix."
+        },
+        {
+          "label": "runner-action",
+          "do": "The Runner takes the basic action: spend a click to gain 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives",
+          "why": "CR 7.1.5: \"Access → Pay the trash cost of the accessed card: Trash it.\" PAD Campaign has trash cost 4."
+        },
+        {
+          "at": "trash",
+          "observe": "faceup(PAD Campaign)",
+          "equals": true,
+          "why": "CR 4.4.6b: \"If a Corp card is visible to the Runner when it is trashed or discarded, it is put in Archives faceup.\" The Runner was accessing it (CR 7.1.2)."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "10 credits less the trash cost of 4."
+        },
+        {
+          "at": "trash",
+          "observe": "chooser(decline)",
+          "equals": "corp",
+          "why": "Overseer Matrix: \"Whenever the Runner trashes a card from this server or its root, you may pay 1[credit] to give the Runner 1 tag.\" PAD Campaign was in the root of Overseer Matrix's server, the ability is the Corp's and it is optional (CR 9.6.9)."
+        },
+        {
+          "at": "trash",
+          "observe": "legal(decline)",
+          "equals": true,
+          "why": "CR 9.6.9a: \"Players are not required to trigger optional conditional abilities.\""
+        },
+        {
+          "at": "decline",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "Nothing was paid."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "The tag is the effect of the payment the Corp did not make."
+        },
+        {
+          "at": "decline",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 7.1.7 ended the access of PAD Campaign, not the breach. The reaction window for the trash \"is fully resolved and closed before the game proceeds\" (CR 9.6.5a), and then the breach goes on with Overseer Matrix still a candidate (CR 7.3.4, 7.4.1a)."
+        },
+        {
+          "at": "next",
+          "observe": "legal(next)",
+          "equals": true,
+          "why": "CR 7.1.7: \"If a card moves to another location while it is being accessed, the access ends immediately.\" Only that access ends, not the breach. CR 7.3.4: \"They choose 1 of those cards and access it. This process repeats until there are no longer any candidates.\" Overseer Matrix is in the root of the breached server and has not been chosen, so it is still a candidate (CR 7.4.1a, 7.4.3), and the breach returns to step 7.5.4 (CR 7.5.6)."
+        },
+        {
+          "at": "next",
+          "observe": "accessed",
+          "equals": [
+            "PAD Campaign",
+            "Overseer Matrix"
+          ],
+          "why": "Both cards in the root are candidates (CR 7.4.1a) and each is accessed once, in the order the Runner chose (CR 7.3.4, 7.5.4 to 7.5.6)."
+        },
+        {
+          "at": "leave",
+          "observe": "run.active",
+          "equals": false,
+          "why": "With no candidate left the breach is complete (CR 7.5.4: \"If they cannot, skip to step 7.5.7\"), the Success Phase is complete (CR 6.9.5c) and the Run Ends Phase finishes the run (CR 6.9.6d)."
+        },
+        {
+          "at": "leave",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "The run reached the Success Phase and was declared successful before the breach (CR 6.9.5a)."
+        },
+        {
+          "at": "leave",
+          "observe": "zone(Overseer Matrix)",
+          "equals": "root:remote",
+          "why": "The basic trash ability is optional (CR 7.2.2: \"The Runner may use a single mid-access ability\"). Not used, so the card stays where it is."
+        },
+        {
+          "at": "leave",
+          "observe": "rezzed(Overseer Matrix)",
+          "equals": true,
+          "why": "Accessing a card shows it to the Runner (CR 7.1.1, 7.1.2). It does not rez or derez it."
+        },
+        {
+          "at": "runner-action",
+          "observe": "legal(runner-action)",
+          "equals": true,
+          "why": "The run was the Runner's action. Once it is complete the game returns to the paid ability window and then the next action (CR 5.7.1g, 5.7.1e, 5.7.1f: \"If the Runner has any unspent [click], the Runner takes an action.\"). The Runner has 3 clicks left. CR 5.2.7b: \"[click]: Gain 1[credit].\""
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "3 clicks were left after the run. The basic action costs 1 (CR 5.2.7b)."
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "6 credits after the run, plus 1 from the basic action (CR 5.2.7b)."
+        },
+        {
+          "at": "leave",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "Overseer Matrix was accessed and left in place. No card was trashed in that access, so its ability did not meet its condition again."
+        }
+      ]
+    },
+    {
+      "id": "7.1.7-chronos-sting",
+      "example": "7.1.7-chronos-sting",
+      "confidence": "derived",
+      "rules": [
+        "7.1.5",
+        "7.1.7",
+        "7.2.2",
+        "7.3.4",
+        "7.4.1a",
+        "7.4.3",
+        "7.5.4",
+        "7.5.6",
+        "7.5.7",
+        "6.9.5",
+        "6.9.6",
+        "9.6.5a",
+        "10.3.2",
+        "5.7.1",
+        "5.2.7b",
+        "7.1.6",
+        "7.2.3",
+        "1.17.3d",
+        "9.1.8g",
+        "10.4.1",
+        "10.4.2a",
+        "10.4.3a",
+        "4.6.8a"
+      ],
+      "cards": [
+        "Chronos Protocol: Selective Mind-mapping",
+        "Sting!",
+        "Akitaro Watanabe"
+      ],
+      "position": "Runner's turn. The Corp's identity is Chronos Protocol: Selective Mind-mapping. The Runner spent the first click to run a remote server with no ice and has 3 clicks left. The run is successful and the breach has begun. The root of that remote holds Sting! (no advancement counters) and Akitaro Watanabe (unrezzed). Neither score area holds a card. The Runner has 10 credits, has suffered no damage this turn, has nothing installed that prevents damage, and holds exactly 3 cards in the grip: Sure Gamble, Diesel and Easy Mark. The heap is empty.",
+      "steps": [
+        {
+          "label": "steal",
+          "do": "The Runner chooses Sting! as the first card to access and steals it. Its ability resolves up to the point where the Corp is asked about Chronos Protocol."
+        },
+        {
+          "label": "choose",
+          "do": "The Corp uses Chronos Protocol's ability: it looks at the grip and selects Sure Gamble as the card to be trashed."
+        },
+        {
+          "label": "next",
+          "do": "The breach goes on. The Runner accesses the remaining card in the root, Akitaro Watanabe (choosing it as the next candidate if the game asks)."
+        },
+        {
+          "label": "leave",
+          "do": "The Runner does not trash Akitaro Watanabe."
+        },
+        {
+          "label": "runner-action",
+          "do": "The Runner takes the basic action: spend a click to gain 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "steal",
+          "observe": "zone(Sting!)",
+          "equals": "runner-score",
+          "why": "CR 7.2.3: \"If the accessed card is an agenda, the Runner must steal it.\" (also CR 7.1.6, 1.17.3d)."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.score",
+          "equals": 1,
+          "why": "Sting! is worth 1 agenda point."
+        },
+        {
+          "at": "steal",
+          "observe": "chooser(choose)",
+          "equals": "corp",
+          "why": "Sting!: \"When a player scores or steals this agenda, do X net damage. X is equal to 1 plus the number of copies of Sting! in the other player's score area.\" The Corp's score area is empty, so X is 1 (the ruling: \"The first copy of Sting! Scored or stolen just does 1 net damage.\"). Chronos Protocol: \"For the first net damage the Runner suffers each turn, you may look at the Runner's grip and select the card that is trashed.\" This is the first net damage this turn, and \"you\" is the Corp."
+        },
+        {
+          "at": "steal",
+          "observe": "legal(choose)",
+          "equals": true,
+          "why": "Sure Gamble is in the grip, and Chronos Protocol lets the Corp select any card there. CR 10.4.3a example: \"The Corp looks at the grip and selects a card to be trashed as the first point of net damage for the turn\"."
+        },
+        {
+          "at": "choose",
+          "observe": "zone(Sure Gamble)",
+          "equals": "heap",
+          "why": "Chronos Protocol: the Corp selects \"the card that is trashed\". The 1 net damage trashes 1 card from the grip (CR 10.4.2a), and it is the selected one."
+        },
+        {
+          "at": "choose",
+          "observe": "zone(Diesel)",
+          "equals": "grip",
+          "why": "1 net damage trashes 1 card (CR 10.4.2a), and that card is Sure Gamble."
+        },
+        {
+          "at": "choose",
+          "observe": "zone(Easy Mark)",
+          "equals": "grip",
+          "why": "1 net damage trashes 1 card (CR 10.4.2a), and that card is Sure Gamble."
+        },
+        {
+          "at": "choose",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "3 cards less the 1 trashed."
+        },
+        {
+          "at": "choose",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Sure Gamble only."
+        },
+        {
+          "at": "choose",
+          "observe": "run.active",
+          "equals": true,
+          "why": "Stealing moved Sting! to the score area, which ends that access (CR 7.1.7, 7.2.4), not the breach. Once Sting!'s ability has resolved (CR 9.6.5a) the breach goes on with Akitaro Watanabe still a candidate (CR 7.3.4, 7.4.1a)."
+        },
+        {
+          "at": "next",
+          "observe": "legal(next)",
+          "equals": true,
+          "why": "CR 7.1.7: \"If a card moves to another location while it is being accessed, the access ends immediately.\" Only that access ends, not the breach. CR 7.3.4: \"They choose 1 of those cards and access it. This process repeats until there are no longer any candidates.\" Akitaro Watanabe is in the root of the breached server and has not been chosen, so it is still a candidate (CR 7.4.1a, 7.4.3), and the breach returns to step 7.5.4 (CR 7.5.6)."
+        },
+        {
+          "at": "next",
+          "observe": "accessed",
+          "equals": [
+            "Sting!",
+            "Akitaro Watanabe"
+          ],
+          "why": "Both cards in the root are candidates (CR 7.4.1a) and each is accessed once, in the order the Runner chose (CR 7.3.4, 7.5.4 to 7.5.6)."
+        },
+        {
+          "at": "leave",
+          "observe": "run.active",
+          "equals": false,
+          "why": "With no candidate left the breach is complete (CR 7.5.4: \"If they cannot, skip to step 7.5.7\"), the Success Phase is complete (CR 6.9.5c) and the Run Ends Phase finishes the run (CR 6.9.6d)."
+        },
+        {
+          "at": "leave",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "The run reached the Success Phase and was declared successful before the breach (CR 6.9.5a)."
+        },
+        {
+          "at": "leave",
+          "observe": "zone(Akitaro Watanabe)",
+          "equals": "root:remote",
+          "why": "The basic trash ability is optional (CR 7.2.2: \"The Runner may use a single mid-access ability\"). Not used, so the card stays where it is."
+        },
+        {
+          "at": "leave",
+          "observe": "rezzed(Akitaro Watanabe)",
+          "equals": false,
+          "why": "Accessing a card shows it to the Runner (CR 7.1.1, 7.1.2). It does not rez or derez it."
+        },
+        {
+          "at": "runner-action",
+          "observe": "legal(runner-action)",
+          "equals": true,
+          "why": "The run was the Runner's action. Once it is complete the game returns to the paid ability window and then the next action (CR 5.7.1g, 5.7.1e, 5.7.1f: \"If the Runner has any unspent [click], the Runner takes an action.\"). The Runner has 3 clicks left. CR 5.2.7b: \"[click]: Gain 1[credit].\""
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "3 clicks were left after the run. The basic action costs 1 (CR 5.2.7b)."
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.credits",
+          "equals": 11,
+          "why": "10 credits after the run, plus 1 from the basic action (CR 5.2.7b)."
+        },
+        {
+          "at": "leave",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "No more damage: Akitaro Watanabe has no ability that meets its condition when accessed."
+        }
+      ]
+    },
+    {
+      "id": "7.1.7-chronos-hostile",
+      "example": "7.1.7-chronos-hostile",
+      "confidence": "derived",
+      "rules": [
+        "7.1.5",
+        "7.1.7",
+        "7.2.2",
+        "7.3.4",
+        "7.4.1a",
+        "7.4.3",
+        "7.5.4",
+        "7.5.6",
+        "7.5.7",
+        "6.9.5",
+        "6.9.6",
+        "9.6.5a",
+        "10.3.2",
+        "5.7.1",
+        "5.2.7b",
+        "4.4.6b",
+        "10.4.1",
+        "10.4.2a",
+        "10.4.3a"
+      ],
+      "cards": [
+        "Chronos Protocol: Selective Mind-mapping",
+        "Hostile Infrastructure",
+        "PAD Campaign",
+        "Akitaro Watanabe"
+      ],
+      "position": "Runner's turn. The Corp's identity is Chronos Protocol: Selective Mind-mapping. Hostile Infrastructure is rezzed, alone in the root of one remote server. The Runner spent the first click to run a second remote server with no ice and has 3 clicks left. The run is successful and the breach has begun. The root of the second remote holds PAD Campaign (unrezzed) and Akitaro Watanabe (unrezzed). The Runner has 10 credits, has suffered no damage this turn, has nothing installed that prevents damage, and holds exactly 3 cards in the grip: Sure Gamble, Diesel and Easy Mark. The heap is empty.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Runner chooses PAD Campaign as the first card to access and pays its trash cost of 4 credits to trash it. Hostile Infrastructure's ability resolves up to the point where the Corp is asked about Chronos Protocol."
+        },
+        {
+          "label": "choose",
+          "do": "The Corp uses Chronos Protocol's ability: it looks at the grip and selects Sure Gamble as the card to be trashed."
+        },
+        {
+          "label": "next",
+          "do": "The breach goes on. The Runner accesses the remaining card in the root, Akitaro Watanabe (choosing it as the next candidate if the game asks)."
+        },
+        {
+          "label": "leave",
+          "do": "The Runner does not trash Akitaro Watanabe."
+        },
+        {
+          "label": "runner-action",
+          "do": "The Runner takes the basic action: spend a click to gain 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives",
+          "why": "CR 7.1.5: \"Access → Pay the trash cost of the accessed card: Trash it.\" PAD Campaign has trash cost 4."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "10 credits less the trash cost of 4."
+        },
+        {
+          "at": "trash",
+          "observe": "chooser(choose)",
+          "equals": "corp",
+          "why": "Hostile Infrastructure: \"Whenever the Runner trashes a Corp card (including Hostile Infrastructure), do 1 net damage.\" It is rezzed, so active, wherever the trashed card was. Chronos Protocol: \"For the first net damage the Runner suffers each turn, you may look at the Runner's grip and select the card that is trashed.\" This is the first net damage this turn, and \"you\" is the Corp."
+        },
+        {
+          "at": "trash",
+          "observe": "legal(choose)",
+          "equals": true,
+          "why": "Sure Gamble is in the grip, and Chronos Protocol lets the Corp select any card there (CR 10.4.3a example)."
+        },
+        {
+          "at": "choose",
+          "observe": "zone(Sure Gamble)",
+          "equals": "heap",
+          "why": "Chronos Protocol: the Corp selects \"the card that is trashed\". The 1 net damage trashes 1 card from the grip (CR 10.4.2a), and it is the selected one."
+        },
+        {
+          "at": "choose",
+          "observe": "zone(Diesel)",
+          "equals": "grip",
+          "why": "1 net damage trashes 1 card (CR 10.4.2a), and that card is Sure Gamble."
+        },
+        {
+          "at": "choose",
+          "observe": "zone(Easy Mark)",
+          "equals": "grip",
+          "why": "1 net damage trashes 1 card (CR 10.4.2a), and that card is Sure Gamble."
+        },
+        {
+          "at": "choose",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "3 cards less the 1 trashed."
+        },
+        {
+          "at": "choose",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Sure Gamble only."
+        },
+        {
+          "at": "choose",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 7.1.7 ended the access of PAD Campaign, not the breach. Once Hostile Infrastructure's ability has resolved (CR 9.6.5a) the breach goes on with Akitaro Watanabe still a candidate (CR 7.3.4, 7.4.1a)."
+        },
+        {
+          "at": "next",
+          "observe": "legal(next)",
+          "equals": true,
+          "why": "CR 7.1.7: \"If a card moves to another location while it is being accessed, the access ends immediately.\" Only that access ends, not the breach. CR 7.3.4: \"They choose 1 of those cards and access it. This process repeats until there are no longer any candidates.\" Akitaro Watanabe is in the root of the breached server and has not been chosen, so it is still a candidate (CR 7.4.1a, 7.4.3), and the breach returns to step 7.5.4 (CR 7.5.6)."
+        },
+        {
+          "at": "next",
+          "observe": "accessed",
+          "equals": [
+            "PAD Campaign",
+            "Akitaro Watanabe"
+          ],
+          "why": "Both cards in the root are candidates (CR 7.4.1a) and each is accessed once, in the order the Runner chose (CR 7.3.4, 7.5.4 to 7.5.6)."
+        },
+        {
+          "at": "leave",
+          "observe": "run.active",
+          "equals": false,
+          "why": "With no candidate left the breach is complete (CR 7.5.4: \"If they cannot, skip to step 7.5.7\"), the Success Phase is complete (CR 6.9.5c) and the Run Ends Phase finishes the run (CR 6.9.6d)."
+        },
+        {
+          "at": "leave",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "The run reached the Success Phase and was declared successful before the breach (CR 6.9.5a)."
+        },
+        {
+          "at": "leave",
+          "observe": "zone(Akitaro Watanabe)",
+          "equals": "root:remote",
+          "why": "The basic trash ability is optional (CR 7.2.2: \"The Runner may use a single mid-access ability\"). Not used, so the card stays where it is."
+        },
+        {
+          "at": "leave",
+          "observe": "rezzed(Akitaro Watanabe)",
+          "equals": false,
+          "why": "Accessing a card shows it to the Runner (CR 7.1.1, 7.1.2). It does not rez or derez it."
+        },
+        {
+          "at": "runner-action",
+          "observe": "legal(runner-action)",
+          "equals": true,
+          "why": "The run was the Runner's action. Once it is complete the game returns to the paid ability window and then the next action (CR 5.7.1g, 5.7.1e, 5.7.1f: \"If the Runner has any unspent [click], the Runner takes an action.\"). The Runner has 3 clicks left. CR 5.2.7b: \"[click]: Gain 1[credit].\""
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "3 clicks were left after the run. The basic action costs 1 (CR 5.2.7b)."
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "6 credits after the run, plus 1 from the basic action (CR 5.2.7b)."
+        },
+        {
+          "at": "leave",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "Akitaro Watanabe was not trashed, so Hostile Infrastructure did not meet its condition again."
+        }
+      ]
+    },
+    {
+      "id": "7.1.7-padtap-nanoetching-take",
+      "example": "7.1.7-padtap-nanoetching-take",
+      "confidence": "derived",
+      "rules": [
+        "7.1.5",
+        "7.1.7",
+        "7.2.2",
+        "7.3.4",
+        "7.4.1a",
+        "7.4.3",
+        "7.5.4",
+        "7.5.6",
+        "7.5.7",
+        "6.9.5",
+        "6.9.6",
+        "9.6.5a",
+        "10.3.2",
+        "5.7.1",
+        "5.2.7b",
+        "9.1.8g",
+        "9.6.9",
+        "9.2.8"
+      ],
+      "cards": [
+        "PAD Tap",
+        "Nanoetching Matrix",
+        "Akitaro Watanabe"
+      ],
+      "position": "Runner's turn. PAD Tap is installed. The Corp has gained no credits this turn. The Runner spent the first click to run a remote server with no ice and has 3 clicks left. The run is successful and the breach has begun. The root of that remote holds Nanoetching Matrix (rezzed) and Akitaro Watanabe (unrezzed). The Runner has 10 credits. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Runner chooses Nanoetching Matrix as the first card to access and pays its trash cost of 3 credits to trash it."
+        },
+        {
+          "label": "gain",
+          "do": "The Corp uses Nanoetching Matrix's ability and gains 2 credits."
+        },
+        {
+          "label": "tap",
+          "do": "The Runner uses PAD Tap's ability and gains 1 credit."
+        },
+        {
+          "label": "next",
+          "do": "The breach goes on. The Runner accesses the remaining card in the root, Akitaro Watanabe (choosing it as the next candidate if the game asks)."
+        },
+        {
+          "label": "leave",
+          "do": "The Runner does not trash Akitaro Watanabe."
+        },
+        {
+          "label": "runner-action",
+          "do": "The Runner takes the basic action: spend a click to gain 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "zone(Nanoetching Matrix)",
+          "equals": "archives",
+          "why": "CR 7.1.5: \"Access → Pay the trash cost of the accessed card: Trash it.\" Nanoetching Matrix has trash cost 3."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "10 credits less the trash cost of 3."
+        },
+        {
+          "at": "trash",
+          "observe": "chooser(gain)",
+          "equals": "corp",
+          "why": "Nanoetching Matrix: \"When the Runner trashes this asset, you may gain 2[credit].\" It was rezzed and installed (the ruling says the ability does not work unrezzed), and the ability stays active in Archives until it resolves (CR 9.1.8g)."
+        },
+        {
+          "at": "gain",
+          "observe": "corp.credits",
+          "equals": 7,
+          "why": "Nanoetching Matrix: \"you may gain 2[credit]\". 5 plus 2."
+        },
+        {
+          "at": "gain",
+          "observe": "chooser(tap)",
+          "equals": "runner",
+          "why": "PAD Tap: \"The first time the Corp gains credits through a card ability each turn, you may gain 1[credit].\" This is the Corp's first gain through a card ability this turn, and \"you\" is the Runner."
+        },
+        {
+          "at": "gain",
+          "observe": "legal(tap)",
+          "equals": true,
+          "why": "PAD Tap's ability became pending at the checkpoint after the gain, in a reaction window of its own (CR 10.3.2)."
+        },
+        {
+          "at": "tap",
+          "observe": "runner.credits",
+          "equals": 8,
+          "why": "PAD Tap: \"you may gain 1[credit]\". 7 plus 1."
+        },
+        {
+          "at": "tap",
+          "observe": "corp.credits",
+          "equals": 7,
+          "why": "PAD Tap does not change the Corp's credits."
+        },
+        {
+          "at": "tap",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 7.1.7 ended the access of Nanoetching Matrix, not the breach. Both reaction windows close (CR 9.6.5a, 10.3.2) and the breach goes on with Akitaro Watanabe still a candidate (CR 7.3.4, 7.4.1a)."
+        },
+        {
+          "at": "next",
+          "observe": "legal(next)",
+          "equals": true,
+          "why": "CR 7.1.7: \"If a card moves to another location while it is being accessed, the access ends immediately.\" Only that access ends, not the breach. CR 7.3.4: \"They choose 1 of those cards and access it. This process repeats until there are no longer any candidates.\" Akitaro Watanabe is in the root of the breached server and has not been chosen, so it is still a candidate (CR 7.4.1a, 7.4.3), and the breach returns to step 7.5.4 (CR 7.5.6)."
+        },
+        {
+          "at": "next",
+          "observe": "accessed",
+          "equals": [
+            "Nanoetching Matrix",
+            "Akitaro Watanabe"
+          ],
+          "why": "Both cards in the root are candidates (CR 7.4.1a) and each is accessed once, in the order the Runner chose (CR 7.3.4, 7.5.4 to 7.5.6)."
+        },
+        {
+          "at": "leave",
+          "observe": "run.active",
+          "equals": false,
+          "why": "With no candidate left the breach is complete (CR 7.5.4: \"If they cannot, skip to step 7.5.7\"), the Success Phase is complete (CR 6.9.5c) and the Run Ends Phase finishes the run (CR 6.9.6d)."
+        },
+        {
+          "at": "leave",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "The run reached the Success Phase and was declared successful before the breach (CR 6.9.5a)."
+        },
+        {
+          "at": "leave",
+          "observe": "zone(Akitaro Watanabe)",
+          "equals": "root:remote",
+          "why": "The basic trash ability is optional (CR 7.2.2: \"The Runner may use a single mid-access ability\"). Not used, so the card stays where it is."
+        },
+        {
+          "at": "leave",
+          "observe": "rezzed(Akitaro Watanabe)",
+          "equals": false,
+          "why": "Accessing a card shows it to the Runner (CR 7.1.1, 7.1.2). It does not rez or derez it."
+        },
+        {
+          "at": "runner-action",
+          "observe": "legal(runner-action)",
+          "equals": true,
+          "why": "The run was the Runner's action. Once it is complete the game returns to the paid ability window and then the next action (CR 5.7.1g, 5.7.1e, 5.7.1f: \"If the Runner has any unspent [click], the Runner takes an action.\"). The Runner has 3 clicks left. CR 5.2.7b: \"[click]: Gain 1[credit].\""
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "3 clicks were left after the run. The basic action costs 1 (CR 5.2.7b)."
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.credits",
+          "equals": 9,
+          "why": "8 credits after the run, plus 1 from the basic action (CR 5.2.7b)."
+        }
+      ]
+    },
+    {
+      "id": "7.1.7-padtap-nanoetching-decline",
+      "example": "7.1.7-padtap-nanoetching-decline",
+      "confidence": "derived",
+      "rules": [
+        "7.1.5",
+        "7.1.7",
+        "7.2.2",
+        "7.3.4",
+        "7.4.1a",
+        "7.4.3",
+        "7.5.4",
+        "7.5.6",
+        "7.5.7",
+        "6.9.5",
+        "6.9.6",
+        "9.6.5a",
+        "10.3.2",
+        "5.7.1",
+        "5.2.7b",
+        "9.1.8g",
+        "9.6.9",
+        "9.2.8"
+      ],
+      "cards": [
+        "PAD Tap",
+        "Nanoetching Matrix",
+        "Akitaro Watanabe"
+      ],
+      "position": "Runner's turn. PAD Tap is installed. The Corp has gained no credits this turn. The Runner spent the first click to run a remote server with no ice and has 3 clicks left. The run is successful and the breach has begun. The root of that remote holds Nanoetching Matrix (rezzed) and Akitaro Watanabe (unrezzed). The Runner has 10 credits. The Corp has 5 credits.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Runner chooses Nanoetching Matrix as the first card to access and pays its trash cost of 3 credits to trash it."
+        },
+        {
+          "label": "gain",
+          "do": "The Corp uses Nanoetching Matrix's ability and gains 2 credits."
+        },
+        {
+          "label": "no-tap",
+          "do": "The Runner declines PAD Tap's ability."
+        },
+        {
+          "label": "next",
+          "do": "The breach goes on. The Runner accesses the remaining card in the root, Akitaro Watanabe (choosing it as the next candidate if the game asks)."
+        },
+        {
+          "label": "leave",
+          "do": "The Runner does not trash Akitaro Watanabe."
+        },
+        {
+          "label": "runner-action",
+          "do": "The Runner takes the basic action: spend a click to gain 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "zone(Nanoetching Matrix)",
+          "equals": "archives",
+          "why": "CR 7.1.5: \"Access → Pay the trash cost of the accessed card: Trash it.\" Nanoetching Matrix has trash cost 3."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "10 credits less the trash cost of 3."
+        },
+        {
+          "at": "trash",
+          "observe": "chooser(gain)",
+          "equals": "corp",
+          "why": "Nanoetching Matrix: \"When the Runner trashes this asset, you may gain 2[credit].\" It was rezzed and installed (the ruling says the ability does not work unrezzed), and the ability stays active in Archives until it resolves (CR 9.1.8g)."
+        },
+        {
+          "at": "gain",
+          "observe": "corp.credits",
+          "equals": 7,
+          "why": "Nanoetching Matrix: \"you may gain 2[credit]\". 5 plus 2."
+        },
+        {
+          "at": "gain",
+          "observe": "chooser(no-tap)",
+          "equals": "runner",
+          "why": "PAD Tap: \"The first time the Corp gains credits through a card ability each turn, you may gain 1[credit].\" This is the Corp's first gain through a card ability this turn, and \"you\" is the Runner."
+        },
+        {
+          "at": "gain",
+          "observe": "legal(no-tap)",
+          "equals": true,
+          "why": "CR 9.6.9a: \"Players are not required to trigger optional conditional abilities.\""
+        },
+        {
+          "at": "no-tap",
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "PAD Tap was not used. 7 credits."
+        },
+        {
+          "at": "no-tap",
+          "observe": "corp.credits",
+          "equals": 7,
+          "why": "PAD Tap does not change the Corp's credits."
+        },
+        {
+          "at": "no-tap",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 7.1.7 ended the access of Nanoetching Matrix, not the breach. Both reaction windows close (CR 9.6.5a, 10.3.2) and the breach goes on with Akitaro Watanabe still a candidate (CR 7.3.4, 7.4.1a)."
+        },
+        {
+          "at": "next",
+          "observe": "legal(next)",
+          "equals": true,
+          "why": "CR 7.1.7: \"If a card moves to another location while it is being accessed, the access ends immediately.\" Only that access ends, not the breach. CR 7.3.4: \"They choose 1 of those cards and access it. This process repeats until there are no longer any candidates.\" Akitaro Watanabe is in the root of the breached server and has not been chosen, so it is still a candidate (CR 7.4.1a, 7.4.3), and the breach returns to step 7.5.4 (CR 7.5.6)."
+        },
+        {
+          "at": "next",
+          "observe": "accessed",
+          "equals": [
+            "Nanoetching Matrix",
+            "Akitaro Watanabe"
+          ],
+          "why": "Both cards in the root are candidates (CR 7.4.1a) and each is accessed once, in the order the Runner chose (CR 7.3.4, 7.5.4 to 7.5.6)."
+        },
+        {
+          "at": "leave",
+          "observe": "run.active",
+          "equals": false,
+          "why": "With no candidate left the breach is complete (CR 7.5.4: \"If they cannot, skip to step 7.5.7\"), the Success Phase is complete (CR 6.9.5c) and the Run Ends Phase finishes the run (CR 6.9.6d)."
+        },
+        {
+          "at": "leave",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "The run reached the Success Phase and was declared successful before the breach (CR 6.9.5a)."
+        },
+        {
+          "at": "leave",
+          "observe": "zone(Akitaro Watanabe)",
+          "equals": "root:remote",
+          "why": "The basic trash ability is optional (CR 7.2.2: \"The Runner may use a single mid-access ability\"). Not used, so the card stays where it is."
+        },
+        {
+          "at": "leave",
+          "observe": "rezzed(Akitaro Watanabe)",
+          "equals": false,
+          "why": "Accessing a card shows it to the Runner (CR 7.1.1, 7.1.2). It does not rez or derez it."
+        },
+        {
+          "at": "runner-action",
+          "observe": "legal(runner-action)",
+          "equals": true,
+          "why": "The run was the Runner's action. Once it is complete the game returns to the paid ability window and then the next action (CR 5.7.1g, 5.7.1e, 5.7.1f: \"If the Runner has any unspent [click], the Runner takes an action.\"). The Runner has 3 clicks left. CR 5.2.7b: \"[click]: Gain 1[credit].\""
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "3 clicks were left after the run. The basic action costs 1 (CR 5.2.7b)."
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.credits",
+          "equals": 8,
+          "why": "7 credits after the run, plus 1 from the basic action (CR 5.2.7b)."
+        }
+      ]
+    },
+    {
+      "id": "5.6.2-padtap-hedge-take",
+      "example": "5.6.2-padtap-hedge-take",
+      "confidence": "derived",
+      "rules": [
+        "5.6.2",
+        "5.4.2",
+        "5.2.2",
+        "5.2.6e",
+        "8.6.7",
+        "5.6.3",
+        "5.5.4b",
+        "5.7.1",
+        "5.2.7b",
+        "9.2.1",
+        "9.11.3",
+        "9.6.5a",
+        "9.6.9",
+        "10.3.2",
+        "4.4.6b"
+      ],
+      "cards": [
+        "PAD Tap",
+        "Hedge Fund"
+      ],
+      "position": "Corp's turn, action phase. The Corp has exactly 1 click left, 10 credits, and 2 cards in HQ, one of them Hedge Fund. The Corp has gained no credits through a card ability this turn. The Runner has PAD Tap installed and 5 credits.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp spends its last click and 5 credits to play Hedge Fund, and gains 9 credits."
+        },
+        {
+          "label": "tap",
+          "do": "The Runner uses PAD Tap's ability and gains 1 credit."
+        },
+        {
+          "label": "another-action",
+          "do": "The Corp tries to take another action: the basic action, spend a click to gain 1 credit."
+        },
+        {
+          "label": "pass",
+          "do": "Neither player uses a paid ability, rezzes or scores in any window that opens. The Corp has fewer than 5 cards in HQ, so it discards nothing. Play goes on until a player has to take an action."
+        },
+        {
+          "label": "runner-action",
+          "do": "The Runner takes the basic action: spend a click to gain 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "corp.credits",
+          "equals": 14,
+          "why": "Hedge Fund: play cost 5, \"Gain 9[credit].\" 10 less 5 plus 9."
+        },
+        {
+          "at": "play",
+          "observe": "corp.clicks",
+          "equals": 0,
+          "why": "CR 5.2.6e: \"[click]: Play 1 operation from HQ.\" It was the last click."
+        },
+        {
+          "at": "play",
+          "observe": "chooser(tap)",
+          "equals": "runner",
+          "why": "PAD Tap: \"The first time the Corp gains credits through a card ability each turn, you may gain 1[credit].\" Hedge Fund's play ability is a card ability, this is the first such gain this turn, and \"you\" is the Runner."
+        },
+        {
+          "at": "play",
+          "observe": "legal(tap)",
+          "equals": true,
+          "why": "The checkpoint after the gain marks PAD Tap's ability pending and a reaction window opens for it (CR 9.6.5a, 10.3.2)."
+        },
+        {
+          "at": "tap",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "PAD Tap: \"you may gain 1[credit]\". 5 plus 1."
+        },
+        {
+          "at": "tap",
+          "observe": "zone(Hedge Fund)",
+          "equals": "archives",
+          "why": "CR 8.6.7g: \"Trash the card if applicable.\" Whether PAD Tap's reaction window opens before or after that step, no decision by either player stands between the answer and the trash."
+        },
+        {
+          "at": "tap",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "2 cards less Hedge Fund."
+        },
+        {
+          "at": "another-action",
+          "observe": "legal(another-action)",
+          "equals": false,
+          "why": "The operation was played with the last click. CR 5.6.2b: \"If the Corp has any unspent [click], the Corp takes an action. Otherwise, skip to (d).\" CR 5.4.2: \"Once they have no remaining clicks, the action phase ends.\" An action is initiated by paying its click cost (CR 5.2.2), and the Corp has no click."
+        },
+        {
+          "at": "another-action",
+          "observe": "corp.clicks",
+          "equals": 0,
+          "why": "The Corp had exactly 1 click and spent it on the basic action \"[click]: Play 1 operation from HQ.\" (CR 5.2.6e)."
+        },
+        {
+          "at": "another-action",
+          "observe": "corp.credits",
+          "equals": 14,
+          "why": "The refused action gains nothing."
+        },
+        {
+          "at": "pass",
+          "observe": "turn",
+          "equals": "runner",
+          "why": "Key outside the README table: whose turn it is, \"corp\" or \"runner\" (the active player, CR 9.2.1: \"The active player is the player whose turn it is.\"). After the answer the play of the operation finishes (CR 8.6.7g to 8.6.7i), the game returns to the paid ability window (CR 5.6.2c, 5.6.2a), then with no click left the action phase ends (CR 5.6.2b, 5.6.2d, 5.6.2e), the discard phase runs with nothing to discard (CR 5.6.3a, 5.5.4b) and CR 5.6.3e: \"The Corp's discard phase and turn are complete. Play proceeds to the Runner's turn.\""
+        },
+        {
+          "at": "pass",
+          "observe": "phase",
+          "equals": "action",
+          "why": "Key outside the README table: the phase of the current turn, \"draw\", \"action\" or \"discard\" (CR 5.1.2, 5.1.3). The action phase is the first phase of the Runner's turn (CR 5.4.1, 5.7.1), and the first point where a player must act is step 5.7.1f."
+        },
+        {
+          "at": "pass",
+          "observe": "runner.clicks",
+          "equals": 4,
+          "why": "CR 5.7.1a: \"The Runner gains allotted clicks (default [click][click][click][click]).\""
+        },
+        {
+          "at": "runner-action",
+          "observe": "legal(runner-action)",
+          "equals": true,
+          "why": "CR 5.7.1f: \"If the Runner has any unspent [click], the Runner takes an action.\" CR 5.2.7b: \"[click]: Gain 1[credit].\""
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "4 clicks at the start of the turn, less the 1 spent (CR 5.2.7b)."
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "6 credits before the action, plus 1 (CR 5.2.7b)."
+        }
+      ]
+    },
+    {
+      "id": "5.6.2-padtap-hedge-decline",
+      "example": "5.6.2-padtap-hedge-decline",
+      "confidence": "derived",
+      "rules": [
+        "5.6.2",
+        "5.4.2",
+        "5.2.2",
+        "5.2.6e",
+        "8.6.7",
+        "5.6.3",
+        "5.5.4b",
+        "5.7.1",
+        "5.2.7b",
+        "9.2.1",
+        "9.11.3",
+        "9.6.5a",
+        "9.6.9",
+        "10.3.2",
+        "4.4.6b"
+      ],
+      "cards": [
+        "PAD Tap",
+        "Hedge Fund"
+      ],
+      "position": "Corp's turn, action phase. The Corp has exactly 1 click left, 10 credits, and 2 cards in HQ, one of them Hedge Fund. The Corp has gained no credits through a card ability this turn. The Runner has PAD Tap installed and 5 credits.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp spends its last click and 5 credits to play Hedge Fund, and gains 9 credits."
+        },
+        {
+          "label": "no-tap",
+          "do": "The Runner declines PAD Tap's ability."
+        },
+        {
+          "label": "another-action",
+          "do": "The Corp tries to take another action: the basic action, spend a click to gain 1 credit."
+        },
+        {
+          "label": "pass",
+          "do": "Neither player uses a paid ability, rezzes or scores in any window that opens. The Corp has fewer than 5 cards in HQ, so it discards nothing. Play goes on until a player has to take an action."
+        },
+        {
+          "label": "runner-action",
+          "do": "The Runner takes the basic action: spend a click to gain 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "corp.credits",
+          "equals": 14,
+          "why": "Hedge Fund: play cost 5, \"Gain 9[credit].\" 10 less 5 plus 9."
+        },
+        {
+          "at": "play",
+          "observe": "corp.clicks",
+          "equals": 0,
+          "why": "CR 5.2.6e: \"[click]: Play 1 operation from HQ.\" It was the last click."
+        },
+        {
+          "at": "play",
+          "observe": "chooser(no-tap)",
+          "equals": "runner",
+          "why": "PAD Tap: \"The first time the Corp gains credits through a card ability each turn, you may gain 1[credit].\" Hedge Fund's play ability is a card ability, this is the first such gain this turn, and \"you\" is the Runner."
+        },
+        {
+          "at": "play",
+          "observe": "legal(no-tap)",
+          "equals": true,
+          "why": "CR 9.6.9a: \"Players are not required to trigger optional conditional abilities.\""
+        },
+        {
+          "at": "no-tap",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "PAD Tap was not used. 5 credits."
+        },
+        {
+          "at": "no-tap",
+          "observe": "zone(Hedge Fund)",
+          "equals": "archives",
+          "why": "CR 8.6.7g: \"Trash the card if applicable.\" Whether PAD Tap's reaction window opens before or after that step, no decision by either player stands between the answer and the trash."
+        },
+        {
+          "at": "no-tap",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "2 cards less Hedge Fund."
+        },
+        {
+          "at": "another-action",
+          "observe": "legal(another-action)",
+          "equals": false,
+          "why": "The operation was played with the last click. CR 5.6.2b: \"If the Corp has any unspent [click], the Corp takes an action. Otherwise, skip to (d).\" CR 5.4.2: \"Once they have no remaining clicks, the action phase ends.\" An action is initiated by paying its click cost (CR 5.2.2), and the Corp has no click."
+        },
+        {
+          "at": "another-action",
+          "observe": "corp.clicks",
+          "equals": 0,
+          "why": "The Corp had exactly 1 click and spent it on the basic action \"[click]: Play 1 operation from HQ.\" (CR 5.2.6e)."
+        },
+        {
+          "at": "another-action",
+          "observe": "corp.credits",
+          "equals": 14,
+          "why": "The refused action gains nothing."
+        },
+        {
+          "at": "pass",
+          "observe": "turn",
+          "equals": "runner",
+          "why": "Key outside the README table: whose turn it is, \"corp\" or \"runner\" (the active player, CR 9.2.1: \"The active player is the player whose turn it is.\"). After the answer the play of the operation finishes (CR 8.6.7g to 8.6.7i), the game returns to the paid ability window (CR 5.6.2c, 5.6.2a), then with no click left the action phase ends (CR 5.6.2b, 5.6.2d, 5.6.2e), the discard phase runs with nothing to discard (CR 5.6.3a, 5.5.4b) and CR 5.6.3e: \"The Corp's discard phase and turn are complete. Play proceeds to the Runner's turn.\""
+        },
+        {
+          "at": "pass",
+          "observe": "phase",
+          "equals": "action",
+          "why": "Key outside the README table: the phase of the current turn, \"draw\", \"action\" or \"discard\" (CR 5.1.2, 5.1.3). The action phase is the first phase of the Runner's turn (CR 5.4.1, 5.7.1), and the first point where a player must act is step 5.7.1f."
+        },
+        {
+          "at": "pass",
+          "observe": "runner.clicks",
+          "equals": 4,
+          "why": "CR 5.7.1a: \"The Runner gains allotted clicks (default [click][click][click][click]).\""
+        },
+        {
+          "at": "runner-action",
+          "observe": "legal(runner-action)",
+          "equals": true,
+          "why": "CR 5.7.1f: \"If the Runner has any unspent [click], the Runner takes an action.\" CR 5.2.7b: \"[click]: Gain 1[credit].\""
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "4 clicks at the start of the turn, less the 1 spent (CR 5.2.7b)."
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "5 credits before the action, plus 1 (CR 5.2.7b)."
+        }
+      ]
+    },
+    {
+      "id": "5.6.2-chronos-neural-emp",
+      "example": "5.6.2-chronos-neural-emp",
+      "confidence": "derived",
+      "rules": [
+        "5.6.2",
+        "5.4.2",
+        "5.2.2",
+        "5.2.6e",
+        "8.6.7",
+        "5.6.3",
+        "5.5.4b",
+        "5.7.1",
+        "5.2.7b",
+        "9.2.1",
+        "10.4.1",
+        "10.4.2a",
+        "10.4.3a"
+      ],
+      "cards": [
+        "Chronos Protocol: Selective Mind-mapping",
+        "Neural EMP"
+      ],
+      "position": "Corp's turn, action phase. The Corp's identity is Chronos Protocol: Selective Mind-mapping. The Corp has exactly 1 click left, 5 credits, and 2 cards in HQ, one of them Neural EMP. The Runner made a run during their last turn. The Runner has suffered no damage this turn, has nothing installed that prevents damage, has 5 credits, and holds exactly 3 cards in the grip: Sure Gamble, Diesel and Easy Mark. The heap is empty.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp spends its last click and 2 credits to play Neural EMP. It resolves up to the point where the Corp is asked about Chronos Protocol."
+        },
+        {
+          "label": "choose",
+          "do": "The Corp uses Chronos Protocol's ability: it looks at the grip and selects Diesel as the card to be trashed."
+        },
+        {
+          "label": "another-action",
+          "do": "The Corp tries to take another action: the basic action, spend a click to gain 1 credit."
+        },
+        {
+          "label": "pass",
+          "do": "Neither player uses a paid ability, rezzes or scores in any window that opens. The Corp has fewer than 5 cards in HQ, so it discards nothing. Play goes on until a player has to take an action."
+        },
+        {
+          "label": "runner-action",
+          "do": "The Runner takes the basic action: spend a click to gain 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Neural EMP: \"Play only if the Runner made a run during their last turn.\" They did."
+        },
+        {
+          "at": "play",
+          "observe": "corp.credits",
+          "equals": 3,
+          "why": "Neural EMP: play cost 2. 5 less 2."
+        },
+        {
+          "at": "play",
+          "observe": "chooser(choose)",
+          "equals": "corp",
+          "why": "Neural EMP: \"Do 1 net damage.\" Chronos Protocol: \"For the first net damage the Runner suffers each turn, you may look at the Runner's grip and select the card that is trashed.\" This is the first net damage this turn, and \"you\" is the Corp."
+        },
+        {
+          "at": "choose",
+          "observe": "zone(Diesel)",
+          "equals": "heap",
+          "why": "Chronos Protocol: the Corp selects \"the card that is trashed\". The 1 net damage trashes 1 card from the grip (CR 10.4.2a), and it is the selected one."
+        },
+        {
+          "at": "choose",
+          "observe": "zone(Sure Gamble)",
+          "equals": "grip",
+          "why": "1 net damage trashes 1 card (CR 10.4.2a), and that card is Diesel."
+        },
+        {
+          "at": "choose",
+          "observe": "zone(Easy Mark)",
+          "equals": "grip",
+          "why": "1 net damage trashes 1 card (CR 10.4.2a), and that card is Diesel."
+        },
+        {
+          "at": "choose",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "3 cards less the 1 trashed."
+        },
+        {
+          "at": "choose",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Diesel only."
+        },
+        {
+          "at": "choose",
+          "observe": "zone(Neural EMP)",
+          "equals": "archives",
+          "why": "CR 8.6.7g: \"Trash the card if applicable.\" Its only play ability has resolved."
+        },
+        {
+          "at": "another-action",
+          "observe": "legal(another-action)",
+          "equals": false,
+          "why": "The operation was played with the last click. CR 5.6.2b: \"If the Corp has any unspent [click], the Corp takes an action. Otherwise, skip to (d).\" CR 5.4.2: \"Once they have no remaining clicks, the action phase ends.\" An action is initiated by paying its click cost (CR 5.2.2), and the Corp has no click."
+        },
+        {
+          "at": "another-action",
+          "observe": "corp.clicks",
+          "equals": 0,
+          "why": "The Corp had exactly 1 click and spent it on the basic action \"[click]: Play 1 operation from HQ.\" (CR 5.2.6e)."
+        },
+        {
+          "at": "another-action",
+          "observe": "corp.credits",
+          "equals": 3,
+          "why": "The refused action gains nothing."
+        },
+        {
+          "at": "pass",
+          "observe": "turn",
+          "equals": "runner",
+          "why": "Key outside the README table: whose turn it is, \"corp\" or \"runner\" (the active player, CR 9.2.1: \"The active player is the player whose turn it is.\"). After the answer the play of the operation finishes (CR 8.6.7g to 8.6.7i), the game returns to the paid ability window (CR 5.6.2c, 5.6.2a), then with no click left the action phase ends (CR 5.6.2b, 5.6.2d, 5.6.2e), the discard phase runs with nothing to discard (CR 5.6.3a, 5.5.4b) and CR 5.6.3e: \"The Corp's discard phase and turn are complete. Play proceeds to the Runner's turn.\""
+        },
+        {
+          "at": "pass",
+          "observe": "phase",
+          "equals": "action",
+          "why": "Key outside the README table: the phase of the current turn, \"draw\", \"action\" or \"discard\" (CR 5.1.2, 5.1.3). The action phase is the first phase of the Runner's turn (CR 5.4.1, 5.7.1), and the first point where a player must act is step 5.7.1f."
+        },
+        {
+          "at": "pass",
+          "observe": "runner.clicks",
+          "equals": 4,
+          "why": "CR 5.7.1a: \"The Runner gains allotted clicks (default [click][click][click][click]).\""
+        },
+        {
+          "at": "runner-action",
+          "observe": "legal(runner-action)",
+          "equals": true,
+          "why": "CR 5.7.1f: \"If the Runner has any unspent [click], the Runner takes an action.\" CR 5.2.7b: \"[click]: Gain 1[credit].\""
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "4 clicks at the start of the turn, less the 1 spent (CR 5.2.7b)."
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "5 credits before the action, plus 1 (CR 5.2.7b)."
+        }
+      ]
+    },
+    {
+      "id": "5.6.2-bad-times-memory",
+      "example": "5.6.2-bad-times-memory",
+      "confidence": "derived",
+      "rules": [
+        "5.6.2",
+        "5.4.2",
+        "5.2.2",
+        "5.2.6e",
+        "8.6.7",
+        "5.6.3",
+        "5.5.4b",
+        "5.7.1",
+        "5.2.7b",
+        "9.2.1",
+        "1.20.2",
+        "1.20.3",
+        "3.9.3c",
+        "10.3.1e",
+        "10.3.1b",
+        "9.11.3"
+      ],
+      "cards": [
+        "Bad Times",
+        "Corroder",
+        "Mimic",
+        "Gordian Blade",
+        "Yog.0"
+      ],
+      "position": "Corp's turn, action phase. The Corp has exactly 1 click left, 5 credits, and 2 cards in HQ, one of them Bad Times. The Runner has 1 tag, 5 credits, the starting memory limit of 4 with nothing installed that changes it, and exactly four installed programs, each with memory cost 1: Corroder, Mimic, Gordian Blade and Yog.0. The heap is empty.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp spends its last click and 4 credits to play Bad Times."
+        },
+        {
+          "label": "try-one",
+          "do": "The Runner tries to settle the memory limit by trashing Corroder only."
+        },
+        {
+          "label": "try-three",
+          "do": "The Runner tries to settle the memory limit by trashing Corroder, Mimic and Gordian Blade."
+        },
+        {
+          "label": "choose",
+          "do": "The Runner chooses to trash Corroder and Mimic."
+        },
+        {
+          "label": "another-action",
+          "do": "The Corp tries to take another action: the basic action, spend a click to gain 1 credit."
+        },
+        {
+          "label": "pass",
+          "do": "Neither player uses a paid ability, rezzes or scores in any window that opens. The Corp has fewer than 5 cards in HQ, so it discards nothing. Play goes on until a player has to take an action."
+        },
+        {
+          "label": "runner-action",
+          "do": "The Runner takes the basic action: spend a click to gain 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Bad Times: \"Play only if the Runner is tagged.\" The Runner has 1 tag (CR 10.5.2)."
+        },
+        {
+          "at": "play",
+          "observe": "corp.credits",
+          "equals": 1,
+          "why": "Bad Times: play cost 4. 5 less 4."
+        },
+        {
+          "at": "play",
+          "observe": "runner.memoryLimit",
+          "equals": 2,
+          "why": "Bad Times: \"The Runner's memory limit is reduced by 2 until the end of the turn.\" 4 less 2 (CR 1.20.2)."
+        },
+        {
+          "at": "play",
+          "observe": "chooser(choose)",
+          "equals": "runner",
+          "why": "CR 10.3.1e: \"If there are multiple distinct appropriate sets, and one player controls all the objects in each of those sets, that player chooses which set to trash.\" The programs are the Runner's. The ruling on Bad Times: \"The Runner can choose which programs to trash and which memory to lose\"."
+        },
+        {
+          "at": "try-one",
+          "observe": "legal(try-one)",
+          "equals": false,
+          "why": "Three programs would still use 3 memory against a limit of 2. CR 3.9.3c: the Runner must trash programs \"such that the total memory cost of the remaining programs does not exceed their memory limit\"."
+        },
+        {
+          "at": "try-three",
+          "observe": "legal(try-three)",
+          "equals": false,
+          "why": "CR 10.3.1e: a set is appropriate only \"if no object can be removed from the set while maintaining that property\". Its example, for this card: \"nor can they trash any set of more than one program with a greater total memory cost than 2[MU]\"."
+        },
+        {
+          "at": "choose",
+          "observe": "legal(choose)",
+          "equals": true,
+          "why": "CR 10.3.1e example: \"The Runner can trash any two programs with a memory cost of 1[MU] each\"."
+        },
+        {
+          "at": "choose",
+          "observe": "zone(Corroder)",
+          "equals": "heap",
+          "why": "Chosen to be trashed (CR 10.3.1e)."
+        },
+        {
+          "at": "choose",
+          "observe": "zone(Mimic)",
+          "equals": "heap",
+          "why": "Chosen to be trashed (CR 10.3.1e)."
+        },
+        {
+          "at": "choose",
+          "observe": "zone(Gordian Blade)",
+          "equals": "rig",
+          "why": "Not in the chosen set."
+        },
+        {
+          "at": "choose",
+          "observe": "zone(Yog.0)",
+          "equals": "rig",
+          "why": "Not in the chosen set."
+        },
+        {
+          "at": "choose",
+          "observe": "runner.memoryUsed",
+          "equals": 2,
+          "why": "Two programs of memory cost 1 remain (CR 1.20.3)."
+        },
+        {
+          "at": "choose",
+          "observe": "runner.memoryLimit",
+          "equals": 2,
+          "why": "Still the Corp's turn, so Bad Times still applies."
+        },
+        {
+          "at": "choose",
+          "observe": "zone(Bad Times)",
+          "equals": "archives",
+          "why": "CR 8.6.7g: \"Trash the card if applicable.\" Its effect lasts on its own (CR 8.6.4)."
+        },
+        {
+          "at": "choose",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "Bad Times needs a tag and does not remove it."
+        },
+        {
+          "at": "another-action",
+          "observe": "legal(another-action)",
+          "equals": false,
+          "why": "The operation was played with the last click. CR 5.6.2b: \"If the Corp has any unspent [click], the Corp takes an action. Otherwise, skip to (d).\" CR 5.4.2: \"Once they have no remaining clicks, the action phase ends.\" An action is initiated by paying its click cost (CR 5.2.2), and the Corp has no click."
+        },
+        {
+          "at": "another-action",
+          "observe": "corp.clicks",
+          "equals": 0,
+          "why": "The Corp had exactly 1 click and spent it on the basic action \"[click]: Play 1 operation from HQ.\" (CR 5.2.6e)."
+        },
+        {
+          "at": "another-action",
+          "observe": "corp.credits",
+          "equals": 1,
+          "why": "The refused action gains nothing."
+        },
+        {
+          "at": "pass",
+          "observe": "turn",
+          "equals": "runner",
+          "why": "Key outside the README table: whose turn it is, \"corp\" or \"runner\" (the active player, CR 9.2.1: \"The active player is the player whose turn it is.\"). After the answer the play of the operation finishes (CR 8.6.7g to 8.6.7i), the game returns to the paid ability window (CR 5.6.2c, 5.6.2a), then with no click left the action phase ends (CR 5.6.2b, 5.6.2d, 5.6.2e), the discard phase runs with nothing to discard (CR 5.6.3a, 5.5.4b) and CR 5.6.3e: \"The Corp's discard phase and turn are complete. Play proceeds to the Runner's turn.\""
+        },
+        {
+          "at": "pass",
+          "observe": "phase",
+          "equals": "action",
+          "why": "Key outside the README table: the phase of the current turn, \"draw\", \"action\" or \"discard\" (CR 5.1.2, 5.1.3). The action phase is the first phase of the Runner's turn (CR 5.4.1, 5.7.1), and the first point where a player must act is step 5.7.1f."
+        },
+        {
+          "at": "pass",
+          "observe": "runner.clicks",
+          "equals": 4,
+          "why": "CR 5.7.1a: \"The Runner gains allotted clicks (default [click][click][click][click]).\""
+        },
+        {
+          "at": "pass",
+          "observe": "runner.memoryLimit",
+          "equals": 4,
+          "why": "Bad Times: \"until the end of the turn.\" The Corp's turn has ended (CR 5.6.3d), the effect has expired (CR 10.3.1b), and the limit is the starting 4 again (CR 1.20.2)."
+        },
+        {
+          "at": "pass",
+          "observe": "runner.memoryUsed",
+          "equals": 2,
+          "why": "Gordian Blade and Yog.0, 1 memory each. Trashed programs do not come back when the limit does."
+        },
+        {
+          "at": "pass",
+          "observe": "zone(Corroder)",
+          "equals": "heap",
+          "why": "It was trashed (CR 3.9.3c). The end of the effect does not return it."
+        },
+        {
+          "at": "runner-action",
+          "observe": "legal(runner-action)",
+          "equals": true,
+          "why": "CR 5.7.1f: \"If the Runner has any unspent [click], the Runner takes an action.\" CR 5.2.7b: \"[click]: Gain 1[credit].\""
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "4 clicks at the start of the turn, less the 1 spent (CR 5.2.7b)."
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "5 credits before the action, plus 1 (CR 5.2.7b)."
+        }
+      ]
+    },
+    {
+      "id": "5.6.2-net-analytics-draw",
+      "example": "5.6.2-net-analytics-draw",
+      "confidence": "inferred",
+      "rules": [
+        "5.6.2",
+        "5.4.2",
+        "5.2.2",
+        "5.2.6e",
+        "8.6.7",
+        "5.6.3",
+        "5.5.4b",
+        "5.7.1",
+        "5.2.7b",
+        "9.2.1",
+        "1.14.3a",
+        "9.3.2b",
+        "9.6.5c",
+        "10.5.1"
+      ],
+      "cards": [
+        "Net Analytics",
+        "Backroom Machinations",
+        "Unleash",
+        "Synapse Global: Faster than Thought"
+      ],
+      "position": "Corp's turn, action phase. The Corp has exactly 1 click left, 5 credits, and 2 cards in HQ, one of them Backroom Machinations. Net Analytics is rezzed in the root of a remote server. The Corp's score area is empty. The Runner has exactly 1 tag and 5 credits. (The caller offered IP Enforcement as the example. The lookup prints no play cost for it, so this case uses Backroom Machinations, which removes a tag as a cost in the same way.)",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp spends its last click and 2 credits and removes the Runner's 1 tag (the additional cost) to play Backroom Machinations, which resolves."
+        },
+        {
+          "label": "answer",
+          "do": "The Corp tries to use Net Analytics's ability to draw 1 card (it answers yes if the game asks, whenever it asks)."
+        },
+        {
+          "label": "another-action",
+          "do": "The Corp tries to take another action: the basic action, spend a click to gain 1 credit."
+        },
+        {
+          "label": "pass",
+          "do": "Neither player uses a paid ability, rezzes or scores in any window that opens. The Corp has fewer than 5 cards in HQ, so it discards nothing. Play goes on until a player has to take an action."
+        },
+        {
+          "label": "runner-action",
+          "do": "The Runner takes the basic action: spend a click to gain 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "Backroom Machinations: \"As an additional cost to play this operation, remove 1 tag.\" 1 less 1."
+        },
+        {
+          "at": "play",
+          "observe": "corp.credits",
+          "equals": 3,
+          "why": "Backroom Machinations: play cost 2. 5 less 2."
+        },
+        {
+          "at": "play",
+          "observe": "zone(Backroom Machinations)",
+          "equals": "corp-score",
+          "why": "Backroom Machinations: \"Add this operation to your score area as an agenda worth 1 agenda point.\""
+        },
+        {
+          "at": "play",
+          "observe": "corp.score",
+          "equals": 1,
+          "why": "An agenda worth 1 agenda point (CR 1.17.1)."
+        },
+        {
+          "at": "answer",
+          "observe": "legal(answer)",
+          "equals": false,
+          "why": "Net Analytics: \"Whenever the Runner avoids or removes 1 or more tags, you may draw 1 card.\" The printed condition names the Runner as the one who removes. Here the Corp removed the tag: CR 1.14.3a says \"Either player can remove tags or bad publicity from themself or their opponent to pay costs\", and a ruling on Unleash describes the same kind of cost as the Corp acting (\"The Corp is playing as Synapse Global and removes a tag to play Unleash\"). So the condition is not met and there is nothing to answer. Reading rejected: any removal of a tag from the Runner counts, whoever removes it. Synapse Global: Faster than Thought prints that wider condition in other words (\"The first time each turn a tag is removed\"), which is why I read Net Analytics as the narrower one."
+        },
+        {
+          "at": "answer",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "2 cards less Backroom Machinations, and no card drawn."
+        },
+        {
+          "at": "another-action",
+          "observe": "legal(another-action)",
+          "equals": false,
+          "why": "The operation was played with the last click. CR 5.6.2b: \"If the Corp has any unspent [click], the Corp takes an action. Otherwise, skip to (d).\" CR 5.4.2: \"Once they have no remaining clicks, the action phase ends.\" An action is initiated by paying its click cost (CR 5.2.2), and the Corp has no click."
+        },
+        {
+          "at": "another-action",
+          "observe": "corp.clicks",
+          "equals": 0,
+          "why": "The Corp had exactly 1 click and spent it on the basic action \"[click]: Play 1 operation from HQ.\" (CR 5.2.6e)."
+        },
+        {
+          "at": "another-action",
+          "observe": "corp.credits",
+          "equals": 3,
+          "why": "The refused action gains nothing."
+        },
+        {
+          "at": "pass",
+          "observe": "turn",
+          "equals": "runner",
+          "why": "Key outside the README table: whose turn it is, \"corp\" or \"runner\" (the active player, CR 9.2.1: \"The active player is the player whose turn it is.\"). After the answer the play of the operation finishes (CR 8.6.7g to 8.6.7i), the game returns to the paid ability window (CR 5.6.2c, 5.6.2a), then with no click left the action phase ends (CR 5.6.2b, 5.6.2d, 5.6.2e), the discard phase runs with nothing to discard (CR 5.6.3a, 5.5.4b) and CR 5.6.3e: \"The Corp's discard phase and turn are complete. Play proceeds to the Runner's turn.\""
+        },
+        {
+          "at": "pass",
+          "observe": "phase",
+          "equals": "action",
+          "why": "Key outside the README table: the phase of the current turn, \"draw\", \"action\" or \"discard\" (CR 5.1.2, 5.1.3). The action phase is the first phase of the Runner's turn (CR 5.4.1, 5.7.1), and the first point where a player must act is step 5.7.1f."
+        },
+        {
+          "at": "pass",
+          "observe": "runner.clicks",
+          "equals": 4,
+          "why": "CR 5.7.1a: \"The Runner gains allotted clicks (default [click][click][click][click]).\""
+        },
+        {
+          "at": "runner-action",
+          "observe": "legal(runner-action)",
+          "equals": true,
+          "why": "CR 5.7.1f: \"If the Runner has any unspent [click], the Runner takes an action.\" CR 5.2.7b: \"[click]: Gain 1[credit].\""
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "4 clicks at the start of the turn, less the 1 spent (CR 5.2.7b)."
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "5 credits before the action, plus 1 (CR 5.2.7b)."
+        }
+      ]
+    },
+    {
+      "id": "5.6.2-net-analytics-decline",
+      "example": "5.6.2-net-analytics-decline",
+      "confidence": "inferred",
+      "rules": [
+        "5.6.2",
+        "5.4.2",
+        "5.2.2",
+        "5.2.6e",
+        "8.6.7",
+        "5.6.3",
+        "5.5.4b",
+        "5.7.1",
+        "5.2.7b",
+        "9.2.1",
+        "1.14.3a",
+        "9.3.2b",
+        "9.6.5c",
+        "10.5.1",
+        "9.12.2c"
+      ],
+      "cards": [
+        "Net Analytics",
+        "Bigger Picture",
+        "Unleash",
+        "Synapse Global: Faster than Thought"
+      ],
+      "position": "Corp's turn, action phase. The Corp has exactly 1 click left, 5 credits, and 2 cards in HQ, one of them Bigger Picture. Net Analytics is rezzed in the root of a remote server. The Runner has exactly 1 tag, 7 credits, and nothing installed that prevents or avoids anything. (This case removes the tag with an effect, where 5.6.2-net-analytics-draw removes it as a cost.)",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp spends its last click to play Bigger Picture (play cost 0) and chooses its second option, removing the Runner's 1 tag. The operation resolves."
+        },
+        {
+          "label": "answer",
+          "do": "The Corp is asked about Net Analytics's ability and declines to draw (if the game asks, whenever it asks)."
+        },
+        {
+          "label": "another-action",
+          "do": "The Corp tries to take another action: the basic action, spend a click to gain 1 credit."
+        },
+        {
+          "label": "pass",
+          "do": "Neither player uses a paid ability, rezzes or scores in any window that opens. The Corp has fewer than 5 cards in HQ, so it discards nothing. Play goes on until a player has to take an action."
+        },
+        {
+          "label": "runner-action",
+          "do": "The Runner takes the basic action: spend a click to gain 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Bigger Picture: \"Play only if the Runner is tagged.\" The Runner has 1 tag (CR 10.5.2)."
+        },
+        {
+          "at": "play",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "Bigger Picture: \"Remove any number of tags.\" The Corp removed the 1 tag."
+        },
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 2,
+          "why": "Bigger Picture: \"The Runner loses 5[credit] for each tag removed this way.\" 7 less 5."
+        },
+        {
+          "at": "play",
+          "observe": "corp.credits",
+          "equals": 10,
+          "why": "Bigger Picture: \"Gain credits equal to the number of credits the Runner lost.\" 5 plus 5, and the play cost is 0."
+        },
+        {
+          "at": "answer",
+          "observe": "legal(answer)",
+          "equals": false,
+          "why": "The game does not ask. Net Analytics: \"Whenever the Runner avoids or removes 1 or more tags, you may draw 1 card.\" The printed condition names the Runner as the one who removes. Here the Corp removed the tag: CR 1.14.3a says \"Either player can remove tags or bad publicity from themself or their opponent to pay costs\", and a ruling on Unleash describes the same kind of cost as the Corp acting (\"The Corp is playing as Synapse Global and removes a tag to play Unleash\"). So the condition is not met and there is nothing to answer. Reading rejected: any removal of a tag from the Runner counts, whoever removes it. Synapse Global: Faster than Thought prints that wider condition in other words (\"The first time each turn a tag is removed\"), which is why I read Net Analytics as the narrower one. Here the tag is removed by the Corp's play ability, not as a cost, and \"you\" in Bigger Picture's instruction is still the Corp."
+        },
+        {
+          "at": "answer",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "2 cards less Bigger Picture, and no card drawn on either reading."
+        },
+        {
+          "at": "answer",
+          "observe": "zone(Bigger Picture)",
+          "equals": "archives",
+          "why": "CR 8.6.7g: \"Trash the card if applicable.\""
+        },
+        {
+          "at": "another-action",
+          "observe": "legal(another-action)",
+          "equals": false,
+          "why": "The operation was played with the last click. CR 5.6.2b: \"If the Corp has any unspent [click], the Corp takes an action. Otherwise, skip to (d).\" CR 5.4.2: \"Once they have no remaining clicks, the action phase ends.\" An action is initiated by paying its click cost (CR 5.2.2), and the Corp has no click."
+        },
+        {
+          "at": "another-action",
+          "observe": "corp.clicks",
+          "equals": 0,
+          "why": "The Corp had exactly 1 click and spent it on the basic action \"[click]: Play 1 operation from HQ.\" (CR 5.2.6e)."
+        },
+        {
+          "at": "another-action",
+          "observe": "corp.credits",
+          "equals": 10,
+          "why": "The refused action gains nothing."
+        },
+        {
+          "at": "pass",
+          "observe": "turn",
+          "equals": "runner",
+          "why": "Key outside the README table: whose turn it is, \"corp\" or \"runner\" (the active player, CR 9.2.1: \"The active player is the player whose turn it is.\"). After the answer the play of the operation finishes (CR 8.6.7g to 8.6.7i), the game returns to the paid ability window (CR 5.6.2c, 5.6.2a), then with no click left the action phase ends (CR 5.6.2b, 5.6.2d, 5.6.2e), the discard phase runs with nothing to discard (CR 5.6.3a, 5.5.4b) and CR 5.6.3e: \"The Corp's discard phase and turn are complete. Play proceeds to the Runner's turn.\""
+        },
+        {
+          "at": "pass",
+          "observe": "phase",
+          "equals": "action",
+          "why": "Key outside the README table: the phase of the current turn, \"draw\", \"action\" or \"discard\" (CR 5.1.2, 5.1.3). The action phase is the first phase of the Runner's turn (CR 5.4.1, 5.7.1), and the first point where a player must act is step 5.7.1f."
+        },
+        {
+          "at": "pass",
+          "observe": "runner.clicks",
+          "equals": 4,
+          "why": "CR 5.7.1a: \"The Runner gains allotted clicks (default [click][click][click][click]).\""
+        },
+        {
+          "at": "runner-action",
+          "observe": "legal(runner-action)",
+          "equals": true,
+          "why": "CR 5.7.1f: \"If the Runner has any unspent [click], the Runner takes an action.\" CR 5.2.7b: \"[click]: Gain 1[credit].\""
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "4 clicks at the start of the turn, less the 1 spent (CR 5.2.7b)."
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "2 credits before the action, plus 1 (CR 5.2.7b)."
+        }
+      ]
+    },
+    {
+      "id": "5.7.1-comet-decline",
+      "example": "5.7.1-comet-decline",
+      "confidence": "derived",
+      "rules": [
+        "5.7.1",
+        "5.4.2",
+        "5.2.2",
+        "5.2.7e",
+        "8.6.7",
+        "5.7.2",
+        "5.5.4b",
+        "5.6.1",
+        "5.6.2",
+        "5.2.6b",
+        "9.2.1",
+        "9.6.9",
+        "8.6.2"
+      ],
+      "cards": [
+        "Comet",
+        "Sure Gamble"
+      ],
+      "position": "Runner's turn, action phase. The Runner has exactly 1 click left, 10 credits, Comet installed, and exactly 2 cards in the grip, both Sure Gamble. The Runner has played no event this turn. The heap is empty. The Corp has 5 credits, 2 cards in HQ and 10 cards in R&D.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner spends the last click and 5 credits to play one Sure Gamble. Go on until Comet's offer is open (it may come before or after Sure Gamble's credits)."
+        },
+        {
+          "label": "decline",
+          "do": "The Runner declines Comet's offer. Sure Gamble finishes resolving."
+        },
+        {
+          "label": "another-action",
+          "do": "The Runner tries to play the second Sure Gamble anyway, as an action or through Comet."
+        },
+        {
+          "label": "pass",
+          "do": "Neither player uses a paid ability or rezzes anything in any window that opens. The Runner has fewer than 5 cards in the grip, so discards nothing. Play goes on until a player has to take an action."
+        },
+        {
+          "label": "corp-action",
+          "do": "The Corp takes the basic action: spend a click to gain 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "CR 5.2.7e: \"[click]: Play 1 event from the grip.\" It was the last click."
+        },
+        {
+          "at": "play",
+          "observe": "chooser(decline)",
+          "equals": "runner",
+          "why": "Comet: \"The first time you play an event each turn, you may play another event (without spending a click) after the first one resolves.\" This is the first event this turn, and \"you\" is the Runner."
+        },
+        {
+          "at": "play",
+          "observe": "legal(decline)",
+          "equals": true,
+          "why": "Comet says \"may\". CR 9.6.9a: \"Players are not required to trigger optional conditional abilities.\""
+        },
+        {
+          "at": "decline",
+          "observe": "runner.credits",
+          "equals": 14,
+          "why": "Sure Gamble: play cost 5, \"Gain 9[credit].\" 10 less 5 plus 9."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "The second Sure Gamble was not played."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "CR 8.6.7g: the played Sure Gamble is trashed."
+        },
+        {
+          "at": "another-action",
+          "observe": "legal(another-action)",
+          "equals": false,
+          "why": "Comet's offer was declined, and it was for \"the first time you play an event each turn\", which has passed. Playing an event as an action costs a click (CR 5.2.7e), and the Runner has none. CR 5.7.1f: \"If the Runner has any unspent [click], the Runner takes an action. Otherwise, skip to (h).\""
+        },
+        {
+          "at": "another-action",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "The Runner had exactly 1 click and spent it on the basic action \"[click]: Play 1 event from the grip.\" (CR 5.2.7e)."
+        },
+        {
+          "at": "another-action",
+          "observe": "runner.credits",
+          "equals": 14,
+          "why": "The refused action changes nothing."
+        },
+        {
+          "at": "pass",
+          "observe": "turn",
+          "equals": "corp",
+          "why": "Key outside the README table: whose turn it is, \"corp\" or \"runner\" (the active player, CR 9.2.1: \"The active player is the player whose turn it is.\"). When the play of the event is complete (CR 8.6.7i) the game returns to the paid ability window (CR 5.7.1g, 5.7.1e), then with no click left the action phase ends (CR 5.7.1f, 5.7.1h, 5.7.1i), the discard phase runs with nothing to discard (CR 5.7.2a, 5.5.4b) and CR 5.7.2e: \"The Runner's discard phase and turn are complete. Play proceeds to the Corp's turn.\""
+        },
+        {
+          "at": "pass",
+          "observe": "phase",
+          "equals": "action",
+          "why": "Key outside the README table: the phase of the current turn, \"draw\", \"action\" or \"discard\" (CR 5.1.2, 5.1.3). The Corp's draw phase has no step where a player must act when both pass its window (CR 5.6.1a to 5.6.1f). The first point where a player must act is step 5.6.2b of the action phase."
+        },
+        {
+          "at": "pass",
+          "observe": "corp.clicks",
+          "equals": 3,
+          "why": "CR 5.6.1a: \"The Corp gains their allotted clicks (default [click][click][click]).\""
+        },
+        {
+          "at": "pass",
+          "observe": "corp.hq",
+          "equals": 3,
+          "why": "CR 5.6.1e: \"The Corp performs their mandatory draw.\" 2 cards in HQ plus the 1 drawn."
+        },
+        {
+          "at": "corp-action",
+          "observe": "legal(corp-action)",
+          "equals": true,
+          "why": "CR 5.6.2b: \"If the Corp has any unspent [click], the Corp takes an action.\" CR 5.2.6b: \"[click]: Gain 1[credit].\""
+        },
+        {
+          "at": "corp-action",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "3 allotted clicks less the 1 spent (CR 5.2.6b)."
+        },
+        {
+          "at": "corp-action",
+          "observe": "corp.credits",
+          "equals": 6,
+          "why": "5 credits before the action, plus 1 (CR 5.2.6b)."
+        },
+        {
+          "at": "another-action",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "The second Sure Gamble stays in the grip."
+        }
+      ]
+    },
+    {
+      "id": "5.7.1-comet-accept",
+      "example": "5.7.1-comet-accept",
+      "confidence": "derived",
+      "rules": [
+        "5.7.1",
+        "5.4.2",
+        "5.2.2",
+        "5.2.7e",
+        "8.6.7",
+        "5.7.2",
+        "5.5.4b",
+        "5.6.1",
+        "5.6.2",
+        "5.2.6b",
+        "9.2.1",
+        "9.6.9",
+        "8.6.2",
+        "9.3.2b"
+      ],
+      "cards": [
+        "Comet",
+        "Sure Gamble",
+        "Easy Mark"
+      ],
+      "position": "Runner's turn, action phase. The Runner has exactly 1 click left, 10 credits, Comet installed, and exactly 3 cards in the grip: two copies of Sure Gamble and Easy Mark. The Runner has played no event this turn. The heap is empty. The Corp has 5 credits, 2 cards in HQ and 10 cards in R&D.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner spends the last click and 5 credits to play one Sure Gamble. Go on until Comet's offer is open (it may come before or after Sure Gamble's credits)."
+        },
+        {
+          "label": "accept",
+          "do": "The Runner accepts Comet's offer. The first Sure Gamble finishes resolving."
+        },
+        {
+          "label": "second",
+          "do": "Through Comet, the Runner plays the second Sure Gamble, paying its 5 credits and no click."
+        },
+        {
+          "label": "another-action",
+          "do": "The Runner tries to play Easy Mark as well, as an action or through Comet."
+        },
+        {
+          "label": "pass",
+          "do": "Neither player uses a paid ability or rezzes anything in any window that opens. The Runner has fewer than 5 cards in the grip, so discards nothing. Play goes on until a player has to take an action."
+        },
+        {
+          "label": "corp-action",
+          "do": "The Corp takes the basic action: spend a click to gain 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "CR 5.2.7e: \"[click]: Play 1 event from the grip.\" It was the last click."
+        },
+        {
+          "at": "play",
+          "observe": "chooser(accept)",
+          "equals": "runner",
+          "why": "Comet: \"The first time you play an event each turn, you may play another event (without spending a click) after the first one resolves.\" This is the first event this turn, and \"you\" is the Runner."
+        },
+        {
+          "at": "second",
+          "observe": "legal(second)",
+          "equals": true,
+          "why": "Comet: \"you may play another event (without spending a click) after the first one resolves.\" The Runner has no click and needs none. The play cost is still paid (CR 8.6.2: \"Normally, playing an operation or event requires paying its play cost\"; Comet waives only the click), and the Runner has 14 credits after the first Sure Gamble."
+        },
+        {
+          "at": "second",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "No click was spent on the second event, and none was left."
+        },
+        {
+          "at": "second",
+          "observe": "runner.credits",
+          "equals": 18,
+          "why": "Two Sure Gambles, each play cost 5 and \"Gain 9[credit].\" 10 less 5 plus 9, less 5 plus 9."
+        },
+        {
+          "at": "second",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "CR 8.6.7g: both Sure Gambles are trashed after resolving."
+        },
+        {
+          "at": "second",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "Only Easy Mark is left."
+        },
+        {
+          "at": "another-action",
+          "observe": "legal(another-action)",
+          "equals": false,
+          "why": "Comet: \"The first time you play an event each turn, you may play another event\". It allows one more event, after the first. The second Sure Gamble was not the first event this turn, so it brings no offer of its own. Playing an event as an action costs a click (CR 5.2.7e), and the Runner has none. CR 5.7.1f: \"If the Runner has any unspent [click], the Runner takes an action. Otherwise, skip to (h).\""
+        },
+        {
+          "at": "another-action",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "The Runner had exactly 1 click and spent it on the basic action \"[click]: Play 1 event from the grip.\" (CR 5.2.7e)."
+        },
+        {
+          "at": "another-action",
+          "observe": "runner.credits",
+          "equals": 18,
+          "why": "The refused action changes nothing."
+        },
+        {
+          "at": "pass",
+          "observe": "turn",
+          "equals": "corp",
+          "why": "Key outside the README table: whose turn it is, \"corp\" or \"runner\" (the active player, CR 9.2.1: \"The active player is the player whose turn it is.\"). When the play of the event is complete (CR 8.6.7i) the game returns to the paid ability window (CR 5.7.1g, 5.7.1e), then with no click left the action phase ends (CR 5.7.1f, 5.7.1h, 5.7.1i), the discard phase runs with nothing to discard (CR 5.7.2a, 5.5.4b) and CR 5.7.2e: \"The Runner's discard phase and turn are complete. Play proceeds to the Corp's turn.\""
+        },
+        {
+          "at": "pass",
+          "observe": "phase",
+          "equals": "action",
+          "why": "Key outside the README table: the phase of the current turn, \"draw\", \"action\" or \"discard\" (CR 5.1.2, 5.1.3). The Corp's draw phase has no step where a player must act when both pass its window (CR 5.6.1a to 5.6.1f). The first point where a player must act is step 5.6.2b of the action phase."
+        },
+        {
+          "at": "pass",
+          "observe": "corp.clicks",
+          "equals": 3,
+          "why": "CR 5.6.1a: \"The Corp gains their allotted clicks (default [click][click][click]).\""
+        },
+        {
+          "at": "pass",
+          "observe": "corp.hq",
+          "equals": 3,
+          "why": "CR 5.6.1e: \"The Corp performs their mandatory draw.\" 2 cards in HQ plus the 1 drawn."
+        },
+        {
+          "at": "corp-action",
+          "observe": "legal(corp-action)",
+          "equals": true,
+          "why": "CR 5.6.2b: \"If the Corp has any unspent [click], the Corp takes an action.\" CR 5.2.6b: \"[click]: Gain 1[credit].\""
+        },
+        {
+          "at": "corp-action",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "3 allotted clicks less the 1 spent (CR 5.2.6b)."
+        },
+        {
+          "at": "corp-action",
+          "observe": "corp.credits",
+          "equals": 6,
+          "why": "5 credits before the action, plus 1 (CR 5.2.6b)."
+        },
+        {
+          "at": "another-action",
+          "observe": "zone(Easy Mark)",
+          "equals": "grip",
+          "why": "It could not be played."
+        }
+      ]
+    },
+    {
+      "id": "5.7.1-better-citizen-tag",
+      "example": "5.7.1-better-citizen-tag",
+      "confidence": "derived",
+      "rules": [
+        "5.7.1",
+        "5.4.2",
+        "5.2.2",
+        "5.2.7e",
+        "8.6.7",
+        "5.7.2",
+        "5.5.4b",
+        "5.6.1",
+        "5.6.2",
+        "5.2.6b",
+        "9.2.1",
+        "5.2.2c",
+        "9.6.9",
+        "10.5.1",
+        "10.11.2"
+      ],
+      "cards": [
+        "Better Citizen Program",
+        "Carpe Diem"
+      ],
+      "position": "Runner's turn, action phase. Better Citizen Program is in the Corp's score area. The Runner has exactly 1 click left, 10 credits, 0 tags, and 1 card in the grip, Carpe Diem. This turn the Runner has played no run event, installed no icebreaker, made no run, and has no mark yet. Nothing the Runner has installed prevents or avoids tags. The heap is empty. The Corp has 5 credits, 2 cards in HQ and 10 cards in R&D.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner spends the last click and 1 credit to play Carpe Diem. Go on until Better Citizen Program's offer is open."
+        },
+        {
+          "label": "tag",
+          "do": "The Corp uses Better Citizen Program's ability and gives the Runner 1 tag."
+        },
+        {
+          "label": "no-run",
+          "do": "Carpe Diem resolves: the mark is identified, the Runner gains 4 credits, and the Runner chooses not to run the mark."
+        },
+        {
+          "label": "another-action",
+          "do": "The Runner tries to take another action: the basic action, spend a click to gain 1 credit."
+        },
+        {
+          "label": "pass",
+          "do": "Neither player uses a paid ability or rezzes anything in any window that opens. The Runner has fewer than 5 cards in the grip, so discards nothing. Play goes on until a player has to take an action."
+        },
+        {
+          "label": "corp-action",
+          "do": "The Corp takes the basic action: spend a click to gain 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "CR 5.2.7e: \"[click]: Play 1 event from the grip.\" It was the last click."
+        },
+        {
+          "at": "play",
+          "observe": "chooser(tag)",
+          "equals": "corp",
+          "why": "Better Citizen Program: \"The first time the Runner plays a run event or installs an icebreaker program each turn, you may give the Runner 1 tag.\" Carpe Diem is a run event, the first this turn, and \"you\" is the Corp."
+        },
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 9,
+          "why": "When the offer opens only the play cost of 1 has been paid. CR 8.6.7d: \"Conditions related to playing an event or operation are met.\" CR 8.6.7e: \"A checkpoint occurs.\" Only then CR 8.6.7f: \"Resolve the play abilities of the card.\" Also CR 5.2.2c: such an ability \"resolves after the action's trigger cost is paid, before the effects of the action itself.\" So the Corp answers before Carpe Diem's 4 credits."
+        },
+        {
+          "at": "tag",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "Better Citizen Program: \"you may give the Runner 1 tag.\" Nothing prevents it."
+        },
+        {
+          "at": "no-run",
+          "observe": "runner.credits",
+          "equals": 13,
+          "why": "Carpe Diem: play cost 1, \"Gain 4[credit].\" 10 less 1 plus 4."
+        },
+        {
+          "at": "no-run",
+          "observe": "run.active",
+          "equals": false,
+          "why": "Carpe Diem: \"You may run your mark.\" The Runner chose not to."
+        },
+        {
+          "at": "no-run",
+          "observe": "zone(Carpe Diem)",
+          "equals": "heap",
+          "why": "CR 8.6.7g: \"Trash the card if applicable.\" No run was started, so nothing keeps it in the play area (CR 8.6.5)."
+        },
+        {
+          "at": "no-run",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "Carpe Diem does nothing to tags."
+        },
+        {
+          "at": "another-action",
+          "observe": "legal(another-action)",
+          "equals": false,
+          "why": "The event was played with the last click. CR 5.7.1f: \"If the Runner has any unspent [click], the Runner takes an action. Otherwise, skip to (h).\" CR 5.4.2: \"Once they have no remaining clicks, the action phase ends.\" An action is initiated by paying its click cost (CR 5.2.2), and the Runner has no click."
+        },
+        {
+          "at": "another-action",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "The Runner had exactly 1 click and spent it on the basic action \"[click]: Play 1 event from the grip.\" (CR 5.2.7e)."
+        },
+        {
+          "at": "another-action",
+          "observe": "runner.credits",
+          "equals": 13,
+          "why": "The refused action changes nothing."
+        },
+        {
+          "at": "pass",
+          "observe": "turn",
+          "equals": "corp",
+          "why": "Key outside the README table: whose turn it is, \"corp\" or \"runner\" (the active player, CR 9.2.1: \"The active player is the player whose turn it is.\"). When the play of the event is complete (CR 8.6.7i) the game returns to the paid ability window (CR 5.7.1g, 5.7.1e), then with no click left the action phase ends (CR 5.7.1f, 5.7.1h, 5.7.1i), the discard phase runs with nothing to discard (CR 5.7.2a, 5.5.4b) and CR 5.7.2e: \"The Runner's discard phase and turn are complete. Play proceeds to the Corp's turn.\""
+        },
+        {
+          "at": "pass",
+          "observe": "phase",
+          "equals": "action",
+          "why": "Key outside the README table: the phase of the current turn, \"draw\", \"action\" or \"discard\" (CR 5.1.2, 5.1.3). The Corp's draw phase has no step where a player must act when both pass its window (CR 5.6.1a to 5.6.1f). The first point where a player must act is step 5.6.2b of the action phase."
+        },
+        {
+          "at": "pass",
+          "observe": "corp.clicks",
+          "equals": 3,
+          "why": "CR 5.6.1a: \"The Corp gains their allotted clicks (default [click][click][click]).\""
+        },
+        {
+          "at": "pass",
+          "observe": "corp.hq",
+          "equals": 3,
+          "why": "CR 5.6.1e: \"The Corp performs their mandatory draw.\" 2 cards in HQ plus the 1 drawn."
+        },
+        {
+          "at": "corp-action",
+          "observe": "legal(corp-action)",
+          "equals": true,
+          "why": "CR 5.6.2b: \"If the Corp has any unspent [click], the Corp takes an action.\" CR 5.2.6b: \"[click]: Gain 1[credit].\""
+        },
+        {
+          "at": "corp-action",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "3 allotted clicks less the 1 spent (CR 5.2.6b)."
+        },
+        {
+          "at": "corp-action",
+          "observe": "corp.credits",
+          "equals": 6,
+          "why": "5 credits before the action, plus 1 (CR 5.2.6b)."
+        }
+      ]
+    },
+    {
+      "id": "5.7.1-better-citizen-decline",
+      "example": "5.7.1-better-citizen-decline",
+      "confidence": "derived",
+      "rules": [
+        "5.7.1",
+        "5.4.2",
+        "5.2.2",
+        "5.2.7e",
+        "8.6.7",
+        "5.7.2",
+        "5.5.4b",
+        "5.6.1",
+        "5.6.2",
+        "5.2.6b",
+        "9.2.1",
+        "5.2.2c",
+        "9.6.9",
+        "10.5.1",
+        "10.11.2"
+      ],
+      "cards": [
+        "Better Citizen Program",
+        "Carpe Diem"
+      ],
+      "position": "Runner's turn, action phase. Better Citizen Program is in the Corp's score area. The Runner has exactly 1 click left, 10 credits, 0 tags, and 1 card in the grip, Carpe Diem. This turn the Runner has played no run event, installed no icebreaker, made no run, and has no mark yet. Nothing the Runner has installed prevents or avoids tags. The heap is empty. The Corp has 5 credits, 2 cards in HQ and 10 cards in R&D.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner spends the last click and 1 credit to play Carpe Diem. Go on until Better Citizen Program's offer is open."
+        },
+        {
+          "label": "no-tag",
+          "do": "The Corp declines Better Citizen Program's ability."
+        },
+        {
+          "label": "no-run",
+          "do": "Carpe Diem resolves: the mark is identified, the Runner gains 4 credits, and the Runner chooses not to run the mark."
+        },
+        {
+          "label": "another-action",
+          "do": "The Runner tries to take another action: the basic action, spend a click to gain 1 credit."
+        },
+        {
+          "label": "pass",
+          "do": "Neither player uses a paid ability or rezzes anything in any window that opens. The Runner has fewer than 5 cards in the grip, so discards nothing. Play goes on until a player has to take an action."
+        },
+        {
+          "label": "corp-action",
+          "do": "The Corp takes the basic action: spend a click to gain 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "CR 5.2.7e: \"[click]: Play 1 event from the grip.\" It was the last click."
+        },
+        {
+          "at": "play",
+          "observe": "chooser(no-tag)",
+          "equals": "corp",
+          "why": "Better Citizen Program: \"The first time the Runner plays a run event or installs an icebreaker program each turn, you may give the Runner 1 tag.\" Carpe Diem is a run event, the first this turn, and \"you\" is the Corp."
+        },
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 9,
+          "why": "When the offer opens only the play cost of 1 has been paid. CR 8.6.7d: \"Conditions related to playing an event or operation are met.\" CR 8.6.7e: \"A checkpoint occurs.\" Only then CR 8.6.7f: \"Resolve the play abilities of the card.\" Also CR 5.2.2c: such an ability \"resolves after the action's trigger cost is paid, before the effects of the action itself.\" So the Corp answers before Carpe Diem's 4 credits."
+        },
+        {
+          "at": "no-tag",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "CR 9.6.9a: the Corp is not required to trigger an optional ability. No tag."
+        },
+        {
+          "at": "no-run",
+          "observe": "runner.credits",
+          "equals": 13,
+          "why": "Carpe Diem: play cost 1, \"Gain 4[credit].\" 10 less 1 plus 4."
+        },
+        {
+          "at": "no-run",
+          "observe": "run.active",
+          "equals": false,
+          "why": "Carpe Diem: \"You may run your mark.\" The Runner chose not to."
+        },
+        {
+          "at": "no-run",
+          "observe": "zone(Carpe Diem)",
+          "equals": "heap",
+          "why": "CR 8.6.7g: \"Trash the card if applicable.\" No run was started, so nothing keeps it in the play area (CR 8.6.5)."
+        },
+        {
+          "at": "no-run",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "Carpe Diem does nothing to tags."
+        },
+        {
+          "at": "another-action",
+          "observe": "legal(another-action)",
+          "equals": false,
+          "why": "The event was played with the last click. CR 5.7.1f: \"If the Runner has any unspent [click], the Runner takes an action. Otherwise, skip to (h).\" CR 5.4.2: \"Once they have no remaining clicks, the action phase ends.\" An action is initiated by paying its click cost (CR 5.2.2), and the Runner has no click."
+        },
+        {
+          "at": "another-action",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "The Runner had exactly 1 click and spent it on the basic action \"[click]: Play 1 event from the grip.\" (CR 5.2.7e)."
+        },
+        {
+          "at": "another-action",
+          "observe": "runner.credits",
+          "equals": 13,
+          "why": "The refused action changes nothing."
+        },
+        {
+          "at": "pass",
+          "observe": "turn",
+          "equals": "corp",
+          "why": "Key outside the README table: whose turn it is, \"corp\" or \"runner\" (the active player, CR 9.2.1: \"The active player is the player whose turn it is.\"). When the play of the event is complete (CR 8.6.7i) the game returns to the paid ability window (CR 5.7.1g, 5.7.1e), then with no click left the action phase ends (CR 5.7.1f, 5.7.1h, 5.7.1i), the discard phase runs with nothing to discard (CR 5.7.2a, 5.5.4b) and CR 5.7.2e: \"The Runner's discard phase and turn are complete. Play proceeds to the Corp's turn.\""
+        },
+        {
+          "at": "pass",
+          "observe": "phase",
+          "equals": "action",
+          "why": "Key outside the README table: the phase of the current turn, \"draw\", \"action\" or \"discard\" (CR 5.1.2, 5.1.3). The Corp's draw phase has no step where a player must act when both pass its window (CR 5.6.1a to 5.6.1f). The first point where a player must act is step 5.6.2b of the action phase."
+        },
+        {
+          "at": "pass",
+          "observe": "corp.clicks",
+          "equals": 3,
+          "why": "CR 5.6.1a: \"The Corp gains their allotted clicks (default [click][click][click]).\""
+        },
+        {
+          "at": "pass",
+          "observe": "corp.hq",
+          "equals": 3,
+          "why": "CR 5.6.1e: \"The Corp performs their mandatory draw.\" 2 cards in HQ plus the 1 drawn."
+        },
+        {
+          "at": "corp-action",
+          "observe": "legal(corp-action)",
+          "equals": true,
+          "why": "CR 5.6.2b: \"If the Corp has any unspent [click], the Corp takes an action.\" CR 5.2.6b: \"[click]: Gain 1[credit].\""
+        },
+        {
+          "at": "corp-action",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "3 allotted clicks less the 1 spent (CR 5.2.6b)."
+        },
+        {
+          "at": "corp-action",
+          "observe": "corp.credits",
+          "equals": 6,
+          "why": "5 credits before the action, plus 1 (CR 5.2.6b)."
+        }
+      ]
+    },
+    {
+      "id": "5.6.2-esa-hypoxia",
+      "example": "5.6.2-esa-hypoxia",
+      "confidence": "derived",
+      "rules": [
+        "5.6.2",
+        "5.4.2",
+        "5.2.2",
+        "5.2.6e",
+        "8.6.7",
+        "5.6.3",
+        "5.5.4b",
+        "5.7.1",
+        "5.2.7b",
+        "9.2.1",
+        "10.4.1",
+        "10.4.2b",
+        "5.5.3b",
+        "9.6.9",
+        "9.11.3",
+        "10.12.1",
+        "10.12.2",
+        "10.12.2a",
+        "10.12.3",
+        "4.9.2",
+        "8.6.6a",
+        "1.11.2"
+      ],
+      "cards": [
+        "Esâ Afontov: Eco-Insurrectionist",
+        "Hypoxia"
+      ],
+      "position": "Corp's turn, action phase. The Runner's identity is Esâ Afontov: Eco-Insurrectionist. The Corp has exactly 1 click left, 5 credits, 3 cards in HQ, one of them Hypoxia, 10 cards in R&D and an empty Archives. The Runner has exactly 1 tag, 5 credits, no core damage so far, a maximum hand size of 5, nothing installed that prevents damage, exactly 3 cards in the grip (Sure Gamble, Diesel and Easy Mark), 10 cards in the stack and an empty heap.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp spends its last click and 1 credit to play Hypoxia. The core damage is done. Go on until Esâ Afontov's offer is open."
+        },
+        {
+          "label": "use",
+          "do": "The Runner uses Esâ Afontov's ability and draws 1 card. Go on until the Corp is asked what to trash for the sabotage."
+        },
+        {
+          "label": "sabotage",
+          "do": "The Corp chooses no card from HQ, so both cards come from the top of R&D. Hypoxia finishes resolving."
+        },
+        {
+          "label": "another-action",
+          "do": "The Corp tries to take another action: the basic action, spend a click to gain 1 credit."
+        },
+        {
+          "label": "pass",
+          "do": "Neither player uses a paid ability, rezzes or scores in any window that opens. The Corp has fewer than 5 cards in HQ, so it discards nothing. Play goes on until a player has to take an action."
+        },
+        {
+          "label": "runner-action",
+          "do": "The Runner takes the basic action: spend a click to gain 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Hypoxia: \"Play only if the Runner is tagged.\" The Runner has 1 tag (CR 10.5.2)."
+        },
+        {
+          "at": "play",
+          "observe": "corp.credits",
+          "equals": 4,
+          "why": "Hypoxia: play cost 1. 5 less 1."
+        },
+        {
+          "at": "play",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "Hypoxia: \"Do 1 core damage.\" CR 10.4.2b: \"For each point of core damage suffered, the player responsible for the damage trashes 1 randomly-chosen card from the grip\". 3 less 1."
+        },
+        {
+          "at": "play",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "The card trashed by the core damage."
+        },
+        {
+          "at": "play",
+          "observe": "runner.maxHandSize",
+          "equals": 4,
+          "why": "Key outside the README table: the Runner's maximum hand size. CR 10.4.2b: \"the Runner's maximum hand size is permanently reduced by 1\" (also CR 5.5.3b). 5 less 1."
+        },
+        {
+          "at": "play",
+          "observe": "chooser(use)",
+          "equals": "runner",
+          "why": "Esâ Afontov: \"The first time each turn you suffer core damage, you may draw 1 card and sabotage 2.\" This is the first core damage this turn, and \"you\" is the Runner. The checkpoint after Hypoxia's first instruction opens the reaction window (CR 9.11.3)."
+        },
+        {
+          "at": "use",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "Esâ Afontov: \"draw 1 card\". 2 plus 1."
+        },
+        {
+          "at": "use",
+          "observe": "chooser(sabotage)",
+          "equals": "corp",
+          "why": "CR 10.12.2: \"the Corp chooses which cards to trash from HQ and determines the remaining number of cards to be trashed from the top of R&D.\""
+        },
+        {
+          "at": "use",
+          "observe": "legal(sabotage)",
+          "equals": true,
+          "why": "R&D has 10 cards, so the Corp need not trash from HQ (CR 10.12.3a applies only with fewer than 2 cards in R&D). CR 10.12.3 example: \"The Corp can choose not to trash any cards from HQ and trash 2 cards from the top of R&D\"."
+        },
+        {
+          "at": "sabotage",
+          "observe": "corp.hq",
+          "equals": 2,
+          "why": "3 cards less Hypoxia. None was chosen for the sabotage."
+        },
+        {
+          "at": "sabotage",
+          "observe": "corp.rd",
+          "equals": 8,
+          "why": "Key outside the README table: the number of cards in R&D. Sabotage 2 with no card from HQ trashes the top 2 cards of R&D (CR 10.12.1, 10.12.2). 10 less 2."
+        },
+        {
+          "at": "sabotage",
+          "observe": "corp.archives",
+          "equals": 2,
+          "why": "The 2 sabotaged cards. Hypoxia is not there: \"Remove this operation from the game.\""
+        },
+        {
+          "at": "sabotage",
+          "observe": "corp.archivesFacedown",
+          "equals": 2,
+          "why": "Key outside the README table: the number of facedown cards in Archives. CR 10.12.2a: \"Cards trashed by a sabotage effect enter Archives facedown.\""
+        },
+        {
+          "at": "sabotage",
+          "observe": "zone(Hypoxia)",
+          "equals": "removed",
+          "why": "Hypoxia: \"Remove this operation from the game.\" CR 4.9.2, and CR 8.6.6a: it is no longer in the play area at step 8.6.7g, so it is not trashed."
+        },
+        {
+          "at": "sabotage",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "Hypoxia needs a tag and does not remove it."
+        },
+        {
+          "at": "another-action",
+          "observe": "legal(another-action)",
+          "equals": false,
+          "why": "The operation was played with the last click. CR 5.6.2b: \"If the Corp has any unspent [click], the Corp takes an action. Otherwise, skip to (d).\" CR 5.4.2: \"Once they have no remaining clicks, the action phase ends.\" An action is initiated by paying its click cost (CR 5.2.2), and the Corp has no click."
+        },
+        {
+          "at": "another-action",
+          "observe": "corp.clicks",
+          "equals": 0,
+          "why": "The Corp had exactly 1 click and spent it on the basic action \"[click]: Play 1 operation from HQ.\" (CR 5.2.6e)."
+        },
+        {
+          "at": "another-action",
+          "observe": "corp.credits",
+          "equals": 4,
+          "why": "The refused action gains nothing."
+        },
+        {
+          "at": "pass",
+          "observe": "turn",
+          "equals": "runner",
+          "why": "Key outside the README table: whose turn it is, \"corp\" or \"runner\" (the active player, CR 9.2.1: \"The active player is the player whose turn it is.\"). After the answer the play of the operation finishes (CR 8.6.7g to 8.6.7i), the game returns to the paid ability window (CR 5.6.2c, 5.6.2a), then with no click left the action phase ends (CR 5.6.2b, 5.6.2d, 5.6.2e), the discard phase runs with nothing to discard (CR 5.6.3a, 5.5.4b) and CR 5.6.3e: \"The Corp's discard phase and turn are complete. Play proceeds to the Runner's turn.\""
+        },
+        {
+          "at": "pass",
+          "observe": "phase",
+          "equals": "action",
+          "why": "Key outside the README table: the phase of the current turn, \"draw\", \"action\" or \"discard\" (CR 5.1.2, 5.1.3). The action phase is the first phase of the Runner's turn (CR 5.4.1, 5.7.1), and the first point where a player must act is step 5.7.1f."
+        },
+        {
+          "at": "pass",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "Hypoxia: \"The Runner gets -1 allotted [click] for their next turn.\" CR 5.7.1a: \"The Runner gains allotted clicks (default [click][click][click][click]).\" 4 less 1."
+        },
+        {
+          "at": "runner-action",
+          "observe": "legal(runner-action)",
+          "equals": true,
+          "why": "CR 5.7.1f: \"If the Runner has any unspent [click], the Runner takes an action.\" CR 5.2.7b: \"[click]: Gain 1[credit].\""
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "3 clicks at the start of the turn, less the 1 spent (CR 5.2.7b)."
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "5 credits before the action, plus 1 (CR 5.2.7b)."
+        },
+        {
+          "at": "pass",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "Nothing changed the grip after the draw. 3 cards is within the maximum hand size of 4."
+        }
+      ]
+    },
+    {
+      "id": "5.6.2-mindscaping-accept",
+      "example": "5.6.2-mindscaping-accept",
+      "confidence": "derived",
+      "rules": [
+        "5.6.2",
+        "5.4.2",
+        "5.2.2",
+        "5.2.6e",
+        "8.6.7",
+        "5.6.3",
+        "5.5.4b",
+        "5.7.1",
+        "5.2.7b",
+        "9.2.1",
+        "10.4.1",
+        "10.4.2a",
+        "9.9.4",
+        "9.9.4d",
+        "9.9.6b",
+        "9.2.9"
+      ],
+      "cards": [
+        "Mindscaping",
+        "Feedback Filter"
+      ],
+      "position": "Corp's turn, action phase. The Corp has exactly 1 click left, 5 credits, and 2 cards in HQ, one of them Mindscaping. The Runner has exactly 1 tag, 5 credits, Feedback Filter installed and nothing else that prevents damage, and exactly 3 cards in the grip: Sure Gamble, Diesel and Easy Mark. The heap is empty.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp spends its last click and 2 credits to play Mindscaping and chooses its second option, the net damage. Go on until the Runner is asked about preventing the damage."
+        },
+        {
+          "label": "no-prevent",
+          "do": "The Runner does not use Feedback Filter and lets the damage through."
+        },
+        {
+          "label": "another-action",
+          "do": "The Corp tries to take another action: the basic action, spend a click to gain 1 credit."
+        },
+        {
+          "label": "pass",
+          "do": "Neither player uses a paid ability, rezzes or scores in any window that opens. The Corp has fewer than 5 cards in HQ, so it discards nothing. Play goes on until a player has to take an action."
+        },
+        {
+          "label": "runner-action",
+          "do": "The Runner takes the basic action: spend a click to gain 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "corp.credits",
+          "equals": 3,
+          "why": "Mindscaping: play cost 2. 5 less 2."
+        },
+        {
+          "at": "play",
+          "observe": "chooser(no-prevent)",
+          "equals": "runner",
+          "why": "Feedback Filter: \"[interrupt] → 3[credit]: Prevent 1 net damage.\" CR 9.9.4: \"Whenever an instruction becomes imminent, an interrupt window opens to allow players to modify the effects of that instruction.\" CR 9.9.4d lets the Runner use a relevant paid ability interrupt there, and the Runner has the 3 credits."
+        },
+        {
+          "at": "play",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "The damage has not been done while its interrupt window is open (CR 9.2.9: the window \"opens just before an instruction would resolve\")."
+        },
+        {
+          "at": "no-prevent",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "Mindscaping: \"Do X net damage. X is equal to the number of tags the Runner has, up to 3.\" 1 tag, so 1 net damage (the ruling: \"the Corp must do X damage\"), and 1 card is trashed at random (CR 10.4.2a). 3 less 1."
+        },
+        {
+          "at": "no-prevent",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "The card trashed by the net damage."
+        },
+        {
+          "at": "no-prevent",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Feedback Filter was not used, so its 3 credits were not paid."
+        },
+        {
+          "at": "no-prevent",
+          "observe": "installed(Feedback Filter)",
+          "equals": true,
+          "why": "Not used. Its net damage ability does not trash it in any case."
+        },
+        {
+          "at": "no-prevent",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "Mindscaping counts tags and does not remove them."
+        },
+        {
+          "at": "no-prevent",
+          "observe": "zone(Mindscaping)",
+          "equals": "archives",
+          "why": "CR 8.6.7g: \"Trash the card if applicable.\""
+        },
+        {
+          "at": "another-action",
+          "observe": "legal(another-action)",
+          "equals": false,
+          "why": "The operation was played with the last click. CR 5.6.2b: \"If the Corp has any unspent [click], the Corp takes an action. Otherwise, skip to (d).\" CR 5.4.2: \"Once they have no remaining clicks, the action phase ends.\" An action is initiated by paying its click cost (CR 5.2.2), and the Corp has no click."
+        },
+        {
+          "at": "another-action",
+          "observe": "corp.clicks",
+          "equals": 0,
+          "why": "The Corp had exactly 1 click and spent it on the basic action \"[click]: Play 1 operation from HQ.\" (CR 5.2.6e)."
+        },
+        {
+          "at": "another-action",
+          "observe": "corp.credits",
+          "equals": 3,
+          "why": "The refused action gains nothing."
+        },
+        {
+          "at": "pass",
+          "observe": "turn",
+          "equals": "runner",
+          "why": "Key outside the README table: whose turn it is, \"corp\" or \"runner\" (the active player, CR 9.2.1: \"The active player is the player whose turn it is.\"). After the answer the play of the operation finishes (CR 8.6.7g to 8.6.7i), the game returns to the paid ability window (CR 5.6.2c, 5.6.2a), then with no click left the action phase ends (CR 5.6.2b, 5.6.2d, 5.6.2e), the discard phase runs with nothing to discard (CR 5.6.3a, 5.5.4b) and CR 5.6.3e: \"The Corp's discard phase and turn are complete. Play proceeds to the Runner's turn.\""
+        },
+        {
+          "at": "pass",
+          "observe": "phase",
+          "equals": "action",
+          "why": "Key outside the README table: the phase of the current turn, \"draw\", \"action\" or \"discard\" (CR 5.1.2, 5.1.3). The action phase is the first phase of the Runner's turn (CR 5.4.1, 5.7.1), and the first point where a player must act is step 5.7.1f."
+        },
+        {
+          "at": "pass",
+          "observe": "runner.clicks",
+          "equals": 4,
+          "why": "CR 5.7.1a: \"The Runner gains allotted clicks (default [click][click][click][click]).\""
+        },
+        {
+          "at": "runner-action",
+          "observe": "legal(runner-action)",
+          "equals": true,
+          "why": "CR 5.7.1f: \"If the Runner has any unspent [click], the Runner takes an action.\" CR 5.2.7b: \"[click]: Gain 1[credit].\""
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "4 clicks at the start of the turn, less the 1 spent (CR 5.2.7b)."
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "5 credits before the action, plus 1 (CR 5.2.7b)."
+        }
+      ]
+    },
+    {
+      "id": "5.6.2-bigger-picture-accept",
+      "example": "5.6.2-bigger-picture-accept",
+      "confidence": "derived",
+      "rules": [
+        "5.6.2",
+        "5.4.2",
+        "5.2.2",
+        "5.2.6e",
+        "8.6.7",
+        "5.6.3",
+        "5.5.4b",
+        "5.7.1",
+        "5.2.7b",
+        "9.2.1",
+        "10.5.1",
+        "10.5.2",
+        "9.9.4",
+        "9.9.4d",
+        "9.9.6a",
+        "9.2.9"
+      ],
+      "cards": [
+        "Bigger Picture",
+        "Decoy"
+      ],
+      "position": "Corp's turn, action phase. The Corp has exactly 1 click left, 5 credits, and 2 cards in HQ, one of them Bigger Picture. The Runner has exactly 1 tag, 5 credits, Decoy installed and nothing else that prevents or avoids tags.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp spends its last click to play Bigger Picture (play cost 0) and chooses its first option, giving the Runner 1 tag. Go on until the Runner is asked about preventing the tag."
+        },
+        {
+          "label": "no-prevent",
+          "do": "The Runner does not use Decoy and takes the tag."
+        },
+        {
+          "label": "another-action",
+          "do": "The Corp tries to take another action: the basic action, spend a click to gain 1 credit."
+        },
+        {
+          "label": "pass",
+          "do": "Neither player uses a paid ability, rezzes or scores in any window that opens. The Corp has fewer than 5 cards in HQ, so it discards nothing. Play goes on until a player has to take an action."
+        },
+        {
+          "label": "runner-action",
+          "do": "The Runner takes the basic action: spend a click to gain 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Bigger Picture: \"Play only if the Runner is tagged.\" The Runner has 1 tag (CR 10.5.2)."
+        },
+        {
+          "at": "play",
+          "observe": "chooser(no-prevent)",
+          "equals": "runner",
+          "why": "Decoy: \"[interrupt] → [trash]: Prevent 1 tag.\" CR 9.9.4: \"Whenever an instruction becomes imminent, an interrupt window opens to allow players to modify the effects of that instruction.\" CR 9.9.4d lets the Runner use a relevant paid ability interrupt there."
+        },
+        {
+          "at": "play",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "The tag has not been given while its interrupt window is open (CR 9.2.9: the window \"opens just before an instruction would resolve\")."
+        },
+        {
+          "at": "no-prevent",
+          "observe": "runner.tags",
+          "equals": 2,
+          "why": "Bigger Picture: \"Give the Runner 1 tag.\" Not prevented. 1 plus 1."
+        },
+        {
+          "at": "no-prevent",
+          "observe": "installed(Decoy)",
+          "equals": true,
+          "why": "Decoy is trashed only as the cost of its ability, which was not used."
+        },
+        {
+          "at": "no-prevent",
+          "observe": "zone(Decoy)",
+          "equals": "rig",
+          "why": "Still installed."
+        },
+        {
+          "at": "no-prevent",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The first option takes no credits from the Runner."
+        },
+        {
+          "at": "no-prevent",
+          "observe": "zone(Bigger Picture)",
+          "equals": "archives",
+          "why": "CR 8.6.7g: \"Trash the card if applicable.\""
+        },
+        {
+          "at": "another-action",
+          "observe": "legal(another-action)",
+          "equals": false,
+          "why": "The operation was played with the last click. CR 5.6.2b: \"If the Corp has any unspent [click], the Corp takes an action. Otherwise, skip to (d).\" CR 5.4.2: \"Once they have no remaining clicks, the action phase ends.\" An action is initiated by paying its click cost (CR 5.2.2), and the Corp has no click."
+        },
+        {
+          "at": "another-action",
+          "observe": "corp.clicks",
+          "equals": 0,
+          "why": "The Corp had exactly 1 click and spent it on the basic action \"[click]: Play 1 operation from HQ.\" (CR 5.2.6e)."
+        },
+        {
+          "at": "another-action",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "The refused action gains nothing."
+        },
+        {
+          "at": "pass",
+          "observe": "turn",
+          "equals": "runner",
+          "why": "Key outside the README table: whose turn it is, \"corp\" or \"runner\" (the active player, CR 9.2.1: \"The active player is the player whose turn it is.\"). After the answer the play of the operation finishes (CR 8.6.7g to 8.6.7i), the game returns to the paid ability window (CR 5.6.2c, 5.6.2a), then with no click left the action phase ends (CR 5.6.2b, 5.6.2d, 5.6.2e), the discard phase runs with nothing to discard (CR 5.6.3a, 5.5.4b) and CR 5.6.3e: \"The Corp's discard phase and turn are complete. Play proceeds to the Runner's turn.\""
+        },
+        {
+          "at": "pass",
+          "observe": "phase",
+          "equals": "action",
+          "why": "Key outside the README table: the phase of the current turn, \"draw\", \"action\" or \"discard\" (CR 5.1.2, 5.1.3). The action phase is the first phase of the Runner's turn (CR 5.4.1, 5.7.1), and the first point where a player must act is step 5.7.1f."
+        },
+        {
+          "at": "pass",
+          "observe": "runner.clicks",
+          "equals": 4,
+          "why": "CR 5.7.1a: \"The Runner gains allotted clicks (default [click][click][click][click]).\""
+        },
+        {
+          "at": "runner-action",
+          "observe": "legal(runner-action)",
+          "equals": true,
+          "why": "CR 5.7.1f: \"If the Runner has any unspent [click], the Runner takes an action.\" CR 5.2.7b: \"[click]: Gain 1[credit].\""
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "4 clicks at the start of the turn, less the 1 spent (CR 5.2.7b)."
+        },
+        {
+          "at": "runner-action",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "5 credits before the action, plus 1 (CR 5.2.7b)."
+        },
+        {
+          "at": "pass",
+          "observe": "runner.tags",
+          "equals": 2,
+          "why": "Tags stay until removed (CR 10.5.4)."
         }
       ]
     }

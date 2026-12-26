@@ -58,7 +58,9 @@ export type ProblemCode =
   /** The winner and the win reason disagree (CR 1.7.1, 1.7.2). */
   | "WIN_REASON"
   /** A card is in a zone of the player who does not own it, where no rule lets it be (CR 1.14.1, 1.14.2). */
-  | "WRONG_SIDE";
+  | "WRONG_SIDE"
+  /** An answered choice or window left neither player a legal move (CR 9.2.2, 9.2.4); `src/debug/noLegalMove.ts` finds it. */
+  | "NO_LEGAL_MOVE";
 
 export interface Problem {
   code: ProblemCode;
@@ -91,6 +93,7 @@ export const PROBLEM_RULES: Readonly<Record<ProblemCode, readonly string[]>> = {
   NEGATIVE_CLICKS: ["1.11.3b"],
   WIN_REASON: ["1.7.1", "1.7.2"],
   WRONG_SIDE: ["1.14.1", "1.14.2a", "1.14.2b", "4.1.1b", "1.19.1", "8.2.1a"],
+  NO_LEGAL_MOVE: ["9.2.2", "9.2.4"],
 };
 
 const WIN_REASONS = new Set([
