@@ -234,8 +234,6 @@ export interface CostSpec {
    */
   loseClicks?: number;
   credits?: number;
-  /** Spend from a card's recurring credit pool. */
-  recurringCredits?: number;
   /** Spend hosted virus counters from this card. */
   virusCounters?: number;
   /** Spend hosted agenda counters from this card. */

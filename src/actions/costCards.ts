@@ -446,7 +446,7 @@ export function openCreditChoice(
     what,
     hidden: false,
     sourceId,
-    credits: { picks: [...picks], choice, ...(cost ? { cost } : {}) },
+    credits: { picks: [...picks], choice, cost },
   };
   state.pendingChoice = null;
   openPendingChoose(state, {
@@ -473,7 +473,7 @@ export function takeCreditPick(
 ): { before: GameState; action: Action; picks: number[] } | null {
   const pending = state.pendingCost!;
   const { picks, choice, cost } = pending.credits!;
-  if (!state.pendingChoice?.options.some((o) => o.id === optionId)) return null;
+  if (!state.pendingChoice!.options.some((o) => o.id === optionId)) return null;
   const before = cloneState(state);
   before.pendingChoice = structuredClone(choice);
   before.pendingCost = structuredClone(cost);

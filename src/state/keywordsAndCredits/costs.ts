@@ -34,7 +34,6 @@ import { removeCardFromGame } from "../uninstallAndPosition/uninstall.js";
 import {
   canSpendCredits,
   spendCredits,
-  spendRecurringFrom,
   type PaymentTerms,
 } from "./spendCredits.js";
 import type { CreditUse } from "./creditSources.js";
@@ -443,14 +442,6 @@ export function canPayCost(
   ) {
     return false;
   }
-  if ((cost.recurringCredits ?? 0) > 0) {
-    if (
-      !source ||
-      (source.recurringCredits ?? 0) < (cost.recurringCredits ?? 0)
-    ) {
-      return false;
-    }
-  }
   if ((cost.virusCounters ?? 0) > 0) {
     if (!source || (source.virusCounters ?? 0) < (cost.virusCounters ?? 0)) {
       return false;
@@ -616,9 +607,6 @@ export function payCost(
       ...stealthTerms(cost),
       causedBy: source?.id,
     });
-    if (source && (cost.recurringCredits ?? 0) > 0) {
-      spendRecurringFrom(state, side, source, cost.recurringCredits!);
-    }
     if (source && (cost.virusCounters ?? 0) > 0) {
       source.virusCounters =
         (source.virusCounters ?? 0) - (cost.virusCounters ?? 0);

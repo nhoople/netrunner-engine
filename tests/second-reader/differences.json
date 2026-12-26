@@ -1037,6 +1037,21 @@
   },
   {
     "batch": "rulings-sample-5",
+    "case": "the-twinning#3",
+    "observations": [
+      {
+        "key": "::runner.credits",
+        "expected": 5,
+        "engine": 4
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.10.5a",
+    "note": "Ele \"Smoke\" Scovak's recurring credit cannot be spent yet, so the pool pays. The engine does not place that credit in a game either. Slice 15b's pull request on recurring credits adds both.",
+    "area": "area 15"
+  },
+  {
+    "batch": "rulings-sample-5",
     "case": "the-twinning#4",
     "observations": [
       {

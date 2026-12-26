@@ -21,7 +21,7 @@ import {
 } from "../../state/counters/advanceTargets.js";
 import { CR } from "../../timing/labels.js";
 import { chargeCard } from "../../state/keywordsAndCredits/keywords.js";
-import { canPayCost, payCost } from "../../state/keywordsAndCredits/costs.js";
+import { payCost } from "../../state/keywordsAndCredits/costs.js";
 import { dealDamage } from "../../state/damageAndPrevention/damage.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import { purgeVirusCounters } from "../../state/hostingAndTrash/trashHooks.js";
@@ -817,13 +817,6 @@ export function applyCounterKinds(
     }
     case "place_x_resolve": {
       const amount = (action as { amount: number }).amount;
-      if (!canPayCost(state, "runner", { credits: amount })) {
-        return {
-          ok: false,
-          error: "Cannot pay for Angel Arena counters.",
-          cites: [],
-        };
-      }
       payCost(state, "runner", { credits: amount }, "angel-arena", source);
       source!.powerCounters = (source!.powerCounters ?? 0) + amount;
       log(state, `Angel Arena — place ${amount} power counter(s).`);
