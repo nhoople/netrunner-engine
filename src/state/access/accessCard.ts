@@ -73,7 +73,10 @@ import {
   stealAtMidAccess,
   stealDecision,
 } from "../../legality/candidatePending.js";
-import { creditUseOf } from "../keywordsAndCredits/creditSources.js";
+import {
+  ANY_OTHER_USE,
+  creditUseOf,
+} from "../keywordsAndCredits/creditSources.js";
 import { effectResolutionBlocked } from "../../effects/continuation.js";
 import { accessedCardMoved } from "./movedDuringAccess.js";
 import { payDuringAccess, takePaidAccess } from "./paidAccess.js";
@@ -795,7 +798,7 @@ export function stealAccessedAgenda(
     cardId,
     stealServerId,
   );
-  if (!canSpendCredits(next, "runner", stealCredits, { for: "other" })) {
+  if (!canSpendCredits(next, "runner", stealCredits, ANY_OTHER_USE)) {
     return fail(`Must pay ${stealCredits}¢ to steal ${agenda.title}.`, [
       CR.stealingAgenda,
       CR.additionalCost,
@@ -814,7 +817,7 @@ export function stealAccessedAgenda(
       next,
       "runner",
       stealCredits,
-      { for: "other" },
+      ANY_OTHER_USE,
       // The Source asks its credits for the Runner, not for the Corp.
       {
         causedBy:

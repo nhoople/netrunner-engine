@@ -1,3 +1,4 @@
+import { ANY_OTHER_USE } from "../state/keywordsAndCredits/creditSources.js";
 import {
   canSpendCredits,
   creditsAvailable,
@@ -74,12 +75,12 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
   if (state.psi) {
     const psi = state.psi;
     if (psi.runnerBid === null) {
-      const spendable = creditsAvailable(state, "runner", { for: "other" });
+      const spendable = creditsAvailable(state, "runner", ANY_OTHER_USE);
       for (let b = 0; b <= psi.maxBid; b++) {
         if (b <= spendable) actions.push({ type: "psi_runner_bid", amount: b });
       }
     } else if (psi.corpBid === null) {
-      const spendable = creditsAvailable(state, "corp", { for: "other" });
+      const spendable = creditsAvailable(state, "corp", ANY_OTHER_USE);
       for (let b = 0; b <= psi.maxBid; b++) {
         if (b <= spendable) actions.push({ type: "psi_corp_bid", amount: b });
       }
@@ -537,7 +538,7 @@ export function stealDecision(
       if (
         !damagePrevented &&
         (stealClicks === 0 || state.runner.clicks >= stealClicks) &&
-        canSpendCredits(state, "runner", stealCredits, { for: "other" }) &&
+        canSpendCredits(state, "runner", stealCredits, ANY_OTHER_USE) &&
         (!hasAdditionalCost || stealCostsPayable(state, id))
       ) {
         stealLegal = true;

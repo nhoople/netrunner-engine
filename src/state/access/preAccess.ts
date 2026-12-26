@@ -11,6 +11,7 @@
  * ability that offered it. Every change to the candidates goes through
  * `dropCandidate` (`candidateZones.ts`).
  */
+import { ANY_OTHER_USE } from "../keywordsAndCredits/creditSources.js";
 import {
   spendCredits,
   canSpendCredits,
@@ -196,7 +197,7 @@ export function offerPreAccessChoice(
       state,
       { kind: "access_tax", cardId, sourceId: state.corp.identityId },
       [
-        ...(canSpendCredits(state, "runner", tax, { for: "other" })
+        ...(canSpendCredits(state, "runner", tax, ANY_OTHER_USE)
           ? [option(`access-tax-pay:${cardId}`, `Pay ${tax}¢`)]
           : []),
         option(`access-tax-decline:${cardId}`, "Decline to pay"),
@@ -321,13 +322,9 @@ export function resolvePreAccessChoice(
       if (optionId !== id("access-tax-pay")) return null;
       const tax = card ? remoteRootAccessTax(state, card) : 0;
       if (
-        !spendCredits(
-          state,
-          "runner",
-          tax,
-          { for: "other" },
-          { causedBy: sourceId },
-        )
+        !spendCredits(state, "runner", tax, ANY_OTHER_USE, {
+          causedBy: sourceId,
+        })
       ) {
         return {
           then: "refused",

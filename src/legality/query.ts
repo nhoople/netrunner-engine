@@ -1,3 +1,4 @@
+import { ANY_OTHER_USE } from "../state/keywordsAndCredits/creditSources.js";
 import { creditsAvailable } from "../state/keywordsAndCredits/spendCredits.js";
 import {
   mandatoryTrashInterruptPending,
@@ -600,8 +601,8 @@ function gateAction(
       }
       const spendable =
         action.type === "psi_runner_bid"
-          ? creditsAvailable(state, "runner", { for: "other" })
-          : creditsAvailable(state, "corp", { for: "other" });
+          ? creditsAvailable(state, "runner", ANY_OTHER_USE)
+          : creditsAvailable(state, "corp", ANY_OTHER_USE);
       if (action.amount > spendable) {
         return {
           ok: false,

@@ -1,5 +1,6 @@
 /** Psi games (CR 10.14.6) — v0 sequential bids like trace boost. */
 
+import { ANY_OTHER_USE } from "../keywordsAndCredits/creditSources.js";
 import { type Side } from "../types/shared.js";
 import {
   creditsAvailable,
@@ -57,7 +58,7 @@ export function startPsiGame(
 
 /** Credits `side` can spend on a psi bid (CR 10.14.3). */
 function psiSpendable(state: GameState, side: Side): number {
-  return creditsAvailable(state, side, { for: "other" });
+  return creditsAvailable(state, side, ANY_OTHER_USE);
 }
 
 export function psiRunnerBid(state: GameState, amount: number): string | null {
@@ -135,10 +136,10 @@ function resolvePsi(state: GameState): void {
     causedBy: psi.sourceId,
     what: `the psi game (Runner bid ${psi.runnerBid}, ${corp})`,
   };
-  spendCredits(state, "runner", psi.runnerBid, { for: "other" }, terms);
+  spendCredits(state, "runner", psi.runnerBid, ANY_OTHER_USE, terms);
   state.turn.lastRevealedRunnerSecretSpend = psi.runnerBid;
   if (!psi.corpGuess)
-    spendCredits(state, "corp", psi.corpBid, { for: "other" }, terms);
+    spendCredits(state, "corp", psi.corpBid, ANY_OTHER_USE, terms);
   log(
     state,
     psi.corpGuess
