@@ -42,13 +42,13 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.7 | Ending the Game | area 16 |  | 35 | 89 | 32 |
 | 1.8 | Cards | reference |  | 51 | 102 | 39 |
 | 1.9 | Counters and Tokens | area 12 |  | 10 | 41 | 17 |
-| 1.10 | Credits | area 15 |  | 57 | 267 | 46 |
+| 1.10 | Credits | area 15 |  | 57 | 270 | 46 |
 | 1.11 | Clicks | area 11 |  | 31 | 15 | 9 |
 | 1.12 | Objects | area 2 |  | 79 | 229 | 75 |
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 168 | 390 | 108 |
 | 1.14 | Ownership and Control | area 11 |  | 119 | 342 | 125 |
 | 1.15 | Targets | area 11 |  | 77 | 454 | 140 |
-| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 364 | 1099 | 256 |
+| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 364 | 1101 | 256 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 48 | 106 | 47 |
 | 1.18 | Advancing Cards | area 12 |  | 29 | 113 | 41 |
 | 1.19 | Trashing | area 1 |  | 134 | 103 | 58 |
@@ -102,7 +102,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.2 | Position | area 2 |  | 158 | 292 | 56 |
 | 6.3 | Initiation | area 14 |  | 20 | 43 | 17 |
 | 6.4 | Approach Ice | area 14 |  | 10 | 15 | 6 |
-| 6.5 | Encounter Ice | area 11 |  | 139 | 185 | 57 |
+| 6.5 | Encounter Ice | area 11 |  | 139 | 186 | 58 |
 | 6.6 | Movement | area 14 |  | 9 | 27 | 10 |
 | 6.7 | Success | area 14 |  | 72 | 149 | 50 |
 | 6.8 | Run Ends Phase | area 14 |  | 58 | 88 | 29 |
@@ -120,7 +120,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.6 | Playing Events and Operations | area 11 |  | 105 | 169 | 47 |
 | 8.7 | Searching for Cards | area 13 |  | 246 | 564 | 80 |
 | 8.8 | Swapping Cards | area 3 |  | 103 | 247 | 47 |
-| 9.1 | General | fidelity |  | 163 | 478 | 110 |
+| 9.1 | General | fidelity |  | 163 | 479 | 111 |
 | 9.2 | Timing and Priority | fidelity |  | 208 | 597 | 162 |
 | 9.3 | Interpreting Card Text | fidelity |  | 95 | 238 | 87 |
 | 9.4 | Static Abilities | standardization |  | 8 | 70 | 15 |
