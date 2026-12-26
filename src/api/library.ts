@@ -30,6 +30,7 @@ import {
 } from "../state/visibility/seatVisibility.js";
 import { withoutLostCards } from "../state/visibility/runCardNames.js";
 import { candidatesNow } from "../state/access/access.js";
+import { withCorpCardsInstalledOnThem } from "../state/hostingAndTrash/host.js";
 import { installSourceZone } from "../state/install/playArea.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
 import { lingeringPlayAreaIds, objectZoneOf } from "../state/zones.js";
@@ -109,10 +110,31 @@ function openChosenIce(
   return marks;
 }
 
-/** Credits on the cards a view names only by id; the Corp's servers carry their own (CR 1.9.5a, 10.2.3a). */
+/**
+ * Credits on the cards a view gives no credits with: this player's identity,
+ * cards in the play area, `installed`, their score area, and Corp cards
+ * installed on a Corp card. The Corp's servers carry their own
+ * (CR 1.9.5a, 4.5.2, 10.2.3a).
+ */
 function creditsOnCards(state: GameState, side: Side) {
-  const { identityId, installed } = state[side];
-  return [identityId, ...lingeringPlayAreaIds(state, side), ...installed]
+  const { identityId, installed, scoreArea } = state[side];
+  const cards = [
+    identityId,
+    ...lingeringPlayAreaIds(state, side),
+    ...installed,
+    ...scoreArea,
+  ];
+  if (side === "corp") {
+    for (const { ice, root } of Object.values(state.servers)) {
+      const inServer = [...ice, ...root];
+      cards.push(
+        ...withCorpCardsInstalledOnThem(state, inServer).filter(
+          (id) => !inServer.includes(id),
+        ),
+      );
+    }
+  }
+  return cards
     .map((cardId) => ({
       cardId,
       hostedCredits: openHostedCredits(state.cards[cardId]!),

@@ -514,11 +514,8 @@ describe("Red Team", () => {
 // ---------------------------------------------------------------------------
 
 describe("Scrubber", () => {
-  // Filed under area 15: the refill sets the hosted credits to 2 even when
-  // there are more, though CR 1.10.5a places credits only when there are
-  // fewer than 2. Installing and refilling from 1 to 2 work.
   // Ruling 1 is no longer on the card's page; CR 1.10.5a gives the same answer.
-  it("Scrubber: installed it gets 2 credits, and before the Runner's turn begins it refills to 2, adding none when it has 2 or more (ruling 1; filed, area 15, CR 1.10.5a: the refill lowers 3 hosted credits to 2)", () => {
+  it("Scrubber: installed it gets 2 credits, and before the Runner's turn begins it refills to 2, adding none when it has 2 or more (ruling 1; CR 1.10.5a)", () => {
     let s = runnerTurn(fresh(), 10);
     toHand(s, "runner", "scrubber", "sc-1");
     s = must(s, {
@@ -735,10 +732,7 @@ describe("The Twinning", () => {
     expect(s.cards["tw-1"]!.powerCounters ?? 0).toBe(0);
   });
 
-  // Filed under area 15 (fix-now candidate): the engine reads recurring
-  // credits for using programs only from installed cards, so Ele "Smoke"
-  // Scovak's credit on the identity can never be spent (CR 1.10.5a).
-  it("The Twinning: Ele \"Smoke\" Scovak's credit is on the identity, which is not installed, so no power counter (ruling 3; filed, area 15, CR 1.10.5a: the identity's recurring credit is never offered to pay)", () => {
+  it('The Twinning: Ele "Smoke" Scovak\'s credit is on the identity, which is not installed, so no power counter (ruling 3; CR 1.10.5a)', () => {
     let s = runnerTurn(fresh(), 0);
     setIdentity(
       s,

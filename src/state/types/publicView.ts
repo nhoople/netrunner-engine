@@ -168,7 +168,7 @@ export interface PublicView {
      * Ice named by an installed card. Open to both players (CR 10.2.3b).
      */
     chosenIce: Array<{ cardId: string; iceId: string }>;
-    /** Credit counters on this player's identity, on their cards in the play area and on `installed`. Open to every seat (CR 1.9.5a, CR 10.2.3a). */
+    /** Credit counters on this player's identity, on their cards in the play area and score area, on `installed`, and on Corp cards installed on a Corp card. Open to every seat (CR 1.9.5a, 4.5.2, 10.2.3a). */
     creditsOnCards: PublicCardCredits[];
     /** Non-installed play-area partition (CR 4.6 / 8.6.x). */
     playArea: PublicPlayAreaCardView[];
@@ -196,7 +196,7 @@ export interface PublicView {
      * Ice named by an installed card. Open to both players (CR 10.2.3b).
      */
     chosenIce: Array<{ cardId: string; iceId: string }>;
-    /** Credit counters on this player's identity, on their cards in the play area and on `installed`. Open to every seat (CR 1.9.5a, CR 10.2.3a). */
+    /** Credit counters on this player's identity, on their cards in the play area and score area, on `installed`, and on Corp cards installed on a Corp card. Open to every seat (CR 1.9.5a, 4.5.2, 10.2.3a). */
     creditsOnCards: PublicCardCredits[];
     /** Non-installed play-area partition (CR 4.6 / 8.6.x). */
     playArea: PublicPlayAreaCardView[];

@@ -11,6 +11,7 @@ import { log } from "./createGame.js";
 import { applyIdentityFace } from "./identityFace.js";
 import { CR } from "../../timing/labels.js";
 import { hostCard, unhostCard } from "../hostingAndTrash/host.js";
+import { clearCounters } from "../uninstallAndPosition/uninstall.js";
 import { moveCard } from "../zones.js";
 
 export const RUNNER_OUTSIDE_GAME_IDENTITIES_ZONE =
@@ -196,6 +197,7 @@ export function switchRunnerIdentity(
   // CR 1.5.4b: identity leaving play returns to the outside-game pile.
   moveCard(state, oldId, RUNNER_OUTSIDE_GAME_IDENTITIES_ZONE);
   old.faceup = true;
+  clearCounters(old);
 
   // CR 1.5.4d: new identity enters faceup (front face if double-sided).
   neu.identityFlipped = false;

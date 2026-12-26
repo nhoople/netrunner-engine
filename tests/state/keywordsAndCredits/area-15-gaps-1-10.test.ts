@@ -678,7 +678,7 @@ describe("a recurring credit on a card turned faceup or facedown (CR 1.10.5b, 8.
     expectRefused(s, pumpWith(CORRODER));
   });
 
-  it("turned faceup by Assimilator, Cyberfeeder gets its credit at once, and it pays for Corroder that turn (filed, area 15, CR 1.10.5b, 8.1.4e)", () => {
+  it("turned faceup by Assimilator, Cyberfeeder gets its credit at once, and it pays for Corroder that turn (CR 1.10.5b, 8.1.4e)", () => {
     let s = act(facedownCyberfeeder(), {
       type: "use_paid_ability",
       cardId: "assimilator-1",
@@ -798,7 +798,7 @@ describe("Net Celebrity's recurring credit (CR 1.10.5, 3.7.1b, 8.6.7c)", () => {
   const atIceWall = (s: GameState) =>
     startRun(emptyPool(s), "hq", "encounter_ice", 0, { rez: [ICE_WALL] });
 
-  it("holds 1 credit as soon as it is played, which pays for Corroder in a run that turn (filed, area 15, CR 1.10.5b, 8.6.7c)", () => {
+  it("holds 1 credit as soon as it is played, which pays for Corroder in a run that turn (CR 1.10.5b, 8.6.7c)", () => {
     const s = celebrityPlayed();
     expect(recurring(s, CELEBRITY)).toBe(1);
     const { before, state } = takeListed(atIceWall(s), pumpWith(CORRODER));
@@ -823,7 +823,7 @@ describe("Net Celebrity's recurring credit (CR 1.10.5, 3.7.1b, 8.6.7c)", () => {
     expect(legalActions(withCredits(s, { runner: 1 }))).toContainEqual(install);
   });
 
-  it("spent, it is refilled to 1 as the Runner's turn begins and not as the Corp's does; unspent, it stays at 1 (filed, area 15, CR 1.10.5c, 1.10.5d)", () => {
+  it("spent, it is refilled to 1 as the Runner's turn begins and not as the Corp's does; unspent, it stays at 1 (CR 1.10.5c, 1.10.5d)", () => {
     const played = celebrityPlayed();
     // Unspent through two turn beginnings.
     expect(recurring(endTurn(endTurn(played)), CELEBRITY)).toBe(1);

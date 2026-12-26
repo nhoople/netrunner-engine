@@ -187,7 +187,8 @@ export function removeCardFromGame(state: GameState, cardId: string): boolean {
   return true;
 }
 
-function clearCounters(card: CardInstance): void {
+/** The counters on a card that becomes a new object go back to the bank (CR 1.12.1). */
+export function clearCounters(card: CardInstance): void {
   card.advancementCounters = undefined;
   card.virusCounters = undefined;
   card.powerCounters = undefined;

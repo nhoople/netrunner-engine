@@ -32,6 +32,7 @@ import { atCorpAction, drive, must } from "../../rulings/rulings-helpers.js";
 const HOSHIKO = "hoshiko-shiro-untold-protagonist";
 const VALENCIA = "valencia-estevez-the-angel-of-cayambe";
 const GABRIEL = "gabriel-santiago-consummate-professional";
+const WHIZZARD = "whizzard-master-gamer";
 const OUTSIDE = "runner:outside-game-identities";
 
 function deck(prefix: string, defId: string, n: number) {
@@ -142,5 +143,22 @@ describe("Rebirth switches to a same-faction identity and sets the new link (Reb
     const before = snapshot(s);
     s = act(s, { type: "basic_gain_credit" });
     expectStateDelta(before, s, { "runner.credits": 1, "runner.clicks": -1 });
+  });
+});
+
+describe("Rebirth and an identity's recurring credits", () => {
+  it("Whizzard's credits arrive as Whizzard becomes the identity, and go back to the bank as Whizzard leaves play (CR 1.10.5b, 1.12.1)", () => {
+    const { s, reina, ids } = reinaWith([WHIZZARD]);
+    const whizzard = ids[0]!;
+    // A second Rebirth, to switch back.
+    putCard(s, "rebirth", "runner:grip", { id: "rebirth-2" });
+    const after = play(s, "rebirth-1");
+    expect(after.runner.identityId).toBe(whizzard);
+    expect(after.cards[whizzard]!.recurringCredits).toBe(3);
+
+    const back = play(after, "rebirth-2");
+    expect(back.runner.identityId).toBe(reina);
+    expect(back.cards[whizzard]!.zone).toBe(OUTSIDE);
+    expect(back.cards[whizzard]!.recurringCredits ?? 0).toBe(0);
   });
 });

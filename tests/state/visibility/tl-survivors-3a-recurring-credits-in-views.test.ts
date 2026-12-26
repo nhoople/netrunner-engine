@@ -17,6 +17,15 @@
  *   you rez this asset, load 8[credit] onto it." and "When your turn begins,
  *   take 2[credit] from this asset."
  *
+ * - CR 4.5.2: "The agendas in a score area are open information."
+ * - Whizzard: "3[recurring-credit] Use these credits to trash cards."
+ * - Net Celebrity, a current: "1[recurring-credit] Use this credit during a
+ *   run."
+ * - SSL Endorsement: "When this agenda is scored or stolen, place 9[credit]
+ *   on it."
+ * - Worlds Plaza hosts an asset it installs and rezzes; Mumba Temple:
+ *   "2[recurring-credit] Use these credits to rez cards."
+ *
  * No rule names a field, so a test accepts any number with "credit" in its
  * name that a view gives for the card: see `shownCredits`.
  *
@@ -28,12 +37,17 @@ import { describe, expect, it } from "vitest";
 import type { GameState } from "../../../src/index.js";
 import type { Viewer } from "../../../src/state/types/publicView.js";
 import {
+  act,
   advance,
   corpInstall,
+  installAndScore,
   newGame,
+  play,
   rez,
+  runToAccess,
   runnerInstall,
   serverOf,
+  takeOffer,
   toCorpAction,
   toRunnerAction,
 } from "../../helpers/game.js";
@@ -121,7 +135,7 @@ describe("the number of credits on an active installed card is open to every vie
   }
 
   it.each(VIEWERS)(
-    "Simone Diego: the %s view shows 2 recurring credits, and 1 after an advance spent one (filed, area 15, CR 1.9.5a, 1.10.5a, 10.2.3a)",
+    "Simone Diego: the %s view shows 2 recurring credits, and 1 after an advance spent one (CR 1.9.5a, 1.10.5a, 10.2.3a)",
     (viewer) => {
       const [full, spent] = advancedFrom("simone-diego", 2);
       expectShown(viewer, "simone-diego-1", [full, 2], [spent, 1]);
@@ -129,7 +143,7 @@ describe("the number of credits on an active installed card is open to every vie
   );
 
   it.each(VIEWERS)(
-    "The Root: the %s view shows 3 recurring credits, and 2 after an advance spent one (filed, area 15, CR 1.9.5a, 1.10.5a, 10.2.3a)",
+    "The Root: the %s view shows 3 recurring credits, and 2 after an advance spent one (CR 1.9.5a, 1.10.5a, 10.2.3a)",
     (viewer) => {
       const [full, spent] = advancedFrom("the-root", 3);
       expectShown(viewer, "the-root-1", [full, 3], [spent, 2]);
@@ -137,7 +151,7 @@ describe("the number of credits on an active installed card is open to every vie
   );
 
   it.each(VIEWERS)(
-    "Sahasrara, a Runner card: the %s view shows 2 recurring credits, and 1 after installing Datasucker spent one (filed, area 15, CR 1.9.5a, 1.10.5a, 10.2.3a)",
+    "Sahasrara, a Runner card: the %s view shows 2 recurring credits, and 1 after installing Datasucker spent one (CR 1.9.5a, 1.10.5a, 10.2.3a)",
     (viewer) => {
       const id = "sahasrara-1";
       let s = toRunnerAction(newGame({ grip: ["sahasrara", "datasucker"] }));
@@ -160,6 +174,81 @@ describe("the number of credits on an active installed card is open to every vie
       let s = setUp({ hq: ["marilyn-campaign"] });
       s = rez(corpInstall(s, id, "new"), id);
       expectShown(viewer, id, [s, 8], [nextCorpTurn(s), 6]);
+    },
+  );
+});
+
+describe("the number of credits on a card outside the servers and the rig is open to every viewer", () => {
+  it.each(VIEWERS)(
+    "Whizzard, the Runner's identity: the %s view shows 3 recurring credits, then 2 (CR 1.9.5a, 1.10.5c, 10.2.3a)",
+    (viewer) => {
+      const s = toRunnerAction(
+        newGame({ runnerIdentity: "whizzard-master-gamer" }),
+      );
+      const id = s.runner.identityId;
+      expect(s.cards[id]!.recurringCredits).toBe(3);
+      const spent = structuredClone(s);
+      spent.cards[id]!.recurringCredits = 2;
+      expectShown(viewer, id, [s, 3], [spent, 2]);
+    },
+  );
+
+  it.each(VIEWERS)(
+    "Net Celebrity, a current in the play area: the %s view shows its recurring credit (CR 1.9.5a, 1.10.5b, 10.2.3a)",
+    (viewer) => {
+      const id = "net-celebrity-1";
+      const s = play(toRunnerAction(newGame({ grip: ["net-celebrity"] })), id);
+      expect(shownCredits(s, viewer, id)).toContain(1);
+    },
+  );
+
+  it.each(VIEWERS)(
+    "SSL Endorsement: the %s view shows 9 in the Corp's score area, and 9 in the Runner's (CR 1.9.5a, 4.5.2, 10.2.3a)",
+    (viewer) => {
+      const id = "ssl-endorsement-1";
+      const scored = installAndScore(setUp({ hq: ["ssl-endorsement"] }), id);
+      expect(scored.corp.scoreArea).toEqual([id]);
+      expect(shownCredits(scored, viewer, id)).toContain(9);
+
+      let s = corpInstall(setUp({ hq: ["ssl-endorsement"] }), id, "new");
+      s = runToAccess(toRunnerAction(s), serverOf(s, id), id);
+      s = act(s, { type: "steal_agenda", cardId: id });
+      expect(s.runner.scoreArea).toEqual([id]);
+      expect(shownCredits(s, viewer, id)).toContain(9);
+    },
+  );
+
+  it.each(VIEWERS)(
+    "Mumba Temple hosted on Worlds Plaza: the %s view shows its 2 recurring credits, once (CR 1.9.5a, 1.10.5a, 10.2.3a)",
+    (viewer) => {
+      const plaza = "worlds-plaza-1";
+      const id = "mumba-temple-1";
+      let s = setUp({ hq: ["worlds-plaza", "mumba-temple"] });
+      s = rez(corpInstall(s, plaza, "new"), plaza);
+      s = act(s, {
+        type: "use_paid_ability",
+        cardId: plaza,
+        abilityId: "worlds-plaza-install",
+      });
+      s = takeOffer(s, `wp:${id}`);
+      expect(s.cards[id]!.hostId).toBe(plaza);
+      expect(s.cards[id]!.rezzed).toBe(true);
+      expect(shownCredits(s, viewer, id)).toContain(2);
+      const side = viewer === "runner" ? "opponent" : "self";
+      expect(
+        engineIdView(s, viewer)[side].creditsOnCards.map((c) => c.cardId),
+      ).toEqual([id]);
+    },
+  );
+
+  it.each(VIEWERS)(
+    "an unrezzed Mumba Temple holds no recurring credits, and the %s view shows none (CR 1.10.5a, 1.10.5b)",
+    (viewer) => {
+      const id = "mumba-temple-1";
+      const s = corpInstall(setUp({ hq: ["mumba-temple"] }), id, "new");
+      expect(shownCredits(s, viewer, id)).toEqual([]);
+      expect(engineIdView(s, viewer).self.creditsOnCards).toEqual([]);
+      expect(engineIdView(s, viewer).opponent.creditsOnCards).toEqual([]);
     },
   );
 });
