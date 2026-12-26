@@ -69,9 +69,9 @@ Not ported. Each deferred scenario is being classified against the pinned CR (CR
 | `test/clj/game/core/say_test.clj` | 3 | 3 | 0 | 0 | 0 |
 | `test/clj/game/core/stats_test.clj` | 4 | 4 | 0 | 0 | 0 |
 | `test/clj/game/core/subtypes_test.clj` | 3 | 3 | 0 | 0 | 0 |
-| `test/clj/game/core/rules_test.clj` | 32 | 11 | 12 | 9 | 0 |
+| `test/clj/game/core/rules_test.clj` | 32 | 11 | 14 | 7 | 0 |
 | `test/clj/game/core/runs_test.clj` | 36 | 11 | 17 | 8 | 0 |
-| `test/clj/game/core/scenarios_test.clj` | 13 | 2 | 5 | 6 | 0 |
+| `test/clj/game/core/scenarios_test.clj` | 13 | 2 | 6 | 5 | 0 |
 
 ### Disagreements (for a human decision)
 
@@ -110,20 +110,13 @@ The CR settles these and the engine is wrong. Each is listed under the Phase 3 a
   - `game.core.runs-test/forced-encounters-forced-encounters-outside-of-run` (CR 6.1.4b, 6.5.9a; probe) — With Quest Completed fixed (engine #957), the forced encounter outside a run is reached, and the third Little Engine subroutine does not resolve. Wrong: the out-of-run access is modelled as a run on the remote, so ending the forced encounter declares an unsuccessful run; CR 6.1.4b resolves no other Run Ends step. Open reading for the Flip Switch block: CR 6.1.5 describes jacking out as ending a run; jnet lets Flip Switch's jack out end a forced encounter with no run, which CR 6.1.4b supports only by analogy.
   - `game.core.scenarios-test/hb-glacier` (CR 6.1.4, 10.14; probe) — Condensed port of the cross-card points: Breaker Bay Grid, HB, Desperado, Lamprey and Turing match (passing). Caprice Nisei behind an unrezzed Turing: after its psi game ends the run, the run goes on, the pass-ice step runs again and Caprice starts another psi game until a player runs out of credits (fix-now candidate).
 - **15. Keywords and credits**
-  - `game.core.rules-test/run-bad-publicity-credits` (CR 10.6.2, 10.6.3a; probe) — The fund holds the credit, but trash_accessed pays the trash cost from the credit pool only; spendRunnerCredits draws from the fund, the access trash path does not. CR 10.6.2 lets the Runner spend the fund during runs. Same family as run-psi-bad-publicity-credits.
-  - `game.core.scenarios-test/mantle-cupellation-interaction-zero-credits` (CR 1.10.5; probe) — With an empty credit pool, Cupellation's access ability (access_host_non_agenda_faceup) is not offered, though Mantle lets the Runner 'spend hosted credits to use hardware and programs'. With credits in the pool it is offered.
   - `game.core.scenarios-test/esa-v-thule-hidden-info-known` (CR 10.12.2, 10.12.2a; probe) — Sabotaged cards go to Archives facedown (ported, passing). The engine makes the Corp pick the cards from HQ one by one with no way to take fewer from HQ and the rest from the top of R&D (CR 10.12.2), so the accessed Vanilla on top of R&D cannot be sabotaged. jnet keeps the accessed Vanilla faceup; CR 10.12.2a puts it facedown.
-- **none (psi games and bad publicity)**
-  - `game.core.rules-test/run-psi-bad-publicity-credits` (CR 10.6.2, 10.14.3; code) — runnerPsiSpendable counts the credit pool and hosted run credits but not the bad publicity fund, and spendRunnerPsiBid never draws from it. CR 10.6.2 lets the Runner spend the fund during runs, and 10.14.3 lets them bid what they can spend.
 - **none (turn structure)**
   - `game.core.rules-test/no-scoring-after-terminal` (CR 5.4.3a, 5.6.2; probe) — Probe: after a terminal IPO the engine sets clicks to 0 and returns to the 5.6.2a (S) window, where score_agenda is legal. CR 5.4.3a skips the remaining action-phase steps, and the discard phase (5.6.3b) has no (S) window.
 - **RA-1 timing re-audit**
   - `game.core.engine-test/trash-previous-consoles-test` (CR 8.1.4a, 10.3.1d; probe) — Hunting Grounds installs three Box-E facedown, and the 10.3.1d checkpoint reads their console subtype, trashing two of them and Mirror at once. Facedown installed Runner cards have no characteristics (CR 8.1.4a).
   - `game.core.rules-test/simultaneous-trash-effects` (CR 9.2.8d, 9.6.9c, 9.9.4; probe) — When Apocalypse trashes the Corp's cards, Marilyn Campaign's optional 'you may shuffle it into R&D' interrupt is applied without asking the Corp, and Hostile Infrastructure resolves before Calvin B4L3Y with no choice of order (CR 9.2.8d). Not checked: the log shows Hostile Infrastructure doing 1 net damage for the 3 Corp cards trashed; whether it should trigger once per card was not settled here.
 
-### Not yet classified
-
-Every deferred scenario is classified.
 ### Not yet classified
 
 Every deferred scenario is classified.

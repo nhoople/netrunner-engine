@@ -2,14 +2,13 @@
  * Credit pool gain and loss. Card formulas that compute an amount
  * and then add credits stay in eval.ts.
  */
+import {
+  creditsInPool,
+  loseCredits,
+} from "../../state/keywordsAndCredits/spendCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
-import { noteCorpAbilityCausedRunnerCreditLossOrSpend } from "../../state/keywordsAndCredits/corpCausedCreditLoss.js";
-import {
-  emptyRunnerCreditPool,
-  runnerCreditPoolLocked,
-  subtractRunnerCreditPool,
-} from "../../state/keywordsAndCredits/runnerCredits.js";
+import { runnerCreditPoolLocked } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { onCorpAbilityGainedCredits } from "../../state/cardFlags/cardDeclarations.js";
 import type { GameState } from "../../state/types/game.js";
 import type { RuleCite } from "../../state/types/restrictions.js";
@@ -101,17 +100,16 @@ export function applyCreditPrimitive(
         );
         return { ok: true };
       }
-      const p = side === "corp" ? state.corp : state.runner;
-      const lost = p.credits;
-      if (side === "runner") emptyRunnerCreditPool(state);
-      else p.credits = 0;
+      const lost = loseCredits(
+        state,
+        side,
+        creditsInPool(state, side),
+        sourceId,
+      );
       log(
         state,
-        `${side} loses all credits (${lost}¢) → 0 (CR ${CR.gainCredits.number}).`,
+        `${side} loses all credits (${lost}¢) → ${state[side].credits} (CR ${CR.loseCredits.number}).`,
       );
-      if (lost > 0 && side === "runner") {
-        noteCorpAbilityCausedRunnerCreditLossOrSpend(state, lost, sourceId);
-      }
       return { ok: true };
     }
     case "lose_credits": {
@@ -124,29 +122,6 @@ export function applyCreditPrimitive(
         side = tallied.side;
         amount = tallied.amount;
       }
-      if (
-        side === "runner" &&
-        state.run?.runnerCannotSpendCreditsForRun &&
-        amount > 0
-      ) {
-        return {
-          ok: false,
-          error: "Runner cannot spend credits for remainder of this run.",
-          cites: [CR.gainCredits],
-        };
-      }
-      if (
-        side === "runner" &&
-        state.run?.runnerCannotSpendCredits &&
-        amount > 0
-      ) {
-        return {
-          ok: false,
-          error:
-            "Runner cannot spend credits while this ice's subroutines resolve.",
-          cites: [CR.gainCredits],
-        };
-      }
       if (side === "runner" && runnerCreditPoolLocked(state) && amount > 0) {
         log(
           state,
@@ -154,32 +129,11 @@ export function applyCreditPrimitive(
         );
         return { ok: true };
       }
-      const p = side === "corp" ? state.corp : state.runner;
-      const lost = Math.min(amount, p.credits);
-      if (side === "runner") subtractRunnerCreditPool(state, lost);
-      else p.credits -= lost;
+      const lost = loseCredits(state, side, amount, sourceId);
       log(
         state,
-        `${side} loses ${lost}¢ (requested ${amount}) → ${p.credits} (CR ${CR.gainCredits.number}).`,
+        `${side} loses ${lost}¢ (requested ${amount}) → ${state[side].credits} (CR ${CR.loseCredits.number}).`,
       );
-      if (lost > 0 && side === "runner") {
-        noteCorpAbilityCausedRunnerCreditLossOrSpend(state, lost, sourceId);
-      }
-      if (lost > 0 && side === "corp") {
-        // Ixodidae: whenever Corp loses ≥1¢, gain N¢.
-        for (const rid of [...state.runner.installed]) {
-          const rc = state.cards[rid];
-          const n = rc?.gainCreditsWhenCorpLosesCredits;
-          if (typeof n !== "number" || n <= 0) continue;
-          // A facedown or blanked card's ability is not active (CR 8.1.4a).
-          if (abilitiesSuppressed(state, rid)) continue;
-          state.runner.credits += n;
-          log(
-            state,
-            `${rc!.title} — gain ${n}¢ (Corp lost credits) → ${state.runner.credits}¢.`,
-          );
-        }
-      }
       if (lost > 0 && action.gainPerCreditLost) {
         const gainSide = resolveSide(ctx, action.gainPerCreditLost.side);
         const gainAmt = lost * action.gainPerCreditLost.per;
@@ -191,7 +145,7 @@ export function applyCreditPrimitive(
           if (!gained.ok) return gained;
         }
       }
-      if (side === "runner" && state.runner.credits === 0) {
+      if (side === "runner" && creditsInPool(state, "runner") === 0) {
         maybeFireDadianaChaconZeroCredits(state);
       }
       // "If they do" — only when at least 1 credit was actually lost.

@@ -256,11 +256,11 @@ describe("Vamp's X can be paid with the credits on Ghost Runner (CR 1.10.3c, 1.1
     expect(accessed).toEqual([]);
   });
 
-  it.skip.each([
+  it.each([
     { pool: 0, most: 3 },
     { pool: 2, most: 5 },
   ])(
-    "with $pool in the pool and 3 on Ghost Runner, X may be up to $most; spending it all takes $most from the Corp, gives 1 tag and trashes Ghost Runner (filed, area 15, CR 1.10.3c, 1.10.4c)",
+    "with $pool in the pool and 3 on Ghost Runner, X may be up to $most; spending it all takes $most from the Corp, gives 1 tag and trashes Ghost Runner (CR 1.10.3c, 1.10.4c)",
     ({ pool, most }) => {
       const s = choosingX(pool, true);
       expect(applyAction(s, spend(most + 1)).ok).toBe(false);
@@ -626,7 +626,7 @@ describe("Stimhack's credits are in the credit pool during its run, so the Runne
     expect(nine.s.runner.credits).toBe(6);
   });
 
-  it.skip("with 1 in the pool and 9 on Stimhack, the Runner loses 3 of 10; with 7 left Whitespace does not end the run (filed, area 15, CR 1.2.1, 1.10.3b)", () => {
+  it("with 1 in the pool and 9 on Stimhack, the Runner loses 3 of 10; with 7 left Whitespace does not end the run (CR 1.2.1, 1.10.3b)", () => {
     expect(throughWhitespace(1, true)).toMatchObject({
       met: 10,
       left: 7,

@@ -1,3 +1,5 @@
+import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
+import { creditsAvailable } from "../../state/keywordsAndCredits/spendCredits.js";
 import type { ServerId } from "../../state/types/servers.js";
 /**
  * Primitive kinds whose procedure is breach.
@@ -292,7 +294,11 @@ export function applyBreachKinds(
         log(state, `Vamp — not a successful HQ run.`);
         return { ok: true };
       }
-      const maxSpend = state.runner.credits;
+      const maxSpend = creditsAvailable(
+        state,
+        "runner",
+        creditUseOf(state, "runner", sourceId),
+      );
       const options: Array<{ id: string; label: string; effect: Effect }> = [
         {
           id: "breach",

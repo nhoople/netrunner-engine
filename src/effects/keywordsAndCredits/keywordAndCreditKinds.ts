@@ -3,12 +3,16 @@
  * bad publicity, marks, charge and the other keywords. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
-import { quoteRezCost } from "../../state/rez/rez.js";
+import { payForAbility, canPayForAbility } from "./paidOptions.js";
+import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
 import {
-  subtractRunnerCreditPool,
-  emptyRunnerCreditPool,
-} from "../../state/keywordsAndCredits/runnerCredits.js";
-import { spendCredits } from "../../state/keywordsAndCredits/spendCredits.js";
+  spendCredits,
+  loseCredits,
+  creditsInPool,
+  creditsAvailable,
+  moveCreditsFromPool,
+} from "../../state/keywordsAndCredits/spendCredits.js";
+import { quoteRezCost } from "../../state/rez/rez.js";
 import { noteCorpSpentAgendaCounters } from "../../state/keywordsAndCredits/costs.js";
 import { CR } from "../../timing/labels.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
@@ -122,7 +126,7 @@ export function applyKeywordAndCreditKinds(
           state,
           "runner",
           need,
-          { for: "use", cardId: sourceId },
+          creditUseOf(state, "runner", sourceId),
           { stealth: "all" },
         )
       ) {
@@ -384,8 +388,7 @@ export function applyKeywordAndCreditKinds(
     }
     case "resolve_diversion_of_funds": {
       if (state.run) state.run.skipBreach = true;
-      const lose = Math.min(action.loseAmount, state.corp.credits);
-      state.corp.credits -= lose;
+      const lose = loseCredits(state, "corp", action.loseAmount, sourceId);
       state.runner.credits += lose;
       log(
         state,
@@ -397,8 +400,7 @@ export function applyKeywordAndCreditKinds(
     case "ka_market_forces": {
       const tags = state.runner.tags;
       const want = tags * 3;
-      const lost = Math.min(want, state.runner.credits);
-      subtractRunnerCreditPool(state, lost);
+      const lost = loseCredits(state, "runner", want, sourceId);
       state.corp.credits += lost;
       log(
         state,
@@ -418,14 +420,8 @@ export function applyKeywordAndCreditKinds(
     }
     case "pay_shattered_remains": {
       const n = (action as { hardwareCount: number }).hardwareCount;
-      if (state.corp.credits < 1) {
-        return {
-          ok: false,
-          error: "Cannot pay 1¢ for Shattered Remains.",
-          cites: [],
-        };
-      }
-      state.corp.credits -= 1;
+      const paid = payForAbility(ctx, "corp", 1);
+      if (!paid.ok) return paid;
       // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
       log(state, `Shattered Remains — the Corp pays 1¢.`);
       // The Corp chooses which hardware, one at a time; a facedown card is
@@ -528,7 +524,11 @@ export function applyKeywordAndCreditKinds(
         source.installCostXPaid = undefined;
         return { ok: true };
       }
-      const max = state.runner.credits;
+      const max = creditsAvailable(
+        state,
+        "runner",
+        creditUseOf(state, "runner", sourceId),
+      );
       const options: { id: string; label: string; effect: Effect }[] = [];
       for (let x = 0; x <= max; x++) {
         options.push({
@@ -545,14 +545,8 @@ export function applyKeywordAndCreditKinds(
       const source = state.cards[sourceId];
       const amount = Math.max(0, action.amount ?? 0);
       if (!source) return { ok: true };
-      if (state.runner.credits < amount) {
-        return {
-          ok: false,
-          error: "Not enough credits for Bug-Out Bag X.",
-          cites: [],
-        };
-      }
-      subtractRunnerCreditPool(state, amount);
+      const paid = payForAbility(ctx, "runner", amount);
+      if (!paid.ok) return paid;
       source.powerCounters = amount;
       log(
         state,
@@ -722,7 +716,7 @@ export function applyKeywordAndCreditKinds(
       return { ok: true };
     }
     case "gain_credits_equal_to_runner_credits": {
-      const n = state.runner.credits;
+      const n = creditsInPool(state, "runner");
       return grantAbilityCredits(ctx, "corp", n);
     }
 
@@ -801,7 +795,7 @@ export function applyKeywordAndCreditKinds(
       const amount = action.amount ?? 1;
       const credits = action.credits ?? 5;
       const options: { id: string; label: string; effect: Effect }[] = [];
-      if (state.corp.credits >= credits) {
+      if (canPayForAbility(ctx, "corp", credits)) {
         options.push({
           id: "pay",
           label: `Pay ${credits}¢ to prevent`,
@@ -826,10 +820,7 @@ export function applyKeywordAndCreditKinds(
     }
 
     case "corp_pay_credits_to_prevent": {
-      const n = Math.min(action.amount ?? 0, state.corp.credits);
-      state.corp.credits -= n;
-      log(state, `Corp pays ${n}¢ → ${state.corp.credits}¢.`);
-      return { ok: true };
+      return payForAbility(ctx, "corp", action.amount ?? 0);
     }
 
     case "give_tags_equal_to_runner_tags_min_1": {
@@ -972,22 +963,21 @@ export function applyKeywordAndCreditKinds(
     }
     case "universal_connectivity_fee_sub": {
       if (state.runner.tags > 0) {
-        emptyRunnerCreditPool(state);
+        loseCredits(state, "runner", creditsInPool(state, "runner"), sourceId);
         log(state, `UCF — tagged Runner loses all credits; trash ice.`);
         if (source?.type === "ice") {
           // The ice's own subroutine trashes it (CR 1.14.5); the encounter
           // then ends (CR 6.2.7c).
           trashCard(state, sourceId, { by: "corp" });
         }
-      } else if (state.runner.credits > 0) {
-        subtractRunnerCreditPool(state, 1);
+      } else if (loseCredits(state, "runner", 1, sourceId) > 0) {
         log(state, `UCF — Runner loses 1¢.`);
       }
       return { ok: true };
     }
     case "corp_lose_two_if_can": {
       if (state.corp.credits >= 2) {
-        state.corp.credits -= 2;
+        loseCredits(state, "corp", 2, sourceId);
         log(state, `Fester — Corp loses 2¢.`);
       }
       return { ok: true };
@@ -1020,14 +1010,8 @@ export function applyKeywordAndCreditKinds(
     }
     case "pay_419": {
       const credits = (action as { credits?: number }).credits ?? 1;
-      if (state.corp.credits < credits) {
-        return {
-          ok: false,
-          error: `Corp cannot pay ${credits}¢.`,
-          cites: [],
-        };
-      }
-      state.corp.credits -= credits;
+      const paid = payForAbility(ctx, "corp", credits);
+      if (!paid.ok) return paid;
       log(
         state,
         `419 — Corp pays ${credits}¢ to prevent expose → ${state.corp.credits}¢.`,
@@ -1150,10 +1134,9 @@ export function applyKeywordAndCreditKinds(
     }
     case "move_credits_to_sealed_vault": {
       const card = state.cards[sourceId];
-      const n = Math.min(action.amount ?? 0, state.corp.credits);
-      if (!card || n <= 0) return { ok: true };
-      state.corp.credits -= n;
-      card.hostedCredits = (card.hostedCredits ?? 0) + n;
+      if (!card) return { ok: true };
+      const n = moveCreditsFromPool(state, "corp", action.amount ?? 0, card);
+      if (n <= 0) return { ok: true };
       log(state, `Sealed Vault — store ${n}¢ → ${card.hostedCredits}.`);
       return { ok: true };
     }
@@ -1212,7 +1195,11 @@ export function applyKeywordAndCreditKinds(
 
     case "spend_x_remove_tags": {
       const tags = state.runner.tags;
-      const credits = state.runner.credits;
+      const credits = creditsAvailable(
+        state,
+        "runner",
+        creditUseOf(state, "runner", sourceId),
+      );
       if (tags <= 0 || credits <= 0) {
         log(state, `Misdirection — no tags or credits.`);
         return { ok: true };
@@ -1240,11 +1227,8 @@ export function applyKeywordAndCreditKinds(
 
     case "spend_x_remove_tags_resolve": {
       const x = action.amount ?? 0;
-      if (x <= 0 || state.runner.credits < x) {
-        log(state, `Misdirection — cannot afford ${x}¢.`);
-        return { ok: true };
-      }
-      subtractRunnerCreditPool(state, x);
+      const paid = payForAbility(ctx, "runner", x);
+      if (!paid.ok) return paid;
       const removed = Math.min(x, state.runner.tags);
       state.runner.tags -= removed;
       log(
@@ -1294,14 +1278,10 @@ export function applyKeywordAndCreditKinds(
       return { ok: true };
     }
     case "corp_pay_credits": {
-      const n = Math.min(action.amount ?? 0, state.corp.credits);
-      state.corp.credits -= n;
-      return { ok: true };
+      return payForAbility(ctx, "corp", action.amount ?? 0);
     }
     case "runner_pay_credits": {
-      const n = Math.min(action.amount ?? 0, state.runner.credits);
-      subtractRunnerCreditPool(state, n);
-      return { ok: true };
+      return payForAbility(ctx, "runner", action.amount ?? 0);
     }
 
     case "may_move_up_to_credits_from_pool_to_self": {
@@ -1333,10 +1313,7 @@ export function applyKeywordAndCreditKinds(
     case "move_credits_from_pool_to_self_resolve": {
       const n = action.amount ?? 0;
       const side = source.side;
-      const pool = side === "corp" ? state.corp : state.runner;
-      const taken = Math.min(n, pool.credits);
-      pool.credits -= taken;
-      source.hostedCredits = (source.hostedCredits ?? 0) + taken;
+      const taken = moveCreditsFromPool(state, side, n, source);
       log(
         state,
         `Move ${taken}¢ from ${side} pool onto ${source.title} → ${source.hostedCredits}.`,
@@ -1405,11 +1382,11 @@ export function applyKeywordAndCreditKinds(
     }
     case "pay_or_trash_top_stack": {
       const options: { id: string; label: string; effect: Effect }[] = [];
-      if (state.runner.credits >= 1) {
+      if (canPayForAbility(ctx, "runner", 1)) {
         options.push({
           id: "pay",
           label: "Pay 1¢",
-          effect: fx.do({ kind: "lose_credits", side: "runner", amount: 1 }),
+          effect: fx.do({ kind: "runner_pay_credits", amount: 1 }),
         });
       }
       options.push({
@@ -1511,15 +1488,16 @@ export function applyKeywordAndCreditKinds(
     case "pay_credits_or_trash_installed": {
       const amount = action.amount ?? 1;
       const side = action.side ?? "runner";
-      const credits =
-        side === "runner" ? state.runner.credits : state.corp.credits;
       const installed = side === "runner" ? state.runner.installed.length : 0;
       const options: { id: string; label: string; effect: Effect }[] = [];
-      if (credits >= amount) {
+      if (canPayForAbility(ctx, side, amount)) {
         options.push({
           id: "pay",
           label: `Pay ${amount}¢`,
-          effect: fx.do({ kind: "lose_credits", side, amount }),
+          effect: fx.do({
+            kind: side === "runner" ? "runner_pay_credits" : "corp_pay_credits",
+            amount,
+          }),
         });
       }
       if (installed > 0) {
@@ -1591,7 +1569,7 @@ export function applyKeywordAndCreditKinds(
       return { ok: true };
     }
     case "lose_nasir_all_credits": {
-      emptyRunnerCreditPool(state);
+      loseCredits(state, "runner", creditsInPool(state, "runner"), sourceId);
       log(state, `Nasir Meidan — Runner loses all credits in pool.`);
       // "Gain credits equal to the rez cost of that ice": the ice being
       // encountered, its rez cost with the modifiers that apply to it now

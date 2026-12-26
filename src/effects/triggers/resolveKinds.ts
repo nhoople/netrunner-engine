@@ -2,12 +2,13 @@
  * Primitive kinds whose procedure is resolve.
  * The effect switch in eval.ts dispatches here.
  */
+import { payForAbility } from "../keywordsAndCredits/paidOptions.js";
+import { loseCredits } from "../../state/keywordsAndCredits/spendCredits.js";
 import type { GameState } from "../../state/types/game.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
-import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { accessCardOutsideBreach } from "../../state/access/accessOutsideBreach.js";
@@ -465,8 +466,7 @@ export function applyResolveKinds(
 
     case "resolve_account_siphon": {
       if (state.run) state.run.skipBreach = true;
-      const lose = Math.min(action.loseAmount, state.corp.credits);
-      state.corp.credits -= lose;
+      const lose = loseCredits(state, "corp", action.loseAmount, sourceId);
       const gain = lose * 2;
       state.runner.credits += gain;
       log(
@@ -478,10 +478,10 @@ export function applyResolveKinds(
 
     case "resolve_vamp": {
       if (state.run) state.run.skipBreach = true;
-      const spend = Math.min(action.spendAmount, state.runner.credits);
-      subtractRunnerCreditPool(state, spend);
-      const lose = Math.min(spend, state.corp.credits);
-      state.corp.credits -= lose;
+      const spend = action.spendAmount;
+      const paid = payForAbility(ctx, "runner", spend);
+      if (!paid.ok) return paid;
+      const lose = loseCredits(state, "corp", spend, sourceId);
       log(state, `Vamp — Runner spends ${spend}¢; Corp loses ${lose}¢.`);
       if (spend > 0) {
         return applyPrimitive(ctx, { kind: "give_tags", amount: 1 });

@@ -1577,7 +1577,7 @@ Card counts are from cards `v1.148.10` (2016 cards).
 | `may_spend_voting_machine_lose_click` | — | 1 | card |
 | `spend_caprice_nisei_secret` | — | 1 | card |
 | `spend_click_additional_cost` | `side?: "corp" \| "runner"` | 2 | card |
-| `spend_credits_place_power_counters` | `amount?: number`, `includeProgramRecurring?: boolean` | 1 | card, engine |
+| `spend_credits_place_power_counters` | `amount?: number` | 1 | card, engine |
 | `spend_enable_hosted_credits_for` | `purposes: Array<"install" \| "trash">` | 1 | card |
 | `spend_lightning_counter_rez_up_to_protecting_attacked` | `maxIce: number` | 0 | engine |
 | `spend_mkultra_pump_and_break` | — | 1 | card |

@@ -2,17 +2,12 @@
  * Primitive kinds whose procedure is pay.
  * The effect switch in eval.ts dispatches here.
  */
+import { canPayForAbility, payForAbility } from "./paidOptions.js";
 import { carryEarlierNames } from "../../state/visibility/runCardNames.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
-import {
-  subtractRunnerCreditPool,
-  hostedCreditsSpendableDuringRuns,
-  spendHostedCreditsDuringRuns,
-} from "../../state/keywordsAndCredits/runnerCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
-import { noteCorpAbilityCausedRunnerCreditLossOrSpend } from "../../state/keywordsAndCredits/corpCausedCreditLoss.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { CR } from "../../timing/labels.js";
 import { hacktivistMeetingRequiresHqTrash } from "../../state/rez/rez.js";
@@ -28,7 +23,7 @@ export function applyPayKinds(
     case "may_pay_credits_add_virus_counter": {
       const cost = Math.max(0, action.credits ?? 0);
       const amount = Math.max(0, action.amount ?? 1);
-      const canPay = state.runner.credits >= cost && cost > 0;
+      const canPay = cost > 0 && canPayForAbility(ctx, "runner", cost);
       const options: Array<{ id: string; label: string; effect: Effect }> = [
         {
           id: "decline",
@@ -65,18 +60,15 @@ export function applyPayKinds(
     case "pay_credits_add_virus_counter": {
       const cost = Math.max(0, action.credits ?? 0);
       const amount = Math.max(0, action.amount ?? 1);
-      if (state.runner.credits < cost) {
-        log(state, `${source.title} — cannot afford virus payment.`);
-        return { ok: true };
-      }
-      subtractRunnerCreditPool(state, cost);
+      const paid = payForAbility(ctx, "runner", cost);
+      if (!paid.ok) return paid;
       return applyPrimitive(ctx, { kind: "add_virus_counter", amount });
     }
 
     case "may_pay_credits_for_trash_programs_per_advancement": {
       const count = source.advancementCounters ?? 0;
       const options: Array<{ id: string; label: string; effect: Effect }> = [];
-      if (count > 0 && state.corp.credits >= action.amount) {
+      if (count > 0 && canPayForAbility(ctx, "corp", action.amount)) {
         options.push({
           id: "pay",
           label: `Pay ${action.amount}¢: trash ${count} program(s)`,
@@ -86,8 +78,7 @@ export function applyPayKinds(
               {
                 op: "do",
                 action: {
-                  kind: "lose_credits",
-                  side: "corp",
+                  kind: "corp_pay_credits",
                   amount: action.amount,
                 },
               },
@@ -122,7 +113,7 @@ export function applyPayKinds(
     case "may_pay_credits_for_shuffle_installed_runner_per_advancement": {
       const count = source.advancementCounters ?? 0;
       const options: Array<{ id: string; label: string; effect: Effect }> = [];
-      if (count > 0 && state.corp.credits >= action.amount) {
+      if (count > 0 && canPayForAbility(ctx, "corp", action.amount)) {
         options.push({
           id: "pay",
           label: `Pay ${action.amount}¢: shuffle ${count} installed Runner card(s)`,
@@ -132,8 +123,7 @@ export function applyPayKinds(
               {
                 op: "do",
                 action: {
-                  kind: "lose_credits",
-                  side: "corp",
+                  kind: "corp_pay_credits",
                   amount: action.amount,
                 },
               },
@@ -167,34 +157,7 @@ export function applyPayKinds(
 
     case "pay_credits_or_etr": {
       const side = resolveSide(ctx, action.side);
-      const p = side === "corp" ? state.corp : state.runner;
-      const hosted =
-        side === "runner" && state.run
-          ? hostedCreditsSpendableDuringRuns(state)
-          : 0;
-      if (p.credits + hosted >= action.amount) {
-        let left = action.amount;
-        const fromPool = Math.min(left, p.credits);
-        if (side === "runner") {
-          if (fromPool > 0) subtractRunnerCreditPool(state, fromPool);
-        } else {
-          p.credits -= fromPool;
-        }
-        left -= fromPool;
-        if (left > 0) spendHostedCreditsDuringRuns(state, left);
-        log(
-          state,
-          `${side} pays ${action.amount}¢ (forced — able to pay) → ${p.credits}.`,
-        );
-        if (side === "runner" && action.amount > 0) {
-          noteCorpAbilityCausedRunnerCreditLossOrSpend(
-            state,
-            action.amount,
-            sourceId,
-          );
-        }
-        return { ok: true };
-      }
+      if (payForAbility(ctx, side, action.amount).ok) return { ok: true };
       log(state, `${side} cannot pay ${action.amount}¢ — end the run.`);
       return applyPrimitive(ctx, { kind: "end_the_run" });
     }
@@ -261,7 +224,7 @@ export function applyPayKinds(
         log(state, `${source.title} — X=0; decline place advancements.`);
         return { ok: true };
       }
-      const canPay = state.corp.credits >= x;
+      const canPay = canPayForAbility(ctx, "corp", x);
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
@@ -277,8 +240,7 @@ export function applyPayKinds(
                       {
                         op: "do" as const,
                         action: {
-                          kind: "lose_credits" as const,
-                          side: "corp" as const,
+                          kind: "corp_pay_credits" as const,
                           amount: x,
                         },
                       },
@@ -316,12 +278,11 @@ export function applyPayKinds(
         log(state, `Reencounter — no pending ice.`);
         return { ok: true };
       }
-      if (state.corp.credits < action.credits) {
+      if (!payForAbility(ctx, "corp", action.credits).ok) {
         log(state, `Reencounter — cannot afford ${action.credits}¢.`);
         state.run.pendingReencounterIceId = undefined;
         return { ok: true };
       }
-      state.corp.credits -= action.credits;
       state.run.reencounterIceId = state.run.pendingReencounterIceId;
       carryEarlierNames(
         state.run,
@@ -335,7 +296,7 @@ export function applyPayKinds(
 
     case "may_pay_credits_gain_click_trash_at_turn_end_if_no_successful_run": {
       const credits = Math.max(0, action.credits);
-      if (state.runner.credits < credits) {
+      if (!canPayForAbility(ctx, "runner", credits)) {
         log(state, `${source.title} — cannot pay ${credits}¢ to gain [click].`);
         return { ok: true };
       }
@@ -370,11 +331,8 @@ export function applyPayKinds(
 
     case "pay_gain_click": {
       const credits = Math.max(0, action.credits);
-      if (state.runner.credits < credits) {
-        log(state, `${source.title} — cannot afford ${credits}¢.`);
-        return { ok: true };
-      }
-      subtractRunnerCreditPool(state, credits);
+      const paid = payForAbility(ctx, "runner", credits);
+      if (!paid.ok) return paid;
       state.runner.clicks += 1;
       source.trashAtTurnEndUnlessSuccessfulRun = true;
       log(

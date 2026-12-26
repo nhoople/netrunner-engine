@@ -1,4 +1,5 @@
 /** chooseOption: resolve the option a player picked in an open choice (the choose_option action), with the two helpers only it uses. */
+import { canSpendCredits } from "../state/keywordsAndCredits/spendCredits.js";
 import { isJackOutCostOption } from "../state/run/jackOutCosts.js";
 import type { Effect } from "../effects/ir/effect.js";
 import type { GameState } from "../state/types/game.js";
@@ -56,8 +57,12 @@ import {
   beginBreachAccess,
 } from "../state/access/access.js";
 import { resolvePreAccessChoice } from "../state/access/preAccess.js";
-import { completeStealAgenda } from "../state/access/accessCard.js";
+import {
+  carryOutPaidAccess,
+  stealNowPaidFor,
+} from "../state/access/accessCard.js";
 import { HQ_RANDOM_CANDIDATE } from "../state/access/candidateZones.js";
+import { effectsWaiting } from "../state/access/paidAccess.js";
 import { fireOnScore } from "../state/triggers/cardLifecycleHooks.js";
 import {
   evalEffect,
@@ -325,7 +330,10 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     if (
       !Number.isInteger(chosenX) ||
       chosenX < 0 ||
-      state.corp.credits < chosenX + increase
+      !canSpendCredits(state, "corp", chosenX + increase, {
+        for: "play",
+        cardId,
+      })
     ) {
       return fail("Illegal value of X.", [CR.playCostX]);
     }
@@ -855,11 +863,6 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
     const mods = runCard?.runEvent
       ? modifiersFromStartsRun(state, runCard.runEvent, pending.sourceId)
       : { runSourceId: pending.sourceId };
-    const hosted = runCard?.hostedCredits ?? 0;
-    if (hosted > 0) {
-      mods.eventCredits = (mods.eventCredits ?? 0) + hosted;
-      runCard!.hostedCredits = 0;
-    }
     if (state.servers[pending.serverId]) {
       state.playedRunEventId = pending.sourceId;
       const title = state.cards[pending.sourceId]?.title;
@@ -877,19 +880,20 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
     log(state, `Deferred run event — server missing.`);
   }
 
-  if (state.pendingStealAgendaId) {
-    const agendaId = state.pendingStealAgendaId;
+  if (state.pendingStealAgendaId && (!state.run || state.done)) {
     state.pendingStealAgendaId = null;
-    const resumed = completeStealAgenda(state, agendaId);
-    if (!resumed.ok) return resumed;
-    if (
-      state.pendingChoice ||
-      state.pendingTrashProgram ||
-      state.pendingSabotage ||
-      state.pendingDamage
-    ) {
-      return resumed;
-    }
+  } else if (state.pendingStealAgendaId) {
+    const agendaId = state.pendingStealAgendaId;
+    const resumed = stealNowPaidFor(state, agendaId);
+    if (!resumed.ok || effectsWaiting(state)) return resumed;
+  }
+
+  // The abilities that a payment during an access triggered have resolved;
+  // what was paid for does now (CR 1.16.3). With the run over, the card is
+  // no longer being accessed, and it does not happen.
+  if (state.pendingPaidAccess) {
+    if (state.run && !state.done) return carryOutPaidAccess(state);
+    state.pendingPaidAccess = undefined;
   }
 
   if (state.pendingTrashAccessedCardId) {

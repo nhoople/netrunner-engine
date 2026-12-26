@@ -1,5 +1,11 @@
 /** Psi games (CR 10.14.6) — v0 sequential bids like trace boost. */
 
+import { ANY_OTHER_USE } from "../keywordsAndCredits/creditSources.js";
+import { type Side } from "../types/shared.js";
+import {
+  creditsAvailable,
+  spendCredits,
+} from "../keywordsAndCredits/spendCredits.js";
 import { evalEffect } from "../../effects/eval.js";
 import { firePsiCreditsRevealed } from "../triggers/storedTriggers.js";
 import type { Effect } from "../../effects/ir/effect.js";
@@ -10,10 +16,6 @@ import {
   activeRunnerCurrentIds,
 } from "../continuous/currents.js";
 import { dealDamage } from "../damageAndPrevention/damage.js";
-import {
-  hostedCreditsSpendableDuringRuns,
-  subtractRunnerCreditPool,
-} from "../keywordsAndCredits/runnerCredits.js";
 import type { GameState } from "../types/game.js";
 import { CR } from "../../timing/labels.js";
 import { nextId } from "../ids.js";
@@ -54,42 +56,9 @@ export function startPsiGame(
   );
 }
 
-function runnerCannotSpendForBid(state: GameState): boolean {
-  return Boolean(
-    state.run?.runnerCannotSpendCreditsForRun ||
-    state.run?.runnerCannotSpendCredits,
-  );
-}
-
-/** Credits the Runner can spend on a psi bid (CR 10.14.3). */
-export function runnerPsiSpendable(state: GameState): number {
-  if (runnerCannotSpendForBid(state)) return 0;
-  return state.runner.credits + hostedCreditsSpendableDuringRuns(state);
-}
-
-/** Credits the Corp can spend on a psi bid (CR 10.14.3). */
-export function corpPsiSpendable(state: GameState): number {
-  return state.corp.credits;
-}
-
-function spendRunnerPsiBid(state: GameState, amount: number): void {
-  let left = amount;
-  const fromPool = Math.min(left, state.runner.credits);
-  subtractRunnerCreditPool(state, fromPool);
-  left -= fromPool;
-  if (left <= 0 || !state.run) return;
-  for (const id of state.runner.installed) {
-    if (left <= 0) break;
-    if (abilitiesSuppressed(state, id)) continue;
-    const card = state.cards[id];
-    if (!card?.spendHostedCreditsDuringRuns) continue;
-    const pool = card.hostedCredits ?? 0;
-    if (pool <= 0) continue;
-    const take = Math.min(left, pool);
-    card.hostedCredits = pool - take;
-    left -= take;
-    log(state, `Spend ${take}¢ from ${card.title}.`);
-  }
+/** Credits `side` can spend on a psi bid (CR 10.14.3). */
+function psiSpendable(state: GameState, side: Side): number {
+  return creditsAvailable(state, side, ANY_OTHER_USE);
 }
 
 export function psiRunnerBid(state: GameState, amount: number): string | null {
@@ -102,7 +71,7 @@ export function psiRunnerBid(state: GameState, amount: number): string | null {
   }
   if (amount < 0 || amount > psi.maxBid)
     return "Bid is outside the allowed range.";
-  const spendable = runnerPsiSpendable(state);
+  const spendable = psiSpendable(state, "runner");
   if (amount > spendable) {
     return `Cannot bid ${amount}¢ — the Runner can spend ${spendable}¢ (CR ${CR.bidPossible.number}).`;
   }
@@ -131,7 +100,7 @@ export function psiCorpBid(state: GameState, amount: number): string | null {
     return "Bid is outside the allowed range.";
   }
   if (!psi.corpGuess) {
-    const spendable = corpPsiSpendable(state);
+    const spendable = psiSpendable(state, "corp");
     if (amount > spendable) {
       return `Cannot bid ${amount}¢ — the Corp can spend ${spendable}¢ (CR ${CR.bidPossible.number}).`;
     }
@@ -154,13 +123,27 @@ function resolvePsi(state: GameState): void {
     psi.corpGuess === "parity"
       ? psi.runnerBid % 2 === psi.corpBid
       : psi.runnerBid === psi.corpBid;
-  spendRunnerPsiBid(state, psi.runnerBid);
+  // Each player pays once both bids are revealed, choosing among their
+  // sources with the other bid known (CR 10.14.4c).
+  const guess =
+    psi.corpGuess === "parity"
+      ? ["even", "odd"][psi.corpBid]!
+      : `${psi.corpBid}`;
+  const corp = psi.corpGuess
+    ? `Corp guessed ${guess}`
+    : `Corp bid ${psi.corpBid}`;
+  const terms = {
+    causedBy: psi.sourceId,
+    what: `the psi game (Runner bid ${psi.runnerBid}, ${corp})`,
+  };
+  spendCredits(state, "runner", psi.runnerBid, ANY_OTHER_USE, terms);
   state.turn.lastRevealedRunnerSecretSpend = psi.runnerBid;
-  if (!psi.corpGuess) state.corp.credits -= psi.corpBid;
+  if (!psi.corpGuess)
+    spendCredits(state, "corp", psi.corpBid, ANY_OTHER_USE, terms);
   log(
     state,
     psi.corpGuess
-      ? `Revealed — Runner spent ${psi.runnerBid}¢; the Corp guessed ${psi.corpGuess === "parity" ? (psi.corpBid === 0 ? "even" : "odd") : `${psi.corpBid}¢`} (CR ${CR.psiRevealSpend.number}).`
+      ? `Revealed — Runner spent ${psi.runnerBid}¢; the Corp guessed ${psi.corpGuess === "parity" ? guess : `${psi.corpBid}¢`} (CR ${CR.psiRevealSpend.number}).`
       : `Bids revealed — Runner spends ${psi.runnerBid}¢ and the Corp spends ${psi.corpBid}¢ (CR ${CR.psiRevealSpend.number}).`,
   );
   // Nisei Division: only when both players secretly spent and revealed;

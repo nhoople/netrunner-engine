@@ -2,6 +2,9 @@
  * Primitive kinds for searching and shuffling decks. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
+import { payForAbility } from "../keywordsAndCredits/paidOptions.js";
+import { creditsAvailable } from "../../state/keywordsAndCredits/spendCredits.js";
 import { askToSearch } from "./askToSearch.js";
 import { markNotRezzed } from "../../state/rez/active.js";
 import { random, shuffleInPlace } from "../../state/rng.js";
@@ -12,7 +15,6 @@ import { type Effect } from "../ir/effect.js";
 import { type Primitive } from "../ir/primitive.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import { trashCard, whoTrashes } from "../../state/hostingAndTrash/trash.js";
-import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import {
   uninstallCard,
   removeCardFromGame,
@@ -622,7 +624,13 @@ export function applySearchAndShuffleKinds(
         return { ok: true };
       }
       // Runner may pay 2¢ per card to trash instead of shuffle.
-      const maxPrevent = Math.floor(state.runner.credits / 2);
+      const maxPrevent = Math.floor(
+        creditsAvailable(
+          state,
+          "runner",
+          creditUseOf(state, "runner", sourceId),
+        ) / 2,
+      );
       const options: { id: string; label: string; effect: Effect }[] = [];
       for (let n = 0; n <= Math.min(maxPrevent, hq.length); n++) {
         options.push({
@@ -645,12 +653,9 @@ export function applySearchAndShuffleKinds(
       // Alexa Belsky (CR 1.2.1): for every 2 credits the Runner pays, 1
       // random HQ card is prevented from being shuffled into R&D, so it
       // stays in HQ. The rest of HQ is shuffled into R&D.
-      let prevent = Math.min(action.amount ?? 0, state.corp.hand.length);
-      if (prevent > 0 && state.runner.credits < prevent * 2) {
-        log(state, `Alexa Belsky — Runner cannot afford prevent.`);
-        prevent = 0;
-      }
-      if (prevent > 0) subtractRunnerCreditPool(state, prevent * 2);
+      const prevent = Math.min(action.amount ?? 0, state.corp.hand.length);
+      const paid = payForAbility(ctx, "runner", prevent * 2);
+      if (!paid.ok) return paid;
       const order = [...state.corp.hand];
       shuffleInPlace(state, order);
       const kept = new Set(order.slice(0, prevent));

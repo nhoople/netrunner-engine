@@ -3,6 +3,7 @@
  * bonuses, breach replacements. The kind registry (`applyCoreKinds`)
  * dispatches here.
  */
+import { canPayForAbility } from "../keywordsAndCredits/paidOptions.js";
 import {
   carryEarlierNames,
   nameCardInRun,
@@ -1049,7 +1050,7 @@ export function applyAccessKinds(
         server,
         cannotAccessRoot,
       });
-      if (state.corp.credits < credits) {
+      if (!canPayForAbility(ctx, "corp", credits)) {
         return applyAccessKinds(ctx, {
           kind: "breach_server_during_encounter",
           server,

@@ -22,6 +22,7 @@ import type { ServerId } from "../../../src/state/types/servers.js";
 import {
   act,
   corpInstall,
+  declineOffer,
   endTurn,
   newGame,
   optionFor,
@@ -29,6 +30,7 @@ import {
   play,
   rez,
   runnerInstall,
+  runToAccess,
   serverOf,
   startRun,
   takeListed,
@@ -37,7 +39,11 @@ import {
   toRunnerAction,
 } from "../../helpers/game.js";
 import { walk } from "../../helpers/walk.js";
-import {} from "../../effects/kind-coverage.js";
+import {
+  coversKind,
+  expectStateDelta,
+  snapshot,
+} from "../../effects/kind-coverage.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -240,6 +246,16 @@ describe("Dedicated Technician Team's credits pay to install ice protecting its 
     return { s, own };
   }
 
+  it("with an empty pool, its credit pays the 1 to install a second ice protecting its own server (CR 1.10.4b)", () => {
+    const { s, own } = secondTurn(0);
+    expect(legalActions(s)).toContainEqual(protect(own));
+    const after = takeListed(s, protect(own)).state;
+    expect(after.pendingChoice).toBeNull();
+    expect(after.servers[own]!.ice).toEqual(["ice-wall-3", "ice-wall-1"]);
+    expect(creditsOn(after, TEAM)).toBe(1);
+    expect(after.corp.credits).toBe(0);
+  });
+
   it("control: with an empty pool, its credits do not pay to install a second ice protecting R&D (CR 1.10.4b, 1.16.1)", () => {
     expectIllegal(secondTurn(0).s, protect("rd"));
   });
@@ -299,6 +315,36 @@ describe("The Root's credits pay to advance, install and rez cards (CR 1.10.4b)"
   /** The paid ability window after the Corp's next action, where they may rez (CR 5.6.2a). */
   const afterDrawing = (s: GameState) =>
     takeListed(s, { type: "basic_draw" }).state;
+
+  it("with an empty pool, they pay to advance a card in another remote (CR 1.10.4b)", () => {
+    const s = emptyPool();
+    expect(legalActions(s)).toContainEqual(advanceAtlas);
+    const after = takeListed(s, advanceAtlas).state;
+    expect(after.pendingChoice).toBeNull();
+    expect(after.cards["project-atlas-1"]!.advancementCounters).toBe(1);
+    expect(creditsOn(after, ROOT)).toBe(2);
+    expect(after.corp.credits).toBe(0);
+  });
+
+  it("with an empty pool, they pay the 1 to install a second ice protecting R&D (CR 1.10.4b)", () => {
+    const s = emptyPool();
+    expect(legalActions(s)).toContainEqual(secondIce);
+    const after = takeListed(s, secondIce).state;
+    expect(after.pendingChoice).toBeNull();
+    expect(after.servers.rd!.ice).toEqual(["ice-wall-2", "ice-wall-1"]);
+    expect(creditsOn(after, ROOT)).toBe(2);
+    expect(after.corp.credits).toBe(0);
+  });
+
+  it("with an empty pool, they pay to rez PAD Campaign for 2 (CR 1.10.4b)", () => {
+    const s = afterDrawing(emptyPool());
+    expect(legalActions(s)).toContainEqual(rezPad);
+    const after = takeListed(s, rezPad).state;
+    expect(after.pendingChoice).toBeNull();
+    expect(after.cards[PAD]!.rezzed).toBe(true);
+    expect(creditsOn(after, ROOT)).toBe(1);
+    expect(after.corp.credits).toBe(0);
+  });
 
   it("control: with an empty pool, they do not pay to play Green Level Clearance for 1 (CR 1.10.4b, 1.16.1)", () => {
     expectIllegal(emptyPool(), playGreenLevel);
@@ -379,6 +425,88 @@ describe("Sahasrara's credits pay for the program Code Siphon installs (CR 1.10.
 
   it("control: without Sahasrara and with an empty pool, Magnum Opus is not installed (CR 1.16.1)", () => {
     expectIllegal(choosingProgram(0, false), pickOpus);
+  });
+});
+
+describe("Shackleton Grid (CR 9.1.6b, 9.3.6g)", () => {
+  const GRID = "shackleton-grid-1";
+  const PAD = "pad-campaign-1";
+  const RED = "red-herrings-1";
+
+  /** Scrubber pays 1 toward trashing PAD Campaign, and the Corp is asked about its 4 damage. */
+  function firstPayment() {
+    let s = newGame({
+      hq: ["shackleton-grid", "pad-campaign", "red-herrings"],
+      grip: ["scrubber", ...Array<string>(5).fill("diesel")],
+    });
+    s = rez(corpInstall(s, GRID, "new"), GRID);
+    const root = serverOf(s, GRID);
+    s = corpInstall(corpInstall(s, PAD, { root }), RED, { root });
+    s = runnerInstall(toRunnerAction(endTurn(s)), "scrubber-1");
+    s.runner.credits = 20; // pool: how it came about does not matter
+    s = trashWithScrubber(runToAccess(s, root, PAD), PAD);
+    expect(s.pendingChoice).toMatchObject({
+      chooser: "corp",
+      sourceId: GRID,
+    });
+    return s;
+  }
+  const trashWithScrubber = (s: GameState, cardId: string) =>
+    payWith(act(s, { type: "trash_accessed", cardId }), 1);
+  /** The next card is accessed and trashed, Scrubber paying its other credit. */
+  function secondPayment(s: GameState): GameState {
+    s = walk(s, (x) => x.run?.accessingCardId === RED);
+    return trashWithScrubber(s, RED);
+  }
+
+  it("the Corp declines its damage at the first payment, and is asked again at the next one that turn", () => {
+    const declined = declineOffer(firstPayment());
+    expect(declined.runner.hand).toHaveLength(6);
+    expect(secondPayment(declined).pendingChoice).toMatchObject({
+      chooser: "corp",
+      sourceId: GRID,
+    });
+  });
+
+  it("once the Corp has done its damage, it is not asked at the next payment that turn", () => {
+    const asked = firstPayment();
+    coversKind("mark_ability_used");
+    const before = snapshot(asked);
+    const used = takeOffer(asked);
+    expectStateDelta(before, used, {
+      "turn.usedAbilities": {
+        to: [
+          ...before.turn.usedAbilities,
+          `${GRID}:on-spend-credits-outside-pool-during-run-once-per-turn`,
+        ],
+      },
+    });
+    const after = secondPayment(used);
+    expect(after.pendingChoice?.sourceId).not.toBe(GRID);
+  });
+
+  it("Lampades' stealth credits are spent and the Corp does its damage before the accessed card is trashed (ruling 2, CR 1.16.3, 10.3.4)", () => {
+    let s = newGame({
+      hq: ["shackleton-grid", "red-herrings"],
+      grip: ["lampades", "ghost-runner", ...Array<string>(4).fill("diesel")],
+    });
+    s = rez(corpInstall(s, GRID, "new"), GRID);
+    const root = serverOf(s, GRID);
+    s = toRunnerAction(endTurn(corpInstall(s, RED, { root })));
+    s = runnerInstall(runnerInstall(s, "lampades-1"), "ghost-runner-1");
+    const grip = s.runner.hand.length;
+    s = act(runToAccess(s, root, RED), {
+      type: "access_trash_paying_printed_cost_from_stealth",
+      cardId: RED,
+      lampadesId: "lampades-1",
+    });
+    expect(creditsOn(s, "ghost-runner-1")).toBe(2);
+    expect(s.pendingChoice).toMatchObject({ chooser: "corp", sourceId: GRID });
+    expect(s.corp.discardPile).not.toContain(RED);
+    s = takeOffer(s);
+    expect(s.runner.hand).toHaveLength(grip - 4);
+    expect(s.corp.discardPile).toContain(RED);
+    expect(s.run?.accessingCardId).not.toBe(RED);
   });
 });
 

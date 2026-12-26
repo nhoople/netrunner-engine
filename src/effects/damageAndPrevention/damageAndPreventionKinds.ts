@@ -2,6 +2,13 @@
  * Primitive kinds for damage, and preventing damage and other events. The kind
  * registry (`applyCoreKinds`) dispatches here.
  */
+import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
+import { payForAbility } from "../keywordsAndCredits/paidOptions.js";
+import {
+  creditsAvailable,
+  loseCredits,
+  creditsInPool,
+} from "../../state/keywordsAndCredits/spendCredits.js";
 import { jackOutRefusal } from "../../state/run/jackOutCosts.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { resumeExposeUpTo } from "../visibility/exposeAndReveal.js";
@@ -35,7 +42,6 @@ import { type Primitive } from "../ir/primitive.js";
 import { random } from "../../state/rng.js";
 import { CR } from "../../timing/labels.js";
 import { rezzedIceIds } from "../rez/rezKinds.js";
-import { emptyRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import type { ServerId } from "../../state/types/servers.js";
 import { memoryLimit, usedMemory } from "../../state/turnAndActions/turn.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
@@ -234,7 +240,11 @@ export function applyDamageAndPreventionKinds(
     }
 
     case "brain_rewiring_spend_credits_force_bottom_draw": {
-      const max = state.corp.credits;
+      const max = creditsAvailable(
+        state,
+        "corp",
+        creditUseOf(state, "corp", sourceId),
+      );
       if (max <= 0) {
         log(state, `Brain Rewiring — no credits.`);
         return { ok: true };
@@ -258,7 +268,8 @@ export function applyDamageAndPreventionKinds(
     case "brain_rewiring_resolve": {
       const n = action.amount ?? 0;
       if (n <= 0) return { ok: true };
-      state.corp.credits = Math.max(0, state.corp.credits - n);
+      const paid = payForAbility(ctx, "corp", n);
+      if (!paid.ok) return paid;
       const grip = [...state.runner.hand];
       const take = Math.min(n, grip.length);
       // Random bottom
@@ -371,7 +382,7 @@ export function applyDamageAndPreventionKinds(
       trashCardsTogether(state, [...toTrash, ...state.runner.hand], {
         by: controllerOf(state, sourceId),
       });
-      emptyRunnerCreditPool(state);
+      loseCredits(state, "runner", creditsInPool(state, "runner"), sourceId);
       if (state.runner.tags > 0) {
         const removed = state.runner.tags;
         state.runner.tags = 0;
@@ -602,7 +613,11 @@ export function applyDamageAndPreventionKinds(
     case "spend_shi_kyu_for_net_damage": {
       // Printed: spend any number of credits; Runner suffers that much net
       // unless they add this asset to their score area as −1 AP (CR 1.2.1).
-      const max = state.corp.credits;
+      const max = creditsAvailable(
+        state,
+        "corp",
+        creditUseOf(state, "corp", sourceId),
+      );
       const opts: { id: string; label: string; effect: Effect }[] = [];
       for (let n = 0; n <= Math.min(max, 20); n++) {
         if (n === 0) {

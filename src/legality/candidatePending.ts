@@ -1,3 +1,8 @@
+import { ANY_OTHER_USE } from "../state/keywordsAndCredits/creditSources.js";
+import {
+  canSpendCredits,
+  creditsAvailable,
+} from "../state/keywordsAndCredits/spendCredits.js";
 import {
   mandatoryTrashInterruptPending,
   trashInterruptRelevant,
@@ -10,11 +15,6 @@ import {
   damageInterruptRefusal,
   pendingMandatoryDamageInterrupts,
 } from "../state/damageAndPrevention/prevent.js";
-import { corpCreditsForTrace } from "../state/turnAndActions/trace.js";
-import {
-  corpPsiSpendable,
-  runnerPsiSpendable,
-} from "../state/turnAndActions/psi.js";
 import {
   abilitiesSuppressed,
   installedAbilitiesActive,
@@ -75,12 +75,12 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
   if (state.psi) {
     const psi = state.psi;
     if (psi.runnerBid === null) {
-      const spendable = runnerPsiSpendable(state);
+      const spendable = creditsAvailable(state, "runner", ANY_OTHER_USE);
       for (let b = 0; b <= psi.maxBid; b++) {
         if (b <= spendable) actions.push({ type: "psi_runner_bid", amount: b });
       }
     } else if (psi.corpBid === null) {
-      const spendable = corpPsiSpendable(state);
+      const spendable = creditsAvailable(state, "corp", ANY_OTHER_USE);
       for (let b = 0; b <= psi.maxBid; b++) {
         if (b <= spendable) actions.push({ type: "psi_corp_bid", amount: b });
       }
@@ -94,7 +94,9 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
     );
     if (!runnerFirst) {
       actions.push({ type: "boost_trace", credits: 0 });
-      const corpTraceCredits = corpCreditsForTrace(state);
+      const corpTraceCredits = creditsAvailable(state, "corp", {
+        for: "trace",
+      });
       if (corpTraceCredits > 0) {
         for (let c = 1; c <= Math.min(corpTraceCredits, 5); c++) {
           actions.push({ type: "boost_trace", credits: c });
@@ -104,10 +106,9 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
     }
     // Runner spends credits to raise link strength (CR 10.8.3 / 10.8.6d).
     actions.push({ type: "spend_link", amount: 0 });
-    if (state.runner.credits > 0) {
-      for (let c = 1; c <= Math.min(state.runner.credits, 5); c++) {
-        actions.push({ type: "spend_link", amount: c });
-      }
+    const linkCredits = creditsAvailable(state, "runner", { for: "trace" });
+    for (let c = 1; c <= Math.min(linkCredits, 5); c++) {
+      actions.push({ type: "spend_link", amount: c });
     }
     // Flip Switch-class: trash to set base trace strength to 0.
     for (const id of state.runner.installed) {
@@ -537,7 +538,7 @@ export function stealDecision(
       if (
         !damagePrevented &&
         (stealClicks === 0 || state.runner.clicks >= stealClicks) &&
-        (stealCredits === 0 || state.runner.credits >= stealCredits) &&
+        canSpendCredits(state, "runner", stealCredits, ANY_OTHER_USE) &&
         (!hasAdditionalCost || stealCostsPayable(state, id))
       ) {
         stealLegal = true;

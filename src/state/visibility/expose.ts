@@ -7,6 +7,7 @@ import { withCorpCardsInstalledOnThem } from "../hostingAndTrash/host.js";
 import { revealCards } from "./reveal.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import type { GameState } from "../types/game.js";
+import { canSpendCredits } from "../keywordsAndCredits/spendCredits.js";
 import { CR } from "../../timing/labels.js";
 import { occurCheckpoint } from "../../legality/checkpoints.js";
 import { fireExposeWhileInstalled } from "../triggers/storedTriggers.js";
@@ -59,7 +60,13 @@ function hasPayableExposeInterrupt(state: GameState): boolean {
       const cost = ab.cost
         ? { ...ab.cost }
         : { clicks: ab.clickCost, credits: ab.creditCost };
-      if ((cost.credits ?? 0) > state.corp.credits) continue;
+      if (
+        !canSpendCredits(state, "corp", cost.credits ?? 0, {
+          for: "use",
+          cardId: id,
+        })
+      )
+        continue;
       if (cost.trashSelf && !corpIds.includes(id) && !card.rezzed) continue;
       if (cost.trashSelf) {
         // asset must be rezzed/installed to trash as cost

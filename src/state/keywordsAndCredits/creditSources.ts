@@ -236,9 +236,20 @@ function hostedCovers(
   );
 }
 
-/** Active installed cards of `side` whose abilities may let it spend credits on them. */
+/**
+ * Active cards of `side` whose abilities may let it spend credits on them.
+ * Bahia Bands: "Place 4[credit] on this event. You can spend hosted credits
+ * to pay trash costs for the remainder of this run."
+ */
 function cardsWithCredits(state: GameState, side: Side): CardInstance[] {
-  if (side === "runner") return activeAmong(state, state.runner.installed);
+  if (side === "runner") {
+    const event = state.cards[state.run?.runSourceId ?? ""];
+    const during =
+      event?.type === "event" && !abilitiesSuppressed(state, event.id)
+        ? [event]
+        : [];
+    return [...during, ...activeAmong(state, state.runner.installed)];
+  }
   // Because We Built It's credit is on the identity. The Runner's identity
   // joins when the engine places the credit on Ele "Smoke" Scovak.
   const identityId = state.corp.identityId;

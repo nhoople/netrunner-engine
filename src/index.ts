@@ -449,15 +449,8 @@ export {
 } from "./state/turnAndActions/trace.js";
 export {
   refillRecurringCredits,
-  runnerAvailableCredits,
-  runnerCreditsFor,
-  spendRunnerCreditsFor,
   isAttackingCentral,
   isAttackingHq,
-  recurringCreditsForCentralRun,
-  runnerAvailableCreditsForBreaker,
-  hostedCreditsSpendableDuringRuns,
-  hostedCreditsSpendableToUseProgramsDuringRuns,
 } from "./state/keywordsAndCredits/runnerCredits.js";
 export {
   abilityCost,

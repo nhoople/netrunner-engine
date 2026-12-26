@@ -1,3 +1,5 @@
+import { ANY_OTHER_USE } from "../state/keywordsAndCredits/creditSources.js";
+import { creditsAvailable } from "../state/keywordsAndCredits/spendCredits.js";
 import {
   mandatoryTrashInterruptPending,
   trashInterruptRelevantToActor,
@@ -12,10 +14,6 @@ import { costBeginsWithClick } from "../state/keywordsAndCredits/costs.js";
 import { extraDifferentActionRefusal } from "../state/turnAndActions/corpActionHooks.js";
 import { actionAllowedHere, getStep } from "../timing/machine.js";
 import { CR } from "../timing/labels.js";
-import {
-  corpPsiSpendable,
-  runnerPsiSpendable,
-} from "../state/turnAndActions/psi.js";
 import { isForbidden } from "./checkpoints.js";
 import { collectCandidateActions } from "./candidates.js";
 import { pendingStepOpen } from "./candidatePending.js";
@@ -603,8 +601,8 @@ function gateAction(
       }
       const spendable =
         action.type === "psi_runner_bid"
-          ? runnerPsiSpendable(state)
-          : corpPsiSpendable(state);
+          ? creditsAvailable(state, "runner", ANY_OTHER_USE)
+          : creditsAvailable(state, "corp", ANY_OTHER_USE);
       if (action.amount > spendable) {
         return {
           ok: false,
