@@ -129,8 +129,9 @@ function noteSnitch(s: GameState, iceId: string): void {
                 {
                   op: "do",
                   action: {
-                    kind: "mark_ability_used_this_run",
+                    kind: "mark_ability_used",
                     abilityId: SNITCH_EXPOSE,
+                    oncePer: "run",
                   },
                 },
                 {

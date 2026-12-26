@@ -59,6 +59,7 @@ import { drivers as fxSearchLeaks } from "./fx-search-leaks.drivers.js";
 import { drivers as rulings3b } from "./rulings-3b.drivers.js";
 import { drivers as rulings3c } from "./rulings-3c.drivers.js";
 import { drivers as area15Credits } from "./area-15-credits.drivers.js";
+import { drivers as area15CreditSources } from "./area-15-credit-sources.drivers.js";
 import { drivers as area15Keywords } from "./area-15-keywords.drivers.js";
 import { drivers as area15Marks } from "./area-15-marks.drivers.js";
 import { drivers as area15Offers } from "./area-15-offers.drivers.js";
@@ -110,6 +111,7 @@ const BATCHES: Array<{
     name: "area-15",
     drivers: {
       ...area15Credits,
+      ...area15CreditSources,
       ...area15Keywords,
       ...area15Marks,
       ...area15Offers,
@@ -191,7 +193,8 @@ const UNOBSERVED: Record<string, string[]> = {
     "9.5.3a.ex1 legal(decline)",
     "9.5.3a.ex1#b legal(imp)",
   ],
-  // Both happen inside one engine step, so nothing can be read between them.
+  // These happen inside one engine step, so nothing can be read between them.
+  "area-15": ["1.10.4c-napd-overclock counters(Overclock,credit)"],
   "rulings-sample-4": ["overclock#1 counters(Overclock,credit)"],
   // The engine gives no state to read these in, or no way to build the position.
   "rulings-sample-5": [

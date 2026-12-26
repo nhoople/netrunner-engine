@@ -61,7 +61,7 @@ import {
   markCorpActionPhaseEnd,
   markRunnerActionPhaseEnd,
   markEncounterAbility,
-  markOutsidePoolSpend,
+  markCreditSpend,
   markBeforeFirstTurn,
   markIceRezAbility,
   markInlineConditional,
@@ -412,7 +412,7 @@ function markConditionalAbilities(state: GameState): void {
   markCorpActionPhaseEnd(state, diff);
   markRunnerActionPhaseEnd(state, diff);
   markEncounterAbility(state, diff);
-  markOutsidePoolSpend(state, diff);
+  markCreditSpend(state, diff);
   markBeforeFirstTurn(state, diff);
   markIceRezAbility(state, diff);
   markInlineConditional(state, diff);

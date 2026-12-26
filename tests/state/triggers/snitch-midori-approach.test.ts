@@ -20,13 +20,17 @@ import {
 } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
 import {
+  act,
   corpInstall,
+  declineOffer,
   endTurn,
   newGame,
   rez,
   runnerInstall,
+  takeOffer,
   toRunnerAction,
 } from "../../helpers/game.js";
+import { walk } from "../../helpers/walk.js";
 import { engineIdView } from "../../helpers/seatView.js";
 
 beforeAll(() => {
@@ -131,5 +135,47 @@ describe("Snitch and Midori both trigger on the approach to the same ice, and ea
     expect(s.pendingChoice?.sourceId).toBeUndefined();
     expect(exposures(s)).toHaveLength(0);
     expect(engineIdView(s, "runner").run?.phase).toBe("movement");
+  });
+});
+
+describe("Snitch, once per run", () => {
+  const offered = (s: GameState) =>
+    s.pendingChoice?.sourceId === "snitch-1"
+      ? s.pendingChoice.options.map((o) => o.id)
+      : null;
+
+  /** Two unrezzed ice protect HQ and the Runner has Snitch. */
+  function behindTwoIce(): GameState {
+    let s = newGame({ hq: ["ice-wall", "enigma"], grip: ["snitch"] });
+    s = corpInstall(s, "enigma-1", { ice: "hq" });
+    s = corpInstall(s, "ice-wall-1", { ice: "hq" });
+    return runnerInstall(endTurn(s), "snitch-1");
+  }
+
+  const run: Action = { type: "basic_run", serverId: "hq" };
+  const isOffered = (s: GameState) => offered(s) !== null;
+
+  it("used on the first ice, not offered on the second, and offered again in the next run", () => {
+    let s = walk(act(behindTwoIce(), run), isOffered);
+    s = takeOffer(takeOffer(s, "snitch-expose"), "continue");
+    s = walk(s, (x) => isOffered(x) || !x.run);
+    expect(offered(s)).toBeNull();
+    s = walk(act(s, run), (x) => isOffered(x) || !x.run);
+    expect(offered(s)).toContain("snitch-expose");
+  });
+
+  it("not offered for ice that is already rezzed", () => {
+    let s = walk(act(behindTwoIce(), run), isOffered);
+    s = declineOffer(s);
+    s = walk(s, (x) => x.timingKey === "run.encounterPaw", {
+      rez: ["ice-wall-1"],
+    });
+    s = walk(s, (x) => isOffered(x) || !x.run);
+    s = walk(
+      act(s, run),
+      (x) => isOffered(x) || x.timingKey === "run.encounterPaw",
+    );
+    expect(offered(s)).toBeNull();
+    expect(s.run).toMatchObject({ attackedServerId: "hq" });
   });
 });

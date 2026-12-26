@@ -34,6 +34,7 @@ import {
   serverOf,
   toCorpAction,
   toRunnerAction,
+  payFromCards,
 } from "../helpers/game.js";
 import type { Deal } from "../helpers/game.js";
 import { setZone } from "../helpers/setup.js";
@@ -1299,7 +1300,7 @@ describe("Jinja City Grid to Manegarm Skunkworks rulings (CR 1.12.1, 5.6.1, 9.12
     if (spent) {
       const { credits } = s.corp;
       s = act(s, { type: "basic_run", serverId: server });
-      s = rezWhenOffered(s, "enigma-1");
+      s = payFromCards(rezWhenOffered(s, "enigma-1"));
       // Enigma costs 3: 2 from the grid and 1 from the pool.
       expect(s.corp.credits).toBe(credits - 1);
       s = pass(s, (x) => !x.run);

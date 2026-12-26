@@ -196,7 +196,7 @@ export {
   PREDICATE_CORP_ACTION_PHASE_END,
   PREDICATE_RUNNER_ACTION_PHASE_END,
   PREDICATE_ENCOUNTER_ABILITY,
-  PREDICATE_OUTSIDE_POOL_SPEND,
+  PREDICATE_CREDIT_SPEND,
   PREDICATE_BEFORE_FIRST_TURN,
   PREDICATE_ICE_REZ_ABILITY,
   PREDICATE_INLINE_CONDITIONAL,
@@ -450,7 +450,6 @@ export {
 export {
   refillRecurringCredits,
   runnerAvailableCredits,
-  spendRunnerCredits,
   runnerCreditsFor,
   spendRunnerCreditsFor,
   isAttackingCentral,

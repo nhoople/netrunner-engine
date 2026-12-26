@@ -1,4 +1,5 @@
 /** The run's success phase (CR 11.4 step 5, CR 6.9.5); part of STEPS in timing/graph.ts. */
+import { canSpendCredits } from "../../state/keywordsAndCredits/spendCredits.js";
 import {
   openBreachReplacementChoice,
   skipSecurityTesting,
@@ -14,10 +15,6 @@ import { onSuccessfulRunEnded } from "../../state/cardFlags/cardDeclarations.js"
 import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
 import { fireCorpIdentityFlippedSuccessfulHqOrRdRun } from "../../state/setupAndEnd/identityFlipHooks.js";
 import { runnerAbilityCarrierIds } from "../../state/setupAndEnd/additionalIdentities.js";
-import {
-  stealthHostedCreditsAvailable,
-  runnerAvailableCredits,
-} from "../../state/keywordsAndCredits/runnerCredits.js";
 import type { GameState } from "../../state/types/game.js";
 import type { ServerId } from "../../state/types/servers.js";
 import type { Effect } from "../../effects/ir/effect.js";
@@ -471,12 +468,14 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
                   ? card.onSuccessfulRdRunMayPayForBonusAccess
                   : undefined;
             if (!spec || spec.credits <= 0 || spec.bonusAccess <= 0) continue;
-            const stealthOnly = Boolean(
-              card.paidAbilitiesUseStealthCreditsOnly,
+            // Mu Safecracker: "pay 1[credit] from a stealth card".
+            const canPay = canSpendCredits(
+              s,
+              "runner",
+              spec.credits,
+              { for: "use", cardId: id },
+              { stealth: "all" },
             );
-            const canPay = stealthOnly
-              ? stealthHostedCreditsAvailable(s) >= spec.credits
-              : runnerAvailableCredits(s) >= spec.credits;
             const options: Array<{
               id: string;
               label: string;
@@ -494,26 +493,17 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
             if (canPay) {
               options.unshift({
                 id: "pay-bonus-access",
-                label: `Pay ${spec.credits}¢${stealthOnly ? " (stealth)" : ""} for +${spec.bonusAccess} access`,
+                label: `Pay ${spec.credits}¢ (stealth) for +${spec.bonusAccess} access`,
                 effect: {
                   op: "seq",
                   effects: [
-                    stealthOnly
-                      ? {
-                          op: "do",
-                          action: {
-                            kind: "spend_stealth_credits",
-                            amount: spec.credits,
-                          },
-                        }
-                      : {
-                          op: "do",
-                          action: {
-                            kind: "lose_credits",
-                            side: "runner",
-                            amount: spec.credits,
-                          },
-                        },
+                    {
+                      op: "do",
+                      action: {
+                        kind: "spend_stealth_credits",
+                        amount: spec.credits,
+                      },
+                    },
                     {
                       op: "do",
                       action: {

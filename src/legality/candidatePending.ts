@@ -4,11 +4,6 @@ import {
 } from "../state/hostingAndTrash/trashPrevent.js";
 import type { Action } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
-import {
-  abilityCost,
-  abilityCostsXCredits,
-  canPayCost,
-} from "../state/keywordsAndCredits/costs.js";
 import { firstTagsOrNetDamageThisTurnAllows } from "../state/damageAndPrevention/damage.js";
 import {
   damageInterruptCarriers,
@@ -130,8 +125,6 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
           state.run?.attackedServerId !== "archives"
         )
           continue;
-        const cost = abilityCost(ab, state, card);
-        if (!canPayCost(state, "runner", cost, card)) continue;
         offerInterrupt(state, actions, id, ab.id);
       }
     }
@@ -176,8 +169,6 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
           state.run?.attackedServerId !== "archives"
         )
           continue;
-        const cost = abilityCost(ab, state, card);
-        if (!canPayCost(state, "runner", cost, card)) continue;
         offerInterrupt(state, actions, id, ab.id);
       }
     }
@@ -197,8 +188,6 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
       if (!card || abilitiesSuppressed(state, id)) continue;
       for (const ab of card.paidAbilities ?? []) {
         if (!ab.windows.includes("expose_interrupt")) continue;
-        const cost = abilityCost(ab, state, card);
-        if (!canPayCost(state, "corp", cost, card)) continue;
         offerInterrupt(state, actions, id, ab.id);
       }
     }
@@ -221,8 +210,6 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
         for (const ab of card.paidAbilities ?? []) {
           if (!ab.windows.includes("trash_interrupt")) continue;
           if (!trashInterruptRelevant(state, ab, pending, id)) continue;
-          const cost = abilityCost(ab, state, card);
-          if (!canPayCost(state, "runner", cost, card)) continue;
           offerInterrupt(state, actions, id, ab.id);
         }
       }
@@ -256,8 +243,6 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
           }
           if (!has) continue;
         }
-        const cost = abilityCost(ab, state, card);
-        if (!canPayCost(state, "runner", cost, card)) continue;
         offerInterrupt(state, actions, id, ab.id);
       }
     }
@@ -294,8 +279,6 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
       if (card.rezzed && !abilitiesSuppressed(state, id)) {
         for (const ab of card.paidAbilities ?? []) {
           if (!ab.windows.includes("break_interrupt")) continue;
-          const cost = abilityCost(ab, state, card);
-          if (!canPayCost(state, "corp", cost, card)) continue;
           offerInterrupt(state, actions, id, ab.id);
         }
       }
@@ -322,20 +305,13 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
     }
     // Every damage interrupt relevant to this damage, both sides' (CR 9.9.3,
     // 9.9.4d, 9.2.9c), by the one relevance check.
-    for (const { id, payer } of damageInterruptCarriers(state)) {
+    for (const { id } of damageInterruptCarriers(state)) {
       const card = state.cards[id];
       if (!card) continue;
       for (const ab of card.paidAbilities ?? []) {
         if (damageInterruptRefusal(state, state.pendingDamage, id, ab)) {
           continue;
         }
-        if (abilityCostsXCredits(ab)) {
-          // X is chosen when the ability is used; X = 0 is always payable.
-          offerInterrupt(state, actions, id, ab.id);
-          continue;
-        }
-        const cost = abilityCost(ab, state, card);
-        if (!canPayCost(state, payer, cost, card)) continue;
         offerInterrupt(state, actions, id, ab.id);
       }
     }

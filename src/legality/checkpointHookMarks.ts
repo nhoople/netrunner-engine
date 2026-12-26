@@ -15,7 +15,7 @@ import {
   PREDICATE_STORED_CONDITIONAL_NOTE,
   PREDICATE_ICE_REZ_ABILITY,
   PREDICATE_BEFORE_FIRST_TURN,
-  PREDICATE_OUTSIDE_POOL_SPEND,
+  PREDICATE_CREDIT_SPEND,
   PREDICATE_ENCOUNTER_ABILITY,
   PREDICATE_CORP_ACTION_PHASE_END,
   PREDICATE_RUNNER_ACTION_PHASE_END,
@@ -386,34 +386,24 @@ export function markBeforeFirstTurn(
   }
 }
 
-/** Outside-pool spend conditionals (phase 3). */
-export function markOutsidePoolSpend(
-  state: GameState,
-  diff: CheckpointDiff,
-): void {
-  const match = evaluateTriggerPredicate(
-    state,
-    diff,
-    PREDICATE_OUTSIDE_POOL_SPEND,
-  );
-  if (match.kind !== "outside_pool_spend" || match.marks.length === 0) {
-    state.turn.outsidePoolSpendPending = [];
-    return;
-  }
-  const marks = match.marks;
-  state.turn.outsidePoolSpendPending = [];
-  for (const m of marks) {
+/** Abilities that trigger on spending credits (Shackleton Grid, Net Mercur). */
+export function markCreditSpend(state: GameState, diff: CheckpointDiff): void {
+  const match = evaluateTriggerPredicate(state, diff, PREDICATE_CREDIT_SPEND);
+  state.turn.creditSpendPending = [];
+  // Stryker disable next-line ConditionalExpression: equivalent: this predicate gives no other kind
+  if (match.kind !== "credit_spend") return;
+  for (const m of match.marks) {
     if (abilitiesSuppressed(state, m.cardId)) continue;
     const card = state.cards[m.cardId];
     if (!card) continue;
     createPendingAbilityInstance(state, {
       abilityKey: m.abilityKey,
       sourceId: card.id,
-      controller: "corp",
+      controller: m.controller,
       mandatory: true,
       payload: {
-        kind: "stored_conditional",
-        effectKey: m.effectKey as StoredConditionalEffectKey,
+        kind: "inline_conditional",
+        effect: m.effect,
       } satisfies PendingAbilityPayload,
     });
     log(state, m.logLine);

@@ -38,6 +38,7 @@ import {
   toAction,
 } from "./driving.js";
 import type { Driver } from "./driving.js";
+import { payFromCards } from "../helpers/game.js";
 
 export const drivers: Record<string, Driver> = {
   "1.10.3b.ex1": (r) => {
@@ -87,12 +88,15 @@ export const drivers: Record<string, Driver> = {
     b.hq("hedge-fund");
     let s = run(b.s, "hq");
     s = drive(s, (x) => x.timingKey === "run.encounterPaw" || !x.run);
-    // A choice that lets the Runner not pay would be a way to decline.
+    // A choice that lets the Runner not pay would be a way to decline. The
+    // question which credits pay is not one: every answer pays the toll.
+    const sources = Boolean(s.pendingCost?.credits);
     r.fact(
       "legal(decline)",
-      Boolean(s.pendingChoice) && optionIds(s).length > 1,
+      !sources && Boolean(s.pendingChoice) && optionIds(s).length > 1,
     );
-    if (s.pendingChoice) s = pick(s, "pay");
+    if (s.pendingChoice && !sources) s = pick(s, "pay");
+    s = payFromCards(s);
     r.fact(
       "poolPlusGhostRunner",
       s.runner.credits + (s.cards[ghost]?.hostedCredits ?? 0),
@@ -112,8 +116,7 @@ export const drivers: Record<string, Driver> = {
     // The engine offers the pump only during an encounter, so the credit
     // is spent while encountering Ice Wall.
     s = drive(run(s, "archives"), (x) => x.timingKey === "run.encounterPaw");
-    s = take(s, "use_paid_ability", corroder);
-    if (s.pendingChoice) s = pick(s, modem);
+    s = payFromCards(take(s, "use_paid_ability", corroder));
     r.snap("spend", s);
     s = toAction(drive(s, runOver));
     s = toCorpTurn(s);

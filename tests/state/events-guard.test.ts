@@ -57,11 +57,19 @@ const RECORDERS = new Set([
 /** The module that keeps the events (src/state/events.ts) handles its own lists. */
 const STORE = "src/state/events.ts";
 
-/** The only reads: applyAction returns a step's events, applyActionCore carries them. */
+/**
+ * The only reads: applyActionOnce (under applyAction) returns a step's events,
+ * applyAction hands them to the tests' hook, applyActionCore carries them.
+ */
 const READERS = [
   {
     file: "src/actions/apply.ts",
     inFunction: "applyAction",
+    name: "access",
+  },
+  {
+    file: "src/actions/apply.ts",
+    inFunction: "applyActionOnce",
     name: "takeEvents",
   },
   {

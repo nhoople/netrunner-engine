@@ -35,6 +35,7 @@ import {
   serverOf,
   toCorpAction,
   toRunnerAction,
+  payFromCards,
 } from "../../helpers/game.js";
 import type { Deal } from "../../helpers/game.js";
 
@@ -70,7 +71,7 @@ function nextCorpTurn(s: GameState, pool: number): GameState {
 /** Advance `id` once, and play on to the Corp's next action this turn. */
 function advanceOnce(s: GameState, id: string): GameState {
   const before = { clicks: s.corp.clicks, counters: counters(s, id) };
-  s = advance(s, id);
+  s = payFromCards(advance(s, id));
   expect(counters(s, id)).toBe(before.counters + 1);
   expect(s.corp.clicks).toBe(before.clicks - 1);
   return s.corp.clicks > 0 ? toCorpAction(s) : s;

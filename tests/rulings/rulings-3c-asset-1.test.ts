@@ -41,6 +41,7 @@ import {
   startRun,
   toCorpAction,
   toRunnerAction,
+  payFromCards,
 } from "../helpers/game.js";
 import type { Deal } from "../helpers/game.js";
 import { accessFromHq, setZone } from "../helpers/setup.js";
@@ -236,14 +237,14 @@ describe("Deck requirements are not checked again during a game (CR 2.14.3, 3.1.
     expect(recurring(s, "mumba-temple-1")).toBe(2);
     // PAD Campaign's rez cost of 2 is paid with them.
     const { credits } = s.corp;
-    s = rezzed(s, "pad-campaign-1");
+    s = payFromCards(rezzed(s, "pad-campaign-1"));
     expect(recurring(s, "mumba-temple-1")).toBe(0);
     expect(s.corp.credits).toBe(credits);
     s = nextCorpTurn(s);
     expect(s.cards["mumba-temple-1"]!.rezzed).toBe(true);
     expect(recurring(s, "mumba-temple-1")).toBe(2);
     const next = s.corp.credits;
-    s = rezzed(s, "pad-campaign-2");
+    s = payFromCards(rezzed(s, "pad-campaign-2"));
     expect(s.cards["pad-campaign-2"]!.rezzed).toBe(true);
     expect(s.corp.credits).toBe(next);
     expect(s.done).toBe(false);
@@ -799,7 +800,7 @@ describe("Spin Doctor: a remote server that loses its last card during a run (CR
   }
 
   it("Spin Doctor: its server is gone at once but the run is not, so in the same window the Runner may pay for Self-modifying Code from Overclock (ruling 4; outdated: CR 4.6.8e)", () => {
-    const s = use(spinLeaves(overclocked()), SMC);
+    const s = payFromCards(use(spinLeaves(overclocked()), SMC));
     // The 2 credits came from Overclock: the 1 in the pool is still there.
     expect(s.runner.credits).toBe(1);
     expect(zone(s, SMC)).toBe("runner:heap");

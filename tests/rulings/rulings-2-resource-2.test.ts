@@ -31,6 +31,7 @@ import {
   runnerInstall,
   serverOf,
   startRun,
+  payFromCards,
 } from "../helpers/game.js";
 import { anyOrder } from "../helpers/choices.js";
 import { drive, optionIds } from "./rulings-helpers.js";
@@ -289,7 +290,7 @@ describe("Street Magic", () => {
 describe("Net Mercur", () => {
   // Printed text: "The first time you spend credits from a stealth card
   // during each run, place 1[credit] on this resource or draw 1 card."
-  it.skip("Net Mercur: the first time in a run the Runner spends credits from a stealth card, they choose to place 1 credit on it or draw 1 card (filed, area 15, CR 1.2.1: its place-or-draw ability never fires)", () => {
+  it("Net Mercur: the first time in a run the Runner spends credits from a stealth card, they choose to place 1 credit on it or draw 1 card", () => {
     let s = newGame({
       hq: ["ice-wall"],
       grip: ["net-mercur", "penumbral-toolkit", "corroder"],
@@ -309,6 +310,7 @@ describe("Net Mercur", () => {
       breakerId: "corroder-1",
       subIndex: 0,
     });
+    s = payFromCards(s);
     expect(s.cards["penumbral-toolkit-1"]!.hostedCredits).toBe(3);
     s = drive(s, (x) => !x.run || Boolean(x.pendingChoice));
     const labels = (s.pendingChoice?.options ?? []).map(

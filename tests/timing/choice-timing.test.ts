@@ -1409,6 +1409,11 @@ describe("later turn steps", () => {
       stealing.state.corp.hand.push(stealing.cardId);
       stolenCard.zone = "corp:hq";
       stolenCard.faceup = true;
+      // Obokata Protocol costs 4 net damage to steal: with fewer cards the
+      // Runner is flatlined before stealing it (CR 1.16.10c, 1.7.2b).
+      for (let n = 0; n < 4; n += 1) {
+        putCard(stealing.state, "sure-gamble", "runner:grip");
+      }
       ensureIce(stealing.state);
       openRun(stealing.state, "hq", null);
       stealing.state.run!.accessingCardId = stealing.cardId;

@@ -1,7 +1,8 @@
 /**
  * Second reader, area 15 (credits half): one driver per case for the first 38
  * cases of `area-15.json`, on what credits a player can spend, lose and be
- * asked for. The other cases are in `area-15-keywords.drivers.ts`. A driver
+ * asked for. The other cases are in `area-15-keywords.drivers.ts` and
+ * `area-15-credit-sources.drivers.ts`. A driver
  * builds the position by legal moves (tests/helpers/game.ts), sets only the
  * credit pools, the Corp's bad publicity and the clicks left, plays the listed
  * steps and reports. It does not say what should happen.
@@ -38,6 +39,8 @@ import {
   takeOffer,
   toRunnerAction,
   toTurnBeginChoice,
+  payFromCards,
+  payWith,
 } from "../helpers/game.js";
 import type { Deal } from "../helpers/game.js";
 import { walk } from "../helpers/walk.js";
@@ -67,7 +70,7 @@ interface Numbers {
   clicks?: number;
 }
 
-function withNumbers(s: GameState, n: Numbers): GameState {
+export function withNumbers(s: GameState, n: Numbers): GameState {
   const next = structuredClone(s);
   if (n.runner !== undefined) next.runner.credits = n.runner;
   if (n.corp !== undefined) next.corp.credits = n.corp;
@@ -80,7 +83,7 @@ function withNumbers(s: GameState, n: Numbers): GameState {
  * The Corp's first turn does `build`, the Runner's installs `rig`; then the
  * Runner's next action, with the Corp on 10 credits unless `numbers` differs.
  */
-function runnerAction(
+export function runnerAction(
   cards: Deal,
   numbers: Numbers,
   build: (s: GameState) => GameState = (s) => s,
@@ -93,7 +96,7 @@ function runnerAction(
 }
 
 /** Name the cards for the comparison by their titles. */
-function names(r: Report, s: GameState, ...ids: string[]): void {
+export function names(r: Report, s: GameState, ...ids: string[]): void {
   for (const id of ids) r.ids.set(s.cards[id]!.title, id);
 }
 
@@ -111,14 +114,14 @@ const legal = (s: GameState, action: Action): boolean =>
   listed(s, action) && accepts(s, action);
 
 /** The state after the action if it is legal, or the state as it stands. */
-const attempt = (s: GameState, action: Action): GameState =>
+export const attempt = (s: GameState, action: Action): GameState =>
   legal(s, action) ? raw(s, action) : s;
 
 /**
  * Play one step: record whether it is legal, take it if it is, and keep the
  * state after it, or the state as it stands when it is not legal.
  */
-function playStep(
+export function playStep(
   r: Report,
   label: string,
   s: GameState,
@@ -130,7 +133,7 @@ function playStep(
 }
 
 /** The open choice's option whose id or label matches, as an action. */
-function option(s: GameState, match: RegExp): Action | undefined {
+export function option(s: GameState, match: RegExp): Action | undefined {
   const found = s.pendingChoice?.options.find(
     (o) => match.test(o.id) || match.test(o.label),
   );
@@ -138,17 +141,23 @@ function option(s: GameState, match: RegExp): Action | undefined {
 }
 
 const fund = (s: GameState): number => s.badPublicityFund ?? 0;
-const reportFund = (r: Report, label: string, s: GameState) =>
+export const reportFund = (r: Report, label: string, s: GameState) =>
   r.fact("runner.badPublicityFund", fund(s), label);
 
-const steal = (cardId: string): Action => ({ type: "steal_agenda", cardId });
-const trash = (cardId: string): Action => ({ type: "trash_accessed", cardId });
-const breakWith = (breakerId: string): Action => ({
+const steal = (cardId: string): Action => ({
+  type: "steal_agenda",
+  cardId,
+});
+export const trash = (cardId: string): Action => ({
+  type: "trash_accessed",
+  cardId,
+});
+export const breakWith = (breakerId: string): Action => ({
   type: "break_subroutine",
   breakerId,
   subIndex: 0,
 });
-const use = (cardId: string, abilityId: string): Action => ({
+export const use = (cardId: string, abilityId: string): Action => ({
   type: "use_paid_ability",
   cardId,
   abilityId,
@@ -162,7 +171,7 @@ const inEncounter =
     s.timingKey === "run.encounterPaw" && s.run?.encounter?.iceId === iceId;
 
 /** `defId` alone in a remote's root, behind `ice` if any (outermost last). */
-const inRemote =
+export const inRemote =
   (defId: string, ...ice: string[]) =>
   (s: GameState): GameState => {
     s = corpInstall(s, `${defId}-1`, "new");
@@ -173,13 +182,13 @@ const inRemote =
   };
 
 /** `ice` protects HQ, innermost first. */
-const onHq =
+export const onHq =
   (...ice: string[]) =>
   (s: GameState): GameState =>
     ice.reduce((x, i) => corpInstall(x, `${i}-1`, { ice: "hq" }), s);
 
 /** Run the server a card is in, and access that card. */
-function accessInRemote(
+export function accessInRemote(
   s: GameState,
   cardId: string,
   rezIds: string[] = [],
@@ -197,7 +206,7 @@ function accessInRemote(
 }
 
 /** `ice` protects HQ and `rig` is installed: encounter it with `numbers`. */
-function encounter(
+export function encounter(
   r: Report,
   ice: string,
   rig: readonly string[],
@@ -245,6 +254,10 @@ function napdOverclock(r: Report): void {
   s = playRun(s, "overclock-1", serverOf(s, NAPD));
   s = r.snap("access", toAccessOf(s, NAPD));
   playStep(r, "steal", s, steal(NAPD));
+  r.cannotObserve(
+    "counters(Overclock,credit)",
+    "the steal ends the access and the run in one step, and Overclock is trashed",
+  );
 }
 
 function bellonaFund(r: Report): void {
@@ -344,7 +357,10 @@ const runnerBid = (amount: number): Action => ({
   type: "psi_runner_bid",
   amount,
 });
-const corpBid = (amount: number): Action => ({ type: "psi_corp_bid", amount });
+const corpBid = (amount: number): Action => ({
+  type: "psi_corp_bid",
+  amount,
+});
 
 function capriceShown(r: Report): void {
   const start = capriceBids({ runner: 0 }, ["ghost-runner"]);
@@ -469,7 +485,8 @@ const total = (s: GameState): number =>
  */
 function whitespaceSubs(s: GameState): GameState {
   for (let i = 0; i < 10 && inEncounter("whitespace-1")(s); i++) {
-    s = raw(s, { type: "pass_window" });
+    // Which of the pool and Stimhack's credits are lost does not matter here.
+    s = payFromCards(raw(s, { type: "pass_window" }));
   }
   return s;
 }
@@ -668,7 +685,8 @@ function smcFund(r: Report): void {
     { stack: ["gordian-blade"] },
   );
   names(r, s, GORDIAN);
-  s = r.snap("smc", attempt(s, use(SMC, "smc-search")));
+  // Its 2 credits come from the pool, none from the fund.
+  s = r.snap("smc", payWith(attempt(s, use(SMC, "smc-search")), 0));
   debug(`after smc: pool ${s.runner.credits} fund ${fund(s)}`, what(s));
   s = playStep(r, "install", s, option(s, /Gordian Blade/));
   reportFund(r, "install", s);

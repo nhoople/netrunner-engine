@@ -273,7 +273,7 @@ describe("a recurring credit for one type of icebreaker does not pay for another
     const at = (runner: number) =>
       encounter(ice, [source, breaker], { runner });
 
-    it.skip(`with an empty pool, ${source}'s credit for ${use} does not pay the 1 for ${breaker} to break a subroutine (filed, area 15)`, () => {
+    it(`with an empty pool, ${source}'s credit for ${use} does not pay the 1 for ${breaker} to break a subroutine`, () => {
       const s = at(0);
       expect(s.cards[`${source}-1`]!.recurringCredits).toBe(1);
       const r = applyAction(s, breakWith(`${breaker}-1`));
@@ -283,7 +283,7 @@ describe("a recurring credit for one type of icebreaker does not pay for another
       ).toBe(false);
     });
 
-    it.skip(`with an empty pool, ${source}'s credit for ${use} does not pay the 1 for ${breaker}'s strength ability (filed, area 15)`, () => {
+    it(`with an empty pool, ${source}'s credit for ${use} does not pay the 1 for ${breaker}'s strength ability`, () => {
       expect(mayUse(at(0), `${breaker}-1`, pump), "it may be used").toBe(false);
     });
 
@@ -301,7 +301,7 @@ describe("a recurring credit for one type of icebreaker pays for that type (CR 1
     { source: "lockpick", breaker: "gordian-blade", ice: "quandary" },
     { source: "dyson-fractal-generator", breaker: "corroder", ice: "ice-wall" },
   ]) {
-    it.skip(`with an empty pool, ${source}'s credit pays the 1 for ${breaker} to break a subroutine (filed, area 15)`, () => {
+    it(`with an empty pool, ${source}'s credit pays the 1 for ${breaker} to break a subroutine`, () => {
       let s = encounter(ice, [source, breaker], { runner: 0 });
       s = step(s, breakWith(`${breaker}-1`));
       expect(s.runner.credits, "the pool").toBe(0);
@@ -314,7 +314,7 @@ describe("a recurring credit for one type of icebreaker pays for that type (CR 1
 });
 
 describe("one cost is paid from several places at once (CR 1.10.3c, 1.10.4c)", () => {
-  it.skip("in an Overclock run with an empty pool, Houdini's 2-credit ability takes 1 from Cloak and 1 from Overclock (filed, area 15)", () => {
+  it("in an Overclock run with an empty pool, Houdini's 2-credit ability takes 1 from Cloak and 1 from Overclock", () => {
     let s = runnerAction(
       { hq: ["quandary"], grip: ["houdini", "cloak", "overclock"] },
       { runner: 1 },
@@ -372,7 +372,7 @@ describe("Flame-out's credits pay for using the program it hosts (CR 1.10.4b)", 
     return s;
   }
 
-  it.skip("with an empty pool, 1 credit from Flame-out pays for hosted Corroder to break a subroutine (filed, area 15)", () => {
+  it("with an empty pool, 1 credit from Flame-out pays for hosted Corroder to break a subroutine", () => {
     const r = applyAction(flameOut(true), breakWith(CORRODER));
     expect(r.ok, r.ok ? "" : `the break is refused: ${r.error}`).toBe(true);
     if (!r.ok) return;
@@ -380,7 +380,7 @@ describe("Flame-out's credits pay for using the program it hosts (CR 1.10.4b)", 
     expect(r.state.cards[FLAME_OUT]!.hostedCredits).toBe(8);
   });
 
-  it.skip("with an empty pool, 1 credit from Flame-out pays for hosted Corroder's strength ability (filed, area 15)", () => {
+  it("with an empty pool, 1 credit from Flame-out pays for hosted Corroder's strength ability", () => {
     let s = flameOut(true);
     expect(mayUse(s, CORRODER, "corroder-pump"), "it may be used").toBe(true);
     s = step(s, {
@@ -407,13 +407,13 @@ describe("Cloak's credit pays only for using icebreakers (CR 1.10.4b, 1.16.1)", 
   const smc = (runner: number) =>
     encounter("ice-wall", ["cloak", "self-modifying-code"], { runner });
 
-  it.skip("with 1 credit in the pool, Self-modifying Code's 2-credit ability may not be used (filed, area 15)", () => {
+  it("with 1 credit in the pool, Self-modifying Code's 2-credit ability may not be used", () => {
     const s = smc(1);
     expect(s.cards[CLOAK]!.recurringCredits).toBe(1);
     expect(mayUse(s, SMC, "smc-search"), "it may be used").toBe(false);
   });
 
-  it.skip("with 2 credits in the pool, Self-modifying Code's ability takes both, and Cloak keeps its credit (filed, area 15)", () => {
+  it("with 2 credits in the pool, Self-modifying Code's ability takes both, and Cloak keeps its credit", () => {
     const s = step(smc(2), {
       type: "use_paid_ability",
       cardId: SMC,

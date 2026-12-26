@@ -279,6 +279,8 @@ export const CR = {
     id: "rule_steps_playing_complete",
   },
   gainCredits: { number: "1.10.3a", id: "rule_gain_credits" },
+  loseCredits: { number: "1.10.3b", id: "rule_lose_credits" },
+  spendCredits: { number: "1.10.3c", id: "rule_spend_credits" },
   spendClicks: { number: "1.11.3b", id: "rule_lose_spend_clicks" },
   rezInPaw: { number: "8.1.2a", id: "rule_rez_in_paw" },
   inherentRezCost: { number: "8.1.2d", id: "rule_inherent_rez_cost" },

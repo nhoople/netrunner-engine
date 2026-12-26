@@ -20,7 +20,8 @@ import {
   spendProgramUseRecurringCredits,
   subtractRunnerCreditPool,
 } from "../../state/keywordsAndCredits/runnerCredits.js";
-import { canPayCost, payCost } from "../../state/keywordsAndCredits/costs.js";
+import { payCost, useOf } from "../../state/keywordsAndCredits/costs.js";
+import { creditsAvailable } from "../../state/keywordsAndCredits/spendCredits.js";
 import { dealDamage } from "../../state/damageAndPrevention/damage.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import { purgeVirusCounters } from "../../state/hostingAndTrash/trashHooks.js";
@@ -801,7 +802,7 @@ export function applyCounterKinds(
     case "place_x_counters": {
       // The printed card places X counters for X paid, with no cap beyond
       // what the Runner can pay (CR 1.2.1: card text wins).
-      const max = state.runner.credits;
+      const max = creditsAvailable(state, "runner", useOf(source));
       const amounts = Array.from({ length: max + 1 }, (_, i) => i);
       openPendingChoose(state, {
         sourceId,
@@ -816,13 +817,6 @@ export function applyCounterKinds(
     }
     case "place_x_resolve": {
       const amount = (action as { amount: number }).amount;
-      if (!canPayCost(state, "runner", { credits: amount })) {
-        return {
-          ok: false,
-          error: "Cannot pay for Angel Arena counters.",
-          cites: [],
-        };
-      }
       payCost(state, "runner", { credits: amount }, "angel-arena", source);
       source!.powerCounters = (source!.powerCounters ?? 0) + amount;
       log(state, `Angel Arena — place ${amount} power counter(s).`);

@@ -342,6 +342,33 @@ export function takeOffer(state: GameState, which?: string): GameState {
   return act(s, { type: "choose_option", optionId: found[0]!.id });
 }
 
+/**
+ * Answer each open question of which credits pay (CR 1.10.3c): `counts` in
+ * the order asked, one number of credits for each source outside the pool.
+ */
+export function payWith(s: GameState, ...counts: number[]): GameState {
+  for (const n of counts) {
+    s = act(s, { type: "choose_option", optionId: `credit-source:${n}` });
+  }
+  return s;
+}
+
+/** Pay with as many credits from outside the pool as each source allows, if asked. */
+export function payFromCards(s: GameState): GameState {
+  while (s.pendingCost?.credits) {
+    const counts = s.pendingChoice!.options.map((o) =>
+      Number(o.id.slice("credit-source:".length)),
+    );
+    s = payWith(s, Math.max(...counts));
+  }
+  return s;
+}
+
+/** `act`, paying with `payFromCards` if the action asks. */
+export function actFromCards(s: GameState, action: Action): GameState {
+  return payFromCards(act(s, action));
+}
+
 /** Say no to the open "you may" (or the next to open, as `takeOffer`). Throws when it cannot be declined. */
 export function declineOffer(state: GameState): GameState {
   const { s, options } = openOffer(state, "declineOffer");

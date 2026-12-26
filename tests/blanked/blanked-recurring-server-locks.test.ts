@@ -29,6 +29,7 @@ import {
   serverOf,
   startRun,
   toRunnerAction,
+  payFromCards,
 } from "../helpers/game.js";
 import { putCard, replaceIdentity } from "../helpers/setup.js";
 import { engineIdView } from "../helpers/seatView.js";
@@ -56,7 +57,7 @@ describe("blanked recurring credits and virus counters (CR 9.12.1d)", () => {
       },
       "cyberfeeder-1",
       // Clot is a virus program costing 2.
-      (s) => runnerInstall(s, "clot-1"),
+      (s) => payFromCards(runnerInstall(s, "clot-1")),
     );
     for (const { after } of [unblanked, blanked]) {
       expect(after.runner.installed).toContain("clot-1");
@@ -75,7 +76,7 @@ describe("blanked recurring credits and virus counters (CR 9.12.1d)", () => {
         let s = endTurn(newGame({ grip: ["cyberfeeder", "clot"] }));
         s = runnerInstall(s, "cyberfeeder-1");
         // Installing Clot spends Cyberfeeder's credit.
-        s = runnerInstall(s, "clot-1");
+        s = payFromCards(runnerInstall(s, "clot-1"));
         expect(recurring(s, "cyberfeeder-1")).toBe(0);
         return endTurn(s);
       },

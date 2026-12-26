@@ -1,3 +1,4 @@
+import { canSpendCredits } from "../state/keywordsAndCredits/spendCredits.js";
 import type { Action } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
 import type { Server } from "../state/types/servers.js";
@@ -475,6 +476,7 @@ export function addPaidWindowCandidates(
             state.corp.discardPile.includes(cardId) ||
             state.runner.scoreArea.includes(cardId));
         if (
+          // Stryker disable next-line ConditionalExpression: equivalent: trying a use whose cost says it all finds nothing to refuse
           (outsidePlay || effectPaysPartOfCost(ab.effect)) &&
           !applyTakes(state, use)
         ) {
@@ -724,7 +726,12 @@ export function addPaidWindowCandidates(
           (enc.freeBreaksRemaining.remaining ?? 0) > 0;
         if (!free) {
           if (
-            runnerAvailableCredits(state) < breakActionCost(state, breakerId)
+            !canSpendCredits(
+              state,
+              "runner",
+              breakActionCost(state, breakerId),
+              { for: "use", cardId: breakerId },
+            )
           ) {
             continue;
           }

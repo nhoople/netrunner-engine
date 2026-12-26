@@ -18,7 +18,7 @@ import {
   validateEffectTree,
 } from "../../src/index.js";
 import { occurCheckpoint } from "../../src/legality/checkpoints.js";
-import { runnerPsiSpendable } from "../../src/state/turnAndActions/psi.js";
+import { creditsAvailable } from "../../src/state/keywordsAndCredits/spendCredits.js";
 import { CR } from "../../src/timing/labels.js";
 import {
   markAbilityUsed,
@@ -207,7 +207,7 @@ describe("CR examples, chapter 1", () => {
       cannotJackOut: false,
       accessingCardId: null,
     };
-    expect(runnerPsiSpendable(s)).toBe(3);
+    expect(creditsAvailable(s, "runner", { for: "other" })).toBe(3);
   });
 
   it("makes the Runner pay Tollbooth with Ghost Runner when the pool cannot (CR 1.10.3c.ex3)", () => {

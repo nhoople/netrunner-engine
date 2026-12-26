@@ -1,3 +1,9 @@
+import { ANY_OTHER_USE } from "../state/keywordsAndCredits/creditSources.js";
+import {
+  creditsAvailable,
+  canSpendCredits,
+  spendCredits,
+} from "../state/keywordsAndCredits/spendCredits.js";
 import {
   endLooksAndReveals,
   lookAtChoiceCards,
@@ -16,7 +22,13 @@ import {
   openInstallTrashChoice,
   takeCostPick,
   validateCostCards,
+  openCreditChoice,
+  takeCreditPick,
 } from "./costCards.js";
+import {
+  answeringWith,
+  withoutAsking,
+} from "../state/keywordsAndCredits/creditChoice.js";
 import {
   activePlayer,
   cloneState,
@@ -65,11 +77,6 @@ import {
   basicRemoveTagCreditCost,
   wirelessNetPavilionExtra,
 } from "../state/keywordsAndCredits/costs.js";
-import {
-  runnerCreditsFor,
-  spendRunnerCreditsFor,
-  subtractRunnerCreditPool,
-} from "../state/keywordsAndCredits/runnerCredits.js";
 import {
   acceptPendingDamage,
   corpDamageInterruptsOnPass,
@@ -383,6 +390,7 @@ function useIdentityAbility(state: GameState, abilityId: string): ApplyResult {
   if (!canPayCost(state, idCard.side, cost, idCard)) {
     return fail("Cannot pay identity ability cost.", [CR.identityAbility]);
   }
+  // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
   payCost(state, idCard.side, cost, `identity:${abilityId}`, idCard);
   resolveGeistAfterTrashCost(state, idCard, cost);
   const applied = evalEffect(
@@ -402,16 +410,15 @@ function useIdentityAbility(state: GameState, abilityId: string): ApplyResult {
   return ok(state);
 }
 
-/** Pure action apply: returns a new state or a cited legality error. */
 /**
- * Apply one action, then settle what the players may see.
+ * Apply one action once, asking nothing, then settle what the players may see.
  *
  * A choice opened while a look or search choice resolves is part of the
  * same look (CR 1.21.2). When nothing is left to choose, the ability has
  * finished: nobody is looking any more, and no card in a deck stays faceup
  * (CR 1.21.6, CR 1.21.1a).
  */
-export function applyAction(state: GameState, action: Action): StepResult {
+function applyActionOnce(state: GameState, action: Action): StepResult {
   // Events recorded on the state before this step (its setup, a helper a
   // host called) belong to no step.
   takeEvents(state);
@@ -482,8 +489,54 @@ export function applyAction(state: GameState, action: Action): StepResult {
   result.state.viewEpoch = (result.state.viewEpoch ?? 0) + 1;
   // The step's events go back beside the new state, never in it.
   const events = takeEvents(result.state);
-  runApplyHook(result.state, action, events, state);
   return { ...result, events };
+}
+
+/**
+ * Apply one action. When a payment in it can come from more than one place,
+ * the player who pays is asked first (CR 1.10.3c): the action is put aside,
+ * and taken again from the same state with each answer (`creditChoice.ts`).
+ */
+export function applyAction(state: GameState, action: Action): StepResult {
+  const result = applyActionAsking(state, action);
+  if (result.ok) runApplyHook(result.state, action, result.events, state);
+  return result;
+}
+
+function applyActionAsking(state: GameState, action: Action): StepResult {
+  if (!state.pendingCost?.credits) return takeWithPicks(state, action, []);
+  const taken =
+    // Stryker disable next-line ConditionalExpression: equivalent: any other action names no option, and no answer matches that
+    action.type === "choose_option"
+      ? takeCreditPick(state, action.optionId)
+      : null;
+  if (!taken) {
+    return {
+      ...fail("Choose which credits to spend first.", [CR.spendCredits]),
+      events: [],
+    };
+  }
+  const result = takeWithPicks(taken.before, taken.action, taken.picks);
+  if (result.ok) return result;
+  // With these credits something later in the action cannot be paid: the
+  // action is not taken (CR 1.16.1).
+  // Stryker disable next-line StringLiteral,CallExpression: log line only; tests check state, not the log (log-reading baseline)
+  log(taken.before, `The action could not be completed: ${result.error}`);
+  taken.before.viewEpoch = (taken.before.viewEpoch ?? 0) + 1;
+  return { ok: true, state: taken.before, events: [] };
+}
+
+function takeWithPicks(
+  state: GameState,
+  action: Action,
+  picks: readonly number[],
+): StepResult {
+  const taken = answeringWith(picks, () => applyActionOnce(state, action));
+  if ("result" in taken) return taken.result;
+  const asking = cloneState(state);
+  openCreditChoice(asking, action, picks, taken.question);
+  asking.viewEpoch = (asking.viewEpoch ?? 0) + 1;
+  return { ok: true, state: asking, events: [] };
 }
 
 /**
@@ -563,11 +616,10 @@ function applyActionOnCopy(state: GameState, action: Action): ApplyResult {
     ) {
       // Trashing everything is the cheapest install: if that cannot be
       // done, no choice of cards can be.
-      const trial = applyWithCostCards(
-        state,
-        { ...action, trashFirstIds: pick.candidates },
-        undefined,
-      );
+      const trial = tryWithCostCards(state, {
+        ...action,
+        trashFirstIds: pick.candidates,
+      });
       if (!trial.ok) return trial;
       const asking = cloneState(state);
       // The card waits in the play area while the Corp picks, with the
@@ -622,11 +674,10 @@ function applyActionOnCopy(state: GameState, action: Action): ApplyResult {
         [],
         pw > 0 ? { costMode: { discount: pw } } : {},
       );
-      const trial = applyWithCostCards(
-        state,
-        { ...action, trashFirstIds: works ?? candidates },
-        undefined,
-      );
+      const trial = tryWithCostCards(state, {
+        ...action,
+        trashFirstIds: works ?? candidates,
+      });
       if (!trial.ok) return trial;
       const asking = cloneState(state);
       // The card waits in the play area, faceup, while the Runner picks
@@ -652,13 +703,14 @@ function applyActionOnCopy(state: GameState, action: Action): ApplyResult {
       action.abilityId,
     );
     if (xPayer && action.costX === undefined) {
-      const credits =
-        xPayer === "runner" ? state.runner.credits : state.corp.credits;
       // X may exceed the damage: the value can go below 0 (CR 9.9.7a).
-      const cap = credits;
+      const cap = creditsAvailable(state, xPayer, {
+        for: "use",
+        cardId: action.cardId,
+      });
       const xValues: number[] = [];
       for (let x = 0; x <= cap; x++) {
-        if (applyWithCostCards(state, { ...action, costX: x }, undefined).ok) {
+        if (tryWithCostCards(state, { ...action, costX: x }).ok) {
           xValues.push(x);
         }
       }
@@ -684,13 +736,18 @@ function applyActionOnCopy(state: GameState, action: Action): ApplyResult {
     if (!valid.ok) return fail(valid.error, valid.cites);
   } else if (need && costHasChoice(state, need)) {
     // Check the action can be taken at all before asking for the cards.
-    const trial = applyWithCostCards(state, action, undefined);
+    const trial = tryWithCostCards(state, action);
     if (!trial.ok) return trial;
     const asking = cloneState(state);
     openCostChoice(asking, need, action);
     return ok(asking);
   }
   return applyWithCostCards(state, action, named);
+}
+
+/** Whether `action` can be taken at all: nobody is asked how to pay. */
+function tryWithCostCards(state: GameState, action: Action): ApplyResult {
+  return withoutAsking(() => applyWithCostCards(state, action, undefined));
 }
 
 function applyWithCostCards(
@@ -1245,7 +1302,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         ]);
       }
       const tagCost = basicRemoveTagCreditCost(next);
-      if (runnerCreditsFor(next, "basic_remove_tag") < tagCost) {
+      if (!canSpendCredits(next, "runner", tagCost, { for: "remove_tag" })) {
         return fail(`Need ${tagCost}¢ to remove a tag.`, [
           CR.runnerBasicRemoveTag,
           CR.taggedRemoveTag,
@@ -1255,7 +1312,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       const bad = spendClick(next);
       if (bad) return bad;
       withCostCheckpoint(next, "basic_remove_tag", () => {
-        spendRunnerCreditsFor(next, tagCost, "basic_remove_tag");
+        spendCredits(next, "runner", tagCost, { for: "remove_tag" });
         next.runner.tags -= 1;
         onTagsRemoved(next);
       });
@@ -1505,32 +1562,18 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           `Sebastião — trash ${hqCard.title} from HQ as additional cost.`,
         );
       }
-      // Wireless Net Pavilion: additional credit cost to basic trash resource.
-      {
-        const extra = wirelessNetPavilionExtra(next);
-        if (extra > 0) {
-          if (next.corp.credits < extra) {
-            return fail(
-              `Wireless Net Pavilion — must pay ${extra}¢ additional cost.`,
-              [CR.corpBasicTrashResource],
-            );
-          }
-          next.corp.credits -= extra;
-          log(
-            next,
-            `Wireless Net Pavilion — pay ${extra}¢ additional cost → ${next.corp.credits}¢.`,
-          );
-        }
-      }
-      const pay = basicTrashResourceCreditCost(next);
-      if (next.corp.credits < pay) {
+      // Wireless Net Pavilion's additional cost is paid with the rest of the
+      // cost, all at once (CR 1.16.10b).
+      const pay =
+        basicTrashResourceCreditCost(next) + wirelessNetPavilionExtra(next);
+      if (!canSpendCredits(next, "corp", pay, ANY_OTHER_USE)) {
         return fail(`Need ${pay}¢ to trash a resource.`, [
           CR.corpBasicTrashResource,
         ]);
       }
       let bad: ApplyResult | null = null;
       withCostCheckpoint(next, "basic_trash_resource", () => {
-        next.corp.credits -= pay;
+        spendCredits(next, "corp", pay, ANY_OTHER_USE);
         bad = spendClick(next);
       });
       if (bad) return bad;
@@ -1569,7 +1612,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         firstClickMustIsActive(next) &&
         !next.turn.payingFirstRunAdditionalCost;
       if (prompted) {
-        const canPay = next.runner.credits >= extra;
+        const canPay = canSpendCredits(next, "runner", extra, ANY_OTHER_USE);
         next.turn.pendingFirstRunServerId = action.serverId;
         openPendingChoose(next, {
           sourceId: next.runner.identityId,
@@ -1628,7 +1671,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           );
         }
         if (extra > 0) {
-          subtractRunnerCreditPool(next, extra);
+          spendCredits(next, "runner", extra, ANY_OTHER_USE);
           next.turn.payingFirstRunAdditionalCost = false;
           log(
             next,

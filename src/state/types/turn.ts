@@ -6,6 +6,15 @@ import type { StoredConditionalEffectKey } from "./pendingAbilities.js";
 import type { ServerId } from "./servers.js";
 import type { Side } from "./shared.js";
 
+/** An ability that met its condition when credits were spent. */
+export interface CreditSpendMark {
+  cardId: string;
+  abilityKey: string;
+  controller: Side;
+  effect: Effect;
+  logLine: string;
+}
+
 /** Per-turn flags shared by Gateway continuous / conditional abilities. */
 export interface TurnBookkeeping {
   successfulRunThisTurn: boolean;
@@ -41,10 +50,6 @@ export interface TurnBookkeeping {
   esObelusRunEndUsed: boolean;
   /** Runner suffered damage from a Corp card ability this turn (First Responders). */
   esSufferedCorpDamageThisTurn: boolean;
-  /** Net Mercur: first stealth spend this run already handled. */
-  esNetMercurStealthUsedThisRun: boolean;
-  /** Net Mercur pending place-or-draw source after stealth spend. */
-  esNetMercurPendingSourceId?: string;
   /** Runner's prior-turn unsuccessful run carried into the Corp turn (Successful Demonstration). */
   unsuccessfulRunLastTurn: boolean;
   /**
@@ -383,15 +388,10 @@ export interface TurnBookkeeping {
     logLine: string;
   }>;
   /**
-   * Outside-pool spend conditionals met since previous checkpoint; marked
-   * pending at the next 10.3.1a (phase 3).
+   * Abilities that trigger on spending credits, met since the previous
+   * checkpoint; marked pending at the next 10.3.1a.
    */
-  outsidePoolSpendPending: Array<{
-    cardId: string;
-    abilityKey: string;
-    effectKey: StoredConditionalEffectKey;
-    logLine: string;
-  }>;
+  creditSpendPending: CreditSpendMark[];
   /**
    * Corp identity onBeforeFirstTurn met since previous checkpoint; marked
    * pending at the next 10.3.1a (phase 3).
@@ -1361,7 +1361,6 @@ export interface TurnBookkeeping {
   moHeapShuffleRemaining?: number;
   /** Sacrifice Zone / Shackleton once-per-turn ability instance ids used. */
   otherServerSuccessAbilityUsedIds: string[];
-  outsidePoolSpendAbilityUsedIds: string[];
   /** Editorial: first BP-take ability already marked this turn. */
   firstBadPublicityTakeUsedThisTurn: boolean;
   /**

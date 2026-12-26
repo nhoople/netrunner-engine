@@ -28,6 +28,7 @@ import {
   startRun,
   toCorpAction,
   toRunnerAction,
+  payFromCards,
 } from "../helpers/game.js";
 import { playRunToEnd } from "../helpers/setup.js";
 import { engineIdView } from "../helpers/seatView.js";
@@ -202,7 +203,7 @@ describe("blanked Runner run triggers (CR 9.12.1d)", () => {
         s = runnerInstall(s, "mirror-1");
         s = runnerInstall(s, "prepaid-voicepad-1");
         // Prepaid VoicePAD's recurring credit pays for Sure Gamble.
-        s = play(s, "sure-gamble-1");
+        s = payFromCards(play(s, "sure-gamble-1"));
         expect(s.cards["prepaid-voicepad-1"]!.recurringCredits).toBe(0);
         return s;
       },

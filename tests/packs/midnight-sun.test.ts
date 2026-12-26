@@ -27,7 +27,6 @@ import {
   refillRecurringCredits,
   runnerAvailableCredits,
   runnerCreditsFor,
-  spendRunnerCredits,
   spendRunnerCreditsFor,
   CR,
   effectiveEventPlayCost,
@@ -76,6 +75,7 @@ import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
 import { identityZone } from "../rulings/rulings-helpers.js";
 import { newRemote, putCard, testCard } from "../helpers/setup.js";
 import { anyOrder } from "../helpers/choices.js";
+import { spendCredits } from "../../src/state/keywordsAndCredits/spendCredits.js";
 
 describe("midnight-sun", () => {
   describe("midnight-sun-add-power-counter", () => {
@@ -1446,32 +1446,30 @@ describe("midnight-sun", () => {
         payCost(s, "runner", { credits: 2 }, "test:cezve");
         expect(s.cards["cz-1"].recurringCredits).toBe(0);
         expect(s.runner.credits).toBe(0);
-        expect(
-          s.log.some((l) =>
-            /Spend 2¢ from Cezve recurring credits \(run_central\)/.test(l),
-          ),
-        ).toBe(true);
+        expect(s.log.some((l) => /Spend 2¢ from Cezve \(CR /.test(l))).toBe(
+          true,
+        );
 
         s = withCezve({ bank: 0, pool: 2, server: "remote-1" });
         expect(canPayCost(s, "runner", { credits: 1 })).toBe(false);
         expect(s.cards["cz-1"].recurringCredits).toBe(2);
       });
 
-      it("spendRunnerCredits depletes Cezve before the bank on central run", () => {
+      it("a payment depletes Cezve before the bank on central run", () => {
         const s = withCezve({ bank: 3, pool: 2, server: "rd" });
-        spendRunnerCredits(s, 3);
+        spendCredits(s, "runner", 3, { for: "other" });
         expect(s.cards["cz-1"].recurringCredits).toBe(0);
         expect(s.runner.credits).toBe(2);
       });
 
       it("does not spend Cezve outside a run or on a remote", () => {
         let s = withCezve({ bank: 5, pool: 2, inRun: false });
-        spendRunnerCredits(s, 2);
+        spendCredits(s, "runner", 2, { for: "other" });
         expect(s.cards["cz-1"].recurringCredits).toBe(2);
         expect(s.runner.credits).toBe(3);
 
         s = withCezve({ bank: 5, pool: 2, server: "remote-1" });
-        spendRunnerCredits(s, 2);
+        spendCredits(s, "runner", 2, { for: "other" });
         expect(s.cards["cz-1"].recurringCredits).toBe(2);
         expect(s.runner.credits).toBe(3);
       });
@@ -1568,11 +1566,9 @@ describe("midnight-sun", () => {
         });
         expect(s.cards["cz-1"].recurringCredits).toBe(1);
         expect(s.runner.credits).toBe(0);
-        expect(
-          s.log.some((l) =>
-            /Spend 1¢ from Cezve recurring credits \(run_central\)/.test(l),
-          ),
-        ).toBe(true);
+        expect(s.log.some((l) => /Spend 1¢ from Cezve \(CR /.test(l))).toBe(
+          true,
+        );
       });
 
       it("cannot break on a remote using only Cezve recurring", () => {

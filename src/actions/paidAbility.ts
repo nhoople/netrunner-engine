@@ -1062,6 +1062,7 @@ export function usePaidAbility(
     armTrashSetAsideHosted(state, card, cost, ability.effect);
     armTrashSetAsideAdvancements(state, card, cost, ability.effect);
     const thisServer = serverBeforeTrashCost(state, card, cost);
+    // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
     payCost(state, payer, cost, `use_paid_ability:${abilityId}`, card);
     if (thisServer) card.thisServerWhileResolving = thisServer;
     if (isOncePerTurn(ability)) {
@@ -1100,6 +1101,7 @@ export function usePaidAbility(
   armTrashSetAsideAdvancements(state, card, cost, ability.effect);
   const choiceBeforeCost = state.pendingChoice;
   const thisServer = serverBeforeTrashCost(state, card, cost);
+  // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
   payCost(state, payer, cost, `use_paid_ability:${abilityId}`, card);
   if (thisServer) card.thisServerWhileResolving = thisServer;
   noteRunnerLostClicksOnCorpIce(state, card, payer, cost);

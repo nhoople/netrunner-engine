@@ -62,6 +62,17 @@ export interface PendingCost {
    * (CR 3.9.3b, 8.5.6c, 8.5.16c–d).
    */
   runnerInstall?: boolean;
+  /**
+   * The payer chooses which credits a payment of the action takes
+   * (CR 1.10.3c). The action has not been taken: its answers so far, and
+   * the choice and cost that were open before it, which come back when it is
+   * taken again.
+   */
+  credits?: {
+    picks: number[];
+    choice: PendingChoice | null;
+    cost: PendingCost | undefined;
+  };
 }
 
 /** Interactive psi game (Adrian Seis; v0 sequential bids). */

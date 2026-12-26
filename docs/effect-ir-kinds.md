@@ -832,7 +832,7 @@ Card counts are from cards `v1.148.10` (2016 cards).
 
 | Kind | Fields | Cards | Built by |
 | --- | --- | ---: | --- |
-| `mark_ability_used_this_run` | `abilityId: string` | 0 | engine |
+| `mark_ability_used` | `abilityId: string`, `oncePer: "run" \| "turn"` | 0 | engine |
 | `mark_installed_program` | `cardId: string`, `until: "run_end_return_to_stack" \| "run_end_add_to_stack_bottom" \| "run_end_trash" \| "turn_end_remove_from_game"`, `unlessSubtype?: string` | 0 | engine |
 | `mark_yale_spend_any_agenda_counter_gain_2` | — | 1 | card |
 | `mark_yale_spend_counter_on` | `cardId: string` | 0 | engine |

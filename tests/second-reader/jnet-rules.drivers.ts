@@ -8,6 +8,7 @@
 import { cloneState, seedRng } from "../../src/index.js";
 import type { Action, GameState } from "../../src/index.js";
 import { clearRd } from "../rulings/rulings-helpers.js";
+import { payFromCards } from "../helpers/game.js";
 import { hostCard, putCard } from "../helpers/setup.js";
 import { accepts, Board, offered, Report } from "./harness.js";
 import {
@@ -382,7 +383,10 @@ export const drivers: Record<string, Driver> = {
       const trash = offered(s, "trash_accessed", suite)[0];
       if (!trash) throw new Error(`the suite cannot be trashed: ${what(s)}`);
       debug("bad publicity credits before the trash:", s.badPublicityFund);
-      s = r.snap(label, go(raw(s, trash), idle, ["decline"], spy));
+      s = r.snap(
+        label,
+        go(payFromCards(raw(s, trash)), idle, ["decline"], spy),
+      );
     }
   },
 
