@@ -22,6 +22,7 @@ import {
   baselineFiles,
   BASELINE_NIGHTS,
   baselineNights,
+  entryMinutes,
   baselineTargets,
   type BaselineCosts,
 } from "../../stryker/baseline.mjs";
@@ -194,8 +195,17 @@ describe("mutation baseline chunks", () => {
 describe("mutation baseline nights", () => {
   const nights = baselineNights();
   const costs = baselineCosts();
+  // A file the table has not timed yet counts at the planner's estimate.
+  const untimed = new Map(
+    baselineFiles()
+      .filter((rel) => !costs.files[rel])
+      .map((rel) => [rel, entryMinutes(rel, costs)]),
+  );
   const minutes = (files: string[]) =>
-    files.reduce((t, rel) => t + (costs.files[rel]?.minutes ?? 0), 0);
+    files.reduce(
+      (t, rel) => t + (costs.files[rel]?.minutes ?? untimed.get(rel)!),
+      0,
+    );
 
   it("puts every src/ file on exactly one of seven nights", () => {
     expect(nights).toHaveLength(BASELINE_NIGHTS);
