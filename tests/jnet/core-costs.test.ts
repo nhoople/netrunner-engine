@@ -28,6 +28,7 @@ import {
   takeCredits,
 } from "./helpers.js";
 import type { GameState } from "../../src/state/types/game.js";
+import { payWith } from "../helpers/game.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -80,7 +81,10 @@ describe("jnet ports — core costs", () => {
     const houdini = installedCards(state, "runner").find(
       (c) => c.title === "Houdini",
     )!.id;
+    // Each pump's 2 credits: 1 from a Mantle and 1 from the pool. With both
+    // Mantles full the Runner chooses which pays (CR 1.10.3c).
     state = pumpBreaker(state, houdini, "houdini-pump");
+    state = payWith(state, 1, 0);
     state = pumpBreaker(state, houdini, "houdini-pump");
     expect(effectiveBreakerStrength(state, houdini)).toBe(10);
     const mantles = installedCards(state, "runner").filter(
