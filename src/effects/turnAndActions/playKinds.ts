@@ -2,11 +2,14 @@
  * Primitive kinds whose procedure is play.
  * The effect switch in eval.ts dispatches here.
  */
+import {
+  canSpendCredits,
+  spendCredits,
+} from "../../state/keywordsAndCredits/spendCredits.js";
 import { corpCardsHiddenFromOpponent } from "../../state/visibility/seatVisibility.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Primitive } from "../ir/primitive.js";
 import { corpCanInstallByAbility } from "../install/corpAbilityInstall.js";
-import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { fireCorpIdentityFlippedFirstOperationPlay } from "../../state/setupAndEnd/identityFlipHooks.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
@@ -35,7 +38,11 @@ export function applyPlayKinds(
       const playableOps = state.corp.hand.filter((id) => {
         const c = state.cards[id];
         return (
-          c.type === "operation" && state.corp.credits >= (c.playCost ?? 0)
+          c.type === "operation" &&
+          canSpendCredits(state, "corp", c.playCost ?? 0, {
+            for: "play",
+            cardId: id,
+          })
         );
       });
       // Whether the choice opens, and how many cards it offers, would tell
@@ -100,11 +107,10 @@ export function applyPlayKinds(
         return { ok: true };
       }
       const cost = card.playCost ?? 0;
-      if (state.corp.credits < cost) {
+      if (!spendCredits(state, "corp", cost, { for: "play", cardId })) {
         log(state, `Play from HQ — cannot afford ${cost}¢.`);
         return { ok: true };
       }
-      state.corp.credits -= cost;
       // The played operation is trashed by the Corp (CR 3.5.1, 8.6.7g).
       trashCard(state, cardId, { by: "corp", faceup: true });
       log(state, `Corp plays ${card.title} from HQ for ${cost}¢.`);
@@ -115,7 +121,13 @@ export function applyPlayKinds(
     case "play_event_from_heap_paying_costs": {
       const candidates = state.runner.discardPile.filter((id) => {
         const c = state.cards[id];
-        return c?.type === "event" && state.runner.credits >= (c.playCost ?? 0);
+        return (
+          c?.type === "event" &&
+          canSpendCredits(state, "runner", c.playCost ?? 0, {
+            for: "play",
+            cardId: id,
+          })
+        );
       });
       if (candidates.length === 0) {
         log(state, `${source.title} — play event from heap: none affordable.`);
@@ -154,14 +166,13 @@ export function applyPlayKinds(
         return { ok: true };
       }
       const cost = card.playCost ?? 0;
-      if (state.runner.credits < cost) {
+      if (!spendCredits(state, "runner", cost, { for: "play", cardId })) {
         return {
           ok: false,
           error: "Insufficient credits to play event from heap.",
           cites: [CR.playEvent],
         };
       }
-      subtractRunnerCreditPool(state, cost);
       log(
         state,
         `Runner plays ${card.title} from heap for ${cost}¢ (CR ${CR.playEvent.number}).`,
@@ -232,14 +243,13 @@ export function applyPlayKinds(
         return { ok: true };
       }
       const cost = card.playCost ?? 0;
-      if (state.corp.credits < cost) {
+      if (!spendCredits(state, "corp", cost, { for: "play", cardId })) {
         return {
           ok: false,
           error: "Insufficient credits to play operation from Archives.",
           cites: [CR.playOperation],
         };
       }
-      state.corp.credits -= cost;
       state.corp.discardPile = state.corp.discardPile.filter(
         (id) => id !== cardId,
       );
@@ -270,14 +280,15 @@ export function applyPlayKinds(
         return { ok: true };
       }
       const cost = source.playCost ?? 0;
-      if (state.corp.credits < cost) {
+      if (
+        !spendCredits(state, "corp", cost, { for: "play", cardId: sourceId })
+      ) {
         return {
           ok: false,
           error: "Insufficient credits to play operation from Archives.",
           cites: [CR.playOperation],
         };
       }
-      state.corp.credits -= cost;
       state.corp.discardPile = state.corp.discardPile.filter(
         (id) => id !== sourceId,
       );
@@ -408,14 +419,13 @@ export function applyPlayKinds(
         return { ok: true };
       }
       const cost = card.playCost ?? 0;
-      if (state.corp.credits < cost) {
+      if (!spendCredits(state, "corp", cost, { for: "play", cardId })) {
         return {
           ok: false,
           error: "Insufficient credits to play operation.",
           cites: [CR.playOperation],
         };
       }
-      state.corp.credits -= cost;
       // The played operation is trashed by the Corp (CR 3.5.1, 8.6.7g).
       trashCard(state, cardId, { by: "corp", faceup: true });
       if ((card.subtypes ?? []).includes("mandate")) {

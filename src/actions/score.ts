@@ -2,6 +2,10 @@
  * Advancing a card and scoring an agenda.
  * Stealing during a run stays with access resolution.
  */
+import {
+  canSpendCredits,
+  spendCredits,
+} from "../state/keywordsAndCredits/spendCredits.js";
 import { whenScoredEffect } from "../state/turnAndActions/whenScored.js";
 import { log } from "../state/setupAndEnd/createGame.js";
 import {
@@ -26,10 +30,6 @@ import {
   scoreAgenda,
 } from "../state/turnAndActions/scoring.js";
 import { syncGainsSubroutinesPerAdvancement } from "../state/counters/powerCounters.js";
-import {
-  applyAdvanceIceRecurringTowardAdvance,
-  applyAdvanceThisServerRecurringTowardAdvance,
-} from "../cards/stubs.js";
 import { corpMayScore } from "../cards/stubs.js";
 import { nestPriorityAfterAbility } from "../legality/priority.js";
 import { afterBasicAction } from "../timing/machine.js";
@@ -83,49 +83,14 @@ export function advanceCard(state: GameState, cardId: string): ApplyResult {
   if (!isInstalled(state, cardId)) {
     return fail("Card must be installed to advance.", [CR.advancing]);
   }
-  if (state.corp.credits < 1) {
-    let avail = 0;
-    if (card.type === "ice") {
-      const idCardProbe = state.cards[state.corp.identityId];
-      for (const c of [
-        idCardProbe,
-        ...Object.values(state.cards).filter(
-          (x) => x.side === "corp" && x.rezzed && x.type !== "identity",
-        ),
-      ]) {
-        if (!c || abilitiesSuppressed(state, c.id)) continue;
-        if (!c.recurringSpendFor?.includes("advance_ice")) continue;
-        avail += c.recurringCredits ?? 0;
-      }
-    }
-    // Simone Diego-class: recurring for cards in this server.
-    for (const server of Object.values(state.servers)) {
-      if (!server.root.includes(cardId) && !server.ice.includes(cardId))
-        continue;
-      for (const id of [...server.root, ...server.ice]) {
-        const c = state.cards[id];
-        if (!c?.rezzed || abilitiesSuppressed(state, id)) continue;
-        if (
-          !(c.recurringSpendFor ?? []).includes("advance_cards_this_server")
-        ) {
-          continue;
-        }
-        avail += c.recurringCredits ?? 0;
-      }
-    }
-    if (avail < 1) {
-      return fail("Need 1¢ to advance.", [CR.advancing]);
-    }
+  const use = { for: "advance", cardId } as const;
+  if (!canSpendCredits(state, "corp", 1, use)) {
+    return fail("Need 1¢ to advance.", [CR.advancing]);
   }
   const bad = spendClick(state);
   if (bad) return bad;
   withCostCheckpoint(state, "advance", () => {
-    let left = 1;
-    left = applyAdvanceThisServerRecurringTowardAdvance(state, cardId, left);
-    if (card.type === "ice" && left > 0) {
-      left = applyAdvanceIceRecurringTowardAdvance(state, left);
-    }
-    if (left > 0) state.corp.credits -= left;
+    spendCredits(state, "corp", 1, use);
   });
   const prior = card.advancementCounters ?? 0;
   card.advancementCounters = prior + 1;

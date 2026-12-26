@@ -104,7 +104,20 @@ function pivoted(steal: boolean): { s: GameState; remote: string } {
 describe("Pivot's Threat 3 install from HQ is a normal install (CR 9.3.6f, 8.5.2a, 8.5.16)", () => {
   it("at threat 4, an asset may go in the existing remote's root, and trashes PAD Campaign there (CR 8.5.2a, 8.5.6a)", () => {
     const { s, remote } = pivoted(true);
-    expect(optionIds(s)).toContain("hq-install:adonis-campaign-1");
+    expect(s.pendingChoice?.chooser).toBe("corp");
+    // The second Ice Wall and "corp-asset-1" are the cards the Corp drew.
+    expect(
+      anyOrder((s.pendingChoice?.options ?? []).map((o) => o.label)),
+    ).toEqual(
+      anyOrder([
+        "Decline",
+        "Install Adonis Campaign",
+        "Install Ice Wall",
+        "Install Ice Wall",
+        "Install Manegarm Skunkworks",
+        "Install corp-asset-1",
+      ]),
+    );
     let t = choose(s, "hq-install:adonis-campaign-1");
     expect(destinations(t)).toEqual(anyOrder([NEW, remote]));
     t = choose(

@@ -2,9 +2,12 @@
  * Runner click spend/lose hooks shared by action apply and encounter graph
  * (Sundew spend credits; Seidr first click during run).
  */
+import {
+  loseCredits,
+  creditsInPool,
+} from "../keywordsAndCredits/spendCredits.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
-import { emptyRunnerCreditPool } from "../keywordsAndCredits/runnerCredits.js";
 import type { GameState } from "../types/game.js";
 import { fireRunnerValTrigger } from "../../effects/triggers/firstTimeEachTurnTriggers.js";
 
@@ -75,7 +78,7 @@ export function noteRunnerClickDuringRun(state: GameState): void {
       ) {
         continue;
       }
-      emptyRunnerCreditPool(state);
+      loseCredits(state, "runner", creditsInPool(state, "runner"), id);
       log(
         state,
         `${card.title} — Runner loses all credits (lost or spent a click during a run on this server).`,

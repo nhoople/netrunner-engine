@@ -299,6 +299,10 @@ describe("choices a run opens about its ice: who is asked, and what they may ans
     s = act(toRunnerAction(s), { type: "basic_run", serverId: "rd" });
     s = walk(s, (x) => optionIds(x).includes("zahya-gain"));
     expectAsked(s, "runner", ["zahya-gain", "zahya-decline"]);
+    expect(s.pendingChoice?.options.map((o) => o.label)).toEqual([
+      "Gain 1¢",
+      "Decline",
+    ]);
     const { credits } = s.runner;
     expect(pick(s, "zahya-decline").runner.credits).toBe(credits);
     expect(pick(s, "zahya-gain").runner.credits).toBe(credits + 1);

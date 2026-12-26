@@ -1,4 +1,9 @@
-import { canSpendCredits } from "../state/keywordsAndCredits/spendCredits.js";
+import { ANY_OTHER_USE } from "../state/keywordsAndCredits/creditSources.js";
+import {
+  canSpendAfter,
+  canSpendCredits,
+  creditsAvailable,
+} from "../state/keywordsAndCredits/spendCredits.js";
 import {
   corpHostRefusal,
   corpInstallDestinationRefusal,
@@ -29,11 +34,6 @@ import {
   effectiveOperationExtraClicks,
   wirelessNetPavilionExtra,
 } from "../state/keywordsAndCredits/costs.js";
-import {
-  creditsAvailableForInstall,
-  runnerCreditsFor,
-  runnerAvailableCredits,
-} from "../state/keywordsAndCredits/runnerCredits.js";
 import {
   runnerInstallDestinations,
   runnerInstallNeedsRoom,
@@ -72,7 +72,7 @@ import {
 import { mayAdvanceInstalledCard } from "../state/counters/advanceable.js";
 import { isForbidden } from "./checkpoints.js";
 import type { TimingStepDef } from "../timing/graph.js";
-import { hasAbilityFlag } from "../effects/abilityRecord.js";
+import { hasAbilityFlag, hasPlayEffect } from "../effects/abilityRecord.js";
 import { applyTakes } from "./trial.js";
 
 /**
@@ -566,13 +566,21 @@ function addClickActions(
               cardId: id,
               destination: { kind: "new_remote" },
             });
-            const budget = creditsAvailableForInstall(state, "corp");
             for (const s of listServers(state)) {
               const destination = { kind: "protect" as const, serverId: s.id };
               // Ice trashed first is not counted for the cost (CR 8.5.6b),
               // so this is on offer even when the full cost is not.
               offerTrashFirst(destination);
-              if (budget < corpIceInstallCost(state, card, s)) continue;
+              if (
+                !canSpendCredits(
+                  state,
+                  "corp",
+                  corpIceInstallCost(state, card, s),
+                  { for: "install", cardId: id, serverId: s.id },
+                )
+              ) {
+                continue;
+              }
               actions.push({ type: "basic_install", cardId: id, destination });
             }
             if ((card.subtypes ?? []).includes("bioroid")) {
@@ -645,8 +653,12 @@ function addClickActions(
           }
           const pavilionExtra = wirelessNetPavilionExtra(state);
           if (
-            state.corp.credits <
-            basicTrashResourceCreditCost(state) + pavilionExtra
+            !canSpendCredits(
+              state,
+              "corp",
+              basicTrashResourceCreditCost(state) + pavilionExtra,
+              ANY_OTHER_USE,
+            )
           ) {
             continue;
           }
@@ -678,30 +690,7 @@ function addClickActions(
         step.allows?.includes("advance") &&
         !state.turn.cannotAdvanceCards
       ) {
-        let advanceIceRecurring = 0;
-        const idCard = state.cards[state.corp.identityId];
-        for (const c of [
-          idCard,
-          ...Object.values(state.cards).filter(
-            (x) => x.side === "corp" && x.rezzed && x.type !== "identity",
-          ),
-        ]) {
-          if (!c || abilitiesSuppressed(state, c.id)) continue;
-          if (!c.recurringSpendFor?.includes("advance_ice")) continue;
-          advanceIceRecurring += c.recurringCredits ?? 0;
-        }
         for (const server of listServers(state)) {
-          let advanceThisServerRecurring = 0;
-          for (const id of [...server.root, ...server.ice]) {
-            const c = state.cards[id];
-            if (!c?.rezzed || abilitiesSuppressed(state, id)) continue;
-            if (
-              !(c.recurringSpendFor ?? []).includes("advance_cards_this_server")
-            ) {
-              continue;
-            }
-            advanceThisServerRecurring += c.recurringCredits ?? 0;
-          }
           // A card installed onto a root card can be advanced too (CR 8.5.1a).
           for (const id of [
             ...withCorpCardsInstalledOnThem(state, server.root),
@@ -709,11 +698,9 @@ function addClickActions(
           ]) {
             const card = state.cards[id];
             if (!card || !mayAdvanceInstalledCard(card)) continue;
-            const recurring =
-              card.type === "ice"
-                ? advanceIceRecurring + advanceThisServerRecurring
-                : advanceThisServerRecurring;
-            if (state.corp.credits >= 1 || recurring >= 1) {
+            if (
+              canSpendCredits(state, "corp", 1, { for: "advance", cardId: id })
+            ) {
               actions.push({ type: "advance", cardId: id });
             }
           }
@@ -746,7 +733,7 @@ function addClickActions(
               const clicksNeeded = (cost.clicks ?? 0) + tax.clicks;
               if (
                 (tax.clicks > 0 && state.runner.clicks < clicksNeeded) ||
-                (tax.credits > 0 && runnerAvailableCredits(state) < tax.credits)
+                !canSpendCredits(state, "runner", tax.credits, ANY_OTHER_USE)
               )
                 continue;
               actions.push({
@@ -768,7 +755,7 @@ function addClickActions(
             const tax = additionalRunInitiateTax(state, s.id);
             if (
               (tax.clicks > 0 && state.runner.clicks < 1 + tax.clicks) ||
-              (tax.credits > 0 && runnerAvailableCredits(state) < tax.credits)
+              !canSpendCredits(state, "runner", tax.credits, ANY_OTHER_USE)
             )
               continue;
             if (
@@ -817,7 +804,10 @@ function addClickActions(
             const card = state.cards[id];
             if (card.type !== "event") continue;
             const cost = effectiveEventPlayCost(state, card.playCost, card);
-            const credits = runnerCreditsFor(state, "play_event");
+            const credits = creditsAvailable(state, "runner", {
+              for: "play",
+              cardId: id,
+            });
             const canPayBase = credits >= cost;
             const canPayWithPw =
               patchworkDisc > 0 &&
@@ -830,8 +820,15 @@ function addClickActions(
             // additional one included, are paid at once or the event is not
             // played (CR 1.16.10b). Apply is the one place that pays it, so
             // the list asks apply rather than copying the cost.
+            // So too for credits asked to run a server: which credits may pay
+            // them depends on the event (CR 6.3.2b, 1.10.4c).
             const push = (action: Action) => {
-              if (card.playAdditionalCost && !applyTakes(state, action)) return;
+              const asksApply =
+                card.playAdditionalCost ||
+                ("serverId" in action &&
+                  action.serverId !== undefined &&
+                  additionalRunInitiateTax(state, action.serverId).credits > 0);
+              if (asksApply && !applyTakes(state, action)) return;
               actions.push(action);
             };
             const pushPlay = (serverId?: ServerId) => {
@@ -869,13 +866,30 @@ function addClickActions(
                 }
                 const tax = additionalRunInitiateTax(state, sid);
                 if (
-                  (tax.clicks > 0 &&
-                    state.runner.clicks <
-                      eventClicksToPlay(state, card) + tax.clicks) ||
-                  (tax.credits > 0 &&
-                    credits <
-                      Math.max(0, cost - (canPayWithPw ? patchworkDisc : 0)) +
-                        tax.credits)
+                  tax.clicks > 0 &&
+                  state.runner.clicks <
+                    eventClicksToPlay(state, card) + tax.clicks
+                ) {
+                  continue;
+                }
+                // An event that asks something before its run would ask it, then
+                // have every answer refused (CR 1.16.10b).
+                if (
+                  tax.credits > 0 &&
+                  hasPlayEffect(card) &&
+                  !canSpendAfter(
+                    state,
+                    "runner",
+                    {
+                      amount: Math.max(
+                        0,
+                        cost - (canPayWithPw ? patchworkDisc : 0),
+                      ),
+                      use: { for: "play", cardId: id },
+                    },
+                    tax.credits,
+                    ANY_OTHER_USE,
+                  )
                 ) {
                   continue;
                 }

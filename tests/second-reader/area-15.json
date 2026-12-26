@@ -120,8 +120,11 @@
     "1.10.4b-omni-drive-hosted",
     "1.10.5a-smoke-corroder",
     "1.10.4b-smoke-smc",
+    "1.10.4b-technician-team-other-server",
+    "1.10.4b-the-root-advance",
     "1.10.4b-code-siphon-sahasrara",
     "1.16.3-miss-bones-fall-guy",
+    "1.10.3c-aircheck-earth-station",
     "1.10.4c-overclock-earth-station"
   ],
   "cases": [
@@ -9824,6 +9827,121 @@
       ]
     },
     {
+      "id": "1.10.4b-technician-team-other-server",
+      "example": "1.10.4b-technician-team-other-server",
+      "confidence": "derived",
+      "rules": [
+        "1.10.4",
+        "1.10.4b",
+        "1.16.1",
+        "1.16.6b",
+        "8.5.11a",
+        "8.5.6b"
+      ],
+      "cards": [
+        "Dedicated Technician Team",
+        "Ice Wall"
+      ],
+      "position": "Corp's turn, action phase, with clicks to spend. The Corp has 0 credits. Dedicated Technician Team is rezzed in the root of server A with 2 credits on it ('Use these credits to install ice protecting this server'). Server A is protected by one piece of ice. Server B, a different server, is also protected by one piece of ice. HQ holds two copies of Ice Wall.",
+      "steps": [
+        {
+          "label": "install-b",
+          "do": "The Corp tries to install an Ice Wall from HQ protecting server B, keeping the ice already there (trashing nothing), paying with Dedicated Technician Team's credits."
+        },
+        {
+          "label": "install-a",
+          "do": "The Corp installs an Ice Wall from HQ protecting server A, keeping the ice already there, paying with a credit from Dedicated Technician Team."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install-b",
+          "observe": "legal(install-b)",
+          "equals": false,
+          "why": "CR 1.16.6b / 8.5.11a: the install cost of ice is 1 credit for each piece of ice already protecting the destination server, so 1 credit here. Dedicated Technician Team: 'Use these credits to install ice protecting this server', and 'this server' is server A, where it is installed, so CR 1.10.4b does not let its credits pay for ice protecting server B. With 0 in the pool the Corp cannot pay the 1 credit (CR 1.16.1), and the cost 'must be paid before the card can become installed' (CR 8.5.11). (The Corp could make this install cost 0 by first trashing server B's ice, CR 8.5.6b; the step keeps that ice.)"
+        },
+        {
+          "at": "install-b",
+          "observe": "counters(Dedicated Technician Team,credit)",
+          "equals": 2,
+          "why": "The install could not be paid for, so nothing was spent."
+        },
+        {
+          "at": "install-a",
+          "observe": "legal(install-a)",
+          "equals": true,
+          "why": "The install cost is 1 credit (one piece of ice already protects server A, CR 1.16.6b), and the new ice protects the server Dedicated Technician Team is in, which is exactly what its credits may be used for (CR 1.10.4b: spent 'as if they were in the player's credit pool for the specified actions')."
+        },
+        {
+          "at": "install-a",
+          "observe": "counters(Dedicated Technician Team,credit)",
+          "equals": 1,
+          "why": "1 of its 2 credits paid the install cost of 1: 2 - 1 = 1."
+        },
+        {
+          "at": "install-a",
+          "observe": "corp.credits",
+          "equals": 0,
+          "why": "The pool was empty and was not used."
+        },
+        {
+          "at": "install-a",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "HQ held two Ice Walls; the install on server B did not happen and the one on server A did: 2 - 1 = 1."
+        }
+      ]
+    },
+    {
+      "id": "1.10.4b-the-root-advance",
+      "example": "1.10.4b-the-root-advance",
+      "confidence": "derived",
+      "rules": [
+        "1.10.4b",
+        "1.10.3c",
+        "5.2.6f",
+        "1.18.1",
+        "1.18.3"
+      ],
+      "cards": [
+        "The Root",
+        "Hostile Takeover"
+      ],
+      "position": "Corp's turn, action phase, with a click to spend. The Corp has 0 credits. The Root is rezzed in the root of one remote server with 3 credits on it ('Use these credits to advance, install, and rez cards'). Hostile Takeover (an agenda, advancement requirement 2) is installed in the root of another remote server with no advancement counters.",
+      "steps": [
+        {
+          "label": "advance",
+          "do": "The Corp takes the basic action 'click, 1 credit: Advance 1 installed card' on Hostile Takeover, paying the 1 credit from The Root."
+        }
+      ],
+      "expect": [
+        {
+          "at": "advance",
+          "observe": "legal(advance)",
+          "equals": true,
+          "why": "The Root: 'Use these credits to advance, install, and rez cards.' It names no server, so advancing a card in another remote is among 'the specified actions' its credits can pay for as if they were in the pool (CR 1.10.4b). The advance action costs a click and 1 credit (CR 5.2.6f) and an agenda can always be advanced (CR 1.18.3)."
+        },
+        {
+          "at": "advance",
+          "observe": "counters(The Root,credit)",
+          "equals": 2,
+          "why": "1 of The Root's 3 credits paid the advance action's 1 credit: 3 - 1 = 2."
+        },
+        {
+          "at": "advance",
+          "observe": "counters(Hostile Takeover,advancement)",
+          "equals": 1,
+          "why": "CR 1.18.1: 'To advance a card is to place an advancement counter from the bank on it.'"
+        },
+        {
+          "at": "advance",
+          "observe": "corp.credits",
+          "equals": 0,
+          "why": "The pool was empty and was not used."
+        }
+      ]
+    },
+    {
       "id": "1.10.4b-code-siphon-sahasrara",
       "example": "1.10.4b-code-siphon-sahasrara",
       "confidence": "derived",
@@ -9942,6 +10060,91 @@
           "observe": "installed(Miss Bones)",
           "equals": false,
           "why": "Same reading: she is in the heap, so she is not installed. Under the rejected reading this would be true."
+        }
+      ]
+    },
+    {
+      "id": "1.10.3c-aircheck-earth-station",
+      "example": "1.10.3c-aircheck-earth-station",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3c",
+        "1.10.4",
+        "1.10.4c",
+        "1.13.13",
+        "1.16.1",
+        "1.16.10",
+        "4.6.8d",
+        "6.3.2b",
+        "6.9.1a",
+        "6.9.5a",
+        "8.6.5",
+        "8.6.7",
+        "10.3.1l"
+      ],
+      "cards": [
+        "Aircheck",
+        "Earth Station: SEA Headquarters"
+      ],
+      "position": "The Corp's identity is Earth Station: SEA Headquarters, on its front side (not flipped). The Corp has 5 credits, no bad publicity, one card in HQ, no ice protecting any server and no remote server. It is the Runner's turn, in the action phase, with 4 clicks left. The Runner has 5 credits in the credit pool, Aircheck and one Sure Gamble in the grip, and nothing installed.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "Say whether the Runner may play Aircheck choosing HQ as the server to run. If so, the Runner plays it and runs HQ. Read when the run has begun, before anything else is done in it."
+        },
+        {
+          "label": "run-ends",
+          "do": "No one uses anything. The Runner accesses the one card in HQ and does nothing to it, and the run ends. Read once the run is over and Aircheck has finished resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "CR 1.16.1: a player must be able to pay the full cost with cards and counters they control. Aircheck's play cost is 1 and the pool holds 5. The cost is paid at step 8.6.7b, and the card is 'not yet active' until 8.6.7c, so 'you cannot lose or spend credits from your credit pool' (which applies 'While this event is active') does not yet apply. Earth Station's additional 1 credit to run HQ is due later, when HQ is announced (CR 6.3.2b), and by then Aircheck holds 4 credits the Runner can spend."
+        },
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "5 minus the play cost of 1, paid from the pool at step 8.6.7b before Aircheck is active (8.6.7a, 8.6.7c). Earth Station's 'As an additional cost to run HQ, the Runner must pay 1[credit]' is paid when HQ is announced (CR 6.3.2b; the Earth Station ruling of 2026-04-10 places it at step 6.9.1a). Aircheck is active then, and it says 'you cannot lose or spend credits from your credit pool', so none of that credit comes from the pool."
+        },
+        {
+          "at": "play",
+          "observe": "counters(Aircheck,credit)",
+          "equals": 3,
+          "why": "Aircheck: 'Place 4[credit] on this event. While this event is active, you can spend hosted credits'. That is a time period, so the hosted credits can be spent 'as if they were in the player's credit pool for any purpose' (CR 1.10.4c), which includes an additional cost to run. The place instruction comes before 'Run HQ or R&D', so the 4 credits are there when HQ is announced. The pool is closed, so Aircheck is the only allowed location (CR 1.10.3c) and the 1 credit for Earth Station comes from it: 4 minus 1."
+        },
+        {
+          "at": "play",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The additional cost was paid in full with the cost it adds to (CR 1.16.10), so the run on HQ was initiated (CR 6.9.1a to 6.9.1c)."
+        },
+        {
+          "at": "run-ends",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Nothing was spent or gained after the run began. The 3 credits left on Aircheck are 'not in that player's credit pool' (CR 1.10.4) and no ability tells the Runner to take them. When Aircheck is trashed they are trashed with it and return to the bank (CR 1.13.13, 10.3.1l)."
+        },
+        {
+          "at": "run-ends",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "No ice protects HQ and nothing ended the run, so it reached the Success Phase: CR 6.9.5a, 'The run is declared successful.'"
+        },
+        {
+          "at": "run-ends",
+          "observe": "zone(Aircheck)",
+          "equals": "heap",
+          "why": "CR 8.6.5: an event that initiates a run stays active in the play area for that run and until its abilities that trigger when the run ends have resolved. Aircheck's 'When that run ends, if it was successful, you may run a remote server' has no remote server to run (CR 4.6.8d: none exists), and no one uses anything. Aircheck is then trashed (CR 8.6.7g)."
+        },
+        {
+          "at": "run-ends",
+          "observe": "counters(Aircheck,credit)",
+          "equals": 0,
+          "why": "CR 1.13.13: when a host card changes zones, the objects hosted on it are trashed in the next checkpoint. CR 10.3.1l: 'Any counters in a discard pile are returned to the bank.'"
         }
       ]
     },

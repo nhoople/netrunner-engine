@@ -23,11 +23,7 @@ import {
   canPayCost,
   isAttackingCentral,
   payCost,
-  recurringCreditsForCentralRun,
   refillRecurringCredits,
-  runnerAvailableCredits,
-  runnerCreditsFor,
-  spendRunnerCreditsFor,
   CR,
   effectiveEventPlayCost,
   eventPlayCostDiscountTotal,
@@ -75,7 +71,10 @@ import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
 import { identityZone } from "../rulings/rulings-helpers.js";
 import { newRemote, putCard, testCard } from "../helpers/setup.js";
 import { anyOrder } from "../helpers/choices.js";
-import { spendCredits } from "../../src/state/keywordsAndCredits/spendCredits.js";
+import {
+  creditsAvailable,
+  spendCredits,
+} from "../../src/state/keywordsAndCredits/spendCredits.js";
 
 describe("midnight-sun", () => {
   describe("midnight-sun-add-power-counter", () => {
@@ -1426,18 +1425,15 @@ describe("midnight-sun", () => {
         expect(isAttackingCentral(s)).toBe(false);
       });
 
-      it("includes Cezve pool in runnerAvailableCredits only on central runs", () => {
+      it("counts Cezve's credits only on central runs", () => {
         let s = withCezve({ bank: 1, pool: 2, server: "hq" });
-        expect(recurringCreditsForCentralRun(s)).toBe(2);
-        expect(runnerAvailableCredits(s)).toBe(3);
+        expect(creditsAvailable(s, "runner", { for: "other" })).toBe(3);
 
         s.run!.attackedServerId = "remote-1";
-        expect(recurringCreditsForCentralRun(s)).toBe(0);
-        expect(runnerAvailableCredits(s)).toBe(1);
+        expect(creditsAvailable(s, "runner", { for: "other" })).toBe(1);
 
         s = withCezve({ bank: 1, pool: 2, inRun: false });
-        expect(recurringCreditsForCentralRun(s)).toBe(0);
-        expect(runnerAvailableCredits(s)).toBe(1);
+        expect(creditsAvailable(s, "runner", { for: "other" })).toBe(1);
       });
 
       it("canPayCost / payCost draw from Cezve on central run, not remote", () => {
@@ -1474,16 +1470,24 @@ describe("midnight-sun", () => {
         expect(s.runner.credits).toBe(3);
       });
 
-      it("runnerCreditsFor trash/play_event includes Cezve only on central", () => {
+      it("trashing and playing count Cezve only on central runs", () => {
         let s = withCezve({ bank: 0, pool: 2, server: "archives" });
-        expect(runnerCreditsFor(s, "trash")).toBe(2);
-        expect(runnerCreditsFor(s, "play_event")).toBe(2);
-        spendRunnerCreditsFor(s, 1, "trash");
+        expect(
+          creditsAvailable(s, "runner", { for: "trash", cardId: "cz-1" }),
+        ).toBe(2);
+        expect(
+          creditsAvailable(s, "runner", { for: "play", cardId: "cz-1" }),
+        ).toBe(2);
+        spendCredits(s, "runner", 1, { for: "trash", cardId: "cz-1" });
         expect(s.cards["cz-1"].recurringCredits).toBe(1);
 
         s = withCezve({ bank: 0, pool: 2, inRun: false });
-        expect(runnerCreditsFor(s, "trash")).toBe(0);
-        expect(runnerCreditsFor(s, "play_event")).toBe(0);
+        expect(
+          creditsAvailable(s, "runner", { for: "trash", cardId: "cz-1" }),
+        ).toBe(0);
+        expect(
+          creditsAvailable(s, "runner", { for: "play", cardId: "cz-1" }),
+        ).toBe(0);
       });
 
       it("refills Cezve recurring to max on Runner turn refill", () => {
@@ -1516,8 +1520,7 @@ describe("midnight-sun", () => {
           cannotJackOut: false,
           accessingCardId: null,
         };
-        expect(recurringCreditsForCentralRun(s)).toBe(0);
-        expect(runnerAvailableCredits(s)).toBe(0);
+        expect(creditsAvailable(s, "runner", { for: "other" })).toBe(0);
       });
     });
 
@@ -6685,9 +6688,9 @@ describe("midnight-sun", () => {
         twin.powerCounters = 0;
         s.cards["tw-1"] = twin;
         setZone(s, "runner:installed", ["tw-1"]);
-        noteInstalledCardCreditSpend(s);
+        noteInstalledCardCreditSpend(s, s.cards["tw-1"]!);
         expect(s.cards["tw-1"].powerCounters).toBe(1);
-        noteInstalledCardCreditSpend(s);
+        noteInstalledCardCreditSpend(s, s.cards["tw-1"]!);
         expect(s.cards["tw-1"].powerCounters).toBe(1);
       });
 

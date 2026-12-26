@@ -38,6 +38,10 @@
  * text, and no abilities, so nothing happens as it is installed
  * (CR 8.1.4a). It goes in the rig.
  */
+import {
+  canSpendCredits,
+  creditsAvailable,
+} from "../keywordsAndCredits/spendCredits.js";
 import { markNotRezzed } from "../rez/active.js";
 import { cloneState, log } from "../setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
@@ -45,7 +49,6 @@ import { facedownInstalledRunnerCard } from "../continuous/active.js";
 import { recordEvent } from "../events.js";
 import { noteInlineConditional } from "../triggers/inlineConditionalHooks.js";
 import { addBreakerStrengthBoostThisTurn } from "../continuous/lingeringEffects.js";
-import { creditsAvailableForInstall } from "../keywordsAndCredits/runnerCredits.js";
 import { payInstallCost } from "../keywordsAndCredits/costs.js";
 import { fireOnInstall } from "../triggers/cardLifecycleHooks.js";
 import { noteVirusProgramInstalled } from "./virusInstall.js";
@@ -850,7 +853,9 @@ function refusalAfterTrash(
     );
   }
   const cost = costToPay(state, now, destination, options);
-  if (creditsAvailableForInstall(state, "runner", now) < cost) {
+  if (
+    !canSpendCredits(state, "runner", cost, { for: "install", cardId: now.id })
+  ) {
     return fail("Insufficient credits for install cost.", [CR.installCost]);
   }
   return null;
@@ -1032,7 +1037,10 @@ function chooseInstallCostX(
   destination: InstallDestination,
   options: RunnerInstallOptions,
 ): ApplyResult {
-  const maxX = creditsAvailableForInstall(state, "runner", card);
+  const maxX = creditsAvailable(state, "runner", {
+    for: "install",
+    cardId: card.id,
+  });
   state.turn.installCostXDestination = destination;
   // The resumed install keeps where the card comes from (Autoscripter
   // counts only a grip install, CR 1.2.1). The programs to trash were

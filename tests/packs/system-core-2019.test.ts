@@ -36,11 +36,7 @@ import {
   beginBreachAccess,
   refreshRdDeckCandidate,
 } from "../../src/state/access/access.js";
-import { corpCreditsForTrace } from "../../src/state/turnAndActions/trace.js";
-import {
-  creditsAvailableForInstall,
-  spendCreditsForInstall,
-} from "../../src/state/keywordsAndCredits/runnerCredits.js";
+import {} from "../../src/state/keywordsAndCredits/runnerCredits.js";
 import { fireHostedCreditsOnAnyIceRez } from "../../src/state/counters/powerCounters.js";
 import { modifiersFromStartsRun } from "../../src/state/run/runStart.js";
 import type { GameState } from "../../src/state/types/game.js";
@@ -49,6 +45,10 @@ import { identityZone } from "../rulings/rulings-helpers.js";
 import { runState } from "../state/run/run-state.js";
 import { newRemote } from "../helpers/setup.js";
 import { anyOrder } from "../helpers/choices.js";
+import {
+  creditsAvailable,
+  spendCredits,
+} from "../../src/state/keywordsAndCredits/spendCredits.js";
 
 describe("system-core-2019", () => {
   describe("sc19-v159-kickoff", () => {
@@ -766,7 +766,7 @@ describe("system-core-2019", () => {
         s.cards["nbn-id"] = id;
         s.corp.identityId = "nbn-id";
         s.corp.credits = 0;
-        expect(corpCreditsForTrace(s)).toBe(2);
+        expect(creditsAvailable(s, "corp", { for: "trace" })).toBe(2);
         startTrace(s, "nbn-id", 3, fx.giveTags(1));
         expect(boostTrace(s, 2)).toBeNull();
         expect(id.recurringCredits).toBe(0);
@@ -955,8 +955,10 @@ describe("system-core-2019", () => {
         s.runner.credits = 0;
         const virus = instantiateCard("fermenter", "ds", "runner:grip");
         s.cards["ds"] = virus;
-        expect(creditsAvailableForInstall(s, "runner", virus)).toBe(1);
-        spendCreditsForInstall(s, "runner", 1, virus);
+        expect(
+          creditsAvailable(s, "runner", { for: "install", cardId: "ds" }),
+        ).toBe(1);
+        spendCredits(s, "runner", 1, { for: "install", cardId: "ds" });
         expect(cf.recurringCredits).toBe(0);
         expect(s.runner.credits).toBe(0);
       });
@@ -1087,14 +1089,18 @@ describe("system-core-2019", () => {
         s.runner.credits = 0;
         const prog = instantiateCard("fermenter", "fv", "runner:grip");
         s.cards["fv"] = prog;
-        expect(creditsAvailableForInstall(s, "runner", prog)).toBe(1);
-        spendCreditsForInstall(s, "runner", 1, prog);
+        expect(
+          creditsAvailable(s, "runner", { for: "install", cardId: "fv" }),
+        ).toBe(1);
+        spendCredits(s, "runner", 1, { for: "install", cardId: "fv" });
         expect(ia.hostedCredits).toBe(0);
 
         ia.hostedCredits = 1;
         const hw = instantiateCard("akamatsu-mem-chip", "chip", "runner:grip");
         s.cards["chip"] = hw;
-        expect(creditsAvailableForInstall(s, "runner", hw)).toBe(0);
+        expect(
+          creditsAvailable(s, "runner", { for: "install", cardId: "chip" }),
+        ).toBe(0);
       });
     });
   });

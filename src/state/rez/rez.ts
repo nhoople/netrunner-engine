@@ -12,12 +12,21 @@
  * rez (CR 8.1.2e). `canRez` says whether a rez could happen, for the
  * choices that offer one.
  */
+import {
+  ANY_OTHER_USE,
+  type CreditUse,
+} from "../keywordsAndCredits/creditSources.js";
+import {
+  canSpendAfter,
+  creditsAvailable,
+  loseCredits,
+  spendCredits,
+} from "../keywordsAndCredits/spendCredits.js";
 import { listCardInRun, nameCardInRun } from "../visibility/runCardNames.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { moveCard } from "../zones.js";
 import { onCardRezzed } from "../cardFlags/staticFlags.js";
 import {
-  hostServerRezSpenders,
   rezCostDiscountIfAgendaScoredOrStolenThisTurn,
   rezCostDiscountPerOtherUnrezzedIce,
   rezCostDiscountPerRezzedSubtype,
@@ -46,7 +55,6 @@ import {
 } from "../counters/powerCounters.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { runnerAbilityCarrierIds } from "../setupAndEnd/additionalIdentities.js";
-import { subtractRunnerCreditPool } from "../keywordsAndCredits/runnerCredits.js";
 import { openPendingChoose } from "../triggers/pendingChoice.js";
 import { fireOnFirstIceRezEachTurn } from "../triggers/miscConditionalHooks.js";
 import {
@@ -439,14 +447,13 @@ function picksPay(
 
 /**
  * Pay the additional costs other than credits, inside the rez's cost
- * checkpoint (CR 8.1.2e, 1.16.4c).
+ * checkpoint (CR 8.1.2e, 1.16.4c). `payRezCost` pays the credits.
  */
 function payAdditionalCosts(
   state: GameState,
   costs: RezAdditionalCosts,
   picks: RezAdditionalPicks,
 ): void {
-  state.corp.credits -= costs.credits;
   if (costs.credits > 0) {
     log(
       state,
@@ -478,30 +485,6 @@ function payAdditionalCosts(
 }
 
 /**
- * The cards whose credits pay this rez cost and nothing else (CR 1.10.4b),
- * the narrowest first, so credits that could pay other rezzes are kept: the
- * host server's (Mahkota Langit Grid, Khondi Plaza), then, for ice,
- * Dedicated Server's ("rez ice"), then Mumba Temple's ("rez cards"). Only
- * rezzed cards whose abilities are not blank.
- */
-function rezOnlyCreditCards(state: GameState, cardId: string): CardInstance[] {
-  const target = state.cards[cardId]!;
-  const cards = hostServerRezSpenders(state, cardId, 1);
-  const scoped = (purpose: "rez" | "rez_ice") =>
-    Object.values(state.cards).filter(
-      (c) =>
-        c.side === "corp" &&
-        c.rezzed &&
-        !cards.includes(c) &&
-        !abilitiesSuppressed(state, c.id) &&
-        (c.recurringSpendFor ?? []).includes(purpose),
-    );
-  if (target.type === "ice") cards.push(...scoped("rez_ice"));
-  cards.push(...scoped("rez").filter((c) => !cards.includes(c)));
-  return cards;
-}
-
-/**
  * What forfeiting an agenda pays of `cardId`'s rez cost, an alternate way
  * to pay part or all of it (CR 1.16.2e), or null when the card has none.
  * Biawak's forfeit pays for 10 of its rez cost. Tithonium's is "instead of
@@ -527,7 +510,7 @@ function forfeitableAgendas(state: GameState): string[] {
  * How the Corp pays a rez cost: credits, or an agenda forfeited for part or
  * all of it with credits for the rest (CR 1.16.2e).
  */
-export type RezPayment = "credits" | { forfeit: string };
+type RezPayment = "credits" | { forfeit: string };
 
 /** What is left of `cost` once a forfeit pays its part. */
 function leftAfterForfeit(
@@ -542,73 +525,57 @@ function leftAfterForfeit(
   return pays === "all" ? 0 : Math.max(0, cost - pays);
 }
 
-/**
- * Credits the Corp's pool pays toward `cost`, paid with `payment`, once the
- * credits that pay only rez costs are spent (CR 1.10.4b, 1.16.2e). Changes
- * nothing.
- */
-export function rezCreditsFromPool(
-  state: GameState,
-  cardId: string,
-  cost: number,
-  payment: RezPayment = "credits",
-): number {
-  let left = leftAfterForfeit(state, cardId, cost, payment);
-  for (const c of rezOnlyCreditCards(state, cardId)) {
-    left -= Math.min(left, c.recurringCredits ?? 0);
-  }
-  return left;
+/** Credits spent on something else before a rez (the install cost of "install and rez"). */
+interface SpentFirst {
+  amount: number;
+  use: CreditUse;
 }
 
 /**
- * The ways the Corp can pay `cost` to rez `cardId` with `pool` credits:
- * credits alone, or each agenda it may forfeit for the card's alternate
- * payment (CR 1.16.2e). Changes nothing.
+ * The ways the Corp can pay `cost` to rez `cardId`, and `additional` credits
+ * with it, once `first` is spent: credits alone, or each agenda it may
+ * forfeit for the card's alternate payment (CR 1.16.2e). Changes nothing.
  */
 function affordableRezPayments(
   state: GameState,
   cardId: string,
   cost: number,
-  pool: number = state.corp.credits,
+  additional: number,
+  first?: SpentFirst,
 ): RezPayment[] {
-  const ways: RezPayment[] = [];
-  if (rezCreditsFromPool(state, cardId, cost) <= pool) ways.push("credits");
+  const canPay = (way: RezPayment) =>
+    canSpendAfter(
+      state,
+      "corp",
+      first ?? { amount: 0, use: ANY_OTHER_USE },
+      leftAfterForfeit(state, cardId, cost, way) + additional,
+      { for: "rez", cardId },
+    );
+  const ways: RezPayment[] = canPay("credits") ? ["credits"] : [];
   if (rezForfeitPays(state, cardId) === null) return ways;
   for (const forfeit of forfeitableAgendas(state)) {
-    if (rezCreditsFromPool(state, cardId, cost, { forfeit }) <= pool) {
-      ways.push({ forfeit });
-    }
+    if (canPay({ forfeit })) ways.push({ forfeit });
   }
   return ways;
 }
 
 /**
- * Pay `cost` to rez `cardId` with `payment`, inside the caller's cost
- * checkpoint (CR 8.1.2e): the forfeit (CR 1.16.2e), then the credits that
- * pay only rez costs (CR 1.10.4b), then the Corp's pool. Returns the
+ * Pay `cost` and `additional` credits to rez `cardId` with `payment`, inside
+ * the caller's cost checkpoint (CR 8.1.2e): the forfeit (CR 1.16.2e), then
+ * the credits, from the sources the Corp chooses (CR 1.10.3c). Returns the
  * credits paid from the pool. The caller has checked it can pay.
  */
 function payRezCost(
   state: GameState,
   cardId: string,
   cost: number,
+  additional: number,
   payment: RezPayment = "credits",
 ): number {
-  let left = leftAfterForfeit(state, cardId, cost, payment);
+  const left = leftAfterForfeit(state, cardId, cost, payment);
   if (payment !== "credits") forfeitSpecificAgenda(state, payment.forfeit);
-  for (const c of rezOnlyCreditCards(state, cardId)) {
-    if (left <= 0) break;
-    const take = Math.min(left, c.recurringCredits ?? 0);
-    if (take <= 0) continue;
-    c.recurringCredits = (c.recurringCredits ?? 0) - take;
-    left -= take;
-    log(
-      state,
-      `Spend ${take}¢ from ${c.title} to rez (CR ${CR.spendHostedCredits.number}).`,
-    );
-  }
-  state.corp.credits -= left;
-  return left;
+  spendCredits(state, "corp", left + additional, { for: "rez", cardId });
+  return left + additional;
 }
 
 /** How a rez treats its costs (CR 1.16.5). */
@@ -649,7 +616,7 @@ interface RezCheckOptions {
 
 /**
  * The rez cost and additional costs of rezzing `cardId` this way, and the
- * ways the Corp could pay them with `pool` credits. Changes nothing.
+ * ways the Corp could pay them once `first` is spent. Changes nothing.
  */
 function rezPrice(
   state: GameState,
@@ -661,7 +628,7 @@ function rezPrice(
     effectCostPaid = false,
     quoted,
   }: RezCheckOptions,
-  pool: number = state.corp.credits,
+  first?: SpentFirst,
 ) {
   const current = quoteRezCost(state, cardId, { less });
   const quote = quoted ? { ...current, cost: quoted.cost } : current;
@@ -683,7 +650,8 @@ function rezPrice(
           state,
           cardId,
           rezCredits,
-          pool - additional.credits,
+          additional.credits,
+          first,
         );
   return { quote, additional, picks, rezCredits, ways };
 }
@@ -698,27 +666,20 @@ function rezzable(card: CardInstance | undefined): card is CardInstance {
 /**
  * Whether the Corp could rez `cardId` now this way: an unrezzed ice, asset
  * or upgrade that nothing forbids it to rez (CR 1.2.2, 8.1.2), whose costs
- * it can pay once `spentFirst` of its credits are spent on something else
+ * it can pay once `spentFirst` is spent on something else
  * first (the install cost of "install and rez"; CR 1.16.1, 1.16.4b). The
  * choices that offer a rez list only these. Changes nothing.
  */
 export function canRez(
   state: GameState,
   cardId: string,
-  options: RezCheckOptions & { spentFirst?: number } = {},
+  options: RezCheckOptions & { spentFirst?: SpentFirst } = {},
 ): boolean {
   const card = state.cards[cardId];
   if (!rezzable(card) || card.rezzed) return false;
   if (rezRefusal(state, cardId)) return false;
   if (options.costMode === "ignore_all") return true;
-  return (
-    rezPrice(
-      state,
-      cardId,
-      options,
-      state.corp.credits - (options.spentFirst ?? 0),
-    ).ways.length > 0
-  );
+  return rezPrice(state, cardId, options, options.spentFirst).ways.length > 0;
 }
 
 /**
@@ -991,7 +952,7 @@ export function rezCard(
   }
   let paid = 0;
   withCostCheckpoint(state, openedBy, () => {
-    paid = payRezCost(state, cardId, rezCredits, payment) + additional.credits;
+    paid = payRezCost(state, cardId, rezCredits, additional.credits, payment);
     payAdditionalCosts(state, additional, pickedPaid);
   });
   finishRez(state, cardId, {
@@ -1178,11 +1139,11 @@ function openRezPaymentChoice(
   ways: readonly RezPayment[],
 ): boolean {
   const choiceOptions: ChoiceOption[] = ways.map((way) => {
-    const fromPool = rezCreditsFromPool(state, cardId, cost, way);
+    const credits = leftAfterForfeit(state, cardId, cost, way);
     if (way === "credits") {
       return {
         id: "rez-pay-credits",
-        label: `Pay ${fromPool}¢`,
+        label: `Pay ${credits}¢`,
         effect: resolveRez(cardId, options, additional, "credits"),
       };
     }
@@ -1190,8 +1151,8 @@ function openRezPaymentChoice(
     return {
       id: `rez-forfeit:${way.forfeit}`,
       label:
-        fromPool > 0
-          ? `Forfeit ${agenda.title} and pay ${fromPool}¢`
+        credits > 0
+          ? `Forfeit ${agenda.title} and pay ${credits}¢`
           : `Forfeit ${agenda.title}`,
       effect: resolveRez(cardId, options, additional, way),
     };
@@ -1536,7 +1497,10 @@ function turnRootCardFaceup(
 function chooseRezPowerCounters(state: GameState, card: CardInstance): void {
   if (!card.rezSpendCreditsForPowerCounters) return;
   const max = card.rezSpendCreditsForPowerCounters.max;
-  const affordable = Math.min(max, state.corp.credits);
+  const affordable = Math.min(
+    max,
+    creditsAvailable(state, "corp", { for: "use", cardId: card.id }),
+  );
   if (affordable <= 0) return;
   const options: ChoiceOption[] = [];
   for (let n = 0; n <= affordable; n++) {
@@ -1594,8 +1558,7 @@ function fireSparkAgencyOnAdvertisementRez(
   const idCard = state.cards[state.corp.identityId];
   const lose = idCard?.loseCreditsOnFirstAdvertisementRezThisTurn;
   if (!lose || lose < 1) return;
-  const lost = Math.min(lose, state.runner.credits);
-  subtractRunnerCreditPool(state, lost);
+  const lost = loseCredits(state, "runner", lose, state.corp.identityId);
   log(
     state,
     `${idCard!.title} — Runner loses ${lost}¢ (first advertisement rez this turn).`,

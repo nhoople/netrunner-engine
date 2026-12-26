@@ -1,4 +1,8 @@
-import { canSpendCredits } from "../state/keywordsAndCredits/spendCredits.js";
+import { ANY_OTHER_USE } from "../state/keywordsAndCredits/creditSources.js";
+import {
+  canSpendCredits,
+  creditsInPool,
+} from "../state/keywordsAndCredits/spendCredits.js";
 import type { Action } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
 import type { Server } from "../state/types/servers.js";
@@ -18,7 +22,6 @@ import {
   costBeginsWithClick,
   paidAbilityOpenIn,
 } from "../state/keywordsAndCredits/costs.js";
-import { runnerAvailableCredits } from "../state/keywordsAndCredits/runnerCredits.js";
 import { directHostedTakeFromEmpty } from "../state/keywordsAndCredits/hostedCredits.js";
 import { agendaPointsFor } from "../state/turnAndActions/scoring.js";
 import {
@@ -351,7 +354,7 @@ export function addPaidWindowCandidates(
         if (
           card.bryanStinsonPlayArchivesTransactionWhileRunnerLt6c &&
           ab.id === "bryan-stinson-play-tx" &&
-          state.runner.credits >= 6
+          creditsInPool(state, "runner") >= 6
         ) {
           continue;
         }
@@ -449,7 +452,7 @@ export function addPaidWindowCandidates(
             const clicksNeeded = (cost.clicks ?? 0) + tax.clicks;
             if (
               (tax.clicks > 0 && state.runner.clicks < clicksNeeded) ||
-              (tax.credits > 0 && runnerAvailableCredits(state) < tax.credits)
+              !canSpendCredits(state, "runner", tax.credits, ANY_OTHER_USE)
             )
               continue;
             actions.push({

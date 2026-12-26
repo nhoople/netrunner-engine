@@ -34,9 +34,6 @@
     "src/actions/run.ts#dailyBusinessShowSource": [
       "interruptFirstDrawBottomOne"
     ],
-    "src/actions/score.ts#advanceCard": [
-      "recurringSpendFor"
-    ],
     "src/actions/score.ts#fireScoreOrStealSideEffects": [
       "powerCounterOnAgendaScoredOrStolenFromThisServer",
       "searchRdNonAgendaOnScoreFromServer"
@@ -46,12 +43,6 @@
       "handSizeBonus",
       "onAgendaScored",
       "onAgendaScoredFromThisServer"
-    ],
-    "src/cards/stubs.ts#applyAdvanceIceRecurringTowardAdvance": [
-      "recurringSpendFor"
-    ],
-    "src/cards/stubs.ts#applyAdvanceThisServerRecurringTowardAdvance": [
-      "recurringSpendFor"
     ],
     "src/cards/stubs.ts#continuousIceRezCostReduction": [
       "bioroidIceRezCostReductionPerRunnerClickRemaining",
@@ -81,9 +72,6 @@
       "strengthPerAdvancement",
       "strengthPerCorpCardInHq",
       "strengthPerVirusCounter"
-    ],
-    "src/cards/stubs.ts#hostServerRezSpenders": [
-      "recurringSpendFor"
     ],
     "src/cards/stubs.ts#installedCardsTrashCostBonusTotal": [
       "installedCardsTrashCostBonus"
@@ -185,8 +173,7 @@
       "hostAssetsOrAgendas",
       "hostsBioroidIceIgnoreInstallCost",
       "longTermInvestmentGainAbilityAtHostedCredits",
-      "paidAbilities",
-      "recurringSpendFor"
+      "paidAbilities"
     ],
     "src/legality/candidatePending.ts#collectPendingCandidates": [
       "paidAbilities",
@@ -431,9 +418,6 @@
     "src/state/rez/rez.ts#iceRezAbilities": [
       "onRez",
       "tagsIfAgendaStolenThisRun"
-    ],
-    "src/state/rez/rez.ts#rezOnlyCreditCards.scoped": [
-      "recurringSpendFor"
     ],
     "src/state/rez/rez.ts#rezRefusal": [
       "rezOnlyDuringCorpActionPhase",
@@ -795,6 +779,9 @@
     "src/state/install/installRunner.ts#runnerHostRefusal": [
       "maxHostedCards"
     ],
+    "src/state/keywordsAndCredits/creditSources.ts#hostedCovers": [
+      "hostedCreditsSpendFor"
+    ],
     "src/state/keywordsAndCredits/creditSources.ts#recurringCovers": [
       "recurringSpendFor"
     ],
@@ -821,13 +808,7 @@
     "src/state/keywordsAndCredits/runnerCredits.ts#runnerCardsForHostedSpend": [
       "hostedCreditsSpendFor"
     ],
-    "src/state/keywordsAndCredits/runnerCredits.ts#spendCreditsForInstall": [
-      "recurringSpendFor"
-    ],
     "src/state/keywordsAndCredits/runnerCredits.ts#spendRunnerCreditsFor": [
-      "recurringSpendFor"
-    ],
-    "src/state/keywordsAndCredits/runnerCredits.ts#takeFromCentralRunRecurring": [
       "recurringSpendFor"
     ],
     "src/state/keywordsAndCredits/runnerCredits.ts#takeFromProgramOrHardwareRecurring": [

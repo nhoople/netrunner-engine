@@ -3,6 +3,7 @@
  * (Environmental Testing–class; CR §9.6.14b when installed).
  */
 
+import { loseCredits } from "../keywordsAndCredits/spendCredits.js";
 import { evalEffect } from "../../effects/eval.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
@@ -83,8 +84,7 @@ export function noteInstalledThisTurn(
       if (abilitiesSuppressed(state, cur.id)) continue;
       const n = cur?.corpLosesCreditsOnFirstRunnerInstallEachTurn;
       if (!n || cur.zone !== "runner:play-area") continue;
-      const lose = Math.min(n, state.corp.credits);
-      state.corp.credits -= lose;
+      const lose = loseCredits(state, "corp", n);
       state.turn.cotcCorpLoseOnFirstInstallFired = true;
       log(
         state,

@@ -85,16 +85,24 @@ export function recurringCreditsForCentralRun(state: GameState): number {
 }
 
 /**
+ * The run event still in the play area (CR 8.6.5). What is left of its
+ * credits stays on it between its run and its follow-up run (Aircheck,
+ * Trick Shot).
+ */
+export function activeRunEvent(state: GameState): CardInstance | null {
+  const id = state.playedRunEventId;
+  const card = id ? state.cards[id] : undefined;
+  return card?.zone === "runner:play-area" ? card : null;
+}
+
+/**
  * Aircheck: the run event that hosts credits and locks the Runner's credit
  * pool "while this event is active" (CR 8.6.5): from its play until it
  * leaves the play area, including between its run and the follow-up run.
  */
 export function activeCreditLockEvent(state: GameState): CardInstance | null {
-  const id = state.playedRunEventId;
-  const card = id ? state.cards[id] : undefined;
-  if (!card || card.zone !== "runner:play-area") return null;
-  if (!card.runEvent?.blockCreditPoolSpendAndLose) return null;
-  return card;
+  const card = activeRunEvent(state);
+  return card?.runEvent?.blockCreditPoolSpendAndLose ? card : null;
 }
 
 /** The Runner cannot lose or spend credits from their credit pool. */
@@ -343,39 +351,6 @@ function takeFromProgramOrHardwareRecurring(
   return left;
 }
 
-function takeFromCentralRunRecurring(state: GameState, amount: number): number {
-  if (!isAttackingCentral(state) || amount <= 0) return amount;
-  let left = amount;
-  for (const id of state.runner.installed) {
-    if (left <= 0) break;
-    if (abilitiesSuppressed(state, id)) continue;
-    const card = state.cards[id];
-    const purposes = card.recurringSpendFor ?? [];
-    const ok =
-      purposes.includes("run_central") ||
-      (purposes.includes("run_hq") && isAttackingHq(state));
-    if (!ok) continue;
-    const pool = card.recurringCredits ?? 0;
-    if (pool <= 0) continue;
-    const take = Math.min(left, pool);
-    card.recurringCredits = pool - take;
-    left -= take;
-    if (take > 0) {
-      const label =
-        purposes.includes("run_hq") && !purposes.includes("run_central")
-          ? "run_hq"
-          : "run_central";
-      log(
-        state,
-        `Spend ${take}¢ from ${card.title} recurring credits (${label}).`,
-      );
-      noteInstalledCardCreditSpend(state, card);
-      noteOutsidePoolSpend(state);
-    }
-  }
-  return left;
-}
-
 function runnerCardsForHostedSpend(
   state: GameState,
   purpose: "install" | "trash" | "play_event",
@@ -515,107 +490,6 @@ export function creditsAvailableForInstall(
     }
   }
   return total;
-}
-
-/**
- * Pay an install cost, drawing from `hostedCreditsSpendFor: ["install"]`
- * pools before the credit bank (Cybersand / Urban Art Vernissage).
- * Optional `forCard` gates Open Market–class subtype-restricted pools.
- * Virus installs also draw from `recurringSpendFor: ["install_virus"]`.
- */
-export function spendCreditsForInstall(
-  state: GameState,
-  side: Side,
-  amount: number,
-  forCard?: CardInstance,
-): void {
-  let left = amount;
-  if (left <= 0) return;
-  for (const card of hostedInstallSpendCards(state, side, forCard)) {
-    if (left <= 0) break;
-    const pool = card.hostedCredits ?? 0;
-    if (pool <= 0) continue;
-    const take = Math.min(left, pool);
-    card.hostedCredits = pool - take;
-    left -= take;
-    if (take > 0) {
-      log(state, `Spend ${take}¢ from ${card.title} hosted credits (install).`);
-      if (side === "runner") noteInstalledCardCreditSpend(state, card);
-    }
-  }
-  if (
-    side === "runner" &&
-    forCard?.type === "program" &&
-    (forCard.subtypes ?? []).includes("virus")
-  ) {
-    for (const id of state.runner.installed) {
-      if (left <= 0) break;
-      if (abilitiesSuppressed(state, id)) continue;
-      const card = state.cards[id];
-      if (!(card.recurringSpendFor ?? []).includes("install_virus")) continue;
-      const pool = card.recurringCredits ?? 0;
-      if (pool <= 0) continue;
-      const take = Math.min(left, pool);
-      card.recurringCredits = pool - take;
-      left -= take;
-      if (take > 0) {
-        log(
-          state,
-          `Spend ${take}¢ from ${card.title} recurring credits (install_virus).`,
-        );
-        noteInstalledCardCreditSpend(state, card);
-      }
-    }
-  }
-  if (side === "runner" && forCard?.type === "hardware") {
-    for (const id of state.runner.installed) {
-      if (left <= 0) break;
-      if (abilitiesSuppressed(state, id)) continue;
-      const card = state.cards[id];
-      if (!(card.recurringSpendFor ?? []).includes("install_hardware"))
-        continue;
-      const pool = card.recurringCredits ?? 0;
-      if (pool <= 0) continue;
-      const take = Math.min(left, pool);
-      card.recurringCredits = pool - take;
-      left -= take;
-      if (take > 0) {
-        log(
-          state,
-          `Spend ${take}¢ from ${card.title} recurring credits (install_hardware).`,
-        );
-        noteInstalledCardCreditSpend(state, card);
-      }
-    }
-  }
-  if (side === "runner" && forCard?.type === "program") {
-    for (const id of state.runner.installed) {
-      if (left <= 0) break;
-      if (abilitiesSuppressed(state, id)) continue;
-      const card = state.cards[id];
-      if (!(card.recurringSpendFor ?? []).includes("install_program")) continue;
-      const pool = card.recurringCredits ?? 0;
-      if (pool <= 0) continue;
-      const take = Math.min(left, pool);
-      card.recurringCredits = pool - take;
-      left -= take;
-      if (take > 0) {
-        log(
-          state,
-          `Spend ${take}¢ from ${card.title} recurring credits (install_program).`,
-        );
-        noteInstalledCardCreditSpend(state, card);
-      }
-    }
-  }
-  if (side === "runner") {
-    // Cezve-class recurring credits, during a run on a central (CR 1.10.5a).
-    left = takeFromCentralRunRecurring(state, left);
-    // The pool is spent like any other cost, so Order of Sol sees it empty (CR 1.10).
-    subtractRunnerCreditPool(state, left);
-  } else {
-    state.corp.credits -= left;
-  }
 }
 
 /** Refill recurring credit pools on installed/rezzed cards for a side. */
