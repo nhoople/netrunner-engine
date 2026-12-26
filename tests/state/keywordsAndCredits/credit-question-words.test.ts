@@ -29,6 +29,7 @@ import {
   toCorpAction,
   toRunnerAction,
 } from "../../helpers/game.js";
+import { walk } from "../../helpers/walk.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -113,6 +114,23 @@ describe("the question of which credits to pay with (CR 1.10.3c)", () => {
     expect(s.pendingCost).toMatchObject({
       payer: "runner",
       what: "removing a tag",
+    });
+  });
+
+  it("says credits are being lost, not paid (CR 1.10.3b, 1.14.5)", () => {
+    let s = newGame({ hq: ["whitespace"], grip: ["stimhack"] });
+    s = endTurn(corpInstall(s, "whitespace-1", { ice: "rd" }));
+    s = act(s, { type: "play_event", cardId: "stimhack-1", serverId: "rd" });
+    s = walk(s, (x) => !!x.pendingChoice, { rez: ["whitespace-1"] });
+    expect(read(s)).toEqual({
+      who: "runner",
+      prompt: "Losing 3[credit]: choose how many come from Stimhack.",
+      labels: [
+        "0 from Stimhack",
+        "1 from Stimhack",
+        "2 from Stimhack",
+        "3 from Stimhack",
+      ],
     });
   });
 });
