@@ -2059,6 +2059,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     if (!after.ok) throw new Error(after.error);
     expect(after.state.runner.credits).toBe(2);
     expect(after.state.cards["aa-1"]?.powerCounters).toBe(3);
+    expect(after.state.log.some((l) => l.includes("(angel-arena)"))).toBe(true);
   });
 
   it("Interrupt 0: icebreaker break costs rise by the amount for this run", () => {

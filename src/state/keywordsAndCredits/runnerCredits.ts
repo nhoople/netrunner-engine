@@ -7,10 +7,7 @@ import { fireRunnerCreditPoolEmpty } from "../triggers/storedTriggers.js";
 import { maybeFireCompanionInstallOrSpendCredits } from "../triggers/companionHooks.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
-import {
-  noteOutsidePoolSpend,
-  noteStealthSpend,
-} from "./creditSpendTriggers.js";
+import { noteOutsidePoolSpend } from "./creditSpendTriggers.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
 import { CR } from "../../timing/labels.js";
 
@@ -206,107 +203,6 @@ export function hostedCreditsSpendableToUseProgramsDuringRuns(
     n += card.hostedCredits ?? 0;
   }
   return n;
-}
-
-/**
- * Credits on installed stealth cards (and stealth run-source events /
- * stealth eventCredits). Used for "spend credits only from stealth cards".
- * Recurring credits are placed on their card (CR 1.10.5a), so a recurring
- * credit on a stealth card (e.g. Mantle, Cloak) is a credit from a stealth
- * card and counts here alongside hosted credits.
- */
-export function stealthHostedCreditsAvailable(state: GameState): number {
-  let n = 0;
-  for (const id of state.runner.installed) {
-    const card = state.cards[id];
-    if (!(card?.subtypes ?? []).includes("stealth")) continue;
-    n += (card.hostedCredits ?? 0) + (card.recurringCredits ?? 0);
-  }
-  const srcId = state.run?.runSourceId;
-  if (srcId) {
-    const src = state.cards[srcId];
-    if (
-      src &&
-      (src.subtypes ?? []).includes("stealth") &&
-      !state.runner.installed.includes(srcId)
-    ) {
-      n += (src.hostedCredits ?? 0) + (src.recurringCredits ?? 0);
-    }
-    if (src && (src.subtypes ?? []).includes("stealth")) {
-      n += state.run?.eventCredits ?? 0;
-    }
-  }
-  return n;
-}
-
-export function takeFromStealthHostedCredits(
-  state: GameState,
-  amount: number,
-): number {
-  if (amount <= 0) return amount;
-  let left = amount;
-  const ids = [...state.runner.installed];
-  const srcId = state.run?.runSourceId;
-  if (srcId && !ids.includes(srcId)) ids.push(srcId);
-  for (const id of ids) {
-    if (left <= 0) break;
-    const card = state.cards[id];
-    if (!(card?.subtypes ?? []).includes("stealth")) continue;
-    const pool = card.hostedCredits ?? 0;
-    if (pool > 0) {
-      const take = Math.min(left, pool);
-      card.hostedCredits = pool - take;
-      left -= take;
-      if (take > 0) {
-        log(state, `Spend ${take}¢ from stealth card ${card.title}.`);
-        if (state.runner.installed.includes(id)) {
-          noteInstalledCardCreditSpend(state, card);
-        }
-        noteOutsidePoolSpend(state);
-        noteStealthSpend(state);
-      }
-    }
-    if (left <= 0) break;
-    // Recurring credits sit on their card (CR 1.10.5a), so a recurring
-    // credit on a stealth card is spendable as a stealth credit.
-    const recurring = card.recurringCredits ?? 0;
-    if (recurring > 0) {
-      const take = Math.min(left, recurring);
-      card.recurringCredits = recurring - take;
-      left -= take;
-      if (take > 0) {
-        log(
-          state,
-          `Spend ${take}¢ from stealth card ${card.title} recurring credits.`,
-        );
-        if (state.runner.installed.includes(id)) {
-          noteInstalledCardCreditSpend(state, card);
-        }
-        noteOutsidePoolSpend(state);
-        noteStealthSpend(state);
-      }
-    }
-  }
-  if (left > 0 && srcId) {
-    const src = state.cards[srcId];
-    if (
-      src &&
-      (src.subtypes ?? []).includes("stealth") &&
-      (state.run?.eventCredits ?? 0) > 0
-    ) {
-      const take = Math.min(left, state.run!.eventCredits ?? 0);
-      state.run!.eventCredits = (state.run!.eventCredits ?? 0) - take;
-      left -= take;
-      if (take > 0) {
-        log(
-          state,
-          `Spend ${take}¢ from stealth event credits on ${src.title}.`,
-        );
-        noteOutsidePoolSpend(state);
-      }
-    }
-  }
-  return left;
 }
 
 function takeFromHostedCreditsDuringRuns(

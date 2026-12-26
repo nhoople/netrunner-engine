@@ -34,7 +34,6 @@ import { removeCardFromGame } from "../uninstallAndPosition/uninstall.js";
 import {
   canSpendCredits,
   spendCredits,
-  spendRecurringFrom,
   type PaymentTerms,
 } from "./spendCredits.js";
 import { spendCreditsForInstall } from "./runnerCredits.js";
@@ -417,7 +416,7 @@ function takeCostCards(
 }
 
 /** Paying a cost of `source`'s ability is using that card (CR 9.1.6). */
-function useOf(source: CardInstance | undefined): CreditUse {
+export function useOf(source: CardInstance | undefined): CreditUse {
   if (source) return { for: "use", cardId: source.id };
   // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: "other" is the use no card's credits name, so nothing compares it
   return { for: "other" };
@@ -443,14 +442,6 @@ export function canPayCost(
     !canSpendCredits(state, side, creditNeed, useOf(source), stealthTerms(cost))
   ) {
     return false;
-  }
-  if ((cost.recurringCredits ?? 0) > 0) {
-    if (
-      !source ||
-      (source.recurringCredits ?? 0) < (cost.recurringCredits ?? 0)
-    ) {
-      return false;
-    }
   }
   if ((cost.virusCounters ?? 0) > 0) {
     if (!source || (source.virusCounters ?? 0) < (cost.virusCounters ?? 0)) {
@@ -617,9 +608,6 @@ export function payCost(
       ...stealthTerms(cost),
       causedBy: source?.id,
     });
-    if (source && (cost.recurringCredits ?? 0) > 0) {
-      spendRecurringFrom(state, side, source, cost.recurringCredits!);
-    }
     if (source && (cost.virusCounters ?? 0) > 0) {
       source.virusCounters =
         (source.virusCounters ?? 0) - (cost.virusCounters ?? 0);

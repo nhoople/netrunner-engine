@@ -71,7 +71,7 @@ export interface PendingCost {
   credits?: {
     picks: number[];
     choice: PendingChoice | null;
-    cost?: PendingCost;
+    cost: PendingCost | undefined;
   };
 }
 

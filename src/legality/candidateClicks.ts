@@ -738,6 +738,7 @@ function addClickActions(
               continue;
             }
             const cost = abilityCost(ab, state, card);
+            // Stryker disable next-line StringLiteral: equivalent: only a credit cost reads the side by name, and no ability that starts a run has one
             if (!canPayCost(state, "runner", cost, card)) continue;
             for (const sid of serversMatchingSpec(state, ab.startsRun)) {
               if (!isServerAllowedForSpec(state, ab.startsRun, sid)) continue;

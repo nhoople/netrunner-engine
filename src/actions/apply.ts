@@ -553,9 +553,6 @@ function applyActionOnCopy(state: GameState, action: Action): ApplyResult {
   // A cost is waiting for its payer's cards: only those picks are taken
   // (CR 1.16.1). Once they are in, the held action resolves with them.
   if (state.pendingCost) {
-    if (state.pendingCost.credits) {
-      return fail("Choose which credits to spend first.", [CR.spendCredits]);
-    }
     if (action.type !== "choose_option") {
       return fail(
         state.pendingCost.into === "trashFirstIds"

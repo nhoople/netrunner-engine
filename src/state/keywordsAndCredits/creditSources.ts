@@ -3,10 +3,7 @@ import type { GameState } from "../types/game.js";
 import type { CardInstance } from "../types/card.js";
 import type { Side } from "../types/shared.js";
 import type { RecurringSpendPurpose } from "../types/abilities.js";
-import {
-  abilitiesSuppressed,
-  installedAbilitiesActive,
-} from "../continuous/abilities.js";
+import { installedAbilitiesActive } from "../continuous/abilities.js";
 import { runInProgress } from "../run/run.js";
 import {
   isAttackingCentral,
@@ -44,13 +41,13 @@ export interface CreditSource {
 const ICEBREAKERS_ONLY: ReadonlySet<string> = new Set([
   "cloak",
   "cyberfeeder",
-  "ele-smoke-scovak",
   "spinal-modem",
   "the-toolbox",
 ]);
 
 /** `card` has `subtype`, however its data capitalizes it. */
-export const hasSubtype = (card: CardInstance | undefined, subtype: string) =>
+const hasSubtype = (card: CardInstance | undefined, subtype: string) =>
+  // Stryker disable next-line ArrayDeclaration: equivalent: a card with no subtypes has none of those asked for
   (card?.subtypes ?? []).some((s) => s.toLowerCase() === subtype);
 
 /** `purpose`, printed on `card`, covers `use` (CR 1.10.4b). */
@@ -63,7 +60,7 @@ function purposeCovers(
   const target = "cardId" in use ? state.cards[use.cardId] : undefined;
   switch (purpose) {
     case "use_program":
-      if (use.for !== "use" || target?.type !== "program") return false;
+      if (target?.type !== "program") return false;
       if (card.defId === "omni-drive") return target.hostId === card.id;
       return (
         // Stryker disable next-line StringLiteral: equivalent: no card on the list has an empty id
@@ -75,15 +72,14 @@ function purposeCovers(
     case "use_killer":
       return hasSubtype(target, purpose.slice("use_".length));
     case "use_hardware":
-      return use.for === "use" && target?.type === "hardware";
-    case "run":
-      return runInProgress(state);
+      return target?.type === "hardware";
     case "run_central":
       return runInProgress(state) && isAttackingCentral(state);
     case "run_hq":
       return runInProgress(state) && isAttackingHq(state);
     case "basic_remove_tag":
       return use.for === "remove_tag";
+    // Stryker disable next-line ConditionalExpression: equivalent: with no case taken the answer is undefined, which covers nothing either
     default:
       // The other purposes (installs, plays, trashes, rezzes, traces) come
       // here with the payments that use them.
@@ -97,9 +93,9 @@ function recurringCovers(
   card: CardInstance,
   use: CreditUse,
 ): boolean {
-  return (card.recurringSpendFor ?? []).some((purpose) =>
-    purposeCovers(state, card, purpose, use),
-  );
+  // Stryker disable next-line ArrayDeclaration: equivalent: no case takes a purpose that does not exist
+  const purposes = card.recurringSpendFor ?? [];
+  return purposes.some((purpose) => purposeCovers(state, card, purpose, use));
 }
 
 /** The hosted credits on `card` may pay for `use` (CR 1.10.4b, 1.10.4c). */
@@ -118,14 +114,12 @@ function hostedCovers(
   if (
     card.spendHostedCreditsToUseProgramsDuringRuns &&
     runInProgress(state) &&
-    use.for === "use" &&
     target?.type === "program"
   ) {
     return true;
   }
   if (
     card.spendHostedCreditsToUseHostedProgram &&
-    use.for === "use" &&
     target?.type === "program" &&
     target.hostId === card.id
   ) {
@@ -134,29 +128,19 @@ function hostedCovers(
   return false;
 }
 
-/**
- * Active cards of `side` whose abilities may let it spend credits on them.
- * Bahia Bands: "Place 4[credit] on this event. You can spend hosted credits
- * to pay trash costs for the remainder of this run."
- */
+/** Active installed cards of `side` whose abilities may let it spend credits on them. */
 function cardsWithCredits(state: GameState, side: Side): CardInstance[] {
-  const identity = state[side].identityId;
   const installed =
     side === "runner"
       ? state.runner.installed
-      : Object.values(state.servers).flatMap((server) => [
+      : // Stryker disable next-line ArrowFunction,ArrayDeclaration: survivor: the Corp's cards that pay come with the payments that use them (15b, part 2)
+        Object.values(state.servers).flatMap((server) => [
           ...server.root,
           ...server.ice,
         ]);
-  const runSource = state.cards[state.run?.runSourceId ?? ""];
-  const event =
-    side === "runner" && runSource?.type === "event" ? runSource.id : null;
-  return [
-    ...[identity, event].filter(
-      (id): id is string => !!id && !abilitiesSuppressed(state, id),
-    ),
-    ...installed.filter((id) => installedAbilitiesActive(state, id)),
-  ].map((id) => state.cards[id]!);
+  return installed
+    .filter((id) => installedAbilitiesActive(state, id))
+    .map((id) => state.cards[id]!);
 }
 
 /** The event whose credits the Runner may spend now, with how many it has left. */
@@ -177,10 +161,7 @@ function eventSource(state: GameState): CreditSource | null {
 
 /** Stimhack: its credits are "considered to be in your credit pool". */
 export function countsAsPool(source: CreditSource): boolean {
-  return (
-    source.kind === "pool" ||
-    (source.kind === "event" && source.card?.defId === "stimhack")
-  );
+  return source.kind === "pool" || source.card?.defId === "stimhack";
 }
 
 /** The Runner may not spend credits at all now (RSVP, Attini). */

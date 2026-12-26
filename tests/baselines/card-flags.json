@@ -18071,10 +18071,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/spendCredits.ts#nameOpenToAll",
-          "kinds": []
-        },
-        {
           "site": "src/state/rez/rez.ts#rezOnlyCreditCards.scoped",
           "kinds": []
         },
@@ -19997,14 +19993,6 @@
         },
         {
           "site": "src/state/keywordsAndCredits/runnerCredits.ts#spendCreditsForInstall",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#stealthHostedCreditsAvailable",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromStealthHostedCredits",
           "kinds": []
         },
         {
@@ -22039,19 +22027,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromStealthHostedCredits",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/spendCredits.ts#nameOpenToAll",
-          "kinds": []
-        },
-        {
           "site": "src/state/keywordsAndCredits/spendCredits.ts#noteSpent",
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/spendCredits.ts#spendRecurringFrom",
+          "site": "src/state/keywordsAndCredits/spendCredits.ts#wordsFor",
           "kinds": []
         },
         {
@@ -24115,10 +24095,6 @@
         },
         {
           "site": "src/state/keywordsAndCredits/costs.ts#payCost",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/creditSources.ts#cardsWithCredits",
           "kinds": []
         },
         {

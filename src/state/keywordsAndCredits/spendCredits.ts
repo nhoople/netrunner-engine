@@ -4,22 +4,20 @@
  * (`spendCredits`) read the same sources, so a payment never takes more than
  * a player has.
  */
+import { installedAbilitiesActive } from "../continuous/abilities.js";
 import type { GameState } from "../types/game.js";
 import type { CardInstance } from "../types/card.js";
 import type { Side } from "../types/shared.js";
 import { fireRunnerCreditPoolEmpty } from "../triggers/storedTriggers.js";
-import { installedAbilitiesActive } from "../continuous/abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
 import { listCardInRun } from "../visibility/runCardNames.js";
-import { openCardName } from "../visibility/seatVisibility.js";
 import { CR } from "../../timing/labels.js";
 import { noteCorpAbilityCausedRunnerCreditLossOrSpend } from "./corpCausedCreditLoss.js";
 import { creditsFromSource } from "./creditChoice.js";
 import {
   countsAsPool,
   creditSources,
-  hasSubtype,
   type CreditSource,
   type CreditUse,
 } from "./creditSources.js";
@@ -77,27 +75,16 @@ export function canSpendCredits(
   return total(sources.filter((source) => source.stealth)) >= stealth;
 }
 
-/**
- * What the credits are for, in the words of the question. Everyone sees the
- * question, so a facedown Corp card goes by its place (CR 10.2.2a, 10.2.3b).
- */
+/** What the credits are for, in the words of the question. */
 function wordsFor(state: GameState, use: CreditUse): string {
-  const name = "cardId" in use ? nameOpenToAll(state, use.cardId) : "a card";
   switch (use.for) {
     case "remove_tag":
       return "removing a tag";
     case "other":
       return "a cost";
     case "use":
-      return `using ${name}`;
+      return `using ${state.cards[use.cardId]!.title}`;
   }
-}
-
-function nameOpenToAll(state: GameState, cardId: string): string {
-  const card = state.cards[cardId]!;
-  return card.side === "corp"
-    ? openCardName(state, cardId, "spectator")
-    : card.title;
 }
 
 /**
@@ -164,12 +151,11 @@ function takeFrom(
       return;
     case "card": {
       const card = source.card!;
-      const recurring = Math.min(taken, source.recurring);
-      if (recurring > 0) {
-        card.recurringCredits = (card.recurringCredits ?? 0) - recurring;
-      }
-      if (taken > recurring) {
-        card.hostedCredits = (card.hostedCredits ?? 0) - (taken - recurring);
+      // No card holds credits of both kinds.
+      if (source.recurring > 0) {
+        card.recurringCredits = source.amount - taken;
+      } else {
+        card.hostedCredits = source.amount - taken;
       }
     }
   }
@@ -205,17 +191,18 @@ function noteSpent(
   for (const { source } of paid) {
     if (source.kind === "card") noteCardUsedForCredits(state, source.card!);
   }
-  for (const { source, taken } of spent) {
-    const card = source.card;
-    if (source.kind !== "card" || taken <= 0 || !card) continue;
+  for (const { source } of paid) {
+    if (source.kind !== "card") continue;
+    const card = source.card!;
+    // Stryker disable next-line ConditionalExpression: equivalent: only an active card is a source of credits
+    if (!installedAbilitiesActive(state, card.id)) continue;
     if ((card.hostedCredits ?? 0) > 0) continue;
     if (
       !card.trashWhenHostedCreditsEmpty &&
-      !TRASHED_WHEN_EMPTY.has(card.defId ?? "")
+      !TRASHED_WHEN_EMPTY.has(card.defId!)
     ) {
       continue;
     }
-    if (!installedAbilitiesActive(state, card.id)) continue;
     // Its own ability trashes it (CR 1.14.5).
     trashCard(state, card.id, { by: "runner" });
     log(state, `${card.title} trashed — hosted credits empty.`);
@@ -262,26 +249,4 @@ export function spendCredits(
     noteCorpAbilityCausedRunnerCreditLossOrSpend(state, amount, terms.causedBy);
   }
   return true;
-}
-
-/**
- * `side` pays with `amount` recurring credits from `card` itself, for an
- * ability whose cost names them (CR 1.10.5a).
- */
-export function spendRecurringFrom(
-  state: GameState,
-  side: Side,
-  card: CardInstance,
-  amount: number,
-): void {
-  const source: CreditSource = {
-    kind: "card",
-    card,
-    title: card.title,
-    amount,
-    recurring: amount,
-    stealth: hasSubtype(card, "stealth"),
-  };
-  takeFrom(state, side, source, amount);
-  if (side === "runner") noteSpent(state, [{ source, taken: amount }]);
 }

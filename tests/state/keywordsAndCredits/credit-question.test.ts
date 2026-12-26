@@ -18,6 +18,7 @@ import {
   legalActions,
 } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
+import { spendCredits } from "../../../src/state/keywordsAndCredits/spendCredits.js";
 import { creditSources } from "../../../src/state/keywordsAndCredits/creditSources.js";
 import {
   act,
@@ -27,9 +28,11 @@ import {
   newGame,
   payFromCards,
   payWith,
+  rez,
   runnerInstall,
   runToAccess,
   startRun,
+  takeOffer,
   toCorpAction,
   toRunnerAction,
 } from "../../helpers/game.js";
@@ -81,9 +84,32 @@ describe("While the Runner is choosing which credits to spend (CR 1.10.3c)", () 
   it("nothing is paid yet, the card is named as the source and the view is new", () => {
     const { before, open } = asking();
     expect(labels(open)).toEqual(["0 from Net Mercur", "1 from Net Mercur"]);
-    expect(open.pendingCost?.sourceId).toBe("net-mercur-1");
+    // No card is picked for this cost, and none is offered.
+    expect(open.pendingCost).toMatchObject({
+      sourceId: "net-mercur-1",
+      payer: "runner",
+      candidates: [],
+      picked: [],
+      hidden: false,
+    });
     expect(open.runner).toEqual(before.runner);
     expect(open.viewEpoch).toBe(8);
+  });
+
+  it("only the numbers that pay the whole cost are offered (CR 1.16.1)", () => {
+    const s = withInstalled(
+      newGame({ grip: ["net-mercur"] }),
+      ["net-mercur"],
+      1,
+    );
+    s.runner.tags = 1;
+    s.cards["net-mercur-1"]!.hostedCredits = 3;
+    // 2 credits to remove a tag, and only 1 of them can come from the pool.
+    const open = act(s, untag);
+    expect(labels(open)).toEqual(["1 from Net Mercur", "2 from Net Mercur"]);
+    const paid = payWith(open, 1);
+    expect(paid.runner.credits).toBe(0);
+    expect(paid.cards["net-mercur-1"]!.hostedCredits).toBe(2);
   });
 
   it("no other action can be taken, and no other answer given", () => {
@@ -256,8 +282,55 @@ describe("Credits from stealth cards (Houdini's pump: 2 credits, at least 1 of t
     const titles = () =>
       creditSources(s, "runner", { for: "other" }).map((x) => x.title);
     expect(titles()).toEqual(["Overclock", "the credit pool"]);
-    s.run!.eventCredits = 0;
+    expect(
+      spendCredits(
+        s,
+        "runner",
+        s.run!.eventCredits!,
+        { for: "other" },
+        { stealth: 0 },
+      ),
+    ).toBe(true);
     expect(titles()).toEqual(["the credit pool"]);
+  });
+});
+
+describe("What the bad publicity fund and a run event's credits pay for (CR 10.6.2)", () => {
+  /** The Runner's run on HQ with Overclock and a fund of 2. */
+  function running(): GameState {
+    let s = toRunnerAction(newGame({ grip: ["overclock"] }));
+    s.corp.badPublicity = 2;
+    s = act(s, { type: "play_event", cardId: "overclock-1", serverId: "hq" });
+    return walk(s, (x) => x.badPublicityFund > 0);
+  }
+  const sources = (s: GameState, side: "corp" | "runner") =>
+    creditSources(s, side, { for: "other" }).map((x) => [x.title, x.stealth]);
+
+  it("the Runner's costs during the run, and neither is a stealth card", () => {
+    expect(sources(running(), "runner")).toEqual([
+      ["Overclock", false],
+      ["bad publicity", false],
+      ["the credit pool", false],
+    ]);
+  });
+
+  it("not the Corp's", () => {
+    expect(sources(running(), "corp")).toEqual([["the credit pool", false]]);
+  });
+
+  it("an empty fund is no place to pay from", () => {
+    const s = running();
+    s.badPublicityFund = 0;
+    expect(sources(s, "runner")).toEqual([
+      ["Overclock", false],
+      ["the credit pool", false],
+    ]);
+  });
+
+  it("with no run there is no fund to pay from", () => {
+    const s = toRunnerAction(newGame({}));
+    s.badPublicityFund = 2;
+    expect(sources(s, "runner")).toEqual([["the credit pool", false]]);
   });
 });
 
@@ -286,6 +359,212 @@ describe("Net Mercur, the first time each run a stealth card's credits are spent
       ["place-credit", "Place 1¢ on this resource"],
       ["draw", "Draw 1 card"],
     ]);
+    const paid = takeOffer(s, "place-credit");
+    expect(paid.cards["net-mercur-1"]!.hostedCredits).toBe(1);
+    expect(paid.runner.hand).toHaveLength(s.runner.hand.length);
+  });
+
+  it("Baker paid with Ghost Runner's credit is such a time (CR 1.10.4d)", () => {
+    const s = redirectWithBaker(["net-mercur"]);
+    expect(s.pendingChoice!.sourceId).toBe("net-mercur-1");
+    expect(s.pendingChoice!.chooser).toBe("runner");
+    expect(
+      count(
+        s,
+        "Net Mercur becomes pending — first credits spent from a stealth card this run.",
+      ),
+    ).toBe(1);
+    expect(labels(s)).toEqual(["Place 1¢ on this resource", "Draw 1 card"]);
+    const placed = takeOffer(s, "Place 1¢").cards["net-mercur-1"]!;
+    expect(placed.hostedCredits).toBe(1);
+    const drew = takeOffer(s, "Draw 1 card");
+    expect(drew.runner.hand).toHaveLength(s.runner.hand.length + 1);
+    expect(drew.cards["net-mercur-1"]!.hostedCredits ?? 0).toBe(0);
+  });
+});
+
+describe("Net Mercur and a payment from more than one place", () => {
+  /** Houdini or Corroder paid for with these cards; is Net Mercur offered? */
+  function offered(ids: string[], breaker: string, picks: number[]): boolean {
+    let s = newGame({ hq: ["ice-wall"], grip: ["net-mercur", ...ids] });
+    s = corpInstall(s, "ice-wall-1", { ice: "rd" });
+    s = withInstalled(endTurn(s), ["net-mercur", ...ids], 5);
+    s = startRun(s, "rd", "encounter_ice", 0, { rez: ["ice-wall-1"] });
+    s = act(s, {
+      type: "use_paid_ability",
+      cardId: `${breaker}-1`,
+      abilityId: `${breaker}-pump`,
+    });
+    s = payWith(s, ...picks);
+    expect(s.pendingCost ?? null).toBeNull();
+    return s.pendingChoice?.sourceId === "net-mercur-1";
+  }
+
+  it("1 from Ghost Runner and 1 from the pool: stealth credits were spent", () => {
+    expect(offered(["houdini", "ghost-runner"], "houdini", [1])).toBe(true);
+  });
+
+  it("1 from The Toolbox, which is not a stealth card: they were not", () => {
+    expect(offered(["corroder", "the-toolbox"], "corroder", [1])).toBe(false);
+  });
+});
+
+describe("Baker: only credits from stealth cards pay (CR 1.10.4b)", () => {
+  /** What Baker offers at Archives with Ghost Runner's credits set to `stealth`. */
+  function offeredWith(stealth: number): string[] {
+    let s = withInstalled(
+      endTurn(
+        newGame({
+          grip: ["baker", "ghost-runner", ...Array(9).fill("diesel")],
+        }),
+      ),
+      ["baker", "ghost-runner"],
+      5,
+    );
+    s.cards["ghost-runner-1"]!.hostedCredits = stealth;
+    s = act(s, {
+      type: "use_paid_ability",
+      cardId: "baker-1",
+      abilityId: "baker-run",
+      serverId: "archives",
+    });
+    s = walk(s, (x) => x.pendingChoice?.sourceId === "baker-1");
+    return s.pendingChoice!.options.map((o) => o.id);
+  }
+  const redirects = ["baker-redirect:hq", "baker-redirect:rd"];
+
+  it("1 credit on a stealth card is enough", () => {
+    expect(offeredWith(1)).toEqual(expect.arrayContaining(redirects));
+  });
+
+  it("5 credits in the pool and none on a stealth card is not", () => {
+    for (const id of redirects) expect(offeredWith(0)).not.toContain(id);
+  });
+});
+
+describe("GameNET: a Corp card's ability makes the Runner spend credits (CR 9.3.7c)", () => {
+  it("the Corp gains 1 for one payment during a run, and nothing for a cost that no Corp card asked for", () => {
+    const s = startRun(
+      endTurn(
+        corpInstall(
+          newGame({
+            corpIdentity: "gamenet-where-dreams-are-real",
+            hq: ["ice-wall"],
+          }),
+          "ice-wall-1",
+          { ice: "rd" },
+        ),
+      ),
+      "hq",
+      "movement",
+      null,
+    );
+    const gained = (causedBy?: string) => {
+      const x = structuredClone(s);
+      const terms = causedBy ? { causedBy } : {};
+      expect(spendCredits(x, "runner", 2, { for: "other" }, terms)).toBe(true);
+      expect(x.runner.credits).toBe(s.runner.credits - 2);
+      return x.corp.credits - s.corp.credits;
+    };
+    expect(gained("ice-wall-1")).toBe(1);
+    expect(gained()).toBe(0);
+  });
+});
+
+/** The Runner uses Baker, and pays Ghost Runner's credit to go to R&D instead. */
+function redirectWithBaker(
+  others: readonly string[],
+  start = newGame({
+    grip: ["baker", "ghost-runner", ...others, ...Array(9).fill("diesel")],
+  }),
+): GameState {
+  let s = withInstalled(
+    endTurn(start),
+    ["baker", "ghost-runner", ...others],
+    5,
+  );
+  s = act(s, {
+    type: "use_paid_ability",
+    cardId: "baker-1",
+    abilityId: "baker-run",
+    serverId: "archives",
+  });
+  s = walk(s, (x) => x.pendingChoice?.sourceId === "baker-1");
+  s = act(s, { type: "choose_option", optionId: "baker-redirect:rd" });
+  expect(s.cards["ghost-runner-1"]!.hostedCredits).toBe(2);
+  return walk(s, (x) => Boolean(x.pendingChoice));
+}
+
+describe("Shackleton Grid in the root of Archives (CR 1.10.4d)", () => {
+  it("Baker paid with Ghost Runner's credit during the run on Archives: the Corp may do 4 meat damage", () => {
+    let s = newGame({
+      hq: ["shackleton-grid"],
+      grip: ["baker", "ghost-runner", ...Array(9).fill("diesel")],
+    });
+    s = corpInstall(s, "shackleton-grid-1", { root: "archives" });
+    s = redirectWithBaker([], rez(s, "shackleton-grid-1"));
+    expect(s.pendingChoice).toMatchObject({
+      chooser: "corp",
+      sourceId: "shackleton-grid-1",
+    });
+    expect(takeOffer(s).runner.hand).toHaveLength(s.runner.hand.length - 4);
+  });
+});
+
+describe("Abilities with a [click] cost (CR 1.16.1)", () => {
+  it("Beatriz Friere Gonzalez is offered with 2 clicks left and not with 1", () => {
+    const use: Action = {
+      type: "use_paid_ability",
+      cardId: "beatriz-friere-gonzalez-1",
+      abilityId: "beatriz-run",
+      serverId: "hq",
+    };
+    const two = withInstalled(
+      endTurn(newGame({ grip: ["beatriz-friere-gonzalez"] })),
+      ["beatriz-friere-gonzalez"],
+      5,
+    );
+    two.runner.clicks = 2;
+    expect(legalActions(two)).toContainEqual(use);
+    two.runner.clicks = 1;
+    expect(legalActions(two)).not.toContainEqual(use);
+    expect(applyAction(two, use).ok).toBe(false);
+  });
+});
+
+describe("What a player can pay with (CR 1.10.2, 1.10.4)", () => {
+  it("each player pays with their own cards: the Corp not with Net Mercur's credits", () => {
+    const s = withInstalled(
+      endTurn(newGame({ grip: ["net-mercur"] })),
+      ["net-mercur"],
+      5,
+    );
+    s.cards["net-mercur-1"]!.hostedCredits = 1;
+    const titles = (side: "corp" | "runner") =>
+      creditSources(s, side, { for: "other" }).map((x) => x.title);
+    expect(titles("runner")).toEqual(["Net Mercur", "the credit pool"]);
+    expect(titles("corp")).toEqual(["the credit pool"]);
+  });
+
+  it("Silencer's credit is for using killers, so not for removing a tag", () => {
+    const s = withInstalled(
+      endTurn(newGame({ grip: ["silencer"] })),
+      ["silencer"],
+      5,
+    );
+    expect(s.cards["silencer-1"]!.recurringCredits).toBe(1);
+    expect(
+      creditSources(s, "runner", { for: "remove_tag" }).map((x) => x.title),
+    ).toEqual(["the credit pool"]);
+  });
+
+  it("a payment larger than the pool takes nothing (CR 1.16.1)", () => {
+    const s = newGame();
+    s.runner.credits = 3;
+    expect(spendCredits(s, "runner", 4, { for: "other" })).toBe(false);
+    expect(s.runner.credits).toBe(3);
+    expect(spendCredits(s, "runner", 3, { for: "other" })).toBe(true);
+    expect(s.runner.credits).toBe(0);
   });
 });
 

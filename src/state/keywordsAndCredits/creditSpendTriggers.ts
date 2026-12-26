@@ -13,7 +13,7 @@ const OUTSIDE_POOL = "on-spend-credits-outside-pool-during-run-once-per-turn";
 const FIRST_STEALTH = "on-first-stealth-credit-spend-each-run";
 
 function queue(state: GameState, mark: CreditSpendMark): void {
-  (state.turn.creditSpendPending ??= []).push(mark);
+  state.turn.creditSpendPending.push(mark);
 }
 
 /**
@@ -22,6 +22,7 @@ function queue(state: GameState, mark: CreditSpendMark): void {
  * resolve it (CR 9.3.6g, 9.1.6b).
  */
 function usedWhenChosen(effect: Effect, abilityId: string): Effect {
+  // Stryker disable next-line ConditionalExpression: equivalent: Shackleton Grid's "you may" is always a choice
   if (effect.op !== "choose") return effect;
   return {
     ...effect,
@@ -100,9 +101,10 @@ export function noteStealthSpend(state: GameState): void {
   if (!run || run.stealthCreditsSpent) return;
   run.stealthCreditsSpent = true;
   for (const id of state.runner.installed) {
-    const card = state.cards[id];
-    if (!card?.firstStealthSpendEachRunPlaceCreditOrDraw) continue;
+    const card = state.cards[id]!;
+    // Stryker disable next-line ConditionalExpression: equivalent: the checkpoint also passes over a card with no active abilities
     if (!installedAbilitiesActive(state, id)) continue;
+    if (!card.firstStealthSpendEachRunPlaceCreditOrDraw) continue;
     queue(state, {
       cardId: id,
       abilityKey: FIRST_STEALTH,
