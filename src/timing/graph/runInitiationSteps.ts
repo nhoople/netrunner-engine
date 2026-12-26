@@ -8,6 +8,7 @@ import {
   setAttackedServer,
   setRunnerPosition,
 } from "../../state/uninstallAndPosition/runPosition.js";
+import { useOf } from "../../state/keywordsAndCredits/costs.js";
 import { canSpendCredits } from "../../state/keywordsAndCredits/spendCredits.js";
 import type { TimingStepDef } from "../graph.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
@@ -189,7 +190,7 @@ export const RUN_INITIATION_STEP_DEFS: Record<string, TimingStepDef> = {
           s,
           "runner",
           cost,
-          { for: "use", cardId: bakerId },
+          useOf(s.cards[bakerId]),
           { stealth: "all" },
         );
         const options: Array<{

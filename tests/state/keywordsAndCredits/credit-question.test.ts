@@ -65,7 +65,11 @@ describe("While the Runner is choosing which credits to spend (CR 1.10.3c)", () 
   const untag: Action = { type: "basic_remove_tag" };
 
   /** A tagged Runner with Net Mercur (1 credit on it), asked how to pay 2. */
-  function asking(): { before: GameState; open: GameState } {
+  function asking(): {
+    before: GameState;
+    open: GameState;
+    events: readonly unknown[];
+  } {
     const before = withInstalled(
       newGame({ grip: ["net-mercur"] }),
       ["net-mercur"],
@@ -76,11 +80,11 @@ describe("While the Runner is choosing which credits to spend (CR 1.10.3c)", () 
     before.viewEpoch = 7;
     const result = applyAction(before, untag);
     if (!result.ok) throw new Error(result.error);
-    return { before, open: result.state };
+    return { before, open: result.state, events: result.events };
   }
 
   it("nothing is paid yet, the card is named as the source and the view is new", () => {
-    const { before, open } = asking();
+    const { before, open, events } = asking();
     expect(labels(open)).toEqual(["0 from Net Mercur", "1 from Net Mercur"]);
     // No card is picked for this cost, and none is offered.
     expect(open.pendingCost).toMatchObject({
@@ -92,6 +96,7 @@ describe("While the Runner is choosing which credits to spend (CR 1.10.3c)", () 
     });
     expect(open.runner).toEqual(before.runner);
     expect(open.viewEpoch).toBe(8);
+    expect(events).toEqual([]);
   });
 
   it("only the numbers that pay the whole cost are offered (CR 1.16.1)", () => {
@@ -355,6 +360,20 @@ describe("Net Mercur, the first time each run a stealth card's credits are spent
     const paid = takeOffer(s, "place-credit");
     expect(paid.cards["net-mercur-1"]!.hostedCredits).toBe(1);
     expect(paid.runner.hand).toHaveLength(s.runner.hand.length);
+
+    // The second payment from a stealth card this run is not the first.
+    const pump: Action = {
+      type: "use_paid_ability",
+      cardId: "corroder-1",
+      abilityId: "corroder-pump",
+    };
+    const again = payFromCards(act(paid, pump));
+    const left = (x: GameState) =>
+      x.cards["ghost-runner-1"]!.hostedCredits! +
+      x.cards["net-mercur-1"]!.hostedCredits!;
+    expect(left(paid) - left(again)).toBe(1);
+    expect(again.pendingChoice ?? null).toBeNull();
+    expect(again.turn.creditSpendPending).toEqual([]);
   });
 
   it("Baker paid with Ghost Runner's credit is such a time (CR 1.10.4d)", () => {
@@ -551,6 +570,9 @@ describe("What a player can pay with (CR 1.10.2, 1.10.4)", () => {
     expect(spendCredits(s, "runner", 4, { for: "other" })).toBe(false);
     expect(s.runner.credits).toBe(3);
     expect(spendCredits(s, "runner", 3, { for: "other" })).toBe(true);
+    expect(s.runner.credits).toBe(0);
+    // A cost of 0 can always be paid (CR 1.16.1d).
+    expect(spendCredits(s, "runner", 0, { for: "other" })).toBe(true);
     expect(s.runner.credits).toBe(0);
   });
 });

@@ -68,7 +68,6 @@ export function canSpendCredits(
   use: CreditUse,
   terms: PaymentTerms = {},
 ): boolean {
-  if (amount <= 0) return true;
   const sources = sourcesFor(state, side, use, terms);
   if (total(sources) < amount) return false;
   const stealth = typeof terms.stealth === "number" ? terms.stealth : 0;
@@ -113,19 +112,17 @@ function divide(
       source.amount,
       source.stealth ? left : left - stealthLeft,
     );
-    const taken =
-      source.kind === "pool"
-        ? max
-        : creditsFromSource({
-            payer,
-            amount: left,
-            what: about.what,
-            from: source.title,
-            // Stryker disable next-line StringLiteral: equivalent: each player has an identity
-            sourceId: source.card?.id ?? state[payer].identityId ?? "",
-            min,
-            max,
-          });
+    // The last source gives what is left: there is no choice in it.
+    const taken = creditsFromSource({
+      payer,
+      amount: left,
+      what: about.what,
+      from: source.title,
+      // Stryker disable next-line StringLiteral: equivalent: each player has an identity
+      sourceId: source.card?.id ?? state[payer].identityId ?? "",
+      min,
+      max,
+    });
     left -= taken;
     if (source.stealth) stealthLeft = Math.max(0, stealthLeft - taken);
     return { source, taken };

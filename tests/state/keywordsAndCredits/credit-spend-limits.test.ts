@@ -21,6 +21,7 @@ import type { Action, GameState } from "../../../src/index.js";
 import {
   answeringWith,
   creditsFromSource,
+  withoutAsking,
 } from "../../../src/state/keywordsAndCredits/creditChoice.js";
 import { creditSources } from "../../../src/state/keywordsAndCredits/creditSources.js";
 import { noteStealthSpend } from "../../../src/state/keywordsAndCredits/creditSpendTriggers.js";
@@ -230,6 +231,22 @@ describe("Paying X credits", () => {
     ]);
   });
 
+  it("Fawkes' pump is offered only while a stealth card has a credit for it (CR 1.16.1)", () => {
+    let s = newGame({ hq: ["ice-wall"], grip: ["fawkes", "ghost-runner"] });
+    s = endTurn(corpInstall(s, "ice-wall-1", { ice: "rd" }));
+    s.runner.credits = 30; // pool: how it came about does not matter
+    s = runnerInstall(runnerInstall(s, "ghost-runner-1"), "fawkes-1");
+    s = startRun(s, "rd", "encounter_ice", 0, { rez: ["ice-wall-1"] });
+    const pump: Action = {
+      type: "use_paid_ability",
+      cardId: "fawkes-1",
+      abilityId: "fawkes-pump",
+    };
+    expect(legalActions(s)).toContainEqual(pump);
+    s.cards["ghost-runner-1"]!.hostedCredits = 0;
+    expect(legalActions(s)).not.toContainEqual(pump);
+  });
+
   it("Fawkes with The Toolbox and Ghost Runner: X strength costs X credits in all (CR 1.10.3c)", () => {
     let s = newGame({
       hq: ["ice-wall"],
@@ -282,6 +299,14 @@ describe("Asking which credits pay (CR 1.10.3c)", () => {
     });
     answeringWith([1], () => 0);
     expect(creditsFromSource(question)).toBe(3);
+  });
+
+  it("checking whether something can be paid asks nothing and uses up no answer", () => {
+    const taken = answeringWith([1], () => [
+      withoutAsking(() => creditsFromSource(question)),
+      creditsFromSource(question),
+    ]);
+    expect(taken).toEqual({ result: [3, 1] });
   });
 });
 
@@ -671,6 +696,15 @@ describe("Flame-out (CR 1.10.4d)", () => {
     expect(toCorpAction(endTurn(paid)).runner.discardPile).toContain(
       "corroder-1",
     );
+  });
+
+  it("its credits pay for using its program, and for nothing else (CR 1.10.4b)", () => {
+    const s = hosted();
+    const available = (use: Parameters<typeof creditsAvailable>[2]) =>
+      creditsAvailable(s, "runner", use) - s.runner.credits;
+    expect(available({ for: "use", cardId: "corroder-1" })).toBe(9);
+    expect(available({ for: "use", cardId: "flame-out-1" })).toBe(0);
+    expect(available({ for: "remove_tag" })).toBe(0);
   });
 
   it("its program stays when the credits spent came from the pool", () => {

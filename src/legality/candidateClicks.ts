@@ -783,8 +783,6 @@ function addClickActions(
           }
         }
         if (
-          step.allows?.includes("basic_remove_tag") &&
-          !isForbidden(state, "basic_remove_tag") &&
           state.runner.tags > 0 &&
           canSpendCredits(state, "runner", basicRemoveTagCreditCost(state), {
             for: "remove_tag",

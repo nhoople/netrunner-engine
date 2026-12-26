@@ -112,7 +112,7 @@ function hostedCovers(
   if (card.spendHostedCreditsDuringRuns && runInProgress(state)) {
     // Fencer Fueno: "Whenever you make a successful run, you can spend hosted
     // credits for the remainder of that run."
-    return card.defId !== "fencer-fueno" || state.run?.successful === true;
+    return card.defId !== "fencer-fueno" || state.run!.successful === true;
   }
   if (
     card.spendHostedCreditsToUseProgramsDuringRuns &&
@@ -121,11 +121,7 @@ function hostedCovers(
   ) {
     return true;
   }
-  if (
-    card.spendHostedCreditsToUseHostedProgram &&
-    target?.type === "program" &&
-    target.hostId === card.id
-  ) {
+  if (card.spendHostedCreditsToUseHostedProgram && target?.hostId === card.id) {
     return true;
   }
   return false;
