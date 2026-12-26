@@ -240,24 +240,34 @@ function hostedCovers(
  * to pay trash costs for the remainder of this run."
  */
 function cardsWithCredits(state: GameState, side: Side): CardInstance[] {
-  const installed =
-    side === "runner"
-      ? state.runner.installed
-      : Object.values(state.servers).flatMap((server) => [
-          ...server.root,
-          ...server.ice,
-        ]);
-  const runSource = state.cards[state.run?.runSourceId ?? ""];
-  const event =
-    side === "runner" &&
-    runSource?.type === "event" &&
-    !abilitiesSuppressed(state, runSource.id)
-      ? [runSource.id]
-      : [];
+  if (side === "runner") {
+    const event = state.cards[state.run?.runSourceId ?? ""];
+    const during =
+      event?.type === "event" && !abilitiesSuppressed(state, event.id)
+        ? [event]
+        : [];
+    return [...during, ...activeAmong(state, state.runner.installed)];
+  }
+  // Because We Built It's credit is on the identity. The Runner's identity
+  // joins when the engine places the credit on Ele "Smoke" Scovak.
+  const identityId = state.corp.identityId;
+  const identity = abilitiesSuppressed(state, identityId)
+    ? []
+    : [state.cards[identityId]!];
+  const servers = Object.values(state.servers);
   return [
-    ...event,
-    ...installed.filter((id) => installedAbilitiesActive(state, id)),
-  ].map((id) => state.cards[id]!);
+    ...identity,
+    ...activeAmong(
+      state,
+      servers.flatMap((server) => [...server.root, ...server.ice]),
+    ),
+  ];
+}
+
+function activeAmong(state: GameState, installed: string[]): CardInstance[] {
+  return installed
+    .filter((id) => installedAbilitiesActive(state, id))
+    .map((id) => state.cards[id]!);
 }
 
 /** The event whose credits the Runner may spend now, with how many it has left. */

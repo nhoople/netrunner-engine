@@ -539,6 +539,7 @@ describe("Shackleton Grid, when an install during a run is paid from outside the
     s = takeOffer(s, "Install Corroder");
     // Nothing is trashed to make room (CR 1.15.2).
     s = takeOffer(s, "choose-cards-done");
+    s = payWith(s, 2); // both from Cezve (CR 1.10.3c)
     expect(s.runner.installed).toContain("corroder-1");
     expect(s.cards["cezve-1"]!.recurringCredits).toBe(0);
     expect(s.pendingChoice).toMatchObject({
