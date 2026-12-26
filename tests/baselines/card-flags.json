@@ -19884,14 +19884,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#recurringMatchesPurpose",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#runnerCardsForHostedSpend",
-          "kinds": []
-        },
-        {
           "site": "src/state/rez/rez.ts#derezCostTargets",
           "kinds": []
         },
@@ -21896,22 +21888,6 @@
         },
         {
           "site": "src/state/keywordsAndCredits/runnerCredits.ts#noteInstalledCardCreditSpend",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#spendHostedCreditsDuringRuns",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#spendRunnerCreditsFor",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromHostedCreditsDuringRuns",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#takeFromProgramOrHardwareRecurring",
           "kinds": []
         },
         {
@@ -23963,6 +23939,10 @@
         },
         {
           "site": "src/state/keywordsAndCredits/costs.ts#payCost",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/creditSources.ts#cardsWithCredits",
           "kinds": []
         },
         {

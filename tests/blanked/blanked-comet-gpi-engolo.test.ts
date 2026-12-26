@@ -27,7 +27,9 @@ import {
   serverOf,
   startRun,
   toCorpAction,
-  toRunnerAction, payFromCards } from "../helpers/game.js";
+  toRunnerAction,
+  payFromCards,
+} from "../helpers/game.js";
 import { playRunToEnd } from "../helpers/setup.js";
 import { engineIdView } from "../helpers/seatView.js";
 import { unblankedThenBlanked } from "./blanked-helpers.js";

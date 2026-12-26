@@ -893,10 +893,7 @@ export function carryOutPaidAccess(state: GameState): ApplyResult {
 }
 
 /** The agenda moves to the Runner's score area and the steal's abilities fire. */
-function completeStealAgenda(
-  state: GameState,
-  cardId: string,
-): ApplyResult {
+function completeStealAgenda(state: GameState, cardId: string): ApplyResult {
   const stealServerId = state.run?.attackedServerId;
   stealAgenda(state, cardId);
   recordEvent(state, { kind: "steal_agenda", card: cardId });
