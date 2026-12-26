@@ -893,7 +893,7 @@ export function carryOutPaidAccess(state: GameState): ApplyResult {
 }
 
 /** The agenda moves to the Runner's score area and the steal's abilities fire. */
-export function completeStealAgenda(
+function completeStealAgenda(
   state: GameState,
   cardId: string,
 ): ApplyResult {
