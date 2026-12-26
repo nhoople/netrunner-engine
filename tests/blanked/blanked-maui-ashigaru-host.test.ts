@@ -75,6 +75,9 @@ describe("blanked recurring credits (CR 9.12.1d)", () => {
         // about.
         s.runner.credits = 6;
         s = runnerInstall(s, "maui-1");
+        // Māui's credits came as it was installed (CR 1.10.5b). With them
+        // gone, only the refill decides what it holds next turn.
+        s.cards["maui-1"]!.recurringCredits = 0;
         return toCorpAction(endTurn(s));
       },
       "maui-1",

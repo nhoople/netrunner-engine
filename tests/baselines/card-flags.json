@@ -23855,10 +23855,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/creditSources.ts#cardsWithCredits",
-          "kinds": []
-        },
-        {
           "site": "src/state/keywordsAndCredits/creditSources.ts#hostedCovers",
           "kinds": []
         },

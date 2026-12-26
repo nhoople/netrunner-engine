@@ -2306,10 +2306,21 @@ describe("Mirror", () => {
     expect(s.cards["pheromones-1"]!.recurringCredits ?? 0).toBe(2);
   });
 
-  // Blocked: the engine never places or refills recurring credits on the
-  // Runner's identity (CR 1.10.5b, 1.10.5c; the refill reads only installed
-  // cards), so Whizzard holds none to spend or replace. The same root as the
-  // Ele "Smoke" Scovak row in area 15.
+  it("Mirror: a turn's beginning that places no credit on Pheromones leaves the credit spent before it spent, and Mirror can replace it once there is room (CR 1.10.5a, 1.10.5d)", () => {
+    let s = pheromonesSpent();
+    // As a purge leaves it while Progenitor hosts it: X is 1, and it already
+    // holds 1 credit, so the Runner's turn begins with no refill.
+    s.cards["pheromones-1"]!.virusCounters = 1;
+    s = endTurn(endTurn(s));
+    expect(s.cards["pheromones-1"]!.recurringCredits ?? 0).toBe(1);
+    // A successful run on HQ makes X 2: room for 1 credit.
+    s = act(s, { type: "basic_run", serverId: "hq" });
+    s = drive(s, (x) => !x.run);
+    expect(s.cards["pheromones-1"]!.virusCounters ?? 0).toBe(2);
+    s = mirrorRdRun(s, "pheromones-1", false);
+    expect(s.cards["pheromones-1"]!.recurringCredits ?? 0).toBe(2);
+  });
+
   it("Mirror: it targets no card, so a successful R&D run can put 1 spent recurring credit back on the identity Whizzard: Master Gamer (ruling 3; CR 1.10.5b)", () => {
     let s = newGame({
       hq: ["melange-mining-corp"],

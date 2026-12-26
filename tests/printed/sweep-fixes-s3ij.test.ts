@@ -453,7 +453,9 @@ describe("Mirror (CR 9.6.9, 1.14.5)", () => {
     putCard(s0, "mirror", "runner:installed", { id: "mirror" });
     const pick = putCard(s0, "lockpick", "runner:installed", { id: "pick" });
     let s = runnerAction(s0);
+    // The Runner spent Lockpick's credit earlier.
     s.cards.pick!.recurringCredits = 0;
+    s.cards.pick!.recurringCreditsSpent = 1;
     expect(pick.recurringCreditsMax).toBe(1);
     s = act(s, { type: "basic_run", serverId: "rd" });
     s = walk(s, () => false);

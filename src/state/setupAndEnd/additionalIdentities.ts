@@ -209,7 +209,7 @@ export function switchRunnerIdentity(
   moveCard(state, newIdentityId, "runner:identity");
   neu.faceup = true;
   state.runner.identityId = newIdentityId;
-  placeRecurringCredits(state, newIdentityId); // CR 1.10.5b
+  placeRecurringCredits(state, newIdentityId);
   // Caller recomputes Runner link (avoid fenris ↔ trashHooks cycle).
   log(
     state,

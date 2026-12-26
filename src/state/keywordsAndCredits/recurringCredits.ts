@@ -7,7 +7,7 @@ import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { CR } from "../../timing/labels.js";
 
-/** The N of the card's "N{recurring}" as it stands now; most cards print a number, five count something. */
+/** The N of the card's "N{recurring}" as it stands now; most cards print a number, four count something. */
 function printedNumber(state: GameState, card: CardInstance): number {
   if (card.recurringCreditsMaxEqualsRunnerLink) return state.runner.link;
   if (card.recurringCreditsMaxEqualsVirusCounters) {
@@ -59,8 +59,8 @@ export function refillRecurringCredits(state: GameState, side: Side): void {
     if (card.side !== side) continue;
     const number = recurringNumber(state, card);
     if (number === 0) continue;
-    card.recurringCreditsSpent = 0;
     if ((card.recurringCredits ?? 0) >= number) continue;
+    card.recurringCreditsSpent = 0;
     card.recurringCredits = number;
     refilled.push(card.title);
   }

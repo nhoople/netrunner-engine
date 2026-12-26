@@ -5,9 +5,9 @@
     "rulings": 1461,
     "cards": 893,
     "superseded": 200,
-    "fullyTested": 901,
-    "partlyTested": 316,
-    "filed": 199,
+    "fullyTested": 908,
+    "partlyTested": 315,
+    "filed": 193,
     "unreachable": 45,
     "uncited": 0
   },
@@ -15,17 +15,17 @@
     {
       "type": "program",
       "rulings": 183,
-      "fullyTested": 126,
+      "fullyTested": 127,
       "partlyTested": 25,
-      "filed": 26,
+      "filed": 25,
       "uncited": 0
     },
     {
       "type": "resource",
       "rulings": 179,
-      "fullyTested": 101,
+      "fullyTested": 104,
       "partlyTested": 49,
-      "filed": 26,
+      "filed": 23,
       "uncited": 0
     },
     {
@@ -71,9 +71,9 @@
     {
       "type": "hardware",
       "rulings": 124,
-      "fullyTested": 70,
-      "partlyTested": 38,
-      "filed": 12,
+      "fullyTested": 73,
+      "partlyTested": 37,
+      "filed": 10,
       "uncited": 0
     },
     {
@@ -2650,8 +2650,8 @@
       "rulings-3b-program-2.test.ts › Matryoshka: the copies it hosts are not installed, so with only it installed the Runner cannot shuffle 2 installed cards into the stack to steal Degree Mill (ruling 1; CR 1.13.2a, 4.6.5h)"
     ],
     "maui#1": [
-      "rulings-2-hardware-1.test.ts › Māui: installed with ice protecting HQ, it receives X credits at once (ruling 1; filed, area 15, CR 1.2.1: Maui does not gain credits for ice protecting HQ)",
-      "rulings-2-hardware-1.test.ts › Māui: ice the Corp installs protecting HQ during a run on HQ adds no credit until the Runner's next turn begins (ruling 1; follow-up; filed, area 15, CR 1.2.1: Maui counts ice installed during a run immediately)"
+      "rulings-2-hardware-1.test.ts › Māui: installed with ice protecting HQ, it receives X credits at once (ruling 1; CR 1.2.1)",
+      "rulings-2-hardware-1.test.ts › Māui: ice the Corp installs protecting HQ during a run on HQ adds no credit until the Runner's next turn begins (ruling 1; follow-up; CR 1.2.1)"
     ],
     "maw#1": [
       "rulings-2-hardware-1.test.ts › Maw: an accessed card left in R&D sets Maw off, and the Corp trashes a card from HQ (ruling 1)",
@@ -2799,11 +2799,11 @@
       "rulings-2-ice-1.test.ts › Mirāju: the Corp may decline to draw and still shuffles 1 card from HQ into R&D (ruling 3)"
     ],
     "mirror#2": [
-      "rulings-2-hardware-1.test.ts › Mirror: with Pheromones' virus counters left alone, a successful R&D run puts 1 spent credit back on it, up to X (ruling 2)",
-      "rulings-2-hardware-1.test.ts › Mirror: after Cyberdex Virus Suite purges Pheromones during the R&D run, Pheromones already holds at least X credits, so Mirror puts no credit on it (ruling 2; filed, area 15, CR 1.10.5d: Mirror replaces a credit when the card already holds X or more)"
+      "rulings-2-hardware-1.test.ts › Mirror: after Cyberdex Virus Suite purges Pheromones during the R&D run, Pheromones already holds at least X credits, so Mirror puts no credit on it (ruling 2; CR 1.10.5d)",
+      "rulings-2-hardware-1.test.ts › Mirror: with Pheromones' virus counters left alone, a successful R&D run puts 1 spent credit back on it, up to X (ruling 2)"
     ],
     "mirror#3": [
-      "rulings-2-hardware-1.test.ts › Mirror: it targets no card, so a successful R&D run can put 1 spent recurring credit back on the identity Whizzard: Master Gamer (ruling 3; filed, area 15, CR 1.10.5b: blocked, the identity's recurring credits are never placed or refilled)"
+      "rulings-2-hardware-1.test.ts › Mirror: it targets no card, so a successful R&D run can put 1 spent recurring credit back on the identity Whizzard: Master Gamer (ruling 3; CR 1.10.5b)"
     ],
     "mirrormorph-endless-iteration#2": [
       "rulings-3c-identity-1.test.ts › MirrorMorph: Petty Cash's own ability is a different action from the basic play of an operation (ruling 2)",
@@ -3386,7 +3386,7 @@
       "rulings-2-program-2.test.ts › Parasite: on ice derezzed by Emergency Shutdown it still gets its virus counter, and the derezzed ice, which has no strength, is not trashed (ruling 4; filed, area 11, CR 3.4.4: ice derezzed with no strength is trashed)"
     ],
     "paricia#1": [
-      "rulings-program.test.ts › Paricia: installed it gets 2 credits, and before the Runner's turn begins it refills to 2, adding none when it has 2 or more (ruling 1; filed, area 15, CR 1.10.5a: the refill lowers 3 hosted credits to 2)"
+      "rulings-program.test.ts › Paricia: installed it gets 2 credits, and before the Runner's turn begins it refills to 2, adding none when it has 2 or more (ruling 1; CR 1.10.5a)"
     ],
     "paricia#2": [
       "rulings-program.test.ts › Paricia: its credits pay the basic trash cost of an accessed asset, but not Political Operative's X (ruling 2)"
@@ -4002,7 +4002,7 @@
       "rulings-3c-event-1.test.ts › Scrounge: a program trashed to make room for the install is in the heap in time to go under the stack (ruling 4; CR 8.5.16c)"
     ],
     "scrubber#1": [
-      "rulings-resource.test.ts › Scrubber: installed it gets 2 credits, and before the Runner's turn begins it refills to 2, adding none when it has 2 or more (ruling 1; filed, area 15, CR 1.10.5a: the refill lowers 3 hosted credits to 2)"
+      "rulings-resource.test.ts › Scrubber: installed it gets 2 credits, and before the Runner's turn begins it refills to 2, adding none when it has 2 or more (ruling 1; CR 1.10.5a)"
     ],
     "scrubber#2": [
       "rulings-resource.test.ts › Scrubber: its credits pay the basic trash cost of an accessed card, but not Political Operative's X (ruling 2)"
@@ -4599,10 +4599,10 @@
       "rulings-resource.test.ts › The Twinning: credits spent from Overclock place no power counter, since Overclock is not installed (ruling 2)"
     ],
     "the-twinning#3": [
-      "rulings-resource.test.ts › The Twinning: Ele \"Smoke\" Scovak's credit is on the identity, which is not installed, so no power counter (ruling 3; filed, area 15, CR 1.10.5a: the identity's recurring credit is never offered to pay)"
+      "rulings-resource.test.ts › The Twinning: Ele \"Smoke\" Scovak's credit is on the identity, which is not installed, so no power counter (ruling 3; CR 1.10.5a)"
     ],
     "the-twinning#4": [
-      "rulings-resource.test.ts › The Twinning: DJ Fenris hosting Ele \"Smoke\" Scovak is installed, so spending its credit places a power counter (ruling 4; filed, area 15, CR 1.10.5a: Fenris does not gain the hosted identity's recurring credit)"
+      "rulings-resource.test.ts › The Twinning: DJ Fenris hosting Ele \"Smoke\" Scovak is installed, so spending its credit places a power counter (ruling 4; CR 1.10.4d)"
     ],
     "the-twinning#5": [
       "rulings-resource.test.ts › The Twinning: with Virtuoso and R&D as the mark, it may add 2 accesses on the R&D breach and 2 more on Virtuoso's HQ breach (ruling 5)"
@@ -5407,7 +5407,6 @@
     "mercury-chrome-libertador#1",
     "meridian#1",
     "midori#6",
-    "mirror#2",
     "mirrormorph-endless-iteration#3",
     "mirrormorph-endless-iteration#4",
     "mumbad-city-grid#1",
@@ -5668,12 +5667,10 @@
     "manuel-lattes-de-moura#1",
     "mass-commercialization#1",
     "masvingo#1",
-    "maui#1",
     "mayfly#2",
     "medium#1",
     "megaprix-qualifier#3",
     "mind-game#2",
-    "mirror#3",
     "mlinzi#2",
     "mobius#1",
     "napd-cordon#1",
@@ -5690,7 +5687,6 @@
     "paladin-poemu#1",
     "palana-foods-sustainable-growth#2",
     "panchatantra#2",
-    "paricia#1",
     "pelangi#1",
     "pharos#1",
     "pinhole-threading#4",
@@ -5721,7 +5717,6 @@
     "sagittarius#2",
     "saisentan#1",
     "saraswati-mnemonics-endless-exploration#2",
-    "scrubber#1",
     "seamless-launch#1",
     "seamless-launch#2",
     "sisyphus-protocol#1",
@@ -5741,8 +5736,6 @@
     "the-class-act#2",
     "the-outfit-family-owned-and-operated#1",
     "the-shadow-net#1",
-    "the-twinning#3",
-    "the-twinning#4",
     "the-twinning#6",
     "tranquilizer#3",
     "transparency-initiative#1",

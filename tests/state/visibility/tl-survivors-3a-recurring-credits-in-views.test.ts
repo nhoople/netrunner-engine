@@ -251,4 +251,30 @@ describe("the number of credits on a card outside the servers and the rig is ope
       expect(engineIdView(s, viewer).opponent.creditsOnCards).toEqual([]);
     },
   );
+
+  it.each(VIEWERS)(
+    "Overclock: the %s view shows the credits left on the event during its run (CR 1.9.5a, 10.2.3a)",
+    (viewer) => {
+      let s = toRunnerAction(setUp({ grip: ["overclock"] }));
+      s = act(s, {
+        type: "play_event",
+        cardId: "overclock-1",
+        serverId: "archives",
+      });
+      expect(engineIdView(s, viewer).run?.eventCredits).toBe(5);
+    },
+  );
+
+  it.each(VIEWERS)(
+    "Mumba Temple: the %s view does not carry the engine's own count of spent credits (CR 10.2.3a)",
+    (viewer) => {
+      const id = "mumba-temple-1";
+      const s = rez(corpInstall(setUp({ hq: ["mumba-temple"] }), id, "new"), id);
+      s.cards[id]!.recurringCreditsSpent = 1;
+      expect(shownCredits(s, viewer, id)).toContain(2);
+      expect(JSON.stringify(engineIdView(s, viewer))).not.toContain(
+        "recurringCreditsSpent",
+      );
+    },
+  );
 });
