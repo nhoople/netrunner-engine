@@ -937,6 +937,7 @@ export function applyKeywordAndCreditKinds(
           // then ends (CR 6.2.7c).
           trashCard(state, sourceId, { by: "corp" });
         }
+        // Stryker disable next-line EqualityOperator: only the log line depends on the number lost
       } else if (loseCredits(state, "runner", 1, sourceId) > 0) {
         log(state, `UCF — Runner loses 1¢.`);
       }
