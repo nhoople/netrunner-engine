@@ -468,7 +468,8 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
                   ? card.onSuccessfulRdRunMayPayForBonusAccess
                   : undefined;
             if (!spec || spec.credits <= 0 || spec.bonusAccess <= 0) continue;
-            // Mu Safecracker: "pay 1[credit] from a stealth card".
+            // Mu Safecracker: "Spend credits only from stealth cards to use this
+            // hardware."
             const canPay = canSpendCredits(
               s,
               "runner",
