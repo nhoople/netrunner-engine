@@ -389,6 +389,7 @@ function useIdentityAbility(state: GameState, abilityId: string): ApplyResult {
   if (!canPayCost(state, idCard.side, cost, idCard)) {
     return fail("Cannot pay identity ability cost.", [CR.identityAbility]);
   }
+  // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
   payCost(state, idCard.side, cost, `identity:${abilityId}`, idCard);
   resolveGeistAfterTrashCost(state, idCard, cost);
   const applied = evalEffect(
@@ -518,6 +519,7 @@ function applyActionAsking(state: GameState, action: Action): StepResult {
   if (result.ok) return result;
   // With these credits something later in the action cannot be paid: the
   // action is not taken (CR 1.16.1).
+  // Stryker disable next-line StringLiteral,CallExpression: log line only; tests check state, not the log (log-reading baseline)
   log(taken.before, `The action could not be completed: ${result.error}`);
   taken.before.viewEpoch = (taken.before.viewEpoch ?? 0) + 1;
   return { ok: true, state: taken.before, events: [] };

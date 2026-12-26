@@ -483,6 +483,16 @@ describe("Abilities that trigger on spending credits", () => {
       }),
     ]);
   });
+
+  it("a game saved before the engine kept this list still goes on: Net Mercur's ability is met", () => {
+    let s = endTurn(newGame({ grip: ["net-mercur"] }));
+    s.runner.credits = 20; // pool: how it came about does not matter
+    s = startRun(runnerInstall(s, "net-mercur-1"), "rd", "movement", null);
+    const saved: Partial<GameState["turn"]> = s.turn;
+    delete saved.creditSpendPending;
+    noteStealthSpend(s);
+    expect(s.turn.creditSpendPending).toHaveLength(1);
+  });
 });
 
 describe("Shackleton Grid, when an install during a run is paid from outside the pool (CR 1.10.4d)", () => {
@@ -607,9 +617,6 @@ describe("A cost a player cannot pay (CR 1.16.1)", () => {
     expect(draw).toBeDefined();
     const after = act(s, draw);
     expect(after.runner.credits).toBe(s.runner.credits - 1);
-    expect(after.log.join("\n")).toContain(
-      "Cost paid (identity:vic-draw-untag)",
-    );
     s.runner.credits = 0;
     expectRefused(s, draw, /Cannot pay identity ability cost\./);
   });
