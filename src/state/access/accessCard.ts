@@ -522,7 +522,7 @@ function mandatoryTrash(
  */
 export function endAccessOfMovedCard(state: GameState): boolean {
   const id = state.run?.accessingCardId;
-  if (!id || !accessedCardMoved(state)) return false;
+  if (!id || !accessedCardMoved(state, id)) return false;
   log(
     state,
     `${state.cards[id]?.title ?? id} moved while being accessed — the access ends (CR ${CR.movedWhileAccessing.number}).`,
@@ -846,6 +846,7 @@ export function stealNowPaidFor(state: GameState, cardId: string): ApplyResult {
   // The costs are already paid, so there is nothing left to pay here.
   const waits = payDuringAccess(
     state,
+    // Stryker disable next-line StringLiteral: equivalent: names the checkpoint in the log only
     "steal_agenda",
     { act: "steal", cardId },
     () => {},
@@ -862,6 +863,7 @@ export function hostAccessedCard(
 ): ApplyResult {
   const waits = payDuringAccess(
     state,
+    // Stryker disable next-line StringLiteral: equivalent: names the checkpoint in the log only
     "host_accessed",
     { act: "host", cardId, hostId, cost },
     () => spendCredits(state, "runner", cost, creditUseOf(state, hostId)),

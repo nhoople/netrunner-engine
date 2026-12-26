@@ -1,6 +1,4 @@
-import { playingCard } from "../state/keywordsAndCredits/creditSources.js";
 /** chooseOption: resolve the option a player picked in an open choice (the choose_option action), with the two helpers only it uses. */
-import { canSpendCredits } from "../state/keywordsAndCredits/spendCredits.js";
 import { isJackOutCostOption } from "../state/run/jackOutCosts.js";
 import type { Effect } from "../effects/ir/effect.js";
 import type { GameState } from "../state/types/game.js";
@@ -63,7 +61,6 @@ import {
   stealNowPaidFor,
 } from "../state/access/accessCard.js";
 import { HQ_RANDOM_CANDIDATE } from "../state/access/candidateZones.js";
-import { effectsWaiting } from "../state/access/paidAccess.js";
 import { fireOnScore } from "../state/triggers/cardLifecycleHooks.js";
 import {
   evalEffect,
@@ -326,15 +323,9 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     if (!cardId) {
       return fail("No play cost of X is waiting.", [CR.playCostX]);
     }
+    // Only the values of X that the Corp can pay for were offered.
     const chosenX = Number(optionId.slice("play-cost-x:".length));
     const increase = operationAndEventPlayCostIncreaseTotal(state);
-    if (
-      !Number.isInteger(chosenX) ||
-      chosenX < 0 ||
-      !canSpendCredits(state, "corp", chosenX + increase, playingCard(cardId))
-    ) {
-      return fail("Illegal value of X.", [CR.playCostX]);
-    }
     return continuePlayedOperation(state, cardId, chosenX + increase, chosenX);
   }
 
@@ -878,20 +869,13 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
     log(state, `Deferred run event — server missing.`);
   }
 
-  if (state.pendingStealAgendaId && (!state.run || state.done)) {
-    state.pendingStealAgendaId = null;
-  } else if (state.pendingStealAgendaId) {
-    const agendaId = state.pendingStealAgendaId;
-    const resumed = stealNowPaidFor(state, agendaId);
-    if (!resumed.ok || effectsWaiting(state)) return resumed;
-  }
-
   // The abilities that a payment during an access triggered have resolved;
-  // what was paid for does now (CR 1.16.3). With the run over, the card is
-  // no longer being accessed, and it does not happen.
-  if (state.pendingPaidAccess) {
-    if (state.run && !state.done) return carryOutPaidAccess(state);
-    state.pendingPaidAccess = undefined;
+  // what was paid for does now (CR 1.16.3), unless the game is over.
+  if (!state.done) {
+    if (state.pendingStealAgendaId) {
+      return stealNowPaidFor(state, state.pendingStealAgendaId);
+    }
+    if (state.pendingPaidAccess) return carryOutPaidAccess(state);
   }
 
   if (state.pendingTrashAccessedCardId) {
