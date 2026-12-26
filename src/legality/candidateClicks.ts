@@ -2,7 +2,6 @@ import {
   canSpendAfter,
   canSpendCredits,
   creditsAvailable,
-  creditsInPool,
 } from "../state/keywordsAndCredits/spendCredits.js";
 import {
   corpHostRefusal,
@@ -118,12 +117,10 @@ export function playRestrictionOk(state: GameState, cardId: string): boolean {
     if (credits >= card.playRequiresCreditsLt) return false;
   }
   if (typeof card.playRequiresRunnerCreditsGte === "number") {
-    if (creditsInPool(state, "runner") < card.playRequiresRunnerCreditsGte)
-      return false;
+    if (state.runner.credits < card.playRequiresRunnerCreditsGte) return false;
   }
   if (typeof card.playRequiresRunnerCreditsLt === "number") {
-    if (creditsInPool(state, "runner") >= card.playRequiresRunnerCreditsLt)
-      return false;
+    if (state.runner.credits >= card.playRequiresRunnerCreditsLt) return false;
   }
   if (card.playRequiresTagged && !runnerIsTagged(state)) return false;
   if (
