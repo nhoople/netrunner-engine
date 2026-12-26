@@ -84,6 +84,8 @@ function purposeCovers(
       return runInProgress(state) && isAttackingCentral(state);
     case "run_hq":
       return runInProgress(state) && isAttackingHq(state);
+    case "basic_remove_tag":
+      return use.for === "remove_tag";
     default:
       // The other purposes (installs, plays, trashes, rezzes, traces) come
       // here with the payments that use them.

@@ -1,3 +1,4 @@
+import { canSpendCredits } from "../state/keywordsAndCredits/spendCredits.js";
 import {
   corpHostRefusal,
   corpInstallDestinationRefusal,
@@ -784,8 +785,9 @@ function addClickActions(
           step.allows?.includes("basic_remove_tag") &&
           !isForbidden(state, "basic_remove_tag") &&
           state.runner.tags > 0 &&
-          runnerCreditsFor(state, "basic_remove_tag") >=
-            basicRemoveTagCreditCost(state)
+          canSpendCredits(state, "runner", basicRemoveTagCreditCost(state), {
+            for: "remove_tag",
+          })
         ) {
           actions.push({ type: "basic_remove_tag" });
         }
