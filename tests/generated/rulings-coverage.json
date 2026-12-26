@@ -5,9 +5,9 @@
     "rulings": 1461,
     "cards": 893,
     "superseded": 200,
-    "fullyTested": 901,
-    "partlyTested": 316,
-    "filed": 199,
+    "fullyTested": 896,
+    "partlyTested": 320,
+    "filed": 200,
     "unreachable": 45,
     "uncited": 0
   },
@@ -23,8 +23,8 @@
     {
       "type": "resource",
       "rulings": 179,
-      "fullyTested": 101,
-      "partlyTested": 49,
+      "fullyTested": 100,
+      "partlyTested": 50,
       "filed": 26,
       "uncited": 0
     },

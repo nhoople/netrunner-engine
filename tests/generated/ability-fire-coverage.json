@@ -6,9 +6,9 @@
     "supportedCards": 2016,
     "cardsWithAbilities": 1606,
     "abilities": 2303,
-    "firedInPlayouts": 129,
-    "neverFired": 2174,
-    "neverFiredNoTest": 534,
+    "firedInPlayouts": 130,
+    "neverFired": 2173,
+    "neverFiredNoTest": 533,
     "neverRun": 46,
     "byArea": {
       "area 1": {
@@ -62,7 +62,7 @@
         "neverRun": 6
       },
       "area 12": {
-        "neverFired": 189,
+        "neverFired": 188,
         "noTest": 42,
         "neverRun": 8
       },
@@ -78,7 +78,7 @@
       },
       "area 15": {
         "neverFired": 436,
-        "noTest": 128,
+        "noTest": 129,
         "neverRun": 15
       },
       "fidelity": {
@@ -238,6 +238,7 @@
         "virtual-service-agent#0",
         "virtual-service-agent#1",
         "wake-implant-v2a-jrj#1",
+        "wake-implant-v2a-jrj#2",
         "window-of-opportunity#0"
       ]
     },
@@ -338,7 +339,7 @@
     "tests/playout/timing-walk-standard-eternal.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Standard and Eternal seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 23,
     "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 34,
     "tests/printed/printed-board.test.ts > printed one-instruction subroutines > changes the board by the number printed on the subroutine": 60,
-    "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 15 (keywords and credits): positions whose test failed on the engine (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 62,
+    "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 15 (keywords and credits): positions whose test failed on the engine (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 63,
     "tests/state/visibility/two-worlds.test.ts > (outside a test)": 730,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > follows the last option when a choice has two ways to continue": 320,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > refuses an encounter ability with no encounter, and passes that check once one is open": 28,
@@ -382,11 +383,11 @@
     "aggressive-secretary#1": 11,
     "aggressive-trendsetting#0": 3,
     "aghora#2": 13,
-    "aginfusion-new-miracles-for-a-new-world#0": 12,
+    "aginfusion-new-miracles-for-a-new-world#0": 13,
     "aimor#0": 5,
     "airbladex-jsrf-ed#3": 6,
     "airbladex-jsrf-ed#4": 2,
-    "aircheck#1": 5,
+    "aircheck#1": 10,
     "akhet#3": 1,
     "akhet#4": 3,
     "akiko-nisei-head-case#1": 1,
@@ -648,6 +649,7 @@
     "clone-retirement#1": 4,
     "clone-suffrage-movement#0": 8,
     "clones-are-not-people#2": 1,
+    "closed-accounts#1": 1,
     "cloud-eater#1": 3,
     "cloud-eater#2": 2,
     "cloud-eater#3": 3,
@@ -657,9 +659,9 @@
     "code-replicator#0": 8,
     "code-siphon#1": 11,
     "cohort-guidance-program#0": 3,
-    "cold-read#1": 6,
-    "cold-site-server#0": 2,
-    "cold-site-server#2": 1,
+    "cold-read#1": 7,
+    "cold-site-server#0": 5,
+    "cold-site-server#2": 5,
     "colossus#2": 2,
     "colossus#3": 2,
     "commercial-bankers-group#0": 1,
@@ -689,7 +691,7 @@
     "corporate-town#1": 9,
     "corporate-troubleshooter#0": 2,
     "corporate-war#0": 4,
-    "corroder#1": 97,
+    "corroder#1": 107,
     "corsair#1": 1,
     "cortex-lock#0": 1,
     "cortez-chip#0": 7,
@@ -1720,7 +1722,7 @@
     "saker#1": 3,
     "salems-hospitality#1": 9,
     "salvaged-vanadis-armory#1": 2,
-    "same-old-thing#0": 2,
+    "same-old-thing#0": 3,
     "sand-storm#0": 8,
     "sandstone#0": 3,
     "saraswati-mnemonics-endless-exploration#0": 5,
@@ -1750,7 +1752,7 @@
     "seidr-laboratories-destiny-defined#0": 4,
     "self-destruct#1": 10,
     "self-growth-program#1": 1,
-    "self-modifying-code#0": 33,
+    "self-modifying-code#0": 36,
     "sell-out#1": 3,
     "semak-samun#1": 6,
     "sensei#0": 3,
@@ -1816,8 +1818,8 @@
     "spec-work#1": 2,
     "special-order#0": 12,
     "special-report#0": 2,
-    "spin-doctor#1": 29,
-    "spin-doctor#2": 33,
+    "spin-doctor#1": 30,
+    "spin-doctor#2": 34,
     "spoilers#0": 2,
     "sports-hopper#1": 9,
     "spot-the-prey#0": 4,
@@ -1986,8 +1988,8 @@
     "tributary#2": 9,
     "tributary#3": 9,
     "trick-of-light#0": 15,
-    "trick-shot#1": 5,
-    "trick-shot#2": 6,
+    "trick-shot#1": 6,
+    "trick-shot#2": 7,
     "trickster-taka#1": 7,
     "trickster-taka#2": 7,
     "trickster-taka#4": 5,
@@ -2066,7 +2068,7 @@
     "vulture-fund#0": 4,
     "waiver#0": 2,
     "wake-implant-v2a-jrj#1": 5,
-    "wake-implant-v2a-jrj#2": 5,
+    "wake-implant-v2a-jrj#2": 6,
     "wake-up-call#3": 1,
     "wall-of-static#0": 20,
     "wall-to-wall#1": 2,
@@ -3764,7 +3766,7 @@
     "self-adapting-code-wall#1": 3,
     "self-destruct#1": 6,
     "self-growth-program#1": 3,
-    "self-modifying-code#0": 6,
+    "self-modifying-code#0": 5,
     "sell-out#1": 2,
     "semak-samun#1": 3,
     "sensei#0": 4,
@@ -4142,7 +4144,7 @@
     "vulture-fund#0": 2,
     "waiver#0": 4,
     "wake-implant-v2a-jrj#1": 1,
-    "wake-implant-v2a-jrj#2": 1,
+    "wake-implant-v2a-jrj#2": 2,
     "wake-up-call#3": 3,
     "wall-of-static#0": 3,
     "wall-of-thorns#0": 4,
@@ -4571,7 +4573,7 @@
         "class": "paid",
         "name": "aginfusion-redirect",
         "area": "area 1",
-        "tests": 12,
+        "tests": 13,
         "sweeps": 5
       }
     ],
@@ -4635,7 +4637,7 @@
         "class": "conditional",
         "name": "When that run ends, if it was successful, you may run a remote server.",
         "area": "area 14",
-        "tests": 5,
+        "tests": 10,
         "sweeps": 2
       }
     ],
@@ -7535,7 +7537,7 @@
         "ability": "closed-accounts#1",
         "class": "play",
         "area": "area 15",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 2
       }
     ],
@@ -7656,14 +7658,14 @@
         "class": "paid",
         "name": "cold-site-power",
         "area": "area 12",
-        "tests": 2,
+        "tests": 5,
         "sweeps": 5
       },
       {
         "ability": "cold-site-server#2",
         "class": "conditional",
         "area": "area 12",
-        "tests": 1,
+        "tests": 5,
         "sweeps": 2
       }
     ],
@@ -7943,7 +7945,7 @@
         "class": "paid",
         "name": "corroder-pump",
         "area": "area 11",
-        "tests": 97,
+        "tests": 107,
         "sweeps": 5
       }
     ],
@@ -19474,7 +19476,7 @@
         "class": "paid",
         "name": "sot-play",
         "area": "area 11",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 6
       }
     ],
@@ -19836,8 +19838,8 @@
         "class": "paid",
         "name": "smc-search",
         "area": "area 13",
-        "tests": 33,
-        "sweeps": 6
+        "tests": 36,
+        "sweeps": 5
       }
     ],
     "sell-out": [
@@ -22490,7 +22492,7 @@
         "ability": "trick-shot#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 1
       },
       {
@@ -22498,7 +22500,7 @@
         "class": "conditional",
         "name": "When that run ends, you may run a remote server.",
         "area": "area 14",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 0
       }
     ],
@@ -23494,15 +23496,6 @@
         "area": "area 11",
         "tests": 2,
         "sweeps": 4
-      }
-    ],
-    "wake-implant-v2a-jrj": [
-      {
-        "ability": "wake-implant-v2a-jrj#2",
-        "class": "conditional",
-        "area": "area 12",
-        "tests": 5,
-        "sweeps": 1
       }
     ],
     "wake-up-call": [
