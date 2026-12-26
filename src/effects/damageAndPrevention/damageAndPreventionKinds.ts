@@ -3,7 +3,7 @@
  * registry (`applyCoreKinds`) dispatches here.
  */
 import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
-import { payForAbility } from "../keywordsAndCredits/paidOptions.js";
+import { payOffered } from "../keywordsAndCredits/paidOptions.js";
 import {
   creditsAvailable,
   loseCredits,
@@ -264,8 +264,7 @@ export function applyDamageAndPreventionKinds(
     case "brain_rewiring_resolve": {
       const n = action.amount ?? 0;
       if (n <= 0) return { ok: true };
-      const paid = payForAbility(ctx, "corp", n);
-      if (!paid.ok) return paid;
+      payOffered(ctx, "corp", n);
       const grip = [...state.runner.hand];
       const take = Math.min(n, grip.length);
       // Random bottom

@@ -246,8 +246,8 @@ describe("an ambush whose damage comes to 0 does none (CR 9.12.2b)", () => {
 
   // No rule makes a cost unpayable because what it buys comes to 0: a player
   // who can pay the full cost may pay it (CR 1.16.1, 1.16.11a).
-  it.skip.each(COUNTED)(
-    "$title: a Corp with the price ($price) may still pay it, for no damage (filed, area 11, CR 1.16.1, 1.16.11a, 9.12.2b)",
+  it.each(COUNTED)(
+    "$title: a Corp with the price ($price) may still pay it, for no damage (CR 1.16.1, 1.16.11a, 9.12.2b)",
     (card) => {
       const s = accessed(card, card.price, 0);
       const was = runnerSees(s);

@@ -2,7 +2,7 @@
  * Primitive kinds whose procedure is resolve.
  * The effect switch in eval.ts dispatches here.
  */
-import { payForAbility } from "../keywordsAndCredits/paidOptions.js";
+import { payOffered } from "../keywordsAndCredits/paidOptions.js";
 import { loseCredits } from "../../state/keywordsAndCredits/spendCredits.js";
 import type { GameState } from "../../state/types/game.js";
 import { revealCards } from "../../state/visibility/reveal.js";
@@ -479,8 +479,7 @@ export function applyResolveKinds(
     case "resolve_vamp": {
       if (state.run) state.run.skipBreach = true;
       const spend = action.spendAmount;
-      const paid = payForAbility(ctx, "runner", spend);
-      if (!paid.ok) return paid;
+      payOffered(ctx, "runner", spend);
       const lose = loseCredits(state, "corp", spend, sourceId);
       log(state, `Vamp — Runner spends ${spend}¢; Corp loses ${lose}¢.`);
       if (spend > 0) {

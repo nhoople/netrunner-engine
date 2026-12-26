@@ -4,7 +4,7 @@
  */
 import {
   canPayForAbility,
-  payForAbility,
+  payOffered,
 } from "../keywordsAndCredits/paidOptions.js";
 import { canRez, rezOptionLabel } from "../../state/rez/rez.js";
 import { offerGpiJackOut } from "../../state/cardFlags/cardDeclarations.js";
@@ -759,8 +759,7 @@ export function applyRunKinds(
         log(state, `Counter Surveillance — cannot pay ${tags}¢; no access.`);
         return { ok: true };
       }
-      const paid = payForAbility(ctx, "runner", tags);
-      if (!paid.ok) return paid;
+      payOffered(ctx, "runner", tags);
       log(state, `Counter Surveillance — pay ${tags}¢ (tags).`);
       const options: { id: string; label: string; effect: Effect }[] = [];
       for (let n = 0; n <= tags; n++) {

@@ -85,7 +85,7 @@ export type PayPrimitive =
   | { kind: "pay_place_advancement" }
   | {
       kind: "pay_credits_or_trash_installed";
-      side?: "corp" | "runner";
+      side?: "runner";
       amount?: number;
     }
   | { kind: "pay_up_to_place_advancements"; max?: number }

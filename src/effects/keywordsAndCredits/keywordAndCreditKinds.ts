@@ -3,7 +3,7 @@
  * bad publicity, marks, charge and the other keywords. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
-import { payForAbility, canPayForAbility } from "./paidOptions.js";
+import { payForAbility, payOffered, canPayForAbility } from "./paidOptions.js";
 import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
 import {
   spendCredits,
@@ -541,8 +541,7 @@ export function applyKeywordAndCreditKinds(
       const source = state.cards[sourceId];
       const amount = Math.max(0, action.amount ?? 0);
       if (!source) return { ok: true };
-      const paid = payForAbility(ctx, "runner", amount);
-      if (!paid.ok) return paid;
+      payOffered(ctx, "runner", amount);
       source.powerCounters = amount;
       log(
         state,
@@ -787,34 +786,6 @@ export function applyKeywordAndCreditKinds(
       }
       return { ok: true };
     }
-    case "give_bad_publicity_unless_corp_pays": {
-      const amount = action.amount ?? 1;
-      const credits = action.credits ?? 5;
-      const options: { id: string; label: string; effect: Effect }[] = [];
-      if (canPayForAbility(ctx, "corp", credits)) {
-        options.push({
-          id: "pay",
-          label: `Pay ${credits}¢ to prevent`,
-          effect: fx.do({
-            kind: "corp_pay_credits_to_prevent",
-            amount: credits,
-          }),
-        });
-      }
-      options.push({
-        id: "take-bp",
-        label: `Take ${amount} bad publicity`,
-        effect: fx.do({ kind: "give_bad_publicity", amount }),
-      });
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `${source?.title ?? "Mining Accident"} — Corp may pay ${credits}¢ or take ${amount} bad publicity.`,
-      });
-      return { ok: true };
-    }
-
     case "corp_pay_credits_to_prevent": {
       return payForAbility(ctx, "corp", action.amount ?? 0);
     }
@@ -1129,10 +1100,8 @@ export function applyKeywordAndCreditKinds(
       return { ok: true };
     }
     case "move_credits_to_sealed_vault": {
-      const card = state.cards[sourceId];
-      if (!card) return { ok: true };
-      const n = moveCreditsFromPool(state, "corp", action.amount ?? 0, card);
-      if (n <= 0) return { ok: true };
+      const card = state.cards[sourceId]!;
+      const n = moveCreditsFromPool(state, "corp", action.amount, card);
       log(state, `Sealed Vault — store ${n}¢ → ${card.hostedCredits}.`);
       return { ok: true };
     }
@@ -1223,8 +1192,7 @@ export function applyKeywordAndCreditKinds(
 
     case "spend_x_remove_tags_resolve": {
       const x = action.amount ?? 0;
-      const paid = payForAbility(ctx, "runner", x);
-      if (!paid.ok) return paid;
+      payOffered(ctx, "runner", x);
       const removed = Math.min(x, state.runner.tags);
       state.runner.tags -= removed;
       log(
@@ -1483,17 +1451,13 @@ export function applyKeywordAndCreditKinds(
 
     case "pay_credits_or_trash_installed": {
       const amount = action.amount ?? 1;
-      const side = action.side ?? "runner";
-      const installed = side === "runner" ? state.runner.installed.length : 0;
+      const installed = state.runner.installed.length;
       const options: { id: string; label: string; effect: Effect }[] = [];
-      if (canPayForAbility(ctx, side, amount)) {
+      if (canPayForAbility(ctx, "runner", amount)) {
         options.push({
           id: "pay",
           label: `Pay ${amount}¢`,
-          effect: fx.do({
-            kind: side === "runner" ? "runner_pay_credits" : "corp_pay_credits",
-            amount,
-          }),
+          effect: fx.do({ kind: "runner_pay_credits", amount }),
         });
       }
       if (installed > 0) {

@@ -175,8 +175,8 @@ describe.each([
       const start = running("neural-katana", [card], { fund: cost - 1 });
       const s = toInterrupt(start, "neural-katana");
       expect(s.cards["neural-katana-1"]!.rezzed).toBe(true);
-      expect(legalActions(s)).not.toContainEqual(prevent);
-      expect(resolve(s).runner.hand).toHaveLength(start.runner.hand.length - 3);
+      expect(letHappen(s), "no interrupt window opens").toBeUndefined();
+      expect(s.runner.hand).toHaveLength(start.runner.hand.length - 3);
     });
   },
 );
@@ -192,6 +192,19 @@ describe("the pool and the bad publicity fund together pay for an interrupt (CR 
     const used = takeListed(s, prevent).state;
     expect(used.pendingChoice, "one way to pay asks nothing").toBeNull();
     expect(credits(used)).toEqual({ pool: 0, fund: 0, toolkit: 0 });
+    expect(resolve(used).runner.hand).toHaveLength(s.runner.hand.length - 2);
+  });
+
+  it("with nothing else to spend, Mantle's credit for using programs pays for Net Shield (CR 1.10.4b)", () => {
+    const s = toInterrupt(
+      running("neural-katana", ["mantle", "net-shield"], {}),
+      "neural-katana",
+    );
+    expect(s.cards["mantle-1"]!.recurringCredits).toBe(1);
+    const prevent = use("net-shield-1", "net-shield-prevent");
+    expect(legalActions(s), "the interrupt is offered").toContainEqual(prevent);
+    const used = takeListed(s, prevent).state;
+    expect(used.cards["mantle-1"]!.recurringCredits).toBe(0);
     expect(resolve(used).runner.hand).toHaveLength(s.runner.hand.length - 2);
   });
 
@@ -270,10 +283,9 @@ describe.each([
 
     it("control: with an empty pool, it is not offered and the damage is suffered (CR 1.16.1)", () => {
       const { s, grip } = scoring(0);
-      expect(legalActions(s)).not.toContainEqual(prevent);
-      const after = resolve(s);
-      expect(after.runner.hand).toHaveLength(grip - 1);
-      expect(credits(after)).toEqual({ pool: 0, fund: 0, toolkit: 4 });
+      expect(letHappen(s), "no interrupt window opens").toBeUndefined();
+      expect(s.runner.hand).toHaveLength(grip - 1);
+      expect(credits(s)).toEqual({ pool: 0, fund: 0, toolkit: 4 });
     });
 
     it("control: with the cost in the pool, it is offered and the pool pays (CR 1.10.3c)", () => {
@@ -328,8 +340,8 @@ describe.each([
       "control: with an empty pool and %i in the fund, it is not offered and the tag is taken (CR 1.16.1)",
       (fund) => {
         const s = tagging({ fund });
-        expect(legalActions(s)).not.toContainEqual(prevent);
-        expect(resolve(s).runner.tags).toBe(1);
+        expect(letHappen(s), "no interrupt window opens").toBeUndefined();
+        expect(s.runner.tags).toBe(1);
       },
     );
   },

@@ -5,7 +5,7 @@
 import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
 import {
   canPayForAbility,
-  payForAbility,
+  payOffered,
 } from "../keywordsAndCredits/paidOptions.js";
 import { creditsAvailable } from "../../state/keywordsAndCredits/spendCredits.js";
 import { listCardInRun } from "../../state/visibility/runCardNames.js";
@@ -320,8 +320,7 @@ export function applyBreakKinds(
         ) {
           const need = action.payCreditsPerBrokenSub;
           if (!canPayForAbility(ctx, "runner", need)) break;
-          const paid = payForAbility(ctx, "runner", need);
-          if (!paid.ok) return paid;
+          payOffered(ctx, "runner", need);
           log(
             state,
             `${source.title} pays ${need}¢ to break a subroutine → ${state.runner.credits}¢.`,
@@ -476,8 +475,7 @@ export function applyBreakKinds(
         log(state, `Matryoshka break resolve — invalid hosted copy.`);
         return { ok: true };
       }
-      const paid = payForAbility(ctx, "runner", action.amount);
-      if (!paid.ok) return paid;
+      payOffered(ctx, "runner", action.amount);
       hosted.faceup = false;
       log(
         state,
@@ -938,8 +936,7 @@ export function applyBreakKinds(
 
     case "spend_x_pump_and_break_resolve": {
       const x = action.amount ?? 1;
-      const paid = payForAbility(ctx, "runner", x);
-      if (!paid.ok) return paid;
+      payOffered(ctx, "runner", x);
       if (!state.run) return { ok: true };
       addBreakerStrengthBoostThisEncounter(state, {
         createdBy: sourceId,

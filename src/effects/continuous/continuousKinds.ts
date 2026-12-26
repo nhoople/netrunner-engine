@@ -4,7 +4,7 @@
  * and memory. The kind registry (`applyCoreKinds`) dispatches here.
  */
 import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
-import { payForAbility } from "../keywordsAndCredits/paidOptions.js";
+import { payOffered } from "../keywordsAndCredits/paidOptions.js";
 import {
   creditsAvailable,
   canSpendCredits,
@@ -225,8 +225,7 @@ export function applyContinuousKinds(
       const x = action.amount;
       const ice = state.cards[iceId];
       if (!ice?.rezzed) return { ok: true };
-      const paid = payForAbility(ctx, "corp", x);
-      if (!paid.ok) return paid;
+      payOffered(ctx, "corp", x);
       addIceStrengthBoostThisTurn(state, {
         createdBy: sourceId,
         iceId,

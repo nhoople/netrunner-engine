@@ -276,6 +276,34 @@ describe("an ability a player may pay for (CR 9.6.9)", () => {
     });
   });
 
+  it("Clyde Van Rite: the credit the Runner pays leaves their pool, and the stack stays as it is", () => {
+    let s = newGame({ hq: ["clyde-van-rite"] });
+    s = rez(corpInstall(s, "clyde-van-rite-1", "new"), "clyde-van-rite-1");
+    s = toTurnBeginChoice(toRunnerAction(endTurn(s)), "corp");
+    const stack = [...s.runner.deck];
+    s.runner.credits = 3;
+    s = takeOffer(s, "Pay 1¢");
+    expect(s.runner.credits).toBe(2);
+    expect(s.runner.deck).toEqual(stack);
+  });
+
+  it("Algernon: with 1 credit the Runner is asked nothing", () => {
+    let s = runnerInstall(runnerTurn(["algernon"], 5), "algernon-1");
+    s = endTurn(s);
+    s.runner.credits = 1;
+    s = toRunnerAction(endTurn(toCorpAction(s)));
+    expect(s.runner).toMatchObject({ credits: 1, clicks: 4 });
+  });
+
+  it("Darwin: with no credits the Runner can only decline", () => {
+    const s = endTurn(runnerInstall(runnerTurn(["darwin"], 5), "darwin-1"));
+    s.runner.credits = 0;
+    expect(read(toTurnBeginChoice(s, "runner"))).toEqual({
+      who: "runner",
+      labels: ["Decline"],
+    });
+  });
+
   it("Algernon: the Runner may pay 2 credits to gain a click", () => {
     const s = runnerInstall(runnerTurn(["algernon"], 5), "algernon-1");
     expect(read(toTurnBeginChoice(s, "runner"))).toEqual({
@@ -312,6 +340,22 @@ describe("an ability a player may pay for (CR 9.6.9)", () => {
     });
   });
 
+  it.each([
+    [2, 1, ["Decline"]],
+    [3, 0, ["Pay 3¢: shuffle 0 installed Runner card(s)", "Decline"]],
+  ])(
+    "Neurostasis: a Corp with %i credits and %i advancements on it is offered %j (CR 1.16.1)",
+    (credits, advancements, labels) => {
+      let s = newGame({ hq: ["neurostasis"], grip: ["corroder"] });
+      s = corpInstall(s, "neurostasis-1", "new");
+      if (advancements > 0) s = advance(s, "neurostasis-1");
+      s = runnerInstall(toRunnerAction(endTurn(s)), "corroder-1");
+      s.corp.credits = credits;
+      s = walk(act(s, { type: "basic_run", serverId: "remote-1" }), asked);
+      expect(read(s)).toEqual({ who: "corp", labels });
+    },
+  );
+
   it("Nihongai Grid: the Corp may look at the top of R&D after a successful run by a poor Runner", () => {
     let s = newGame({ hq: ["nihongai-grid"] });
     s = rez(
@@ -326,16 +370,34 @@ describe("an ability a player may pay for (CR 9.6.9)", () => {
     });
   });
 
-  it("Guru Davinder: the Runner chooses between paying 4 credits and trashing it", () => {
-    let s = newGame({ hq: ["neural-emp"], grip: ["guru-davinder"] });
-    s = runnerInstall(toRunnerAction(endTurn(s)), "guru-davinder-1");
-    s = toCorpAction(endTurn(runHq(s)));
-    s.runner.credits = 9;
-    s = act(s, { type: "play_operation", cardId: "neural-emp-1" });
-    s = use(s, "guru-davinder-1", "guru-prevent-all");
-    expect(read(s)).toEqual({
-      who: "runner",
-      labels: ["Pay 4¢ to keep Guru Davinder", "Trash Guru Davinder"],
+  describe("Guru Davinder prevents Neural EMP's damage and must then be paid for or trashed", () => {
+    const GURU = "guru-davinder-1";
+    /** Guru Davinder used against Neural EMP, with `credits` in the Runner's pool. */
+    function used(credits: number): GameState {
+      let s = newGame({ hq: ["neural-emp"], grip: ["guru-davinder"] });
+      s = runnerInstall(toRunnerAction(endTurn(s)), GURU);
+      s = toCorpAction(endTurn(runHq(s)));
+      s.runner.credits = credits;
+      s = act(s, { type: "play_operation", cardId: "neural-emp-1" });
+      return use(s, GURU, "guru-prevent-all");
+    }
+
+    it("with exactly 4 credits the Runner chooses, and paying keeps it", () => {
+      const s = used(4);
+      expect(read(s)).toEqual({
+        who: "runner",
+        labels: ["Pay 4¢ to keep Guru Davinder", "Trash Guru Davinder"],
+      });
+      const kept = takeOffer(s, "Pay 4¢ to keep Guru Davinder");
+      expect(kept.runner.credits).toBe(0);
+      expect(kept.cards[GURU]!.zone).toBe("runner:installed");
+    });
+
+    it("with 3 credits it is trashed and nothing is paid (CR 1.16.1)", () => {
+      const s = used(3);
+      expect(s.pendingChoice).toBeNull();
+      expect(s.cards[GURU]!.zone).toBe("runner:heap");
+      expect(s.runner.credits).toBe(3);
     });
   });
 });
