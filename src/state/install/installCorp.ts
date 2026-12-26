@@ -912,6 +912,7 @@ function planInstall(
         CR.serverRoot,
       ]);
     }
+    // Stryker disable ConditionalExpression,BlockStatement,StringLiteral,ArrayDeclaration: equivalent: only ice has an install cost and only ice protecting this server is trashed for it, which never pays for an install or lowers its price, so the check before the trash already refused
     if (
       !canSpendCredits(
         s,
@@ -922,6 +923,7 @@ function planInstall(
     ) {
       return fail("Insufficient credits for install cost.", [CR.installCost]);
     }
+    // Stryker restore ConditionalExpression,BlockStatement,StringLiteral,ArrayDeclaration
     return cannotPayRezAfter(
       s,
       card,

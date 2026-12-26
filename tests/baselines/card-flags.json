@@ -14094,7 +14094,7 @@
           "kinds": []
         },
         {
-          "site": "src/legality/candidateClicks.ts#addClickActions.push",
+          "site": "src/legality/candidateClicks.ts#addClickActions.pushPlay",
           "kinds": []
         }
       ],
@@ -21995,10 +21995,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/spendCredits.ts#losableSources",
-          "kinds": []
-        },
-        {
           "site": "src/state/keywordsAndCredits/spendCredits.ts#nameOpenToAll",
           "kinds": []
         },
@@ -24183,10 +24179,6 @@
         },
         {
           "site": "src/state/turnAndActions/turn.ts#programMemoryCosts",
-          "kinds": []
-        },
-        {
-          "site": "src/state/visibility/expose.ts#beginExpose",
           "kinds": []
         },
         {
