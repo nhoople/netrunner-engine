@@ -137,10 +137,8 @@ function wordsFor(state: GameState, use: CreditUse): string {
 }
 
 function nameOpenToAll(state: GameState, cardId: string): string {
-  const card = state.cards[cardId]!;
-  return card.side === "corp"
-    ? openCardName(state, cardId, "spectator")
-    : card.title;
+  // Stryker disable next-line StringLiteral: equivalent: whoever is neither player sees what a spectator sees
+  return openCardName(state, cardId, "spectator");
 }
 
 /**

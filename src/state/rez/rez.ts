@@ -554,6 +554,7 @@ function affordableRezPayments(
   const ways: RezPayment[] = canPay("credits") ? ["credits"] : [];
   if (rezForfeitPays(state, cardId) === null) return ways;
   for (const forfeit of forfeitableAgendas(state)) {
+    // Stryker disable next-line ObjectLiteral: equivalent: every agenda pays the same part of the cost
     if (canPay({ forfeit })) ways.push({ forfeit });
   }
   return ways;
@@ -1043,6 +1044,7 @@ function openAdditionalCostChoice(
     return `Pay the additional cost to rez: ${parts.join(", ")}`;
   };
   const choiceOptions: ChoiceOption[] = picks.map((p, i) => ({
+    // Stryker disable next-line StringLiteral: equivalent: no card's additional cost has both a forfeit and a derez
     id: `rez-additional:${[p.forfeit, p.derez].filter(Boolean).join(":") || i}`,
     label: label(p),
     effect: resolveRez(cardId, options, p, options.payment),

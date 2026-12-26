@@ -16,6 +16,7 @@ import {
   legalActions,
 } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
+import { loseCredits } from "../../../src/state/keywordsAndCredits/spendCredits.js";
 import {
   act,
   corpInstall,
@@ -195,6 +196,13 @@ describe("Spark Agency: the first advertisement rezzed each turn makes the Runne
     const left = (x: GameState) => [x.runner.credits, x.run!.eventCredits];
     expect(left(payWith(s, 0))).toEqual([2, 9]);
     expect(left(payWith(s, 1))).toEqual([3, 8]);
+  });
+
+  it("the Corp never loses Stimhack's credits, which are the Runner's (CR 1.10.3b)", () => {
+    const s = spark("stimhack");
+    s.corp.credits = 1;
+    loseCredits(s, "corp", 2);
+    expect([s.corp.credits, s.run!.eventCredits]).toEqual([0, 9]);
   });
 
   it("while Aircheck is active the Runner loses none (Aircheck's text, CR 1.2.1)", () => {

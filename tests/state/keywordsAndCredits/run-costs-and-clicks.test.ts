@@ -289,21 +289,29 @@ describe("Hired Help: a run on its server is offered only with an agenda to tras
 });
 
 describe("Patchwork's 2 credits off and a run's additional cost are counted together (CR 1.16.10b)", () => {
-  /** Dirty Laundry (play cost 2) on HQ against Earth Station's 1 credit, with Patchwork. */
-  function dirtyLaundry(pool: number, spare: boolean): GameState {
+  /** `event` in the grip against Earth Station's 1 credit to run HQ, with `helper` installed. */
+  function eventOnHq(
+    event: string,
+    helper: string,
+    pool: number,
+    spare: boolean,
+  ): GameState {
     let s = newGame({
       corpIdentity: "earth-station-sea-headquarters",
       hq: ["ice-wall"],
-      grip: ["dirty-laundry", "sure-gamble"],
+      grip: [event, "sure-gamble"],
     });
     s = toRunnerAction(endTurn(corpInstall(s, "ice-wall-1", { ice: "hq" })));
-    active(s, "patchwork", "patchwork", "runner:installed");
+    active(s, helper, helper, "runner:installed");
     if (!spare) {
-      setZone(s, "runner:grip", ["dirty-laundry-1"]);
+      setZone(s, "runner:grip", [`${event}-1`]);
     }
     s.runner.credits = pool;
     return s;
   }
+  /** Dirty Laundry (play cost 2) with Patchwork. */
+  const dirtyLaundry = (pool: number, spare: boolean) =>
+    eventOnHq("dirty-laundry", "patchwork", pool, spare);
   const play = {
     type: "play_event",
     cardId: "dirty-laundry-1",
@@ -318,6 +326,25 @@ describe("Patchwork's 2 credits off and a run's additional cost are counted toge
   it("with no other card to trash there is no discount", () => {
     expect(lists(dirtyLaundry(2, false), play)).toBe(false);
     expect(lists(dirtyLaundry(3, false), play)).toBe(true);
+  });
+
+  const overclock = { ...play, cardId: "overclock-1" } as const;
+
+  it("the same for Overclock (play cost 1), which does something before its run", () => {
+    const on = (pool: number) =>
+      eventOnHq("overclock", "patchwork", pool, true);
+    expect(lists(on(1), overclock)).toBe(true);
+    expect(lists(on(0), overclock)).toBe(false);
+  });
+
+  it("Prepaid VoicePAD's credit pays Overclock's play cost and not the cost to run (CR 1.10.4b)", () => {
+    const on = (pool: number) => {
+      const s = eventOnHq("overclock", "prepaid-voicepad", pool, true);
+      s.cards["prepaid-voicepad"]!.recurringCredits = 1;
+      return s;
+    };
+    expect(lists(on(1), overclock)).toBe(true);
+    expect(lists(on(0), overclock)).toBe(false);
   });
 });
 

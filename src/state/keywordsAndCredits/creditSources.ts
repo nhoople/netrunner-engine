@@ -383,7 +383,7 @@ export function creditUseOf(
   payer: Side,
   sourceId: string,
 ): CreditUse {
-  return state.cards[sourceId]?.side === payer
+  return state.cards[sourceId]!.side === payer
     ? { for: "use", cardId: sourceId }
     : ANY_OTHER_USE;
 }

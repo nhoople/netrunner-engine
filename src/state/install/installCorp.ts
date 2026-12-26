@@ -183,7 +183,7 @@ export interface CorpInstallOptions {
    * A card the Corp then cannot pay to rez is installed and revealed
    * (CR 8.5.13d, 8.7.2b.ex3), unless `rezIfAble`.
    */
-  rezAfter?: boolean | "ignore_credits" | "ignore_all" | "pay";
+  rezAfter?: "ignore" | "ignore_credits" | "ignore_all" | "pay";
   /**
    * "Install and rez ... if able" (Ad Blitz): the install is refused when
    * the Corp could not then pay to rez the card (CR 8.5.13d.ex2).
@@ -1235,7 +1235,7 @@ function installSteps(
       state,
       options.sourceCardId ?? cardId,
       cardId,
-      options.rezAfter === true ? "ignore" : options.rezAfter,
+      options.rezAfter,
       {
         less: options.rezLess ?? 0,
         ifAble: Boolean(options.rezIfAble || options.rezNoDecline),
