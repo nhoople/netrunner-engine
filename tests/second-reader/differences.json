@@ -2375,36 +2375,6 @@
   },
   {
     "batch": "area-15",
-    "case": "10.6.2-smc-fund",
-    "observations": [
-      {
-        "key": "install::legal(install)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "install::runner.credits",
-        "expected": 0,
-        "engine": 2
-      },
-      {
-        "key": "install::runner.badPublicityFund",
-        "expected": 0,
-        "engine": 2
-      },
-      {
-        "key": "install::zone(Gordian Blade)",
-        "expected": "rig",
-        "engine": "stack"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.6.2",
-    "area": "area 15",
-    "note": "The bad publicity fund can help pay an install made during a run by Self-modifying Code. The engine does not offer Gordian Blade"
-  },
-  {
-    "batch": "area-15",
     "case": "1.10.4b-cloak-mu-safecracker",
     "observations": [
       {

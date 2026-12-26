@@ -30,6 +30,7 @@ import {
   runnerInstall,
   startRun,
   toRunnerAction,
+  payWith,
 } from "../../helpers/game.js";
 import { step, walk } from "../../helpers/walk.js";
 
@@ -218,8 +219,9 @@ describe("the bad publicity fund pays an install cost during a run (CR 10.6.2)",
       { type: "use_paid_ability", cardId: SMC, abilityId: "smc-search" },
     );
 
-  it.skip("with 2 credits left in the pool and 2 in the fund, Self-modifying Code can install Gordian Blade for 4, taking both to 0 (filed, area 15)", () => {
-    let s = search({ runner: 4, badPublicity: 2 });
+  it("with 2 credits left in the pool and 2 in the fund, Self-modifying Code can install Gordian Blade for 4, taking both to 0", () => {
+    // Self-modifying Code's own 2 come from the pool, not the fund.
+    let s = payWith(search({ runner: 4, badPublicity: 2 }), 0);
     expect(s.runner.credits + s.badPublicityFund).toBe(4);
     const install = optionWith(s, "Gordian Blade");
     expect(

@@ -28,7 +28,6 @@ import { fx } from "../../src/effects/ir/fx.js";
 import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
 import { onCorpDrew } from "../../src/state/cardFlags/staticFlags.js";
 import { onIceRezzed } from "../../src/state/cardFlags/cardDeclarations.js";
-import { rezCreditsFromPool } from "../../src/state/rez/rez.js";
 import { noteInstalledThisTurn } from "../../src/state/install/programHardwareInstall.js";
 import {
   psiCorpBid,
@@ -56,6 +55,7 @@ import {
 import { setIdentity } from "../rulings/rulings-helpers.js";
 import { engineIdView } from "../helpers/seatView.js";
 import { answerBreachOnly } from "../../src/demo/passIdle.js";
+import { creditsAvailable } from "../../src/state/keywordsAndCredits/spendCredits.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -1220,8 +1220,9 @@ describe("Khondi Plaza (CR 1.10.4b)", () => {
     khondi.recurringCredits = 2;
     putCard(s, "ice-wall", `server:${r}:ice`, { id: "wall" });
     putCard(s, "pad-campaign", `server:${r}:root`, { id: "pad" });
-    expect(rezCreditsFromPool(s, "wall", 2)).toBe(0);
-    expect(rezCreditsFromPool(s, "pad", 2)).toBe(2);
+    s.corp.credits = 0;
+    expect(creditsAvailable(s, "corp", { for: "rez", cardId: "wall" })).toBe(2);
+    expect(creditsAvailable(s, "corp", { for: "rez", cardId: "pad" })).toBe(0);
   });
 });
 
