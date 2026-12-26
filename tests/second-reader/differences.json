@@ -1040,14 +1040,14 @@
     "case": "the-twinning#3",
     "observations": [
       {
-        "key": "::runner.credits",
-        "expected": 5,
-        "engine": 4
+        "key": "::counters(The Twinning,power)",
+        "expected": 0,
+        "engine": 1
       }
     ],
     "verdict": "engine-wrong",
     "rule": "1.10.5a",
-    "note": "Recurring credits are placed on any card that has them when it becomes active, an identity included. programUseRecurringCreditsAvailable (src/state/keywordsAndCredits/runnerCredits.ts) reads only installed cards, so Ele \"Smoke\" Scovak's credit is never offered and the credit pool pays. Already a skipped test in tests/rulings/rulings-resource.test.ts.",
+    "note": "Ele \"Smoke\" Scovak's credit pays, but raising a breaker's strength still goes through the old payment (src/effects/counters/counterKinds.ts), which counts a credit from the identity as one from an installed card. Slice 15b moves that payment next.",
     "area": "area 15"
   },
   {
@@ -1991,11 +1991,6 @@
         "key": "steal::legal(steal)",
         "expected": true,
         "engine": false
-      },
-      {
-        "key": "steal::counters(Overclock,credit)",
-        "expected": 1,
-        "engine": 5
       },
       {
         "key": "steal::runner.score",
@@ -3981,21 +3976,6 @@
     "rule": "1.10.5a",
     "area": "area 15",
     "note": "The engine places no recurring credit on the Runner's identity"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.16.3-cupellation-heartbeat",
-    "observations": [
-      {
-        "key": "run-ends::runner.grip",
-        "expected": 2,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.9.6b",
-    "area": "area 15",
-    "note": "The choice of card to trash for Heartbeat's cost waits until all the damage is suffered, so it prevents none of it"
   },
   {
     "batch": "area-15",

@@ -1200,11 +1200,12 @@
     "title": "run bad publicity credits",
     "status": "deferred",
     "reason": "Remaining rules_test board; deferred while the first unique/region/install ports land.",
-    "classification": "agrees",
+    "classification": "engine-bug",
     "crCite": "10.6.2, 10.6.3a",
     "classificationBasis": "probe",
-    "classificationNote": "The Runner is asked how to pay each trash cost, and pays it from the bad publicity fund on each of three runs (CR 10.6.2, 1.10.3c).",
-    "nativeTestFile": "tests/jnet-scenarios/jnet-interactions-rules.test.ts"
+    "classificationNote": "The fund holds the credit, but trash_accessed pays the trash cost from the credit pool only; spendRunnerCredits draws from the fund, the access trash path does not. CR 10.6.2 lets the Runner spend the fund during runs. Same family as run-psi-bad-publicity-credits.",
+    "nativeTestFile": "tests/jnet-scenarios/jnet-interactions-rules.test.ts",
+    "engineBugArea": "15. Keywords and credits"
   },
   "game.core.rules-test/run-psi-bad-publicity-credits": {
     "upstreamCommit": "bc9e2fca073a5b21d247e72877804118e81d5472",
@@ -1212,11 +1213,11 @@
     "title": "run psi bad publicity credits",
     "status": "deferred",
     "reason": "Remaining rules_test board; deferred while the first unique/region/install ports land.",
-    "classification": "agrees",
+    "classification": "engine-bug",
     "crCite": "10.6.2, 10.14.3",
-    "classificationBasis": "probe",
-    "classificationNote": "The bid is paid like any other cost: once both bids are revealed, the Runner chooses how much of it the bad publicity fund pays (CR 10.14.4c).",
-    "nativeTestFile": "tests/state/keywordsAndCredits/credit-sources-choice.test.ts"
+    "engineBugArea": "none (psi games and bad publicity)",
+    "classificationBasis": "code",
+    "classificationNote": "runnerPsiSpendable counts the credit pool and hosted run credits but not the bad publicity fund, and spendRunnerPsiBid never draws from it. CR 10.6.2 lets the Runner spend the fund during runs, and 10.14.3 lets them bid what they can spend."
   },
   "game.core.rules-test/purge-nested": {
     "upstreamCommit": "bc9e2fca073a5b21d247e72877804118e81d5472",
@@ -1778,11 +1779,12 @@
     "title": "mantle cupellation interaction zero credits",
     "status": "deferred",
     "reason": "Complex multi-card interaction scenario. Deferred until a later batch can pick boards that match this engine's paid-ability and access prompts without jnet-only helpers (auto-pump, select-bad-pub, play-cards).",
-    "classification": "agrees",
+    "classification": "engine-bug",
     "crCite": "1.10.5",
     "classificationBasis": "probe",
-    "classificationNote": "With an empty credit pool, Mantle's recurring credit pays for Cupellation's access ability.",
-    "nativeTestFile": "tests/jnet-scenarios/jnet-interactions-cards.test.ts"
+    "classificationNote": "With an empty credit pool, Cupellation's access ability (access_host_non_agenda_faceup) is not offered, though Mantle lets the Runner 'spend hosted credits to use hardware and programs'. With credits in the pool it is offered.",
+    "nativeTestFile": "tests/jnet-scenarios/jnet-interactions-cards.test.ts",
+    "engineBugArea": "15. Keywords and credits"
   },
   "game.core.scenarios-test/bad-publicity-works-with-shift-key": {
     "upstreamFile": "test/clj/game/core/scenarios_test.clj",

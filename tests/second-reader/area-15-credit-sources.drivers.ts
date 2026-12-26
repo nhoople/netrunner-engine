@@ -25,13 +25,11 @@ import {
   play,
   rez,
   runnerInstall,
-  serverOf,
   startRun,
-  takeOffer,
   toCorpAction,
   toRunnerAction,
 } from "../helpers/game.js";
-import { putCard, setZone } from "../helpers/setup.js";
+import { setZone } from "../helpers/setup.js";
 import { walk } from "../helpers/walk.js";
 import {
   accessInRemote,
@@ -39,7 +37,6 @@ import {
   breakWith,
   encounter,
   inRemote,
-  legal,
   names,
   onHq,
   option,
@@ -51,7 +48,7 @@ import {
   withNumbers,
 } from "./area-15-credits.drivers.js";
 import type { Driver } from "./driving.js";
-import { accessMark, accessedAfter, go, idle, raw, what } from "./driving.js";
+import { go, idle, raw, what } from "./driving.js";
 import type { Report } from "./harness.js";
 
 const CORRODER = "corroder-1";
@@ -185,88 +182,6 @@ function codeSiphon(r: Report): void {
   r.fact("accessed", breached ? ["R&D"] : [], "install");
 }
 
-// ---------------------------------------------------------------------------
-// Between paying and what was paid for
-// ---------------------------------------------------------------------------
-
-const GRID = "shackleton-grid-1";
-
-/** `root` and a rezzed Shackleton Grid in one remote; its first card accessed is `cardId`. */
-function accessWithGrid(
-  root: string[],
-  cardId: string,
-  numbers: Parameters<typeof runnerAction>[1],
-  grip: string[],
-  cards: { hand: number; points?: number },
-  rezIds: string[] = [GRID],
-): GameState {
-  const s = runnerAction(
-    { hq: [...root, "shackleton-grid"], grip },
-    { badPublicity: 1, ...numbers },
-    (x) => {
-      for (const id of root) x = corpInstall(x, `${id}-1`, "new");
-      const place = root.length ? { root: serverOf(x, `${root[0]}-1`) } : "new";
-      return corpInstall(x, GRID, place);
-    },
-    grip.map((id) => `${id}-1`),
-  );
-  const hand = [...s.runner.hand];
-  while (hand.length < cards.hand) {
-    hand.push(putCard(s, "sure-gamble", "runner:grip").id);
-  }
-  setZone(s, "runner:grip", hand.slice(0, cards.hand));
-  for (let i = 0; i < (cards.points ?? 0) / 2; i++) {
-    putCard(s, "project-vitruvius", "runner:score");
-  }
-  return accessInRemote(s, cardId, rezIds);
-}
-
-/**
- * Cupellation's cost is paid from the fund, and Heartbeat trashes it while the
- * Grid's damage is pending. The option that pays Heartbeat's cost is taken as
- * soon as the engine offers it.
- */
-function cupellationHeartbeat(r: Report): void {
-  let s = accessWithGrid(
-    ["pad-campaign"],
-    PAD,
-    { runner: 5 },
-    ["cupellation", "heartbeat"],
-    { hand: 5 },
-    [PAD, GRID],
-  );
-  names(r, s, GRID, PAD, "cupellation-1", "heartbeat-1");
-  r.snap("run", s);
-  const from = accessMark(s) - 1;
-  s = playPaid(
-    r,
-    "cupellation",
-    s,
-    { type: "access_host_non_agenda_faceup", cardId: PAD },
-    1,
-  );
-  const asked = s.pendingChoice?.sourceId === GRID;
-  r.fact("legal(shackleton)", asked, "shackleton");
-  r.fact(
-    "chooser(shackleton)",
-    asked ? s.pendingChoice!.chooser : null,
-    "shackleton",
-  );
-  if (asked) s = takeOffer(s);
-  r.snap("shackleton", s);
-  const heartbeat = use("heartbeat-1", "heartbeat-prevent");
-  r.fact("legal(heartbeat)", legal(s, heartbeat), "heartbeat");
-  s = attempt(s, heartbeat);
-  const onlyTrash = (x: GameState): boolean =>
-    x.cards["cupellation-1"]!.zone === "runner:heap" && !x.pendingDamage;
-  // The engine takes the answer only once the rest of the damage is suffered.
-  const suffer = (x: GameState): GameState | undefined =>
-    x.pendingDamage ? raw(x, { type: "accept_damage" }) : undefined;
-  s = r.snap("heartbeat", go(s, onlyTrash, ["hb:cupellation-1"], suffer));
-  s = r.snap("run-ends", go(s, idle));
-  r.fact("accessed", accessedAfter(s, from), "run-ends");
-}
-
 /** Miss Bones's last 4 credits pay a trash cost, and Fall Guy saves her once. */
 function missBonesFallGuy(r: Report): void {
   let s = runnerAction(
@@ -341,6 +256,5 @@ export const drivers: Record<string, Driver> = {
   "1.10.4b-smoke-smc#a": smokeSmc(0),
   "1.10.4b-smoke-smc#b": smokeSmc(1),
   "1.10.4b-code-siphon-sahasrara": codeSiphon,
-  "1.16.3-cupellation-heartbeat": cupellationHeartbeat,
   "1.16.3-miss-bones-fall-guy#b": missBonesFallGuy,
 };

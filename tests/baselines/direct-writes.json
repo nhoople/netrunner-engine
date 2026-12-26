@@ -24,132 +24,6 @@
       "file": "src/effects/searchAndDeck/shuffleKinds.ts",
       "property": "zone",
       "reason": "PF-S3d moved Disposable HQ's add-to-bottom-of-R&D here from rezBreachPlace.ts, so the Corp chooses the cards through chooseCards (CR 1.14.5). rezBreachPlace.ts's writes leave the baseline; the deck helper is area 13's."
-    },
-    {
-      "date": "2026-12-25",
-      "file": "src/actions/chooseOption.ts",
-      "property": "hostedCredits",
-      "reason": "CR audit 15b counts credit writes from today: a run event's credits move onto the run it starts."
-    },
-    {
-      "date": "2026-12-25",
-      "file": "src/actions/play.ts",
-      "property": "hostedCredits",
-      "reason": "CR audit 15b counts credit writes from today: a run event's credits move onto the run it starts."
-    },
-    {
-      "date": "2026-12-25",
-      "file": "src/actions/run.ts",
-      "property": "hostedCredits",
-      "reason": "CR audit 15b counts credit writes from today: a run event's credits move onto the run it starts."
-    },
-    {
-      "date": "2026-12-25",
-      "file": "src/cards/shortGame.ts",
-      "property": "credits",
-      "reason": "CR audit 15b counts credit writes from today: a set starting pool, no payment."
-    },
-    {
-      "date": "2026-12-25",
-      "file": "src/demo/verticalSlice.ts",
-      "property": "credits",
-      "reason": "CR audit 15b counts credit writes from today: a set starting pool, no payment."
-    },
-    {
-      "date": "2026-12-25",
-      "file": "src/effects/keywordsAndCredits/hostedCreditPrimitives.ts",
-      "property": "hostedCredits",
-      "reason": "CR audit 15b counts credit writes from today: credits are taken from a card into the pool, a gain and no payment (CR 1.10.4a)."
-    },
-    {
-      "date": "2026-12-25",
-      "file": "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts",
-      "property": "hostedCredits",
-      "reason": "CR audit 15b counts credit writes from today: credits are taken from a card into the pool, a gain and no payment (CR 1.10.4a)."
-    },
-    {
-      "date": "2026-12-25",
-      "file": "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts",
-      "property": "recurringCredits",
-      "reason": "CR audit 15b counts credit writes from today: recurring credits are placed or refilled (CR 1.10.5a); slice 15b part 2 gives this one place."
-    },
-    {
-      "date": "2026-12-25",
-      "file": "src/legality/checkpointRules.ts",
-      "property": "hostedCredits",
-      "reason": "CR audit 15b counts credit writes from today: counters leave a card that leaves its zone."
-    },
-    {
-      "date": "2026-12-25",
-      "file": "src/legality/checkpointRules.ts",
-      "property": "recurringCredits",
-      "reason": "CR audit 15b counts credit writes from today: counters leave a card that leaves its zone."
-    },
-    {
-      "date": "2026-12-25",
-      "file": "src/state/hostingAndTrash/trash.ts",
-      "property": "hostedCredits",
-      "reason": "CR audit 15b counts credit writes from today: counters leave a card that leaves its zone."
-    },
-    {
-      "date": "2026-12-25",
-      "file": "src/state/install/installRunner.ts",
-      "property": "hostedCredits",
-      "reason": "CR audit 15b counts credit writes from today: credits are placed as the card is installed."
-    },
-    {
-      "date": "2026-12-25",
-      "file": "src/state/install/installRunner.ts",
-      "property": "recurringCredits",
-      "reason": "CR audit 15b counts credit writes from today: recurring credits are placed or refilled (CR 1.10.5a); slice 15b part 2 gives this one place."
-    },
-    {
-      "date": "2026-12-25",
-      "file": "src/state/keywordsAndCredits/runnerCredits.ts",
-      "property": "recurringCredits",
-      "reason": "CR audit 15b counts credit writes from today: recurring credits are placed or refilled (CR 1.10.5a); slice 15b part 2 gives this one place."
-    },
-    {
-      "date": "2026-12-25",
-      "file": "src/state/rez/rez.ts",
-      "property": "recurringCredits",
-      "reason": "CR audit 15b counts credit writes from today: recurring credits are placed or refilled (CR 1.10.5a); slice 15b part 2 gives this one place."
-    },
-    {
-      "date": "2026-12-25",
-      "file": "src/state/run/runStart.ts",
-      "property": "hostedCredits",
-      "reason": "CR audit 15b counts credit writes from today: a run event's credits move onto the run it starts."
-    },
-    {
-      "date": "2026-12-25",
-      "file": "src/state/uninstallAndPosition/uninstall.ts",
-      "property": "hostedCredits",
-      "reason": "CR audit 15b counts credit writes from today: counters leave a card that leaves its zone."
-    },
-    {
-      "date": "2026-12-25",
-      "file": "src/state/uninstallAndPosition/uninstall.ts",
-      "property": "recurringCredits",
-      "reason": "CR audit 15b counts credit writes from today: counters leave a card that leaves its zone."
-    },
-    {
-      "date": "2026-12-25",
-      "file": "src/timing/graph/runEndsSteps.ts",
-      "property": "badPublicityFund",
-      "reason": "CR audit 15b counts credit writes from today: the fund is set when a run begins and emptied when it ends (CR 10.6.3a, 10.6.3b)."
-    },
-    {
-      "date": "2026-12-25",
-      "file": "src/timing/graph/runEndsSteps.ts",
-      "property": "eventCredits",
-      "reason": "CR audit 15b counts credit writes from today: a run event's credits move to its second run (Trick Shot)."
-    },
-    {
-      "date": "2026-12-25",
-      "file": "src/timing/graph/runInitiationSteps.ts",
-      "property": "badPublicityFund",
-      "reason": "CR audit 15b counts credit writes from today: the fund is set when a run begins and emptied when it ends (CR 10.6.3a, 10.6.3b)."
     }
   ],
   "counts": {
@@ -169,12 +43,10 @@
       "zone": 1
     },
     "src/cards/shortGame.ts": {
-      "credits": 1,
       "deck": 2,
       "hand": 1
     },
     "src/demo/verticalSlice.ts": {
-      "credits": 6,
       "deck": 1,
       "hand": 1,
       "zone": 1
@@ -224,13 +96,6 @@
     },
     "src/effects/install/runnerInstallFromOtherZonesKinds.ts": {
       "deck": 1
-    },
-    "src/effects/keywordsAndCredits/hostedCreditPrimitives.ts": {
-      "hostedCredits": 2
-    },
-    "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts": {
-      "hostedCredits": 2,
-      "recurringCredits": 4
     },
     "src/effects/run/runKinds.ts": {
       "deck": 2,
@@ -340,10 +205,6 @@
       "hand": 4,
       "zone": 3
     },
-    "src/legality/checkpointRules.ts": {
-      "hostedCredits": 1,
-      "recurringCredits": 1
-    },
     "src/state/cardFlags/cardDeclarations.ts": {
       "deck": 2,
       "discardPile": 1,
@@ -354,24 +215,8 @@
     "src/state/damageAndPrevention/damage.ts": {
       "deck": 1
     },
-    "src/state/hostingAndTrash/trash.ts": {
-      "hostedCredits": 1
-    },
-    "src/state/install/installRunner.ts": {
-      "hostedCredits": 1,
-      "recurringCredits": 1
-    },
     "src/state/keywordsAndCredits/keywords.ts": {
       "deck": 1
-    },
-    "src/state/keywordsAndCredits/runnerCredits.ts": {
-      "recurringCredits": 1
-    },
-    "src/state/rez/rez.ts": {
-      "recurringCredits": 1
-    },
-    "src/state/run/runStart.ts": {
-      "hostedCredits": 1
     },
     "src/state/setupAndEnd/createGame.ts": {
       "deck": 2,
@@ -382,17 +227,6 @@
       "root": 1,
       "scoreArea": 4,
       "zone": 3
-    },
-    "src/state/uninstallAndPosition/uninstall.ts": {
-      "hostedCredits": 1,
-      "recurringCredits": 1
-    },
-    "src/timing/graph/runEndsSteps.ts": {
-      "badPublicityFund": 1,
-      "eventCredits": 1
-    },
-    "src/timing/graph/runInitiationSteps.ts": {
-      "badPublicityFund": 1
     }
   }
 }

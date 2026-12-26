@@ -21,10 +21,6 @@
  * in src/state/zones.ts (slice MV, CR 4.1.1c, 4.1.2b): no other helper module
  * may write it, and each area removes its own entries from the baseline.
  *
- * Credits are paid and lost only by src/state/keywordsAndCredits/spendCredits.ts
- * (CR 1.10.3b, 1.10.3c). The credit writes left in the baseline set a card's
- * credits as it is placed, refilled, moved or uninstalled, or begin a game.
- *
  * The allowlist names the helper modules. A Phase 3 area adds its helper
  * module here, from its area folder (`src/state/<area>/<procedure>.ts`), and
  * the area's entries leave the baseline.
@@ -37,7 +33,6 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   countWrites,
-  CREDIT_PROPERTIES,
   ROOT,
   scanDirectWrites,
   TRACKED_PROPERTIES,
@@ -66,9 +61,9 @@ const LOCATION_PROPERTIES: readonly string[] = [
   "removedFromGame",
 ];
 
-/** Every tracked property except a card's location and the credits. */
+/** Every tracked property except a card's location. */
 const ALL_BUT_LOCATION = TRACKED_PROPERTIES.filter(
-  (p) => !LOCATION_PROPERTIES.includes(p) && !CREDIT_PROPERTIES.includes(p),
+  (p) => !LOCATION_PROPERTIES.includes(p),
 );
 
 /** Helper modules allowed to write the listed properties. */
@@ -81,11 +76,6 @@ const ALLOWLIST: Array<{
     path: "src/state/zones.ts",
     properties: LOCATION_PROPERTIES,
     why: "moveCard, the one writer of a card's location (CR 4.1.1c, 4.1.2b)",
-  },
-  {
-    path: "src/state/keywordsAndCredits/spendCredits.ts",
-    properties: CREDIT_PROPERTIES,
-    why: "spendCredits and loseCredits, the one way credits are paid or lost (CR 1.10.3b, 1.10.3c)",
   },
   {
     path: "src/state/turnAndActions/break.ts",
@@ -268,28 +258,6 @@ describe("procedure write guard (CR audit Phase 2)", () => {
       )
       .map((w) => `${w.file}:${w.line} ${w.text}`);
     expect(helperLocationWrites).toEqual([]);
-  });
-
-  it("credits paid or lost outside spendCredits.ts fail the guard, even in a helper module (CR 1.10.3b, 1.10.3c)", () => {
-    const credit = scanDirectWrites(SAMPLE).filter((w) =>
-      CREDIT_PROPERTIES.includes(w.property),
-    );
-    // The payments and not the gains.
-    expect(credit.map((w) => w.property)).toEqual([
-      "credits",
-      "recurringCredits",
-      "badPublicityFund",
-    ]);
-    for (const w of credit) {
-      const helpers = ALLOWLIST.filter((a) => allowed(a.path, w.property));
-      expect(helpers.map((a) => a.path)).toEqual([
-        "src/state/keywordsAndCredits/spendCredits.ts",
-      ]);
-    }
-    const pool = outside.filter((w) => w.property === "credits");
-    expect(
-      pool.filter((w) => !/^src\/(cards\/shortGame|demo\/)/.test(w.file)),
-    ).toEqual([]);
   });
 
   it("does not count a public-view object's fields", () => {

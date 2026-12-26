@@ -366,12 +366,12 @@
       "zoneList": 2
     },
     "tests/packs/the-automata-initiative.test.ts": {
-      "card": 81,
+      "card": 83,
       "cardStat": 1,
       "hostId": 1,
       "remote": 2,
-      "run": 11,
-      "zoneList": 48
+      "run": 12,
+      "zoneList": 49
     },
     "tests/packs/trace-amount.test.ts": {
       "card": 12,
