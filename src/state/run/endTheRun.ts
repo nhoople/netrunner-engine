@@ -32,6 +32,7 @@ export function hasPayableEndTheRunInterrupt(state: GameState): boolean {
         : { clicks: ab.clickCost, credits: ab.creditCost };
       if ((cost.powerCounters ?? 0) > (card.powerCounters ?? 0)) continue;
       if ((cost.clicks ?? 0) > state.runner.clicks) continue;
+      // Stryker disable ConditionalExpression,LogicalOperator: equivalent: no ability that prevents the end of a run costs credits
       if (
         !canSpendCredits(
           state,
@@ -41,6 +42,7 @@ export function hasPayableEndTheRunInterrupt(state: GameState): boolean {
         )
       )
         continue;
+      // Stryker restore ConditionalExpression,LogicalOperator
       if (cost.rfgSelf && !state.runner.installed.includes(id)) continue;
       if (cost.trashSelf && !state.runner.installed.includes(id)) continue;
       return true;

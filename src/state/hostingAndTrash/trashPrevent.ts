@@ -97,6 +97,7 @@ function hasPayableTrashInterrupt(
         ? { ...ab.cost }
         : { clicks: ab.clickCost, credits: ab.creditCost };
       if ((cost.clicks ?? 0) > state.runner.clicks) continue;
+      // Stryker disable ConditionalExpression,LogicalOperator: equivalent: the only card with a credit cost here, LLDS Energy Regulator, can always trash itself instead, so the window opens either way
       if (
         !canSpendCredits(
           state,
@@ -106,6 +107,7 @@ function hasPayableTrashInterrupt(
         )
       )
         continue;
+      // Stryker restore ConditionalExpression,LogicalOperator
       if (cost.trashSelf && !state.runner.installed.includes(id)) continue;
       return true;
     }
