@@ -1,3 +1,4 @@
+import { ANY_OTHER_USE } from "../state/keywordsAndCredits/creditSources.js";
 import {
   creditsAvailable,
   canSpendCredits,
@@ -1565,14 +1566,14 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       // cost, all at once (CR 1.16.10b).
       const pay =
         basicTrashResourceCreditCost(next) + wirelessNetPavilionExtra(next);
-      if (!canSpendCredits(next, "corp", pay, { for: "other" })) {
+      if (!canSpendCredits(next, "corp", pay, ANY_OTHER_USE)) {
         return fail(`Need ${pay}¢ to trash a resource.`, [
           CR.corpBasicTrashResource,
         ]);
       }
       let bad: ApplyResult | null = null;
       withCostCheckpoint(next, "basic_trash_resource", () => {
-        spendCredits(next, "corp", pay, { for: "other" });
+        spendCredits(next, "corp", pay, ANY_OTHER_USE);
         bad = spendClick(next);
       });
       if (bad) return bad;
@@ -1611,7 +1612,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         firstClickMustIsActive(next) &&
         !next.turn.payingFirstRunAdditionalCost;
       if (prompted) {
-        const canPay = canSpendCredits(next, "runner", extra, { for: "other" });
+        const canPay = canSpendCredits(next, "runner", extra, ANY_OTHER_USE);
         next.turn.pendingFirstRunServerId = action.serverId;
         openPendingChoose(next, {
           sourceId: next.runner.identityId,
@@ -1670,7 +1671,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           );
         }
         if (extra > 0) {
-          spendCredits(next, "runner", extra, { for: "other" });
+          spendCredits(next, "runner", extra, ANY_OTHER_USE);
           next.turn.payingFirstRunAdditionalCost = false;
           log(
             next,

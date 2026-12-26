@@ -2,6 +2,7 @@
  * Current operations/events (CR 3.5.1d): linger in play-area until replaced or
  * agenda stolen/scored per card flags.
  */
+import { ANY_OTHER_USE } from "../keywordsAndCredits/creditSources.js";
 import { canSpendCredits } from "../keywordsAndCredits/spendCredits.js";
 import { abilitiesSuppressed } from "./abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
@@ -132,7 +133,7 @@ export function firstBasicRunCostRefusal(state: GameState): string | null {
     firstClickMustIsActive(state) &&
     !state.turn.payingFirstRunAdditionalCost;
   if (prompted) return null;
-  if (!canSpendCredits(state, "runner", extra, { for: "other" })) {
+  if (!canSpendCredits(state, "runner", extra, ANY_OTHER_USE)) {
     return `The first run this turn has an additional cost of ${extra} credits (CR 1.16.10).`;
   }
   if (enhancedLoginProtocolClick(state) && state.runner.clicks < 2) {

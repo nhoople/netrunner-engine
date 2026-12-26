@@ -1,3 +1,4 @@
+import { ANY_OTHER_USE } from "../state/keywordsAndCredits/creditSources.js";
 import {
   canSpendAfter,
   canSpendCredits,
@@ -659,7 +660,7 @@ function addClickActions(
               state,
               "corp",
               basicTrashResourceCreditCost(state) + pavilionExtra,
-              { for: "other" },
+              ANY_OTHER_USE,
             )
           ) {
             continue;
@@ -738,7 +739,7 @@ function addClickActions(
               const clicksNeeded = (cost.clicks ?? 0) + tax.clicks;
               if (
                 (tax.clicks > 0 && state.runner.clicks < clicksNeeded) ||
-                !canSpendCredits(state, "runner", tax.credits, { for: "other" })
+                !canSpendCredits(state, "runner", tax.credits, ANY_OTHER_USE)
               )
                 continue;
               actions.push({
@@ -760,7 +761,7 @@ function addClickActions(
             const tax = additionalRunInitiateTax(state, s.id);
             if (
               (tax.clicks > 0 && state.runner.clicks < 1 + tax.clicks) ||
-              !canSpendCredits(state, "runner", tax.credits, { for: "other" })
+              !canSpendCredits(state, "runner", tax.credits, ANY_OTHER_USE)
             )
               continue;
             if (
@@ -775,8 +776,6 @@ function addClickActions(
           }
         }
         if (
-          step.allows?.includes("basic_remove_tag") &&
-          !isForbidden(state, "basic_remove_tag") &&
           state.runner.tags > 0 &&
           canSpendCredits(state, "runner", basicRemoveTagCreditCost(state), {
             for: "remove_tag",
@@ -895,7 +894,7 @@ function addClickActions(
                       use: { for: "play", cardId: id },
                     },
                     tax.credits,
-                    { for: "other" },
+                    ANY_OTHER_USE,
                   )
                 ) {
                   continue;

@@ -1,5 +1,6 @@
 /** Richer cost model + recurring credit refill (CR 1.10 / 1.16). */
 
+import { ANY_OTHER_USE } from "./creditSources.js";
 import { revealCards } from "../visibility/reveal.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { noteRunnerClickDuringRun } from "../turnAndActions/clickHooks.js";
@@ -417,8 +418,7 @@ function takeCostCards(
 /** Paying a cost of `source`'s ability is using that card (CR 9.1.6). */
 function useOf(source: CardInstance | undefined): CreditUse {
   if (source) return { for: "use", cardId: source.id };
-  // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: "other" is the use no card's credits name, so nothing compares it
-  return { for: "other" };
+  return ANY_OTHER_USE;
 }
 
 function stealthTerms(cost: CostSpec): PaymentTerms {
@@ -920,7 +920,7 @@ export function payInstallCost(
     withCostCheckpoint(state, "install_cost", () => {
       const use: CreditUse = forCard
         ? { for: "install", cardId: forCard.id, serverId: destinationServerId }
-        : { for: "other" };
+        : ANY_OTHER_USE;
       spendCredits(state, side, amount, use);
     });
   } finally {

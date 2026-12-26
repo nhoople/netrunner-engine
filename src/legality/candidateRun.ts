@@ -1,3 +1,4 @@
+import { ANY_OTHER_USE } from "../state/keywordsAndCredits/creditSources.js";
 import {
   canSpendCredits,
   creditsInPool,
@@ -451,7 +452,7 @@ export function addPaidWindowCandidates(
             const clicksNeeded = (cost.clicks ?? 0) + tax.clicks;
             if (
               (tax.clicks > 0 && state.runner.clicks < clicksNeeded) ||
-              !canSpendCredits(state, "runner", tax.credits, { for: "other" })
+              !canSpendCredits(state, "runner", tax.credits, ANY_OTHER_USE)
             )
               continue;
             actions.push({

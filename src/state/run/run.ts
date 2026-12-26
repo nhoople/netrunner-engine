@@ -15,7 +15,10 @@
  * Approaching the server (CR 6.9.4g) and the breach (CR 6.9.5b) are steps
  * inside the Movement and Success Phases, not phases of their own.
  */
-import { creditUseOf } from "../keywordsAndCredits/creditSources.js";
+import {
+  ANY_OTHER_USE,
+  creditUseOf,
+} from "../keywordsAndCredits/creditSources.js";
 import {
   canSpendCredits,
   spendCredits,
@@ -357,9 +360,7 @@ export function initiateRun(
       );
     }
   }
-  if (
-    !canSpendCredits(state, "runner", initiateTax.credits, { for: "other" })
-  ) {
+  if (!canSpendCredits(state, "runner", initiateTax.credits, ANY_OTHER_USE)) {
     return fail(
       `Cannot pay additional ${initiateTax.credits}¢ to initiate this run.`,
       [CR.runnerBasicRun, CR.costCheckpoint],
@@ -437,7 +438,7 @@ export function initiateRun(
     );
   }
   if (initiateTax.credits > 0) {
-    spendCredits(state, "runner", initiateTax.credits, { for: "other" });
+    spendCredits(state, "runner", initiateTax.credits, ANY_OTHER_USE);
     log(
       state,
       `Runner pays ${initiateTax.credits}¢ additional cost to initiate run on ${serverId}.`,

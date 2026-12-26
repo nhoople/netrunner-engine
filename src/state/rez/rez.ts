@@ -12,7 +12,10 @@
  * rez (CR 8.1.2e). `canRez` says whether a rez could happen, for the
  * choices that offer one.
  */
-import { type CreditUse } from "../keywordsAndCredits/creditSources.js";
+import {
+  ANY_OTHER_USE,
+  type CreditUse,
+} from "../keywordsAndCredits/creditSources.js";
 import {
   canSpendAfter,
   creditsAvailable,
@@ -544,7 +547,7 @@ function affordableRezPayments(
     canSpendAfter(
       state,
       "corp",
-      first ?? { amount: 0, use: { for: "other" } },
+      first ?? { amount: 0, use: ANY_OTHER_USE },
       leftAfterForfeit(state, cardId, cost, way) + additional,
       { for: "rez", cardId },
     );
