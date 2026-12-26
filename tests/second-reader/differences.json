@@ -1040,14 +1040,14 @@
     "case": "the-twinning#3",
     "observations": [
       {
-        "key": "::counters(The Twinning,power)",
-        "expected": 0,
-        "engine": 1
+        "key": "::runner.credits",
+        "expected": 5,
+        "engine": 4
       }
     ],
     "verdict": "engine-wrong",
     "rule": "1.10.5a",
-    "note": "Ele \"Smoke\" Scovak's credit pays, but raising a breaker's strength still goes through the old payment (src/effects/counters/counterKinds.ts), which counts a credit from the identity as one from an installed card. Slice 15b moves that payment next.",
+    "note": "Ele \"Smoke\" Scovak's recurring credit cannot be spent yet, so the pool pays. The engine does not place that credit in a game either. Slice 15b's pull request on recurring credits adds both.",
     "area": "area 15"
   },
   {
@@ -2372,26 +2372,6 @@
     "rule": "10.14.4b",
     "area": "area 15",
     "note": "A psi bid is spent, so GameNET gives the Corp 1. The engine gives none"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.4b-cloak-mu-safecracker",
-    "observations": [
-      {
-        "key": "pay::legal(pay)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "pay::counters(Cloak,credit)",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.4b",
-    "area": "area 15",
-    "note": "Cloak's credit pays only for icebreakers, and Mu Safecracker is hardware. The engine lets Cloak pay for it"
   },
   {
     "batch": "area-15",

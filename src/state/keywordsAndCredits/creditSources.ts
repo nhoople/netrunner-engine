@@ -4,10 +4,7 @@ import type { CardInstance } from "../types/card.js";
 import type { Side } from "../types/shared.js";
 import type { RecurringSpendPurpose } from "../types/abilities.js";
 import type { ServerId } from "../types/servers.js";
-import {
-  abilitiesSuppressed,
-  installedAbilitiesActive,
-} from "../continuous/abilities.js";
+import { installedAbilitiesActive } from "../continuous/abilities.js";
 import { runInProgress } from "../run/run.js";
 import {
   activeCreditLockEvent,
@@ -55,13 +52,13 @@ export interface CreditSource {
 const ICEBREAKERS_ONLY: ReadonlySet<string> = new Set([
   "cloak",
   "cyberfeeder",
-  "ele-smoke-scovak",
   "spinal-modem",
   "the-toolbox",
 ]);
 
 /** `card` has `subtype`, however its data capitalizes it. */
-export const hasSubtype = (card: CardInstance | undefined, subtype: string) =>
+const hasSubtype = (card: CardInstance | undefined, subtype: string) =>
+  // Stryker disable next-line ArrayDeclaration: equivalent: a card with no subtypes has none of those asked for
   (card?.subtypes ?? []).some((s) => s.toLowerCase() === subtype);
 
 /** The server `cardId` is in the root of or protecting, or its host is (CR 8.5.1a). */
@@ -92,6 +89,7 @@ function purposeCovers(
       if (use.for !== "use" || target?.type !== "program") return false;
       if (card.defId === "omni-drive") return target.hostId === card.id;
       return (
+        // Stryker disable next-line StringLiteral: equivalent: no card on the list has an empty id
         !ICEBREAKERS_ONLY.has(card.defId ?? "") ||
         hasSubtype(target, "icebreaker")
       );
@@ -133,8 +131,6 @@ function purposeCovers(
       return use.for === "trace";
     case "basic_remove_tag":
       return use.for === "remove_tag";
-    case "run":
-      return runInProgress(state);
     case "run_central":
       return runInProgress(state) && isAttackingCentral(state);
     case "run_hq":
@@ -155,6 +151,10 @@ function purposeCovers(
       return use.for === "advance" && target?.type === "ice";
     case "advance_cards_this_server":
       return use.for === "advance" && inThisServer();
+    // Stryker disable next-line ConditionalExpression: equivalent: with no case taken the answer is undefined, which covers not
+    default:
+      // "run" (Net Celebrity) comes with the credits placed on that card.
+      return false;
   }
 }
 
@@ -168,9 +168,9 @@ function recurringCovers(
   if (card.defId === "the-root") {
     return use.for === "advance" || use.for === "install" || use.for === "rez";
   }
-  return (card.recurringSpendFor ?? []).some((purpose) =>
-    purposeCovers(state, card, purpose, use),
-  );
+  // Stryker disable next-line ArrayDeclaration: equivalent: no case takes a purpose that does not exist
+  const purposes = card.recurringSpendFor ?? [];
+  return purposes.some((purpose) => purposeCovers(state, card, purpose, use));
 }
 
 /** The hosted credits on `card` may pay for `use` (CR 1.10.4b, 1.10.4c). */
@@ -231,13 +231,8 @@ function hostedCovers(
   );
 }
 
-/**
- * Active cards of `side` whose abilities may let it spend credits on them.
- * Bahia Bands: "Place 4[credit] on this event. You can spend hosted credits
- * to pay trash costs for the remainder of this run."
- */
+/** Active installed cards of `side` whose abilities may let it spend credits on them. */
 function cardsWithCredits(state: GameState, side: Side): CardInstance[] {
-  const identity = state[side].identityId;
   const installed =
     side === "runner"
       ? state.runner.installed
@@ -245,15 +240,9 @@ function cardsWithCredits(state: GameState, side: Side): CardInstance[] {
           ...server.root,
           ...server.ice,
         ]);
-  const runSource = state.cards[state.run?.runSourceId ?? ""];
-  const event =
-    side === "runner" && runSource?.type === "event" ? runSource.id : null;
-  return [
-    ...[identity, event].filter(
-      (id): id is string => !!id && !abilitiesSuppressed(state, id),
-    ),
-    ...installed.filter((id) => installedAbilitiesActive(state, id)),
-  ].map((id) => state.cards[id]!);
+  return installed
+    .filter((id) => installedAbilitiesActive(state, id))
+    .map((id) => state.cards[id]!);
 }
 
 /** The event whose credits the Runner may spend now, with how many it has left. */
@@ -264,11 +253,11 @@ function eventSource(state: GameState): CreditSource | null {
   const amount = between
     ? (between.hostedCredits ?? 0)
     : (state.run?.eventCredits ?? 0);
-  if (amount <= 0) return null;
+  if (!card || amount <= 0) return null;
   return {
     kind: "event",
-    ...(card ? { card } : {}),
-    title: card?.title ?? "the run event",
+    card,
+    title: card.title,
     amount,
     recurring: 0,
     stealth: hasSubtype(card, "stealth"),
@@ -277,10 +266,7 @@ function eventSource(state: GameState): CreditSource | null {
 
 /** Stimhack: its credits are "considered to be in your credit pool". */
 export function countsAsPool(source: CreditSource): boolean {
-  return (
-    source.kind === "pool" ||
-    (source.kind === "event" && source.card?.defId === "stimhack")
-  );
+  return source.kind === "pool" || source.card?.defId === "stimhack";
 }
 
 /** The Runner may not spend credits at all now (RSVP, Attini). */

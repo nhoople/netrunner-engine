@@ -478,6 +478,7 @@ export function addPaidWindowCandidates(
             state.corp.discardPile.includes(cardId) ||
             state.runner.scoreArea.includes(cardId));
         if (
+          // Stryker disable next-line ConditionalExpression: equivalent: trying a use whose cost says it all finds nothing to refuse
           (outsidePlay || effectPaysPartOfCost(ab.effect)) &&
           !applyTakes(state, use)
         ) {

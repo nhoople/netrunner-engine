@@ -5,11 +5,10 @@
  */
 import { quoteRezCost } from "../../state/rez/rez.js";
 import {
-  stealthHostedCreditsAvailable,
-  takeFromStealthHostedCredits,
   subtractRunnerCreditPool,
   emptyRunnerCreditPool,
 } from "../../state/keywordsAndCredits/runnerCredits.js";
+import { spendCredits } from "../../state/keywordsAndCredits/spendCredits.js";
 import { noteCorpSpentAgendaCounters } from "../../state/keywordsAndCredits/costs.js";
 import { CR } from "../../timing/labels.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
@@ -118,15 +117,15 @@ export function applyKeywordAndCreditKinds(
     case "spend_stealth_credits": {
       const need = action.amount;
       if (need <= 0) return { ok: true };
-      if (stealthHostedCreditsAvailable(state) < need) {
-        return {
-          ok: false,
-          error: "Insufficient stealth credits.",
-          cites: [CR.paidAbility],
-        };
-      }
-      const left = takeFromStealthHostedCredits(state, need);
-      if (left > 0) {
+      if (
+        !spendCredits(
+          state,
+          "runner",
+          need,
+          { for: "use", cardId: sourceId },
+          { stealth: "all" },
+        )
+      ) {
         return {
           ok: false,
           error: "Insufficient stealth credits.",

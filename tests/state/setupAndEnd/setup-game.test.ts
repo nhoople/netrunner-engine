@@ -14,6 +14,7 @@ import {
   setupGame,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
+import { emptyGameState } from "../../../src/state/setupAndEnd/createGame.js";
 import type { SetupGameOptions } from "../../../src/state/setupAndEnd/setupGame.js";
 import { checkInvariants } from "../../../src/debug/invariants.js";
 import { isPlayAreaZone } from "../../../src/state/zones.js";
@@ -163,5 +164,19 @@ describe("setting up a game (CR 1.6)", () => {
     });
     // The Runner does not go on to draw.
     expect(s.runner.hand).toEqual([]);
+  });
+});
+
+describe("A game with no cards yet", () => {
+  it("starts in the Corp's draw phase, with no identities and nothing forbidden (CR 1.6)", () => {
+    const s = emptyGameState({}, "start");
+    expect(s).toMatchObject({
+      activeSide: "corp",
+      turnPhase: "corp_draw",
+      restrictions: [],
+      cannotScoreOrRezUntilNextCorpTurnCardIds: [],
+      rfgPrintedTitlesOnAccess: [],
+    });
+    expect([s.corp.identityId, s.runner.identityId]).toEqual(["", ""]);
   });
 });

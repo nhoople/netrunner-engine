@@ -1402,7 +1402,7 @@ export function evaluateTriggerPredicate(
       void diff;
       return {
         kind: "credit_spend",
-        marks: [...(state.turn.creditSpendPending ?? [])],
+        marks: [...state.turn.creditSpendPending],
       };
     }
     case "before_first_turn": {

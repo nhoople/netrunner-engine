@@ -185,15 +185,12 @@ export const RUN_INITIATION_STEP_DEFS: Record<string, TimingStepDef> = {
           return;
         }
         runState.archivesApproachRedirectUsed = true;
+        const bakerId = runState.runSourceId ?? s.runner.identityId;
         const canPay = canSpendCredits(
           s,
           "runner",
           cost,
-          creditUseOf(
-            s,
-            "runner",
-            runState.runSourceId ?? s.runner.identityId ?? "",
-          ),
+          creditUseOf(s, "runner", bakerId),
           { stealth: "all" },
         );
         const options: Array<{
@@ -238,7 +235,7 @@ export const RUN_INITIATION_STEP_DEFS: Record<string, TimingStepDef> = {
           },
         });
         openPendingChoose(s, {
-          sourceId: runState.runSourceId ?? s.runner.identityId,
+          sourceId: bakerId,
           chooser: "runner",
           options,
           logLine: `Baker — may pay ${cost}¢ from stealth to approach HQ or R&D.`,

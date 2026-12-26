@@ -22023,7 +22023,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/spendCredits.ts#spendRecurringFrom",
+          "site": "src/state/keywordsAndCredits/spendCredits.ts#wordsFor",
           "kinds": []
         },
         {
@@ -24071,10 +24071,6 @@
         },
         {
           "site": "src/state/keywordsAndCredits/costs.ts#payCost",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/creditSources.ts#cardsWithCredits",
           "kinds": []
         },
         {

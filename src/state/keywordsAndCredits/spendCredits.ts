@@ -22,7 +22,6 @@ import { creditsFromSource } from "./creditChoice.js";
 import {
   countsAsPool,
   creditSources,
-  hasSubtype,
   type CreditSource,
   type CreditUse,
 } from "./creditSources.js";
@@ -183,6 +182,7 @@ function divide(
             lose: about.lose,
             what: about.what,
             from: source.title,
+            // Stryker disable next-line StringLiteral: equivalent: each player has an identity
             sourceId: source.card?.id ?? state[payer].identityId ?? "",
             min,
             max,
@@ -208,20 +208,16 @@ function takeFrom(
       state.badPublicityFund -= taken;
       return;
     case "event":
-      if (state.run) {
-        state.run.eventCredits = (state.run.eventCredits ?? 0) - taken;
-      } else {
-        source.card!.hostedCredits = (source.card!.hostedCredits ?? 0) - taken;
-      }
+      if (state.run) state.run.eventCredits = source.amount - taken;
+      else source.card!.hostedCredits = source.amount - taken;
       return;
     case "card": {
       const card = source.card!;
-      const recurring = Math.min(taken, source.recurring);
-      if (recurring > 0) {
-        card.recurringCredits = (card.recurringCredits ?? 0) - recurring;
-      }
-      if (taken > recurring) {
-        card.hostedCredits = (card.hostedCredits ?? 0) - (taken - recurring);
+      // No card holds credits of both kinds.
+      if (source.recurring > 0) {
+        card.recurringCredits = source.amount - taken;
+      } else {
+        card.hostedCredits = source.amount - taken;
       }
     }
   }
@@ -278,17 +274,18 @@ function noteSpent(
   for (const { source } of paid) {
     if (source.kind === "card") noteCardUsedForCredits(state, source.card!);
   }
-  for (const { source, taken } of spent) {
-    const card = source.card;
-    if (source.kind !== "card" || taken <= 0 || !card) continue;
+  for (const { source } of paid) {
+    if (source.kind !== "card") continue;
+    const card = source.card!;
+    // Stryker disable next-line ConditionalExpression: equivalent: only an active card is a source of credits
+    if (!installedAbilitiesActive(state, card.id)) continue;
     if ((card.hostedCredits ?? 0) > 0) continue;
     if (
       !card.trashWhenHostedCreditsEmpty &&
-      !TRASHED_WHEN_EMPTY.has(card.defId ?? "")
+      !TRASHED_WHEN_EMPTY.has(card.defId!)
     ) {
       continue;
     }
-    if (!installedAbilitiesActive(state, card.id)) continue;
     // Its own ability trashes it (CR 1.14.5).
     trashCard(state, card.id, { by: "runner" });
     log(state, `${card.title} trashed — hosted credits empty.`);
@@ -331,35 +328,11 @@ export function spendCredits(
     );
   }
   if (side === "runner") {
-    if (state.runner.credits < poolBefore) {
-      fireRunnerCreditPoolEmpty(state, poolBefore);
-    }
+    fireRunnerCreditPoolEmpty(state, poolBefore);
     noteSpent(state, spent);
     noteCorpAbilityCausedRunnerCreditLossOrSpend(state, amount, terms.causedBy);
   }
   return true;
-}
-
-/**
- * `side` pays with `amount` recurring credits from `card` itself, for an
- * ability whose cost names them (CR 1.10.5a).
- */
-export function spendRecurringFrom(
-  state: GameState,
-  side: Side,
-  card: CardInstance,
-  amount: number,
-): void {
-  const source: CreditSource = {
-    kind: "card",
-    card,
-    title: card.title,
-    amount,
-    recurring: amount,
-    stealth: hasSubtype(card, "stealth"),
-  };
-  takeFrom(state, side, source, amount);
-  if (side === "runner") noteSpent(state, [{ source, taken: amount }]);
 }
 
 /** The credits `side` can lose: the pool, and Stimhack's, which count as in it. */
