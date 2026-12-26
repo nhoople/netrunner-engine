@@ -68,6 +68,7 @@ const PLACE_OR_DRAW: Effect = {
     {
       id: "draw",
       label: "Draw 1 card",
+      // Stryker disable next-line StringLiteral: equivalent: with no side named, the card's own controller draws, who is the Runner
       effect: { op: "do", action: { kind: "draw", amount: 1, side: "runner" } },
     },
   ],

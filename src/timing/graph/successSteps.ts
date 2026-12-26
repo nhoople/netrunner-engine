@@ -468,15 +468,14 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
                   ? card.onSuccessfulRdRunMayPayForBonusAccess
                   : undefined;
             if (!spec || spec.credits <= 0 || spec.bonusAccess <= 0) continue;
-            const stealthOnly = Boolean(
-              card.paidAbilitiesUseStealthCreditsOnly,
-            );
+            // Mu Safecracker: "Spend credits only from stealth cards to use this
+            // hardware."
             const canPay = canSpendCredits(
               s,
               "runner",
               spec.credits,
               { for: "use", cardId: id },
-              stealthOnly ? { stealth: "all" } : {},
+              { stealth: "all" },
             );
             const options: Array<{
               id: string;
@@ -495,25 +494,17 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
             if (canPay) {
               options.unshift({
                 id: "pay-bonus-access",
-                label: `Pay ${spec.credits}¢${stealthOnly ? " (stealth)" : ""} for +${spec.bonusAccess} access`,
+                label: `Pay ${spec.credits}¢ (stealth) for +${spec.bonusAccess} access`,
                 effect: {
                   op: "seq",
                   effects: [
-                    stealthOnly
-                      ? {
-                          op: "do",
-                          action: {
-                            kind: "spend_stealth_credits",
-                            amount: spec.credits,
-                          },
-                        }
-                      : {
-                          op: "do",
-                          action: {
-                            kind: "runner_pay_credits",
-                            amount: spec.credits,
-                          },
-                        },
+                    {
+                      op: "do",
+                      action: {
+                        kind: "spend_stealth_credits",
+                        amount: spec.credits,
+                      },
+                    },
                     {
                       op: "do",
                       action: {
