@@ -53,6 +53,11 @@ const hasSubtype = (card: CardInstance | undefined, subtype: string) =>
   // Stryker disable next-line ArrayDeclaration: equivalent: a card with no subtypes has none of those asked for
   (card?.subtypes ?? []).some((s) => s.toLowerCase() === subtype);
 
+/** The card a payment is for using, if it is for using one. */
+const cardUsed = (state: GameState, use: CreditUse) =>
+  // Stryker disable next-line ConditionalExpression: equivalent: the other uses name no card
+  use.for === "use" ? state.cards[use.cardId] : undefined;
+
 /** `purpose`, printed on `card`, covers `use` (CR 1.10.4b). */
 function purposeCovers(
   state: GameState,
@@ -60,7 +65,7 @@ function purposeCovers(
   purpose: RecurringSpendPurpose,
   use: CreditUse,
 ): boolean {
-  const target = "cardId" in use ? state.cards[use.cardId] : undefined;
+  const target = cardUsed(state, use);
   switch (purpose) {
     case "use_program":
       if (target?.type !== "program") return false;
@@ -107,7 +112,7 @@ function hostedCovers(
   card: CardInstance,
   use: CreditUse,
 ): boolean {
-  const target = "cardId" in use ? state.cards[use.cardId] : undefined;
+  const target = cardUsed(state, use);
   if (card.spendHostedCreditsForAnything) return true;
   if (card.spendHostedCreditsDuringRuns && runInProgress(state)) {
     // Fencer Fueno: "Whenever you make a successful run, you can spend hosted

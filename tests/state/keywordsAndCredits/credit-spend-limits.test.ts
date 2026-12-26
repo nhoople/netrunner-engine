@@ -18,6 +18,7 @@ import {
   legalActions,
 } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
+import { evalEffect } from "../../../src/effects/eval.js";
 import {
   answeringWith,
   creditsFromSource,
@@ -185,6 +186,114 @@ describe("Which cards' credits may pay (CR 1.10.4b)", () => {
     expect(titles(s, "corroder-1")).toEqual(["The Toolbox", "the credit pool"]);
     s.cards["the-toolbox-1"]!.recurringCredits = 0;
     expect(titles(s, "corroder-1")).toEqual(["the credit pool"]);
+  });
+});
+
+describe("Which icebreaker credits may pay for (CR 1.10.4b)", () => {
+  it.each([
+    ["cyberfeeder", 1],
+    ["spinal-modem", 2],
+  ] as const)(
+    "%s's credits pay for using an icebreaker, not for using another program",
+    (id, amount) => {
+      const s = withInstalled([id, "corroder", "mantle"]);
+      const from = (cardId: string) =>
+        creditSources(s, "runner", { for: "use", cardId }).find(
+          (x) => x.card?.id === `${id}-1`,
+        )?.amount ?? 0;
+      expect(from("corroder-1")).toBe(amount);
+      expect(from("mantle-1")).toBe(0);
+    },
+  );
+
+  it("Cyberfeeder's credit pays for a break with an empty pool; with none left the break is refused (CR 6.5.4)", () => {
+    let s = newGame({
+      hq: ["ice-wall"],
+      grip: ["cyberfeeder", "corroder", "diesel"],
+    });
+    s = endTurn(corpInstall(s, "ice-wall-1", { ice: "rd" }));
+    s.runner.credits = 20; // pool: how it came about does not matter
+    s = runnerInstall(runnerInstall(s, "cyberfeeder-1"), "corroder-1");
+    s = startRun(s, "rd", "encounter_ice", 0, { rez: ["ice-wall-1"] });
+    s.runner.credits = 0;
+    const breakIt: Action = {
+      type: "break_subroutine",
+      breakerId: "corroder-1",
+      subIndex: 0,
+    };
+    expect(legalActions(s)).toContainEqual(breakIt);
+    expect(act(s, breakIt).cards["cyberfeeder-1"]!.recurringCredits).toBe(0);
+    s.cards["cyberfeeder-1"]!.recurringCredits = 0;
+    expect(legalActions(s)).not.toContainEqual(breakIt);
+    expect(applyAction(s, breakIt)).toMatchObject({
+      ok: false,
+      error: "Insufficient credits to break.",
+      cites: [{ number: "6.5.4" }],
+    });
+  });
+
+  it("an empty credit pool is no place to spend from", () => {
+    const s = withInstalled(["the-toolbox", "corroder"]);
+    s.runner.credits = 0;
+    expect(titles(s, "corroder-1")).toEqual(["The Toolbox"]);
+  });
+});
+
+describe("Aircheck", () => {
+  it("locks the Runner's credit pool during its run, not the Corp's", () => {
+    let s = newGame({ grip: ["aircheck"] });
+    s = act(endTurn(s), {
+      type: "play_event",
+      cardId: "aircheck-1",
+      serverId: "rd",
+    });
+    const kinds = (side: "corp" | "runner") =>
+      creditSources(s, side, { for: "other" }).map((x) => x.kind);
+    expect(s.run).toBeTruthy();
+    expect(kinds("runner")).not.toContain("pool");
+    expect(kinds("corp")).toEqual(["pool"]);
+  });
+});
+
+describe("Mu Safecracker, paid only from stealth cards (CR 1.10.4b)", () => {
+  /** A successful run on HQ with Mu Safecracker and these cards installed. */
+  function onHq(ids: readonly string[]): GameState {
+    const s = withInstalled(
+      ["mu-safecracker", ...ids],
+      ["hedge-fund", "hedge-fund"],
+    );
+    const choosing = walk(act(s, { type: "basic_run", serverId: "hq" }), (x) =>
+      Boolean(x.pendingChoice),
+    );
+    return takeOffer(choosing, "Mu Safecracker");
+  }
+
+  it("Mantle's credit pays for it, since Mantle pays for using hardware", () => {
+    const s = onHq(["mantle"]);
+    expect(s.pendingChoice!.options.map((o) => o.label)).toContain(
+      "Pay 1¢ (stealth) for +1 access",
+    );
+    const paid = takeOffer(s, "pay-bonus-access");
+    expect(paid.cards["mantle-1"]!.recurringCredits).toBe(0);
+    expect(paid.runner.credits).toBe(s.runner.credits);
+  });
+
+  it.each([
+    ["credits in the pool alone", []],
+    ["Cloak's credit, which is for icebreakers", ["cloak"]],
+    ["The Toolbox's credits, which are not on a stealth card", ["the-toolbox"]],
+  ])("payment is not offered with %s", (_with, ids) => {
+    const s = onHq(ids);
+    expect(s.pendingChoice!.options.map((o) => o.label)).toEqual(["Decline"]);
+    const refused = evalEffect(
+      { state: s, sourceId: "mu-safecracker-1" },
+      { op: "do", action: { kind: "spend_stealth_credits", amount: 1 } },
+    );
+    expect(refused).toMatchObject({
+      ok: false,
+      error: "Insufficient stealth credits.",
+      cites: [{ number: "9.5.1" }],
+    });
   });
 });
 
@@ -705,6 +814,23 @@ describe("Flame-out (CR 1.10.4d)", () => {
     expect(available({ for: "use", cardId: "corroder-1" })).toBe(9);
     expect(available({ for: "use", cardId: "flame-out-1" })).toBe(0);
     expect(available({ for: "remove_tag" })).toBe(0);
+  });
+
+  it("The Toolbox's recurring credits are asked for before its credits, though it was installed first", () => {
+    const s = hosted();
+    const list = (x: GameState) => titles(x, "corroder-1");
+    expect(list(s)).toEqual(["Flame-out", "the credit pool"]);
+    let both = newGame({ grip: ["flame-out", "corroder", "the-toolbox"] });
+    both = toRunnerAction(endTurn(both));
+    both.runner.credits = 40; // pool: how it came about does not matter
+    both = runnerInstall(both, "flame-out-1");
+    both = act(both, {
+      type: "basic_install",
+      cardId: "corroder-1",
+      destination: { kind: "host_card", hostId: "flame-out-1" },
+    } as Action);
+    both = runnerInstall(both, "the-toolbox-1");
+    expect(list(both)).toEqual(["The Toolbox", "Flame-out", "the credit pool"]);
   });
 
   it("its program stays when the credits spent came from the pool", () => {

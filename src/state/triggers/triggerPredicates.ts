@@ -1403,6 +1403,7 @@ export function evaluateTriggerPredicate(
       return {
         kind: "credit_spend",
         // A game saved before this list existed has none.
+        // Stryker disable next-line ArrayDeclaration: equivalent: a mark that names no card is passed over
         marks: [...(state.turn.creditSpendPending ?? [])],
       };
     }
