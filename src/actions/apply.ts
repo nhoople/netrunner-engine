@@ -1920,7 +1920,7 @@ export function continueRunAfterPausedStep(state: GameState): ApplyResult {
  */
 function resumeAfterDamage(state: GameState): void {
   resumeContinuationsOfPausedWindows(state);
-  // Stryker disable next-line ConditionalExpression,LogicalOperator: survivor: needs an ability whose damage, tags, trace or psi game is followed by a trash, expose or end-the-run window while another ability waits; a scan of the pinned cards found none
+  // Stryker disable next-line ConditionalExpression,LogicalOperator: survivor: no test reaches it yet; it needs an ability whose damage, tags, trace or psi game is followed by a trash, expose or end-the-run window while another ability waits (Paper Trail, once its trash opens one)
   if (!effectResolutionBlocked(state) && !state.pendingEndTheRun) {
     resumePendingStoredConditionals(state);
   }
