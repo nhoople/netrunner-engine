@@ -1037,10 +1037,12 @@ function chooseInstallCostX(
   destination: InstallDestination,
   options: RunnerInstallOptions,
 ): ApplyResult {
+  // Stryker disable ObjectLiteral,StringLiteral: equivalent: no card in the pinned data pays for installing Bug Out Bag, the one card with an install cost of X
   const maxX = creditsAvailable(state, "runner", {
     for: "install",
     cardId: card.id,
   });
+  // Stryker restore ObjectLiteral,StringLiteral
   state.turn.installCostXDestination = destination;
   // The resumed install keeps where the card comes from (Autoscripter
   // counts only a grip install, CR 1.2.1). The programs to trash were

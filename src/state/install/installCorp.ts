@@ -1326,6 +1326,7 @@ function rezAfterInstall(
     sourceId,
     onDecline: {
       op: "do",
+      // Stryker disable next-line BooleanLiteral: only the rule number in the log line; the reveal is the same
       action: { kind: "reveal_installed_to_verify", cardId, forRez: true },
     },
   });

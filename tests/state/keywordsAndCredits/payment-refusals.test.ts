@@ -226,6 +226,18 @@ describe("Prepaid VoicePAD's credit pays for events (CR 1.10.4b)", () => {
     expect(labels(x)).toEqual(["X = 0", "X = 1", "X = 2", "X = 3"]);
   });
 
+  it("an event whose cost is X, when the run's additional cost cannot be paid", () => {
+    // Bribery with X = 0 costs nothing, and a run on Earth Station's HQ 1.
+    // Prepaid VoicePAD's credit is only for the event.
+    const s = voicePad(0, ["bribery"], "earth-station-sea-headquarters");
+    expectError(
+      s,
+      { type: "play_event", cardId: "bribery-1", serverId: "hq" },
+      "Cannot pay additional 1¢ to initiate this run.",
+      ["5.2.7e", "1.16.3"],
+    );
+  });
+
   it("the event, but not the additional cost of its run", () => {
     // Dirty Laundry costs 2, and a run on Earth Station's HQ 1 more.
     const offered = (pool: number) => {

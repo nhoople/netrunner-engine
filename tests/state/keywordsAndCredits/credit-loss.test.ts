@@ -8,13 +8,14 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
+  applyAction,
   assertCardsPinnedTag,
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
   legalActions,
 } from "../../../src/index.js";
-import type { GameState } from "../../../src/index.js";
+import type { Action, GameState } from "../../../src/index.js";
 import {
   act,
   corpInstall,
@@ -210,21 +211,46 @@ describe("Heinlein Grid: a click lost or spent during a run on its server costs 
     gridOn: "hq" | "rd",
     change: (s: GameState) => void = () => {},
   ): GameState {
-    let s = newGame({ hq: ["markus-1-0"] });
-    s = toRunnerAction(endTurn(corpInstall(s, "markus-1-0-1", { ice: "hq" })));
+    return breakWithClicks("markus-1-0", 1, gridOn, change, {
+      type: "break_bioroid_subroutine",
+      subIndex: 0,
+    });
+  }
+
+  function breakWithClicks(
+    ice: string,
+    clicksLost: number,
+    gridOn: "hq" | "rd",
+    change: (s: GameState) => void,
+    breaking: Action,
+  ): GameState {
+    let s = newGame({ hq: [ice] });
+    s = toRunnerAction(endTurn(corpInstall(s, `${ice}-1`, { ice: "hq" })));
     putRezzed(s, "heinlein-grid", gridOn);
     s.corp.credits = 10;
     change(s);
-    s = startRun(s, "hq", "encounter_ice", 0, { rez: ["markus-1-0-1"] });
+    s = startRun(s, "hq", "encounter_ice", 0, { rez: [`${ice}-1`] });
     s.runner.credits = 7;
     const clicks = s.runner.clicks;
-    s = act(s, { type: "break_bioroid_subroutine", subIndex: 0 });
-    expect(s.runner.clicks).toBe(clicks - 1);
+    // Applied directly: the engine takes the one-step form without listing it.
+    const broken = applyAction(s, breaking);
+    if (!broken.ok) throw new Error(broken.error);
+    s = broken.state;
+    expect(s.runner.clicks).toBe(clicks - clicksLost);
     return s;
   }
 
   it("breaking a bioroid's subroutine with a click", () => {
     expect(pools(breakMarkus("hq")).runner).toBe(0);
+  });
+
+  it("breaking its chosen subroutines in one step", () => {
+    // Eli 2.0: lose 2 clicks to break up to 2 subroutines.
+    const s = breakWithClicks("eli-2-0", 2, "hq", () => {}, {
+      type: "break_bioroid_subroutines",
+      subIndexes: [0, 1],
+    });
+    expect(pools(s).runner).toBe(0);
   });
 
   it("not when the grid is in another server", () => {

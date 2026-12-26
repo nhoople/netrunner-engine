@@ -114,6 +114,12 @@ describe("Heinlein Grid: every way a click goes during a run on its server (CR 1
     expect(pools(s)).toEqual([0, 6]);
   });
 
+  it("a click and 3 credits in one cost: both are paid, then the rest is lost (CR 1.16.1, 1.16.3)", () => {
+    const s = onGrid();
+    payCost(s, "runner", { clicks: 1, credits: 3 }, "test");
+    expect(pools(s)).toEqual([0, 6]);
+  });
+
   it("not a cost with no click in it", () => {
     const s = onGrid();
     payCost(s, "runner", { clicks: 0, loseClicks: 0 }, "test");
@@ -213,6 +219,17 @@ describe("Donut Taganes raises the play cost of an operation with X (CR 1.16.2a)
   it("and pays X and the increase", () => {
     expect(choose(psychographics(false), "play-cost-x:2").corp.credits).toBe(1);
     expect(choose(psychographics(true), "play-cost-x:2").corp.credits).toBe(0);
+  });
+
+  it("nor may an operation whose X the Runner's tags do not limit (Ad Blitz)", () => {
+    const offered = (donut: boolean) => {
+      const s = turnOf("corp", 3);
+      if (donut) active(s, "donut-taganes", "donut", "runner:installed");
+      putCard(s, "ad-blitz", "corp:hq", { id: "blitz" });
+      return ids(step(s, { type: "play_operation", cardId: "blitz" })).length;
+    };
+    expect(offered(false)).toBe(4);
+    expect(offered(true)).toBe(3);
   });
 });
 

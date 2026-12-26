@@ -1013,14 +1013,8 @@ function resolveRez(
       : payment === "credits"
         ? { credits: true }
         : { forfeitId: payment.forfeit }),
-    ...(options.ifAble ? { ifAble: true } : {}),
     ...(options.effectCostPaid ? { effectCostPaid: true } : {}),
-    ...(options.quoted
-      ? {
-          quotedCost: options.quoted.cost,
-          quotedAdditionalCredits: options.quoted.additionalCredits,
-        }
-      : {}),
+    ...(options.quoted ? { quoted: options.quoted } : {}),
   });
 }
 

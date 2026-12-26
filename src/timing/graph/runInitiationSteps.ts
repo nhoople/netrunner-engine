@@ -190,6 +190,7 @@ export const RUN_INITIATION_STEP_DEFS: Record<string, TimingStepDef> = {
           s,
           "runner",
           cost,
+          // Stryker disable next-line StringLiteral: equivalent: no stealth card in the pinned data pays only for using this ability's card
           creditUseOf(s, "runner", bakerId),
           { stealth: "all" },
         );

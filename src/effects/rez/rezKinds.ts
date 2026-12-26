@@ -287,16 +287,8 @@ export function applyRezKinds(
               },
             }
           : {}),
-        ...(action.ifAble ? { ifAble: true } : {}),
         ...(action.effectCostPaid ? { effectCostPaid: true } : {}),
-        ...(action.quotedCost !== undefined
-          ? {
-              quoted: {
-                cost: action.quotedCost,
-                additionalCredits: action.quotedAdditionalCredits ?? 0,
-              },
-            }
-          : {}),
+        quoted: action.quoted,
       });
       // A card the Corp can no longer rez is not rezzed (CR 1.16.4b).
       if (!r.ok) log(state, `${r.error} It is not rezzed.`);
