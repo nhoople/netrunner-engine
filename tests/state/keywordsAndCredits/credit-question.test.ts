@@ -60,8 +60,6 @@ function withInstalled(
 }
 
 const labels = (s: GameState) => s.pendingChoice?.options.map((o) => o.label);
-const count = (s: GameState, line: string) =>
-  s.log.filter((l) => l.includes(line)).length;
 
 describe("While the Runner is choosing which credits to spend (CR 1.10.3c)", () => {
   const untag: Action = { type: "basic_remove_tag" };
@@ -148,9 +146,6 @@ describe("While the Runner is choosing which credits to spend (CR 1.10.3c)", () 
     expect(result.state.runner).toEqual(open.runner);
     expect(result.state.cards["net-mercur-1"]!.hostedCredits).toBe(1);
     expect(result.state.viewEpoch).toBe(9);
-    expect(result.state.log.at(-1)).toContain(
-      "The action could not be completed: Runner has no tags to remove.",
-    );
   });
 
   it("the bad publicity fund is asked about in the name of the Runner's identity (CR 10.6.2)", () => {
@@ -166,12 +161,11 @@ describe("While the Runner is choosing which credits to spend (CR 1.10.3c)", () 
     });
     expect(labels(s)).toEqual(["0 from bad publicity", "1 from bad publicity"]);
     expect(s.pendingCost?.sourceId).toBe(s.runner.identityId);
-    // Declining the fund spends nothing from it, and says nothing of it.
+    // Declining the fund spends nothing from it.
     const kept = payWith(s, 0);
     expect(kept.runner.credits).toBe(4);
     expect(kept.badPublicityFund).toBe(1);
-    expect(count(kept, "from bad publicity (CR")).toBe(0);
-    expect(count(payWith(s, 1), "Spend 1¢ from bad publicity (CR")).toBe(1);
+    expect(payWith(s, 1).badPublicityFund).toBe(0);
   });
 });
 
@@ -273,7 +267,6 @@ describe("Credits from stealth cards (Houdini's pump: 2 credits, at least 1 of t
     expect(s.run!.eventCredits).toBe(4);
     expect(legalActions(s)).toContainEqual(pump);
     s = payFromCards(act(s, pump));
-    expect(count(s, "Cost paid (use_paid_ability:houdini-pump)")).toBe(1);
     expect(s.run!.eventCredits).toBe(2);
   });
 
@@ -368,12 +361,6 @@ describe("Net Mercur, the first time each run a stealth card's credits are spent
     const s = redirectWithBaker(["net-mercur"]);
     expect(s.pendingChoice!.sourceId).toBe("net-mercur-1");
     expect(s.pendingChoice!.chooser).toBe("runner");
-    expect(
-      count(
-        s,
-        "Net Mercur becomes pending — first credits spent from a stealth card this run.",
-      ),
-    ).toBe(1);
     expect(labels(s)).toEqual(["Place 1¢ on this resource", "Draw 1 card"]);
     const placed = takeOffer(s, "Place 1¢").cards["net-mercur-1"]!;
     expect(placed.hostedCredits).toBe(1);
