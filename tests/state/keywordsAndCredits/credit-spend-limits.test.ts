@@ -245,7 +245,7 @@ describe("Paying X credits", () => {
       x.runner.credits +
       x.cards["the-toolbox-1"]!.recurringCredits! +
       x.cards["ghost-runner-1"]!.hostedCredits!;
-    const pumped = takeOffer(
+    const asked = takeOffer(
       act(s, {
         type: "use_paid_ability",
         cardId: "fawkes-1",
@@ -253,6 +253,9 @@ describe("Paying X credits", () => {
       }),
       "fawkes-x:3",
     );
+    // Three places could pay, so the Runner says how much from each.
+    expect(asked.pendingChoice!.options[0]!.label).toMatch(/^\d from /);
+    const pumped = payFromCards(asked);
     expect(held(s) - held(pumped)).toBe(3);
   });
 });
