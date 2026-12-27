@@ -32,7 +32,10 @@ import {
   newGame,
   optionFor,
   play,
+  runToAccess,
+  serverOf,
   startRun,
+  takeListed,
   toRunnerAction,
 } from "../../helpers/game.js";
 import { activeRunEvent } from "../../../src/state/keywordsAndCredits/runnerCredits.js";
@@ -258,6 +261,16 @@ describe("What a Runner card's credits pay for", () => {
     expect(covered(s, "runner", RUNNER_USES, 4)).toEqual([]);
   });
 
+  it("Bahia Bands' credits pay nothing while there is no run (CR 9.10.1)", () => {
+    const s = runnerBoard("corroder", "recurring");
+    s.cards["paying"]!.recurringCredits = 0;
+    const bahia = putCard(s, "bahia-bands", "runner:play-area", {
+      id: "bahia",
+    });
+    bahia.hostedCredits = 4;
+    expect(covered(s, "runner", RUNNER_USES, 4)).toEqual([]);
+  });
+
   it("The Twinning gets no counter for credits spent from Bahia Bands, which is not installed (The Twinning ruling; CR 3.7.1)", () => {
     const s = bahiaBands("the-twinning", "hq");
     s.runner.credits = 0;
@@ -458,6 +471,58 @@ describe("Two payments, one after the other (CR 1.10.4b, 1.16.1)", () => {
     const first = { amount: 2, use: OTHER };
     expect(canSpendAfter(s, "runner", first, 2, OTHER)).toBe(true);
     expect(canSpendAfter(s, "runner", first, 3, OTHER)).toBe(false);
+  });
+});
+
+describe("Keiko: credits spent from an installed companion (CR 1.10.4d)", () => {
+  /** What the Runner gains, with Keiko installed, by paying 1 with `defId`'s credits. */
+  function gained(defId: string, use: CreditUse, times = 1): number {
+    const s = runnerBoard(defId, "hosted");
+    putCard(s, "keiko", "runner:installed", { id: "keiko" });
+    s.runner.credits = 0;
+    for (let n = 0; n < times; n++) {
+      s.runner.credits = 0;
+      expect(spendCredits(s, "runner", 1, use)).toBe(true);
+    }
+    expect(s.cards["paying"]!.hostedCredits).toBe(2 - times);
+    return s.runner.credits;
+  }
+
+  it("a companion's credits gain 1, the first time each turn only", () => {
+    const use = RUNNER_USES["play a run event"]!;
+    expect(gained("mystic-maemi", use)).toBe(1);
+    expect(gained("mystic-maemi", use, 2)).toBe(0);
+  });
+
+  it("control: the credits of a card that is no companion gain nothing", () => {
+    expect(gained("net-mercur", RUNNER_USES["play a run event"]!)).toBe(0);
+  });
+
+  it("control: nor do those of a card with no subtype at all", () => {
+    const s = runnerBoard("multithreader", "recurring");
+    putCard(s, "keiko", "runner:installed", { id: "keiko" });
+    s.runner.credits = 0;
+    expect(spendCredits(s, "runner", 1, RUNNER_USES["use a killer"]!)).toBe(
+      true,
+    );
+    expect(s.runner.credits).toBe(0);
+  });
+});
+
+describe("The Twinning: credits spent from an installed card on a trash cost (CR 1.10.4d)", () => {
+  it("gets its counter when Scrubber's credits pay to trash an accessed card", () => {
+    let s = runnerBoard("scrubber", "recurring");
+    putCard(s, "the-twinning", "runner:installed", { id: "twinning" });
+    s = runToAccess(s, serverOf(s, "pad-campaign-1"), "pad-campaign-1");
+    s.runner.credits = 2;
+    s = takeListed(s, {
+      type: "trash_accessed",
+      cardId: "pad-campaign-1",
+    }).state;
+    expect(s.cards["pad-campaign-1"]!.zone).toBe("corp:archives");
+    expect(s.cards["paying"]!.recurringCredits).toBe(0);
+    expect(s.runner.credits).toBe(0);
+    expect(s.cards["twinning"]!.powerCounters).toBe(1);
   });
 });
 
