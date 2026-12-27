@@ -8747,6 +8747,21 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(s.turn.tradeInCredits).toBe(1); // floor(3/2)
   });
 
+  it("Trade-In: with two installed pieces of hardware, the Runner chooses which one the additional cost trashes (CR 1.16.10)", () => {
+    const s = createInitialState();
+    put(s, "trade-in", "ti-1", "runner:play-area");
+    put(s, "desperado", "hw-1", "runner:installed");
+    put(s, "clone-chip", "hw-2", "runner:installed");
+    setZone(s, "runner:installed", ["hw-1", "hw-2"]);
+    runKind(s, "ti-1", "trash_hardware_additional_cost");
+    expect(s.pendingChoice?.chooser).toBe("runner");
+    expect(s.pendingChoice?.options.map((o) => [o.id, o.label])).toEqual([
+      ["trade-in-hw:hw-1", "Trash Desperado (additional cost)"],
+      ["trade-in-hw:hw-2", "Trash Clone Chip (additional cost)"],
+    ]);
+    expect(s.runner.installed).toEqual(["hw-1", "hw-2"]);
+  });
+
   it("Power Grid Overload: trashes hardware with install cost ≤ last trace excess", () => {
     const s = createInitialState();
     put(s, "power-grid-overload", "pgo-1", "corp:play-area");

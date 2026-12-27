@@ -11,6 +11,7 @@ import {
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
+  explainAction,
   getPublicView,
   legalActions,
 } from "../../../src/index.js";
@@ -165,5 +166,23 @@ describe("The revealed bids of a psi game", () => {
     expect(shown(s)).toEqual(
       toEverySeat({ runner: 2, corp: 1, corpGuessed: false }),
     );
+  });
+
+  it("Rigged Results: a Runner with 1 credit is refused a bid of 2, and the game still waits for a bid (CR 10.14.3)", () => {
+    let s = toRunnerAction(newGame({ grip: ["rigged-results"] }));
+    s.runner.credits = 1;
+    s = play(s, "rigged-results-1");
+    const bid = { type: "psi_runner_bid", amount: 2 } as const;
+    expect(explainAction(s, bid)).toMatchObject({
+      legal: false,
+      reason: "Cannot bid 2¢.",
+      cites: [{ number: "10.14.3" }],
+    });
+    expect(applyAction(s, bid).ok).toBe(false);
+    expect(s.runner.credits).toBe(1);
+    expect(s.psi?.runnerBid).toBeNull();
+    expect(explainAction(s, { ...bid, amount: 1 }).legal).toBe(true);
+    s = act(s, { ...bid, amount: 1 });
+    expect(s.psi?.runnerBid).toBe(1);
   });
 });

@@ -2,6 +2,7 @@
  * Pending ability instances, checkpoint diffs, reaction windows, lingering
  * registry, and damage expected-effects (CR 9.6 / 9.9.2 / 9.10 / 10.3).
  */
+import { resumePendingOnCorpDrawCard } from "../../../src/state/triggers/storedTriggers.js";
 import { moveCard } from "../../../src/state/zones.js";
 import { setZone } from "../../helpers/setup.js";
 import { openAsChoice, identityZone } from "../../rulings/rulings-helpers.js";
@@ -3857,6 +3858,29 @@ describe("Bug on Corp draw pending (CR 8.4.1)", () => {
     expect(windowOpen).toBeGreaterThan(pending);
     expect(s.pendingChoice?.chooser).toBe("runner");
     expect(s.turn.pendingCorpDrawnCardId).toBe("hf-1");
+    expect(s.pendingAbilities).toHaveLength(0);
+    expect(s.reactionStack).toHaveLength(0);
+  });
+});
+
+describe("a second Bug that left play while the first one's question was open (CR 9.6.10)", () => {
+  it("does nothing, and leaves no window or drawn card behind", () => {
+    const s = createInitialState();
+    s.cards["bug-2"] = instantiateCard("bug", "bug-2", "runner:heap");
+    s.cards["hf-1"] = instantiateCard("hedge-fund", "hf-1", "corp:hq");
+    setZone(s, "runner:heap", ["bug-2"]);
+    setZone(s, "corp:hq", ["hf-1"]);
+    s.turn.pendingCorpDrawnCardId = "hf-1";
+    createPendingAbilityInstance(s, {
+      abilityKey: "on-corp-draw-card",
+      sourceId: "bug-2",
+      controller: "runner",
+      mandatory: false,
+      payload: { kind: "on_corp_draw_card", drawnCardId: "hf-1" },
+    });
+    resumePendingOnCorpDrawCard(s);
+    expect(s.pendingChoice).toBeNull();
+    expect(s.turn.pendingCorpDrawnCardId).toBeUndefined();
     expect(s.pendingAbilities).toHaveLength(0);
     expect(s.reactionStack).toHaveLength(0);
   });

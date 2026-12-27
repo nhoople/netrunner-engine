@@ -677,4 +677,31 @@ describe("follow-ups from cr-checker on RF-1", () => {
     s = must(s, { type: "choose_option", optionId: "singularity" });
     expect(windows(s, from)[0]).toBe(3);
   });
+
+  it("while picks of 'resolve N of the following' are still to come, the window they are made in waits and a newer one resolves (CR 9.2.8a, 9.2.8d)", () => {
+    const s = base();
+    s.activeSide = "runner";
+    const older = pendingGain(s, "runner", "test:runner-old");
+    const picks = openReactionWindow(s, [older], null);
+    closeReactionWindow(s, picks.id);
+    const newer = pendingGain(s, "corp", "test:corp-new");
+    const nested = openReactionWindow(s, [newer], null);
+    closeReactionWindow(s, nested.id);
+    s.pendingExclusiveChoices = {
+      sourceId: s.runner.identityId,
+      chooser: "runner",
+      options: [],
+      remaining: 1,
+      usedIds: [],
+      windowId: picks.id,
+    };
+    const [corp, runner] = [s.corp.credits, s.runner.credits];
+    resumePendingStoredConditionals(s);
+    expect([s.corp.credits, s.runner.credits]).toEqual([corp + 1, runner]);
+    // The last pick is made: the abilities of its window go on.
+    s.pendingExclusiveChoices = null;
+    resumePendingStoredConditionals(s);
+    expect([s.corp.credits, s.runner.credits]).toEqual([corp + 1, runner + 1]);
+    expect(s.pendingAbilities).toEqual([]);
+  });
 });

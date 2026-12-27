@@ -374,6 +374,7 @@ function pausedWindowGroups(state: GameState): string[][] {
  */
 export function checkpointBeforeWaitingAbilities(state: GameState): void {
   if (pausedWindowGroups(state).length === 0) return;
+  // Stryker disable next-line StringLiteral: equivalent: the name is only a label for the checkpoint in the log
   checkpointAfterInstruction(state, "pendingAbility.answered");
 }
 

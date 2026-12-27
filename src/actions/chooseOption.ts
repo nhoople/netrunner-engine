@@ -565,6 +565,7 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
         {
           state,
           sourceId,
+          // Stryker disable next-line Regex: equivalent: no option's label has "suffer" anywhere but at its start
           runnerSuffers: /^suffer\b/i.test(option.label),
         },
         option.effect,
