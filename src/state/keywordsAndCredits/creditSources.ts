@@ -1,6 +1,5 @@
 /** Which credits may pay for a thing: the credit pool, the bad publicity fund, and credits on cards (CR 1.10.3c, 1.10.4b, 1.10.5a, 10.6.2). */
 import { lingeringPlayAreaIds } from "../zones.js";
-import { isCardActive } from "../continuous/active.js";
 import type { GameState } from "../types/game.js";
 import type { CardInstance } from "../types/card.js";
 import type { Side } from "../types/shared.js";
@@ -249,9 +248,7 @@ function hostedCovers(
  * A played event is one of them (Bahia Bands).
  */
 function cardsWithCredits(state: GameState, side: Side): CardInstance[] {
-  const played = lingeringPlayAreaIds(state, side).filter((id) =>
-    isCardActive(state, id),
-  );
+  const played = lingeringPlayAreaIds(state, side);
   const inPlayArea = [state[side].identityId, ...played]
     .filter((id) => !abilitiesSuppressed(state, id))
     .map((id) => state.cards[id]!);

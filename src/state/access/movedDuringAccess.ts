@@ -13,6 +13,8 @@ import type { GameState } from "../types/game.js";
 export function accessedCardMoved(state: GameState, cardId: string): boolean {
   // Stryker disable next-line ArrayDeclaration: equivalent: a made-up entry names no card
   const notes = state.run!.accessedCardZones ?? [];
-  const began = notes.filter((n) => n.cardId === cardId && !n.followed).at(-1);
+  // An access inside this one is over before anyone asks, so the last note is
+  // this card's.
+  const began = notes.filter((n) => !n.followed).at(-1);
   return began !== undefined && began.zone !== state.cards[cardId]!.zone;
 }

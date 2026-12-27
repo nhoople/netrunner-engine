@@ -322,6 +322,7 @@ export function resolvePreAccessChoice(
       if (optionId !== id("access-tax-pay")) return null;
       const tax = card ? remoteRootAccessTax(state, card) : 0;
       if (
+        // Stryker disable next-line ObjectLiteral: equivalent: only GameNET asks whose ability it was, and GameNET and Gagarin Deep Space are both identities
         !spendCredits(state, "runner", tax, ANY_OTHER_USE, {
           causedBy: sourceId,
         })

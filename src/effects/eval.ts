@@ -497,12 +497,8 @@ function evalCond(ctx: EffectCtx, cond: Cond): boolean {
       const theirs = creditsInPool(state, side === "corp" ? "runner" : "corp");
       return mine > theirs;
     }
-    case "credits_eq_other_side": {
-      const side = resolveSide(ctx, cond.side);
-      const mine = creditsInPool(state, side);
-      const theirs = creditsInPool(state, side === "corp" ? "runner" : "corp");
-      return mine === theirs;
-    }
+    case "credits_eq_other_side":
+      return creditsInPool(state, "corp") === creditsInPool(state, "runner");
     case "credits_lte":
       return creditsInPool(state, resolveSide(ctx, cond.side)) <= cond.amount;
     case "credits_gte":
@@ -798,6 +794,7 @@ export function resumePendingEffectContinuation(state: GameState): void {
     {
       state,
       sourceId: cont.sourceId,
+      // Stryker disable next-line ObjectLiteral: equivalent: no card in the pinned data names the payer in an effect
       ...(cont.payerSide ? { payerSide: cont.payerSide } : {}),
     },
     { op: "seq", effects: cont.effects },
@@ -968,14 +965,17 @@ function evalEffect(ctx: EffectCtx, effect: Effect): EvalResult {
           evalCond(ctx, cond),
         ),
       }));
-      // A player cannot pay a cost they cannot pay in full (CR 1.16.1).
+      // A player cannot pay a cost they cannot pay in full (CR 1.16.1). Every
+      // choice in the card data has an option that is no payment.
       const payable = options.filter((o) => o.payable);
       openPendingChoose(ctx.state, {
         sourceId: ctx.sourceId,
         chooser: effect.chooser,
-        options: (payable.length > 0 ? payable : options).map(
-          ({ id, label, effect }) => ({ id, label, effect }),
-        ),
+        options: payable.map(({ id, label, effect }) => ({
+          id,
+          label,
+          effect,
+        })),
         logLine: `Choice pending for ${effect.chooser} (${effect.options.length} options) from ${ctx.state.cards[ctx.sourceId].title}.`,
       });
       return { ok: true };

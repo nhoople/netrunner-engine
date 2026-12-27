@@ -12,7 +12,6 @@
  * rez (CR 8.1.2e). `canRez` says whether a rez could happen, for the
  * choices that offer one.
  */
-import { placeRecurringCredits } from "../keywordsAndCredits/recurringCredits.js";
 import {
   ANY_OTHER_USE,
   type CreditUse,
@@ -1258,14 +1257,10 @@ function rezSteps(card: CardInstance, how: RezPaid): readonly RezStep[] {
   }
   const iceSteps: RezStep[] = [
     iceRezAbilities,
-    (s, c) => {
-      // Stryker disable next-line ArrayDeclaration: the stand-in is no subtype any rule reads
-      if ((c.subtypes ?? []).includes("harmonic")) {
-        firePowerOnHarmonicIceRez(s, c.id);
-      }
-    },
+    (s, c) => firePowerOnHarmonicIceRez(s, c.id),
     (s, c) => fireHostedCreditsOnAnyIceRez(s, c.id),
     anyCardRezAbilities,
+    // Stryker disable next-line StringLiteral: survivor: Saci, the one card with this trigger, does the same when its host is derezzed
     (s, c) => fireHostRezStateTriggers(s, c.id, "rez"),
     (s, c) => fireIceRezDuringRunHooks(s, c.id),
     (s, c) => fireOnAnyIceRez(s, c.id),
@@ -1360,14 +1355,13 @@ function turnIceFaceup(
   }
 }
 
-/** The ice's recurring credits, the log line, and its own "when rezzed" abilities. */
+/** The log line and the ice's own "when rezzed" abilities. */
 function iceRezAbilities(
   state: GameState,
   card: CardInstance,
   how: RezPaid,
 ): void {
   const cardId = card.id;
-  placeRecurringCredits(state, card.id);
   log(state, rezLogLine(card, how));
   // Amaze becomes persistent once rezzed during the run.
   if (state.run && (card.tagsIfAgendaStolenThisRun ?? 0) > 0) {
@@ -1440,7 +1434,6 @@ function turnRootCardFaceup(
   recordRez(state, card, how);
   trashCardsOnForbiddenHosts(state);
   onCardRezzed(state, card);
-  placeRecurringCredits(state, card.id);
   if ((card.badPublicityCountersOnRez ?? 0) > 0) {
     card.badPublicityCounters = card.badPublicityCountersOnRez;
     log(

@@ -29,10 +29,8 @@ function printedNumber(state: GameState, card: CardInstance): number {
  * abilities (CR 9.1.9a).
  */
 function recurringNumber(state: GameState, card: CardInstance): number {
-  const number = printedNumber(state, card);
-  if (number === 0) return 0;
   return isCardActive(state, card.id) && !abilitiesSuppressed(state, card.id)
-    ? number
+    ? printedNumber(state, card)
     : 0;
 }
 
@@ -58,18 +56,19 @@ export function refillRecurringCredits(state: GameState, side: Side): void {
   for (const card of Object.values(state.cards)) {
     if (card.side !== side) continue;
     const number = recurringNumber(state, card);
-    if (number === 0) continue;
     if ((card.recurringCredits ?? 0) >= number) continue;
     card.recurringCreditsSpent = 0;
     card.recurringCredits = number;
+    // Stryker disable next-line CallExpression: log line only; tests check state, not the log (log-reading baseline)
     refilled.push(card.title);
   }
+  // Stryker disable all: log line only; tests check state, not the log (log-reading baseline)
   if (refilled.length === 0) return;
-  // Stryker disable next-line StringLiteral,CallExpression,MethodExpression: log line only; tests check state, not the log (log-reading baseline)
   log(
     state,
     `Recurring credits are refilled on ${refilled.join(", ")} (CR ${CR.recurringCredits.number}).`,
   );
+  // Stryker restore all
 }
 
 /**

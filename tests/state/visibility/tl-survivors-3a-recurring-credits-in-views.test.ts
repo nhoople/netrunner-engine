@@ -238,6 +238,22 @@ describe("the number of credits on a card outside the servers and the rig is ope
       expect(
         engineIdView(s, viewer)[side].creditsOnCards.map((c) => c.cardId),
       ).toEqual([id]);
+      const runner = viewer === "runner" ? "self" : "opponent";
+      expect(engineIdView(s, viewer)[runner].creditsOnCards).toEqual([]);
+    },
+  );
+
+  it.each(VIEWERS)(
+    "Mumba Temple in the root of a server: the %s view shows its 2 credits there and does not list them a second time (CR 1.9.5a, 1.10.5a, 10.2.3a)",
+    (viewer) => {
+      const id = "mumba-temple-1";
+      const s = rez(
+        corpInstall(setUp({ hq: ["mumba-temple"] }), id, "new"),
+        id,
+      );
+      expect(shownCredits(s, viewer, id)).toContain(2);
+      expect(engineIdView(s, viewer).self.creditsOnCards).toEqual([]);
+      expect(engineIdView(s, viewer).opponent.creditsOnCards).toEqual([]);
     },
   );
 

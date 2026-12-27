@@ -892,9 +892,10 @@ export function applyKeywordAndCreditKinds(
           // then ends (CR 6.2.7c).
           trashCard(state, sourceId, { by: "corp" });
         }
-        // Stryker disable next-line EqualityOperator: only the log line depends on the number lost
-      } else if (loseCredits(state, "runner", 1, sourceId) > 0) {
-        log(state, `UCF — Runner loses 1¢.`);
+      } else {
+        const lost = loseCredits(state, "runner", 1, sourceId);
+        // Stryker disable next-line all: log line only; tests check state, not the log (log-reading baseline)
+        log(state, `UCF — Runner loses ${lost}¢.`);
       }
       return { ok: true };
     }
@@ -934,6 +935,7 @@ export function applyKeywordAndCreditKinds(
     case "pay_419": {
       const credits = (action as { credits?: number }).credits ?? 1;
       const paid = payForAbility(ctx, "corp", credits);
+      // Stryker disable next-line ConditionalExpression: equivalent: only the log line follows, and the same result is returned
       if (!paid.ok) return paid;
       log(
         state,

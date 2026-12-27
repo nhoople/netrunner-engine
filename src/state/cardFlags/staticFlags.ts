@@ -3,6 +3,7 @@
  * the moment that declaration names.
  */
 import { loseCredits } from "../keywordsAndCredits/spendCredits.js";
+import { placeRecurringCredits } from "../keywordsAndCredits/recurringCredits.js";
 import { rootServerOf } from "../hostingAndTrash/host.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
 import { log } from "../setupAndEnd/createGame.js";
@@ -37,6 +38,7 @@ function rezzedWith<K extends keyof CardInstance>(
 }
 
 export function onCardRezzed(state: GameState, card: CardInstance): void {
+  placeRecurringCredits(state, card.id); // CR 1.10.5b
   const bp = card.badPublicityOnRez ?? 0;
   if (bp > 0) {
     state.turn.pendingBadPublicityTake = bp;
