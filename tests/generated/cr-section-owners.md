@@ -121,11 +121,11 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.7 | Searching for Cards | area 13 |  | 246 | 564 | 80 |
 | 8.8 | Swapping Cards | area 3 |  | 103 | 247 | 47 |
 | 9.1 | General | fidelity |  | 167 | 485 | 115 |
-| 9.2 | Timing and Priority | fidelity |  | 216 | 610 | 165 |
+| 9.2 | Timing and Priority | fidelity |  | 215 | 610 | 165 |
 | 9.3 | Interpreting Card Text | fidelity |  | 94 | 241 | 89 |
 | 9.4 | Static Abilities | standardization |  | 8 | 70 | 15 |
 | 9.5 | Paid Abilities | area 11 |  | 135 | 102 | 43 |
-| 9.6 | Conditional Abilities | fidelity |  | 282 | 644 | 155 |
+| 9.6 | Conditional Abilities | fidelity |  | 281 | 644 | 155 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 9 | 2 |
 | 9.8 | Subroutines | area 11 |  | 45 | 93 | 22 |
 | 9.9 | Interrupts and Replacement Effects | fidelity |  | 219 | 342 | 81 |
@@ -134,7 +134,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.12 | Other Rules and Terminology | standardization |  | 186 | 672 | 146 |
 | 10.1 | General | reference |  | 25 | 68 | 32 |
 | 10.2 | Information | area 4 |  | 459 | 1793 | 312 |
-| 10.3 | Checkpoints | fidelity |  | 275 | 390 | 103 |
+| 10.3 | Checkpoints | fidelity |  | 274 | 390 | 103 |
 | 10.4 | Damage | area 9 |  | 49 | 149 | 57 |
 | 10.5 | Tags | area 15 |  | 20 | 38 | 10 |
 | 10.6 | Bad Publicity | area 15 |  | 8 | 71 | 23 |
