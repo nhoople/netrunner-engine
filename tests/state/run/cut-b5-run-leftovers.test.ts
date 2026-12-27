@@ -204,7 +204,7 @@ describe("Charlatan's bypass is for the encounter after the approach it was paid
     );
     s.runner.credits = 0;
     const asked: string[] = [];
-    s = playUntil(
+    playUntil(
       s,
       (x) => x.run?.phase === "movement" || runOver(x),
       events,
