@@ -7,7 +7,9 @@
  * Written from the Comprehensive Rules and the cards' printed text alone.
  * Every position is played with the game builder (tests/helpers/game.ts). Set
  * directly: credit pools and the Corp's bad publicity, since how they got
- * there is not what these tests are about.
+ * there is not what these tests are about; and, in one test, a second
+ * instruction on Shackleton Grid's ability, since no printed ability that a
+ * payment triggers has an instruction after its damage.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -37,7 +39,7 @@ import {
   toRunnerAction,
 } from "../../helpers/game.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
-import { setZone } from "../../helpers/setup.js";
+import { putCard, setZone } from "../../helpers/setup.js";
 import { walk } from "../../helpers/walk.js";
 
 beforeAll(() => {
@@ -267,6 +269,38 @@ describe("Shackleton Grid's damage comes after the additional cost to steal is p
 
   it("when the Runner survives the 4 damage, Bellona is then stolen once and nothing is paid twice (CR 1.16.10c, 10.4.4)", () => {
     expectStolenOnce(takeOffer(asked(4)), 0);
+  });
+
+  /**
+   * Plascrete Carapace may prevent the damage, so play waits in the middle of
+   * Shackleton Grid's ability. The ability is given a second instruction, 1
+   * net damage, and the Runner lets the 4 meat damage through.
+   */
+  function damageThenOneMore(grip: number): GameState {
+    let s = asked(grip);
+    putCard(s, "plascrete-carapace", "runner:installed", { id: "plascrete-1" });
+    s.cards["plascrete-1"]!.powerCounters = 4;
+    s = takeOffer(s);
+    expect(s.pendingDamage, "play waits on the 4 damage").toMatchObject({
+      type: "meat",
+      remaining: 4,
+    });
+    s.pendingEffectContinuation = {
+      sourceId: GRID,
+      effects: [{ op: "do", action: { kind: "net_damage", amount: 1 } }],
+    };
+    return act(s, { type: "accept_damage" });
+  }
+
+  it("an instruction after the damage also resolves before the steal: it flatlines the Runner and Bellona is never stolen (CR 1.16.10c, 1.7.2b)", () => {
+    const s = damageThenOneMore(4);
+    expect(s.done).toBe(true);
+    expect(s.winner).toBe("corp");
+    expect(s.runner.scoreArea).toEqual([]);
+  });
+
+  it("control: a Runner with a fifth card survives that instruction, and Bellona is then stolen once (CR 1.16.10c)", () => {
+    expectStolenOnce(damageThenOneMore(5), 0);
   });
 
   it("control: when the pool pays all 5, the Corp is not asked and Bellona is stolen (CR 1.10.3c)", () => {

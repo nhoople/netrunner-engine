@@ -185,6 +185,25 @@ describe("Lucky Charm saves a run from Ice Wall's End the run with no clicks and
     expect(state.corp.deck[0]).toBe(RD_TOP);
   });
 
+  it("letting the run end: an instruction after End the run still resolves, once (CR 6.1.4, 9.11.3)", () => {
+    // No card in the pool has an instruction after "End the run", so Ice
+    // Wall is given one by hand: the Corp gains 1 credit. Ending
+    // the run skips the phase's steps, not the rest of the resolving ability
+    // (CR 6.1.4, 9.1.2).
+    const s = toEndTheRun(atIceWall(true));
+    s.pendingEffectContinuation = {
+      sourceId: ICE_WALL,
+      effects: [
+        { op: "do", action: { kind: "gain_credits", side: "corp", amount: 1 } },
+      ],
+    };
+    const after = act(s, LET_THE_RUN_END);
+    expect(after.corp.credits).toBe(s.corp.credits + 1);
+    const { state } = thenPlayOut(s, LET_THE_RUN_END);
+    expect(state.run).toBeNull();
+    expect(state.corp.credits).toBe(s.corp.credits + 1);
+  });
+
   it("control: with no successful run on HQ this turn, End the run ends the run at once, with no interrupt and no let-the-run-end prompt, and Lucky Charm stays installed (Lucky Charm: 'Use this ability only if you made a successful run on HQ this turn')", () => {
     const atIce = atIceWall(false);
     const stop = toEndTheRun(atIce);

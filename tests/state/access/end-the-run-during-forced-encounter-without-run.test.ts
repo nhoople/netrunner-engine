@@ -32,7 +32,8 @@
  * Docklands Pass ("The first time each turn you breach HQ, access 1
  * additional card.").
  *
- * Every game is set up by legal actions (tests/helpers/game.ts).
+ * Every game is set up by legal actions (tests/helpers/game.ts); one test
+ * also opens a priority window by hand.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -222,29 +223,38 @@ function gankedThenEndTheRun(s: GameState): GameState {
   return toDecision(s);
 }
 
+/**
+ * The Corp scores an agenda and Gang Sign breaches HQ with no run in
+ * progress. Pop-up Window is rezzed at HQ, and Docklands Pass lets the Runner
+ * access a second card.
+ */
+function gangSignBreach(): GameState {
+  let s = newGame({
+    hq: ["pop-up-window", "hostile-takeover", "ganked", "hostile-takeover"],
+    grip: ["gang-sign", "docklands-pass"],
+  });
+  s = corpInstall(s, POP_UP, { ice: "hq" });
+  s = corpInstall(s, "hostile-takeover-1", "new");
+  s = advance(s, "hostile-takeover-1");
+  s = endTurn(s);
+  s = runnerInstall(s, "gang-sign-1");
+  s = runnerInstall(s, "docklands-pass-1");
+  s = rezByRun(toRunnerAction(s), "hq", POP_UP);
+  s = toCorpAction(endTurn(s));
+  s = advance(s, "hostile-takeover-1");
+  s = score(s, "hostile-takeover-1");
+  // The default Corp identity offers to add a card from Archives to HQ
+  // when an agenda is scored; the Corp declines.
+  if (s.pendingChoice?.options.some((o) => o.id === "decline")) {
+    s = answer(s, "corp", "decline");
+  }
+  s = toDecision(s);
+  return s;
+}
+
 describe("an end the run subroutine during a breach outside a run does not end that breach (CR 6.1.4b; Virtuoso ruling)", () => {
   it("in Gang Sign's breach of HQ, Pop-up Window forced by Ganked! ends the run: the encounter ends and the Runner goes on to access hostile-takeover-2 (CR 6.1.4b)", () => {
-    let s = newGame({
-      hq: ["pop-up-window", "hostile-takeover", "ganked", "hostile-takeover"],
-      grip: ["gang-sign", "docklands-pass"],
-    });
-    s = corpInstall(s, POP_UP, { ice: "hq" });
-    s = corpInstall(s, "hostile-takeover-1", "new");
-    s = advance(s, "hostile-takeover-1");
-    s = endTurn(s);
-    s = runnerInstall(s, "gang-sign-1");
-    s = runnerInstall(s, "docklands-pass-1");
-    s = rezByRun(toRunnerAction(s), "hq", POP_UP);
-    s = toCorpAction(endTurn(s));
-    s = advance(s, "hostile-takeover-1");
-    s = score(s, "hostile-takeover-1");
-    // The default Corp identity offers to add a card from Archives to HQ
-    // when an agenda is scored; the Corp declines.
-    if (s.pendingChoice?.options.some((o) => o.id === "decline")) {
-      s = answer(s, "corp", "decline");
-    }
-    s = toDecision(s);
-    s = gankedThenEndTheRun(s);
+    let s = gankedThenEndTheRun(gangSignBreach());
     // The breach goes on: a second card from HQ is offered.
     expect(
       legalActions(s).some(
@@ -254,6 +264,31 @@ describe("an end the run subroutine during a breach outside a run does not end t
     s = accessFromHq(s, "hostile-takeover-2");
     s = toDecision(s);
     s = act(s, { type: "steal_agenda", cardId: "hostile-takeover-2" });
+    expect(s.runner.scoreArea).toContain("hostile-takeover-2");
+  });
+
+  it("a window that is not a paid ability window is finished first, and then the encounter ends and the breach goes on (CR 6.1.4b, 6.8.2c)", () => {
+    let s = accessFromHq(gangSignBreach(), GANKED);
+    s = toDecision(answer(s, "corp", "trash-encounter"));
+    // Written by hand: the cards in this game leave no such window open.
+    s.priorityStack.unshift({
+      id: "pw-other",
+      stepKey: "run.otherPending",
+      nestDepth: 0,
+      consecutivePasses: 0,
+      priorityHolder: "corp",
+      checkpointId: "",
+    });
+    s = answer(s, "runner", "unless-instruction");
+    expect(s.priorityStack.map((w) => w.id)).toEqual(["pw-other"]);
+    expect(s.timingKey).toBe("run.completeOtherPriorityWindows");
+    s = toDecision(s);
+    expect(s.priorityStack).toEqual([]);
+    s = accessFromHq(s, "hostile-takeover-2");
+    s = act(toDecision(s), {
+      type: "steal_agenda",
+      cardId: "hostile-takeover-2",
+    });
     expect(s.runner.scoreArea).toContain("hostile-takeover-2");
   });
 

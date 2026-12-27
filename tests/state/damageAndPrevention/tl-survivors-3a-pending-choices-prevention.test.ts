@@ -27,6 +27,7 @@ import {
   newGame,
   passRun,
   play,
+  rez,
   runnerInstall,
   serverOf,
   startRun,
@@ -415,6 +416,28 @@ describe("Retribution against Sacrificial Construct, Fall Guy, LLDS Energy Regul
     expect(usable(s)).toEqual(names(CONSTRUCT, LLDS_TRASH));
     expectRefused(s, LLDS_PAY);
     expectTrashed(s, must(s, LLDS_TRASH), ["llds-energy-regulator-1"]);
+  });
+
+  it("Elizabeth Mills trashes Crash Space: the Corp takes 1 bad publicity whether Fall Guy prevents the trash or not (CR 9.2.9, 9.11.3)", () => {
+    // Elizabeth Mills: "[click], [trash]: Trash 1 installed location
+    // resource. Take 1 bad publicity." Two sentences, two instructions.
+    const rig = ["crash-space", "fall-guy"];
+    let s = newGame({ hq: ["elizabeth-mills"], grip: rig });
+    s = rez(corpInstall(s, "elizabeth-mills-1", "new"), "elizabeth-mills-1");
+    s = endTurn(withRig(s, rig));
+    s = must(s, use("elizabeth-mills-1", "elizabeth-mills-trash-location"));
+    expect(usable(s)).toEqual(names(FALL_GUY));
+    expect(s.corp.badPublicity).toBe(0);
+
+    const saved = must(s, FALL_GUY);
+    expect(saved.runner.installed).toEqual(["crash-space-1"]);
+    expect(saved.corp.badPublicity).toBe(1);
+    expectCorpGoesOn(saved);
+
+    const trashed = must(s, { type: "accept_installed_trash" });
+    expect(trashed.runner.installed).toEqual(["fall-guy-1"]);
+    expect(trashed.corp.badPublicity).toBe(1);
+    expectCorpGoesOn(trashed);
   });
 });
 

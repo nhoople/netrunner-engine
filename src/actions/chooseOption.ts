@@ -868,13 +868,12 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
   }
 
   // The abilities that a payment during an access triggered have resolved;
-  // what was paid for does now (CR 1.16.3), unless the game is over.
-  if (!state.done) {
-    if (state.pendingStealAgendaId) {
-      return stealNowPaidFor(state, state.pendingStealAgendaId);
-    }
-    if (state.pendingPaidAccess) return carryOutPaidAccess(state);
+  // what was paid for does now (CR 1.16.3). When they ended the game, this
+  // function returned at its start.
+  if (state.pendingStealAgendaId) {
+    return stealNowPaidFor(state, state.pendingStealAgendaId);
   }
+  if (state.pendingPaidAccess) return carryOutPaidAccess(state);
 
   if (state.pendingTrashAccessedCardId) {
     const cardId = state.pendingTrashAccessedCardId;
