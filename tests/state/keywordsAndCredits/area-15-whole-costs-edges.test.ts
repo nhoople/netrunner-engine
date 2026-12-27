@@ -208,6 +208,36 @@ describe("Which trashes ask for Daniela Jorge Inácio's additional cost (CR 1.16
     expect(s.runner.hand).toEqual(before.runner.hand);
   });
 
+  it("a Corp card's ability that trashes every installed Corp card asks for no payment, and trashes her with the rest (CR 1.14.5, 1.16.10)", () => {
+    const s = withInstalled(
+      ["daniela-jorge-inacio", "pad-campaign"],
+      ["easy-mark", "easy-mark"],
+    );
+    const r = evalEffect(
+      { state: s, sourceId: PAD },
+      { op: "do", action: { kind: "trash_all_installed_corp_cards" } },
+    );
+    expect(r.ok).toBe(true);
+    expect(s.pendingChoice).toBeNull();
+    expect(s.cards[DANIELA]!.zone).toBe("corp:archives");
+    expect(s.cards[PAD]!.zone).toBe("corp:archives");
+    expect(s.runner.hand).toHaveLength(2);
+  });
+
+  it("the same instruction of a Runner card waits for the answer about her (CR 1.16.10a)", () => {
+    const s = withInstalled(
+      ["daniela-jorge-inacio", "pad-campaign"],
+      ["easy-mark", "easy-mark"],
+    );
+    const r = evalEffect(
+      { state: s, sourceId: s.runner.identityId },
+      { op: "do", action: { kind: "trash_all_installed_corp_cards" } },
+    );
+    expect(r).toEqual({ ok: true });
+    expect(optionFor(s, "Do not trash Daniela Jorge Inácio")).toBeDefined();
+    expect(s.cards[PAD]!.zone).toMatch(/:root$/);
+  });
+
   it("Apocalypse with too few cards left to pay for her asks nothing: she stays and the other Corp cards are trashed (CR 1.2.4, 1.16.10b)", () => {
     let s = withInstalled(
       ["daniela-jorge-inacio", "pad-campaign"],
@@ -430,6 +460,19 @@ describe("The one payability check (CR 1.16.1)", () => {
     expect(canPayMoshing(3)).toBe(true);
   });
 
+  it("each kind of counter on a card pays its own part of a cost (CR 1.16.1)", () => {
+    const s = withInstalled(["pad-campaign"], []);
+    const pad = s.cards[PAD]!;
+    const both = { virusCounters: 1, powerCounters: 1 };
+    pad.virusCounters = 2;
+    pad.powerCounters = 0;
+    expect(canPayAll(s, "corp", [{ cost: both, source: pad }])).toBe(false);
+    pad.powerCounters = 1;
+    expect(canPayAll(s, "corp", [{ cost: both, source: pad }])).toBe(true);
+    // A cost with no card of its own has no counters to remove.
+    expect(canPayAll(s, "corp", [{ cost: both }])).toBe(false);
+  });
+
   it("a cost written in a way the check does not know cannot be paid", () => {
     const s = withInstalled([], ["easy-mark"]);
     const effect = {
@@ -455,5 +498,41 @@ describe("Shattered Remains with a Corp that has no credits (CR 1.16.11a)", () =
     expect(r).toEqual({ ok: true });
     expect(s.pendingChoice).toBeNull();
     expect(eventsOf(s).filter((e) => e.kind === "trash_card")).toEqual([]);
+  });
+});
+
+describe("Imp: a hosted virus counter trashes the accessed card (CR 1.16.1, 1.16.3)", () => {
+  const TRASH: Action = { type: "access_trash_with_virus", cardId: PAD };
+
+  /** The Runner accesses PAD Campaign with these Imps, by their counters. */
+  function accessingWithImps(counters: number[]): GameState {
+    let s = withInstalled(
+      ["pad-campaign"],
+      counters.map(() => "imp"),
+    );
+    // How the Runner came to have the memory and credits does not matter here.
+    s.runner.credits = 20;
+    counters.forEach((n, i) => {
+      s = toRunnerAction(runnerInstall(s, `imp-${i + 1}`));
+      s.cards[`imp-${i + 1}`]!.virusCounters = n;
+    });
+    return runToAccess(s, serverOf(s, PAD), PAD);
+  }
+
+  it("with two Imps and a counter on the second alone, the second pays", () => {
+    const s = accessingWithImps([0, 1]);
+    const r = applyAction(s, TRASH);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.state.cards["imp-2"]!.virusCounters).toBe(0);
+    expect(r.state.cards[PAD]!.zone).toBe("corp:archives");
+  });
+
+  it("with no counter on Imp, the refusal is about Imp", () => {
+    const r = applyAction(accessingWithImps([0]), TRASH);
+    expect(r).toMatchObject({
+      ok: false,
+      error: "No Imp virus trash available.",
+    });
   });
 });

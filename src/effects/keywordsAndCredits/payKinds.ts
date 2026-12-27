@@ -176,11 +176,9 @@ export function applyPayKinds(
           },
         });
       }
-      // Paid together with Hacktivist Meeting's random trash for a
-      // non-ice card (CR 1.16.10b): trashing 3 must leave 1 more in HQ.
-      const rezzing = state.cards[sourceId];
-      const hacktivist =
-        rezzing?.type !== "ice" && hacktivistMeetingRequiresHqTrash(state);
+      // Paid together with Hacktivist Meeting's random trash: Plutus is
+      // not ice (CR 1.16.10b): trashing 3 must leave 1 more in HQ.
+      const hacktivist = hacktivistMeetingRequiresHqTrash(state);
       const fromHq = { trashFromHq: 3 + (hacktivist ? 1 : 0) };
       if (canPayAll(state, "corp", [{ cost: fromHq }])) {
         options.push({
@@ -191,6 +189,7 @@ export function applyPayKinds(
             action: {
               kind: "trash_hq",
               amount: 3,
+              // Stryker disable next-line StringLiteral: equivalent: any value but "random" has the Corp choose
               pick: "choose",
               reveal: true,
             },

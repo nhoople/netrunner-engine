@@ -481,6 +481,7 @@ export function stealDecision(
       }
     }
     if (!haarpsichordBlocks && !ohGridBlocks) {
+      // Stryker disable next-line StringLiteral: equivalent: neither string is a server's id
       const costs = stealCostParts(state, id, attacked ?? "");
       stealLegal = canPayAll(state, "runner", costs);
       additionalCost = costs.length > 0;

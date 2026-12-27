@@ -29,8 +29,10 @@ export function askForSetCosts(
 ): string[] | null {
   const { state, sourceId } = ctx;
   if (controllerOf(state, sourceId) !== "runner") return [...ids];
+  // Stryker disable ArrayDeclaration: equivalent: a made-up entry is no card's id
   const paidFor = action.costsPaidFor ?? [];
   const kept = [...(action.notPaidFor ?? [])];
+  // Stryker restore ArrayDeclaration
   for (const cardId of ids) {
     if (paidFor.includes(cardId) || kept.includes(cardId)) continue;
     const asked = askAdditionalTrashCost(state, {

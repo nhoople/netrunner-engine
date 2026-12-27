@@ -23327,10 +23327,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/keywordsAndCredits/payKinds.ts#applyPayKinds",
-          "kinds": []
-        },
-        {
           "site": "src/effects/rez/derezKinds.ts#applyDerezKinds",
           "kinds": []
         },

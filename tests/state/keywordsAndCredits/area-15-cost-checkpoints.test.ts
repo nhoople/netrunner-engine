@@ -88,8 +88,8 @@ describe("Gagarin Deep Space: what paying to access makes pending resolves befor
     expect(title(asked)).toBeNull();
     // Take the answer alone: `act` would pass on through the access.
     const answered = takeListed(asked, optionFor(asked, "Decline")).state;
-    const seen = walk(answered, (x) => title(x) === "PAD Campaign");
-    expect(title(seen)).toBe("PAD Campaign");
+    // What was paid for comes next, with nothing in between.
+    expect(title(answered)).toBe("PAD Campaign");
   });
 
   it("control: with a credit left, Dadiana Chacon stays and the access goes on with no damage (CR 1.16.10c)", () => {

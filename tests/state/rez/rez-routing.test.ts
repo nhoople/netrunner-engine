@@ -618,4 +618,32 @@ describe("A cost paid before the rez is not checked again (CR 1.16.10b)", () => 
     card(s, "plutus", "pl-1", "server:remote-1:root");
     expect(canRez(s, "pl-1")).toBe(false);
   });
+
+  it.each([
+    [3, ["Forfeit Hostile Takeover"]],
+    [4, ["Forfeit Hostile Takeover", "Reveal and trash 3 cards from HQ"]],
+  ])(
+    "with Hacktivist Meeting active and %i cards in HQ, the ways to pay for Plutus leave a card for its random trash: %j (CR 1.16.10b)",
+    (cards, offered) => {
+      const s = corpTurn(10, cards);
+      hacktivist(s);
+      card(s, "hostile-takeover", "ag-1", "corp:score").faceup = true;
+      card(s, "plutus", "pl-1", "server:remote-1:root");
+      card(s, "executive-boot-camp", "ebc-1", "server:remote-2:root", true);
+      runKind(s, "ebc-1", "may_rez_card_with_discount", { discount: 1 });
+      const t = choose(s, "rez-discount:pl-1");
+      expect(t.pendingChoice!.options.map((o) => o.label)).toEqual(offered);
+    },
+  );
+
+  it("the Corp chooses which 3 cards of HQ to trash for Plutus (CR 1.16.10)", () => {
+    const s = corpTurn(10, 4);
+    card(s, "hostile-takeover", "ag-1", "corp:score").faceup = true;
+    card(s, "plutus", "pl-1", "server:remote-1:root");
+    card(s, "executive-boot-camp", "ebc-1", "server:remote-2:root", true);
+    runKind(s, "ebc-1", "may_rez_card_with_discount", { discount: 1 });
+    const t = choose(choose(s, "rez-discount:pl-1"), "trash-hq-3");
+    expect(t.pendingChoice!.chooser).toBe("corp");
+    expect(t.corp.hand).toHaveLength(4);
+  });
 });

@@ -245,6 +245,7 @@ export function applyAccessKinds(
     case "mark_additional_trash_cost_paid": {
       // The trash that waits goes ahead (Daniela Jorge Inácio, CR 1.16.10c).
       const paid = state.pendingPaidAccess;
+      // Stryker disable next-line ConditionalExpression,OptionalChaining: equivalent: only a waiting trash asks for this cost
       if (paid?.act === "trash") paid.additionalCost = "paid";
       return { ok: true };
     }
