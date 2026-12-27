@@ -106,7 +106,7 @@ export {
  */
 
 function maybeFireDadianaChaconZeroCredits(state: GameState): void {
-  if (state.runner.credits !== 0) return;
+  if (creditsInPool(state, "runner") !== 0) return;
   for (const rid of [...state.runner.installed]) {
     const card = state.cards[rid];
     const n = card?.trashSelfAndMeatDamageWhenCreditsZero;
@@ -983,14 +983,17 @@ function evalEffect(ctx: EffectCtx, effect: Effect): EvalResult {
           evalCond(ctx, cond),
         ),
       }));
-      // A player cannot pay a cost they cannot pay in full (CR 1.16.1).
+      // A player cannot pay a cost they cannot pay in full (CR 1.16.1). Every
+      // choice in the card data has an option that is no payment.
       const payable = options.filter((o) => o.payable);
       openPendingChoose(ctx.state, {
         sourceId: ctx.sourceId,
         chooser: effect.chooser,
-        options: (payable.length > 0 ? payable : options).map(
-          ({ id, label, effect }) => ({ id, label, effect }),
-        ),
+        options: payable.map(({ id, label, effect }) => ({
+          id,
+          label,
+          effect,
+        })),
         logLine: `Choice pending for ${effect.chooser} (${effect.options.length} options) from ${ctx.state.cards[ctx.sourceId].title}.`,
       });
       return { ok: true };

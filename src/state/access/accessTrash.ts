@@ -613,6 +613,7 @@ export function findCupellationHost(state: GameState): string | null {
  */
 export function midAccessActions(state: GameState): Action[] {
   const cardId = state.run?.accessingCardId;
+  // Stryker disable next-line ConditionalExpression,LogicalOperator,ArrayDeclaration: equivalent: the access of a card that moved is over before its choices are asked for
   if (!cardId || accessedCardMoved(state, cardId)) return [];
   const seen = new Set<string>();
   const trashing: Action[] = [];
