@@ -42,13 +42,13 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.7 | Ending the Game | area 16 |  | 35 | 89 | 32 |
 | 1.8 | Cards | reference |  | 52 | 103 | 40 |
 | 1.9 | Counters and Tokens | area 12 |  | 10 | 41 | 17 |
-| 1.10 | Credits | area 15 |  | 58 | 306 | 51 |
+| 1.10 | Credits | area 15 |  | 58 | 309 | 51 |
 | 1.11 | Clicks | area 11 |  | 31 | 19 | 12 |
 | 1.12 | Objects | area 2 |  | 79 | 229 | 75 |
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 168 | 390 | 108 |
 | 1.14 | Ownership and Control | area 11 |  | 119 | 343 | 126 |
 | 1.15 | Targets | area 11 |  | 77 | 454 | 140 |
-| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 374 | 1154 | 264 |
+| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 374 | 1155 | 264 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 48 | 106 | 47 |
 | 1.18 | Advancing Cards | area 12 |  | 29 | 113 | 41 |
 | 1.19 | Trashing | area 1 |  | 134 | 103 | 58 |
@@ -116,7 +116,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.2 | Card Movements | reference | 8.2.2 → fidelity | 14 | 62 | 30 |
 | 8.3 | Arranging and Rearranging Cards | area 2 |  | 30 | 97 | 20 |
 | 8.4 | Drawing Cards | area 13 |  | 51 | 47 | 20 |
-| 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 485 | 1691 | 257 |
+| 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 485 | 1692 | 258 |
 | 8.6 | Playing Events and Operations | area 11 |  | 106 | 174 | 50 |
 | 8.7 | Searching for Cards | area 13 |  | 246 | 564 | 80 |
 | 8.8 | Swapping Cards | area 3 |  | 103 | 247 | 47 |
@@ -129,7 +129,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.7 | Play Abilities | area 11 |  | 4 | 9 | 2 |
 | 9.8 | Subroutines | area 11 |  | 45 | 93 | 22 |
 | 9.9 | Interrupts and Replacement Effects | fidelity |  | 219 | 339 | 79 |
-| 9.10 | Lingering Effects | standardization |  | 93 | 93 | 33 |
+| 9.10 | Lingering Effects | standardization |  | 93 | 94 | 33 |
 | 9.11 | Identifying Instructions | fidelity |  | 38 | 128 | 43 |
 | 9.12 | Other Rules and Terminology | standardization |  | 188 | 669 | 144 |
 | 10.1 | General | reference |  | 25 | 68 | 32 |
