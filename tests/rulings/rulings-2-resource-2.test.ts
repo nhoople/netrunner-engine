@@ -218,7 +218,7 @@ describe("PAD Tap", () => {
     return take ? choose(s, take) : s;
   }
 
-  it.skip("PAD Tap: the Corp taking credits from Adonis Campaign is gaining credits through a card ability, so the Runner may gain 1 credit (ruling 1; filed, area 15, CR 1.2.1: Adonis Campaign credits do not trigger it)", () => {
+  it("PAD Tap: the Corp taking credits from Adonis Campaign is gaining credits through a card ability, so the Runner may gain 1 credit (ruling 1; CR 1.10.4a)", () => {
     let s = newGame({ hq: ["adonis-campaign"], grip: ["pad-tap"] });
     s = corpInstall(s, "adonis-campaign-1", "new");
     s = rez(s, "adonis-campaign-1");
@@ -415,7 +415,7 @@ describe("Mystic Maemi", () => {
     s = play(s, "isolation-1");
     // Maemi is the only installed resource; the engine asks only if it
     // offers a choice.
-    if (s.pendingChoice) s = choose(s, "trash-own:mystic-maemi-1");
+    if (s.pendingChoice) s = choose(s, "cost-card:mystic-maemi-1");
     expect(s.runner.discardPile).toEqual(
       expect.arrayContaining(["mystic-maemi-1", "isolation-1"]),
     );
@@ -1060,7 +1060,7 @@ describe("The Class Act", () => {
     s = runnerInstall(s, "the-class-act-1");
     s = play(s, "isolation-1");
     // Isolation's additional cost: trash the one installed resource.
-    if (s.pendingChoice) s = choose(s, "trash-own:the-class-act-1");
+    if (s.pendingChoice) s = choose(s, "cost-card:the-class-act-1");
     expect(s.runner.discardPile).toContain("the-class-act-1");
     const hand = s.runner.hand.length;
     const stack = s.runner.deck.length;

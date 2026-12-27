@@ -282,26 +282,13 @@ export function applyRunnerInstalledTrashKinds(
           cites: [CR.trashing],
         };
       }
-      if (resources.length === 1) {
-        const resId = resources[0]!;
-        const title = state.cards[resId].title;
-        trashCard(state, resId, { by: controllerOf(state, sourceId) });
-        log(state, `Trash own resource ${title} (CR ${CR.trashing.number}).`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "runner",
-        options: resources.map((id) => ({
-          id: `trash-own:${id}`,
-          label: `Trash ${state.cards[id]!.title}`,
-          effect: {
-            op: "do" as const,
-            action: { kind: "trash_runner_rig_card" as const, cardId: id },
-          },
-        })),
-        logLine: `${source.title} — Runner must trash an installed resource (CR ${CR.trashing.number}).`,
-      });
+      // The Runner's pick for this cost comes with the action (CR 1.16.1).
+      const resId =
+        resources.find((id) => state.costCardIds?.includes(id)) ??
+        resources[0]!;
+      const title = state.cards[resId]!.title;
+      trashCard(state, resId, { by: controllerOf(state, sourceId) });
+      log(state, `Trash own resource ${title} (CR ${CR.trashing.number}).`);
       return { ok: true };
     }
 

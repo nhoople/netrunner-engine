@@ -974,8 +974,8 @@ export function applyKeywordAndCreditKinds(
       if (!source) return { ok: true };
       const take = Math.min(action.amount, source.hostedCredits ?? 0);
       if (take <= 0) return { ok: true };
-      state.runner.credits += take;
       source.hostedCredits = 0;
+      grantAbilityCredits(ctx, "runner", take);
       trashCard(state, sourceId, { by: controllerOf(state, sourceId) });
       log(state, `Jackpot! — take ${take}¢ and trash.`);
       return { ok: true };
@@ -1082,7 +1082,7 @@ export function applyKeywordAndCreditKinds(
       const n = Math.min(action.amount ?? 0, card?.hostedCredits ?? 0);
       if (!card || n <= 0) return { ok: true };
       card.hostedCredits = (card.hostedCredits ?? 0) - n;
-      state.corp.credits += n;
+      grantAbilityCredits(ctx, "corp", n);
       log(
         state,
         `Sealed Vault — take ${n}¢ to pool (${card.hostedCredits} hosted).`,

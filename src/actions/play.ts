@@ -14,7 +14,7 @@ import { withCharacteristics } from "../state/visibility/facedown.js";
 import { log } from "../state/setupAndEnd/createGame.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
-import { evalEffect } from "../effects/eval.js";
+import { type EvalResult, evalEffect } from "../effects/eval.js";
 import {
   fireGrayBlackOpsTrashedHooks,
   fireOnAfterOperationOrExpendable,
@@ -797,6 +797,26 @@ export function playOperation(
   return continuePlayedOperation(state, cardId, cost);
 }
 
+/**
+ * Pay the additional cost printed on a card being played. It is part of the
+ * play cost, so it is paid before that cost's checkpoint (CR 1.16.3).
+ */
+function payPlayAdditionalCost(
+  state: GameState,
+  card: CardInstance,
+  cite: RuleCite,
+): Extract<EvalResult, { ok: false }> | undefined {
+  if (!card.playAdditionalCost) return undefined;
+  const paid = evalEffect(
+    { state, sourceId: card.id },
+    card.playAdditionalCost,
+  );
+  if (!paid.ok) return paid;
+  // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
+  log(state, `Additional cost paid for ${card.title} (CR ${cite.number}).`);
+  return undefined;
+}
+
 /** Finish an operation after its play cost, including a chosen X (CR 8.6.2a). */
 export function continuePlayedOperation(
   state: GameState,
@@ -810,6 +830,7 @@ export function continuePlayedOperation(
     state.turn.lastPlayCostX = chosenX;
     log(state, `X chosen as ${chosenX} (CR ${CR.playCostX.number}).`);
   }
+  let unpaid: Extract<EvalResult, { ok: false }> | undefined;
   withCostCheckpoint(state, "play_operation", () => {
     // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: no card in the pinned data pays for operations
     spendCredits(state, "corp", paidCredits, { for: "play", cardId });
@@ -817,7 +838,9 @@ export function continuePlayedOperation(
       state,
       `Play cost of ${paidCredits}¢ paid (CR ${CR.playCostStep.number}).`,
     );
+    unpaid = payPlayAdditionalCost(state, card, CR.playOperation);
   });
+  if (unpaid) return fail(unpaid.error, unpaid.cites);
   notePlayedCardBecomesActive(state, cardId);
   state.turn.operationPaidWindowOpen = true;
   noteCorpOperationPlayed(state, cardId);
@@ -832,14 +855,6 @@ export function continuePlayedOperation(
       state.removedFromGame.push(cardId);
     }
     log(state, `${card.title} is removed from the game instead of trashing.`);
-  }
-  if (card.playAdditionalCost) {
-    const r = evalEffect({ state, sourceId: cardId }, card.playAdditionalCost);
-    if (!r.ok) return fail(r.error, r.cites);
-    log(
-      state,
-      `Additional cost paid for ${card.title} (CR ${CR.playOperation.number}).`,
-    );
   }
   if (card.subliminalMessaging) {
     const isFirstSubliminal = !state.turn.subliminalPlayedThisTurn;
@@ -1245,10 +1260,13 @@ export function playEvent(
     state.runner.clicks -= extraClick;
   }
   placeEventInPlayArea(state, cardId, blingHostId);
+  let unpaid: Extract<EvalResult, { ok: false }> | undefined;
   withCostCheckpoint(state, "play_event", () => {
     spendCredits(state, "runner", cost, { for: "play", cardId });
     log(state, `Play cost of ${cost}¢ paid (CR ${CR.playCostStep.number}).`);
+    unpaid = payPlayAdditionalCost(state, card, CR.playEvent);
   });
+  if (unpaid) return fail(unpaid.error, unpaid.cites);
   state.turn.patchworkPendingDiscountThisAction = 0;
   if (card.briberyPlayCostX) {
     // Bribery: the X chosen for its play cost is the Corp's additional
@@ -1267,14 +1285,6 @@ export function playEvent(
   }
   if ((card.powerCountersOnPlay ?? 0) > 0) {
     card.powerCounters = card.powerCountersOnPlay;
-  }
-  if (card.playAdditionalCost) {
-    const r = evalEffect({ state, sourceId: cardId }, card.playAdditionalCost);
-    if (!r.ok) return fail(r.error, r.cites);
-    log(
-      state,
-      `Additional cost paid for ${card.title} (CR ${CR.playEvent.number}).`,
-    );
   }
   log(
     state,

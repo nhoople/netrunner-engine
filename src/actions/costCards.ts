@@ -22,6 +22,7 @@ import type { PendingCost } from "../state/types/pendingChoices.js";
 import type { RuleCite } from "../state/types/restrictions.js";
 import { CR } from "../timing/labels.js";
 import { paidAbilityCostAndPayer } from "./paidAbility.js";
+import { withCharacteristics } from "../state/visibility/facedown.js";
 import { derezCostTargets } from "../state/rez/rez.js";
 import { pickMayStop } from "../effects/triggers/chooseCards.js";
 import {
@@ -111,7 +112,25 @@ export function costCardNeedForAction(
     }
     case "play_event": {
       const card = state.cards[action.cardId];
-      const count = gripCardsTrashedToPlay(card?.playAdditionalCost);
+      const cost = card?.playAdditionalCost;
+      if (
+        cost?.op === "do" &&
+        cost.action.kind === "trash_own_resource" &&
+        state.runner.hand.includes(action.cardId)
+      ) {
+        return {
+          payer: "runner",
+          // A facedown card has no characteristics (CR 8.1.4a).
+          candidates: state.runner.installed.filter(
+            (id) => withCharacteristics(state, id)?.type === "resource",
+          ),
+          count: 1,
+          what: "trash as an additional cost",
+          hidden: false,
+          sourceId: action.cardId,
+        };
+      }
+      const count = gripCardsTrashedToPlay(cost);
       if (!card || count <= 0 || !state.runner.hand.includes(action.cardId)) {
         return null;
       }
