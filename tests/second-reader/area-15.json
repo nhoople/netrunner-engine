@@ -14841,6 +14841,519 @@
           "why": "CR 1.16.11b: the cost was paid, so the run is not ended."
         }
       ]
+    },
+    {
+      "id": "1.16.5c-whistleblower#a",
+      "example": "1.16.5c-whistleblower",
+      "confidence": "derived",
+      "rules": [
+        "1.16.5",
+        "1.16.5c",
+        "1.16.10",
+        "1.16.10a",
+        "1.16.11a",
+        "1.17.3d",
+        "6.9.5a",
+        "7.1.6",
+        "7.1.6a",
+        "7.1.7",
+        "7.2.1"
+      ],
+      "cards": [
+        "Whistleblower",
+        "Obokata Protocol"
+      ],
+      "position": "Runner's turn: 4 clicks, 5 credits, exactly 3 cards in grip. Whistleblower is installed. Obokata Protocol (additional cost to steal: suffer 4 net damage) is the only card in the root of remote server 1, which no ice protects.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner takes the basic action to run remote server 1. There is no ice, and the run is declared successful."
+        },
+        {
+          "label": "whistleblower",
+          "do": "When the run is declared successful, the Runner uses Whistleblower: trashes it and names Obokata Protocol."
+        },
+        {
+          "label": "access",
+          "do": "The Runner breaches remote server 1 and accesses Obokata Protocol."
+        },
+        {
+          "label": "decline",
+          "do": "Probe: at that access, the Runner declines to steal Obokata Protocol."
+        }
+      ],
+      "expect": [
+        {
+          "at": "whistleblower",
+          "observe": "zone(Whistleblower)",
+          "equals": "heap",
+          "why": "Printed: \"Whenever you make a successful run, you may trash this resource to choose a card name.\" Trashing it is the nested cost the Runner pays to name a card (CR 1.16.11a), at step 6.9.5a, before the breach."
+        },
+        {
+          "at": "access",
+          "observe": "zone(Obokata Protocol)",
+          "equals": "runner-score",
+          "why": "Printed (Whistleblower): \"The next time this run you access an agenda with the chosen name, steal it, ignoring all costs. (You are no longer accessing it.)\" Obokata Protocol has the chosen name, so it is stolen when it is accessed (CR 7.2.1), with no payment: CR 1.16.5c \"If a player is directed to ignore \"all costs\", all elements of the relevant cost are removed, including additional costs, so that the total cost becomes 0.\" Whistleblower ruling 1 (Downfall Release Notes): it \"lets the Runner steal it before any 'when accessed' abilities resolve\" and \"lets the Runner ignore additional costs to steal agendas like the one imposed by Red Herrings or the one on Obokata Protocol.\""
+        },
+        {
+          "at": "access",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "CR 1.16.5c removes Obokata Protocol's \"suffer 4 net damage\" from the cost to steal, so the Runner suffers no damage and trashes no card: the 3 cards in grip stay."
+        },
+        {
+          "at": "access",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "CR 1.16.5c: the total cost to steal is 0. The run cost a click and no credits, and Whistleblower's own cost is trashing itself, so the pool still holds 5."
+        },
+        {
+          "at": "decline",
+          "observe": "legal(decline)",
+          "equals": false,
+          "why": "Whistleblower says \"steal it\", with no \"may\". CR 1.17.3d: \"The Runner cannot decline to steal an agenda they access, unless there is an additional cost to steal that agenda and the Runner cannot or does not wish to pay it.\" CR 1.16.10a lets a player decline only when the forced effect \"has an additional cost\", and CR 1.16.5c has removed the additional cost from this steal, so there is nothing to decline and no choice is offered."
+        }
+      ]
+    },
+    {
+      "id": "1.16.5c-whistleblower#b",
+      "example": "1.16.5c-whistleblower",
+      "confidence": "inferred",
+      "rules": [
+        "1.7.2b",
+        "1.16.1",
+        "1.16.1b",
+        "1.16.5c",
+        "1.16.10",
+        "1.16.10a",
+        "1.16.10b",
+        "1.16.11a",
+        "1.17.3d",
+        "6.9.5a",
+        "7.1.6",
+        "7.1.6a",
+        "7.2.3",
+        "10.4.4"
+      ],
+      "cards": [
+        "Whistleblower",
+        "Obokata Protocol",
+        "NAPD Contract"
+      ],
+      "position": "Runner's turn: 4 clicks, 5 credits, exactly 3 cards in grip. Whistleblower is installed. Obokata Protocol (additional cost to steal: suffer 4 net damage) is the only card in the root of remote server 1, which no ice protects.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner takes the basic action to run remote server 1. There is no ice, and the run is declared successful."
+        },
+        {
+          "label": "whistleblower",
+          "do": "When the run is declared successful, the Runner uses Whistleblower: trashes it and names NAPD Contract."
+        },
+        {
+          "label": "access",
+          "do": "The Runner breaches remote server 1 and accesses Obokata Protocol. The access reaches the step where the Runner must steal an accessed agenda (CR 7.2.3)."
+        },
+        {
+          "label": "steal",
+          "do": "Probe: the Runner chooses to suffer the 4 net damage to steal Obokata Protocol."
+        },
+        {
+          "label": "decline",
+          "do": "From the same position: the Runner declines to suffer the net damage."
+        }
+      ],
+      "expect": [
+        {
+          "at": "whistleblower",
+          "observe": "zone(Whistleblower)",
+          "equals": "heap",
+          "why": "Printed: \"Whenever you make a successful run, you may trash this resource to choose a card name.\" Trashing it is the nested cost the Runner pays to name a card (CR 1.16.11a), at step 6.9.5a, before the breach."
+        },
+        {
+          "at": "access",
+          "observe": "zone(Obokata Protocol)",
+          "equals": "root:remote",
+          "why": "Printed (Whistleblower): \"The next time this run you access an agenda with the chosen name, steal it, ignoring all costs.\" The chosen name is NAPD Contract and the accessed agenda is Obokata Protocol, so Whistleblower does nothing here: nothing is stolen on access and no cost is ignored (CR 1.16.5c applies only where a player \"is directed to ignore\" costs). The agenda is still in the root while the Runner decides at CR 7.2.3."
+        },
+        {
+          "at": "access",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "Nothing has been paid yet: the 4 net damage is an additional cost (printed on Obokata Protocol), suffered only if the Runner chooses to pay it (CR 1.16.10a)."
+        },
+        {
+          "at": "decline",
+          "observe": "legal(decline)",
+          "equals": true,
+          "why": "Stated by the CR 1.16.10a example: \"The Runner accesses Obokata Protocol. Normally the Runner must steal agendas that they access, but because Obokata Protocol has an additional cost to steal, the Runner can decline to suffer the net damage and not steal the agenda.\" Also CR 7.1.6a and 1.17.3d. The cost stands because Whistleblower named another card."
+        },
+        {
+          "at": "steal",
+          "observe": "legal(steal)",
+          "equals": true,
+          "why": "The inferred expectation of this case. The cost is the effect \"suffer 4 net damage\" (CR 1.16.1: a cost can be \"an effect a player must resolve\"), and the test CR 1.16.1b's example applies is whether the Runner could \"currently take 4 damage if instructed to\". With 3 cards in grip the Runner can take 4 net damage: CR 10.4.4 \"If the Runner takes more damage than the number of cards in their grip, they are flatlined\" (also 1.7.2b). So the Runner may choose to pay, and paying flatlines them. Rejected reading: CR 1.16.1 \"If a player cannot pay the full cost ... with cards and counters they control, they cannot use the effect\" means 3 cards cannot pay 4 damage, so only the decline is offered. No rule or ruling read for this case says either in so many words. On both readings the steal is never free: the Runner cannot take Obokata Protocol without the 4 net damage (CR 1.16.10, 1.16.10b)."
+        },
+        {
+          "at": "decline",
+          "observe": "zone(Obokata Protocol)",
+          "equals": "root:remote",
+          "why": "CR 1.16.10a: declining the additional cost prevents \"that effect from occurring\", so the agenda is not stolen and stays installed in the root of remote server 1 (CR 7.1.6a: \"The Runner can decline to pay such costs and not steal the agenda\")."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "The Runner declined the cost, so no net damage is suffered (CR 1.16.10a example: \"decline to suffer the net damage\")."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Nothing in this line costs credits: the run costs a click, Whistleblower's cost is trashing itself, and the declined cost is net damage."
+        }
+      ]
+    },
+    {
+      "id": "1.16.5c-whistleblower#c",
+      "example": "1.16.5c-whistleblower",
+      "confidence": "derived",
+      "rules": [
+        "1.16.5",
+        "1.16.5c",
+        "1.16.10",
+        "1.16.10a",
+        "1.16.11a",
+        "1.17.3d",
+        "6.9.5a",
+        "7.1.6",
+        "7.1.6a",
+        "7.1.7",
+        "7.2.1"
+      ],
+      "cards": [
+        "Whistleblower",
+        "NAPD Contract"
+      ],
+      "position": "Runner's turn: 4 clicks, 2 credits, exactly 3 cards in grip. Whistleblower is installed. NAPD Contract (additional cost to steal: pay 4 credits) is the only card in the root of remote server 1, which no ice protects.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner takes the basic action to run remote server 1. There is no ice, and the run is declared successful."
+        },
+        {
+          "label": "whistleblower",
+          "do": "When the run is declared successful, the Runner uses Whistleblower: trashes it and names NAPD Contract."
+        },
+        {
+          "label": "access",
+          "do": "The Runner breaches remote server 1 and accesses NAPD Contract."
+        },
+        {
+          "label": "decline",
+          "do": "Probe: at that access, the Runner declines to steal NAPD Contract."
+        }
+      ],
+      "expect": [
+        {
+          "at": "whistleblower",
+          "observe": "zone(Whistleblower)",
+          "equals": "heap",
+          "why": "Printed: \"Whenever you make a successful run, you may trash this resource to choose a card name.\" Trashing it is the nested cost the Runner pays to name a card (CR 1.16.11a), at step 6.9.5a, before the breach."
+        },
+        {
+          "at": "access",
+          "observe": "zone(NAPD Contract)",
+          "equals": "runner-score",
+          "why": "Printed (Whistleblower): \"The next time this run you access an agenda with the chosen name, steal it, ignoring all costs. (You are no longer accessing it.)\" NAPD Contract has the chosen name, so it is stolen when it is accessed (CR 7.2.1), with no payment: CR 1.16.5c \"If a player is directed to ignore \"all costs\", all elements of the relevant cost are removed, including additional costs, so that the total cost becomes 0.\" Whistleblower ruling 1 (Downfall Release Notes): it \"lets the Runner steal it before any 'when accessed' abilities resolve\" and \"lets the Runner ignore additional costs to steal agendas like the one imposed by Red Herrings or the one on Obokata Protocol.\""
+        },
+        {
+          "at": "access",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "Nothing in this line does damage or discards: the 3 cards in grip stay."
+        },
+        {
+          "at": "access",
+          "observe": "runner.credits",
+          "equals": 2,
+          "why": "Printed (NAPD Contract): \"As an additional cost to steal this agenda, the Runner must pay 4[credit].\" CR 1.16.5c removes it, so the total cost to steal is 0: the Runner, who could not have paid 4, steals it and still has 2 credits."
+        },
+        {
+          "at": "decline",
+          "observe": "legal(decline)",
+          "equals": false,
+          "why": "Whistleblower says \"steal it\", with no \"may\". CR 1.17.3d: \"The Runner cannot decline to steal an agenda they access, unless there is an additional cost to steal that agenda and the Runner cannot or does not wish to pay it.\" CR 1.16.10a lets a player decline only when the forced effect \"has an additional cost\", and CR 1.16.5c has removed the additional cost from this steal, so there is nothing to decline and no choice is offered."
+        }
+      ]
+    },
+    {
+      "id": "1.2.4-chain-reaction#a",
+      "example": "1.2.4-chain-reaction",
+      "confidence": "derived",
+      "rules": [
+        "1.2.4",
+        "1.13.2",
+        "1.13.13",
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2e",
+        "4.6.5g",
+        "8.6.7",
+        "9.11.3",
+        "9.12.2a",
+        "10.3.1g",
+        "10.3.5"
+      ],
+      "cards": [
+        "Chain Reaction",
+        "Awakening Center",
+        "Eli 1.0",
+        "Corroder"
+      ],
+      "position": "Runner's turn. The Runner has made successful runs on HQ, R&D and Archives this turn. Runner: 1 click, 5 credits, Chain Reaction in grip, and Corroder as the only installed card. Corp: the only installed cards are Awakening Center (rezzed, in the root of remote server 1) and Eli 1.0, installed hosted on Awakening Center.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Chain Reaction (1 click, play cost 1 credit)."
+        },
+        {
+          "label": "first",
+          "do": "For \"Trash 2 installed Corp cards\", the Runner chooses Awakening Center as the first card."
+        },
+        {
+          "label": "second-same",
+          "do": "Probe: the Runner chooses Awakening Center again as the second card."
+        },
+        {
+          "label": "second-none",
+          "do": "Probe from the same position: the Runner finishes choosing with only Awakening Center chosen."
+        },
+        {
+          "label": "second-eli",
+          "do": "From the same position: the Runner chooses Eli 1.0 as the second card."
+        },
+        {
+          "label": "finish",
+          "do": "The Corp trashes Corroder for \"The Corp trashes 1 installed Runner card\", and Chain Reaction finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Printed: \"Play only if you made a successful run on HQ, R&D, and Archives this turn.\" The Runner did, and has the click and the 1 credit."
+        },
+        {
+          "at": "second-same",
+          "observe": "legal(second-same)",
+          "equals": false,
+          "why": "CR 1.15.2e: \"each object or subroutine can only be chosen as a target once for each announcement.\""
+        },
+        {
+          "at": "second-none",
+          "observe": "legal(second-none)",
+          "equals": false,
+          "why": "Printed: \"Trash 2 installed Corp cards\", not \"up to 2\". CR 1.15.2e lets a player announce fewer only \"If there are not enough valid targets available\", and then they choose \"as many distinct targets as possible\"; CR 1.2.4: \"as much of that instruction as possible is carried out.\" Eli 1.0 is still a valid second target, so the Runner must choose one."
+        },
+        {
+          "at": "second-eli",
+          "observe": "legal(second-eli)",
+          "equals": true,
+          "why": "Eli 1.0 is an installed Corp card: Awakening Center says \"You can install bioroid ice onto this upgrade\", and CR 1.13.2 \"The state of being hosted is distinct, but not exclusive from, the state of being installed\" (also 4.6.5g). It is still installed when the second target is announced, because both targets are announced before the instruction becomes imminent and nothing is trashed until then (CR 1.15.2; the 1.15.2e example: \"After the programs have been chosen, they are both trashed simultaneously\")."
+        },
+        {
+          "at": "finish",
+          "observe": "zone(Awakening Center)",
+          "equals": "archives",
+          "why": "Printed: \"Trash 2 installed Corp cards.\" Awakening Center is one of the two chosen cards."
+        },
+        {
+          "at": "finish",
+          "observe": "zone(Eli 1.0)",
+          "equals": "archives",
+          "why": "Eli 1.0 is the second chosen card, trashed by Chain Reaction together with its host (CR 9.12.2a: \"the effect acts on all of those cards together simultaneously\"). Had it not been chosen it would still end in Archives: CR 1.13.13 \"If a host card changes zones ... all objects hosted on that card ... are trashed during the next checkpoint.\""
+        },
+        {
+          "at": "finish",
+          "observe": "zone(Corroder)",
+          "equals": "heap",
+          "why": "Printed: \"The Corp trashes 1 installed Runner card.\" Corroder is the only installed Runner card (Chain Reaction is being played, not installed: CR 8.6.7a), so it is trashed to the heap."
+        },
+        {
+          "at": "finish",
+          "observe": "zone(Chain Reaction)",
+          "equals": "heap",
+          "why": "CR 8.6.7g: after its play abilities resolve, the played event is trashed."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "5 credits less Chain Reaction's play cost of 1 (CR 8.6.7b)."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "The 1 click was spent on the basic action to play the event."
+        }
+      ]
+    },
+    {
+      "id": "1.2.4-chain-reaction#b",
+      "example": "1.2.4-chain-reaction",
+      "confidence": "derived",
+      "rules": [
+        "1.2.4",
+        "1.13.2",
+        "1.13.13",
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2e",
+        "1.15.2f",
+        "4.6.5g",
+        "8.6.7",
+        "9.11.3",
+        "9.12.2a",
+        "10.3.1g",
+        "10.3.5"
+      ],
+      "cards": [
+        "Chain Reaction",
+        "Awakening Center",
+        "Eli 1.0",
+        "PAD Campaign",
+        "Corroder"
+      ],
+      "position": "Runner's turn. The Runner has made successful runs on HQ, R&D and Archives this turn. Runner: 1 click, 5 credits, Chain Reaction in grip, and Corroder as the only installed card. Corp: the only installed cards are Awakening Center (rezzed, in the root of remote server 1) and Eli 1.0, installed hosted on Awakening Center, and PAD Campaign (rezzed, in the root of remote server 2).",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Chain Reaction (1 click, play cost 1 credit)."
+        },
+        {
+          "label": "first",
+          "do": "For \"Trash 2 installed Corp cards\", the Runner chooses Awakening Center as the first card."
+        },
+        {
+          "label": "second-same",
+          "do": "Probe: the Runner chooses Awakening Center again as the second card."
+        },
+        {
+          "label": "second-none",
+          "do": "Probe from the same position: the Runner finishes choosing with only Awakening Center chosen."
+        },
+        {
+          "label": "second-eli",
+          "do": "From the same position: the Runner chooses Eli 1.0 as the second card."
+        },
+        {
+          "label": "finish-eli",
+          "do": "The Corp trashes Corroder for \"The Corp trashes 1 installed Runner card\", and Chain Reaction finishes resolving."
+        },
+        {
+          "label": "second-pad",
+          "do": "From the position after \"first\" again: the Runner chooses PAD Campaign as the second card."
+        },
+        {
+          "label": "finish-pad",
+          "do": "The Corp trashes Corroder for \"The Corp trashes 1 installed Runner card\", and Chain Reaction finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Printed: \"Play only if you made a successful run on HQ, R&D, and Archives this turn.\" The Runner did, and has the click and the 1 credit."
+        },
+        {
+          "at": "second-same",
+          "observe": "legal(second-same)",
+          "equals": false,
+          "why": "CR 1.15.2e: \"each object or subroutine can only be chosen as a target once for each announcement.\""
+        },
+        {
+          "at": "second-none",
+          "observe": "legal(second-none)",
+          "equals": false,
+          "why": "Printed: \"Trash 2 installed Corp cards\", not \"up to 2\". CR 1.15.2e lets a player announce fewer only \"If there are not enough valid targets available\", and then they choose \"as many distinct targets as possible\"; CR 1.2.4: \"as much of that instruction as possible is carried out.\" Eli 1.0 and PAD Campaign are each still a valid second target, so the Runner must choose one."
+        },
+        {
+          "at": "second-eli",
+          "observe": "legal(second-eli)",
+          "equals": true,
+          "why": "Eli 1.0 is an installed Corp card: Awakening Center says \"You can install bioroid ice onto this upgrade\", and CR 1.13.2 \"The state of being hosted is distinct, but not exclusive from, the state of being installed\" (also 4.6.5g). It is still installed when the second target is announced, because both targets are announced before the instruction becomes imminent and nothing is trashed until then (CR 1.15.2; the 1.15.2e example: \"After the programs have been chosen, they are both trashed simultaneously\")."
+        },
+        {
+          "at": "second-pad",
+          "observe": "legal(second-pad)",
+          "equals": true,
+          "why": "PAD Campaign is an installed Corp card, a valid target for \"Trash 2 installed Corp cards\" (CR 1.15.2b). So after Awakening Center the Runner is offered both Eli 1.0 and PAD Campaign."
+        },
+        {
+          "at": "finish-eli",
+          "observe": "zone(Awakening Center)",
+          "equals": "archives",
+          "why": "Printed: \"Trash 2 installed Corp cards.\" Awakening Center is one of the two chosen cards."
+        },
+        {
+          "at": "finish-eli",
+          "observe": "zone(Eli 1.0)",
+          "equals": "archives",
+          "why": "Eli 1.0 is the second chosen card, trashed together with its host (CR 9.12.2a)."
+        },
+        {
+          "at": "finish-eli",
+          "observe": "zone(PAD Campaign)",
+          "equals": "root:remote",
+          "why": "Chain Reaction trashes exactly 2 Corp cards, and both targets were used on Awakening Center and Eli 1.0 (CR 1.15.2f: \"Targets cannot be chosen for an instruction at any other time\"). PAD Campaign was not chosen and is not hosted on anything, so it stays in the root of remote server 2."
+        },
+        {
+          "at": "finish-eli",
+          "observe": "zone(Corroder)",
+          "equals": "heap",
+          "why": "Printed: \"The Corp trashes 1 installed Runner card.\" Corroder is the only installed Runner card (Chain Reaction is being played, not installed: CR 8.6.7a), so it is trashed to the heap."
+        },
+        {
+          "at": "finish-eli",
+          "observe": "zone(Chain Reaction)",
+          "equals": "heap",
+          "why": "CR 8.6.7g: after its play abilities resolve, the played event is trashed."
+        },
+        {
+          "at": "finish-pad",
+          "observe": "zone(Awakening Center)",
+          "equals": "archives",
+          "why": "Printed: \"Trash 2 installed Corp cards.\" Awakening Center is one of the two chosen cards."
+        },
+        {
+          "at": "finish-pad",
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives",
+          "why": "PAD Campaign is the second chosen card, trashed at the same time as Awakening Center (CR 9.12.2a)."
+        },
+        {
+          "at": "finish-pad",
+          "observe": "zone(Eli 1.0)",
+          "equals": "archives",
+          "why": "Eli 1.0 was not chosen, but its host left play. CR 1.13.13: \"If a host card changes zones ... all objects hosted on that card ... are trashed during the next checkpoint. This cannot be prevented.\" CR 10.3.1g: \"Any objects that were hosted on an installed card that was uninstalled are trashed\". That checkpoint follows the first instruction, before the Corp's trash becomes imminent (CR 10.3.5, 9.11.3). So three Corp cards end in Archives."
+        },
+        {
+          "at": "finish-pad",
+          "observe": "zone(Corroder)",
+          "equals": "heap",
+          "why": "Printed: \"The Corp trashes 1 installed Runner card.\" Corroder is the only installed Runner card (Chain Reaction is being played, not installed: CR 8.6.7a), so it is trashed to the heap."
+        },
+        {
+          "at": "finish-pad",
+          "observe": "zone(Chain Reaction)",
+          "equals": "heap",
+          "why": "CR 8.6.7g: after its play abilities resolve, the played event is trashed."
+        }
+      ]
     }
   ]
 }
