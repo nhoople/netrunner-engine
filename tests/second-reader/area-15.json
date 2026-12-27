@@ -140,7 +140,21 @@
     "10.14.4c-caprice-two-sources",
     "1.16.10b-ikawah-heinlein",
     "1.16.10b-ikawah-heinlein-exact",
-    "7.3.5b-cupellation-docklands-pass-first-hq-breach"
+    "7.3.5b-cupellation-docklands-pass-first-hq-breach",
+    "1.16.10b-daniela-obokata",
+    "1.16.1b-dorm-computer-funhouse",
+    "1.16.11b-419-expose",
+    "1.16.11a-shattered-remains",
+    "1.16.1-two-snares",
+    "1.16.10b-same-old-thing-isolation",
+    "1.16.10b-subcontract-mutate",
+    "1.16.4b-plutus-hedge-fund",
+    "1.16.10c-gagarin-ghost-runner",
+    "1.16.3-carnivore-strike-fund",
+    "1.2.4-sundew-pay",
+    "1.16.1b-broadcast-square-valentao",
+    "1.16.11a-focus-group-no-target",
+    "1.16.10b-daniela-basic-trash"
   ],
   "cases": [
     {
@@ -11647,6 +11661,1465 @@
           "observe": "run.outcome",
           "equals": "successful",
           "why": "The position says the run is successful; the breach is step 6.9.5b of a run that was declared successful at 6.9.5a."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-daniela-obokata#a",
+      "example": "1.16.10b-daniela-obokata",
+      "confidence": "inferred",
+      "rules": [
+        "1.16.1",
+        "1.16.10",
+        "1.16.10a",
+        "1.16.10b",
+        "10.4.2a",
+        "10.4.3",
+        "10.4.4",
+        "1.7.2b",
+        "7.1.6a"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio",
+        "Obokata Protocol"
+      ],
+      "position": "Corp: Daniela Jorge Inácio rezzed and Obokata Protocol installed facedown, both in the root of one remote server with no ice. Runner: 5 cards in the grip, 5 credits, an empty heap, a stack of 10 cards (the reader's number, so the stack can be counted), no agenda points, no installed card that matters. No tags, no bad publicity.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs the remote server. The run is successful and the breach begins."
+        },
+        {
+          "label": "access",
+          "do": "The Runner chooses Obokata Protocol as the first card to access."
+        },
+        {
+          "label": "steal",
+          "do": "The Runner tries to steal Obokata Protocol, paying both additional costs: suffer 4 net damage (Obokata Protocol) and add 2 cards from the grip at random to the bottom of the stack (Daniela Jorge Inácio)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "steal",
+          "observe": "legal(steal)",
+          "equals": false,
+          "why": "CR 1.16.10b: 'A player must pay all additional costs simultaneously ... If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur.' CR 1.16.1: a player who 'cannot pay the full cost ... all at once with cards and counters they control' cannot use the effect. Paid at once, the two costs take 4 cards for the net damage (CR 10.4.2a, 10.4.3) and 2 other cards for the bottom of the stack: 6 cards, and the grip has 5, 1 short. Reading rejected: that damage can always be suffered (the Runner is simply flatlined, CR 1.7.2b), so the Runner may choose to pay and lose the game, or that the costs are paid one after the other (either order would be payable card by card here). I rejected it because CR 1.16.10b forbids paying the costs individually, and no card can be both trashed and put under the stack."
+        },
+        {
+          "at": "steal",
+          "observe": "zone(Obokata Protocol)",
+          "equals": "root:remote",
+          "why": "The steal cannot occur (CR 1.16.10b), and CR 7.1.6a lets an agenda with an unpaid additional cost stay where it is."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "Obokata Protocol is not stolen."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.grip",
+          "equals": 5,
+          "why": "CR 1.16.10b: 'they do not pay any of the costs'. No damage is suffered and no card goes under the stack."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.heap",
+          "equals": 0,
+          "why": "No net damage was suffered (CR 1.16.10b: none of the costs is paid)."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.stack",
+          "equals": 10,
+          "why": "Not a README key: the number of cards in the stack. Daniela's cost was not paid (CR 1.16.10b), so no card was added."
+        },
+        {
+          "at": "steal",
+          "observe": "game.over",
+          "equals": false,
+          "why": "No damage was suffered, so CR 1.7.2b does not flatline the Runner. Under the rejected reading the Runner could be flatlined here."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-daniela-obokata#b",
+      "example": "1.16.10b-daniela-obokata",
+      "confidence": "inferred",
+      "rules": [
+        "1.16.1",
+        "1.16.10",
+        "1.16.10a",
+        "1.16.10b",
+        "10.4.2a",
+        "10.4.3",
+        "10.4.4",
+        "1.7.2b",
+        "7.1.6a"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio",
+        "Obokata Protocol"
+      ],
+      "position": "Corp: Daniela Jorge Inácio rezzed and Obokata Protocol installed facedown, both in the root of one remote server with no ice. Runner: 4 cards in the grip, 5 credits, an empty heap, a stack of 10 cards (the reader's number, so the stack can be counted), no agenda points, no installed card that matters. No tags, no bad publicity.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs the remote server. The run is successful and the breach begins."
+        },
+        {
+          "label": "access",
+          "do": "The Runner chooses Obokata Protocol as the first card to access."
+        },
+        {
+          "label": "steal",
+          "do": "The Runner tries to steal Obokata Protocol, paying both additional costs: suffer 4 net damage (Obokata Protocol) and add 2 cards from the grip at random to the bottom of the stack (Daniela Jorge Inácio)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "steal",
+          "observe": "legal(steal)",
+          "equals": false,
+          "why": "CR 1.16.10b: 'A player must pay all additional costs simultaneously ... If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur.' CR 1.16.1: a player who 'cannot pay the full cost ... all at once with cards and counters they control' cannot use the effect. Paid at once, the two costs take 4 cards for the net damage (CR 10.4.2a, 10.4.3) and 2 other cards for the bottom of the stack: 6 cards, and the grip has 4, 2 short. Reading rejected: that damage can always be suffered (the Runner is simply flatlined, CR 1.7.2b), so the Runner may choose to pay and lose the game, or that the costs are paid one after the other (either order would be payable card by card here). I rejected it because CR 1.16.10b forbids paying the costs individually, and no card can be both trashed and put under the stack."
+        },
+        {
+          "at": "steal",
+          "observe": "zone(Obokata Protocol)",
+          "equals": "root:remote",
+          "why": "The steal cannot occur (CR 1.16.10b), and CR 7.1.6a lets an agenda with an unpaid additional cost stay where it is."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "Obokata Protocol is not stolen."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.grip",
+          "equals": 4,
+          "why": "CR 1.16.10b: 'they do not pay any of the costs'. No damage is suffered and no card goes under the stack."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.heap",
+          "equals": 0,
+          "why": "No net damage was suffered (CR 1.16.10b: none of the costs is paid)."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.stack",
+          "equals": 10,
+          "why": "Not a README key: the number of cards in the stack. Daniela's cost was not paid (CR 1.16.10b), so no card was added."
+        },
+        {
+          "at": "steal",
+          "observe": "game.over",
+          "equals": false,
+          "why": "No damage was suffered, so CR 1.7.2b does not flatline the Runner. Under the rejected reading the Runner could be flatlined here."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-daniela-obokata#c",
+      "example": "1.16.10b-daniela-obokata",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "10.4.2a",
+        "10.4.3",
+        "10.4.4",
+        "1.7.2b",
+        "7.1.6"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio",
+        "Obokata Protocol"
+      ],
+      "position": "Corp: Daniela Jorge Inácio rezzed and Obokata Protocol installed facedown, both in the root of one remote server with no ice. Runner: 6 cards in the grip, 5 credits, an empty heap, a stack of 10 cards (the reader's number, so the stack can be counted), no agenda points, no installed card that matters. No tags, no bad publicity.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs the remote server. The run is successful and the breach begins."
+        },
+        {
+          "label": "access",
+          "do": "The Runner chooses Obokata Protocol as the first card to access."
+        },
+        {
+          "label": "steal",
+          "do": "The Runner tries to steal Obokata Protocol, paying both additional costs: suffer 4 net damage (Obokata Protocol) and add 2 cards from the grip at random to the bottom of the stack (Daniela Jorge Inácio)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "steal",
+          "observe": "legal(steal)",
+          "equals": true,
+          "why": "CR 1.16.10b: all additional costs are paid at once. The two printed costs ask for 4 cards trashed by net damage (CR 10.4.2a, one card per point) and 2 more cards put under the stack, 6 cards in all, and the grip has 6."
+        },
+        {
+          "at": "steal",
+          "observe": "zone(Obokata Protocol)",
+          "equals": "runner-score",
+          "why": "Both additional costs are paid in full, so the agenda is stolen (CR 7.1.6, 1.16.10)."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.score",
+          "equals": 3,
+          "why": "Obokata Protocol is worth 3 agenda points."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "6 cards, less 4 trashed by the net damage (CR 10.4.2a) and 2 added to the bottom of the stack (Daniela's printed cost), all at once (CR 1.16.10b)."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.heap",
+          "equals": 4,
+          "why": "4 net damage trashes 4 cards from the grip (CR 10.4.2a, 10.4.3)."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.stack",
+          "equals": 12,
+          "why": "Not a README key: the number of cards in the stack. Daniela Jorge Inácio: 'add 2 cards from the grip at random to the bottom of the stack', so 10 + 2."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Neither cost is in credits."
+        },
+        {
+          "at": "steal",
+          "observe": "game.over",
+          "equals": false,
+          "why": "CR 1.7.2b and 10.4.4 flatline the Runner only when the damage is more than the cards in the grip. 4 damage is not more than 6 cards, and 3 agenda points is short of 7."
+        }
+      ]
+    },
+    {
+      "id": "1.16.1b-dorm-computer-funhouse",
+      "example": "1.16.1b-dorm-computer-funhouse",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1b",
+        "1.16.11b",
+        "9.9.1b",
+        "9.9.5",
+        "9.6.9",
+        "9.6.13",
+        "6.1.4",
+        "6.8.4"
+      ],
+      "cards": [
+        "Dorm Computer",
+        "Funhouse"
+      ],
+      "position": "Runner's turn, 4 clicks (the reader's number: a full turn). Runner: Dorm Computer installed with 4 power counters, 5 credits, 0 tags. Corp: one rezzed Funhouse protecting HQ, no other ice. No bad publicity.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner uses Dorm Computer's ability (a click and 1 hosted power counter) to run HQ."
+        },
+        {
+          "label": "encounter",
+          "do": "The Runner encounters Funhouse and its 'when the Runner encounters this ice' ability resolves."
+        },
+        {
+          "label": "take-tag",
+          "do": "The Runner tries to take 1 tag so that Funhouse does not end the run."
+        }
+      ],
+      "expect": [
+        {
+          "at": "take-tag",
+          "observe": "legal(take-tag)",
+          "equals": false,
+          "why": "CR 1.16.1b: a cost cannot be paid if a mandatory conditional ability interrupt would prevent its steps were they performed as an effect. Its example is this ice: with Jesminder Sareen's prevention, 'the Runner cannot take 1 tag to pay the nested cost in Funhouse's ability. Funhouse will end the run.' Dorm Computer prints 'Whenever you would take tags during that run, prevent all of those tags': an interrupt (CR 9.9.1b, 'would' and 'prevent') with no 'may', so mandatory (CR 9.6.9), and this is that run. Funhouse ruling of 2021-10-11 says the same of a mandatory prevention: 'the Runner must choose to end the run.'"
+        },
+        {
+          "at": "take-tag",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "The tag cannot be taken as the cost (CR 1.16.1b), and nothing else gives one."
+        },
+        {
+          "at": "take-tag",
+          "observe": "run.active",
+          "equals": false,
+          "why": "Funhouse: 'end the run unless the Runner takes 1 tag.' The nested cost is not paid, so the instruction resolves (CR 1.16.11b) and the run ends (CR 6.1.4)."
+        },
+        {
+          "at": "take-tag",
+          "observe": "run.outcome",
+          "equals": "unsuccessful",
+          "why": "CR 6.8.4: the run never reached the Success Phase and HQ still exists, so it is declared unsuccessful."
+        },
+        {
+          "at": "take-tag",
+          "observe": "counters(Dorm Computer,power)",
+          "equals": 3,
+          "why": "Dorm Computer's trigger cost is a click and 1 hosted power counter: 4 - 1."
+        },
+        {
+          "at": "take-tag",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "The click in Dorm Computer's trigger cost: 4 - 1."
+        },
+        {
+          "at": "take-tag",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Nothing in the steps costs or gives credits."
+        }
+      ]
+    },
+    {
+      "id": "1.16.11b-419-expose#a",
+      "example": "1.16.11b-419-expose",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.11b",
+        "1.21.3",
+        "1.21.4",
+        "1.16.6c"
+      ],
+      "cards": [
+        "419: Amoral Scammer",
+        "PAD Campaign"
+      ],
+      "position": "Runner identity: 419: Amoral Scammer. Corp's turn, 0 credits in the Corp's pool, no card installed by the Corp yet this turn. The card installed is PAD Campaign (the reader's choice of a card that is installed facedown at no cost). No tags, no bad publicity.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Corp installs PAD Campaign facedown in the root of a new remote server, its first install of the turn."
+        },
+        {
+          "label": "use-419",
+          "do": "The Runner chooses to use 419's ability on that card."
+        },
+        {
+          "label": "pay",
+          "do": "The Corp tries to pay 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pay",
+          "observe": "legal(pay)",
+          "equals": false,
+          "why": "CR 1.16.1: a cost a player cannot pay in full cannot be paid. The Corp has 0 credits and the nested cost is 1 credit."
+        },
+        {
+          "at": "pay",
+          "observe": "corp.credits",
+          "equals": 0,
+          "why": "Nothing was paid. Installing an asset costs nothing (CR 1.16.6c)."
+        },
+        {
+          "at": "pay",
+          "observe": "exposed(PAD Campaign)",
+          "equals": true,
+          "why": "Not a README key: true when 419's ability revealed the card to the Runner (CR 1.21.4). 419: 'you may expose that card unless the Corp pays 1[credit]'. CR 1.16.11b: if the cost is not paid, the instruction is resolved, and the Runner chose to use the ability."
+        },
+        {
+          "at": "pay",
+          "observe": "rezzed(PAD Campaign)",
+          "equals": false,
+          "why": "CR 1.21.3 and 1.21.3a: a revealed card returns to its previous state and is not turned faceup."
+        }
+      ]
+    },
+    {
+      "id": "1.16.11b-419-expose#b",
+      "example": "1.16.11b-419-expose",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.11b",
+        "1.21.3",
+        "1.21.4",
+        "1.16.6c"
+      ],
+      "cards": [
+        "419: Amoral Scammer",
+        "PAD Campaign"
+      ],
+      "position": "Runner identity: 419: Amoral Scammer. Corp's turn, 1 credit in the Corp's pool, no card installed by the Corp yet this turn. The card installed is PAD Campaign (the reader's choice of a card that is installed facedown at no cost). No tags, no bad publicity.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Corp installs PAD Campaign facedown in the root of a new remote server, its first install of the turn."
+        },
+        {
+          "label": "use-419",
+          "do": "The Runner chooses to use 419's ability on that card."
+        },
+        {
+          "label": "pay",
+          "do": "The Corp chooses to pay 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pay",
+          "observe": "chooser(pay)",
+          "equals": "corp",
+          "why": "419 ruling of 2024-03-15: 'The Runner chooses to use the ability, then the Corp chooses whether or not to pay the 1[credit].'"
+        },
+        {
+          "at": "pay",
+          "observe": "legal(pay)",
+          "equals": true,
+          "why": "The Corp has the 1 credit the nested cost asks for (CR 1.16.1)."
+        },
+        {
+          "at": "pay",
+          "observe": "corp.credits",
+          "equals": 0,
+          "why": "1 - 1. Installing an asset costs nothing (CR 1.16.6c)."
+        },
+        {
+          "at": "pay",
+          "observe": "exposed(PAD Campaign)",
+          "equals": false,
+          "why": "Not a README key: true when 419's ability revealed the card to the Runner (CR 1.21.4). 419: 'you may expose that card unless the Corp pays 1[credit]'; the Corp paid, so the instruction is not resolved (CR 1.16.11b)."
+        },
+        {
+          "at": "pay",
+          "observe": "rezzed(PAD Campaign)",
+          "equals": false,
+          "why": "Nothing rezzed it."
+        }
+      ]
+    },
+    {
+      "id": "1.16.11a-shattered-remains#a",
+      "example": "1.16.11a-shattered-remains",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.11a",
+        "9.1.8a",
+        "7.2.1"
+      ],
+      "cards": [
+        "Shattered Remains",
+        "Clone Chip"
+      ],
+      "position": "Corp: Shattered Remains installed unrezzed in the root of a remote server with no ice, 1 advancement counter on it, 0 credits in the pool. Runner: Clone Chip installed, the only installed hardware; empty heap. No tags, no bad publicity.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs the remote server and accesses Shattered Remains."
+        },
+        {
+          "label": "pay",
+          "do": "The Corp tries to pay 1 credit for Shattered Remains's ability, to trash Clone Chip."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pay",
+          "observe": "legal(pay)",
+          "equals": false,
+          "why": "CR 1.16.1: a cost a player cannot pay in full cannot be paid, and the effect that goes with it cannot be used. The Corp has 0 credits and the ability asks for 1."
+        },
+        {
+          "at": "pay",
+          "observe": "corp.credits",
+          "equals": 0,
+          "why": "Nothing was paid."
+        },
+        {
+          "at": "pay",
+          "observe": "zone(Clone Chip)",
+          "equals": "rig",
+          "why": "Shattered Remains trashes hardware only 'If you pay 1[credit]'. CR 1.16.11a: when the cost is not paid, that part of the ability is not resolved."
+        },
+        {
+          "at": "pay",
+          "observe": "installed(Clone Chip)",
+          "equals": true,
+          "why": "Nothing trashed it."
+        }
+      ]
+    },
+    {
+      "id": "1.16.11a-shattered-remains#b",
+      "example": "1.16.11a-shattered-remains",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.11a",
+        "9.1.8a",
+        "7.2.1"
+      ],
+      "cards": [
+        "Shattered Remains",
+        "Clone Chip"
+      ],
+      "position": "Corp: Shattered Remains installed unrezzed in the root of a remote server with no ice, 1 advancement counter on it, 1 credit in the pool. Runner: Clone Chip installed, the only installed hardware; empty heap. No tags, no bad publicity.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs the remote server and accesses Shattered Remains."
+        },
+        {
+          "label": "pay",
+          "do": "The Corp pays 1 credit for Shattered Remains's ability, to trash Clone Chip."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pay",
+          "observe": "legal(pay)",
+          "equals": true,
+          "why": "The Corp has the 1 credit the ability asks for (CR 1.16.1)."
+        },
+        {
+          "at": "pay",
+          "observe": "corp.credits",
+          "equals": 0,
+          "why": "1 - 1."
+        },
+        {
+          "at": "pay",
+          "observe": "zone(Clone Chip)",
+          "equals": "heap",
+          "why": "Shattered Remains: 'If you pay 1[credit] when the Runner accesses Shattered Remains, trash 1 piece of hardware for each advancement token on Shattered Remains.' The cost is paid, so the instruction is resolved (CR 1.16.11a): 1 counter, 1 hardware, and Clone Chip is the only one."
+        },
+        {
+          "at": "pay",
+          "observe": "installed(Clone Chip)",
+          "equals": false,
+          "why": "It was trashed."
+        },
+        {
+          "at": "pay",
+          "observe": "counters(Shattered Remains,advancement)",
+          "equals": 1,
+          "why": "The ability counts the counter and does not spend it."
+        }
+      ]
+    },
+    {
+      "id": "1.16.1-two-snares",
+      "example": "1.16.1-two-snares",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.11a",
+        "7.3.5",
+        "10.4.2a",
+        "10.4.3"
+      ],
+      "cards": [
+        "Snare!"
+      ],
+      "position": "Corp: HQ holds exactly two cards, both Snare!; exactly 4 credits. Runner: 7 cards in the grip, 0 tags. The Runner breaches HQ with a random access limit of 2 (how the second access is granted is left to the driver), so both copies are accessed. The Runner does not trash either copy. No bad publicity.",
+      "steps": [
+        {
+          "label": "access-1",
+          "do": "The Runner breaches HQ and accesses the first Snare!."
+        },
+        {
+          "label": "pay-1",
+          "do": "The Corp pays 4 credits for that Snare!'s ability."
+        },
+        {
+          "label": "access-2",
+          "do": "The Runner declines to trash it and accesses the other Snare!."
+        },
+        {
+          "label": "pay-2",
+          "do": "The Corp tries to pay 4 credits for the second Snare!'s ability."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pay-1",
+          "observe": "legal(pay-1)",
+          "equals": true,
+          "why": "The Corp has the 4 credits Snare! asks for (CR 1.16.1)."
+        },
+        {
+          "at": "pay-1",
+          "observe": "corp.credits",
+          "equals": 0,
+          "why": "4 - 4."
+        },
+        {
+          "at": "pay-1",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "Snare!: 'you may pay 4[credit]. If you do, give the Runner 1 tag and do 3 net damage.'"
+        },
+        {
+          "at": "pay-1",
+          "observe": "runner.grip",
+          "equals": 4,
+          "why": "3 net damage trashes 3 cards from the grip (CR 10.4.2a): 7 - 3."
+        },
+        {
+          "at": "pay-2",
+          "observe": "legal(pay-2)",
+          "equals": false,
+          "why": "CR 1.16.1: a cost a player cannot pay in full cannot be paid. The first Snare! took all 4 credits, so the Corp has 0 for the second copy's 4."
+        },
+        {
+          "at": "pay-2",
+          "observe": "corp.credits",
+          "equals": 0,
+          "why": "Nothing more was paid."
+        },
+        {
+          "at": "pay-2",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "CR 1.16.11a: the second Snare!'s cost is not paid, so its tag and damage are not resolved. Only the first copy's tag."
+        },
+        {
+          "at": "pay-2",
+          "observe": "runner.grip",
+          "equals": 4,
+          "why": "No second net damage (CR 1.16.11a)."
+        },
+        {
+          "at": "pay-2",
+          "observe": "accessed",
+          "equals": [
+            "Snare!",
+            "Snare!"
+          ],
+          "why": "Both copies are accessed, one per random access (CR 7.3.5)."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-same-old-thing-isolation#a",
+      "example": "1.16.10b-same-old-thing-isolation",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.4b",
+        "1.16.10",
+        "1.16.10b",
+        "8.6.7",
+        "9.5.7",
+        "10.3.1g"
+      ],
+      "cards": [
+        "Same Old Thing",
+        "Isolation",
+        "Daily Casts"
+      ],
+      "position": "Runner's turn, 2 clicks left, 3 credits. Installed: Same Old Thing, and Daily Casts with 6 credits on it. Heap: Isolation only. No tags, no bad publicity.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner uses Same Old Thing (2 clicks, trash it) and chooses Isolation in the heap."
+        },
+        {
+          "label": "play",
+          "do": "Isolation is played from the heap: the Runner pays 2 credits and trashes Daily Casts as its additional cost, and Isolation resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(use)",
+          "equals": true,
+          "why": "The Runner can pay Same Old Thing's trigger cost: 2 clicks and trashing it (CR 9.5.1)."
+        },
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Isolation: 'As an additional cost to play this event, trash 1 installed resource.' CR 1.16.10b: it is paid together with the play cost of 2. The Runner has 3 credits and Daily Casts is an installed resource."
+        },
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 8,
+          "why": "3 - 2 (Isolation's play cost; Same Old Thing: 'paying its play cost') + 7 (Isolation: 'Gain 7[credit]'). The 6 credits on Daily Casts go to the bank with it (CR 10.3.1g) and are not gained."
+        },
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "Same Old Thing's trigger cost is 2 clicks."
+        },
+        {
+          "at": "play",
+          "observe": "zone(Same Old Thing)",
+          "equals": "heap",
+          "why": "Trashed as part of its own trigger cost (CR 9.5.7b)."
+        },
+        {
+          "at": "play",
+          "observe": "zone(Daily Casts)",
+          "equals": "heap",
+          "why": "Trashed as Isolation's additional cost, the only installed resource left once Same Old Thing is gone."
+        },
+        {
+          "at": "play",
+          "observe": "zone(Isolation)",
+          "equals": "heap",
+          "why": "CR 8.6.7g: a played event is trashed after it resolves."
+        },
+        {
+          "at": "play",
+          "observe": "runner.heap",
+          "equals": 3,
+          "why": "Same Old Thing, Daily Casts and Isolation."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-same-old-thing-isolation#b",
+      "example": "1.16.10b-same-old-thing-isolation",
+      "confidence": "inferred",
+      "rules": [
+        "1.16.1",
+        "1.16.4b",
+        "1.16.10",
+        "1.16.10b",
+        "1.15.2b",
+        "8.6.7",
+        "9.5.1",
+        "9.5.7"
+      ],
+      "cards": [
+        "Same Old Thing",
+        "Isolation",
+        "Carnivore"
+      ],
+      "position": "Runner's turn, 2 clicks left, 3 credits. Same Old Thing is the Runner's only installed card. Heap: Isolation only. No tags, no bad publicity.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner uses Same Old Thing (2 clicks, trash it) and chooses Isolation in the heap."
+        },
+        {
+          "label": "play",
+          "do": "The Runner tries to play Isolation from the heap, which needs 2 credits and 1 installed resource to trash."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(use)",
+          "equals": true,
+          "why": "CR 9.5.1 asks only that the trigger cost be paid, and the Runner can pay 2 clicks and trash Same Old Thing. Isolation is an event in the heap, so it is a valid choice (CR 1.15.2b). Reading rejected: that the ability cannot be used when no event in the heap could then be played. No CR rule says so, and Carnivore's ruling of 2026-11-25 lets a cost be paid for an effect that then cannot happen ('The Runner may pay the cost ... but cannot trash the accessed card')."
+        },
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": false,
+          "why": "Isolation: 'As an additional cost to play this event, trash 1 installed resource.' Same Old Thing was trashed when its trigger cost was paid (CR 9.5.7b), before its instruction resolves, so no resource is installed. CR 1.16.10b: if all the costs cannot be paid at once, none is paid and the effect cannot occur; CR 1.16.4b: 'If they cannot, the card is not installed, rezzed, or played.'"
+        },
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "CR 1.16.10b: none of Isolation's costs is paid, and it does not resolve, so no 7 credits."
+        },
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "Same Old Thing's trigger cost was paid: 2 clicks."
+        },
+        {
+          "at": "play",
+          "observe": "zone(Same Old Thing)",
+          "equals": "heap",
+          "why": "Trashed as part of its own trigger cost (CR 9.5.7b)."
+        },
+        {
+          "at": "play",
+          "observe": "zone(Isolation)",
+          "equals": "heap",
+          "why": "It was not played (CR 1.16.4b), so it stays in the heap."
+        },
+        {
+          "at": "play",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "Isolation and Same Old Thing."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-subcontract-mutate#a",
+      "example": "1.16.10b-subcontract-mutate",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.5c",
+        "1.16.10",
+        "1.16.10b",
+        "6.2.2e",
+        "8.6.3",
+        "8.6.7"
+      ],
+      "cards": [
+        "Subcontract",
+        "Mutate",
+        "Ice Wall",
+        "Enigma"
+      ],
+      "position": "Corp's turn, 3 clicks (the reader's number), 10 credits. HQ holds Subcontract and Mutate only; Archives is empty. Ice Wall is rezzed protecting HQ (the reader's choice of server, a central one so the server outlives the trash) and is the Corp's only ice. The top card of R&D is Enigma. Runner: 1 tag. No bad publicity.",
+      "steps": [
+        {
+          "label": "subcontract",
+          "do": "The Corp spends a click to play Subcontract (play cost 0). HQ now holds only Mutate."
+        },
+        {
+          "label": "mutate",
+          "do": "With Subcontract, the Corp plays Mutate from HQ, paying 2 credits and trashing Ice Wall as the additional cost."
+        },
+        {
+          "label": "resolve",
+          "do": "Mutate resolves (Enigma is the first ice revealed), then Subcontract finishes with no second operation."
+        }
+      ],
+      "expect": [
+        {
+          "at": "resolve",
+          "observe": "legal(mutate)",
+          "equals": true,
+          "why": "Mutate: 'As an additional cost to play this operation, trash a rezzed piece of ice.' CR 1.16.10b: paid together with the play cost of 2. The Corp has 10 credits and a rezzed Ice Wall. Subcontract: 'paying all costs'."
+        },
+        {
+          "at": "resolve",
+          "observe": "corp.credits",
+          "equals": 8,
+          "why": "10 - 0 (Subcontract) - 2 (Mutate). Mutate installs and rezzes 'ignoring all costs' (CR 1.16.5c)."
+        },
+        {
+          "at": "resolve",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "Only the click for the basic action that played Subcontract; the play through Subcontract is no action."
+        },
+        {
+          "at": "resolve",
+          "observe": "zone(Ice Wall)",
+          "equals": "archives",
+          "why": "Trashed as Mutate's additional cost."
+        },
+        {
+          "at": "resolve",
+          "observe": "zone(Enigma)",
+          "equals": "ice:HQ",
+          "why": "Mutate: 'Reveal cards from the top of R&D until you reveal a piece of ice. Install and rez that ice in the same position as the ice that was trashed'. CR 6.2.2e: protecting the same server Ice Wall protected."
+        },
+        {
+          "at": "resolve",
+          "observe": "rezzed(Enigma)",
+          "equals": true,
+          "why": "Mutate: 'Install and rez that ice ... ignoring all costs.'"
+        },
+        {
+          "at": "resolve",
+          "observe": "zone(Mutate)",
+          "equals": "archives",
+          "why": "CR 8.6.7g: a played operation is trashed after it resolves."
+        },
+        {
+          "at": "resolve",
+          "observe": "zone(Subcontract)",
+          "equals": "archives",
+          "why": "CR 8.6.7g, once the operations it played are done (Subcontract ruling of 2024-06-06)."
+        },
+        {
+          "at": "resolve",
+          "observe": "corp.hq",
+          "equals": 0,
+          "why": "Both operations left HQ."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-subcontract-mutate#b",
+      "example": "1.16.10b-subcontract-mutate",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.4b",
+        "1.16.4c",
+        "1.16.10",
+        "1.16.10b",
+        "8.6.7"
+      ],
+      "cards": [
+        "Subcontract",
+        "Mutate"
+      ],
+      "position": "Corp's turn, 3 clicks (the reader's number), 10 credits. HQ holds Subcontract and Mutate only; Archives is empty. The Corp has no rezzed ice (no ice at all). Runner: 1 tag. No bad publicity.",
+      "steps": [
+        {
+          "label": "subcontract",
+          "do": "The Corp spends a click to play Subcontract (play cost 0). HQ now holds only Mutate."
+        },
+        {
+          "label": "mutate",
+          "do": "With Subcontract, the Corp tries to play Mutate from HQ."
+        },
+        {
+          "label": "resolve",
+          "do": "Subcontract finishes."
+        }
+      ],
+      "expect": [
+        {
+          "at": "resolve",
+          "observe": "legal(subcontract)",
+          "equals": true,
+          "why": "Subcontract: 'Play only if the Runner is tagged.' The Runner has 1 tag, its play cost is 0, and it plays 'up to 2' operations, so none is allowed."
+        },
+        {
+          "at": "resolve",
+          "observe": "legal(mutate)",
+          "equals": false,
+          "why": "Mutate: 'As an additional cost to play this operation, trash a rezzed piece of ice.' There is none. CR 1.16.10b: 'If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur.' CR 1.16.4b: the card is not played."
+        },
+        {
+          "at": "resolve",
+          "observe": "corp.credits",
+          "equals": 10,
+          "why": "Subcontract costs 0, and Mutate's 2 credits are not paid on their own (CR 1.16.10b)."
+        },
+        {
+          "at": "resolve",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "The click for the basic action that played Subcontract."
+        },
+        {
+          "at": "resolve",
+          "observe": "zone(Mutate)",
+          "equals": "hq",
+          "why": "It was not played (CR 1.16.4b)."
+        },
+        {
+          "at": "resolve",
+          "observe": "zone(Subcontract)",
+          "equals": "archives",
+          "why": "CR 8.6.7g: trashed after it resolves."
+        },
+        {
+          "at": "resolve",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "Mutate alone."
+        }
+      ]
+    },
+    {
+      "id": "1.16.4b-plutus-hedge-fund",
+      "example": "1.16.4b-plutus-hedge-fund",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.4a",
+        "1.16.4b",
+        "1.16.7",
+        "8.6.2"
+      ],
+      "cards": [
+        "Plutus",
+        "Hedge Fund"
+      ],
+      "position": "Corp: Plutus rezzed in the root of a remote server, Hedge Fund faceup in Archives, exactly 4 credits as Plutus's ability resolves when the Corp's turn begins. No other card matters. No tags, no bad publicity.",
+      "steps": [
+        {
+          "label": "turn-begins",
+          "do": "The Corp's turn begins and the Corp uses Plutus's ability."
+        },
+        {
+          "label": "play",
+          "do": "The Corp tries to play Hedge Fund from Archives with it."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": false,
+          "why": "Hedge Fund's play cost is 5 and the Corp has 4. CR 1.16.4a: the play cost applies to any ability that plays the card unless it says otherwise, and Plutus does not (its ruling of 2025-06-30: 'The Corp only pays the credit cost and any additional costs'). CR 1.16.4b: 'If they cannot, the card is not installed, rezzed, or played.'"
+        },
+        {
+          "at": "play",
+          "observe": "corp.credits",
+          "equals": 4,
+          "why": "Nothing was paid (CR 1.16.1) and Hedge Fund did not resolve."
+        },
+        {
+          "at": "play",
+          "observe": "zone(Hedge Fund)",
+          "equals": "archives",
+          "why": "It was not played (CR 1.16.4b), so it is not removed from the game either."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10c-gagarin-ghost-runner",
+      "example": "1.16.10c-gagarin-ghost-runner",
+      "confidence": "derived",
+      "rules": [
+        "1.16.3",
+        "1.16.10c",
+        "10.3.1a",
+        "10.3.2",
+        "10.3.4",
+        "1.10.3c",
+        "1.10.4c",
+        "9.6.9b",
+        "7.2.1"
+      ],
+      "cards": [
+        "Gagarin Deep Space: Expanding the Horizon",
+        "Ghost Runner",
+        "PAD Campaign"
+      ],
+      "position": "Corp identity: Gagarin Deep Space: Expanding the Horizon. PAD Campaign is unrezzed in the root of a remote server with no ice. Runner: 0 credits in the pool, Ghost Runner installed with exactly 1 credit left on it, empty heap. No tags, no bad publicity.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs that remote server. The run is successful and the Runner chooses PAD Campaign to access."
+        },
+        {
+          "label": "pay",
+          "do": "The Runner pays Gagarin's additional cost of 1 credit with the credit on Ghost Runner."
+        },
+        {
+          "label": "access",
+          "do": "The access of PAD Campaign starts."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pay",
+          "observe": "legal(pay)",
+          "equals": true,
+          "why": "Ghost Runner: 'You can use the credits on Ghost Runner during a run.' CR 1.10.4c: for any purpose while the run lasts, so its 1 credit pays Gagarin's 'additional cost to access a card in the root of a remote server'."
+        },
+        {
+          "at": "access",
+          "observe": "zone(Ghost Runner)",
+          "equals": "heap",
+          "why": "CR 1.16.10c: 'the additional cost is paid and a checkpoint is resolved before performing the usual procedure to carry out that effect.' Ghost Runner: 'When there are no credits left on Ghost Runner, trash it.' It becomes pending at that checkpoint (CR 10.3.1a), its reaction window opens at once (CR 10.3.2) and it must be triggered (CR 9.6.9b), all before the access begins. The CR's own example (Azef Protocol and Ob Superheavy Logistics) orders it the same way."
+        },
+        {
+          "at": "access",
+          "observe": "installed(Ghost Runner)",
+          "equals": false,
+          "why": "It was trashed before the access started (CR 1.16.10c, 10.3.2)."
+        },
+        {
+          "at": "access",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Ghost Runner alone."
+        },
+        {
+          "at": "access",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "The cost came from Ghost Runner, and the pool was empty."
+        },
+        {
+          "at": "access",
+          "observe": "accessed",
+          "equals": [
+            "PAD Campaign"
+          ],
+          "why": "The additional cost was paid, so the access takes place (CR 1.16.10)."
+        }
+      ]
+    },
+    {
+      "id": "1.16.3-carnivore-strike-fund",
+      "example": "1.16.3-carnivore-strike-fund",
+      "confidence": "derived",
+      "rules": [
+        "1.16.3",
+        "10.3.4",
+        "10.3.1a",
+        "10.3.2",
+        "9.5.7",
+        "9.1.8b",
+        "7.1.7"
+      ],
+      "cards": [
+        "Carnivore",
+        "Strike Fund",
+        "PAD Campaign"
+      ],
+      "position": "Runner: Carnivore installed and not yet used this turn; exactly 3 cards in the grip, one of them Strike Fund and the other two cards with no text about being trashed; 0 credits (the reader's number); empty heap. Corp: PAD Campaign unrezzed in the root of a remote server with no ice; Archives empty. Strike Fund's printed text at this pin is 'When this event is trashed from your grip or stack, you may gain 2[credit].' No tags, no bad publicity.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs the remote server and accesses PAD Campaign."
+        },
+        {
+          "label": "carnivore",
+          "do": "The Runner uses Carnivore, trashing Strike Fund and one other card from the grip as its cost. Read while Strike Fund's 'you may gain 2 credits' is offered."
+        },
+        {
+          "label": "strike-fund",
+          "do": "The Runner accepts Strike Fund's 2 credits, and Carnivore's effect then resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "carnivore",
+          "observe": "legal(carnivore)",
+          "equals": true,
+          "why": "Carnivore: 'Access, once per turn → Trash 2 cards from your grip: Trash the card you are accessing.' The grip has 3 cards and it is unused this turn."
+        },
+        {
+          "at": "carnivore",
+          "observe": "zone(PAD Campaign)",
+          "equals": "root:remote",
+          "why": "CR 1.16.3 and 10.3.4: a checkpoint follows the paying of a cost, 'before continuing with the effect'. Strike Fund's ability becomes pending there (CR 10.3.1a) and its reaction window opens at once (CR 10.3.2), which is step 9.5.7b, before Carnivore's instruction becomes imminent (9.5.7c) and resolves (9.5.7e). So PAD Campaign is still being accessed in the root."
+        },
+        {
+          "at": "carnivore",
+          "observe": "zone(Strike Fund)",
+          "equals": "heap",
+          "why": "Trashed from the grip as Carnivore's cost."
+        },
+        {
+          "at": "carnivore",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "3 - 2 trashed as the cost."
+        },
+        {
+          "at": "carnivore",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "Strike Fund's credits are still only offered."
+        },
+        {
+          "at": "strike-fund",
+          "observe": "runner.credits",
+          "equals": 2,
+          "why": "Strike Fund: 'When this event is trashed from your grip or stack, you may gain 2[credit].' It was trashed from the grip, and the ability is active in the heap (CR 9.1.8b; Strike Fund ruling 3 of 2023-10-01)."
+        },
+        {
+          "at": "strike-fund",
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives",
+          "why": "Carnivore: 'Trash the card you are accessing.'"
+        },
+        {
+          "at": "strike-fund",
+          "observe": "corp.archives",
+          "equals": 1,
+          "why": "PAD Campaign alone."
+        },
+        {
+          "at": "strike-fund",
+          "observe": "zone(Strike Fund)",
+          "equals": "heap",
+          "why": "It stays where the cost put it."
+        },
+        {
+          "at": "strike-fund",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "The two cards trashed as Carnivore's cost."
+        },
+        {
+          "at": "strike-fund",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "Nothing else left or entered the grip."
+        }
+      ]
+    },
+    {
+      "id": "1.2.4-sundew-pay#a",
+      "example": "1.2.4-sundew-pay",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3a",
+        "1.10.3c",
+        "10.3.4",
+        "10.3.2",
+        "5.2.2"
+      ],
+      "cards": [
+        "Sundew"
+      ],
+      "position": "Corp: Sundew rezzed in the root of a remote server with no ice; exactly 1 credit in the pool before the Runner's first click. Runner's turn, no click spent yet. No tags, no bad publicity.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner spends the first click of the turn on the basic action to run Sundew's server, and the run begins."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "corp.credits",
+          "equals": 1,
+          "why": "Sundew: 'The first time the Runner spends 1 or more [click] during their turn, gain 2[credit]. If those [click] were spent to take an action, the first time during that action a run on this server begins, pay 2[credit].' The gain resolves at the checkpoint after the click is paid (CR 10.3.4, 10.3.2), before the run begins: 1 + 2 = 3. The run on Sundew's server then begins during that action and the Corp pays 2, which it can do in full: 3 - 2 = 1."
+        },
+        {
+          "at": "run",
+          "observe": "run.active",
+          "equals": true,
+          "why": "Sundew's payment does not end the run."
+        }
+      ]
+    },
+    {
+      "id": "1.2.4-sundew-pay#b",
+      "example": "1.2.4-sundew-pay",
+      "run": false,
+      "skip": "The position read the other way: the Corp holds exactly 1 credit at the moment Sundew's 'pay 2[credit]' resolves. Sundew alone cannot produce it, because its own 'gain 2[credit]' always resolves first on the same click (case #a), so another effect would have to take credits in between. The rules that come closest do not say how much is then paid. CR 1.2.4: 'as much of that instruction as possible is carried out', which would pay 1 and leave 0. CR 1.16.1 and 1.10.3c: a payment is of 'the specified number' and a cost not payable in full is not paid, which would pay nothing and leave 1. Sundew's payment buys no effect and has no 'may' (CR 1.16.11c), so it is not clearly a cost in the sense of CR 1.16.1, and no rule says whether a bare instruction to pay follows CR 1.2.4. CR 1.10.3b spells out partial loss for 'lose' only. The reader leans to CR 1.2.4 (pay 1, end on 0) but does not offer it as an expectation.",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.4",
+        "1.16.1",
+        "1.16.11c",
+        "1.10.3b",
+        "1.10.3c"
+      ],
+      "cards": [
+        "Sundew"
+      ],
+      "position": "Corp: Sundew rezzed in the root of a remote server; exactly 1 credit in the pool at the moment Sundew's instruction 'pay 2[credit]' resolves (the Runner spent the first click of the turn on an action during which a run on Sundew's server began).",
+      "steps": [
+        {
+          "label": "pay",
+          "do": "Sundew's instruction 'pay 2[credit]' resolves."
+        }
+      ],
+      "expect": []
+    },
+    {
+      "id": "1.16.1b-broadcast-square-valentao#a",
+      "example": "1.16.1b-broadcast-square-valentao",
+      "run": false,
+      "skip": "Valentão: 'As an additional cost to rez this ice, take 1 bad publicity or remove 1 tag.' With 0 tags the tag half cannot be paid (CR 1.16.1), so the rez turns on whether the Corp can take 1 bad publicity as a cost while Broadcast Square is rezzed. Broadcast Square ('[interrupt] → Whenever you would take bad publicity, trace[3]. If successful, prevent all of that bad publicity.') is a mandatory conditional ability interrupt, the kind CR 1.16.1b names, but 1.16.1b makes a cost unpayable only when the interrupt 'would prevent' its steps, and its two examples (Guru Davinder, Jesminder Sareen) are preventions that are certain. Broadcast Square prevents only if a trace succeeds, and that depends on credits both players choose to spend (CR 10.8.2 to 10.8.4); the position does not give the Runner's credits or link. Three readings stay open: (1) a prevention that is only possible does not count, the cost is paid with no interrupt window (CR 1.16.1a, 9.5.7b), the Corp takes 1 bad publicity and Valentão is rezzed; (2) any mandatory interrupt that applies makes the cost unpayable, so the rez is illegal; (3) it is unpayable only when the trace could not fail (a Runner with 0 link and 0 credits). No ruling on either card covers it. The reader leans to (2) or (3), because a trace cannot be run in the middle of paying a cost, but does not offer an expectation.",
+      "confidence": "inferred",
+      "rules": [
+        "1.16.1",
+        "1.16.1a",
+        "1.16.1b",
+        "1.16.10b",
+        "8.1.2e",
+        "9.9.1b",
+        "9.6.9",
+        "10.8.4"
+      ],
+      "cards": [
+        "Broadcast Square",
+        "Valentão"
+      ],
+      "position": "Corp: Broadcast Square rezzed, Valentão unrezzed protecting HQ, plenty of credits, 0 bad publicity. Runner: 0 tags, running HQ and approaching Valentão.",
+      "steps": [
+        {
+          "label": "rez",
+          "do": "The Corp tries to rez Valentão, taking 1 bad publicity as the additional cost."
+        }
+      ],
+      "expect": []
+    },
+    {
+      "id": "1.16.1b-broadcast-square-valentao#b",
+      "example": "1.16.1b-broadcast-square-valentao",
+      "confidence": "derived",
+      "rules": [
+        "1.14.3a",
+        "1.16.1",
+        "1.16.1b",
+        "1.16.10",
+        "1.16.10b",
+        "8.1.2a",
+        "8.1.2e"
+      ],
+      "cards": [
+        "Broadcast Square",
+        "Valentão"
+      ],
+      "position": "Corp: Broadcast Square rezzed in the root of a remote server, Valentão unrezzed protecting HQ and the only ice there, 10 credits (the reader's number for 'plenty'), 0 bad publicity. Runner: 1 tag, running HQ and approaching Valentão.",
+      "steps": [
+        {
+          "label": "approach",
+          "do": "The Runner runs HQ and approaches Valentão."
+        },
+        {
+          "label": "rez",
+          "do": "The Corp rezzes Valentão, paying 5 credits and removing the Runner's 1 tag as the additional cost."
+        }
+      ],
+      "expect": [
+        {
+          "at": "rez",
+          "observe": "legal(rez)",
+          "equals": true,
+          "why": "Valentão: 'As an additional cost to rez this ice, take 1 bad publicity or remove 1 tag.' CR 1.14.3a: either player can remove tags from the Runner to pay costs. The Runner has 1 tag and the Corp has the 5 credits, paid together (CR 1.16.10b). Broadcast Square reads only 'Whenever you would take bad publicity', and none is taken, so CR 1.16.1b has nothing to forbid."
+        },
+        {
+          "at": "rez",
+          "observe": "rezzed(Valentão)",
+          "equals": true,
+          "why": "CR 8.1.2e: the costs are paid, then the card is turned faceup."
+        },
+        {
+          "at": "rez",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "1 - 1 removed as the additional cost."
+        },
+        {
+          "at": "rez",
+          "observe": "corp.badPublicity",
+          "equals": 0,
+          "why": "The Corp chose the tag half of the cost, so no bad publicity is taken."
+        },
+        {
+          "at": "rez",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "10 - 5, Valentão's rez cost."
+        },
+        {
+          "at": "rez",
+          "observe": "run.active",
+          "equals": true,
+          "why": "Rezzing does not end the run."
+        }
+      ]
+    },
+    {
+      "id": "1.16.11a-focus-group-no-target",
+      "example": "1.16.11a-focus-group-no-target",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.4",
+        "1.15.2",
+        "1.15.2e",
+        "1.15.3",
+        "1.16.1",
+        "1.16.2c",
+        "1.16.11a",
+        "9.11.4f"
+      ],
+      "cards": [
+        "Focus Group",
+        "Carnivore"
+      ],
+      "position": "Corp's turn; the Runner made a successful run during their last turn. The Corp plays Focus Group and has 5 credits left after paying its play cost of 3. The Corp chooses a card type and the Runner's revealed grip holds 3 cards of that type. Neither player has any installed card. The Corp chooses 2 as the value of X. No tags, no bad publicity.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Focus Group, chooses a card type, and the grip is revealed with 3 cards of that type."
+        },
+        {
+          "label": "choose-x",
+          "do": "The Corp chooses X = 2."
+        },
+        {
+          "label": "pay",
+          "do": "The Corp pays 2 credits."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pay",
+          "observe": "legal(pay)",
+          "equals": true,
+          "why": "Focus Group: 'You may pay X[credit] to place X advancement counters on 1 installed card.' A nested cost (CR 1.16.11a). CR 9.11.4f: 'the choice of whether or not to pay that cost ends an instruction', and the placing is the next instruction, whose target is announced only then (CR 1.15.2). With no installed card no target is announced (CR 1.15.2e) and that instruction does as much as it can, which is nothing (CR 1.15.3, 1.2.4). Nothing in CR 1.16.1 stops the Corp from paying a cost it can afford. Reading rejected: that a nested cost cannot be paid when its instruction could do nothing, so the payment is not offered. No CR rule says so, and Carnivore's ruling of 2026-11-25 allows a cost to be paid for an effect that cannot happen."
+        },
+        {
+          "at": "pay",
+          "observe": "corp.credits",
+          "equals": 3,
+          "why": "5 - 2, X credits with X = 2. No counter is placed, because there is no installed card (CR 1.15.3)."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-daniela-basic-trash",
+      "example": "1.16.10b-daniela-basic-trash",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "7.1.5",
+        "7.2.2"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio"
+      ],
+      "position": "Corp: Daniela Jorge Inácio rezzed in the root of a remote server with no ice; Archives empty. Runner: 5 cards in the grip, 3 credits, an empty heap, a stack of 10 cards (the reader's number, so the stack can be counted). No tags, no bad publicity.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs the remote server and accesses Daniela Jorge Inácio."
+        },
+        {
+          "label": "trash",
+          "do": "The Runner uses the basic trash ability on her: 2 credits, and 2 cards from the grip at random to the bottom of the stack."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "legal(trash)",
+          "equals": true,
+          "why": "Trash cost 2, and Daniela: 'As an additional cost to trash this upgrade, the Runner must add 2 cards from the grip at random to the bottom of the stack.' CR 1.16.10b: both at once. The Runner has 3 credits and 5 cards."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.credits",
+          "equals": 1,
+          "why": "3 - 2, the trash cost (CR 7.1.5)."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "5 - 2 added to the bottom of the stack as the additional cost."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.stack",
+          "equals": 12,
+          "why": "Not a README key: the number of cards in the stack. Daniela's printed cost puts 2 grip cards on its bottom: 10 + 2."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.heap",
+          "equals": 0,
+          "why": "The 2 cards go to the stack, not the heap."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Daniela Jorge Inácio)",
+          "equals": "archives",
+          "why": "CR 7.1.5: the basic trash ability trashes the accessed card once its cost is paid."
         }
       ]
     }
