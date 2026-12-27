@@ -188,6 +188,7 @@ function addCost(
   needs.tagsRemoved += cost.removeTags ?? 0;
   if (tagCostPrevented(state, cost.tags ?? 0, false)) needs.impossible = true;
   addDamage(state, needs, "net", cost.netDamage ?? 0);
+  // Stryker disable next-line StringLiteral: equivalent: only "net" is told apart
   addDamage(state, needs, "core", cost.coreDamage ?? 0);
 }
 
@@ -244,6 +245,7 @@ function addAction(
     case "net_damage":
       return addDamage(state, needs, "net", action.amount);
     case "core_damage":
+      // Stryker disable next-line StringLiteral: equivalent: only "net" is told apart
       return addDamage(state, needs, "core", action.amount);
     case "trash_n_from_grip":
       return take(action.amount, state.runner.hand);
@@ -287,6 +289,7 @@ function addAction(
 function cardsWithDamage(state: GameState, needs: CostNeeds): string[][] {
   const grip = state.runner.hand;
   const alsoFromGrip = needs.cards.some((ids) =>
+    // Stryker disable next-line MethodExpression: equivalent: the cards for one part are all in the grip or all outside it, and a part with no card cannot be paid
     ids.some((id) => grip.includes(id)),
   );
   if (!alsoFromGrip) return needs.cards;

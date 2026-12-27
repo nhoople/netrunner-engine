@@ -7,20 +7,13 @@
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import type { GameState } from "../types/game.js";
 
-/** Jesminder Sareen: the card that prevents 1 tag the first time each run. */
+/** Jesminder Sareen, an identity: the card that prevents 1 tag the first time each run. */
 export function findPreventFirstTagEachRun(state: GameState): string | null {
-  const idCard = state.cards[state.runner.identityId];
-  if (
-    idCard?.preventFirstTagEachRun &&
-    !abilitiesSuppressed(state, idCard.id)
-  ) {
-    return idCard.id;
-  }
-  for (const rid of state.runner.installed) {
-    if (abilitiesSuppressed(state, rid)) continue;
-    if (state.cards[rid]?.preventFirstTagEachRun) return rid;
-  }
-  return null;
+  const identity = state.cards[state.runner.identityId]!;
+  return identity.preventFirstTagEachRun &&
+    !abilitiesSuppressed(state, identity.id)
+    ? identity.id
+    : null;
 }
 
 /**
@@ -70,7 +63,7 @@ export function damageCostPrevented(
     type === "net" &&
     state.runner.installed.some(
       (id) =>
-        state.cards[id]?.autoPreventNetOrMeatDamagePayOrTrash !== undefined &&
+        state.cards[id]!.autoPreventNetOrMeatDamagePayOrTrash !== undefined &&
         !abilitiesSuppressed(state, id),
     )
   );

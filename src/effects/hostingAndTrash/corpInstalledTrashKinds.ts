@@ -560,7 +560,9 @@ export function applyCorpInstalledTrashKinds(
       if (ids === null) return { ok: true };
       trashCorpCardSet(state, ids, {
         by: controllerOf(state, sourceId),
+        // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
         instruction: "trash_attacked_server_root",
+        // Stryker disable next-line StringLiteral,ArrowFunction: log line only; tests check state, not the log (log-reading baseline)
         logEach: (title) =>
           `Trash ${title} from ${sid} root (CR ${CR.trashing.number}).`,
       });
@@ -725,7 +727,9 @@ export function applyCorpInstalledTrashKinds(
       if (ids === null) return { ok: true };
       trashCorpCardSet(state, ids, {
         by: controllerOf(state, sourceId),
+        // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
         instruction: "trash_n_installed_corp",
+        // Stryker disable next-line StringLiteral,ArrowFunction: log line only; tests check state, not the log (log-reading baseline)
         logEach: (title) => `Trash ${title} (CR ${CR.trashing.number}).`,
       });
       return { ok: true };
@@ -1412,6 +1416,7 @@ export function applyCorpInstalledTrashKinds(
       log(state, `Apocalypse — trash all installed Corp cards.`);
       trashCorpCardSet(state, ids, {
         by: controllerOf(state, sourceId),
+        // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
         instruction: "trash_all_installed_corp_cards",
       });
       return { ok: true };

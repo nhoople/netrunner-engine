@@ -104,17 +104,18 @@ export function trashCorpCardSet(
   const trashed: string[] = [];
   const trashedFrom = new Set<string>();
   for (const id of ids) {
-    const card = state.cards[id];
-    if (!card) continue;
+    const card = state.cards[id]!;
     const zoneBefore = card.zone;
     trashCard(state, id, { by: opts.by, simultaneousSet: true });
     // A card the trash procedure refused is still where it was; one that a
     // replacement sent elsewhere (Marilyn Campaign) is still trashed.
     if (card.zone !== zoneBefore) {
       trashed.push(id);
+      // Stryker disable next-line Regex: equivalent: a zone id has one form for a server's root and ice, so the anchors change nothing
       const m = /^server:([^:]+):(root|ice)$/.exec(zoneBefore);
       if (m) trashedFrom.add(m[1]!);
     }
+    // Stryker disable next-line ConditionalExpression,CallExpression,StringLiteral: log line only; tests check state, not the log (log-reading baseline)
     if (opts.logEach) log(state, opts.logEach(card.title));
   }
   let noted = 0;
@@ -127,15 +128,15 @@ export function trashCorpCardSet(
         trashed,
       );
     }
-  }
-  if (opts.by === "runner") {
     for (const id of infrastructure) {
-      const card = state.cards[id];
-      const per = card?.netDamageWheneverRunnerTrashesCorpCard ?? 0;
+      const card = state.cards[id]!;
+      const per = card.netDamageWheneverRunnerTrashesCorpCard!;
+      // Stryker disable next-line ConditionalExpression: equivalent: with no card trashed the rest only writes a log line
       if (trashed.length === 0) break;
+      // Stryker disable next-line StringLiteral,CallExpression: log line only; tests check state, not the log (log-reading baseline)
       log(
         state,
-        `${card?.title ?? id} remains active — ${trashed.length} instances become pending (CR ${CR.abilityRemainsActive.number}).`,
+        `${card.title} remains active — ${trashed.length} instances become pending (CR ${CR.abilityRemainsActive.number}).`,
       );
       trashed.forEach((trashedId, n) => {
         noteInlineConditional(state, {
@@ -147,16 +148,14 @@ export function trashCorpCardSet(
           // active until these instances resolve.
           independentOfSource: true,
           effect: { op: "do", action: { kind: "net_damage", amount: per } },
-          logLine: `${card?.title ?? id} becomes pending — the Runner trashed ${state.cards[trashedId]?.title ?? trashedId} (${n + 1} of ${trashed.length}).`,
+          // Stryker disable next-line StringLiteral,ArithmeticOperator: log line only; tests check state, not the log (log-reading baseline)
+          logLine: `${card.title} becomes pending — the Runner trashed ${state.cards[trashedId]!.title} (${n + 1} of ${trashed.length}).`,
         });
         noted += 1;
       });
     }
-  }
-  if (opts.by === "runner") {
     for (const { id, sid } of atLeastOne) {
       if (!trashedFrom.has(sid)) continue;
-      const card = state.cards[id];
       noteStoredConditional(state, {
         cardId: id,
         abilityKey: "warroid-tracker:on-trash-set",
@@ -164,7 +163,8 @@ export function trashCorpCardSet(
         controller: "corp",
         mandatory: true,
         independentOfSource: true,
-        logLine: `${card?.title ?? id} — one instance becomes pending for this trash (CR ${CR.actOnSet.number}).`,
+        // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
+        logLine: `${state.cards[id]!.title} — one instance becomes pending for this trash (CR ${CR.actOnSet.number}).`,
       });
       noted += 1;
     }

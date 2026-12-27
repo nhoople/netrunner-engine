@@ -886,15 +886,11 @@ export function carryOutPaidAccess(state: GameState): ApplyResult {
   const paid = takePaidAccess(state);
   if (paid?.act === "steal") return completeStealAgenda(state, paid.cardId);
   if (paid?.act === "trash") {
-    if (trashNowPaidFor(state, paid).paused || paused(state)) return ok(state);
-    // By Any Means' card, not trashed: the Runner may still use a mid-access
-    // ability on it (CR 7.1.4).
-    if (
-      paid.means.kind === "by_any_means" &&
-      state.run?.accessingCardId === paid.cardId
-    ) {
-      return advanceFromMidAccess(state);
-    }
+    trashNowPaidFor(state, paid);
+    if (paused(state)) return ok(state);
+    // By Any Means' card, when not trashed: the Runner may still use a
+    // mid-access ability on it (CR 7.1.4).
+    if (paid.means.kind === "by_any_means") return advanceFromMidAccess(state);
   }
   if (paid?.act === "host") {
     hostPaidFor(state, paid);

@@ -143,6 +143,7 @@ function openingPayment(ctx: EffectCtx, part: Effect, chooser: Side): Effect {
   // A tag taken as a cost is not Decoy's to prevent (CR 1.16.1a). The cost of
   // an "unless" is left alone: card data writes Data Raven's choice between a
   // tag and the end of the run (CR 9.12.3d) as one too.
+  // Stryker disable next-line ConditionalExpression: equivalent: only an instruction that opens as a cost gets here, and each is a "do"
   return part.op === "do" && part.action.kind === "give_tags"
     ? { ...part, action: { ...part.action, asCost: true } }
     : costAsPayment(ctx, part, chooser);

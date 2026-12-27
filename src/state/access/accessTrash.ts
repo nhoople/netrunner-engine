@@ -704,10 +704,8 @@ export function trashAccessedCard(
     return { ok: false, error: refusal.reason, cites: refusal.cites };
   const payment = paymentFor(state, cardId, means);
   if (payment === null) {
-    return {
-      ok: true,
-      ...trashNowPaidFor(state, { act: "trash", cardId, means, cost: 0 }),
-    };
+    trashNowPaidFor(state, { act: "trash", cardId, means, cost: 0 });
+    return { ok: true, paused: false };
   }
   // The abilities that met their condition as the cost was paid resolve before
   // the trash (CR 1.16.3, 10.3.4; Shackleton Grid's ruling 2). When one asks a
@@ -722,8 +720,8 @@ export function trashAccessedCard(
   if (payDuringAccess(state, "trash_accessed", paid, payment.pay)) {
     return { ok: true, paused: true };
   }
-  if (!takePaidAccess(state)) return { ok: true, paused: false };
-  return { ok: true, ...trashNowPaidFor(state, paid) };
+  if (takePaidAccess(state)) trashNowPaidFor(state, paid);
+  return { ok: true, paused: false };
 }
 
 /**
@@ -817,14 +815,7 @@ function paymentFor(
 function trashGripCards(state: GameState, sourceId: string): void {
   const { gripCards, oncePerTurn } =
     state.cards[sourceId]!.accessTrashFromGrip!;
-  const named = (state.costCardIds ?? []).filter((id) =>
-    state.runner.hand.includes(id),
-  );
-  const others = state.runner.hand.filter((id) => !named.includes(id));
-  const cost = [
-    ...named,
-    ...others.slice(others.length - Math.max(0, gripCards - named.length)),
-  ].slice(0, gripCards);
+  const cost = (state.costCardIds ?? state.runner.hand).slice(-gripCards);
   for (const id of cost) {
     trashCard(state, id, { by: "runner", cause: "cost" });
   }
@@ -837,10 +828,7 @@ function trashGripCards(state: GameState, sourceId: string): void {
  * card here, so an additional cost to trash it is asked for now and the trash
  * waits for the answer (CR 1.16.10a, 1.16.10c).
  */
-export function trashNowPaidFor(
-  state: GameState,
-  paid: PaidAccessTrash,
-): { paused: boolean } {
+export function trashNowPaidFor(state: GameState, paid: PaidAccessTrash): void {
   const { cardId, means } = paid;
   if (chargesAdditionalCostApart(means) && !paid.additionalCost) {
     const asked = askAdditionalTrashCost(state, {
@@ -851,13 +839,12 @@ export function trashNowPaidFor(
     });
     if (asked === "asked") {
       state.pendingPaidAccess = { ...paid, additionalCost: "asked" };
-      return { paused: true };
+      return;
     }
     if (asked === "unpayable") return notTrashed(state, means);
   }
   if (paid.additionalCost === "asked") return notTrashed(state, means);
   carryOutTrash(state, cardId, means, paid.cost);
-  return { paused: false };
 }
 
 /**
@@ -875,16 +862,12 @@ function chargesAdditionalCostApart(means: AccessTrashMeans): boolean {
 }
 
 /** The additional cost was not paid, so the card stays where it is. */
-function notTrashed(
-  state: GameState,
-  means: AccessTrashMeans,
-): { paused: boolean } {
+function notTrashed(state: GameState, means: AccessTrashMeans): void {
   // By Any Means: "trash it and suffer 1 meat damage". The damage is still
   // suffered (CR 1.2.4).
   if (means.kind === "by_any_means") {
     dealDamage(state, "meat", 1, "by-any-means");
   }
-  return { paused: false };
 }
 
 // Stryker disable StringLiteral,ConditionalExpression,BlockStatement,LogicalOperator,OptionalChaining: log line only; tests check state, not the log (log-reading baseline)

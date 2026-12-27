@@ -22,6 +22,7 @@ import {
   endTurn,
   newGame,
   passRun,
+  rez,
   serverOf,
   toRunnerAction,
 } from "../../helpers/game.js";
@@ -41,6 +42,8 @@ describe("Credit Crash trashes Daniela Jorge Inácio at no cost (CR 1.16.5, 1.16
       ...Array.from({ length: grip }, (_, i) => `easy-mark-${i + 1}`),
     ]);
     s = corpInstall(s, DANIELA, "new");
+    // Her additional cost applies while she is active (CR 9.1.8).
+    s = rez(s, DANIELA);
     const serverId = serverOf(s, DANIELA);
     s = toRunnerAction(endTurn(s));
     s = act(s, { type: "play_event", cardId: "credit-crash-1", serverId });

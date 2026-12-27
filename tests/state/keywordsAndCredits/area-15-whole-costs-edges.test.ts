@@ -1,0 +1,459 @@
+/**
+ * The edges of "a cost is paid in full or not at all" (CR 1.16.1, 1.16.10b):
+ * which cards a cost takes, how often it can be paid, what a refusal says, and
+ * the costs a player is not asked for.
+ */
+import { describe, expect, it } from "vitest";
+import { applyAction, evalEffect, legalActions } from "../../../src/index.js";
+import type { Action, GameState } from "../../../src/index.js";
+import { trashCorpCardSet } from "../../../src/effects/hostingAndTrash/corpCardSetTrash.js";
+import {
+  damageCostPrevented,
+  tagCostPrevented,
+} from "../../../src/state/damageAndPrevention/preventedCosts.js";
+import { canPayAll } from "../../../src/state/keywordsAndCredits/payability.js";
+import { eventsOf } from "../../helpers/events.js";
+import {
+  act,
+  corpInstall,
+  newGame,
+  optionFor,
+  play,
+  rez,
+  runnerInstall,
+  runToAccess,
+  serverOf,
+  startRun,
+  toRunnerAction,
+} from "../../helpers/game.js";
+import { setZone } from "../../helpers/setup.js";
+import { walk } from "../../helpers/walk.js";
+import { expectStateDelta, snapshot } from "../../effects/kind-coverage.js";
+
+/** The access ability that trashes from the grip, sent with the cards already named. */
+function trashNaming(costCardIds: string[]): Action {
+  const named = { type: "access_trash_from_grip" as const, costCardIds };
+  return named;
+}
+
+const DANIELA = "daniela-jorge-inacio-1";
+const PAD = "pad-campaign-1";
+const HOSTILE = "hostile-infrastructure-1";
+const WARROID = "warroid-tracker-1";
+const JESMINDER = "jesminder-sareen-girl-behind-the-curtain";
+
+/** The Runner's first action with these Corp cards installed and rezzed, each in its own remote or (`ice`) protecting HQ. */
+function withInstalled(
+  corp: string[],
+  grip: string[],
+  { ice = [], ...options }: { runnerIdentity?: string; ice?: string[] } = {},
+): GameState {
+  let s = newGame({ hq: corp, grip, ...options });
+  setZone(
+    s,
+    "runner:grip",
+    grip.map(
+      (id, i) => `${id}-${grip.slice(0, i + 1).filter((x) => x === id).length}`,
+    ),
+  );
+  // How the Corp came to have the clicks and credits does not matter here.
+  s.corp.clicks = 5;
+  s.corp.credits = 30;
+  for (const id of corp) {
+    s = corpInstall(s, `${id}-1`, ice.includes(id) ? { ice: "hq" } : "new");
+  }
+  for (const id of corp) {
+    if (ice.includes(id))
+      Object.assign(s.cards[`${id}-1`]!, { rezzed: true, faceup: true });
+    else s = rez(s, `${id}-1`);
+  }
+  return toRunnerAction(s);
+}
+
+describe("Trashing cards from the grip as the cost of an access ability (CR 1.16.3)", () => {
+  /** Accessing PAD Campaign with Carnivore installed and three different cards in the grip. */
+  function withCarnivore(): GameState {
+    const s = withInstalled(
+      ["pad-campaign"],
+      ["carnivore", "easy-mark", "sure-gamble", "dirty-laundry"],
+    );
+    return runToAccess(
+      toRunnerAction(runnerInstall(s, "carnivore-1")),
+      serverOf(s, PAD),
+      PAD,
+    );
+  }
+
+  it("Carnivore trashes exactly the 2 cards the Runner named, as a cost the Runner paid (CR 1.16.3)", () => {
+    const s = withCarnivore();
+    const r = applyAction(s, trashNaming(["easy-mark-1", "sure-gamble-1"]));
+    if (!r.ok) throw new Error(r.error);
+    expect(r.state.runner.hand).toEqual(["dirty-laundry-1"]);
+    expect(r.events.filter((e) => e.kind === "trash_card").slice(0, 2)).toEqual(
+      [
+        {
+          kind: "trash_card",
+          card: "easy-mark-1",
+          by: "runner",
+          cause: "cost",
+        },
+        {
+          kind: "trash_card",
+          card: "sure-gamble-1",
+          by: "runner",
+          cause: "cost",
+        },
+      ],
+    );
+    expect(r.state.cards[PAD]!.zone).toBe("corp:archives");
+  });
+
+  it("Carnivore can be used once per turn: the next card accessed that turn is not offered to it", () => {
+    let s = withInstalled(
+      ["pad-campaign", "adonis-campaign"],
+      ["carnivore", ...Array<string>(4).fill("easy-mark")],
+    );
+    s = toRunnerAction(runnerInstall(s, "carnivore-1"));
+    s = runToAccess(s, serverOf(s, PAD), PAD);
+    s = toRunnerAction(act(s, { type: "access_trash_from_grip" }));
+    expect(s.runner.hand).toHaveLength(2);
+    // The Runner can still use the basic ability to trash it, so the access waits.
+    s.runner.credits = 10;
+    s = runToAccess(s, serverOf(s, "adonis-campaign-1"), "adonis-campaign-1");
+    expect(legalActions(s).map((a) => a.type)).not.toContain(
+      "access_trash_from_grip",
+    );
+    expect(applyAction(s, { type: "access_trash_from_grip" }).ok).toBe(false);
+  });
+
+  it("Eye for an Eye prints no 'once per turn': it trashes both cards accessed in one breach", () => {
+    let s = newGame({
+      hq: ["pad-campaign", "adonis-campaign"],
+      grip: ["eye-for-an-eye", "easy-mark", "easy-mark", "easy-mark"],
+    });
+    setZone(s, "corp:hq", [PAD, "adonis-campaign-1"]);
+    setZone(s, "runner:grip", [
+      "eye-for-an-eye-1",
+      "easy-mark-1",
+      "easy-mark-2",
+      "easy-mark-3",
+    ]);
+    s = toRunnerAction(s);
+    s = act(s, {
+      type: "play_event",
+      cardId: "eye-for-an-eye-1",
+      serverId: "hq",
+    });
+    for (let used = 0; used < 2; used++) {
+      s = walk(s, (x) => legalActions(x).some((a) => a.type === "access_card"));
+      s = act(
+        s,
+        legalActions(s).find((a) => a.type === "access_card")!,
+      );
+      const r = applyAction(s, trashNaming([`easy-mark-${used + 1}`]));
+      if (!r.ok) throw new Error(r.error);
+      s = r.state;
+    }
+    expect(s.runner.hand).toEqual(["easy-mark-3"]);
+    expect(s.cards[PAD]!.zone).toBe("corp:archives");
+    expect(s.cards["adonis-campaign-1"]!.zone).toBe("corp:archives");
+  });
+});
+
+describe("Which trashes ask for Daniela Jorge Inácio's additional cost (CR 1.16.10)", () => {
+  it("the question names the ability's card as its source, not Daniela (CR 1.16.10c)", () => {
+    let s = withInstalled(
+      ["daniela-jorge-inacio"],
+      ["imp", "easy-mark", "easy-mark"],
+    );
+    s = toRunnerAction(runnerInstall(s, "imp-1"));
+    s = runToAccess(s, serverOf(s, DANIELA), DANIELA);
+    s = act(s, { type: "access_trash_with_virus", cardId: DANIELA });
+    expect(s.pendingChoice?.sourceId).toBe("imp-1");
+  });
+
+  it("Salsette Slums removes her from the game for her trash cost alone: she is not trashed, so nothing more is asked (CR 1.16.10)", () => {
+    let s = withInstalled(
+      ["daniela-jorge-inacio"],
+      ["salsette-slums", "easy-mark", "easy-mark"],
+    );
+    s = toRunnerAction(runnerInstall(s, "salsette-slums-1"));
+    s = runToAccess(s, serverOf(s, DANIELA), DANIELA);
+    const before = snapshot(s);
+    s = act(s, {
+      type: "access_rfg_paying_trash_cost",
+      cardId: DANIELA,
+      slumsId: "salsette-slums-1",
+    });
+    expect(s.pendingChoice).toBeNull();
+    expectStateDelta(before, s, { "runner.credits": -2 });
+    expect(s.cards[DANIELA]!.zone).toMatch(/removed/);
+    expect(s.runner.hand).toEqual(before.runner.hand);
+    expect(s.runner.deck).toEqual(before.runner.deck);
+  });
+
+  it("a Corp card's ability that trashes her asks nobody to pay: the cost is the Runner's to trash her (CR 1.14.5, 1.16.10)", () => {
+    const s = withInstalled(
+      ["daniela-jorge-inacio", "pad-campaign"],
+      ["easy-mark", "easy-mark"],
+    );
+    const before = snapshot(s);
+    const r = evalEffect(
+      { state: s, sourceId: PAD },
+      { op: "do", action: { kind: "trash_corp_card", cardId: DANIELA } },
+    );
+    expect(r.ok).toBe(true);
+    expect(s.pendingChoice).toBeNull();
+    expect(s.cards[DANIELA]!.zone).toBe("corp:archives");
+    expect(s.runner.hand).toEqual(before.runner.hand);
+  });
+
+  it("Apocalypse with too few cards left to pay for her asks nothing: she stays and the other Corp cards are trashed (CR 1.2.4, 1.16.10b)", () => {
+    let s = withInstalled(
+      ["daniela-jorge-inacio", "pad-campaign"],
+      ["apocalypse", "easy-mark"],
+    );
+    for (const serverId of ["hq", "rd", "archives"] as const) {
+      s = toRunnerAction(act(s, { type: "basic_run", serverId }));
+    }
+    setZone(s, "runner:grip", ["apocalypse-1", "easy-mark-1"]);
+    s = play(s, "apocalypse-1");
+    expect(s.pendingChoice).toBeNull();
+    expect(s.cards[DANIELA]!.zone).toMatch(/:root$/);
+    expect(s.cards[PAD]!.zone).toBe("corp:archives");
+    expect(s.runner.hand).toEqual(["easy-mark-1"]);
+  });
+});
+
+describe("Trashing a set of Corp cards: who trashed them decides what triggers (CR 1.14.5, 9.12.2a)", () => {
+  const infrastructure = () =>
+    withInstalled(
+      ["hostile-infrastructure", "warroid-tracker", "pad-campaign"],
+      ["chain-reaction", ...Array<string>(4).fill("easy-mark")],
+    );
+
+  it("Chain Reaction beside Hostile Infrastructure: 1 net damage for each of the 2 cards the Runner trashed (CR 9.6.4b, 9.12.2a)", () => {
+    let s = infrastructure();
+    for (const serverId of ["hq", "rd", "archives"] as const) {
+      s = toRunnerAction(act(s, { type: "basic_run", serverId }));
+    }
+    const hand = s.runner.hand.length;
+    s = play(s, "chain-reaction-1");
+    s = act(s, optionFor(s, "Trash PAD Campaign"));
+    s = act(s, optionFor(s, "Trash Hostile Infrastructure"));
+    s = toRunnerAction(s);
+    expect(s.cards[PAD]!.zone).toBe("corp:archives");
+    expect(s.cards[HOSTILE]!.zone).toBe("corp:archives");
+    // Chain Reaction itself and 2 net damage.
+    expect(s.runner.hand).toHaveLength(hand - 3);
+  });
+
+  it("the same set trashed by the Corp does no net damage and starts no Warroid Tracker trace (CR 1.14.5)", () => {
+    const s = infrastructure();
+    const before = snapshot(s);
+    trashCorpCardSet(s, [PAD, WARROID], { by: "corp", instruction: "test" });
+    expect(s.cards[PAD]!.zone).toBe("corp:archives");
+    expect(s.cards[WARROID]!.zone).toBe("corp:archives");
+    expect(s.runner.hand).toEqual(before.runner.hand);
+    expect(s.trace).toEqual(before.trace);
+    expect(s.pendingChoice).toBeNull();
+    expect(s.turn.storedConditionalPending).toEqual([]);
+  });
+
+  it("a card that cannot be trashed does no net damage; the one beside it does 1 (CR 1.2.2, 9.6.4b)", () => {
+    const s = withInstalled(
+      ["architect", "hostile-infrastructure"],
+      Array<string>(4).fill("easy-mark"),
+      { ice: ["architect"] },
+    );
+    const before = snapshot(s);
+    trashCorpCardSet(s, ["architect-1", HOSTILE], {
+      by: "runner",
+      instruction: "test",
+    });
+    expect(s.cards["architect-1"]!.zone).toMatch(/:ice$/);
+    expect(s.cards[HOSTILE]!.zone).toBe("corp:archives");
+    expectStateDelta(before, s, { "runner.hand.length": -1 });
+  });
+
+  it("Warroid Tracker alone starts one mandatory trace of the Corp's for the set (CR 9.12.2a)", () => {
+    const s = infrastructure();
+    trashCorpCardSet(s, [WARROID], { by: "runner", instruction: "test" });
+    const own = s.pendingAbilities.filter((p) => p.sourceId === WARROID);
+    expect(own).toMatchObject([{ controller: "corp", mandatory: true }]);
+  });
+
+  it("Warroid Tracker with no Hostile Infrastructure in play: its trace starts right after the trash (CR 9.12.2a, 10.3.2)", () => {
+    let s = withInstalled(["warroid-tracker"], ["corroder", "easy-mark"]);
+    s = toRunnerAction(runnerInstall(s, "corroder-1"));
+    const before = snapshot(s);
+    trashCorpCardSet(s, [WARROID], { by: "runner", instruction: "test" });
+    expect(s.pendingChoice).toMatchObject({
+      sourceId: WARROID,
+      options: [{ id: "trash:corroder-1" }],
+    });
+    s = toRunnerAction(
+      act(s, { type: "choose_option", optionId: "trash:corroder-1" }),
+    );
+    expectStateDelta(before, s, { "runner.installed.length": -1 });
+  });
+
+  it("Calvin B4L3Y trashed by the Runner in a set: the Corp is asked right after the trash whether to draw (CR 9.1.8g, 10.3.2)", () => {
+    const s = withInstalled(["calvin-b4l3y"], ["easy-mark"]);
+    trashCorpCardSet(s, ["calvin-b4l3y-1"], {
+      by: "runner",
+      instruction: "test",
+    });
+    expect(s.pendingChoice).toMatchObject({
+      sourceId: "calvin-b4l3y-1",
+      chooser: "corp",
+    });
+  });
+
+  it("Singularity's trash waits for the Runner's answer about Daniela Jorge Inácio, and goes on (CR 1.16.10a)", () => {
+    const s = withInstalled(
+      ["daniela-jorge-inacio"],
+      ["singularity", "easy-mark", "easy-mark"],
+    );
+    const running = startRun(s, serverOf(s, DANIELA), "breach", null);
+    const result = evalEffect(
+      { state: running, sourceId: "singularity-1" },
+      { op: "do", action: { kind: "trash_attacked_server_root" } },
+    );
+    expect(result).toEqual({ ok: true });
+    expect(running.pendingChoice).not.toBeNull();
+    expect(running.cards[DANIELA]!.zone).toMatch(/:root$/);
+  });
+});
+
+describe("By Any Means: 'trash it and suffer 1 meat damage' (CR 1.2.4)", () => {
+  function runDaniela(grip: number): GameState {
+    let s = withInstalled(
+      ["daniela-jorge-inacio"],
+      ["by-any-means", ...Array<string>(grip).fill("easy-mark")],
+    );
+    s = toRunnerAction(play(s, "by-any-means-1"));
+    return startRun(s, serverOf(s, DANIELA), "breach", null);
+  }
+
+  it("when she cannot be trashed, the damage is meat damage from By Any Means (CR 1.2.4, 10.4.1)", () => {
+    const s = runDaniela(4);
+    const access = legalActions(s).find((a) => a.type === "access_card");
+    let asked = access ? act(s, access) : s;
+    asked = walk(asked, (x) => x.pendingChoice !== null);
+    const r = applyAction(
+      asked,
+      optionFor(asked, "Do not trash Daniela Jorge Inácio"),
+    );
+    if (!r.ok) throw new Error(r.error);
+    expect(r.events.filter((e) => e.kind === "suffer_damage")).toEqual([
+      expect.objectContaining({
+        damage: "meat",
+        amount: 1,
+        source: "by-any-means",
+      }),
+    ]);
+  });
+});
+
+describe("A steal that cannot be paid for in full (CR 1.16.1, 1.16.10b)", () => {
+  it("the refusal says so and cites the rules on additional costs paid together", () => {
+    let s = newGame({ hq: ["obokata-protocol"], grip: ["easy-mark"] });
+    s = corpInstall(s, "obokata-protocol-1", "new");
+    s = toRunnerAction(s);
+    s = startRun(s, serverOf(s, "obokata-protocol-1"), "breach", null);
+    s = act(s, { type: "access_card", cardId: "obokata-protocol-1" });
+    // Leverage would prevent the net damage, so it cannot be a cost (CR 1.16.1b).
+    s.turn.leveragePreventRunnerDamage = true;
+    const r = applyAction(s, {
+      type: "steal_agenda",
+      cardId: "obokata-protocol-1",
+    });
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.error).toMatch(
+      /^Cannot pay every additional cost to steal Obokata Protocol/,
+    );
+    expect(r.cites.map((c) => c.number)).toEqual(
+      expect.arrayContaining(["1.16.10", "1.16.10b", "1.16.1b"]),
+    );
+  });
+});
+
+describe("Costs a mandatory interrupt would prevent cannot be paid (CR 1.16.1b)", () => {
+  /** Mid-run with Jesminder Sareen as the Runner's identity. */
+  function jesminderRunning(): GameState {
+    const s = withInstalled(["pad-campaign"], ["easy-mark"], {
+      runnerIdentity: JESMINDER,
+    });
+    return runToAccess(s, serverOf(s, PAD), PAD);
+  }
+
+  it("Jesminder Sareen prevents the first tag of a run, so it cannot be a cost; a later one that run can", () => {
+    const s = jesminderRunning();
+    expect(tagCostPrevented(s, 1, false)).toBe(true);
+    s.run!.runnerWouldTakeTagsThisRun = true;
+    expect(tagCostPrevented(s, 1, false)).toBe(false);
+  });
+
+  it("outside a run, and in a breach after the run has ended, Jesminder Sareen prevents no tag", () => {
+    const s = jesminderRunning();
+    s.run!.isPostRunBreach = true;
+    expect(tagCostPrevented(s, 1, false)).toBe(false);
+    s.run = null;
+    expect(tagCostPrevented(s, 1, false)).toBe(false);
+  });
+
+  it("Guru Davinder prevents net damage, so it cannot be a cost; core damage can (CR 10.4.1)", () => {
+    let s = withInstalled(["pad-campaign"], ["guru-davinder", "easy-mark"]);
+    s = toRunnerAction(runnerInstall(s, "guru-davinder-1"));
+    expect(damageCostPrevented(s, "net", 1)).toBe(true);
+    expect(damageCostPrevented(s, "core", 1)).toBe(false);
+  });
+});
+
+describe("The one payability check (CR 1.16.1)", () => {
+  /** Moshing: "As an additional cost to play this event, trash 3 cards from your grip." */
+  function canPayMoshing(others: number): boolean {
+    const grip = ["moshing", ...Array<string>(others).fill("easy-mark")];
+    const s = withInstalled([], grip);
+    return canPayAll(s, "runner", [
+      {
+        effect: s.cards["moshing-1"]!.playAdditionalCost!,
+        sourceId: "moshing-1",
+      },
+    ]);
+  }
+
+  it("Moshing cannot be one of the 3 cards trashed to play it (CR 1.16.10b)", () => {
+    expect(canPayMoshing(2)).toBe(false);
+    expect(canPayMoshing(3)).toBe(true);
+  });
+
+  it("a cost written in a way the check does not know cannot be paid", () => {
+    const s = withInstalled([], ["easy-mark"]);
+    const effect = {
+      op: "if",
+      condition: { kind: "runner_is_tagged" },
+      then: { op: "seq", effects: [] },
+    } as unknown as Parameters<typeof evalEffect>[1];
+    expect(canPayAll(s, "runner", [{ effect, sourceId: "easy-mark-1" }])).toBe(
+      false,
+    );
+  });
+});
+
+describe("Shattered Remains with a Corp that has no credits (CR 1.16.11a)", () => {
+  it("its ability resolves and asks nothing", () => {
+    const s = withInstalled(["shattered-remains"], ["easy-mark"]);
+    s.cards["shattered-remains-1"]!.advancementCounters = 1;
+    s.corp.credits = 0;
+    const r = evalEffect(
+      { state: s, sourceId: "shattered-remains-1" },
+      { op: "do", action: { kind: "shattered_remains_access" } },
+    );
+    expect(r).toEqual({ ok: true });
+    expect(s.pendingChoice).toBeNull();
+    expect(eventsOf(s).filter((e) => e.kind === "trash_card")).toEqual([]);
+  });
+});

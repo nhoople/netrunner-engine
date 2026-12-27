@@ -31,10 +31,27 @@ describe("Gagarin Deep Space: what paying to access makes pending resolves befor
     before: GameState;
     seen: GameState;
   } {
+    const { before, asked, title } = payWith(
+      ["easy-mark", "easy-mark", "easy-mark"],
+      credits,
+    );
+    const seen = walk(asked, (x) => title(x) === "PAD Campaign");
+    return { before, seen };
+  }
+
+  /** The same up to the payment, with these other cards in the grip. */
+  function payWith(
+    others: string[],
+    credits: number,
+  ): {
+    before: GameState;
+    asked: GameState;
+    title: (x: GameState) => string | null;
+  } {
     let s = newGame({
       hq: ["pad-campaign"],
       corpIdentity: "gagarin-deep-space-expanding-the-horizon",
-      grip: ["dadiana-chacon", "easy-mark", "easy-mark", "easy-mark"],
+      grip: ["dadiana-chacon", ...others],
     });
     s = corpInstall(s, "pad-campaign-1", "new");
     const remote = serverOf(s, "pad-campaign-1");
@@ -50,8 +67,7 @@ describe("Gagarin Deep Space: what paying to access makes pending resolves befor
     expect(title(s)).toBeNull();
     // Take the payment alone: `act` would pass on through the access.
     s = takeListed(s, optionFor(s, "Pay 1¢")).state;
-    const seen = walk(s, (x) => title(x) === "PAD Campaign");
-    return { before, seen };
+    return { before, asked: s, title };
   }
 
   it("paying the last credit trashes Dadiana Chacon and does 3 meat damage before the Runner sees the card (CR 1.16.10c, 10.3.4)", () => {
@@ -59,6 +75,21 @@ describe("Gagarin Deep Space: what paying to access makes pending resolves befor
     expect(seen.runner.credits).toBe(0);
     expect(seen.cards["dadiana-chacon-1"]!.zone).toBe("runner:heap");
     expectStateDelta(before, seen, { "runner.hand.length": -3 });
+  });
+
+  it("Steelskin Scarring lost to that damage asks its question first: the card stays unseen until the Runner answers (CR 1.16.10c, 10.3.4)", () => {
+    const { asked, title } = payWith(
+      ["steelskin-scarring", "easy-mark", "easy-mark"],
+      1,
+    );
+    expect(asked.pendingChoice).toMatchObject({
+      sourceId: "steelskin-scarring-1",
+    });
+    expect(title(asked)).toBeNull();
+    // Take the answer alone: `act` would pass on through the access.
+    const answered = takeListed(asked, optionFor(asked, "Decline")).state;
+    const seen = walk(answered, (x) => title(x) === "PAD Campaign");
+    expect(title(seen)).toBe("PAD Campaign");
   });
 
   it("control: with a credit left, Dadiana Chacon stays and the access goes on with no damage (CR 1.16.10c)", () => {

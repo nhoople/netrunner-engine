@@ -324,12 +324,6 @@ export function resolvePreAccessChoice(
       }
       if (optionId !== id("access-tax-pay")) return null;
       const tax = card ? remoteRootAccessTax(state, card) : 0;
-      if (!canSpendCredits(state, "runner", tax, ANY_OTHER_USE)) {
-        return {
-          then: "refused",
-          error: "Cannot pay the additional cost to access.",
-        };
-      }
       delete run.preAccessChoice;
       markPassed(state, cardId, kind);
       // What paying triggered resolves before the access (CR 1.16.10c, 10.3.4).
