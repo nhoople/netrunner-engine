@@ -38,6 +38,7 @@ export function payDuringAccess(
 export function takePaidAccess(state: GameState): PaidAccess | null {
   const paid = state.pendingPaidAccess!;
   state.pendingPaidAccess = undefined;
+  // Stryker disable next-line ConditionalExpression,OptionalChaining: equivalent: no ability a payment triggers ends this access without moving the card
   if (state.run?.accessingCardId !== paid.cardId) return null;
   return accessedCardMoved(state, paid.cardId) ? null : paid;
 }

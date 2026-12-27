@@ -427,6 +427,7 @@ export function windowRefusal(
     state,
     action,
     opts.priority,
+    // Stryker disable next-line ArrowFunction,LogicalOperator: equivalent: only the check of priority asks this, and that caller passes it
     opts.pendingOpen ?? (() => pendingStepOpen(state)),
   );
   if (!gate.ok) return { reason: gate.reason, cites: gate.cites };

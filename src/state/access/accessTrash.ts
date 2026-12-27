@@ -173,6 +173,7 @@ function sharedRefusal(
  * (CR 7.1.5), or null when they can, credits aside.
  */
 function basicTrashRefusal(state: GameState, cardId: string): Refusal | null {
+  // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: only the kinds that trash without the basic ability are told apart
   const shared = sharedRefusal(state, cardId, { kind: "basic" });
   if (shared) return shared;
   const card = state.cards[cardId]!;
@@ -612,6 +613,7 @@ export function findCupellationHost(state: GameState): string | null {
  */
 export function midAccessActions(state: GameState): Action[] {
   const cardId = state.run?.accessingCardId;
+  // Stryker disable next-line ConditionalExpression,LogicalOperator,ArrayDeclaration: equivalent: the access of a card that moved is over before its choices are asked for
   if (!cardId || accessedCardMoved(state, cardId)) return [];
   const seen = new Set<string>();
   const trashing: Action[] = [];

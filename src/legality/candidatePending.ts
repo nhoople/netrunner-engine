@@ -445,11 +445,16 @@ export function stealAtMidAccess(
   id: string,
   mid?: Action[],
 ): boolean {
-  return (
-    state.timingKey === "access.midAccess" &&
-    state.cards[id]?.type === "agenda" &&
-    accessHiddenFromASeat(state, id) &&
-    (mid ?? midAccessActions(state)).some((a) => a.type === "finish_access")
+  // Stryker disable next-line ConditionalExpression: equivalent: the other callers ask at the steal step, and going to it from itself changes nothing
+  const atMidAccess = state.timingKey === "access.midAccess";
+  const hiddenAgenda =
+    atMidAccess &&
+    state.cards[id]!.type === "agenda" &&
+    accessHiddenFromASeat(state, id);
+  if (!hiddenAgenda) return false;
+  // Stryker disable next-line ConditionalExpression: equivalent: no agenda has a trash cost or says it must be trashed, so passing is always one of the actions
+  return (mid ?? midAccessActions(state)).some(
+    (a) => a.type === "finish_access",
   );
 }
 

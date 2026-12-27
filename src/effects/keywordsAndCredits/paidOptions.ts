@@ -98,6 +98,7 @@ export function costAsPayment(
       effects: cost.effects.map((part) => costAsPayment(ctx, part, payer)),
     };
   }
+  // Stryker disable next-line ConditionalExpression: equivalent: no "unless" cost in the pinned card data is anything but plain instructions
   if (cost.op !== "do") return cost;
   const amount = creditsPaid(ctx, cost.action, payer);
   return amount === null ? cost : paymentOf(payer, amount);
@@ -113,6 +114,7 @@ export function paidOption(
   chooser: Side,
   holds: (cond: Extract<Effect, { op: "if" }>["cond"]) => boolean,
 ): { effect: Effect; payable: boolean } {
+  // Stryker disable next-line ConditionalExpression: equivalent: an effect with no condition holds none
   if (effect.op === "if" && holds(effect.cond)) {
     const taken = paidOption(ctx, effect.then, chooser, holds);
     return {

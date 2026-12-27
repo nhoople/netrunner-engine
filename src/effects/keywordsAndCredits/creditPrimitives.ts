@@ -145,9 +145,7 @@ export function applyCreditPrimitive(
           if (!gained.ok) return gained;
         }
       }
-      if (side === "runner" && creditsInPool(state, "runner") === 0) {
-        maybeFireDadianaChaconZeroCredits(state);
-      }
+      maybeFireDadianaChaconZeroCredits(state);
       // "If they do" — only when at least 1 credit was actually lost.
       if (lost > 0 && action.then) {
         if (effectResolutionBlocked(state)) {
