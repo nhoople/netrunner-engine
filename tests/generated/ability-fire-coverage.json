@@ -599,7 +599,7 @@
     "calvin-b4l3y#1": 3,
     "calvin-b4l3y#2": 4,
     "capacitor#1": 1,
-    "caprice-nisei#1": 39,
+    "caprice-nisei#1": 40,
     "capstone#1": 9,
     "captain-padma-isbister-intrepid-explorer#1": 5,
     "capybara#1": 10,
@@ -6902,7 +6902,7 @@
         "ability": "caprice-nisei#1",
         "class": "conditional",
         "area": "area 14",
-        "tests": 39,
+        "tests": 40,
         "sweeps": 1
       }
     ],
