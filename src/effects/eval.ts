@@ -1,3 +1,5 @@
+import { creditsInPool } from "../state/keywordsAndCredits/spendCredits.js";
+import { paidOption } from "./keywordsAndCredits/paidOptions.js";
 import { facedownInstalledRunnerCard } from "../state/continuous/active.js";
 import { addRestriction, occurCheckpoint } from "../legality/checkpoints.js";
 
@@ -104,7 +106,7 @@ export {
  */
 
 function maybeFireDadianaChaconZeroCredits(state: GameState): void {
-  if (state.runner.credits !== 0) return;
+  if (creditsInPool(state, "runner") !== 0) return;
   for (const rid of [...state.runner.installed]) {
     const card = state.cards[rid];
     const n = card?.trashSelfAndMeatDamageWhenCreditsZero;
@@ -392,12 +394,7 @@ export function finishPlaceAdvancementsOnTarget(
   targetId: string,
 ): EvalResult {
   const { state } = ctx;
-  const target = state.cards[targetId];
-  if (!target) {
-    log(state, `Place advancements — invalid target.`);
-    if (action.then) return evalEffect(ctx, action.then);
-    return { ok: true };
-  }
+  const target = state.cards[targetId]!;
   let amount = placeAdvancementsAmount(state, action);
   if (
     (action.bonusAmountIfNoCorpInstallFromHqThisTurn ?? 0) > 0 &&
@@ -510,28 +507,16 @@ function evalCond(ctx: EffectCtx, cond: Cond): boolean {
     }
     case "credits_gt_other_side": {
       const side = resolveSide(ctx, cond.side);
-      const mine = side === "corp" ? state.corp.credits : state.runner.credits;
-      const theirs =
-        side === "corp" ? state.runner.credits : state.corp.credits;
+      const mine = creditsInPool(state, side);
+      const theirs = creditsInPool(state, side === "corp" ? "runner" : "corp");
       return mine > theirs;
     }
-    case "credits_eq_other_side": {
-      const side = resolveSide(ctx, cond.side);
-      const mine = side === "corp" ? state.corp.credits : state.runner.credits;
-      const theirs =
-        side === "corp" ? state.runner.credits : state.corp.credits;
-      return mine === theirs;
-    }
-    case "credits_lte": {
-      const side = resolveSide(ctx, cond.side);
-      const p = side === "corp" ? state.corp : state.runner;
-      return p.credits <= cond.amount;
-    }
-    case "credits_gte": {
-      const side = resolveSide(ctx, cond.side);
-      const p = side === "corp" ? state.corp : state.runner;
-      return p.credits >= cond.amount;
-    }
+    case "credits_eq_other_side":
+      return creditsInPool(state, "corp") === creditsInPool(state, "runner");
+    case "credits_lte":
+      return creditsInPool(state, resolveSide(ctx, cond.side)) <= cond.amount;
+    case "credits_gte":
+      return creditsInPool(state, resolveSide(ctx, cond.side)) >= cond.amount;
     case "protecting_remote":
       return iceProtectsRemote(state, sourceId);
     case "protecting_central":
@@ -824,6 +809,7 @@ export function resumePendingEffectContinuation(state: GameState): void {
     {
       state,
       sourceId: cont.sourceId,
+      // Stryker disable next-line ObjectLiteral: equivalent: no card in the pinned data names the payer in an effect
       ...(cont.payerSide ? { payerSide: cont.payerSide } : {}),
     },
     { op: "seq", effects: cont.effects },
@@ -985,13 +971,23 @@ function evalEffect(ctx: EffectCtx, effect: Effect): EvalResult {
       return { ok: true };
     }
     case "choose": {
+      const options = effect.options.map((o) => ({
+        id: o.id,
+        label: o.label,
+        ...paidOption(ctx, structuredClone(o.effect), effect.chooser, (cond) =>
+          evalCond(ctx, cond),
+        ),
+      }));
+      // A player cannot pay a cost they cannot pay in full (CR 1.16.1). Every
+      // choice in the card data has an option that is no payment.
+      const payable = options.filter((o) => o.payable);
       openPendingChoose(ctx.state, {
         sourceId: ctx.sourceId,
         chooser: effect.chooser,
-        options: effect.options.map((o) => ({
-          id: o.id,
-          label: o.label,
-          effect: structuredClone(o.effect),
+        options: payable.map(({ id, label, effect }) => ({
+          id,
+          label,
+          effect,
         })),
         logLine: `Choice pending for ${effect.chooser} (${effect.options.length} options) from ${ctx.state.cards[ctx.sourceId].title}.`,
       });

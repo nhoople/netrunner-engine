@@ -125,7 +125,12 @@ function stealAdditionalCreditsTotal(state: GameState): number {
     if (abilitiesSuppressed(state, c.id)) continue;
     total += c.stealAdditionalCreditsWhileRezzed ?? 0;
   }
-  // The Source-class: Runner installed cards reuse this field while installed.
+  return total + stealCreditsFromRunnerCards(state);
+}
+
+/** What the Runner's own installed cards ask to steal an agenda (The Source). */
+export function stealCreditsFromRunnerCards(state: GameState): number {
+  let total = 0;
   for (const id of state.runner.installed) {
     if (abilitiesSuppressed(state, id)) continue;
     total += state.cards[id]?.stealAdditionalCreditsWhileRezzed ?? 0;

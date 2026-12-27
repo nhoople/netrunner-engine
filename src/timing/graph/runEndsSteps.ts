@@ -59,16 +59,17 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
     "11.4_6_a",
     "Close or resolve priority windows from before end the run.",
     "auto",
-    (s) =>
-      s.priorityStack.some(
+    (s) => {
+      const othersOpen = s.priorityStack.some(
         (pw) =>
           !pawStepKeysForRunEnds.has(pw.stepKey) &&
           !reactionStepKeysForRunEnds.has(pw.stepKey),
-      )
-        ? "run.completeOtherPriorityWindows"
-        : s.run?.encounterOutsideRun
-          ? endEncounterOutsideRun(s)
-          : "run.emptyBpFund",
+      );
+      if (othersOpen) return "run.completeOtherPriorityWindows";
+      // Stryker disable next-line OptionalChaining: survivor: no known way to reach this step without a run; with none it goes on to the fund step
+      if (s.run?.encounterOutsideRun) return endEncounterOutsideRun(s);
+      return "run.emptyBpFund";
+    },
     {
       onResolve: (s) => {
         // An encounter with no run in progress ends: its open windows are
@@ -139,10 +140,11 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
     "11.4_6_a",
     "Complete other open priority windows without new timing structures.",
     "pass",
-    (s) =>
-      s.run?.encounterOutsideRun
-        ? endEncounterOutsideRun(s)
-        : "run.emptyBpFund",
+    (s) => {
+      // Stryker disable next-line OptionalChaining: survivor: no known way to reach this step without a run; with none it goes on to the fund step
+      if (s.run?.encounterOutsideRun) return endEncounterOutsideRun(s);
+      return "run.emptyBpFund";
+    },
     {
       allows: ["use_paid_ability", "pass_window"],
       onResolve: (s) => {

@@ -2,6 +2,7 @@
  * Static declarations the loader copies onto a card. Each function runs at
  * the moment that declaration names.
  */
+import { loseCredits } from "../keywordsAndCredits/spendCredits.js";
 import { rootServerOf } from "../hostingAndTrash/host.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
 import { log } from "../setupAndEnd/createGame.js";
@@ -75,7 +76,7 @@ export function onCorpDrew(state: GameState, count: number): void {
   for (const card of sources) {
     const n = card.corpLosesCreditsOnNonFirstDrawThisTurn ?? 0;
     if (n <= 0) continue;
-    state.corp.credits = Math.max(0, state.corp.credits - n);
+    loseCredits(state, "corp", n, card.id);
     log(
       state,
       `${card.title} — Corp loses ${n}¢ (not the first draw this turn) → ${state.corp.credits}¢.`,

@@ -56,7 +56,10 @@ import {
   beginBreachAccess,
 } from "../state/access/access.js";
 import { resolvePreAccessChoice } from "../state/access/preAccess.js";
-import { completeStealAgenda } from "../state/access/accessCard.js";
+import {
+  carryOutPaidAccess,
+  stealNowPaidFor,
+} from "../state/access/accessCard.js";
 import { HQ_RANDOM_CANDIDATE } from "../state/access/candidateZones.js";
 import { fireOnScore } from "../state/triggers/cardLifecycleHooks.js";
 import {
@@ -320,15 +323,9 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     if (!cardId) {
       return fail("No play cost of X is waiting.", [CR.playCostX]);
     }
+    // Only the values of X that the Corp can pay for were offered.
     const chosenX = Number(optionId.slice("play-cost-x:".length));
     const increase = operationAndEventPlayCostIncreaseTotal(state);
-    if (
-      !Number.isInteger(chosenX) ||
-      chosenX < 0 ||
-      state.corp.credits < chosenX + increase
-    ) {
-      return fail("Illegal value of X.", [CR.playCostX]);
-    }
     return continuePlayedOperation(state, cardId, chosenX + increase, chosenX);
   }
 
@@ -855,11 +852,6 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
     const mods = runCard?.runEvent
       ? modifiersFromStartsRun(state, runCard.runEvent, pending.sourceId)
       : { runSourceId: pending.sourceId };
-    const hosted = runCard?.hostedCredits ?? 0;
-    if (hosted > 0) {
-      mods.eventCredits = (mods.eventCredits ?? 0) + hosted;
-      runCard!.hostedCredits = 0;
-    }
     if (state.servers[pending.serverId]) {
       state.playedRunEventId = pending.sourceId;
       const title = state.cards[pending.sourceId]?.title;
@@ -877,20 +869,13 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
     log(state, `Deferred run event — server missing.`);
   }
 
+  // The abilities that a payment during an access triggered have resolved;
+  // what was paid for does now (CR 1.16.3). When they ended the game, this
+  // function returned at its start.
   if (state.pendingStealAgendaId) {
-    const agendaId = state.pendingStealAgendaId;
-    state.pendingStealAgendaId = null;
-    const resumed = completeStealAgenda(state, agendaId);
-    if (!resumed.ok) return resumed;
-    if (
-      state.pendingChoice ||
-      state.pendingTrashProgram ||
-      state.pendingSabotage ||
-      state.pendingDamage
-    ) {
-      return resumed;
-    }
+    return stealNowPaidFor(state, state.pendingStealAgendaId);
   }
+  if (state.pendingPaidAccess) return carryOutPaidAccess(state);
 
   if (state.pendingTrashAccessedCardId) {
     const cardId = state.pendingTrashAccessedCardId;
@@ -937,20 +922,6 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
   }
 
   if (state.run) return continueRunAfterPausedStep(state);
-
-  // Resume a seq that paused when this choice window opened.
-  resumePendingEffectContinuation(state);
-  if (
-    state.pendingTrashProgram ||
-    state.pendingChoice ||
-    state.pendingSabotage ||
-    state.pendingDamage ||
-    state.pendingTags ||
-    state.trace ||
-    state.psi
-  ) {
-    return ok(state);
-  }
 
   const standalone = startPendingStandaloneBreach(state);
   if (standalone) return standalone;

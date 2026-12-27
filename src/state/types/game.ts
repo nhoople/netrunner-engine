@@ -98,6 +98,32 @@ export interface PausedRunnerInstall {
   returnToStackAtTurnEnd?: boolean;
 }
 
+/**
+ * An accessed card whose trash cost is paid. The trash waits for the
+ * abilities that paying it triggered (CR 1.16.3, 10.3.4).
+ */
+export interface PaidAccessTrash {
+  act: "trash";
+  cardId: string;
+  means:
+    | { kind: "basic" }
+    | { kind: "remove_paying_trash_cost"; sourceId: string }
+    | { kind: "printed_cost_from_stealth"; sourceId: string };
+  cost: number;
+}
+
+/** An accessed card to host on `hostId`, whose cost is paid. */
+export interface PaidAccessHost {
+  act: "host";
+  cardId: string;
+  hostId: string;
+  cost: number;
+}
+
+/** What the Runner has paid for on the card they are accessing (CR 1.16.10c). */
+export type PaidAccess =
+  PaidAccessTrash | { act: "steal"; cardId: string } | PaidAccessHost;
+
 export interface GameState {
   turnNumber: number;
   activeSide: Side;
@@ -329,6 +355,8 @@ export interface GameState {
   pendingStealAgendaId: string | null;
   /** Card awaiting trash_accessed after trashAdditionalCost (Daniela). */
   pendingTrashAccessedCardId: string | null;
+  /** Paid for during an access, and waiting for what paying started. */
+  pendingPaidAccess?: PaidAccess;
   /**
    * Pending allotted-click delta applied on the Runner's next gain-clicks step
    * (Hypoxia −1). Cleared when applied.

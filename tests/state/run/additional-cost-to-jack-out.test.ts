@@ -66,6 +66,19 @@ function runIsOver(s: GameState): boolean {
   return getPublicView(s, "runner").run === null;
 }
 
+/** Let the encounter go on, breaking nothing, until a choice opens. */
+function passUntilAsked(s: GameState): GameState {
+  for (let i = 0; i < 20 && !s.pendingChoice; i++) {
+    const legal = legalActions(s);
+    const next =
+      legal.find((a) => a.type === "pass_window") ??
+      legal.find((a) => a.type === "continue_run");
+    if (!next) break;
+    s = act(s, next);
+  }
+  return s;
+}
+
 /** Answer each open choice of the cost with the option naming `cardId`. */
 function payWith(s: GameState, cardId: string): GameState {
   for (let i = 0; i < 5 && s.pendingChoice; i++) {
@@ -108,6 +121,38 @@ describe("Port Anson Grid's additional cost to jack out (CR 1.16.10)", () => {
     s = payWith(s, CORRODER);
     expect(runIsOver(s)).toBe(true);
     expect(s.cards[CORRODER]!.zone).toBe("runner:heap");
+  });
+
+  it("Cell Portal: the Runner chooses which program pays to jack out, and Cell Portal is still derezzed afterwards (CR 1.16.10, 6.1.4)", () => {
+    const portal = "cell-portal-1";
+    let s = newGame({
+      hq: ["port-anson-grid", "cell-portal"],
+      grip: ["corroder", "gordian-blade"],
+    });
+    s.corp.credits = 20;
+    s.runner.credits = 20;
+    s = corpInstall(s, PORT_ANSON, { root: "hq" });
+    s = rez(s, PORT_ANSON);
+    s = corpInstall(s, portal, { ice: "hq" });
+    s = toRunnerAction(endTurn(s));
+    s = runnerInstall(s, CORRODER);
+    s = toRunnerAction(s);
+    s = runnerInstall(s, "gordian-blade-1");
+    s = toRunnerAction(s);
+    s = startRun(s, "hq", "approach_ice", 0);
+    // The Runner has priority first when they approach ice (CR 6.9.2b).
+    s = act(s, { type: "pass_window" });
+    s = rez(s, portal);
+    s = passUntilAsked(s);
+    // Cell Portal offers the jack out, then the Runner picks the program.
+    const yes = s.pendingChoice!.options.find((o) => /jack/i.test(o.label));
+    s = act(s, { type: "choose_option", optionId: yes!.id });
+    expect(s.cards[portal]!.rezzed).toBe(true);
+    s = payWith(s, CORRODER);
+    expect(runIsOver(s)).toBe(true);
+    expect(s.cards[CORRODER]!.zone).toBe("runner:heap");
+    expect(s.cards["gordian-blade-1"]!.zone).toBe("runner:installed");
+    expect(s.cards[portal]!.rezzed).toBe(false);
   });
 });
 

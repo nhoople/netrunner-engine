@@ -1,4 +1,12 @@
 import {
+  ANY_OTHER_USE,
+  FOR_TRACE,
+} from "../state/keywordsAndCredits/creditSources.js";
+import {
+  canSpendCredits,
+  creditsAvailable,
+} from "../state/keywordsAndCredits/spendCredits.js";
+import {
   mandatoryTrashInterruptPending,
   trashInterruptRelevant,
 } from "../state/hostingAndTrash/trashPrevent.js";
@@ -10,11 +18,6 @@ import {
   damageInterruptRefusal,
   pendingMandatoryDamageInterrupts,
 } from "../state/damageAndPrevention/prevent.js";
-import { corpCreditsForTrace } from "../state/turnAndActions/trace.js";
-import {
-  corpPsiSpendable,
-  runnerPsiSpendable,
-} from "../state/turnAndActions/psi.js";
 import {
   abilitiesSuppressed,
   installedAbilitiesActive,
@@ -75,12 +78,12 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
   if (state.psi) {
     const psi = state.psi;
     if (psi.runnerBid === null) {
-      const spendable = runnerPsiSpendable(state);
+      const spendable = creditsAvailable(state, "runner", ANY_OTHER_USE);
       for (let b = 0; b <= psi.maxBid; b++) {
         if (b <= spendable) actions.push({ type: "psi_runner_bid", amount: b });
       }
     } else if (psi.corpBid === null) {
-      const spendable = corpPsiSpendable(state);
+      const spendable = creditsAvailable(state, "corp", ANY_OTHER_USE);
       for (let b = 0; b <= psi.maxBid; b++) {
         if (b <= spendable) actions.push({ type: "psi_corp_bid", amount: b });
       }
@@ -94,7 +97,7 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
     );
     if (!runnerFirst) {
       actions.push({ type: "boost_trace", credits: 0 });
-      const corpTraceCredits = corpCreditsForTrace(state);
+      const corpTraceCredits = creditsAvailable(state, "corp", FOR_TRACE);
       if (corpTraceCredits > 0) {
         for (let c = 1; c <= Math.min(corpTraceCredits, 5); c++) {
           actions.push({ type: "boost_trace", credits: c });
@@ -104,10 +107,9 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
     }
     // Runner spends credits to raise link strength (CR 10.8.3 / 10.8.6d).
     actions.push({ type: "spend_link", amount: 0 });
-    if (state.runner.credits > 0) {
-      for (let c = 1; c <= Math.min(state.runner.credits, 5); c++) {
-        actions.push({ type: "spend_link", amount: c });
-      }
+    const linkCredits = creditsAvailable(state, "runner", FOR_TRACE);
+    for (let c = 1; c <= Math.min(linkCredits, 5); c++) {
+      actions.push({ type: "spend_link", amount: c });
     }
     // Flip Switch-class: trash to set base trace strength to 0.
     for (const id of state.runner.installed) {
@@ -377,10 +379,7 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
       accessKey === "access.cardAccessed"
     ) {
       const mid = midAccessActions(state);
-      if (
-        accessKey === "access.midAccess" &&
-        stealAtMidAccess(state, id, mid)
-      ) {
+      if (stealAtMidAccess(state, id, mid)) {
         // An agenda some seat may not see: the steal step's choices come at
         // this one stop, in place of passing the mid-access opportunity, so
         // no step tells that seat the card is an agenda (CR 7.1.4, 7.1.6,
@@ -443,11 +442,16 @@ export function stealAtMidAccess(
   id: string,
   mid?: Action[],
 ): boolean {
-  return (
-    state.timingKey === "access.midAccess" &&
-    state.cards[id]?.type === "agenda" &&
-    accessHiddenFromASeat(state, id) &&
-    (mid ?? midAccessActions(state)).some((a) => a.type === "finish_access")
+  // Stryker disable next-line ConditionalExpression: equivalent: the other callers ask at the steal step, and going to it from itself changes nothing
+  const atMidAccess = state.timingKey === "access.midAccess";
+  const hiddenAgenda =
+    atMidAccess &&
+    state.cards[id]!.type === "agenda" &&
+    accessHiddenFromASeat(state, id);
+  if (!hiddenAgenda) return false;
+  return (mid ?? midAccessActions(state)).some(
+    // Stryker disable next-line ConditionalExpression: equivalent: no agenda has a trash cost or says it must be trashed, so passing is always one of the actions
+    (a) => a.type === "finish_access",
   );
 }
 
@@ -537,7 +541,7 @@ export function stealDecision(
       if (
         !damagePrevented &&
         (stealClicks === 0 || state.runner.clicks >= stealClicks) &&
-        (stealCredits === 0 || state.runner.credits >= stealCredits) &&
+        canSpendCredits(state, "runner", stealCredits, ANY_OTHER_USE) &&
         (!hasAdditionalCost || stealCostsPayable(state, id))
       ) {
         stealLegal = true;

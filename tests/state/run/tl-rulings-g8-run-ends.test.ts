@@ -493,7 +493,7 @@ describe("TL-rulings G8: the order of run-begin abilities (CR 6.9.1c, 9.2.8b)", 
   // runs"), SYNC Rerouting gives the Runner the tag without offering to
   // pay 4; the run has begun (CR 6.9.1c), so the hosted credits can be
   // spent for any purpose other than losing credits, CR 1.10.4c, 1.10.3c.
-  it.skip("G8-9: SYNC Rerouting and Methuselah meet their condition as the run begins; the Runner, the active player, resolves Methuselah first and can pay 4 with 2 hosted credits to avoid SYNC's tag (CR 6.9.1c, 9.2.8b, 1.10.4c) (filed, area 15)", () => {
+  it("G8-9: SYNC Rerouting and Methuselah meet their condition as the run begins; the Runner, the active player, resolves Methuselah first and can pay 4 with 2 hosted credits to avoid SYNC's tag (CR 6.9.1c, 9.2.8b, 1.10.4c)", () => {
     let s = newGame({
       hq: ["sync-rerouting"],
       grip: ["methuselah", "akamatsu-mem-chip"],

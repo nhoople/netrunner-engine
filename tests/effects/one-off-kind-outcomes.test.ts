@@ -702,10 +702,19 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(s.corp.deck[s.corp.deck.length - 1]).toBe("hq-1");
   });
 
-  it("Fawkes: offers pump choices up to the Runner's credits", () => {
+  it("Fawkes: offers no pump without a credit from a stealth card (CR 1.10.4b)", () => {
     const s = createInitialState();
     put(s, "fawkes", "fawkes-1", "runner:installed");
     s.runner.credits = 3;
+    runKind(s, "fawkes-1", "spend_x_pump");
+    expect(s.pendingChoice).toBeNull();
+  });
+
+  it("Fawkes: offers pump choices up to the Runner's credits, those on Mantle included", () => {
+    const s = createInitialState();
+    put(s, "fawkes", "fawkes-1", "runner:installed");
+    put(s, "mantle", "mantle-1", "runner:installed").recurringCredits = 1;
+    s.runner.credits = 2;
     runKind(s, "fawkes-1", "spend_x_pump");
     const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
     expect(ids).toContain("fawkes-x:3");

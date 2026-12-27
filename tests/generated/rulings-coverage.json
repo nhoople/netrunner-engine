@@ -5,9 +5,9 @@
     "rulings": 1461,
     "cards": 893,
     "superseded": 200,
-    "fullyTested": 896,
-    "partlyTested": 320,
-    "filed": 200,
+    "fullyTested": 901,
+    "partlyTested": 316,
+    "filed": 199,
     "unreachable": 45,
     "uncited": 0
   },
@@ -15,16 +15,16 @@
     {
       "type": "program",
       "rulings": 183,
-      "fullyTested": 125,
+      "fullyTested": 126,
       "partlyTested": 25,
-      "filed": 27,
+      "filed": 26,
       "uncited": 0
     },
     {
       "type": "resource",
       "rulings": 179,
-      "fullyTested": 100,
-      "partlyTested": 50,
+      "fullyTested": 101,
+      "partlyTested": 49,
       "filed": 26,
       "uncited": 0
     },
@@ -71,16 +71,16 @@
     {
       "type": "hardware",
       "rulings": 124,
-      "fullyTested": 69,
-      "partlyTested": 39,
+      "fullyTested": 70,
+      "partlyTested": 38,
       "filed": 12,
       "uncited": 0
     },
     {
       "type": "upgrade",
       "rulings": 110,
-      "fullyTested": 66,
-      "partlyTested": 31,
+      "fullyTested": 68,
+      "partlyTested": 29,
       "filed": 11,
       "uncited": 0
     },
@@ -611,8 +611,8 @@
       "rulings-3b-asset-1.test.ts › Behold!: accessed as the only card and drawn with NBN: Reality Plus, it cannot be trashed and the breach ends (ruling 2; filed, area 11, CR 9.6.5a: NBN: Reality Plus triggers only after the access of Behold! has ended)"
     ],
     "bellona#1": [
+      "rulings-2-agenda-1.test.ts › Bellona: paying its 5 credits to steal it is spending caused by a Corp card ability, so GameNET gains the Corp 1 credit (ruling 1; CR 1.16.10)",
       "rulings-2-agenda-1.test.ts › Bellona: control, GameNET gains the Corp 1 credit when Tollbooth makes the Runner pay 3 credits on a run (ruling 1)",
-      "rulings-2-agenda-1.test.ts › Bellona: paying its 5 credits to steal it is spending caused by a Corp card ability, so GameNET gains the Corp 1 credit (ruling 1; filed, area 11, CR 1.16.10: GameNET gives the Corp no credit for the steal cost)",
       "rulings-2-agenda-1.test.ts › Bellona: with 2 advancement counters and NAPD Cordon active, the Runner pays both costs at once, 13 credits, and GameNET gains the Corp 1 credit for each, 2 in all (ruling 1; follow-up, CR 1.16.10b; outdated in that part, CR 1.16.2b; filed, area 11, CR 1.16.10: GameNET gives the Corp no credit for the steal costs)"
     ],
     "ben-musashi#2": [
@@ -1142,8 +1142,8 @@
       "rulings-2-upgrade-1.test.ts › Cyberdex Virus Suite: control, a purge in a paid ability window before Fermenter is used leaves it nothing to pay (ruling 1)"
     ],
     "cyberfeeder#1": [
-      "rulings-2-hardware-1.test.ts › Cyberfeeder: with 1 credit in the pool, Femme Fatale's bypass of the chosen ice is offered (ruling 1)",
-      "rulings-2-hardware-1.test.ts › Cyberfeeder: its credit can pay for Femme Fatale's bypass, so the Runner with an empty pool may bypass the chosen ice (ruling 1; filed, area 15, CR 1.2.1: Cyberfeeder's credit cannot pay for the bypass)"
+      "rulings-2-hardware-1.test.ts › Cyberfeeder: its credit can pay for Femme Fatale's bypass, so the Runner with an empty pool may bypass the chosen ice (ruling 1)",
+      "rulings-2-hardware-1.test.ts › Cyberfeeder: with 1 credit in the pool, Femme Fatale's bypass of the chosen ice is offered (ruling 1)"
     ],
     "cybersand-harvester#1": [
       "rulings-3b-asset-1.test.ts › Cybersand Harvester: the Corp may trash it with no credits on it, and gains nothing (ruling 1; filed, area 11, CR 9.5.2f: the ability is not offered with 0 hosted credits)",
@@ -1546,7 +1546,7 @@
       "rulings-2-program-1.test.ts › Femme Fatale: its bypass needs no strength match, so strength 2 Femme Fatale bypasses strength 4 Bastion (ruling 1)"
     ],
     "femme-fatale#2": [
-      "rulings-2-program-1.test.ts › Femme Fatale: the credit on Cyberfeeder can pay for its bypass (ruling 2; filed, area 15, CR 1.2.1: the Cyberfeeder credit cannot pay for the bypass)"
+      "rulings-2-program-1.test.ts › Femme Fatale: the credit on Cyberfeeder can pay for its bypass (ruling 2)"
     ],
     "femme-fatale#3": [
       "rulings-2-program-1.test.ts › Femme Fatale: reinstalled with Rejig, it forgets the ice chosen at its first install and cannot bypass it (ruling 3; filed, area 11, CR 1.12.1: it still remembers the ice after a reinstall)"
@@ -2616,8 +2616,7 @@
     ],
     "manuel-lattes-de-moura#3": [
       "rulings-3b-resource-2.test.ts › Manuel Lattes de Moura: a tag from Snare! during the breach adds no access: the Runner accesses 1 card from HQ (ruling 3; CR 7.3.5, 7.3.5b)",
-      "rulings-3b-resource-2.test.ts › Manuel Lattes de Moura: control, a Runner tagged before the breach accesses 2 cards from HQ (ruling 3; CR 7.3.5b)",
-      "rulings-3b-resource-2.test.ts › Manuel Lattes de Moura: the Corp has 0 credits left at the second Snare!, so it cannot pay 4 credits again for another tag and 3 net damage (ruling 3; filed, area 15, CR 1.16.1, 1.16.11a: paying is offered and accepted with 0 credits)"
+      "rulings-3b-resource-2.test.ts › Manuel Lattes de Moura: control, a Runner tagged before the breach accesses 2 cards from HQ (ruling 3; CR 7.3.5b)"
     ],
     "marathon#1": [
       "rulings-2-event-1.test.ts › Marathon: after an unsuccessful Marathon run the Runner still cannot run that server again this turn (ruling 1; answered part)",
@@ -4085,13 +4084,10 @@
       "rulings-2-hardware-1.test.ts › Severnius Stim Implant: a later run on the same server accesses no additional card (ruling 1; follow-up)"
     ],
     "shackleton-grid#1": [
-      "rulings-3c-upgrade-1.test.ts › Shackleton Grid: trashed first with credits from the pool, it does nothing when PAD Campaign is then trashed with Paricia's credits (ruling 1)",
-      "rulings-3c-upgrade-1.test.ts › Shackleton Grid: control, still rezzed there when PAD Campaign is trashed with credits from Scrubber or Paricia, it may do 4 meat damage (ruling 1; filed, area 15, CR 1.10.4: hosted credits spent on a trash cost do not trigger it)"
+      "rulings-3c-upgrade-1.test.ts › Shackleton Grid: trashed first with credits from the pool, it does nothing when PAD Campaign is then trashed with Paricia's credits (ruling 1)"
     ],
     "shackleton-grid#2": [
-      "rulings-3c-upgrade-1.test.ts › Shackleton Grid: control, trashed with 3 credits from the pool it offers the Corp no damage (ruling 2)",
-      "rulings-3c-upgrade-1.test.ts › Shackleton Grid: trashed with the bad publicity credit and 2 from the pool, it may do 4 meat damage before it is trashed (ruling 2; filed, area 15, CR 10.6.2: the bad publicity credit cannot pay a trash cost)",
-      "rulings-3c-upgrade-1.test.ts › Shackleton Grid: with 3 cards in the grip that damage flatlines the Runner, and the Corp wins with Shackleton Grid still installed (ruling 2; filed, area 15, CR 10.6.2: the bad publicity credit cannot pay a trash cost)"
+      "rulings-3c-upgrade-1.test.ts › Shackleton Grid: control, trashed with 3 credits from the pool it offers the Corp no damage (ruling 2)"
     ],
     "shipment-from-tennin#1": [
       "rulings-2-operation-2.test.ts › Shipment from Tennin: control, on turn 2 after a Runner turn with no successful run it can be played (ruling 1)",
@@ -5304,7 +5300,6 @@
     "councilman#1",
     "credit-crash#1",
     "cupellation#5",
-    "cyberfeeder#1",
     "detente#2",
     "deuces-wild#1",
     "dewi-subrotoputri-pedagogical-dhalang#1",
@@ -5397,7 +5392,6 @@
     "mahkota-langit-grid#2",
     "malia-z0l0k4#1",
     "manegarm-skunkworks#3",
-    "manuel-lattes-de-moura#3",
     "marathon#1",
     "mark-yale#2",
     "masterwork-v37#1",
@@ -5486,8 +5480,6 @@
     "semak-samun#3",
     "sensie-actors-union#2",
     "service-outage#1",
-    "shackleton-grid#1",
-    "shackleton-grid#2",
     "shipment-from-tennin#1",
     "sifr#1",
     "simulation-reset#1",
@@ -5631,7 +5623,6 @@
     "epiphany-analytica-nations-undivided#2",
     "eru-ayase-pessoa#1",
     "estelle-moon#1",
-    "femme-fatale#2",
     "femme-fatale#3",
     "femme-fatale#4",
     "financial-collapse#1",

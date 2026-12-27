@@ -2,6 +2,12 @@
  * Primitive kinds whose procedure is rez.
  * The effect switch in eval.ts dispatches here.
  */
+import {
+  canPayForAbility,
+  payOffered,
+} from "../keywordsAndCredits/paidOptions.js";
+import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
+import { canSpendCredits } from "../../state/keywordsAndCredits/spendCredits.js";
 import { objectNamedInRun } from "../../state/visibility/runCardNames.js";
 import { moveRunnerToIce } from "../../state/uninstallAndPosition/runPosition.js";
 import {
@@ -31,7 +37,6 @@ import {
   rezCard,
   rezOptionLabel,
 } from "../../state/rez/rez.js";
-import { subtractRunnerCreditPool } from "../../state/keywordsAndCredits/runnerCredits.js";
 import { controllerOf, trashCard } from "../../state/hostingAndTrash/trash.js";
 import {
   deferContinuationAfter,
@@ -625,11 +630,7 @@ export function applyRezKinds(
     case "rez_spend_credits_for_power_counters": {
       const amount = Math.max(0, action.amount);
       if (amount > 0) {
-        if (state.corp.credits < amount) {
-          log(state, `Rez spend for power — insufficient credits.`);
-          return { ok: true };
-        }
-        state.corp.credits -= amount;
+        payOffered(ctx, "corp", amount);
         source.powerCounters = (source.powerCounters ?? 0) + amount;
         log(
           state,
@@ -1316,7 +1317,7 @@ export function applyRezKinds(
       const rezzed = state.cards[rezzedId];
       if (!rezzed?.rezzed || !source) return { ok: true };
       const cost = rezzed.rezCost ?? 0;
-      if (state.runner.credits < cost) {
+      if (!canPayForAbility(ctx, "runner", cost)) {
         log(
           state,
           `Councilman — cannot pay ${cost}¢ to derez ${rezzed.title}.`,
@@ -1350,8 +1351,7 @@ export function applyRezKinds(
       const rezzed = state.cards[rezzedId];
       if (!rezzed?.rezzed || !source) return { ok: true };
       const cost = rezzed.rezCost ?? 0;
-      if (state.runner.credits < cost) return { ok: true };
-      subtractRunnerCreditPool(state, cost);
+      payOffered(ctx, "runner", cost);
       derezCard(state, rezzedId, {
         by: "runner",
         logLine: `Councilman — pay ${cost}¢; derez ${rezzed.title}; cannot rez again this turn.`,
@@ -1486,12 +1486,13 @@ export function applyRezKinds(
       const options: { id: string; label: string; effect: Effect }[] = [];
       for (const id of candidates) {
         const x = icePrintedRezCost(state, id);
-        if (state.runner.credits < x) continue;
+        if (!canSpendCredits(state, "runner", x, creditUseOf(state, sourceId)))
+          continue;
         options.push({
           id: `derez:${id}`,
           label: `Pay ${x}¢: Derez ${state.cards[id]!.title}`,
           effect: fx.seq(
-            fx.do({ kind: "lose_credits", side: "runner", amount: x }),
+            fx.do({ kind: "runner_pay_credits", amount: x }),
             fx.do({ kind: "derez_card", cardId: id }),
           ),
         });

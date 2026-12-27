@@ -478,7 +478,8 @@
       "cr-examples-ch9.test.ts › draws for Geist after Decoy's trash cost, then avoids the tag, then suffers Snare! (CR 9.1.2a.ex1)"
     ],
     "9.1.2b.ex1": [
-      "cr-examples-ch9.test.ts › deals Attini's net damage before Caldera can spend credits (CR 9.1.2b.ex1)"
+      "cr-examples-ch9.test.ts › deals Attini's net damage before Caldera can spend credits (CR 9.1.2b.ex1)",
+      "cr-examples-ch9.test.ts › refuses Caldera while Deus X may still prevent Attini's damage for free (CR 9.2.9d; CR 9.1.2b.ex1)"
     ],
     "9.1.2b.ex2": [
       "cr-examples-ch9.test.ts › leaves Zahya's ability absent while Direct Access is still resolving (CR 9.1.2b.ex2)"

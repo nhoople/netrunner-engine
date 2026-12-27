@@ -1086,7 +1086,15 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
     expect(s.run?.phase).toBe("movement");
   });
 
-  it.skip("Femme Fatale: the credit on Cyberfeeder can pay for its bypass (ruling 2; filed, area 15, CR 1.2.1: the Cyberfeeder credit cannot pay for the bypass)", () => {
+  it("Femme Fatale: a Runner who cannot pay for the bypass is not offered it (CR 1.16.1)", () => {
+    let s = femmeBoard();
+    s.runner.credits = 0;
+    s = startRun(s, "hq", "encounter_ice", 0, { rez: ["bastion-1"] });
+    expect(s.run?.phase).toBe("encounter_ice");
+    expect(s.pendingChoice).toBeNull();
+  });
+
+  it("Femme Fatale: the credit on Cyberfeeder can pay for its bypass (ruling 2)", () => {
     let s = femmeBoard(["cyberfeeder"]);
     s = runnerInstall(s, "cyberfeeder-1");
     // Only Cyberfeeder's recurring credit is left to pay with.

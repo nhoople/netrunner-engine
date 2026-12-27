@@ -31,6 +31,7 @@ import {
   accessRefusal,
   completeAccessAndContinue,
   finishAccess,
+  hostAccessedCard,
   stealAccessedAgenda,
   trashAccessedCardAction,
 } from "../state/access/accessCard.js";
@@ -41,7 +42,6 @@ import {
 import { log } from "../state/setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import { advanceRunUntilStop, finishRunReturnToAction } from "./run.js";
-import { subtractRunnerCreditPool } from "../state/keywordsAndCredits/runnerCredits.js";
 import { fail, ok } from "./apply.js";
 import { stealAtMidAccess } from "../legality/candidatePending.js";
 
@@ -182,6 +182,7 @@ export function applyAccessAction(
       // An agenda some seat may not see is stolen from the mid-access stop,
       // which passes the mid-access opportunity (CR 7.1.4, 7.1.6).
       if (
+        // Stryker disable next-line ConditionalExpression: equivalent: stealAccessedAgenda refuses a card not being accessed, and a refused action changes nothing
         next.run?.accessingCardId === action.cardId &&
         stealAtMidAccess(next, action.cardId)
       ) {
@@ -222,15 +223,12 @@ export function applyAccessAction(
         ]);
       }
       const host = next.cards[hostId]!;
-      const cost = host.accessHostNonAgendaFaceup!.creditCost;
-      subtractRunnerCreditPool(next, cost);
-      hostCorpCardFaceupOn(next, hostId, action.cardId);
-      next.run.accessingCardId = null;
-      log(
+      return hostAccessedCard(
         next,
-        `${host.title} — pay ${cost}¢ to host accessed ${accessed.title}.`,
+        action.cardId,
+        hostId,
+        host.accessHostNonAgendaFaceup!.creditCost,
       );
-      return completeAccessAndContinue(next);
     }
 
     case "access_host_agenda_on_film_critic": {

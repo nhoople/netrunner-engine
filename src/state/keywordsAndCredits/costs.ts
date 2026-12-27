@@ -416,7 +416,7 @@ function takeCostCards(
 }
 
 /** Paying a cost of `source`'s ability is using that card (CR 9.1.6). */
-export function useOf(source: CardInstance | undefined): CreditUse {
+function useOf(source: CardInstance | undefined): CreditUse {
   if (source) return { for: "use", cardId: source.id };
   return ANY_OTHER_USE;
 }

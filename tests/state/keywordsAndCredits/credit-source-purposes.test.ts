@@ -422,16 +422,16 @@ describe("What a Corp card's credits pay for", () => {
 });
 
 describe("A cost paid by the player whose card it is not (CR 1.10.4b)", () => {
-  it("only the player who controls a card uses it", () => {
+  it("Mantle pays for using your own hardware, not for what a Corp card asks", () => {
     const s = runnerBoard("mantle", "recurring");
-    expect(creditUseOf(s, "runner", "paying")).toEqual({
-      for: "use",
-      cardId: "paying",
-    });
-    expect(creditUseOf(s, "corp", "paying")).toEqual({ for: "other" });
-    expect(creditUseOf(s, "runner", "pad-campaign-1")).toEqual({
-      for: "other",
-    });
+    expect(creditUseOf(s, "paying")).toEqual({ for: "use", cardId: "paying" });
+    const pool = creditsAvailable(s, "runner", { for: "other" });
+    expect(creditsAvailable(s, "runner", creditUseOf(s, "paying"))).toBe(
+      pool + s.cards.paying!.recurringCredits!,
+    );
+    expect(
+      creditsAvailable(s, "runner", creditUseOf(s, "pad-campaign-1")),
+    ).toBe(pool);
   });
 });
 

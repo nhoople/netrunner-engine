@@ -79,6 +79,32 @@ describe("a trash at step 8.5.16c with an interrupt (6d)", () => {
     expect(s.runner.credits).toBe(3);
     expect(s.runner.clicks).toBe(3);
   });
+
+  it("Mimic trashed to make room while Sacrificial Construct could prevent it: the Runner lets it go, and the waiting install of Corroder finishes (CR 8.5.6c, 8.5.16c, 9.2.9f)", () => {
+    let s = runnerTurn(fresh(), 5);
+    s.runner.memoryLimit = 1;
+    installRunner(s, "mimic", "mi-1");
+    installRunner(s, "sacrificial-construct", "sc-1");
+    toHand(s, "runner", "corroder", "co-1");
+    s = must(
+      s,
+      legalActions(s).find((a) => a.type === "basic_install")!,
+    );
+    s = pick(s, "cost-card:mi-1");
+    expect(s.pausedRunnerInstall?.cardId).toBe("co-1");
+    expect(legalTypes(s).sort()).toEqual([
+      "accept_installed_trash",
+      "use_paid_ability",
+    ]);
+    s = must(s, { type: "accept_installed_trash" });
+    expect(s.pausedRunnerInstall ?? null).toBeNull();
+    expect(s.cards["mi-1"]?.zone).toBe("runner:heap");
+    expect(s.cards["sc-1"]?.zone).toBe("runner:installed");
+    expect(s.cards["co-1"]?.zone).toBe("runner:installed");
+    // Corroder costs 2 credits, paid once, and the install 1 click.
+    expect(s.runner.credits).toBe(3);
+    expect(s.runner.clicks).toBe(3);
+  });
 });
 
 /** The Runner's turn with Savoir-faire installed and Corroder in the grip. */

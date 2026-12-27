@@ -2,6 +2,12 @@
  * Static declarations that name one card's procedure. Each function runs
  * at the moment that declaration describes.
  */
+import { creditUseOf } from "../keywordsAndCredits/creditSources.js";
+import {
+  canSpendCredits,
+  spendCredits,
+  creditsInPool,
+} from "../keywordsAndCredits/spendCredits.js";
 import { nameCardInRun } from "../visibility/runCardNames.js";
 import { setReducedBreachTotal } from "../access/access.js";
 import { markFaceupWithoutRez } from "../rez/active.js";
@@ -10,7 +16,6 @@ import {
   abilitiesSuppressed,
   installedAbilitiesActive,
 } from "../continuous/abilities.js";
-import { subtractRunnerCreditPool } from "../keywordsAndCredits/runnerCredits.js";
 import { noteTargetedMarketing } from "../continuous/currents.js";
 import { noteAzmariNamedTypeMatch } from "../install/programHardwareInstall.js";
 import { log } from "../setupAndEnd/createGame.js";
@@ -283,7 +288,7 @@ function offerCharlatanBypass(state: GameState, iceId: string): boolean {
   if (!run || !ice?.rezzed || !state.turn.charlatanArmed) return false;
   if (source?.defId !== "charlatan") return false;
   const cost = Math.max(0, iceStrength(state, iceId));
-  if (state.runner.credits < cost) {
+  if (!canSpendCredits(state, "runner", cost, creditUseOf(state, source.id))) {
     state.turn.charlatanArmed = false;
     return false;
   }
@@ -407,7 +412,7 @@ export function onSuccessfulRunEnded(state: GameState): void {
       ) {
         continue;
       }
-      if (state.runner.credits < 6 || state.runner.clicks <= 0) {
+      if (creditsInPool(state, "runner") < 6 || state.runner.clicks <= 0) {
         state.corpAllottedClicksDeltaNextTurn =
           (state.corpAllottedClicksDeltaNextTurn ?? 0) + 1;
         log(state, `${card.title} — Corp has +1 allotted click next turn.`);
@@ -1154,9 +1159,13 @@ export function resolveDeclaration(
       state.run &&
       iceId &&
       Number.isFinite(cost) &&
-      state.runner.credits >= cost
+      spendCredits(
+        state,
+        "runner",
+        cost,
+        creditUseOf(state, state.run.runSourceId!),
+      )
     ) {
-      subtractRunnerCreditPool(state, cost);
       // The encounter step bypasses this ice when the Runner encounters it
       // after this approach (CR 6.5.8a).
       nameCardInRun(state.run, "bypassNextEncounterIceId", iceId);
@@ -1182,8 +1191,10 @@ export function resolveDeclaration(
     const cost = Number(costText);
     const ice = iceId ? state.cards[iceId] : undefined;
     const enc = state.run?.encounter;
-    if (ice && sourceId && state.runner.credits >= cost) {
-      subtractRunnerCreditPool(state, cost);
+    if (
+      ice &&
+      spendCredits(state, "runner", cost, creditUseOf(state, sourceId!))
+    ) {
       state.turn.engoloUsedCardIds = [
         ...(state.turn.engoloUsedCardIds ?? []),
         sourceId,
@@ -1289,8 +1300,9 @@ export function resolveDeclaration(
     return "ok";
   }
   if (optionId.startsWith("decl:overseer:")) {
-    if (state.corp.credits >= 1) {
-      state.corp.credits -= 1;
+    // Stryker disable next-line MethodExpression,StringLiteral: equivalent: no Corp card holds credits for using a card
+    const sourceId = optionId.slice("decl:overseer:".length);
+    if (spendCredits(state, "corp", 1, creditUseOf(state, sourceId))) {
       state.runner.tags += 1;
       log(
         state,

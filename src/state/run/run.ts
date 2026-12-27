@@ -209,10 +209,9 @@ export function endEncounterOutsideRun(state: GameState): string {
   // an access an ability made): that access goes on (CR 6.1.4b).
   if (run.resumeAccessAfterReencounter || run.accessOutsideBreach) {
     run.resumeAccessAfterReencounter = false;
-    // Ganked! trashed itself, so its access is over (CR 7.1.7).
-    if (!run.accessingCardId || endAccessOfMovedCard(state)) {
-      return "access.complete";
-    }
+    // Ganked! trashed itself, so its access is over (CR 7.1.7): with no card
+    // left to act on, mid-access goes on to the access's last step.
+    endAccessOfMovedCard(state);
     return "access.midAccess";
   }
   if (run.breaching) return "breach.choose";
@@ -463,7 +462,7 @@ export function initiateRun(
         card?.refundCreditsIfRunBeginsOnThisServerDuringClickAction;
       if (!card?.rezzed || !refund) continue;
       // Stryker disable next-line StringLiteral: equivalent: no card in the pinned data pays for the Corp's uses
-      const use = creditUseOf(state, "corp", id);
+      const use = creditUseOf(state, id);
       const pay = Math.min(refund, creditsAvailable(state, "corp", use));
       spendCredits(state, "corp", pay, use);
       log(

@@ -335,7 +335,6 @@
     "gamedragon_may_host_on_icebreaker",
     "give_bad_publicity",
     "give_bad_publicity_and_tag",
-    "give_bad_publicity_unless_corp_pays",
     "give_tag_remove_if_successful",
     "give_tags",
     "give_tags_equal_to_last_trace_excess",

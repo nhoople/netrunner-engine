@@ -1,4 +1,6 @@
 /** The run's movement phase, through approaching the server (CR 11.4 step 4, CR 6.9.4); part of STEPS in timing/graph.ts. */
+import { ANY_OTHER_USE } from "../../state/keywordsAndCredits/creditSources.js";
+import { canSpendCredits } from "../../state/keywordsAndCredits/spendCredits.js";
 import {
   carryEarlierNames,
   nameCardInRun,
@@ -609,15 +611,14 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
                 label: string;
                 effect: import("../../effects/ir/effect.js").Effect;
               }> = [];
-              if (s.runner.credits >= cost) {
+              if (canSpendCredits(s, "runner", cost, ANY_OTHER_USE)) {
                 options.push({
                   id: "pay-credits",
                   label: `Spend ${cost}¢`,
                   effect: {
                     op: "do",
                     action: {
-                      kind: "lose_credits",
-                      side: "runner",
+                      kind: "runner_pay_credits",
                       amount: cost,
                     },
                   },
@@ -658,15 +659,14 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
               },
             });
           }
-          if (s.runner.credits >= tax.credits) {
+          if (canSpendCredits(s, "runner", tax.credits, ANY_OTHER_USE)) {
             options.push({
               id: "pay-credits",
               label: `Spend ${tax.credits}¢`,
               effect: {
                 op: "do",
                 action: {
-                  kind: "lose_credits",
-                  side: "runner",
+                  kind: "runner_pay_credits",
                   amount: tax.credits,
                 },
               },

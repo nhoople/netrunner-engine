@@ -117,16 +117,23 @@ export function canSpendAfter(
  * What the credits are for, in the words of the question. Everyone sees the
  * question, so a facedown Corp card goes by its place (CR 10.2.2a, 10.2.3b).
  */
-function wordsFor(state: GameState, use: CreditUse): string {
+function wordsFor(state: GameState, payer: Side, use: CreditUse): string {
   switch (use.for) {
+    case "trace":
+      return "the trace";
     case "remove_tag":
       return "removing a tag";
     case "use":
-      return `using ${nameOpenToAll(state, use.cardId)}`;
+      return state.cards[use.cardId]!.side === payer
+        ? `using ${nameOpenToAll(state, use.cardId)}`
+        : "a cost";
     case "install":
       return `installing ${nameOpenToAll(state, use.cardId)}`;
     case "play":
       return `playing ${nameOpenToAll(state, use.cardId)}`;
+    case "trash":
+      // The Corp may not look at a card accessed from R&D (CR 7.1.2).
+      return "trashing the accessed card";
     case "rez":
       return `rezzing ${nameOpenToAll(state, use.cardId)}`;
     case "advance":
@@ -306,7 +313,7 @@ export function spendCredits(
     amount,
     sourcesFor(state, side, use, terms),
     {
-      what: () => terms.what ?? wordsFor(state, use),
+      what: () => terms.what ?? wordsFor(state, side, use),
       lose: false,
       stealth: typeof terms.stealth === "number" ? terms.stealth : 0,
     },
@@ -388,4 +395,22 @@ export function loseCredits(
     gainWhenCorpLosesCredits(state);
   }
   return lost;
+}
+
+/**
+ * Move up to `amount` credits from `side`'s credit pool onto `card`: neither
+ * a payment nor a loss (CR 1.10.3b, 1.10.3c). Returns how many moved.
+ */
+export function moveCreditsFromPool(
+  state: GameState,
+  side: Side,
+  amount: number,
+  card: CardInstance,
+): number {
+  const before = state[side].credits;
+  const moved = Math.min(amount, before);
+  state[side].credits -= moved;
+  card.hostedCredits = (card.hostedCredits ?? 0) + moved;
+  if (side === "runner") fireRunnerCreditPoolEmpty(state, before);
+  return moved;
 }

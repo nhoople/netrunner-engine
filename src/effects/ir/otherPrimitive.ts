@@ -879,7 +879,7 @@ export type OtherPrimitive =
   | {
       kind: "spend_place_power_resolve";
       amount: number;
-      nasxId?: string;
+      nasxId: string;
     }
   | { kind: "sifr_zero_encounter_ice_strength" }
   | { kind: "expose_non_ice_then_run" }
@@ -905,8 +905,6 @@ export type OtherPrimitive =
        */
       kind: "spend_credits_place_power_counters";
       amount?: number;
-      /** Recurring credits for using programs may pay too; default: when the source is a program. */
-      includeProgramRecurring?: boolean;
     }
   | { kind: "charlatan_run_any_server" }
   | { kind: "break_sentry_or_barrier" }
@@ -964,11 +962,6 @@ export type OtherPrimitive =
   | { kind: "rearrange_ice_protecting_all_servers" }
   | { kind: "open_forum_hq_to_rd_top"; cardId: string }
   /** Crimson Dust (cd) Red Sand #6 */
-  | {
-      kind: "give_bad_publicity_unless_corp_pays";
-      amount?: number;
-      credits?: number;
-    }
   | { kind: "give_tags_equal_to_runner_tags_min_1" }
   /** Sovereign Sight (ss) Kitara #1 */
   | { kind: "ss_activate_by_any_means" }

@@ -2,6 +2,10 @@
  * End-the-run primitives. The subroutine and its nested "unless" costs
  * live here; the rest of the run flow stays in eval.ts.
  */
+import {
+  canPayForAbility,
+  costAsPayment,
+} from "../keywordsAndCredits/paidOptions.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import { pickRandomSubset } from "../../state/rng.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
@@ -122,7 +126,7 @@ function nestedCostPart(
         }
         const amount = Math.max(0, tallied.amount);
         empty = amount <= 0;
-        payable = pool.credits >= amount;
+        payable = canPayForAbility(ctx, payer, amount);
         costLabel = `pays ${amount}¢`;
         payLabel = `Pay ${amount}¢`;
         unpaidLog = `${payer} cannot pay ${amount}¢ — the instruction resolves (CR ${CR.nestedCostUnless.number}).`;
@@ -149,7 +153,7 @@ function nestedCostPart(
       }
       const amount = Math.max(0, prim.amount ?? 0);
       empty = amount <= 0;
-      payable = pool.credits >= amount;
+      payable = canPayForAbility(ctx, payer, amount);
       costLabel = `pays ${amount}¢`;
       payLabel = `Pay ${amount}¢`;
       unpaidLog = `${payer} cannot pay ${amount}¢ — the instruction resolves (CR ${CR.nestedCostUnless.number}).`;
@@ -327,7 +331,11 @@ function offerGeneralUnless(
     payable,
     unpaidLog,
     offerLog: `${label} unless the ${payer} ${costLabel} (CR ${CR.nestedCostUnless.number}).`,
-    pay: { id: "unless-pay", label: payLabel, effect: action.cost },
+    pay: {
+      id: "unless-pay",
+      label: payLabel,
+      effect: costAsPayment(ctx, action.cost, payer),
+    },
     instruction: {
       id: "unless-instruction",
       label,

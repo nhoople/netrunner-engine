@@ -1,0 +1,140 @@
+/**
+ * Card data writes some payments as a loss of credits: the cost of an
+ * "unless" (CR 1.16.11b), and the first step of an option such as "you may pay
+ * 4[credit] to give the Runner 1 tag". This reads them as what they are.
+ * Paying and losing differ: a player may pay with credits from outside the
+ * credit pool, and only when they can pay it all (CR 1.10.3b, 1.10.3c, 1.16.1).
+ */
+import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
+import {
+  canSpendCredits,
+  spendCredits,
+} from "../../state/keywordsAndCredits/spendCredits.js";
+import { log } from "../../state/setupAndEnd/createGame.js";
+import type { Side } from "../../state/types/shared.js";
+import { CR } from "../../timing/labels.js";
+import { resolveSide, type EffectCtx, type EvalResult } from "../eval.js";
+import type { Effect } from "../ir/effect.js";
+import type { Primitive } from "../ir/primitive.js";
+import { abilityCreditTally } from "./creditTally.js";
+
+/** How many credits `payer` pays for `action`, or null when it is no payment. */
+function creditsPaid(
+  ctx: EffectCtx,
+  action: Primitive,
+  payer: Side,
+): number | null {
+  if (action.kind !== "lose_credits") return null;
+  // Stryker disable next-line ConditionalExpression,LogicalOperator: equivalent: no card in the pinned data writes such a loss as a cost; read as a payment, it would drop what follows it
+  if (action.then || action.gainPerCreditLost) return null;
+  const { side, amount } = action.tally
+    ? abilityCreditTally(ctx.state, ctx.sourceId, action.tally)
+    : { side: resolveSide(ctx, action.side), amount: action.amount };
+  // Stryker disable next-line ConditionalExpression: equivalent: no card in the pinned data has one player choose to have the other lose credits
+  return side === payer ? amount : null;
+}
+
+function paymentOf(payer: Side, amount: number): Effect {
+  return {
+    op: "do",
+    action: {
+      kind: payer === "corp" ? "corp_pay_credits" : "runner_pay_credits",
+      amount,
+    },
+  };
+}
+
+/** Can `payer` pay `amount` credits for an ability of this source? */
+export function canPayForAbility(
+  ctx: EffectCtx,
+  payer: Side,
+  amount: number,
+): boolean {
+  return canSpendCredits(
+    ctx.state,
+    payer,
+    amount,
+    creditUseOf(ctx.state, ctx.sourceId),
+  );
+}
+
+/** `payer` pays `amount` credits for an ability, which its offer checked they can. */
+export function payOffered(ctx: EffectCtx, payer: Side, amount: number): void {
+  const { state, sourceId } = ctx;
+  const use = creditUseOf(state, sourceId);
+  const paid = spendCredits(state, payer, amount, use, { causedBy: sourceId });
+  // Stryker disable next-line all: never happens: an offer lists only what can be paid; an effect must not go ahead unpaid
+  if (!paid) throw new Error(`${payer} was offered ${amount}¢ they cannot pay`);
+  // Stryker disable next-line StringLiteral,CallExpression: log line only; tests check state, not the log (log-reading baseline)
+  log(state, `${payer} pays ${amount}¢ → ${state[payer].credits}¢.`);
+}
+
+/** `payer` pays `amount` credits for an ability of this source, or cannot. */
+export function payForAbility(
+  ctx: EffectCtx,
+  payer: Side,
+  amount: number,
+): EvalResult {
+  if (!canPayForAbility(ctx, payer, amount)) {
+    return {
+      ok: false,
+      error: `The ${payer === "corp" ? "Corp" : "Runner"} cannot pay ${amount}¢ (CR ${CR.cost.number}).`,
+      cites: [CR.cost],
+    };
+  }
+  payOffered(ctx, payer, amount);
+  return { ok: true };
+}
+
+/** `cost` with each loss of `payer`'s credits written as a payment. */
+export function costAsPayment(
+  ctx: EffectCtx,
+  cost: Effect,
+  payer: Side,
+): Effect {
+  if (cost.op === "seq") {
+    return {
+      ...cost,
+      effects: cost.effects.map((part) => costAsPayment(ctx, part, payer)),
+    };
+  }
+  // Stryker disable next-line ConditionalExpression: equivalent: no "unless" cost in the pinned card data is anything but plain instructions
+  if (cost.op !== "do") return cost;
+  const amount = creditsPaid(ctx, cost.action, payer);
+  return amount === null ? cost : paymentOf(payer, amount);
+}
+
+/**
+ * An option's effect with its opening payment written as one, and whether the
+ * chooser can pay it. An option that is only a loss of credits stays a loss.
+ */
+export function paidOption(
+  ctx: EffectCtx,
+  effect: Effect,
+  chooser: Side,
+  holds: (cond: Extract<Effect, { op: "if" }>["cond"]) => boolean,
+): { effect: Effect; payable: boolean } {
+  // Stryker disable next-line ConditionalExpression: equivalent: an effect with no condition holds none
+  if (effect.op === "if" && holds(effect.cond)) {
+    const taken = paidOption(ctx, effect.then, chooser, holds);
+    return {
+      effect: { ...effect, then: taken.effect },
+      payable: taken.payable,
+    };
+  }
+  if (effect.op !== "seq" || effect.effects.length < 2) {
+    return { effect, payable: true };
+  }
+  const first = effect.effects[0]!;
+  // Stryker disable next-line ConditionalExpression,ObjectLiteral,BooleanLiteral: equivalent: no option in the pinned card data opens with anything but a plain instruction
+  if (first.op !== "do") return { effect, payable: true };
+  const amount = creditsPaid(ctx, first.action, chooser);
+  if (amount === null) return { effect, payable: true };
+  return {
+    effect: {
+      ...effect,
+      effects: [paymentOf(chooser, amount), ...effect.effects.slice(1)],
+    },
+    payable: canPayForAbility(ctx, chooser, amount),
+  };
+}

@@ -38,6 +38,16 @@ export type CreditUse =
 /** A payment no card names, so only credits that pay for anything do. */
 export const ANY_OTHER_USE: CreditUse = { for: "other" };
 
+export const FOR_TRACE: CreditUse = { for: "trace" };
+
+export function playingCard(cardId: string): CreditUse {
+  return { for: "play", cardId };
+}
+
+export function installingCard(cardId: string): CreditUse {
+  return { for: "install", cardId };
+}
+
 /** One location a payment may take credits from (CR 1.10.3c). */
 export interface CreditSource {
   kind: "pool" | "fund" | "event" | "card";
@@ -384,14 +394,9 @@ export function creditSources(
 /**
  * What a payment asked for by `sourceId` is for. Paying for a card's own
  * ability uses that card (CR 9.1.6), so credits for using that card can pay.
- * What the other player's card asks for uses none of the payer's cards.
  */
-export function creditUseOf(
-  state: GameState,
-  payer: Side,
-  sourceId: string,
-): CreditUse {
-  return state.cards[sourceId]!.side === payer
+export function creditUseOf(state: GameState, sourceId: string): CreditUse {
+  return state.cards[sourceId]
     ? { for: "use", cardId: sourceId }
     : ANY_OTHER_USE;
 }

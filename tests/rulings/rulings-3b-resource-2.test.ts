@@ -1081,7 +1081,7 @@ describe("Resource rulings, batch resource-1: Manuel Lattes de Moura and Maxwell
     expect(snared(1)).toBe(2);
   });
 
-  it.skip("Manuel Lattes de Moura: the Corp has 0 credits left at the second Snare!, so it cannot pay 4 credits again for another tag and 3 net damage (ruling 3; filed, area 15, CR 1.16.1, 1.16.11a: paying is offered and accepted with 0 credits)", () => {
+  it("Manuel Lattes de Moura: the Corp has 0 credits left at the second Snare!, so it cannot pay 4 credits again for another tag and 3 net damage (ruling 3, CR 1.16.1, 1.16.11a: paying is offered and accepted with 0 credits)", () => {
     let s = game({
       hq: ["snare", "snare", "snare"],
       grip: ["manuel-lattes-de-moura", ...Array<string>(5).fill("diesel")],

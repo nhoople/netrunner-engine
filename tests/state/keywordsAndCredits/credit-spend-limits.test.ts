@@ -371,7 +371,7 @@ describe("Paying X credits", () => {
       x.runner.credits +
       x.cards["the-toolbox-1"]!.recurringCredits! +
       x.cards["ghost-runner-1"]!.hostedCredits!;
-    const pumped = takeOffer(
+    const asked = takeOffer(
       act(s, {
         type: "use_paid_ability",
         cardId: "fawkes-1",
@@ -379,6 +379,9 @@ describe("Paying X credits", () => {
       }),
       "fawkes-x:3",
     );
+    // Three places could pay, so the Runner says how much from each.
+    expect(asked.pendingChoice!.options[0]!.label).toMatch(/^\d from /);
+    const pumped = payFromCards(asked);
     expect(held(s) - held(pumped)).toBe(3);
   });
 });
@@ -595,6 +598,20 @@ describe("Shackleton Grid, when a trash cost is paid from outside the pool (CR 1
       (x) => x.run?.accessingCardId === "pad-campaign-1",
     );
     const paid = trashPad(at);
+    expect(paid.pendingChoice).toMatchObject(asksGrid);
+  });
+
+  it("Cezve's recurring credits, in a run on HQ: the Corp may do 4 meat damage", () => {
+    let s = newGame({
+      hq: ["shackleton-grid", "pad-campaign"],
+      grip: ["cezve", ...Array<string>(8).fill("diesel")],
+    });
+    s = corpInstall(s, "shackleton-grid-1", { root: "hq" });
+    s = endTurn(rez(s, "shackleton-grid-1"));
+    s.runner.credits = 20; // pool: how it came about does not matter
+    s = runnerInstall(s, "cezve-1");
+    const paid = trashPad(runToAccess(s, "hq", "pad-campaign-1"));
+    expect(paid.cards["cezve-1"]!.recurringCredits).toBe(0);
     expect(paid.pendingChoice).toMatchObject(asksGrid);
   });
 });
