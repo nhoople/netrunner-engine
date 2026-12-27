@@ -1083,6 +1083,60 @@ describe("Program rulings, batch program-1: Cupellation (CR 1.13.2b, 7.2.2)", ()
     expect(accessed).toHaveLength(3);
   });
 
+  it("Cupellation and The Twinning both apply to one HQ breach: each asks its own question, and the breach waits for both answers (CR 7.3.5b, 9.2.8a)", () => {
+    let s = game({
+      hq: ["pad-campaign", ...Array<string>(6).fill("hedge-fund")],
+      grip: ["cupellation", "the-twinning"],
+    });
+    s = corpInstall(s, "pad-campaign-1", "new");
+    const remote = serverOf(s, "pad-campaign-1");
+    s = runnerTurn1(s, "cupellation-1", "the-twinning-1");
+    s.runner.credits = 2;
+    s = run(s, remote);
+    s = take(s, { type: "access_card", cardId: "pad-campaign-1" });
+    s = finishRun(host(s, "pad-campaign-1")).state;
+    s.cards["the-twinning-1"]!.powerCounters = 2;
+    s = run(s, "hq");
+
+    // Either question may come first: the Runner says yes to each.
+    const asked: string[] = [];
+    while (s.pendingChoice) {
+      const source = s.pendingChoice.sourceId!;
+      asked.push(source);
+      expect(s.run?.accessingCardId ?? null).toBeNull();
+      // The breach counts its cards only once the question is answered.
+      expect(s.turn.hqBreachesThisTurn).toBe(0);
+      s = pick(s, source === "cupellation-1" ? /pay/i : /remove 2/i);
+    }
+    expect(asked.sort()).toEqual(["cupellation-1", "the-twinning-1"]);
+    const { state, accessed } = finishRun(s);
+    expect(state.runner.credits).toBe(0);
+    expect(state.runner.discardPile).toEqual(["cupellation-1"]);
+    expect(state.cards["the-twinning-1"]!.powerCounters ?? 0).toBe(0);
+    // 1 for the breach, 2 from Cupellation and 2 from The Twinning.
+    expect(accessed).toHaveLength(5);
+  });
+
+  it.skip("Cupellation's question and Docklands Pass on the turn's first HQ breach: Docklands Pass still adds its card after the question is answered (filed, area 11, CR 7.3.5b, 9.2.8a: the breach is set up a second time after the answer, so it counts as the turn's second)", () => {
+    let s = game({
+      hq: ["pad-campaign", ...Array<string>(8).fill("hedge-fund")],
+      grip: ["cupellation", "docklands-pass"],
+    });
+    s = corpInstall(s, "pad-campaign-1", "new");
+    const remote = serverOf(s, "pad-campaign-1");
+    s = runnerTurn1(s, "cupellation-1", "docklands-pass-1");
+    s.runner.credits = 2;
+    s = run(s, remote);
+    s = take(s, { type: "access_card", cardId: "pad-campaign-1" });
+    s = finishRun(host(s, "pad-campaign-1")).state;
+    s = run(s, "hq");
+    expect(s.pendingChoice?.sourceId).toBe("cupellation-1");
+    s = pick(s, /pay/i);
+    const { accessed } = finishRun(s);
+    // 1 for the breach, 2 from Cupellation and 1 from Docklands Pass.
+    expect(accessed).toHaveLength(4);
+  });
+
   it("control: the installed, rezzed Marilyn Campaign, trashed by paying its trash cost, may be shuffled into R&D by the Corp (CR 9.1.7)", () => {
     let s = marilynAccess();
     s = take(s, find(s, trashes("marilyn-campaign-1")));

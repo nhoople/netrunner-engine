@@ -326,6 +326,7 @@ function compare(state: GameState, listed: readonly Action[]): Disagreement[] {
     if (listed.some((l) => sameMove(state, probe, l))) continue;
     // Apply refuses whatever the shared window gate refuses, so only moves
     // the window allows need a (costly) try.
+    // Stryker disable next-line ObjectLiteral,BooleanLiteral: equivalent: a move only priority refuses is left out below (PRIORITY_REASON), and no priority is checked while an interrupt is open
     if (windowRefusal(state, probe, { priority: false })) continue;
     const applied = tryApply(probe);
     if (!applied.ok) continue;

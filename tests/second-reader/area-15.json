@@ -139,7 +139,8 @@
     "10.6.2-fairchild-fund",
     "10.14.4c-caprice-two-sources",
     "1.16.10b-ikawah-heinlein",
-    "1.16.10b-ikawah-heinlein-exact"
+    "1.16.10b-ikawah-heinlein-exact",
+    "7.3.5b-cupellation-docklands-pass-first-hq-breach"
   ],
   "cases": [
     {
@@ -11539,6 +11540,113 @@
           "observe": "zone(Ikawah Project)",
           "equals": "runner-score",
           "why": "The Runner can pay the full cost all at once with what they control, a click and exactly 2 credits (CR 1.16.1), and the click is not paid apart from the credits (CR 1.16.10b: 'A player cannot pay the original cost or any of the additional costs individually'), so Heinlein Grid cannot empty the credit pool between the click and the credits. Heinlein Grid's ability only becomes pending at the checkpoint after the whole cost is paid (CR 1.16.3, 1.16.10c, 10.3.4). The cost is paid, so the Runner steals the agenda they are accessing (CR 7.1.6, 1.17.3), which moves it to the Runner's score area (CR 8.2.10)."
+        }
+      ]
+    },
+    {
+      "id": "7.3.5b-cupellation-docklands-pass-first-hq-breach",
+      "example": "7.3.5b-cupellation-docklands-pass-first-hq-breach",
+      "confidence": "derived",
+      "rules": [
+        "7.3.5",
+        "7.3.5a",
+        "7.3.5b",
+        "7.3.4",
+        "7.3.4a",
+        "7.4.1b",
+        "7.4.4",
+        "6.9.5b",
+        "9.2.8a",
+        "9.2.8d",
+        "9.2.8e",
+        "9.6.2",
+        "9.6.9",
+        "9.1.2",
+        "1.16.3",
+        "1.13.13",
+        "8.2.12",
+        "7.1.5"
+      ],
+      "cards": [
+        "Cupellation",
+        "Docklands Pass",
+        "PAD Campaign",
+        "Hedge Fund"
+      ],
+      "position": "It is the Runner's turn. The Runner has Cupellation and Docklands Pass installed and 2 credits in the credit pool. Earlier this turn, on a run against a remote server, the Runner used Cupellation's Access ability on PAD Campaign, so PAD Campaign is hosted faceup on Cupellation. The Runner has not breached HQ yet this turn. HQ holds 8 copies of Hedge Fund and nothing else, with no ice protecting it and no upgrades in its root. The Corp has no other installed cards.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ. There is no ice, no one uses a paid ability, the run is successful and the Runner begins to breach HQ. Read at the point where the Runner is asked about Cupellation's \"Whenever you breach HQ\" ability."
+        },
+        {
+          "label": "cupellation",
+          "do": "The Runner chooses to use Cupellation's breach ability: they pay 1 credit from the credit pool and trash Cupellation. Any other ability pending for the start of this breach that the Runner must trigger is triggered too, in whichever order the Runner is asked."
+        },
+        {
+          "label": "access",
+          "do": "The Runner accesses a random card from HQ each time they are presented with candidates, as many times as the breach allows, and does nothing to any accessed card. The breach is then over and the run ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "cupellation",
+          "observe": "legal(cupellation)",
+          "equals": true,
+          "why": "Cupellation: \"Whenever you breach HQ, if this program has a hosted Corp card, you may pay 1[credit] and trash this program to access 2 additional cards.\" The Runner is breaching HQ (CR 6.9.5b), PAD Campaign is a Corp card hosted on Cupellation, and the Runner has 2 credits, enough for the 1 credit. CR 7.3.5b: such an ability is applied \"at the beginning of the breach, before the value of the random access limit is set\", which is now."
+        },
+        {
+          "at": "cupellation",
+          "observe": "chooser(cupellation)",
+          "equals": "runner",
+          "why": "Cupellation says \"you may\", and \"you\" is the Runner, who controls it (CR 9.6.9: an optional conditional ability, its controller chooses)."
+        },
+        {
+          "at": "access",
+          "observe": "accessed",
+          "equals": [
+            "Hedge Fund",
+            "Hedge Fund",
+            "Hedge Fund",
+            "Hedge Fund"
+          ],
+          "why": "The random access limit is 1 by default (CR 7.3.5a). CR 7.3.5b: an ability that lets the Runner \"access additional cards\" during a breach of HQ increases the random access limit. Docklands Pass: \"The first time each turn you breach HQ, access 1 additional card.\" This is the first HQ breach of the turn (the earlier run was on a remote server), so it adds 1. Cupellation, with the cost paid, adds 2 (\"to access 2 additional cards\"). Both abilities meet their condition at the same moment, when the breach begins, so both are pending in the same reaction window (CR 9.2.8a, 9.6.2); the Runner resolves them one after the other in either order (CR 9.2.8d) and cannot pass with the mandatory Docklands Pass still pending (CR 9.2.8e). Only after that is the limit determined (CR 7.3.5: \"Before the Runner begins accessing cards ... the random access limit for that breach is determined\"). 1 + 1 + 2 = 4. HQ holds 8 cards, all candidates (CR 7.4.1b), so the Runner chooses a random card from HQ 4 times (CR 7.3.4a) and then the cards in HQ cease to be candidates (CR 7.4.4). Accesses: 1 by default, 1 from Docklands Pass, 2 from Cupellation. Using one of the two abilities does not use up or replace the other: neither card says so."
+        },
+        {
+          "at": "access",
+          "observe": "runner.credits",
+          "equals": 1,
+          "why": "Cupellation: \"you may pay 1[credit] and trash this program\". 2 - 1 = 1. Docklands Pass costs nothing to use, and Hedge Fund is an operation with no trash cost (CR 7.1.5), so the accesses cost nothing."
+        },
+        {
+          "at": "access",
+          "observe": "zone(Cupellation)",
+          "equals": "heap",
+          "why": "Cupellation: \"pay 1[credit] and trash this program\". CR 8.2.12: \"To trash a card is to move it from its current zone to its owner's discard pile\", and the Runner's discard pile is the heap."
+        },
+        {
+          "at": "access",
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives",
+          "why": "CR 1.13.13: \"If a host card changes zones ... all objects hosted on that card ... are trashed during the next checkpoint.\" Cupellation moved from the play area to the heap, and a checkpoint follows the payment of a cost (CR 1.16.3). PAD Campaign is the Corp's card, so it goes to the Corp's discard pile, Archives (CR 8.2.12). The Cupellation ruling of 2024-05-26 on Marilyn Campaign speaks of the hosted card being trashed \"when the runner trashes Cupellation to access additional cards in HQ\"."
+        },
+        {
+          "at": "access",
+          "observe": "installed(Docklands Pass)",
+          "equals": true,
+          "why": "Docklands Pass has no cost and no instruction that moves it: \"The first time each turn you breach HQ, access 1 additional card.\" It stays installed."
+        },
+        {
+          "at": "access",
+          "observe": "corp.hq",
+          "equals": 8,
+          "why": "Accessing a card does not move it. Hedge Fund has no trash cost, so the Runner has no way to trash it on access (CR 7.1.5), and the steps have the Runner do nothing to the accessed cards. PAD Campaign goes to Archives, not HQ. 8 cards stay in HQ."
+        },
+        {
+          "at": "access",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "The position says the run is successful; the breach is step 6.9.5b of a run that was declared successful at 6.9.5a."
         }
       ]
     }
