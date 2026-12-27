@@ -3,7 +3,8 @@
  * play cost (CR 1.16.10b), and one checkpoint follows both (CR 1.16.3). So the
  * player says which card they trash before anything is paid.
  *
- * Set directly: the credit pools, and the installed cards the costs trash.
+ * Set directly: the credit pools, the tag Subcontract needs, and the
+ * installed cards the costs trash.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -147,5 +148,32 @@ describe("the card trashed as an additional cost is picked before anything is pa
       expect.arrayContaining(["sure-gamble-1", "diesel-1", "easy-mark-1"]),
     );
     expect(s.runner.hand).toContain("corroder-1");
+  });
+
+  it("Subcontract plays Mutate: the Corp picks one of its rezzed pieces of ice, by name, and only that one is trashed (CR 1.16.10)", () => {
+    let s = newGame({
+      hq: ["subcontract", "mutate", "ice-wall", "enigma", "vanilla"],
+      rd: ["wall-of-static"],
+    });
+    s = corpInstall(s, "ice-wall-1", { ice: "hq" });
+    s = corpInstall(s, "enigma-1", { ice: "rd" });
+    s = corpInstall(s, "vanilla-1", { ice: "archives" });
+    s = toCorpAction(toRunnerAction(endTurn(s)));
+    s.cards["ice-wall-1"]!.rezzed = true;
+    s.cards["enigma-1"]!.rezzed = true;
+    s.corp.credits = 10;
+    s.runner.tags = 1;
+    s = play(s, "subcontract-1");
+    s = choose(s, "subcontract-play:mutate-1");
+    expect(s.corp.credits).toBe(8);
+    expect(s.pendingChoice?.chooser).toBe("corp");
+    expect(s.pendingChoice?.options.map((o) => [o.id, o.label])).toEqual([
+      ["mutate-trash:ice-wall-1", "Trash Ice Wall (additional cost)"],
+      ["mutate-trash:enigma-1", "Trash Enigma (additional cost)"],
+    ]);
+    s = choose(s, "mutate-trash:enigma-1");
+    expect(s.corp.discardPile).toContain("enigma-1");
+    expect(s.servers["hq"]!.ice).toEqual(["ice-wall-1"]);
+    expect(s.servers["rd"]!.ice).not.toContain("enigma-1");
   });
 });
