@@ -430,6 +430,7 @@ function applyActionOnce(state: GameState, action: Action): StepResult {
   // Checked after the action's own checks, so a refusal names what is wrong
   // with the card (a rezzed card, an agenda short of counters) before the
   // window (CR 8.1.2, 1.17.3a).
+  // Stryker disable next-line ObjectLiteral: equivalent: leaving priority out means false too
   const refusal = windowRefusal(state, action, { priority: false });
   if (refusal) return { ...fail(refusal.reason, refusal.cites), events: [] };
   const before = state.pendingChoice;
