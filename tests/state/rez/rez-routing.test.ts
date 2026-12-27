@@ -598,6 +598,20 @@ describe("A cost paid before the rez is not checked again (CR 1.16.10b)", () => 
     expect(t.corp.scoreArea).toEqual([]);
   });
 
+  it("the Corp chooses which cost of Plutus to pay: forfeit an agenda, or reveal and trash 3 cards from HQ (CR 1.16.10)", () => {
+    const s = corpTurn(10, 3);
+    card(s, "hostile-takeover", "ag-1", "corp:score").faceup = true;
+    card(s, "plutus", "pl-1", "server:remote-1:root");
+    card(s, "executive-boot-camp", "ebc-1", "server:remote-2:root", true);
+    runKind(s, "ebc-1", "may_rez_card_with_discount", { discount: 1 });
+    const t = choose(s, "rez-discount:pl-1");
+    expect(t.pendingChoice!.chooser).toBe("corp");
+    expect(t.pendingChoice!.options.map((o) => o.label)).toEqual([
+      "Forfeit Hostile Takeover",
+      "Reveal and trash 3 cards from HQ",
+    ]);
+  });
+
   it("with Hacktivist Meeting active, Plutus is not offered trashing 3 from an HQ of 3", () => {
     const s = corpTurn(10, 3);
     hacktivist(s);

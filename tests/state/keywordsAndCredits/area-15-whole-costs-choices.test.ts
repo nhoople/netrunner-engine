@@ -106,6 +106,21 @@ describe("419: Amoral Scammer when the Corp cannot pay 1 credit (CR 1.16.1, 1.16
     expectStateDelta(before, s, { "corp.credits": -1 });
     expect(exposed(s)).toEqual([]);
   });
+
+  it("with 1 credit the Corp may let the card be exposed instead, and keeps the credit (CR 1.16.11b)", () => {
+    let s = useAmoralScammer(1);
+    expect(s.pendingChoice!.chooser).toBe("corp");
+    expect(s.pendingChoice!.options.map((o) => o.label)).toEqual([
+      "Pay 1¢ to prevent expose",
+      "Allow expose of PAD Campaign",
+    ]);
+    s = takeOffer(s, "Allow expose of PAD Campaign");
+    // The Corp may rez the card before it is exposed; it does not.
+    if (s.pendingChoice) s = declineOffer(s);
+    s = toCorpAction(s);
+    expect(s.corp.credits).toBe(1);
+    expect(exposed(s)).toEqual(["PAD Campaign"]);
+  });
 });
 
 describe("Shattered Remains when the Corp cannot pay 1 credit (CR 1.16.1, 1.16.11a)", () => {
@@ -143,6 +158,18 @@ describe("Shattered Remains when the Corp cannot pay 1 credit (CR 1.16.1, 1.16.1
         to: "runner:heap",
       },
     });
+  });
+
+  it("with 1 credit the Corp is the one asked, and may decline: nothing is paid or trashed (CR 1.16.11a)", () => {
+    let s = accessShattered(1);
+    expect(s.pendingChoice!.chooser).toBe("corp");
+    expect(s.pendingChoice!.options.map((o) => o.label)).toEqual([
+      "Do not pay 1¢",
+      "Pay 1¢ — trash 1 hardware",
+    ]);
+    s = declineOffer(s);
+    expect(s.corp.credits).toBe(1);
+    expect(s.cards["dorm-computer-1"]!.zone).toBe("runner:installed");
   });
 });
 

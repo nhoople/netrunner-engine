@@ -80,7 +80,7 @@ describe("Whistleblower: the named agenda is stolen ignoring all costs (CR 1.14.
     expect(s.runner.clicks).toBe(open.runner.clicks);
   });
 
-  it.skip("naming Ikawah Project: once accessed it is stolen, and the Runner may not decline (CR 1.17.3d; filed, area 11)", () => {
+  it("naming Ikawah Project: once accessed it is stolen, and the Runner may not decline (CR 1.17.3d)", () => {
     let s = name(atChoice(), "Ikawah Project");
     s = accessIkawah(s);
     const legal = legalActions(s);

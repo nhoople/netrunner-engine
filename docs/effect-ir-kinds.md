@@ -10,12 +10,12 @@ Card counts are from cards `v1.148.10` (2016 cards).
 
 | Measure | Count |
 | --- | ---: |
-| Kinds in `KNOWN_PRIMITIVE_KINDS` | 1416 |
+| Kinds in `KNOWN_PRIMITIVE_KINDS` | 1415 |
 | Kinds used by card JSON | 869 |
 | Kinds used by exactly one card | 718 |
-| Kinds built by the engine | 665 |
-| Kinds built by both cards and the engine | 129 |
-| Engine-only kinds (no card uses them; the engine builds them) | 536 |
+| Kinds built by the engine | 663 |
+| Kinds built by both cards and the engine | 128 |
+| Engine-only kinds (no card uses them; the engine builds them) | 535 |
 | Kinds neither a card nor the engine builds | 11 |
 | Verb groups | 75 |
 | Kinds with no standard verb | 196 |
@@ -30,7 +30,7 @@ Card counts are from cards `v1.148.10` (2016 cards).
 
 ## Verbs
 
-[access](#verb-access) (8) · [add](#verb-add) (55) · [advance](#verb-advance) (4) · [arrange](#verb-arrange) (1) · [blank](#verb-blank) (5) · [boost](#verb-boost) (6) · [bottom](#verb-bottom) (2) · [brain](#verb-brain) (3) · [breach](#verb-breach) (24) · [break](#verb-break) (19) · [bypass](#verb-bypass) (2) · [cannot](#verb-cannot) (5) · [charge](#verb-charge) (2) · [choose](#verb-choose) (44) · [core](#verb-core) (3) · [derez](#verb-derez) (26) · [discard](#verb-discard) (1) · [dividends](#verb-dividends) (1) · [draw](#verb-draw) (16) · [end](#verb-end) (3) · [expose](#verb-expose) (12) · [flip](#verb-flip) (3) · [forbid](#verb-forbid) (18) · [force](#verb-force) (2) · [forfeit](#verb-forfeit) (7) · [fortify](#verb-fortify) (3) · [gain](#verb-gain) (27) · [give](#verb-give) (9) · [grant](#verb-grant) (6) · [host](#verb-host) (35) · [identify](#verb-identify) (1) · [install](#verb-install) (85) · [jack](#verb-jack) (2) · [look](#verb-look) (27) · [lose](#verb-lose) (9) · [mark](#verb-mark) (5) · [meat](#verb-meat) (2) · [move](#verb-move) (40) · [name](#verb-name) (6) · [net](#verb-net) (10) · [offer](#verb-offer) (4) · [pay](#verb-pay) (28) · [pick](#verb-pick) (8) · [place](#verb-place) (34) · [play](#verb-play) (21) · [prevent](#verb-prevent) (17) · [psi](#verb-psi) (1) · [pump](#verb-pump) (4) · [purge](#verb-purge) (1) · [rearrange](#verb-rearrange) (3) · [redirect](#verb-redirect) (5) · [remove](#verb-remove) (22) · [resolve](#verb-resolve) (50) · [return](#verb-return) (16) · [reveal](#verb-reveal) (48) · [rez](#verb-rez) (29) · [rfg](#verb-rfg) (13) · [run](#verb-run) (3) · [sabotage](#verb-sabotage) (1) · [score](#verb-score) (13) · [search](#verb-search) (49) · [set](#verb-set) (10) · [shuffle](#verb-shuffle) (47) · [spend](#verb-spend) (23) · [suffer](#verb-suffer) (2) · [swap](#verb-swap) (24) · [tag](#verb-tag) (1) · [take](#verb-take) (10) · [top](#verb-top) (2) · [trace](#verb-trace) (19) · [trash](#verb-trash) (162) · [turn](#verb-turn) (7) · [uninstall](#verb-uninstall) (2) · [unless](#verb-unless) (1) · [weaken](#verb-weaken) (1) · [no standard verb](#no-standard-verb) (196)
+[access](#verb-access) (8) · [add](#verb-add) (55) · [advance](#verb-advance) (4) · [arrange](#verb-arrange) (1) · [blank](#verb-blank) (5) · [boost](#verb-boost) (6) · [bottom](#verb-bottom) (2) · [brain](#verb-brain) (3) · [breach](#verb-breach) (24) · [break](#verb-break) (19) · [bypass](#verb-bypass) (2) · [cannot](#verb-cannot) (5) · [charge](#verb-charge) (2) · [choose](#verb-choose) (44) · [core](#verb-core) (3) · [derez](#verb-derez) (26) · [discard](#verb-discard) (1) · [dividends](#verb-dividends) (1) · [draw](#verb-draw) (16) · [end](#verb-end) (3) · [expose](#verb-expose) (12) · [flip](#verb-flip) (3) · [forbid](#verb-forbid) (18) · [force](#verb-force) (2) · [forfeit](#verb-forfeit) (7) · [fortify](#verb-fortify) (3) · [gain](#verb-gain) (27) · [give](#verb-give) (9) · [grant](#verb-grant) (6) · [host](#verb-host) (35) · [identify](#verb-identify) (1) · [install](#verb-install) (85) · [jack](#verb-jack) (2) · [look](#verb-look) (27) · [lose](#verb-lose) (9) · [mark](#verb-mark) (5) · [meat](#verb-meat) (2) · [move](#verb-move) (40) · [name](#verb-name) (6) · [net](#verb-net) (10) · [offer](#verb-offer) (4) · [pay](#verb-pay) (28) · [pick](#verb-pick) (8) · [place](#verb-place) (34) · [play](#verb-play) (21) · [prevent](#verb-prevent) (17) · [psi](#verb-psi) (1) · [pump](#verb-pump) (4) · [purge](#verb-purge) (1) · [rearrange](#verb-rearrange) (3) · [redirect](#verb-redirect) (5) · [remove](#verb-remove) (22) · [resolve](#verb-resolve) (50) · [return](#verb-return) (16) · [reveal](#verb-reveal) (48) · [rez](#verb-rez) (29) · [rfg](#verb-rfg) (13) · [run](#verb-run) (3) · [sabotage](#verb-sabotage) (1) · [score](#verb-score) (13) · [search](#verb-search) (49) · [set](#verb-set) (10) · [shuffle](#verb-shuffle) (47) · [spend](#verb-spend) (23) · [suffer](#verb-suffer) (2) · [swap](#verb-swap) (24) · [tag](#verb-tag) (1) · [take](#verb-take) (10) · [top](#verb-top) (2) · [trace](#verb-trace) (19) · [trash](#verb-trash) (161) · [turn](#verb-turn) (7) · [uninstall](#verb-uninstall) (2) · [unless](#verb-unless) (1) · [weaken](#verb-weaken) (1) · [no standard verb](#no-standard-verb) (196)
 
 <a id="verb-access"></a>
 
@@ -1713,7 +1713,7 @@ Card counts are from cards `v1.148.10` (2016 cards).
 
 ## `trash`
 
-162 kinds: 96 used by cards, 84 built by the engine.
+161 kinds: 96 used by cards, 82 built by the engine.
 
 | Kind | Fields | Cards | Built by |
 | --- | --- | ---: | --- |
@@ -1755,7 +1755,6 @@ Card counts are from cards `v1.148.10` (2016 cards).
 | `trash_co_looked_rd_card` | `cardId: string` | 0 | engine |
 | `trash_connection` | `cardId: string` | 0 | engine |
 | `trash_corp_card` | `cardId: string`, `additionalCostPaid?: true` | 1 | card, engine |
-| `trash_corp_card_then_trash_n` | `cardId: string`, `remaining: number`, `chooser: "runner" \| "corp"`, `alreadyChosen?: string[]` | 0 | engine |
 | `trash_cultivate_looked` | `cardId: string` | 0 | engine |
 | `trash_data_hound_looked` | `cardId: string` | 0 | engine |
 | `trash_distract_hq_one` | `cardId: string`, `remainingAfter: number` | 0 | engine |
@@ -1807,7 +1806,7 @@ Card counts are from cards `v1.148.10` (2016 cards).
 | `trash_must_installed` | `excludeSelf?: boolean` | 1 | card |
 | `trash_must_own_installed` | — | 1 | card |
 | `trash_n_from_grip` | `amount: number` | 1 | card |
-| `trash_n_installed_corp` | `count: number`, `chooser: "runner" \| "corp"`, `alreadyChosen?: string[]` | 1 | card, engine |
+| `trash_n_installed_corp` | `count: number`, `chooser: "runner" \| "corp"`, `alreadyChosen?: string[]`, `costsPaidFor?: string[]`, `notPaidFor?: string[]` | 1 | card |
 | `trash_n_programs_remaining` | `remaining: number`, `cardType?: "program" \| "hardware"` | 0 | engine |
 | `trash_named` | `title: string` | 0 | engine |
 | `trash_named_type` | `cardType: string` | 0 | engine |

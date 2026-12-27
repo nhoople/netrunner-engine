@@ -312,7 +312,6 @@ export const KNOWN_PRIMITIVE_KINDS = new Set([
   "may_trash_installed",
   "trash_installed",
   "trash_n_installed_corp",
-  "trash_corp_card_then_trash_n",
   "realloc_two_rezzed_ice",
   "pick_second",
   "resolve_realloc",

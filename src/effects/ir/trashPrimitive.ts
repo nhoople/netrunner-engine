@@ -234,24 +234,18 @@ export type TrashPrimitive =
       then?: Effect;
     }
   /**
-   * Chain Reaction: trash `count` installed Corp cards; chooser picks each.
-   * Recursive: after each trash, require remaining count.
+   * Chain Reaction: trash `count` installed Corp cards, all chosen before
+   * any is trashed (CR 1.15.2). `costsPaidFor`, `notPaidFor`: as for
+   * `trash_attacked_server_root`.
    */
   | {
       kind: "trash_n_installed_corp";
       count: number;
       chooser: "runner" | "corp";
-      /** Engine-set: cards already chosen, which cannot be again (CR 1.15.2e). */
+      /** Engine-set: the targets chosen so far (CR 1.15.2e). */
       alreadyChosen?: string[];
-    }
-  /** Leaf: trash one Corp card then continue trash_n with remaining. */
-  | {
-      kind: "trash_corp_card_then_trash_n";
-      cardId: string;
-      remaining: number;
-      chooser: "runner" | "corp";
-      /** Engine-set: cards already chosen before this one (CR 1.15.2e). */
-      alreadyChosen?: string[];
+      costsPaidFor?: string[];
+      notPaidFor?: string[];
     }
   /**
    * Trash 1 installed Runner card with printed install cost ≤

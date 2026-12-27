@@ -18,7 +18,6 @@ import {
   serverHostingCard,
   type EffectCtx,
 } from "../eval.js";
-import { trashInstalledLegalTargets } from "./trashTargetsAndHooks.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { type Effect } from "../ir/effect.js";
 import { fx } from "../ir/fx.js";
@@ -702,51 +701,34 @@ export function applyCorpInstalledTrashKinds(
     }
 
     case "trash_n_installed_corp": {
-      const count = Math.max(1, action.count);
-      // A card is chosen once (CR 1.15.2e), even one that was not trashed.
+      // Every target is chosen before any card is trashed, each once, and as
+      // many as there are when they are too few (CR 1.15.2, 1.15.2e). The
+      // chosen cards are then trashed together (CR 9.12.2a).
       const chosen = action.alreadyChosen ?? [];
-      const targets = trashInstalledLegalTargets(state, sourceId, {}).filter(
+      const targets = installedCorpIds(state).filter(
         (id) => !chosen.includes(id),
       );
-      if (targets.length < count) {
-        return {
-          ok: false,
-          error: `Must trash ${count} installed Corp cards — only ${targets.length} available.`,
-          cites: [CR.trashing],
-        };
+      if (chosen.length < action.count && targets.length > 0) {
+        openPendingChoose(state, {
+          sourceId,
+          chooser: action.chooser,
+          options: targets.map((id) => ({
+            id: `trash-n:${id}`,
+            label: `Trash ${state.cards[id]!.title}`,
+            effect: fx.do({ ...action, alreadyChosen: [...chosen, id] }),
+          })),
+          logLine: `${source.title} — choose ${action.count - chosen.length} installed Corp card(s) to trash (${action.chooser} chooses).`,
+        });
+        return { ok: true };
       }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: action.chooser,
-        options: targets.map((id) => ({
-          id: `trash-n:${id}`,
-          label: `Trash ${state.cards[id]!.title}`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "trash_corp_card_then_trash_n" as const,
-              cardId: id,
-              remaining: count - 1,
-              chooser: action.chooser,
-              alreadyChosen: [...chosen, id],
-            },
-          },
-        })),
-        logLine: `${source.title} — trash ${count} installed Corp card(s) (${action.chooser} chooses).`,
+      const ids = askForSetCosts(ctx, action, chosen);
+      if (ids === null) return { ok: true };
+      trashCorpCardSet(state, ids, {
+        by: controllerOf(state, sourceId),
+        instruction: "trash_n_installed_corp",
+        logEach: (title) => `Trash ${title} (CR ${CR.trashing.number}).`,
       });
       return { ok: true };
-    }
-
-    case "trash_corp_card_then_trash_n": {
-      const trash = fx.do({ kind: "trash_corp_card", cardId: action.cardId });
-      if (action.remaining <= 0) return evalEffect(ctx, trash);
-      const next = fx.do({
-        kind: "trash_n_installed_corp",
-        count: action.remaining,
-        chooser: action.chooser,
-        alreadyChosen: action.alreadyChosen,
-      });
-      return evalEffect(ctx, fx.seq(trash, next));
     }
 
     case "may_trash_installed": {

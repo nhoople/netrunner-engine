@@ -182,6 +182,10 @@ export function stealCostParts(
   agendaId: string,
   serverId: string,
 ): CostPart[] {
+  // Whistleblower: "steal it, ignoring all costs", its additional costs
+  // among them (CR 1.16.5c).
+  const named = state.run?.whistleblowerNamedTitle;
+  if (named && state.cards[agendaId]?.title === named) return [];
   const clicks = stealAdditionalClicks(state, agendaId);
   const credits = stealAdditionalCreditsForAgenda(state, agendaId, serverId);
   const parts: CostPart[] = [];
