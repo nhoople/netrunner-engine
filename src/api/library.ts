@@ -279,14 +279,29 @@ function chooserOption(
 }
 
 /**
+ * Where an effect keeps the installed cards a player has already chosen, or
+ * has answered a cost for (Chain Reaction, CR 1.15.2). An option holds them
+ * for the engine to carry on; they are not the card it offers.
+ */
+const PICKS_ALREADY_MADE: ReadonlySet<string> = new Set([
+  "alreadyChosen",
+  "costsPaidFor",
+  "notPaidFor",
+]);
+
+/**
  * Every string an option's effect holds, the card ids it acts on among them.
- * The ice "rez up to N" has already rezzed (`rezzed`) are not what the option
- * does, so they are left out of what names it.
+ * The ice "rez up to N" has already rezzed (`rezzed`) and the picks already
+ * made are not what the option does, so they are left out of what names it.
  */
 function namedByEffect(
   option: PendingChoice["options"][number],
 ): ReadonlySet<string> {
-  const { effect } = option;
+  const effect = JSON.parse(
+    JSON.stringify(option.effect, (key, value: unknown) =>
+      PICKS_ALREADY_MADE.has(key) ? undefined : value,
+    ),
+  ) as typeof option.effect;
   const named = new Set<string>();
   stringsIn(
     effect.op === "do" && "rezzed" in effect.action

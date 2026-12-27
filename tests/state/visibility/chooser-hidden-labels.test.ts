@@ -20,6 +20,10 @@
  * Archives this turn. Trash 2 installed Corp cards. The Corp trashes 1
  * installed Runner card." The Runner chooses the Corp cards.
  *
+ * Daniela Jorge Inácio: "As an additional cost to trash this upgrade, the
+ * Runner must add 2 cards from the grip at random to the bottom of the
+ * stack."
+ *
  * The facedown Runner cards are installed by Hunting Grounds: "[trash]:
  * Install the top 3 cards of your stack facedown." Every game is set up by
  * legal moves (tests/helpers/game.ts).
@@ -173,5 +177,59 @@ describe("Chain Reaction: the Runner's options do not name an unrezzed Corp card
     expect(labels).toContain("PAD Campaign");
     expect(labels).toContain("Ghost Branch");
     expect(viewOptionCount(s, "runner")).toBe(s.pendingChoice!.options.length);
+  });
+
+  /**
+   * The Runner's second Chain Reaction choice, with the unrezzed PAD Campaign
+   * chosen first. Ghost Branch is unrezzed too, and Daniela Jorge Inácio is
+   * rezzed, each in its own remote.
+   */
+  function secondChoice(): GameState {
+    let s = newGame({
+      hq: ["pad-campaign", "ghost-branch", "daniela-jorge-inacio"],
+      grip: ["chain-reaction", "easy-mark", "easy-mark"],
+    });
+    s = corpInstall(s, "pad-campaign-1", "new");
+    s = corpInstall(s, "ghost-branch-1", "new");
+    s = corpInstall(s, "daniela-jorge-inacio-1", "new");
+    s = rez(s, "daniela-jorge-inacio-1");
+    s = toRunnerAction(endTurn(s));
+    for (const server of ["hq", "rd", "archives"] as const) {
+      s = passRun(act(s, { type: "basic_run", serverId: server }));
+    }
+    s = play(s, "chain-reaction-1");
+    return act(s, {
+      type: "choose_option",
+      optionId: "trash-n:pad-campaign-1",
+    });
+  }
+
+  it("after an unrezzed card is chosen first, each option of the second pick names the card it offers, in every view (CR 1.15.2a, 10.2.3b)", () => {
+    const s = secondChoice();
+    const place = (view: Viewer) =>
+      viewLabels(s, view).filter((label) => !label.includes("Daniela"));
+    expect(viewLabels(s, "runner")).toEqual([
+      "Choose the facedown card in the root of Remote 2",
+      "Trash Daniela Jorge Inácio",
+    ]);
+    expect(place("spectator")).toEqual(place("runner"));
+    expect(viewLabels(s, "spectator")).toContain("Trash Daniela Jorge Inácio");
+    expect(viewLabels(s, "corp")).toEqual([
+      "Trash Ghost Branch",
+      "Trash Daniela Jorge Inácio",
+    ]);
+  });
+
+  it("with an unrezzed card and Daniela Jorge Inácio chosen, paying her cost and declining it read differently, in every view (CR 1.16.10a)", () => {
+    const s = act(secondChoice(), {
+      type: "choose_option",
+      optionId: "trash-n:daniela-jorge-inacio-1",
+    });
+    for (const viewer of ["runner", "corp", "spectator"] as const) {
+      expect(viewLabels(s, viewer)).toEqual([
+        "Pay the additional cost and trash Daniela Jorge Inácio",
+        "Do not trash Daniela Jorge Inácio",
+      ]);
+    }
   });
 });
