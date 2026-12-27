@@ -115,6 +115,13 @@ describe("an interrupt window on a card about to be trashed (CR 9.2.9)", () => {
       });
     }
 
+    // A game saved before the list existed shows an empty one.
+    const old = structuredClone(s);
+    delete old.pendingTrashPrevent!.pendingInterruptIds;
+    expect(
+      engineIdView(old, "corp").pendingTrashPrevent?.pendingInterruptIds,
+    ).toEqual([]);
+
     s = act(s, {
       type: "use_paid_ability",
       cardId: "sacrificial-construct-1",
@@ -130,10 +137,11 @@ describe("an interrupt window on a card about to be trashed (CR 9.2.9)", () => {
   });
 });
 
-describe("a game in which nothing has been revealed (CR 1.21.3)", () => {
-  it.each(SEATS)("the %s's view lists no reveals", (seat) => {
+describe("a game in which nothing has been revealed or looked at (CR 1.21.2, 1.21.3)", () => {
+  it.each(SEATS)("the %s's view lists no reveals and no looks", (seat) => {
     const s = newGame({ corpIdentity: "nbn-making-news" });
     expect(engineIdView(s, seat).reveals).toEqual([]);
+    expect(engineIdView(s, seat).looks).toEqual([]);
   });
 });
 

@@ -735,8 +735,8 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
         const card = state.cards[id];
         // A host whose text makes its hosted cards' gains public shows its
         // face.
-        const hostedPublic = (card.hostedCardIds ?? []).some(
-          (hid) => state.cards[hid]?.hostAgendaGainsPublic,
+        const hostedPublic = card.hostedCardIds?.some(
+          (hid) => state.cards[hid]!.hostAgendaGainsPublic,
         );
         const face = hostedPublic
           ? { title: card.title, type: card.type }
@@ -802,7 +802,7 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
     reveals: structuredClone(state.reveals ?? []),
     // A look is seen by the player looking and no one else (CR 1.21.2).
     looks: structuredClone(
-      (state.looks ?? []).filter((event) => event.by === viewer),
+      state.looks?.filter((event) => event.by === viewer) ?? [],
     ),
     pendingChoice: shownChoice,
     pendingExclusiveChoices: publicExclusiveChoices(state),

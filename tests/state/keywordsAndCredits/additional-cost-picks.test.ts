@@ -12,6 +12,7 @@ import {
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
+  getPublicView,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import {
@@ -124,6 +125,13 @@ describe("the card trashed as an additional cost is picked before anything is pa
     s = play(s, "isolation");
     expect(optionIds(s).sort()).toEqual(["cost-card:casts", "cost-card:kati"]);
     expect(s.runner.credits).toBe(2);
+    // Isolation is hosted faceup and both resources are public, so the Corp
+    // may see what is offered.
+    const shown = getPublicView(s, "corp").pendingChoice;
+    expect(shown?.options.map((o) => o.label).sort()).toEqual([
+      "Daily Casts",
+      "Kati Jones",
+    ]);
     s = choose(s, "cost-card:casts");
     expect(s.runner.credits).toBe(7);
     expect(s.runner.discardPile).toEqual(

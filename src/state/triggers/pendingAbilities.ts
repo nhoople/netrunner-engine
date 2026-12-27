@@ -274,10 +274,12 @@ export function resolveInWindow<T>(
   windowId: string | null | undefined,
   resolve: () => T,
 ): T {
+  // Stryker disable next-line ConditionalExpression: equivalent: no reaction window is open when an answer is taken, so a frame without an id notes the same
   if (!windowId) return resolve();
   state.reactionStack.push({
     id: windowId,
     afterCheckpointId: null,
+    // Stryker disable next-line ArrayDeclaration: equivalent: only a seat's view reads the list, and the frame is closed before one is made
     pendingInstanceIds: [],
     priorityHolder: state.activeSide,
     consecutivePasses: 0,

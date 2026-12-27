@@ -155,6 +155,7 @@ function resolvePsi(state: GameState): void {
   };
   const bids = { corp: psi.corpGuess ? 0 : psi.corpBid, runner: psi.runnerBid };
   const payers: Side[] =
+    // Stryker disable next-line ConditionalExpression,EqualityOperator,StringLiteral: survivor: no Corp card holds credits a psi bid may use, so who pays first shows nowhere
     state.activeSide === "runner" ? ["runner", "corp"] : ["corp", "runner"];
   for (const side of payers)
     spendCredits(state, side, bids[side], ANY_OTHER_USE, terms);

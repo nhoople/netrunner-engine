@@ -123,8 +123,8 @@ export function costCardNeedForAction(
     }
     case "play_operation":
     case "play_event": {
-      const card = state.cards[action.cardId];
-      if (!card || !playableFromHand(state, action.cardId)) return null;
+      if (!playableFromHand(state, action.cardId)) return null;
+      const card = state.cards[action.cardId]!;
       const cost = card.playAdditionalCost;
       const installed =
         cost?.op === "do"
@@ -463,8 +463,8 @@ export function openCreditChoice(
   const { payer, amount, lose, from, sourceId, min, max } = question;
   const what = question.what();
   // Both bids are known while a psi game is paid for (CR 10.14.4c).
-  if (action.type === "psi_corp_bid" && state.psi)
-    state.turn.revealedBids = revealedBids(state.psi, action.amount);
+  if (action.type === "psi_corp_bid")
+    state.turn.revealedBids = revealedBids(state.psi!, action.amount);
   const choice = state.pendingChoice;
   const cost = state.pendingCost;
   state.pendingCost = {

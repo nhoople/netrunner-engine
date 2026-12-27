@@ -982,9 +982,10 @@ export function onCorpAbilityGainedCredits(state: GameState): void {
         {
           id: "pad-tap:gain",
           label: "Gain 1¢",
+          // Stryker disable next-line StringLiteral: equivalent: with no side, the card's own side gains, and PAD Tap is the Runner's
           effect: fx.do({ kind: "gain_credits", side: "runner", amount: 1 }),
         },
-        { id: "decline", label: "Decline", effect: noop("runner") },
+        { id: "decline", label: "Decline", effect: fx.seq() },
       ]),
     );
     return;

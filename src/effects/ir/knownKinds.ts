@@ -738,7 +738,6 @@ export const KNOWN_PRIMITIVE_KINDS = new Set([
   "add_fully_broken_barrier_to_hq",
   "spend_rigged_results_secret_guess",
   "rigged_results_corp_guessed_wrong",
-  "rigged_results_corp_guessed_right",
   "bypass_rigged_results_run_ice",
   "name_type_trash_from_grip",
   "trash_named_type",

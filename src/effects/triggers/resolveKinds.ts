@@ -807,6 +807,7 @@ export function applyResolveKinds(
       // (CR 9.2.8d). The caller resumes the rest of the window afterward.
       resolveInWindow(
         state,
+        // Stryker disable next-line OptionalChaining: equivalent: the options list only pending instances, so there is one
         findPendingAbility(state, action.pendingId)?.windowId,
         () => resolveStoredOrInlineConditionalInstance(state, action.pendingId),
       );

@@ -166,7 +166,6 @@
   "restrict_run_access",
   "reveal_white_hat",
   "rex_campaign_when_empty",
-  "rigged_results_corp_guessed_right",
   "rigged_results_corp_guessed_wrong",
   "runner_mu_modifier_until_turn_end",
   "runner_trashes_one_installed",

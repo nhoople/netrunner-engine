@@ -35,7 +35,11 @@
  *   rest of the instruction is carried out as far as possible.
  */
 import { describe, expect, it } from "vitest";
-import { legalActions, type GameState } from "../../../src/index.js";
+import {
+  getPublicView,
+  legalActions,
+  type GameState,
+} from "../../../src/index.js";
 import { expectStateDelta, snapshot } from "../../effects/kind-coverage.js";
 import { anyOrder } from "../../helpers/choices.js";
 import {
@@ -411,6 +415,12 @@ describe("Transparency Initiative as a hosted condition counter", () => {
     expect(seen).toContain("Transparency Initiative");
     expect(seen).not.toContain("Hostile Takeover");
     expect(s.corp.discardPile).toEqual([]);
+    const roots = getPublicView(s, "runner").servers.flatMap((v) => v.root);
+    expect(roots.map((c) => c.title)).toEqual([
+      null,
+      "Priority Requisition",
+      null,
+    ]);
   });
 
   it("pays 1 credit for each advance of its host and nothing for another agenda's (CR 9.6.6)", () => {

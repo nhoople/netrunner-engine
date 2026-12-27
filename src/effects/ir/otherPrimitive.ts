@@ -827,7 +827,6 @@ export type OtherPrimitive =
   | { kind: "corp_cannot_advance_cards_next_turn" }
   | { kind: "spend_rigged_results_secret_guess" }
   | { kind: "rigged_results_corp_guessed_wrong" }
-  | { kind: "rigged_results_corp_guessed_right" }
   | { kind: "bypass_rigged_results_run_ice"; iceId: string; serverId: string }
   | { kind: "name_type_trash_from_grip" }
   | { kind: "force_trace_then_gain_credits" }

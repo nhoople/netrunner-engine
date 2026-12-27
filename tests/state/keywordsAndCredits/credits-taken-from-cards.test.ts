@@ -292,6 +292,25 @@ describe("Dadiana Chacon: whenever the Runner has 0 credits (CR 9.6.7)", () => {
     expect(s.runner.hand).toHaveLength(hand - 3);
   });
 
+  it("Lewi Guilherme takes the last credit as the turn begins: the Runner may use Fall Guy for her before Daily Casts gives its 2 credits (CR 9.2.8d, 10.3.5)", () => {
+    const from = toCorpAction(newGame({ grip: Array(5).fill("sure-gamble") }));
+    for (const id of [
+      "dadiana-chacon",
+      "lewi-guilherme",
+      "fall-guy",
+      "daily-casts",
+    ])
+      putCard(from, id, "runner:installed", { id });
+    from.cards["daily-casts"]!.hostedCredits = 4;
+    from.runner.credits = 1;
+    let s = toTurnBeginChoice(from, "runner");
+    s = act(s, optionFor(s, "Lewi Guilherme"));
+    s = act(s, optionFor(s, "Lose 1¢"));
+    expect(s.runner.credits).toBe(0);
+    expect(s.cards["daily-casts"]!.hostedCredits).toBe(4);
+    expect(s.pendingTrashPrevent?.cardId).toBe("dadiana-chacon");
+  });
+
   it("facedown she has no abilities, so paying the last credit does nothing (CR 8.1.4a)", () => {
     const s = withDadiana(5);
     s.cards["dadiana"]!.faceup = false;
