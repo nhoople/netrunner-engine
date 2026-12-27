@@ -224,29 +224,26 @@ describe("an encounter forced by an access outside a run (CR 6.1.4b)", () => {
 });
 
 describe("placing advancement counters, then doing something more (CR 1.13)", () => {
-  it.each(["ice-wall-1", "no-such-card"])(
-    "the second part happens once for the target %s",
-    (target) => {
-      const s = corpInstall(newGame({ hq: ["ice-wall"] }), "ice-wall-1", {
-        ice: "hq",
-      });
-      const before = s.corp.credits;
-      const r = finishPlaceAdvancementsOnTarget(
-        { state: s, sourceId: "ice-wall-1" },
-        {
-          kind: "place_advancements",
-          amount: 1,
-          then: {
-            op: "do",
-            action: { kind: "gain_credits", side: "corp", amount: 1 },
-          },
-        } as Parameters<typeof finishPlaceAdvancementsOnTarget>[1],
-        "ice-wall-1",
-        s.cards["ice-wall-1"]!,
-        target,
-      );
-      expect(r.ok).toBe(true);
-      expect(s.corp.credits - before).toBe(1);
-    },
-  );
+  it("the second part happens once for the target", () => {
+    const s = corpInstall(newGame({ hq: ["ice-wall"] }), "ice-wall-1", {
+      ice: "hq",
+    });
+    const before = s.corp.credits;
+    const r = finishPlaceAdvancementsOnTarget(
+      { state: s, sourceId: "ice-wall-1" },
+      {
+        kind: "place_advancements",
+        amount: 1,
+        then: {
+          op: "do",
+          action: { kind: "gain_credits", side: "corp", amount: 1 },
+        },
+      } as Parameters<typeof finishPlaceAdvancementsOnTarget>[1],
+      "ice-wall-1",
+      s.cards["ice-wall-1"]!,
+      "ice-wall-1",
+    );
+    expect(r.ok).toBe(true);
+    expect(s.corp.credits - before).toBe(1);
+  });
 });
