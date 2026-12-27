@@ -69,6 +69,23 @@ describe("The revealed bids of a psi game", () => {
     );
   });
 
+  it("Caprice Nisei: a Corp with 10 credits is refused a bid of 3, and the game still waits for its bid (CR 10.14.3)", () => {
+    let s = newGame({ hq: ["caprice-nisei", "ice-wall"] });
+    s = corpInstall(s, "caprice-nisei-1", "new");
+    s = corpInstall(s, "ice-wall-1", { ice: serverOf(s, "caprice-nisei-1") });
+    s = toRunnerAction(endTurn(s));
+    s.corp.credits = 10;
+    s = act(s, {
+      type: "basic_run",
+      serverId: serverOf(s, "caprice-nisei-1"),
+    });
+    s = walk(s, (x) => !!x.psi, { rez: ["caprice-nisei-1"] });
+    s = act(s, { type: "psi_runner_bid", amount: 0 });
+    expect(applyAction(s, { type: "psi_corp_bid", amount: 3 }).ok).toBe(false);
+    expect(s.psi?.corpBid).toBeNull();
+    expect(guesses(s)).toEqual([0, 1, 2]);
+  });
+
   it("Rigged Results: the Corp's guess of 1 is shown as a guess", () => {
     let s = newGame({ hq: ["ice-wall"], grip: ["rigged-results"] });
     s = corpInstall(s, "ice-wall-1", { ice: "hq" });

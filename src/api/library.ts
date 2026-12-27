@@ -735,9 +735,11 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
         const card = state.cards[id];
         // A host whose text makes its hosted cards' gains public shows its
         // face.
+        // Stryker disable MethodExpression,ArrowFunction: survivor: Transparency Initiative, the only card with this text, turns its agenda faceup as it is hosted, so the face already shows
         const hostedPublic = card.hostedCardIds?.some(
           (hid) => state.cards[hid]!.hostAgendaGainsPublic,
         );
+        // Stryker restore MethodExpression,ArrowFunction
         const face = hostedPublic
           ? { title: card.title, type: card.type }
           : faceFor(card, hidden);

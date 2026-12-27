@@ -118,6 +118,7 @@ export function psiCorpBid(state: GameState, amount: number): string | null {
   if (psi.runnerBid === null) return "Runner must bid first.";
   if (psi.corpBid !== null) return "Corp already bid.";
   const refused = refusedBid(state, "corp", amount);
+  // Stryker disable next-line ConditionalExpression: equivalent: applyAction's window gate refuses the same bids after this (CR 10.14.3)
   if (refused) return refused;
   psi.corpBid = amount;
   log(
