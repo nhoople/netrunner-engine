@@ -8,7 +8,7 @@
     "abilities": 2303,
     "firedInPlayouts": 129,
     "neverFired": 2174,
-    "neverFiredNoTest": 526,
+    "neverFiredNoTest": 525,
     "neverRun": 46,
     "byArea": {
       "area 1": {
@@ -78,7 +78,7 @@
       },
       "area 15": {
         "neverFired": 436,
-        "noTest": 126,
+        "noTest": 125,
         "neverRun": 15
       },
       "fidelity": {
@@ -622,7 +622,7 @@
     "chairman-hiro#2": 1,
     "chakana#0": 1,
     "character-assassination#0": 4,
-    "charlatan#0": 6,
+    "charlatan#0": 7,
     "charlotte-cacador#2": 4,
     "charm-offensive#1": 9,
     "chastushka#1": 17,
@@ -634,7 +634,7 @@
     "chisel#2": 12,
     "chop-bot-3000#1": 1,
     "chronos-project#0": 4,
-    "chrysalis#2": 7,
+    "chrysalis#2": 8,
     "chrysalis#3": 5,
     "chrysopoeian-skimming#0": 7,
     "chum#0": 7,
@@ -706,7 +706,7 @@
     "crypt#0": 2,
     "crypt#1": 3,
     "cultivate#0": 17,
-    "cupellation#2": 4,
+    "cupellation#2": 5,
     "curtain-wall#1": 2,
     "curtain-wall#2": 2,
     "curtain-wall#3": 2,
@@ -973,7 +973,7 @@
     "gamedragon-pro#1": 15,
     "gamedragon-pro#2": 15,
     "gamenet-where-dreams-are-real#0": 19,
-    "gang-sign#0": 14,
+    "gang-sign#0": 15,
     "ganked#1": 113,
     "gaslight#0": 1,
     "gatekeeper#1": 4,
@@ -1011,7 +1011,7 @@
     "guinea-pig#0": 15,
     "gyri-labyrinth#0": 2,
     "haas-bioroid-engineering-the-future#0": 27,
-    "haas-bioroid-precision-design#1": 217,
+    "haas-bioroid-precision-design#1": 218,
     "hades-fragment#2": 1,
     "hades-shard#3": 9,
     "hadrians-wall#2": 1,
@@ -1076,7 +1076,7 @@
     "hoshiko-shiro-untold-protagonist#3": 13,
     "hostage#1": 9,
     "hostile-infrastructure#1": 32,
-    "hostile-takeover#0": 178,
+    "hostile-takeover#0": 179,
     "houdini#2": 6,
     "hourglass#0": 5,
     "hourglass#1": 5,
@@ -1102,7 +1102,7 @@
     "hypoxia#1": 6,
     "iain-stirling-retired-spook#0": 2,
     "ibrahim-salem#3": 14,
-    "ice-wall#2": 310,
+    "ice-wall#2": 311,
     "ichi-1-0#0": 5,
     "ichi-1-0#1": 5,
     "ichi-1-0#2": 4,
@@ -1474,7 +1474,7 @@
     "ninja#1": 2,
     "nisei-division-the-next-generation#0": 2,
     "nisei-mk-ii#0": 1,
-    "nisei-mk-ii#1": 3,
+    "nisei-mk-ii#1": 4,
     "no-free-lunch#0": 2,
     "no-free-lunch#1": 6,
     "no-one-home#0": 5,
@@ -1571,8 +1571,8 @@
     "poison-vial#2": 2,
     "political-graffiti#3": 7,
     "political-operative#1": 21,
-    "pop-up-window#0": 15,
-    "pop-up-window#1": 12,
+    "pop-up-window#0": 16,
+    "pop-up-window#1": 13,
     "populist-rally#1": 2,
     "power-grid-overload#1": 5,
     "power-nap#1": 1,
@@ -1628,7 +1628,7 @@
     "punitive-counterstrike#0": 9,
     "pup#0": 9,
     "pup#1": 9,
-    "push-your-luck#0": 1,
+    "push-your-luck#0": 3,
     "qianju-pt#0": 1,
     "quality-time#0": 4,
     "quandary#0": 6,
@@ -1689,7 +1689,7 @@
     "rex-campaign#2": 3,
     "rex-campaign#3": 1,
     "rezeki#0": 1,
-    "rigged-results#0": 5,
+    "rigged-results#0": 6,
     "rigging-up#0": 31,
     "rime#2": 1,
     "ritual#0": 2,
@@ -1741,7 +1741,7 @@
     "scrounge#1": 10,
     "sds-drone-deployment#0": 4,
     "sea-source#1": 11,
-    "sealed-vault#0": 2,
+    "sealed-vault#0": 3,
     "sealed-vault#1": 1,
     "sealed-vault#2": 1,
     "seamless-launch#0": 23,
@@ -1750,7 +1750,7 @@
     "sebastiao-souza-pessoa-activist-organizer#1": 10,
     "secure-and-protect#1": 14,
     "security-chip#0": 2,
-    "security-nexus#3": 15,
+    "security-nexus#3": 16,
     "security-subcontract#0": 4,
     "seidr-laboratories-destiny-defined#0": 4,
     "self-destruct#1": 10,
@@ -1945,6 +1945,7 @@
     "thimblerig#0": 13,
     "thimblerig#1": 13,
     "thimblerig#2": 2,
+    "thoth#1": 1,
     "threat-assessment#3": 1,
     "threat-level-alpha#1": 1,
     "three-steps-ahead#1": 1,
@@ -1970,7 +1971,7 @@
     "tollbooth#1": 13,
     "too-big-to-fail#1": 10,
     "top-down-solutions#0": 10,
-    "topan-ormas-leader#1": 11,
+    "topan-ormas-leader#1": 12,
     "tori-hanzo#1": 7,
     "toshiyuki-sakai#2": 23,
     "touch-ups#1": 6,
@@ -7197,7 +7198,7 @@
         "class": "paid",
         "name": "charlatan-run",
         "area": "area 14",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 6
       }
     ],
@@ -7375,7 +7376,7 @@
         "class": "conditional",
         "name": "When the Runner accesses this ice anywhere except in Archives, they encounter it.",
         "area": "area 11",
-        "tests": 7,
+        "tests": 8,
         "sweeps": 1
       },
       {
@@ -8131,7 +8132,7 @@
         "class": "conditional",
         "name": "Whenever you breach HQ, if this program has a hosted Corp card, you may pay 1[credit] and trash this program to access 2 additional cards.",
         "area": "area 15",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 1
       }
     ],
@@ -11165,7 +11166,7 @@
         "class": "conditional",
         "name": "Whenever the Corp scores an agenda, breach HQ. You cannot access cards in the root of HQ during this breach.",
         "area": "area 8",
-        "tests": 14,
+        "tests": 15,
         "sweeps": 1
       }
     ],
@@ -11674,7 +11675,7 @@
         "ability": "haas-bioroid-precision-design#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 217,
+        "tests": 218,
         "sweeps": 1
       }
     ],
@@ -12392,7 +12393,7 @@
         "ability": "hostile-takeover#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 178,
+        "tests": 179,
         "sweeps": 1
       }
     ],
@@ -12704,7 +12705,7 @@
         "class": "subroutine",
         "name": "iw-etr",
         "area": "area 14",
-        "tests": 310,
+        "tests": 311,
         "sweeps": 4
       }
     ],
@@ -16710,7 +16711,7 @@
         "class": "paid",
         "name": "nisei-etr",
         "area": "area 14",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 3
       }
     ],
@@ -17796,7 +17797,7 @@
         "ability": "pop-up-window#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 15,
+        "tests": 16,
         "sweeps": 1
       },
       {
@@ -17804,7 +17805,7 @@
         "class": "subroutine",
         "name": "puw-etr",
         "area": "area 15",
-        "tests": 12,
+        "tests": 13,
         "sweeps": 3
       }
     ],
@@ -18380,7 +18381,7 @@
         "ability": "push-your-luck#0",
         "class": "play",
         "area": "area 11",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 3
       }
     ],
@@ -19081,7 +19082,7 @@
         "ability": "rigged-results#0",
         "class": "play",
         "area": "area 11",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 3
       }
     ],
@@ -19689,7 +19690,7 @@
         "class": "paid",
         "name": "sealed-vault-store",
         "area": "area 11",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 6
       },
       {
@@ -19762,7 +19763,7 @@
         "class": "paid",
         "name": "security-nexus-trace",
         "area": "area 11",
-        "tests": 15,
+        "tests": 16,
         "sweeps": 3
       }
     ],
@@ -21975,7 +21976,7 @@
         "class": "conditional",
         "name": "When the Runner encounters this ice, give them 1 tag.",
         "area": "area 15",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 1
       },
       {
