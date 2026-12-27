@@ -923,20 +923,6 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
 
   if (state.run) return continueRunAfterPausedStep(state);
 
-  // Resume a seq that paused when this choice window opened.
-  resumePendingEffectContinuation(state);
-  if (
-    state.pendingTrashProgram ||
-    state.pendingChoice ||
-    state.pendingSabotage ||
-    state.pendingDamage ||
-    state.pendingTags ||
-    state.trace ||
-    state.psi
-  ) {
-    return ok(state);
-  }
-
   const standalone = startPendingStandaloneBreach(state);
   if (standalone) return standalone;
 
