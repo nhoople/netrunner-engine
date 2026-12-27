@@ -12,7 +12,6 @@
  * rez (CR 8.1.2e). `canRez` says whether a rez could happen, for the
  * choices that offer one.
  */
-import { placeRecurringCredits } from "../keywordsAndCredits/recurringCredits.js";
 import {
   ANY_OTHER_USE,
   type CreditUse,
@@ -1360,14 +1359,13 @@ function turnIceFaceup(
   }
 }
 
-/** The ice's recurring credits, the log line, and its own "when rezzed" abilities. */
+/** The log line and the ice's own "when rezzed" abilities. */
 function iceRezAbilities(
   state: GameState,
   card: CardInstance,
   how: RezPaid,
 ): void {
   const cardId = card.id;
-  placeRecurringCredits(state, card.id);
   log(state, rezLogLine(card, how));
   // Amaze becomes persistent once rezzed during the run.
   if (state.run && (card.tagsIfAgendaStolenThisRun ?? 0) > 0) {
@@ -1440,7 +1438,6 @@ function turnRootCardFaceup(
   recordRez(state, card, how);
   trashCardsOnForbiddenHosts(state);
   onCardRezzed(state, card);
-  placeRecurringCredits(state, card.id);
   if ((card.badPublicityCountersOnRez ?? 0) > 0) {
     card.badPublicityCounters = card.badPublicityCountersOnRez;
     log(
