@@ -384,11 +384,7 @@ export function checkpointBeforeWaitingAbilities(state: GameState): void {
  * window, nested ones first (CR 9.2.8a), with the active player first in
  * each (CR 9.2.8b). Stops when one pauses again.
  */
-export function resumePendingStoredConditionals(
-  state: GameState,
-  /** Stop once this window has resumed: older windows wait for their own resume. */
-  lastWindow?: (pendingIds: string[]) => boolean,
-): void {
+export function resumePendingStoredConditionals(state: GameState): void {
   if (interruptOpen(state)) return;
   cancelPendingIfSourceInactive(
     state,
@@ -398,8 +394,6 @@ export function resumePendingStoredConditionals(
   );
   for (const ids of pausedWindowGroups(state)) {
     if (resolveStoredConditionalPendings(state, ids)) return;
-    // Stryker disable next-line ConditionalExpression: survivor: the one caller that names a last window is a turn beginning, when no older window waits
-    if (lastWindow?.(ids)) return;
   }
 }
 

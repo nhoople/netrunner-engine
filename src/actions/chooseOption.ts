@@ -82,7 +82,6 @@ import { scoreAgendaAction } from "./score.js";
 import { finishPendingDraw } from "../effects/searchAndDeck/draw.js";
 import { resumeExposeUpTo } from "../effects/visibility/exposeAndReveal.js";
 import { corpCardsHiddenFromOpponent } from "../state/visibility/seatVisibility.js";
-import { resumeRunnerTurnBeginAbilities } from "../timing/graph.js";
 import {
   fail,
   ok,
@@ -931,7 +930,6 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
 
   finishPendingDraw(state);
   if (!state.pendingChoice) resumeExposeUpTo(state);
-  if (!state.pendingChoice) resumeRunnerTurnBeginAbilities(state);
   if (!state.pendingChoice) settleDeferredPlayedEvent(state);
   if (!state.pendingChoice) settleDeferredTerminalOperation(state);
   if (state.pendingChoice) return ok(state);

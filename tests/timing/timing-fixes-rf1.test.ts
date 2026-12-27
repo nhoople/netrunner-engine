@@ -25,7 +25,6 @@ import { passIdle } from "../../src/demo/passIdle.js";
 import { checkpointAfterInstruction } from "../../src/legality/checkpoints.js";
 import { resumePendingStoredConditionals } from "../../src/state/triggers/storedTriggers.js";
 import { whenScoredEffect } from "../../src/state/turnAndActions/whenScored.js";
-import { resumeRunnerTurnBeginAbilities } from "../../src/timing/graph.js";
 import type { Effect } from "../../src/effects/ir/effect.js";
 import type { Action } from "../../src/state/types/actions.js";
 import type { GameState } from "../../src/state/types/game.js";
@@ -113,7 +112,7 @@ describe("nested reaction windows (CR 9.2.8a)", () => {
     closeReactionWindow(s, frame.id);
     pendingGain(s, "corp");
     const from = s.log.length;
-    resumeRunnerTurnBeginAbilities(s);
+    resumePendingStoredConditionals(s);
     expect(gains(s, from)).toEqual(["corp", "runner"]);
     expect(windows(s, from)).toEqual([1, 1]);
   });
