@@ -34,21 +34,21 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | Section | Title | Owner | Split subrules | `src/` cites | Test cites | Test files |
 |---|---|---|---|---|---|---|
 | 1.1 | General | reference |  | 1 | 2 | 2 |
-| 1.2 | Golden Rules | reference |  | 269 | 1097 | 270 |
+| 1.2 | Golden Rules | reference |  | 269 | 1099 | 271 |
 | 1.3 | Symbols | reference |  | 0 | 1 | 1 |
 | 1.4 | Deck Construction | area 16 |  | 7 | 55 | 9 |
 | 1.5 | Extra Cards | area 16 |  | 38 | 66 | 17 |
 | 1.6 | Starting the Game | area 16 |  | 60 | 97 | 29 |
-| 1.7 | Ending the Game | area 16 |  | 35 | 97 | 34 |
+| 1.7 | Ending the Game | area 16 |  | 35 | 98 | 35 |
 | 1.8 | Cards | reference |  | 51 | 104 | 41 |
 | 1.9 | Counters and Tokens | area 12 |  | 14 | 47 | 17 |
 | 1.10 | Credits | area 15 |  | 71 | 406 | 67 |
 | 1.11 | Clicks | area 11 |  | 31 | 19 | 12 |
 | 1.12 | Objects | area 2 |  | 82 | 233 | 78 |
-| 1.13 | Host, Hosted, and Hosting | area 1 |  | 168 | 392 | 110 |
+| 1.13 | Host, Hosted, and Hosting | area 1 |  | 168 | 396 | 111 |
 | 1.14 | Ownership and Control | area 11 |  | 116 | 347 | 128 |
-| 1.15 | Targets | area 11 |  | 80 | 457 | 142 |
-| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 428 | 1358 | 285 |
+| 1.15 | Targets | area 11 |  | 82 | 467 | 144 |
+| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 429 | 1378 | 288 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 46 | 106 | 47 |
 | 1.18 | Advancing Cards | area 12 |  | 29 | 113 | 41 |
 | 1.19 | Trashing | area 1 |  | 132 | 103 | 58 |
@@ -107,7 +107,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.7 | Success | area 14 |  | 72 | 149 | 50 |
 | 6.8 | Run Ends Phase | area 14 |  | 58 | 89 | 30 |
 | 6.9 | Steps of a Run | area 14 |  | 154 | 763 | 190 |
-| 7.1 | Accessing Cards | area 8 |  | 172 | 430 | 116 |
+| 7.1 | Accessing Cards | area 8 |  | 172 | 433 | 117 |
 | 7.2 | Steps of Accessing a Card | area 8 |  | 21 | 88 | 45 |
 | 7.3 | Breaching Servers | area 8 |  | 149 | 431 | 99 |
 | 7.4 | Determining Candidates | area 8 |  | 105 | 469 | 63 |
@@ -131,11 +131,11 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.9 | Interrupts and Replacement Effects | fidelity |  | 220 | 344 | 83 |
 | 9.10 | Lingering Effects | standardization |  | 93 | 94 | 33 |
 | 9.11 | Identifying Instructions | fidelity |  | 40 | 131 | 46 |
-| 9.12 | Other Rules and Terminology | standardization |  | 188 | 672 | 146 |
+| 9.12 | Other Rules and Terminology | standardization |  | 189 | 674 | 147 |
 | 10.1 | General | reference |  | 25 | 68 | 32 |
-| 10.2 | Information | area 4 |  | 459 | 1793 | 312 |
+| 10.2 | Information | area 4 |  | 459 | 1794 | 312 |
 | 10.3 | Checkpoints | fidelity |  | 275 | 398 | 104 |
-| 10.4 | Damage | area 9 |  | 50 | 150 | 58 |
+| 10.4 | Damage | area 9 |  | 50 | 151 | 59 |
 | 10.5 | Tags | area 15 |  | 20 | 38 | 10 |
 | 10.6 | Bad Publicity | area 15 |  | 8 | 71 | 23 |
 | 10.7 | Link | area 15 |  | 0 | 27 | 4 |

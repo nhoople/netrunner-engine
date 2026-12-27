@@ -20076,6 +20076,10 @@
           "kinds": []
         },
         {
+          "site": "src/actions/access.ts#stealCostParts",
+          "kinds": []
+        },
+        {
           "site": "src/actions/accessActions.ts#applyAccessAction",
           "kinds": []
         },
