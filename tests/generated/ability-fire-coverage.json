@@ -370,8 +370,8 @@
     "adept#2": 3,
     "adjusted-chronotype#1": 1,
     "adjusted-matrix#1": 14,
-    "adonis-campaign#0": 16,
-    "adonis-campaign#2": 5,
+    "adonis-campaign#0": 17,
+    "adonis-campaign#2": 6,
     "adrian-seis#1": 34,
     "advanced-assembly-lines#0": 6,
     "advanced-assembly-lines#1": 8,
@@ -568,7 +568,7 @@
     "brute-force-hack#2": 1,
     "buffer-drive#1": 9,
     "buffer-drive#2": 1,
-    "bug#1": 6,
+    "bug#1": 7,
     "bug-out-bag#1": 9,
     "build-script#0": 1,
     "builder#0": 2,
@@ -599,7 +599,7 @@
     "calvin-b4l3y#1": 3,
     "calvin-b4l3y#2": 4,
     "capacitor#1": 1,
-    "caprice-nisei#1": 36,
+    "caprice-nisei#1": 39,
     "capstone#1": 9,
     "captain-padma-isbister-intrepid-explorer#1": 5,
     "capybara#1": 10,
@@ -685,8 +685,8 @@
     "cordyceps#0": 15,
     "cordyceps#2": 14,
     "corporate-sales-team#0": 1,
-    "corporate-sales-team#1": 1,
-    "corporate-sales-team#2": 1,
+    "corporate-sales-team#1": 2,
+    "corporate-sales-team#2": 2,
     "corporate-shuffle#1": 2,
     "corporate-town#1": 9,
     "corporate-troubleshooter#0": 3,
@@ -1131,7 +1131,7 @@
     "insight#1": 7,
     "intake#2": 7,
     "interns#1": 3,
-    "into-the-depths#1": 30,
+    "into-the-depths#1": 32,
     "invasion-of-privacy#1": 3,
     "ip-block#0": 4,
     "ip-block#1": 2,
@@ -1141,7 +1141,7 @@
     "isaac-liberdade#2": 4,
     "isaac-liberdade#3": 4,
     "isabel-mcguire#1": 1,
-    "isolation#1": 6,
+    "isolation#1": 9,
     "it-department#1": 1,
     "its-a-trap#0": 1,
     "its-a-trap#1": 4,
@@ -1324,7 +1324,7 @@
     "marathon#1": 3,
     "marcus-batty#1": 1,
     "marilyn-campaign#0": 19,
-    "marilyn-campaign#1": 8,
+    "marilyn-campaign#1": 11,
     "marjanah#1": 3,
     "mark-yale#3": 2,
     "marked-accounts#0": 2,
@@ -1397,7 +1397,7 @@
     "modded#0": 4,
     "monolith#3": 1,
     "moon-pool#0": 16,
-    "moshing#1": 5,
+    "moshing#1": 6,
     "mother-goddess#2": 2,
     "motivation#0": 4,
     "mr-hendrik#0": 11,
@@ -1412,7 +1412,7 @@
     "museum-of-history#2": 2,
     "mushin-no-shin#1": 10,
     "muslihat-multifarious-marketeer#1": 10,
-    "mutate#0": 2,
+    "mutate#0": 4,
     "mutual-favor#0": 15,
     "mutually-assured-destruction#1": 3,
     "mycoweb#0": 8,
@@ -1429,7 +1429,7 @@
     "nanoetching-matrix#0": 6,
     "nanoetching-matrix#1": 5,
     "nasir-meidan-cyber-explorer#0": 11,
-    "nasx#1": 2,
+    "nasx#1": 3,
     "nathaniel-gnat-hall-one-of-a-kind#1": 4,
     "nbn-controlling-the-message#0": 4,
     "nbn-reality-plus#0": 19,
@@ -1511,7 +1511,7 @@
     "owl#0": 6,
     "pachinko#0": 5,
     "pachinko#1": 5,
-    "pad-campaign#1": 35,
+    "pad-campaign#1": 33,
     "pad-factory#1": 3,
     "paige-piper#1": 21,
     "paintbrush#0": 4,
@@ -1628,7 +1628,7 @@
     "punitive-counterstrike#0": 9,
     "pup#0": 9,
     "pup#1": 9,
-    "push-your-luck#0": 1,
+    "push-your-luck#0": 4,
     "qianju-pt#0": 1,
     "quality-time#0": 4,
     "quandary#0": 6,
@@ -1639,7 +1639,7 @@
     "rabbit-hole#1": 12,
     "raindrops-cut-stone#1": 7,
     "ramujan-reliant-550-bmi#1": 7,
-    "rashida-jaheem#1": 2,
+    "rashida-jaheem#1": 3,
     "ravana-1-0#0": 5,
     "ravana-1-0#1": 5,
     "raymond-flint#1": 16,
@@ -1658,7 +1658,7 @@
     "reconstruction-contract#1": 8,
     "record-reconstructor#0": 21,
     "recruiting-trip#1": 3,
-    "red-level-clearance#0": 7,
+    "red-level-clearance#0": 8,
     "red-planet-couriers#1": 3,
     "red-team#2": 2,
     "red-team#3": 2,
@@ -1689,7 +1689,7 @@
     "rex-campaign#2": 3,
     "rex-campaign#3": 1,
     "rezeki#0": 1,
-    "rigged-results#0": 5,
+    "rigged-results#0": 8,
     "rigging-up#0": 31,
     "rime#2": 1,
     "ritual#0": 2,
@@ -1736,14 +1736,14 @@
     "scapenet#1": 6,
     "scatter-field#1": 7,
     "scatter-field#2": 3,
-    "scavenge#0": 11,
+    "scavenge#0": 12,
     "scorched-earth#1": 16,
     "scrounge#1": 10,
     "sds-drone-deployment#0": 4,
     "sea-source#1": 11,
     "sealed-vault#0": 2,
-    "sealed-vault#1": 1,
-    "sealed-vault#2": 1,
+    "sealed-vault#1": 2,
+    "sealed-vault#2": 2,
     "seamless-launch#0": 23,
     "searchlight#1": 1,
     "searchlight#2": 1,
@@ -1818,7 +1818,7 @@
     "sorocaban-blade#3": 7,
     "space-camp#1": 6,
     "spark-of-inspiration#0": 10,
-    "spec-work#1": 2,
+    "spec-work#1": 3,
     "special-order#0": 12,
     "special-report#0": 2,
     "spin-doctor#1": 30,
@@ -1861,7 +1861,7 @@
     "strike-fund#0": 1,
     "strike-fund#1": 9,
     "sub-boost#0": 6,
-    "subcontract#1": 22,
+    "subcontract#1": 23,
     "subliminal-messaging#0": 3,
     "success#2": 7,
     "successful-demonstration#1": 1,
@@ -1870,7 +1870,7 @@
     "sunset#0": 5,
     "supercorridor#3": 4,
     "superdeep-borehole#2": 8,
-    "sure-gamble#0": 77,
+    "sure-gamble#0": 80,
     "surfer#0": 6,
     "surge#1": 3,
     "surveyor#1": 10,
@@ -1934,14 +1934,14 @@
     "the-personal-touch#1": 10,
     "the-powers-that-be#1": 1,
     "the-price#0": 11,
-    "the-price-of-freedom#0": 6,
+    "the-price-of-freedom#0": 7,
     "the-source#3": 9,
     "the-supplier#2": 12,
     "the-supplier#3": 10,
     "the-turning-wheel#2": 9,
     "the-twins#1": 12,
     "the-wizard-s-chest#1": 4,
-    "the-zwicky-group-invisible-hands#0": 3,
+    "the-zwicky-group-invisible-hands#0": 4,
     "thimblerig#0": 13,
     "thimblerig#1": 13,
     "thimblerig#2": 2,
@@ -1975,7 +1975,7 @@
     "toshiyuki-sakai#2": 23,
     "touch-ups#1": 6,
     "tracker#1": 4,
-    "trade-in#0": 7,
+    "trade-in#0": 8,
     "traffic-accident#1": 5,
     "traffic-analyzer#0": 2,
     "tranquility-home-grid#1": 6,
@@ -4418,14 +4418,14 @@
         "class": "conditional",
         "name": "Put 12[credit] from the bank on Adonis Campaign when rezzed.",
         "area": "area 1",
-        "tests": 16,
+        "tests": 17,
         "sweeps": 2
       },
       {
         "ability": "adonis-campaign#2",
         "class": "conditional",
         "area": "area 1",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 1
       }
     ],
@@ -6567,7 +6567,7 @@
         "class": "conditional",
         "name": "Whenever the Corp draws a card, you may pay 2[credit] to reveal that card.",
         "area": "area 4",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 1
       }
     ],
@@ -6901,7 +6901,7 @@
         "ability": "caprice-nisei#1",
         "class": "conditional",
         "area": "area 14",
-        "tests": 36,
+        "tests": 39,
         "sweeps": 1
       }
     ],
@@ -7895,14 +7895,14 @@
         "ability": "corporate-sales-team#1",
         "class": "conditional",
         "area": "area 1",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 2
       },
       {
         "ability": "corporate-sales-team#2",
         "class": "conditional",
         "area": "area 1",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -13035,7 +13035,7 @@
         "class": "conditional",
         "name": "If successful, for each time you passed ice this run, resolve 1 of the following that you have not yet resolved this run: Gain 4[credit]. Search your stack for a program. Install it. (Shuffle your stack after searching it.) Charge 1 of your installed cards. (Add 1 power counter to a card that already has one.)",
         "area": "area 15",
-        "tests": 30,
+        "tests": 32,
         "sweeps": 1
       }
     ],
@@ -13136,7 +13136,7 @@
         "class": "play",
         "name": "As an additional cost to play this event, trash 1 installed resource. Gain 7[credit].",
         "area": "area 15",
-        "tests": 6,
+        "tests": 9,
         "sweeps": 2
       }
     ],
@@ -15023,7 +15023,7 @@
         "ability": "marilyn-campaign#1",
         "class": "conditional",
         "area": "area 1",
-        "tests": 8,
+        "tests": 11,
         "sweeps": 1
       }
     ],
@@ -15778,7 +15778,7 @@
         "class": "play",
         "name": "As an additional cost to play this event, trash 3 cards from your grip. Gain 3[credit] and draw 3 cards.",
         "area": "area 15",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 2
       }
     ],
@@ -15995,7 +15995,7 @@
         "class": "play",
         "name": "As an additional cost to play this operation, trash a rezzed piece of ice. Reveal cards from the top of R&D until you reveal a piece of ice. Install and rez that ice in the same position as the ice that was trashed, ignoring all costs. Shuffle R&D.",
         "area": "area 11",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 3
       }
     ],
@@ -16196,7 +16196,7 @@
         "ability": "nasx#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 1
       },
       {
@@ -17154,7 +17154,7 @@
         "ability": "pad-campaign#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 35,
+        "tests": 33,
         "sweeps": 2
       }
     ],
@@ -18380,7 +18380,7 @@
         "ability": "push-your-luck#0",
         "class": "play",
         "area": "area 11",
-        "tests": 1,
+        "tests": 4,
         "sweeps": 3
       }
     ],
@@ -18512,7 +18512,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may trash Rashida Jaheem to gain 3[credit] and draw 3 cards.",
         "area": "area 1",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 1
       }
     ],
@@ -18701,7 +18701,7 @@
         "class": "play",
         "name": "Resolve 2 of the following in any order: Draw 2 cards. Gain 2[credit]. Install 1 non-agenda card from HQ. Gain [click].",
         "area": "area 13",
-        "tests": 7,
+        "tests": 8,
         "sweeps": 2
       }
     ],
@@ -19081,7 +19081,7 @@
         "ability": "rigged-results#0",
         "class": "play",
         "area": "area 11",
-        "tests": 5,
+        "tests": 8,
         "sweeps": 3
       }
     ],
@@ -19639,7 +19639,7 @@
         "class": "play",
         "name": "As an additional cost to play this event, trash 1 installed program. Install 1 program from your grip or heap, paying X[credit] less. X is equal to the install cost of the program you trashed.",
         "area": "area 6",
-        "tests": 11,
+        "tests": 12,
         "sweeps": 3
       }
     ],
@@ -19697,7 +19697,7 @@
         "class": "paid",
         "name": "sealed-vault-take-click",
         "area": "area 11",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 6
       },
       {
@@ -19705,7 +19705,7 @@
         "class": "paid",
         "name": "sealed-vault-take-trash",
         "area": "area 11",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 6
       }
     ],
@@ -20595,7 +20595,7 @@
         "class": "play",
         "name": "As an additional cost to play this event, trash 1 installed program. Gain 4[credit] and draw 2 cards.",
         "area": "area 15",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 2
       }
     ],
@@ -21053,7 +21053,7 @@
         "ability": "subcontract#1",
         "class": "play",
         "area": "area 11",
-        "tests": 22,
+        "tests": 23,
         "sweeps": 3
       }
     ],
@@ -21826,7 +21826,7 @@
         "class": "play",
         "name": "As an additional cost to play this event, trash 1 installed connection resource. The Corp cannot advance cards during their next turn. Remove this event from the game.",
         "area": "area 12",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 3
       }
     ],
@@ -21920,7 +21920,7 @@
         "ability": "the-zwicky-group-invisible-hands#0",
         "class": "conditional",
         "area": "area 13",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 0
       }
     ],
@@ -22301,7 +22301,7 @@
         "class": "play",
         "name": "As an additional cost to play this event, trash an installed piece of hardware. Gain credits equal to half the install cost of the trashed hardware (rounded down) and search your stack for a piece of hardware, reveal it, and add it to your grip. Shuffle your stack.",
         "area": "area 11",
-        "tests": 7,
+        "tests": 8,
         "sweeps": 3
       }
     ],
