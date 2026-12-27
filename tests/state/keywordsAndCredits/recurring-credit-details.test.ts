@@ -12,17 +12,20 @@ import {
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
+  setupGame,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import {
   act,
+  corpInstall,
   endTurn,
   newGame,
   passRun,
+  rez,
   runnerInstall,
   toRunnerAction,
 } from "../../helpers/game.js";
-import { putCard } from "../../helpers/setup.js";
+import { newRemote, putCard } from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -83,4 +86,27 @@ it("a card without recurring credits holds none, not even 0, once installed (CR 
   let s = toRunnerAction(endTurn(newGame({ grip: ["corroder"] })));
   s = runnerInstall(s, "corroder-1");
   expect(s.cards["corroder-1"]!.recurringCredits).toBeUndefined();
+});
+
+describe("recurring credits on a card that becomes active (CR 1.10.5b)", () => {
+  it("Khondi Plaza rezzed with two remote servers gets 2 credits; the central servers do not count", () => {
+    let s = newGame({ hq: ["khondi-plaza"] });
+    s.corp.credits = 9;
+    putCard(s, "pad-campaign", `server:${newRemote(s)}:root`);
+    s = corpInstall(s, "khondi-plaza-1", "new");
+    s = rez(s, "khondi-plaza-1");
+    expect(s.cards["khondi-plaza-1"]!.recurringCredits).toBe(2);
+  });
+
+  it('Ele "Smoke" Scovak holds her credit from the start of the game, before any turn begins', () => {
+    const s = setupGame({
+      corp: { identityId: "haas-bioroid-precision-design", cards: [] },
+      runner: {
+        identityId: "ele-smoke-scovak-cynosure-of-the-net",
+        cards: [],
+      },
+      random: () => 0.5,
+    });
+    expect(s.cards[s.runner.identityId]!.recurringCredits).toBe(1);
+  });
 });

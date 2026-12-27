@@ -480,7 +480,7 @@ function playerView(
     deckCount: player.deck.length,
     discardPile: own
       ? [...player.discardPile]
-      : player.discardPile.filter((id) => state.cards[id]?.faceup),
+      : player.discardPile.filter((id) => state.cards[id]!.faceup),
     scoreArea: [...player.scoreArea],
     scorePoints: agendaPointsFor(state, side),
     installed: [...player.installed],
