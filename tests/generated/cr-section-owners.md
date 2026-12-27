@@ -34,7 +34,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | Section | Title | Owner | Split subrules | `src/` cites | Test cites | Test files |
 |---|---|---|---|---|---|---|
 | 1.1 | General | reference |  | 1 | 2 | 2 |
-| 1.2 | Golden Rules | reference |  | 265 | 1089 | 268 |
+| 1.2 | Golden Rules | reference |  | 265 | 1088 | 268 |
 | 1.3 | Symbols | reference |  | 0 | 1 | 1 |
 | 1.4 | Deck Construction | area 16 |  | 7 | 55 | 9 |
 | 1.5 | Extra Cards | area 16 |  | 38 | 66 | 17 |
@@ -125,7 +125,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.3 | Interpreting Card Text | fidelity |  | 94 | 241 | 89 |
 | 9.4 | Static Abilities | standardization |  | 8 | 70 | 15 |
 | 9.5 | Paid Abilities | area 11 |  | 135 | 102 | 43 |
-| 9.6 | Conditional Abilities | fidelity |  | 282 | 640 | 155 |
+| 9.6 | Conditional Abilities | fidelity |  | 282 | 641 | 155 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 9 | 2 |
 | 9.8 | Subroutines | area 11 |  | 45 | 93 | 22 |
 | 9.9 | Interrupts and Replacement Effects | fidelity |  | 219 | 342 | 81 |

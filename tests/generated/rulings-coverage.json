@@ -5,9 +5,9 @@
     "rulings": 1461,
     "cards": 893,
     "superseded": 200,
-    "fullyTested": 910,
+    "fullyTested": 911,
     "partlyTested": 314,
-    "filed": 192,
+    "filed": 191,
     "unreachable": 45,
     "uncited": 0
   },
@@ -23,9 +23,9 @@
     {
       "type": "resource",
       "rulings": 179,
-      "fullyTested": 106,
+      "fullyTested": 107,
       "partlyTested": 48,
-      "filed": 22,
+      "filed": 21,
       "uncited": 0
     },
     {
@@ -1154,7 +1154,7 @@
     ],
     "d4v1d#1": [],
     "dadiana-chacon#1": [
-      "rulings-2-resource-1.test.ts › Dadiana Chacon: triggering Order of Sol first does not save her; she is still trashed at 0 credits (ruling 1; filed, area 11, CR 1.2.1: Order of Sol first saves her)"
+      "rulings-2-resource-1.test.ts › Dadiana Chacon: triggering Order of Sol first does not save her; she is still trashed at 0 credits (ruling 1; CR 9.6.7)"
     ],
     "dadiana-chacon#2": [
       "rulings-3b-resource-1.test.ts › Dadiana Chacon: paying Sure Gamble's 5 credits with the last 5 trashes her for 3 meat damage before the event resolves, so a Runner with 2 other cards in the grip is flatlined (ruling 2; CR 1.16.3, 9.6.7a)",
@@ -5598,7 +5598,6 @@
     "customized-secretary#1",
     "cyberdelia#1",
     "cybersand-harvester#1",
-    "dadiana-chacon#1",
     "daily-business-show#2",
     "daniela-jorge-inacio#1",
     "data-breach#1",
