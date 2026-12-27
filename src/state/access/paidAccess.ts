@@ -13,7 +13,7 @@ import type { GameState, PaidAccess } from "../types/game.js";
 import { accessedCardMoved } from "./movedDuringAccess.js";
 
 /** Something has to resolve before the game goes on, or the game is over. */
-export function effectsWaiting(state: GameState): boolean {
+function effectsWaiting(state: GameState): boolean {
   return Boolean(
     state.done || state.pendingEndTheRun || effectResolutionBlocked(state),
   );

@@ -583,6 +583,7 @@ export function applyTurnAndActionKinds(
       const card = state.cards[action.cardId];
       if (!card) return { ok: true };
       const cost = card.playCost ?? 0;
+      // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: no card in the pinned data pays for operations
       const use = playingCard(action.cardId);
       if (!spendCredits(state, "corp", cost, use)) {
         log(state, `Cannot afford ${card.title} (${cost}¢).`);

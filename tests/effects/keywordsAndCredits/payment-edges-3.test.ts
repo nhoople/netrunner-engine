@@ -13,7 +13,6 @@ import {
   crDataPresent,
   evalEffect,
   fx,
-  legalActions,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import type { Effect } from "../../../src/effects/ir/effect.js";
@@ -132,6 +131,90 @@ describe("A cost a player cannot pay (CR 1.16.1)", () => {
       expect(options(s)).toEqual(choice);
     },
   );
+
+  it.each([
+    [1, true],
+    [0, false],
+  ])(
+    "Planned Assault with Prepaid VoicePAD: %i credit in the pool plays Dirty Laundry (cost 2): %s",
+    (credits, played) => {
+      let s = game([5, credits], ["prepaid-voicepad"]);
+      s.cards["prepaid-voicepad"]!.recurringCredits = 1;
+      putCard(s, "planned-assault", "runner:play-area", { id: "assault" });
+      putCard(s, "dirty-laundry", "runner:stack", { id: "laundry" });
+      run(s, "assault", { kind: "play_run_event_from_stack" });
+      s = act(s, { type: "choose_option", optionId: "choose-card:laundry" });
+      expect(s.cards["laundry"]!.zone).toBe(
+        played ? "runner:play-area" : "runner:stack",
+      );
+      expect(s.runner.credits).toBe(0);
+      expect(s.cards["prepaid-voicepad"]!.recurringCredits).toBe(
+        played ? 0 : 1,
+      );
+    },
+  );
+
+  it.each([
+    [1, undefined],
+    [2, ["cm:accept", "cm:decline"]],
+  ])(
+    "Councilman: with %i credits, derezzing a card with rez cost 2 offers %s",
+    (credits, choice) => {
+      const s = game([5, credits], ["councilman"]);
+      const root = `server:${newRemote(s)}:root` as const;
+      const campaign = putCard(s, "pad-campaign", root, { id: "campaign" });
+      campaign.rezzed = campaign.faceup = true;
+      run(s, "councilman", { kind: "may_derez_rezzed", cardId: "campaign" });
+      expect(options(s)).toEqual(choice);
+    },
+  );
+
+  it.each([
+    [0, false],
+    [1, true],
+  ])(
+    "Early Premiere: with %i credits the Corp is asked for a card to advance: %s",
+    (credits, asked) => {
+      const s = game([credits, 5]);
+      const id = putCard(s, "early-premiere", "corp:play-area").id;
+      const root = `server:${newRemote(s)}:root` as const;
+      putCard(s, "hostile-takeover", root, { id: "agenda" });
+      run(s, id, { kind: "pay_place_advancement" });
+      expect(s.pendingChoice !== null).toBe(asked);
+    },
+  );
+
+  it.each([
+    [1, false],
+    [2, true],
+  ])(
+    "Algernon: with %i credits the Runner is asked to pay 2 for a click: %s",
+    (credits, asked) => {
+      const s = game([5, credits], ["algernon"]);
+      run(s, "algernon", {
+        kind: "may_pay_credits_gain_click_trash_at_turn_end_if_no_successful_run",
+        credits: 2,
+      });
+      expect(s.pendingChoice !== null).toBe(asked);
+    },
+  );
+});
+
+describe("The most a chosen install cost can be (CR 8.5.11b)", () => {
+  it("Career Fair and Bug Out Bag: Paladin Poemu's 2 credits raise the highest X from 4 to 6", () => {
+    const highest = (credits: number) => {
+      const s = game([5, 1], ["paladin-poemu"]);
+      s.cards["paladin-poemu"]!.hostedCredits = credits;
+      putCard(s, "bug-out-bag", "runner:grip", { id: "bag" });
+      putCard(s, "career-fair", "runner:grip", { id: "fair" });
+      let after = act(s, { type: "play_event", cardId: "fair" });
+      const bag = options(after)!.find((id) => id.includes("bag"))!;
+      after = act(after, { type: "choose_option", optionId: bag });
+      return options(after)!.at(-1);
+    };
+    expect(highest(0)).toBe("install-cost-x:4");
+    expect(highest(2)).toBe("install-cost-x:6");
+  });
 });
 
 describe("Cards that count or take the Runner's credits", () => {
