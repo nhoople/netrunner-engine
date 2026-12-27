@@ -379,10 +379,7 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
       accessKey === "access.cardAccessed"
     ) {
       const mid = midAccessActions(state);
-      if (
-        accessKey === "access.midAccess" &&
-        stealAtMidAccess(state, id, mid)
-      ) {
+      if (stealAtMidAccess(state, id, mid)) {
         // An agenda some seat may not see: the steal step's choices come at
         // this one stop, in place of passing the mid-access opportunity, so
         // no step tells that seat the card is an agenda (CR 7.1.4, 7.1.6,
