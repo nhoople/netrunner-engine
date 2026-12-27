@@ -217,6 +217,7 @@ function hostedCovers(
   const purposes = card.hostedCreditsSpendFor ?? [];
   if (use.for === "play") return purposes.includes("play_event");
   if (use.for === "trash") {
+    // Stryker disable next-line ConditionalExpression: equivalent: no other card is the source of a run while it hosts credits
     if (!purposes.includes("trash")) return false;
     // Miss Bones: "Use these credits to trash installed cards."
     if (card.defId === "miss-bones") return target!.zone.startsWith("server:");
