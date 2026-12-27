@@ -338,7 +338,7 @@
     "tests/playout/timing-walk-standard-eternal.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Standard and Eternal seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 23,
     "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 33,
     "tests/printed/printed-board.test.ts > printed one-instruction subroutines > changes the board by the number printed on the subroutine": 60,
-    "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 15 (keywords and credits): positions whose test failed on the engine (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 54,
+    "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 15 (keywords and credits): positions whose test failed on the engine (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 55,
     "tests/state/visibility/two-worlds.test.ts > (outside a test)": 730,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > follows the last option when a choice has two ways to continue": 320,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > refuses an encounter ability with no encounter, and passes that check once one is open": 28,
@@ -613,7 +613,7 @@
     "cayambe-grid#0": 1,
     "cbi-raid#1": 1,
     "celebrity-gift#1": 8,
-    "cell-portal#0": 13,
+    "cell-portal#0": 14,
     "cerberus-lady-h1#2": 2,
     "cerebral-cast#1": 1,
     "cerebral-overwriter#1": 13,
@@ -706,7 +706,7 @@
     "crypt#0": 2,
     "crypt#1": 3,
     "cultivate#0": 17,
-    "cupellation#2": 5,
+    "cupellation#2": 6,
     "curtain-wall#1": 2,
     "curtain-wall#2": 2,
     "curtain-wall#3": 2,
@@ -824,8 +824,8 @@
     "eli-1-0#0": 22,
     "eli-1-0#1": 22,
     "elivagar-bifurcation#0": 6,
-    "elizabeth-mills#1": 6,
-    "elizabeth-mills#2": 4,
+    "elizabeth-mills#1": 7,
+    "elizabeth-mills#2": 5,
     "elizas-toybox#1": 7,
     "embedded-reporting#0": 6,
     "embedded-reporting#1": 1,
@@ -905,7 +905,7 @@
     "fairchild-2-0#3": 2,
     "fairchild-3-0#1": 5,
     "fairchild-3-0#2": 5,
-    "fall-guy#0": 10,
+    "fall-guy#0": 11,
     "fall-guy#1": 8,
     "false-echo#0": 6,
     "false-flag#1": 1,
@@ -973,8 +973,8 @@
     "gamedragon-pro#1": 15,
     "gamedragon-pro#2": 15,
     "gamenet-where-dreams-are-real#0": 19,
-    "gang-sign#0": 15,
-    "ganked#1": 113,
+    "gang-sign#0": 16,
+    "ganked#1": 114,
     "gaslight#0": 1,
     "gatekeeper#1": 4,
     "gatekeeper#2": 3,
@@ -1011,7 +1011,7 @@
     "guinea-pig#0": 15,
     "gyri-labyrinth#0": 2,
     "haas-bioroid-engineering-the-future#0": 27,
-    "haas-bioroid-precision-design#1": 218,
+    "haas-bioroid-precision-design#1": 219,
     "hades-fragment#2": 1,
     "hades-shard#3": 9,
     "hadrians-wall#2": 1,
@@ -1076,7 +1076,7 @@
     "hoshiko-shiro-untold-protagonist#3": 13,
     "hostage#1": 9,
     "hostile-infrastructure#1": 32,
-    "hostile-takeover#0": 179,
+    "hostile-takeover#0": 180,
     "houdini#2": 6,
     "hourglass#0": 5,
     "hourglass#1": 5,
@@ -1102,7 +1102,7 @@
     "hypoxia#1": 6,
     "iain-stirling-retired-spook#0": 2,
     "ibrahim-salem#3": 14,
-    "ice-wall#2": 311,
+    "ice-wall#2": 312,
     "ichi-1-0#0": 5,
     "ichi-1-0#1": 5,
     "ichi-1-0#2": 4,
@@ -1571,8 +1571,8 @@
     "poison-vial#2": 2,
     "political-graffiti#3": 7,
     "political-operative#1": 21,
-    "pop-up-window#0": 16,
-    "pop-up-window#1": 13,
+    "pop-up-window#0": 17,
+    "pop-up-window#1": 14,
     "populist-rally#1": 2,
     "power-grid-overload#1": 5,
     "power-nap#1": 1,
@@ -1765,7 +1765,7 @@
     "sericulture-expansion#0": 12,
     "sericulture-expansion#1": 7,
     "severnius-stim-implant#0": 11,
-    "shackleton-grid#0": 24,
+    "shackleton-grid#0": 26,
     "shadow#2": 3,
     "shadow#3": 4,
     "shannon-claire#1": 3,
@@ -2541,7 +2541,7 @@
     "crypt#1": 3,
     "csr-campaign#0": 1,
     "cultivate#0": 4,
-    "cupellation#2": 1,
+    "cupellation#2": 2,
     "curtain-wall#1": 3,
     "curtain-wall#2": 3,
     "curtain-wall#3": 3,
@@ -7057,7 +7057,7 @@
         "class": "subroutine",
         "name": "cell-portal-move",
         "area": "area 14",
-        "tests": 13,
+        "tests": 14,
         "sweeps": 4
       }
     ],
@@ -8132,8 +8132,8 @@
         "class": "conditional",
         "name": "Whenever you breach HQ, if this program has a hosted Corp card, you may pay 1[credit] and trash this program to access 2 additional cards.",
         "area": "area 15",
-        "tests": 5,
-        "sweeps": 1
+        "tests": 6,
+        "sweeps": 2
       }
     ],
     "curtain-wall": [
@@ -9457,7 +9457,7 @@
         "ability": "elizabeth-mills#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 2
       },
       {
@@ -9465,7 +9465,7 @@
         "class": "paid",
         "name": "elizabeth-mills-trash-location",
         "area": "area 1",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 5
       }
     ],
@@ -10437,7 +10437,7 @@
         "class": "paid",
         "name": "fall-guy-prevent",
         "area": "area 1",
-        "tests": 10,
+        "tests": 11,
         "sweeps": 5
       },
       {
@@ -11166,7 +11166,7 @@
         "class": "conditional",
         "name": "Whenever the Corp scores an agenda, breach HQ. You cannot access cards in the root of HQ during this breach.",
         "area": "area 8",
-        "tests": 15,
+        "tests": 16,
         "sweeps": 1
       }
     ],
@@ -11675,7 +11675,7 @@
         "ability": "haas-bioroid-precision-design#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 218,
+        "tests": 219,
         "sweeps": 1
       }
     ],
@@ -12393,7 +12393,7 @@
         "ability": "hostile-takeover#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 179,
+        "tests": 180,
         "sweeps": 1
       }
     ],
@@ -12705,7 +12705,7 @@
         "class": "subroutine",
         "name": "iw-etr",
         "area": "area 14",
-        "tests": 311,
+        "tests": 312,
         "sweeps": 4
       }
     ],
@@ -17797,7 +17797,7 @@
         "ability": "pop-up-window#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 16,
+        "tests": 17,
         "sweeps": 1
       },
       {
@@ -17805,7 +17805,7 @@
         "class": "subroutine",
         "name": "puw-etr",
         "area": "area 15",
-        "tests": 13,
+        "tests": 14,
         "sweeps": 3
       }
     ],
@@ -19987,7 +19987,7 @@
         "class": "conditional",
         "name": "Once per turn → When the Runner spends credits from outside their credit pool during a run against this server, you may do 4 meat damage.",
         "area": "area 9",
-        "tests": 24,
+        "tests": 26,
         "sweeps": 1
       }
     ],
