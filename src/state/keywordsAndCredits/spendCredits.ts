@@ -215,6 +215,7 @@ function takeFrom(
       // No card holds credits of both kinds.
       if (source.recurring > 0) {
         card.recurringCredits = source.amount - taken;
+        card.recurringCreditsSpent = (card.recurringCreditsSpent ?? 0) + taken;
       } else {
         card.hostedCredits = source.amount - taken;
       }

@@ -1037,41 +1037,6 @@
   },
   {
     "batch": "rulings-sample-5",
-    "case": "the-twinning#3",
-    "observations": [
-      {
-        "key": "::runner.credits",
-        "expected": 5,
-        "engine": 4
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.5a",
-    "note": "Ele \"Smoke\" Scovak's recurring credit cannot be spent yet, so the pool pays. The engine does not place that credit in a game either. Slice 15b's pull request on recurring credits adds both.",
-    "area": "area 15"
-  },
-  {
-    "batch": "rulings-sample-5",
-    "case": "the-twinning#4",
-    "observations": [
-      {
-        "key": "::runner.credits",
-        "expected": 5,
-        "engine": 4
-      },
-      {
-        "key": "::counters(The Twinning,power)",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.5a",
-    "note": "DJ Fenris gains the hosted identity's text, its recurring credit included. FENRIS_GAINS_TEXT_KEYS (src/state/setupAndEnd/additionalIdentities.ts) leaves the recurring credit out, so nothing on DJ Fenris can pay and The Twinning gets no counter. Already a skipped test in tests/rulings/rulings-resource.test.ts.",
-    "area": "area 15"
-  },
-  {
-    "batch": "rulings-sample-5",
     "case": "the-twinning#6",
     "observations": [
       {
@@ -1867,61 +1832,6 @@
     "rule": "1.16.1c",
     "area": "area 11",
     "note": "Trashing a card as a cost is barred only when a restriction would then no longer be met (CR 1.16.1c). SanSan City Grid lowers the advancement requirement only in its own server, so Azef Protocol's 3 counters are enough without it. The engine counts the reduction as lost wherever the grid is, and refuses the score."
-  },
-  {
-    "batch": "area-15",
-    "case": "10.14.4-caprice-bid-shown",
-    "observations": [
-      {
-        "key": "reveal::known(corp,runner-bid)",
-        "expected": 2,
-        "engine": null
-      },
-      {
-        "key": "reveal::known(runner,runner-bid)",
-        "expected": 2,
-        "engine": null
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.14.4",
-    "area": "area 15",
-    "note": "Both players learn the bids of a psi game once they are revealed. The engine's view tells neither seat the other's bid"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.5b-cyberfeeder-turned-faceup",
-    "observations": [
-      {
-        "key": "turn-faceup::counters(Cyberfeeder,credit)",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.5b",
-    "area": "area 15",
-    "note": "Turned faceup by Assimilator, Cyberfeeder becomes active, so its recurring credit is placed. The engine places none"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.5c-net-celebrity",
-    "observations": [
-      {
-        "key": "play::counters(Net Celebrity,credit)",
-        "expected": 1,
-        "engine": 0
-      },
-      {
-        "key": "next-turn::counters(Net Celebrity,credit)",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.5b",
-    "area": "area 15",
-    "note": "A current's recurring credit is placed when it becomes active and refilled as the Runner's turn begins. The engine never places one on Net Celebrity"
   },
   {
     "batch": "area-15",
@@ -2787,21 +2697,6 @@
   },
   {
     "batch": "area-15",
-    "case": "1.10.5a-net-police-refill",
-    "observations": [
-      {
-        "key": "turn-begins::counters(Net Police,credit)",
-        "expected": 3,
-        "engine": 2
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.5a",
-    "area": "area 15",
-    "note": "Refilling places credits only up to the number and takes none away, so 3 stay. The engine sets the pile to the lower number"
-  },
-  {
-    "batch": "area-15",
     "case": "9.2.8b-marrow-regenesis",
     "observations": [
       {
@@ -3351,81 +3246,6 @@
     "rule": "1.2.1",
     "area": "area 15",
     "note": "Comet allows a second event without a click after the first resolves. The engine accepts the offer, then asks a click for the second event"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.5a-mumba-derez-rez",
-    "observations": [
-      {
-        "key": "rez::counters(Mumba Temple,credit)",
-        "expected": 4,
-        "engine": 2
-      },
-      {
-        "key": "next-turn::counters(Mumba Temple,credit)",
-        "expected": 4,
-        "engine": 2
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.5a",
-    "area": "area 15",
-    "note": "A card that becomes active places its recurring credits on top of any left on it; only the refill each turn is limited (CR 1.10.5d). The engine sets the credits back to 2 instead"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.5a-smoke-corroder",
-    "observations": [
-      {
-        "key": "encounter::counters(Ele \"Smoke\" Scovak: Cynosure of the Net,credit)",
-        "expected": 1,
-        "engine": 0
-      },
-      {
-        "key": "break::legal(break)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "next-turn::counters(Ele \"Smoke\" Scovak: Cynosure of the Net,credit)",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.5a",
-    "area": "area 15",
-    "note": "Recurring credits are placed on any card that has them when it becomes active, an identity included. The engine places none on the Runner's identity"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.4b-smoke-smc#a",
-    "observations": [
-      {
-        "key": "smc::counters(Ele \"Smoke\" Scovak: Cynosure of the Net,credit)",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.5a",
-    "area": "area 15",
-    "note": "The engine places no recurring credit on the Runner's identity"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.10.4b-smoke-smc#b",
-    "observations": [
-      {
-        "key": "smc::counters(Ele \"Smoke\" Scovak: Cynosure of the Net,credit)",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.10.5a",
-    "area": "area 15",
-    "note": "The engine places no recurring credit on the Runner's identity"
   },
   {
     "batch": "area-15",

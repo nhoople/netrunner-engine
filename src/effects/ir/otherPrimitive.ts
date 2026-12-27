@@ -891,7 +891,6 @@ export type OtherPrimitive =
       remaining: number;
       cardIds: string[];
     }
-  | { kind: "refresh_khondi_plaza_recurring" }
   | { kind: "counter_surveillance_on_success" }
   | { kind: "access_n"; amount: number }
   | { kind: "mobius_on_run_end" }

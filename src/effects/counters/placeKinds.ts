@@ -15,7 +15,6 @@ import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
 import type { CardInstance } from "../../state/types/card.js";
 import type { GameState } from "../../state/types/game.js";
-import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { CR } from "../../timing/labels.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
@@ -151,12 +150,6 @@ export function applyPlaceKinds(
       card.virusCounters = (card.virusCounters ?? 0) + action.amount;
       if (!state.turn.programsWithVirusPlacedThisTurn.includes(action.cardId)) {
         state.turn.programsWithVirusPlacedThisTurn.push(action.cardId);
-      }
-      if (
-        card.recurringCreditsMaxEqualsVirusCounters &&
-        !abilitiesSuppressed(state, action.cardId)
-      ) {
-        card.recurringCreditsMax = card.virusCounters ?? 0;
       }
       log(
         state,

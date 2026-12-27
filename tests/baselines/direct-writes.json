@@ -229,8 +229,7 @@
       "hostedCredits": 2
     },
     "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts": {
-      "hostedCredits": 2,
-      "recurringCredits": 4
+      "hostedCredits": 2
     },
     "src/effects/run/runKinds.ts": {
       "deck": 2,
@@ -358,17 +357,10 @@
       "hostedCredits": 1
     },
     "src/state/install/installRunner.ts": {
-      "hostedCredits": 1,
-      "recurringCredits": 1
+      "hostedCredits": 1
     },
     "src/state/keywordsAndCredits/keywords.ts": {
       "deck": 1
-    },
-    "src/state/keywordsAndCredits/runnerCredits.ts": {
-      "recurringCredits": 1
-    },
-    "src/state/rez/rez.ts": {
-      "recurringCredits": 1
     },
     "src/state/run/runStart.ts": {
       "hostedCredits": 1

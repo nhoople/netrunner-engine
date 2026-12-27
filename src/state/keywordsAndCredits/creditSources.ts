@@ -69,6 +69,9 @@ export interface CreditSource {
 const ICEBREAKERS_ONLY: ReadonlySet<string> = new Set([
   "cloak",
   "cyberfeeder",
+  "ele-smoke-scovak-cynosure-of-the-net",
+  // He gains the text of a hosted g-mod identity, and Smoke is the only one with recurring credits.
+  "dj-fenris",
   "spinal-modem",
   "the-toolbox",
 ]);
@@ -163,10 +166,8 @@ function purposeCovers(
       return use.for === "advance" && target!.type === "ice";
     case "advance_cards_this_server":
       return use.for === "advance" && inThisServer();
-    // Stryker disable next-line ConditionalExpression: equivalent: with no case taken the answer is undefined, which covers not
-    default:
-      // "run" (Net Celebrity) comes with the credits placed on that card.
-      return false;
+    case "run":
+      return runInProgress(state);
   }
 }
 
@@ -245,25 +246,18 @@ function hostedCovers(
 /**
  * Active cards of `side` whose abilities may let it spend credits on them.
  * A played event is one of them (Bahia Bands).
- *
- * An event is active while it is in the play area (CR 1.8.3a).
  */
 function cardsWithCredits(state: GameState, side: Side): CardInstance[] {
+  const played = lingeringPlayAreaIds(state, side);
+  const inPlayArea = [state[side].identityId, ...played]
+    .filter((id) => !abilitiesSuppressed(state, id))
+    .map((id) => state.cards[id]!);
   if (side === "runner") {
-    const played = lingeringPlayAreaIds(state, side);
-    return [
-      ...played.map((id) => state.cards[id]!),
-      ...activeAmong(state, state.runner.installed),
-    ];
+    return [...inPlayArea, ...activeAmong(state, state.runner.installed)];
   }
-  // Because We Built It's credit is on the identity. The Runner's identity
-  // joins when the engine places the credit on Ele "Smoke" Scovak.
-  const identity = [state.corp.identityId].filter(
-    (id) => !abilitiesSuppressed(state, id),
-  );
   const servers = Object.values(state.servers);
   return [
-    ...identity.map((id) => state.cards[id]!),
+    ...inPlayArea,
     ...activeAmong(
       state,
       servers.flatMap((server) => [...server.root, ...server.ice]),

@@ -15843,30 +15843,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onSuccessfulRunEnded",
-          "kinds": []
-        },
-        {
-          "site": "src/state/cardFlags/cardDeclarations.ts#resolveDeclaration",
-          "kinds": []
-        },
-        {
-          "site": "src/state/install/installRunner.ts#finishInstall",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#refillRecurringCredits",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#refillRecurringCredits.hasRecurringPool",
-          "kinds": [],
-          "mirrors": [
-            "src/state/keywordsAndCredits/runnerCredits.ts#{c}"
-          ]
-        },
-        {
-          "site": "src/state/rez/rez.ts#loadRecurringCredits",
+          "site": "src/state/keywordsAndCredits/recurringCredits.ts#printedNumber",
           "kinds": []
         }
       ],
@@ -15885,22 +15862,7 @@
       ],
       "readers": [
         {
-          "site": "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts#syncMauiRecurringCredits",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#refillRecurringCredits",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#refillRecurringCredits.hasRecurringPool",
-          "kinds": [],
-          "mirrors": [
-            "src/state/keywordsAndCredits/runnerCredits.ts#{c}"
-          ]
-        },
-        {
-          "site": "src/state/rez/rez.ts#loadRecurringCredits",
+          "site": "src/state/keywordsAndCredits/recurringCredits.ts#printedNumber",
           "kinds": []
         }
       ],
@@ -15919,22 +15881,7 @@
       ],
       "readers": [
         {
-          "site": "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts#applyKeywordAndCreditKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#refillRecurringCredits",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#refillRecurringCredits.hasRecurringPool",
-          "kinds": [],
-          "mirrors": [
-            "src/state/keywordsAndCredits/runnerCredits.ts#{c}"
-          ]
-        },
-        {
-          "site": "src/state/rez/rez.ts#loadRecurringCredits",
+          "site": "src/state/keywordsAndCredits/recurringCredits.ts#printedNumber",
           "kinds": []
         }
       ],
@@ -15953,18 +15900,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#refillRecurringCredits",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#refillRecurringCredits.hasRecurringPool",
-          "kinds": [],
-          "mirrors": [
-            "src/state/keywordsAndCredits/runnerCredits.ts#{c}"
-          ]
-        },
-        {
-          "site": "src/state/rez/rez.ts#loadRecurringCredits",
+          "site": "src/state/keywordsAndCredits/recurringCredits.ts#printedNumber",
           "kinds": []
         }
       ],
@@ -15983,30 +15919,7 @@
       ],
       "readers": [
         {
-          "site": "src/effects/counters/counterPrimitives.ts#applyCounterPrimitive",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/counters/placeKinds.ts#applyPlaceKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/state/install/virusInstall.ts#noteVirusProgramInstalled.considerEvery",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#refillRecurringCredits",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#refillRecurringCredits.hasRecurringPool",
-          "kinds": [],
-          "mirrors": [
-            "src/state/keywordsAndCredits/runnerCredits.ts#{c}"
-          ]
-        },
-        {
-          "site": "src/state/rez/rez.ts#loadRecurringCredits",
+          "site": "src/state/keywordsAndCredits/recurringCredits.ts#printedNumber",
           "kinds": []
         }
       ],
@@ -17979,7 +17892,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/runnerCredits.ts#refillRecurringCredits",
+          "site": "src/state/keywordsAndCredits/recurringCredits.ts#refillRecurringCredits",
           "kinds": []
         },
         {
@@ -19881,10 +19794,6 @@
         },
         {
           "site": "src/state/rez/rez.ts#fireSparkAgencyOnAdvertisementRez",
-          "kinds": []
-        },
-        {
-          "site": "src/state/rez/rez.ts#rezSteps",
           "kinds": []
         },
         {
@@ -21876,6 +21785,10 @@
         },
         {
           "site": "src/state/keywordsAndCredits/keywords.ts#resolveSabotageAmount",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/recurringCredits.ts#refillRecurringCredits",
           "kinds": []
         },
         {

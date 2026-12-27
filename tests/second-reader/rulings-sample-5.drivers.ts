@@ -6,6 +6,7 @@
  *
  * Not a test file: vitest only runs `*.test.ts`.
  */
+import { hostOutsideGameIdentity } from "../../src/state/setupAndEnd/additionalIdentities.js";
 import { legalActions, seedRng } from "../../src/index.js";
 import type { GameState } from "../../src/index.js";
 import { currentMark } from "../../src/state/keywordsAndCredits/keywords.js";
@@ -585,7 +586,10 @@ export const drivers: Record<string, Driver> = {
       (b) => {
         b.identity("runner", "quetzal-free-spirit");
         const dj = b.rig("dj-fenris");
-        b.hostedOn("ele-smoke-scovak-cynosure-of-the-net", dj);
+        const smoke = b.hostedOn("ele-smoke-scovak-cynosure-of-the-net", dj);
+        // DJ Fenris gains the hosted identity's text, as he does when the
+        // Runner installs him.
+        hostOutsideGameIdentity(b.s, dj, smoke);
         b.card(dj).recurringCredits = 1;
         return { purse: dj, corroder: b.rig("corroder") };
       },

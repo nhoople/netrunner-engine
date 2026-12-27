@@ -3,6 +3,7 @@
  * Outside-game pile, g-mod host filter, gains-text sync, ability carriers,
  * and Rebirth same-faction identity switch.
  */
+import { placeRecurringCredits } from "../keywordsAndCredits/recurringCredits.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import type { CardInstance } from "../types/card.js";
 import type { GameState } from "../types/game.js";
@@ -10,6 +11,7 @@ import { log } from "./createGame.js";
 import { applyIdentityFace } from "./identityFace.js";
 import { CR } from "../../timing/labels.js";
 import { hostCard, unhostCard } from "../hostingAndTrash/host.js";
+import { clearCounters } from "../uninstallAndPosition/uninstall.js";
 import { moveCard } from "../zones.js";
 
 export const RUNNER_OUTSIDE_GAME_IDENTITIES_ZONE =
@@ -28,6 +30,8 @@ const FENRIS_GAINS_TEXT_KEYS = [
   "onTakeTagsWhenUntagged",
   "connectionBasicTrashAdditionalCostTrashHq",
   "steveCambridge",
+  "recurringCreditsMax",
+  "recurringSpendFor",
 ] as const;
 
 /**
@@ -193,6 +197,7 @@ export function switchRunnerIdentity(
   // CR 1.5.4b: identity leaving play returns to the outside-game pile.
   moveCard(state, oldId, RUNNER_OUTSIDE_GAME_IDENTITIES_ZONE);
   old.faceup = true;
+  clearCounters(old);
 
   // CR 1.5.4d: new identity enters faceup (front face if double-sided).
   neu.identityFlipped = false;
@@ -204,6 +209,7 @@ export function switchRunnerIdentity(
   moveCard(state, newIdentityId, "runner:identity");
   neu.faceup = true;
   state.runner.identityId = newIdentityId;
+  placeRecurringCredits(state, newIdentityId);
   // Caller recomputes Runner link (avoid fenris ↔ trashHooks cycle).
   log(
     state,

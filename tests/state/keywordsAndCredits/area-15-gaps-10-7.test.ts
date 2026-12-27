@@ -577,7 +577,7 @@ describe("Net Police's recurring credits when link changes after it is rezzed (C
     expect(onNetPolice(linkFalls())).toBe(3);
   });
 
-  it.skip("link falls from 3 to 2: the next refill adds and removes nothing, since 3 credits are not fewer than 2 (filed, area 15, CR 1.10.5a, 1.10.5d)", () => {
+  it("link falls from 3 to 2: the next refill adds and removes nothing, since 3 credits are not fewer than 2 (CR 1.10.5a, 1.10.5d)", () => {
     expect(onNetPolice(toCorpAction(linkFalls()))).toBe(3);
   });
 });

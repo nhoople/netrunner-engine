@@ -1,6 +1,7 @@
 /**
  * Playing an operation or an event, including the Patchwork discount.
  */
+import { placeRecurringCredits } from "../state/keywordsAndCredits/recurringCredits.js";
 import { ANY_OTHER_USE } from "../state/keywordsAndCredits/creditSources.js";
 import {
   canSpendAfter,
@@ -208,6 +209,7 @@ function notePlayedCardBecomesActive(state: GameState, cardId: string): void {
     state,
     `${card.title} becomes active, not installed (CR ${CR.playActive.number}).`,
   );
+  placeRecurringCredits(state, cardId); // CR 1.10.5b
 }
 
 /** CR 8.6.7d. Report when no played condition is waiting on this operation. */

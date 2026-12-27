@@ -273,8 +273,7 @@
       "mayPayCreditsToTagWhenRunnerTrashesFromThisServerOrRoot"
     ],
     "src/state/cardFlags/cardDeclarations.ts#onSuccessfulRunEnded": [
-      "additionalClickNextTurnOnSuccessfulRunEndIfRunnerLt6cOrNoClicks",
-      "recurringCreditsMax"
+      "additionalClickNextTurnOnSuccessfulRunEndIfRunnerLt6cOrNoClicks"
     ],
     "src/state/cardFlags/cardDeclarations.ts#onTagsRemoved": [
       "netAnalyticsMayDrawWhenRunnerAvoidsOrRemovesTags"
@@ -377,8 +376,7 @@
       "mayImmediatelyRezIceOnInstallProtectingThisServerDiscount"
     ],
     "src/state/install/installRunner.ts#finishInstall": [
-      "handSizeBonus",
-      "recurringCreditsMax"
+      "handSizeBonus"
     ],
     "src/state/install/installRunner.ts#runnerInstallCost": [
       "runnerFirstInstallCostIncreasePerPowerCounterOnThis"
@@ -397,11 +395,6 @@
     ],
     "src/state/keywordsAndCredits/costs.ts#payCost": [
       "trashWhenPowerEmpty"
-    ],
-    "src/state/keywordsAndCredits/runnerCredits.ts#refillRecurringCredits": [
-      "recurringCreditsMax",
-      "recurringCreditsMaxEqualsRemoteServers",
-      "recurringCreditsMaxEqualsRunnerLink"
     ],
     "src/state/rez/iceRezHooks.ts#noteOnAnyIceRez": [
       "onRezIceProtectingThisServer"
@@ -663,9 +656,6 @@
       "mayShuffleIntoRdWhenTrashed",
       "trashWhenHostedCreditsEmpty"
     ],
-    "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts#applyKeywordAndCreditKinds": [
-      "recurringCreditsMaxEqualsRemoteServers"
-    ],
     "src/effects/searchAndDeck/searchAndArrange.ts#heapCardsWithTrashAbilities": [
       "paidAbilities"
     ],
@@ -713,9 +703,6 @@
     ],
     "src/state/cardFlags/cardDeclarations.ts#paidAbilitiesIncludingHosted": [
       "paidAbilities"
-    ],
-    "src/state/cardFlags/cardDeclarations.ts#resolveDeclaration": [
-      "recurringCreditsMax"
     ],
     "src/state/cardFlags/staticFlags.ts#installBlockReason": [
       "hqOrRdRootOnly"
@@ -782,7 +769,7 @@
     "src/state/keywordsAndCredits/creditSources.ts#recurringCovers": [
       "recurringSpendFor"
     ],
-    "src/state/keywordsAndCredits/runnerCredits.ts#refillRecurringCredits.hasRecurringPool": [
+    "src/state/keywordsAndCredits/recurringCredits.ts#printedNumber": [
       "recurringCreditsMax",
       "recurringCreditsMaxEqualsRemoteServers",
       "recurringCreditsMaxEqualsRunnerLink"
@@ -792,11 +779,6 @@
     ],
     "src/state/rez/rez.ts#chooseRezPowerCounters": [
       "rezSpendCreditsForPowerCounters"
-    ],
-    "src/state/rez/rez.ts#loadRecurringCredits": [
-      "recurringCreditsMax",
-      "recurringCreditsMaxEqualsRemoteServers",
-      "recurringCreditsMaxEqualsRunnerLink"
     ],
     "src/state/rez/rez.ts#quoteRezCost": [
       "rezCostIncreasePerCorpCardInHq",

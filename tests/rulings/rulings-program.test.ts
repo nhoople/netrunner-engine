@@ -583,7 +583,7 @@ describe("Mayfly", () => {
 
 describe("Paricia", () => {
   // Filed with Scrubber ruling 1 (area 15, CR 1.10.5a).
-  it.skip("Paricia: installed it gets 2 credits, and before the Runner's turn begins it refills to 2, adding none when it has 2 or more (ruling 1; filed, area 15, CR 1.10.5a: the refill lowers 3 hosted credits to 2)", () => {
+  it("Paricia: installed it gets 2 credits, and before the Runner's turn begins it refills to 2, adding none when it has 2 or more (ruling 1; CR 1.10.5a)", () => {
     let s = runnerTurn(fresh(), 10);
     toHand(s, "runner", "paricia", "pa-1");
     s = must(s, {

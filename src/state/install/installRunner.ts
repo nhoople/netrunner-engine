@@ -38,6 +38,7 @@
  * text, and no abilities, so nothing happens as it is installed
  * (CR 8.1.4a). It goes in the rig.
  */
+import { placeRecurringCredits } from "../keywordsAndCredits/recurringCredits.js";
 import {
   canSpendCredits,
   creditsAvailable,
@@ -1099,9 +1100,7 @@ function finishInstall(
     onProgramOrHardwareInstalled(state, cardId, sourceZoneOf(options));
   }
   // Recurring credits are placed as it is installed (CR 1.10.5b).
-  if ((card.recurringCreditsMax ?? 0) > 0) {
-    card.recurringCredits = card.recurringCreditsMax;
-  }
+  placeRecurringCredits(state, cardId);
   if ((card.hostedCreditsOnInstall ?? 0) > 0) {
     card.hostedCredits = card.hostedCreditsOnInstall;
   }

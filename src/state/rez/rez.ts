@@ -61,10 +61,7 @@ import {
   syncAllTourGuideSubs,
   fireDagAfterCorpRez,
 } from "../../effects/rez/rezKinds.js";
-import {
-  fireSiAfterCorpRezOrPlay,
-  syncMauiRecurringCredits,
-} from "../../effects/keywordsAndCredits/keywordAndCreditKinds.js";
+import { fireSiAfterCorpRezOrPlay } from "../../effects/keywordsAndCredits/keywordAndCreditKinds.js";
 import type { ChoiceOption, Effect } from "../../effects/ir/effect.js";
 import { fx } from "../../effects/ir/fx.js";
 import { evalEffect } from "../../effects/eval.js";
@@ -727,7 +724,7 @@ function additionalCostWords(costs: RezAdditionalCosts): string[] {
  * is. Every derez goes through here, so each gets the same steps after:
  * ice derezzed during a run counts for "this run" (Saker), cards hosted on
  * it see their host derezzed, Keros Mcintyre's "the first time you derez a
- * piece of ice each turn" sees the Runner's, and Maui's count is kept. The
+ * piece of ice each turn" sees the Runner's. The
  * encounter with ice derezzed while encountered ends at its step
  * (CR 6.2.7c). Returns false, changing nothing, when the card is not a
  * rezzed Corp card.
@@ -747,7 +744,6 @@ export function derezCard(
     if (state.run) state.run.iceDerezzedThisRun = true;
     fireHostRezStateTriggers(state, cardId, "derez");
     if (by === "runner") kerosFirstIceDerezEachTurn(state);
-    syncMauiRecurringCredits(state);
   }
   return true;
 }
@@ -1190,37 +1186,6 @@ function rezLogLine(card: CardInstance, how: RezPaid): string {
   return `Corp rezzes ${card.title} for ${how.paid ?? 0}¢${detail} (CR ${cites}).`;
 }
 
-/** A rezzed card's recurring credits are loaded to their maximum. */
-function loadRecurringCredits(state: GameState, card: CardInstance): void {
-  if (
-    abilitiesSuppressed(state, card.id) ||
-    !(
-      (card.recurringCreditsMax ?? 0) > 0 ||
-      card.recurringCreditsMaxEqualsRunnerLink ||
-      card.recurringCreditsMaxEqualsVirusCounters ||
-      card.recurringCreditsMaxEqualsRemoteServers ||
-      card.recurringCreditsMaxEqualsIceProtectingHq
-    )
-  ) {
-    return;
-  }
-  if (card.recurringCreditsMaxEqualsRunnerLink) {
-    card.recurringCreditsMax = state.runner.link;
-  }
-  if (card.recurringCreditsMaxEqualsVirusCounters) {
-    card.recurringCreditsMax = card.virusCounters ?? 0;
-  }
-  if (card.recurringCreditsMaxEqualsRemoteServers) {
-    card.recurringCreditsMax = Object.keys(state.servers).filter((id) =>
-      id.startsWith("remote"),
-    ).length;
-  }
-  if (card.recurringCreditsMaxEqualsIceProtectingHq) {
-    card.recurringCreditsMax = state.servers.hq?.ice.length ?? 0;
-  }
-  card.recurringCredits = card.recurringCreditsMax;
-}
-
 /**
  * The end of a rez, once its cost is paid (CR 8.1.2e): the card turns
  * faceup and counts as rezzed, then the abilities that wait for a rez meet
@@ -1292,14 +1257,10 @@ function rezSteps(card: CardInstance, how: RezPaid): readonly RezStep[] {
   }
   const iceSteps: RezStep[] = [
     iceRezAbilities,
-    (s, c) => {
-      // Stryker disable next-line ArrayDeclaration: the stand-in is no subtype any rule reads
-      if ((c.subtypes ?? []).includes("harmonic")) {
-        firePowerOnHarmonicIceRez(s, c.id);
-      }
-    },
+    (s, c) => firePowerOnHarmonicIceRez(s, c.id),
     (s, c) => fireHostedCreditsOnAnyIceRez(s, c.id),
     anyCardRezAbilities,
+    // Stryker disable next-line StringLiteral: survivor: Saci, the one card with this trigger, does the same when its host is derezzed
     (s, c) => fireHostRezStateTriggers(s, c.id, "rez"),
     (s, c) => fireIceRezDuringRunHooks(s, c.id),
     (s, c) => fireOnAnyIceRez(s, c.id),
@@ -1394,14 +1355,13 @@ function turnIceFaceup(
   }
 }
 
-/** The ice's recurring credits, the log line, and its own "when rezzed" abilities. */
+/** The log line and the ice's own "when rezzed" abilities. */
 function iceRezAbilities(
   state: GameState,
   card: CardInstance,
   how: RezPaid,
 ): void {
   const cardId = card.id;
-  loadRecurringCredits(state, card);
   log(state, rezLogLine(card, how));
   // Amaze becomes persistent once rezzed during the run.
   if (state.run && (card.tagsIfAgendaStolenThisRun ?? 0) > 0) {
@@ -1474,7 +1434,6 @@ function turnRootCardFaceup(
   recordRez(state, card, how);
   trashCardsOnForbiddenHosts(state);
   onCardRezzed(state, card);
-  loadRecurringCredits(state, card);
   if ((card.badPublicityCountersOnRez ?? 0) > 0) {
     card.badPublicityCounters = card.badPublicityCountersOnRez;
     log(

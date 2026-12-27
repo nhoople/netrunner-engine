@@ -839,7 +839,6 @@ export const KNOWN_PRIMITIVE_KINDS = new Set([
   "rez_one",
   "forbid_installs_until_run_end",
   "place_advancements_on_forfeit",
-  "refresh_khondi_plaza_recurring",
   "trash_severnius_grip_run_hq_or_rd",
   "choose_severnius_grip_cards",
   "trash_severnius_one_grip",

@@ -38,6 +38,7 @@ import {
   toCorpAction,
   toRunnerAction,
 } from "../../helpers/game.js";
+import { putCard } from "../../helpers/setup.js";
 import { walk } from "../../helpers/walk.js";
 import {
   coversKind,
@@ -105,11 +106,11 @@ describe("Mumba Temple, derezzed by Divert Power and rezzed again (CR 1.10.5a, 1
     return s;
   }
 
-  it.skip("rezzing it again places 2 more credits beside the 2 left on it, so it holds 4 (filed, area 15, CR 1.10.5a, 1.10.5b)", () => {
+  it("rezzing it again places 2 more credits beside the 2 left on it, so it holds 4 (CR 1.10.5a, 1.10.5b)", () => {
     expect(creditsOn(rezzedAgain(), MUMBA)).toBe(4);
   });
 
-  it.skip("it still holds 4 as the Corp's next turn begins, since the refill only fills it up to 2 (filed, area 15, CR 1.10.5d)", () => {
+  it("it still holds 4 as the Corp's next turn begins, since the refill only fills it up to 2 (CR 1.10.5d)", () => {
     expect(creditsOn(toCorpAction(endTurn(rezzedAgain())), MUMBA)).toBe(4);
   });
 
@@ -159,13 +160,14 @@ describe("Omni-drive's credit pays only for using the program it hosts (CR 1.10.
   });
 });
 
+const SMC: Action = {
+  type: "use_paid_ability",
+  cardId: "self-modifying-code-1",
+  abilityId: "smc-search",
+};
+
 describe('Ele "Smoke" Scovak: a recurring credit for using icebreakers (CR 1.10.5a, 1.10.4b)', () => {
   const SMOKE_DEF = "ele-smoke-scovak-cynosure-of-the-net";
-  const SMC: Action = {
-    type: "use_paid_ability",
-    cardId: "self-modifying-code-1",
-    abilityId: "smc-search",
-  };
 
   /** The Runner's first turn as Smoke, against an unrezzed Ice Wall protecting R&D. */
   function firstTurn(): { s: GameState; smoke: string } {
@@ -191,12 +193,12 @@ describe('Ele "Smoke" Scovak: a recurring credit for using icebreakers (CR 1.10.
     return { s, smoke };
   }
 
-  it.skip("the identity holds its credit from the Runner's first turn (filed, area 15, CR 1.10.5a, 1.10.5b)", () => {
+  it("the identity holds its credit from the Runner's first turn (CR 1.10.5a, 1.10.5b)", () => {
     const { s, smoke } = firstTurn();
     expect(creditsOn(s, smoke)).toBe(1);
   });
 
-  it.skip("with an empty pool, its credit pays for Corroder to break a subroutine, and is back at the start of the Runner's next turn (filed, area 15, CR 1.10.4b, 1.10.5c)", () => {
+  it("with an empty pool, its credit pays for Corroder to break a subroutine, and is back at the start of the Runner's next turn (CR 1.10.4b, 1.10.5c)", () => {
     const { s, smoke } = encounter(0);
     expect(legalActions(s)).toContainEqual(breakIceWall);
     const broken = takeListed(s, breakIceWall).state;
@@ -208,7 +210,7 @@ describe('Ele "Smoke" Scovak: a recurring credit for using icebreakers (CR 1.10.
     expect(creditsOn(endTurn(corpTurn), smoke)).toBe(1);
   });
 
-  it.skip("with 1 in the pool and 1 on the identity, the Runner cannot use Self-modifying Code, which costs 2 and is not an icebreaker (filed, area 15, CR 1.10.4b, 1.16.1)", () => {
+  it("with 1 in the pool and 1 on the identity, the Runner cannot use Self-modifying Code, which costs 2 and is not an icebreaker (CR 1.10.4b, 1.16.1)", () => {
     const { s, smoke } = encounter(1);
     expect(creditsOn(s, smoke)).toBe(1);
     expectIllegal(s, SMC);
@@ -216,6 +218,63 @@ describe('Ele "Smoke" Scovak: a recurring credit for using icebreakers (CR 1.10.
 
   it("control: with 2 in the pool, the Runner may use Self-modifying Code (CR 1.16.1)", () => {
     expect(legalActions(encounter(2).s)).toContainEqual(SMC);
+  });
+});
+
+describe('DJ Fenris hosting Ele "Smoke" Scovak gains their recurring credit, which pays to use icebreakers (DJ Fenris ruling 1; CR 1.10.4b, 1.10.5a)', () => {
+  const FENRIS = "dj-fenris-1";
+
+  /** Hoshiko Shiro installed DJ Fenris on their first turn, hosting Smoke. */
+  function installed(): GameState {
+    const s = toRunnerAction(
+      newGame({
+        hq: ["ice-wall"],
+        runnerIdentity: "hoshiko-shiro-untold-protagonist",
+        grip: ["dj-fenris", "corroder", "self-modifying-code"],
+      }),
+    );
+    const smoke = putCard(
+      s,
+      "ele-smoke-scovak-cynosure-of-the-net",
+      "runner:outside-game-identities",
+    );
+    let hosted = runnerInstall(s, FENRIS);
+    if (hosted.pendingChoice) hosted = takeOffer(hosted, "Scovak");
+    expect(hosted.cards[smoke.id]!.hostId).toBe(FENRIS);
+    return hosted;
+  }
+
+  /** The Runner's next turn: an encounter with Ice Wall, with `pool`. */
+  function encounter(pool: number): GameState {
+    let s = corpInstall(endTurn(toRunnerAction(installed())), "ice-wall-1", {
+      ice: "rd",
+    });
+    s = endTurn(s);
+    s.runner.credits = 10;
+    s = runnerInstall(s, "corroder-1");
+    s = toRunnerAction(runnerInstall(s, "self-modifying-code-1"));
+    s.runner.credits = pool;
+    return encounterIceWall(s);
+  }
+
+  it("he was active before he gained the text, so his first credit comes as the Runner's next turn begins (CR 1.10.5b, 1.10.5c)", () => {
+    const s = installed();
+    expect(creditsOn(s, FENRIS)).toBe(0);
+    const corpTurn = endTurn(toRunnerAction(s));
+    expect(creditsOn(corpTurn, FENRIS), "not on the Corp's turn").toBe(0);
+    expect(creditsOn(endTurn(corpTurn), FENRIS)).toBe(1);
+  });
+
+  it("with an empty pool, his credit pays for Corroder to break a subroutine (CR 1.10.4b)", () => {
+    const broken = takeListed(encounter(0), breakIceWall).state;
+    expect(broken.runner.credits).toBe(0);
+    expect(creditsOn(broken, FENRIS)).toBe(0);
+  });
+
+  it("with 1 in the pool and 1 on him, the Runner cannot use Self-modifying Code, which costs 2 and is not an icebreaker (CR 1.10.4b, 1.16.1)", () => {
+    const s = encounter(1);
+    expect(creditsOn(s, FENRIS)).toBe(1);
+    expectIllegal(s, SMC);
   });
 });
 

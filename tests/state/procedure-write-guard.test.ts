@@ -88,6 +88,11 @@ const ALLOWLIST: Array<{
     why: "spendCredits and loseCredits, the one way credits are paid or lost (CR 1.10.3b, 1.10.3c)",
   },
   {
+    path: "src/state/keywordsAndCredits/recurringCredits.ts",
+    properties: ["recurringCredits"],
+    why: "the one way recurring credits are placed and refilled (CR 1.10.5a)",
+  },
+  {
     path: "src/state/turnAndActions/break.ts",
     properties: ALL_BUT_LOCATION,
     why: "the break helper (area 11)",
@@ -284,6 +289,10 @@ describe("procedure write guard (CR audit Phase 2)", () => {
       const helpers = ALLOWLIST.filter((a) => allowed(a.path, w.property));
       expect(helpers.map((a) => a.path)).toEqual([
         "src/state/keywordsAndCredits/spendCredits.ts",
+        // Placing and refilling them is not paying (CR 1.10.5a).
+        ...(w.property === "recurringCredits"
+          ? ["src/state/keywordsAndCredits/recurringCredits.ts"]
+          : []),
       ]);
     }
     const pool = outside.filter((w) => w.property === "credits");

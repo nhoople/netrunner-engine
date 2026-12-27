@@ -30,6 +30,7 @@ import {
 } from "../../src/index.js";
 import type { Action, GameState } from "../../src/index.js";
 import {
+  actFromCards,
   act,
   corpInstall,
   endTurn,
@@ -1270,7 +1271,7 @@ describe("Masterwork (v37)", () => {
 // ---------------------------------------------------------------------------
 
 describe("Māui", () => {
-  it.skip("Māui: installed with ice protecting HQ, it receives X credits at once (ruling 1; filed, area 15, CR 1.2.1: Maui does not gain credits for ice protecting HQ)", () => {
+  it("Māui: installed with ice protecting HQ, it receives X credits at once (ruling 1; CR 1.2.1)", () => {
     let s = newGame({ hq: ["ice-wall", "enigma"], grip: ["maui"] });
     // Credits for the installs; how they got there is not the point.
     s.corp.credits = 20;
@@ -1282,7 +1283,7 @@ describe("Māui", () => {
     expect(s.cards["maui-1"]!.recurringCredits ?? 0).toBe(2);
   });
 
-  it.skip("Māui: ice the Corp installs protecting HQ during a run on HQ adds no credit until the Runner's next turn begins (ruling 1; follow-up; filed, area 15, CR 1.2.1: Maui counts ice installed during a run immediately)", () => {
+  it("Māui: ice the Corp installs protecting HQ during a run on HQ adds no credit until the Runner's next turn begins (ruling 1; follow-up; CR 1.2.1)", () => {
     let s = newGame({ hq: ["howler", "ansel-1-0"], grip: ["maui"] });
     // Credits for the installs and rez; how they got there is not the point.
     s.corp.credits = 20;
@@ -2247,12 +2248,12 @@ function mirrorRdRun(s: GameState, cardId: string, purge: boolean): GameState {
  * holds 2 credits with 2 virus counters; a successful run on HQ makes it 3,
  * and 1 of its credits pays to trash Melange Mining Corp. (trash cost 1),
  * leaving 1 credit on Pheromones and 3 virus counters. The Runner at their
- * next action.
+ * next action. `alsoInGrip` is dealt to the grip as well.
  */
-function pheromonesSpent(): GameState {
+function pheromonesSpent(...alsoInGrip: string[]): GameState {
   let s = newGame({
     hq: ["cyberdex-virus-suite", "melange-mining-corp"],
-    grip: ["mirror", "pheromones"],
+    grip: ["mirror", "pheromones", ...alsoInGrip],
   });
   s = corpInstall(s, "cyberdex-virus-suite-1", "new");
   s = rez(s, "cyberdex-virus-suite-1");
@@ -2288,8 +2289,7 @@ function pheromonesSpent(): GameState {
 }
 
 describe("Mirror", () => {
-  // Filed under area 15: Mirror refills past the current X (CR 1.10.5d).
-  it.skip("Mirror: after Cyberdex Virus Suite purges Pheromones during the R&D run, Pheromones already holds at least X credits, so Mirror puts no credit on it (ruling 2; filed, area 15, CR 1.10.5d: Mirror replaces a credit when the card already holds X or more)", () => {
+  it("Mirror: after Cyberdex Virus Suite purges Pheromones during the R&D run, Pheromones already holds at least X credits, so Mirror puts no credit on it (ruling 2; CR 1.10.5d)", () => {
     let s = pheromonesSpent();
     s = mirrorRdRun(s, "pheromones-1", true);
     // X is now 0 and Pheromones still holds 1 credit: no more than X can
@@ -2306,11 +2306,46 @@ describe("Mirror", () => {
     expect(s.cards["pheromones-1"]!.recurringCredits ?? 0).toBe(2);
   });
 
-  // Blocked: the engine never places or refills recurring credits on the
-  // Runner's identity (CR 1.10.5b, 1.10.5c; the refill reads only installed
-  // cards), so Whizzard holds none to spend or replace. The same root as the
-  // Ele "Smoke" Scovak row in area 15.
-  it.skip("Mirror: it targets no card, so a successful R&D run can put 1 spent recurring credit back on the identity Whizzard: Master Gamer (ruling 3; filed, area 15, CR 1.10.5b: blocked, the identity's recurring credits are never placed or refilled)", () => {
+  it("Mirror: a turn's beginning that places no credit on Pheromones leaves the credit spent before it spent, and Mirror can replace it once there is room (CR 1.10.5a, 1.10.5d)", () => {
+    let s = pheromonesSpent();
+    // As a purge leaves it while Progenitor hosts it: X is 1, and it already
+    // holds 1 credit, so the Runner's turn begins with no refill.
+    s.cards["pheromones-1"]!.virusCounters = 1;
+    s = endTurn(endTurn(s));
+    expect(s.cards["pheromones-1"]!.recurringCredits ?? 0).toBe(1);
+    // A successful run on HQ makes X 2: room for 1 credit.
+    s = act(s, { type: "basic_run", serverId: "hq" });
+    s = drive(s, (x) => !x.run);
+    expect(s.cards["pheromones-1"]!.virusCounters ?? 0).toBe(2);
+    s = mirrorRdRun(s, "pheromones-1", false);
+    expect(s.cards["pheromones-1"]!.recurringCredits ?? 0).toBe(2);
+  });
+
+  it("Mirror: Pheromones trashed with no counters on it and installed again from the heap is a new object, so credits spent before are not its own and Mirror puts none on it (CR 1.12.1, 1.10.5a)", () => {
+    let s = pheromonesSpent("clone-chip", "corroder");
+    s = runnerInstall(s, "clone-chip-1");
+    // As its last credit spent and a purge would leave it.
+    s.cards["pheromones-1"]!.virusCounters = 0;
+    s.cards["pheromones-1"]!.recurringCredits = 0;
+    // Trashed as Corroder is installed, then installed with Clone Chip.
+    s = act(s, {
+      type: "basic_install",
+      cardId: "corroder-1",
+      destination: { kind: "installed" },
+      trashFirst: true,
+    });
+    s = choose(s, "cost-card:pheromones-1");
+    expect(s.runner.discardPile).toContain("pheromones-1");
+    s = act(s, use("clone-chip-1", "clone-chip-install"));
+    s = choose(s, "choose-cards-done");
+    expect(s.runner.installed).toContain("pheromones-1");
+    // Room for 1 credit, as a run on HQ would leave it.
+    s.cards["pheromones-1"]!.virusCounters = 1;
+    s = mirrorRdRun(toRunnerAction(s), "pheromones-1", false);
+    expect(s.cards["pheromones-1"]!.recurringCredits ?? 0).toBe(0);
+  });
+
+  it("Mirror: it targets no card, so a successful R&D run can put 1 spent recurring credit back on the identity Whizzard: Master Gamer (ruling 3; CR 1.10.5b)", () => {
     let s = newGame({
       hq: ["melange-mining-corp"],
       grip: ["mirror"],
@@ -2336,7 +2371,10 @@ describe("Mirror", () => {
       (x) => !x.run || legalActions(x).some((a) => a.type === "trash_accessed"),
     );
     // Whizzard's credits pay to trash Melange Mining Corp. (trash cost 1).
-    s = act(s, { type: "trash_accessed", cardId: "melange-mining-corp-1" });
+    s = actFromCards(s, {
+      type: "trash_accessed",
+      cardId: "melange-mining-corp-1",
+    });
     s = drive(s, (x) => !x.run);
     expect(s.corp.discardPile).toContain("melange-mining-corp-1");
     expect(s.cards[whizzard]!.recurringCredits ?? 0).toBe(2);

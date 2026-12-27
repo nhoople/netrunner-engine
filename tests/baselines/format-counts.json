@@ -451,6 +451,17 @@
         "cardDefFlags": 602
       },
       "reason": "15b: give_bad_publicity_unless_corp_pays is gone; no card or engine path built it"
+    },
+    {
+      "date": "2026-12-27",
+      "engine": "v1.148.64",
+      "cards": "v1.148.10",
+      "counts": {
+        "knownPrimitiveKinds": 1416,
+        "oneCardKinds": 729,
+        "cardDefFlags": 602
+      },
+      "reason": "15b: refresh_khondi_plaza_recurring is gone; the one refill step covers it"
     }
   ]
 }

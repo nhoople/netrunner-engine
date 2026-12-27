@@ -447,8 +447,8 @@ export {
   traceSucceeds,
   runnerTraceLink,
 } from "./state/turnAndActions/trace.js";
+export { refillRecurringCredits } from "./state/keywordsAndCredits/recurringCredits.js";
 export {
-  refillRecurringCredits,
   isAttackingCentral,
   isAttackingHq,
 } from "./state/keywordsAndCredits/runnerCredits.js";

@@ -443,6 +443,7 @@ export interface CardInstance
   /** Blood and Water (baw) */
   trashSelfWhenNoPowerCounters?: boolean;
   corpCannotTrashWhileOtherResourceInstalled?: boolean;
+  /** Maui: the number is how much ice protects HQ. */
   recurringCreditsMaxEqualsIceProtectingHq?: boolean;
   powerCountersOnInstallEqualPaidX?: boolean;
   gainCreditsOnFirstDerezIceEachTurn?: number;
@@ -629,24 +630,20 @@ export interface CardInstance
    */
   scoreBeginAdvancementCounters?: number;
   scoreBeginAdvancementRequirement?: number;
-  /** Max recurring credits on this card. */
+  /** The N of this card's "N{recurring}" (CR 1.10.5a). */
   recurringCreditsMax?: number;
-  /**
-   * Net Police: when refilled/rezzed, set recurringCreditsMax to the Runner's
-   * current link.
-   */
+  /** Net Police: the number is the Runner's link. */
   recurringCreditsMaxEqualsRunnerLink?: boolean;
-  /**
-   * Pheromones: when refilled / virus changes, set recurringCreditsMax to
-   * virus counters on this card.
-   */
+  /** Pheromones: the number is the virus counters on this card. */
   recurringCreditsMaxEqualsVirusCounters?: boolean;
-  /** Khondi Plaza: recurring max equals number of remote servers. */
+  /** Khondi Plaza: the number is how many remote servers there are. */
   recurringCreditsMaxEqualsRemoteServers?: boolean;
   /** Andromeda: starting hand size (default 5 when unset). */
   startingHandSize?: number;
-  /** Current recurring credit pool. */
+  /** Recurring credits left on this card (`recurringCredits.ts`). */
   recurringCredits?: number;
+  /** How many were spent since the last refill and not replaced since (Mirror). */
+  recurringCreditsSpent?: number;
   /** Hosted credit pool (e.g. Armitage). Not refilled. */
   hostedCredits?: number;
   /** Credits placed on this card when installed. */
