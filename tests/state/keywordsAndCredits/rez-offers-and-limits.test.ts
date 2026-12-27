@@ -166,6 +166,25 @@ describe("rezzing the ice that protects the attacked server, ignoring all costs"
   });
 });
 
+describe("the ice protecting the attacked server, when that server is gone (CR 4.6.8e)", () => {
+  it("offers nothing", () => {
+    // The last card in the remote is trashed in a paid ability window, so the
+    // remote ceases to exist before the run against it ends.
+    const s = corpTurn(0);
+    s.activeSide = "runner";
+    s.timingKey = "runner.takeAction";
+    s.runner.clicks = 4;
+    card(s, "ice-wall", "source", "server:archives:ice", true);
+    card(s, "pad-campaign", "pad", "server:remote-1:root");
+    const run = startRunAt(s, "remote-1", "movement", null);
+    delete run.servers["remote-1"];
+    runKind(run, "source", "rez_up_to_ice_protecting_attacked_ignore_costs", {
+      maxIce: 2,
+    });
+    expect(run.pendingChoice ?? null).toBeNull();
+  });
+});
+
 describe("the question about an additional rez cost names the card that rezzes (CR 1.16.4b)", () => {
   function twoWays(): GameState {
     const s = corpTurn(10);
@@ -186,6 +205,21 @@ describe("the question about an additional rez cost names the card that rezzes (
     expect(asked.pendingChoice?.sourceId).toBe("fao");
     expect(
       ids(asked).filter((id) => id.startsWith("rez-additional:")),
+    ).toHaveLength(2);
+  });
+});
+
+describe("a card that would be exposed, rezzed first (CR 8.1.2b)", () => {
+  it("the question about which agenda to forfeit names the exposing card (CR 1.16.4b)", () => {
+    const s = corpTurn(10);
+    card(s, "archer", "archer", "server:hq:ice");
+    card(s, "hostile-takeover", "a1", "corp:score", true);
+    card(s, "hostile-takeover", "a2", "corp:score", true);
+    card(s, "gpi-net-tap", "tap", "runner:installed");
+    runKind(s, "tap", "rez_for_expose_interrupt", { cardId: "archer" });
+    expect(s.pendingChoice?.sourceId).toBe("tap");
+    expect(
+      ids(s).filter((id) => id.startsWith("rez-additional:")),
     ).toHaveLength(2);
   });
 });

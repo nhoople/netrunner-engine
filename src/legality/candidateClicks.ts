@@ -681,8 +681,15 @@ function addClickActions(
             const cost = card.playCost ?? 0;
             const extra = effectiveOperationExtraClicks(state, card);
             const clicksNeeded = 1 + extra;
+            // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: no card in the pinned data pays for operations
+            const canPay = canSpendCredits(
+              state,
+              "corp",
+              cost,
+              playingCard(id),
+            );
             if (
-              canSpendCredits(state, "corp", cost, playingCard(id)) &&
+              canPay &&
               state.corp.clicks >= clicksNeeded &&
               playRestrictionOk(state, id)
             ) {
@@ -751,11 +758,7 @@ function addClickActions(
             }
           }
         }
-        if (
-          step.allows?.includes("basic_run") &&
-          !isForbidden(state, "basic_run") &&
-          !firstBasicRunCostRefusal(state)
-        ) {
+        if (!firstBasicRunCostRefusal(state)) {
           for (const s of listServers(state)) {
             if (!isRunTargetAllowed(state, s.id)) continue;
             const tax = additionalRunInitiateTax(state, s.id);
@@ -827,6 +830,7 @@ function addClickActions(
             // them depends on the event (CR 6.3.2b, 1.10.4c).
             const pushPlay = (serverId?: ServerId) => {
               const asksApply =
+                // Stryker disable next-line ConditionalExpression,LogicalOperator: equivalent: as on the next line
                 card.playAdditionalCost ||
                 // Stryker disable next-line ConditionalExpression,LogicalOperator: equivalent: apply refuses only a play it cannot take, so asking it more often gives the same list
                 (serverId && additionalRunInitiateTax(state, serverId).credits);

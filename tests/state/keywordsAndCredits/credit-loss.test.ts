@@ -8,13 +8,15 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
+  applyAction,
   assertCardsPinnedTag,
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
   legalActions,
 } from "../../../src/index.js";
-import type { GameState } from "../../../src/index.js";
+import type { Action, GameState } from "../../../src/index.js";
+import { loseCredits } from "../../../src/state/keywordsAndCredits/spendCredits.js";
 import {
   act,
   corpInstall,
@@ -196,11 +198,48 @@ describe("Spark Agency: the first advertisement rezzed each turn makes the Runne
     expect(left(payWith(s, 1))).toEqual([3, 8]);
   });
 
+  it("the Corp never loses Stimhack's credits, which are the Runner's (CR 1.10.3b)", () => {
+    const s = spark("stimhack");
+    s.corp.credits = 1;
+    loseCredits(s, "corp", 2);
+    expect([s.corp.credits, s.run!.eventCredits]).toEqual([0, 9]);
+  });
+
   it("while Aircheck is active the Runner loses none (Aircheck's text, CR 1.2.1)", () => {
     let s = spark("aircheck");
     s.runner.credits = 3;
     s = rezPad(s, 1);
     expect([s.runner.credits, s.run!.eventCredits]).toEqual([3, 4]);
+  });
+
+  it("while Aircheck is active the Corp still loses its credits", () => {
+    const s = spark("aircheck");
+    s.corp.credits = 3;
+    loseCredits(s, "corp", 2);
+    expect(s.corp.credits).toBe(1);
+  });
+});
+
+describe("GameNET: a Corp card that makes the Runner lose credits during a run (CR 9.3.7c)", () => {
+  /** A run on HQ against GameNET; a card there makes the Runner lose 1. */
+  function lost(causedBy: string): number {
+    let s = toRunnerAction(
+      newGame({ corpIdentity: "gamenet-where-dreams-are-real" }),
+    );
+    putRezzed(s, "pad-campaign", newRemote(s));
+    putCard(s, "corroder", "runner:installed");
+    s = act(s, { type: "basic_run", serverId: "hq" });
+    const before = s.corp.credits;
+    loseCredits(s, "runner", 1, causedBy);
+    return s.corp.credits - before;
+  }
+
+  it("gains the Corp 1", () => {
+    expect(lost("pad-campaign-1")).toBe(1);
+  });
+
+  it("nothing when a Runner card caused the loss", () => {
+    expect(lost("corroder-1")).toBe(0);
   });
 });
 
@@ -210,21 +249,46 @@ describe("Heinlein Grid: a click lost or spent during a run on its server costs 
     gridOn: "hq" | "rd",
     change: (s: GameState) => void = () => {},
   ): GameState {
-    let s = newGame({ hq: ["markus-1-0"] });
-    s = toRunnerAction(endTurn(corpInstall(s, "markus-1-0-1", { ice: "hq" })));
+    return breakWithClicks("markus-1-0", 1, gridOn, change, {
+      type: "break_bioroid_subroutine",
+      subIndex: 0,
+    });
+  }
+
+  function breakWithClicks(
+    ice: string,
+    clicksLost: number,
+    gridOn: "hq" | "rd",
+    change: (s: GameState) => void,
+    breaking: Action,
+  ): GameState {
+    let s = newGame({ hq: [ice] });
+    s = toRunnerAction(endTurn(corpInstall(s, `${ice}-1`, { ice: "hq" })));
     putRezzed(s, "heinlein-grid", gridOn);
     s.corp.credits = 10;
     change(s);
-    s = startRun(s, "hq", "encounter_ice", 0, { rez: ["markus-1-0-1"] });
+    s = startRun(s, "hq", "encounter_ice", 0, { rez: [`${ice}-1`] });
     s.runner.credits = 7;
     const clicks = s.runner.clicks;
-    s = act(s, { type: "break_bioroid_subroutine", subIndex: 0 });
-    expect(s.runner.clicks).toBe(clicks - 1);
+    // Applied directly: the engine takes the one-step form without listing it.
+    const broken = applyAction(s, breaking);
+    if (!broken.ok) throw new Error(broken.error);
+    s = broken.state;
+    expect(s.runner.clicks).toBe(clicks - clicksLost);
     return s;
   }
 
   it("breaking a bioroid's subroutine with a click", () => {
     expect(pools(breakMarkus("hq")).runner).toBe(0);
+  });
+
+  it("breaking its chosen subroutines in one step", () => {
+    // Eli 2.0: lose 2 clicks to break up to 2 subroutines.
+    const s = breakWithClicks("eli-2-0", 2, "hq", () => {}, {
+      type: "break_bioroid_subroutines",
+      subIndexes: [0, 1],
+    });
+    expect(pools(s).runner).toBe(0);
   });
 
   it("not when the grid is in another server", () => {

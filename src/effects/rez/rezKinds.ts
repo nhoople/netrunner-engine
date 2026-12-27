@@ -292,16 +292,8 @@ export function applyRezKinds(
               },
             }
           : {}),
-        ...(action.ifAble ? { ifAble: true } : {}),
         ...(action.effectCostPaid ? { effectCostPaid: true } : {}),
-        ...(action.quotedCost !== undefined
-          ? {
-              quoted: {
-                cost: action.quotedCost,
-                additionalCredits: action.quotedAdditionalCredits ?? 0,
-              },
-            }
-          : {}),
+        quoted: action.quoted,
       });
       // A card the Corp can no longer rez is not rezzed (CR 1.16.4b).
       if (!r.ok) log(state, `${r.error} It is not rezzed.`);
@@ -802,7 +794,9 @@ export function applyRezKinds(
       const maxIce = Math.max(0, action.maxIce);
       if (maxIce <= 0) return { ok: true };
       const server = state.servers[state.run.attackedServerId];
-      const unrezzed = (server?.ice ?? []).filter((id) =>
+      // A remote whose last card is trashed in a paid ability window is gone
+      // before its run ends (CR 4.6.8e).
+      const unrezzed = (server ? server.ice : []).filter((id) =>
         canRez(state, id, { costMode: "ignore_all" }),
       );
       if (unrezzed.length === 0) {

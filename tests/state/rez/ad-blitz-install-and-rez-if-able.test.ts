@@ -33,7 +33,7 @@ import {
   rez,
   serverOf,
 } from "../../helpers/game.js";
-import { setZone } from "../../helpers/setup.js";
+import { putCard, setZone } from "../../helpers/setup.js";
 
 const BLITZ = "ad-blitz-1";
 const MARILYN = "marilyn-campaign-1";
@@ -108,5 +108,22 @@ describe("Ad Blitz installs only advertisements it can rez, at the rez cost wher
     expect(s.cards[ADONIS]?.rezzed).toBe(true);
     expect(s.cards[ADONIS]?.hostedCredits).toBe(12);
     expect(s.corp.credits).toBe(0);
+  });
+
+  it("Special Offer (rez cost 1) may go behind other ice only with a credit for the install and one for the rez (CR 1.16.4b, 8.5.13d)", () => {
+    const places = (credits: number): string[] => {
+      let s = newGame({ hq: ["ad-blitz", "special-offer"] });
+      setZone(s, "corp:hq", [BLITZ, "special-offer-1"]);
+      putCard(s, "ice-wall", "server:hq:ice", { id: "wall" });
+      // The Corp's pool: 1 of it pays X = 1.
+      s.corp.credits = credits;
+      s = play(s, BLITZ);
+      s = choose(s, "play-cost-x:1");
+      s = choose(s, "choose-card:special-offer-1");
+      return s.pendingChoice!.options.map((o) => o.id);
+    };
+    expect(places(3)).toContain("install-dest:hq");
+    expect(places(2)).toContain("install-dest:rd");
+    expect(places(2)).not.toContain("install-dest:hq");
   });
 });

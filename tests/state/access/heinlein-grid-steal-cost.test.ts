@@ -101,3 +101,19 @@ describe("Stealing Ikawah Project during a run on Heinlein Grid's server (CR 1.1
     expect(after.runner.scoreArea).toEqual([]);
   });
 });
+
+describe("Stealing for credits alone during a run on Heinlein Grid's server", () => {
+  it("NAPD Contract's 4 credits are all the Runner pays: no click was spent, so none of the rest is lost (CR 1.11.3b)", () => {
+    const agenda = "napd-contract-1";
+    let s = newGame({ hq: ["napd-contract", "heinlein-grid"] });
+    s = corpInstall(s, agenda, "new");
+    const server = serverOf(s, agenda);
+    s = corpInstall(s, GRID, { root: server });
+    s = toRunnerAction(rez(s, GRID));
+    s.runner.credits = 7;
+    s = runToAccess(s, server, agenda);
+    const after = act(s, { type: "steal_agenda", cardId: agenda });
+    expect(after.runner.scoreArea).toEqual([agenda]);
+    expect(after.runner.credits).toBe(3);
+  });
+});

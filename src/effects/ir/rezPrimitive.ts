@@ -87,26 +87,24 @@ export type RezPrimitive =
    * (CR 1.16.2e); left out, the Corp is asked when it has a choice.
    * `additionalPaid` with `additionalForfeitId` / `additionalDerezId`: the
    * Corp agreed to pay the additional costs with these picks
-   * (CR 1.16.4c). `effectCostPaid` with `quotedCost` /
-   * `quotedAdditionalCredits`: the card's own additional cost is paid, and
-   * the rest is paid at the price quoted before it (CR 1.16.10b). A card
+   * (CR 1.16.4c). `effectCostPaid` with `quoted`: the
+   * card's own additional cost is paid, and the rest is paid at the price
+   * quoted before it (CR 1.16.10b). A card
    * the Corp can no longer rez is not rezzed.
    */
   | {
       kind: "rez_card_resolve";
       cardId: string;
       less: number;
-      costMode?: "ignore" | "ignore_credits" | "ignore_all";
+      costMode?: "pay" | "ignore" | "ignore_credits" | "ignore_all";
       byAction?: boolean;
       credits?: boolean;
       forfeitId?: string;
       additionalPaid?: boolean;
       additionalForfeitId?: string;
       additionalDerezId?: string;
-      ifAble?: boolean;
       effectCostPaid?: boolean;
-      quotedCost?: number;
-      quotedAdditionalCredits?: number;
+      quoted?: { cost: number; additionalCredits: number };
     }
   /**
    * The rez procedure's follow-up: the steps of a rez after a choice one of

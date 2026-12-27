@@ -114,6 +114,12 @@ describe("Heinlein Grid: every way a click goes during a run on its server (CR 1
     expect(pools(s)).toEqual([0, 6]);
   });
 
+  it("a click and 3 credits in one cost: both are paid, then the rest is lost (CR 1.16.1, 1.16.3)", () => {
+    const s = onGrid();
+    payCost(s, "runner", { clicks: 1, credits: 3 }, "test");
+    expect(pools(s)).toEqual([0, 6]);
+  });
+
   it("not a cost with no click in it", () => {
     const s = onGrid();
     payCost(s, "runner", { clicks: 0, loseClicks: 0 }, "test");
@@ -214,6 +220,17 @@ describe("Donut Taganes raises the play cost of an operation with X (CR 1.16.2a)
     expect(choose(psychographics(false), "play-cost-x:2").corp.credits).toBe(1);
     expect(choose(psychographics(true), "play-cost-x:2").corp.credits).toBe(0);
   });
+
+  it("nor may an operation whose X the Runner's tags do not limit (Ad Blitz)", () => {
+    const offered = (donut: boolean) => {
+      const s = turnOf("corp", 3);
+      if (donut) active(s, "donut-taganes", "donut", "runner:installed");
+      putCard(s, "ad-blitz", "corp:hq", { id: "blitz" });
+      return ids(step(s, { type: "play_operation", cardId: "blitz" })).length;
+    };
+    expect(offered(false)).toBe(4);
+    expect(offered(true)).toBe(3);
+  });
 });
 
 describe("what a new run starts with (CR 6.9.1)", () => {
@@ -272,21 +289,29 @@ describe("Hired Help: a run on its server is offered only with an agenda to tras
 });
 
 describe("Patchwork's 2 credits off and a run's additional cost are counted together (CR 1.16.10b)", () => {
-  /** Dirty Laundry (play cost 2) on HQ against Earth Station's 1 credit, with Patchwork. */
-  function dirtyLaundry(pool: number, spare: boolean): GameState {
+  /** `event` in the grip against Earth Station's 1 credit to run HQ, with `helper` installed. */
+  function eventOnHq(
+    event: string,
+    helper: string,
+    pool: number,
+    spare: boolean,
+  ): GameState {
     let s = newGame({
       corpIdentity: "earth-station-sea-headquarters",
       hq: ["ice-wall"],
-      grip: ["dirty-laundry", "sure-gamble"],
+      grip: [event, "sure-gamble"],
     });
     s = toRunnerAction(endTurn(corpInstall(s, "ice-wall-1", { ice: "hq" })));
-    active(s, "patchwork", "patchwork", "runner:installed");
+    active(s, helper, helper, "runner:installed");
     if (!spare) {
-      setZone(s, "runner:grip", ["dirty-laundry-1"]);
+      setZone(s, "runner:grip", [`${event}-1`]);
     }
     s.runner.credits = pool;
     return s;
   }
+  /** Dirty Laundry (play cost 2) with Patchwork. */
+  const dirtyLaundry = (pool: number, spare: boolean) =>
+    eventOnHq("dirty-laundry", "patchwork", pool, spare);
   const play = {
     type: "play_event",
     cardId: "dirty-laundry-1",
@@ -301,6 +326,33 @@ describe("Patchwork's 2 credits off and a run's additional cost are counted toge
   it("with no other card to trash there is no discount", () => {
     expect(lists(dirtyLaundry(2, false), play)).toBe(false);
     expect(lists(dirtyLaundry(3, false), play)).toBe(true);
+  });
+
+  it("the same for Beta Build (play cost 3), which asks something before its run", () => {
+    const betaBuild = { ...play, cardId: "beta-build-1" } as const;
+    const on = (pool: number) =>
+      eventOnHq("beta-build", "patchwork", pool, true);
+    expect(lists(on(2), betaBuild)).toBe(true);
+    expect(lists(on(1), betaBuild)).toBe(false);
+  });
+
+  it("Prepaid VoicePAD's credit pays Window of Opportunity's play cost and not the cost to run (CR 1.10.4b)", () => {
+    const opportunity = {
+      ...play,
+      cardId: "window-of-opportunity-1",
+    } as const;
+    const on = (pool: number) => {
+      const s = eventOnHq(
+        "window-of-opportunity",
+        "prepaid-voicepad",
+        pool,
+        true,
+      );
+      s.cards["prepaid-voicepad"]!.recurringCredits = 1;
+      return s;
+    };
+    expect(lists(on(1), opportunity)).toBe(true);
+    expect(lists(on(0), opportunity)).toBe(false);
   });
 });
 

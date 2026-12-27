@@ -115,7 +115,7 @@ function rezOptions(
     };
   }
   if (action.ignoreCreditCosts) return { rezAfter: "ignore_credits" };
-  return { rezAfter: action.rezIgnoringAllCosts ? "ignore_all" : true };
+  return { rezAfter: action.rezIgnoringAllCosts ? "ignore_all" : "ignore" };
 }
 
 /**

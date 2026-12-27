@@ -21,9 +21,24 @@ import {
   creditUseOf,
   type CreditUse,
 } from "../../../src/state/keywordsAndCredits/creditSources.js";
-import { creditsAvailable } from "../../../src/state/keywordsAndCredits/spendCredits.js";
-import { newGame, play, startRun, toRunnerAction } from "../../helpers/game.js";
+import { placeMark } from "../../../src/state/keywordsAndCredits/keywords.js";
+import {
+  canSpendAfter,
+  creditsAvailable,
+  spendCredits,
+} from "../../../src/state/keywordsAndCredits/spendCredits.js";
+import {
+  act,
+  newGame,
+  optionFor,
+  play,
+  startRun,
+  toRunnerAction,
+} from "../../helpers/game.js";
+import { activeRunEvent } from "../../../src/state/keywordsAndCredits/runnerCredits.js";
+import { moveCard } from "../../../src/state/zones.js";
 import { hostCard, newRemote, putCard } from "../../helpers/setup.js";
+import { walk } from "../../helpers/walk.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -32,17 +47,18 @@ beforeAll(() => {
   assertCardsPinnedTag("v1.148.10");
 });
 
-/** The payments in `uses` that the credits outside the pool count for. */
+/** The payments in `uses` that the `credits` outside the pool count for. */
 function covered(
   s: GameState,
   side: Side,
   uses: Record<string, CreditUse>,
+  credits = 2,
 ): string[] {
   return Object.entries(uses)
     .filter(([, use]) => {
       const extra = creditsAvailable(s, side, use) - s[side].credits;
-      expect([0, 2]).toContain(extra);
-      return extra === 2;
+      expect([0, credits]).toContain(extra);
+      return extra === credits;
     })
     .map(([name]) => name);
 }
@@ -198,6 +214,64 @@ describe("What a Runner card's credits pay for", () => {
     expect(during("ghost-runner")).toEqual(EVERY_RUNNER_USE);
   });
 
+  /** Bahia Bands played on `server`, its 4 credits placed, `defId` installed. */
+  function bahiaBands(defId: string, server: "hq" | "rd"): GameState {
+    let s = runnerBoard(defId, "recurring");
+    s.cards["paying"]!.recurringCredits = 0;
+    putCard(s, "bahia-bands", "runner:grip", { id: "bahia" });
+    placeMark(s, "rd", s.runner.identityId);
+    s = act(s, { type: "play_event", cardId: "bahia", serverId: server });
+    s = walk(s, (now) => now.pendingChoice !== null);
+    s = act(s, optionFor(s, "Bahia Bands"));
+    s = act(s, { type: "choose_option", optionId: "bank-trash-credits" });
+    return act(s, { type: "choose_option", optionId: "draw2" });
+  }
+
+  it("the 4 credits Bahia Bands places on itself pay any trash cost, a card in HQ included (CR 1.10.4b)", () => {
+    const s = bahiaBands("corroder", "hq");
+    expect(covered(s, "runner", RUNNER_USES, 4)).toEqual([
+      "trash an installed asset",
+      "trash an installed upgrade",
+      "trash an asset in HQ",
+    ]);
+  });
+
+  it("Bahia Bands' credits pay nothing in the breach of HQ that Virtuoso adds when the run ends (CR 9.10.1)", () => {
+    const s = walk(
+      bahiaBands("virtuoso", "rd"),
+      (now) => now.run?.isPostRunBreach === true,
+    );
+    expect(s.cards["bahia"]!.hostedCredits).toBe(4);
+    expect(covered(s, "runner", RUNNER_USES, 4)).toEqual([]);
+  });
+
+  it("Bahia Bands' credits pay nothing in the run Doppelgänger gives when the run ends (CR 9.10.1)", () => {
+    const s = act(
+      walk(
+        bahiaBands("doppelganger", "hq"),
+        (now) => now.pendingChoice !== null,
+      ),
+      { type: "choose_option", optionId: "run:hq" },
+    );
+    expect(s.run?.runSourceId).toBe("paying");
+    expect(s.cards["bahia"]!.hostedCredits).toBe(4);
+    expect(covered(s, "runner", RUNNER_USES, 4)).toEqual([]);
+  });
+
+  it("The Twinning gets no counter for credits spent from Bahia Bands, which is not installed (The Twinning ruling; CR 3.7.1)", () => {
+    const s = bahiaBands("the-twinning", "hq");
+    s.runner.credits = 0;
+    const paid = spendCredits(
+      s,
+      "runner",
+      2,
+      RUNNER_USES["trash an asset in HQ"]!,
+    );
+    expect(paid).toBe(true);
+    expect(s.cards["bahia"]!.hostedCredits).toBe(2);
+    expect(s.cards["paying"]!.powerCounters ?? 0).toBe(0);
+  });
+
   it("Omni-drive's and Flame-out's credits pay for using the program they host only", () => {
     for (const [defId, field] of [
       ["omni-drive", "recurring"],
@@ -342,5 +416,74 @@ describe("A cost paid by the player whose card it is not (CR 1.10.4b)", () => {
     expect(
       creditsAvailable(s, "runner", creditUseOf(s, "pad-campaign-1")),
     ).toBe(pool);
+  });
+});
+
+describe("Two payments, one after the other (CR 1.10.4b, 1.16.1)", () => {
+  const TRASH = { for: "trash", cardId: "heinlein-grid-1" } as const;
+  const OTHER = { for: "other" } as const;
+
+  it("credits only the first may use go to it, and the rest is left for the second", () => {
+    // Miss Bones' 2 credits trash installed cards; Net Mercur's 1 and the
+    // pool's 3 pay for anything: 6 in all, 4 of them for the second payment.
+    const s = runnerBoard("miss-bones", "hosted");
+    putCard(s, "net-mercur", "runner:installed").hostedCredits = 1;
+    s.runner.credits = 3;
+    const left = (first: number) =>
+      [0, 1, 2, 3, 4, 5].filter((second) =>
+        canSpendAfter(
+          s,
+          "runner",
+          { amount: first, use: TRASH },
+          second,
+          OTHER,
+        ),
+      ).length - 1;
+    expect([0, 2, 3, 6].map(left)).toEqual([4, 4, 3, 0]);
+    expect(
+      canSpendAfter(s, "runner", { amount: 7, use: TRASH }, 0, OTHER),
+    ).toBe(false);
+  });
+
+  it("the bad publicity fund and the pool are counted apart (CR 10.6.2)", () => {
+    const s = startRun(
+      runnerBoard("mantle", "recurring"),
+      "rd",
+      "movement",
+      null,
+    );
+    s.cards["paying"]!.recurringCredits = 0;
+    s.badPublicityFund = 1;
+    s.runner.credits = 3;
+    const first = { amount: 2, use: OTHER };
+    expect(canSpendAfter(s, "runner", first, 2, OTHER)).toBe(true);
+    expect(canSpendAfter(s, "runner", first, 3, OTHER)).toBe(false);
+  });
+});
+
+describe("Miss Bones: when it is empty, trash it", () => {
+  it("is trashed once its last credit is spent, and not before", () => {
+    const s = runnerBoard("miss-bones", "hosted");
+    s.runner.credits = 0;
+    const use = { for: "trash", cardId: "heinlein-grid-1" } as const;
+    expect(spendCredits(s, "runner", 1, use)).toBe(true);
+    expect(s.cards["paying"]!.zone).toBe("runner:installed");
+    expect(spendCredits(s, "runner", 1, use)).toBe(true);
+    expect(s.cards["paying"]!.zone).toBe("runner:heap");
+  });
+});
+
+describe("The run event in the play area (CR 1.8.3a, 8.6.5)", () => {
+  it("is the active one until it leaves", () => {
+    const run = toRunnerAction(newGame({ grip: ["overclock"] }));
+    const s = act(run, {
+      type: "play_event",
+      cardId: "overclock-1",
+      serverId: "hq",
+    });
+    const id = s.playedRunEventId!;
+    expect(activeRunEvent(s)?.id).toBe(id);
+    moveCard(s, id, "runner:heap");
+    expect(activeRunEvent(s)).toBeNull();
   });
 });

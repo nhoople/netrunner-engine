@@ -279,9 +279,6 @@
     "src/state/cardFlags/cardDeclarations.ts#onTagsRemoved": [
       "netAnalyticsMayDrawWhenRunnerAvoidsOrRemovesTags"
     ],
-    "src/state/cardFlags/cardDeclarations.ts#resolveDeclaration": [
-      "recurringCreditsMax"
-    ],
     "src/state/cardFlags/cardDeclarations.ts#runnerCannotTrashWhileRezzed": [
       "cannotBeTrashedByRunnerWhileRezzed"
     ],
@@ -716,6 +713,9 @@
     ],
     "src/state/cardFlags/cardDeclarations.ts#paidAbilitiesIncludingHosted": [
       "paidAbilities"
+    ],
+    "src/state/cardFlags/cardDeclarations.ts#resolveDeclaration": [
+      "recurringCreditsMax"
     ],
     "src/state/cardFlags/staticFlags.ts#installBlockReason": [
       "hqOrRdRootOnly"

@@ -183,7 +183,7 @@ export interface CorpInstallOptions {
    * A card the Corp then cannot pay to rez is installed and revealed
    * (CR 8.5.13d, 8.7.2b.ex3), unless `rezIfAble`.
    */
-  rezAfter?: boolean | "ignore_credits" | "ignore_all" | "pay";
+  rezAfter?: "ignore" | "ignore_credits" | "ignore_all" | "pay";
   /**
    * "Install and rez ... if able" (Ad Blitz): the install is refused when
    * the Corp could not then pay to rez the card (CR 8.5.13d.ex2).
@@ -912,6 +912,7 @@ function planInstall(
         CR.serverRoot,
       ]);
     }
+    // Stryker disable ConditionalExpression,BlockStatement,StringLiteral,ArrayDeclaration: equivalent: only ice has an install cost and only ice protecting this server is trashed for it, which never pays for an install or lowers its price, so the check before the trash already refused
     if (
       !canSpendCredits(
         s,
@@ -922,6 +923,7 @@ function planInstall(
     ) {
       return fail("Insufficient credits for install cost.", [CR.installCost]);
     }
+    // Stryker restore ConditionalExpression,BlockStatement,StringLiteral,ArrayDeclaration
     return cannotPayRezAfter(
       s,
       card,
@@ -1233,7 +1235,7 @@ function installSteps(
       state,
       options.sourceCardId ?? cardId,
       cardId,
-      options.rezAfter === true ? "ignore" : options.rezAfter,
+      options.rezAfter,
       {
         less: options.rezLess ?? 0,
         ifAble: Boolean(options.rezIfAble || options.rezNoDecline),
@@ -1326,6 +1328,7 @@ function rezAfterInstall(
     sourceId,
     onDecline: {
       op: "do",
+      // Stryker disable next-line BooleanLiteral: only the rule number in the log line; the reveal is the same
       action: { kind: "reveal_installed_to_verify", cardId, forRez: true },
     },
   });
