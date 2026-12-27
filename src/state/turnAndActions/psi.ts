@@ -123,6 +123,15 @@ function resolvePsi(state: GameState): void {
     psi.corpGuess === "parity"
       ? psi.runnerBid % 2 === psi.corpBid
       : psi.runnerBid === psi.corpBid;
+  // Both bids are open to every seat from here on (CR 10.14.4, 10.2.3a).
+  state.turn.revealedBids = {
+    runner: psi.runnerBid,
+    corp:
+      psi.corpGuess === "parity"
+        ? (["even", "odd"] as const)[psi.corpBid]!
+        : psi.corpBid,
+    corpGuessed: Boolean(psi.corpGuess),
+  };
   // Each player pays once both bids are revealed, choosing among their
   // sources with the other bid known (CR 10.14.4c).
   const guess =
@@ -137,7 +146,6 @@ function resolvePsi(state: GameState): void {
     what: `the psi game (Runner bid ${psi.runnerBid}, ${corp})`,
   };
   spendCredits(state, "runner", psi.runnerBid, ANY_OTHER_USE, terms);
-  state.turn.lastRevealedRunnerSecretSpend = psi.runnerBid;
   if (!psi.corpGuess)
     spendCredits(state, "corp", psi.corpBid, ANY_OTHER_USE, terms);
   log(

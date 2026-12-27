@@ -690,6 +690,10 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
     },
     setAside: setAsideViews(state, hidden),
     badPublicityFund: state.badPublicityFund ?? 0,
+    // A copy: the view may not share the state's own object.
+    revealedBids: state.turn.revealedBids
+      ? { ...state.turn.revealedBids }
+      : null,
     servers: Object.values(state.servers).map((server) => ({
       id: server.id,
       kind: server.kind,

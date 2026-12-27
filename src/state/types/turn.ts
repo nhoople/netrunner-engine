@@ -1,5 +1,6 @@
 /** The turn: its phases, and the per-turn flags abilities read (`TurnBookkeeping`). */
 
+import type { RevealedBids } from "./publicView.js";
 import type { Effect } from "../../effects/ir/effect.js";
 import type { InstallDestination } from "./actions.js";
 import type { StoredConditionalEffectKey } from "./pendingAbilities.js";
@@ -34,8 +35,8 @@ export interface TurnBookkeeping {
   };
   /** Hyoubu Research Facility used its first-reveal gain this turn. */
   hyoubuSecretSpendGainUsedThisTurn: boolean;
-  /** Runner's revealed secret spend from the most recent psi resolution. */
-  lastRevealedRunnerSecretSpend?: number;
+  /** What the most recent psi game this turn revealed (CR 10.14.4). */
+  revealedBids?: RevealedBids;
   /** Khan: first pass ice each turn already used. */
   /**
    * Khan: first ice passed this turn met since previous checkpoint; marked

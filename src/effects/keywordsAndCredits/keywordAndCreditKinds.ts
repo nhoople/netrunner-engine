@@ -1192,7 +1192,7 @@ export function applyKeywordAndCreditKinds(
       return { ok: true };
     }
     case "gain_credits_twice_secret_spend": {
-      const spent = state.turn.lastRevealedRunnerSecretSpend ?? 0;
+      const spent = state.turn.revealedBids?.runner ?? 0;
       state.runner.credits += 2 * spent;
       log(state, `Push Your Luck — Corp guessed wrong; gain ${2 * spent}¢.`);
       return { ok: true };
