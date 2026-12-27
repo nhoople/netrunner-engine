@@ -268,6 +268,7 @@
     "cyberfeeder#1": {"cr":"26.03","checked":"2026-12-23","verdict":"holds","rules":["9.1.6","1.10.4b"],"hash":"ef95d4603616"},
     "cybersand-harvester#1": {"cr":"26.03","checked":"2026-12-23","verdict":"holds","rules":["9.5.2f"],"hash":"11b34474ad9d"},
     "cybertrooper-talut#1": {"cr":"26.03","checked":"2026-12-23","verdict":"holds","rules":["9.6.5c","9.10.1"],"hash":"b9657ab41f2b"},
+    "dadiana-chacon#1": {"cr":"26.03","checked":"2026-12-26","verdict":"holds","rules":["9.6.7a","9.6.7b","9.2.8d"],"hash":"03454cca3fd1"},
     "dadiana-chacon#2": {"cr":"26.03","checked":"2026-12-23","verdict":"holds","rules":["8.6.7a","8.6.7b","10.3.4","9.6.7a","1.7.2b"],"hash":"5a3fc34fcf69"},
     "daeg-first-net-cat#1": {"cr":"26.03","checked":"2026-12-23","verdict":"holds","rules":["10.10.1"],"hash":"740a783a6527"},
     "daily-casts#1": {"cr":"26.03","checked":"2026-12-23","verdict":"holds","rules":["10.9.1"],"hash":"160135ed564a"},
