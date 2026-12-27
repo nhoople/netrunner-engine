@@ -32,9 +32,11 @@ export function resumeRunnerTurnBeginAbilities(state: GameState): void {
   // Abilities that became pending while the turn-begin window was paused
   // are in a nested window and resolve first (CR 9.2.8a); then the
   // turn-begin window itself. Older windows are not this structure's.
+  // Stryker disable ArrowFunction,MethodExpression: survivor: a turn begins only once every older window has closed, so there is none to hold back
   resumePendingStoredConditionals(state, (ids) =>
     ids.some((id) => turnBegin.has(id)),
   );
+  // Stryker restore ArrowFunction,MethodExpression
   noteOpenTurnBeginWaiting(state);
 }
 

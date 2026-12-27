@@ -6,6 +6,7 @@ import type { GameState } from "../types/game.js";
 import { CR } from "../../timing/labels.js";
 import { creditsInPool } from "./spendCredits.js";
 
+// Stryker disable next-line StringLiteral: equivalent: the key is only compared with itself
 const EMPTY_POOL_KEY = "empty_credit_pool";
 
 /**
