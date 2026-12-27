@@ -173,6 +173,7 @@ function sharedRefusal(
  * (CR 7.1.5), or null when they can, credits aside.
  */
 function basicTrashRefusal(state: GameState, cardId: string): Refusal | null {
+  // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: only the kinds that trash without the basic ability are told apart
   const shared = sharedRefusal(state, cardId, { kind: "basic" });
   if (shared) return shared;
   const card = state.cards[cardId]!;

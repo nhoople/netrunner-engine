@@ -55,7 +55,7 @@ export function chosenIceBypassOffered(
   const n = state.cards[iceId]?.subroutines?.length ?? 0;
   for (const rid of state.runner.installed) {
     if (abilitiesSuppressed(state, rid)) continue;
-    if (state.cards[rid]?.chosenIceId !== iceId) continue;
+    if (state.cards[rid]!.chosenIceId !== iceId) continue;
     if (canSpendCredits(state, "runner", n, creditUseOf(state, rid)))
       return true;
   }

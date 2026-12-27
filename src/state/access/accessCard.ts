@@ -77,7 +77,6 @@ import {
   ANY_OTHER_USE,
   creditUseOf,
 } from "../keywordsAndCredits/creditSources.js";
-import { effectResolutionBlocked } from "../../effects/continuation.js";
 import { accessedCardMoved } from "./movedDuringAccess.js";
 import { payDuringAccess, takePaidAccess } from "./paidAccess.js";
 import { accessHiddenFromASeat } from "../visibility/seatVisibility.js";
@@ -894,7 +893,6 @@ export function carryOutPaidAccess(state: GameState): ApplyResult {
   if (paid?.act === "host") {
     hostPaidFor(state, paid);
   }
-  if (effectResolutionBlocked(state) || state.done) return ok(state);
   return completeAccessAndContinue(state);
 }
 

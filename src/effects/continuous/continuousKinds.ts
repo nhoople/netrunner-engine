@@ -223,8 +223,8 @@ export function applyContinuousKinds(
     case "fortify_ice_spend_x_resolve": {
       const iceId = action.iceId;
       const x = action.amount;
-      const ice = state.cards[iceId];
-      if (!ice?.rezzed) return { ok: true };
+      const ice = state.cards[iceId]!;
+      if (!ice.rezzed) return { ok: true };
       payOffered(ctx, "corp", x);
       addIceStrengthBoostThisTurn(state, {
         createdBy: sourceId,

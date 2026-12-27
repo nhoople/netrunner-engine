@@ -187,6 +187,35 @@ describe("Charlatan's bypass is for the encounter after the approach it was paid
     expect(iceOf(events, "encounter_ice")).toEqual([]);
     expect(s.run?.bypassNextEncounterIceId).toBeUndefined();
   });
+
+  it("a Runner who cannot pay the ice's strength is not asked, and encounters it (CR 1.16.1)", () => {
+    const { s: start, remote } = remoteWithIce(["Ice Wall"], [], ["Charlatan"]);
+    const charlatan = card(start, "Charlatan").id;
+    const events: GameEvent[] = [];
+    const use = legalActions(start).find(
+      (a) => "cardId" in a && a.cardId === charlatan,
+    );
+    let s = step(start, use!, events);
+    s = playUntil(
+      s,
+      (x) => x.run?.phase !== undefined,
+      events,
+      (x) => x.pendingChoice?.options.find((o) => o.id.includes(remote))?.id,
+    );
+    s.runner.credits = 0;
+    const asked: string[] = [];
+    s = playUntil(
+      s,
+      (x) => x.run?.phase === "movement" || runOver(x),
+      events,
+      (x) => {
+        asked.push(...x.pendingChoice!.options.map((o) => o.id));
+        return x.pendingChoice!.options.find((o) => o.id.includes(remote))?.id;
+      },
+    );
+    expect(asked.filter((id) => id.startsWith("decl:charlatan"))).toEqual([]);
+    expect(iceOf(events, "encounter_ice")).toHaveLength(1);
+  });
 });
 
 describe("Direct Access shuffles itself into the stack from the play area (CR 8.6.5, 8.6.6a)", () => {

@@ -1163,7 +1163,7 @@ export function resolveDeclaration(
         state,
         "runner",
         cost,
-        creditUseOf(state, state.run?.runSourceId ?? ""),
+        creditUseOf(state, state.run.runSourceId!),
       )
     ) {
       // The encounter step bypasses this ice when the Runner encounters it
@@ -1300,6 +1300,7 @@ export function resolveDeclaration(
     return "ok";
   }
   if (optionId.startsWith("decl:overseer:")) {
+    // Stryker disable next-line MethodExpression,StringLiteral: equivalent: no Corp card holds credits for using a card
     const sourceId = optionId.slice("decl:overseer:".length);
     if (spendCredits(state, "corp", 1, creditUseOf(state, sourceId))) {
       state.runner.tags += 1;
