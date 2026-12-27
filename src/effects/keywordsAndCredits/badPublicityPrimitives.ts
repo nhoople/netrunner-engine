@@ -102,7 +102,12 @@ export function applyBadPublicityPrimitive(
     }
     case "give_bad_publicity": {
       state.turn.pendingBadPublicityTake = action.amount;
-      if (fireWouldTakeBadPublicity(state)) return { ok: true };
+      // A cost is taken with no trace from Broadcast Square. CR 1.16.1b does
+      // not say what happens to a cost that an interrupt only might prevent:
+      // this is the reading taken, not the rule's words.
+      if (!action.asCost && fireWouldTakeBadPublicity(state)) {
+        return { ok: true };
+      }
       state.corp.badPublicity = (state.corp.badPublicity ?? 0) + action.amount;
       log(
         state,

@@ -90,6 +90,8 @@ export function payForAbility(
 /**
  * `cost` with each loss of `payer`'s credits written as a payment, and its
  * damage marked as suffered for a cost, which cannot be prevented (CR 1.16.1a).
+ * Bad publicity is marked too, so that Broadcast Square does not meet it: a
+ * reading, as CR 1.16.1b leaves the case open.
  */
 export function costAsPayment(
   ctx: EffectCtx,
@@ -102,10 +104,24 @@ export function costAsPayment(
       effects: cost.effects.map((part) => costAsPayment(ctx, part, payer)),
     };
   }
-  // Stryker disable next-line ConditionalExpression: equivalent: no "unless" cost in the pinned card data is anything but plain instructions
+  // Valentão: "take 1 bad publicity or remove 1 tag".
+  if (cost.op === "choose") {
+    return {
+      ...cost,
+      options: cost.options.map((option) => ({
+        ...option,
+        effect: costAsPayment(ctx, option.effect, payer),
+      })),
+    };
+  }
+  // Stryker disable next-line ConditionalExpression: equivalent: no cost in the pinned card data is anything but instructions and a choice of them
   if (cost.op !== "do") return cost;
   const { action } = cost;
-  if (action.kind === "net_damage" || action.kind === "core_damage") {
+  if (
+    action.kind === "net_damage" ||
+    action.kind === "core_damage" ||
+    action.kind === "give_bad_publicity"
+  ) {
     return { ...cost, action: { ...action, asCost: true } };
   }
   const amount = creditsPaid(ctx, action, payer);

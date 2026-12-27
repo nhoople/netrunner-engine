@@ -218,7 +218,12 @@ export function applyDamageAndPreventionKinds(
           {
             id: "take-bp",
             label: "Take 2 bad publicity",
-            effect: fx.do({ kind: "give_bad_publicity", amount: 2 }),
+            // "may [cost]. If they do not, [instructions]" (CR 1.16.11b).
+            effect: fx.do({
+              kind: "give_bad_publicity",
+              amount: 2,
+              asCost: true,
+            }),
           },
           {
             id: "decline",
