@@ -119,6 +119,7 @@
     "1.13.7d": "Cards hosted facedown without being installed must be kept in distinct groups according to their host. Cards within such a group are not ordered and can be freely arranged by their controller.",
     "1.13.9": "Host relationships are not transitive. If card A is hosted on card B, and card B is hosted on card C, card A is not considered to be hosted on card C.",
     "1.13.10": "If an ability on a card refers to a \"hosted\" card or counter, that ability only references objects hosted on that card.",
+    "1.13.11": "Hosted objects can be removed or spent from their host without affecting the host.",
     "1.13.12": "Creating a hosting relationship moves the hosted object to the same zone as the host. If the hosted object is subsequently moved to another zone or hosted on a different card, the hosting relationship ends.",
     "1.13.13": "If a host card changes zones, except by moving from a player's score area to another player's score area, all objects hosted on that card (and all objects hosted on those objects, and so on) are trashed during the next checkpoint. This cannot be prevented. See section 10.3 for details on checkpoints.",
     "1.14.1": "The owner of a card is the player who provided that card at the start of the game as their identity, part of their deck, or an extra card along with their deck.",
