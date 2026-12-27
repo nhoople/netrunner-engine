@@ -326,7 +326,6 @@ describe("An effect that needs a payment does nothing unpaid (CR 1.16.1)", () =>
 
   it("Utae: a Runner with 1 credit breaks one subroutine, not two", () => {
     const s = encounter("enigma", ["utae"], 1);
-    s.run!.encounter!.broken = [false, false];
     run(
       s,
       "utae",
