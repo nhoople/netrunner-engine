@@ -356,7 +356,7 @@ function takeFromProgramOrHardwareRecurring(
 
 function runnerCardsForHostedSpend(
   state: GameState,
-  purpose: "install" | "trash" | "play_event",
+  purpose: "install" | "trash",
   forCard?: CardInstance,
 ): CardInstance[] {
   const ids = new Set<string>();
@@ -440,10 +440,6 @@ function hostedTrashSpendCards(state: GameState): CardInstance[] {
     : undefined;
   if (!accessed?.zone.startsWith("server:")) return [];
   return runnerCardsForHostedSpend(state, "trash");
-}
-
-function hostedPlayEventSpendCards(state: GameState): CardInstance[] {
-  return runnerCardsForHostedSpend(state, "play_event");
 }
 
 /** Bank + hosted-credit pools spendable for install costs. */
@@ -555,7 +551,7 @@ export function refillRecurringCredits(state: GameState, side: Side): void {
 }
 
 /**
- * Spend Runner credits for trash / play_event, drawing from matching
+ * Spend Runner credits for a trash cost or a trace, drawing from matching
  * recurringSpendFor pools (incl. `run_central` while attacking a central)
  * before the credit bank / run event credits.
  */
@@ -608,23 +604,6 @@ export function spendRunnerCreditsFor(
       }
     }
   }
-  if (purpose === "play_event" && left > 0) {
-    for (const card of hostedPlayEventSpendCards(state)) {
-      if (left <= 0) break;
-      const pool = card.hostedCredits ?? 0;
-      if (pool <= 0) continue;
-      const take = Math.min(left, pool);
-      card.hostedCredits = pool - take;
-      left -= take;
-      if (take > 0) {
-        log(
-          state,
-          `Spend ${take}¢ from ${card.title} hosted credits (play_event).`,
-        );
-        noteInstalledCardCreditSpend(state, card);
-      }
-    }
-  }
   if (left > 0 && state.run && (state.run.eventCredits ?? 0) > 0) {
     const fromEvent = Math.min(left, state.run.eventCredits ?? 0);
     state.run.eventCredits = (state.run.eventCredits ?? 0) - fromEvent;
@@ -652,11 +631,6 @@ export function runnerCreditsFor(
   }
   if (purpose === "trash" || purpose === "trash_asset") {
     for (const card of hostedTrashSpendCards(state)) {
-      total += card.hostedCredits ?? 0;
-    }
-  }
-  if (purpose === "play_event") {
-    for (const card of hostedPlayEventSpendCards(state)) {
       total += card.hostedCredits ?? 0;
     }
   }

@@ -14,6 +14,7 @@ import {
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
+  evalEffect,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import type { Side } from "../../../src/state/types/shared.js";
@@ -531,6 +532,26 @@ describe("The Twinning: credits spent from an installed card on a trash cost (CR
       expect(s.cards["twinning"]!.powerCounters).toBe(1);
     },
   );
+});
+
+describe("The Twinning: credits spent from an installed card on a program's ability (CR 1.10.4d)", () => {
+  it("gets its counter when the credits on Multithreader pay for Atman's power counters", () => {
+    const s = runnerBoard("multithreader", "recurring");
+    putCard(s, "the-twinning", "runner:installed", { id: "twinning" });
+    putCard(s, "atman", "runner:installed", { id: "atman" });
+    s.runner.credits = 0;
+    const done = evalEffect(
+      { state: s, sourceId: "atman" },
+      {
+        op: "do",
+        action: { kind: "spend_credits_place_power_counters", amount: 2 },
+      },
+    );
+    expect(done.ok).toBe(true);
+    expect(s.cards["paying"]!.recurringCredits).toBe(0);
+    expect(s.cards["atman"]!.powerCounters).toBe(2);
+    expect(s.cards["twinning"]!.powerCounters).toBe(1);
+  });
 });
 
 describe("Miss Bones: when it is empty, trash it", () => {

@@ -795,6 +795,7 @@ export function applyRezKinds(
       const server = state.servers[state.run.attackedServerId];
       // A remote whose last card is trashed in a paid ability window is gone
       // before its run ends (CR 4.6.8e).
+      // Stryker disable next-line ArrayDeclaration: equivalent: an id with no card cannot be rezzed
       const unrezzed = (server ? server.ice : []).filter((id) =>
         canRez(state, id, { costMode: "ignore_all" }),
       );
