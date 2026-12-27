@@ -1071,7 +1071,7 @@ describe("Dadiana Chacon (CR 9.1.2, 10.4)", () => {
     expect(s.runner.hand).toHaveLength(trashed ? 1 : 4);
     expect(s.runner.credits).toBe(has - 5 + 9);
   }
-  it.skip("paying 5 of 5 credits for Sure Gamble: she is trashed for 3 meat damage, and it still gains 9 (filed, area 15, CR 8.6.7b, 9.6.7: she does not trigger at 0 credits after a cost)", () => {
+  it("paying 5 of 5 credits for Sure Gamble: she is trashed for 3 meat damage, and it still gains 9 (filed, area 15, CR 8.6.7b, 9.6.7: she does not trigger at 0 credits after a cost)", () => {
     payForGamble(5, true);
   });
   it("paying 5 of 6 credits for Sure Gamble leaves 1: nothing happens, and it gains 9 (CR 8.6.7b, 9.6.7)", () => {
@@ -1085,14 +1085,14 @@ describe("Dadiana Chacon (CR 9.1.2, 10.4)", () => {
     expect(zone(s, id)).toBe(trashed ? "runner:heap" : "runner:installed");
     expect(s.runner.hand).toHaveLength(trashed ? 1 : 4);
   }
-  it.skip("paying 2 of 2 credits to install Corroder: she is trashed for 3 meat damage (filed, area 15, CR 8.5.16d, 9.6.7: she does not trigger at 0 credits after a cost)", () => {
+  it("paying 2 of 2 credits to install Corroder: she is trashed for 3 meat damage (filed, area 15, CR 8.5.16d, 9.6.7: she does not trigger at 0 credits after a cost)", () => {
     payForCorroder(2, true);
   });
   it("paying 2 of 3 credits to install Corroder leaves 1: nothing happens (CR 8.5.16d, 9.6.7)", () => {
     payForCorroder(3, false);
   });
 
-  it.skip("at 0 with 2 cards in the grip besides Sure Gamble the Runner is flatlined before it gains (filed, area 15, CR 8.6.7b, 9.6.7: she does not trigger at 0 credits after a cost)", () => {
+  it("at 0 with 2 cards in the grip besides Sure Gamble the Runner is flatlined before it gains (filed, area 15, CR 8.6.7b, 9.6.7: she does not trigger at 0 credits after a cost)", () => {
     const s = playOut(play(ready(5, 2), "sure-gamble-1"), runnerActs).s;
     expect(s.done).toBe(true);
     expect(getPublicView(s, "corp").winner).toBe("corp");

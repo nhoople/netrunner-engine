@@ -36,7 +36,6 @@ export function applyCreditPrimitive(
   resolveSide: ResolveSide,
   evalEffect: EvalEffect,
   maybeFireZwickyCreditsGained: (state: GameState, sourceId: string) => void,
-  maybeFireDadianaChaconZeroCredits: (state: GameState) => void,
 ): PrimResult | null {
   const { state, sourceId } = ctx;
 
@@ -144,9 +143,6 @@ export function applyCreditPrimitive(
           });
           if (!gained.ok) return gained;
         }
-      }
-      if (side === "runner" && creditsInPool(state, "runner") === 0) {
-        maybeFireDadianaChaconZeroCredits(state);
       }
       // "If they do" — only when at least 1 credit was actually lost.
       if (lost > 0 && action.then) {

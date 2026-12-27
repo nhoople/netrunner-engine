@@ -775,14 +775,14 @@ describe("Resource rulings, batch resource-1: abilities tied to an encounter, to
     return pass(play(s, "sure-gamble-1"), atAction);
   }
 
-  it.skip("Dadiana Chacon: paying Sure Gamble's 5 credits with the last 5 trashes her for 3 meat damage before the event resolves, so a Runner with 2 other cards in the grip is flatlined (ruling 2; filed, area 15, CR 8.6.7a, 10.3.4, 9.6.7a: she does not trigger at 0 credits)", () => {
+  it("Dadiana Chacon: paying Sure Gamble's 5 credits with the last 5 trashes her for 3 meat damage before the event resolves, so a Runner with 2 other cards in the grip is flatlined (ruling 2; filed, area 15, CR 8.6.7a, 10.3.4, 9.6.7a: she does not trigger at 0 credits)", () => {
     const s = dadianaGamble(["diesel", "corroder"]);
     expect(s.done).toBe(true);
     expect(s.winner).toBe("corp");
     expect(s.runner.credits).toBe(0);
   });
 
-  it.skip("Dadiana Chacon: control, with 3 other cards in the grip the Runner loses them all, survives and gains Sure Gamble's 9 credits (ruling 2; filed, area 15, CR 8.6.7a, 10.3.4: she does not trigger at 0 credits)", () => {
+  it("Dadiana Chacon: control, with 3 other cards in the grip the Runner loses them all, survives and gains Sure Gamble's 9 credits (ruling 2; filed, area 15, CR 8.6.7a, 10.3.4: she does not trigger at 0 credits)", () => {
     const s = dadianaGamble(["diesel", "corroder", "dirty-laundry"]);
     expect(s.done).toBe(false);
     expect(s.runner.hand).toEqual([]);

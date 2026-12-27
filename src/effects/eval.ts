@@ -89,7 +89,6 @@ import {
 import { trashCard } from "../state/hostingAndTrash/trash.js";
 import { subroutinesBrokenByRunnerCount } from "../state/turnAndActions/break.js";
 import { maybeFireZwickyCreditsGained } from "./keywordsAndCredits/abilityCreditGain.js";
-import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 export {
   fireOnBypassTriggers,
   fireHostRezStateTriggers,
@@ -100,31 +99,6 @@ export {
   fireOnMovedToServerRoot,
   noteCheckpointAndResolvePlay,
 };
-
-/**
- * Dadiana Chacon: whenever Runner has 0 credits, trash self and take N meat.
- */
-
-function maybeFireDadianaChaconZeroCredits(state: GameState): void {
-  if (state.runner.credits !== 0) return;
-  for (const rid of [...state.runner.installed]) {
-    const card = state.cards[rid];
-    const n = card?.trashSelfAndMeatDamageWhenCreditsZero;
-    if (typeof n !== "number" || n <= 0) continue;
-    // A facedown or blanked card's ability is not active (CR 8.1.4a).
-    if (abilitiesSuppressed(state, rid)) continue;
-    // Its own ability trashes it (CR 1.14.5).
-    trashCard(state, rid, { by: "runner" });
-    log(state, `${card!.title} trashed (0 credits).`);
-    const r = evalEffect(
-      { state, sourceId: rid },
-      { op: "do", action: { kind: "meat_damage", amount: n } },
-    );
-    if (!r.ok) {
-      log(state, `${card!.title} meat damage failed: ${r.error}`);
-    }
-  }
-}
 
 export function resolveSide(ctx: EffectCtx, ref: SideRef): Side {
   if (ref === "corp" || ref === "runner") return ref;
@@ -762,7 +736,6 @@ export function applyPrimitive(ctx: EffectCtx, action: Primitive): EvalResult {
     resolveSide,
     evalEffect,
     maybeFireZwickyCreditsGained,
-    maybeFireDadianaChaconZeroCredits,
   );
   if (credits) return credits;
   const trace = applyTracePrimitive(ctx, action);
