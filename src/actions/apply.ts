@@ -1966,7 +1966,6 @@ export function continueRunAfterPausedStep(state: GameState): ApplyResult {
  */
 function resumeAfterDamage(state: GameState): void {
   resumeWaitingAbilities(state);
-  // Stryker disable next-line CallExpression: survivor: goOnAfterAnswer resumes the same instructions; only a score or trash whose cost paused with more of the cost to pay would go ahead of them, and no card has one
   resumePendingEffectContinuation(state);
 }
 
