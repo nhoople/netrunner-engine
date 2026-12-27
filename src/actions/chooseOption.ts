@@ -97,8 +97,8 @@ function answerZahyaRunEnd(
   state: GameState,
   sourceId: string,
   gain: boolean,
-  pending: { credits: number; serverId: string },
 ): void {
+  const { credits, serverId } = state.turn.pendingZahyaRunEnd!;
   state.turn.pendingZahyaRunEnd = undefined;
   const title = state.cards[sourceId]!.title;
   if (!gain) {
@@ -108,11 +108,11 @@ function answerZahyaRunEnd(
     );
     return;
   }
-  state.runner.credits += pending.credits;
+  state.runner.credits += credits;
   state.turn.zahyaRunEndUsed = true;
   log(
     state,
-    `${title} — gain ${pending.credits}¢ (${pending.credits} access(es) on ${pending.serverId}).`,
+    `${title} — gain ${credits}¢ (${credits} access(es) on ${serverId}).`,
   );
 }
 
@@ -588,12 +588,8 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
 
   // The rest of what the answer decides, before anything that waits on it
   // (CR 9.11.1).
-  const zahyaRunEnd =
-    optionId === "zahya-gain" || optionId === "zahya-decline"
-      ? state.turn.pendingZahyaRunEnd
-      : undefined;
-  if (zahyaRunEnd) {
-    answerZahyaRunEnd(state, sourceId, optionId === "zahya-gain", zahyaRunEnd);
+  if (optionId === "zahya-gain" || optionId === "zahya-decline") {
+    answerZahyaRunEnd(state, sourceId, optionId === "zahya-gain");
   }
   if (
     state.turn.pendingSkorpiosTrash &&

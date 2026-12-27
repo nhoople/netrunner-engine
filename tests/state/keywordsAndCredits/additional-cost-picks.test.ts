@@ -116,6 +116,20 @@ describe("the card trashed as an additional cost is picked before anything is pa
     expect(s.runner.installed).toEqual(["kati"]);
   });
 
+  it("Mutate with no rezzed ice cannot be played: its additional cost cannot be paid (CR 1.16.1)", () => {
+    let s = newGame({ hq: ["mutate", "ice-wall"] });
+    s = toCorpAction(corpInstall(s, "ice-wall-1", { ice: "hq" }));
+    s.corp.credits = 10;
+    const refused = applyAction(s, {
+      type: "play_operation",
+      cardId: "mutate-1",
+    });
+    expect(refused).toMatchObject({
+      ok: false,
+      error: "No rezzed ice to trash for Mutate.",
+    });
+  });
+
   it("an event in the heap cannot be played, so nothing is asked about its cost (CR 5.2.7e)", () => {
     const s = toRunnerAction(newGame({}));
     putCard(s, "scavenge", "runner:heap", { id: "scavenge" });

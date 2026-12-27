@@ -1085,6 +1085,7 @@ export function applyKeywordAndCreditKinds(
       const n = Math.min(action.amount ?? 0, card?.hostedCredits ?? 0);
       if (!card || n <= 0) return { ok: true };
       card.hostedCredits = (card.hostedCredits ?? 0) - n;
+      // Stryker disable next-line StringLiteral: equivalent: any other side reads the source card's own, the Corp
       grantAbilityCredits(ctx, "corp", n);
       log(
         state,

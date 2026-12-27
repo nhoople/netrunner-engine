@@ -26,6 +26,8 @@ import {
   toTurnBeginChoice,
 } from "../../helpers/game.js";
 import { newRemote, putCard } from "../../helpers/setup.js";
+import { markEmptyCreditPool } from "../../../src/state/keywordsAndCredits/emptyPoolCondition.js";
+import { createPendingAbilityInstance } from "../../../src/state/triggers/pendingAbilities.js";
 import { drive } from "../../rulings/rulings-helpers.js";
 
 beforeAll(() => {
@@ -59,6 +61,30 @@ describe("credits taken from a card are gained (CR 1.10.3a, 1.10.4a)", () => {
     s = choose(s, "sealed-take:3");
     expect(s.corp.credits).toBe(3);
     expect(s.cards["vault"]!.hostedCredits).toBe(1);
+    s = choose(s, "nasx-power:2");
+    expect(s.corp.credits).toBe(1);
+    expect(s.cards["nasx"]!.powerCounters).toBe(2);
+  });
+
+  it("Sealed Vault with PAD Tap and NASX: each player is asked in turn, PAD Tap's Runner first (CR 9.2.8d)", () => {
+    let s = toCorpAction(newGame({}));
+    for (const id of ["sealed-vault", "nasx"]) {
+      putCard(s, id, `server:${newRemote(s)}:root`, { id });
+      s.cards[id]!.rezzed = true;
+    }
+    putCard(s, "pad-tap", "runner:installed", { id: "pad-tap" });
+    s.cards["sealed-vault"]!.hostedCredits = 4;
+    s.corp.credits = 0;
+    const runner = s.runner.credits;
+    s = act(s, {
+      type: "use_paid_ability",
+      cardId: "sealed-vault",
+      abilityId: "sealed-vault-take-click",
+    });
+    s = choose(s, "sealed-take:3");
+    expect(optionIds(s)).toEqual(["pad-tap:gain", "decline"]);
+    s = choose(s, "pad-tap:gain");
+    expect(s.runner.credits).toBe(runner + 1);
     s = choose(s, "nasx-power:2");
     expect(s.corp.credits).toBe(1);
     expect(s.cards["nasx"]!.powerCounters).toBe(2);
@@ -309,6 +335,48 @@ describe("Dadiana Chacon: whenever the Runner has 0 credits (CR 9.6.7)", () => {
     expect(s.runner.credits).toBe(0);
     expect(s.cards["daily-casts"]!.hostedCredits).toBe(4);
     expect(s.pendingTrashPrevent?.cardId).toBe("dadiana-chacon");
+  });
+
+  it("her ability becomes pending once, as the Runner's mandatory ability, and again only after that one is done (CR 9.6.7a-c)", () => {
+    const s = withDadiana(0);
+    s.pendingAbilities = [];
+    const hers = () =>
+      s.pendingAbilities.filter((p) => p.sourceId === "dadiana");
+    // Another card's pending ability is not hers.
+    createPendingAbilityInstance(s, {
+      abilityKey: "empty_credit_pool",
+      sourceId: "isolation-1",
+      controller: "runner",
+      mandatory: true,
+    });
+    markEmptyCreditPool(s);
+    expect(hers()).toHaveLength(1);
+    expect(hers()[0]).toMatchObject({
+      controller: "runner",
+      mandatory: true,
+      status: "pending",
+    });
+    for (const status of ["pending", "imminent", "resolving"] as const) {
+      hers()[0]!.status = status;
+      markEmptyCreditPool(s);
+      expect(hers(), status).toHaveLength(1);
+    }
+    hers()[0]!.status = "done";
+    markEmptyCreditPool(s);
+    expect(hers().map((p) => p.status)).toEqual(["done", "pending"]);
+  });
+
+  it("another ability of hers that is waiting does not stand in for this one (CR 9.6.4)", () => {
+    const s = withDadiana(0);
+    s.pendingAbilities = [];
+    createPendingAbilityInstance(s, {
+      abilityKey: "another_ability",
+      sourceId: "dadiana",
+      controller: "runner",
+      mandatory: true,
+    });
+    markEmptyCreditPool(s);
+    expect(s.pendingAbilities).toHaveLength(2);
   });
 
   it("facedown she has no abilities, so paying the last credit does nothing (CR 8.1.4a)", () => {
