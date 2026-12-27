@@ -93,8 +93,7 @@ describe("Obokata Protocol's 4 net damage as a cost to steal it (CR 1.7.2, 1.16.
       Array.from({ length: grip }, () => "easy-mark"),
       corpIdentity,
     );
-    for (const id of s.runner.hand.slice(grip))
-      moveCard(s, id, "runner:stack");
+    for (const id of s.runner.hand.slice(grip)) moveCard(s, id, "runner:stack");
     s = act(s, { type: "basic_run", serverId: "remote-1" });
     s = toMidAccess(s, "obokata-protocol-1");
     return act(s, { type: "steal_agenda", cardId: "obokata-protocol-1" });
