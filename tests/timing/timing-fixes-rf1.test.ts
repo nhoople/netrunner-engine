@@ -704,4 +704,31 @@ describe("follow-ups from cr-checker on RF-1", () => {
     expect([s.corp.credits, s.runner.credits]).toEqual([corp + 1, runner + 1]);
     expect(s.pendingAbilities).toEqual([]);
   });
+
+  it("a question belongs to the window it is asked in only while other abilities still wait there (CR 9.2.8d)", () => {
+    const ask = (s: GameState): GameState => {
+      s.pendingChoice = {
+        sourceId: s.runner.identityId,
+        chooser: "runner",
+        options: [],
+      };
+      return s;
+    };
+    // Only an older window's ability still waits: the question is not its.
+    const alone = ask(base());
+    openReactionWindow(alone, [pendingGain(alone, "runner")], null);
+    const empty = openReactionWindow(alone, [], null);
+    closeReactionWindow(alone, empty.id);
+    expect(alone.pendingChoice?.windowId).toBeUndefined();
+    // One ability waits in each window: the question is the newer one's.
+    const shared = ask(base());
+    openReactionWindow(shared, [pendingGain(shared, "runner")], null);
+    const newer = openReactionWindow(
+      shared,
+      [pendingGain(shared, "corp")],
+      null,
+    );
+    closeReactionWindow(shared, newer.id);
+    expect(shared.pendingChoice?.windowId).toBe(newer.id);
+  });
 });

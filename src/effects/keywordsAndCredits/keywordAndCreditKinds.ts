@@ -1186,7 +1186,7 @@ export function applyKeywordAndCreditKinds(
         sourceId,
         999,
         fx.do({ kind: "gain_credits_twice_secret_spend" }),
-        fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
+        fx.seq(),
         { corpGuess: "parity" },
       );
       return { ok: true };

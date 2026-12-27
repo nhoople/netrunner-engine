@@ -782,6 +782,7 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
     return fail(exclusiveCont.error, exclusiveCont.cites);
   }
   // The picks are done: now what waited behind them in their window.
+  // Stryker disable next-line ConditionalExpression,LogicalOperator: survivor: an extra call finds nothing to do: what could go on has gone on already, and picks still to come hold back their own window
   if (picksWindow && !state.pendingExclusiveChoices) {
     resumeWaitingAbilities(state);
   }

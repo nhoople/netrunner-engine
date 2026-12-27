@@ -8747,6 +8747,29 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(s.turn.tradeInCredits).toBe(1); // floor(3/2)
   });
 
+  it("Sell Out played by another card: with two installed resources, the Runner chooses which one it trashes (CR 1.16.10)", () => {
+    let s = createInitialState();
+    put(s, "sell-out", "so-1", "runner:play-area");
+    put(s, "daily-casts", "res-1", "runner:installed");
+    put(s, "kati-jones", "res-2", "runner:installed");
+    put(s, "desperado", "hw-1", "runner:installed");
+    setZone(s, "runner:installed", ["res-1", "res-2", "hw-1"]);
+    runKind(s, "so-1", "trash_own_resource");
+    expect(s.pendingChoice?.chooser).toBe("runner");
+    expect(s.pendingChoice?.options.map((o) => [o.id, o.label])).toEqual([
+      ["trash-own:res-1", "Trash Daily Casts"],
+      ["trash-own:res-2", "Trash Kati Jones"],
+    ]);
+    const r = applyAction(s, {
+      type: "choose_option",
+      optionId: "trash-own:res-2",
+    });
+    if (!r.ok) throw new Error(r.error);
+    s = r.state;
+    expect(s.runner.discardPile).toEqual(["res-2"]);
+    expect(s.runner.installed).toEqual(["res-1", "hw-1"]);
+  });
+
   it("Trade-In: with two installed pieces of hardware, the Runner chooses which one the additional cost trashes (CR 1.16.10)", () => {
     const s = createInitialState();
     put(s, "trade-in", "ti-1", "runner:play-area");

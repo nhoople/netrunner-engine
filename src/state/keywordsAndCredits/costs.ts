@@ -318,7 +318,7 @@ export function installedTrashCostCandidates(
       return rig(
         (card) =>
           card.type === "resource" &&
-          (card.subtypes ?? []).includes(cost.subtype),
+          card.subtypes?.includes(cost.subtype) === true,
       );
     case "trash_own_program":
       return rig((card) => card.type === "program");
@@ -326,11 +326,10 @@ export function installedTrashCostCandidates(
       return rig((card) => card.type === "hardware");
     case "trash_rezzed_ice_additional_cost":
       return Object.values(state.servers).flatMap((server) =>
-        server.ice.filter((id) => state.cards[id]?.rezzed),
+        server.ice.filter((id) => state.cards[id]!.rezzed),
       );
-    default:
-      return null;
   }
+  return null;
 }
 
 /**
@@ -341,7 +340,7 @@ export function installedTrashCostPool(
   state: GameState,
   cost: Primitive,
 ): string[] {
-  const candidates = installedTrashCostCandidates(state, cost) ?? [];
+  const candidates = installedTrashCostCandidates(state, cost)!;
   const named = candidates.filter((id) => state.costCardIds?.includes(id));
   return named.length > 0 ? named : candidates;
 }
