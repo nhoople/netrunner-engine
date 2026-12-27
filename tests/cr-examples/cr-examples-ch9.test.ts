@@ -4756,6 +4756,7 @@ describe("CR examples, chapter 9", () => {
     enterStep(running, "run.ends");
     autoWalk(running);
     expect(running.runner.tags).toBe(2);
+    expect(running.reactionStack).toEqual([]);
     expect(
       running.pendingAbilities.some(
         (p) => p.payload?.kind === "amaze_give_tags",

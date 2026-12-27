@@ -414,7 +414,7 @@ describe("Caprice Nisei: bids are secret until both are in, then paid (CR 10.14.
     bidsDiffer(2);
   });
 
-  it.skip("with 0 in the pool and 3 on Ghost Runner, once both bids are in, the Corp and a spectator can tell a Runner's bid of 2 from a bid of 0 (filed, area 15, CR 10.14.4, 10.2.3a)", () => {
+  it("with 0 in the pool and 3 on Ghost Runner, once both bids are in, the Corp and a spectator can tell a Runner's bid of 2 from a bid of 0 (CR 10.14.4, 10.2.3a)", () => {
     bidsDiffer(0);
   });
 

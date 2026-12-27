@@ -1,3 +1,4 @@
+import { psiBids } from "../state/turnAndActions/psi.js";
 import {
   ANY_OTHER_USE,
   FOR_TRACE,
@@ -76,17 +77,12 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
   }
 
   if (state.psi) {
-    const psi = state.psi;
-    if (psi.runnerBid === null) {
-      const spendable = creditsAvailable(state, "runner", ANY_OTHER_USE);
-      for (let b = 0; b <= psi.maxBid; b++) {
-        if (b <= spendable) actions.push({ type: "psi_runner_bid", amount: b });
-      }
-    } else if (psi.corpBid === null) {
-      const spendable = creditsAvailable(state, "corp", ANY_OTHER_USE);
-      for (let b = 0; b <= psi.maxBid; b++) {
-        if (b <= spendable) actions.push({ type: "psi_corp_bid", amount: b });
-      }
+    if (state.psi.runnerBid === null) {
+      for (const amount of psiBids(state, "runner"))
+        actions.push({ type: "psi_runner_bid", amount });
+    } else {
+      for (const amount of psiBids(state, "corp"))
+        actions.push({ type: "psi_corp_bid", amount });
     }
     return actions;
   }

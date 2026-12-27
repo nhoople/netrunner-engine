@@ -33,6 +33,7 @@ import {
   pruneSettledPendingAbilities,
 } from "../state/triggers/pendingAbilities.js";
 import { resolvePendingInWindowOrder } from "../state/triggers/storedTriggers.js";
+import { markEmptyCreditPool } from "../state/keywordsAndCredits/emptyPoolCondition.js";
 import { markStaticHostTrashConditions } from "../effects/hostingAndTrash/corpTrash.js";
 import { markWorkshopInstalls } from "../effects/install/runnerInstallFromOtherZonesKinds.js";
 import { nextId } from "../state/ids.js";
@@ -426,6 +427,7 @@ function markConditionalAbilities(state: GameState): void {
   markFirstUnsuccessfulRun(state, diff);
   markStaticHostTrashConditions(state);
   markWorkshopInstalls(state);
+  markEmptyCreditPool(state);
   const newlyMarked = pendingAbilitiesWithStatus(state, "pending")
     .filter((p) => !before.has(p.id))
     .map((p) => p.id);

@@ -146,7 +146,7 @@ export function syncWardenBeforeSubroutines(
   encounter.broken = broken;
 }
 
-export function turnBeginPaused(state: GameState): boolean {
+function turnBeginPaused(state: GameState): boolean {
   return Boolean(
     state.pendingChoice ||
     state.pendingDamage ||

@@ -25,7 +25,6 @@ import { passIdle } from "../../src/demo/passIdle.js";
 import { checkpointAfterInstruction } from "../../src/legality/checkpoints.js";
 import { resumePendingStoredConditionals } from "../../src/state/triggers/storedTriggers.js";
 import { whenScoredEffect } from "../../src/state/turnAndActions/whenScored.js";
-import { resumeRunnerTurnBeginAbilities } from "../../src/timing/graph.js";
 import type { Effect } from "../../src/effects/ir/effect.js";
 import type { Action } from "../../src/state/types/actions.js";
 import type { GameState } from "../../src/state/types/game.js";
@@ -113,7 +112,7 @@ describe("nested reaction windows (CR 9.2.8a)", () => {
     closeReactionWindow(s, frame.id);
     pendingGain(s, "corp");
     const from = s.log.length;
-    resumeRunnerTurnBeginAbilities(s);
+    resumePendingStoredConditionals(s);
     expect(gains(s, from)).toEqual(["corp", "runner"]);
     expect(windows(s, from)).toEqual([1, 1]);
   });
@@ -676,5 +675,59 @@ describe("follow-ups from cr-checker on RF-1", () => {
     const from = s.log.length;
     s = must(s, { type: "choose_option", optionId: "singularity" });
     expect(windows(s, from)[0]).toBe(3);
+  });
+
+  it("while picks of 'resolve N of the following' are still to come, the window they are made in waits and a newer one resolves (CR 9.2.8a, 9.2.8d)", () => {
+    const s = base();
+    s.activeSide = "runner";
+    const older = pendingGain(s, "runner", "test:runner-old");
+    const picks = openReactionWindow(s, [older], null);
+    closeReactionWindow(s, picks.id);
+    const newer = pendingGain(s, "corp", "test:corp-new");
+    const nested = openReactionWindow(s, [newer], null);
+    closeReactionWindow(s, nested.id);
+    s.pendingExclusiveChoices = {
+      sourceId: s.runner.identityId,
+      chooser: "runner",
+      options: [],
+      remaining: 1,
+      usedIds: [],
+      windowId: picks.id,
+    };
+    const [corp, runner] = [s.corp.credits, s.runner.credits];
+    resumePendingStoredConditionals(s);
+    expect([s.corp.credits, s.runner.credits]).toEqual([corp + 1, runner]);
+    // The last pick is made: the abilities of its window go on.
+    s.pendingExclusiveChoices = null;
+    resumePendingStoredConditionals(s);
+    expect([s.corp.credits, s.runner.credits]).toEqual([corp + 1, runner + 1]);
+    expect(s.pendingAbilities).toEqual([]);
+  });
+
+  it("a question belongs to the window it is asked in only while other abilities still wait there (CR 9.2.8d)", () => {
+    const ask = (s: GameState): GameState => {
+      s.pendingChoice = {
+        sourceId: s.runner.identityId,
+        chooser: "runner",
+        options: [],
+      };
+      return s;
+    };
+    // Only an older window's ability still waits: the question is not its.
+    const alone = ask(base());
+    openReactionWindow(alone, [pendingGain(alone, "runner")], null);
+    const empty = openReactionWindow(alone, [], null);
+    closeReactionWindow(alone, empty.id);
+    expect(alone.pendingChoice?.windowId).toBeUndefined();
+    // One ability waits in each window: the question is the newer one's.
+    const shared = ask(base());
+    openReactionWindow(shared, [pendingGain(shared, "runner")], null);
+    const newer = openReactionWindow(
+      shared,
+      [pendingGain(shared, "corp")],
+      null,
+    );
+    closeReactionWindow(shared, newer.id);
+    expect(shared.pendingChoice?.windowId).toBe(newer.id);
   });
 });

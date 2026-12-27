@@ -1,4 +1,5 @@
 /** chooseOption: resolve the option a player picked in an open choice (the choose_option action), with the two helpers only it uses. */
+import { resolveInWindow } from "../state/triggers/pendingAbilities.js";
 import { isJackOutCostOption } from "../state/run/jackOutCosts.js";
 import type { Effect } from "../effects/ir/effect.js";
 import type { GameState } from "../state/types/game.js";
@@ -72,10 +73,7 @@ import { chooseNextSubroutineToResolve } from "../timing/subroutineOrder.js";
 import { chooseSparedSubroutine } from "../effects/turnAndActions/breakKinds.js";
 import { chooseSubroutinePosition } from "../effects/visibility/visibilityKinds.js";
 import { resolveDeferredPersistentAmaze } from "../timing/graph/stepHelpers.js";
-import {
-  resumePendingOnCorpDrawCard,
-  resumePendingStoredConditionals,
-} from "../state/triggers/storedTriggers.js";
+import { resumePendingOnCorpDrawCard } from "../state/triggers/storedTriggers.js";
 import { resolvePendingOnEncounter } from "../state/run/onEncounter.js";
 import { resolveDelayedRunEndOrder } from "../effects/run/runKinds.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
@@ -84,14 +82,38 @@ import { scoreAgendaAction } from "./score.js";
 import { finishPendingDraw } from "../effects/searchAndDeck/draw.js";
 import { resumeExposeUpTo } from "../effects/visibility/exposeAndReveal.js";
 import { corpCardsHiddenFromOpponent } from "../state/visibility/seatVisibility.js";
-import { resumeRunnerTurnBeginAbilities } from "../timing/graph.js";
 import {
   fail,
   ok,
   applyActionCore,
   continueRunAfterPausedStep,
   resumeAfterAnswer,
+  resumeWaitingAbilities,
 } from "./apply.js";
+
+/** Zahya Sadeghi: the Runner answers the offer of the run that just ended. */
+function answerZahyaRunEnd(
+  state: GameState,
+  sourceId: string,
+  gain: boolean,
+): void {
+  const { credits, serverId } = state.turn.pendingZahyaRunEnd!;
+  state.turn.pendingZahyaRunEnd = undefined;
+  const title = state.cards[sourceId]!.title;
+  if (!gain) {
+    log(
+      state,
+      `${title}'s ability was not used (CR ${CR.oncePerTurnFlag.number}).`,
+    );
+    return;
+  }
+  state.runner.credits += credits;
+  state.turn.zahyaRunEndUsed = true;
+  log(
+    state,
+    `${title} — gain ${credits}¢ (${credits} access(es) on ${serverId}).`,
+  );
+}
 
 /**
  * A choice option whose effect is the "gain 0" placeholder: the id-keyed
@@ -537,23 +559,18 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     // paused on this choice: the rest resumes below, as after any option.
     chooseInstalledIce(state, sourceId, optionId.slice("chosen-ice:".length));
   } else {
-    const r = evalEffect(
-      {
-        state,
-        sourceId,
-        runnerSuffers: /^suffer\b/i.test(option.label),
-      },
-      option.effect,
+    const r = resolveInWindow(state, pending.windowId, () =>
+      evalEffect(
+        {
+          state,
+          sourceId,
+          // Stryker disable next-line Regex: equivalent: no option's label has "suffer" anywhere but at its start
+          runnerSuffers: /^suffer\b/i.test(option.label),
+        },
+        option.effect,
+      ),
     );
     if (!r.ok) return fail(r.error, r.cites);
-  }
-
-  if (!state.pendingChoice && !state.pendingStartRun) {
-    // Amaze deferred across a Doppelgänger run resolves at run.ends (CR 9.12.5d),
-    // not while that follow-up run is already open.
-    if (!state.run) resolveDeferredPersistentAmaze(state);
-    resumePendingOnCorpDrawCard(state);
-    resumePendingStoredConditionals(state);
   }
 
   const hiddenLook =
@@ -567,51 +584,38 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
       ? `Chose on ${sourceTitle}.`
       : `Chose "${option.label}" on ${sourceTitle}.`,
   );
-  if (
-    state.turn.pendingZahyaRunEnd &&
-    (optionId === "zahya-gain" || optionId === "zahya-decline")
-  ) {
-    const pending = state.turn.pendingZahyaRunEnd;
-    state.turn.pendingZahyaRunEnd = undefined;
-    const title = state.cards[sourceId]?.title ?? sourceId;
-    if (optionId === "zahya-gain") {
-      state.runner.credits += pending.credits;
-      state.turn.zahyaRunEndUsed = true;
-      log(
-        state,
-        `${title} — gain ${pending.credits}¢ (${pending.credits} access(es) on ${pending.serverId}).`,
-      );
-    } else {
-      log(
-        state,
-        `${title}'s ability was not used (CR ${CR.oncePerTurnFlag.number}).`,
-      );
-    }
-    if (state.timingKey === "run.ends") {
-      const nextKey = state.run?.isPostRunBreach
-        ? "breach.begin"
-        : "runner.actionPaw";
-      enterStep(state, nextKey);
-      autoWalk(state);
-      if (
-        state.pendingChoice ||
-        state.pendingTrashProgram ||
-        state.pendingSabotage ||
-        state.pendingDamage ||
-        state.trace ||
-        state.psi
-      ) {
-        return ok(state);
-      }
-      if (state.run) {
-        const cont = advanceRunUntilStop(state);
-        if (!cont.ok) return cont;
-        finishRunReturnToAction(cont.state);
-        return cont;
-      }
-      return ok(state);
-    }
+
+  // The rest of what the answer decides, before anything that waits on it
+  // (CR 9.11.1).
+  if (optionId === "zahya-gain" || optionId === "zahya-decline") {
+    answerZahyaRunEnd(state, sourceId, optionId === "zahya-gain");
   }
+  if (
+    state.turn.pendingSkorpiosTrash &&
+    (optionId.startsWith("skorpios-rfg:") || optionId === "skorpios-heap")
+  ) {
+    resolveInWindow(state, pending.windowId, () =>
+      resolveSkorpiosTrash(state, optionId),
+    );
+  }
+  if (
+    state.turn.pendingMarilynTrash &&
+    (optionId.startsWith("marilyn-rd:") ||
+      optionId.startsWith("marilyn-archives:"))
+  ) {
+    resolveInWindow(state, pending.windowId, () =>
+      resolveMarilynTrash(state, optionId),
+    );
+  }
+
+  if (!state.pendingChoice && !state.pendingStartRun) {
+    // Amaze deferred across a Doppelgänger run resolves at run.ends (CR 9.12.5d),
+    // not while that follow-up run is already open.
+    if (!state.run) resolveDeferredPersistentAmaze(state);
+    resumePendingOnCorpDrawCard(state);
+    resumeWaitingAbilities(state);
+  }
+
   const encounter = state.run?.encounter;
   if (
     encounter?.onEncounterPending &&
@@ -623,19 +627,6 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
       ))
   ) {
     resolvePendingOnEncounter(state);
-  }
-  if (
-    state.turn.pendingSkorpiosTrash &&
-    (optionId.startsWith("skorpios-rfg:") || optionId === "skorpios-heap")
-  ) {
-    resolveSkorpiosTrash(state, optionId);
-  }
-  if (
-    state.turn.pendingMarilynTrash &&
-    (optionId.startsWith("marilyn-rd:") ||
-      optionId.startsWith("marilyn-archives:"))
-  ) {
-    resolveMarilynTrash(state, optionId);
   }
   if (state.run?.delayedRunEndChoice && state.timingKey === "run.ends") {
     const choice = state.run.delayedRunEndChoice;
@@ -756,9 +747,15 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
     return cont;
   }
 
+  const picksWindow = state.pendingExclusiveChoices?.windowId;
   const exclusiveCont = resumeExclusiveChoicesIfPending(state);
   if (!exclusiveCont.ok) {
     return fail(exclusiveCont.error, exclusiveCont.cites);
+  }
+  // The picks are done: now what waited behind them in their window.
+  // Stryker disable next-line ConditionalExpression,LogicalOperator: survivor: an extra call finds nothing to do: what could go on has gone on already, and picks still to come hold back their own window
+  if (picksWindow && !state.pendingExclusiveChoices) {
+    resumeWaitingAbilities(state);
   }
   if (
     state.pendingTrashProgram ||
@@ -933,7 +930,6 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
 
   finishPendingDraw(state);
   if (!state.pendingChoice) resumeExposeUpTo(state);
-  if (!state.pendingChoice) resumeRunnerTurnBeginAbilities(state);
   if (!state.pendingChoice) settleDeferredPlayedEvent(state);
   if (!state.pendingChoice) settleDeferredTerminalOperation(state);
   if (state.pendingChoice) return ok(state);

@@ -8,6 +8,7 @@ import type { GameState } from "../../state/types/game.js";
 import type { RuleCite } from "../../state/types/restrictions.js";
 import type { Side } from "../../state/types/shared.js";
 import { CR } from "../../timing/labels.js";
+import { grantAbilityCredits } from "./abilityCreditGain.js";
 import type { EffectCtx } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
@@ -30,8 +31,6 @@ function takeHostedCredits(
   const taken = Math.min(amount, available);
   source.hostedCredits = available - taken;
   const side = source.side;
-  const p = side === "corp" ? state.corp : state.runner;
-  p.credits += taken;
   log(
     state,
     `Take ${taken}¢ from ${source.title} (hosted ${source.hostedCredits}) (CR ${CR.gainCredits.number}).`,
@@ -75,6 +74,9 @@ function takeHostedCredits(
       );
     }
   }
+  // Credits taken from a card are gained (CR 1.10.3a, 1.10.4a). An offer the
+  // gain opens waits for one the empty card opened (Marilyn Campaign).
+  grantAbilityCredits(ctx, side, taken);
   return { ok: true };
 }
 
@@ -132,7 +134,8 @@ export function applyHostedCreditPrimitive(
       const available = source.hostedCredits ?? 0;
       const taken = Math.min(action.amount, available);
       source.hostedCredits = available - taken;
-      state.runner.credits += taken;
+      // Stryker disable next-line StringLiteral: equivalent: any other side reads the source card's own, the Runner
+      grantAbilityCredits(ctx, "runner", taken);
       if (state.run) state.run.skipBreach = true;
       log(
         state,

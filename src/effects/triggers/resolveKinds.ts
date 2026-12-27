@@ -19,6 +19,10 @@ import {
   resolveBreachReplacement,
 } from "../../timing/breachReplacementOrder.js";
 import { CR } from "../../timing/labels.js";
+import {
+  findPendingAbility,
+  resolveInWindow,
+} from "../../state/triggers/pendingAbilities.js";
 import { resolveStoredOrInlineConditionalInstance } from "../../state/triggers/storedTriggers.js";
 import {
   deferContinuationBefore,
@@ -801,7 +805,12 @@ export function applyResolveKinds(
     case "resolve_pending_ability": {
       // The chosen instance resolves fully before another is chosen
       // (CR 9.2.8d). The caller resumes the rest of the window afterward.
-      resolveStoredOrInlineConditionalInstance(state, action.pendingId);
+      resolveInWindow(
+        state,
+        // Stryker disable next-line OptionalChaining: equivalent: the options list only pending instances, so there is one
+        findPendingAbility(state, action.pendingId)?.windowId,
+        () => resolveStoredOrInlineConditionalInstance(state, action.pendingId),
+      );
       return { ok: true };
     }
     default:

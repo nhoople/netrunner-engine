@@ -976,8 +976,9 @@ export function applyKeywordAndCreditKinds(
       if (!source) return { ok: true };
       const take = Math.min(action.amount, source.hostedCredits ?? 0);
       if (take <= 0) return { ok: true };
-      state.runner.credits += take;
       source.hostedCredits = 0;
+      // Stryker disable next-line StringLiteral: equivalent: any other side reads the source card's own, the Runner
+      grantAbilityCredits(ctx, "runner", take);
       trashCard(state, sourceId, { by: controllerOf(state, sourceId) });
       log(state, `Jackpot! — take ${take}¢ and trash.`);
       return { ok: true };
@@ -1024,7 +1025,7 @@ export function applyKeywordAndCreditKinds(
         sourceId,
         2,
         fx.do({ kind: "rigged_results_corp_guessed_wrong" }),
-        fx.do({ kind: "rigged_results_corp_guessed_right" }),
+        fx.seq(),
         { corpGuess: "amount" }, // Corp guesses the amount; spends nothing
       );
       return { ok: true };
@@ -1084,7 +1085,8 @@ export function applyKeywordAndCreditKinds(
       const n = Math.min(action.amount ?? 0, card?.hostedCredits ?? 0);
       if (!card || n <= 0) return { ok: true };
       card.hostedCredits = (card.hostedCredits ?? 0) - n;
-      state.corp.credits += n;
+      // Stryker disable next-line StringLiteral: equivalent: any other side reads the source card's own, the Corp
+      grantAbilityCredits(ctx, "corp", n);
       log(
         state,
         `Sealed Vault — take ${n}¢ to pool (${card.hostedCredits} hosted).`,
@@ -1188,13 +1190,13 @@ export function applyKeywordAndCreditKinds(
         sourceId,
         999,
         fx.do({ kind: "gain_credits_twice_secret_spend" }),
-        fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
+        fx.seq(),
         { corpGuess: "parity" },
       );
       return { ok: true };
     }
     case "gain_credits_twice_secret_spend": {
-      const spent = state.turn.lastRevealedRunnerSecretSpend ?? 0;
+      const spent = state.turn.revealedBids!.runner;
       state.runner.credits += 2 * spent;
       log(state, `Push Your Luck — Corp guessed wrong; gain ${2 * spent}¢.`);
       return { ok: true };

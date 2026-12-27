@@ -240,6 +240,18 @@ export function closeReactionWindow(
 ): void {
   const frame = state.reactionStack.pop();
   if (!frame) return;
+  // A question left open pauses the window while other instances still wait
+  // in it: its answer goes on inside the same window (CR 9.2.8d).
+  const asked = state.pendingChoice;
+  if (
+    asked &&
+    !asked.windowId &&
+    pendingAbilitiesWithStatus(state, "pending").some(
+      (p) => p.windowId === frame.id,
+    )
+  ) {
+    asked.windowId = frame.id;
+  }
   if (expectedId && frame.id !== expectedId) {
     log(
       state,
@@ -250,6 +262,31 @@ export function closeReactionWindow(
     state,
     `Reaction window close ${frame.id} (CR ${CR.checkpointReaction.number}).`,
   );
+}
+
+/**
+ * Go on with an ability of a reaction window that a question paused: what it
+ * leaves for later, and any further question it asks, still belong to that
+ * window, so they come before the window's other instances (CR 9.2.8d).
+ */
+export function resolveInWindow<T>(
+  state: GameState,
+  windowId: string | null | undefined,
+  resolve: () => T,
+): T {
+  // Stryker disable next-line ConditionalExpression: equivalent: no reaction window is open when an answer is taken, so a frame without an id notes the same
+  if (!windowId) return resolve();
+  state.reactionStack.push({
+    id: windowId,
+    afterCheckpointId: null,
+    // Stryker disable next-line ArrayDeclaration: equivalent: only a seat's view reads the list, and the frame is closed before one is made
+    pendingInstanceIds: [],
+    priorityHolder: state.activeSide,
+    consecutivePasses: 0,
+  });
+  const result = resolve();
+  closeReactionWindow(state, windowId);
+  return result;
 }
 
 export function currentReactionWindow(

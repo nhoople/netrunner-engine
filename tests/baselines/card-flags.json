@@ -16,7 +16,7 @@
       "string": 13
     },
     "entries": 868,
-    "withKindBuildingReader": 55,
+    "withKindBuildingReader": 56,
     "unread": 14,
     "unset": 18
   },
@@ -96,6 +96,9 @@
       "gain_credits",
       "mark_ability_used",
       "may_jack_out"
+    ],
+    "mayGainCreditOnFirstCorpCardAbilityCreditGainEachTurn": [
+      "gain_credits"
     ],
     "mayInstallOnScoreOrSteal": [
       "may_install_from_grip"
@@ -8038,10 +8041,14 @@
       "readers": [
         {
           "site": "src/state/cardFlags/cardDeclarations.ts#onCorpAbilityGainedCredits",
-          "kinds": []
+          "kinds": [
+            "gain_credits"
+          ]
         }
       ],
-      "kinds": []
+      "kinds": [
+        "gain_credits"
+      ]
     },
     "mayGainCreditWhenRunnerInstallsOrTrashesInstalled": {
       "cardDef": "boolean",
@@ -14062,11 +14069,7 @@
           "kinds": []
         },
         {
-          "site": "src/actions/play.ts#continuePlayedOperation",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/play.ts#playEvent",
+          "site": "src/actions/play.ts#payPlayAdditionalCost",
           "kinds": []
         },
         {
@@ -17491,6 +17494,10 @@
           "kinds": []
         },
         {
+          "site": "src/actions/costCards.ts#costCardNeedForAction",
+          "kinds": []
+        },
+        {
           "site": "src/actions/costCards.ts#openInstallTrashChoice",
           "kinds": []
         },
@@ -19781,6 +19788,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/keywordsAndCredits/costs.ts#installedTrashCostCandidates",
+          "kinds": []
+        },
+        {
           "site": "src/state/keywordsAndCredits/creditSources.ts#hasSubtype.hasSubtype",
           "kinds": []
         },
@@ -20125,6 +20136,10 @@
           "kinds": []
         },
         {
+          "site": "src/actions/chooseOption.ts#answerZahyaRunEnd",
+          "kinds": []
+        },
+        {
           "site": "src/actions/chooseOption.ts#chooseOption",
           "kinds": []
         },
@@ -20178,6 +20193,10 @@
         },
         {
           "site": "src/actions/play.ts#noteResolvePlayAbilities",
+          "kinds": []
+        },
+        {
+          "site": "src/actions/play.ts#payPlayAdditionalCost",
           "kinds": []
         },
         {
@@ -20337,10 +20356,6 @@
         },
         {
           "site": "src/effects/eval.ts#finishPlaceAdvancementsOnTarget",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/eval.ts#maybeFireDadianaChaconZeroCredits",
           "kinds": []
         },
         {
@@ -21768,6 +21783,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/keywordsAndCredits/emptyPoolCondition.ts#markEmptyCreditPool",
+          "kinds": []
+        },
+        {
           "site": "src/state/keywordsAndCredits/hostedCredits.ts#maybeFireHostedCreditsGte",
           "kinds": []
         },
@@ -22631,7 +22650,7 @@
       ],
       "readers": [
         {
-          "site": "src/effects/eval.ts#maybeFireDadianaChaconZeroCredits",
+          "site": "src/state/keywordsAndCredits/emptyPoolCondition.ts#markEmptyCreditPool",
           "kinds": []
         }
       ],
@@ -23832,6 +23851,10 @@
         },
         {
           "site": "src/state/keywordsAndCredits/costs.ts#installedProgramsForSimulchipCost",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/costs.ts#installedTrashCostCandidates",
           "kinds": []
         },
         {

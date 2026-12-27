@@ -55,7 +55,12 @@ export type Action =
   | { type: "basic_remove_tag" }
   /** CR 5.2.6h — {click}{click}{click}: Purge virus counters. */
   | { type: "basic_purge_virus" }
-  | { type: "play_operation"; cardId: string }
+  | {
+      type: "play_operation";
+      cardId: string;
+      /** The rezzed ice trashed for an additional cost to play (Mutate). */
+      costCardIds?: string[];
+    }
   | {
       type: "play_event";
       cardId: string;

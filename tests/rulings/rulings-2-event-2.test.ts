@@ -924,7 +924,7 @@ describe("Scavenge", () => {
   it("Scavenge: the program trashed to play it can be reinstalled from the heap, and Devadatta Drone's when-installed ability places its 2 power counters again (ruling 3)", () => {
     let s = rig();
     const credits = s.runner.credits;
-    s = choose(s, "trash-own-program:devadatta-drone-1");
+    s = choose(s, "cost-card:devadatta-drone-1");
     expect(choiceIds(s)).toContain("scavenge-heap:devadatta-drone-1");
     s = choose(s, "scavenge-heap:devadatta-drone-1");
     // Installing a program may first trash others (CR 8.5.6c): trash none.
@@ -944,7 +944,7 @@ describe("Scavenge", () => {
   // limit." (CR 8.5.6c; also CR 3.9.3b.)
   it("Scavenge: as part of the install, the Runner trashes installed programs to make room for the program it installs (ruling 2; CR 8.5.6c)", () => {
     let s = rig();
-    s = choose(s, "trash-own-program:corroder-1");
+    s = choose(s, "cost-card:corroder-1");
     s = choose(s, "scavenge-grip:self-modifying-code-1");
     // 3 MU in use; Self-modifying Code needs 2 of the 4: 1 more must go.
     expect(choiceIds(s)).toContain("choose-card:gordian-blade-1");

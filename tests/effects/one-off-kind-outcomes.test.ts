@@ -8735,22 +8735,54 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(after.state.corp.discardPile).not.toContain("arch-0");
   });
 
-  it("Trade-In: additional cost trashes installed hardware and records half install cost", () => {
+  it("Trade-In: additional cost trashes the only installed hardware and records half install cost", () => {
     const s = createInitialState();
     put(s, "trade-in", "ti-1", "runner:play-area");
     put(s, "desperado", "hw-1", "runner:installed");
     setZone(s, "runner:installed", ["hw-1"]);
     runKind(s, "ti-1", "trash_hardware_additional_cost");
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "trade-in-hw:hw-1",
+    // The only piece of hardware: nothing to choose.
+    expect(s.pendingChoice).toBeNull();
+    expect(s.runner.discardPile).toContain("hw-1");
+    expect(s.turn.tradeInCredits).toBe(1); // floor(3/2)
+  });
+
+  it("Sell Out played by another card: with two installed resources, the Runner chooses which one it trashes (CR 1.16.10)", () => {
+    let s = createInitialState();
+    put(s, "sell-out", "so-1", "runner:play-area");
+    put(s, "daily-casts", "res-1", "runner:installed");
+    put(s, "kati-jones", "res-2", "runner:installed");
+    put(s, "desperado", "hw-1", "runner:installed");
+    setZone(s, "runner:installed", ["res-1", "res-2", "hw-1"]);
+    runKind(s, "so-1", "trash_own_resource");
+    expect(s.pendingChoice?.chooser).toBe("runner");
+    expect(s.pendingChoice?.options.map((o) => [o.id, o.label])).toEqual([
+      ["trash-own:res-1", "Trash Daily Casts"],
+      ["trash-own:res-2", "Trash Kati Jones"],
     ]);
-    const after = applyAction(s, {
+    const r = applyAction(s, {
       type: "choose_option",
-      optionId: "trade-in-hw:hw-1",
+      optionId: "trash-own:res-2",
     });
-    if (!after.ok) throw new Error(after.error);
-    expect(after.state.runner.discardPile).toContain("hw-1");
-    expect(after.state.turn.tradeInCredits).toBe(1); // floor(3/2)
+    if (!r.ok) throw new Error(r.error);
+    s = r.state;
+    expect(s.runner.discardPile).toEqual(["res-2"]);
+    expect(s.runner.installed).toEqual(["res-1", "hw-1"]);
+  });
+
+  it("Trade-In: with two installed pieces of hardware, the Runner chooses which one the additional cost trashes (CR 1.16.10)", () => {
+    const s = createInitialState();
+    put(s, "trade-in", "ti-1", "runner:play-area");
+    put(s, "desperado", "hw-1", "runner:installed");
+    put(s, "clone-chip", "hw-2", "runner:installed");
+    setZone(s, "runner:installed", ["hw-1", "hw-2"]);
+    runKind(s, "ti-1", "trash_hardware_additional_cost");
+    expect(s.pendingChoice?.chooser).toBe("runner");
+    expect(s.pendingChoice?.options.map((o) => [o.id, o.label])).toEqual([
+      ["trade-in-hw:hw-1", "Trash Desperado (additional cost)"],
+      ["trade-in-hw:hw-2", "Trash Clone Chip (additional cost)"],
+    ]);
+    expect(s.runner.installed).toEqual(["hw-1", "hw-2"]);
   });
 
   it("Power Grid Overload: trashes hardware with install cost ≤ last trace excess", () => {
@@ -9109,24 +9141,18 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(s.runner.installed).toEqual(["prog-1"]);
   });
 
-  it("Mutate: additional cost trashes a chosen rezzed piece of ice", () => {
+  it("Mutate: additional cost trashes the only rezzed piece of ice", () => {
     const s = createInitialState();
     put(s, "mutate", "mut-1", "corp:play-area");
     const ice = put(s, "ice-wall", "iw-1", "server:hq:ice");
     ice.rezzed = true;
     s.servers["hq"]!.ice = ["iw-1"];
     runKind(s, "mut-1", "trash_rezzed_ice_additional_cost");
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "mutate-trash:iw-1",
-    ]);
-    const after = applyAction(s, {
-      type: "choose_option",
-      optionId: "mutate-trash:iw-1",
-    });
-    if (!after.ok) throw new Error(after.error);
-    expect(after.state.corp.discardPile).toContain("iw-1");
-    expect(after.state.servers["hq"]!.ice).toEqual([]);
-    expect(after.state.turn.mutateTrashedIce).toEqual({
+    // The only rezzed ice: nothing to choose.
+    expect(s.pendingChoice).toBeNull();
+    expect(s.corp.discardPile).toContain("iw-1");
+    expect(s.servers["hq"]!.ice).toEqual([]);
+    expect(s.turn.mutateTrashedIce).toEqual({
       iceId: "iw-1",
       serverId: "hq",
       index: 0,

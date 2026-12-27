@@ -313,6 +313,16 @@ function facelessNamed(
   );
 }
 
+/** The picks still to make, without the engine's own window id. */
+function publicExclusiveChoices(
+  state: GameState,
+): GameState["pendingExclusiveChoices"] {
+  if (!state.pendingExclusiveChoices) return null;
+  const copy = structuredClone(state.pendingExclusiveChoices);
+  delete copy.windowId;
+  return copy;
+}
+
 function publicPendingChoice(
   state: GameState,
   viewer: Viewer,
@@ -321,6 +331,8 @@ function publicPendingChoice(
   const choice = state.pendingChoice;
   if (!choice) return null;
   const copy = structuredClone(choice);
+  // An ability the viewer may not know of can be what waits (CR 10.2.2a).
+  delete copy.windowId;
   if (viewer === choice.chooser) {
     copy.options = copy.options.map((option) =>
       chooserOption(state, option, choice.chooser, hidden),
@@ -690,6 +702,10 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
     },
     setAside: setAsideViews(state, hidden),
     badPublicityFund: state.badPublicityFund ?? 0,
+    // A copy: the view may not share the state's own object.
+    revealedBids: state.turn.revealedBids
+      ? { ...state.turn.revealedBids }
+      : null,
     servers: Object.values(state.servers).map((server) => ({
       id: server.id,
       kind: server.kind,
@@ -719,9 +735,11 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
         const card = state.cards[id];
         // A host whose text makes its hosted cards' gains public shows its
         // face.
-        const hostedPublic = (card.hostedCardIds ?? []).some(
-          (hid) => state.cards[hid]?.hostAgendaGainsPublic,
+        // Stryker disable MethodExpression,ArrowFunction: survivor: Transparency Initiative, the only card with this text, turns its agenda faceup as it is hosted, so the face already shows
+        const hostedPublic = card.hostedCardIds?.some(
+          (hid) => state.cards[hid]!.hostAgendaGainsPublic,
         );
+        // Stryker restore MethodExpression,ArrowFunction
         const face = hostedPublic
           ? { title: card.title, type: card.type }
           : faceFor(card, hidden);
@@ -786,12 +804,10 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
     reveals: structuredClone(state.reveals ?? []),
     // A look is seen by the player looking and no one else (CR 1.21.2).
     looks: structuredClone(
-      (state.looks ?? []).filter((event) => event.by === viewer),
+      state.looks?.filter((event) => event.by === viewer) ?? [],
     ),
     pendingChoice: shownChoice,
-    pendingExclusiveChoices: state.pendingExclusiveChoices
-      ? structuredClone(state.pendingExclusiveChoices)
-      : null,
+    pendingExclusiveChoices: publicExclusiveChoices(state),
     pendingStartRunOnMark: state.pendingStartRunOnMark
       ? structuredClone(state.pendingStartRunOnMark)
       : null,

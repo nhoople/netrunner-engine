@@ -2,13 +2,7 @@ import type { Action } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
 import type { TimingCursor } from "../state/types/windows.js";
 import type { TurnPhase } from "../state/types/turn.js";
-import { resumePendingStoredConditionals } from "../state/triggers/storedTriggers.js";
-import {
-  turnBeginPaused,
-  pendingTurnBeginIds,
-  noteOpenTurnBeginWaiting,
-  type StepKind,
-} from "./graph/stepHelpers.js";
+import type { StepKind } from "./graph/stepHelpers.js";
 import { OPENING_STEP_DEFS } from "./graph/openingSteps.js";
 import { CORP_TURN_STEP_DEFS } from "./graph/corpTurnSteps.js";
 import { RUNNER_TURN_STEP_DEFS } from "./graph/runnerTurnSteps.js";
@@ -19,24 +13,6 @@ import { MOVEMENT_STEP_DEFS } from "./graph/movementSteps.js";
 import { SUCCESS_STEP_DEFS } from "./graph/successSteps.js";
 import { RUN_ENDS_STEP_DEFS } from "./graph/runEndsSteps.js";
 import { BREACH_STEP_DEFS } from "./graph/breachSteps.js";
-
-/**
- * Resume still-pending Runner turn-begin instances left on the bag when an
- * earlier one opened an interrupt (CR 9.6.5d). Newly-marked checkpoint scoop
- * (CR 10.3.2) keeps nested checkpoints from stealing these leftovers.
- */
-export function resumeRunnerTurnBeginAbilities(state: GameState): void {
-  if (turnBeginPaused(state)) return;
-  const turnBegin = new Set(pendingTurnBeginIds(state));
-  if (turnBegin.size === 0) return;
-  // Abilities that became pending while the turn-begin window was paused
-  // are in a nested window and resolve first (CR 9.2.8a); then the
-  // turn-begin window itself. Older windows are not this structure's.
-  resumePendingStoredConditionals(state, (ids) =>
-    ids.some((id) => turnBegin.has(id)),
-  );
-  noteOpenTurnBeginWaiting(state);
-}
 
 export interface TimingStepDef {
   key: string;

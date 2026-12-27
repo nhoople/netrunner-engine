@@ -313,6 +313,7 @@ export function beginCorpTurnFlags(state: GameState): void {
   }
   state.turn = {
     ...state.turn,
+    revealedBids: undefined,
     // The Corp's turn has not begun yet (11.2_1_d comes after this step).
     corpTurnBegan: false,
     // Nor has its mandatory draw (CR 5.3.2).

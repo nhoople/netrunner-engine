@@ -5,9 +5,11 @@
  * set of cards would pay it, the payer says which. The action waits as a
  * pending cost until the picks are in, and nothing is paid before then.
  */
+import { revealedBids } from "../state/turnAndActions/psi.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import {
   costCardNeed,
+  installedTrashCostCandidates,
   type CostCardNeed,
 } from "../state/keywordsAndCredits/costs.js";
 import { cloneState, log } from "../state/setupAndEnd/createGame.js";
@@ -109,12 +111,27 @@ export function costCardNeedForAction(
       if (!found) return null;
       return costCardNeed(state, found.payer, found.cost, found.card);
     }
+    case "play_operation":
     case "play_event": {
       const card = state.cards[action.cardId];
-      const count = gripCardsTrashedToPlay(card?.playAdditionalCost);
-      if (!card || count <= 0 || !state.runner.hand.includes(action.cardId)) {
-        return null;
+      if (!card) return null;
+      const cost = card.playAdditionalCost;
+      const installed =
+        cost?.op === "do"
+          ? installedTrashCostCandidates(state, cost.action)
+          : null;
+      if (installed) {
+        return {
+          payer: card.side,
+          candidates: installed,
+          count: 1,
+          what: "trash as an additional cost",
+          hidden: false,
+          sourceId: action.cardId,
+        };
       }
+      const count = gripCardsTrashedToPlay(cost);
+      if (count <= 0) return null;
       return {
         payer: "runner",
         candidates: state.runner.hand.filter((id) => id !== action.cardId),
@@ -435,6 +452,9 @@ export function openCreditChoice(
 ): void {
   const { payer, amount, lose, from, sourceId, min, max } = question;
   const what = question.what();
+  // Both bids are known while a psi game is paid for (CR 10.14.4c).
+  if (action.type === "psi_corp_bid")
+    state.turn.revealedBids = revealedBids(state.psi!, action.amount);
   const choice = state.pendingChoice;
   const cost = state.pendingCost;
   state.pendingCost = {

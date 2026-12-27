@@ -58,6 +58,7 @@ import {
   setBmCounter,
   applyDeckOrderKinds,
 } from "../searchAndDeck/deckOrderKinds.js";
+import { installedTrashCostPool } from "../../state/keywordsAndCredits/costs.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
 import { openHiddenZoneChoice } from "../../state/visibility/hiddenZoneChoice.js";
 
@@ -1871,19 +1872,19 @@ export function applyCorpInstalledTrashKinds(
       return { ok: true };
     }
     case "trash_rezzed_ice_additional_cost": {
-      const rezzed: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of server.ice) {
-          const c = state.cards[id];
-          if (c?.rezzed) rezzed.push(id);
-        }
-      }
+      const rezzed = installedTrashCostPool(state, action);
       if (rezzed.length === 0) {
         return {
           ok: false,
           error: "No rezzed ice to trash for Mutate.",
           cites: [],
         };
+      }
+      if (rezzed.length === 1) {
+        return applyPrimitive(ctx, {
+          kind: "mutate_record_trashed_ice",
+          iceId: rezzed[0]!,
+        });
       }
       openPendingChoose(state, {
         sourceId,

@@ -938,7 +938,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     ).toBe(true);
   });
 
-  it.skip("Dadiana Chacon: triggering Order of Sol first does not save her; she is still trashed at 0 credits (ruling 1; filed, area 11, CR 1.2.1: Order of Sol first saves her)", () => {
+  it("Dadiana Chacon: triggering Order of Sol first does not save her; she is still trashed at 0 credits (ruling 1; CR 9.6.7)", () => {
     let s = newGame({
       grip: [
         "dadiana-chacon",

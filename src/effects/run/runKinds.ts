@@ -615,11 +615,6 @@ export function applyRunKinds(
       log(state, `Jak Sinclair — next run cannot use programs.`);
       return { ok: true };
     }
-    case "rigged_results_corp_guessed_right": {
-      log(state, `Rigged Results — Corp guessed correctly; no run.`);
-      return { ok: true };
-    }
-
     case "rigged_results_corp_guessed_wrong": {
       const iceIds: string[] = [];
       for (const server of Object.values(state.servers)) {

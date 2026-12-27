@@ -5,9 +5,9 @@
     "rulings": 1461,
     "cards": 893,
     "superseded": 200,
-    "fullyTested": 908,
-    "partlyTested": 315,
-    "filed": 193,
+    "fullyTested": 911,
+    "partlyTested": 314,
+    "filed": 191,
     "unreachable": 45,
     "uncited": 0
   },
@@ -23,9 +23,9 @@
     {
       "type": "resource",
       "rulings": 179,
-      "fullyTested": 104,
-      "partlyTested": 49,
-      "filed": 23,
+      "fullyTested": 107,
+      "partlyTested": 48,
+      "filed": 21,
       "uncited": 0
     },
     {
@@ -1154,11 +1154,11 @@
     ],
     "d4v1d#1": [],
     "dadiana-chacon#1": [
-      "rulings-2-resource-1.test.ts › Dadiana Chacon: triggering Order of Sol first does not save her; she is still trashed at 0 credits (ruling 1; filed, area 11, CR 1.2.1: Order of Sol first saves her)"
+      "rulings-2-resource-1.test.ts › Dadiana Chacon: triggering Order of Sol first does not save her; she is still trashed at 0 credits (ruling 1; CR 9.6.7)"
     ],
     "dadiana-chacon#2": [
-      "rulings-3b-resource-1.test.ts › Dadiana Chacon: paying Sure Gamble's 5 credits with the last 5 trashes her for 3 meat damage before the event resolves, so a Runner with 2 other cards in the grip is flatlined (ruling 2; filed, area 15, CR 8.6.7a, 10.3.4, 9.6.7a: she does not trigger at 0 credits)",
-      "rulings-3b-resource-1.test.ts › Dadiana Chacon: control, with 3 other cards in the grip the Runner loses them all, survives and gains Sure Gamble's 9 credits (ruling 2; filed, area 15, CR 8.6.7a, 10.3.4: she does not trigger at 0 credits)"
+      "rulings-3b-resource-1.test.ts › Dadiana Chacon: paying Sure Gamble's 5 credits with the last 5 trashes her for 3 meat damage before the event resolves, so a Runner with 2 other cards in the grip is flatlined (ruling 2; CR 1.16.3, 9.6.7a)",
+      "rulings-3b-resource-1.test.ts › Dadiana Chacon: control, with 3 other cards in the grip the Runner loses them all, survives and gains Sure Gamble's 9 credits (ruling 2; CR 1.16.3)"
     ],
     "daeg-first-net-cat#1": [
       "rulings-3b-resource-1.test.ts › Daeg, First Net-Cat: after a steal, Angel Arena with 2 power counters may be charged to 3, and WAKE Implant v2A-JRJ with none may not (ruling 1; CR 10.10.1)"
@@ -3354,8 +3354,8 @@
       "rulings-2-asset-1.test.ts › PAD Factory: the Corp cannot choose a card that is not installed to place the token on (ruling 3; CR 1.15)"
     ],
     "pad-tap#1": [
-      "rulings-2-resource-2.test.ts › PAD Tap: the Corp gaining credits from Hedge Fund lets the Runner gain 1 credit (ruling 1)",
-      "rulings-2-resource-2.test.ts › PAD Tap: the Corp taking credits from Adonis Campaign is gaining credits through a card ability, so the Runner may gain 1 credit (ruling 1; filed, area 15, CR 1.2.1: Adonis Campaign credits do not trigger it)"
+      "rulings-2-resource-2.test.ts › PAD Tap: the Corp taking credits from Adonis Campaign is gaining credits through a card ability, so the Runner may gain 1 credit (ruling 1; CR 1.10.4a)",
+      "rulings-2-resource-2.test.ts › PAD Tap: the Corp gaining credits from Hedge Fund lets the Runner gain 1 credit (ruling 1)"
     ],
     "paintbrush#2": [
       "rulings-2-program-2.test.ts › Paintbrush: with no run after it is used, the gained subtype ends as the turn passes to the Corp, so on the Runner's next run Mongoose cannot break Ice Wall (ruling 2)"
@@ -5435,7 +5435,6 @@
     "oppo-research#2",
     "out-of-the-ashes#1",
     "pad-factory#3",
-    "pad-tap#1",
     "paperclip#1",
     "parasite#4",
     "patchwork#2",
@@ -5599,8 +5598,6 @@
     "customized-secretary#1",
     "cyberdelia#1",
     "cybersand-harvester#1",
-    "dadiana-chacon#1",
-    "dadiana-chacon#2",
     "daily-business-show#2",
     "daniela-jorge-inacio#1",
     "data-breach#1",

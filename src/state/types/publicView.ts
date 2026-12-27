@@ -23,6 +23,15 @@ import type {
   TimingCursor,
 } from "./windows.js";
 
+/** The bids of a psi game once both are in and revealed (CR 10.14.4). */
+export interface RevealedBids {
+  runner: number;
+  /** The Corp's bid, or what they guessed when `corpGuessed`. */
+  corp: number | "even" | "odd";
+  /** The Corp guessed the Runner's bid instead of bidding (Push Your Luck, Rigged Results). */
+  corpGuessed: boolean;
+}
+
 /**
  * Who a public view is for: a seat, or a spectator, who sees open
  * information only (CR 10.2.3a).
@@ -209,6 +218,8 @@ export interface PublicView {
   setAside: PublicSetAsideCardView[];
   /** Credits in the bad publicity fund (CR 10.6.2). Open to every seat. */
   badPublicityFund: number;
+  /** The bids revealed by the most recent psi game this turn, else null. Open to every seat (CR 10.14.4, 10.2.3a). */
+  revealedBids: RevealedBids | null;
   servers: Array<{
     id: ServerId;
     kind: Server["kind"];
