@@ -681,7 +681,7 @@ describe("Semak-samun: suffering damage as a cost (CR 1.16.11b, 1.16.1a, 10.4.1)
     return pick(s, "unless-pay");
   }
 
-  it.skip("Semak-samun: the 3 net damage the Runner chooses to suffer cannot be prevented with AirbladeX (JSRF Ed.) (ruling 1; filed, area 11, CR 1.16.11b: a prevention is offered for damage that pays a cost)", () => {
+  it("Semak-samun: the 3 net damage the Runner chooses to suffer cannot be prevented with AirbladeX (JSRF Ed.) (ruling 1; CR 1.16.1a)", () => {
     let s = suffer(facing("semak-samun", "airbladex-jsrf-ed"));
     expect(listed(s, airblade)).toBe(false);
     s = goPast(s);
@@ -698,7 +698,7 @@ describe("Semak-samun: suffering damage as a cost (CR 1.16.11b, 1.16.1a, 10.4.1)
     expect(power(s, "airbladex-jsrf-ed-1")).toBe(2);
   });
 
-  it.skip("Semak-samun: Prāna Condenser is not offered for the 3 net damage the Runner chooses to suffer (ruling 2; filed, area 11, CR 1.16.11b: a prevention is offered for damage that pays a cost)", () => {
+  it("Semak-samun: Prāna Condenser is not offered for the 3 net damage the Runner chooses to suffer (ruling 2; CR 1.16.1a)", () => {
     let s = facing("semak-samun", "prana-condenser");
     const { credits } = s.corp;
     s = suffer(s);

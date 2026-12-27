@@ -31,13 +31,13 @@ import {
   abilityCost,
   basicTrashResourceCreditCost,
   basicRemoveTagCreditCost,
-  canPayCost,
   corpInstallCost,
   costBeginsWithClick,
   effectiveEventPlayCost,
   effectiveOperationExtraClicks,
   wirelessNetPavilionExtra,
 } from "../state/keywordsAndCredits/costs.js";
+import { canPayCost } from "../state/keywordsAndCredits/payability.js";
 import {
   runnerInstallDestinations,
   runnerInstallNeedsRoom,

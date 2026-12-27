@@ -462,6 +462,17 @@
         "cardDefFlags": 602
       },
       "reason": "15b: refresh_khondi_plaza_recurring is gone; the one refill step covers it"
+    },
+    {
+      "date": "2026-12-27",
+      "engine": "v1.148.64",
+      "cards": "v1.148.10",
+      "counts": {
+        "knownPrimitiveKinds": 1416,
+        "oneCardKinds": 729,
+        "cardDefFlags": 602
+      },
+      "reason": "15c: mark_additional_trash_cost_paid is an engine step no card names: it records that the additional cost to trash the accessed card was paid, so the trash is carried out"
     }
   ]
 }

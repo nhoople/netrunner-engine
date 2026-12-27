@@ -36,7 +36,6 @@ import {
   abilityNeedsEncounter,
   encounterBeginsConditional,
   approachedIceMissesStipulation,
-  canPayCost,
   abilityCostsXCredits,
   costBeginsWithClick,
   paidAbilityOpenIn,
@@ -45,6 +44,7 @@ import {
   returnSetAsideAdvancements,
   returnSetAsideVirusCounters,
 } from "../state/keywordsAndCredits/costs.js";
+import { canPayCost } from "../state/keywordsAndCredits/payability.js";
 import { noteCorpActionType } from "../state/turnAndActions/corpActionHooks.js";
 import { armNestedBreachIfPending } from "../state/access/access.js";
 import { runnerIsTagged } from "../state/keywordsAndCredits/tags.js";

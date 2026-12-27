@@ -13,6 +13,11 @@
  * choices that offer one.
  */
 import {
+  canPayAll,
+  forfeitableAgendas,
+  type CostPart,
+} from "../keywordsAndCredits/payability.js";
+import {
   ANY_OTHER_USE,
   type CreditUse,
 } from "../keywordsAndCredits/creditSources.js";
@@ -366,33 +371,18 @@ function hasAdditionalCost(costs: RezAdditionalCosts): boolean {
 }
 
 /**
- * Whether the Corp can pay a card's own additional cost to rez (CR
- * 1.16.4b): Plutus needs an agenda it may forfeit or 3 cards in HQ;
- * Valentão's "take 1 bad publicity" can always be paid.
- */
-function effectCostPayable(
-  state: GameState,
-  effect: Effect,
-  costs: RezAdditionalCosts,
-): boolean {
-  if (effect.op === "do" && effect.action.kind === "pay_rez_additional_cost") {
-    // Paid together with Hacktivist Meeting's random trash (CR 1.16.10b):
-    // trashing 3 from HQ must leave 1 more to trash.
-    const hq = 3 + (costs.trashFromHqAtRandom ? 1 : 0);
-    return forfeitableAgendas(state).length > 0 || state.corp.hand.length >= hq;
-  }
-  return true;
-}
-
-/**
  * A card's own additional cost to rez as it can be paid now: "remove 1
  * tag" is not a way to pay while the Runner has no tag (CR 1.16.1), and a
  * choice with one way left is that way.
  */
-function payableEffectCost(state: GameState, effect: Effect): Effect {
+function payableEffectCost(
+  state: GameState,
+  effect: Effect,
+  sourceId: string,
+): Effect {
   if (effect.op !== "choose") return effect;
-  const options = effect.options.filter(
-    (o) => o.id !== "remove-tag" || state.runner.tags > 0,
+  const options = effect.options.filter((o) =>
+    canPayAll(state, "corp", [{ effect: o.effect, sourceId }]),
   );
   if (options.length === 1) return options[0]!.effect;
   return { ...effect, options };
@@ -417,13 +407,19 @@ function additionalCostPicks(
   cardId: string,
   costs: RezAdditionalCosts,
 ): RezAdditionalPicks[] {
-  if (costs.effect && !effectCostPayable(state, costs.effect, costs)) {
-    return [];
-  }
-  if (costs.trashFromHqAtRandom && state.corp.hand.length === 0) return [];
+  const parts: CostPart[] = [
+    {
+      cost: {
+        forfeitAgenda: costs.forfeitAgenda,
+        trashFromHq: costs.trashFromHqAtRandom ? 1 : 0,
+      },
+    },
+  ];
+  if (costs.effect) parts.push({ effect: costs.effect, sourceId: cardId });
+  if (!canPayAll(state, "corp", parts)) return [];
   let picks: RezAdditionalPicks[] = [{}];
   if (costs.forfeitAgenda) {
-    picks = forfeitableAgendas(state).map((forfeit) => ({ forfeit }));
+    picks = forfeitableAgendas(state, "corp").map((forfeit) => ({ forfeit }));
   }
   if (costs.derezSubtype !== null) {
     const targets = derezCostTargets(state, cardId);
@@ -498,11 +494,6 @@ function rezForfeitPays(
   return pays > 0 ? pays : null;
 }
 
-/** The Corp's agendas it may forfeit to pay a cost (CR 1.16.3). */
-function forfeitableAgendas(state: GameState): string[] {
-  return state.corp.scoreArea.filter((id) => !state.cards[id]?.cannotForfeit);
-}
-
 /**
  * How the Corp pays a rez cost: credits, or an agenda forfeited for part or
  * all of it with credits for the rest (CR 1.16.2e).
@@ -550,7 +541,7 @@ function affordableRezPayments(
     );
   const ways: RezPayment[] = canPay("credits") ? ["credits"] : [];
   if (rezForfeitPays(state, cardId) === null) return ways;
-  for (const forfeit of forfeitableAgendas(state)) {
+  for (const forfeit of forfeitableAgendas(state, "corp")) {
     // Stryker disable next-line ObjectLiteral: equivalent: every agenda pays the same part of the cost
     if (canPay({ forfeit })) ways.push({ forfeit });
   }
@@ -922,7 +913,7 @@ export function rezCard(
   // of how to pay it (Valentão: bad publicity or a tag); the rez finishes
   // once it is paid, with nothing left to choose (CR 1.16.10b, 8.1.2e).
   if (additional.effect && !options.effectCostPaid) {
-    const cost = payableEffectCost(state, additional.effect);
+    const cost = payableEffectCost(state, additional.effect, cardId);
     const r = evalEffect(
       { state, sourceId: cardId },
       fx.seq(

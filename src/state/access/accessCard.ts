@@ -19,11 +19,13 @@
  * the rest. Its events: `access_card` when a card is accessed, and
  * `steal_agenda` when one is stolen (recipe step 9).
  */
-import {
-  canSpendCredits,
-  spendCredits,
-} from "../keywordsAndCredits/spendCredits.js";
-import type { GameState, PaidAccessHost } from "../types/game.js";
+import { canPayAll } from "../keywordsAndCredits/payability.js";
+import { spendCredits } from "../keywordsAndCredits/spendCredits.js";
+import type {
+  AccessTrashMeans,
+  GameState,
+  PaidAccessHost,
+} from "../types/game.js";
 import type { ApplyResult } from "../types/actions.js";
 import type { ZoneId } from "../types/shared.js";
 import { CR } from "../../timing/labels.js";
@@ -67,7 +69,8 @@ import {
   stealAdditionalCreditsForAgenda,
   stealCreditsFromRunnerCards,
   stealForbiddenThisAccess,
-  stealNetOrMeatPrevented,
+  stealAdditionalClicks,
+  stealCostParts,
 } from "../../actions/access.js";
 import {
   stealAtMidAccess,
@@ -81,10 +84,9 @@ import { accessedCardMoved } from "./movedDuringAccess.js";
 import { payDuringAccess, takePaidAccess } from "./paidAccess.js";
 import { accessHiddenFromASeat } from "../visibility/seatVisibility.js";
 import {
-  type AccessTrashMeans,
   type Refusal,
   accessTrashRefusal,
-  carryOutPaidTrash,
+  trashNowPaidFor,
   finishAccessRefusal,
   meansForAction,
   midAccessActions,
@@ -590,8 +592,10 @@ export function advanceFromMidAccess(state: GameState): ApplyResult {
       } else {
         const done = trashAccessedCard(state, id, means);
         if (!done.ok) return fail(done.error, done.cites);
-        if (paused(state)) return ok(state);
-        return completeAccessAndContinue(state);
+        if (paused(state) || done.paused) return ok(state);
+        // Not trashed for want of its additional cost: By Any Means' card may
+        // still be trashed another way (CR 7.1.4).
+        if (run.accessingCardId !== id) return completeAccessAndContinue(state);
       }
     }
     const actions = midAccessActions(state);
@@ -777,32 +781,24 @@ export function stealAccessedAgenda(
   if (next.pendingStealAgendaId === cardId) {
     return stealNowPaidFor(next, cardId);
   }
-  if (stealNetOrMeatPrevented(next, cardId, stealServerId)) {
+  const costs = stealCostParts(next, cardId, stealServerId);
+  if (!canPayAll(next, "runner", costs)) {
     return fail(
-      `Cannot suffer the damage to steal ${agenda?.title ?? cardId}.`,
-      [CR.stealingAgenda, CR.costInterruptStaticMandatory],
+      `Cannot pay every additional cost to steal ${agenda.title} (CR ${CR.additionalCostsTogether.number}).`,
+      [
+        CR.stealingAgenda,
+        CR.additionalCost,
+        CR.additionalCostsTogether,
+        CR.costInterruptStaticMandatory,
+      ],
     );
   }
-  const stealClicks = abilitiesSuppressed(next, cardId)
-    ? 0
-    : (agenda?.stealAdditionalClicks ?? 0);
-  if (stealClicks > 0 && next.runner.clicks < stealClicks) {
-    return fail(`Must spend ${stealClicks} [click] to steal ${agenda.title}.`, [
-      CR.stealingAgenda,
-      CR.additionalCost,
-    ]);
-  }
+  const stealClicks = stealAdditionalClicks(next, cardId);
   const stealCredits = stealAdditionalCreditsForAgenda(
     next,
     cardId,
     stealServerId,
   );
-  if (!canSpendCredits(next, "runner", stealCredits, ANY_OTHER_USE)) {
-    return fail(`Must pay ${stealCredits}¢ to steal ${agenda.title}.`, [
-      CR.stealingAgenda,
-      CR.additionalCost,
-    ]);
-  }
   if (stealClicks > 0) {
     next.runner.clicks -= stealClicks;
     log(
@@ -889,7 +885,17 @@ function hostPaidFor(state: GameState, paid: PaidAccessHost): void {
 export function carryOutPaidAccess(state: GameState): ApplyResult {
   const paid = takePaidAccess(state);
   if (paid?.act === "steal") return completeStealAgenda(state, paid.cardId);
-  if (paid?.act === "trash") carryOutPaidTrash(state, paid);
+  if (paid?.act === "trash") {
+    if (trashNowPaidFor(state, paid).paused || paused(state)) return ok(state);
+    // By Any Means' card, not trashed: the Runner may still use a mid-access
+    // ability on it (CR 7.1.4).
+    if (
+      paid.means.kind === "by_any_means" &&
+      state.run?.accessingCardId === paid.cardId
+    ) {
+      return advanceFromMidAccess(state);
+    }
+  }
   if (paid?.act === "host") {
     hostPaidFor(state, paid);
   }

@@ -99,6 +99,138 @@ function danielaTrash(r: Report): void {
   stackSize(r, "trash", s);
 }
 
+/** Report who is asked for Daniela's additional cost, and decline to pay it. */
+function declineHer(r: Report, s: GameState): GameState {
+  const no = option(s, /^do not trash/i);
+  r.fact("chooser(decline)", s.pendingChoice?.chooser ?? null, "decline");
+  r.fact("legal(decline)", !!no && legal(s, no), "decline");
+  return no ? attempt(s, no) : s;
+}
+
+/** Daniela is accessed in a remote; the Runner has `card` and a grip. */
+function accessHer(r: Report, card: string, grip: number, rezzed = true) {
+  const b = new Board(r, "runner", 10);
+  const cardId = b.rig(card);
+  if (card === "imp") b.card(cardId).virusCounters = 2;
+  const [daniela, server] = b.remote(DANIELA, rezzed);
+  b.grip(...Array.from({ length: grip }, () => "sure-gamble"));
+  stackOf(b, 10);
+  return { cardId, daniela, s: access(b.s, server, daniela) };
+}
+
+const danielaImp =
+  (grip: number, answer?: "pay" | "decline", rezzed = true): Driver =>
+  (r) => {
+    const { daniela, s: start } = accessHer(r, "imp", grip, rezzed);
+    const using: Action = { type: "access_trash_with_virus", cardId: daniela };
+    r.fact("legal(imp)", legal(start, using), "imp");
+    let s = r.snap("imp", attempt(start, using));
+    if (!answer) return stackSize(r, "imp", s);
+    if (answer === "pay") {
+      const yes = option(s, /^pay the additional cost/i);
+      r.fact(
+        "chooser(pay-additional)",
+        s.pendingChoice?.chooser ?? null,
+        "pay-additional",
+      );
+      if (yes) s = attempt(s, yes);
+      s = r.snap("pay-additional", s);
+      return stackSize(r, "pay-additional", s);
+    }
+    s = r.snap("decline", declineHer(r, s));
+    stackSize(r, "decline", s);
+    r.fact(
+      "legal(basic-trash-after)",
+      legal(s, trash(daniela)),
+      "basic-trash-after",
+    );
+  };
+
+function danielaGourmand(r: Report): void {
+  const { cardId, daniela, s: start } = accessHer(r, "gourmand", 5);
+  const using: Action = {
+    type: "access_trash_self_non_agenda_draw",
+    cardId: daniela,
+    gourmandId: cardId,
+  };
+  r.fact("legal(gourmand)", legal(start, using), "gourmand");
+  let s = r.snap("gourmand", attempt(start, using));
+  s = r.snap("decline", declineHer(r, s));
+  stackSize(r, "decline", s);
+}
+
+function danielaCarnivore(r: Report): void {
+  const { s: start } = accessHer(r, "carnivore", 3);
+  const using: Action = { type: "access_trash_from_grip" };
+  r.fact("legal(carnivore)", legal(start, using), "carnivore");
+  let s = attempt(start, using);
+  for (let n = 0; n < 2; n++) {
+    const pick = option(s, /Sure Gamble/);
+    if (pick) s = raw(s, pick);
+  }
+  s = r.snap("carnivore", s);
+  stackSize(r, "carnivore", s);
+}
+
+function danielaByAnyMeans(r: Report): void {
+  const b = new Board(r, "runner", 10);
+  const [daniela, server] = b.remote(DANIELA, true);
+  const [event] = b.grip(
+    "by-any-means",
+    ...Array.from({ length: 5 }, () => "sure-gamble"),
+  );
+  stackOf(b, 10);
+  let s = toRunnerAction(play(b.s, event));
+  s.runner.credits = 10;
+  s = r.snap(
+    "access",
+    walk(run(s, server), (x) => !x.run || !!option(x, /^do not trash/i)),
+  );
+  s = r.snap("decline", declineHer(r, s));
+  stackSize(r, "decline", s);
+  const move = trash(daniela);
+  r.fact("legal(basic-trash)", legal(s, move), "decline");
+  s = r.snap("basic-trash", attempt(s, move));
+  stackSize(r, "basic-trash", s);
+}
+
+function danielaOperative(r: Report): void {
+  const b = new Board(r, "runner", 10);
+  const operative = b.rig("political-operative");
+  b.remote(DANIELA, true);
+  b.grip(...Array.from({ length: 5 }, () => "sure-gamble"));
+  stackOf(b, 10);
+  // To the paid ability window after an action.
+  const start = raw(b.s, { type: "basic_gain_credit" });
+  start.runner.credits = 10;
+  const using = use(operative, "political-operative-trash");
+  r.fact("legal(operative)", legal(start, using), "operative");
+  let s = attempt(start, using);
+  const target = option(s, /Daniela/);
+  if (target) s = attempt(s, target);
+  s = r.snap("operative", s);
+  s = r.snap("decline", declineHer(r, s));
+  stackSize(r, "decline", s);
+}
+
+function danielaApocalypse(r: Report): void {
+  const b = new Board(r, "runner", 10);
+  b.remote(DANIELA, true);
+  b.remote("pad-campaign");
+  b.ice("ice-wall", "hq", false);
+  const [event] = b.grip(
+    "apocalypse",
+    ...Array.from({ length: 5 }, () => "sure-gamble"),
+  );
+  stackOf(b, 10);
+  b.s.turn.successfulHqRunThisTurn = true;
+  b.s.turn.successfulRdRunThisTurn = true;
+  b.s.turn.successfulArchivesRunThisTurn = true;
+  let s = r.snap("apocalypse", play(b.s, event));
+  s = r.snap("decline", declineHer(r, s));
+  stackSize(r, "decline", s);
+}
+
 function dormFunhouse(r: Report): void {
   const b = new Board(r, "runner", 5);
   b.s.runner.clicks = 4;
@@ -302,7 +434,7 @@ function valentao(r: Report): void {
   b.s.runner.tags = 1;
   const rezzing: Action = { type: "rez_ice", cardId: ice };
   let s = walk(run(b.s, "hq"), (x) => legal(x, rezzing));
-  s = r.snap("approach", s);
+  s = r.snap("approach-ice", s);
   r.fact("legal(rez)", legal(s, rezzing), "rez");
   s = attempt(s, rezzing);
   const tag = option(s, /tag/i);
@@ -327,6 +459,15 @@ export const drivers: Record<string, Driver> = {
   "1.16.10b-daniela-obokata#b": obokata(4),
   "1.16.10b-daniela-obokata#c": obokata(6),
   "1.16.10b-daniela-basic-trash": danielaTrash,
+  "1.16.10c-daniela-imp#a": danielaImp(5, "pay"),
+  "1.16.10c-daniela-imp#b": danielaImp(5, "decline"),
+  "1.16.10b-daniela-imp-one-card": danielaImp(1),
+  "1.16.10a-daniela-gourmand": danielaGourmand,
+  "1.16.10b-daniela-carnivore": danielaCarnivore,
+  "1.16.10a-daniela-by-any-means": danielaByAnyMeans,
+  "1.16.10a-daniela-political-operative": danielaOperative,
+  "1.16.10a-daniela-apocalypse": danielaApocalypse,
+  "1.8.6-daniela-unrezzed-imp": danielaImp(5, undefined, false),
   "1.16.1b-dorm-computer-funhouse": dormFunhouse,
   "1.16.11b-419-expose#a": scammer(0),
   "1.16.11b-419-expose#b": scammer(1),

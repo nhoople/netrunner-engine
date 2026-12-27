@@ -1740,66 +1740,6 @@
   },
   {
     "batch": "fx-facedown-upgrades",
-    "case": "1.16.10b-daniela-steal-one-card",
-    "observations": [
-      {
-        "key": "steal::legal(steal)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "steal::zone(Project Atlas)",
-        "expected": "root:remote",
-        "engine": "runner-score"
-      },
-      {
-        "key": "steal::runner.grip",
-        "expected": 1,
-        "engine": 0
-      },
-      {
-        "key": "steal::runner.score",
-        "expected": 0,
-        "engine": 2
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.16.10b",
-    "area": "area 15",
-    "note": "A cost that cannot be paid in full is not paid at all, and the move is not allowed (CR 1.16.10b). The engine takes the 1 card there is as Daniela's 2-card additional cost and lets the Runner steal. Also skipped in tests/state/continuous/inactive-corp-card-abilities.test.ts."
-  },
-  {
-    "batch": "fx-facedown-upgrades",
-    "case": "1.16.10b-daniela-trash-one-card",
-    "observations": [
-      {
-        "key": "trash::legal(trash)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "trash::zone(Daniela Jorge Inácio)",
-        "expected": "root:remote",
-        "engine": "archives"
-      },
-      {
-        "key": "trash::runner.grip",
-        "expected": 1,
-        "engine": 0
-      },
-      {
-        "key": "trash::runner.credits",
-        "expected": 10,
-        "engine": 8
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.16.10b",
-    "area": "area 15",
-    "note": "A cost that cannot be paid in full is not paid at all, and the move is not allowed (CR 1.16.10b). The engine takes the 1 card there is as Daniela's 2-card additional cost and lets the Runner trash her. Also skipped in tests/state/continuous/inactive-corp-card-abilities.test.ts."
-  },
-  {
-    "batch": "fx-facedown-upgrades",
     "case": "1.16.1c-azef-cost-trashes-other-server-sansan",
     "observations": [
       {
@@ -2144,36 +2084,6 @@
     "rule": "9.12.2c",
     "area": "area 15",
     "note": "Taking 3 bad publicity by one instruction is one event, so The Outfit pays 3 once and Profiteering pays 15. The engine leaves the Corp on 8, not 23"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.16.1-cacophony-counters#a",
-    "observations": [
-      {
-        "key": "end-actions::legal(end-actions)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.16.1",
-    "area": "area 15",
-    "note": "Cacophony's cost of 2 power counters cannot be paid with none. The engine offers it"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.16.1-cacophony-counters#b",
-    "observations": [
-      {
-        "key": "end-actions::legal(end-actions)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.16.1",
-    "area": "area 15",
-    "note": "Cacophony's cost of 2 power counters cannot be paid with 1. The engine offers it"
   },
   {
     "batch": "area-15",
@@ -3305,5 +3215,45 @@
     "rule": "9.6.7",
     "area": "area 15",
     "note": "A card with no credits left on it is trashed again at the next checkpoint after its trash was prevented. Belongs with loading and emptying cards (slice 15d)"
+  },
+  {
+    "batch": "area-15",
+    "case": "1.16.10b-same-old-thing-isolation#a",
+    "observations": [
+      {
+        "key": "play::zone(Daily Casts)",
+        "expected": "heap",
+        "engine": "rig"
+      },
+      {
+        "key": "play::runner.heap",
+        "expected": 3,
+        "engine": 2
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.16.10b",
+    "area": "area 15",
+    "note": "Same Old Thing plays Isolation from the heap without asking for its additional cost, trashing a resource (area 15, 15c's next part)"
+  },
+  {
+    "batch": "area-15",
+    "case": "1.16.10b-same-old-thing-isolation#b",
+    "observations": [
+      {
+        "key": "play::legal(play)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "play::runner.credits",
+        "expected": 3,
+        "engine": 8
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.16.10b",
+    "area": "area 15",
+    "note": "Same Old Thing plays Isolation from the heap without asking for its additional cost, trashing a resource (area 15, 15c's next part)"
   }
 ]

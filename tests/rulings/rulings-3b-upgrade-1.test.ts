@@ -613,7 +613,7 @@ describe("Daniela Jorge Inácio rulings (CR 1.16.10, 4.2.3)", () => {
   const toBottom = (before: GameState, after: GameState) =>
     after.runner.deck.slice(before.runner.deck.length);
 
-  it.skip("Daniela Jorge Inácio: trashing her with Carnivore costs 2 random cards from the grip besides Carnivore's own 2 (ruling 1; filed, area 15, CR 1.16.10, 1.16.10c: her additional cost is charged only with the basic trash)", () => {
+  it("Daniela Jorge Inácio: trashing her with Carnivore costs 2 random cards from the grip besides Carnivore's own 2 (ruling 1; CR 1.16.10, 1.16.10c)", () => {
     const s = carnivoreOn(daniela);
     const { paid, declined } = askedForCost(s);
     expect(paid.runner.hand).toHaveLength(1);
@@ -625,7 +625,7 @@ describe("Daniela Jorge Inácio rulings (CR 1.16.10, 4.2.3)", () => {
     expect(zone(declined, `${daniela}-1`)).toMatch(/:root$/);
   });
 
-  it.skip("Daniela Jorge Inácio: trashing her with Charm Offensive when the run ends costs 2 random cards from the grip (ruling 1; follow-up; filed, area 15, CR 1.16.10, 1.16.10a: her additional cost is charged only with the basic trash)", () => {
+  it("Daniela Jorge Inácio: trashing her with Charm Offensive when the run ends costs 2 random cards from the grip (ruling 1; follow-up; CR 1.16.10, 1.16.10a)", () => {
     const s = charmOn(daniela, ["diesel", "corroder"]);
     const { paid, declined } = askedForCost(s);
     expect(paid.runner.hand).toHaveLength(1);
@@ -635,7 +635,7 @@ describe("Daniela Jorge Inácio rulings (CR 1.16.10, 4.2.3)", () => {
     expect(zone(declined, `${daniela}-1`)).toBe("server:hq:root");
   });
 
-  it.skip("control: with 1 card in the grip her additional cost cannot be paid, so Charm Offensive leaves Daniela Jorge Inácio installed (filed, area 15, CR 1.16.10: she is trashed at no additional cost)", () => {
+  it("control: with 1 card in the grip her additional cost cannot be paid, so Charm Offensive leaves Daniela Jorge Inácio installed (CR 1.16.10)", () => {
     let s = charmOn(daniela, []);
     if (s.pendingChoice) s = pick(s, /decline/);
     s = pass(s);

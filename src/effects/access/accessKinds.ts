@@ -242,6 +242,13 @@ export function applyAccessKinds(
   const { state, sourceId } = ctx;
   const source = state.cards[sourceId];
   switch (action.kind) {
+    case "mark_additional_trash_cost_paid": {
+      // The trash that waits goes ahead (Daniela Jorge Inácio, CR 1.16.10c).
+      const paid = state.pendingPaidAccess;
+      if (paid?.act === "trash") paid.additionalCost = "paid";
+      return { ok: true };
+    }
+
     case "trash_accessed_card": {
       const cardId = state.run?.accessingCardId;
       if (!cardId) {
@@ -750,6 +757,9 @@ export function applyAccessKinds(
         log(state, `Shattered Remains — no advancement counters.`);
         return { ok: true };
       }
+      // "You may pay 1[credit]" is a cost only a Corp with 1 credit can pay
+      // (CR 1.16.11a).
+      if (!canPayForAbility(ctx, "corp", 1)) return { ok: true };
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",

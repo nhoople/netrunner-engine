@@ -17,10 +17,10 @@ import {
   abilityCost,
   abilityNeedsEncounter,
   approachedIceMissesStipulation,
-  canPayCost,
   costBeginsWithClick,
   paidAbilityOpenIn,
 } from "../state/keywordsAndCredits/costs.js";
+import { canPayCost } from "../state/keywordsAndCredits/payability.js";
 import { directHostedTakeFromEmpty } from "../state/keywordsAndCredits/hostedCredits.js";
 import { agendaPointsFor } from "../state/turnAndActions/scoring.js";
 import {

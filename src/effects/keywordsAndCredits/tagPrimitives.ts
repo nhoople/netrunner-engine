@@ -24,6 +24,10 @@ import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
 import { fireOnFirstTagThisTurn } from "../../state/triggers/miscConditionalHooks.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
+import {
+  findPreventFirstTagEachRun,
+  runForTags,
+} from "../../state/damageAndPrevention/preventedCosts.js";
 import { preventInstruction } from "../../state/damageAndPrevention/prevent.js";
 
 type PrimResult =
@@ -31,52 +35,11 @@ type PrimResult =
 
 type EvalEffect = (ctx: EffectCtx, effect: Effect) => PrimResult;
 
-function findPreventFirstTagEachRun(state: GameState): string | null {
-  const idCard = state.cards[state.runner.identityId];
-  if (
-    idCard?.preventFirstTagEachRun &&
-    !abilitiesSuppressed(state, idCard.id)
-  ) {
-    return idCard.id;
-  }
-  for (const rid of state.runner.installed) {
-    if (abilitiesSuppressed(state, rid)) continue;
-    if (state.cards[rid]?.preventFirstTagEachRun) return rid;
-  }
-  return null;
-}
-
-/**
- * The run during which the Runner would take tags, or null outside a run.
- * Jesminder Sareen prints "the first time each run you would take 1 or more
- * tags": the run records that first time, so a second run in the same turn
- * meets it again (CR 1.2.1, 9.9.5a).
- */
-function runForTags(state: GameState): GameState["run"] {
-  return state.run && !state.run.isPostRunBreach ? state.run : null;
-}
-
-/**
- * Nested cost "take N tags" is unpayable when a static/mandatory interrupt
- * would prevent that tag payment (CR 1.16.1b).
- */
-export function canPayTakeTagsNestedCost(
-  state: GameState,
-  amount: number,
-): boolean {
-  if (amount <= 0) return true;
-  const preventSrc = findPreventFirstTagEachRun(state);
-  if (!preventSrc) return true;
-  const run = runForTags(state);
-  // The first tags this run would be prevented by 1, so 1 tag is unpayable.
-  if (run && !run.runnerWouldTakeTagsThisRun && amount === 1) return false;
-  return true;
-}
-
 function giveTags(
   ctx: EffectCtx,
   amountIn: number,
   cannotBeAvoided: boolean,
+  asCost = false,
 ): PrimResult {
   const { state, sourceId } = ctx;
   const run = runForTags(state);
@@ -123,7 +86,13 @@ function giveTags(
   }
   // Tag interrupt PAW when a payable avoid ability exists (Decoy-class).
   // NBN: Controlling the Message — cannotBeAvoided skips Decoy-class interrupts.
-  if (!cannotBeAvoided && !state.pendingTags && hasPayableTagInterrupt(state)) {
+  // Nor can one prevent tags taken as a cost (CR 1.16.1a).
+  if (
+    !cannotBeAvoided &&
+    !asCost &&
+    !state.pendingTags &&
+    hasPayableTagInterrupt(state)
+  ) {
     openPendingTags(state, amount, sourceId);
     return { ok: true };
   }
@@ -176,7 +145,12 @@ export function applyTagPrimitive(
         if (tallied.amount <= 0) return { ok: true };
         amount = tallied.amount;
       }
-      return giveTags(ctx, amount, Boolean(action.cannotBeAvoided));
+      return giveTags(
+        ctx,
+        amount,
+        Boolean(action.cannotBeAvoided),
+        action.asCost,
+      );
     }
     case "give_tags_equal_to_last_trace_excess": {
       const n = Math.max(0, state.turn.lastTraceExcess ?? 0);

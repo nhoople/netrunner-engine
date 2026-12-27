@@ -5,9 +5,9 @@
     "rulings": 1461,
     "cards": 893,
     "superseded": 200,
-    "fullyTested": 911,
-    "partlyTested": 314,
-    "filed": 191,
+    "fullyTested": 918,
+    "partlyTested": 312,
+    "filed": 186,
     "unreachable": 45,
     "uncited": 0
   },
@@ -15,9 +15,9 @@
     {
       "type": "program",
       "rulings": 183,
-      "fullyTested": 127,
+      "fullyTested": 128,
       "partlyTested": 25,
-      "filed": 25,
+      "filed": 24,
       "uncited": 0
     },
     {
@@ -39,9 +39,9 @@
     {
       "type": "ice",
       "rulings": 171,
-      "fullyTested": 114,
-      "partlyTested": 31,
-      "filed": 24,
+      "fullyTested": 118,
+      "partlyTested": 29,
+      "filed": 22,
       "uncited": 0
     },
     {
@@ -71,17 +71,17 @@
     {
       "type": "hardware",
       "rulings": 124,
-      "fullyTested": 73,
+      "fullyTested": 74,
       "partlyTested": 37,
-      "filed": 10,
+      "filed": 9,
       "uncited": 0
     },
     {
       "type": "upgrade",
       "rulings": 110,
-      "fullyTested": 68,
+      "fullyTested": 69,
       "partlyTested": 29,
-      "filed": 11,
+      "filed": 10,
       "uncited": 0
     },
     {
@@ -206,8 +206,8 @@
       "rulings-2-identity-1.test.ts › AgInfusion: redirected to a server with no ice, the Runner goes to the Movement Phase and may jack out before approaching the server (ruling 5)"
     ],
     "airbladex-jsrf-ed#1": [
-      "rulings-3b-hardware-1.test.ts › AirbladeX (JSRF Ed.): control, the net damage from a Karunā subroutine is no cost, so its counters may prevent it (ruling 1; CR 1.16.1a)",
-      "rulings-3b-hardware-1.test.ts › AirbladeX (JSRF Ed.): the 3 net damage suffered as Semak-samun's cost cannot be prevented with its counters (ruling 1; filed, area 11, CR 1.16.11b: the Runner may spend counters on damage that pays a cost)"
+      "rulings-3b-hardware-1.test.ts › AirbladeX (JSRF Ed.): the 3 net damage suffered as Semak-samun's cost cannot be prevented with its counters (ruling 1; CR 1.16.1a)",
+      "rulings-3b-hardware-1.test.ts › AirbladeX (JSRF Ed.): control, the net damage from a Karunā subroutine is no cost, so its counters may prevent it (ruling 1; CR 1.16.1a)"
     ],
     "airbladex-jsrf-ed#2": [
       "rulings-3b-hardware-1.test.ts › AirbladeX (JSRF Ed.): the Runner prevents both points on their turn, and Prāna Condenser gets no counter and the Corp no credits (ruling 2; CR 9.2.1)",
@@ -437,10 +437,10 @@
       "rulings-3b-program-1.test.ts › Aumakua: an accessed card removed from the game with Salsette Slums was neither stolen nor trashed, so Aumakua gets 1 virus counter (ruling 2; CR 8.2.1a, 7.5.7)"
     ],
     "authenticator#2": [
-      "rulings-2-ice-1.test.ts › Authenticator: once the Runner chooses to take the tag to bypass it, they cannot then avoid that tag with New Angeles City Hall; they take it and bypass (ruling 2; filed, area 11, CR 1.2.1: City Hall can still avoid a tag chosen as a cost)"
+      "rulings-2-ice-1.test.ts › Authenticator: once the Runner chooses to take the tag to bypass it, they cannot then avoid that tag with New Angeles City Hall; they take it and bypass (ruling 2; CR 1.16.1a)"
     ],
     "authenticator#3": [
-      "rulings-2-ice-1.test.ts › Authenticator: Jesminder Sareen, with no tag avoided yet this run, cannot bypass it, since her identity would avoid the tag; its subroutines resolve (ruling 3; filed, area 11, CR 1.2.1: Jesminder can bypass despite avoiding the tag)"
+      "rulings-2-ice-1.test.ts › Authenticator: Jesminder Sareen, with no tag avoided yet this run, cannot bypass it, since her identity would avoid the tag; its subroutines resolve (ruling 3; CR 1.16.1b)"
     ],
     "avgustina-ivanovskaya#1": [
       "rulings-resource.test.ts › Avgustina Ivanovskaya: the Corp trashes the sabotaged card, so Demolisher gains the Runner nothing (ruling 1)"
@@ -1170,8 +1170,8 @@
       "rulings-2-resource-1.test.ts › Daily Casts: loads 8 credits on install and takes 2 when the Runner's turn begins, as before the reprint (ruling 1)"
     ],
     "daniela-jorge-inacio#1": [
-      "rulings-3b-upgrade-1.test.ts › Daniela Jorge Inácio: trashing her with Carnivore costs 2 random cards from the grip besides Carnivore's own 2 (ruling 1; filed, area 15, CR 1.16.10, 1.16.10c: her additional cost is charged only with the basic trash)",
-      "rulings-3b-upgrade-1.test.ts › Daniela Jorge Inácio: trashing her with Charm Offensive when the run ends costs 2 random cards from the grip (ruling 1; follow-up; filed, area 15, CR 1.16.10, 1.16.10a: her additional cost is charged only with the basic trash)"
+      "rulings-3b-upgrade-1.test.ts › Daniela Jorge Inácio: trashing her with Carnivore costs 2 random cards from the grip besides Carnivore's own 2 (ruling 1; CR 1.16.10, 1.16.10c)",
+      "rulings-3b-upgrade-1.test.ts › Daniela Jorge Inácio: trashing her with Charm Offensive when the run ends costs 2 random cards from the grip (ruling 1; follow-up; CR 1.16.10, 1.16.10a)"
     ],
     "daniela-jorge-inacio#2": [
       "rulings-3b-upgrade-1.test.ts › Daniela Jorge Inácio: the 2 cards her cost takes from the grip are random, and so is their order on the bottom of the stack (ruling 2; CR 4.2.3)"
@@ -1746,7 +1746,7 @@
       "rulings-2-event-1.test.ts › Glut Cipher: the Corp trashes the HQ cards, so Hostile Infrastructure deals no damage (ruling 1; follow-up)"
     ],
     "god-of-war#1": [
-      "rulings-2-program-1.test.ts › God of War: when Decoy prevents the tag, the cost is not paid and no virus counters are placed (ruling 1; filed, area 11, CR 1.2.1: the cost is paid when Decoy prevents the tag)"
+      "rulings-2-program-1.test.ts › God of War: taking the tag is a cost, so Decoy cannot avoid it and the 2 virus counters are placed (ruling 1; outdated, docs/cr-removed-rules.md: a cost can no longer be prevented; CR 1.16.1a)"
     ],
     "gold-farmer#1": [
       "rulings-2-ice-1.test.ts › Gold Farmer: when Paperclip breaks both subroutines with one use, the Runner loses 2 credits (ruling 1; answered part; filed, area 11, CR 1.2.1: breaking both subroutines with one use costs the wrong credits)",
@@ -4045,12 +4045,12 @@
       "rulings-2-program-2.test.ts › Self-modifying Code: the program found is installed paying its install cost, 2 for Corroder on top of the ability's 2 (ruling 1; CR 1.16.6, 8.5.11)"
     ],
     "semak-samun#1": [
-      "rulings-3c-ice-1.test.ts › Semak-samun: control, Neural Katana's 3 net damage is no cost, so AirbladeX (JSRF Ed.) may prevent it (ruling 1)",
-      "rulings-3c-ice-1.test.ts › Semak-samun: the 3 net damage the Runner chooses to suffer cannot be prevented with AirbladeX (JSRF Ed.) (ruling 1; filed, area 11, CR 1.16.11b: a prevention is offered for damage that pays a cost)"
+      "rulings-3c-ice-1.test.ts › Semak-samun: the 3 net damage the Runner chooses to suffer cannot be prevented with AirbladeX (JSRF Ed.) (ruling 1; CR 1.16.1a)",
+      "rulings-3c-ice-1.test.ts › Semak-samun: control, Neural Katana's 3 net damage is no cost, so AirbladeX (JSRF Ed.) may prevent it (ruling 1)"
     ],
     "semak-samun#2": [
-      "rulings-3c-ice-1.test.ts › Semak-samun: control, Prāna Condenser may prevent 1 of Neural Katana's 3 net damage for a power counter and 3 credits (ruling 2)",
-      "rulings-3c-ice-1.test.ts › Semak-samun: Prāna Condenser is not offered for the 3 net damage the Runner chooses to suffer (ruling 2; filed, area 11, CR 1.16.11b: a prevention is offered for damage that pays a cost)"
+      "rulings-3c-ice-1.test.ts › Semak-samun: Prāna Condenser is not offered for the 3 net damage the Runner chooses to suffer (ruling 2; CR 1.16.1a)",
+      "rulings-3c-ice-1.test.ts › Semak-samun: control, Prāna Condenser may prevent 1 of Neural Katana's 3 net damage for a power counter and 3 credits (ruling 2)"
     ],
     "semak-samun#3": [
       "rulings-3c-ice-1.test.ts › Semak-samun: Mayfly may not break its printed subroutine, which resolves (ruling 3)",
@@ -5234,8 +5234,8 @@
       "rulings-2-asset-2.test.ts › Zealous Judge: Worlds Plaza cannot install it while the Runner is not tagged, as it could not be rezzed (ruling 1; filed, area 11, CR 8.5.13d: Worlds Plaza offers the install while the Runner is untagged)"
     ],
     "zer0#2": [
-      "rulings-2-hardware-2.test.ts › Zer0: the net damage paid as its cost cannot be prevented (ruling 2; filed, area 11, CR 1.16.1a: Feedback Filter is offered on the net damage paid as a cost)",
-      "rulings-2-hardware-2.test.ts › Zer0: its ability cannot be used while Guru Davinder is installed, since his mandatory prevention keeps the damage cost from being paid (ruling 2; filed, area 11, CR 1.16.1b: the ability is still offered)"
+      "rulings-2-hardware-2.test.ts › Zer0: its ability cannot be used while Guru Davinder is installed, since his mandatory prevention keeps the damage cost from being paid (ruling 2; CR 1.16.1b)",
+      "rulings-2-hardware-2.test.ts › Zer0: the net damage paid as its cost cannot be prevented (ruling 2; filed, area 11, CR 1.16.1a: Feedback Filter is offered on the net damage paid as a cost)"
     ]
   },
   "partlyTested": [
@@ -5247,7 +5247,6 @@
     "aggressive-secretary#3",
     "aghora#3",
     "aginfusion-new-miracles-for-a-new-world#4",
-    "airbladex-jsrf-ed#1",
     "airbladex-jsrf-ed#2",
     "airbladex-jsrf-ed#4",
     "always-have-a-backup-plan#1",
@@ -5473,8 +5472,6 @@
     "same-old-thing#2",
     "sandstone#2",
     "sebastiao-souza-pessoa-activist-organizer#1",
-    "semak-samun#1",
-    "semak-samun#2",
     "semak-samun#3",
     "sensie-actors-union#2",
     "service-outage#1",
@@ -5552,7 +5549,8 @@
     "zato-city-grid#2",
     "zato-city-grid#4",
     "zato-city-grid#7",
-    "zealous-judge#1"
+    "zealous-judge#1",
+    "zer0#2"
   ],
   "filed": [
     "accelerated-diagnostics#7",
@@ -5570,8 +5568,6 @@
     "ark-lockdown#1",
     "artist-colony#1",
     "audrey-v2#1",
-    "authenticator#2",
-    "authenticator#3",
     "azef-protocol#2",
     "azmari-edtech-shaping-the-future#1",
     "backstitching#4",
@@ -5599,7 +5595,6 @@
     "cyberdelia#1",
     "cybersand-harvester#1",
     "daily-business-show#2",
-    "daniela-jorge-inacio#1",
     "data-breach#1",
     "dean-lister#1",
     "dedicated-processor#1",
@@ -5635,7 +5630,6 @@
     "ganked#3",
     "gemini#1",
     "gemini#2",
-    "god-of-war#1",
     "gold-farmer#1",
     "gpi-net-tap#1",
     "heliamphora#1",
@@ -5744,7 +5738,6 @@
     "warroid-tracker#1",
     "weyland-consortium-builder-of-nations#1",
     "weyland-consortium-built-to-last#3",
-    "zahya-sadeghi-versatile-smuggler#1",
-    "zer0#2"
+    "zahya-sadeghi-versatile-smuggler#1"
   ]
 }

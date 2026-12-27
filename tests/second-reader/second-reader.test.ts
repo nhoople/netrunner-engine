@@ -60,6 +60,7 @@ import { drivers as rulings3b } from "./rulings-3b.drivers.js";
 import { drivers as rulings3c } from "./rulings-3c.drivers.js";
 import { drivers as area15Credits } from "./area-15-credits.drivers.js";
 import { drivers as area15CreditSources } from "./area-15-credit-sources.drivers.js";
+import { drivers as area15DamageCosts } from "./area-15-damage-costs.drivers.js";
 import { drivers as area15FundOffers } from "./area-15-fund-offers.drivers.js";
 import { drivers as area15Keywords } from "./area-15-keywords.drivers.js";
 import { drivers as area15Marks } from "./area-15-marks.drivers.js";
@@ -119,6 +120,7 @@ const BATCHES: Array<{
       ...area15Marks,
       ...area15Offers,
       ...area15WholeCosts,
+      ...area15DamageCosts,
     },
   },
 ];

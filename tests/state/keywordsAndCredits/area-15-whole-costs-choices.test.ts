@@ -93,7 +93,8 @@ describe("419: Amoral Scammer when the Corp cannot pay 1 credit (CR 1.16.1, 1.16
   it("with 0 credits the Corp is not offered to pay, and the card is exposed (CR 1.16.1, 1.16.11b)", () => {
     let s = useAmoralScammer(0);
     expect(offered(s, /^pay/i)).toEqual([]);
-    if (s.pendingChoice) s = takeOffer(s);
+    // The Corp may rez the card before it is exposed; it does not.
+    if (s.pendingChoice) s = declineOffer(s);
     expect(exposed(toCorpAction(s))).toEqual(["PAD Campaign"]);
   });
 

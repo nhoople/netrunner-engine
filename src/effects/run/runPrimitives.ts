@@ -2,10 +2,9 @@
  * End-the-run primitives. The subroutine and its nested "unless" costs
  * live here; the rest of the run flow stays in eval.ts.
  */
-import {
-  canPayForAbility,
-  costAsPayment,
-} from "../keywordsAndCredits/paidOptions.js";
+import { costAsPayment } from "../keywordsAndCredits/paidOptions.js";
+import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
+import { canPayAll } from "../../state/keywordsAndCredits/payability.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import { pickRandomSubset } from "../../state/rng.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
@@ -32,8 +31,6 @@ type TrashCorpCard = (
   cardId: string,
   trashedBy: "corp" | "runner",
 ) => void;
-
-type CanPayTakeTags = (state: GameState, amount: number) => boolean;
 
 /**
  * "[instruction] unless [player] [cost]" (CR 1.16.11b).
@@ -83,30 +80,26 @@ function instructionLabel(effect: Effect): string {
 }
 
 /**
- * Payability for the shared `unless` primitive (CR 1.16.11b).
+ * What the shared `unless` primitive reads of its cost (CR 1.16.11b).
  * Credit (lose or pay, including a tally), click, tag, net, core,
  * trash-an-installed-card, shuffle-grip and jack-out costs are recognized.
- * Anything else fails closed. Tag payability includes CR 1.16.1b.
+ * Anything else fails closed. `canPayAll` says whether it can be paid.
  */
 type NestedCostPart = {
   empty: boolean;
-  payable: boolean;
   unpaidLog: string;
   costLabel: string;
   payLabel: string;
 };
 
-/** One primitive of a nested cost: is it empty, can it be paid, how it reads. */
+/** One primitive of a nested cost: is it empty, and how it reads. */
 function nestedCostPart(
   ctx: EffectCtx,
   payer: "corp" | "runner",
   prim: Primitive,
-  canPayTakeTagsNestedCost: CanPayTakeTags,
 ): NestedCostPart | Extract<PrimResult, { ok: false }> {
   const { state } = ctx;
-  const pool = payer === "corp" ? state.corp : state.runner;
   let empty: boolean;
-  let payable: boolean;
   let unpaidLog = "";
   let costLabel: string;
   let payLabel: string;
@@ -126,7 +119,6 @@ function nestedCostPart(
         }
         const amount = Math.max(0, tallied.amount);
         empty = amount <= 0;
-        payable = canPayForAbility(ctx, payer, amount);
         costLabel = `pays ${amount}¢`;
         payLabel = `Pay ${amount}¢`;
         unpaidLog = `${payer} cannot pay ${amount}¢ — the instruction resolves (CR ${CR.nestedCostUnless.number}).`;
@@ -153,7 +145,6 @@ function nestedCostPart(
       }
       const amount = Math.max(0, prim.amount ?? 0);
       empty = amount <= 0;
-      payable = canPayForAbility(ctx, payer, amount);
       costLabel = `pays ${amount}¢`;
       payLabel = `Pay ${amount}¢`;
       unpaidLog = `${payer} cannot pay ${amount}¢ — the instruction resolves (CR ${CR.nestedCostUnless.number}).`;
@@ -169,7 +160,6 @@ function nestedCostPart(
       }
       const amount = Math.max(0, prim.amount);
       empty = amount <= 0;
-      payable = pool.clicks >= amount;
       costLabel = `spends ${amount} [click]`;
       payLabel = `Spend ${amount} [click]`;
       unpaidLog = `${payer} cannot spend ${amount} [click] — the instruction resolves (CR ${CR.nestedCostUnless.number}).`;
@@ -185,9 +175,6 @@ function nestedCostPart(
       }
       const amount = Math.max(0, prim.amount);
       empty = amount <= 0;
-      payable =
-        prim.cannotBeAvoided === true ||
-        canPayTakeTagsNestedCost(state, amount);
       costLabel = `takes ${amount} tag(s)`;
       payLabel = `Take ${amount} tag(s)`;
       unpaidLog = `Cannot take ${amount} tag(s) as nested cost — the instruction resolves (CR ${CR.costInterruptStaticMandatory.number} / ${CR.nestedCostUnless.number}).`;
@@ -204,7 +191,6 @@ function nestedCostPart(
       }
       const amount = Math.max(0, prim.amount);
       empty = amount <= 0;
-      payable = true;
       const word = prim.kind === "net_damage" ? "net" : "core";
       costLabel = `suffers ${amount} ${word} damage`;
       payLabel = `Suffer ${amount} ${word} damage`;
@@ -219,7 +205,6 @@ function nestedCostPart(
         };
       }
       empty = false;
-      payable = state.runner.installed.length > 0;
       costLabel = "trashes 1 installed card";
       payLabel = "Trash 1 of your installed cards";
       unpaidLog = `Runner has no installed card to trash — the instruction resolves (CR ${CR.nestedCostUnless.number}).`;
@@ -234,7 +219,6 @@ function nestedCostPart(
         };
       }
       empty = false;
-      payable = true;
       const cards = state.runner.hand.length;
       costLabel =
         cards === 0
@@ -262,7 +246,6 @@ function nestedCostPart(
           ? "no run to jack out of"
           : jackOutRefusal(state);
       empty = false;
-      payable = refused === null;
       costLabel = "jacks out";
       payLabel = "Jack out";
       unpaidLog = `The Runner cannot jack out (${refused ?? ""}) — the instruction resolves (CR ${CR.nestedCostUnless.number}).`;
@@ -275,13 +258,12 @@ function nestedCostPart(
         cites: [CR.nestedCostUnless],
       };
   }
-  return { empty, payable, unpaidLog, costLabel, payLabel };
+  return { empty, unpaidLog, costLabel, payLabel };
 }
 
 function offerGeneralUnless(
   ctx: EffectCtx,
   action: Extract<Primitive, { kind: "unless" }>,
-  canPayTakeTagsNestedCost: CanPayTakeTags,
 ): PrimResult {
   const cost = action.cost;
   const payer = action.payer;
@@ -308,14 +290,24 @@ function offerGeneralUnless(
   }
   const parts: NestedCostPart[] = [];
   for (const prim of prims) {
-    const part = nestedCostPart(ctx, payer, prim, canPayTakeTagsNestedCost);
+    const part = nestedCostPart(ctx, payer, prim);
     if ("ok" in part) return part;
     parts.push(part);
   }
   const empty = parts.every((part) => part.empty);
-  const payable = parts.every((part) => part.payable);
-  const unpaidLog =
-    parts.find((part) => !part.payable)?.unpaidLog ?? parts[0]!.unpaidLog;
+  const payment = costAsPayment(ctx, cost, payer);
+  const canPay = (effect: Effect) =>
+    canPayAll(
+      ctx.state,
+      payer,
+      [{ effect, sourceId: ctx.sourceId }],
+      creditUseOf(ctx.state, ctx.sourceId),
+    );
+  const payable = canPay(payment);
+  const short = prims.findIndex(
+    (action) => !canPay(costAsPayment(ctx, { op: "do", action }, payer)),
+  );
+  const unpaidLog = parts[Math.max(0, short)]!.unpaidLog;
   const costLabel = parts.map((part) => part.costLabel).join(" and ");
   const payLabel = parts
     .map((part, index) =>
@@ -334,7 +326,7 @@ function offerGeneralUnless(
     pay: {
       id: "unless-pay",
       label: payLabel,
-      effect: costAsPayment(ctx, action.cost, payer),
+      effect: payment,
     },
     instruction: {
       id: "unless-instruction",
@@ -436,7 +428,6 @@ export function applyRunPrimitive(
   ctx: EffectCtx,
   action: Primitive,
   trashCorpCardToArchives: TrashCorpCard,
-  canPayTakeTagsNestedCost: CanPayTakeTags,
 ): PrimResult | null {
   const { state, sourceId } = ctx;
   const source = state.cards[sourceId];
@@ -488,7 +479,7 @@ export function applyRunPrimitive(
       );
       return { ok: true };
     case "unless":
-      return offerGeneralUnless(ctx, action, canPayTakeTagsNestedCost);
+      return offerGeneralUnless(ctx, action);
     default:
       return null;
   }

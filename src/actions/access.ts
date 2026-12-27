@@ -4,6 +4,7 @@
  * Perfect's and Lakshmi Smartfabrics' "cannot steal", Cupellation's and Film
  * Critic's host, and the additional costs to steal an agenda (CR 1.16.10).
  */
+import type { CostPart } from "../state/keywordsAndCredits/payability.js";
 import { markNotRezzed } from "../state/rez/active.js";
 import { log } from "../state/setupAndEnd/createGame.js";
 import {
@@ -11,6 +12,7 @@ import {
   installedAbilitiesActive,
 } from "../state/continuous/abilities.js";
 import { evalEffect } from "../effects/eval.js";
+import { costAsPayment } from "../effects/keywordsAndCredits/paidOptions.js";
 import { stealAdditionalCreditsFromActiveLockdowns } from "../state/continuous/lockdowns.js";
 import type { ApplyResult } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
@@ -60,35 +62,7 @@ export function hostCorpCardFaceupOn(
   log(state, `${host.title} hosts ${card.title} faceup (not installed).`);
 }
 
-function effectDealsNetOrMeat(effect: Effect): boolean {
-  const seen = new Set<object>();
-  const walk = (node: unknown): boolean => {
-    if (!node || typeof node !== "object") return false;
-    if (seen.has(node)) return false;
-    seen.add(node);
-    if (Array.isArray(node)) return node.some(walk);
-    const kind = (node as { kind?: string }).kind;
-    if (kind === "net_damage" || kind === "meat_damage") return true;
-    return Object.values(node as Record<string, unknown>).some(walk);
-  };
-  return walk(effect);
-}
-
-/** Guru Davinder prevents the net or meat the steal cost would suffer (CR 1.16.1b). */
-export function stealNetOrMeatPrevented(
-  state: GameState,
-  agendaId: string,
-  serverId: string,
-): boolean {
-  const costs = stealAdditionalCosts(state, serverId, agendaId);
-  if (!costs.some(effectDealsNetOrMeat)) return false;
-  return state.runner.installed.some((id) => {
-    const card = state.cards[id];
-    return typeof card?.autoPreventNetOrMeatDamagePayOrTrash === "number";
-  });
-}
-
-export function stealAdditionalCosts(
+function stealAdditionalCosts(
   state: GameState,
   serverId: string,
   agendaId?: string,
@@ -157,7 +131,7 @@ function stealAdditionalCreditsFromProtectingServerRoot(
 export function stealAdditionalCreditsForAgenda(
   state: GameState,
   agendaId: string,
-  serverId?: string,
+  serverId: string,
 ): number {
   const agenda = state.cards[agendaId];
   const stealServer =
@@ -188,6 +162,36 @@ export function stealAdditionalCreditsForAgenda(
   );
 }
 
+/** The clicks an agenda's own text adds to its steal (CR 1.16.10). */
+export function stealAdditionalClicks(
+  state: GameState,
+  agendaId: string,
+): number {
+  return abilitiesSuppressed(state, agendaId)
+    ? 0
+    : (state.cards[agendaId]?.stealAdditionalClicks ?? 0);
+}
+
+/**
+ * Every additional cost to steal the agenda (CR 1.16.10), for `canPayAll`:
+ * the steal is offered, and carried out, only when the Runner can pay them
+ * all at once (CR 1.16.10b). Empty when it costs nothing.
+ */
+export function stealCostParts(
+  state: GameState,
+  agendaId: string,
+  serverId: string,
+): CostPart[] {
+  const clicks = stealAdditionalClicks(state, agendaId);
+  const credits = stealAdditionalCreditsForAgenda(state, agendaId, serverId);
+  const parts: CostPart[] = [];
+  if (clicks > 0 || credits > 0) parts.push({ cost: { clicks, credits } });
+  for (const effect of stealAdditionalCosts(state, serverId, agendaId)) {
+    parts.push({ effect, sourceId: agendaId });
+  }
+  return parts;
+}
+
 export function payStealAdditionalCosts(
   state: GameState,
   agendaId: string,
@@ -197,7 +201,8 @@ export function payStealAdditionalCosts(
   // the steal follows that choice, so the other costs are paid, or the steal
   // refused, before it is made (CR 1.16.10b).
   for (const eff of stealAdditionalCosts(state, serverId, agendaId)) {
-    const r = evalEffect({ state, sourceId: agendaId }, eff);
+    const ctx = { state, sourceId: agendaId };
+    const r = evalEffect(ctx, costAsPayment(ctx, eff, "runner"));
     if (!r.ok) return fail(r.error, r.cites);
   }
   return ok(state);

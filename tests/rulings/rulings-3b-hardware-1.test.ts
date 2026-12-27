@@ -382,7 +382,7 @@ describe("AirbladeX (JSRF Ed.) (CR 1.16.11b, 9.2.9c, 9.2.9e, 9.6.14a, 9.6.15c)",
     return s;
   };
 
-  it.skip("AirbladeX (JSRF Ed.): the 3 net damage suffered as Semak-samun's cost cannot be prevented with its counters (ruling 1; filed, area 11, CR 1.16.11b: the Runner may spend counters on damage that pays a cost)", () => {
+  it("AirbladeX (JSRF Ed.): the 3 net damage suffered as Semak-samun's cost cannot be prevented with its counters (ruling 1; CR 1.16.1a)", () => {
     let s = pass(against("semak-samun"));
     expect(asked(s)?.chooser).toBe("runner");
     s = pick(s, /pay/);

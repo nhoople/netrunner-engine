@@ -40,10 +40,7 @@ import { applyChooseCard } from "./triggers/chooseCard.js";
 import { noteAbilityTree } from "../debug/abilityFire.js";
 import { applyChooseCards } from "./triggers/chooseCards.js";
 import { applyRunPrimitive } from "./run/runPrimitives.js";
-import {
-  applyTagPrimitive,
-  canPayTakeTagsNestedCost,
-} from "./keywordsAndCredits/tagPrimitives.js";
+import { applyTagPrimitive } from "./keywordsAndCredits/tagPrimitives.js";
 import { applyDrawPrimitive, drawCards } from "./searchAndDeck/draw.js";
 import { applyCreditPrimitive } from "./keywordsAndCredits/creditPrimitives.js";
 import {
@@ -718,11 +715,8 @@ export function applyPrimitive(ctx: EffectCtx, action: Primitive): EvalResult {
     serverHostingCard,
   );
   if (damage) return damage;
-  const run = applyRunPrimitive(
-    ctx,
-    action,
-    (s, id, by) => trashCard(s, id, { by }),
-    canPayTakeTagsNestedCost,
+  const run = applyRunPrimitive(ctx, action, (s, id, by) =>
+    trashCard(s, id, { by }),
   );
   if (run) return run;
   const tags = applyTagPrimitive(ctx, action, evalEffect);

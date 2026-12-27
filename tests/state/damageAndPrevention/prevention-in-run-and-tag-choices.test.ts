@@ -239,7 +239,7 @@ describe("a tag the Runner chooses to take can be prevented once (CR 9.12.3d, 9.
     expect(runSeen(state)?.phase).toBe("movement");
   });
 
-  it.skip("Funhouse: when the Runner takes the tag and Decoy prevents it, the cost is not paid and Funhouse ends the run (Funhouse ruling 1, CR 1.16.11b; filed, area 15: a prevented tag counts as the paid cost)", () => {
+  it.skip("Funhouse: when the Runner takes the tag and Decoy prevents it, the cost is not paid and Funhouse ends the run (Funhouse ruling 1, CR 1.16.11b; filed, area 11: Funhouse's card data is the same as Data Raven's, whose tag is a choice and not a cost)", () => {
     let s = chooseTakeTag(atEncounterChoice("funhouse"));
     const decoy = paidAbilityOf(s, "decoy-1");
     expect(decoy, "Decoy is offered for the tag").toBeDefined();

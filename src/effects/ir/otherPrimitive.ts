@@ -52,6 +52,11 @@ export type OtherPrimitive =
        * A total of 0 or less does not happen.
        */
       tally?: CreditTally;
+      /**
+       * The Runner suffers it as a cost, so no optional interrupt can
+       * prevent it (CR 1.16.1a). The engine sets this; card data does not.
+       */
+      asCost?: true;
     }
   /**
    * Sting!: do 1 + (copies of source title in the other player's score area)
@@ -83,6 +88,11 @@ export type OtherPrimitive =
       preventByLoseAllClicks?: boolean;
       /** Stimhack-class: damage cannot be prevented (CR §10.4). */
       cannotPrevent?: boolean;
+      /**
+       * The Runner suffers it as a cost, so no optional interrupt can
+       * prevent it (CR 1.16.1a). The engine sets this; card data does not.
+       */
+      asCost?: true;
     }
   /**
    * CR §10.4.2c synonym for `core_damage` (“brain damage”). Prefer
@@ -93,6 +103,11 @@ export type OtherPrimitive =
       kind: "give_tags";
       amount: number;
       cannotBeAvoided?: boolean;
+      /**
+       * The Runner takes them as a cost, so no optional interrupt can
+       * prevent them (CR 1.16.1a). The engine sets this; card data does not.
+       */
+      asCost?: true;
       /**
        * Count, then give that many tags as this one instruction
        * (CR 9.12.2b, 9.12.2c). `amount` is unused when `tally` is set.
@@ -454,6 +469,8 @@ export type OtherPrimitive =
    * trash once the Corp has not paid to prevent it.
    */
   | { kind: "trash_accessed_card" }
+  /** Follow-up: the additional cost to trash the accessed card is paid. */
+  | { kind: "mark_additional_trash_cost_paid" }
   /**
    * Dedicated Neural Net: with no card, the Corp chooses which cards the
    * Runner accesses from HQ for the rest of the run; with a card, the Corp's

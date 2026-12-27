@@ -15,10 +15,10 @@ import {
 } from "../../../src/index.js";
 import { findPaidAbility } from "../../../src/actions/paidAbility.js";
 import {
-  canPayCost,
   costBeginsWithClick,
   payCost,
 } from "../../../src/state/keywordsAndCredits/costs.js";
+import { canPayCost } from "../../../src/state/keywordsAndCredits/payability.js";
 import type { GameState } from "../../../src/state/types/game.js";
 import type { PaidAbility } from "../../../src/state/types/abilities.js";
 import { identityZone } from "../../rulings/rulings-helpers.js";

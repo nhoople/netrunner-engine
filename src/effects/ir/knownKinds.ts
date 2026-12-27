@@ -1338,6 +1338,7 @@ export const KNOWN_PRIMITIVE_KINDS = new Set([
   "place_advancements_then_access_unless_pay",
   "access_installed_card",
   "trash_accessed_card",
+  "mark_additional_trash_cost_paid",
   "corp_choose_hq_access",
   "host_on_ice_as_condition",
   "host_self_as_condition",

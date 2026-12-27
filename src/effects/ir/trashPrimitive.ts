@@ -121,7 +121,15 @@ export type TrashPrimitive =
    * ice id, trash self, then derez host if it is rezzed ice.
    */
   | { kind: "trash_self_and_derez_host" }
-  | { kind: "trash_attacked_server_root" }
+  /**
+   * `costsPaidFor`, `notPaidFor`: the engine sets them as the Runner answers
+   * for each card with an additional cost to trash (CR 1.16.10a).
+   */
+  | {
+      kind: "trash_attacked_server_root";
+      costsPaidFor?: string[];
+      notPaidFor?: string[];
+    }
   | { kind: "trash_installed_runner"; pick: "first" | "choose" }
   /**
    * May trash 1 card from grip to draw 1 (Abaasy). Decline / empty grip = no-op.
@@ -197,7 +205,8 @@ export type TrashPrimitive =
   /** Whistleblower: may trash self to name; steal that agenda ignoring costs. */
   | { kind: "may_trash_name_agenda_steal_ignore_costs" }
   /** Trash a specific Corp installed card (ice / asset / upgrade / agenda). */
-  | { kind: "trash_corp_card"; cardId: string }
+  /** `additionalCostPaid`: the engine sets it once the Runner paid (CR 1.16.10c). */
+  | { kind: "trash_corp_card"; cardId: string; additionalCostPaid?: true }
   /**
    * May trash another Corp installed card (Svyatogor / Extract / Stavka).
    * Opens a Corp choice when ≥1 eligible target exists; decline is always
@@ -232,6 +241,8 @@ export type TrashPrimitive =
       kind: "trash_n_installed_corp";
       count: number;
       chooser: "runner" | "corp";
+      /** Engine-set: cards already chosen, which cannot be again (CR 1.15.2e). */
+      alreadyChosen?: string[];
     }
   /** Leaf: trash one Corp card then continue trash_n with remaining. */
   | {
@@ -239,6 +250,8 @@ export type TrashPrimitive =
       cardId: string;
       remaining: number;
       chooser: "runner" | "corp";
+      /** Engine-set: cards already chosen before this one (CR 1.15.2e). */
+      alreadyChosen?: string[];
     }
   /**
    * Trash 1 installed Runner card with printed install cost ≤
@@ -300,7 +313,12 @@ export type TrashPrimitive =
   | { kind: "trash_remote_root" }
   | { kind: "trash_all_resources_unless_remove_bad_publicity" }
   | { kind: "trash_all_resources" }
-  | { kind: "trash_all_installed_corp_cards" }
+  /** `costsPaidFor`, `notPaidFor`: as for `trash_attacked_server_root`. */
+  | {
+      kind: "trash_all_installed_corp_cards";
+      costsPaidFor?: string[];
+      notPaidFor?: string[];
+    }
   | { kind: "trash_installed_prevent_damage"; amount: number }
   | { kind: "trash_own_installed"; cardId: string }
   | {
