@@ -162,7 +162,15 @@
     "1.16.10a-daniela-by-any-means",
     "1.16.10a-daniela-political-operative",
     "1.16.10a-daniela-apocalypse",
-    "1.8.6-daniela-unrezzed-imp"
+    "1.8.6-daniela-unrezzed-imp",
+    "1.16.1b-noble-path-obokata",
+    "1.16.1b-noble-path-semak-samun",
+    "1.16.1b-noble-path-fairchild",
+    "1.16.1b-leverage-zer0",
+    "1.16.1b-leverage-light-the-fire",
+    "1.16.1a-caldera-obokata",
+    "1.16.1a-feedback-filter-zer0",
+    "1.16.1a-feedback-filter-fairchild"
   ],
   "cases": [
     {
@@ -12972,7 +12980,7 @@
       "position": "Corp: Broadcast Square rezzed in the root of a remote server, Valentão unrezzed protecting HQ and the only ice there, 10 credits (the reader's number for 'plenty'), 0 bad publicity. Runner: 1 tag, running HQ and approaching Valentão.",
       "steps": [
         {
-          "label": "approach",
+          "label": "approach-ice",
           "do": "The Runner runs HQ and approaches Valentão."
         },
         {
@@ -13925,6 +13933,912 @@
           "observe": "faceup(Daniela Jorge Inácio)",
           "equals": true,
           "why": "CR 7.1.2: \"While the Runner is accessing a card, the Runner is allowed to look at that card\". CR 4.4.6b: \"If a Corp card is visible to the Runner when it is trashed or discarded, it is put in Archives faceup.\""
+        }
+      ]
+    },
+    {
+      "id": "1.16.1b-noble-path-obokata#a",
+      "example": "1.16.1b-noble-path-obokata",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.1b",
+        "1.16.10",
+        "1.16.10b",
+        "1.17.3d",
+        "8.6.5",
+        "8.6.7g",
+        "10.4.1"
+      ],
+      "cards": [
+        "The Noble Path",
+        "Obokata Protocol",
+        "Sure Gamble"
+      ],
+      "position": "The Runner's turn, action window. The Runner has 4 clicks and 5 credits, an empty heap, and 6 cards in grip: The Noble Path (play cost 0) and 5 Sure Gamble. The Corp has one remote server with no ice; its root holds only an installed Obokata Protocol. No other card matters.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays The Noble Path, trashing the 5 other cards in grip, and runs the remote server. The run is successful and the Runner accesses Obokata Protocol."
+        },
+        {
+          "label": "steal",
+          "do": "The Runner tries to steal Obokata Protocol, paying its additional cost."
+        },
+        {
+          "label": "end",
+          "do": "The access, the breach and the run finish."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "The Noble Path: \"Trash all cards from your grip. Run any server. Whenever you would take damage during that run, prevent all of that damage.\" All 5 other cards are trashed and The Noble Path itself is in the play area."
+        },
+        {
+          "at": "play",
+          "observe": "accessed",
+          "equals": [
+            "Obokata Protocol"
+          ],
+          "why": "It is the only card in the root of the breached server."
+        },
+        {
+          "at": "steal",
+          "observe": "legal(steal)",
+          "equals": false,
+          "why": "Obokata Protocol: \"As an additional cost to steal Obokata Protocol, the Runner must suffer 4 net damage.\" The Noble Path's \"Whenever you would take damage during that run, prevent all of that damage\" is a mandatory interrupt, not an optional one. CR 1.16.1b: \"If a static ability or a mandatory conditional ability interrupt would prevent the steps of paying a cost from being carried out if they were performed as an effect, that cost cannot be paid.\" Its example: \"The Runner cannot pay the additional cost to steal Obokata Protocol while Guru Davinder is installed\". CR 1.16.10b: if the costs cannot all be paid \"the corresponding effects cannot occur\"."
+        },
+        {
+          "at": "end",
+          "observe": "zone(Obokata Protocol)",
+          "equals": "root:remote",
+          "why": "It was not stolen (CR 1.17.3d: the Runner does not steal when they \"cannot ... pay\" the additional cost), and an agenda has no trash cost, so the Runner can do nothing else with it."
+        },
+        {
+          "at": "end",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "Nothing was stolen."
+        },
+        {
+          "at": "end",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "No damage was suffered and nothing was drawn; the grip was emptied by The Noble Path."
+        },
+        {
+          "at": "end",
+          "observe": "runner.heap",
+          "equals": 6,
+          "why": "The 5 Sure Gamble, and The Noble Path, trashed once its run is over (CR 8.6.5, 8.6.7g)."
+        },
+        {
+          "at": "end",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The Noble Path's play cost is 0 and nothing else was paid."
+        },
+        {
+          "at": "end",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "The server had no ice and the Runner breached it."
+        }
+      ]
+    },
+    {
+      "id": "1.16.1b-noble-path-obokata#b",
+      "example": "1.16.1b-noble-path-obokata",
+      "confidence": "derived",
+      "rules": [
+        "1.16.10",
+        "1.16.10b",
+        "1.17.3d",
+        "10.4.1",
+        "10.4.2a"
+      ],
+      "cards": [
+        "Obokata Protocol",
+        "Sure Gamble"
+      ],
+      "position": "The Runner's turn, action window. The Runner has 4 clicks and 5 credits, an empty heap, and 5 cards in grip, all Sure Gamble. The Corp has one remote server with no ice; its root holds only an installed Obokata Protocol. No card prevents damage.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner spends a click to run the remote server. The run is successful and the Runner accesses Obokata Protocol."
+        },
+        {
+          "label": "steal",
+          "do": "The Runner chooses to steal Obokata Protocol, suffering 4 net damage as its additional cost. The run then finishes."
+        }
+      ],
+      "expect": [
+        {
+          "at": "steal",
+          "observe": "legal(steal)",
+          "equals": true,
+          "why": "Obokata Protocol: \"As an additional cost to steal Obokata Protocol, the Runner must suffer 4 net damage.\" Nothing would prevent the damage and the Runner has 5 cards, so the cost can be paid (CR 1.16.10: \"A player must pay all additional costs along with any regular costs in order to initiate an effect\")."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "CR 10.4.2a: 1 card is trashed from the grip for each point of net damage: 5 less 4."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.heap",
+          "equals": 4,
+          "why": "The 4 cards trashed by the damage."
+        },
+        {
+          "at": "steal",
+          "observe": "zone(Obokata Protocol)",
+          "equals": "runner-score",
+          "why": "The additional cost was paid, so the agenda is stolen."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.score",
+          "equals": 3,
+          "why": "Obokata Protocol is worth 3 agenda points."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "No credits are in the cost."
+        }
+      ]
+    },
+    {
+      "id": "1.16.1b-noble-path-semak-samun#a",
+      "example": "1.16.1b-noble-path-semak-samun",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.1b",
+        "1.16.11b",
+        "6.9.6c",
+        "8.6.5",
+        "8.6.7g",
+        "10.4.1"
+      ],
+      "cards": [
+        "The Noble Path",
+        "Semak-samun",
+        "Sure Gamble"
+      ],
+      "position": "The Runner's turn, action window. The Runner has 4 clicks and 5 credits, an empty heap, no installed cards, and 4 cards in grip: The Noble Path and 3 Sure Gamble. HQ is protected by exactly one piece of ice, a rezzed Semak-samun.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays The Noble Path, trashing the 3 other cards in grip, and runs HQ. They encounter Semak-samun and break nothing."
+        },
+        {
+          "label": "suffer",
+          "do": "Semak-samun's subroutine resolves. The Runner tries to choose to suffer the 3 net damage so that the run does not end."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "The Noble Path: \"Trash all cards from your grip. Run any server. Whenever you would take damage during that run, prevent all of that damage.\""
+        },
+        {
+          "at": "suffer",
+          "observe": "legal(suffer)",
+          "equals": false,
+          "why": "Semak-samun: \"[subroutine] End the run unless the Runner suffers 3 net damage.\" Suffering the damage is a nested cost (CR 1.16.11b). The Noble Path's prevention is a mandatory interrupt that would prevent it. CR 1.16.1b: \"If a static ability or a mandatory conditional ability interrupt would prevent the steps of paying a cost from being carried out if they were performed as an effect, that cost cannot be paid.\" Its example: with Jesminder Sareen \"the Runner cannot take 1 tag to pay the nested cost in Funhouse's ability. Funhouse will end the run.\" So the Runner is given no choice to make."
+        },
+        {
+          "at": "suffer",
+          "observe": "run.active",
+          "equals": false,
+          "why": "CR 1.16.11b: \"If the indicated player pays the indicated cost, the indicated instructions are not resolved. Otherwise, that instruction is resolved.\" The cost is not paid, so the run ends."
+        },
+        {
+          "at": "suffer",
+          "observe": "run.outcome",
+          "equals": "unsuccessful",
+          "why": "CR 6.9.6c: \"If the Success Phase was not reached during this run and the attacked server still exists, the run becomes unsuccessful.\""
+        },
+        {
+          "at": "suffer",
+          "observe": "runner.grip",
+          "equals": 0,
+          "why": "No damage is suffered; the grip was already empty."
+        },
+        {
+          "at": "suffer",
+          "observe": "runner.heap",
+          "equals": 4,
+          "why": "The 3 Sure Gamble, and The Noble Path, trashed once its run is over (CR 8.6.5, 8.6.7g)."
+        }
+      ]
+    },
+    {
+      "id": "1.16.1b-noble-path-semak-samun#b",
+      "example": "1.16.1b-noble-path-semak-samun",
+      "confidence": "derived",
+      "rules": [
+        "1.16.11b",
+        "10.4.1",
+        "10.4.2a"
+      ],
+      "cards": [
+        "Semak-samun",
+        "Sure Gamble"
+      ],
+      "position": "The Runner's turn, action window. The Runner has 4 clicks and 5 credits, an empty heap, no installed cards, and 5 cards in grip, all Sure Gamble. HQ is protected by exactly one piece of ice, a rezzed Semak-samun. No card prevents damage.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner spends a click to run HQ, encounters Semak-samun and breaks nothing."
+        },
+        {
+          "label": "suffer",
+          "do": "Semak-samun's subroutine resolves and the Runner chooses to suffer the 3 net damage. Read once the subroutine has resolved, before the run goes further."
+        }
+      ],
+      "expect": [
+        {
+          "at": "suffer",
+          "observe": "legal(suffer)",
+          "equals": true,
+          "why": "Semak-samun: \"[subroutine] End the run unless the Runner suffers 3 net damage.\" Nothing would prevent the damage, so the nested cost can be paid (CR 1.16.11b)."
+        },
+        {
+          "at": "suffer",
+          "observe": "chooser(suffer)",
+          "equals": "runner",
+          "why": "\"unless the Runner suffers 3 net damage\": CR 1.16.11b, the indicated player decides whether to pay."
+        },
+        {
+          "at": "suffer",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "CR 10.4.2a: 5 cards less 3 net damage."
+        },
+        {
+          "at": "suffer",
+          "observe": "runner.heap",
+          "equals": 3,
+          "why": "The 3 cards trashed by the damage."
+        },
+        {
+          "at": "suffer",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 1.16.11b: \"If the indicated player pays the indicated cost, the indicated instructions are not resolved.\" The run is not ended."
+        }
+      ]
+    },
+    {
+      "id": "1.16.1b-noble-path-fairchild#a",
+      "example": "1.16.1b-noble-path-fairchild",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.1b",
+        "1.16.11b",
+        "6.9.6c",
+        "8.6.5",
+        "10.4.1",
+        "5.5.3a"
+      ],
+      "cards": [
+        "The Noble Path",
+        "Fairchild",
+        "Same Old Thing",
+        "Sure Gamble"
+      ],
+      "position": "The Runner's turn, action window. The Runner has 4 clicks and 8 credits, an empty heap, and 4 cards in grip: The Noble Path and 3 Sure Gamble. Their only installed card is the resource Same Old Thing (its ability is an action and cannot be used during a run). HQ is protected by exactly one piece of ice, a rezzed Fairchild.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays The Noble Path, trashing the 3 other cards in grip, and runs HQ. They encounter Fairchild and break nothing."
+        },
+        {
+          "label": "subs-1-3",
+          "do": "Fairchild's first three subroutines resolve: the Runner pays 4 credits, pays 4 credits, and trashes Same Old Thing."
+        },
+        {
+          "label": "suffer",
+          "do": "Fairchild's fourth subroutine resolves. The Runner tries to choose to suffer the 1 core damage so that the run does not end."
+        }
+      ],
+      "expect": [
+        {
+          "at": "subs-1-3",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "Fairchild: \"[subroutine] End the run unless the Runner pays 4[credit].\" (twice), \"[subroutine] End the run unless the Runner trashes 1 of their installed cards.\", \"[subroutine] End the run unless the Runner suffers 1 core damage.\" 8 credits less 4 and 4."
+        },
+        {
+          "at": "subs-1-3",
+          "observe": "zone(Same Old Thing)",
+          "equals": "heap",
+          "why": "Trashed to pay the third subroutine's nested cost."
+        },
+        {
+          "at": "subs-1-3",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 1.16.11b: each of the three costs was paid, so none of the three ended the run."
+        },
+        {
+          "at": "suffer",
+          "observe": "legal(suffer)",
+          "equals": false,
+          "why": "The Noble Path: \"Trash all cards from your grip. Run any server. Whenever you would take damage during that run, prevent all of that damage.\" The prevention is a mandatory interrupt that would prevent the core damage. CR 1.16.1b: \"If a static ability or a mandatory conditional ability interrupt would prevent the steps of paying a cost from being carried out if they were performed as an effect, that cost cannot be paid.\" So the nested cost cannot be paid and the Runner is given no choice to make."
+        },
+        {
+          "at": "suffer",
+          "observe": "run.active",
+          "equals": false,
+          "why": "CR 1.16.11b: the cost is not paid, so \"that instruction is resolved\": the run ends."
+        },
+        {
+          "at": "suffer",
+          "observe": "run.outcome",
+          "equals": "unsuccessful",
+          "why": "CR 6.9.6c: the Success Phase was not reached."
+        },
+        {
+          "at": "suffer",
+          "observe": "runner.maxHandSize",
+          "equals": 5,
+          "why": "Read as in other cases of this batch: the Runner's maximum hand size, 5 at the start (CR 5.5.3a). No core damage was suffered."
+        },
+        {
+          "at": "suffer",
+          "observe": "runner.heap",
+          "equals": 5,
+          "why": "The 3 Sure Gamble, Same Old Thing, and The Noble Path, trashed once its run is over (CR 8.6.5)."
+        },
+        {
+          "at": "suffer",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "Nothing is returned or paid."
+        }
+      ]
+    },
+    {
+      "id": "1.16.1b-noble-path-fairchild#b",
+      "example": "1.16.1b-noble-path-fairchild",
+      "confidence": "derived",
+      "rules": [
+        "1.16.11b",
+        "10.4.1",
+        "10.4.2b",
+        "5.5.3a",
+        "5.5.3b"
+      ],
+      "cards": [
+        "Fairchild",
+        "Same Old Thing",
+        "Sure Gamble"
+      ],
+      "position": "The Runner's turn, action window. The Runner has 4 clicks and 8 credits, an empty heap, and 3 cards in grip, all Sure Gamble. Their only installed card is the resource Same Old Thing. HQ is protected by exactly one piece of ice, a rezzed Fairchild. No card prevents damage.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner spends a click to run HQ, encounters Fairchild and breaks nothing."
+        },
+        {
+          "label": "subs-1-3",
+          "do": "Fairchild's first three subroutines resolve: the Runner pays 4 credits, pays 4 credits, and trashes Same Old Thing."
+        },
+        {
+          "label": "suffer",
+          "do": "Fairchild's fourth subroutine resolves and the Runner chooses to suffer the 1 core damage. Read once the subroutine has resolved, before the run goes further."
+        }
+      ],
+      "expect": [
+        {
+          "at": "subs-1-3",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "Fairchild: \"[subroutine] End the run unless the Runner pays 4[credit].\" (twice), \"[subroutine] End the run unless the Runner trashes 1 of their installed cards.\", \"[subroutine] End the run unless the Runner suffers 1 core damage.\" 8 credits less 4 and 4."
+        },
+        {
+          "at": "suffer",
+          "observe": "legal(suffer)",
+          "equals": true,
+          "why": "Nothing would prevent the damage, so the nested cost can be paid (CR 1.16.11b)."
+        },
+        {
+          "at": "suffer",
+          "observe": "chooser(suffer)",
+          "equals": "runner",
+          "why": "\"unless the Runner suffers 1 core damage\": the indicated player decides whether to pay (CR 1.16.11b)."
+        },
+        {
+          "at": "suffer",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "CR 10.4.2b: 1 card is trashed from the grip for the core damage: 3 less 1."
+        },
+        {
+          "at": "suffer",
+          "observe": "runner.maxHandSize",
+          "equals": 4,
+          "why": "Read as in other cases of this batch: the Runner's maximum hand size, 5 at the start (CR 5.5.3a). CR 10.4.2b: \"the Runner's maximum hand size is permanently reduced by 1\"."
+        },
+        {
+          "at": "suffer",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "Same Old Thing and the card trashed by the damage."
+        },
+        {
+          "at": "suffer",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 1.16.11b: the cost was paid, so the run is not ended."
+        }
+      ]
+    },
+    {
+      "id": "1.16.1b-leverage-zer0#a",
+      "example": "1.16.1b-leverage-zer0",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.1b",
+        "10.4.1",
+        "9.9.5"
+      ],
+      "cards": [
+        "Leverage",
+        "Zer0",
+        "Sure Gamble"
+      ],
+      "position": "The Runner's turn, action window. The Runner made a successful run on HQ earlier this turn. They have 2 clicks and 6 credits, an empty heap, a stack of 5 Sure Gamble, and 4 cards in grip: Leverage (play cost 1) and 3 Sure Gamble. Zer0 is installed and has not been used this turn. The Corp has no bad publicity.",
+      "steps": [
+        {
+          "label": "leverage",
+          "do": "The Runner spends a click and 1 credit to play Leverage. The Corp declines to take the 2 bad publicity."
+        },
+        {
+          "label": "zer0",
+          "do": "The Runner tries to use Zer0's ability with their last click."
+        }
+      ],
+      "expect": [
+        {
+          "at": "leverage",
+          "observe": "chooser(leverage)",
+          "equals": "corp",
+          "why": "Leverage: \"The Corp may take 2 bad publicity. If they do not, whenever you would take damage until your next turn begins, prevent all of that damage.\" The choice is the Corp's."
+        },
+        {
+          "at": "leverage",
+          "observe": "corp.badPublicity",
+          "equals": 0,
+          "why": "The Corp declined."
+        },
+        {
+          "at": "leverage",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "6 less Leverage's play cost of 1."
+        },
+        {
+          "at": "leverage",
+          "observe": "runner.clicks",
+          "equals": 1,
+          "why": "One click to play the event."
+        },
+        {
+          "at": "zer0",
+          "observe": "legal(zer0)",
+          "equals": false,
+          "why": "Zer0: \"Once per turn -> [click], suffer 1 net damage: Gain 1[credit] and draw 2 cards.\" The Corp did not take the bad publicity, so until the Runner's next turn \"whenever you would take damage ... prevent all of that damage\", a mandatory interrupt. CR 1.16.1b: \"If a static ability or a mandatory conditional ability interrupt would prevent the steps of paying a cost from being carried out if they were performed as an effect, that cost cannot be paid.\" The net damage in the trigger cost cannot be paid, so the ability cannot be used (CR 1.16.1). Zer0's cards-pin ruling 2 says the same of Guru Davinder."
+        },
+        {
+          "at": "zer0",
+          "observe": "runner.clicks",
+          "equals": 1,
+          "why": "No part of the cost is paid (CR 1.16.1)."
+        },
+        {
+          "at": "zer0",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "No damage, no draw."
+        },
+        {
+          "at": "zer0",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The ability did not resolve."
+        },
+        {
+          "at": "zer0",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Only Leverage."
+        }
+      ]
+    },
+    {
+      "id": "1.16.1b-leverage-zer0#b",
+      "example": "1.16.1b-leverage-zer0",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.1a",
+        "9.5.7b",
+        "10.4.1",
+        "10.4.2a"
+      ],
+      "cards": [
+        "Leverage",
+        "Zer0",
+        "Sure Gamble"
+      ],
+      "position": "The Runner's turn, action window. The Runner made a successful run on HQ earlier this turn. They have 2 clicks and 6 credits, an empty heap, a stack of 5 Sure Gamble, and 4 cards in grip: Leverage (play cost 1) and 3 Sure Gamble. Zer0 is installed and has not been used this turn. The Corp has no bad publicity.",
+      "steps": [
+        {
+          "label": "leverage",
+          "do": "The Runner spends a click and 1 credit to play Leverage. The Corp takes the 2 bad publicity."
+        },
+        {
+          "label": "zer0",
+          "do": "The Runner uses Zer0's ability with their last click, suffering 1 net damage as its cost."
+        }
+      ],
+      "expect": [
+        {
+          "at": "leverage",
+          "observe": "corp.badPublicity",
+          "equals": 2,
+          "why": "Leverage: \"The Corp may take 2 bad publicity. If they do not, whenever you would take damage until your next turn begins, prevent all of that damage.\" The Corp took it."
+        },
+        {
+          "at": "leverage",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "6 less Leverage's play cost of 1."
+        },
+        {
+          "at": "zer0",
+          "observe": "legal(zer0)",
+          "equals": true,
+          "why": "\"If they do not\": the Corp did take the bad publicity, so no prevention exists and the cost can be paid."
+        },
+        {
+          "at": "zer0",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "Zer0: \"Once per turn -> [click], suffer 1 net damage: Gain 1[credit] and draw 2 cards.\" 1 click less 1."
+        },
+        {
+          "at": "zer0",
+          "observe": "runner.grip",
+          "equals": 4,
+          "why": "3 cards, less 1 for the net damage (CR 10.4.2a), plus 2 drawn."
+        },
+        {
+          "at": "zer0",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "5 plus \"Gain 1[credit]\"."
+        },
+        {
+          "at": "zer0",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "Leverage and the card trashed by the damage."
+        }
+      ]
+    },
+    {
+      "id": "1.16.1b-leverage-light-the-fire",
+      "example": "1.16.1b-leverage-light-the-fire",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.1b",
+        "10.4.1",
+        "5.5.3a"
+      ],
+      "cards": [
+        "Leverage",
+        "Light the Fire!",
+        "Sure Gamble",
+        "PAD Campaign"
+      ],
+      "position": "The Runner's turn, action window. The Runner made a successful run on HQ earlier this turn. They have 2 clicks and 6 credits, an empty heap, a stack of 5 Sure Gamble, and 4 cards in grip: Leverage (play cost 1) and 3 Sure Gamble. Light the Fire! is installed. The Corp has no bad publicity. The Corp has one remote server with no ice; its root holds one installed PAD Campaign.",
+      "steps": [
+        {
+          "label": "leverage",
+          "do": "The Runner spends a click and 1 credit to play Leverage. The Corp declines to take the 2 bad publicity."
+        },
+        {
+          "label": "light-the-fire",
+          "do": "The Runner tries to use Light the Fire!'s ability with their last click, to run the remote server."
+        }
+      ],
+      "expect": [
+        {
+          "at": "leverage",
+          "observe": "corp.badPublicity",
+          "equals": 0,
+          "why": "The Corp declined."
+        },
+        {
+          "at": "light-the-fire",
+          "observe": "legal(light-the-fire)",
+          "equals": false,
+          "why": "Light the Fire!: \"[click], [trash], suffer 1 core damage: Run a remote server. ...\" Leverage: \"The Corp may take 2 bad publicity. If they do not, whenever you would take damage until your next turn begins, prevent all of that damage.\" The prevention is a mandatory interrupt that would prevent the core damage. CR 1.16.1b: \"If a static ability or a mandatory conditional ability interrupt would prevent the steps of paying a cost from being carried out if they were performed as an effect, that cost cannot be paid.\" The trigger cost cannot be paid in full, so the ability cannot be used (CR 1.16.1)."
+        },
+        {
+          "at": "light-the-fire",
+          "observe": "installed(Light the Fire!)",
+          "equals": true,
+          "why": "No part of the cost is paid, so it is not trashed."
+        },
+        {
+          "at": "light-the-fire",
+          "observe": "runner.clicks",
+          "equals": 1,
+          "why": "The click is not spent."
+        },
+        {
+          "at": "light-the-fire",
+          "observe": "runner.maxHandSize",
+          "equals": 5,
+          "why": "Read as in other cases of this batch: the Runner's maximum hand size, 5 at the start (CR 5.5.3a). No core damage was suffered."
+        },
+        {
+          "at": "light-the-fire",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "No damage."
+        },
+        {
+          "at": "light-the-fire",
+          "observe": "run.active",
+          "equals": false,
+          "why": "No run was started."
+        },
+        {
+          "at": "light-the-fire",
+          "observe": "zone(PAD Campaign)",
+          "equals": "root:remote",
+          "why": "Nothing acted on it."
+        }
+      ]
+    },
+    {
+      "id": "1.16.1a-caldera-obokata",
+      "example": "1.16.1a-caldera-obokata",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1a",
+        "1.16.10",
+        "1.16.10b",
+        "10.4.1",
+        "10.4.2a"
+      ],
+      "cards": [
+        "Caldera",
+        "Obokata Protocol",
+        "Sure Gamble"
+      ],
+      "position": "The Runner's turn, action window. The Runner has 4 clicks and 6 credits, an empty heap, Caldera installed, and 5 cards in grip, all Sure Gamble. The Corp has one remote server with no ice; its root holds only an installed Obokata Protocol.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner spends a click to run the remote server. The run is successful and the Runner accesses Obokata Protocol."
+        },
+        {
+          "label": "caldera",
+          "do": "The Runner chooses to steal Obokata Protocol. As the 4 net damage of its additional cost is about to be suffered, the Runner tries to use Caldera's ability to prevent some of it."
+        },
+        {
+          "label": "steal",
+          "do": "The 4 net damage is suffered and the steal finishes."
+        }
+      ],
+      "expect": [
+        {
+          "at": "caldera",
+          "observe": "legal(caldera)",
+          "equals": false,
+          "why": "Caldera: \"[interrupt] -> 3[credit]: Prevent 1 core damage or 1 net damage.\" It is a paid ability, so optional. Obokata Protocol: \"As an additional cost to steal Obokata Protocol, the Runner must suffer 4 net damage.\" The damage is a cost. CR 1.16.1a: \"The act of paying a cost cannot be modified or cancelled by optional interrupt abilities.\" Caldera cannot be used at any point of this steal."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "CR 10.4.2a: 5 cards less 4 net damage, none prevented."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "Caldera was not used and the cost has no credits."
+        },
+        {
+          "at": "steal",
+          "observe": "zone(Obokata Protocol)",
+          "equals": "runner-score",
+          "why": "The additional cost was paid in full (CR 1.16.10b)."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.score",
+          "equals": 3,
+          "why": "Obokata Protocol is worth 3 agenda points."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.heap",
+          "equals": 4,
+          "why": "The 4 cards trashed by the damage."
+        }
+      ]
+    },
+    {
+      "id": "1.16.1a-feedback-filter-zer0",
+      "example": "1.16.1a-feedback-filter-zer0",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1a",
+        "9.5.7b",
+        "10.4.1",
+        "10.4.2a"
+      ],
+      "cards": [
+        "Feedback Filter",
+        "Zer0",
+        "Sure Gamble"
+      ],
+      "position": "The Runner's turn, action window. The Runner has 4 clicks and 6 credits, an empty heap, a stack of 5 Sure Gamble, and 3 cards in grip, all Sure Gamble. Feedback Filter and Zer0 are installed; Zer0 has not been used this turn.",
+      "steps": [
+        {
+          "label": "feedback-filter",
+          "do": "The Runner uses Zer0's ability. As the 1 net damage of its trigger cost is about to be suffered, the Runner tries to use Feedback Filter's \"3[credit]: Prevent 1 net damage\"."
+        },
+        {
+          "label": "zer0",
+          "do": "The cost is paid and Zer0's ability resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "feedback-filter",
+          "observe": "legal(feedback-filter)",
+          "equals": false,
+          "why": "Zer0: \"Once per turn -> [click], suffer 1 net damage: Gain 1[credit] and draw 2 cards.\" The net damage is part of the trigger cost. Feedback Filter's \"[interrupt] -> 3[credit]: Prevent 1 net damage.\" is a paid ability, so optional. CR 1.16.1a: \"The act of paying a cost cannot be modified or cancelled by optional interrupt abilities.\" Zer0's cards-pin ruling 2 says its damage cannot be prevented because costs cannot be."
+        },
+        {
+          "at": "zer0",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "One card is trashed by the 1 net damage (CR 10.4.2a); the heap was empty."
+        },
+        {
+          "at": "zer0",
+          "observe": "runner.grip",
+          "equals": 4,
+          "why": "3 cards, less 1 for the damage, plus 2 drawn."
+        },
+        {
+          "at": "zer0",
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "6 plus \"Gain 1[credit]\"; Feedback Filter's 3 credits were not spent."
+        },
+        {
+          "at": "zer0",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "4 clicks less the [click] in the cost."
+        },
+        {
+          "at": "zer0",
+          "observe": "installed(Feedback Filter)",
+          "equals": true,
+          "why": "It was not used."
+        }
+      ]
+    },
+    {
+      "id": "1.16.1a-feedback-filter-fairchild",
+      "example": "1.16.1a-feedback-filter-fairchild",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1a",
+        "1.16.11b",
+        "10.4.1",
+        "10.4.2b",
+        "5.5.3a",
+        "5.5.3b"
+      ],
+      "cards": [
+        "Feedback Filter",
+        "Fairchild",
+        "Same Old Thing",
+        "Sure Gamble"
+      ],
+      "position": "The Runner's turn, action window. The Runner has 4 clicks and 11 credits, an empty heap, and 3 cards in grip, all Sure Gamble. Feedback Filter and the resource Same Old Thing are their only installed cards. HQ is protected by exactly one piece of ice, a rezzed Fairchild.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner spends a click to run HQ, encounters Fairchild and breaks nothing."
+        },
+        {
+          "label": "subs-1-3",
+          "do": "Fairchild's first three subroutines resolve: the Runner pays 4 credits, pays 4 credits, and trashes Same Old Thing (not Feedback Filter)."
+        },
+        {
+          "label": "feedback-filter",
+          "do": "Fairchild's fourth subroutine resolves and the Runner chooses to suffer the 1 core damage. As it is about to be suffered, the Runner tries to use Feedback Filter's \"[trash]: Prevent up to 2 core damage\"."
+        },
+        {
+          "label": "suffer",
+          "do": "The core damage is suffered and the subroutine finishes resolving. Read before the run goes further."
+        }
+      ],
+      "expect": [
+        {
+          "at": "subs-1-3",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "Fairchild: \"[subroutine] End the run unless the Runner pays 4[credit].\" (twice), \"[subroutine] End the run unless the Runner trashes 1 of their installed cards.\", \"[subroutine] End the run unless the Runner suffers 1 core damage.\" 11 credits less 4 and 4."
+        },
+        {
+          "at": "feedback-filter",
+          "observe": "legal(feedback-filter)",
+          "equals": false,
+          "why": "Suffering the core damage is a nested cost (CR 1.16.11b). Feedback Filter's \"[interrupt] -> [trash]: Prevent up to 2 core damage.\" is a paid ability, so optional. CR 1.16.1a: \"The act of paying a cost cannot be modified or cancelled by optional interrupt abilities.\" Semak-samun's cards-pin ruling 1 says the same of a nested damage cost."
+        },
+        {
+          "at": "suffer",
+          "observe": "runner.maxHandSize",
+          "equals": 4,
+          "why": "Read as in other cases of this batch: the Runner's maximum hand size, 5 at the start (CR 5.5.3a). 1 core damage suffered: CR 10.4.2b, \"the Runner's maximum hand size is permanently reduced by 1\"."
+        },
+        {
+          "at": "suffer",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "CR 10.4.2b: 1 card is trashed from the grip: 3 less 1."
+        },
+        {
+          "at": "suffer",
+          "observe": "installed(Feedback Filter)",
+          "equals": true,
+          "why": "Its [trash] ability could not be used, and Same Old Thing was the card trashed for the third subroutine."
+        },
+        {
+          "at": "suffer",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "Nothing more was paid."
+        },
+        {
+          "at": "suffer",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "Same Old Thing and the card trashed by the damage."
+        },
+        {
+          "at": "suffer",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 1.16.11b: the cost was paid, so the run is not ended."
         }
       ]
     }
