@@ -29,6 +29,7 @@ import {
   toCorpAction,
   toRunnerAction,
 } from "../../helpers/game.js";
+import { moveCard } from "../../../src/state/zones.js";
 import { accessFromHq, hostCard, putCard } from "../../helpers/setup.js";
 
 beforeAll(() => {
@@ -92,10 +93,8 @@ describe("Obokata Protocol's 4 net damage as a cost to steal it (CR 1.7.2, 1.16.
       Array.from({ length: grip }, () => "easy-mark"),
       corpIdentity,
     );
-    while (s.runner.hand.length > grip) {
-      s.runner.deck.push(s.runner.hand.pop()!);
-    }
-    for (const id of s.runner.deck) s.cards[id]!.zone = "runner:stack";
+    for (const id of s.runner.hand.slice(grip))
+      moveCard(s, id, "runner:stack");
     s = act(s, { type: "basic_run", serverId: "remote-1" });
     s = toMidAccess(s, "obokata-protocol-1");
     return act(s, { type: "steal_agenda", cardId: "obokata-protocol-1" });
