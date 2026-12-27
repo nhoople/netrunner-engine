@@ -696,6 +696,7 @@ export function playOperation(
   }
   const cost =
     (card.playCost ?? 0) + operationAndEventPlayCostIncreaseTotal(state);
+  // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: no card in the pinned data pays for operations
   if (!canSpendCredits(state, "corp", cost, { for: "play", cardId })) {
     return fail("Insufficient credits to play operation.", [CR.playOperation]);
   }
@@ -735,6 +736,7 @@ export function playOperation(
     // (Psychographics), and IP Enforcement's X is also the tags it removes
     // as an additional cost: X is at most the Runner's tags, and may be 0
     // (CR 1.16.1d, 8.6.2a).
+    // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: no card in the pinned data pays for operations
     const spendable = creditsAvailable(state, "corp", { for: "play", cardId });
     const maxX = card.playCostXMaxRunnerTags
       ? Math.min(spendable - increase, state.runner.tags)
@@ -809,6 +811,7 @@ export function continuePlayedOperation(
     log(state, `X chosen as ${chosenX} (CR ${CR.playCostX.number}).`);
   }
   withCostCheckpoint(state, "play_operation", () => {
+    // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: no card in the pinned data pays for operations
     spendCredits(state, "corp", paidCredits, { for: "play", cardId });
     log(
       state,

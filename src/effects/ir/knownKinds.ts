@@ -947,7 +947,6 @@ export const KNOWN_PRIMITIVE_KINDS = new Set([
   "host_on_agenda",
   "resolve_transparency_initiative_host",
   "host_on_rezzed_ice_as_condition",
-  "give_bad_publicity_unless_corp_pays",
   "corp_pay_credits_to_prevent",
   "trash_top_rd_equal_damage_suffered_this_turn",
   "swap_2_unrezzed_ice",

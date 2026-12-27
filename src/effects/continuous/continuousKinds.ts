@@ -4,7 +4,7 @@
  * and memory. The kind registry (`applyCoreKinds`) dispatches here.
  */
 import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
-import { payForAbility } from "../keywordsAndCredits/paidOptions.js";
+import { payOffered } from "../keywordsAndCredits/paidOptions.js";
 import {
   creditsAvailable,
   canSpendCredits,
@@ -225,8 +225,7 @@ export function applyContinuousKinds(
       const x = action.amount;
       const ice = state.cards[iceId];
       if (!ice?.rezzed) return { ok: true };
-      const paid = payForAbility(ctx, "corp", x);
-      if (!paid.ok) return paid;
+      payOffered(ctx, "corp", x);
       addIceStrengthBoostThisTurn(state, {
         createdBy: sourceId,
         iceId,
@@ -509,7 +508,7 @@ export function applyContinuousKinds(
       const maxX = creditsAvailable(
         state,
         "corp",
-        creditUseOf(state, "corp", sourceId),
+        creditUseOf(state, sourceId),
       );
       if (maxX <= 0) {
         log(state, `Corporate Troubleshooter — no credits to spend.`);
@@ -985,7 +984,7 @@ export function applyContinuousKinds(
     }
 
     case "spend_x_pump": {
-      const use = creditUseOf(state, "runner", sourceId);
+      const use = creditUseOf(state, sourceId);
       // X is at least 1, and at least 1 of it is from a stealth card.
       if (!canSpendCredits(state, "runner", 1, use, { stealth: 1 })) {
         log(state, `Fawkes — no stealth credit to spend.`);
@@ -1015,15 +1014,9 @@ export function applyContinuousKinds(
     case "spend_x_pump_resolve": {
       const x = action.amount ?? 1;
       if (
-        !spendCredits(
-          state,
-          "runner",
-          x,
-          creditUseOf(state, "runner", sourceId),
-          {
-            stealth: 1,
-          },
-        )
+        !spendCredits(state, "runner", x, creditUseOf(state, sourceId), {
+          stealth: 1,
+        })
       ) {
         return {
           ok: false,

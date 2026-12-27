@@ -3,7 +3,7 @@
  * (`applyCoreKinds`) dispatches here.
  */
 import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
-import { payForAbility } from "../keywordsAndCredits/paidOptions.js";
+import { payOffered } from "../keywordsAndCredits/paidOptions.js";
 import { creditsAvailable } from "../../state/keywordsAndCredits/spendCredits.js";
 import { askToSearch } from "./askToSearch.js";
 import { markNotRezzed } from "../../state/rez/active.js";
@@ -625,11 +625,7 @@ export function applySearchAndShuffleKinds(
       }
       // Runner may pay 2¢ per card to trash instead of shuffle.
       const maxPrevent = Math.floor(
-        creditsAvailable(
-          state,
-          "runner",
-          creditUseOf(state, "runner", sourceId),
-        ) / 2,
+        creditsAvailable(state, "runner", creditUseOf(state, sourceId)) / 2,
       );
       const options: { id: string; label: string; effect: Effect }[] = [];
       for (let n = 0; n <= Math.min(maxPrevent, hq.length); n++) {
@@ -654,8 +650,7 @@ export function applySearchAndShuffleKinds(
       // random HQ card is prevented from being shuffled into R&D, so it
       // stays in HQ. The rest of HQ is shuffled into R&D.
       const prevent = Math.min(action.amount ?? 0, state.corp.hand.length);
-      const paid = payForAbility(ctx, "runner", prevent * 2);
-      if (!paid.ok) return paid;
+      payOffered(ctx, "runner", prevent * 2);
       const order = [...state.corp.hand];
       shuffleInPlace(state, order);
       const kept = new Set(order.slice(0, prevent));

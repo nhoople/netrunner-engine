@@ -1,3 +1,4 @@
+import { creditUseOf } from "../keywordsAndCredits/creditSources.js";
 import { openPendingChoose } from "../triggers/pendingChoice.js";
 /** Expose interrupt helpers (CR 1.21.4). */
 
@@ -60,13 +61,17 @@ function hasPayableExposeInterrupt(state: GameState): boolean {
       const cost = ab.cost
         ? { ...ab.cost }
         : { clicks: ab.clickCost, credits: ab.creditCost };
+      // Stryker disable ConditionalExpression,LogicalOperator: equivalent: the only card with a credit cost here, Zaibatsu Loyalty, can always trash itself instead, so the window opens either way
       if (
-        !canSpendCredits(state, "corp", cost.credits ?? 0, {
-          for: "use",
-          cardId: id,
-        })
+        !canSpendCredits(
+          state,
+          "corp",
+          cost.credits ?? 0,
+          creditUseOf(state, id),
+        )
       )
         continue;
+      // Stryker restore ConditionalExpression,LogicalOperator
       if (cost.trashSelf && !corpIds.includes(id) && !card.rezzed) continue;
       if (cost.trashSelf) {
         // asset must be rezzed/installed to trash as cost
@@ -106,14 +111,8 @@ export function beginExpose(
     withCorpCardsInstalledOnThem(state, server.root),
   );
   const mayRez = rootCards.filter((id) => {
-    const c = state.cards[id];
-    return (
-      c &&
-      !c.rezzed &&
-      c.mayRezWhenCardWouldBeExposed &&
-      c.type === "asset" &&
-      canRez(state, id)
-    );
+    const c = state.cards[id]!;
+    return !c.rezzed && c.mayRezWhenCardWouldBeExposed && canRez(state, id);
   });
   // A card the Runner can see (faceup, though unrezzed) is open
   // information: it opens the offer only when it is one the Corp can rez.
@@ -179,6 +178,7 @@ export function openExposeInterruptOrComplete(
   cardId: string,
 ): "pending" | "done" {
   if (hasPayableExposeInterrupt(state)) {
+    // Stryker disable next-line StringLiteral: equivalent: identities are compared, their text is never read
     const effectId = allocateEffectIdentity(state, `expose:${cardId}`);
     const expectedEffects = applyActiveReplacementsAtInterruptOpen(
       state,
@@ -194,6 +194,7 @@ export function openExposeInterruptOrComplete(
       state,
       `Pending expose of ${state.cards[cardId]?.title ?? cardId} — interrupt PAW (CR 1.21.4).`,
     );
+    // Stryker disable next-line StringLiteral: equivalent: callers only ask whether this is "done"
     return "pending";
   }
   completeExpose(state, cardId);

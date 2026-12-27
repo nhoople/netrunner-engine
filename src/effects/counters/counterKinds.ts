@@ -5,7 +5,7 @@
 import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
 import {
   canPayForAbility,
-  payForAbility,
+  payOffered,
 } from "../keywordsAndCredits/paidOptions.js";
 import { creditsAvailable } from "../../state/keywordsAndCredits/spendCredits.js";
 import { type Effect } from "../ir/effect.js";
@@ -402,13 +402,12 @@ export function applyCounterKinds(
       const max = creditsAvailable(
         state,
         "runner",
-        creditUseOf(state, "runner", sourceId),
+        creditUseOf(state, sourceId),
       );
       if (typeof action.amount === "number") {
         const n = Math.min(action.amount, max);
         if (n <= 0 || !source) return { ok: true };
-        const paid = payForAbility(ctx, "runner", n);
-        if (!paid.ok) return paid;
+        payOffered(ctx, "runner", n);
         source.powerCounters = (source.powerCounters ?? 0) + n;
         log(state, `${title} — spend ${n}¢ for ${n} power counter(s).`);
         return { ok: true };
@@ -737,12 +736,9 @@ export function applyCounterKinds(
     }
 
     case "pay_place_advancements_resolve": {
-      const n = action.amount ?? 0;
-      const cardId = action.cardId;
-      if (!cardId || n <= 0) return { ok: true };
-      const paid = payForAbility(ctx, "corp", n);
-      if (!paid.ok) return paid;
-      const card = state.cards[cardId]!;
+      const n = action.amount;
+      payOffered(ctx, "corp", n);
+      const card = state.cards[action.cardId]!;
       card.advancementCounters = (card.advancementCounters ?? 0) + n;
       log(
         state,
@@ -756,7 +752,7 @@ export function applyCounterKinds(
       if ((action.amount ?? 0) <= 0) return { ok: true };
       const maxSpend = Math.min(
         2,
-        creditsAvailable(state, "corp", creditUseOf(state, "corp", sourceId)),
+        creditsAvailable(state, "corp", creditUseOf(state, sourceId)),
       );
       if (maxSpend <= 0) {
         log(state, `NASX — cannot spend to place power.`);
@@ -785,12 +781,9 @@ export function applyCounterKinds(
     }
 
     case "spend_place_power_resolve": {
-      const n = action.amount ?? 0;
-      const nasxId = action.nasxId ?? sourceId;
-      const nasx = state.cards[nasxId];
-      if (!nasx || n <= 0) return { ok: true };
-      const paid = payForAbility(ctx, "corp", n);
-      if (!paid.ok) return paid;
+      const n = action.amount;
+      const nasx = state.cards[action.nasxId]!;
+      payOffered(ctx, "corp", n);
       nasx.powerCounters = (nasx.powerCounters ?? 0) + n;
       log(state, `NASX — spend ${n}¢ → ${nasx.powerCounters} power.`);
       return { ok: true };
@@ -801,7 +794,7 @@ export function applyCounterKinds(
       const max = creditsAvailable(
         state,
         "runner",
-        creditUseOf(state, "runner", sourceId),
+        creditUseOf(state, sourceId),
       );
       const amounts = Array.from({ length: max + 1 }, (_, i) => i);
       openPendingChoose(state, {
@@ -1402,8 +1395,7 @@ export function applyCounterKindsWhenSourceExists(
     }
 
     case "resolve_early_premiere": {
-      const paid = payForAbility(ctx, "corp", 1);
-      if (!paid.ok) return paid;
+      payOffered(ctx, "corp", 1);
       const card = state.cards[action.cardId];
       if (!card) return { ok: true };
       card.advancementCounters = (card.advancementCounters ?? 0) + 1;

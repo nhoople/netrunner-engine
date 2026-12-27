@@ -13,7 +13,7 @@ import type { GameState, PaidAccess } from "../types/game.js";
 import { accessedCardMoved } from "./movedDuringAccess.js";
 
 /** Something has to resolve before the game goes on, or the game is over. */
-export function effectsWaiting(state: GameState): boolean {
+function effectsWaiting(state: GameState): boolean {
   return Boolean(
     state.done || state.pendingEndTheRun || effectResolutionBlocked(state),
   );
@@ -36,8 +36,8 @@ export function payDuringAccess(
  * accessed: a card that moved while it waited is a new object (CR 1.12.1).
  */
 export function takePaidAccess(state: GameState): PaidAccess | null {
-  const paid = state.pendingPaidAccess;
+  const paid = state.pendingPaidAccess!;
   state.pendingPaidAccess = undefined;
-  if (!paid || state.run?.accessingCardId !== paid.cardId) return null;
-  return accessedCardMoved(state) ? null : paid;
+  if (state.run?.accessingCardId !== paid.cardId) return null;
+  return accessedCardMoved(state, paid.cardId) ? null : paid;
 }

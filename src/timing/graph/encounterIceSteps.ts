@@ -1,3 +1,4 @@
+import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
 /** The run's encounter ice phase (CR 11.4 step 3, CR 6.9.3); part of STEPS in timing/graph.ts. */
 import { canSpendCredits } from "../../state/keywordsAndCredits/spendCredits.js";
 import {
@@ -1060,9 +1061,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
               if (femme.chosenIceId !== iceId) continue;
               const n = (ice.subroutines ?? []).length;
               const cost = n;
-              if (
-                canSpendCredits(s, "runner", cost, { for: "use", cardId: rid })
-              ) {
+              if (canSpendCredits(s, "runner", cost, creditUseOf(s, rid))) {
                 openPendingChoose(s, {
                   sourceId: rid,
                   chooser: "runner",

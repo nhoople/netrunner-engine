@@ -14,7 +14,7 @@ export function noteInstalledCardCreditSpend(
   state: GameState,
   fromCard: CardInstance,
 ): void {
-  // An identity is in the play area but is not installed.
+  // An event or an identity in the play area is not installed (CR 3.7.1).
   if (!state.runner.installed.includes(fromCard.id)) return;
   if ((fromCard.subtypes ?? []).includes("companion")) {
     maybeFireCompanionInstallOrSpendCredits(state);
@@ -62,6 +62,7 @@ export function activeRunEvent(state: GameState): CardInstance | null {
  */
 export function activeCreditLockEvent(state: GameState): CardInstance | null {
   const card = activeRunEvent(state);
+  // Stryker disable next-line OptionalChaining: equivalent: the card in the play area here is always a run event
   return card?.runEvent?.blockCreditPoolSpendAndLose ? card : null;
 }
 

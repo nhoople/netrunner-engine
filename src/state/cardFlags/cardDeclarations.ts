@@ -292,14 +292,7 @@ function offerCharlatanBypass(state: GameState, iceId: string): boolean {
   if (!run || !ice?.rezzed || !state.turn.charlatanArmed) return false;
   if (source?.defId !== "charlatan") return false;
   const cost = Math.max(0, iceStrength(state, iceId));
-  if (
-    !canSpendCredits(
-      state,
-      "runner",
-      cost,
-      creditUseOf(state, "runner", source.id),
-    )
-  ) {
+  if (!canSpendCredits(state, "runner", cost, creditUseOf(state, source.id))) {
     state.turn.charlatanArmed = false;
     return false;
   }
@@ -1130,13 +1123,12 @@ export function resolveDeclaration(
   }
   if (optionId.startsWith("decl:gpi-expose:")) {
     const [, , sourceId, iceId] = optionId.split(":");
-    const ice = iceId ? state.cards[iceId] : undefined;
     // GPI Net Tap exposes the approached ice through the expose procedure
     // (CR 1.21.4), so expose interrupts and "when exposed" abilities apply.
     // "You may then trash GPI Net Tap to jack out": the offer follows the
     // expose, also one the Corp holds open (a rez first, an interrupt),
     // once it finishes (CR 1.2.1).
-    const status = ice && !ice.rezzed ? beginExpose(state, ice.id) : "done";
+    const status = beginExpose(state, iceId!);
     if (sourceId && status === "done") {
       offerGpiJackOut(state, sourceId);
     } else if (sourceId) {
@@ -1169,7 +1161,7 @@ export function resolveDeclaration(
         state,
         "runner",
         cost,
-        creditUseOf(state, "runner", state.run?.runSourceId ?? ""),
+        creditUseOf(state, state.run?.runSourceId ?? ""),
       )
     ) {
       // The encounter step bypasses this ice when the Runner encounters it
@@ -1199,13 +1191,7 @@ export function resolveDeclaration(
     const enc = state.run?.encounter;
     if (
       ice &&
-      sourceId &&
-      spendCredits(
-        state,
-        "runner",
-        cost,
-        creditUseOf(state, "runner", sourceId),
-      )
+      spendCredits(state, "runner", cost, creditUseOf(state, sourceId!))
     ) {
       state.turn.engoloUsedCardIds = [
         ...(state.turn.engoloUsedCardIds ?? []),
@@ -1313,7 +1299,7 @@ export function resolveDeclaration(
   }
   if (optionId.startsWith("decl:overseer:")) {
     const sourceId = optionId.slice("decl:overseer:".length);
-    if (spendCredits(state, "corp", 1, creditUseOf(state, "corp", sourceId))) {
+    if (spendCredits(state, "corp", 1, creditUseOf(state, sourceId))) {
       state.runner.tags += 1;
       log(
         state,

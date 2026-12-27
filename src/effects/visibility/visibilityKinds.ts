@@ -6,7 +6,7 @@
 import { placeRecurringCredits } from "../../state/keywordsAndCredits/recurringCredits.js";
 import {
   canPayForAbility,
-  payForAbility,
+  payOffered,
 } from "../keywordsAndCredits/paidOptions.js";
 import { creditsInPool } from "../../state/keywordsAndCredits/spendCredits.js";
 import { listCardInRun } from "../../state/visibility/runCardNames.js";
@@ -1454,8 +1454,7 @@ export function applyVisibilityKinds(
       return { ok: true };
     }
     case "reveal_top_paid": {
-      const paid = payForAbility(ctx, "runner", 2);
-      if (!paid.ok) return paid;
+      payOffered(ctx, "runner", 2);
       const id = state.turn.pendingCorpDrawnCardId;
       if (id && state.cards[id]) {
         revealCards(state, [id], sourceId);

@@ -33,6 +33,7 @@ import {
 } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
 import type { GameEvent } from "../../../src/state/types/events.js";
+import { moveCard } from "../../../src/state/zones.js";
 import { ofKind } from "../../helpers/events.js";
 import {
   act,
@@ -268,6 +269,17 @@ describe("Miss Bones, emptied by a trash cost, is trashed after the cost is paid
     expect(s.cards[FALL_GUY]!.zone).toBe("runner:installed");
     expectFinished(s);
     expect(trashed).toEqual([BONES, ASSET]);
+  });
+
+  it("when the accessed asset has left the server before the Runner declines, the access is over and it is not trashed (CR 7.1.7, 1.12.1)", () => {
+    const { state: asked } = paid(2);
+    // No pinned card moves it in this window, so the test moves it itself.
+    moveCard(asked, ASSET, "corp:hq");
+    const s = act(asked, decline);
+    expect(s.cards[ASSET]!.zone).toBe("corp:hq");
+    expect(s.corp.discardPile).toEqual([]);
+    const next = walk(s, (x) => !x.run || x.run.accessingCardId === HERRINGS);
+    expect(next.run?.accessingCardId, "the next access").toBe(HERRINGS);
   });
 
   it("control: with 1 credit left on Miss Bones, nobody is asked and the accessed card is trashed (CR 1.10.4b, 9.6.7b)", () => {

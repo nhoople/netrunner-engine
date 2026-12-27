@@ -1,3 +1,4 @@
+import { creditUseOf } from "./creditSources.js";
 /** Tag interrupt window helpers (CR 9.9.5 / 9.1.2a chain reactions). */
 
 import type { PaidAbility } from "../types/abilities.js";
@@ -103,10 +104,12 @@ export function hasPayableTagInterrupt(state: GameState): boolean {
       if ((cost.powerCounters ?? 0) > (card.powerCounters ?? 0)) continue;
       if ((cost.clicks ?? 0) > state.runner.clicks) continue;
       if (
-        !canSpendCredits(state, "runner", cost.credits ?? 0, {
-          for: "use",
-          cardId: id,
-        })
+        !canSpendCredits(
+          state,
+          "runner",
+          cost.credits ?? 0,
+          creditUseOf(state, id),
+        )
       )
         continue;
       if (cost.trashSelf && !state.runner.installed.includes(id)) continue;

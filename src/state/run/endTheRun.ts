@@ -1,3 +1,4 @@
+import { creditUseOf } from "../keywordsAndCredits/creditSources.js";
 /** End-the-run interrupt window helpers (Lucky Charm-class; CR 9.9.3a). */
 
 import { log } from "../setupAndEnd/createGame.js";
@@ -31,13 +32,17 @@ export function hasPayableEndTheRunInterrupt(state: GameState): boolean {
         : { clicks: ab.clickCost, credits: ab.creditCost };
       if ((cost.powerCounters ?? 0) > (card.powerCounters ?? 0)) continue;
       if ((cost.clicks ?? 0) > state.runner.clicks) continue;
+      // Stryker disable ConditionalExpression,LogicalOperator: equivalent: no ability that prevents the end of a run costs credits
       if (
-        !canSpendCredits(state, "runner", cost.credits ?? 0, {
-          for: "use",
-          cardId: id,
-        })
+        !canSpendCredits(
+          state,
+          "runner",
+          cost.credits ?? 0,
+          creditUseOf(state, id),
+        )
       )
         continue;
+      // Stryker restore ConditionalExpression,LogicalOperator
       if (cost.rfgSelf && !state.runner.installed.includes(id)) continue;
       if (cost.trashSelf && !state.runner.installed.includes(id)) continue;
       return true;

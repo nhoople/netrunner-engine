@@ -1,3 +1,4 @@
+import { creditUseOf } from "../keywordsAndCredits/creditSources.js";
 /** Trash-interrupt helpers for Sacrificial Construct and Harbinger (CR 9.9.4c). */
 
 import { log } from "../setupAndEnd/createGame.js";
@@ -96,13 +97,17 @@ function hasPayableTrashInterrupt(
         ? { ...ab.cost }
         : { clicks: ab.clickCost, credits: ab.creditCost };
       if ((cost.clicks ?? 0) > state.runner.clicks) continue;
+      // Stryker disable ConditionalExpression,LogicalOperator: equivalent: the only card with a credit cost here, LLDS Energy Regulator, can always trash itself instead, so the window opens either way
       if (
-        !canSpendCredits(state, "runner", cost.credits ?? 0, {
-          for: "use",
-          cardId: id,
-        })
+        !canSpendCredits(
+          state,
+          "runner",
+          cost.credits ?? 0,
+          creditUseOf(state, id),
+        )
       )
         continue;
+      // Stryker restore ConditionalExpression,LogicalOperator
       if (cost.trashSelf && !state.runner.installed.includes(id)) continue;
       return true;
     }

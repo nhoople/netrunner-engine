@@ -589,14 +589,10 @@ export function payCost(
   const p = side === "corp" ? state.corp : state.runner;
   withCostCheckpoint(state, openedBy, () => {
     p.clicks -= cost.clicks ?? 0;
-    if (side === "runner" && (cost.clicks ?? 0) > 0) {
-      noteRunnerClickDuringRun(state);
-    }
     // CR 1.11.3b: a lost click reduces the clicks but is not spent.
     const lost = cost.loseClicks ?? 0;
     if (lost > 0) {
       p.clicks -= lost;
-      if (side === "runner") noteRunnerClickDuringRun(state);
       log(
         state,
         `${side === "corp" ? "Corp" : "Runner"} loses ${lost} [click] as a cost (CR ${CR.spendClicks.number}).`,
@@ -607,6 +603,11 @@ export function payCost(
       ...stealthTerms(cost),
       causedBy: source?.id,
     });
+    // The whole cost is paid at once (CR 1.16.1), so what a spent or lost
+    // click sets off comes after the credits (CR 1.16.3).
+    if (side === "runner" && (cost.clicks ?? 0) + lost > 0) {
+      noteRunnerClickDuringRun(state);
+    }
     if (source && (cost.virusCounters ?? 0) > 0) {
       source.virusCounters =
         (source.virusCounters ?? 0) - (cost.virusCounters ?? 0);

@@ -522,7 +522,7 @@ function mandatoryTrash(
  */
 export function endAccessOfMovedCard(state: GameState): boolean {
   const id = state.run?.accessingCardId;
-  if (!id || !accessedCardMoved(state)) return false;
+  if (!id || !accessedCardMoved(state, id)) return false;
   log(
     state,
     `${state.cards[id]?.title ?? id} moved while being accessed — the access ends (CR ${CR.movedWhileAccessing.number}).`,
@@ -806,7 +806,6 @@ export function stealAccessedAgenda(
   }
   if (stealClicks > 0) {
     next.runner.clicks -= stealClicks;
-    noteRunnerClickDuringRun(next);
     log(
       next,
       `Runner spends ${stealClicks} [click] to steal ${agenda.title} → ${next.runner.clicks} (CR ${CR.spendClicks.number}).`,
@@ -829,6 +828,9 @@ export function stealAccessedAgenda(
       `Runner pays ${stealCredits}¢ additional cost to steal ${agenda.title} → ${next.runner.credits}¢.`,
     );
   }
+  // The click and the credits are paid at once (CR 1.16.10b), so what a spent
+  // click sets off comes after both (CR 1.16.10c).
+  if (stealClicks > 0) noteRunnerClickDuringRun(next);
   next.pendingStealAgendaId = cardId;
   const paid = payStealAdditionalCosts(next, cardId, stealServerId);
   if (!paid.ok || next.pendingChoice) return paid;
@@ -844,6 +846,7 @@ export function stealNowPaidFor(state: GameState, cardId: string): ApplyResult {
   // The costs are already paid, so there is nothing left to pay here.
   const waits = payDuringAccess(
     state,
+    // Stryker disable next-line StringLiteral: equivalent: names the checkpoint in the log only
     "steal_agenda",
     { act: "steal", cardId },
     () => {},
@@ -860,10 +863,10 @@ export function hostAccessedCard(
 ): ApplyResult {
   const waits = payDuringAccess(
     state,
+    // Stryker disable next-line StringLiteral: equivalent: names the checkpoint in the log only
     "host_accessed",
     { act: "host", cardId, hostId, cost },
-    () =>
-      spendCredits(state, "runner", cost, creditUseOf(state, "runner", hostId)),
+    () => spendCredits(state, "runner", cost, creditUseOf(state, hostId)),
   );
   return waits ? ok(state) : carryOutPaidAccess(state);
 }

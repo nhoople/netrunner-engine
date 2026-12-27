@@ -14070,7 +14070,7 @@
           "kinds": []
         },
         {
-          "site": "src/legality/candidateClicks.ts#addClickActions.push",
+          "site": "src/legality/candidateClicks.ts#addClickActions.pushPlay",
           "kinds": []
         }
       ],
@@ -17892,15 +17892,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/creditSources.ts#creditUseOf",
-          "kinds": []
-        },
-        {
           "site": "src/state/keywordsAndCredits/recurringCredits.ts#refillRecurringCredits",
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/spendCredits.ts#nameOpenToAll",
+          "site": "src/state/keywordsAndCredits/spendCredits.ts#wordsFor",
           "kinds": []
         },
         {
@@ -21808,14 +21804,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/spendCredits.ts#losableSources",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/spendCredits.ts#nameOpenToAll",
-          "kinds": []
-        },
-        {
           "site": "src/state/keywordsAndCredits/spendCredits.ts#noteSpent",
           "kinds": []
         },
@@ -23972,10 +23960,6 @@
         },
         {
           "site": "src/state/turnAndActions/turn.ts#programMemoryCosts",
-          "kinds": []
-        },
-        {
-          "site": "src/state/visibility/expose.ts#beginExpose",
           "kinds": []
         },
         {

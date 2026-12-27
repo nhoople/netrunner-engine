@@ -1,3 +1,4 @@
+import { installingCard } from "../../state/keywordsAndCredits/creditSources.js";
 /**
  * An ability has the Runner install a card from the grip, the heap or the
  * stack: the `install_runner_card` kind, and the check every effect's offer
@@ -503,7 +504,7 @@ export function applyInstallRunnerCard(
     // as the credits that can pay, plus the discount.
     const maxX = Math.max(
       0,
-      creditsAvailable(state, "runner", { for: "install", cardId }) +
+      creditsAvailable(state, "runner", installingCard(cardId)) +
         (action.discount ?? 0) +
         (patchworkFor(state, cardId, spec)?.amount ?? 0),
     );

@@ -124,7 +124,7 @@ export function rezIce(state: GameState, cardId: string): ApplyResult {
   // modifiers, the additional costs this action was taken with, the
   // alternate payments, the checkpoint and the steps after the rez
   // (CR 8.1.2, 8.1.2e, 1.16.1, 1.16.2e).
-  return rezCard(state, cardId, { costMode: "pay", by: "action" });
+  return rezCard(state, cardId, { by: "action" });
 }
 
 export function rezAsset(state: GameState, cardId: string): ApplyResult {
@@ -160,5 +160,5 @@ export function rezAsset(state: GameState, cardId: string): ApplyResult {
   }
   // The rez procedure, Hacktivist Meeting's additional cost included
   // (CR 8.1.2, 8.1.2e, 1.16.4c).
-  return rezCard(state, cardId, { costMode: "pay", by: "action" });
+  return rezCard(state, cardId, { by: "action" });
 }

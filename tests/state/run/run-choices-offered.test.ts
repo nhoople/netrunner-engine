@@ -289,6 +289,24 @@ describe("choices a run opens about its ice: who is asked, and what they may ans
     expect(ended.runner.credits).toBe(40);
   });
 
+  it.each([
+    { credits: 1, offered: ["etr"] },
+    { credits: 2, offered: ["pay-credits", "etr"] },
+  ])(
+    "Cayambe Grid: with $credits credits and 1 advanced ice, the Runner is offered $offered (CR 1.16.1)",
+    ({ credits, offered }) => {
+      const grid = "cayambe-grid-1";
+      let s = rich(newGame({ hq: ["cayambe-grid", "ice-wall"] }));
+      s = rez(corpInstall(s, grid, { root: "hq" }), grid);
+      s = corpInstall(s, "ice-wall-1", { ice: "hq" });
+      s = act(s, { type: "advance", cardId: "ice-wall-1" });
+      s = toRunnerAction(s);
+      s.runner.credits = credits;
+      s = act(s, { type: "basic_run", serverId: "hq" });
+      expectAsked(walk(s, asks(grid)), "runner", offered);
+    },
+  );
+
   it("Zahya Sadeghi: the Runner may gain 1[credit] for each access, or not (CR 1.2.1)", () => {
     let s = rich(
       newGame({

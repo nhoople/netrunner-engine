@@ -1,4 +1,3 @@
-import { ANY_OTHER_USE } from "../state/keywordsAndCredits/creditSources.js";
 import {
   canSpendCredits,
   creditsInPool,
@@ -28,11 +27,6 @@ import {
   accessLimitEndsBreach,
   offeredCandidates,
 } from "../state/access/access.js";
-import { additionalRunInitiateTax } from "../state/run/runInitiateTax.js";
-import {
-  isServerAllowedForSpec,
-  serversMatchingSpec,
-} from "../state/run/runStart.js";
 import {
   wasAbilityUsed,
   wasAbilityUsedThisEncounter,
@@ -353,7 +347,6 @@ export function addPaidWindowCandidates(
         }
         if (
           card.bryanStinsonPlayArchivesTransactionWhileRunnerLt6c &&
-          ab.id === "bryan-stinson-play-tx" &&
           creditsInPool(state, "runner") >= 6
         ) {
           continue;
@@ -445,25 +438,6 @@ export function addPaidWindowCandidates(
           }
         }
         if (directHostedTakeFromEmpty(card.hostedCredits, ab.effect)) continue;
-        if (ab.startsRun) {
-          for (const sid of serversMatchingSpec(state, ab.startsRun)) {
-            if (!isServerAllowedForSpec(state, ab.startsRun, sid)) continue;
-            const tax = additionalRunInitiateTax(state, sid);
-            const clicksNeeded = (cost.clicks ?? 0) + tax.clicks;
-            if (
-              (tax.clicks > 0 && state.runner.clicks < clicksNeeded) ||
-              !canSpendCredits(state, "runner", tax.credits, ANY_OTHER_USE)
-            )
-              continue;
-            actions.push({
-              type: "use_paid_ability",
-              cardId,
-              abilityId: ab.id,
-              serverId: sid,
-            });
-          }
-          continue;
-        }
         const use: Action = {
           type: "use_paid_ability",
           cardId,

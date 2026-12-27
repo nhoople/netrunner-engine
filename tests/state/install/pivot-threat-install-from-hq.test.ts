@@ -71,7 +71,11 @@ function destinations(s: GameState): string[] {
  * Turn 2, Pivot played and its search answered with no card. With `steal`
  * the Runner stole Vanity Project on turn 1, so the threat level is 4.
  */
-function pivoted(steal: boolean): { s: GameState; remote: string } {
+function pivoted(
+  steal: boolean,
+  alsoInHq: string[] = [],
+  credits?: number,
+): { s: GameState; remote: string } {
   let s = newGame({
     hq: [
       "vanity-project",
@@ -80,6 +84,7 @@ function pivoted(steal: boolean): { s: GameState; remote: string } {
       "adonis-campaign",
       "ice-wall",
       "manegarm-skunkworks",
+      ...alsoInHq,
     ],
   });
   s = corpInstall(s, "vanity-project-1", "new");
@@ -96,6 +101,7 @@ function pivoted(steal: boolean): { s: GameState; remote: string } {
   }
   s = toCorpAction(endTurn(s));
   s = play(s, "pivot-1");
+  if (credits !== undefined) s.corp.credits = credits;
   // The search finds no card (the Corp may fail to find, CR 8.7.2e).
   s = choose(s, "choose-cards-done");
   return { s, remote };
@@ -154,5 +160,21 @@ describe("Pivot's Threat 3 install from HQ is a normal install (CR 9.3.6f, 8.5.2
       [],
     );
     expect(s.cards["adonis-campaign-1"]!.zone).toBe("corp:hq");
+  });
+});
+
+describe("Pivot's Threat 3 may play an operation from HQ, paying its play cost (CR 1.16.1)", () => {
+  it("Hedge Fund: the Corp pays 5, gains 9, and Hedge Fund goes to Archives", () => {
+    const { s } = pivoted(true, ["hedge-fund"], 5);
+    const after = choose(s, "hq-play:hedge-fund-1");
+    expect(after.corp.credits).toBe(9);
+    expect(after.corp.discardPile).toContain("hedge-fund-1");
+  });
+
+  it("with 4 credits Hedge Fund is not offered", () => {
+    const { s } = pivoted(true, ["hedge-fund"], 4);
+    const ids = (s.pendingChoice?.options ?? []).map((o) => o.id);
+    expect(ids).toContain("hq-install:ice-wall-1");
+    expect(ids).not.toContain("hq-play:hedge-fund-1");
   });
 });

@@ -68,23 +68,28 @@ function choose(s: GameState, side: Side, id: string): GameState {
  * at the Corp's offer to pay. The Runner's credits are set: what they paid
  * with is not what these tests are about.
  */
-function accessed(rig: readonly string[]): GameState {
+function accessed(
+  rig: readonly string[],
+  { tokens = 2, credits = 5 } = {},
+): GameState {
   let s = newGame({
     hq: ["aggressive-secretary"],
     grip: rig.map((id) => id.replace(/-1$/, "")),
   });
   s = corpInstall(s, "aggressive-secretary-1", "new");
-  s = advance(s, "aggressive-secretary-1");
-  s = advance(s, "aggressive-secretary-1");
+  for (let i = 0; i < tokens; i++) s = advance(s, "aggressive-secretary-1");
   s = toRunnerAction(endTurn(s));
   s.runner.credits = 10;
+  s.corp.credits = credits;
   for (const id of rig) s = runnerInstall(s, id);
   s = act(s, {
     type: "basic_run",
     serverId: serverOf(s, "aggressive-secretary-1"),
   });
   s = passRun(s);
-  expect(s.cards["aggressive-secretary-1"]!.advancementCounters).toBe(2);
+  expect(s.cards["aggressive-secretary-1"]!.advancementCounters ?? 0).toBe(
+    tokens,
+  );
   expect(s.pendingChoice?.chooser).toBe("corp");
   return s;
 }
@@ -146,5 +151,20 @@ describe("Aggressive Secretary trashes 1 program per advancement token when the 
     expect(anyOrder(s.runner.installed)).toEqual(anyOrder(RIG));
     expect(s.runner.discardPile).toEqual([]);
     expect(s.corp.credits).toBe(credits);
+  });
+
+  it("the Corp is offered to pay with exactly 2 credits, not with 1 (CR 1.16.1)", () => {
+    const labels = (credits: number) =>
+      accessed(["corroder-1"], { credits }).pendingChoice!.options.map(
+        (o) => o.label,
+      );
+    expect(labels(2)).toEqual(["Pay 2¢: trash 2 program(s)", "Decline"]);
+    expect(labels(1)).toEqual(["Decline"]);
+  });
+
+  it("with no tokens the Corp may still pay, and trashes nothing (CR 1.16.1, 9.12.2b)", () => {
+    const s = corpAnswers(accessed(["corroder-1"], { tokens: 0 }), true);
+    expect(s.corp.credits).toBe(3);
+    expect(s.runner.installed).toEqual(["corroder-1"]);
   });
 });

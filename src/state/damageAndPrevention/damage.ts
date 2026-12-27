@@ -1,3 +1,4 @@
+import { creditUseOf } from "../keywordsAndCredits/creditSources.js";
 import { canSpendCredits } from "../keywordsAndCredits/spendCredits.js";
 import { openPendingChoose } from "../triggers/pendingChoice.js";
 /** Damage types + prevention hooks (CR 10.4). */
@@ -155,10 +156,12 @@ export function hasPayableDamageInterrupt(
       const pool = payer === "runner" ? state.runner : state.corp;
       if ((cost.clicks ?? 0) > pool.clicks) continue;
       if (
-        !canSpendCredits(state, payer, cost.credits ?? 0, {
-          for: "use",
-          cardId: id,
-        })
+        !canSpendCredits(
+          state,
+          payer,
+          cost.credits ?? 0,
+          creditUseOf(state, id),
+        )
       )
         continue;
       return true;
@@ -945,7 +948,7 @@ export function preventAllPendingNetOrMeat(
     );
     return;
   }
-  if (canSpendCredits(state, "runner", pay, { for: "use", cardId: sourceId })) {
+  if (canSpendCredits(state, "runner", pay, creditUseOf(state, sourceId))) {
     openPendingChoose(state, {
       sourceId,
       chooser: "runner",

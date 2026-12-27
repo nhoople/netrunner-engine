@@ -1,3 +1,4 @@
+import { FOR_TRACE } from "../keywordsAndCredits/creditSources.js";
 /** Trace initiation and resolution (CR 10.8). */
 
 import {
@@ -74,7 +75,7 @@ export function boostTrace(state: GameState, credits: number): string | null {
     return "The Runner spends for this trace first.";
   }
   if (credits < 0) return "Cannot spend negative credits.";
-  if (!spendCredits(state, "corp", credits, { for: "trace" })) {
+  if (!spendCredits(state, "corp", credits, FOR_TRACE)) {
     return "Insufficient Corp credits.";
   }
   state.trace.corpSpent += credits;
@@ -93,7 +94,7 @@ export function boostTrace(state: GameState, credits: number): string | null {
 export function spendLink(state: GameState, amount: number): string | null {
   if (!state.trace) return "No trace in progress.";
   if (amount < 0) return "Cannot spend negative credits.";
-  if (!spendCredits(state, "runner", amount, { for: "trace" })) {
+  if (!spendCredits(state, "runner", amount, FOR_TRACE)) {
     return "Insufficient Runner credits.";
   }
   if (state.trace.runnerSpendsFirst) state.trace.runnerSpendLocked = true;

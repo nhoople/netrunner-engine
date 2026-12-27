@@ -4,7 +4,7 @@
  */
 import {
   canPayForAbility,
-  payForAbility,
+  payOffered,
 } from "../keywordsAndCredits/paidOptions.js";
 import { derezCard } from "../../state/rez/rez.js";
 import { removeCardFromGame } from "../../state/uninstallAndPosition/uninstall.js";
@@ -1485,8 +1485,7 @@ export function applyCorpInstalledTrashKinds(
       const card = state.cards[cardId];
       if (!card?.rezzed) return { ok: true };
       const x = card.trashCost ?? 0;
-      const paid = payForAbility(ctx, "runner", x);
-      if (!paid.ok) return paid;
+      payOffered(ctx, "runner", x);
       trashCard(state, cardId, { by: controllerOf(state, sourceId) });
       log(state, `Political Operative — pay ${x}¢; trash ${card.title}.`);
       return { ok: true };

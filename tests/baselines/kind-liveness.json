@@ -3,7 +3,6 @@
   "deadKinds": [
     "add_pending_damage",
     "brain_damage",
-    "give_bad_publicity_unless_corp_pays",
     "host_stack_card_on_source",
     "increase_hand_size",
     "may_breach_instead_keyhole",

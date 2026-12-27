@@ -190,7 +190,7 @@ export const RUN_INITIATION_STEP_DEFS: Record<string, TimingStepDef> = {
           s,
           "runner",
           cost,
-          creditUseOf(s, "runner", bakerId),
+          creditUseOf(s, bakerId),
           { stealth: "all" },
         );
         const options: Array<{

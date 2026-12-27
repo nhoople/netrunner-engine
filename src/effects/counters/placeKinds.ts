@@ -671,9 +671,9 @@ export function applyPlaceKinds(
         amount: action.amount,
       });
       if (!placeR.ok) return placeR;
-      const credits = Math.max(0, action.credits);
+      const credits = action.credits;
       const title = state.cards[action.cardId]?.title ?? action.cardId;
-      if (credits > 0 && canPayForAbility(ctx, "runner", credits)) {
+      if (canPayForAbility(ctx, "runner", credits)) {
         openPendingChoose(state, {
           sourceId,
           chooser: "runner",

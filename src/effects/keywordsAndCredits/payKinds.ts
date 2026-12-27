@@ -2,7 +2,7 @@
  * Primitive kinds whose procedure is pay.
  * The effect switch in eval.ts dispatches here.
  */
-import { canPayForAbility, payForAbility } from "./paidOptions.js";
+import { canPayForAbility, payForAbility, payOffered } from "./paidOptions.js";
 import { carryEarlierNames } from "../../state/visibility/runCardNames.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
@@ -23,7 +23,6 @@ export function applyPayKinds(
     case "may_pay_credits_add_virus_counter": {
       const cost = Math.max(0, action.credits ?? 0);
       const amount = Math.max(0, action.amount ?? 1);
-      const canPay = cost > 0 && canPayForAbility(ctx, "runner", cost);
       const options: Array<{ id: string; label: string; effect: Effect }> = [
         {
           id: "decline",
@@ -34,7 +33,7 @@ export function applyPayKinds(
           },
         },
       ];
-      if (canPay || cost === 0) {
+      if (canPayForAbility(ctx, "runner", cost)) {
         options.unshift({
           id: "pay",
           label: `Pay ${cost}¢: place ${amount} virus counter(s)`,
@@ -60,15 +59,14 @@ export function applyPayKinds(
     case "pay_credits_add_virus_counter": {
       const cost = Math.max(0, action.credits ?? 0);
       const amount = Math.max(0, action.amount ?? 1);
-      const paid = payForAbility(ctx, "runner", cost);
-      if (!paid.ok) return paid;
+      payOffered(ctx, "runner", cost);
       return applyPrimitive(ctx, { kind: "add_virus_counter", amount });
     }
 
     case "may_pay_credits_for_trash_programs_per_advancement": {
       const count = source.advancementCounters ?? 0;
       const options: Array<{ id: string; label: string; effect: Effect }> = [];
-      if (count > 0 && canPayForAbility(ctx, "corp", action.amount)) {
+      if (canPayForAbility(ctx, "corp", action.amount)) {
         options.push({
           id: "pay",
           label: `Pay ${action.amount}¢: trash ${count} program(s)`,
@@ -113,7 +111,7 @@ export function applyPayKinds(
     case "may_pay_credits_for_shuffle_installed_runner_per_advancement": {
       const count = source.advancementCounters ?? 0;
       const options: Array<{ id: string; label: string; effect: Effect }> = [];
-      if (count > 0 && canPayForAbility(ctx, "corp", action.amount)) {
+      if (canPayForAbility(ctx, "corp", action.amount)) {
         options.push({
           id: "pay",
           label: `Pay ${action.amount}¢: shuffle ${count} installed Runner card(s)`,
@@ -331,8 +329,7 @@ export function applyPayKinds(
 
     case "pay_gain_click": {
       const credits = Math.max(0, action.credits);
-      const paid = payForAbility(ctx, "runner", credits);
-      if (!paid.ok) return paid;
+      payOffered(ctx, "runner", credits);
       state.runner.clicks += 1;
       source.trashAtTurnEndUnlessSuccessfulRun = true;
       log(
