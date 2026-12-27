@@ -68,8 +68,8 @@ export function refillRecurringCredits(state: GameState, side: Side): void {
     state,
     `Recurring credits are refilled on ${refilled.join(", ")} (CR ${CR.recurringCredits.number}).`,
   );
-  // Stryker restore all
 }
+// Stryker restore all
 
 /**
  * The cards with a spent recurring credit that can be replaced (Mirror): any
