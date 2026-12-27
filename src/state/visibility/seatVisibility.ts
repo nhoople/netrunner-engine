@@ -785,6 +785,8 @@ export function seatPendingView(
     if (controller !== viewer && hidden.face.has(held.sourceId)) return rest;
     const copy = structuredClone(held);
     delete copy.followedBy;
+    // That other abilities wait in the same window is not shown.
+    delete copy.windowId;
     if (names(copy.effects, unnamed)) copy.effects = [];
     return rest ? { ...copy, followedBy: rest } : copy;
   };

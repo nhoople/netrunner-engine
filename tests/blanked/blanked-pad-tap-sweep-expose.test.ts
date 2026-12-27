@@ -56,7 +56,7 @@ describe("blanked Runner credit triggers (CR 9.12.1d)", () => {
       (s) =>
         tryAction(play(s, "hedge-fund-1"), {
           type: "choose_option",
-          optionId: "decl:pad",
+          optionId: "pad-tap:gain",
         }),
     );
     for (const { before, after } of [unblanked, blanked]) {

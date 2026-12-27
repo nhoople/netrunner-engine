@@ -1,6 +1,8 @@
 /** Richer cost model + recurring credit refill (CR 1.10 / 1.16). */
 
 import { ANY_OTHER_USE } from "./creditSources.js";
+import { withCharacteristics } from "../visibility/facedown.js";
+import type { Primitive } from "../../effects/ir/primitive.js";
 import { revealCards } from "../visibility/reveal.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { noteRunnerClickDuringRun } from "../turnAndActions/clickHooks.js";
@@ -292,6 +294,56 @@ export interface CostCardNeed {
   /** The other player may not see the candidates (HQ, the grip). */
   hidden: boolean;
   sourceId: string;
+}
+
+/**
+ * The installed cards an additional cost to play or to steal may trash, or
+ * null when `cost` trashes no installed card of its payer's choice. The list
+ * the player picks from before paying and the payment itself both read it.
+ */
+export function installedTrashCostCandidates(
+  state: GameState,
+  cost: Primitive,
+): string[] | null {
+  const rig = (match: (card: CardInstance) => boolean) =>
+    state.runner.installed.filter((id) => {
+      // A facedown card has no characteristics (CR 8.1.4a).
+      const card = withCharacteristics(state, id);
+      return card !== undefined && match(card);
+    });
+  switch (cost.kind) {
+    case "trash_own_resource":
+      return rig((card) => card.type === "resource");
+    case "trash_own_resource_with_subtype":
+      return rig(
+        (card) =>
+          card.type === "resource" &&
+          (card.subtypes ?? []).includes(cost.subtype),
+      );
+    case "trash_own_program":
+      return rig((card) => card.type === "program");
+    case "trash_hardware_additional_cost":
+      return rig((card) => card.type === "hardware");
+    case "trash_rezzed_ice_additional_cost":
+      return Object.values(state.servers).flatMap((server) =>
+        server.ice.filter((id) => state.cards[id]?.rezzed),
+      );
+    default:
+      return null;
+  }
+}
+
+/**
+ * The installed cards left to choose from when the cost is paid: only the
+ * payer's pick when they named one with the action (CR 1.16.1).
+ */
+export function installedTrashCostPool(
+  state: GameState,
+  cost: Primitive,
+): string[] {
+  const candidates = installedTrashCostCandidates(state, cost) ?? [];
+  const named = candidates.filter((id) => state.costCardIds?.includes(id));
+  return named.length > 0 ? named : candidates;
 }
 
 /**

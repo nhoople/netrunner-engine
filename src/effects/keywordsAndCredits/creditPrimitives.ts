@@ -2,6 +2,7 @@
  * Credit pool gain and loss. Card formulas that compute an amount
  * and then add credits stay in eval.ts.
  */
+import { fx } from "../ir/fx.js";
 import {
   creditsInPool,
   loseCredits,
@@ -9,7 +10,10 @@ import {
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { runnerCreditPoolLocked } from "../../state/keywordsAndCredits/runnerCredits.js";
-import { onCorpAbilityGainedCredits } from "../../state/cardFlags/cardDeclarations.js";
+import {
+  onCorpAbilityGainedCredits,
+  openOfferInTurn,
+} from "../../state/cardFlags/cardDeclarations.js";
 import type { GameState } from "../../state/types/game.js";
 import type { RuleCite } from "../../state/types/restrictions.js";
 import type { Side } from "../../state/types/shared.js";
@@ -70,20 +74,11 @@ export function applyCreditPrimitive(
             ) {
               continue;
             }
-            if (state.pendingChoice) break;
-            const r = evalEffect(
-              { state, sourceId: id },
-              {
-                op: "do",
-                action: {
-                  kind: "may_spend_to_place_power",
-                  amount,
-                },
-              },
+            openOfferInTurn(
+              state,
+              id,
+              fx.do({ kind: "may_spend_to_place_power", amount }),
             );
-            if (!r.ok) {
-              log(state, `NASX offer failed: ${r.error}`);
-            }
             break;
           }
         }

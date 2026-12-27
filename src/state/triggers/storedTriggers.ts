@@ -332,6 +332,13 @@ export function resolveStoredOrInlineConditionalInstance(
   return interruptOpen(state);
 }
 
+/** A later window has a higher number; no window at all counts as newest. */
+function windowOrder(windowId: string | null): number {
+  return windowId === null
+    ? Number.POSITIVE_INFINITY
+    : Number(/(\d+)$/.exec(windowId)?.[1] ?? 0);
+}
+
 /**
  * The order the still-pending stored and inline instances resume in, one
  * group per reaction window. An instance that became pending while an
@@ -340,6 +347,7 @@ export function resolveStoredOrInlineConditionalInstance(
  * window's leftovers from the most recently opened back to the oldest.
  */
 function pausedWindowGroups(state: GameState): string[][] {
+  const picksIn = state.pendingExclusiveChoices?.windowId;
   const groups = new Map<string | null, string[]>();
   for (const p of pendingAbilitiesWithStatus(state, "pending")) {
     if (!isStoredOrInline(p)) continue;
@@ -347,13 +355,26 @@ function pausedWindowGroups(state: GameState): string[][] {
     ids.push(p.id);
     groups.set(p.windowId, ids);
   }
-  const seq = (windowId: string | null): number =>
-    windowId === null
-      ? Number.POSITIVE_INFINITY
-      : Number(/(\d+)$/.exec(windowId)?.[1] ?? 0);
-  return [...groups.entries()]
-    .sort(([a], [b]) => seq(b) - seq(a))
-    .map(([, ids]) => ids);
+  return (
+    [...groups.entries()]
+      .sort(([a], [b]) => windowOrder(b) - windowOrder(a))
+      // Picks of "resolve N of the following" still to come hold the window
+      // they are made in and every older one (CR 9.2.8d).
+      .filter(([id]) => !picksIn || windowOrder(id) > windowOrder(picksIn))
+      .map(([, ids]) => ids)
+  );
+}
+
+/**
+ * An answer finished the instruction that paused a reaction window, so its
+ * checkpoint comes before the next waiting ability is triggered (CR 10.3.5):
+ * a Lewi Guilherme that takes the last credit trashes Dadiana Chacon first.
+ * Only for the way back from an answer, once the whole instruction has
+ * resolved (CR 9.11.1).
+ */
+export function checkpointBeforeWaitingAbilities(state: GameState): void {
+  if (pausedWindowGroups(state).length === 0) return;
+  checkpointAfterInstruction(state, "pendingAbility.answered");
 }
 
 /**

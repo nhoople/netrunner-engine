@@ -8735,22 +8735,16 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(after.state.corp.discardPile).not.toContain("arch-0");
   });
 
-  it("Trade-In: additional cost trashes installed hardware and records half install cost", () => {
+  it("Trade-In: additional cost trashes the only installed hardware and records half install cost", () => {
     const s = createInitialState();
     put(s, "trade-in", "ti-1", "runner:play-area");
     put(s, "desperado", "hw-1", "runner:installed");
     setZone(s, "runner:installed", ["hw-1"]);
     runKind(s, "ti-1", "trash_hardware_additional_cost");
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "trade-in-hw:hw-1",
-    ]);
-    const after = applyAction(s, {
-      type: "choose_option",
-      optionId: "trade-in-hw:hw-1",
-    });
-    if (!after.ok) throw new Error(after.error);
-    expect(after.state.runner.discardPile).toContain("hw-1");
-    expect(after.state.turn.tradeInCredits).toBe(1); // floor(3/2)
+    // The only piece of hardware: nothing to choose.
+    expect(s.pendingChoice).toBeNull();
+    expect(s.runner.discardPile).toContain("hw-1");
+    expect(s.turn.tradeInCredits).toBe(1); // floor(3/2)
   });
 
   it("Power Grid Overload: trashes hardware with install cost ≤ last trace excess", () => {
@@ -9109,24 +9103,18 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(s.runner.installed).toEqual(["prog-1"]);
   });
 
-  it("Mutate: additional cost trashes a chosen rezzed piece of ice", () => {
+  it("Mutate: additional cost trashes the only rezzed piece of ice", () => {
     const s = createInitialState();
     put(s, "mutate", "mut-1", "corp:play-area");
     const ice = put(s, "ice-wall", "iw-1", "server:hq:ice");
     ice.rezzed = true;
     s.servers["hq"]!.ice = ["iw-1"];
     runKind(s, "mut-1", "trash_rezzed_ice_additional_cost");
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
-      "mutate-trash:iw-1",
-    ]);
-    const after = applyAction(s, {
-      type: "choose_option",
-      optionId: "mutate-trash:iw-1",
-    });
-    if (!after.ok) throw new Error(after.error);
-    expect(after.state.corp.discardPile).toContain("iw-1");
-    expect(after.state.servers["hq"]!.ice).toEqual([]);
-    expect(after.state.turn.mutateTrashedIce).toEqual({
+    // The only rezzed ice: nothing to choose.
+    expect(s.pendingChoice).toBeNull();
+    expect(s.corp.discardPile).toContain("iw-1");
+    expect(s.servers["hq"]!.ice).toEqual([]);
+    expect(s.turn.mutateTrashedIce).toEqual({
       iceId: "iw-1",
       serverId: "hq",
       index: 0,

@@ -26,6 +26,7 @@ import type { GameState } from "../../state/types/game.js";
 import { countRezzedNextIce } from "../damageAndPrevention/damageAndPreventionKinds.js";
 import { applyKeywordAndCreditKinds } from "../keywordsAndCredits/keywordAndCreditKinds.js";
 import { installedCorpCards } from "../turnAndActions/scoreAndForfeitKinds.js";
+import { installedTrashCostPool } from "../../state/keywordsAndCredits/costs.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
 import { openHiddenZoneChoice } from "../../state/visibility/hiddenZoneChoice.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
@@ -271,10 +272,7 @@ export function applyRunnerInstalledTrashKinds(
     }
 
     case "trash_own_resource": {
-      const resources = state.runner.installed.filter(
-        // A facedown card has no characteristics (CR 8.1.4a).
-        (id) => withCharacteristics(state, id)?.type === "resource",
-      );
+      const resources = installedTrashCostPool(state, action);
       if (resources.length === 0) {
         return {
           ok: false,
@@ -282,10 +280,20 @@ export function applyRunnerInstalledTrashKinds(
           cites: [CR.trashing],
         };
       }
-      // The Runner's pick for this cost comes with the action (CR 1.16.1).
-      const resId =
-        resources.find((id) => state.costCardIds?.includes(id)) ??
-        resources[0]!;
+      // An event an ability plays comes with no pick, so it asks here.
+      if (resources.length > 1) {
+        openPendingChoose(state, {
+          sourceId,
+          chooser: "runner",
+          options: resources.map((id) => ({
+            id: `trash-own:${id}`,
+            label: `Trash ${state.cards[id]!.title}`,
+            effect: fx.do({ kind: "trash_runner_rig_card", cardId: id }),
+          })),
+        });
+        return { ok: true };
+      }
+      const resId = resources[0]!;
       const title = state.cards[resId]!.title;
       trashCard(state, resId, { by: controllerOf(state, sourceId) });
       log(state, `Trash own resource ${title} (CR ${CR.trashing.number}).`);
@@ -293,10 +301,7 @@ export function applyRunnerInstalledTrashKinds(
     }
 
     case "trash_own_program": {
-      const programs = state.runner.installed.filter(
-        // A facedown card has no characteristics (CR 8.1.4a).
-        (id) => withCharacteristics(state, id)?.type === "program",
-      );
+      const programs = installedTrashCostPool(state, action);
       if (programs.length === 0) {
         return {
           ok: false,
@@ -1469,16 +1474,19 @@ export function applyRunnerInstalledTrashKinds(
       return { ok: true };
     }
     case "trash_hardware_additional_cost": {
-      const hw = state.runner.installed.filter(
-        // A facedown card has no card type (CR 8.1.4a).
-        (id) => withCharacteristics(state, id)?.type === "hardware",
-      );
+      const hw = installedTrashCostPool(state, action);
       if (hw.length === 0) {
         return {
           ok: false,
           error: "No hardware to trash for Trade-In.",
           cites: [],
         };
+      }
+      if (hw.length === 1) {
+        return applyPrimitive(ctx, {
+          kind: "trade_in_record_hw",
+          cardId: hw[0]!,
+        });
       }
       openPendingChoose(state, {
         sourceId,
@@ -1584,11 +1592,7 @@ export function applyRunnerInstalledTrashKinds(
     }
     case "trash_own_resource_with_subtype": {
       const subtype = action.subtype;
-      const resources = state.runner.installed.filter((id) => {
-        // A facedown card has no characteristics (CR 8.1.4a).
-        const c = withCharacteristics(state, id);
-        return c?.type === "resource" && (c.subtypes ?? []).includes(subtype);
-      });
+      const resources = installedTrashCostPool(state, action);
       if (resources.length === 0) {
         return {
           ok: false,

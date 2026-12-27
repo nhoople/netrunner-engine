@@ -274,6 +274,11 @@ export interface PendingChoice {
    * (CR 1.21.2, CR 8.7.1).
    */
   look?: boolean;
+  /**
+   * The reaction window this choice paused, while other abilities wait in
+   * it (`resolveInWindow`; CR 9.2.8d). Left out of every seat's view.
+   */
+  windowId?: string;
 }
 
 /**
@@ -288,4 +293,6 @@ export interface PendingExclusiveChoices {
   options: Array<{ id: string; label: string; effect: Effect }>;
   remaining: number;
   usedIds: string[];
+  /** The reaction window the ability resolves in, if any (CR 9.2.8d). */
+  windowId?: string;
 }

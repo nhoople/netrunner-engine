@@ -36,10 +36,14 @@ import { iceStrength } from "../../effects/continuous/iceStrength.js";
 import { evalEffect } from "../../effects/eval.js";
 import { chooseCards } from "../../effects/triggers/chooseCards.js";
 import { moveCard } from "../zones.js";
-import { deferContinuationAfter } from "../../effects/continuation.js";
+import {
+  deferContinuationAfter,
+  effectResolutionBlocked,
+} from "../../effects/continuation.js";
 import { currentReactionWindow } from "../triggers/pendingAbilities.js";
 import { dealDamage } from "../damageAndPrevention/damage.js";
 import { fx } from "../../effects/ir/fx.js";
+import type { Effect } from "../../effects/ir/effect.js";
 import { startTrace } from "../turnAndActions/trace.js";
 import { memoryLimit, usedMemory } from "../turnAndActions/turn.js";
 import { openPendingChoose } from "../triggers/pendingChoice.js";
@@ -943,6 +947,27 @@ export function onRunnerEventPlayed(state: GameState, cardId: string): void {
   }
 }
 
+/**
+ * Open an offer now, or after the choice already open. Abilities pending
+ * together are triggered one after another, each fully resolved before the
+ * next, so an open choice never costs a player the offer (CR 9.2.8d).
+ */
+export function openOfferInTurn(
+  state: GameState,
+  sourceId: string,
+  effect: Effect,
+): void {
+  if (effectResolutionBlocked(state)) {
+    deferContinuationAfter(state, {
+      sourceId,
+      effects: [effect],
+      windowId: currentReactionWindow(state)?.id,
+    });
+    return;
+  }
+  evalEffect({ state, sourceId }, effect);
+}
+
 export function onCorpAbilityGainedCredits(state: GameState): void {
   if (state.turn.padTapFiredThisTurn) return;
   for (const id of state.runner.installed) {
@@ -950,10 +975,18 @@ export function onCorpAbilityGainedCredits(state: GameState): void {
     const card = state.cards[id];
     if (!card?.mayGainCreditOnFirstCorpCardAbilityCreditGainEachTurn) continue;
     state.turn.padTapFiredThisTurn = true;
-    offer(state, id, "runner", [
-      { id: "decl:pad", label: "Gain 1¢" },
-      { id: "decl:decline", label: "Decline" },
-    ]);
+    openOfferInTurn(
+      state,
+      id,
+      fx.choose("runner", [
+        {
+          id: "pad-tap:gain",
+          label: "Gain 1¢",
+          effect: fx.do({ kind: "gain_credits", side: "runner", amount: 1 }),
+        },
+        { id: "decline", label: "Decline", effect: noop("runner") },
+      ]),
+    );
     return;
   }
 }
@@ -1285,11 +1318,6 @@ export function resolveDeclaration(
   if (optionId === "decl:comet") {
     state.turn.cometFreeEvent = true;
     log(state, `Comet — the next event this turn does not spend a click.`);
-    return "ok";
-  }
-  if (optionId === "decl:pad") {
-    state.runner.credits += 1;
-    log(state, `PAD Tap — gain 1¢ → ${state.runner.credits}¢.`);
     return "ok";
   }
   if (optionId === "decl:tag") {

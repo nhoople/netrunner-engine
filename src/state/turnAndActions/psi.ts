@@ -17,6 +17,7 @@ import {
 } from "../continuous/currents.js";
 import { dealDamage } from "../damageAndPrevention/damage.js";
 import type { GameState } from "../types/game.js";
+import type { RevealedBids } from "../types/publicView.js";
 import { CR } from "../../timing/labels.js";
 import { nextId } from "../ids.js";
 
@@ -40,6 +41,7 @@ export function startPsiGame(
   ifBidsMatch: Effect,
   opts?: { corpGuess?: "amount" | "parity" },
 ): void {
+  state.turn.revealedBids = undefined;
   state.psi = {
     id: nextId(state, "psi"),
     sourceId,
@@ -56,25 +58,53 @@ export function startPsiGame(
   );
 }
 
-/** Credits `side` can spend on a psi bid (CR 10.14.3). */
-function psiSpendable(state: GameState, side: Side): number {
-  return creditsAvailable(state, side, ANY_OTHER_USE);
+/**
+ * What `side` may bid, or guess, in the psi game being played: an amount it
+ * can spend (CR 10.14.3). A guess spends nothing, so neither the Corp's
+ * credits nor a limit on secret spending bounds it (CR 1.2.1).
+ */
+export function psiBids(state: GameState, side: Side): number[] {
+  const psi = state.psi;
+  if (!psi) return [];
+  if (side === "corp" && psi.corpGuess === "parity") return [0, 1];
+  const all = Array.from({ length: psi.maxBid + 1 }, (_, n) => n);
+  if (side === "corp" && psi.corpGuess) return all;
+  const spendable = creditsAvailable(state, side, ANY_OTHER_USE);
+  const banned = secretSpendBannedAmount(state);
+  return all.filter((n) => n <= spendable && n !== banned);
+}
+
+/** The bids every seat is shown once both are in (CR 10.14.4, 10.2.3a). */
+export function revealedBids(
+  psi: NonNullable<GameState["psi"]>,
+  corpBid: number,
+): RevealedBids {
+  return {
+    runner: psi.runnerBid ?? 0,
+    corp:
+      psi.corpGuess === "parity"
+        ? (["even", "odd"] as const)[corpBid]!
+        : corpBid,
+    corpGuessed: Boolean(psi.corpGuess),
+  };
+}
+
+/** Why `side` may not bid or guess `amount`, else null. */
+function refusedBid(
+  state: GameState,
+  side: Side,
+  amount: number,
+): string | null {
+  if (psiBids(state, side).includes(amount)) return null;
+  return `Not a bid or guess the ${side} may make: ${amount} (CR ${CR.bidPossible.number}).`;
 }
 
 export function psiRunnerBid(state: GameState, amount: number): string | null {
   const psi = state.psi;
   if (!psi) return "No psi game in progress.";
   if (psi.runnerBid !== null) return "Runner already bid.";
-  const banned = secretSpendBannedAmount(state);
-  if (banned !== null && amount === banned) {
-    return `Cannot secretly spend exactly ${banned}¢ (Government Investigations).`;
-  }
-  if (amount < 0 || amount > psi.maxBid)
-    return "Bid is outside the allowed range.";
-  const spendable = psiSpendable(state, "runner");
-  if (amount > spendable) {
-    return `Cannot bid ${amount}¢ — the Runner can spend ${spendable}¢ (CR ${CR.bidPossible.number}).`;
-  }
+  const refused = refusedBid(state, "runner", amount);
+  if (refused) return refused;
   psi.runnerBid = amount;
   log(
     state,
@@ -88,23 +118,8 @@ export function psiCorpBid(state: GameState, amount: number): string | null {
   if (!psi) return "No psi game in progress.";
   if (psi.runnerBid === null) return "Runner must bid first.";
   if (psi.corpBid !== null) return "Corp already bid.";
-  const banned = secretSpendBannedAmount(state);
-  if (banned !== null && amount === banned) {
-    return `Cannot secretly spend exactly ${banned}¢ (Government Investigations).`;
-  }
-  if (psi.corpGuess === "parity") {
-    if (amount !== 0 && amount !== 1) {
-      return "Guess 0 (even) or 1 (odd).";
-    }
-  } else if (amount < 0 || amount > psi.maxBid) {
-    return "Bid is outside the allowed range.";
-  }
-  if (!psi.corpGuess) {
-    const spendable = psiSpendable(state, "corp");
-    if (amount > spendable) {
-      return `Cannot bid ${amount}¢ — the Corp can spend ${spendable}¢ (CR ${CR.bidPossible.number}).`;
-    }
-  }
+  const refused = refusedBid(state, "corp", amount);
+  if (refused) return refused;
   psi.corpBid = amount;
   log(
     state,
@@ -124,16 +139,9 @@ function resolvePsi(state: GameState): void {
       ? psi.runnerBid % 2 === psi.corpBid
       : psi.runnerBid === psi.corpBid;
   // Both bids are open to every seat from here on (CR 10.14.4, 10.2.3a).
-  state.turn.revealedBids = {
-    runner: psi.runnerBid,
-    corp:
-      psi.corpGuess === "parity"
-        ? (["even", "odd"] as const)[psi.corpBid]!
-        : psi.corpBid,
-    corpGuessed: Boolean(psi.corpGuess),
-  };
+  state.turn.revealedBids = revealedBids(psi, psi.corpBid);
   // Each player pays once both bids are revealed, choosing among their
-  // sources with the other bid known (CR 10.14.4c).
+  // sources with the other bid known, the active player first (CR 10.14.4c).
   const guess =
     psi.corpGuess === "parity"
       ? ["even", "odd"][psi.corpBid]!
@@ -145,9 +153,11 @@ function resolvePsi(state: GameState): void {
     causedBy: psi.sourceId,
     what: `the psi game (Runner bid ${psi.runnerBid}, ${corp})`,
   };
-  spendCredits(state, "runner", psi.runnerBid, ANY_OTHER_USE, terms);
-  if (!psi.corpGuess)
-    spendCredits(state, "corp", psi.corpBid, ANY_OTHER_USE, terms);
+  const bids = { corp: psi.corpGuess ? 0 : psi.corpBid, runner: psi.runnerBid };
+  const payers: Side[] =
+    state.activeSide === "runner" ? ["runner", "corp"] : ["corp", "runner"];
+  for (const side of payers)
+    spendCredits(state, side, bids[side], ANY_OTHER_USE, terms);
   log(
     state,
     psi.corpGuess

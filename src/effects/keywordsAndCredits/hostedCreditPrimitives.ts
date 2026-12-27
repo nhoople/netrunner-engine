@@ -35,8 +35,6 @@ function takeHostedCredits(
     state,
     `Take ${taken}¢ from ${source.title} (hosted ${source.hostedCredits}) (CR ${CR.gainCredits.number}).`,
   );
-  // Credits taken from a card are gained (CR 1.10.3a, 1.10.4a).
-  grantAbilityCredits(ctx, side, taken);
   const resolveEmptyPool =
     Boolean(source.trashWhenHostedCreditsEmpty) ||
     (source.hostedCreditsOnInstall ?? 0) > 0 ||
@@ -76,6 +74,9 @@ function takeHostedCredits(
       );
     }
   }
+  // Credits taken from a card are gained (CR 1.10.3a, 1.10.4a). An offer the
+  // gain opens waits for one the empty card opened (Marilyn Campaign).
+  grantAbilityCredits(ctx, side, taken);
   return { ok: true };
 }
 

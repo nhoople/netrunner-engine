@@ -1,5 +1,4 @@
-import { ANY_OTHER_USE } from "../state/keywordsAndCredits/creditSources.js";
-import { creditsAvailable } from "../state/keywordsAndCredits/spendCredits.js";
+import { psiBids } from "../state/turnAndActions/psi.js";
 import {
   mandatoryTrashInterruptPending,
   trashInterruptRelevantToActor,
@@ -599,11 +598,8 @@ function gateAction(
       if (!state.psi) {
         return { ok: false, reason: "No psi game.", cites: [CR.trace] };
       }
-      const spendable =
-        action.type === "psi_runner_bid"
-          ? creditsAvailable(state, "runner", ANY_OTHER_USE)
-          : creditsAvailable(state, "corp", ANY_OTHER_USE);
-      if (action.amount > spendable) {
+      const side = action.type === "psi_runner_bid" ? "runner" : "corp";
+      if (!psiBids(state, side).includes(action.amount)) {
         return {
           ok: false,
           reason: `Cannot bid ${action.amount}¢.`,

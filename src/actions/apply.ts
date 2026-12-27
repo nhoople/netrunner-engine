@@ -133,7 +133,10 @@ import type { RuleCite } from "../state/types/restrictions.js";
 import type { Server } from "../state/types/servers.js";
 import type { Side } from "../state/types/shared.js";
 import { CR } from "../timing/labels.js";
-import { resumePendingStoredConditionals } from "../state/triggers/storedTriggers.js";
+import {
+  checkpointBeforeWaitingAbilities,
+  resumePendingStoredConditionals,
+} from "../state/triggers/storedTriggers.js";
 import { installCorp } from "./installCorp.js";
 import {
   asksWhatToTrashFirst,
@@ -1962,12 +1965,22 @@ export function continueRunAfterPausedStep(state: GameState): ApplyResult {
  * answered (CR 9.2.8d).
  */
 function resumeAfterDamage(state: GameState): void {
+  resumeWaitingAbilities(state);
+  resumePendingEffectContinuation(state);
+}
+
+/**
+ * The abilities that wait on an answer, once its instruction has resolved:
+ * the rest of the instance that asked, that instruction's checkpoint
+ * (CR 10.3.5), then the window's other instances (CR 9.2.8d).
+ */
+export function resumeWaitingAbilities(state: GameState): void {
   resumeContinuationsOfPausedWindows(state);
   // Stryker disable next-line ConditionalExpression,LogicalOperator: survivor: no test reaches it yet; it needs an ability whose damage, tags, trace or psi game is followed by a trash, expose or end-the-run window while another ability waits (Paper Trail, once its trash opens one)
-  if (!effectResolutionBlocked(state) && !state.pendingEndTheRun) {
-    resumePendingStoredConditionals(state);
-  }
-  resumePendingEffectContinuation(state);
+  if (effectResolutionBlocked(state) || state.pendingEndTheRun) return;
+  checkpointBeforeWaitingAbilities(state);
+  if (effectResolutionBlocked(state)) return;
+  resumePendingStoredConditionals(state);
 }
 
 /**

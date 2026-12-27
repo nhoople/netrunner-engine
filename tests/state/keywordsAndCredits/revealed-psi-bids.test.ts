@@ -6,11 +6,13 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
+  applyAction,
   assertCardsPinnedTag,
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
   getPublicView,
+  legalActions,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import {
@@ -18,8 +20,11 @@ import {
   corpInstall,
   endTurn,
   newGame,
+  payWith,
   play,
   serverOf,
+  takeListed,
+  toCorpAction,
   toRunnerAction,
 } from "../../helpers/game.js";
 import { walk } from "../../helpers/walk.js";
@@ -35,6 +40,9 @@ const shown = (s: GameState) =>
   (["corp", "runner", "spectator"] as const).map(
     (seat) => getPublicView(s, seat).revealedBids,
   );
+/** The amounts the Corp is offered to guess. */
+const guesses = (s: GameState) =>
+  legalActions(s).flatMap((a) => (a.type === "psi_corp_bid" ? [a.amount] : []));
 const toEverySeat = <T>(bids: T) => [bids, bids, bids];
 
 describe("The revealed bids of a psi game", () => {
@@ -89,4 +97,73 @@ describe("The revealed bids of a psi game", () => {
       );
     },
   );
+
+  it("Rigged Results twice in one turn: the second game starts with no bids shown, and the next Corp turn shows none", () => {
+    let s = newGame({ grip: ["rigged-results", "rigged-results"] });
+    s = toRunnerAction(endTurn(s));
+    s.runner.credits = 5;
+    s = play(s, "rigged-results-1");
+    s = act(s, { type: "psi_runner_bid", amount: 1 });
+    s = act(s, { type: "psi_corp_bid", amount: 1 });
+    expect(shown(s)).toEqual(
+      toEverySeat({ runner: 1, corp: 1, corpGuessed: true }),
+    );
+    s = play(toRunnerAction(s), "rigged-results-2");
+    expect(shown(s)).toEqual(toEverySeat(null));
+    s = act(s, { type: "psi_runner_bid", amount: 2 });
+    expect(shown(s)).toEqual(toEverySeat(null));
+    s = act(s, { type: "psi_corp_bid", amount: 2 });
+    expect(shown(s)).toEqual(
+      toEverySeat({ runner: 2, corp: 2, corpGuessed: true }),
+    );
+    s = toCorpAction(s);
+    expect(shown(s)).toEqual(toEverySeat(null));
+  });
+
+  it("Rigged Results: a Corp with 0 credits may guess any amount, since a guess costs nothing", () => {
+    let s = toRunnerAction(newGame({ grip: ["rigged-results"] }));
+    s.runner.credits = 5;
+    s.corp.credits = 0;
+    s = play(s, "rigged-results-1");
+    s = act(s, { type: "psi_runner_bid", amount: 2 });
+    expect(guesses(s)).toEqual([0, 1, 2]);
+    s = takeListed(s, { type: "psi_corp_bid", amount: 2 }).state;
+    expect(s.corp.credits).toBe(0);
+  });
+
+  it("Push Your Luck: a Corp with 0 credits may guess even or odd, and nothing else", () => {
+    let s = toRunnerAction(newGame({ grip: ["push-your-luck"] }));
+    s.runner.credits = 5;
+    s.corp.credits = 0;
+    s = play(s, "push-your-luck-1");
+    s = act(s, { type: "psi_runner_bid", amount: 3 });
+    expect(guesses(s)).toEqual([0, 1]);
+    expect(applyAction(s, { type: "psi_corp_bid", amount: 2 }).ok).toBe(false);
+  });
+
+  it("Caprice Nisei: the bids are already shown while the Runner chooses which credits pay for theirs (CR 10.14.4c)", () => {
+    let s = newGame({ hq: ["caprice-nisei", "ice-wall"] });
+    s = corpInstall(s, "caprice-nisei-1", "new");
+    s = corpInstall(s, "ice-wall-1", { ice: serverOf(s, "caprice-nisei-1") });
+    s = toRunnerAction(endTurn(s));
+    s.runner.credits = 5;
+    s.corp.credits = 10;
+    s.corp.badPublicity = 1;
+    s = act(s, {
+      type: "basic_run",
+      serverId: serverOf(s, "caprice-nisei-1"),
+    });
+    s = walk(s, (x) => !!x.psi, { rez: ["caprice-nisei-1"] });
+    s = act(s, { type: "psi_runner_bid", amount: 2 });
+    s = act(s, { type: "psi_corp_bid", amount: 1 });
+    expect(s.pendingCost?.credits).toBeDefined();
+    expect(shown(s)).toEqual(
+      toEverySeat({ runner: 2, corp: 1, corpGuessed: false }),
+    );
+    s = payWith(s, 1);
+    expect(s.runner.credits).toBe(4);
+    expect(shown(s)).toEqual(
+      toEverySeat({ runner: 2, corp: 1, corpGuessed: false }),
+    );
+  });
 });

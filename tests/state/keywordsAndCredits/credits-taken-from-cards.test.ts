@@ -4,7 +4,8 @@
  *
  * Set directly: cards are put where they are with putCard, and credits are
  * set to the number each case needs, since how they got there is not what
- * these tests are about.
+ * these tests are about. So are Security Testing's named server and
+ * Propeller's counters.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -12,17 +13,20 @@ import {
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
+  getPublicView,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import {
   act,
   newGame,
+  optionFor,
   play,
   toCorpAction,
   toRunnerAction,
   toTurnBeginChoice,
 } from "../../helpers/game.js";
 import { newRemote, putCard } from "../../helpers/setup.js";
+import { drive } from "../../rulings/rulings-helpers.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -74,6 +78,178 @@ describe("credits taken from a card are gained (CR 1.10.3a, 1.10.4a)", () => {
     const hand = s.corp.hand.length;
     s = choose(s, "draw");
     expect(s.corp.hand.length).toBe(hand + 1);
+  });
+
+  it.each([
+    ["pad-tap", "pad-tap:gain"],
+    ["nasx", "nasx-power:1"],
+  ] as const)(
+    "Marilyn Campaign's last 2 credits with %s: the Corp may still shuffle Marilyn into R&D, and the other card's offer is still made",
+    (other, optionId) => {
+      let s = toRunnerAction(newGame({}));
+      putCard(s, "marilyn-campaign", `server:${newRemote(s)}:root`, {
+        id: "marilyn",
+      });
+      s.cards["marilyn"]!.rezzed = true;
+      s.cards["marilyn"]!.hostedCredits = 2;
+      if (other === "pad-tap") {
+        putCard(s, other, "runner:installed", { id: other });
+      } else {
+        putCard(s, other, `server:${newRemote(s)}:root`, { id: other });
+        s.cards[other]!.rezzed = true;
+      }
+      s.corp.credits = 0;
+      s = toTurnBeginChoice(s, "corp");
+      if (other === "nasx") {
+        // NASX gains its own credit as the turn begins: Marilyn goes first.
+        s = act(s, optionFor(s, "Marilyn Campaign"));
+      }
+      const runner = s.runner.credits;
+      expect(s.corp.credits).toBe(2);
+      expect(optionIds(s)).toEqual([
+        "marilyn-rd:marilyn",
+        "marilyn-archives:marilyn",
+      ]);
+      s = choose(s, "marilyn-rd:marilyn");
+      expect(s.corp.deck).toContain("marilyn");
+      expect(optionIds(s)).toContain(optionId);
+      // The gain's offer comes before NASX's own turn-begin credit, which
+      // was waiting already (CR 9.1.2a).
+      expect(s.corp.credits).toBe(2);
+      s = choose(s, optionId);
+      expect(s.corp.credits).toBe(2);
+      expect(s.runner.credits).toBe(runner + (other === "pad-tap" ? 1 : 0));
+      expect(s.cards[other]!.powerCounters ?? 0).toBe(other === "nasx" ? 1 : 0);
+    },
+  );
+});
+
+describe("an ability a question paused goes on before the others that wait (CR 9.2.8d)", () => {
+  it("Rashida Jaheem with PAD Tap: the Corp draws 3 before Marilyn Campaign's credits", () => {
+    let s = toRunnerAction(newGame({ rd: Array(12).fill("hedge-fund") }));
+    putCard(s, "pad-tap", "runner:installed", { id: "pad-tap" });
+    for (const id of ["rashida-jaheem", "marilyn-campaign"]) {
+      putCard(s, id, `server:${newRemote(s)}:root`, { id });
+      s.cards[id]!.rezzed = true;
+    }
+    s.cards["marilyn-campaign"]!.hostedCredits = 2;
+    s.corp.credits = 0;
+    s = toTurnBeginChoice(s, "corp");
+    const hand = s.corp.hand.length;
+    s = act(s, optionFor(s, "Rashida Jaheem"));
+    if (!optionIds(s).includes("pad-tap:gain")) {
+      s = choose(
+        s,
+        optionIds(s).find((id) => id !== "decline")!,
+      );
+    }
+    // The 3 credits are gained; PAD Tap's offer interrupts Rashida.
+    expect(optionIds(s)).toEqual(["pad-tap:gain", "decline"]);
+    expect(s.corp.credits).toBe(3);
+    expect(s.corp.hand).toHaveLength(hand);
+    // No seat is told that other abilities wait on this answer.
+    for (const seat of ["corp", "runner", "spectator"] as const) {
+      const view = getPublicView(s, seat);
+      expect(view.pendingChoice).not.toBeNull();
+      expect(JSON.stringify(view.pendingChoice)).not.toContain("windowId");
+      expect(JSON.stringify(view.pendingEffectContinuation)).not.toContain(
+        "windowId",
+      );
+    }
+    s = choose(s, "decline");
+    // Rashida is done before Marilyn Campaign is (its last credits: R&D?).
+    expect(s.corp.hand).toHaveLength(hand + 3);
+    expect(optionIds(s)).toContain("marilyn-rd:marilyn-campaign");
+    expect(s.corp.credits).toBe(5);
+  });
+
+  it("Into the Depths with 2 ice passed: both picks are made before Security Testing's credits", () => {
+    let s = toRunnerAction(
+      newGame({
+        rd: Array(9).fill("hedge-fund"),
+        grip: ["into-the-depths"],
+        runnerIdentity: "the-catalyst-convention-breaker",
+        corpIdentity: "weyland-consortium-building-a-better-world",
+      }),
+    );
+    putCard(s, "security-testing", "runner:installed", { id: "testing" });
+    s.cards["testing"]!.namedServerId = "rd";
+    putCard(s, "propeller", "runner:installed", { id: "propeller" });
+    s.cards["propeller"]!.powerCounters = 2;
+    for (const id of ["outer", "inner"]) {
+      putCard(s, "ice-wall", "server:rd:ice", { id });
+    }
+    s = act(s, {
+      type: "play_event",
+      cardId: "into-the-depths-1",
+      serverId: "rd",
+    });
+    s = drive(s, (x) => x.pendingChoice !== null);
+    s.runner.credits = 0;
+    s = act(s, optionFor(s, "Into the Depths"));
+    s = choose(s, "credits");
+    expect(s.runner.credits).toBe(4);
+    expect(optionIds(s)).toEqual(["search", "charge"]);
+    // Every seat sees the picks left, and not that another ability waits.
+    for (const seat of ["corp", "runner", "spectator"] as const) {
+      const picks = getPublicView(s, seat).pendingExclusiveChoices;
+      expect(picks).not.toBeNull();
+      expect(picks).not.toHaveProperty("windowId");
+    }
+    s = choose(s, "charge");
+    if (s.pendingChoice) s = choose(s, "propeller");
+    expect(s.cards["propeller"]!.powerCounters).toBe(3);
+    expect(s.runner.credits).toBe(6);
+  });
+
+  it("Into the Depths: the second pick still comes after the Runner names Chameleon's subtype", () => {
+    let s = toRunnerAction(
+      newGame({
+        rd: Array(9).fill("hedge-fund"),
+        grip: ["into-the-depths"],
+        stack: ["chameleon", "sure-gamble", "sure-gamble"],
+        runnerIdentity: "the-catalyst-convention-breaker",
+        corpIdentity: "weyland-consortium-building-a-better-world",
+      }),
+    );
+    for (const id of ["outer", "inner"]) {
+      putCard(s, "ice-wall", "server:rd:ice", { id });
+    }
+    s = act(s, {
+      type: "play_event",
+      cardId: "into-the-depths-1",
+      serverId: "rd",
+    });
+    s = drive(s, (x) => optionIds(x).includes("search"));
+    s = choose(s, "search");
+    s = act(s, optionFor(s, "Install Chameleon for 2¢"));
+    expect(optionIds(s)).toContain("subtype:sentry");
+    s = choose(s, "subtype:sentry");
+    expect(optionIds(s)).toEqual(["credits", "charge"]);
+    const credits = s.runner.credits;
+    s = choose(s, "credits");
+    expect(s.runner.credits).toBe(credits + 4);
+    expect(s.pendingExclusiveChoices ?? null).toBeNull();
+  });
+
+  it("Red Level Clearance: Bug is asked about both cards drawn before the Corp's second pick (CR 9.2.8a)", () => {
+    let s = toCorpAction(
+      newGame({
+        hq: ["red-level-clearance"],
+        rd: Array(9).fill("hedge-fund"),
+      }),
+    );
+    putCard(s, "bug", "runner:installed", { id: "bug" });
+    s.runner.credits = 4;
+    s = play(s, "red-level-clearance-1");
+    s = act(s, optionFor(s, "Draw 2 cards"));
+    for (const card of ["first", "second"]) {
+      expect(s.pendingChoice?.sourceId, card).toBe("bug");
+      expect(s.pendingChoice?.chooser, card).toBe("runner");
+      s = choose(s, optionIds(s).at(-1)!);
+    }
+    expect(s.pendingChoice?.sourceId).toBe("red-level-clearance-1");
+    expect(s.pendingChoice?.chooser).toBe("corp");
   });
 });
 

@@ -5,9 +5,11 @@
  * set of cards would pay it, the payer says which. The action waits as a
  * pending cost until the picks are in, and nothing is paid before then.
  */
+import { revealedBids } from "../state/turnAndActions/psi.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import {
   costCardNeed,
+  installedTrashCostCandidates,
   type CostCardNeed,
 } from "../state/keywordsAndCredits/costs.js";
 import { cloneState, log } from "../state/setupAndEnd/createGame.js";
@@ -22,10 +24,10 @@ import type { PendingCost } from "../state/types/pendingChoices.js";
 import type { RuleCite } from "../state/types/restrictions.js";
 import { CR } from "../timing/labels.js";
 import { paidAbilityCostAndPayer } from "./paidAbility.js";
-import { withCharacteristics } from "../state/visibility/facedown.js";
 import { derezCostTargets } from "../state/rez/rez.js";
 import { pickMayStop } from "../effects/triggers/chooseCards.js";
 import {
+  hostedPlayableAsGrip,
   runnerInstallRefusal,
   runnerInstallTrashSet,
   type RunnerInstallOptions,
@@ -78,6 +80,15 @@ function accessTrashFromGripSource(state: GameState) {
     });
 }
 
+/** True when the player may play this card from their hand, or as if from it (Bling). */
+function playableFromHand(state: GameState, cardId: string): boolean {
+  return (
+    state.corp.hand.includes(cardId) ||
+    state.runner.hand.includes(cardId) ||
+    hostedPlayableAsGrip(state, cardId) !== null
+  );
+}
+
 /** How many grip cards an additional cost to play trashes (Moshing). */
 function gripCardsTrashedToPlay(effect: Effect | undefined): number {
   if (!effect) return 0;
@@ -110,20 +121,19 @@ export function costCardNeedForAction(
       if (!found) return null;
       return costCardNeed(state, found.payer, found.cost, found.card);
     }
+    case "play_operation":
     case "play_event": {
       const card = state.cards[action.cardId];
-      const cost = card?.playAdditionalCost;
-      if (
-        cost?.op === "do" &&
-        cost.action.kind === "trash_own_resource" &&
-        state.runner.hand.includes(action.cardId)
-      ) {
+      if (!card || !playableFromHand(state, action.cardId)) return null;
+      const cost = card.playAdditionalCost;
+      const installed =
+        cost?.op === "do"
+          ? installedTrashCostCandidates(state, cost.action)
+          : null;
+      if (installed) {
         return {
-          payer: "runner",
-          // A facedown card has no characteristics (CR 8.1.4a).
-          candidates: state.runner.installed.filter(
-            (id) => withCharacteristics(state, id)?.type === "resource",
-          ),
+          payer: card.side,
+          candidates: installed,
           count: 1,
           what: "trash as an additional cost",
           hidden: false,
@@ -131,9 +141,7 @@ export function costCardNeedForAction(
         };
       }
       const count = gripCardsTrashedToPlay(cost);
-      if (!card || count <= 0 || !state.runner.hand.includes(action.cardId)) {
-        return null;
-      }
+      if (count <= 0) return null;
       return {
         payer: "runner",
         candidates: state.runner.hand.filter((id) => id !== action.cardId),
@@ -454,6 +462,9 @@ export function openCreditChoice(
 ): void {
   const { payer, amount, lose, from, sourceId, min, max } = question;
   const what = question.what();
+  // Both bids are known while a psi game is paid for (CR 10.14.4c).
+  if (action.type === "psi_corp_bid" && state.psi)
+    state.turn.revealedBids = revealedBids(state.psi, action.amount);
   const choice = state.pendingChoice;
   const cost = state.pendingCost;
   state.pendingCost = {

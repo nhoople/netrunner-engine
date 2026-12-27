@@ -145,15 +145,9 @@ describe("Install and rez by a card ability, ignoring all costs (CR 8.5.15, 1.16
     expect(s.cards["enigma-1"]!.rezzed).toBe(true);
     const credits = s.corp.credits;
     s = play(s, "mutate-1");
-    // The additional cost: trash a rezzed piece of ice, Enigma.
-    if (s.pendingChoice) {
-      const option = optionIds(s).find((o) => o.includes("enigma-1"));
-      expect(
-        option,
-        `trash Enigma in ${optionIds(s).join(", ")}`,
-      ).toBeDefined();
-      s = must(s, { type: "choose_option", optionId: option! });
-    }
+    // The additional cost: trash a rezzed piece of ice. Enigma is the only
+    // one, so it is trashed with no question.
+    expect(s.corp.discardPile).toContain("enigma-1");
     // Hadrian's Wall goes protecting HQ, trashing no other ice there
     // (the Corp may, CR 8.5.6b).
     s = choose(s, "install-dest:hq");

@@ -31,6 +31,7 @@ import { applyCoreKinds } from "./coreKinds.js";
 import {
   currentReactionWindow,
   pendingAbilitiesWithStatus,
+  resolveInWindow,
 } from "../state/triggers/pendingAbilities.js";
 
 import { applyHostedCreditPrimitive } from "./keywordsAndCredits/hostedCreditPrimitives.js";
@@ -249,7 +250,11 @@ export function resumeExclusiveChoicesIfPending(state: GameState): EvalResult {
   ) {
     return { ok: true };
   }
-  return offerNextExclusiveChoice(state);
+  // The next pick belongs to the window the ability resolves in, so the
+  // other abilities that wait there come after it (CR 9.2.8d).
+  return resolveInWindow(state, state.pendingExclusiveChoices.windowId, () =>
+    offerNextExclusiveChoice(state),
+  );
 }
 
 export function startExclusiveChoicesExactlyN(
@@ -266,6 +271,7 @@ export function startExclusiveChoicesExactlyN(
   }
   state.pendingExclusiveChoices = {
     sourceId,
+    windowId: currentReactionWindow(state)?.id,
     chooser,
     options: options.map((o) => ({
       id: o.id,
@@ -295,6 +301,7 @@ export function startExclusiveChoicesPerPassedIce(
   }
   state.pendingExclusiveChoices = {
     sourceId,
+    windowId: currentReactionWindow(state)?.id,
     chooser: "runner",
     options: options.map((o) => ({
       id: o.id,
@@ -822,9 +829,11 @@ export function resumeContinuationsOfPausedWindows(state: GameState): void {
     if (effectResolutionBlocked(state)) return;
     state.pendingEffectContinuation = cont.followedBy ?? null;
     betweenInstructions(state, cont);
-    const r = evalEffect(
-      { state, sourceId: cont.sourceId },
-      { op: "seq", effects: cont.effects },
+    const r = resolveInWindow(state, cont.windowId, () =>
+      evalEffect(
+        { state, sourceId: cont.sourceId },
+        { op: "seq", effects: cont.effects },
+      ),
     );
     if (!r.ok) log(state, `Effect continuation failed: ${r.error}`);
   }
