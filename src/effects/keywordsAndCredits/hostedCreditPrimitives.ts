@@ -134,6 +134,7 @@ export function applyHostedCreditPrimitive(
       const available = source.hostedCredits ?? 0;
       const taken = Math.min(action.amount, available);
       source.hostedCredits = available - taken;
+      // Stryker disable next-line StringLiteral: equivalent: any other side reads the source card's own, the Runner
       grantAbilityCredits(ctx, "runner", taken);
       if (state.run) state.run.skipBreach = true;
       log(

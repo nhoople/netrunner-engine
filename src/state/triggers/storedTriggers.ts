@@ -336,7 +336,7 @@ export function resolveStoredOrInlineConditionalInstance(
 function windowOrder(windowId: string | null): number {
   return windowId === null
     ? Number.POSITIVE_INFINITY
-    : Number(/(\d+)$/.exec(windowId)?.[1] ?? 0);
+    : Number(windowId.replace("rw-", ""));
 }
 
 /**

@@ -100,7 +100,7 @@ function answerZahyaRunEnd(
   pending: { credits: number; serverId: string },
 ): void {
   state.turn.pendingZahyaRunEnd = undefined;
-  const title = state.cards[sourceId]?.title ?? sourceId;
+  const title = state.cards[sourceId]!.title;
   if (!gain) {
     log(
       state,
@@ -621,30 +621,6 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     resumeWaitingAbilities(state);
   }
 
-  if (zahyaRunEnd && state.timingKey === "run.ends") {
-    const nextKey = state.run?.isPostRunBreach
-      ? "breach.begin"
-      : "runner.actionPaw";
-    enterStep(state, nextKey);
-    autoWalk(state);
-    if (
-      state.pendingChoice ||
-      state.pendingTrashProgram ||
-      state.pendingSabotage ||
-      state.pendingDamage ||
-      state.trace ||
-      state.psi
-    ) {
-      return ok(state);
-    }
-    if (state.run) {
-      const cont = advanceRunUntilStop(state);
-      if (!cont.ok) return cont;
-      finishRunReturnToAction(cont.state);
-      return cont;
-    }
-    return ok(state);
-  }
   const encounter = state.run?.encounter;
   if (
     encounter?.onEncounterPending &&

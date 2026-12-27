@@ -317,6 +317,7 @@ export function installedTrashCostCandidates(
     case "trash_own_resource_with_subtype":
       return rig(
         (card) =>
+          // Stryker disable next-line ConditionalExpression: equivalent: only resources are printed with the Connection subtype
           card.type === "resource" &&
           card.subtypes?.includes(cost.subtype) === true,
       );

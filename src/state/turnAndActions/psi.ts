@@ -64,8 +64,7 @@ export function startPsiGame(
  * credits nor a limit on secret spending bounds it (CR 1.2.1).
  */
 export function psiBids(state: GameState, side: Side): number[] {
-  const psi = state.psi;
-  if (!psi) return [];
+  const psi = state.psi!;
   if (side === "corp" && psi.corpGuess === "parity") return [0, 1];
   const all = Array.from({ length: psi.maxBid + 1 }, (_, n) => n);
   if (side === "corp" && psi.corpGuess) return all;

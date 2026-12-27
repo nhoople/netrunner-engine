@@ -977,6 +977,7 @@ export function applyKeywordAndCreditKinds(
       const take = Math.min(action.amount, source.hostedCredits ?? 0);
       if (take <= 0) return { ok: true };
       source.hostedCredits = 0;
+      // Stryker disable next-line StringLiteral: equivalent: any other side reads the source card's own, the Runner
       grantAbilityCredits(ctx, "runner", take);
       trashCard(state, sourceId, { by: controllerOf(state, sourceId) });
       log(state, `Jackpot! — take ${take}¢ and trash.`);
@@ -1194,7 +1195,7 @@ export function applyKeywordAndCreditKinds(
       return { ok: true };
     }
     case "gain_credits_twice_secret_spend": {
-      const spent = state.turn.revealedBids?.runner ?? 0;
+      const spent = state.turn.revealedBids!.runner;
       state.runner.credits += 2 * spent;
       log(state, `Push Your Luck — Corp guessed wrong; gain ${2 * spent}¢.`);
       return { ok: true };

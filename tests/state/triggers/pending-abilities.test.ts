@@ -4,7 +4,7 @@
  */
 import { resumePendingOnCorpDrawCard } from "../../../src/state/triggers/storedTriggers.js";
 import { moveCard } from "../../../src/state/zones.js";
-import { setZone } from "../../helpers/setup.js";
+import { putCard, setZone } from "../../helpers/setup.js";
 import { openAsChoice, identityZone } from "../../rulings/rulings-helpers.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -3866,10 +3866,8 @@ describe("Bug on Corp draw pending (CR 8.4.1)", () => {
 describe("a second Bug that left play while the first one's question was open (CR 9.6.10)", () => {
   it("does nothing, and leaves no window or drawn card behind", () => {
     const s = createInitialState();
-    s.cards["bug-2"] = instantiateCard("bug", "bug-2", "runner:heap");
-    s.cards["hf-1"] = instantiateCard("hedge-fund", "hf-1", "corp:hq");
-    setZone(s, "runner:heap", ["bug-2"]);
-    setZone(s, "corp:hq", ["hf-1"]);
+    putCard(s, "bug", "runner:heap", { id: "bug-2" });
+    putCard(s, "hedge-fund", "corp:hq", { id: "hf-1" });
     s.turn.pendingCorpDrawnCardId = "hf-1";
     createPendingAbilityInstance(s, {
       abilityKey: "on-corp-draw-card",

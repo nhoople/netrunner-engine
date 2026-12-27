@@ -11,6 +11,7 @@ import {
   assertCardsPinnedTag,
   assertPinnedTag,
   cardsDataPresent,
+  applyAction,
   crDataPresent,
   getPublicView,
 } from "../../../src/index.js";
@@ -113,6 +114,17 @@ describe("the card trashed as an additional cost is picked before anything is pa
     expect(s.runner.discardPile).toContain("dadiana");
     expect(s.runner.hand).toEqual(hand);
     expect(s.runner.installed).toEqual(["kati"]);
+  });
+
+  it("an event in the heap cannot be played, so nothing is asked about its cost (CR 5.2.7e)", () => {
+    const s = toRunnerAction(newGame({}));
+    putCard(s, "scavenge", "runner:heap", { id: "scavenge" });
+    putCard(s, "mimic", "runner:installed", { id: "mimic" });
+    putCard(s, "corroder", "runner:installed", { id: "corroder" });
+    // Nor can a card that does not exist.
+    for (const cardId of ["scavenge", "no-such-card"]) {
+      expect(applyAction(s, { type: "play_event", cardId }).ok).toBe(false);
+    }
   });
 
   it("Isolation hosted on Bling: the resource is picked before anything is paid, as it is from the grip", () => {

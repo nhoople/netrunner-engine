@@ -27,7 +27,6 @@ import { paidAbilityCostAndPayer } from "./paidAbility.js";
 import { derezCostTargets } from "../state/rez/rez.js";
 import { pickMayStop } from "../effects/triggers/chooseCards.js";
 import {
-  hostedPlayableAsGrip,
   runnerInstallRefusal,
   runnerInstallTrashSet,
   type RunnerInstallOptions,
@@ -80,15 +79,6 @@ function accessTrashFromGripSource(state: GameState) {
     });
 }
 
-/** True when the player may play this card from their hand, or as if from it (Bling). */
-function playableFromHand(state: GameState, cardId: string): boolean {
-  return (
-    state.corp.hand.includes(cardId) ||
-    state.runner.hand.includes(cardId) ||
-    hostedPlayableAsGrip(state, cardId) !== null
-  );
-}
-
 /** How many grip cards an additional cost to play trashes (Moshing). */
 function gripCardsTrashedToPlay(effect: Effect | undefined): number {
   if (!effect) return 0;
@@ -123,8 +113,8 @@ export function costCardNeedForAction(
     }
     case "play_operation":
     case "play_event": {
-      if (!playableFromHand(state, action.cardId)) return null;
-      const card = state.cards[action.cardId]!;
+      const card = state.cards[action.cardId];
+      if (!card) return null;
       const cost = card.playAdditionalCost;
       const installed =
         cost?.op === "do"

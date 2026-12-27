@@ -301,6 +301,7 @@ export function startExclusiveChoicesPerPassedIce(
   }
   state.pendingExclusiveChoices = {
     sourceId,
+    // Stryker disable next-line OptionalChaining: equivalent: the one card with it (Into the Depths) resolves in a reaction window
     windowId: currentReactionWindow(state)?.id,
     chooser: "runner",
     options: options.map((o) => ({

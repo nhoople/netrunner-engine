@@ -26,15 +26,13 @@ describe("the cards an additional cost may trash (CR 1.16.10)", () => {
   const rig = () => {
     const s = newGame();
     putCard(s, "kati-jones", "runner:installed", { id: "kati" });
-    putCard(s, "daily-casts", "runner:installed", { id: "casts" });
+    // Technical Writer is printed with no subtype.
+    putCard(s, "technical-writer", "runner:installed", { id: "writer" });
     putCard(s, "desperado", "runner:installed", { id: "console" });
-    // An unusual piece of hardware: it has the Connection subtype here.
-    s.cards["console"]!.subtypes = ["connection"];
-    s.cards["casts"]!.subtypes = undefined;
     return s;
   };
 
-  it("a cost of trashing a connection resource takes neither hardware nor a resource without the subtype", () => {
+  it("a cost of trashing a connection resource takes no resource without the subtype", () => {
     expect(
       installedTrashCostCandidates(rig(), {
         kind: "trash_own_resource_with_subtype",

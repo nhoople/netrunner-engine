@@ -185,4 +185,18 @@ describe("The revealed bids of a psi game", () => {
     s = act(s, { ...bid, amount: 1 });
     expect(s.psi?.runnerBid).toBe(1);
   });
+
+  it("Government Investigations: the Runner cannot secretly spend 2 credits for Rigged Results, though the Corp may guess 2", () => {
+    let s = toRunnerAction(
+      newGame({ grip: ["government-investigations", "rigged-results"] }),
+    );
+    s.runner.credits = 5;
+    s = toRunnerAction(play(s, "government-investigations-1"));
+    s = play(s, "rigged-results-1");
+    const amounts = (type: "psi_runner_bid" | "psi_corp_bid") =>
+      [0, 1, 2].filter((amount) => explainAction(s, { type, amount }).legal);
+    expect(amounts("psi_runner_bid")).toEqual([0, 1]);
+    s = act(s, { type: "psi_runner_bid", amount: 1 });
+    expect(amounts("psi_corp_bid")).toEqual([0, 1, 2]);
+  });
 });
