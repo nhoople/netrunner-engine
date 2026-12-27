@@ -314,3 +314,60 @@ describe("Lucky Charm (CR 9.9.3a)", () => {
     expect(s.run?.endedTheRun).toBeFalsy();
   });
 });
+
+describe("What an offer to pay costs and does (CR 1.16.1)", () => {
+  it("Darwin: 1 credit places 1 virus counter; declining does neither", () => {
+    const s = game([5, 3], ["darwin"]);
+    run(s, "darwin", {
+      kind: "may_pay_credits_add_virus_counter",
+      credits: 1,
+      amount: 1,
+    });
+    expect(options(s)).toEqual(["pay", "decline"]);
+    const paid = act(s, { type: "choose_option", optionId: "pay" });
+    expect(paid.runner.credits).toBe(2);
+    expect(paid.cards["darwin"]!.virusCounters).toBe(1);
+    const declined = act(s, { type: "choose_option", optionId: "decline" });
+    expect(declined.runner.credits).toBe(3);
+    expect(declined.cards["darwin"]!.virusCounters ?? 0).toBe(0);
+  });
+
+  it("Neurostasis: the Corp pays 3, whatever the number of cards to shuffle", () => {
+    const s = game([5, 3], ["corroder", "daily-casts"]);
+    const ambush = putCard(s, "neurostasis", `server:${newRemote(s)}:root`);
+    ambush.advancementCounters = 2;
+    run(s, ambush.id, {
+      kind: "may_pay_credits_for_shuffle_installed_runner_per_advancement",
+      amount: 3,
+    });
+    expect(s.pendingChoice!.chooser).toBe("corp");
+    expect(options(s)).toEqual(["pay", "decline"]);
+    const paid = act(s, { type: "choose_option", optionId: "pay" });
+    expect(pools(paid)).toEqual([2, 3]);
+  });
+
+  it("Bug Out Bag with no X set: the Runner may pay any amount up to what they have", () => {
+    const s = game([5, 2], ["bug-out-bag"]);
+    run(s, "bug-out-bag", { kind: "choose_x_and_load_power" });
+    expect(s.pendingChoice!.chooser).toBe("runner");
+    expect(options(s)).toEqual(["x:0", "x:1", "x:2"]);
+    const paid = act(s, { type: "choose_option", optionId: "x:2" });
+    expect(paid.runner.credits).toBe(0);
+    expect(paid.cards["bug-out-bag"]!.powerCounters).toBe(2);
+  });
+
+  it("Political Operative: only rezzed cards whose trash cost the Runner can pay are offered", () => {
+    const s = game([5, 3], ["political-operative"]);
+    const put = (defId: string, faceup = true) => {
+      const card = putCard(s, defId, `server:${newRemote(s)}:root`, {
+        id: defId,
+      });
+      card.rezzed = card.faceup = faceup;
+    };
+    put("pad-campaign"); // trash cost 4
+    put("adonis-campaign"); // trash cost 3
+    put("marilyn-campaign", false); // unrezzed
+    run(s, "political-operative", { kind: "trash_rezzed_paying_trash_cost" });
+    expect(options(s)).toEqual(["po:adonis-campaign", "po:decline"]);
+  });
+});
