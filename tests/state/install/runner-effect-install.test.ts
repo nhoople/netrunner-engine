@@ -257,6 +257,17 @@ describe("credits that pay for an install (CR 1.16.4b, 8.5.16d)", () => {
     expect(optionIds(s)).not.toContain("install-cost-x:3");
   });
 
+  // Credits set directly on Paladin Poemu: how they got there is not under
+  // test.
+  it("Topan with Bug Out Bag: X counts the credits on Paladin Poemu too (CR 1.10.4b, 8.5.11b)", () => {
+    const board = topan("bug-out-bag", "bob-1");
+    installRunner(board, "paladin-poemu", "pp-1");
+    board.cards["pp-1"]!.hostedCredits = 1;
+    const s = chooseCard(board, "install-bob-1");
+    expect(optionIds(s)).toContain("install-cost-x:3");
+    expect(optionIds(s)).not.toContain("install-cost-x:4");
+  });
+
   // "When you install that card, suffer 1 meat damage" refers to the
   // install: with nothing installed there is no damage. The pool dropping
   // while the Runner picks the program to trash stands in for a trashed

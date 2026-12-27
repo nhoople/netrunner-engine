@@ -22,18 +22,12 @@ import {
   continuousIceRezCostReduction,
   rootRezCostReduction,
   effectiveBreakerStrength,
-  runnerCreditsFor,
-  spendRunnerCreditsFor,
   CR,
   legalActions,
   occurCheckpoint,
   playEffectFromCard,
 } from "../../src/index.js";
 import { fireHostedCreditsOnAnyIceRez } from "../../src/state/counters/powerCounters.js";
-import {
-  creditsAvailableForInstall,
-  spendCreditsForInstall,
-} from "../../src/state/keywordsAndCredits/runnerCredits.js";
 import type { ServerId } from "../../src/state/types/servers.js";
 import { beginRunnerTurnFlags } from "../../src/state/turnAndActions/turn.js";
 import { isRunTargetAllowed } from "../../src/state/run/runLegality.js";
@@ -47,8 +41,12 @@ import {
 import { noteCorpActionType } from "../../src/state/turnAndActions/corpActionHooks.js";
 import type { ApplyResult } from "../../src/state/types/actions.js";
 import { identityZone } from "../rulings/rulings-helpers.js";
-import { putCard, newRemote } from "../helpers/setup.js";
+import { newRemote, putCard } from "../helpers/setup.js";
 import { anyOrder } from "../helpers/choices.js";
+import {
+  creditsAvailable,
+  spendCredits,
+} from "../../src/state/keywordsAndCredits/spendCredits.js";
 
 describe("the-automata-initiative", () => {
   describe("tai-b1001-umbrella-pichacao-cybersand-urban", () => {
@@ -173,17 +171,17 @@ describe("the-automata-initiative", () => {
         let s = createInitialState();
         s = structuredClone(s);
         s.corp.credits = 0;
-        const sand = instantiateCard(
-          "cybersand-harvester",
-          "sand-1",
-          "server:remote-1:root",
-        );
+        newRemote(s, "remote-1");
+        const sand = putCard(s, "cybersand-harvester", "server:remote-1:root", {
+          id: "sand-1",
+        });
         sand.hostedCreditsSpendFor = ["install"];
         sand.hostedCredits = 5;
         sand.rezzed = true;
-        s.cards["sand-1"] = sand;
-        expect(creditsAvailableForInstall(s, "corp")).toBe(5);
-        spendCreditsForInstall(s, "corp", 3);
+        expect(
+          creditsAvailable(s, "corp", { for: "install", cardId: "sand-1" }),
+        ).toBe(5);
+        spendCredits(s, "corp", 3, { for: "install", cardId: "sand-1" });
         expect(s.cards["sand-1"]!.hostedCredits).toBe(2);
         expect(s.corp.credits).toBe(0);
       });
@@ -1434,39 +1432,6 @@ describe("the-automata-initiative", () => {
         );
         expect(s.pendingExclusiveChoices?.remaining).toBe(2);
         expect(s.pendingChoice).not.toBeNull();
-      });
-
-      it("hosted credits spend for trash includes heap run source", () => {
-        let s = createInitialState();
-        s = structuredClone(s);
-        // Hosted trash credits pay only to trash an installed card being
-        // accessed (Miss Bones, CR 1.10.4b).
-        // An upgrade: an asset cannot be in a central root (CR 4.6.6e).
-        putCard(s, "corporate-troubleshooter", "server:hq:root", {
-          id: "pad-1",
-        });
-        const ev = instantiateCard("sure-gamble", "ev-1", "runner:heap");
-        ev.hostedCredits = 4;
-        ev.hostedCreditsSpendFor = ["trash"];
-        s.cards["ev-1"] = ev;
-        s.runner.discardPile.push("ev-1");
-        s.run = {
-          attackedServerId: "hq",
-          phase: "encounter_ice",
-          position: 0,
-          successful: null,
-          accessedCardIds: [],
-          accessCandidates: [],
-          randomAccessLimit: null,
-          encounter: null,
-          endedTheRun: false,
-          cannotJackOut: false,
-          accessingCardId: "pad-1",
-          runSourceId: "ev-1",
-        };
-        expect(runnerCreditsFor(s, "trash")).toBeGreaterThanOrEqual(4);
-        spendRunnerCreditsFor(s, 3, "trash");
-        expect(s.cards["ev-1"]!.hostedCredits).toBe(1);
       });
 
       it("continuousIceRezCostReduction sums rezzed server upgrades", () => {

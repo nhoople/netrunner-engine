@@ -287,16 +287,8 @@ export function applyRezKinds(
               },
             }
           : {}),
-        ...(action.ifAble ? { ifAble: true } : {}),
         ...(action.effectCostPaid ? { effectCostPaid: true } : {}),
-        ...(action.quotedCost !== undefined
-          ? {
-              quoted: {
-                cost: action.quotedCost,
-                additionalCredits: action.quotedAdditionalCredits ?? 0,
-              },
-            }
-          : {}),
+        quoted: action.quoted,
       });
       // A card the Corp can no longer rez is not rezzed (CR 1.16.4b).
       if (!r.ok) log(state, `${r.error} It is not rezzed.`);
@@ -402,7 +394,7 @@ export function applyRezKinds(
         action.otherwise === "trash"
           ? fx.do({ kind: "trash_installed_corp_card", cardId: iceId })
           : fx.do({ kind: "move_unrezzed_ice_to_hq", iceId });
-      const rezzed = rezCard(state, iceId, { costMode: "pay", sourceId });
+      const rezzed = rezCard(state, iceId, { sourceId });
       if (rezzed.ok) return { ok: true };
       log(state, `${rezzed.error} It is not rezzed.`);
       return evalEffect(ctx, otherwise);
@@ -524,7 +516,6 @@ export function applyRezKinds(
           return { ok: true };
         }
         const rezzed = rezCard(state, action.cardId, {
-          costMode: "pay",
           less: 7,
           sourceId,
         });
@@ -658,10 +649,7 @@ export function applyRezKinds(
       const goOn: Effect = fx.do({ kind: "may_expose_after_rez_continue" });
       const card = state.cards[action.cardId];
       if (!card || card.rezzed) return evalEffect(ctx, goOn);
-      const rezzed = rezCard(state, action.cardId, {
-        costMode: "pay",
-        sourceId,
-      });
+      const rezzed = rezCard(state, action.cardId, { sourceId });
       if (!rezzed.ok) {
         log(state, `${rezzed.error} It is not rezzed.`);
         return evalEffect(ctx, goOn);
@@ -717,7 +705,6 @@ export function applyRezKinds(
         // "You may rez this ice. If you do, ..." The rez procedure
         // (CR 8.1.2b); the move waits for a choice the rez opens.
         const rezzed = rezCard(state, sourceId, {
-          costMode: "pay",
           less: discount,
           sourceId,
         });
@@ -806,7 +793,10 @@ export function applyRezKinds(
       const maxIce = Math.max(0, action.maxIce);
       if (maxIce <= 0) return { ok: true };
       const server = state.servers[state.run.attackedServerId];
-      const unrezzed = (server?.ice ?? []).filter((id) =>
+      // A remote whose last card is trashed in a paid ability window is gone
+      // before its run ends (CR 4.6.8e).
+      // Stryker disable next-line ArrayDeclaration: equivalent: an id with no card cannot be rezzed
+      const unrezzed = (server ? server.ice : []).filter((id) =>
         canRez(state, id, { costMode: "ignore_all" }),
       );
       if (unrezzed.length === 0) {
@@ -965,6 +955,7 @@ export function applyRezKinds(
         options.push({
           id: "fao-rez",
           label: rezOptionLabel(state, iceId),
+          // Stryker disable next-line StringLiteral: equivalent: the rez is offered only when it can be made, so "otherwise" is not reached
           effect: fx.do({ kind: "rez_ice_by_id", iceId, otherwise: "trash" }),
         });
       }
@@ -1531,7 +1522,7 @@ export function applyRezKinds(
             forbidCorpRezIceDuringRun: true,
           })
         : fx.gainCredits("corp", 0);
-      const rezzed = rezCard(state, iceId, { costMode: "pay", sourceId });
+      const rezzed = rezCard(state, iceId, { sourceId });
       if (rezzed.ok) return { ok: true };
       log(state, `Cyber Threat — ${rezzed.error}`);
       return evalEffect(ctx, run);

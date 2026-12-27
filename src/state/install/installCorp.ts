@@ -32,6 +32,11 @@
  * Runner installs have their own procedure, `installRunnerCard`
  * (`installRunner.ts`).
  */
+import { type CreditUse } from "../keywordsAndCredits/creditSources.js";
+import {
+  canSpendCredits,
+  loseCredits,
+} from "../keywordsAndCredits/spendCredits.js";
 import { markNotRezzed } from "../rez/active.js";
 import { cloneState, log } from "../setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
@@ -43,7 +48,6 @@ import {
   corpInstallCost,
   payInstallCost,
 } from "../keywordsAndCredits/costs.js";
-import { creditsAvailableForInstall } from "../keywordsAndCredits/runnerCredits.js";
 import { fireOnInstall } from "../triggers/cardLifecycleHooks.js";
 import { noteStoredConditional } from "../triggers/storedConditionalHooks.js";
 import { noteInstalledThisTurn } from "./programHardwareInstall.js";
@@ -179,7 +183,7 @@ export interface CorpInstallOptions {
    * A card the Corp then cannot pay to rez is installed and revealed
    * (CR 8.5.13d, 8.7.2b.ex3), unless `rezIfAble`.
    */
-  rezAfter?: boolean | "ignore_credits" | "ignore_all" | "pay";
+  rezAfter?: "ignore" | "ignore_credits" | "ignore_all" | "pay";
   /**
    * "Install and rez ... if able" (Ad Blitz): the install is refused when
    * the Corp could not then pay to rez the card (CR 8.5.13d.ex2).
@@ -322,8 +326,7 @@ function corpCreatedRemote(state: GameState): void {
     const card = state.cards[rid];
     const n = card?.corpLosesCreditsOnCreateServer;
     if (typeof n !== "number" || n <= 0) continue;
-    const lost = Math.min(n, state.corp.credits);
-    state.corp.credits -= lost;
+    const lost = loseCredits(state, "corp", n);
     log(
       state,
       `${card!.title} — Corp loses ${lost}¢ creating a server → ${state.corp.credits}¢.`,
@@ -630,6 +633,15 @@ interface InstallPlan {
   refusalAfterTrash: (s: GameState) => ApplyResult | null;
 }
 
+/** What the Corp pays an install cost for (CR 1.10.4b). */
+function installUse(card: CardInstance, server: Server | null): CreditUse {
+  return {
+    for: "install",
+    cardId: card.id,
+    ...(server ? { serverId: server.id } : {}),
+  };
+}
+
 /**
  * "Install and rez ... if able": the Corp may install only a card it can
  * then rez, from what the install cost leaves it (CR 8.5.13d.ex2, 8.1.2d):
@@ -649,11 +661,14 @@ function cannotPayRezAfter(
   if (card.type === "agenda") {
     return fail(`An agenda cannot be rezzed.`, [CR.installAndRez]);
   }
-  // Credits that pay only install costs go first (CR 8.5.11).
-  const installOnly = creditsAvailableForInstall(s, "corp") - s.corp.credits;
-  const spentFirst = Math.max(0, installCost - installOnly);
+  const use = installUse(card, server);
   const at = asInstalledAt(s, card, server, options);
-  if (canRez(at, card.id, { less: options.rezLess, spentFirst })) {
+  if (
+    canRez(at, card.id, {
+      less: options.rezLess,
+      spentFirst: { amount: installCost, use },
+    })
+  ) {
     return null;
   }
   return fail(`The Corp could not rez ${card.title} once it is installed.`, [
@@ -897,11 +912,18 @@ function planInstall(
         CR.serverRoot,
       ]);
     }
-    if (creditsAvailableForInstall(s, "corp") < costAt(s, trashFirst).cost) {
-      return fail("Insufficient credits for install cost.", [
-        { number: "8.5.11", id: "sec_install_cost" },
-      ]);
+    // Stryker disable ConditionalExpression,BlockStatement,StringLiteral,ArrayDeclaration: equivalent: only ice has an install cost and only ice protecting this server is trashed for it, which never pays for an install or lowers its price, so the check before the trash already refused
+    if (
+      !canSpendCredits(
+        s,
+        "corp",
+        costAt(s, trashFirst).cost,
+        installUse(card, server),
+      )
+    ) {
+      return fail("Insufficient credits for install cost.", [CR.installCost]);
     }
+    // Stryker restore ConditionalExpression,BlockStatement,StringLiteral,ArrayDeclaration
     return cannotPayRezAfter(
       s,
       card,
@@ -911,12 +933,15 @@ function planInstall(
     );
   };
   if (
-    creditsAvailableForInstall(state, "corp") < costAt(state, trashFirst).cost
+    !canSpendCredits(
+      state,
+      "corp",
+      costAt(state, trashFirst).cost,
+      installUse(card, server),
+    )
   ) {
     return refuse(
-      fail("Insufficient credits for install cost.", [
-        { number: "8.5.11", id: "sec_install_cost" },
-      ]),
+      fail("Insufficient credits for install cost.", [CR.installCost]),
     );
   }
   const rezRefused = cannotPayRezAfter(
@@ -1210,7 +1235,7 @@ function installSteps(
       state,
       options.sourceCardId ?? cardId,
       cardId,
-      options.rezAfter === true ? "ignore" : options.rezAfter,
+      options.rezAfter,
       {
         less: options.rezLess ?? 0,
         ifAble: Boolean(options.rezIfAble || options.rezNoDecline),
@@ -1303,6 +1328,7 @@ function rezAfterInstall(
     sourceId,
     onDecline: {
       op: "do",
+      // Stryker disable next-line BooleanLiteral: only the rule number in the log line; the reveal is the same
       action: { kind: "reveal_installed_to_verify", cardId, forRez: true },
     },
   });

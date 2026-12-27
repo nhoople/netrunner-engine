@@ -801,6 +801,12 @@ describe("Lightning Laboratory (CR 1.15.2e, 1.2.4, 9.12.2a, 9.6.5b)", () => {
   /** Spend the counter and rez `ids`, for free. */
   function rezWith(s: GameState, ...ids: string[]): GameState {
     const { credits } = s.corp;
+    // "You may": the Corp is asked, and may keep the counter.
+    expect(s.pendingChoice?.chooser).toBe("corp");
+    expect(s.pendingChoice?.options.map((o) => o.label)).toEqual([
+      "Decline",
+      "Remove 1 agenda counter: rez up to 2 ice ignoring costs",
+    ]);
     s = pick(s, "lightning-spend");
     // The Corp rezzes, so the Corp picks which ice.
     expect(s.pendingChoice?.chooser).toBe("corp");

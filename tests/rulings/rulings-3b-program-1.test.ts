@@ -507,6 +507,10 @@ describe("Program rulings, batch program-1: Baker (CR 6.1.2b, 6.1.2d)", () => {
   /** Pay 1 stealth credit for Baker and attack `server` instead. */
   function redirect(s: GameState, server: "hq" | "rd"): GameState {
     expect(s.pendingChoice?.chooser).toBe("runner");
+    // "You may": the Runner can also go on to Archives.
+    expect(s.pendingChoice?.options.at(-1)?.label).toBe(
+      "Decline — approach Archives",
+    );
     const pool = s.runner.credits;
     const stealth = ghostCredits(s);
     s = pick(s, server === "hq" ? HQ_LABEL : RD_LABEL);

@@ -390,7 +390,7 @@ export function markBeforeFirstTurn(
 export function markCreditSpend(state: GameState, diff: CheckpointDiff): void {
   const match = evaluateTriggerPredicate(state, diff, PREDICATE_CREDIT_SPEND);
   state.turn.creditSpendPending = [];
-  // Stryker disable next-line ConditionalExpression: equivalent: this predicate gives no other kind
+  // Stryker disable next-line ConditionalExpression: equivalent when never true: this predicate gives no other kind (always true fails the Net Mercur tests)
   if (match.kind !== "credit_spend") return;
   for (const m of match.marks) {
     if (abilitiesSuppressed(state, m.cardId)) continue;

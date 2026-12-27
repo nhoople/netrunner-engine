@@ -37,7 +37,6 @@ import {
   spendCredits,
   type PaymentTerms,
 } from "./spendCredits.js";
-import { spendCreditsForInstall } from "./runnerCredits.js";
 import type { CreditUse } from "./creditSources.js";
 
 /** Installed programs eligible for Simulchip-class additional trash cost. */
@@ -590,14 +589,10 @@ export function payCost(
   const p = side === "corp" ? state.corp : state.runner;
   withCostCheckpoint(state, openedBy, () => {
     p.clicks -= cost.clicks ?? 0;
-    if (side === "runner" && (cost.clicks ?? 0) > 0) {
-      noteRunnerClickDuringRun(state);
-    }
     // CR 1.11.3b: a lost click reduces the clicks but is not spent.
     const lost = cost.loseClicks ?? 0;
     if (lost > 0) {
       p.clicks -= lost;
-      if (side === "runner") noteRunnerClickDuringRun(state);
       log(
         state,
         `${side === "corp" ? "Corp" : "Runner"} loses ${lost} [click] as a cost (CR ${CR.spendClicks.number}).`,
@@ -608,6 +603,11 @@ export function payCost(
       ...stealthTerms(cost),
       causedBy: source?.id,
     });
+    // The whole cost is paid at once (CR 1.16.1), so what a spent or lost
+    // click sets off comes after the credits (CR 1.16.3).
+    if (side === "runner" && (cost.clicks ?? 0) + lost > 0) {
+      noteRunnerClickDuringRun(state);
+    }
     if (source && (cost.virusCounters ?? 0) > 0) {
       source.virusCounters =
         (source.virusCounters ?? 0) - (cost.virusCounters ?? 0);
@@ -919,7 +919,10 @@ export function payInstallCost(
   }
   try {
     withCostCheckpoint(state, "install_cost", () => {
-      spendCreditsForInstall(state, side, amount, forCard);
+      const use: CreditUse = forCard
+        ? { for: "install", cardId: forCard.id, serverId: destinationServerId }
+        : ANY_OTHER_USE;
+      spendCredits(state, side, amount, use);
     });
   } finally {
     state.turn.installDestinationServerId = spared;

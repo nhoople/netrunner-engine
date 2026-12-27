@@ -795,7 +795,6 @@ export function stealAccessedAgenda(
   }
   if (stealClicks > 0) {
     next.runner.clicks -= stealClicks;
-    noteRunnerClickDuringRun(next);
     log(
       next,
       `Runner spends ${stealClicks} [click] to steal ${agenda.title} → ${next.runner.clicks} (CR ${CR.spendClicks.number}).`,
@@ -808,6 +807,9 @@ export function stealAccessedAgenda(
       `Runner pays ${stealCredits}¢ additional cost to steal ${agenda.title} → ${next.runner.credits}¢.`,
     );
   }
+  // The click and the credits are paid at once (CR 1.16.10b), so what a spent
+  // click sets off comes after both (CR 1.16.10c).
+  if (stealClicks > 0) noteRunnerClickDuringRun(next);
   next.pendingStealAgendaId = cardId;
   const paid = payStealAdditionalCosts(next, cardId, stealServerId);
   if (!paid.ok || next.pendingChoice) return paid;

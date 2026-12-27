@@ -6,9 +6,9 @@
     "supportedCards": 2016,
     "cardsWithAbilities": 1606,
     "abilities": 2303,
-    "firedInPlayouts": 129,
-    "neverFired": 2174,
-    "neverFiredNoTest": 534,
+    "firedInPlayouts": 130,
+    "neverFired": 2173,
+    "neverFiredNoTest": 533,
     "neverRun": 46,
     "byArea": {
       "area 1": {
@@ -62,7 +62,7 @@
         "neverRun": 6
       },
       "area 12": {
-        "neverFired": 189,
+        "neverFired": 188,
         "noTest": 42,
         "neverRun": 8
       },
@@ -78,7 +78,7 @@
       },
       "area 15": {
         "neverFired": 436,
-        "noTest": 130,
+        "noTest": 129,
         "neverRun": 15
       },
       "fidelity": {
@@ -238,6 +238,7 @@
         "virtual-service-agent#0",
         "virtual-service-agent#1",
         "wake-implant-v2a-jrj#1",
+        "wake-implant-v2a-jrj#2",
         "window-of-opportunity#0"
       ]
     },
@@ -338,7 +339,7 @@
     "tests/playout/timing-walk-standard-eternal.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Standard and Eternal seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 23,
     "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 34,
     "tests/printed/printed-board.test.ts > printed one-instruction subroutines > changes the board by the number printed on the subroutine": 60,
-    "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 15 (keywords and credits): positions whose test failed on the engine (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 64,
+    "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 15 (keywords and credits): positions whose test failed on the engine (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 63,
     "tests/state/visibility/two-worlds.test.ts > (outside a test)": 730,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > follows the last option when a choice has two ways to continue": 320,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > refuses an encounter ability with no encounter, and passes that check once one is open": 28,
@@ -366,7 +367,7 @@
     "accelerated-diagnostics#0": 18,
     "account-siphon#1": 29,
     "active-policing#2": 9,
-    "ad-blitz#2": 10,
+    "ad-blitz#2": 11,
     "adept#2": 3,
     "adjusted-chronotype#1": 1,
     "adjusted-matrix#1": 14,
@@ -382,11 +383,11 @@
     "aggressive-secretary#1": 11,
     "aggressive-trendsetting#0": 3,
     "aghora#2": 13,
-    "aginfusion-new-miracles-for-a-new-world#0": 12,
+    "aginfusion-new-miracles-for-a-new-world#0": 13,
     "aimor#0": 5,
     "airbladex-jsrf-ed#3": 6,
     "airbladex-jsrf-ed#4": 2,
-    "aircheck#1": 5,
+    "aircheck#1": 10,
     "akhet#3": 1,
     "akhet#4": 3,
     "akiko-nisei-head-case#1": 1,
@@ -482,7 +483,7 @@
     "bacterial-programming#0": 5,
     "bacterial-programming#1": 5,
     "bad-times#1": 10,
-    "bahia-bands#1": 8,
+    "bahia-bands#1": 12,
     "baker#0": 19,
     "baklan-bochkin#1": 5,
     "baklan-bochkin#2": 3,
@@ -516,7 +517,7 @@
     "bio-ethics-association#0": 5,
     "bio-modeled-network#0": 4,
     "biometric-spoofing#0": 4,
-    "bioroid-efficiency-research#0": 8,
+    "bioroid-efficiency-research#0": 9,
     "bioroid-efficiency-research#1": 1,
     "bioroid-work-crew#1": 4,
     "biotic-labor#0": 6,
@@ -649,6 +650,7 @@
     "clone-retirement#1": 4,
     "clone-suffrage-movement#0": 8,
     "clones-are-not-people#2": 1,
+    "closed-accounts#1": 1,
     "cloud-eater#1": 3,
     "cloud-eater#2": 2,
     "cloud-eater#3": 3,
@@ -659,8 +661,8 @@
     "code-siphon#1": 15,
     "cohort-guidance-program#0": 3,
     "cold-read#1": 7,
-    "cold-site-server#0": 2,
-    "cold-site-server#2": 1,
+    "cold-site-server#0": 5,
+    "cold-site-server#2": 5,
     "colossus#2": 2,
     "colossus#3": 2,
     "commercial-bankers-group#0": 1,
@@ -690,10 +692,10 @@
     "corporate-town#1": 9,
     "corporate-troubleshooter#0": 2,
     "corporate-war#0": 4,
-    "corroder#1": 98,
+    "corroder#1": 108,
     "corsair#1": 1,
     "cortex-lock#0": 1,
-    "cortez-chip#0": 7,
+    "cortez-chip#0": 9,
     "counter-surveillance#0": 20,
     "creative-commission#0": 5,
     "credit-kiting#1": 1,
@@ -715,7 +717,7 @@
     "curupira#4": 4,
     "customized-secretary#0": 5,
     "customized-secretary#1": 3,
-    "cyber-threat#1": 4,
+    "cyber-threat#1": 5,
     "cyberdex-sandbox#1": 1,
     "cyberdex-sandbox#2": 2,
     "cyberdex-trial#0": 5,
@@ -786,7 +788,7 @@
     "doomscroll#1": 6,
     "doomscroll#2": 6,
     "door-to-door#2": 1,
-    "doppelganger#2": 7,
+    "doppelganger#2": 8,
     "dorm-computer#1": 2,
     "dr-lovegood#1": 7,
     "dr-nuka-vrolyck#3": 1,
@@ -967,7 +969,7 @@
     "game-over#1": 6,
     "gamedragon-pro#1": 15,
     "gamedragon-pro#2": 15,
-    "gamenet-where-dreams-are-real#0": 8,
+    "gamenet-where-dreams-are-real#0": 9,
     "gang-sign#0": 14,
     "ganked#1": 113,
     "gaslight#0": 1,
@@ -1039,7 +1041,7 @@
     "hayley-kaplan-universal-scholar#0": 2,
     "heartbeat#2": 2,
     "hearts-and-minds#0": 6,
-    "hedge-fund#0": 231,
+    "hedge-fund#0": 234,
     "helheim-servers#1": 5,
     "heliamphora#1": 4,
     "helium-3-deposit#0": 3,
@@ -1071,7 +1073,7 @@
     "hoshiko-shiro-untold-protagonist#3": 10,
     "hostage#1": 9,
     "hostile-infrastructure#1": 32,
-    "hostile-takeover#0": 174,
+    "hostile-takeover#0": 178,
     "houdini#2": 6,
     "hourglass#0": 5,
     "hourglass#1": 5,
@@ -1498,7 +1500,7 @@
     "oracle-thinktank#1": 2,
     "orca#1": 1,
     "orca#2": 5,
-    "order-of-sol#1": 6,
+    "order-of-sol#1": 7,
     "otoroshi#0": 19,
     "otto-campaign#0": 1,
     "oversight-ai#0": 12,
@@ -1540,8 +1542,8 @@
     "personal-workshop#2": 10,
     "personal-workshop#3": 10,
     "personalized-portal#0": 1,
-    "petty-cash#1": 21,
-    "petty-cash#2": 12,
+    "petty-cash#1": 22,
+    "petty-cash#2": 13,
     "phat-gioan-baotixita#1": 16,
     "phat-gioan-baotixita#2": 14,
     "pheromones#2": 1,
@@ -1555,11 +1557,11 @@
     "piranhas#0": 6,
     "piranhas#1": 6,
     "piranhas#2": 6,
-    "pivot#1": 14,
+    "pivot#1": 16,
     "plan-b#1": 12,
     "planned-assault#1": 12,
     "plascrete-carapace#2": 9,
-    "plutus#1": 5,
+    "plutus#1": 6,
     "poetri-luxury-brands-all-the-rage#0": 14,
     "poetri-luxury-brands-all-the-rage#1": 96,
     "poison-vial#2": 2,
@@ -1609,7 +1611,7 @@
     "psych-mike#1": 8,
     "psychic-field#0": 6,
     "psychic-field#1": 6,
-    "psychographics#2": 12,
+    "psychographics#2": 13,
     "psychokinesis#1": 12,
     "pt-untaian-lifes-building-blocks#0": 4,
     "public-health-portal#0": 3,
@@ -1626,7 +1628,7 @@
     "qianju-pt#0": 1,
     "quality-time#0": 4,
     "quandary#0": 6,
-    "quarantine-system#0": 2,
+    "quarantine-system#0": 3,
     "queens-gambit#1": 3,
     "quest-completed#1": 17,
     "quetzal-free-spirit#1": 1,
@@ -1719,7 +1721,7 @@
     "saker#1": 3,
     "salems-hospitality#1": 9,
     "salvaged-vanadis-armory#1": 2,
-    "same-old-thing#0": 2,
+    "same-old-thing#0": 4,
     "sand-storm#0": 8,
     "sandstone#0": 3,
     "saraswati-mnemonics-endless-exploration#0": 5,
@@ -1749,12 +1751,12 @@
     "seidr-laboratories-destiny-defined#0": 4,
     "self-destruct#1": 10,
     "self-growth-program#1": 1,
-    "self-modifying-code#0": 33,
+    "self-modifying-code#0": 36,
     "sell-out#1": 3,
     "semak-samun#1": 6,
     "sensei#0": 3,
     "sensie-actors-union#0": 2,
-    "sensor-net-activation#1": 3,
+    "sensor-net-activation#1": 4,
     "sentinel-defense-program#0": 2,
     "sericulture-expansion#0": 12,
     "sericulture-expansion#1": 7,
@@ -1815,8 +1817,8 @@
     "spec-work#1": 2,
     "special-order#0": 12,
     "special-report#0": 2,
-    "spin-doctor#1": 29,
-    "spin-doctor#2": 33,
+    "spin-doctor#1": 30,
+    "spin-doctor#2": 34,
     "spoilers#0": 2,
     "sports-hopper#1": 9,
     "spot-the-prey#0": 4,
@@ -1858,7 +1860,7 @@
     "success#2": 7,
     "successful-demonstration#1": 1,
     "successful-field-test#0": 2,
-    "sudden-commandment#0": 5,
+    "sudden-commandment#0": 6,
     "sunset#0": 5,
     "supercorridor#3": 4,
     "superdeep-borehole#2": 8,
@@ -1962,7 +1964,7 @@
     "tollbooth#1": 12,
     "too-big-to-fail#1": 10,
     "top-down-solutions#0": 10,
-    "topan-ormas-leader#1": 10,
+    "topan-ormas-leader#1": 11,
     "tori-hanzo#1": 7,
     "toshiyuki-sakai#2": 23,
     "touch-ups#1": 6,
@@ -1985,8 +1987,8 @@
     "tributary#2": 9,
     "tributary#3": 9,
     "trick-of-light#0": 15,
-    "trick-shot#1": 5,
-    "trick-shot#2": 6,
+    "trick-shot#1": 6,
+    "trick-shot#2": 7,
     "trickster-taka#1": 7,
     "trickster-taka#2": 7,
     "trickster-taka#4": 5,
@@ -2013,7 +2015,7 @@
     "uninstall#0": 8,
     "unity#1": 7,
     "universal-connectivity-fee#0": 5,
-    "unleash#1": 6,
+    "unleash#1": 7,
     "unorthodox-predictions#0": 1,
     "unregistered-s-w-35#0": 6,
     "unsmiling-tsarevna#0": 1,
@@ -2057,7 +2059,7 @@
     "virtual-service-agent#0": 17,
     "virtual-service-agent#1": 9,
     "virtuoso#2": 37,
-    "virtuoso#3": 38,
+    "virtuoso#3": 39,
     "virus-breeding-ground#1": 1,
     "vladisibirsk-city-grid#1": 5,
     "voting-machine-initiative#1": 1,
@@ -2065,7 +2067,7 @@
     "vulture-fund#0": 1,
     "waiver#0": 2,
     "wake-implant-v2a-jrj#1": 5,
-    "wake-implant-v2a-jrj#2": 5,
+    "wake-implant-v2a-jrj#2": 6,
     "wake-up-call#3": 1,
     "wall-of-static#0": 20,
     "wall-to-wall#1": 2,
@@ -3763,7 +3765,7 @@
     "self-adapting-code-wall#1": 3,
     "self-destruct#1": 6,
     "self-growth-program#1": 3,
-    "self-modifying-code#0": 6,
+    "self-modifying-code#0": 5,
     "sell-out#1": 2,
     "semak-samun#1": 3,
     "sensei#0": 4,
@@ -4141,7 +4143,7 @@
     "vulture-fund#0": 2,
     "waiver#0": 4,
     "wake-implant-v2a-jrj#1": 1,
-    "wake-implant-v2a-jrj#2": 1,
+    "wake-implant-v2a-jrj#2": 2,
     "wake-up-call#3": 3,
     "wall-of-static#0": 3,
     "wall-of-thorns#0": 4,
@@ -4371,7 +4373,7 @@
         "class": "play",
         "name": "Install and rez (paying all costs) X advertisements from Archives and/or HQ, if able.",
         "area": "area 5",
-        "tests": 10,
+        "tests": 11,
         "sweeps": 3
       }
     ],
@@ -4570,7 +4572,7 @@
         "class": "paid",
         "name": "aginfusion-redirect",
         "area": "area 1",
-        "tests": 12,
+        "tests": 13,
         "sweeps": 5
       }
     ],
@@ -4634,7 +4636,7 @@
         "class": "conditional",
         "name": "When that run ends, if it was successful, you may run a remote server.",
         "area": "area 14",
-        "tests": 5,
+        "tests": 10,
         "sweeps": 2
       }
     ],
@@ -5606,7 +5608,7 @@
         "class": "conditional",
         "name": "If successful, resolve 2 of the following in any order: Draw 2 cards. Install 1 card from your grip, paying 1[credit] less. Remove 1 tag. Place 4[credit] on this event. You can spend hosted credits to pay trash costs for the remainder of this run.",
         "area": "area 13",
-        "tests": 8,
+        "tests": 12,
         "sweeps": 1
       }
     ],
@@ -6017,7 +6019,7 @@
         "class": "play",
         "name": "Rez a piece of bioroid ice, ignoring all costs, and install Bioroid Efficiency Research on that ice as a hosted condition counter with the text \"Trash Bioroid Efficiency Research and derez host ice if all of its subroutines are broken during a single encounter.\"",
         "area": "area 7",
-        "tests": 8,
+        "tests": 9,
         "sweeps": 3
       },
       {
@@ -7534,7 +7536,7 @@
         "ability": "closed-accounts#1",
         "class": "play",
         "area": "area 15",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 2
       }
     ],
@@ -7655,14 +7657,14 @@
         "class": "paid",
         "name": "cold-site-power",
         "area": "area 12",
-        "tests": 2,
+        "tests": 5,
         "sweeps": 5
       },
       {
         "ability": "cold-site-server#2",
         "class": "conditional",
         "area": "area 12",
-        "tests": 1,
+        "tests": 5,
         "sweeps": 2
       }
     ],
@@ -7942,7 +7944,7 @@
         "class": "paid",
         "name": "corroder-pump",
         "area": "area 11",
-        "tests": 98,
+        "tests": 108,
         "sweeps": 5
       }
     ],
@@ -7972,7 +7974,7 @@
         "class": "paid",
         "name": "cortez-chip-rez",
         "area": "area 7",
-        "tests": 7,
+        "tests": 9,
         "sweeps": 6
       }
     ],
@@ -8219,7 +8221,7 @@
         "class": "play",
         "name": "Choose a server. The Corp may rez 1 piece of ice protecting that server. If they do not, run that server. The Corp cannot rez ice during that run.",
         "area": "area 11",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 3
       }
     ],
@@ -9061,7 +9063,7 @@
         "class": "conditional",
         "name": "Once per turn → When a successful run ends, you may run any server.",
         "area": "area 14",
-        "tests": 7,
+        "tests": 8,
         "sweeps": 0
       }
     ],
@@ -11139,7 +11141,7 @@
         "ability": "gamenet-where-dreams-are-real#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 8,
+        "tests": 9,
         "sweeps": 0
       }
     ],
@@ -12376,7 +12378,7 @@
         "ability": "hostile-takeover#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 174,
+        "tests": 178,
         "sweeps": 1
       }
     ],
@@ -17029,7 +17031,7 @@
         "ability": "order-of-sol#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 0
       }
     ],
@@ -17515,7 +17517,7 @@
         "ability": "petty-cash#1",
         "class": "play",
         "area": "area 15",
-        "tests": 21,
+        "tests": 22,
         "sweeps": 4
       },
       {
@@ -17523,7 +17525,7 @@
         "class": "paid",
         "name": "petty-cash-archives",
         "area": "area 2",
-        "tests": 12,
+        "tests": 13,
         "sweeps": 5
       }
     ],
@@ -17679,7 +17681,7 @@
         "ability": "pivot#1",
         "class": "play",
         "area": "area 13",
-        "tests": 14,
+        "tests": 16,
         "sweeps": 3
       }
     ],
@@ -17733,7 +17735,7 @@
         "ability": "plutus#1",
         "class": "conditional",
         "area": "area 11",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 2
       }
     ],
@@ -18263,7 +18265,7 @@
         "ability": "psychographics#2",
         "class": "play",
         "area": "area 12",
-        "tests": 12,
+        "tests": 13,
         "sweeps": 2
       }
     ],
@@ -18412,7 +18414,7 @@
         "class": "paid",
         "name": "quarantine-rez",
         "area": "area 7",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 3
       }
     ],
@@ -19473,7 +19475,7 @@
         "class": "paid",
         "name": "sot-play",
         "area": "area 11",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 6
       }
     ],
@@ -19835,8 +19837,8 @@
         "class": "paid",
         "name": "smc-search",
         "area": "area 13",
-        "tests": 33,
-        "sweeps": 6
+        "tests": 36,
+        "sweeps": 5
       }
     ],
     "sell-out": [
@@ -19891,7 +19893,7 @@
         "class": "paid",
         "name": "sensor-net-rez",
         "area": "area 7",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 3
       }
     ],
@@ -21075,7 +21077,7 @@
         "class": "play",
         "name": "Draw 2 cards. You may play 1 non-terminal operation from HQ. Threat 3 → If this operation is the first mandate you played this turn, you may pay 3[credit] to gain [click]. (This ability is active if any player has 3 or more agenda points.)",
         "area": "area 13",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 3
       }
     ],
@@ -22489,7 +22491,7 @@
         "ability": "trick-shot#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 1
       },
       {
@@ -22497,7 +22499,7 @@
         "class": "conditional",
         "name": "When that run ends, you may run a remote server.",
         "area": "area 14",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 0
       }
     ],
@@ -22831,7 +22833,7 @@
         "class": "play",
         "name": "As an additional cost to play this operation, remove 1 tag. Rez 1 installed piece of ice, ignoring all costs. You may resolve 1 subroutine on that ice.",
         "area": "area 7",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 3
       }
     ],
@@ -23392,7 +23394,7 @@
         "class": "conditional",
         "name": "The first time each turn you make a successful run on your mark, if that server is HQ, access 1 additional card when you breach HQ. Otherwise, breach HQ when the run ends.",
         "area": "area 8",
-        "tests": 38,
+        "tests": 39,
         "sweeps": 2
       }
     ],
@@ -23493,15 +23495,6 @@
         "area": "area 11",
         "tests": 2,
         "sweeps": 4
-      }
-    ],
-    "wake-implant-v2a-jrj": [
-      {
-        "ability": "wake-implant-v2a-jrj#2",
-        "class": "conditional",
-        "area": "area 12",
-        "tests": 5,
-        "sweeps": 1
       }
     ],
     "wake-up-call": [

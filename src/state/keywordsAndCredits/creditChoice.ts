@@ -13,8 +13,10 @@ import type { Side } from "../types/shared.js";
 /** How many credits come from one source outside the pool. */
 export interface CreditQuestion {
   payer: Side;
-  /** Credits still to be paid, this source's included. */
+  /** Credits still to be paid or lost, this source's included. */
   amount: number;
+  /** The credits are lost, not paid (CR 1.10.3b). */
+  lose: boolean;
   /** What they are for, as "using Corroder". Only worked out when it is asked. */
   what: () => string;
   /** The source, as "Paricia". */

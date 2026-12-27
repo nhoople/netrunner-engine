@@ -1,5 +1,5 @@
 /**
- * Second reader, area 15: one driver per case for the 24 cases of
+ * Second reader, area 15: one driver per case for the 26 cases of
  * `area-15.json` on which credits pay for a thing and who chooses them
  * (slice 15b). A driver builds the position by legal moves, sets only the
  * credit pools, the Corp's bad publicity, the clicks left, the grip's size and
@@ -25,11 +25,12 @@ import {
   play,
   rez,
   runnerInstall,
+  serverOf,
   startRun,
   toCorpAction,
   toRunnerAction,
 } from "../helpers/game.js";
-import { setZone } from "../helpers/setup.js";
+import { accessFromHq, setZone } from "../helpers/setup.js";
 import { walk } from "../helpers/walk.js";
 import {
   accessInRemote,
@@ -155,6 +156,51 @@ const smokeSmc =
     playStep(r, "smc", s, use(SMC, "smc-search"));
   };
 
+function technicianTeam(r: Report): void {
+  const team = "dedicated-technician-team-1";
+  let s = newGame({
+    hq: [
+      "dedicated-technician-team",
+      "ice-wall",
+      "ice-wall",
+      "ice-wall",
+      "ice-wall",
+    ],
+  });
+  s = rez(corpInstall(s, team, "new"), team);
+  const own = serverOf(s, team);
+  s = corpInstall(s, "ice-wall-1", { ice: own });
+  s = corpInstall(s, "ice-wall-2", { ice: "hq" });
+  // The Corp draws for the turn: HQ is measured from the two Ice Walls.
+  s = withNumbers(toCorpAction(endTurn(s)), { corp: 0 });
+  names(r, s, team);
+  const others = s.corp.hand.length - 2;
+  const install = (serverId: typeof own): Action => ({
+    type: "basic_install",
+    cardId: "ice-wall-3",
+    destination: { kind: "protect", serverId },
+  });
+  const held = (x: GameState): GameState => {
+    const seen = structuredClone(x);
+    setZone(seen, "corp:hq", seen.corp.hand.slice(others));
+    return seen;
+  };
+  playStep(r, "install-b", s, install("hq"));
+  r.snap("install-b", held(attempt(s, install("hq"))));
+  playStep(r, "install-a", s, install(own));
+  r.snap("install-a", held(attempt(s, install(own))));
+}
+
+function theRootAdvance(r: Report): void {
+  let s = newGame({ hq: ["the-root", "hostile-takeover"] });
+  s = withNumbers(s, { corp: 10 });
+  s = rez(corpInstall(s, "the-root-1", "new"), "the-root-1");
+  s = corpInstall(s, "hostile-takeover-1", "new");
+  s = withNumbers(toCorpAction(endTurn(s)), { corp: 0 });
+  names(r, s, "the-root-1", "hostile-takeover-1");
+  playStep(r, "advance", s, { type: "advance", cardId: "hostile-takeover-1" });
+}
+
 function codeSiphon(r: Report): void {
   let s = newGame({
     hq: ["ice-wall"],
@@ -244,7 +290,31 @@ const payToRunHq =
     if (toTheEnd) r.snap("run-ends", go(run, idle));
   };
 
+/** The Runner steals Ikawah Project from HQ, with Heinlein Grid rezzed there. */
+const ikawahHeinlein =
+  (credits: number): Driver =>
+  (r) => {
+    const agenda = "ikawah-project-1";
+    const grid = "heinlein-grid-1";
+    let s = runnerAction(
+      { hq: ["ikawah-project", "heinlein-grid"] },
+      { clicks: 4 },
+      (x) => corpInstall(x, grid, { root: "hq" }),
+    );
+    setZone(s, "corp:hq", [agenda]);
+    names(r, s, agenda);
+    s = act(s, { type: "basic_run", serverId: "hq" });
+    s = walk(s, (x) => legalActions(x).some((a) => a.type === "access_card"), {
+      rez: [grid],
+    });
+    s = withNumbers(s, { runner: credits });
+    if (!s.cards[grid]!.rezzed) throw new Error("Heinlein Grid is not rezzed");
+    s = r.snap("run", accessFromHq(s, agenda));
+    r.snap("steal", attempt(s, { type: "steal_agenda", cardId: agenda }));
+  };
+
 export const drivers: Record<string, Driver> = {
+  "1.10.3c-aircheck-earth-station": payToRunHq("aircheck", true),
   "1.10.4c-overclock-earth-station": payToRunHq("overclock", false),
   "1.10.3c-corroder-pool-over-fund": breakPaying([], 1, 0),
   "10.6.2-corroder-fund-over-pool": breakPaying([], 1, 1),
@@ -255,6 +325,10 @@ export const drivers: Record<string, Driver> = {
   "1.10.5a-smoke-corroder": smokeCorroder,
   "1.10.4b-smoke-smc#a": smokeSmc(0),
   "1.10.4b-smoke-smc#b": smokeSmc(1),
+  "1.10.4b-technician-team-other-server": technicianTeam,
+  "1.10.4b-the-root-advance": theRootAdvance,
   "1.10.4b-code-siphon-sahasrara": codeSiphon,
   "1.16.3-miss-bones-fall-guy#b": missBonesFallGuy,
+  "1.16.10b-ikawah-heinlein": ikawahHeinlein(7),
+  "1.16.10b-ikawah-heinlein-exact": ikawahHeinlein(2),
 };

@@ -19,6 +19,7 @@ import { describe, expect, it } from "vitest";
 import { applyAction, legalActions } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import {
+  actWithEvents,
   corpInstall,
   endTurn,
   installAndScore,
@@ -127,5 +128,55 @@ describe("Cortez Chip's 2 credits are an additional cost, paid when Tithonium is
     const after = pick(s, "rez-pay-credits");
     expect(after.cards[TITHONIUM]?.rezzed).toBe(true);
     expectStateDelta(before, after, { "corp.credits": -11 });
+  });
+
+  it.each([
+    [`rez-forfeit:${AGENDA}`, 2],
+    ["rez-pay-credits", 11],
+  ])(
+    "the rez is recorded with what the Corp paid: %s, %i credits",
+    (way, paid) => {
+      const s = rezTithoniumOnApproach(12, true);
+      const { events } = actWithEvents(s, {
+        type: "choose_option",
+        optionId: way,
+      });
+      expect(events.filter((e) => e.kind === "rez_card")).toEqual([
+        expect.objectContaining({ by: "action", paid }),
+      ]);
+    },
+  );
+});
+
+describe("The Corp is told what each way of paying a rez cost costs (CR 1.16.2e)", () => {
+  /** The labels of the choice when the Corp rezzes `ice` as the Runner approaches it, with Hostile Takeover scored. */
+  function ways(ice: string): Record<string, string> {
+    let s = newGame({
+      hq: ["hostile-takeover", ice],
+      corpIdentity: "weyland-consortium-building-a-better-world",
+    });
+    s = toCorpAction(endTurn(installAndScore(s, AGENDA)));
+    s = corpInstall(s, `${ice}-1`, { ice: "hq" });
+    s = startRun(s, "hq", "approach_ice", 0);
+    s = must(s, { type: "pass_window" });
+    s.corp.credits = 20;
+    s = must(s, { type: "rez_ice", cardId: `${ice}-1` });
+    return Object.fromEntries(
+      s.pendingChoice!.options.map((o) => [o.id, o.label]),
+    );
+  }
+
+  it("Tithonium: forfeiting an agenda pays all of its 9", () => {
+    expect(ways("tithonium")).toEqual({
+      "rez-pay-credits": "Pay 9¢",
+      [`rez-forfeit:${AGENDA}`]: "Forfeit Hostile Takeover",
+    });
+  });
+
+  it("Biawak: forfeiting an agenda pays 10 of its 14", () => {
+    expect(ways("biawak")).toEqual({
+      "rez-pay-credits": "Pay 14¢",
+      [`rez-forfeit:${AGENDA}`]: "Forfeit Hostile Takeover and pay 4¢",
+    });
   });
 });

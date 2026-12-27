@@ -23,6 +23,7 @@ import { instantiateCard } from "../../../src/cards/instantiateCard.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
 import { rezCard } from "../../../src/state/rez/rez.js";
+import { newGame, toCorpAction } from "../../helpers/game.js";
 import { newRemote, putCard } from "../../helpers/setup.js";
 import {
   coversKind,
@@ -377,5 +378,68 @@ describe("The rez procedure's follow-up kinds", () => {
     expectStateDelta(before, s, {
       "pendingChoice.sourceId": { to: "cm-1" },
     });
+  });
+});
+
+describe("An additional cost to rez while another choice is open (CR 1.16.4c, 8.5.13d)", () => {
+  /** Archer unrezzed at HQ, two agendas to forfeit and 10 credits. */
+  function twoAgendas(): GameState {
+    const s = toCorpAction(newGame({}));
+    putCard(s, "archer", "server:hq:ice", { id: "ar-1" });
+    putCard(s, "hostile-takeover", "corp:score", { id: "ag-1" });
+    putCard(s, "hostile-takeover", "corp:score", { id: "ag-2" });
+    s.corp.credits = 10;
+    return s;
+  }
+  /** The same, with an unrelated Corp choice already on the table. */
+  function busy(): GameState {
+    const s = twoAgendas();
+    s.pendingChoice = {
+      sourceId: "ag-1",
+      chooser: "corp",
+      options: [
+        {
+          id: "other",
+          label: "Another choice",
+          effect: {
+            op: "do",
+            action: { kind: "draw", side: "corp", amount: 1 },
+          },
+        },
+      ],
+    };
+    return s;
+  }
+
+  it("with no other choice open, the Corp is asked which agenda to forfeit and nothing is paid yet", () => {
+    const s = twoAgendas();
+    expect(rezCard(s, "ar-1", {})).toEqual({ ok: true, state: s });
+    expect(s.pendingChoice!.options.map((o) => o.id)).toEqual([
+      "rez-additional:ag-1",
+      "rez-additional:ag-2",
+    ]);
+    expect(s.cards["ar-1"]!.rezzed).toBe(false);
+    expect(s.corp.credits).toBe(10);
+  });
+
+  it("an 'if able' rez pays the first way the Corp can", () => {
+    const s = busy();
+    expect(rezCard(s, "ar-1", { ifAble: true }).ok).toBe(true);
+    expect(s.cards["ar-1"]!.rezzed).toBe(true);
+    expect(s.corp.scoreArea).toEqual(["ag-2"]);
+    expect(s.corp.credits).toBe(6);
+    expect(s.pendingChoice!.options.map((o) => o.id)).toEqual(["other"]);
+  });
+
+  it("any other rez is refused, and nothing is paid", () => {
+    const s = busy();
+    expect(rezCard(s, "ar-1", {})).toMatchObject({
+      ok: false,
+      error: "The Corp does not pay the additional cost to rez Archer.",
+      cites: [{ number: "1.16.4c" }],
+    });
+    expect(s.cards["ar-1"]!.rezzed).toBe(false);
+    expect(s.corp.scoreArea).toEqual(["ag-1", "ag-2"]);
+    expect(s.corp.credits).toBe(10);
   });
 });
