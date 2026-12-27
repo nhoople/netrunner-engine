@@ -445,8 +445,8 @@ export function stealAtMidAccess(
     state.cards[id]!.type === "agenda" &&
     accessHiddenFromASeat(state, id);
   if (!hiddenAgenda) return false;
-  // Stryker disable next-line ConditionalExpression: equivalent: no agenda has a trash cost or says it must be trashed, so passing is always one of the actions
   return (mid ?? midAccessActions(state)).some(
+    // Stryker disable next-line ConditionalExpression: equivalent: no agenda has a trash cost or says it must be trashed, so passing is always one of the actions
     (a) => a.type === "finish_access",
   );
 }
