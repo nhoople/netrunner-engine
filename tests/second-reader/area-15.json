@@ -154,7 +154,15 @@
     "1.2.4-sundew-pay",
     "1.16.1b-broadcast-square-valentao",
     "1.16.11a-focus-group-no-target",
-    "1.16.10b-daniela-basic-trash"
+    "1.16.10b-daniela-basic-trash",
+    "1.16.10c-daniela-imp",
+    "1.16.10b-daniela-imp-one-card",
+    "1.16.10a-daniela-gourmand",
+    "1.16.10b-daniela-carnivore",
+    "1.16.10a-daniela-by-any-means",
+    "1.16.10a-daniela-political-operative",
+    "1.16.10a-daniela-apocalypse",
+    "1.8.6-daniela-unrezzed-imp"
   ],
   "cases": [
     {
@@ -13120,6 +13128,803 @@
           "observe": "zone(Daniela Jorge Inácio)",
           "equals": "archives",
           "why": "CR 7.1.5: the basic trash ability trashes the accessed card once its cost is paid."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10c-daniela-imp#a",
+      "example": "1.16.10c-daniela-imp",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.3",
+        "1.16.10",
+        "1.16.10a",
+        "1.16.10c",
+        "7.1.5",
+        "7.1.7",
+        "7.2.2",
+        "9.2.10b",
+        "9.5.2c",
+        "9.5.7"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio",
+        "Imp"
+      ],
+      "position": "Runner's turn. Daniela Jorge Inácio (upgrade, rez 2, trash 2) is rezzed in the root of a remote server. The Runner has Imp installed with 2 virus counters and 5 cards in the grip. The Runner has 10 credits, 10 cards in the stack, an empty heap and no tags. The Runner runs the remote, breaches it and accesses Daniela.",
+      "steps": [
+        {
+          "label": "imp",
+          "do": "In the mid-access ability window the Runner uses Imp's ability on Daniela and pays its cost, 1 hosted virus counter."
+        },
+        {
+          "label": "pay-additional",
+          "do": "When the ability's trash instruction resolves, the Runner pays Daniela's additional cost to trash: 2 cards from the grip at random to the bottom of the stack."
+        }
+      ],
+      "expect": [
+        {
+          "at": "imp",
+          "observe": "legal(imp)",
+          "equals": true,
+          "why": "CR 9.2.10b: in the mid-access ability window \"the Runner may use a mid-access ability\". Imp's ability carries the access flag (CR 9.5.2c) and its trigger cost, 1 hosted virus counter, can be paid with the 2 on Imp."
+        },
+        {
+          "at": "pay-additional",
+          "observe": "chooser(pay-additional)",
+          "equals": "runner",
+          "why": "Daniela: \"As an additional cost to trash this upgrade, the Runner must add 2 cards from the grip at random to the bottom of the stack.\" CR 1.16.10a leaves paying or declining to the player who would pay. The Runner decides only whether to pay: the ruling of 2023-10-04 says \"at random\" covers both which cards are taken and their order."
+        },
+        {
+          "at": "pay-additional",
+          "observe": "counters(Imp,virus)",
+          "equals": 1,
+          "why": "Imp: \"Hosted virus counter: Trash the card you are accessing.\" One of the 2 counters is the trigger cost (CR 9.5.7b)."
+        },
+        {
+          "at": "pay-additional",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "Daniela: \"As an additional cost to trash this upgrade, the Runner must add 2 cards from the grip at random to the bottom of the stack.\" Ruling of 2025-07-02 on Daniela: her additional cost \"applies to any instruction that tells the Runner to trash the card, not just the basic trash ability.\" 5 - 2 = 3."
+        },
+        {
+          "at": "pay-additional",
+          "observe": "runner.stack",
+          "equals": 12,
+          "why": "The 2 cards go \"to the bottom of the stack\": 10 + 2 = 12. (runner.stack is not in the README table: it is the number of cards in the stack.)"
+        },
+        {
+          "at": "pay-additional",
+          "observe": "runner.heap",
+          "equals": 0,
+          "why": "The cost moves cards to the stack, not the heap, and Imp's cost is a counter, not Imp itself."
+        },
+        {
+          "at": "pay-additional",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "Paying the trash cost is the cost of the basic trash ability only (CR 7.1.5). Imp's ability and Daniela's additional cost take no credits."
+        },
+        {
+          "at": "pay-additional",
+          "observe": "zone(Daniela Jorge Inácio)",
+          "equals": "archives",
+          "why": "Every cost is paid, so Imp's instruction \"Trash the card you are accessing\" is carried out (CR 9.5.7e). The end state is the same whether her cost is paid as the instruction resolves (CR 1.16.10c, the reading explained in case #b) or together with Imp's cost."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10c-daniela-imp#b",
+      "example": "1.16.10c-daniela-imp",
+      "confidence": "inferred",
+      "rules": [
+        "1.16.1",
+        "1.16.9",
+        "1.16.10",
+        "1.16.10a",
+        "1.16.10b",
+        "1.16.10c",
+        "7.1.4",
+        "7.2.2",
+        "9.2.10b",
+        "9.2.10c",
+        "9.5.3",
+        "9.5.7"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio",
+        "Imp",
+        "Carnivore"
+      ],
+      "position": "Runner's turn. Daniela Jorge Inácio (upgrade, rez 2, trash 2) is rezzed in the root of a remote server. The Runner has Imp installed with 2 virus counters and 5 cards in the grip. The Runner has 10 credits, 10 cards in the stack, an empty heap and no tags. The Runner runs the remote, breaches it and accesses Daniela.",
+      "steps": [
+        {
+          "label": "imp",
+          "do": "In the mid-access ability window the Runner uses Imp's ability on Daniela and pays its cost, 1 hosted virus counter."
+        },
+        {
+          "label": "decline",
+          "do": "Asked for Daniela's additional cost to trash as the ability's trash instruction resolves, the Runner declines to pay it."
+        },
+        {
+          "label": "basic-trash-after",
+          "do": "Still in the same access, the Runner tries to use the basic trash ability on Daniela."
+        }
+      ],
+      "expect": [
+        {
+          "at": "imp",
+          "observe": "legal(imp)",
+          "equals": true,
+          "why": "CR 9.2.10b: \"the Runner may use a mid-access ability\". Imp's trigger cost, 1 hosted virus counter, can be paid."
+        },
+        {
+          "at": "decline",
+          "observe": "chooser(decline)",
+          "equals": "runner",
+          "why": "Daniela: \"As an additional cost to trash this upgrade, the Runner must add 2 cards from the grip at random to the bottom of the stack.\" CR 1.16.10a: \"If a player would be forced to carry out a game effect, but doing so has an additional cost, that player may decline to pay the additional cost, even if they are able to pay it, thus preventing that effect from occurring.\" The player who would pay is the Runner."
+        },
+        {
+          "at": "decline",
+          "observe": "legal(decline)",
+          "equals": true,
+          "why": "CR 1.16.10a: \"If a player would be forced to carry out a game effect, but doing so has an additional cost, that player may decline to pay the additional cost, even if they are able to pay it, thus preventing that effect from occurring.\" Once Imp's ability is used its instruction \"Trash the card you are accessing\" is not optional, so the Runner \"would be forced\" to trash her. Reading chosen: The virus counter is the trigger cost of Imp's ability (CR 1.16.9), paid at CR 9.5.7b, and the trash is that ability's instruction, resolved later at CR 9.5.7e. Daniela's cost is a cost \"to trash this upgrade\", and the ruling of 2025-07-02 ties it to the \"instruction that tells the Runner to trash the card\". So it is asked for when the instruction resolves (CR 1.16.10c), after the trigger cost is spent. Reading rejected: Daniela's cost is added to Imp's trigger cost, and CR 1.16.10b and 1.16.1 make the two payable only together at CR 9.5.7b; then there is no separate question, and a Runner unwilling to give up the 2 cards does not use Imp at all (2 virus counters stay)."
+        },
+        {
+          "at": "decline",
+          "observe": "counters(Imp,virus)",
+          "equals": 1,
+          "why": "CR 9.5.7b: the trigger cost is paid before the instruction resolves, and CR 9.5.3: \"A paid ability and its source are considered used when the ability's trigger cost is paid.\" Declining the later cost does not give the counter back. The Carnivore ruling of 2026-11-25 shows the same shape: the cost of a mid-access ability is paid and the accessed card is not trashed."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.grip",
+          "equals": 5,
+          "why": "The additional cost was declined, so no card leaves the grip (CR 1.16.10a)."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.stack",
+          "equals": 10,
+          "why": "No card was added to the stack. (runner.stack is not in the README table: it is the number of cards in the stack.)"
+        },
+        {
+          "at": "decline",
+          "observe": "runner.heap",
+          "equals": 0,
+          "why": "Nothing of the Runner's was trashed."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "Imp's ability takes no credits."
+        },
+        {
+          "at": "decline",
+          "observe": "zone(Daniela Jorge Inácio)",
+          "equals": "root:remote",
+          "why": "CR 1.16.10a: declining the additional cost prevents \"that effect from occurring\", here the trash."
+        },
+        {
+          "at": "decline",
+          "observe": "rezzed(Daniela Jorge Inácio)",
+          "equals": true,
+          "why": "She was not trashed and nothing derezzed her."
+        },
+        {
+          "at": "basic-trash-after",
+          "observe": "legal(basic-trash-after)",
+          "equals": false,
+          "why": "CR 7.2.2: \"The Runner may use a single mid-access ability, such as the basic trash ability.\" CR 9.2.10c: \"After the Runner uses a mid-access ability or passes, the mid-access ability window closes ... The Runner does not receive priority again.\" Imp's ability was the one use (CR 7.1.4), even though it trashed nothing."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-daniela-imp-one-card",
+      "example": "1.16.10b-daniela-imp-one-card",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.4",
+        "1.16.1",
+        "1.16.9",
+        "1.16.10",
+        "1.16.10b",
+        "1.16.10c",
+        "9.2.10b",
+        "9.5.3",
+        "9.5.7"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio",
+        "Imp",
+        "Carnivore"
+      ],
+      "position": "Runner's turn. Daniela Jorge Inácio (upgrade, rez 2, trash 2) is rezzed in the root of a remote server. The Runner has Imp installed with 2 virus counters and 1 card in the grip. The Runner has 10 credits, 10 cards in the stack, an empty heap and no tags. The Runner runs the remote, breaches it and accesses Daniela.",
+      "steps": [
+        {
+          "label": "imp",
+          "do": "In the mid-access ability window the Runner uses Imp's ability on Daniela and pays its cost, 1 hosted virus counter. The ability resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "imp",
+          "observe": "legal(imp)",
+          "equals": true,
+          "why": "CR 9.2.10b lets the Runner use a mid-access ability, and CR 1.16.1 asks only that \"the full cost of an action or ability\" be payable: Imp's is 1 hosted virus counter. No rule forbids using a paid ability whose instruction will not be carried out. Carnivore ruling of 2026-11-25 (which replaced an earlier \"No\"): \"The Runner may pay the cost of trashing 2 cards from their grip, but cannot trash the accessed card.\" Reading chosen: The virus counter is the trigger cost of Imp's ability (CR 1.16.9), paid at CR 9.5.7b, and the trash is that ability's instruction, resolved later at CR 9.5.7e. Daniela's cost is a cost \"to trash this upgrade\", and the ruling of 2025-07-02 ties it to the \"instruction that tells the Runner to trash the card\". So it is asked for when the instruction resolves (CR 1.16.10c), after the trigger cost is spent. Reading rejected: Daniela's cost is added to Imp's trigger cost, and CR 1.16.10b and 1.16.1 make the two payable only together at CR 9.5.7b; with 1 card in the grip the whole cannot be paid, so Imp cannot be used on her (not legal, 2 virus counters stay)."
+        },
+        {
+          "at": "imp",
+          "observe": "counters(Imp,virus)",
+          "equals": 1,
+          "why": "The trigger cost is paid at CR 9.5.7b, before the trash instruction is reached, and is not returned."
+        },
+        {
+          "at": "imp",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "Daniela: \"As an additional cost to trash this upgrade, the Runner must add 2 cards from the grip at random to the bottom of the stack.\" The grip holds 1 card, so the cost cannot be paid. CR 1.16.10b: \"If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur.\" CR 1.2.4 (\"as much of that instruction as possible is carried out\") is about instructions, not costs, so the Runner does not add the 1 card they have. No one is asked anything, since there is nothing the Runner could pay."
+        },
+        {
+          "at": "imp",
+          "observe": "runner.stack",
+          "equals": 10,
+          "why": "No part of the cost is paid (CR 1.16.10b). (runner.stack is not in the README table: it is the number of cards in the stack.)"
+        },
+        {
+          "at": "imp",
+          "observe": "runner.heap",
+          "equals": 0,
+          "why": "Nothing of the Runner's was trashed."
+        },
+        {
+          "at": "imp",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "Imp's ability takes no credits."
+        },
+        {
+          "at": "imp",
+          "observe": "zone(Daniela Jorge Inácio)",
+          "equals": "root:remote",
+          "why": "CR 1.16.10b: with the cost unpaid \"the corresponding effects cannot occur\". The trash instruction is then the part that is \"not possible to carry out\" and is ignored (CR 1.2.4)."
+        },
+        {
+          "at": "imp",
+          "observe": "rezzed(Daniela Jorge Inácio)",
+          "equals": true,
+          "why": "She was not trashed and nothing derezzed her."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10a-daniela-gourmand",
+      "example": "1.16.10a-daniela-gourmand",
+      "confidence": "inferred",
+      "rules": [
+        "1.16.1",
+        "1.16.9",
+        "1.16.10",
+        "1.16.10a",
+        "1.16.10b",
+        "1.16.10c",
+        "1.16.11c",
+        "1.19.4",
+        "9.2.10b",
+        "9.5.7"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio",
+        "Gourmand"
+      ],
+      "position": "Runner's turn. Daniela Jorge Inácio (upgrade, rez 2, trash 2) is rezzed in the root of a remote server. The Runner has Gourmand installed and 5 cards in the grip. The Runner has 10 credits, 10 cards in the stack, an empty heap and no tags. The Runner runs the remote, breaches it and accesses Daniela.",
+      "steps": [
+        {
+          "label": "gourmand",
+          "do": "In the mid-access ability window the Runner uses Gourmand's ability on Daniela and pays its cost by trashing Gourmand."
+        },
+        {
+          "label": "decline",
+          "do": "Asked for Daniela's additional cost to trash as the ability's trash instruction resolves, the Runner declines to pay it."
+        }
+      ],
+      "expect": [
+        {
+          "at": "gourmand",
+          "observe": "legal(gourmand)",
+          "equals": true,
+          "why": "Gourmand: \"Access → [trash]: Trash the non-agenda card you are accessing. If you do, draw 1 card.\" Daniela is an upgrade, and the trigger cost, trashing Gourmand (CR 1.19.4), can be paid (CR 9.2.10b)."
+        },
+        {
+          "at": "decline",
+          "observe": "chooser(decline)",
+          "equals": "runner",
+          "why": "Daniela: \"As an additional cost to trash this upgrade, the Runner must add 2 cards from the grip at random to the bottom of the stack.\" CR 1.16.10a: \"If a player would be forced to carry out a game effect, but doing so has an additional cost, that player may decline to pay the additional cost, even if they are able to pay it, thus preventing that effect from occurring.\""
+        },
+        {
+          "at": "decline",
+          "observe": "legal(decline)",
+          "equals": true,
+          "why": "Ruling of 2025-07-02 on Daniela: her additional cost \"applies to any instruction that tells the Runner to trash the card, not just the basic trash ability.\" CR 1.16.10a: \"If a player would be forced to carry out a game effect, but doing so has an additional cost, that player may decline to pay the additional cost, even if they are able to pay it, thus preventing that effect from occurring.\" Reading chosen: Trashing Gourmand is the trigger cost of Gourmand's ability (CR 1.16.9), paid at CR 9.5.7b, and the trash is that ability's instruction, resolved later at CR 9.5.7e. Daniela's cost is a cost \"to trash this upgrade\", and the ruling of 2025-07-02 ties it to the \"instruction that tells the Runner to trash the card\". So it is asked for when the instruction resolves (CR 1.16.10c), after the trigger cost is spent. Reading rejected: Daniela's cost is added to Gourmand's trigger cost, and CR 1.16.10b and 1.16.1 make the two payable only together at CR 9.5.7b; then there is no separate question, and a Runner unwilling to give up the 2 cards does not use Gourmand at all (it stays installed)."
+        },
+        {
+          "at": "decline",
+          "observe": "zone(Gourmand)",
+          "equals": "heap",
+          "why": "CR 1.19.4: the [trash] symbol is the cost of trashing the card it appears on, paid at CR 9.5.7b before the instruction resolves. It is not undone by declining the later cost."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Gourmand is the only card in the heap: the heap began empty and no grip card was trashed."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.grip",
+          "equals": 5,
+          "why": "No card leaves the grip, because the additional cost was declined. No card is drawn either: \"If you do, draw 1 card\" depends on the trash having happened (CR 1.16.11c: without \"may\" this is a condition, not a nested cost), and Daniela was not trashed."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.stack",
+          "equals": 10,
+          "why": "Nothing was added to the stack and nothing was drawn from it. (runner.stack is not in the README table: it is the number of cards in the stack.)"
+        },
+        {
+          "at": "decline",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "Gourmand's ability takes no credits."
+        },
+        {
+          "at": "decline",
+          "observe": "zone(Daniela Jorge Inácio)",
+          "equals": "root:remote",
+          "why": "CR 1.16.10a: declining the additional cost prevents \"that effect from occurring\", here the trash."
+        },
+        {
+          "at": "decline",
+          "observe": "rezzed(Daniela Jorge Inácio)",
+          "equals": true,
+          "why": "She was not trashed and nothing derezzed her."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-daniela-carnivore",
+      "example": "1.16.10b-daniela-carnivore",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.4",
+        "1.16.1",
+        "1.16.9",
+        "1.16.10",
+        "1.16.10b",
+        "1.16.10c",
+        "9.2.10b",
+        "9.5.3",
+        "9.5.7"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio",
+        "Carnivore"
+      ],
+      "position": "Runner's turn. Daniela Jorge Inácio (upgrade, rez 2, trash 2) is rezzed in the root of a remote server. The Runner has Carnivore installed and 3 cards in the grip. The Runner has 10 credits, 10 cards in the stack, an empty heap and no tags. The Runner runs the remote, breaches it and accesses Daniela.",
+      "steps": [
+        {
+          "label": "carnivore",
+          "do": "In the mid-access ability window the Runner uses Carnivore's ability on Daniela and pays its cost by trashing 2 cards of their choice from the grip. The ability resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "carnivore",
+          "observe": "legal(carnivore)",
+          "equals": true,
+          "why": "Carnivore: \"Access, once per turn → Trash 2 cards from your grip: Trash the card you are accessing.\" CR 1.16.1 asks that the full cost of the ability be payable: it is 2 grip cards and the Runner has 3. Carnivore ruling of 2026-11-25 (which replaced an earlier \"No\"): \"The Runner may pay the cost of trashing 2 cards from their grip, but cannot trash the accessed card.\" So Carnivore may be used even when its trash will not happen. Reading chosen: Trashing 2 grip cards is the trigger cost of Carnivore's ability (CR 1.16.9), paid at CR 9.5.7b, and the trash is that ability's instruction, resolved later at CR 9.5.7e. Daniela's cost is a cost \"to trash this upgrade\", and the ruling of 2025-07-02 ties it to the \"instruction that tells the Runner to trash the card\". So it is asked for when the instruction resolves (CR 1.16.10c), after the trigger cost is spent. Reading rejected: Daniela's cost is added to Carnivore's trigger cost, and CR 1.16.10b and 1.16.1 make the two payable only together at CR 9.5.7b; then 4 grip cards are needed at once (2 to the heap, 2 to the stack), and with 3 Carnivore cannot be used on her (not legal, grip stays 3, heap stays empty)."
+        },
+        {
+          "at": "carnivore",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "The trigger cost \"Trash 2 cards from your grip\" is paid at CR 9.5.7b: 2 grip cards go to the heap."
+        },
+        {
+          "at": "carnivore",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "3 - 2 = 1 after Carnivore's cost. Daniela: \"As an additional cost to trash this upgrade, the Runner must add 2 cards from the grip at random to the bottom of the stack.\" With 1 card left it cannot be paid. CR 1.16.10b: \"If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur.\" CR 1.2.4 does not make the Runner add the 1 card they have: a cost is paid in full or not at all (CR 1.16.1)."
+        },
+        {
+          "at": "carnivore",
+          "observe": "runner.stack",
+          "equals": 10,
+          "why": "No part of Daniela's cost is paid (CR 1.16.10b). (runner.stack is not in the README table: it is the number of cards in the stack.)"
+        },
+        {
+          "at": "carnivore",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "Carnivore's ability takes no credits."
+        },
+        {
+          "at": "carnivore",
+          "observe": "zone(Daniela Jorge Inácio)",
+          "equals": "root:remote",
+          "why": "CR 1.16.10b: with her cost unpaid \"the corresponding effects cannot occur\". The cards trashed for Carnivore's own cost are not returned (CR 9.5.3: the ability is used once its trigger cost is paid)."
+        },
+        {
+          "at": "carnivore",
+          "observe": "rezzed(Daniela Jorge Inácio)",
+          "equals": true,
+          "why": "She was not trashed and nothing derezzed her."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10a-daniela-by-any-means",
+      "example": "1.16.10a-daniela-by-any-means",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.4",
+        "1.16.10",
+        "1.16.10a",
+        "1.16.10b",
+        "1.16.10c",
+        "7.1.4",
+        "7.1.5",
+        "7.2.1",
+        "7.2.2",
+        "9.2.10b",
+        "10.4.2a"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio",
+        "By Any Means"
+      ],
+      "position": "Runner's turn. The Runner played By Any Means earlier this turn, so its effect lasts for the rest of the turn. Daniela Jorge Inácio (upgrade, rez 2, trash 2) is rezzed in the root of a remote server. At the access the Runner has 5 cards in the grip, 10 credits, 10 cards in the stack and no tags. The heap holds no card other than By Any Means itself, if the position is built by playing it. The Runner runs the remote and breaches it.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner accesses Daniela. By Any Means's ability triggers and starts to resolve."
+        },
+        {
+          "label": "decline",
+          "do": "Asked for Daniela's additional cost to trash, the Runner declines to pay it. The rest of By Any Means's ability resolves."
+        },
+        {
+          "label": "basic-trash",
+          "do": "In the mid-access ability window of the same access, the Runner uses the basic trash ability on Daniela, paying her trash cost of 2 credits and her additional cost."
+        }
+      ],
+      "expect": [
+        {
+          "at": "decline",
+          "observe": "chooser(decline)",
+          "equals": "runner",
+          "why": "Daniela: \"As an additional cost to trash this upgrade, the Runner must add 2 cards from the grip at random to the bottom of the stack.\" CR 1.16.10a: \"If a player would be forced to carry out a game effect, but doing so has an additional cost, that player may decline to pay the additional cost, even if they are able to pay it, thus preventing that effect from occurring.\""
+        },
+        {
+          "at": "decline",
+          "observe": "legal(decline)",
+          "equals": true,
+          "why": "By Any Means: \"whenever you access a card not in Archives, trash it and suffer 1 meat damage.\" That forces the trash, and Ruling of 2025-07-02 on Daniela: her additional cost \"applies to any instruction that tells the Runner to trash the card, not just the basic trash ability.\" CR 1.16.10a: \"If a player would be forced to carry out a game effect, but doing so has an additional cost, that player may decline to pay the additional cost, even if they are able to pay it, thus preventing that effect from occurring.\""
+        },
+        {
+          "at": "decline",
+          "observe": "zone(Daniela Jorge Inácio)",
+          "equals": "root:remote",
+          "why": "CR 1.16.10a: declining the additional cost prevents \"that effect from occurring\", here the trash."
+        },
+        {
+          "at": "decline",
+          "observe": "rezzed(Daniela Jorge Inácio)",
+          "equals": true,
+          "why": "She was not trashed and nothing derezzed her."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.grip",
+          "equals": 4,
+          "why": "Reading chosen: the effect CR 1.16.10a prevents is the one that has the additional cost, the trash. \"and suffer 1 meat damage\" has no \"if you do\", so by CR 1.2.4 (\"as much of that instruction as possible is carried out\") the Runner still suffers 1 meat damage: 1 random grip card is trashed (CR 10.4.2a), 5 - 1 = 4. No grip card goes to the stack. Reading rejected: declining the cost stops the whole instruction \"trash it and suffer 1 meat damage\", leaving 5 cards in the grip."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.stack",
+          "equals": 10,
+          "why": "The additional cost was declined, so nothing is added to the stack. (runner.stack is not in the README table: it is the number of cards in the stack.)"
+        },
+        {
+          "at": "decline",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "By Any Means's trash pays no trash cost, and none was paid."
+        },
+        {
+          "at": "decline",
+          "observe": "legal(basic-trash)",
+          "equals": true,
+          "why": "By Any Means resolves in the reaction window that follows CR 7.2.1 (\"Conditions related to accessing this card are met.\"), before the mid-access opportunity (CR 7.1.4). Daniela did not move, so the access goes on to CR 7.2.2: \"The Runner may use a single mid-access ability, such as the basic trash ability.\" No mid-access ability has been used yet (By Any Means's is a conditional ability, not a mid-access one), and the Runner can pay 2 credits and 2 of the 4 grip cards. The Runner may also pass (CR 9.2.10b)."
+        },
+        {
+          "at": "basic-trash",
+          "observe": "runner.credits",
+          "equals": 8,
+          "why": "CR 7.1.5: \"Pay the trash cost of the accessed card: Trash it.\" Her trash cost is 2: 10 - 2 = 8."
+        },
+        {
+          "at": "basic-trash",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "Daniela: \"As an additional cost to trash this upgrade, the Runner must add 2 cards from the grip at random to the bottom of the stack.\" 4 - 2 = 2."
+        },
+        {
+          "at": "basic-trash",
+          "observe": "runner.stack",
+          "equals": 12,
+          "why": "The 2 cards go to the bottom of the stack: 10 + 2 = 12. (runner.stack is not in the README table: it is the number of cards in the stack.)"
+        },
+        {
+          "at": "basic-trash",
+          "observe": "zone(Daniela Jorge Inácio)",
+          "equals": "archives",
+          "why": "CR 7.1.5: with the trash cost and the additional cost paid (CR 1.16.10), the basic trash ability trashes her."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10a-daniela-political-operative",
+      "example": "1.16.10a-daniela-political-operative",
+      "confidence": "inferred",
+      "rules": [
+        "1.16.1",
+        "1.16.2b",
+        "1.16.2c",
+        "1.16.9",
+        "1.16.10",
+        "1.16.10a",
+        "1.16.10b",
+        "1.16.10c",
+        "1.19.4",
+        "2.6.1",
+        "9.5.2f",
+        "9.5.7"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio",
+        "Political Operative"
+      ],
+      "position": "Runner's turn, in the action phase, with no run in progress. Daniela Jorge Inácio (upgrade, rez 2, trash 2) is rezzed in the root of a remote server. The Runner has Political Operative installed and 5 cards in the grip. The Runner has 10 credits, 10 cards in the stack, an empty heap and no tags.",
+      "steps": [
+        {
+          "label": "operative",
+          "do": "The Runner uses Political Operative's ability with X = 2: trashes Political Operative and pays 2 credits, and chooses Daniela as the card to trash."
+        },
+        {
+          "label": "decline",
+          "do": "Asked for Daniela's additional cost to trash as the ability's trash instruction resolves, the Runner declines to pay it."
+        }
+      ],
+      "expect": [
+        {
+          "at": "operative",
+          "observe": "legal(operative)",
+          "equals": true,
+          "why": "Political Operative: \"[trash], X[credit]: Trash 1 rezzed card with trash cost equal to X.\" A paid ability that is not an action, interrupt or mid-access ability may be used in a paid ability window (CR 9.5.2f). Daniela is rezzed and her trash cost is the printed 2 (CR 2.6.1), so X = 2 fits her (CR 1.16.2c). Her additional cost does not change her trash cost: it is a separate cost (CR 1.16.2b: additional costs \"are not aggregated with other costs\"), unlike the trash-cost modifiers of the Political Operative ruling."
+        },
+        {
+          "at": "decline",
+          "observe": "chooser(decline)",
+          "equals": "runner",
+          "why": "Daniela: \"As an additional cost to trash this upgrade, the Runner must add 2 cards from the grip at random to the bottom of the stack.\" CR 1.16.10a: \"If a player would be forced to carry out a game effect, but doing so has an additional cost, that player may decline to pay the additional cost, even if they are able to pay it, thus preventing that effect from occurring.\""
+        },
+        {
+          "at": "decline",
+          "observe": "legal(decline)",
+          "equals": true,
+          "why": "Ruling of 2025-07-02 on Daniela: her additional cost \"applies to any instruction that tells the Runner to trash the card, not just the basic trash ability.\" CR 1.16.10a: \"If a player would be forced to carry out a game effect, but doing so has an additional cost, that player may decline to pay the additional cost, even if they are able to pay it, thus preventing that effect from occurring.\" Reading chosen: Trashing Political Operative and paying X credits is the trigger cost of Political Operative's ability (CR 1.16.9), paid at CR 9.5.7b, and the trash is that ability's instruction, resolved later at CR 9.5.7e. Daniela's cost is a cost \"to trash this upgrade\", and the ruling of 2025-07-02 ties it to the \"instruction that tells the Runner to trash the card\". So it is asked for when the instruction resolves (CR 1.16.10c), after the trigger cost is spent. Reading rejected: Daniela's cost is added to Political Operative's trigger cost, and CR 1.16.10b and 1.16.1 make the two payable only together at CR 9.5.7b; then there is no separate question, and a Runner unwilling to give up the 2 cards does not use Political Operative at all (it stays installed, 10 credits)."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.credits",
+          "equals": 8,
+          "why": "X = 2 credits are part of the trigger cost, paid at CR 9.5.7b: 10 - 2 = 8. They are not returned when the later cost is declined."
+        },
+        {
+          "at": "decline",
+          "observe": "zone(Political Operative)",
+          "equals": "heap",
+          "why": "CR 1.19.4: [trash] in the trigger cost trashes Political Operative as the cost is paid."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Political Operative is the only card in the heap: the heap began empty and no grip card was trashed."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.grip",
+          "equals": 5,
+          "why": "The additional cost was declined, so no card leaves the grip (CR 1.16.10a)."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.stack",
+          "equals": 10,
+          "why": "No card was added to the stack. (runner.stack is not in the README table: it is the number of cards in the stack.)"
+        },
+        {
+          "at": "decline",
+          "observe": "zone(Daniela Jorge Inácio)",
+          "equals": "root:remote",
+          "why": "CR 1.16.10a: declining the additional cost prevents \"that effect from occurring\", here the trash."
+        },
+        {
+          "at": "decline",
+          "observe": "rezzed(Daniela Jorge Inácio)",
+          "equals": true,
+          "why": "She was not trashed and nothing derezzed her."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10a-daniela-apocalypse",
+      "example": "1.16.10a-daniela-apocalypse",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.4",
+        "1.16.10",
+        "1.16.10a",
+        "1.16.10c",
+        "1.19.1"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio",
+        "Apocalypse",
+        "PAD Campaign",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn. The Runner has made successful runs on HQ, R&D and Archives this turn and plays Apocalypse. After playing it the Runner has 5 cards in the grip, 10 cards in the stack and no tags, and no installed cards. The Corp's installed cards are exactly three: Daniela Jorge Inácio (upgrade, rez 2, trash 2), rezzed, in the root of a remote server; a PAD Campaign, unrezzed; and an Ice Wall, unrezzed. Which servers PAD Campaign and Ice Wall belong to was not given and does not change the reading. Credits are left out: the position does not say whether the 10 credits are counted before or after Apocalypse's play cost, and nothing in the resolution moves credits.",
+      "steps": [
+        {
+          "label": "apocalypse",
+          "do": "Apocalypse's play ability starts to resolve: \"Trash all installed Corp cards.\""
+        },
+        {
+          "label": "decline",
+          "do": "Asked for Daniela's additional cost to trash, the Runner declines to pay it. The rest of Apocalypse resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "decline",
+          "observe": "chooser(decline)",
+          "equals": "runner",
+          "why": "Daniela: \"As an additional cost to trash this upgrade, the Runner must add 2 cards from the grip at random to the bottom of the stack.\" CR 1.16.10a: \"If a player would be forced to carry out a game effect, but doing so has an additional cost, that player may decline to pay the additional cost, even if they are able to pay it, thus preventing that effect from occurring.\""
+        },
+        {
+          "at": "decline",
+          "observe": "legal(decline)",
+          "equals": true,
+          "why": "Apocalypse: \"Trash all installed Corp cards.\" forces the Runner to trash her. Ruling of 2025-07-02 on Daniela: her additional cost \"applies to any instruction that tells the Runner to trash the card, not just the basic trash ability.\" CR 1.16.10a: \"If a player would be forced to carry out a game effect, but doing so has an additional cost, that player may decline to pay the additional cost, even if they are able to pay it, thus preventing that effect from occurring.\""
+        },
+        {
+          "at": "decline",
+          "observe": "zone(Daniela Jorge Inácio)",
+          "equals": "root:remote",
+          "why": "CR 1.16.10a: declining the additional cost prevents \"that effect from occurring\", here the trash of Daniela."
+        },
+        {
+          "at": "decline",
+          "observe": "rezzed(Daniela Jorge Inácio)",
+          "equals": true,
+          "why": "She was not trashed, and Apocalypse turns only Runner cards facedown."
+        },
+        {
+          "at": "decline",
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives",
+          "why": "Reading chosen: the effect that has the additional cost is the trash of Daniela, so that alone is prevented. CR 1.2.4: \"as much of that instruction as possible is carried out. Any parts of the instruction that are not possible to carry out are ignored.\" PAD Campaign has no additional cost to trash, and an unrezzed card is still an installed Corp card. Reading rejected: declining stops the whole instruction, so that PAD Campaign and Ice Wall stay installed too."
+        },
+        {
+          "at": "decline",
+          "observe": "zone(Ice Wall)",
+          "equals": "archives",
+          "why": "As for PAD Campaign: Ice Wall is an installed Corp card with no additional cost to trash, so Apocalypse trashes it (CR 1.2.4, CR 1.19.1)."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.grip",
+          "equals": 5,
+          "why": "The additional cost was declined, so no card leaves the grip (CR 1.16.10a)."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.stack",
+          "equals": 10,
+          "why": "No card was added to the stack. (runner.stack is not in the README table: it is the number of cards in the stack.)"
+        }
+      ]
+    },
+    {
+      "id": "1.8.6-daniela-unrezzed-imp",
+      "example": "1.8.6-daniela-unrezzed-imp",
+      "confidence": "derived",
+      "rules": [
+        "1.8.4",
+        "1.8.6",
+        "3.6.3",
+        "4.4.6b",
+        "7.1.2",
+        "9.1.8",
+        "9.1.8d",
+        "9.1.8e",
+        "9.2.10b",
+        "9.5.7"
+      ],
+      "cards": [
+        "Daniela Jorge Inácio",
+        "Imp"
+      ],
+      "position": "Runner's turn. Daniela Jorge Inácio (upgrade, rez 2, trash 2) is installed UNREZZED in the root of a remote server. The Runner has Imp installed with 2 virus counters and 5 cards in the grip. The Runner has 10 credits, 10 cards in the stack, an empty heap and no tags. The Runner runs the remote, breaches it and accesses Daniela.",
+      "steps": [
+        {
+          "label": "imp",
+          "do": "In the mid-access ability window the Runner uses Imp's ability on Daniela and pays its cost, 1 hosted virus counter. The ability resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "imp",
+          "observe": "legal(imp)",
+          "equals": true,
+          "why": "CR 9.2.10b: \"the Runner may use a mid-access ability\". Imp's trigger cost, 1 hosted virus counter, can be paid."
+        },
+        {
+          "at": "imp",
+          "observe": "counters(Imp,virus)",
+          "equals": 1,
+          "why": "Imp: \"Hosted virus counter: Trash the card you are accessing.\" One of the 2 counters is the trigger cost."
+        },
+        {
+          "at": "imp",
+          "observe": "runner.grip",
+          "equals": 5,
+          "why": "An unrezzed upgrade is inactive (CR 3.6.3), and CR 1.8.6: \"Most abilities are active if and only if the card they appear on is active.\" CR 9.1.8 lists the exceptions: abilities that modify the cost to install, rez or play their source (9.1.8d) or \"create an additional cost to steal their source card\" (9.1.8e). An additional cost to trash is not among them, and that sentence of Daniela has no persistent flag. So no additional cost applies, the Runner is asked nothing and no card leaves the grip."
+        },
+        {
+          "at": "imp",
+          "observe": "runner.stack",
+          "equals": 10,
+          "why": "No additional cost applies (CR 1.8.6), so nothing is added to the stack. (runner.stack is not in the README table: it is the number of cards in the stack.)"
+        },
+        {
+          "at": "imp",
+          "observe": "runner.heap",
+          "equals": 0,
+          "why": "Nothing of the Runner's was trashed."
+        },
+        {
+          "at": "imp",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "Imp's ability takes no credits."
+        },
+        {
+          "at": "imp",
+          "observe": "zone(Daniela Jorge Inácio)",
+          "equals": "archives",
+          "why": "With no additional cost in force, Imp's instruction \"Trash the card you are accessing\" is carried out (CR 9.5.7e)."
+        },
+        {
+          "at": "imp",
+          "observe": "faceup(Daniela Jorge Inácio)",
+          "equals": true,
+          "why": "CR 7.1.2: \"While the Runner is accessing a card, the Runner is allowed to look at that card\". CR 4.4.6b: \"If a Corp card is visible to the Runner when it is trashed or discarded, it is put in Archives faceup.\""
         }
       ]
     }
