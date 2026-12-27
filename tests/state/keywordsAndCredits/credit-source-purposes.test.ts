@@ -510,20 +510,27 @@ describe("Keiko: credits spent from an installed companion (CR 1.10.4d)", () => 
 });
 
 describe("The Twinning: credits spent from an installed card on a trash cost (CR 1.10.4d)", () => {
-  it("gets its counter when Scrubber's credits pay to trash an accessed card", () => {
-    let s = runnerBoard("scrubber", "recurring");
-    putCard(s, "the-twinning", "runner:installed", { id: "twinning" });
-    s = runToAccess(s, serverOf(s, "pad-campaign-1"), "pad-campaign-1");
-    s.runner.credits = 2;
-    s = takeListed(s, {
-      type: "trash_accessed",
-      cardId: "pad-campaign-1",
-    }).state;
-    expect(s.cards["pad-campaign-1"]!.zone).toBe("corp:archives");
-    expect(s.cards["paying"]!.recurringCredits).toBe(0);
-    expect(s.runner.credits).toBe(0);
-    expect(s.cards["twinning"]!.powerCounters).toBe(1);
-  });
+  it.each([
+    ["scrubber", "recurring"],
+    ["miss-bones", "hosted"],
+  ] as const)(
+    "gets its counter when the 2 credits on %s pay to trash an accessed card",
+    (defId, field) => {
+      let s = runnerBoard(defId, field);
+      putCard(s, "the-twinning", "runner:installed", { id: "twinning" });
+      s = runToAccess(s, serverOf(s, "pad-campaign-1"), "pad-campaign-1");
+      s.runner.credits = 2;
+      s = takeListed(s, {
+        type: "trash_accessed",
+        cardId: "pad-campaign-1",
+      }).state;
+      expect(s.cards["pad-campaign-1"]!.zone).toBe("corp:archives");
+      const card = s.cards["paying"]!;
+      expect((card.recurringCredits ?? 0) + (card.hostedCredits ?? 0)).toBe(0);
+      expect(s.runner.credits).toBe(0);
+      expect(s.cards["twinning"]!.powerCounters).toBe(1);
+    },
+  );
 });
 
 describe("Miss Bones: when it is empty, trash it", () => {
