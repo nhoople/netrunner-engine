@@ -483,7 +483,7 @@
     "bacterial-programming#0": 5,
     "bacterial-programming#1": 5,
     "bad-times#1": 10,
-    "bahia-bands#1": 8,
+    "bahia-bands#1": 12,
     "baker#0": 19,
     "baklan-bochkin#1": 5,
     "baklan-bochkin#2": 3,
@@ -788,7 +788,7 @@
     "doomscroll#1": 6,
     "doomscroll#2": 6,
     "door-to-door#2": 1,
-    "doppelganger#2": 7,
+    "doppelganger#2": 8,
     "dorm-computer#1": 2,
     "dr-lovegood#1": 7,
     "dr-nuka-vrolyck#3": 1,
@@ -969,7 +969,7 @@
     "game-over#1": 6,
     "gamedragon-pro#1": 15,
     "gamedragon-pro#2": 15,
-    "gamenet-where-dreams-are-real#0": 8,
+    "gamenet-where-dreams-are-real#0": 9,
     "gang-sign#0": 14,
     "ganked#1": 113,
     "gaslight#0": 1,
@@ -2059,7 +2059,7 @@
     "virtual-service-agent#0": 17,
     "virtual-service-agent#1": 9,
     "virtuoso#2": 37,
-    "virtuoso#3": 38,
+    "virtuoso#3": 39,
     "virus-breeding-ground#1": 1,
     "vladisibirsk-city-grid#1": 5,
     "voting-machine-initiative#1": 1,
@@ -5608,7 +5608,7 @@
         "class": "conditional",
         "name": "If successful, resolve 2 of the following in any order: Draw 2 cards. Install 1 card from your grip, paying 1[credit] less. Remove 1 tag. Place 4[credit] on this event. You can spend hosted credits to pay trash costs for the remainder of this run.",
         "area": "area 13",
-        "tests": 8,
+        "tests": 12,
         "sweeps": 1
       }
     ],
@@ -9063,7 +9063,7 @@
         "class": "conditional",
         "name": "Once per turn → When a successful run ends, you may run any server.",
         "area": "area 14",
-        "tests": 7,
+        "tests": 8,
         "sweeps": 0
       }
     ],
@@ -11141,7 +11141,7 @@
         "ability": "gamenet-where-dreams-are-real#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 8,
+        "tests": 9,
         "sweeps": 0
       }
     ],
@@ -23394,7 +23394,7 @@
         "class": "conditional",
         "name": "The first time each turn you make a successful run on your mark, if that server is HQ, access 1 additional card when you breach HQ. Otherwise, breach HQ when the run ends.",
         "area": "area 8",
-        "tests": 38,
+        "tests": 39,
         "sweeps": 2
       }
     ],
