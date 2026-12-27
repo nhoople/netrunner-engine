@@ -269,6 +269,8 @@ describe("What a Runner card's credits pay for", () => {
       id: "bahia",
     });
     bahia.hostedCredits = 4;
+    // What its own ability says they may pay for.
+    bahia.hostedCreditsSpendFor = ["trash"];
     expect(covered(s, "runner", RUNNER_USES, 4)).toEqual([]);
   });
 
