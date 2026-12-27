@@ -1,5 +1,5 @@
 /**
- * Second reader, area 15: one driver per case for the 26 cases of
+ * Second reader, area 15: one driver per case for the 27 cases of
  * `area-15.json` on which credits pay for a thing and who chooses them
  * (slice 15b). A driver builds the position by legal moves, sets only the
  * credit pools, the Corp's bad publicity, the clicks left, the grip's size and
@@ -438,6 +438,45 @@ function cupellationHeartbeat(r: Report): void {
   r.fact("accessed", accessedAfter(s, from), "run-ends");
 }
 
+/** The turn's first HQ breach, with Cupellation's offer taken beside Docklands Pass. */
+function cupellationDocklands(r: Report): void {
+  let s = runnerAction(
+    { hq: ["pad-campaign"], grip: ["cupellation", "docklands-pass"] },
+    { runner: 30 },
+    inRemote("pad-campaign"),
+    ["cupellation-1", "docklands-pass-1"],
+  );
+  s = startRun(s, serverOf(s, PAD), "breach", null);
+  s = go(s, (x) => x.run?.accessingCardId === PAD);
+  s = act(s, { type: "access_host_non_agenda_faceup", cardId: PAD });
+  s = withNumbers(go(s, idle), { runner: 2, clicks: 2 });
+  const hq = Array.from({ length: 8 }, () =>
+    putCard(s, "hedge-fund", "corp:hq"),
+  );
+  setZone(
+    s,
+    "corp:hq",
+    hq.map((c) => c.id),
+  );
+  names(r, s, "cupellation-1", PAD, "docklands-pass-1");
+  const from = accessMark(s);
+  s = act(s, { type: "basic_run", serverId: "hq" });
+  s = r.snap(
+    "run",
+    go(s, (x) => Boolean(x.pendingChoice)),
+  );
+  const asked = s.pendingChoice?.sourceId === "cupellation-1";
+  r.fact("legal(cupellation)", asked, "cupellation");
+  r.fact(
+    "chooser(cupellation)",
+    asked ? s.pendingChoice!.chooser : null,
+    "cupellation",
+  );
+  s = r.snap("cupellation", takeOffer(s));
+  s = r.snap("access", go(s, idle));
+  r.fact("accessed", accessedAfter(s, from), "access");
+}
+
 /** Miss Bones's last 4 credits pay a trash cost, and Fall Guy saves her once. */
 function missBonesFallGuy(r: Report): void {
   let s = runnerAction(
@@ -546,6 +585,7 @@ export const drivers: Record<string, Driver> = {
   "1.16.10c-shackleton-grid-bellona-fund": gridBellona,
   "10.3.4-shackleton-grid-cupellation-fund": gridCupellation,
   "1.16.3-cupellation-heartbeat": cupellationHeartbeat,
+  "7.3.5b-cupellation-docklands-pass-first-hq-breach": cupellationDocklands,
   "1.16.3-miss-bones-fall-guy#a": missBonesFallGuy,
   "1.16.3-miss-bones-fall-guy#b": missBonesFallGuy,
   "1.16.10b-ikawah-heinlein": ikawahHeinlein(7),

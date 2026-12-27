@@ -394,12 +394,7 @@ export function finishPlaceAdvancementsOnTarget(
   targetId: string,
 ): EvalResult {
   const { state } = ctx;
-  const target = state.cards[targetId];
-  if (!target) {
-    log(state, `Place advancements — invalid target.`);
-    if (action.then) return evalEffect(ctx, action.then);
-    return { ok: true };
-  }
+  const target = state.cards[targetId]!;
   let amount = placeAdvancementsAmount(state, action);
   if (
     (action.bonusAmountIfNoCorpInstallFromHqThisTurn ?? 0) > 0 &&

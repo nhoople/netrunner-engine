@@ -182,6 +182,7 @@ export function applyAccessAction(
       // An agenda some seat may not see is stolen from the mid-access stop,
       // which passes the mid-access opportunity (CR 7.1.4, 7.1.6).
       if (
+        // Stryker disable next-line ConditionalExpression: equivalent: stealAccessedAgenda refuses a card not being accessed, and a refused action changes nothing
         next.run?.accessingCardId === action.cardId &&
         stealAtMidAccess(next, action.cardId)
       ) {

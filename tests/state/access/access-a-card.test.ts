@@ -177,7 +177,10 @@ describe("CR G6 — access-a-card (11.6 / 7.2)", () => {
     expect(legal.some((a) => a.type === "steal_agenda")).toBe(true);
     // The steal is mandatory (CR 7.1.6): passing is not offered, and refused.
     expect(legal.some((a) => a.type === "finish_access")).toBe(false);
-    expect(applyAction(s, { type: "finish_access" }).ok).toBe(false);
+    const passed = applyAction(s, { type: "finish_access" });
+    if (passed.ok) throw new Error("passing was accepted");
+    expect(passed.error).toBe("The Runner must steal the accessed agenda.");
+    expect(passed.cites.map((c) => c.number)).toEqual(["7.1.6"]);
     s = must(s, { type: "steal_agenda", cardId: "test-ag-1" });
     expect(s.runner.scoreArea).toContain("test-ag-1");
     expect(s.run?.accessingCardId ?? null).toBeNull();

@@ -3444,6 +3444,30 @@
   },
   {
     "batch": "area-15",
+    "case": "7.3.5b-cupellation-docklands-pass-first-hq-breach",
+    "observations": [
+      {
+        "key": "access::accessed",
+        "expected": [
+          "Hedge Fund",
+          "Hedge Fund",
+          "Hedge Fund",
+          "Hedge Fund"
+        ],
+        "engine": [
+          "Hedge Fund",
+          "Hedge Fund",
+          "Hedge Fund"
+        ]
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "7.3.5b",
+    "area": "area 11",
+    "note": "After the answer to a question asked as a breach begins, the engine sets the breach up a second time, so it counts as the turn's second HQ breach and Docklands Pass adds nothing"
+  },
+  {
+    "batch": "area-15",
     "case": "1.16.3-miss-bones-fall-guy#b",
     "observations": [
       {
