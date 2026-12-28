@@ -368,7 +368,7 @@
     "adept#2": 3,
     "adjusted-chronotype#1": 1,
     "adjusted-matrix#1": 14,
-    "adonis-campaign#0": 17,
+    "adonis-campaign#0": 20,
     "adonis-campaign#2": 6,
     "adrian-seis#1": 34,
     "advanced-assembly-lines#0": 6,
@@ -430,7 +430,7 @@
     "anvil#1": 2,
     "anvil#2": 2,
     "apex-invasive-predator#2": 226,
-    "apocalypse#1": 35,
+    "apocalypse#1": 36,
     "archangel#2": 34,
     "archangel#3": 23,
     "architect#1": 19,
@@ -587,7 +587,7 @@
     "burke-bugs#0": 4,
     "burner#1": 2,
     "business-as-usual#0": 11,
-    "by-any-means#1": 9,
+    "by-any-means#1": 12,
     "byte#2": 1,
     "cache#0": 15,
     "cacophony#1": 13,
@@ -598,7 +598,7 @@
     "calibration-testing#1": 17,
     "calling-in-favors#0": 3,
     "calvin-b4l3y#1": 3,
-    "calvin-b4l3y#2": 4,
+    "calvin-b4l3y#2": 5,
     "capacitor#1": 1,
     "caprice-nisei#1": 40,
     "capstone#1": 9,
@@ -619,7 +619,7 @@
     "cerebral-cast#1": 1,
     "cerebral-overwriter#1": 13,
     "cfc-excavation-contract#0": 1,
-    "chain-reaction#1": 19,
+    "chain-reaction#1": 20,
     "chairman-hiro#2": 1,
     "chakana#0": 1,
     "character-assassination#0": 4,
@@ -879,7 +879,7 @@
     "eve-campaign#1": 1,
     "exchange-of-information#1": 12,
     "exclusive-party#1": 1,
-    "executive-boot-camp#0": 17,
+    "executive-boot-camp#0": 20,
     "executive-boot-camp#1": 4,
     "executive-functioning#0": 2,
     "executive-search-firm#1": 13,
@@ -894,7 +894,7 @@
     "expose#1": 2,
     "express-delivery#0": 7,
     "extract#0": 4,
-    "eye-for-an-eye#3": 6,
+    "eye-for-an-eye#3": 8,
     "ezam#0": 4,
     "ezam#1": 8,
     "ezam#2": 7,
@@ -1080,7 +1080,7 @@
     "hoshiko-shiro-untold-protagonist#2": 15,
     "hoshiko-shiro-untold-protagonist#3": 13,
     "hostage#1": 9,
-    "hostile-infrastructure#1": 32,
+    "hostile-infrastructure#1": 35,
     "hostile-takeover#0": 180,
     "houdini#2": 6,
     "hourglass#0": 5,
@@ -1118,7 +1118,7 @@
     "ika#1": 4,
     "illegal-arms-factory#0": 3,
     "illumination#1": 13,
-    "imp#0": 60,
+    "imp#0": 65,
     "inazuma#0": 1,
     "inazuma#1": 4,
     "increased-drop-rates#1": 9,
@@ -1444,7 +1444,7 @@
     "neotokyo-grid#0": 2,
     "net-ready-eyes#1": 8,
     "net-ready-eyes#2": 7,
-    "net-shield#0": 33,
+    "net-shield#0": 34,
     "networking#0": 9,
     "neural-emp#1": 31,
     "neural-katana#0": 56,
@@ -1776,7 +1776,7 @@
     "shannon-claire#1": 3,
     "shannon-claire#2": 16,
     "sharpshooter#1": 1,
-    "shattered-remains#1": 15,
+    "shattered-remains#1": 17,
     "sherlock-1-0#0": 4,
     "sherlock-1-0#1": 4,
     "sherlock-2-0#1": 7,
@@ -1849,7 +1849,7 @@
     "stavka#1": 2,
     "stavka#2": 2,
     "steelskin-scarring#0": 2,
-    "steelskin-scarring#1": 11,
+    "steelskin-scarring#1": 12,
     "stegodon-mk-iv#1": 3,
     "stim-dealer#0": 1,
     "stimhack#1": 10,
@@ -2086,7 +2086,7 @@
     "wanton-destruction#1": 2,
     "wari#1": 1,
     "warm-reception#0": 9,
-    "warroid-tracker#0": 5,
+    "warroid-tracker#0": 6,
     "wave#0": 5,
     "wave#1": 2,
     "weir#0": 3,
@@ -4424,7 +4424,7 @@
         "class": "conditional",
         "name": "Put 12[credit] from the bank on Adonis Campaign when rezzed.",
         "area": "area 1",
-        "tests": 17,
+        "tests": 20,
         "sweeps": 2
       },
       {
@@ -5043,7 +5043,7 @@
         "class": "play",
         "name": "Trash all installed Corp cards. Turn all installed Runner cards facedown.",
         "area": "area 1",
-        "tests": 35,
+        "tests": 36,
         "sweeps": 4
       }
     ],
@@ -6761,7 +6761,7 @@
         "class": "play",
         "name": "For the remainder of the turn, whenever you access a card not in Archives, trash it and suffer 1 meat damage.",
         "area": "area 11",
-        "tests": 9,
+        "tests": 12,
         "sweeps": 3
       }
     ],
@@ -6870,7 +6870,7 @@
         "ability": "calvin-b4l3y#2",
         "class": "conditional",
         "area": "area 13",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 0
       }
     ],
@@ -7155,7 +7155,7 @@
         "class": "play",
         "name": "Trash 2 installed Corp cards. The Corp trashes 1 installed Runner card.",
         "area": "area 1",
-        "tests": 19,
+        "tests": 20,
         "sweeps": 3
       }
     ],
@@ -10096,7 +10096,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may rez a card, lowering the rez cost by 1[credit].",
         "area": "area 7",
-        "tests": 17,
+        "tests": 20,
         "sweeps": 2
       },
       {
@@ -10274,7 +10274,7 @@
         "class": "conditional",
         "name": "If successful, take 1 tag and access 1 additional card when you breach HQ.",
         "area": "area 15",
-        "tests": 6,
+        "tests": 8,
         "sweeps": 0
       }
     ],
@@ -12405,7 +12405,7 @@
         "class": "conditional",
         "name": "Whenever the Runner trashes a Corp card (including Hostile Infrastructure), do 1 net damage.",
         "area": "area 9",
-        "tests": 32,
+        "tests": 35,
         "sweeps": 0
       }
     ],
@@ -12841,7 +12841,7 @@
         "ability": "imp#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 60,
+        "tests": 65,
         "sweeps": 0
       }
     ],
@@ -16378,7 +16378,7 @@
         "class": "paid",
         "name": "net-shield-prevent",
         "area": "area 9",
-        "tests": 33,
+        "tests": 34,
         "sweeps": 3
       }
     ],
@@ -20074,7 +20074,7 @@
         "class": "conditional",
         "name": "If you pay 1[credit] when the Runner accesses Shattered Remains, trash 1 piece of hardware for each advancement token on Shattered Remains.",
         "area": "area 8",
-        "tests": 15,
+        "tests": 17,
         "sweeps": 2
       }
     ],
@@ -20906,7 +20906,7 @@
         "ability": "steelskin-scarring#1",
         "class": "conditional",
         "area": "area 13",
-        "tests": 11,
+        "tests": 12,
         "sweeps": 0
       }
     ],
@@ -23626,7 +23626,7 @@
         "class": "conditional",
         "name": "Whenever the Runner trashes at least 1 card from this server, from its root, or protecting it, Trace[4]. If successful, the Runner trashes 2 of their installed cards.",
         "area": "area 11",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 2
       }
     ],
