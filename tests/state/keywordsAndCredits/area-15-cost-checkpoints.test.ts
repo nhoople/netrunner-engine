@@ -166,6 +166,42 @@ describe("Trashing an accessed card with an access ability: what the cost makes 
     },
   );
 
+  it("the access is not over while Net Shield may prevent that damage, when the trash itself had to wait for Steelskin Scarring (CR 1.16.3, 7.1.6)", () => {
+    let s = newGame({
+      hq: ["pad-campaign", "hostile-infrastructure"],
+      grip: ["net-shield", "carnivore", "steelskin-scarring", "easy-mark"],
+      stack: Array<string>(4).fill("fan-site"),
+    });
+    s = corpInstall(s, "hostile-infrastructure-1", "new");
+    s.corp.credits = 20;
+    s = rez(s, "hostile-infrastructure-1");
+    setZone(s, "corp:hq", [PAD]);
+    s = toRunnerAction(s);
+    s.runner.credits = 20;
+    s = toRunnerAction(runnerInstall(s, "net-shield-1"));
+    s = toRunnerAction(runnerInstall(s, "carnivore-1"));
+    s = startRun(s, "hq", "breach", null);
+    s = act(
+      s,
+      legalActions(s).find((a) => a.type === "access_card")!,
+    );
+    s = trashFromGrip(s, ["Steelskin Scarring", "Easy Mark"]);
+    expect(s.cards[PAD]!.zone).toBe("corp:hq");
+    s = act(s, optionFor(s, "Draw 2"));
+    expect(s.cards[PAD]!.zone).toBe("corp:archives");
+    expect(s.pendingDamage).toBeTruthy();
+    expect(s.timingKey).toBe("access.midAccess");
+    const cards = s.runner.hand.length;
+    s = act(s, {
+      type: "use_paid_ability",
+      cardId: "net-shield-1",
+      abilityId: "net-shield-prevent",
+    });
+    s = toRunnerAction(act(s, { type: "accept_damage" }));
+    expect(s.runner.hand.length).toBe(cards);
+    expect(s.run).toBeNull();
+  });
+
   it("the access is not over while Net Shield may prevent the damage Hostile Infrastructure does for the trash (CR 7.1.6, 10.3.2)", () => {
     let s = newGame({
       hq: ["pad-campaign", "hostile-infrastructure"],

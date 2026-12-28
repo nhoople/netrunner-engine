@@ -119,7 +119,6 @@ function takeCounters(
   kind: CounterKind,
   amount: number,
 ): void {
-  if (amount <= 0) return;
   const key = `${source?.id}:${kind}`;
   const held = needs.counters.get(key) ?? {
     have: source?.[`${kind}Counters`] ?? 0,

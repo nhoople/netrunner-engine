@@ -312,6 +312,25 @@ describe("What the chooser of an option pays (CR 1.16.11a, 1.16.11b)", () => {
     },
   );
 
+  it("clicks the Corp chooses to lose are a price the Corp needs to have (CR 1.16.11a)", () => {
+    const s = bare();
+    const loss: Primitive = { kind: "lose_clicks", side: "corp", amount: 1 };
+    s.corp.clicks = 0;
+    expect(optionPayable(s, "corp", loss, GAIN)).toBe(false);
+    s.corp.clicks = 1;
+    expect(optionPayable(s, "corp", loss, GAIN)).toBe(true);
+  });
+
+  it("losing up to 2 credits for a gain each is not a price: with none, the option is open (CR 1.2.4)", () => {
+    const loss: Primitive = {
+      kind: "lose_credits",
+      side: "runner",
+      amount: 2,
+      gainPerCreditLost: { side: "runner", per: 1 },
+    };
+    expect(optionPayable(bare(), "runner", loss, GAIN)).toBe(true);
+  });
+
   it("an option that opens with a gain costs nothing, whatever follows", () => {
     const loss: Primitive = { kind: "lose_clicks", side: "runner", amount: 1 };
     expect(optionPayable(bare(), "runner", GAIN, loss)).toBe(true);

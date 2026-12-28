@@ -133,6 +133,7 @@ function opensAsCost(ctx: EffectCtx, part: Effect, chooser: Side): boolean {
     case "remove_virus_counters":
     case "forfeit_self":
       return true;
+    // Stryker disable next-line ConditionalExpression: equivalent: with no answer given, the caller reads the same "no"
     default:
       return false;
   }

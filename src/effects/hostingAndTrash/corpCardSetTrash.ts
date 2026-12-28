@@ -143,8 +143,10 @@ export function trashCorpCardSet(
       trashed.forEach((trashedId, n) => {
         noteInlineConditional(state, {
           cardId: id,
+          // Stryker disable next-line StringLiteral: equivalent: the key only tells apart two abilities of one card, and Hostile Infrastructure has one
           abilityKey: "hostile-infrastructure:net-on-trash",
           controller: "corp",
+          // Stryker disable next-line BooleanLiteral: equivalent: recorded on the pending ability, and nothing reads it there
           mandatory: true,
           // CR 9.1.8g: the trigger met by the move into Archives stays
           // active until these instances resolve.
