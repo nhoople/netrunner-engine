@@ -235,6 +235,9 @@ describe("a cost that trashes from HQ asks the Corp which card (CR 1.16.1)", () 
     });
     expect(s.pendingCost?.payer).toBe("corp");
     expect(s.run?.encounter?.iceId).toBe("wall-1");
+    expect(s.pendingChoice?.prompt).toBe(
+      "Choose a card to trash from HQ as a cost (1 of 1).",
+    );
     s = pickCost(s, "h-2");
     expect(s.corp.hand).toEqual(["h-1"]);
     expect(s.cards["h-2"].faceup).toBe(false);

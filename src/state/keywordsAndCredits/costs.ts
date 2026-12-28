@@ -43,14 +43,10 @@ import type { CreditUse } from "./creditSources.js";
 import { forfeitableAgendas } from "./payability.js";
 
 /** Installed programs eligible for Simulchip-class additional trash cost. */
-export function installedProgramsForSimulchipCost(
-  state: GameState,
-  sourceId?: string,
-): string[] {
-  return state.runner.installed.filter((id) => {
-    if (sourceId && id === sourceId) return false;
-    return state.cards[id]?.type === "program";
-  });
+export function installedProgramsForSimulchipCost(state: GameState): string[] {
+  return state.runner.installed.filter(
+    (id) => state.cards[id]!.type === "program",
+  );
 }
 
 /**
@@ -154,7 +150,6 @@ export function paidAbilityOpenIn(
 }
 
 export function effectHasKind(effect: unknown, kinds: Set<string>): boolean {
-  if (!effect || typeof effect !== "object") return false;
   const node = effect as {
     kind?: string;
     action?: unknown;
@@ -457,13 +452,13 @@ export function costCardNeed(
   state: GameState,
   side: Side,
   cost: CostSpec,
-  source?: CardInstance,
+  source: CardInstance,
 ): CostCardNeed | null {
-  const sourceId = source?.id ?? "";
+  const sourceId = source.id;
   if ((cost.addHostedCardsToHq ?? 0) > 0) {
     return {
       payer: side,
-      candidates: [...(source?.hostedCardIds ?? [])],
+      candidates: [...(source.hostedCardIds ?? [])],
       count: cost.addHostedCardsToHq ?? 0,
       what: "add to HQ as a cost",
       // Detente hosts its cards faceup (CR 1.21.1).
@@ -505,7 +500,7 @@ export function costCardNeed(
     return {
       payer: "runner",
       candidates: state.runner.hand.filter(
-        (id) => state.cards[id]?.type === "program",
+        (id) => state.cards[id]!.type === "program",
       ),
       count: 1,
       what: "trash from the grip as a cost",
@@ -519,7 +514,7 @@ export function costCardNeed(
   ) {
     return {
       payer: "runner",
-      candidates: installedProgramsForSimulchipCost(state, source?.id),
+      candidates: installedProgramsForSimulchipCost(state),
       count: 1,
       what: "trash as an additional cost",
       hidden: false,
@@ -803,16 +798,14 @@ export function payCost(
         state.runner.hand.filter((cid) => state.cards[cid]?.type === "program"),
         1,
         "first",
-      )[0];
-      if (id) {
-        const c = state.cards[id];
-        trashCard(state, id, { by: "runner", cause: "cost" });
-        log(state, `Trash ${c.title} (program) from grip as cost.`);
-      }
+      )[0]!;
+      const c = state.cards[id]!;
+      trashCard(state, id, { by: "runner", cause: "cost" });
+      log(state, `Trash ${c.title} (program) from grip as cost.`);
     }
     if (cost.trashInstalledProgramUnlessOwnInstalledTrashedThisTurn) {
       if (!state.turn.installedProgramTrashedThisTurn) {
-        const programs = installedProgramsForSimulchipCost(state, source?.id);
+        const programs = installedProgramsForSimulchipCost(state);
         const pick = takeCostCards(state, programs, 1, "first")[0];
         if (pick) {
           const prog = state.cards[pick]!;
