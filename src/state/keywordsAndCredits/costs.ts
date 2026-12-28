@@ -130,15 +130,14 @@ function runWidePaidAbility(ability: PaidAbility): boolean {
  * window, so nothing else may be used or rezzed at that step.
  */
 export function approachServerAbility(ability: PaidAbility): boolean {
-  return (
-    ability.windows.length === 1 && ability.windows[0] === "approach_server_paw"
-  );
+  return ability.windows.every((window) => window === "approach_server_paw");
 }
 
 export function paidAbilityOpenIn(
   ability: PaidAbility,
   paw: PaidAbility["windows"][number] | null,
 ): boolean {
+  // Stryker disable next-line BooleanLiteral: equivalent: no ability is looked at while no window is open
   if (!paw) return false;
   if (paw === "approach_server_paw") return approachServerAbility(ability);
   if (ability.windows.includes(paw)) return true;
@@ -192,11 +191,10 @@ export function approachedIceMissesStipulation(
   if (!effectHasKind(ability.effect, APPROACHED_REZZED_BIOROID_KINDS)) {
     return false;
   }
-  const run = state.run;
-  if (!run || run.position === null) return true;
-  const iceId = iceAtRunnerPosition(state);
-  const ice = iceId ? state.cards[iceId] : undefined;
-  return !(ice?.rezzed && (ice.subtypes ?? []).includes("bioroid"));
+  // The ice can leave play while its approach window is open (CR 8.5.10).
+  // Stryker disable next-line StringLiteral: equivalent: no card has that id
+  const ice = state.cards[iceAtRunnerPosition(state) ?? ""];
+  return !(ice?.rezzed && ice.subtypes!.includes("bioroid"));
 }
 
 /**
@@ -334,20 +332,14 @@ export function abilityCost(
   if (discount > 0 && state.turn.runnerTrashedOwnInstalledThisTurn) {
     base.credits = Math.max(0, (base.credits ?? 0) - discount);
   }
-  const runEventDiscount =
-    source?.paidAbilityCreditDiscountIfRunEventActive ?? 0;
-  if (runEventDiscount > 0 && state.run && (base.credits ?? 0) > 0) {
-    const srcId = state.run.runSourceId;
-    const src = srcId ? state.cards[srcId] : undefined;
-    const active = Boolean(
-      src?.runEvent ||
-      (src?.type === "event" && (src.subtypes ?? []).includes("run")),
-    );
-    if (active) {
-      base.credits = Math.max(0, (base.credits ?? 0) - runEventDiscount);
-    }
+  const runEventDiscount = source?.paidAbilityCreditDiscountIfRunEventActive;
+  // Sang Kancil: "If a run event is active". Only events are runs by subtype.
+  // Stryker disable next-line StringLiteral: equivalent: no card has that id
+  const runSource = state.cards[state.run?.runSourceId ?? ""];
+  if (runEventDiscount && runSource?.subtypes?.includes("run")) {
+    base.credits = Math.max(0, (base.credits ?? 0) - runEventDiscount);
   }
-  if (source?.paidAbilitiesUseStealthCreditsOnly && (base.credits ?? 0) > 0) {
+  if (source?.paidAbilitiesUseStealthCreditsOnly) {
     base.creditsFromStealthOnly = true;
   }
   return base;
@@ -577,8 +569,8 @@ export function returnSetAsideVirusCounters(state: GameState): void {
   const aside = state.resolvingSetAsideVirus;
   state.resolvingSetAsideVirus = undefined;
   state.pendingTrashSetAsideVirus = undefined;
-  if (!aside || aside.count <= 0) return;
-  const title = state.cards[aside.sourceId]?.title ?? aside.sourceId;
+  if (!aside) return;
+  const title = state.cards[aside.sourceId]!.title;
   log(
     state,
     `${title}'s ${aside.count} set-aside virus counter(s) return to the bank (CR ${CR.trashAbilityKeepsHosted.number}).`,
@@ -835,22 +827,15 @@ export function payCost(
       const hostedAside = state.pendingTrashSetAsideHosted;
       if (hostedAside?.sourceId === source.id) {
         state.pendingTrashSetAsideHosted = undefined;
-        const ids = [...(source.hostedCardIds ?? [])].filter(
-          (id) => state.cards[id],
-        );
+        const ids = source.hostedCardIds!.filter((id) => state.cards[id]);
         if (ids.length > 0) {
           // Only Runner cards act on the cards they hosted once trashed.
           const side = "runner";
           const bag = "setAside";
-          // Keep each card's face; facedown peers share one group (CR 4.8.6 / 4.8.7).
-          const faceupIds = ids.filter((id) => state.cards[id]!.faceup);
-          const facedownIds = ids.filter((id) => !state.cards[id]!.faceup);
-          if (faceupIds.length) {
-            enterSetAside(state, faceupIds, { side, faceup: true, bag });
-          }
-          if (facedownIds.length) {
-            enterSetAside(state, facedownIds, { side, faceup: false, bag });
-          }
+          // Every card with such an ability hosts its cards facedown (Street
+          // Peddler, Read-Write Share, Bookmark), and they keep that face as
+          // one group (CR 4.8.6, 4.8.7).
+          enterSetAside(state, ids, { side, faceup: false, bag });
           state.resolvingSetAsideHosted = { sourceId: source.id, cardIds: ids };
           log(
             state,
@@ -989,22 +974,12 @@ export function payInstallCost(
   forCard?: CardInstance,
   destinationServerId?: ServerId,
 ): void {
-  // A new remote created for this install is not yet empty in the rules
-  // sense: the card moves into it at 8.5.16e (CR 8.5.9, 10.3.1h).
-  const spared = state.turn.installDestinationServerId;
-  if (destinationServerId && !spared) {
-    state.turn.installDestinationServerId = destinationServerId;
-  }
-  try {
-    withCostCheckpoint(state, "install_cost", () => {
-      const use: CreditUse = forCard
-        ? { for: "install", cardId: forCard.id, serverId: destinationServerId }
-        : ANY_OTHER_USE;
-      spendCredits(state, side, amount, use);
-    });
-  } finally {
-    state.turn.installDestinationServerId = spared;
-  }
+  withCostCheckpoint(state, "install_cost", () => {
+    const use: CreditUse = forCard
+      ? { for: "install", cardId: forCard.id, serverId: destinationServerId }
+      : ANY_OTHER_USE;
+    spendCredits(state, side, amount, use);
+  });
 }
 
 /**
@@ -1060,7 +1035,7 @@ export function effectiveEventPlayCost(
     discount += state.servers[sid]?.ice.length ?? 0;
   }
   if (card?.playCostReducedByLink) {
-    discount += state.runner.link ?? 0;
+    discount += state.runner.link;
   }
   if (state.turn.patchworkPendingDiscountThisAction > 0) {
     discount += state.turn.patchworkPendingDiscountThisAction;
@@ -1112,28 +1087,6 @@ export function effectiveOperationExtraClicks(
     firstDoubleOperationClickDiscountAvailable(state),
   );
   return extra - discount;
-}
-
-/**
- * What the Corp pays to install this card (CR 1.16.6b, 8.5.11a).
- * Ice costs 1 credit per ice already protecting the destination.
- * Assets, agendas, and upgrades have no install cost.
- * The catalog `installCost` on those types is the Null Signal `cost`
- * copied onto both install and rez, which is the rez cost.
- */
-export function corpInstallCost(
-  card: { type: string; installCost?: number },
-  iceAlreadyProtecting = 0,
-): number {
-  if (card.type === "ice") return Math.max(0, iceAlreadyProtecting);
-  if (
-    card.type === "asset" ||
-    card.type === "agenda" ||
-    card.type === "upgrade"
-  ) {
-    return 0;
-  }
-  return Math.max(0, card.installCost ?? 0);
 }
 
 /** SYNC front-class: ¢ cost of the Runner's basic remove-tag action. */

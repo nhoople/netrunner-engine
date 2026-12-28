@@ -451,6 +451,7 @@ function addClickActions(
           // 1.16.10b): Diwan's reaches a card with no install cost too.
           const payable = (
             serverId: ServerId,
+            // Stryker disable next-line ArrayDeclaration: equivalent: an id that names no card changes no cost
             trashed: readonly string[] = [],
           ): boolean =>
             canSpendCredits(
@@ -753,9 +754,12 @@ function addClickActions(
             // So too for a run on a server with a cost to run it.
             const pushPlay = (serverId?: ServerId) => {
               const push = (action: Action) => {
+                // Stryker disable next-line ConditionalExpression,LogicalOperator: equivalent: it only skips trial plays that nothing can refuse
                 if (serverId && hasCostToRun(state, serverId)) {
                   if (!eventCanRun(state, action, serverId)) return;
-                } else if (card.playAdditionalCost) {
+                }
+                // Stryker disable next-line ConditionalExpression: equivalent: it only skips trial plays that nothing can refuse
+                if (card.playAdditionalCost) {
                   if (!applyTakes(state, action)) return;
                 }
                 actions.push(action);

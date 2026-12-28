@@ -66,6 +66,8 @@ describe("a quoted price is the price paid (CR 1.16.1, 1.16.2)", () => {
     expect(corpInstallCostToPay(s, WALL, "hq")).toBe(1);
     expect(corpInstallCostToPay(s, WALL, "rd")).toBe(0);
     expect(corpInstallCostToPay(s, WALL, null)).toBe(0);
+    // An id that names no card has no price.
+    expect(corpInstallCostToPay(s, "no-such-card", "hq")).toBe(0);
     s.corp.credits = 1;
     expect(act(s, wallOnHq).corp.credits).toBe(0);
     s.corp.credits = 0;

@@ -12,9 +12,9 @@ import type { GameState } from "../types/game.js";
 
 /** The basic action's own credits, after an identity's reduction. */
 function actionCredits(state: GameState): number {
-  const identity = state.cards[state.corp.identityId];
+  const identity = state.cards[state.corp.identityId]!;
   const reduction =
-    identity?.identityFlipped &&
+    identity.identityFlipped &&
     !abilitiesSuppressed(state, state.corp.identityId)
       ? (identity.basicTrashResourceCreditReductionWhileFlipped ?? 0)
       : 0;
@@ -26,7 +26,7 @@ function additionalCredits(state: GameState): number {
   let extra = 0;
   for (const id of state.runner.installed) {
     if (abilitiesSuppressed(state, id)) continue;
-    extra += state.cards[id]?.basicTrashResourceAdditionalCostCredits ?? 0;
+    extra += state.cards[id]!.basicTrashResourceAdditionalCostCredits ?? 0;
   }
   return extra;
 }
@@ -37,24 +37,22 @@ function additionalCredits(state: GameState): number {
  * connection are separate additional costs, so both are paid (CR 1.16.10b).
  */
 function additionalHqCards(state: GameState, targetId: string): number {
-  const target = state.cards[targetId];
-  if (!target) return 0;
+  const target = state.cards[targetId]!;
   let cards = 0;
-  const threat = target.threatBasicTrashAdditionalCostTrashHq;
+  const threatLevel = Math.max(
+    agendaPointsFor(state, "corp"),
+    agendaPointsFor(state, "runner"),
+  );
   if (
-    typeof threat === "number" &&
-    !abilitiesSuppressed(state, targetId) &&
-    Math.max(
-      agendaPointsFor(state, "corp"),
-      agendaPointsFor(state, "runner"),
-    ) >= threat
+    threatLevel >= (target.threatBasicTrashAdditionalCostTrashHq ?? Infinity) &&
+    !abilitiesSuppressed(state, targetId)
   ) {
     cards += 1;
   }
-  if ((target.subtypes ?? []).includes("connection")) {
+  if (target.subtypes?.includes("connection")) {
     cards += runnerAbilityCarrierIds(state).filter(
       (id) =>
-        Boolean(state.cards[id]?.connectionBasicTrashAdditionalCostTrashHq) &&
+        Boolean(state.cards[id]!.connectionBasicTrashAdditionalCostTrashHq) &&
         !abilitiesSuppressed(state, id),
     ).length;
   }
@@ -79,8 +77,8 @@ export function basicTrashResourceCost(
  */
 export function isInstalledResource(state: GameState, cardId: string): boolean {
   return (
-    state.cards[cardId]?.type === "resource" &&
     state.runner.installed.includes(cardId) &&
+    state.cards[cardId]!.type === "resource" &&
     !facedownInstalledRunnerCard(state, cardId)
   );
 }
@@ -92,7 +90,7 @@ export function resourceShieldedByAnother(
 ): boolean {
   return (
     Boolean(
-      state.cards[targetId]?.corpCannotTrashWhileOtherResourceInstalled,
+      state.cards[targetId]!.corpCannotTrashWhileOtherResourceInstalled,
     ) &&
     !abilitiesSuppressed(state, targetId) &&
     state.runner.installed.some(

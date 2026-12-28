@@ -127,5 +127,6 @@ export function canPayToRun(
 /** Running on `serverId` has an additional cost (CR 6.3.2b). */
 export function hasCostToRun(state: GameState, serverId: ServerId): boolean {
   const cost = costToRun(state, serverId);
+  // Stryker disable next-line ConditionalExpression: equivalent: it only skips trial plays that nothing can refuse
   return Boolean(cost.clicks || cost.credits || cost.forfeitAgenda);
 }

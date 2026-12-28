@@ -6948,13 +6948,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/costs.ts#corpInstallCost",
-          "kinds": [],
-          "mirrors": [
-            "src/state/keywordsAndCredits/costs.ts#{card}"
-          ]
-        },
-        {
           "site": "src/state/rez/iceRezHooks.ts#noteJeitinhoHeapInstallOnBypass",
           "kinds": []
         }
@@ -16870,10 +16863,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/costs.ts#abilityCost",
-          "kinds": []
-        },
-        {
           "site": "src/state/keywordsAndCredits/runnerCredits.ts#activeCreditLockEvent",
           "kinds": []
         },
@@ -23820,10 +23809,6 @@
         },
         {
           "site": "src/state/keywordsAndCredits/basicTrashResource.ts#isInstalledResource",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/costs.ts#abilityCost",
           "kinds": []
         },
         {

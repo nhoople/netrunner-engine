@@ -19,7 +19,6 @@ import type { RuleCite } from "../state/types/restrictions.js";
 import { CR } from "../timing/labels.js";
 import { withCorpCardsInstalledOnThem } from "../state/hostingAndTrash/host.js";
 import { rezCard } from "../state/rez/rez.js";
-import { forfeitableAgendas } from "../state/keywordsAndCredits/payability.js";
 
 function fail(error: string, cites: RuleCite[]): ApplyResult {
   return { ok: false, error, cites };
@@ -29,8 +28,8 @@ export function approachedIceId(state: GameState): string | null {
   return iceAtRunnerPosition(state);
 }
 
+/** Forfeit one of `forfeitableAgendas`, the choice its callers offer (CR 8.2.5). */
 function forfeitSpecificAgenda(state: GameState, id: string): void {
-  if (!forfeitableAgendas(state, "corp").includes(id)) return;
   const card = state.cards[id]!;
   state.corp.scoreArea = state.corp.scoreArea.filter((x) => x !== id);
   state.lastForfeitedAgendaPoints = card.agendaPoints ?? 0;

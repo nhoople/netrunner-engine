@@ -1149,6 +1149,7 @@ export function playEvent(
     // the server is paid later, once the event resolves, so credits gained in
     // between can pay it (Ken "Express" Tenma; CR 8.6.7e, 6.3.2b): each X is
     // tried.
+    // Stryker disable next-line ConditionalExpression,LogicalOperator: equivalent: it only skips trial plays that nothing can refuse
     const costToRun = serverId !== undefined && hasCostToRun(state, serverId);
     const reachesRun = (x: number) => {
       const trial = cloneState(state);

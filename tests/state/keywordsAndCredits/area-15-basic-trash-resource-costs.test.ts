@@ -21,17 +21,20 @@ import { expectStateDelta, snapshot } from "../../effects/kind-coverage.js";
 import { anyOrder } from "../../helpers/choices.js";
 import {
   act,
+  corpInstall,
   declineOffer,
   endTurn,
   newGame,
   passRun,
+  rez,
   runnerInstall,
   startRun,
   takeListed,
+  toCorpAction,
   toRunnerAction,
 } from "../../helpers/game.js";
 import { engineIdView } from "../../helpers/seatView.js";
-import { setZone } from "../../helpers/setup.js";
+import { putCard, setZone } from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -52,10 +55,12 @@ interface Table {
   sebastiao: boolean;
   /** The Runner has stolen Government Contracts (3 points), so threat 3 is on (CR 1.17.1a). */
   threat: boolean;
+  /** The agenda stolen for the threat: Government Contracts unless named. */
+  agenda?: "merger";
   /** Exactly the cards in HQ. */
   hq: readonly string[];
   /** The one resource installed: Manuel unless named. */
-  resource?: "manuel-lattes-de-moura" | "kati-jones";
+  resource?: "manuel-lattes-de-moura" | "kati-jones" | "same-old-thing";
 }
 
 /** The Runner plays Privileged Access and takes its tag, installing nothing. */
@@ -77,7 +82,7 @@ function corpTurn(table: Table): GameState {
   let s = newGame({
     hq: ["ice-wall", "enigma", "pad-campaign"],
     // The Corp draws Hedge Fund on turn 1; the agenda is then on top.
-    rd: ["hedge-fund", "government-contracts"],
+    rd: ["hedge-fund", table.agenda ?? "government-contracts"],
     grip: [resource, "privileged-access"],
     ...(table.sebastiao ? { runnerIdentity: SEBASTIAO } : {}),
   });
@@ -295,5 +300,35 @@ describe("control: when only one of the two costs applies, the basic action cost
   it("Manuel below threat 3, another identity: no card from HQ is part of the cost (CR 5.2.6g, 9.3.6f)", () => {
     const s = corpTurn({ sebastiao: false, threat: false, hq: [WALL] });
     expectPaid(trashResource(s, MANUEL, []), MANUEL, []);
+  });
+
+  it("Same Old Thing, which has no subtype, at threat 3 with Sebastião: it is no connection, so no card from HQ is part of the cost (CR 5.2.6g)", () => {
+    const s = corpTurn({ ...BOTH, resource: "same-old-thing", hq: [WALL] });
+    expectPaid(
+      trashResource(s, "same-old-thing-1", []),
+      "same-old-thing-1",
+      [],
+    );
+  });
+
+  it("Manuel at threat 3 after Malia Z0L0K4 took its abilities, another identity: no card from HQ is part of the cost (CR 5.2.6g)", () => {
+    let s = corpTurn({ sebastiao: false, threat: true, hq: [WALL] });
+    const malia = putCard(s, "malia-z0l0k4", "corp:hq").id;
+    s = rez(corpInstall(s, malia, "new"), malia);
+    s = toCorpAction(
+      takeListed(s, { type: "choose_option", optionId: `malia:${MANUEL}` })
+        .state,
+    );
+    expectPaid(trashResource(s, MANUEL, []), MANUEL, []);
+  });
+
+  it("Manuel with a stolen Merger, worth 3 points to the Runner only: threat 3 is on, so 1 card from HQ is part of the cost (CR 1.17.1a)", () => {
+    const s = corpTurn({
+      sebastiao: false,
+      threat: true,
+      agenda: "merger",
+      hq: [WALL],
+    });
+    expectPaid(trashResource(s, MANUEL, [WALL]), MANUEL, [WALL]);
   });
 });

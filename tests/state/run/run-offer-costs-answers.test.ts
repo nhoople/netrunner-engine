@@ -327,18 +327,28 @@ describe("Reprise adds a card to HQ before its run, so what R&D costs to run is 
  * turn 1, and with `login`, Enhanced Login Protocol played on the Corp's turn
  * 1. With `clicks` 1, three Beach Parties took the other clicks as the turn
  * began: a lost click is not a spent one, so the last is the first the Runner
- * spends (CR 1.11.4). `extra` cards stay in the grip.
+ * spends (CR 1.11.4). With `ruhr`, the Corp also plays Hedge Fund and rezzes
+ * Ruhr Valley in the root of Archives (5 + 4 - 2 - 6 credits). `extra` cards
+ * stay in the grip.
  */
 function mustRun(
-  opts: { login: boolean; clicks: 1 | 4 },
+  opts: { login: boolean; clicks: 1 | 4; ruhr?: boolean },
   extra: string[] = [],
 ): GameState {
   const parties = opts.clicks === 1 ? [1, 2, 3] : [];
   let s = newGame({
-    hq: opts.login ? ["enhanced-login-protocol"] : [],
+    hq: [
+      ...(opts.login ? ["enhanced-login-protocol"] : []),
+      ...(opts.ruhr ? ["hedge-fund", "ruhr-valley"] : []),
+    ],
     grip: ["always-be-running", ...parties.map(() => "beach-party"), ...extra],
   });
+  if (opts.ruhr) s = play(s, "hedge-fund-1");
   if (opts.login) s = play(s, "enhanced-login-protocol-1");
+  if (opts.ruhr) {
+    s = corpInstall(s, RUHR, { root: "archives" });
+    s = rez(s, RUHR);
+  }
   s = install(
     toRunnerAction(s),
     "always-be-running-1",
@@ -437,6 +447,21 @@ describe("Always Be Running with Enhanced Login Protocol: the Runner may decline
     expect(ran.run?.attackedServerId).toBe("hq");
     expect(ran.runner.clicks).toBe(2);
     expect(ran.runner.credits).toBe(s.runner.credits);
+  });
+
+  it("with 1 click, the only answer is to decline the additional cost (CR 1.16.10b)", () => {
+    const s = mustRun({ login: true, clicks: 1 });
+    const asked = takeListed(s, basic("hq")).state;
+    expect(asked.pendingChoice!.options.map((o) => o.label)).toEqual([
+      "Decline the additional cost",
+    ]);
+  });
+
+  it("with 1 click and Ruhr Valley rezzed in the root of Archives, the basic run on HQ is still asked about and the one on Archives is not offered (CR 1.16.10b, 6.3.2b)", () => {
+    const s = mustRun({ login: true, clicks: 1, ruhr: true });
+    expect(s.cards[RUHR]?.rezzed, "setup: Ruhr Valley").toBe(true);
+    expect(legalActions(s)).toContainEqual(basic("hq"));
+    expectNotAllowed(s, basic("archives"));
   });
 
   it("control: with 1 click, no answer starts a run on HQ, since it costs 2 clicks (CR 1.16.10b)", () => {

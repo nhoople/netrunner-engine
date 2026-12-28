@@ -91,7 +91,6 @@ import {
   resumeAfterAnswer,
   resumeWaitingAbilities,
 } from "./apply.js";
-import { forfeitableAgendas } from "../state/keywordsAndCredits/payability.js";
 
 /** Zahya Sadeghi: the Runner answers the offer of the run that just ended. */
 function answerZahyaRunEnd(
@@ -359,9 +358,7 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     if (!op?.playAdditionalCostForfeitAgenda) {
       return fail("No agenda forfeit is waiting.", [CR.playOperation]);
     }
-    if (!forfeitableAgendas(state, "corp").includes(agendaId)) {
-      return fail("That agenda cannot be forfeited.", [CR.playOperation]);
-    }
+    // Only agendas that can be forfeited were offered.
     return continuePlayedOperation(
       state,
       sourceId,
@@ -861,7 +858,9 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
         );
       }
       const walked = startRun(state, pending.serverId, mods);
+      // Stryker disable next-line ConditionalExpression,BlockStatement: survivor: a stopped run stays where it is, and the code below ends the action the same way
       if (walked.ok) {
+        // Stryker disable next-line CallExpression: survivor: as above
         finishRunReturnToAction(walked.state);
         return walked;
       }

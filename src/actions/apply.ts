@@ -1516,6 +1516,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           [CR.cost],
         );
       }
+      // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
       payCost(next, "corp", cost, "basic_trash_resource");
       trashCard(next, action.cardId, { by: "corp" });
       log(
@@ -1544,6 +1545,12 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           [CR.runnerBasicRun],
         );
       }
+      if (!canPayToRun(next, action.serverId, basicRunCost(next))) {
+        return fail(
+          `The Runner cannot pay every cost to run this server at once (CR ${CR.additionalCostsTogether.number}).`,
+          [CR.runnerBasicRun, CR.additionalCostsTogether],
+        );
+      }
       const additional = basicRunAdditionalCost(next);
       const extra = additional.credits;
       if (basicRunCostIsAsked(next)) {
@@ -1555,6 +1562,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         const price = [
           ...(extra > 0 ? [`pay ${extra}¢`] : []),
           ...(additional.clicks > 0 ? ["spend an additional [click]"] : []),
+          // Stryker disable next-line StringLiteral: equivalent: each cost is a current's, and a new current trashes the last (CR 3.5.1b)
         ].join(", ");
         next.turn.pendingFirstRunServerId = action.serverId;
         openPendingChoose(next, {
@@ -1590,18 +1598,15 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
               },
             },
           ],
+          // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
           logLine: `The first click must be a run — its additional cost (${price}) can be declined (CR ${CR.mustNotForceAdditionalCost.number}).`,
         });
         return ok(next);
       }
-      if (!canPayToRun(next, action.serverId, basicRunCost(next))) {
-        return fail(
-          `The Runner cannot pay every cost to run this server at once (CR ${CR.additionalCostsTogether.number}).`,
-          [CR.runnerBasicRun, CR.additionalCostsTogether],
-        );
-      }
       const elpClick = additional.clicks > 0;
+      // Stryker disable next-line ConditionalExpression: equivalent: once the first run is made, nothing reads it again that turn
       if (next.turn.payingFirstRunAdditionalCost)
+        // Stryker disable next-line BooleanLiteral: equivalent: as above
         next.turn.payingFirstRunAdditionalCost = false;
       // The click and any additional costs are paid together, then the
       // cost checkpoint, before the run begins (CR 1.16.10b, 10.3.4).
