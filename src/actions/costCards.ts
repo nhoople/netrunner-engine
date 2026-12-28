@@ -148,8 +148,8 @@ function cardPlayedPayingCosts(effect: Effect): string | undefined {
     default:
       return undefined;
   }
-  // Stryker restore ConditionalExpression
 }
+// Stryker restore ConditionalExpression
 
 /**
  * An option that plays a card by an ability: its additional cost is part of
