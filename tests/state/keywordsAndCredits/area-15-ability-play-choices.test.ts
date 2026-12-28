@@ -4,7 +4,12 @@
  * 1.16.10a, 1.16.10b).
  */
 import { describe, expect, it } from "vitest";
-import { evalEffect, getPublicView } from "../../../src/index.js";
+import {
+  applyAction,
+  CR,
+  evalEffect,
+  getPublicView,
+} from "../../../src/index.js";
 import type { Action, Effect, GameState } from "../../../src/index.js";
 import {
   act,
@@ -356,5 +361,34 @@ describe("Sudden Commandment's play from HQ: which additional costs it pays (CR 
     );
     s = takeListed(s, optionFor(s, "Priority Requisition")).state;
     expect(s.corp.scoreArea).toEqual(["hostile-takeover-s"]);
+  });
+
+  it("an operation the Corp cannot pay for by now stays in HQ, and nothing is paid (CR 1.16.4b)", () => {
+    const s = board(["celebrity-gift"]);
+    s.corp.credits = 2;
+    const r = evalEffect(
+      { state: s, sourceId: "synchrocyclotron-1" },
+      {
+        op: "do",
+        action: { kind: "play_hq_operation_card", cardId: "celebrity-gift-1" },
+      },
+    );
+    expect(r).toEqual({ ok: true });
+    expect(s.corp.hand).toContain("celebrity-gift-1");
+    expect(s.corp.credits).toBe(2);
+  });
+});
+
+describe("An operation whose additional cost cannot be paid is refused (CR 1.16.10b)", () => {
+  it("Mutate with no rezzed ice to trash: refused by the rule for playing an operation, and nothing is paid", () => {
+    const s = newGame({ hq: ["mutate"] });
+    const r = applyAction(s, { type: "play_operation", cardId: "mutate-1" });
+    expect(r).toMatchObject({
+      ok: false,
+      error: "The Corp cannot pay all the costs to play this operation.",
+    });
+    expect(!r.ok && r.cites.map((c) => c.number)).toEqual([
+      CR.playOperation.number,
+    ]);
   });
 });

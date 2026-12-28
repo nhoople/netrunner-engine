@@ -32,11 +32,19 @@ function runnerTurn(opts: {
   heap?: string[];
   credits: number;
   studentLoans?: boolean;
+  blacklist?: boolean;
 }): GameState {
-  let s = newGame({ hq: ["student-loans"], grip: opts.grip ?? [] });
+  let s = newGame({
+    hq: ["student-loans", "blacklist"],
+    grip: opts.grip ?? [],
+  });
   if (opts.studentLoans) {
     s = corpInstall(s, "student-loans-1", "new");
     s = rez(s, "student-loans-1");
+  }
+  if (opts.blacklist) {
+    s = corpInstall(s, "blacklist-1", "new");
+    s = rez(s, "blacklist-1");
   }
   s = toRunnerAction(s);
   // How these cards came to be where they are does not matter here.
@@ -242,5 +250,33 @@ describe("Same Old Thing playing Moshing: the cards that pay for it are picked f
     expect(s.runner.discardPile).toEqual(
       expect.arrayContaining(["diesel-1", "easy-mark-1", "corroder-1"]),
     );
+  });
+});
+
+describe("Blacklist: cards cannot leave the Runner's heap (CR 1.2.2)", () => {
+  const usable = (blacklist: boolean) =>
+    act(
+      runnerTurn({
+        installed: ["same-old-thing"],
+        heap: ["easy-mark"],
+        credits: 5,
+        blacklist,
+      }),
+      {
+        type: "use_paid_ability",
+        cardId: "in-same-old-thing",
+        abilityId: "sot-play",
+      },
+    );
+
+  it("Same Old Thing cannot play Easy Mark from the heap", () => {
+    const s = usable(true);
+    expect(s.pendingChoice).toBeNull();
+    expect(s.runner.credits).toBe(5);
+    expect(s.runner.discardPile).toContain("heap-0");
+  });
+
+  it("control: without Blacklist Easy Mark is offered", () => {
+    expect(labels(usable(false))).toEqual(["Play Easy Mark (0¢)"]);
   });
 });

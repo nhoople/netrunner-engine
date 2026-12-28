@@ -23,8 +23,8 @@ export function canPlayByAbility(
   cardId: string,
   opts: { ignoreAdditional?: boolean; ignoreAllCosts?: boolean } = {},
 ): boolean {
-  const card = state.cards[cardId];
-  if (card?.type !== "event" && card?.type !== "operation") return false;
+  const card = state.cards[cardId]!;
+  if (card.type !== "event" && card.type !== "operation") return false;
   // A priority card is played only with the basic action (CR 1.11.4).
   if (card.playRequiresFirstClick) return false;
   if (state.runner.discardPile.includes(cardId) && runnerHeapLocked(state)) {

@@ -113,9 +113,9 @@ export function applyPlayKinds(
     }
 
     case "play_event_from_heap_paying_costs": {
-      const candidates = state.runner.discardPile.filter(
-        (id) =>
-          state.cards[id]?.type === "event" && canPlayByAbility(state, id),
+      // Only an event can be played from the heap: `canPlayByAbility` says so.
+      const candidates = state.runner.discardPile.filter((id) =>
+        canPlayByAbility(state, id),
       );
       if (candidates.length === 0) {
         log(

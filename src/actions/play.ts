@@ -652,6 +652,7 @@ export function playOperation(
     !canPayAll(
       state,
       "corp",
+      // Stryker disable next-line ObjectLiteral: equivalent: the [click]s are checked above, and no operation's other additional cost spends one
       playCostParts(state, card, { basicClick: !fromAbility }),
       playingCard(cardId),
     )
@@ -795,6 +796,7 @@ export function continuePlayedOperation(
       `Play cost of ${paidCredits}¢ paid (CR ${CR.playCostStep.number}).`,
     );
     // Paid with the play cost, not before it (CR 1.16.10b).
+    // Stryker disable next-line ConditionalExpression: equivalent: with no agenda named, nothing is found to forfeit
     if (forfeitAgendaId) forfeitSpecificAgenda(state, forfeitAgendaId);
     unpaid = payPlayAdditionalCost(state, card, CR.playOperation);
   });
@@ -1115,6 +1117,7 @@ export function playEvent(
   }
   const ignoredBy = doubleEventAdditionalCostIgnoredBy(state, card);
   const extraClick = ignoredBy ? 0 : eventAdditionalClicks(card);
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: log line only; tests check state, not the log (log-reading baseline)
   if (ignoredBy && eventAdditionalClicks(card) > 0) {
     log(
       state,

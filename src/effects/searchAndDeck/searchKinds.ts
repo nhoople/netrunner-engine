@@ -1097,7 +1097,7 @@ export function applySearchKinds(
         (state.cards[id]?.subtypes ?? []).includes("alliance"),
       );
       const pick = found[0];
-      if (pick && state.cards[pick]?.type === "operation") {
+      if (pick && state.cards[pick]!.type === "operation") {
         return evalEffect(
           ctx,
           fx.do({ kind: "play_resolve", cardId: pick, reveal: true }),

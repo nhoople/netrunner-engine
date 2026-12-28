@@ -547,14 +547,11 @@ export function applyTurnAndActionKinds(
     case "play_current_from_hq_or_archives": {
       const cands = [
         ...new Set([...state.corp.hand, ...state.corp.discardPile]),
-      ].filter((id) => {
-        const c = state.cards[id];
-        return (
-          c?.type === "operation" &&
-          (c.subtypes ?? []).includes("current") &&
-          canPlayByAbility(state, id)
-        );
-      });
+      ].filter(
+        (id) =>
+          state.cards[id]!.subtypes?.includes("current") &&
+          canPlayByAbility(state, id),
+      );
       // "May": asked whenever HQ or Archives holds a card hidden from the
       // Runner, even with no current, its count hidden (CR 10.2.2a, 10.2.2b).
       const opened = openHiddenZoneChoice(state, {
