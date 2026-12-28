@@ -164,17 +164,18 @@ export function copyOptionalCardFields(card: CardInstance, def: CardDef): void {
   }
   if (def.onPlay) card.onPlay = structuredClone(def.onPlay);
   const playCost = def.playAdditionalCost;
-  if (
-    playCost?.op === "do" &&
-    playCost.action.kind === "spend_click_additional_cost"
-  ) {
-    // Reuse: an additional [click] to play is one cost however the card data
-    // writes it, so it is priced, discounted and paid with every other
-    // double's (CR 1.16.2, 1.16.10b).
-    card.playAdditionalClick = true;
-    // Stryker disable next-line ConditionalExpression: equivalent: copying a cost the card does not have leaves it without one
-  } else if (def.playAdditionalCost) {
-    card.playAdditionalCost = structuredClone(def.playAdditionalCost);
+  if (playCost) {
+    if (
+      playCost.op === "do" &&
+      playCost.action.kind === "spend_click_additional_cost"
+    ) {
+      // Reuse: an additional [click] to play is one cost however the card data
+      // writes it, so it is priced, discounted and paid with every other
+      // double's (CR 1.16.2, 1.16.10b).
+      card.playAdditionalClick = true;
+    } else {
+      card.playAdditionalCost = structuredClone(playCost);
+    }
   }
   if (def.onScore) card.onScore = structuredClone(def.onScore);
   if (def.onForfeit) card.onForfeit = structuredClone(def.onForfeit);
