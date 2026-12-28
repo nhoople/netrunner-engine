@@ -6,7 +6,12 @@
  * subtype, not a double (CR 2.16.7e).
  */
 import { describe, expect, it } from "vitest";
-import { applyAction, evalEffect, legalActions } from "../../../src/index.js";
+import {
+  applyAction,
+  effectiveOperationExtraClicks,
+  evalEffect,
+  legalActions,
+} from "../../../src/index.js";
 import type { Action, Effect, GameState } from "../../../src/index.js";
 import {
   act,
@@ -200,5 +205,17 @@ describe("Synchrocyclotron and a double played through Accelerated Diagnostics (
       "Hedge Fund",
     );
     expect(clicksToPlay(s, FIRST)).toBe(1);
+  });
+});
+
+describe("Synchrocyclotron lowers only a double (CR 2.16.7e)", () => {
+  // Every printed operation with an extra click is a double or a triple, so
+  // the price function is asked directly, as the game host asks it.
+  it("an operation with an extra click and no subtypes still costs that click", () => {
+    const s = turnTwo(true);
+    const double = s.cards[FIRST]!;
+    expect(effectiveOperationExtraClicks(s, double)).toBe(0);
+    const { subtypes: _double, ...plain } = double;
+    expect(effectiveOperationExtraClicks(s, plain)).toBe(1);
   });
 });
