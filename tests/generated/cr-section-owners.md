@@ -48,7 +48,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 168 | 396 | 111 |
 | 1.14 | Ownership and Control | area 11 |  | 116 | 352 | 130 |
 | 1.15 | Targets | area 11 |  | 83 | 467 | 144 |
-| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 464 | 1523 | 300 |
+| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 464 | 1524 | 300 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 46 | 106 | 47 |
 | 1.18 | Advancing Cards | area 12 |  | 29 | 113 | 41 |
 | 1.19 | Trashing | area 1 |  | 132 | 103 | 58 |
