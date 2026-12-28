@@ -172,6 +172,7 @@ export function copyOptionalCardFields(card: CardInstance, def: CardDef): void {
     // writes it, so it is priced, discounted and paid with every other
     // double's (CR 1.16.2, 1.16.10b).
     card.playAdditionalClick = true;
+    // Stryker disable next-line ConditionalExpression: equivalent: copying a cost the card does not have leaves it without one
   } else if (def.playAdditionalCost) {
     card.playAdditionalCost = structuredClone(def.playAdditionalCost);
   }

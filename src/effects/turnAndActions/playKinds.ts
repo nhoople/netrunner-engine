@@ -177,7 +177,7 @@ export function applyPlayKinds(
       // Stryker disable next-line ConditionalExpression,BooleanLiteral,ObjectLiteral: defensive: only an event that can be paid for is offered, and nothing is spent between offering and playing it
       if (!paid) return { ok: true };
       // The played event is trashed by the Runner (CR 3.5.1, 8.6.7g).
-      trashCard(state, cardId, { by: "runner", faceup: true });
+      trashCard(state, cardId, { by: "runner" });
       log(
         state,
         `Runner plays ${card.title} from heap (CR ${CR.playEvent.number}).`,

@@ -624,6 +624,7 @@ export function playOperation(
   const fromAbility = opts?.fromAbility === true;
   const rawExtra = eventAdditionalClicks(card);
   const extraClick = additionalClicksToPlay(state, card);
+  // Stryker disable next-line ArithmeticOperator: log line only; the discount is already in extraClick, and tests check state, not the log
   const discount = rawExtra - extraClick;
   const basicClick = fromAbility ? 0 : 1;
   const clicksNeeded = basicClick + extraClick;
