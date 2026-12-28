@@ -48,7 +48,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 168 | 396 | 111 |
 | 1.14 | Ownership and Control | area 11 |  | 115 | 352 | 130 |
 | 1.15 | Targets | area 11 |  | 83 | 468 | 145 |
-| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 488 | 1698 | 316 |
+| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 488 | 1699 | 316 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 46 | 108 | 48 |
 | 1.18 | Advancing Cards | area 12 |  | 29 | 113 | 41 |
 | 1.19 | Trashing | area 1 |  | 131 | 107 | 60 |
@@ -121,8 +121,8 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.7 | Searching for Cards | area 13 |  | 251 | 576 | 84 |
 | 8.8 | Swapping Cards | area 3 |  | 103 | 247 | 47 |
 | 9.1 | General | fidelity |  | 168 | 488 | 118 |
-| 9.2 | Timing and Priority | fidelity |  | 215 | 612 | 167 |
-| 9.3 | Interpreting Card Text | fidelity |  | 95 | 244 | 91 |
+| 9.2 | Timing and Priority | fidelity |  | 215 | 613 | 168 |
+| 9.3 | Interpreting Card Text | fidelity |  | 95 | 246 | 92 |
 | 9.4 | Static Abilities | standardization |  | 8 | 73 | 16 |
 | 9.5 | Paid Abilities | area 11 |  | 138 | 117 | 49 |
 | 9.6 | Conditional Abilities | fidelity |  | 282 | 648 | 157 |
