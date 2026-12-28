@@ -11,7 +11,9 @@
  */
 import { describe, expect, it } from "vitest";
 import { applyAction, legalActions } from "../../../src/index.js";
-import type { Action, GameState } from "../../../src/index.js";
+import type { Action, Effect, GameState } from "../../../src/index.js";
+import { copyOptionalCardFields } from "../../../src/cards/copyOptionalCardFields.js";
+import { getCardDef } from "../../../src/cards/load.js";
 import { expectStateDelta, snapshot } from "../../effects/kind-coverage.js";
 import {
   act,
@@ -237,5 +239,32 @@ describe("a double played by Bryan Stinson's ability and Synchrocyclotron (CR 8.
     const s = downToOneClick(playByBryan(HEDGE, 9));
     expect(legalActions(s)).toContainEqual(playing(SHUFFLE));
     expect(clicksToPlay(s, SHUFFLE)).toBe(1);
+  });
+});
+
+describe("How a printed additional cost to play is read from the card data (CR 1.16.10b)", () => {
+  const readFrom = (playAdditionalCost: Effect) => {
+    const card = structuredClone(
+      newGame({ hq: ["mutate"] }).cards["mutate-1"]!,
+    );
+    delete card.playAdditionalCost;
+    copyOptionalCardFields(card, {
+      ...getCardDef("mutate"),
+      playAdditionalCost,
+    });
+    return card;
+  };
+  const click: Effect = {
+    op: "do",
+    action: { kind: "spend_click_additional_cost" },
+  };
+
+  it("only a lone [click] becomes the additional [click] every double has; a cost of several parts is kept whole", () => {
+    expect(readFrom(click)).toMatchObject({ playAdditionalClick: true });
+    expect(readFrom(click).playAdditionalCost).toBeUndefined();
+
+    const several: Effect = { op: "seq", effects: [click, click] };
+    expect(readFrom(several).playAdditionalCost).toEqual(several);
+    expect(readFrom(several).playAdditionalClick).toBeUndefined();
   });
 });
