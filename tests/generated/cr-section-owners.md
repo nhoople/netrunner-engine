@@ -69,7 +69,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 2.13 | Faction Affiliation | reference |  | 0 | 3 | 1 |
 | 2.14 | Influence Cost | area 16 |  | 2 | 16 | 5 |
 | 2.15 | Card Type | reference |  | 0 | 4 | 3 |
-| 2.16 | Subtypes | reference |  | 3 | 24 | 9 |
+| 2.16 | Subtypes | reference |  | 3 | 25 | 9 |
 | 2.17 | Text Box | reference |  | 0 | 3 | 1 |
 | 2.18 | Server Indicator | reference |  | 1 | 6 | 4 |
 | 3.1 | Identities | reference |  | 10 | 18 | 9 |
