@@ -1559,11 +1559,12 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           clicks: 1 + additional.clicks,
           credits: extra,
         });
-        const price = [
+        const fees = [
           ...(extra > 0 ? [`pay ${extra}¢`] : []),
           ...(additional.clicks > 0 ? ["spend an additional [click]"] : []),
-          // Stryker disable next-line StringLiteral: equivalent: each cost is a current's, and a new current trashes the last (CR 3.5.1b)
-        ].join(", ");
+        ];
+        // Stryker disable next-line StringLiteral: equivalent: each cost is a current's, and a new current trashes the last (CR 3.5.1b)
+        const price = fees.join(", ");
         next.turn.pendingFirstRunServerId = action.serverId;
         openPendingChoose(next, {
           sourceId: next.runner.identityId,

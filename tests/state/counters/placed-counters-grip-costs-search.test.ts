@@ -251,10 +251,21 @@ describe("Dummy Box needs a grip card of the same type (CR 1.16.1)", () => {
       prompt: "Choose a card to trash from the grip as a cost (1 of 1).",
       hiddenFromOpponent: true,
     });
-    const t = must(asked, {
+    const paid = applyAction(asked, {
       type: "choose_option",
       optionId: "cost-card:grip-b",
     });
+    if (!paid.ok) throw new Error(paid.error);
+    // The Runner's own trash, to pay a cost (CR 1.16.3).
+    expect(paid.events).toContainEqual(
+      expect.objectContaining({
+        kind: "trash_card",
+        card: "grip-b",
+        by: "runner",
+        cause: "cost",
+      }),
+    );
+    const t = paid.state;
     expect(t.runner.discardPile).toEqual(["grip-b"]);
     expect(t.runner.hand.sort()).toEqual(["event", "grip-a"]);
     expect(t.runner.installed).toContain("prog");

@@ -304,11 +304,11 @@ export function abilityCost(
     }),
     ...(effect.op === "do" ? COST_OF_KIND[effect.action.kind] : undefined),
   };
-  if ((base.creditsPerEncounterSubroutine ?? 0) > 0 && state.run?.encounter) {
+  const perSubroutine = base.creditsPerEncounterSubroutine;
+  if (perSubroutine && state.run?.encounter) {
     const ice = state.cards[state.run.encounter.iceId]!;
     const subs = ice.subroutines!.length;
-    const per = base.creditsPerEncounterSubroutine ?? 0;
-    base.credits = (base.credits ?? 0) + per * subs;
+    base.credits = (base.credits ?? 0) + perSubroutine * subs;
     delete base.creditsPerEncounterSubroutine;
   }
   if (base.powerCountersEqualEncounterStrength && state.run?.encounter) {
@@ -328,8 +328,8 @@ export function abilityCost(
     delete base.creditsX;
   }
   const discount =
-    source?.paidAbilityCreditDiscountIfOwnInstalledTrashedThisTurn ?? 0;
-  if (discount > 0 && state.turn.runnerTrashedOwnInstalledThisTurn) {
+    source?.paidAbilityCreditDiscountIfOwnInstalledTrashedThisTurn;
+  if (discount && state.turn.runnerTrashedOwnInstalledThisTurn) {
     base.credits = Math.max(0, (base.credits ?? 0) - discount);
   }
   const runEventDiscount = source?.paidAbilityCreditDiscountIfRunEventActive;
@@ -827,15 +827,13 @@ export function payCost(
       const hostedAside = state.pendingTrashSetAsideHosted;
       if (hostedAside?.sourceId === source.id) {
         state.pendingTrashSetAsideHosted = undefined;
-        const ids = source.hostedCardIds!.filter((id) => state.cards[id]);
+        const ids = [...source.hostedCardIds!];
         if (ids.length > 0) {
           // Only Runner cards act on the cards they hosted once trashed.
-          const side = "runner";
-          const bag = "setAside";
           // Every card with such an ability hosts its cards facedown (Street
           // Peddler, Read-Write Share, Bookmark), and they keep that face as
           // one group (CR 4.8.6, 4.8.7).
-          enterSetAside(state, ids, { side, faceup: false, bag });
+          enterSetAside(state, ids, { side: "runner", faceup: false });
           state.resolvingSetAsideHosted = { sourceId: source.id, cardIds: ids };
           log(
             state,
@@ -974,6 +972,7 @@ export function payInstallCost(
   forCard?: CardInstance,
   destinationServerId?: ServerId,
 ): void {
+  // Stryker disable next-line StringLiteral: equivalent: the name says what opened the checkpoint, and nothing reads it
   withCostCheckpoint(state, "install_cost", () => {
     const use: CreditUse = forCard
       ? { for: "install", cardId: forCard.id, serverId: destinationServerId }
