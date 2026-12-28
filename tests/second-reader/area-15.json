@@ -191,7 +191,9 @@
     "run-cost-to-run-hired-help-dirty-laundry",
     "run-cost-to-run-ruhr-valley-one-click",
     "run-cost-to-run-ruhr-valley-one-click-sneakdoor",
-    "run-cost-to-run-ruhr-valley-sneakdoor"
+    "run-cost-to-run-ruhr-valley-sneakdoor",
+    "6.3.2b-costs-together",
+    "6.3.2b-costs-answers"
   ],
   "cases": [
     {
@@ -18588,6 +18590,557 @@
           "observe": "run.server",
           "equals": "HQ",
           "why": "Not a README key: the server the run in progress is attacking, named as the README names servers. The Runner named HQ and paid Earth Station's credit with the credit Ken gave. CR 6.3.2: \"the Runner announces a server to be the attacked server\", here HQ."
+        }
+      ]
+    },
+    {
+      "id": "6.3.2b-costs-answers#a",
+      "example": "6.3.2b-costs-answers",
+      "confidence": "derived",
+      "rules": [
+        "5.2.7e",
+        "5.2.2c",
+        "1.16.2c",
+        "8.6.2a",
+        "1.16.1d",
+        "8.6.7b",
+        "8.6.7d",
+        "8.6.7e",
+        "8.6.7f",
+        "10.3.2",
+        "6.3.2b",
+        "6.9.1a",
+        "1.16.10b"
+      ],
+      "cards": [
+        "Bribery",
+        "Ken \"Express\" Tenma: Disappeared Clone",
+        "Earth Station: SEA Headquarters"
+      ],
+      "position": "Runner's turn, action phase: 4 clicks, 0 credits in the credit pool, no click spent and no run event played yet this turn. Runner identity: Ken \"Express\" Tenma: Disappeared Clone (\"The first time each turn you play a run event, gain 1[credit].\"). Bribery is in the grip. Bribery is a run event whose play cost is X credits (the lookup prints \"playCost 0\" for an X cost, as it does for Psychographics, which the example under CR 1.16.2c calls \"a play cost of X\"). Corp identity: Earth Station: SEA Headquarters on its unflipped side, which reads \"As an additional cost to run HQ, the Runner must pay 1[credit].\" No ice protects HQ. Nothing else on either side gives or takes credits.",
+      "steps": [
+        {
+          "label": "play-bribery",
+          "do": "The Runner takes the basic action \"[click]: Play 1 event from the grip.\" with Bribery, chooses X = 0 and makes Bribery's run on HQ, paying each cost when it comes due (in whichever order the engine asks for X and for the server). If the engine takes the move, read the state once the run has begun (the paid ability window of step 6.9.1e), before either player acts in it. If it refuses the move, read the state as it stands."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-bribery",
+          "observe": "legal(play-bribery)",
+          "equals": true,
+          "why": "The play cost is the click of the basic action (CR 5.2.7e) plus X = 0 credits, and \"A cost of 0 can still be paid\" (CR 1.16.1d). X is chosen \"at the time the play cost is paid\" (CR 8.6.2a), which is step 8.6.7b. The 1 credit to run HQ is not part of the play cost: \"Any costs to run a server must be paid at the time that server is announced as the attacked server\" (CR 6.3.2b), and the server is announced at step 6.9.1a, inside \"Make a run.\" at step 8.6.7f. Between the two, Ken's ability has paid out (see runner.credits), so the Runner can pay it."
+        },
+        {
+          "at": "play-bribery",
+          "observe": "run.active",
+          "equals": true,
+          "why": "Bribery: \"Make a run.\" When HQ is announced the Runner holds the 1 credit from Ken and pays Earth Station's \"As an additional cost to run HQ, the Runner must pay 1[credit].\" in full (CR 6.3.2b, 1.16.10b), so the run begins."
+        },
+        {
+          "at": "play-bribery",
+          "observe": "run.server",
+          "equals": "HQ",
+          "why": "HQ is the server the Runner announces at step 6.9.1a, and its cost to run was paid (CR 6.3.2b)."
+        },
+        {
+          "at": "play-bribery",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "0 - 0 (X, step 8.6.7b) + 1 (Ken: \"The first time each turn you play a run event, gain 1[credit].\" Its condition is met at step 8.6.7d and it resolves in the reaction window after the checkpoint of step 8.6.7e, CR 10.3.2; CR 5.2.2c: such an ability \"resolves after the action's trigger cost is paid, before the effects of the action itself\") - 1 (Earth Station, paid when HQ is announced, CR 6.3.2b) = 0."
+        },
+        {
+          "at": "play-bribery",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "One click for the basic action to play an event (CR 5.2.7e). Nothing here adds a click to the cost."
+        }
+      ]
+    },
+    {
+      "id": "6.3.2b-costs-answers#b",
+      "example": "6.3.2b-costs-answers",
+      "confidence": "derived",
+      "rules": [
+        "5.2.7e",
+        "5.2.2c",
+        "1.16.1",
+        "1.16.2c",
+        "8.6.2a",
+        "8.6.7b",
+        "8.6.7d",
+        "8.6.7e",
+        "8.6.7f",
+        "10.3.2",
+        "6.3.2b",
+        "6.9.1a",
+        "1.16.10b"
+      ],
+      "cards": [
+        "Bribery",
+        "Ken \"Express\" Tenma: Disappeared Clone",
+        "Earth Station: SEA Headquarters"
+      ],
+      "position": "Runner's turn, action phase: 4 clicks, 2 credits in the credit pool, no click spent and no run event played yet this turn. Runner identity: Ken \"Express\" Tenma: Disappeared Clone (\"The first time each turn you play a run event, gain 1[credit].\"). Bribery is in the grip. Bribery is a run event whose play cost is X credits (the lookup prints \"playCost 0\" for an X cost, as it does for Psychographics, which the example under CR 1.16.2c calls \"a play cost of X\"). Corp identity: Earth Station: SEA Headquarters on its unflipped side, which reads \"As an additional cost to run HQ, the Runner must pay 1[credit].\" No ice protects HQ. Nothing else on either side gives or takes credits.",
+      "steps": [
+        {
+          "label": "x-0",
+          "do": "From the starting position: the Runner takes the basic action to play Bribery, chooses X = 0 and makes Bribery's run on HQ, paying each cost when it comes due (in whichever order the engine asks for X and for the server). The move counts as legal only if it can end in a run on HQ with X = 0."
+        },
+        {
+          "label": "x-1",
+          "do": "From the starting position: the Runner takes the basic action to play Bribery, chooses X = 1 and makes Bribery's run on HQ, paying each cost when it comes due (in whichever order the engine asks for X and for the server). The move counts as legal only if it can end in a run on HQ with X = 1."
+        },
+        {
+          "label": "x-2",
+          "do": "From the starting position: the Runner takes the basic action to play Bribery, chooses X = 2 and makes Bribery's run on HQ, paying each cost when it comes due (in whichever order the engine asks for X and for the server). The move counts as legal only if it can end in a run on HQ with X = 2."
+        },
+        {
+          "label": "x-3",
+          "do": "From the starting position: the Runner takes the basic action to play Bribery, chooses X = 3 and makes Bribery's run on HQ, paying each cost when it comes due (in whichever order the engine asks for X and for the server). The move counts as legal only if it can end in a run on HQ with X = 3."
+        },
+        {
+          "label": "play-highest",
+          "do": "From the starting position: the Runner plays Bribery with the highest X the engine allows for a run on HQ, and makes the run on HQ. If the engine takes the move, read the state once the run has begun (the paid ability window of step 6.9.1e), before either player acts in it. If it refuses the move, read the state as it stands."
+        }
+      ],
+      "expect": [
+        {
+          "at": "x-0",
+          "observe": "legal(x-0)",
+          "equals": true,
+          "why": "X is \"a positive integer or 0\" (CR 1.16.2c). Paying 0 leaves 2 credits, Ken adds 1, and the 1 credit to run HQ is paid when HQ is announced (CR 6.3.2b)."
+        },
+        {
+          "at": "x-1",
+          "observe": "legal(x-1)",
+          "equals": true,
+          "why": "The Runner can pay 1 of 2 credits at step 8.6.7b; 1 left + 1 from Ken covers the 1 credit to run HQ (CR 6.3.2b)."
+        },
+        {
+          "at": "x-2",
+          "observe": "legal(x-2)",
+          "equals": true,
+          "why": "The Runner can pay 2 of 2 credits at step 8.6.7b (CR 8.6.2a: X is chosen \"at the time the play cost is paid\"). That leaves 0, but the cost to run HQ is only due \"at the time that server is announced as the attacked server\" (CR 6.3.2b), in step 8.6.7f. Before that, Ken's \"gain 1[credit]\" has resolved (condition met at 8.6.7d, resolved after the checkpoint of 8.6.7e; CR 5.2.2c, 10.3.2), so the Runner has the 1 credit Earth Station asks for."
+        },
+        {
+          "at": "x-3",
+          "observe": "legal(x-3)",
+          "equals": false,
+          "why": "The play cost is paid at step 8.6.7b, before Ken's credit exists (his condition is only met at step 8.6.7d). With 2 credits the Runner cannot pay 3: \"If a player cannot pay the full cost of an action or ability all at once ... they cannot use the effect associated with that cost\" (CR 1.16.1)."
+        },
+        {
+          "at": "play-highest",
+          "observe": "run.active",
+          "equals": true,
+          "why": "With X = 2 paid, Ken's credit pays Earth Station's cost when HQ is announced (CR 6.3.2b), and Bribery's \"Make a run.\" begins the run."
+        },
+        {
+          "at": "play-highest",
+          "observe": "run.server",
+          "equals": "HQ",
+          "why": "HQ is announced at step 6.9.1a and its cost to run was paid (CR 6.3.2b)."
+        },
+        {
+          "at": "play-highest",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "2 - 2 (X = 2, the highest payable value, step 8.6.7b) + 1 (Ken, after step 8.6.7e) - 1 (Earth Station, on announcing HQ, CR 6.3.2b) = 0."
+        }
+      ]
+    },
+    {
+      "id": "6.3.2b-costs-answers#c",
+      "example": "6.3.2b-costs-answers",
+      "confidence": "derived",
+      "rules": [
+        "5.2.7e",
+        "1.16.1",
+        "1.16.2c",
+        "8.6.2a",
+        "8.6.7b",
+        "8.6.7f",
+        "6.3.2b",
+        "6.9.1a",
+        "1.16.10b"
+      ],
+      "cards": [
+        "Bribery",
+        "Earth Station: SEA Headquarters"
+      ],
+      "position": "Runner's turn, action phase: 4 clicks, 2 credits in the credit pool, no click spent and no run event played yet this turn. Runner identity: one with no ability that gives credits, changes a cost or otherwise touches playing an event or making a run. Bribery is in the grip. Bribery is a run event whose play cost is X credits (the lookup prints \"playCost 0\" for an X cost, as it does for Psychographics, which the example under CR 1.16.2c calls \"a play cost of X\"). Corp identity: Earth Station: SEA Headquarters on its unflipped side, which reads \"As an additional cost to run HQ, the Runner must pay 1[credit].\" No ice protects HQ. Nothing else on either side gives or takes credits.",
+      "steps": [
+        {
+          "label": "x-0",
+          "do": "From the starting position: the Runner takes the basic action to play Bribery, chooses X = 0 and makes Bribery's run on HQ, paying each cost when it comes due (in whichever order the engine asks for X and for the server). The move counts as legal only if it can end in a run on HQ with X = 0."
+        },
+        {
+          "label": "x-1",
+          "do": "From the starting position: the Runner takes the basic action to play Bribery, chooses X = 1 and makes Bribery's run on HQ, paying each cost when it comes due (in whichever order the engine asks for X and for the server). The move counts as legal only if it can end in a run on HQ with X = 1."
+        },
+        {
+          "label": "x-2",
+          "do": "From the starting position: the Runner takes the basic action to play Bribery, chooses X = 2 and makes Bribery's run on HQ, paying each cost when it comes due (in whichever order the engine asks for X and for the server). The move counts as legal only if it can end in a run on HQ with X = 2."
+        },
+        {
+          "label": "x-3",
+          "do": "From the starting position: the Runner takes the basic action to play Bribery, chooses X = 3 and makes Bribery's run on HQ, paying each cost when it comes due (in whichever order the engine asks for X and for the server). The move counts as legal only if it can end in a run on HQ with X = 3."
+        }
+      ],
+      "expect": [
+        {
+          "at": "x-0",
+          "observe": "legal(x-0)",
+          "equals": true,
+          "why": "X may be 0 (CR 1.16.2c). The Runner keeps 2 credits and pays Earth Station's 1 credit when HQ is announced (CR 6.3.2b)."
+        },
+        {
+          "at": "x-1",
+          "observe": "legal(x-1)",
+          "equals": true,
+          "why": "Paying X = 1 at step 8.6.7b leaves 1 credit, which pays Earth Station's \"As an additional cost to run HQ, the Runner must pay 1[credit].\" when HQ is announced (CR 6.3.2b)."
+        },
+        {
+          "at": "x-2",
+          "observe": "legal(x-2)",
+          "equals": false,
+          "why": "X = 2 can be paid for the play cost, but it is paid at step 8.6.7b and leaves 0 credits, and no ability gives a credit before the run. The cost to run HQ \"must be paid at the time that server is announced as the attacked server\" (CR 6.3.2b), in step 8.6.7f; with 0 credits it cannot be paid, so \"they cannot use the effect associated with that cost\" (CR 1.16.1; CR 1.16.10b: \"the corresponding effects cannot occur\"). Bribery with X = 2 can still run a server other than HQ, so what is refused is HQ with X = 2, whether the engine refuses the pair up front or stops offering HQ once 2 credits are spent."
+        },
+        {
+          "at": "x-3",
+          "observe": "legal(x-3)",
+          "equals": false,
+          "why": "With 2 credits the Runner cannot pay a play cost of 3 (CR 1.16.1), on any server."
+        }
+      ]
+    },
+    {
+      "id": "6.3.2b-costs-answers#d",
+      "example": "6.3.2b-costs-answers",
+      "confidence": "derived",
+      "rules": [
+        "5.2.7e",
+        "8.6.7b",
+        "8.6.7f",
+        "9.1.2",
+        "1.8.4a",
+        "1.8.6",
+        "6.3.2b",
+        "6.9.1a"
+      ],
+      "cards": [
+        "Reprise",
+        "Ruhr Valley",
+        "PAD Campaign"
+      ],
+      "position": "Runner's turn, action phase. The Runner stole an agenda earlier this turn, and now has 1 click and 2 credits. Reprise (run event, play cost 2; \"Play only if you stole an agenda this turn. Add 1 installed Corp card to HQ. You may run any server.\") is in the grip. Ruhr Valley is rezzed in the root of R&D (\"As an additional cost to make a run on this server, the Runner must spend [click].\"). PAD Campaign is installed in a remote server. The Runner identity has no ability touching this, and nothing else adds or removes a cost.",
+      "steps": [
+        {
+          "label": "reprise",
+          "do": "The Runner takes the basic action \"[click]: Play 1 event from the grip.\" with Reprise, meaning to run R&D with it, and pays the click and 2 credits."
+        },
+        {
+          "label": "add-ruhr",
+          "do": "For \"Add 1 installed Corp card to HQ.\", the Runner chooses Ruhr Valley."
+        },
+        {
+          "label": "run-rd",
+          "do": "For \"You may run any server.\", the Runner runs R&D. If the engine takes the move, read the state once the run has begun (the paid ability window of step 6.9.1e), before either player acts in it. If it refuses the move, read the state as it stands."
+        }
+      ],
+      "expect": [
+        {
+          "at": "reprise",
+          "observe": "legal(reprise)",
+          "equals": true,
+          "why": "Reprise's restriction \"Play only if you stole an agenda this turn.\" is met, and the Runner can pay the click of the basic action (CR 5.2.7e) and the play cost of 2. Ruhr Valley's click is a cost to run R&D, not to play Reprise: it is due only \"at the time that server is announced as the attacked server\" (CR 6.3.2b), during step 8.6.7f, and \"You may run any server.\" is optional. So the Runner having no click left for it does not stop the play."
+        },
+        {
+          "at": "add-ruhr",
+          "observe": "zone(Ruhr Valley)",
+          "equals": "hq",
+          "why": "Reprise: \"Add 1 installed Corp card to HQ.\" Ruhr Valley is an installed Corp card."
+        },
+        {
+          "at": "run-rd",
+          "observe": "legal(run-rd)",
+          "equals": true,
+          "why": "Play abilities resolve their instructions in the order printed (CR 9.1.2), so Ruhr Valley is in HQ before \"You may run any server.\" Cards are inactive in HQ (CR 1.8.4a) and an ability is active only while its card is (CR 1.8.6), so when R&D is announced (CR 6.3.2b, step 6.9.1a) there is no additional cost to run it. The Runner needs no click."
+        },
+        {
+          "at": "run-rd",
+          "observe": "run.active",
+          "equals": true,
+          "why": "Reprise: \"You may run any server.\" The Runner announces R&D with no cost to pay, and the run begins."
+        },
+        {
+          "at": "run-rd",
+          "observe": "run.server",
+          "equals": "R&D",
+          "why": "R&D is the server the Runner announces (step 6.9.1a)."
+        },
+        {
+          "at": "run-rd",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "1 - 1 for the basic action to play an event (CR 5.2.7e). Ruhr Valley is in HQ and asks for nothing."
+        },
+        {
+          "at": "run-rd",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "2 - 2 for Reprise's play cost (step 8.6.7b)."
+        }
+      ]
+    },
+    {
+      "id": "6.3.2b-costs-answers#e",
+      "example": "6.3.2b-costs-answers",
+      "confidence": "derived",
+      "rules": [
+        "5.2.7e",
+        "8.6.7b",
+        "8.6.7f",
+        "9.1.2",
+        "1.16.1",
+        "1.16.10b",
+        "6.3.2b",
+        "6.9.1a"
+      ],
+      "cards": [
+        "Reprise",
+        "Ruhr Valley",
+        "PAD Campaign"
+      ],
+      "position": "Runner's turn, action phase. The Runner stole an agenda earlier this turn, and now has 1 click and 2 credits. Reprise (run event, play cost 2; \"Play only if you stole an agenda this turn. Add 1 installed Corp card to HQ. You may run any server.\") is in the grip. Ruhr Valley is rezzed in the root of R&D (\"As an additional cost to make a run on this server, the Runner must spend [click].\"). PAD Campaign is installed in a remote server. The Runner identity has no ability touching this, and nothing else adds or removes a cost.",
+      "steps": [
+        {
+          "label": "reprise",
+          "do": "The Runner takes the basic action \"[click]: Play 1 event from the grip.\" with Reprise, meaning to run R&D with it, and pays the click and 2 credits."
+        },
+        {
+          "label": "add-pad",
+          "do": "For \"Add 1 installed Corp card to HQ.\", the Runner chooses PAD Campaign."
+        },
+        {
+          "label": "run-rd",
+          "do": "For \"You may run any server.\", the Runner tries to run R&D. If the engine refuses or does not offer R&D, the Runner runs no other server (declines the optional run), and the state is read once Reprise has finished resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "reprise",
+          "observe": "legal(reprise)",
+          "equals": true,
+          "why": "Reprise's restriction \"Play only if you stole an agenda this turn.\" is met, and the Runner can pay the click of the basic action (CR 5.2.7e) and the play cost of 2. Ruhr Valley's click is a cost to run R&D, not to play Reprise: it is due only \"at the time that server is announced as the attacked server\" (CR 6.3.2b), during step 8.6.7f, and \"You may run any server.\" is optional. So the Runner having no click left for it does not stop the play."
+        },
+        {
+          "at": "add-pad",
+          "observe": "zone(PAD Campaign)",
+          "equals": "hq",
+          "why": "Reprise: \"Add 1 installed Corp card to HQ.\" PAD Campaign is an installed Corp card."
+        },
+        {
+          "at": "run-rd",
+          "observe": "legal(run-rd)",
+          "equals": false,
+          "why": "Ruhr Valley is still rezzed in the root of R&D: \"As an additional cost to make a run on this server, the Runner must spend [click].\" That cost \"must be paid at the time that server is announced as the attacked server\" (CR 6.3.2b). The Runner spent their only click on the basic action to play Reprise and has 0, so cannot pay it, and \"the corresponding effects cannot occur\" (CR 1.16.10b; CR 1.16.1)."
+        },
+        {
+          "at": "run-rd",
+          "observe": "run.active",
+          "equals": false,
+          "why": "The run on R&D cannot be initiated (CR 6.3.2b, 1.16.10b), and \"You may run any server.\" is optional, so with no other server chosen no run begins."
+        },
+        {
+          "at": "run-rd",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "1 - 1 for the basic action to play an event (CR 5.2.7e). Ruhr Valley's cost was not paid: \"they do not pay any of the costs\" (CR 1.16.10b)."
+        }
+      ]
+    },
+    {
+      "id": "6.3.2b-costs-answers#f",
+      "example": "6.3.2b-costs-answers",
+      "confidence": "derived",
+      "rules": [
+        "9.12.3e",
+        "1.16.10a",
+        "1.16.10b",
+        "5.2.7b",
+        "5.2.7f",
+        "5.2.3a"
+      ],
+      "cards": [
+        "Always Be Running",
+        "Enhanced Login Protocol"
+      ],
+      "position": "Start of the Runner's action phase: the Runner has 4 clicks, has spent no click and made no run this turn. Always Be Running is installed (\"The first [click] you spend each turn must be spent to take the basic action to play an event or the basic action to run a server. You cannot take the action to play an event this way except if you play a run event.\"). Enhanced Login Protocol is the Corp's active current (\"As an additional cost to take the basic action to run a server for the first time each turn, the Runner must spend [click].\"). The grip holds no run event. Nothing else adds a cost to run or limits the Runner's actions.",
+      "steps": [
+        {
+          "label": "decline",
+          "do": "Before spending any click, the Runner declines to pay Enhanced Login Protocol's additional [click] for the basic action to run a server, and so makes no run."
+        },
+        {
+          "label": "gain-credit",
+          "do": "The Runner then takes the basic action \"[click]: Gain 1[credit].\" with the first click they spend this turn."
+        }
+      ],
+      "expect": [
+        {
+          "at": "decline",
+          "observe": "legal(decline)",
+          "equals": true,
+          "why": "\"A singular \"must\" ability cannot force a player to pay an additional cost they wish to decline\" (CR 9.12.3e), and a player forced to carry out an effect that has an additional cost \"may decline to pay the additional cost, even if they are able to pay it\" (CR 1.16.10a). CR 9.12.3e's example: \"If Service Outage is active and the Runner has Always Be Running installed, the Runner can decline to pay the additional 1[credit] to make a run with their first [click], thus satisfying the \"must\" of Always Be Running and allowing them to spend their first click on a different action.\" Enhanced Login Protocol's click is an additional cost on the same basic action as Service Outage's credit. With no run event in the grip, Always Be Running's other option (play a run event) cannot be carried out, so declining does not dodge a resolvable option."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.clicks",
+          "equals": 4,
+          "why": "Declining pays nothing: the additional cost and the click of the basic action are paid together or not at all, \"they do not pay any of the costs\" (CR 1.16.10b)."
+        },
+        {
+          "at": "decline",
+          "observe": "run.active",
+          "equals": false,
+          "why": "Declining the additional cost prevents the effect from occurring (CR 1.16.10a; CR 1.16.10b: \"the corresponding effects cannot occur\"). No server is announced."
+        },
+        {
+          "at": "gain-credit",
+          "observe": "legal(gain-credit)",
+          "equals": true,
+          "why": "CR 9.12.3e's example: \"If Service Outage is active and the Runner has Always Be Running installed, the Runner can decline to pay the additional 1[credit] to make a run with their first [click], thus satisfying the \"must\" of Always Be Running and allowing them to spend their first click on a different action.\" \"[click]: Gain 1[credit].\" is a basic action always available to the Runner (CR 5.2.7b)."
+        },
+        {
+          "at": "gain-credit",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "4 - 1 for \"[click]: Gain 1[credit].\" (CR 5.2.7b)."
+        }
+      ]
+    },
+    {
+      "id": "6.3.2b-costs-answers#g",
+      "example": "6.3.2b-costs-answers",
+      "confidence": "inferred",
+      "rules": [
+        "9.12.3e",
+        "1.16.1",
+        "1.16.10a",
+        "1.16.10b",
+        "1.17.3d",
+        "5.2.7b",
+        "5.2.7f",
+        "5.2.3a",
+        "1.11.3b"
+      ],
+      "cards": [
+        "Always Be Running",
+        "Enhanced Login Protocol"
+      ],
+      "position": "Start of the Runner's action phase: the Runner has 1 click, has spent no click and made no run this turn. The other clicks of the turn were lost when the turn began; losing a click is not spending one (CR 1.11.3b), so the next click spent is the first of the turn. Always Be Running is installed (\"The first [click] you spend each turn must be spent to take the basic action to play an event or the basic action to run a server. You cannot take the action to play an event this way except if you play a run event.\"). Enhanced Login Protocol is the Corp's active current (\"As an additional cost to take the basic action to run a server for the first time each turn, the Runner must spend [click].\"). The grip holds no run event. Nothing else adds a cost to run or limits the Runner's actions.",
+      "steps": [
+        {
+          "label": "pay",
+          "do": "From the starting position: the Runner takes the basic action \"[click]: Run any server.\" on Archives and pays Enhanced Login Protocol's additional [click]."
+        },
+        {
+          "label": "decline",
+          "do": "Before spending any click, the Runner declines to pay Enhanced Login Protocol's additional [click] for the basic action to run a server, and so makes no run. If the engine asks nothing because the cost cannot be paid, and leaves the Runner free to act without running, that counts as declined."
+        },
+        {
+          "label": "gain-credit",
+          "do": "The Runner then takes the basic action \"[click]: Gain 1[credit].\" with the first click they spend this turn."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pay",
+          "observe": "legal(pay)",
+          "equals": false,
+          "why": "The basic action costs [click] (CR 5.2.7f) and Enhanced Login Protocol adds [click], 2 clicks paid at once: \"A player must pay all additional costs simultaneously with the cost that is being added to ... If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur\" (CR 1.16.10b). The Runner has 1."
+        },
+        {
+          "at": "decline",
+          "observe": "legal(decline)",
+          "equals": true,
+          "why": "Reading chosen: not being able to pay an additional cost stands with not wishing to. CR 1.16.10a lets a player decline \"even if they are able to pay it\", which takes for granted that one who is unable is not held to the effect, and CR 1.17.3d puts the two side by side (\"the Runner cannot or does not wish to pay it\"). \"A singular \"must\" ability cannot force a player to pay an additional cost they wish to decline\" (CR 9.12.3e). Rejected reading: that only a Runner who could pay may decline, so one who cannot is still bound by Always Be Running."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.clicks",
+          "equals": 1,
+          "why": "No cost is paid: \"they do not pay any of the costs\" (CR 1.16.10b)."
+        },
+        {
+          "at": "decline",
+          "observe": "run.active",
+          "equals": false,
+          "why": "The run cannot be initiated without its full cost (CR 1.16.10b, 6.3.2b)."
+        },
+        {
+          "at": "gain-credit",
+          "observe": "legal(gain-credit)",
+          "equals": true,
+          "why": "Reading chosen: as in CR 9.12.3e's example: \"If Service Outage is active and the Runner has Always Be Running installed, the Runner can decline to pay the additional 1[credit] to make a run with their first [click], thus satisfying the \"must\" of Always Be Running and allowing them to spend their first click on a different action.\" The same holds when the Runner does not pay because they cannot (CR 1.16.10a, 1.17.3d): the \"must\" is satisfied and the click is free for \"[click]: Gain 1[credit].\" (CR 5.2.7b). Rejected reading: Always Be Running is a restriction that only an actual run or run event lifts, so with the run unaffordable the Runner's one click could not be spent on any action this turn. The example under CR 9.12.3e does not fit that reading, since it frees the click with no run made."
+        },
+        {
+          "at": "gain-credit",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "1 - 1 for \"[click]: Gain 1[credit].\" (CR 5.2.7b)."
+        }
+      ]
+    },
+    {
+      "id": "6.3.2b-costs-answers#h",
+      "example": "6.3.2b-costs-answers",
+      "confidence": "derived",
+      "rules": [
+        "5.2.7f",
+        "5.2.3a",
+        "5.2.2",
+        "6.3.2b",
+        "6.3.4",
+        "6.9.1a",
+        "1.16.10b"
+      ],
+      "cards": [
+        "Always Be Running",
+        "Enhanced Login Protocol"
+      ],
+      "position": "Start of the Runner's action phase: the Runner has 4 clicks, has spent no click and made no run this turn. Always Be Running is installed (\"The first [click] you spend each turn must be spent to take the basic action to play an event or the basic action to run a server. You cannot take the action to play an event this way except if you play a run event.\"). Enhanced Login Protocol is the Corp's active current (\"As an additional cost to take the basic action to run a server for the first time each turn, the Runner must spend [click].\"). The grip holds no run event. Nothing else adds a cost to run or limits the Runner's actions. No ice protects Archives.",
+      "steps": [
+        {
+          "label": "run-archives",
+          "do": "The Runner takes the basic action \"[click]: Run any server.\" with the first click of the turn, announces Archives, and pays Enhanced Login Protocol's additional [click]. If the engine takes the move, read the state once the run has begun (the paid ability window of step 6.9.1e), before either player acts in it. If it refuses the move, read the state as it stands."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run-archives",
+          "observe": "legal(run-archives)",
+          "equals": true,
+          "why": "Running a server with the basic action is what Always Be Running asks of the first click, and the Runner can pay the whole cost, [click] plus Enhanced Login Protocol's [click], at once (CR 1.16.10b)."
+        },
+        {
+          "at": "run-archives",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "4 - 1 for \"[click]: Run any server.\" (CR 5.2.7f) - 1 for Enhanced Login Protocol (\"As an additional cost to take the basic action to run a server for the first time each turn, the Runner must spend [click].\"), both paid together when the run is initiated (CR 1.16.10b, 6.3.2b). The example under CR 6.3.4 says the same of this card: \"the additional click Enhanced Login Protocol requires them to spend is spent to initiate the run\"."
+        },
+        {
+          "at": "run-archives",
+          "observe": "run.active",
+          "equals": true,
+          "why": "Every cost to run was paid as Archives was announced (CR 6.3.2b), so the run begins (CR 6.3.4)."
+        },
+        {
+          "at": "run-archives",
+          "observe": "run.server",
+          "equals": "Archives",
+          "why": "Archives is the server the Runner announces (step 6.9.1a)."
         }
       ]
     }
