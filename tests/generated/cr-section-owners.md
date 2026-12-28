@@ -121,8 +121,8 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.7 | Searching for Cards | area 13 |  | 251 | 576 | 84 |
 | 8.8 | Swapping Cards | area 3 |  | 103 | 247 | 47 |
 | 9.1 | General | fidelity |  | 168 | 488 | 118 |
-| 9.2 | Timing and Priority | fidelity |  | 215 | 611 | 166 |
-| 9.3 | Interpreting Card Text | fidelity |  | 95 | 243 | 90 |
+| 9.2 | Timing and Priority | fidelity |  | 215 | 612 | 167 |
+| 9.3 | Interpreting Card Text | fidelity |  | 95 | 245 | 91 |
 | 9.4 | Static Abilities | standardization |  | 8 | 73 | 16 |
 | 9.5 | Paid Abilities | area 11 |  | 138 | 115 | 48 |
 | 9.6 | Conditional Abilities | fidelity |  | 282 | 648 | 157 |
