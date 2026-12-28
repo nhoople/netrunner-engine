@@ -31,8 +31,8 @@ export function applyTakes(state: GameState, action: Action): boolean {
  * announced, after the event is paid for (CR 6.3.2b, 8.6.7b), so what the
  * Runner gains in between counts, and so do the event's own credits (Swift,
  * Early Bird, Aircheck; CR 8.6.7e, 8.6.7f, 1.10.4c). An event that asks
- * something first is weighed as it asks: no answer may lead to a cost the
- * Runner cannot pay (CR 1.16.10b).
+ * something first can change what the run costs (Reprise adding Ruhr Valley
+ * to HQ), so it is enough that one answer leads to the run.
  */
 export function eventCanRun(
   state: GameState,
@@ -40,22 +40,28 @@ export function eventCanRun(
   serverId: ServerId,
 ): boolean {
   return withoutAsking(() => {
-    let tried = applyActionCore(state, play);
-    // X is announced as the event is paid for (CR 1.16.2c).
-    const x = tried.ok
-      ? tried.state.pendingChoice?.options.find((o) =>
-          o.id.startsWith("bribery-x:"),
-        )
-      : undefined;
-    if (tried.ok && x) {
-      tried = applyActionCore(tried.state, {
-        type: "choose_option",
-        optionId: x.id,
-      });
-    }
+    const tried = applyActionCore(state, play);
     if (!tried.ok) return false;
-    const after = tried.state;
-    const asks = Boolean(after.pendingChoice) && !after.run;
-    return !asks || canPayToRun(after, serverId, {});
+    return !tried.state.pendingChoice || reachesRun(tried.state, serverId);
+  });
+}
+
+/**
+ * True when the run on `serverId` that `state` is on the way to has begun,
+ * or its cost can be paid now, or after an answer to the open question.
+ */
+function reachesRun(
+  state: GameState,
+  serverId: ServerId,
+  answers = 3,
+): boolean {
+  if (state.run || canPayToRun(state, serverId, {})) return true;
+  if (answers === 0) return false;
+  return (state.pendingChoice?.options ?? []).some((option) => {
+    const next = applyActionCore(state, {
+      type: "choose_option",
+      optionId: option.id,
+    });
+    return next.ok && reachesRun(next.state, serverId, answers - 1);
   });
 }

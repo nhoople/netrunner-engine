@@ -115,24 +115,50 @@ function sumRunnerFirstRunAdditionalCost(state: GameState): number {
   return n;
 }
 
-/**
- * What the basic action to run costs now, the cost to run a certain server
- * aside: its click, Enhanced Login Protocol's, and what the first run this
- * turn costs (CR 5.2.7f, 1.16.10). Under a "first click must" ability that
- * last cost is offered as a choice the Runner may decline (CR 9.12.3e), so
- * it is not counted until they choose to pay it.
- */
-export function basicRunCost(state: GameState): CostSpec {
-  const asked =
-    firstClickMustIsActive(state) && !state.turn.payingFirstRunAdditionalCost;
+/** The additional costs of the basic action to run, any server (CR 1.16.10). */
+export interface BasicRunAdditionalCost {
+  /** Enhanced Login Protocol's [click]. */
+  clicks: number;
+  /** What the first run this turn costs. */
+  credits: number;
+}
+
+export function basicRunAdditionalCost(
+  state: GameState,
+): BasicRunAdditionalCost {
   return {
-    clicks: enhancedLoginProtocolClick(state) ? 2 : 1,
-    credits: asked ? 0 : firstRunCredits(state),
+    clicks: enhancedLoginProtocolClick(state) ? 1 : 0,
+    credits: firstRunCredits(state),
   };
 }
 
+/**
+ * True while a "first click must" ability asks for a run that has an
+ * additional cost. The ability cannot force that cost, so the Runner is
+ * asked whether they pay it, even when they cannot (CR 9.12.3e, 1.16.10a).
+ */
+export function basicRunCostIsAsked(state: GameState): boolean {
+  const { clicks, credits } = basicRunAdditionalCost(state);
+  return (
+    clicks + credits > 0 &&
+    firstClickMustIsActive(state) &&
+    !state.turn.payingFirstRunAdditionalCost
+  );
+}
+
+/**
+ * What the basic action to run costs now, the cost to run a certain server
+ * aside: its click and its additional costs (CR 5.2.7f, 1.16.10). While the
+ * Runner is still to be asked about the additional costs, only the click.
+ */
+export function basicRunCost(state: GameState): CostSpec {
+  if (basicRunCostIsAsked(state)) return { clicks: 1, credits: 0 };
+  const { clicks, credits } = basicRunAdditionalCost(state);
+  return { clicks: 1 + clicks, credits };
+}
+
 /** Credits the Runner pays for the first run this turn, 0 after it. */
-export function firstRunCredits(state: GameState): number {
+function firstRunCredits(state: GameState): number {
   return state.turn.runnerMadeRunThisTurn
     ? 0
     : sumRunnerFirstRunAdditionalCost(state);

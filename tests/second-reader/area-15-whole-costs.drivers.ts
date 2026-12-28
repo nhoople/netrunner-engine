@@ -613,6 +613,13 @@ const runOnArchives =
     r.snap(take, attempt(b.s, ways[take]));
   };
 
+/** Put a Corp current in play. */
+function activeCurrent(b: Board, defId: string): void {
+  const [current] = b.hq(defId);
+  setZone(b.s, "corp:play-area", [current!]);
+  b.card(current!).faceup = true;
+}
+
 /** The first run of the turn, with every cost to run that server on it. */
 const firstRun =
   (
@@ -636,11 +643,7 @@ const firstRun =
     if (on.ruhr) b.root("ruhr-valley", "archives", true);
     if (on.rig) b.rig(on.rig);
     if (on.current) {
-      const [current] = b.hq(on.current);
-      b.s.corp.hand = b.s.corp.hand.filter((id) => id !== current);
-      b.card(current!).zone = "corp:play-area";
-      b.card(current!).faceup = true;
-      b.s.corp.playArea.push(current!);
+      activeCurrent(b, on.current);
     }
     const action: Action = on.event
       ? { type: "play_event", cardId: b.grip(on.event)[0]!, serverId }
@@ -649,17 +652,90 @@ const firstRun =
     r.fact(`legal(${label})`, legal(b.s, action), label);
     const after = attempt(b.s, action);
     r.snap(label, after);
-    if (after.run) {
-      r.fact(
-        "run.server",
-        { archives: "Archives", hq: "HQ", rd: "R&D" }[
-          after.run.attackedServerId as "archives" | "hq" | "rd"
-        ],
-        label,
-      );
-    }
+    reportRunServer(r, label, after);
   };
 const earthStation = "earth-station-sea-headquarters";
+
+const SERVER_NAMES: Record<string, string> = {
+  archives: "Archives",
+  hq: "HQ",
+  rd: "R&D",
+};
+const reportRunServer = (r: Report, label: string, s: GameState): void => {
+  if (!s.run) return;
+  r.fact("run.server", SERVER_NAMES[s.run.attackedServerId], label);
+};
+
+/** Bribery on HQ beside Earth Station: which X may be announced, or play it. */
+const bribery =
+  (credits: number, ken: boolean, tried: number, play?: string) =>
+  (r: Report): void => {
+    const b = new Board(r, "runner", credits);
+    b.identity("corp", earthStation);
+    if (ken) b.identity("runner", "ken-express-tenma-disappeared-clone");
+    const [card] = b.grip("bribery");
+    const event: Action = { type: "play_event", cardId: card!, serverId: "hq" };
+    const asked = attempt(b.s, event);
+    const announce = (x: number) => option(asked, new RegExp(`^X = ${x}$`));
+    for (let x = 0; x <= tried; x += 1) {
+      const action = announce(x);
+      r.fact(`legal(x-${x})`, !!action && legal(asked, action), `x-${x}`);
+    }
+    if (!play) return;
+    const payable = Array.from({ length: credits + 2 }, (_, x) => x).filter(
+      (x) => announce(x),
+    );
+    const highest = announce(Math.max(...payable));
+    r.fact(`legal(${play})`, !!highest && legal(asked, highest), play);
+    const after = r.snap(play, highest ? attempt(asked, highest) : asked);
+    reportRunServer(r, play, after);
+  };
+
+/** Reprise with 1 click, adding `added` to HQ before its run on R&D. */
+const reprise =
+  (added: "ruhr-valley" | "pad-campaign", step: string) =>
+  (r: Report): void => {
+    const b = new Board(r, "runner", 2);
+    b.s.turn.agendaPointsStolenThisTurn = 1;
+    const cards = {
+      "ruhr-valley": b.root("ruhr-valley", "rd", true),
+      "pad-campaign": b.remote("pad-campaign")[0],
+    };
+    const [card] = b.grip("reprise");
+    b.s.runner.clicks = 1;
+    const event: Action = { type: "play_event", cardId: card!, serverId: "rd" };
+    const asked = playStep(r, "reprise", b.s, event);
+    // The engine takes the server with the play, and starts the run with the
+    // answer that adds the card, so both later steps read this one state.
+    const after = attempt(
+      asked,
+      option(asked, new RegExp(cards[added])) ?? event,
+    );
+    r.snap(step, after);
+    r.fact("legal(run-rd)", after.run?.attackedServerId === "rd", "run-rd");
+    r.snap("run-rd", after);
+    reportRunServer(r, "run-rd", after);
+  };
+
+/** Always Be Running beside Enhanced Login Protocol, the first click unspent. */
+const firstClickMust =
+  (clicks: number, serverId: "hq" | "archives", steps: "decline" | "run") =>
+  (r: Report): void => {
+    const b = new Board(r, "runner", 5);
+    b.rig("always-be-running");
+    activeCurrent(b, "enhanced-login-protocol");
+    b.s.runner.clicks = clicks;
+    const asked = attempt(b.s, { type: "basic_run", serverId });
+    const pay = option(asked, /and make the run/);
+    if (steps === "run") {
+      const after = playStep(r, "run-archives", asked, pay);
+      reportRunServer(r, "run-archives", after);
+      return;
+    }
+    r.fact("legal(pay)", !!pay && legal(asked, pay), "pay");
+    const declined = playStep(r, "decline", asked, option(asked, /^Decline/));
+    playStep(r, "gain-credit", declined, { type: "basic_gain_credit" });
+  };
 
 type RunWay =
   | "basic-archives"
@@ -766,6 +842,14 @@ export const drivers: Record<string, Driver> = {
     runner: "ken-express-tenma-disappeared-clone",
     event: "early-bird",
   }),
+  "6.3.2b-costs-answers#a": bribery(0, true, 0, "play-bribery"),
+  "6.3.2b-costs-answers#b": bribery(2, true, 3, "play-highest"),
+  "6.3.2b-costs-answers#c": bribery(2, false, 3),
+  "6.3.2b-costs-answers#d": reprise("ruhr-valley", "add-ruhr"),
+  "6.3.2b-costs-answers#e": reprise("pad-campaign", "add-pad"),
+  "6.3.2b-costs-answers#f": firstClickMust(4, "hq", "decline"),
+  "6.3.2b-costs-answers#g": firstClickMust(1, "hq", "decline"),
+  "6.3.2b-costs-answers#h": firstClickMust(4, "archives", "run"),
   "1.16.5a-eden-diwan-0": installAtDiwan(0, true, "ice-wall"),
   "1.16.5a-eden-diwan-1": installAtDiwan(1, true, "ice-wall"),
   "1.16.10b-diwan-ice-1": installAtDiwan(1, false, "ice-wall"),

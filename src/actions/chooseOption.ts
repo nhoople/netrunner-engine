@@ -850,8 +850,9 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
     const mods = runCard?.runEvent
       ? modifiersFromStartsRun(state, runCard.runEvent, pending.sourceId)
       : { runSourceId: pending.sourceId };
+    // Also when no run starts, so that the event finishes resolving below.
+    state.playedRunEventId = pending.sourceId;
     if (state.servers[pending.serverId]) {
-      state.playedRunEventId = pending.sourceId;
       const title = state.cards[pending.sourceId]?.title;
       if (title) {
         log(
@@ -860,11 +861,17 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
         );
       }
       const walked = startRun(state, pending.serverId, mods);
-      if (!walked.ok) return walked;
-      finishRunReturnToAction(walked.state);
-      return walked;
+      if (walked.ok) {
+        finishRunReturnToAction(walked.state);
+        return walked;
+      }
+      // What the event asked first left the Runner a run they cannot make
+      // (Reprise leaving Ruhr Valley installed): the event is already played,
+      // so no run starts and it finishes resolving (CR 6.3.2a, 6.3.2b, 1.2.4).
+      log(state, `No run starts: ${walked.error}`);
+    } else {
+      log(state, `Deferred run event — server missing.`);
     }
-    log(state, `Deferred run event — server missing.`);
   }
 
   // The abilities that a payment during an access triggered have resolved;

@@ -37,14 +37,11 @@ import {
 } from "../state/setupAndEnd/createGame.js";
 import { currentWindow, effectiveIceStrength } from "../cards/stubs.js";
 import {
-  enhancedLoginProtocolClick,
   basicRunCost,
-  firstRunCredits,
+  basicRunAdditionalCost,
+  basicRunCostIsAsked,
 } from "../state/continuous/currents.js";
-import {
-  firstClickMustBlocks,
-  firstClickMustIsActive,
-} from "../state/turnAndActions/firstClickMust.js";
+import { firstClickMustBlocks } from "../state/turnAndActions/firstClickMust.js";
 import { basicDrawBonus } from "../state/cardFlags/staticFlags.js";
 import { onTagsRemoved } from "../state/cardFlags/cardDeclarations.js";
 import {
@@ -1547,17 +1544,18 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           [CR.runnerBasicRun],
         );
       }
-      const extra = firstRunCredits(next);
-      const prompted =
-        extra > 0 &&
-        firstClickMustIsActive(next) &&
-        !next.turn.payingFirstRunAdditionalCost;
-      if (prompted) {
+      const additional = basicRunAdditionalCost(next);
+      const extra = additional.credits;
+      if (basicRunCostIsAsked(next)) {
         // Paid only together with every other cost to run (CR 1.16.10b).
         const canPay = canPayToRun(next, action.serverId, {
-          ...basicRunCost(next),
+          clicks: 1 + additional.clicks,
           credits: extra,
         });
+        const price = [
+          ...(extra > 0 ? [`pay ${extra}¢`] : []),
+          ...(additional.clicks > 0 ? ["spend an additional [click]"] : []),
+        ].join(", ");
         next.turn.pendingFirstRunServerId = action.serverId;
         openPendingChoose(next, {
           sourceId: next.runner.identityId,
@@ -1567,7 +1565,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
               ? [
                   {
                     id: "first-run-cost:pay",
-                    label: `Pay ${extra}¢ and make the run`,
+                    label: `${price[0]!.toUpperCase()}${price.slice(1)} and make the run`,
                     effect: {
                       op: "do" as const,
                       action: {
@@ -1592,7 +1590,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
               },
             },
           ],
-          logLine: `The first click must be a run — the additional ${extra}¢ can be declined (CR ${CR.mustNotForceAdditionalCost.number}).`,
+          logLine: `The first click must be a run — its additional cost (${price}) can be declined (CR ${CR.mustNotForceAdditionalCost.number}).`,
         });
         return ok(next);
       }
@@ -1602,7 +1600,8 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           [CR.runnerBasicRun, CR.additionalCostsTogether],
         );
       }
-      const elpClick = enhancedLoginProtocolClick(next);
+      const elpClick = additional.clicks > 0;
+      next.turn.payingFirstRunAdditionalCost = false;
       // The click and any additional costs are paid together, then the
       // cost checkpoint, before the run begins (CR 1.16.10b, 10.3.4).
       let bad: ApplyResult | null = null;
@@ -1619,7 +1618,6 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         }
         if (extra > 0) {
           spendCredits(next, "runner", extra, ANY_OTHER_USE);
-          next.turn.payingFirstRunAdditionalCost = false;
           log(
             next,
             `Runner pays ${extra}¢ additional cost for first run this turn.`,
