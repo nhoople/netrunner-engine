@@ -43,8 +43,13 @@ function beside(opts: {
   heap?: string[];
   stack?: string[];
   credits: number;
+  corpIdentity?: string;
 }): GameState {
-  let s = newGame({ hq: ["student-loans"], grip: opts.grip });
+  let s = newGame({
+    hq: ["student-loans"],
+    grip: opts.grip,
+    ...(opts.corpIdentity ? { corpIdentity: opts.corpIdentity } : {}),
+  });
   s = corpInstall(s, "student-loans-1", "new");
   s = toRunnerAction(rez(s, "student-loans-1"));
   // How the events came to be in the heap or stack does not matter here.
@@ -141,13 +146,21 @@ describe("Student Loans beside Patchwork, which trashes a card from the grip to 
     expect(act(s, PATCHED).runner.credits).toBe(9);
   });
 
-  describe("Reprise, whose run on HQ costs 2 more beside Reduced Service (CR 6.3.2b)", () => {
+  describe("Reprise, whose run on HQ costs more (CR 6.3.2b)", () => {
     /** The cards that may be trashed to Patchwork when Reprise runs HQ. */
     function trashedToRunHq(
       credits: number,
+      costToRun: "Earth Station" | "Reduced Service",
       heap: string[] = [],
     ): (string | undefined)[] {
-      let s = beside({ grip: ["patchwork"], heap, credits: 20 });
+      let s = beside({
+        grip: ["patchwork"],
+        heap,
+        credits: 20,
+        ...(costToRun === "Earth Station"
+          ? { corpIdentity: "earth-station-sea-headquarters" }
+          : {}),
+      });
       s = toRunnerAction(runnerInstall(s, "patchwork-1"));
       for (const [id, defId] of [
         ["reprise-1", "reprise"],
@@ -157,12 +170,14 @@ describe("Student Loans beside Patchwork, which trashes a card from the grip to 
         putCard(s, defId, "runner:grip", { id });
       setZone(s, "runner:grip", ["reprise-1", "copy", "other"]);
       // How these came about does not matter here.
-      const service = putCard(s, "reduced-service", "server:hq:root", {
-        id: "service",
-      });
-      service.rezzed = true;
-      service.faceup = true;
-      service.powerCounters = 1;
+      if (costToRun === "Reduced Service") {
+        const service = putCard(s, "reduced-service", "server:hq:root", {
+          id: "service",
+        });
+        service.rezzed = true;
+        service.faceup = true;
+        service.powerCounters = 1;
+      }
       s.turn.agendaPointsStolenThisTurn = 1;
       s.runner.credits = credits;
       return legalActions(s).flatMap((a) =>
@@ -174,22 +189,35 @@ describe("Student Loans beside Patchwork, which trashes a card from the grip to 
       );
     }
 
-    it("with 4 credits: any way of paying is offered (2 for the event or for its copy, and 2 for the run)", () => {
-      expect(trashedToRunHq(4)).toEqual([undefined, "copy", "other"]);
+    it("beside Earth Station with 3 credits: any way of paying is offered (2 for the event or for its copy, and 1 for the run)", () => {
+      expect(trashedToRunHq(3, "Earth Station")).toEqual([
+        undefined,
+        "copy",
+        "other",
+      ]);
     });
 
-    it("with 3 credits: trashing the copy would cost 2 and 2, so only the other card is offered", () => {
-      expect(trashedToRunHq(3)).toEqual(["other"]);
+    it("beside Earth Station with 2 credits: trashing the copy would cost 2 and 1, so only the other card is offered", () => {
+      expect(trashedToRunHq(2, "Earth Station")).toEqual(["other"]);
     });
 
-    it("with 1 credit nothing is offered", () => {
-      expect(trashedToRunHq(1)).toEqual([]);
+    it("beside Earth Station with no credits nothing is offered", () => {
+      expect(trashedToRunHq(0, "Earth Station")).toEqual([]);
     });
 
-    it("with a copy already in the heap, 2 for the event, 2 for its copy and 2 for the run need 6 credits", () => {
-      expect(trashedToRunHq(6, ["reprise"])).toContain(undefined);
-      // With 5 it is offered only when Patchwork lowers the play cost.
-      expect(trashedToRunHq(5, ["reprise"])).toEqual(["copy", "other"]);
+    it("beside Reduced Service with 1 credit it is offered, because Reprise can add Reduced Service to HQ before the run", () => {
+      expect(trashedToRunHq(1, "Reduced Service")).toEqual(["other"]);
+    });
+
+    it("beside Earth Station with a copy already in the heap, 2 for the event, 2 for its copy and 1 for the run need 5 credits", () => {
+      expect(trashedToRunHq(5, "Earth Station", ["reprise"])).toContain(
+        undefined,
+      );
+      // With 4 it is offered only when Patchwork lowers the play cost.
+      expect(trashedToRunHq(4, "Earth Station", ["reprise"])).toEqual([
+        "copy",
+        "other",
+      ]);
     });
   });
 });

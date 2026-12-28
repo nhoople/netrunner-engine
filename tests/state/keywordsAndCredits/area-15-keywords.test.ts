@@ -176,13 +176,16 @@ describe("Cacophony: 'you may remove 2 hosted power counters to sabotage 3' (CR 
   function sabotageIfOffered(s: GameState): GameState {
     s = endPhase(s);
     if (!s.pendingChoice) return s;
+    // With too few counters the question can only be declined.
+    if (!s.pendingChoice.options.some((o) => o.id === "sabotage"))
+      return declineOffer(s);
     s = takeOffer(s, "sabotage");
     // The Corp trashes none from HQ, so all come from the top of R&D.
     return must(s, { type: "resolve_sabotage", hqCardIds: [] });
   }
 
-  it.skip.each([0, 1])(
-    "cannot sabotage as the action phase ends with %i hosted power counters, because the 2 cannot all be removed (filed, area 15, CR 1.16.1, 1.16.11a)",
+  it.each([0, 1])(
+    "cannot sabotage as the action phase ends with %i hosted power counters, because the 2 cannot all be removed (CR 1.16.1, 1.16.11a)",
     (count) => {
       const before = withCounters(count);
       expect(before.cards[CACOPHONY]!.powerCounters ?? 0).toBe(count);

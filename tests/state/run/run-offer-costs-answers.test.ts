@@ -26,6 +26,7 @@ import {
   rez,
   runnerInstall,
   startRun,
+  optionFor,
   takeListed,
   toCorpAction,
   toRunnerAction,
@@ -422,6 +423,20 @@ describe("Always Be Running with Enhanced Login Protocol: the Runner may decline
       clicks: 2,
       credits: s.runner.credits,
     });
+  });
+
+  it("the question names the additional [click], and taking it pays both clicks and starts the run (CR 1.16.10b)", () => {
+    const s = mustRun({ login: true, clicks: 4 });
+    const asked = takeListed(s, basic("hq")).state;
+    const pay = "Spend an additional [click] and make the run";
+    expect(asked.pendingChoice!.options.map((o) => o.label)).toEqual([
+      pay,
+      "Decline the additional cost",
+    ]);
+    const ran = act(asked, optionFor(asked, pay));
+    expect(ran.run?.attackedServerId).toBe("hq");
+    expect(ran.runner.clicks).toBe(2);
+    expect(ran.runner.credits).toBe(s.runner.credits);
   });
 
   it("control: with 1 click, no answer starts a run on HQ, since it costs 2 clicks (CR 1.16.10b)", () => {

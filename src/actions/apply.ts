@@ -1601,7 +1601,8 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         );
       }
       const elpClick = additional.clicks > 0;
-      next.turn.payingFirstRunAdditionalCost = false;
+      if (next.turn.payingFirstRunAdditionalCost)
+        next.turn.payingFirstRunAdditionalCost = false;
       // The click and any additional costs are paid together, then the
       // cost checkpoint, before the run begins (CR 1.16.10b, 10.3.4).
       let bad: ApplyResult | null = null;

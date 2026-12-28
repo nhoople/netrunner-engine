@@ -101,8 +101,8 @@ describe("A player who cannot pay is told so (CR 1.16.1)", () => {
     expectError(
       s,
       action,
-      "Cannot pay additional 1 [click] to initiate this run.",
-      ["5.2.7f", "1.16.3"],
+      "The Runner cannot pay every cost to run this server at once (CR 1.16.10b).",
+      ["5.2.7f", "1.16.10b"],
     );
   });
 
@@ -128,10 +128,12 @@ describe("A player who cannot pay is told so (CR 1.16.1)", () => {
     s.runner.credits = 0;
     const action: Action = { type: "basic_run", serverId: "hq" };
     expect(legalActions(s)).not.toContainEqual(action);
-    expectError(s, action, "Cannot pay additional 1¢ to initiate this run.", [
-      "5.2.7f",
-      "1.16.3",
-    ]);
+    expectError(
+      s,
+      action,
+      "The Runner cannot pay every cost to run this server at once (CR 1.16.10b).",
+      ["5.2.7f", "1.16.10b"],
+    );
   });
 });
 
@@ -251,7 +253,7 @@ describe("Prepaid VoicePAD's credit pays for events (CR 1.10.4b)", () => {
     expectError(
       s,
       { type: "play_event", cardId: "bribery-1", serverId: "hq" },
-      "Cannot pay additional 1¢ to initiate this run.",
+      "Cannot pay every cost to play this event and make its run.",
       ["5.2.7e", "1.16.3"],
     );
   });
