@@ -8,7 +8,7 @@
     "abilities": 2303,
     "firedInPlayouts": 126,
     "neverFired": 2177,
-    "neverFiredNoTest": 513,
+    "neverFiredNoTest": 508,
     "neverRun": 46,
     "byArea": {
       "area 1": {
@@ -53,17 +53,17 @@
       },
       "area 9": {
         "neverFired": 162,
-        "noTest": 58,
+        "noTest": 57,
         "neverRun": 4
       },
       "area 11": {
         "neverFired": 508,
-        "noTest": 145,
+        "noTest": 144,
         "neverRun": 6
       },
       "area 12": {
         "neverFired": 187,
-        "noTest": 42,
+        "noTest": 41,
         "neverRun": 8
       },
       "area 13": {
@@ -78,7 +78,7 @@
       },
       "area 15": {
         "neverFired": 436,
-        "noTest": 118,
+        "noTest": 116,
         "neverRun": 15
       },
       "fidelity": {
@@ -499,7 +499,7 @@
     "barry-baz-wong-tri-maf-veteran#1": 24,
     "basilar-synthgland-2kvj#1": 1,
     "bastion#0": 2,
-    "beach-party#1": 8,
+    "beach-party#1": 10,
     "beanstalk-royalties#0": 103,
     "beatriz-friere-gonzalez#1": 2,
     "because-i-can#1": 4,
@@ -642,6 +642,7 @@
     "chrysopoeian-skimming#0": 7,
     "chum#0": 7,
     "citadel-sanctuary#1": 4,
+    "citadel-sanctuary#2": 1,
     "city-surveillance#0": 3,
     "city-works-project#2": 3,
     "clan-vengeance#1": 1,
@@ -694,7 +695,7 @@
     "corporate-town#1": 9,
     "corporate-troubleshooter#0": 3,
     "corporate-war#0": 4,
-    "corroder#1": 114,
+    "corroder#1": 115,
     "corsair#1": 1,
     "cortex-lock#0": 1,
     "cortez-chip#0": 9,
@@ -1019,7 +1020,7 @@
     "guinea-pig#0": 16,
     "gyri-labyrinth#0": 2,
     "haas-bioroid-engineering-the-future#0": 27,
-    "haas-bioroid-precision-design#1": 219,
+    "haas-bioroid-precision-design#1": 224,
     "hades-fragment#2": 1,
     "hades-shard#3": 9,
     "hadrians-wall#2": 1,
@@ -1052,7 +1053,7 @@
     "hayley-kaplan-universal-scholar#0": 2,
     "heartbeat#2": 4,
     "hearts-and-minds#0": 6,
-    "hedge-fund#0": 250,
+    "hedge-fund#0": 251,
     "helheim-servers#1": 5,
     "heliamphora#1": 4,
     "helium-3-deposit#0": 3,
@@ -1084,7 +1085,7 @@
     "hoshiko-shiro-untold-protagonist#3": 13,
     "hostage#1": 9,
     "hostile-infrastructure#1": 36,
-    "hostile-takeover#0": 181,
+    "hostile-takeover#0": 182,
     "houdini#2": 6,
     "hourglass#0": 5,
     "hourglass#1": 5,
@@ -1191,6 +1192,7 @@
     "kessleroid#1": 1,
     "kessleroid#2": 1,
     "key-performance-indicators#0": 6,
+    "keyhole#0": 1,
     "keyhole#1": 2,
     "khan-savvy-skiptracer#1": 2,
     "khusyuk#1": 12,
@@ -1322,7 +1324,7 @@
     "makler#1": 1,
     "makler#2": 2,
     "malandragem#2": 4,
-    "malia-z0l0k4#1": 10,
+    "malia-z0l0k4#1": 11,
     "mamba#0": 1,
     "mamba#1": 1,
     "mamba#2": 1,
@@ -1499,6 +1501,7 @@
     "oduduwa#1": 2,
     "off-the-books#0": 19,
     "off-the-books#1": 16,
+    "office-supplies#1": 2,
     "officer-frank#1": 1,
     "offworld-office#0": 12,
     "omar-keung-conspiracy-theorist#1": 8,
@@ -1595,7 +1598,7 @@
     "priority-requisition#0": 10,
     "prisec#1": 4,
     "private-contracts#1": 1,
-    "privileged-access#2": 25,
+    "privileged-access#2": 28,
     "process-automation#0": 4,
     "product-recall#1": 5,
     "professional-contacts#0": 5,
@@ -1613,7 +1616,8 @@
     "project-kusanagi#1": 3,
     "project-vacheron#2": 1,
     "project-vitruvius#0": 12,
-    "project-wotan#1": 1,
+    "project-wotan#0": 4,
+    "project-wotan#1": 2,
     "project-yagi-uda#0": 4,
     "project-yagi-uda#1": 11,
     "propeller#1": 1,
@@ -1736,6 +1740,7 @@
     "same-old-thing#0": 41,
     "sand-storm#0": 8,
     "sandstone#0": 3,
+    "sang-kancil#1": 3,
     "saraswati-mnemonics-endless-exploration#0": 5,
     "satellite-uplink#0": 11,
     "savant#2": 4,
@@ -1755,13 +1760,13 @@
     "seamless-launch#0": 23,
     "searchlight#1": 1,
     "searchlight#2": 1,
-    "sebastiao-souza-pessoa-activist-organizer#1": 25,
+    "sebastiao-souza-pessoa-activist-organizer#1": 26,
     "secure-and-protect#1": 14,
     "security-chip#0": 2,
     "security-nexus#3": 16,
     "security-subcontract#0": 4,
     "seidr-laboratories-destiny-defined#0": 4,
-    "self-destruct#1": 10,
+    "self-destruct#1": 11,
     "self-growth-program#1": 1,
     "self-modifying-code#0": 36,
     "sell-out#1": 4,
@@ -5817,7 +5822,7 @@
         "class": "conditional",
         "name": "When your turn begins, lose [click].",
         "area": "area 11",
-        "tests": 8,
+        "tests": 10,
         "sweeps": 1
       }
     ],
@@ -7432,7 +7437,7 @@
         "class": "paid",
         "name": "citadel-prevent-meat",
         "area": "area 9",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 3
       }
     ],
@@ -7962,7 +7967,7 @@
         "class": "paid",
         "name": "corroder-pump",
         "area": "area 11",
-        "tests": 114,
+        "tests": 115,
         "sweeps": 5
       }
     ],
@@ -11702,7 +11707,7 @@
         "ability": "haas-bioroid-precision-design#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 219,
+        "tests": 224,
         "sweeps": 1
       }
     ],
@@ -12420,7 +12425,7 @@
         "ability": "hostile-takeover#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 181,
+        "tests": 182,
         "sweeps": 1
       }
     ],
@@ -13610,7 +13615,7 @@
         "class": "paid",
         "name": "keyhole-run",
         "area": "area 15",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 2
       },
       {
@@ -14937,7 +14942,7 @@
         "ability": "malia-z0l0k4#1",
         "class": "conditional",
         "area": "area 7",
-        "tests": 10,
+        "tests": 11,
         "sweeps": 4
       }
     ],
@@ -16942,7 +16947,7 @@
         "ability": "office-supplies#1",
         "class": "play",
         "area": "area 15",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -18030,7 +18035,7 @@
         "class": "conditional",
         "name": "If successful, instead of breaching Archives, take 1 tag. When you take a tag with this event, you may install 1 resource from your heap, paying 2[credit] less. Threat 3 → When you take a tag with this event, you may install 1 program from your heap.",
         "area": "area 15",
-        "tests": 25,
+        "tests": 28,
         "sweeps": 1
       }
     ],
@@ -18209,7 +18214,7 @@
         "ability": "project-wotan#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 4,
         "sweeps": 1
       },
       {
@@ -18217,7 +18222,7 @@
         "class": "paid",
         "name": "wotan-etr",
         "area": "area 11",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 3
       }
     ],
@@ -19572,7 +19577,7 @@
         "class": "paid",
         "name": "sang-kancil-pump",
         "area": "area 11",
-        "tests": 0,
+        "tests": 3,
         "sweeps": 5
       }
     ],
@@ -19771,7 +19776,7 @@
         "class": "conditional",
         "name": "Whenever you take 1 or more tags, if you had no tags, you may install 1 connection resource from your grip, paying 2[credit] less.",
         "area": "area 6",
-        "tests": 25,
+        "tests": 26,
         "sweeps": 1
       }
     ],
@@ -19859,7 +19864,7 @@
         "class": "paid",
         "name": "self-destruct-fire",
         "area": "area 11",
-        "tests": 10,
+        "tests": 11,
         "sweeps": 6
       }
     ],
