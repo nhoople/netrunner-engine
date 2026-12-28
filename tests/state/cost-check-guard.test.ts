@@ -9,6 +9,10 @@
  *     `creditsAvailable`, so it looks at the credits alone;
  *   - "asks forfeit": reads `cannotForfeit`, so it picks by hand which agendas
  *     can pay (use `forfeitableAgendas`);
+ *   - "compares pool": compares a player's credits or clicks with a number by
+ *     hand (`state.runner.credits >= 2`). Card conditions ("if the Corp has 6
+ *     or more credits") and turn steps do this too: they are not costs, and
+ *     their places are in the recorded counts;
  *   - "takes a cost": opens the checkpoint after a cost (`withCostCheckpoint`),
  *     trashes a card with `cause: "cost"`, or resolves a card's
  *     `...AdditionalCost` with `evalEffect`.
@@ -43,7 +47,7 @@ const HELPERS: readonly string[] = [
   "src/legality/checkpoints.ts",
 ];
 
-type Kind = "asks credits" | "asks forfeit" | "takes a cost";
+type Kind = "asks credits" | "asks forfeit" | "compares pool" | "takes a cost";
 type Site = { file: string; line: number; kind: Kind; text: string };
 type Baseline = {
   about: string;
@@ -80,7 +84,31 @@ function isAssigned(node: ts.Node): boolean {
   );
 }
 
+const COMPARISONS = new Set([
+  ts.SyntaxKind.LessThanToken,
+  ts.SyntaxKind.LessThanEqualsToken,
+  ts.SyntaxKind.GreaterThanToken,
+  ts.SyntaxKind.GreaterThanEqualsToken,
+]);
+
+/** `state.corp.credits`, `state[side].clicks`, `player.credits`, `creditsInPool(...)`. */
+function isPool(node: ts.Node): boolean {
+  if (ts.isCallExpression(node))
+    return node.expression.getText() === "creditsInPool";
+  return (
+    ts.isPropertyAccessExpression(node) &&
+    (node.name.text === "credits" || node.name.text === "clicks") &&
+    /(\b(runner|corp|player)|\])$/.test(node.expression.getText())
+  );
+}
+
 function kindOf(node: ts.Node): Kind | undefined {
+  if (
+    ts.isBinaryExpression(node) &&
+    COMPARISONS.has(node.operatorToken.kind) &&
+    (isPool(node.left) || isPool(node.right))
+  )
+    return "compares pool";
   // `action.cannotForfeit` is the effect that adds such an agenda, not a card.
   if (
     ts.isPropertyAccessExpression(node) &&
@@ -170,7 +198,11 @@ describe("one check decides whether a cost can be paid (CR 1.16.1, 1.16.10b)", (
        trashCard(state, id, { by: "corp", cause: "cost" });
        trashCard(state, id, { by: "corp", cause: "ability" });
        evalEffect(ctx, card.playAdditionalCost);
-       evalEffect(ctx, card.onPlay);`,
+       evalEffect(ctx, card.onPlay);
+       if (state.runner.credits >= 2) pay();
+       if (cost.clicks > state[side].clicks) return;
+       if (creditsInPool(state, "corp") < price) return;
+       if (cost.credits > 0) pay();`,
     );
     expect(sample.map((s) => `${s.line} ${s.kind}`)).toEqual([
       "1 asks credits",
@@ -180,6 +212,9 @@ describe("one check decides whether a cost can be paid (CR 1.16.1, 1.16.10b)", (
       "6 takes a cost",
       "7 takes a cost",
       "9 takes a cost",
+      "11 compares pool",
+      "12 compares pool",
+      "13 compares pool",
     ]);
   });
 

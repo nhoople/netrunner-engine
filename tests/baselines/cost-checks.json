@@ -3,14 +3,20 @@
   "counts": {
     "src/actions/apply.ts": {
       "asks credits": 2,
+      "compares pool": 2,
       "takes a cost": 2
     },
     "src/actions/breakSubroutine.ts": {
       "asks credits": 1,
+      "compares pool": 2,
       "takes a cost": 3
+    },
+    "src/actions/paidAbility.ts": {
+      "compares pool": 1
     },
     "src/actions/play.ts": {
       "asks credits": 5,
+      "compares pool": 2,
       "takes a cost": 4
     },
     "src/actions/score.ts": {
@@ -19,6 +25,18 @@
     },
     "src/actions/spendClick.ts": {
       "takes a cost": 1
+    },
+    "src/cards/stubs.ts": {
+      "compares pool": 1
+    },
+    "src/debug/invariants.ts": {
+      "compares pool": 2
+    },
+    "src/demo/verticalSlice.ts": {
+      "compares pool": 1
+    },
+    "src/effects/access/accessKinds.ts": {
+      "compares pool": 1
     },
     "src/effects/access/breachKinds.ts": {
       "asks credits": 1
@@ -31,6 +49,9 @@
     },
     "src/effects/damageAndPrevention/damageAndPreventionKinds.ts": {
       "asks credits": 2
+    },
+    "src/effects/eval.ts": {
+      "compares pool": 2
     },
     "src/effects/hostingAndTrash/corpHandAndDeckTrashKinds.ts": {
       "takes a cost": 2
@@ -47,8 +68,12 @@
     "src/effects/install/runnerEffectInstall.ts": {
       "asks credits": 1
     },
+    "src/effects/install/runnerInstallFromOtherZonesKinds.ts": {
+      "compares pool": 1
+    },
     "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts": {
-      "asks credits": 2
+      "asks credits": 2,
+      "compares pool": 3
     },
     "src/effects/rez/rezKinds.ts": {
       "asks credits": 1,
@@ -60,6 +85,9 @@
     "src/effects/swap/swapKinds.ts": {
       "takes a cost": 1
     },
+    "src/effects/triggers/resolveKinds.ts": {
+      "compares pool": 2
+    },
     "src/effects/turnAndActions/breakKinds.ts": {
       "asks credits": 2
     },
@@ -67,13 +95,16 @@
       "asks forfeit": 3
     },
     "src/legality/candidateClicks.ts": {
-      "asks credits": 4
+      "asks credits": 4,
+      "compares pool": 4
     },
     "src/legality/candidatePending.ts": {
-      "asks credits": 2
+      "asks credits": 2,
+      "compares pool": 1
     },
     "src/legality/candidateRun.ts": {
-      "asks credits": 1
+      "asks credits": 1,
+      "compares pool": 4
     },
     "src/state/access/access.ts": {
       "asks credits": 1
@@ -90,13 +121,15 @@
     },
     "src/state/cardFlags/cardDeclarations.ts": {
       "asks credits": 1,
+      "compares pool": 2,
       "takes a cost": 1
     },
     "src/state/damageAndPrevention/damage.ts": {
       "asks credits": 2
     },
     "src/state/hostingAndTrash/trashPrevent.ts": {
-      "asks credits": 1
+      "asks credits": 1,
+      "compares pool": 1
     },
     "src/state/install/installCorp.ts": {
       "asks credits": 2
@@ -105,14 +138,20 @@
       "asks credits": 2
     },
     "src/state/keywordsAndCredits/tags.ts": {
-      "asks credits": 1
+      "asks credits": 1,
+      "compares pool": 1
     },
     "src/state/rez/rez.ts": {
       "asks credits": 2,
+      "compares pool": 1,
       "takes a cost": 3
     },
+    "src/state/run/encounterEnd.ts": {
+      "compares pool": 1
+    },
     "src/state/run/endTheRun.ts": {
-      "asks credits": 1
+      "asks credits": 1,
+      "compares pool": 1
     },
     "src/state/run/jackOutCosts.ts": {
       "takes a cost": 1
@@ -121,7 +160,11 @@
       "asks credits": 1
     },
     "src/state/run/run.ts": {
-      "asks credits": 2
+      "asks credits": 2,
+      "compares pool": 1
+    },
+    "src/state/triggers/storedTriggers.ts": {
+      "compares pool": 1
     },
     "src/state/turnAndActions/psi.ts": {
       "asks credits": 1
@@ -129,14 +172,22 @@
     "src/state/visibility/expose.ts": {
       "asks credits": 1
     },
+    "src/timing/graph/corpTurnSteps.ts": {
+      "compares pool": 1
+    },
     "src/timing/graph/encounterIceSteps.ts": {
-      "asks credits": 1
+      "asks credits": 1,
+      "compares pool": 2
     },
     "src/timing/graph/movementSteps.ts": {
-      "asks credits": 2
+      "asks credits": 2,
+      "compares pool": 1
     },
     "src/timing/graph/runInitiationSteps.ts": {
       "asks credits": 1
+    },
+    "src/timing/graph/runnerTurnSteps.ts": {
+      "compares pool": 1
     },
     "src/timing/graph/successSteps.ts": {
       "asks credits": 1
