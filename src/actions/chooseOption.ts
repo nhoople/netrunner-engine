@@ -91,6 +91,7 @@ import {
   resumeAfterAnswer,
   resumeWaitingAbilities,
 } from "./apply.js";
+import { forfeitableAgendas } from "../state/keywordsAndCredits/payability.js";
 
 /** Zahya Sadeghi: the Runner answers the offer of the run that just ended. */
 function answerZahyaRunEnd(
@@ -358,10 +359,7 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     if (!op?.playAdditionalCostForfeitAgenda) {
       return fail("No agenda forfeit is waiting.", [CR.playOperation]);
     }
-    if (
-      !state.corp.scoreArea.includes(agendaId) ||
-      state.cards[agendaId]?.cannotForfeit
-    ) {
+    if (!forfeitableAgendas(state, "corp").includes(agendaId)) {
       return fail("That agenda cannot be forfeited.", [CR.playOperation]);
     }
     return continuePlayedOperation(

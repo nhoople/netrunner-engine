@@ -26,6 +26,7 @@ import {
   toRunnerAction,
   toTurnBeginChoice,
 } from "../helpers/game.js";
+import { createRemoteServer } from "../../src/state/install/installCorp.js";
 import { setZone } from "../helpers/setup.js";
 import { walk } from "../helpers/walk.js";
 import {
@@ -55,6 +56,8 @@ import { accessCard, Board, offered } from "./harness.js";
 import type { Report } from "./harness.js";
 
 const DANIELA = "daniela-jorge-inacio";
+const SEBASTIAO = "sebastiao-souza-pessoa-activist-organizer";
+const HQ_THREE = ["hedge-fund", "ipo", "ice-wall"];
 
 const stackSize = (r: Report, label: string, s: GameState): void =>
   r.fact("runner.stack", s.runner.deck.length, label);
@@ -512,7 +515,261 @@ function focusGroup(r: Report): void {
   playStep(r, "pay", s, option(s, /^pay 2/i));
 }
 
+/**
+ * The Corp trashes Manuel Lattes de Moura with the basic action, picking HQ
+ * cards in the order Hedge Fund, IPO, Ice Wall.
+ */
+const trashManuel =
+  (identity: string, threat: boolean, hq: string[]): Driver =>
+  (r) => {
+    const b = new Board(r, "corp", 5);
+    b.identity("runner", identity);
+    if (threat) b.scored("corp", "government-contracts");
+    const held = b.hq(...hq);
+    const manuel = b.rig("manuel-lattes-de-moura");
+    b.s.runner.tags = 1;
+    const action: Action = { type: "basic_trash_resource", cardId: manuel };
+    r.fact("legal(trash)", legal(b.s, action), "trash");
+    let s = attempt(b.s, action);
+    for (const id of held) {
+      const pick = option(s, new RegExp(`^cost-card:${id}$`));
+      if (pick) s = raw(s, pick);
+    }
+    r.snap("trash", s);
+  };
+
+/**
+ * The Corp installs one card at Diwan's server with the basic action,
+ * trashing nothing first; Enigma protects that server already.
+ */
+const installAtDiwan =
+  (credits: number, eden: boolean, title: "ice-wall" | "pad-campaign") =>
+  (r: Report): void => {
+    const b = new Board(r, "corp", credits);
+    b.identity("corp", "nbn-making-news");
+    if (eden) b.scored("corp", "eden-fragment");
+    const server = title === "ice-wall" ? "hq" : createRemoteServer(b.s).id;
+    b.ice("enigma", server);
+    const diwan = b.rig("diwan");
+    b.s.cards[diwan]!.chosenServerId = server;
+    const [cardId] = b.hq(title);
+    const action: Action = {
+      type: "basic_install",
+      cardId: cardId!,
+      destination: {
+        kind: title === "ice-wall" ? "protect" : "remote_root",
+        serverId: server,
+      },
+    };
+    r.fact("legal(install)", legal(b.s, action), "install");
+    r.snap("install", settle(attempt(b.s, action)));
+  };
+
+/**
+ * The Runner's action, 10 credits, `clicks` left, with a card in the root of
+ * Archives that adds a cost to run it. Each `check` is only looked up in the
+ * legal actions; `take` is looked up and taken.
+ */
+const runOnArchives =
+  (
+    upgrade: "hired-help" | "ruhr-valley",
+    clicks: number,
+    agenda: boolean,
+    check: readonly RunWay[],
+    take?: RunWay,
+  ) =>
+  (r: Report): void => {
+    const b = new Board(r, "runner", 10);
+    b.root(upgrade, "archives", true);
+    const sneakdoor = b.rig("sneakdoor-beta");
+    const [laundry] = b.grip("dirty-laundry");
+    if (agenda) b.scored("runner", "hostile-takeover");
+    b.s.runner.clicks = clicks;
+    const ways: Record<RunWay, Action> = {
+      "basic-archives": { type: "basic_run", serverId: "archives" },
+      "basic-rd": { type: "basic_run", serverId: "rd" },
+      "dirty-laundry": {
+        type: "play_event",
+        cardId: laundry!,
+        serverId: "archives",
+      },
+      "dirty-laundry-archives": {
+        type: "play_event",
+        cardId: laundry!,
+        serverId: "archives",
+      },
+      sneakdoor: {
+        type: "use_paid_ability",
+        cardId: sneakdoor,
+        abilityId: "sneakdoor-run",
+        serverId: "archives",
+      },
+    };
+    for (const way of check) {
+      r.fact(`legal(${way})`, legal(b.s, ways[way]), way);
+    }
+    if (!take) return;
+    r.fact(`legal(${take})`, legal(b.s, ways[take]), take);
+    r.snap(take, attempt(b.s, ways[take]));
+  };
+
+/** The first run of the turn, with every cost to run that server on it. */
+const firstRun =
+  (
+    label: string,
+    serverId: "archives" | "hq" | "rd",
+    on: {
+      clicks: number;
+      credits: number;
+      current?: string;
+      corp?: string;
+      runner?: string;
+      ruhr?: boolean;
+      rig?: string;
+      event?: string;
+    },
+  ) =>
+  (r: Report): void => {
+    const b = new Board(r, "runner", on.credits);
+    if (on.corp) b.identity("corp", on.corp);
+    if (on.runner) b.identity("runner", on.runner);
+    if (on.ruhr) b.root("ruhr-valley", "archives", true);
+    if (on.rig) b.rig(on.rig);
+    if (on.current) {
+      const [current] = b.hq(on.current);
+      b.s.corp.hand = b.s.corp.hand.filter((id) => id !== current);
+      b.card(current!).zone = "corp:play-area";
+      b.card(current!).faceup = true;
+      b.s.corp.playArea.push(current!);
+    }
+    const action: Action = on.event
+      ? { type: "play_event", cardId: b.grip(on.event)[0]!, serverId }
+      : { type: "basic_run", serverId };
+    b.s.runner.clicks = on.clicks;
+    r.fact(`legal(${label})`, legal(b.s, action), label);
+    const after = attempt(b.s, action);
+    r.snap(label, after);
+    if (after.run) {
+      r.fact(
+        "run.server",
+        { archives: "Archives", hq: "HQ", rd: "R&D" }[
+          after.run.attackedServerId as "archives" | "hq" | "rd"
+        ],
+        label,
+      );
+    }
+  };
+const earthStation = "earth-station-sea-headquarters";
+
+type RunWay =
+  | "basic-archives"
+  | "basic-rd"
+  | "dirty-laundry"
+  | "dirty-laundry-archives"
+  | "sneakdoor";
+
 export const drivers: Record<string, Driver> = {
+  "run-cost-to-run-hired-help-no-agenda": runOnArchives(
+    "hired-help",
+    3,
+    false,
+    ["basic-archives", "dirty-laundry-archives", "basic-rd"],
+  ),
+  "run-cost-to-run-hired-help-no-agenda-sneakdoor": runOnArchives(
+    "hired-help",
+    3,
+    false,
+    [],
+    "sneakdoor",
+  ),
+  "run-cost-to-run-hired-help-sneakdoor": runOnArchives(
+    "hired-help",
+    3,
+    true,
+    ["basic-archives", "dirty-laundry-archives"],
+    "sneakdoor",
+  ),
+  "run-cost-to-run-hired-help-dirty-laundry": runOnArchives(
+    "hired-help",
+    3,
+    true,
+    [],
+    "dirty-laundry",
+  ),
+  "run-cost-to-run-ruhr-valley-one-click": runOnArchives(
+    "ruhr-valley",
+    1,
+    false,
+    ["basic-archives", "dirty-laundry-archives"],
+  ),
+  "run-cost-to-run-ruhr-valley-one-click-sneakdoor": runOnArchives(
+    "ruhr-valley",
+    1,
+    false,
+    [],
+    "sneakdoor",
+  ),
+  "run-cost-to-run-ruhr-valley-sneakdoor": runOnArchives(
+    "ruhr-valley",
+    2,
+    false,
+    [],
+    "sneakdoor",
+  ),
+  "6.3.2b-costs-together#a": firstRun("run-archives", "archives", {
+    clicks: 2,
+    credits: 5,
+    current: "enhanced-login-protocol",
+    ruhr: true,
+  }),
+  "6.3.2b-costs-together#b": firstRun("run-archives", "archives", {
+    clicks: 3,
+    credits: 5,
+    current: "enhanced-login-protocol",
+    ruhr: true,
+  }),
+  "6.3.2b-costs-together#c": firstRun("run-rd", "rd", {
+    clicks: 2,
+    credits: 5,
+    current: "enhanced-login-protocol",
+    ruhr: true,
+  }),
+  "6.3.2b-costs-together#d": firstRun("run-hq", "hq", {
+    clicks: 4,
+    credits: 1,
+    current: "service-outage",
+    corp: earthStation,
+  }),
+  "6.3.2b-costs-together#e": firstRun("run-hq", "hq", {
+    clicks: 4,
+    credits: 2,
+    current: "service-outage",
+    corp: earthStation,
+  }),
+  "6.3.2b-costs-together#f": firstRun("run-rd", "rd", {
+    clicks: 4,
+    credits: 1,
+    current: "service-outage",
+    corp: earthStation,
+  }),
+  "6.3.2b-costs-together#g": firstRun("dirty-laundry", "archives", {
+    clicks: 1,
+    credits: 5,
+    ruhr: true,
+    rig: "swift",
+    event: "dirty-laundry",
+  }),
+  "6.3.2b-costs-together#h": firstRun("early-bird", "hq", {
+    clicks: 4,
+    credits: 1,
+    corp: earthStation,
+    runner: "ken-express-tenma-disappeared-clone",
+    event: "early-bird",
+  }),
+  "1.16.5a-eden-diwan-0": installAtDiwan(0, true, "ice-wall"),
+  "1.16.5a-eden-diwan-1": installAtDiwan(1, true, "ice-wall"),
+  "1.16.10b-diwan-ice-1": installAtDiwan(1, false, "ice-wall"),
+  "1.16.10b-diwan-root-0": installAtDiwan(0, false, "pad-campaign"),
   "1.16.10b-daniela-obokata#a": obokata(5),
   "1.16.10b-daniela-obokata#b": obokata(4),
   "1.16.10b-daniela-obokata#c": obokata(6),
@@ -547,4 +804,14 @@ export const drivers: Record<string, Driver> = {
   "1.16.11a-focus-group-no-target": focusGroup,
   "1.2.1-social-engineering#a": socialEngineering(true),
   "1.2.1-social-engineering#b": socialEngineering(false),
+  "1.16.10b-sebastiao-manuel-threat": trashManuel(SEBASTIAO, true, HQ_THREE),
+  "1.16.10b-sebastiao-manuel-one-card-in-hq": trashManuel(SEBASTIAO, true, [
+    "hedge-fund",
+  ]),
+  "1.16.10-sebastiao-manuel-no-threat": trashManuel(SEBASTIAO, false, HQ_THREE),
+  "1.16.10-manuel-threat-plain-identity": trashManuel(
+    "the-catalyst-convention-breaker",
+    true,
+    HQ_THREE,
+  ),
 };

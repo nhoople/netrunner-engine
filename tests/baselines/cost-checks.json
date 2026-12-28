@@ -1,0 +1,146 @@
+{
+  "about": "Code outside the shared cost modules that decides whether a cost can be paid, or takes one, by file (tests/state/cost-check-guard.test.ts). Counts may only shrink.",
+  "counts": {
+    "src/actions/apply.ts": {
+      "asks credits": 2,
+      "takes a cost": 2
+    },
+    "src/actions/breakSubroutine.ts": {
+      "asks credits": 1,
+      "takes a cost": 3
+    },
+    "src/actions/play.ts": {
+      "asks credits": 5,
+      "takes a cost": 4
+    },
+    "src/actions/score.ts": {
+      "asks credits": 1,
+      "takes a cost": 3
+    },
+    "src/actions/spendClick.ts": {
+      "takes a cost": 1
+    },
+    "src/effects/access/breachKinds.ts": {
+      "asks credits": 1
+    },
+    "src/effects/continuous/continuousKinds.ts": {
+      "asks credits": 3
+    },
+    "src/effects/counters/counterKinds.ts": {
+      "asks credits": 3
+    },
+    "src/effects/damageAndPrevention/damageAndPreventionKinds.ts": {
+      "asks credits": 2
+    },
+    "src/effects/hostingAndTrash/corpHandAndDeckTrashKinds.ts": {
+      "takes a cost": 2
+    },
+    "src/effects/hostingAndTrash/corpInstalledTrashKinds.ts": {
+      "takes a cost": 2
+    },
+    "src/effects/hostingAndTrash/runnerHandAndDeckTrashKinds.ts": {
+      "takes a cost": 3
+    },
+    "src/effects/install/corpInstallFromArchivesAndRdKinds.ts": {
+      "takes a cost": 1
+    },
+    "src/effects/install/runnerEffectInstall.ts": {
+      "asks credits": 1
+    },
+    "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts": {
+      "asks credits": 2
+    },
+    "src/effects/rez/rezKinds.ts": {
+      "asks credits": 1,
+      "takes a cost": 2
+    },
+    "src/effects/searchAndDeck/searchAndShuffleKinds.ts": {
+      "asks credits": 1
+    },
+    "src/effects/swap/swapKinds.ts": {
+      "takes a cost": 1
+    },
+    "src/effects/turnAndActions/breakKinds.ts": {
+      "asks credits": 2
+    },
+    "src/effects/turnAndActions/scoreAndForfeitKinds.ts": {
+      "asks forfeit": 3
+    },
+    "src/legality/candidateClicks.ts": {
+      "asks credits": 4
+    },
+    "src/legality/candidatePending.ts": {
+      "asks credits": 2
+    },
+    "src/legality/candidateRun.ts": {
+      "asks credits": 1
+    },
+    "src/state/access/access.ts": {
+      "asks credits": 1
+    },
+    "src/state/access/accessTrash.ts": {
+      "asks credits": 2,
+      "takes a cost": 2
+    },
+    "src/state/access/paidAccess.ts": {
+      "takes a cost": 1
+    },
+    "src/state/access/preAccess.ts": {
+      "asks credits": 1
+    },
+    "src/state/cardFlags/cardDeclarations.ts": {
+      "asks credits": 1,
+      "takes a cost": 1
+    },
+    "src/state/damageAndPrevention/damage.ts": {
+      "asks credits": 2
+    },
+    "src/state/hostingAndTrash/trashPrevent.ts": {
+      "asks credits": 1
+    },
+    "src/state/install/installCorp.ts": {
+      "asks credits": 2
+    },
+    "src/state/install/installRunner.ts": {
+      "asks credits": 2
+    },
+    "src/state/keywordsAndCredits/tags.ts": {
+      "asks credits": 1
+    },
+    "src/state/rez/rez.ts": {
+      "asks credits": 2,
+      "takes a cost": 3
+    },
+    "src/state/run/endTheRun.ts": {
+      "asks credits": 1
+    },
+    "src/state/run/jackOutCosts.ts": {
+      "takes a cost": 1
+    },
+    "src/state/run/onEncounter.ts": {
+      "asks credits": 1
+    },
+    "src/state/run/run.ts": {
+      "asks credits": 2
+    },
+    "src/state/turnAndActions/psi.ts": {
+      "asks credits": 1
+    },
+    "src/state/visibility/expose.ts": {
+      "asks credits": 1
+    },
+    "src/timing/graph/encounterIceSteps.ts": {
+      "asks credits": 1
+    },
+    "src/timing/graph/movementSteps.ts": {
+      "asks credits": 2
+    },
+    "src/timing/graph/runInitiationSteps.ts": {
+      "asks credits": 1
+    },
+    "src/timing/graph/successSteps.ts": {
+      "asks credits": 1
+    }
+  },
+  "raised": []
+}

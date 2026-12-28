@@ -1,3 +1,4 @@
+import { canPayToRun } from "../state/run/runInitiateTax.js";
 import { ANY_OTHER_USE } from "../state/keywordsAndCredits/creditSources.js";
 import {
   creditsAvailable,
@@ -37,8 +38,8 @@ import {
 import { currentWindow, effectiveIceStrength } from "../cards/stubs.js";
 import {
   enhancedLoginProtocolClick,
-  sumRunnerFirstRunAdditionalCost,
-  firstBasicRunCostRefusal,
+  basicRunCost,
+  firstRunCredits,
 } from "../state/continuous/currents.js";
 import {
   firstClickMustBlocks,
@@ -72,9 +73,7 @@ import {
   abilityCost,
   costBeginsWithClick,
   payCost,
-  basicTrashResourceCreditCost,
   basicRemoveTagCreditCost,
-  wirelessNetPavilionExtra,
 } from "../state/keywordsAndCredits/costs.js";
 import { canPayCost } from "../state/keywordsAndCredits/payability.js";
 import {
@@ -116,10 +115,13 @@ import {
   spendLink,
 } from "../state/turnAndActions/trace.js";
 import { psiCorpBid, psiRunnerBid } from "../state/turnAndActions/psi.js";
-import { agendaPointsFor } from "../state/turnAndActions/scoring.js";
+import {
+  basicTrashResourceCost,
+  isInstalledResource,
+  resourceShieldedByAnother,
+} from "../state/keywordsAndCredits/basicTrashResource.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import { resolvePendingOnEncounter } from "../state/run/onEncounter.js";
-import { runnerAbilityCarrierIds } from "../state/setupAndEnd/additionalIdentities.js";
 import { beginBreachAccess } from "../state/access/access.js";
 import { isRunTargetAllowed } from "../state/run/runLegality.js";
 import type {
@@ -207,12 +209,6 @@ import { openPendingChoose } from "../state/triggers/pendingChoice.js";
 import { trashCard } from "../state/hostingAndTrash/trash.js";
 import { chooseOption, goOnAfterAnswer } from "./chooseOption.js";
 import { applyAccessAction } from "./accessActions.js";
-
-/** The payer's pick for a one-card cost, or the last card when not asked. */
-function chosenCostCard(state: GameState, pool: readonly string[]): string {
-  const named = (state.costCardIds ?? []).find((id) => pool.includes(id));
-  return named ?? pool[pool.length - 1]!;
-}
 
 export function fail(error: string, cites: RuleCite[]): ApplyResult {
   return { ok: false, error, cites };
@@ -1503,83 +1499,27 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         ]);
       }
       const target = next.cards[action.cardId];
-      if (
-        !target ||
-        target.type !== "resource" ||
-        !next.runner.installed.includes(action.cardId)
-      ) {
+      if (!target || !isInstalledResource(next, action.cardId)) {
         return fail("Not an installed Runner resource.", [
           CR.corpBasicTrashResource,
         ]);
       }
-      if (target.corpCannotTrashWhileOtherResourceInstalled) {
-        const other = next.runner.installed.some(
-          (id) => id !== action.cardId && next.cards[id]?.type === "resource",
-        );
-        if (other) {
-          return fail(
-            "Cannot trash this resource while another resource is installed.",
-            [CR.corpBasicTrashResource],
-          );
-        }
-      }
-      const corpPts = agendaPointsFor(next, "corp");
-      const runnerPts = agendaPointsFor(next, "runner");
-      const threat = Math.max(corpPts, runnerPts);
-      const threatCost = target.threatBasicTrashAdditionalCostTrashHq;
-      const connectionCost = runnerAbilityCarrierIds(next).some((cid) => {
-        if (abilitiesSuppressed(next, cid)) return false;
-        return (
-          Boolean(next.cards[cid]?.connectionBasicTrashAdditionalCostTrashHq) &&
-          (target.subtypes ?? []).includes("connection")
-        );
-      });
-      if (typeof threatCost === "number" && threat >= threatCost) {
-        if (next.corp.hand.length < 1) {
-          return fail("Threat additional cost: must trash 1 card from HQ.", [
-            CR.corpBasicTrashResource,
-            CR.trashing,
-          ]);
-        }
-        const hqId = chosenCostCard(next, next.corp.hand);
-        const hqCard = next.cards[hqId]!;
-        // An additional cost; facedown from HQ (CR 1.16.1a, 4.4.6b).
-        trashCard(next, hqId, { by: "corp", cause: "cost" });
-        log(
-          next,
-          `Threat ${threatCost} — trash ${hqCard.title} from HQ as additional cost.`,
-        );
-      } else if (connectionCost) {
-        if (next.corp.hand.length < 1) {
-          return fail(
-            "Sebastião: must trash 1 card from HQ to trash a connection.",
-            [CR.corpBasicTrashResource, CR.trashing],
-          );
-        }
-        const hqId = chosenCostCard(next, next.corp.hand);
-        const hqCard = next.cards[hqId]!;
-        // An additional cost; facedown from HQ (CR 1.16.1a, 4.4.6b).
-        trashCard(next, hqId, { by: "corp", cause: "cost" });
-        log(
-          next,
-          `Sebastião — trash ${hqCard.title} from HQ as additional cost.`,
+      if (resourceShieldedByAnother(next, action.cardId)) {
+        return fail(
+          "Cannot trash this resource while another resource is installed.",
+          [CR.corpBasicTrashResource],
         );
       }
-      // Wireless Net Pavilion's additional cost is paid with the rest of the
-      // cost, all at once (CR 1.16.10b).
-      const pay =
-        basicTrashResourceCreditCost(next) + wirelessNetPavilionExtra(next);
-      if (!canSpendCredits(next, "corp", pay, ANY_OTHER_USE)) {
-        return fail(`Need ${pay}¢ to trash a resource.`, [
-          CR.corpBasicTrashResource,
-        ]);
+      // Every additional cost is paid with the click and credits, or nothing
+      // is paid (CR 1.16.10b).
+      const cost = basicTrashResourceCost(next, action.cardId);
+      if (!canPayCost(next, "corp", cost)) {
+        return fail(
+          `Cannot pay the whole cost: 1 [click], ${cost.credits}¢ and ${cost.trashFromHq} card(s) from HQ.`,
+          [CR.cost],
+        );
       }
-      let bad: ApplyResult | null = null;
-      withCostCheckpoint(next, "basic_trash_resource", () => {
-        spendCredits(next, "corp", pay, ANY_OTHER_USE);
-        bad = spendClick(next);
-      });
-      if (bad) return bad;
+      payCost(next, "corp", cost, "basic_trash_resource");
       trashCard(next, action.cardId, { by: "corp" });
       log(
         next,
@@ -1607,15 +1547,17 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           [CR.runnerBasicRun],
         );
       }
-      const extra = next.turn.runnerMadeRunThisTurn
-        ? 0
-        : sumRunnerFirstRunAdditionalCost(next);
+      const extra = firstRunCredits(next);
       const prompted =
         extra > 0 &&
         firstClickMustIsActive(next) &&
         !next.turn.payingFirstRunAdditionalCost;
       if (prompted) {
-        const canPay = canSpendCredits(next, "runner", extra, ANY_OTHER_USE);
+        // Paid only together with every other cost to run (CR 1.16.10b).
+        const canPay = canPayToRun(next, action.serverId, {
+          ...basicRunCost(next),
+          credits: extra,
+        });
         next.turn.pendingFirstRunServerId = action.serverId;
         openPendingChoose(next, {
           sourceId: next.runner.identityId,
@@ -1654,9 +1596,11 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         });
         return ok(next);
       }
-      const costRefusal = firstBasicRunCostRefusal(next);
-      if (costRefusal) {
-        return fail(costRefusal, [CR.runnerBasicRun]);
+      if (!canPayToRun(next, action.serverId, basicRunCost(next))) {
+        return fail(
+          `The Runner cannot pay every cost to run this server at once (CR ${CR.additionalCostsTogether.number}).`,
+          [CR.runnerBasicRun, CR.additionalCostsTogether],
+        );
       }
       const elpClick = enhancedLoginProtocolClick(next);
       // The click and any additional costs are paid together, then the

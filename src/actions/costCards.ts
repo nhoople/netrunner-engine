@@ -15,8 +15,7 @@ import {
 import { cloneState, log } from "../state/setupAndEnd/createGame.js";
 import type { CreditQuestion } from "../state/keywordsAndCredits/creditChoice.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
-import { agendaPointsFor } from "../state/turnAndActions/scoring.js";
-import { runnerAbilityCarrierIds } from "../state/setupAndEnd/additionalIdentities.js";
+import { basicTrashResourceCost } from "../state/keywordsAndCredits/basicTrashResource.js";
 import type { Effect } from "../effects/ir/effect.js";
 import { forfeitableAgendas } from "../state/keywordsAndCredits/payability.js";
 import type { Action, InstallDestination } from "../state/types/actions.js";
@@ -38,31 +37,6 @@ const NO_EFFECT = {
   op: "do" as const,
   action: { kind: "gain_credits" as const, side: "corp" as const, amount: 0 },
 };
-
-/** Which additional HQ cost a basic trash of this resource carries, if any. */
-function basicTrashResourceHqCost(
-  state: GameState,
-  targetId: string,
-): { label: string } | null {
-  const target = state.cards[targetId];
-  if (!target) return null;
-  const threat = Math.max(
-    agendaPointsFor(state, "corp"),
-    agendaPointsFor(state, "runner"),
-  );
-  const threatCost = target.threatBasicTrashAdditionalCostTrashHq;
-  if (typeof threatCost === "number" && threat >= threatCost) {
-    return { label: `Threat ${threatCost}` };
-  }
-  const connection = runnerAbilityCarrierIds(state).some((cid) => {
-    if (abilitiesSuppressed(state, cid)) return false;
-    return (
-      Boolean(state.cards[cid]?.connectionBasicTrashAdditionalCostTrashHq) &&
-      (target.subtypes ?? []).includes("connection")
-    );
-  });
-  return connection ? { label: "Sebastião" } : null;
-}
 
 /** The Runner card whose ability trashes an accessed card for grip cards. */
 function accessTrashFromGripSource(state: GameState) {
@@ -214,9 +188,7 @@ export function costCardNeedForAction(
       if (card.rezAdditionalCostForfeitAgenda) {
         return {
           payer: "corp",
-          candidates: state.corp.scoreArea.filter(
-            (id) => !state.cards[id]?.cannotForfeit,
-          ),
+          candidates: forfeitableAgendas(state, "corp"),
           count: 1,
           what: "forfeit as an additional cost",
           hidden: false,
@@ -236,11 +208,12 @@ export function costCardNeedForAction(
       return null;
     }
     case "basic_trash_resource": {
-      if (!basicTrashResourceHqCost(state, action.cardId)) return null;
+      const count = basicTrashResourceCost(state, action.cardId).trashFromHq;
+      if (!count) return null;
       return {
         payer: "corp",
         candidates: [...state.corp.hand],
-        count: 1,
+        count,
         what: "trash from HQ as an additional cost",
         hidden: true,
         sourceId: action.cardId,

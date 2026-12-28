@@ -537,6 +537,26 @@ function installCostAt(
   return { cost, additional, firstIceFree };
 }
 
+/**
+ * What the Corp pays in credits to install `cardId` in the root of or
+ * protecting `serverId` (`null` for a new remote server) with the basic
+ * action, once `trashed` ice are gone (CR 8.5.6b): the install cost with
+ * every change to it (CR 8.5.11a) and the additional cost there
+ * (CR 1.16.10b). Changes nothing.
+ */
+export function corpInstallCostToPay(
+  state: GameState,
+  cardId: string,
+  serverId: ServerId | null,
+  trashed: readonly string[] = [],
+): number {
+  const card = state.cards[cardId];
+  if (!card) return 0;
+  const server = serverId ? (state.servers[serverId] ?? null) : null;
+  const { cost, additional } = installCostAt(state, card, server, trashed);
+  return cost + additional;
+}
+
 /** BANGUN: "You may install agendas faceup." */
 export function corpMayInstallAgendasFaceup(state: GameState): boolean {
   const corpId = state.cards[state.corp.identityId];

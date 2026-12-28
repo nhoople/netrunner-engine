@@ -1587,7 +1587,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/costs.ts#wirelessNetPavilionExtra",
+          "site": "src/state/keywordsAndCredits/basicTrashResource.ts#additionalCredits",
           "kinds": []
         }
       ],
@@ -1606,7 +1606,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/costs.ts#basicTrashResourceCreditCost",
+          "site": "src/state/keywordsAndCredits/basicTrashResource.ts#actionCredits",
           "kinds": []
         }
       ],
@@ -2801,15 +2801,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/apply.ts#applyResolved",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/costCards.ts#basicTrashResourceHqCost",
-          "kinds": []
-        },
-        {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
+          "site": "src/state/keywordsAndCredits/basicTrashResource.ts#additionalHqCards",
           "kinds": []
         }
       ],
@@ -2962,7 +2954,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/apply.ts#applyResolved",
+          "site": "src/state/keywordsAndCredits/basicTrashResource.ts#resourceShieldedByAnother",
           "kinds": []
         }
       ],
@@ -19292,10 +19284,6 @@
       ],
       "readers": [
         {
-          "site": "src/actions/apply.ts#applyResolved",
-          "kinds": []
-        },
-        {
           "site": "src/actions/breakSubroutine.ts#breakBioroidSubroutine",
           "kinds": []
         },
@@ -19309,10 +19297,6 @@
         },
         {
           "site": "src/actions/breakSubroutine.ts#maybeOpenTyrsHandInterrupt",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/costCards.ts#basicTrashResourceHqCost",
           "kinds": []
         },
         {
@@ -19773,6 +19757,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/keywordsAndCredits/basicTrashResource.ts#additionalHqCards",
+          "kinds": []
+        },
+        {
           "site": "src/state/keywordsAndCredits/costs.ts#abilityCost",
           "kinds": []
         },
@@ -20011,15 +19999,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/apply.ts#applyResolved",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/costCards.ts#basicTrashResourceHqCost",
-          "kinds": []
-        },
-        {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
+          "site": "src/state/keywordsAndCredits/basicTrashResource.ts#additionalHqCards",
           "kinds": []
         }
       ],
@@ -23068,10 +23048,6 @@
           "kinds": []
         },
         {
-          "site": "src/actions/apply.ts#applyResolved",
-          "kinds": []
-        },
-        {
           "site": "src/actions/breakSubroutine.ts#breakSubroutine",
           "kinds": []
         },
@@ -23852,6 +23828,10 @@
         },
         {
           "site": "src/state/keywordsAndCredits/badPublicityHooks.ts#fireFirstBadPublicityTake",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/basicTrashResource.ts#isInstalledResource",
           "kinds": []
         },
         {

@@ -40,6 +40,7 @@ import { hostCard, unhostCard } from "../hostingAndTrash/host.js";
 import { removeCardFromGame } from "../uninstallAndPosition/uninstall.js";
 import { spendCredits, type PaymentTerms } from "./spendCredits.js";
 import type { CreditUse } from "./creditSources.js";
+import { forfeitableAgendas } from "./payability.js";
 
 /** Installed programs eligible for Simulchip-class additional trash cost. */
 export function installedProgramsForSimulchipCost(
@@ -536,11 +537,9 @@ export function costCardNeed(
     };
   }
   if (cost.forfeitAgenda) {
-    const score =
-      side === "corp" ? state.corp.scoreArea : state.runner.scoreArea;
     return {
       payer: side,
-      candidates: score.filter((id) => !state.cards[id]?.cannotForfeit),
+      candidates: forfeitableAgendas(state, side),
       count: 1,
       what: "forfeit as a cost",
       hidden: false,
@@ -950,11 +949,9 @@ export function payCost(
       }
     }
     if (cost.forfeitAgenda) {
-      const score =
-        side === "corp" ? state.corp.scoreArea : state.runner.scoreArea;
       const id = takeCostCards(
         state,
-        score.filter((x) => !state.cards[x]?.cannotForfeit),
+        forfeitableAgendas(state, side),
         1,
         "first",
       )[0];
@@ -1160,17 +1157,6 @@ export function corpInstallCost(
   return Math.max(0, card.installCost ?? 0);
 }
 
-/** Click-and-2¢ trash resource, after an identity reduction (CR 5.2.6g). */
-export function basicTrashResourceCreditCost(state: GameState): number {
-  const identity = state.cards[state.corp.identityId];
-  const reduction =
-    identity?.identityFlipped &&
-    !abilitiesSuppressed(state, state.corp.identityId)
-      ? (identity.basicTrashResourceCreditReductionWhileFlipped ?? 0)
-      : 0;
-  return Math.max(0, 2 - reduction);
-}
-
 /** SYNC front-class: ¢ cost of the Runner's basic remove-tag action. */
 export function basicRemoveTagCreditCost(state: GameState): number {
   let cost = 2;
@@ -1186,17 +1172,4 @@ export function basicRemoveTagCreditCost(state: GameState): number {
     }
   }
   return cost;
-}
-
-/** Wireless Net Pavilion-class: additional ¢ on Corp basic trash resource. */
-export function wirelessNetPavilionExtra(state: GameState): number {
-  let extra = 0;
-  for (const rid of state.runner.installed) {
-    if (abilitiesSuppressed(state, rid)) continue;
-    const c = state.cards[rid];
-    if (typeof c?.basicTrashResourceAdditionalCostCredits === "number") {
-      extra = Math.max(extra, c.basicTrashResourceAdditionalCostCredits);
-    }
-  }
-  return extra;
 }

@@ -18,6 +18,7 @@ import {
 } from "../eval.js";
 import { breakerStrength } from "../continuous/iceStrength.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
+import { forfeitableAgendas } from "../../state/keywordsAndCredits/payability.js";
 
 export function applyChooseKinds(
   ctx: EffectCtx,
@@ -56,9 +57,7 @@ export function applyChooseKinds(
     }
 
     case "choose_forfeit_runner_scored_agenda": {
-      const agendas = state.runner.scoreArea.filter(
-        (id) => !state.cards[id]?.cannotForfeit,
-      );
+      const agendas = forfeitableAgendas(state, "runner");
       // Frame Job: the forfeit is part of the effect, not a cost, so with no
       // agenda to forfeit nothing happens, and "if you do" does not either
       // (CR 1.16.1, 1.2.1).

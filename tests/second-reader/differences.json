@@ -1885,26 +1885,6 @@
   },
   {
     "batch": "area-15",
-    "case": "8.1.4a-facedown-resource",
-    "observations": [
-      {
-        "key": "probe-facedown::legal(probe-facedown)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "probe-facedown::known(corp,facedown card is a resource)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "8.1.4a",
-    "area": "area 15",
-    "note": "A facedown Runner card has no type, so the Corp cannot trash it as a resource. The engine lists it, which tells the Corp what it is (seat leak)"
-  },
-  {
-    "batch": "area-15",
     "case": "10.5.2-paparazzi-harishchandra",
     "observations": [
       {
@@ -3215,5 +3195,35 @@
     "rule": "6.2.8a",
     "area": "area 11",
     "note": "AgInfusion moves the Runner to the outermost position of the chosen server, where they should encounter the ice; the engine has them approach it"
+  },
+  {
+    "batch": "area-15",
+    "case": "run-cost-to-run-hired-help-sneakdoor",
+    "observations": [
+      {
+        "key": "sneakdoor::zone(Hostile Takeover)",
+        "expected": "archives",
+        "engine": "removed"
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.19.1",
+    "note": "Hired Help says to trash 1 agenda from the score area, which puts it in Archives. The engine forfeits it, which removes it from the game",
+    "area": "area 11"
+  },
+  {
+    "batch": "area-15",
+    "case": "run-cost-to-run-hired-help-dirty-laundry",
+    "observations": [
+      {
+        "key": "dirty-laundry::zone(Hostile Takeover)",
+        "expected": "archives",
+        "engine": "removed"
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.19.1",
+    "note": "Hired Help says to trash 1 agenda from the score area, which puts it in Archives. The engine forfeits it, which removes it from the game",
+    "area": "area 11"
   }
 ]
