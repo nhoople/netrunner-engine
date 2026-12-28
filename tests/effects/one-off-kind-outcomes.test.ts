@@ -7715,28 +7715,22 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(s.corp.deck).toEqual(["hf-1"]);
   });
 
-  it("Rosetta 2.0: RFGs an installed program then installs a non-virus from stack at that discount", () => {
+  it("Rosetta 2.0: installs a non-virus from the stack for its cost less that of the program removed to pay", () => {
     const s = createInitialState();
     put(s, "rosetta-2-0", "ros-1", "runner:installed");
-    put(s, "datasucker", "old-1", "runner:installed");
-    setZone(s, "runner:installed", ["ros-1", "old-1"]);
+    put(s, "datasucker", "old-1", "removed-from-game");
+    s.turn.programRemovedAsCost = "old-1";
+    setZone(s, "runner:installed", ["ros-1"]);
     put(s, "corroder", "prog-1", "runner:stack");
     put(s, "sure-gamble", "sg-1", "runner:stack");
     setZone(s, "runner:stack", ["sg-1", "prog-1"]);
     s.runner.credits = 1;
     runKind(s, "ros-1", "search_rosetta_rfg_program_install_non_virus");
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(["rfg:old-1"]);
-    let after = applyAction(s, {
-      type: "choose_option",
-      optionId: "rfg:old-1",
-    });
-    if (!after.ok) throw new Error(after.error);
-    expect(after.state.cards["old-1"]?.zone).toBe("removed-from-game");
     // The Runner may find nothing (CR 8.7.2e).
-    expect(
-      anyOrder(after.state.pendingChoice?.options.map((o) => o.id)),
-    ).toEqual(anyOrder(["stack-install:prog-1", "find-nothing"]));
-    after = applyAction(after.state, {
+    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["stack-install:prog-1", "find-nothing"]),
+    );
+    const after = applyAction(s, {
       type: "choose_option",
       optionId: "stack-install:prog-1",
     });
@@ -8635,7 +8629,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(after.state.runner.clicks).toBe(2);
   });
 
-  it("AgInfusion: trashes approached unrezzed ice and redirects the run", () => {
+  it("AgInfusion: redirects the run, its ice having been trashed to pay", () => {
     const s = createInitialState();
     put(
       s,
@@ -8653,9 +8647,10 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       encounter: null,
     } as unknown as GameState["run"];
     runKind(s, "agi-1", "trash_aginfusion_approached_unrezzed_redirect");
-    expect(s.corp.discardPile).toContain("iw-1");
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(
-      expect.arrayContaining(["server:rd", "server:archives"]),
+    // The effect trashes nothing: that is the cost (CR 9.5.7b).
+    expect(s.corp.discardPile).toEqual([]);
+    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["server:rd", "server:archives"]),
     );
     const after = applyAction(s, {
       type: "choose_option",

@@ -736,7 +736,7 @@ describe("A cost a player cannot pay (CR 1.16.1)", () => {
     });
     expect(!result.ok && result.cites.map((c) => c.number)).toEqual([
       "9.5.1",
-      "1.16.3",
+      "1.16.1",
     ]);
   });
 

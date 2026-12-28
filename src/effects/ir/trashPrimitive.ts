@@ -336,7 +336,7 @@ export type TrashPrimitive =
   | { kind: "trash_hq_draw"; amount?: number }
   /** 23 Seconds (23s) Flashpoint */
   | { kind: "trash_null_grip_lower_encountered_ice_strength"; amount?: number }
-  | { kind: "trash_null_grip_card_resolve"; cardId: string; amount?: number }
+  | { kind: "trash_null_grip_card_resolve"; cardId: string; amount: number }
   | { kind: "trash_hellion_beta_two_installed_non_program" }
   | { kind: "trash_hellion_beta_pick"; cardId: string; remaining: number }
   | { kind: "trash_frantic_coding_looked"; lookedIds: string[] }

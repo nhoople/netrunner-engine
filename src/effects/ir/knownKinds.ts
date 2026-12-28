@@ -890,7 +890,6 @@ export const KNOWN_PRIMITIVE_KINDS = new Set([
   "resolve_trash",
   "derez_rezzed_this_turn",
   "search_rosetta_rfg_program_install_non_virus",
-  "search_rosetta_rfg_then",
   "install_found_stack_card",
   "may_swap_passed_ice",
   "trash_aginfusion_approached_unrezzed_redirect",

@@ -357,8 +357,34 @@ describe("Bloo Moose: When your turn begins, you may remove 1 card in the heap f
     expect(atAction(s)).toBe(true);
   });
 
-  it.skip("with an empty heap the cost cannot be paid, so removing a card is not offered (filed, area 11, CR 1.16.1)", () => {
+  it("with an empty heap the cost cannot be paid, so removing a card is not offered (CR 1.16.1)", () => {
     expect(ids(moose(false))).not.toContain("accept");
+  });
+
+  it("with Blacklist no card can leave the heap, so removing one is not offered (CR 1.16.1b)", () => {
+    const setUp = () => {
+      let s = board(
+        {
+          hq: ["blacklist"],
+          grip: ["bloo-moose", "guinea-pig", "sure-gamble", "diesel"],
+        },
+        { rig: ["bloo-moose-1"] },
+      );
+      s = endTurn(stockHeap(s));
+      s.corp.clicks = 2; // pool only
+      return corpInstall(toCorpAction(s), "blacklist-1", "new");
+    };
+    const turnBegins = (rez: readonly string[]) =>
+      walk(
+        step(toCorpAction(setUp()), { type: "basic_gain_credit" }),
+        (x) => asks(x) || (atAction(x) && x.activeSide === "runner"),
+        { rez },
+      );
+    expect(ids(turnBegins([]))).toEqual(["accept", "decline"]);
+    const locked = turnBegins(["blacklist-1"]);
+    expect(locked.cards["blacklist-1"]!.rezzed).toBe(true);
+    expect(ids(locked)).not.toContain("accept");
+    expect(places(locked).heap).toEqual(anyOrder(HEAP));
   });
 
   it("with an empty heap the Runner gains nothing, whatever they answer, and the turn goes on (CR 1.16.11a)", () => {

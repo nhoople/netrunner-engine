@@ -3200,5 +3200,20 @@
     "rule": "9.6.7",
     "area": "area 15",
     "note": "A card with no credits left on it is trashed again at the next checkpoint after its trash was prevented. Belongs with loading and emptying cards (slice 15d)"
+  },
+  {
+    "batch": "area-15",
+    "case": "9.5.7b-aginfusion-redirect#a",
+    "observations": [
+      {
+        "key": "choose-rd::run.encountering",
+        "expected": "Ice Wall",
+        "engine": null
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "6.2.8a",
+    "area": "area 11",
+    "note": "AgInfusion moves the Runner to the outermost position of the chosen server, where they should encounter the ice; the engine has them approach it"
   }
 ]

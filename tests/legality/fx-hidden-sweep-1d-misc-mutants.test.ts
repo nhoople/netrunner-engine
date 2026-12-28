@@ -27,8 +27,6 @@ import type { Action, GameState } from "../../src/index.js";
 import { evalEffect } from "../../src/effects/eval.js";
 import { fx } from "../../src/effects/ir/fx.js";
 import { validateEffectTree } from "../../src/effects/ir/validate.js";
-import { effectPaysPartOfCost } from "../../src/legality/trial.js";
-import type { Effect } from "../../src/effects/ir/effect.js";
 import { CR } from "../../src/timing/labels.js";
 import {
   endTurn,
@@ -93,7 +91,7 @@ describe("Patchwork with a run event: each server is offered with and without th
 // ------------------------------------------------------------- Rosetta 2.0
 
 describe("Rosetta 2.0 with no program to remove: the use is refused for its cost (CR 1.16.1)", () => {
-  it("applyAction refuses the use, naming the missing program and citing the cost rule", () => {
+  it("applyAction refuses the use and cites the cost rule", () => {
     let s = runnerTurn(["rosetta-2-0"]);
     const rosetta = inGrip(s, "rosetta-2-0");
     s = toRunnerAction(runnerInstall(s, rosetta));
@@ -104,7 +102,7 @@ describe("Rosetta 2.0 with no program to remove: the use is refused for its cost
     });
     expect(r.ok).toBe(false);
     if (r.ok) return;
-    expect(r.error).toBe("Rosetta 2.0 — no installed program to remove.");
+    expect(r.error).toBe("Cannot pay ability cost.");
     expect(r.cites?.map((c) => c.number)).toContain(CR.cost.number);
   });
 });
@@ -162,39 +160,5 @@ describe("The effect validator: World Tree's searched card type is optional (CR 
   it("rejects an event, which is never installed, and a card type that is not a string", () => {
     expect(search({ cardType: "event" })).toMatch(/cardType/);
     expect(search({ cardType: 5 })).toMatch(/cardType/);
-  });
-});
-
-// ----------------------------------------------- cost paid inside the effect
-
-describe("effectPaysPartOfCost: legality tries the use when its effect begins by paying part of the cost (CR 1.16.1)", () => {
-  const rosetta: Effect = fx.do({
-    kind: "search_rosetta_rfg_program_install_non_virus",
-  } as never);
-  const gain: Effect = fx.do({ kind: "gain_credits", amount: 1 } as never);
-
-  it("is false for no effect", () => {
-    expect(effectPaysPartOfCost(undefined)).toBe(false);
-  });
-
-  it("is true for Rosetta 2.0's removal, alone or first in a sequence", () => {
-    expect(effectPaysPartOfCost(rosetta)).toBe(true);
-    expect(effectPaysPartOfCost({ op: "seq", effects: [rosetta, gain] })).toBe(
-      true,
-    );
-  });
-
-  it("is false for an effect that pays nothing, alone, first in a sequence, or of another shape", () => {
-    expect(effectPaysPartOfCost(gain)).toBe(false);
-    expect(effectPaysPartOfCost({ op: "seq", effects: [gain, rosetta] })).toBe(
-      false,
-    );
-    expect(
-      effectPaysPartOfCost({
-        op: "if",
-        cond: { kind: "runner_is_tagged" },
-        then: rosetta,
-      } as never),
-    ).toBe(false);
   });
 });

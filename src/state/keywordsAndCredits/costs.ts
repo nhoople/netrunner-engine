@@ -281,17 +281,38 @@ export function effectWithChosenX(
   return effect;
 }
 
+/**
+ * What the card data leaves out of an ability's cost, by the kind its effect
+ * begins with. The printed text puts it before the colon, so it is paid with
+ * the rest of the cost, all at once, or the ability is not used (CR 1.16.1,
+ * 9.5.7b).
+ */
+const COST_OF_KIND: Readonly<Record<string, CostSpec>> = {
+  trash_aginfusion_approached_unrezzed_redirect: {
+    trashApproachedUnrezzedIce: true,
+  },
+  search_rosetta_rfg_program_install_non_virus: {
+    removeInstalledProgramFromGame: true,
+  },
+};
+
+/**
+ * The full trigger cost of a paid ability: what the card data gives, what its
+ * effect kind adds, and with `state` the parts counted from the encounter.
+ */
 export function abilityCost(
   ability: PaidAbility,
   state: GameState,
   source?: CardInstance,
 ): CostSpec {
-  const base = ability.cost
-    ? { ...ability.cost }
-    : {
-        clicks: ability.clickCost,
-        credits: ability.creditCost,
-      };
+  const effect = ability.effect;
+  const base: CostSpec = {
+    ...(ability.cost ?? {
+      clicks: ability.clickCost,
+      credits: ability.creditCost,
+    }),
+    ...(effect.op === "do" ? COST_OF_KIND[effect.action.kind] : undefined),
+  };
   if (
     state &&
     (base.creditsPerEncounterSubroutine ?? 0) > 0 &&
@@ -413,6 +434,20 @@ export function installedTrashCostPool(
   return named.length > 0 ? named : candidates;
 }
 
+/** The unrezzed ice the Runner is approaching, while they approach it (CR 6.9.2). */
+export function approachedUnrezzedIce(state: GameState): string[] {
+  if (state.run?.phase !== "approach_ice") return [];
+  const iceId = iceAtRunnerPosition(state);
+  return iceId && !state.cards[iceId]!.rezzed ? [iceId] : [];
+}
+
+/** Installed programs. A facedown card has no card type (CR 8.1.4a). */
+export function installedPrograms(state: GameState): string[] {
+  return state.runner.installed.filter(
+    (id) => withCharacteristics(state, id)?.type === "program",
+  );
+}
+
 /**
  * The cards this cost has its payer pick, if any. Card data never combines
  * two of these on one cost, so the first that applies is the answer.
@@ -486,6 +521,16 @@ export function costCardNeed(
       candidates: installedProgramsForSimulchipCost(state, source?.id),
       count: 1,
       what: "trash as an additional cost",
+      hidden: false,
+      sourceId,
+    };
+  }
+  if (cost.removeInstalledProgramFromGame) {
+    return {
+      payer: "runner",
+      candidates: installedPrograms(state),
+      count: 1,
+      what: "remove from the game as a cost",
       hidden: false,
       sourceId,
     };
@@ -850,6 +895,24 @@ export function payCost(
             `Set aside ${n} advancement counter(s) from ${source.title} (CR ${CR.trashAbilityKeepsHosted.number}).`,
           );
         }
+      }
+    }
+    if (cost.trashApproachedUnrezzedIce) {
+      for (const id of approachedUnrezzedIce(state)) {
+        trashCard(state, id, { by: side, cause: "cost" });
+      }
+    }
+    if (cost.removeInstalledProgramFromGame) {
+      const programs = installedPrograms(state);
+      // Stryker disable next-line StringLiteral: equivalent: the Runner has named the program whenever there is more than one (costCardNeed)
+      for (const id of takeCostCards(state, programs, 1, "first")) {
+        removeCardFromGame(state, id);
+        state.turn.programRemovedAsCost = id;
+        // Stryker disable next-line StringLiteral,CallExpression: log line only; tests check state, not the log (log-reading baseline)
+        log(
+          state,
+          `${state.cards[id]!.title} removed from the game as a cost (CR ${CR.cost.number}).`,
+        );
       }
     }
     if (cost.rfgSelf && source) {

@@ -14,7 +14,6 @@ import { applyActionCore } from "../actions/apply.js";
 import { withoutAsking } from "../state/keywordsAndCredits/creditChoice.js";
 import type { Action } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
-import type { Effect } from "../effects/ir/effect.js";
 
 /**
  * True when apply takes `action` in `state`. Apply works on a copy, so
@@ -22,22 +21,4 @@ import type { Effect } from "../effects/ir/effect.js";
  */
 export function applyTakes(state: GameState, action: Action): boolean {
   return withoutAsking(() => applyActionCore(state, action).ok);
-}
-
-/**
- * Effect kinds that pay part of their ability's printed cost, because the
- * ability's cost record cannot hold it. Rosetta 2.0's "remove an installed
- * program from the game" is one. With nothing to pay, apply refuses the use,
- * so legality tries these on a copy (CR 1.16.1).
- */
-const COST_IN_EFFECT_KINDS: ReadonlySet<string> = new Set([
-  "search_rosetta_rfg_program_install_non_virus",
-]);
-
-/** True when `effect` begins by paying part of its ability's cost. */
-export function effectPaysPartOfCost(effect: Effect | undefined): boolean {
-  if (!effect) return false;
-  if (effect.op === "do") return COST_IN_EFFECT_KINDS.has(effect.action.kind);
-  if (effect.op === "seq") return effectPaysPartOfCost(effect.effects[0]);
-  return false;
 }

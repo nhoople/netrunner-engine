@@ -20460,7 +20460,7 @@
           "kinds": []
         },
         {
-          "site": "src/effects/hostingAndTrash/runnerHandAndDeckTrashKinds.ts#applyRunnerHandAndDeckTrashKinds.apply",
+          "site": "src/effects/hostingAndTrash/runnerHandAndDeckTrashKinds.ts#payNullAndLowerIce",
           "kinds": []
         },
         {
@@ -23864,6 +23864,10 @@
         },
         {
           "site": "src/state/keywordsAndCredits/costs.ts#gripCardsOfPendingTrashType",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/costs.ts#installedPrograms",
           "kinds": []
         },
         {

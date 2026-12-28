@@ -632,6 +632,8 @@ export interface TurnBookkeeping {
    * wherever the host went, a score area included (CR 8.5.1b, 1.13.13).
    */
   hostsUninstalled?: { hostId: string; hostedIds: string[] }[];
+  /** The program last removed from the game to pay a cost (Rosetta 2.0). */
+  programRemovedAsCost?: string;
   /** Mutate additional-cost trashed ice slot. */
   reuseTrashedFromHq?: number;
   tradeInCredits?: number;

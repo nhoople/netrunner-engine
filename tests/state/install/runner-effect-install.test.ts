@@ -734,7 +734,10 @@ describe("what the other seat sees of an install among hidden cards (CR 10.2.2a,
     toStack(s, "corroder", "cr-1");
     const r = evalEffect(
       { state: s, sourceId: "ro-1" },
-      { op: "do", action: { kind: "search_rosetta_rfg_then", cardId: "wy-1" } },
+      {
+        op: "do",
+        action: { kind: "search_rosetta_rfg_program_install_non_virus" },
+      },
     );
     expect(r.ok).toBe(true);
     expect(optionIds(s)).toEqual(
