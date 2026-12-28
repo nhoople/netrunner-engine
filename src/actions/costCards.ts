@@ -474,9 +474,7 @@ export function openCostChoice(
     hidden: need.hidden,
     sourceId: need.sourceId,
     // Taking the option again needs the choice it belongs to.
-    ...(action.type === "choose_option" && state.pendingChoice
-      ? { choice: state.pendingChoice }
-      : {}),
+    ...(state.pendingChoice && { choice: state.pendingChoice }),
   };
   const who = need.payer === "corp" ? "The Corp" : "The Runner";
   log(

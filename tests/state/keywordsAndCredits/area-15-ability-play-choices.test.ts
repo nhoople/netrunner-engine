@@ -12,9 +12,11 @@ import {
   declineOffer,
   endTurn,
   newGame,
+  optionFor,
   play,
   rez,
   runnerInstall,
+  takeListed,
   takeOffer,
   toCorpAction,
   toRunnerAction,
@@ -125,11 +127,16 @@ describe("Accelerated Diagnostics: the play cost is paid as modified, additional
   const ad = "accelerated-diagnostics-1";
 
   /**
-   * Accelerated Diagnostics resolving beside Donut Taganes, over Restructure,
+   * Accelerated Diagnostics resolving beside Donut Taganes, over Restructure
+   * (or the named operation),
    * Blue Level Clearance and Ice Wall. Its effect is run directly: a card
    * being looked at is in no zone list, which area 13 fixes.
    */
-  function looked(credits: number): GameState {
+  function looked(
+    credits: number,
+    first = "restructure",
+    scored: string[] = [],
+  ): GameState {
     let s = newGame({
       hq: ["accelerated-diagnostics"],
       grip: ["donut-taganes"],
@@ -138,10 +145,11 @@ describe("Accelerated Diagnostics: the play cost is paid as modified, additional
     s = toCorpAction(endTurn(s));
     // How the Corp came to have this many credits does not matter here.
     s.corp.credits = credits;
-    const top = ["restructure", "blue-level-clearance", "ice-wall"].map(
+    const top = [first, "blue-level-clearance", "ice-wall"].map(
       (id) => putCard(s, id, "corp:rd", { id: `top-${id}` }).id,
     );
     setZone(s, "corp:rd", [...top, ...s.corp.deck.slice(0, 3)]);
+    for (const id of scored) putCard(s, id, "corp:score", { id: `${id}-1` });
     run(s, { op: "do", action: { kind: "accelerated_diagnostics" } });
     return s;
   }
@@ -164,6 +172,14 @@ describe("Accelerated Diagnostics: the play cost is paid as modified, additional
       "Play Blue Level Clearance (3¢)",
       "Play no more of them",
     ]);
+  });
+
+  it("24/7 News Cycle is played without forfeiting an agenda", () => {
+    const s = looked(10, "24-7-news-cycle", ["hostile-takeover"]);
+    const { effect } = s.pendingChoice!.options[0]!;
+    s.pendingChoice = null;
+    run(s, effect);
+    expect(s.corp.scoreArea).toEqual(["hostile-takeover-1"]);
   });
 
   it("Blue Level Clearance costs 3 credits and no additional [click]", () => {
@@ -243,5 +259,102 @@ describe("Playing nothing from HQ (CR 1.2.4)", () => {
     );
     expect(r.ok).toBe(true);
     expect(labels(s)).toEqual(["Play Hedge Fund", "Decline"]);
+  });
+});
+
+describe("Subcontract beside Synchrocyclotron: the first double costs a [click] less, once a turn (CR 1.2.1, 1.16.2a)", () => {
+  /** Subcontract resolving beside a rezzed Synchrocyclotron, the Runner tagged. */
+  function subcontract(...hq: string[]): GameState {
+    let s = newGame({ hq: ["synchrocyclotron", "subcontract", ...hq] });
+    s = corpInstall(s, "synchrocyclotron-1", "new");
+    s = toCorpAction(rez(s, "synchrocyclotron-1"));
+    // How the Runner was tagged, and what the Corp has, does not matter here.
+    s.runner.tags = 1;
+    s.corp.credits = 20;
+    return play(s, "subcontract-1");
+  }
+
+  it("the first double operation costs no additional [click], the second costs one", () => {
+    let s = subcontract("celebrity-gift", "corporate-shuffle");
+    const { clicks } = s.corp;
+    s = takeOffer(s, "Corporate Shuffle");
+    expect(s.corp.clicks).toBe(clicks);
+    s = takeOffer(s, "Celebrity Gift");
+    expect(s.corp.clicks).toBe(clicks - 1);
+  });
+
+  it("an operation that is not a double does not use up the discount", () => {
+    let s = subcontract("beanstalk-royalties", "corporate-shuffle");
+    const { clicks } = s.corp;
+    s = takeOffer(s, "Beanstalk Royalties");
+    s = takeOffer(s, "Corporate Shuffle");
+    expect(s.corp.clicks).toBe(clicks);
+  });
+});
+
+describe("What an ability's play costs, and what it leaves alone (CR 1.16.4a, 1.16.10b)", () => {
+  it("Subcontract playing Beanstalk Royalties forfeits no agenda", () => {
+    let s = newGame({ hq: ["subcontract", "beanstalk-royalties"] });
+    putCard(s, "hostile-takeover", "corp:score", { id: "scored" });
+    s.runner.tags = 1;
+    s = takeOffer(play(s, "subcontract-1"), "Beanstalk Royalties");
+    expect(s.corp.scoreArea).toEqual(["scored"]);
+  });
+});
+
+describe("Sudden Commandment's play from HQ: which additional costs it pays (CR 1.16.4a, 1.16.10b)", () => {
+  /** The Corp's action phase with these cards in HQ, 20 credits, and these agendas scored. */
+  function board(hq: string[], scored: string[] = []): GameState {
+    let s = newGame({ hq: ["synchrocyclotron", ...hq] });
+    for (const id of scored) putCard(s, id, "corp:score", { id: `${id}-s` });
+    s = corpInstall(s, "synchrocyclotron-1", "new");
+    s = toCorpAction(rez(s, "synchrocyclotron-1"));
+    s.corp.credits = 20;
+    return s;
+  }
+
+  /** "You may play 1 non-terminal operation from HQ", answered with this one. */
+  function playing(s: GameState, title: string): GameState {
+    const r = evalEffect(
+      { state: s, sourceId: "synchrocyclotron-1" },
+      { op: "do", action: { kind: "may_play_nonterminal_operation_from_hq" } },
+    );
+    expect(r.ok).toBe(true);
+    return takeListed(s, optionFor(s, `Play ${title}`)).state;
+  }
+
+  it("beside Synchrocyclotron the first double costs no additional [click], and the second costs one (CR 1.16.2a)", () => {
+    let s = board(["celebrity-gift", "corporate-shuffle"]);
+    const { clicks } = s.corp;
+    s = playing(s, "Corporate Shuffle");
+    expect(s.corp.clicks).toBe(clicks);
+    s.pendingChoice = null;
+    s = playing(s, "Celebrity Gift");
+    expect(s.corp.clicks).toBe(clicks - 1);
+  });
+
+  it("an operation that is not a double leaves Synchrocyclotron's discount for the next one", () => {
+    let s = board(["beanstalk-royalties", "corporate-shuffle"]);
+    const { clicks } = s.corp;
+    s = playing(s, "Beanstalk Royalties");
+    s = playing(s, "Corporate Shuffle");
+    expect(s.corp.clicks).toBe(clicks);
+  });
+
+  it("Beanstalk Royalties forfeits no agenda", () => {
+    const s = playing(
+      board(["beanstalk-royalties"], ["hostile-takeover"]),
+      "Beanstalk Royalties",
+    );
+    expect(s.corp.scoreArea).toEqual(["hostile-takeover-s"]);
+  });
+
+  it("24/7 News Cycle forfeits the agenda the Corp picks", () => {
+    let s = playing(
+      board(["24-7-news-cycle"], ["hostile-takeover", "priority-requisition"]),
+      "24/7 News Cycle",
+    );
+    s = takeListed(s, optionFor(s, "Priority Requisition")).state;
+    expect(s.corp.scoreArea).toEqual(["hostile-takeover-s"]);
   });
 });

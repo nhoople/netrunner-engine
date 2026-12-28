@@ -80,6 +80,60 @@ describe("Starlight Crusade Funding beside Student Loans (CR 1.16.5a)", () => {
   });
 });
 
+describe("Same Old Thing playing Lucky Find beside Student Loans (CR 1.16.4a, 1.16.5a)", () => {
+  /** Lucky Find played from the heap, with another copy there. */
+  function played(credits: number, starlight: boolean): GameState {
+    const s = runnerTurn({
+      installed: [
+        "same-old-thing",
+        ...(starlight ? ["starlight-crusade-funding"] : []),
+      ],
+      heap: ["lucky-find", "lucky-find"],
+      credits,
+      studentLoans: true,
+    });
+    const asked = act(s, {
+      type: "use_paid_ability",
+      cardId: "in-same-old-thing",
+      abilityId: "sot-play",
+    });
+    return act(asked, { type: "choose_option", optionId: "play-heap:heap-0" });
+  }
+
+  it("with Starlight Crusade Funding it costs 3 credits and no additional [click]", () => {
+    const s = played(5, true);
+    expect(s.runner.credits).toBe(5 - 3 + 9);
+    expect(s.runner.clicks).toBe(4 - 2);
+  });
+
+  it("with Starlight and only 3 credits it can still be played", () => {
+    expect(played(3, true).runner.credits).toBe(9);
+  });
+
+  it("control: without Starlight it costs 5 credits and one more [click]", () => {
+    const s = played(5, false);
+    expect(s.runner.credits).toBe(9);
+    expect(s.runner.clicks).toBe(4 - 2 - 1);
+  });
+});
+
+describe("Bribery beside Student Loans (CR 1.16.2c, 1.16.10b)", () => {
+  it("with 5 credits and a copy in the heap, X is at most 3", () => {
+    const s = runnerTurn({
+      grip: ["bribery"],
+      heap: ["bribery"],
+      credits: 5,
+      studentLoans: true,
+    });
+    const asked = act(s, {
+      type: "play_event",
+      cardId: "bribery-1",
+      serverId: "archives",
+    });
+    expect(labels(asked)).toEqual(["X = 0", "X = 1", "X = 2", "X = 3"]);
+  });
+});
+
 describe("Patchwork does not lower Student Loans's additional cost (CR 1.16.2b)", () => {
   const board = (credits: number) =>
     runnerTurn({

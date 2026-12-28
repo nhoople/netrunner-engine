@@ -16,7 +16,6 @@ import {
 } from "../../state/keywordsAndCredits/playCosts.js";
 import { spendCredits } from "../../state/keywordsAndCredits/spendCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
-import { noteRunnerClickDuringRun } from "../../state/turnAndActions/clickHooks.js";
 import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
 import type { CardInstance } from "../../state/types/card.js";
 import type { GameState } from "../../state/types/game.js";
@@ -24,7 +23,6 @@ import { enterLingeringPlayArea } from "../../state/zones.js";
 import { CR } from "../../timing/labels.js";
 import { evalEffect } from "../eval.js";
 import { costAsPayment } from "../keywordsAndCredits/paidOptions.js";
-import { fireSiAfterPaidAbilityClicks } from "./turnAndActionKinds.js";
 
 /** Spend the additional [click]s of a play (CR 1.16.10). */
 function spendAdditionalClicks(
@@ -39,13 +37,19 @@ function spendAdditionalClicks(
     if (extra < eventAdditionalClicks(card)) {
       state.turn.doubleOpClickDiscountUsedThisTurn = true;
     }
-    fireSiAfterPaidAbilityClicks(state, extra);
     return;
   }
-  if (extra === 0) return;
   state.runner.clicks -= extra;
+  // Stryker disable next-line AssignmentOperator: equivalent: read only as "any spent this turn", and the ability's own [click] is one
   state.turn.runnerClicksSpentThisTurn += extra;
-  noteRunnerClickDuringRun(state);
+}
+
+/** Forfeit the agenda its player picked for this play, or their only one. */
+function forfeitForPlay(state: GameState, side: "corp" | "runner"): void {
+  const agendas = forfeitableAgendas(state, side);
+  const id = agendas.find((a) => state.costCardIds?.includes(a)) ?? agendas[0];
+  // Stryker disable next-line ConditionalExpression: equivalent: a card whose cost is an agenda is played only with one to forfeit
+  if (id) forfeitSpecificAgenda(state, id);
 }
 
 /**
@@ -69,26 +73,24 @@ export function payToPlay(
   const extra = opts.ignoreAdditional ? 0 : additionalClicksToPlay(state, card);
   const ignoresCosts =
     opts.ignoreAdditional ||
+    // Stryker disable next-line ConditionalExpression: equivalent: the additional costs of a double event are [click]s and credits, both read as 0 above when ignored
     doubleEventAdditionalCostIgnoredBy(state, card) !== null;
   const additionalCredits = ignoresCosts
     ? 0
     : additionalCreditsToPlay(state, card);
-  const agendas =
-    !ignoresCosts && card.playAdditionalCostForfeitAgenda
-      ? forfeitableAgendas(state, side)
-      : [];
-  const forfeited =
-    agendas.find((id) => state.costCardIds?.includes(id)) ?? agendas[0];
   const additional = ignoresCosts ? undefined : card.playAdditionalCost;
 
   removeCardFromCurrentZone(state, cardId);
   enterLingeringPlayArea(state, cardId, side);
   // An X chosen for an earlier play is not this one's (CR 8.6.2a, 1.16.2c).
   state.turn.lastPlayCostX = 0;
+  // Stryker disable next-line StringLiteral: equivalent: the name says what opened the checkpoint, and nothing reads it
   withCostCheckpoint(state, "effect.play", () => {
     spendCredits(state, side, price + additionalCredits, playingCard(cardId));
     if (!opts.ignoreAdditional) spendAdditionalClicks(state, card, extra);
-    if (forfeited) forfeitSpecificAgenda(state, forfeited);
+    if (!ignoresCosts && card.playAdditionalCostForfeitAgenda) {
+      forfeitForPlay(state, side);
+    }
     if (additional) {
       const ctx = { state, sourceId: cardId };
       evalEffect(ctx, costAsPayment(ctx, additional, side));

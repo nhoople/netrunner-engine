@@ -1235,6 +1235,7 @@ export function playEvent(
   withCostCheckpoint(state, "play_event", () => {
     spendCredits(state, "runner", cost + extraCredits, { for: "play", cardId });
     log(state, `Play cost of ${cost}¢ paid (CR ${CR.playCostStep.number}).`);
+    // Stryker disable next-line ConditionalExpression: equivalent: the additional costs of a double event are [click]s and credits, taken above
     if (!ignoredBy) {
       unpaid = payPlayAdditionalCost(state, card, CR.playEvent);
     }
