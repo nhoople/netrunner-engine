@@ -8,7 +8,7 @@
     "abilities": 2303,
     "firedInPlayouts": 126,
     "neverFired": 2177,
-    "neverFiredNoTest": 515,
+    "neverFiredNoTest": 514,
     "neverRun": 46,
     "byArea": {
       "area 1": {
@@ -78,7 +78,7 @@
       },
       "area 15": {
         "neverFired": 436,
-        "noTest": 119,
+        "noTest": 118,
         "neverRun": 15
       },
       "fidelity": {
@@ -361,7 +361,7 @@
     "above-the-law#0": 8,
     "acacia#0": 2,
     "accelerated-beta-test#0": 14,
-    "accelerated-diagnostics#0": 22,
+    "accelerated-diagnostics#0": 29,
     "account-siphon#1": 29,
     "active-policing#2": 9,
     "ad-blitz#2": 11,
@@ -536,7 +536,7 @@
     "bloodletter#0": 9,
     "bloom#0": 10,
     "bloom#1": 12,
-    "blue-level-clearance#1": 7,
+    "blue-level-clearance#1": 25,
     "blue-sun-powering-the-future#0": 7,
     "blueberry-diesel#0": 12,
     "boi-tata#1": 4,
@@ -677,7 +677,7 @@
     "conduit#1": 9,
     "congratulations#0": 1,
     "constellation-protocol#0": 6,
-    "consulting-visit#2": 24,
+    "consulting-visit#2": 29,
     "contaminate#0": 3,
     "contract-killer#1": 5,
     "conundrum#1": 4,
@@ -689,7 +689,7 @@
     "corporate-sales-team#0": 1,
     "corporate-sales-team#1": 2,
     "corporate-sales-team#2": 2,
-    "corporate-shuffle#1": 6,
+    "corporate-shuffle#1": 19,
     "corporate-town#1": 9,
     "corporate-troubleshooter#0": 3,
     "corporate-war#0": 4,
@@ -813,7 +813,7 @@
     "earth-station-sea-headquarters#3": 2,
     "earth-station-sea-headquarters#5": 2,
     "earthrise-hotel#2": 4,
-    "easy-mark#0": 27,
+    "easy-mark#0": 28,
     "eavesdrop#0": 11,
     "eavesdrop#1": 4,
     "echelon#1": 2,
@@ -1051,7 +1051,7 @@
     "hayley-kaplan-universal-scholar#0": 2,
     "heartbeat#2": 4,
     "hearts-and-minds#0": 6,
-    "hedge-fund#0": 242,
+    "hedge-fund#0": 250,
     "helheim-servers#1": 5,
     "heliamphora#1": 4,
     "helium-3-deposit#0": 3,
@@ -1411,7 +1411,7 @@
     "mti-mwekundu-life-improved#1": 13,
     "muertos-gang-member#0": 5,
     "muertos-gang-member#1": 3,
-    "mumbad-city-hall#0": 19,
+    "mumbad-city-hall#0": 20,
     "mumbad-construction-co#0": 5,
     "mumbad-construction-co#1": 4,
     "muresh-bodysuit#0": 8,
@@ -1419,7 +1419,7 @@
     "museum-of-history#2": 2,
     "mushin-no-shin#1": 10,
     "muslihat-multifarious-marketeer#1": 10,
-    "mutate#0": 7,
+    "mutate#0": 9,
     "mutual-favor#0": 15,
     "mutually-assured-destruction#1": 3,
     "mycoweb#0": 8,
@@ -1453,7 +1453,7 @@
     "neurospike#0": 8,
     "neurostasis#1": 5,
     "new-angeles-city-hall#1": 10,
-    "new-angeles-sol-your-news#0": 5,
+    "new-angeles-sol-your-news#0": 6,
     "new-construction#1": 11,
     "news-hound#1": 1,
     "next-big-thing#0": 3,
@@ -1572,7 +1572,7 @@
     "plan-b#1": 12,
     "planned-assault#1": 18,
     "plascrete-carapace#2": 9,
-    "plutus#1": 13,
+    "plutus#1": 14,
     "poetri-luxury-brands-all-the-rage#0": 14,
     "poetri-luxury-brands-all-the-rage#1": 96,
     "poison-vial#2": 2,
@@ -1688,7 +1688,7 @@
     "retirement-plan#1": 7,
     "retribution#0": 24,
     "retrieval-run#1": 25,
-    "reuse#0": 1,
+    "reuse#0": 9,
     "reverse-infection#0": 2,
     "reversed-accounts#1": 4,
     "revolver#1": 2,
@@ -1733,7 +1733,7 @@
     "saker#1": 3,
     "salems-hospitality#1": 9,
     "salvaged-vanadis-armory#1": 2,
-    "same-old-thing#0": 39,
+    "same-old-thing#0": 40,
     "sand-storm#0": 8,
     "sandstone#0": 3,
     "saraswati-mnemonics-endless-exploration#0": 5,
@@ -2024,6 +2024,7 @@
     "tyrs-hand#1": 5,
     "tyson-observatory#1": 16,
     "ubiquitous-vig#1": 3,
+    "ultraviolet-clearance#1": 3,
     "umbrella#2": 4,
     "under-the-bus#1": 6,
     "underdome-irregulars#0": 9,
@@ -4342,7 +4343,7 @@
         "ability": "accelerated-diagnostics#0",
         "class": "play",
         "area": "area 11",
-        "tests": 22,
+        "tests": 29,
         "sweeps": 3
       }
     ],
@@ -6267,7 +6268,7 @@
         "ability": "blue-level-clearance#1",
         "class": "play",
         "area": "area 15",
-        "tests": 7,
+        "tests": 25,
         "sweeps": 2
       }
     ],
@@ -7798,7 +7799,7 @@
         "ability": "consulting-visit#2",
         "class": "play",
         "area": "area 13",
-        "tests": 24,
+        "tests": 29,
         "sweeps": 3
       }
     ],
@@ -7921,7 +7922,7 @@
         "ability": "corporate-shuffle#1",
         "class": "play",
         "area": "area 13",
-        "tests": 6,
+        "tests": 19,
         "sweeps": 3
       }
     ],
@@ -9282,7 +9283,7 @@
         "ability": "easy-mark#0",
         "class": "play",
         "area": "area 15",
-        "tests": 27,
+        "tests": 28,
         "sweeps": 2
       }
     ],
@@ -15931,7 +15932,7 @@
         "class": "paid",
         "name": "mumbad-city-hall-alliance",
         "area": "area 13",
-        "tests": 19,
+        "tests": 20,
         "sweeps": 6
       }
     ],
@@ -16021,7 +16022,7 @@
         "class": "play",
         "name": "As an additional cost to play this operation, trash a rezzed piece of ice. Reveal cards from the top of R&D until you reveal a piece of ice. Install and rez that ice in the same position as the ice that was trashed, ignoring all costs. Shuffle R&D.",
         "area": "area 11",
-        "tests": 7,
+        "tests": 9,
         "sweeps": 3
       }
     ],
@@ -16448,7 +16449,7 @@
         "ability": "new-angeles-sol-your-news#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 0
       }
     ],
@@ -17765,7 +17766,7 @@
         "ability": "plutus#1",
         "class": "conditional",
         "area": "area 11",
-        "tests": 13,
+        "tests": 14,
         "sweeps": 2
       }
     ],
@@ -19001,7 +19002,7 @@
         "class": "play",
         "name": "As an additional cost to play this operation, spend [click]. Trash any number of cards from HQ. Gain 2[credit] for each card trashed.",
         "area": "area 1",
-        "tests": 1,
+        "tests": 9,
         "sweeps": 3
       }
     ],
@@ -19515,7 +19516,7 @@
         "class": "paid",
         "name": "sot-play",
         "area": "area 11",
-        "tests": 39,
+        "tests": 40,
         "sweeps": 6
       }
     ],
@@ -22804,7 +22805,7 @@
         "class": "play",
         "name": "Gain 10[credit] and draw 4 cards. You may install 1 card from HQ.",
         "area": "area 15",
-        "tests": 0,
+        "tests": 3,
         "sweeps": 2
       }
     ],
