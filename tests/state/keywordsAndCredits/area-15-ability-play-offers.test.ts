@@ -130,6 +130,12 @@ describe("Same Old Thing playing Lucky Find beside Student Loans (CR 1.16.4a, 1.
     expect(s.runner.credits).toBe(9);
     expect(s.runner.clicks).toBe(4 - 2 - 1);
   });
+
+  it("the event is no operation, so it counts as none played this turn (CR 8.6.7d)", () => {
+    const { turn } = played(5, false);
+    expect(turn.corpOperationsPlayedThisTurn ?? 0).toBe(0);
+    expect(turn.doubleOperationPlayedThisTurn ?? false).toBe(false);
+  });
 });
 
 describe("Bribery beside Student Loans (CR 1.16.2c, 1.16.10b)", () => {
