@@ -12,7 +12,7 @@
  *   trigger cost, which Councilman's conditional ability is not.
  */
 import { describe, expect, it } from "vitest";
-import { legalActions } from "../../../src/index.js";
+import { applyAction, legalActions } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import {
   act,
@@ -59,6 +59,21 @@ describe("Councilman's credits and its trash are one cost (CR 1.16.1, 1.16.3, 1.
     expect(s.runner.credits).toBe(0);
     expect(s.cards[COUNCILMAN]!.zone).toBe("runner:heap");
     expect(s.cards[PAD]!.rezzed).toBe(false);
+  });
+
+  it("the Runner trashes Councilman, as a cost (CR 1.16.11a, 1.19.1)", () => {
+    const s = padRezzed(2);
+    const accept = s.pendingChoice!.options.find((o) => o.id === "cm:accept")!;
+    const paid = applyAction(s, { type: "choose_option", optionId: accept.id });
+    if (!paid.ok) throw new Error(paid.error);
+    expect(paid.events).toContainEqual(
+      expect.objectContaining({
+        kind: "trash_card",
+        card: COUNCILMAN,
+        by: "runner",
+        cause: "cost",
+      }),
+    );
   });
 
   it("the choice names the price and the card, and may be declined", () => {

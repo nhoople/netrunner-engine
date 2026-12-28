@@ -1361,6 +1361,7 @@ export function applyRezKinds(
         // The credits and Councilman are one cost, paid at once before the
         // card is derezzed (CR 1.16.1, 1.16.11a). It is not a {trash} ability,
         // so Tech Trader does not meet it (CR 1.19.4a).
+        // Stryker disable next-line StringLiteral: equivalent: the name only words the log and the checkpoint's note
         withCostCheckpoint(state, "councilman", () => {
           payOffered(ctx, "runner", cost);
           trashCard(state, sourceId, { by: "runner", cause: "cost" });
@@ -1370,6 +1371,7 @@ export function applyRezKinds(
           cardId: rezzedId,
           paid: true,
         });
+        // Stryker disable next-line ConditionalExpression: equivalent: with nothing open, a queued derez resolves at once
         if (!effectResolutionBlocked(state)) return evalEffect(ctx, derez);
         // A choice that the cost's checkpoint opened comes first (CR 10.3.4).
         deferContinuationAfter(state, { sourceId, effects: [derez] });
@@ -1377,6 +1379,7 @@ export function applyRezKinds(
       }
       derezCard(state, rezzedId, {
         by: "runner",
+        // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
         logLine: `Councilman — derez ${rezzed.title}; cannot rez again this turn.`,
       });
       state.turn.dagCannotRezCardIds = [

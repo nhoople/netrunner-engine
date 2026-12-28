@@ -375,7 +375,7 @@ function offer(state: GameState): void {
       chooser: pending.payer,
       options: pending.xValues.map((x, i) => ({
         id: `cost-x:${x}`,
-        label: [`X = ${x}: pay ${x}[credit]`, pending.xNotes?.[i]]
+        label: [`X = ${x}: pay ${x}[credit]`, pending.xNotes![i]]
           .filter(Boolean)
           .join(", "),
         effect: NO_EFFECT,

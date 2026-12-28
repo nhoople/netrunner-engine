@@ -235,9 +235,9 @@ export function rezzedCardsWithTrashCost(
   return Object.values(state.servers)
     .flatMap((server) => [...server.root, ...server.ice])
     .filter((id) => {
-      const card = state.cards[id];
+      const card = state.cards[id]!;
       return (
-        card?.rezzed &&
+        card.rezzed &&
         typeof card.trashCost === "number" &&
         runnerTrashCostForCard(state, id) === x
       );

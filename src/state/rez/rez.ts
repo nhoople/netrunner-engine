@@ -1325,10 +1325,9 @@ function turnIceFaceup(
     // ability resolves, with the ice rezzed (CR 8.1.2e). It is not what the
     // Corp paid: an ignored cost is still the ice's rez cost (CR 1.16.5a).
     const rezCost = quoteRezCost(state, cardId).cost;
-    if (rezCost > 0) {
-      state.runner.credits += rezCost;
-      log(state, `Social Engineering — Runner gains ${rezCost}¢.`);
-    }
+    state.runner.credits += rezCost;
+    // Stryker disable next-line StringLiteral,CallExpression: log line only; tests check state, not the log (log-reading baseline)
+    log(state, `Social Engineering — Runner gains ${rezCost}¢.`);
     state.turn.socialEngineeringMarkedIce = undefined;
   }
   state.turn.iceRezzedThisTurn += 1;

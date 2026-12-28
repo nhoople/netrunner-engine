@@ -944,19 +944,16 @@ export function runnerTrashCostForCard(
       if (!installedAbilitiesActive(state, id)) continue;
       const rootInc = state.cards[id]!.rootTrashCostIncreaseThisServer ?? 0;
       if (rootInc > 0) cost += rootInc;
-    }
-  }
-  if (card.type === "asset") {
-    for (const id of host?.root ?? []) {
-      if (!installedAbilitiesActive(state, id)) continue;
-      cost += state.cards[id]!.serverRootAssetTrashCostBonus ?? 0;
+      if (card.type === "asset") {
+        cost += state.cards[id]!.serverRootAssetTrashCostBonus ?? 0;
+      }
     }
   }
   // Skulljack: what lowers a cost comes after everything that raises it, and
   // the cost is never less than 0 (CR 1.16.2a).
   for (const id of state.runner.installed) {
     if (abilitiesSuppressed(state, id)) continue;
-    cost -= state.cards[id]?.corpCardTrashCostReduction ?? 0;
+    cost -= state.cards[id]!.corpCardTrashCostReduction ?? 0;
   }
   return Math.max(0, cost);
 }

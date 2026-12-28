@@ -211,6 +211,7 @@ describe("Recon Drone prevents X damage from the card being accessed, X paid in 
     // X is chosen as the cost is paid (CR 1.16.2c).
     const x2 = s.pendingChoice?.options.find((o) => /X = 2\b/.test(o.label));
     expect(x2, "X = 2 is offered").toBeDefined();
+    expect(x2!.label).toBe("X = 2: pay 2[credit]");
     s = step(s, { type: "choose_option", optionId: x2!.id });
     s = acceptDamage(s);
 

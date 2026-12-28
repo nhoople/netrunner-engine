@@ -15,6 +15,10 @@ import { describe, expect, it } from "vitest";
 import { legalActions } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import {
+  abilityCost,
+  effectWithChosenX,
+} from "../../../src/state/keywordsAndCredits/costs.js";
+import {
   corpInstall,
   newGame,
   passRun,
@@ -23,6 +27,7 @@ import {
   startRun,
   toRunnerAction,
 } from "../../helpers/game.js";
+import { putCard } from "../../helpers/setup.js";
 import { step } from "../../helpers/walk.js";
 
 /** The use of an installed card's one paid ability, or undefined when it is not listed. */
@@ -165,6 +170,21 @@ describe("Political Operative's cost is [trash] and X credits, paid at once (CR 
     expect(after.pendingChoice).toBeNull();
   });
 
+  it("with X = 0, rezzed ice is left alone: it has no trash cost, which is not a trash cost of 0 (CR 1.16.2c, 1.2.4)", () => {
+    const s = board(6);
+    const ice = putCard(s, "ice-wall", "server:hq:ice");
+    ice.rezzed = true;
+    ice.faceup = true;
+    const used = use(s);
+    expect(used.pendingChoice!.options[0]!.label).toBe(
+      "X = 0: pay 0[credit], trash nothing",
+    );
+    const after = answerX(s, 0);
+    expect(zoneOf(after, OPERATIVE)).toBe("runner:heap");
+    expect(zoneOf(after, ice.id)).toBe("server:hq:ice");
+    expect(after.pendingChoice).toBeNull();
+  });
+
   it("X may be a number no rezzed card's trash cost matches: it is paid and nothing else is trashed (CR 1.16.2c, 1.2.4)", () => {
     const after = answerX(board(6), 2);
     expect(zoneOf(after, OPERATIVE)).toBe("runner:heap");
@@ -200,5 +220,14 @@ describe("Political Operative's cost is [trash] and X credits, paid at once (CR 
     s = step(s, { type: "choose_option", optionId: adonis.id });
     expect(zoneOf(s, ADONIS)).toBe("corp:archives");
     expect(s.cards["marilyn-campaign-1"]!.rezzed).toBe(true);
+  });
+});
+
+describe("X belongs only to an ability whose cost has it (CR 1.16.2c)", () => {
+  it("Same Old Thing's price is 2 clicks and its own trash, with no credits, and its effect is left as it is", () => {
+    const s = newGame({ grip: ["same-old-thing"] });
+    const ability = s.cards["same-old-thing-1"]!.paidAbilities![0]!;
+    expect(abilityCost(ability, s)).toEqual({ clicks: 2, trashSelf: true });
+    expect(effectWithChosenX(s, ability)).toBe(ability.effect);
   });
 });
