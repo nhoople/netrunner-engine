@@ -37,6 +37,8 @@ import {
   startRun,
 } from "./run.js";
 import { resolveChronosFirstNetPick } from "../state/damageAndPrevention/damage.js";
+import { canPlayByAbility } from "../legality/abilityPlays.js";
+import { playPrice } from "../state/keywordsAndCredits/playCosts.js";
 import {
   resolveRestrictionChoice,
   declareRootEntry,
@@ -46,7 +48,6 @@ import {
   releaseSetAsideHostedCards,
   returnSetAsideAdvancements,
 } from "../state/keywordsAndCredits/costs.js";
-import { forfeitSpecificAgenda } from "./rez.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
 import {
   resolveMarilynTrash,
@@ -363,10 +364,13 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     ) {
       return fail("That agenda cannot be forfeited.", [CR.playOperation]);
     }
-    forfeitSpecificAgenda(state, agendaId);
-    const increase = operationAndEventPlayCostIncreaseTotal(state);
-    const cost = (op.playCost ?? 0) + increase;
-    return continuePlayedOperation(state, sourceId, cost);
+    return continuePlayedOperation(
+      state,
+      sourceId,
+      playPrice(state, op),
+      undefined,
+      agendaId,
+    );
   }
 
   if (
@@ -384,9 +388,8 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
       if (state.pendingChoice) return ok(state);
     }
     const remaining = state.turn.ftmSubcontractRemaining ?? 0;
-    const more = state.corp.hand.filter(
-      (id) => state.cards[id]?.type === "operation",
-    );
+    // What can be paid for may have changed with the first play (CR 8.6.3).
+    const more = state.corp.hand.filter((id) => canPlayByAbility(state, id));
     // Asked again while HQ holds a card the Runner may not see, whether or
     // not it is an operation (CR 10.2.2a, 10.2.2b), as on the first pick.
     const countHidden = corpCardsHiddenFromOpponent(state, state.corp.hand);

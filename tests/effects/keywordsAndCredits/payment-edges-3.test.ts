@@ -143,7 +143,11 @@ describe("A cost a player cannot pay (CR 1.16.1)", () => {
       putCard(s, "planned-assault", "runner:play-area", { id: "assault" });
       putCard(s, "dirty-laundry", "runner:stack", { id: "laundry" });
       run(s, "assault", { kind: "play_run_event_from_stack" });
-      s = act(s, { type: "choose_option", optionId: "choose-card:laundry" });
+      // An event the Runner cannot pay for is not one they can find (CR 8.7.2b).
+      expect((options(s) ?? []).includes("choose-card:laundry")).toBe(played);
+      if (played) {
+        s = act(s, { type: "choose_option", optionId: "choose-card:laundry" });
+      }
       expect(s.cards["laundry"]!.zone).toBe(
         played ? "runner:play-area" : "runner:stack",
       );

@@ -5,9 +5,9 @@
     "rulings": 1461,
     "cards": 893,
     "superseded": 200,
-    "fullyTested": 918,
-    "partlyTested": 312,
-    "filed": 186,
+    "fullyTested": 928,
+    "partlyTested": 305,
+    "filed": 183,
     "unreachable": 45,
     "uncited": 0
   },
@@ -23,9 +23,9 @@
     {
       "type": "resource",
       "rulings": 179,
-      "fullyTested": 107,
-      "partlyTested": 48,
-      "filed": 21,
+      "fullyTested": 109,
+      "partlyTested": 47,
+      "filed": 20,
       "uncited": 0
     },
     {
@@ -47,32 +47,32 @@
     {
       "type": "event",
       "rulings": 164,
-      "fullyTested": 106,
+      "fullyTested": 107,
       "partlyTested": 35,
-      "filed": 21,
+      "filed": 20,
       "uncited": 0
     },
     {
       "type": "asset",
       "rulings": 131,
-      "fullyTested": 76,
-      "partlyTested": 24,
+      "fullyTested": 79,
+      "partlyTested": 21,
       "filed": 15,
       "uncited": 0
     },
     {
       "type": "operation",
       "rulings": 126,
-      "fullyTested": 65,
-      "partlyTested": 29,
+      "fullyTested": 67,
+      "partlyTested": 27,
       "filed": 27,
       "uncited": 0
     },
     {
       "type": "hardware",
       "rulings": 124,
-      "fullyTested": 74,
-      "partlyTested": 37,
+      "fullyTested": 75,
+      "partlyTested": 36,
       "filed": 9,
       "uncited": 0
     },
@@ -87,9 +87,9 @@
     {
       "type": "agenda",
       "rulings": 98,
-      "fullyTested": 65,
+      "fullyTested": 66,
       "partlyTested": 14,
-      "filed": 17,
+      "filed": 16,
       "uncited": 0
     }
   ],
@@ -1032,7 +1032,7 @@
       "rulings-program.test.ts › Conduit: the access count is set when the breach begins, so a purge by Cyberdex Virus Suite mid-breach leaves the third access (ruling 3)"
     ],
     "consulting-visit#1": [
-      "rulings-2-operation-1.test.ts › Consulting Visit: found by the third Mumbad City Hall use, it can be played with the click Jeeves Model Bioroids gives (ruling 1; answered part only; filed, area 11, CR 1.2.1: Mumbad City Hall and Jeeves click handling is wrong)",
+      "rulings-2-operation-1.test.ts › Consulting Visit: found by the third Mumbad City Hall use, it can be played with the click Jeeves Model Bioroids gives (ruling 1; answered part only; filed, area 11, CR 1.2.1: Jeeves counts only [click] paid at once, not 3 uses of one ability)",
       "rulings-2-operation-1.test.ts › Consulting Visit: played with Accelerated Diagnostics, its shuffle of R&D means the other operations looked at can no longer be played (ruling 1; follow-up; filed, area 13, CR 1.12.3: a shuffle does not end the rest of the effect)"
     ],
     "consulting-visit#2": [],
@@ -1429,8 +1429,7 @@
       "rulings-2-event-1.test.ts › Encore: two Encores played in one turn give the Runner two additional turns (ruling 1; filed, area 11, CR 1.2.1: two Encores give one additional turn)"
     ],
     "end-of-the-line#1": [
-      "rulings-3b-operation-1.test.ts › End of the Line: control, with a real tag as well, that tag pays, 4 meat damage is done, and the Runner is still tagged (ruling 1)",
-      "rulings-3b-operation-1.test.ts › End of the Line: the tag MCA Informant makes the Runner count as having cannot be removed to pay for it (ruling 1; filed, area 11, CR 1.16.10b: playable with no tag that can be removed)"
+      "rulings-3b-operation-1.test.ts › End of the Line: control, with a real tag as well, that tag pays, 4 meat damage is done, and the Runner is still tagged (ruling 1)"
     ],
     "endless-eula#1": [
       "rulings-3b-ice-1.test.ts › Endless EULA: after Banner the Runner may decline to pay for every subroutine, and the run goes on (ruling 1)"
@@ -1949,7 +1948,7 @@
     ],
     "humanoid-resources#1": [
       "rulings-3b-asset-2.test.ts › Humanoid Resources: used as the first action of the turn, it may play Petty Cash, since that action is not finished yet (ruling 1)",
-      "rulings-3b-asset-2.test.ts › Humanoid Resources: used after another action, it cannot play Petty Cash (ruling 1; follow-up; filed, area 11, CR 5.2.2a: Petty Cash is offered and played, its play restriction is not checked)"
+      "rulings-3b-asset-2.test.ts › Humanoid Resources: used after another action, it cannot play Petty Cash (ruling 1; follow-up; CR 5.2.2a)"
     ],
     "humanoid-resources#2": [
       "rulings-3b-asset-2.test.ts › Humanoid Resources: what the first install triggers resolves before the second install, so a card drawn that way can be installed too (ruling 2)"
@@ -2897,8 +2896,8 @@
     "mumbad-city-hall#3": [
       "rulings-3c-asset-1.test.ts › Mumbad City Hall: the Corp may find nothing though R&D holds an alliance card they could install; the click is spent and R&D is only shuffled (ruling 3; outdated, see docs/cr-removed-rules.md)",
       "rulings-3c-asset-1.test.ts › Mumbad City Hall: it may be used with R&D empty; the click is spent, nothing is found and the game goes on (ruling 3; outdated, see docs/cr-removed-rules.md)",
-      "rulings-3c-asset-1.test.ts › Mumbad City Hall: with 0 credits, Consulting Visit cannot be found, since it could not be played (ruling 3; outdated, see docs/cr-removed-rules.md; filed, area 11, CR 8.7.2b: the search offers a card the Corp cannot play)",
-      "rulings-3c-asset-1.test.ts › Mumbad City Hall: control, with the credits and clicks for it Consulting Visit is found and played, all costs paid (ruling 3; outdated, see docs/cr-removed-rules.md; filed, area 11, CR 8.6.1: the operation found goes to HQ and is not played)"
+      "rulings-3c-asset-1.test.ts › Mumbad City Hall: with 0 credits, Consulting Visit cannot be found, since it could not be played (ruling 3; outdated, see docs/cr-removed-rules.md; CR 8.7.2b)",
+      "rulings-3c-asset-1.test.ts › Mumbad City Hall: control, with the credits and clicks for it Consulting Visit is found and played, all costs paid (ruling 3; outdated, see docs/cr-removed-rules.md; CR 8.6.1)"
     ],
     "mumbad-construction-co#1": [
       "rulings-2-asset-1.test.ts › Mumbad Construction Co.: moving its advancement token to a public agenda is not advancing it, so Oaktown Renovation gains nothing (ruling 1; CR 8.2.4)"
@@ -3277,7 +3276,7 @@
       "rulings-2-hardware-1.test.ts › Obelus: cards accessed in Archives with Hades Shard during a run on HQ count too, drawing 1 for each access (ruling 1; follow-up)"
     ],
     "obokata-protocol#1": [
-      "rulings-2-agenda-1.test.ts › Obokata Protocol: Tori Hanzō cannot turn the net damage the Runner suffers to steal it into core damage (ruling 1; filed, area 11, CR 1.16.1a: Tori Hanzo is offered on the net damage paid as a cost)"
+      "rulings-2-agenda-1.test.ts › Obokata Protocol: Tori Hanzō cannot turn the net damage the Runner suffers to steal it into core damage (ruling 1; CR 1.16.1a)"
     ],
     "observe-and-destroy#1": [
       "rulings-2-operation-2.test.ts › Observe and Destroy: it can trash an installed Corp card (ruling 1; filed, area 11, CR 8.6.6b: it cannot trash an installed Corp card)"
@@ -3474,7 +3473,7 @@
     ],
     "petty-cash#3": [
       "rulings-3c-operation-1.test.ts › Petty Cash: Humanoid Resources, used as the first action, can play it, since that action is not finished (ruling 3)",
-      "rulings-3c-operation-1.test.ts › Petty Cash: control, after Biotic Labor an action is finished, so Humanoid Resources cannot play it (ruling 3; filed, area 11, CR 5.2.2a: Petty Cash is offered and played, its play restriction is not checked)"
+      "rulings-3c-operation-1.test.ts › Petty Cash: control, after Biotic Labor an action is finished, so Humanoid Resources cannot play it (ruling 3; CR 5.2.2a)"
     ],
     "petty-cash#4": [
       "rulings-3c-operation-1.test.ts › Petty Cash: rezzing a card is not an action, so it can still be played after one (ruling 4)",
@@ -3543,8 +3542,8 @@
     ],
     "plutus#2": [
       "rulings-3c-asset-1.test.ts › Plutus: Hedge Fund played from Archives as the turn begins costs its 5 credits but no click (ruling 2)",
-      "rulings-3c-asset-1.test.ts › Plutus: control, Hedge Fund played from HQ with the basic action spends a click (ruling 2)",
-      "rulings-3c-asset-1.test.ts › Plutus: Blue Level Clearance played from Archives still costs its extra click, so the Corp starts the action phase with 2 clicks (ruling 2; filed, area 11, CR 1.16.10: the extra click is not spent)"
+      "rulings-3c-asset-1.test.ts › Plutus: Blue Level Clearance played from Archives still costs its extra click, so the Corp starts the action phase with 2 clicks (ruling 2; CR 1.16.10)",
+      "rulings-3c-asset-1.test.ts › Plutus: control, Hedge Fund played from HQ with the basic action spends a click (ruling 2)"
     ],
     "plutus#3": [
       "rulings-3c-asset-1.test.ts › Plutus: the 3 HQ cards trashed to rez it are faceup in Archives, where the Runner sees them (ruling 3)",
@@ -3876,7 +3875,7 @@
       "rulings-event.test.ts › Running Hot: it is in the play area when its core damage is paid, so the damage cannot trash it (ruling 1)"
     ],
     "running-hot#2": [
-      "rulings-event.test.ts › Running Hot: its core damage is a cost and cannot be prevented, even with Feedback Filter (ruling 2; filed, area 11, CR 1.16.3: the cost is left pending and preventable)"
+      "rulings-event.test.ts › Running Hot: its core damage is a cost and cannot be prevented, even with Feedback Filter (ruling 2; CR 1.16.1a)"
     ],
     "running-hot#3": [
       "rulings-event.test.ts › Running Hot: the Runner may play it as the only card in the grip, and flatlines (ruling 3)"
@@ -3947,8 +3946,8 @@
       "rulings-2-resource-2.test.ts › Salsette Slums: the Runner may trash the first accessed card normally and use it on the second accessed card that turn (ruling 1; follow-up)"
     ],
     "same-old-thing#2": [
-      "rulings-2-resource-2.test.ts › Same Old Thing: it plays Sure Gamble from the heap, paying its play cost (ruling 2; CR 1.11.4)",
-      "rulings-2-resource-2.test.ts › Same Old Thing: it cannot play the priority event Peace in Our Time from the heap (ruling 2; filed, area 11, CR 1.11.4: a priority event can be played)"
+      "rulings-2-resource-2.test.ts › Same Old Thing: it cannot play the priority event Peace in Our Time from the heap (ruling 2; CR 1.11.4)",
+      "rulings-2-resource-2.test.ts › Same Old Thing: it plays Sure Gamble from the heap, paying its play cost (ruling 2; CR 1.11.4)"
     ],
     "sandburg#1": [
       "rulings-2-asset-2.test.ts › Sandburg: paying for Hedge Fund from exactly 10 credits drops Ice Wall with 1 Parasite counter to 0 strength, and Parasite trashes it (ruling 1; CR 1.16.1)"
@@ -4576,7 +4575,7 @@
       "rulings-3c-event-2.test.ts › The Price: a trashed Steelskin Scarring resolves first, and then one of the four trashed cards may be installed, not one that was drawn (ruling 1; filed, area 11, CR 9.11.3: the install is never offered after the draw)"
     ],
     "the-shadow-net#1": [
-      "rulings-2-resource-2.test.ts › The Shadow Net: it cannot play the priority event Peace in Our Time, since its own click was spent to use it (ruling 1; filed, area 11, CR 1.11.4: a priority event can be played)"
+      "rulings-2-resource-2.test.ts › The Shadow Net: it cannot play the priority event Peace in Our Time, since its own click was spent to use it (ruling 1; CR 1.11.4)"
     ],
     "the-supplier#2": [
       "rulings-2-resource-2.test.ts › The Supplier: Daily Casts installed from it when the turn begins gives no credits that turn (ruling 2)"
@@ -5234,8 +5233,8 @@
       "rulings-2-asset-2.test.ts › Zealous Judge: Worlds Plaza cannot install it while the Runner is not tagged, as it could not be rezzed (ruling 1; filed, area 11, CR 8.5.13d: Worlds Plaza offers the install while the Runner is untagged)"
     ],
     "zer0#2": [
-      "rulings-2-hardware-2.test.ts › Zer0: its ability cannot be used while Guru Davinder is installed, since his mandatory prevention keeps the damage cost from being paid (ruling 2; CR 1.16.1b)",
-      "rulings-2-hardware-2.test.ts › Zer0: the net damage paid as its cost cannot be prevented (ruling 2; filed, area 11, CR 1.16.1a: Feedback Filter is offered on the net damage paid as a cost)"
+      "rulings-2-hardware-2.test.ts › Zer0: the net damage paid as its cost cannot be prevented (ruling 2; CR 1.16.1a)",
+      "rulings-2-hardware-2.test.ts › Zer0: its ability cannot be used while Guru Davinder is installed, since his mandatory prevention keeps the damage cost from being paid (ruling 2; CR 1.16.1b)"
     ]
   },
   "partlyTested": [
@@ -5313,7 +5312,6 @@
     "dummy-box#1",
     "editorial-division-ad-nihilum#1",
     "emptied-mind#1",
-    "end-of-the-line#1",
     "enforcing-loyalty#1",
     "engram-flush#1",
     "eru-ayase-pessoa#3",
@@ -5349,7 +5347,6 @@
     "hivemind#1",
     "holmegaard#2",
     "hoshiko-shiro-untold-protagonist#1",
-    "humanoid-resources#1",
     "hypoxia#1",
     "illumination#1",
     "increased-drop-rates#1",
@@ -5409,7 +5406,6 @@
     "mirrormorph-endless-iteration#3",
     "mirrormorph-endless-iteration#4",
     "mumbad-city-grid#1",
-    "mumbad-city-hall#3",
     "muse#1",
     "mwanza-city-grid#1",
     "mycoweb#1",
@@ -5442,10 +5438,8 @@
     "perfect-recall#1",
     "perfect-recall#2",
     "personality-profiles#2",
-    "petty-cash#3",
     "physarum-entangler#1",
     "pichacao#1",
-    "plutus#2",
     "political-graffiti#1",
     "political-operative#1",
     "predictive-planogram#1",
@@ -5469,7 +5463,6 @@
     "sacrifice#1",
     "sadyojata#3",
     "salsette-slums#1",
-    "same-old-thing#2",
     "sandstone#2",
     "sebastiao-souza-pessoa-activist-organizer#1",
     "semak-samun#3",
@@ -5549,8 +5542,7 @@
     "zato-city-grid#2",
     "zato-city-grid#4",
     "zato-city-grid#7",
-    "zealous-judge#1",
-    "zer0#2"
+    "zealous-judge#1"
   ],
   "filed": [
     "accelerated-diagnostics#7",
@@ -5669,7 +5661,6 @@
     "no-one-home#1",
     "ob-superheavy-logistics-extract-export-excel#15",
     "ob-superheavy-logistics-extract-export-excel#27",
-    "obokata-protocol#1",
     "observe-and-destroy#1",
     "omar-keung-conspiracy-theorist#1",
     "omar-keung-conspiracy-theorist#3",
@@ -5701,7 +5692,6 @@
     "ritual#2",
     "rook#2",
     "rover-algorithm#1",
-    "running-hot#2",
     "s-dobrado#1",
     "s-dobrado#2",
     "sadaka#1",
@@ -5726,7 +5716,6 @@
     "taurus#2",
     "the-class-act#2",
     "the-outfit-family-owned-and-operated#1",
-    "the-shadow-net#1",
     "the-twinning#6",
     "tranquilizer#3",
     "transparency-initiative#1",

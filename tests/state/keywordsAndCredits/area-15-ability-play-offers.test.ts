@@ -1,0 +1,192 @@
+/**
+ * Which cards a "play a card" ability offers, and what the other seat sees
+ * while the player picks the card that pays an additional cost.
+ *
+ * - Starlight Crusade Funding: "Ignore any additional costs on each double
+ *   event you play." (CR 1.16.5a)
+ * - Patchwork: "play or install that card paying 2[credit] less": it lowers
+ *   the play cost, never an additional cost (CR 1.16.2b).
+ * - The Shadow Net: "Play an event from your heap, ignoring all costs."
+ *   Play restrictions are not costs (CR 1.16.1c, 9.3.3b).
+ */
+import { describe, expect, it } from "vitest";
+import { getPublicView, legalActions } from "../../../src/index.js";
+import type { GameState } from "../../../src/index.js";
+import {
+  act,
+  corpInstall,
+  newGame,
+  play,
+  rez,
+  toRunnerAction,
+} from "../../helpers/game.js";
+import { putCard, setZone } from "../../helpers/setup.js";
+
+const labels = (s: GameState): string[] =>
+  (s.pendingChoice?.options ?? []).map((o) => o.label);
+
+/** The Runner's turn with these cards in the grip, installed, and in the heap. */
+function runnerTurn(opts: {
+  grip?: string[];
+  installed?: string[];
+  heap?: string[];
+  credits: number;
+  studentLoans?: boolean;
+}): GameState {
+  let s = newGame({ hq: ["student-loans"], grip: opts.grip ?? [] });
+  if (opts.studentLoans) {
+    s = corpInstall(s, "student-loans-1", "new");
+    s = rez(s, "student-loans-1");
+  }
+  s = toRunnerAction(s);
+  // How these cards came to be where they are does not matter here.
+  for (const defId of opts.installed ?? []) {
+    putCard(s, defId, "runner:installed", { id: `in-${defId}` });
+  }
+  const heap = (opts.heap ?? []).map(
+    (defId, i) => putCard(s, defId, "runner:heap", { id: `heap-${i}` }).id,
+  );
+  setZone(s, "runner:heap", heap);
+  s.runner.credits = opts.credits;
+  return s;
+}
+
+const plays = (s: GameState, cardId: string) =>
+  legalActions(s).filter((a) => a.type === "play_event" && a.cardId === cardId);
+
+describe("Starlight Crusade Funding beside Student Loans (CR 1.16.5a)", () => {
+  const board = (credits: number, starlight: boolean) =>
+    runnerTurn({
+      grip: ["lucky-find"],
+      installed: starlight ? ["starlight-crusade-funding"] : [],
+      heap: ["lucky-find"],
+      credits,
+      studentLoans: true,
+    });
+
+  it("Lucky Find with a copy in the heap costs 3 credits and 1 click: both additional costs are ignored", () => {
+    const s = board(3, true);
+    const after = play(s, "lucky-find-1");
+    expect(after.runner.credits).toBe(9);
+    expect(after.runner.clicks).toBe(s.runner.clicks - 1);
+  });
+
+  it("control: without Starlight it costs 5 credits and 2 clicks", () => {
+    expect(plays(board(4, false), "lucky-find-1")).toEqual([]);
+    const s = board(5, false);
+    const after = play(s, "lucky-find-1");
+    expect(after.runner.credits).toBe(9);
+    expect(after.runner.clicks).toBe(s.runner.clicks - 2);
+  });
+});
+
+describe("Patchwork does not lower Student Loans's additional cost (CR 1.16.2b)", () => {
+  const board = (credits: number) =>
+    runnerTurn({
+      grip: ["easy-mark", "diesel"],
+      installed: ["patchwork"],
+      heap: ["easy-mark"],
+      credits,
+      studentLoans: true,
+    });
+
+  it("Easy Mark costs 0, so with a copy in the heap it cannot be played with 1 credit", () => {
+    expect(plays(board(1), "easy-mark-1")).toEqual([]);
+  });
+
+  it("with 2 credits it can, and both are paid", () => {
+    expect(play(board(2), "easy-mark-1").runner.credits).toBe(3);
+  });
+});
+
+describe("The Shadow Net ignores costs, not play restrictions (CR 1.11.4, 9.3.3b)", () => {
+  function used(...heap: string[]): GameState {
+    const s = runnerTurn({
+      installed: ["the-shadow-net"],
+      heap,
+      credits: 0,
+    });
+    // How the Runner came to have an agenda does not matter here.
+    putCard(s, "hostile-takeover", "runner:score", { id: "stolen" });
+    return act(s, {
+      type: "use_paid_ability",
+      cardId: "in-the-shadow-net",
+      abilityId: "shadow-net-play",
+    });
+  }
+
+  it("offers Sure Gamble and Lucky Find with no credits, but not Emergency Shutdown before a run on HQ", () => {
+    const s = used("sure-gamble", "emergency-shutdown", "lucky-find");
+    expect(labels(s)).toEqual([
+      "Play Sure Gamble (ignore costs)",
+      "Play Lucky Find (ignore costs)",
+    ]);
+    expect(s.pendingChoice?.chooser).toBe("runner");
+  });
+
+  it("with only Emergency Shutdown there, its cost is paid and nothing is played", () => {
+    const s = used("emergency-shutdown");
+    expect(s.pendingChoice).toBeNull();
+    expect(s.cards["stolen"]!.zone).toBe("removed-from-game");
+    expect(s.runner.discardPile).toEqual(["heap-0"]);
+  });
+});
+
+describe("Same Old Thing playing Moshing: the cards that pay for it are picked from the grip (CR 1.16.10b, 10.2.2a)", () => {
+  function picking(): GameState {
+    let s = runnerTurn({
+      grip: ["corroder", "diesel", "easy-mark", "sure-gamble"],
+      installed: ["same-old-thing"],
+      heap: ["moshing"],
+      credits: 0,
+    });
+    // Only these 4 cards, so the choice below is the whole grip.
+    setZone(s, "runner:grip", [
+      "corroder-1",
+      "diesel-1",
+      "easy-mark-1",
+      "sure-gamble-1",
+    ]);
+    s = act(s, {
+      type: "use_paid_ability",
+      cardId: "in-same-old-thing",
+      abilityId: "sot-play",
+    });
+    return act(s, { type: "choose_option", optionId: "play-heap:heap-0" });
+  }
+
+  it("the Runner sees the grip by name; the Corp and a spectator do not", () => {
+    const s = picking();
+    expect(s.pendingChoice?.prompt).toBe(
+      "Choose a card to trash from the grip as an additional cost (1 of 3).",
+    );
+    expect(labels(s)).toEqual([
+      "Corroder",
+      "Diesel",
+      "Easy Mark",
+      "Sure Gamble",
+    ]);
+    for (const viewer of ["corp", "spectator"] as const) {
+      const seen = JSON.stringify(getPublicView(s, viewer).pendingChoice);
+      for (const name of [...labels(s), "corroder", "diesel", "easy-mark"]) {
+        expect(seen, viewer).not.toContain(name);
+      }
+    }
+  });
+
+  it("nothing is paid until all 3 are picked, then those 3 are trashed and Moshing resolves", () => {
+    let s = picking();
+    for (const id of ["diesel-1", "easy-mark-1"]) {
+      s = act(s, { type: "choose_option", optionId: `cost-card:${id}` });
+      expect(s.runner.hand).toHaveLength(4);
+    }
+    s = act(s, { type: "choose_option", optionId: "cost-card:corroder-1" });
+    expect(s.runner.credits).toBe(3);
+    // Sure Gamble was kept, and Moshing drew 3.
+    expect(s.runner.hand).toHaveLength(4);
+    expect(s.runner.hand).toContain("sure-gamble-1");
+    expect(s.runner.discardPile).toEqual(
+      expect.arrayContaining(["diesel-1", "easy-mark-1", "corroder-1"]),
+    );
+  });
+});

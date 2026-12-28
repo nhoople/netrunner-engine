@@ -8,7 +8,7 @@
     "abilities": 2303,
     "firedInPlayouts": 126,
     "neverFired": 2177,
-    "neverFiredNoTest": 519,
+    "neverFiredNoTest": 516,
     "neverRun": 46,
     "byArea": {
       "area 1": {
@@ -58,7 +58,7 @@
       },
       "area 11": {
         "neverFired": 508,
-        "noTest": 149,
+        "noTest": 147,
         "neverRun": 6
       },
       "area 12": {
@@ -78,7 +78,7 @@
       },
       "area 15": {
         "neverFired": 436,
-        "noTest": 121,
+        "noTest": 120,
         "neverRun": 15
       },
       "fidelity": {
@@ -336,7 +336,7 @@
     "tests/playout/timing-walk-standard-eternal.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Standard and Eternal seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 23,
     "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 32,
     "tests/printed/printed-board.test.ts > printed one-instruction subroutines > changes the board by the number printed on the subroutine": 60,
-    "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 15 (keywords and credits): positions whose test failed on the engine (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 57,
+    "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 15 (keywords and credits): positions whose test failed on the engine (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 55,
     "tests/state/visibility/two-worlds.test.ts > (outside a test)": 730,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > follows the last option when a choice has two ways to continue": 320,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > refuses an encounter ability with no encounter, and passes that check once one is open": 28,
@@ -350,7 +350,7 @@
   },
   "handBuiltTests": {
     "15-minutes#2": 1,
-    "24-7-news-cycle#1": 13,
+    "24-7-news-cycle#1": 14,
     "a-teia-ip-recovery#1": 20,
     "aaron-marron#1": 6,
     "aaron-marron#2": 1,
@@ -361,7 +361,7 @@
     "above-the-law#0": 8,
     "acacia#0": 2,
     "accelerated-beta-test#0": 14,
-    "accelerated-diagnostics#0": 18,
+    "accelerated-diagnostics#0": 21,
     "account-siphon#1": 29,
     "active-policing#2": 9,
     "ad-blitz#2": 11,
@@ -436,6 +436,7 @@
     "architect#1": 19,
     "architect#2": 15,
     "architect-deployment-test#0": 17,
+    "archived-memories#0": 1,
     "arella-salvatore#1": 3,
     "argus-crackdown#2": 5,
     "argus-security-protection-guaranteed#0": 2,
@@ -498,7 +499,7 @@
     "barry-baz-wong-tri-maf-veteran#1": 24,
     "basilar-synthgland-2kvj#1": 1,
     "bastion#0": 2,
-    "beanstalk-royalties#0": 98,
+    "beanstalk-royalties#0": 99,
     "beatriz-friere-gonzalez#1": 2,
     "because-i-can#1": 4,
     "begemot#2": 2,
@@ -520,7 +521,7 @@
     "bioroid-efficiency-research#0": 9,
     "bioroid-efficiency-research#1": 1,
     "bioroid-work-crew#1": 4,
-    "biotic-labor#0": 6,
+    "biotic-labor#0": 8,
     "bishop#1": 13,
     "black-hat#0": 2,
     "black-level-clearance#0": 10,
@@ -535,7 +536,7 @@
     "bloodletter#0": 9,
     "bloom#0": 10,
     "bloom#1": 12,
-    "blue-level-clearance#1": 4,
+    "blue-level-clearance#1": 6,
     "blue-sun-powering-the-future#0": 7,
     "blueberry-diesel#0": 12,
     "boi-tata#1": 4,
@@ -676,7 +677,7 @@
     "conduit#1": 9,
     "congratulations#0": 1,
     "constellation-protocol#0": 6,
-    "consulting-visit#2": 7,
+    "consulting-visit#2": 21,
     "contaminate#0": 3,
     "contract-killer#1": 5,
     "conundrum#1": 4,
@@ -766,7 +767,7 @@
     "deus-x#2": 1,
     "devil-charm#1": 2,
     "dewi-subrotoputri-pedagogical-dhalang#2": 12,
-    "diesel#0": 2,
+    "diesel#0": 3,
     "digital-rights-management#1": 6,
     "direct-access#2": 10,
     "director-haas#2": 6,
@@ -811,7 +812,7 @@
     "earth-station-sea-headquarters#3": 2,
     "earth-station-sea-headquarters#5": 2,
     "earthrise-hotel#2": 4,
-    "easy-mark#0": 19,
+    "easy-mark#0": 27,
     "eavesdrop#0": 11,
     "eavesdrop#1": 4,
     "echelon#1": 2,
@@ -1049,7 +1050,7 @@
     "hayley-kaplan-universal-scholar#0": 2,
     "heartbeat#2": 4,
     "hearts-and-minds#0": 6,
-    "hedge-fund#0": 234,
+    "hedge-fund#0": 236,
     "helheim-servers#1": 5,
     "heliamphora#1": 4,
     "helium-3-deposit#0": 3,
@@ -1058,7 +1059,7 @@
     "hemorrhage#1": 5,
     "herald#3": 3,
     "herald#4": 7,
-    "heritage-committee#1": 1,
+    "heritage-committee#1": 5,
     "hermes#2": 12,
     "high-risk-investment#1": 1,
     "high-stakes-job#1": 2,
@@ -1081,7 +1082,7 @@
     "hoshiko-shiro-untold-protagonist#3": 13,
     "hostage#1": 9,
     "hostile-infrastructure#1": 36,
-    "hostile-takeover#0": 180,
+    "hostile-takeover#0": 181,
     "houdini#2": 6,
     "hourglass#0": 5,
     "hourglass#1": 5,
@@ -1092,7 +1093,7 @@
     "hudson-1-0#1": 28,
     "hudson-1-0#2": 28,
     "human-first#1": 1,
-    "humanoid-resources#0": 9,
+    "humanoid-resources#0": 14,
     "hunter#0": 13,
     "hunter-seeker#2": 5,
     "hunting-grounds#0": 2,
@@ -1107,7 +1108,7 @@
     "hypoxia#1": 6,
     "iain-stirling-retired-spook#0": 2,
     "ibrahim-salem#3": 14,
-    "ice-wall#2": 312,
+    "ice-wall#2": 314,
     "ichi-1-0#0": 5,
     "ichi-1-0#1": 5,
     "ichi-1-0#2": 4,
@@ -1146,7 +1147,7 @@
     "isaac-liberdade#2": 4,
     "isaac-liberdade#3": 4,
     "isabel-mcguire#1": 1,
-    "isolation#1": 9,
+    "isolation#1": 13,
     "it-department#1": 1,
     "its-a-trap#0": 1,
     "its-a-trap#1": 4,
@@ -1292,7 +1293,7 @@
     "lotus-haze#1": 11,
     "luana-campos#1": 12,
     "lucky-charm#1": 1,
-    "lucky-find#1": 1,
+    "lucky-find#1": 7,
     "lycan#2": 9,
     "lycian-multi-munition#1": 9,
     "lycian-multi-munition#3": 7,
@@ -1361,7 +1362,7 @@
     "mayfly#1": 32,
     "mca-austerity-policy#1": 4,
     "mca-austerity-policy#2": 1,
-    "mca-informant#1": 14,
+    "mca-informant#1": 15,
     "measured-response#2": 4,
     "media-blitz#2": 1,
     "meeting-of-minds#0": 27,
@@ -1402,14 +1403,14 @@
     "modded#0": 4,
     "monolith#3": 1,
     "moon-pool#0": 16,
-    "moshing#1": 6,
+    "moshing#1": 8,
     "mother-goddess#2": 2,
     "motivation#0": 4,
     "mr-hendrik#0": 11,
     "mti-mwekundu-life-improved#1": 13,
     "muertos-gang-member#0": 5,
     "muertos-gang-member#1": 3,
-    "mumbad-city-hall#0": 7,
+    "mumbad-city-hall#0": 19,
     "mumbad-construction-co#0": 5,
     "mumbad-construction-co#1": 4,
     "muresh-bodysuit#0": 8,
@@ -1417,7 +1418,7 @@
     "museum-of-history#2": 2,
     "mushin-no-shin#1": 10,
     "muslihat-multifarious-marketeer#1": 10,
-    "mutate#0": 5,
+    "mutate#0": 7,
     "mutual-favor#0": 15,
     "mutually-assured-destruction#1": 3,
     "mycoweb#0": 8,
@@ -1537,7 +1538,7 @@
     "pawn#1": 17,
     "paywall#0": 5,
     "paywall#1": 5,
-    "peace-in-our-time#2": 2,
+    "peace-in-our-time#2": 4,
     "peeping-tom#0": 8,
     "peer-review#0": 10,
     "pelangi#0": 5,
@@ -1566,11 +1567,11 @@
     "piranhas#0": 6,
     "piranhas#1": 6,
     "piranhas#2": 6,
-    "pivot#1": 16,
+    "pivot#1": 19,
     "plan-b#1": 12,
-    "planned-assault#1": 14,
+    "planned-assault#1": 18,
     "plascrete-carapace#2": 9,
-    "plutus#1": 7,
+    "plutus#1": 13,
     "poetri-luxury-brands-all-the-rage#0": 14,
     "poetri-luxury-brands-all-the-rage#1": 96,
     "poison-vial#2": 2,
@@ -1588,14 +1589,14 @@
     "pravdivost-consulting-political-solutions#0": 7,
     "precognition#0": 14,
     "predictive-planogram#0": 8,
-    "preemptive-action#2": 1,
+    "preemptive-action#2": 4,
     "priority-construction#1": 5,
     "priority-requisition#0": 10,
     "prisec#1": 4,
     "private-contracts#1": 1,
     "privileged-access#2": 6,
     "process-automation#0": 4,
-    "product-recall#1": 3,
+    "product-recall#1": 4,
     "professional-contacts#0": 5,
     "profiteering#0": 13,
     "prognostic-q-loop#1": 4,
@@ -1682,6 +1683,7 @@
     "respirocytes#1": 4,
     "restore#0": 13,
     "restoring-face#0": 9,
+    "restructure#0": 12,
     "retirement-plan#1": 7,
     "retribution#0": 24,
     "retrieval-run#1": 25,
@@ -1710,7 +1712,7 @@
     "rsvp#0": 18,
     "rubicon-switch#1": 4,
     "run-amok#1": 9,
-    "running-hot#0": 9,
+    "running-hot#0": 10,
     "ryo-phoenix-ono-out-of-the-ashes#1": 8,
     "saci#1": 13,
     "saci#2": 13,
@@ -1730,7 +1732,7 @@
     "saker#1": 3,
     "salems-hospitality#1": 9,
     "salvaged-vanadis-armory#1": 2,
-    "same-old-thing#0": 4,
+    "same-old-thing#0": 31,
     "sand-storm#0": 8,
     "sandstone#0": 3,
     "saraswati-mnemonics-endless-exploration#0": 5,
@@ -1866,16 +1868,16 @@
     "strike-fund#0": 1,
     "strike-fund#1": 10,
     "sub-boost#0": 6,
-    "subcontract#1": 25,
+    "subcontract#1": 37,
     "subliminal-messaging#0": 3,
     "success#2": 7,
     "successful-demonstration#1": 1,
     "successful-field-test#0": 2,
-    "sudden-commandment#0": 6,
+    "sudden-commandment#0": 13,
     "sunset#0": 5,
     "supercorridor#3": 4,
     "superdeep-borehole#2": 8,
-    "sure-gamble#0": 80,
+    "sure-gamble#0": 92,
     "surfer#0": 6,
     "surge#1": 3,
     "surveyor#1": 10,
@@ -1940,6 +1942,7 @@
     "the-powers-that-be#1": 1,
     "the-price#0": 11,
     "the-price-of-freedom#0": 7,
+    "the-shadow-net#1": 3,
     "the-source#3": 7,
     "the-supplier#2": 12,
     "the-supplier#3": 10,
@@ -2130,7 +2133,7 @@
     "zed-2-0#3": 5,
     "zenit-chip-jz-2mj#1": 6,
     "zenit-chip-jz-2mj#2": 2,
-    "zer0#1": 6,
+    "zer0#1": 7,
     "zona-sul-shipping#2": 2
   },
   "sweepTests": {
@@ -3069,7 +3072,7 @@
     "isaac-liberdade#2": 1,
     "isaac-liberdade#3": 1,
     "isabel-mcguire#1": 6,
-    "isolation#1": 3,
+    "isolation#1": 2,
     "it-department#0": 5,
     "it-department#1": 6,
     "its-a-trap#1": 4,
@@ -3739,7 +3742,7 @@
     "salems-hospitality#1": 3,
     "salvaged-vanadis-armory#1": 3,
     "salvo-testing#0": 2,
-    "same-old-thing#0": 7,
+    "same-old-thing#0": 6,
     "sand-storm#0": 3,
     "sandman#0": 3,
     "sandman#1": 3,
@@ -4236,7 +4239,7 @@
         "ability": "24-7-news-cycle#1",
         "class": "play",
         "area": "area 11",
-        "tests": 13,
+        "tests": 14,
         "sweeps": 3
       }
     ],
@@ -4338,7 +4341,7 @@
         "ability": "accelerated-diagnostics#0",
         "class": "play",
         "area": "area 11",
-        "tests": 18,
+        "tests": 21,
         "sweeps": 3
       }
     ],
@@ -5142,7 +5145,7 @@
         "ability": "archived-memories#0",
         "class": "play",
         "area": "area 11",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 2
       }
     ],
@@ -5820,7 +5823,7 @@
         "ability": "beanstalk-royalties#0",
         "class": "play",
         "area": "area 15",
-        "tests": 98,
+        "tests": 99,
         "sweeps": 2
       }
     ],
@@ -6058,7 +6061,7 @@
         "ability": "biotic-labor#0",
         "class": "play",
         "area": "area 11",
-        "tests": 6,
+        "tests": 8,
         "sweeps": 2
       }
     ],
@@ -6263,7 +6266,7 @@
         "ability": "blue-level-clearance#1",
         "class": "play",
         "area": "area 15",
-        "tests": 4,
+        "tests": 6,
         "sweeps": 2
       }
     ],
@@ -7794,7 +7797,7 @@
         "ability": "consulting-visit#2",
         "class": "play",
         "area": "area 13",
-        "tests": 7,
+        "tests": 21,
         "sweeps": 3
       }
     ],
@@ -8820,7 +8823,7 @@
         "ability": "diesel#0",
         "class": "play",
         "area": "area 13",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 2
       }
     ],
@@ -9278,7 +9281,7 @@
         "ability": "easy-mark#0",
         "class": "play",
         "area": "area 15",
-        "tests": 19,
+        "tests": 27,
         "sweeps": 2
       }
     ],
@@ -12167,7 +12170,7 @@
         "ability": "heritage-committee#1",
         "class": "play",
         "area": "area 13",
-        "tests": 1,
+        "tests": 5,
         "sweeps": 2
       }
     ],
@@ -12414,7 +12417,7 @@
         "ability": "hostile-takeover#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 180,
+        "tests": 181,
         "sweeps": 1
       }
     ],
@@ -12540,7 +12543,7 @@
         "class": "paid",
         "name": "humanoid-resources-main",
         "area": "area 15",
-        "tests": 9,
+        "tests": 14,
         "sweeps": 6
       }
     ],
@@ -12726,7 +12729,7 @@
         "class": "subroutine",
         "name": "iw-etr",
         "area": "area 14",
-        "tests": 312,
+        "tests": 314,
         "sweeps": 4
       }
     ],
@@ -13158,8 +13161,8 @@
         "class": "play",
         "name": "As an additional cost to play this event, trash 1 installed resource. Gain 7[credit].",
         "area": "area 15",
-        "tests": 9,
-        "sweeps": 3
+        "tests": 13,
+        "sweeps": 2
       }
     ],
     "it-department": [
@@ -14656,7 +14659,7 @@
         "ability": "lucky-find#1",
         "class": "play",
         "area": "area 15",
-        "tests": 1,
+        "tests": 7,
         "sweeps": 2
       }
     ],
@@ -15378,7 +15381,7 @@
         "class": "play",
         "name": "Host this operation on an installed connection resource as a condition counter with \"The Runner is considered to have 1 additional tag. Host resource gains '[click], 2[credit]: Trash this resource.'\"",
         "area": "area 1",
-        "tests": 14,
+        "tests": 15,
         "sweeps": 3
       }
     ],
@@ -15800,7 +15803,7 @@
         "class": "play",
         "name": "As an additional cost to play this event, trash 3 cards from your grip. Gain 3[credit] and draw 3 cards.",
         "area": "area 15",
-        "tests": 6,
+        "tests": 8,
         "sweeps": 2
       }
     ],
@@ -15927,7 +15930,7 @@
         "class": "paid",
         "name": "mumbad-city-hall-alliance",
         "area": "area 13",
-        "tests": 7,
+        "tests": 19,
         "sweeps": 6
       }
     ],
@@ -16017,7 +16020,7 @@
         "class": "play",
         "name": "As an additional cost to play this operation, trash a rezzed piece of ice. Reveal cards from the top of R&D until you reveal a piece of ice. Install and rez that ice in the same position as the ice that was trashed, ignoring all costs. Shuffle R&D.",
         "area": "area 11",
-        "tests": 5,
+        "tests": 7,
         "sweeps": 3
       }
     ],
@@ -17399,7 +17402,7 @@
         "ability": "peace-in-our-time#2",
         "class": "play",
         "area": "area 15",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -17707,7 +17710,7 @@
         "ability": "pivot#1",
         "class": "play",
         "area": "area 13",
-        "tests": 16,
+        "tests": 19,
         "sweeps": 3
       }
     ],
@@ -17742,7 +17745,7 @@
         "ability": "planned-assault#1",
         "class": "play",
         "area": "area 14",
-        "tests": 14,
+        "tests": 18,
         "sweeps": 3
       }
     ],
@@ -17761,7 +17764,7 @@
         "ability": "plutus#1",
         "class": "conditional",
         "area": "area 11",
-        "tests": 7,
+        "tests": 13,
         "sweeps": 2
       }
     ],
@@ -17929,7 +17932,7 @@
         "ability": "preemptive-action#2",
         "class": "play",
         "area": "area 13",
-        "tests": 1,
+        "tests": 4,
         "sweeps": 2
       }
     ],
@@ -18052,7 +18055,7 @@
         "class": "play",
         "name": "Trash a rezzed asset or upgrade. If you do, gain credits equal to its trash cost.",
         "area": "area 1",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 3
       }
     ],
@@ -18947,7 +18950,7 @@
         "ability": "restructure#0",
         "class": "play",
         "area": "area 15",
-        "tests": 0,
+        "tests": 12,
         "sweeps": 2
       }
     ],
@@ -19315,7 +19318,7 @@
         "class": "play",
         "name": "As an additional cost to play this event, suffer 1 core damage. Gain [click][click][click].",
         "area": "area 11",
-        "tests": 9,
+        "tests": 10,
         "sweeps": 2
       }
     ],
@@ -19511,8 +19514,8 @@
         "class": "paid",
         "name": "sot-play",
         "area": "area 11",
-        "tests": 4,
-        "sweeps": 7
+        "tests": 31,
+        "sweeps": 6
       }
     ],
     "sand-storm": [
@@ -21085,7 +21088,7 @@
         "ability": "subcontract#1",
         "class": "play",
         "area": "area 11",
-        "tests": 25,
+        "tests": 37,
         "sweeps": 3
       }
     ],
@@ -21123,7 +21126,7 @@
         "class": "play",
         "name": "Draw 2 cards. You may play 1 non-terminal operation from HQ. Threat 3 → If this operation is the first mandate you played this turn, you may pay 3[credit] to gain [click]. (This ability is active if any player has 3 or more agenda points.)",
         "area": "area 13",
-        "tests": 6,
+        "tests": 13,
         "sweeps": 3
       }
     ],
@@ -21885,7 +21888,7 @@
         "class": "paid",
         "name": "shadow-net-play",
         "area": "area 11",
-        "tests": 0,
+        "tests": 3,
         "sweeps": 3
       }
     ],
@@ -24101,7 +24104,7 @@
         "class": "paid",
         "name": "zer0",
         "area": "area 15",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 5
       }
     ],

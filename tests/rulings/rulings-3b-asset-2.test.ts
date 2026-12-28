@@ -347,7 +347,7 @@ describe("Humanoid Resources (CR 5.2.2a, 9.11.4b, 8.5.5, 9.1.2a)", () => {
     expect(zone(s, "petty-cash-1")).toBe("corp:archives");
   });
 
-  it.skip("Humanoid Resources: used after another action, it cannot play Petty Cash (ruling 1; follow-up; filed, area 11, CR 5.2.2a: Petty Cash is offered and played, its play restriction is not checked)", () => {
+  it("Humanoid Resources: used after another action, it cannot play Petty Cash (ruling 1; follow-up; CR 5.2.2a)", () => {
     let s = humanoid(["petty-cash", "biotic-labor"], []);
     s = play(s, "biotic-labor-1");
     s = pass(s, (x) => x.timingKey === "corp.takeAction");

@@ -192,7 +192,12 @@ export type Action =
       type: "resolve_sabotage";
       hqCardIds: string[];
     }
-  | { type: "choose_option"; optionId: string }
+  | {
+      type: "choose_option";
+      optionId: string;
+      /** Cards that pay the additional cost of a card this option plays. */
+      costCardIds?: string[];
+    }
   | {
       type: "rez_asset";
       cardId: string;

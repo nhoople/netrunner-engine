@@ -118,11 +118,7 @@ describe("Mumbad City Hall plays or installs the alliance card it finds, paying 
     expect(s.corp.credits).toBe(before.corp.credits);
   });
 
-  // Skipped as a finding: "corp.credits: 6 → 6: expected +0 to be -1". The
-  // alliance operation Mumbad City Hall finds goes to HQ unplayed: no play
-  // cost, no resolution. Printed text: "play or install it (paying all
-  // costs)"; CR 8.6.1.
-  it.skip("an alliance operation is played: its play cost of 1 is paid and it is trashed after it resolves, not added to HQ (CR 8.6.1, 1.16.7; filed, area 11)", () => {
+  it("an alliance operation is played: its play cost of 1 is paid and it is trashed after it resolves, not added to HQ (CR 8.6.1, 1.16.7)", () => {
     const start = useCityHall(turnTwo());
     const before = snapshot(start);
     let s = pick(start, "heritage-committee-1");

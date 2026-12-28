@@ -7633,8 +7633,10 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       optionId: "choose-card:pr-1",
     });
     if (!after.ok) throw new Error(after.error);
-    expect(after.state.corp.deck).not.toContain("pr-1");
-    expect(after.state.corp.hand).toContain("pr-1");
+    // Product Recall is played, not added to HQ, and then trashed (CR 8.6.7g).
+    expect(after.state.corp.deck).toEqual(["hf-1"]);
+    expect(after.state.corp.hand).toEqual([]);
+    expect(after.state.corp.discardPile).toContain("pr-1");
   });
 
   it("Crypt: searches stack for a virus program, installs paying cost, then shuffles", () => {

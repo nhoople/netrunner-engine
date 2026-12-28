@@ -34,7 +34,6 @@ import {
   corpInstallCost,
   costBeginsWithClick,
   effectiveEventPlayCost,
-  effectiveOperationExtraClicks,
   wirelessNetPavilionExtra,
 } from "../state/keywordsAndCredits/costs.js";
 import { canPayCost } from "../state/keywordsAndCredits/payability.js";
@@ -46,7 +45,13 @@ import {
   runnerInstallTrashSet,
   type RunnerInstallOptions,
 } from "../state/install/installRunner.js";
-import { eventClicksToPlay, patchworkDiscountSource } from "../actions/play.js";
+import { patchworkDiscountSource } from "../actions/play.js";
+import {
+  eventClicksToPlay,
+  additionalCreditsToPlay,
+  playCostParts,
+} from "../state/keywordsAndCredits/playCosts.js";
+import { canPayAll } from "../state/keywordsAndCredits/payability.js";
 import {
   agendaPointsFor,
   canScoreAgenda,
@@ -678,19 +683,15 @@ function addClickActions(
         for (const id of state.corp.hand) {
           const card = state.cards[id];
           if (card.type === "operation") {
-            const cost = card.playCost ?? 0;
-            const extra = effectiveOperationExtraClicks(state, card);
-            const clicksNeeded = 1 + extra;
-            // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: no card in the pinned data pays for operations
-            const canPay = canSpendCredits(
-              state,
-              "corp",
-              cost,
-              playingCard(id),
-            );
+            // The play cost, as modified, and every additional cost
+            // (CR 1.16.1, 1.16.10b).
             if (
-              canPay &&
-              state.corp.clicks >= clicksNeeded &&
+              canPayAll(
+                state,
+                "corp",
+                playCostParts(state, card, { basicClick: true }),
+                playingCard(id),
+              ) &&
               playRestrictionOk(state, id)
             ) {
               actions.push({ type: "play_operation", cardId: id });
@@ -813,12 +814,21 @@ function addClickActions(
             const card = state.cards[id];
             if (card.type !== "event") continue;
             const cost = effectiveEventPlayCost(state, card.playCost, card);
+            const extra = additionalCreditsToPlay(state, card);
             const credits = creditsAvailable(state, "runner", playingCard(id));
-            const canPayBase = credits >= cost;
-            const canPayWithPw =
-              patchworkDisc > 0 &&
-              credits >= Math.max(0, cost - patchworkDisc) &&
-              state.runner.hand.some((gid) => gid !== id);
+            const canPayBase = credits >= cost + extra;
+            // The grip card is trashed before the cost is paid, so a copy of
+            // the event trashed that way is in the heap (CR 1.16.2).
+            const discounted = (gid: string) =>
+              Math.max(0, cost - patchworkDisc) +
+              additionalCreditsToPlay(state, card, [gid]);
+            const patchworkTrashes =
+              patchworkDisc > 0
+                ? state.runner.hand.filter(
+                    (gid) => gid !== id && credits >= discounted(gid),
+                  )
+                : [];
+            const canPayWithPw = patchworkTrashes.length > 0;
             if (!canPayBase && !canPayWithPw) continue;
             if (state.runner.clicks < eventClicksToPlay(state, card)) continue;
             if (!playRestrictionOk(state, id)) continue;
@@ -828,7 +838,10 @@ function addClickActions(
             // the list asks apply rather than copying the cost.
             // So too for credits asked to run a server: which credits may pay
             // them depends on the event (CR 6.3.2b, 1.10.4c).
-            const pushPlay = (serverId?: ServerId) => {
+            const pushPlay = (
+              serverId?: ServerId,
+              affordable: (price: number) => boolean = () => true,
+            ) => {
               const asksApply =
                 // Stryker disable next-line ConditionalExpression,LogicalOperator: equivalent: as on the next line
                 card.playAdditionalCost ||
@@ -838,31 +851,29 @@ function addClickActions(
                 if (asksApply && !applyTakes(state, action)) return;
                 actions.push(action);
               };
-              if (canPayBase) {
+              if (canPayBase && affordable(cost + extra)) {
                 push(
                   serverId
                     ? { type: "play_event", cardId: id, serverId }
                     : { type: "play_event", cardId: id },
                 );
               }
-              if (canPayWithPw) {
-                for (const gid of state.runner.hand) {
-                  if (gid === id) continue;
-                  push(
-                    serverId
-                      ? {
-                          type: "play_event",
-                          cardId: id,
-                          serverId,
-                          trashGripForDiscountCardId: gid,
-                        }
-                      : {
-                          type: "play_event",
-                          cardId: id,
-                          trashGripForDiscountCardId: gid,
-                        },
-                  );
-                }
+              for (const gid of patchworkTrashes) {
+                if (!affordable(discounted(gid))) continue;
+                push(
+                  serverId
+                    ? {
+                        type: "play_event",
+                        cardId: id,
+                        serverId,
+                        trashGripForDiscountCardId: gid,
+                      }
+                    : {
+                        type: "play_event",
+                        cardId: id,
+                        trashGripForDiscountCardId: gid,
+                      },
+                );
               }
             };
             if (card.runEvent) {
@@ -879,25 +890,18 @@ function addClickActions(
                 }
                 // An event that asks something before its run would ask it, then
                 // have every answer refused (CR 1.16.10b).
-                if (
-                  hasPlayEffect(card) &&
-                  !canSpendAfter(
-                    state,
-                    "runner",
-                    {
-                      amount: Math.max(
-                        0,
-                        cost - (canPayWithPw ? patchworkDisc : 0),
-                      ),
-                      use: playingCard(id),
-                    },
-                    tax.credits,
-                    ANY_OTHER_USE,
-                  )
-                ) {
-                  continue;
-                }
-                pushPlay(sid);
+                pushPlay(
+                  sid,
+                  (price) =>
+                    !hasPlayEffect(card) ||
+                    canSpendAfter(
+                      state,
+                      "runner",
+                      { amount: price, use: playingCard(id) },
+                      tax.credits,
+                      ANY_OTHER_USE,
+                    ),
+                );
               }
               if (card.runEventOptional) {
                 pushPlay();

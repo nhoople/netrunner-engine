@@ -16,7 +16,7 @@
       "string": 13
     },
     "entries": 868,
-    "withKindBuildingReader": 56,
+    "withKindBuildingReader": 55,
     "unread": 14,
     "unset": 18
   },
@@ -160,9 +160,6 @@
     ],
     "placeVirusCounterWhenInstalledCorpCardTrashed": [
       "add_virus_counter"
-    ],
-    "playCost": [
-      "accelerated_diagnostics"
     ],
     "playCostXMaxRunnerTags": [
       "remove_tags",
@@ -4056,7 +4053,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/costs.ts#effectiveEventPlayCost",
+          "site": "src/state/keywordsAndCredits/playCosts.ts#additionalCreditsToPlay",
           "kinds": []
         }
       ],
@@ -6636,10 +6633,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/costs.ts#effectiveEventPlayCost",
-          "kinds": []
-        },
-        {
           "site": "src/state/keywordsAndCredits/creditSources.ts#countsAsPool",
           "kinds": []
         },
@@ -6653,6 +6646,10 @@
         },
         {
           "site": "src/state/keywordsAndCredits/creditSources.ts#recurringCovers",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#additionalCreditsToPlay",
           "kinds": []
         },
         {
@@ -6811,7 +6808,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/play.ts#doubleEventAdditionalCostIgnoredBy",
+          "site": "src/state/keywordsAndCredits/playCosts.ts#doubleEventAdditionalCostIgnoredBy",
           "kinds": []
         }
       ],
@@ -7591,11 +7588,15 @@
           "kinds": []
         },
         {
-          "site": "src/actions/play.ts#trashPlayedOperation",
+          "site": "src/actions/run.ts#finishRunReturnToAction",
           "kinds": []
         },
         {
-          "site": "src/actions/run.ts#finishRunReturnToAction",
+          "site": "src/effects/turnAndActions/playedOperation.ts#trashPlayedOperation",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/turnAndActions/turnAndActionKinds.ts#applyTurnAndActionKinds",
           "kinds": []
         },
         {
@@ -7622,7 +7623,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/play.ts#trashPlayedOperation",
+          "site": "src/effects/turnAndActions/playedOperation.ts#trashPlayedOperation",
           "kinds": []
         }
       ],
@@ -13991,15 +13992,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/play.ts#eventAdditionalClicks",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/play.ts#playOperation",
-          "kinds": []
-        },
-        {
           "site": "src/state/keywordsAndCredits/costs.ts#effectiveOperationExtraClicks",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#eventAdditionalClicks",
           "kinds": []
         }
       ],
@@ -14024,15 +14021,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/play.ts#eventAdditionalClicks",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/play.ts#playOperation",
-          "kinds": []
-        },
-        {
           "site": "src/state/keywordsAndCredits/costs.ts#effectiveOperationExtraClicks",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#eventAdditionalClicks",
           "kinds": []
         }
       ],
@@ -14065,7 +14058,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/actions/costCards.ts#costCardNeedForAction",
+          "site": "src/actions/costCards.ts#playCostCardNeed",
           "kinds": []
         },
         {
@@ -14073,7 +14066,19 @@
           "kinds": []
         },
         {
+          "site": "src/effects/turnAndActions/playByAbility.ts#payToPlay",
+          "kinds": []
+        },
+        {
           "site": "src/legality/candidateClicks.ts#addClickActions.pushPlay",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#hasAdditionalPlayCost",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#playCostParts",
           "kinds": []
         }
       ],
@@ -14098,7 +14103,23 @@
           "kinds": []
         },
         {
+          "site": "src/actions/costCards.ts#playedCardCostNeed",
+          "kinds": []
+        },
+        {
           "site": "src/actions/play.ts#playOperation",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/turnAndActions/playByAbility.ts#payToPlay",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#hasAdditionalPlayCost",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#playCostParts",
           "kinds": []
         }
       ],
@@ -14114,15 +14135,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/chooseOption.ts#chooseOption",
-          "kinds": []
-        },
-        {
           "site": "src/actions/play.ts#playEvent",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/play.ts#playOperation",
           "kinds": []
         },
         {
@@ -14132,16 +14145,6 @@
         {
           "site": "src/effects/searchAndDeck/deckOrderKinds.ts#applyDeckOrderKinds",
           "kinds": []
-        },
-        {
-          "site": "src/effects/turnAndActions/playKinds.ts#applyPlayKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/turnAndActions/turnAndActionKinds.ts#applyTurnAndActionKinds",
-          "kinds": [
-            "accelerated_diagnostics"
-          ]
         },
         {
           "site": "src/effects/visibility/revealKinds.ts#applyRevealKinds",
@@ -14165,11 +14168,13 @@
           "mirrors": [
             "src/state/access/accessTrash.ts#{card}"
           ]
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#playPrice",
+          "kinds": []
         }
       ],
-      "kinds": [
-        "accelerated_diagnostics"
-      ]
+      "kinds": []
     },
     "playCostDiscountPerIceProtectingServer": {
       "cardDef": "other",
@@ -14498,6 +14503,10 @@
       "readers": [
         {
           "site": "src/actions/play.ts#playEvent",
+          "kinds": []
+        },
+        {
+          "site": "src/legality/abilityPlays.ts#canPlayByAbility",
           "kinds": []
         },
         {
@@ -16715,11 +16724,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/play.ts#continuePlayedOperation",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/play.ts#trashPlayedOperation",
+          "site": "src/effects/turnAndActions/playedOperation.ts#trashPlayedOperation",
           "kinds": []
         }
       ],
@@ -17494,11 +17499,15 @@
           "kinds": []
         },
         {
-          "site": "src/actions/costCards.ts#costCardNeedForAction",
+          "site": "src/actions/costCards.ts#openInstallTrashChoice",
           "kinds": []
         },
         {
-          "site": "src/actions/costCards.ts#openInstallTrashChoice",
+          "site": "src/actions/costCards.ts#playCostCardNeed",
+          "kinds": []
+        },
+        {
+          "site": "src/actions/costCards.ts#playedCardCostNeed",
           "kinds": []
         },
         {
@@ -17523,6 +17532,10 @@
         },
         {
           "site": "src/actions/paidAbility.ts#usePaidAbility",
+          "kinds": []
+        },
+        {
+          "site": "src/actions/play.ts#payPlayAdditionalCost",
           "kinds": []
         },
         {
@@ -17661,6 +17674,14 @@
           "kinds": []
         },
         {
+          "site": "src/effects/turnAndActions/playByAbility.ts#payToPlay",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/turnAndActions/playByAbility.ts#spendAdditionalClicks",
+          "kinds": []
+        },
+        {
           "site": "src/effects/turnAndActions/turnAndActionKinds.ts#applyTurnAndActionKinds",
           "kinds": [],
           "mirrors": [
@@ -17681,6 +17702,10 @@
         },
         {
           "site": "src/effects/visibility/visibilityKinds.ts#fireTdatd419OnFirstCorpInstall",
+          "kinds": []
+        },
+        {
+          "site": "src/legality/abilityPlays.ts#canPlayByAbility",
           "kinds": []
         },
         {
@@ -19311,10 +19336,6 @@
           "kinds": []
         },
         {
-          "site": "src/actions/play.ts#doubleEventAdditionalCostIgnoredBy",
-          "kinds": []
-        },
-        {
           "site": "src/actions/play.ts#eventPlayedConditionsAreQuiet",
           "kinds": []
         },
@@ -19328,10 +19349,6 @@
         },
         {
           "site": "src/actions/play.ts#playOperation",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/play.ts#trashPlayedOperation",
           "kinds": []
         },
         {
@@ -19565,6 +19582,10 @@
           "kinds": []
         },
         {
+          "site": "src/effects/turnAndActions/playedOperation.ts#trashPlayedOperation",
+          "kinds": []
+        },
+        {
           "site": "src/effects/turnAndActions/scoreAndForfeitKinds.ts#applyScoreAndForfeitKinds",
           "kinds": []
         },
@@ -19777,6 +19798,10 @@
         },
         {
           "site": "src/state/keywordsAndCredits/creditSources.ts#hasSubtype.hasSubtype",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#doubleEventAdditionalCostIgnoredBy",
           "kinds": []
         },
         {
@@ -20213,10 +20238,6 @@
         },
         {
           "site": "src/actions/play.ts#trashPlayedEvent",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/play.ts#trashPlayedOperation",
           "kinds": []
         },
         {
@@ -20799,7 +20820,19 @@
           "kinds": []
         },
         {
+          "site": "src/effects/turnAndActions/playByAbility.ts#payToPlay",
+          "kinds": []
+        },
+        {
           "site": "src/effects/turnAndActions/playKinds.ts#applyPlayKinds",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/turnAndActions/playedOperation.ts#removeInstead",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/turnAndActions/playedOperation.ts#trashPlayedOperation",
           "kinds": []
         },
         {
@@ -23491,6 +23524,10 @@
           "kinds": []
         },
         {
+          "site": "src/legality/abilityPlays.ts#canPlayByAbility",
+          "kinds": []
+        },
+        {
           "site": "src/legality/candidateClicks.ts#addClickActions",
           "kinds": []
         },
@@ -23851,6 +23888,18 @@
         },
         {
           "site": "src/state/keywordsAndCredits/payability.ts#addCost.isProgram",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#additionalClicksToPlay",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#additionalCreditsToPlay",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#playPrice",
           "kinds": []
         },
         {

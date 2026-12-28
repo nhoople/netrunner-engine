@@ -847,12 +847,7 @@ describe("Running Hot", () => {
     expect(s.runner.coreDamage).toBe(1);
   });
 
-  // Filed under area 11: the core damage is left pending in an interrupt
-  // window ("Pending 1 core damage … interrupt PAW") while the event
-  // resolves, and Feedback Filter's prevention is offered against it. A
-  // cost is paid before the checkpoint and the effect, and an interrupt
-  // sees only an imminent instruction (CR 1.16.3, 9.9.3a).
-  it.skip("Running Hot: its core damage is a cost and cannot be prevented, even with Feedback Filter (ruling 2; filed, area 11, CR 1.16.3: the cost is left pending and preventable)", () => {
+  it("Running Hot: its core damage is a cost and cannot be prevented, even with Feedback Filter (ruling 2; CR 1.16.1a)", () => {
     let s = runnerTurn(fresh(), 5);
     installRunner(s, "feedback-filter", "ff-1");
     toHand(s, "runner", "running-hot", "rh-1");

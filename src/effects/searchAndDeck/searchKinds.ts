@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is search.
  * The effect switch in eval.ts dispatches here.
  */
+import { canPlayByAbility } from "../../legality/abilityPlays.js";
 import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import { lookAtCards, revealCards } from "../../state/visibility/reveal.js";
 import { askToSearch } from "./askToSearch.js";
@@ -1069,12 +1070,13 @@ export function applySearchKinds(
       // Mumbad City Hall: "Search R&D for an alliance card, reveal it, and
       // play or install it (paying all costs). Shuffle R&D." The Corp may
       // find nothing (CR 8.7.2e), and R&D is shuffled before the card is
-      // revealed (CR 8.7.3). Playing or installing the card waits for the
-      // Corp install and operation play procedures (areas 5 and 11); until
-      // then it is added to HQ.
+      // revealed (CR 8.7.3). A card the Corp could neither play nor install
+      // cannot be found (CR 8.7.2b).
       if (!action.cardIds) {
-        const alliance = state.corp.deck.filter((id) =>
-          (state.cards[id]?.subtypes ?? []).includes("alliance"),
+        const alliance = state.corp.deck.filter(
+          (id) =>
+            (state.cards[id]?.subtypes ?? []).includes("alliance") &&
+            (canPlayByAbility(state, id) || corpCanInstallByAbility(state, id)),
         );
         // The searcher looks at every card in R&D (CR 8.7.1).
         lookAtCards(state, [...state.corp.deck], sourceId, "corp");
@@ -1095,6 +1097,12 @@ export function applySearchKinds(
         (state.cards[id]?.subtypes ?? []).includes("alliance"),
       );
       const pick = found[0];
+      if (pick && state.cards[pick]?.type === "operation") {
+        return evalEffect(
+          ctx,
+          fx.do({ kind: "play_resolve", cardId: pick, reveal: true }),
+        );
+      }
       if (
         pick &&
         state.corp.deck.includes(pick) &&

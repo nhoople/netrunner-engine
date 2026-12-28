@@ -363,7 +363,7 @@ describe("Mumbad City Hall (CR 8.7.2b, 8.7.2e, 8.7.3, 1.2.4)", () => {
     expect(s.done).toBe(false);
   });
 
-  it.skip("Mumbad City Hall: with 0 credits, Consulting Visit cannot be found, since it could not be played (ruling 3; outdated, see docs/cr-removed-rules.md; filed, area 11, CR 8.7.2b: the search offers a card the Corp cannot play)", () => {
+  it("Mumbad City Hall: with 0 credits, Consulting Visit cannot be found, since it could not be played (ruling 3; outdated, see docs/cr-removed-rules.md; CR 8.7.2b)", () => {
     let s = use(hall(["consulting-visit"], 0), HALL);
     expect(s.corp.clicks).toBe(1);
     if (s.pendingChoice) {
@@ -373,10 +373,13 @@ describe("Mumbad City Hall (CR 8.7.2b, 8.7.2e, 8.7.3, 1.2.4)", () => {
     expect(zone(s, "consulting-visit-1")).toBe("corp:rd");
   });
 
-  it.skip("Mumbad City Hall: control, with the credits and clicks for it Consulting Visit is found and played, all costs paid (ruling 3; outdated, see docs/cr-removed-rules.md; filed, area 11, CR 8.6.1: the operation found goes to HQ and is not played)", () => {
+  it("Mumbad City Hall: control, with the credits and clicks for it Consulting Visit is found and played, all costs paid (ruling 3; outdated, see docs/cr-removed-rules.md; CR 8.6.1)", () => {
     let s = nextCorpTurn(hall(["ice-wall", "consulting-visit"], 20));
     s.corp.credits = 20;
     s = choose(use(s, HALL), "choose-card:consulting-visit-1");
+    // Its additional [click] may be declined (CR 1.16.4c).
+    expect(optionIds(s)).toEqual(["play-found:consulting-visit-1", "decline"]);
+    s = choose(s, "play-found:consulting-visit-1");
     // City Hall's click, then the play cost of 2 and the extra click.
     expect(s.corp.clicks).toBe(1);
     expect(s.corp.credits).toBe(18);
@@ -677,7 +680,7 @@ describe("Plutus (CR 8.6.6d, 5.2.6e, 8.6.2, 1.16.10, 4.4.6b, 1.21.6)", () => {
     expect(zone(after, "hedge-fund-1")).toBe("removed-from-game");
   });
 
-  it.skip("Plutus: Blue Level Clearance played from Archives still costs its extra click, so the Corp starts the action phase with 2 clicks (ruling 2; filed, area 11, CR 1.16.10: the extra click is not spent)", () => {
+  it("Plutus: Blue Level Clearance played from Archives still costs its extra click, so the Corp starts the action phase with 2 clicks (ruling 2; CR 1.16.10)", () => {
     const s = abilityAtTurnBegin(plutusReady(), "Plutus");
     const { credits, hand } = s.corp;
     const after = drive(choose(s, "blue-level-clearance-1"), atCorpAction);

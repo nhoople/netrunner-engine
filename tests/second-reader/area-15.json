@@ -170,7 +170,10 @@
     "1.16.1b-leverage-light-the-fire",
     "1.16.1a-caldera-obokata",
     "1.16.1a-feedback-filter-zer0",
-    "1.16.1a-feedback-filter-fairchild"
+    "1.16.1a-feedback-filter-fairchild",
+    "1.16.4b-same-old-thing-donut",
+    "1.16.10b-same-old-thing-lucky-find",
+    "1.16.4b-sudden-commandment-donut"
   ],
   "cases": [
     {
@@ -15352,6 +15355,559 @@
           "observe": "zone(Chain Reaction)",
           "equals": "heap",
           "why": "CR 8.6.7g: after its play abilities resolve, the played event is trashed."
+        }
+      ]
+    },
+    {
+      "id": "1.16.4b-same-old-thing-donut#a",
+      "example": "1.16.4b-same-old-thing-donut",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.2a",
+        "1.16.4a",
+        "1.16.4b",
+        "9.5.7b",
+        "8.6.7b",
+        "8.6.7g"
+      ],
+      "cards": [
+        "Same Old Thing",
+        "Donut Taganes",
+        "Diesel",
+        "Sure Gamble"
+      ],
+      "position": "The Runner's turn, action window. The Runner has 4 clicks and 5 credits, an empty grip, and has installed Same Old Thing and Donut Taganes. The heap holds exactly Diesel (play cost 0) and Sure Gamble (play cost 5). The stack holds 5 Corroder. The Corp has no card that changes play costs.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner uses Same Old Thing, spending 2 clicks and trashing it. Read once that trigger cost is paid, before an event is played."
+        },
+        {
+          "label": "play-diesel",
+          "do": "The Runner plays Diesel from the heap with Same Old Thing's ability, paying its play cost."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "Same Old Thing: \"[click], [click], [trash]: Play an event from your heap (paying its play cost).\" 4 clicks less 2 (CR 9.5.7b)."
+        },
+        {
+          "at": "use",
+          "observe": "zone(Same Old Thing)",
+          "equals": "heap",
+          "why": "[trash] is part of the trigger cost."
+        },
+        {
+          "at": "use",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The play cost is paid later, at CR 8.6.7b, while the ability resolves; the trigger cost has no credits."
+        },
+        {
+          "at": "play-diesel",
+          "observe": "legal(play-diesel)",
+          "equals": true,
+          "why": "Donut Taganes: \"The play cost of operations and events is increased by 1.\" Diesel's play cost is 0 + 1 = 1 (CR 1.16.2a) and the Runner has 5 credits."
+        },
+        {
+          "at": "play-diesel",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "5 credits less the play cost of 1. \"(paying its play cost)\" and CR 1.16.4a: the play cost applies to an ability that plays a card."
+        },
+        {
+          "at": "play-diesel",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "Diesel: \"Draw 3 cards.\" The grip was empty and the stack held 5."
+        },
+        {
+          "at": "play-diesel",
+          "observe": "zone(Diesel)",
+          "equals": "heap",
+          "why": "CR 8.6.7g: the played event is trashed after it resolves."
+        },
+        {
+          "at": "play-diesel",
+          "observe": "runner.heap",
+          "equals": 3,
+          "why": "Diesel, Sure Gamble and Same Old Thing."
+        },
+        {
+          "at": "play-diesel",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "Playing through the ability costs no further click."
+        }
+      ]
+    },
+    {
+      "id": "1.16.4b-same-old-thing-donut#b",
+      "example": "1.16.4b-same-old-thing-donut",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.2a",
+        "1.16.4b",
+        "9.5.7b",
+        "8.6.7b"
+      ],
+      "cards": [
+        "Same Old Thing",
+        "Donut Taganes",
+        "Diesel",
+        "Sure Gamble"
+      ],
+      "position": "The Runner's turn, action window. The Runner has 4 clicks and 5 credits, an empty grip, and has installed Same Old Thing and Donut Taganes. The heap holds exactly Diesel (play cost 0) and Sure Gamble (play cost 5). The stack holds 5 Corroder. The Corp has no card that changes play costs.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner uses Same Old Thing, spending 2 clicks and trashing it. Read once that trigger cost is paid, before an event is played."
+        },
+        {
+          "label": "play-sure-gamble",
+          "do": "The Runner tries to play Sure Gamble from the heap with Same Old Thing's ability."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "Same Old Thing: \"[click], [click], [trash]: Play an event from your heap (paying its play cost).\" The trigger cost can be paid and Diesel is in the heap, so the use itself is open. 4 clicks less 2."
+        },
+        {
+          "at": "use",
+          "observe": "zone(Same Old Thing)",
+          "equals": "heap",
+          "why": "[trash] is part of the trigger cost."
+        },
+        {
+          "at": "play-sure-gamble",
+          "observe": "legal(play-sure-gamble)",
+          "equals": false,
+          "why": "Donut Taganes: \"The play cost of operations and events is increased by 1.\" Sure Gamble's play cost is 5 + 1 = 6 (CR 1.16.2a) and the Runner has 5 credits. CR 1.16.4b: \"If an effect directs a player to install, rez, or play a card, they must pay the associated cost if able. If they cannot, the card is not installed, rezzed, or played.\" Read as false whether the engine does not offer Sure Gamble or takes the choice and does not play it: either way it is not played."
+        },
+        {
+          "at": "play-sure-gamble",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The play cost of 6 is paid in full or not at all (CR 1.16.1): nothing is paid, and Sure Gamble's 9 credits are not gained."
+        },
+        {
+          "at": "play-sure-gamble",
+          "observe": "zone(Sure Gamble)",
+          "equals": "heap",
+          "why": "It was not played, so it stays in the heap."
+        },
+        {
+          "at": "play-sure-gamble",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "The trigger cost stays paid; nothing else spends a click."
+        }
+      ]
+    },
+    {
+      "id": "1.16.4b-same-old-thing-donut#c",
+      "example": "1.16.4b-same-old-thing-donut",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.2a",
+        "1.16.4a",
+        "1.16.4b",
+        "9.5.7b",
+        "8.6.7b",
+        "8.6.7g"
+      ],
+      "cards": [
+        "Same Old Thing",
+        "Donut Taganes",
+        "Diesel",
+        "Sure Gamble"
+      ],
+      "position": "The Runner's turn, action window. The Runner has 4 clicks and 6 credits, an empty grip, and has installed Same Old Thing and Donut Taganes. The heap holds exactly Diesel (play cost 0) and Sure Gamble (play cost 5). The stack holds 5 Corroder. The Corp has no card that changes play costs.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner uses Same Old Thing, spending 2 clicks and trashing it. Read once that trigger cost is paid, before an event is played."
+        },
+        {
+          "label": "play-sure-gamble",
+          "do": "The Runner plays Sure Gamble from the heap with Same Old Thing's ability, paying its play cost."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "Same Old Thing: \"[click], [click], [trash]: Play an event from your heap (paying its play cost).\" 4 clicks less 2."
+        },
+        {
+          "at": "use",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "The trigger cost has no credits."
+        },
+        {
+          "at": "play-sure-gamble",
+          "observe": "legal(play-sure-gamble)",
+          "equals": true,
+          "why": "Donut Taganes: \"The play cost of operations and events is increased by 1.\" Sure Gamble's play cost is 5 + 1 = 6 (CR 1.16.2a) and the Runner has exactly 6 credits."
+        },
+        {
+          "at": "play-sure-gamble",
+          "observe": "runner.credits",
+          "equals": 9,
+          "why": "6 credits less the play cost of 6 is 0 (CR 8.6.7b), then Sure Gamble: \"Gain 9[credit].\""
+        },
+        {
+          "at": "play-sure-gamble",
+          "observe": "zone(Sure Gamble)",
+          "equals": "heap",
+          "why": "CR 8.6.7g: the played event is trashed after it resolves."
+        },
+        {
+          "at": "play-sure-gamble",
+          "observe": "zone(Same Old Thing)",
+          "equals": "heap",
+          "why": "It was trashed as the trigger cost."
+        },
+        {
+          "at": "play-sure-gamble",
+          "observe": "runner.heap",
+          "equals": 3,
+          "why": "Diesel, Sure Gamble and Same Old Thing."
+        },
+        {
+          "at": "play-sure-gamble",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "Playing through the ability costs no further click."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-same-old-thing-lucky-find#a",
+      "example": "1.16.10b-same-old-thing-lucky-find",
+      "confidence": "derived",
+      "rules": [
+        "1.16.10",
+        "1.16.10b",
+        "1.16.4a",
+        "9.5.7b",
+        "8.6.7b",
+        "8.6.7g"
+      ],
+      "cards": [
+        "Same Old Thing",
+        "Lucky Find"
+      ],
+      "position": "The Runner's turn, action window. The Runner has 3 clicks and 10 credits, and has installed Same Old Thing. The heap holds exactly one card, Lucky Find (double event, play cost 3: \"As an additional cost to play this event, spend [click].\"). No card changes play costs.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner uses Same Old Thing, spending 2 clicks and trashing it. Read once that trigger cost is paid, before the event is played."
+        },
+        {
+          "label": "play-lucky-find",
+          "do": "The Runner plays Lucky Find from the heap with Same Old Thing's ability, paying its play cost and its additional cost."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "runner.clicks",
+          "equals": 1,
+          "why": "Same Old Thing: \"[click], [click], [trash]: Play an event from your heap (paying its play cost).\" 3 clicks less 2 (CR 9.5.7b)."
+        },
+        {
+          "at": "use",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "The trigger cost has no credits."
+        },
+        {
+          "at": "play-lucky-find",
+          "observe": "legal(play-lucky-find)",
+          "equals": true,
+          "why": "Lucky Find (double, play cost 3): \"As an additional cost to play this event, spend [click]. Gain 9[credit].\" After the trigger cost the Runner has 1 click and 10 credits, enough for the play cost of 3 and the additional click together (CR 1.16.10b)."
+        },
+        {
+          "at": "play-lucky-find",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "CR 1.16.10: \"A player must pay all additional costs along with any regular costs in order to initiate an effect.\" The additional cost to play still applies when Same Old Thing plays the event: 1 click less 1."
+        },
+        {
+          "at": "play-lucky-find",
+          "observe": "runner.credits",
+          "equals": 16,
+          "why": "10 less the play cost of 3 is 7, then \"Gain 9[credit].\""
+        },
+        {
+          "at": "play-lucky-find",
+          "observe": "zone(Lucky Find)",
+          "equals": "heap",
+          "why": "CR 8.6.7g: the played event is trashed after it resolves."
+        },
+        {
+          "at": "play-lucky-find",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "Lucky Find and Same Old Thing."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-same-old-thing-lucky-find#b",
+      "example": "1.16.10b-same-old-thing-lucky-find",
+      "confidence": "inferred",
+      "rules": [
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "1.16.4b",
+        "1.16.4d",
+        "9.5.7b",
+        "8.6.7b"
+      ],
+      "cards": [
+        "Same Old Thing",
+        "Lucky Find"
+      ],
+      "position": "The Runner's turn, action window. The Runner has 2 clicks and 10 credits, and has installed Same Old Thing. The heap holds exactly one card, Lucky Find (double event, play cost 3: \"As an additional cost to play this event, spend [click].\"). No card changes play costs.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner uses Same Old Thing, spending 2 clicks and trashing it. Read once that trigger cost is paid."
+        },
+        {
+          "label": "play-lucky-find",
+          "do": "The Runner tries to play Lucky Find from the heap with Same Old Thing's ability."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": true,
+          "why": "Same Old Thing: \"[click], [click], [trash]: Play an event from your heap (paying its play cost).\" The trigger cost is 2 clicks and the trash, and the Runner can pay all of it (CR 1.16.1). Reading chosen: the event's play cost and additional cost are separate costs, paid later at CR 8.6.7b (CR 1.16.4d: \"other steps take place between initiating the action and paying that cost\"), so they do not stop the use. Rejected reading: Same Old Thing cannot be used because its trigger cost, the play cost and the additional click cannot all be paid at once."
+        },
+        {
+          "at": "use",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "2 clicks less the 2 in the trigger cost."
+        },
+        {
+          "at": "use",
+          "observe": "zone(Same Old Thing)",
+          "equals": "heap",
+          "why": "[trash] is part of the trigger cost (CR 9.5.7b)."
+        },
+        {
+          "at": "play-lucky-find",
+          "observe": "legal(play-lucky-find)",
+          "equals": false,
+          "why": "Lucky Find (double, play cost 3): \"As an additional cost to play this event, spend [click]. Gain 9[credit].\" The Runner has 0 clicks left. CR 1.16.10b: \"A player cannot pay the original cost or any of the additional costs individually. If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur.\" CR 1.16.4b: \"If they cannot, the card is not installed, rezzed, or played.\" Read as false whether the engine does not offer Lucky Find or takes the choice and does not play it."
+        },
+        {
+          "at": "play-lucky-find",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "The play cost of 3 is not paid without the additional click (CR 1.16.10b), and Lucky Find's 9 credits are not gained."
+        },
+        {
+          "at": "play-lucky-find",
+          "observe": "zone(Lucky Find)",
+          "equals": "heap",
+          "why": "It was not played."
+        },
+        {
+          "at": "play-lucky-find",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "The trigger cost stays paid."
+        },
+        {
+          "at": "play-lucky-find",
+          "observe": "zone(Same Old Thing)",
+          "equals": "heap",
+          "why": "A paid trigger cost is not returned when the effect cannot happen."
+        }
+      ]
+    },
+    {
+      "id": "1.16.4b-sudden-commandment-donut#a",
+      "example": "1.16.4b-sudden-commandment-donut",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.2a",
+        "1.16.4a",
+        "1.16.4b",
+        "8.6.7b",
+        "8.6.7g"
+      ],
+      "cards": [
+        "Sudden Commandment",
+        "Donut Taganes",
+        "Hedge Fund",
+        "Ice Wall"
+      ],
+      "position": "The Corp's turn, action window. The Corp has 3 clicks and 7 credits. HQ holds exactly Sudden Commandment (play cost 1) and Hedge Fund (play cost 5, not terminal). R&D holds 5 Ice Wall. The Runner has Donut Taganes installed. Neither player has any agenda points, so Threat 3 is not active. With Donut Taganes, Sudden Commandment costs 2, which leaves the Corp 5 credits once it is paid for.",
+      "steps": [
+        {
+          "label": "play-sc",
+          "do": "The Corp spends a click to play Sudden Commandment, pays its play cost and draws 2 cards. Read when the Corp is at \"You may play 1 non-terminal operation from HQ\", before any operation is played."
+        },
+        {
+          "label": "play-hedge-fund",
+          "do": "The Corp tries to play Hedge Fund from HQ with Sudden Commandment's ability. Sudden Commandment then finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-sc",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "Donut Taganes: \"The play cost of operations and events is increased by 1.\" Sudden Commandment's play cost is 1 + 1 = 2 (CR 1.16.2a): 7 less 2."
+        },
+        {
+          "at": "play-sc",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "One click for the basic action that plays an operation."
+        },
+        {
+          "at": "play-sc",
+          "observe": "corp.hq",
+          "equals": 3,
+          "why": "Hedge Fund and the 2 Ice Wall drawn; Sudden Commandment is in the play area."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "legal(play-hedge-fund)",
+          "equals": false,
+          "why": "Sudden Commandment (play cost 1): \"Draw 2 cards. You may play 1 non-terminal operation from HQ.\" Donut Taganes: \"The play cost of operations and events is increased by 1.\" Hedge Fund's play cost is 5 + 1 = 6 and the Corp has 5 credits. CR 1.16.4b: \"If an effect directs a player to install, rez, or play a card, they must pay the associated cost if able. If they cannot, the card is not installed, rezzed, or played.\" Read as false whether the engine does not offer Hedge Fund or takes the choice and does not play it."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "The play cost of 6 is paid in full or not at all (CR 1.16.1): nothing is paid and Hedge Fund's 9 credits are not gained."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "zone(Hedge Fund)",
+          "equals": "hq",
+          "why": "It was not played."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "corp.hq",
+          "equals": 3,
+          "why": "Hedge Fund stays with the 2 Ice Wall."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "zone(Sudden Commandment)",
+          "equals": "archives",
+          "why": "CR 8.6.7g: the played operation is trashed after it resolves."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "Nothing else spends a click."
+        }
+      ]
+    },
+    {
+      "id": "1.16.4b-sudden-commandment-donut#b",
+      "example": "1.16.4b-sudden-commandment-donut",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.2a",
+        "1.16.4a",
+        "1.16.4b",
+        "8.6.3",
+        "8.6.7b",
+        "8.6.7g"
+      ],
+      "cards": [
+        "Sudden Commandment",
+        "Donut Taganes",
+        "Hedge Fund",
+        "Ice Wall"
+      ],
+      "position": "The Corp's turn, action window. The Corp has 3 clicks and 8 credits. HQ holds exactly Sudden Commandment (play cost 1) and Hedge Fund (play cost 5, not terminal). R&D holds 5 Ice Wall. The Runner has Donut Taganes installed. Neither player has any agenda points, so Threat 3 is not active. With Donut Taganes, Sudden Commandment costs 2, which leaves the Corp 6 credits once it is paid for.",
+      "steps": [
+        {
+          "label": "play-sc",
+          "do": "The Corp spends a click to play Sudden Commandment, pays its play cost and draws 2 cards. Read when the Corp is at \"You may play 1 non-terminal operation from HQ\", before any operation is played."
+        },
+        {
+          "label": "play-hedge-fund",
+          "do": "The Corp plays Hedge Fund from HQ with Sudden Commandment's ability, paying its play cost. Sudden Commandment then finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-sc",
+          "observe": "corp.credits",
+          "equals": 6,
+          "why": "Donut Taganes: \"The play cost of operations and events is increased by 1.\" Sudden Commandment's play cost is 1 + 1 = 2 (CR 1.16.2a): 8 less 2."
+        },
+        {
+          "at": "play-sc",
+          "observe": "corp.hq",
+          "equals": 3,
+          "why": "Hedge Fund and the 2 Ice Wall drawn."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "legal(play-hedge-fund)",
+          "equals": true,
+          "why": "Sudden Commandment (play cost 1): \"Draw 2 cards. You may play 1 non-terminal operation from HQ.\" Donut Taganes: \"The play cost of operations and events is increased by 1.\" Hedge Fund's play cost is 5 + 1 = 6 and the Corp has exactly 6 credits."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "corp.credits",
+          "equals": 9,
+          "why": "6 less the play cost of 6 is 0 (CR 1.16.4a: the play cost applies to an ability that plays a card; CR 8.6.7b), then Hedge Fund: \"Gain 9[credit].\""
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "zone(Hedge Fund)",
+          "equals": "archives",
+          "why": "CR 8.6.7g: the played operation is trashed after it resolves."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "zone(Sudden Commandment)",
+          "equals": "archives",
+          "why": "CR 8.6.7g."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "corp.hq",
+          "equals": 2,
+          "why": "The 2 Ice Wall drawn."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "Only the click for Sudden Commandment was spent: Hedge Fund is played by its effect, not by an action."
         }
       ]
     }

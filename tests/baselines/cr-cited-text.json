@@ -761,6 +761,7 @@
     "8.6.3": "Playing cards is an exception to rule 9.12.2a. If an effect would play more than one card, then those cards are chosen and played one at a time, following all of the steps of the play process (step 8.6.7) for each card before choosing and playing the next. Each such card is played as a separate instruction. See rule 9.11.4b.",
     "8.6.4": "Operations and events can create lingering effects. Once those effects exist, they become independent of the source operation or event and the card is considered fully resolved and ready to be trashed. See section 9.10.",
     "8.6.5": "An operation or event that initiates a timing structure remains active in the play area for the duration of that timing structure. It is not considered fully resolved until the timing structure is completed and any abilities on the card that meet their trigger conditions when the timing structure ends are resolved.",
+    "8.6.6": "In certain circumstances, a played card is not trashed after resolving it.",
     "8.6.6a": "If the played card is no longer in the play area when step 8.6.7g is reached, it is not trashed.",
     "8.6.6b": "If the played card has been converted to a condition counter or otherwise hosted on a card while resolving its play abilities, it is not trashed. See also rule 10.1.4.",
     "8.6.6c": "If the played card has an ability indicating that it is not trashed until a certain effect occurs, instead of trashing it, a lingering effect is created with a duration that expires as the indicated effect occurs. See also section 9.10.",

@@ -920,21 +920,6 @@
     "area": "area 12"
   },
   {
-    "batch": "rulings-sample-4",
-    "case": "running-hot#2",
-    "observations": [
-      {
-        "key": "::legal(play)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.16.1a",
-    "note": "The act of paying a cost cannot be modified or cancelled by optional interrupt abilities. The engine leaves the core damage of Running Hot's additional cost pending in an interrupt window and offers Feedback Filter's prevention there. Already a skipped test in tests/rulings/rulings-event.test.ts.",
-    "area": "area 11"
-  },
-  {
     "batch": "rulings-sample-5",
     "case": "sportsmetal-go-big-or-go-home#1",
     "observations": [
@@ -3215,45 +3200,5 @@
     "rule": "9.6.7",
     "area": "area 15",
     "note": "A card with no credits left on it is trashed again at the next checkpoint after its trash was prevented. Belongs with loading and emptying cards (slice 15d)"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.16.10b-same-old-thing-isolation#a",
-    "observations": [
-      {
-        "key": "play::zone(Daily Casts)",
-        "expected": "heap",
-        "engine": "rig"
-      },
-      {
-        "key": "play::runner.heap",
-        "expected": 3,
-        "engine": 2
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.16.10b",
-    "area": "area 15",
-    "note": "Same Old Thing plays Isolation from the heap without asking for its additional cost, trashing a resource (area 15, 15c's next part)"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.16.10b-same-old-thing-isolation#b",
-    "observations": [
-      {
-        "key": "play::legal(play)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "play::runner.credits",
-        "expected": 3,
-        "engine": 8
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.16.10b",
-    "area": "area 15",
-    "note": "Same Old Thing plays Isolation from the heap without asking for its additional cost, trashing a resource (area 15, 15c's next part)"
   }
 ]
