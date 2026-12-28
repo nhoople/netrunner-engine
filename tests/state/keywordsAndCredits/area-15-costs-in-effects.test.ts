@@ -46,6 +46,14 @@ const abilityOf = (s: GameState, cardId: string) =>
     (a) => a.type === "use_paid_ability" && a.cardId === cardId,
   );
 
+/** The refusal of a "Once per turn" ability used before in the turn. */
+const USED_THIS_TURN = {
+  ok: false,
+  cites: expect.arrayContaining([
+    expect.objectContaining({ number: "9.3.6g" }),
+  ]),
+};
+
 const zoneOf = (s: GameState, id: string) => s.cards[id]!.zone;
 
 /**
@@ -58,6 +66,35 @@ function everyAnswer(s: GameState): { from: GameState; to: GameState }[] {
     return [{ from: s, to }, ...everyAnswer(to)];
   });
 }
+
+describe("an identity's ability that costs no click, used in a run (CR 9.2.7b)", () => {
+  it("Arissana Rocha Nahu installs 1 program; the second use in the turn is refused (CR 9.3.6g)", () => {
+    // "Once per turn → 0[credit]: Install 1 program from your grip."
+    const use: Action = {
+      type: "use_identity_ability",
+      abilityId: "arissana-install-program",
+    };
+    let s = newGame({
+      runnerIdentity: "arissana-rocha-nahu-street-artist",
+      hq: ["ice-wall"],
+      grip: ["corroder", "gordian-blade", "sure-gamble"],
+    });
+    s = corpInstall(s, "ice-wall-1", { ice: "hq" });
+    s = startRun(toRunnerAction(s), "hq", "approach_ice", 0);
+    s = step(s, use);
+    const corroder = s.pendingChoice!.options.find((o) =>
+      o.id.includes("corroder-1"),
+    )!;
+    s = step(s, { type: "choose_option", optionId: corroder.id });
+    s = walk(
+      s,
+      (x) => !x.pendingChoice && x.runner.installed.includes("corroder-1"),
+      { limit: 5 },
+    );
+    expect(s.run?.phase).toBe("approach_ice");
+    expect(applyAction(s, use)).toMatchObject(USED_THIS_TURN);
+  });
+});
 
 describe("AgInfusion's cost is the unrezzed ice being approached (CR 1.16.1, 9.5.7b)", () => {
   const AG = "aginfusion-new-miracles-for-a-new-world-1";
@@ -141,6 +178,27 @@ describe("AgInfusion's cost is the unrezzed ice being approached (CR 1.16.1, 9.5
       (x) => !x.run,
     );
     expect(usableAt(states)).toEqual([]);
+  });
+
+  it("used once this turn, it cannot be used on a second unrezzed ice in the next run (CR 9.3.6g)", () => {
+    let s = approachingIceWall(toRunnerAction(board()), false);
+    s = step(step(s, REDIRECT), {
+      type: "choose_option",
+      optionId: "server:archives",
+    });
+    expect(zoneOf(s, "ice-wall-1")).toBe("corp:archives");
+    s = walk(s, (x) => x.timingKey === "runner.takeAction");
+    s = startRun(s, "rd", "approach_ice", 0);
+    s = walk(
+      s,
+      (x) =>
+        legalActions(x).some(
+          (a) => a.type === "rez_ice" && a.cardId === "enigma-1",
+        ),
+      { limit: 5 },
+    );
+    expect(abilityOf(s, AG)).toBeUndefined();
+    expect(applyAction(s, REDIRECT)).toMatchObject(USED_THIS_TURN);
   });
 
   it("in a run past an unrezzed ice, it cannot be used once the approach is over (CR 1.16.1)", () => {
