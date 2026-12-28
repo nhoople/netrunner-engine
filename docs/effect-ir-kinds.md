@@ -1810,7 +1810,7 @@ Card counts are from cards `v1.148.10` (2016 cards).
 | `trash_named` | `title: string` | 0 | engine |
 | `trash_named_type` | `cardType: string` | 0 | engine |
 | `trash_next` | — | 0 | engine |
-| `trash_null_grip_card_resolve` | `cardId: string`, `amount?: number` | 0 | engine |
+| `trash_null_grip_card_resolve` | `cardId: string`, `amount: number` | 0 | engine |
 | `trash_null_grip_lower_encountered_ice_strength` | `amount?: number` | 1 | card |
 | `trash_one_from_grip` | — | 1 | card |
 | `trash_one_installed_runner_program` | — | 2 | card |
