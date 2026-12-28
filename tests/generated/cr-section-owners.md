@@ -34,7 +34,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | Section | Title | Owner | Split subrules | `src/` cites | Test cites | Test files |
 |---|---|---|---|---|---|---|
 | 1.1 | General | reference |  | 1 | 2 | 2 |
-| 1.2 | Golden Rules | reference |  | 269 | 1103 | 272 |
+| 1.2 | Golden Rules | reference |  | 269 | 1104 | 273 |
 | 1.3 | Symbols | reference |  | 0 | 1 | 1 |
 | 1.4 | Deck Construction | area 16 |  | 7 | 55 | 9 |
 | 1.5 | Extra Cards | area 16 |  | 38 | 66 | 17 |
@@ -48,7 +48,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 168 | 396 | 111 |
 | 1.14 | Ownership and Control | area 11 |  | 116 | 352 | 130 |
 | 1.15 | Targets | area 11 |  | 82 | 467 | 144 |
-| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 429 | 1421 | 290 |
+| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 429 | 1423 | 290 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 46 | 106 | 47 |
 | 1.18 | Advancing Cards | area 12 |  | 29 | 113 | 41 |
 | 1.19 | Trashing | area 1 |  | 132 | 103 | 58 |
@@ -107,7 +107,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.7 | Success | area 14 |  | 72 | 149 | 50 |
 | 6.8 | Run Ends Phase | area 14 |  | 58 | 89 | 30 |
 | 6.9 | Steps of a Run | area 14 |  | 154 | 763 | 190 |
-| 7.1 | Accessing Cards | area 8 |  | 172 | 436 | 119 |
+| 7.1 | Accessing Cards | area 8 |  | 172 | 437 | 119 |
 | 7.2 | Steps of Accessing a Card | area 8 |  | 21 | 88 | 45 |
 | 7.3 | Breaching Servers | area 8 |  | 149 | 431 | 99 |
 | 7.4 | Determining Candidates | area 8 |  | 105 | 469 | 63 |
@@ -121,7 +121,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.7 | Searching for Cards | area 13 |  | 246 | 564 | 80 |
 | 8.8 | Swapping Cards | area 3 |  | 103 | 247 | 47 |
 | 9.1 | General | fidelity |  | 167 | 487 | 117 |
-| 9.2 | Timing and Priority | fidelity |  | 215 | 610 | 165 |
+| 9.2 | Timing and Priority | fidelity |  | 215 | 611 | 166 |
 | 9.3 | Interpreting Card Text | fidelity |  | 94 | 241 | 89 |
 | 9.4 | Static Abilities | standardization |  | 8 | 70 | 15 |
 | 9.5 | Paid Abilities | area 11 |  | 135 | 102 | 43 |

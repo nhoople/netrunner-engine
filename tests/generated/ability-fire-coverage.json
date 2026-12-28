@@ -894,7 +894,7 @@
     "expose#1": 2,
     "express-delivery#0": 7,
     "extract#0": 4,
-    "eye-for-an-eye#3": 8,
+    "eye-for-an-eye#3": 9,
     "ezam#0": 4,
     "ezam#1": 8,
     "ezam#2": 7,
@@ -1080,7 +1080,7 @@
     "hoshiko-shiro-untold-protagonist#2": 15,
     "hoshiko-shiro-untold-protagonist#3": 13,
     "hostage#1": 9,
-    "hostile-infrastructure#1": 35,
+    "hostile-infrastructure#1": 36,
     "hostile-takeover#0": 180,
     "houdini#2": 6,
     "hourglass#0": 5,
@@ -1444,7 +1444,7 @@
     "neotokyo-grid#0": 2,
     "net-ready-eyes#1": 8,
     "net-ready-eyes#2": 7,
-    "net-shield#0": 34,
+    "net-shield#0": 35,
     "networking#0": 9,
     "neural-emp#1": 31,
     "neural-katana#0": 56,
@@ -1849,7 +1849,7 @@
     "stavka#1": 2,
     "stavka#2": 2,
     "steelskin-scarring#0": 2,
-    "steelskin-scarring#1": 12,
+    "steelskin-scarring#1": 13,
     "stegodon-mk-iv#1": 3,
     "stim-dealer#0": 1,
     "stimhack#1": 10,
@@ -10274,7 +10274,7 @@
         "class": "conditional",
         "name": "If successful, take 1 tag and access 1 additional card when you breach HQ.",
         "area": "area 15",
-        "tests": 8,
+        "tests": 9,
         "sweeps": 0
       }
     ],
@@ -12405,7 +12405,7 @@
         "class": "conditional",
         "name": "Whenever the Runner trashes a Corp card (including Hostile Infrastructure), do 1 net damage.",
         "area": "area 9",
-        "tests": 35,
+        "tests": 36,
         "sweeps": 0
       }
     ],
@@ -16378,7 +16378,7 @@
         "class": "paid",
         "name": "net-shield-prevent",
         "area": "area 9",
-        "tests": 34,
+        "tests": 35,
         "sweeps": 3
       }
     ],
@@ -20906,7 +20906,7 @@
         "ability": "steelskin-scarring#1",
         "class": "conditional",
         "area": "area 13",
-        "tests": 12,
+        "tests": 13,
         "sweeps": 0
       }
     ],
