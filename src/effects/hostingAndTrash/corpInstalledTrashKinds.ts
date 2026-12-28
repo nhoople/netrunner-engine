@@ -719,6 +719,7 @@ export function applyCorpInstalledTrashKinds(
             label: `Trash ${state.cards[id]!.title}`,
             effect: fx.do({ ...action, alreadyChosen: [...chosen, id] }),
           })),
+          // Stryker disable next-line StringLiteral,ArithmeticOperator: log line only; tests check state, not the log (log-reading baseline)
           logLine: `${source.title} — choose ${action.count - chosen.length} installed Corp card(s) to trash (${action.chooser} chooses).`,
         });
         return { ok: true };

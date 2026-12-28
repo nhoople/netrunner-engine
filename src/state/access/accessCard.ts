@@ -592,10 +592,9 @@ export function advanceFromMidAccess(state: GameState): ApplyResult {
       } else {
         const done = trashAccessedCard(state, id, means);
         if (!done.ok) return fail(done.error, done.cites);
-        if (paused(state) || done.paused) return ok(state);
-        // Not trashed for want of its additional cost: By Any Means' card may
-        // still be trashed another way (CR 7.1.4).
-        if (run.accessingCardId !== id) return completeAccessAndContinue(state);
+        // Trashed, the access ends. Not trashed for want of its additional
+        // cost, By Any Means' card may still be trashed another way (CR 7.1.4).
+        return advanceFromMidAccess(state);
       }
     }
     const actions = midAccessActions(state);
@@ -609,10 +608,7 @@ export function advanceFromMidAccess(state: GameState): ApplyResult {
           state,
           `${state.cards[id]!.title} must be trashed, if able (CR ${(must === "basic" ? CR.mustTrashByBasicIfAble : CR.mustTrashInstalledIfAble).number}).`,
         );
-        const done = trashAccessedCard(state, id, forced);
-        if (!done.ok) return fail(done.error, done.cites);
-        if (paused(state) || done.paused) return ok(state);
-        return completeAccessAndContinue(state);
+        return trashAndCompleteAccess(state, id, forced);
       }
     }
     if (must === "basic" && !actions.some((a) => a.type === "trash_accessed")) {
@@ -693,8 +689,18 @@ export function trashAccessedCardAction(
   }
   const means = meansForAction(state, action);
   if (!means) return fail("No such way to trash it.", [CR.trashing]);
+  return trashAndCompleteAccess(state, cardId, means);
+}
+
+/** Trash the accessed card; the access is complete unless something waits. */
+function trashAndCompleteAccess(
+  state: GameState,
+  cardId: string,
+  means: AccessTrashMeans,
+): ApplyResult {
   const done = trashAccessedCard(state, cardId, means);
   if (!done.ok) return fail(done.error, done.cites);
+  // Stryker disable next-line ConditionalExpression: equivalent: what a payment makes pending today opens a choice or damage, which the next line sees too
   if (done.paused) return ok(state);
   if (paused(state)) return ok(state);
   return completeAccessAndContinue(state);

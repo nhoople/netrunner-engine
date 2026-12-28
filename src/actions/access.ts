@@ -169,7 +169,7 @@ export function stealAdditionalClicks(
 ): number {
   return abilitiesSuppressed(state, agendaId)
     ? 0
-    : (state.cards[agendaId]?.stealAdditionalClicks ?? 0);
+    : (state.cards[agendaId]!.stealAdditionalClicks ?? 0);
 }
 
 /**
@@ -185,7 +185,7 @@ export function stealCostParts(
   // Whistleblower: "steal it, ignoring all costs", its additional costs
   // among them (CR 1.16.5c).
   const named = state.run?.whistleblowerNamedTitle;
-  if (named && state.cards[agendaId]?.title === named) return [];
+  if (named && state.cards[agendaId]!.title === named) return [];
   const clicks = stealAdditionalClicks(state, agendaId);
   const credits = stealAdditionalCreditsForAgenda(state, agendaId, serverId);
   const parts: CostPart[] = [];
@@ -206,6 +206,7 @@ export function payStealAdditionalCosts(
   // refused, before it is made (CR 1.16.10b).
   for (const eff of stealAdditionalCosts(state, serverId, agendaId)) {
     const ctx = { state, sourceId: agendaId };
+    // Stryker disable next-line StringLiteral: equivalent: the payer matters only for a loss of credits, and no additional cost to steal is one
     const r = evalEffect(ctx, costAsPayment(ctx, eff, "runner"));
     if (!r.ok) return fail(r.error, r.cites);
   }

@@ -58,14 +58,14 @@ function dealStandardDamage(
     action.kind === "core_damage" && Boolean(action.interactive);
   const preventByLoseAllClicks =
     action.kind === "core_damage" && Boolean(action.preventByLoseAllClicks);
-  const cannotPrevent =
-    ((action.kind === "meat_damage" || action.kind === "core_damage") &&
-      Boolean(action.cannotPrevent)) ||
-    ("asCost" in action && action.asCost === true);
+  const { cannotPrevent, asCost } = action as {
+    cannotPrevent?: boolean;
+    asCost?: true;
+  };
   dealDamage(state, dtype, amount, sourceId, {
     interactive,
     preventByLoseAllClicks,
-    ...(cannotPrevent ? { cannotPrevent: true } : {}),
+    ...(cannotPrevent || asCost ? { cannotPrevent: true } : {}),
     ...(ctx.runnerSuffers ? { runnerSuffers: true } : {}),
   });
   return { ok: true };

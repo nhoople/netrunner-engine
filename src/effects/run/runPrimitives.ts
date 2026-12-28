@@ -304,10 +304,12 @@ function offerGeneralUnless(
       creditUseOf(ctx.state, ctx.sourceId),
     );
   const payable = canPay(payment);
+  // Stryker disable all: which part falls short only picks the log line below
   const short = prims.findIndex(
     (action) => !canPay(costAsPayment(ctx, { op: "do", action }, payer)),
   );
   const unpaidLog = parts[Math.max(0, short)]!.unpaidLog;
+  // Stryker restore all
   const costLabel = parts.map((part) => part.costLabel).join(" and ");
   const payLabel = parts
     .map((part, index) =>

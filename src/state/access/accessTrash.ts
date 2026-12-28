@@ -45,7 +45,11 @@ import {
   virusCountersAvailable,
 } from "../cardFlags/cardDeclarations.js";
 import { payCost } from "../keywordsAndCredits/costs.js";
-import { canPayAll, canPayCost } from "../keywordsAndCredits/payability.js";
+import {
+  canPayAll,
+  canPayCost,
+  type CostPart,
+} from "../keywordsAndCredits/payability.js";
 import { runnerTrashCostForCard } from "../../cards/stubs.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
 import { noteAccessTrash } from "../hostingAndTrash/trashHooks.js";
@@ -170,16 +174,11 @@ function canPayTrashCost(state: GameState, cardId: string): boolean {
 /** The Runner can pay the trash cost and any additional cost to trash it. */
 function canPayBasicTrash(state: GameState, cardId: string): boolean {
   const additional = additionalCostToTrash(state, cardId);
-  if (!additional) return true;
-  return canPayAll(
-    state,
-    "runner",
-    [
-      { cost: { credits: runnerTrashCostForCard(state, cardId) } },
-      { effect: additional, sourceId: cardId },
-    ],
-    { for: "trash", cardId },
-  );
+  const parts: CostPart[] = [
+    { cost: { credits: runnerTrashCostForCard(state, cardId) } },
+  ];
+  if (additional) parts.push({ effect: additional, sourceId: cardId });
+  return canPayAll(state, "runner", parts, { for: "trash", cardId });
 }
 
 /** Lampades: "pay the printed rez or play cost of the card you are accessing". */
@@ -224,11 +223,11 @@ export function accessTrashRefusal(
     case "basic": {
       const basic = basicTrashRefusal(state, cardId);
       if (basic) return basic;
-      if (!canPayTrashCost(state, cardId)) {
-        return no("Insufficient credits to trash.");
-      }
       // Both costs are paid together, or neither is (CR 1.16.10b).
       if (!canPayBasicTrash(state, cardId)) {
+        if (!canPayTrashCost(state, cardId)) {
+          return no("Insufficient credits to trash.");
+        }
         return {
           reason: `The Runner cannot pay the additional cost to trash ${card.title}.`,
           cites: [CR.additionalCostsTogether],
@@ -487,9 +486,7 @@ export function meansForAction(
       return (
         usable("trash_grip_cards").find(
           (m) => !accessTrashRefusal(state, cardId, m),
-        ) ??
-        usable("trash_grip_cards")[0] ??
-        null
+        ) ?? null
       );
     case "access_trash_with_virus":
       if (action.sourceId !== undefined) {

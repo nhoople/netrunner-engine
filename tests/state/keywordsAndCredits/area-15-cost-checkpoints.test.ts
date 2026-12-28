@@ -11,6 +11,7 @@ import {
   corpInstall,
   newGame,
   optionFor,
+  rez,
   runnerInstall,
   serverOf,
   startRun,
@@ -153,6 +154,7 @@ describe("Trashing an accessed card with an access ability: what the cost makes 
       });
       const draw = optionFor(s, "Draw 2");
       expect(s.cards[PAD]!.zone).toBe("corp:hq");
+      expect(s.timingKey).toBe("access.midAccess");
 
       // Then the draw, and then the accessed card is trashed.
       const paid = snapshot(s);
@@ -163,6 +165,38 @@ describe("Trashing an accessed card with an access ability: what the cost makes 
       });
     },
   );
+
+  it("the access is not over while Net Shield may prevent the damage Hostile Infrastructure does for the trash (CR 7.1.6, 10.3.2)", () => {
+    let s = newGame({
+      hq: ["pad-campaign", "hostile-infrastructure"],
+      grip: ["net-shield", "easy-mark", "easy-mark"],
+    });
+    s = corpInstall(s, "hostile-infrastructure-1", "new");
+    s.corp.credits = 20;
+    s = rez(s, "hostile-infrastructure-1");
+    setZone(s, "corp:hq", [PAD]);
+    s = toRunnerAction(s);
+    s.runner.credits = 20;
+    s = toRunnerAction(runnerInstall(s, "net-shield-1"));
+    s = startRun(s, "hq", "breach", null);
+    s = act(
+      s,
+      legalActions(s).find((a) => a.type === "access_card")!,
+    );
+    s = act(s, { type: "trash_accessed", cardId: PAD });
+    expect(s.cards[PAD]!.zone).toBe("corp:archives");
+    expect(s.pendingDamage).toBeTruthy();
+    expect(s.timingKey).toBe("access.midAccess");
+    const cards = s.runner.hand.length;
+    s = act(s, {
+      type: "use_paid_ability",
+      cardId: "net-shield-1",
+      abilityId: "net-shield-prevent",
+    });
+    s = toRunnerAction(act(s, { type: "accept_damage" }));
+    expect(s.runner.hand.length).toBe(cards);
+    expect(s.run).toBeNull();
+  });
 
   it.each([
     ["Carnivore", "carnivore", ["Easy Mark", "Easy Mark"]],

@@ -151,7 +151,6 @@ function addCost(
   source: CardInstance | undefined,
   needs: CostNeeds,
 ): void {
-  const self = source ? [source.id] : [];
   needs.clicks += (cost.clicks ?? 0) + (cost.loseClicks ?? 0);
   needs.credits += cost.credits ?? 0;
   needs.terms = { ...needs.terms, ...stealthTerms(cost) };
@@ -181,7 +180,7 @@ function addCost(
     takeCards(
       needs,
       1,
-      self.filter((id) => scored.includes(id)),
+      scored.filter((id) => id === source?.id),
     );
   }
   // Trashing the entire grip is payable with an empty grip.

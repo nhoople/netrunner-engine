@@ -95,6 +95,60 @@ describe("What one part of a cost takes (CR 1.16.1)", () => {
     expect(payable(s, "runner", stack, stack)).toBe(false);
   });
 
+  it("trashing from the grip, or moving hosted cards to HQ, needs the cards", () => {
+    const s = bare();
+    const self = s.cards[SOURCE]!;
+    expect(canPayCost(s, "runner", { trashFromGrip: 1 }, self)).toBe(false);
+    expect(canPayCost(s, "corp", { addHostedCardsToHq: 1 }, self)).toBe(false);
+    expect(canPayCost(s, "corp", { addHostedCardsToHq: 1 })).toBe(false);
+    putCard(s, "easy-mark", "runner:grip", { id: "easy-mark-9" });
+    expect(canPayCost(s, "runner", { trashFromGrip: 1 }, self)).toBe(true);
+  });
+
+  it("an agenda forfeits itself only from the score area (CR 8.2.5)", () => {
+    const s = bare();
+    const forfeits = (id: string) =>
+      canPayAll(s, "corp", [
+        {
+          effect: { op: "do", action: { kind: "forfeit_self" } },
+          sourceId: id,
+        },
+      ]);
+    putCard(s, "false-lead", "corp:hq", { id: "false-lead-8" });
+    putCard(s, "false-lead", "corp:score", { id: "false-lead-9" });
+    expect(forfeits("false-lead-8")).toBe(false);
+    expect(forfeits("false-lead-9")).toBe(true);
+  });
+
+  it("an installed card that adds itself to the score area always can", () => {
+    const cost: Primitive = {
+      kind: "add_to_corp_score_as_agenda",
+      agendaPoints: 1,
+    };
+    expect(payable(bare(), "corp", cost)).toBe(true);
+  });
+
+  it("a tag that would be prevented pays nothing, but one that cannot be avoided does (CR 1.16.1b)", () => {
+    const s = startRun(
+      toRunnerAction(
+        newGame({
+          runnerIdentity: "jesminder-sareen-girl-behind-the-curtain",
+        }),
+      ),
+      "hq",
+      "breach",
+      null,
+    );
+    expect(payable(s, "runner", { kind: "give_tags", amount: 1 })).toBe(false);
+    expect(
+      payable(s, "runner", {
+        kind: "give_tags",
+        amount: 1,
+        cannotBeAvoided: true,
+      }),
+    ).toBe(true);
+  });
+
   it("jacking out needs a run that has not ended (CR 6.1.4)", () => {
     const s = bare();
     const cost: Primitive = { kind: "jack_out" };
@@ -119,6 +173,59 @@ describe("What one part of a cost takes (CR 1.16.1)", () => {
     const other = toRunnerAction(newGame({ grip: ["corroder"] }));
     setZone(other, "runner:grip", ["corroder-1"]);
     expect(canPayCost(other, "runner", cost)).toBe(true);
+  });
+
+  it("Trash an installed program needs one installed, whether or not a card asks", () => {
+    const cost = {
+      trashInstalledProgramUnlessOwnInstalledTrashedThisTurn: true,
+    } as const;
+    const s = bare();
+    expect(canPayCost(s, "runner", cost)).toBe(true);
+    setZone(s, "runner:installed", []);
+    expect(canPayCost(s, "runner", cost)).toBe(false);
+  });
+
+  it("a tag as a trigger cost cannot be paid when Jesminder Sareen would prevent it (CR 1.16.1b)", () => {
+    const running = (runnerIdentity?: string): GameState =>
+      startRun(
+        toRunnerAction(newGame(runnerIdentity ? { runnerIdentity } : {})),
+        "hq",
+        "breach",
+        null,
+      );
+    expect(canPayCost(running(), "runner", { tags: 1 })).toBe(true);
+    expect(
+      canPayCost(
+        running("jesminder-sareen-girl-behind-the-curtain"),
+        "runner",
+        { tags: 1 },
+      ),
+    ).toBe(false);
+  });
+
+  it("net damage paid as a cost cannot be prevented by Net Shield; the same damage from an effect can (CR 1.16.1a)", () => {
+    for (const asCost of [true, false]) {
+      let s = toRunnerAction(
+        newGame({ grip: ["net-shield", "easy-mark", "easy-mark"] }),
+      );
+      s = toRunnerAction(runnerInstall(s, "net-shield-1"));
+      setZone(s, "runner:grip", ["easy-mark-1", "easy-mark-2"]);
+      s.runner.credits = 5;
+      const done = evalEffect(
+        { state: s, sourceId: s.runner.identityId },
+        {
+          op: "do",
+          action: {
+            kind: "net_damage",
+            amount: 1,
+            ...(asCost ? { asCost: true } : {}),
+          },
+        },
+      );
+      expect(done).toEqual({ ok: true });
+      expect(s.pendingDamage === null).toBe(asCost);
+      expect(s.runner.hand).toHaveLength(asCost ? 1 : 2);
+    }
   });
 
   it("net damage paid as a cost is suffered as net damage (CR 10.4.1)", () => {

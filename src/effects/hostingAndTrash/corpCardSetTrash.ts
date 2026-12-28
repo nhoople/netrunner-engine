@@ -77,10 +77,10 @@ export function trashCorpCardSet(
   const infrastructure = Object.values(state.servers)
     .flatMap((server) => [...server.root, ...server.ice])
     .filter((id) => {
-      const card = state.cards[id];
+      const card = state.cards[id]!;
       return (
-        Boolean(card?.rezzed) &&
-        (card?.netDamageWheneverRunnerTrashesCorpCard ?? 0) > 0 &&
+        Boolean(card.rezzed) &&
+        (card.netDamageWheneverRunnerTrashesCorpCard ?? 0) > 0 &&
         !abilitiesSuppressed(state, id)
       );
     });
@@ -90,10 +90,10 @@ export function trashCorpCardSet(
   const atLeastOne = Object.entries(state.servers).flatMap(([sid, server]) =>
     server.root
       .filter((id) => {
-        const card = state.cards[id];
+        const card = state.cards[id]!;
         return (
-          Boolean(card?.rezzed) &&
-          Boolean(card?.onRunnerTrashFromThisServerRootOrProtecting) &&
+          Boolean(card.rezzed) &&
+          Boolean(card.onRunnerTrashFromThisServerRootOrProtecting) &&
           !abilitiesSuppressed(state, id)
         );
       })

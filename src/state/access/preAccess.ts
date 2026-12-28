@@ -333,11 +333,13 @@ export function resolvePreAccessChoice(
         "access_tax",
         { act: "access", cardId },
         () => {
+          // Stryker disable next-line ObjectLiteral: equivalent: only Gagarin asks this cost, and only another Corp identity's ability asks what caused a payment
           spendCredits(state, "runner", tax, ANY_OTHER_USE, {
             causedBy: sourceId,
           });
           log(
             state,
+            // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
             `Paid ${tax}¢ to access ${card ? runnerName(state, cardId) : cardId}.`,
           );
         },

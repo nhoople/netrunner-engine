@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import { applyAction, evalEffect, legalActions } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
+import { stealCostParts } from "../../../src/actions/access.js";
 import { trashCorpCardSet } from "../../../src/effects/hostingAndTrash/corpCardSetTrash.js";
 import {
   damageCostPrevented,
@@ -384,6 +385,42 @@ describe("By Any Means: 'trash it and suffer 1 meat damage' (CR 1.2.4)", () => {
       }),
     ]);
   });
+
+  it("the access waits for the answer about her additional cost, and goes on after it (CR 1.16.10a, 7.1.4)", () => {
+    const s = runDaniela(4);
+    const access = legalActions(s).find((a) => a.type === "access_card");
+    let asked = access ? act(s, access) : s;
+    asked = walk(asked, (x) => x.pendingChoice !== null);
+    expect(asked.run!.accessingCardId).toBe(DANIELA);
+    expect(asked.pendingChoice!.options.map((o) => o.id).slice(0, 2)).toEqual([
+      "pay-additional-cost",
+      "decline-additional-cost",
+    ]);
+    const paid = applyAction(
+      asked,
+      optionFor(
+        asked,
+        "Pay the additional cost and trash Daniela Jorge Inácio",
+      ),
+    );
+    if (!paid.ok) throw new Error(paid.error);
+    expect(paid.state.cards[DANIELA]!.zone).toBe("corp:archives");
+    expect(paid.state.run?.accessingCardId ?? null).toBeNull();
+  });
+
+  it("a card with no additional cost is trashed, and its access is over", () => {
+    let s = withInstalled(
+      ["pad-campaign"],
+      ["by-any-means", "easy-mark", "easy-mark"],
+    );
+    s = toRunnerAction(play(s, "by-any-means-1"));
+    s = startRun(s, serverOf(s, PAD), "breach", null);
+    const access = legalActions(s).find((a) => a.type === "access_card");
+    if (access) s = act(s, access);
+    expect(s.cards[PAD]!.zone).toBe("corp:archives");
+    expect(s.run?.accessingCardId ?? null).toBeNull();
+    expect(s.runner.hand).toHaveLength(1);
+  });
 });
 
 describe("A steal that cannot be paid for in full (CR 1.16.1, 1.16.10b)", () => {
@@ -534,5 +571,163 @@ describe("Imp: a hosted virus counter trashes the accessed card (CR 1.16.1, 1.16
       ok: false,
       error: "No Imp virus trash available.",
     });
+  });
+});
+
+describe("What a trash during an access takes, and how often it can be used (CR 1.16.1, 7.1.4)", () => {
+  /** PAD Campaign accessed with this card installed beside it. */
+  function accessing(
+    s: GameState,
+    cardId: string,
+  ): { s: GameState; actions: string[] } {
+    const at = runToAccess(s, serverOf(s, cardId), cardId);
+    return { s: at, actions: legalActions(at).map((a) => a.type) };
+  }
+  const ADONIS = "adonis-campaign-1";
+
+  it("Salsette Slums removes one card each turn", () => {
+    let s = withInstalled(
+      ["pad-campaign", "adonis-campaign"],
+      ["salsette-slums"],
+    );
+    s = toRunnerAction(runnerInstall(s, "salsette-slums-1"));
+    s.runner.credits = 20;
+    const first = accessing(s, PAD);
+    expect(first.actions).toContain("access_rfg_paying_trash_cost");
+    s = act(first.s, {
+      type: "access_rfg_paying_trash_cost",
+      cardId: PAD,
+      slumsId: "salsette-slums-1",
+    });
+    const second = accessing(toRunnerAction(s), ADONIS);
+    expect(second.actions).toContain("trash_accessed");
+    expect(second.actions).not.toContain("access_rfg_paying_trash_cost");
+  });
+
+  it("Freedom Khumalo spends virus counters equal to the rez cost, once each turn", () => {
+    let s = withInstalled(["pad-campaign", "adonis-campaign"], [], {
+      runnerIdentity: "freedom-khumalo-crypto-anarchist",
+    });
+    // The counters are on the identity itself: spending those hosted on
+    // other cards waits for the card data (cut C).
+    const khumalo = s.runner.identityId;
+    s.cards[khumalo]!.virusCounters = 9;
+    s.runner.credits = 20;
+    const first = accessing(s, PAD);
+    s = act(first.s, {
+      type: "access_trash_with_virus",
+      cardId: PAD,
+      sourceId: khumalo,
+    });
+    expect(s.cards[khumalo]!.virusCounters).toBe(7);
+    expect(s.cards[PAD]!.zone).toBe("corp:archives");
+    const second = accessing(toRunnerAction(s), ADONIS);
+    expect(second.actions).toContain("trash_accessed");
+    expect(second.actions).not.toContain("access_trash_with_virus");
+  });
+
+  it("Gourmand is trashed by the Runner, as a cost", () => {
+    let s = withInstalled(["pad-campaign"], ["gourmand"]);
+    s = toRunnerAction(runnerInstall(s, "gourmand-1"));
+    const r = applyAction(accessing(s, PAD).s, {
+      type: "access_trash_self_non_agenda_draw",
+      cardId: PAD,
+      gourmandId: "gourmand-1",
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.events.filter((e) => e.kind === "trash_card")).toContainEqual(
+      expect.objectContaining({
+        card: "gourmand-1",
+        by: "runner",
+        cause: "cost",
+      }),
+    );
+  });
+
+  it("a trash cost the Runner has the credits for is refused by what is missing, the additional cost (CR 1.16.10b)", () => {
+    let s = withInstalled(["daniela-jorge-inacio"], ["imp", "easy-mark"]);
+    s = toRunnerAction(runnerInstall(s, "imp-1"));
+    s.runner.credits = 5;
+    const at = runToAccess(s, serverOf(s, DANIELA), DANIELA);
+    const run = applyAction(at, {
+      type: "trash_accessed",
+      cardId: DANIELA,
+    });
+    expect(run).toMatchObject({
+      ok: false,
+      error:
+        "The Runner cannot pay the additional cost to trash Daniela Jorge Inácio.",
+      cites: [{ number: "1.16.10b" }],
+    });
+  });
+
+  it("Whizzard's credits pay the trash cost beside an additional cost (CR 1.16.10b)", () => {
+    const s = withInstalled(
+      ["daniela-jorge-inacio"],
+      Array<string>(4).fill("easy-mark"),
+      { runnerIdentity: "whizzard-master-gamer" },
+    );
+    s.runner.credits = 0;
+    const at = runToAccess(s, serverOf(s, DANIELA), DANIELA);
+    const r = applyAction(at, { type: "trash_accessed", cardId: DANIELA });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.state.cards[DANIELA]!.zone).toBe("corp:archives");
+    expect(r.state.runner.hand).toHaveLength(2);
+  });
+
+  it("a trash cost the Runner lacks the credits for is refused for the credits, additional cost or not", () => {
+    let s = withInstalled(
+      ["daniela-jorge-inacio"],
+      ["imp", ...Array<string>(4).fill("easy-mark")],
+    );
+    s = toRunnerAction(runnerInstall(s, "imp-1"));
+    s.runner.credits = 1;
+    const at = runToAccess(s, serverOf(s, DANIELA), DANIELA);
+    expect(
+      applyAction(at, { type: "trash_accessed", cardId: DANIELA }),
+    ).toMatchObject({ ok: false, error: "Insufficient credits to trash." });
+  });
+
+  it("with Carnivore short of cards, Eye for an Eye still trashes the card; with no card left, neither does (CR 1.16.1)", () => {
+    const corp = newGame({
+      hq: ["pad-campaign"],
+      grip: ["carnivore", "eye-for-an-eye", "easy-mark"],
+    });
+    setZone(corp, "corp:hq", [PAD]);
+    let s = toRunnerAction(corp);
+    setZone(s, "runner:grip", [
+      "carnivore-1",
+      "eye-for-an-eye-1",
+      "easy-mark-1",
+    ]);
+    s.runner.credits = 20;
+    s = toRunnerAction(runnerInstall(s, "carnivore-1"));
+    s = act(s, {
+      type: "play_event",
+      cardId: "eye-for-an-eye-1",
+      serverId: "hq",
+    });
+    s = walk(s, (x) => legalActions(x).some((a) => a.type === "access_card"));
+    s = act(
+      s,
+      legalActions(s).find((a) => a.type === "access_card")!,
+    );
+    expect(s.runner.hand).toEqual(["easy-mark-1"]);
+    const none = snapshot(s);
+    setZone(none, "runner:grip", []);
+    expect(applyAction(none, { type: "access_trash_from_grip" }).ok).toBe(
+      false,
+    );
+    const r = applyAction(s, { type: "access_trash_from_grip" });
+    if (!r.ok) throw new Error(r.error);
+    expect(r.state.cards[PAD]!.zone).toBe("corp:archives");
+    expect(r.state.runner.hand).toEqual([]);
+  });
+
+  it("the additional costs to steal are counted for an agenda accessed outside a run (CR 1.16.10, 1.16.5c)", () => {
+    const s = newGame({ hq: ["obokata-protocol"] });
+    expect(s.run).toBeNull();
+    expect(stealCostParts(s, "obokata-protocol-1", "hq")).toHaveLength(1);
   });
 });
