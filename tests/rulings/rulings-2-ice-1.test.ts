@@ -1370,7 +1370,7 @@ describe("Magnet", () => {
 });
 
 describe("Masvingo", () => {
-  it.skip("Masvingo: unrezzed with 2 advancement counters, Hernando Cortez adds no cost to rez it, so the Corp pays only 3 (ruling 1; filed, area 15, CR 1.2.1: Hernando Cortez adds a rez cost)", () => {
+  it("Masvingo: unrezzed with 2 advancement counters, Hernando Cortez adds no cost to rez it, so the Corp pays only 3 (ruling 1; CR 1.2.1, 1.16.2)", () => {
     let s = newGame({ hq: ["masvingo"], grip: ["hernando-cortez"] });
     s = corpInstall(s, "masvingo-1", { ice: "hq" });
     s = advance(s, "masvingo-1");

@@ -2,11 +2,10 @@
  * Primitive kinds for trashing installed Corp cards. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { runnerTrashCostForCard } from "../../cards/stubs.js";
+import { rezzedCardsWithTrashCost } from "../../state/keywordsAndCredits/costs.js";
 import { askForSetCosts, trashCorpCardSet } from "./corpCardSetTrash.js";
-import {
-  canPayForAbility,
-  payOffered,
-} from "../keywordsAndCredits/paidOptions.js";
+import { canPayForAbility } from "../keywordsAndCredits/paidOptions.js";
 import { derezCard } from "../../state/rez/rez.js";
 import { removeCardFromGame } from "../../state/uninstallAndPosition/uninstall.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
@@ -1312,53 +1311,39 @@ export function applyCorpInstalledTrashKinds(
 
     // Stryker restore LogicalOperator,ObjectLiteral,BooleanLiteral
     case "trash_rezzed_paying_trash_cost": {
-      const targets: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of [...server.root, ...server.ice]) {
-          const c = state.cards[id];
-          if (!c?.rezzed) continue;
-          if (typeof c.trashCost !== "number") continue;
-          if (!canPayForAbility(ctx, "runner", c.trashCost)) continue;
-          targets.push(id);
-        }
-      }
+      // X was chosen and paid with the rest of the cost (CR 1.16.2c); the card
+      // is chosen now, after it (CR 9.5.7c).
+      const x = action.x ?? 0;
+      const targets = rezzedCardsWithTrashCost(state, x);
       if (targets.length === 0) {
-        log(state, `Political Operative — no eligible rezzed card.`);
+        log(state, `Political Operative — no rezzed card has trash cost ${x}.`);
         return { ok: true };
+      }
+      if (targets.length === 1) {
+        return evalEffect(
+          ctx,
+          fx.do({
+            kind: "trash_political_operative_resolve",
+            cardId: targets[0]!,
+          }),
+        );
       }
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
-        options: [
-          ...targets.map((cardId) => {
-            const c = state.cards[cardId]!;
-            const x = c.trashCost ?? 0;
-            return {
-              id: `po:${cardId}`,
-              label: `Pay ${x}¢: trash ${c.title}`,
-              effect: fx.do({
-                kind: "trash_political_operative_resolve",
-                cardId,
-              }),
-            };
-          }),
-          {
-            id: "po:decline",
-            label: "Decline",
-            effect: fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
-          },
-        ],
+        options: targets.map((cardId) => ({
+          id: `po:${cardId}`,
+          label: `Trash ${state.cards[cardId]!.title}`,
+          effect: fx.do({ kind: "trash_political_operative_resolve", cardId }),
+        })),
       });
       return { ok: true };
     }
-
     case "trash_political_operative_resolve": {
       const cardId = action.cardId;
       const card = state.cards[cardId];
       if (!card?.rezzed) return { ok: true };
-      const x = card.trashCost ?? 0;
-      payOffered(ctx, "runner", x);
-      log(state, `Political Operative — pay ${x}¢ to trash ${card.title}.`);
+      log(state, `Political Operative — trash ${card.title}.`);
       return evalEffect(ctx, fx.do({ kind: "trash_corp_card", cardId }));
     }
 
@@ -1556,20 +1541,17 @@ export function applyCorpInstalledTrashKinds(
         return { ok: true };
       }
       if (targets.length === 1) {
-        const id = targets[0]!;
-        const card = state.cards[id]!;
-        const gainAmt = card.trashCost ?? 0;
-        trashCard(state, id, { by: controllerOf(state, sourceId) });
-        state.corp.credits += gainAmt;
-        log(state, `Product Recall — trash ${card.title}; gain ${gainAmt}¢.`);
-        return { ok: true };
+        return evalEffect(
+          ctx,
+          fx.do({ kind: "resolve_product_recall", cardId: targets[0]! }),
+        );
       }
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
         options: targets.map((id) => {
           const card = state.cards[id]!;
-          const gainAmt = card.trashCost ?? 0;
+          const gainAmt = runnerTrashCostForCard(state, id);
           return {
             id: `recall:${id}`,
             label: `Trash ${card.title} → gain ${gainAmt}¢`,
@@ -1587,7 +1569,9 @@ export function applyCorpInstalledTrashKinds(
       const id = action.cardId;
       const card = state.cards[id];
       if (!card?.rezzed) return { ok: true };
-      const gainAmt = card.trashCost ?? 0;
+      // Its trash cost as it was while installed, with what raises or lowers
+      // it (CR 1.2.1, 1.16.2).
+      const gainAmt = runnerTrashCostForCard(state, id);
       trashCard(state, id, { by: controllerOf(state, sourceId) });
       state.corp.credits += gainAmt;
       log(state, `Product Recall — trash ${card.title}; gain ${gainAmt}¢.`);

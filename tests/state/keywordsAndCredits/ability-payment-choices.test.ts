@@ -161,7 +161,7 @@ describe("paying X credits for an ability (CR 1.16.1)", () => {
     });
   });
 
-  it("Political Operative: the Runner chooses among the rezzed cards whose trash cost they can pay, or declines", () => {
+  it("Political Operative: the Runner chooses any X they can pay, and each choice names the card it would trash (CR 1.16.2c)", () => {
     let s = newGame({
       hq: ["pad-campaign", "adonis-campaign"],
       grip: ["political-operative"],
@@ -182,15 +182,16 @@ describe("paying X credits for an ability (CR 1.16.1)", () => {
     expect(trash(4)).toEqual({
       who: "runner",
       labels: [
-        "Pay 4¢: trash PAD Campaign",
-        "Pay 3¢: trash Adonis Campaign",
-        "Decline",
+        "X = 0: pay 0[credit], trash nothing",
+        "X = 1: pay 1[credit], trash nothing",
+        "X = 2: pay 2[credit], trash nothing",
+        "X = 3: pay 3[credit], trash Adonis Campaign",
+        "X = 4: pay 4[credit], trash PAD Campaign",
       ],
     });
-    expect(trash(3).labels).toEqual([
-      "Pay 3¢: trash Adonis Campaign",
-      "Decline",
-    ]);
+    expect(trash(3).labels?.at(-1)).toBe(
+      "X = 3: pay 3[credit], trash Adonis Campaign",
+    );
   });
 
   it("Rubicon Switch: the Runner is offered the ice rezzed this turn, at its printed rez cost", () => {

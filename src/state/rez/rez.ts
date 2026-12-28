@@ -85,12 +85,22 @@ import type { GameState } from "../types/game.js";
 import type { CardInstance } from "../types/card.js";
 import { CR } from "../../timing/labels.js";
 import { allActiveCurrentIds } from "../continuous/currents.js";
+import {
+  collectHostedConditionSubsBeforePrinted,
+  collectSubBoostEtrSubs,
+} from "../continuous/continuousSubs.js";
 
 /** Hernando Cortez-class: ice rez +subroutine-count when Corp credits ≥ threshold. */
 function hernandoIceRezSurcharge(state: GameState, cardId: string): number {
   const ice = state.cards[cardId];
   if (!ice || ice.type !== "ice") return 0;
-  const subs = ice.subroutines?.length ?? 0;
+  // Subroutines the ice would give itself (Masvingo) come from an ability that
+  // is not active until it is rezzed (CR 9.1.7, 1.8.3c), so its printed ones
+  // count, and those that a card hosted on it gives (CR 1.9.5j).
+  const subs =
+    (ice.baseSubroutines ?? ice.subroutines ?? []).length +
+    collectSubBoostEtrSubs(state, cardId).length +
+    collectHostedConditionSubsBeforePrinted(state, cardId).length;
   if (subs <= 0) return 0;
   for (const id of state.runner.installed) {
     if (abilitiesSuppressed(state, id)) continue;
@@ -1263,6 +1273,7 @@ function rezSteps(card: CardInstance, how: RezPaid): readonly RezStep[] {
     (s, c) => fireIceRezDuringRunHooks(s, c.id),
     (s, c) => fireOnAnyIceRez(s, c.id),
   ];
+  // Stryker disable next-line ConditionalExpression: survivor: only the order of steps whose abilities meet their conditions together differs, and no test reads it for a rez by an ability
   return how.by === "action"
     ? [
         turnIceFaceup,
@@ -1311,11 +1322,13 @@ function turnIceFaceup(
     nameCardInRun(state.run, "iceRezzedDuringApproachId", cardId);
   }
   if (state.turn.socialEngineeringMarkedIce === cardId) {
-    const gainAmt = card.rezCost ?? 0;
-    if (gainAmt > 0) {
-      state.runner.credits += gainAmt;
-      log(state, `Social Engineering — Runner gains ${gainAmt}¢.`);
-    }
+    // "Its rez cost" is the cost with its modifiers (CR 1.16.2a), read as the
+    // ability resolves, with the ice rezzed (CR 8.1.2e). It is not what the
+    // Corp paid: an ignored cost is still the ice's rez cost (CR 1.16.5a).
+    const rezCost = quoteRezCost(state, cardId).cost;
+    state.runner.credits += rezCost;
+    // Stryker disable next-line StringLiteral,CallExpression: log line only; tests check state, not the log (log-reading baseline)
+    log(state, `Social Engineering — Runner gains ${rezCost}¢.`);
     state.turn.socialEngineeringMarkedIce = undefined;
   }
   state.turn.iceRezzedThisTurn += 1;

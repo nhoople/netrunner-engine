@@ -16472,10 +16472,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/rez/rez.ts#turnIceFaceup",
-          "kinds": []
-        },
-        {
           "site": "src/state/turnAndActions/break.ts#declaredBreakBlock",
           "kinds": []
         }
@@ -21768,6 +21764,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/keywordsAndCredits/costs.ts#chosenXNote",
+          "kinds": []
+        },
+        {
           "site": "src/state/keywordsAndCredits/costs.ts#forfeitAgendaAsCost",
           "kinds": []
         },
@@ -22451,10 +22451,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/hostingAndTrash/corpInstalledTrashKinds.ts#applyCorpInstalledTrashKinds",
-          "kinds": []
-        },
-        {
           "site": "src/effects/searchAndDeck/searchAndArrange.ts#heapCardsWithTrashAbilities",
           "kinds": []
         },
@@ -22476,6 +22472,10 @@
         },
         {
           "site": "src/state/access/accessTrash.ts#paymentFor",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/costs.ts#rezzedCardsWithTrashCost",
           "kinds": []
         }
       ],

@@ -34,10 +34,12 @@ import {
   canRez,
   continueRez,
   derezCard,
+  quoteRezCost,
   rezCard,
   rezOptionLabel,
 } from "../../state/rez/rez.js";
-import { controllerOf, trashCard } from "../../state/hostingAndTrash/trash.js";
+import { withCostCheckpoint } from "../../legality/checkpoints.js";
+import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import {
   deferContinuationAfter,
   effectResolutionBlocked,
@@ -1316,7 +1318,9 @@ export function applyRezKinds(
       const rezzedId = action.cardId;
       const rezzed = state.cards[rezzedId];
       if (!rezzed?.rezzed || !source) return { ok: true };
-      const cost = rezzed.rezCost ?? 0;
+      // Its rez cost as it is now, with what raises or lowers it
+      // (CR 1.16.2, 9.12.1a).
+      const cost = quoteRezCost(state, rezzedId).cost;
       if (!canPayForAbility(ctx, "runner", cost)) {
         log(
           state,
@@ -1350,17 +1354,38 @@ export function applyRezKinds(
       const rezzedId = action.cardId;
       const rezzed = state.cards[rezzedId];
       if (!rezzed?.rezzed || !source) return { ok: true };
-      const cost = rezzed.rezCost ?? 0;
-      payOffered(ctx, "runner", cost);
+      if (!action.paid) {
+        // Its rez cost as it is now, with what raises or lowers it
+        // (CR 1.16.2, 9.12.1a).
+        const cost = quoteRezCost(state, rezzedId).cost;
+        // The credits and Councilman are one cost, paid at once before the
+        // card is derezzed (CR 1.16.1, 1.16.11a). It is not a {trash} ability,
+        // so Tech Trader does not meet it (CR 1.19.4a).
+        // Stryker disable next-line StringLiteral: equivalent: the name only words the log and the checkpoint's note
+        withCostCheckpoint(state, "councilman", () => {
+          payOffered(ctx, "runner", cost);
+          trashCard(state, sourceId, { by: "runner", cause: "cost" });
+        });
+        const derez = fx.do({
+          kind: "derez_resolve",
+          cardId: rezzedId,
+          paid: true,
+        });
+        // Stryker disable next-line ConditionalExpression: equivalent: with nothing open, a queued derez resolves at once
+        if (!effectResolutionBlocked(state)) return evalEffect(ctx, derez);
+        // A choice that the cost's checkpoint opened comes first (CR 10.3.4).
+        deferContinuationAfter(state, { sourceId, effects: [derez] });
+        return { ok: true };
+      }
       derezCard(state, rezzedId, {
         by: "runner",
-        logLine: `Councilman — pay ${cost}¢; derez ${rezzed.title}; cannot rez again this turn.`,
+        // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
+        logLine: `Councilman — derez ${rezzed.title}; cannot rez again this turn.`,
       });
       state.turn.dagCannotRezCardIds = [
         ...(state.turn.dagCannotRezCardIds ?? []),
         rezzedId,
       ];
-      trashCard(state, sourceId, { by: controllerOf(state, sourceId) });
       return { ok: true };
     }
 

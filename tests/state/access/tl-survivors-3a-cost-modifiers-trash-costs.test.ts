@@ -29,6 +29,7 @@ import {
   applyAction,
   getPublicView,
   legalActions,
+  runnerTrashCostForCard,
 } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
@@ -290,6 +291,26 @@ describe("Encryption Protocol: all installed cards cost 1 more to trash", () => 
   });
 });
 
+describe("A trash cost of 0 is raised before it is lowered (CR 1.16.2a)", () => {
+  // Shattered Remains has trash cost 0: 1 more for Encryption Protocol, then
+  // 1 less for Skulljack. Lowered first it would stop at 0 and end at 1.
+  it("Shattered Remains with Encryption Protocol and Skulljack costs 0", () => {
+    const REMAINS = "shattered-remains-1";
+    let s = setUp({
+      hq: ["shattered-remains", "encryption-protocol"],
+      // Skulljack's core damage takes one of the cards left in the grip.
+      grip: ["skulljack", "sure-gamble", "sure-gamble"],
+    });
+    s = corpInstall(s, REMAINS, "new");
+    s = rez(corpInstall(s, PROTOCOL, "new"), PROTOCOL);
+    s = runnerInstall(runnerWith(s, 6), "skulljack-1");
+    s = runnerWith(s, 0);
+    expect(runnerTrashCostForCard(s, REMAINS)).toBe(0);
+    s.cards["skulljack-1"]!.corpCardTrashCostReduction = 0;
+    expect(runnerTrashCostForCard(s, REMAINS)).toBe(1);
+  });
+});
+
 describe("Demolisher and Skulljack: each Corp card costs 1 less to trash, down to 0", () => {
   /**
    * PAD Campaign and Rashida Jaheem in remotes, a Protocol in a third; the
@@ -340,7 +361,7 @@ describe("Demolisher and Skulljack: each Corp card costs 1 less to trash, down t
     expectTrashCost(runAndAccess(s, PAD), PAD, 4);
   });
 
-  it.skip("with a rezzed Encryption Protocol the increase comes first: Rashida Jaheem costs 1 + 1 - 2 = 0, and a Runner with no credit trashes her (filed, area 10, CR 1.16.2a)", () => {
+  it("with a rezzed Encryption Protocol the increase comes first: Rashida Jaheem costs 1 + 1 - 2 = 0, and a Runner with no credit trashes her (CR 1.16.2a)", () => {
     const s = board({ hardware: true, protocol: true });
     const atRashida = runAndAccess(s, RASHIDA);
     expect(atRashida.runner.credits).toBe(0);

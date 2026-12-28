@@ -917,12 +917,6 @@ export function runnerTrashCostForCard(
   const card = state.cards[cardId];
   if (!card) return 0;
   let cost = card.trashCost ?? 0;
-  let reduction = 0;
-  for (const id of state.runner.installed) {
-    if (abilitiesSuppressed(state, id)) continue;
-    reduction += state.cards[id]?.corpCardTrashCostReduction ?? 0;
-  }
-  cost = Math.max(0, cost - reduction);
   // Encryption Protocol: +N trash cost to all installed cards while rezzed.
   cost += installedCardsTrashCostBonusTotal(state);
   // Full Immersion RecStudio: +N per hosted card (self static; blanked skips).
@@ -950,15 +944,18 @@ export function runnerTrashCostForCard(
       if (!installedAbilitiesActive(state, id)) continue;
       const rootInc = state.cards[id]!.rootTrashCostIncreaseThisServer ?? 0;
       if (rootInc > 0) cost += rootInc;
+      if (card.type === "asset") {
+        cost += state.cards[id]!.serverRootAssetTrashCostBonus ?? 0;
+      }
     }
   }
-  if (card.type !== "asset") return cost;
-  if (!host) return cost;
-  for (const id of host.root) {
-    if (!installedAbilitiesActive(state, id)) continue;
-    cost += state.cards[id]!.serverRootAssetTrashCostBonus ?? 0;
+  // Skulljack: what lowers a cost comes after everything that raises it, and
+  // the cost is never less than 0 (CR 1.16.2a).
+  for (const id of state.runner.installed) {
+    if (abilitiesSuppressed(state, id)) continue;
+    cost -= state.cards[id]!.corpCardTrashCostReduction ?? 0;
   }
-  return cost;
+  return Math.max(0, cost);
 }
 
 /** Sum of Encryption Protocol-class trash-cost bonuses from rezzed Corp cards. */

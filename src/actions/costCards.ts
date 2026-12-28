@@ -373,9 +373,11 @@ function offer(state: GameState): void {
     openPendingChoose(state, {
       sourceId: pending.sourceId,
       chooser: pending.payer,
-      options: pending.xValues.map((x) => ({
+      options: pending.xValues.map((x, i) => ({
         id: `cost-x:${x}`,
-        label: `X = ${x}: pay ${x}[credit]`,
+        label: [`X = ${x}: pay ${x}[credit]`, pending.xNotes![i]]
+          .filter(Boolean)
+          .join(", "),
         effect: NO_EFFECT,
       })),
       prompt: `Choose X, paid with the rest of the cost.`,
@@ -493,6 +495,7 @@ export function openCostXChoice(
   payer: "corp" | "runner",
   sourceId: string,
   xValues: number[],
+  noteOf: (x: number) => string | null,
 ): void {
   state.pendingCost = {
     action: structuredClone(action),
@@ -504,6 +507,7 @@ export function openCostXChoice(
     hidden: false,
     sourceId,
     xValues: [...xValues],
+    xNotes: xValues.map(noteOf),
   };
   offer(state);
 }

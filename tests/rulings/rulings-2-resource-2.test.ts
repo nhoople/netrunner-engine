@@ -470,7 +470,7 @@ describe("Mystic Maemi", () => {
 });
 
 describe("Paladin Poemu", () => {
-  it.skip("Paladin Poemu: spending its credit to install Keiko gives no Keiko credit, since Keiko is not active while its install cost is paid (ruling 1; filed, area 15, CR 8.5.16d: Keiko is active while its install cost is paid by Paladin Poemu)", () => {
+  it("Paladin Poemu: spending its credit to install Keiko gives no Keiko credit, since Keiko is not active while its install cost is paid (ruling 1; CR 8.5.16d)", () => {
     let s = newGame({ grip: ["paladin-poemu", "keiko"] });
     s = endTurn(s);
     s = runnerInstall(s, "paladin-poemu-1");
@@ -660,7 +660,7 @@ describe("Political Operative", () => {
     s.runner.credits = 1;
     if (canUse(s, "political-operative-1", "political-operative-trash")) {
       s = act(s, use("political-operative-1", "political-operative-trash"));
-      expect(optionIds(s)).not.toContain("po:adonis-campaign-1");
+      expect(optionIds(s)).not.toContain("cost-x:3");
     }
     expect(s.corp.discardPile).not.toContain("adonis-campaign-1");
     expect(s.cards["scrubber-1"]!.recurringCredits).toBe(2);
@@ -671,18 +671,18 @@ describe("Political Operative", () => {
     let s = operative("scrubber");
     s.runner.credits = 3;
     s = act(s, use("political-operative-1", "political-operative-trash"));
-    s = choose(s, "po:adonis-campaign-1");
+    s = choose(s, "cost-x:3");
     expect(s.corp.discardPile).toContain("adonis-campaign-1");
     expect(s.runner.credits).toBe(0);
   });
 
-  it.skip("Political Operative: its X follows modified trash costs, so with Skulljack Adonis Campaign is trashed for 2 (ruling 1; follow-up; filed, area 15, CR 1.2.1: modified trash costs are not used)", () => {
+  it("Political Operative: its X follows modified trash costs, so with Skulljack Adonis Campaign is trashed for 2 (ruling 1; follow-up; CR 1.2.1, 1.16.2)", () => {
     let s = operative("skulljack");
     // 2 in the pool: Adonis Campaign's trash cost is 3, less 1 for Skulljack.
     s.runner.credits = 2;
     s = act(s, use("political-operative-1", "political-operative-trash"));
-    expect(optionIds(s)).toContain("po:adonis-campaign-1");
-    s = choose(s, "po:adonis-campaign-1");
+    expect(optionIds(s)).toEqual(["cost-x:0", "cost-x:1", "cost-x:2"]);
+    s = choose(s, "cost-x:2");
     expect(s.corp.discardPile).toContain("adonis-campaign-1");
     expect(s.runner.credits).toBe(0);
   });
@@ -1457,7 +1457,7 @@ describe("Salsette Slums", () => {
     s = drive(s, (x) => !x.run && !x.pendingChoice);
     s = runnerInstall(s, "political-operative-1");
     s = act(s, use("political-operative-1", "political-operative-trash"));
-    s = choose(s, "po:adonis-campaign-1");
+    s = choose(s, "cost-x:3");
     s = drive(
       s,
       (x) => x.timingKey === "runner.takeAction" || !!x.pendingChoice,

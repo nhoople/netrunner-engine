@@ -9,10 +9,11 @@
  * - `runner.stack`: the number of cards in the stack.
  * - `exposed(<title>)`: whether the Runner was shown that card.
  * - `chooser(pay)`: the player whose choice the payment is.
+ * - `trashCost(<title>)`: that card's trash cost as the engine works it out.
  *
  * Not a test file: vitest only runs `*.test.ts`.
  */
-import { getPublicView } from "../../src/index.js";
+import { getPublicView, runnerTrashCostForCard } from "../../src/index.js";
 import type { Action, GameState } from "../../src/index.js";
 import {
   corpInstall,
@@ -206,12 +207,51 @@ function danielaOperative(r: Report): void {
   const using = use(operative, "political-operative-trash");
   r.fact("legal(operative)", legal(start, using), "operative");
   let s = attempt(start, using);
-  const target = option(s, /Daniela/);
+  // X is her trash cost.
+  const target = option(s, /X = 2/);
   if (target) s = attempt(s, target);
   s = r.snap("operative", s);
   s = r.snap("decline", declineHer(r, s));
   stackSize(r, "decline", s);
 }
+
+/** Political Operative with X = 4 beside a rezzed PAD Campaign. */
+const operativeX =
+  (credits: number, protocol = false) =>
+  (r: Report): void => {
+    const b = new Board(r, "runner", 10);
+    const operative = b.rig("political-operative");
+    const [pad] = b.remote("pad-campaign", true);
+    if (protocol) b.remote("encryption-protocol", true);
+    // To the paid ability window after an action.
+    const start = raw(b.s, { type: "basic_gain_credit" });
+    start.runner.credits = credits;
+    const step = credits === 4 && !protocol ? "pay" : "use";
+    if (protocol) {
+      r.fact(
+        "trashCost(PAD Campaign)",
+        runnerTrashCostForCard(start, pad),
+        step,
+      );
+    }
+    const asked = attempt(start, use(operative, "political-operative-trash"));
+    const x = option(asked, /X = 4/);
+    // The case asks for X = 4 and PAD Campaign trashed. An X that matches no
+    // rezzed card may still be named (CR 1.16.2c), and trashes nothing.
+    const trashesPad = !!x && (step === "pay" || !!option(asked, /X = 4.*PAD/));
+    r.fact(`legal(${step})`, trashesPad, step);
+    if (!x || !trashesPad) {
+      r.snap(step, start);
+      return;
+    }
+    const s = r.snap(step, raw(asked, x));
+    const target = option(s, /PAD Campaign/);
+    r.snap("trash", target ? attempt(s, target) : s);
+    const atOnce =
+      "PAD Campaign is the only match, so it is trashed in the step that pays the cost";
+    r.cannotObserve("zone(PAD Campaign)", atOnce);
+    r.cannotObserve("rezzed(PAD Campaign)", atOnce);
+  };
 
 function danielaApocalypse(r: Report): void {
   const b = new Board(r, "runner", 10);
@@ -442,6 +482,24 @@ function valentao(r: Report): void {
   r.snap("rez", s);
 }
 
+const socialEngineering =
+  (xanadu: boolean): Driver =>
+  (r) => {
+    const b = new Board(r, "runner", 5);
+    b.s.corp.credits = 10;
+    if (xanadu) b.rig("xanadu");
+    const ice = b.ice("ice-wall", "hq", false);
+    const [event] = b.grip("social-engineering");
+    let s = raw(play(b.s, event!), {
+      type: "choose_option",
+      optionId: `soc:${ice}`,
+    });
+    s = r.snap("play", s);
+    const rezzing: Action = { type: "rez_ice", cardId: ice };
+    s = walk(run(toRunnerAction(s), "hq"), (x) => legal(x, rezzing));
+    r.snap("rez", attempt(s, rezzing));
+  };
+
 function focusGroup(r: Report): void {
   const b = new Board(r, "corp", 8);
   setZone(b.s, "runner:grip", []);
@@ -467,6 +525,9 @@ export const drivers: Record<string, Driver> = {
   "1.16.10a-daniela-by-any-means": danielaByAnyMeans,
   "1.16.10a-daniela-political-operative": danielaOperative,
   "1.16.10a-daniela-apocalypse": danielaApocalypse,
+  "1.16.2c-political-operative-x#a": operativeX(4),
+  "1.16.2c-political-operative-x#b": operativeX(3),
+  "1.16.2c-political-operative-x#c": operativeX(4, true),
   "1.8.6-daniela-unrezzed-imp": danielaImp(5, undefined, false),
   "1.16.1b-dorm-computer-funhouse": dormFunhouse,
   "1.16.11b-419-expose#a": scammer(0),
@@ -484,4 +545,6 @@ export const drivers: Record<string, Driver> = {
   "1.2.4-sundew-pay#a": sundew,
   "1.16.1b-broadcast-square-valentao#b": valentao,
   "1.16.11a-focus-group-no-target": focusGroup,
+  "1.2.1-social-engineering#a": socialEngineering(true),
+  "1.2.1-social-engineering#b": socialEngineering(false),
 };

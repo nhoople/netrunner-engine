@@ -321,7 +321,8 @@ export type TrashPrimitive =
       cardIds?: string[];
     }
   | { kind: "trash_rezzed_gain_trash_cost" }
-  | { kind: "trash_rezzed_paying_trash_cost" }
+  /** Political Operative: `x` is the X its payer chose and paid. */
+  | { kind: "trash_rezzed_paying_trash_cost"; x?: number }
   | { kind: "trash_political_operative_resolve"; cardId: string }
   | { kind: "trash_stack_pick"; cardId: string }
   /** Salem's Hospitality: reveal the grip, trash the cards with this title. */

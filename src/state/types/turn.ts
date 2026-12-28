@@ -648,8 +648,8 @@ export interface TurnBookkeeping {
    */
   installedCardCreditSpendThisTurn: boolean;
   /**
-   * Keiko: first companion install / companion credit-spend credit gain
-   * already fired this turn.
+   * Keiko: a companion card was already installed, or credits spent from
+   * one, this turn (whether or not a Keiko was active to see it).
    */
   companionInstallOrSpendCreditsFiredThisTurn: boolean;
   tagsGivenThisTurn: number;
