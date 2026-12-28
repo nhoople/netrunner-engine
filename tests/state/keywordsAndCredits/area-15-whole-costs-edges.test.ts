@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { applyAction, evalEffect, legalActions } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
 import { stealCostParts } from "../../../src/actions/access.js";
+import { startPendingStandaloneBreach } from "../../../src/actions/run.js";
 import { trashCorpCardSet } from "../../../src/effects/hostingAndTrash/corpCardSetTrash.js";
 import {
   damageCostPrevented,
@@ -459,16 +460,29 @@ describe("Costs a mandatory interrupt would prevent cannot be paid (CR 1.16.1b)"
   it("Jesminder Sareen prevents the first tag of a run, so it cannot be a cost; a later one that run can", () => {
     const s = jesminderRunning();
     expect(tagCostPrevented(s, 1, false)).toBe(true);
-    s.run!.runnerWouldTakeTagsThisRun = true;
+    // The run's first tag, from an effect: prevented, so none is taken.
+    evalEffect(
+      { state: s, sourceId: PAD },
+      { op: "do", action: { kind: "give_tags", amount: 1 } },
+    );
+    expect(s.runner.tags).toBe(0);
     expect(tagCostPrevented(s, 1, false)).toBe(false);
   });
 
-  it("outside a run, and in a breach after the run has ended, Jesminder Sareen prevents no tag", () => {
-    const s = jesminderRunning();
-    s.run!.isPostRunBreach = true;
+  it("outside a run, and in a breach made with no run, Jesminder Sareen prevents no tag", () => {
+    const s = withInstalled(["pad-campaign"], ["easy-mark"], {
+      runnerIdentity: JESMINDER,
+    });
+    expect(s.run).toBeNull();
     expect(tagCostPrevented(s, 1, false)).toBe(false);
-    s.run = null;
-    expect(tagCostPrevented(s, 1, false)).toBe(false);
+    evalEffect(
+      { state: s, sourceId: PAD },
+      { op: "do", action: { kind: "breach_server_standalone", server: "hq" } },
+    );
+    const begun = startPendingStandaloneBreach(s);
+    if (!begun?.ok) throw new Error("The breach of HQ did not begin.");
+    expect(begun.state.run?.isPostRunBreach).toBe(true);
+    expect(tagCostPrevented(begun.state, 1, false)).toBe(false);
   });
 
   it("Guru Davinder prevents net damage, so it cannot be a cost; core damage can (CR 10.4.1)", () => {

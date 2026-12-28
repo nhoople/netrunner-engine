@@ -156,7 +156,11 @@ describe("What one part of a cost takes (CR 1.16.1)", () => {
     s.runner.clicks = 1;
     const running = startRun(s, "hq", "breach", null);
     expect(payable(running, "runner", cost)).toBe(true);
-    running.run!.endedTheRun = true;
+    evalEffect(
+      { state: running, sourceId: SOURCE },
+      { op: "do", action: { kind: "end_the_run" } },
+    );
+    expect(running.run?.endedTheRun).toBe(true);
     expect(payable(running, "runner", cost)).toBe(false);
   });
 
