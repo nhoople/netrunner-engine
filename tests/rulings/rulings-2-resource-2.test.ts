@@ -706,7 +706,7 @@ describe("Rosetta 2.0", () => {
     s = runnerInstall(s, "rosetta-2-0-1");
     const before = s.runner.credits;
     s = act(s, use("rosetta-2-0-1", "rosetta-2-0-search"));
-    s = choose(s, "rfg:corroder-1");
+    s = choose(s, "cost-card:corroder-1");
     s = choose(s, "stack-install:gordian-blade-1");
     if (optionIds(s).includes("install-onto:rig"))
       s = choose(s, "install-onto:rig");

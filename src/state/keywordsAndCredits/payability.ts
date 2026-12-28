@@ -8,6 +8,7 @@
  */
 import type { Effect } from "../../effects/ir/effect.js";
 import type { Primitive } from "../../effects/ir/primitive.js";
+import { runnerHeapLocked } from "../cardFlags/cardDeclarations.js";
 import { installedCorpCardIds } from "../counters/advanceTargets.js";
 import {
   damageCostPrevented,
@@ -21,6 +22,8 @@ import type { Side } from "../types/shared.js";
 import {
   gripCardsOfPendingTrashType,
   installedProgramsForSimulchipCost,
+  approachedUnrezzedIce,
+  installedPrograms,
   installedTrashCostCandidates,
   stealthTerms,
   useOf,
@@ -173,6 +176,12 @@ function addCost(
   ) {
     takeCards(needs, 1, installedProgramsForSimulchipCost(state, source?.id));
   }
+  if (cost.trashApproachedUnrezzedIce) {
+    takeCards(needs, 1, approachedUnrezzedIce(state));
+  }
+  if (cost.removeInstalledProgramFromGame) {
+    takeCards(needs, 1, installedPrograms(state));
+  }
   if (cost.forfeitAgenda) takeCards(needs, 1, forfeitableAgendas(state, payer));
   if (cost.forfeitSelf) {
     const scored = forfeitableAgendas(state, payer);
@@ -247,6 +256,11 @@ function addAction(
       return addDamage(state, needs, "core", action.amount);
     case "trash_n_from_grip":
       return take(action.amount, state.runner.hand);
+    case "trash_null_grip_lower_encountered_ice_strength":
+      return take(1, state.runner.hand);
+    case "rfg_heap_gain_credits":
+      // Blacklist: "Cards cannot leave the Runner's heap" (CR 1.16.1b).
+      return take(1, runnerHeapLocked(state) ? [] : state.runner.discardPile);
     case "add_random_grip_to_stack_bottom":
       return take(action.count, state.runner.hand);
     // Stryker disable next-line ConditionalExpression: equivalent: the next case takes 1 of the same cards

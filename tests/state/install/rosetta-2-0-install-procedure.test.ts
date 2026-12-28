@@ -87,7 +87,8 @@ function rosetta(s: GameState, removed: string): GameState {
     cardId: "rosetta-2-0-1",
     abilityId: "rosetta-2-0-search",
   });
-  s = chooseNaming(s, removed);
+  // The only program there is to remove is taken without a question.
+  if (optionNaming(s, removed)) s = chooseNaming(s, removed);
   return chooseNaming(s, RAM);
 }
 

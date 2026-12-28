@@ -167,6 +167,15 @@ function openingPayment(ctx: EffectCtx, part: Effect, chooser: Side): Effect {
 }
 
 /**
+ * Kinds that hold both a price and what it buys: "you may trash 1 card from
+ * your grip. If you do, ..." (CR 1.16.11a; Null, Bloo Moose).
+ */
+const PRICE_IN_KIND: ReadonlySet<string> = new Set([
+  "rfg_heap_gain_credits",
+  "trash_null_grip_lower_encountered_ice_strength",
+]);
+
+/**
  * An option's effect with its opening payment written as one, and whether the
  * chooser can pay it. An option that is only a loss of credits stays a loss.
  */
@@ -183,6 +192,11 @@ export function paidOption(
       effect: { ...effect, then: taken.effect },
       payable: taken.payable,
     };
+  }
+  const use = creditUseOf(ctx.state, ctx.sourceId);
+  if (effect.op === "do" && PRICE_IN_KIND.has(effect.action.kind)) {
+    const price = [{ effect, sourceId: ctx.sourceId }];
+    return { effect, payable: canPayAll(ctx.state, chooser, price, use) };
   }
   if (effect.op !== "seq" || effect.effects.length < 2) {
     return { effect, payable: true };
@@ -201,7 +215,7 @@ export function paidOption(
       ctx.state,
       chooser,
       cost.map((part) => ({ effect: part, sourceId: ctx.sourceId })),
-      creditUseOf(ctx.state, ctx.sourceId),
+      use,
     ),
   };
 }

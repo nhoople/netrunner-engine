@@ -322,6 +322,13 @@ export interface CostSpec {
    * Ignored when `installedProgramTrashedThisTurn` is already set.
    */
   trashInstalledProgramUnlessOwnInstalledTrashedThisTurn?: boolean;
+  /**
+   * AgInfusion: trash the unrezzed ice the Runner is approaching. Set by
+   * `abilityCost` from the ability's effect kind (`COST_OF_KIND`).
+   */
+  trashApproachedUnrezzedIce?: boolean;
+  /** Rosetta 2.0: remove an installed program from the game, set the same way. */
+  removeInstalledProgramFromGame?: boolean;
 }
 
 /** Run started by an event or paid ability (Jailbreak, Red Team, Conduit). */

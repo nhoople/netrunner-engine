@@ -16,10 +16,7 @@ import { type Effect } from "../ir/effect.js";
 import { type Primitive } from "../ir/primitive.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import { trashCard, whoTrashes } from "../../state/hostingAndTrash/trash.js";
-import {
-  uninstallCard,
-  removeCardFromGame,
-} from "../../state/uninstallAndPosition/uninstall.js";
+import { uninstallCard } from "../../state/uninstallAndPosition/uninstall.js";
 import { evalEffect, type EffectCtx, type EvalResult } from "../eval.js";
 import {
   addFoundStackCardAfterSearch,
@@ -32,7 +29,6 @@ import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js
 import { enterSetAside, moveCard } from "../../state/zones.js";
 import { CR } from "../../timing/labels.js";
 import { bmCounter, setBmCounter } from "./deckOrderKinds.js";
-import { getCardDef } from "../../cards/load.js";
 import type { RuleCite } from "../../state/types/restrictions.js";
 import { applyTurnAndActionKinds } from "../turnAndActions/turnAndActionKinds.js";
 import { searchStackToInstall } from "../install/runnerStackSearchInstall.js";
@@ -1195,45 +1191,9 @@ export function applySearchAndShuffleKinds(
       });
     }
     case "search_rosetta_rfg_program_install_non_virus": {
-      const programs = state.runner.installed.filter(
-        // A facedown card has no card type (CR 8.1.4a).
-        (id) => withCharacteristics(state, id)?.type === "program",
-      );
-      // Removing a program is part of the cost: with none to remove, the
-      // ability cannot be used and nothing is paid (CR 1.16.1).
-      if (programs.length === 0) {
-        return {
-          ok: false,
-          error: "Rosetta 2.0 — no installed program to remove.",
-          cites: [CR.cost],
-        };
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "runner",
-        options: programs.map((id) => ({
-          id: `rfg:${id}`,
-          label: `Remove ${state.cards[id]!.title} from the game`,
-          effect: fx.do({ kind: "search_rosetta_rfg_then", cardId: id }),
-        })),
-      });
-      return { ok: true };
-    }
-
-    case "search_rosetta_rfg_then": {
-      const rfgId = (action as { cardId: string }).cardId;
-      // A facedown card is no program and has no install cost (CR 8.1.4a).
-      const rfg = withCharacteristics(state, rfgId);
-      if (!rfg || !state.runner.installed.includes(rfgId)) {
-        log(state, `Rosetta 2.0 — RFG target gone.`);
-        return { ok: true };
-      }
-      const discount =
-        rfg.installCost ??
-        (rfg.defId ? getCardDef(rfg.defId)?.installCost : undefined) ??
-        0;
-      removeCardFromGame(state, rfgId);
-      log(state, `Rosetta 2.0 — remove ${rfg.title} from the game.`);
+      // The program was removed from the game to pay for this (CR 9.5.7b).
+      const removed = state.turn.programRemovedAsCost;
+      const discount = (removed && state.cards[removed]?.installCost) || 0;
       // "Search your stack for a non-virus program and install it, lowering
       // its install cost by the install cost of the removed program."
       return searchStackToInstall(ctx, {

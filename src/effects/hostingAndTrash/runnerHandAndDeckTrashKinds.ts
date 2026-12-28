@@ -34,6 +34,7 @@ import { installedRunnerIds } from "../visibility/visibilityKinds.js";
 import { addIceStrengthBoostThisRun } from "../../state/continuous/lingeringEffects.js";
 import { resolveChronosFirstNetPick } from "../../state/damageAndPrevention/damage.js";
 import type { RuleCite } from "../../state/types/restrictions.js";
+import { withCostCheckpoint } from "../../legality/checkpoints.js";
 import type { GameState } from "../../state/types/game.js";
 import { removeCardFromGame } from "../../state/uninstallAndPosition/uninstall.js";
 import { offerSiStackTrashOrArrange } from "../searchAndDeck/deckOrderKinds.js";
@@ -42,6 +43,36 @@ import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 type PrimResult =
   { ok: true } | { ok: false; error: string; cites: RuleCite[] };
+
+/**
+ * Null: "you may trash 1 card from your grip. If you do, that ice gets -2
+ * strength for the remainder of this run." The trash is a nested cost
+ * (CR 1.16.11a), so a checkpoint follows it before the ice gets weaker
+ * (CR 1.16.3). Carrying out the optional part uses the once-per-turn ability
+ * (CR 9.6.9d).
+ */
+function payNullAndLowerIce(
+  state: GameState,
+  sourceId: string,
+  cardId: string,
+  amount: number,
+): PrimResult {
+  withCostCheckpoint(state, sourceId, () => {
+    trashCard(state, cardId, { by: "runner", cause: "cost" });
+    noteEncounterAnyIceAbilityUsed(state, sourceId);
+  });
+  const iceId = state.run?.encounter?.iceId;
+  if (iceId) {
+    addIceStrengthBoostThisRun(state, {
+      createdBy: sourceId,
+      iceId,
+      amount: -amount,
+    });
+  }
+  // Stryker disable next-line StringLiteral,CallExpression: log line only; tests check state, not the log (log-reading baseline)
+  log(state, `Null — trash ${state.cards[cardId]?.title}.`);
+  return { ok: true };
+}
 
 /** Personality Profiles: trash one random grip card for a scored source. */
 export function trashRandomGripForPersonalityProfiles(
@@ -909,28 +940,8 @@ export function applyRunnerHandAndDeckTrashKinds(
         log(state, `Null — no cards in grip to trash.`);
         return { ok: true };
       }
-      const apply = (cardId: string): PrimResult => {
-        // Null trashes its own grip card (CR 1.14.5a); carrying out the
-        // optional part uses the once-per-turn ability (CR 9.6.9d).
-        trashCard(state, cardId, { by: "runner" });
-        noteEncounterAnyIceAbilityUsed(state, sourceId);
-        const iceId = state.run?.encounter?.iceId;
-        if (iceId && state.run) {
-          addIceStrengthBoostThisRun(state, {
-            createdBy: sourceId,
-            iceId,
-            amount: -amount,
-          });
-          log(
-            state,
-            `Null — trash ${state.cards[cardId]?.title}; ice gets −${amount} strength this run.`,
-          );
-        } else {
-          log(state, `Null — trash ${state.cards[cardId]?.title}.`);
-        }
-        return { ok: true };
-      };
-      if (grip.length === 1) return apply(grip[0]!);
+      if (grip.length === 1)
+        return payNullAndLowerIce(state, sourceId, grip[0]!, amount);
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
@@ -948,21 +959,13 @@ export function applyRunnerHandAndDeckTrashKinds(
     }
 
     case "trash_null_grip_card_resolve": {
-      const cardId = action.cardId;
-      const amount = action.amount ?? 2;
-      if (!state.runner.hand.includes(cardId)) return { ok: true };
-      trashCard(state, cardId, { by: "runner" });
-      noteEncounterAnyIceAbilityUsed(state, sourceId);
-      const iceId = state.run?.encounter?.iceId;
-      if (iceId && state.run) {
-        addIceStrengthBoostThisRun(state, {
-          createdBy: sourceId,
-          iceId,
-          amount: -amount,
-        });
-      }
-      log(state, `Null — trash ${state.cards[cardId]?.title}.`);
-      return { ok: true };
+      if (!state.runner.hand.includes(action.cardId)) return { ok: true };
+      return payNullAndLowerIce(
+        state,
+        sourceId,
+        action.cardId,
+        action.amount ?? 2,
+      );
     }
     case "trash_all_cards_from_grip": {
       const hand = [...state.runner.hand];

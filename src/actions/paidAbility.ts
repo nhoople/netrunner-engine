@@ -831,10 +831,7 @@ export function usePaidAbility(
     );
   }
   if (!canPayCost(state, payer, cost, card)) {
-    return fail("Cannot pay ability cost.", [
-      CR.paidAbility,
-      CR.costCheckpoint,
-    ]);
+    return fail("Cannot pay ability cost.", [CR.paidAbility, CR.cost]);
   }
   if (isOncePerTurn(ability) && wasAbilityUsed(state, cardId, abilityId)) {
     return fail("Ability already used this turn.", [

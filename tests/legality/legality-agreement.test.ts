@@ -319,14 +319,20 @@ describe("more moves the agreement survey found (FX-legal-moves)", () => {
   });
 
   it("an identity's once-per-turn paid ability is refused a second time however it is named: AgInfusion (CR 9.2.7b, 9.3.6g)", () => {
-    let s = corpTurn(fresh());
+    let s = fresh();
     setIdentity(s, "corp", "aginfusion-new-miracles-for-a-new-world");
-    s = must(s, { type: "basic_gain_credit" });
-    s = must(s, {
+    // Unrezzed ice before each server, so the next approach could pay again.
+    installIce(s, "ice-wall", "iw-1", "hq", false);
+    installIce(s, "enigma", "en-1", "rd", false);
+    s = must(runnerTurn(s), { type: "basic_run", serverId: "hq" });
+    const redirect = {
       type: "use_paid_ability",
       cardId: s.corp.identityId,
       abilityId: "aginfusion-redirect",
-    });
+    } as const;
+    s = drive(s, (x) => applyAction(x, redirect).ok);
+    s = must(s, redirect);
+    s = must(s, { type: "choose_option", optionId: "server:rd" });
     const again = {
       type: "use_identity_ability",
       abilityId: "aginfusion-redirect",

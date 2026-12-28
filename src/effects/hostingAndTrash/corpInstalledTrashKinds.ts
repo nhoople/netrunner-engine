@@ -4,6 +4,7 @@
  */
 import { runnerTrashCostForCard } from "../../cards/stubs.js";
 import { rezzedCardsWithTrashCost } from "../../state/keywordsAndCredits/costs.js";
+import { withCostCheckpoint } from "../../legality/checkpoints.js";
 import { askForSetCosts, trashCorpCardSet } from "./corpCardSetTrash.js";
 import { canPayForAbility } from "../keywordsAndCredits/paidOptions.js";
 import { derezCard } from "../../state/rez/rez.js";
@@ -44,7 +45,6 @@ import {
 import { revealCards, lookAtCards } from "../../state/visibility/reveal.js";
 import { installedRunnerIds } from "../visibility/visibilityKinds.js";
 import { random } from "../../state/rng.js";
-import { iceAtRunnerPosition } from "../../state/uninstallAndPosition/runPosition.js";
 import type { ServerId } from "../../state/types/servers.js";
 import {
   bmCounter,
@@ -1225,7 +1225,9 @@ export function applyCorpInstalledTrashKinds(
     }
 
     case "rfg_resolve": {
-      rfgCard(state, action.cardId);
+      // The removal is the price ("If you do", CR 1.16.11a): a checkpoint
+      // follows it before the credits are gained (CR 1.16.3).
+      withCostCheckpoint(state, sourceId, () => rfgCard(state, action.cardId));
       const n = action.credits ?? 2;
       state.runner.credits += n;
       log(
@@ -1696,27 +1698,11 @@ export function applyCorpInstalledTrashKinds(
     }
 
     case "trash_aginfusion_approached_unrezzed_redirect": {
-      const run = state.run;
-      if (!run || run.position === null) {
-        log(state, `AgInfusion — no approached ice.`);
-        return { ok: true };
-      }
-      const iceId = iceAtRunnerPosition(state);
-      const ice = iceId ? state.cards[iceId] : null;
-      if (!ice || ice.rezzed) {
-        log(state, `AgInfusion — approached ice must be unrezzed.`);
-        return { ok: true };
-      }
-      trashCard(state, iceId!, { by: controllerOf(state, sourceId) });
-      log(state, `AgInfusion — trash approached ${ice.title}.`);
-      const attacked = run.attackedServerId;
+      // The approached ice was trashed to pay for this (CR 9.5.7b).
+      const attacked = state.run?.attackedServerId;
       const servers = (Object.keys(state.servers) as ServerId[]).filter(
         (sid) => sid !== attacked,
       );
-      if (servers.length === 0) {
-        log(state, `AgInfusion — no other server.`);
-        return { ok: true };
-      }
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",

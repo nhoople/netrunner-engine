@@ -174,7 +174,9 @@
     "1.16.4b-same-old-thing-donut",
     "1.16.10b-same-old-thing-lucky-find",
     "1.16.4b-sudden-commandment-donut",
-    "1.16.2c-political-operative-x"
+    "1.16.2c-political-operative-x",
+    "9.5.7b-aginfusion-redirect",
+    "9.5.7b-rosetta-2-0"
   ],
   "cases": [
     {
@@ -16687,6 +16689,440 @@
           "observe": "runner.credits",
           "equals": 4,
           "why": "Social Engineering: \"Choose an unrezzed piece of ice. If the Corp rezzes that piece of ice this turn, gain credits equal to its rez cost.\" The Corp rezzed the chosen ice this turn (CR 9.6.13b), and Ice Wall's rez cost is the printed 1 with nothing modifying it: 3 + 1 = 4. Running costs a click and no credits."
+        }
+      ]
+    },
+    {
+      "id": "9.5.7b-aginfusion-redirect#a",
+      "example": "9.5.7b-aginfusion-redirect",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.3",
+        "9.5.6b",
+        "9.5.7b",
+        "9.5.7c",
+        "1.15.1b",
+        "4.4.6b",
+        "6.2.8a",
+        "6.2.8b",
+        "1.2.1"
+      ],
+      "cards": [
+        "AgInfusion: New Miracles for a New World",
+        "Enigma",
+        "Ice Wall"
+      ],
+      "position": "The Runner's turn. The Corp's identity is AgInfusion: New Miracles for a New World, its ability unused this turn, and the Corp has 5 credits. HQ is protected by exactly one piece of ice, an unrezzed Enigma. R&D is protected by exactly one piece of ice, a rezzed Ice Wall. The Runner runs HQ and is approaching Enigma: the paid ability window of the approach (CR 6.9.2b) is open and the Corp has priority.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Corp uses AgInfusion's ability, trashing the approached unrezzed Enigma as its trigger cost. Read at the moment the Corp is asked to choose a server (the cost is paid, no server is chosen yet)."
+        },
+        {
+          "label": "choose-rd",
+          "do": "The Corp chooses R&D as the server."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": true,
+          "why": "Printed: \"Once per turn -> Trash the unrezzed piece of ice the Runner is approaching: Choose a server other than the attacked server. The Runner moves to the outermost position of that server and encounters any ice there.\" CR 9.5.6b: such an ability \"can only be used during the Approach Ice Phase of a run, and only if the ice being approached meets all stipulations used in referring to it\". Enigma is unrezzed and being approached, so the cost can be paid (CR 1.16.1)."
+        },
+        {
+          "at": "use",
+          "observe": "zone(Enigma)",
+          "equals": "archives",
+          "why": "CR 9.5.7b: \"Pay the trigger cost\" comes before 9.5.7c-e, where the instruction is announced and resolved. CR 1.15.1b: a choice of \"a server\" is not a target and \"is not made until the instruction resolves\". So Enigma is already trashed when the Corp chooses the server."
+        },
+        {
+          "at": "use",
+          "observe": "faceup(Enigma)",
+          "equals": false,
+          "why": "CR 4.4.6b: \"If a Corp card is not visible to the Runner when it is trashed or discarded, then it is put in Archives facedown.\" Enigma was unrezzed."
+        },
+        {
+          "at": "use",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "The trigger cost is only the trashed ice: no credits are in it."
+        },
+        {
+          "at": "use",
+          "observe": "run.active",
+          "equals": true,
+          "why": "Trashing the approached ice does not end the run (CR 6.2.7a: \"the approach ends and the run continues\")."
+        },
+        {
+          "at": "choose-rd",
+          "observe": "chooser(choose-rd)",
+          "equals": "corp",
+          "why": "It is the Corp's paid ability and its instruction reads \"Choose a server other than the attacked server\": the player resolving it chooses."
+        },
+        {
+          "at": "choose-rd",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 6.1.2b: changing the attacked server \"does not end the run\"."
+        },
+        {
+          "at": "choose-rd",
+          "observe": "run.server",
+          "equals": "R&D",
+          "why": "Not a README key: the attacked server of the run in progress. CR 6.2.8b: \"If an ability instructs the Runner to move to 'the outermost position' of a server, that server becomes the attacked server.\""
+        },
+        {
+          "at": "choose-rd",
+          "observe": "run.encountering",
+          "equals": "Ice Wall",
+          "why": "Not a README key: the title of the ice the Runner is encountering. Printed: the Runner \"moves to the outermost position of that server and encounters any ice there\"; CR 6.2.8a: the timing step becomes the Encounter Ice Phase when the Runner \"was directed to ... encounter the ice\". The card's cards-pin ruling 1 says that with a rezzed outermost piece of ice the Runner is encountering it. Ice Wall is rezzed and outermost on R&D. (The printed \"encounters\" wins over 6.2.8b's default of an approach, CR 1.2.1.)"
+        },
+        {
+          "at": "choose-rd",
+          "observe": "zone(Enigma)",
+          "equals": "archives",
+          "why": "It was trashed as the cost and nothing moves it back."
+        },
+        {
+          "at": "choose-rd",
+          "observe": "zone(Ice Wall)",
+          "equals": "ice:R&D",
+          "why": "The ability moves the Runner, not the ice."
+        },
+        {
+          "at": "choose-rd",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "No credits are spent anywhere in the ability."
+        }
+      ]
+    },
+    {
+      "id": "9.5.7b-aginfusion-redirect#b",
+      "example": "9.5.7b-aginfusion-redirect",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "9.5.6b"
+      ],
+      "cards": [
+        "AgInfusion: New Miracles for a New World",
+        "Enigma",
+        "Ice Wall"
+      ],
+      "position": "As #a, but the Enigma protecting HQ is already rezzed. The Runner runs HQ and is approaching the rezzed Enigma: the paid ability window of the approach (CR 6.9.2b) is open and the Corp has priority. The Corp has 5 credits. R&D is protected by a rezzed Ice Wall.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Corp tries to use AgInfusion's ability."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": false,
+          "why": "The trigger cost is \"Trash the unrezzed piece of ice the Runner is approaching\". The approached ice is rezzed, so there is nothing to pay it with. CR 1.16.1: \"If a player cannot pay the full cost of an action or ability all at once ... they cannot use the effect associated with that cost.\" CR 9.5.6b: usable \"only if the ice being approached meets all stipulations used in referring to it\"."
+        },
+        {
+          "at": "use",
+          "observe": "zone(Enigma)",
+          "equals": "ice:HQ",
+          "why": "The ability was not used, so Enigma is not trashed."
+        },
+        {
+          "at": "use",
+          "observe": "rezzed(Enigma)",
+          "equals": true,
+          "why": "Nothing changes it."
+        },
+        {
+          "at": "use",
+          "observe": "run.server",
+          "equals": "HQ",
+          "why": "Not a README key: the attacked server of the run in progress. The ability was not used, so the run stays on HQ."
+        }
+      ]
+    },
+    {
+      "id": "9.5.7b-aginfusion-redirect#c",
+      "example": "9.5.7b-aginfusion-redirect",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "9.5.6b",
+        "6.3.5",
+        "6.9.4"
+      ],
+      "cards": [
+        "AgInfusion: New Miracles for a New World",
+        "Ice Wall"
+      ],
+      "position": "As #a, but no ice protects HQ. The Runner runs HQ. With no ice the run goes straight to the Movement Phase (CR 6.3.5), and the Corp has priority in its paid ability window (CR 6.9.4e) before the Runner approaches the server (CR 6.9.4g). The Corp has 5 credits. R&D is protected by a rezzed Ice Wall.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Corp tries to use AgInfusion's ability."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": false,
+          "why": "The Runner is approaching no ice, so the cost \"Trash the unrezzed piece of ice the Runner is approaching\" cannot be paid (CR 1.16.1). CR 9.5.6b: \"A paid ability that refers to ice the Runner is approaching can only be used during the Approach Ice Phase of a run\"; this run has none (CR 6.3.5)."
+        },
+        {
+          "at": "use",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The run goes on."
+        },
+        {
+          "at": "use",
+          "observe": "run.server",
+          "equals": "HQ",
+          "why": "Not a README key: the attacked server of the run in progress. The ability was not used."
+        },
+        {
+          "at": "use",
+          "observe": "zone(Ice Wall)",
+          "equals": "ice:R&D",
+          "why": "No ice was trashed: the cost names only the approached ice."
+        }
+      ]
+    },
+    {
+      "id": "9.5.7b-rosetta-2-0#a",
+      "example": "9.5.7b-rosetta-2-0",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1"
+      ],
+      "cards": [
+        "Rosetta 2.0",
+        "Femme Fatale",
+        "Sure Gamble"
+      ],
+      "position": "The Runner's turn, action window. The Runner has 4 clicks and 5 credits, Rosetta 2.0 installed and no program installed. The stack holds Femme Fatale and 3 Sure Gamble.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner tries to use Rosetta 2.0's ability."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": false,
+          "why": "Printed: \"[click], remove an installed program from the game: Search your stack for a non-virus program, shuffle your stack, then install that program, lowering the install cost by the cost of the program removed from the game.\" With no installed program the second part of the trigger cost cannot be paid. CR 1.16.1: \"If a player cannot pay the full cost of an action or ability all at once with cards and counters they control, they cannot use the effect associated with that cost.\""
+        },
+        {
+          "at": "use",
+          "observe": "runner.clicks",
+          "equals": 4,
+          "why": "No part of a cost is paid when the whole cannot be (CR 1.16.1): the click is not spent."
+        },
+        {
+          "at": "use",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Nothing was paid."
+        },
+        {
+          "at": "use",
+          "observe": "zone(Femme Fatale)",
+          "equals": "stack",
+          "why": "No search took place."
+        }
+      ]
+    },
+    {
+      "id": "9.5.7b-rosetta-2-0#b",
+      "example": "9.5.7b-rosetta-2-0",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.2a",
+        "1.16.3",
+        "1.16.4b",
+        "9.5.7b",
+        "4.9.2",
+        "8.7.2b",
+        "8.7.3",
+        "1.15.1a"
+      ],
+      "cards": [
+        "Rosetta 2.0",
+        "Corroder",
+        "Gordian Blade",
+        "Femme Fatale",
+        "Sure Gamble"
+      ],
+      "position": "The Runner's turn, action window. The Runner has 4 clicks and 5 credits, and has installed Rosetta 2.0, Corroder (install cost 2, 1 MU) and Gordian Blade (install cost 4, 1 MU), with the default 4 MU. The stack holds exactly 4 cards: Femme Fatale (non-virus program, install cost 9, 1 MU) and 3 Sure Gamble. The Corp has no installed ice.",
+      "steps": [
+        {
+          "label": "pay",
+          "do": "The Runner uses Rosetta 2.0's ability, spending a click and removing Gordian Blade from the game as the trigger cost. Read at the moment the Runner is searching the stack (the cost is paid, nothing is found yet)."
+        },
+        {
+          "label": "install",
+          "do": "The Runner finds Femme Fatale, the stack is shuffled, and Femme Fatale is installed, paying its lowered install cost."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pay",
+          "observe": "legal(pay)",
+          "equals": true,
+          "why": "Printed: \"[click], remove an installed program from the game: Search your stack for a non-virus program, shuffle your stack, then install that program, lowering the install cost by the cost of the program removed from the game.\" A click and an installed program are available, so the whole trigger cost can be paid (CR 1.16.1)."
+        },
+        {
+          "at": "pay",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "4 clicks, less the [click] in the trigger cost."
+        },
+        {
+          "at": "pay",
+          "observe": "zone(Gordian Blade)",
+          "equals": "removed",
+          "why": "CR 9.5.7b: \"Pay the trigger cost\" comes before the instruction resolves (9.5.7c-e); the search is the instruction and what is found is not a target announced earlier (CR 1.15.1a). CR 4.9.2: a card removed from the game \"is moved from its current zone to the removed-from-game zone\"."
+        },
+        {
+          "at": "pay",
+          "observe": "zone(Femme Fatale)",
+          "equals": "stack",
+          "why": "The search has not found it yet."
+        },
+        {
+          "at": "pay",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The trigger cost has no credits; the install cost is paid later, when the install resolves."
+        },
+        {
+          "at": "install",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "Printed: \"lowering the install cost by the cost of the program removed from the game\". Femme Fatale's install cost 9, less Gordian Blade's cost 4, is 5 (CR 1.16.2a); 5 credits less 5 is 0. The Runner can pay it, so the card may be found (CR 8.7.2b) and is installed (CR 1.16.4b)."
+        },
+        {
+          "at": "install",
+          "observe": "zone(Femme Fatale)",
+          "equals": "rig",
+          "why": "\"then install that program\": the cost of 5 was paid in full."
+        },
+        {
+          "at": "install",
+          "observe": "zone(Gordian Blade)",
+          "equals": "removed",
+          "why": "CR 4.9.5: a card that has been removed from the game \"cannot move out of the removed-from-game zone\"."
+        },
+        {
+          "at": "install",
+          "observe": "zone(Corroder)",
+          "equals": "rig",
+          "why": "Only Gordian Blade was removed."
+        },
+        {
+          "at": "install",
+          "observe": "zone(Rosetta 2.0)",
+          "equals": "rig",
+          "why": "The trigger cost does not trash Rosetta 2.0."
+        },
+        {
+          "at": "install",
+          "observe": "runner.stack",
+          "equals": 3,
+          "why": "4 cards, less Femme Fatale."
+        },
+        {
+          "at": "install",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "No further click is spent to install."
+        },
+        {
+          "at": "install",
+          "observe": "runner.memoryUsed",
+          "equals": 2,
+          "why": "Corroder 1 MU and Femme Fatale 1 MU; Gordian Blade is no longer installed."
+        }
+      ]
+    },
+    {
+      "id": "9.5.7b-rosetta-2-0#c",
+      "example": "9.5.7b-rosetta-2-0",
+      "confidence": "inferred",
+      "rules": [
+        "1.16.1",
+        "9.5.7b",
+        "1.15.1a",
+        "8.7.2e",
+        "8.7.3",
+        "8.7.4",
+        "4.9.2",
+        "4.9.5",
+        "1.2.4"
+      ],
+      "cards": [
+        "Rosetta 2.0",
+        "Corroder",
+        "Sure Gamble"
+      ],
+      "position": "The Runner's turn, action window. The Runner has 4 clicks and 5 credits, and has installed Rosetta 2.0 and Corroder (the only installed program). The stack holds exactly 3 cards, all Sure Gamble (no program).",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner uses Rosetta 2.0's ability, spending a click and removing Corroder from the game. The search finds nothing, the stack is shuffled, and the ability finishes."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": true,
+          "why": "The whole trigger cost (a click and an installed program) can be paid, which is all CR 1.16.1 asks. Reading chosen: no rule stops a paid ability being used because its search will find nothing; CR 1.15.1a: \"Players do not need to announce what card(s) they expect to find before the search actually takes place\", and CR 8.7.2e lets a search fail to find. Rejected reading: the use is refused because the stack holds no non-virus program."
+        },
+        {
+          "at": "use",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "4 clicks, less the [click] in the trigger cost (CR 9.5.7b)."
+        },
+        {
+          "at": "use",
+          "observe": "zone(Corroder)",
+          "equals": "removed",
+          "why": "It was removed from the game as the cost (CR 4.9.2), and a paid cost is not returned when the effect finds nothing. CR 4.9.5: it \"cannot move out of the removed-from-game zone\"."
+        },
+        {
+          "at": "use",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "CR 8.7.4: \"If no cards were found during the search, any effects referencing found cards fail to resolve\": nothing is installed, so no install cost is paid."
+        },
+        {
+          "at": "use",
+          "observe": "runner.stack",
+          "equals": 3,
+          "why": "Nothing was found; the stack is shuffled (CR 8.7.3) and keeps its 3 cards."
+        },
+        {
+          "at": "use",
+          "observe": "runner.memoryUsed",
+          "equals": 0,
+          "why": "No program is installed any more."
+        },
+        {
+          "at": "use",
+          "observe": "zone(Rosetta 2.0)",
+          "equals": "rig",
+          "why": "The trigger cost does not trash Rosetta 2.0."
         }
       ]
     }

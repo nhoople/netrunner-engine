@@ -52,7 +52,7 @@ import { runnerIsTagged } from "../state/keywordsAndCredits/tags.js";
 import type { PaidAbilityWindow } from "../state/types/abilities.js";
 import type { TimingStepDef } from "../timing/graph.js";
 import { hasAbilityFlag, threatValue } from "../effects/abilityRecord.js";
-import { applyTakes, effectPaysPartOfCost } from "./trial.js";
+import { applyTakes } from "./trial.js";
 import { withCorpCardsInstalledOnThem } from "../state/hostingAndTrash/host.js";
 
 function listServers(state: GameState): Server[] {
@@ -452,13 +452,7 @@ export function addPaidWindowCandidates(
           (state.corp.hand.includes(cardId) ||
             state.corp.discardPile.includes(cardId) ||
             state.runner.scoreArea.includes(cardId));
-        if (
-          // Stryker disable next-line ConditionalExpression: equivalent: trying a use whose cost says it all finds nothing to refuse
-          (outsidePlay || effectPaysPartOfCost(ab.effect)) &&
-          !applyTakes(state, use)
-        ) {
-          continue;
-        }
+        if (outsidePlay && !applyTakes(state, use)) continue;
         actions.push(use);
       }
     };
