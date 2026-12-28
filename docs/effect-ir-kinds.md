@@ -585,7 +585,7 @@ Card counts are from cards `v1.148.10` (2016 cards).
 
 | Kind | Fields | Cards | Built by |
 | --- | --- | ---: | --- |
-| `give_bad_publicity` | `amount: number` | 29 | card, engine |
+| `give_bad_publicity` | `amount: number`, `asCost?: true` | 29 | card, engine |
 | `give_bad_publicity_and_tag` | — | 0 | engine |
 | `give_tag_remove_if_successful` | — | 1 | card |
 | `give_tags` | `amount: number`, `cannotBeAvoided?: boolean`, `asCost?: true`, `tally?: CreditTally` | 102 | card, engine |
