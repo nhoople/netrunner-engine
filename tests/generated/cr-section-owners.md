@@ -48,7 +48,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 168 | 396 | 111 |
 | 1.14 | Ownership and Control | area 11 |  | 116 | 352 | 130 |
 | 1.15 | Targets | area 11 |  | 83 | 467 | 144 |
-| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 464 | 1524 | 300 |
+| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 468 | 1529 | 301 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 46 | 106 | 47 |
 | 1.18 | Advancing Cards | area 12 |  | 29 | 113 | 41 |
 | 1.19 | Trashing | area 1 |  | 132 | 103 | 58 |
@@ -125,7 +125,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.3 | Interpreting Card Text | fidelity |  | 95 | 243 | 90 |
 | 9.4 | Static Abilities | standardization |  | 8 | 73 | 16 |
 | 9.5 | Paid Abilities | area 11 |  | 135 | 103 | 44 |
-| 9.6 | Conditional Abilities | fidelity |  | 281 | 646 | 156 |
+| 9.6 | Conditional Abilities | fidelity |  | 281 | 648 | 157 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 9 | 2 |
 | 9.8 | Subroutines | area 11 |  | 45 | 93 | 22 |
 | 9.9 | Interrupts and Replacement Effects | fidelity |  | 220 | 343 | 82 |
@@ -134,7 +134,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.12 | Other Rules and Terminology | standardization |  | 189 | 678 | 148 |
 | 10.1 | General | reference |  | 25 | 68 | 32 |
 | 10.2 | Information | area 4 |  | 460 | 1803 | 316 |
-| 10.3 | Checkpoints | fidelity |  | 275 | 402 | 105 |
+| 10.3 | Checkpoints | fidelity |  | 275 | 403 | 106 |
 | 10.4 | Damage | area 9 |  | 50 | 154 | 61 |
 | 10.5 | Tags | area 15 |  | 20 | 38 | 10 |
 | 10.6 | Bad Publicity | area 15 |  | 8 | 71 | 23 |

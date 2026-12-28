@@ -1242,7 +1242,7 @@
     "lethe#2": 1,
     "lethe#3": 1,
     "letheia-nisei#2": 2,
-    "leverage#1": 10,
+    "leverage#1": 12,
     "levy-advanced-research-lab#0": 5,
     "levy-university#1": 1,
     "lewi-guilherme#2": 10,
@@ -1649,7 +1649,7 @@
     "rashida-jaheem#1": 3,
     "ravana-1-0#0": 5,
     "ravana-1-0#1": 5,
-    "raymond-flint#1": 16,
+    "raymond-flint#1": 17,
     "read-write-share#1": 23,
     "read-write-share#2": 23,
     "read-write-share#3": 3,
@@ -14158,7 +14158,7 @@
         "class": "play",
         "name": "The Corp may take 2 bad publicity. If they do not, whenever you would take damage until your next turn begins, prevent all of that damage.",
         "area": "area 11",
-        "tests": 10,
+        "tests": 12,
         "sweeps": 3
       }
     ],
@@ -18567,7 +18567,7 @@
         "class": "conditional",
         "name": "Whenever the Corp takes bad publicity, breach HQ. You cannot access cards in the root of HQ during this breach.",
         "area": "area 8",
-        "tests": 16,
+        "tests": 17,
         "sweeps": 1
       },
       {

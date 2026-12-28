@@ -66,6 +66,7 @@ import {
   syncAllTourGuideSubs,
   fireDagAfterCorpRez,
 } from "../../effects/rez/rezKinds.js";
+import { costAsPayment } from "../../effects/keywordsAndCredits/paidOptions.js";
 import { fireSiAfterCorpRezOrPlay } from "../../effects/keywordsAndCredits/keywordAndCreditKinds.js";
 import type { ChoiceOption, Effect } from "../../effects/ir/effect.js";
 import { fx } from "../../effects/ir/fx.js";
@@ -913,9 +914,15 @@ export function rezCard(
   // of how to pay it (Valentão: bad publicity or a tag); the rez finishes
   // once it is paid, with nothing left to choose (CR 1.16.10b, 8.1.2e).
   if (additional.effect && !options.effectCostPaid) {
-    const cost = payableEffectCost(state, additional.effect, cardId);
+    const ctx = { state, sourceId: cardId };
+    const cost = costAsPayment(
+      ctx,
+      payableEffectCost(state, additional.effect, cardId),
+      // Stryker disable next-line StringLiteral: equivalent: the payer matters only to a cost in credits, and no card's own additional cost to rez is one
+      "corp",
+    );
     const r = evalEffect(
-      { state, sourceId: cardId },
+      ctx,
       fx.seq(
         cost,
         resolveRez(

@@ -603,7 +603,16 @@ export type OtherPrimitive =
    * otherwise no-op (if able).
    */
   | { kind: "may_charge_card"; cardId: string }
-  | { kind: "give_bad_publicity"; amount: number }
+  | {
+      kind: "give_bad_publicity";
+      amount: number;
+      /**
+       * The Corp takes it as a cost, which Broadcast Square does not meet: a
+       * reading, as CR 1.16.1b leaves the case open. The engine sets this;
+       * card data does not.
+       */
+      asCost?: true;
+    }
   /** The bad publicity is suffered after a replacement trace fails. */
   | { kind: "suffer_bad_publicity"; amount: number }
   | { kind: "flip_identity" }
