@@ -1193,7 +1193,7 @@ export function applySearchAndShuffleKinds(
     case "search_rosetta_rfg_program_install_non_virus": {
       // The program was removed from the game to pay for this (CR 9.5.7b).
       const removed = state.turn.programRemovedAsCost;
-      const discount = (removed && state.cards[removed]?.installCost) || 0;
+      const discount = (removed && state.cards[removed]!.installCost) || 0;
       // "Search your stack for a non-virus program and install it, lowering
       // its install cost by the install cost of the removed program."
       return searchStackToInstall(ctx, {

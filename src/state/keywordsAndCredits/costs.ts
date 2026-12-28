@@ -897,13 +897,14 @@ export function payCost(
         }
       }
     }
-    for (const id of cost.trashApproachedUnrezzedIce
-      ? approachedUnrezzedIce(state)
-      : []) {
-      trashCard(state, id, { by: side, cause: "cost" });
+    if (cost.trashApproachedUnrezzedIce) {
+      for (const id of approachedUnrezzedIce(state)) {
+        trashCard(state, id, { by: side, cause: "cost" });
+      }
     }
     if (cost.removeInstalledProgramFromGame) {
       const programs = installedPrograms(state);
+      // Stryker disable next-line StringLiteral: equivalent: the Runner has named the program whenever there is more than one (costCardNeed)
       for (const id of takeCostCards(state, programs, 1, "first")) {
         removeCardFromGame(state, id);
         state.turn.programRemovedAsCost = id;

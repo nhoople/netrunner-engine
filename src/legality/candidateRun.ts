@@ -438,22 +438,11 @@ export function addPaidWindowCandidates(
           }
         }
         if (directHostedTakeFromEmpty(card.hostedCredits, ab.effect)) continue;
-        const use: Action = {
+        actions.push({
           type: "use_paid_ability",
           cardId,
           abilityId: ab.id,
-        };
-        // An ability used from HQ, Archives or the Runner's score area plays
-        // or moves its own card, at costs the ability's own cost leaves out
-        // (Petty Cash plays itself from Archives for its play cost). Apply
-        // owns those, so they are tried (CR 1.16.1, 8.6.2).
-        const outsidePlay =
-          card.side === "corp" &&
-          (state.corp.hand.includes(cardId) ||
-            state.corp.discardPile.includes(cardId) ||
-            state.runner.scoreArea.includes(cardId));
-        if (outsidePlay && !applyTakes(state, use)) continue;
-        actions.push(use);
+        });
       }
     };
     if (

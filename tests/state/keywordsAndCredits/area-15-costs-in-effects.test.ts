@@ -20,6 +20,10 @@ import { describe, expect, it } from "vitest";
 import { applyAction, legalActions } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
 import {
+  approachedUnrezzedIce,
+  payCost,
+} from "../../../src/state/keywordsAndCredits/costs.js";
+import {
   corpInstall,
   endTurn,
   newGame,
@@ -149,6 +153,24 @@ describe("AgInfusion's cost is the unrezzed ice being approached (CR 1.16.1, 9.5
     expect(usableAt(states)).toEqual([]);
   });
 
+  it("an unrezzed ice counts as being approached only during the approach step (CR 6.9.2)", () => {
+    // Every step of a run past an ice the Corp never rezzes.
+    const states = statesAfter(
+      toRunnerAction(board()),
+      { type: "basic_run", serverId: "hq" },
+      (x) => !x.run,
+    );
+    const counted = states.map((s) => approachedUnrezzedIce(s).join());
+    expect(counted).toEqual(
+      states.map((s) =>
+        s.run?.phase === "approach_ice" && s.run.position !== null
+          ? "ice-wall-1"
+          : "",
+      ),
+    );
+    expect(counted).toContain("ice-wall-1");
+  });
+
   it("while the Runner approaches a rezzed ice, it is not offered and is refused (CR 1.16.1)", () => {
     const s = approachingIceWall(board(), true);
     expect(abilityOf(s, AG)).toBeUndefined();
@@ -185,7 +207,22 @@ describe("AgInfusion's cost is the unrezzed ice being approached (CR 1.16.1, 9.5
   it("control: while the Runner approaches an unrezzed ice, it is in Archives facedown before the Corp chooses a server (CR 4.4.6b, 9.5.7b)", () => {
     const s = approachingIceWall(board(), false);
     expect(abilityOf(s, AG)).toBeDefined();
-    const after = step(s, REDIRECT);
+    // Another cost paid during the approach leaves the ice alone.
+    const other = structuredClone(s);
+    payCost(other, "corp", { credits: 1 }, AG);
+    expect(zoneOf(other, "ice-wall-1")).toBe("server:hq:ice");
+    const used = applyAction(s, REDIRECT);
+    if (!used.ok) throw new Error(used.error);
+    const after = used.state;
+    // The Corp trashed it, and as a cost (CR 1.16.1).
+    expect(used.events).toContainEqual(
+      expect.objectContaining({
+        kind: "trash_card",
+        card: "ice-wall-1",
+        by: "corp",
+        cause: "cost",
+      }),
+    );
     expect(after.pendingChoice?.chooser).toBe("corp");
     // Every other server, by name, and not HQ, which is being attacked.
     expect(after.pendingChoice!.options.map((o) => o.label)).toEqual([
@@ -279,6 +316,17 @@ describe("Rosetta 2.0's cost is [click] and a program removed from the game (CR 
     const ids = ["corroder-1", "mimic-1"];
     const used = step(board(["corroder", "mimic"]), SEARCH);
     expect(used.pendingChoice?.chooser).toBe("runner");
+    expect(used.pendingChoice!.prompt).toBe(
+      "Choose a card to remove from the game as a cost (1 of 1).",
+    );
+    // Installed programs are open information, so the Corp sees the choice too.
+    expect(engineIdView(used, "corp").pendingChoice).toMatchObject({
+      prompt: used.pendingChoice!.prompt,
+      options: used.pendingChoice!.options.map(({ id, label }) => ({
+        id,
+        label,
+      })),
+    });
     const after = used.pendingChoice!.options.map((o) =>
       removed(step(used, { type: "choose_option", optionId: o.id }), ids),
     );

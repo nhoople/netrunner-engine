@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import {
+  applyAction,
   assertCardsPinnedTag,
   assertPinnedTag,
   cardsDataPresent,
@@ -171,10 +172,21 @@ describe("Null: Once per turn, on an encounter you may trash 1 card from your gr
     expect(ids(s)).toEqual(
       ["diesel-1", MARJANAH, "sure-gamble-1"].map((id) => `null-trash:${id}`),
     );
-    s = walk(
-      step(s, { type: "choose_option", optionId: "null-trash:diesel-1" }),
-      (x) => !!breaks(x) || !x.run,
+    const trashed = applyAction(s, {
+      type: "choose_option",
+      optionId: "null-trash:diesel-1",
+    });
+    if (!trashed.ok) throw new Error(trashed.error);
+    // The Runner's own trash, as the cost of "If you do" (CR 1.16.11a).
+    expect(trashed.events).toContainEqual(
+      expect.objectContaining({
+        kind: "trash_card",
+        card: "diesel-1",
+        by: "runner",
+        cause: "cost",
+      }),
     );
+    s = walk(trashed.state, (x) => !!breaks(x) || !x.run);
     expect(places(s)).toEqual({
       ...places(start),
       grip: [MARJANAH, "sure-gamble-1"],

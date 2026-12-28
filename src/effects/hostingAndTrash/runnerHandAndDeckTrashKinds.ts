@@ -61,14 +61,11 @@ function payNullAndLowerIce(
     trashCard(state, cardId, { by: "runner", cause: "cost" });
     noteEncounterAnyIceAbilityUsed(state, sourceId);
   });
-  const iceId = state.run?.encounter?.iceId;
-  if (iceId) {
-    addIceStrengthBoostThisRun(state, {
-      createdBy: sourceId,
-      iceId,
-      amount: -amount,
-    });
-  }
+  addIceStrengthBoostThisRun(state, {
+    createdBy: sourceId,
+    iceId: state.run!.encounter!.iceId,
+    amount: -amount,
+  });
   // Stryker disable next-line StringLiteral,CallExpression: log line only; tests check state, not the log (log-reading baseline)
   log(state, `Null — trash ${state.cards[cardId]?.title}.`);
   return { ok: true };
@@ -958,15 +955,8 @@ export function applyRunnerHandAndDeckTrashKinds(
       return { ok: true };
     }
 
-    case "trash_null_grip_card_resolve": {
-      if (!state.runner.hand.includes(action.cardId)) return { ok: true };
-      return payNullAndLowerIce(
-        state,
-        sourceId,
-        action.cardId,
-        action.amount ?? 2,
-      );
-    }
+    case "trash_null_grip_card_resolve":
+      return payNullAndLowerIce(state, sourceId, action.cardId, action.amount);
     case "trash_all_cards_from_grip": {
       const hand = [...state.runner.hand];
       // Trashed together (CR 9.12.2a).
