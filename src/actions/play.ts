@@ -670,7 +670,6 @@ export function playOperation(
   }
   fireSiAfterPaidAbilityClicks(state, clicksNeeded);
   if (discount > 0) {
-    state.turn.doubleOpClickDiscountUsedThisTurn = true;
     log(
       state,
       `First double operation click discount −${discount} (Synchrocyclotron-class).`,

@@ -143,8 +143,11 @@ describe("Student Loans beside Patchwork, which trashes a card from the grip to 
 
   describe("Reprise, whose run on HQ costs 2 more beside Reduced Service (CR 6.3.2b)", () => {
     /** The cards that may be trashed to Patchwork when Reprise runs HQ. */
-    function trashedToRunHq(credits: number): (string | undefined)[] {
-      let s = beside({ grip: ["patchwork"], credits: 20 });
+    function trashedToRunHq(
+      credits: number,
+      heap: string[] = [],
+    ): (string | undefined)[] {
+      let s = beside({ grip: ["patchwork"], heap, credits: 20 });
       s = toRunnerAction(runnerInstall(s, "patchwork-1"));
       for (const [id, defId] of [
         ["reprise-1", "reprise"],
@@ -181,6 +184,12 @@ describe("Student Loans beside Patchwork, which trashes a card from the grip to 
 
     it("with 1 credit nothing is offered", () => {
       expect(trashedToRunHq(1)).toEqual([]);
+    });
+
+    it("with a copy already in the heap, 2 for the event, 2 for its copy and 2 for the run need 6 credits", () => {
+      expect(trashedToRunHq(6, ["reprise"])).toContain(undefined);
+      // With 5 it is offered only when Patchwork lowers the play cost.
+      expect(trashedToRunHq(5, ["reprise"])).toEqual(["copy", "other"]);
     });
   });
 });

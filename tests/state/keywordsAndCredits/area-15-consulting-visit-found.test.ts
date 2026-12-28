@@ -115,8 +115,35 @@ describe("Consulting Visit: an operation that is not trashed when it resolves (C
   });
 });
 
+describe("Consulting Visit: what finding a card does besides playing it", () => {
+  it("nothing is revealed: the Runner learns the card only as it is played (CR 8.7.2c)", () => {
+    const s = newGame({
+      hq: ["consulting-visit"],
+      rd: ["ice-wall", "hedge-fund", "enigma"],
+    });
+    s.corp.credits = 20;
+    const after = takeOffer(play(s, "consulting-visit-1"), "Hedge Fund");
+    expect(after.cards["hedge-fund-1"]!.zone).toBe("corp:archives");
+    expect(after.reveals ?? []).toEqual([]);
+  });
+
+  it("a current found this way ends the current already in play", () => {
+    let s = newGame({
+      hq: ["scarcity-of-resources", "consulting-visit"],
+      rd: ["ice-wall", "enhanced-login-protocol", "enigma"],
+    });
+    s.corp.credits = 20;
+    s = toCorpAction(play(s, "scarcity-of-resources-1"));
+    expect(s.cards["scarcity-of-resources-1"]!.zone).toBe("corp:play-area");
+    s = takeOffer(play(s, "consulting-visit-1"), "Enhanced Login Protocol");
+    expect(s.cards["enhanced-login-protocol-1"]!.zone).toBe("corp:play-area");
+    expect(s.cards["scarcity-of-resources-1"]!.zone).toBe("corp:archives");
+  });
+});
+
 describe("Consulting Visit finding Mutate, whose additional cost is to trash a rezzed piece of ice (CR 1.16.10b)", () => {
-  function searching(): GameState {
+  /** Vanilla protects R&D, rezzed unless the test says otherwise. */
+  function searching(vanillaRezzed = true): GameState {
     let s = newGame({
       hq: ["consulting-visit", "ice-wall", "vanilla"],
       rd: ["ice-wall", "mutate", "enigma", "enigma", "enigma"],
@@ -128,8 +155,8 @@ describe("Consulting Visit finding Mutate, whose additional cost is to trash a r
     s.corp.credits = 20;
     s.cards["ice-wall-1"]!.rezzed = true;
     s.cards["ice-wall-1"]!.faceup = true;
-    s.cards["vanilla-1"]!.rezzed = true;
-    s.cards["vanilla-1"]!.faceup = true;
+    s.cards["vanilla-1"]!.rezzed = vanillaRezzed;
+    s.cards["vanilla-1"]!.faceup = vanillaRezzed;
     return play(s, "consulting-visit-1");
   }
 
@@ -146,6 +173,19 @@ describe("Consulting Visit finding Mutate, whose additional cost is to trash a r
     expect(s.cards["mutate-1"]!.zone).toBe("corp:archives");
     // Consulting Visit 2 and Mutate 2.
     expect(s.corp.credits).toBe(16);
+  });
+
+  it("with one rezzed piece of ice there is nothing to pick: it is trashed at once", () => {
+    const s = takeOffer(searching(false), "Mutate");
+    expect(s.cards["ice-wall-1"]!.zone).toBe("corp:archives");
+    // Mutate is already resolving: it installs the ice it found.
+    expect(s.pendingChoice?.prompt).toBe("Choose where to install the card.");
+  });
+
+  it("picking the ice does not shuffle R&D once more: it ends as when there is nothing to pick (CR 8.7.3)", () => {
+    const picked = takeOffer(takeOffer(searching(), "Mutate"), "Ice Wall");
+    const unasked = takeOffer(searching(false), "Mutate");
+    expect(picked.corp.deck).toEqual(unasked.corp.deck);
   });
 
   it("while the Corp searches, the Runner and a spectator are not told that Mutate or its cost is there (CR 8.7.2c, 10.2.2b)", () => {

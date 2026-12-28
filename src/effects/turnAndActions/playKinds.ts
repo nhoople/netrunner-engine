@@ -37,9 +37,8 @@ export function applyPlayKinds(
       const affordableInstall = state.corp.hand.filter((id) =>
         corpCanInstallByAbility(state, id),
       );
-      const playableOps = state.corp.hand.filter(
-        (id) =>
-          state.cards[id].type === "operation" && canPlayByAbility(state, id),
+      const playableOps = state.corp.hand.filter((id) =>
+        canPlayByAbility(state, id),
       );
       // Whether the choice opens, and how many cards it offers, would tell
       // the Runner what hidden HQ holds (CR 10.2.2a, 10.2.2b): while HQ
@@ -104,7 +103,9 @@ export function applyPlayKinds(
         log(state, `Play from HQ — operation not in HQ.`);
         return { ok: true };
       }
-      if (!payToPlay(state, cardId, action)) return { ok: true };
+      const paid = payToPlay(state, cardId, action);
+      // Stryker disable next-line ConditionalExpression,BlockStatement,ObjectLiteral,BooleanLiteral: defensive: only a card that can be played is offered
+      if (!paid) return { ok: true };
       // The played operation is trashed by the Corp (CR 3.5.1, 8.6.7g).
       trashCard(state, cardId, { by: "corp", faceup: true });
       log(state, `Corp plays ${card.title} from HQ.`);
@@ -172,7 +173,9 @@ export function applyPlayKinds(
         log(state, `play_heap_event_card — ${cardId} not in heap.`);
         return { ok: true };
       }
-      if (!payToPlay(state, cardId)) return { ok: true };
+      const paid = payToPlay(state, cardId);
+      // Stryker disable next-line ConditionalExpression,BooleanLiteral,ObjectLiteral: defensive: only an event that can be paid for is offered, and nothing is spent between offering and playing it
+      if (!paid) return { ok: true };
       // The played event is trashed by the Runner (CR 3.5.1, 8.6.7g).
       trashCard(state, cardId, { by: "runner", faceup: true });
       log(
@@ -184,14 +187,11 @@ export function applyPlayKinds(
     }
 
     case "may_play_transaction_from_archives": {
-      const ops = state.corp.discardPile.filter((id) => {
-        const c = state.cards[id];
-        return (
-          c?.type === "operation" &&
-          (c.subtypes ?? []).includes("transaction") &&
-          canPlayByAbility(state, id)
-        );
-      });
+      const ops = state.corp.discardPile.filter(
+        (id) =>
+          state.cards[id]!.subtypes?.includes("transaction") &&
+          canPlayByAbility(state, id),
+      );
       // Asked whenever a transaction it can play is in Archives or Archives holds a
       // facedown card, with the count hidden in the second case: which
       // facedown cards are transactions is hidden from the Runner

@@ -163,7 +163,16 @@ export function copyOptionalCardFields(card: CardInstance, def: CardDef): void {
     }));
   }
   if (def.onPlay) card.onPlay = structuredClone(def.onPlay);
-  if (def.playAdditionalCost) {
+  const playCost = def.playAdditionalCost;
+  if (
+    playCost?.op === "do" &&
+    playCost.action.kind === "spend_click_additional_cost"
+  ) {
+    // Reuse: an additional [click] to play is one cost however the card data
+    // writes it, so it is priced, discounted and paid with every other
+    // double's (CR 1.16.2, 1.16.10b).
+    card.playAdditionalClick = true;
+  } else if (def.playAdditionalCost) {
     card.playAdditionalCost = structuredClone(def.playAdditionalCost);
   }
   if (def.onScore) card.onScore = structuredClone(def.onScore);

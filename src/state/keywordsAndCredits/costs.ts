@@ -961,12 +961,12 @@ export function effectiveEventPlayCost(
 
 /**
  * Synchrocyclotron-class: max first-double click discount from rezzed Corp cards,
- * or 0 if already used this turn.
+ * or 0 once the Corp has played a double operation this turn.
  */
 export function firstDoubleOperationClickDiscountAvailable(
   state: GameState,
 ): number {
-  if (state.turn.doubleOpClickDiscountUsedThisTurn) return 0;
+  if (state.turn.doubleOperationPlayedThisTurn) return 0;
   let best = 0;
   for (const server of Object.values(state.servers)) {
     for (const id of [...server.root, ...server.ice]) {
@@ -982,7 +982,8 @@ export function firstDoubleOperationClickDiscountAvailable(
 
 /**
  * Extra clicks beyond the base play click for an operation, after Synchro-class
- * first-double discount (CR play operation / additional costs).
+ * first-double discount (CR play operation / additional costs). A triple is
+ * not a double: they are two subtypes (CR 2.16.7e).
  */
 export function effectiveOperationExtraClicks(
   state: GameState,
@@ -995,6 +996,7 @@ export function effectiveOperationExtraClicks(
         ? 1
         : 0;
   if (extra <= 0) return 0;
+  if (!card.subtypes?.includes("double")) return extra;
   const discount = Math.min(
     extra,
     firstDoubleOperationClickDiscountAvailable(state),

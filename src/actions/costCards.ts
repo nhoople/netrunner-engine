@@ -133,20 +133,22 @@ function playCostCardNeed(
 function cardPlayedPayingCosts(effect: Effect): string | undefined {
   if (effect.op !== "do") return undefined;
   const { action } = effect;
+  // Stryker disable ConditionalExpression: equivalent: each case falls through to one that returns the same, and the default to the end, which returns nothing
   switch (action.kind) {
     case "play_hq_operation_paying_costs":
     case "play_heap_event_card":
     case "play_hq_operation_card":
       return action.cardId;
-    // Stryker disable next-line ConditionalExpression,StringLiteral: equivalent in the pinned pool: no transaction operation has an additional cost paid with cards
+    // Stryker disable next-line StringLiteral: equivalent in the pinned pool: no transaction operation has an additional cost paid with cards
     case "play_archives_transaction_then_rfg":
       return action.cardId;
-    // Stryker disable next-line ConditionalExpression,StringLiteral: equivalent in the pinned pool: no current has an additional cost paid with cards
+    // Stryker disable next-line StringLiteral: equivalent in the pinned pool: no current has an additional cost paid with cards
     case "play_current_card":
       return action.cardId;
     default:
       return undefined;
   }
+  // Stryker restore ConditionalExpression
 }
 
 /**

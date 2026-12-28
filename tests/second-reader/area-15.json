@@ -15910,6 +15910,465 @@
           "why": "Only the click for Sudden Commandment was spent: Hedge Fund is played by its effect, not by an action."
         }
       ]
+    },
+    {
+      "id": "8.6.3-first-double#a",
+      "example": "8.6.3-first-double",
+      "confidence": "inferred",
+      "rules": [
+        "5.2.6e",
+        "1.16.10",
+        "1.16.10b",
+        "1.16.4d",
+        "8.6.7",
+        "9.4.1",
+        "9.1.7",
+        "1.8.4"
+      ],
+      "cards": [
+        "Synchrocyclotron",
+        "Blue Level Clearance",
+        "Corporate Shuffle",
+        "Tranquility Home Grid"
+      ],
+      "position": "The Corp has 4 clicks. Synchrocyclotron is installed in a remote server and unrezzed. HQ holds Blue Level Clearance and Corporate Shuffle. It is the Corp's turn, in the action phase. The Corp has 20 credits. HQ also holds other cards that do not matter, and R&D has plenty of cards. No Runner card is installed and the Runner does nothing.",
+      "steps": [
+        {
+          "label": "play-blc",
+          "do": "The Corp plays Blue Level Clearance from HQ with the basic action."
+        },
+        {
+          "label": "rez-synchro",
+          "do": "In the paid ability window after that action, the Corp rezzes Synchrocyclotron, paying its rez cost of 3 credits."
+        },
+        {
+          "label": "play-shuffle",
+          "do": "The Corp plays Corporate Shuffle from HQ with the basic action."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-shuffle",
+          "observe": "corp.clicks",
+          "equals": 0,
+          "why": "Blue Level Clearance is played while Synchrocyclotron is unrezzed and so inactive (CR 1.8.4, 9.1.7): it costs the basic action's click (CR 5.2.6e) plus its own \"As an additional cost to play this operation, spend [click].\" (CR 1.16.10), 4 - 2 = 2 clicks. Synchrocyclotron: \"The first double operation you play each turn costs [click] less to play.\" Corporate Shuffle is the second double operation the Corp plays this turn, so it is not \"the first double operation you play each turn\" and gets no reduction: click + additional click, 2 - 2 = 0. Reading chosen: \"first ... each turn\" counts every double operation played in the turn, also those played before Synchrocyclotron was rezzed; the Tranquility Home Grid ruling (Uprising Release Notes) reads its \"first time each turn you install a card\" the same way, counting an install made before the card was rezzed. Reading rejected: only doubles played while Synchrocyclotron is active count, which would make Corporate Shuffle cost 1 click and leave 1."
+        }
+      ]
+    },
+    {
+      "id": "8.6.3-first-double#b",
+      "example": "8.6.3-first-double",
+      "confidence": "derived",
+      "rules": [
+        "5.2.6e",
+        "8.6.2",
+        "8.6.3",
+        "8.6.7",
+        "1.16.5a",
+        "1.16.2a",
+        "1.16.10",
+        "1.16.10b",
+        "2.16.4",
+        "9.4.1"
+      ],
+      "cards": [
+        "Synchrocyclotron",
+        "Accelerated Diagnostics",
+        "Blue Level Clearance",
+        "Corporate Shuffle"
+      ],
+      "position": "The Corp has 4 clicks. Synchrocyclotron is installed in a remote server and rezzed. HQ holds Accelerated Diagnostics and Corporate Shuffle. The top 3 cards of R&D are Blue Level Clearance and two cards that are not operations. It is the Corp's turn, in the action phase. The Corp has 20 credits. HQ also holds other cards that do not matter, and R&D has plenty of cards. No Runner card is installed and the Runner does nothing.",
+      "steps": [
+        {
+          "label": "play-ad",
+          "do": "The Corp plays Accelerated Diagnostics from HQ with the basic action, looks at the top 3 cards of R&D, and through it plays Blue Level Clearance (paying its play cost of 2 credits, ignoring its additional cost). Accelerated Diagnostics finishes resolving."
+        },
+        {
+          "label": "play-shuffle",
+          "do": "The Corp plays Corporate Shuffle from HQ with the basic action."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-shuffle",
+          "observe": "corp.clicks",
+          "equals": 1,
+          "why": "Accelerated Diagnostics is not a double: the basic action costs 1 click (CR 5.2.6e), 4 - 1 = 3. Blue Level Clearance is then played by its effect, \"you may play them (paying their play cost), ignoring any additional costs\", going through every step of the play process (CR 8.6.3, 8.6.7), so it is a double operation the Corp played this turn, and the first one. Its cost has no click in it (no basic action, additional cost ignored, CR 1.16.5a), so Synchrocyclotron's \"[click] less\" lowers nothing: a value below 0 is set to 0 (CR 1.16.2a) and no click comes back. Synchrocyclotron: \"The first double operation you play each turn costs [click] less to play.\" Corporate Shuffle is the second double operation played this turn, so it costs the basic action's click plus its \"As an additional cost to play this operation, spend [click].\" (CR 1.16.10): 3 - 2 = 1. The text names the first double played, not the first double whose cost has a click to take off, so the reduction does not pass on to Corporate Shuffle (that reading would leave 2)."
+        }
+      ]
+    },
+    {
+      "id": "8.6.3-first-double#c",
+      "example": "8.6.3-first-double",
+      "confidence": "derived",
+      "rules": [
+        "5.2.6e",
+        "8.6.2",
+        "8.6.3",
+        "8.6.7",
+        "1.16.2a",
+        "1.16.10",
+        "1.16.10b",
+        "2.16.4",
+        "9.4.1"
+      ],
+      "cards": [
+        "Synchrocyclotron",
+        "Accelerated Diagnostics",
+        "Hedge Fund",
+        "Corporate Shuffle"
+      ],
+      "position": "The Corp has 4 clicks. Synchrocyclotron is installed in a remote server and rezzed. HQ holds Accelerated Diagnostics and Corporate Shuffle. The top 3 cards of R&D are Hedge Fund and two cards that are not operations. It is the Corp's turn, in the action phase. The Corp has 20 credits. HQ also holds other cards that do not matter, and R&D has plenty of cards. No Runner card is installed and the Runner does nothing.",
+      "steps": [
+        {
+          "label": "play-ad",
+          "do": "The Corp plays Accelerated Diagnostics from HQ with the basic action, looks at the top 3 cards of R&D, and through it plays Hedge Fund (paying its play cost of 5 credits). Accelerated Diagnostics finishes resolving."
+        },
+        {
+          "label": "play-shuffle",
+          "do": "The Corp plays Corporate Shuffle from HQ with the basic action."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-shuffle",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "Accelerated Diagnostics costs the basic action's click (CR 5.2.6e): 4 - 1 = 3. Neither Accelerated Diagnostics (no subtype) nor Hedge Fund (transaction) is a double operation (CR 2.16.4), so no double has been played yet. Synchrocyclotron: \"The first double operation you play each turn costs [click] less to play.\" Corporate Shuffle is the first double operation the Corp plays this turn: the basic action's click plus its \"As an additional cost to play this operation, spend [click].\" (CR 1.16.10) is 2 clicks, less 1 (CR 1.16.2a), so 1 click: 3 - 1 = 2. The Synchrocyclotron ruling of 2026-04-10 confirms the total is 1 click: with 1 click left the Corp can play a double operation."
+        }
+      ]
+    },
+    {
+      "id": "8.6.3-first-double#d",
+      "example": "8.6.3-first-double",
+      "confidence": "derived",
+      "rules": [
+        "5.2.6e",
+        "8.6.7",
+        "1.16.2a",
+        "1.16.10",
+        "1.16.10b",
+        "1.16.4d",
+        "9.4.1"
+      ],
+      "cards": [
+        "Synchrocyclotron",
+        "Blue Level Clearance",
+        "Corporate Shuffle"
+      ],
+      "position": "The Corp has 4 clicks. Synchrocyclotron is installed in a remote server and rezzed. HQ holds Blue Level Clearance and Corporate Shuffle. It is the Corp's turn, in the action phase. The Corp has 20 credits. HQ also holds other cards that do not matter, and R&D has plenty of cards. No Runner card is installed and the Runner does nothing.",
+      "steps": [
+        {
+          "label": "play-blc",
+          "do": "The Corp plays Blue Level Clearance from HQ with the basic action."
+        },
+        {
+          "label": "play-shuffle",
+          "do": "The Corp plays Corporate Shuffle from HQ with the basic action."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-shuffle",
+          "observe": "corp.clicks",
+          "equals": 1,
+          "why": "Synchrocyclotron: \"The first double operation you play each turn costs [click] less to play.\" Blue Level Clearance is the first double operation played this turn: the basic action's click (CR 5.2.6e) plus its \"As an additional cost to play this operation, spend [click].\" (CR 1.16.10) is 2 clicks, less 1 (CR 1.16.2a), so 1 click: 4 - 1 = 3 (the Synchrocyclotron ruling of 2026-04-10: with 1 click left the Corp can play a double operation). Corporate Shuffle is the second double operation played this turn, so it gets no reduction and costs 2 clicks: 3 - 2 = 1."
+        }
+      ]
+    },
+    {
+      "id": "8.6.3-first-double#e",
+      "example": "8.6.3-first-double",
+      "confidence": "inferred",
+      "rules": [
+        "5.2.6e",
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "8.6.7",
+        "9.4.1",
+        "9.1.7",
+        "1.8.4"
+      ],
+      "cards": [
+        "Synchrocyclotron",
+        "Blue Level Clearance",
+        "Corporate Shuffle",
+        "Tranquility Home Grid"
+      ],
+      "position": "The Corp has 3 clicks. Synchrocyclotron is installed in a remote server and unrezzed. HQ holds Blue Level Clearance and Corporate Shuffle. It is the Corp's turn, in the action phase. The Corp has 20 credits. HQ also holds other cards that do not matter, and R&D has plenty of cards. No Runner card is installed and the Runner does nothing.",
+      "steps": [
+        {
+          "label": "play-blc",
+          "do": "The Corp plays Blue Level Clearance from HQ with the basic action."
+        },
+        {
+          "label": "rez-synchro",
+          "do": "In the paid ability window after that action, the Corp rezzes Synchrocyclotron, paying its rez cost of 3 credits."
+        },
+        {
+          "label": "play-shuffle",
+          "do": "Look only: may the Corp now play Corporate Shuffle from HQ with the basic action? Nothing is played."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-shuffle",
+          "observe": "legal(play-shuffle)",
+          "equals": false,
+          "why": "Blue Level Clearance is played while Synchrocyclotron is unrezzed and inactive (CR 1.8.4, 9.1.7), so it costs 2 clicks (CR 5.2.6e, 1.16.10): 3 - 2 = 1 click left. Synchrocyclotron: \"The first double operation you play each turn costs [click] less to play.\" Corporate Shuffle would be the second double operation played this turn, not the first, so it still costs the basic action's click plus its \"As an additional cost to play this operation, spend [click].\" Both must be paid at once or not at all (CR 1.16.10b, 1.16.1), and the Corp has only 1 click, so it cannot be played. Reading chosen: \"first ... each turn\" counts every double operation played in the turn, also one played before Synchrocyclotron was rezzed, as the Tranquility Home Grid ruling (Uprising Release Notes) counts an install made before that card was rezzed. Reading rejected: only doubles played while Synchrocyclotron is active count, which would make Corporate Shuffle cost 1 click and so be playable."
+        }
+      ]
+    },
+    {
+      "id": "8.6.3-first-double#f",
+      "example": "8.6.3-first-double",
+      "confidence": "derived",
+      "rules": [
+        "2.16.7e",
+        "2.16.4",
+        "5.2.6e",
+        "8.6.7",
+        "1.16.2a",
+        "1.16.10",
+        "1.16.10b",
+        "9.4.1"
+      ],
+      "cards": [
+        "Synchrocyclotron",
+        "Ultraviolet Clearance",
+        "Corporate Shuffle"
+      ],
+      "position": "The Corp has 6 clicks (an unusual number, taken as given). Synchrocyclotron is installed in a remote server and rezzed. HQ holds Ultraviolet Clearance and Corporate Shuffle. It is the Corp's turn, in the action phase. The Corp has 20 credits. HQ also holds other cards that do not matter, and R&D has plenty of cards. No Runner card is installed and the Runner does nothing.",
+      "steps": [
+        {
+          "label": "play-uvc",
+          "do": "The Corp plays Ultraviolet Clearance from HQ with the basic action, gains 10 credits, draws 4 cards and declines to install a card."
+        },
+        {
+          "label": "play-shuffle",
+          "do": "The Corp plays Corporate Shuffle from HQ with the basic action."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-shuffle",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "Ultraviolet Clearance's subtypes are transaction and triple. Double and Triple are separate operation subtypes (CR 2.16.7e), so it is not a double operation and Synchrocyclotron does not apply to it: the basic action's click (CR 5.2.6e) plus \"As an additional cost to play this operation, spend [click][click].\" (CR 1.16.10) is 3 clicks, 6 - 3 = 3. Synchrocyclotron: \"The first double operation you play each turn costs [click] less to play.\" Corporate Shuffle is then the first double operation played this turn: click plus additional click, less 1 (CR 1.16.2a), so 1 click: 3 - 1 = 2."
+        }
+      ]
+    },
+    {
+      "id": "8.6.3-first-double#g",
+      "example": "8.6.3-first-double",
+      "confidence": "derived",
+      "rules": [
+        "5.2.6e",
+        "8.6.7",
+        "1.16.2a",
+        "1.16.10",
+        "1.16.10b",
+        "2.16.7e",
+        "2.16.4",
+        "9.4.1"
+      ],
+      "cards": [
+        "Synchrocyclotron",
+        "Reuse",
+        "Corporate Shuffle"
+      ],
+      "position": "It is the Corp's turn, in the action phase. The Corp has 3 clicks and 10 credits and has played no operation this turn. Synchrocyclotron is installed in a remote server and rezzed. HQ holds Reuse, Corporate Shuffle and 2 Hedge Fund. R&D has plenty of cards. The Runner has 3 credits, no Runner card is installed and the Runner does nothing.",
+      "steps": [
+        {
+          "label": "play-reuse",
+          "do": "The Corp plays Reuse from HQ with the basic action and chooses to trash no cards from HQ."
+        },
+        {
+          "label": "play-shuffle",
+          "do": "The Corp plays Corporate Shuffle from HQ with the basic action."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-reuse",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "The basic action is \"[click]: Play 1 operation from HQ.\" (CR 5.2.6e). Reuse is a double operation: \"As an additional cost to play this operation, spend [click].\", paid along with the regular cost (CR 1.16.10, 1.16.10b), so 2 clicks before modifiers. Synchrocyclotron: \"The first double operation you play each turn costs [click] less to play.\" No operation was played this turn, so Reuse is the first double operation: the reduction is applied to the click quantity (CR 1.16.2a), leaving 1 click. 3 - 1 = 2."
+        },
+        {
+          "at": "play-shuffle",
+          "observe": "corp.clicks",
+          "equals": 0,
+          "why": "Corporate Shuffle is a double operation with the same printed additional cost, \"As an additional cost to play this operation, spend [click].\" It is the second double operation the Corp plays this turn, so Synchrocyclotron's \"The first double operation you play each turn\" does not describe it and nothing lowers its cost: 1 click for the basic action (CR 5.2.6e) plus 1 additional click (CR 1.16.10, 1.16.10b). 2 - 2 = 0."
+        }
+      ]
+    },
+    {
+      "id": "8.6.3-first-double#h",
+      "example": "8.6.3-first-double",
+      "confidence": "stated",
+      "rules": [
+        "5.2.6e",
+        "1.16.1",
+        "1.16.2a",
+        "1.16.10",
+        "1.16.10b",
+        "2.16.7e",
+        "9.4.1"
+      ],
+      "cards": [
+        "Synchrocyclotron",
+        "Reuse"
+      ],
+      "position": "It is the Corp's turn, in the action phase. The Corp has 1 click left and 10 credits and has played no operation this turn. Synchrocyclotron is installed in a remote server and rezzed. HQ holds Reuse and 2 Hedge Fund. R&D has plenty of cards. The Runner has 3 credits, no Runner card is installed and the Runner does nothing.",
+      "steps": [
+        {
+          "label": "play-reuse",
+          "do": "Look only: may the Corp now play Reuse from HQ with the basic action? Nothing is played."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-reuse",
+          "observe": "legal(play-reuse)",
+          "equals": true,
+          "why": "Synchrocyclotron ruling (2026-04-10, Null Signal Games Rules Team): \"The Corp has a rezzed copy of Synchrocyclotron. If they only have 1 click remaining, can they play a double operation? Yes.\" Reuse is a double operation and would be the first one played this turn, so \"The first double operation you play each turn costs [click] less to play.\" lowers its cost from 2 clicks (basic action click, CR 5.2.6e, plus the printed additional click, CR 1.16.10) to 1 (CR 1.16.2a), which the Corp can pay in full with 1 click (CR 1.16.1, 1.16.10b). Its play cost is 0 credits."
+        }
+      ]
+    },
+    {
+      "id": "8.6.3-first-double#i",
+      "example": "8.6.3-first-double",
+      "confidence": "derived",
+      "rules": [
+        "5.2.6e",
+        "1.16.1",
+        "1.16.4d",
+        "1.16.10",
+        "1.16.10b",
+        "2.16.7e"
+      ],
+      "cards": [
+        "Reuse",
+        "Synchrocyclotron"
+      ],
+      "position": "It is the Corp's turn, in the action phase. The Corp has 1 click left and 10 credits. No Synchrocyclotron is in play, and the Corp has no installed cards that matter. HQ holds Reuse and 2 Hedge Fund. R&D has plenty of cards. The Runner has 3 credits, no Runner card is installed and the Runner does nothing.",
+      "steps": [
+        {
+          "label": "play-reuse",
+          "do": "Look only: may the Corp now play Reuse from HQ with the basic action? Nothing is played."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-reuse",
+          "observe": "legal(play-reuse)",
+          "equals": false,
+          "why": "Playing Reuse with the basic action costs the action's click (CR 5.2.6e) and Reuse's printed additional cost, \"As an additional cost to play this operation, spend [click].\": 2 clicks, and nothing in play lowers it. CR 1.16.10b: \"A player cannot pay the original cost or any of the additional costs individually. If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur.\" CR 1.16.1: \"If a player cannot pay the full cost of an action or ability all at once ... they cannot use the effect associated with that cost.\" CR 1.16.4d ties the cost paid while playing to the action that plays the card. The Corp has 1 click, so the play is not available. (The Synchrocyclotron ruling that 1 click is enough with it rezzed is the contrast: case #h.)"
+        }
+      ]
+    },
+    {
+      "id": "8.6.3-first-double#j",
+      "example": "8.6.3-first-double",
+      "confidence": "inferred",
+      "rules": [
+        "5.2.6e",
+        "8.6.2",
+        "8.6.7",
+        "9.5.1",
+        "9.5.4",
+        "1.16.9",
+        "1.16.5c",
+        "1.16.2a",
+        "1.16.10",
+        "1.16.10b",
+        "2.16.7e",
+        "2.16.4",
+        "9.4.1"
+      ],
+      "cards": [
+        "Synchrocyclotron",
+        "Bryan Stinson",
+        "Blue Level Clearance",
+        "Corporate Shuffle"
+      ],
+      "position": "It is the Corp's turn, in the action phase. The Corp has 3 clicks and 10 credits and has played no operation this turn. Synchrocyclotron and Bryan Stinson are each installed in a remote server and rezzed. Blue Level Clearance is faceup in Archives. HQ holds Corporate Shuffle and other cards that do not matter, and R&D has plenty of cards. The Runner has 3 credits, no Runner card is installed and the Runner does nothing.",
+      "steps": [
+        {
+          "label": "stinson-blc",
+          "do": "The Corp uses Bryan Stinson's gained ability (\"[click]: Play a transaction operation from Archives, ignoring all costs.\") and plays Blue Level Clearance from Archives with it. Blue Level Clearance resolves (5 credits gained, 2 cards drawn) and the ability finishes."
+        },
+        {
+          "label": "play-shuffle",
+          "do": "The Corp plays Corporate Shuffle from HQ with the basic action."
+        }
+      ],
+      "expect": [
+        {
+          "at": "stinson-blc",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "The Runner has 3 credits, so \"While the Runner has fewer than 6[credit]\" holds and Bryan Stinson has \"[click]: Play a transaction operation from Archives, ignoring all costs.\" The click is the paid ability's trigger cost (CR 1.16.9, 9.5.1), paid before the ability resolves and before an operation is played with it (CR 9.5.4): 3 - 1 = 2. Blue Level Clearance's own costs (play cost 2 credits, \"As an additional cost to play this operation, spend [click].\") are all removed: CR 1.16.5c, \"all elements of the relevant cost are removed, including additional costs, so that the total cost becomes 0.\" Synchrocyclotron's \"costs [click] less to play\" lowers the cost of playing the operation (the cost paid at CR 8.6.7b), which is already 0 and cannot go below 0 (CR 1.16.2a). Rejected reading: that Synchrocyclotron takes the click off Bryan Stinson's trigger cost, leaving 3 clicks. That click is the cost of using Bryan Stinson's ability, not a cost of playing Blue Level Clearance."
+        },
+        {
+          "at": "play-shuffle",
+          "observe": "corp.clicks",
+          "equals": 0,
+          "why": "Synchrocyclotron: \"The first double operation you play each turn costs [click] less to play.\" The text picks out one operation by order of play, and Blue Level Clearance (subtypes double, transaction; it keeps them in Archives, CR 2.16.4) was the first double operation the Corp played this turn, although its costs were ignored (CR 1.16.5c) and there was no click left to take off. Corporate Shuffle is the second double operation played this turn, so it costs the full amount: the basic action's click (CR 5.2.6e) plus \"As an additional cost to play this operation, spend [click].\" (CR 1.16.10, 1.16.10b). 2 - 2 = 0. Rejected reading: that the reduction waits for the first double operation whose cost it actually lowers, which would make Corporate Shuffle cost 1 click and leave 1. The printed text counts double operations played, not clicks saved, and no CR rule says an ordinal such as \"the first\" skips a play whose cost was ignored."
+        }
+      ]
+    },
+    {
+      "id": "8.6.3-first-double#k",
+      "example": "8.6.3-first-double",
+      "confidence": "derived",
+      "rules": [
+        "5.2.6e",
+        "8.6.2",
+        "8.6.7",
+        "9.5.1",
+        "1.16.9",
+        "1.16.5c",
+        "1.16.2a",
+        "1.16.10",
+        "1.16.10b",
+        "2.16.7e",
+        "2.16.4",
+        "9.4.1"
+      ],
+      "cards": [
+        "Synchrocyclotron",
+        "Bryan Stinson",
+        "Hedge Fund",
+        "Corporate Shuffle"
+      ],
+      "position": "It is the Corp's turn, in the action phase. The Corp has 3 clicks and 10 credits and has played no operation this turn. Synchrocyclotron and Bryan Stinson are each installed in a remote server and rezzed. Hedge Fund is faceup in Archives. HQ holds Corporate Shuffle and other cards that do not matter, and R&D has plenty of cards. The Runner has 3 credits, no Runner card is installed and the Runner does nothing.",
+      "steps": [
+        {
+          "label": "stinson-hedge",
+          "do": "The Corp uses Bryan Stinson's gained ability (\"[click]: Play a transaction operation from Archives, ignoring all costs.\") and plays Hedge Fund from Archives with it. Hedge Fund resolves (9 credits gained) and the ability finishes."
+        },
+        {
+          "label": "play-shuffle",
+          "do": "The Corp plays Corporate Shuffle from HQ with the basic action."
+        }
+      ],
+      "expect": [
+        {
+          "at": "stinson-hedge",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "The Runner has 3 credits, so \"While the Runner has fewer than 6[credit]\" holds and Bryan Stinson has \"[click]: Play a transaction operation from Archives, ignoring all costs.\" The click is the paid ability's trigger cost (CR 1.16.9, 9.5.1): 3 - 1 = 2. Hedge Fund's play cost is ignored (CR 1.16.5c) and it has no click cost. Hedge Fund's only subtype is transaction, not double (CR 2.16.7e lists Double as its own operation subtype), so Synchrocyclotron does not apply to it."
+        },
+        {
+          "at": "play-shuffle",
+          "observe": "corp.clicks",
+          "equals": 1,
+          "why": "Synchrocyclotron: \"The first double operation you play each turn costs [click] less to play.\" Hedge Fund is not a double operation, so Corporate Shuffle (double) is the first double operation the Corp plays this turn, even though it is the second operation. Its cost is the basic action's click (CR 5.2.6e) plus \"As an additional cost to play this operation, spend [click].\" (CR 1.16.10, 1.16.10b), 2 clicks, less 1 (CR 1.16.2a): 1 click. 2 - 1 = 1."
+        }
+      ]
     }
   ]
 }

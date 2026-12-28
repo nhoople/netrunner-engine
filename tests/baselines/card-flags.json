@@ -19785,6 +19785,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/keywordsAndCredits/costs.ts#effectiveOperationExtraClicks",
+          "kinds": []
+        },
+        {
           "site": "src/state/keywordsAndCredits/costs.ts#installedTrashCostCandidates",
           "kinds": []
         },
@@ -19830,6 +19834,10 @@
         },
         {
           "site": "src/state/swap/swap.ts#rootAccepts.oneOfAKind",
+          "kinds": []
+        },
+        {
+          "site": "src/state/triggers/cardLifecycleHooks.ts#noteCorpOperationPlayed",
           "kinds": []
         },
         {

@@ -43,6 +43,7 @@ import {
 import {
   fireOnPlay,
   noteCheckpointAndResolvePlay,
+  noteCorpOperationPlayed,
 } from "../../state/triggers/cardLifecycleHooks.js";
 import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
 import { placeCurrentAfterPlay } from "../../state/continuous/currents.js";
@@ -427,10 +428,8 @@ export function applyTurnAndActionKinds(
     }
 
     case "play_event_from_heap": {
-      const events = state.runner.discardPile.filter(
-        (id) =>
-          state.cards[id]?.type === "event" &&
-          canPlayByAbility(state, id, { ignoreAllCosts: true }),
+      const events = state.runner.discardPile.filter((id) =>
+        canPlayByAbility(state, id, { ignoreAllCosts: true }),
       );
       if (events.length === 0) {
         log(state, `The Shadow Net — no event in the heap can be played.`);
@@ -578,7 +577,9 @@ export function applyTurnAndActionKinds(
     case "play_current_card": {
       const card = state.cards[action.cardId];
       if (!card) return { ok: true };
-      if (!payToPlay(state, action.cardId)) return { ok: true };
+      const paid = payToPlay(state, action.cardId);
+      // Stryker disable next-line ConditionalExpression,BooleanLiteral,ObjectLiteral: defensive: only a current that can be paid for is offered, and nothing is spent between offering and playing it
+      if (!paid) return { ok: true };
       placeCurrentAfterPlay(state, action.cardId, "corp");
       log(state, `Play current ${card.title}.`);
       // Stryker disable next-line StringLiteral: equivalent: the name says what opened the checkpoint, and nothing reads it
@@ -667,6 +668,7 @@ export function applyTurnAndActionKinds(
       }
       // Play ignoring costs: fire onPlay then RFG.
       removeCardFromCurrentZone(state, cardId!);
+      noteCorpOperationPlayed(state, cardId!);
       fireOnPlay(state, cardId!);
       card.zone = "removed-from-game";
       card.faceup = true;
@@ -936,9 +938,9 @@ export function applyTurnAndActionKinds(
       shuffleRunnerStack(state);
       noteSearchConditionalAbilities(state);
       // The event is in the play area while it resolves (CR 8.6.1, 4.6.4e).
-      if (!payToPlay(state, cardId, { ignoreAdditional: true })) {
-        return { ok: true };
-      }
+      const paid = payToPlay(state, cardId, { ignoreAdditional: true });
+      // Stryker disable next-line ConditionalExpression,BooleanLiteral,ObjectLiteral: defensive: only an event that can be paid for is found, and nothing is spent between finding and playing it
+      if (!paid) return { ok: true };
       log(state, `Planned Assault — play ${card.title} from stack.`);
       fireOnPlay(state, cardId);
       return { ok: true };

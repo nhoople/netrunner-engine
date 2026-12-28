@@ -828,8 +828,6 @@ function addClickActions(
                     (gid) => gid !== id && credits >= discounted(gid),
                   )
                 : [];
-            const canPayWithPw = patchworkTrashes.length > 0;
-            if (!canPayBase && !canPayWithPw) continue;
             if (state.runner.clicks < eventClicksToPlay(state, card)) continue;
             if (!playRestrictionOk(state, id)) continue;
             // Scavenge, The Price of Freedom, Trade-In: all costs, the

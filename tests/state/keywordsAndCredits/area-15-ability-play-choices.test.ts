@@ -32,8 +32,8 @@ const labels = (s: GameState): string[] =>
   (s.pendingChoice?.options ?? []).map((o) => o.label);
 
 describe("Consulting Visit found by Mumbad City Hall costs an additional [click] (CR 1.16.4c, 1.16.10a)", () => {
-  /** Mumbad City Hall used with 5 credits and Consulting Visit found. */
-  function found(): GameState {
+  /** Mumbad City Hall used with 5 credits: the Corp is searching R&D. */
+  function searching(): GameState {
     let s = newGame({
       hq: ["mumbad-city-hall"],
       rd: ["ice-wall", "ice-wall", "consulting-visit", "hedge-fund"],
@@ -47,8 +47,11 @@ describe("Consulting Visit found by Mumbad City Hall costs an additional [click]
       cardId: "mumbad-city-hall-1",
       abilityId: "mumbad-city-hall-alliance",
     };
-    return takeOffer(act(s, use), "Consulting Visit");
+    return act(s, use);
   }
+
+  /** The same, and Consulting Visit found. */
+  const found = (): GameState => takeOffer(searching(), "Consulting Visit");
 
   it("the Corp is asked whether to play it, or to decline its additional cost", () => {
     const s = found();
@@ -72,6 +75,15 @@ describe("Consulting Visit found by Mumbad City Hall costs an additional [click]
     // Consulting Visit's own search is what the Corp chooses for now.
     expect(after.pendingChoice?.sourceId).toBe("consulting-visit-1");
     expect(labels(after)).not.toContain("Play Consulting Visit");
+  });
+
+  it("R&D is shuffled once, when the card is found, and not again when it is played (CR 8.7.3)", () => {
+    const others = (s: GameState) =>
+      s.corp.deck.filter((id) => id !== "consulting-visit-1");
+    const s = found();
+    expect(s.corp.deck).not.toEqual(searching().corp.deck);
+    const after = takeOffer(s, "Play Consulting Visit");
+    expect(others(after)).toEqual(others(s));
   });
 
   it("declining pays nothing, plays nothing, and leaves it in R&D (CR 1.16.4c)", () => {
@@ -121,6 +133,24 @@ describe("Same Old Thing: only an additional cost may be declined (CR 1.2.4, 1.1
     expect(after.cards["isolation-1"]!.zone).toBe("runner:heap");
     expect(after.cards["easy-mark-1"]!.zone).toBe("runner:heap");
     expect(after.cards["fan-site-1"]!.zone).toBe("runner:installed");
+  });
+
+  it("the event it plays is trashed by the Runner, faceup, before it resolves (CR 3.5.1, 8.6.7g)", () => {
+    const s = used("easy-mark");
+    const played = applyAction(s, {
+      type: "choose_option",
+      optionId: "play-heap:easy-mark-1",
+    });
+    if (!played.ok) throw new Error(played.error);
+    expect(played.events).toContainEqual(
+      expect.objectContaining({
+        kind: "trash_card",
+        card: "easy-mark-1",
+        by: "runner",
+      }),
+    );
+    expect(played.state.cards["easy-mark-1"]!.faceup).toBe(true);
+    expect(played.state.runner.credits).toBe(s.runner.credits + 3);
   });
 
   it("control: with only Easy Mark there, it cannot be declined", () => {
@@ -174,6 +204,24 @@ describe("Accelerated Diagnostics: the play cost is paid as modified, additional
   it("with 11 credits Restructure is offered at 11", () => {
     expect(labels(looked(11))).toEqual([
       "Play Restructure (11¢)",
+      "Play Blue Level Clearance (3¢)",
+      "Play no more of them",
+    ]);
+  });
+
+  it("a double is offered with no [click] left, its additional [click] being ignored", () => {
+    const s = looked(10);
+    s.corp.clicks = 0;
+    s.pendingChoice = null;
+    const looking = ["restructure", "blue-level-clearance", "ice-wall"];
+    run(s, {
+      op: "do",
+      action: {
+        kind: "accelerated_diagnostics",
+        cardIds: looking.map((id) => `top-${id}`),
+      },
+    });
+    expect(labels(s)).toEqual([
       "Play Blue Level Clearance (3¢)",
       "Play no more of them",
     ]);
@@ -519,16 +567,52 @@ it("the operation played by the basic action is trashed by the Corp (CR 8.6.7g)"
   );
 });
 
-describe("a double played by the basic action before Synchrocyclotron is rezzed", () => {
-  it("does not use up the discount of the turn's first double after it (CR 1.16.2a)", () => {
-    let s = newGame({
-      hq: ["synchrocyclotron", "blue-level-clearance", "corporate-shuffle"],
-    });
-    s = corpInstall(s, "synchrocyclotron-1", "new");
-    s = toCorpAction(s);
-    s.corp.credits = 20;
-    s.corp.clicks = 3;
-    s = act(s, { type: "play_operation", cardId: "blue-level-clearance-1" });
-    expect(s.turn.doubleOpClickDiscountUsedThisTurn ?? false).toBe(false);
+it("Plutus offers the transactions in Archives, and no other operation there (CR 1.2.1)", () => {
+  let s = newGame({
+    hq: ["plutus", "hedge-fund", "beanstalk-royalties", "celebrity-gift"],
   });
+  s = corpInstall(s, "plutus-1", "new");
+  // How Plutus was rezzed and these came to be in Archives does not matter.
+  s.cards["plutus-1"]!.rezzed = true;
+  s.cards["plutus-1"]!.faceup = true;
+  const there = ["hedge-fund-1", "beanstalk-royalties-1", "celebrity-gift-1"];
+  setZone(s, "corp:archives", there);
+  for (const id of there) s.cards[id]!.faceup = true;
+  s.corp.credits = 20;
+  const result = evalEffect(
+    { state: s, sourceId: "plutus-1" },
+    { op: "do", action: { kind: "may_play_transaction_from_archives" } },
+  );
+  expect(result.ok).toBe(true);
+  expect(labels(s)).toEqual([
+    "Decline",
+    "Play Hedge Fund from Archives",
+    "Play Beanstalk Royalties from Archives",
+  ]);
+});
+
+it("New Angeles Sol plays the current it offers for its play cost, as an operation played this turn (CR 1.16.4a, 8.6.7d)", () => {
+  // Its trigger never fires in a game yet (filed, area 11), so the ability is
+  // resolved on its own.
+  const s = newGame({
+    hq: ["scarcity-of-resources"],
+    corpIdentity: "new-angeles-sol-your-news",
+  });
+  setZone(s, "corp:hq", ["scarcity-of-resources-1"]);
+  const run = (effect: Effect) => {
+    s.pendingChoice = null;
+    const done = evalEffect({ state: s, sourceId: s.corp.identityId }, effect);
+    if (!done.ok) throw new Error(done.error);
+  };
+  run({ op: "do", action: { kind: "play_current_from_hq_or_archives" } });
+  const offered = s.pendingChoice!.options.find((o) =>
+    o.label.includes("Scarcity of Resources"),
+  );
+  const { credits, clicks } = s.corp;
+  run(offered!.effect);
+  expect(s.corp.credits).toBe(credits - 1);
+  expect(s.corp.clicks).toBe(clicks);
+  expect(s.corp.hand).toEqual([]);
+  expect(s.cards["scarcity-of-resources-1"]!.zone).toBe("corp:play-area");
+  expect(s.turn.corpOperationsPlayedThisTurn).toBe(1);
 });

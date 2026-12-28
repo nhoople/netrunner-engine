@@ -34,7 +34,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | Section | Title | Owner | Split subrules | `src/` cites | Test cites | Test files |
 |---|---|---|---|---|---|---|
 | 1.1 | General | reference |  | 1 | 2 | 2 |
-| 1.2 | Golden Rules | reference |  | 269 | 1108 | 275 |
+| 1.2 | Golden Rules | reference |  | 269 | 1112 | 276 |
 | 1.3 | Symbols | reference |  | 0 | 1 | 1 |
 | 1.4 | Deck Construction | area 16 |  | 7 | 55 | 9 |
 | 1.5 | Extra Cards | area 16 |  | 38 | 66 | 17 |
@@ -48,7 +48,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 168 | 396 | 111 |
 | 1.14 | Ownership and Control | area 11 |  | 116 | 352 | 130 |
 | 1.15 | Targets | area 11 |  | 83 | 467 | 144 |
-| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 462 | 1517 | 298 |
+| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 464 | 1523 | 300 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 46 | 106 | 47 |
 | 1.18 | Advancing Cards | area 12 |  | 29 | 113 | 41 |
 | 1.19 | Trashing | area 1 |  | 132 | 103 | 58 |
@@ -69,14 +69,14 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 2.13 | Faction Affiliation | reference |  | 0 | 3 | 1 |
 | 2.14 | Influence Cost | area 16 |  | 2 | 16 | 5 |
 | 2.15 | Card Type | reference |  | 0 | 4 | 3 |
-| 2.16 | Subtypes | reference |  | 2 | 22 | 8 |
+| 2.16 | Subtypes | reference |  | 3 | 24 | 9 |
 | 2.17 | Text Box | reference |  | 0 | 3 | 1 |
 | 2.18 | Server Indicator | reference |  | 1 | 6 | 4 |
 | 3.1 | Identities | reference |  | 10 | 18 | 9 |
 | 3.2 | Agendas | reference |  | 2 | 17 | 8 |
 | 3.3 | Assets | reference |  | 1 | 6 | 2 |
 | 3.4 | Ice | reference |  | 10 | 14 | 10 |
-| 3.5 | Operations | reference | 3.5.1 → area 11 | 20 | 15 | 8 |
+| 3.5 | Operations | reference | 3.5.1 → area 11 | 20 | 16 | 9 |
 | 3.6 | Upgrades | reference | 3.6.5 → area 5 | 3 | 13 | 6 |
 | 3.7 | Events | reference |  | 7 | 17 | 8 |
 | 3.8 | Hardware | reference | 3.8.5 → area 6 | 1 | 9 | 3 |
@@ -117,13 +117,13 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.3 | Arranging and Rearranging Cards | area 2 |  | 30 | 97 | 20 |
 | 8.4 | Drawing Cards | area 13 |  | 51 | 47 | 20 |
 | 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 485 | 1698 | 260 |
-| 8.6 | Playing Events and Operations | area 11 |  | 118 | 195 | 53 |
-| 8.7 | Searching for Cards | area 13 |  | 251 | 573 | 84 |
+| 8.6 | Playing Events and Operations | area 11 |  | 118 | 203 | 55 |
+| 8.7 | Searching for Cards | area 13 |  | 251 | 576 | 84 |
 | 8.8 | Swapping Cards | area 3 |  | 103 | 247 | 47 |
 | 9.1 | General | fidelity |  | 167 | 487 | 117 |
 | 9.2 | Timing and Priority | fidelity |  | 215 | 611 | 166 |
 | 9.3 | Interpreting Card Text | fidelity |  | 95 | 243 | 90 |
-| 9.4 | Static Abilities | standardization |  | 8 | 70 | 15 |
+| 9.4 | Static Abilities | standardization |  | 8 | 73 | 16 |
 | 9.5 | Paid Abilities | area 11 |  | 135 | 103 | 44 |
 | 9.6 | Conditional Abilities | fidelity |  | 281 | 646 | 156 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 9 | 2 |

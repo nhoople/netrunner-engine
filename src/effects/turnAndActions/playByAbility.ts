@@ -11,7 +11,6 @@ import {
   additionalClicksToPlay,
   additionalCreditsToPlay,
   doubleEventAdditionalCostIgnoredBy,
-  eventAdditionalClicks,
   playPrice,
 } from "../../state/keywordsAndCredits/playCosts.js";
 import { spendCredits } from "../../state/keywordsAndCredits/spendCredits.js";
@@ -32,11 +31,6 @@ function spendAdditionalClicks(
 ): void {
   if (card.side === "corp") {
     state.corp.clicks -= extra;
-    // A printed additional [click] that costs less was discounted, once a
-    // turn (Synchrocyclotron).
-    if (extra < eventAdditionalClicks(card)) {
-      state.turn.doubleOpClickDiscountUsedThisTurn = true;
-    }
     return;
   }
   state.runner.clicks -= extra;
@@ -87,7 +81,7 @@ export function payToPlay(
   // Stryker disable next-line StringLiteral: equivalent: the name says what opened the checkpoint, and nothing reads it
   withCostCheckpoint(state, "effect.play", () => {
     spendCredits(state, side, price + additionalCredits, playingCard(cardId));
-    if (!opts.ignoreAdditional) spendAdditionalClicks(state, card, extra);
+    spendAdditionalClicks(state, card, extra);
     if (!ignoresCosts && card.playAdditionalCostForfeitAgenda) {
       forfeitForPlay(state, side);
     }

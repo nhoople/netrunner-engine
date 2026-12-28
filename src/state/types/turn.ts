@@ -1333,9 +1333,10 @@ export interface TurnBookkeeping {
   /** Ryō Phoenix: first successful-after-sub ability already fired this turn. */
   ryoPhoenixFiredThisTurn: boolean;
   /**
-   * Synchrocyclotron: first-double click discount already applied this Corp turn.
+   * Synchrocyclotron: the Corp has played a double operation this turn, by the
+   * basic action or an ability, whether or not anything lowered its cost.
    */
-  doubleOpClickDiscountUsedThisTurn: boolean;
+  doubleOperationPlayedThisTurn: boolean;
   /**
    * Tungsten Tailor: gain-credit-on-break-lte-strength already used this turn.
    */
