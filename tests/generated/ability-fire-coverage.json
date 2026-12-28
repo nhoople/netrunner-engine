@@ -8,12 +8,12 @@
     "abilities": 2303,
     "firedInPlayouts": 126,
     "neverFired": 2177,
-    "neverFiredNoTest": 508,
+    "neverFiredNoTest": 507,
     "neverRun": 46,
     "byArea": {
       "area 1": {
         "neverFired": 285,
-        "noTest": 44,
+        "noTest": 43,
         "neverRun": 3
       },
       "area 2": {
@@ -777,7 +777,7 @@
     "director-haas-pet-project#2": 5,
     "dirty-laundry#1": 9,
     "disposable-hq#1": 4,
-    "distract-the-masses#1": 1,
+    "distract-the-masses#1": 3,
     "distributed-tracing#2": 2,
     "district-99#1": 8,
     "diversion-of-funds#2": 3,
@@ -992,6 +992,7 @@
     "gebrselassie#1": 12,
     "gemini#0": 3,
     "gene-splicer#1": 1,
+    "genotyping#1": 1,
     "georgia-emelyov#1": 6,
     "georgia-emelyov#2": 3,
     "ghosttongue#2": 5,
@@ -1053,7 +1054,7 @@
     "hayley-kaplan-universal-scholar#0": 2,
     "heartbeat#2": 4,
     "hearts-and-minds#0": 6,
-    "hedge-fund#0": 251,
+    "hedge-fund#0": 255,
     "helheim-servers#1": 5,
     "heliamphora#1": 4,
     "helium-3-deposit#0": 3,
@@ -1062,7 +1063,7 @@
     "hemorrhage#1": 5,
     "herald#3": 3,
     "herald#4": 7,
-    "heritage-committee#1": 5,
+    "heritage-committee#1": 6,
     "hermes#2": 12,
     "high-risk-investment#1": 1,
     "high-stakes-job#1": 2,
@@ -1164,7 +1165,7 @@
     "jak-sinclair#2": 2,
     "janaina-jk-dumont-kindelan#1": 5,
     "janaina-jk-dumont-kindelan#2": 5,
-    "jarogniew-mercs#1": 9,
+    "jarogniew-mercs#1": 10,
     "jeitinho#1": 12,
     "jinteki-biotech-life-imagined#3": 6,
     "john-masanori#1": 8,
@@ -1593,7 +1594,7 @@
     "pravdivost-consulting-political-solutions#0": 7,
     "precognition#0": 14,
     "predictive-planogram#0": 8,
-    "preemptive-action#2": 4,
+    "preemptive-action#2": 6,
     "priority-construction#1": 5,
     "priority-requisition#0": 10,
     "prisec#1": 4,
@@ -1874,7 +1875,7 @@
     "strike-fund#0": 1,
     "strike-fund#1": 10,
     "sub-boost#0": 6,
-    "subcontract#1": 40,
+    "subcontract#1": 41,
     "subliminal-messaging#0": 3,
     "success#2": 7,
     "successful-demonstration#1": 1,
@@ -2091,7 +2092,7 @@
     "waiver#0": 2,
     "wake-implant-v2a-jrj#1": 5,
     "wake-implant-v2a-jrj#2": 6,
-    "wake-up-call#3": 1,
+    "wake-up-call#3": 2,
     "wall-of-static#0": 20,
     "wall-to-wall#1": 2,
     "wanton-destruction#1": 2,
@@ -8907,7 +8908,7 @@
         "class": "play",
         "name": "The Runner gains 2[credit]. Trash up to 2 cards from HQ, then shuffle up to 2 cards from Archives into R&D. Remove Distract the Masses from the game instead of trashing it.",
         "area": "area 15",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 3
       }
     ],
@@ -11310,7 +11311,7 @@
         "class": "play",
         "name": "Trash the top 2 cards of R&D, then shuffle up to 4 cards from Archives into R&D. Remove Genotyping from the game instead of trashing it.",
         "area": "area 1",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 2
       }
     ],
@@ -12178,7 +12179,7 @@
         "ability": "heritage-committee#1",
         "class": "play",
         "area": "area 13",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 2
       }
     ],
@@ -13370,7 +13371,7 @@
         "class": "conditional",
         "name": "When you install this resource, take 1 tag. Load X power counters onto this resource, where X is equal to the number of tags you have plus 3. When this resource is empty, trash it.",
         "area": "area 15",
-        "tests": 9,
+        "tests": 10,
         "sweeps": 1
       },
       {
@@ -17940,7 +17941,7 @@
         "ability": "preemptive-action#2",
         "class": "play",
         "area": "area 13",
-        "tests": 4,
+        "tests": 6,
         "sweeps": 2
       }
     ],
@@ -21096,7 +21097,7 @@
         "ability": "subcontract#1",
         "class": "play",
         "area": "area 11",
-        "tests": 40,
+        "tests": 41,
         "sweeps": 3
       }
     ],
@@ -23560,7 +23561,7 @@
         "class": "play",
         "name": "Choose 1 installed piece of hardware or non-virtual resource. The Runner must either trash that card or suffer 4 meat damage. Remove this operation from the game.",
         "area": "area 11",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 3
       }
     ],
