@@ -307,7 +307,21 @@ describe("a cost that trashes from the grip asks the Runner which card (CR 1.16.
     expect(after.pendingChoice?.prompt).toBe(
       "Choose a card to trash from the grip as a cost (1 of 1).",
     );
-    after = pickCost(after, "g-3");
+    const paid = applyAction(after, {
+      type: "choose_option",
+      optionId: "cost-card:g-3",
+    });
+    if (!paid.ok) throw new Error(paid.error);
+    // The Runner's own trash, to pay a cost (CR 1.16.3).
+    expect(paid.events).toContainEqual(
+      expect.objectContaining({
+        kind: "trash_card",
+        card: "g-3",
+        by: "runner",
+        cause: "cost",
+      }),
+    );
+    after = paid.state;
     expect(after.cards["g-3"].zone).toBe("runner:heap");
     expect(after.runner.hand).toContain("g-2");
     expect(after.pendingCost).toBeUndefined();
