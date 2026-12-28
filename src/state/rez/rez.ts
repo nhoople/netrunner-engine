@@ -918,6 +918,7 @@ export function rezCard(
     const cost = costAsPayment(
       ctx,
       payableEffectCost(state, additional.effect, cardId),
+      // Stryker disable next-line StringLiteral: equivalent: the payer matters only to a cost in credits, and no card's own additional cost to rez is one
       "corp",
     );
     const r = evalEffect(
