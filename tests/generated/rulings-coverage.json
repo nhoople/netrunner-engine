@@ -5,9 +5,9 @@
     "rulings": 1461,
     "cards": 893,
     "superseded": 200,
-    "fullyTested": 934,
-    "partlyTested": 302,
-    "filed": 180,
+    "fullyTested": 937,
+    "partlyTested": 300,
+    "filed": 179,
     "unreachable": 45,
     "uncited": 0
   },
@@ -63,9 +63,9 @@
     {
       "type": "operation",
       "rulings": 126,
-      "fullyTested": 68,
-      "partlyTested": 27,
-      "filed": 26,
+      "fullyTested": 71,
+      "partlyTested": 25,
+      "filed": 25,
       "uncited": 0
     },
     {
@@ -1853,7 +1853,7 @@
     "heritage-committee#2": [],
     "heritage-committee#3": [
       "rulings-3b-operation-1.test.ts › Heritage Committee: it plays as normal once a Jinteki card has left the game and fewer than 6 are left (ruling 3)",
-      "rulings-3b-operation-1.test.ts › Heritage Committee: it plays as normal after Genotyping removes itself from the game (ruling 3; filed, area 13, CR 4.1.2b: a card is in both the play area and removed from game)"
+      "rulings-3b-operation-1.test.ts › Heritage Committee: it plays as normal after Genotyping removes itself from the game (ruling 3; CR 4.1.2b)"
     ],
     "hermes#1": [
       "rulings-3b-hardware-2.test.ts › Hermes: the only unrezzed card goes to HQ when an agenda is stolen, and the Runner cannot decline (ruling 1)"
@@ -3617,8 +3617,8 @@
       "rulings-operation.test.ts › Predictive Planogram: resolving both, the Corp may draw first and then gain (ruling 1; filed, area 11, CR 9.12.6b: both modes resolve in printed order)"
     ],
     "preemptive-action#1": [
-      "rulings-2-operation-2.test.ts › Preemptive Action: after it resolves the Corp's action phase ends, so the clicks left go unused (ruling 1; filed, area 13, CR 4.1.2b: a card is in both the play area and removed from game)",
-      "rulings-2-operation-2.test.ts › Preemptive Action: played first with Subcontract, it ends the action phase, no second operation is played and Subcontract is trashed (ruling 1; follow-up; filed, area 13, CR 4.1.2b: a card is in both the play area and removed from game)"
+      "rulings-2-operation-2.test.ts › Preemptive Action: after it resolves the Corp's action phase ends, so the clicks left go unused (ruling 1; CR 4.1.2b)",
+      "rulings-2-operation-2.test.ts › Preemptive Action: played first with Subcontract, it ends the action phase, no second operation is played and Subcontract is trashed (ruling 1; CR 4.1.2b)"
     ],
     "pretty-mary-da-silva#1": [
       "rulings-3c-resource-1.test.ts › “Pretty” Mary da Silva: she resolves before Mwanza City Grid allows more accesses, so she adds none: 4 cards of R&D and the grid (ruling 1; filed, cut C, CR 7.3.5b, 9.6.5d: with her choice the grid counts twice and she still adds 1, 8 cards in all)",
@@ -5062,8 +5062,8 @@
       "rulings-3c-hardware-1.test.ts › WAKE Implant v2A-JRJ: control, with nothing to prevent the damage a card is trashed from the grip and it is installed all the same (ruling 1)"
     ],
     "wake-up-call#1": [
-      "rulings-2-operation-2.test.ts › Wake Up Call: it cannot be played when the Runner has no installed hardware or non-virtual resource (ruling 1; follow-up)",
-      "rulings-2-operation-2.test.ts › Wake Up Call: the Runner trashes the chosen Jarogniew Mercs even with another resource installed (ruling 1; filed, area 13, CR 4.1.2b: a card is in both the play area and removed from game)"
+      "rulings-2-operation-2.test.ts › Wake Up Call: the Runner trashes the chosen Jarogniew Mercs even with another resource installed (ruling 1; CR 4.1.2b)",
+      "rulings-2-operation-2.test.ts › Wake Up Call: it cannot be played when the Runner has no installed hardware or non-virtual resource (ruling 1; follow-up)"
     ],
     "wall-to-wall#1": [
       "rulings-2-asset-2.test.ts › Wall to Wall: the Corp picks each instruction after the last has resolved, in any order, not all 3 up front (ruling 1)",
@@ -5335,7 +5335,6 @@
     "hard-hitting-news#1",
     "harvester#1",
     "hellion-beta-test#1",
-    "heritage-committee#3",
     "hermes#3",
     "hippo#2",
     "hippo#3",
@@ -5527,7 +5526,6 @@
     "virtual-service-agent#1",
     "virtual-service-agent#3",
     "wage-workers#7",
-    "wake-up-call#1",
     "wall-to-wall#1",
     "weyland-consortium-built-to-last#4",
     "whistleblower#1",
@@ -5671,7 +5669,6 @@
     "poetri-luxury-brands-all-the-rage#3",
     "political-dealings#2",
     "prana-condenser#1",
-    "preemptive-action#1",
     "pretty-mary-da-silva#1",
     "psychokinesis#1",
     "puffer#1",
