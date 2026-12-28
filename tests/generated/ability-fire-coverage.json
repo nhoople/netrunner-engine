@@ -336,17 +336,17 @@
     "tests/playout/timing-walk-standard-eternal.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Standard and Eternal seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 23,
     "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 32,
     "tests/printed/printed-board.test.ts > printed one-instruction subroutines > changes the board by the number printed on the subroutine": 60,
-    "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 15 (keywords and credits): positions whose test failed on the engine (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 55,
+    "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 15 (keywords and credits): positions whose test failed on the engine (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 56,
     "tests/state/visibility/two-worlds.test.ts > (outside a test)": 730,
-    "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > follows the last option when a choice has two ways to continue": 319,
+    "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > follows the last option when a choice has two ways to continue": 317,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > refuses an encounter ability with no encounter, and passes that check once one is open": 28,
-    "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > skips an instruction with no card to act on, and continues once a card is there": 314,
+    "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > skips an instruction with no card to act on, and continues once a card is there": 312,
     "tests/timing/choice-timing.test.ts > conditional abilities resolve on their turn step > follows a choice opened when the turn, run, encounter, or success step resolves": 232,
     "tests/timing/choice-timing.test.ts > interrupt windows and subroutine resolution > resolves the next unbroken subroutine on its encounter step": 299,
     "tests/timing/choice-timing.test.ts > interrupt windows and subroutine resolution > uses an interrupt-only ability while that interrupt is open": 29,
     "tests/timing/choice-timing.test.ts > later turn steps > resolves turn end, approach, pass, breach, and access": 73,
     "tests/timing/choice-timing.test.ts > later turn steps > scores an agenda from its server and steals an accessed agenda": 109,
-    "tests/timing/choice-timing.test.ts > paid-ability choices stay on the step that allowed them > refuses a paid ability with no window open, and keeps a choice on that step": 319
+    "tests/timing/choice-timing.test.ts > paid-ability choices stay on the step that allowed them > refuses a paid ability with no window open, and keeps a choice on that step": 317
   },
   "handBuiltTests": {
     "15-minutes#2": 1,
@@ -380,7 +380,7 @@
     "aggressive-secretary#1": 13,
     "aggressive-trendsetting#0": 3,
     "aghora#2": 13,
-    "aginfusion-new-miracles-for-a-new-world#0": 13,
+    "aginfusion-new-miracles-for-a-new-world#0": 14,
     "aimor#0": 5,
     "airbladex-jsrf-ed#3": 6,
     "airbladex-jsrf-ed#4": 2,
@@ -429,7 +429,7 @@
     "anvil#0": 7,
     "anvil#1": 2,
     "anvil#2": 2,
-    "apex-invasive-predator#2": 226,
+    "apex-invasive-predator#2": 227,
     "apocalypse#1": 36,
     "archangel#2": 34,
     "archangel#3": 23,
@@ -532,7 +532,7 @@
     "bling#3": 11,
     "bling#4": 6,
     "blockade-runner#0": 1,
-    "bloo-moose#1": 4,
+    "bloo-moose#1": 6,
     "bloodletter#0": 9,
     "bloom#0": 10,
     "bloom#1": 12,
@@ -1015,7 +1015,7 @@
     "grim#1": 3,
     "grubber#0": 1,
     "guard#1": 4,
-    "guinea-pig#0": 15,
+    "guinea-pig#0": 16,
     "gyri-labyrinth#0": 2,
     "haas-bioroid-engineering-the-future#0": 27,
     "haas-bioroid-precision-design#1": 219,
@@ -1109,7 +1109,7 @@
     "hypoxia#1": 6,
     "iain-stirling-retired-spook#0": 2,
     "ibrahim-salem#3": 14,
-    "ice-wall#2": 314,
+    "ice-wall#2": 316,
     "ichi-1-0#0": 5,
     "ichi-1-0#1": 5,
     "ichi-1-0#2": 4,
@@ -1488,7 +1488,7 @@
     "no-one-home#1": 4,
     "noise-hacker-extraordinaire#1": 2,
     "nonequivalent-exchange#0": 1,
-    "null-whistleblower#1": 7,
+    "null-whistleblower#1": 8,
     "nuvem-sa-law-of-the-land#0": 8,
     "nyusha-sable-sintashta-symphonic-prodigy#1": 19,
     "nyusha-sable-sintashta-symphonic-prodigy#2": 10,
@@ -1705,7 +1705,7 @@
     "rolodex#1": 2,
     "ronin#1": 2,
     "rook#1": 19,
-    "rosetta-2-0#0": 20,
+    "rosetta-2-0#0": 21,
     "rototurret#0": 6,
     "rototurret#1": 7,
     "rover-algorithm#0": 4,
@@ -2174,7 +2174,7 @@
     "aggressive-secretary#1": 2,
     "aggressive-trendsetting#0": 1,
     "aghora#2": 6,
-    "aginfusion-new-miracles-for-a-new-world#0": 5,
+    "aginfusion-new-miracles-for-a-new-world#0": 3,
     "aiki#0": 3,
     "aiki#1": 3,
     "aiki#2": 3,
@@ -3714,7 +3714,7 @@
     "rolodex#0": 1,
     "ronin#1": 2,
     "rook#1": 5,
-    "rosetta-2-0#0": 6,
+    "rosetta-2-0#0": 3,
     "rotary#3": 2,
     "rototurret#0": 3,
     "rototurret#1": 2,
@@ -4588,8 +4588,8 @@
         "class": "paid",
         "name": "aginfusion-redirect",
         "area": "area 1",
-        "tests": 13,
-        "sweeps": 5
+        "tests": 14,
+        "sweeps": 3
       }
     ],
     "aiki": [
@@ -5028,7 +5028,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may install 1 card from your grip facedown.",
         "area": "area 6",
-        "tests": 226,
+        "tests": 227,
         "sweeps": 2
       }
     ],
@@ -6204,7 +6204,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may remove 1 card in the heap from the game. If you do, gain 2[credit].",
         "area": "area 2",
-        "tests": 4,
+        "tests": 6,
         "sweeps": 2
       }
     ],
@@ -11652,7 +11652,7 @@
         "class": "play",
         "name": "Trash your grip. Gain 10[credit].",
         "area": "area 1",
-        "tests": 15,
+        "tests": 16,
         "sweeps": 3
       }
     ],
@@ -12730,7 +12730,7 @@
         "class": "subroutine",
         "name": "iw-etr",
         "area": "area 14",
-        "tests": 314,
+        "tests": 316,
         "sweeps": 4
       }
     ],
@@ -16810,7 +16810,7 @@
         "class": "conditional",
         "name": "Once per turn → When you encounter a piece of ice, you may trash 1 card from your grip. If you do, that ice gets –2 strength for the remainder of this run.",
         "area": "area 1",
-        "tests": 7,
+        "tests": 8,
         "sweeps": 0
       }
     ],
@@ -19224,8 +19224,8 @@
         "class": "paid",
         "name": "rosetta-2-0-search",
         "area": "area 13",
-        "tests": 20,
-        "sweeps": 6
+        "tests": 21,
+        "sweeps": 3
       }
     ],
     "rotary": [
