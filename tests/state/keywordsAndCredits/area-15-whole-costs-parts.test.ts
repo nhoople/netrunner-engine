@@ -9,7 +9,10 @@ import type { Primitive } from "../../../src/effects/ir/primitive.js";
 import { paidOption } from "../../../src/effects/keywordsAndCredits/paidOptions.js";
 import { evalEffect } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
-import { payCost } from "../../../src/state/keywordsAndCredits/costs.js";
+import {
+  abilityCost,
+  payCost,
+} from "../../../src/state/keywordsAndCredits/costs.js";
 import {
   canPayAll,
   canPayCost,
@@ -377,5 +380,15 @@ describe("A card trashed by a run effect (CR 1.14.5)", () => {
         by: "corp",
       }),
     );
+  });
+});
+
+describe("A cost counted from the encounter (CR 1.16.1, 1.16.2b)", () => {
+  it("Baklan Bochkin's counters cannot be paid while no ice is encountered, however many he has", () => {
+    const s = bare();
+    const baklan = putCard(s, "baklan-bochkin", "runner:installed");
+    baklan.powerCounters = 9;
+    const cost = abilityCost(baklan.paidAbilities![0]!, s, baklan);
+    expect(canPayCost(s, "runner", cost, baklan)).toBe(false);
   });
 });

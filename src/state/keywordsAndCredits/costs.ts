@@ -319,8 +319,8 @@ export function abilityCost(
     (base.creditsPerEncounterSubroutine ?? 0) > 0 &&
     state.run?.encounter
   ) {
-    const ice = state.cards[state.run.encounter.iceId];
-    const subs = ice?.subroutines?.length ?? 0;
+    const ice = state.cards[state.run.encounter.iceId]!;
+    const subs = ice.subroutines!.length;
     const per = base.creditsPerEncounterSubroutine ?? 0;
     base.credits = (base.credits ?? 0) + per * subs;
     delete base.creditsPerEncounterSubroutine;
@@ -336,7 +336,7 @@ export function abilityCost(
     delete base.powerCountersEqualEncounterStrength;
   } else if (base.powerCountersEqualEncounterStrength) {
     // Not encountering — unpayable.
-    base.powerCounters = (base.powerCounters ?? 0) + 999;
+    base.powerCounters = 999;
     delete base.powerCountersEqualEncounterStrength;
   }
   // Recon Drone: "X[credit], [trash]". X is chosen with the action and paid
@@ -624,8 +624,7 @@ export function releaseSetAsideHostedCards(state: GameState): void {
   state.resolvingSetAsideHosted = undefined;
   let restored = 0;
   for (const id of pending.cardIds) {
-    const card = state.cards[id];
-    if (!card) continue;
+    const card = state.cards[id]!;
     if (card.zone !== "runner:set-aside" && card.zone !== "corp:set-aside") {
       continue;
     }
@@ -736,7 +735,7 @@ export function payCost(
     if (source && (cost.addHostedCardsToHq ?? 0) > 0) {
       for (const id of takeCostCards(
         state,
-        source.hostedCardIds ?? [],
+        source.hostedCardIds!,
         cost.addHostedCardsToHq ?? 0,
         "first",
       )) {

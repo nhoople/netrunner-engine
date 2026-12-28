@@ -193,6 +193,8 @@ describe("What a cost of X credits may be (CR 1.16.1, 9.1.6a)", () => {
     });
     expect(s.pendingChoice?.options).toHaveLength(3);
     expect(labels(s)!.map((l) => /\d+/.exec(l)?.[0])).toEqual(["0", "1", "2"]);
+    // Nothing beside X: Recon Drone's X trashes no card.
+    expect(labels(s)!.filter((l) => /trash/i.test(l))).toEqual([]);
   });
 });
 

@@ -246,6 +246,10 @@ describe("Dummy Box needs a grip card of the same type (CR 1.16.1)", () => {
     trashCard(s, "prog", { by: "corp" });
     const asked = must(s, useBox);
     expect(optionIds(asked)).toEqual(["cost-card:grip-a", "cost-card:grip-b"]);
+    expect(asked.pendingChoice).toMatchObject({
+      chooser: "runner",
+      prompt: "Choose a card to trash from the grip as a cost (1 of 1).",
+    });
     const t = must(asked, {
       type: "choose_option",
       optionId: "cost-card:grip-b",
