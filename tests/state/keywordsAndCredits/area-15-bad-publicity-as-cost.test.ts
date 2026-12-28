@@ -107,6 +107,10 @@ describe("Bad publicity taken as a cost does not meet Broadcast Square (CR 1.16.
     s = act(s, { type: "play_event", cardId: "leverage-1" });
     const before = snapshot(s);
     expect(s.pendingChoice?.chooser).toBe("corp");
+    expect(s.pendingChoice?.options.map((o) => o.label)).toEqual([
+      "Take 2 bad publicity",
+      "Decline — Runner prevents all damage until their next turn",
+    ]);
     s = act(s, optionFor(s, "Take 2 bad publicity"));
     expect(s.trace).toBeNull();
     expect(s.corp.badPublicity).toBe((before.corp.badPublicity ?? 0) + 2);
