@@ -374,10 +374,7 @@ describe("Trashing Daniela Jorge Inácio with Political Operative, X being her t
       cardId: "political-operative-1",
       abilityId: "political-operative-trash",
     });
-    const her = s.pendingChoice?.options.find((o) =>
-      o.label.includes("Daniela Jorge Inácio"),
-    );
-    s = act(s, { type: "choose_option", optionId: her!.id });
+    s = act(s, { type: "choose_option", optionId: "cost-x:2" });
     expectAsked(s);
     // Its own cost is already paid: Political Operative and X credits.
     expectStateDelta(start, s, {

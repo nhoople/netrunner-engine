@@ -37,6 +37,8 @@ import {
   encounterBeginsConditional,
   approachedIceMissesStipulation,
   abilityCostsXCredits,
+  effectWithChosenX,
+  chosenXNote,
   costBeginsWithClick,
   paidAbilityOpenIn,
   payCost,
@@ -405,6 +407,17 @@ export function paidAbilityXCostPayer(
   const ability = paidAbilityOn(state, cardId, abilityId);
   if (!card || !ability || !abilityCostsXCredits(ability)) return null;
   return paidAbilityPayer(state, card, ability);
+}
+
+/** What the payer reads beside X, or null when X says it all. */
+export function paidAbilityXNote(
+  state: GameState,
+  cardId: string,
+  abilityId: string,
+  x: number,
+): string | null {
+  const ability = paidAbilityOn(state, cardId, abilityId);
+  return ability ? chosenXNote(state, ability, x) : null;
 }
 
 /**
@@ -1091,7 +1104,8 @@ export function usePaidAbility(
     return walked;
   }
 
-  const pre = validatePaidEffect(ctx, ability.effect);
+  const effect = effectWithChosenX(state, ability);
+  const pre = validatePaidEffect(ctx, effect);
   if (pre !== null) {
     return fail(pre.error, pre.cites);
   }
@@ -1129,11 +1143,11 @@ export function usePaidAbility(
     deferContinuationAfter(state, {
       sourceId: cardId,
       payerSide: payer,
-      effects: [ability.effect],
+      effects: [effect],
     });
     applied = { ok: true };
   } else {
-    applied = evalEffect(ctx, ability.effect);
+    applied = evalEffect(ctx, effect);
   }
   returnSetAsideVirusCounters(state);
   finishTrashAbilityIfResolved(state, card);

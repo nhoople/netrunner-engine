@@ -173,7 +173,8 @@
     "1.16.1a-feedback-filter-fairchild",
     "1.16.4b-same-old-thing-donut",
     "1.16.10b-same-old-thing-lucky-find",
-    "1.16.4b-sudden-commandment-donut"
+    "1.16.4b-sudden-commandment-donut",
+    "1.16.2c-political-operative-x"
   ],
   "cases": [
     {
@@ -16367,6 +16368,325 @@
           "observe": "corp.clicks",
           "equals": 1,
           "why": "Synchrocyclotron: \"The first double operation you play each turn costs [click] less to play.\" Hedge Fund is not a double operation, so Corporate Shuffle (double) is the first double operation the Corp plays this turn, even though it is the second operation. Its cost is the basic action's click (CR 5.2.6e) plus \"As an additional cost to play this operation, spend [click].\" (CR 1.16.10, 1.16.10b), 2 clicks, less 1 (CR 1.16.2a): 1 click. 2 - 1 = 1."
+        }
+      ]
+    },
+    {
+      "id": "1.16.2c-political-operative-x#a",
+      "example": "1.16.2c-political-operative-x",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.2c",
+        "1.16.3",
+        "9.5.7b",
+        "9.5.7c",
+        "1.15.2",
+        "1.19.4",
+        "4.4.6b"
+      ],
+      "cards": [
+        "Political Operative",
+        "PAD Campaign"
+      ],
+      "position": "The Runner's turn, action window (a paid ability may be used there). The Runner has 4 credits and Political Operative installed. The Corp has one rezzed PAD Campaign (trash cost 4) in the root of a remote server and no other installed card. No effect changes trash costs.",
+      "steps": [
+        {
+          "label": "pay",
+          "do": "The Runner uses Political Operative's ability with X = 4, trashing Political Operative and paying 4 credits. Read once the cost is paid and before the card to trash is trashed."
+        },
+        {
+          "label": "trash",
+          "do": "The Runner names PAD Campaign as the rezzed card to trash, and the instruction resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pay",
+          "observe": "legal(pay)",
+          "equals": true,
+          "why": "Printed: \"[trash], X[credit]: Trash 1 rezzed card with trash cost equal to X.\" CR 1.16.2c: \"Before a player pays such a cost, they choose and announce a positive integer or 0 to be the value for X.\" X = 4 matches PAD Campaign's trash cost and the Runner has 4 credits (CR 1.16.1)."
+        },
+        {
+          "at": "pay",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "4 credits less X = 4. CR 9.5.7b: the trigger cost is paid before the instruction."
+        },
+        {
+          "at": "pay",
+          "observe": "zone(Political Operative)",
+          "equals": "heap",
+          "why": "[trash] is part of the trigger cost (CR 1.19.4), paid at CR 9.5.7b together with the credits."
+        },
+        {
+          "at": "pay",
+          "observe": "zone(PAD Campaign)",
+          "equals": "root:remote",
+          "why": "CR 9.5.7c: targets for the instruction are announced after the cost is paid, and the instruction resolves at 9.5.7e. PAD Campaign is still installed when the cost has been paid."
+        },
+        {
+          "at": "pay",
+          "observe": "rezzed(PAD Campaign)",
+          "equals": true,
+          "why": "Nothing has acted on it yet."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives",
+          "why": "\"Trash 1 rezzed card with trash cost equal to X\": PAD Campaign is rezzed and its trash cost 4 equals X."
+        },
+        {
+          "at": "trash",
+          "observe": "faceup(PAD Campaign)",
+          "equals": true,
+          "why": "CR 4.4.6b: \"If a Corp card is visible to the Runner when it is trashed or discarded, it is put in Archives faceup.\" It was rezzed."
+        },
+        {
+          "at": "trash",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "Nothing further is paid or gained."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Political Operative)",
+          "equals": "heap",
+          "why": "It was trashed as the cost."
+        }
+      ]
+    },
+    {
+      "id": "1.16.2c-political-operative-x#b",
+      "example": "1.16.2c-political-operative-x",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.2c"
+      ],
+      "cards": [
+        "Political Operative",
+        "PAD Campaign"
+      ],
+      "position": "As #a, but the Runner has 3 credits. One rezzed PAD Campaign (trash cost 4) is in the root of a remote server; the Corp has no other installed card and no effect changes trash costs.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner tries to use Political Operative's ability with X = 4, the value needed to trash PAD Campaign."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": false,
+          "why": "Printed: \"[trash], X[credit]: Trash 1 rezzed card with trash cost equal to X.\" Only a card \"with trash cost equal to X\" can be trashed, so trashing PAD Campaign needs X = 4, and the Runner has 3 credits. CR 1.16.1: \"If a player cannot pay the full cost of an action or ability all at once ... they cannot use the effect associated with that cost.\" (A use with X of 3 or less is another move and could not trash PAD Campaign; it is not read here.)"
+        },
+        {
+          "at": "use",
+          "observe": "zone(PAD Campaign)",
+          "equals": "root:remote",
+          "why": "The ability was not used with X = 4, so PAD Campaign cannot be trashed this way."
+        },
+        {
+          "at": "use",
+          "observe": "installed(Political Operative)",
+          "equals": true,
+          "why": "The cost is paid in full or not at all (CR 1.16.1): [trash] is not paid without the 4 credits."
+        },
+        {
+          "at": "use",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "No part of the cost is paid."
+        }
+      ]
+    },
+    {
+      "id": "1.16.2c-political-operative-x#c",
+      "example": "1.16.2c-political-operative-x",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.2a",
+        "1.16.2c"
+      ],
+      "cards": [
+        "Political Operative",
+        "PAD Campaign",
+        "Encryption Protocol"
+      ],
+      "position": "As #a (the Runner has 4 credits and Political Operative installed; a rezzed PAD Campaign, printed trash cost 4, is in the root of a remote server), and the Corp also has a rezzed Encryption Protocol in the root of a second remote server. Encryption Protocol reads \"The trash cost of all installed cards is increased by 1.\"",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner tries to use Political Operative's ability with X = 4 and trash PAD Campaign."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "trashCost(PAD Campaign)",
+          "equals": 5,
+          "why": "Not a README key: the card's current trash cost. Printed 4, and Encryption Protocol: \"The trash cost of all installed cards is increased by 1.\" Political Operative's cards-pin ruling 1 says trash cost modifiers count for its ability. So X must be 5 to trash PAD Campaign."
+        },
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": false,
+          "why": "Printed: \"[trash], X[credit]: Trash 1 rezzed card with trash cost equal to X.\" With PAD Campaign's trash cost at 5, X = 4 does not match it, and X = 5 cannot be paid from 4 credits (CR 1.16.1, 1.16.2c: \"The chosen value must follow any applicable restrictions\")."
+        },
+        {
+          "at": "use",
+          "observe": "zone(PAD Campaign)",
+          "equals": "root:remote",
+          "why": "It cannot be trashed with X = 4, and X = 5 cannot be paid."
+        },
+        {
+          "at": "use",
+          "observe": "installed(Political Operative)",
+          "equals": true,
+          "why": "No cost was paid, so it was not trashed."
+        },
+        {
+          "at": "use",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "No cost was paid."
+        }
+      ]
+    },
+    {
+      "id": "1.2.1-social-engineering#a",
+      "example": "1.2.1-social-engineering",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.1",
+        "1.16.2",
+        "1.16.2a",
+        "1.16.2d",
+        "1.16.4a",
+        "1.16.8",
+        "2.3.1",
+        "6.9.2b",
+        "8.1.2",
+        "8.1.2d",
+        "8.1.2e",
+        "8.6.2",
+        "9.6.13b",
+        "9.12.1a",
+        "9.12.1d"
+      ],
+      "cards": [
+        "Social Engineering",
+        "Xanadu",
+        "Ice Wall"
+      ],
+      "position": "The Runner's turn, action phase, the Runner's first click. The Runner has 5 credits, Social Engineering (event, play cost 2) in the grip and Xanadu installed. The Corp has 10 credits and one piece of ice: an unrezzed Ice Wall (printed rez cost 1, no advancement counters) protecting HQ. No other card changes a cost.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Social Engineering as their first click and chooses Ice Wall."
+        },
+        {
+          "label": "rez",
+          "do": "The Runner runs HQ. In the paid ability window of the approach to Ice Wall, the Corp rezzes it. Read once the rez is complete and Social Engineering's ability has resolved."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "Social Engineering's play cost is 2 (CR 8.6.2: playing an event requires paying its play cost): 5 - 2 = 3. Xanadu changes rez costs only. Its instruction gives nothing yet: \"If the Corp rezzes that piece of ice this turn\" has not happened."
+        },
+        {
+          "at": "play",
+          "observe": "corp.credits",
+          "equals": 10,
+          "why": "Nothing the Corp pays or gains has happened."
+        },
+        {
+          "at": "rez",
+          "observe": "corp.credits",
+          "equals": 8,
+          "why": "Xanadu: \"The rez cost of each piece of ice is increased by 1[credit].\" CR 1.16.2a: take the default value (1) and apply \"each effect that increases the cost\": 1 + 1 = 2. CR 8.1.2e: \"the Corp pays its rez cost (accounting for any modifiers or additional costs)\". 10 - 2 = 8."
+        },
+        {
+          "at": "rez",
+          "observe": "rezzed(Ice Wall)",
+          "equals": true,
+          "why": "CR 6.9.2b: in the approach window \"the Corp can rez the approached piece of ice\". The Corp can pay the cost of 2 from 10 credits, and CR 8.1.2e: after paying and a checkpoint \"the Corp turns the card faceup\"."
+        },
+        {
+          "at": "rez",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Social Engineering: \"Choose an unrezzed piece of ice. If the Corp rezzes that piece of ice this turn, gain credits equal to its rez cost.\" The Corp rezzed the chosen ice this turn (the ability lasts \"this turn\", CR 9.6.13b), so the Runner gains its rez cost. Reading chosen: its rez cost is 2. Xanadu: \"The rez cost of each piece of ice is increased by 1[credit].\" says the rez cost itself is increased, not only what the Corp pays, and a value is found from its default by applying the effects that change it (CR 1.16.2a, 9.12.1a; characteristics begin from the printed ones and take the active effects, CR 9.12.1d). CR 1.16.2d has an ability that \"needs to know the value of a cost in a context where that cost is not being paid\" drop only X, not the modifiers. Where CR 2.3.1 (\"a number that appears in the top-left corner\") and CR 1.16.8 (\"listed on the card itself\") would fix the rez cost at the printed 1, Xanadu's text contradicts them and wins (CR 1.2.1). So 3 + 2 = 5. Reading rejected: \"its rez cost\" is the printed number 1 and Xanadu only raises the payment, giving the Runner 3 + 1 = 4. Running costs a click and no credits."
+        }
+      ]
+    },
+    {
+      "id": "1.2.1-social-engineering#b",
+      "example": "1.2.1-social-engineering",
+      "confidence": "derived",
+      "rules": [
+        "1.16.2a",
+        "1.16.8",
+        "2.3.1",
+        "6.9.2b",
+        "8.1.2",
+        "8.1.2d",
+        "8.1.2e",
+        "8.6.2",
+        "9.6.13b"
+      ],
+      "cards": [
+        "Social Engineering",
+        "Ice Wall"
+      ],
+      "position": "As #a without Xanadu. The Runner's turn, action phase, the Runner's first click. The Runner has 5 credits and Social Engineering (event, play cost 2) in the grip, and nothing installed. The Corp has 10 credits and one piece of ice: an unrezzed Ice Wall (printed rez cost 1, no advancement counters) protecting HQ. No card changes a cost.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Social Engineering as their first click and chooses Ice Wall."
+        },
+        {
+          "label": "rez",
+          "do": "The Runner runs HQ. In the paid ability window of the approach to Ice Wall, the Corp rezzes it. Read once the rez is complete and Social Engineering's ability has resolved."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "Social Engineering's play cost is 2 (CR 8.6.2): 5 - 2 = 3. Its instruction gives nothing until the Corp rezzes the chosen ice."
+        },
+        {
+          "at": "play",
+          "observe": "corp.credits",
+          "equals": 10,
+          "why": "Nothing the Corp pays or gains has happened."
+        },
+        {
+          "at": "rez",
+          "observe": "corp.credits",
+          "equals": 9,
+          "why": "CR 8.1.2d: \"Before rezzing a card, the Corp must pay that card's rez cost.\" Ice Wall's rez cost is the printed 1 (CR 2.3.1, 1.16.8) and no effect modifies it (CR 1.16.2a): 10 - 1 = 9."
+        },
+        {
+          "at": "rez",
+          "observe": "rezzed(Ice Wall)",
+          "equals": true,
+          "why": "CR 6.9.2b: in the approach window \"the Corp can rez the approached piece of ice\". CR 8.1.2e: after paying and a checkpoint \"the Corp turns the card faceup\"."
+        },
+        {
+          "at": "rez",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Social Engineering: \"Choose an unrezzed piece of ice. If the Corp rezzes that piece of ice this turn, gain credits equal to its rez cost.\" The Corp rezzed the chosen ice this turn (CR 9.6.13b), and Ice Wall's rez cost is the printed 1 with nothing modifying it: 3 + 1 = 4. Running costs a click and no credits."
         }
       ]
     }

@@ -15,6 +15,10 @@ export function maybeFireCompanionInstallOrSpendCredits(
   state: GameState,
 ): void {
   if (state.turn.companionInstallOrSpendCreditsFiredThisTurn) return;
+  // Only the turn's first install or spend counts, whether or not a Keiko is
+  // active to see it: credits spent to install Keiko are spent before it is
+  // active (CR 8.5.16d, 8.5.16e, 9.6.5b).
+  state.turn.companionInstallOrSpendCreditsFiredThisTurn = true;
   let gained = 0;
   let label = "";
   for (const id of state.runner.installed) {
@@ -26,7 +30,6 @@ export function maybeFireCompanionInstallOrSpendCredits(
     if (!label) label = card!.title;
   }
   if (gained <= 0) return;
-  state.turn.companionInstallOrSpendCreditsFiredThisTurn = true;
   state.runner.credits += gained;
   log(
     state,

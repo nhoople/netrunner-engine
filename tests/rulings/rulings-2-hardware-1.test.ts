@@ -1154,7 +1154,7 @@ describe("Keiko", () => {
     expect(s.runner.credits).toBe(credits - 3 + 1);
   });
 
-  it.skip("Keiko: when a Paladin Poemu credit pays Keiko's install cost, Keiko is not yet active and the Runner gains nothing (ruling 1; follow-up; filed, area 15, CR 8.5.16d: Keiko is active while its install cost is paid by Paladin Poemu)", () => {
+  it("Keiko: when a Paladin Poemu credit pays Keiko's install cost, Keiko is not yet active and the Runner gains nothing (ruling 1; follow-up; CR 8.5.16d)", () => {
     let s = newGame({ grip: ["keiko", "paladin-poemu"] });
     s = endTurn(s);
     s = runnerInstall(s, "paladin-poemu-1");

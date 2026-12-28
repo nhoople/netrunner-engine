@@ -30,7 +30,11 @@ import {
   withCostCheckpoint,
   occurCheckpoint,
 } from "../../legality/checkpoints.js";
-import { effectiveIceStrength } from "../../cards/stubs.js";
+import {
+  effectiveIceStrength,
+  runnerTrashCostForCard,
+} from "../../cards/stubs.js";
+import type { Effect } from "../../effects/ir/effect.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
 import { hostCard, unhostCard } from "../hostingAndTrash/host.js";
 import { removeCardFromGame } from "../uninstallAndPosition/uninstall.js";
@@ -207,7 +211,74 @@ export function approachedIceMissesStipulation(
  * the `creditsX` cost field).
  */
 export function abilityCostsXCredits(ability: PaidAbility): boolean {
-  return Boolean(ability.cost?.creditsX);
+  return Boolean(ability.cost?.creditsX) || trashesByTrashCostX(ability);
+}
+
+/**
+ * Political Operative: "[trash], X[credit]: Trash 1 rezzed card with trash
+ * cost equal to X." Its card data names only the [trash], so the X is read
+ * from what the ability does.
+ */
+function trashesByTrashCostX(ability: PaidAbility): boolean {
+  const { effect } = ability;
+  return (
+    effect.op === "do" &&
+    effect.action.kind === "trash_rezzed_paying_trash_cost"
+  );
+}
+
+/** The rezzed cards whose trash cost, as it is now, is `x` (CR 1.16.2). */
+export function rezzedCardsWithTrashCost(
+  state: GameState,
+  x: number,
+): string[] {
+  return Object.values(state.servers)
+    .flatMap((server) => [...server.root, ...server.ice])
+    .filter((id) => {
+      const card = state.cards[id];
+      return (
+        card?.rezzed &&
+        typeof card.trashCost === "number" &&
+        runnerTrashCostForCard(state, id) === x
+      );
+    });
+}
+
+/**
+ * What choosing X would let an ability trash, for the payer to read beside it.
+ * Any X they can pay may be chosen (CR 1.16.2c), also one that trashes
+ * nothing.
+ */
+export function chosenXNote(
+  state: GameState,
+  ability: PaidAbility,
+  x: number,
+): string | null {
+  if (!trashesByTrashCostX(ability)) return null;
+  const titles = rezzedCardsWithTrashCost(state, x).map(
+    (id) => state.cards[id]!.title,
+  );
+  return titles.length > 0
+    ? `trash ${[...new Set(titles)].join(" or ")}`
+    : "trash nothing";
+}
+
+/**
+ * What an ability does, with the X its payer chose written in, so it still
+ * knows X if it has to wait for a choice its cost's checkpoint opened.
+ */
+export function effectWithChosenX(
+  state: GameState,
+  ability: PaidAbility,
+): Effect {
+  const { effect } = ability;
+  if (
+    effect.op === "do" &&
+    effect.action.kind === "trash_rezzed_paying_trash_cost"
+  ) {
+    return { ...effect, action: { ...effect.action, x: state.costX ?? 0 } };
+  }
+  return effect;
 }
 
 export function abilityCost(
@@ -248,7 +319,7 @@ export function abilityCost(
   }
   // Recon Drone: "X[credit], [trash]". X is chosen with the action and paid
   // with the trash (CR 1.16.1, 9.1.6a).
-  if (base.creditsX) {
+  if (abilityCostsXCredits(ability)) {
     base.credits = (base.credits ?? 0) + (state?.costX ?? 0);
     delete base.creditsX;
   }

@@ -372,7 +372,7 @@ describe("Violet Level Clearance", () => {
 // ---------------------------------------------------------------------------
 
 describe("Product Recall", () => {
-  it.skip("Product Recall: the credits gained count Industrial Genomics' increase to the trash cost (ruling 3; filed, area 15, CR 1.2.1: the gain ignores the trash cost increase)", () => {
+  it("Product Recall: the credits gained count Industrial Genomics' increase to the trash cost (ruling 3; CR 1.2.1)", () => {
     let s = newGame({
       hq: [
         "pad-campaign",

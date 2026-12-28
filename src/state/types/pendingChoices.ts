@@ -47,6 +47,8 @@ export interface PendingCost {
    * the values of X the action can be taken with (CR 1.16.1, 9.1.6a).
    */
   xValues?: number[];
+  /** What the payer reads beside each of `xValues`, in the same order. */
+  xNotes?: (string | null)[];
   /**
    * With `anyNumber`: candidates the payer must pick before stopping, the
    * cards an install trashes anyway (CR 8.5.6a).

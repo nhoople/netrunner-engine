@@ -796,7 +796,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     expect(walkThrough(s).accessed).toHaveLength(1);
   });
 
-  it.skip("Councilman: the credits to pay are the rez cost after modifiers such as Breaker Bay Grid's (ruling 1; filed, area 15, CR 1.2.1: the printed rez cost is used, not the modified one)", () => {
+  it("Councilman: the credits to pay are the rez cost after modifiers such as Breaker Bay Grid's (ruling 1; CR 1.2.1, 1.16.2)", () => {
     let s = newGame({
       hq: ["pad-campaign", "breaker-bay-grid"],
       grip: ["councilman"],

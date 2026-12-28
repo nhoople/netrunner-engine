@@ -184,6 +184,7 @@ import { rezAsset, rezIce } from "./rez.js";
 import {
   findPaidAbility,
   paidAbilityXCostPayer,
+  paidAbilityXNote,
   resolveGeistAfterTrashCost,
   usePaidAbility,
 } from "./paidAbility.js";
@@ -712,17 +713,16 @@ function applyActionOnCopy(state: GameState, action: Action): ApplyResult {
         for: "use",
         cardId: action.cardId,
       });
-      const xValues: number[] = [];
-      for (let x = 0; x <= cap; x++) {
-        if (tryWithCostCards(state, { ...action, costX: x }).ok) {
-          xValues.push(x);
-        }
-      }
+      const xValues = Array.from({ length: cap + 1 }, (_, x) => x).filter(
+        (x) => tryWithCostCards(state, { ...action, costX: x }).ok,
+      );
       if (xValues.length === 0) {
         return applyWithCostCards(state, { ...action, costX: 0 }, undefined);
       }
       const asking = cloneState(state);
-      openCostXChoice(asking, action, xPayer, action.cardId, xValues);
+      openCostXChoice(asking, action, xPayer, action.cardId, xValues, (x) =>
+        paidAbilityXNote(state, action.cardId, action.abilityId, x),
+      );
       return ok(asking);
     }
     if (!xPayer && action.costX !== undefined) {

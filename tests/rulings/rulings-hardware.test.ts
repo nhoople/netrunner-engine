@@ -280,7 +280,7 @@ describe("Mâché", () => {
     installRunner(s, "political-operative", "po-1");
     s.timingKey = "runner.actionPaw";
     s = must(s, paidAbility(s, "po-1")!);
-    if (s.pendingChoice) s = pick(s, "root-1");
+    s = pick(s, "cost-x:4");
     s = drive(s, atRunnerAction);
     expect(s.corp.discardPile).toContain("root-1");
     expect(s.cards["ma-1"]!.powerCounters ?? 0).toBe(0);

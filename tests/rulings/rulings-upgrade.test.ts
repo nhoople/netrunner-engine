@@ -129,7 +129,7 @@ describe("AMAZE Amusements", () => {
     installRunner(s, "political-operative", "po-1");
     s.timingKey = "runner.actionPaw";
     s = must(s, paidAbility(s, "po-1")!);
-    s = pick(s, "up-1");
+    s = pick(s, "cost-x:3");
     s = drive(s, (x) => x.timingKey === "runner.takeAction");
     expect(s.corp.discardPile).toContain("up-1");
     s = must(s, { type: "basic_run", serverId: serverOf(s, "ht-1") });

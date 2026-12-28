@@ -5,9 +5,9 @@
     "rulings": 1461,
     "cards": 893,
     "superseded": 200,
-    "fullyTested": 928,
-    "partlyTested": 305,
-    "filed": 183,
+    "fullyTested": 934,
+    "partlyTested": 302,
+    "filed": 180,
     "unreachable": 45,
     "uncited": 0
   },
@@ -23,9 +23,9 @@
     {
       "type": "resource",
       "rulings": 179,
-      "fullyTested": 109,
-      "partlyTested": 47,
-      "filed": 20,
+      "fullyTested": 112,
+      "partlyTested": 45,
+      "filed": 19,
       "uncited": 0
     },
     {
@@ -39,9 +39,9 @@
     {
       "type": "ice",
       "rulings": 171,
-      "fullyTested": 118,
+      "fullyTested": 119,
       "partlyTested": 29,
-      "filed": 22,
+      "filed": 21,
       "uncited": 0
     },
     {
@@ -63,16 +63,16 @@
     {
       "type": "operation",
       "rulings": 126,
-      "fullyTested": 67,
+      "fullyTested": 68,
       "partlyTested": 27,
-      "filed": 27,
+      "filed": 26,
       "uncited": 0
     },
     {
       "type": "hardware",
       "rulings": 124,
-      "fullyTested": 75,
-      "partlyTested": 36,
+      "fullyTested": 76,
+      "partlyTested": 35,
       "filed": 9,
       "uncited": 0
     },
@@ -1061,8 +1061,8 @@
       "rulings-3b-program-1.test.ts › Corsair: its strength-lowering ability cannot be used in the action phase, nor in the windows of a run on HQ before and after the encounter with Ice Wall (ruling 1; CR 9.5.6c)"
     ],
     "councilman#1": [
-      "rulings-2-resource-1.test.ts › Councilman: Worlds Plaza's lower rez cost applies only while its ability resolves, so Councilman pays the full rez cost (ruling 1; follow-up)",
-      "rulings-2-resource-1.test.ts › Councilman: the credits to pay are the rez cost after modifiers such as Breaker Bay Grid's (ruling 1; filed, area 15, CR 1.2.1: the printed rez cost is used, not the modified one)"
+      "rulings-2-resource-1.test.ts › Councilman: the credits to pay are the rez cost after modifiers such as Breaker Bay Grid's (ruling 1; CR 1.2.1, 1.16.2)",
+      "rulings-2-resource-1.test.ts › Councilman: Worlds Plaza's lower rez cost applies only while its ability resolves, so Councilman pays the full rez cost (ruling 1; follow-up)"
     ],
     "counter-surveillance#1": [
       "rulings-2-resource-1.test.ts › Counter Surveillance: with fewer credits than tags when the run succeeds, the Runner cannot pay and accesses nothing (ruling 1)",
@@ -2220,7 +2220,7 @@
     ],
     "keiko#1": [
       "rulings-2-hardware-1.test.ts › Keiko: installing Keiko, the turn's first companion install, gains the Runner 1 credit (ruling 1)",
-      "rulings-2-hardware-1.test.ts › Keiko: when a Paladin Poemu credit pays Keiko's install cost, Keiko is not yet active and the Runner gains nothing (ruling 1; follow-up; filed, area 15, CR 8.5.16d: Keiko is active while its install cost is paid by Paladin Poemu)"
+      "rulings-2-hardware-1.test.ts › Keiko: when a Paladin Poemu credit pays Keiko's install cost, Keiko is not yet active and the Runner gains nothing (ruling 1; follow-up; CR 8.5.16d)"
     ],
     "keros-mcintyre#1": [
       "rulings-2-resource-1.test.ts › Keros Mcintyre: a derez the Corp carries out for Muertos Gang Member does not trigger it (ruling 1)",
@@ -2643,7 +2643,7 @@
       "rulings-3b-hardware-2.test.ts › Masterwork (v37): the first hardware of the turn installed with Topan: Ormas Leader lets the Runner choose whether to draw or to suffer the meat damage first (ruling 2; filed, area 11, CR 9.2.8d: the damage is done at once and Masterwork never draws)"
     ],
     "masvingo#1": [
-      "rulings-2-ice-1.test.ts › Masvingo: unrezzed with 2 advancement counters, Hernando Cortez adds no cost to rez it, so the Corp pays only 3 (ruling 1; filed, area 15, CR 1.2.1: Hernando Cortez adds a rez cost)"
+      "rulings-2-ice-1.test.ts › Masvingo: unrezzed with 2 advancement counters, Hernando Cortez adds no cost to rez it, so the Corp pays only 3 (ruling 1; CR 1.2.1, 1.16.2)"
     ],
     "matryoshka#1": [
       "rulings-3b-program-2.test.ts › Matryoshka: the copies it hosts are not installed, so with only it installed the Runner cannot shuffle 2 installed cards into the stack to steal Degree Mill (ruling 1; CR 1.13.2a, 4.6.5h)"
@@ -3360,7 +3360,7 @@
       "rulings-2-program-2.test.ts › Paintbrush: with no run after it is used, the gained subtype ends as the turn passes to the Corp, so on the Runner's next run Mongoose cannot break Ice Wall (ruling 2)"
     ],
     "paladin-poemu#1": [
-      "rulings-2-resource-2.test.ts › Paladin Poemu: spending its credit to install Keiko gives no Keiko credit, since Keiko is not active while its install cost is paid (ruling 1; filed, area 15, CR 8.5.16d: Keiko is active while its install cost is paid by Paladin Poemu)"
+      "rulings-2-resource-2.test.ts › Paladin Poemu: spending its credit to install Keiko gives no Keiko credit, since Keiko is not active while its install cost is paid (ruling 1; CR 8.5.16d)"
     ],
     "palana-foods-sustainable-growth#2": [
       "rulings-2-identity-1.test.ts › Pālanā Foods: the Corp gains 1 credit for Safety First's draw on the Runner's turn and 1 for Drug Dealer's draw on the Corp's turn (ruling 2; filed, area 15, CR 1.2.1: the Corp gains no credits)"
@@ -3581,7 +3581,7 @@
     "political-operative#1": [
       "rulings-2-resource-2.test.ts › Political Operative: Scrubber's credits, which pay only trash costs, cannot pay its X (ruling 1)",
       "rulings-2-resource-2.test.ts › Political Operative: with 3 credits in the pool it trashes Adonis Campaign, trash cost 3 (ruling 1)",
-      "rulings-2-resource-2.test.ts › Political Operative: its X follows modified trash costs, so with Skulljack Adonis Campaign is trashed for 2 (ruling 1; follow-up; filed, area 15, CR 1.2.1: modified trash costs are not used)"
+      "rulings-2-resource-2.test.ts › Political Operative: its X follows modified trash costs, so with Skulljack Adonis Campaign is trashed for 2 (ruling 1; follow-up; CR 1.2.1, 1.16.2)"
     ],
     "populist-rally#1": [
       "rulings-2-event-2.test.ts › Populist Rally: it can be played when the Corp already has 0 clicks to spend on their next turn (ruling 1; outdated, docs/cr-removed-rules.md: CR version 25.04 removed the rule it rests on)",
@@ -3646,7 +3646,7 @@
     ],
     "product-recall#2": [],
     "product-recall#3": [
-      "rulings-2-operation-2.test.ts › Product Recall: the credits gained count Industrial Genomics' increase to the trash cost (ruling 3; filed, area 15, CR 1.2.1: the gain ignores the trash cost increase)"
+      "rulings-2-operation-2.test.ts › Product Recall: the credits gained count Industrial Genomics' increase to the trash cost (ruling 3; CR 1.2.1)"
     ],
     "prognostic-q-loop#1": [
       "rulings-2-hardware-1.test.ts › Prognostic Q-Loop: a program it installs costs its install cost as well as the 1 credit to use it (ruling 1)"
@@ -5295,7 +5295,6 @@
     "complete-image#1",
     "consume#1",
     "corporate-scandal#1",
-    "councilman#1",
     "credit-crash#1",
     "cupellation#5",
     "detente#2",
@@ -5362,7 +5361,6 @@
     "juli-moreira-lee#2",
     "juli-moreira-lee#3",
     "kabonesa-wu-netspace-thrillseeker#1",
-    "keiko#1",
     "khusyuk#1",
     "knowledge-seeker#1",
     "la-costa-grid#1",
@@ -5441,7 +5439,6 @@
     "physarum-entangler#1",
     "pichacao#1",
     "political-graffiti#1",
-    "political-operative#1",
     "predictive-planogram#1",
     "pretty-mary-da-silva#3",
     "privileged-access#2",
@@ -5649,7 +5646,6 @@
     "mammon#1",
     "manuel-lattes-de-moura#1",
     "mass-commercialization#1",
-    "masvingo#1",
     "mayfly#2",
     "medium#1",
     "megaprix-qualifier#3",
@@ -5666,7 +5662,6 @@
     "omar-keung-conspiracy-theorist#3",
     "otoroshi#1",
     "otoroshi#2",
-    "paladin-poemu#1",
     "palana-foods-sustainable-growth#2",
     "panchatantra#2",
     "pelangi#1",
@@ -5678,7 +5673,6 @@
     "prana-condenser#1",
     "preemptive-action#1",
     "pretty-mary-da-silva#1",
-    "product-recall#3",
     "psychokinesis#1",
     "puffer#1",
     "quarantine-system#1",

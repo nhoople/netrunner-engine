@@ -207,6 +207,9 @@ const UNOBSERVED: Record<string, string[]> = {
   "area-15": [
     "1.10.4c-napd-overclock counters(Overclock,credit)",
     "10.6.2-fairchild-fund installed(Net Shield)",
+    "1.16.2c-political-operative-x#a zone(PAD Campaign)",
+    "1.16.2c-political-operative-x#a rezzed(PAD Campaign)",
+    "1.16.2c-political-operative-x#a zone(PAD Campaign)",
   ],
   "rulings-sample-4": ["overclock#1 counters(Overclock,credit)"],
   // The engine gives no state to read these in, or no way to build the position.

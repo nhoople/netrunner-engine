@@ -374,7 +374,7 @@ Card counts are from cards `v1.148.10` (2016 cards).
 | `derez_one_protecting_server` | `cardId: string`, `serverId: string`, `remaining: number`, `required?: boolean` | 0 | engine |
 | `derez_per_advancement_on_self` | — | 1 | card |
 | `derez_remote_ice` | — | 1 | card |
-| `derez_resolve` | `cardId: string` | 0 | engine |
+| `derez_resolve` | `cardId: string`, `paid?: true` | 0 | engine |
 | `derez_rezzed_this_turn` | — | 1 | card |
 | `derez_source` | — | 3 | card |
 | `derez_unless_protecting_attacked` | — | 1 | card |
@@ -1848,7 +1848,7 @@ Card counts are from cards `v1.148.10` (2016 cards).
 | `trash_rezzed_ice_additional_cost` | — | 1 | card |
 | `trash_rezzed_ice_gain_credits` | `amount: number` | 1 | card |
 | `trash_rezzed_ice_gain_credits_resolve` | `cardId: string`, `amount: number` | 0 | engine |
-| `trash_rezzed_paying_trash_cost` | — | 1 | card |
+| `trash_rezzed_paying_trash_cost` | `x?: number` | 1 | card |
 | `trash_runner_install_lte` | `maxInstallCost: number` | 0 | engine |
 | `trash_runner_rig_card` | `cardId: string` | 0 | engine |
 | `trash_runner_rig_card_record_program_cost` | `cardId: string` | 0 | engine |

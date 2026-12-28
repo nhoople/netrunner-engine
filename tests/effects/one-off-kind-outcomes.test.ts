@@ -9165,7 +9165,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     });
   });
 
-  it("Political Operative: pays trash cost to trash a rezzed card", () => {
+  it("Political Operative: trashes the rezzed card whose trash cost is the X already paid", () => {
     const s = createInitialState();
     put(s, "political-operative", "po-1", "runner:installed");
     const pad = put(s, "pad-campaign", "pad-1", "server:remote-1:root");
@@ -9178,17 +9178,12 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       ice: [],
       root: ["pad-1"],
     };
-    runKind(s, "po-1", "trash_rezzed_paying_trash_cost");
-    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(
-      expect.arrayContaining(["po:pad-1"]),
-    );
-    const after = applyAction(s, {
-      type: "choose_option",
-      optionId: "po:pad-1",
-    });
-    if (!after.ok) throw new Error(after.error);
-    expect(after.state.runner.credits).toBe(1); // 5 - trashCost 4
-    expect(after.state.corp.discardPile).toContain("pad-1");
+    runKind(s, "po-1", "trash_rezzed_paying_trash_cost", { x: 3 });
+    expect(s.corp.discardPile).not.toContain("pad-1");
+    runKind(s, "po-1", "trash_rezzed_paying_trash_cost", { x: 4 });
+    expect(s.pendingChoice).toBeFalsy();
+    expect(s.corp.discardPile).toContain("pad-1");
+    expect(s.runner.credits).toBe(5);
   });
 
   it("Sadaka: trashes 1 HQ card then 1 resource", () => {
