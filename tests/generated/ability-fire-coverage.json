@@ -8,7 +8,7 @@
     "abilities": 2303,
     "firedInPlayouts": 126,
     "neverFired": 2177,
-    "neverFiredNoTest": 516,
+    "neverFiredNoTest": 515,
     "neverRun": 46,
     "byArea": {
       "area 1": {
@@ -78,7 +78,7 @@
       },
       "area 15": {
         "neverFired": 436,
-        "noTest": 120,
+        "noTest": 119,
         "neverRun": 15
       },
       "fidelity": {
@@ -350,7 +350,7 @@
   },
   "handBuiltTests": {
     "15-minutes#2": 1,
-    "24-7-news-cycle#1": 14,
+    "24-7-news-cycle#1": 21,
     "a-teia-ip-recovery#1": 20,
     "aaron-marron#1": 6,
     "aaron-marron#2": 1,
@@ -361,7 +361,7 @@
     "above-the-law#0": 8,
     "acacia#0": 2,
     "accelerated-beta-test#0": 14,
-    "accelerated-diagnostics#0": 21,
+    "accelerated-diagnostics#0": 22,
     "account-siphon#1": 29,
     "active-policing#2": 9,
     "ad-blitz#2": 11,
@@ -499,7 +499,7 @@
     "barry-baz-wong-tri-maf-veteran#1": 24,
     "basilar-synthgland-2kvj#1": 1,
     "bastion#0": 2,
-    "beanstalk-royalties#0": 99,
+    "beanstalk-royalties#0": 103,
     "beatriz-friere-gonzalez#1": 2,
     "because-i-can#1": 4,
     "begemot#2": 2,
@@ -536,7 +536,7 @@
     "bloodletter#0": 9,
     "bloom#0": 10,
     "bloom#1": 12,
-    "blue-level-clearance#1": 6,
+    "blue-level-clearance#1": 7,
     "blue-sun-powering-the-future#0": 7,
     "blueberry-diesel#0": 12,
     "boi-tata#1": 4,
@@ -614,7 +614,7 @@
     "cataloguer#3": 6,
     "cayambe-grid#0": 1,
     "cbi-raid#1": 1,
-    "celebrity-gift#1": 8,
+    "celebrity-gift#1": 10,
     "cell-portal#0": 14,
     "cerberus-lady-h1#2": 2,
     "cerebral-cast#1": 1,
@@ -677,7 +677,7 @@
     "conduit#1": 9,
     "congratulations#0": 1,
     "constellation-protocol#0": 6,
-    "consulting-visit#2": 21,
+    "consulting-visit#2": 24,
     "contaminate#0": 3,
     "contract-killer#1": 5,
     "conundrum#1": 4,
@@ -689,7 +689,7 @@
     "corporate-sales-team#0": 1,
     "corporate-sales-team#1": 2,
     "corporate-sales-team#2": 2,
-    "corporate-shuffle#1": 2,
+    "corporate-shuffle#1": 6,
     "corporate-town#1": 9,
     "corporate-troubleshooter#0": 3,
     "corporate-war#0": 4,
@@ -744,6 +744,7 @@
     "datasucker#0": 30,
     "datasucker#1": 5,
     "davinci#1": 4,
+    "day-job#1": 1,
     "ddos#0": 4,
     "dean-lister#1": 7,
     "debbie-downtown-moreira#2": 1,
@@ -1050,7 +1051,7 @@
     "hayley-kaplan-universal-scholar#0": 2,
     "heartbeat#2": 4,
     "hearts-and-minds#0": 6,
-    "hedge-fund#0": 236,
+    "hedge-fund#0": 242,
     "helheim-servers#1": 5,
     "heliamphora#1": 4,
     "helium-3-deposit#0": 3,
@@ -1293,7 +1294,7 @@
     "lotus-haze#1": 11,
     "luana-campos#1": 12,
     "lucky-charm#1": 1,
-    "lucky-find#1": 7,
+    "lucky-find#1": 10,
     "lycan#2": 9,
     "lycian-multi-munition#1": 9,
     "lycian-multi-munition#3": 7,
@@ -1403,7 +1404,7 @@
     "modded#0": 4,
     "monolith#3": 1,
     "moon-pool#0": 16,
-    "moshing#1": 8,
+    "moshing#1": 9,
     "mother-goddess#2": 2,
     "motivation#0": 4,
     "mr-hendrik#0": 11,
@@ -1732,7 +1733,7 @@
     "saker#1": 3,
     "salems-hospitality#1": 9,
     "salvaged-vanadis-armory#1": 2,
-    "same-old-thing#0": 31,
+    "same-old-thing#0": 39,
     "sand-storm#0": 8,
     "sandstone#0": 3,
     "saraswati-mnemonics-endless-exploration#0": 5,
@@ -1868,7 +1869,7 @@
     "strike-fund#0": 1,
     "strike-fund#1": 10,
     "sub-boost#0": 6,
-    "subcontract#1": 37,
+    "subcontract#1": 40,
     "subliminal-messaging#0": 3,
     "success#2": 7,
     "successful-demonstration#1": 1,
@@ -4239,7 +4240,7 @@
         "ability": "24-7-news-cycle#1",
         "class": "play",
         "area": "area 11",
-        "tests": 14,
+        "tests": 21,
         "sweeps": 3
       }
     ],
@@ -4341,7 +4342,7 @@
         "ability": "accelerated-diagnostics#0",
         "class": "play",
         "area": "area 11",
-        "tests": 21,
+        "tests": 22,
         "sweeps": 3
       }
     ],
@@ -5823,7 +5824,7 @@
         "ability": "beanstalk-royalties#0",
         "class": "play",
         "area": "area 15",
-        "tests": 99,
+        "tests": 103,
         "sweeps": 2
       }
     ],
@@ -6266,7 +6267,7 @@
         "ability": "blue-level-clearance#1",
         "class": "play",
         "area": "area 15",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 2
       }
     ],
@@ -7055,7 +7056,7 @@
         "class": "play",
         "name": "Reveal up to 5 cards in HQ. Gain 2[credit] for each card you revealed this way.",
         "area": "area 4",
-        "tests": 8,
+        "tests": 10,
         "sweeps": 3
       }
     ],
@@ -7797,7 +7798,7 @@
         "ability": "consulting-visit#2",
         "class": "play",
         "area": "area 13",
-        "tests": 21,
+        "tests": 24,
         "sweeps": 3
       }
     ],
@@ -7920,7 +7921,7 @@
         "ability": "corporate-shuffle#1",
         "class": "play",
         "area": "area 13",
-        "tests": 2,
+        "tests": 6,
         "sweeps": 3
       }
     ],
@@ -8575,7 +8576,7 @@
         "ability": "day-job#1",
         "class": "play",
         "area": "area 15",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 2
       }
     ],
@@ -14659,7 +14660,7 @@
         "ability": "lucky-find#1",
         "class": "play",
         "area": "area 15",
-        "tests": 7,
+        "tests": 10,
         "sweeps": 2
       }
     ],
@@ -15803,7 +15804,7 @@
         "class": "play",
         "name": "As an additional cost to play this event, trash 3 cards from your grip. Gain 3[credit] and draw 3 cards.",
         "area": "area 15",
-        "tests": 8,
+        "tests": 9,
         "sweeps": 2
       }
     ],
@@ -19514,7 +19515,7 @@
         "class": "paid",
         "name": "sot-play",
         "area": "area 11",
-        "tests": 31,
+        "tests": 39,
         "sweeps": 6
       }
     ],
@@ -21088,7 +21089,7 @@
         "ability": "subcontract#1",
         "class": "play",
         "area": "area 11",
-        "tests": 37,
+        "tests": 40,
         "sweeps": 3
       }
     ],
