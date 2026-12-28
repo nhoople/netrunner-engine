@@ -581,10 +581,6 @@
       ],
       "readers": [
         {
-          "site": "src/legality/candidateClicks.ts#corpIceInstallCost",
-          "kinds": []
-        },
-        {
           "site": "src/state/install/installCorp.ts#additionalInstallCost",
           "kinds": []
         }
@@ -6257,10 +6253,6 @@
       ],
       "readers": [
         {
-          "site": "src/legality/candidateClicks.ts#corpIceInstallCost",
-          "kinds": []
-        },
-        {
           "site": "src/state/install/installCorp.ts#installCostAt",
           "kinds": []
         }
@@ -6814,10 +6806,6 @@
         "declaration"
       ],
       "readers": [
-        {
-          "site": "src/legality/candidateClicks.ts#corpIceInstallCost",
-          "kinds": []
-        },
         {
           "site": "src/state/install/installCorp.ts#installCostAt",
           "kinds": []
@@ -14058,7 +14046,7 @@
           "kinds": []
         },
         {
-          "site": "src/legality/candidateClicks.ts#addClickActions.pushPlay",
+          "site": "src/legality/candidateClicks.ts#addClickActions.pushPlay.push",
           "kinds": []
         },
         {
