@@ -48,8 +48,8 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 168 | 396 | 111 |
 | 1.14 | Ownership and Control | area 11 |  | 115 | 352 | 130 |
 | 1.15 | Targets | area 11 |  | 83 | 468 | 145 |
-| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 488 | 1690 | 315 |
-| 1.17 | Score, Scoring and Stealing | area 11 |  | 46 | 107 | 48 |
+| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 488 | 1698 | 316 |
+| 1.17 | Score, Scoring and Stealing | area 11 |  | 46 | 108 | 48 |
 | 1.18 | Advancing Cards | area 12 |  | 29 | 113 | 41 |
 | 1.19 | Trashing | area 1 |  | 131 | 107 | 60 |
 | 1.20 | Memory | area 6 |  | 1 | 43 | 12 |
@@ -76,7 +76,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 3.2 | Agendas | reference |  | 2 | 17 | 8 |
 | 3.3 | Assets | reference |  | 1 | 6 | 2 |
 | 3.4 | Ice | reference |  | 10 | 14 | 10 |
-| 3.5 | Operations | reference | 3.5.1 → area 11 | 20 | 16 | 9 |
+| 3.5 | Operations | reference | 3.5.1 → area 11 | 21 | 16 | 9 |
 | 3.6 | Upgrades | reference | 3.6.5 → area 5 | 3 | 13 | 6 |
 | 3.7 | Events | reference |  | 7 | 17 | 8 |
 | 3.8 | Hardware | reference | 3.8.5 → area 6 | 1 | 9 | 3 |
@@ -92,7 +92,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 4.8 | Set Aside | area 13 | 4.8.5 → area 2; 4.8.6 → area 4; 4.8.7 → area 4 | 29 | 24 | 17 |
 | 4.9 | Remove from the Game | area 2 |  | 17 | 57 | 21 |
 | 5.1 | General | area 11 |  | 18 | 9 | 5 |
-| 5.2 | Actions | area 11 |  | 219 | 140 | 49 |
+| 5.2 | Actions | area 11 |  | 218 | 142 | 49 |
 | 5.3 | Draw Phase | area 11 |  | 5 | 8 | 5 |
 | 5.4 | Action Phase | area 11 |  | 16 | 18 | 6 |
 | 5.5 | Discard Phase | area 11 |  | 24 | 125 | 60 |
@@ -100,31 +100,31 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 5.7 | Steps of the Runner's Turn | area 11 |  | 5 | 81 | 34 |
 | 6.1 | General | area 14 |  | 83 | 246 | 71 |
 | 6.2 | Position | area 2 |  | 158 | 292 | 56 |
-| 6.3 | Initiation | area 14 |  | 27 | 76 | 22 |
+| 6.3 | Initiation | area 14 |  | 27 | 77 | 22 |
 | 6.4 | Approach Ice | area 14 |  | 10 | 15 | 6 |
 | 6.5 | Encounter Ice | area 11 |  | 139 | 187 | 59 |
 | 6.6 | Movement | area 14 |  | 9 | 27 | 10 |
 | 6.7 | Success | area 14 |  | 72 | 149 | 50 |
 | 6.8 | Run Ends Phase | area 14 |  | 58 | 89 | 30 |
-| 6.9 | Steps of a Run | area 14 |  | 155 | 764 | 191 |
+| 6.9 | Steps of a Run | area 14 |  | 155 | 765 | 192 |
 | 7.1 | Accessing Cards | area 8 |  | 172 | 437 | 119 |
 | 7.2 | Steps of Accessing a Card | area 8 |  | 21 | 88 | 45 |
 | 7.3 | Breaching Servers | area 8 |  | 149 | 431 | 99 |
 | 7.4 | Determining Candidates | area 8 |  | 105 | 469 | 63 |
 | 7.5 | Steps of Breaching a Server | area 8 |  | 2 | 32 | 9 |
 | 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 275 | 669 | 157 |
-| 8.2 | Card Movements | reference | 8.2.2 → fidelity | 14 | 65 | 32 |
+| 8.2 | Card Movements | reference | 8.2.2 → fidelity | 15 | 66 | 33 |
 | 8.3 | Arranging and Rearranging Cards | area 2 |  | 30 | 97 | 20 |
 | 8.4 | Drawing Cards | area 13 |  | 51 | 47 | 20 |
-| 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 489 | 1706 | 261 |
+| 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 489 | 1708 | 262 |
 | 8.6 | Playing Events and Operations | area 11 |  | 121 | 229 | 58 |
 | 8.7 | Searching for Cards | area 13 |  | 251 | 576 | 84 |
 | 8.8 | Swapping Cards | area 3 |  | 103 | 247 | 47 |
 | 9.1 | General | fidelity |  | 168 | 488 | 118 |
-| 9.2 | Timing and Priority | fidelity |  | 215 | 611 | 166 |
+| 9.2 | Timing and Priority | fidelity |  | 215 | 612 | 167 |
 | 9.3 | Interpreting Card Text | fidelity |  | 95 | 244 | 91 |
 | 9.4 | Static Abilities | standardization |  | 8 | 73 | 16 |
-| 9.5 | Paid Abilities | area 11 |  | 138 | 115 | 48 |
+| 9.5 | Paid Abilities | area 11 |  | 138 | 117 | 49 |
 | 9.6 | Conditional Abilities | fidelity |  | 282 | 648 | 157 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 9 | 2 |
 | 9.8 | Subroutines | area 11 |  | 45 | 93 | 22 |
@@ -134,7 +134,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.12 | Other Rules and Terminology | standardization |  | 191 | 685 | 150 |
 | 10.1 | General | reference |  | 25 | 68 | 32 |
 | 10.2 | Information | area 4 |  | 460 | 1803 | 316 |
-| 10.3 | Checkpoints | fidelity |  | 276 | 404 | 107 |
+| 10.3 | Checkpoints | fidelity |  | 275 | 404 | 107 |
 | 10.4 | Damage | area 9 |  | 50 | 154 | 61 |
 | 10.5 | Tags | area 15 |  | 20 | 39 | 11 |
 | 10.6 | Bad Publicity | area 15 |  | 8 | 71 | 23 |
