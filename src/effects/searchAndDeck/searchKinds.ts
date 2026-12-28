@@ -1075,7 +1075,7 @@ export function applySearchKinds(
       if (!action.cardIds) {
         const alliance = state.corp.deck.filter(
           (id) =>
-            (state.cards[id]?.subtypes ?? []).includes("alliance") &&
+            state.cards[id].subtypes?.includes("alliance") &&
             (canPlayByAbility(state, id) || corpCanInstallByAbility(state, id)),
         );
         // The searcher looks at every card in R&D (CR 8.7.1).

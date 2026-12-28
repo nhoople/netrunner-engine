@@ -173,6 +173,12 @@ describe("An operation played by an effect is paid for, or not played (CR 1.16.4
     const able = toTurnBeginChoice(endedWith(5), "corp");
     const played = act(able, optionFor(able, "Play Hedge Fund from Archives"));
     expect(played.corp.credits).toBe(9);
+    // Asked again as it is played: what can no longer be paid for is not
+    // played, and nothing is paid (CR 1.16.4b).
+    able.corp.credits = 4;
+    const short = act(able, optionFor(able, "Play Hedge Fund from Archives"));
+    expect(short.corp.credits).toBe(4);
+    expect(short.corp.discardPile).toContain("hedge");
   });
 
   it("Sudden Commandment cannot play an operation the Corp cannot pay for", () => {

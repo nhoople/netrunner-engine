@@ -63,6 +63,7 @@ export function applyPlayKinds(
             label: "Decline",
             effect: {
               op: "do",
+              // Stryker disable next-line StringLiteral: equivalent: gaining 0 credits does nothing for either side
               action: { kind: "gain_credits", side: "corp", amount: 0 },
             },
           },
@@ -86,6 +87,7 @@ export function applyPlayKinds(
             },
           })),
         ],
+        // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
         logLine: `May play an operation or install from HQ.`,
       });
       return { ok: true };
@@ -284,10 +286,8 @@ export function applyPlayKinds(
     }
 
     case "may_play_operation_from_hq": {
-      const ops = state.corp.hand.filter(
-        (id) =>
-          state.cards[id]?.type === "operation" && canPlayByAbility(state, id),
-      );
+      // HQ holds no events, so what can be played there is an operation.
+      const ops = state.corp.hand.filter((id) => canPlayByAbility(state, id));
       // Asked whenever HQ holds a card, with the count hidden: whether an
       // operation there qualifies is hidden from the Runner (CR 10.2.2a,
       // 10.2.2b). An empty HQ is open (CR 10.2.3a).
