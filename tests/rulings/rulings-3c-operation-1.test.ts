@@ -710,7 +710,7 @@ describe("Petty Cash (CR 5.2.1, 5.2.2a, 5.2.5a, 5.2.5b, 5.6.2b, 8.6.6d)", () => 
     expect(zone(s, PETTY)).toBe("corp:archives");
   });
 
-  it.skip("Petty Cash: control, after Biotic Labor an action is finished, so Humanoid Resources cannot play it (ruling 3; filed, area 11, CR 5.2.2a: Petty Cash is offered and played, its play restriction is not checked)", () => {
+  it("Petty Cash: control, after Biotic Labor an action is finished, so Humanoid Resources cannot play it (ruling 3; CR 5.2.2a)", () => {
     let s = toCorpAction(play(humanoid(), "biotic-labor-1"));
     expect(s.corp.clicks).toBe(4);
     expect(playable(s, PETTY)).toBe(false);

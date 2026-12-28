@@ -152,7 +152,8 @@ describe("A cost inside an effect (CR 1.16.1)", () => {
     (credits, zone, left) => {
       const s = game(credits, 9);
       const card = putCard(s, "enhanced-login-protocol", "corp:hq");
-      run(s, card.id, fx.do({ kind: "play_current_card", cardId: card.id }));
+      const effect = fx.do({ kind: "play_current_card", cardId: card.id });
+      expect(run(s, card.id, effect)).toEqual({ ok: true });
       expect(s.cards[card.id]!.zone).toBe(zone);
       expect(pools(s)).toEqual([left, 9]);
     },

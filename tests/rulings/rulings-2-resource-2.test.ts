@@ -757,7 +757,7 @@ describe("Same Old Thing and The Shadow Net", () => {
 
   // CR 1.11.4: a priority event is played only with the basic action, and
   // only if no other click has been spent; a card ability is not that action.
-  it.skip("Same Old Thing: it cannot play the priority event Peace in Our Time from the heap (ruling 2; filed, area 11, CR 1.11.4: a priority event can be played)", () => {
+  it("Same Old Thing: it cannot play the priority event Peace in Our Time from the heap (ruling 2; CR 1.11.4)", () => {
     let s = heapEvents();
     s = act(s, use("same-old-thing-1", "sot-play"));
     expect(optionIds(s)).not.toContain("play-heap:peace-in-our-time-1");
@@ -772,7 +772,7 @@ describe("Same Old Thing and The Shadow Net", () => {
     expect(s.runner.credits).toBe(credits + 4);
   });
 
-  it.skip("The Shadow Net: it cannot play the priority event Peace in Our Time, since its own click was spent to use it (ruling 1; filed, area 11, CR 1.11.4: a priority event can be played)", () => {
+  it("The Shadow Net: it cannot play the priority event Peace in Our Time, since its own click was spent to use it (ruling 1; CR 1.11.4)", () => {
     let s = heapEvents();
     s = act(s, use("the-shadow-net-1", "shadow-net-play"));
     expect(optionIds(s)).not.toContain("play:peace-in-our-time-1");

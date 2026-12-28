@@ -157,9 +157,7 @@
       "deck": 1
     },
     "src/actions/play.ts": {
-      "hand": 2,
-      "removedFromGame": 2,
-      "zone": 1
+      "hand": 2
     },
     "src/actions/rez.ts": {
       "scoreArea": 1
@@ -297,9 +295,6 @@
       "discardPile": 2,
       "zone": 2
     },
-    "src/effects/turnAndActions/playKinds.ts": {
-      "discardPile": 2
-    },
     "src/effects/turnAndActions/scoreAndForfeitKinds.ts": {
       "discardPile": 2,
       "hand": 2,
@@ -309,7 +304,7 @@
       "zone": 7
     },
     "src/effects/turnAndActions/turnAndActionKinds.ts": {
-      "deck": 3,
+      "deck": 1,
       "discardPile": 1,
       "hand": 1,
       "removedFromGame": 2,

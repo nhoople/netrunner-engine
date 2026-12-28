@@ -170,7 +170,10 @@
     "1.16.1b-leverage-light-the-fire",
     "1.16.1a-caldera-obokata",
     "1.16.1a-feedback-filter-zer0",
-    "1.16.1a-feedback-filter-fairchild"
+    "1.16.1a-feedback-filter-fairchild",
+    "1.16.4b-same-old-thing-donut",
+    "1.16.10b-same-old-thing-lucky-find",
+    "1.16.4b-sudden-commandment-donut"
   ],
   "cases": [
     {
@@ -15352,6 +15355,1018 @@
           "observe": "zone(Chain Reaction)",
           "equals": "heap",
           "why": "CR 8.6.7g: after its play abilities resolve, the played event is trashed."
+        }
+      ]
+    },
+    {
+      "id": "1.16.4b-same-old-thing-donut#a",
+      "example": "1.16.4b-same-old-thing-donut",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.2a",
+        "1.16.4a",
+        "1.16.4b",
+        "9.5.7b",
+        "8.6.7b",
+        "8.6.7g"
+      ],
+      "cards": [
+        "Same Old Thing",
+        "Donut Taganes",
+        "Diesel",
+        "Sure Gamble"
+      ],
+      "position": "The Runner's turn, action window. The Runner has 4 clicks and 5 credits, an empty grip, and has installed Same Old Thing and Donut Taganes. The heap holds exactly Diesel (play cost 0) and Sure Gamble (play cost 5). The stack holds 5 Corroder. The Corp has no card that changes play costs.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner uses Same Old Thing, spending 2 clicks and trashing it. Read once that trigger cost is paid, before an event is played."
+        },
+        {
+          "label": "play-diesel",
+          "do": "The Runner plays Diesel from the heap with Same Old Thing's ability, paying its play cost."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "Same Old Thing: \"[click], [click], [trash]: Play an event from your heap (paying its play cost).\" 4 clicks less 2 (CR 9.5.7b)."
+        },
+        {
+          "at": "use",
+          "observe": "zone(Same Old Thing)",
+          "equals": "heap",
+          "why": "[trash] is part of the trigger cost."
+        },
+        {
+          "at": "use",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The play cost is paid later, at CR 8.6.7b, while the ability resolves; the trigger cost has no credits."
+        },
+        {
+          "at": "play-diesel",
+          "observe": "legal(play-diesel)",
+          "equals": true,
+          "why": "Donut Taganes: \"The play cost of operations and events is increased by 1.\" Diesel's play cost is 0 + 1 = 1 (CR 1.16.2a) and the Runner has 5 credits."
+        },
+        {
+          "at": "play-diesel",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "5 credits less the play cost of 1. \"(paying its play cost)\" and CR 1.16.4a: the play cost applies to an ability that plays a card."
+        },
+        {
+          "at": "play-diesel",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "Diesel: \"Draw 3 cards.\" The grip was empty and the stack held 5."
+        },
+        {
+          "at": "play-diesel",
+          "observe": "zone(Diesel)",
+          "equals": "heap",
+          "why": "CR 8.6.7g: the played event is trashed after it resolves."
+        },
+        {
+          "at": "play-diesel",
+          "observe": "runner.heap",
+          "equals": 3,
+          "why": "Diesel, Sure Gamble and Same Old Thing."
+        },
+        {
+          "at": "play-diesel",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "Playing through the ability costs no further click."
+        }
+      ]
+    },
+    {
+      "id": "1.16.4b-same-old-thing-donut#b",
+      "example": "1.16.4b-same-old-thing-donut",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.2a",
+        "1.16.4b",
+        "9.5.7b",
+        "8.6.7b"
+      ],
+      "cards": [
+        "Same Old Thing",
+        "Donut Taganes",
+        "Diesel",
+        "Sure Gamble"
+      ],
+      "position": "The Runner's turn, action window. The Runner has 4 clicks and 5 credits, an empty grip, and has installed Same Old Thing and Donut Taganes. The heap holds exactly Diesel (play cost 0) and Sure Gamble (play cost 5). The stack holds 5 Corroder. The Corp has no card that changes play costs.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner uses Same Old Thing, spending 2 clicks and trashing it. Read once that trigger cost is paid, before an event is played."
+        },
+        {
+          "label": "play-sure-gamble",
+          "do": "The Runner tries to play Sure Gamble from the heap with Same Old Thing's ability."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "Same Old Thing: \"[click], [click], [trash]: Play an event from your heap (paying its play cost).\" The trigger cost can be paid and Diesel is in the heap, so the use itself is open. 4 clicks less 2."
+        },
+        {
+          "at": "use",
+          "observe": "zone(Same Old Thing)",
+          "equals": "heap",
+          "why": "[trash] is part of the trigger cost."
+        },
+        {
+          "at": "play-sure-gamble",
+          "observe": "legal(play-sure-gamble)",
+          "equals": false,
+          "why": "Donut Taganes: \"The play cost of operations and events is increased by 1.\" Sure Gamble's play cost is 5 + 1 = 6 (CR 1.16.2a) and the Runner has 5 credits. CR 1.16.4b: \"If an effect directs a player to install, rez, or play a card, they must pay the associated cost if able. If they cannot, the card is not installed, rezzed, or played.\" Read as false whether the engine does not offer Sure Gamble or takes the choice and does not play it: either way it is not played."
+        },
+        {
+          "at": "play-sure-gamble",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The play cost of 6 is paid in full or not at all (CR 1.16.1): nothing is paid, and Sure Gamble's 9 credits are not gained."
+        },
+        {
+          "at": "play-sure-gamble",
+          "observe": "zone(Sure Gamble)",
+          "equals": "heap",
+          "why": "It was not played, so it stays in the heap."
+        },
+        {
+          "at": "play-sure-gamble",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "The trigger cost stays paid; nothing else spends a click."
+        }
+      ]
+    },
+    {
+      "id": "1.16.4b-same-old-thing-donut#c",
+      "example": "1.16.4b-same-old-thing-donut",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.2a",
+        "1.16.4a",
+        "1.16.4b",
+        "9.5.7b",
+        "8.6.7b",
+        "8.6.7g"
+      ],
+      "cards": [
+        "Same Old Thing",
+        "Donut Taganes",
+        "Diesel",
+        "Sure Gamble"
+      ],
+      "position": "The Runner's turn, action window. The Runner has 4 clicks and 6 credits, an empty grip, and has installed Same Old Thing and Donut Taganes. The heap holds exactly Diesel (play cost 0) and Sure Gamble (play cost 5). The stack holds 5 Corroder. The Corp has no card that changes play costs.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner uses Same Old Thing, spending 2 clicks and trashing it. Read once that trigger cost is paid, before an event is played."
+        },
+        {
+          "label": "play-sure-gamble",
+          "do": "The Runner plays Sure Gamble from the heap with Same Old Thing's ability, paying its play cost."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "Same Old Thing: \"[click], [click], [trash]: Play an event from your heap (paying its play cost).\" 4 clicks less 2."
+        },
+        {
+          "at": "use",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "The trigger cost has no credits."
+        },
+        {
+          "at": "play-sure-gamble",
+          "observe": "legal(play-sure-gamble)",
+          "equals": true,
+          "why": "Donut Taganes: \"The play cost of operations and events is increased by 1.\" Sure Gamble's play cost is 5 + 1 = 6 (CR 1.16.2a) and the Runner has exactly 6 credits."
+        },
+        {
+          "at": "play-sure-gamble",
+          "observe": "runner.credits",
+          "equals": 9,
+          "why": "6 credits less the play cost of 6 is 0 (CR 8.6.7b), then Sure Gamble: \"Gain 9[credit].\""
+        },
+        {
+          "at": "play-sure-gamble",
+          "observe": "zone(Sure Gamble)",
+          "equals": "heap",
+          "why": "CR 8.6.7g: the played event is trashed after it resolves."
+        },
+        {
+          "at": "play-sure-gamble",
+          "observe": "zone(Same Old Thing)",
+          "equals": "heap",
+          "why": "It was trashed as the trigger cost."
+        },
+        {
+          "at": "play-sure-gamble",
+          "observe": "runner.heap",
+          "equals": 3,
+          "why": "Diesel, Sure Gamble and Same Old Thing."
+        },
+        {
+          "at": "play-sure-gamble",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "Playing through the ability costs no further click."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-same-old-thing-lucky-find#a",
+      "example": "1.16.10b-same-old-thing-lucky-find",
+      "confidence": "derived",
+      "rules": [
+        "1.16.10",
+        "1.16.10b",
+        "1.16.4a",
+        "9.5.7b",
+        "8.6.7b",
+        "8.6.7g"
+      ],
+      "cards": [
+        "Same Old Thing",
+        "Lucky Find"
+      ],
+      "position": "The Runner's turn, action window. The Runner has 3 clicks and 10 credits, and has installed Same Old Thing. The heap holds exactly one card, Lucky Find (double event, play cost 3: \"As an additional cost to play this event, spend [click].\"). No card changes play costs.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner uses Same Old Thing, spending 2 clicks and trashing it. Read once that trigger cost is paid, before the event is played."
+        },
+        {
+          "label": "play-lucky-find",
+          "do": "The Runner plays Lucky Find from the heap with Same Old Thing's ability, paying its play cost and its additional cost."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "runner.clicks",
+          "equals": 1,
+          "why": "Same Old Thing: \"[click], [click], [trash]: Play an event from your heap (paying its play cost).\" 3 clicks less 2 (CR 9.5.7b)."
+        },
+        {
+          "at": "use",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "The trigger cost has no credits."
+        },
+        {
+          "at": "play-lucky-find",
+          "observe": "legal(play-lucky-find)",
+          "equals": true,
+          "why": "Lucky Find (double, play cost 3): \"As an additional cost to play this event, spend [click]. Gain 9[credit].\" After the trigger cost the Runner has 1 click and 10 credits, enough for the play cost of 3 and the additional click together (CR 1.16.10b)."
+        },
+        {
+          "at": "play-lucky-find",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "CR 1.16.10: \"A player must pay all additional costs along with any regular costs in order to initiate an effect.\" The additional cost to play still applies when Same Old Thing plays the event: 1 click less 1."
+        },
+        {
+          "at": "play-lucky-find",
+          "observe": "runner.credits",
+          "equals": 16,
+          "why": "10 less the play cost of 3 is 7, then \"Gain 9[credit].\""
+        },
+        {
+          "at": "play-lucky-find",
+          "observe": "zone(Lucky Find)",
+          "equals": "heap",
+          "why": "CR 8.6.7g: the played event is trashed after it resolves."
+        },
+        {
+          "at": "play-lucky-find",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "Lucky Find and Same Old Thing."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-same-old-thing-lucky-find#b",
+      "example": "1.16.10b-same-old-thing-lucky-find",
+      "confidence": "inferred",
+      "rules": [
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "1.16.4b",
+        "1.16.4d",
+        "9.5.7b",
+        "8.6.7b"
+      ],
+      "cards": [
+        "Same Old Thing",
+        "Lucky Find"
+      ],
+      "position": "The Runner's turn, action window. The Runner has 2 clicks and 10 credits, and has installed Same Old Thing. The heap holds exactly one card, Lucky Find (double event, play cost 3: \"As an additional cost to play this event, spend [click].\"). No card changes play costs.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner uses Same Old Thing, spending 2 clicks and trashing it. Read once that trigger cost is paid."
+        },
+        {
+          "label": "play-lucky-find",
+          "do": "The Runner tries to play Lucky Find from the heap with Same Old Thing's ability."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": true,
+          "why": "Same Old Thing: \"[click], [click], [trash]: Play an event from your heap (paying its play cost).\" The trigger cost is 2 clicks and the trash, and the Runner can pay all of it (CR 1.16.1). Reading chosen: the event's play cost and additional cost are separate costs, paid later at CR 8.6.7b (CR 1.16.4d: \"other steps take place between initiating the action and paying that cost\"), so they do not stop the use. Rejected reading: Same Old Thing cannot be used because its trigger cost, the play cost and the additional click cannot all be paid at once."
+        },
+        {
+          "at": "use",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "2 clicks less the 2 in the trigger cost."
+        },
+        {
+          "at": "use",
+          "observe": "zone(Same Old Thing)",
+          "equals": "heap",
+          "why": "[trash] is part of the trigger cost (CR 9.5.7b)."
+        },
+        {
+          "at": "play-lucky-find",
+          "observe": "legal(play-lucky-find)",
+          "equals": false,
+          "why": "Lucky Find (double, play cost 3): \"As an additional cost to play this event, spend [click]. Gain 9[credit].\" The Runner has 0 clicks left. CR 1.16.10b: \"A player cannot pay the original cost or any of the additional costs individually. If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur.\" CR 1.16.4b: \"If they cannot, the card is not installed, rezzed, or played.\" Read as false whether the engine does not offer Lucky Find or takes the choice and does not play it."
+        },
+        {
+          "at": "play-lucky-find",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "The play cost of 3 is not paid without the additional click (CR 1.16.10b), and Lucky Find's 9 credits are not gained."
+        },
+        {
+          "at": "play-lucky-find",
+          "observe": "zone(Lucky Find)",
+          "equals": "heap",
+          "why": "It was not played."
+        },
+        {
+          "at": "play-lucky-find",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "The trigger cost stays paid."
+        },
+        {
+          "at": "play-lucky-find",
+          "observe": "zone(Same Old Thing)",
+          "equals": "heap",
+          "why": "A paid trigger cost is not returned when the effect cannot happen."
+        }
+      ]
+    },
+    {
+      "id": "1.16.4b-sudden-commandment-donut#a",
+      "example": "1.16.4b-sudden-commandment-donut",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.2a",
+        "1.16.4a",
+        "1.16.4b",
+        "8.6.7b",
+        "8.6.7g"
+      ],
+      "cards": [
+        "Sudden Commandment",
+        "Donut Taganes",
+        "Hedge Fund",
+        "Ice Wall"
+      ],
+      "position": "The Corp's turn, action window. The Corp has 3 clicks and 7 credits. HQ holds exactly Sudden Commandment (play cost 1) and Hedge Fund (play cost 5, not terminal). R&D holds 5 Ice Wall. The Runner has Donut Taganes installed. Neither player has any agenda points, so Threat 3 is not active. With Donut Taganes, Sudden Commandment costs 2, which leaves the Corp 5 credits once it is paid for.",
+      "steps": [
+        {
+          "label": "play-sc",
+          "do": "The Corp spends a click to play Sudden Commandment, pays its play cost and draws 2 cards. Read when the Corp is at \"You may play 1 non-terminal operation from HQ\", before any operation is played."
+        },
+        {
+          "label": "play-hedge-fund",
+          "do": "The Corp tries to play Hedge Fund from HQ with Sudden Commandment's ability. Sudden Commandment then finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-sc",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "Donut Taganes: \"The play cost of operations and events is increased by 1.\" Sudden Commandment's play cost is 1 + 1 = 2 (CR 1.16.2a): 7 less 2."
+        },
+        {
+          "at": "play-sc",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "One click for the basic action that plays an operation."
+        },
+        {
+          "at": "play-sc",
+          "observe": "corp.hq",
+          "equals": 3,
+          "why": "Hedge Fund and the 2 Ice Wall drawn; Sudden Commandment is in the play area."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "legal(play-hedge-fund)",
+          "equals": false,
+          "why": "Sudden Commandment (play cost 1): \"Draw 2 cards. You may play 1 non-terminal operation from HQ.\" Donut Taganes: \"The play cost of operations and events is increased by 1.\" Hedge Fund's play cost is 5 + 1 = 6 and the Corp has 5 credits. CR 1.16.4b: \"If an effect directs a player to install, rez, or play a card, they must pay the associated cost if able. If they cannot, the card is not installed, rezzed, or played.\" Read as false whether the engine does not offer Hedge Fund or takes the choice and does not play it."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "The play cost of 6 is paid in full or not at all (CR 1.16.1): nothing is paid and Hedge Fund's 9 credits are not gained."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "zone(Hedge Fund)",
+          "equals": "hq",
+          "why": "It was not played."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "corp.hq",
+          "equals": 3,
+          "why": "Hedge Fund stays with the 2 Ice Wall."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "zone(Sudden Commandment)",
+          "equals": "archives",
+          "why": "CR 8.6.7g: the played operation is trashed after it resolves."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "Nothing else spends a click."
+        }
+      ]
+    },
+    {
+      "id": "1.16.4b-sudden-commandment-donut#b",
+      "example": "1.16.4b-sudden-commandment-donut",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.2a",
+        "1.16.4a",
+        "1.16.4b",
+        "8.6.3",
+        "8.6.7b",
+        "8.6.7g"
+      ],
+      "cards": [
+        "Sudden Commandment",
+        "Donut Taganes",
+        "Hedge Fund",
+        "Ice Wall"
+      ],
+      "position": "The Corp's turn, action window. The Corp has 3 clicks and 8 credits. HQ holds exactly Sudden Commandment (play cost 1) and Hedge Fund (play cost 5, not terminal). R&D holds 5 Ice Wall. The Runner has Donut Taganes installed. Neither player has any agenda points, so Threat 3 is not active. With Donut Taganes, Sudden Commandment costs 2, which leaves the Corp 6 credits once it is paid for.",
+      "steps": [
+        {
+          "label": "play-sc",
+          "do": "The Corp spends a click to play Sudden Commandment, pays its play cost and draws 2 cards. Read when the Corp is at \"You may play 1 non-terminal operation from HQ\", before any operation is played."
+        },
+        {
+          "label": "play-hedge-fund",
+          "do": "The Corp plays Hedge Fund from HQ with Sudden Commandment's ability, paying its play cost. Sudden Commandment then finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-sc",
+          "observe": "corp.credits",
+          "equals": 6,
+          "why": "Donut Taganes: \"The play cost of operations and events is increased by 1.\" Sudden Commandment's play cost is 1 + 1 = 2 (CR 1.16.2a): 8 less 2."
+        },
+        {
+          "at": "play-sc",
+          "observe": "corp.hq",
+          "equals": 3,
+          "why": "Hedge Fund and the 2 Ice Wall drawn."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "legal(play-hedge-fund)",
+          "equals": true,
+          "why": "Sudden Commandment (play cost 1): \"Draw 2 cards. You may play 1 non-terminal operation from HQ.\" Donut Taganes: \"The play cost of operations and events is increased by 1.\" Hedge Fund's play cost is 5 + 1 = 6 and the Corp has exactly 6 credits."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "corp.credits",
+          "equals": 9,
+          "why": "6 less the play cost of 6 is 0 (CR 1.16.4a: the play cost applies to an ability that plays a card; CR 8.6.7b), then Hedge Fund: \"Gain 9[credit].\""
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "zone(Hedge Fund)",
+          "equals": "archives",
+          "why": "CR 8.6.7g: the played operation is trashed after it resolves."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "zone(Sudden Commandment)",
+          "equals": "archives",
+          "why": "CR 8.6.7g."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "corp.hq",
+          "equals": 2,
+          "why": "The 2 Ice Wall drawn."
+        },
+        {
+          "at": "play-hedge-fund",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "Only the click for Sudden Commandment was spent: Hedge Fund is played by its effect, not by an action."
+        }
+      ]
+    },
+    {
+      "id": "8.6.3-first-double#a",
+      "example": "8.6.3-first-double",
+      "confidence": "inferred",
+      "rules": [
+        "5.2.6e",
+        "1.16.10",
+        "1.16.10b",
+        "1.16.4d",
+        "8.6.7",
+        "9.4.1",
+        "9.1.7",
+        "1.8.4"
+      ],
+      "cards": [
+        "Synchrocyclotron",
+        "Blue Level Clearance",
+        "Corporate Shuffle",
+        "Tranquility Home Grid"
+      ],
+      "position": "The Corp has 4 clicks. Synchrocyclotron is installed in a remote server and unrezzed. HQ holds Blue Level Clearance and Corporate Shuffle. It is the Corp's turn, in the action phase. The Corp has 20 credits. HQ also holds other cards that do not matter, and R&D has plenty of cards. No Runner card is installed and the Runner does nothing.",
+      "steps": [
+        {
+          "label": "play-blc",
+          "do": "The Corp plays Blue Level Clearance from HQ with the basic action."
+        },
+        {
+          "label": "rez-synchro",
+          "do": "In the paid ability window after that action, the Corp rezzes Synchrocyclotron, paying its rez cost of 3 credits."
+        },
+        {
+          "label": "play-shuffle",
+          "do": "The Corp plays Corporate Shuffle from HQ with the basic action."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-shuffle",
+          "observe": "corp.clicks",
+          "equals": 0,
+          "why": "Blue Level Clearance is played while Synchrocyclotron is unrezzed and so inactive (CR 1.8.4, 9.1.7): it costs the basic action's click (CR 5.2.6e) plus its own \"As an additional cost to play this operation, spend [click].\" (CR 1.16.10), 4 - 2 = 2 clicks. Synchrocyclotron: \"The first double operation you play each turn costs [click] less to play.\" Corporate Shuffle is the second double operation the Corp plays this turn, so it is not \"the first double operation you play each turn\" and gets no reduction: click + additional click, 2 - 2 = 0. Reading chosen: \"first ... each turn\" counts every double operation played in the turn, also those played before Synchrocyclotron was rezzed; the Tranquility Home Grid ruling (Uprising Release Notes) reads its \"first time each turn you install a card\" the same way, counting an install made before the card was rezzed. Reading rejected: only doubles played while Synchrocyclotron is active count, which would make Corporate Shuffle cost 1 click and leave 1."
+        }
+      ]
+    },
+    {
+      "id": "8.6.3-first-double#b",
+      "example": "8.6.3-first-double",
+      "confidence": "derived",
+      "rules": [
+        "5.2.6e",
+        "8.6.2",
+        "8.6.3",
+        "8.6.7",
+        "1.16.5a",
+        "1.16.2a",
+        "1.16.10",
+        "1.16.10b",
+        "2.16.4",
+        "9.4.1"
+      ],
+      "cards": [
+        "Synchrocyclotron",
+        "Accelerated Diagnostics",
+        "Blue Level Clearance",
+        "Corporate Shuffle"
+      ],
+      "position": "The Corp has 4 clicks. Synchrocyclotron is installed in a remote server and rezzed. HQ holds Accelerated Diagnostics and Corporate Shuffle. The top 3 cards of R&D are Blue Level Clearance and two cards that are not operations. It is the Corp's turn, in the action phase. The Corp has 20 credits. HQ also holds other cards that do not matter, and R&D has plenty of cards. No Runner card is installed and the Runner does nothing.",
+      "steps": [
+        {
+          "label": "play-ad",
+          "do": "The Corp plays Accelerated Diagnostics from HQ with the basic action, looks at the top 3 cards of R&D, and through it plays Blue Level Clearance (paying its play cost of 2 credits, ignoring its additional cost). Accelerated Diagnostics finishes resolving."
+        },
+        {
+          "label": "play-shuffle",
+          "do": "The Corp plays Corporate Shuffle from HQ with the basic action."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-shuffle",
+          "observe": "corp.clicks",
+          "equals": 1,
+          "why": "Accelerated Diagnostics is not a double: the basic action costs 1 click (CR 5.2.6e), 4 - 1 = 3. Blue Level Clearance is then played by its effect, \"you may play them (paying their play cost), ignoring any additional costs\", going through every step of the play process (CR 8.6.3, 8.6.7), so it is a double operation the Corp played this turn, and the first one. Its cost has no click in it (no basic action, additional cost ignored, CR 1.16.5a), so Synchrocyclotron's \"[click] less\" lowers nothing: a value below 0 is set to 0 (CR 1.16.2a) and no click comes back. Synchrocyclotron: \"The first double operation you play each turn costs [click] less to play.\" Corporate Shuffle is the second double operation played this turn, so it costs the basic action's click plus its \"As an additional cost to play this operation, spend [click].\" (CR 1.16.10): 3 - 2 = 1. The text names the first double played, not the first double whose cost has a click to take off, so the reduction does not pass on to Corporate Shuffle (that reading would leave 2)."
+        }
+      ]
+    },
+    {
+      "id": "8.6.3-first-double#c",
+      "example": "8.6.3-first-double",
+      "confidence": "derived",
+      "rules": [
+        "5.2.6e",
+        "8.6.2",
+        "8.6.3",
+        "8.6.7",
+        "1.16.2a",
+        "1.16.10",
+        "1.16.10b",
+        "2.16.4",
+        "9.4.1"
+      ],
+      "cards": [
+        "Synchrocyclotron",
+        "Accelerated Diagnostics",
+        "Hedge Fund",
+        "Corporate Shuffle"
+      ],
+      "position": "The Corp has 4 clicks. Synchrocyclotron is installed in a remote server and rezzed. HQ holds Accelerated Diagnostics and Corporate Shuffle. The top 3 cards of R&D are Hedge Fund and two cards that are not operations. It is the Corp's turn, in the action phase. The Corp has 20 credits. HQ also holds other cards that do not matter, and R&D has plenty of cards. No Runner card is installed and the Runner does nothing.",
+      "steps": [
+        {
+          "label": "play-ad",
+          "do": "The Corp plays Accelerated Diagnostics from HQ with the basic action, looks at the top 3 cards of R&D, and through it plays Hedge Fund (paying its play cost of 5 credits). Accelerated Diagnostics finishes resolving."
+        },
+        {
+          "label": "play-shuffle",
+          "do": "The Corp plays Corporate Shuffle from HQ with the basic action."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-shuffle",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "Accelerated Diagnostics costs the basic action's click (CR 5.2.6e): 4 - 1 = 3. Neither Accelerated Diagnostics (no subtype) nor Hedge Fund (transaction) is a double operation (CR 2.16.4), so no double has been played yet. Synchrocyclotron: \"The first double operation you play each turn costs [click] less to play.\" Corporate Shuffle is the first double operation the Corp plays this turn: the basic action's click plus its \"As an additional cost to play this operation, spend [click].\" (CR 1.16.10) is 2 clicks, less 1 (CR 1.16.2a), so 1 click: 3 - 1 = 2. The Synchrocyclotron ruling of 2026-04-10 confirms the total is 1 click: with 1 click left the Corp can play a double operation."
+        }
+      ]
+    },
+    {
+      "id": "8.6.3-first-double#d",
+      "example": "8.6.3-first-double",
+      "confidence": "derived",
+      "rules": [
+        "5.2.6e",
+        "8.6.7",
+        "1.16.2a",
+        "1.16.10",
+        "1.16.10b",
+        "1.16.4d",
+        "9.4.1"
+      ],
+      "cards": [
+        "Synchrocyclotron",
+        "Blue Level Clearance",
+        "Corporate Shuffle"
+      ],
+      "position": "The Corp has 4 clicks. Synchrocyclotron is installed in a remote server and rezzed. HQ holds Blue Level Clearance and Corporate Shuffle. It is the Corp's turn, in the action phase. The Corp has 20 credits. HQ also holds other cards that do not matter, and R&D has plenty of cards. No Runner card is installed and the Runner does nothing.",
+      "steps": [
+        {
+          "label": "play-blc",
+          "do": "The Corp plays Blue Level Clearance from HQ with the basic action."
+        },
+        {
+          "label": "play-shuffle",
+          "do": "The Corp plays Corporate Shuffle from HQ with the basic action."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-shuffle",
+          "observe": "corp.clicks",
+          "equals": 1,
+          "why": "Synchrocyclotron: \"The first double operation you play each turn costs [click] less to play.\" Blue Level Clearance is the first double operation played this turn: the basic action's click (CR 5.2.6e) plus its \"As an additional cost to play this operation, spend [click].\" (CR 1.16.10) is 2 clicks, less 1 (CR 1.16.2a), so 1 click: 4 - 1 = 3 (the Synchrocyclotron ruling of 2026-04-10: with 1 click left the Corp can play a double operation). Corporate Shuffle is the second double operation played this turn, so it gets no reduction and costs 2 clicks: 3 - 2 = 1."
+        }
+      ]
+    },
+    {
+      "id": "8.6.3-first-double#e",
+      "example": "8.6.3-first-double",
+      "confidence": "inferred",
+      "rules": [
+        "5.2.6e",
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "8.6.7",
+        "9.4.1",
+        "9.1.7",
+        "1.8.4"
+      ],
+      "cards": [
+        "Synchrocyclotron",
+        "Blue Level Clearance",
+        "Corporate Shuffle",
+        "Tranquility Home Grid"
+      ],
+      "position": "The Corp has 3 clicks. Synchrocyclotron is installed in a remote server and unrezzed. HQ holds Blue Level Clearance and Corporate Shuffle. It is the Corp's turn, in the action phase. The Corp has 20 credits. HQ also holds other cards that do not matter, and R&D has plenty of cards. No Runner card is installed and the Runner does nothing.",
+      "steps": [
+        {
+          "label": "play-blc",
+          "do": "The Corp plays Blue Level Clearance from HQ with the basic action."
+        },
+        {
+          "label": "rez-synchro",
+          "do": "In the paid ability window after that action, the Corp rezzes Synchrocyclotron, paying its rez cost of 3 credits."
+        },
+        {
+          "label": "play-shuffle",
+          "do": "Look only: may the Corp now play Corporate Shuffle from HQ with the basic action? Nothing is played."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-shuffle",
+          "observe": "legal(play-shuffle)",
+          "equals": false,
+          "why": "Blue Level Clearance is played while Synchrocyclotron is unrezzed and inactive (CR 1.8.4, 9.1.7), so it costs 2 clicks (CR 5.2.6e, 1.16.10): 3 - 2 = 1 click left. Synchrocyclotron: \"The first double operation you play each turn costs [click] less to play.\" Corporate Shuffle would be the second double operation played this turn, not the first, so it still costs the basic action's click plus its \"As an additional cost to play this operation, spend [click].\" Both must be paid at once or not at all (CR 1.16.10b, 1.16.1), and the Corp has only 1 click, so it cannot be played. Reading chosen: \"first ... each turn\" counts every double operation played in the turn, also one played before Synchrocyclotron was rezzed, as the Tranquility Home Grid ruling (Uprising Release Notes) counts an install made before that card was rezzed. Reading rejected: only doubles played while Synchrocyclotron is active count, which would make Corporate Shuffle cost 1 click and so be playable."
+        }
+      ]
+    },
+    {
+      "id": "8.6.3-first-double#f",
+      "example": "8.6.3-first-double",
+      "confidence": "derived",
+      "rules": [
+        "2.16.7e",
+        "2.16.4",
+        "5.2.6e",
+        "8.6.7",
+        "1.16.2a",
+        "1.16.10",
+        "1.16.10b",
+        "9.4.1"
+      ],
+      "cards": [
+        "Synchrocyclotron",
+        "Ultraviolet Clearance",
+        "Corporate Shuffle"
+      ],
+      "position": "The Corp has 6 clicks (an unusual number, taken as given). Synchrocyclotron is installed in a remote server and rezzed. HQ holds Ultraviolet Clearance and Corporate Shuffle. It is the Corp's turn, in the action phase. The Corp has 20 credits. HQ also holds other cards that do not matter, and R&D has plenty of cards. No Runner card is installed and the Runner does nothing.",
+      "steps": [
+        {
+          "label": "play-uvc",
+          "do": "The Corp plays Ultraviolet Clearance from HQ with the basic action, gains 10 credits, draws 4 cards and declines to install a card."
+        },
+        {
+          "label": "play-shuffle",
+          "do": "The Corp plays Corporate Shuffle from HQ with the basic action."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-shuffle",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "Ultraviolet Clearance's subtypes are transaction and triple. Double and Triple are separate operation subtypes (CR 2.16.7e), so it is not a double operation and Synchrocyclotron does not apply to it: the basic action's click (CR 5.2.6e) plus \"As an additional cost to play this operation, spend [click][click].\" (CR 1.16.10) is 3 clicks, 6 - 3 = 3. Synchrocyclotron: \"The first double operation you play each turn costs [click] less to play.\" Corporate Shuffle is then the first double operation played this turn: click plus additional click, less 1 (CR 1.16.2a), so 1 click: 3 - 1 = 2."
+        }
+      ]
+    },
+    {
+      "id": "8.6.3-first-double#g",
+      "example": "8.6.3-first-double",
+      "confidence": "derived",
+      "rules": [
+        "5.2.6e",
+        "8.6.7",
+        "1.16.2a",
+        "1.16.10",
+        "1.16.10b",
+        "2.16.7e",
+        "2.16.4",
+        "9.4.1"
+      ],
+      "cards": [
+        "Synchrocyclotron",
+        "Reuse",
+        "Corporate Shuffle"
+      ],
+      "position": "It is the Corp's turn, in the action phase. The Corp has 3 clicks and 10 credits and has played no operation this turn. Synchrocyclotron is installed in a remote server and rezzed. HQ holds Reuse, Corporate Shuffle and 2 Hedge Fund. R&D has plenty of cards. The Runner has 3 credits, no Runner card is installed and the Runner does nothing.",
+      "steps": [
+        {
+          "label": "play-reuse",
+          "do": "The Corp plays Reuse from HQ with the basic action and chooses to trash no cards from HQ."
+        },
+        {
+          "label": "play-shuffle",
+          "do": "The Corp plays Corporate Shuffle from HQ with the basic action."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-reuse",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "The basic action is \"[click]: Play 1 operation from HQ.\" (CR 5.2.6e). Reuse is a double operation: \"As an additional cost to play this operation, spend [click].\", paid along with the regular cost (CR 1.16.10, 1.16.10b), so 2 clicks before modifiers. Synchrocyclotron: \"The first double operation you play each turn costs [click] less to play.\" No operation was played this turn, so Reuse is the first double operation: the reduction is applied to the click quantity (CR 1.16.2a), leaving 1 click. 3 - 1 = 2."
+        },
+        {
+          "at": "play-shuffle",
+          "observe": "corp.clicks",
+          "equals": 0,
+          "why": "Corporate Shuffle is a double operation with the same printed additional cost, \"As an additional cost to play this operation, spend [click].\" It is the second double operation the Corp plays this turn, so Synchrocyclotron's \"The first double operation you play each turn\" does not describe it and nothing lowers its cost: 1 click for the basic action (CR 5.2.6e) plus 1 additional click (CR 1.16.10, 1.16.10b). 2 - 2 = 0."
+        }
+      ]
+    },
+    {
+      "id": "8.6.3-first-double#h",
+      "example": "8.6.3-first-double",
+      "confidence": "stated",
+      "rules": [
+        "5.2.6e",
+        "1.16.1",
+        "1.16.2a",
+        "1.16.10",
+        "1.16.10b",
+        "2.16.7e",
+        "9.4.1"
+      ],
+      "cards": [
+        "Synchrocyclotron",
+        "Reuse"
+      ],
+      "position": "It is the Corp's turn, in the action phase. The Corp has 1 click left and 10 credits and has played no operation this turn. Synchrocyclotron is installed in a remote server and rezzed. HQ holds Reuse and 2 Hedge Fund. R&D has plenty of cards. The Runner has 3 credits, no Runner card is installed and the Runner does nothing.",
+      "steps": [
+        {
+          "label": "play-reuse",
+          "do": "Look only: may the Corp now play Reuse from HQ with the basic action? Nothing is played."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-reuse",
+          "observe": "legal(play-reuse)",
+          "equals": true,
+          "why": "Synchrocyclotron ruling (2026-04-10, Null Signal Games Rules Team): \"The Corp has a rezzed copy of Synchrocyclotron. If they only have 1 click remaining, can they play a double operation? Yes.\" Reuse is a double operation and would be the first one played this turn, so \"The first double operation you play each turn costs [click] less to play.\" lowers its cost from 2 clicks (basic action click, CR 5.2.6e, plus the printed additional click, CR 1.16.10) to 1 (CR 1.16.2a), which the Corp can pay in full with 1 click (CR 1.16.1, 1.16.10b). Its play cost is 0 credits."
+        }
+      ]
+    },
+    {
+      "id": "8.6.3-first-double#i",
+      "example": "8.6.3-first-double",
+      "confidence": "derived",
+      "rules": [
+        "5.2.6e",
+        "1.16.1",
+        "1.16.4d",
+        "1.16.10",
+        "1.16.10b",
+        "2.16.7e"
+      ],
+      "cards": [
+        "Reuse",
+        "Synchrocyclotron"
+      ],
+      "position": "It is the Corp's turn, in the action phase. The Corp has 1 click left and 10 credits. No Synchrocyclotron is in play, and the Corp has no installed cards that matter. HQ holds Reuse and 2 Hedge Fund. R&D has plenty of cards. The Runner has 3 credits, no Runner card is installed and the Runner does nothing.",
+      "steps": [
+        {
+          "label": "play-reuse",
+          "do": "Look only: may the Corp now play Reuse from HQ with the basic action? Nothing is played."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-reuse",
+          "observe": "legal(play-reuse)",
+          "equals": false,
+          "why": "Playing Reuse with the basic action costs the action's click (CR 5.2.6e) and Reuse's printed additional cost, \"As an additional cost to play this operation, spend [click].\": 2 clicks, and nothing in play lowers it. CR 1.16.10b: \"A player cannot pay the original cost or any of the additional costs individually. If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur.\" CR 1.16.1: \"If a player cannot pay the full cost of an action or ability all at once ... they cannot use the effect associated with that cost.\" CR 1.16.4d ties the cost paid while playing to the action that plays the card. The Corp has 1 click, so the play is not available. (The Synchrocyclotron ruling that 1 click is enough with it rezzed is the contrast: case #h.)"
+        }
+      ]
+    },
+    {
+      "id": "8.6.3-first-double#j",
+      "example": "8.6.3-first-double",
+      "confidence": "inferred",
+      "rules": [
+        "5.2.6e",
+        "8.6.2",
+        "8.6.7",
+        "9.5.1",
+        "9.5.4",
+        "1.16.9",
+        "1.16.5c",
+        "1.16.2a",
+        "1.16.10",
+        "1.16.10b",
+        "2.16.7e",
+        "2.16.4",
+        "9.4.1"
+      ],
+      "cards": [
+        "Synchrocyclotron",
+        "Bryan Stinson",
+        "Blue Level Clearance",
+        "Corporate Shuffle"
+      ],
+      "position": "It is the Corp's turn, in the action phase. The Corp has 3 clicks and 10 credits and has played no operation this turn. Synchrocyclotron and Bryan Stinson are each installed in a remote server and rezzed. Blue Level Clearance is faceup in Archives. HQ holds Corporate Shuffle and other cards that do not matter, and R&D has plenty of cards. The Runner has 3 credits, no Runner card is installed and the Runner does nothing.",
+      "steps": [
+        {
+          "label": "stinson-blc",
+          "do": "The Corp uses Bryan Stinson's gained ability (\"[click]: Play a transaction operation from Archives, ignoring all costs.\") and plays Blue Level Clearance from Archives with it. Blue Level Clearance resolves (5 credits gained, 2 cards drawn) and the ability finishes."
+        },
+        {
+          "label": "play-shuffle",
+          "do": "The Corp plays Corporate Shuffle from HQ with the basic action."
+        }
+      ],
+      "expect": [
+        {
+          "at": "stinson-blc",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "The Runner has 3 credits, so \"While the Runner has fewer than 6[credit]\" holds and Bryan Stinson has \"[click]: Play a transaction operation from Archives, ignoring all costs.\" The click is the paid ability's trigger cost (CR 1.16.9, 9.5.1), paid before the ability resolves and before an operation is played with it (CR 9.5.4): 3 - 1 = 2. Blue Level Clearance's own costs (play cost 2 credits, \"As an additional cost to play this operation, spend [click].\") are all removed: CR 1.16.5c, \"all elements of the relevant cost are removed, including additional costs, so that the total cost becomes 0.\" Synchrocyclotron's \"costs [click] less to play\" lowers the cost of playing the operation (the cost paid at CR 8.6.7b), which is already 0 and cannot go below 0 (CR 1.16.2a). Rejected reading: that Synchrocyclotron takes the click off Bryan Stinson's trigger cost, leaving 3 clicks. That click is the cost of using Bryan Stinson's ability, not a cost of playing Blue Level Clearance."
+        },
+        {
+          "at": "play-shuffle",
+          "observe": "corp.clicks",
+          "equals": 0,
+          "why": "Synchrocyclotron: \"The first double operation you play each turn costs [click] less to play.\" The text picks out one operation by order of play, and Blue Level Clearance (subtypes double, transaction; it keeps them in Archives, CR 2.16.4) was the first double operation the Corp played this turn, although its costs were ignored (CR 1.16.5c) and there was no click left to take off. Corporate Shuffle is the second double operation played this turn, so it costs the full amount: the basic action's click (CR 5.2.6e) plus \"As an additional cost to play this operation, spend [click].\" (CR 1.16.10, 1.16.10b). 2 - 2 = 0. Rejected reading: that the reduction waits for the first double operation whose cost it actually lowers, which would make Corporate Shuffle cost 1 click and leave 1. The printed text counts double operations played, not clicks saved, and no CR rule says an ordinal such as \"the first\" skips a play whose cost was ignored."
+        }
+      ]
+    },
+    {
+      "id": "8.6.3-first-double#k",
+      "example": "8.6.3-first-double",
+      "confidence": "derived",
+      "rules": [
+        "5.2.6e",
+        "8.6.2",
+        "8.6.7",
+        "9.5.1",
+        "1.16.9",
+        "1.16.5c",
+        "1.16.2a",
+        "1.16.10",
+        "1.16.10b",
+        "2.16.7e",
+        "2.16.4",
+        "9.4.1"
+      ],
+      "cards": [
+        "Synchrocyclotron",
+        "Bryan Stinson",
+        "Hedge Fund",
+        "Corporate Shuffle"
+      ],
+      "position": "It is the Corp's turn, in the action phase. The Corp has 3 clicks and 10 credits and has played no operation this turn. Synchrocyclotron and Bryan Stinson are each installed in a remote server and rezzed. Hedge Fund is faceup in Archives. HQ holds Corporate Shuffle and other cards that do not matter, and R&D has plenty of cards. The Runner has 3 credits, no Runner card is installed and the Runner does nothing.",
+      "steps": [
+        {
+          "label": "stinson-hedge",
+          "do": "The Corp uses Bryan Stinson's gained ability (\"[click]: Play a transaction operation from Archives, ignoring all costs.\") and plays Hedge Fund from Archives with it. Hedge Fund resolves (9 credits gained) and the ability finishes."
+        },
+        {
+          "label": "play-shuffle",
+          "do": "The Corp plays Corporate Shuffle from HQ with the basic action."
+        }
+      ],
+      "expect": [
+        {
+          "at": "stinson-hedge",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "The Runner has 3 credits, so \"While the Runner has fewer than 6[credit]\" holds and Bryan Stinson has \"[click]: Play a transaction operation from Archives, ignoring all costs.\" The click is the paid ability's trigger cost (CR 1.16.9, 9.5.1): 3 - 1 = 2. Hedge Fund's play cost is ignored (CR 1.16.5c) and it has no click cost. Hedge Fund's only subtype is transaction, not double (CR 2.16.7e lists Double as its own operation subtype), so Synchrocyclotron does not apply to it."
+        },
+        {
+          "at": "play-shuffle",
+          "observe": "corp.clicks",
+          "equals": 1,
+          "why": "Synchrocyclotron: \"The first double operation you play each turn costs [click] less to play.\" Hedge Fund is not a double operation, so Corporate Shuffle (double) is the first double operation the Corp plays this turn, even though it is the second operation. Its cost is the basic action's click (CR 5.2.6e) plus \"As an additional cost to play this operation, spend [click].\" (CR 1.16.10, 1.16.10b), 2 clicks, less 1 (CR 1.16.2a): 1 click. 2 - 1 = 1."
         }
       ]
     }

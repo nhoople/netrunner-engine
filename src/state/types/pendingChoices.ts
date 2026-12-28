@@ -38,6 +38,8 @@ export interface PendingCost {
   sourceId: string;
   /** The payer may stop at any number of picks. */
   anyNumber?: boolean;
+  /** The choice still open when the action waiting is one of its options. */
+  choice?: PendingChoice;
   /** The action field the picks go in. Defaults to costCardIds. */
   into?: "costCardIds" | "trashFirstIds";
   /**

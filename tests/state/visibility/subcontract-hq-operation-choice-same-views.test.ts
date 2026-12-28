@@ -146,4 +146,35 @@ describe("Subcontract: the Runner and a spectator cannot tell whether HQ holds a
       ).toEqual(choiceSeen(getPublicView(c, viewer)));
     }
   });
+
+  it("they are shown the same whether HQ's only operation is one the Corp can pay for (a) or cannot (Restructure, cost 10), at the first and the second play (CR 1.16.4b, 10.2.2a, 10.2.2b)", () => {
+    const withRestructure = (first: string): GameState => {
+      const s = newGame({ hq: ["subcontract"] });
+      putCard(s, first, "corp:hq", { id: HQ[0] });
+      putCard(s, "restructure", "corp:hq", { id: HQ[1] });
+      setZone(s, "corp:hq", [SUBCONTRACT, ...HQ]);
+      s.runner.tags = 1;
+      return s;
+    };
+    const first = play(withRestructure("pad-campaign"), SUBCONTRACT);
+    const second = playHedgeFund(
+      play(withRestructure("hedge-fund"), SUBCONTRACT),
+    );
+    // The Corp has 5 credits, then 9: Restructure is offered neither time.
+    for (const s of [first, second]) {
+      expect(
+        s.pendingChoice!.options.some((o) => o.label.includes("Restructure")),
+      ).toBe(false);
+    }
+    const a = play(build("a"), SUBCONTRACT);
+    const c = playHedgeFund(play(build("c"), SUBCONTRACT));
+    for (const viewer of OTHER_SEATS) {
+      expect(choiceSeen(getPublicView(first, viewer)), viewer).toEqual(
+        choiceSeen(getPublicView(a, viewer)),
+      );
+      expect(choiceSeen(getPublicView(second, viewer)), viewer).toEqual(
+        choiceSeen(getPublicView(c, viewer)),
+      );
+    }
+  });
 });

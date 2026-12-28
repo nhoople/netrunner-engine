@@ -1063,11 +1063,11 @@ Card counts are from cards `v1.148.10` (2016 cards).
 | `play_heap_event_card` | `cardId: string` | 0 | engine |
 | `play_heap_event_ignore_cost` | `cardId: string` | 0 | engine |
 | `play_hq_operation_card` | `cardId: string` | 0 | engine |
-| `play_hq_operation_paying_costs` | `cardId: string` | 0 | engine |
+| `play_hq_operation_paying_costs` | `cardId: string`, `ignoreAdditional?: true` | 0 | engine |
 | `play_op_resolve` | `cardId: string` | 0 | engine |
 | `play_ops_from_hq` | `max?: number` | 1 | card |
 | `play_psi_game` | `maxBid: number`, `ifBidsDiffer?: Effect`, `ifBidsMatch?: Effect` | 20 | card, engine |
-| `play_resolve` | `cardId: string` | 0 | engine |
+| `play_resolve` | `cardId: string`, `reveal?: true`, `agreed?: true`, `costCardIds?: string[]` | 0 | engine |
 | `play_run_event_from_stack` | `cardIds?: string[]` | 1 | card, engine |
 | `play_self_from_archives_then_rfg` | — | 1 | card |
 

@@ -8,8 +8,15 @@ import type { Effect } from "./effect.js";
 export type PlayPrimitive =
   /** Threat follow-up: may play an operation or install from HQ (Pivot). */
   | { kind: "may_play_or_install_from_hq" }
-  /** Leaf: play an operation from HQ paying playCost only. */
-  | { kind: "play_hq_operation_paying_costs"; cardId: string }
+  /**
+   * Leaf: play an operation from HQ, paying all it costs.
+   * `ignoreAdditional`: the ability ignores additional costs (Accelerated Diagnostics).
+   */
+  | {
+      kind: "play_hq_operation_paying_costs";
+      cardId: string;
+      ignoreAdditional?: true;
+    }
   | { kind: "may_play_nonterminal_operation_from_hq" }
   | { kind: "may_play_operation_from_hq" }
   | { kind: "play_hq_operation_card"; cardId: string }
@@ -30,7 +37,17 @@ export type PlayPrimitive =
   | { kind: "play_archives_transaction_then_rfg"; cardId: string }
   | { kind: "play_current_from_hq_or_archives" }
   | { kind: "play_current_card"; cardId: string }
-  | { kind: "play_resolve"; cardId: string }
+  /**
+   * Shuffle R&D and play the operation a search found there; `agreed` once
+   * its additional cost is accepted, with the cards picked to pay it.
+   */
+  | {
+      kind: "play_resolve";
+      cardId: string;
+      reveal?: true;
+      agreed?: true;
+      costCardIds?: string[];
+    }
   | { kind: "play_ops_from_hq"; max?: number }
   | { kind: "play_op_resolve"; cardId: string }
   | { kind: "play_archives_transaction" }

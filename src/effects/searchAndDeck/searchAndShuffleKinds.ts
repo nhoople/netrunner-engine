@@ -2,6 +2,7 @@
  * Primitive kinds for searching and shuffling decks. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { canPlayByAbility } from "../../legality/abilityPlays.js";
 import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
 import { payOffered } from "../keywordsAndCredits/paidOptions.js";
 import { creditsAvailable } from "../../state/keywordsAndCredits/spendCredits.js";
@@ -1164,8 +1165,8 @@ export function applySearchAndShuffleKinds(
           chooseCards({
             chooser: "corp",
             candidates: state.corp.deck.filter(
-              // Stryker disable next-line OptionalChaining: every id in a deck, hand, discard pile or server root is a card in state.cards
-              (id) => state.cards[id]?.type === "operation",
+              // One the Corp could not play cannot be found (CR 8.7.2b).
+              (id) => canPlayByAbility(state, id),
             ),
             count: 1,
             search: true,

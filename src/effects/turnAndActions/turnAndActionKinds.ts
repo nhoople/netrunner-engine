@@ -1,12 +1,8 @@
-import { playingCard } from "../../state/keywordsAndCredits/creditSources.js";
 /**
  * Primitive kinds for clicks, playing operations and events, traces, psi games
  * and turn steps. The kind registry (`applyCoreKinds`) dispatches here.
  */
-import {
-  canSpendCredits,
-  spendCredits,
-} from "../../state/keywordsAndCredits/spendCredits.js";
+import { trashPlayedOperation } from "./playedOperation.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { type Effect } from "../ir/effect.js";
 import { fx } from "../ir/fx.js";
@@ -14,7 +10,7 @@ import { type Primitive } from "../ir/primitive.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { CR } from "../../timing/labels.js";
 import { beginExtraDifferentAction } from "../../state/turnAndActions/corpActionHooks.js";
-import { lookAtCards } from "../../state/visibility/reveal.js";
+import { lookAtCards, revealCards } from "../../state/visibility/reveal.js";
 import { corpCardsHiddenFromOpponent } from "../../state/visibility/seatVisibility.js";
 import {
   applyPrimitive,
@@ -32,17 +28,26 @@ import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { effectiveIceStrength } from "../../cards/stubs.js";
 import { enterLingeringPlayArea } from "../../state/zones.js";
 import { chooseCards } from "../triggers/chooseCards.js";
+import { playedCardCostNeed } from "../../actions/costCards.js";
+import { canPlayByAbility } from "../../legality/abilityPlays.js";
+import {
+  hasAdditionalPlayCost,
+  playPrice,
+} from "../../state/keywordsAndCredits/playCosts.js";
+import { payToPlay } from "./playByAbility.js";
 import { shuffleRunnerStack } from "../install/runnerInstall.js";
-import { noteSearchConditionalAbilities } from "../searchAndDeck/searchAndArrange.js";
+import {
+  noteSearchConditionalAbilities,
+  shuffleCorpRdAfterSearch,
+} from "../searchAndDeck/searchAndArrange.js";
 import {
   fireOnPlay,
+  noteCheckpointAndResolvePlay,
   noteCorpOperationPlayed,
 } from "../../state/triggers/cardLifecycleHooks.js";
-import { playEffectFromCard } from "../abilityRecord.js";
 import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
 import { placeCurrentAfterPlay } from "../../state/continuous/currents.js";
 import { markAbilityUsed } from "../../state/turnAndActions/turn.js";
-import { random } from "../../state/rng.js";
 import type { GameState } from "../../state/types/game.js";
 import { noteRunnerClickSpend } from "../../state/turnAndActions/clickHooks.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
@@ -256,17 +261,14 @@ export function applyTurnAndActionKinds(
         return applyPrimitive(ctx, {
           kind: "play_hq_operation_paying_costs",
           cardId: id,
+          ignoreAdditional: true,
         });
       }
       // The Corp plays the operations one at a time, choosing each and
       // whether to play any more (CR 8.6.3, CR 1.14.5).
-      const playable = looked.filter((id) => {
-        const card = state.cards[id]!;
-        return (
-          card.type === "operation" &&
-          canSpendCredits(state, "corp", card.playCost ?? 0, playingCard(id))
-        );
-      });
+      const playable = looked.filter((id) =>
+        canPlayByAbility(state, id, { ignoreAdditional: true }),
+      );
       // The choice opens while any looked-at card is left, with only "play no
       // more" when none is a playable operation: whether it opens would tell
       // the Runner what the hidden cards are (CR 10.2.2a; the FX-hidden-picks
@@ -291,7 +293,7 @@ export function applyTurnAndActionKinds(
             const rest = looked.filter((other) => other !== id);
             return {
               id: `play-looked:${id}`,
-              label: `Play ${state.cards[id]!.title} (${state.cards[id]!.playCost ?? 0}¢)`,
+              label: `Play ${state.cards[id]!.title} (${playPrice(state, state.cards[id]!)}¢)`,
               effect: fx.seq(
                 fx.do({
                   kind: "accelerated_diagnostics",
@@ -426,11 +428,11 @@ export function applyTurnAndActionKinds(
     }
 
     case "play_event_from_heap": {
-      const events = state.runner.discardPile.filter(
-        (id) => state.cards[id]?.type === "event",
+      const events = state.runner.discardPile.filter((id) =>
+        canPlayByAbility(state, id, { ignoreAllCosts: true }),
       );
       if (events.length === 0) {
-        log(state, `The Shadow Net — no events in heap.`);
+        log(state, `The Shadow Net — no event in the heap can be played.`);
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -544,12 +546,11 @@ export function applyTurnAndActionKinds(
     case "play_current_from_hq_or_archives": {
       const cands = [
         ...new Set([...state.corp.hand, ...state.corp.discardPile]),
-      ].filter((id) => {
-        const c = state.cards[id];
-        return (
-          c?.type === "operation" && (c.subtypes ?? []).includes("current")
-        );
-      });
+      ].filter(
+        (id) =>
+          state.cards[id]!.subtypes?.includes("current") &&
+          canPlayByAbility(state, id),
+      );
       // "May": asked whenever HQ or Archives holds a card hidden from the
       // Runner, even with no current, its count hidden (CR 10.2.2a, 10.2.2b).
       const opened = openHiddenZoneChoice(state, {
@@ -558,16 +559,10 @@ export function applyTurnAndActionKinds(
         pool: [...state.corp.hand, ...state.corp.discardPile],
         optional: true,
         options: cands.map((id) => {
-          const card = state.cards[id]!;
-          const play: Effect[] = [
-            fx.do({ kind: "play_current_card", cardId: id }),
-          ];
-          const playFx = playEffectFromCard(card);
-          if (playFx) play.push(playFx);
           return {
             id: `play-current:${id}`,
             label: `Play ${openCardName(state, id, "corp")}`,
-            effect: play.length === 1 ? play[0]! : fx.seq(...play),
+            effect: fx.do({ kind: "play_current_card", cardId: id }),
           };
         }),
       });
@@ -582,16 +577,13 @@ export function applyTurnAndActionKinds(
     case "play_current_card": {
       const card = state.cards[action.cardId];
       if (!card) return { ok: true };
-      const cost = card.playCost ?? 0;
-      // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: no card in the pinned data pays for operations
-      const use = playingCard(action.cardId);
-      if (!spendCredits(state, "corp", cost, use)) {
-        log(state, `Cannot afford ${card.title} (${cost}¢).`);
-        return { ok: true };
-      }
-      removeCardFromCurrentZone(state, action.cardId);
+      const paid = payToPlay(state, action.cardId);
+      // Stryker disable next-line ConditionalExpression,BooleanLiteral,ObjectLiteral: defensive: only a current that can be paid for is offered, and nothing is spent between offering and playing it
+      if (!paid) return { ok: true };
       placeCurrentAfterPlay(state, action.cardId, "corp");
-      log(state, `Play current ${card.title} for ${cost}¢.`);
+      log(state, `Play current ${card.title}.`);
+      // Stryker disable next-line StringLiteral: equivalent: the name says what opened the checkpoint, and nothing reads it
+      noteCheckpointAndResolvePlay(state, action.cardId, "effect.play");
       return { ok: true };
     }
 
@@ -676,6 +668,7 @@ export function applyTurnAndActionKinds(
       }
       // Play ignoring costs: fire onPlay then RFG.
       removeCardFromCurrentZone(state, cardId!);
+      noteCorpOperationPlayed(state, cardId!);
       fireOnPlay(state, cardId!);
       card.zone = "removed-from-game";
       card.faceup = true;
@@ -739,15 +732,13 @@ export function applyTurnAndActionKinds(
     }
     case "play_ops_from_hq": {
       const max = action.max ?? 2;
-      const ops = state.corp.hand.filter(
-        (id) => state.cards[id]?.type === "operation",
-      );
+      const ops = state.corp.hand.filter((id) => canPlayByAbility(state, id));
       // Whether the choice opens, and how many operations it offers, would
       // tell the Runner what hidden HQ holds (CR 10.2.2a, 10.2.2b): while
       // HQ holds a card they may not see, it opens with its count hidden.
       const countHidden = corpCardsHiddenFromOpponent(state, state.corp.hand);
       if (ops.length === 0 && !countHidden) {
-        log(state, `Subcontract — no operations in HQ.`);
+        log(state, `Subcontract — no operation in HQ can be played.`);
         return { ok: true };
       }
       state.turn.ftmSubcontractRemaining = max;
@@ -894,9 +885,13 @@ export function applyTurnAndActionKinds(
           chooseCards({
             chooser: "runner",
             candidates: state.runner.deck.filter((id) => {
-              const c = state.cards[id];
-              // Stryker disable next-line OptionalChaining,ArrayDeclaration,ConditionalExpression: no subtype or type equals Stryker's placeholder string; every id there is a card in state.cards; equivalent in the pinned pool: only events have the run subtype
-              return c?.type === "event" && (c.subtypes ?? []).includes("run");
+              // Stryker disable next-line ArrayDeclaration: equivalent: no subtype equals Stryker's placeholder string
+              const subtypes = state.cards[id]!.subtypes ?? [];
+              return (
+                subtypes.includes("run") &&
+                // A card the player could not play cannot be found (CR 8.7.2b).
+                canPlayByAbility(state, id, { ignoreAdditional: true })
+              );
             }),
             count: 1,
             search: true,
@@ -938,29 +933,15 @@ export function applyTurnAndActionKinds(
         // Stryker disable next-line ObjectLiteral,BooleanLiteral: defensive: the only caller passes a run event it just found in the stack
         return { ok: true };
       }
-      const cost = card.playCost ?? 0;
-      if (!canSpendCredits(state, "runner", cost, playingCard(cardId))) {
-        // The stack was searched, so it is still shuffled (CR 8.7.3).
-        shuffleRunnerStack(state);
-        // Stryker disable next-line StringLiteral,CallExpression: log text only; tests check the state, not the log (log-reading baseline)
-        log(state, `Cannot afford ${card.title} (${cost}¢); shuffle stack.`);
-        // Stryker disable next-line CallExpression: survivor: the Planned Assault tests that play the found run event, or find one the Runner cannot pay for, are skipped (see PR #1240, Found, not fixed)
-        noteSearchConditionalAbilities(state);
-        return { ok: true };
-      }
-      spendCredits(state, "runner", cost, playingCard(cardId));
-      state.runner.deck.splice(idx, 1);
-      shuffleRunnerStack(state);
       // A search trigger becomes pending after the shuffle, before the
-      // event found is played (CR 8.7.5).
+      // event found is played (CR 8.7.3, 8.7.5).
+      shuffleRunnerStack(state);
       noteSearchConditionalAbilities(state);
       // The event is in the play area while it resolves (CR 8.6.1, 4.6.4e).
-      // Stryker disable next-line StringLiteral: survivor: the Planned Assault tests that play the found run event, or find one the Runner cannot pay for, are skipped (see PR #1240, Found, not fixed)
-      enterLingeringPlayArea(state, cardId, "runner");
-      log(
-        state,
-        `Planned Assault — play ${card.title} from stack for ${cost}¢; shuffle stack.`,
-      );
+      const paid = payToPlay(state, cardId, { ignoreAdditional: true });
+      // Stryker disable next-line ConditionalExpression,BooleanLiteral,ObjectLiteral: defensive: only an event that can be paid for is found, and nothing is spent between finding and playing it
+      if (!paid) return { ok: true };
+      log(state, `Planned Assault — play ${card.title} from stack.`);
       fireOnPlay(state, cardId);
       return { ok: true };
     }
@@ -990,33 +971,75 @@ export function applyTurnAndActionKinds(
       const cardId = action.cardId;
       const card = state.cards[cardId];
       if (!card || !state.corp.deck.includes(cardId)) {
-        log(state, `Consulting Visit — operation no longer in R&D.`);
+        log(state, `The operation found is no longer in R&D.`);
         return { ok: true };
       }
-      state.corp.deck = state.corp.deck.filter((x) => x !== cardId);
-      for (let i = state.corp.deck.length - 1; i > 0; i--) {
-        const j = Math.floor(random(state) * (i + 1));
-        const tmp = state.corp.deck[i]!;
-        state.corp.deck[i] = state.corp.deck[j]!;
-        state.corp.deck[j] = tmp;
+      if (!action.agreed) {
+        shuffleCorpRdAfterSearch(state);
+        if (action.reveal) revealCards(state, [cardId], sourceId);
+        // The Corp may still decline an additional cost of the card it
+        // revealed, and then it is not played (CR 1.16.4c, 1.16.10a). A card
+        // found without revealing it was declined by finding nothing, and
+        // asking again would tell the Runner about a hidden card (CR 8.7.2c,
+        // 8.7.2e, 10.2.2b).
+        if (action.reveal && hasAdditionalPlayCost(state, card)) {
+          openPendingChoose(state, {
+            sourceId,
+            chooser: "corp",
+            options: [
+              {
+                id: `play-found:${cardId}`,
+                label: `Play ${card.title}`,
+                effect: fx.do({ kind: "play_resolve", cardId, agreed: true }),
+              },
+              {
+                id: "decline",
+                label: "Decline to pay its additional cost",
+                effect: fx.seq(),
+              },
+            ],
+          });
+          return { ok: true };
+        }
       }
-      enterLingeringPlayArea(state, cardId, "corp");
-      noteCorpOperationPlayed(state, cardId);
-      log(state, `Consulting Visit — play ${card.title} from R&D.`);
-      const playFx = playEffectFromCard(card);
-      if (playFx) {
-        openPendingChoose(state, {
-          sourceId: cardId,
-          chooser: "corp",
-          options: [
-            {
-              id: "resolve-op",
-              label: `Resolve ${card.title}`,
-              effect: playFx,
-            },
-          ],
-        });
+      if (!action.costCardIds) {
+        // The found card is being played, so the Corp picks the card that
+        // pays its additional cost (CR 8.6.7a, 8.6.7b).
+        const need = playedCardCostNeed(state, cardId);
+        if (need && need.candidates.length > 1) {
+          openPendingChoose(state, {
+            sourceId,
+            chooser: "corp",
+            prompt: `Choose a card to ${need.what}.`,
+            hiddenFromOpponent: need.hidden,
+            options: need.candidates.map((id) => ({
+              id: `cost-card:${id}`,
+              label: state.cards[id]!.title,
+              // The cards that can pay are open to every seat unless the
+              // cost says otherwise (CR 10.2.3b).
+              ...(need.hidden ? {} : { openLabel: state.cards[id]!.title }),
+              effect: fx.do({
+                kind: "play_resolve",
+                cardId,
+                agreed: true,
+                costCardIds: [id],
+              }),
+            })),
+          });
+          return { ok: true };
+        }
       }
+      if (action.costCardIds) state.costCardIds = [...action.costCardIds];
+      const paid = payToPlay(state, cardId);
+      // The picks have paid for this play and pay for nothing after it.
+      state.costCardIds = undefined;
+      // Stryker disable next-line ConditionalExpression,BooleanLiteral,ObjectLiteral: defensive: only a card that can be paid for is found, and nothing is spent between finding and playing it
+      if (!paid) return { ok: true };
+      log(state, `${source?.title} — play ${card.title} from R&D.`);
+      if (card.lingerAsCurrent) placeCurrentAfterPlay(state, cardId, "corp");
+      // Stryker disable next-line StringLiteral: equivalent: the name says what opened the checkpoint, and nothing reads it
+      noteCheckpointAndResolvePlay(state, cardId, "effect.play");
+      trashPlayedOperation(state, cardId);
       return { ok: true };
     }
     case "trace_taurus_subroutine": {

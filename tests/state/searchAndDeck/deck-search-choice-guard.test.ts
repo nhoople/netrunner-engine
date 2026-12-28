@@ -64,11 +64,6 @@ const ALLOWLIST: Array<Site & { why: string }> = [
     site: "search_stack_icebreaker_resolve",
     why: "Special Order's follow-up after the hidden search",
   },
-  {
-    path: "src/effects/turnAndActions/turnAndActionKinds.ts",
-    site: "play_resolve",
-    why: "plays a card already found by the shared search; the play is public",
-  },
 ];
 
 /** The eleven searches this slice moved onto the shared search. */

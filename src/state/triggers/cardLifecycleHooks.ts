@@ -95,16 +95,22 @@ export function fireOnPlay(state: GameState, cardId: string): boolean {
 /**
  * CR 8.6.7d: conditions related to playing an operation are met. Counts
  * every operation played, whether by the basic action or by an ability
- * (Nebula Talent Management). This is not the Corp's action count: only
- * the basic action is "Play 1 operation from HQ" (CR 5.2.5b, 5.2.6e).
+ * (Nebula Talent Management), and notes a double (Synchrocyclotron's "the
+ * first double operation you play each turn"). An event played by an ability
+ * is not counted. This is not the Corp's action count: only the basic action
+ * is "Play 1 operation from HQ" (CR 5.2.5b, 5.2.6e).
  */
 export function noteCorpOperationPlayed(
   state: GameState,
   cardId: string,
 ): void {
-  if (state.cards[cardId]?.type !== "operation") return;
+  const card = state.cards[cardId]!;
+  if (card.type !== "operation") return;
   state.turn.corpOperationsPlayedThisTurn =
     (state.turn.corpOperationsPlayedThisTurn ?? 0) + 1;
+  if (card.subtypes?.includes("double")) {
+    state.turn.doubleOperationPlayedThisTurn = true;
+  }
 }
 
 /**

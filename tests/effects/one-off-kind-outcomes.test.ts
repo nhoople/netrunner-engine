@@ -6597,13 +6597,18 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "new-angeles-sol-your-news", "sol-1", identityZone(s, "corp"));
     put(s, "enforced-curfew", "cur-1", "corp:hq");
-    setZone(s, "corp:hq", ["cur-1"]);
+    // A card with no subtypes beside it: not a current, and not offered.
+    put(s, "strongbox", "box-1", "corp:hq");
+    setZone(s, "corp:hq", ["cur-1", "box-1"]);
     s.corp.credits = 10;
     runKind(s, "sol-1", "play_current_from_hq_or_archives");
     expect(s.pendingChoice?.chooser).toBe("corp");
     expect(
       s.pendingChoice?.options.some((o) => o.id === "play-current:cur-1"),
     ).toBe(true);
+    expect(s.pendingChoice?.options.some((o) => o.id.endsWith("box-1"))).toBe(
+      false,
+    );
   });
 
   it("Planned Assault: plays a run event from the stack (paying its cost)", () => {
@@ -7633,8 +7638,10 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       optionId: "choose-card:pr-1",
     });
     if (!after.ok) throw new Error(after.error);
-    expect(after.state.corp.deck).not.toContain("pr-1");
-    expect(after.state.corp.hand).toContain("pr-1");
+    // Product Recall is played, not added to HQ, and then trashed (CR 8.6.7g).
+    expect(after.state.corp.deck).toEqual(["hf-1"]);
+    expect(after.state.corp.hand).toEqual([]);
+    expect(after.state.corp.discardPile).toContain("pr-1");
   });
 
   it("Crypt: searches stack for a virus program, installs paying cost, then shuffles", () => {

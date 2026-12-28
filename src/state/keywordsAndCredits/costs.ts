@@ -934,6 +934,11 @@ export function operationAndEventPlayCostIncreaseTotal(
   return n;
 }
 
+/**
+ * An event's play cost with everything that raises or lowers it. An additional
+ * cost to play it is not part of this (CR 1.16.2b): add
+ * `additionalCreditsToPlay` for all the credits the play takes.
+ */
 export function effectiveEventPlayCost(
   state: GameState,
   playCost: number | undefined,
@@ -950,35 +955,18 @@ export function effectiveEventPlayCost(
   if (state.turn.patchworkPendingDiscountThisAction > 0) {
     discount += state.turn.patchworkPendingDiscountThisAction;
   }
-  let extra = 0;
-  if (card?.defId) {
-    const copyInHeap = state.runner.discardPile.some(
-      (id) => state.cards[id]?.defId === card.defId,
-    );
-    if (copyInHeap) {
-      for (const server of Object.values(state.servers)) {
-        for (const id of server.root) {
-          if (abilitiesSuppressed(state, id)) continue;
-          const asset = state.cards[id];
-          if (!asset?.rezzed) continue;
-          const n = asset.eventPlayExtraCostIfCopyInHeap ?? 0;
-          if (n > 0) extra += n;
-        }
-      }
-    }
-  }
   const increase = operationAndEventPlayCostIncreaseTotal(state);
-  return Math.max(0, (playCost ?? 0) - discount + extra + increase);
+  return Math.max(0, (playCost ?? 0) - discount + increase);
 }
 
 /**
  * Synchrocyclotron-class: max first-double click discount from rezzed Corp cards,
- * or 0 if already used this turn.
+ * or 0 once the Corp has played a double operation this turn.
  */
 export function firstDoubleOperationClickDiscountAvailable(
   state: GameState,
 ): number {
-  if (state.turn.doubleOpClickDiscountUsedThisTurn) return 0;
+  if (state.turn.doubleOperationPlayedThisTurn) return 0;
   let best = 0;
   for (const server of Object.values(state.servers)) {
     for (const id of [...server.root, ...server.ice]) {
@@ -994,7 +982,8 @@ export function firstDoubleOperationClickDiscountAvailable(
 
 /**
  * Extra clicks beyond the base play click for an operation, after Synchro-class
- * first-double discount (CR play operation / additional costs).
+ * first-double discount (CR play operation / additional costs). A triple is
+ * not a double: they are two subtypes (CR 2.16.7e).
  */
 export function effectiveOperationExtraClicks(
   state: GameState,
@@ -1007,6 +996,7 @@ export function effectiveOperationExtraClicks(
         ? 1
         : 0;
   if (extra <= 0) return 0;
+  if (!card.subtypes?.includes("double")) return extra;
   const discount = Math.min(
     extra,
     firstDoubleOperationClickDiscountAvailable(state),

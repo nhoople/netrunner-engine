@@ -126,7 +126,7 @@ describe("the card trashed as an additional cost is picked before anything is pa
     });
     expect(refused).toMatchObject({
       ok: false,
-      error: "No rezzed ice to trash for Mutate.",
+      error: "The Corp cannot pay all the costs to play this operation.",
     });
   });
 
@@ -199,13 +199,19 @@ describe("the card trashed as an additional cost is picked before anything is pa
     s.runner.tags = 1;
     s = play(s, "subcontract-1");
     s = choose(s, "subcontract-play:mutate-1");
-    expect(s.corp.credits).toBe(8);
+    // Nothing is paid until the ice is picked (CR 1.16.10b).
+    expect(s.corp.credits).toBe(10);
+    expect(s.corp.hand).toContain("mutate-1");
     expect(s.pendingChoice?.chooser).toBe("corp");
+    expect(s.pendingChoice?.prompt).toBe(
+      "Choose a card to trash as an additional cost (1 of 1).",
+    );
     expect(s.pendingChoice?.options.map((o) => [o.id, o.label])).toEqual([
-      ["mutate-trash:ice-wall-1", "Trash Ice Wall (additional cost)"],
-      ["mutate-trash:enigma-1", "Trash Enigma (additional cost)"],
+      ["cost-card:ice-wall-1", "Ice Wall"],
+      ["cost-card:enigma-1", "Enigma"],
     ]);
-    s = choose(s, "mutate-trash:enigma-1");
+    s = choose(s, "cost-card:enigma-1");
+    expect(s.corp.credits).toBe(8);
     expect(s.corp.discardPile).toContain("enigma-1");
     expect(s.servers["hq"]!.ice).toEqual(["ice-wall-1"]);
     expect(s.servers["rd"]!.ice).not.toContain("enigma-1");

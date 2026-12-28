@@ -141,7 +141,7 @@ describe("The Price of Freedom's additional cost trashes 1 installed connection 
     expect(s.runner.discardPile).toEqual(["kati-jones-1"]);
   });
 
-  it.skip("with only Daily Casts installed, The Price of Freedom cannot be played (CR 1.16.1, 1.16.10; filed, area 11)", () => {
+  it("with only Daily Casts installed, The Price of Freedom cannot be played (CR 1.16.1, 1.16.10)", () => {
     const s = rigged(["daily-casts-1"]);
     expect(s.runner.clicks).toBeGreaterThan(0);
     expect(playable(s)).toBe(false);

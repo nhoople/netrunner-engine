@@ -462,6 +462,7 @@ export {
   effectiveOperationExtraClicks,
 } from "./state/keywordsAndCredits/costs.js";
 export { canPayCost } from "./state/keywordsAndCredits/payability.js";
+export { additionalCreditsToPlay } from "./state/keywordsAndCredits/playCosts.js";
 export { startingHandSizeFor } from "./state/setupAndEnd/startingHand.js";
 export {
   agendaPointBand,

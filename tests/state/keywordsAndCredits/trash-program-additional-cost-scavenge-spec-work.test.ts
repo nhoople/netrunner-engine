@@ -99,7 +99,7 @@ describe("Scavenge: trash 1 installed program as an additional cost, then instal
     expect(s.runner.credits).toBe(0);
   });
 
-  it.skip("control: with no installed program Scavenge cannot be played (CR 1.16.1, 1.16.10; filed, area 11)", () => {
+  it("control: with no installed program Scavenge cannot be played (CR 1.16.1, 1.16.10)", () => {
     const s = board("scavenge", [], 5);
     expect(s.timingKey).toBe("runner.takeAction");
     expect(

@@ -661,7 +661,7 @@ describe("Complete Image", () => {
 // ---------------------------------------------------------------------------
 
 describe("Consulting Visit", () => {
-  it.skip("Consulting Visit: found by the third Mumbad City Hall use, it can be played with the click Jeeves Model Bioroids gives (ruling 1; answered part only; filed, area 11, CR 1.2.1: Mumbad City Hall and Jeeves click handling is wrong)", () => {
+  it.skip("Consulting Visit: found by the third Mumbad City Hall use, it can be played with the click Jeeves Model Bioroids gives (ruling 1; answered part only; filed, area 11, CR 1.2.1: Jeeves counts only [click] paid at once, not 3 uses of one ability)", () => {
     // R&D after the two mandatory draws take the Ice Walls: Hedge Fund,
     // Consulting Visit, Ice Wall, then the default cards.
     let s = newGame({
