@@ -1,12 +1,7 @@
+import { canPayAll } from "../state/keywordsAndCredits/payability.js";
 import { psiBids } from "../state/turnAndActions/psi.js";
-import {
-  ANY_OTHER_USE,
-  FOR_TRACE,
-} from "../state/keywordsAndCredits/creditSources.js";
-import {
-  canSpendCredits,
-  creditsAvailable,
-} from "../state/keywordsAndCredits/spendCredits.js";
+import { FOR_TRACE } from "../state/keywordsAndCredits/creditSources.js";
+import { creditsAvailable } from "../state/keywordsAndCredits/spendCredits.js";
 import {
   mandatoryTrashInterruptPending,
   trashInterruptRelevant,
@@ -25,14 +20,9 @@ import {
 } from "../state/continuous/abilities.js";
 import { accessHiddenFromASeat } from "../state/visibility/seatVisibility.js";
 import { conditionalInterruptRequiresActiveAtOpen } from "../state/keywordsAndCredits/tags.js";
-import { stealAdditionalCreditsFromActiveLockdowns } from "../state/continuous/lockdowns.js";
 import { applyTakes } from "./trial.js";
 import { breakInterruptPriorityHolder } from "./priority.js";
-import {
-  stealAdditionalCosts,
-  stealForbiddenThisAccess,
-  stealNetOrMeatPrevented,
-} from "../actions/access.js";
+import { stealCostParts, stealForbiddenThisAccess } from "../actions/access.js";
 import {
   midAccessActions,
   stealOrTrashBlocked,
@@ -491,69 +481,11 @@ export function stealDecision(
       }
     }
     if (!haarpsichordBlocks && !ohGridBlocks) {
-      const stealClicks = abilitiesSuppressed(state, id)
-        ? 0
-        : (card.stealAdditionalClicks ?? 0);
-      let stealCredits = abilitiesSuppressed(state, id)
-        ? 0
-        : (card.stealAdditionalCredits ?? 0);
-      for (const server of Object.values(state.servers)) {
-        for (const sid of [...server.root, ...server.ice]) {
-          if (abilitiesSuppressed(state, sid)) continue;
-          const c = state.cards[sid];
-          if (!c?.rezzed) continue;
-          stealCredits += c.stealAdditionalCreditsWhileRezzed ?? 0;
-        }
-      }
-      for (const c of Object.values(state.cards)) {
-        if (c.zone !== "corp:play-area") continue;
-        if (abilitiesSuppressed(state, c.id)) continue;
-        stealCredits += c.stealAdditionalCreditsWhileRezzed ?? 0;
-      }
-      for (const rid of state.runner.installed) {
-        if (abilitiesSuppressed(state, rid)) continue;
-        stealCredits +=
-          state.cards[rid]?.stealAdditionalCreditsWhileRezzed ?? 0;
-      }
-      if (attacked) {
-        const root = state.servers[attacked]?.root ?? [];
-        for (const sid of root) {
-          if (!installedAbilitiesActive(state, sid)) continue;
-          stealCredits +=
-            state.cards[sid]!.stealAdditionalCreditsFromProtectingServer ?? 0;
-        }
-      }
-      stealCredits += stealAdditionalCreditsFromActiveLockdowns(state, id);
-      const damagePrevented = stealNetOrMeatPrevented(
-        state,
-        id,
-        attacked ?? "",
-      );
-      const hasAdditionalCost =
-        stealClicks > 0 ||
-        stealCredits > 0 ||
-        // Stryker disable next-line StringLiteral: equivalent: no server has the placeholder's id
-        stealAdditionalCosts(state, attacked ?? "", id).length > 0;
-      if (
-        !damagePrevented &&
-        (stealClicks === 0 || state.runner.clicks >= stealClicks) &&
-        canSpendCredits(state, "runner", stealCredits, ANY_OTHER_USE) &&
-        (!hasAdditionalCost || stealCostsPayable(state, id))
-      ) {
-        stealLegal = true;
-      }
-      additionalCost = hasAdditionalCost;
+      // Stryker disable next-line StringLiteral: equivalent: neither string is a server's id
+      const costs = stealCostParts(state, id, attacked ?? "");
+      stealLegal = canPayAll(state, "runner", costs);
+      additionalCost = costs.length > 0;
     }
   }
   return { stealLegal, additionalCost };
-}
-
-/**
- * The Runner can pay every additional cost to steal this agenda (CR 1.16.1,
- * 1.16.10b). The costs are effects (SDS Drone Deployment: trash an installed
- * program), so this tries the steal on a copy: legality offers it only when
- * apply would take it.
- */
-function stealCostsPayable(state: GameState, agendaId: string): boolean {
-  return applyTakes(state, { type: "steal_agenda", cardId: agendaId });
 }

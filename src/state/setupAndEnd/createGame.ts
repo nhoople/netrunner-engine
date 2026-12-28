@@ -201,7 +201,6 @@ export function emptyGameState(
     playedRunEventId: null,
     pendingScoreAgendaId: null,
     pendingStealAgendaId: null,
-    pendingTrashAccessedCardId: null,
     deferAfterBasicAction: false,
     runnerAllottedClicksDeltaNextTurn: 0,
     corpAllottedClicksDeltaNextTurn: 0,

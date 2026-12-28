@@ -34,15 +34,11 @@ import { effectiveIceStrength } from "../../cards/stubs.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
 import { hostCard, unhostCard } from "../hostingAndTrash/host.js";
 import { removeCardFromGame } from "../uninstallAndPosition/uninstall.js";
-import {
-  canSpendCredits,
-  spendCredits,
-  type PaymentTerms,
-} from "./spendCredits.js";
+import { spendCredits, type PaymentTerms } from "./spendCredits.js";
 import type { CreditUse } from "./creditSources.js";
 
 /** Installed programs eligible for Simulchip-class additional trash cost. */
-function installedProgramsForSimulchipCost(
+export function installedProgramsForSimulchipCost(
   state: GameState,
   sourceId?: string,
 ): string[] {
@@ -439,7 +435,7 @@ export function costCardNeed(
 }
 
 /** Grip cards of the same type as the installed card whose trash is pending. */
-function gripCardsOfPendingTrashType(state: GameState): string[] {
+export function gripCardsOfPendingTrashType(state: GameState): string[] {
   const pendingId = state.pendingTrashPrevent?.cardId;
   const type = pendingId ? state.cards[pendingId]?.type : undefined;
   if (!type) return [];
@@ -468,98 +464,16 @@ function takeCostCards(
 }
 
 /** Paying a cost of `source`'s ability is using that card (CR 9.1.6). */
-function useOf(source: CardInstance | undefined): CreditUse {
+export function useOf(source: CardInstance | undefined): CreditUse {
   if (source) return { for: "use", cardId: source.id };
   return ANY_OTHER_USE;
 }
 
-function stealthTerms(cost: CostSpec): PaymentTerms {
+export function stealthTerms(cost: CostSpec): PaymentTerms {
   if (cost.creditsFromStealthOnly) return { stealth: "all" };
   return cost.minCreditsFromStealth
     ? { stealth: cost.minCreditsFromStealth }
     : {};
-}
-
-export function canPayCost(
-  state: GameState,
-  side: Side,
-  cost: CostSpec,
-  source?: CardInstance,
-): boolean {
-  const p = side === "corp" ? state.corp : state.runner;
-  if ((cost.clicks ?? 0) + (cost.loseClicks ?? 0) > p.clicks) return false;
-  const creditNeed = cost.credits ?? 0;
-  if (
-    !canSpendCredits(state, side, creditNeed, useOf(source), stealthTerms(cost))
-  ) {
-    return false;
-  }
-  if ((cost.virusCounters ?? 0) > 0) {
-    if (!source || (source.virusCounters ?? 0) < (cost.virusCounters ?? 0)) {
-      return false;
-    }
-  }
-  if ((cost.agendaCounters ?? 0) > 0) {
-    if (!source || (source.agendaCounters ?? 0) < (cost.agendaCounters ?? 0)) {
-      return false;
-    }
-  }
-  if ((cost.powerCounters ?? 0) > 0) {
-    if (!source || (source.powerCounters ?? 0) < (cost.powerCounters ?? 0)) {
-      return false;
-    }
-  }
-  if ((cost.advancementCounters ?? 0) > 0) {
-    if (
-      !source ||
-      (source.advancementCounters ?? 0) < (cost.advancementCounters ?? 0)
-    ) {
-      return false;
-    }
-  }
-  if ((cost.addHostedCardsToHq ?? 0) > 0) {
-    // A cost that cannot be paid in full cannot be paid (CR 1.16.1).
-    const hosted = source?.hostedCardIds?.length ?? 0;
-    if (hosted < (cost.addHostedCardsToHq ?? 0)) return false;
-  }
-  if ((cost.trashFromHq ?? 0) > 0) {
-    if (state.corp.hand.length < (cost.trashFromHq ?? 0)) return false;
-  }
-  if ((cost.trashFromGrip ?? 0) > 0) {
-    if (state.runner.hand.length < (cost.trashFromGrip ?? 0)) return false;
-  }
-  if (cost.trashFromGripSameTypeAsPendingTrash) {
-    if (gripCardsOfPendingTrashType(state).length === 0) return false;
-  }
-  // trashEntireGrip is always payable (including empty grip).
-  if (cost.trashProgramFromGrip) {
-    if (!state.runner.hand.some((id) => state.cards[id]?.type === "program")) {
-      return false;
-    }
-  }
-  if ((cost.removeTags ?? 0) > 0) {
-    if (state.runner.tags < (cost.removeTags ?? 0)) return false;
-  }
-  if (cost.trashInstalledProgramUnlessOwnInstalledTrashedThisTurn) {
-    if (!state.turn.installedProgramTrashedThisTurn) {
-      const programs = installedProgramsForSimulchipCost(state, source?.id);
-      if (programs.length === 0) return false;
-    }
-  }
-  if (cost.forfeitAgenda) {
-    const score =
-      side === "corp" ? state.corp.scoreArea : state.runner.scoreArea;
-    if (!score.some((id) => !state.cards[id]?.cannotForfeit)) return false;
-  }
-  if (cost.forfeitSelf) {
-    // Only a scored agenda can be forfeited (CR 8.2.5); unpayable means unusable (CR 1.16.1).
-    const score =
-      side === "corp" ? state.corp.scoreArea : state.runner.scoreArea;
-    if (!source || !score.includes(source.id) || source.cannotForfeit)
-      return false;
-  }
-  // coreDamage / tags (add) are always payable (may flatline when paid).
-  return true;
 }
 
 /** The trash ability has finished; set-aside virus counters leave play (CR 9.5.5). */
@@ -874,11 +788,13 @@ export function payCost(
         `${source.title} removed from the game as cost (CR ${CR.trashing.number}).`,
       );
     }
+    // No interrupt may prevent damage suffered as a cost (CR 1.16.1a).
+    const asCost = { cannotPrevent: true };
     if ((cost.coreDamage ?? 0) > 0 && source) {
-      dealDamage(state, "core", cost.coreDamage ?? 0, source.id);
+      dealDamage(state, "core", cost.coreDamage ?? 0, source.id, asCost);
     }
     if ((cost.netDamage ?? 0) > 0 && source) {
-      dealDamage(state, "net", cost.netDamage ?? 0, source.id);
+      dealDamage(state, "net", cost.netDamage ?? 0, source.id, asCost);
     }
     if ((cost.tags ?? 0) > 0) {
       const n = cost.tags ?? 0;

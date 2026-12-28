@@ -2,6 +2,7 @@
  * Primitive kinds for trashing installed Corp cards. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { askForSetCosts, trashCorpCardSet } from "./corpCardSetTrash.js";
 import {
   canPayForAbility,
   payOffered,
@@ -17,7 +18,6 @@ import {
   serverHostingCard,
   type EffectCtx,
 } from "../eval.js";
-import { trashInstalledLegalTargets } from "./trashTargetsAndHooks.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { type Effect } from "../ir/effect.js";
 import { fx } from "../ir/fx.js";
@@ -47,147 +47,15 @@ import { installedRunnerIds } from "../visibility/visibilityKinds.js";
 import { random } from "../../state/rng.js";
 import { iceAtRunnerPosition } from "../../state/uninstallAndPosition/runPosition.js";
 import type { ServerId } from "../../state/types/servers.js";
-import type { GameState } from "../../state/types/game.js";
-import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
-import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
-import { activeRonaldFives, noteRonaldFiveOnRunnerTrash } from "./corpTrash.js";
-import { noteStoredConditional } from "../../state/triggers/storedConditionalHooks.js";
-import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import {
   bmCounter,
   setBmCounter,
   applyDeckOrderKinds,
 } from "../searchAndDeck/deckOrderKinds.js";
 import { installedTrashCostPool } from "../../state/keywordsAndCredits/costs.js";
+import { askAdditionalTrashCost } from "../../state/access/additionalTrashCost.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
 import { openHiddenZoneChoice } from "../../state/visibility/hiddenZoneChoice.js";
-
-/**
- * Trash a set of Corp cards together, as one instruction (CR 9.12.2a). Each
- * card goes through the trash procedure; its own trash triggers (Calvin
- * B4L3Y) are noted there. "Whenever the Runner trashes a Corp card"
- * (Hostile Infrastructure) meets its condition once for each card of the
- * set, its own copy included, and stays active for those instances
- * (CR 9.6.4b, 9.1.8g). All of them become pending at the one checkpoint
- * after the set and resolve in its reaction window, where the Corp orders
- * its abilities (CR 10.3.1a, 10.3.2, 9.2.8d). Singularity and Apocalypse
- * call this.
- */
-export function trashCorpCardSet(
-  state: GameState,
-  ids: readonly string[],
-  opts: {
-    by: "corp" | "runner" | null;
-    /** The instruction, for the checkpoint's log. */
-    instruction: string;
-    logEach?: (title: string) => string;
-  },
-): void {
-  // Every active Hostile Infrastructure sees each card of the set, the
-  // trashed ones and those elsewhere alike (CR 9.12.2a, 9.1.8g).
-  const infrastructure = Object.values(state.servers)
-    .flatMap((server) => [...server.root, ...server.ice])
-    .filter((id) => {
-      const card = state.cards[id];
-      return (
-        Boolean(card?.rezzed) &&
-        (card?.netDamageWheneverRunnerTrashesCorpCard ?? 0) > 0 &&
-        !abilitiesSuppressed(state, id)
-      );
-    });
-  // "Whenever the Runner trashes at least 1 card from the root of or
-  // protecting this server" (Warroid Tracker): one instance for the set per
-  // source whose server lost a card, itself included (CR 9.12.2a, 9.1.8g).
-  const atLeastOne = Object.entries(state.servers).flatMap(([sid, server]) =>
-    server.root
-      .filter((id) => {
-        const card = state.cards[id];
-        return (
-          Boolean(card?.rezzed) &&
-          Boolean(card?.onRunnerTrashFromThisServerRootOrProtecting) &&
-          !abilitiesSuppressed(state, id)
-        );
-      })
-      .map((id) => ({ id, sid })),
-  );
-  // Ronald Five meets its trigger once per card of the set, itself
-  // included, so its sources are gathered before any card moves to
-  // Archives (CR 9.12.2a, 9.1.8g).
-  const ronaldFive = activeRonaldFives(state);
-  const trashed: string[] = [];
-  const trashedFrom = new Set<string>();
-  for (const id of ids) {
-    const card = state.cards[id];
-    if (!card) continue;
-    const zoneBefore = card.zone;
-    trashCard(state, id, { by: opts.by, simultaneousSet: true });
-    // A card the trash procedure refused is still where it was; one that a
-    // replacement sent elsewhere (Marilyn Campaign) is still trashed.
-    if (card.zone !== zoneBefore) {
-      trashed.push(id);
-      const m = /^server:([^:]+):(root|ice)$/.exec(zoneBefore);
-      if (m) trashedFrom.add(m[1]!);
-    }
-    if (opts.logEach) log(state, opts.logEach(card.title));
-  }
-  let noted = 0;
-  if (opts.by === "runner") {
-    for (const trashedId of trashed) {
-      noted += noteRonaldFiveOnRunnerTrash(
-        state,
-        ronaldFive,
-        trashedId,
-        trashed,
-      );
-    }
-  }
-  if (opts.by === "runner") {
-    for (const id of infrastructure) {
-      const card = state.cards[id];
-      const per = card?.netDamageWheneverRunnerTrashesCorpCard ?? 0;
-      if (trashed.length === 0) break;
-      log(
-        state,
-        `${card?.title ?? id} remains active — ${trashed.length} instances become pending (CR ${CR.abilityRemainsActive.number}).`,
-      );
-      trashed.forEach((trashedId, n) => {
-        noteInlineConditional(state, {
-          cardId: id,
-          abilityKey: "hostile-infrastructure:net-on-trash",
-          controller: "corp",
-          mandatory: true,
-          // CR 9.1.8g: the trigger met by the move into Archives stays
-          // active until these instances resolve.
-          independentOfSource: true,
-          effect: { op: "do", action: { kind: "net_damage", amount: per } },
-          logLine: `${card?.title ?? id} becomes pending — the Runner trashed ${state.cards[trashedId]?.title ?? trashedId} (${n + 1} of ${trashed.length}).`,
-        });
-        noted += 1;
-      });
-    }
-  }
-  if (opts.by === "runner") {
-    for (const { id, sid } of atLeastOne) {
-      if (!trashedFrom.has(sid)) continue;
-      const card = state.cards[id];
-      noteStoredConditional(state, {
-        cardId: id,
-        abilityKey: "warroid-tracker:on-trash-set",
-        effectKey: "onRunnerTrashFromThisServerRootOrProtecting",
-        controller: "corp",
-        mandatory: true,
-        independentOfSource: true,
-        logLine: `${card?.title ?? id} — one instance becomes pending for this trash (CR ${CR.actOnSet.number}).`,
-      });
-      noted += 1;
-    }
-  }
-  // Calvin B4L3Y-class trash triggers of the set were noted by the trash
-  // procedure for this same checkpoint.
-  if (noted > 0 || (state.turn.storedConditionalPending ?? []).length > 0) {
-    checkpointAfterInstruction(state, opts.instruction);
-  }
-}
 
 function rfgCard(state: EffectCtx["state"], cardId: string): void {
   removeCardFromGame(state, cardId);
@@ -688,10 +556,15 @@ export function applyCorpInstalledTrashKinds(
       if (rootIds.length === 0) {
         log(state, `Trash ${sid} root — empty.`);
       }
-      trashCorpCardSet(state, rootIds, {
+      const ids = askForSetCosts(ctx, action, rootIds);
+      if (ids === null) return { ok: true };
+      trashCorpCardSet(state, ids, {
         by: controllerOf(state, sourceId),
+        // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
         instruction: "trash_attacked_server_root",
+        // Stryker disable next-line StringLiteral,ArrowFunction: log line only; tests check state, not the log (log-reading baseline)
         logEach: (title) =>
+          // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
           `Trash ${title} from ${sid} root (CR ${CR.trashing.number}).`,
       });
       return { ok: true };
@@ -816,54 +689,52 @@ export function applyCorpInstalledTrashKinds(
         );
         return { ok: true };
       }
+      if (source.side === "runner" && !action.additionalCostPaid) {
+        const asked = askAdditionalTrashCost(state, {
+          cardId: action.cardId,
+          sourceId,
+          paid: { op: "do", action: { ...action, additionalCostPaid: true } },
+          notPaid: { op: "seq", effects: [] },
+        });
+        if (asked !== "none") return { ok: true };
+      }
       trashCard(state, action.cardId, { by: source.side });
       log(state, `Trash ${card.title} (CR ${CR.trashing.number}).`);
       return { ok: true };
     }
 
     case "trash_n_installed_corp": {
-      const count = Math.max(1, action.count);
-      const targets = trashInstalledLegalTargets(state, sourceId, {});
-      if (targets.length < count) {
-        return {
-          ok: false,
-          error: `Must trash ${count} installed Corp cards — only ${targets.length} available.`,
-          cites: [CR.trashing],
-        };
+      // Every target is chosen before any card is trashed, each once, and as
+      // many as there are when they are too few (CR 1.15.2, 1.15.2e). The
+      // chosen cards are then trashed together (CR 9.12.2a).
+      const chosen = action.alreadyChosen ?? [];
+      const targets = installedCorpIds(state).filter(
+        (id) => !chosen.includes(id),
+      );
+      if (chosen.length < action.count && targets.length > 0) {
+        openPendingChoose(state, {
+          sourceId,
+          chooser: action.chooser,
+          options: targets.map((id) => ({
+            id: `trash-n:${id}`,
+            label: `Trash ${state.cards[id]!.title}`,
+            effect: fx.do({ ...action, alreadyChosen: [...chosen, id] }),
+          })),
+          // Stryker disable next-line StringLiteral,ArithmeticOperator: log line only; tests check state, not the log (log-reading baseline)
+          logLine: `${source.title} — choose ${action.count - chosen.length} installed Corp card(s) to trash (${action.chooser} chooses).`,
+        });
+        return { ok: true };
       }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: action.chooser,
-        options: targets.map((id) => ({
-          id: `trash-n:${id}`,
-          label: `Trash ${state.cards[id]!.title}`,
-          effect: {
-            op: "do" as const,
-            action: {
-              kind: "trash_corp_card_then_trash_n" as const,
-              cardId: id,
-              remaining: count - 1,
-              chooser: action.chooser,
-            },
-          },
-        })),
-        logLine: `${source.title} — trash ${count} installed Corp card(s) (${action.chooser} chooses).`,
+      const ids = askForSetCosts(ctx, action, chosen);
+      if (ids === null) return { ok: true };
+      trashCorpCardSet(state, ids, {
+        by: controllerOf(state, sourceId),
+        // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
+        instruction: "trash_n_installed_corp",
+        // Stryker disable next-line StringLiteral,ArrowFunction: log line only; tests check state, not the log (log-reading baseline)
+        logEach: (title) => `Trash ${title} (CR ${CR.trashing.number}).`,
       });
       return { ok: true };
-    }
-
-    case "trash_corp_card_then_trash_n": {
-      const trash = applyPrimitive(ctx, {
-        kind: "trash_corp_card",
-        cardId: action.cardId,
-      });
-      if (!trash.ok) return trash;
-      if (action.remaining <= 0) return { ok: true };
-      return applyPrimitive(ctx, {
-        kind: "trash_n_installed_corp",
-        count: action.remaining,
-        chooser: action.chooser,
-      });
     }
 
     case "may_trash_installed": {
@@ -1487,9 +1358,8 @@ export function applyCorpInstalledTrashKinds(
       if (!card?.rezzed) return { ok: true };
       const x = card.trashCost ?? 0;
       payOffered(ctx, "runner", x);
-      trashCard(state, cardId, { by: controllerOf(state, sourceId) });
-      log(state, `Political Operative — pay ${x}¢; trash ${card.title}.`);
-      return { ok: true };
+      log(state, `Political Operative — pay ${x}¢ to trash ${card.title}.`);
+      return evalEffect(ctx, fx.do({ kind: "trash_corp_card", cardId }));
     }
 
     case "trash_named": {
@@ -1543,9 +1413,12 @@ export function applyCorpInstalledTrashKinds(
       // One instruction trashes the whole set (CR 9.12.2a): Hostile
       // Infrastructure has one instance per card, pending with the set's
       // other trash triggers in one reaction window (CR 9.6.4b, 9.2.8d).
+      const ids = askForSetCosts(ctx, action, installedCorpIds(state));
+      if (ids === null) return { ok: true };
       log(state, `Apocalypse — trash all installed Corp cards.`);
-      trashCorpCardSet(state, installedCorpIds(state), {
+      trashCorpCardSet(state, ids, {
         by: controllerOf(state, sourceId),
+        // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
         instruction: "trash_all_installed_corp_cards",
       });
       return { ok: true };

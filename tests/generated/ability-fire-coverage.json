@@ -6,14 +6,14 @@
     "supportedCards": 2016,
     "cardsWithAbilities": 1606,
     "abilities": 2303,
-    "firedInPlayouts": 129,
-    "neverFired": 2174,
-    "neverFiredNoTest": 525,
+    "firedInPlayouts": 126,
+    "neverFired": 2177,
+    "neverFiredNoTest": 519,
     "neverRun": 46,
     "byArea": {
       "area 1": {
         "neverFired": 285,
-        "noTest": 44,
+        "noTest": 43,
         "neverRun": 3
       },
       "area 2": {
@@ -27,7 +27,7 @@
         "neverRun": 0
       },
       "area 4": {
-        "neverFired": 71,
+        "neverFired": 72,
         "noTest": 7,
         "neverRun": 2
       },
@@ -53,12 +53,12 @@
       },
       "area 9": {
         "neverFired": 162,
-        "noTest": 59,
+        "noTest": 58,
         "neverRun": 4
       },
       "area 11": {
-        "neverFired": 506,
-        "noTest": 148,
+        "neverFired": 508,
+        "noTest": 149,
         "neverRun": 6
       },
       "area 12": {
@@ -73,12 +73,12 @@
       },
       "area 14": {
         "neverFired": 186,
-        "noTest": 71,
+        "noTest": 70,
         "neverRun": 2
       },
       "area 15": {
         "neverFired": 436,
-        "noTest": 125,
+        "noTest": 121,
         "neverRun": 15
       },
       "fidelity": {
@@ -280,8 +280,6 @@
         "conduit#1",
         "cultivate#0",
         "esca#1",
-        "ezam#1",
-        "ezam#2",
         "fermenter#0",
         "fermenter#1",
         "fermenter#2",
@@ -293,10 +291,10 @@
         "paywall#1",
         "phat-gioan-baotixita#1",
         "pt-untaian-lifes-building-blocks#0",
-        "rising-tide#1",
         "side-hustle#0",
         "side-hustle#1",
         "smartware-distributor#1",
+        "sure-gamble#0",
         "topan-ormas-leader#1",
         "vrcation#0"
       ]
@@ -336,9 +334,9 @@
     "tests/playout/timing-walk-decklists.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the saved-decklist playouts (Standard and Startup tournament lists, NSG sample decks) follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 30,
     "tests/playout/timing-walk-learn-to-play.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Learn to Play starter and expanded seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 22,
     "tests/playout/timing-walk-standard-eternal.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Standard and Eternal seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 23,
-    "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 33,
+    "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 32,
     "tests/printed/printed-board.test.ts > printed one-instruction subroutines > changes the board by the number printed on the subroutine": 60,
-    "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 15 (keywords and credits): positions whose test failed on the engine (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 55,
+    "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 15 (keywords and credits): positions whose test failed on the engine (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 57,
     "tests/state/visibility/two-worlds.test.ts > (outside a test)": 730,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > follows the last option when a choice has two ways to continue": 320,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > refuses an encounter ability with no encounter, and passes that check once one is open": 28,
@@ -370,7 +368,7 @@
     "adept#2": 3,
     "adjusted-chronotype#1": 1,
     "adjusted-matrix#1": 14,
-    "adonis-campaign#0": 17,
+    "adonis-campaign#0": 20,
     "adonis-campaign#2": 6,
     "adrian-seis#1": 34,
     "advanced-assembly-lines#0": 6,
@@ -432,7 +430,7 @@
     "anvil#1": 2,
     "anvil#2": 2,
     "apex-invasive-predator#2": 226,
-    "apocalypse#1": 32,
+    "apocalypse#1": 36,
     "archangel#2": 34,
     "archangel#3": 23,
     "architect#1": 19,
@@ -468,6 +466,9 @@
     "audrey-v2#1": 3,
     "audrey-v2#2": 6,
     "audrey-v2#3": 2,
+    "authenticator#0": 2,
+    "authenticator#1": 1,
+    "authenticator#2": 1,
     "autoscripter#1": 7,
     "avgustina-ivanovskaya#1": 5,
     "award-bait#1": 5,
@@ -554,7 +555,7 @@
     "botulus#3": 6,
     "brahman#1": 9,
     "brain-cage#2": 3,
-    "brain-rewiring#0": 5,
+    "brain-rewiring#0": 6,
     "braintrust#0": 2,
     "bran-1-0#0": 27,
     "bran-1-0#1": 5,
@@ -586,18 +587,18 @@
     "burke-bugs#0": 4,
     "burner#1": 2,
     "business-as-usual#0": 11,
-    "by-any-means#1": 4,
+    "by-any-means#1": 12,
     "byte#2": 1,
     "cache#0": 15,
     "cacophony#1": 13,
-    "cacophony#2": 9,
+    "cacophony#2": 11,
     "caduceus#0": 1,
     "caduceus#1": 1,
-    "caldera#0": 9,
+    "caldera#0": 10,
     "calibration-testing#1": 17,
     "calling-in-favors#0": 3,
     "calvin-b4l3y#1": 3,
-    "calvin-b4l3y#2": 4,
+    "calvin-b4l3y#2": 5,
     "capacitor#1": 1,
     "caprice-nisei#1": 40,
     "capstone#1": 9,
@@ -618,13 +619,13 @@
     "cerebral-cast#1": 1,
     "cerebral-overwriter#1": 13,
     "cfc-excavation-contract#0": 1,
-    "chain-reaction#1": 5,
+    "chain-reaction#1": 20,
     "chairman-hiro#2": 1,
     "chakana#0": 1,
     "character-assassination#0": 4,
     "charlatan#0": 7,
     "charlotte-cacador#2": 4,
-    "charm-offensive#1": 9,
+    "charm-offensive#1": 11,
     "chastushka#1": 17,
     "chatterjee-university#1": 1,
     "chatterjee-university#2": 5,
@@ -789,8 +790,8 @@
     "doomscroll#1": 6,
     "doomscroll#2": 6,
     "door-to-door#2": 1,
-    "doppelganger#2": 10,
-    "dorm-computer#1": 2,
+    "doppelganger#2": 12,
+    "dorm-computer#1": 4,
     "dr-lovegood#1": 7,
     "dr-nuka-vrolyck#3": 1,
     "dr-vientiane-keeling#2": 5,
@@ -878,7 +879,7 @@
     "eve-campaign#1": 1,
     "exchange-of-information#1": 12,
     "exclusive-party#1": 1,
-    "executive-boot-camp#0": 16,
+    "executive-boot-camp#0": 20,
     "executive-boot-camp#1": 4,
     "executive-functioning#0": 2,
     "executive-search-firm#1": 13,
@@ -893,11 +894,15 @@
     "expose#1": 2,
     "express-delivery#0": 7,
     "extract#0": 4,
-    "eye-for-an-eye#3": 4,
+    "eye-for-an-eye#3": 9,
     "ezam#0": 4,
     "ezam#1": 8,
     "ezam#2": 7,
     "faerie#2": 3,
+    "fairchild#2": 6,
+    "fairchild#3": 6,
+    "fairchild#4": 6,
+    "fairchild#5": 6,
     "fairchild-1-0#1": 19,
     "fairchild-1-0#2": 19,
     "fairchild-2-0#1": 8,
@@ -918,7 +923,7 @@
     "fawkes#1": 4,
     "fear-the-masses#2": 13,
     "federal-fundraising#0": 2,
-    "feedback-filter#0": 21,
+    "feedback-filter#0": 22,
     "feedback-filter#1": 4,
     "fencer-fueno#1": 7,
     "fencer-fueno#2": 7,
@@ -942,7 +947,7 @@
     "flower-sermon#1": 2,
     "flyswatter#0": 2,
     "flyswatter#1": 2,
-    "focus-group#1": 4,
+    "focus-group#1": 6,
     "forged-activation-orders#0": 16,
     "forger#3": 4,
     "forger#4": 7,
@@ -963,7 +968,7 @@
     "fujii-asset-retrieval#0": 1,
     "fujii-asset-retrieval#1": 1,
     "fully-operational#0": 2,
-    "funhouse#0": 30,
+    "funhouse#0": 33,
     "funhouse#1": 12,
     "gabriel-santiago-consummate-professional#1": 2,
     "gachapon#0": 17,
@@ -972,7 +977,7 @@
     "game-over#1": 6,
     "gamedragon-pro#1": 15,
     "gamedragon-pro#2": 15,
-    "gamenet-where-dreams-are-real#0": 19,
+    "gamenet-where-dreams-are-real#0": 18,
     "gang-sign#0": 16,
     "ganked#1": 114,
     "gaslight#0": 1,
@@ -1075,7 +1080,7 @@
     "hoshiko-shiro-untold-protagonist#2": 15,
     "hoshiko-shiro-untold-protagonist#3": 13,
     "hostage#1": 9,
-    "hostile-infrastructure#1": 32,
+    "hostile-infrastructure#1": 36,
     "hostile-takeover#0": 180,
     "houdini#2": 6,
     "hourglass#0": 5,
@@ -1113,7 +1118,7 @@
     "ika#1": 4,
     "illegal-arms-factory#0": 3,
     "illumination#1": 13,
-    "imp#0": 56,
+    "imp#0": 65,
     "inazuma#0": 1,
     "inazuma#1": 4,
     "increased-drop-rates#1": 9,
@@ -1235,7 +1240,7 @@
     "lethe#2": 1,
     "lethe#3": 1,
     "letheia-nisei#2": 2,
-    "leverage#1": 2,
+    "leverage#1": 10,
     "levy-advanced-research-lab#0": 5,
     "levy-university#1": 1,
     "lewi-guilherme#2": 10,
@@ -1243,7 +1248,7 @@
     "liberated-chela#0": 1,
     "license-acquisition#0": 2,
     "lie-low#1": 7,
-    "light-the-fire#0": 35,
+    "light-the-fire#0": 36,
     "light-the-fire#1": 31,
     "lightning-laboratory#0": 8,
     "lily-lockwell#1": 10,
@@ -1412,7 +1417,7 @@
     "museum-of-history#2": 2,
     "mushin-no-shin#1": 10,
     "muslihat-multifarious-marketeer#1": 10,
-    "mutate#0": 4,
+    "mutate#0": 5,
     "mutual-favor#0": 15,
     "mutually-assured-destruction#1": 3,
     "mycoweb#0": 8,
@@ -1439,10 +1444,10 @@
     "neotokyo-grid#0": 2,
     "net-ready-eyes#1": 8,
     "net-ready-eyes#2": 7,
-    "net-shield#0": 33,
+    "net-shield#0": 35,
     "networking#0": 9,
     "neural-emp#1": 31,
-    "neural-katana#0": 54,
+    "neural-katana#0": 56,
     "neurospike#0": 8,
     "neurostasis#1": 5,
     "new-angeles-city-hall#1": 10,
@@ -1565,12 +1570,12 @@
     "plan-b#1": 12,
     "planned-assault#1": 14,
     "plascrete-carapace#2": 9,
-    "plutus#1": 6,
+    "plutus#1": 7,
     "poetri-luxury-brands-all-the-rage#0": 14,
     "poetri-luxury-brands-all-the-rage#1": 96,
     "poison-vial#2": 2,
     "political-graffiti#3": 7,
-    "political-operative#1": 21,
+    "political-operative#1": 24,
     "pop-up-window#0": 17,
     "pop-up-window#1": 14,
     "populist-rally#1": 2,
@@ -1757,7 +1762,7 @@
     "self-growth-program#1": 1,
     "self-modifying-code#0": 36,
     "sell-out#1": 4,
-    "semak-samun#1": 6,
+    "semak-samun#1": 13,
     "sensei#0": 3,
     "sensie-actors-union#0": 2,
     "sensor-net-activation#1": 4,
@@ -1771,7 +1776,7 @@
     "shannon-claire#1": 3,
     "shannon-claire#2": 16,
     "sharpshooter#1": 1,
-    "shattered-remains#1": 10,
+    "shattered-remains#1": 17,
     "sherlock-1-0#0": 4,
     "sherlock-1-0#1": 4,
     "sherlock-2-0#1": 7,
@@ -1793,7 +1798,7 @@
     "signal-jamming#0": 12,
     "simulation-reset#0": 4,
     "simulchip#0": 13,
-    "singularity#2": 14,
+    "singularity#2": 16,
     "sisyphus-protocol#0": 13,
     "skulljack#2": 5,
     "slash-and-burn-agriculture#0": 7,
@@ -1803,7 +1808,7 @@
     "slipstream#0": 12,
     "smartware-distributor#0": 7,
     "smartware-distributor#1": 4,
-    "snare#1": 57,
+    "snare#1": 59,
     "snatch-and-grab#0": 13,
     "sneakdoor-beta#0": 29,
     "snoop#0": 1,
@@ -1824,7 +1829,7 @@
     "spin-doctor#1": 30,
     "spin-doctor#2": 34,
     "spoilers#0": 2,
-    "sports-hopper#1": 9,
+    "sports-hopper#1": 15,
     "spot-the-prey#0": 4,
     "spree#2": 11,
     "sprint#0": 4,
@@ -1844,7 +1849,7 @@
     "stavka#1": 2,
     "stavka#2": 2,
     "steelskin-scarring#0": 2,
-    "steelskin-scarring#1": 9,
+    "steelskin-scarring#1": 13,
     "stegodon-mk-iv#1": 3,
     "stim-dealer#0": 1,
     "stimhack#1": 10,
@@ -1859,9 +1864,9 @@
     "street-peddler#0": 20,
     "street-peddler#1": 19,
     "strike-fund#0": 1,
-    "strike-fund#1": 9,
+    "strike-fund#1": 10,
     "sub-boost#0": 6,
-    "subcontract#1": 23,
+    "subcontract#1": 25,
     "subliminal-messaging#0": 3,
     "success#2": 7,
     "successful-demonstration#1": 1,
@@ -1930,12 +1935,12 @@
     "the-holo-man#2": 4,
     "the-nihilist#1": 2,
     "the-nihilist#2": 3,
-    "the-noble-path#0": 11,
+    "the-noble-path#0": 17,
     "the-personal-touch#1": 10,
     "the-powers-that-be#1": 1,
     "the-price#0": 11,
     "the-price-of-freedom#0": 7,
-    "the-source#3": 9,
+    "the-source#3": 7,
     "the-supplier#2": 12,
     "the-supplier#3": 10,
     "the-turning-wheel#2": 9,
@@ -2081,7 +2086,7 @@
     "wanton-destruction#1": 2,
     "wari#1": 1,
     "warm-reception#0": 9,
-    "warroid-tracker#0": 5,
+    "warroid-tracker#0": 6,
     "wave#0": 5,
     "wave#1": 2,
     "weir#0": 3,
@@ -2090,7 +2095,7 @@
     "wetwork-refit#0": 5,
     "whampoa-reclamation#0": 6,
     "whirlpool#0": 4,
-    "whistleblower#1": 6,
+    "whistleblower#1": 19,
     "white-hat#1": 1,
     "whitespace#0": 33,
     "whitespace#1": 32,
@@ -2125,7 +2130,7 @@
     "zed-2-0#3": 5,
     "zenit-chip-jz-2mj#1": 6,
     "zenit-chip-jz-2mj#2": 2,
-    "zer0#1": 2,
+    "zer0#1": 6,
     "zona-sul-shipping#2": 2
   },
   "sweepTests": {
@@ -2403,7 +2408,7 @@
     "c-i-fund#1": 2,
     "cache#1": 5,
     "cacophony#1": 1,
-    "cacophony#2": 2,
+    "cacophony#2": 1,
     "caduceus#0": 3,
     "caduceus#1": 2,
     "caldera#0": 3,
@@ -2765,8 +2770,8 @@
     "express-delivery#0": 3,
     "extract#0": 2,
     "ezam#0": 6,
-    "ezam#1": 5,
-    "ezam#2": 5,
+    "ezam#1": 4,
+    "ezam#2": 4,
     "f2p#0": 7,
     "f2p#1": 3,
     "f2p#2": 3,
@@ -3064,7 +3069,7 @@
     "isaac-liberdade#2": 1,
     "isaac-liberdade#3": 1,
     "isabel-mcguire#1": 6,
-    "isolation#1": 2,
+    "isolation#1": 3,
     "it-department#0": 5,
     "it-department#1": 6,
     "its-a-trap#1": 4,
@@ -3340,7 +3345,7 @@
     "mkultra#2": 6,
     "mlinzi#0": 3,
     "mlinzi#1": 3,
-    "mlinzi#2": 3,
+    "mlinzi#2": 2,
     "mobius#1": 1,
     "modded#0": 2,
     "monolith#3": 3,
@@ -3698,7 +3703,7 @@
     "rigging-up#0": 2,
     "rime#2": 4,
     "riot-suppression#2": 2,
-    "rising-tide#1": 6,
+    "rising-tide#1": 5,
     "ritual#0": 2,
     "rng-key#1": 1,
     "rogue-trading#2": 5,
@@ -3734,7 +3739,7 @@
     "salems-hospitality#1": 3,
     "salvaged-vanadis-armory#1": 3,
     "salvo-testing#0": 2,
-    "same-old-thing#0": 6,
+    "same-old-thing#0": 7,
     "sand-storm#0": 3,
     "sandman#0": 3,
     "sandman#1": 3,
@@ -3909,7 +3914,7 @@
     "supercorridor#3": 1,
     "superdeep-borehole#2": 1,
     "superior-cyberwalls#1": 1,
-    "sure-gamble#0": 5,
+    "sure-gamble#0": 6,
     "surfer#0": 3,
     "surge#1": 3,
     "surveyor#1": 4,
@@ -4419,7 +4424,7 @@
         "class": "conditional",
         "name": "Put 12[credit] from the bank on Adonis Campaign when rezzed.",
         "area": "area 1",
-        "tests": 17,
+        "tests": 20,
         "sweeps": 2
       },
       {
@@ -5038,7 +5043,7 @@
         "class": "play",
         "name": "Trash all installed Corp cards. Turn all installed Runner cards facedown.",
         "area": "area 1",
-        "tests": 32,
+        "tests": 36,
         "sweeps": 4
       }
     ],
@@ -5472,7 +5477,7 @@
         "class": "conditional",
         "name": "When the Runner encounters this ice, they may take 1 tag to bypass it.",
         "area": "area 15",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 2
       },
       {
@@ -5480,7 +5485,7 @@
         "class": "subroutine",
         "name": "authenticator-gain",
         "area": "area 15",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 3
       },
       {
@@ -5488,7 +5493,7 @@
         "class": "subroutine",
         "name": "authenticator-etr",
         "area": "area 14",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 2
       }
     ],
@@ -6450,7 +6455,7 @@
         "class": "conditional",
         "name": "When you score this agenda, you may spend any number of credits. If you do, the Runner adds that many cards from the grip to the bottom of the stack at random, then draws 1 card.",
         "area": "area 15",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 2
       }
     ],
@@ -6756,7 +6761,7 @@
         "class": "play",
         "name": "For the remainder of the turn, whenever you access a card not in Archives, trash it and suffer 1 meat damage.",
         "area": "area 11",
-        "tests": 4,
+        "tests": 12,
         "sweeps": 3
       }
     ],
@@ -6837,7 +6842,7 @@
         "class": "paid",
         "name": "caldera-prevent",
         "area": "area 9",
-        "tests": 9,
+        "tests": 10,
         "sweeps": 3
       }
     ],
@@ -6865,7 +6870,7 @@
         "ability": "calvin-b4l3y#2",
         "class": "conditional",
         "area": "area 13",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 0
       }
     ],
@@ -7150,7 +7155,7 @@
         "class": "play",
         "name": "Trash 2 installed Corp cards. The Corp trashes 1 installed Runner card.",
         "area": "area 1",
-        "tests": 5,
+        "tests": 20,
         "sweeps": 3
       }
     ],
@@ -9078,7 +9083,7 @@
         "class": "conditional",
         "name": "Once per turn → When a successful run ends, you may run any server.",
         "area": "area 14",
-        "tests": 10,
+        "tests": 12,
         "sweeps": 0
       }
     ],
@@ -9088,7 +9093,7 @@
         "class": "paid",
         "name": "dorm-computer-run",
         "area": "area 14",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 6
       }
     ],
@@ -10091,7 +10096,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may rez a card, lowering the rez cost by 1[credit].",
         "area": "area 7",
-        "tests": 16,
+        "tests": 20,
         "sweeps": 2
       },
       {
@@ -10269,7 +10274,7 @@
         "class": "conditional",
         "name": "If successful, take 1 tag and access 1 additional card when you breach HQ.",
         "area": "area 15",
-        "tests": 4,
+        "tests": 9,
         "sweeps": 0
       }
     ],
@@ -10281,6 +10286,22 @@
         "area": "area 3",
         "tests": 4,
         "sweeps": 6
+      },
+      {
+        "ability": "ezam#1",
+        "class": "subroutine",
+        "name": "ezam-look",
+        "area": "area 4",
+        "tests": 8,
+        "sweeps": 4
+      },
+      {
+        "ability": "ezam#2",
+        "class": "subroutine",
+        "name": "ezam-fortify",
+        "area": "area 11",
+        "tests": 7,
+        "sweeps": 4
       }
     ],
     "f2p": [
@@ -10333,7 +10354,7 @@
         "class": "subroutine",
         "name": "fairchild-etr-pay-1",
         "area": "area 15",
-        "tests": 0,
+        "tests": 6,
         "sweeps": 3
       },
       {
@@ -10341,7 +10362,7 @@
         "class": "subroutine",
         "name": "fairchild-etr-pay-2",
         "area": "area 15",
-        "tests": 0,
+        "tests": 6,
         "sweeps": 3
       },
       {
@@ -10349,7 +10370,7 @@
         "class": "subroutine",
         "name": "fairchild-etr-trash",
         "area": "area 1",
-        "tests": 0,
+        "tests": 6,
         "sweeps": 2
       },
       {
@@ -10357,7 +10378,7 @@
         "class": "subroutine",
         "name": "fairchild-etr-core",
         "area": "area 9",
-        "tests": 0,
+        "tests": 6,
         "sweeps": 2
       }
     ],
@@ -10567,7 +10588,7 @@
         "class": "paid",
         "name": "ff-net",
         "area": "area 9",
-        "tests": 21,
+        "tests": 22,
         "sweeps": 3
       },
       {
@@ -10822,7 +10843,7 @@
         "class": "play",
         "name": "Choose a card type, then reveal the grip. Choose a value for X equal to or less than the number of revealed cards of the chosen type. You may pay X[credit] to place X advancement counters on 1 installed card.",
         "area": "area 4",
-        "tests": 4,
+        "tests": 6,
         "sweeps": 3
       }
     ],
@@ -11066,7 +11087,7 @@
         "class": "conditional",
         "name": "When the Runner encounters this ice, end the run unless the Runner takes 1 tag.",
         "area": "area 15",
-        "tests": 30,
+        "tests": 33,
         "sweeps": 2
       },
       {
@@ -11156,7 +11177,7 @@
         "ability": "gamenet-where-dreams-are-real#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 19,
+        "tests": 18,
         "sweeps": 0
       }
     ],
@@ -12384,7 +12405,7 @@
         "class": "conditional",
         "name": "Whenever the Runner trashes a Corp card (including Hostile Infrastructure), do 1 net damage.",
         "area": "area 9",
-        "tests": 32,
+        "tests": 36,
         "sweeps": 0
       }
     ],
@@ -12820,7 +12841,7 @@
         "ability": "imp#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 56,
+        "tests": 65,
         "sweeps": 0
       }
     ],
@@ -13138,7 +13159,7 @@
         "name": "As an additional cost to play this event, trash 1 installed resource. Gain 7[credit].",
         "area": "area 15",
         "tests": 9,
-        "sweeps": 2
+        "sweeps": 3
       }
     ],
     "it-department": [
@@ -14132,7 +14153,7 @@
         "class": "play",
         "name": "The Corp may take 2 bad publicity. If they do not, whenever you would take damage until your next turn begins, prevent all of that damage.",
         "area": "area 11",
-        "tests": 2,
+        "tests": 10,
         "sweeps": 3
       }
     ],
@@ -14222,7 +14243,7 @@
         "class": "paid",
         "name": "ltf-run",
         "area": "area 15",
-        "tests": 35,
+        "tests": 36,
         "sweeps": 2
       },
       {
@@ -15722,7 +15743,7 @@
         "name": "mlinzi-3",
         "area": "area 1",
         "tests": 1,
-        "sweeps": 3
+        "sweeps": 2
       }
     ],
     "mobius": [
@@ -15996,7 +16017,7 @@
         "class": "play",
         "name": "As an additional cost to play this operation, trash a rezzed piece of ice. Reveal cards from the top of R&D until you reveal a piece of ice. Install and rez that ice in the same position as the ice that was trashed, ignoring all costs. Shuffle R&D.",
         "area": "area 11",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 3
       }
     ],
@@ -16357,7 +16378,7 @@
         "class": "paid",
         "name": "net-shield-prevent",
         "area": "area 9",
-        "tests": 33,
+        "tests": 35,
         "sweeps": 3
       }
     ],
@@ -16387,7 +16408,7 @@
         "class": "subroutine",
         "name": "neural-katana-net",
         "area": "area 9",
-        "tests": 54,
+        "tests": 56,
         "sweeps": 4
       }
     ],
@@ -17740,7 +17761,7 @@
         "ability": "plutus#1",
         "class": "conditional",
         "area": "area 11",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 2
       }
     ],
@@ -17788,7 +17809,7 @@
         "class": "paid",
         "name": "political-operative-trash",
         "area": "area 1",
-        "tests": 21,
+        "tests": 24,
         "sweeps": 6
       }
     ],
@@ -19116,6 +19137,16 @@
         "sweeps": 2
       }
     ],
+    "rising-tide": [
+      {
+        "ability": "rising-tide#1",
+        "class": "paid",
+        "name": "rising-tide-pump",
+        "area": "area 11",
+        "tests": 0,
+        "sweeps": 5
+      }
+    ],
     "ritual": [
       {
         "ability": "ritual#0",
@@ -19481,7 +19512,7 @@
         "name": "sot-play",
         "area": "area 11",
         "tests": 4,
-        "sweeps": 6
+        "sweeps": 7
       }
     ],
     "sand-storm": [
@@ -19862,7 +19893,7 @@
         "class": "subroutine",
         "name": "semak-samun-etr",
         "area": "area 9",
-        "tests": 6,
+        "tests": 13,
         "sweeps": 3
       }
     ],
@@ -20043,7 +20074,7 @@
         "class": "conditional",
         "name": "If you pay 1[credit] when the Runner accesses Shattered Remains, trash 1 piece of hardware for each advancement token on Shattered Remains.",
         "area": "area 8",
-        "tests": 10,
+        "tests": 17,
         "sweeps": 2
       }
     ],
@@ -20311,7 +20342,7 @@
         "class": "conditional",
         "name": "If successful, instead of breaching that server, trash all cards installed in the root of that server.",
         "area": "area 8",
-        "tests": 14,
+        "tests": 16,
         "sweeps": 1
       }
     ],
@@ -20451,7 +20482,7 @@
         "class": "conditional",
         "name": "When the Runner accesses this asset anywhere except in Archives, you may pay 4[credit]. If you do, give the Runner 1 tag and do 3 net damage.",
         "area": "area 15",
-        "tests": 57,
+        "tests": 59,
         "sweeps": 1
       }
     ],
@@ -20690,7 +20721,7 @@
         "class": "paid",
         "name": "sports-hopper-draw",
         "area": "area 13",
-        "tests": 9,
+        "tests": 15,
         "sweeps": 5
       }
     ],
@@ -20875,7 +20906,7 @@
         "ability": "steelskin-scarring#1",
         "class": "conditional",
         "area": "area 13",
-        "tests": 9,
+        "tests": 13,
         "sweeps": 0
       }
     ],
@@ -21025,7 +21056,7 @@
         "ability": "strike-fund#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 9,
+        "tests": 10,
         "sweeps": 0
       }
     ],
@@ -21054,7 +21085,7 @@
         "ability": "subcontract#1",
         "class": "play",
         "area": "area 11",
-        "tests": 23,
+        "tests": 25,
         "sweeps": 3
       }
     ],
@@ -21787,7 +21818,7 @@
         "class": "play",
         "name": "Trash all cards from your grip. Run any server. Whenever you would take damage during that run, prevent all of that damage.",
         "area": "area 1",
-        "tests": 11,
+        "tests": 17,
         "sweeps": 3
       }
     ],
@@ -21864,7 +21895,7 @@
         "class": "conditional",
         "name": "Trash The Source when an agenda is scored or stolen.",
         "area": "area 1",
-        "tests": 9,
+        "tests": 7,
         "sweeps": 0
       }
     ],
@@ -23595,7 +23626,7 @@
         "class": "conditional",
         "name": "Whenever the Runner trashes at least 1 card from this server, from its root, or protecting it, Trace[4]. If successful, the Runner trashes 2 of their installed cards.",
         "area": "area 11",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 2
       }
     ],
@@ -23690,7 +23721,7 @@
         "class": "conditional",
         "name": "Whenever you make a successful run, you may trash this resource to choose a card name. The next time this run you access an agenda with the chosen name, steal it, ignoring all costs. (You are no longer accessing it.)",
         "area": "area 1",
-        "tests": 6,
+        "tests": 19,
         "sweeps": 2
       }
     ],
@@ -24070,7 +24101,7 @@
         "class": "paid",
         "name": "zer0",
         "area": "area 15",
-        "tests": 2,
+        "tests": 6,
         "sweeps": 5
       }
     ],

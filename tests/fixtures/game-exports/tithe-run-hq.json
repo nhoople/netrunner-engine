@@ -792,7 +792,6 @@
     "playedRunEventId": null,
     "pendingScoreAgendaId": null,
     "pendingStealAgendaId": null,
-    "pendingTrashAccessedCardId": null,
     "pendingRezCardId": null,
     "deferAfterBasicAction": false,
     "runnerAllottedClicksDeltaNextTurn": 0,
@@ -1205,7 +1204,7 @@
   ],
   "failures": [],
   "final": {
-    "stateHash": "1866fc2b793fab06dbc6a976f5e60948863c114afbe8fde375d6106b6b192d4b",
+    "stateHash": "dafc0fd7628fed0b3ff7068bc205052836801f0aa7d9f2914ce7eb1a576d8377",
     "timingKey": "runner.takeAction",
     "turnNumber": 2,
     "activeSide": "runner",

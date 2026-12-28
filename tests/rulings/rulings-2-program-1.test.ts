@@ -1205,21 +1205,11 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
     return choose(s, "accept");
   }
 
-  it("control: taking the tag from God of War places 2 virus counters on it", () => {
-    let s = godOfWarTurnBegins();
-    s = take(s, { type: "accept_tags" });
-    s = settle(s);
+  it("God of War: taking the tag is a cost, so Decoy cannot avoid it and the 2 virus counters are placed (ruling 1; outdated, docs/cr-removed-rules.md: a cost can no longer be prevented; CR 1.16.1a)", () => {
+    const s = settle(godOfWarTurnBegins());
     expect(s.runner.tags).toBe(1);
+    expect(s.cards["decoy-1"]?.zone).toBe("runner:installed");
     expect(s.cards["god-of-war-1"]?.virusCounters ?? 0).toBe(2);
-  });
-
-  it.skip("God of War: when Decoy prevents the tag, the cost is not paid and no virus counters are placed (ruling 1; filed, area 11, CR 1.2.1: the cost is paid when Decoy prevents the tag)", () => {
-    let s = godOfWarTurnBegins();
-    s = take(s, use("decoy-1", "decoy-prevent-tag"));
-    s = settle(s);
-    expect(s.runner.tags).toBe(0);
-    expect(s.cards["decoy-1"]?.zone).toBe("runner:heap");
-    expect(s.cards["god-of-war-1"]?.virusCounters ?? 0).toBe(0);
   });
 
   // --- Golden -----------------------------------------------------------

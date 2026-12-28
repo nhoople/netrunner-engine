@@ -99,17 +99,54 @@ export interface PausedRunnerInstall {
 }
 
 /**
+ * How the Runner trashes the card they are accessing. Each names the
+ * ability it uses; `sourceId` is that ability's card.
+ */
+export type AccessTrashMeans =
+  /** The basic trash ability: pay the trash cost (CR 7.1.5). */
+  | { kind: "basic" }
+  /** Salsette Slums: pay the trash cost, remove it from the game instead. */
+  | { kind: "remove_paying_trash_cost"; sourceId: string }
+  /** Carnivore: trash cards from the grip. */
+  | { kind: "trash_grip_cards"; sourceId: string }
+  /** Imp: spend a hosted virus counter. */
+  | { kind: "spend_virus_counter"; sourceId: string }
+  /**
+   * Freedom Khumalo: "Any X virus counters", X the accessed non-agenda's rez
+   * or play cost, once per turn.
+   */
+  | { kind: "spend_virus_counters"; sourceId: string; amount: number }
+  /** Demolition Run: at no cost, this run. */
+  | { kind: "free_this_run" }
+  /** Lampades: a power counter and the printed rez or play cost from stealth credits. */
+  | { kind: "printed_cost_from_stealth"; sourceId: string }
+  /** Gourmand: trash the program itself, then draw. */
+  | { kind: "trash_source_then_draw"; sourceId: string }
+  /** Edward Kim: the first operation accessed each turn, at no cost (mandatory). */
+  | { kind: "first_operation_free"; sourceId: string }
+  /** By Any Means: every card accessed outside Archives, then 1 meat damage (mandatory). */
+  | { kind: "by_any_means" }
+  /**
+   * An ability trashes it at no cost (`trash_accessed_card`): Credit
+   * Crash's trash of the first non-agenda accessed this run, once the Corp
+   * has not paid to prevent it.
+   */
+  | { kind: "ability_at_no_cost"; sourceId: string };
+
+/**
  * An accessed card whose trash cost is paid. The trash waits for the
  * abilities that paying it triggered (CR 1.16.3, 10.3.4).
  */
 export interface PaidAccessTrash {
   act: "trash";
   cardId: string;
-  means:
-    | { kind: "basic" }
-    | { kind: "remove_paying_trash_cost"; sourceId: string }
-    | { kind: "printed_cost_from_stealth"; sourceId: string };
+  means: AccessTrashMeans;
   cost: number;
+  /**
+   * An additional cost to trash the card, which its ability's instruction
+   * charges (CR 1.16.10c): the Runner was asked for it, or has paid it.
+   */
+  additionalCost?: "asked" | "paid";
 }
 
 /** An accessed card to host on `hostId`, whose cost is paid. */
@@ -122,7 +159,11 @@ export interface PaidAccessHost {
 
 /** What the Runner has paid for on the card they are accessing (CR 1.16.10c). */
 export type PaidAccess =
-  PaidAccessTrash | { act: "steal"; cardId: string } | PaidAccessHost;
+  | PaidAccessTrash
+  | { act: "steal"; cardId: string }
+  | PaidAccessHost
+  /** Gagarin Deep Space: the access itself, not yet begun. */
+  | { act: "access"; cardId: string };
 
 export interface GameState {
   turnNumber: number;
@@ -353,8 +394,6 @@ export interface GameState {
   pendingScoreAgendaId: string | null;
   /** Agenda awaiting steal after steal additional costs (Daniela). */
   pendingStealAgendaId: string | null;
-  /** Card awaiting trash_accessed after trashAdditionalCost (Daniela). */
-  pendingTrashAccessedCardId: string | null;
   /** Paid for during an access, and waiting for what paying started. */
   pendingPaidAccess?: PaidAccess;
   /**

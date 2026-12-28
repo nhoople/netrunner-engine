@@ -95,12 +95,12 @@
       "strengthPerPowerCounter",
       "trashWhenPowerEmpty"
     ],
-    "src/effects/hostingAndTrash/corpHandAndDeckTrashKinds.ts#applyCorpHandAndDeckTrashKinds": [
-      "dynamicEtrSubroutineCountFromCorpHandSize"
-    ],
-    "src/effects/hostingAndTrash/corpInstalledTrashKinds.ts#trashCorpCardSet": [
+    "src/effects/hostingAndTrash/corpCardSetTrash.ts#trashCorpCardSet": [
       "netDamageWheneverRunnerTrashesCorpCard",
       "onRunnerTrashFromThisServerRootOrProtecting"
+    ],
+    "src/effects/hostingAndTrash/corpHandAndDeckTrashKinds.ts#applyCorpHandAndDeckTrashKinds": [
+      "dynamicEtrSubroutineCountFromCorpHandSize"
     ],
     "src/effects/hostingAndTrash/corpTrash.ts#activeRonaldFives": [
       "runnerLosesClickWhenTrashesCorpCard"
@@ -178,9 +178,6 @@
     "src/legality/candidatePending.ts#collectPendingCandidates": [
       "paidAbilities",
       "preventSubroutineBreakOnBioroidByTrash"
-    ],
-    "src/legality/candidatePending.ts#stealDecision": [
-      "stealAdditionalCreditsWhileRezzed"
     ],
     "src/legality/candidateRun.ts#addPaidWindowCandidates": [
       "bioroidBreakMaxSubs",

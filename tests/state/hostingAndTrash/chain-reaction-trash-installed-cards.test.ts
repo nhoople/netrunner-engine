@@ -139,7 +139,7 @@ describe("Chain Reaction: the Runner trashes 2 installed Corp cards, the Corp 1 
     );
   });
 
-  it.skip("control: with exactly 1 installed Corp card it is trashed and the play goes on to the Corp's trash (CR 1.15.2e, 1.2.4; filed, area 11)", () => {
+  it("control: with exactly 1 installed Corp card it is trashed and the play goes on to the Corp's trash (CR 1.15.2e, 1.2.4)", () => {
     let s = played(["pad"]);
     if (s.pendingChoice?.chooser === "runner") {
       expect(offeredCards(s)).toEqual(["pad-campaign-1"]);

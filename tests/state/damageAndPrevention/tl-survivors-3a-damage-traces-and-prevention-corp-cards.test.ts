@@ -209,7 +209,7 @@ describe("Brain Rewiring: the Corp may spend any number of credits when it score
     expect(s.corp.scoreArea).toEqual([AGENDA]);
   });
 
-  it.skip("the Corp may spend 3 although the grip holds 1: that card goes to the bottom and the Runner draws 1 (filed, area 15, CR 1.2.1, 1.2.4)", () => {
+  it("the Corp may spend 3 although the grip holds 1: that card goes to the bottom and the Runner draws 1 (CR 1.2.1, 1.2.4)", () => {
     let s = scored(["sure-gamble-1"]);
     const stack = [...s.runner.deck];
     s = choose(s, "accept");

@@ -872,14 +872,13 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
   if (state.pendingStealAgendaId) {
     return stealNowPaidFor(state, state.pendingStealAgendaId);
   }
-  if (state.pendingPaidAccess) return carryOutPaidAccess(state);
-
-  if (state.pendingTrashAccessedCardId) {
-    const cardId = state.pendingTrashAccessedCardId;
-    state.pendingTrashAccessedCardId = null;
-    const trashed = applyActionCore(state, { type: "trash_accessed", cardId });
-    return trashed;
+  if (state.pendingPaidAccess?.act === "access") {
+    // The additional cost to access the card is paid (CR 1.16.10c).
+    const { cardId } = state.pendingPaidAccess;
+    state.pendingPaidAccess = undefined;
+    return applyActionCore(state, { type: "access_card", cardId });
   }
+  if (state.pendingPaidAccess) return carryOutPaidAccess(state);
 
   // Resume scoring after scoreAdditionalCost (Azef must_trash).
   if (state.pendingScoreAgendaId) {

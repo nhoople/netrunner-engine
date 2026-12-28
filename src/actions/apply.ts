@@ -70,13 +70,13 @@ import { resumeExposeUpTo } from "../effects/visibility/exposeAndReveal.js";
 import { effectResolutionBlocked } from "../effects/continuation.js";
 import {
   abilityCost,
-  canPayCost,
   costBeginsWithClick,
   payCost,
   basicTrashResourceCreditCost,
   basicRemoveTagCreditCost,
   wirelessNetPavilionExtra,
 } from "../state/keywordsAndCredits/costs.js";
+import { canPayCost } from "../state/keywordsAndCredits/payability.js";
 import {
   acceptPendingDamage,
   corpDamageInterruptsOnPass,

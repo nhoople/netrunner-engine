@@ -2,6 +2,10 @@
  * Primitive kinds whose procedure is pay.
  * The effect switch in eval.ts dispatches here.
  */
+import {
+  canPayAll,
+  forfeitableAgendas,
+} from "../../state/keywordsAndCredits/payability.js";
 import { canPayForAbility, payForAbility, payOffered } from "./paidOptions.js";
 import { carryEarlierNames } from "../../state/visibility/runCardNames.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
@@ -161,31 +165,22 @@ export function applyPayKinds(
     }
 
     case "pay_rez_additional_cost": {
-      const agendas = [...state.corp.scoreArea];
-      const hqCount = state.corp.hand.length;
       const options: Array<{ id: string; label: string; effect: Effect }> = [];
-      if (agendas.length > 0) {
-        for (const agId of agendas) {
-          if (state.cards[agId]?.cannotForfeit) continue;
-          options.push({
-            id: `forfeit:${agId}`,
-            label: `Forfeit ${state.cards[agId]!.title}`,
-            effect: {
-              op: "do",
-              action: { kind: "forfeit_scored_agenda", cardId: agId },
-            },
-          });
-        }
+      for (const agId of forfeitableAgendas(state, "corp")) {
+        options.push({
+          id: `forfeit:${agId}`,
+          label: `Forfeit ${state.cards[agId]!.title}`,
+          effect: {
+            op: "do",
+            action: { kind: "forfeit_scored_agenda", cardId: agId },
+          },
+        });
       }
-      // Paid together with Hacktivist Meeting's random trash for a
-      // non-ice card (CR 1.16.10b): trashing 3 must leave 1 more in HQ.
-      const rezzing = state.cards[sourceId];
-      const hqNeeded =
-        3 +
-        (rezzing?.type !== "ice" && hacktivistMeetingRequiresHqTrash(state)
-          ? 1
-          : 0);
-      if (hqCount >= hqNeeded) {
+      // Paid together with Hacktivist Meeting's random trash: Plutus is
+      // not ice (CR 1.16.10b): trashing 3 must leave 1 more in HQ.
+      const hacktivist = hacktivistMeetingRequiresHqTrash(state);
+      const fromHq = { trashFromHq: 3 + (hacktivist ? 1 : 0) };
+      if (canPayAll(state, "corp", [{ cost: fromHq }])) {
         options.push({
           id: "trash-hq-3",
           label: "Reveal and trash 3 cards from HQ",
@@ -194,6 +189,7 @@ export function applyPayKinds(
             action: {
               kind: "trash_hq",
               amount: 3,
+              // Stryker disable next-line StringLiteral: equivalent: any value but "random" has the Corp choose
               pick: "choose",
               reveal: true,
             },

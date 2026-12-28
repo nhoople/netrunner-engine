@@ -10,6 +10,7 @@ import {
   canSpendCredits,
   spendCredits,
 } from "../../state/keywordsAndCredits/spendCredits.js";
+import { canPayAll } from "../../state/keywordsAndCredits/payability.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import type { Side } from "../../state/types/shared.js";
 import { CR } from "../../timing/labels.js";
@@ -86,7 +87,10 @@ export function payForAbility(
   return { ok: true };
 }
 
-/** `cost` with each loss of `payer`'s credits written as a payment. */
+/**
+ * `cost` with each loss of `payer`'s credits written as a payment, and its
+ * damage marked as suffered for a cost, which cannot be prevented (CR 1.16.1a).
+ */
 export function costAsPayment(
   ctx: EffectCtx,
   cost: Effect,
@@ -100,8 +104,50 @@ export function costAsPayment(
   }
   // Stryker disable next-line ConditionalExpression: equivalent: no "unless" cost in the pinned card data is anything but plain instructions
   if (cost.op !== "do") return cost;
-  const amount = creditsPaid(ctx, cost.action, payer);
+  const { action } = cost;
+  if (action.kind === "net_damage" || action.kind === "core_damage") {
+    return { ...cost, action: { ...action, asCost: true } };
+  }
+  const amount = creditsPaid(ctx, action, payer);
   return amount === null ? cost : paymentOf(payer, amount);
+}
+
+/**
+ * Whether an instruction at the start of an option is what its chooser pays for
+ * the rest of it: "you may remove 1 hosted power counter to ..." (CR 1.16.11a),
+ * "unless the Runner trashes the top 2 cards of the stack" (CR 1.16.11b).
+ */
+function opensAsCost(ctx: EffectCtx, part: Effect, chooser: Side): boolean {
+  if (part.op !== "do") return false;
+  const { action } = part;
+  switch (action.kind) {
+    case "lose_credits":
+      return creditsPaid(ctx, action, chooser) !== null;
+    case "lose_clicks":
+      return action.side === chooser;
+    case "give_tags":
+    case "trash_top_of_stack":
+      return chooser === "runner";
+    case "remove_power_counter":
+    case "remove_agenda_counters":
+    case "remove_virus_counters":
+    case "forfeit_self":
+      return true;
+    // Stryker disable next-line ConditionalExpression: equivalent: with no answer given, the caller reads the same "no"
+    default:
+      return false;
+  }
+}
+
+/** An option's opening instruction as the payment it is. */
+function openingPayment(ctx: EffectCtx, part: Effect, chooser: Side): Effect {
+  // A tag taken as a cost is not Decoy's to prevent (CR 1.16.1a). The cost of
+  // an "unless" is left alone: card data writes Data Raven's choice between a
+  // tag and the end of the run (CR 9.12.3d) as one too.
+  // Stryker disable next-line ConditionalExpression: equivalent: only an instruction that opens as a cost gets here, and each is a "do"
+  return part.op === "do" && part.action.kind === "give_tags"
+    ? { ...part, action: { ...part.action, asCost: true } }
+    : costAsPayment(ctx, part, chooser);
 }
 
 /**
@@ -125,16 +171,21 @@ export function paidOption(
   if (effect.op !== "seq" || effect.effects.length < 2) {
     return { effect, payable: true };
   }
-  const first = effect.effects[0]!;
-  // Stryker disable next-line ConditionalExpression,ObjectLiteral,BooleanLiteral: equivalent: no option in the pinned card data opens with anything but a plain instruction
-  if (first.op !== "do") return { effect, payable: true };
-  const amount = creditsPaid(ctx, first.action, chooser);
-  if (amount === null) return { effect, payable: true };
+  const rest = effect.effects.findIndex(
+    (part) => !opensAsCost(ctx, part, chooser),
+  );
+  const opening = rest < 0 ? effect.effects : effect.effects.slice(0, rest);
+  const cost = opening.map((part) => openingPayment(ctx, part, chooser));
   return {
     effect: {
       ...effect,
-      effects: [paymentOf(chooser, amount), ...effect.effects.slice(1)],
+      effects: [...cost, ...effect.effects.slice(cost.length)],
     },
-    payable: canPayForAbility(ctx, chooser, amount),
+    payable: canPayAll(
+      ctx.state,
+      chooser,
+      cost.map((part) => ({ effect: part, sourceId: ctx.sourceId })),
+      creditUseOf(ctx.state, ctx.sourceId),
+    ),
   };
 }

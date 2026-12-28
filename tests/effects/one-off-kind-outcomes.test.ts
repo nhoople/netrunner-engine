@@ -974,7 +974,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     );
   });
 
-  it("Brain Rewiring: offers credit spends up to the Runner's grip size", () => {
+  it("Brain Rewiring: offers any number of credits the Corp has, even more than the Runner's grip holds (CR 1.2.4)", () => {
     const s = createInitialState();
     put(s, "brain-rewiring", "br-1", "corp:score");
     s.corp.credits = 5;
@@ -982,8 +982,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.runner.hand = ["a", "b"];
     runKind(s, "br-1", "brain_rewiring_spend_credits_force_bottom_draw");
     const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
-    expect(ids).toEqual(expect.arrayContaining(["br:1", "br:2"]));
-    expect(ids).not.toContain("br:3");
+    expect(ids).toEqual(["br:1", "br:2", "br:3", "br:4", "br:5"]);
   });
 
   it("Logos: searches the stack for a card and adds it to the grip", () => {

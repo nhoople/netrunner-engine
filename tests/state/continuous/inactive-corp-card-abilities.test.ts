@@ -517,13 +517,16 @@ describe("Daniela Jorge Inácio adds a cost to trash her only while she is rezze
   });
 
   it("control, rezzed, with Neutralize All Threats: a Runner with 1 grip card need not trash her (CR 1.16.10b)", () => {
+    // With no way to trash her, the engine ends the access itself.
     const s = accessDaniela(true, [], true);
-    expect(mayTake(s, "finish_access")).toBe(true);
+    expect(mayTake(s, "trash_accessed"), "the trash is legal").toBe(false);
+    expect(s.cards[DANIELA]!.zone).toMatch(/:root$/);
+    expect(s.runner.hand).toHaveLength(1);
   });
 });
 
 describe("Daniela Jorge Inácio's additional costs, while she is rezzed, are paid in full or not at all (CR 1.16.10b)", () => {
-  it.skip("rezzed: a Runner with 1 card in the grip cannot steal from her root (filed, area 15, CR 1.16.10b: the steal is offered, and takes the 1 card)", () => {
+  it("rezzed: a Runner with 1 card in the grip cannot steal from her root", () => {
     const { s } = breachWithMerger("daniela-jorge-inacio", true);
     expect(s.runner.hand).toHaveLength(1);
     const accessing = access(s, MERGER);
@@ -533,10 +536,12 @@ describe("Daniela Jorge Inácio's additional costs, while she is rezzed, are pai
     );
   });
 
-  it.skip("rezzed: a Runner with 1 card in the grip cannot trash her (filed, area 15, CR 1.16.10b: the trash is offered, and takes the 1 card)", () => {
+  it("rezzed: a Runner with 1 card in the grip cannot trash her", () => {
+    // With no way to trash her, the engine ends the access itself.
     const s = accessDaniela(true, []);
-    expect(mayTake(s, "finish_access")).toBe(true);
     expect(mayTake(s, "trash_accessed"), "the trash is legal").toBe(false);
+    expect(s.cards[DANIELA]!.zone).toMatch(/:root$/);
+    expect(s.runner.hand).toHaveLength(1);
   });
 });
 

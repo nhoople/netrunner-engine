@@ -245,9 +245,9 @@ export function applyDamageAndPreventionKinds(
         log(state, `Brain Rewiring — no credits.`);
         return { ok: true };
       }
-      const gripMax = state.runner.hand.length;
+      // Any number, even more than the grip holds (CR 1.2.4 moves what it can).
       const options: { id: string; label: string; effect: Effect }[] = [];
-      for (let n = 1; n <= Math.min(max, Math.max(gripMax, 1)); n++) {
+      for (let n = 1; n <= max; n++) {
         options.push({
           id: `br:${n}`,
           label: `Spend ${n}¢`,

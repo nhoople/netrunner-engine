@@ -376,7 +376,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/access/accessTrash.ts#trashAccessedCard",
+          "site": "src/state/access/accessTrash.ts#trashGripCards",
           "kinds": []
         }
       ],
@@ -1446,11 +1446,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/access.ts#stealNetOrMeatPrevented",
+          "site": "src/state/damageAndPrevention/damage.ts#preventAllPendingNetOrMeat",
           "kinds": []
         },
         {
-          "site": "src/state/damageAndPrevention/damage.ts#preventAllPendingNetOrMeat",
+          "site": "src/state/damageAndPrevention/preventedCosts.ts#damageCostPrevented",
           "kinds": []
         }
       ],
@@ -9097,7 +9097,7 @@
       ],
       "readers": [
         {
-          "site": "src/effects/hostingAndTrash/corpInstalledTrashKinds.ts#trashCorpCardSet",
+          "site": "src/effects/hostingAndTrash/corpCardSetTrash.ts#trashCorpCardSet",
           "kinds": []
         },
         {
@@ -12430,7 +12430,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/effects/hostingAndTrash/corpInstalledTrashKinds.ts#trashCorpCardSet",
+          "site": "src/effects/hostingAndTrash/corpCardSetTrash.ts#trashCorpCardSet",
           "kinds": []
         },
         {
@@ -13394,7 +13394,7 @@
           ]
         },
         {
-          "site": "src/state/access/accessTrash.ts#trashAccessedCard",
+          "site": "src/state/access/accessTrash.ts#trashGripCards",
           "kinds": [],
           "mirrors": [
             "src/state/types/card.ts#{accessTrashFromGrip}"
@@ -15709,7 +15709,7 @@
       ],
       "readers": [
         {
-          "site": "src/effects/keywordsAndCredits/tagPrimitives.ts#findPreventFirstTagEachRun",
+          "site": "src/state/damageAndPrevention/preventedCosts.ts#findPreventFirstTagEachRun",
           "kinds": []
         }
       ],
@@ -18222,11 +18222,7 @@
       ],
       "readers": [
         {
-          "site": "src/legality/candidatePending.ts#stealDecision",
-          "kinds": []
-        },
-        {
-          "site": "src/state/access/accessCard.ts#stealAccessedAgenda",
+          "site": "src/actions/access.ts#stealAdditionalClicks",
           "kinds": []
         }
       ],
@@ -18288,10 +18284,6 @@
         {
           "site": "src/actions/access.ts#stealAdditionalCreditsForAgenda",
           "kinds": []
-        },
-        {
-          "site": "src/legality/candidatePending.ts#stealDecision",
-          "kinds": []
         }
       ],
       "kinds": []
@@ -18330,10 +18322,6 @@
         {
           "site": "src/actions/access.ts#stealAdditionalCreditsFromProtectingServerRoot",
           "kinds": []
-        },
-        {
-          "site": "src/legality/candidatePending.ts#stealDecision",
-          "kinds": []
         }
       ],
       "kinds": []
@@ -18358,10 +18346,6 @@
         },
         {
           "site": "src/actions/access.ts#stealCreditsFromRunnerCards",
-          "kinds": []
-        },
-        {
-          "site": "src/legality/candidatePending.ts#stealDecision",
           "kinds": []
         }
       ],
@@ -20092,6 +20076,10 @@
           "kinds": []
         },
         {
+          "site": "src/actions/access.ts#stealCostParts",
+          "kinds": []
+        },
+        {
           "site": "src/actions/accessActions.ts#applyAccessAction",
           "kinds": []
         },
@@ -20371,6 +20359,10 @@
           "kinds": []
         },
         {
+          "site": "src/effects/hostingAndTrash/corpCardSetTrash.ts#trashCorpCardSet",
+          "kinds": []
+        },
+        {
           "site": "src/effects/hostingAndTrash/corpHandAndDeckTrashKinds.ts#applyCorpHandAndDeckTrashKinds",
           "kinds": []
         },
@@ -20396,10 +20388,6 @@
         },
         {
           "site": "src/effects/hostingAndTrash/corpInstalledTrashKinds.ts#applyCorpInstalledTrashKindsWhenSourceExists",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/hostingAndTrash/corpInstalledTrashKinds.ts#trashCorpCardSet",
           "kinds": []
         },
         {
@@ -21283,15 +21271,15 @@
           "kinds": []
         },
         {
+          "site": "src/state/access/accessTrash.ts#howItWasTrashed",
+          "kinds": []
+        },
+        {
           "site": "src/state/access/accessTrash.ts#sharedRefusal",
           "kinds": []
         },
         {
-          "site": "src/state/access/accessTrash.ts#trashAccessedCard",
-          "kinds": []
-        },
-        {
-          "site": "src/state/access/accessTrash.ts#whatWasPaidFor",
+          "site": "src/state/access/additionalTrashCost.ts#askAdditionalTrashCost",
           "kinds": []
         },
         {
@@ -22379,7 +22367,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/state/access/accessTrash.ts#additionalCostToTrash",
+          "site": "src/state/access/additionalTrashCost.ts#additionalCostToTrash",
           "kinds": []
         }
       ],
@@ -22454,7 +22442,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/access/accessTrash.ts#trashAccessedCard",
+          "site": "src/state/access/accessTrash.ts#paymentFor",
           "kinds": []
         }
       ],
@@ -23339,10 +23327,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/keywordsAndCredits/payKinds.ts#applyPayKinds",
-          "kinds": []
-        },
-        {
           "site": "src/effects/rez/derezKinds.ts#applyDerezKinds",
           "kinds": []
         },
@@ -23838,10 +23822,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/costs.ts#canPayCost",
-          "kinds": []
-        },
-        {
           "site": "src/state/keywordsAndCredits/costs.ts#costCardNeed",
           "kinds": []
         },
@@ -23867,6 +23847,10 @@
         },
         {
           "site": "src/state/keywordsAndCredits/creditSources.ts#purposeCovers",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/payability.ts#addCost.isProgram",
           "kinds": []
         },
         {

@@ -455,13 +455,13 @@ export {
 export {
   abilityCost,
   payCost,
-  canPayCost,
   effectiveEventPlayCost,
   operationAndEventPlayCostIncreaseTotal,
   eventPlayCostDiscountTotal,
   firstDoubleOperationClickDiscountAvailable,
   effectiveOperationExtraClicks,
 } from "./state/keywordsAndCredits/costs.js";
+export { canPayCost } from "./state/keywordsAndCredits/payability.js";
 export { startingHandSizeFor } from "./state/setupAndEnd/startingHand.js";
 export {
   agendaPointBand,

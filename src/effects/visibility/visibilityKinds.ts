@@ -1025,6 +1025,9 @@ export function applyVisibilityKinds(
         1;
       const target = state.cards[cardId];
       if (!target) return { ok: true };
+      const expose = fx.do({ kind: "expose_419", cardId });
+      // A cost the Corp cannot pay is not offered (CR 1.16.11b).
+      if (!canPayForAbility(ctx, "corp", cost)) return evalEffect(ctx, expose);
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
@@ -1040,10 +1043,7 @@ export function applyVisibilityKinds(
           {
             id: "expose",
             label: `Allow expose of ${target.title}`,
-            effect: fx.do({
-              kind: "expose_419",
-              cardId,
-            }),
+            effect: expose,
           },
         ],
       });
