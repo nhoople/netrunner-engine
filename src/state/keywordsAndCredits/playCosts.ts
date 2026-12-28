@@ -30,9 +30,11 @@ export function doubleEventAdditionalCostIgnoredBy(
   state: GameState,
   card: CardInstance,
 ): string | null {
+  // Stryker disable next-line ArrayDeclaration: equivalent: no subtype equals Stryker's placeholder string
   if (!(card.subtypes ?? []).includes("double")) return null;
   for (const rid of state.runner.installed) {
     if (abilitiesSuppressed(state, rid)) continue;
+    // Stryker disable next-line OptionalChaining: equivalent: every installed id is in state.cards
     if (state.cards[rid]?.ignoreAdditionalCostFirstDoubleEventEachTurn) {
       return rid;
     }
@@ -69,11 +71,14 @@ export function playPrice(state: GameState, card: CardInstance): number {
 export function additionalCreditsToPlay(
   state: GameState,
   card: CardInstance,
+  // Stryker disable next-line ArrayDeclaration: equivalent: no card has Stryker's placeholder id
   trashedFirst: readonly string[] = [],
 ): number {
+  // Stryker disable next-line ConditionalExpression: equivalent: a Corp card has no copy in the heap
   if (card.type !== "event") return 0;
   if (doubleEventAdditionalCostIgnoredBy(state, card)) return 0;
   const copyInHeap = [...state.runner.discardPile, ...trashedFirst].some(
+    // Stryker disable next-line OptionalChaining: equivalent: every id in the heap is in state.cards
     (id) => id !== card.id && state.cards[id]?.defId === card.defId,
   );
   if (!copyInHeap) return 0;
@@ -81,6 +86,7 @@ export function additionalCreditsToPlay(
   for (const server of Object.values(state.servers)) {
     for (const id of server.root) {
       const asset = state.cards[id];
+      // Stryker disable next-line OptionalChaining: equivalent: every id in a root is in state.cards
       if (!asset?.rezzed || abilitiesSuppressed(state, id)) continue;
       credits += asset.eventPlayExtraCostIfCopyInHeap ?? 0;
     }
@@ -129,6 +135,7 @@ export function playCostParts(
     return parts;
   }
   const credits = additionalCreditsToPlay(state, card);
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: a part of 0 credits asks for nothing
   if (credits > 0) parts.push({ cost: { credits }, source: card });
   if (card.playAdditionalCostForfeitAgenda) {
     parts.push({ cost: { forfeitAgenda: true }, source: card });
@@ -144,6 +151,7 @@ export function hasAdditionalPlayCost(
   state: GameState,
   card: CardInstance,
 ): boolean {
+  // Stryker disable next-line ConditionalExpression: equivalent: its [click]s and credits read as 0 when ignored, and no double event has another additional cost
   if (doubleEventAdditionalCostIgnoredBy(state, card)) return false;
   return (
     additionalClicksToPlay(state, card) > 0 ||

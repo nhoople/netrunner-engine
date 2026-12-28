@@ -10,7 +10,12 @@
  *   Play restrictions are not costs (CR 1.16.1c, 9.3.3b).
  */
 import { describe, expect, it } from "vitest";
-import { getPublicView, legalActions } from "../../../src/index.js";
+import {
+  applyAction,
+  CR,
+  getPublicView,
+  legalActions,
+} from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import {
   act,
@@ -33,10 +38,12 @@ function runnerTurn(opts: {
   credits: number;
   studentLoans?: boolean;
   blacklist?: boolean;
+  corpIdentity?: string;
 }): GameState {
   let s = newGame({
     hq: ["student-loans", "blacklist"],
     grip: opts.grip ?? [],
+    ...(opts.corpIdentity ? { corpIdentity: opts.corpIdentity } : {}),
   });
   if (opts.studentLoans) {
     s = corpInstall(s, "student-loans-1", "new");
@@ -278,5 +285,123 @@ describe("Blacklist: cards cannot leave the Runner's heap (CR 1.2.2)", () => {
 
   it("control: without Blacklist Easy Mark is offered", () => {
     expect(labels(usable(false))).toEqual(["Play Easy Mark (0¢)"]);
+  });
+});
+
+describe("an event with an additional cost of 3 [click] (Day Job, CR 1.16.10b)", () => {
+  const dayJob = (clicks: number, installed: string[] = []): GameState => {
+    const s = runnerTurn({ grip: ["day-job"], installed, credits: 5 });
+    s.runner.clicks = clicks;
+    return s;
+  };
+
+  it("is offered with 4 [click]s, not with 3, and spends all 4", () => {
+    expect(plays(dayJob(3), "day-job-1")).toHaveLength(0);
+    const s = dayJob(4);
+    expect(plays(s, "day-job-1")).toHaveLength(1);
+    const after = applyAction(s, { type: "play_event", cardId: "day-job-1" });
+    expect(after.ok && after.state.runner.clicks).toBe(0);
+  });
+
+  it("Starlight Crusade Funding does not take those off: Day Job is not a double", () => {
+    const starlight = ["starlight-crusade-funding"];
+    expect(plays(dayJob(3, starlight), "day-job-1")).toHaveLength(0);
+    expect(plays(dayJob(4, starlight), "day-job-1")).toHaveLength(1);
+  });
+});
+
+describe("Same Old Thing: the price and the question it shows", () => {
+  const used = (heap: string[], installed: string[]): GameState =>
+    act(
+      runnerTurn({
+        installed: ["same-old-thing", ...installed],
+        heap,
+        credits: 5,
+      }),
+      {
+        type: "use_paid_ability",
+        cardId: "in-same-old-thing",
+        abilityId: "sot-play",
+      },
+    );
+
+  it("beside Ghosttongue, Dirty Laundry costs 1 (CR 1.16.2a)", () => {
+    expect(labels(used(["dirty-laundry"], ["ghosttongue"]))).toEqual([
+      "Play Dirty Laundry (1¢)",
+    ]);
+  });
+
+  it("beside Starlight Crusade Funding, Lucky Find has no additional cost to decline (CR 1.16.5a)", () => {
+    expect(labels(used(["lucky-find"], ["starlight-crusade-funding"]))).toEqual(
+      ["Play Lucky Find (3¢)"],
+    );
+    expect(labels(used(["lucky-find"], []))).toContain(
+      "Decline to pay an additional cost",
+    );
+  });
+});
+
+describe("Same Old Thing playing Moshing from a grip of copies of one card", () => {
+  it("asks nothing, for every pick is the same, and trashes 3 of them", () => {
+    let s = runnerTurn({
+      grip: ["sure-gamble", "sure-gamble", "sure-gamble", "sure-gamble"],
+      installed: ["same-old-thing"],
+      heap: ["moshing"],
+      credits: 0,
+    });
+    const grip = [1, 2, 3, 4].map((n) => `sure-gamble-${n}`);
+    setZone(s, "runner:grip", grip);
+    s = act(s, {
+      type: "use_paid_ability",
+      cardId: "in-same-old-thing",
+      abilityId: "sot-play",
+    });
+    s = act(s, { type: "choose_option", optionId: "play-heap:heap-0" });
+    expect(s.pendingChoice).toBeNull();
+    expect(s.runner.discardPile.filter((id) => grip.includes(id))).toHaveLength(
+      3,
+    );
+    expect(s.runner.credits).toBe(3);
+  });
+});
+
+describe("Lucky Find beside Student Loans and a copy in the heap", () => {
+  it("with 4 credits the play is refused, naming the rules (CR 1.16.10b)", () => {
+    const s = runnerTurn({
+      grip: ["lucky-find"],
+      heap: ["lucky-find"],
+      credits: 4,
+      studentLoans: true,
+    });
+    const r = applyAction(s, { type: "play_event", cardId: "lucky-find-1" });
+    expect(r).toMatchObject({
+      ok: false,
+      error: "The Runner cannot pay all the costs to play this event.",
+    });
+    expect(!r.ok && r.cites.map((c) => c.number)).toEqual([
+      CR.playEvent.number,
+      CR.costCalculation.number,
+    ]);
+  });
+});
+
+describe("a run event beside Student Loans and a server that costs credits to run (CR 1.10.4c, 1.16.10b)", () => {
+  const servers = (credits: number): (string | undefined)[] => {
+    const s = runnerTurn({
+      grip: ["dirty-laundry"],
+      heap: ["dirty-laundry"],
+      credits,
+      studentLoans: true,
+      corpIdentity: "earth-station-sea-headquarters",
+    });
+    return plays(s, "dirty-laundry-1").map(
+      (a) => (a as { serverId?: string }).serverId,
+    );
+  };
+
+  it("Dirty Laundry (2), 2 more for the copy and 1 to run HQ: 5 credits, not 4", () => {
+    expect(servers(5)).toContain("hq");
+    expect(servers(4)).not.toContain("hq");
+    expect(servers(4)).toContain("archives");
   });
 });

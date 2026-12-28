@@ -1208,8 +1208,10 @@ export function playEvent(
     !canPayAll(
       state,
       "runner",
+      // Stryker disable next-line ObjectLiteral: equivalent: the [click]s are checked above, and the parts read the same price themselves
       playCostParts(state, card, {
         price: cost,
+        // Stryker disable next-line BooleanLiteral: equivalent: the [click]s are checked above
         basicClick: !state.turn.cometFreeEvent,
       }),
       { for: "play", cardId },

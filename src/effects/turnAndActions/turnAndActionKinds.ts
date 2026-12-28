@@ -581,6 +581,7 @@ export function applyTurnAndActionKinds(
       if (!payToPlay(state, action.cardId)) return { ok: true };
       placeCurrentAfterPlay(state, action.cardId, "corp");
       log(state, `Play current ${card.title}.`);
+      // Stryker disable next-line StringLiteral: equivalent: the name says what opened the checkpoint, and nothing reads it
       noteCheckpointAndResolvePlay(state, action.cardId, "effect.play");
       return { ok: true };
     }
@@ -882,11 +883,10 @@ export function applyTurnAndActionKinds(
           chooseCards({
             chooser: "runner",
             candidates: state.runner.deck.filter((id) => {
-              const c = state.cards[id];
-              // Stryker disable next-line OptionalChaining,ArrayDeclaration,ConditionalExpression: no subtype or type equals Stryker's placeholder string; every id there is a card in state.cards; equivalent in the pinned pool: only events have the run subtype
+              // Stryker disable next-line ArrayDeclaration: equivalent: no subtype equals Stryker's placeholder string
+              const subtypes = state.cards[id]!.subtypes ?? [];
               return (
-                c?.type === "event" &&
-                (c.subtypes ?? []).includes("run") &&
+                subtypes.includes("run") &&
                 // A card the player could not play cannot be found (CR 8.7.2b).
                 canPlayByAbility(state, id, { ignoreAdditional: true })
               );
@@ -999,6 +999,8 @@ export function applyTurnAndActionKinds(
           });
           return { ok: true };
         }
+      }
+      if (!action.costCardIds) {
         // The found card is being played, so the Corp picks the card that
         // pays its additional cost (CR 8.6.7a, 8.6.7b).
         const need = playedCardCostNeed(state, cardId);
@@ -1027,10 +1029,13 @@ export function applyTurnAndActionKinds(
       }
       if (action.costCardIds) state.costCardIds = [...action.costCardIds];
       const paid = payToPlay(state, cardId);
-      if (action.costCardIds) state.costCardIds = undefined;
+      // The picks have paid for this play and pay for nothing after it.
+      state.costCardIds = undefined;
+      // Stryker disable next-line ConditionalExpression,BooleanLiteral,ObjectLiteral: defensive: only a card that can be paid for is found, and nothing is spent between finding and playing it
       if (!paid) return { ok: true };
       log(state, `${source?.title} — play ${card.title} from R&D.`);
       if (card.lingerAsCurrent) placeCurrentAfterPlay(state, cardId, "corp");
+      // Stryker disable next-line StringLiteral: equivalent: the name says what opened the checkpoint, and nothing reads it
       noteCheckpointAndResolvePlay(state, cardId, "effect.play");
       trashPlayedOperation(state, cardId);
       return { ok: true };

@@ -169,3 +169,57 @@ describe("Consulting Visit finding Mutate, whose additional cost is to trash a r
     }
   });
 });
+
+describe("Consulting Visit finding 24/7 News Cycle, whose additional cost is to forfeit an agenda (CR 1.16.10b)", () => {
+  it("the Corp picks the agenda once, after the search, and forfeits that one", () => {
+    let s = newGame({
+      hq: ["consulting-visit"],
+      rd: ["ice-wall", "24-7-news-cycle", "enigma"],
+    });
+    for (const id of ["hostile-takeover", "priority-requisition"]) {
+      putCard(s, id, "corp:score", { id });
+    }
+    s = takeOffer(play(s, "consulting-visit-1"), "24/7 News Cycle");
+    expect(s.pendingChoice?.prompt).toBe(
+      "Choose a card to forfeit as an additional cost.",
+    );
+    expect(labels(s)).toEqual(["Hostile Takeover", "Priority Requisition"]);
+    s = takeOffer(s, "Hostile Takeover");
+    expect(s.corp.scoreArea).toEqual(["priority-requisition"]);
+    expect(s.pendingChoice?.prompt).not.toBe(
+      "Choose a card to forfeit as an additional cost.",
+    );
+  });
+});
+
+describe("Consulting Visit finding a current (CR 8.6.6c)", () => {
+  const current = (): GameState =>
+    takeOffer(
+      play(
+        newGame({
+          hq: ["consulting-visit"],
+          rd: ["ice-wall", "surveillance-sweep", "enigma"],
+        }),
+        "consulting-visit-1",
+      ),
+      "Surveillance Sweep",
+    );
+
+  it("Surveillance Sweep stays in play as the Corp's current", () => {
+    const s = current();
+    expect(s.cards["surveillance-sweep-1"]!.zone).toBe("corp:play-area");
+    expect(s.cards["consulting-visit-1"]!.zone).toBe("corp:archives");
+  });
+
+  it("control: a found Hedge Fund is trashed and leaves the current in play", () => {
+    let s = newGame({
+      hq: ["consulting-visit", "surveillance-sweep"],
+      rd: ["ice-wall", "hedge-fund", "enigma"],
+    });
+    s.corp.credits = 10;
+    s = toCorpAction(play(s, "surveillance-sweep-1"));
+    s = takeOffer(play(s, "consulting-visit-1"), "Hedge Fund");
+    expect(s.cards["hedge-fund-1"]!.zone).toBe("corp:archives");
+    expect(s.cards["surveillance-sweep-1"]!.zone).toBe("corp:play-area");
+  });
+});

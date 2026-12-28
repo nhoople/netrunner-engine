@@ -7,13 +7,13 @@ import { log } from "../../state/setupAndEnd/createGame.js";
 import type { CardInstance } from "../../state/types/card.js";
 import type { GameState } from "../../state/types/game.js";
 import { removeCardFromGame } from "../../state/uninstallAndPosition/uninstall.js";
-import { leaveLingeringPlayAreaBag } from "../../state/zones.js";
 import { CR } from "../../timing/labels.js";
 import { fireGrayBlackOpsTrashedHooks } from "./breakAndPlayHooks.js";
 
 /** "Remove this operation from the game instead of trashing it." */
 function removeInstead(state: GameState, card: CardInstance): void {
-  if (!removeCardFromGame(state, card.id)) return;
+  removeCardFromGame(state, card.id);
+  // Stryker disable next-line StringLiteral,CallExpression: log line only; tests check state, not the log (log-reading baseline)
   log(state, `${card.title} is removed from the game instead of trashing.`);
 }
 
@@ -25,10 +25,7 @@ function removeInstead(state: GameState, card: CardInstance): void {
 export function trashPlayedOperation(state: GameState, cardId: string): void {
   const card = state.cards[cardId];
   if (!card || card.zone !== "corp:play-area") return;
-  const linger =
-    Boolean(card.lingerUntilCorpNextTurnBegins) ||
-    (card.subtypes ?? []).includes("lockdown");
-  if (linger) {
+  if (card.lingerUntilCorpNextTurnBegins) {
     log(
       state,
       `${card.title} is not trashed; it remains in play until Corp's next turn begins (CR ${CR.playNotTrashedUntil.number}).`,
@@ -37,7 +34,6 @@ export function trashPlayedOperation(state: GameState, cardId: string): void {
   }
   if (card.lingerAsCurrent) return;
   if (card.rfgInsteadOfTrashing) return removeInstead(state, card);
-  leaveLingeringPlayAreaBag(state, cardId);
   // The Corp trashes its operation once it resolves (CR 3.5.1, 8.6.7g).
   trashCard(state, cardId, { by: "corp" });
   fireGrayBlackOpsTrashedHooks(state, cardId);

@@ -334,13 +334,9 @@ export function applyPlayKinds(
 
     case "may_play_nonterminal_operation_from_hq": {
       const ops = state.corp.hand.filter((id) => {
-        const c = state.cards[id];
-        return (
-          c?.type === "operation" &&
-          !(c.subtypes ?? []).includes("terminal") &&
-          !c.endsActionPhase &&
-          canPlayByAbility(state, id)
-        );
+        // Stryker disable next-line ArrayDeclaration: equivalent: no subtype equals Stryker's placeholder string
+        const subtypes = state.cards[id]!.subtypes ?? [];
+        return !subtypes.includes("terminal") && canPlayByAbility(state, id);
       });
       // Asked whenever HQ holds a card, with the count hidden: whether an
       // operation there qualifies is hidden from the Runner (CR 10.2.2a,

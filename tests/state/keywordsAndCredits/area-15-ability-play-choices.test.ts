@@ -392,3 +392,143 @@ describe("An operation whose additional cost cannot be paid is refused (CR 1.16.
     ]);
   });
 });
+
+describe("an operation played from HQ by an ability: what is offered, asked and spent", () => {
+  /** The Corp's turn with these cards in HQ and these agendas scored. */
+  function board(hq: string[], scored: string[] = []): GameState {
+    const s = newGame({ hq });
+    scored.forEach((defId, i) =>
+      putCard(s, defId, "corp:score", { id: `scored-${i}` }),
+    );
+    s.corp.credits = 20;
+    return s;
+  }
+  type Kind =
+    | "may_play_operation_from_hq"
+    | "may_play_nonterminal_operation_from_hq"
+    | "may_play_or_install_from_hq";
+  function asked(s: GameState, kind: Kind): GameState {
+    const r = evalEffect({ state: s, sourceId: s.corp.hand[0]! }, {
+      op: "do",
+      action: { kind },
+    } as Effect);
+    expect(r.ok).toBe(true);
+    return s;
+  }
+  const picks = [
+    "Choose a card to forfeit as an additional cost (1 of 1).",
+    ["Hostile Takeover", "Priority Requisition"],
+  ];
+
+  it("Sudden Commandment does not offer a terminal operation (8.6.6)", () => {
+    const s = asked(
+      board(["stock-buy-back", "hedge-fund"]),
+      "may_play_nonterminal_operation_from_hq",
+    );
+    expect(labels(s).join()).toContain("Hedge Fund");
+    expect(labels(s).join()).not.toContain("Stock Buy-Back");
+  });
+
+  it("Ghosttongue lowers the price of events only", () => {
+    let s = board(["hedge-fund"]);
+    putCard(s, "ghosttongue", "runner:installed", { id: "tongue" });
+    s = asked(s, "may_play_nonterminal_operation_from_hq");
+    s = takeListed(s, optionFor(s, "Play Hedge Fund")).state;
+    expect(s.corp.credits).toBe(20 - 5 + 9);
+  });
+
+  for (const kind of [
+    "may_play_operation_from_hq",
+    "may_play_nonterminal_operation_from_hq",
+    "may_play_or_install_from_hq",
+  ] as const) {
+    it(`${kind}: the Corp picks the agenda before anything is paid (CR 1.16.10b)`, () => {
+      let s = asked(
+        board(
+          ["24-7-news-cycle", "hedge-fund"],
+          ["hostile-takeover", "priority-requisition"],
+        ),
+        kind,
+      );
+      const play = labels(s).find((l) => l.startsWith("Play 24/7"))!;
+      s = takeListed(s, optionFor(s, play)).state;
+      expect([s.pendingChoice?.prompt, labels(s)]).toEqual(picks);
+      expect(s.corp.hand).toContain("24-7-news-cycle-1");
+      expect(s.corp.scoreArea).toHaveLength(2);
+      s = takeListed(s, optionFor(s, "Hostile Takeover")).state;
+      expect(s.corp.scoreArea).toEqual(["scored-1"]);
+    });
+  }
+
+  it("the Corp is asked to pick between two copies of one agenda", () => {
+    let s = asked(
+      board(["24-7-news-cycle"], ["hostile-takeover", "hostile-takeover"]),
+      "may_play_operation_from_hq",
+    );
+    s = takeListed(s, optionFor(s, "Play 24/7 News Cycle")).state;
+    expect(labels(s)).toEqual(["Hostile Takeover", "Hostile Takeover"]);
+  });
+
+  it("another operation offered beside it is played without a pick", () => {
+    let s = asked(
+      board(
+        ["24-7-news-cycle", "hedge-fund"],
+        ["hostile-takeover", "priority-requisition"],
+      ),
+      "may_play_operation_from_hq",
+    );
+    s = takeListed(s, optionFor(s, "Play Hedge Fund")).state;
+    expect(s.pendingChoice).toBeNull();
+    expect(s.corp.credits).toBe(24);
+    expect(s.corp.scoreArea).toHaveLength(2);
+  });
+
+  for (const kind of [
+    "may_play_operation_from_hq",
+    "may_play_nonterminal_operation_from_hq",
+  ] as const) {
+    it(`${kind}: the operation played is trashed by the Corp (CR 8.6.7g)`, () => {
+      const s = asked(board(["hedge-fund"]), kind);
+      const played = applyAction(s, optionFor(s, "Play Hedge Fund"));
+      if (!played.ok) throw new Error(played.error);
+      const done = played.state;
+      expect(played.events).toContainEqual(
+        expect.objectContaining({
+          kind: "trash_card",
+          card: "hedge-fund-1",
+          by: "corp",
+        }),
+      );
+      expect(done.corp.playArea ?? []).toEqual([]);
+    });
+  }
+});
+
+it("the operation played by the basic action is trashed by the Corp (CR 8.6.7g)", () => {
+  const played = applyAction(newGame({ hq: ["hedge-fund"] }), {
+    type: "play_operation",
+    cardId: "hedge-fund-1",
+  });
+  if (!played.ok) throw new Error(played.error);
+  expect(played.events).toContainEqual(
+    expect.objectContaining({
+      kind: "trash_card",
+      card: "hedge-fund-1",
+      by: "corp",
+    }),
+  );
+});
+
+describe("a double played by the basic action before Synchrocyclotron is rezzed", () => {
+  it("does not use up the discount of the turn's first double after it (CR 1.16.2a)", () => {
+    let s = newGame({
+      hq: ["synchrocyclotron", "blue-level-clearance", "corporate-shuffle"],
+    });
+    s = corpInstall(s, "synchrocyclotron-1", "new");
+    s = toCorpAction(s);
+    s.corp.credits = 20;
+    s.corp.clicks = 3;
+    s = act(s, { type: "play_operation", cardId: "blue-level-clearance-1" });
+    expect(s.turn.doubleOpClickDiscountUsedThisTurn ?? false).toBe(false);
+  });
+});

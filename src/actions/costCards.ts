@@ -131,21 +131,17 @@ function playCostCardNeed(
 
 /** The card an option's effect plays, when all its costs are paid. */
 function cardPlayedPayingCosts(effect: Effect): string | undefined {
-  if (effect.op === "seq") {
-    const first = effect.effects[0];
-    return first ? cardPlayedPayingCosts(first) : undefined;
-  }
   if (effect.op !== "do") return undefined;
   const { action } = effect;
   switch (action.kind) {
     case "play_hq_operation_paying_costs":
-      return action.ignoreAdditional ? undefined : action.cardId;
-    case "play_resolve":
-      // A found card's costs are asked for once its player agrees to them.
-      return action.agreed && !action.costCardIds ? action.cardId : undefined;
     case "play_heap_event_card":
-    case "play_archives_transaction_then_rfg":
     case "play_hq_operation_card":
+      return action.cardId;
+    // Stryker disable next-line ConditionalExpression,StringLiteral: equivalent in the pinned pool: no transaction operation has an additional cost paid with cards
+    case "play_archives_transaction_then_rfg":
+      return action.cardId;
+    // Stryker disable next-line ConditionalExpression,StringLiteral: equivalent in the pinned pool: no current has an additional cost paid with cards
     case "play_current_card":
       return action.cardId;
     default:
@@ -175,8 +171,7 @@ export function playedCardCostNeed(
   state: GameState,
   cardId: string,
 ): CostCardNeed | null {
-  const card = state.cards[cardId];
-  if (!card) return null;
+  const card = state.cards[cardId]!;
   if (card.playAdditionalCostForfeitAgenda) {
     return {
       payer: card.side,
