@@ -8,7 +8,7 @@
     "abilities": 2303,
     "firedInPlayouts": 126,
     "neverFired": 2177,
-    "neverFiredNoTest": 515,
+    "neverFiredNoTest": 513,
     "neverRun": 46,
     "byArea": {
       "area 1": {
@@ -58,7 +58,7 @@
       },
       "area 11": {
         "neverFired": 508,
-        "noTest": 147,
+        "noTest": 145,
         "neverRun": 6
       },
       "area 12": {
@@ -336,7 +336,7 @@
     "tests/playout/timing-walk-standard-eternal.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Standard and Eternal seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 23,
     "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 32,
     "tests/printed/printed-board.test.ts > printed one-instruction subroutines > changes the board by the number printed on the subroutine": 60,
-    "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 15 (keywords and credits): positions whose test failed on the engine (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 56,
+    "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 15 (keywords and credits): positions whose test failed on the engine (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 57,
     "tests/state/visibility/two-worlds.test.ts > (outside a test)": 730,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > follows the last option when a choice has two ways to continue": 317,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > refuses an encounter ability with no encounter, and passes that check once one is open": 28,
@@ -429,7 +429,7 @@
     "anvil#0": 7,
     "anvil#1": 2,
     "anvil#2": 2,
-    "apex-invasive-predator#2": 227,
+    "apex-invasive-predator#2": 231,
     "apocalypse#1": 36,
     "archangel#2": 34,
     "archangel#3": 23,
@@ -499,6 +499,7 @@
     "barry-baz-wong-tri-maf-veteran#1": 24,
     "basilar-synthgland-2kvj#1": 1,
     "bastion#0": 2,
+    "beach-party#1": 8,
     "beanstalk-royalties#0": 103,
     "beatriz-friere-gonzalez#1": 2,
     "because-i-can#1": 4,
@@ -591,8 +592,8 @@
     "by-any-means#1": 12,
     "byte#2": 1,
     "cache#0": 15,
-    "cacophony#1": 13,
-    "cacophony#2": 11,
+    "cacophony#1": 14,
+    "cacophony#2": 13,
     "caduceus#0": 1,
     "caduceus#1": 1,
     "caldera#0": 10,
@@ -773,7 +774,7 @@
     "direct-access#2": 10,
     "director-haas#2": 6,
     "director-haas-pet-project#2": 5,
-    "dirty-laundry#1": 7,
+    "dirty-laundry#1": 9,
     "disposable-hq#1": 4,
     "distract-the-masses#1": 1,
     "distributed-tracing#2": 2,
@@ -808,7 +809,7 @@
     "drug-dealer#0": 7,
     "drug-dealer#1": 1,
     "dummy-box#0": 3,
-    "early-bird#1": 1,
+    "early-bird#1": 9,
     "early-premiere#0": 6,
     "earth-station-sea-headquarters#3": 2,
     "earth-station-sea-headquarters#5": 2,
@@ -1098,7 +1099,7 @@
     "hunter#0": 13,
     "hunter-seeker#2": 5,
     "hunting-grounds#0": 2,
-    "hunting-grounds#1": 335,
+    "hunting-grounds#1": 336,
     "hush#2": 8,
     "hybrid-release#0": 3,
     "hyoubu-institute-absolute-clarity#0": 13,
@@ -1162,7 +1163,7 @@
     "jak-sinclair#2": 2,
     "janaina-jk-dumont-kindelan#1": 5,
     "janaina-jk-dumont-kindelan#2": 5,
-    "jarogniew-mercs#1": 6,
+    "jarogniew-mercs#1": 9,
     "jeitinho#1": 12,
     "jinteki-biotech-life-imagined#3": 6,
     "john-masanori#1": 8,
@@ -1594,7 +1595,7 @@
     "priority-requisition#0": 10,
     "prisec#1": 4,
     "private-contracts#1": 1,
-    "privileged-access#2": 6,
+    "privileged-access#2": 25,
     "process-automation#0": 4,
     "product-recall#1": 5,
     "professional-contacts#0": 5,
@@ -1676,7 +1677,7 @@
     "remote-enforcement#0": 5,
     "replanting#1": 11,
     "replicator#0": 13,
-    "reprise#1": 5,
+    "reprise#1": 13,
     "research-grant#0": 5,
     "reshape#0": 8,
     "respirocytes#0": 4,
@@ -1754,7 +1755,7 @@
     "seamless-launch#0": 23,
     "searchlight#1": 1,
     "searchlight#2": 1,
-    "sebastiao-souza-pessoa-activist-organizer#1": 10,
+    "sebastiao-souza-pessoa-activist-organizer#1": 25,
     "secure-and-protect#1": 14,
     "security-chip#0": 2,
     "security-nexus#3": 16,
@@ -1812,7 +1813,7 @@
     "smartware-distributor#1": 4,
     "snare#1": 59,
     "snatch-and-grab#0": 13,
-    "sneakdoor-beta#0": 29,
+    "sneakdoor-beta#0": 43,
     "snoop#0": 1,
     "snoop#1": 2,
     "snoop#2": 1,
@@ -1893,6 +1894,7 @@
     "synapse-global-faster-than-thought#1": 17,
     "sync-bre#0": 66,
     "sync-bre#1": 84,
+    "sync-everything-everywhere#1": 1,
     "sync-rerouting#2": 9,
     "synthetic-blood#1": 1,
     "take-a-dive#1": 3,
@@ -3848,7 +3850,7 @@
     "smartware-distributor#1": 3,
     "snare#1": 1,
     "snatch-and-grab#0": 3,
-    "sneakdoor-beta#0": 2,
+    "sneakdoor-beta#0": 3,
     "snoop#0": 2,
     "snoop#1": 6,
     "snoop#2": 3,
@@ -5028,7 +5030,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may install 1 card from your grip facedown.",
         "area": "area 6",
-        "tests": 227,
+        "tests": 231,
         "sweeps": 2
       }
     ],
@@ -5815,7 +5817,7 @@
         "class": "conditional",
         "name": "When your turn begins, lose [click].",
         "area": "area 11",
-        "tests": 0,
+        "tests": 8,
         "sweeps": 1
       }
     ],
@@ -6818,7 +6820,7 @@
         "ability": "cacophony#1",
         "class": "conditional",
         "area": "area 12",
-        "tests": 13,
+        "tests": 14,
         "sweeps": 1
       }
     ],
@@ -8871,7 +8873,7 @@
         "ability": "dirty-laundry#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 7,
+        "tests": 9,
         "sweeps": 0
       }
     ],
@@ -9255,7 +9257,7 @@
         "ability": "early-bird#1",
         "class": "play",
         "area": "area 11",
-        "tests": 1,
+        "tests": 9,
         "sweeps": 2
       }
     ],
@@ -12582,7 +12584,7 @@
         "class": "paid",
         "name": "hunting-grounds-install",
         "area": "area 6",
-        "tests": 335,
+        "tests": 336,
         "sweeps": 6
       }
     ],
@@ -13363,7 +13365,7 @@
         "class": "conditional",
         "name": "When you install this resource, take 1 tag. Load X power counters onto this resource, where X is equal to the number of tags you have plus 3. When this resource is empty, trash it.",
         "area": "area 15",
-        "tests": 6,
+        "tests": 9,
         "sweeps": 1
       },
       {
@@ -18028,7 +18030,7 @@
         "class": "conditional",
         "name": "If successful, instead of breaching Archives, take 1 tag. When you take a tag with this event, you may install 1 resource from your heap, paying 2[credit] less. Threat 3 → When you take a tag with this event, you may install 1 program from your heap.",
         "area": "area 15",
-        "tests": 6,
+        "tests": 25,
         "sweeps": 1
       }
     ],
@@ -18876,7 +18878,7 @@
         "class": "play",
         "name": "Add 1 installed Corp card to HQ. You may run any server.",
         "area": "area 11",
-        "tests": 5,
+        "tests": 13,
         "sweeps": 2
       }
     ],
@@ -19769,7 +19771,7 @@
         "class": "conditional",
         "name": "Whenever you take 1 or more tags, if you had no tags, you may install 1 connection resource from your grip, paying 2[credit] less.",
         "area": "area 6",
-        "tests": 10,
+        "tests": 25,
         "sweeps": 1
       }
     ],
@@ -20505,8 +20507,8 @@
         "class": "paid",
         "name": "sneakdoor-run",
         "area": "area 15",
-        "tests": 29,
-        "sweeps": 2
+        "tests": 43,
+        "sweeps": 3
       }
     ],
     "snoop": [
@@ -21371,7 +21373,7 @@
         "class": "paid",
         "name": "sync-flip",
         "area": "area 11",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 5
       }
     ],
