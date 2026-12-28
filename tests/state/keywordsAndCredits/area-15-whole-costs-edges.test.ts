@@ -28,7 +28,7 @@ import {
   startRun,
   toRunnerAction,
 } from "../../helpers/game.js";
-import { setZone } from "../../helpers/setup.js";
+import { putCard, setZone } from "../../helpers/setup.js";
 import { walk } from "../../helpers/walk.js";
 import { expectStateDelta, snapshot } from "../../effects/kind-coverage.js";
 
@@ -737,6 +737,44 @@ describe("What a trash during an access takes, and how often it can be used (CR 
     if (!r.ok) throw new Error(r.error);
     expect(r.state.cards[PAD]!.zone).toBe("corp:archives");
     expect(r.state.runner.hand).toEqual([]);
+  });
+
+  it("trashing with Eye for an Eye does not use up Carnivore's one use that turn (CR 9.2.7b)", () => {
+    let s = newGame({
+      hq: ["pad-campaign"],
+      grip: ["carnivore", "eye-for-an-eye", "easy-mark"],
+    });
+    setZone(s, "corp:hq", [PAD]);
+    s = toRunnerAction(s);
+    setZone(s, "runner:grip", [
+      "carnivore-1",
+      "eye-for-an-eye-1",
+      "easy-mark-1",
+    ]);
+    s.runner.credits = 20;
+    s = toRunnerAction(runnerInstall(s, "carnivore-1"));
+    s = act(s, {
+      type: "play_event",
+      cardId: "eye-for-an-eye-1",
+      serverId: "hq",
+    });
+    s = walk(s, (x) => legalActions(x).some((a) => a.type === "access_card"));
+    s = act(
+      s,
+      legalActions(s).find((a) => a.type === "access_card")!,
+    );
+    s = toRunnerAction(act(s, { type: "access_trash_from_grip" }));
+    expect(s.cards[PAD]!.zone).toBe("corp:archives");
+
+    // The same turn, two cards to trash and another card in HQ.
+    putCard(s, "sure-gamble", "runner:grip", { id: "second-a" });
+    putCard(s, "diesel", "runner:grip", { id: "second-b" });
+    setZone(s, "corp:hq", []);
+    putCard(s, "adonis-campaign", "corp:hq", { id: "adonis-2" });
+    s = runToAccess(s, "hq", "adonis-2");
+    s = act(s, { type: "access_trash_from_grip" });
+    expect(s.cards["adonis-2"]!.zone).toBe("corp:archives");
+    expect(s.runner.hand).toEqual([]);
   });
 
   it("the additional costs to steal are counted for an agenda accessed outside a run (CR 1.16.10, 1.16.5c)", () => {

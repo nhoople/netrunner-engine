@@ -250,6 +250,7 @@ function addAction(
       return take(action.amount, state.runner.hand);
     case "add_random_grip_to_stack_bottom":
       return take(action.count, state.runner.hand);
+    // Stryker disable next-line ConditionalExpression: equivalent: the next case takes 1 of the same cards
     case "trash_installed_runner":
       return take(1, state.runner.installed);
     case "shuffle_n_installed_runner_into_stack":
