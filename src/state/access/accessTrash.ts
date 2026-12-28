@@ -702,6 +702,7 @@ export function trashAccessedCard(
   const payment = paymentFor(state, cardId, means);
   if (payment === null) {
     trashNowPaidFor(state, { act: "trash", cardId, means, cost: 0 });
+    // Stryker disable next-line BooleanLiteral: equivalent: only an action's means read `paused`, and those always cost something, if only 0
     return { ok: true, paused: false };
   }
   // The abilities that met their condition as the cost was paid resolve before

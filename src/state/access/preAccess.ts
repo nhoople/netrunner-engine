@@ -337,6 +337,7 @@ export function resolvePreAccessChoice(
           spendCredits(state, "runner", tax, ANY_OTHER_USE, {
             causedBy: sourceId,
           });
+          // Stryker disable next-line StringLiteral,CallExpression: log line only; tests check state, not the log (log-reading baseline)
           log(
             state,
             // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
@@ -344,6 +345,7 @@ export function resolvePreAccessChoice(
           );
         },
       );
+      // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: the caller acts on "access", "walk_breach" and "refused" only
       if (waits) return { then: "wait" };
       state.pendingPaidAccess = undefined;
       return { then: "access", cardId };

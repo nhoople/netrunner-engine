@@ -564,6 +564,7 @@ export function applyCorpInstalledTrashKinds(
         instruction: "trash_attacked_server_root",
         // Stryker disable next-line StringLiteral,ArrowFunction: log line only; tests check state, not the log (log-reading baseline)
         logEach: (title) =>
+          // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
           `Trash ${title} from ${sid} root (CR ${CR.trashing.number}).`,
       });
       return { ok: true };

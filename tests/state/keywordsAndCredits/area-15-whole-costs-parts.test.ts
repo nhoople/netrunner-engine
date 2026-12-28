@@ -93,6 +93,8 @@ describe("What one part of a cost takes (CR 1.16.1)", () => {
     putCard(s, "easy-mark", "runner:stack", { id: "easy-mark-9" });
     expect(payable(s, "runner", stack)).toBe(true);
     expect(payable(s, "runner", stack, stack)).toBe(false);
+    // A card in the stack does not stand in for one in R&D.
+    expect(payable(s, "corp", rd)).toBe(false);
   });
 
   it("trashing from the grip, or moving hosted cards to HQ, needs the cards", () => {
@@ -118,6 +120,8 @@ describe("What one part of a cost takes (CR 1.16.1)", () => {
     putCard(s, "false-lead", "corp:score", { id: "false-lead-9" });
     expect(forfeits("false-lead-8")).toBe(false);
     expect(forfeits("false-lead-9")).toBe(true);
+    // With no card named, no agenda can forfeit itself.
+    expect(canPayCost(s, "corp", { forfeitSelf: true })).toBe(false);
   });
 
   it("an installed card that adds itself to the score area always can", () => {

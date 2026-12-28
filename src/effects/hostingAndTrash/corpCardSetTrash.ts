@@ -160,6 +160,7 @@ export function trashCorpCardSet(
       if (!trashedFrom.has(sid)) continue;
       noteStoredConditional(state, {
         cardId: id,
+        // Stryker disable next-line StringLiteral: equivalent: the key only tells apart two abilities of one card, and Warroid Tracker has one
         abilityKey: "warroid-tracker:on-trash-set",
         effectKey: "onRunnerTrashFromThisServerRootOrProtecting",
         controller: "corp",
@@ -168,12 +169,12 @@ export function trashCorpCardSet(
         // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
         logLine: `${state.cards[id]!.title} — one instance becomes pending for this trash (CR ${CR.actOnSet.number}).`,
       });
-      noted += 1;
     }
   }
+  // Warroid Tracker's instance is a stored one, counted by the check below.
   // Calvin B4L3Y-class trash triggers of the set were noted by the trash
   // procedure for this same checkpoint.
-  if (noted > 0 || (state.turn.storedConditionalPending ?? []).length > 0) {
+  if (noted > 0 || state.turn.storedConditionalPending.length > 0) {
     checkpointAfterInstruction(state, opts.instruction);
   }
 }
