@@ -249,6 +249,7 @@ describe("Dummy Box needs a grip card of the same type (CR 1.16.1)", () => {
     expect(asked.pendingChoice).toMatchObject({
       chooser: "runner",
       prompt: "Choose a card to trash from the grip as a cost (1 of 1).",
+      hiddenFromOpponent: true,
     });
     const t = must(asked, {
       type: "choose_option",

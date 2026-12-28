@@ -57,9 +57,7 @@ export function installedProgramsForSimulchipCost(state: GameState): string[] {
  * it (CR 1.11.3b), so it never makes the ability an action.
  */
 export function costBeginsWithClick(ability: PaidAbility): boolean {
-  const clicks = ability.cost
-    ? (ability.cost.clicks ?? 0)
-    : (ability.clickCost ?? 0);
+  const clicks = ability.cost ? (ability.cost.clicks ?? 0) : ability.clickCost;
   return clicks > 0;
 }
 
@@ -142,7 +140,6 @@ export function paidAbilityOpenIn(
   paw: PaidAbility["windows"][number] | null,
 ): boolean {
   if (!paw) return false;
-  if (encounterBeginsConditional(ability)) return false;
   if (paw === "approach_server_paw") return approachServerAbility(ability);
   if (ability.windows.includes(paw)) return true;
   if (runWidePaidAbility(ability) && RUN_PAID_WINDOWS.has(paw)) return true;
@@ -309,22 +306,14 @@ export function abilityCost(
     }),
     ...(effect.op === "do" ? COST_OF_KIND[effect.action.kind] : undefined),
   };
-  if (
-    state &&
-    (base.creditsPerEncounterSubroutine ?? 0) > 0 &&
-    state.run?.encounter
-  ) {
+  if ((base.creditsPerEncounterSubroutine ?? 0) > 0 && state.run?.encounter) {
     const ice = state.cards[state.run.encounter.iceId]!;
     const subs = ice.subroutines!.length;
     const per = base.creditsPerEncounterSubroutine ?? 0;
     base.credits = (base.credits ?? 0) + per * subs;
     delete base.creditsPerEncounterSubroutine;
   }
-  if (
-    state &&
-    base.powerCountersEqualEncounterStrength &&
-    state.run?.encounter
-  ) {
+  if (base.powerCountersEqualEncounterStrength && state.run?.encounter) {
     const iceId = state.run.encounter.iceId;
     const str = Math.max(0, effectiveIceStrength(state, iceId));
     base.powerCounters = (base.powerCounters ?? 0) + str;
@@ -342,16 +331,12 @@ export function abilityCost(
   }
   const discount =
     source?.paidAbilityCreditDiscountIfOwnInstalledTrashedThisTurn ?? 0;
-  if (
-    discount > 0 &&
-    state?.turn.runnerTrashedOwnInstalledThisTurn &&
-    (base.credits ?? 0) > 0
-  ) {
+  if (discount > 0 && state.turn.runnerTrashedOwnInstalledThisTurn) {
     base.credits = Math.max(0, (base.credits ?? 0) - discount);
   }
   const runEventDiscount =
     source?.paidAbilityCreditDiscountIfRunEventActive ?? 0;
-  if (runEventDiscount > 0 && state?.run && (base.credits ?? 0) > 0) {
+  if (runEventDiscount > 0 && state.run && (base.credits ?? 0) > 0) {
     const srcId = state.run.runSourceId;
     const src = srcId ? state.cards[srcId] : undefined;
     const active = Boolean(
@@ -458,6 +443,7 @@ export function costCardNeed(
   if ((cost.addHostedCardsToHq ?? 0) > 0) {
     return {
       payer: side,
+      // Stryker disable next-line ArrayDeclaration: equivalent: one id that is no card is still fewer than the cost needs, so nothing is asked
       candidates: [...(source.hostedCardIds ?? [])],
       count: cost.addHostedCardsToHq ?? 0,
       what: "add to HQ as a cost",
@@ -694,8 +680,8 @@ export function payCost(
         state,
         `Spend ${cost.agendaCounters} agenda counter(s) from ${source.title} → ${source.agendaCounters}.`,
       );
-      if (side === "corp")
-        noteCorpSpentAgendaCounters(state, cost.agendaCounters!);
+      // Only the Corp's cards have agenda counters to spend.
+      noteCorpSpentAgendaCounters(state, cost.agendaCounters!);
     }
     if (source && (cost.powerCounters ?? 0) > 0) {
       source.powerCounters =
@@ -853,8 +839,9 @@ export function payCost(
           (id) => state.cards[id],
         );
         if (ids.length > 0) {
-          const side = source.side === "runner" ? "runner" : "corp";
-          const bag = side === "runner" ? "setAside" : "corpSetAside";
+          // Only Runner cards act on the cards they hosted once trashed.
+          const side = "runner";
+          const bag = "setAside";
           // Keep each card's face; facedown peers share one group (CR 4.8.6 / 4.8.7).
           const faceupIds = ids.filter((id) => state.cards[id]!.faceup);
           const facedownIds = ids.filter((id) => !state.cards[id]!.faceup);

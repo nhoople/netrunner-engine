@@ -11,6 +11,7 @@ import { evalEffect } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import {
   abilityCost,
+  effectHasKind,
   payCost,
 } from "../../../src/state/keywordsAndCredits/costs.js";
 import {
@@ -390,5 +391,21 @@ describe("A cost counted from the encounter (CR 1.16.1, 1.16.2b)", () => {
     baklan.powerCounters = 9;
     const cost = abilityCost(baklan.paidAbilities![0]!, s, baklan);
     expect(canPayCost(s, "runner", cost, baklan)).toBe(false);
+  });
+});
+
+describe("What an ability does is read wherever its instructions hold it", () => {
+  const kinds = new Set(["gain_credits"]);
+  const gain = { op: "do", action: { kind: "gain_credits", amount: 1 } };
+
+  it.each([
+    ["the instruction itself", gain],
+    ["an effect it wraps", { op: "prevent", effect: gain }],
+    ["the then half of a condition", { op: "if", then: gain }],
+    ["the else half of a condition", { op: "if", else: gain }],
+    ["one step of several", { op: "seq", effects: [{ op: "noop" }, gain] }],
+  ])("finds the kind in %s", (_where, effect) => {
+    expect(effectHasKind(effect, kinds)).toBe(true);
+    expect(effectHasKind(effect, new Set(["draw_cards"]))).toBe(false);
   });
 });

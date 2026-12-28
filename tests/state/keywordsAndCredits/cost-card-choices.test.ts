@@ -266,6 +266,9 @@ describe("a cost that trashes from the grip asks the Runner which card (CR 1.16.
     let s = must(faust(), pump);
     expect(s.pendingCost?.payer).toBe("runner");
     expect(s.pendingChoice?.chooser).toBe("runner");
+    expect(s.pendingChoice?.prompt).toBe(
+      "Choose a card to trash from the grip as a cost (1 of 1).",
+    );
     expect(s.runner.hand).toEqual(["g-1", "g-2", "g-3"]);
     s = pickCost(s, "g-1");
     expect(s.runner.hand).toEqual(["g-2", "g-3"]);
@@ -301,10 +304,36 @@ describe("a cost that trashes from the grip asks the Runner which card (CR 1.16.
       abilityId: "monolith-prevent",
     });
     expect(optionIds(after).sort()).toEqual(["cost-card:g-2", "cost-card:g-3"]);
+    expect(after.pendingChoice?.prompt).toBe(
+      "Choose a card to trash from the grip as a cost (1 of 1).",
+    );
     after = pickCost(after, "g-3");
     expect(after.cards["g-3"].zone).toBe("runner:heap");
     expect(after.runner.hand).toContain("g-2");
     expect(after.pendingCost).toBeUndefined();
+  });
+
+  it("Citadel Sanctuary: its cost trashes every card in the grip, and the meat damage is prevented", () => {
+    const s = runnerTurn();
+    installed(s, "citadel-sanctuary", "cit-1");
+    grip(s, [
+      ["sure-gamble", "g-1"],
+      ["corroder", "g-2"],
+    ]);
+    evalEffect(
+      { state: s, sourceId: s.corp.identityId },
+      fx.do({ kind: "meat_damage", amount: 1 } as never),
+    );
+    expect(s.pendingDamage).toBeTruthy();
+    const after = must(s, {
+      type: "use_paid_ability",
+      cardId: "cit-1",
+      abilityId: "citadel-prevent-meat",
+    });
+    expect(after.runner.hand).toEqual([]);
+    expect(after.cards["g-1"].zone).toBe("runner:heap");
+    expect(after.cards["g-2"].zone).toBe("runner:heap");
+    expect(after.cards["cit-1"].zone).toBe("runner:heap");
   });
 
   it("Simulchip: the Runner names the installed program", () => {
@@ -322,6 +351,9 @@ describe("a cost that trashes from the grip asks the Runner which card (CR 1.16.
     let after = must(s, use);
     expect(after.pendingCost?.payer).toBe("runner");
     expect(optionIds(after).sort()).toEqual(["cost-card:p-1", "cost-card:p-2"]);
+    expect(after.pendingChoice?.prompt).toBe(
+      "Choose a card to trash as an additional cost (1 of 1).",
+    );
     // Installed programs are open information: the Corp sees the options.
     expect(
       engineIdView(after, "corp")
