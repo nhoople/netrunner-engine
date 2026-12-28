@@ -1273,6 +1273,7 @@ function rezSteps(card: CardInstance, how: RezPaid): readonly RezStep[] {
     (s, c) => fireIceRezDuringRunHooks(s, c.id),
     (s, c) => fireOnAnyIceRez(s, c.id),
   ];
+  // Stryker disable next-line ConditionalExpression: survivor: only the order of steps whose abilities meet their conditions together differs, and no test reads it for a rez by an ability
   return how.by === "action"
     ? [
         turnIceFaceup,

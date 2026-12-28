@@ -403,10 +403,10 @@ export function paidAbilityXCostPayer(
   cardId: string,
   abilityId: string,
 ): "corp" | "runner" | null {
-  const card = state.cards[cardId];
+  // A card that is not there has no ability either.
   const ability = paidAbilityOn(state, cardId, abilityId);
-  if (!card || !ability || !abilityCostsXCredits(ability)) return null;
-  return paidAbilityPayer(state, card, ability);
+  if (!ability || !abilityCostsXCredits(ability)) return null;
+  return paidAbilityPayer(state, state.cards[cardId], ability);
 }
 
 /** What the payer reads beside X, or null when X says it all. */

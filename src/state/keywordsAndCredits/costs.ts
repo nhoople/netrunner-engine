@@ -283,7 +283,7 @@ export function effectWithChosenX(
 
 export function abilityCost(
   ability: PaidAbility,
-  state?: GameState,
+  state: GameState,
   source?: CardInstance,
 ): CostSpec {
   const base = ability.cost
@@ -320,7 +320,7 @@ export function abilityCost(
   // Recon Drone: "X[credit], [trash]". X is chosen with the action and paid
   // with the trash (CR 1.16.1, 9.1.6a).
   if (abilityCostsXCredits(ability)) {
-    base.credits = (base.credits ?? 0) + (state?.costX ?? 0);
+    base.credits = (base.credits ?? 0) + (state.costX ?? 0);
     delete base.creditsX;
   }
   const discount =
