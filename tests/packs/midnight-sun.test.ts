@@ -2,6 +2,7 @@ import { replaceIdentity } from "../helpers/setup.js";
 import { setZone } from "../helpers/setup.js";
 import { HQ_RANDOM_CANDIDATE } from "../../src/state/access/candidateZones.js";
 import { describe, expect, it, beforeAll } from "vitest";
+import { checkpointAfterInstruction } from "../../src/legality/checkpoints.js";
 import {
   applyAction,
   assertCardsPinnedTag,
@@ -2447,6 +2448,7 @@ describe("midnight-sun", () => {
           },
         );
         expect(r.ok).toBe(true);
+        checkpointAfterInstruction(s, "test");
         expect(s.runner.installed).not.toContain("et-1");
         expect(s.runner.discardPile).toContain("et-1");
         expect(s.runner.credits).toBe(10); // 1 + 9
@@ -2459,6 +2461,7 @@ describe("midnight-sun", () => {
           fx.addPowerCounter(1),
         );
         expect(r.ok).toBe(true);
+        checkpointAfterInstruction(s, "test");
         expect(s.runner.installed).not.toContain("et-1");
         expect(s.runner.discardPile).toContain("et-1");
         expect(s.runner.credits).toBe(9);

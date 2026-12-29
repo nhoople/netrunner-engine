@@ -3,6 +3,8 @@
  */
 import { HQ_RANDOM_CANDIDATE } from "../../src/state/access/candidateZones.js";
 import { describe, expect, it, beforeAll } from "vitest";
+import { checkpointAfterInstruction } from "../../src/legality/checkpoints.js";
+import { loadCounters } from "../../src/state/keywordsAndCredits/loadAndEmpty.js";
 import { hasAbilityFlag } from "../../src/effects/abilityRecord.js";
 import {
   assertCardsPinnedTag,
@@ -1296,8 +1298,7 @@ describe("system-core-2019", () => {
           "ps",
           "server:remote-1:root",
         );
-        ps.powerCounters = 1;
-        ps.scoreWhenPowerEmpty = { agendaPoints: 1 };
+        loadCounters(ps, "powerCounters", 1);
         ps.rezzed = true;
         s.cards["ps"] = ps;
         s.servers["remote-1"] = {
@@ -1311,6 +1312,7 @@ describe("system-core-2019", () => {
           fx.removePowerCounter(1),
         );
         expect(r.ok).toBe(true);
+        checkpointAfterInstruction(s, "test");
         expect(s.corp.scoreArea).toContain("ps");
         expect(ps.agendaPoints).toBe(1);
       });

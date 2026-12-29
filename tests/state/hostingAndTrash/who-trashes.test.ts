@@ -11,6 +11,7 @@
  */
 import { setZone } from "../../helpers/setup.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
+import { chooseOption } from "../../../src/actions/chooseOption.js";
 import { checkpointAfterInstruction } from "../../../src/legality/checkpoints.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -25,7 +26,7 @@ import {
   seedRng,
 } from "../../../src/index.js";
 import type { Action, Effect, GameState } from "../../../src/index.js";
-import { notePowerCounters } from "../../../src/state/cardFlags/cardDeclarations.js";
+import { loadCounters } from "../../../src/state/keywordsAndCredits/loadAndEmpty.js";
 import { engineIdView } from "../../helpers/seatView.js";
 import { anyOrder } from "../../helpers/choices.js";
 
@@ -400,8 +401,7 @@ describe("card-specific trashes use the trash procedure (CR 1.14.5, CR 4.4.6b)",
     const rex = put(s, "rex-campaign", "rex-1", "server:remote-1:root");
     rex.rezzed = true;
     rex.faceup = true;
-    rex.trashWhenPowerEmpty = true;
-    rex.powerHosted = true;
+    loadCounters(rex, "powerCounters", 1);
     rex.powerCounters = 0;
     s.servers["remote-1"] = {
       id: "remote-1",
@@ -411,7 +411,8 @@ describe("card-specific trashes use the trash procedure (CR 1.14.5, CR 4.4.6b)",
     };
     s.turn.runnerTrashedCorpCardThisTurn = false;
     const before = s.turn.corpCardsAddedToArchivesThisTurn;
-    notePowerCounters(s, rex);
+    checkpointAfterInstruction(s, "test");
+    expect(chooseOption(s, "gain-5").ok).toBe(true);
     expect(rex.zone).toBe("corp:archives");
     expect(rex.faceup).toBe(true);
     expect(s.turn.corpCardsAddedToArchivesThisTurn).toBe(before + 1);

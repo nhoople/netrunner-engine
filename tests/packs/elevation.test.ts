@@ -2,6 +2,7 @@
  * elevation play tests.
  */
 import { describe, expect, it, beforeAll } from "vitest";
+import { checkpointAfterInstruction } from "../../src/legality/checkpoints.js";
 import { hasAbilityFlag } from "../../src/effects/abilityRecord.js";
 import {
   assertCardsPinnedTag,
@@ -238,6 +239,8 @@ describe("elevation", () => {
           fx.do({ kind: "take_hosted_credits", amount: 6 }),
         );
         expect(asset.hostedCredits).toBe(0);
+        // It is empty, which the next checkpoint sees (CR 10.9.1, 9.6.7a).
+        checkpointAfterInstruction(state, "test");
         expect(state.corp.clicks).toBe(clicksBefore + 2);
       });
 

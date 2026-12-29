@@ -4,6 +4,7 @@
  * is not rezzed (CR 8.1.1) and its turn-begin ability no longer triggers.
  */
 import { beforeAll, describe, expect, it } from "vitest";
+import { loadCounters } from "../../../src/state/keywordsAndCredits/loadAndEmpty.js";
 import {
   assertPinnedTag,
   autoWalk,
@@ -33,7 +34,7 @@ function nicoBoard(credits: number): GameState {
   );
   nico.rezzed = true;
   nico.faceup = true;
-  nico.hostedCredits = credits;
+  loadCounters(nico, "hostedCredits", credits);
   s.cards["nico-1"] = nico;
   s.servers["remote-1"] = {
     id: "remote-1",

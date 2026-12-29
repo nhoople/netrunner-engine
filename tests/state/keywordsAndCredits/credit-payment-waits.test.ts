@@ -257,7 +257,7 @@ describe("Miss Bones, emptied by a trash cost, is trashed after the cost is paid
     expect(trashed.indexOf(FALL_GUY)).toBeLessThan(trashed.indexOf(ASSET));
   });
 
-  it.skip("after Fall Guy prevents it once, Miss Bones is still empty, so her ability trashes her before the accessed card is trashed (filed, area 15, CR 9.6.7, 9.6.7c, 10.3.3: a card whose trash was prevented is not trashed again while it is empty)", () => {
+  it("after Fall Guy prevents it once, Miss Bones is still empty, so her ability trashes her before the accessed card is trashed (CR 9.6.7, 9.6.7c, 10.3.3)", () => {
     const { state: s, trashed } = answered(useFallGuy);
     expect(s.cards[BONES]!.zone).toBe("runner:heap");
     expect(trashed).toEqual([FALL_GUY, BONES, ASSET]);

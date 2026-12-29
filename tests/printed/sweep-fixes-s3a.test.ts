@@ -9,6 +9,8 @@
  */
 import { runnerLink } from "../../src/state/keywordsAndCredits/link.js";
 import { beforeAll, describe, expect, it } from "vitest";
+import { checkpointAfterInstruction } from "../../src/legality/checkpoints.js";
+import { loadCounters } from "../../src/state/keywordsAndCredits/loadAndEmpty.js";
 import {
   assertCardsPinnedTag,
   assertPinnedTag,
@@ -547,8 +549,9 @@ describe("Adonis Campaign, Eve Campaign and Private Contracts", () => {
     ] as const) {
       const s = fresh();
       const card = installRoot(s, defId, "camp-1");
-      card.hostedCredits = 2;
+      loadCounters(card, "hostedCredits", 2);
       evalAs(s, "camp-1", fx.do({ kind: "take_hosted_credits", amount: take }));
+      checkpointAfterInstruction(s, "test");
       expect(s.corp.discardPile, defId).toContain("camp-1");
     }
   });
