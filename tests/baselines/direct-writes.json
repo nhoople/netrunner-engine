@@ -242,8 +242,8 @@
       "deck": 8,
       "discardPile": 6,
       "hand": 5,
-      "scoreArea": 2,
-      "zone": 11
+      "scoreArea": 1,
+      "zone": 10
     },
     "src/effects/searchAndDeck/archivesAndHeapRetrievalKinds.ts": {
       "deck": 1,

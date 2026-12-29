@@ -596,7 +596,7 @@ describe("TL-rulings g3: objects and removed cards (CR 1.12, 4.9)", () => {
     expect(s.runner.credits).toBe(before.runner.credits);
     // A new object: the 2 virus counters stayed with the old one (CR 1.12.2).
     expectStateDelta(before, s, {
-      "cards.datasucker-1.virusCounters": { from: 2, to: 0 },
+      "cards.datasucker-1.virusCounters": { from: 2, to: undefined },
     });
   });
 });

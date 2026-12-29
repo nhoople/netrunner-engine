@@ -1359,7 +1359,8 @@ export const drivers: Record<string, Driver> = {
     let s = raw(b.s, { type: "play_operation", cardId: realloc! });
     // Each time NASX asks, the Corp spends 2, the most it may (CR 1.2.1).
     const spend = ["nasx-power:2", "nasx-power:2"];
-    s = go(s, idle, [wall, enigma, ...spend], (x) => {
+    // The Corp first chooses which of NASX's two instances comes first.
+    s = go(s, idle, [wall, enigma, "trigger:", ...spend], (x) => {
       if (x.pendingChoice) debug("realloc:", what(x));
       return undefined;
     });

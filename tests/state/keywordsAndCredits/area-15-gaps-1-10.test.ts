@@ -490,7 +490,17 @@ describe("one payment empties two cards, with The Twinning installed (CR 1.10.3c
     const s = accessingPad(3);
     expect(zone(s, TOOLKIT)).toBe("runner:installed");
     const { before, state } = takeListed(s, trashPad);
-    const { after } = finishRun(state);
+    // Both are empty at once: the Runner orders the two trashes (CR 9.2.8d).
+    expect(state.pendingChoice?.options.map((o) => o.label).sort()).toEqual([
+      "Ghost Runner",
+      "Penumbral Toolkit",
+    ]);
+    const { after } = finishRun(
+      act(state, {
+        type: "choose_option",
+        optionId: state.pendingChoice!.options[0]!.id,
+      }),
+    );
     expectStateDelta(before, after, {
       [`cards.${PAD}.zone`]: { to: "corp:archives" },
       [`cards.${TOOLKIT}.zone`]: { to: "runner:heap" },

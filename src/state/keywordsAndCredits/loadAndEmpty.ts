@@ -66,7 +66,7 @@ function benefits(card: CardInstance): Effect[] {
 function whenEmpty(state: GameState, card: CardInstance): Effect | null {
   if (!isEmpty(card) || !installedAbilitiesActive(state, card.id)) return null;
   if (card.winWhenBadPublicityCountersEmpty) {
-    return fx.do({ kind: "corp_win_game" });
+    return fx.do({ kind: "end_game", winner: "corp" });
   }
   // Public Support: "add it to your score area as an agenda worth 1 agenda point".
   if (card.scoreWhenPowerEmpty) {

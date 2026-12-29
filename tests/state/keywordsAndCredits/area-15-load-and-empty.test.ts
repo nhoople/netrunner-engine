@@ -32,7 +32,7 @@ import {
 } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
-import { expectStateDelta } from "../../effects/kind-coverage.js";
+import { coversKind, expectStateDelta } from "../../effects/kind-coverage.js";
 import {
   act,
   corpInstall,
@@ -277,6 +277,8 @@ describe("a Corp asset is emptied as the Corp's turn begins (CR 10.9.1, 10.3.5, 
     // The Runner's next turn places its third counter and removes it.
     const won = onTo(s, (x) => x.done);
     expect(won.cards["black-file"]!.zone).toBe("removed-from-game");
+    coversKind("end_game");
+    expectStateDelta(s, won, { winner: { to: "corp" } });
     expect([won.winner, won.winReason]).toEqual(["corp", "corp_alternate"]);
   });
 

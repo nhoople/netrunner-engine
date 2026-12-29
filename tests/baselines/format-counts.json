@@ -578,11 +578,11 @@
       "engine": "v1.148.64",
       "cards": "v1.148.10",
       "counts": {
-        "knownPrimitiveKinds": 1411,
+        "knownPrimitiveKinds": 1412,
         "oneCardKinds": 729,
         "cardDefFlags": 602
       },
-      "reason": "shrink"
+      "reason": "15d: end_game is an engine step no card names: a condition that wins the game (The Black File) waits for its place at a checkpoint as a pending ability, and this is its effect"
     }
   ]
 }

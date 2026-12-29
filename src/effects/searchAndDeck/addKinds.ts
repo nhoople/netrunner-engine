@@ -28,9 +28,9 @@ import { openCardName } from "../../state/visibility/seatVisibility.js";
 
 /**
  * Move `card` to a score area as an agenda (CR 10.1.3). An installed card is
- * uninstalled, so the counters on it go back to the bank (CR 1.12.1, 8.5.1b).
- * Returns false when it went elsewhere: a card that is removed from the game
- * if it is uninstalled.
+ * uninstalled (CR 8.5.1b). It is a new object there, without the counters it
+ * had (CR 1.12.1). Returns false when it went elsewhere: a card that is
+ * removed from the game if it is uninstalled.
  */
 function addSourceToScoreArea(
   state: GameState,

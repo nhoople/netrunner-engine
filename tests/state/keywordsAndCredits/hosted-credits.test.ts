@@ -8,6 +8,7 @@ import {
   queryLegality,
   setupEmptyRemoteWithIce,
 } from "../../../src/index.js";
+import { loadCounters } from "../../../src/state/keywordsAndCredits/loadAndEmpty.js";
 import type { GameState } from "../../../src/state/types/game.js";
 
 beforeAll(() => {
@@ -85,7 +86,7 @@ describe("hosted credits", () => {
       "zona-1",
     );
     s.cards["zona-1"].trashWhenHostedCreditsEmpty = true;
-    s.cards["zona-1"].hostedCredits = 1;
+    loadCounters(s, s.cards["zona-1"], "hostedCredits", 1);
     const last = applyIntent(s, {
       type: "use_paid_ability",
       cardId: "zona-1",

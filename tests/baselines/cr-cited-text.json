@@ -63,6 +63,7 @@
     "1.8.4b": "Inactive cards, except facedown installed Runner cards, retain their printed characteristics (name, card type, faction, cost, subtypes, influence, etc). See section 8.1.4 for information about facedown installed Runner cards.",
     "1.8.5": "For a player to draw 1 or more cards is to take that many cards from the top of their deck and put them into their hand. Section 8.4 provides more details about drawing cards.",
     "1.8.6": "Most abilities are active if and only if the card they appear on is active. Section 9.1.8 details the cases where abilities on inactive cards are still active.",
+    "1.9.2b": "A condition or restriction that looks for counters being placed on a card can be met by either counters from the bank or counters moved from another location.",
     "1.9.4": "Some abilities can cause a player or card to have or be \"considered to have\" 1 or more counters or additional counters without placing or giving those counters. A counter considered to exist in this way conveys all the same information and effects as a counter of the specified type would, except that it cannot be moved or removed from the card or player it belongs to, nor can it be spent to pay a cost.",
     "1.9.5a": "Credit counters are used to track the number of credits each player has in their credit pool; they can also be placed on cards. Rules for credits, the credit pool, and other related concepts are in section 1.10.",
     "1.9.5h": "Power counters are a generic counter used by a variety of cards. They have no special rules.",

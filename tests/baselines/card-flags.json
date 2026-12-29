@@ -226,7 +226,7 @@
       "trash_self"
     ],
     "winWhenBadPublicityCountersEmpty": [
-      "corp_win_game"
+      "end_game"
     ]
   },
   "unread": [
@@ -24283,12 +24283,12 @@
         {
           "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenEmpty",
           "kinds": [
-            "corp_win_game"
+            "end_game"
           ]
         }
       ],
       "kinds": [
-        "corp_win_game"
+        "end_game"
       ]
     },
     "worthZeroAgendaPointsWhileHasAgendaCounters": {

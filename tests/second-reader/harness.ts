@@ -31,10 +31,8 @@ import {
   memoryLimit,
   usedMemory,
 } from "../../src/state/turnAndActions/turn.js";
-import {
-  type LoadedCounter,
-  loadCounters,
-} from "../../src/state/keywordsAndCredits/loadAndEmpty.js";
+import { loadCounters } from "../../src/state/keywordsAndCredits/loadAndEmpty.js";
+import type { LoadedCounter } from "../../src/state/types/card.js";
 import { hostCard } from "../../src/state/hostingAndTrash/host.js";
 import { isInstalled } from "../../src/state/uninstallAndPosition/uninstall.js";
 import { withCharacteristics } from "../../src/state/visibility/facedown.js";

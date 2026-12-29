@@ -611,14 +611,14 @@ export function applyUninstallAndPositionKinds(
       return { ok: true };
     }
 
-    case "corp_win_game": {
+    case "end_game": {
       const won = endGame(
         state,
-        "corp",
-        "corp_alternate",
-        `Corp wins the game — ${source.title}.`,
+        action.winner,
+        action.winner === "corp" ? "corp_alternate" : "runner_alternate",
+        `${action.winner === "corp" ? "Corp" : "Runner"} wins the game — ${source.title}.`,
       );
-      // A card that says the Corp cannot win leaves nothing to do
+      // A card that says that side cannot win leaves nothing to do
       // (The Black File; CR 1.2.2, 9.6.7d).
       if (!won) noteStaticConditionNoEffect(state, sourceId);
       return { ok: true };

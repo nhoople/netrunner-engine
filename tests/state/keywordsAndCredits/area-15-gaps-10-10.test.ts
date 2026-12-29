@@ -613,8 +613,11 @@ describe("a charge gives Kasi String its 4th counter (CR 10.10.1, 10.3.1c, 1.17.
     expect(power(s, KASI)).toBe(0);
   });
 
-  it("without a charge too, Kasi String is worth 1 point in the Runner's score area: 5 points become 6, and 6 become 7, which wins (CR 1.17.3f, 10.3.1c)", () => {
+  it("without a charge too, Kasi String is worth 1 point in the Runner's score area: 5 points become 6 (CR 1.17.3f)", () => {
     expect(points(afterBreaches("offworld-office", 4))).toBe(6);
+  });
+
+  it("without a charge too, Kasi String takes the Runner from 6 points to 7, which wins (CR 1.17.3f, 10.3.1c)", () => {
     const won = afterBreaches("merger", 4);
     expect(points(won)).toBe(7);
     expect(getPublicView(won, "corp").winner).toBe("runner");
