@@ -72,6 +72,7 @@ const OWN_PROCEDURE_ONLY: readonly string[] = [
   ...CREDIT_PROPERTIES,
   "tags",
   "badPublicity",
+  "powerCounters",
 ];
 
 /** Every other tracked property. */
@@ -111,14 +112,19 @@ const ALLOWLIST: Array<{
     why: "the one way the Corp takes, removes, hosts or starts with bad publicity (CR 10.6.1)",
   },
   {
+    path: "src/state/counters/powerCounters.ts",
+    properties: ["powerCounters"],
+    why: "placePowerCounters and removePowerCounters, the one way power counters come and go (CR 10.10.1)",
+  },
+  {
     path: "src/state/turnAndActions/break.ts",
     properties: ALL_BUT_LOCATION,
     why: "the break helper (area 11)",
   },
   {
     path: "src/state/uninstallAndPosition/uninstall.ts",
-    properties: ALL_BUT_LOCATION,
-    why: "the uninstall helper (area 2)",
+    properties: [...ALL_BUT_LOCATION, "powerCounters"],
+    why: "the uninstall helper (area 2); clearCounters returns a card's counters to the bank (CR 1.12.1)",
   },
   {
     path: "src/state/uninstallAndPosition/rearrange.ts",

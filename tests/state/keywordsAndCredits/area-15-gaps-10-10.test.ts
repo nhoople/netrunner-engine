@@ -590,7 +590,7 @@ describe("a charge gives Kasi String its 4th counter (CR 10.10.1, 10.3.1c, 1.17.
   }
   const points = (s: GameState) => getPublicView(s, "runner").self.scorePoints;
 
-  it.skip("with 6 points, charging Kasi String from 3 counters to 4 adds it to the Runner's score area worth 1, and the Runner wins at once with 7 (filed, area 15, CR 10.3.1c)", () => {
+  it("with 6 points, charging Kasi String from 3 counters to 4 adds it to the Runner's score area worth 1, and the Runner wins at once with 7 (CR 10.3.1c)", () => {
     const s = afterBreaches("merger");
     expect(points(s)).toBe(6);
     const { choices, s: after } = stoneshipCharge(s, KASI);
@@ -607,14 +607,14 @@ describe("a charge gives Kasi String its 4th counter (CR 10.10.1, 10.3.1c, 1.17.
     expect(zone(s, KASI)).toBe("runner:score");
   });
 
-  it.skip("without a charge too, Kasi String is worth 1 point in the Runner's score area: 5 points become 6, and 6 become 7, which wins (filed, area 15, CR 1.17.3f, 10.3.1c)", () => {
+  it("without a charge too, Kasi String is worth 1 point in the Runner's score area: 5 points become 6, and 6 become 7, which wins (CR 1.17.3f, 10.3.1c)", () => {
     expect(points(afterBreaches("offworld-office", 4))).toBe(6);
     const won = afterBreaches("merger", 4);
     expect(points(won)).toBe(7);
     expect(getPublicView(won, "corp").winner).toBe("runner");
   });
 
-  it.skip("with 5 points, the charge gives the Runner 6 and the game goes on, and Daeg does not see Kasi String as an agenda scored or stolen (filed, area 15, CR 1.17.3f)", () => {
+  it("with 5 points, the charge gives the Runner 6 and the game goes on, and Daeg does not see Kasi String as an agenda scored or stolen (CR 1.17.3f)", () => {
     const s = afterBreaches("offworld-office");
     expect(points(s)).toBe(5);
     const { s: after } = stoneshipCharge(s, KASI);
@@ -659,7 +659,7 @@ describe("Magnet takes Flux Capacitor's ability away before the break (CR 9.6.5b
     });
   }
 
-  it.skip("Magnet is rezzed and takes Flux Capacitor from Ice Wall: breaking Magnet's subroutine offers no charge (filed, area 15, CR 9.6.5b)", () => {
+  it("Magnet is rezzed and takes Flux Capacitor from Ice Wall: breaking Magnet's subroutine offers no charge (CR 9.6.5b)", () => {
     const s = broken("magnet", ICE_WALL);
     expect(s.pendingChoice).toBeNull();
     expect(zone(s, FLUX)).toBe("runner:installed");

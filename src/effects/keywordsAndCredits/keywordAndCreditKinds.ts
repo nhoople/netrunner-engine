@@ -4,6 +4,7 @@
  * (`applyCoreKinds`) dispatches here.
  */
 import { installedAbilitiesActive } from "../../state/continuous/abilities.js";
+import { placePowerCounters } from "../../state/counters/powerCounters.js";
 import {
   deferContinuationAfter,
   effectResolutionBlocked,
@@ -512,8 +513,7 @@ export function applyKeywordAndCreditKinds(
       // Bug Out Bag: X is the X paid to install it (CR 8.5.11b), so its
       // counters are placed with no second choice or payment.
       if (source.installCostXPaid !== undefined) {
-        source.powerCounters =
-          (source.powerCounters ?? 0) + source.installCostXPaid;
+        placePowerCounters(state, source, source.installCostXPaid);
         log(
           state,
           `${source.title} — place ${source.installCostXPaid} power (X paid to install).`,

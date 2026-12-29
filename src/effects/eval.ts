@@ -1,3 +1,4 @@
+import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import { runnerLink } from "../state/keywordsAndCredits/link.js";
 import { creditsInPool } from "../state/keywordsAndCredits/spendCredits.js";
 import { paidOption } from "./keywordsAndCredits/paidOptions.js";
@@ -126,7 +127,9 @@ export function maybeFireFluxFirstBreakCharge(state: GameState): boolean {
     if (
       !card?.chargeOnFirstBreakDuringHostEncounter ||
       card.hostId !== enc.iceId ||
-      fired.includes(id)
+      fired.includes(id) ||
+      // Hosted on Magnet it has no ability to meet its condition (CR 9.6.5b).
+      abilitiesSuppressed(state, id)
     ) {
       continue;
     }

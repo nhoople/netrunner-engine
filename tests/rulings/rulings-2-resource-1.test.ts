@@ -1579,7 +1579,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     expect(s.cards["jarogniew-mercs-1"]!.zone).toBe("runner:installed");
   });
 
-  it.skip("Kasi String: installing another Kasi String while one is in the score area does nothing to the scored one (ruling 2; filed, area 15, CR 1.10: another Kasi String disturbs the scored one)", () => {
+  it("Kasi String: installing another Kasi String while one is in the score area does nothing to the scored one (ruling 2)", () => {
     let s = newGame({
       hq: ["tech-startup"],
       grip: ["kasi-string", "kasi-string"],
