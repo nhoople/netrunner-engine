@@ -165,7 +165,7 @@ describe("Virtuoso's additional access is for a breach of HQ (CR 7.3.5b)", () =>
       serverId: "hq",
     });
     const accessed = new Set<string>();
-    s = walk(s, (x) => !x.run && !x.pendingChoice, {
+    walk(s, (x) => !x.run && !x.pendingChoice, {
       answer: (x) => {
         const options = x.pendingChoice!.options;
         return (
