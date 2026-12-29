@@ -193,16 +193,16 @@ describe("The All-Seeing I trashes every resource with one instruction, and Fall
 describe("Jarogniew Mercs, which the Corp cannot trash beside another resource (CR 1.2.2)", () => {
   const MERCS = "jarogniew-mercs-1";
 
-  it("The All-Seeing I leaves it out, and looking at the table while Fall Guy can be used writes nothing in the log", () => {
+  it("The All-Seeing I leaves it out, and looking at the table while Fall Guy can be used changes nothing in the game", () => {
     let s = corpPlays("the-all-seeing-i", [MERCS, KATI, FALL_GUY]);
     s = pick(s, "trash-resources");
     expect(saveWith(s)).toBeDefined();
-    const log = [...s.log];
+    const before = structuredClone(s);
     for (const seat of ["corp", "runner", "spectator"] as const) {
       const pending = engineIdView(s, seat).pendingTrashPrevent;
       expect([pending!.cardId, ...pending!.withCardIds]).not.toContain(MERCS);
     }
-    expect(s.log).toEqual(log);
+    expect(s).toEqual(before);
     while (s.pendingTrashPrevent) s = pass(s);
     expect(zoneOf(s, MERCS)).toBe(INSTALLED);
     expect(zoneOf(s, KATI)).toBe(HEAP);

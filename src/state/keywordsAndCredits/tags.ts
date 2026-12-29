@@ -402,7 +402,7 @@ export function removeTags(
  * Thunder Art Gallery and Net Analytics: the Runner avoided or removed tags.
  * To prevent a tag with an ability of theirs is to avoid it (CR 9.9.5).
  */
-export function noteRunnerAvoidedOrRemovedTags(state: GameState): void {
+function noteRunnerAvoidedOrRemovedTags(state: GameState): void {
   const times = (state.turn.timesRunnerAvoidedOrRemovedTagsThisTurn ?? 0) + 1;
   state.turn.timesRunnerAvoidedOrRemovedTagsThisTurn = times;
   // "The first time" counts one from before the card came (CR 9.6.5c).

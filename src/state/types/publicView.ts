@@ -269,7 +269,7 @@ export interface PublicView {
     trashExpected: boolean;
     /**
      * The other installed cards the same instruction is about to trash
-     * (chosen targets CR 1.15.2a, "all" CR 10.2.3a). Cards in the grip are
+     * (chosen targets CR 1.15.2a, "all" CR 9.12.2a). Cards in the grip are
      * never named here (CR 10.2.2a).
      */
     withCardIds: string[];

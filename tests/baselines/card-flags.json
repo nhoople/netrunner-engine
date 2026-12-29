@@ -21533,7 +21533,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/hostingAndTrash/trash.ts#corpCannotTrash",
+          "site": "src/state/hostingAndTrash/trash.ts#cardStaysInPlay",
           "kinds": []
         },
         {
