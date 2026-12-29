@@ -47,11 +47,7 @@ import { revealCards, lookAtCards } from "../../state/visibility/reveal.js";
 import { installedRunnerIds } from "../visibility/visibilityKinds.js";
 import { random } from "../../state/rng.js";
 import type { ServerId } from "../../state/types/servers.js";
-import {
-  bmCounter,
-  setBmCounter,
-  applyDeckOrderKinds,
-} from "../searchAndDeck/deckOrderKinds.js";
+import { applyDeckOrderKinds } from "../searchAndDeck/deckOrderKinds.js";
 import { installedTrashCostPool } from "../../state/keywordsAndCredits/costs.js";
 import { askAdditionalTrashCost } from "../../state/access/additionalTrashCost.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
@@ -87,6 +83,50 @@ function rfgFromHeap(state: EffectCtx["state"], cardId: string): void {
   if (!state.removedFromGame.includes(cardId)) {
     state.removedFromGame.push(cardId);
   }
+}
+
+/**
+ * "Trash any number of your rezzed cards" (Liquidation, Mutually Assured
+ * Destruction): the Corp chooses the cards one at a time, and once it is done
+ * they are trashed together (CR 9.12.2a). Returns the ids trashed, or null
+ * while the Corp still chooses.
+ */
+function trashAnyOfYourRezzed(
+  ctx: EffectCtx,
+  action: Extract<
+    Primitive,
+    { kind: "trash_any_rezzed_give_tags" | "trash_any_rezzed_gain_3_each" }
+  >,
+  text: { optionPrefix: string; reward: string; prompt: string },
+): string[] | null {
+  const { state, sourceId } = ctx;
+  const chosen = action.chosen ?? [];
+  const left = Object.values(state.servers)
+    .flatMap((server) => [...server.ice, ...server.root])
+    .filter((id) => state.cards[id]?.rezzed && !chosen.includes(id));
+  if (!action.done && left.length > 0) {
+    openPendingChoose(state, {
+      sourceId,
+      chooser: "corp",
+      options: [
+        ...left.map((id) => ({
+          id: `${text.optionPrefix}:${id}`,
+          label: `Trash ${state.cards[id]!.title} (${text.reward})`,
+          effect: fx.do({ kind: action.kind, chosen: [...chosen, id] }),
+        })),
+        {
+          id: "done",
+          label: "Done",
+          effect: fx.do({ kind: action.kind, chosen, done: true }),
+        },
+      ],
+      logLine: text.prompt,
+    });
+    return null;
+  }
+  return trashCardsTogether(state, chosen, {
+    by: controllerOf(state, sourceId),
+  });
 }
 
 export function applyCorpInstalledTrashKinds(
@@ -382,61 +422,20 @@ export function applyCorpInstalledTrashKinds(
     }
 
     case "trash_any_rezzed_give_tags": {
-      const targets: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of [...server.ice, ...server.root]) {
-          const c = state.cards[id];
-          if (!c || c.side !== "corp" || !c.rezzed) continue;
-          targets.push(id);
-        }
-      }
-      if (targets.length === 0) {
-        log(
-          state,
-          `Trash any rezzed — no rezzed Corp cards (CR ${CR.trashing.number}).`,
-        );
-        return { ok: true };
-      }
-      const options: Array<{ id: string; label: string; effect: Effect }> =
-        targets.map((id) => {
-          const title = state.cards[id]!.title;
-          return {
-            id: `trash-tag:${id}`,
-            label: `Trash ${title} (give 1 tag)`,
-            effect: {
-              op: "seq" as const,
-              effects: [
-                {
-                  op: "do" as const,
-                  action: { kind: "trash_corp_card" as const, cardId: id },
-                },
-                {
-                  op: "do" as const,
-                  action: { kind: "give_tags" as const, amount: 1 },
-                },
-                {
-                  op: "do" as const,
-                  action: { kind: "trash_any_rezzed_give_tags" as const },
-                },
-              ],
-            },
-          };
-        });
-      options.push({
-        id: "done",
-        label: "Done",
-        effect: {
-          op: "do",
-          action: { kind: "gain_credits", side: "corp", amount: 0 },
-        },
+      // Mutually Assured Destruction. Two sentences: the chosen cards are
+      // trashed together, then the Runner is given all the tags at once
+      // (CR 9.11.3, 9.12.2a, 9.12.2b).
+      const trashed = trashAnyOfYourRezzed(ctx, action, {
+        optionPrefix: "trash-tag",
+        reward: "give 1 tag",
+        prompt: `${source.title} — trash any number of rezzed cards, 1 tag each (CR ${CR.trashing.number}, ${CR.tags.number}).`,
       });
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `${source.title} — trash any number of rezzed cards, 1 tag each (CR ${CR.trashing.number}, ${CR.tags.number}).`,
+      if (!trashed || trashed.length === 0) return { ok: true };
+      return evalEffect(ctx, {
+        op: "seq",
+        oneInstruction: false,
+        effects: [{ op: "seq", effects: [] }, fx.giveTags(trashed.length)],
       });
-      return { ok: true };
     }
 
     case "trash_project_ares_next": {
@@ -1582,53 +1581,17 @@ export function applyCorpInstalledTrashKinds(
     }
 
     case "trash_any_rezzed_gain_3_each": {
-      const targets: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of [...server.ice, ...server.root]) {
-          const c = state.cards[id];
-          if (c?.rezzed) targets.push(id);
-        }
-      }
-      const trashed = bmCounter(source, "bmLiquidated");
-      if (targets.length === 0) {
-        log(state, `Liquidation — no rezzed cards.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: [
-          ...targets.map((id) => ({
-            id: `liq:${id}`,
-            label: `Trash ${state.cards[id]!.title} (+3¢)`,
-            effect: fx.do({
-              kind: "trash_rezzed_card",
-              cardId: id,
-            }),
-          })),
-          {
-            id: "done",
-            label: `Done (gained ${trashed * 3}¢)`,
-            effect: fx.do({ kind: "gain_credits", side: "corp", amount: 0 }),
-          },
-        ],
+      // Liquidation. One sentence: the chosen cards are trashed together, and
+      // the credits for all of them are one gain (CR 9.12.2a, 9.12.2b).
+      const trashed = trashAnyOfYourRezzed(ctx, action, {
+        optionPrefix: "liq",
+        reward: "+3¢",
+        prompt: `${source.title} — trash any number of rezzed cards, 3¢ each (CR ${CR.trashing.number}).`,
       });
+      if (!trashed || trashed.length === 0) return { ok: true };
+      gainCredits(state, "corp", 3 * trashed.length, sourceId);
+      log(state, `${source.title} — gain ${3 * trashed.length}¢.`);
       return { ok: true };
-    }
-
-    case "trash_rezzed_card": {
-      const cardId = action.cardId;
-      const card = state.cards[cardId];
-      if (!card?.rezzed) return { ok: true };
-      trashCard(state, cardId, { by: controllerOf(state, sourceId) });
-      gainCredits(state, "corp", 3, sourceId);
-      setBmCounter(
-        source,
-        "bmLiquidated",
-        bmCounter(source, "bmLiquidated") + 1,
-      );
-      log(state, `Liquidation — trash ${card.title}; gain 3¢.`);
-      return evalEffect(ctx, fx.do({ kind: "trash_any_rezzed_gain_3_each" }));
     }
 
     case "trash_rezzed_copy": {

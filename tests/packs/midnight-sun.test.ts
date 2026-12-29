@@ -533,11 +533,14 @@ describe("midnight-sun", () => {
         ).toBe(true);
 
         s = must(s, { type: "choose_option", optionId: "trash-tag:ice-1" });
-        expect(s.corp.discardPile).toContain("ice-1");
-        expect(s.runner.tags).toBe(1);
+        // The chosen cards are trashed together, once all are chosen
+        // (CR 9.12.2a), and then the tags are given (CR 9.11.3).
+        expect(s.corp.discardPile).not.toContain("ice-1");
+        expect(s.runner.tags).toBe(0);
         expect(s.pendingChoice).not.toBeNull();
 
         s = must(s, { type: "choose_option", optionId: "trash-tag:asset-1" });
+        expect(s.corp.discardPile).toContain("ice-1");
         expect(s.corp.discardPile).toContain("asset-1");
         expect(s.runner.tags).toBe(2);
         // No rezzed cards left — chain ends without a further choice.

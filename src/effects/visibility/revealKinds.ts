@@ -690,23 +690,15 @@ export function applyRevealKinds(
 
     case "reveal_shuffle_agenda_into_rd": {
       // Attitude Adjustment, Gatekeeper, Descent: each pick reveals one agenda
-      // (CR 1.21.3) and gains its credits. "Then shuffle those agendas into
-      // R&D" happens once, after the last pick or Done, so an agenda the Corp
+      // (CR 1.21.3). The credits for all of them are one gain (CR 9.12.2b).
+      // "Then shuffle those agendas into R&D" happens once, after the last pick or Done, so an agenda the Corp
       // chose is never left unshuffled (CR 1.2.1, 1.21.6).
       const creditsEach = action.creditsEach ?? 0;
       const card = action.cardId ? state.cards[action.cardId] : undefined;
       const chosen = [...action.exclude];
       if (card && card.type === "agenda") {
         revealCards(state, [card.id], sourceId);
-        if (creditsEach > 0) {
-          gainCredits(state, "corp", creditsEach, sourceId);
-          log(
-            state,
-            `Reveal ${card.title}, gain ${creditsEach}¢ → ${state.corp.credits}¢.`,
-          );
-        } else {
-          log(state, `Reveal ${card.title}.`);
-        }
+        log(state, `Reveal ${card.title}.`);
       }
       if (
         action.cardId &&
@@ -722,6 +714,11 @@ export function applyRevealKinds(
           creditsEach,
         );
         return { ok: true };
+      }
+      const gain = creditsEach * chosen.length;
+      if (gain > 0) {
+        gainCredits(state, "corp", gain, sourceId);
+        log(state, `Gain ${gain}¢ → ${state.corp.credits}¢.`);
       }
       for (const id of chosen) {
         if (state.cards[id]?.type !== "agenda") continue;

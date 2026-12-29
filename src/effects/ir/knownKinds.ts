@@ -1097,7 +1097,6 @@ export const KNOWN_PRIMITIVE_KINDS = new Set([
   "shuffle_hq_card",
   "draw_shuffled",
   "trash_any_rezzed_gain_3_each",
-  "trash_rezzed_card",
   "lose_2_per_resource_or_trash",
   "search_rd_any_card_to_hq",
   "search_rd_take_card_to_hq",

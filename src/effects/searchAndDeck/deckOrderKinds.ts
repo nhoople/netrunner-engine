@@ -160,7 +160,7 @@ export function offerStackArrangeChoice(ctx: EffectCtx): PrimResult {
 /** Ephemeral counters on source for multi-step BM paid choices. */
 export function bmCounter(
   source: EffectCtx["state"]["cards"][string],
-  key: "bmShuffled" | "bmLiquidated",
+  key: "bmShuffled",
 ): number {
   const bag = (source as { bmCounters?: Record<string, number> }).bmCounters;
   return bag?.[key] ?? 0;
@@ -168,7 +168,7 @@ export function bmCounter(
 
 export function setBmCounter(
   source: EffectCtx["state"]["cards"][string],
-  key: "bmShuffled" | "bmLiquidated",
+  key: "bmShuffled",
   n: number,
 ): void {
   const card = source as { bmCounters?: Record<string, number> };
