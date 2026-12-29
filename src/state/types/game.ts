@@ -1,6 +1,6 @@
 /** `GameConfig` and `GameState`: the whole game. */
 
-import type { TrashCause } from "../hostingAndTrash/trash.js";
+import type { RunnerCardSet, TrashCause } from "../hostingAndTrash/trash.js";
 import type { CardInstance } from "./card.js";
 import type { CheckpointFrame, CheckpointSnapshot } from "./checkpoints.js";
 import type { LingeringEffect } from "./lingering.js";
@@ -251,6 +251,13 @@ export interface GameState {
     undecided: { id: string; zone: string }[];
     /** Cards nothing prevented, which will be trashed together. */
     going: { id: string; zone: string }[];
+    /** Cards the Runner was asked about and has not let go. */
+    kept: string[];
+    /**
+     * "Trash all": which cards those are is worked out again throughout the
+     * window (CR 9.9.2). Absent for announced targets (CR 1.15.2).
+     */
+    all?: RunnerCardSet;
     by: "corp" | "runner" | null;
     cause?: TrashCause;
   };

@@ -991,13 +991,17 @@ function offerInTurn(
   chooser: Side,
   options: Array<{ id: string; label: string }>,
 ): void {
-  openOfferInTurn(
-    state,
-    sourceId,
-    fx.choose(
-      chooser,
-      options.map((option) => ({ ...option, effect: noop(chooser) })),
-    ),
+  openOfferInTurn(state, sourceId, turnChoice(chooser, options));
+}
+
+/** A choice whose answer `resolveDeclarationOption` carries out. */
+function turnChoice(
+  chooser: Side,
+  options: Array<{ id: string; label: string }>,
+): Effect {
+  return fx.choose(
+    chooser,
+    options.map((option) => ({ ...option, effect: noop(chooser) })),
   );
 }
 
@@ -1064,16 +1068,23 @@ export function onRunnerTrashedFromServer(
     const card = state.cards[id];
     if (
       !card?.rezzed ||
-      !card.mayPayCreditsToTagWhenRunnerTrashesFromThisServerOrRoot ||
-      // The Corp cannot choose to pay a cost they cannot pay (CR 1.16.1).
-      !canSpendCredits(state, "corp", 1, creditUseOf(state, id))
+      !card.mayPayCreditsToTagWhenRunnerTrashesFromThisServerOrRoot
     )
       continue;
-    // Each copy has its own offer (CR 9.2.8d).
-    offerInTurn(state, id, "corp", [
-      { id: `decl:overseer:${id}`, label: "Pay 1¢ to give a tag" },
-      { id: "decl:decline", label: "Decline" },
-    ]);
+    // Each copy has its own offer (CR 9.2.8d). The Corp cannot choose to pay
+    // a cost they cannot pay, and paying for one copy can leave too little
+    // for the next (CR 1.16.1).
+    openOfferInTurn(
+      state,
+      id,
+      fx.if(
+        { op: "credits_gte", side: "corp", amount: 1 },
+        turnChoice("corp", [
+          { id: `decl:overseer:${id}`, label: "Pay 1¢ to give a tag" },
+          { id: "decl:decline", label: "Decline" },
+        ]),
+      ),
+    );
   }
 }
 

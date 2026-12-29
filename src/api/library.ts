@@ -31,6 +31,7 @@ import {
 import { withoutLostCards } from "../state/visibility/runCardNames.js";
 import { candidatesNow } from "../state/access/access.js";
 import { withCorpCardsInstalledOnThem } from "../state/hostingAndTrash/host.js";
+import { installedCardsTrashedTogether } from "../state/hostingAndTrash/trash.js";
 import { installSourceZone } from "../state/install/playArea.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
 import { lingeringPlayAreaIds, objectZoneOf } from "../state/zones.js";
@@ -791,6 +792,7 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
             ...(state.pendingTrashPrevent.pendingInterruptIds ?? []),
           ],
           trashExpected: state.pendingTrashPrevent.trashExpected !== false,
+          withCardIds: installedCardsTrashedTogether(state),
         }
       : null,
     // Open information, shown to every seat (CR 10.2.3a): a break

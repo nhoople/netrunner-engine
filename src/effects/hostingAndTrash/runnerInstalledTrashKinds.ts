@@ -9,6 +9,7 @@ import { CR } from "../../timing/labels.js";
 import {
   controllerOf,
   trashCard,
+  trashAllTogether,
   trashCardsTogether,
   whoTrashes,
 } from "../../state/hostingAndTrash/trash.js";
@@ -169,9 +170,13 @@ export function applyRunnerInstalledTrashKinds(
         return { ok: true };
       }
       // Trashed together (CR 9.12.2a).
-      const trashed = trashCardsTogether(state, targets, {
-        by: whoTrashes(state, sourceId, targets[0]!),
-      });
+      const trashed = trashAllTogether(
+        state,
+        {
+          installed: [{ type: "resource", withAnySubtype: action.subtypes }],
+        },
+        { by: whoTrashes(state, sourceId, targets[0]!) },
+      );
       // Each card's trash is logged once the Runner has decided what to save.
       if (state.trashingTogether) return { ok: true };
       log(
@@ -1413,12 +1418,9 @@ export function applyRunnerInstalledTrashKinds(
 
     case "trash_all_resources": {
       // Trashed together (CR 9.12.2a).
-      trashCardsTogether(
+      trashAllTogether(
         state,
-        state.runner.installed.filter(
-          // A facedown card has no characteristics (CR 8.1.4a).
-          (id) => withCharacteristics(state, id)?.type === "resource",
-        ),
+        { installed: [{ type: "resource" }] },
         { by: controllerOf(state, sourceId) },
       );
       log(state, `The All-Seeing I — trash all resources.`);

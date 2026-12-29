@@ -38,6 +38,7 @@ import { recordEvent } from "../events.js";
 import { CR } from "../../timing/labels.js";
 import type { CardInstance } from "../types/card.js";
 import type { GameState } from "../types/game.js";
+import type { CardType } from "../types/shared.js";
 import type { RuleCite } from "../types/restrictions.js";
 import { removeCardFromCurrentZone } from "../turnAndActions/scoring.js";
 import { endEffectsOnPreviousObject } from "../turnAndActions/turn.js";
@@ -80,6 +81,20 @@ export type TrashBy = "corp" | "runner";
 /** Why the card is trashed. Only `checkpoint` changes the procedure. */
 export type TrashCause =
   "ability" | "cost" | "access" | "damage" | "rule" | "checkpoint";
+
+/** "Trash all ...": which of the Runner's cards an instruction trashes. */
+export interface RunnerCardSet {
+  /** Installed cards that fit any of these. */
+  installed: {
+    type: CardType;
+    /** With at least one of these subtypes. */
+    withAnySubtype?: string[];
+    /** Without this subtype. */
+    withoutSubtype?: string;
+  }[];
+  /** Every card in the grip as well. */
+  grip?: boolean;
+}
 
 export interface TrashOptions {
   /**
@@ -236,12 +251,13 @@ export function trashCardsTogether(
   state: GameState,
   ids: readonly string[],
   options: TrashOptions,
+  all?: RunnerCardSet,
 ): string[] {
   const trashed: string[] = [];
   const trashable = ids.filter(
     (id) => !corpCannotTrash(state, id, options.by ?? null),
   );
-  if (openTrashPreventForSet(state, trashable, options)) return trashed;
+  if (openTrashPreventForSet(state, trashable, options, all)) return trashed;
   beginGripOrStackTrashBatch(state);
   for (const id of trashable) {
     const card = state.cards[id];
@@ -254,11 +270,73 @@ export function trashCardsTogether(
   return trashed;
 }
 
+/** The Runner's cards `set` describes now. */
+function cardsInSet(state: GameState, set: RunnerCardSet): string[] {
+  const installed = state.runner.installed.filter((id) => {
+    // A facedown card has no card type or subtypes (CR 8.1.4a).
+    const card = withCharacteristics(state, id);
+    const subtypes = (card?.subtypes ?? []).map((s) => s.toLowerCase());
+    return set.installed.some(
+      ({ type, withAnySubtype, withoutSubtype }) =>
+        card?.type === type &&
+        (!withAnySubtype ||
+          withAnySubtype.some((s) => subtypes.includes(s.toLowerCase()))) &&
+        (!withoutSubtype || !subtypes.includes(withoutSubtype)),
+    );
+  });
+  return set.grip ? [...installed, ...state.runner.hand] : installed;
+}
+
+/**
+ * Trash all of the Runner's cards `set` describes, as one set
+ * (CR 9.12.2a). A card that comes to fit while the interrupt window is open
+ * is trashed too (CR 9.9.2).
+ */
+export function trashAllTogether(
+  state: GameState,
+  set: RunnerCardSet,
+  options: TrashOptions,
+): string[] {
+  return trashCardsTogether(state, cardsInSet(state, set), options, set);
+}
+
+/**
+ * The installed cards that the open instruction is about to trash together,
+ * for the view: the targets are announced (CR 1.15.2a) and "all" is what the
+ * card says. Cards in the grip are left out (CR 10.2.2a).
+ */
+export function installedCardsTrashedTogether(state: GameState): string[] {
+  const set = state.trashingTogether;
+  if (!set) return [];
+  return [...set.going, ...set.undecided, ...newCardsOfSet(state, set)]
+    .filter(
+      ({ id, zone }) =>
+        zone === "runner:installed" && state.cards[id]?.zone === zone,
+    )
+    .map(({ id }) => id);
+}
+
+/** Cards that have come to fit an "all" set since its window opened (CR 9.9.2). */
+function newCardsOfSet(
+  state: GameState,
+  set: NonNullable<GameState["trashingTogether"]>,
+): { id: string; zone: string }[] {
+  if (!set.all) return [];
+  const known = new Set([
+    ...set.kept,
+    ...[...set.undecided, ...set.going].map(({ id }) => id),
+  ]);
+  return cardsInSet(state, set.all)
+    .filter((id) => !known.has(id) && !corpCannotTrash(state, id, set.by))
+    .map((id) => ({ id, zone: state.cards[id]!.zone }));
+}
+
 /** Open the interrupt window on a set, if an ability can prevent part of it. */
 function openTrashPreventForSet(
   state: GameState,
   ids: readonly string[],
   options: TrashOptions,
+  all: RunnerCardSet | undefined,
 ): boolean {
   if (state.pendingTrashPrevent || state.trashingTogether) return false;
   state.trashingTogether = {
@@ -267,6 +345,8 @@ function openTrashPreventForSet(
       return zone === undefined ? [] : [{ id, zone }];
     }),
     going: [],
+    kept: [],
+    ...(all ? { all } : {}),
     by: options.by ?? null,
     ...(options.cause ? { cause: options.cause } : {}),
   };
@@ -283,8 +363,10 @@ function openTrashPreventForNextOfSet(
   for (let next = set.undecided.shift(); next; next = set.undecided.shift()) {
     // Fall Guy may have paid its own trash as a cost in this window.
     if (state.cards[next.id]?.zone !== next.zone) continue;
-    if (maybeOpenTrashPrevent(state, next.id, set.by, set.cause ?? null))
+    if (maybeOpenTrashPrevent(state, next.id, set.by, set.cause ?? null)) {
+      set.kept.push(next.id);
       return true;
+    }
     set.going.push(next);
   }
   return false;
@@ -297,6 +379,7 @@ function openTrashPreventForNextOfSet(
 export function goOnTrashingTogether(state: GameState): void {
   const set = state.trashingTogether;
   if (!set || state.pendingTrashPrevent) return;
+  set.undecided.push(...newCardsOfSet(state, set));
   if (openTrashPreventForNextOfSet(state, set)) return;
   delete state.trashingTogether;
   const ids = set.going

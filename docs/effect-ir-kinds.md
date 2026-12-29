@@ -13,8 +13,8 @@ Card counts are from cards `v1.148.10` (2016 cards).
 | Kinds in `KNOWN_PRIMITIVE_KINDS` | 1414 |
 | Kinds used by card JSON | 869 |
 | Kinds used by exactly one card | 718 |
-| Kinds built by the engine | 662 |
-| Kinds built by both cards and the engine | 128 |
+| Kinds built by the engine | 663 |
+| Kinds built by both cards and the engine | 129 |
 | Engine-only kinds (no card uses them; the engine builds them) | 534 |
 | Kinds neither a card nor the engine builds | 11 |
 | Verb groups | 75 |
@@ -809,13 +809,13 @@ Card counts are from cards `v1.148.10` (2016 cards).
 
 ## `lose`
 
-9 kinds: 8 used by cards, 3 built by the engine.
+9 kinds: 8 used by cards, 4 built by the engine.
 
 | Kind | Fields | Cards | Built by |
 | --- | --- | ---: | --- |
 | `corp_lose_two_if_can` | — | 1 | card |
 | `lose_2_per_resource_or_trash` | — | 1 | card |
-| `lose_all_credits` | `side: SideRef` | 3 | card |
+| `lose_all_credits` | `side: SideRef` | 3 | card, engine |
 | `lose_clicks` | `side: SideRef`, `amount: number` | 25 | card, engine |
 | `lose_credits` | `side: SideRef`, `amount: number`, `tally?: CreditTally`, `then?: Effect`, `gainPerCreditLost?: { side: SideRef; per: number }` | 77 | card, engine |
 | `lose_nasir_all_credits` | — | 1 | card |

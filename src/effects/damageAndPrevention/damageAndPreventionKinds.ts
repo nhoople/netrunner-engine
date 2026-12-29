@@ -13,7 +13,7 @@ import {
 import { jackOutRefusal } from "../../state/run/jackOutCosts.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { currentReactionWindow } from "../../state/triggers/pendingAbilities.js";
-import { deferContinuationAfter } from "../continuation.js";
+import { deferContinuationBefore } from "../continuation.js";
 import { resumeExposeUpTo } from "../visibility/exposeAndReveal.js";
 import {
   applyPrimitive,
@@ -36,7 +36,7 @@ import {
 import {
   controllerOf,
   trashCard,
-  trashCardsTogether,
+  trashAllTogether,
 } from "../../state/hostingAndTrash/trash.js";
 import { tagCostPrevented } from "../../state/damageAndPrevention/preventedCosts.js";
 import { autoResolveTrace } from "../../state/turnAndActions/trace.js";
@@ -374,21 +374,23 @@ export function applyDamageAndPreventionKinds(
       // Trash all installed hardware, non-virtual resources, all grip; lose
       // credits; remove tags. The cards are trashed as one set (CR 9.12.2a),
       // so Skorpios sees them together (CR 10.4.3).
-      const toTrash = state.runner.installed.filter((id) => {
-        // A facedown card has no card type or subtypes (CR 8.1.4a).
-        const c = withCharacteristics(state, id);
-        return (
-          c?.type === "hardware" ||
-          (c?.type === "resource" && !(c.subtypes ?? []).includes("virtual"))
-        );
-      });
-      trashCardsTogether(state, [...toTrash, ...state.runner.hand], {
-        by: controllerOf(state, sourceId),
-      });
+      trashAllTogether(
+        state,
+        {
+          installed: [
+            { type: "hardware" },
+            { type: "resource", withoutSubtype: "virtual" },
+          ],
+          grip: true,
+        },
+        { by: controllerOf(state, sourceId) },
+      );
       if (state.trashingTogether) {
         // The next instructions wait until the Runner has decided which of
-        // those cards to save (CR 9.1.2, 9.9.4).
-        deferContinuationAfter(state, {
+        // those cards to save (CR 9.1.2, 9.9.4). They are this newer
+        // ability's, so they come before what is left of the ability that
+        // does the damage (CR 9.1.2a).
+        deferContinuationBefore(state, {
           sourceId,
           effects: [
             fx.do({ kind: "lose_all_credits", side: "runner" }),

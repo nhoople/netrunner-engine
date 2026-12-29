@@ -15,14 +15,17 @@ import type { GameState } from "../../../src/index.js";
 import {
   act,
   corpInstall,
+  declineOffer,
   endTurn,
   newGame,
+  passRun,
   runnerInstall,
   serverOf,
   startRun,
   toCorpAction,
 } from "../../helpers/game.js";
-import { step } from "../../helpers/walk.js";
+import { engineIdView } from "../../helpers/seatView.js";
+import { step, walkAndTake } from "../../helpers/walk.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -36,6 +39,7 @@ const FALL_GUY = "fall-guy-1";
 const FALL_GUY_2 = "fall-guy-2";
 const KATI = "kati-jones-1";
 const PAPARAZZI = "paparazzi-1";
+const GEIST = "armand-geist-walker-tech-lord";
 
 const INSTALLED = "runner:installed";
 const HEAP = "runner:heap";
@@ -90,6 +94,15 @@ describe("Freelancer trashes two resources with one instruction, and Fall Guy ma
   const chosen = (first: string, second: string, resources: string[]) =>
     pick(pick(corpPlays("freelancer", resources), first), second);
   const three = [KATI, DAILY, FALL_GUY];
+
+  it("each seat sees which other resource is about to be trashed (CR 1.15.2a, 10.2.3b)", () => {
+    const s = chosen(KATI, DAILY, three);
+    expect(s.pendingTrashPrevent!.cardId).toBe(KATI);
+    for (const seat of ["corp", "runner", "spectator"] as const) {
+      const shown = engineIdView(s, seat).pendingTrashPrevent;
+      expect(shown!.withCardIds, seat).toEqual([DAILY]);
+    }
+  });
 
   it("neither resource has left while Fall Guy can still be used (CR 1.15.2)", () => {
     const s = chosen(KATI, DAILY, three);
@@ -182,11 +195,16 @@ describe("Sacrificial Clone trashes the Runner's cards with one instruction, and
   const SNARE = "snare-1";
 
   /** The Runner accesses Snare!, the Corp pays, and Sacrificial Clone answers the damage. */
-  function cloneUsed(resources: readonly string[]): GameState {
+  function cloneUsed(
+    resources: readonly string[],
+    runnerIdentity?: string,
+  ): GameState {
     const all = [CLONE, ...resources];
     let s = newGame({
       hq: ["snare"],
       grip: [...all.map((id) => id.replace(/-\d+$/, "")), "sure-gamble"],
+      stack: ["diesel", "diesel", "diesel", "diesel"],
+      ...(runnerIdentity ? { runnerIdentity } : {}),
     });
     s = corpInstall(s, SNARE, "new");
     const server = serverOf(s, SNARE);
@@ -219,11 +237,55 @@ describe("Sacrificial Clone trashes the Runner's cards with one instruction, and
     expect(s.pendingDamage ?? null).toBeNull();
   });
 
+  it("no one but the Runner sees which grip cards go while Fall Guy can be used (CR 10.2.2a, 1.15.2a)", () => {
+    const s = cloneUsed([DAILY, KATI, FALL_GUY]);
+    const asked = s.pendingTrashPrevent!.cardId;
+    const others = [DAILY, KATI, FALL_GUY].filter((id) => id !== asked);
+    for (const seat of ["corp", "runner", "spectator"] as const) {
+      const shown = engineIdView(s, seat).pendingTrashPrevent;
+      expect([...shown!.withCardIds].sort(), seat).toEqual(others.sort());
+    }
+  });
+
+  it('Armand "Geist" Walker draws a card for Fall Guy while the window is open, and that card is trashed with the grip (CR 9.9.2)', () => {
+    let s = cloneUsed([KATI, FALL_GUY], GEIST);
+    const inStack = s.runner.deck.length;
+    s = save(s);
+    expect(s.runner.deck, "Geist draws for Fall Guy").toHaveLength(inStack - 1);
+    expect(zoneOf(s, KATI)).toBe(INSTALLED);
+    expect(s.runner.hand).toEqual([]);
+  });
+
   it("control: with no Fall Guy, everything happens at once (CR 9.12.2a)", () => {
     const s = cloneUsed([KATI]);
     expect(zoneOf(s, KATI)).toBe(HEAP);
     expect(s.runner.hand).toEqual([]);
     expect(s.runner.credits).toBe(0);
     expect(s.runner.tags).toBe(0);
+  });
+
+  it("Empiricist's tag is given after Sacrificial Clone has removed all tags (CR 9.1.2a)", () => {
+    const all = [CLONE, KATI, FALL_GUY];
+    let s = newGame({
+      hq: ["empiricist"],
+      grip: [...all.map((id) => id.replace(/-\d+$/, "")), "sure-gamble"],
+    });
+    s = corpInstall(s, "empiricist-1", { ice: "hq" });
+    s = endTurn(s);
+    s.corp.credits = 20; // rezzing is not the subject
+    s.runner.credits = 20;
+    s.runner.clicks = all.length + 1;
+    for (const id of all) s = runnerInstall(s, id);
+    s = startRun(s, "hq", "encounter_ice", 0, { rez: ["empiricist-1"] });
+    const useClone = (x: GameState) =>
+      walkAndTake(x, (legal) =>
+        legal.find((a) => a.type === "use_paid_ability" && a.cardId === CLONE),
+      );
+    // The first subroutine draws a card and may put one back.
+    s = useClone(declineOffer(passRun(s)));
+    s = save(s);
+    expect(zoneOf(s, KATI)).toBe(INSTALLED);
+    expect(s.runner.credits).toBe(0);
+    expect(s.runner.tags).toBe(1);
   });
 });

@@ -83,6 +83,19 @@ describe("Overseer Matrix: each rezzed copy lets the Corp pay 1 credit for a tag
     expect(s.corp.credits).toBe(4);
   });
 
+  it("two copies and 1 credit: once the Corp has paid for the first, they are not asked to pay for the second (CR 1.16.1)", () => {
+    const s = takeOffer(padTrashed(2, 1), "Pay 1");
+    expect(labels(s) ?? []).not.toContain("Pay 1¢ to give a tag");
+    expect(s.runner.tags).toBe(1);
+    expect(s.corp.credits).toBe(0);
+  });
+
+  it("two copies and 1 credit: the Corp who declines the first may still pay for the second (CR 1.16.1, 9.2.8d)", () => {
+    const s = takeOffer(takeOffer(padTrashed(2, 1), "Decline"), "Pay 1");
+    expect(s.runner.tags).toBe(1);
+    expect(s.corp.credits).toBe(0);
+  });
+
   it("a Corp with no credits is not asked to pay (CR 1.16.1)", () => {
     const s = padTrashed(1, 0);
     expect(labels(s) ?? []).not.toContain("Pay 1¢ to give a tag");
