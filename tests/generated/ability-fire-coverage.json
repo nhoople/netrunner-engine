@@ -1883,7 +1883,7 @@
     "street-peddler#1": 19,
     "strike-fund#0": 1,
     "strike-fund#1": 10,
-    "sub-boost#0": 9,
+    "sub-boost#0": 10,
     "subcontract#1": 41,
     "subliminal-messaging#0": 3,
     "success#2": 7,
@@ -21098,7 +21098,7 @@
         "class": "play",
         "name": "Host this operation on a rezzed piece of ice as a condition counter with \"Host ice gains barrier and gains '[subroutine] End the run.' after its other subroutines.\"",
         "area": "area 1",
-        "tests": 9,
+        "tests": 10,
         "sweeps": 2
       }
     ],
