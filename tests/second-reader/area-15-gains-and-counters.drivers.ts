@@ -3,8 +3,7 @@
  * `area-15.json` on credits gained through card abilities, cards that are
  * trashed when they are empty, and a charge that reaches a card's threshold
  * (slice 15d). A driver builds the position on the harness's `Board`, loads
- * a card's counters as the card does and takes away the ones the case says
- * are gone, plays the listed steps and reports. It does not say what should
+ * the counters the case says are left, plays the listed steps and reports. It does not say what should
  * happen.
  *
  * The batch's own keys: `priority` is the side that acts next, and
@@ -14,10 +13,6 @@
  */
 import type { GameState } from "../../src/index.js";
 import { getPublicView } from "../../src/index.js";
-import {
-  type LoadedCounter,
-  loadCounters,
-} from "../../src/state/keywordsAndCredits/loadAndEmpty.js";
 import { act, startRun } from "../helpers/game.js";
 import { putCard, setZone } from "../helpers/setup.js";
 import {
@@ -37,19 +32,6 @@ import {
   runnerTurnBegins,
 } from "./driving.js";
 import { accepts, Board } from "./harness.js";
-
-/** The card loaded `loaded` counters, and `left` of them are still on it. */
-function loadedWith(
-  b: Board,
-  id: string,
-  counter: LoadedCounter,
-  loaded: number,
-  left: number,
-): void {
-  const card = b.card(id);
-  loadCounters(b.s, card, counter, loaded);
-  card[counter] = left;
-}
 
 /** Use every ability that waits, for the most it allows. */
 function useAll(s: GameState, stop: (s: GameState) => boolean): GameState {
@@ -109,7 +91,7 @@ export const drivers: Record<string, Driver> = {
   "10.9.1-penumbral-toolkit-emptied": (r) => {
     const b = new Board(r, "runner", 3);
     const corroder = b.rig("corroder");
-    loadedWith(b, b.rig("penumbral-toolkit"), "hostedCredits", 4, 1);
+    b.loaded(b.rig("penumbral-toolkit"), "hostedCredits", 1);
     b.ice("ice-wall", "hq");
     let s = startRun(b.s, "hq", "encounter_ice", 0);
     s = act(s, use(corroder, "corroder-pump"));
@@ -122,7 +104,7 @@ export const drivers: Record<string, Driver> = {
   "10.9.1-daily-casts-fall-guy": (r) => {
     const b = new Board(r, "corp", 5);
     const guy = b.rig("fall-guy");
-    loadedWith(b, b.rig("daily-casts"), "hostedCredits", 8, 2);
+    b.loaded(b.rig("daily-casts"), "hostedCredits", 2);
     setZone(b.s, "runner:stack", b.s.runner.deck.slice(0, 10));
     let s = runnerTurnBeginsUntil(b.s, (x) => accepts(x, prevents(guy)));
     r.snap("take", s);
@@ -139,7 +121,7 @@ export const drivers: Record<string, Driver> = {
     const b = new Board(r, "runner", 5);
     b.s.corp.credits = 5;
     const [anthill] = b.remote("anthill-excavation-contract", true);
-    loadedWith(b, anthill, "hostedCredits", 8, 4);
+    b.loaded(anthill, "hostedCredits", 4);
     setZone(b.s, "corp:rd", b.s.corp.deck.slice(0, 2));
     let begun: GameState | undefined;
     const watch = (x: GameState) => {
@@ -154,7 +136,7 @@ export const drivers: Record<string, Driver> = {
   "10.9.1-toolkit-fall-guy-reload": (r) => {
     const b = new Board(r, "runner", 5);
     const guy = b.rig("fall-guy");
-    loadedWith(b, b.rig("miss-bones"), "hostedCredits", 12, 4);
+    b.loaded(b.rig("miss-bones"), "hostedCredits", 4);
     const [pad] = b.remote("pad-campaign", true);
     let s = accessInRemote(b.s, pad);
     s = raw(s, { type: "trash_accessed", cardId: pad });

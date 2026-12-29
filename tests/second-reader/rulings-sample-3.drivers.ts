@@ -513,7 +513,7 @@ export const drivers: Record<string, Driver> = {
   "into-the-depths#1": (r) => {
     const b = new Board(r, "runner", 5);
     const hotel = b.rig("earthrise-hotel");
-    b.card(hotel).powerCounters = 3;
+    b.loaded(hotel, "powerCounters", 3);
     b.ice("ice-wall", "hq", false);
     const [depths] = b.grip("into-the-depths");
     r.snap("play", go(playRun(b.s, depths!, "hq"), idle, ["charge", hotel]));
@@ -565,7 +565,7 @@ export const drivers: Record<string, Driver> = {
   "into-the-depths#4": (r) => {
     const b = new Board(r, "runner", 5);
     const hotel = b.rig("earthrise-hotel");
-    b.card(hotel).powerCounters = 3;
+    b.loaded(hotel, "powerCounters", 3);
     b.ice("cell-portal", "hq");
     b.ice("ice-wall", "hq", false);
     const [corroder] = b.stack("corroder");
@@ -1131,7 +1131,7 @@ export const drivers: Record<string, Driver> = {
   "nico-campaign#1": (r) => {
     const b = new Board(r, "runner", 5);
     const [nico, server] = b.remote("nico-campaign", true);
-    b.card(nico).hostedCredits = 9;
+    b.loaded(nico, "hostedCredits", 9);
     b.hq("hedge-fund", "hedge-fund");
     let s = toAccessOf(run(b.s, server), nico);
     const trash = offered(s, "trash_accessed", nico)[0];
@@ -1142,7 +1142,7 @@ export const drivers: Record<string, Driver> = {
   "nico-campaign#1#b": (r) => {
     const b = new Board(r, "runner", 5);
     const [nico] = b.remote("nico-campaign", true);
-    b.card(nico).hostedCredits = 3;
+    b.loaded(nico, "hostedCredits", 3);
     b.hq("hedge-fund", "hedge-fund");
     b.s.corp.credits = 5;
     r.snap("begin", corpTurnBegins(b.s));

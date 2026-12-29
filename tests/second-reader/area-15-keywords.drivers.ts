@@ -189,7 +189,7 @@ const removeTagOrder: Driver = (r) => {
 const trashActionJarogniew: Driver = (r) => {
   const b = new Board(r, "corp", 5);
   const mercs = b.rig("jarogniew-mercs");
-  b.card(mercs).powerCounters = 4;
+  b.loaded(mercs, "powerCounters", 4);
   b.rig("daily-casts");
   b.s.runner.tags = 1;
   const legal = playable(b.s, "basic_trash_resource", mercs);
@@ -841,7 +841,7 @@ const lovegoodDailyCasts: Driver = (r) => {
   const b = new Board(r, "corp");
   b.rig("dr-lovegood");
   const casts = b.rig("daily-casts");
-  b.card(casts).hostedCredits = 2;
+  b.loaded(casts, "hostedCredits", 2);
   b.s.runner.credits = 20;
   const s = lovegood(b, casts);
   r.snap("lovegood", s);

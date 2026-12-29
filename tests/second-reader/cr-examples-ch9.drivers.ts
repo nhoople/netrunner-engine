@@ -962,7 +962,7 @@ export const drivers: Record<string, Driver> = {
     b.scored("corp", "the-cleaners");
     const [, remote] = b.remote("angelique-garza-correa", true);
     const carapace = b.rig("plascrete-carapace");
-    b.card(carapace).powerCounters = 4;
+    b.loaded(carapace, "powerCounters", 4);
     const guru = b.rig("guru-davinder");
     b.grip("sure-gamble", "sure-gamble", "sure-gamble");
     const plascrete = using(carapace, 2);

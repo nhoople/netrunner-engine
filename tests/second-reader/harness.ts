@@ -31,6 +31,10 @@ import {
   memoryLimit,
   usedMemory,
 } from "../../src/state/turnAndActions/turn.js";
+import {
+  type LoadedCounter,
+  loadCounters,
+} from "../../src/state/keywordsAndCredits/loadAndEmpty.js";
 import { hostCard } from "../../src/state/hostingAndTrash/host.js";
 import { isInstalled } from "../../src/state/uninstallAndPosition/uninstall.js";
 import { withCharacteristics } from "../../src/state/visibility/facedown.js";
@@ -505,6 +509,15 @@ export class Board {
     card.faceup = true;
     (side === "corp" ? this.s.corp : this.s.runner).scoreArea.push(id);
     return this.remember(id);
+  }
+
+  /**
+   * `left` of the counters the card was loaded with are still on it. A counter
+   * written on the card by hand was never loaded, so taking the last one would
+   * not make the card empty (CR 10.9.1, 10.9.3).
+   */
+  loaded(id: string, counter: LoadedCounter, left: number): void {
+    loadCounters(this.s, this.card(id), counter, left);
   }
 
   /** A card hosted faceup on an installed card, not installed itself (Detente). */
