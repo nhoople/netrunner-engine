@@ -41,6 +41,7 @@ import {
   toRunnerAction,
 } from "../../helpers/game.js";
 import { putCard, setZone } from "../../helpers/setup.js";
+import { placePowerCounters } from "../../../src/state/counters/powerCounters.js";
 import { step, walk } from "../../helpers/walk.js";
 
 beforeAll(() => {
@@ -667,5 +668,60 @@ describe("Helium-3 Deposit places 2 power counters on another Corp card that cou
     const cleared = toCorpAction(endTurn(placed));
     expect(power(cleared, SITE)).toBe(0);
     expect(cost(toRunnerAction(endTurn(cleared)))).toEqual([1, 0]);
+  });
+});
+
+/**
+ * CR 9.5.5: counters on a card its own [trash] cost uninstalls are set aside,
+ * and the ability still finds them as if they were hosted. Estelle Moon is in
+ * tests/rulings/rulings-2-asset-1.test.ts.
+ */
+describe("a [trash] ability counts the power counters its own cost set aside (CR 9.5.5)", () => {
+  /** A rezzed asset with `n` power counters, at the Corp's action. */
+  function asset(defId: string, n: number): GameState {
+    const id = `${defId}-1`;
+    const s = rez(corpInstall(start([defId], []), id, "new"), id);
+    placePowerCounters(s, s.cards[id]!, n);
+    return s;
+  }
+
+  it.each([
+    ["nasx", "nasx-cash-out"],
+    ["alix-t4lb07", "alix-cash"],
+  ])("%s with 3 counters gains 6 credits", (defId, abilityId) => {
+    const s = asset(defId, 3);
+    const after = act(s, use(`${defId}-1`, abilityId));
+    expect(after.corp.credits - s.corp.credits).toBe(6);
+    expect(zone(after, `${defId}-1`)).toBe("corp:archives");
+    expect(power(after, `${defId}-1`)).toBe(0);
+  });
+
+  it("Prāna Condenser with 3 counters does 3 net damage", () => {
+    const s = asset("prana-condenser", 3);
+    setZone(
+      s,
+      "runner:grip",
+      Array.from({ length: 5 }, () =>
+        putCard(s, "sure-gamble", "runner:grip"),
+      ).map((c) => c.id),
+    );
+    const after = act(s, use("prana-condenser-1", "prana-discharge"));
+    const done = after.pendingDamage
+      ? act(after, { type: "accept_damage" })
+      : after;
+    expect(done.runner.hand).toHaveLength(2);
+  });
+
+  it("Clan Vengeance with 2 counters trashes 2 cards from HQ, and nothing later counts them again", () => {
+    let s = toRunnerAction(
+      endTurn(start(Array<string>(4).fill("hedge-fund"), ["clan-vengeance"])),
+    );
+    s = install(s, "clan-vengeance-1");
+    placePowerCounters(s, s.cards["clan-vengeance-1"]!, 2);
+    const before = s.corp.hand.length;
+    s = act(s, use("clan-vengeance-1", "clan-vengeance-trash-hq"));
+    expect(before - s.corp.hand.length).toBe(2);
+    expect(zone(s, "clan-vengeance-1")).toBe("runner:heap");
+    expect(s.resolvingSetAsidePower).toBeUndefined();
   });
 });

@@ -333,7 +333,7 @@ describe("Chief Slee", () => {
 });
 
 describe("Estelle Moon", () => {
-  it.skip("Estelle Moon: with 3 power counters the Corp draws 3 cards and gains 6 credits (ruling 1; filed, area 15, CR 1.2.1: the Corp gains no credits)", () => {
+  it("Estelle Moon: with 3 power counters the Corp draws 3 cards and gains 6 credits (ruling 1; CR 9.5.5)", () => {
     let s = newGame({
       hq: ["estelle-moon", "pad-campaign", "pad-campaign", "pad-campaign"],
       rd: [
