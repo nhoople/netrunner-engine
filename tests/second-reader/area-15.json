@@ -176,7 +176,24 @@
     "1.16.4b-sudden-commandment-donut",
     "1.16.2c-political-operative-x",
     "9.5.7b-aginfusion-redirect",
-    "9.5.7b-rosetta-2-0"
+    "9.5.7b-rosetta-2-0",
+    "1.16.10b-sebastiao-manuel-threat",
+    "1.16.10b-sebastiao-manuel-one-card-in-hq",
+    "1.16.10-sebastiao-manuel-no-threat",
+    "1.16.10-manuel-threat-plain-identity",
+    "1.16.5a-eden-diwan-0",
+    "1.16.5a-eden-diwan-1",
+    "1.16.10b-diwan-ice-1",
+    "1.16.10b-diwan-root-0",
+    "run-cost-to-run-hired-help-no-agenda",
+    "run-cost-to-run-hired-help-no-agenda-sneakdoor",
+    "run-cost-to-run-hired-help-sneakdoor",
+    "run-cost-to-run-hired-help-dirty-laundry",
+    "run-cost-to-run-ruhr-valley-one-click",
+    "run-cost-to-run-ruhr-valley-one-click-sneakdoor",
+    "run-cost-to-run-ruhr-valley-sneakdoor",
+    "6.3.2b-costs-together",
+    "6.3.2b-costs-answers"
   ],
   "cases": [
     {
@@ -17123,6 +17140,2007 @@
           "observe": "zone(Rosetta 2.0)",
           "equals": "rig",
           "why": "The trigger cost does not trash Rosetta 2.0."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-sebastiao-manuel-threat",
+      "example": "1.16.10b-sebastiao-manuel-threat",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.3",
+        "1.16.10",
+        "1.16.10b",
+        "5.2.3a",
+        "5.2.6g",
+        "3.10.4",
+        "10.5.2",
+        "1.17.1a",
+        "9.3.6f",
+        "8.2.12",
+        "4.4.6a"
+      ],
+      "cards": [
+        "Manuel Lattes de Moura",
+        "Sebastião Souza Pessoa: Activist Organizer",
+        "Hedge Fund",
+        "IPO",
+        "Ice Wall"
+      ],
+      "position": "The Corp's turn, action phase. The Corp has 3 clicks and 5 credits. The Corp has 3 agenda points in its score area; the Runner has none. HQ holds exactly 3 cards: Hedge Fund, IPO and Ice Wall. Archives is empty. The Runner's identity is Sebastião Souza Pessoa: Activist Organizer. The Runner has 1 tag, an empty heap, and one installed resource, Manuel Lattes de Moura; it is their only resource.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Corp takes the basic action \"[click], 2[credit]: Trash 1 resource\" to trash Manuel Lattes de Moura, paying everything it costs. Wherever the Corp may choose a card from HQ, it chooses the first one still there in the order Hedge Fund, IPO, Ice Wall."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "legal(trash)",
+          "equals": true,
+          "why": "CR 5.2.6g: \"[click], 2[credit]: Trash 1 resource. Take this action only if the Runner is tagged.\" The Runner has 1 tag, so is tagged (CR 10.5.2). Sebastião Souza Pessoa: \"As an additional cost to trash a connection resource with the basic action, the Corp must trash 1 card from HQ.\" Manuel is a connection resource, so this applies. Manuel Lattes de Moura (resource, connection): \"Threat 3 -> As an additional cost to trash this resource with the basic action, the Corp must trash 1 card from HQ. (This ability is active if any player has 3 or more agenda points.)\" The Corp has 3 agenda points, so the threat level is 3 (CR 1.17.1a) and the ability is active (CR 9.3.6f). These are two separate additional costs on the same action, each of 1 card. CR 1.16.10b: \"A player must pay all additional costs simultaneously with the cost that is being added to, even if multiple cards or abilities are adding separate additional costs.\" Its example adds Ben Musashi's 2 net damage to Obokata Protocol's 4 for 6 in all, so two costs of 1 card are 2 cards; one trashed card does not pay both. The Corp has 1 click, 2 credits and 2 cards in HQ (it holds 3), so it can pay all of it at once (CR 1.16.1)."
+        },
+        {
+          "at": "trash",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "3 clicks less the [click] of CR 5.2.6g."
+        },
+        {
+          "at": "trash",
+          "observe": "corp.credits",
+          "equals": 3,
+          "why": "5 credits less the 2[credit] of CR 5.2.6g. The additional costs are cards, not credits."
+        },
+        {
+          "at": "trash",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "3 cards less 2: 1 for Sebastião Souza Pessoa's additional cost and 1 for Manuel Lattes de Moura's, both paid with the basic action's own cost (CR 1.16.10b)."
+        },
+        {
+          "at": "trash",
+          "observe": "corp.archives",
+          "equals": 2,
+          "why": "The 2 cards trashed from HQ go to their owner's discard pile, Archives (CR 8.2.12, 4.4.6a). Archives was empty."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Hedge Fund)",
+          "equals": "archives",
+          "why": "The Corp chooses which card to trash from HQ for each cost (Manuel Lattes de Moura's cards-pin ruling 2, Sebastião Souza Pessoa's cards-pin ruling 3). Hedge Fund is the first in the given order."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(IPO)",
+          "equals": "archives",
+          "why": "The second card of the two costs: the first in the given order once Hedge Fund is chosen."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Ice Wall)",
+          "equals": "hq",
+          "why": "Two additional costs of 1 card each take 2 of the 3 cards; Ice Wall is the one not chosen."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Manuel Lattes de Moura)",
+          "equals": "heap",
+          "why": "The costs were paid in full, so the action resolves: \"Trash 1 resource\" (CR 5.2.6g). A trashed card goes to its owner's discard pile (CR 8.2.12), the heap."
+        },
+        {
+          "at": "trash",
+          "observe": "installed(Manuel Lattes de Moura)",
+          "equals": false,
+          "why": "It was trashed by the action."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-sebastiao-manuel-one-card-in-hq",
+      "example": "1.16.10b-sebastiao-manuel-one-card-in-hq",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "5.2.3a",
+        "5.2.6g",
+        "3.10.4",
+        "10.5.2",
+        "1.17.1a",
+        "9.3.6f"
+      ],
+      "cards": [
+        "Manuel Lattes de Moura",
+        "Sebastião Souza Pessoa: Activist Organizer",
+        "Hedge Fund"
+      ],
+      "position": "The Corp's turn, action phase. The Corp has 3 clicks and 5 credits. The Corp has 3 agenda points in its score area; the Runner has none. HQ holds exactly 1 card, Hedge Fund. Archives is empty. The Runner's identity is Sebastião Souza Pessoa: Activist Organizer. The Runner has 1 tag, an empty heap, and one installed resource, Manuel Lattes de Moura; it is their only resource.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Corp tries to take the basic action \"[click], 2[credit]: Trash 1 resource\" to trash Manuel Lattes de Moura. If the action can be taken, the Corp pays everything it costs, choosing Hedge Fund wherever it may choose a card from HQ. Read after the attempt."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "legal(trash)",
+          "equals": false,
+          "why": "CR 5.2.6g: \"[click], 2[credit]: Trash 1 resource. Take this action only if the Runner is tagged.\" Sebastião Souza Pessoa: \"As an additional cost to trash a connection resource with the basic action, the Corp must trash 1 card from HQ.\" Manuel is a connection resource, so this applies. Manuel Lattes de Moura (resource, connection): \"Threat 3 -> As an additional cost to trash this resource with the basic action, the Corp must trash 1 card from HQ. (This ability is active if any player has 3 or more agenda points.)\" The Corp has 3 agenda points, so the threat level is 3 (CR 1.17.1a) and the ability is active (CR 9.3.6f). These are two separate additional costs on the same action, each of 1 card. CR 1.16.10b: \"A player must pay all additional costs simultaneously with the cost that is being added to, even if multiple cards or abilities are adding separate additional costs.\" Its example adds Ben Musashi's 2 net damage to Obokata Protocol's 4 for 6 in all, so two costs of 1 card are 2 cards; one trashed card does not pay both. HQ holds 1 card, so the Corp cannot pay both. CR 1.16.10b: \"A player cannot pay the original cost or any of the additional costs individually. If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur.\" CR 1.16.1: \"If a player cannot pay the full cost of an action or ability all at once with cards and counters they control, they cannot use the effect associated with that cost.\""
+        },
+        {
+          "at": "trash",
+          "observe": "corp.clicks",
+          "equals": 3,
+          "why": "CR 1.16.10b: \"they do not pay any of the costs\". No click is spent."
+        },
+        {
+          "at": "trash",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "CR 1.16.10b: \"they do not pay any of the costs\". No credits are spent."
+        },
+        {
+          "at": "trash",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "CR 1.16.10b: a player \"cannot pay ... any of the additional costs individually\", so Hedge Fund is not trashed for one of the two."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Hedge Fund)",
+          "equals": "hq",
+          "why": "No cost is paid in part (CR 1.16.10b)."
+        },
+        {
+          "at": "trash",
+          "observe": "corp.archives",
+          "equals": 0,
+          "why": "Nothing was trashed; Archives was empty."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Manuel Lattes de Moura)",
+          "equals": "rig",
+          "why": "CR 1.16.10b: \"the corresponding effects cannot occur\". Manuel Lattes de Moura is not trashed."
+        },
+        {
+          "at": "trash",
+          "observe": "installed(Manuel Lattes de Moura)",
+          "equals": true,
+          "why": "The action could not be taken."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10-sebastiao-manuel-no-threat",
+      "example": "1.16.10-sebastiao-manuel-no-threat",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.3",
+        "1.16.10",
+        "1.16.10b",
+        "5.2.3a",
+        "5.2.6g",
+        "3.10.4",
+        "10.5.2",
+        "1.17.1a",
+        "9.3.6f",
+        "8.2.12",
+        "4.4.6a"
+      ],
+      "cards": [
+        "Manuel Lattes de Moura",
+        "Sebastião Souza Pessoa: Activist Organizer",
+        "Hedge Fund",
+        "IPO",
+        "Ice Wall"
+      ],
+      "position": "The Corp's turn, action phase. The Corp has 3 clicks and 5 credits. Neither player has any agenda points: both score areas are empty. HQ holds exactly 3 cards: Hedge Fund, IPO and Ice Wall. Archives is empty. The Runner's identity is Sebastião Souza Pessoa: Activist Organizer. The Runner has 1 tag, an empty heap, and one installed resource, Manuel Lattes de Moura; it is their only resource.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Corp takes the basic action \"[click], 2[credit]: Trash 1 resource\" to trash Manuel Lattes de Moura, paying everything it costs. Wherever the Corp may choose a card from HQ, it chooses the first one still there in the order Hedge Fund, IPO, Ice Wall."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "legal(trash)",
+          "equals": true,
+          "why": "CR 5.2.6g: \"[click], 2[credit]: Trash 1 resource. Take this action only if the Runner is tagged.\" The Runner has 1 tag, so is tagged (CR 10.5.2). Sebastião Souza Pessoa: \"As an additional cost to trash a connection resource with the basic action, the Corp must trash 1 card from HQ.\" Manuel is a connection resource, so this applies: 1 card. Manuel Lattes de Moura (resource, connection): \"Threat 3 -> As an additional cost to trash this resource with the basic action, the Corp must trash 1 card from HQ. (This ability is active if any player has 3 or more agenda points.)\" Both scores are 0, so the threat level is 0 (CR 1.17.1a) and that ability is not active (CR 9.3.6f: \"only active if the threat level is greater than or equal to N\"): it adds no cost. The Corp has 1 click, 2 credits and a card in HQ to pay all of it at once (CR 1.16.1, 1.16.10b)."
+        },
+        {
+          "at": "trash",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "3 clicks less the [click] of CR 5.2.6g."
+        },
+        {
+          "at": "trash",
+          "observe": "corp.credits",
+          "equals": 3,
+          "why": "5 credits less the 2[credit] of CR 5.2.6g. The additional cost is a card, not credits."
+        },
+        {
+          "at": "trash",
+          "observe": "corp.hq",
+          "equals": 2,
+          "why": "3 cards less the 1 trashed for Sebastião Souza Pessoa's additional cost. CR 1.16.10: \"A player must pay all additional costs along with any regular costs in order to initiate an effect.\""
+        },
+        {
+          "at": "trash",
+          "observe": "corp.archives",
+          "equals": 1,
+          "why": "The 1 card trashed from HQ goes to its owner's discard pile, Archives (CR 8.2.12, 4.4.6a). Archives was empty."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Hedge Fund)",
+          "equals": "archives",
+          "why": "The Corp chooses which card to trash from HQ (the card's cards-pin ruling says so) and chooses Hedge Fund, the first in the given order."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(IPO)",
+          "equals": "hq",
+          "why": "Only one additional cost of 1 card applies, and Hedge Fund paid it."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Ice Wall)",
+          "equals": "hq",
+          "why": "Only one additional cost of 1 card applies, and Hedge Fund paid it."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Manuel Lattes de Moura)",
+          "equals": "heap",
+          "why": "The costs were paid in full, so the action resolves: \"Trash 1 resource\" (CR 5.2.6g). A trashed card goes to its owner's discard pile (CR 8.2.12), the heap."
+        },
+        {
+          "at": "trash",
+          "observe": "installed(Manuel Lattes de Moura)",
+          "equals": false,
+          "why": "It was trashed by the action."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10-manuel-threat-plain-identity",
+      "example": "1.16.10-manuel-threat-plain-identity",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.3",
+        "1.16.10",
+        "1.16.10b",
+        "5.2.3a",
+        "5.2.6g",
+        "3.10.4",
+        "10.5.2",
+        "1.17.1a",
+        "9.3.6f",
+        "8.2.12",
+        "4.4.6a"
+      ],
+      "cards": [
+        "Manuel Lattes de Moura",
+        "The Catalyst: Convention Breaker",
+        "Hedge Fund",
+        "IPO",
+        "Ice Wall"
+      ],
+      "position": "The Corp's turn, action phase. The Corp has 3 clicks and 5 credits. The Corp has 3 agenda points in its score area; the Runner has none. HQ holds exactly 3 cards: Hedge Fund, IPO and Ice Wall. Archives is empty. The Runner's identity is The Catalyst: Convention Breaker. The Runner has 1 tag, an empty heap, and one installed resource, Manuel Lattes de Moura; it is their only resource.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Corp takes the basic action \"[click], 2[credit]: Trash 1 resource\" to trash Manuel Lattes de Moura, paying everything it costs. Wherever the Corp may choose a card from HQ, it chooses the first one still there in the order Hedge Fund, IPO, Ice Wall."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "legal(trash)",
+          "equals": true,
+          "why": "CR 5.2.6g: \"[click], 2[credit]: Trash 1 resource. Take this action only if the Runner is tagged.\" The Runner has 1 tag, so is tagged (CR 10.5.2). Manuel Lattes de Moura (resource, connection): \"Threat 3 -> As an additional cost to trash this resource with the basic action, the Corp must trash 1 card from HQ. (This ability is active if any player has 3 or more agenda points.)\" The Corp has 3 agenda points, so the threat level is 3 (CR 1.17.1a) and the ability is active (CR 9.3.6f): 1 card. The Catalyst: Convention Breaker's only printed text is \"Starter game only.\", so the identity adds no cost. The Corp has 1 click, 2 credits and a card in HQ to pay all of it at once (CR 1.16.1, 1.16.10b)."
+        },
+        {
+          "at": "trash",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "3 clicks less the [click] of CR 5.2.6g."
+        },
+        {
+          "at": "trash",
+          "observe": "corp.credits",
+          "equals": 3,
+          "why": "5 credits less the 2[credit] of CR 5.2.6g. The additional cost is a card, not credits."
+        },
+        {
+          "at": "trash",
+          "observe": "corp.hq",
+          "equals": 2,
+          "why": "3 cards less the 1 trashed for Manuel Lattes de Moura's additional cost. CR 1.16.10: \"A player must pay all additional costs along with any regular costs in order to initiate an effect.\""
+        },
+        {
+          "at": "trash",
+          "observe": "corp.archives",
+          "equals": 1,
+          "why": "The 1 card trashed from HQ goes to its owner's discard pile, Archives (CR 8.2.12, 4.4.6a). Archives was empty."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Hedge Fund)",
+          "equals": "archives",
+          "why": "The Corp chooses which card to trash from HQ (the card's cards-pin ruling says so) and chooses Hedge Fund, the first in the given order."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(IPO)",
+          "equals": "hq",
+          "why": "Only one additional cost of 1 card applies, and Hedge Fund paid it."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Ice Wall)",
+          "equals": "hq",
+          "why": "Only one additional cost of 1 card applies, and Hedge Fund paid it."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Manuel Lattes de Moura)",
+          "equals": "heap",
+          "why": "The costs were paid in full, so the action resolves: \"Trash 1 resource\" (CR 5.2.6g). A trashed card goes to its owner's discard pile (CR 8.2.12), the heap."
+        },
+        {
+          "at": "trash",
+          "observe": "installed(Manuel Lattes de Moura)",
+          "equals": false,
+          "why": "It was trashed by the action."
+        }
+      ]
+    },
+    {
+      "id": "1.16.5a-eden-diwan-0",
+      "example": "1.16.5a-eden-diwan-0",
+      "confidence": "inferred",
+      "rules": [
+        "1.16.1",
+        "1.16.4",
+        "1.16.4d",
+        "1.16.5a",
+        "1.16.10",
+        "1.16.10b",
+        "5.2.2",
+        "5.2.6d",
+        "8.5.11",
+        "8.5.11a",
+        "8.5.16d"
+      ],
+      "cards": [
+        "Diwan",
+        "Eden Fragment",
+        "Enigma",
+        "Ice Wall",
+        "NBN: Making News"
+      ],
+      "position": "It is the Corp's action phase and the Corp has 3 clicks left. The Corp has installed nothing this turn. The Corp's identity is NBN: Making News, with its 2 recurring credits unspent; the Runner's identity has no ability about installing. Eden Fragment is in the Corp's score area. Enigma is installed protecting HQ and is the only ice there. The Runner has Diwan installed with HQ as its chosen server. Ice Wall is in HQ. The Corp has 0 credits in its credit pool.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Corp takes the basic action \"[click]: Install 1 agenda, asset, upgrade, or piece of ice from HQ\" to install Ice Wall protecting HQ in the outermost position, trashing nothing (Enigma stays installed)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "legal(install)",
+          "equals": false,
+          "why": "The install cost of Ice Wall here is 1 credit (CR 8.5.11a, \"1 credit for each piece of ice already installed protecting the destination server\"). Eden Fragment (\"Ignore the install cost of the first piece of ice you install each turn.\") removes only that: CR 1.16.5a, \"the specified costs are removed from the total cost that must be paid. Any other costs (usually additional costs) that are not specified to be ignored still apply normally.\" Diwan's cost is an additional cost, a different one of the six types of CR 1.16.4 (\"As an additional cost to install a card in the root of or protecting that server, the Corp must pay 1[credit].\"), so the total is still 1 credit and the Corp has 0. NBN: Making News's recurring credits do not help: \"Use these credits during trace attempts.\" That credit is part of the cost of the action (CR 1.16.4d, whose example counts an additional cost as \"spent to take\" the action), and CR 1.16.1 says \"If a player cannot pay the full cost of an action or ability all at once with cards and counters they control, they cannot use the effect associated with that cost\"; CR 1.16.10, \"A player must pay all additional costs along with any regular costs in order to initiate an effect.\" So the Corp may not take this action. Reading rejected: the Corp may spend the click and begin the install, and the install then fails at step 8.5.16d with the click lost (CR 1.16.4b, \"If they cannot, the card is not installed\", which speaks of an effect that directs a player to install, and CR 1.16.4d's \"other steps take place between initiating the action and paying that cost\"). Under both readings no credit is paid and the card does not leave HQ. Also rejected: Eden Fragment's \"ignore the install cost\" covers Diwan's credit too, which CR 1.16.5a rules out in so many words."
+        },
+        {
+          "at": "install",
+          "observe": "corp.credits",
+          "equals": 0,
+          "why": "Nothing is paid: the Corp has no credit for Diwan's additional cost (CR 1.16.10b, \"they do not pay any of the costs\")."
+        },
+        {
+          "at": "install",
+          "observe": "corp.clicks",
+          "equals": 3,
+          "why": "The action is not taken, so its click is not spent (CR 1.16.1, CR 5.2.2: an action is initiated by paying its click \"as well as any other costs associated with that action\")."
+        },
+        {
+          "at": "install",
+          "observe": "zone(Ice Wall)",
+          "equals": "hq",
+          "why": "CR 1.16.10b: \"the corresponding effects cannot occur\". Ice Wall is not installed."
+        }
+      ]
+    },
+    {
+      "id": "1.16.5a-eden-diwan-1",
+      "example": "1.16.5a-eden-diwan-1",
+      "confidence": "derived",
+      "rules": [
+        "1.16.4",
+        "1.16.5a",
+        "1.16.10",
+        "1.16.10b",
+        "5.2.6d",
+        "8.5.2d",
+        "8.5.11",
+        "8.5.11a",
+        "8.5.16d",
+        "8.5.16e"
+      ],
+      "cards": [
+        "Diwan",
+        "Eden Fragment",
+        "Enigma",
+        "Ice Wall",
+        "NBN: Making News"
+      ],
+      "position": "It is the Corp's action phase and the Corp has 3 clicks left. The Corp has installed nothing this turn. The Corp's identity is NBN: Making News, with its 2 recurring credits unspent; the Runner's identity has no ability about installing. Eden Fragment is in the Corp's score area. Enigma is installed protecting HQ and is the only ice there. The Runner has Diwan installed with HQ as its chosen server. Ice Wall is in HQ. The Corp has 1 credit in its credit pool.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Corp takes the basic action \"[click]: Install 1 agenda, asset, upgrade, or piece of ice from HQ\" to install Ice Wall protecting HQ in the outermost position, trashing nothing (Enigma stays installed)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "legal(install)",
+          "equals": true,
+          "why": "The total cost is 1 credit and the Corp has 1. Eden Fragment removes the 1-credit install cost of CR 8.5.11a (\"Ignore the install cost of the first piece of ice you install each turn.\", and this is the first), and Diwan's additional cost stays: CR 1.16.5a, \"Any other costs (usually additional costs) that are not specified to be ignored still apply normally.\""
+        },
+        {
+          "at": "install",
+          "observe": "corp.credits",
+          "equals": 0,
+          "why": "1 credit, less Diwan's additional cost: \"As an additional cost to install a card in the root of or protecting that server, the Corp must pay 1[credit].\" The install cost itself is ignored and is not paid (Eden Fragment, CR 1.16.5a), so the Corp pays 1 credit, not 2 and not 0."
+        },
+        {
+          "at": "install",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "CR 5.2.6d: the basic action costs one click."
+        },
+        {
+          "at": "install",
+          "observe": "zone(Ice Wall)",
+          "equals": "ice:HQ",
+          "why": "The cost was paid in full, so the install completes (CR 8.5.16d, 8.5.16e) and Ice Wall protects HQ, outermost (CR 8.5.2d)."
+        },
+        {
+          "at": "install",
+          "observe": "zone(Enigma)",
+          "equals": "ice:HQ",
+          "why": "The Corp trashed nothing while installing."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-diwan-ice-1",
+      "example": "1.16.10b-diwan-ice-1",
+      "confidence": "inferred",
+      "rules": [
+        "1.16.1",
+        "1.16.4d",
+        "1.16.6b",
+        "1.16.10",
+        "1.16.10b",
+        "5.2.2",
+        "5.2.6d",
+        "8.5.6b",
+        "8.5.11",
+        "8.5.11a",
+        "8.5.16d"
+      ],
+      "cards": [
+        "Diwan",
+        "Enigma",
+        "Ice Wall",
+        "NBN: Making News"
+      ],
+      "position": "It is the Corp's action phase and the Corp has 3 clicks left. The Corp has installed nothing this turn. The Corp's identity is NBN: Making News, with its 2 recurring credits unspent; the Runner's identity has no ability about installing. There is no Eden Fragment. Enigma is installed protecting HQ and is the only ice there. The Runner has Diwan installed with HQ as its chosen server. Ice Wall is in HQ. The Corp has 1 credit in its credit pool.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Corp takes the basic action \"[click]: Install 1 agenda, asset, upgrade, or piece of ice from HQ\" to install Ice Wall protecting HQ in the outermost position, trashing nothing (Enigma stays installed)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "legal(install)",
+          "equals": false,
+          "why": "With Enigma kept, the install cost is 1 credit (CR 8.5.11a, CR 1.16.6b) and Diwan adds 1 more (\"As an additional cost to install a card in the root of or protecting that server, the Corp must pay 1[credit].\"): 2 credits against a pool of 1. NBN: Making News's recurring credits do not help: \"Use these credits during trace attempts.\" CR 1.16.10b: \"A player cannot pay the original cost or any of the additional costs individually. If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur.\" Both credits are part of the cost of the action (CR 1.16.4d), and CR 1.16.1 says a player who cannot pay the full cost of an action all at once \"cannot use the effect associated with that cost\", so this move is not open to the Corp. Reading rejected: the Corp may spend the click and begin the install, and the install then fails at step 8.5.16d with the click lost (CR 1.16.4b, \"If they cannot, the card is not installed\", which speaks of an effect that directs a player to install, and CR 1.16.4d's \"other steps take place between initiating the action and paying that cost\"). Under both readings no credit is paid and the card does not leave HQ. (Installing Ice Wall while trashing Enigma under CR 8.5.6b would cost 1 credit in all and is a different move, not the one played here.)"
+        },
+        {
+          "at": "install",
+          "observe": "corp.credits",
+          "equals": 1,
+          "why": "CR 1.16.10b: the Corp cannot pay the install cost or Diwan's cost on its own, and \"they do not pay any of the costs\". The 1 credit stays."
+        },
+        {
+          "at": "install",
+          "observe": "corp.clicks",
+          "equals": 3,
+          "why": "The action is not taken, so its click is not spent (CR 1.16.1, CR 5.2.2)."
+        },
+        {
+          "at": "install",
+          "observe": "zone(Ice Wall)",
+          "equals": "hq",
+          "why": "CR 1.16.10b: \"the corresponding effects cannot occur\". Ice Wall is not installed."
+        },
+        {
+          "at": "install",
+          "observe": "zone(Enigma)",
+          "equals": "ice:HQ",
+          "why": "Nothing was trashed and nothing was installed."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-diwan-root-0",
+      "example": "1.16.10b-diwan-root-0",
+      "confidence": "inferred",
+      "rules": [
+        "1.16.1",
+        "1.16.4d",
+        "1.16.6c",
+        "1.16.10",
+        "1.16.10b",
+        "1.16.10c",
+        "5.2.2",
+        "5.2.6d",
+        "8.5.2b",
+        "8.5.11a"
+      ],
+      "cards": [
+        "Diwan",
+        "Enigma",
+        "PAD Campaign",
+        "NBN: Making News"
+      ],
+      "position": "It is the Corp's action phase and the Corp has 3 clicks left. The Corp has installed nothing this turn. The Corp's identity is NBN: Making News, with its 2 recurring credits unspent; the Runner's identity has no ability about installing. There is no Eden Fragment. The Corp has one remote server: Enigma is installed protecting it, and its root is empty. The Runner has Diwan installed with that remote server as its chosen server. PAD Campaign is in HQ. The Corp has 0 credits in its credit pool.",
+      "steps": [
+        {
+          "label": "install",
+          "do": "The Corp takes the basic action \"[click]: Install 1 agenda, asset, upgrade, or piece of ice from HQ\" to install PAD Campaign in the root of that remote server."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install",
+          "observe": "legal(install)",
+          "equals": false,
+          "why": "An asset has no install cost (CR 8.5.11a, CR 1.16.6c), but Diwan's cost is not an install cost and applies to any card going into the chosen server's root: \"As an additional cost to install a card in the root of or protecting that server, the Corp must pay 1[credit].\" CR 1.16.10c covers an additional cost on \"an effect that does not normally require paying any cost\": it is still paid, before the usual procedure. The Corp has 0 credits. NBN: Making News's recurring credits do not help: \"Use these credits during trace attempts.\" CR 1.16.10: \"A player must pay all additional costs along with any regular costs in order to initiate an effect\", and CR 1.16.1: a player who cannot pay the full cost of an action all at once \"cannot use the effect associated with that cost\" (the additional cost counts as spent to take the action, CR 1.16.4d's example). So the Corp may not take this action. Reading rejected: the Corp may spend the click and begin the install, and the install then fails at step 8.5.16d with the click lost (CR 1.16.4b, \"If they cannot, the card is not installed\", which speaks of an effect that directs a player to install, and CR 1.16.4d's \"other steps take place between initiating the action and paying that cost\"). Under both readings no credit is paid and the card does not leave HQ. Also rejected: Diwan does nothing to a card with no install cost to add to."
+        },
+        {
+          "at": "install",
+          "observe": "corp.credits",
+          "equals": 0,
+          "why": "Nothing is paid: the Corp has no credit for Diwan's additional cost."
+        },
+        {
+          "at": "install",
+          "observe": "corp.clicks",
+          "equals": 3,
+          "why": "The action is not taken, so its click is not spent (CR 1.16.1, CR 5.2.2)."
+        },
+        {
+          "at": "install",
+          "observe": "zone(PAD Campaign)",
+          "equals": "hq",
+          "why": "CR 1.16.10b: \"the corresponding effects cannot occur\". PAD Campaign is not installed."
+        }
+      ]
+    },
+    {
+      "id": "run-cost-to-run-hired-help-no-agenda",
+      "example": "run-cost-to-run-hired-help-no-agenda",
+      "confidence": "derived",
+      "rules": [
+        "6.3.2",
+        "6.3.2b",
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "5.2.7f",
+        "5.2.7e"
+      ],
+      "cards": [
+        "Hired Help",
+        "Dirty Laundry"
+      ],
+      "position": "The Runner's action phase: a paid ability window has closed and the Runner is to take an action. The Runner has 10 credits and has made no run this turn. Sneakdoor Beta is installed and Dirty Laundry (play cost 2) is in the grip. No ice protects Archives. The Corp has no bad publicity. Hired Help is rezzed in the root of Archives. The Runner has 3 clicks and no agenda in their score area.",
+      "steps": [
+        {
+          "label": "basic-archives",
+          "do": "Check only, do not take it: may the Runner take the basic action \"[click]: Run any server\" with Archives announced as the attacked server?"
+        },
+        {
+          "label": "dirty-laundry-archives",
+          "do": "Check only, do not take it: may the Runner play Dirty Laundry from the grip and announce Archives as the attacked server of its \"Run any server\"? (Whether the engine refuses at the play or at the choice of server, the question is whether this whole move is available.)"
+        },
+        {
+          "label": "basic-rd",
+          "do": "Check only, do not take it: may the Runner take the basic action \"[click]: Run any server\" with R&D announced as the attacked server?"
+        }
+      ],
+      "expect": [
+        {
+          "at": "basic-archives",
+          "observe": "legal(basic-archives)",
+          "equals": false,
+          "why": "Hired Help: \"As an additional cost to run this server, the Runner must trash 1 agenda from their score area.\" The Runner has no agenda in their score area, so the cost cannot be paid. CR 6.3.2b: \"Any costs to run a server must be paid at the time that server is announced as the attacked server.\" CR 1.16.10: \"A player must pay all additional costs along with any regular costs in order to initiate an effect.\" CR 1.16.10b: \"If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur.\" Archives cannot be announced, so the basic action cannot be taken against Archives."
+        },
+        {
+          "at": "dirty-laundry-archives",
+          "observe": "legal(dirty-laundry-archives)",
+          "equals": false,
+          "why": "Dirty Laundry: \"Run any server.\" The run it makes is still a run on \"this server\" for Hired Help, and CR 6.3.2b: \"Any costs to run a server must be paid at the time that server is announced as the attacked server.\" With no agenda to trash the cost cannot be paid, so Archives cannot be the server announced (CR 1.16.10, 1.16.10b: \"the corresponding effects cannot occur\")."
+        },
+        {
+          "at": "basic-rd",
+          "observe": "legal(basic-rd)",
+          "equals": true,
+          "why": "Hired Help's cost is \"to run this server\": it is in the root of Archives, so it adds nothing to a run on R&D. CR 5.2.7f: \"[click]: Run any server.\" The Runner has 3 clicks."
+        }
+      ]
+    },
+    {
+      "id": "run-cost-to-run-hired-help-no-agenda-sneakdoor",
+      "example": "run-cost-to-run-hired-help-no-agenda-sneakdoor",
+      "confidence": "inferred",
+      "rules": [
+        "6.3.2b",
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "5.2.2",
+        "9.5.7",
+        "1.2.4"
+      ],
+      "cards": [
+        "Hired Help",
+        "Sneakdoor Beta"
+      ],
+      "position": "The Runner's action phase: a paid ability window has closed and the Runner is to take an action. The Runner has 10 credits and has made no run this turn. Sneakdoor Beta is installed and Dirty Laundry (play cost 2) is in the grip. No ice protects Archives. The Corp has no bad publicity. Hired Help is rezzed in the root of Archives. The Runner has 3 clicks and no agenda in their score area.",
+      "steps": [
+        {
+          "label": "sneakdoor",
+          "do": "The Runner tries to use Sneakdoor Beta's ability \"[click]: Run Archives.\" If the engine does not offer or accept it, nothing is done."
+        }
+      ],
+      "expect": [
+        {
+          "at": "sneakdoor",
+          "observe": "legal(sneakdoor)",
+          "equals": false,
+          "why": "Reading chosen: the cost to run is part of the cost of the action that makes the run. CR 1.16.10: \"An additional cost adds something to the regular cost of initiating a particular game effect. A player must pay all additional costs along with any regular costs in order to initiate an effect.\" The effect is the run on Archives, and with Sneakdoor Beta the regular cost of initiating it is the [click] of \"[click]: Run Archives.\" CR 5.2.2: \"A player initiates an action by paying its cost in [click], as well as any other costs associated with that action\". CR 1.16.1: \"If a player cannot pay the full cost of an action or ability all at once with cards and counters they control, they cannot use the effect associated with that cost.\" Hired Help: \"As an additional cost to run this server, the Runner must trash 1 agenda from their score area.\" With no agenda the whole cost cannot be paid, so the ability cannot be used. Reading rejected: the [click] is a separate trigger cost paid at step 9.5.7b, the ability is then used, and only its \"Run Archives\" instruction fails at the announcement (CR 6.3.2b, 1.2.4), leaving the Runner one click down with no run. Rejected because CR 1.16.10b says \"A player cannot pay the original cost or any of the additional costs individually.\""
+        },
+        {
+          "at": "sneakdoor",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "CR 1.16.10b: \"If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur.\" Under the reading chosen above the [click] of Sneakdoor Beta is one of those costs, so it is not spent. (Under the rejected reading this would be 2.)"
+        },
+        {
+          "at": "sneakdoor",
+          "observe": "run.active",
+          "equals": false,
+          "why": "Hired Help: \"As an additional cost to run this server, the Runner must trash 1 agenda from their score area.\" CR 6.3.2b: \"Any costs to run a server must be paid at the time that server is announced as the attacked server.\" The cost cannot be paid, so Archives is never announced and no run begins (CR 1.16.10b: \"the corresponding effects cannot occur\"). This holds under both readings named above."
+        }
+      ]
+    },
+    {
+      "id": "run-cost-to-run-hired-help-sneakdoor",
+      "example": "run-cost-to-run-hired-help-sneakdoor",
+      "confidence": "derived",
+      "rules": [
+        "6.3.2",
+        "6.3.2b",
+        "6.3.4",
+        "6.9.1",
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "5.2.7f",
+        "5.2.7e",
+        "8.2.12",
+        "1.17.1"
+      ],
+      "cards": [
+        "Hired Help",
+        "Sneakdoor Beta",
+        "Dirty Laundry",
+        "Hostile Takeover"
+      ],
+      "position": "The Runner's action phase: a paid ability window has closed and the Runner is to take an action. The Runner has 10 credits and has made no run this turn. Sneakdoor Beta is installed and Dirty Laundry (play cost 2) is in the grip. No ice protects Archives. The Corp has no bad publicity. Hired Help is rezzed in the root of Archives. The Runner has 3 clicks and one agenda, Hostile Takeover (1 agenda point), in their score area.",
+      "steps": [
+        {
+          "label": "basic-archives",
+          "do": "Check only, do not take it: may the Runner take the basic action \"[click]: Run any server\" with Archives announced as the attacked server?"
+        },
+        {
+          "label": "dirty-laundry-archives",
+          "do": "Check only, do not take it: may the Runner play Dirty Laundry from the grip and announce Archives as the attacked server of its \"Run any server\"?"
+        },
+        {
+          "label": "sneakdoor",
+          "do": "The Runner uses Sneakdoor Beta's ability \"[click]: Run Archives.\" and pays every cost of the run, trashing Hostile Takeover for Hired Help. Read the state once the run has begun (the paid ability window of step 6.9.1e), before either player acts in it."
+        }
+      ],
+      "expect": [
+        {
+          "at": "basic-archives",
+          "observe": "legal(basic-archives)",
+          "equals": true,
+          "why": "Hired Help: \"As an additional cost to run this server, the Runner must trash 1 agenda from their score area.\" The Runner has an agenda to trash and a click for CR 5.2.7f \"[click]: Run any server.\", so every cost can be paid together (CR 1.16.10b, 6.3.2b)."
+        },
+        {
+          "at": "dirty-laundry-archives",
+          "observe": "legal(dirty-laundry-archives)",
+          "equals": true,
+          "why": "The Runner can pay the click of CR 5.2.7e, Dirty Laundry's play cost of 2 from 10 credits, and Hired Help's agenda when Archives is announced (CR 6.3.2b). Dirty Laundry: \"Run any server.\""
+        },
+        {
+          "at": "sneakdoor",
+          "observe": "legal(sneakdoor)",
+          "equals": true,
+          "why": "Sneakdoor Beta: \"[click]: Run Archives.\" The Runner has a click and an agenda for Hired Help's cost, so all costs can be paid at once (CR 1.16.10b)."
+        },
+        {
+          "at": "sneakdoor",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "Sneakdoor Beta's trigger cost is 1 click: 3 - 1 = 2. Hired Help's additional cost is an agenda, not a click."
+        },
+        {
+          "at": "sneakdoor",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "Neither Sneakdoor Beta's cost (\"[click]\") nor Hired Help's (\"trash 1 agenda from their score area\") has credits in it, and the Corp has no bad publicity (CR 6.9.1b)."
+        },
+        {
+          "at": "sneakdoor",
+          "observe": "zone(Hostile Takeover)",
+          "equals": "archives",
+          "why": "Hired Help: \"As an additional cost to run this server, the Runner must trash 1 agenda from their score area.\" CR 6.3.2b: \"Any costs to run a server must be paid at the time that server is announced as the attacked server.\" It is the Runner's only agenda. CR 8.2.12: \"To trash a card is to move it from its current zone to its owner's discard pile.\" Hostile Takeover is the Corp's card, so it goes to Archives."
+        },
+        {
+          "at": "sneakdoor",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "CR 1.17.1: \"The sum of all agenda points on agendas in a player's score area is that player's score.\" The only agenda has left the score area."
+        },
+        {
+          "at": "sneakdoor",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 6.3.4: \"the run formally begins only after the attacked server is announced and any costs are paid.\" Both have happened; with no ice the run is in its Initiation Phase window (CR 6.9.1e)."
+        }
+      ]
+    },
+    {
+      "id": "run-cost-to-run-hired-help-dirty-laundry",
+      "example": "run-cost-to-run-hired-help-dirty-laundry",
+      "confidence": "derived",
+      "rules": [
+        "6.3.2",
+        "6.3.2b",
+        "6.3.4",
+        "6.9.1",
+        "1.16.10",
+        "1.16.10b",
+        "5.2.7e",
+        "8.6.7",
+        "8.2.12",
+        "1.17.1"
+      ],
+      "cards": [
+        "Hired Help",
+        "Dirty Laundry",
+        "Hostile Takeover"
+      ],
+      "position": "The Runner's action phase: a paid ability window has closed and the Runner is to take an action. The Runner has 10 credits and has made no run this turn. Sneakdoor Beta is installed and Dirty Laundry (play cost 2) is in the grip. No ice protects Archives. The Corp has no bad publicity. Hired Help is rezzed in the root of Archives. The Runner has 3 clicks and one agenda, Hostile Takeover (1 agenda point), in their score area.",
+      "steps": [
+        {
+          "label": "dirty-laundry",
+          "do": "The Runner plays Dirty Laundry from the grip with the basic action, announces Archives as the attacked server, and pays every cost of the run, trashing Hostile Takeover for Hired Help. Read the state once the run has begun (the paid ability window of step 6.9.1e), before either player acts in it."
+        }
+      ],
+      "expect": [
+        {
+          "at": "dirty-laundry",
+          "observe": "legal(dirty-laundry)",
+          "equals": true,
+          "why": "The Runner can pay the click (CR 5.2.7e), the play cost of 2 and Hired Help's agenda. Dirty Laundry: \"Run any server.\""
+        },
+        {
+          "at": "dirty-laundry",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "CR 5.2.7e: \"[click]: Play 1 event from the grip.\" 3 - 1 = 2. Hired Help's additional cost is an agenda, not a click."
+        },
+        {
+          "at": "dirty-laundry",
+          "observe": "runner.credits",
+          "equals": 8,
+          "why": "Dirty Laundry's play cost is 2 (CR 8.6.7b): 10 - 2 = 8. Its 5 credits come only \"When that run ends, if it was successful\", and the run has not ended."
+        },
+        {
+          "at": "dirty-laundry",
+          "observe": "zone(Hostile Takeover)",
+          "equals": "archives",
+          "why": "Hired Help: \"As an additional cost to run this server, the Runner must trash 1 agenda from their score area.\" A run made by an event is still a run on this server, and CR 6.3.2b: \"Any costs to run a server must be paid at the time that server is announced as the attacked server.\" CR 8.2.12: a trashed card goes \"to its owner's discard pile\", which for the Corp's agenda is Archives."
+        },
+        {
+          "at": "dirty-laundry",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "CR 1.17.1: the score is the sum of agenda points on agendas in the score area, and the only agenda has left it."
+        },
+        {
+          "at": "dirty-laundry",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 6.3.4: \"the run formally begins only after the attacked server is announced and any costs are paid.\" With no ice the run is in its Initiation Phase window (CR 6.9.1e)."
+        }
+      ]
+    },
+    {
+      "id": "run-cost-to-run-ruhr-valley-one-click",
+      "example": "run-cost-to-run-ruhr-valley-one-click",
+      "confidence": "derived",
+      "rules": [
+        "6.3.2",
+        "6.3.2b",
+        "6.3.4",
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "5.2.7f",
+        "5.2.7e"
+      ],
+      "cards": [
+        "Ruhr Valley",
+        "Dirty Laundry"
+      ],
+      "position": "The Runner's action phase: a paid ability window has closed and the Runner is to take an action. The Runner has 10 credits and has made no run this turn. Sneakdoor Beta is installed and Dirty Laundry (play cost 2) is in the grip. No ice protects Archives. The Corp has no bad publicity. Ruhr Valley is rezzed in the root of Archives (no Hired Help). The Runner has 1 click.",
+      "steps": [
+        {
+          "label": "basic-archives",
+          "do": "Check only, do not take it: may the Runner take the basic action \"[click]: Run any server\" with Archives announced as the attacked server?"
+        },
+        {
+          "label": "dirty-laundry-archives",
+          "do": "Check only, do not take it: may the Runner play Dirty Laundry from the grip and announce Archives as the attacked server of its \"Run any server\"? (Whether the engine refuses at the play or at the choice of server, the question is whether this whole move is available.)"
+        }
+      ],
+      "expect": [
+        {
+          "at": "basic-archives",
+          "observe": "legal(basic-archives)",
+          "equals": false,
+          "why": "Ruhr Valley: \"As an additional cost to make a run on this server, the Runner must spend [click].\" The basic action costs a click (CR 5.2.7f \"[click]: Run any server.\"), so running Archives needs 2 clicks and the Runner has 1. CR 6.3.2b: \"Any costs to run a server must be paid at the time that server is announced as the attacked server.\" CR 1.16.10b: \"If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur.\" CR 1.16.1: \"If a player cannot pay the full cost of an action or ability all at once with cards and counters they control, they cannot use the effect associated with that cost.\""
+        },
+        {
+          "at": "dirty-laundry-archives",
+          "observe": "legal(dirty-laundry-archives)",
+          "equals": false,
+          "why": "Playing Dirty Laundry takes the Runner's only click (CR 5.2.7e \"[click]: Play 1 event from the grip.\"). Ruhr Valley: \"As an additional cost to make a run on this server, the Runner must spend [click].\" CR 6.3.2b: \"Any costs to run a server must be paid at the time that server is announced as the attacked server.\" No click is left to pay when Archives would be announced, so Archives cannot be the server of this run (CR 1.16.10b)."
+        }
+      ]
+    },
+    {
+      "id": "run-cost-to-run-ruhr-valley-one-click-sneakdoor",
+      "example": "run-cost-to-run-ruhr-valley-one-click-sneakdoor",
+      "confidence": "inferred",
+      "rules": [
+        "6.3.2b",
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b",
+        "5.2.2",
+        "9.5.7",
+        "1.2.4"
+      ],
+      "cards": [
+        "Ruhr Valley",
+        "Sneakdoor Beta"
+      ],
+      "position": "The Runner's action phase: a paid ability window has closed and the Runner is to take an action. The Runner has 10 credits and has made no run this turn. Sneakdoor Beta is installed and Dirty Laundry (play cost 2) is in the grip. No ice protects Archives. The Corp has no bad publicity. Ruhr Valley is rezzed in the root of Archives (no Hired Help). The Runner has 1 click.",
+      "steps": [
+        {
+          "label": "sneakdoor",
+          "do": "The Runner tries to use Sneakdoor Beta's ability \"[click]: Run Archives.\" If the engine does not offer or accept it, nothing is done."
+        }
+      ],
+      "expect": [
+        {
+          "at": "sneakdoor",
+          "observe": "legal(sneakdoor)",
+          "equals": false,
+          "why": "Reading chosen: the cost to run is part of the cost of the action that makes the run, so \"[click]: Run Archives.\" costs 2 clicks here and the Runner has 1. CR 1.16.10: \"An additional cost adds something to the regular cost of initiating a particular game effect. A player must pay all additional costs along with any regular costs in order to initiate an effect.\" CR 5.2.2: \"A player initiates an action by paying its cost in [click], as well as any other costs associated with that action\". CR 1.16.1: \"If a player cannot pay the full cost of an action or ability all at once with cards and counters they control, they cannot use the effect associated with that cost.\" Ruhr Valley: \"As an additional cost to make a run on this server, the Runner must spend [click].\" Reading rejected: the Runner may spend their one click on Sneakdoor Beta's trigger cost (step 9.5.7b), and only the \"Run Archives\" instruction then fails at the announcement (CR 6.3.2b, 1.2.4), leaving 0 clicks and no run. Rejected because CR 1.16.10b says \"A player cannot pay the original cost or any of the additional costs individually.\""
+        },
+        {
+          "at": "sneakdoor",
+          "observe": "runner.clicks",
+          "equals": 1,
+          "why": "CR 1.16.10b: \"If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur.\" Under the reading chosen above Sneakdoor Beta's [click] is one of those costs, so it is not spent. (Under the rejected reading this would be 0.)"
+        },
+        {
+          "at": "sneakdoor",
+          "observe": "run.active",
+          "equals": false,
+          "why": "Ruhr Valley: \"As an additional cost to make a run on this server, the Runner must spend [click].\" CR 6.3.2b: \"Any costs to run a server must be paid at the time that server is announced as the attacked server.\" The Runner cannot have a click left for it after Sneakdoor Beta's own, so Archives is never announced and no run begins (CR 1.16.10b: \"the corresponding effects cannot occur\"). This holds under both readings named above."
+        }
+      ]
+    },
+    {
+      "id": "run-cost-to-run-ruhr-valley-sneakdoor",
+      "example": "run-cost-to-run-ruhr-valley-sneakdoor",
+      "confidence": "derived",
+      "rules": [
+        "6.3.2",
+        "6.3.2b",
+        "6.3.4",
+        "6.9.1",
+        "1.16.10",
+        "1.16.10b"
+      ],
+      "cards": [
+        "Ruhr Valley",
+        "Sneakdoor Beta"
+      ],
+      "position": "The Runner's action phase: a paid ability window has closed and the Runner is to take an action. The Runner has 10 credits and has made no run this turn. Sneakdoor Beta is installed and Dirty Laundry (play cost 2) is in the grip. No ice protects Archives. The Corp has no bad publicity. Ruhr Valley is rezzed in the root of Archives (no Hired Help). The Runner has 2 clicks.",
+      "steps": [
+        {
+          "label": "sneakdoor",
+          "do": "The Runner uses Sneakdoor Beta's ability \"[click]: Run Archives.\" and pays every cost of the run. Read the state once the run has begun (the paid ability window of step 6.9.1e), before either player acts in it."
+        }
+      ],
+      "expect": [
+        {
+          "at": "sneakdoor",
+          "observe": "legal(sneakdoor)",
+          "equals": true,
+          "why": "Sneakdoor Beta's trigger cost is 1 click and Ruhr Valley adds 1 click: 2 in all, and the Runner has 2, so all costs can be paid at once (CR 1.16.10b)."
+        },
+        {
+          "at": "sneakdoor",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "Sneakdoor Beta: \"[click]: Run Archives.\" Ruhr Valley: \"As an additional cost to make a run on this server, the Runner must spend [click].\" The ability makes a run on this server, so the cost applies to it, and CR 6.3.2b: \"Any costs to run a server must be paid at the time that server is announced as the attacked server.\" 2 - 1 - 1 = 0."
+        },
+        {
+          "at": "sneakdoor",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "Neither cost has credits in it, and the Corp has no bad publicity (CR 6.9.1b)."
+        },
+        {
+          "at": "sneakdoor",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 6.3.4: \"the run formally begins only after the attacked server is announced and any costs are paid.\" With no ice the run is in its Initiation Phase window (CR 6.9.1e)."
+        }
+      ]
+    },
+    {
+      "id": "6.3.2b-costs-together#a",
+      "example": "6.3.2b-costs-together",
+      "confidence": "inferred",
+      "rules": [
+        "5.2.7f",
+        "5.2.2",
+        "9.5.7b",
+        "6.3.2b",
+        "6.3.4",
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b"
+      ],
+      "cards": [
+        "Enhanced Login Protocol",
+        "Ruhr Valley"
+      ],
+      "position": "It is the Runner's action phase and the Runner has made no run this turn. No ice is installed and the Corp has no bad publicity. Enhanced Login Protocol is the active current. Ruhr Valley is rezzed in the root of Archives. The Runner has 2 clicks and 5 credits.",
+      "steps": [
+        {
+          "label": "run-archives",
+          "do": "The Runner tries to take the basic action \"[click]: Run any server.\" naming Archives. If the engine takes the move, read the state once the run has begun (the paid ability window of step 6.9.1e), before either player acts in it. If it refuses the move, read the state as it stands."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run-archives",
+          "observe": "legal(run-archives)",
+          "equals": false,
+          "why": "Running Archives with the basic action costs 3 clicks: the action's own [click] (CR 5.2.7f \"[click]: Run any server.\"), Enhanced Login Protocol's \"As an additional cost to take the basic action to run a server for the first time each turn, the Runner must spend [click].\" and Ruhr Valley's \"As an additional cost to make a run on this server, the Runner must spend [click].\" The Runner has 2. CR 1.16.10b: \"If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur.\" CR 1.16.1: \"If a player cannot pay the full cost of an action or ability all at once with cards and counters they control, they cannot use the effect associated with that cost.\" So Archives may not be named with the basic action (HQ and R&D still may, at 2 clicks)."
+        },
+        {
+          "at": "run-archives",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "CR 1.16.10b: \"A player cannot pay the original cost or any of the additional costs individually. If they cannot pay for all of the costs at once, then they do not pay any of the costs\". CR 1.16.10: \"A player must pay all additional costs along with any regular costs in order to initiate an effect\": the regular cost of starting this run is the basic action's [click], so the three clicks are one payment, made when Archives is announced (CR 6.3.2b). Rejected reading: the action's [click] and Enhanced Login Protocol's click are paid first as the trigger cost (CR 9.5.7b), and Ruhr Valley's click is only asked for afterwards when Archives is announced, which would leave the Runner at 0 clicks with no run."
+        },
+        {
+          "at": "run-archives",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "No cost here has credits in it, and nothing was paid."
+        },
+        {
+          "at": "run-archives",
+          "observe": "run.active",
+          "equals": false,
+          "why": "CR 1.16.10b: \"the corresponding effects cannot occur.\" CR 6.3.4: \"the run formally begins only after the attacked server is announced and any costs are paid.\""
+        }
+      ]
+    },
+    {
+      "id": "6.3.2b-costs-together#b",
+      "example": "6.3.2b-costs-together",
+      "confidence": "derived",
+      "rules": [
+        "5.2.7f",
+        "5.2.2",
+        "9.5.7b",
+        "6.3.2b",
+        "6.3.4",
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b"
+      ],
+      "cards": [
+        "Enhanced Login Protocol",
+        "Ruhr Valley"
+      ],
+      "position": "It is the Runner's action phase and the Runner has made no run this turn. No ice is installed and the Corp has no bad publicity. Enhanced Login Protocol is the active current. Ruhr Valley is rezzed in the root of Archives. The Runner has 3 clicks and 5 credits.",
+      "steps": [
+        {
+          "label": "run-archives",
+          "do": "The Runner takes the basic action \"[click]: Run any server.\" naming Archives and pays every cost of it. If the engine takes the move, read the state once the run has begun (the paid ability window of step 6.9.1e), before either player acts in it. If it refuses the move, read the state as it stands."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run-archives",
+          "observe": "legal(run-archives)",
+          "equals": true,
+          "why": "Running Archives with the basic action costs 3 clicks: the action's own [click] (CR 5.2.7f \"[click]: Run any server.\"), Enhanced Login Protocol's \"As an additional cost to take the basic action to run a server for the first time each turn, the Runner must spend [click].\" and Ruhr Valley's \"As an additional cost to make a run on this server, the Runner must spend [click].\" The Runner has 3 and can pay them all at once (CR 1.16.10b, CR 1.16.1)."
+        },
+        {
+          "at": "run-archives",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "CR 1.16.10b: \"A player must pay all additional costs simultaneously with the cost that is being added to, even if multiple cards or abilities are adding separate additional costs.\" 3 - 1 - 1 - 1 = 0."
+        },
+        {
+          "at": "run-archives",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "No cost here has credits in it."
+        },
+        {
+          "at": "run-archives",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 6.3.4: \"the run formally begins only after the attacked server is announced and any costs are paid.\" With no ice the run is in its Initiation Phase window (CR 6.9.1e)."
+        },
+        {
+          "at": "run-archives",
+          "observe": "run.server",
+          "equals": "Archives",
+          "why": "Not a README key: the server the run in progress is attacking, named as the README names servers. The Runner named Archives and paid for it. CR 6.3.2: \"the Runner announces a server to be the attacked server\", here Archives."
+        }
+      ]
+    },
+    {
+      "id": "6.3.2b-costs-together#c",
+      "example": "6.3.2b-costs-together",
+      "confidence": "derived",
+      "rules": [
+        "5.2.7f",
+        "5.2.2",
+        "9.5.7b",
+        "6.3.2b",
+        "6.3.4",
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b"
+      ],
+      "cards": [
+        "Enhanced Login Protocol",
+        "Ruhr Valley"
+      ],
+      "position": "It is the Runner's action phase and the Runner has made no run this turn. No ice is installed and the Corp has no bad publicity. Enhanced Login Protocol is the active current. Ruhr Valley is rezzed in the root of Archives. The Runner has 2 clicks and 5 credits.",
+      "steps": [
+        {
+          "label": "run-rd",
+          "do": "The Runner takes the basic action \"[click]: Run any server.\" naming R&D and pays every cost of it. If the engine takes the move, read the state once the run has begun (the paid ability window of step 6.9.1e), before either player acts in it. If it refuses the move, read the state as it stands."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run-rd",
+          "observe": "legal(run-rd)",
+          "equals": true,
+          "why": "Running R&D with the basic action costs 2 clicks: the action's [click] (CR 5.2.7f) and Enhanced Login Protocol's \"the Runner must spend [click]\" for the first basic-action run of the turn. Ruhr Valley adds nothing: \"As an additional cost to make a run on this server\", and it is in the root of Archives. The Runner has 2 (CR 1.16.10b)."
+        },
+        {
+          "at": "run-rd",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "CR 1.16.10b, both clicks paid together. 2 - 1 - 1 = 0."
+        },
+        {
+          "at": "run-rd",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "No cost here has credits in it."
+        },
+        {
+          "at": "run-rd",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 6.3.4: \"the run formally begins only after the attacked server is announced and any costs are paid.\" With no ice the run is in its Initiation Phase window (CR 6.9.1e)."
+        },
+        {
+          "at": "run-rd",
+          "observe": "run.server",
+          "equals": "R&D",
+          "why": "Not a README key: the server the run in progress is attacking, named as the README names servers. The Runner named R&D and paid for it. CR 6.3.2: \"the Runner announces a server to be the attacked server\", here R&D."
+        }
+      ]
+    },
+    {
+      "id": "6.3.2b-costs-together#d",
+      "example": "6.3.2b-costs-together",
+      "confidence": "inferred",
+      "rules": [
+        "5.2.7f",
+        "5.2.2",
+        "9.5.7b",
+        "6.3.2b",
+        "6.3.4",
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b"
+      ],
+      "cards": [
+        "Service Outage",
+        "Earth Station: SEA Headquarters"
+      ],
+      "position": "It is the Runner's action phase and the Runner has made no run this turn. No ice is installed and the Corp has no bad publicity. Service Outage is the active current. The Corp's identity is Earth Station: SEA Headquarters, on its front side. The Runner has 4 clicks and 1 credit.",
+      "steps": [
+        {
+          "label": "run-hq",
+          "do": "The Runner tries to take the basic action \"[click]: Run any server.\" naming HQ. If the engine takes the move, read the state once the run has begun (the paid ability window of step 6.9.1e), before either player acts in it. If it refuses the move, read the state as it stands."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run-hq",
+          "observe": "legal(run-hq)",
+          "equals": false,
+          "why": "Running HQ with the basic action costs [click] (CR 5.2.7f) and 2 credits: Service Outage's \"As an additional cost to run for the first time during their turn, the Runner must spend 1[credit].\" and Earth Station's \"As an additional cost to run HQ, the Runner must pay 1[credit].\" The Runner has 1 credit: enough for either cost alone, not for both. CR 1.16.10b: \"A player cannot pay the original cost or any of the additional costs individually. If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur.\" Its example needs \"2 credits and ... 6 net damage all at once ... even though each of the three costs are from different card abilities.\" So HQ may not be named (R&D and Archives still may, at 1 credit)."
+        },
+        {
+          "at": "run-hq",
+          "observe": "runner.credits",
+          "equals": 1,
+          "why": "CR 1.16.10b: \"they do not pay any of the costs\". Service Outage's credit is not paid on its own. Both rulings (2026-04-10) put these costs at one moment: \"Additional costs to run must be paid when the attacked server is declared\"."
+        },
+        {
+          "at": "run-hq",
+          "observe": "runner.clicks",
+          "equals": 4,
+          "why": "CR 1.16.10: \"A player must pay all additional costs along with any regular costs in order to initiate an effect\", and CR 1.16.1: a player who \"cannot pay the full cost of an action ... all at once ... cannot use the effect\". The action's [click] is the regular cost of starting this run, so it is not paid either. Rejected reading: the [click] is paid first as the trigger cost (CR 9.5.7b) and the two credits are only asked for when HQ is announced, which would leave the Runner at 3 clicks with no run."
+        },
+        {
+          "at": "run-hq",
+          "observe": "run.active",
+          "equals": false,
+          "why": "CR 1.16.10b: \"the corresponding effects cannot occur.\" CR 6.3.4: \"the run formally begins only after the attacked server is announced and any costs are paid.\""
+        }
+      ]
+    },
+    {
+      "id": "6.3.2b-costs-together#e",
+      "example": "6.3.2b-costs-together",
+      "confidence": "derived",
+      "rules": [
+        "5.2.7f",
+        "5.2.2",
+        "9.5.7b",
+        "6.3.2b",
+        "6.3.4",
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b"
+      ],
+      "cards": [
+        "Service Outage",
+        "Earth Station: SEA Headquarters"
+      ],
+      "position": "It is the Runner's action phase and the Runner has made no run this turn. No ice is installed and the Corp has no bad publicity. Service Outage is the active current. The Corp's identity is Earth Station: SEA Headquarters, on its front side. The Runner has 4 clicks and 2 credits.",
+      "steps": [
+        {
+          "label": "run-hq",
+          "do": "The Runner takes the basic action \"[click]: Run any server.\" naming HQ and pays every cost of it. If the engine takes the move, read the state once the run has begun (the paid ability window of step 6.9.1e), before either player acts in it. If it refuses the move, read the state as it stands."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run-hq",
+          "observe": "legal(run-hq)",
+          "equals": true,
+          "why": "Running HQ with the basic action costs [click] (CR 5.2.7f) and 2 credits: Service Outage's \"As an additional cost to run for the first time during their turn, the Runner must spend 1[credit].\" and Earth Station's \"As an additional cost to run HQ, the Runner must pay 1[credit].\" The Runner has 4 clicks and 2 credits and can pay it all at once (CR 1.16.10b, CR 1.16.1)."
+        },
+        {
+          "at": "run-hq",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "CR 5.2.7f: \"[click]: Run any server.\" Neither additional cost has a click in it. 4 - 1 = 3."
+        },
+        {
+          "at": "run-hq",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "CR 6.3.2b: \"Any costs to run a server must be paid at the time that server is announced as the attacked server.\" 2 - 1 (Service Outage) - 1 (Earth Station) = 0. The Corp has no bad publicity, so nothing is added at CR 6.9.1b."
+        },
+        {
+          "at": "run-hq",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 6.3.4: \"the run formally begins only after the attacked server is announced and any costs are paid.\" With no ice the run is in its Initiation Phase window (CR 6.9.1e)."
+        },
+        {
+          "at": "run-hq",
+          "observe": "run.server",
+          "equals": "HQ",
+          "why": "Not a README key: the server the run in progress is attacking, named as the README names servers. The Runner named HQ and paid for it. CR 6.3.2: \"the Runner announces a server to be the attacked server\", here HQ."
+        }
+      ]
+    },
+    {
+      "id": "6.3.2b-costs-together#f",
+      "example": "6.3.2b-costs-together",
+      "confidence": "derived",
+      "rules": [
+        "5.2.7f",
+        "5.2.2",
+        "9.5.7b",
+        "6.3.2b",
+        "6.3.4",
+        "1.16.1",
+        "1.16.10",
+        "1.16.10b"
+      ],
+      "cards": [
+        "Service Outage",
+        "Earth Station: SEA Headquarters"
+      ],
+      "position": "It is the Runner's action phase and the Runner has made no run this turn. No ice is installed and the Corp has no bad publicity. Service Outage is the active current. The Corp's identity is Earth Station: SEA Headquarters, on its front side. The Runner has 4 clicks and 1 credit.",
+      "steps": [
+        {
+          "label": "run-rd",
+          "do": "The Runner takes the basic action \"[click]: Run any server.\" naming R&D and pays every cost of it. If the engine takes the move, read the state once the run has begun (the paid ability window of step 6.9.1e), before either player acts in it. If it refuses the move, read the state as it stands."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run-rd",
+          "observe": "legal(run-rd)",
+          "equals": true,
+          "why": "Running R&D with the basic action costs [click] (CR 5.2.7f) and 1 credit: Service Outage's \"As an additional cost to run for the first time during their turn, the Runner must spend 1[credit].\" Earth Station adds nothing: \"As an additional cost to run HQ\". The Runner has 4 clicks and 1 credit (CR 1.16.10b)."
+        },
+        {
+          "at": "run-rd",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "CR 5.2.7f: \"[click]: Run any server.\" 4 - 1 = 3."
+        },
+        {
+          "at": "run-rd",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "CR 6.3.2b: \"Any costs to run a server must be paid at the time that server is announced as the attacked server.\" 1 - 1 (Service Outage) = 0."
+        },
+        {
+          "at": "run-rd",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 6.3.4: \"the run formally begins only after the attacked server is announced and any costs are paid.\" With no ice the run is in its Initiation Phase window (CR 6.9.1e)."
+        },
+        {
+          "at": "run-rd",
+          "observe": "run.server",
+          "equals": "R&D",
+          "why": "Not a README key: the server the run in progress is attacking, named as the README names servers. The Runner named R&D and paid for it. CR 6.3.2: \"the Runner announces a server to be the attacked server\", here R&D."
+        }
+      ]
+    },
+    {
+      "id": "6.3.2b-costs-together#g",
+      "example": "6.3.2b-costs-together",
+      "confidence": "derived",
+      "rules": [
+        "5.2.7e",
+        "5.2.2c",
+        "8.6.7",
+        "6.3.2b",
+        "6.3.4",
+        "1.16.1",
+        "1.16.10c"
+      ],
+      "cards": [
+        "Swift",
+        "Dirty Laundry",
+        "Ruhr Valley"
+      ],
+      "position": "It is the Runner's action phase and the Runner has made no run this turn. No ice is installed and the Corp has no bad publicity. No current is active. Swift is installed and the Runner has played no run event this turn. Ruhr Valley is rezzed in the root of Archives. The Runner has 1 click, 5 credits and Dirty Laundry in the grip.",
+      "steps": [
+        {
+          "label": "dirty-laundry",
+          "do": "The Runner takes the basic action \"[click]: Play 1 event from the grip.\" with Dirty Laundry, names Archives for its \"Run any server.\" and pays every cost. If the engine takes the move, read the state once the run has begun (the paid ability window of step 6.9.1e), before either player acts in it. If it refuses the move, read the state as it stands."
+        }
+      ],
+      "expect": [
+        {
+          "at": "dirty-laundry",
+          "observe": "legal(dirty-laundry)",
+          "equals": true,
+          "why": "Playing Dirty Laundry costs [click] (CR 5.2.7e) and its play cost of 2 credits, which the Runner has; Ruhr Valley's click is \"an additional cost to make a run on this server\", not a cost to play the event, and CR 6.3.2b has it \"paid at the time that server is announced as the attacked server\", which is step 8.6.7f. Before that, at steps 8.6.7d-e, Swift resolves: \"The first time each turn you play a run event, gain [click].\" Its ruling: \"Before making a run. Swift's ability meets its trigger condition at step 8.6.4 of playing an event, and resolves in step 8.6.5, before the play abilities of the event itself are resolved.\" So the Runner holds 1 click when Archives is announced, and Archives may be named."
+        },
+        {
+          "at": "dirty-laundry",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "1 - 1 (the play action, CR 5.2.7e) = 0; + 1 (Swift, CR 8.6.7d-e and CR 5.2.2c) = 1; - 1 (Ruhr Valley, paid when Archives is announced, CR 6.3.2b) = 0."
+        },
+        {
+          "at": "dirty-laundry",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "CR 8.6.7b: \"Pay the play cost.\" 5 - 2 = 3. Ruhr Valley's cost has no credits in it, and Dirty Laundry's 5 credits come only \"When that run ends, if it was successful\"."
+        },
+        {
+          "at": "dirty-laundry",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 6.3.4: \"the run formally begins only after the attacked server is announced and any costs are paid.\" With no ice the run is in its Initiation Phase window (CR 6.9.1e)."
+        },
+        {
+          "at": "dirty-laundry",
+          "observe": "run.server",
+          "equals": "Archives",
+          "why": "Not a README key: the server the run in progress is attacking, named as the README names servers. The Runner named Archives and paid Ruhr Valley's click with the click Swift gave. CR 6.3.2: \"the Runner announces a server to be the attacked server\", here Archives."
+        }
+      ]
+    },
+    {
+      "id": "6.3.2b-costs-together#h",
+      "example": "6.3.2b-costs-together",
+      "confidence": "derived",
+      "rules": [
+        "5.2.7e",
+        "5.2.2c",
+        "8.6.7",
+        "9.1.2",
+        "6.3.2b",
+        "6.3.4",
+        "1.16.1",
+        "1.16.10c"
+      ],
+      "cards": [
+        "Early Bird",
+        "Ken \"Express\" Tenma: Disappeared Clone",
+        "Earth Station: SEA Headquarters",
+        "Swift"
+      ],
+      "position": "It is the Runner's action phase and the Runner has made no run this turn. No ice is installed and the Corp has no bad publicity. No current is active. The Runner's identity is Ken \"Express\" Tenma: Disappeared Clone and the Runner has played no run event this turn. The Corp's identity is Earth Station: SEA Headquarters, on its front side. The Runner has all 4 clicks (this is the first click of the turn), 1 credit and Early Bird in the grip.",
+      "steps": [
+        {
+          "label": "early-bird",
+          "do": "The Runner takes the basic action \"[click]: Play 1 event from the grip.\" with Early Bird as the first click, names HQ for its \"Run any server.\" and pays every cost. If the engine takes the move, read the state once the run has begun (the paid ability window of step 6.9.1e), before either player acts in it. If it refuses the move, read the state as it stands."
+        }
+      ],
+      "expect": [
+        {
+          "at": "early-bird",
+          "observe": "legal(early-bird)",
+          "equals": true,
+          "why": "Playing Early Bird costs [click] (CR 5.2.7e) and its play cost of 1 credit, which the Runner has, and it is the first click (\"Play only as your first click.\"). Earth Station's \"As an additional cost to run HQ, the Runner must pay 1[credit].\" is a cost of the run, not of playing the event: CR 6.3.2b has it \"paid at the time that server is announced as the attacked server\", in step 8.6.7f. Before that, at steps 8.6.7d-e, Ken resolves: \"The first time each turn you play a run event, gain 1[credit].\" (CR 5.2.2c: such an ability \"resolves after the action's trigger cost is paid, before the effects of the action itself\"; Swift's ruling says the same of the same wording.) So the Runner holds 1 credit when HQ is announced, and HQ may be named."
+        },
+        {
+          "at": "early-bird",
+          "observe": "runner.clicks",
+          "equals": 4,
+          "why": "4 - 1 (the play action, CR 5.2.7e) = 3; + 1 (Early Bird: \"Gain [click].\", resolved before its \"Run any server.\", CR 9.1.2) = 4. Earth Station's cost has no click in it."
+        },
+        {
+          "at": "early-bird",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "1 - 1 (play cost, CR 8.6.7b) = 0; + 1 (Ken, CR 8.6.7d-e) = 1; - 1 (Earth Station, paid when HQ is announced, CR 6.3.2b) = 0. The Corp has no bad publicity (CR 6.9.1b)."
+        },
+        {
+          "at": "early-bird",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 6.3.4: \"the run formally begins only after the attacked server is announced and any costs are paid.\" With no ice the run is in its Initiation Phase window (CR 6.9.1e)."
+        },
+        {
+          "at": "early-bird",
+          "observe": "run.server",
+          "equals": "HQ",
+          "why": "Not a README key: the server the run in progress is attacking, named as the README names servers. The Runner named HQ and paid Earth Station's credit with the credit Ken gave. CR 6.3.2: \"the Runner announces a server to be the attacked server\", here HQ."
+        }
+      ]
+    },
+    {
+      "id": "6.3.2b-costs-answers#a",
+      "example": "6.3.2b-costs-answers",
+      "confidence": "derived",
+      "rules": [
+        "5.2.7e",
+        "5.2.2c",
+        "1.16.2c",
+        "8.6.2a",
+        "1.16.1d",
+        "8.6.7b",
+        "8.6.7d",
+        "8.6.7e",
+        "8.6.7f",
+        "10.3.2",
+        "6.3.2b",
+        "6.9.1a",
+        "1.16.10b"
+      ],
+      "cards": [
+        "Bribery",
+        "Ken \"Express\" Tenma: Disappeared Clone",
+        "Earth Station: SEA Headquarters"
+      ],
+      "position": "Runner's turn, action phase: 4 clicks, 0 credits in the credit pool, no click spent and no run event played yet this turn. Runner identity: Ken \"Express\" Tenma: Disappeared Clone (\"The first time each turn you play a run event, gain 1[credit].\"). Bribery is in the grip. Bribery is a run event whose play cost is X credits (the lookup prints \"playCost 0\" for an X cost, as it does for Psychographics, which the example under CR 1.16.2c calls \"a play cost of X\"). Corp identity: Earth Station: SEA Headquarters on its unflipped side, which reads \"As an additional cost to run HQ, the Runner must pay 1[credit].\" No ice protects HQ. Nothing else on either side gives or takes credits.",
+      "steps": [
+        {
+          "label": "play-bribery",
+          "do": "The Runner takes the basic action \"[click]: Play 1 event from the grip.\" with Bribery, chooses X = 0 and makes Bribery's run on HQ, paying each cost when it comes due (in whichever order the engine asks for X and for the server). If the engine takes the move, read the state once the run has begun (the paid ability window of step 6.9.1e), before either player acts in it. If it refuses the move, read the state as it stands."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-bribery",
+          "observe": "legal(play-bribery)",
+          "equals": true,
+          "why": "The play cost is the click of the basic action (CR 5.2.7e) plus X = 0 credits, and \"A cost of 0 can still be paid\" (CR 1.16.1d). X is chosen \"at the time the play cost is paid\" (CR 8.6.2a), which is step 8.6.7b. The 1 credit to run HQ is not part of the play cost: \"Any costs to run a server must be paid at the time that server is announced as the attacked server\" (CR 6.3.2b), and the server is announced at step 6.9.1a, inside \"Make a run.\" at step 8.6.7f. Between the two, Ken's ability has paid out (see runner.credits), so the Runner can pay it."
+        },
+        {
+          "at": "play-bribery",
+          "observe": "run.active",
+          "equals": true,
+          "why": "Bribery: \"Make a run.\" When HQ is announced the Runner holds the 1 credit from Ken and pays Earth Station's \"As an additional cost to run HQ, the Runner must pay 1[credit].\" in full (CR 6.3.2b, 1.16.10b), so the run begins."
+        },
+        {
+          "at": "play-bribery",
+          "observe": "run.server",
+          "equals": "HQ",
+          "why": "HQ is the server the Runner announces at step 6.9.1a, and its cost to run was paid (CR 6.3.2b)."
+        },
+        {
+          "at": "play-bribery",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "0 - 0 (X, step 8.6.7b) + 1 (Ken: \"The first time each turn you play a run event, gain 1[credit].\" Its condition is met at step 8.6.7d and it resolves in the reaction window after the checkpoint of step 8.6.7e, CR 10.3.2; CR 5.2.2c: such an ability \"resolves after the action's trigger cost is paid, before the effects of the action itself\") - 1 (Earth Station, paid when HQ is announced, CR 6.3.2b) = 0."
+        },
+        {
+          "at": "play-bribery",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "One click for the basic action to play an event (CR 5.2.7e). Nothing here adds a click to the cost."
+        }
+      ]
+    },
+    {
+      "id": "6.3.2b-costs-answers#b",
+      "example": "6.3.2b-costs-answers",
+      "confidence": "derived",
+      "rules": [
+        "5.2.7e",
+        "5.2.2c",
+        "1.16.1",
+        "1.16.2c",
+        "8.6.2a",
+        "8.6.7b",
+        "8.6.7d",
+        "8.6.7e",
+        "8.6.7f",
+        "10.3.2",
+        "6.3.2b",
+        "6.9.1a",
+        "1.16.10b"
+      ],
+      "cards": [
+        "Bribery",
+        "Ken \"Express\" Tenma: Disappeared Clone",
+        "Earth Station: SEA Headquarters"
+      ],
+      "position": "Runner's turn, action phase: 4 clicks, 2 credits in the credit pool, no click spent and no run event played yet this turn. Runner identity: Ken \"Express\" Tenma: Disappeared Clone (\"The first time each turn you play a run event, gain 1[credit].\"). Bribery is in the grip. Bribery is a run event whose play cost is X credits (the lookup prints \"playCost 0\" for an X cost, as it does for Psychographics, which the example under CR 1.16.2c calls \"a play cost of X\"). Corp identity: Earth Station: SEA Headquarters on its unflipped side, which reads \"As an additional cost to run HQ, the Runner must pay 1[credit].\" No ice protects HQ. Nothing else on either side gives or takes credits.",
+      "steps": [
+        {
+          "label": "x-0",
+          "do": "From the starting position: the Runner takes the basic action to play Bribery, chooses X = 0 and makes Bribery's run on HQ, paying each cost when it comes due (in whichever order the engine asks for X and for the server). The move counts as legal only if it can end in a run on HQ with X = 0."
+        },
+        {
+          "label": "x-1",
+          "do": "From the starting position: the Runner takes the basic action to play Bribery, chooses X = 1 and makes Bribery's run on HQ, paying each cost when it comes due (in whichever order the engine asks for X and for the server). The move counts as legal only if it can end in a run on HQ with X = 1."
+        },
+        {
+          "label": "x-2",
+          "do": "From the starting position: the Runner takes the basic action to play Bribery, chooses X = 2 and makes Bribery's run on HQ, paying each cost when it comes due (in whichever order the engine asks for X and for the server). The move counts as legal only if it can end in a run on HQ with X = 2."
+        },
+        {
+          "label": "x-3",
+          "do": "From the starting position: the Runner takes the basic action to play Bribery, chooses X = 3 and makes Bribery's run on HQ, paying each cost when it comes due (in whichever order the engine asks for X and for the server). The move counts as legal only if it can end in a run on HQ with X = 3."
+        },
+        {
+          "label": "play-highest",
+          "do": "From the starting position: the Runner plays Bribery with the highest X the engine allows for a run on HQ, and makes the run on HQ. If the engine takes the move, read the state once the run has begun (the paid ability window of step 6.9.1e), before either player acts in it. If it refuses the move, read the state as it stands."
+        }
+      ],
+      "expect": [
+        {
+          "at": "x-0",
+          "observe": "legal(x-0)",
+          "equals": true,
+          "why": "X is \"a positive integer or 0\" (CR 1.16.2c). Paying 0 leaves 2 credits, Ken adds 1, and the 1 credit to run HQ is paid when HQ is announced (CR 6.3.2b)."
+        },
+        {
+          "at": "x-1",
+          "observe": "legal(x-1)",
+          "equals": true,
+          "why": "The Runner can pay 1 of 2 credits at step 8.6.7b; 1 left + 1 from Ken covers the 1 credit to run HQ (CR 6.3.2b)."
+        },
+        {
+          "at": "x-2",
+          "observe": "legal(x-2)",
+          "equals": true,
+          "why": "The Runner can pay 2 of 2 credits at step 8.6.7b (CR 8.6.2a: X is chosen \"at the time the play cost is paid\"). That leaves 0, but the cost to run HQ is only due \"at the time that server is announced as the attacked server\" (CR 6.3.2b), in step 8.6.7f. Before that, Ken's \"gain 1[credit]\" has resolved (condition met at 8.6.7d, resolved after the checkpoint of 8.6.7e; CR 5.2.2c, 10.3.2), so the Runner has the 1 credit Earth Station asks for."
+        },
+        {
+          "at": "x-3",
+          "observe": "legal(x-3)",
+          "equals": false,
+          "why": "The play cost is paid at step 8.6.7b, before Ken's credit exists (his condition is only met at step 8.6.7d). With 2 credits the Runner cannot pay 3: \"If a player cannot pay the full cost of an action or ability all at once ... they cannot use the effect associated with that cost\" (CR 1.16.1)."
+        },
+        {
+          "at": "play-highest",
+          "observe": "run.active",
+          "equals": true,
+          "why": "With X = 2 paid, Ken's credit pays Earth Station's cost when HQ is announced (CR 6.3.2b), and Bribery's \"Make a run.\" begins the run."
+        },
+        {
+          "at": "play-highest",
+          "observe": "run.server",
+          "equals": "HQ",
+          "why": "HQ is announced at step 6.9.1a and its cost to run was paid (CR 6.3.2b)."
+        },
+        {
+          "at": "play-highest",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "2 - 2 (X = 2, the highest payable value, step 8.6.7b) + 1 (Ken, after step 8.6.7e) - 1 (Earth Station, on announcing HQ, CR 6.3.2b) = 0."
+        }
+      ]
+    },
+    {
+      "id": "6.3.2b-costs-answers#c",
+      "example": "6.3.2b-costs-answers",
+      "confidence": "derived",
+      "rules": [
+        "5.2.7e",
+        "1.16.1",
+        "1.16.2c",
+        "8.6.2a",
+        "8.6.7b",
+        "8.6.7f",
+        "6.3.2b",
+        "6.9.1a",
+        "1.16.10b"
+      ],
+      "cards": [
+        "Bribery",
+        "Earth Station: SEA Headquarters"
+      ],
+      "position": "Runner's turn, action phase: 4 clicks, 2 credits in the credit pool, no click spent and no run event played yet this turn. Runner identity: one with no ability that gives credits, changes a cost or otherwise touches playing an event or making a run. Bribery is in the grip. Bribery is a run event whose play cost is X credits (the lookup prints \"playCost 0\" for an X cost, as it does for Psychographics, which the example under CR 1.16.2c calls \"a play cost of X\"). Corp identity: Earth Station: SEA Headquarters on its unflipped side, which reads \"As an additional cost to run HQ, the Runner must pay 1[credit].\" No ice protects HQ. Nothing else on either side gives or takes credits.",
+      "steps": [
+        {
+          "label": "x-0",
+          "do": "From the starting position: the Runner takes the basic action to play Bribery, chooses X = 0 and makes Bribery's run on HQ, paying each cost when it comes due (in whichever order the engine asks for X and for the server). The move counts as legal only if it can end in a run on HQ with X = 0."
+        },
+        {
+          "label": "x-1",
+          "do": "From the starting position: the Runner takes the basic action to play Bribery, chooses X = 1 and makes Bribery's run on HQ, paying each cost when it comes due (in whichever order the engine asks for X and for the server). The move counts as legal only if it can end in a run on HQ with X = 1."
+        },
+        {
+          "label": "x-2",
+          "do": "From the starting position: the Runner takes the basic action to play Bribery, chooses X = 2 and makes Bribery's run on HQ, paying each cost when it comes due (in whichever order the engine asks for X and for the server). The move counts as legal only if it can end in a run on HQ with X = 2."
+        },
+        {
+          "label": "x-3",
+          "do": "From the starting position: the Runner takes the basic action to play Bribery, chooses X = 3 and makes Bribery's run on HQ, paying each cost when it comes due (in whichever order the engine asks for X and for the server). The move counts as legal only if it can end in a run on HQ with X = 3."
+        }
+      ],
+      "expect": [
+        {
+          "at": "x-0",
+          "observe": "legal(x-0)",
+          "equals": true,
+          "why": "X may be 0 (CR 1.16.2c). The Runner keeps 2 credits and pays Earth Station's 1 credit when HQ is announced (CR 6.3.2b)."
+        },
+        {
+          "at": "x-1",
+          "observe": "legal(x-1)",
+          "equals": true,
+          "why": "Paying X = 1 at step 8.6.7b leaves 1 credit, which pays Earth Station's \"As an additional cost to run HQ, the Runner must pay 1[credit].\" when HQ is announced (CR 6.3.2b)."
+        },
+        {
+          "at": "x-2",
+          "observe": "legal(x-2)",
+          "equals": false,
+          "why": "X = 2 can be paid for the play cost, but it is paid at step 8.6.7b and leaves 0 credits, and no ability gives a credit before the run. The cost to run HQ \"must be paid at the time that server is announced as the attacked server\" (CR 6.3.2b), in step 8.6.7f; with 0 credits it cannot be paid, so \"they cannot use the effect associated with that cost\" (CR 1.16.1; CR 1.16.10b: \"the corresponding effects cannot occur\"). Bribery with X = 2 can still run a server other than HQ, so what is refused is HQ with X = 2, whether the engine refuses the pair up front or stops offering HQ once 2 credits are spent."
+        },
+        {
+          "at": "x-3",
+          "observe": "legal(x-3)",
+          "equals": false,
+          "why": "With 2 credits the Runner cannot pay a play cost of 3 (CR 1.16.1), on any server."
+        }
+      ]
+    },
+    {
+      "id": "6.3.2b-costs-answers#d",
+      "example": "6.3.2b-costs-answers",
+      "confidence": "derived",
+      "rules": [
+        "5.2.7e",
+        "8.6.7b",
+        "8.6.7f",
+        "9.1.2",
+        "1.8.4a",
+        "1.8.6",
+        "6.3.2b",
+        "6.9.1a"
+      ],
+      "cards": [
+        "Reprise",
+        "Ruhr Valley",
+        "PAD Campaign"
+      ],
+      "position": "Runner's turn, action phase. The Runner stole an agenda earlier this turn, and now has 1 click and 2 credits. Reprise (run event, play cost 2; \"Play only if you stole an agenda this turn. Add 1 installed Corp card to HQ. You may run any server.\") is in the grip. Ruhr Valley is rezzed in the root of R&D (\"As an additional cost to make a run on this server, the Runner must spend [click].\"). PAD Campaign is installed in a remote server. The Runner identity has no ability touching this, and nothing else adds or removes a cost.",
+      "steps": [
+        {
+          "label": "reprise",
+          "do": "The Runner takes the basic action \"[click]: Play 1 event from the grip.\" with Reprise, meaning to run R&D with it, and pays the click and 2 credits."
+        },
+        {
+          "label": "add-ruhr",
+          "do": "For \"Add 1 installed Corp card to HQ.\", the Runner chooses Ruhr Valley."
+        },
+        {
+          "label": "run-rd",
+          "do": "For \"You may run any server.\", the Runner runs R&D. If the engine takes the move, read the state once the run has begun (the paid ability window of step 6.9.1e), before either player acts in it. If it refuses the move, read the state as it stands."
+        }
+      ],
+      "expect": [
+        {
+          "at": "reprise",
+          "observe": "legal(reprise)",
+          "equals": true,
+          "why": "Reprise's restriction \"Play only if you stole an agenda this turn.\" is met, and the Runner can pay the click of the basic action (CR 5.2.7e) and the play cost of 2. Ruhr Valley's click is a cost to run R&D, not to play Reprise: it is due only \"at the time that server is announced as the attacked server\" (CR 6.3.2b), during step 8.6.7f, and \"You may run any server.\" is optional. So the Runner having no click left for it does not stop the play."
+        },
+        {
+          "at": "add-ruhr",
+          "observe": "zone(Ruhr Valley)",
+          "equals": "hq",
+          "why": "Reprise: \"Add 1 installed Corp card to HQ.\" Ruhr Valley is an installed Corp card."
+        },
+        {
+          "at": "run-rd",
+          "observe": "legal(run-rd)",
+          "equals": true,
+          "why": "Play abilities resolve their instructions in the order printed (CR 9.1.2), so Ruhr Valley is in HQ before \"You may run any server.\" Cards are inactive in HQ (CR 1.8.4a) and an ability is active only while its card is (CR 1.8.6), so when R&D is announced (CR 6.3.2b, step 6.9.1a) there is no additional cost to run it. The Runner needs no click."
+        },
+        {
+          "at": "run-rd",
+          "observe": "run.active",
+          "equals": true,
+          "why": "Reprise: \"You may run any server.\" The Runner announces R&D with no cost to pay, and the run begins."
+        },
+        {
+          "at": "run-rd",
+          "observe": "run.server",
+          "equals": "R&D",
+          "why": "R&D is the server the Runner announces (step 6.9.1a)."
+        },
+        {
+          "at": "run-rd",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "1 - 1 for the basic action to play an event (CR 5.2.7e). Ruhr Valley is in HQ and asks for nothing."
+        },
+        {
+          "at": "run-rd",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "2 - 2 for Reprise's play cost (step 8.6.7b)."
+        }
+      ]
+    },
+    {
+      "id": "6.3.2b-costs-answers#e",
+      "example": "6.3.2b-costs-answers",
+      "confidence": "derived",
+      "rules": [
+        "5.2.7e",
+        "8.6.7b",
+        "8.6.7f",
+        "9.1.2",
+        "1.16.1",
+        "1.16.10b",
+        "6.3.2b",
+        "6.9.1a"
+      ],
+      "cards": [
+        "Reprise",
+        "Ruhr Valley",
+        "PAD Campaign"
+      ],
+      "position": "Runner's turn, action phase. The Runner stole an agenda earlier this turn, and now has 1 click and 2 credits. Reprise (run event, play cost 2; \"Play only if you stole an agenda this turn. Add 1 installed Corp card to HQ. You may run any server.\") is in the grip. Ruhr Valley is rezzed in the root of R&D (\"As an additional cost to make a run on this server, the Runner must spend [click].\"). PAD Campaign is installed in a remote server. The Runner identity has no ability touching this, and nothing else adds or removes a cost.",
+      "steps": [
+        {
+          "label": "reprise",
+          "do": "The Runner takes the basic action \"[click]: Play 1 event from the grip.\" with Reprise, meaning to run R&D with it, and pays the click and 2 credits."
+        },
+        {
+          "label": "add-pad",
+          "do": "For \"Add 1 installed Corp card to HQ.\", the Runner chooses PAD Campaign."
+        },
+        {
+          "label": "run-rd",
+          "do": "For \"You may run any server.\", the Runner tries to run R&D. If the engine refuses or does not offer R&D, the Runner runs no other server (declines the optional run), and the state is read once Reprise has finished resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "reprise",
+          "observe": "legal(reprise)",
+          "equals": true,
+          "why": "Reprise's restriction \"Play only if you stole an agenda this turn.\" is met, and the Runner can pay the click of the basic action (CR 5.2.7e) and the play cost of 2. Ruhr Valley's click is a cost to run R&D, not to play Reprise: it is due only \"at the time that server is announced as the attacked server\" (CR 6.3.2b), during step 8.6.7f, and \"You may run any server.\" is optional. So the Runner having no click left for it does not stop the play."
+        },
+        {
+          "at": "add-pad",
+          "observe": "zone(PAD Campaign)",
+          "equals": "hq",
+          "why": "Reprise: \"Add 1 installed Corp card to HQ.\" PAD Campaign is an installed Corp card."
+        },
+        {
+          "at": "run-rd",
+          "observe": "legal(run-rd)",
+          "equals": false,
+          "why": "Ruhr Valley is still rezzed in the root of R&D: \"As an additional cost to make a run on this server, the Runner must spend [click].\" That cost \"must be paid at the time that server is announced as the attacked server\" (CR 6.3.2b). The Runner spent their only click on the basic action to play Reprise and has 0, so cannot pay it, and \"the corresponding effects cannot occur\" (CR 1.16.10b; CR 1.16.1)."
+        },
+        {
+          "at": "run-rd",
+          "observe": "run.active",
+          "equals": false,
+          "why": "The run on R&D cannot be initiated (CR 6.3.2b, 1.16.10b), and \"You may run any server.\" is optional, so with no other server chosen no run begins."
+        },
+        {
+          "at": "run-rd",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "1 - 1 for the basic action to play an event (CR 5.2.7e). Ruhr Valley's cost was not paid: \"they do not pay any of the costs\" (CR 1.16.10b)."
+        }
+      ]
+    },
+    {
+      "id": "6.3.2b-costs-answers#f",
+      "example": "6.3.2b-costs-answers",
+      "confidence": "derived",
+      "rules": [
+        "9.12.3e",
+        "1.16.10a",
+        "1.16.10b",
+        "5.2.7b",
+        "5.2.7f",
+        "5.2.3a"
+      ],
+      "cards": [
+        "Always Be Running",
+        "Enhanced Login Protocol"
+      ],
+      "position": "Start of the Runner's action phase: the Runner has 4 clicks, has spent no click and made no run this turn. Always Be Running is installed (\"The first [click] you spend each turn must be spent to take the basic action to play an event or the basic action to run a server. You cannot take the action to play an event this way except if you play a run event.\"). Enhanced Login Protocol is the Corp's active current (\"As an additional cost to take the basic action to run a server for the first time each turn, the Runner must spend [click].\"). The grip holds no run event. Nothing else adds a cost to run or limits the Runner's actions.",
+      "steps": [
+        {
+          "label": "decline",
+          "do": "Before spending any click, the Runner declines to pay Enhanced Login Protocol's additional [click] for the basic action to run a server, and so makes no run."
+        },
+        {
+          "label": "gain-credit",
+          "do": "The Runner then takes the basic action \"[click]: Gain 1[credit].\" with the first click they spend this turn."
+        }
+      ],
+      "expect": [
+        {
+          "at": "decline",
+          "observe": "legal(decline)",
+          "equals": true,
+          "why": "\"A singular \"must\" ability cannot force a player to pay an additional cost they wish to decline\" (CR 9.12.3e), and a player forced to carry out an effect that has an additional cost \"may decline to pay the additional cost, even if they are able to pay it\" (CR 1.16.10a). CR 9.12.3e's example: \"If Service Outage is active and the Runner has Always Be Running installed, the Runner can decline to pay the additional 1[credit] to make a run with their first [click], thus satisfying the \"must\" of Always Be Running and allowing them to spend their first click on a different action.\" Enhanced Login Protocol's click is an additional cost on the same basic action as Service Outage's credit. With no run event in the grip, Always Be Running's other option (play a run event) cannot be carried out, so declining does not dodge a resolvable option."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.clicks",
+          "equals": 4,
+          "why": "Declining pays nothing: the additional cost and the click of the basic action are paid together or not at all, \"they do not pay any of the costs\" (CR 1.16.10b)."
+        },
+        {
+          "at": "decline",
+          "observe": "run.active",
+          "equals": false,
+          "why": "Declining the additional cost prevents the effect from occurring (CR 1.16.10a; CR 1.16.10b: \"the corresponding effects cannot occur\"). No server is announced."
+        },
+        {
+          "at": "gain-credit",
+          "observe": "legal(gain-credit)",
+          "equals": true,
+          "why": "CR 9.12.3e's example: \"If Service Outage is active and the Runner has Always Be Running installed, the Runner can decline to pay the additional 1[credit] to make a run with their first [click], thus satisfying the \"must\" of Always Be Running and allowing them to spend their first click on a different action.\" \"[click]: Gain 1[credit].\" is a basic action always available to the Runner (CR 5.2.7b)."
+        },
+        {
+          "at": "gain-credit",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "4 - 1 for \"[click]: Gain 1[credit].\" (CR 5.2.7b)."
+        }
+      ]
+    },
+    {
+      "id": "6.3.2b-costs-answers#g",
+      "example": "6.3.2b-costs-answers",
+      "confidence": "inferred",
+      "rules": [
+        "9.12.3e",
+        "1.16.1",
+        "1.16.10a",
+        "1.16.10b",
+        "1.17.3d",
+        "5.2.7b",
+        "5.2.7f",
+        "5.2.3a",
+        "1.11.3b"
+      ],
+      "cards": [
+        "Always Be Running",
+        "Enhanced Login Protocol"
+      ],
+      "position": "Start of the Runner's action phase: the Runner has 1 click, has spent no click and made no run this turn. The other clicks of the turn were lost when the turn began; losing a click is not spending one (CR 1.11.3b), so the next click spent is the first of the turn. Always Be Running is installed (\"The first [click] you spend each turn must be spent to take the basic action to play an event or the basic action to run a server. You cannot take the action to play an event this way except if you play a run event.\"). Enhanced Login Protocol is the Corp's active current (\"As an additional cost to take the basic action to run a server for the first time each turn, the Runner must spend [click].\"). The grip holds no run event. Nothing else adds a cost to run or limits the Runner's actions.",
+      "steps": [
+        {
+          "label": "pay",
+          "do": "From the starting position: the Runner takes the basic action \"[click]: Run any server.\" on Archives and pays Enhanced Login Protocol's additional [click]."
+        },
+        {
+          "label": "decline",
+          "do": "Before spending any click, the Runner declines to pay Enhanced Login Protocol's additional [click] for the basic action to run a server, and so makes no run. If the engine asks nothing because the cost cannot be paid, and leaves the Runner free to act without running, that counts as declined."
+        },
+        {
+          "label": "gain-credit",
+          "do": "The Runner then takes the basic action \"[click]: Gain 1[credit].\" with the first click they spend this turn."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pay",
+          "observe": "legal(pay)",
+          "equals": false,
+          "why": "The basic action costs [click] (CR 5.2.7f) and Enhanced Login Protocol adds [click], 2 clicks paid at once: \"A player must pay all additional costs simultaneously with the cost that is being added to ... If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur\" (CR 1.16.10b). The Runner has 1."
+        },
+        {
+          "at": "decline",
+          "observe": "legal(decline)",
+          "equals": true,
+          "why": "Reading chosen: not being able to pay an additional cost stands with not wishing to. CR 1.16.10a lets a player decline \"even if they are able to pay it\", which takes for granted that one who is unable is not held to the effect, and CR 1.17.3d puts the two side by side (\"the Runner cannot or does not wish to pay it\"). \"A singular \"must\" ability cannot force a player to pay an additional cost they wish to decline\" (CR 9.12.3e). Rejected reading: that only a Runner who could pay may decline, so one who cannot is still bound by Always Be Running."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.clicks",
+          "equals": 1,
+          "why": "No cost is paid: \"they do not pay any of the costs\" (CR 1.16.10b)."
+        },
+        {
+          "at": "decline",
+          "observe": "run.active",
+          "equals": false,
+          "why": "The run cannot be initiated without its full cost (CR 1.16.10b, 6.3.2b)."
+        },
+        {
+          "at": "gain-credit",
+          "observe": "legal(gain-credit)",
+          "equals": true,
+          "why": "Reading chosen: as in CR 9.12.3e's example: \"If Service Outage is active and the Runner has Always Be Running installed, the Runner can decline to pay the additional 1[credit] to make a run with their first [click], thus satisfying the \"must\" of Always Be Running and allowing them to spend their first click on a different action.\" The same holds when the Runner does not pay because they cannot (CR 1.16.10a, 1.17.3d): the \"must\" is satisfied and the click is free for \"[click]: Gain 1[credit].\" (CR 5.2.7b). Rejected reading: Always Be Running is a restriction that only an actual run or run event lifts, so with the run unaffordable the Runner's one click could not be spent on any action this turn. The example under CR 9.12.3e does not fit that reading, since it frees the click with no run made."
+        },
+        {
+          "at": "gain-credit",
+          "observe": "runner.clicks",
+          "equals": 0,
+          "why": "1 - 1 for \"[click]: Gain 1[credit].\" (CR 5.2.7b)."
+        }
+      ]
+    },
+    {
+      "id": "6.3.2b-costs-answers#h",
+      "example": "6.3.2b-costs-answers",
+      "confidence": "derived",
+      "rules": [
+        "5.2.7f",
+        "5.2.3a",
+        "5.2.2",
+        "6.3.2b",
+        "6.3.4",
+        "6.9.1a",
+        "1.16.10b"
+      ],
+      "cards": [
+        "Always Be Running",
+        "Enhanced Login Protocol"
+      ],
+      "position": "Start of the Runner's action phase: the Runner has 4 clicks, has spent no click and made no run this turn. Always Be Running is installed (\"The first [click] you spend each turn must be spent to take the basic action to play an event or the basic action to run a server. You cannot take the action to play an event this way except if you play a run event.\"). Enhanced Login Protocol is the Corp's active current (\"As an additional cost to take the basic action to run a server for the first time each turn, the Runner must spend [click].\"). The grip holds no run event. Nothing else adds a cost to run or limits the Runner's actions. No ice protects Archives.",
+      "steps": [
+        {
+          "label": "run-archives",
+          "do": "The Runner takes the basic action \"[click]: Run any server.\" with the first click of the turn, announces Archives, and pays Enhanced Login Protocol's additional [click]. If the engine takes the move, read the state once the run has begun (the paid ability window of step 6.9.1e), before either player acts in it. If it refuses the move, read the state as it stands."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run-archives",
+          "observe": "legal(run-archives)",
+          "equals": true,
+          "why": "Running a server with the basic action is what Always Be Running asks of the first click, and the Runner can pay the whole cost, [click] plus Enhanced Login Protocol's [click], at once (CR 1.16.10b)."
+        },
+        {
+          "at": "run-archives",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "4 - 1 for \"[click]: Run any server.\" (CR 5.2.7f) - 1 for Enhanced Login Protocol (\"As an additional cost to take the basic action to run a server for the first time each turn, the Runner must spend [click].\"), both paid together when the run is initiated (CR 1.16.10b, 6.3.2b). The example under CR 6.3.4 says the same of this card: \"the additional click Enhanced Login Protocol requires them to spend is spent to initiate the run\"."
+        },
+        {
+          "at": "run-archives",
+          "observe": "run.active",
+          "equals": true,
+          "why": "Every cost to run was paid as Archives was announced (CR 6.3.2b), so the run begins (CR 6.3.4)."
+        },
+        {
+          "at": "run-archives",
+          "observe": "run.server",
+          "equals": "Archives",
+          "why": "Archives is the server the Runner announces (step 6.9.1a)."
         }
       ]
     }

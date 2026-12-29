@@ -1,6 +1,9 @@
 /** Earth Station / Reduced Service / Cold Site: additional cost to initiate a run. */
 
 import { abilitiesSuppressed } from "../continuous/abilities.js";
+import { canPayAll } from "../keywordsAndCredits/payability.js";
+import type { CostSpec } from "../types/abilities.js";
+import type { CardInstance } from "../types/card.js";
 import type { GameState } from "../types/game.js";
 import type { ServerId } from "../types/servers.js";
 
@@ -92,4 +95,38 @@ export function additionalRunInitiateTax(
   return requireForfeitAgenda
     ? { credits, clicks, requireForfeitAgenda: true }
     : { credits, clicks };
+}
+
+/** The additional costs to run on `serverId`, as one cost (CR 6.3.2b). */
+function costToRun(state: GameState, serverId: ServerId): CostSpec {
+  const tax = additionalRunInitiateTax(state, serverId);
+  return {
+    clicks: tax.clicks,
+    credits: tax.credits,
+    forfeitAgenda: tax.requireForfeitAgenda,
+  };
+}
+
+/**
+ * The Runner can pay the additional costs to run on `serverId` together with
+ * `cost`, what the action or ability that starts the run costs (CR 6.3.2b,
+ * 1.16.10b).
+ */
+export function canPayToRun(
+  state: GameState,
+  serverId: ServerId,
+  cost: CostSpec,
+  source?: CardInstance,
+): boolean {
+  return canPayAll(state, "runner", [
+    { cost, source },
+    { cost: costToRun(state, serverId) },
+  ]);
+}
+
+/** Running on `serverId` has an additional cost (CR 6.3.2b). */
+export function hasCostToRun(state: GameState, serverId: ServerId): boolean {
+  const cost = costToRun(state, serverId);
+  // Stryker disable next-line ConditionalExpression: equivalent: it only skips trial plays that nothing can refuse
+  return Boolean(cost.clicks || cost.credits || cost.forfeitAgenda);
 }

@@ -236,6 +236,7 @@ export const sourceScanTests = new Set([
   "tests/effects/kind-liveness.test.ts",
   "tests/effects/kind-reference.test.ts",
   "tests/printed/printed-procedure.test.ts",
+  "tests/state/cost-check-guard.test.ts",
   "tests/state/procedure-write-guard.test.ts",
   "tests/state/rng-determinism.test.ts",
   "tests/cr-citations/rule-cite-map.test.ts",

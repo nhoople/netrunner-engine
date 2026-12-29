@@ -26,6 +26,7 @@ import {
   toRunnerAction,
   toTurnBeginChoice,
 } from "../helpers/game.js";
+import { createRemoteServer } from "../../src/state/install/installCorp.js";
 import { setZone } from "../helpers/setup.js";
 import { walk } from "../helpers/walk.js";
 import {
@@ -55,6 +56,8 @@ import { accessCard, Board, offered } from "./harness.js";
 import type { Report } from "./harness.js";
 
 const DANIELA = "daniela-jorge-inacio";
+const SEBASTIAO = "sebastiao-souza-pessoa-activist-organizer";
+const HQ_THREE = ["hedge-fund", "ipo", "ice-wall"];
 
 const stackSize = (r: Report, label: string, s: GameState): void =>
   r.fact("runner.stack", s.runner.deck.length, label);
@@ -512,7 +515,345 @@ function focusGroup(r: Report): void {
   playStep(r, "pay", s, option(s, /^pay 2/i));
 }
 
+/**
+ * The Corp trashes Manuel Lattes de Moura with the basic action, picking HQ
+ * cards in the order Hedge Fund, IPO, Ice Wall.
+ */
+const trashManuel =
+  (identity: string, threat: boolean, hq: string[]): Driver =>
+  (r) => {
+    const b = new Board(r, "corp", 5);
+    b.identity("runner", identity);
+    if (threat) b.scored("corp", "government-contracts");
+    const held = b.hq(...hq);
+    const manuel = b.rig("manuel-lattes-de-moura");
+    b.s.runner.tags = 1;
+    const action: Action = { type: "basic_trash_resource", cardId: manuel };
+    r.fact("legal(trash)", legal(b.s, action), "trash");
+    let s = attempt(b.s, action);
+    for (const id of held) {
+      const pick = option(s, new RegExp(`^cost-card:${id}$`));
+      if (pick) s = raw(s, pick);
+    }
+    r.snap("trash", s);
+  };
+
+/**
+ * The Corp installs one card at Diwan's server with the basic action,
+ * trashing nothing first; Enigma protects that server already.
+ */
+const installAtDiwan =
+  (credits: number, eden: boolean, title: "ice-wall" | "pad-campaign") =>
+  (r: Report): void => {
+    const b = new Board(r, "corp", credits);
+    b.identity("corp", "nbn-making-news");
+    if (eden) b.scored("corp", "eden-fragment");
+    const server = title === "ice-wall" ? "hq" : createRemoteServer(b.s).id;
+    b.ice("enigma", server);
+    const diwan = b.rig("diwan");
+    b.s.cards[diwan]!.chosenServerId = server;
+    const [cardId] = b.hq(title);
+    const action: Action = {
+      type: "basic_install",
+      cardId: cardId!,
+      destination: {
+        kind: title === "ice-wall" ? "protect" : "remote_root",
+        serverId: server,
+      },
+    };
+    r.fact("legal(install)", legal(b.s, action), "install");
+    r.snap("install", settle(attempt(b.s, action)));
+  };
+
+/**
+ * The Runner's action, 10 credits, `clicks` left, with a card in the root of
+ * Archives that adds a cost to run it. Each `check` is only looked up in the
+ * legal actions; `take` is looked up and taken.
+ */
+const runOnArchives =
+  (
+    upgrade: "hired-help" | "ruhr-valley",
+    clicks: number,
+    agenda: boolean,
+    check: readonly RunWay[],
+    take?: RunWay,
+  ) =>
+  (r: Report): void => {
+    const b = new Board(r, "runner", 10);
+    b.root(upgrade, "archives", true);
+    const sneakdoor = b.rig("sneakdoor-beta");
+    const [laundry] = b.grip("dirty-laundry");
+    if (agenda) b.scored("runner", "hostile-takeover");
+    b.s.runner.clicks = clicks;
+    const ways: Record<RunWay, Action> = {
+      "basic-archives": { type: "basic_run", serverId: "archives" },
+      "basic-rd": { type: "basic_run", serverId: "rd" },
+      "dirty-laundry": {
+        type: "play_event",
+        cardId: laundry!,
+        serverId: "archives",
+      },
+      "dirty-laundry-archives": {
+        type: "play_event",
+        cardId: laundry!,
+        serverId: "archives",
+      },
+      sneakdoor: {
+        type: "use_paid_ability",
+        cardId: sneakdoor,
+        abilityId: "sneakdoor-run",
+        serverId: "archives",
+      },
+    };
+    for (const way of check) {
+      r.fact(`legal(${way})`, legal(b.s, ways[way]), way);
+    }
+    if (!take) return;
+    r.fact(`legal(${take})`, legal(b.s, ways[take]), take);
+    r.snap(take, attempt(b.s, ways[take]));
+  };
+
+/** Put a Corp current in play. */
+function activeCurrent(b: Board, defId: string): void {
+  const [current] = b.hq(defId);
+  setZone(b.s, "corp:play-area", [current!]);
+  b.card(current!).faceup = true;
+}
+
+/** The first run of the turn, with every cost to run that server on it. */
+const firstRun =
+  (
+    label: string,
+    serverId: "archives" | "hq" | "rd",
+    on: {
+      clicks: number;
+      credits: number;
+      current?: string;
+      corp?: string;
+      runner?: string;
+      ruhr?: boolean;
+      rig?: string;
+      event?: string;
+    },
+  ) =>
+  (r: Report): void => {
+    const b = new Board(r, "runner", on.credits);
+    if (on.corp) b.identity("corp", on.corp);
+    if (on.runner) b.identity("runner", on.runner);
+    if (on.ruhr) b.root("ruhr-valley", "archives", true);
+    if (on.rig) b.rig(on.rig);
+    if (on.current) {
+      activeCurrent(b, on.current);
+    }
+    const action: Action = on.event
+      ? { type: "play_event", cardId: b.grip(on.event)[0]!, serverId }
+      : { type: "basic_run", serverId };
+    b.s.runner.clicks = on.clicks;
+    r.fact(`legal(${label})`, legal(b.s, action), label);
+    const after = attempt(b.s, action);
+    r.snap(label, after);
+    reportRunServer(r, label, after);
+  };
+const earthStation = "earth-station-sea-headquarters";
+
+const SERVER_NAMES: Record<string, string> = {
+  archives: "Archives",
+  hq: "HQ",
+  rd: "R&D",
+};
+const reportRunServer = (r: Report, label: string, s: GameState): void => {
+  if (!s.run) return;
+  r.fact("run.server", SERVER_NAMES[s.run.attackedServerId], label);
+};
+
+/** Bribery on HQ beside Earth Station: which X may be announced, or play it. */
+const bribery =
+  (credits: number, ken: boolean, tried: number, play?: string) =>
+  (r: Report): void => {
+    const b = new Board(r, "runner", credits);
+    b.identity("corp", earthStation);
+    if (ken) b.identity("runner", "ken-express-tenma-disappeared-clone");
+    const [card] = b.grip("bribery");
+    const event: Action = { type: "play_event", cardId: card!, serverId: "hq" };
+    const asked = attempt(b.s, event);
+    const announce = (x: number) => option(asked, new RegExp(`^X = ${x}$`));
+    for (let x = 0; x <= tried; x += 1) {
+      const action = announce(x);
+      r.fact(`legal(x-${x})`, !!action && legal(asked, action), `x-${x}`);
+    }
+    if (!play) return;
+    const payable = Array.from({ length: credits + 2 }, (_, x) => x).filter(
+      (x) => announce(x),
+    );
+    const highest = announce(Math.max(...payable));
+    r.fact(`legal(${play})`, !!highest && legal(asked, highest), play);
+    const after = r.snap(play, highest ? attempt(asked, highest) : asked);
+    reportRunServer(r, play, after);
+  };
+
+/** Reprise with 1 click, adding `added` to HQ before its run on R&D. */
+const reprise =
+  (added: "ruhr-valley" | "pad-campaign", step: string) =>
+  (r: Report): void => {
+    const b = new Board(r, "runner", 2);
+    b.s.turn.agendaPointsStolenThisTurn = 1;
+    const cards = {
+      "ruhr-valley": b.root("ruhr-valley", "rd", true),
+      "pad-campaign": b.remote("pad-campaign")[0],
+    };
+    const [card] = b.grip("reprise");
+    b.s.runner.clicks = 1;
+    const event: Action = { type: "play_event", cardId: card!, serverId: "rd" };
+    const asked = playStep(r, "reprise", b.s, event);
+    // The engine takes the server with the play, and starts the run with the
+    // answer that adds the card, so both later steps read this one state.
+    const after = attempt(
+      asked,
+      option(asked, new RegExp(cards[added])) ?? event,
+    );
+    r.snap(step, after);
+    r.fact("legal(run-rd)", after.run?.attackedServerId === "rd", "run-rd");
+    r.snap("run-rd", after);
+    reportRunServer(r, "run-rd", after);
+  };
+
+/** Always Be Running beside Enhanced Login Protocol, the first click unspent. */
+const firstClickMust =
+  (clicks: number, serverId: "hq" | "archives", steps: "decline" | "run") =>
+  (r: Report): void => {
+    const b = new Board(r, "runner", 5);
+    b.rig("always-be-running");
+    activeCurrent(b, "enhanced-login-protocol");
+    b.s.runner.clicks = clicks;
+    const asked = attempt(b.s, { type: "basic_run", serverId });
+    const pay = option(asked, /and make the run/);
+    if (steps === "run") {
+      const after = playStep(r, "run-archives", asked, pay);
+      reportRunServer(r, "run-archives", after);
+      return;
+    }
+    r.fact("legal(pay)", !!pay && legal(asked, pay), "pay");
+    const declined = playStep(r, "decline", asked, option(asked, /^Decline/));
+    playStep(r, "gain-credit", declined, { type: "basic_gain_credit" });
+  };
+
+type RunWay =
+  | "basic-archives"
+  | "basic-rd"
+  | "dirty-laundry"
+  | "dirty-laundry-archives"
+  | "sneakdoor";
+
 export const drivers: Record<string, Driver> = {
+  "run-cost-to-run-hired-help-no-agenda": runOnArchives(
+    "hired-help",
+    3,
+    false,
+    ["basic-archives", "dirty-laundry-archives", "basic-rd"],
+  ),
+  "run-cost-to-run-hired-help-no-agenda-sneakdoor": runOnArchives(
+    "hired-help",
+    3,
+    false,
+    [],
+    "sneakdoor",
+  ),
+  "run-cost-to-run-hired-help-sneakdoor": runOnArchives(
+    "hired-help",
+    3,
+    true,
+    ["basic-archives", "dirty-laundry-archives"],
+    "sneakdoor",
+  ),
+  "run-cost-to-run-hired-help-dirty-laundry": runOnArchives(
+    "hired-help",
+    3,
+    true,
+    [],
+    "dirty-laundry",
+  ),
+  "run-cost-to-run-ruhr-valley-one-click": runOnArchives(
+    "ruhr-valley",
+    1,
+    false,
+    ["basic-archives", "dirty-laundry-archives"],
+  ),
+  "run-cost-to-run-ruhr-valley-one-click-sneakdoor": runOnArchives(
+    "ruhr-valley",
+    1,
+    false,
+    [],
+    "sneakdoor",
+  ),
+  "run-cost-to-run-ruhr-valley-sneakdoor": runOnArchives(
+    "ruhr-valley",
+    2,
+    false,
+    [],
+    "sneakdoor",
+  ),
+  "6.3.2b-costs-together#a": firstRun("run-archives", "archives", {
+    clicks: 2,
+    credits: 5,
+    current: "enhanced-login-protocol",
+    ruhr: true,
+  }),
+  "6.3.2b-costs-together#b": firstRun("run-archives", "archives", {
+    clicks: 3,
+    credits: 5,
+    current: "enhanced-login-protocol",
+    ruhr: true,
+  }),
+  "6.3.2b-costs-together#c": firstRun("run-rd", "rd", {
+    clicks: 2,
+    credits: 5,
+    current: "enhanced-login-protocol",
+    ruhr: true,
+  }),
+  "6.3.2b-costs-together#d": firstRun("run-hq", "hq", {
+    clicks: 4,
+    credits: 1,
+    current: "service-outage",
+    corp: earthStation,
+  }),
+  "6.3.2b-costs-together#e": firstRun("run-hq", "hq", {
+    clicks: 4,
+    credits: 2,
+    current: "service-outage",
+    corp: earthStation,
+  }),
+  "6.3.2b-costs-together#f": firstRun("run-rd", "rd", {
+    clicks: 4,
+    credits: 1,
+    current: "service-outage",
+    corp: earthStation,
+  }),
+  "6.3.2b-costs-together#g": firstRun("dirty-laundry", "archives", {
+    clicks: 1,
+    credits: 5,
+    ruhr: true,
+    rig: "swift",
+    event: "dirty-laundry",
+  }),
+  "6.3.2b-costs-together#h": firstRun("early-bird", "hq", {
+    clicks: 4,
+    credits: 1,
+    corp: earthStation,
+    runner: "ken-express-tenma-disappeared-clone",
+    event: "early-bird",
+  }),
+  "6.3.2b-costs-answers#a": bribery(0, true, 0, "play-bribery"),
+  "6.3.2b-costs-answers#b": bribery(2, true, 3, "play-highest"),
+  "6.3.2b-costs-answers#c": bribery(2, false, 3),
+  "6.3.2b-costs-answers#d": reprise("ruhr-valley", "add-ruhr"),
+  "6.3.2b-costs-answers#e": reprise("pad-campaign", "add-pad"),
+  "6.3.2b-costs-answers#f": firstClickMust(4, "hq", "decline"),
+  "6.3.2b-costs-answers#g": firstClickMust(1, "hq", "decline"),
+  "6.3.2b-costs-answers#h": firstClickMust(4, "archives", "run"),
+  "1.16.5a-eden-diwan-0": installAtDiwan(0, true, "ice-wall"),
+  "1.16.5a-eden-diwan-1": installAtDiwan(1, true, "ice-wall"),
+  "1.16.10b-diwan-ice-1": installAtDiwan(1, false, "ice-wall"),
+  "1.16.10b-diwan-root-0": installAtDiwan(0, false, "pad-campaign"),
   "1.16.10b-daniela-obokata#a": obokata(5),
   "1.16.10b-daniela-obokata#b": obokata(4),
   "1.16.10b-daniela-obokata#c": obokata(6),
@@ -547,4 +888,14 @@ export const drivers: Record<string, Driver> = {
   "1.16.11a-focus-group-no-target": focusGroup,
   "1.2.1-social-engineering#a": socialEngineering(true),
   "1.2.1-social-engineering#b": socialEngineering(false),
+  "1.16.10b-sebastiao-manuel-threat": trashManuel(SEBASTIAO, true, HQ_THREE),
+  "1.16.10b-sebastiao-manuel-one-card-in-hq": trashManuel(SEBASTIAO, true, [
+    "hedge-fund",
+  ]),
+  "1.16.10-sebastiao-manuel-no-threat": trashManuel(SEBASTIAO, false, HQ_THREE),
+  "1.16.10-manuel-threat-plain-identity": trashManuel(
+    "the-catalyst-convention-breaker",
+    true,
+    HQ_THREE,
+  ),
 };

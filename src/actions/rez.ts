@@ -28,10 +28,9 @@ export function approachedIceId(state: GameState): string | null {
   return iceAtRunnerPosition(state);
 }
 
+/** Forfeit one of `forfeitableAgendas`, the choice its callers offer (CR 8.2.5). */
 function forfeitSpecificAgenda(state: GameState, id: string): void {
-  if (!state.corp.scoreArea.includes(id)) return;
-  const card = state.cards[id];
-  if (!card || card.cannotForfeit) return;
+  const card = state.cards[id]!;
   state.corp.scoreArea = state.corp.scoreArea.filter((x) => x !== id);
   state.lastForfeitedAgendaPoints = card.agendaPoints ?? 0;
   state.lastForfeitedAdvancementRequirement =

@@ -199,7 +199,7 @@ describe("Jarogniew Mercs cannot be trashed while another resource is installed 
     expect(after.cards[DAILY]!.zone).toBe("runner:installed");
   });
 
-  it.skip("the Corp's list of moves agrees with what the game accepts: Mercs is not offered if choosing it is refused (filed, area 15, CR 1.2.2, 5.2.6g)", () => {
+  it("the Corp's list of moves agrees with what the game accepts: Mercs is not offered if choosing it is refused (CR 1.2.2, 5.2.6g)", () => {
     const s = corpTurn();
     expect(trashable(s).includes(MERCS)).toBe(applyAction(s, trashMercs).ok);
   });
@@ -305,11 +305,11 @@ describe("a facedown installed card is not a resource, so the Corp's basic actio
     return s;
   }
 
-  it.skip("with Daily Casts facedown and Wasteland faceup, the Corp is offered only Wasteland (filed, area 15, CR 8.1.4a, 10.5.3)", () => {
+  it("with Daily Casts facedown and Wasteland faceup, the Corp is offered only Wasteland (CR 8.1.4a, 10.5.3)", () => {
     expect(trashable(corpTurn("daily-casts", true))).toEqual([WASTELAND]);
   });
 
-  it.skip("naming the facedown Daily Casts is refused (filed, area 15, CR 8.1.4a, 10.5.3)", () => {
+  it("naming the facedown Daily Casts is refused (CR 8.1.4a, 10.5.3)", () => {
     const r = applyAction(corpTurn("daily-casts", true), {
       type: "basic_trash_resource",
       cardId: DAILY,
@@ -317,7 +317,7 @@ describe("a facedown installed card is not a resource, so the Corp's basic actio
     expect(r.ok).toBe(false);
   });
 
-  it.skip("the Corp's list of moves is the same whether the facedown card is Daily Casts or Sure Gamble (filed, area 15, CR 8.1.4a, 10.2.2a)", () => {
+  it("the Corp's list of moves is the same whether the facedown card is Daily Casts or Sure Gamble (CR 8.1.4a, 10.2.2a)", () => {
     const moves = (facedown: "daily-casts" | "sure-gamble") =>
       legalActions(corpTurn(facedown, false)).map((a) =>
         JSON.stringify(a).replaceAll(`${facedown}-1`, "the facedown card"),
@@ -349,6 +349,32 @@ describe("a facedown installed card is not a resource, so the Corp's basic actio
       expect(seen(casts, viewer)).not.toMatch(/daily.casts/i);
       expect(seen(casts, viewer)).toBe(seen(gamble, viewer));
     }
+  });
+
+  it("a facedown Daily Casts beside Jarogniew Mercs does not protect them: they can be trashed", () => {
+    let s = newGame({
+      grip: ["hunting-grounds", "jarogniew-mercs"],
+      stack: ["daily-casts", "sure-gamble", "dirty-laundry"],
+    });
+    s = toRunnerAction(endTurn(s));
+    s.runner.credits = 20; // the price of the installs is not the subject
+    s = runnerInstall(s, "hunting-grounds-1");
+    s = toRunnerAction(
+      act(s, {
+        type: "use_paid_ability",
+        cardId: "hunting-grounds-1",
+        abilityId: "hunting-grounds-install",
+      }),
+    );
+    expect(s.cards["daily-casts-1"]).toMatchObject({
+      zone: "runner:installed",
+      faceup: false,
+    });
+    s = toRunnerAction(runnerInstall(s, "jarogniew-mercs-1"));
+    s = toCorpAction(endTurn(s)); // installing them gave the Runner a tag
+    expect(trashable(s)).toEqual(["jarogniew-mercs-1"]);
+    s = act(s, { type: "basic_trash_resource", cardId: "jarogniew-mercs-1" });
+    expect(s.runner.discardPile).toContain("jarogniew-mercs-1");
   });
 });
 

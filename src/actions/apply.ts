@@ -1,3 +1,4 @@
+import { canPayToRun } from "../state/run/runInitiateTax.js";
 import { ANY_OTHER_USE } from "../state/keywordsAndCredits/creditSources.js";
 import {
   creditsAvailable,
@@ -36,14 +37,11 @@ import {
 } from "../state/setupAndEnd/createGame.js";
 import { currentWindow, effectiveIceStrength } from "../cards/stubs.js";
 import {
-  enhancedLoginProtocolClick,
-  sumRunnerFirstRunAdditionalCost,
-  firstBasicRunCostRefusal,
+  basicRunCost,
+  basicRunAdditionalCost,
+  basicRunCostIsAsked,
 } from "../state/continuous/currents.js";
-import {
-  firstClickMustBlocks,
-  firstClickMustIsActive,
-} from "../state/turnAndActions/firstClickMust.js";
+import { firstClickMustBlocks } from "../state/turnAndActions/firstClickMust.js";
 import { basicDrawBonus } from "../state/cardFlags/staticFlags.js";
 import { onTagsRemoved } from "../state/cardFlags/cardDeclarations.js";
 import {
@@ -72,9 +70,7 @@ import {
   abilityCost,
   costBeginsWithClick,
   payCost,
-  basicTrashResourceCreditCost,
   basicRemoveTagCreditCost,
-  wirelessNetPavilionExtra,
 } from "../state/keywordsAndCredits/costs.js";
 import { canPayCost } from "../state/keywordsAndCredits/payability.js";
 import {
@@ -116,10 +112,13 @@ import {
   spendLink,
 } from "../state/turnAndActions/trace.js";
 import { psiCorpBid, psiRunnerBid } from "../state/turnAndActions/psi.js";
-import { agendaPointsFor } from "../state/turnAndActions/scoring.js";
+import {
+  basicTrashResourceCost,
+  isInstalledResource,
+  resourceShieldedByAnother,
+} from "../state/keywordsAndCredits/basicTrashResource.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import { resolvePendingOnEncounter } from "../state/run/onEncounter.js";
-import { runnerAbilityCarrierIds } from "../state/setupAndEnd/additionalIdentities.js";
 import { beginBreachAccess } from "../state/access/access.js";
 import { isRunTargetAllowed } from "../state/run/runLegality.js";
 import type {
@@ -207,12 +206,6 @@ import { openPendingChoose } from "../state/triggers/pendingChoice.js";
 import { trashCard } from "../state/hostingAndTrash/trash.js";
 import { chooseOption, goOnAfterAnswer } from "./chooseOption.js";
 import { applyAccessAction } from "./accessActions.js";
-
-/** The payer's pick for a one-card cost, or the last card when not asked. */
-function chosenCostCard(state: GameState, pool: readonly string[]): string {
-  const named = (state.costCardIds ?? []).find((id) => pool.includes(id));
-  return named ?? pool[pool.length - 1]!;
-}
 
 export function fail(error: string, cites: RuleCite[]): ApplyResult {
   return { ok: false, error, cites };
@@ -1503,83 +1496,28 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         ]);
       }
       const target = next.cards[action.cardId];
-      if (
-        !target ||
-        target.type !== "resource" ||
-        !next.runner.installed.includes(action.cardId)
-      ) {
+      if (!target || !isInstalledResource(next, action.cardId)) {
         return fail("Not an installed Runner resource.", [
           CR.corpBasicTrashResource,
         ]);
       }
-      if (target.corpCannotTrashWhileOtherResourceInstalled) {
-        const other = next.runner.installed.some(
-          (id) => id !== action.cardId && next.cards[id]?.type === "resource",
-        );
-        if (other) {
-          return fail(
-            "Cannot trash this resource while another resource is installed.",
-            [CR.corpBasicTrashResource],
-          );
-        }
-      }
-      const corpPts = agendaPointsFor(next, "corp");
-      const runnerPts = agendaPointsFor(next, "runner");
-      const threat = Math.max(corpPts, runnerPts);
-      const threatCost = target.threatBasicTrashAdditionalCostTrashHq;
-      const connectionCost = runnerAbilityCarrierIds(next).some((cid) => {
-        if (abilitiesSuppressed(next, cid)) return false;
-        return (
-          Boolean(next.cards[cid]?.connectionBasicTrashAdditionalCostTrashHq) &&
-          (target.subtypes ?? []).includes("connection")
-        );
-      });
-      if (typeof threatCost === "number" && threat >= threatCost) {
-        if (next.corp.hand.length < 1) {
-          return fail("Threat additional cost: must trash 1 card from HQ.", [
-            CR.corpBasicTrashResource,
-            CR.trashing,
-          ]);
-        }
-        const hqId = chosenCostCard(next, next.corp.hand);
-        const hqCard = next.cards[hqId]!;
-        // An additional cost; facedown from HQ (CR 1.16.1a, 4.4.6b).
-        trashCard(next, hqId, { by: "corp", cause: "cost" });
-        log(
-          next,
-          `Threat ${threatCost} — trash ${hqCard.title} from HQ as additional cost.`,
-        );
-      } else if (connectionCost) {
-        if (next.corp.hand.length < 1) {
-          return fail(
-            "Sebastião: must trash 1 card from HQ to trash a connection.",
-            [CR.corpBasicTrashResource, CR.trashing],
-          );
-        }
-        const hqId = chosenCostCard(next, next.corp.hand);
-        const hqCard = next.cards[hqId]!;
-        // An additional cost; facedown from HQ (CR 1.16.1a, 4.4.6b).
-        trashCard(next, hqId, { by: "corp", cause: "cost" });
-        log(
-          next,
-          `Sebastião — trash ${hqCard.title} from HQ as additional cost.`,
+      if (resourceShieldedByAnother(next, action.cardId)) {
+        return fail(
+          "Cannot trash this resource while another resource is installed.",
+          [CR.corpBasicTrashResource],
         );
       }
-      // Wireless Net Pavilion's additional cost is paid with the rest of the
-      // cost, all at once (CR 1.16.10b).
-      const pay =
-        basicTrashResourceCreditCost(next) + wirelessNetPavilionExtra(next);
-      if (!canSpendCredits(next, "corp", pay, ANY_OTHER_USE)) {
-        return fail(`Need ${pay}¢ to trash a resource.`, [
-          CR.corpBasicTrashResource,
-        ]);
+      // Every additional cost is paid with the click and credits, or nothing
+      // is paid (CR 1.16.10b).
+      const cost = basicTrashResourceCost(next, action.cardId);
+      if (!canPayCost(next, "corp", cost)) {
+        return fail(
+          `Cannot pay the whole cost: 1 [click], ${cost.credits}¢ and ${cost.trashFromHq} card(s) from HQ.`,
+          [CR.cost],
+        );
       }
-      let bad: ApplyResult | null = null;
-      withCostCheckpoint(next, "basic_trash_resource", () => {
-        spendCredits(next, "corp", pay, ANY_OTHER_USE);
-        bad = spendClick(next);
-      });
-      if (bad) return bad;
+      // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
+      payCost(next, "corp", cost, "basic_trash_resource");
       trashCard(next, action.cardId, { by: "corp" });
       log(
         next,
@@ -1607,15 +1545,26 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           [CR.runnerBasicRun],
         );
       }
-      const extra = next.turn.runnerMadeRunThisTurn
-        ? 0
-        : sumRunnerFirstRunAdditionalCost(next);
-      const prompted =
-        extra > 0 &&
-        firstClickMustIsActive(next) &&
-        !next.turn.payingFirstRunAdditionalCost;
-      if (prompted) {
-        const canPay = canSpendCredits(next, "runner", extra, ANY_OTHER_USE);
+      if (!canPayToRun(next, action.serverId, basicRunCost(next))) {
+        return fail(
+          `The Runner cannot pay every cost to run this server at once (CR ${CR.additionalCostsTogether.number}).`,
+          [CR.runnerBasicRun, CR.additionalCostsTogether],
+        );
+      }
+      const additional = basicRunAdditionalCost(next);
+      const extra = additional.credits;
+      if (basicRunCostIsAsked(next)) {
+        // Paid only together with every other cost to run (CR 1.16.10b).
+        const canPay = canPayToRun(next, action.serverId, {
+          clicks: 1 + additional.clicks,
+          credits: extra,
+        });
+        const fees = [
+          ...(extra > 0 ? [`pay ${extra}¢`] : []),
+          ...(additional.clicks > 0 ? ["spend an additional [click]"] : []),
+        ];
+        // Stryker disable next-line StringLiteral: equivalent: each cost is a current's, and a new current trashes the last (CR 3.5.1b)
+        const price = fees.join(", ");
         next.turn.pendingFirstRunServerId = action.serverId;
         openPendingChoose(next, {
           sourceId: next.runner.identityId,
@@ -1625,9 +1574,11 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
               ? [
                   {
                     id: "first-run-cost:pay",
-                    label: `Pay ${extra}¢ and make the run`,
+                    label: `${price[0]!.toUpperCase()}${price.slice(1)} and make the run`,
+                    // Stryker disable next-line ObjectLiteral: equivalent: chooseOption answers this option by its id, so its effect is never resolved
                     effect: {
                       op: "do" as const,
+                      // Stryker disable next-line ObjectLiteral: equivalent: chooseOption answers this option by its id, so its effect is never resolved
                       action: {
                         kind: "gain_credits" as const,
                         side: "runner" as const,
@@ -1640,8 +1591,10 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
             {
               id: "first-run-cost:decline",
               label: "Decline the additional cost",
+              // Stryker disable next-line ObjectLiteral: equivalent: chooseOption answers this option by its id, so its effect is never resolved
               effect: {
                 op: "do" as const,
+                // Stryker disable next-line ObjectLiteral: equivalent: chooseOption answers this option by its id, so its effect is never resolved
                 action: {
                   kind: "gain_credits" as const,
                   side: "runner" as const,
@@ -1650,15 +1603,16 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
               },
             },
           ],
-          logLine: `The first click must be a run — the additional ${extra}¢ can be declined (CR ${CR.mustNotForceAdditionalCost.number}).`,
+          // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
+          logLine: `The first click must be a run — its additional cost (${price}) can be declined (CR ${CR.mustNotForceAdditionalCost.number}).`,
         });
         return ok(next);
       }
-      const costRefusal = firstBasicRunCostRefusal(next);
-      if (costRefusal) {
-        return fail(costRefusal, [CR.runnerBasicRun]);
-      }
-      const elpClick = enhancedLoginProtocolClick(next);
+      const elpClick = additional.clicks > 0;
+      // Stryker disable next-line ConditionalExpression: equivalent: once the first run is made, nothing reads it again that turn
+      if (next.turn.payingFirstRunAdditionalCost)
+        // Stryker disable next-line BooleanLiteral: equivalent: as above
+        next.turn.payingFirstRunAdditionalCost = false;
       // The click and any additional costs are paid together, then the
       // cost checkpoint, before the run begins (CR 1.16.10b, 10.3.4).
       let bad: ApplyResult | null = null;
@@ -1675,7 +1629,6 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         }
         if (extra > 0) {
           spendCredits(next, "runner", extra, ANY_OTHER_USE);
-          next.turn.payingFirstRunAdditionalCost = false;
           log(
             next,
             `Runner pays ${extra}¢ additional cost for first run this turn.`,

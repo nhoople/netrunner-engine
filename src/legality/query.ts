@@ -813,9 +813,7 @@ function gateAction(
         ab &&
         costBeginsWithClick(ab) &&
         (openPaidWindow === "corp_action_paw" ||
-          openPaidWindow === "runner_action_paw") &&
-        (ab.windows.includes("corp_action_paw") ||
-          ab.windows.includes("runner_action_paw"))
+          openPaidWindow === "runner_action_paw")
       ) {
         return {
           ok: false,

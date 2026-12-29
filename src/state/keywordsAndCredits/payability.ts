@@ -174,7 +174,7 @@ function addCost(
     cost.trashInstalledProgramUnlessOwnInstalledTrashedThisTurn &&
     !state.turn.installedProgramTrashedThisTurn
   ) {
-    takeCards(needs, 1, installedProgramsForSimulchipCost(state, source?.id));
+    takeCards(needs, 1, installedProgramsForSimulchipCost(state));
   }
   if (cost.trashApproachedUnrezzedIce) {
     takeCards(needs, 1, approachedUnrezzedIce(state));

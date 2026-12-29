@@ -295,14 +295,14 @@ function archivesOfThree(extra: string[]): GameState {
 }
 
 describe("Preemptive Action", () => {
-  it.skip("Preemptive Action: after it resolves the Corp's action phase ends, so the clicks left go unused (ruling 1; filed, area 13, CR 4.1.2b: a card is in both the play area and removed from game)", () => {
+  it("Preemptive Action: after it resolves the Corp's action phase ends, so the clicks left go unused (ruling 1; CR 4.1.2b)", () => {
     let s = archivesOfThree(["preemptive-action"]);
     expect(s.corp.clicks).toBeGreaterThanOrEqual(2);
     s = finishTerminal(play(s, "preemptive-action-1"));
     expectActionPhaseEnded(s);
   });
 
-  it.skip("Preemptive Action: played first with Subcontract, it ends the action phase, no second operation is played and Subcontract is trashed (ruling 1; follow-up; filed, area 13, CR 4.1.2b: a card is in both the play area and removed from game)", () => {
+  it("Preemptive Action: played first with Subcontract, it ends the action phase, no second operation is played and Subcontract is trashed (ruling 1; CR 4.1.2b)", () => {
     const s = archivesOfThree([
       "subcontract",
       "preemptive-action",
@@ -1090,7 +1090,7 @@ function wakeUpCallTurn(before: string[], after: string[]): GameState {
 }
 
 describe("Wake Up Call", () => {
-  it.skip("Wake Up Call: the Runner trashes the chosen Jarogniew Mercs even with another resource installed (ruling 1; filed, area 13, CR 4.1.2b: a card is in both the play area and removed from game)", () => {
+  it("Wake Up Call: the Runner trashes the chosen Jarogniew Mercs even with another resource installed (ruling 1; CR 4.1.2b)", () => {
     let s = wakeUpCallTurn(["jarogniew-mercs"], ["fan-site"]);
     s = play(s, "wake-up-call-1");
     s = choose(s, "wuc:jarogniew-mercs-1");

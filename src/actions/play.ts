@@ -3,16 +3,15 @@
  */
 import { trashPlayedOperation } from "../effects/turnAndActions/playedOperation.js";
 import { placeRecurringCredits } from "../state/keywordsAndCredits/recurringCredits.js";
-import { ANY_OTHER_USE } from "../state/keywordsAndCredits/creditSources.js";
 import {
-  canSpendAfter,
   canSpendCredits,
   creditsAvailable,
   spendCredits,
 } from "../state/keywordsAndCredits/spendCredits.js";
-import { additionalRunInitiateTax } from "../state/run/runInitiateTax.js";
+import { hasCostToRun } from "../state/run/runInitiateTax.js";
+import { withoutAsking } from "../state/keywordsAndCredits/creditChoice.js";
 import { withCharacteristics } from "../state/visibility/facedown.js";
-import { log } from "../state/setupAndEnd/createGame.js";
+import { cloneState, log } from "../state/setupAndEnd/createGame.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import { type EvalResult, evalEffect } from "../effects/eval.js";
@@ -1146,28 +1145,33 @@ export function playEvent(
   const extraCredits = additionalCreditsToPlay(state, card);
   if (card.briberyPlayCostX && state.turn.briberyCardId !== cardId) {
     const maxX = creditsAvailable(state, "runner", { for: "play", cardId });
-    // X is announced before the costs are paid, and the cost to run the server
-    // is one the Runner must still be able to pay (CR 1.16.2c, 1.16.10b).
-    const toRun = serverId
-      ? additionalRunInitiateTax(state, serverId).credits
-      : 0;
-    const payable = Array.from({ length: maxX + 1 }, (_, x) => x).filter((x) =>
-      canSpendAfter(
-        state,
-        "runner",
-        {
-          amount: effectiveEventPlayCost(state, x, card) + extraCredits,
-          use: { for: "play", cardId },
-        },
-        toRun,
-        ANY_OTHER_USE,
-      ),
+    // X is announced before the costs are paid (CR 1.16.2c). The cost to run
+    // the server is paid later, once the event resolves, so credits gained in
+    // between can pay it (Ken "Express" Tenma; CR 8.6.7e, 6.3.2b): each X is
+    // tried.
+    // Stryker disable next-line ConditionalExpression,LogicalOperator: equivalent: it only skips trial plays that nothing can refuse
+    const costToRun = serverId !== undefined && hasCostToRun(state, serverId);
+    const reachesRun = (x: number) => {
+      const trial = cloneState(state);
+      trial.turn.briberyCardId = cardId;
+      trial.turn.briberyX = x;
+      return withoutAsking(() => playEvent(trial, cardId, serverId)).ok;
+    };
+    const payable = Array.from({ length: maxX + 1 }, (_, x) => x).filter(
+      (x) =>
+        canSpendCredits(
+          state,
+          "runner",
+          effectiveEventPlayCost(state, x, card) + extraCredits,
+          { for: "play", cardId },
+        ) &&
+        (!costToRun || reachesRun(x)),
     );
     if (payable.length === 0) {
-      return fail(`Cannot pay additional ${toRun}¢ to initiate this run.`, [
-        CR.playEvent,
-        CR.costCheckpoint,
-      ]);
+      return fail(
+        "Cannot pay every cost to play this event and make its run.",
+        [CR.playEvent, CR.costCheckpoint],
+      );
     }
     state.turn.briberyServerId = serverId;
     openPendingChoose(state, {

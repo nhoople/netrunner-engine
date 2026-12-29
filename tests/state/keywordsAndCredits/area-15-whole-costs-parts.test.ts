@@ -9,7 +9,11 @@ import type { Primitive } from "../../../src/effects/ir/primitive.js";
 import { paidOption } from "../../../src/effects/keywordsAndCredits/paidOptions.js";
 import { evalEffect } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
-import { payCost } from "../../../src/state/keywordsAndCredits/costs.js";
+import {
+  abilityCost,
+  effectHasKind,
+  payCost,
+} from "../../../src/state/keywordsAndCredits/costs.js";
 import {
   canPayAll,
   canPayCost,
@@ -377,5 +381,31 @@ describe("A card trashed by a run effect (CR 1.14.5)", () => {
         by: "corp",
       }),
     );
+  });
+});
+
+describe("A cost counted from the encounter (CR 1.16.1, 1.16.2b)", () => {
+  it("Baklan Bochkin's counters cannot be paid while no ice is encountered, however many he has", () => {
+    const s = bare();
+    const baklan = putCard(s, "baklan-bochkin", "runner:installed");
+    baklan.powerCounters = 9;
+    const cost = abilityCost(baklan.paidAbilities![0]!, s, baklan);
+    expect(canPayCost(s, "runner", cost, baklan)).toBe(false);
+  });
+});
+
+describe("What an ability does is read wherever its instructions hold it", () => {
+  const kinds = new Set(["gain_credits"]);
+  const gain = { op: "do", action: { kind: "gain_credits", amount: 1 } };
+
+  it.each([
+    ["the instruction itself", gain],
+    ["an effect it wraps", { op: "prevent", effect: gain }],
+    ["the then half of a condition", { op: "if", then: gain }],
+    ["the else half of a condition", { op: "if", else: gain }],
+    ["one step of several", { op: "seq", effects: [{ op: "noop" }, gain] }],
+  ])("finds the kind in %s", (_where, effect) => {
+    expect(effectHasKind(effect, kinds)).toBe(true);
+    expect(effectHasKind(effect, new Set(["draw_cards"]))).toBe(false);
   });
 });

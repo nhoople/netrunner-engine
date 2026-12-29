@@ -460,9 +460,18 @@ export {
   eventPlayCostDiscountTotal,
   firstDoubleOperationClickDiscountAvailable,
   effectiveOperationExtraClicks,
+  basicRemoveTagCreditCost,
 } from "./state/keywordsAndCredits/costs.js";
+export { quoteRezCost } from "./state/rez/rez.js";
+export type { RezQuote } from "./state/rez/rez.js";
+export { corpInstallCostToPay } from "./state/install/installCorp.js";
+export { runnerInstallCostToPay } from "./state/install/installRunner.js";
 export { canPayCost } from "./state/keywordsAndCredits/payability.js";
 export { additionalCreditsToPlay } from "./state/keywordsAndCredits/playCosts.js";
+export {
+  basicTrashResourceCost,
+  resourceShieldedByAnother,
+} from "./state/keywordsAndCredits/basicTrashResource.js";
 export { startingHandSizeFor } from "./state/setupAndEnd/startingHand.js";
 export {
   agendaPointBand,

@@ -44,10 +44,7 @@ import { recordEvent } from "../events.js";
 import { evalEffect } from "../../effects/eval.js";
 import { corpTrashRefused } from "../../effects/hostingAndTrash/corpTrash.js";
 import { drawN } from "../../actions/phase.js";
-import {
-  corpInstallCost,
-  payInstallCost,
-} from "../keywordsAndCredits/costs.js";
+import { payInstallCost } from "../keywordsAndCredits/costs.js";
 import { fireOnInstall } from "../triggers/cardLifecycleHooks.js";
 import { noteStoredConditional } from "../triggers/storedConditionalHooks.js";
 import { noteInstalledThisTurn } from "./programHardwareInstall.js";
@@ -510,7 +507,10 @@ function installCostAt(
   const iceBefore = server
     ? server.ice.filter((id) => !trashed.includes(id)).length
     : 0;
-  let cost = corpInstallCost(card, card.type === "ice" ? iceBefore : 0);
+  // Ice costs 1 credit per ice already protecting the destination. Assets,
+  // agendas and upgrades have no install cost: the catalog's `installCost` on
+  // them is their rez cost (CR 1.16.6b, 8.5.11a).
+  let cost = card.type === "ice" ? iceBefore : 0;
   const additional = additionalInstallCost(state, server?.id ?? null);
   // Network Exchange: only an installed, active copy raises the cost
   // (CR 1.8.3a, 1.8.4a), not one in the stack, grip or heap.
@@ -535,6 +535,27 @@ function installCostAt(
     );
   if (firstIceFree) cost = 0;
   return { cost, additional, firstIceFree };
+}
+
+/**
+ * What the Corp pays in credits to install `cardId` in the root of or
+ * protecting `serverId` (`null` for a new remote server) with the basic
+ * action, once `trashed` ice are gone (CR 8.5.6b): the install cost with
+ * every change to it (CR 8.5.11a) and the additional cost there
+ * (CR 1.16.10b). Changes nothing.
+ */
+export function corpInstallCostToPay(
+  state: GameState,
+  cardId: string,
+  serverId: ServerId | null,
+  // Stryker disable next-line ArrayDeclaration: equivalent: an id that names no card changes no cost
+  trashed: readonly string[] = [],
+): number {
+  const card = state.cards[cardId];
+  if (!card) return 0;
+  const server = serverId ? (state.servers[serverId] ?? null) : null;
+  const { cost, additional } = installCostAt(state, card, server, trashed);
+  return cost + additional;
 }
 
 /** BANGUN: "You may install agendas faceup." */

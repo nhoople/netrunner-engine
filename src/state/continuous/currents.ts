@@ -2,10 +2,9 @@
  * Current operations/events (CR 3.5.1d): linger in play-area until replaced or
  * agenda stolen/scored per card flags.
  */
-import { ANY_OTHER_USE } from "../keywordsAndCredits/creditSources.js";
-import { canSpendCredits } from "../keywordsAndCredits/spendCredits.js";
 import { abilitiesSuppressed } from "./abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
+import type { CostSpec } from "../types/abilities.js";
 import type { CardInstance } from "../types/card.js";
 import type { GameState } from "../types/game.js";
 import { CR } from "../../timing/labels.js";
@@ -106,7 +105,7 @@ export function enhancedLoginProtocolClick(state: GameState): boolean {
   );
 }
 
-export function sumRunnerFirstRunAdditionalCost(state: GameState): number {
+function sumRunnerFirstRunAdditionalCost(state: GameState): number {
   let n = 0;
   for (const id of activeCorpCurrentIds(state)) {
     const card = state.cards[id];
@@ -116,30 +115,53 @@ export function sumRunnerFirstRunAdditionalCost(state: GameState): number {
   return n;
 }
 
+/** The additional costs of the basic action to run, any server (CR 1.16.10). */
+export interface BasicRunAdditionalCost {
+  /** Enhanced Login Protocol's [click]. */
+  clicks: number;
+  /** What the first run this turn costs. */
+  credits: number;
+}
+
+export function basicRunAdditionalCost(
+  state: GameState,
+): BasicRunAdditionalCost {
+  return {
+    clicks: enhancedLoginProtocolClick(state) ? 1 : 0,
+    credits: firstRunCredits(state),
+  };
+}
+
 /**
- * Why the Runner cannot take the basic action to run now: the first run
- * this turn has an additional cost they cannot pay (CR 1.16.10, 6.3.2b), or
- * Enhanced Login Protocol's additional click is not there. Null when the
- * run can start. Under a "first click must" ability the credit cost is
- * offered as a choice the Runner may decline (CR 9.12.3e), so it refuses
- * nothing here. Shared by the action and the legal actions.
+ * True while a "first click must" ability asks for a run that has an
+ * additional cost. The ability cannot force that cost, so the Runner is
+ * asked whether they pay it, even when they cannot (CR 9.12.3e, 1.16.10a).
  */
-export function firstBasicRunCostRefusal(state: GameState): string | null {
-  const extra = state.turn.runnerMadeRunThisTurn
+export function basicRunCostIsAsked(state: GameState): boolean {
+  const { clicks, credits } = basicRunAdditionalCost(state);
+  return (
+    clicks + credits > 0 &&
+    firstClickMustIsActive(state) &&
+    !state.turn.payingFirstRunAdditionalCost
+  );
+}
+
+/**
+ * What the basic action to run costs now, the cost to run a certain server
+ * aside: its click and its additional costs (CR 5.2.7f, 1.16.10). While the
+ * Runner is still to be asked about the additional costs, only the click.
+ */
+export function basicRunCost(state: GameState): CostSpec {
+  if (basicRunCostIsAsked(state)) return { clicks: 1, credits: 0 };
+  const { clicks, credits } = basicRunAdditionalCost(state);
+  return { clicks: 1 + clicks, credits };
+}
+
+/** Credits the Runner pays for the first run this turn, 0 after it. */
+function firstRunCredits(state: GameState): number {
+  return state.turn.runnerMadeRunThisTurn
     ? 0
     : sumRunnerFirstRunAdditionalCost(state);
-  const prompted =
-    extra > 0 &&
-    firstClickMustIsActive(state) &&
-    !state.turn.payingFirstRunAdditionalCost;
-  if (prompted) return null;
-  if (!canSpendCredits(state, "runner", extra, ANY_OTHER_USE)) {
-    return `The first run this turn has an additional cost of ${extra} credits (CR 1.16.10).`;
-  }
-  if (enhancedLoginProtocolClick(state) && state.runner.clicks < 2) {
-    return "Enhanced Login Protocol — the first run each turn spends an additional click.";
-  }
-  return null;
 }
 
 /** Active currents on both sides (a current is in either play area). */
