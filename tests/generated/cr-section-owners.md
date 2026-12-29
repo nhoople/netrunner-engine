@@ -92,12 +92,12 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 4.8 | Set Aside | area 13 | 4.8.5 → area 2; 4.8.6 → area 4; 4.8.7 → area 4 | 29 | 24 | 17 |
 | 4.9 | Remove from the Game | area 2 |  | 17 | 57 | 21 |
 | 5.1 | General | area 11 |  | 18 | 9 | 5 |
-| 5.2 | Actions | area 11 |  | 218 | 142 | 49 |
+| 5.2 | Actions | area 11 |  | 219 | 149 | 50 |
 | 5.3 | Draw Phase | area 11 |  | 5 | 8 | 5 |
 | 5.4 | Action Phase | area 11 |  | 16 | 18 | 6 |
 | 5.5 | Discard Phase | area 11 |  | 24 | 125 | 60 |
-| 5.6 | Steps of the Corp's Turn | area 11 |  | 9 | 182 | 80 |
-| 5.7 | Steps of the Runner's Turn | area 11 |  | 5 | 81 | 34 |
+| 5.6 | Steps of the Corp's Turn | area 11 |  | 9 | 184 | 81 |
+| 5.7 | Steps of the Runner's Turn | area 11 |  | 5 | 83 | 35 |
 | 6.1 | General | area 14 |  | 83 | 246 | 71 |
 | 6.2 | Position | area 2 |  | 158 | 292 | 56 |
 | 6.3 | Initiation | area 14 |  | 27 | 77 | 22 |
@@ -106,7 +106,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.6 | Movement | area 14 |  | 9 | 27 | 10 |
 | 6.7 | Success | area 14 |  | 72 | 149 | 50 |
 | 6.8 | Run Ends Phase | area 14 |  | 58 | 89 | 30 |
-| 6.9 | Steps of a Run | area 14 |  | 155 | 765 | 192 |
+| 6.9 | Steps of a Run | area 14 |  | 155 | 766 | 193 |
 | 7.1 | Accessing Cards | area 8 |  | 172 | 437 | 119 |
 | 7.2 | Steps of Accessing a Card | area 8 |  | 21 | 88 | 45 |
 | 7.3 | Breaching Servers | area 8 |  | 149 | 431 | 99 |
@@ -120,11 +120,11 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.6 | Playing Events and Operations | area 11 |  | 121 | 229 | 58 |
 | 8.7 | Searching for Cards | area 13 |  | 251 | 576 | 84 |
 | 8.8 | Swapping Cards | area 3 |  | 103 | 247 | 47 |
-| 9.1 | General | fidelity |  | 168 | 488 | 118 |
-| 9.2 | Timing and Priority | fidelity |  | 215 | 613 | 168 |
+| 9.1 | General | fidelity |  | 168 | 490 | 119 |
+| 9.2 | Timing and Priority | fidelity |  | 215 | 615 | 169 |
 | 9.3 | Interpreting Card Text | fidelity |  | 95 | 246 | 92 |
 | 9.4 | Static Abilities | standardization |  | 8 | 73 | 16 |
-| 9.5 | Paid Abilities | area 11 |  | 138 | 117 | 49 |
+| 9.5 | Paid Abilities | area 11 |  | 139 | 119 | 50 |
 | 9.6 | Conditional Abilities | fidelity |  | 282 | 648 | 157 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 9 | 2 |
 | 9.8 | Subroutines | area 11 |  | 45 | 93 | 22 |
