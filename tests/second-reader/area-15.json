@@ -209,7 +209,15 @@
     "10.3.2-editorial-broadcast-square-grim",
     "10.6.1-tallie-outfit-give",
     "1.9.4-corporate-scandal-fund",
-    "1.2.4-expose-more-counters"
+    "1.2.4-expose-more-counters",
+    "1.10.3a-market-forces-readers",
+    "1.10.3a-hyoubu-nasx",
+    "1.10.3a-basic-gain-pad-tap",
+    "10.9.1-penumbral-toolkit-emptied",
+    "10.9.1-daily-casts-fall-guy",
+    "10.9.1-anthill-emptied",
+    "10.9.1-toolkit-fall-guy-reload",
+    "10.10.1-charge-threshold"
   ],
   "cases": [
     {
@@ -20241,6 +20249,578 @@
           "observe": "corp.clicks",
           "equals": 3,
           "why": "The cost is [trash], with no [click]: the ability is not an action (CR 9.5.2a covers only costs that begin with [click])."
+        }
+      ]
+    },
+    {
+      "id": "1.10.3a-market-forces-readers",
+      "example": "1.10.3a-market-forces-readers",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3a",
+        "1.10.3b",
+        "9.6.2",
+        "9.6.5a",
+        "9.6.9",
+        "9.12.2b",
+        "9.12.2c",
+        "8.6.7"
+      ],
+      "cards": [
+        "Market Forces",
+        "PAD Tap",
+        "The Zwicky Group: Invisible Hands"
+      ],
+      "position": "The Corp's turn, action phase, no action taken yet. The Corp's identity is The Zwicky Group: Invisible Hands. The Corp has 5 credits, Market Forces as the only card in HQ, exactly one card in R&D and an empty Archives. The Runner has 2 tags, 4 credits and PAD Tap installed. Neither player has gained credits this turn.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Market Forces (play cost 0) from HQ. Read when its loss and its gain have been carried out and before any ability that became pending is used."
+        },
+        {
+          "label": "answers",
+          "do": "Each ability that became pending is used: every 'may' is accepted."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "Market Forces: 'The Runner loses 3[credit] for each tag they have'. Losing credits is aggregated (CR 9.12.2b, 9.12.2c): one loss of 3 x 2 = 6. A player who has less loses what is in the pool (CR 1.10.3b and its DNA Tracker example, 'or 1[credit] if that is all they have'). The Runner has 4 and loses 4."
+        },
+        {
+          "at": "play",
+          "observe": "corp.credits",
+          "equals": 9,
+          "why": "Market Forces: 'then you gain 1[credit] for each credit lost this way'. 4 credits were lost, so the Corp gains 4 in one aggregated gain (CR 9.12.2b). 5 - 0 play cost + 4 = 9."
+        },
+        {
+          "at": "play",
+          "observe": "corp.hq",
+          "equals": 0,
+          "why": "Market Forces left HQ for the play area (CR 8.6.7a) and no card has been drawn yet: The Zwicky Group's ability is only pending (CR 9.6.2)."
+        },
+        {
+          "at": "answers",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "The Zwicky Group: 'The first time each turn you gain credits through an ability on an agenda or operation, you may draw 1 card.' The 4 credits entered the Corp's pool through Market Forces' play ability (CR 1.10.3a), so one instance is pending at the next checkpoint (CR 9.6.2, 9.6.5a) and the Corp draws the one card in R&D."
+        },
+        {
+          "at": "answers",
+          "observe": "runner.credits",
+          "equals": 1,
+          "why": "PAD Tap: 'The first time the Corp gains credits through a card ability each turn, you may gain 1[credit].' Market Forces' gain is the first such gain this turn and it is one gain (CR 9.12.2b), so one instance is pending. 0 + 1 = 1."
+        },
+        {
+          "at": "answers",
+          "observe": "corp.credits",
+          "equals": 9,
+          "why": "Neither The Zwicky Group's draw nor PAD Tap's gain changes the Corp's pool."
+        },
+        {
+          "at": "answers",
+          "observe": "runner.tags",
+          "equals": 2,
+          "why": "Market Forces counts tags and removes none."
+        },
+        {
+          "at": "answers",
+          "observe": "zone(Market Forces)",
+          "equals": "archives",
+          "why": "CR 8.6.7g: the operation is trashed once its play ability has resolved."
+        }
+      ]
+    },
+    {
+      "id": "1.10.3a-hyoubu-nasx",
+      "example": "1.10.3a-hyoubu-nasx",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3a",
+        "9.6.2",
+        "9.6.5a",
+        "9.6.9",
+        "10.14.4",
+        "10.14.5",
+        "10.14.6c"
+      ],
+      "cards": [
+        "Hyoubu Research Facility",
+        "Snowflake",
+        "NASX"
+      ],
+      "position": "The Runner's turn, during a run on R&D. The Runner is encountering a rezzed Snowflake that protects R&D and has no icebreaker, so its subroutine is not broken. The Corp has 5 credits and, each rezzed in its own remote server, Hyoubu Research Facility and NASX; NASX has 0 power counters. The Runner has 5 credits. No one has revealed secretly spent credits this turn and the Corp has gained no credits this turn.",
+      "steps": [
+        {
+          "label": "psi",
+          "do": "Snowflake's subroutine resolves. The Corp and the Runner each secretly spend 1 credit, and the spent credits are revealed."
+        },
+        {
+          "label": "answers",
+          "do": "Every ability that became pending, then or as a result, is used for the most it allows (where it says 'up to N', N)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "psi",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "CR 10.14.4: each player spends their bid as soon as it is revealed. 5 - 1 = 4. No card here gives the Runner credits."
+        },
+        {
+          "at": "answers",
+          "observe": "corp.credits",
+          "equals": 3,
+          "why": "5 - 1 bid (CR 10.14.4) = 4. Hyoubu Research Facility: 'The first time each turn you reveal secretly spent credits, gain that many credits.' Its condition is met at the checkpoint after the bids are revealed and paid (CR 10.14.5); 'that many' is the 1 credit the Corp ('you') revealed, not the Runner's credit as well: 4 + 1 = 5. That credit entered the Corp's pool through a card ability (CR 1.10.3a), so NASX is pending (CR 9.6.2): 'Whenever you gain credits through a card ability other than from NASX, you may spend up to 2[credit] to place that many power counters on NASX.' 5 - 2 = 3."
+        },
+        {
+          "at": "answers",
+          "observe": "counters(NASX,power)",
+          "equals": 2,
+          "why": "NASX: 'you may spend up to 2[credit] to place that many power counters on NASX'. The Corp spends 2 after Hyoubu Research Facility's gain, which is a gain through a card ability other than NASX's (CR 1.10.3a). NASX's ruling: 'that many power counters' is the number of credits spent, not the number gained."
+        },
+        {
+          "at": "answers",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Nothing after the bid changes the Runner's pool."
+        },
+        {
+          "at": "answers",
+          "observe": "run.active",
+          "equals": true,
+          "why": "Snowflake: 'End the run if you and the Runner spent a different number of credits.' Both spent 1, so the run goes on."
+        }
+      ]
+    },
+    {
+      "id": "1.10.3a-basic-gain-pad-tap",
+      "example": "1.10.3a-basic-gain-pad-tap",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3a",
+        "9.6.2",
+        "9.1.1",
+        "5.2.5b",
+        "5.2.6a",
+        "5.2.6b",
+        "5.6.2",
+        "9.2.7a"
+      ],
+      "cards": [
+        "PAD Tap"
+      ],
+      "position": "The Corp's turn, action phase, no action taken yet: 3 clicks, 5 credits. The Runner has PAD Tap installed and 5 credits. The Corp has gained no credits this turn, and no other card with an ability is in play.",
+      "steps": [
+        {
+          "label": "gain",
+          "do": "The Corp takes the basic action '[click]: Gain 1[credit].'"
+        }
+      ],
+      "expect": [
+        {
+          "at": "gain",
+          "observe": "corp.credits",
+          "equals": 6,
+          "why": "CR 5.2.6b: '[click]: Gain 1[credit].' 5 + 1 = 6."
+        },
+        {
+          "at": "gain",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "The basic action costs one click (CR 5.2.6b). 3 - 1 = 2."
+        },
+        {
+          "at": "gain",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "PAD Tap: 'The first time the Corp gains credits through a card ability each turn, you may gain 1[credit].' The Corp did gain a credit (CR 1.10.3a), but through a basic action. CR 9.1.1 lists a basic action as a kind of ability apart from 'an independent unit of text on a card or counter', and CR 5.2.5b and 5.2.6a set 'basic action' against 'card ability'. So PAD Tap's condition is not met and no instance is pending (CR 9.6.2)."
+        },
+        {
+          "at": "gain",
+          "observe": "priority",
+          "equals": "corp",
+          "why": "Not a key in the README table: the player the engine waits on for the next decision once the step is done. No reaction window opens for the Runner, because PAD Tap is not pending. The action phase returns to its paid ability window (CR 5.6.2c, 5.6.2a), which gives priority to the active player first (CR 9.2.7a): the Corp."
+        }
+      ]
+    },
+    {
+      "id": "10.9.1-penumbral-toolkit-emptied",
+      "example": "10.9.1-penumbral-toolkit-emptied",
+      "confidence": "derived",
+      "rules": [
+        "10.9.1",
+        "9.6.2",
+        "9.6.5a",
+        "9.6.9",
+        "10.3.4",
+        "1.16.3",
+        "9.5.7",
+        "1.10.3c",
+        "1.10.4c"
+      ],
+      "cards": [
+        "Penumbral Toolkit",
+        "Corroder",
+        "Ice Wall"
+      ],
+      "position": "The Runner's turn, during a run on HQ. The Runner is encountering a rezzed Ice Wall (strength 1, one subroutine, no advancement counters) and is in the encounter's paid ability window (CR 6.9.3b). The Runner has Corroder installed (strength 2), 3 credits in the credit pool, an empty heap, and Penumbral Toolkit installed with 1 credit left of the 4 loaded onto it when it was installed.",
+      "steps": [
+        {
+          "label": "boost",
+          "do": "The Runner uses Corroder's '1[credit]: +1 strength.' once and pays the 1 credit with the credit on Penumbral Toolkit. Any ability that becomes pending is resolved."
+        },
+        {
+          "label": "break",
+          "do": "The Runner uses Corroder's '1[credit]: Break 1 barrier subroutine.' on Ice Wall's subroutine and pays from the credit pool."
+        }
+      ],
+      "expect": [
+        {
+          "at": "boost",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "Penumbral Toolkit: 'You can spend hosted credits during runs.' The cost was paid with the hosted credit (CR 1.10.3c, 1.10.4c), so the pool is untouched."
+        },
+        {
+          "at": "boost",
+          "observe": "zone(Penumbral Toolkit)",
+          "equals": "heap",
+          "why": "Penumbral Toolkit: 'When it is empty, trash it.' With its last loaded credit spent it is empty (CR 10.9.1). A checkpoint follows the payment of a cost (CR 10.3.4, 1.16.3, 9.5.7b); the ability is pending there (CR 9.6.2, 9.6.5a), it is mandatory (CR 9.6.9), and it resolves before Corroder's ability goes on."
+        },
+        {
+          "at": "boost",
+          "observe": "installed(Penumbral Toolkit)",
+          "equals": false,
+          "why": "It was trashed by its own 'When it is empty, trash it.' and does not stay installed with no credits."
+        },
+        {
+          "at": "boost",
+          "observe": "strength(Corroder)",
+          "equals": 3,
+          "why": "The cost was paid in full, so '+1 strength' resolves after the cost-paid checkpoint and its reaction window (CR 9.6.5a, 9.5.7). 2 + 1 = 3 for the rest of the encounter."
+        },
+        {
+          "at": "break",
+          "observe": "runner.credits",
+          "equals": 2,
+          "why": "Corroder: '1[credit]: Break 1 barrier subroutine.' Penumbral Toolkit is in the heap, so the credit comes from the pool. 3 - 1 = 2."
+        },
+        {
+          "at": "break",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Only Penumbral Toolkit has been trashed."
+        }
+      ]
+    },
+    {
+      "id": "10.9.1-daily-casts-fall-guy",
+      "example": "10.9.1-daily-casts-fall-guy",
+      "confidence": "inferred",
+      "rules": [
+        "10.9.1",
+        "10.9.2",
+        "9.3.2b",
+        "9.3.2c",
+        "9.6.2",
+        "9.6.5a",
+        "9.6.7",
+        "9.6.7b",
+        "9.6.7c",
+        "9.6.7d",
+        "9.6.9",
+        "9.9.5",
+        "10.3.5",
+        "1.10.4a"
+      ],
+      "cards": [
+        "Daily Casts",
+        "Fall Guy"
+      ],
+      "position": "The Runner's turn is about to begin (CR 5.7.1d). The Runner has 5 credits, an empty heap, a stack of 10 cards, Fall Guy installed, and Daily Casts installed with 2 credits on it, the last of the 8 loaded when it was installed. No other card with an ability is in play.",
+      "steps": [
+        {
+          "label": "take",
+          "do": "The Runner's turn begins and Daily Casts' 'When your turn begins' ability resolves. Read at the point where the Runner is next asked to decide something."
+        },
+        {
+          "label": "prevent",
+          "do": "The Runner trashes Fall Guy to prevent the trash of Daily Casts. Any ability that becomes pending after that is resolved. The Runner has nothing else that prevents a trash."
+        },
+        {
+          "label": "next",
+          "do": "The rest of that turn and the Corp's turn pass with nothing that changes the Runner's credit pool (the Runner's clicks go on drawing cards). The Runner's next turn begins and every beginning-of-turn ability that is pending resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "take",
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "Daily Casts: 'When your turn begins, take 2[credit] from this resource.' Credits taken from a card are gained (CR 1.10.4a). 5 + 2 = 7."
+        },
+        {
+          "at": "take",
+          "observe": "counters(Daily Casts,credit)",
+          "equals": 0,
+          "why": "It held 2 and the Runner took 2."
+        },
+        {
+          "at": "take",
+          "observe": "legal(prevent)",
+          "equals": true,
+          "why": "Daily Casts is empty (CR 10.9.1), so 'When it is empty, trash it.' is pending at the checkpoint after the instruction (CR 10.3.5, 9.6.5a) and must be triggered (CR 9.6.9). While that trash is imminent, Fall Guy applies: '[interrupt] -> [trash]: Prevent a player from trashing another installed resource.'"
+        },
+        {
+          "at": "prevent",
+          "observe": "zone(Fall Guy)",
+          "equals": "heap",
+          "why": "Fall Guy's cost is [trash]."
+        },
+        {
+          "at": "prevent",
+          "observe": "zone(Daily Casts)",
+          "equals": "heap",
+          "why": "Reading chosen: 'When it is empty' names a property of the game state (CR 10.9.1: 'A card is empty when it is no longer hosting any counters of a type that were previously loaded onto it'), so it is a static condition (CR 9.3.2c) and CR 9.6.7 applies: the effect 'must be performed repeatedly, if possible, while the condition is true', and 'such abilities usually attempt to end their own repetition by uninstalling their source'. Fall Guy prevented the first trash (CR 9.9.5), but Daily Casts is still empty at the checkpoint after that instruction (CR 9.6.7b, 10.3.5), no other instance is pending, imminent or resolving (CR 9.6.7c), and the prevented instruction did have an expected effect when its interrupt window opened (CR 9.6.7d). CR 9.6.7d's Parasite example says the same of a prevented trash: 'the condition is still true, so the ability will become pending again'. The second instance is mandatory and nothing prevents it. Reading rejected: 'When it is empty' is a trigger condition (CR 9.3.2b; the example under CR 10.9.2 says such an ability 'does not meet its trigger condition', and 10.9.2 speaks of the card 'becoming empty'), met once when the last credit left, so after Fall Guy the card would stay installed with no credits. Under that reading this value is 'rig'."
+        },
+        {
+          "at": "prevent",
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "Fall Guy was used for its prevention, not for 'Gain 2[credit]', and nothing else changes the pool."
+        },
+        {
+          "at": "next",
+          "observe": "zone(Daily Casts)",
+          "equals": "heap",
+          "why": "It was trashed in the turn before (see 'prevent') and nothing returns it."
+        },
+        {
+          "at": "next",
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "Daily Casts is in the heap, so its 'When your turn begins' ability is not active and gives nothing. (Under the rejected reading the value is also 7: an installed Daily Casts with no credits has none to take.)"
+        }
+      ]
+    },
+    {
+      "id": "10.9.1-anthill-emptied",
+      "example": "10.9.1-anthill-emptied",
+      "confidence": "derived",
+      "rules": [
+        "10.9.1",
+        "9.6.2",
+        "9.6.5a",
+        "9.6.9",
+        "10.3.5",
+        "9.11.3",
+        "1.10.4a",
+        "5.6.1"
+      ],
+      "cards": [
+        "Anthill Excavation Contract"
+      ],
+      "position": "The Corp's turn is about to begin (CR 5.6.1d). The Corp has 5 credits, no cards in HQ, exactly two cards in R&D, an empty Archives, and a rezzed Anthill Excavation Contract in a remote server with 4 credits on it, the last of the 8 loaded when it was rezzed. No other card with an ability is in play.",
+      "steps": [
+        {
+          "label": "begin",
+          "do": "The Corp's turn begins. Anthill Excavation Contract's 'When your turn begins' ability resolves, and every ability that becomes pending as a result resolves. Read before the mandatory draw (CR 5.6.1e)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "begin",
+          "observe": "corp.credits",
+          "equals": 9,
+          "why": "Anthill Excavation Contract: 'When your turn begins, take 4[credit] from this asset and draw 1 card.' Credits taken are gained (CR 1.10.4a). 5 + 4 = 9."
+        },
+        {
+          "at": "begin",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "'take 4[credit] from this asset and draw 1 card' is one sentence and so one instruction (CR 9.11.3). The checkpoint that sees the asset empty comes after the whole instruction (CR 10.3.5), so the card is drawn in any case. The mandatory draw has not happened yet. 0 + 1 = 1."
+        },
+        {
+          "at": "begin",
+          "observe": "zone(Anthill Excavation Contract)",
+          "equals": "archives",
+          "why": "'When it is empty, trash it.' With its last 4 loaded credits taken the asset is empty (CR 10.9.1); the ability is pending at the checkpoint after the instruction (CR 9.6.2, 9.6.5a, 10.3.5), it is mandatory (CR 9.6.9), and its reaction window closes before the game goes on to the mandatory draw (CR 9.6.5a)."
+        },
+        {
+          "at": "begin",
+          "observe": "installed(Anthill Excavation Contract)",
+          "equals": false,
+          "why": "It was trashed by its own 'When it is empty, trash it.'"
+        },
+        {
+          "at": "begin",
+          "observe": "corp.archives",
+          "equals": 1,
+          "why": "Only Anthill Excavation Contract has been trashed."
+        }
+      ]
+    },
+    {
+      "id": "10.9.1-toolkit-fall-guy-reload",
+      "example": "10.9.1-toolkit-fall-guy-reload",
+      "confidence": "inferred",
+      "rules": [
+        "9.3.2b",
+        "9.3.2c",
+        "9.6.2",
+        "9.6.5a",
+        "9.6.7",
+        "9.6.7b",
+        "9.6.7c",
+        "9.6.7d",
+        "9.6.9",
+        "9.9.5",
+        "10.3.4",
+        "10.3.5",
+        "1.16.3",
+        "9.5.7",
+        "7.1.5",
+        "1.10.4b"
+      ],
+      "cards": [
+        "Miss Bones",
+        "Fall Guy",
+        "PAD Campaign"
+      ],
+      "position": "The Runner's turn, during a successful run on a remote server that no ice protects and whose root holds only a rezzed PAD Campaign (trash cost 4). The Runner is accessing PAD Campaign. The Runner has 5 credits in the credit pool, an empty heap, Fall Guy installed, and Miss Bones installed with exactly 4 credits on her, the last of the 12 placed when she was installed. Archives is empty.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Runner uses the basic trash ability on PAD Campaign and pays its trash cost with the 4 credits on Miss Bones. Read at the point where the Runner is next asked to decide something."
+        },
+        {
+          "label": "prevent",
+          "do": "The Runner trashes Fall Guy to prevent the trash of Miss Bones. Any ability that becomes pending after that is resolved. The Runner has nothing else that prevents a trash."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Miss Bones: 'Use these credits to trash installed cards.' The whole trash cost of 4 was paid with her credits (CR 1.10.4b), so the pool is untouched."
+        },
+        {
+          "at": "trash",
+          "observe": "counters(Miss Bones,credit)",
+          "equals": 0,
+          "why": "She held 4 and 4 were spent."
+        },
+        {
+          "at": "trash",
+          "observe": "legal(prevent)",
+          "equals": true,
+          "why": "Miss Bones: 'When there are no credits left on Miss Bones, trash her.' It is pending at the checkpoint after the cost is paid (CR 10.3.4, 1.16.3) and must be triggered (CR 9.6.9). While that trash is imminent, Fall Guy applies: '[interrupt] -> [trash]: Prevent a player from trashing another installed resource.'"
+        },
+        {
+          "at": "trash",
+          "observe": "zone(PAD Campaign)",
+          "equals": "root:remote",
+          "why": "Read while the Runner decides on Fall Guy. The basic trash ability is 'Pay the trash cost of the accessed card: Trash it.' (CR 7.1.5). The checkpoint after the cost (CR 9.5.7b, 10.3.4) opens the reaction window for Miss Bones, and that window 'is fully resolved and closed before the game proceeds to the next instruction of the original effect' (CR 9.6.5a). So 'Trash it.' has not resolved yet."
+        },
+        {
+          "at": "prevent",
+          "observe": "zone(Fall Guy)",
+          "equals": "heap",
+          "why": "Fall Guy's cost is [trash]."
+        },
+        {
+          "at": "prevent",
+          "observe": "zone(Miss Bones)",
+          "equals": "heap",
+          "why": "Reading chosen: 'When there are no credits left on Miss Bones' names a property of the game state, so it is a static condition (CR 9.3.2c) and CR 9.6.7 applies: the effect 'must be performed repeatedly, if possible, while the condition is true'. Fall Guy prevented the first trash (CR 9.9.5), but there are still no credits on her at the checkpoint after that instruction (CR 9.6.7b, 10.3.5), no other instance is pending, imminent or resolving (CR 9.6.7c), and the prevented instruction did have an expected effect when its interrupt window opened (CR 9.6.7d). CR 9.6.7d's Parasite example says the same of a prevented trash: 'the condition is still true, so the ability will become pending again'. The second instance is mandatory and nothing prevents it. Reading rejected: the condition is a trigger condition (CR 9.3.2b), met once when the last credit left, so after Fall Guy she would stay installed with no credits. Under that reading this value is 'rig'."
+        },
+        {
+          "at": "prevent",
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives",
+          "why": "The trash cost was paid in full, so once the reaction windows close the basic trash ability's 'Trash it.' resolves (CR 7.1.5, 9.5.7). Miss Bones leaving play does not undo the payment."
+        },
+        {
+          "at": "prevent",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Fall Guy was used for its prevention, not for 'Gain 2[credit]', and nothing else changes the pool."
+        },
+        {
+          "at": "prevent",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "Fall Guy (its cost) and Miss Bones (the second instance of her ability)."
+        }
+      ]
+    },
+    {
+      "id": "10.10.1-charge-threshold",
+      "example": "10.10.1-charge-threshold",
+      "confidence": "derived",
+      "rules": [
+        "10.10.1",
+        "10.10.2",
+        "9.6.2",
+        "9.6.5a",
+        "9.6.7b",
+        "9.6.9",
+        "10.3.1a",
+        "10.3.5"
+      ],
+      "cards": [
+        "Respirocytes",
+        "Flux Capacitor",
+        "Corroder",
+        "Ice Wall"
+      ],
+      "position": "The Runner's turn, during a run on HQ. The Runner is encountering a rezzed Ice Wall (strength 1, one subroutine, no advancement counters) that hosts Flux Capacitor, and is in the encounter's paid ability window (CR 6.9.3b). No subroutine has been broken this encounter. The Runner has Corroder installed (strength 2), Respirocytes installed with 2 hosted power counters, 5 credits, an empty heap, and 3 cards in the grip (so Respirocytes' 'no cards in your grip' ability has nothing to see).",
+      "steps": [
+        {
+          "label": "charge",
+          "do": "The Runner pays 1 credit to break Ice Wall's subroutine with Corroder, then uses Flux Capacitor to charge Respirocytes. Any ability that becomes pending after that is resolved."
+        }
+      ],
+      "expect": [
+        {
+          "at": "charge",
+          "observe": "legal(charge)",
+          "equals": true,
+          "why": "Flux Capacitor: 'The first time you break a subroutine during each encounter with host ice, you may charge 1 of your installed cards.' Respirocytes has 2 hosted power counters, so it has 'at least 1' and is a valid target (CR 10.10.1, 10.10.2; Flux Capacitor's ruling: 'a card that has 2 power counters qualifies')."
+        },
+        {
+          "at": "charge",
+          "observe": "zone(Respirocytes)",
+          "equals": "heap",
+          "why": "To charge is to place 1 power counter (CR 10.10.1): 2 + 1 = 3. Respirocytes: 'When this hardware has 3 or more hosted power counters, trash it.' The text does not ask how the third counter got there. The condition is true at the checkpoint after Flux Capacitor's instruction (CR 10.3.5, 10.3.1a, 9.6.7b), so the ability is pending (CR 9.6.2, 9.6.5a), and it is mandatory (CR 9.6.9)."
+        },
+        {
+          "at": "charge",
+          "observe": "installed(Respirocytes)",
+          "equals": false,
+          "why": "It was trashed by its own 'When this hardware has 3 or more hosted power counters, trash it.'"
+        },
+        {
+          "at": "charge",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Only Respirocytes has been trashed."
+        },
+        {
+          "at": "charge",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Corroder: '1[credit]: Break 1 barrier subroutine.' Its strength 2 is at least Ice Wall's 1, so no boost is needed. 5 - 1 = 4. Charging costs nothing."
+        },
+        {
+          "at": "charge",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "Being trashed by its own ability is not damage, and Respirocytes' 'The first time each turn you have no cards in your grip' was never met."
         }
       ]
     }
