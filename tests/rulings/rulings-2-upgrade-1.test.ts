@@ -419,17 +419,19 @@ describe("Ben Musashi", () => {
     s = passUntil(s, (x) => listed(x, (a) => a.type === "access_card"));
     s = act(s, { type: "access_card", cardId: "hostile-takeover-1" });
     s = passUntil(s, (x) => listed(x, (a) => a.type === "steal_agenda"));
-    return take(
-      s,
-      legalActions(s).find((a) => a.type === "steal_agenda")!,
-    );
+    return s;
   }
 
-  it.skip("Ben Musashi: a Runner who steals must take the 2 net damage and cannot prevent it, since it is a cost (ruling 2; filed, area 11, CR 1.16.1a: a cost the player chose to pay can be prevented)", () => {
+  it("Ben Musashi: a Runner who steals must take the 2 net damage and cannot prevent it, since it is a cost (ruling 2; CR 1.16.1a)", () => {
     // CR 1.16.1a: paying a cost cannot be changed or cancelled by an
     // optional interrupt. Feedback Filter's prevention is such an interrupt.
     let s = atSteal();
     const grip = s.runner.hand.length;
+    expect(grip).toBeGreaterThanOrEqual(2);
+    s = take(
+      s,
+      legalActions(s).find((a) => a.type === "steal_agenda")!,
+    );
     expect(paid(s, "feedback-filter-1", "ff-net")).toBe(false);
     for (let i = 0; i < 10 && s.pendingDamage; i++) {
       const accept = legalActions(s).find((a) => a.type === "accept_damage");
