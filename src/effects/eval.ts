@@ -767,7 +767,6 @@ export function applyPrimitive(ctx: EffectCtx, action: Primitive): EvalResult {
 /** What a sentence can add to a gain or a tag with "and". */
 const JOINED_BY_AND: ReadonlySet<Primitive["kind"]> = new Set([
   "draw",
-  "gain_clicks",
   "gain_credits",
   "give_bad_publicity",
   "give_tags",
@@ -775,13 +774,28 @@ const JOINED_BY_AND: ReadonlySet<Primitive["kind"]> = new Set([
 ] as const);
 
 /**
+ * Cards that print a gain and the plain amount after it as two sentences, so
+ * as two instructions (CR 9.11.3), or as two options that both resolve
+ * (Predictive Planogram, CR 9.11.4g).
+ */
+const PRINTS_SEPARATE_SENTENCES: ReadonlySet<string> = new Set([
+  "anvil",
+  "congratulations",
+  "medical-research-fundraiser",
+  "peace-in-our-time",
+  "power-nap",
+  "predictive-planogram",
+]);
+
+/**
  * Whether `next` belongs to the same printed sentence as `done`, which makes
  * them one instruction with no checkpoint between them (CR 9.11.3). Card data
  * says so with `oneInstruction`. Where it says nothing, credits or tags
  * followed by another plain amount are read as one sentence ("gain 3 and draw
- * 3 cards", "take 1 tag and the Corp loses 3").
+ * 3 cards", "take 1 tag and the Corp loses 3"), except on the cards above.
  */
 function sameInstruction(
+  ctx: EffectCtx,
   marked: boolean | undefined,
   done: Effect,
   next: Effect | undefined,
@@ -791,7 +805,8 @@ function sameInstruction(
     done.op === "do" &&
     (done.action.kind === "gain_credits" || done.action.kind === "give_tags") &&
     next?.op === "do" &&
-    JOINED_BY_AND.has(next.action.kind)
+    JOINED_BY_AND.has(next.action.kind) &&
+    !PRINTS_SEPARATE_SENTENCES.has(ctx.state.cards[ctx.sourceId]?.defId ?? "")
   );
 }
 
@@ -914,6 +929,7 @@ function evalEffect(ctx: EffectCtx, effect: Effect): EvalResult {
         const hadPendingExpose = Boolean(ctx.state.pendingExpose);
         const hadPendingTrashPrevent = Boolean(ctx.state.pendingTrashPrevent);
         const joined = sameInstruction(
+          ctx,
           effect.oneInstruction,
           e,
           effect.effects[i + 1],

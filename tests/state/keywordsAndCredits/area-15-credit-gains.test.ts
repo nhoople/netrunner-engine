@@ -898,3 +898,42 @@ describe("a gain counted per card is one gain of the whole amount (CR 9.12.2b, 9
     expect(nasxOffers(s)).toEqual([CORP_CREDITS - 2 + 4]);
   });
 });
+
+describe("a gain and the sentence after it are two instructions (CR 9.11.3, 10.3.5)", () => {
+  it("Anvil: PAD Tap's credit comes before the Runner loses 1 (CR 9.6.5a, 9.11.3)", () => {
+    const scene: Scene = {
+      card: "Anvil",
+      gain: 1,
+      deal: { hq: ["anvil"] },
+      setup: (s) =>
+        nextRunner(corpInstall(nextCorp(s), "anvil-1", { ice: "hq" })),
+      gains: runHqRezzing("anvil-1"),
+      runnerCredits: 0,
+    };
+    let s = scene.gains(ready(scene, "pad-tap"));
+    expect(offer(s, PAD)).toEqual({ asked: "runner", offered: true });
+    // The second sentence has not resolved: there is nothing to lose yet.
+    s = choose(s, PAD);
+    expect(s.runner.credits).toBe(0);
+  });
+
+  it("Predictive Planogram, both options: The Zwicky Group draws before the 3 cards (CR 9.11.4g, 9.6.5a)", () => {
+    const scene: Scene = {
+      card: "Predictive Planogram",
+      gain: 3,
+      deal: {
+        hq: ["predictive-planogram"],
+        rd: Array.from({ length: 10 }, () => "hedge-fund"),
+      },
+      tags: 1,
+      gains: (s) => choose(play(s, "predictive-planogram-1"), "both"),
+    };
+    const s = gained(scene, "zwicky");
+    expect(offer(s, ZWICKY)).toEqual({ asked: "corp", offered: true });
+    // The second option has not resolved: no card has left R&D for it.
+    expect(s.corp.deck.length).toBe(ready(scene, "zwicky").corp.deck.length);
+    const before = s.corp.hand.length;
+    expect(choose(s, "decline").corp.hand.length - before).toBe(3);
+    expect(choose(s, ZWICKY).corp.hand.length - before).toBe(4);
+  });
+});
