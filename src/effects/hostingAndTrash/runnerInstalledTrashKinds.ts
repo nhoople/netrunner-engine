@@ -2,6 +2,7 @@
  * Primitive kinds for trashing installed Runner cards. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { badPublicityCounters } from "../../state/keywordsAndCredits/badPublicity.js";
 import { effectiveRunnerTags } from "../../state/keywordsAndCredits/tags.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
@@ -873,7 +874,7 @@ export function applyRunnerInstalledTrashKinds(
         `Aesop's Pawnshop — trash ${card.title}, gain ${action.amount}¢.`,
       );
       trashCard(state, cardId, { by: controllerOf(state, sourceId) });
-      state.runner.credits += action.amount;
+      gainCredits(state, "runner", action.amount, sourceId);
       return { ok: true };
     }
 

@@ -219,7 +219,6 @@ export function emptyTurnBookkeeping(
     corpFlippedIdentityFirstOpMetPending: false,
     runnerDiscardedToMaxHandIds: [],
     operationPlayedFromNonHq: false,
-    zwickyCreditsDrawUsedThisTurn: false,
     rdLookedCards: [],
     rdArrangePlaced: [],
     rdArrangeThenMayDrawIfUnprotected: false,
@@ -539,7 +538,6 @@ export function beginCorpTurnFlags(state: GameState): void {
     corpFlippedIdentityFirstOpMetPending: false,
     runnerDiscardedToMaxHandIds: [],
     operationPlayedFromNonHq: false,
-    zwickyCreditsDrawUsedThisTurn: false,
   };
 }
 

@@ -3,6 +3,7 @@
  * which applies first. A later replacement applies only if a breach is still
  * expected (CR 9.9.11a).
  */
+import { gainCredits } from "../state/keywordsAndCredits/gainCredits.js";
 import { log } from "../state/setupAndEnd/createGame.js";
 import type { Effect } from "../effects/ir/effect.js";
 import type { GameState } from "../state/types/game.js";
@@ -97,7 +98,7 @@ function applySecurityTesting(state: GameState): void {
     card.namedServerId = undefined;
     return;
   }
-  state.runner.credits += 2;
+  gainCredits(state, "runner", 2, id);
   run.skipBreach = true;
   run.accessFromBottomOfRd = false;
   card.namedServerId = undefined;

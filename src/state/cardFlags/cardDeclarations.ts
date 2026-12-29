@@ -2,6 +2,7 @@
  * Static declarations that name one card's procedure. Each function runs
  * at the moment that declaration describes.
  */
+import { gainCredits } from "../keywordsAndCredits/gainCredits.js";
 import { placePowerCounters } from "../counters/powerCounters.js";
 import { loadCounters } from "../keywordsAndCredits/loadAndEmpty.js";
 import { giveTags, runnerIsTagged } from "../keywordsAndCredits/tags.js";
@@ -975,37 +976,13 @@ function turnChoice(
   );
 }
 
-export function onCorpAbilityGainedCredits(state: GameState): void {
-  if (state.turn.padTapFiredThisTurn) return;
-  for (const id of state.runner.installed) {
-    if (abilitiesSuppressed(state, id)) continue;
-    const card = state.cards[id];
-    if (!card?.mayGainCreditOnFirstCorpCardAbilityCreditGainEachTurn) continue;
-    state.turn.padTapFiredThisTurn = true;
-    openOfferInTurn(
-      state,
-      id,
-      fx.choose("runner", [
-        {
-          id: "pad-tap:gain",
-          label: "Gain 1¢",
-          // Stryker disable next-line StringLiteral: equivalent: with no side, the card's own side gains, and PAD Tap is the Runner's
-          effect: fx.do({ kind: "gain_credits", side: "runner", amount: 1 }),
-        },
-        { id: "decline", label: "Decline", effect: fx.seq() },
-      ]),
-    );
-    return;
-  }
-}
-
 export function onTrashAbility(state: GameState, side: Side): void {
   const ids = side === "runner" ? state.runner.installed : [];
   for (const id of ids) {
     if (abilitiesSuppressed(state, id)) continue;
     const card = state.cards[id];
     if (!card?.gainCreditOnTrashAbilityUse) continue;
-    state.runner.credits += 1;
+    gainCredits(state, "runner", 1, id);
     log(
       state,
       `${card.title} — gain 1¢ (trash ability) → ${state.runner.credits}¢.`,
@@ -1018,7 +995,7 @@ export function onTrashAbility(state: GameState, side: Side): void {
       card.gainCreditOnTrashAbilityUse &&
       (card.rezzed || card.zone === "corp:score")
     ) {
-      state.corp.credits += 1;
+      gainCredits(state, "corp", 1, card.id);
       log(
         state,
         `${card.title} — gain 1¢ (trash ability) → ${state.corp.credits}¢.`,
@@ -1141,13 +1118,14 @@ function drawOne(state: GameState, side: Side): void {
 export function resolveDeclaration(
   state: GameState,
   optionId: string,
+  sourceId: string,
 ): "jackout" | "ok" {
   if (optionId === "decl:decline") return "ok";
   if (optionId.startsWith("decl:aesop:")) {
     const cardId = optionId.slice("decl:aesop:".length);
     // Aesop's Pawnshop: the Runner trashes it (CR 1.14.5).
     trashCard(state, cardId, { by: "runner" });
-    state.runner.credits += 3;
+    gainCredits(state, "runner", 3, sourceId);
     log(
       state,
       `Aesop's Pawnshop — trash an installed card and gain 3¢ → ${state.runner.credits}¢.`,

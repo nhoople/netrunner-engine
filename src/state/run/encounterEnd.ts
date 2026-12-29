@@ -7,6 +7,7 @@
  * Passing unrezzed ice is no encounter, so it notes nothing (CR 6.9.2c).
  */
 import { STICK_AND_POKE_SUB_SUFFIX } from "../continuous/continuousSubs.js";
+import { gainCredits } from "../keywordsAndCredits/gainCredits.js";
 import { placePowerCounters } from "../counters/powerCounters.js";
 import type { GameState } from "../types/game.js";
 import { CR } from "../../timing/labels.js";
@@ -137,7 +138,7 @@ export function noteEncounterEnds(s: GameState): void {
     if (!br) continue;
     if (typeof br.corpGainsCreditsOnEncounterEndIfBroke === "number") {
       const n = br.corpGainsCreditsOnEncounterEndIfBroke;
-      s.corp.credits += n;
+      gainCredits(s, "corp", n, br.id);
       log(s, `${br.title} — Corp gains ${n}¢ (broke a subroutine).`);
     }
     // "Whenever an encounter ends, if you used this program to

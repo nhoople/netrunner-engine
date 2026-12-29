@@ -7,6 +7,7 @@
  * through the one leaf kind `swap_cards`. A card's own swap rule is a field
  * on that leaf (`keepAdvancements`, `then`), not a copy of the procedure.
  */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 import { type EffectCtx, type EvalResult, evalEffect } from "../eval.js";
 import { iceAtRunnerPosition } from "../../state/uninstallAndPosition/runPosition.js";
@@ -591,7 +592,7 @@ export function applySwapKinds(
     case "mitra_aman_approach_ice": {
       // Its own ability trashes it, so the Corp does (CR 1.14.5).
       trashCard(state, sourceId, { by: "corp", cause: "cost" });
-      state.corp.credits += 3;
+      gainCredits(state, "corp", 3, sourceId);
       log(state, `Mitra Aman trashed → gain 3¢ (${state.corp.credits}¢).`);
       const approachedId = iceAtRunnerPosition(state);
       if (!state.run || !approachedId) {

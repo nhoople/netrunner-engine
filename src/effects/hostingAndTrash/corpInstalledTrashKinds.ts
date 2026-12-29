@@ -2,6 +2,7 @@
  * Primitive kinds for trashing installed Corp cards. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { runnerTrashCostForCard } from "../../cards/stubs.js";
 import { rezzedCardsWithTrashCost } from "../../state/keywordsAndCredits/costs.js";
 import { withCostCheckpoint } from "../../legality/checkpoints.js";
@@ -882,7 +883,7 @@ export function applyCorpInstalledTrashKinds(
         return { ok: true };
       }
       trashCard(state, action.cardId, { by: source.side });
-      state.corp.credits += action.amount;
+      gainCredits(state, "corp", action.amount, sourceId);
       log(
         state,
         `${source.title} — trash ${card.title}, gain ${action.amount}¢.`,
@@ -1219,7 +1220,7 @@ export function applyCorpInstalledTrashKinds(
         log(state, `Estelle Moon — no power counters.`);
         return { ok: true };
       }
-      state.corp.credits += 2 * n;
+      gainCredits(state, "corp", 2 * n, sourceId);
       log(state, `Estelle Moon — gain ${2 * n}¢ and draw ${n}.`);
       return evalEffect(ctx, fx.draw("corp", n));
     }
@@ -1229,7 +1230,7 @@ export function applyCorpInstalledTrashKinds(
       // follows it before the credits are gained (CR 1.16.3).
       withCostCheckpoint(state, sourceId, () => rfgCard(state, action.cardId));
       const n = action.credits ?? 2;
-      state.runner.credits += n;
+      gainCredits(state, "runner", n, sourceId);
       log(
         state,
         `Bloo Moose — RFG ${state.cards[action.cardId]?.title ?? action.cardId}; gain ${n}¢ → ${state.runner.credits}¢.`,
@@ -1486,7 +1487,7 @@ export function applyCorpInstalledTrashKinds(
         }
       }
       if (trashed > 0) {
-        state.runner.credits += trashed * 4;
+        gainCredits(state, "runner", trashed * 4, sourceId);
         log(state, `Embezzle — gain ${trashed * 4}¢.`);
       }
       return { ok: true };
@@ -1575,7 +1576,7 @@ export function applyCorpInstalledTrashKinds(
       // it (CR 1.2.1, 1.16.2).
       const gainAmt = runnerTrashCostForCard(state, id);
       trashCard(state, id, { by: controllerOf(state, sourceId) });
-      state.corp.credits += gainAmt;
+      gainCredits(state, "corp", gainAmt, sourceId);
       log(state, `Product Recall — trash ${card.title}; gain ${gainAmt}¢.`);
       return { ok: true };
     }
@@ -1620,7 +1621,7 @@ export function applyCorpInstalledTrashKinds(
       const card = state.cards[cardId];
       if (!card?.rezzed) return { ok: true };
       trashCard(state, cardId, { by: controllerOf(state, sourceId) });
-      state.corp.credits += 3;
+      gainCredits(state, "corp", 3, sourceId);
       setBmCounter(
         source,
         "bmLiquidated",
@@ -1789,7 +1790,7 @@ export function applyCorpInstalledTrashKindsWhenSourceExists(
       if (!card) return { ok: true };
       const adv = card.advancementCounters ?? 0;
       const gain = 3 * adv;
-      state.corp.credits += gain;
+      gainCredits(state, "corp", gain, sourceId);
       // The Corp's operation trashes the card (CR 1.14.5).
       trashCard(state, cardId, { by: "corp" });
       log(

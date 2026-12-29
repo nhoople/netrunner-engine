@@ -2,6 +2,7 @@
  * Runner click spend/lose hooks shared by action apply and encounter graph
  * (Sundew spend credits; Seidr first click during run).
  */
+import { gainCredits } from "../keywordsAndCredits/gainCredits.js";
 import {
   loseCredits,
   creditsInPool,
@@ -22,7 +23,7 @@ function maybeFireSundewOnClickSpend(state: GameState): void {
       const card = state.cards[id];
       const n = card?.gainCreditsOnFirstRunnerClickSpendThisTurn;
       if (!card?.rezzed || !n) continue;
-      state.corp.credits += n;
+      gainCredits(state, "corp", n, id);
       log(state, `${card.title} — gain ${n}¢ (first Runner click spend).`);
       if (card.refundCreditsIfRunBeginsOnThisServerDuringClickAction) {
         refundServers.push(server.id);

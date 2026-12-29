@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is reveal.
  * The effect switch in eval.ts dispatches here.
  */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import { markNotRezzed } from "../../state/rez/active.js";
 import type { GameState } from "../../state/types/game.js";
@@ -474,7 +475,7 @@ export function applyRevealKinds(
       );
       revealCards(state, shown, sourceId);
       const gain = shown.length * action.creditsEach;
-      state.corp.credits += gain;
+      gainCredits(state, "corp", gain, sourceId);
       log(
         state,
         `Reveal ${shown.length} card(s) from HQ → gain ${gain}¢ (${action.creditsEach}¢ each).`,
@@ -657,7 +658,7 @@ export function applyRevealKinds(
         );
       }
       const shown = action.cardIds.filter((id) => inGrip.includes(id));
-      state.runner.credits += shown.length;
+      gainCredits(state, "runner", shown.length, sourceId);
       // Revealed cards are shown to both players and stay in the grip (CR 1.21.3).
       revealCards(state, shown, sourceId);
       log(
@@ -698,7 +699,7 @@ export function applyRevealKinds(
       if (card && card.type === "agenda") {
         revealCards(state, [card.id], sourceId);
         if (creditsEach > 0) {
-          state.corp.credits += creditsEach;
+          gainCredits(state, "corp", creditsEach, sourceId);
           log(
             state,
             `Reveal ${card.title}, gain ${creditsEach}¢ → ${state.corp.credits}¢.`,
@@ -765,7 +766,7 @@ export function applyRevealKinds(
         card.faceup = false;
         markNotRezzed(card);
         const ap = card.agendaPoints ?? 0;
-        state.corp.credits += ap;
+        gainCredits(state, "corp", ap, sourceId);
         shuffleInPlace(state, state.corp.deck);
         revealCards(state, [card.id], sourceId);
         log(

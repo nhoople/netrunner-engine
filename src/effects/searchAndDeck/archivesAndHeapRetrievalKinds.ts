@@ -2,6 +2,7 @@
  * Primitive kinds for adding cards from Archives or the heap to a hand or
  * deck. The kind registry (`applyCoreKinds`) dispatches here.
  */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { markNotRezzed } from "../../state/rez/active.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import {
@@ -450,7 +451,7 @@ export function applyArchivesAndHeapRetrievalKinds(
     case "resolve_trade_in": {
       if (!action.cardIds) {
         const half = state.turn.tradeInCredits ?? 0;
-        state.runner.credits += half;
+        gainCredits(state, "runner", half, sourceId);
         state.turn.tradeInCredits = undefined;
         log(state, `Trade-In — gain ${half}¢; search the stack for hardware.`);
         // A search of the stack: the Runner may find nothing, and the Corp

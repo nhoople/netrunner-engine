@@ -2,6 +2,7 @@
  * Trash-triggered card abilities (Steelskin / Mavirus-class).
  */
 
+import { gainCredits } from "../keywordsAndCredits/gainCredits.js";
 import { withCharacteristics } from "../visibility/facedown.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { resolveSkorpiosTrash, trashCard } from "./trash.js";
@@ -218,7 +219,7 @@ function noteRunnerTrashedOwnInstalledCard(state: GameState): void {
     const c = state.cards[id];
     const n = c?.gainCreditsOnFirstOwnInstalledTrashEachTurn ?? 0;
     if (n <= 0) continue;
-    state.runner.credits += n;
+    gainCredits(state, "runner", n, id);
     log(
       state,
       `${c!.title} — gain ${n}¢ (first own installed card trashed this turn).`,
@@ -891,7 +892,7 @@ function gainDeathAndTaxesOnRunnerTrash(state: GameState): void {
       activeInPlayArea(state, cur.id) &&
       cur.mayGainCreditWhenRunnerInstallsOrTrashesInstalled
     ) {
-      state.corp.credits += 1;
+      gainCredits(state, "corp", 1, cur.id);
       log(
         state,
         `${cur.title} — gain 1¢ (Runner trashed an installed card) → ${state.corp.credits}¢.`,

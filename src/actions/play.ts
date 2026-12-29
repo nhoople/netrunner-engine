@@ -1,6 +1,7 @@
 /**
  * Playing an operation or an event, including the Patchwork discount.
  */
+import { gainCredits } from "../state/keywordsAndCredits/gainCredits.js";
 import { loadCounters } from "../state/keywordsAndCredits/loadAndEmpty.js";
 import { badPublicityConsidered } from "../state/keywordsAndCredits/badPublicity.js";
 import { trashPlayedOperation } from "../effects/turnAndActions/playedOperation.js";
@@ -820,7 +821,7 @@ export function continuePlayedOperation(
       const idCard = state.cards[state.corp.identityId];
       const bonus = idCard?.gainCreditOnTransactionPlayed ?? 0;
       if (bonus > 0) {
-        state.corp.credits += bonus;
+        gainCredits(state, "corp", bonus, state.corp.identityId);
         log(state, `${idCard!.title} — gain ${bonus}¢ (transaction played).`);
       }
     }
@@ -863,7 +864,7 @@ export function continuePlayedOperation(
     const idCard = state.cards[state.corp.identityId];
     const bonus = idCard?.gainCreditOnTransactionPlayed ?? 0;
     if (bonus > 0) {
-      state.corp.credits += bonus;
+      gainCredits(state, "corp", bonus, state.corp.identityId);
       log(state, `${idCard!.title} — gain ${bonus}¢ (transaction played).`);
     }
   }
@@ -1285,7 +1286,7 @@ export function playEvent(
       state.turn.runEventsPlayedThisTurn === 0 &&
       !abilitiesSuppressed(state, state.runner.identityId)
     ) {
-      state.runner.credits += bonus;
+      gainCredits(state, "runner", bonus, state.runner.identityId);
       log(
         state,
         `${idCard!.title} — gain ${bonus}¢ (first run event this turn).`,
@@ -1324,7 +1325,7 @@ export function playEvent(
       if (abilitiesSuppressed(state, cid.id)) continue;
       const n = cid.corpGainsCreditsOnFirstRunnerEventEachTurn ?? 0;
       if (n <= 0) continue;
-      state.corp.credits += n;
+      gainCredits(state, "corp", n, cid.id);
       log(
         state,
         `${cid.title} — gain ${n}¢ (first Runner event this turn) → ${state.corp.credits}¢.`,

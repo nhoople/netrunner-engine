@@ -19,6 +19,7 @@
  * the rest. Its events: `access_card` when a card is accessed, and
  * `steal_agenda` when one is stolen (recipe step 9).
  */
+import { gainCredits } from "../keywordsAndCredits/gainCredits.js";
 import { canPayAll } from "../keywordsAndCredits/payability.js";
 import { spendCredits } from "../keywordsAndCredits/spendCredits.js";
 import type {
@@ -331,7 +332,7 @@ function fireAccessAbilities(state: GameState, cardId: string): ApplyResult {
   ) {
     const gain = state.turn.uotFirstAgendaAccessCredits;
     state.turn.uotFirstAgendaAccessCredits = undefined;
-    state.runner.credits += gain;
+    gainCredits(state, "runner", gain, null);
     log(
       state,
       `Power to the People — gain ${gain}¢ on first agenda access → ${state.runner.credits}¢.`,

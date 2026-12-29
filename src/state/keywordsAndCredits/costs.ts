@@ -1,5 +1,6 @@
 /** Richer cost model + recurring credit refill (CR 1.10 / 1.16). */
 
+import { gainCredits } from "./gainCredits.js";
 import { removePowerCounters } from "../counters/powerCounters.js";
 import { runnerLink } from "./link.js";
 import { giveTags, removeTags } from "./tags.js";
@@ -626,7 +627,7 @@ export function noteCorpSpentAgendaCounters(state: GameState, n: number): void {
     const per = c.gainCreditsOnSpendAgendaCounter ?? 0;
     if (per <= 0 || c.side !== "corp" || !c.rezzed) continue;
     if (abilitiesSuppressed(state, id)) continue;
-    state.corp.credits += per * n;
+    gainCredits(state, "corp", per * n, id);
     log(state, `${c.title} — gain ${per * n}¢ (agenda counter spent).`);
   }
 }

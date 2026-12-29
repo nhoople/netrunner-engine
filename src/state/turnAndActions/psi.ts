@@ -1,5 +1,6 @@
 /** Psi games (CR 10.14.6) — v0 sequential bids like trace boost. */
 
+import { gainCredits } from "../keywordsAndCredits/gainCredits.js";
 import { ANY_OTHER_USE } from "../keywordsAndCredits/creditSources.js";
 import { type Side } from "../types/shared.js";
 import {
@@ -188,7 +189,7 @@ function resolvePsi(state: GameState): void {
         }
         const gained = psi.corpBid;
         if (gained > 0) {
-          state.corp.credits += gained;
+          gainCredits(state, "corp", gained, id);
           state.turn.hyoubuSecretSpendGainUsedThisTurn = true;
           log(
             state,

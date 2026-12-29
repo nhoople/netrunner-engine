@@ -710,7 +710,8 @@ export interface TurnBookkeeping {
   kasiFiredThisTurn?: boolean;
   oberthFiredThisTurn?: boolean;
   betterCitizenFiredThisTurn?: boolean;
-  padTapFiredThisTurn?: boolean;
+  /** How often the Corp gained credits through a card ability this turn. */
+  corpAbilityCreditGains?: number;
   cometEventPlayedThisTurn?: boolean;
   cometFreeEvent?: boolean;
   briberyCardId?: string;
@@ -1115,8 +1116,8 @@ export interface TurnBookkeeping {
   discardStepDone?: "discarded" | "phaseEnd" | "flipBack";
   /** Petty Cash: current operation play originated outside HQ. */
   operationPlayedFromNonHq: boolean;
-  /** Zwicky: first agenda/operation credit-gain draw offered this turn. */
-  zwickyCreditsDrawUsedThisTurn: boolean;
+  /** The Corp gained credits through an agenda's or operation's ability. */
+  corpGainedFromAgendaOrOperation?: boolean;
   /** Top of R&D temporarily removed for look / arrange effects. */
   rdLookedCards: string[];
   /** Cards already placed during R&D arrange (top-to-bottom order). */

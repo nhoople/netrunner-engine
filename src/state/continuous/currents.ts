@@ -2,6 +2,7 @@
  * Current operations/events (CR 3.5.1d): linger in play-area until replaced or
  * agenda stolen/scored per card flags.
  */
+import { gainCredits } from "../keywordsAndCredits/gainCredits.js";
 import { badPublicityConsidered } from "../keywordsAndCredits/badPublicity.js";
 import { abilitiesSuppressed } from "./abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
@@ -85,7 +86,7 @@ export function noteTargetedMarketing(
     if (!current.namedCardDefId || current.namedCardDefId !== played.defId) {
       continue;
     }
-    state.corp.credits += 10;
+    gainCredits(state, "corp", 10, id);
     log(
       state,
       `Targeted Marketing — Runner ${how} ${played.title}; Corp gains 10¢ → ${state.corp.credits}¢.`,

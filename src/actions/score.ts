@@ -2,6 +2,7 @@
  * Advancing a card and scoring an agenda.
  * Stealing during a run stays with access resolution.
  */
+import { gainCredits } from "../state/keywordsAndCredits/gainCredits.js";
 import { runnerIsTagged } from "../state/keywordsAndCredits/tags.js";
 import {
   canSpendCredits,
@@ -216,7 +217,7 @@ export function advanceCard(state: GameState, cardId: string): ApplyResult {
     typeof card.gainCreditsOnAdvance === "number" &&
     card.gainCreditsOnAdvance > 0
   ) {
-    state.corp.credits += card.gainCreditsOnAdvance;
+    gainCredits(state, "corp", card.gainCreditsOnAdvance, card.id);
     log(
       state,
       `${card.title} — gain ${card.gainCreditsOnAdvance}¢ on advance → ${state.corp.credits}¢.`,
@@ -237,7 +238,7 @@ function grantCreditsOnScoreOrSteal(state: GameState): void {
     const card = state.cards[id];
     const n = card.creditsOnScoreOrSteal ?? 0;
     if (n > 0) {
-      state.runner.credits += n;
+      gainCredits(state, "runner", n, id);
       log(state, `${card.title} — gain ${n}¢ (agenda scored/stolen).`);
     }
   }

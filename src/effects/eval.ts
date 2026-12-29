@@ -91,7 +91,6 @@ import {
 } from "../state/triggers/cardLifecycleHooks.js";
 import { trashCard } from "../state/hostingAndTrash/trash.js";
 import { subroutinesBrokenByRunnerCount } from "../state/turnAndActions/break.js";
-import { maybeFireZwickyCreditsGained } from "./keywordsAndCredits/abilityCreditGain.js";
 export {
   fireOnBypassTriggers,
   fireHostRezStateTriggers,
@@ -736,13 +735,7 @@ export function applyPrimitive(ctx: EffectCtx, action: Primitive): EvalResult {
   if (tags) return tags;
   const drawn = applyDrawPrimitive(ctx, action, resolveSide);
   if (drawn) return drawn;
-  const credits = applyCreditPrimitive(
-    ctx,
-    action,
-    resolveSide,
-    evalEffect,
-    maybeFireZwickyCreditsGained,
-  );
+  const credits = applyCreditPrimitive(ctx, action, resolveSide, evalEffect);
   if (credits) return credits;
   const trace = applyTracePrimitive(ctx, action);
   if (trace) return trace;

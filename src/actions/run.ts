@@ -2,6 +2,7 @@
  * Run initiation, automatic advance, jack out, and return to the action phase.
  * Approaching ice and encounters are driven by the timing machine.
  */
+import { gainCredits } from "../state/keywordsAndCredits/gainCredits.js";
 import { revealCards } from "../state/visibility/reveal.js";
 import { log } from "../state/setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
@@ -318,7 +319,7 @@ export function resolveJackOut(state: GameState): void {
     const card = state.cards[rid];
     const n = card?.gainCreditsOnJackOut;
     if (typeof n === "number" && n > 0) {
-      state.runner.credits += n;
+      gainCredits(state, "runner", n, rid);
       log(
         state,
         `${card!.title} — gain ${n}¢ on jack out → ${state.runner.credits}¢.`,

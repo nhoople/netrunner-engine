@@ -2,6 +2,7 @@
  * Primitive kinds for drawing, arranging, and putting cards on top of or under
  * a deck. The kind registry (`applyCoreKinds`) dispatches here.
  */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import {
   applyPrimitive,
   evalEffect,
@@ -324,7 +325,7 @@ export function applyDeckOrderKinds(
       state.runner.hand.push(pick);
       card.zone = "runner:grip";
       card.faceup = true;
-      state.corp.credits += cost;
+      gainCredits(state, "corp", cost, sourceId);
       log(
         state,
         `Add ${card.title} to grip; Corp gains ${cost}¢ → ${state.corp.credits}.`,

@@ -12,6 +12,7 @@
  * rez (CR 8.1.2e). `canRez` says whether a rez could happen, for the
  * choices that offer one.
  */
+import { gainCredits } from "../keywordsAndCredits/gainCredits.js";
 import { loadCounters } from "../keywordsAndCredits/loadAndEmpty.js";
 import {
   canPayAll,
@@ -766,7 +767,7 @@ function kerosFirstIceDerezEachTurn(state: GameState): void {
     const n = card?.gainCreditsOnFirstDerezIceEachTurn;
     if (typeof n !== "number" || n <= 0) continue;
     state.turn.kerosMcintyreDerezGainUsedThisTurn = true;
-    state.runner.credits += n;
+    gainCredits(state, "runner", n, rid);
     log(
       state,
       `${card!.title} — gain ${n}¢ (first ice derez this turn) → ${state.runner.credits}¢.`,
@@ -1364,7 +1365,7 @@ function turnIceFaceup(
     // ability resolves, with the ice rezzed (CR 8.1.2e). It is not what the
     // Corp paid: an ignored cost is still the ice's rez cost (CR 1.16.5a).
     const rezCost = quoteRezCost(state, cardId).cost;
-    state.runner.credits += rezCost;
+    gainCredits(state, "runner", rezCost, cardId);
     // Stryker disable next-line StringLiteral,CallExpression: log line only; tests check state, not the log (log-reading baseline)
     log(state, `Social Engineering — Runner gains ${rezCost}¢.`);
     state.turn.socialEngineeringMarkedIce = undefined;

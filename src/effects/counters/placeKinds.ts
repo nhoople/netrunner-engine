@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is place.
  * The effect switch in eval.ts dispatches here.
  */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { canPayForAbility } from "../keywordsAndCredits/paidOptions.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 import {
@@ -423,7 +424,7 @@ export function applyPlaceKinds(
       target.advancementCounters = (target.advancementCounters ?? 0) + amount;
       const gain = amount * Math.max(0, action.creditsPer ?? 0);
       if (gain > 0) {
-        state.runner.credits += gain;
+        gainCredits(state, "runner", gain, sourceId);
       }
       if (!state.turn.cannotAccessCardIdsThisTurn.includes(action.cardId)) {
         state.turn.cannotAccessCardIdsThisTurn.push(action.cardId);

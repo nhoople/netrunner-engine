@@ -207,20 +207,6 @@ export function fireOnAfterOperationOrExpendable(
   );
 }
 
-export function fireOnCreditsGainedFromAgendaOrOperationAbility(
-  state: GameState,
-  cardId: string,
-): boolean {
-  return fire(
-    state,
-    cardId,
-    "onCreditsGainedFromAgendaOrOperationAbility",
-    "on-credits-gained-from-agenda-or-operation-ability",
-    "credits gained from agenda or operation ability",
-    "corp",
-  );
-}
-
 export function fireOnAccessFaceupInstalledAgenda(
   state: GameState,
   cardId: string,

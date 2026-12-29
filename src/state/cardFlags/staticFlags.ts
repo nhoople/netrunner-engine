@@ -2,6 +2,7 @@
  * Static declarations the loader copies onto a card. Each function runs at
  * the moment that declaration names.
  */
+import { gainCredits } from "../keywordsAndCredits/gainCredits.js";
 import { placePowerCounters } from "../counters/powerCounters.js";
 import { runnerLink } from "../keywordsAndCredits/link.js";
 import { loseCredits } from "../keywordsAndCredits/spendCredits.js";
@@ -83,7 +84,7 @@ export function onRunnerDrew(state: GameState): void {
   if (state.turn.runnerDrewThisTurn) return;
   state.turn.runnerDrewThisTurn = true;
   for (const card of rezzedWith(state, "gainCreditOnFirstRunnerDrawEachTurn")) {
-    state.corp.credits += 1;
+    gainCredits(state, "corp", 1, card.id);
     log(
       state,
       `${card.title} — gain 1¢ (first Runner draw this turn) → ${state.corp.credits}¢.`,
@@ -369,7 +370,7 @@ export function breachCreditGain(state: GameState): void {
       : 0;
     if (per <= 0 || accessed <= 0) continue;
     const gain = per * accessed;
-    state.corp.credits += gain;
+    gainCredits(state, "corp", gain, id);
     log(
       state,
       `${card!.title} — gain ${gain}¢ (${accessed} card(s) accessed) → ${state.corp.credits}¢.`,

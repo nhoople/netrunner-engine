@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is remove.
  * The effect switch in eval.ts dispatches here.
  */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { removePowerCounters } from "../../state/counters/powerCounters.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
@@ -344,7 +345,7 @@ export function applyRemoveKinds(
         return { ok: true };
       }
       card.advancementCounters = (card.advancementCounters ?? 0) - 1;
-      state.corp.credits += action.credits;
+      gainCredits(state, "corp", action.credits, sourceId);
       log(
         state,
         `Remove 1 advancement from ${card.title}; gain ${action.credits}¢ → ${state.corp.credits}¢.`,

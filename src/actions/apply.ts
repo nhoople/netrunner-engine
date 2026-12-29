@@ -1,3 +1,4 @@
+import { gainCredits } from "../state/keywordsAndCredits/gainCredits.js";
 import { canPayToRun } from "../state/run/runInitiateTax.js";
 import { ANY_OTHER_USE } from "../state/keywordsAndCredits/creditSources.js";
 import {
@@ -30,11 +31,7 @@ import {
   answeringWith,
   withoutAsking,
 } from "../state/keywordsAndCredits/creditChoice.js";
-import {
-  activePlayer,
-  cloneState,
-  log,
-} from "../state/setupAndEnd/createGame.js";
+import { cloneState, log } from "../state/setupAndEnd/createGame.js";
 import { currentWindow, effectiveIceStrength } from "../cards/stubs.js";
 import {
   basicRunCost,
@@ -1241,7 +1238,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       if (bad) return bad;
       const cite =
         next.activeSide === "corp" ? CR.corpBasicCredit : CR.runnerBasicCredit;
-      activePlayer(next).credits += 1;
+      gainCredits(next, next.activeSide, 1, null);
       log(
         next,
         `${next.activeSide} gains 1 credit (CR ${cite.number}, ${CR.gainCredits.number}).`,
@@ -1259,7 +1256,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
               ? c.corpGainsOnFirstRunnerBasicGainCreditEachTurn
               : undefined;
             if (typeof gainAmt === "number" && gainAmt > 0) {
-              next.corp.credits += gainAmt;
+              gainCredits(next, "corp", gainAmt, id);
               next.turn.cpcGeneratorFiredThisTurn = true;
               log(
                 next,

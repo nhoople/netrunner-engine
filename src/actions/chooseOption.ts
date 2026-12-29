@@ -1,4 +1,5 @@
 /** chooseOption: resolve the option a player picked in an open choice (the choose_option action), with the two helpers only it uses. */
+import { gainCredits } from "../state/keywordsAndCredits/gainCredits.js";
 import { resolveInWindow } from "../state/triggers/pendingAbilities.js";
 import { isJackOutCostOption } from "../state/run/jackOutCosts.js";
 import type { Effect } from "../effects/ir/effect.js";
@@ -109,7 +110,7 @@ function answerZahyaRunEnd(
     );
     return;
   }
-  state.runner.credits += credits;
+  gainCredits(state, "runner", credits, sourceId);
   state.turn.zahyaRunEndUsed = true;
   log(
     state,
@@ -213,7 +214,7 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
       };
       return usePaidAbility(state, installedId, ability.id);
     }
-    const outcome = resolveDeclaration(state, optionId);
+    const outcome = resolveDeclaration(state, optionId, pending.sourceId);
     if (outcome === "jackout") return jackOut(state);
     return resumeAfterAnswer(state);
   }
