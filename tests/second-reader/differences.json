@@ -304,26 +304,6 @@
   },
   {
     "batch": "cr-examples-ch9",
-    "case": "9.12.1c.ex1#b",
-    "observations": [
-      {
-        "key": "::chooser(trashed-card)",
-        "expected": "corp",
-        "engine": "nobody"
-      },
-      {
-        "key": "::zone(Sure Gamble)",
-        "expected": "heap",
-        "engine": "grip"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.5.5",
-    "area": "area 11",
-    "note": "Prāna Condenser's ability trashes it as a cost and then counts its hosted power counters, which are set aside as the cost is paid. The engine does no damage: the counters go with the card"
-  },
-  {
-    "batch": "cr-examples-ch9",
     "case": "9.12.2b.ex1",
     "observations": [
       {

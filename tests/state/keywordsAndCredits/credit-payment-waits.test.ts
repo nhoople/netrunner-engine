@@ -82,9 +82,6 @@ describe("Heartbeat trashes a card while Cupellation's ability waits for Shackle
     type: "choose_option",
     optionId: `hb:${cardId}`,
   });
-  const lists = (s: GameState, action: Action) =>
-    legalActions(s).some((a) => JSON.stringify(a) === JSON.stringify(action));
-
   /**
    * The Runner, with 4 cards in the grip and 3 credits, accesses the asset in
    * the rezzed Shackleton Grid's server, pays Cupellation's credit from the
