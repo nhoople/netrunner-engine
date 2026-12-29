@@ -1192,7 +1192,6 @@ export function usePaidAbility(
   ) {
     state.turn.firstResourcePaidAbilityThisTurn = true;
     for (const id of state.runner.installed) {
-      if (!state.cards[id]!.onFirstResourcePaidAbilityEachTurn) continue;
       fireOnFirstResourcePaidAbilityEachTurn(state, id);
     }
   }
