@@ -268,4 +268,5 @@ function main(): void {
   }
 }
 
+// Stryker disable next-line CallExpression: command-line output; no game behavior
 main();
