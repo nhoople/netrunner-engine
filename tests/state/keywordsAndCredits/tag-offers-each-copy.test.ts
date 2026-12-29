@@ -171,8 +171,8 @@ describe("Better Citizen Program: the first run event or icebreaker each turn (C
     expect(labels(s)).toContain(GIVE);
     s = takeOffer(s, GIVE);
     expect(s.runner.tags).toBe(1);
-    // Comet's offer may come now or once the event has resolved.
-    if (!s.pendingChoice) s = walk(s, (now) => !now.run || !!now.pendingChoice);
+    // Comet's offer comes once the event has resolved, after its run.
+    s = walk(s, (now) => !now.run, { answer: () => "breach" });
     expect(labels(s)).toEqual([
       "Play another event without spending a click",
       "Decline",

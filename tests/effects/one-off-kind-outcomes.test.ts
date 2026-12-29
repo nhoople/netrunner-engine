@@ -1735,8 +1735,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       sourceId: "some-ice",
     } as GameState["pendingDamage"];
     runKind(s, "hb-1", "trash_installed_prevent_damage", { amount: 1 });
-    // applyAction refuses to resolve choices while damage is pending, so
-    // resolve the choice effect directly (same pattern as Recon Drone).
+    // This state is built by hand, so the choice's effect runs directly;
+    // credit-payment-waits.test.ts answers the choice through play.
     const opt = s.pendingChoice?.options.find((o) => o.id === "hb:prog-1");
     if (!opt) throw new Error("expected hb:prog-1 option");
     s.pendingChoice = null;

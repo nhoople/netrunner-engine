@@ -105,6 +105,10 @@ import {
   takeExtraDifferentAction,
 } from "../state/turnAndActions/corpActionHooks.js";
 import {
+  abandonSecondEvent,
+  secondEventRefusal,
+} from "../state/turnAndActions/secondEvent.js";
+import {
   boostTrace,
   resolveTrace,
   spendLink,
@@ -446,6 +450,7 @@ function applyActionOnce(state: GameState, action: Action): StepResult {
   // host called) belong to no step.
   takeEvents(state);
   const result = applyActionCore(state, action);
+  if (result.ok) passOverSecondEvent(result.state);
   if (!result.ok) return { ...result, events: [] };
   // The window gate the legal-action list uses, so apply never takes a move
   // in a window the list refuses it in (CR 5.2.2, 5.2.4, 9.2.6, 9.2.7b;
@@ -1229,7 +1234,9 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
   }
 
   // MirrorMorph's extra action must differ from the first three (CR 5.2.5b).
-  const extraRefusal = takeExtraDifferentAction(next, action);
+  // Comet's second event is played before anything else is done.
+  const extraRefusal =
+    takeExtraDifferentAction(next, action) ?? secondEventRefusal(next, action);
   if (extraRefusal) return fail(extraRefusal.error, extraRefusal.cites);
 
   switch (action.type) {
@@ -1854,6 +1861,23 @@ function openExtraDifferentActionWindow(state: GameState): void {
     abandonExtraDifferentAction(state);
     enterStep(state, from);
   }
+}
+
+/**
+ * Comet: the Runner is to play another event now, and none can be played, so
+ * nothing happens and the first event's action is complete.
+ */
+function passOverSecondEvent(state: GameState): void {
+  if (
+    !state.turn.cometFreeEvent ||
+    state.timingKey !== "runner.takeAction" ||
+    effectResolutionBlocked(state) ||
+    queryLegalActions(state).length > 0
+  ) {
+    return;
+  }
+  abandonSecondEvent(state);
+  enterStep(state, "runner.actionPaw");
 }
 
 export function describeState(state: GameState): string {

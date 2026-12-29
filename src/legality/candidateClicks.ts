@@ -417,7 +417,8 @@ function addClickActions(
   }
   if (step.kind === "action" && !state.run) {
     const p = state.activeSide === "corp" ? state.corp : state.runner;
-    if (p.clicks > 0) {
+    // Comet's second event costs no [click]; everything else is refused then.
+    if (p.clicks > 0 || state.turn.cometFreeEvent) {
       if (
         step.allows?.includes("basic_gain_credit") &&
         !isForbidden(state, "basic_gain_credit")
@@ -744,7 +745,10 @@ function addClickActions(
                     (gid) => gid !== id && credits >= discounted(gid),
                   )
                 : [];
-            if (state.runner.clicks < eventClicksToPlay(state, card)) continue;
+            const clicks =
+              eventClicksToPlay(state, card) -
+              (state.turn.cometFreeEvent ? 1 : 0);
+            if (state.runner.clicks < clicks) continue;
             if (!playRestrictionOk(state, id)) continue;
             // Scavenge, The Price of Freedom, Trade-In: all costs, the
             // additional one included, are paid at once or the event is not

@@ -877,16 +877,29 @@ export function onRunnerEventPlayed(state: GameState, cardId: string): void {
       if (abilitiesSuppressed(state, id)) continue;
       const comet = state.cards[id];
       if (!comet?.onFirstEventEachTurnMayPlayAnother) continue;
-      offerInTurn(state, id, "runner", [
-        {
-          id: "decl:comet",
-          label: "Play another event without spending a click",
-        },
-        { id: "decl:decline", label: "Decline" },
-      ]);
+      state.turn.secondEventOfferedBy = id;
       return;
     }
   }
+}
+
+/**
+ * Comet: "you may play another event […] after the first one resolves." Asked
+ * when the first event is done and in the heap, before the action ends
+ * (CR 8.6.7h). True when the question was asked.
+ */
+export function offerSecondEvent(state: GameState): boolean {
+  const cometId = state.turn.secondEventOfferedBy;
+  if (!cometId) return false;
+  state.turn.secondEventOfferedBy = undefined;
+  offerInTurn(state, cometId, "runner", [
+    {
+      id: "decl:comet",
+      label: "Play another event without spending a click",
+    },
+    { id: "decl:decline", label: "Decline" },
+  ]);
+  return true;
 }
 
 /**
@@ -1250,7 +1263,10 @@ export function resolveDeclaration(
   }
   if (optionId === "decl:comet") {
     state.turn.cometFreeEvent = true;
-    log(state, `Comet — the next event this turn does not spend a click.`);
+    log(
+      state,
+      `Comet — the Runner plays another event without spending a click.`,
+    );
     return "ok";
   }
   if (optionId.startsWith("decl:tag:")) {

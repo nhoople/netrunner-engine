@@ -713,6 +713,9 @@ export interface TurnBookkeeping {
   /** How often the Corp gained credits through a card ability this turn. */
   corpAbilityCreditGains?: number;
   cometEventPlayedThisTurn?: boolean;
+  /** Comet, when the turn's first event was played with it: asked once that event resolves. */
+  secondEventOfferedBy?: string;
+  /** The Runner is playing another event with Comet, without spending a [click]. */
   cometFreeEvent?: boolean;
   briberyCardId?: string;
   briberyX?: number;

@@ -1095,7 +1095,7 @@ export function playEvent(
       `${state.cards[ignoredBy]!.title} — ignore additional cost on double event.`,
     );
   }
-  const clicksNeeded = 1 + extraClick;
+  const clicksNeeded = (state.turn.cometFreeEvent ? 0 : 1) + extraClick;
   if (state.runner.clicks < clicksNeeded) {
     return fail(
       extraClick > 0

@@ -2146,41 +2146,6 @@
   },
   {
     "batch": "area-15",
-    "case": "5.7.1-comet-accept",
-    "observations": [
-      {
-        "key": "second::legal(second)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "second::runner.credits",
-        "expected": 18,
-        "engine": 14
-      },
-      {
-        "key": "second::runner.heap",
-        "expected": 2,
-        "engine": 1
-      },
-      {
-        "key": "second::runner.grip",
-        "expected": 1,
-        "engine": 2
-      },
-      {
-        "key": "another-action::runner.credits",
-        "expected": 18,
-        "engine": 14
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.2.1",
-    "area": "area 15",
-    "note": "Comet allows a second event without a click after the first resolves. The engine accepts the offer, then asks a click for the second event"
-  },
-  {
-    "batch": "area-15",
     "case": "7.3.5b-cupellation-docklands-pass-first-hq-breach",
     "observations": [
       {
