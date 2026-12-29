@@ -172,9 +172,9 @@ describe("Ireress's subroutines follow the Corp's bad publicity during the encou
   });
 
   /** Ireress, rezzed, with Sub Boost hosted on it, is encountered. */
-  function boosted(): GameState {
+  function boosted(taken = 1): GameState {
     let s = newGame({ hq: ["ireress", "sub-boost"] });
-    s.corp.badPublicity = 1;
+    s.corp.badPublicity = taken;
     s = corpInstall(s, IRERESS, { ice: "hq" });
     s = step(toRunnerAction(endTurn(s)), { type: "basic_run", serverId: "hq" });
     s = walk(s, (x) => !x.run, { rez: [IRERESS] });
@@ -238,6 +238,23 @@ describe("Ireress's subroutines follow the Corp's bad publicity during the encou
     expect(texts(s)).toEqual([POKE]);
     takeBadPublicity(s, 1);
     expect(texts(s)).toEqual([POKE, LOSE]);
+  });
+
+  it("the one Stick and Poke gives is gone once the encounter is over (CR 1.2.1)", () => {
+    let s = runnerInstall(ready(0, "stick-and-poke"), "stick-and-poke-1");
+    s = encounterIreress(s);
+    expect(texts(s)).toHaveLength(1);
+    s = walk(s, encounterOver);
+    expect(texts(s)).toEqual([]);
+  });
+
+  it("Ireress's own go before Sub Boost's also when Ireress had none at the encounter before (CR 9.8.3d, 9.8.3e)", () => {
+    let s = boosted(0);
+    expect(texts(s)).toEqual(["End the run."]);
+    s = toCorpAction(walk(s, (x) => !x.run));
+    takeBadPublicity(s, 1);
+    s = encounterIreress(endTurn(s));
+    expect(texts(s)).toEqual([LOSE, "End the run."]);
   });
 
   it("the first one goes after the one Wetwork Refit gives before the others (CR 9.8.3a, 9.8.3e)", () => {

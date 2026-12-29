@@ -389,6 +389,7 @@ function looksLikeContinuousGainedSubId(
   ice: NonNullable<GameState["cards"][string]>,
   subId: string,
 ): boolean {
+  // Stryker disable next-line ConditionalExpression,MethodExpression,BooleanLiteral: survivor: the encounter gives Warden Fatuma's again after this, so only its place beside a later "before" subroutine would differ, and that order is wrong today (CR 9.8.3a, area 11)
   if (subId.startsWith(FATUMA_SUB_PREFIX)) return true;
   if (subId.startsWith("sub-boost-etr-")) return true;
   if (subId.startsWith(`${ice.defId}-etr-asset-`)) return true;
@@ -421,6 +422,7 @@ export function applyContinuousGainedSubs(
   const before = ice.subroutines?.length ?? 0;
   if (opts?.ensureBase !== false && !ice.baseSubroutines) {
     ice.baseSubroutines = structuredClone(
+      // Stryker disable next-line MethodExpression: survivor: the encounter gives Warden Fatuma's and Sub Boost's again after this, and the other cards' come only with a base already kept
       (ice.subroutines ?? []).filter(
         (sub) => !looksLikeContinuousGainedSubId(ice, sub.id),
       ),

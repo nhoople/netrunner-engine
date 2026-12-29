@@ -125,7 +125,12 @@ function noteBadPublicityTaken(state: GameState): void {
         mandatory: true,
         effect: {
           op: "do",
-          action: { kind: "gain_credits", side: "corp", amount: gain },
+          action: {
+            kind: "gain_credits",
+            // Stryker disable next-line StringLiteral: equivalent: with no side named, the gain goes to the identity's own side, the Corp
+            side: "corp",
+            amount: gain,
+          },
         },
         logLine: `${identity.title} becomes pending — the Corp took bad publicity (time ${times} this turn).`,
       });
