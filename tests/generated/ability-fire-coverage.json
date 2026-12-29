@@ -8,7 +8,7 @@
     "abilities": 2303,
     "firedInPlayouts": 126,
     "neverFired": 2177,
-    "neverFiredNoTest": 497,
+    "neverFiredNoTest": 496,
     "neverRun": 45,
     "byArea": {
       "area 1": {
@@ -78,7 +78,7 @@
       },
       "area 15": {
         "neverFired": 436,
-        "noTest": 112,
+        "noTest": 111,
         "neverRun": 15
       },
       "fidelity": {
@@ -568,7 +568,7 @@
     "breaking-news#0": 3,
     "breaking-news#1": 5,
     "bring-them-home#2": 3,
-    "broadcast-square#1": 18,
+    "broadcast-square#1": 20,
     "brute-force-hack#2": 1,
     "buffer-drive#1": 10,
     "buffer-drive#2": 1,
@@ -603,6 +603,7 @@
     "calvin-b4l3y#1": 3,
     "calvin-b4l3y#2": 5,
     "capacitor#1": 1,
+    "capital-investors#0": 1,
     "caprice-nisei#1": 40,
     "capstone#1": 9,
     "captain-padma-isbister-intrepid-explorer#1": 5,
@@ -962,7 +963,7 @@
     "forger#4": 7,
     "formicary#0": 8,
     "foxfire#0": 7,
-    "frame-job#1": 4,
+    "frame-job#1": 5,
     "fransofia-ward#2": 2,
     "frantic-coding#0": 17,
     "free-lunch#0": 3,
@@ -1345,7 +1346,7 @@
     "marjanah#1": 3,
     "mark-yale#3": 2,
     "marked-accounts#0": 2,
-    "marker#0": 4,
+    "marker#0": 7,
     "market-forces#1": 1,
     "markus-1-0#0": 1,
     "markus-1-0#1": 1,
@@ -1459,7 +1460,7 @@
     "net-ready-eyes#2": 7,
     "net-shield#0": 35,
     "networking#0": 9,
-    "neural-emp#1": 36,
+    "neural-emp#1": 37,
     "neural-katana#0": 56,
     "neurospike#0": 8,
     "neurostasis#1": 5,
@@ -1590,7 +1591,7 @@
     "poetri-luxury-brands-all-the-rage#1": 96,
     "poison-vial#2": 2,
     "political-graffiti#3": 7,
-    "pop-up-window#0": 17,
+    "pop-up-window#0": 18,
     "pop-up-window#1": 14,
     "populist-rally#1": 2,
     "power-grid-overload#1": 5,
@@ -1662,7 +1663,7 @@
     "rashida-jaheem#1": 3,
     "ravana-1-0#0": 5,
     "ravana-1-0#1": 5,
-    "raymond-flint#1": 27,
+    "raymond-flint#1": 32,
     "read-write-share#1": 23,
     "read-write-share#2": 23,
     "read-write-share#3": 3,
@@ -1717,7 +1718,7 @@
     "rng-key#1": 20,
     "rolodex#0": 7,
     "rolodex#1": 2,
-    "ronin#1": 2,
+    "ronin#1": 3,
     "rook#1": 19,
     "rosetta-2-0#0": 21,
     "rototurret#0": 6,
@@ -1882,7 +1883,7 @@
     "street-peddler#1": 19,
     "strike-fund#0": 1,
     "strike-fund#1": 10,
-    "sub-boost#0": 7,
+    "sub-boost#0": 9,
     "subcontract#1": 41,
     "subliminal-messaging#0": 3,
     "success#2": 7,
@@ -1915,7 +1916,7 @@
     "take-a-dive#2": 4,
     "takobi#1": 8,
     "takobi#2": 7,
-    "tallie-perrault#1": 12,
+    "tallie-perrault#1": 15,
     "tallie-perrault#2": 1,
     "tapwrm#2": 1,
     "targeted-marketing#3": 2,
@@ -6557,7 +6558,7 @@
         "ability": "broadcast-square#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 18,
+        "tests": 20,
         "sweeps": 1
       }
     ],
@@ -6919,7 +6920,7 @@
         "class": "paid",
         "name": "capital-investors-gain",
         "area": "area 15",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 5
       }
     ],
@@ -10949,7 +10950,7 @@
         "ability": "frame-job#1",
         "class": "play",
         "area": "area 11",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 3
       }
     ],
@@ -15121,7 +15122,7 @@
         "class": "subroutine",
         "name": "marker-etr-next",
         "area": "area 11",
-        "tests": 4,
+        "tests": 7,
         "sweeps": 4
       }
     ],
@@ -16419,7 +16420,7 @@
         "class": "play",
         "name": "Do 1 net damage.",
         "area": "area 9",
-        "tests": 36,
+        "tests": 37,
         "sweeps": 2
       }
     ],
@@ -17839,7 +17840,7 @@
         "ability": "pop-up-window#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 17,
+        "tests": 18,
         "sweeps": 1
       },
       {
@@ -18583,7 +18584,7 @@
         "class": "conditional",
         "name": "Whenever the Corp takes bad publicity, breach HQ. You cannot access cards in the root of HQ during this breach.",
         "area": "area 8",
-        "tests": 27,
+        "tests": 32,
         "sweeps": 0
       },
       {
@@ -19221,7 +19222,7 @@
         "class": "paid",
         "name": "ronin-damage",
         "area": "area 9",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 2
       }
     ],
@@ -21097,7 +21098,7 @@
         "class": "play",
         "name": "Host this operation on a rezzed piece of ice as a condition counter with \"Host ice gains barrier and gains '[subroutine] End the run.' after its other subroutines.\"",
         "area": "area 1",
-        "tests": 7,
+        "tests": 9,
         "sweeps": 2
       }
     ],
@@ -21450,7 +21451,7 @@
         "ability": "tallie-perrault#1",
         "class": "conditional",
         "area": "fidelity",
-        "tests": 12,
+        "tests": 15,
         "sweeps": 1
       },
       {
