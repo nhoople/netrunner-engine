@@ -333,6 +333,7 @@ function fireAccessAbilities(state: GameState, cardId: string): ApplyResult {
   ) {
     const gain = state.turn.uotFirstAgendaAccessCredits;
     state.turn.uotFirstAgendaAccessCredits = undefined;
+    // The event left play long ago: no card of the Runner's to name as source.
     gainCredits(state, "runner", gain, null);
     log(
       state,
