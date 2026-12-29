@@ -143,7 +143,12 @@ describe("credits taken from a card are gained (CR 1.10.3a, 1.10.4a)", () => {
       ]);
       s = choose(s, "marilyn-rd:marilyn");
       expect(s.corp.deck).toContain("marilyn");
-      expect(offered).toBe(1);
+      expect(optionIds(s)).toContain(optionId);
+      // The gain's offer comes before NASX's own turn-begin credit, which
+      // was waiting already (CR 9.1.2a).
+      expect(s.corp.credits).toBe(2);
+      s = choose(s, optionId);
+      expect(s.corp.credits).toBe(2);
       expect(s.runner.credits).toBe(runner + (other === "pad-tap" ? 1 : 0));
       expect(s.cards[other]!.powerCounters ?? 0).toBe(other === "nasx" ? 1 : 0);
     },

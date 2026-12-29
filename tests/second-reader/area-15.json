@@ -210,6 +210,8 @@
     "10.6.1-tallie-outfit-give",
     "1.9.4-corporate-scandal-fund",
     "1.2.4-expose-more-counters",
+    "1.10.3a-market-forces-readers",
+    "1.10.3a-hyoubu-nasx",
     "1.10.3a-basic-gain-pad-tap",
     "10.9.1-penumbral-toolkit-emptied",
     "10.9.1-daily-casts-fall-guy",
@@ -20247,6 +20249,149 @@
           "observe": "corp.clicks",
           "equals": 3,
           "why": "The cost is [trash], with no [click]: the ability is not an action (CR 9.5.2a covers only costs that begin with [click])."
+        }
+      ]
+    },
+    {
+      "id": "1.10.3a-market-forces-readers",
+      "example": "1.10.3a-market-forces-readers",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3a",
+        "1.10.3b",
+        "9.6.2",
+        "9.6.5a",
+        "9.6.9",
+        "9.12.2b",
+        "9.12.2c",
+        "8.6.7"
+      ],
+      "cards": [
+        "Market Forces",
+        "PAD Tap",
+        "The Zwicky Group: Invisible Hands"
+      ],
+      "position": "The Corp's turn, action phase, no action taken yet. The Corp's identity is The Zwicky Group: Invisible Hands. The Corp has 5 credits, Market Forces as the only card in HQ, exactly one card in R&D and an empty Archives. The Runner has 2 tags, 4 credits and PAD Tap installed. Neither player has gained credits this turn.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Market Forces (play cost 0) from HQ. Read when its loss and its gain have been carried out and before any ability that became pending is used."
+        },
+        {
+          "label": "answers",
+          "do": "Each ability that became pending is used: every 'may' is accepted."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "Market Forces: 'The Runner loses 3[credit] for each tag they have'. Losing credits is aggregated (CR 9.12.2b, 9.12.2c): one loss of 3 x 2 = 6. A player who has less loses what is in the pool (CR 1.10.3b and its DNA Tracker example, 'or 1[credit] if that is all they have'). The Runner has 4 and loses 4."
+        },
+        {
+          "at": "play",
+          "observe": "corp.credits",
+          "equals": 9,
+          "why": "Market Forces: 'then you gain 1[credit] for each credit lost this way'. 4 credits were lost, so the Corp gains 4 in one aggregated gain (CR 9.12.2b). 5 - 0 play cost + 4 = 9."
+        },
+        {
+          "at": "play",
+          "observe": "corp.hq",
+          "equals": 0,
+          "why": "Market Forces left HQ for the play area (CR 8.6.7a) and no card has been drawn yet: The Zwicky Group's ability is only pending (CR 9.6.2)."
+        },
+        {
+          "at": "answers",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "The Zwicky Group: 'The first time each turn you gain credits through an ability on an agenda or operation, you may draw 1 card.' The 4 credits entered the Corp's pool through Market Forces' play ability (CR 1.10.3a), so one instance is pending at the next checkpoint (CR 9.6.2, 9.6.5a) and the Corp draws the one card in R&D."
+        },
+        {
+          "at": "answers",
+          "observe": "runner.credits",
+          "equals": 1,
+          "why": "PAD Tap: 'The first time the Corp gains credits through a card ability each turn, you may gain 1[credit].' Market Forces' gain is the first such gain this turn and it is one gain (CR 9.12.2b), so one instance is pending. 0 + 1 = 1."
+        },
+        {
+          "at": "answers",
+          "observe": "corp.credits",
+          "equals": 9,
+          "why": "Neither The Zwicky Group's draw nor PAD Tap's gain changes the Corp's pool."
+        },
+        {
+          "at": "answers",
+          "observe": "runner.tags",
+          "equals": 2,
+          "why": "Market Forces counts tags and removes none."
+        },
+        {
+          "at": "answers",
+          "observe": "zone(Market Forces)",
+          "equals": "archives",
+          "why": "CR 8.6.7g: the operation is trashed once its play ability has resolved."
+        }
+      ]
+    },
+    {
+      "id": "1.10.3a-hyoubu-nasx",
+      "example": "1.10.3a-hyoubu-nasx",
+      "confidence": "derived",
+      "rules": [
+        "1.10.3a",
+        "9.6.2",
+        "9.6.5a",
+        "9.6.9",
+        "10.14.4",
+        "10.14.5",
+        "10.14.6c"
+      ],
+      "cards": [
+        "Hyoubu Research Facility",
+        "Snowflake",
+        "NASX"
+      ],
+      "position": "The Runner's turn, during a run on R&D. The Runner is encountering a rezzed Snowflake that protects R&D and has no icebreaker, so its subroutine is not broken. The Corp has 5 credits and, each rezzed in its own remote server, Hyoubu Research Facility and NASX; NASX has 0 power counters. The Runner has 5 credits. No one has revealed secretly spent credits this turn and the Corp has gained no credits this turn.",
+      "steps": [
+        {
+          "label": "psi",
+          "do": "Snowflake's subroutine resolves. The Corp and the Runner each secretly spend 1 credit, and the spent credits are revealed."
+        },
+        {
+          "label": "answers",
+          "do": "Every ability that became pending, then or as a result, is used for the most it allows (where it says 'up to N', N)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "psi",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "CR 10.14.4: each player spends their bid as soon as it is revealed. 5 - 1 = 4. No card here gives the Runner credits."
+        },
+        {
+          "at": "answers",
+          "observe": "corp.credits",
+          "equals": 3,
+          "why": "5 - 1 bid (CR 10.14.4) = 4. Hyoubu Research Facility: 'The first time each turn you reveal secretly spent credits, gain that many credits.' Its condition is met at the checkpoint after the bids are revealed and paid (CR 10.14.5); 'that many' is the 1 credit the Corp ('you') revealed, not the Runner's credit as well: 4 + 1 = 5. That credit entered the Corp's pool through a card ability (CR 1.10.3a), so NASX is pending (CR 9.6.2): 'Whenever you gain credits through a card ability other than from NASX, you may spend up to 2[credit] to place that many power counters on NASX.' 5 - 2 = 3."
+        },
+        {
+          "at": "answers",
+          "observe": "counters(NASX,power)",
+          "equals": 2,
+          "why": "NASX: 'you may spend up to 2[credit] to place that many power counters on NASX'. The Corp spends 2 after Hyoubu Research Facility's gain, which is a gain through a card ability other than NASX's (CR 1.10.3a). NASX's ruling: 'that many power counters' is the number of credits spent, not the number gained."
+        },
+        {
+          "at": "answers",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Nothing after the bid changes the Runner's pool."
+        },
+        {
+          "at": "answers",
+          "observe": "run.active",
+          "equals": true,
+          "why": "Snowflake: 'End the run if you and the Runner spent a different number of credits.' Both spent 1, so the run goes on."
         }
       ]
     },

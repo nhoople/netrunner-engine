@@ -22,13 +22,63 @@ import {
   use,
 } from "./area-15-credits.drivers.js";
 import type { Driver } from "./driving.js";
-import { corpTurnBegins, go, idle, raw, runnerTurnBegins } from "./driving.js";
+import {
+  atAction,
+  corpTurnBegins,
+  go,
+  idle,
+  psi,
+  raw,
+  runnerTurnBegins,
+} from "./driving.js";
 import { accepts, Board } from "./harness.js";
+
+/** Use every ability that waits, for the most it allows. */
+function useAll(s: GameState, stop: (s: GameState) => boolean): GameState {
+  return go(s, stop, [], (x) => {
+    if (!x.pendingChoice) return undefined;
+    const taken = x.pendingChoice.options.filter(
+      (o) => !/decline|:0$/.test(o.id),
+    );
+    const most = taken[taken.length - 1] ?? x.pendingChoice.options[0]!;
+    return raw(x, { type: "choose_option", optionId: most.id });
+  });
+}
 
 /** Fall Guy's "Prevent a player from trashing another installed resource". */
 const prevents = (id: string) => use(id, "fall-guy-prevent");
 
 export const drivers: Record<string, Driver> = {
+  "1.10.3a-market-forces-readers": (r) => {
+    const b = new Board(r, "corp", 5);
+    b.identity("corp", "the-zwicky-group-invisible-hands");
+    b.rig("pad-tap");
+    const [played] = b.hq("market-forces");
+    setZone(b.s, "corp:rd", b.s.corp.deck.slice(0, 1));
+    b.s.runner.tags = 2;
+    b.s.runner.credits = 4;
+    const s = r.snap(
+      "play",
+      raw(b.s, { type: "play_operation", cardId: played! }),
+    );
+    r.snap("answers", useAll(s, atAction));
+  },
+
+  "1.10.3a-hyoubu-nasx": (r) => {
+    const b = new Board(r, "runner", 5);
+    b.s.corp.credits = 5;
+    b.remote("hyoubu-research-facility", true);
+    b.remote("nasx", true);
+    b.ice("snowflake", "rd");
+    let s = startRun(b.s, "rd", "encounter_ice", 0);
+    s = go(s, (x) => Boolean(x.psi));
+    s = r.snap("psi", psi(s, 1, 1));
+    r.snap(
+      "answers",
+      useAll(s, (x) => !x.pendingChoice),
+    );
+  },
+
   "1.10.3a-basic-gain-pad-tap": (r) => {
     const b = new Board(r, "corp", 5);
     b.rig("pad-tap");
