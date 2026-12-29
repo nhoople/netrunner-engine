@@ -31,6 +31,7 @@
  * A discard is not a trash (CR 1.19.3): `discardCard` moves a card to the
  * discard pile with no trash triggers and no prevention.
  */
+import { resourceShieldedByAnother } from "../keywordsAndCredits/basicTrashResource.js";
 import { markNotRezzed } from "../rez/active.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { recordEvent } from "../events.js";
@@ -299,6 +300,19 @@ function trashRunnerCard(
   const fromZone = card.zone;
   const wasInstalled =
     fromZone === "runner:installed" || state.runner.installed.includes(cardId);
+  // Jarogniew Mercs: "The Corp cannot trash this resource while there is
+  // another resource installed" (CR 1.2.2).
+  if (
+    wasInstalled &&
+    by === "corp" &&
+    resourceShieldedByAnother(state, cardId)
+  ) {
+    log(
+      state,
+      `${card.title} cannot be trashed by the Corp while another resource is installed (CR ${CR.cannotPrecedence.number}).`,
+    );
+    return;
+  }
   if (!noInterrupt && maybeOpenTrashPrevent(state, cardId, by, cause)) {
     return;
   }

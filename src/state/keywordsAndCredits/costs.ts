@@ -1,5 +1,6 @@
 /** Richer cost model + recurring credit refill (CR 1.10 / 1.16). */
 
+import { giveTags, removeTags } from "./tags.js";
 import { ANY_OTHER_USE } from "./creditSources.js";
 import { withCharacteristics } from "../visibility/facedown.js";
 import type { Primitive } from "../../effects/ir/primitive.js";
@@ -14,10 +15,7 @@ import {
   removeCardFromCurrentZone,
 } from "../turnAndActions/scoring.js";
 import { enterSetAside, moveCard } from "../zones.js";
-import {
-  fireOnRemoveTags,
-  fireOnTakeTagsWhenUntagged,
-} from "../hostingAndTrash/trashHooks.js";
+import {} from "../hostingAndTrash/trashHooks.js";
 import { noteStoredConditionals } from "../triggers/storedConditionalHooks.js";
 import { onTrashAbility } from "../cardFlags/cardDeclarations.js";
 import type { CardInstance } from "../types/card.js";
@@ -891,23 +889,10 @@ export function payCost(
       dealDamage(state, "net", cost.netDamage ?? 0, source.id, asCost);
     }
     if ((cost.tags ?? 0) > 0) {
-      const n = cost.tags ?? 0;
-      const tagsBefore = state.runner.tags;
-      state.runner.tags += n;
-      state.turn.tagsGivenThisTurn += n;
-      log(state, `Take ${n} tag(s) as cost → ${state.runner.tags}.`);
-      fireOnTakeTagsWhenUntagged(state, tagsBefore, n);
+      giveTags(state, cost.tags ?? 0, source?.id ?? openedBy, { asCost: true });
     }
     if ((cost.removeTags ?? 0) > 0) {
-      const n = Math.min(cost.removeTags ?? 0, state.runner.tags);
-      state.runner.tags -= n;
-      log(state, `Remove ${n} tag(s) as cost → ${state.runner.tags}.`);
-      if (n > 0) {
-        const r = fireOnRemoveTags(state);
-        if (!r.ok) {
-          log(state, `onRemoveTags failed: ${r.error}`);
-        }
-      }
+      removeTags(state, cost.removeTags ?? 0, side);
     }
     if (cost.forfeitAgenda) {
       const id = takeCostCards(

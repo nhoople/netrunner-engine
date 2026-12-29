@@ -463,15 +463,20 @@ export function resolveCardAccessed(s: GameState): void {
   const accessed = accessedId ? s.cards[accessedId] : undefined;
   if (accessed && (accessed.onAccessGiveTags ?? 0) > 0) {
     const n = accessed.onAccessGiveTags!;
-    s.runner.tags += n;
-    s.turn.tagsGivenThisTurn += n;
-    log(
-      s,
-      `${accessed.title} — Runner takes ${n} tag(s) on access → ${s.runner.tags}.`,
-    );
+    noteInlineConditional(s, {
+      cardId: accessed.id,
+      abilityKey: "on-access-give-tags",
+      controller: "corp",
+      mandatory: true,
+      effect: { op: "do", action: { kind: "give_tags", amount: n } },
+      logLine: `${accessed.title} — accessed: the Runner takes ${n} tag(s).`,
+    });
   }
   noteAccessedCardAbilities(s);
-  if ((s.turn.accessAbilityPending ?? []).length > 0) {
+  if (
+    (s.turn.accessAbilityPending ?? []).length > 0 ||
+    (s.turn.inlineConditionalPending ?? []).length > 0
+  ) {
     checkpointAfterInstruction(s, "access.cardAccessed");
   }
 }

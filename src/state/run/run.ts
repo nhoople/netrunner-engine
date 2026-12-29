@@ -15,6 +15,7 @@
  * Approaching the server (CR 6.9.4g) and the breach (CR 6.9.5b) are steps
  * inside the Movement and Success Phases, not phases of their own.
  */
+import { runnerIsTagged } from "../keywordsAndCredits/tags.js";
 import {
   ANY_OTHER_USE,
   creditUseOf,
@@ -579,7 +580,7 @@ export function initiateRun(
     if (amaze.sourceId) state.run.persistentAmazeSourceId = amaze.sourceId;
   }
   // Drone Screen: if Runner tagged, when they initiate a run on this server.
-  if (state.runner.tags > 0) {
+  if (runnerIsTagged(state)) {
     for (const rid of server.root) {
       const up = state.cards[rid];
       if (!up?.rezzed || !up.onRunDeclaredOnThisServerIfTagged) continue;

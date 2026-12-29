@@ -655,6 +655,7 @@ export interface TurnBookkeeping {
    */
   companionInstallOrSpendCreditsFiredThisTurn: boolean;
   tagsGivenThisTurn: number;
+  tagsRemovedThisTurn: number;
   /**
    * NBN: Reality Plus — first tag(s) given this turn met since previous
    * checkpoint; marked pending at the next 10.3.1a (phase 3).
@@ -1256,11 +1257,8 @@ export interface TurnBookkeeping {
   incubatorMoveAmount?: number;
   /** Bribery: X paid as play cost this run. */
   briberyXPaid?: number;
-  /**
-   * Card instance ids whose `onFirstAvoidOrRemoveTagThisTurn` already fired
-   * this turn (Thunder Art Gallery).
-   */
-  onFirstAvoidOrRemoveTagFiredIds: string[];
+  /** Times the Runner avoided or removed tags this turn (Thunder Art Gallery). */
+  timesRunnerAvoidedOrRemovedTagsThisTurn: number;
   /**
    * True after the first successful R&D run end this turn has offered
    * `onFirstSuccessfulRunOnRdEndsThisTurn` (Psych Mike).
@@ -1327,7 +1325,7 @@ export interface TurnBookkeeping {
    */
   lightningPendingDerez: { serverId: ServerId; maxIce: number } | null;
   /**
-   * Synapse Global: Corp identity `onRemoveTags` fires at most once per turn.
+   * Synapse Global: a tag was removed this turn, by either player.
    */
   firstCorpOnRemoveTagsThisTurn: boolean;
   /** IP Enforcement: tags removed as additional play cost this operation. */

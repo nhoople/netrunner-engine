@@ -2,6 +2,7 @@
  * Primitive kinds for damage, and preventing damage and other events. The kind
  * registry (`applyCoreKinds`) dispatches here.
  */
+import { giveTags, removeTags } from "../../state/keywordsAndCredits/tags.js";
 import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
 import { payOffered } from "../keywordsAndCredits/paidOptions.js";
 import {
@@ -45,7 +46,6 @@ import { rezzedIceIds } from "../rez/rezKinds.js";
 import type { ServerId } from "../../state/types/servers.js";
 import { memoryLimit, usedMemory } from "../../state/turnAndActions/turn.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
-import { trashCardsThatTrashWhenTagged } from "../keywordsAndCredits/tagPrimitives.js";
 
 function serverIdForCard(
   state: EffectCtx["state"],
@@ -383,11 +383,7 @@ export function applyDamageAndPreventionKinds(
         by: controllerOf(state, sourceId),
       });
       loseCredits(state, "runner", creditsInPool(state, "runner"), sourceId);
-      if (state.runner.tags > 0) {
-        const removed = state.runner.tags;
-        state.runner.tags = 0;
-        log(state, `Sacrificial Clone — remove ${removed} tag(s).`);
-      }
+      removeTags(state, "all", "runner");
       return { ok: true };
     }
 
@@ -550,10 +546,9 @@ export function applyDamageAndPreventionKinds(
       return { ok: true };
     }
     case "prevent_with_tag": {
-      state.runner.tags += 1;
-      state.turn.tagsGivenThisTurn = (state.turn.tagsGivenThisTurn ?? 0) + 1;
+      // Stryker disable next-line StringLiteral,CallExpression: log line only; tests check state, not the log (log-reading baseline)
       log(state, `Snatch and Grab — Runner takes 1 tag to prevent trash.`);
-      trashCardsThatTrashWhenTagged(state);
+      giveTags(state, 1, sourceId, { asCost: true });
       return { ok: true };
     }
 

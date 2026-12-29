@@ -2,6 +2,7 @@
  * The hooks that fire when a Corp card is trashed to Archives. The trash
  * itself is `trashCard` in `src/state/hostingAndTrash/trash.ts`.
  */
+import { giveTags } from "../../state/keywordsAndCredits/tags.js";
 import { namedAgainInRun } from "../../state/visibility/runCardNames.js";
 import { serverBeingBreached } from "../../state/run/run.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
@@ -117,11 +118,11 @@ function maybeFireThreatGiveTagsOnRezzedTrash(
     agendaPointsFor(state, "runner"),
   );
   if (threatPts < spec.level) return;
-  state.runner.tags += spec.tags;
   log(
     state,
-    `${card.title} — Threat ${spec.level}: give Runner ${spec.tags} tag(s) → ${state.runner.tags}.`,
+    `${card.title} — Threat ${spec.level}: give Runner ${spec.tags} tag(s).`,
   );
+  giveTags(state, spec.tags, card.id);
 }
 
 function maybeFireAuCoOnHqTrash(state: GameState, wasFromHq: boolean): void {

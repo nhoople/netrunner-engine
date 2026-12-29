@@ -2,6 +2,7 @@
  * Primitive kinds for trashing installed Runner cards. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { effectiveRunnerTags } from "../../state/keywordsAndCredits/tags.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { facedownInstalledRunnerCard } from "../../state/continuous/active.js";
 import { CR } from "../../timing/labels.js";
@@ -1336,7 +1337,7 @@ export function applyRunnerInstalledTrashKinds(
     }
 
     case "trash_installed_with_install_cost_lte_tags": {
-      const tags = state.runner.tags;
+      const tags = effectiveRunnerTags(state);
       const targets = state.runner.installed.filter((id) => {
         // A facedown card has no characteristics (CR 8.1.4a).
         const c = withCharacteristics(state, id);
@@ -1710,7 +1711,7 @@ export function applyRunnerInstalledTrashKinds(
     case "trash_per_tag": {
       // Each gained subroutine: "The Runner trashes 1 of their installed
       // cards" — the Runner chooses, one subroutine at a time.
-      const tags = state.runner.tags;
+      const tags = effectiveRunnerTags(state);
       if (tags <= 0) {
         log(state, `Information Overload — Runner has no tags.`);
         return { ok: true };

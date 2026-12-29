@@ -1,5 +1,6 @@
 /** Agenda scoring / stealing and game-end checks. */
 
+import { effectiveRunnerTags } from "../keywordsAndCredits/tags.js";
 import { markFaceupWithoutRez, markNotRezzed } from "../rez/active.js";
 import {
   abilitiesSuppressed,
@@ -101,7 +102,7 @@ export function effectiveAdvancementRequirement(
   if (selfOk) {
     const perTag = card.advancementRequirementReductionPerTag ?? 0;
     if (perTag > 0) {
-      req -= perTag * (state.runner.tags ?? 0);
+      req -= perTag * effectiveRunnerTags(state);
     }
     const perCore =
       card.advancementRequirementReductionPerCoreDamageThisGame ?? 0;

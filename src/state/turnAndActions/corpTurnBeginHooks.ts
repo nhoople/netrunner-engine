@@ -2,6 +2,7 @@
  * Corp turn-begin conditionals. Notes a pending mark list for 10.3.1a
  * (phase 3). Multiple Effect keys share one instruction checkpoint.
  */
+import { runnerIsTagged } from "../keywordsAndCredits/tags.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import type { GameState } from "../types/game.js";
 import type { StoredConditionalEffectKey } from "../types/pendingAbilities.js";
@@ -55,7 +56,7 @@ export function noteCorpOnTurnBeginIfRunnerTagged(
   state: GameState,
   cardId: string,
 ): void {
-  if (state.runner.tags <= 0) return;
+  if (!runnerIsTagged(state)) return;
   const card = state.cards[cardId];
   if (!card?.onTurnBeginIfRunnerTagged) return;
   if (abilitiesSuppressed(state, cardId)) return;
@@ -73,7 +74,7 @@ export function noteOnCorpTurnBeginIfRunnerUntagged(
   state: GameState,
   cardId: string,
 ): void {
-  if (state.runner.tags > 0) return;
+  if (runnerIsTagged(state)) return;
   const card = state.cards[cardId];
   if (!card?.onCorpTurnBeginIfRunnerUntagged) return;
   if (abilitiesSuppressed(state, cardId)) return;

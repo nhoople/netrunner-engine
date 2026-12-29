@@ -2,6 +2,7 @@
  * Static declarations that name one card's procedure. Each function runs
  * at the moment that declaration describes.
  */
+import { giveTags, runnerIsTagged } from "../keywordsAndCredits/tags.js";
 import {
   cardsWithSpentRecurringCredit,
   replaceSpentRecurringCredit,
@@ -132,7 +133,7 @@ export function naviMumbaiBlocksPaidAbilities(state: GameState): boolean {
 }
 
 export function gripRevealed(state: GameState): boolean {
-  if ((state.runner.tags ?? 0) <= 0) return false;
+  if (!runnerIsTagged(state)) return false;
   const identityId = state.corp.identityId;
   if (
     !abilitiesSuppressed(state, identityId) &&
@@ -616,7 +617,7 @@ export function onAccessed(state: GameState, cardId: string): void {
   if (
     card.addToCorpScoreOnAccessIfRunnerTagged &&
     !abilitiesSuppressed(state, cardId) &&
-    (state.runner.tags ?? 0) > 0 &&
+    runnerIsTagged(state) &&
     card.zone !== "corp:score"
   ) {
     const zone = card.zone;
@@ -1042,25 +1043,6 @@ export function onRunnerTrashedFromServer(
   }
 }
 
-export function onTagsRemoved(state: GameState): void {
-  for (const server of Object.values(state.servers)) {
-    for (const id of [...server.root, ...server.ice]) {
-      if (abilitiesSuppressed(state, id)) continue;
-      const card = state.cards[id];
-      if (
-        !card?.rezzed ||
-        !card.netAnalyticsMayDrawWhenRunnerAvoidsOrRemovesTags
-      )
-        continue;
-      offer(state, id, "corp", [
-        { id: `decl:analytics:${id}`, label: "Draw 1 card" },
-        { id: "decl:decline", label: "Decline" },
-      ]);
-      return;
-    }
-  }
-}
-
 export function prepareTraceSpendOrder(state: GameState): void {
   if (!state.trace || !state.run) return;
   const sweep = Object.values(state.cards).some(
@@ -1322,25 +1304,17 @@ export function resolveDeclaration(
     return "ok";
   }
   if (optionId === "decl:tag") {
-    state.runner.tags += 1;
-    log(state, `Better Citizen Program — give 1 tag → ${state.runner.tags}.`);
+    log(state, `Better Citizen Program — give 1 tag.`);
+    giveTags(state, 1, state.pendingChoice?.sourceId ?? "");
     return "ok";
   }
   if (optionId.startsWith("decl:overseer:")) {
     // Stryker disable next-line MethodExpression,StringLiteral: equivalent: no Corp card holds credits for using a card
     const sourceId = optionId.slice("decl:overseer:".length);
     if (spendCredits(state, "corp", 1, creditUseOf(state, sourceId))) {
-      state.runner.tags += 1;
-      log(
-        state,
-        `Overseer Matrix — pay 1¢ and give 1 tag → ${state.runner.tags}.`,
-      );
+      log(state, `Overseer Matrix — pay 1¢ and give 1 tag.`);
+      giveTags(state, 1, sourceId);
     }
-    return "ok";
-  }
-  if (optionId.startsWith("decl:analytics:")) {
-    drawOne(state, "corp");
-    log(state, `Net Analytics — Corp draws 1.`);
     return "ok";
   }
   return "ok";

@@ -1,3 +1,4 @@
+import { markTrashWhenTagged } from "../state/keywordsAndCredits/taggedCondition.js";
 import { cardsInRoot } from "../state/hostingAndTrash/host.js";
 import { countAddedRootCandidate } from "../state/access/access.js";
 import type {
@@ -428,6 +429,7 @@ function markConditionalAbilities(state: GameState): void {
   markStaticHostTrashConditions(state);
   markWorkshopInstalls(state);
   markEmptyCreditPool(state);
+  markTrashWhenTagged(state);
   const newlyMarked = pendingAbilitiesWithStatus(state, "pending")
     .filter((p) => !before.has(p.id))
     .map((p) => p.id);

@@ -3,6 +3,7 @@
  * Their handlers live in the area folders under `effects/`; the kind registry is `effects/coreKinds.ts`.
  * Part of the Effect IR in `effects/ir/`: import each name from the file that declares it.
  */
+import type { Side } from "../../state/types/shared.js";
 import type { Effect } from "./effect.js";
 import type { CreditTally } from "./shared.js";
 
@@ -55,6 +56,8 @@ export type RemovePrimitive =
   | {
       kind: "remove_tags";
       amount: number;
+      /** Who removes them, when it is not the ability's controller (CR 1.14.5a). */
+      side?: Side;
       /**
        * Count, then remove that many tags as this one instruction
        * (CR 9.12.2b, 9.12.2c). Removal stops at the tags the Runner has.

@@ -171,7 +171,7 @@ describe("blanked Corp trace and tag triggers (CR 9.12.1d)", () => {
       (s) =>
         tryAction(act(s, { type: "basic_remove_tag" }), {
           type: "choose_option",
-          optionId: "decl:analytics:net-analytics-1",
+          optionId: "draw",
         }),
     );
     for (const { after } of [unblanked, blanked]) {

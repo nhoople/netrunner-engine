@@ -43,7 +43,6 @@ import {
 } from "../state/continuous/currents.js";
 import { firstClickMustBlocks } from "../state/turnAndActions/firstClickMust.js";
 import { basicDrawBonus } from "../state/cardFlags/staticFlags.js";
-import { onTagsRemoved } from "../state/cardFlags/cardDeclarations.js";
 import {
   checkpointAfterInstruction,
   withCostCheckpoint,
@@ -85,6 +84,8 @@ import {
 import {
   acceptPendingTags,
   conditionalInterruptRequiresActiveAtOpen,
+  removeTags,
+  runnerIsTagged,
 } from "../state/keywordsAndCredits/tags.js";
 import { acceptPendingExpose } from "../state/visibility/expose.js";
 import {
@@ -105,7 +106,6 @@ import {
   noteCorpActionType,
   takeExtraDifferentAction,
 } from "../state/turnAndActions/corpActionHooks.js";
-import { fireMeatDamageWhenRunnerTakesTags } from "../state/hostingAndTrash/trashHooks.js";
 import {
   boostTrace,
   resolveTrace,
@@ -115,7 +115,6 @@ import { psiCorpBid, psiRunnerBid } from "../state/turnAndActions/psi.js";
 import {
   basicTrashResourceCost,
   isInstalledResource,
-  resourceShieldedByAnother,
 } from "../state/keywordsAndCredits/basicTrashResource.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import { resolvePendingOnEncounter } from "../state/run/onEncounter.js";
@@ -962,12 +961,24 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           `${next.cards[action.cardId]?.title ?? action.cardId} was not active when the interrupt window opened and can still be used (CR ${CR.paidInterruptNeedNotBeActiveAtOpen.number}).`,
         );
       }
-      if (next.pendingTags) return ok(next);
-      return resumeAfterAnswer(next);
+      // With tags still to give, or an open choice, the window goes on. At 0
+      // or below nothing can be avoided any more, so no interrupt is relevant
+      // (CR 9.9.3a) and the instruction resolves giving none (CR 9.9.7d).
+      if (
+        next.pendingTags &&
+        (next.pendingTags.remaining > 0 || next.pendingChoice)
+      ) {
+        return ok(next);
+      }
     }
-    if (action.type === "accept_tags") {
-      const taken = acceptPendingTags(next);
-      if (taken > 0) fireMeatDamageWhenRunnerTakesTags(next);
+    if (action.type === "accept_tags" || action.type === "use_paid_ability") {
+      acceptPendingTags(next);
+      // The instruction finished (CR 10.3.5); with more of the ability to
+      // resolve, the continuation runs this checkpoint.
+      if (!next.pendingEffectContinuation) {
+        // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
+        checkpointAfterInstruction(next, "tags.taken");
+      }
       return resumeAfterAnswer(next);
     }
     return fail("Pending tags — avoid or accept.", [CR.tags]);
@@ -1309,12 +1320,11 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       if (bad) return bad;
       withCostCheckpoint(next, "basic_remove_tag", () => {
         spendCredits(next, "runner", tagCost, { for: "remove_tag" });
-        next.runner.tags -= 1;
-        onTagsRemoved(next);
       });
+      removeTags(next, 1, "runner");
       log(
         next,
-        `Runner removes 1 tag for {click}+2¢ → ${next.runner.tags} tag(s) (CR ${CR.runnerBasicRemoveTag.number}, ${CR.taggedRemoveTag.number}).`,
+        `Runner removes 1 tag for {click}+${tagCost}¢ → ${next.runner.tags} tag(s) (CR ${CR.runnerBasicRemoveTag.number}, ${CR.taggedRemoveTag.number}).`,
       );
       afterBasicAction(next);
       return ok(next);
@@ -1489,7 +1499,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           gate.cites,
         );
       }
-      if (next.runner.tags <= 0) {
+      if (!runnerIsTagged(next)) {
         return fail("Runner must be tagged to trash a resource.", [
           CR.corpBasicTrashResource,
           CR.tagged,
@@ -1501,12 +1511,8 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           CR.corpBasicTrashResource,
         ]);
       }
-      if (resourceShieldedByAnother(next, action.cardId)) {
-        return fail(
-          "Cannot trash this resource while another resource is installed.",
-          [CR.corpBasicTrashResource],
-        );
-      }
+      // A resource the Corp cannot trash now may still be chosen
+      // (CR 1.15.2b); trashing it does nothing (Jarogniew Mercs).
       // Every additional cost is paid with the click and credits, or nothing
       // is paid (CR 1.16.10b).
       const cost = basicTrashResourceCost(next, action.cardId);
@@ -1521,7 +1527,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       trashCard(next, action.cardId, { by: "corp" });
       log(
         next,
-        `Corp trashes ${target.title} with the basic action (CR ${CR.corpBasicTrashResource.number}).`,
+        `Corp uses the basic action to trash ${target.title} (CR ${CR.corpBasicTrashResource.number}).`,
       );
       noteCorpActionType(next, "basic_trash_resource");
       afterBasicAction(next);

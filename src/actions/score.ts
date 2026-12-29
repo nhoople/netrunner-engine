@@ -2,6 +2,7 @@
  * Advancing a card and scoring an agenda.
  * Stealing during a run stays with access resolution.
  */
+import { runnerIsTagged } from "../state/keywordsAndCredits/tags.js";
 import {
   canSpendCredits,
   spendCredits,
@@ -566,7 +567,7 @@ export function scoreAgendaAction(
   );
   const whenScored = whenScoredEffect(
     card,
-    taggedRequirement ? state.runner.tags > 0 : undefined,
+    taggedRequirement ? runnerIsTagged(state) : undefined,
   );
   if (whenScored && taggedRequirement) {
     noteInlineConditional(state, {

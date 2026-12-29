@@ -74,7 +74,10 @@ import { evalEffect } from "../../effects/eval.js";
 import { deferContinuationBefore } from "../../effects/continuation.js";
 import { currentReactionWindow } from "../triggers/pendingAbilities.js";
 import { recordEvent } from "../events.js";
-import { runnerIsTagged } from "../keywordsAndCredits/tags.js";
+import {
+  runnerIsTagged,
+  effectiveRunnerTags,
+} from "../keywordsAndCredits/tags.js";
 import { forfeitSpecificAgenda } from "../../actions/rez.js";
 import { random } from "../rng.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
@@ -125,7 +128,7 @@ function watchdogFirstIceRezReduction(state: GameState): number {
         c.firstIceRezCostReductionPerRunnerTag &&
         !abilitiesSuppressed(state, id)
       ) {
-        red += state.runner.tags;
+        red += effectiveRunnerTags(state);
       }
     }
   }

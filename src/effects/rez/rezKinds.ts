@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is rez.
  * The effect switch in eval.ts dispatches here.
  */
+import { effectiveRunnerTags } from "../../state/keywordsAndCredits/tags.js";
 import {
   canPayForAbility,
   payOffered,
@@ -1046,7 +1047,7 @@ export function applyRezKinds(
       return { ok: true };
     }
     case "rez_ice_per_tag": {
-      const tags = state.runner.tags;
+      const tags = effectiveRunnerTags(state);
       if (tags <= 0) {
         log(state, `Shoot the Moon — Runner has no tags.`);
         return { ok: true };

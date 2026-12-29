@@ -63,7 +63,6 @@ import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import {
   basicTrashResourceCost,
   isInstalledResource,
-  resourceShieldedByAnother,
 } from "../state/keywordsAndCredits/basicTrashResource.js";
 import {
   effectiveRunnerTags,
@@ -604,11 +603,10 @@ function addClickActions(
         state.activeSide === "corp" &&
         step.allows?.includes("basic_trash_resource") &&
         !isForbidden(state, "basic_trash_resource") &&
-        state.runner.tags > 0
+        runnerIsTagged(state)
       ) {
         for (const id of state.runner.installed) {
           if (!isInstalledResource(state, id)) continue;
-          if (resourceShieldedByAnother(state, id)) continue;
           if (!canPayCost(state, "corp", basicTrashResourceCost(state, id))) {
             continue;
           }

@@ -30,7 +30,10 @@ import {
 } from "../state/continuous/lingeringEffects.js";
 import { allIceStrengthBonusFromLockdowns } from "../state/continuous/lockdowns.js";
 import { agendaPointsFor } from "../state/turnAndActions/scoring.js";
-import { runnerIsTagged } from "../state/keywordsAndCredits/tags.js";
+import {
+  runnerIsTagged,
+  effectiveRunnerTags,
+} from "../state/keywordsAndCredits/tags.js";
 import { memoryLimit, usedMemory } from "../state/turnAndActions/turn.js";
 import { applyCardDef, getCardDef } from "./load.js";
 import { facedownInstalledRunnerCard } from "../state/continuous/active.js";
@@ -425,7 +428,7 @@ export function effectiveIceStrength(state: GameState, iceId: string): number {
     base += state.corp.hand.length * card.strengthPerCorpCardInHq;
   }
   if (selfOk && card.strengthBonusPerRunnerTag) {
-    base += card.strengthBonusPerRunnerTag * (state.runner.tags ?? 0);
+    base += card.strengthBonusPerRunnerTag * effectiveRunnerTags(state);
   }
   if (selfOk && card.strengthBonusPerIcebreaker) {
     const n = shownRunnerInstalled(state).filter(
