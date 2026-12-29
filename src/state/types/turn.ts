@@ -917,6 +917,11 @@ export interface TurnBookkeeping {
    */
   staticConditionNoEffect?: { timingKey: string; sourceIds: string[] };
   /**
+   * Static-condition abilities still resolving because a player has a
+   * question to answer or an interrupt to use (CR 9.6.7c).
+   */
+  staticConditionsWaiting?: { sourceId: string; abilityKey: string }[];
+  /**
    * Server that hosted the Corp card most recently trashed (for onTrash
    * effects that exclude installing into that server's root — Vaporframe).
    */

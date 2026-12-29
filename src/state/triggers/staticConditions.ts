@@ -6,6 +6,7 @@
  * is already pending, imminent or resolving (CR 9.6.7c), or it last resolved
  * with no expected effect in this timing step (CR 9.6.7d).
  */
+import { windowStillResolving } from "../../effects/continuation.js";
 import type { Effect } from "../../effects/ir/effect.js";
 import { CR } from "../../timing/labels.js";
 import { log } from "../setupAndEnd/createGame.js";
@@ -19,6 +20,31 @@ export interface StaticCondition {
   effect: Effect;
   /** What makes the condition true, for the log. */
   because: string;
+}
+
+/**
+ * An ability whose effect waits for an answer is still resolving: a
+ * checkpoint of the answer (a cost paid to prevent the trash) does not mark
+ * it again (CR 9.6.7c).
+ */
+export function noteStaticConditionWaits(
+  state: GameState,
+  { sourceId, abilityKey }: { sourceId: string; abilityKey: string },
+): void {
+  (state.turn.staticConditionsWaiting ??= []).push({ sourceId, abilityKey });
+}
+
+function waits(
+  state: GameState,
+  sourceId: string,
+  abilityKey: string,
+): boolean {
+  if (!windowStillResolving(state) && !state.pendingEffectContinuation) {
+    state.turn.staticConditionsWaiting = undefined;
+  }
+  return (state.turn.staticConditionsWaiting ?? []).some(
+    (w) => w.sourceId === sourceId && w.abilityKey === abilityKey,
+  );
 }
 
 /** The ability becomes pending in this checkpoint, when CR 9.6.7c and 9.6.7d let it. */
@@ -42,7 +68,7 @@ export function markStaticCondition(
         p.status === "imminent" ||
         p.status === "resolving"),
   );
-  if (open) return;
+  if (open || waits(state, sourceId, abilityKey)) return;
   const card = state.cards[sourceId]!;
   createPendingAbilityInstance(state, {
     abilityKey,

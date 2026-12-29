@@ -439,7 +439,7 @@ describe("Penumbral Toolkit's last credit pays part of a cost during a run (CR 1
     expect(after.runner.discardPile).toEqual([TOOLKIT]);
   });
 
-  it("Fall Guy is offered before the effect paid for resolves, and saves the Toolkit; the cost stays paid and the asset is trashed once (CR 10.3.4, 1.16.1a)", () => {
+  it("Fall Guy is offered before the effect paid for resolves; used, the Toolkit is still empty and is trashed all the same; the cost stays paid and the asset is trashed once (CR 10.3.4, 1.16.1a, 9.6.7a)", () => {
     const s = accessing(["fall-guy"]);
     const asked = payWith(act(s, trashAdonis), 1);
     expect(fallGuyOffered(asked)).toBe(true);
@@ -448,12 +448,8 @@ describe("Penumbral Toolkit's last credit pays part of a cost during a run (CR 1
     const after = act(asked, prevent);
     expect(after.runner.credits).toBe(s.runner.credits - 2);
     expect(after.corp.discardPile).toEqual([ADONIS]);
-    expect(after.runner.discardPile).toEqual([FALL_GUY]);
-    expect(zone(after, TOOLKIT)).toBe("runner:installed");
-    expect(credits(after, TOOLKIT)).toBe(0);
-    // It has nothing left to lose, so it is there the next turn too (CR 9.6.6).
-    const next = toRunnerAction(endTurn(toRunnerAction(after)));
-    expect(zone(next, TOOLKIT)).toBe("runner:installed");
+    // The open question about an empty card saved by Fall Guy: see below.
+    expect(after.runner.discardPile).toEqual([FALL_GUY, TOOLKIT]);
   });
 });
 
@@ -664,7 +660,7 @@ function toAction(s: GameState): GameState {
   return s.runner.clicks === 0 ? toRunnerAction(endTurn(s)) : s;
 }
 
-describe("Fall Guy and a resource's last counter (CR 10.9.1, 10.9.2, 9.6.6, 9.9.4d)", () => {
+describe("Fall Guy and a resource's last counter (CR 10.9.1, 9.6.7, 9.9.4d)", () => {
   function emptied({ card, ready, last }: Emptied) {
     const id = `${card}-1`;
     const s = toRunnerAction(start([], [card, "fall-guy"]));
@@ -674,36 +670,27 @@ describe("Fall Guy and a resource's last counter (CR 10.9.1, 10.9.2, 9.6.6, 9.9.
     return { id, before, asked: last(before, id) };
   }
 
+  // The rules do not say outright whether an empty card saved this way is
+  // trashed again. These tests take "empty" as a state (CR 10.9.1), so the
+  // ability repeats at the next checkpoint while it is true (CR 9.6.7), like
+  // Parasite's in the example of CR 9.6.7d. The other reading, that the card
+  // stays, takes "becoming empty" as an event (CR 10.9.2, 9.6.6). The choice
+  // between them is the maintainer's, and is open (slice 15d).
   it.each(EMPTIED)(
-    "$card: Fall Guy is offered while the card is empty and installed; used, he is trashed, the card stays, and the last counter still gave $gains credits",
+    "$card: Fall Guy is offered while the card is empty and installed; used, he is trashed, and the card is still empty, so its ability trashes it all the same (CR 9.6.7a, 10.3.5)",
     (row) => {
       const { id, before, asked } = emptied(row);
       expect(fallGuyOffered(asked)).toBe(true);
       expect(zone(asked, id)).toBe("runner:installed");
       expect(credits(asked, id) + power(asked, id)).toBe(0);
 
-      const saved = toRunnerAction(act(asked, prevent));
-      expect(timesIn(saved.runner.discardPile, FALL_GUY)).toBe(1);
-      expect(saved.runner.discardPile).not.toContain(id);
-      expect(zone(saved, id)).toBe("runner:installed");
-      expect(saved.runner.credits - before.runner.credits).toBe(row.gains);
-      expect(before.runner.deck.length - saved.runner.deck.length).toBe(
-        row.draws ?? 0,
-      );
-    },
-  );
-
-  it.each(EMPTIED)(
-    "$card: saved by Fall Guy, it has nothing left to lose, so it has not become empty again and stays installed as the next turn begins (CR 9.6.6)",
-    (row) => {
-      const { id, asked } = emptied(row);
-      const saved = toRunnerAction(act(asked, prevent));
-      const next = toRunnerAction(endTurn(saved));
-      expect(zone(next, id)).toBe("runner:installed");
-      expect(credits(next, id) + power(next, id)).toBe(0);
-      // Nothing is left to take: only the turn's own clicks gave credits.
-      expect(next.runner.credits).toBe(
-        saved.runner.credits + saved.runner.clicks,
+      const after = toRunnerAction(act(asked, prevent));
+      expect(timesIn(after.runner.discardPile, FALL_GUY)).toBe(1);
+      expect(timesIn(after.runner.discardPile, id)).toBe(1);
+      expect(after.runner.credits - before.runner.credits).toBe(row.gains);
+      // Crowdfunding's ability also draws a card each time it resolves.
+      expect(before.runner.deck.length - after.runner.deck.length).toBe(
+        (row.draws ?? 0) + (row.card === "crowdfunding" ? 1 : 0),
       );
     },
   );

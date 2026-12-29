@@ -72,14 +72,14 @@ function whenEmpty(card: CardInstance): Effect | null {
     });
   }
   if (card.rfgWhenPowerEmpty) return fx.do({ kind: "rfg_self" });
-  // Rex Campaign's effect trashes it as well.
-  if (card.trashWhenPowerCountersEmpty) return card.onPowerCountersEmpty!;
   // Urban Renewal: "trash it and do 4 meat damage".
   if (card.trashWhenPowerEmpty) {
     return trashSelfAnd(
       ...(card.onPowerCountersEmpty ? [card.onPowerCountersEmpty] : []),
     );
   }
+  // Rex Campaign's own effect trashes it as well.
+  if (card.onPowerCountersEmpty) return card.onPowerCountersEmpty;
   // Side Hustle draws when it is full, not when it is empty.
   if (card.onHostedCreditsGte) return null;
   if (
@@ -132,17 +132,31 @@ function whenFull(card: CardInstance): Effect | null {
   return null;
 }
 
+/** Each installed card whose own counters meet the condition of its ability. */
+function counterConditions(
+  state: GameState,
+): { card: CardInstance; empty: boolean; effect: Effect }[] {
+  return Object.entries(state.cards).flatMap(([id, card]) => {
+    const empty = isEmpty(card);
+    const effect = empty ? whenEmpty(card) : whenFull(card);
+    if (!effect || !installedAbilitiesActive(state, id)) return [];
+    return [{ card, empty, effect }];
+  });
+}
+
+/** Whether a checkpoint now would mark one of these abilities (CR 9.6.7b). */
+export function counterConditionMet(state: GameState): boolean {
+  return counterConditions(state).length > 0;
+}
+
 /**
  * Mark each installed card's ability whose condition is its own counters: it
  * is empty, or it hosts as many as the ability names (CR 9.6.7a).
  */
 export function markCounterConditions(state: GameState): void {
-  for (const [id, card] of Object.entries(state.cards)) {
-    const empty = isEmpty(card);
-    const effect = empty ? whenEmpty(card) : whenFull(card);
-    if (!effect || !installedAbilitiesActive(state, id)) continue;
+  for (const { card, empty, effect } of counterConditions(state)) {
     markStaticCondition(state, {
-      sourceId: id,
+      sourceId: card.id,
       abilityKey: empty ? "static:when-empty" : "static:when-full",
       effect,
       because: empty ? "it is empty" : "it hosts enough counters",

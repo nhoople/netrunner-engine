@@ -4,6 +4,7 @@
  * (`applyCoreKinds`) dispatches here.
  */
 import { installedAbilitiesActive } from "../../state/continuous/abilities.js";
+import { deferContinuationAfter, effectResolutionBlocked } from "../continuation.js";
 import { loadCounters } from "../../state/keywordsAndCredits/loadAndEmpty.js";
 import {
   badPublicityCounters,
@@ -249,6 +250,15 @@ export function applyKeywordAndCreditKinds(
     }
 
     case "sabotage": {
+      // An ability the cost triggered is answered first (CR 10.3.4): Nga's
+      // last counter pays, Nga is trashed, and District 99 may answer.
+      if (effectResolutionBlocked(state)) {
+        deferContinuationAfter(state, {
+          sourceId,
+          effects: [{ op: "do", action }],
+        });
+        return { ok: true };
+      }
       // The Corp chooses which HQ cards go (CR 10.12.2). With nothing in
       // HQ, or fewer than N cards in HQ and R&D together (CR 10.12.3b),
       // there is nothing to choose.
