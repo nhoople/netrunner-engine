@@ -519,6 +519,7 @@ export function applyRunnerInstallFromOtherZonesKinds(
         }),
       );
       if (state.cards[action.cardId]?.zone === `hosted:${sourceId}`) {
+        // Stryker disable next-line CallExpression: hangs: the program cannot be installed, so its ability comes back at every checkpoint without end (CR 9.6.7d)
         noteStaticConditionNoEffect(state, sourceId);
       }
       return installed;

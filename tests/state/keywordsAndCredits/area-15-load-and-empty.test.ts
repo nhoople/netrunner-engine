@@ -33,6 +33,7 @@ import {
   legalActions,
 } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
+import { suppressAbilities } from "../../../src/state/continuous/lingeringEffects.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
 import { coversKind, expectStateDelta } from "../../effects/kind-coverage.js";
 import {
@@ -282,6 +283,20 @@ describe("a Corp asset is emptied as the Corp's turn begins (CR 10.9.1, 10.3.5, 
     coversKind("end_game");
     expectStateDelta(s, won, { winner: { to: "corp" } });
     expect([won.winner, won.winReason]).toEqual(["corp", "corp_alternate"]);
+  });
+
+  it("Superdeep Borehole, emptied under The Black File and then without its abilities, does not win once The Black File is gone (CR 9.1.9a, 9.6.7a)", () => {
+    const id = "superdeep-borehole-1";
+    let s = corpInstall(start(["superdeep-borehole"], []), id, "new");
+    s = later(rez(s, id), "corp", 4);
+    putCard(s, "the-black-file", "runner:installed", { id: "black-file" });
+    s = later(s, "corp", 2);
+    expect([s.done, s.corp.badPublicity]).toEqual([false, 6]);
+    suppressAbilities(s, id);
+    s = later(s, "corp", 1);
+    expect(zone(s, "black-file")).toBe("removed-from-game");
+    expect(s.done).toBe(false);
+    expect(zone(s, id)).toMatch(/^server:.+:root$/);
   });
 
   it("Nihilo Agent, emptied as the Corp's third discard phase ends, is trashed after that turn's tag and bad publicity, and gives no more", () => {

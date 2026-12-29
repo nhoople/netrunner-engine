@@ -64,8 +64,10 @@ function benefits(card: CardInstance): Effect[] {
 
 /** The effect of the card's "when it is empty" ability, if it has one. */
 function whenEmpty(state: GameState, card: CardInstance): Effect | null {
+  // Stryker disable next-line ConditionalExpression: equivalent: a pending ability that is inactive is dropped before it resolves (CR 9.6.10)
   if (!installedAbilitiesActive(state, card.id)) return null;
   if (card.winWhenBadPublicityCountersEmpty) {
+    // Stryker disable next-line StringLiteral: equivalent: the effect names no other winner, and does not read it
     return fx.do({ kind: "end_game", winner: "corp" });
   }
   // Public Support: "add it to your score area as an agenda worth 1 agenda point".

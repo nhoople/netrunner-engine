@@ -183,6 +183,7 @@ export function markStaticHostTrashConditions(state: GameState): void {
     markStaticCondition(state, {
       sourceId: id,
       abilityKey: STATIC_TRASH_HOST_KEY,
+      // Stryker disable next-line ObjectLiteral,StringLiteral: hangs: the host stays, and the ability that trashes it comes back at every checkpoint without end
       effect: { op: "do", action: { kind: "trash_corp_card", cardId: hostId } },
       because: weak
         ? // Stryker disable next-line StringLiteral: equivalent: it is only written in the log

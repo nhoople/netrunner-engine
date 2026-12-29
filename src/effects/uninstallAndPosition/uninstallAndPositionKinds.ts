@@ -611,6 +611,7 @@ export function applyUninstallAndPositionKinds(
       return { ok: true };
     }
 
+    // Stryker disable next-line ConditionalExpression,BlockStatement: hangs: with no win and nothing noted, the ability comes back at every checkpoint without end
     case "end_game": {
       endGame(
         state,
@@ -621,7 +622,9 @@ export function applyUninstallAndPositionKinds(
       );
       // The game goes on when a card says that side cannot win, and the
       // ability had nothing to do (The Black File; CR 1.2.2, 9.6.7d).
+      // Stryker disable next-line CallExpression: hangs: while the Corp cannot win, the ability comes back at every checkpoint without end
       noteStaticConditionNoEffect(state, sourceId);
+      // Stryker disable next-line ObjectLiteral,BooleanLiteral: equivalent: nothing follows this effect, and a failed result only writes a log line
       return { ok: true };
     }
 

@@ -381,6 +381,7 @@ export function applyCounterKinds(
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
+        // Stryker disable next-line ArrayDeclaration: hangs: with nothing to choose the card stays, still empty, and its ability comes back at every checkpoint without end
         options: [
           {
             id: "remove-bp",
@@ -391,6 +392,7 @@ export function applyCounterKinds(
             id: "gain-5",
             label: "Gain 5[credit]",
             effect: trashIt(
+              // Stryker disable next-line StringLiteral: equivalent: the source is a Corp card, and its own side is the fallback
               fx.do({ kind: "gain_credits", side: "corp", amount: 5 }),
             ),
           },
