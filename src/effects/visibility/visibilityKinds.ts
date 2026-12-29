@@ -425,11 +425,13 @@ export function applyVisibilityKinds(
       );
       // "You may install 1 card from HQ in the root of a remote server":
       // an existing one or a new one (CR 8.5.2a, 8.5.16). Each sentence is an
-      // instruction: what the gain triggers resolves first (CR 9.11.3, 10.3.5).
+      // instruction: what the reveal and the gain trigger resolves before the
+      // next one (CR 9.11.3, 10.3.5).
       return evalEffect(ctx, {
         op: "seq",
         oneInstruction: false,
         effects: [
+          { op: "seq", effects: [] },
           {
             op: "do",
             action: { kind: "gain_credits", side: "corp", amount: 7 },

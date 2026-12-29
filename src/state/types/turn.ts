@@ -33,8 +33,8 @@ export interface TurnBookkeeping {
     breakerId: string;
     amount: number;
   };
-  /** Hyoubu Research Facility used its first-reveal gain this turn. */
-  hyoubuSecretSpendGainUsedThisTurn: boolean;
+  /** The Corp has revealed secretly spent credits this turn (Hyoubu Research Facility). */
+  corpRevealedSecretSpend: boolean;
   /** What the most recent psi game this turn revealed (CR 10.14.4). */
   revealedBids?: RevealedBids;
   /** Khan: first pass ice each turn already used. */

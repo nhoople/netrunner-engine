@@ -730,7 +730,7 @@ describe("Part fixes on Flashpoint cards filed under their areas", () => {
     expect(psiRunnerBid(s, 1)).toBeNull();
     expect(psiCorpBid(s, 2)).toBeNull();
     expect(s.corp.credits).toBe(5);
-    expect(s.turn.hyoubuSecretSpendGainUsedThisTurn).toBeFalsy();
+    expect(s.turn.corpRevealedSecretSpend).toBeFalsy();
   });
 
   it("Psychokinesis installs the chosen card facedown and unrezzed, so the Runner does not see it (CR 8.5.2, 10.2.2a)", () => {

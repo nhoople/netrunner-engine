@@ -609,7 +609,8 @@ export function fireFirstAdvancementOnServer(
   }
 }
 
-export function firePsiCreditsRevealed(state: GameState): void {
+/** Nisei Division: resolves at the next checkpoint (CR 10.14.5). */
+export function notePsiCreditsRevealed(state: GameState): void {
   const identity = state.cards[state.corp.identityId];
   if (!identity?.onPsiCreditsRevealed) return;
   noteStoredConditionals(state, [
@@ -622,7 +623,4 @@ export function firePsiCreditsRevealed(state: GameState): void {
       logLine: `${identity.title} becomes pending — psi credits are revealed (CR ${CR.psiRevealSpend.number}).`,
     },
   ]);
-  if ((state.turn.storedConditionalPending ?? []).length > 0) {
-    checkpointAfterInstruction(state, "psi.creditsRevealed");
-  }
 }
