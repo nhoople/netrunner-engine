@@ -3,6 +3,7 @@ import { jackOutRefusal } from "../state/run/jackOutCosts.js";
 import type { Action } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
 import { currentWindow } from "../cards/stubs.js";
+import { playingSecondEvent } from "../state/turnAndActions/secondEvent.js";
 import { getStep } from "../timing/machine.js";
 import { collectPendingCandidates } from "./candidatePending.js";
 import {
@@ -41,7 +42,7 @@ function collectCandidates(state: GameState): Action[] {
     return [{ type: "keep_starting_hand" }, { type: "mulligan" }];
   }
 
-  if (step.kind === "pass") {
+  if (step.kind === "pass" || playingSecondEvent(state)) {
     actions.push({ type: "pass_window" });
   }
 

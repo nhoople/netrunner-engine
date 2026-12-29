@@ -11,6 +11,7 @@ import {
   takeOffer,
   toRunnerAction,
 } from "../../helpers/game.js";
+import { engineIdView } from "../../helpers/seatView.js";
 import { walk } from "../../helpers/walk.js";
 
 /**
@@ -66,9 +67,8 @@ describe("Comet: another event is played right after the first one resolves (CR 
   it("with clicks left nothing but an event may come next, and it costs no click", () => {
     let s = play(withComet(["easy-mark", "easy-mark"], 3), "easy-mark-1");
     s = takeOffer(s, YES);
-    expect(playable(s)).toEqual(["easy-mark-2"]);
+    expect(playable(s)).toEqual(["easy-mark-2", "pass_window"]);
     expect(applyAction(s, { type: "basic_gain_credit" }).ok).toBe(false);
-    expect(applyAction(s, { type: "pass_window" }).ok).toBe(false);
     s = play(s, "easy-mark-2");
     expect(s.runner.clicks).toBe(2);
     expect(s.timingKey).toBe("runner.actionPaw");
@@ -86,13 +86,27 @@ describe("Comet: another event is played right after the first one resolves (CR 
     expect(s.runner.clicks).toBe(0);
   });
 
-  it("with no event to play the answer yes does nothing, and the game goes on", () => {
-    let s = play(withComet(["easy-mark"], 2), "easy-mark-1");
-    s = takeOffer(s, YES);
+  it("the Runner may play none after all, and the first event's action is over", () => {
+    let s = play(withComet(["easy-mark", "easy-mark"], 2), "easy-mark-1");
+    s = act(takeOffer(s, YES), { type: "pass_window" });
     expect(s.runner.clicks).toBe(1);
     expect(s.timingKey).toBe("runner.actionPaw");
-    s = act(s, { type: "pass_window" });
-    expect(legalActions(s).length).toBeGreaterThan(0);
+    s = play(toRunnerAction(s), "easy-mark-2");
+    expect(s.runner.clicks).toBe(0);
+  });
+
+  it("the Corp cannot tell from the step whether the grip holds an event (CR 10.2.2a, 10.2.2b)", () => {
+    const afterYes = (other: string) =>
+      takeOffer(play(withComet(["easy-mark", other], 2), "easy-mark-1"), YES);
+    const none = afterYes("corroder");
+    const one = afterYes("easy-mark");
+    expect(none.timingKey).toBe("runner.takeAction");
+    expect(one.timingKey).toBe(none.timingKey);
+    expect(playable(none)).toEqual(["pass_window"]);
+    expect(engineIdView(none, "corp")).toEqual(engineIdView(one, "corp"));
+    const s = act(none, { type: "pass_window" });
+    expect(s.timingKey).toBe("runner.actionPaw");
+    expect(s.runner.clicks).toBe(1);
   });
 
   it("the answer no leaves the next event of the turn costing a click", () => {
@@ -111,12 +125,12 @@ describe("Comet: another event is played right after the first one resolves (CR 
       ),
       YES,
     );
-    expect(playable(one)).toEqual(["easy-mark-2"]);
+    expect(playable(one)).toEqual(["easy-mark-2", "pass_window"]);
     const two = takeOffer(
       play(withComet(["easy-mark", "lawyer-up"], 2), "easy-mark-1"),
       YES,
     );
-    expect(playable(two)).toEqual(["lawyer-up-1"]);
+    expect(playable(two)).toEqual(["lawyer-up-1", "pass_window"]);
     expect(play(two, "lawyer-up-1").runner.clicks).toBe(0);
   });
 
