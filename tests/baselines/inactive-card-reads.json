@@ -688,9 +688,6 @@
     "src/state/counters/powerCounters.ts#firePowerCounterOnAnyCorpInstall": [
       "powerCounterOnAnyCorpInstall"
     ],
-    "src/state/counters/powerCounters.ts#setPowerCounters": [
-      "runnerHandSizePenaltyPerPowerCounter"
-    ],
     "src/state/counters/powerCounters.ts#syncEtrPerPowerCounterSubs": [
       "etrSubroutinesPerPowerCounter"
     ],

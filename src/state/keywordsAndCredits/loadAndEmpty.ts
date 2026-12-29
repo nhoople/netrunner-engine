@@ -63,7 +63,8 @@ function benefits(card: CardInstance): Effect[] {
 }
 
 /** The effect of the card's "when it is empty" ability, if it has one. */
-function whenEmpty(card: CardInstance): Effect | null {
+function whenEmpty(state: GameState, card: CardInstance): Effect | null {
+  if (!installedAbilitiesActive(state, card.id)) return null;
   if (card.winWhenBadPublicityCountersEmpty) {
     return fx.do({ kind: "end_game", winner: "corp" });
   }
@@ -112,7 +113,8 @@ export function afterPlacingOwnCounter(card: CardInstance): Effect | null {
 }
 
 /** The effect of "when there are N or more hosted counters", once there are. */
-function whenFull(card: CardInstance): Effect | null {
+function whenFull(state: GameState, card: CardInstance): Effect | null {
+  if (!installedAbilitiesActive(state, card.id)) return null;
   const power = card.powerCounters ?? 0;
   // Kasi String: "add it to your score area as an agenda worth 1 agenda point".
   if (card.scoreWhenPowerGte && power >= card.scoreWhenPowerGte.threshold) {
@@ -142,9 +144,8 @@ function counterConditions(
 ): { card: CardInstance; empty: boolean; effect: Effect }[] {
   return Object.values(state.cards).flatMap((card) => {
     const empty = isEmpty(card);
-    const effect = empty ? whenEmpty(card) : whenFull(card);
-    if (!effect || !installedAbilitiesActive(state, card.id)) return [];
-    return [{ card, empty, effect }];
+    const effect = empty ? whenEmpty(state, card) : whenFull(state, card);
+    return effect ? [{ card, empty, effect }] : [];
   });
 }
 

@@ -5391,10 +5391,6 @@
         {
           "site": "src/state/continuous/handSize.ts#computeRunnerMaxHandSize",
           "kinds": []
-        },
-        {
-          "site": "src/state/counters/powerCounters.ts#setPowerCounters",
-          "kinds": []
         }
       ],
       "kinds": []
@@ -11773,10 +11769,6 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenEmpty",
-          "kinds": []
-        },
-        {
           "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenFull",
           "kinds": []
         }
@@ -17163,10 +17155,6 @@
         {
           "site": "src/state/continuous/handSize.ts#computeRunnerMaxHandSize",
           "kinds": []
-        },
-        {
-          "site": "src/state/counters/powerCounters.ts#setPowerCounters",
-          "kinds": []
         }
       ],
       "kinds": []
@@ -17609,10 +17597,6 @@
         },
         {
           "site": "src/effects/hostingAndTrash/corpInstalledTrashKinds.ts#applyCorpInstalledTrashKinds.apply",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/hostingAndTrash/hostKinds.ts#applyHostKinds",
           "kinds": []
         },
         {

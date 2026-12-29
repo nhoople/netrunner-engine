@@ -440,7 +440,7 @@ Card counts are from cards `v1.148.10` (2016 cards).
 | --- | --- | ---: | --- |
 | `end_choice_instruction` | — | 0 | engine |
 | `end_expose_up_to` | — | 0 | engine |
-| `end_game` | `winner: Side` | 0 | engine |
+| `end_game` | `winner: "corp"` | 0 | engine |
 | `end_the_run` | — | 152 | card, engine |
 
 <a id="verb-expose"></a>

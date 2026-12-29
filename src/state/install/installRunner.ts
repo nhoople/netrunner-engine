@@ -1131,7 +1131,8 @@ function finishInstall(
       ? `Runner installs ${card.title} hosted on ${host.title}${paid} (CR ${CR.installing.number}).`
       : `Runner installs ${card.title}${paid} (CR ${CR.installing.number}).`,
   );
-  const lessForLink = (card.installCostReductionPerLink ?? 0) * runnerLink(state);
+  const lessForLink =
+    (card.installCostReductionPerLink ?? 0) * runnerLink(state);
   // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: it only decides whether a log line is written
   if (lessForLink > 0) {
     log(
