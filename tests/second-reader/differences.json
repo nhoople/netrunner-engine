@@ -1673,26 +1673,6 @@
   },
   {
     "batch": "area-15",
-    "case": "9.6.7-tagged-resource-installed#c",
-    "observations": [
-      {
-        "key": "install::zone(Rachel Beckman)",
-        "expected": "heap",
-        "engine": "rig"
-      },
-      {
-        "key": "install::zone(Zona Sul Shipping)",
-        "expected": "heap",
-        "engine": "rig"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.6.7",
-    "area": "area 15",
-    "note": "Tagged by Paparazzi, the Runner installs a card that trashes itself when they are tagged. The engine leaves it installed"
-  },
-  {
-    "batch": "area-15",
     "case": "1.16.1-reality-plus-arruaceiras",
     "observations": [
       {
