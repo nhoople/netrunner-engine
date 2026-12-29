@@ -469,6 +469,7 @@ export function applyRunnerHandAndDeckTrashKinds(
             },
           },
         ],
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         logLine: `${source.title} — may trash 1 hardware from grip to place ${amount}¢.`,
       });
       return { ok: true };

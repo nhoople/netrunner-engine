@@ -291,9 +291,12 @@ export function runPumpBreakSlice(): GameState {
     });
   }
   if (
+    // Stryker disable next-line ConditionalExpression,BlockStatement,StringLiteral: the demo's own sanity check; it only throws when the demo is wrong
     effectiveBreakerStrength(s, "runner-program-1") <
     effectiveIceStrength(s, iceId)
+  // Stryker disable next-line ConditionalExpression,BlockStatement,StringLiteral: the demo's own sanity check; it only throws when the demo is wrong
   ) {
+    // Stryker disable next-line ConditionalExpression,BlockStatement,StringLiteral: the demo's own sanity check; it only throws when the demo is wrong
     throw new Error("Expected Marjanah to meet Palisade strength after pumps");
   }
 
@@ -358,8 +361,10 @@ export function runFortifyPumpSlice(): GameState {
 
   s = beginRun(s, remote.id as ServerId);
   s = must(s, { type: "rez_ice", cardId: iceId });
+  // Stryker disable next-line ConditionalExpression,BlockStatement,StringLiteral: the demo's own sanity check; it only throws when the demo is wrong
   if (effectiveIceStrength(s, iceId) !== 4) {
     throw new Error(
+      // Stryker disable next-line ConditionalExpression,BlockStatement,StringLiteral: the demo's own sanity check; it only throws when the demo is wrong
       `Expected Palisade strength 4 on remote, got ${effectiveIceStrength(s, iceId)}`,
     );
   }

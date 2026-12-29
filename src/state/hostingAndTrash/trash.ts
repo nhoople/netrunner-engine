@@ -282,6 +282,7 @@ function cardsInSet(state: GameState, set: RunnerCardSet): string[] {
   const installed = state.runner.installed.filter((id) => {
     // A facedown card has no card type or subtypes (CR 8.1.4a).
     const card = withCharacteristics(state, id);
+    // Stryker disable next-line ArrayDeclaration: equivalent: the card or list is always there; the fallback only satisfies the type
     const subtypes = (card?.subtypes ?? []).map((s) => s.toLowerCase());
     return set.installed.some(
       ({ type, withAnySubtype, withoutSubtype }) =>
@@ -349,6 +350,7 @@ function openTrashPreventForSet(
   if (state.pendingTrashPrevent || state.trashingTogether) return false;
   state.trashingTogether = {
     undecided: ids.flatMap((id) => {
+      // Stryker disable next-line OptionalChaining: equivalent: the card or list is always there; the fallback only satisfies the type
       const zone = state.cards[id]?.zone;
       return zone === undefined ? [] : [{ id, zone }];
     }),

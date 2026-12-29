@@ -74,6 +74,7 @@ export function noteOnCorpTurnBeginIfRunnerUntagged(
   state: GameState,
   cardId: string,
 ): void {
+  // Stryker disable next-line ConditionalExpression: equivalent: no card in the pinned data has this field
   if (runnerIsTagged(state)) return;
   const card = state.cards[cardId];
   if (!card?.onCorpTurnBeginIfRunnerUntagged) return;

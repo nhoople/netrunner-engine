@@ -808,8 +808,10 @@ export function onProgramOrHardwareInstalled(
   const installed = state.cards[cardId];
   if (
     installed &&
+    // Stryker disable next-line ArrayDeclaration: equivalent: the card or list is always there; the fallback only satisfies the type
     ((installed.subtypes ?? []).includes("icebreaker") || installed.breaker)
   ) {
+    // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
     offerBetterCitizenTag(state, "installs an icebreaker");
   }
 }
@@ -944,6 +946,7 @@ export function onRunnerEventPlayed(state: GameState, cardId: string): void {
   if (playedCard) noteAzmariNamedTypeMatch(state, playedCard);
   const event = state.cards[cardId];
   if (event && (event.subtypes ?? []).includes("run"))
+    // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
     offerBetterCitizenTag(state, "plays a run event");
   if (!state.turn.cometEventPlayedThisTurn) {
     state.turn.cometEventPlayedThisTurn = true;

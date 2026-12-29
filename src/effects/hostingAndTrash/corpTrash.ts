@@ -300,6 +300,7 @@ export function noteCorpCardTrashedToArchives(
   }
   if (trashedBy === "runner") {
     const serverId = serverOrRootOf(zoneBefore);
+    // Stryker disable next-line ConditionalExpression: equivalent: with no server the hook below finds no card to fire
     if (serverId) onRunnerTrashedFromServer(state, serverId);
   }
   // Capture host server for onTrash effects (Vaporframe Fabricator).

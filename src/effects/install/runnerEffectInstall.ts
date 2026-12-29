@@ -557,6 +557,7 @@ export function applyInstallRunnerCard(
             .filter((id) => id !== cardId)
             .map((id) => ({
               id: `patchwork-grip:${id}`,
+              // Stryker disable next-line OptionalChaining: equivalent: the card or list is always there; the fallback only satisfies the type
               label: `Trash ${state.cards[id]?.title ?? id} from the grip (${patchwork.amount}¢ less)`,
               effect: {
                 op: "do" as const,
@@ -565,6 +566,7 @@ export function applyInstallRunnerCard(
             })),
         ],
         prompt: `${state.cards[patchwork.id]?.title ?? "Patchwork"}: trash a card from your grip to install ${card.title} paying ${patchwork.amount}¢ less.`,
+        // Stryker disable next-line StringLiteral,LogicalOperator,OptionalChaining: log text only; tests check the state, not the log (log-reading baseline)
         logLine: `${state.cards[patchwork.id]?.title ?? "Patchwork"} — the Runner trashes a card from the grip to pay for ${card.title}.`,
       });
       return { ok: true };

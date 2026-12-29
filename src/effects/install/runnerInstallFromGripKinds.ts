@@ -130,6 +130,7 @@ export function applyRunnerInstallFromGripKinds(
           })),
         ],
         optionCountHidden: !gripRevealed(state),
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         logLine: `May install a card from grip.`,
       });
       return { ok: true };
@@ -270,9 +271,11 @@ export function applyRunnerInstallFromGripKinds(
           {
             id: "done",
             label: "Done installing",
+            // Stryker disable next-line StringLiteral: equivalent: gaining 0 credits does nothing for either side
             effect: fx.gainCredits("runner", 0),
           },
         ],
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         logLine: `${source.title} — install up to ${remaining} program(s) from grip (${action.discount}¢ discount each; CR ${CR.runnerBasicInstall.number}).`,
       });
       return { ok: true };
@@ -418,6 +421,7 @@ export function applyRunnerInstallFromGripKinds(
           {
             id: "diana-decline",
             label: "Decline",
+            // Stryker disable next-line StringLiteral: equivalent: gaining 0 credits does nothing for either side
             effect: fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
           },
         ],
@@ -724,6 +728,7 @@ function openGripInstallChoice(
     chooser: "runner",
     options,
     optionCountHidden: !gripRevealed(state),
+    // Stryker disable next-line ObjectLiteral: log text only; tests check the state, not the log (log-reading baseline)
     ...(logLine ? { logLine } : {}),
   });
   return true;

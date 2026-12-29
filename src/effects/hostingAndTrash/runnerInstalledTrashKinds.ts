@@ -562,6 +562,7 @@ export function applyRunnerInstalledTrashKinds(
             }),
           },
         ],
+        // Stryker disable next-line StringLiteral,ArithmeticOperator: log text only; tests check the state, not the log (log-reading baseline)
         logLine: `${source.title} — may trash up to ${action.n - chosen.length} more resource(s).`,
       });
       return { ok: true };

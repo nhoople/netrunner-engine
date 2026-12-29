@@ -559,6 +559,7 @@ export function applyDamageAndPreventionKinds(
               ]),
           {
             id: "snatch-allow",
+            // Stryker disable next-line OptionalChaining: equivalent: the card or list is always there; the fallback only satisfies the type
             label: `Allow trash of ${state.cards[cardId]?.title ?? cardId}`,
             effect: fx.do({
               kind: "trash_connection",

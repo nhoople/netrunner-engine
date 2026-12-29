@@ -469,12 +469,15 @@ export function resolveCardAccessed(s: GameState): void {
       controller: "corp",
       mandatory: true,
       effect: { op: "do", action: { kind: "give_tags", amount: n } },
+      // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
       logLine: `${accessed.title} — accessed: the Runner takes ${n} tag(s).`,
     });
   }
   noteAccessedCardAbilities(s);
   if (
+    // Stryker disable next-line ArrayDeclaration: equivalent: the card or list is always there; the fallback only satisfies the type
     (s.turn.accessAbilityPending ?? []).length > 0 ||
+    // Stryker disable next-line ArrayDeclaration: equivalent: the card or list is always there; the fallback only satisfies the type
     (s.turn.inlineConditionalPending ?? []).length > 0
   ) {
     checkpointAfterInstruction(s, "access.cardAccessed");

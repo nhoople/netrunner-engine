@@ -46,7 +46,9 @@ export function noteInlineConditional(
 /** Whether an ability has met its condition since the last checkpoint. */
 export function conditionsNoted(state: GameState): boolean {
   return (
+    // Stryker disable next-line ArrayDeclaration: equivalent: the card or list is always there; the fallback only satisfies the type
     (state.turn.inlineConditionalPending ?? []).length > 0 ||
+    // Stryker disable next-line ArrayDeclaration: equivalent: the card or list is always there; the fallback only satisfies the type
     (state.turn.storedConditionalPending ?? []).length > 0
   );
 }

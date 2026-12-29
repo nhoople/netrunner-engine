@@ -889,6 +889,7 @@ export function payCost(
       dealDamage(state, "net", cost.netDamage ?? 0, source.id, asCost);
     }
     if ((cost.tags ?? 0) > 0) {
+      // Stryker disable next-line LogicalOperator,OptionalChaining: equivalent: a tag taken as a cost opens no window, and only the window keeps the source
       giveTags(state, cost.tags ?? 0, source?.id ?? openedBy, { asCost: true });
     }
     if ((cost.removeTags ?? 0) > 0) {

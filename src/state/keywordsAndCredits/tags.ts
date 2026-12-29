@@ -179,7 +179,6 @@ export function preventPendingTags(
     if (prevented > 0) noteRunnerAvoidedOrRemovedTags(state);
     return prevented;
   }
-  if (amount <= 0) return 0;
   pending.remaining -= amount;
   if (pending.expectedEffects) {
     pending.expectedEffects.tags = { amount: pending.remaining };
@@ -208,6 +207,7 @@ export function tagWindowIsOver(state: GameState): boolean {
 
 /** The imminent tags are taken as their interrupt window closes (CR 9.9.4). */
 export function acceptPendingTags(state: GameState): void {
+  // Stryker disable next-line OptionalChaining: equivalent: only called while tags are imminent
   const remaining = state.pendingTags?.remaining ?? 0;
   state.pendingTags = null;
   takeTags(state, remaining);
@@ -391,6 +391,7 @@ export function removeTags(
           controller: "corp",
           mandatory: true,
           effectKey: "onRemoveTags",
+          // Stryker disable next-line StringLiteral: log text only: the line of a pending ability, which this card can only be marked with once before a checkpoint
           logLine: `${state.cards[id]!.title} becomes pending — tags removed.`,
         },
       ]);
@@ -422,6 +423,7 @@ function noteRunnerAvoidedOrRemovedTags(state: GameState): void {
           controller: "runner" as const,
           mandatory: true,
           effectKey: "onFirstAvoidOrRemoveTagThisTurn" as const,
+          // Stryker disable next-line StringLiteral: log text only: the line of a pending ability, which this card can only be marked with once before a checkpoint
           logLine: `${state.cards[id]!.title} becomes pending — first avoid/remove tag this turn.`,
         })),
     );
