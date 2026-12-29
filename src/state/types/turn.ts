@@ -6,6 +6,7 @@ import type { InstallDestination } from "./actions.js";
 import type { StoredConditionalEffectKey } from "./pendingAbilities.js";
 import type { ServerId } from "./servers.js";
 import type { Side } from "./shared.js";
+import type { StrengthPer } from "../triggers/strengthIncrease.js";
 
 /** An ability that met its condition when credits were spent. */
 export interface CreditSpendMark {
@@ -430,6 +431,8 @@ export interface TurnBookkeeping {
     independentOfSource?: boolean;
     /** Unknown to the other player wherever its source goes (CR 10.2.2a). */
     sourceHiddenFromOpponent?: boolean;
+    /** Met as an encounter began; ending the run cancels it (CR 6.8.2b). */
+    encounterBegins?: boolean;
   }>;
   /**
    * Off-graph stored Effect-key conditionals met since previous checkpoint;
@@ -601,6 +604,8 @@ export interface TurnBookkeeping {
     sourceId: string;
     breakerId: string;
     amount: number;
+    /** What the boost counts, when it is +N for each of something. */
+    per?: StrengthPer;
     original: "encounter" | "run";
     /** Bucket the boost was placed in after replacement. Defaults to turn. */
     replacedTo?: "turn" | "run";
@@ -618,7 +623,11 @@ export interface TurnBookkeeping {
    * Those increases whose original duration has already expired. The next
    * checkpoint removes them (CR 9.9.9a).
    */
-  revertedHostDurationBoosts?: { breakerId: string; amount: number }[];
+  revertedHostDurationBoosts?: {
+    breakerId: string;
+    amount: number;
+    per?: StrengthPer;
+  }[];
   /** A run ended; the next checkpoint expires run-duration lingerings. */
   runDurationPassed?: boolean;
   /**

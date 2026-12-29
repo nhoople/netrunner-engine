@@ -17,7 +17,9 @@ import {
   newGame,
   runnerInstall,
   serverOf,
+  takeOffer,
 } from "../../helpers/game.js";
+import { walk } from "../../helpers/walk.js";
 
 const labels = (s: GameState) => s.pendingChoice!.options.map((o) => o.label);
 
@@ -231,6 +233,69 @@ describe("a card the Corp trashes as it is accessed was not trashed by the Runne
     const { s, asked, before } = ganked("aeneas-informant");
     expect(asked).toContain("aeneas-informant-1");
     expect(s.runner.credits).toBe(before + 1);
+  });
+});
+
+describe("what the Runner's access of Ganked! met comes before the encounter it forces (CR 1.16.3, 7.1.7)", () => {
+  /**
+   * The Corp trashes Ganked! for an encounter with Ice Wall, whose subroutine
+   * ends the run. `also` is a second rezzed ice, so the Corp chooses.
+   */
+  function gankedAt(installed: string[], also: string[] = []) {
+    const ice = ["ice-wall", ...also];
+    let s = newGame({
+      hq: ["ganked", ...ice, "hedge-fund", "hedge-fund"],
+      grip: installed,
+    });
+    s = corpInstall(s, "ganked-1", "new");
+    const server = serverOf(s, "ganked-1");
+    for (const id of ice) s = corpInstall(s, `${id}-1`, { ice: server });
+    s = endTurn(s);
+    s.runner.credits = 40;
+    for (const id of installed) s = runnerInstall(s, `${id}-1`);
+    s = act(s, { type: "basic_run", serverId: server });
+    // The ice is rezzed only once the Runner is past it.
+    s = walk(s, (now) => now.pendingChoice?.sourceId === "ganked-1");
+    for (const id of ice) s.cards[`${id}-1`]!.rezzed = true;
+    return act(s, { type: "choose_option", optionId: "trash-encounter" });
+  }
+
+  /** The ice the Runner encounters next. */
+  const encountered = (s: GameState) =>
+    walk(s, (now) => !now.run || Boolean(now.run.encounter)).run?.encounter
+      ?.iceId;
+
+  it("MaW: HQ has lost a card as the Runner encounters Ice Wall, which ends the run", () => {
+    const control = gankedAt([]);
+    const s = gankedAt(["maw"]);
+    expect(encountered(s)).toBe("ice-wall-1");
+    expect(s.corp.hand).toHaveLength(control.corp.hand.length - 1);
+    const over = walk(s, (now) => !now.run);
+    expect(over.corp.hand).toHaveLength(control.corp.hand.length - 1);
+  });
+
+  it("Aeneas Informant is asked first, and then Ice Wall is encountered", () => {
+    let s = gankedAt(["aeneas-informant"]);
+    expect(s.pendingChoice?.sourceId).toBe("aeneas-informant-1");
+    expect(s.run?.encounter ?? null).toBeNull();
+    const before = s.runner.credits;
+    s = takeOffer(s);
+    expect(s.runner.credits).toBe(before + 1);
+    expect(encountered(s)).toBe("ice-wall-1");
+    expect(walk(s, (now) => !now.run).runner.credits).toBe(before + 1);
+  });
+
+  it("with two pieces of rezzed ice, the Corp chooses one after Aeneas Informant", () => {
+    let s = gankedAt(["aeneas-informant"], ["enigma"]);
+    expect(s.pendingChoice?.sourceId).toBe("aeneas-informant-1");
+    s = takeOffer(s);
+    expect(s.pendingChoice?.sourceId).toBe("ganked-1");
+    expect(s.pendingChoice?.chooser).toBe("corp");
+    s = act(s, {
+      type: "choose_option",
+      optionId: "ganked-encounter:enigma-1",
+    });
+    expect(encountered(s)).toBe("enigma-1");
   });
 });
 

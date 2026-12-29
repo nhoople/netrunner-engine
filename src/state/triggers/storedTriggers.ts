@@ -197,7 +197,10 @@ function pendingLabel(state: GameState, p: PendingAbilityInstance): string {
     : "No card in the grip to install instead of breaching";
 }
 
-/** Abilities that meet their condition as an encounter begins. */
+/**
+ * Abilities stored on a card that meet their condition as an encounter begins.
+ * One written inline says so itself (`encounterBegins`).
+ */
 const ENCOUNTER_BEGINS_KEYS: ReadonlySet<string> = new Set([
   "on-encounter",
   "on-encounter-any-ice-once",
@@ -218,9 +221,10 @@ function cancelEncounterPendingsOfEndedRun(
   if (!state.run?.endedTheRun) return;
   for (const id of pendingIds) {
     const p = findPendingAbility(state, id);
-    if (p?.status !== "pending" || !ENCOUNTER_BEGINS_KEYS.has(p.abilityKey))
-      continue;
-    completePendingAbility(state, id, "cancelled");
+    if (p?.status !== "pending") continue;
+    if (p.encounterBegins || ENCOUNTER_BEGINS_KEYS.has(p.abilityKey)) {
+      completePendingAbility(state, id, "cancelled");
+    }
   }
 }
 

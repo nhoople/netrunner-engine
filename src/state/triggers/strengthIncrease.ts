@@ -177,6 +177,7 @@ function commitResolvedStrengthIncrease(
       sourceId: resolved.replacement.sourceId,
       breakerId: args.breakerId,
       amount: args.amount,
+      ...(args.per ? { per: args.per } : {}),
       original: resolved.original,
       replacedTo: resolved.replacement.to,
     });
@@ -197,6 +198,12 @@ function commitByDuration(
     per?: StrengthPer;
   },
 ): void {
+  // A replaced duration keeps what the effect counts (CR 9.9.9a).
+  const payload = {
+    breakerId: args.breakerId,
+    amount: args.amount,
+    ...(args.per ? { per: args.per } : {}),
+  };
   switch (args.requestedDuration) {
     case "turn": {
       // Registry single-write (residual lingering migration).
@@ -204,7 +211,7 @@ function commitByDuration(
         createdBy: args.createdBy,
         duration: { kind: "turn" },
         kind: KIND_TURN,
-        payload: { breakerId: args.breakerId, amount: args.amount },
+        payload,
       });
       return;
     }
@@ -214,11 +221,7 @@ function commitByDuration(
         createdBy: args.createdBy,
         duration: { kind: "run" },
         kind: KIND_RUN,
-        payload: {
-          breakerId: args.breakerId,
-          amount: args.amount,
-          ...(args.per ? { per: args.per } : {}),
-        },
+        payload,
       });
       return;
     }
@@ -228,7 +231,7 @@ function commitByDuration(
         createdBy: args.createdBy,
         duration: { kind: "encounter" },
         kind: KIND_ENCOUNTER,
-        payload: { breakerId: args.breakerId, amount: args.amount },
+        payload,
       });
       return;
     }
@@ -237,7 +240,7 @@ function commitByDuration(
         createdBy: args.createdBy,
         duration: { kind: "until_checkpoint" },
         kind: KIND_CHECKPOINT,
-        payload: { breakerId: args.breakerId, amount: args.amount },
+        payload,
       });
       return;
     }

@@ -21,6 +21,11 @@ import {
   type EffectCtx,
 } from "../eval.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
+import {
+  deferContinuationAfter,
+  effectResolutionBlocked,
+} from "../continuation.js";
+import { noteAccessComplete } from "../../state/access/accessEnded.js";
 import { type Effect } from "../ir/effect.js";
 import { fx } from "../ir/fx.js";
 import { type Primitive } from "../ir/primitive.js";
@@ -1162,7 +1167,13 @@ export function applyCorpInstalledTrashKinds(
       // Capture host server before trash (Ganked! leaves the root).
       const host = serverHostingCard(state, sourceId);
       const serverId = host?.id ?? state.run?.attackedServerId;
-      trashCard(state, sourceId, { by: source.side });
+      // The trash is the price of the encounter ("trash it to", CR 1.16.11a).
+      // It ends the access (CR 7.1.7), so what asks how that access ended is
+      // pending at the cost's checkpoint, before the encounter (CR 1.16.3).
+      withCostCheckpoint(state, sourceId, () => {
+        trashCard(state, sourceId, { by: source.side });
+        noteAccessComplete(state);
+      });
       log(state, `${source.title} trashed (CR ${CR.trashing.number}).`);
       if (!serverId || !state.run) {
         log(
@@ -1183,25 +1194,23 @@ export function applyCorpInstalledTrashKinds(
         );
         return { ok: true };
       }
-      if (iceIds.length === 1) {
-        return applyPrimitive(ctx, {
-          kind: "set_reencounter_ice",
-          iceId: iceIds[0]!,
-        });
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: iceIds.map((id) => ({
-          id: `ganked-encounter:${id}`,
-          label: `Runner encounters ${state.cards[id]!.title}`,
-          effect: {
-            op: "do" as const,
-            action: { kind: "set_reencounter_ice" as const, iceId: id },
-          },
-        })),
-        logLine: `${source.title} — choose rezzed ice protecting ${serverId} for encounter.`,
-      });
+      const encounter = (iceId: string): Effect =>
+        fx.do({ kind: "set_reencounter_ice", iceId });
+      const rest: Effect =
+        iceIds.length === 1
+          ? encounter(iceIds[0]!)
+          : {
+              op: "choose",
+              chooser: "corp",
+              options: iceIds.map((id) => ({
+                id: `ganked-encounter:${id}`,
+                label: `Runner encounters ${state.cards[id]!.title}`,
+                effect: encounter(id),
+              })),
+            };
+      if (!effectResolutionBlocked(state)) return evalEffect(ctx, rest);
+      // A choice that the cost's checkpoint opened comes first (CR 10.3.4).
+      deferContinuationAfter(state, { sourceId, effects: [rest] });
       return { ok: true };
     }
 

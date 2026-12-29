@@ -676,6 +676,36 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
 }
 
 /**
+ * Start the encounter an ability has forced, during an access (Ganked!) or
+ * during another encounter (Konjin). The Runner's position does not change
+ * (CR 6.5.9a): the encounter names its ice. Null when none is due.
+ */
+function startForcedEncounter(state: GameState): ApplyResult | null {
+  const run = state.run;
+  const iceId = run?.reencounterIceId;
+  if (!run || !iceId) return null;
+  const duringAccess = Boolean(
+    run.resumeAccessAfterReencounter && run.accessingCardId,
+  );
+  const duringEncounter = Boolean(
+    run.resumeEncounterIceId && !run.resumeAccessAfterReencounter,
+  );
+  if (!duringAccess && !duringEncounter) return null;
+  run.reencounterIceId = undefined;
+  if (duringAccess && state.cards[iceId]?.type !== "ice") {
+    run.resumeAccessAfterReencounter = false;
+    return null;
+  }
+  run.forceEncounterIceId = iceId;
+  enterStep(state, "run.approachIce");
+  autoWalk(state);
+  const cont = advanceRunUntilStop(state);
+  if (!cont.ok) return cont;
+  finishRunReturnToAction(cont.state);
+  return cont;
+}
+
+/**
  * A player has answered what the game waited for (a choice, a sabotage, a
  * damage or tag window) and the answer has resolved. Whatever the pause held
  * up resolves next, and then the game goes on from where it stopped: the
@@ -711,45 +741,8 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
     });
   }
 
-  // Ganked!-class: a forced encounter during an access. The Runner's
-  // position does not change (CR 6.5.9a): the encounter names its ice.
-  if (
-    state.run?.reencounterIceId &&
-    state.run.resumeAccessAfterReencounter &&
-    state.run.accessingCardId
-  ) {
-    const iceId = state.run.reencounterIceId;
-    if (state.cards[iceId]?.type === "ice") {
-      state.run.forceEncounterIceId = iceId;
-      state.run.reencounterIceId = undefined;
-      enterStep(state, "run.approachIce");
-      autoWalk(state);
-      const cont = advanceRunUntilStop(state);
-      if (!cont.ok) return cont;
-      finishRunReturnToAction(cont.state);
-      return cont;
-    }
-    state.run.reencounterIceId = undefined;
-    state.run.resumeAccessAfterReencounter = false;
-  }
-
-  // Konjin-class: nested encounter then resume parent — divert now.
-  if (
-    state.run?.reencounterIceId &&
-    state.run.resumeEncounterIceId &&
-    !state.run.resumeAccessAfterReencounter
-  ) {
-    const iceId = state.run.reencounterIceId;
-    state.run.reencounterIceId = undefined;
-    // A forced encounter: the Runner stays in their position (CR 6.5.9a).
-    state.run.forceEncounterIceId = iceId;
-    enterStep(state, "run.approachIce");
-    autoWalk(state);
-    const cont = advanceRunUntilStop(state);
-    if (!cont.ok) return cont;
-    finishRunReturnToAction(cont.state);
-    return cont;
-  }
+  const forced = startForcedEncounter(state);
+  if (forced) return forced;
 
   // Shiro-class: mid-encounter nested breach then resume parent encounter.
   if (armNestedBreachIfPending(state)) {
@@ -942,6 +935,11 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
   ) {
     return ok(state);
   }
+
+  // Ganked! trashed itself and an ability asked how its access ended (Aeneas
+  // Informant): the encounter it forces was in the rest that just resolved.
+  const forcedByTheRest = startForcedEncounter(state);
+  if (forcedByTheRest) return forcedByTheRest;
 
   if (state.run) return continueRunAfterPausedStep(state);
 

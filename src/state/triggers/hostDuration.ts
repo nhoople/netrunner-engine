@@ -24,7 +24,13 @@ import {
 import { tryApplyReplacement } from "./replacements.js";
 import type { GameState } from "../types/game.js";
 import type { LingeringDuration } from "../types/lingering.js";
+import type { TurnBookkeeping } from "../types/turn.js";
+import type { StrengthPer } from "./strengthIncrease.js";
 import { CR } from "../../timing/labels.js";
+
+type HostDurationReplacement = NonNullable<
+  TurnBookkeeping["hostDurationReplacements"]
+>[number];
 
 export type HostDurationOriginal = "encounter" | "run";
 
@@ -191,6 +197,7 @@ export function noteHostDurationReplacement(
     sourceId: string;
     breakerId: string;
     amount: number;
+    per?: StrengthPer;
     original: HostDurationOriginal;
     replacedTo?: "turn" | "run";
   },
@@ -216,15 +223,16 @@ function stillHosted(
 
 function lingeringAmountOfKind(
   state: GameState,
-  breakerId: string,
+  { breakerId, per }: Pick<HostDurationReplacement, "breakerId" | "per">,
   kind: string,
 ): number {
   let n = 0;
   for (const e of state.lingeringEffects) {
     if (e.expired || e.kind !== kind) continue;
     const payload = e.payload as
-      { breakerId?: string; amount?: number } | undefined;
+      { breakerId?: string; amount?: number; per?: StrengthPer } | undefined;
     if (!payload || payload.breakerId !== breakerId) continue;
+    if (payload.per !== per) continue;
     n += payload.amount ?? 0;
   }
   return n;
@@ -232,8 +240,11 @@ function lingeringAmountOfKind(
 
 function rekindBreakerLingering(
   state: GameState,
-  breakerId: string,
-  amount: number,
+  {
+    breakerId,
+    amount,
+    per,
+  }: Pick<HostDurationReplacement, "breakerId" | "amount" | "per">,
   fromKind: string,
   toKind: string,
   toDuration: LingeringDuration,
@@ -243,8 +254,9 @@ function rekindBreakerLingering(
     if (remaining <= 0) break;
     if (e.expired || e.kind !== fromKind) continue;
     const payload = e.payload as
-      { breakerId?: string; amount?: number } | undefined;
+      { breakerId?: string; amount?: number; per?: StrengthPer } | undefined;
     if (!payload || payload.breakerId !== breakerId) continue;
+    if (payload.per !== per) continue;
     const have = payload.amount ?? 0;
     const take = Math.min(have, remaining);
     if (take <= 0) continue;
@@ -258,7 +270,11 @@ function rekindBreakerLingering(
       createdBy: breakerId,
       duration: toDuration,
       kind: toKind,
-      payload: { breakerId, amount: amount - remaining },
+      payload: {
+        breakerId,
+        amount: amount - remaining,
+        ...(per ? { per } : {}),
+      },
     });
   }
 }
@@ -280,18 +296,16 @@ export function syncHostDurationReplacements(state: GameState): void {
         : LINGERING_KIND_BREAKER_STRENGTH;
     const title = state.cards[rec.sourceId]?.title ?? rec.sourceId;
     const breaker = state.cards[rec.breakerId]?.title ?? rec.breakerId;
-    const before = lingeringAmountOfKind(state, rec.breakerId, fromKind);
+    const before = lingeringAmountOfKind(state, rec, fromKind);
     if (rec.original === "encounter" && state.run?.encounter) {
       rekindBreakerLingering(
         state,
-        rec.breakerId,
-        rec.amount,
+        rec,
         fromKind,
         LINGERING_KIND_BREAKER_STRENGTH_ENCOUNTER,
         { kind: "encounter" },
       );
-      const move =
-        before - lingeringAmountOfKind(state, rec.breakerId, fromKind);
+      const move = before - lingeringAmountOfKind(state, rec, fromKind);
       if (move <= 0) continue;
       log(
         state,
@@ -300,14 +314,12 @@ export function syncHostDurationReplacements(state: GameState): void {
     } else if (rec.original === "run" && state.run) {
       rekindBreakerLingering(
         state,
-        rec.breakerId,
-        rec.amount,
+        rec,
         fromKind,
         LINGERING_KIND_BREAKER_STRENGTH_RUN,
         { kind: "run" },
       );
-      const move =
-        before - lingeringAmountOfKind(state, rec.breakerId, fromKind);
+      const move = before - lingeringAmountOfKind(state, rec, fromKind);
       if (move <= 0) continue;
       log(
         state,
@@ -318,18 +330,20 @@ export function syncHostDurationReplacements(state: GameState): void {
       // checkpoint (CR 9.9.9a.ex1).
       rekindBreakerLingering(
         state,
-        rec.breakerId,
-        rec.amount,
+        rec,
         fromKind,
         LINGERING_KIND_BREAKER_STRENGTH_CHECKPOINT,
         { kind: "until_checkpoint" },
       );
-      const move =
-        before - lingeringAmountOfKind(state, rec.breakerId, fromKind);
+      const move = before - lingeringAmountOfKind(state, rec, fromKind);
       if (move <= 0) continue;
       state.turn.revertedHostDurationBoosts = [
         ...(state.turn.revertedHostDurationBoosts ?? []),
-        { breakerId: rec.breakerId, amount: move },
+        {
+          breakerId: rec.breakerId,
+          amount: move,
+          ...(rec.per ? { per: rec.per } : {}),
+        },
       ];
       log(
         state,
@@ -354,8 +368,9 @@ export function removeRevertedHostDurations(state: GameState): number {
         continue;
       }
       const payload = e.payload as
-        { breakerId?: string; amount?: number } | undefined;
+        { breakerId?: string; amount?: number; per?: StrengthPer } | undefined;
       if (!payload || payload.breakerId !== rec.breakerId) continue;
+      if (payload.per !== rec.per) continue;
       const take = Math.min(payload.amount ?? 0, leftLingering);
       const rem = (payload.amount ?? 0) - take;
       if (rem <= 0) e.expired = true;

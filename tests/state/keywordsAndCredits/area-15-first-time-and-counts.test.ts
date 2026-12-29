@@ -36,6 +36,7 @@ import {
   toRunnerAction,
 } from "../../helpers/game.js";
 import { walk } from "../../helpers/walk.js";
+import { checkpointAfterInstruction } from "../../../src/legality/checkpoints.js";
 import { trashCard } from "../../../src/state/hostingAndTrash/trash.js";
 import { runnerLink } from "../../../src/state/keywordsAndCredits/link.js";
 import { effectiveBreakerStrength } from "../../../src/index.js";
@@ -226,5 +227,98 @@ describe("Security Chip's icebreaker has +1 strength for each link the Runner ha
     expect(effectiveBreakerStrength(s, "corroder-1")).toBe(3);
     const over = walk(s, (now) => !now.run);
     expect(effectiveBreakerStrength(over, "corroder-1")).toBe(2);
+  });
+});
+
+describe("Gebrselassie on the icebreaker changes how long the strength lasts, not how it is counted (CR 9.9.9a)", () => {
+  /** A run on HQ with Gebrselassie on Corroder, and `source`'s strength given to it. */
+  function boosted(source: string, option: string, more: string[]): GameState {
+    let s = newGame({
+      runnerIdentity: "the-catalyst-convention-breaker",
+      hq: hedgeFunds(3),
+      grip: [source, "corroder", "gebrselassie", ...more],
+      stack: Array<string>(8).fill("sure-gamble"),
+    });
+    s = endTurn(s);
+    s.runner.credits = 30;
+    s.runner.clicks = 8;
+    s = runnerInstall(s, "corroder-1");
+    s = runnerInstall(s, "gebrselassie-1");
+    s = act(toRunnerAction(s), {
+      type: "use_paid_ability",
+      cardId: "gebrselassie-1",
+      abilityId: "gebrselassie-host",
+    });
+    if (s.pendingChoice)
+      s = act(s, {
+        type: "choose_option",
+        optionId: s.pendingChoice.options.find((o) =>
+          o.id.includes("corroder-1"),
+        )!.id,
+      });
+    expect(s.cards["gebrselassie-1"]!.hostId).toBe("corroder-1");
+    for (const id of more.filter((x) => x !== "sure-gamble")) {
+      s = runnerInstall(s, `${id}-1`);
+      if (s.pendingChoice) s = takeOffer(s, "do-not-search");
+    }
+    s = runnerInstall(s, `${source}-1`);
+    const use = (now: GameState) =>
+      legalActions(now).find(
+        (a) => a.type === "use_paid_ability" && a.cardId === `${source}-1`,
+      );
+    s = walk(
+      act(s, { type: "basic_run", serverId: "hq" }),
+      (now) => use(now) !== undefined,
+    );
+    return takeOffer(act(s, use(s)!), option);
+  }
+
+  /** The Runner's next action, after the run. */
+  const afterRun = (s: GameState) => walk(s, (now) => !now.run);
+
+  it("Dean Lister: +1 for each card in the grip, for the rest of the turn", () => {
+    const s = boosted("dean-lister", "boost:corroder-1", ["sure-gamble"]);
+    const grip = s.runner.hand.length;
+    expect(grip).toBeGreaterThan(0);
+    expect(effectiveBreakerStrength(s, "corroder-1")).toBe(2 + grip);
+    const over = afterRun(s);
+    expect(effectiveBreakerStrength(over, "corroder-1")).toBe(2 + grip);
+    const drew = act(over, { type: "basic_draw" });
+    expect(effectiveBreakerStrength(drew, "corroder-1")).toBe(3 + grip);
+  });
+
+  it("Security Chip: +1 for each link, for the rest of the turn", () => {
+    const s = afterRun(
+      boosted("security-chip", "sc:corroder-1", [
+        "rabbit-hole",
+        "dyson-mem-chip",
+      ]),
+    );
+    expect(runnerLink(s)).toBe(2);
+    expect(effectiveBreakerStrength(s, "corroder-1")).toBe(4);
+    trashCard(s, "rabbit-hole-1", { by: null });
+    expect(effectiveBreakerStrength(s, "corroder-1")).toBe(3);
+  });
+
+  it("when Gebrselassie leaves during the run, the strength still counts the grip until the run ends", () => {
+    let s = boosted("dean-lister", "boost:corroder-1", ["sure-gamble"]);
+    const grip = s.runner.hand.length;
+    trashCard(s, "gebrselassie-1", { by: null });
+    checkpointAfterInstruction(s, "test");
+    expect(effectiveBreakerStrength(s, "corroder-1")).toBe(2 + grip);
+    trashCard(s, s.runner.hand[0]!, { by: null });
+    expect(effectiveBreakerStrength(s, "corroder-1")).toBe(1 + grip);
+    s = afterRun(s);
+    expect(effectiveBreakerStrength(s, "corroder-1")).toBe(2);
+  });
+
+  it("when Gebrselassie leaves after the run, the strength ends", () => {
+    const s = afterRun(
+      boosted("dean-lister", "boost:corroder-1", ["sure-gamble"]),
+    );
+    expect(effectiveBreakerStrength(s, "corroder-1")).toBeGreaterThan(2);
+    trashCard(s, "gebrselassie-1", { by: null });
+    checkpointAfterInstruction(s, "test");
+    expect(effectiveBreakerStrength(s, "corroder-1")).toBe(2);
   });
 });

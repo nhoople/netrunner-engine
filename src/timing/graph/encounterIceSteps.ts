@@ -148,6 +148,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           runState.reconJackOutOffered = true;
           const reconSrc = runState.runSourceId ?? iceId;
           noteInlineConditional(s, {
+            encounterBegins: true,
             cardId: reconSrc,
             abilityKey: "recon-may-jack-out-on-first-ice",
             controller: "runner",
@@ -167,6 +168,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           ) {
             s.turn.dagNeroSentryJackOutUsedThisTurn = true;
             noteInlineConditional(s, {
+              encounterBegins: true,
               cardId: idCard.id,
               abilityKey: "nero-may-jack-out-on-encounter-sentry",
               controller: "runner",
@@ -182,6 +184,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             const c = s.cards[heapId];
             if (!c?.mayInstallSelfFromHeapOnEncounterBarrier) continue;
             noteInlineConditional(s, {
+              encounterBegins: true,
               cardId: heapId,
               abilityKey: "paperclip-heap-install-on-encounter-barrier",
               controller: "runner",
@@ -229,6 +232,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             const c = s.cards[heapId];
             if (!c?.mayInstallSelfFromHeapOnEncounterCodeGate) continue;
             noteInlineConditional(s, {
+              encounterBegins: true,
               cardId: heapId,
               abilityKey: "black-orchestra-heap-install-on-encounter-code-gate",
               controller: "runner",
@@ -275,6 +279,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             const c = s.cards[heapId];
             if (!c?.mayInstallSelfFromHeapOnEncounterSentry) continue;
             noteInlineConditional(s, {
+              encounterBegins: true,
               cardId: heapId,
               abilityKey: "mkultra-heap-install-on-encounter-sentry",
               controller: "runner",
@@ -322,6 +327,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             const c = s.cards[rid];
             if (!c?.sifrMayZeroEncounterIceStrengthOncePerTurn) continue;
             noteInlineConditional(s, {
+              encounterBegins: true,
               cardId: rid,
               abilityKey: "sifr-may-zero-encounter-ice-strength",
               controller: "runner",
@@ -573,6 +579,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
         ) {
           const dianaSrc = runState.runSourceId ?? iceId;
           noteInlineConditional(s, {
+            encounterBegins: true,
             cardId: dianaSrc,
             abilityKey: "dianas-hunt-may-install-program-on-encounter",
             controller: "runner",

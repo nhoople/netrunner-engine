@@ -19,6 +19,8 @@ export type InlineConditionalPendingMark = {
    * its source goes (the Shard question, CR 10.2.2a, 10.2.2b).
    */
   sourceHiddenFromOpponent?: boolean;
+  /** Met as an encounter began; ending the run cancels it (CR 6.8.2b). */
+  encounterBegins?: boolean;
 };
 
 /** Queue an inline Effect conditional for the next 10.3.1a checkpoint. */

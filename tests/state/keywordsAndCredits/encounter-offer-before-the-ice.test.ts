@@ -9,6 +9,7 @@
  */
 import { describe, expect, it } from "vitest";
 import type { Effect } from "../../../src/effects/ir/effect.js";
+import { trashCard } from "../../../src/state/hostingAndTrash/trash.js";
 import type { GameState } from "../../../src/state/types.js";
 import {
   act,
@@ -147,5 +148,40 @@ describe("on the Corp's turn the ice's own ability comes first (CR 9.2.8b)", () 
     );
     expect(s.pendingChoice?.sourceId).toBe(s.runner.identityId);
     expect(s.runner.credits).toBe(5);
+  });
+});
+
+describe("an encounter ability written on a card is cancelled too when the run ends as the encounter begins (CR 6.8.2b, 9.2.8f)", () => {
+  /** An Offer You Can't Refuse has the Runner run HQ, protected by a rezzed Tollbooth, with `card` in the heap. */
+  function offered(card: string, credits: number): GameState {
+    let s = newGame({
+      hq: ["tollbooth", "an-offer-you-cant-refuse", "hedge-fund"],
+      grip: ["sure-gamble", card],
+      rd: Array<string>(8).fill("hedge-fund"),
+      stack: Array<string>(5).fill("sure-gamble"),
+    });
+    s = corpInstall(s, TOLLBOOTH, { ice: "hq" });
+    s.cards[TOLLBOOTH]!.rezzed = true;
+    s.corp.credits = 20;
+    s.runner.credits = credits;
+    trashCard(s, `${card}-1`, { by: null });
+    s = play(s, "an-offer-you-cant-refuse-1");
+    s = takeOffer(s, "offer-central:hq");
+    return walk(
+      takeOffer(s, "offer-run"),
+      (now) => !now.run || now.pendingChoice !== null,
+    );
+  }
+
+  it("Black Orchestra is not offered after Tollbooth ended the run of a Runner with 2 credits", () => {
+    const s = offered("black-orchestra", 2);
+    expect(s.pendingChoice?.sourceId).not.toBe("black-orchestra-1");
+    expect(s.run?.endedTheRun ?? true).toBe(true);
+  });
+
+  it("control: it is offered once Tollbooth took 3 of 9 credits", () => {
+    const s = offered("black-orchestra", 9);
+    expect(s.pendingChoice?.sourceId).toBe("black-orchestra-1");
+    expect(s.runner.credits).toBe(6);
   });
 });
