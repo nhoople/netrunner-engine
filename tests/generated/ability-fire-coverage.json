@@ -568,7 +568,7 @@
     "breaking-news#0": 3,
     "breaking-news#1": 5,
     "bring-them-home#2": 3,
-    "broadcast-square#1": 20,
+    "broadcast-square#1": 21,
     "brute-force-hack#2": 1,
     "buffer-drive#1": 10,
     "buffer-drive#2": 1,
@@ -825,7 +825,7 @@
     "economic-warfare#1": 7,
     "eden-shard#2": 2,
     "edge-of-world#1": 14,
-    "editorial-division-ad-nihilum#0": 29,
+    "editorial-division-ad-nihilum#0": 31,
     "efficiency-committee#0": 2,
     "efficiency-committee#1": 2,
     "election-day#0": 2,
@@ -1303,7 +1303,7 @@
     "lotus-field#1": 1,
     "lotus-haze#0": 13,
     "lotus-haze#1": 11,
-    "luana-campos#1": 24,
+    "luana-campos#1": 25,
     "lucky-charm#1": 1,
     "lucky-find#1": 11,
     "lycan#2": 9,
@@ -1663,7 +1663,7 @@
     "rashida-jaheem#1": 3,
     "ravana-1-0#0": 5,
     "ravana-1-0#1": 5,
-    "raymond-flint#1": 32,
+    "raymond-flint#1": 34,
     "read-write-share#1": 23,
     "read-write-share#2": 23,
     "read-write-share#3": 3,
@@ -6558,7 +6558,7 @@
         "ability": "broadcast-square#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 20,
+        "tests": 21,
         "sweeps": 1
       }
     ],
@@ -9377,7 +9377,7 @@
         "ability": "editorial-division-ad-nihilum#0",
         "class": "conditional",
         "area": "area 13",
-        "tests": 29,
+        "tests": 31,
         "sweeps": 0
       }
     ],
@@ -18584,7 +18584,7 @@
         "class": "conditional",
         "name": "Whenever the Corp takes bad publicity, breach HQ. You cannot access cards in the root of HQ during this breach.",
         "area": "area 8",
-        "tests": 32,
+        "tests": 34,
         "sweeps": 0
       },
       {
