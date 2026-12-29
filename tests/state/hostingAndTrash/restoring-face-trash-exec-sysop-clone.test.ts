@@ -19,15 +19,18 @@
 import { describe, expect, it } from "vitest";
 import type { GameState } from "../../../src/index.js";
 import { anyOrder } from "../../helpers/choices.js";
-import { act, corpInstall, newGame } from "../../helpers/game.js";
+import { type Deal, act, corpInstall, newGame } from "../../helpers/game.js";
 
 /**
  * Corp turn 1: `installs` (Elizabeth Mills in a new remote, Tori Hanzo in
  * the root of HQ, both unrezzed), with Restoring Face in HQ and 3 bad
  * publicity.
  */
-function board(installs: readonly ("elizabeth-mills" | "tori-hanzo")[]) {
-  let s = newGame({ hq: ["restoring-face", ...installs] });
+function board(
+  installs: readonly ("elizabeth-mills" | "tori-hanzo")[],
+  cards: Deal = {},
+) {
+  let s = newGame({ hq: ["restoring-face", ...installs], ...cards });
   for (const c of installs) {
     s = corpInstall(s, `${c}-1`, c === "tori-hanzo" ? { root: "hq" } : "new");
   }
@@ -93,6 +96,23 @@ describe("Restoring Face: reveal and trash 1 installed sysop, executive or clone
       "Trash Elizabeth Mills",
       "Trash Tori Hanzō",
     ]);
+  });
+
+  it("the card is revealed, so Hyoubu Institute gains 1 credit for the turn's first reveal, and both players may see it (CR 1.21.3)", () => {
+    const played = board(["elizabeth-mills"], {
+      corpIdentity: "hyoubu-institute-absolute-clarity",
+    });
+    const credits = played.corp.credits;
+    const s = removeMost(
+      act(played, {
+        type: "choose_option",
+        optionId: "restoring-face:elizabeth-mills-1",
+      }),
+    );
+    expect(s.corp.credits).toBe(credits + 1);
+    expect(
+      s.reveals?.flatMap((event) => event.cards.map((c) => c.title)),
+    ).toEqual(["Elizabeth Mills"]);
   });
 
   it("control: with no sysop, executive or clone installed, nothing is trashed and bad publicity stays 3", () => {

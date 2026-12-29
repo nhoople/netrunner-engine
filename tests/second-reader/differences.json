@@ -1460,23 +1460,6 @@
     "note": "The reader expected the Corp to be asked which icebreaker, with Corroder the only one that broke a subroutine this run. The choice is forced (CR 1.15.2b, 1.15.2e) and which icebreakers were used is open information, so moving Corroder without a window changes neither the game nor what a seat learns; no rule requires the window. The expectation was dropped."
   },
   {
-    "batch": "fx-hidden-sweep-2",
-    "case": "10.2.2a-restoring-face-unrezzed-sysop",
-    "observations": [
-      {
-        "key": "pick-batty::revealedToRunner",
-        "expected": [
-          "Marcus Batty"
-        ],
-        "engine": []
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.21.3",
-    "area": "area 15",
-    "note": "Restoring Face's 'Reveal and trash' is a reveal by the Corp (CR 1.21.3; NSG 2025.06 ruling: 'must reveal it to the Runner'). The engine trashes the card faceup (right by CR 4.4.6b) but never calls revealCards, so no reveal is recorded and Hyoubu Institute's first-reveal-each-turn credit does not trigger. Fixing it changes that outcome, so it was not fixed in FX-hidden-sweep-2."
-  },
-  {
     "batch": "fx-search-leaks",
     "case": "8.7.2d-eminent-domain-search-must-find",
     "observations": [

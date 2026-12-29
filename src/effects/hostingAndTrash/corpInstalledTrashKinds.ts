@@ -1637,7 +1637,9 @@ export function applyCorpInstalledTrashKinds(
       const id = action.cardId;
       const card = state.cards[id];
       if (!card || card.side !== "corp") return { ok: true };
-      // A card the ability revealed goes to Archives faceup (CR 1.21.6, 4.4.6b).
+      // "Reveal and trash": the reveal is its own event (CR 1.21.3), and the
+      // card goes to Archives faceup (CR 1.21.6, 4.4.6b).
+      if (action.revealed) revealCards(state, [id], sourceId);
       trashCard(state, id, {
         by: controllerOf(state, sourceId),
         faceup: action.revealed ? true : undefined,

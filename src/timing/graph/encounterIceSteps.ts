@@ -970,8 +970,10 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           !(runState.bypassedIceIds ?? []).includes(iceId) &&
           !runState.skipOnEncounterOnce
         ) {
-          // Defer while a bypass can end this encounter (CR 9.2.8f), or for
-          // when_encountered_interrupt (AirbladeX). Otherwise fire now.
+          // Defer while the Runner answers an ability met by the same
+          // encounter (CR 9.2.8b), while a bypass can end this encounter
+          // (CR 9.2.8f), or for when_encountered_interrupt (AirbladeX).
+          // Otherwise fire now.
           runState.encounter!.onEncounterPending = true;
           if (
             !s.pendingChoice &&
