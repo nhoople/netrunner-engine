@@ -104,7 +104,9 @@ describe("Overseer Matrix: each rezzed copy lets the Corp pay 1 credit for a tag
   });
 
   it("control: a Corp with 1 credit is asked, and may spend it (CR 1.16.1)", () => {
-    const s = takeOffer(padTrashed(1, 1), "Pay 1");
+    const asked = padTrashed(1, 1);
+    expect(labels(asked)).toEqual(["Pay 1¢ to give a tag", "Decline"]);
+    const s = takeOffer(asked, "Pay 1");
     expect(s.runner.tags).toBe(1);
     expect(s.corp.credits).toBe(0);
   });

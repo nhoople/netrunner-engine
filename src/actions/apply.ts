@@ -354,6 +354,7 @@ function takePendingTags(state: GameState): ApplyResult {
   acceptPendingTags(state);
   // The instruction finished (CR 10.3.5); with more of the ability to
   // resolve, the continuation runs this checkpoint.
+  // Stryker disable next-line ConditionalExpression: survivor: the continuation's own checkpoint comes at once after this one; no card gives a tag in the middle of one instruction
   if (!state.pendingEffectContinuation) {
     // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
     checkpointAfterInstruction(state, "tags.taken");

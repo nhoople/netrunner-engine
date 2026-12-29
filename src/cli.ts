@@ -110,6 +110,7 @@ function printPins(): void {
 }
 
 function printState(state: GameState): void {
+  // Stryker disable next-line StringLiteral: command-line output; no game behavior
   console.log("\n" + describeState(state));
   if (state.log.length) {
     console.log("Last log:", state.log[state.log.length - 1]);
@@ -218,10 +219,12 @@ function demo(): void {
     console.log(
       `  getPublicView(corp).opponent.handCount=${snap.corpSeesRunnerHandCount}`,
     );
+    // Stryker disable next-line CallExpression: command-line output; no game behavior
     console.log(describeState(snap.state));
     return;
   }
 
+  // Stryker disable next-line ObjectLiteral: command-line demos; no game behavior
   const runners: Record<Exclude<DemoKind, "library">, () => GameState> = {
     vertical: runVerticalSlice,
     "ice-break": runIceBreakSlice,
@@ -235,6 +238,7 @@ function demo(): void {
 
   const state = runners[which]();
   console.log(`Demo: ${which}`);
+  // Stryker disable next-line CallExpression: command-line output; no game behavior
   console.log(describeState(state));
   console.log("\n--- log ---");
   for (const line of state.log) console.log(line);

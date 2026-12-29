@@ -302,3 +302,17 @@ describe("Marilyn Campaign when the Corp cannot be asked (CR 9.6.9c)", () => {
     expect(s.turn.pendingMarilynTrash).toBeUndefined();
   });
 });
+
+describe("letting a trash go ahead when none is waiting", () => {
+  it("is refused, naming the trashing rule, and changes nothing (CR 1.19.1)", () => {
+    const s = runnerTurn(fresh());
+    const before = JSON.stringify(s);
+    const result = applyAction(s, { type: "accept_installed_trash" });
+    expect(result).toMatchObject({
+      ok: false,
+      error: "No pending installed trash.",
+      cites: [{ number: "1.19.1" }],
+    });
+    expect(JSON.stringify(s)).toBe(before);
+  });
+});

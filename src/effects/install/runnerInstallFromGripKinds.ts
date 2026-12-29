@@ -199,6 +199,7 @@ export function applyRunnerInstallFromGripKinds(
           label: installLabel(state, id, spec),
           effect: buildEffect(id),
         })),
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         `Install from grip — choose a card (${action.discount}¢ discount).`,
       );
       return { ok: true };
@@ -632,6 +633,7 @@ export function applyRunnerInstallFromGripKinds(
             cardId: id,
           }),
         })),
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         `Savoir-faire — install a program from grip (pay install cost).`,
       );
       if (!asked) {
@@ -678,6 +680,7 @@ export function applyRunnerInstallFromGripKindsWhenSourceExists(
             },
           },
         })),
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         `DaVinci — choose grip card to install (≤ ${counters}).`,
       );
       if (!asked) {
