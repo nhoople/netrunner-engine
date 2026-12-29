@@ -11049,10 +11049,6 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/actions/paidAbility.ts#usePaidAbility",
-          "kinds": []
-        },
-        {
           "site": "src/state/triggers/miscConditionalHooks.ts#fireOnFirstResourcePaidAbilityEachTurn",
           "kinds": []
         }
