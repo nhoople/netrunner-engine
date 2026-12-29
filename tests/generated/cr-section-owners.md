@@ -34,7 +34,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | Section | Title | Owner | Split subrules | `src/` cites | Test cites | Test files |
 |---|---|---|---|---|---|---|
 | 1.1 | General | reference |  | 1 | 2 | 2 |
-| 1.2 | Golden Rules | reference |  | 278 | 1139 | 286 |
+| 1.2 | Golden Rules | reference |  | 278 | 1140 | 287 |
 | 1.3 | Symbols | reference |  | 0 | 1 | 1 |
 | 1.4 | Deck Construction | area 16 |  | 7 | 56 | 10 |
 | 1.5 | Extra Cards | area 16 |  | 38 | 66 | 17 |
@@ -96,7 +96,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 5.3 | Draw Phase | area 11 |  | 5 | 8 | 5 |
 | 5.4 | Action Phase | area 11 |  | 16 | 18 | 6 |
 | 5.5 | Discard Phase | area 11 |  | 24 | 125 | 60 |
-| 5.6 | Steps of the Corp's Turn | area 11 |  | 9 | 187 | 83 |
+| 5.6 | Steps of the Corp's Turn | area 11 |  | 9 | 188 | 84 |
 | 5.7 | Steps of the Runner's Turn | area 11 |  | 5 | 84 | 36 |
 | 6.1 | General | area 14 |  | 84 | 246 | 71 |
 | 6.2 | Position | area 2 |  | 158 | 292 | 56 |
@@ -120,14 +120,14 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.6 | Playing Events and Operations | area 11 |  | 124 | 233 | 59 |
 | 8.7 | Searching for Cards | area 13 |  | 251 | 578 | 84 |
 | 8.8 | Swapping Cards | area 3 |  | 103 | 247 | 47 |
-| 9.1 | General | fidelity |  | 166 | 504 | 126 |
-| 9.2 | Timing and Priority | fidelity |  | 228 | 645 | 178 |
-| 9.3 | Interpreting Card Text | fidelity |  | 97 | 247 | 92 |
+| 9.1 | General | fidelity |  | 166 | 506 | 127 |
+| 9.2 | Timing and Priority | fidelity |  | 228 | 646 | 178 |
+| 9.3 | Interpreting Card Text | fidelity |  | 97 | 249 | 93 |
 | 9.4 | Static Abilities | standardization |  | 9 | 73 | 16 |
 | 9.5 | Paid Abilities | area 11 |  | 140 | 122 | 53 |
-| 9.6 | Conditional Abilities | fidelity |  | 313 | 734 | 174 |
+| 9.6 | Conditional Abilities | fidelity |  | 315 | 734 | 174 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 9 | 2 |
-| 9.8 | Subroutines | area 11 |  | 51 | 108 | 23 |
+| 9.8 | Subroutines | area 11 |  | 52 | 110 | 23 |
 | 9.9 | Interrupts and Replacement Effects | fidelity |  | 252 | 419 | 91 |
 | 9.10 | Lingering Effects | standardization |  | 93 | 95 | 34 |
 | 9.11 | Identifying Instructions | fidelity |  | 41 | 135 | 49 |
@@ -140,7 +140,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 10.6 | Bad Publicity | area 15 |  | 16 | 99 | 30 |
 | 10.7 | Link | area 15 |  | 1 | 27 | 4 |
 | 10.8 | Traces | area 11 |  | 44 | 227 | 60 |
-| 10.9 | Load and Empty | area 15 |  | 8 | 53 | 12 |
+| 10.9 | Load and Empty | area 15 |  | 8 | 52 | 12 |
 | 10.10 | Charge | area 15 |  | 8 | 51 | 10 |
 | 10.11 | Mark | area 15 |  | 11 | 24 | 7 |
 | 10.12 | Sabotage | area 15 |  | 30 | 92 | 18 |
