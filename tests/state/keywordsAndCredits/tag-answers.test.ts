@@ -99,7 +99,7 @@ describe("Rachel Beckman and Zona Sul Shipping: 'If you are tagged, trash this r
     const s = rig(["rachel-beckman"]);
     s.runner.tags = 1;
     markTrashWhenTagged(s);
-    s.pendingAbilities[0]!.status = "resolved";
+    s.pendingAbilities[0]!.status = "done";
     markTrashWhenTagged(s);
     expect(waiting(s).filter((p) => p.status === "pending")).toHaveLength(1);
   });
@@ -197,7 +197,6 @@ describe("Overseer Matrix: 'whenever the Runner trashes a card from this server'
       JSON.stringify([
         s.turn.storedConditionalPending,
         s.turn.inlineConditionalPending,
-        s.turn.offersInTurn ?? [],
       ]).includes("overseer-matrix-1");
     expect(asked).toBe(offers === 1);
   });

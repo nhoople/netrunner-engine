@@ -12,7 +12,7 @@ import {
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import { evalEffect } from "../../../src/effects/eval.js";
-import type { EffectAction } from "../../../src/effects/ir/types.js";
+import type { Primitive } from "../../../src/effects/ir/primitive.js";
 import { dealDamage } from "../../../src/state/damageAndPrevention/damage.js";
 import { installRunnerCardEffect } from "../../../src/effects/install/runnerInstallFromGripKinds.js";
 import { endTurn, newGame, toRunnerAction } from "../../helpers/game.js";
@@ -59,7 +59,7 @@ function board(
   return s;
 }
 
-const run = (s: GameState, source: string, action: EffectAction) =>
+const run = (s: GameState, source: string, action: Primitive) =>
   evalEffect({ state: s, sourceId: `${source}-src` }, { op: "do", action });
 const labels = (s: GameState) => s.pendingChoice?.options.map((o) => o.label);
 const trashes = (s: GameState) =>
@@ -70,7 +70,7 @@ const trashes = (s: GameState) =>
   }));
 
 describe("a card from the grip is offered, with a way to decline (CR 1.15.2, 10.2.2a)", () => {
-  it.each<[string, string, string[], EffectAction, string[]]>([
+  it.each<[string, string, string[], Primitive, string[]]>([
     [
       "Methuselah",
       "methuselah",
@@ -262,7 +262,7 @@ describe("No One Home prevents what its interrupt answered: all tags, or all net
     run(s, "no-one-home", {
       kind: "prevent_all_tags_or_net_damage",
       mode: "net",
-    } as unknown as EffectAction);
+    } as unknown as Primitive);
     expect(s.pendingDamage).toBeNull();
     expect(s.runner.hand).toHaveLength(2);
   });
