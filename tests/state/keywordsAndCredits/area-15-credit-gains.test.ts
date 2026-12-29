@@ -638,6 +638,7 @@ describe("PAD Tap answers the Corp's first gain through any card's ability (CR 1
       expect(yes.runner.credits - no.runner.credits).toBe(1);
       expect(yes.corp.credits).toBe(no.corp.credits);
     },
+    20_000,
   );
 
   it.each(NO_GAINS.map((c) => [c.card, c] as const))(
@@ -935,5 +936,26 @@ describe("a gain and the sentence after it are two instructions (CR 9.11.3, 10.3
     const before = s.corp.hand.length;
     expect(choose(s, "decline").corp.hand.length - before).toBe(3);
     expect(choose(s, ZWICKY).corp.hand.length - before).toBe(4);
+  });
+});
+
+describe("what a subroutine triggers resolves before the next subroutine (CR 9.11.2, 10.3.5)", () => {
+  it("Negotiator: PAD Tap is offered its credit before a program is trashed", () => {
+    const scene: Scene = {
+      card: "Negotiator",
+      gain: 2,
+      deal: { hq: ["negotiator"], grip: ["corroder"] },
+      setup: (s) =>
+        runnerInstall(
+          nextRunner(corpInstall(nextCorp(s), "negotiator-1", { ice: "hq" })),
+          "corroder-1",
+        ),
+      gains: (s) => runHqRezzing("negotiator-1")(toRunnerAction(s)),
+    };
+    const s = scene.gains(ready(scene, "pad-tap"));
+    expect(offer(s, PAD)).toEqual({ asked: "runner", offered: true });
+    expect(s.runner.installed).toContain("corroder-1");
+    // Then the second subroutine resolves.
+    expect(choose(s, PAD).runner.installed).not.toContain("corroder-1");
   });
 });

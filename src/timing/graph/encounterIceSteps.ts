@@ -20,6 +20,7 @@ import {
   noteEncounterEndIfRezzed,
   noteRunHooks,
 } from "../../state/run/runHooks.js";
+import { effectResolutionBlocked } from "../../effects/continuation.js";
 import { syncSubroutinesFromRecords } from "../../effects/abilityRecord.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { agendaPointsFor } from "../../state/turnAndActions/scoring.js";
@@ -1310,6 +1311,10 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           );
         }
         runState.subroutineResolvedThisRun = true;
+        // CR 9.11.2, 10.3.5: abilities that met their conditions during this
+        // subroutine resolve before the next one does.
+        if (!effectResolutionBlocked(s) && !s.pendingEffectContinuation)
+          checkpointAfterInstruction(s, "run.resolveSub");
       },
     },
   ),
