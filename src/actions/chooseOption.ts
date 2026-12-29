@@ -82,7 +82,7 @@ import { resolveDelayedRunEndOrder } from "../effects/run/runKinds.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
 import { modifiersFromStartsRun } from "../state/run/runStart.js";
 import { scoreAgendaAction } from "./score.js";
-import { finishPendingDraw } from "../effects/searchAndDeck/draw.js";
+import { finishPausedDraws } from "../effects/searchAndDeck/draw.js";
 import { resumeExposeUpTo } from "../effects/visibility/exposeAndReveal.js";
 import { corpCardsHiddenFromOpponent } from "../state/visibility/seatVisibility.js";
 import {
@@ -949,7 +949,7 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
   // finishes once it is complete.
   if (startAccessForAction(state)) return ok(state);
 
-  finishPendingDraw(state);
+  finishPausedDraws(state);
   if (!state.pendingChoice) resumeExposeUpTo(state);
   if (!state.pendingChoice) settleDeferredPlayedEvent(state);
   if (!state.pendingChoice) settleDeferredTerminalOperation(state);

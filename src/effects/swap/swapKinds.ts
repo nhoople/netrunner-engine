@@ -7,6 +7,7 @@
  * through the one leaf kind `swap_cards`. A card's own swap rule is a field
  * on that leaf (`keepAdvancements`, `then`), not a copy of the procedure.
  */
+import { cardsOfPausedDraws } from "../../state/searchAndDeck/pausedDraws.js";
 import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 import { type EffectCtx, type EvalResult, evalEffect } from "../eval.js";
@@ -780,8 +781,7 @@ export function applySwapKinds(
       // card in Archives of the same type. Swap those cards."
       if ((state.corp.clicks ?? 0) < 1) return { ok: true };
       const { drawnId, archivesId } = action;
-      const inSetAside =
-        state.pendingDrawSetAside?.cardIds.includes(drawnId) ?? false;
+      const inSetAside = cardsOfPausedDraws(state).includes(drawnId);
       // Stryker disable next-line ConditionalExpression,BlockStatement: survivor: needs the drawn card to leave HQ before Raman Rai resolves; no test reaches it yet (see PR #1240, Found, not fixed)
       if (!inSetAside && !state.corp.hand.includes(drawnId)) {
         // Stryker disable next-line ObjectLiteral,BooleanLiteral: survivor: see the guard above

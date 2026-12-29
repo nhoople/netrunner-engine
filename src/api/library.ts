@@ -2,6 +2,7 @@
  * Pure library API for hosts (CLI, tests, future online Project).
  * No sockets / HTTP / UI — intents in, state out.
  */
+import { cardsOfPausedDraws } from "../state/searchAndDeck/pausedDraws.js";
 import { runnerLink } from "../state/keywordsAndCredits/link.js";
 import { effectiveMaxHandSize } from "../state/continuous/handSize.js";
 import { applyAction } from "../actions/apply.js";
@@ -474,7 +475,7 @@ function setAsideViews(
   for (const id of state.runner.setAside ?? []) push(id);
   for (const id of state.corp.corpSetAside ?? []) push(id);
   for (const id of state.corp.setAside ?? []) push(id);
-  for (const id of state.pendingDrawSetAside?.cardIds ?? []) push(id);
+  for (const id of cardsOfPausedDraws(state)) push(id);
   return out;
 }
 

@@ -2,6 +2,7 @@
  * Primitive kinds for Corp ice installs. The kind registry (`applyCoreKinds`)
  * dispatches here.
  */
+import { leavePausedDraw } from "../../state/searchAndDeck/pausedDraws.js";
 import {
   type EffectCtx,
   type EvalResult,
@@ -167,13 +168,8 @@ export function applyCorpIceInstallKinds(
           required: true,
         }),
       );
-      if (
-        state.pendingDrawSetAside &&
-        state.cards[iceId]?.zone.startsWith("server:")
-      ) {
-        state.pendingDrawSetAside.cardIds =
-          state.pendingDrawSetAside.cardIds.filter((id) => id !== iceId);
-      }
+      if (state.cards[iceId]?.zone.startsWith("server:"))
+        leavePausedDraw(state, iceId);
       return result;
     }
 

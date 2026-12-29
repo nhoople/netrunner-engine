@@ -114,16 +114,12 @@ export function commitDraw(
       (state.turn.uotRunnerCardsDrawnThisTurn ?? 0) + n;
   }
   if (state.pendingChoice) {
-    // A draw made in the window of another draw joins it (CR 8.4.5c).
-    const outer = state.pendingDrawSetAside;
-    state.pendingDrawSetAside =
-      outer?.side === side
-        ? { ...outer, cardIds: [...outer.cardIds, ...setAside] }
-        : {
-            side,
-            cardIds: [...setAside],
-            drawnInWindowId: currentReactionWindow(state)?.id,
-          };
+    state.pendingDrawSetAside = {
+      side,
+      cardIds: [...setAside],
+      drawnInWindowId: currentReactionWindow(state)?.id,
+      outer: state.pendingDrawSetAside ?? null,
+    };
     if (short) runnerWinsOnEmptyRnd(state);
     return setAside;
   }
@@ -132,21 +128,30 @@ export function commitDraw(
   return setAside;
 }
 
-/** 8.4.5c once the draw checkpoint's reaction window has closed. */
-export function finishPendingDraw(state: GameState): void {
+/** 8.4.5c for every paused draw, once all reaction windows have closed. */
+export function finishPausedDraws(state: GameState): void {
+  while (state.pendingDrawSetAside && finishInnermostDraw(state));
+}
+
+/**
+ * 8.4.5c once the innermost draw's reaction window has closed. False when
+ * Daily Business Show, which replaced the turn's first draw, asks first.
+ */
+function finishInnermostDraw(state: GameState): boolean {
   const pending = state.pendingDrawSetAside;
-  if (!pending) return;
-  if (state.turn.dbsBottomOneDrawn) {
-    if (state.pendingChoice) return;
+  if (!pending) return false;
+  if (state.turn.dbsBottomOneDrawn && !pending.outer) {
+    if (state.pendingChoice) return false;
     if (pending.cardIds.length > 0) {
       state.turn.dbsBottomOneDrawn = false;
       openDbsBottomChoice(state, pending.cardIds);
-      return;
+      return false;
     }
     state.turn.dbsBottomOneDrawn = false;
   }
-  state.pendingDrawSetAside = null;
+  state.pendingDrawSetAside = pending.outer ?? null;
   addSetAsideToHand(state, pending.side, pending.cardIds);
+  return true;
 }
 
 /**
@@ -161,10 +166,9 @@ export function finishDrawBeforeNextInstruction(
   windowId: string | undefined,
 ): boolean {
   const pending = state.pendingDrawSetAside;
-  if (!pending || state.turn.dbsBottomOneDrawn) return false;
-  if (pending.drawnInWindowId !== windowId) return false;
-  finishPendingDraw(state);
-  return true;
+  if (!pending || pending.drawnInWindowId !== windowId) return false;
+  if (state.turn.dbsBottomOneDrawn && !pending.outer) return false;
+  return finishInnermostDraw(state);
 }
 
 function leaveDrawSetAside(state: GameState, cardId: string): void {
@@ -191,7 +195,11 @@ export function holdCorpDrawForDbs(state: GameState, drawn: string[]): void {
     if (!state.corp.setAside) state.corp.setAside = [];
     if (!state.corp.setAside.includes(id)) state.corp.setAside.push(id);
   }
-  state.pendingDrawSetAside = { side: "corp", cardIds: [...drawn] };
+  state.pendingDrawSetAside = {
+    side: "corp",
+    cardIds: [...drawn],
+    outer: state.pendingDrawSetAside ?? null,
+  };
   openDbsBottomChoice(state, drawn);
 }
 
@@ -374,7 +382,7 @@ export function applyDrawPrimitive(
           : `Daily Business Show — add a card to the bottom of R&D.`,
       );
       const rest = [...pending.cardIds];
-      state.pendingDrawSetAside = null;
+      state.pendingDrawSetAside = pending.outer ?? null;
       state.turn.dbsBottomOneDrawn = false;
       addSetAsideToHand(state, pending.side, rest);
       return { ok: true };

@@ -959,3 +959,41 @@ describe("what a subroutine triggers resolves before the next subroutine (CR 9.1
     expect(choose(s, PAD).runner.installed).not.toContain("corroder-1");
   });
 });
+
+describe("a card drawn while another draw waits is in hand before the next ability (CR 8.4.5c, 9.2.8d)", () => {
+  it("The Zwicky Group's drawn agenda is in HQ when NASX is asked, after Political Dealings was", () => {
+    const scene: Scene = {
+      card: "Green Level Clearance",
+      gain: 3,
+      deal: {
+        hq: ["green-level-clearance", "political-dealings", "nasx"],
+        // Two turn draws, then the operation's card, then The Zwicky Group's.
+        rd: Array.from({ length: 8 }, (_, i) =>
+          i === 3 ? "priority-requisition" : "hedge-fund",
+        ),
+      },
+      setup: (s) =>
+        ["political-dealings-1", "nasx-1"].reduce(
+          (at, id) => rez(corpInstall(at, id, "new"), id),
+          nextCorp(s),
+        ),
+      gains: (s) => play(s, "green-level-clearance-1"),
+    };
+    let s = scene.gains(ready(scene, "zwicky"));
+    const agenda = "priority-requisition-1";
+    // The Corp orders its own two abilities (CR 9.2.8d).
+    const order = s.pendingChoice!.options;
+    s = choose(s, order.find((o) => o.label.startsWith("The Zwicky"))!.id);
+    s = choose(s, ZWICKY);
+    expect(offer(s, "pd:install")).toEqual({ asked: "corp", offered: true });
+    expect(s.corp.hand).not.toContain(agenda);
+    s = choose(s, "pd:decline");
+    expect(offer(s, NASX)).toEqual({ asked: "corp", offered: true });
+    expect(s.corp.hand).toContain(agenda);
+    // The operation's own card waits until the window has closed (CR 8.4.5c).
+    expect(s.corp.setAside).toEqual(["hedge-fund-3"]);
+    s = choose(s, "decline");
+    expect(s.corp.setAside ?? []).toEqual([]);
+    expect(s.corp.hand).toContain("hedge-fund-3");
+  });
+});

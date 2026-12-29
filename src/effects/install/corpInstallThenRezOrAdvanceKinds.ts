@@ -3,6 +3,10 @@
  * it, and agenda installs. The kind registry (`applyCoreKinds`) dispatches
  * here.
  */
+import {
+  cardsOfPausedDraws,
+  leavePausedDraw,
+} from "../../state/searchAndDeck/pausedDraws.js";
 import { serverIdForIce } from "../../cards/stubs.js";
 import { type EffectCtx, type EvalResult, evalEffect } from "../eval.js";
 import { type Primitive } from "../ir/primitive.js";
@@ -145,8 +149,7 @@ export function applyCorpInstallThenRezOrAdvanceKinds(
 
     case "may_install_drawn_agenda": {
       const agendaId = action.cardId;
-      const setAside =
-        state.pendingDrawSetAside?.cardIds.includes(agendaId) ?? false;
+      const setAside = cardsOfPausedDraws(state).includes(agendaId);
       if (
         !state.corp.hand.includes(agendaId) &&
         !setAside &&
@@ -193,13 +196,8 @@ export function applyCorpInstallThenRezOrAdvanceKinds(
           required: true,
         },
       });
-      if (
-        state.pendingDrawSetAside &&
-        serverIdForInstalledCorpCard(state, agendaId)
-      ) {
-        state.pendingDrawSetAside.cardIds =
-          state.pendingDrawSetAside.cardIds.filter((id) => id !== agendaId);
-      }
+      if (serverIdForInstalledCorpCard(state, agendaId))
+        leavePausedDraw(state, agendaId);
       return result;
     }
 
