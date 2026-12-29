@@ -2701,7 +2701,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     s = must(s, { type: "basic_gain_credit" });
     expect(s.corp.discardPile).toContain("wall-1");
     expect(s.cards["wall-1"]!.hostId).toBeUndefined();
-    expect(s.cards["ag-1"]!.agendaCounters).toBe(0);
+    expect(s.cards["ag-1"]!.agendaCounters ?? 0).toBe(0);
     expect(s.log.join("\n")).toContain(
       `Hosted on agendas checked (CR ${CR.checkpointHostedOnAgenda.number}); 2 trashed.`,
     );
@@ -2845,8 +2845,8 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     s.cards["ice-1"] = ice;
     setZone(s, "corp:archives", ["ice-1"]);
     s = must(s, { type: "basic_gain_credit" });
-    expect(s.cards["ice-1"]!.powerCounters).toBe(0);
-    expect(s.cards["ice-1"]!.advancementCounters).toBe(0);
+    expect(s.cards["ice-1"]!.powerCounters ?? 0).toBe(0);
+    expect(s.cards["ice-1"]!.advancementCounters ?? 0).toBe(0);
     expect(s.log.join("\n")).toContain(
       `Discard pile counters checked (CR ${CR.checkpointDiscardPileCounters.number}); 3 return to the bank.`,
     );

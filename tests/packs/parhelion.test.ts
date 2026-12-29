@@ -2770,7 +2770,7 @@ describe("parhelion", () => {
           s = r.state;
         }
         expect(s.run).toBeNull();
-        expect(s.cards["rain-1"]!.powerCounters).toBe(0);
+        expect(s.cards["rain-1"]!.powerCounters ?? 0).toBe(0);
         // Played from hand (empty) then drew 1 for the power counter.
         expect(s.runner.hand.length).toBe(1);
         expect(s.runner.credits).toBe(creditsBefore - 1 + 3); // playCost 1, gain 3

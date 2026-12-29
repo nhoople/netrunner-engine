@@ -7,6 +7,7 @@
  * these tests are about. So are Security Testing's named server and
  * Propeller's counters.
  */
+import { loadCounters } from "../../../src/state/keywordsAndCredits/loadAndEmpty.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   assertCardsPinnedTag,
@@ -117,7 +118,7 @@ describe("credits taken from a card are gained (CR 1.10.3a, 1.10.4a)", () => {
         id: "marilyn",
       });
       s.cards["marilyn"]!.rezzed = true;
-      s.cards["marilyn"]!.hostedCredits = 2;
+      loadCounters(s, s.cards["marilyn"]!, "hostedCredits", 2);
       if (other === "pad-tap") {
         putCard(s, other, "runner:installed", { id: other });
       } else {
@@ -158,7 +159,7 @@ describe("an ability a question paused goes on before the others that wait (CR 9
       putCard(s, id, `server:${newRemote(s)}:root`, { id });
       s.cards[id]!.rezzed = true;
     }
-    s.cards["marilyn-campaign"]!.hostedCredits = 2;
+    loadCounters(s, s.cards["marilyn-campaign"]!, "hostedCredits", 2);
     s.corp.credits = 0;
     s = toTurnBeginChoice(s, "corp");
     const hand = s.corp.hand.length;
