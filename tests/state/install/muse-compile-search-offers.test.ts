@@ -335,6 +335,13 @@ describe("What the Corp sees of Muse's search (CR 10.2.2a)", () => {
     const shown = installMuse({ grip, stack, gripShown: true });
     expect(hidden(chooseZone(shown, "grip"))).toBe(false);
     expect(hidden(chooseZone(shown, "stack"))).toBe(true);
+    // A stack with nothing to find looks the same (CR 8.7.2e).
+    const nothing = installMuse({
+      grip,
+      stack: ["sure-gamble"],
+      gripShown: true,
+    });
+    expect(hidden(chooseZone(nothing, "stack"))).toBe(true);
     expect(hidden(searchHeapOfTwo())).toBe(false);
   });
 

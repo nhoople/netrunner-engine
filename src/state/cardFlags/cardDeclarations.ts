@@ -1085,6 +1085,7 @@ export function onRunnerTrashedFromServer(
         { op: "credits_gte", side: "corp", amount: 1 },
         turnChoice("corp", [
           { id: `decl:overseer:${id}`, label: "Pay 1¢ to give a tag" },
+          // Stryker disable next-line StringLiteral: equivalent: an id no declaration names resolves the option's empty effect, as declining does; label text is read by a test
           { id: "decl:decline", label: "Decline" },
         ]),
       ),

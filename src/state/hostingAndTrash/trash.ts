@@ -400,8 +400,7 @@ export function goOnTrashingTogether(state: GameState): void {
   if (openTrashPreventForNextOfSet(state, set)) return;
   delete state.trashingTogether;
   const ids = set.going
-    // Stryker disable next-line OptionalChaining: equivalent: the card is always there; the fallback only satisfies the type
-    .filter(({ id, zone }) => state.cards[id]?.zone === zone)
+    .filter(({ id, zone }) => state.cards[id]!.zone === zone)
     .map(({ id }) => id);
   state.suppressTrashPrevent = true;
   try {
