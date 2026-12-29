@@ -1183,7 +1183,7 @@ Card counts are from cards `v1.148.10` (2016 cards).
 | `remove_power_counter` | `amount: number` | 13 | card, engine |
 | `remove_power_from_hosted_card_id_install_at_zero` | `cardId: string` | 0 | engine |
 | `remove_power_from_hosted_card_install_at_zero_ignore_costs` | — | 1 | card |
-| `remove_tags` | `amount: number`, `tally?: CreditTally` | 24 | card, engine |
+| `remove_tags` | `amount: number`, `side?: Side`, `tally?: CreditTally` | 24 | card, engine |
 | `remove_up_to` | `cardId: string`, `amount: number` | 0 | engine |
 | `remove_virus_counters` | `amount: number` | 2 | card |
 
@@ -1871,7 +1871,7 @@ Card counts are from cards `v1.148.10` (2016 cards).
 | `trash_twins_hq_copy_reencounter` | — | 1 | card |
 | `trash_type_may_pay_3_prevent` | — | 1 | card |
 | `trash_up_to_grip_cards_gain_credits_each` | `remaining: number`, `per: number`, `types?: Array<"program" \| "hardware" \| "resource">` | 1 | card, engine |
-| `trash_up_to_n_resources` | `n: number`, `remaining?: number` | 1 | card, engine |
+| `trash_up_to_n_resources` | `n: number`, `chosen?: string[]` | 1 | card, engine |
 | `trash_virtual_resource_or_link_card` | `pick: "first" \| "choose"` | 1 | card |
 | `trash_wake_up_call` | `cardId: string` | 0 | engine |
 | `trash_warroid_one` | `cardId: string` | 0 | engine |

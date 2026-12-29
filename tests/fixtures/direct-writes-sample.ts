@@ -18,6 +18,9 @@ export function sampleWrites(state: GameState): void {
   state.runner.credits -= 1;
   state.cards["sample"]!.recurringCredits = 0;
   state.badPublicityFund = (state.badPublicityFund ?? 0) - 1;
+  // Tags given or removed by hand, not through tags.ts.
+  state.runner.tags += 1;
+  state.runner.tags = 0;
   // Credits gained or placed are not counted.
   state.corp.credits += 1;
   state.cards["sample"]!.hostedCredits =

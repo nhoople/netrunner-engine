@@ -3,11 +3,7 @@
  * abilities stay in eval.ts.
  */
 import { log } from "../../state/setupAndEnd/createGame.js";
-import {
-  giveTags,
-  noteRunnerAvoidedOrRemovedTags,
-  removeTags,
-} from "../../state/keywordsAndCredits/tags.js";
+import { giveTags, removeTags } from "../../state/keywordsAndCredits/tags.js";
 import { controllerOf } from "../../state/hostingAndTrash/trash.js";
 import { preventInstruction } from "../../state/damageAndPrevention/prevent.js";
 import type { RuleCite } from "../../state/types/restrictions.js";
@@ -78,9 +74,7 @@ export function applyTagPrimitive(
       return { ok: true };
     }
     case "prevent_pending_tags": {
-      if (preventInstruction(state, "tags", sourceId, action.amount)) {
-        noteRunnerAvoidedOrRemovedTags(state);
-      }
+      preventInstruction(state, "tags", sourceId, action.amount);
       return { ok: true };
     }
     default:

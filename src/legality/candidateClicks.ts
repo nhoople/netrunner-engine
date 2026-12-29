@@ -694,7 +694,7 @@ function addClickActions(
           actions.push({ type: "basic_run", serverId: s.id });
         }
         if (
-          state.runner.tags > 0 &&
+          runnerIsTagged(state) &&
           canSpendCredits(state, "runner", basicRemoveTagCreditCost(state), {
             for: "remove_tag",
           })

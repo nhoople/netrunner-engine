@@ -90,3 +90,5 @@ updated.
 CR audit slice 15b added one turn field (`creditSpendPending`, the abilities a payment
 has set off and the next checkpoint will mark pending, CR 10.3.4). The replayed state
 with that field removed hashes to the old final hash, so only the hash was updated.
+
+Engine 15d (one tag procedure, CR 10.5) counts how often the Runner avoided or removed tags this turn (`timesRunnerAvoidedOrRemovedTagsThisTurn`) in place of the cards that already answered (`onFirstAvoidOrRemoveTagFiredIds`), counts the tags removed this turn (`tagsRemovedThisTurn`), and adds the number of tags the Runner is considered to have to the checkpoint snapshot (`runnerTagsCounted`). With the three new fields removed and the old one set back to an empty list, the replayed state hashes to the old final hash, so only the hash was updated.

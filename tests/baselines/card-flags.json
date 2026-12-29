@@ -6655,6 +6655,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/run/runHooks.ts#oncePerTurnMet",
+          "kinds": []
+        },
+        {
           "site": "src/state/triggers/storedTriggers.ts#sameAbility",
           "kinds": []
         },
@@ -12835,6 +12839,10 @@
         "declaration"
       ],
       "readers": [
+        {
+          "site": "src/state/run/runHooks.ts#oncePerTurnMet",
+          "kinds": []
+        },
         {
           "site": "src/state/run/runHooks.ts#queueSuccessfulRun",
           "kinds": []
@@ -21514,6 +21522,10 @@
         },
         {
           "site": "src/state/damageAndPrevention/prevent.ts#preventInstruction",
+          "kinds": []
+        },
+        {
+          "site": "src/state/hostingAndTrash/trash.ts#corpCannotTrash",
           "kinds": []
         },
         {

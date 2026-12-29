@@ -36,6 +36,7 @@ import {
   trashCard,
   trashCardsTogether,
 } from "../../state/hostingAndTrash/trash.js";
+import { tagCostPrevented } from "../../state/damageAndPrevention/preventedCosts.js";
 import { autoResolveTrace } from "../../state/turnAndActions/trace.js";
 import { fx } from "../ir/fx.js";
 import { type Effect } from "../ir/effect.js";
@@ -528,11 +529,16 @@ export function applyDamageAndPreventionKinds(
         sourceId,
         chooser: "runner",
         options: [
-          {
-            id: "snatch-take-tag",
-            label: "Take 1 tag to prevent trash",
-            effect: fx.do({ kind: "prevent_with_tag" }),
-          },
+          // A cost that would be prevented cannot be paid (CR 1.16.1b).
+          ...(tagCostPrevented(state, 1, false)
+            ? []
+            : [
+                {
+                  id: "snatch-take-tag",
+                  label: "Take 1 tag to prevent trash",
+                  effect: fx.do({ kind: "prevent_with_tag" }),
+                },
+              ]),
           {
             id: "snatch-allow",
             label: `Allow trash of ${state.cards[cardId]?.title ?? cardId}`,

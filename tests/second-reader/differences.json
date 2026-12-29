@@ -2664,5 +2664,25 @@
     "rule": "1.19.1",
     "note": "Hired Help says to trash 1 agenda from the score area, which puts it in Archives. The engine forfeits it, which removes it from the game",
     "area": "area 11"
+  },
+  {
+    "batch": "area-15",
+    "case": "9.9.5-no-one-home-thunder",
+    "observations": [
+      {
+        "key": "no-one-home::runner.credits",
+        "expected": 9,
+        "engine": 10
+      },
+      {
+        "key": "thunder::runner.credits",
+        "expected": 7,
+        "engine": 8
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "10.8.3",
+    "area": "area 11",
+    "note": "No One Home traces and the Runner may spend credits to raise their link. The engine resolves the trace by itself, so the Runner is not asked and keeps the credit. The prevention and Thunder Art Gallery's install are as read"
   }
 ]

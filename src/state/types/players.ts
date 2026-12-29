@@ -10,6 +10,11 @@ export interface PlayerState {
   identityId: string;
   /** Runner tags (CR 10.5). Corp unused in v0. */
   tags: number;
+  /**
+   * Runner only. Qianju PT: tags to prevent the first time the Runner would
+   * take tags, until their next turn begins.
+   */
+  tagsPreventedNextTime?: number;
   /** Runner core damage (CR 10.4). */
   coreDamage: number;
   /** Runner link (identity + modifiers). */

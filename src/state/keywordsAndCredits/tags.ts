@@ -8,7 +8,10 @@
 
 import type { PaidAbility } from "../types/abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
-import { abilitiesSuppressed } from "../continuous/abilities.js";
+import {
+  abilitiesSuppressed,
+  installedAbilitiesActive,
+} from "../continuous/abilities.js";
 import { noteFirstTagThisTurn } from "../triggers/miscConditionalHooks.js";
 import type { GameState } from "../types/game.js";
 import type { Side } from "../types/shared.js";
@@ -16,7 +19,11 @@ import {
   findPreventFirstTagEachRun,
   runForTags,
 } from "../damageAndPrevention/preventedCosts.js";
-import { noteInlineConditional } from "../triggers/inlineConditionalHooks.js";
+import {
+  conditionsNoted,
+  noteInlineConditional,
+} from "../triggers/inlineConditionalHooks.js";
+import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import { noteStoredConditionals } from "../triggers/storedConditionalHooks.js";
 import { canPayCost } from "./payability.js";
 import { CR } from "../../timing/labels.js";
@@ -94,7 +101,7 @@ export function runnerIsTagged(state: GameState): boolean {
   );
 }
 
-/** True when Runner has a payable `tag_interrupt` ability (Decoy-class). */
+/** True when the Runner has a `tag_interrupt` ability they can use and pay for (Decoy). */
 export function hasPayableTagInterrupt(state: GameState): boolean {
   for (const id of state.runner.installed) {
     if (abilitiesSuppressed(state, id)) continue;
@@ -107,6 +114,13 @@ export function hasPayableTagInterrupt(state: GameState): boolean {
       if (
         ab.onlyFirstTagsOrNetDamageThisTurn &&
         (state.turn.tagsOrNetDamageWouldThisTurn ?? 0) !== 1
+      ) {
+        continue;
+      }
+      if (
+        conditionalInterruptRequiresActiveAtOpen(ab) &&
+        state.pendingTags?.activeAtOpen &&
+        !state.pendingTags.activeAtOpen.includes(id)
       ) {
         continue;
       }
@@ -147,7 +161,8 @@ export function openPendingTags(
 /**
  * Prevent `amount` of the imminent tags, or all of them (CR 9.9.5, 9.9.7b).
  * The amount may go to 0 or below while the instruction stays imminent
- * (CR 9.9.7a). Returns how many tags were prevented.
+ * (CR 9.9.7a); lowering it from there prevents no tag. Returns how many tags
+ * were prevented. To prevent a tag is to avoid it (CR 9.9.5).
  */
 export function preventPendingTags(
   state: GameState,
@@ -155,11 +170,13 @@ export function preventPendingTags(
 ): number {
   const pending = state.pendingTags;
   if (!pending) return 0;
+  const imminent = Math.max(0, pending.remaining);
   if (amount === "all") {
-    const prevented = Math.max(0, pending.remaining);
+    const prevented = imminent;
     state.pendingTags = null;
     // Stryker disable next-line StringLiteral,CallExpression: log line only; tests check state, not the log (log-reading baseline)
     log(state, `Avoid/prevent all ${prevented} tag(s).`);
+    if (prevented > 0) noteRunnerAvoidedOrRemovedTags(state);
     return prevented;
   }
   if (amount <= 0) return 0;
@@ -172,7 +189,21 @@ export function preventPendingTags(
     state,
     `Avoid/prevent ${amount} tag(s) → ${pending.remaining} remaining.`,
   );
-  return amount;
+  const prevented = Math.min(amount, imminent);
+  if (prevented > 0) noteRunnerAvoidedOrRemovedTags(state);
+  return prevented;
+}
+
+/**
+ * The interrupt window on imminent tags has nothing left in it: no answer is
+ * waited for, and the Runner can use no more interrupts on them (CR 9.9.4d).
+ */
+export function tagWindowIsOver(state: GameState): boolean {
+  return (
+    Boolean(state.pendingTags) &&
+    !state.pendingChoice &&
+    !hasPayableTagInterrupt(state)
+  );
 }
 
 /** The imminent tags are taken as their interrupt window closes (CR 9.9.4). */
@@ -197,10 +228,9 @@ function takeTags(state: GameState, amount: number): void {
   for (const server of Object.values(state.servers)) {
     for (const id of server.root) {
       const card = state.cards[id];
-      const damage = card?.meatDamageWhenRunnerTakesTags ?? 0;
-      if (!card?.rezzed || damage <= 0 || abilitiesSuppressed(state, id)) {
-        continue;
-      }
+      if (!card || !installedAbilitiesActive(state, id)) continue;
+      const damage = card.meatDamageWhenRunnerTakesTags ?? 0;
+      if (damage <= 0) continue;
       noteInlineConditional(state, {
         cardId: id,
         abilityKey: "meat-damage-when-runner-takes-tags",
@@ -236,6 +266,9 @@ export function giveTags(
   const { cannotBeAvoided = false, asCost = false } = options;
   const run = runForTags(state);
   const firstThisRun = Boolean(run && !run.runnerWouldTakeTagsThisRun);
+  // Qianju PT: this is "the first time", whatever comes of it (CR 9.6.5c).
+  const preventedByQianju = state.runner.tagsPreventedNextTime ?? 0;
+  state.runner.tagsPreventedNextTime = 0;
   if (run) run.runnerWouldTakeTagsThisRun = true;
   state.turn.tagsOrNetDamageWouldThisTurn =
     (state.turn.tagsOrNetDamageWouldThisTurn ?? 0) + 1;
@@ -251,6 +284,7 @@ export function giveTags(
     return;
   }
   let expected = amount;
+  let avoided = false;
   const preventSrc = findPreventFirstTagEachRun(state);
   if (preventSrc && firstThisRun) {
     expected -= 1;
@@ -259,22 +293,44 @@ export function giveTags(
       `${state.cards[preventSrc]!.title} — prevent 1 tag (first time this run, CR ${CR.ordinalWould.number}).`,
     );
     noteRunnerAvoidedOrRemovedTags(state);
+    avoided = true;
   } else if (preventSrc && !run && state.turn.tagsGivenThisTurn === 0) {
     log(
       state,
       `${state.cards[preventSrc]!.title} — the run has ended, so this tag is not during a run (CR ${CR.checkpointAfterTimingStructure.number}).`,
     );
   }
-  if (
-    expected > 0 &&
-    !asCost &&
-    !state.pendingTags &&
-    hasPayableTagInterrupt(state)
-  ) {
-    openPendingTags(state, expected, sourceId);
+  if (preventedByQianju > 0) {
+    const stillImminent = expected > 0;
+    expected -= preventedByQianju;
+    // Stryker disable next-line StringLiteral,CallExpression: log line only; tests check state, not the log (log-reading baseline)
+    log(
+      state,
+      `Qianju PT — prevent ${preventedByQianju} tag(s) (CR ${CR.ordinalWould.number}).`,
+    );
+    // At 0 there is no tag left to avoid (CR 9.9.7a).
+    if (stillImminent) {
+      noteRunnerAvoidedOrRemovedTags(state);
+      avoided = true;
+    }
+  }
+  if (asCost || state.pendingTags) {
+    takeTags(state, expected);
     return;
   }
-  takeTags(state, expected);
+  const answerFirst = avoided && conditionsNoted(state);
+  if (!answerFirst && (expected <= 0 || !hasPayableTagInterrupt(state))) {
+    takeTags(state, expected);
+    return;
+  }
+  openPendingTags(state, expected, sourceId);
+  if (!answerFirst) return;
+  // What a prevention met resolves in this window, before the other tags are
+  // taken (CR 9.9.4d, 10.3.5): Thunder Art Gallery beside Jesminder Sareen
+  // may install the Decoy that avoids the next one.
+  // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
+  checkpointAfterInstruction(state, "tags.prevented");
+  if (tagWindowIsOver(state)) acceptPendingTags(state);
 }
 
 /**
@@ -320,7 +376,7 @@ export function removeTags(
     noteRunnerAvoidedOrRemovedTags(state);
   }
   // Synapse Global: "The first time each turn a tag is removed", by any
-  // player and whether or not the identity was active then (CR 9.3.2b).
+  // player and whether or not the identity was active then (CR 9.6.5c).
   if (!state.turn.firstCorpOnRemoveTagsThisTurn) {
     state.turn.firstCorpOnRemoveTagsThisTurn = true;
     const id = state.corp.identityId;
@@ -347,7 +403,7 @@ export function removeTags(
 export function noteRunnerAvoidedOrRemovedTags(state: GameState): void {
   const times = (state.turn.timesRunnerAvoidedOrRemovedTagsThisTurn ?? 0) + 1;
   state.turn.timesRunnerAvoidedOrRemovedTagsThisTurn = times;
-  // "The first time" counts one from before the card came (CR 9.3.2b).
+  // "The first time" counts one from before the card came (CR 9.6.5c).
   if (times === 1) {
     noteStoredConditionals(
       state,
@@ -370,13 +426,8 @@ export function noteRunnerAvoidedOrRemovedTags(state: GameState): void {
   for (const server of Object.values(state.servers)) {
     for (const id of server.root) {
       const card = state.cards[id];
-      if (
-        !card?.rezzed ||
-        !card.netAnalyticsMayDrawWhenRunnerAvoidsOrRemovesTags ||
-        abilitiesSuppressed(state, id)
-      ) {
-        continue;
-      }
+      if (!card || !installedAbilitiesActive(state, id)) continue;
+      if (!card.netAnalyticsMayDrawWhenRunnerAvoidsOrRemovesTags) continue;
       noteInlineConditional(state, {
         cardId: id,
         abilityKey: "may-draw-when-runner-avoids-or-removes-tags",

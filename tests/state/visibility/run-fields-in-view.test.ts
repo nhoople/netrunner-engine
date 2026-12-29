@@ -268,6 +268,7 @@ const RUN_FIELDS = {
   backupPlanIgnoreAdditionalCosts: "sent",
   quTrackerPreventFirstSubroutine: "sent",
   lastEncounteredIceId: "sent",
+  firstSuccessOnServerThisTurn: "sent",
   iceDerezzedThisRun: "sent",
   accessOnlyCardIds: "sent",
   forbiddenAccessCardIds: "sent",

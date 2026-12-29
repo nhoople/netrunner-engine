@@ -729,9 +729,8 @@ export function applyKeywordAndCreditKinds(
         return { ok: true };
       }
       state.runner.clicks -= 1;
-      (
-        state.runner as { qianjuPreventTagUntilNextTurn?: boolean }
-      ).qianjuPreventTagUntilNextTurn = true;
+      state.runner.tagsPreventedNextTime =
+        (state.runner.tagsPreventedNextTime ?? 0) + 1;
       log(state, `Qianju PT — lose [click]; prevent 1 tag until next turn.`);
       return { ok: true };
     }

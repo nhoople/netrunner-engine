@@ -200,11 +200,35 @@ export function trashCard(
 }
 
 /**
+ * Jarogniew Mercs: "The Corp cannot trash this resource while there is
+ * another resource installed" (CR 1.2.2).
+ */
+function corpCannotTrash(
+  state: GameState,
+  cardId: string,
+  by: TrashBy | null,
+): boolean {
+  if (
+    by !== "corp" ||
+    !state.runner.installed.includes(cardId) ||
+    !resourceShieldedByAnother(state, cardId)
+  ) {
+    return false;
+  }
+  log(
+    state,
+    `${state.cards[cardId]!.title} cannot be trashed by the Corp while another resource is installed (CR ${CR.cannotPrecedence.number}).`,
+  );
+  return true;
+}
+
+/**
  * Trash `ids` as one set: cards trashed together by one instruction are
  * trashed simultaneously (CR 9.12.2a), so Skorpios Defense Systems sees the
  * Runner cards among them as one set and Buffer Drive one batch (CR 9.1.8b,
- * 10.4.3). Each card still goes through `trashCard` with `options`. Returns
- * the ids that left their zone.
+ * 10.4.3). Each card still goes through `trashCard` with `options`; one that
+ * cannot be trashed is known before any of the others leaves. Returns the ids
+ * that left their zone.
  */
 export function trashCardsTogether(
   state: GameState,
@@ -212,8 +236,11 @@ export function trashCardsTogether(
   options: TrashOptions,
 ): string[] {
   const trashed: string[] = [];
+  const trashable = ids.filter(
+    (id) => !corpCannotTrash(state, id, options.by ?? null),
+  );
   beginGripOrStackTrashBatch(state);
-  for (const id of ids) {
+  for (const id of trashable) {
     const card = state.cards[id];
     if (!card) continue;
     const before = card.zone;
@@ -300,19 +327,7 @@ function trashRunnerCard(
   const fromZone = card.zone;
   const wasInstalled =
     fromZone === "runner:installed" || state.runner.installed.includes(cardId);
-  // Jarogniew Mercs: "The Corp cannot trash this resource while there is
-  // another resource installed" (CR 1.2.2).
-  if (
-    wasInstalled &&
-    by === "corp" &&
-    resourceShieldedByAnother(state, cardId)
-  ) {
-    log(
-      state,
-      `${card.title} cannot be trashed by the Corp while another resource is installed (CR ${CR.cannotPrecedence.number}).`,
-    );
-    return;
-  }
+  if (corpCannotTrash(state, cardId, by)) return;
   if (!noInterrupt && maybeOpenTrashPrevent(state, cardId, by, cause)) {
     return;
   }

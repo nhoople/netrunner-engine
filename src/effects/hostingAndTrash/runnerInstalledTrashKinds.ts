@@ -511,58 +511,49 @@ export function applyRunnerInstalledTrashKinds(
     }
 
     case "trash_up_to_n_resources": {
-      const remaining =
-        typeof action.remaining === "number" ? action.remaining : action.n;
-      if (remaining <= 0) return { ok: true };
+      // Every card is chosen before any is trashed (CR 1.15.2), then they
+      // are trashed together (CR 9.12.2a).
+      const chosen = action.chosen ?? [];
       const resources = state.runner.installed.filter(
         // A facedown card has no characteristics (CR 8.1.4a).
-        (id) => withCharacteristics(state, id)?.type === "resource",
+        (id) =>
+          !chosen.includes(id) &&
+          withCharacteristics(state, id)?.type === "resource",
       );
-      if (resources.length === 0) {
+      if (chosen.length >= action.n || resources.length === 0) {
+        trashCardsTogether(state, chosen, {
+          by: controllerOf(state, sourceId),
+        });
         log(
           state,
-          `Trash up to ${remaining} resources — none installed (CR ${CR.trashing.number}).`,
+          `${source.title} — ${chosen.length} resource(s) chosen (CR ${CR.trashing.number}).`,
         );
         return { ok: true };
       }
-      const options: Array<{ id: string; label: string; effect: Effect }> =
-        resources.map((id) => ({
-          id: `trash-res-up:${id}`,
-          label: `Trash ${state.cards[id]!.title}`,
-          effect: {
-            op: "seq" as const,
-            effects: [
-              {
-                op: "do" as const,
-                action: {
-                  kind: "trash_runner_rig_card" as const,
-                  cardId: id,
-                },
-              },
-              {
-                op: "do" as const,
-                action: {
-                  kind: "trash_up_to_n_resources" as const,
-                  n: action.n,
-                  remaining: remaining - 1,
-                },
-              },
-            ],
-          },
-        }));
-      options.push({
-        id: "decline",
-        label: "Decline further trashes",
-        effect: {
-          op: "do",
-          action: { kind: "gain_credits", side: "corp", amount: 0 },
-        },
-      });
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
-        options,
-        logLine: `${source.title} — may trash up to ${remaining} more resource(s).`,
+        options: [
+          ...resources.map((id) => ({
+            id: `trash-res-up:${id}`,
+            label: `Trash ${state.cards[id]!.title}`,
+            effect: fx.do({
+              kind: "trash_up_to_n_resources",
+              n: action.n,
+              chosen: [...chosen, id],
+            }),
+          })),
+          {
+            id: "decline",
+            label: "Decline further trashes",
+            effect: fx.do({
+              kind: "trash_up_to_n_resources",
+              n: chosen.length,
+              chosen,
+            }),
+          },
+        ],
+        logLine: `${source.title} — may trash up to ${action.n - chosen.length} more resource(s).`,
       });
       return { ok: true };
     }
@@ -1020,7 +1011,8 @@ export function applyRunnerInstalledTrashKinds(
     }
 
     case "trash_wake_up_call": {
-      trashCard(state, action.cardId, { by: controllerOf(state, sourceId) });
+      // "The Runner must either trash that card or…" (CR 1.14.5).
+      trashCard(state, action.cardId, { by: "runner" });
       log(
         state,
         `Wake Up Call — trash ${state.cards[action.cardId]?.title ?? action.cardId}.`,

@@ -87,6 +87,7 @@ import {
   conditionalInterruptRequiresActiveAtOpen,
   removeTags,
   runnerIsTagged,
+  tagWindowIsOver,
 } from "../state/keywordsAndCredits/tags.js";
 import { acceptPendingExpose } from "../state/visibility/expose.js";
 import {
@@ -344,18 +345,6 @@ function resolveSabotageIntent(
   if (!r.ok) return fail(r.error, r.cites);
   state.pendingSabotage = null;
   return resumeAfterAnswer(state);
-}
-
-/**
- * No tag is left to avoid, so no interrupt is relevant any more (CR 9.9.3a),
- * and no answer is waited for in the window.
- */
-function tagWindowIsOver(state: GameState): boolean {
-  return (
-    Boolean(state.pendingTags) &&
-    state.pendingTags!.remaining <= 0 &&
-    !state.pendingChoice
-  );
 }
 
 /** The tag window closes and its instruction resolves (CR 9.9.4, 9.9.7d). */
@@ -954,7 +943,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
     if (action.type === "choose_option" && next.pendingChoice) {
       const answered = chooseOption(next, action.optionId);
       // An answer in this window, such as Net Analytics after Decoy, leaves
-      // it to close once there is no tag left to avoid (CR 9.9.3a).
+      // it to close once no interrupt can be used on the tags (CR 9.9.4d).
       return answered.ok && tagWindowIsOver(answered.state)
         ? takePendingTags(answered.state)
         : answered;
@@ -991,18 +980,15 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           `${next.cards[action.cardId]?.title ?? action.cardId} was not active when the interrupt window opened and can still be used (CR ${CR.paidInterruptNeedNotBeActiveAtOpen.number}).`,
         );
       }
-      // With tags still to give, or an open choice, the window goes on. At 0
-      // or below nothing can be avoided any more, so no interrupt is relevant
-      // (CR 9.9.3a) and the instruction resolves giving none (CR 9.9.7d).
-      if (next.pendingTags && !tagWindowIsOver(next)) {
-        // What the ability met resolves in this window, in a chain reaction
-        // (CR 9.9.4c): Thunder Art Gallery when Decoy avoids a tag.
-        if (!next.pendingChoice && conditionsNoted(next)) {
-          // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
-          checkpointAfterInstruction(next, "tags.interrupt");
-        }
-        return ok(next);
+      // What the ability met resolves in this window, in a chain reaction
+      // (CR 9.9.4c): Thunder Art Gallery when Decoy avoids a tag.
+      if (next.pendingTags && !next.pendingChoice && conditionsNoted(next)) {
+        // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
+        checkpointAfterInstruction(next, "tags.interrupt");
       }
+      // The window goes on while a choice is open or the Runner can use one
+      // more interrupt, even with no tag left (CR 9.9.4d, 9.9.7a).
+      if (next.pendingTags && !tagWindowIsOver(next)) return ok(next);
     }
     if (action.type === "accept_tags" || action.type === "use_paid_ability") {
       return takePendingTags(next);
@@ -1327,8 +1313,10 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           gate.cites,
         );
       }
-      if (next.runner.tags <= 0) {
-        return fail("Runner has no tags to remove.", [
+      // "While the Runner is tagged": with Paparazzi and no tag the action
+      // is legal and removes nothing (CR 10.5.4, 1.2.4).
+      if (!runnerIsTagged(next)) {
+        return fail("The Runner is not tagged.", [
           CR.runnerBasicRemoveTag,
           CR.taggedRemoveTag,
           CR.tagged,
@@ -1347,10 +1335,10 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       withCostCheckpoint(next, "basic_remove_tag", () => {
         spendCredits(next, "runner", tagCost, { for: "remove_tag" });
       });
-      removeTags(next, 1, "runner");
+      const removed = removeTags(next, 1, "runner");
       log(
         next,
-        `Runner removes 1 tag for {click}+${tagCost}¢ → ${next.runner.tags} tag(s) (CR ${CR.runnerBasicRemoveTag.number}, ${CR.taggedRemoveTag.number}).`,
+        `Runner removes ${removed} tag(s) for {click}+${tagCost}¢ → ${next.runner.tags} tag(s) (CR ${CR.runnerBasicRemoveTag.number}, ${CR.taggedRemoveTag.number}).`,
       );
       afterBasicAction(next);
       return ok(next);
