@@ -1677,7 +1677,7 @@ describe("Indian Union Stock Exchange follow-up", () => {
     return s.corp.credits - before;
   }
 
-  it.skip("Indian Union Stock Exchange: with a Weyland identity it is not out of faction, so rezzing it gains nothing (ruling 1; follow-up; filed, area 15, CR 1.2.1: a Weyland identity is treated as out of faction)", () => {
+  it("Indian Union Stock Exchange: with a Weyland identity it is not out of faction, so rezzing it gains nothing (ruling 1; follow-up; CR 1.2.1)", () => {
     // Control: with a Haas-Bioroid identity rezzing it gains 1.
     expect(rezGain("haas-bioroid-stronger-together")).toBe(0);
     // Rez cost 1, no gain.

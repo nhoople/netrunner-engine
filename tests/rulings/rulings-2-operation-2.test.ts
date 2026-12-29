@@ -952,7 +952,7 @@ function targetedMarketing(named: string, runnerCard: string): number {
 }
 
 describe("Targeted Marketing", () => {
-  it.skip("Targeted Marketing: the Corp gains nothing when the Runner plays the named current, which trashes Targeted Marketing first (ruling 2; filed, area 15, CR 1.2.1: it gains credits after the named current trashes it)", () => {
+  it("Targeted Marketing: the Corp gains nothing when the Runner plays the named current, which trashes Targeted Marketing first (ruling 2; CR 3.5.1b, 9.6.10)", () => {
     expect(targetedMarketing("employee-strike", "employee-strike")).toBe(0);
   });
 

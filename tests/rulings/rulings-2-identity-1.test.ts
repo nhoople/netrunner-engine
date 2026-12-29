@@ -1392,7 +1392,7 @@ describe("NBN: Controlling the Message", () => {
 });
 
 describe("Pālanā Foods: Sustainable Growth", () => {
-  it.skip("Pālanā Foods: the Corp gains 1 credit for Safety First's draw on the Runner's turn and 1 for Drug Dealer's draw on the Corp's turn (ruling 2; filed, area 15, CR 1.2.1: the Corp gains no credits)", () => {
+  it("Pālanā Foods: the Corp gains 1 credit for Safety First's draw on the Runner's turn and 1 for Drug Dealer's draw on the Corp's turn (ruling 2; CR 9.3.2b)", () => {
     let s = newGame({
       corpIdentity: "palana-foods-sustainable-growth",
       grip: ["safety-first", "drug-dealer"],

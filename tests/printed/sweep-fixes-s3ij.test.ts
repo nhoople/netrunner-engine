@@ -27,7 +27,7 @@ import type { ServerId } from "../../src/state/types/servers.js";
 import type { Effect } from "../../src/effects/ir/effect.js";
 import { fx } from "../../src/effects/ir/fx.js";
 import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
-import { onCorpDrew } from "../../src/state/cardFlags/staticFlags.js";
+import { drawCards } from "../../src/effects/searchAndDeck/draw.js";
 import { onIceRezzed } from "../../src/state/cardFlags/cardDeclarations.js";
 import { noteInstalledThisTurn } from "../../src/state/install/programHardwareInstall.js";
 import {
@@ -47,6 +47,12 @@ import {
   expectStateDelta,
   snapshot,
 } from "../effects/kind-coverage.js";
+import {
+  endTurn,
+  newGame,
+  toCorpAction,
+  toRunnerAction,
+} from "../helpers/game.js";
 import {
   declineExposeRezOffer,
   playToRunnerAction,
@@ -365,23 +371,37 @@ describe("Government Investigations (CR 3.7.1b)", () => {
 });
 
 describe("System Outage (CR 1.8.3a, 3.7.1b)", () => {
-  it("the active Runner current makes the Corp lose 1 credit on every draw after its first each turn (CR 1.8.3a)", () => {
-    const s = board();
-    putCard(s, "system-outage", "runner:play-area");
-    s.corp.credits = 5;
-    onCorpDrew(s, 1);
-    expect(s.corp.credits).toBe(5);
-    onCorpDrew(s, 1);
-    expect(s.corp.credits).toBe(4);
+  /** The Runner's turn, with a full R&D and System Outage in `zone`. */
+  function outageIn(zone: "runner:play-area" | "runner:grip") {
+    const s = toRunnerAction(
+      endTurn(newGame({ rd: Array<string>(8).fill("hedge-fund") })),
+    );
+    putCard(s, "system-outage", zone);
+    return s;
+  }
+
+  it("the Corp's mandatory draw is its first, and it loses 1 credit on each later draw that turn (CR 1.8.3a, 9.3.2b)", () => {
+    const s = toCorpAction(endTurn(outageIn("runner:play-area")));
+    const before = s.corp.credits;
+    drawCards(s, "corp", 1);
+    expect(s.corp.credits).toBe(before - 1);
+    drawCards(s, "corp", 2); // one draw of 2 cards
+    expect(s.corp.credits).toBe(before - 2);
+  });
+
+  it("a Corp draw on the Runner's turn does not make the mandatory draw a later one (CR 9.3.2b)", () => {
+    const s = outageIn("runner:play-area");
+    const before = s.corp.credits;
+    drawCards(s, "corp", 1);
+    expect(s.corp.credits).toBe(before);
+    expect(toCorpAction(endTurn(s)).corp.credits).toBe(before);
   });
 
   it("a System Outage in the grip does nothing (CR 1.8.4a)", () => {
-    const s = board();
-    putCard(s, "system-outage", "runner:grip");
-    s.corp.credits = 5;
-    onCorpDrew(s, 1);
-    onCorpDrew(s, 1);
-    expect(s.corp.credits).toBe(5);
+    const s = toCorpAction(endTurn(outageIn("runner:grip")));
+    const before = s.corp.credits;
+    drawCards(s, "corp", 1);
+    expect(s.corp.credits).toBe(before);
   });
 });
 

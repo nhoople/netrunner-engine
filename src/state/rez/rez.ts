@@ -69,7 +69,7 @@ import {
   fireDagAfterCorpRez,
 } from "../../effects/rez/rezKinds.js";
 import { costAsPayment } from "../../effects/keywordsAndCredits/paidOptions.js";
-import { fireSiAfterCorpRezOrPlay } from "../../effects/keywordsAndCredits/keywordAndCreditKinds.js";
+import { noteOutOfFactionRezOrPlay } from "../triggers/outOfFactionHooks.js";
 import type { ChoiceOption, Effect } from "../../effects/ir/effect.js";
 import { fx } from "../../effects/ir/fx.js";
 import { evalEffect } from "../../effects/eval.js";
@@ -1437,7 +1437,7 @@ function iceRezAbilities(
 function anyCardRezAbilities(state: GameState, card: CardInstance): void {
   firePowerCounterOnAnyCardRez(state, card.id);
   fireDagAfterCorpRez(state, card.id);
-  fireSiAfterCorpRezOrPlay(state, card.id);
+  noteOutOfFactionRezOrPlay(state, card.id);
 }
 
 /** The rez action reopens priority, unless a choice paused the rez (CR 9.2.4c). */

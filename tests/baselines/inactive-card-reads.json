@@ -28,9 +28,6 @@
     "src/actions/phase.ts#passWindow": [
       "afterMandatoryDraw"
     ],
-    "src/actions/play.ts#operationAfterResolveIsQuiet": [
-      "onRezOrPlayOutOfFactionGainCredits"
-    ],
     "src/actions/run.ts#dailyBusinessShowSource": [
       "interruptFirstDrawBottomOne"
     ],
@@ -132,9 +129,6 @@
     ],
     "src/effects/hostingAndTrash/runnerInstalledTrashKinds.ts#applyRunnerInstalledTrashKinds": [
       "maxInstalledRunnerTrashesPerEncounter"
-    ],
-    "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts#fireSiAfterCorpRezOrPlay": [
-      "onRezOrPlayOutOfFactionGainCredits"
     ],
     "src/effects/rez/rezDuringRunHooks.ts#fireIceRezDuringRunHooks": [
       "oncePerTurnOnRezIceProtectingThisServerDuringRun"

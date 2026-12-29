@@ -2,10 +2,11 @@
  * Static declarations the loader copies onto a card. Each function runs at
  * the moment that declaration names.
  */
+import { fx } from "../../effects/ir/fx.js";
+import { noteInlineConditional } from "../triggers/inlineConditionalHooks.js";
 import { gainCredits } from "../keywordsAndCredits/gainCredits.js";
 import { placePowerCounters } from "../counters/powerCounters.js";
 import { runnerLink } from "../keywordsAndCredits/link.js";
-import { loseCredits } from "../keywordsAndCredits/spendCredits.js";
 import { placeRecurringCredits } from "../keywordsAndCredits/recurringCredits.js";
 import { rootServerOf } from "../hostingAndTrash/host.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
@@ -55,41 +56,53 @@ export function onCardRezzed(state: GameState, card: CardInstance): void {
   }
 }
 
-export function onCorpDrew(state: GameState, count: number): void {
-  if (count <= 0) return;
-  const draws = (state.turn.corpDrawsThisTurn ?? 0) + 1;
-  state.turn.corpDrawsThisTurn = draws;
-  if (draws === 1) return;
+/**
+ * The Corp drew cards: they are set aside, before the draw's checkpoint
+ * (CR 8.4.5a, 8.4.5b). System Outage: "Whenever the Corp draws 1 or more
+ * cards, if it is not the first time they have drawn cards this turn, they
+ * lose 1[credit]." The mandatory draw counts (CR 9.3.2b).
+ */
+export function onCorpDrew(state: GameState): void {
+  const nth = (state.turn.corpDrawsThisTurn ?? 0) + 1;
+  state.turn.corpDrawsThisTurn = nth;
+  if (nth === 1) return;
   // System Outage is a Runner current, active in the play area (CR 1.8.3a,
-  // 3.7.1b), not a card in a server.
-  const sources = [
-    ...rezzedWith(state, "corpLosesCreditsOnNonFirstDrawThisTurn"),
-    ...activeRunnerCurrentIds(state)
-      .filter((id) => !abilitiesSuppressed(state, id))
-      .map((id) => state.cards[id]!)
-      .filter((card) => card.corpLosesCreditsOnNonFirstDrawThisTurn),
-  ];
-  for (const card of sources) {
-    const n = card.corpLosesCreditsOnNonFirstDrawThisTurn ?? 0;
-    if (n <= 0) continue;
-    loseCredits(state, "corp", n, card.id);
-    log(
-      state,
-      `${card.title} — Corp loses ${n}¢ (not the first draw this turn) → ${state.corp.credits}¢.`,
-    );
+  // 3.7.1b).
+  for (const id of activeRunnerCurrentIds(state)) {
+    const card = state.cards[id]!;
+    const loss = card.corpLosesCreditsOnNonFirstDrawThisTurn ?? 0;
+    if (loss === 0 || abilitiesSuppressed(state, id)) continue;
+    noteInlineConditional(state, {
+      cardId: id,
+      abilityKey: "later-corp-draw-each-turn",
+      controller: "runner",
+      mandatory: true,
+      effect: fx.loseCredits("corp", loss),
+      logLine: `${card.title} becomes pending — the Corp's draw ${nth} this turn.`,
+    });
   }
 }
 
+/**
+ * The Runner drew cards: they are set aside, before the draw's checkpoint
+ * (CR 8.4.5a, 8.4.5b). Pālanā Foods: "The first time each turn the Runner
+ * draws a card, gain 1[credit]."
+ */
 export function onRunnerDrew(state: GameState): void {
   if (state.turn.runnerDrewThisTurn) return;
   state.turn.runnerDrewThisTurn = true;
-  for (const card of rezzedWith(state, "gainCreditOnFirstRunnerDrawEachTurn")) {
-    gainCredits(state, "corp", 1, card.id);
-    log(
-      state,
-      `${card.title} — gain 1¢ (first Runner draw this turn) → ${state.corp.credits}¢.`,
-    );
-  }
+  const identityId = state.corp.identityId;
+  const identity = state.cards[identityId];
+  if (!identity?.gainCreditOnFirstRunnerDrawEachTurn) return;
+  if (abilitiesSuppressed(state, identityId)) return;
+  noteInlineConditional(state, {
+    cardId: identityId,
+    abilityKey: "first-runner-draw-each-turn",
+    controller: "corp",
+    mandatory: true,
+    effect: fx.gainCredits("corp", 1),
+    logLine: `${identity.title} becomes pending — the Runner drew a card.`,
+  });
 }
 
 export function basicDrawBonus(state: GameState): number {

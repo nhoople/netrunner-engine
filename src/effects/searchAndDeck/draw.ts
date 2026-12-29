@@ -99,6 +99,8 @@ export function commitDraw(
       ? `Set aside 1 (CR ${CR.drawSetAside.number}).`
       : `Set aside ${n} (CR ${CR.drawSetAside.number}).`,
   );
+  if (side === "runner") onRunnerDrew(state);
+  else onCorpDrew(state);
   // On-draw conditionals mark from the set-aside zone diff at 10.3.1a (CR 8.4.5a).
   occurCheckpoint(
     state,
@@ -322,10 +324,6 @@ export function applyDrawPrimitive(
       }
       const n = drawCards(state, side, amount);
       // Bug fires from addSetAsideToHand (per drawn card id), not here.
-      if (side === "corp") {
-        onCorpDrew(state, n);
-      }
-      if (side === "runner" && n > 0) onRunnerDrew(state);
       log(
         state,
         `${side} draws ${n} (requested ${amount}) (CR ${CR.drawing.number}).`,

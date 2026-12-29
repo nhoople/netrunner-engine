@@ -738,6 +738,17 @@ describe("The Zwicky Group answers the first gain through an agenda's or operati
       expect(offer(gained(scene, "zwicky"), ZWICKY).offered).toBe(false);
     },
   );
+
+  it("drawn for Paywall Implementation on the Runner's turn, the card is offered again for Hedge Fund on the Corp's (CR 9.3.2b)", () => {
+    let s = newGame({
+      hq: ["paywall-implementation", "hedge-fund"],
+      corpIdentity: "the-zwicky-group-invisible-hands",
+    });
+    s = runArchives(nextRunner(play(s, "paywall-implementation-1")));
+    expect(offer(s, ZWICKY)).toEqual({ asked: "corp", offered: true });
+    s = play(nextCorp(toRunnerAction(choose(s, ZWICKY))), "hedge-fund-1");
+    expect(offer(s, ZWICKY)).toEqual({ asked: "corp", offered: true });
+  });
 });
 
 describe("PAD Tap counts the first gain through a card ability each turn (CR 9.3.2b)", () => {
@@ -800,7 +811,7 @@ describe("PAD Tap counts the first gain through a card ability each turn (CR 9.3
    */
   function padTapInstalled(corp: "sundew" | "paywall", gainBefore: boolean) {
     let s = newGame({
-      hq: ["sundew", "paywall-implementation"],
+      hq: ["sundew", "paywall-implementation", "hedge-fund"],
       grip: ["pad-tap"],
     });
     s.corp.credits = CORP_CREDITS; // enough to rez Sundew
@@ -834,6 +845,12 @@ describe("PAD Tap counts the first gain through a card ability each turn (CR 9.3
       expect(offer(after, PAD).offered).toBe(false);
     },
   );
+
+  it("used on the Runner's turn, it is offered again on the Corp's own first gain (CR 9.3.2b)", () => {
+    let s = usesPadTap(runArchives(padTapInstalled("paywall", false)));
+    s = nextCorp(toRunnerAction(s));
+    usesPadTap(play(s, "hedge-fund-1"));
+  });
 
   it("control: installed before any gain that turn, it is offered on the first one (CR 9.3.2b)", () => {
     const s = padTapInstalled("paywall", false);
