@@ -1063,7 +1063,7 @@
     "hayley-kaplan-universal-scholar#0": 2,
     "heartbeat#2": 4,
     "hearts-and-minds#0": 6,
-    "hedge-fund#0": 269,
+    "hedge-fund#0": 270,
     "helheim-servers#1": 5,
     "heliamphora#1": 4,
     "helium-3-deposit#0": 11,
@@ -1894,7 +1894,7 @@
     "strike-fund#0": 1,
     "strike-fund#1": 10,
     "study-guide#2": 8,
-    "sub-boost#0": 9,
+    "sub-boost#0": 10,
     "subcontract#1": 41,
     "subliminal-messaging#0": 3,
     "success#2": 7,
@@ -1903,7 +1903,7 @@
     "sudden-commandment#0": 13,
     "sunset#0": 5,
     "supercorridor#3": 4,
-    "superdeep-borehole#2": 10,
+    "superdeep-borehole#2": 11,
     "sure-gamble#0": 93,
     "surfer#0": 6,
     "surge#1": 3,
@@ -1953,7 +1953,7 @@
     "the-basalt-spire#0": 1,
     "the-basalt-spire#1": 1,
     "the-basalt-spire#2": 1,
-    "the-black-file#3": 6,
+    "the-black-file#3": 7,
     "the-board#2": 1,
     "the-class-act#1": 3,
     "the-class-act#2": 10,
@@ -2048,7 +2048,7 @@
     "turing#2": 2,
     "turntable#3": 6,
     "tycoon#2": 2,
-    "tyrs-hand#1": 5,
+    "tyrs-hand#1": 6,
     "tyson-observatory#1": 16,
     "ubiquitous-vig#1": 3,
     "ultraviolet-clearance#1": 3,
@@ -21112,7 +21112,7 @@
         "class": "play",
         "name": "Host this operation on a rezzed piece of ice as a condition counter with \"Host ice gains barrier and gains '[subroutine] End the run.' after its other subroutines.\"",
         "area": "area 1",
-        "tests": 9,
+        "tests": 10,
         "sweeps": 2
       }
     ],
@@ -21204,7 +21204,7 @@
         "ability": "superdeep-borehole#2",
         "class": "conditional",
         "area": "area 15",
-        "tests": 10,
+        "tests": 11,
         "sweeps": 2
       }
     ],
@@ -21747,7 +21747,7 @@
         "ability": "the-black-file#3",
         "class": "conditional",
         "area": "area 12",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 1
       }
     ],
@@ -22798,7 +22798,7 @@
         "class": "paid",
         "name": "tyrs-hand-prevent",
         "area": "area 11",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 4
       }
     ],
