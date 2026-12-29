@@ -146,26 +146,25 @@ function noteBadPublicityTaken(state: GameState): void {
       ]);
     }
   }
+  // Stryker disable MethodExpression,ConditionalExpression,LogicalOperator: equivalent: the checkpoint asks again, and a mark with no effect does nothing
+  const met = state.runner.installed.filter(
+    (id) =>
+      state.cards[id]!.onEachCorpBadPublicityTake &&
+      !abilitiesSuppressed(state, id),
+  );
+  // Stryker restore MethodExpression,ConditionalExpression,LogicalOperator
   noteStoredConditionals(
     state,
-    state.runner.installed
-      // Stryker disable MethodExpression,ConditionalExpression,LogicalOperator: equivalent: the checkpoint asks again, and a mark with no effect does nothing
-      .filter(
-        (id) =>
-          state.cards[id]!.onEachCorpBadPublicityTake &&
-          !abilitiesSuppressed(state, id),
-      )
-      // Stryker restore MethodExpression,ConditionalExpression,LogicalOperator
-      .map((id) => ({
-        // Stryker disable next-line StringLiteral: equivalent: the key tells apart abilities of one card, and no card has another of this sort
-        abilityKey: "on-each-corp-bad-publicity-take",
-        sourceId: id,
-        controller: "runner" as const,
-        // Stryker disable next-line BooleanLiteral: equivalent: nothing reads whether a waiting ability is mandatory
-        mandatory: true,
-        effectKey: "onEachCorpBadPublicityTake" as const,
-        logLine: `${state.cards[id]!.title} becomes pending — the Corp took bad publicity (time ${times} this turn).`,
-      })),
+    met.map((id) => ({
+      // Stryker disable next-line StringLiteral: equivalent: the key tells apart abilities of one card, and no card has another of this sort
+      abilityKey: "on-each-corp-bad-publicity-take",
+      sourceId: id,
+      controller: "runner" as const,
+      // Stryker disable next-line BooleanLiteral: equivalent: nothing reads whether a waiting ability is mandatory
+      mandatory: true,
+      effectKey: "onEachCorpBadPublicityTake" as const,
+      logLine: `${state.cards[id]!.title} becomes pending — the Corp took bad publicity (time ${times} this turn).`,
+    })),
   );
 }
 
