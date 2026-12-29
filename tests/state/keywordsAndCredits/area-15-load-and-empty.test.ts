@@ -11,10 +11,12 @@
  *   the cost was paid for, and follows each finished instruction. The card is
  *   still installed until then.
  * - CR 1.16.1: a cost is paid "all at once".
- * - CR 10.9.2: "When it is empty" is a trigger condition, and CR 9.6.6: a
- *   trigger condition looks for a change. A card saved by Fall Guy ("Prevent
- *   a player from trashing another installed resource") has not become empty
- *   again.
+ * - CR 10.9.1, 9.6.7: "empty" is a state, so "when it is empty" is a static
+ *   condition. A card saved by Fall Guy ("Prevent a player from trashing
+ *   another installed resource") is still empty, so its ability becomes
+ *   pending again (CR 9.6.7b to 9.6.7d) and the card is trashed all the same.
+ *   The CR does not say so outright; decided by Nathaniel on 2026-12-29, also
+ *   for "when there are no credits left".
  *
  * Every position is played with the game builder (tests/helpers/game.ts).
  * Both players' credits are set once, at the first action, since how they got
@@ -464,7 +466,7 @@ describe("Penumbral Toolkit's last credit pays part of a cost during a run (CR 1
     const after = act(asked, prevent);
     expect(after.runner.credits).toBe(s.runner.credits - 2);
     expect(after.corp.discardPile).toEqual([ADONIS]);
-    // The open question about an empty card saved by Fall Guy: see below.
+    // Still empty, so trashed all the same (CR 9.6.7; decided 2026-12-29).
     expect(after.runner.discardPile).toEqual([FALL_GUY, TOOLKIT]);
   });
 });
@@ -554,10 +556,9 @@ describe("Miss Bones is emptied by paying trash costs (CR 10.9.1, 10.3.4)", () =
     expect(credits(after, BONES)).toBe(1);
   });
 
-  // Whether "when there are no credits left on Miss Bones" is met again after
-  // the prevented trash is an open question (CR 9.6.7), so this test does not
-  // say where Miss Bones ends up.
-  it("with Fall Guy, the Runner is asked once the cost is paid; using him, the asset is trashed once and 2 credits were paid from the pool (CR 1.16.1a)", () => {
+  // "When there are no credits left on Miss Bones" is met again after the
+  // prevented trash (CR 9.6.7; decided 2026-12-29).
+  it("with Fall Guy, the Runner is asked once the cost is paid; using him, the asset is trashed once, 2 credits were paid from the pool, and Miss Bones is trashed all the same (CR 1.16.1a, 9.6.7)", () => {
     const s = oneLeft(["fall-guy"]);
     const asked = payWith(act(s, trashLast), 1);
     expect(fallGuyOffered(asked)).toBe(true);
@@ -565,8 +566,7 @@ describe("Miss Bones is emptied by paying trash costs (CR 10.9.1, 10.3.4)", () =
     const after = toRunnerAction(act(asked, prevent));
     expectStateDelta(s, after, { "runner.credits": -2 });
     expect(after.corp.discardPile).toEqual(ASSETS);
-    expect(timesIn(after.runner.discardPile, FALL_GUY)).toBe(1);
-    expect(credits(after, BONES)).toBe(0);
+    expect(after.runner.discardPile).toEqual([FALL_GUY, BONES]);
   });
 });
 
@@ -727,9 +727,9 @@ describe("Fall Guy and a resource's last counter (CR 10.9.1, 9.6.7, 9.9.4d)", ()
 });
 
 describe("a card saved by Fall Guy whose text says 'no credits left' (CR 1.10.4a, 10.3.5)", () => {
-  // Whether this older wording is met again while the card stays empty is an
-  // open question (CR 9.6.7), so this test does not say where it ends up.
-  it("Armitage Codebusting's sixth use gives its 2 credits and asks for Fall Guy; he is trashed once and no more credits come", () => {
+  // This older wording is met again while the card stays empty (CR 9.6.7;
+  // decided 2026-12-29).
+  it("Armitage Codebusting's sixth use gives its 2 credits and asks for Fall Guy; he is trashed once, no more credits come, and Armitage Codebusting is trashed all the same", () => {
     const id = "armitage-codebusting-1";
     let s = toRunnerAction(start([], ["armitage-codebusting", "fall-guy"]));
     s = takes("armitage-codebusting-take", 5)(install(s, FALL_GUY), id);
@@ -740,7 +740,7 @@ describe("a card saved by Fall Guy whose text says 'no credits left' (CR 1.10.4a
     expect(zone(asked, id)).toBe("runner:installed");
     const after = toRunnerAction(act(asked, prevent));
     expect(after.runner.credits).toBe(asked.runner.credits);
-    expect(timesIn(after.runner.discardPile, FALL_GUY)).toBe(1);
+    expect(after.runner.discardPile).toEqual([FALL_GUY, id]);
     expect(usesOf(after, id)).toEqual([]);
   });
 });

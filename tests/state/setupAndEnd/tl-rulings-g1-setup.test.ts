@@ -156,16 +156,17 @@ describe("GRNDL: Power Unleashed starts the game with 10 credits and 1 bad publi
 });
 
 describe("GRNDL: Power Unleashed against Valencia Estevez (CR 1.6.1a, 1.6.2)", () => {
-  // Open question, no ruling: GRNDL says "You start the game with ... 1 bad
-  // publicity" and Valencia says "The Corp starts the game with 1 bad
-  // publicity". Does the Corp start with 1 bad publicity (both set the same
-  // starting value) or 2 (each gives 1)? CR 1.6.1a and 1.6.2 order setup
-  // abilities but do not say whether these two add up. Not picked here.
-  // Filed to area 15 (bad publicity, CR 10.6) since area 16 is closed.
-  it.skip("G1-3 (unclear): does the Corp start with 1 bad publicity or 2? (CR 1.6.1a, 1.6.2; filed, area 15)", () => {
-    // No reading is asserted until the question has an answer. Unskipping
-    // it before then fails, so it cannot pass while checking nothing.
-    throw new Error("open question: write the answer's assertions first");
+  // GRNDL says "You start the game with ... 1 bad publicity" and Valencia says
+  // "The Corp starts the game with 1 bad publicity". The CR does not say
+  // whether the two add up, and there is no ruling. Decided by Nathaniel on
+  // 2026-12-29: 2. Each identity's change is made, the Corp's first
+  // (CR 1.6.2), and nothing says the second replaces the first.
+  it("G1-3: the Corp starts with 2 bad publicity and still 10 credits (CR 1.6.1a, 1.6.2)", () => {
+    const s = afterMulligans(
+      setup("grndl-power-unleashed", "valencia-estevez-the-angel-of-cayambe"),
+    );
+    expect(s.corp.badPublicity ?? 0).toBe(2);
+    expect(getPublicView(s, "corp").self.credits).toBe(10);
   });
 });
 
