@@ -66,9 +66,16 @@ const LOCATION_PROPERTIES: readonly string[] = [
   "removedFromGame",
 ];
 
-/** Every tracked property except a card's location and the credits. */
+/** What only its own procedure writes, a helper module of another one never. */
+const OWN_PROCEDURE_ONLY: readonly string[] = [
+  ...LOCATION_PROPERTIES,
+  ...CREDIT_PROPERTIES,
+  "tags",
+];
+
+/** Every other tracked property. */
 const ALL_BUT_LOCATION = TRACKED_PROPERTIES.filter(
-  (p) => !LOCATION_PROPERTIES.includes(p) && !CREDIT_PROPERTIES.includes(p),
+  (p) => !OWN_PROCEDURE_ONLY.includes(p),
 );
 
 /** Helper modules allowed to write the listed properties. */
@@ -91,6 +98,11 @@ const ALLOWLIST: Array<{
     path: "src/state/keywordsAndCredits/recurringCredits.ts",
     properties: ["recurringCredits"],
     why: "the one way recurring credits are placed and refilled (CR 1.10.5a)",
+  },
+  {
+    path: "src/state/keywordsAndCredits/tags.ts",
+    properties: ["tags"],
+    why: "giveTags and removeTags, the one way tags are taken or removed (CR 10.5.1, 10.5.4)",
   },
   {
     path: "src/state/turnAndActions/break.ts",
@@ -298,6 +310,22 @@ describe("procedure write guard (CR audit Phase 2)", () => {
     const pool = outside.filter((w) => w.property === "credits");
     expect(
       pool.filter((w) => !/^src\/(cards\/shortGame|demo\/)/.test(w.file)),
+    ).toEqual([]);
+  });
+
+  it("tags given or removed outside tags.ts fail the guard, even in a helper module (CR 10.5.1, 10.5.4)", () => {
+    const given = scanDirectWrites(SAMPLE).filter((w) => w.property === "tags");
+    expect(given.map((w) => w.text)).toEqual([
+      "state.runner.tags += 1",
+      "state.runner.tags = 0",
+    ]);
+    expect(
+      ALLOWLIST.filter((a) => allowed(a.path, "tags")).map((a) => a.path),
+    ).toEqual(["src/state/keywordsAndCredits/tags.ts"]);
+    expect(
+      outside
+        .filter((w) => w.property === "tags")
+        .map((w) => `${w.file}:${w.line}`),
     ).toEqual([]);
   });
 

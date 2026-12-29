@@ -225,6 +225,7 @@ export function applyHostKinds(
             },
           },
         ],
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         logLine: `${source.title} — may host 1 program or hardware from grip faceup.`,
       });
       return { ok: true };
@@ -598,6 +599,7 @@ export function applyHostKinds(
         // How many programs and hardware the grip holds is hidden from the
         // Corp unless the grip is revealed (CR 10.2.2a, 10.2.3b).
         optionCountHidden: !gripRevealed(state),
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         logLine: `${source.title} — host a program or hardware from grip with power = install cost.`,
       });
       return { ok: true };

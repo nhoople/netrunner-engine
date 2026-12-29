@@ -2,6 +2,7 @@
  * Primitive kinds for scoring and forfeiting agendas. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { runnerIsTagged } from "../../state/keywordsAndCredits/tags.js";
 import { markFaceupWithoutRez } from "../../state/rez/active.js";
 import {
   removeCardFromCurrentZone,
@@ -391,7 +392,7 @@ export function applyScoreAndForfeitKinds(
         if (!card) continue;
         if (
           card.onScoreIfRunnerTaggedPlaceAgendaCounter &&
-          (state.runner.tags ?? 0) <= 0
+          !runnerIsTagged(state)
         ) {
           log(
             state,

@@ -1,6 +1,6 @@
 /** `GameConfig` and `GameState`: the whole game. */
 
-import type { TrashCause } from "../hostingAndTrash/trash.js";
+import type { RunnerCardSet, TrashCause } from "../hostingAndTrash/trash.js";
 import type { CardInstance } from "./card.js";
 import type { CheckpointFrame, CheckpointSnapshot } from "./checkpoints.js";
 import type { LingeringEffect } from "./lingering.js";
@@ -242,6 +242,25 @@ export interface GameState {
     /** Why the card is being trashed, kept through the window (CR 1.14.5). */
     cause?: TrashCause | null;
   } | null;
+  /**
+   * Cards one instruction trashes together, while the interrupt window on it
+   * is open: none leaves until each has been decided (CR 9.9.4, 9.12.2a).
+   */
+  trashingTogether?: {
+    /** Cards the Runner has not yet passed on, with the zone each was in. */
+    undecided: { id: string; zone: string }[];
+    /** Cards nothing prevented, which will be trashed together. */
+    going: { id: string; zone: string }[];
+    /** Cards the Runner has been asked about: they are not asked about twice. */
+    kept: string[];
+    /**
+     * "Trash all": which cards those are is worked out again throughout the
+     * window (CR 9.9.2). Absent for announced targets (CR 1.15.2).
+     */
+    all?: RunnerCardSet;
+    by: "corp" | "runner" | null;
+    cause?: TrashCause;
+  };
   /** When true, skip trash-prevent interrupt (accepting pending trash). */
   suppressTrashPrevent?: boolean;
   /**

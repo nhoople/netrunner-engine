@@ -68,10 +68,10 @@ export type TrashPrimitive =
       pick: "first" | "choose";
     }
   /**
-   * Freelancer: trash up to `n` installed resources (decline or choose sequentially).
-   * `remaining` is internal for the recursive choice chain.
+   * Freelancer: choose up to `n` installed resources, then trash them together.
+   * `chosen` is what the engine adds as each is chosen.
    */
-  | { kind: "trash_up_to_n_resources"; n: number; remaining?: number }
+  | { kind: "trash_up_to_n_resources"; n: number; chosen?: string[] }
   /**
    * Paper Trail: trash every installed resource that has any of the listed
    * subtypes (e.g. connection / job).

@@ -37,6 +37,7 @@ export function effectResolutionBlocked(state: GameState): boolean {
     state.pendingTags ||
     state.pendingExpose ||
     state.pendingTrashPrevent ||
+    state.trashingTogether ||
     state.trace ||
     state.psi,
   );

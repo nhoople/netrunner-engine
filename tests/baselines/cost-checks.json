@@ -137,10 +137,6 @@
     "src/state/install/installRunner.ts": {
       "asks credits": 2
     },
-    "src/state/keywordsAndCredits/tags.ts": {
-      "asks credits": 1,
-      "compares pool": 1
-    },
     "src/state/rez/rez.ts": {
       "asks credits": 2,
       "compares pool": 1,

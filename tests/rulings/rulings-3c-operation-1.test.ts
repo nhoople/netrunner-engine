@@ -1360,6 +1360,33 @@ describe("Unleash (CR 8.6.7b, 10.3.4, 9.1.2a, 8.6.7f, 8.1.2, 1.15.2b, 1.15.3)", 
     expect(s.pendingChoice).toBeNull();
     expect(s.runner.hand).toHaveLength(start.runner.hand.length - 1);
   });
+
+  it("Unleash: Lycian Multi-Munition's subtypes are chosen as it is rezzed, before a subroutine is used (CR 8.1.2e, 9.1.2a)", () => {
+    const LYCIAN = "lycian-multi-munition-1";
+    let s = game({
+      hq: ["unleash", "lycian-multi-munition"],
+      grip: ["sure-gamble", "diesel"],
+    });
+    s = toCorpAction(toRunnerAction(corpInstall(s, LYCIAN, { ice: "hq" })));
+    s.runner.tags = 1; // how it came is not what the test is about
+    const credits = s.corp.credits;
+    s = play(s, UNLEASH);
+    s = choose(s, `unleash-rez:${LYCIAN}`);
+    expect(s.cards[LYCIAN]!.rezzed).toBe(true);
+    // Lycian asks first.
+    expect(s.pendingChoice?.sourceId).toBe(LYCIAN);
+    const labelled = (what: RegExp) =>
+      s.pendingChoice!.options.find((o) => what.test(o.label))!.id;
+    s = choose(s, labelled(/barrier/i));
+    expect(s.pendingChoice?.sourceId).toBe(LYCIAN);
+    s = choose(s, labelled(/done|stop|finish|no more/i));
+    // Then Unleash asks for a subroutine, once.
+    expect(optionIds(s)).toContain(`unleash-sub:${LYCIAN}:2`);
+    // "If this ice is a barrier, gain 1[credit] and end the run."
+    s = choose(s, `unleash-sub:${LYCIAN}:2`);
+    expect(s.pendingChoice).toBeNull();
+    expect(s.corp.credits).toBe(credits + 1);
+  });
 });
 
 // ---------------------------------------------------------------------------

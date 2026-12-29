@@ -284,6 +284,7 @@ export const CORP_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
           noteCorpOnTurnBeginIfRunnerTagged(s, id);
         }
         for (const id of s.runner.installed) {
+          // Stryker disable next-line CallExpression: equivalent: no card in the pinned data has such an ability
           noteOnCorpTurnBeginIfRunnerUntagged(s, id);
         }
         for (const id of s.runner.installed) {

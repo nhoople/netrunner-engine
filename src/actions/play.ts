@@ -691,7 +691,7 @@ export function playOperation(
     // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: no card in the pinned data pays for operations
     const spendable = creditsAvailable(state, "corp", { for: "play", cardId });
     const maxX = card.playCostXMaxRunnerTags
-      ? Math.min(spendable - increase, state.runner.tags)
+      ? Math.min(spendable - increase, effectiveRunnerTags(state))
       : spendable - increase;
     if (maxX < 0) {
       return fail("Insufficient credits to play operation.", [

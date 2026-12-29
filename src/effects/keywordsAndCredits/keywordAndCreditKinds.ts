@@ -16,7 +16,12 @@ import { quoteRezCost } from "../../state/rez/rez.js";
 import { noteCorpSpentAgendaCounters } from "../../state/keywordsAndCredits/costs.js";
 import { CR } from "../../timing/labels.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
-import { effectiveRunnerTags } from "../../state/keywordsAndCredits/tags.js";
+import {
+  effectiveRunnerTags,
+  giveTags,
+  removeTags,
+  runnerIsTagged,
+} from "../../state/keywordsAndCredits/tags.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import {
   offerMayChargeCard,
@@ -368,7 +373,7 @@ export function applyKeywordAndCreditKinds(
     }
 
     case "ka_market_forces": {
-      const tags = state.runner.tags;
+      const tags = effectiveRunnerTags(state);
       const want = tags * 3;
       const lost = loseCredits(state, "runner", want, sourceId);
       state.corp.credits += lost;
@@ -724,9 +729,8 @@ export function applyKeywordAndCreditKinds(
         return { ok: true };
       }
       state.runner.clicks -= 1;
-      (
-        state.runner as { qianjuPreventTagUntilNextTurn?: boolean }
-      ).qianjuPreventTagUntilNextTurn = true;
+      state.runner.tagsPreventedNextTime =
+        (state.runner.tagsPreventedNextTime ?? 0) + 1;
       log(state, `Qianju PT — lose [click]; prevent 1 tag until next turn.`);
       return { ok: true };
     }
@@ -746,13 +750,8 @@ export function applyKeywordAndCreditKinds(
     }
 
     case "give_tags_equal_to_runner_tags_min_1": {
-      const n = Math.max(1, state.runner.tags ?? 0);
-      state.runner.tags = (state.runner.tags ?? 0) + n;
-      state.turn.tagsGivenThisTurn = (state.turn.tagsGivenThisTurn ?? 0) + n;
-      log(
-        state,
-        `${source?.title ?? "Threat Level Alpha"} — give ${n} tag(s) → ${state.runner.tags}.`,
-      );
+      // "1 tag for each tag they have or, if none, 1 tag" (CR 1.9.4).
+      giveTags(state, Math.max(1, effectiveRunnerTags(state)), sourceId);
       return { ok: true };
     }
     case "may_spend_voting_machine_lose_click": {
@@ -852,7 +851,7 @@ export function applyKeywordAndCreditKinds(
     }
 
     case "gain_reality_threedee_credits": {
-      const tagged = (state.runner.tags ?? 0) > 0;
+      const tagged = runnerIsTagged(state);
       const amount = tagged ? 2 : 1;
       state.corp.credits += amount;
       log(
@@ -884,7 +883,7 @@ export function applyKeywordAndCreditKinds(
       return { ok: true };
     }
     case "universal_connectivity_fee_sub": {
-      if (state.runner.tags > 0) {
+      if (runnerIsTagged(state)) {
         loseCredits(state, "runner", creditsInPool(state, "runner"), sourceId);
         log(state, `UCF — tagged Runner loses all credits; trash ice.`);
         if (source?.type === "ice") {
@@ -1153,12 +1152,7 @@ export function applyKeywordAndCreditKinds(
     case "spend_x_remove_tags_resolve": {
       const x = action.amount ?? 0;
       payOffered(ctx, "runner", x);
-      const removed = Math.min(x, state.runner.tags);
-      state.runner.tags -= removed;
-      log(
-        state,
-        `Misdirection — spend ${x}¢ → remove ${removed} tag(s) (${state.runner.tags} remain).`,
-      );
+      removeTags(state, x, "runner");
       return { ok: true };
     }
 
@@ -1466,11 +1460,8 @@ export function applyKeywordAndCreditKinds(
     }
     case "give_bad_publicity_and_tag": {
       state.corp.badPublicity = (state.corp.badPublicity ?? 0) + 1;
-      state.runner.tags = (state.runner.tags ?? 0) + 1;
-      log(
-        state,
-        `Tallie Perrault — Corp takes 1 bad publicity; Runner takes 1 tag.`,
-      );
+      log(state, `Tallie Perrault — Corp takes 1 bad publicity.`);
+      giveTags(state, 1, sourceId);
       return { ok: true };
     }
     case "spend_caprice_nisei_secret": {

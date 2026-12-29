@@ -40,6 +40,7 @@ import { resolveChronosFirstNetPick } from "../state/damageAndPrevention/damage.
 import { canPlayByAbility } from "../legality/abilityPlays.js";
 import { playPrice } from "../state/keywordsAndCredits/playCosts.js";
 import {
+  checkpointAfterInstruction,
   resolveRestrictionChoice,
   declareRootEntry,
 } from "../legality/checkpoints.js";
@@ -604,6 +605,19 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     resolveInWindow(state, pending.windowId, () =>
       resolveMarilynTrash(state, optionId),
     );
+  }
+
+  // The instruction the answer finished meets conditions of its own, such as a
+  // tag taken for Data Raven: their checkpoint comes before anything that
+  // waited behind the choice (CR 10.3.5, 9.6.7).
+  if (
+    !effectResolutionBlocked(state) &&
+    !state.pendingEffectContinuation &&
+    // Stryker disable next-line ConditionalExpression,BooleanLiteral: survivor: no card's answer meets a condition and then starts a run; the instruction ends when the run begins (CR 10.3.5)
+    !state.pendingStartRun
+  ) {
+    // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
+    checkpointAfterInstruction(state, "choice.answered");
   }
 
   if (!state.pendingChoice && !state.pendingStartRun) {

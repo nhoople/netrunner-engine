@@ -549,7 +549,7 @@ describe("Amanuensis (CR 9.6.5c, 1.14.5a)", () => {
     return s;
   }
 
-  it.skip("Amanuensis: a tag the Corp removes to play End of the Line does not let the Runner draw (ruling 1; filed, area 15, CR 1.14.5a: the Runner is offered the draw when the Corp removes the tag)", () => {
+  it("Amanuensis: a tag the Corp removes to play End of the Line does not let the Runner draw (ruling 1)", () => {
     let s = act(tagged(), {
       type: "play_operation",
       cardId: "end-of-the-line-1",
@@ -562,7 +562,7 @@ describe("Amanuensis (CR 9.6.5c, 1.14.5a)", () => {
     expect(s.runner.hand).toHaveLength(1);
   });
 
-  it.skip("Amanuensis: control, the Runner removes a tag with the basic action and may spend the counter to draw 2 cards (ruling 1; filed, area 15, CR 9.6.5a: the basic action never offers the draw)", () => {
+  it("Amanuensis: control, the Runner removes a tag with the basic action and may spend the counter to draw 2 cards (ruling 1)", () => {
     let s = act(endTurn(tagged()), { type: "basic_remove_tag" });
     expect(s.runner.tags).toBe(1);
     expect(asked(s)).toEqual({ chooser: "runner", sourceId: AMANUENSIS });

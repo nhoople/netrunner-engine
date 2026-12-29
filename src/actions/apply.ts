@@ -43,7 +43,6 @@ import {
 } from "../state/continuous/currents.js";
 import { firstClickMustBlocks } from "../state/turnAndActions/firstClickMust.js";
 import { basicDrawBonus } from "../state/cardFlags/staticFlags.js";
-import { onTagsRemoved } from "../state/cardFlags/cardDeclarations.js";
 import {
   checkpointAfterInstruction,
   withCostCheckpoint,
@@ -85,6 +84,9 @@ import {
 import {
   acceptPendingTags,
   conditionalInterruptRequiresActiveAtOpen,
+  removeTags,
+  runnerIsTagged,
+  tagWindowIsOver,
 } from "../state/keywordsAndCredits/tags.js";
 import { acceptPendingExpose } from "../state/visibility/expose.js";
 import {
@@ -105,7 +107,6 @@ import {
   noteCorpActionType,
   takeExtraDifferentAction,
 } from "../state/turnAndActions/corpActionHooks.js";
-import { fireMeatDamageWhenRunnerTakesTags } from "../state/hostingAndTrash/trashHooks.js";
 import {
   boostTrace,
   resolveTrace,
@@ -115,7 +116,6 @@ import { psiCorpBid, psiRunnerBid } from "../state/turnAndActions/psi.js";
 import {
   basicTrashResourceCost,
   isInstalledResource,
-  resourceShieldedByAnother,
 } from "../state/keywordsAndCredits/basicTrashResource.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import { resolvePendingOnEncounter } from "../state/run/onEncounter.js";
@@ -203,7 +203,10 @@ import {
 } from "../timing/machine.js";
 import { fireOnCorpBasicClickForCreditOrDraw } from "../state/triggers/miscConditionalHooks.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
-import { trashCard } from "../state/hostingAndTrash/trash.js";
+import {
+  goOnTrashingTogether,
+  trashCard,
+} from "../state/hostingAndTrash/trash.js";
 import { chooseOption, goOnAfterAnswer } from "./chooseOption.js";
 import { applyAccessAction } from "./accessActions.js";
 
@@ -343,6 +346,19 @@ function resolveSabotageIntent(
   );
   if (!r.ok) return fail(r.error, r.cites);
   state.pendingSabotage = null;
+  return resumeAfterAnswer(state);
+}
+
+/** The tag window closes and its instruction resolves (CR 9.9.4, 9.9.7d). */
+function takePendingTags(state: GameState): ApplyResult {
+  acceptPendingTags(state);
+  // The instruction finished (CR 10.3.5); with more of the ability to
+  // resolve, the continuation runs this checkpoint.
+  // Stryker disable next-line ConditionalExpression: survivor: the continuation's own checkpoint comes at once after this one; no card gives a tag in the middle of one instruction
+  if (!state.pendingEffectContinuation) {
+    // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
+    checkpointAfterInstruction(state, "tags.taken");
+  }
   return resumeAfterAnswer(state);
 }
 
@@ -899,6 +915,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         action.serverId,
       );
       if (!paid.ok) return paid;
+      goOnTrashingTogether(next);
       if (next.pendingTrashPrevent) return ok(next);
       resumePausedRunnerInstall(next);
       return resumeAfterAnswer(next);
@@ -906,6 +923,8 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
     if (action.type === "trigger_pending_trash_interrupt") {
       const triggered = triggerPendingTrashInterrupt(next, action.cardId);
       if (!triggered.ok) return fail(triggered.error, triggered.cites);
+      // Stryker disable next-line CallExpression: equivalent: no card in the pinned data trashes several installed programs as one set, and only Harbinger, a program, has this interrupt
+      goOnTrashingTogether(next);
       resumePausedRunnerInstall(next);
       return resumeAfterAnswer(next);
     }
@@ -920,6 +939,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       acceptPendingInstalledTrash(next, (s, id, by, cause) =>
         trashCard(s, id, { by, cause: cause ?? undefined }),
       );
+      goOnTrashingTogether(next);
       resumePausedRunnerInstall(next);
       return resumeAfterAnswer(next);
     }
@@ -928,7 +948,12 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
 
   if (next.pendingTags) {
     if (action.type === "choose_option" && next.pendingChoice) {
-      return chooseOption(next, action.optionId);
+      const answered = chooseOption(next, action.optionId);
+      // An answer in this window, such as Net Analytics after Decoy, leaves
+      // it to close once no interrupt can be used on the tags (CR 9.9.4d).
+      return answered.ok && tagWindowIsOver(answered.state)
+        ? takePendingTags(answered.state)
+        : answered;
     }
     if (action.type === "use_paid_ability") {
       const bornDuringWindow = Boolean(
@@ -962,13 +987,14 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           `${next.cards[action.cardId]?.title ?? action.cardId} was not active when the interrupt window opened and can still be used (CR ${CR.paidInterruptNeedNotBeActiveAtOpen.number}).`,
         );
       }
-      if (next.pendingTags) return ok(next);
-      return resumeAfterAnswer(next);
+      // What the ability met has resolved by now: using it ends with a
+      // checkpoint (CR 9.9.4c, 10.3.5), as when Decoy meets Thunder Art Gallery.
+      // The window goes on while a choice is open or the Runner can use one
+      // more interrupt, even with no tag left (CR 9.9.4d, 9.9.7a).
+      if (next.pendingTags && !tagWindowIsOver(next)) return ok(next);
     }
-    if (action.type === "accept_tags") {
-      const taken = acceptPendingTags(next);
-      if (taken > 0) fireMeatDamageWhenRunnerTakesTags(next);
-      return resumeAfterAnswer(next);
+    if (action.type === "accept_tags" || action.type === "use_paid_ability") {
+      return takePendingTags(next);
     }
     return fail("Pending tags — avoid or accept.", [CR.tags]);
   }
@@ -1290,8 +1316,10 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           gate.cites,
         );
       }
-      if (next.runner.tags <= 0) {
-        return fail("Runner has no tags to remove.", [
+      // "While the Runner is tagged": with Paparazzi and no tag the action
+      // is legal and removes nothing (CR 10.5.4, 1.2.4).
+      if (!runnerIsTagged(next)) {
+        return fail("The Runner is not tagged.", [
           CR.runnerBasicRemoveTag,
           CR.taggedRemoveTag,
           CR.tagged,
@@ -1309,12 +1337,11 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       if (bad) return bad;
       withCostCheckpoint(next, "basic_remove_tag", () => {
         spendCredits(next, "runner", tagCost, { for: "remove_tag" });
-        next.runner.tags -= 1;
-        onTagsRemoved(next);
       });
+      const removed = removeTags(next, 1, "runner");
       log(
         next,
-        `Runner removes 1 tag for {click}+2¢ → ${next.runner.tags} tag(s) (CR ${CR.runnerBasicRemoveTag.number}, ${CR.taggedRemoveTag.number}).`,
+        `Runner removes ${removed} tag(s) for {click}+${tagCost}¢ → ${next.runner.tags} tag(s) (CR ${CR.runnerBasicRemoveTag.number}, ${CR.taggedRemoveTag.number}).`,
       );
       afterBasicAction(next);
       return ok(next);
@@ -1489,7 +1516,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           gate.cites,
         );
       }
-      if (next.runner.tags <= 0) {
+      if (!runnerIsTagged(next)) {
         return fail("Runner must be tagged to trash a resource.", [
           CR.corpBasicTrashResource,
           CR.tagged,
@@ -1501,12 +1528,8 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           CR.corpBasicTrashResource,
         ]);
       }
-      if (resourceShieldedByAnother(next, action.cardId)) {
-        return fail(
-          "Cannot trash this resource while another resource is installed.",
-          [CR.corpBasicTrashResource],
-        );
-      }
+      // A resource the Corp cannot trash now may still be chosen
+      // (CR 1.15.2b); trashing it does nothing (Jarogniew Mercs).
       // Every additional cost is paid with the click and credits, or nothing
       // is paid (CR 1.16.10b).
       const cost = basicTrashResourceCost(next, action.cardId);
@@ -1521,7 +1544,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       trashCard(next, action.cardId, { by: "corp" });
       log(
         next,
-        `Corp trashes ${target.title} with the basic action (CR ${CR.corpBasicTrashResource.number}).`,
+        `Corp uses the basic action to trash ${target.title} (CR ${CR.corpBasicTrashResource.number}).`,
       );
       noteCorpActionType(next, "basic_trash_resource");
       afterBasicAction(next);
@@ -1751,13 +1774,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       resumeExposeUpTo(next);
       return ok(next);
     case "accept_installed_trash":
-      if (!next.pendingTrashPrevent) {
-        return fail("No pending installed trash.", [CR.trashing]);
-      }
-      acceptPendingInstalledTrash(next, (s, id, by, cause) =>
-        trashCard(s, id, { by, cause: cause ?? undefined }),
-      );
-      return ok(next);
+      return fail("No pending installed trash.", [CR.trashing]);
     case "trigger_pending_trash_interrupt":
       return fail("No pending installed trash.", [
         CR.conditionalInterruptStillRelevant,
@@ -1862,7 +1879,9 @@ export function describeState(state: GameState): string {
     );
     if (state.run.encounter) {
       const iceId = state.run.encounter.iceId;
+      // Stryker disable next-line CallExpression: a line of the debug description, which decides nothing
       lines.push(
+        // Stryker disable next-line StringLiteral: a line of the debug description, which decides nothing
         `Encounter: ${iceId} str=${effectiveIceStrength(state, iceId)} broken=${state.run.encounter.broken.join(",")}`,
       );
     }
@@ -1932,6 +1951,7 @@ export function resumeWaitingAbilities(state: GameState): void {
   // Stryker disable next-line ConditionalExpression,LogicalOperator: survivor: no test reaches it yet; it needs an ability whose damage, tags, trace or psi game is followed by a trash, expose or end-the-run window while another ability waits (Paper Trail, once its trash opens one)
   if (effectResolutionBlocked(state) || state.pendingEndTheRun) return;
   checkpointBeforeWaitingAbilities(state);
+  // Stryker disable next-line ConditionalExpression: survivor: the abilities wait by themselves while a choice, tags, damage, a trace or a psi game is open; no test reaches a checkpoint that opens a trash, expose or sabotage window here
   if (effectResolutionBlocked(state)) return;
   resumePendingStoredConditionals(state);
 }

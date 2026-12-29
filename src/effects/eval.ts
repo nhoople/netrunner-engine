@@ -792,9 +792,7 @@ export function resumePendingEffectContinuation(state: GameState): void {
   if (!r.ok) {
     log(state, `Effect continuation failed: ${r.error}`);
   }
-  if (!effectResolutionBlocked(state)) {
-    resumePendingEffectContinuation(state);
-  }
+  resumePendingEffectContinuation(state);
 }
 
 /**

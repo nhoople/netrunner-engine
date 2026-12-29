@@ -5,8 +5,8 @@
     "rulings": 1461,
     "cards": 893,
     "superseded": 200,
-    "fullyTested": 937,
-    "partlyTested": 300,
+    "fullyTested": 940,
+    "partlyTested": 297,
     "filed": 179,
     "unreachable": 45,
     "uncited": 0
@@ -23,16 +23,16 @@
     {
       "type": "resource",
       "rulings": 179,
-      "fullyTested": 112,
-      "partlyTested": 45,
+      "fullyTested": 113,
+      "partlyTested": 44,
       "filed": 19,
       "uncited": 0
     },
     {
       "type": "identity",
       "rulings": 175,
-      "fullyTested": 110,
-      "partlyTested": 42,
+      "fullyTested": 111,
+      "partlyTested": 41,
       "filed": 20,
       "uncited": 0
     },
@@ -71,8 +71,8 @@
     {
       "type": "hardware",
       "rulings": 124,
-      "fullyTested": 76,
-      "partlyTested": 35,
+      "fullyTested": 77,
+      "partlyTested": 34,
       "filed": 9,
       "uncited": 0
     },
@@ -253,9 +253,9 @@
       "rulings-2-asset-1.test.ts › Amani Senai: scoring the first Medical Breakthrough gives a base trace strength of 3, its lowered advancement requirement (ruling 1; filed, area 11, CR 10.8.1: the trace has no base strength from the lowered requirement)"
     ],
     "amanuensis#1": [
-      "rulings-3b-hardware-1.test.ts › Amanuensis: control, the Runner removes a tag with Networking and may spend the counter to draw 2 cards (ruling 1; CR 9.6.5a)",
-      "rulings-3b-hardware-1.test.ts › Amanuensis: a tag the Corp removes to play End of the Line does not let the Runner draw (ruling 1; filed, area 15, CR 1.14.5a: the Runner is offered the draw when the Corp removes the tag)",
-      "rulings-3b-hardware-1.test.ts › Amanuensis: control, the Runner removes a tag with the basic action and may spend the counter to draw 2 cards (ruling 1; filed, area 15, CR 9.6.5a: the basic action never offers the draw)"
+      "rulings-3b-hardware-1.test.ts › Amanuensis: a tag the Corp removes to play End of the Line does not let the Runner draw (ruling 1)",
+      "rulings-3b-hardware-1.test.ts › Amanuensis: control, the Runner removes a tag with the basic action and may spend the counter to draw 2 cards (ruling 1)",
+      "rulings-3b-hardware-1.test.ts › Amanuensis: control, the Runner removes a tag with Networking and may spend the counter to draw 2 cards (ruling 1; CR 9.6.5a)"
     ],
     "amaze-amusements#1": [
       "rulings-upgrade.test.ts › AMAZE Amusements: trashed by Political Operative, not while accessed, its ability does not persist (ruling 1)"
@@ -2123,8 +2123,7 @@
       "rulings-3b-asset-2.test.ts › Janaína “JK” Dumont Kindelán: the Corp still takes the 3 credits that were on her when she went to HQ (ruling 1; follow-up; filed, area 11, CR 9.5.5: the credits are lost as the cost is paid, so the Corp gains 0)"
     ],
     "jarogniew-mercs#1": [
-      "rulings-2-resource-1.test.ts › Jarogniew Mercs: installed with no tags, it gets 4 power counters, 3 plus the tag it gives (ruling 1)",
-      "rulings-2-resource-1.test.ts › Jarogniew Mercs: The All-Seeing I cannot trash it while another resource is installed; only the other resource is trashed (ruling 1; follow-up; filed, cut C, CR 1.2.1: The All-Seeing I trashes it with another resource installed)"
+      "rulings-2-resource-1.test.ts › Jarogniew Mercs: installed with no tags, it gets 4 power counters, 3 plus the tag it gives (ruling 1)"
     ],
     "jeeves-model-bioroids#1": [
       "rulings-2-asset-1.test.ts › Jeeves Model Bioroids: clicking for 3 credits is spending 3 clicks on the same action, but only if it is rezzed while all 3 are spent (ruling 1; filed, area 11, CR 9.6.6: clicking for credits is not counted as spending clicks on one action)"
@@ -4016,8 +4015,8 @@
       "rulings-operation.test.ts › Seamless Launch: placing counters is not advancing, so Oaktown Renovation gains nothing (ruling 3)"
     ],
     "sebastiao-souza-pessoa-activist-organizer#1": [
-      "rulings-3c-identity-1.test.ts › Sebastião Souza Pessoa: control, at an inner Funhouse Acme Consulting adds no tag, so he may install Kati Jones for 0 (ruling 1)",
-      "rulings-3c-identity-1.test.ts › Sebastião Souza Pessoa: with Acme Consulting's additional tag at the outermost ice he already had a tag, so Funhouse's tag offers no install (ruling 1; filed, area 15, CR 1.9.4: the additional tag is not counted, so the install is offered)"
+      "rulings-3c-identity-1.test.ts › Sebastião Souza Pessoa: with Acme Consulting's additional tag at the outermost ice he already had a tag, so Funhouse's tag offers no install (ruling 1)",
+      "rulings-3c-identity-1.test.ts › Sebastião Souza Pessoa: control, at an inner Funhouse Acme Consulting adds no tag, so he may install Kati Jones for 0 (ruling 1)"
     ],
     "sebastiao-souza-pessoa-activist-organizer#2": [
       "rulings-3c-identity-1.test.ts › Sebastião Souza Pessoa: being tagged through Paparazzi is not having a tag, so his first tag lets him install Kati Jones for 0 (ruling 2)",
@@ -5249,7 +5248,6 @@
     "airbladex-jsrf-ed#2",
     "airbladex-jsrf-ed#4",
     "always-have-a-backup-plan#1",
-    "amanuensis#1",
     "amelia-earhart#1",
     "anansi#1",
     "angel-arena#1",
@@ -5352,7 +5350,6 @@
     "information-sifting#1",
     "jackpot#1",
     "janaina-jk-dumont-kindelan#1",
-    "jarogniew-mercs#1",
     "jemison-astronautics-sacrifice-audacity-success#1",
     "jesminder-sareen-girl-behind-the-curtain#3",
     "jinja-city-grid#1",
@@ -5460,7 +5457,6 @@
     "sadyojata#3",
     "salsette-slums#1",
     "sandstone#2",
-    "sebastiao-souza-pessoa-activist-organizer#1",
     "semak-samun#3",
     "sensie-actors-union#2",
     "service-outage#1",

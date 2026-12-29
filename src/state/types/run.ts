@@ -240,6 +240,8 @@ export interface RunState {
   endAfterPaidAbilityWindow?: boolean;
   /** Bandwidth: tags given that remove on successful run. */
   bandwidthTagsToRemoveOnSuccess?: number;
+  /** Whether this run is the first successful one on its server this turn (Alice). */
+  firstSuccessOnServerThisTurn?: boolean;
   /** Transport Monopoly-class: this run cannot be declared successful. */
   cannotDeclareSuccessful?: boolean;
   accessedCardIds: string[];

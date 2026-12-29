@@ -1506,7 +1506,8 @@ describe("the-automata-initiative", () => {
         must(moved);
         s = moved.state;
         expect(s.servers.hq.root).toContain("up-m");
-        expect(s.servers["remote-1"]!.root).not.toContain("up-m");
+        // Left empty, the remote server is gone (CR 10.3.1h).
+        expect(s.servers["remote-1"]).toBeUndefined();
       });
 
       it("usableFromRunnerScoreArea lists a Corp click ability at the take-action step", () => {

@@ -179,8 +179,16 @@ describe("blanked Runner run triggers (CR 9.12.1d)", () => {
         ),
       "comet-1",
       // Easy Mark: "Gain 3[credit]." It costs 0.
-      (s) =>
-        play(takeOffer(play(s, "easy-mark-1"), "decl:comet"), "easy-mark-2"),
+      (s) => {
+        const played = play(s, "easy-mark-1");
+        if (played.pendingChoice) {
+          expect(played.pendingChoice.options.map((o) => o.id)).toEqual([
+            "decl:comet",
+            "decl:decline",
+          ]);
+        }
+        return play(takeOffer(played, "decl:comet"), "easy-mark-2");
+      },
     );
     for (const { before, after } of [unblanked, blanked]) {
       expect(after.runner.credits).toBe(before.runner.credits + 6);

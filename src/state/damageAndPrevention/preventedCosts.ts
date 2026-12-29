@@ -1,7 +1,7 @@
 /**
  * Costs that cannot be paid because a mandatory interrupt or static ability
- * would prevent part of them (CR 1.16.1b): a tag while Jesminder Sareen or
- * Dorm Computer prevents it, net damage while Guru Davinder does, any damage
+ * would prevent part of them (CR 1.16.1b): a tag while Jesminder Sareen,
+ * Qianju PT or Dorm Computer prevents it, net damage while Guru Davinder does, any damage
  * while Leverage or The Noble Path does.
  */
 import { abilitiesSuppressed } from "../continuous/abilities.js";
@@ -38,6 +38,7 @@ export function tagCostPrevented(
 ): boolean {
   if (amount <= 0 || cannotBeAvoided) return false;
   if (state.run?.preventAllTagsThisRun) return true;
+  if ((state.runner.tagsPreventedNextTime ?? 0) > 0) return true;
   const run = runForTags(state);
   return (
     run !== null &&

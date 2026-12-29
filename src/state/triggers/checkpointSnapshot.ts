@@ -7,6 +7,7 @@ import type {
   CheckpointSnapshot,
 } from "../types/checkpoints.js";
 import type { GameState } from "../types/game.js";
+import { effectiveRunnerTags } from "../keywordsAndCredits/tags.js";
 
 /** Capture the current "had" facts at the start of 10.3.1a. */
 export function captureCheckpointFacts(state: GameState): CheckpointFacts {
@@ -30,6 +31,7 @@ export function captureCheckpointFacts(state: GameState): CheckpointFacts {
     runnerCredits: state.runner.credits,
     corpTags: state.corp.tags ?? 0,
     runnerTags: state.runner.tags ?? 0,
+    runnerTagsCounted: effectiveRunnerTags(state),
   };
 }
 

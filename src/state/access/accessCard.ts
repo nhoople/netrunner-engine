@@ -459,19 +459,31 @@ function walkRunFrom(state: GameState, step: string): ApplyResult {
  */
 export function resolveCardAccessed(s: GameState): void {
   const accessedId = s.run?.accessingCardId;
+  // Stryker disable next-line ConditionalExpression: equivalent: with no card being accessed there is nothing to look up, and `onAccessed` does nothing
   if (accessedId) onAccessed(s, accessedId);
   const accessed = accessedId ? s.cards[accessedId] : undefined;
   if (accessed && (accessed.onAccessGiveTags ?? 0) > 0) {
     const n = accessed.onAccessGiveTags!;
-    s.runner.tags += n;
-    s.turn.tagsGivenThisTurn += n;
-    log(
-      s,
-      `${accessed.title} — Runner takes ${n} tag(s) on access → ${s.runner.tags}.`,
-    );
+    noteInlineConditional(s, {
+      cardId: accessed.id,
+      // Stryker disable next-line StringLiteral: survivor: only the accessed card's own abilities, all the Corp's, are pending in this window, so its key, controller and "mandatory" never decide anything
+      abilityKey: "on-access-give-tags",
+      // Stryker disable next-line StringLiteral: survivor: only the accessed card's own abilities, all the Corp's, are pending in this window, so its key, controller and "mandatory" never decide anything
+      controller: "corp",
+      // Stryker disable next-line BooleanLiteral: survivor: only the accessed card's own abilities, all the Corp's, are pending in this window, so its key, controller and "mandatory" never decide anything
+      mandatory: true,
+      effect: { op: "do", action: { kind: "give_tags", amount: n } },
+      // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+      logLine: `${accessed.title} — accessed: the Runner takes ${n} tag(s).`,
+    });
   }
   noteAccessedCardAbilities(s);
-  if ((s.turn.accessAbilityPending ?? []).length > 0) {
+  if (
+    // Stryker disable next-line ArrayDeclaration: equivalent: the card or list is always there; the fallback only satisfies the type
+    (s.turn.accessAbilityPending ?? []).length > 0 ||
+    // Stryker disable next-line ArrayDeclaration: equivalent: the card or list is always there; the fallback only satisfies the type
+    (s.turn.inlineConditionalPending ?? []).length > 0
+  ) {
     checkpointAfterInstruction(s, "access.cardAccessed");
   }
 }

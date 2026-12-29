@@ -434,6 +434,7 @@ export function applyResolveKinds(
           iceIds: rest,
         },
       };
+      // Stryker disable next-line ConditionalExpression: equivalent: with nothing open, what is put off goes on at once
       if (effectResolutionBlocked(state)) {
         deferContinuationBefore(state, { sourceId, effects: [next] });
         return { ok: true };

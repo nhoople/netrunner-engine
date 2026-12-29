@@ -272,3 +272,27 @@ describe("Cordyceps with no hosted virus counter cannot swap (printed text: the 
     expect(swapOffered(s)).toBe(true);
   });
 });
+
+describe("the turn's first successful run on a central server (CR 9.6.5c)", () => {
+  it.each(["hq", "rd", "archives"] as const)(
+    "a successful run on %s after one on a remote server this turn still offers the swap (CR 9.6.5c)",
+    (server) => {
+      let s = newGame({
+        hq: ["enigma", "ice-wall", "pad-campaign"],
+        grip: ["cordyceps"],
+      });
+      s = corpInstall(s, "enigma-1", { ice: server });
+      s = corpInstall(s, "pad-campaign-1", "new");
+      const remote = serverOf(s, "pad-campaign-1");
+      s = corpInstall(s, "ice-wall-1", { ice: remote });
+      s = runnerInstall(toRunnerAction(s), "cordyceps-1");
+      s = passRun(startRun(s, remote, "initiation", 0));
+      while (s.run) s = passRun(s);
+      expect(s.turn.successfulRunCountThisTurn).toBe(1);
+      expect(swapOffered(s)).toBe(false);
+
+      s = passRun(startRun(toRunnerAction(s), server, "initiation", 0));
+      expect(swapOffered(s)).toBe(true);
+    },
+  );
+});

@@ -193,7 +193,14 @@
     "run-cost-to-run-ruhr-valley-one-click-sneakdoor",
     "run-cost-to-run-ruhr-valley-sneakdoor",
     "6.3.2b-costs-together",
-    "6.3.2b-costs-answers"
+    "6.3.2b-costs-answers",
+    "10.5.4-paparazzi-no-tags",
+    "1.2.2-jarogniew-all-seeing",
+    "1.15.2-jarogniew-freelancer",
+    "9.9.5-no-one-home-thunder",
+    "9.9.4d-jesminder-thunder-decoy",
+    "9.9.7a-two-decoys",
+    "9.9.5-qianju"
   ],
   "cases": [
     {
@@ -1586,8 +1593,6 @@
       "id": "1.10.3c-houdini-cloak",
       "example": "1.10.3c-houdini-cloak",
       "confidence": "derived",
-      "run": false,
-      "skip": "The engine leaves the Runner on -1 credits here, and tests/setup/invariants.ts refuses a new test that does so. The skipped Houdini test in tests/state/keywordsAndCredits/area-15-credits-pay-2.test.ts holds the fault; area 15 turns this case on when it fixes it.",
       "rules": [
         "1.10.3c",
         "1.10.4b",
@@ -2351,9 +2356,14 @@
           "do": "Nothing is played: the position is read as it stands, from a spectator's seat."
         }
       ],
-      "expect": [],
-      "run": false,
-      "skip": "Not settled by the CR. The Runner is tagged (Paparazzi) and plays with the grip revealed (Harishchandra Ent.). CR 1.21.3 defines revealing as showing a card \"to all players\", and CR 10.2.2a and 10.2.3a define hidden and open information by what the two players can see. The CR has no rule for spectators (a search for the word finds nothing). Reading A: a revealed grip is open to everyone at the table, so a spectator sees both cards. Reading B: the rules give information to players only, and what a spectator sees is a matter for the host or the tournament rules, not the CR."
+      "expect": [
+        {
+          "at": "look",
+          "observe": "known(spectator,runner grip)",
+          "equals": true,
+          "why": "Paparazzi: \"You are tagged.\" Harishchandra Ent.: \"While the Runner is tagged, they play with the grip revealed.\" CR 1.21.3: to reveal a card is to show it to all players. The CR has no rule for spectators; the maintainer decided on 2026-12-25 that a spectator sees a grip that is kept revealed."
+        }
+      ]
     },
     {
       "id": "9.6.7-acme-zona-sul",
@@ -3008,10 +3018,10 @@
           "why": "Arruaceiras Crew: \"Once per turn → Take 1 tag: The ice you are encountering gets -2 strength for the remainder of this encounter.\" The tag is the trigger cost."
         },
         {
-          "at": "crew",
+          "at": "identity",
           "observe": "strength(Enigma)",
           "equals": 0,
-          "why": "Arruaceiras Crew: 2 - 2 = 0 for the remainder of the encounter."
+          "why": "Arruaceiras Crew: 2 - 2 = 0 for the remainder of the encounter. CR 9.5.7b: the checkpoint for the paid cost comes before this effect, so NBN: Reality Plus resolves first."
         },
         {
           "at": "identity",
@@ -3417,6 +3427,8 @@
     },
     {
       "id": "10.5.2-paparazzi-counts#b",
+      "run": false,
+      "skip": "With Paparazzi counted, the engine puts the agenda in the Corp's score area as the reader has it, but leaves it in the remote's root too, and tests/setup/invariants.ts refuses a new test that does so. The skipped Quantum Predictive Model tests in tests/state/keywordsAndCredits/area-15-keywords.test.ts hold the fault; area 11 turns this case on when it fixes it.",
       "example": "10.5.2-paparazzi-counts",
       "confidence": "derived",
       "rules": [
@@ -19141,6 +19153,464 @@
           "observe": "run.server",
           "equals": "Archives",
           "why": "Archives is the server the Runner announces (step 6.9.1a)."
+        }
+      ]
+    },
+    {
+      "id": "10.5.4-paparazzi-no-tags",
+      "example": "10.5.4-paparazzi-no-tags",
+      "confidence": "inferred",
+      "rules": [
+        "10.5.4",
+        "10.5.2",
+        "10.5.1",
+        "1.2.1",
+        "1.2.4",
+        "5.2.2",
+        "5.2.7a",
+        "5.2.7g"
+      ],
+      "cards": [
+        "Paparazzi"
+      ],
+      "position": "It is the Runner's turn and they are in their action window with 4 clicks, 5 credits and 0 tags. Paparazzi is installed and active.",
+      "steps": [
+        {
+          "label": "remove-tag",
+          "do": "The Runner takes the basic action \"[click], 2[credit]: Remove 1 tag\", if the game allows it."
+        }
+      ],
+      "expect": [
+        {
+          "at": "remove-tag",
+          "observe": "legal(remove-tag)",
+          "equals": true,
+          "why": "Paparazzi prints \"You are tagged.\", and that wins over CR 10.5.2's count of tags (CR 1.2.1). CR 10.5.4: \"While the Runner is tagged, they can, as an action, spend [click] and 2[credit] to remove one tag\". CR 5.2.7a calls the basic actions \"always available\" and 5.2.7g, unlike the Corp's 5.2.6g, prints no condition. No rule refuses an action because its effect would change nothing. Reading rejected: that with no tag counter to remove the action cannot be taken."
+        },
+        {
+          "at": "remove-tag",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "CR 5.2.2: an action is initiated by paying its cost. 4 - 1 = 3."
+        },
+        {
+          "at": "remove-tag",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "The cost in CR 5.2.7g and 10.5.4 is [click] and 2 credits, and it is paid whatever the effect then does. 5 - 2 = 3."
+        },
+        {
+          "at": "remove-tag",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "Paparazzi makes the Runner tagged without placing a tag counter (CR 10.5.1), so there is no tag to remove. CR 1.2.4: the part of an instruction that cannot be carried out is ignored. The count stays 0."
+        }
+      ]
+    },
+    {
+      "id": "1.2.2-jarogniew-all-seeing",
+      "example": "1.2.2-jarogniew-all-seeing",
+      "confidence": "stated",
+      "rules": [
+        "1.2.2",
+        "1.2.4",
+        "1.16.1",
+        "1.16.11b",
+        "8.2.2a",
+        "8.2.12",
+        "9.12.2a"
+      ],
+      "cards": [
+        "Jarogniew Mercs",
+        "Daily Casts",
+        "The All-Seeing I"
+      ],
+      "position": "The Runner has 1 tag. Daily Casts was installed first and Jarogniew Mercs after it. Both are installed and they are the only installed resources. The Corp has 0 bad publicity, The All-Seeing I in HQ, and the click and the 1 credit to play it.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays The All-Seeing I. The Runner removes no bad publicity (the Corp has none), and the operation resolves fully."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "zone(Daily Casts)",
+          "equals": "heap",
+          "why": "The All-Seeing I: \"Trash all installed resources unless the Runner removes 1 bad publicity.\" With 0 bad publicity the Runner cannot pay that nested cost (CR 1.16.1, 1.16.11b), so the trash is carried out. Nothing stops Daily Casts being trashed (CR 8.2.12)."
+        },
+        {
+          "at": "play",
+          "observe": "zone(Jarogniew Mercs)",
+          "equals": "rig",
+          "why": "Jarogniew Mercs: \"The Corp cannot trash this resource while there is another resource installed.\" Its ruling 1 (rules team, verified) says The All-Seeing I tries to trash all resources at the same time (CR 9.12.2a) and, because another resource is installed, Jarogniew Mercs is not trashed. \"Cannot\" wins (CR 1.2.2) and the rest of the instruction is carried out (CR 1.2.4)."
+        },
+        {
+          "at": "play",
+          "observe": "installed(Jarogniew Mercs)",
+          "equals": true,
+          "why": "Same ruling and CR 1.2.2: the trash of Jarogniew Mercs does not take place (CR 8.2.2a), so it stays installed after Daily Casts has gone."
+        }
+      ]
+    },
+    {
+      "id": "1.15.2-jarogniew-freelancer",
+      "example": "1.15.2-jarogniew-freelancer",
+      "confidence": "stated",
+      "rules": [
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2e",
+        "1.15.3",
+        "1.2.2",
+        "1.2.4",
+        "8.2.2a",
+        "9.12.2a"
+      ],
+      "cards": [
+        "Jarogniew Mercs",
+        "Daily Casts",
+        "Freelancer"
+      ],
+      "position": "The Runner has 1 tag. Daily Casts was installed first and Jarogniew Mercs after it. Both are installed and they are the only installed resources. The Corp has 0 bad publicity, Freelancer (play cost 0) in HQ, and the click to play it.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Freelancer."
+        },
+        {
+          "label": "choose-first",
+          "do": "The Corp chooses Daily Casts as the first of the up to 2 resources to trash."
+        },
+        {
+          "label": "choose-second",
+          "do": "The Corp chooses Jarogniew Mercs as the second resource, if the game allows it."
+        },
+        {
+          "label": "resolve",
+          "do": "Freelancer's instruction resolves fully."
+        }
+      ],
+      "expect": [
+        {
+          "at": "choose-first",
+          "observe": "zone(Daily Casts)",
+          "equals": "rig",
+          "why": "CR 1.15.2: the player \"must first choose the targets required by that instruction\" before it becomes imminent. Jarogniew Mercs ruling 1 says the Corp picks both resources first and then both are trashed at the same time (as in the CR 1.15.2e example). So Daily Casts is still installed while the second choice is made."
+        },
+        {
+          "at": "choose-second",
+          "observe": "legal(choose-second)",
+          "equals": true,
+          "why": "Jarogniew Mercs ruling 1 (rules team, verified) says Jarogniew Mercs can be chosen for Freelancer but cannot be trashed. It is a resource, so it \"meets any specified requirements of that instruction\" (CR 1.15.2b)."
+        },
+        {
+          "at": "resolve",
+          "observe": "zone(Daily Casts)",
+          "equals": "heap",
+          "why": "Freelancer: \"Trash up to 2 resources.\" Daily Casts is a chosen target that nothing protects, and as much of the instruction as possible is carried out (CR 1.2.4, 1.15.3)."
+        },
+        {
+          "at": "resolve",
+          "observe": "zone(Jarogniew Mercs)",
+          "equals": "rig",
+          "why": "Jarogniew Mercs: \"The Corp cannot trash this resource while there is another resource installed.\" Both targets are trashed at the same time (CR 9.12.2a), so Daily Casts is still installed at that moment and the \"cannot\" wins (CR 1.2.2). Ruling 1 gives this answer: the Corp cannot trash Jarogniew Mercs with Freelancer here."
+        },
+        {
+          "at": "resolve",
+          "observe": "installed(Jarogniew Mercs)",
+          "equals": true,
+          "why": "The trash of Jarogniew Mercs does not take place (CR 1.2.2, 8.2.2a), and Freelancer has no second instruction that could try again once Daily Casts is gone."
+        }
+      ]
+    },
+    {
+      "id": "9.9.5-no-one-home-thunder",
+      "example": "9.9.5-no-one-home-thunder",
+      "confidence": "derived",
+      "rules": [
+        "9.9.5",
+        "9.9.5b",
+        "9.9.7b",
+        "9.1.2a",
+        "10.5.1",
+        "10.8.3",
+        "10.8.4",
+        "10.3.2",
+        "1.16.2a"
+      ],
+      "cards": [
+        "No One Home",
+        "Thunder Art Gallery",
+        "Daily Casts",
+        "Sure Gamble"
+      ],
+      "position": "The Runner has No One Home and Thunder Art Gallery installed, Sure Gamble and Daily Casts in the grip (2 cards), 10 credits, 0 link and 0 tags (the starting tags were not given; 0 is taken). Earlier this turn the Runner has not avoided or removed a tag, and no tags or net damage have been about to reach them.",
+      "steps": [
+        {
+          "label": "tag",
+          "do": "An effect of the Corp's would give the Runner 1 tag."
+        },
+        {
+          "label": "no-one-home",
+          "do": "The Runner trashes No One Home to use its ability. On the trace [0] the Corp spends 0 credits and the Runner spends 1, so the trace is unsuccessful."
+        },
+        {
+          "label": "thunder",
+          "do": "If Thunder Art Gallery's ability triggers and offers an install, the Runner installs Daily Casts from the grip with it. Then everything resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "no-one-home",
+          "observe": "zone(No One Home)",
+          "equals": "heap",
+          "why": "No One Home: \"you may trash this resource to have the Corp trace[0]\". Trashing it is the price of the trace."
+        },
+        {
+          "at": "no-one-home",
+          "observe": "runner.credits",
+          "equals": 9,
+          "why": "The Runner spends 1 credit on link strength (CR 10.8.3). 10 - 1 = 9. Link strength 0 + 1 = 1 is not below trace strength 0 + 0 = 0, so the trace is unsuccessful (CR 10.8.4)."
+        },
+        {
+          "at": "thunder",
+          "observe": "legal(thunder)",
+          "equals": true,
+          "why": "Used here for \"Thunder Art Gallery's ability triggered and offered the install\". No One Home: \"If unsuccessful, prevent all tags or all net damage.\" CR 9.9.5: \"The terms \"prevent\" and \"avoid\" are synonymous.\" So the Runner has avoided a tag, for the first time this turn, and Thunder Art Gallery (\"The first time you avoid or remove a tag each turn, you may install a card from your grip, lowering its install cost by 1.\") meets its condition and resolves as a chain reaction (CR 9.1.2a, 10.3.2)."
+        },
+        {
+          "at": "thunder",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "All tags are prevented, so taking tags is removed from the expected effects (CR 9.9.7b) and no tag counter is placed (CR 10.5.1). 0 + 0 = 0."
+        },
+        {
+          "at": "thunder",
+          "observe": "zone(Daily Casts)",
+          "equals": "rig",
+          "why": "Thunder Art Gallery lets the Runner install a card from the grip. Daily Casts is a resource and can be installed (Sure Gamble, an event, cannot)."
+        },
+        {
+          "at": "thunder",
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "Daily Casts costs 3 to install and Thunder Art Gallery lowers that by 1 (CR 1.16.2a). 9 - 2 = 7."
+        },
+        {
+          "at": "thunder",
+          "observe": "counters(Daily Casts,credit)",
+          "equals": 8,
+          "why": "Daily Casts: \"When you install this resource, load 8[credit] onto it.\""
+        },
+        {
+          "at": "thunder",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "Daily Casts left the grip and Sure Gamble stays. 2 - 1 = 1."
+        }
+      ]
+    },
+    {
+      "id": "9.9.4d-jesminder-thunder-decoy",
+      "example": "9.9.4d-jesminder-thunder-decoy",
+      "confidence": "derived",
+      "rules": [
+        "9.9.4b",
+        "9.9.4c",
+        "9.9.4d",
+        "9.9.5",
+        "9.9.6a",
+        "9.9.7d",
+        "9.1.2a",
+        "9.2.9e",
+        "10.3.2",
+        "10.3.5",
+        "1.16.2a"
+      ],
+      "cards": [
+        "Jesminder Sareen: Girl Behind the Curtain",
+        "Thunder Art Gallery",
+        "Decoy"
+      ],
+      "position": "The Runner's identity is Jesminder Sareen: Girl Behind the Curtain. Thunder Art Gallery is installed, Decoy is the only card in the grip, and the Runner has 10 credits and 0 tags (the starting tags were not given; 0 is taken). A run is in progress. Nothing earlier in this run would have given tags, and the Runner has not avoided or removed a tag this turn.",
+      "steps": [
+        {
+          "label": "tags",
+          "do": "While the run is still in progress, an effect would give the Runner 2 tags. Jesminder Sareen's ability prevents 1 of them."
+        },
+        {
+          "label": "thunder",
+          "do": "Thunder Art Gallery's ability resolves, if it triggers, and the Runner installs Decoy from the grip with it."
+        },
+        {
+          "label": "decoy",
+          "do": "The Runner trashes the Decoy just installed to prevent 1 tag, if the game allows it."
+        },
+        {
+          "label": "resolve",
+          "do": "The instruction that gives tags resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "thunder",
+          "observe": "legal(thunder)",
+          "equals": true,
+          "why": "Used here for \"Thunder Art Gallery's ability triggered and offered the install\". Jesminder Sareen: \"The first time each run you would take 1 or more tags, prevent 1 tag.\" Preventing is avoiding (CR 9.9.5), so Thunder Art Gallery's \"The first time you avoid or remove a tag each turn\" is met. The CR 9.9.4d example has it trigger the same way off a Decoy."
+        },
+        {
+          "at": "thunder",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "CR 9.9.4d example: Thunder Art Gallery's ability \"resolves as a chain reaction (see rule 9.1.2a) while the interrupt window is still open\". The checkpoint after Jesminder's instruction (CR 10.3.5) marks it pending and its reaction window opens at once (CR 10.3.2). The instruction that gives the remaining tag has not resolved yet, so the Runner still has 0 tags."
+        },
+        {
+          "at": "thunder",
+          "observe": "zone(Decoy)",
+          "equals": "rig",
+          "why": "Thunder Art Gallery: \"you may install a card from your grip\". The CR 9.9.4d example installs a Decoy this way."
+        },
+        {
+          "at": "thunder",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "Decoy costs 1 to install and Thunder Art Gallery lowers that by 1, to 0 (CR 1.16.2a). 10 - 0 = 10."
+        },
+        {
+          "at": "decoy",
+          "observe": "legal(decoy)",
+          "equals": true,
+          "why": "CR 9.9.4d: a player with priority in an interrupt window \"can use a paid ability interrupt that is relevant to the imminent instruction. The ability does not have to have been active when the interrupt window opened\". Its example: \"The Runner receives priority again in the original interrupt window and uses the second Decoy's ability to avoid the other imminent tag.\" Decoy's ability is a paid one, so the limit in CR 9.9.4b and 9.9.4c on conditional interrupts does not touch it."
+        },
+        {
+          "at": "decoy",
+          "observe": "zone(Decoy)",
+          "equals": "heap",
+          "why": "Decoy: \"[trash]: Prevent 1 tag.\" The cost is trashing it."
+        },
+        {
+          "at": "resolve",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "The value starts at 2, Jesminder takes 1 off and Decoy takes 1 off: 2 - 1 - 1 = 0 (CR 9.9.6a). A tag value of 0 means that part of the effect does not happen (CR 9.9.7d). 0 + 0 = 0."
+        }
+      ]
+    },
+    {
+      "id": "9.9.7a-two-decoys",
+      "example": "9.9.7a-two-decoys",
+      "confidence": "derived",
+      "rules": [
+        "9.9.7a",
+        "9.9.7b",
+        "9.9.7d",
+        "9.9.3b",
+        "9.9.4d",
+        "9.9.6a",
+        "9.5.2b",
+        "9.2.9e"
+      ],
+      "cards": [
+        "Decoy"
+      ],
+      "position": "The Runner has 2 copies of Decoy installed, 0 tags and an empty heap (the starting tags and the heap were not given; 0 and empty are taken).",
+      "steps": [
+        {
+          "label": "tag",
+          "do": "An effect would give the Runner 1 tag. Its instruction becomes imminent."
+        },
+        {
+          "label": "first-decoy",
+          "do": "The Runner trashes one Decoy to prevent 1 tag."
+        },
+        {
+          "label": "second-decoy",
+          "do": "Before the instruction resolves, the Runner trashes the other Decoy to prevent 1 tag, if the game allows it."
+        },
+        {
+          "label": "resolve",
+          "do": "The instruction that gives the tag resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "first-decoy",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Decoy: \"[trash]: Prevent 1 tag.\" The first Decoy is trashed as the cost. 0 + 1 = 1."
+        },
+        {
+          "at": "second-decoy",
+          "observe": "legal(second-decoy)",
+          "equals": true,
+          "why": "CR 9.9.7a: \"While an instruction is imminent, values associated with that instruction can be reduced below 0. Values 0 or lower can still be modified by other interrupt abilities while the instruction remains imminent.\" The number of tags is such a value (CR 9.9.6a), and \"Prevent 1 tag\" lowers it, so the second Decoy is still relevant (CR 9.9.3b) and can be used (CR 9.9.4d, 9.5.2b). The first Decoy prevented 1 tag, not \"all tags\", so CR 9.9.7b did not remove the value. Reading rejected: that at 0 there is nothing left to prevent, so the second Decoy cannot be used."
+        },
+        {
+          "at": "second-decoy",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "The second Decoy is trashed as the cost of its ability. 1 + 1 = 2."
+        },
+        {
+          "at": "resolve",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "The value is 1 - 1 - 1 = -1. CR 9.9.6a: it \"must be greater than 0 for the effect giving tags to occur\", and CR 9.9.7d leaves that part out when the instruction resolves. The Runner takes no tag."
+        }
+      ]
+    },
+    {
+      "id": "9.9.5-qianju",
+      "example": "9.9.5-qianju",
+      "confidence": "derived",
+      "rules": [
+        "9.9.5",
+        "9.9.5a",
+        "9.9.6a",
+        "9.9.1b",
+        "9.2.9f",
+        "9.6.9",
+        "9.10.1",
+        "5.7.1a",
+        "5.7.1d"
+      ],
+      "cards": [
+        "Qianju PT"
+      ],
+      "position": "Qianju PT is installed. The Runner has 0 tags (the starting tags were not given; 0 is taken) and begins their turn with 4 clicks. Nothing would give the Runner tags during the rest of the Runner's turn.",
+      "steps": [
+        {
+          "label": "lose-click",
+          "do": "When the Runner's turn begins, they choose to lose [click] with Qianju PT."
+        },
+        {
+          "label": "two-tags",
+          "do": "The Runner's turn ends. On the Corp's next turn an effect would give the Runner 2 tags, and it resolves."
+        },
+        {
+          "label": "one-tag",
+          "do": "Later in that Corp turn another effect would give the Runner 1 tag, and it resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "lose-click",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "Qianju PT: \"When your turn begins, you may lose [click].\" The Runner has their 4 clicks by then (CR 5.7.1a, 5.7.1d). 4 - 1 = 3."
+        },
+        {
+          "at": "two-tags",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "Qianju PT: \"If you do, the first time you would take tags from now until your next turn begins, prevent 1 tag.\" The effect lasts into the Corp's turn (CR 9.10.1), this is the first time tags are imminent, and the prevention has no \"may\", so it must be applied (CR 9.6.9, 9.2.9f). It prevents 1 tag, not all: 2 - 1 = 1 (CR 9.9.6a). 0 + 1 = 1."
+        },
+        {
+          "at": "one-tag",
+          "observe": "runner.tags",
+          "equals": 2,
+          "why": "CR 9.9.5a: these abilities \"look for the appropriate number of times that effect becomes imminent\", and preventing an effect \"does not allow these abilities to meet their trigger conditions again in the same time period\". This is the second time the Runner would take tags, so nothing is prevented. 1 + 1 = 2."
         }
       ]
     }

@@ -2,6 +2,7 @@
  * Static declarations that name one card's procedure. Each function runs
  * at the moment that declaration describes.
  */
+import { giveTags, runnerIsTagged } from "../keywordsAndCredits/tags.js";
 import {
   cardsWithSpentRecurringCredit,
   replaceSpentRecurringCredit,
@@ -132,7 +133,7 @@ export function naviMumbaiBlocksPaidAbilities(state: GameState): boolean {
 }
 
 export function gripRevealed(state: GameState): boolean {
-  if ((state.runner.tags ?? 0) <= 0) return false;
+  if (!runnerIsTagged(state)) return false;
   const identityId = state.corp.identityId;
   if (
     !abilitiesSuppressed(state, identityId) &&
@@ -616,7 +617,7 @@ export function onAccessed(state: GameState, cardId: string): void {
   if (
     card.addToCorpScoreOnAccessIfRunnerTagged &&
     !abilitiesSuppressed(state, cardId) &&
-    (state.runner.tags ?? 0) > 0 &&
+    runnerIsTagged(state) &&
     card.zone !== "corp:score"
   ) {
     const zone = card.zone;
@@ -802,6 +803,24 @@ export function onProgramOrHardwareInstalled(
   cardId: string,
   from: ZoneId,
 ): void {
+  offerOnProgramOrHardwareInstalled(state, cardId, from);
+  // After the Runner's own offer, which is open first if there is one.
+  const installed = state.cards[cardId];
+  if (
+    installed &&
+    // Stryker disable next-line ArrayDeclaration: equivalent: the card or list is always there; the fallback only satisfies the type
+    ((installed.subtypes ?? []).includes("icebreaker") || installed.breaker)
+  ) {
+    // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+    offerBetterCitizenTag(state, "installs an icebreaker");
+  }
+}
+
+function offerOnProgramOrHardwareInstalled(
+  state: GameState,
+  cardId: string,
+  from: ZoneId,
+): void {
   const installed = state.cards[cardId];
   if (!installed) return;
   if (installed.powerCountersOnInstallFromUnusedMu) {
@@ -891,16 +910,17 @@ export function onProgramOrHardwareInstalled(
       return;
     }
   }
-  if (
-    !state.turn.betterCitizenFiredThisTurn &&
-    ((installed.subtypes ?? []).includes("icebreaker") || installed.breaker)
-  ) {
-    maybeBetterCitizen(state, "installs an icebreaker");
-  }
 }
 
-function maybeBetterCitizen(state: GameState, reason: string): void {
+/**
+ * Better Citizen Program: "The first time the Runner plays a run event or
+ * installs an icebreaker program each turn, you may give the Runner 1 tag."
+ * The first time counts whether or not a copy was active for it (CR 9.6.5c),
+ * and each copy has its own offer (CR 9.2.8d).
+ */
+function offerBetterCitizenTag(state: GameState, reason: string): void {
   if (state.turn.betterCitizenFiredThisTurn) return;
+  state.turn.betterCitizenFiredThisTurn = true;
   for (const card of Object.values(state.cards)) {
     if (abilitiesSuppressed(state, card.id)) continue;
     if (!card?.mayTagOnFirstRunEventOrIcebreakerInstallEachTurn) continue;
@@ -912,13 +932,11 @@ function maybeBetterCitizen(state: GameState, reason: string): void {
       !card.rezzed
     )
       continue;
-    state.turn.betterCitizenFiredThisTurn = true;
-    offer(state, card.id, "corp", [
-      { id: "decl:tag", label: "Give the Runner 1 tag" },
+    offerInTurn(state, card.id, "corp", [
+      { id: `decl:tag:${card.id}`, label: "Give the Runner 1 tag" },
       { id: "decl:decline", label: "Decline" },
     ]);
     log(state, `${card.title} — ${reason}.`);
-    return;
   }
 }
 
@@ -928,14 +946,15 @@ export function onRunnerEventPlayed(state: GameState, cardId: string): void {
   if (playedCard) noteAzmariNamedTypeMatch(state, playedCard);
   const event = state.cards[cardId];
   if (event && (event.subtypes ?? []).includes("run"))
-    maybeBetterCitizen(state, "plays a run event");
+    // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+    offerBetterCitizenTag(state, "plays a run event");
   if (!state.turn.cometEventPlayedThisTurn) {
     state.turn.cometEventPlayedThisTurn = true;
     for (const id of state.runner.installed) {
       if (abilitiesSuppressed(state, id)) continue;
       const comet = state.cards[id];
       if (!comet?.onFirstEventEachTurnMayPlayAnother) continue;
-      offer(state, id, "runner", [
+      offerInTurn(state, id, "runner", [
         {
           id: "decl:comet",
           label: "Play another event without spending a click",
@@ -966,6 +985,27 @@ export function openOfferInTurn(
     return;
   }
   evalEffect({ state, sourceId }, effect);
+}
+
+/** `offer`, waiting its turn behind a choice already open (CR 9.2.8d). */
+function offerInTurn(
+  state: GameState,
+  sourceId: string,
+  chooser: Side,
+  options: Array<{ id: string; label: string }>,
+): void {
+  openOfferInTurn(state, sourceId, turnChoice(chooser, options));
+}
+
+/** A choice whose answer `resolveDeclarationOption` carries out. */
+function turnChoice(
+  chooser: Side,
+  options: Array<{ id: string; label: string }>,
+): Effect {
+  return fx.choose(
+    chooser,
+    options.map((option) => ({ ...option, effect: noop(chooser) })),
+  );
 }
 
 export function onCorpAbilityGainedCredits(state: GameState): void {
@@ -1034,30 +1074,22 @@ export function onRunnerTrashedFromServer(
       !card.mayPayCreditsToTagWhenRunnerTrashesFromThisServerOrRoot
     )
       continue;
-    offer(state, id, "corp", [
-      { id: `decl:overseer:${id}`, label: "Pay 1¢ to give a tag" },
-      { id: "decl:decline", label: "Decline" },
-    ]);
-    return;
-  }
-}
-
-export function onTagsRemoved(state: GameState): void {
-  for (const server of Object.values(state.servers)) {
-    for (const id of [...server.root, ...server.ice]) {
-      if (abilitiesSuppressed(state, id)) continue;
-      const card = state.cards[id];
-      if (
-        !card?.rezzed ||
-        !card.netAnalyticsMayDrawWhenRunnerAvoidsOrRemovesTags
-      )
-        continue;
-      offer(state, id, "corp", [
-        { id: `decl:analytics:${id}`, label: "Draw 1 card" },
-        { id: "decl:decline", label: "Decline" },
-      ]);
-      return;
-    }
+    // Each copy has its own offer (CR 9.2.8d). The Corp cannot choose to pay
+    // a cost they cannot pay, and paying for one copy can leave too little
+    // for the next (CR 1.16.1).
+    openOfferInTurn(
+      state,
+      id,
+      fx.if(
+        // Stryker disable next-line StringLiteral: equivalent: a side that is not named is the source card's own, and Overseer Matrix is a Corp card
+        { op: "credits_gte", side: "corp", amount: 1 },
+        turnChoice("corp", [
+          { id: `decl:overseer:${id}`, label: "Pay 1¢ to give a tag" },
+          // Stryker disable next-line StringLiteral: equivalent: an id no declaration names resolves the option's empty effect, as declining does; label text is read by a test
+          { id: "decl:decline", label: "Decline" },
+        ]),
+      ),
+    );
   }
 }
 
@@ -1321,26 +1353,18 @@ export function resolveDeclaration(
     log(state, `Comet — the next event this turn does not spend a click.`);
     return "ok";
   }
-  if (optionId === "decl:tag") {
-    state.runner.tags += 1;
-    log(state, `Better Citizen Program — give 1 tag → ${state.runner.tags}.`);
+  if (optionId.startsWith("decl:tag:")) {
+    log(state, `Better Citizen Program — give 1 tag.`);
+    giveTags(state, 1, optionId.slice("decl:tag:".length));
     return "ok";
   }
   if (optionId.startsWith("decl:overseer:")) {
     // Stryker disable next-line MethodExpression,StringLiteral: equivalent: no Corp card holds credits for using a card
     const sourceId = optionId.slice("decl:overseer:".length);
     if (spendCredits(state, "corp", 1, creditUseOf(state, sourceId))) {
-      state.runner.tags += 1;
-      log(
-        state,
-        `Overseer Matrix — pay 1¢ and give 1 tag → ${state.runner.tags}.`,
-      );
+      log(state, `Overseer Matrix — pay 1¢ and give 1 tag.`);
+      giveTags(state, 1, sourceId);
     }
-    return "ok";
-  }
-  if (optionId.startsWith("decl:analytics:")) {
-    drawOne(state, "corp");
-    log(state, `Net Analytics — Corp draws 1.`);
     return "ok";
   }
   return "ok";

@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is rez.
  * The effect switch in eval.ts dispatches here.
  */
+import { effectiveRunnerTags } from "../../state/keywordsAndCredits/tags.js";
 import {
   canPayForAbility,
   payOffered,
@@ -445,6 +446,7 @@ export function applyRezKinds(
         // this ice, choose 1 or more subtypes") resolves first; then the
         // Corp may resolve a subroutine, on the ice as it now is
         // (CR 8.1.2e, 6.1.4c).
+        // Stryker disable next-line ConditionalExpression,LogicalOperator: equivalent: with nothing to wait for the rest goes on at once, and ice that is not rezzed offers no subroutine
         if (rez.ok && effectResolutionBlocked(state)) {
           deferContinuationAfter(state, {
             sourceId,
@@ -452,6 +454,7 @@ export function applyRezKinds(
               fx.do({
                 kind: "rez_ice_then_may_resolve_sub",
                 cardId: action.cardId,
+                // Stryker disable next-line BooleanLiteral: equivalent: a second rez of rezzed ice is refused and only logged
                 afterRez: true,
               }),
             ],
@@ -1046,7 +1049,7 @@ export function applyRezKinds(
       return { ok: true };
     }
     case "rez_ice_per_tag": {
-      const tags = state.runner.tags;
+      const tags = effectiveRunnerTags(state);
       if (tags <= 0) {
         log(state, `Shoot the Moon — Runner has no tags.`);
         return { ok: true };

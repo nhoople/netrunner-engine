@@ -141,11 +141,15 @@ export function applyCreditPrimitive(
       }
       // "If they do" — only when at least 1 credit was actually lost.
       if (lost > 0 && action.then) {
+        // Stryker disable next-line ConditionalExpression,BlockStatement: equivalent: losing credits opens no choice, so nothing is ever left waiting here
         if (effectResolutionBlocked(state)) {
+          // Stryker disable next-line CallExpression,ObjectLiteral: equivalent: losing credits opens no choice, so nothing is ever left waiting here
           deferContinuationBefore(state, {
             sourceId,
+            // Stryker disable next-line ArrayDeclaration: equivalent: losing credits opens no choice, so nothing is ever left waiting here
             effects: [action.then],
           });
+          // Stryker disable next-line BooleanLiteral,ObjectLiteral: equivalent: losing credits opens no choice, so nothing is ever left waiting here
           return { ok: true };
         }
         return evalEffect(ctx, action.then);

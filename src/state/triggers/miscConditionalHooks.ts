@@ -170,21 +170,6 @@ export function noteFirstRevealThisTurn(state: GameState): void {
   state.turn.firstRevealMetPending = true;
 }
 
-/**
- * NBN: Reality Plus — first tag(s) given this turn. Records the condition for
- * the next 10.3.1a scanner pass (phase 3). Does not mark pending here.
- * `cardId` is accepted for call-site compatibility; the scanner reads the
- * Corp identity.
- */
-export function fireOnFirstTagThisTurn(
-  state: GameState,
-  cardId: string,
-): boolean {
-  void cardId;
-  noteFirstTagThisTurn(state);
-  return false;
-}
-
 /** Record that the first tag(s) of the turn were given (phase 3 MetPending). */
 export function noteFirstTagThisTurn(state: GameState): void {
   if (state.turn.firstTagThisTurnUsedThisTurn) return;

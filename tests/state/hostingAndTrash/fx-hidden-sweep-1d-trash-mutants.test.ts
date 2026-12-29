@@ -60,6 +60,7 @@ import {
   runnerInstall,
   toCorpAction,
 } from "../../helpers/game.js";
+import { checkpointAfterInstruction } from "../../../src/legality/checkpoints.js";
 import { putCard, setZone } from "../../helpers/setup.js";
 
 beforeAll(() => {
@@ -258,6 +259,9 @@ describe("Rachel Beckman trashes itself when the Runner is tagged: the Runner ca
     );
     expect(result.ok).toBe(true);
     expect(s.runner.tags).toBe(1);
+    // Her ability meets its condition at the checkpoint after the instruction
+    // (CR 10.3.1a, 10.3.5), which an effect resolved by itself does not run.
+    checkpointAfterInstruction(s, "test");
     expect(s.cards["rachel-beckman-1"]!.zone).toBe("runner:heap");
     expect(s.turn.runnerTrashedInstalledCardThisTurn).toBe(true);
   });

@@ -123,7 +123,7 @@ describe("removing a tag with the basic action while cards on both sides watch f
     expect(drawn.corp.hand).toHaveLength(before.corp.hand.length + 1);
   });
 
-  it.skip("Valentina Ferreira Carvalho alone pays 1 credit when the Runner removes a tag with the basic action (filed, area 15, CR 10.5.4)", () => {
+  it("Valentina Ferreira Carvalho alone pays 1 credit when the Runner removes a tag with the basic action (CR 10.5.4)", () => {
     const { before, state } = takeListed(taggedWith([VALENTINA], false), {
       type: "basic_remove_tag",
     });
@@ -131,18 +131,18 @@ describe("removing a tag with the basic action while cards on both sides watch f
     expect(state.runner.credits).toBe(before.runner.credits - 2 + 1);
   });
 
-  it.skip("Thunder Art Gallery alone offers the Runner an install when they remove a tag with the basic action (filed, area 15, CR 10.5.4)", () => {
+  it("Thunder Art Gallery alone offers the Runner an install when they remove a tag with the basic action (CR 10.5.4)", () => {
     const s = taggedWith([GALLERY], false);
     s.runner.credits = 4; // enough for Daily Casts, at 2, after the action's 2
     const { state } = takeListed(s, { type: "basic_remove_tag" });
     expect(state.runner.tags).toBe(0);
     expect(state.pendingChoice?.chooser).toBe("runner");
-    const after = takeOffer(state, "Daily");
+    const after = takeOffer(takeOffer(state, "Install a card"), "Daily");
     expect(after.cards[DAILY]!.zone).toBe("runner:installed");
     expect(after.runner.credits).toBe(0);
   });
 
-  it.skip("the Runner answers first: Valentina's credit, then Daily Casts through Thunder Art Gallery for the last 2 credits, and only then the Corp's Net Analytics (filed, area 15, CR 9.2.8b, 9.2.8d)", () => {
+  it("the Runner answers first: Valentina's credit, then Daily Casts through Thunder Art Gallery for the last 2 credits, and only then the Corp's Net Analytics (CR 9.2.8b, 9.2.8d)", () => {
     let s = takeListed(taggedWith([VALENTINA, GALLERY], true), {
       type: "basic_remove_tag",
     }).state;
@@ -151,14 +151,14 @@ describe("removing a tag with the basic action while cards on both sides watch f
     expect(s.pendingChoice?.chooser).toBe("runner");
     s = step(s, optionFor(s, "Valentina Ferreira Carvalho"));
     expect(s.runner.credits).toBe(2);
-    s = takeOffer(s, "Daily");
+    s = takeOffer(takeOffer(s, "Install a card"), "Daily");
     expect(s.cards[DAILY]!.zone).toBe("runner:installed");
     expect(s.runner.credits).toBe(0);
     expect(s.pendingChoice?.chooser).toBe("corp");
     expect(s.pendingChoice?.sourceId).toBe(ANALYTICS);
   });
 
-  it.skip("the Runner may answer in the other order: with Thunder Art Gallery first they have 1 credit and cannot install Daily Casts, and Valentina still pays after (filed, area 15, CR 9.2.8d)", () => {
+  it("the Runner may answer in the other order: with Thunder Art Gallery first they have 1 credit and cannot install Daily Casts, and Valentina still pays after (CR 9.2.8d)", () => {
     let s = takeListed(taggedWith([VALENTINA, GALLERY], true), {
       type: "basic_remove_tag",
     }).state;
@@ -244,7 +244,7 @@ describe("one tag meets Sebastião Souza Pessoa and Mr. Stone: the player whose 
     expect(after.runner.hand).toEqual([GAMBLE]);
   });
 
-  it.skip("on the Runner's turn the Runner may install Kati Jones first, and the 1 meat damage then trashes Sure Gamble (filed, area 15, CR 9.2.8b)", () => {
+  it("on the Runner's turn the Runner may install Kati Jones first, and the 1 meat damage then trashes Sure Gamble (CR 9.2.8b)", () => {
     let s = takeFunhouseTag(runnerTurn(true));
     expect(s.runner.tags).toBe(1);
     // The Runner is asked before any damage is done: both cards are held.
@@ -410,7 +410,7 @@ describe("Paparazzi makes the Runner tagged with no tag, so Harishchandra Ent. s
       expect(anyOrder(grip(s, viewer))).toEqual(anyOrder(s.runner.hand));
   });
 
-  it.skip("with Paparazzi installed and no tag, the Corp and a spectator see every card in the grip (filed, area 15, CR 9.4.2, 1.2.1)", () => {
+  it("with Paparazzi installed and no tag, the Corp and a spectator see every card in the grip (CR 9.4.2, 1.2.1)", () => {
     const s = toRunnerAction(runnerInstall(runnerTurn(), PAPARAZZI));
     expect(s.runner.tags).toBe(0);
     expect(s.runner.hand).toHaveLength(2);
@@ -542,7 +542,7 @@ describe("Acme Consulting's additional tag makes the Runner tagged, so Zona Sul 
     return s;
   }
 
-  it.skip("while the Runner encounters the outermost ice, Zona Sul Shipping is trashed, with 0 tags on the Runner (filed, area 15, CR 1.9.4, 9.6.7a)", () => {
+  it("while the Runner encounters the outermost ice, Zona Sul Shipping is trashed, with 0 tags on the Runner (CR 1.9.4, 9.6.7a)", () => {
     const s = encounterEnigma(false);
     expect(s.cards[ZONA]!.zone).toBe("runner:heap");
     const over = walk(s, (x) => !x.run);

@@ -16,7 +16,7 @@
       "string": 13
     },
     "entries": 868,
-    "withKindBuildingReader": 55,
+    "withKindBuildingReader": 58,
     "unread": 14,
     "unset": 18
   },
@@ -130,8 +130,15 @@
     "nasxMaySpendUpTo2OnAbilityCreditGainToPlacePower": [
       "may_spend_to_place_power"
     ],
+    "netAnalyticsMayDrawWhenRunnerAvoidsOrRemovesTags": [
+      "draw",
+      "gain_credits"
+    ],
     "netDamageOnAgendaScoredOrStolen": [
       "net_damage"
+    ],
+    "onAccessGiveTags": [
+      "give_tags"
     ],
     "onCorpRezAssetOrUpgradeMayPayRezCostTrashSelfDerez": [
       "may_derez_rezzed"
@@ -201,6 +208,9 @@
       "trash_self"
     ],
     "trashSelfWhenInstalledProgramTrashed": [
+      "trash_self"
+    ],
+    "trashSelfWhenRunnerTagged": [
       "trash_self"
     ]
   },
@@ -6521,6 +6531,10 @@
           "kinds": []
         },
         {
+          "site": "src/effects/keywordsAndCredits/tagPrimitives.ts#applyTagPrimitive",
+          "kinds": []
+        },
+        {
           "site": "src/effects/rez/rezDuringRunHooks.ts#fireIceRezDuringRunHooks",
           "kinds": []
         },
@@ -6577,7 +6591,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onProgramOrHardwareInstalled",
+          "site": "src/state/cardFlags/cardDeclarations.ts#offerOnProgramOrHardwareInstalled",
           "kinds": []
         },
         {
@@ -6638,6 +6652,10 @@
         },
         {
           "site": "src/state/run/encounterEnd.ts#noteEncounterEnds",
+          "kinds": []
+        },
+        {
+          "site": "src/state/run/runHooks.ts#oncePerTurnMet",
           "kinds": []
         },
         {
@@ -7155,7 +7173,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onProgramOrHardwareInstalled",
+          "site": "src/state/cardFlags/cardDeclarations.ts#offerOnProgramOrHardwareInstalled",
           "kinds": []
         },
         {
@@ -8508,7 +8526,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#maybeBetterCitizen",
+          "site": "src/state/cardFlags/cardDeclarations.ts#offerBetterCitizenTag",
           "kinds": []
         }
       ],
@@ -8595,7 +8613,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/hostingAndTrash/trashHooks.ts#fireMeatDamageWhenRunnerTakesTags",
+          "site": "src/state/keywordsAndCredits/tags.ts#takeTags",
           "kinds": []
         }
       ],
@@ -9006,11 +9024,17 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onTagsRemoved",
-          "kinds": []
+          "site": "src/state/keywordsAndCredits/tags.ts#noteRunnerAvoidedOrRemovedTags",
+          "kinds": [
+            "draw",
+            "gain_credits"
+          ]
         }
       ],
-      "kinds": []
+      "kinds": [
+        "draw",
+        "gain_credits"
+      ]
     },
     "netDamageOnAgendaScoredOrStolen": {
       "cardDef": "number",
@@ -9182,10 +9206,14 @@
         },
         {
           "site": "src/state/access/accessCard.ts#resolveCardAccessed",
-          "kinds": []
+          "kinds": [
+            "give_tags"
+          ]
         }
       ],
-      "kinds": []
+      "kinds": [
+        "give_tags"
+      ]
     },
     "onAccessNotFromRd": {
       "cardDef": "other",
@@ -10522,7 +10550,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/state/hostingAndTrash/trashHooks.ts#fireOnFirstAvoidOrRemoveTagThisTurn",
+          "site": "src/state/keywordsAndCredits/tags.ts#noteRunnerAvoidedOrRemovedTags",
           "kinds": []
         }
       ],
@@ -11771,7 +11799,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onProgramOrHardwareInstalled",
+          "site": "src/state/cardFlags/cardDeclarations.ts#offerOnProgramOrHardwareInstalled",
           "kinds": []
         }
       ],
@@ -12126,7 +12154,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/state/hostingAndTrash/trashHooks.ts#fireOnRemoveTags",
+          "site": "src/state/keywordsAndCredits/tags.ts#removeTags",
           "kinds": []
         }
       ],
@@ -12811,6 +12839,10 @@
         "declaration"
       ],
       "readers": [
+        {
+          "site": "src/state/run/runHooks.ts#oncePerTurnMet",
+          "kinds": []
+        },
         {
           "site": "src/state/run/runHooks.ts#queueSuccessfulRun",
           "kinds": []
@@ -15527,7 +15559,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onProgramOrHardwareInstalled",
+          "site": "src/state/cardFlags/cardDeclarations.ts#offerOnProgramOrHardwareInstalled",
           "kinds": []
         }
       ],
@@ -19595,6 +19627,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/cardFlags/cardDeclarations.ts#offerOnProgramOrHardwareInstalled",
+          "kinds": []
+        },
+        {
           "site": "src/state/cardFlags/cardDeclarations.ts#onAgendaScored",
           "kinds": []
         },
@@ -19679,6 +19715,10 @@
         },
         {
           "site": "src/state/damageAndPrevention/damage.ts#chromeParlorPreventsInstallDamage",
+          "kinds": []
+        },
+        {
+          "site": "src/state/hostingAndTrash/trash.ts#cardsInSet",
           "kinds": []
         },
         {
@@ -20553,14 +20593,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/keywordsAndCredits/tagPrimitives.ts#giveTags",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/keywordsAndCredits/tagPrimitives.ts#trashCardsThatTrashWhenTagged",
-          "kinds": []
-        },
-        {
           "site": "src/effects/rez/derezKinds.ts#applyDerezKinds",
           "kinds": []
         },
@@ -21289,10 +21321,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#maybeBetterCitizen",
-          "kinds": []
-        },
-        {
           "site": "src/state/cardFlags/cardDeclarations.ts#noteKasiStringOnRunEnd",
           "kinds": []
         },
@@ -21305,7 +21333,15 @@
           "kinds": []
         },
         {
+          "site": "src/state/cardFlags/cardDeclarations.ts#offerBetterCitizenTag",
+          "kinds": []
+        },
+        {
           "site": "src/state/cardFlags/cardDeclarations.ts#offerCharlatanBypass",
+          "kinds": []
+        },
+        {
+          "site": "src/state/cardFlags/cardDeclarations.ts#offerOnProgramOrHardwareInstalled",
           "kinds": []
         },
         {
@@ -21334,10 +21370,6 @@
         },
         {
           "site": "src/state/cardFlags/cardDeclarations.ts#onIceRezzed",
-          "kinds": []
-        },
-        {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onProgramOrHardwareInstalled",
           "kinds": []
         },
         {
@@ -21501,6 +21533,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/hostingAndTrash/trash.ts#cardStaysInPlay",
+          "kinds": []
+        },
+        {
           "site": "src/state/hostingAndTrash/trash.ts#noteOtherCardsTrashTriggers",
           "kinds": []
         },
@@ -21538,14 +21574,6 @@
         },
         {
           "site": "src/state/hostingAndTrash/trashHooks.ts#fireOnAgendaAddedToRunnerScore",
-          "kinds": []
-        },
-        {
-          "site": "src/state/hostingAndTrash/trashHooks.ts#fireOnFirstAvoidOrRemoveTagThisTurn",
-          "kinds": []
-        },
-        {
-          "site": "src/state/hostingAndTrash/trashHooks.ts#fireOnRemoveTags",
           "kinds": []
         },
         {
@@ -21794,6 +21822,26 @@
         },
         {
           "site": "src/state/keywordsAndCredits/spendCredits.ts#noteSpent",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/taggedCondition.ts#markTrashWhenTagged",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/tags.ts#giveTags",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/tags.ts#noteRunnerAvoidedOrRemovedTags",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/tags.ts#removeTags",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/tags.ts#takeTags",
           "kinds": []
         },
         {
@@ -22769,11 +22817,15 @@
       ],
       "readers": [
         {
-          "site": "src/effects/keywordsAndCredits/tagPrimitives.ts#trashCardsThatTrashWhenTagged",
-          "kinds": []
+          "site": "src/state/keywordsAndCredits/taggedCondition.ts#markTrashWhenTagged",
+          "kinds": [
+            "trash_self"
+          ]
         }
       ],
-      "kinds": []
+      "kinds": [
+        "trash_self"
+      ]
     },
     "trashTopOfStackOnAdvance": {
       "cardDef": "other",
@@ -22978,7 +23030,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onProgramOrHardwareInstalled",
+          "site": "src/state/cardFlags/cardDeclarations.ts#offerOnProgramOrHardwareInstalled",
           "kinds": []
         }
       ],
@@ -23134,10 +23186,6 @@
         },
         {
           "site": "src/effects/counters/placeKinds.ts#applyPlaceKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/damageAndPrevention/damageAndPreventionKinds.ts#applyDamageAndPreventionKinds",
           "kinds": []
         },
         {
@@ -23569,11 +23617,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onIceRezzed",
+          "site": "src/state/cardFlags/cardDeclarations.ts#offerOnProgramOrHardwareInstalled",
           "kinds": []
         },
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onProgramOrHardwareInstalled",
+          "site": "src/state/cardFlags/cardDeclarations.ts#onIceRezzed",
           "kinds": []
         },
         {
@@ -23673,6 +23721,10 @@
         },
         {
           "site": "src/state/damageAndPrevention/damage.ts#sufferPickedDamage",
+          "kinds": []
+        },
+        {
+          "site": "src/state/hostingAndTrash/trash.ts#cardsInSet",
           "kinds": []
         },
         {
