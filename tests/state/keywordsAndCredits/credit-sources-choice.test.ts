@@ -12,6 +12,7 @@
  * directly: the Runner's credit pool and the Corp's bad publicity, since how
  * they got there is not what these tests are about.
  */
+import { runnerLink } from "../../../src/state/keywordsAndCredits/link.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   assertCardsPinnedTag,
@@ -338,7 +339,7 @@ describe("the bad publicity fund raises link strength in a trace during a run (C
     s.runner.credits = 10; // the installs' costs
     for (const id of rig) s = runnerInstall(s, id);
     s = toRunnerAction(s);
-    expect(s.runner.link).toBe(3);
+    expect(runnerLink(s)).toBe(3);
     s.runner.credits = pool;
     s.corp.badPublicity = badPublicity;
     s = act(s, { type: "basic_run", serverId: "rd" });

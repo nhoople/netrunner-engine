@@ -1,5 +1,6 @@
 /** Richer cost model + recurring credit refill (CR 1.10 / 1.16). */
 
+import { runnerLink } from "./link.js";
 import { giveTags, removeTags } from "./tags.js";
 import { ANY_OTHER_USE } from "./creditSources.js";
 import { withCharacteristics } from "../visibility/facedown.js";
@@ -1019,7 +1020,7 @@ export function effectiveEventPlayCost(
     discount += state.servers[sid]?.ice.length ?? 0;
   }
   if (card?.playCostReducedByLink) {
-    discount += state.runner.link;
+    discount += runnerLink(state);
   }
   if (state.turn.patchworkPendingDiscountThisAction > 0) {
     discount += state.turn.patchworkPendingDiscountThisAction;

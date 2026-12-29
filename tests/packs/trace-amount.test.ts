@@ -1,6 +1,7 @@
 /**
  * trace-amount play tests.
  */
+import { setLink } from "../helpers/setup.js";
 import { describe, expect, it, beforeAll } from "vitest";
 import { newRemote, putCard } from "../helpers/setup.js";
 import {
@@ -161,7 +162,7 @@ describe("trace-amount", () => {
         let s = createInitialState();
         s = structuredClone(s);
         s.runner.credits = 0;
-        s.runner.link = 1;
+        setLink(s, 1);
         const emp = instantiateCard(
           "access-to-globalsec",
           "ce-1",
@@ -239,7 +240,7 @@ describe("trace-amount", () => {
       it("stores lastTraceExcess and filters hardware by install cost", () => {
         let s = createInitialState();
         s = structuredClone(s);
-        s.runner.link = 0;
+        setLink(s, 0);
         s.corp.credits = 5;
         // Hardware with no link, so the Runner's link stays 0.
         // DZMZ Optimizer prints install cost 2, The Toolbox 9.
@@ -306,7 +307,7 @@ describe("trace-amount", () => {
       it("fires rezzed root card on successful trace during run", () => {
         let s = createInitialState();
         s = structuredClone(s);
-        s.runner.link = 0;
+        setLink(s, 0);
         s.run = emptyRun("hq");
         const grid = instantiateCard(
           "ash-2x3zb9cy",

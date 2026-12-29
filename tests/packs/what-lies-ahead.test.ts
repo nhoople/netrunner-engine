@@ -1,6 +1,7 @@
 /**
  * what-lies-ahead play tests.
  */
+import { setLink } from "../helpers/setup.js";
 import { describe, expect, it, beforeAll } from "vitest";
 import {
   applyAction,
@@ -53,10 +54,10 @@ describe("what-lies-ahead", () => {
         prog.memoryCostZeroIfLinkGte = 2;
         s.cards["km-1"] = prog;
         s.runner.installed = ["km-1"];
-        s.runner.link = 1;
+        setLink(s, 1);
         expect(effectiveMemoryCost(s, "km-1")).toBe(1);
         expect(usedMemory(s)).toBe(1);
-        s.runner.link = 2;
+        setLink(s, 2);
         expect(effectiveMemoryCost(s, "km-1")).toBe(0);
         expect(usedMemory(s)).toBe(0);
       });
@@ -66,7 +67,7 @@ describe("what-lies-ahead", () => {
       it("fires on Runner identity +  when trace succeeds during a run", () => {
         let s = createInitialState();
         s = structuredClone(s);
-        s.runner.link = 0;
+        setLink(s, 0);
         s.runner.credits = 5;
         s.corp.credits = 5;
         s.run = {
@@ -97,7 +98,7 @@ describe("what-lies-ahead", () => {
       it("does not fire when there is no active run", () => {
         let s = createInitialState();
         s = structuredClone(s);
-        s.runner.link = 0;
+        setLink(s, 0);
         s.run = null;
         const modem = instantiateCard("desperado", "sm-1", "runner:installed");
         modem.onSuccessfulTraceDuringRun = fx.gainCredits("runner", 3);

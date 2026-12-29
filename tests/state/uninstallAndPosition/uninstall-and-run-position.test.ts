@@ -6,6 +6,8 @@
  * `src/state/uninstallAndPosition/uninstall.ts`, `src/state/uninstallAndPosition/rearrange.ts`
  * and `src/state/uninstallAndPosition/runPosition.ts`.
  */
+import { runnerLink } from "../../../src/state/keywordsAndCredits/link.js";
+import { setLink } from "../../helpers/setup.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -277,11 +279,11 @@ describe("the uninstall procedure (CR 8.5.1b, 4.9.2)", () => {
     const s = fresh();
     const rabbit = put(s, "rabbit-hole", "rh-1", "runner:installed");
     s.runner.installed = ["rh-1"];
-    s.runner.link = (rabbit.link ?? 0) + 0;
+    setLink(s, (rabbit.link ?? 0) + 0);
     expect(uninstallCard(s, "rh-1", "hand")).toBe(true);
     expect(s.cards["rh-1"]!.zone).toBe("runner:grip");
     expect(s.cards["rh-1"]!.faceup).toBe(true);
-    expect(s.runner.link).toBe(0);
+    expect(runnerLink(s)).toBe(0);
   });
 
   it("puts a card on top of, at the bottom of, or shuffled into its owner's deck", () => {

@@ -1,3 +1,4 @@
+import { runnerLink } from "../keywordsAndCredits/link.js";
 import { FOR_TRACE } from "../keywordsAndCredits/creditSources.js";
 /** Trace initiation and resolution (CR 10.8). */
 
@@ -128,7 +129,7 @@ export function traceStrength(state: GameState): number {
 /** Runner link strength = link value + credits spent (CR 10.8.3). */
 export function runnerTraceLink(state: GameState): number {
   if (!state.trace) return 0;
-  const base = state.trace.netQuarantineLinkZero ? 0 : state.runner.link;
+  const base = state.trace.netQuarantineLinkZero ? 0 : runnerLink(state);
   return base + state.trace.runnerLinkSpent;
 }
 

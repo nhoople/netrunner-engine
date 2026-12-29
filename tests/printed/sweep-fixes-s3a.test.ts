@@ -7,6 +7,7 @@
  * behavior and cites the rule it follows. Cards whose fix is card JSON read
  * the pinned catalog, so these tests also prove the paired cards release.
  */
+import { runnerLink } from "../../src/state/keywordsAndCredits/link.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   assertCardsPinnedTag,
@@ -23,7 +24,6 @@ import type { ServerId } from "../../src/state/types/servers.js";
 import { fx } from "../../src/effects/ir/fx.js";
 import { type Effect } from "../../src/effects/ir/effect.js";
 import { memoryLimit } from "../../src/state/turnAndActions/turn.js";
-import { recomputeRunnerLink } from "../../src/state/hostingAndTrash/trashHooks.js";
 import { maybeOpenTrashPrevent } from "../../src/state/hostingAndTrash/trashPrevent.js";
 import { uninstallCard } from "../../src/state/uninstallAndPosition/uninstall.js";
 import { paidAbilityOpenIn } from "../../src/state/keywordsAndCredits/costs.js";
@@ -519,11 +519,9 @@ describe("Burke Bugs (who trashes)", () => {
 describe("Compromised Employee and Dinosaurus", () => {
   it("Compromised Employee gives no link, which it does not print (CR 1.2.1)", () => {
     const s = fresh();
-    recomputeRunnerLink(s);
-    const base = s.runner.link;
+    const base = runnerLink(s);
     installRunner(s, "compromised-employee", "ce-1");
-    recomputeRunnerLink(s);
-    expect(s.runner.link).toBe(base);
+    expect(runnerLink(s)).toBe(base);
   });
 
   it("Dinosaurus gives no extra memory, which it does not print (CR 1.2.1)", () => {

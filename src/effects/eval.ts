@@ -1,3 +1,4 @@
+import { runnerLink } from "../state/keywordsAndCredits/link.js";
 import { creditsInPool } from "../state/keywordsAndCredits/spendCredits.js";
 import { paidOption } from "./keywordsAndCredits/paidOptions.js";
 import { facedownInstalledRunnerCard } from "../state/continuous/active.js";
@@ -675,12 +676,8 @@ function evalCond(ctx: EffectCtx, cond: Cond): boolean {
       const idCard = state.cards[state.runner.identityId];
       return (idCard?.subtypes ?? []).includes(cond.subtype);
     }
-    case "link_gte": {
-      const idCard = state.cards[state.runner.identityId];
-      const printed = idCard?.link ?? 0;
-      const effective = Math.max(state.runner.link ?? 0, printed);
-      return effective >= cond.amount;
-    }
+    case "link_gte":
+      return runnerLink(state) >= cond.amount;
     case "runner_mu_full":
       return usedMemory(state) >= memoryLimit(state);
     case "runner_unused_mu_gte":

@@ -23,7 +23,6 @@
  */
 import { placeRecurringCredits } from "../keywordsAndCredits/recurringCredits.js";
 import { instantiateCard } from "../../cards/instantiateCard.js";
-import { recomputeRunnerLink } from "../hostingAndTrash/trashHooks.js";
 import { applyStartingAmounts } from "./startingAmounts.js";
 import { seedRng, shuffleInPlace } from "../rng.js";
 import { recordEvent } from "../events.js";
@@ -142,7 +141,6 @@ export function setupGame(options: SetupGameOptions): GameState {
     }
   }
   startWithDirectives(state, options.runner.directives ?? [], make);
-  recomputeRunnerLink(state);
 
   // CR 1.6.2: setup abilities with no step of their own, the Corp's first.
   applyStartingAmounts(state);

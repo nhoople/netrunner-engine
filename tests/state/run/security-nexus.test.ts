@@ -10,6 +10,7 @@
  *   condition when the encounter begins (CR 6.5.2, 6.9.3a), once per turn
  *   (CR 9.3.6g). It is not a paid ability usable in other windows.
  */
+import { setLink } from "../../helpers/setup.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -54,7 +55,7 @@ function encounterTollbooth(): GameState {
   s.cards["toll-1"] = booth;
   s.cards["nexus-1"] = nexus;
   s.runner.installed = ["nexus-1"];
-  s.runner.link = 1;
+  setLink(s, 1);
   s.runner.credits = 10;
   s.corp.credits = 10;
   s.servers.hq.ice = ["toll-1"];

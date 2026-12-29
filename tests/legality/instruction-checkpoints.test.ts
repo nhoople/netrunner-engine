@@ -34,6 +34,8 @@
  * CR 10.3.2 is checked after the frame closes and stays closed when nothing
  * is marked pending.
  */
+import { runnerLink } from "../../src/state/keywordsAndCredits/link.js";
+import { setLink } from "../helpers/setup.js";
 import { HQ_RANDOM_CANDIDATE } from "../../src/state/access/candidateZones.js";
 import { setZone } from "../helpers/setup.js";
 import { moveCard } from "../../src/state/zones.js";
@@ -230,7 +232,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     setZone(s, "runner:grip", ["jak-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
-    s.runner.link = 2;
+    setLink(s, 2);
     s.cards[s.runner.identityId]!.link = 2;
     s.activeSide = "runner";
     s.timingKey = "runner.takeAction";
@@ -246,7 +248,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     expect(s.log[active]).toContain(CR.sourceInstallCost.number);
     expect(installed).toBeLessThan(active);
     expect(s.runner.credits).toBe(4);
-    expect(s.runner.link).toBe(2);
+    expect(runnerLink(s)).toBe(2);
     expect(s.cards["jak-1"]?.zone).toBe("runner:installed");
     expect(s.runner.hand).toEqual([]);
     expect(s.pendingChoice).toBeNull();

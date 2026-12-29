@@ -17,8 +17,6 @@ export interface PlayerState {
   tagsPreventedNextTime?: number;
   /** Runner core damage (CR 10.4). */
   coreDamage: number;
-  /** Runner link (identity + modifiers). */
-  link: number;
   /**
    * Runner base memory limit before card bonuses (default 4).
    * Corp unused.

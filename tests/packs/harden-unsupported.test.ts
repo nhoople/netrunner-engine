@@ -1,3 +1,4 @@
+import { setLink } from "../helpers/setup.js";
 import { describe, expect, it, beforeAll } from "vitest";
 import {
   applyIntent,
@@ -213,7 +214,7 @@ describe("harden unsupported cards", () => {
     const ping = instantiateCard("ping", iceId, `server:${remote.id}:ice`);
     s = structuredClone(s);
     s.cards[iceId] = ping;
-    s.runner.link = 0;
+    setLink(s, 0);
     s.runner.tags = 0;
     s.corp.credits = 5;
 

@@ -2,6 +2,7 @@
  * Static declarations the loader copies onto a card. Each function runs at
  * the moment that declaration names.
  */
+import { runnerLink } from "../keywordsAndCredits/link.js";
 import { loseCredits } from "../keywordsAndCredits/spendCredits.js";
 import { placeRecurringCredits } from "../keywordsAndCredits/recurringCredits.js";
 import { rootServerOf } from "../hostingAndTrash/host.js";
@@ -242,7 +243,7 @@ export function installBlockReason(
     return `${card.title} requires the Corp to have ${needBp} bad publicity.`;
   }
   const needLink = card.installRequiresLinkGte ?? 0;
-  if (needLink > 0 && (state.runner.link ?? 0) < needLink) {
+  if (needLink > 0 && runnerLink(state) < needLink) {
     return `${card.title} requires link ${needLink}.`;
   }
   if (

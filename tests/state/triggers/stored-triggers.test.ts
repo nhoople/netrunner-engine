@@ -1,7 +1,12 @@
 /**
  * Conditional abilities whose data was loaded and whose moment was not called.
  */
-import { putCard, replaceIdentity, setZone } from "../../helpers/setup.js";
+import {
+  putCard,
+  replaceIdentity,
+  setLink,
+  setZone,
+} from "../../helpers/setup.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -108,7 +113,7 @@ describe("stored conditional triggers", () => {
     expect(s.corp.badPublicity).toBe(0);
     expect(s.trace).toBeTruthy();
     // Printed Trace[3]: link must exceed strength for the fail path (take BP).
-    s.runner.link = 4;
+    setLink(s, 4);
     const failed = resolveTrace(s);
     expect(failed.ok).toBe(true);
     expect(s.corp.badPublicity).toBe(1);

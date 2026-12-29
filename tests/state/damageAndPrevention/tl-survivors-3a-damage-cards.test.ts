@@ -8,6 +8,7 @@
  * clicks and credits it needs, and the credits and tags a situation starts
  * from are set directly: how they got there is not what is tested.
  */
+import { runnerLink } from "../../../src/state/keywordsAndCredits/link.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   assertCardsPinnedTag,
@@ -176,7 +177,7 @@ describe("Self-destruct", () => {
     for (let n = 1; n <= links; n++) {
       s = runnerInstall(s, `access-to-globalsec-${n}`);
     }
-    expect(s.runner.link).toBe(links);
+    expect(runnerLink(s)).toBe(links);
     s.runner.credits = 0;
     return s;
   }

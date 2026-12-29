@@ -19,6 +19,7 @@
  * The Future Perfect "If the bids differ, the Runner cannot steal this agenda
  * during this access."
  */
+import { runnerLink } from "../../../src/state/keywordsAndCredits/link.js";
 import { describe, expect, it } from "vitest";
 import { applyAction, legalActions } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
@@ -137,7 +138,7 @@ function atHunter(
   // The pools the situation names; how they got there is not the point.
   s.corp.credits = corpCredits;
   s.runner.credits = runnerCredits;
-  expect(s.runner.link).toBe(0);
+  expect(runnerLink(s)).toBe(0);
   expect(s.runner.tags).toBe(0);
   return s;
 }
@@ -151,7 +152,7 @@ function beforeSeaSource(rig: readonly string[]): GameState {
     act(toRunnerAction(s), { type: "basic_run", serverId: "archives" }),
   );
   s = endTurn(s);
-  expect(s.runner.link).toBe(0);
+  expect(runnerLink(s)).toBe(0);
   expect(s.runner.tags).toBe(0);
   return s;
 }

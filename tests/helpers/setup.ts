@@ -26,6 +26,7 @@
  * tests that still write `s.run` or `zone` by hand; each CR audit area
  * converts its own tests to these helpers.
  */
+import { runnerLink } from "../../src/state/keywordsAndCredits/link.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { instantiateCard } from "../../src/cards/instantiateCard.js";
@@ -34,7 +35,6 @@ import { applyAction, legalActions } from "../../src/index.js";
 import type { Action, CardInstance, GameState } from "../../src/index.js";
 import type { GameEvent } from "../../src/state/types/events.js";
 import { hostCard as engineHostCard } from "../../src/state/hostingAndTrash/host.js";
-import { recomputeRunnerLink } from "../../src/state/hostingAndTrash/trashHooks.js";
 import type { RunState } from "../../src/state/types/run.js";
 import type { ServerId } from "../../src/state/types/servers.js";
 import type { ZoneId } from "../../src/state/types/shared.js";
@@ -356,9 +356,12 @@ export function replaceIdentity(
   }
   moveCard(s, id, side === "corp" ? "corp:identity" : "runner:identity");
   s[side].identityId = id;
-  // setupGame counts the Runner identity's base link (CR 10.7.1); a swap made
-  // after setup has to count it again.
-  if (side === "runner") recomputeRunnerLink(s);
+}
+
+/** Give the Runner a link value of `link`: their identity's base link, made to fit (CR 10.7.1). */
+export function setLink(s: GameState, link: number): void {
+  const identity = s.cards[s.runner.identityId]!;
+  identity.link = (identity.link ?? 0) + link - runnerLink(s);
 }
 
 /**

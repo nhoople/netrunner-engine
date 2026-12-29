@@ -4,7 +4,6 @@
  */
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { applyIdentityFace } from "../../state/setupAndEnd/identityFace.js";
-import { recomputeRunnerLink } from "../../state/hostingAndTrash/trashHooks.js";
 import { fireOnFlipToBackIfRunMatchesFace } from "../../state/triggers/miscConditionalHooks.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { checkAssassinationWin } from "../../state/setupAndEnd/gameEnd.js";
@@ -33,7 +32,6 @@ export function applySetupAndEndKinds(
       source.identityFlipped = becomingFlipped;
       // The newly faceup face is the active one (CR 3.1.1a).
       applyIdentityFace(source);
-      if (source.side === "runner") recomputeRunnerLink(state);
       log(
         state,
         `${source.title} flips to ${source.identityFlipped ? "back" : "front"} side` +
@@ -169,7 +167,6 @@ export function applySetupAndEndKinds(
       }
       if (candidates.length === 1) {
         switchRunnerIdentity(state, candidates[0]!);
-        recomputeRunnerLink(state);
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -197,7 +194,6 @@ export function applySetupAndEndKinds(
         };
       }
       switchRunnerIdentity(state, cardId);
-      recomputeRunnerLink(state);
       return { ok: true };
     }
     default:

@@ -2,7 +2,6 @@
  * Short-game setup from card data for integration tests / library hosts.
  */
 import { emptyGameState } from "../state/setupAndEnd/createGame.js";
-import { recomputeRunnerLink } from "../state/hostingAndTrash/trashHooks.js";
 import type { CardInstance } from "../state/types/card.js";
 import type { GameConfig, GameState } from "../state/types/game.js";
 import { instantiateCard } from "./instantiateCard.js";
@@ -75,6 +74,5 @@ export function createShortGameState(
     "runner-fill-3",
   ];
   state.runner.hand = ["runner-program-1"];
-  recomputeRunnerLink(state);
   return state;
 }

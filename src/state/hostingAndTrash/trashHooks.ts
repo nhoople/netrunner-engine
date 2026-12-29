@@ -282,8 +282,6 @@ export function noteRunnerCardTrashed(
   // them (CR 8.1.4a; NISEI Uprising Release Notes, Simulchip).
   // Only an installed card is facedown, so it was installed.
   if (hadNoCharacteristics) {
-    // Stryker disable next-line CallExpression: equivalent: a facedown card adds no link (abilitiesSuppressed), so the link is the same after it leaves
-    recomputeRunnerLink(state);
     if (by === "runner") noteFirstInstalledTrashForReaver(state);
     return;
   }
@@ -299,7 +297,6 @@ export function noteRunnerCardTrashed(
     fireHardwareInstallOrTrash(state);
   }
   if (wasInstalled) {
-    recomputeRunnerLink(state);
     // Reaver: "you trash" is the Runner's trash only (CR 1.14.5a).
     if (by === "runner") noteFirstInstalledTrashForReaver(state);
   }
@@ -339,20 +336,6 @@ export function fireOnFirstEventTrashedThisTurn(state: GameState): void {
     state.turn.firstEventTrashedMetPending = true;
     return;
   }
-}
-
-/** Recompute Runner link from identity + installed cards with printed link. */
-export function recomputeRunnerLink(state: GameState): void {
-  let n = 0;
-  const identityId = state.runner.identityId;
-  if (!abilitiesSuppressed(state, identityId)) {
-    n += state.cards[identityId]?.link ?? 0;
-  }
-  for (const id of state.runner.installed) {
-    if (abilitiesSuppressed(state, id)) continue;
-    n += state.cards[id]?.link ?? 0;
-  }
-  state.runner.link = n;
 }
 
 /** Tranquility-class: first install into this server's root each turn. */

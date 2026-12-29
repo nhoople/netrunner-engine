@@ -10,6 +10,7 @@
  * (credits) is set directly only where how it got there is not what the test
  * is about, and a comment says so.
  */
+import { runnerLink } from "../../src/state/keywordsAndCredits/link.js";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -717,7 +718,7 @@ describe("ZATO City Grid (CR 6.2.7c, 8.5.10, 9.1.4)", () => {
   /** The Runner, with 0 link, encounters Surveyor, the outermost of 3 ice. */
   function atSurveyor(): GameState {
     const { s, remote } = ready({ ice: ["ice-wall", "enigma", "surveyor"] });
-    expect(s.runner.link).toBe(0);
+    expect(runnerLink(s)).toBe(0);
     return encounter(s, remote, "surveyor-1");
   }
 

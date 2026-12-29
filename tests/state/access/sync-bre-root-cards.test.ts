@@ -23,6 +23,7 @@
  * The controls play the same game with 2 link: Trace[2] does not exceed it,
  * so the second subroutine's trace fails (CR 10.8.4) and nothing is missed.
  */
+import { runnerLink } from "../../../src/state/keywordsAndCredits/link.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   assertCardsPinnedTag,
@@ -108,7 +109,7 @@ function runPastSyncBre(
     s = runnerInstall(s, "access-to-globalsec-1");
     s = runnerInstall(s, "access-to-globalsec-2");
   }
-  expect(s.runner.link).toBe(board.link ? 2 : 0);
+  expect(runnerLink(s)).toBe(board.link ? 2 : 0);
   s = board.makersEye
     ? act(s, { type: "play_event", cardId: EYE, serverId: server })
     : act(s, { type: "basic_run", serverId: server });

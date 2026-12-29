@@ -29,7 +29,6 @@
  */
 import { getPublicView, legalActions } from "../../src/index.js";
 import type { Action, GameState, ServerId } from "../../src/index.js";
-import { recomputeRunnerLink } from "../../src/state/hostingAndTrash/trashHooks.js";
 import { engineIdView } from "../helpers/seatView.js";
 import type { Driver } from "./driving.js";
 import {
@@ -138,7 +137,6 @@ function fill(b: Board, hq: number, rd: number): void {
  * turn, and the Runner's turn begins. The caller sets the credits after.
  */
 function underCerebralStatic(b: Board): GameState {
-  recomputeRunnerLink(b.s);
   const [current] = b.hq("cerebral-static");
   return runnerTurnBegins(take(b.s, "play_operation", current));
 }
@@ -534,7 +532,6 @@ const maliaMaxwellJames: Driver = (r) => {
   b.s.corp.credits = 10;
   b.identity("runner", NO_LINK);
   const james = b.rig("maxwell-james");
-  recomputeRunnerLink(b.s);
   const [malia, server] = b.remote("malia-z0l0k4");
   let s = on(
     runnerWindow(b.s),
@@ -749,7 +746,6 @@ const forgerMemory: Driver = (r) => {
   b.rig("mimic");
   b.rig("zu-13-key-master");
   b.s.runner.tags = 1;
-  recomputeRunnerLink(b.s);
   let s = runnerWindow(b.s);
   s = raw(
     s,
@@ -823,7 +819,6 @@ function contactPosition(r: Report) {
   const access = b.rig("access-to-globalsec");
   const contact = b.rig("underworld-contact");
   b.rig("dr-lovegood");
-  recomputeRunnerLink(b.s);
   b.s.runner.credits = 1;
   return { b, access, contact };
 }

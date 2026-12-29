@@ -1,5 +1,6 @@
 /** Per-turn bookkeeping for Gateway abilities (successful runs, once-per-turn, etc.). */
 
+import { runnerLink } from "../keywordsAndCredits/link.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { recomputeRunnerMaxHandSize } from "../continuous/handSize.js";
 import {
@@ -686,7 +687,7 @@ export function wasAbilityUsedThisEncounter(
 
 /**
  * Effective MU cost for a program (Key Master cloud: 0 while link ≥ threshold).
- * Uses recomputed printed link (`state.runner.link`).
+ * Reads the link value (`runnerLink`).
  */
 export function effectiveMemoryCost(state: GameState, cardId: string): number {
   const c = state.cards[cardId];
@@ -694,7 +695,7 @@ export function effectiveMemoryCost(state: GameState, cardId: string): number {
   const printed = c.memoryCost ?? 1;
   if (abilitiesSuppressed(state, cardId)) return printed;
   const thresh = c.memoryCostZeroIfLinkGte;
-  if (typeof thresh === "number" && (state.runner.link ?? 0) >= thresh) {
+  if (typeof thresh === "number" && runnerLink(state) >= thresh) {
     return 0;
   }
   const perPower = c.memoryCostPerPowerCounter ?? 0;

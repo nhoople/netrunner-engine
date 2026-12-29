@@ -3,7 +3,6 @@ import { gameStartIsStartingAmounts } from "./startingAmounts.js";
 import { instantiateCard } from "../../cards/instantiateCard.js";
 import { START_STEP, STEPS, cursorFrom } from "../../timing/graph.js";
 import { emptyTurnBookkeeping } from "../turnAndActions/turn.js";
-import { recomputeRunnerLink } from "../hostingAndTrash/trashHooks.js";
 import { DEFAULT_RNG_SEED, seedRng } from "../rng.js";
 import type { CardInstance } from "../types/card.js";
 import type { GameConfig, GameState } from "../types/game.js";
@@ -21,7 +20,6 @@ function player(side: "corp" | "runner", identityId: string): PlayerState {
     identityId,
     tags: 0,
     coreDamage: 0,
-    link: side === "runner" ? 0 : 0,
     memoryLimit: side === "runner" ? 4 : 0,
     deck: [],
     hand: [],
@@ -136,7 +134,6 @@ export function createInitialState(
   state.runner.deck = [...runnerDeck];
   state.runner.hand = ["runner-program-1"];
   if (config.seed !== undefined) seedRng(state, config.seed);
-  recomputeRunnerLink(state);
   return state;
 }
 

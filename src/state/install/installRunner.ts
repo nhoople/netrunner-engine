@@ -38,6 +38,7 @@
  * text, and no abilities, so nothing happens as it is installed
  * (CR 8.1.4a). It goes in the rig.
  */
+import { runnerLink } from "../keywordsAndCredits/link.js";
 import { placeRecurringCredits } from "../keywordsAndCredits/recurringCredits.js";
 import {
   canSpendCredits,
@@ -72,7 +73,6 @@ import {
   noteJobConnectionOrHardwareInstalled,
 } from "./firstInstallDiscount.js";
 import { recomputeRunnerMaxHandSize } from "../continuous/handSize.js";
-import { recomputeRunnerLink } from "../hostingAndTrash/trashHooks.js";
 import {
   cardBecameNewObject,
   effectiveMemoryCost,
@@ -1136,10 +1136,10 @@ function finishInstall(
       : `Runner installs ${card.title}${paid} (CR ${CR.installing.number}).`,
   );
   const perLink = card.installCostReductionPerLink ?? 0;
-  if (perLink > 0 && state.runner.link > 0) {
+  if (perLink > 0 && runnerLink(state) > 0) {
     log(
       state,
-      `${card.title} costs ${perLink * state.runner.link}¢ less to install (CR ${CR.sourceInstallCost.number}).`,
+      `${card.title} costs ${perLink * runnerLink(state)}¢ less to install (CR ${CR.sourceInstallCost.number}).`,
     );
   }
   recordEvent(state, {
@@ -1288,7 +1288,6 @@ function afterInstalled(
     }
   }
   noteProgramOrHardwareInstalled(state, cardId);
-  recomputeRunnerLink(state);
   if (card.type === "program" && (card.subtypes ?? []).includes("icebreaker")) {
     // Cybertrooper Talut: each non-AI icebreaker; LLDS Processor: each
     // icebreaker (CR 1.2.1).

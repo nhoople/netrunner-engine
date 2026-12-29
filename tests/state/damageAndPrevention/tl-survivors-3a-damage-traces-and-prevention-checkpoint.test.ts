@@ -12,6 +12,7 @@
  *   10.8.4: link strength equal to the trace strength beats the trace.
  * - CR 10.4.2a: each point of meat damage trashes 1 grip card.
  */
+import { runnerLink } from "../../../src/state/keywordsAndCredits/link.js";
 import { describe, expect, it } from "vitest";
 import { legalActions } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
@@ -161,7 +162,7 @@ describe("the Runner may spend credits on link against Checkpoint's Trace[5] (CR
   /** The Runner, with 5 credits and 0 link, is asked what to spend. */
   function asked(): GameState {
     let s = iceOnHq(["checkpoint-1"], 5);
-    expect(s.runner.link).toBe(0);
+    expect(runnerLink(s)).toBe(0);
     s = act(s, { type: "basic_run", serverId: "hq" });
     s = go(s, (x) => canSpendLink(x).length > 0 || passed(0)(x));
     expect(
