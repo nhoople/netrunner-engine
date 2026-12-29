@@ -1104,8 +1104,6 @@ const UNREAD_DECLARED_OBJECT_FIELDS: string[] = [
   "onWouldAccessArchivesHostInstead.oncePerArchivesBreach",
   // prey
   "runEvent.onPassIceMayTrashEqualStrengthToTrashIce",
-  // kasi-string
-  "scoreWhenPowerGte.agendaPoints",
   // pad-factory
   "zeroInfluenceIfCardCopiesGte.cardId",
   // pad-factory

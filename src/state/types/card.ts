@@ -1030,7 +1030,6 @@ export interface CardInstance
   /** Perfect Recall: load power counters when rezzed. */
   powerCountersOnRez?: number;
   trashWhenPowerEmpty?: boolean;
-  trashWhenPowerCountersEmpty?: boolean;
   /** Server Diagnostics: trash this card when the Corp installs any ice. */
   trashSelfOnCorpIceInstall?: boolean;
   /**

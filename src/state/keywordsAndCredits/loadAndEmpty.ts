@@ -112,20 +112,24 @@ export function afterPlacingOwnCounter(card: CardInstance): Effect | null {
 function whenFull(card: CardInstance): Effect | null {
   const power = card.powerCounters ?? 0;
   // Kasi String: "add it to your score area as an agenda worth 1 agenda point".
-  const score = card.scoreWhenPowerGte;
-  if (score && power >= score.threshold) {
-    return fx.addToRunnerScoreAsAgenda(score.agendaPoints);
+  if (card.scoreWhenPowerGte && power >= card.scoreWhenPowerGte.threshold) {
+    return fx.addToRunnerScoreAsAgenda(card.scoreWhenPowerGte.agendaPoints);
   }
   const gte = card.onPowerCountersGte;
   if (gte && power >= gte.amount && !COUNTS_WHEN_IT_PLACES.has(card.defId!)) {
     return gte.effect;
   }
   // Side Hustle: "take all credits from this resource, trash it, and draw 1 card".
-  const credits = card.onHostedCreditsGte;
-  if (credits && (card.hostedCredits ?? 0) >= credits.amount) {
+  if (
+    card.onHostedCreditsGte &&
+    (card.hostedCredits ?? 0) >= card.onHostedCreditsGte.amount
+  ) {
     return {
       op: "seq",
-      effects: [credits.effect, trashSelfAnd(...benefits(card))],
+      effects: [
+        card.onHostedCreditsGte.effect,
+        trashSelfAnd(...benefits(card)),
+      ],
       oneInstruction: true,
     };
   }
