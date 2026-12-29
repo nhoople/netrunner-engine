@@ -96,7 +96,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 5.3 | Draw Phase | area 11 |  | 5 | 8 | 5 |
 | 5.4 | Action Phase | area 11 |  | 16 | 18 | 6 |
 | 5.5 | Discard Phase | area 11 |  | 24 | 125 | 60 |
-| 5.6 | Steps of the Corp's Turn | area 11 |  | 9 | 185 | 82 |
+| 5.6 | Steps of the Corp's Turn | area 11 |  | 9 | 186 | 83 |
 | 5.7 | Steps of the Runner's Turn | area 11 |  | 5 | 83 | 35 |
 | 6.1 | General | area 14 |  | 83 | 246 | 71 |
 | 6.2 | Position | area 2 |  | 158 | 292 | 56 |
@@ -120,9 +120,9 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.6 | Playing Events and Operations | area 11 |  | 124 | 233 | 59 |
 | 8.7 | Searching for Cards | area 13 |  | 251 | 578 | 84 |
 | 8.8 | Swapping Cards | area 3 |  | 103 | 247 | 47 |
-| 9.1 | General | fidelity |  | 166 | 504 | 126 |
+| 9.1 | General | fidelity |  | 166 | 505 | 127 |
 | 9.2 | Timing and Priority | fidelity |  | 226 | 640 | 174 |
-| 9.3 | Interpreting Card Text | fidelity |  | 97 | 247 | 92 |
+| 9.3 | Interpreting Card Text | fidelity |  | 97 | 249 | 93 |
 | 9.4 | Static Abilities | standardization |  | 8 | 73 | 16 |
 | 9.5 | Paid Abilities | area 11 |  | 140 | 121 | 52 |
 | 9.6 | Conditional Abilities | fidelity |  | 300 | 703 | 169 |
