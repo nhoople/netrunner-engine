@@ -67,7 +67,7 @@ describe("credits taken from a card are gained (CR 1.10.3a, 1.10.4a)", () => {
     expect(s.cards["nasx"]!.powerCounters).toBe(2);
   });
 
-  it("Sealed Vault with PAD Tap and NASX: each player is asked in turn, PAD Tap's Runner first (CR 9.2.8d)", () => {
+  it("Sealed Vault with PAD Tap and NASX: each player is asked in turn, the Corp first on its own turn (CR 9.2.8b)", () => {
     let s = toCorpAction(newGame({}));
     for (const id of ["sealed-vault", "nasx"]) {
       putCard(s, id, `server:${newRemote(s)}:root`, { id });
@@ -83,12 +83,12 @@ describe("credits taken from a card are gained (CR 1.10.3a, 1.10.4a)", () => {
       abilityId: "sealed-vault-take-click",
     });
     s = choose(s, "sealed-take:3");
-    expect(optionIds(s)).toEqual(["pad-tap:gain", "decline"]);
-    s = choose(s, "pad-tap:gain");
-    expect(s.runner.credits).toBe(runner + 1);
     s = choose(s, "nasx-power:2");
     expect(s.corp.credits).toBe(1);
     expect(s.cards["nasx"]!.powerCounters).toBe(2);
+    expect(optionIds(s)).toEqual(["pad-tap:gain", "decline"]);
+    s = choose(s, "pad-tap:gain");
+    expect(s.runner.credits).toBe(runner + 1);
   });
 
   it("Corporate Sales Team: the credit taken from the scored agenda lets The Zwicky Group draw", () => {
@@ -133,20 +133,15 @@ describe("credits taken from a card are gained (CR 1.10.3a, 1.10.4a)", () => {
       }
       const runner = s.runner.credits;
       expect(s.corp.credits).toBe(2);
-      // Which of the two is asked first is not checked here.
-      let offered = 0;
-      for (let asked = 0; asked < 4 && s.pendingChoice; asked++) {
-        const ids = optionIds(s);
-        if (ids.includes("marilyn-rd:marilyn")) {
-          s = choose(s, "marilyn-rd:marilyn");
-        } else if (ids.includes(optionId)) {
-          offered += 1;
-          s = choose(s, optionId);
-        } else {
-          s = act(s, optionFor(s, "Marilyn Campaign"));
-        }
-        if (offered === 1 && s.corp.deck.includes("marilyn")) break;
+      if (other === "nasx") {
+        // Both wait on this gain, and both are the Corp's (CR 9.2.8d).
+        s = act(s, optionFor(s, "Marilyn Campaign"));
       }
+      expect(optionIds(s)).toEqual([
+        "marilyn-rd:marilyn",
+        "marilyn-archives:marilyn",
+      ]);
+      s = choose(s, "marilyn-rd:marilyn");
       expect(s.corp.deck).toContain("marilyn");
       expect(offered).toBe(1);
       expect(s.runner.credits).toBe(runner + (other === "pad-tap" ? 1 : 0));

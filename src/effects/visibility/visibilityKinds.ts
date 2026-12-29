@@ -416,24 +416,34 @@ export function applyVisibilityKinds(
       // Revealed cards are shown to both players and stay hidden in HQ
       // afterwards (CR 1.21.3).
       const revealed = state.corp.hand.filter((id) => id !== kept);
-      gainCredits(state, "corp", 7, sourceId);
       revealCards(state, revealed, sourceId);
       log(
         state,
         revealed.length > 0
-          ? `Peer Review — the rest of HQ is revealed; gain 7¢ → ${state.corp.credits}¢.`
-          : `Peer Review — no card in HQ to reveal; gain 7¢ → ${state.corp.credits}¢.`,
+          ? `${state.cards[sourceId]!.title} — the rest of HQ is revealed.`
+          : `${state.cards[sourceId]!.title} — no card in HQ to reveal.`,
       );
       // "You may install 1 card from HQ in the root of a remote server":
-      // an existing one or a new one (CR 8.5.2a, 8.5.16).
+      // an existing one or a new one (CR 8.5.2a, 8.5.16). Each sentence is an
+      // instruction: what the gain triggers resolves first (CR 9.11.3, 10.3.5).
       return evalEffect(ctx, {
-        op: "do",
-        action: {
-          kind: "install_corp_card",
-          cardTypes: ["agenda", "asset", "upgrade"],
-          serverKind: "remote",
-          inRoot: true,
-        },
+        op: "seq",
+        oneInstruction: false,
+        effects: [
+          {
+            op: "do",
+            action: { kind: "gain_credits", side: "corp", amount: 7 },
+          },
+          {
+            op: "do",
+            action: {
+              kind: "install_corp_card",
+              cardTypes: ["agenda", "asset", "upgrade"],
+              serverKind: "remote",
+              inRoot: true,
+            },
+          },
+        ],
       });
     }
 

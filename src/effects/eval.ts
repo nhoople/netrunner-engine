@@ -763,17 +763,16 @@ export function applyPrimitive(ctx: EffectCtx, action: Primitive): EvalResult {
 
 /**
  * The checkpoint between two instructions (CR 10.3.5). An ability it triggers
- * resolves before the next instruction does (CR 9.6.5a, 10.3.2). When that
- * ability waits for an answer, `rest` waits behind it if it says so
- * (`waitsForAbilities`), and this is true.
+ * resolves before the next instruction does (CR 9.6.5a, 10.3.2): when that
+ * ability waits for an answer, `rest` waits behind it, and this is true.
  */
 function checkpointHoldsUp(
   state: GameState,
   rest: PendingEffectContinuation,
 ): boolean {
   const waiting = state.pendingEffectContinuation;
-  const wasBlocked = windowStillResolving(state);
-  if (rest.waitsForAbilities) state.pendingEffectContinuation = null;
+  const wasBlocked = stillWaits(state, rest);
+  state.pendingEffectContinuation = null;
   occurCheckpoint(
     state,
     "instruction",
@@ -781,8 +780,7 @@ function checkpointHoldsUp(
     [CR.resolveAbility],
     rest.sourceId,
   );
-  if (!rest.waitsForAbilities) return false;
-  const holdsUp = !wasBlocked && windowStillResolving(state);
+  const holdsUp = !wasBlocked && stillWaits(state, rest);
   if (holdsUp) deferContinuationAfter(state, rest);
   // Stryker disable next-line ConditionalExpression: equivalent when always true: nothing waiting joins on as nothing
   if (waiting) deferContinuationAfter(state, waiting);

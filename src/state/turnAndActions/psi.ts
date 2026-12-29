@@ -220,7 +220,17 @@ function resolvePsi(state: GameState): void {
   }
   const effect = match ? psi.ifBidsMatch : psi.ifBidsDiffer;
   state.psi = null;
-  const r = evalEffect({ state, sourceId: psi.sourceId }, effect);
+  // The psi game is one instruction. The checkpoint after it is where the
+  // revealed credits meet conditions, and the outcome's instructions wait for
+  // those abilities (CR 10.14.5, 10.14.6c, 10.3.5).
+  const r = evalEffect(
+    { state, sourceId: psi.sourceId },
+    {
+      op: "seq",
+      oneInstruction: false,
+      effects: [{ op: "seq", effects: [] }, effect],
+    },
+  );
   if (!r.ok) {
     log(state, `Psi branch failed: ${r.error}`);
   }
