@@ -71,7 +71,7 @@ export function applyTagPrimitive(
       // the other player (CR 1.14.5, 1.14.5a).
       const by =
         action.side ??
-        (RUNNER_REMOVES_TAGS.has(source.defId ?? "")
+        (RUNNER_REMOVES_TAGS.has(source?.defId ?? "")
           ? "runner"
           : (controllerOf(state, sourceId) ?? "runner"));
       removeTags(state, amount, by);

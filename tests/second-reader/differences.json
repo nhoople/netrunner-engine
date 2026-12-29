@@ -290,56 +290,6 @@
   },
   {
     "batch": "cr-examples-ch9",
-    "case": "9.9.4c.ex2",
-    "observations": [
-      {
-        "key": "::zone(No One Home)",
-        "expected": "rig",
-        "engine": "grip"
-      },
-      {
-        "key": "::runner.tags",
-        "expected": 1,
-        "engine": 2
-      },
-      {
-        "key": "::zone(Decoy)",
-        "expected": "heap",
-        "engine": "rig"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.9.4",
-    "area": "area 15",
-    "note": "An interrupt window opens whenever an instruction becomes imminent. The engine gives Casting Call's 2 tags with no window, so Decoy cannot be used, Thunder Art Gallery never triggers and the example's point (No One Home is not pending) is not reached"
-  },
-  {
-    "batch": "cr-examples-ch9",
-    "case": "9.9.4d.ex1",
-    "observations": [
-      {
-        "key": "::legal(second-decoy)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "::runner.tags",
-        "expected": 0,
-        "engine": 2
-      },
-      {
-        "key": "::runner.heap",
-        "expected": 2,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.9.4d",
-    "area": "area 15",
-    "note": "A paid ability interrupt need not have been active when the window opened. The engine gives Casting Call's 2 tags with no interrupt window at all, so neither Decoy can be used"
-  },
-  {
-    "batch": "cr-examples-ch9",
     "case": "9.12.1c.ex1",
     "observations": [
       {
@@ -1760,196 +1710,6 @@
   },
   {
     "batch": "area-15",
-    "case": "10.5.4-remove-tag-valentina",
-    "observations": [
-      {
-        "key": "remove::runner.credits",
-        "expected": 2,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.5.4",
-    "area": "area 15",
-    "note": "Removing a tag with the basic action meets Valentina Ferreira Carvalho, which gives 1 credit. The engine gives none"
-  },
-  {
-    "batch": "area-15",
-    "case": "10.5.4-remove-tag-thunder-art",
-    "observations": [
-      {
-        "key": "install::legal(install)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "install::runner.credits",
-        "expected": 0,
-        "engine": 2
-      },
-      {
-        "key": "install::zone(Daily Casts)",
-        "expected": "rig",
-        "engine": "grip"
-      },
-      {
-        "key": "install::counters(Daily Casts,credit)",
-        "expected": 8,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.5.4",
-    "area": "area 15",
-    "note": "Removing a tag with the basic action meets Thunder Art Gallery, which may install Daily Casts. The engine never offers it"
-  },
-  {
-    "batch": "area-15",
-    "case": "9.2.8b-remove-tag-order",
-    "observations": [
-      {
-        "key": "remove::chooser(remove)",
-        "expected": "runner",
-        "engine": "corp"
-      },
-      {
-        "key": "runner-answers::zone(Daily Casts)",
-        "expected": "rig",
-        "engine": "grip"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.2.8b",
-    "area": "area 15",
-    "note": "On the Runner's turn the Runner's pending abilities resolve first. The engine asks the Corp first and never offers Thunder Art Gallery"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.15.2b-trash-action-jarogniew",
-    "observations": [
-      {
-        "key": "name-mercs::legal(name-mercs)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "name-mercs::corp.credits",
-        "expected": 3,
-        "engine": 5
-      },
-      {
-        "key": "name-mercs::corp.clicks",
-        "expected": 2,
-        "engine": 3
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.15.2b",
-    "area": "area 15",
-    "note": "The Corp may choose a resource that cannot be trashed: the cost is paid and nothing happens. The engine refuses the action it listed"
-  },
-  {
-    "batch": "area-15",
-    "case": "9.2.8b-sebastiao-mr-stone",
-    "observations": [
-      {
-        "key": "install::legal(install)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "install::zone(Kati Jones)",
-        "expected": "rig",
-        "engine": "heap"
-      },
-      {
-        "key": "damage::runner.grip",
-        "expected": 0,
-        "engine": 1
-      },
-      {
-        "key": "damage::zone(Sure Gamble)",
-        "expected": "heap",
-        "engine": "grip"
-      },
-      {
-        "key": "damage::installed(Kati Jones)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.2.8b",
-    "area": "area 15",
-    "note": "On the Runner's turn the Runner's install resolves before the Corp's Mr. Stone. The engine resolves Mr. Stone first"
-  },
-  {
-    "batch": "area-15",
-    "case": "10.5.2-paparazzi-harishchandra",
-    "observations": [
-      {
-        "key": "look::known(corp,runner grip)",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.5.2",
-    "area": "area 15",
-    "note": "Paparazzi makes the Runner tagged with no tags, so Harishchandra Ent. shows the grip. The engine keeps it hidden"
-  },
-  {
-    "batch": "area-15",
-    "case": "9.6.7-acme-zona-sul",
-    "observations": [
-      {
-        "key": "encounter::installed(Zona Sul Shipping)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "encounter::zone(Zona Sul Shipping)",
-        "expected": "heap",
-        "engine": "rig"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.6.7",
-    "area": "area 15",
-    "note": "Acme Consulting makes the Runner tagged during the encounter, so Zona Sul Shipping trashes itself. The engine keeps it"
-  },
-  {
-    "batch": "area-15",
-    "case": "9.6.7-tagged-resource-installed#a",
-    "observations": [
-      {
-        "key": "install::zone(Rachel Beckman)",
-        "expected": "heap",
-        "engine": "rig"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.6.7",
-    "area": "area 15",
-    "note": "Installed while the Runner is tagged, the card trashes itself at the next checkpoint. The engine leaves it installed"
-  },
-  {
-    "batch": "area-15",
-    "case": "9.6.7-tagged-resource-installed#b",
-    "observations": [
-      {
-        "key": "install::zone(Zona Sul Shipping)",
-        "expected": "heap",
-        "engine": "rig"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.6.7",
-    "area": "area 15",
-    "note": "Installed while the Runner is tagged, the card trashes itself at the next checkpoint. The engine leaves it installed"
-  },
-  {
-    "batch": "area-15",
     "case": "9.6.7-tagged-resource-installed#c",
     "observations": [
       {
@@ -2052,138 +1812,17 @@
   },
   {
     "batch": "area-15",
-    "case": "9.9.5b-reality-plus-jesminder",
-    "observations": [
-      {
-        "key": "identity::legal(identity)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "identity::corp.credits",
-        "expected": 7,
-        "engine": 5
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.9.5b",
-    "area": "area 15",
-    "note": "A prevented tag was never taken, so the next tag is the first this turn and NBN: Reality Plus pays 2. The engine counts the prevented one"
-  },
-  {
-    "batch": "area-15",
     "case": "1.16.1-reality-plus-arruaceiras",
     "observations": [
       {
-        "key": "identity::legal(identity)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "identity::corp.credits",
-        "expected": 7,
-        "engine": 5
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.16.1",
-    "area": "area 15",
-    "note": "A tag taken as a cost is still taken, so NBN: Reality Plus pays 2. The engine pays nothing"
-  },
-  {
-    "batch": "area-15",
-    "case": "9.9.4-decoy-other-tags#a",
-    "observations": [
-      {
-        "key": "decoy::legal(decoy)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "decoy::runner.tags",
+        "key": "crew::strength(Enigma)",
         "expected": 0,
-        "engine": 1
-      },
-      {
-        "key": "decoy::zone(Decoy)",
-        "expected": "heap",
-        "engine": "rig"
+        "engine": 2
       }
     ],
-    "verdict": "engine-wrong",
-    "rule": "9.9.4",
-    "area": "area 15",
-    "note": "Decoy may prevent the tag from Better Citizen Program. The engine opens no window for it"
-  },
-  {
-    "batch": "area-15",
-    "case": "9.9.4-decoy-other-tags#b",
-    "observations": [
-      {
-        "key": "decoy::legal(decoy)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "decoy::runner.tags",
-        "expected": 0,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.9.4d",
-    "area": "area 15",
-    "note": "Decoy may prevent the tag that Public Access Plaza threatens. The engine opens no window for it"
-  },
-  {
-    "batch": "area-15",
-    "case": "9.9.4-decoy-other-tags#c",
-    "observations": [
-      {
-        "key": "decoy::legal(decoy)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "decoy::runner.tags",
-        "expected": 0,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.9.4d",
-    "area": "area 15",
-    "note": "Decoy may prevent the tag from Overseer Matrix. The engine opens no window"
-  },
-  {
-    "batch": "area-15",
-    "case": "9.3.2b-first-time-before-installed#a",
-    "observations": [
-      {
-        "key": "run-2::legal(run-2)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.3.2b",
-    "area": "area 15",
-    "note": "\"The first time each turn\" counts the whole turn, also before Nga was installed. The engine treats the next event as the first"
-  },
-  {
-    "batch": "area-15",
-    "case": "9.3.2b-first-time-before-installed#b",
-    "observations": [
-      {
-        "key": "trash-2::counters(Cacophony,power)",
-        "expected": 0,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.3.2b",
-    "area": "area 15",
-    "note": "\"The first time each turn\" counts the whole turn, also before Cacophony was installed. The engine treats the next event as the first"
+    "verdict": "reader-wrong",
+    "rule": "9.5.7b",
+    "note": "The reader had the ice at strength 0 before NBN: Reality Plus resolves. The checkpoint for the paid cost comes first (9.5.7b, 10.3.4), so the identity resolves before the ability's effect"
   },
   {
     "batch": "area-15",
@@ -2217,98 +1856,18 @@
   },
   {
     "batch": "area-15",
-    "case": "10.5.2-paparazzi-counts#a",
-    "observations": [
-      {
-        "key": "score::counters(Market Research,agenda)",
-        "expected": 1,
-        "engine": 0
-      },
-      {
-        "key": "score::corp.score",
-        "expected": 3,
-        "engine": 2
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.5.2",
-    "area": "area 15",
-    "note": "Paparazzi makes the Runner tagged with no tags, so Market Research is worth 3. The engine does not count Paparazzi"
-  },
-  {
-    "batch": "area-15",
-    "case": "10.5.2-paparazzi-counts#b",
-    "observations": [
-      {
-        "key": "access::zone(Quantum Predictive Model)",
-        "expected": "corp-score",
-        "engine": "runner-score"
-      },
-      {
-        "key": "access::corp.score",
-        "expected": 1,
-        "engine": 0
-      },
-      {
-        "key": "access::runner.score",
-        "expected": 0,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.5.2",
-    "area": "area 15",
-    "note": "Paparazzi makes the Runner tagged with no tags, which Quantum Predictive Model checks. The engine does not count Paparazzi"
-  },
-  {
-    "batch": "area-15",
-    "case": "10.5.2-paparazzi-counts#c",
-    "observations": [
-      {
-        "key": "turn-begins::corp.credits",
-        "expected": 7,
-        "engine": 6
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.5.2",
-    "area": "area 15",
-    "note": "Paparazzi makes the Runner tagged with no tags, so Reality Threedee gives the Corp 2 credits. The engine does not count Paparazzi"
-  },
-  {
-    "batch": "area-15",
     "case": "10.5.2-paparazzi-counts#d",
     "observations": [
       {
         "key": "trace::legal(trace)",
         "expected": true,
         "engine": false
-      },
-      {
-        "key": "damage::runner.grip",
-        "expected": 2,
-        "engine": 3
       }
     ],
     "verdict": "engine-wrong",
-    "rule": "10.5.2",
-    "area": "area 15",
-    "note": "Paparazzi makes the Runner tagged with no tags, so Drone Screen traces for 1 damage. The engine does not count Paparazzi"
-  },
-  {
-    "batch": "area-15",
-    "case": "10.5.2-paparazzi-counts#e",
-    "observations": [
-      {
-        "key": "play::counters(Hostile Takeover,advancement)",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.5.2",
-    "area": "area 15",
-    "note": "Paparazzi keeps the Runner tagged once their last tag is removed, so IP Enforcement places its advancement counter. The engine does not count Paparazzi"
+    "rule": "10.8.2",
+    "area": "area 11",
+    "note": "Drone Screen traces with Paparazzi, and the damage is done. The engine resolves the trace by itself as the run is announced, so neither player is asked to spend credits on it"
   },
   {
     "batch": "area-15",
@@ -2350,80 +1909,15 @@
     "case": "9.9.4-tallie-perrault",
     "observations": [
       {
-        "key": "decoy::legal(decoy)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "decoy::runner.tags",
-        "expected": 0,
-        "engine": 1
-      },
-      {
         "key": "decoy::corp.credits",
         "expected": 8,
         "engine": 5
       }
     ],
     "verdict": "engine-wrong",
-    "rule": "9.9.4d",
+    "rule": "10.6.1",
     "area": "area 15",
-    "note": "Decoy may prevent Tallie Perrault's tag, and the bad publicity still lands, so The Outfit pays 3. The engine offers no Decoy and pays nothing"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.9.4-acme-resistor",
-    "observations": [
-      {
-        "key": "encounter::strength(Resistor)",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.9.4",
-    "area": "area 15",
-    "note": "Acme Consulting makes the Runner considered to have 1 more tag, so Resistor has strength 1. The engine gives 0"
-  },
-  {
-    "batch": "area-15",
-    "case": "9.12.2c-net-analytics-cards#a",
-    "observations": [
-      {
-        "key": "draw::legal(draw)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "draw::corp.hq",
-        "expected": 4,
-        "engine": 3
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.12.2c",
-    "area": "area 15",
-    "note": "Misdirection removes a tag, so Net Analytics may draw 1. The engine never offers it"
-  },
-  {
-    "batch": "area-15",
-    "case": "9.12.2c-net-analytics-cards#b",
-    "observations": [
-      {
-        "key": "draw::legal(draw)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "draw::corp.hq",
-        "expected": 4,
-        "engine": 3
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.12.2c",
-    "area": "area 15",
-    "note": "Sacrificial Clone removes the tags, so Net Analytics may draw 1. The engine never offers it"
+    "note": "Tallie Perrault's bad publicity still lands after Decoy prevents the tag, so The Outfit pays 3. The engine does not count bad publicity she gives as taken"
   },
   {
     "batch": "area-15",
@@ -3031,61 +2525,6 @@
     "rule": "10.8.3",
     "area": "area 11",
     "note": "Both players may spend credits on a trace whatever the Runner's link is. The engine resolves the trace at once and trashes the card"
-  },
-  {
-    "batch": "area-15",
-    "case": "5.6.2-net-analytics-draw",
-    "observations": [
-      {
-        "key": "play::zone(Backroom Machinations)",
-        "expected": "corp-score",
-        "engine": "archives"
-      },
-      {
-        "key": "play::corp.score",
-        "expected": 1,
-        "engine": 0
-      },
-      {
-        "key": "answer::legal(answer)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "answer::corp.hq",
-        "expected": 1,
-        "engine": 2
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.14.3a",
-    "area": "area 15",
-    "note": "The Corp removes the tag as a cost, so Net Analytics is not asked. The engine asks"
-  },
-  {
-    "batch": "area-15",
-    "case": "5.6.2-net-analytics-decline",
-    "observations": [
-      {
-        "key": "play::runner.credits",
-        "expected": 2,
-        "engine": 7
-      },
-      {
-        "key": "play::corp.credits",
-        "expected": 10,
-        "engine": 5
-      },
-      {
-        "key": "answer::legal(answer)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.14.3a",
-    "area": "area 15",
-    "note": "The Corp removes the tag, so Net Analytics is not asked. The engine asks, and holds Bigger Picture's credits until the answer"
   },
   {
     "batch": "area-15",

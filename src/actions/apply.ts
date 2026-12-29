@@ -47,6 +47,7 @@ import {
   checkpointAfterInstruction,
   withCostCheckpoint,
 } from "../legality/checkpoints.js";
+import { conditionsNoted } from "../state/triggers/inlineConditionalHooks.js";
 import { hostedCardsAwaitCheckpoint } from "../legality/checkpointRules.js";
 import {
   breakInterruptPriorityHolder,
@@ -342,6 +343,30 @@ function resolveSabotageIntent(
   );
   if (!r.ok) return fail(r.error, r.cites);
   state.pendingSabotage = null;
+  return resumeAfterAnswer(state);
+}
+
+/**
+ * No tag is left to avoid, so no interrupt is relevant any more (CR 9.9.3a),
+ * and no answer is waited for in the window.
+ */
+function tagWindowIsOver(state: GameState): boolean {
+  return (
+    Boolean(state.pendingTags) &&
+    state.pendingTags!.remaining <= 0 &&
+    !state.pendingChoice
+  );
+}
+
+/** The tag window closes and its instruction resolves (CR 9.9.4, 9.9.7d). */
+function takePendingTags(state: GameState): ApplyResult {
+  acceptPendingTags(state);
+  // The instruction finished (CR 10.3.5); with more of the ability to
+  // resolve, the continuation runs this checkpoint.
+  if (!state.pendingEffectContinuation) {
+    // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
+    checkpointAfterInstruction(state, "tags.taken");
+  }
   return resumeAfterAnswer(state);
 }
 
@@ -927,7 +952,12 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
 
   if (next.pendingTags) {
     if (action.type === "choose_option" && next.pendingChoice) {
-      return chooseOption(next, action.optionId);
+      const answered = chooseOption(next, action.optionId);
+      // An answer in this window, such as Net Analytics after Decoy, leaves
+      // it to close once there is no tag left to avoid (CR 9.9.3a).
+      return answered.ok && tagWindowIsOver(answered.state)
+        ? takePendingTags(answered.state)
+        : answered;
     }
     if (action.type === "use_paid_ability") {
       const bornDuringWindow = Boolean(
@@ -964,22 +994,18 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       // With tags still to give, or an open choice, the window goes on. At 0
       // or below nothing can be avoided any more, so no interrupt is relevant
       // (CR 9.9.3a) and the instruction resolves giving none (CR 9.9.7d).
-      if (
-        next.pendingTags &&
-        (next.pendingTags.remaining > 0 || next.pendingChoice)
-      ) {
+      if (next.pendingTags && !tagWindowIsOver(next)) {
+        // What the ability met resolves in this window, in a chain reaction
+        // (CR 9.9.4c): Thunder Art Gallery when Decoy avoids a tag.
+        if (!next.pendingChoice && conditionsNoted(next)) {
+          // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
+          checkpointAfterInstruction(next, "tags.interrupt");
+        }
         return ok(next);
       }
     }
     if (action.type === "accept_tags" || action.type === "use_paid_ability") {
-      acceptPendingTags(next);
-      // The instruction finished (CR 10.3.5); with more of the ability to
-      // resolve, the continuation runs this checkpoint.
-      if (!next.pendingEffectContinuation) {
-        // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
-        checkpointAfterInstruction(next, "tags.taken");
-      }
-      return resumeAfterAnswer(next);
+      return takePendingTags(next);
     }
     return fail("Pending tags — avoid or accept.", [CR.tags]);
   }

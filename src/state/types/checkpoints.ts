@@ -37,6 +37,8 @@ export interface CheckpointFacts {
   runnerCredits: number;
   corpTags: number;
   runnerTags: number;
+  /** The tags the Runner is considered to have (Acme Consulting, CR 1.9.4). */
+  runnerTagsCounted: number;
 }
 
 /** Snapshot taken at the start of a checkpoint's 10.3.1a step. */

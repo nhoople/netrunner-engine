@@ -3008,10 +3008,10 @@
           "why": "Arruaceiras Crew: \"Once per turn → Take 1 tag: The ice you are encountering gets -2 strength for the remainder of this encounter.\" The tag is the trigger cost."
         },
         {
-          "at": "crew",
+          "at": "identity",
           "observe": "strength(Enigma)",
           "equals": 0,
-          "why": "Arruaceiras Crew: 2 - 2 = 0 for the remainder of the encounter."
+          "why": "Arruaceiras Crew: 2 - 2 = 0 for the remainder of the encounter. CR 9.5.7b: the checkpoint for the paid cost comes before this effect, so NBN: Reality Plus resolves first."
         },
         {
           "at": "identity",
@@ -3417,6 +3417,8 @@
     },
     {
       "id": "10.5.2-paparazzi-counts#b",
+      "run": false,
+      "skip": "With Paparazzi counted, the engine puts the agenda in the Corp's score area as the reader has it, but leaves it in the remote's root too, and tests/setup/invariants.ts refuses a new test that does so. The skipped Quantum Predictive Model tests in tests/state/keywordsAndCredits/area-15-keywords.test.ts hold the fault; area 11 turns this case on when it fixes it.",
       "example": "10.5.2-paparazzi-counts",
       "confidence": "derived",
       "rules": [

@@ -58,9 +58,11 @@ export function fireOnAgendaAddedToRunnerScore(state: GameState): void {
  * pending here. Still notes the turn tracker for play gates.
  */
 export function noteRunnerStoleOrTrashedCorpCard(state: GameState): void {
+  // "The first time each turn" counts one from before the card was active
+  // (CR 9.3.2b, 9.6.5c).
+  const first = !state.turn.runnerStoleOrTrashedCorpCardThisTurn;
   state.turn.runnerStoleOrTrashedCorpCardThisTurn = true;
-  if (state.turn.firstRunnerStoleOrTrashedUsedThisTurn) return;
-  if (state.turn.firstRunnerStoleOrTrashedMetPending) return;
+  if (!first) return;
   const idCard = state.cards[state.runner.identityId];
   if (idCard?.onFirstRunnerStoleOrTrashedCorpCardThisTurn) {
     state.turn.firstRunnerStoleOrTrashedMetPending = true;

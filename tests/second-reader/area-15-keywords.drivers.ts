@@ -159,9 +159,15 @@ function gallery(r: Report): Board {
   return b;
 }
 
+/** Thunder Art Gallery asks whether to install, then which card. */
+function galleryInstall(s: GameState): GameState {
+  return option(s, "Install a card") ? choose(s, "Install a card") : s;
+}
+
 const removeTagThunderArt: Driver = (r) => {
   let s = take(gallery(r).s, "basic_remove_tag");
   r.snap("remove", s);
+  s = galleryInstall(s);
   r.fact("legal(install)", Boolean(option(s, "Daily Casts")), "install");
   s = on(choose(s, "Daily Casts"));
   r.snap("install", s);
@@ -175,7 +181,7 @@ const removeTagOrder: Driver = (r) => {
   r.snap("remove", s);
   r.fact("chooser(remove)", chooser(s), "remove");
   if (!option(s, "Daily Casts")) s = on(choose(s, "Thunder Art Gallery"));
-  s = on(choose(s, "Daily Casts"));
+  s = on(choose(galleryInstall(s), "Daily Casts"));
   r.snap("runner-answers", s);
   const draw = chooser(s) === "corp" && Boolean(option(s, "Draw"));
   r.fact("legal(corp-answers)", draw, "corp-answers");
@@ -207,6 +213,8 @@ const sebastiaoMrStone: Driver = (r) => {
   r.fact("legal(install)", Boolean(option(s, "Kati Jones")), "install");
   s = choose(s, "Kati Jones");
   r.snap("install", s);
+  // Nobody has a decision between the install and the damage.
+  r.cannotObserve("runner.grip", "the damage follows in the same step");
   r.snap(
     "damage",
     on(s, (x) => atAction(x) || atEncounter(x)),

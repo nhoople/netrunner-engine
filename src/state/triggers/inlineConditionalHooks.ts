@@ -42,3 +42,11 @@ export function noteInlineConditional(
   }
   q.push(mark);
 }
+
+/** Whether an ability has met its condition since the last checkpoint. */
+export function conditionsNoted(state: GameState): boolean {
+  return (
+    (state.turn.inlineConditionalPending ?? []).length > 0 ||
+    (state.turn.storedConditionalPending ?? []).length > 0
+  );
+}

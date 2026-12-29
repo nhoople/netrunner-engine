@@ -740,7 +740,7 @@ describe("A cost a player cannot pay (CR 1.16.1)", () => {
     ]);
   });
 
-  it("Jarogniew Mercs: the Corp is not offered to trash it while another resource is installed, and is once it is alone (CR 5.2.6g)", () => {
+  it("Jarogniew Mercs: the Corp may choose it while another resource is installed, but it is trashed only once it is alone (CR 1.2.2, 1.15.2b, 5.2.6g)", () => {
     const mercs: Action = {
       type: "basic_trash_resource",
       cardId: "jarogniew-mercs-1",
@@ -752,7 +752,11 @@ describe("A cost a player cannot pay (CR 1.16.1)", () => {
     let s = withInstalled(["wireless-net-pavilion", "jarogniew-mercs"]);
     s = toCorpAction(endTurn(s));
     s.corp.credits = 10;
-    expectRefused(s, mercs, /while another resource is installed/);
+    expect(legalActions(s)).toContainEqual(mercs);
+    // The cost is paid, 2 credits and Wireless Net Pavilion's 2 more.
+    s = toCorpAction(act(s, mercs));
+    expect(s.corp.credits).toBe(6);
+    expect(s.runner.installed).toContain("jarogniew-mercs-1");
     s = toCorpAction(act(s, other));
     expect(legalActions(s)).toContainEqual(mercs);
     s = act(s, mercs);

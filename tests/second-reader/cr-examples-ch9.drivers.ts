@@ -1775,7 +1775,7 @@ function castingCallTags(r: Report, inGrip: "no-one-home" | "decoy"): void {
   const server = /^server:(.+):root$/.exec(s.cards[agenda!]!.zone)?.[1];
   let usedFirst = false;
   let secondOffered = false;
-  s = go(run(s, server!), idle, [second!, "accept"], (x) => {
+  s = go(run(s, server!), idle, ["install", second!, "accept"], (x) => {
     if (!x.pendingTags) return undefined;
     debug("tags:", what(x), JSON.stringify(legalActions(x)));
     if (!usedFirst) {

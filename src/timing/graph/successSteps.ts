@@ -208,7 +208,9 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
           }
           {
             const sid = s.run!.attackedServerId;
-            if (!s.turn.successfulRunServersThisTurn.includes(sid)) {
+            const again = s.turn.successfulRunServersThisTurn.includes(sid);
+            s.run!.firstSuccessOnServerThisTurn = !again;
+            if (!again) {
               s.turn.successfulRunServersThisTurn.push(sid);
             }
             const isCentral =

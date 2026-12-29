@@ -1563,7 +1563,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     expect(s.cards["jarogniew-mercs-1"]!.powerCounters).toBe(4);
   });
 
-  it.skip("Jarogniew Mercs: The All-Seeing I cannot trash it while another resource is installed; only the other resource is trashed (ruling 1; follow-up; filed, cut C, CR 1.2.1: The All-Seeing I trashes it with another resource installed)", () => {
+  it("Jarogniew Mercs: The All-Seeing I cannot trash it while another resource is installed; only the other resource is trashed (ruling 1, CR 1.2.2)", () => {
     let s = newGame({
       hq: ["the-all-seeing-i"],
       grip: ["jarogniew-mercs", "daily-casts"],

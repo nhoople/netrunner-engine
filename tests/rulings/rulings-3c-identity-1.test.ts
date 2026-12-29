@@ -1485,7 +1485,7 @@ describe("Sebastião Souza Pessoa: Activist Organizer (CR 1.9.4, 9.6.6a, 10.5.1,
     return s;
   }
 
-  it.skip("Sebastião Souza Pessoa: with Acme Consulting's additional tag at the outermost ice he already had a tag, so Funhouse's tag offers no install (ruling 1; filed, area 15, CR 1.9.4: the additional tag is not counted, so the install is offered)", () => {
+  it("Sebastião Souza Pessoa: with Acme Consulting's additional tag at the outermost ice he already had a tag, so Funhouse's tag offers no install (ruling 1)", () => {
     const s = acmeFunhouse(true);
     // The next question is Funhouse's subroutine, not his install.
     expect(chooserCard(s)).toBe("funhouse-1");

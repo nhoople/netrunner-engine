@@ -864,7 +864,7 @@ export function evaluateTriggerPredicate(
       const matched =
         diff.runnerTagsDelta > 0 &&
         prev !== undefined &&
-        (prev.runnerTags ?? 0) === 0;
+        prev.runnerTagsCounted === 0;
       return { kind: "runner_tags_increased_from_zero", matched };
     }
     case "exposed_since_previous":
