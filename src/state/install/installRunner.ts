@@ -1106,7 +1106,6 @@ function finishInstall(
   loadCounters(state, card, "powerCounters", card.powerCountersOnInstall ?? 0);
   if (
     (card.handSizeBonus ?? 0) !== 0 ||
-    (card.handSizePerPowerCounter ?? 0) !== 0 ||
     (hostId &&
       state.cards[hostId]?.handSizeBonusIfHostingCompanionAndConnection)
   ) {

@@ -361,6 +361,30 @@ describe("procedure write guard (CR audit Phase 2)", () => {
     ).toEqual([]);
   });
 
+  it("power counters placed or removed outside powerCounters.ts fail the guard (CR 10.10.1, 1.12.1)", () => {
+    const placed = scanDirectWrites(SAMPLE).filter(
+      (w) => w.property === "powerCounters",
+    );
+    expect(placed.map((w) => w.text)).toEqual([
+      'state.cards["sample"]!.powerCounters = (state.cards["sample"]!.powerCounters ?? 0) + 1',
+      'state.cards["sample"]!.powerCounters = 0',
+    ]);
+    // Uninstalling a card returns its counters to the bank (CR 1.12.1).
+    expect(
+      ALLOWLIST.filter((a) => allowed(a.path, "powerCounters")).map(
+        (a) => a.path,
+      ),
+    ).toEqual([
+      "src/state/counters/powerCounters.ts",
+      "src/state/uninstallAndPosition/uninstall.ts",
+    ]);
+    expect(
+      outside
+        .filter((w) => w.property === "powerCounters")
+        .map((w) => `${w.file}:${w.line}`),
+    ).toEqual([]);
+  });
+
   it("does not count a public-view object's fields", () => {
     // src/state/types/publicView.ts PublicView ice/root entries carry `rezzed`; api/library builds them.
     expect(writes.every((w) => !w.file.startsWith("src/state/types/"))).toBe(
