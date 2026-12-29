@@ -613,6 +613,7 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
   if (
     !effectResolutionBlocked(state) &&
     !state.pendingEffectContinuation &&
+    // Stryker disable next-line ConditionalExpression,BooleanLiteral: survivor: no card's answer meets a condition and then starts a run; the instruction ends when the run begins (CR 10.3.5)
     !state.pendingStartRun
   ) {
     // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log

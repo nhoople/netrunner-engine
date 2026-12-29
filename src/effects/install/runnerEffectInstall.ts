@@ -532,6 +532,9 @@ export function applyInstallRunnerCard(
   if (action.patchworkGripCardId === undefined) {
     const patchwork = patchworkUse(state, action, destination, spec);
     if (patchwork) {
+      const patchworkTitle = state.cards[patchwork.id]!.title;
+      // The card being installed leaves the grip here (CR 8.5.16a), so it is
+      // not one of the grip cards offered below.
       placeInPlayArea(state, cardId, faceup);
       const resume = {
         ...action,
@@ -547,27 +550,25 @@ export function applyInstallRunnerCard(
         options: [
           {
             id: "patchwork-decline",
-            label: `Do not use ${state.cards[patchwork.id]?.title ?? "Patchwork"}`,
+            label: `Do not use ${patchworkTitle}`,
             effect: {
               op: "do" as const,
               action: { ...resume, patchworkGripCardId: "" },
             },
           },
-          ...state.runner.hand
-            .filter((id) => id !== cardId)
-            .map((id) => ({
-              id: `patchwork-grip:${id}`,
-              // Stryker disable next-line OptionalChaining: equivalent: the card or list is always there; the fallback only satisfies the type
-              label: `Trash ${state.cards[id]?.title ?? id} from the grip (${patchwork.amount}¢ less)`,
-              effect: {
-                op: "do" as const,
-                action: { ...resume, patchworkGripCardId: id },
-              },
-            })),
+          ...state.runner.hand.map((id) => ({
+            id: `patchwork-grip:${id}`,
+            // Stryker disable next-line OptionalChaining: equivalent: the card or list is always there; the fallback only satisfies the type
+            label: `Trash ${state.cards[id]?.title ?? id} from the grip (${patchwork.amount}¢ less)`,
+            effect: {
+              op: "do" as const,
+              action: { ...resume, patchworkGripCardId: id },
+            },
+          })),
         ],
-        prompt: `${state.cards[patchwork.id]?.title ?? "Patchwork"}: trash a card from your grip to install ${card.title} paying ${patchwork.amount}¢ less.`,
-        // Stryker disable next-line StringLiteral,LogicalOperator,OptionalChaining: log text only; tests check the state, not the log (log-reading baseline)
-        logLine: `${state.cards[patchwork.id]?.title ?? "Patchwork"} — the Runner trashes a card from the grip to pay for ${card.title}.`,
+        prompt: `${patchworkTitle}: trash a card from your grip to install ${card.title} paying ${patchwork.amount}¢ less.`,
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+        logLine: `${patchworkTitle} — the Runner trashes a card from the grip to pay for ${card.title}.`,
       });
       return { ok: true };
     }
