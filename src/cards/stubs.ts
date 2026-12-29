@@ -520,6 +520,9 @@ export function effectiveIceStrength(state: GameState, iceId: string): number {
       base += bonus;
     }
   }
+  if (selfOk && card.strengthPerPowerCounter) {
+    base += card.powerCounters ?? 0;
+  }
   if (selfOk && card.strengthPerAdvancement) {
     base += (card.advancementCounters ?? 0) * card.strengthPerAdvancement;
   }

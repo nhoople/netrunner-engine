@@ -19,6 +19,7 @@
  * trigger on any means once the trash has resolved in full (CR 9.3.2b,
  * Carnivore's ruling 1).
  */
+import { removePowerCounters } from "../counters/powerCounters.js";
 import { creditUseOf } from "../keywordsAndCredits/creditSources.js";
 import {
   canSpendCredits,
@@ -782,7 +783,7 @@ function paymentFor(
         cost,
         pay: () => {
           const lamp = state.cards[means.sourceId]!;
-          lamp.powerCounters = (lamp.powerCounters ?? 0) - 1;
+          removePowerCounters(state, lamp, 1);
           payCost(
             state,
             "runner",

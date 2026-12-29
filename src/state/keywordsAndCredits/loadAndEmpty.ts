@@ -10,6 +10,7 @@
  */
 import { fx } from "../../effects/ir/fx.js";
 import type { Effect } from "../../effects/ir/effect.js";
+import { placePowerCounters } from "../counters/powerCounters.js";
 import { installedAbilitiesActive } from "../continuous/abilities.js";
 import { markStaticCondition } from "../triggers/staticConditions.js";
 import type { CardInstance, LoadedCounter } from "../types/card.js";
@@ -17,12 +18,14 @@ import type { GameState } from "../types/game.js";
 
 /** Load `amount` counters onto the card (CR 10.9.1). */
 export function loadCounters(
+  state: GameState,
   card: CardInstance,
   counter: LoadedCounter,
   amount: number,
 ): void {
   if (amount <= 0) return;
-  card[counter] = (card[counter] ?? 0) + amount;
+  if (counter === "powerCounters") placePowerCounters(state, card, amount);
+  else card[counter] = (card[counter] ?? 0) + amount;
   card.loadedCounter = counter;
 }
 
@@ -146,11 +149,6 @@ function counterConditions(
     if (!effect || !installedAbilitiesActive(state, id)) return [];
     return [{ card, empty, effect }];
   });
-}
-
-/** Whether a checkpoint now would mark one of these abilities (CR 9.6.7b). */
-export function counterConditionMet(state: GameState): boolean {
-  return counterConditions(state).length > 0;
 }
 
 /**

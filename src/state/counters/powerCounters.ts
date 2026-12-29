@@ -7,6 +7,7 @@ import {
   abilitiesSuppressed,
   installedAbilitiesActive,
 } from "../continuous/abilities.js";
+import { recomputeRunnerMaxHandSize } from "../continuous/handSize.js";
 import { isCardActive } from "../continuous/active.js";
 import { log } from "../setupAndEnd/createGame.js";
 import type { CardInstance } from "../types/card.js";
@@ -43,6 +44,48 @@ export function syncEtrPerPowerCounterSubs(
     effect: structuredClone(etrEffect),
   }));
   card.subroutines = [...etrSubs, ...structuredClone(card.baseSubroutines)];
+}
+
+/**
+ * Place `amount` power counters on the card. Every power counter in the
+ * engine arrives here and leaves through `removePowerCounters`, so what is
+ * counted from them (gained subroutines, the Runner's maximum hand size) is
+ * right at once (CR 9.4.1).
+ */
+export function placePowerCounters(
+  state: GameState,
+  card: CardInstance,
+  amount: number,
+): void {
+  if (amount <= 0) return;
+  setPowerCounters(state, card, (card.powerCounters ?? 0) + amount);
+}
+
+/** Remove that many power counters, or as many as it has (CR 1.2.4). Returns how many. */
+export function removePowerCounters(
+  state: GameState,
+  card: CardInstance,
+  amount: number | "all",
+): number {
+  const have = card.powerCounters ?? 0;
+  const removed = amount === "all" ? have : Math.min(amount, have);
+  setPowerCounters(state, card, have - removed);
+  return removed;
+}
+
+function setPowerCounters(
+  state: GameState,
+  card: CardInstance,
+  amount: number,
+): void {
+  card.powerCounters = amount;
+  syncEtrPerPowerCounterSubs(card, state);
+  if (
+    card.handSizePerPowerCounter ||
+    card.runnerHandSizePenaltyPerPowerCounter
+  ) {
+    recomputeRunnerMaxHandSize(state);
+  }
 }
 
 /**
@@ -131,7 +174,7 @@ export function firePowerCounterOnAnyCorpInstall(
     // Only an active card's ability triggers: an Alix installed unrezzed
     // does not count its own install (CR 1.8.3a, 9.1.8).
     if (!isCardActive(state, card.id)) continue;
-    card.powerCounters = (card.powerCounters ?? 0) + n;
+    placePowerCounters(state, card, n);
     log(
       state,
       `${card.title} — place ${n} power (Corp installed: ${installed.title}) → ${card.powerCounters}.`,
@@ -154,12 +197,11 @@ export function firePowerOnHarmonicIceRez(
       // 9.1.9a).
       if (!installedAbilitiesActive(state, id)) continue;
       // Include the just-rezzed Echo itself if it has the flag.
-      card.powerCounters = (card.powerCounters ?? 0) + 1;
+      placePowerCounters(state, card, 1);
       log(
         state,
         `${card.title} — place 1 power (harmonic ice rezzed: ${rezzed.title}) → ${card.powerCounters}.`,
       );
-      syncEtrPerPowerCounterSubs(card, state);
     }
   }
 }
@@ -184,12 +226,11 @@ export function countHarmonicIceRezzedTogether(
   ).length;
   // Stryker disable next-line ConditionalExpression: equivalent: placing 0 counters changes nothing but the log
   if (n === 0) return;
-  card.powerCounters = (card.powerCounters ?? 0) + n;
+  placePowerCounters(state, card, n);
   log(
     state,
     `${card.title} — place ${n} power (harmonic ice rezzed with it) → ${card.powerCounters}.`,
   );
-  syncEtrPerPowerCounterSubs(card, state);
 }
 
 /**
@@ -238,7 +279,7 @@ export function firePowerCounterOnAnyCardRez(
     if (abilitiesSuppressed(state, card.id)) continue;
     // Corp assets/upgrades/ice that are rezzed in play.
     if (card.side === "corp" && !card.zone.includes("server:")) continue;
-    card.powerCounters = (card.powerCounters ?? 0) + n;
+    placePowerCounters(state, card, n);
     log(
       state,
       `${card.title} — place ${n} power (card rezzed: ${rezzed.title}) → ${card.powerCounters}.`,

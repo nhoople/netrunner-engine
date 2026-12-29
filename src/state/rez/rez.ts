@@ -1484,14 +1484,19 @@ function turnRootCardFaceup(
   trashCardsOnForbiddenHosts(state);
   onCardRezzed(state, card);
   if ((card.badPublicityCountersOnRez ?? 0) > 0) {
-    loadCounters(card, "badPublicityCounters", card.badPublicityCountersOnRez!);
+    loadCounters(
+      state,
+      card,
+      "badPublicityCounters",
+      card.badPublicityCountersOnRez!,
+    );
     log(
       state,
       `Load ${card.badPublicityCounters} bad publicity counter(s) on ${card.title}.`,
     );
   }
   if ((card.powerCountersOnRez ?? 0) > 0) {
-    loadCounters(card, "powerCounters", card.powerCountersOnRez!);
+    loadCounters(state, card, "powerCounters", card.powerCountersOnRez!);
     log(state, `Load ${card.powerCounters} power counter(s) on ${card.title}.`);
   }
 }

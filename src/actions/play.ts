@@ -1268,7 +1268,7 @@ export function playEvent(
   if (card.lingerAsCurrent) {
     placeCurrentAfterPlay(state, cardId, "runner");
   }
-  loadCounters(card, "powerCounters", card.powerCountersOnPlay ?? 0);
+  loadCounters(state, card, "powerCounters", card.powerCountersOnPlay ?? 0);
   log(
     state,
     `Runner plays ${card.title} for ${cost}¢ (CR ${CR.playEvent.number}${

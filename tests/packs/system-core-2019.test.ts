@@ -1298,7 +1298,7 @@ describe("system-core-2019", () => {
           "ps",
           "server:remote-1:root",
         );
-        loadCounters(ps, "powerCounters", 1);
+        loadCounters(s, ps, "powerCounters", 1);
         ps.rezzed = true;
         s.cards["ps"] = ps;
         s.servers["remote-1"] = {

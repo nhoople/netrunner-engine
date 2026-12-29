@@ -1,3 +1,4 @@
+import { placePowerCounters } from "../counters/powerCounters.js";
 import { creditUseOf } from "../keywordsAndCredits/creditSources.js";
 import { canSpendCredits } from "../keywordsAndCredits/spendCredits.js";
 import { openPendingChoose } from "../triggers/pendingChoice.js";
@@ -759,7 +760,7 @@ function sufferPickedDamage(
     );
     const idCard = state.cards[state.corp.identityId];
     if (idCard?.powerCounterOnDamageOrTrashFromHq) {
-      idCard.powerCounters = (idCard.powerCounters ?? 0) + 1;
+      placePowerCounters(state, idCard, 1);
       log(
         state,
         `${idCard.title} — place 1 power (damage) → ${idCard.powerCounters}.`,
@@ -769,7 +770,7 @@ function sufferPickedDamage(
     for (const rid of [...state.runner.installed]) {
       const rc = state.cards[rid];
       if (!rc?.placePowerCounterOnSufferAnyDamage) continue;
-      rc.powerCounters = (rc.powerCounters ?? 0) + 1;
+      placePowerCounters(state, rc, 1);
       log(
         state,
         `${rc.title} — place 1 power (suffered damage) → ${rc.powerCounters}.`,

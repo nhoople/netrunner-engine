@@ -3,6 +3,7 @@
  * bonuses, breach replacements. The kind registry (`applyCoreKinds`)
  * dispatches here.
  */
+import { removePowerCounters } from "../../state/counters/powerCounters.js";
 import { canPayForAbility } from "../keywordsAndCredits/paidOptions.js";
 import {
   carryEarlierNames,
@@ -293,7 +294,7 @@ export function applyAccessKinds(
       const have = source.powerCounters ?? 0;
       const n = Math.min(action.amount, have);
       if (n <= 0 || !state.run) return { ok: true };
-      source.powerCounters = have - n;
+      removePowerCounters(state, source, n);
       state.run.bonusAccess = (state.run.bonusAccess ?? 0) + n;
       log(state, `${source.title} — spend ${n} power → +${n} bonus access.`);
       return { ok: true };

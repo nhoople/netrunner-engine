@@ -1102,8 +1102,8 @@ function finishInstall(
   }
   // Recurring credits are placed as it is installed (CR 1.10.5b).
   placeRecurringCredits(state, cardId);
-  loadCounters(card, "hostedCredits", card.hostedCreditsOnInstall ?? 0);
-  loadCounters(card, "powerCounters", card.powerCountersOnInstall ?? 0);
+  loadCounters(state, card, "hostedCredits", card.hostedCreditsOnInstall ?? 0);
+  loadCounters(state, card, "powerCounters", card.powerCountersOnInstall ?? 0);
   if (
     (card.handSizeBonus ?? 0) !== 0 ||
     (card.handSizePerPowerCounter ?? 0) !== 0 ||

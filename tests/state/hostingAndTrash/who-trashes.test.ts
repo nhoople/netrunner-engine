@@ -401,7 +401,7 @@ describe("card-specific trashes use the trash procedure (CR 1.14.5, CR 4.4.6b)",
     const rex = put(s, "rex-campaign", "rex-1", "server:remote-1:root");
     rex.rezzed = true;
     rex.faceup = true;
-    loadCounters(rex, "powerCounters", 1);
+    loadCounters(s, rex, "powerCounters", 1);
     rex.powerCounters = 0;
     s.servers["remote-1"] = {
       id: "remote-1",

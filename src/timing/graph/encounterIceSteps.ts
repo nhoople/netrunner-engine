@@ -26,7 +26,10 @@ import { agendaPointsFor } from "../../state/turnAndActions/scoring.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { CR } from "../labels.js";
 import { syncCorpHandSizeSubroutines } from "../../state/continuous/handSizeSubroutines.js";
-import { syncNextSubtypeEtrSubs } from "../../state/counters/powerCounters.js";
+import {
+  placePowerCounters,
+  syncNextSubtypeEtrSubs,
+} from "../../state/counters/powerCounters.js";
 import {
   ensureConditionalSubroutine,
   noteEncounterIce,
@@ -1300,7 +1303,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
         const srcId = runState.runSourceId;
         if (n > 0 && srcId && s.cards[srcId]) {
           const src = s.cards[srcId]!;
-          src.powerCounters = (src.powerCounters ?? 0) + n;
+          placePowerCounters(s, src, n);
           log(
             s,
             `Place ${n} power counter(s) on ${src.title} → ${src.powerCounters}.`,

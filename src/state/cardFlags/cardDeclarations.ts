@@ -2,6 +2,7 @@
  * Static declarations that name one card's procedure. Each function runs
  * at the moment that declaration describes.
  */
+import { placePowerCounters } from "../counters/powerCounters.js";
 import { loadCounters } from "../keywordsAndCredits/loadAndEmpty.js";
 import { giveTags, runnerIsTagged } from "../keywordsAndCredits/tags.js";
 import {
@@ -457,7 +458,7 @@ export function noteKasiStringOnRunEnd(state: GameState, run: RunState): void {
     const card = state.cards[id];
     if (!card?.placePowerOnFirstSuccessfulRemoteRunEndIfBreachedNoSteal)
       continue;
-    card.powerCounters = (card.powerCounters ?? 0) + 1;
+    placePowerCounters(state, card, 1);
     log(state, `${card.title} — place 1 power → ${card.powerCounters}.`);
   }
 }
@@ -488,7 +489,7 @@ export function onCorpCardInstalledInRemote(state: GameState): void {
       if (!card?.rezzed || !card.placePowerCounterOnInstallCardInRemoteRoot)
         continue;
       if (server.kind !== "remote") continue;
-      card.powerCounters = (card.powerCounters ?? 0) + 1;
+      placePowerCounters(state, card, 1);
       log(
         state,
         `${card.title} — place 1 power (remote root install) → ${card.powerCounters}.`,
@@ -780,7 +781,7 @@ function offerOnProgramOrHardwareInstalled(
   if (!installed) return;
   if (installed.powerCountersOnInstallFromUnusedMu) {
     const unused = Math.max(0, memoryLimit(state) - usedMemory(state));
-    loadCounters(installed, "powerCounters", unused);
+    loadCounters(state, installed, "powerCounters", unused);
     log(state, `${installed.title} — place ${unused} power (unused memory).`);
   }
   // Bazaar: "Whenever you install a piece of hardware from your grip, you

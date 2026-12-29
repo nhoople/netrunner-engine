@@ -7,6 +7,7 @@
  * Passing unrezzed ice is no encounter, so it notes nothing (CR 6.9.2c).
  */
 import { STICK_AND_POKE_SUB_SUFFIX } from "../continuous/continuousSubs.js";
+import { placePowerCounters } from "../counters/powerCounters.js";
 import type { GameState } from "../types/game.js";
 import { CR } from "../../timing/labels.js";
 import {
@@ -98,7 +99,7 @@ export function noteEncounterEnds(s: GameState): void {
           ) {
             continue;
           }
-          asset.powerCounters = (asset.powerCounters ?? 0) + unbroken;
+          placePowerCounters(s, asset, unbroken);
           log(
             s,
             `${asset.title} — place ${unbroken} power (unbroken subs on ${ice.title}) → ${asset.powerCounters}.`,

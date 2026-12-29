@@ -2,6 +2,7 @@
  * The hooks that fire when a Corp card is trashed to Archives. The trash
  * itself is `trashCard` in `src/state/hostingAndTrash/trash.ts`.
  */
+import { placePowerCounters } from "../../state/counters/powerCounters.js";
 import { giveTags } from "../../state/keywordsAndCredits/tags.js";
 import { namedAgainInRun } from "../../state/visibility/runCardNames.js";
 import { serverBeingBreached } from "../../state/run/run.js";
@@ -132,7 +133,7 @@ function maybeFireAuCoOnHqTrash(state: GameState, wasFromHq: boolean): void {
   if (!wasFromHq) return;
   const idCard = state.cards[state.corp.identityId];
   if (!idCard?.powerCounterOnDamageOrTrashFromHq) return;
-  idCard.powerCounters = (idCard.powerCounters ?? 0) + 1;
+  placePowerCounters(state, idCard, 1);
   log(
     state,
     `${idCard.title} — place 1 power (trash from HQ) → ${idCard.powerCounters}.`,

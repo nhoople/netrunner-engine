@@ -530,7 +530,7 @@ describe("parhelion", () => {
           "runner:installed",
         );
         // Installed: the 2 power counters it loads on install.
-        loadCounters(nuka, "powerCounters", 2);
+        loadCounters(s, nuka, "powerCounters", 2);
         s.cards["nuka-1"] = nuka;
         setZone(s, "runner:installed", ["nuka-1"]);
         for (let i = 0; i < 6; i++) {
@@ -2860,7 +2860,7 @@ describe("parhelion", () => {
           "server:remote-1:root",
         );
         hole.rezzed = true;
-        loadCounters(hole, "badPublicityCounters", 1);
+        loadCounters(s, hole, "badPublicityCounters", 1);
         s.cards["bh-2"] = hole;
         s.servers["remote-1"] = {
           id: "remote-1",
@@ -2893,7 +2893,7 @@ describe("parhelion", () => {
           "server:remote-1:root",
         );
         hole.rezzed = true;
-        loadCounters(hole, "badPublicityCounters", 1);
+        loadCounters(s, hole, "badPublicityCounters", 1);
         hole.badPublicityCounters = 0;
         s.cards["bh-3"] = hole;
         s.servers["remote-1"] = {

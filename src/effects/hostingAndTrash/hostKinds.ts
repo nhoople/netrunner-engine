@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is host.
  * The effect switch in eval.ts dispatches here.
  */
+import { placePowerCounters } from "../../state/counters/powerCounters.js";
 import { random } from "../../state/rng.js";
 import { rezCard } from "../../state/rez/rez.js";
 import { markFaceupWithoutRez, markNotRezzed } from "../../state/rez/active.js";
@@ -618,7 +619,7 @@ export function applyHostKinds(
       // Hosted, not installed (CR 1.13.2a): it leaves the grip for Personal
       // Workshop's zone, faceup.
       hostCard(state, card.id, sourceId, { faceup: true });
-      card.powerCounters = Math.max(0, card.installCost ?? 0);
+      placePowerCounters(state, card, card.installCost ?? 0);
       log(
         state,
         `${source.title} hosts ${card.title} with ${card.powerCounters} power (install cost).`,

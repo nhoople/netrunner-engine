@@ -549,7 +549,7 @@ describe("Adonis Campaign, Eve Campaign and Private Contracts", () => {
     ] as const) {
       const s = fresh();
       const card = installRoot(s, defId, "camp-1");
-      loadCounters(card, "hostedCredits", 2);
+      loadCounters(s, card, "hostedCredits", 2);
       evalAs(s, "camp-1", fx.do({ kind: "take_hosted_credits", amount: take }));
       checkpointAfterInstruction(s, "test");
       expect(s.corp.discardPile, defId).toContain("camp-1");

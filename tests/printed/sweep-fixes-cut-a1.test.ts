@@ -136,7 +136,7 @@ describe("Anthill Excavation Contract (CR 1.2.1)", () => {
       `server:${remote}:root`,
     );
     anthill.rezzed = true;
-    loadCounters(anthill, "hostedCredits", 4);
+    loadCounters(s, anthill, "hostedCredits", 4);
     run(
       s,
       anthill.id,

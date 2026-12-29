@@ -1,5 +1,6 @@
 /** Richer cost model + recurring credit refill (CR 1.10 / 1.16). */
 
+import { removePowerCounters } from "../counters/powerCounters.js";
 import { runnerLink } from "./link.js";
 import { giveTags, removeTags } from "./tags.js";
 import { ANY_OTHER_USE } from "./creditSources.js";
@@ -674,8 +675,7 @@ export function payCost(
       noteCorpSpentAgendaCounters(state, cost.agendaCounters!);
     }
     if (source && (cost.powerCounters ?? 0) > 0) {
-      source.powerCounters =
-        (source.powerCounters ?? 0) - (cost.powerCounters ?? 0);
+      removePowerCounters(state, source, cost.powerCounters ?? 0);
       log(
         state,
         `Spend ${cost.powerCounters} power counter(s) from ${source.title} → ${source.powerCounters}.`,

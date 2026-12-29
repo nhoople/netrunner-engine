@@ -4,10 +4,7 @@
  */
 import { derezCard } from "../../state/rez/rez.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
-import { recomputeRunnerMaxHandSize } from "../../state/continuous/handSize.js";
-import {
-  syncEtrPerPowerCounterSubs,
-} from "../../state/counters/powerCounters.js";
+import { removePowerCounters } from "../../state/counters/powerCounters.js";
 import {
   afterPlacingOwnCounter,
   loadCounters,
@@ -85,9 +82,7 @@ export function applyCounterPrimitive(
       return { ok: true };
     }
     case "remove_power_counter": {
-      const have = source.powerCounters ?? 0;
-      const rem = Math.min(action.amount, have);
-      source.powerCounters = have - rem;
+      const rem = removePowerCounters(state, source, action.amount);
       log(
         state,
         `Remove ${rem} power counter(s) from ${source.title} → ${source.powerCounters}.`,
@@ -98,41 +93,19 @@ export function applyCounterPrimitive(
           `${source.title}'s static strength ends with the removed power counter (CR ${CR.staticNoLingering.number}).`,
         );
       }
-      syncEtrPerPowerCounterSubs(source, state);
-      if (
-        source.handSizePerPowerCounter ||
-        source.runnerHandSizePenaltyPerPowerCounter
-      ) {
-        recomputeRunnerMaxHandSize(state);
-      }
       return { ok: true };
     }
     case "remove_all_power_counters": {
-      const have = source.powerCounters ?? 0;
-      source.powerCounters = 0;
+      const have = removePowerCounters(state, source, "all");
       log(state, `Remove all ${have} power counter(s) from ${source.title}.`);
-      syncEtrPerPowerCounterSubs(source, state);
-      if (
-        source.handSizePerPowerCounter ||
-        source.runnerHandSizePenaltyPerPowerCounter
-      ) {
-        recomputeRunnerMaxHandSize(state);
-      }
       return { ok: true };
     }
     case "add_power_counter": {
-      loadCounters(source, "powerCounters", action.amount);
+      loadCounters(state, source, "powerCounters", action.amount);
       log(
         state,
         `Place ${action.amount} power counter(s) on ${source.title} → ${source.powerCounters}.`,
       );
-      syncEtrPerPowerCounterSubs(source, state);
-      if (
-        source.handSizePerPowerCounter ||
-        source.runnerHandSizePenaltyPerPowerCounter
-      ) {
-        recomputeRunnerMaxHandSize(state);
-      }
       const rest = afterPlacingOwnCounter(source);
       return rest ? evalEffect(ctx, rest) : { ok: true };
     }

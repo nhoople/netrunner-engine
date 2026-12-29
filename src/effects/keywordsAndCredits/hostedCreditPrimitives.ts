@@ -15,10 +15,7 @@ import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 type PrimResult =
   { ok: true } | { ok: false; error: string; cites: RuleCite[] };
 
-function takeHostedCredits(
-  ctx: EffectCtx,
-  amount: number,
-): PrimResult {
+function takeHostedCredits(ctx: EffectCtx, amount: number): PrimResult {
   const { state, sourceId } = ctx;
   const source = state.cards[sourceId]!;
   const available = source.hostedCredits ?? 0;
@@ -48,7 +45,7 @@ export function applyHostedCreditPrimitive(
     case "place_hosted_credits": {
       // Each card that says "place N[credit] on this" for its own later use
       // loads itself (CR 10.9.1).
-      loadCounters(source, "hostedCredits", action.amount);
+      loadCounters(state, source, "hostedCredits", action.amount);
       log(
         state,
         `Place ${action.amount}¢ on ${source.title} → ${source.hostedCredits} (CR ${CR.gainCredits.number}).`,

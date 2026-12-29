@@ -2,6 +2,10 @@
  * Primitive kinds for placing, moving and removing counters and advancement
  * tokens. The kind registry (`applyCoreKinds`) dispatches here.
  */
+import {
+  placePowerCounters,
+  removePowerCounters,
+} from "../../state/counters/powerCounters.js";
 import { loadCounters } from "../../state/keywordsAndCredits/loadAndEmpty.js";
 import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
 import {
@@ -360,7 +364,7 @@ export function applyCounterKinds(
     case "turn_begin": {
       const card = state.cards[sourceId];
       if ((card?.powerCounters ?? 0) <= 0) return { ok: true };
-      card!.powerCounters = (card!.powerCounters ?? 0) - 1;
+      removePowerCounters(state, card!, 1);
       log(
         state,
         `Rex Campaign — remove 1 power counter → ${card!.powerCounters}.`,
@@ -381,9 +385,7 @@ export function applyCounterKinds(
           {
             id: "remove-bp",
             label: "Remove 1 bad publicity",
-            effect: trashIt(
-              fx.do({ kind: "remove_bad_publicity", amount: 1 }),
-            ),
+            effect: trashIt(fx.do({ kind: "remove_bad_publicity", amount: 1 })),
           },
           {
             id: "gain-5",
@@ -409,7 +411,7 @@ export function applyCounterKinds(
         const n = Math.min(action.amount, max);
         if (n <= 0 || !source) return { ok: true };
         payOffered(ctx, "runner", n);
-        source.powerCounters = (source.powerCounters ?? 0) + n;
+        placePowerCounters(state, source, n);
         log(state, `${title} — spend ${n}¢ for ${n} power counter(s).`);
         return { ok: true };
       }
@@ -581,11 +583,11 @@ export function applyCounterKinds(
     case "stim_dealer_turn_begin": {
       const power = source?.powerCounters ?? 0;
       if (power >= 2) {
-        source!.powerCounters = 0;
+        removePowerCounters(state, source!, "all");
         dealDamage(state, "core", 1, sourceId, { cannotPrevent: true });
         log(state, `Stim Dealer — remove power; suffer 1 unpreventable core.`);
       } else {
-        source!.powerCounters = power + 1;
+        placePowerCounters(state, source!, 1);
         state.runner.clicks += 1;
         log(state, `Stim Dealer — place power; gain [click].`);
       }
@@ -785,7 +787,7 @@ export function applyCounterKinds(
       const n = action.amount;
       const nasx = state.cards[action.nasxId]!;
       payOffered(ctx, "corp", n);
-      nasx.powerCounters = (nasx.powerCounters ?? 0) + n;
+      placePowerCounters(state, nasx, n);
       log(state, `NASX — spend ${n}¢ → ${nasx.powerCounters} power.`);
       return { ok: true };
     }
@@ -812,7 +814,7 @@ export function applyCounterKinds(
     case "place_x_resolve": {
       const amount = (action as { amount: number }).amount;
       payCost(state, "runner", { credits: amount }, "angel-arena", source);
-      loadCounters(source!, "powerCounters", amount);
+      loadCounters(state, source!, "powerCounters", amount);
       log(state, `Angel Arena — place ${amount} power counter(s).`);
       return { ok: true };
     }

@@ -4,7 +4,10 @@
  * (`applyCoreKinds`) dispatches here.
  */
 import { installedAbilitiesActive } from "../../state/continuous/abilities.js";
-import { deferContinuationAfter, effectResolutionBlocked } from "../continuation.js";
+import {
+  deferContinuationAfter,
+  effectResolutionBlocked,
+} from "../continuation.js";
 import { loadCounters } from "../../state/keywordsAndCredits/loadAndEmpty.js";
 import {
   badPublicityCounters,
@@ -472,7 +475,7 @@ export function applyKeywordAndCreditKinds(
       // "the number of tags you have" counts tags the Runner is considered
       // to have (CR 1.9.4; MCA Informant).
       const n = effectiveRunnerTags(state) + 3;
-      loadCounters(source, "powerCounters", n);
+      loadCounters(state, source, "powerCounters", n);
       log(state, `${source.title} — load ${n} power (tags+3).`);
       return { ok: true };
     }
@@ -541,7 +544,7 @@ export function applyKeywordAndCreditKinds(
       const amount = Math.max(0, action.amount ?? 0);
       if (!source) return { ok: true };
       payOffered(ctx, "runner", amount);
-      loadCounters(source, "powerCounters", amount);
+      loadCounters(state, source, "powerCounters", amount);
       log(
         state,
         `Bug-Out Bag — pay ${amount}¢, load ${amount} power → ${state.runner.credits}¢.`,
