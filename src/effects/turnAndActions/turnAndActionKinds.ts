@@ -405,8 +405,8 @@ export function applyTurnAndActionKinds(
       );
       const strength = definingAbilityInactive
         ? 0
-        // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: Surveyor, the only card with this effect, has a strength per piece of ice above 0
-        : perIce > 0
+        : // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: Surveyor, the only card with this effect, has a strength per piece of ice above 0
+          perIce > 0
           ? perIce * (server?.ice.length ?? 0)
           : effectiveIceStrength(state, sourceId);
       if (definingAbilityInactive) {

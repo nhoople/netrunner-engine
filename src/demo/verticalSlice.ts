@@ -294,7 +294,7 @@ export function runPumpBreakSlice(): GameState {
     // Stryker disable next-line ConditionalExpression,BlockStatement,StringLiteral: the demo's own sanity check; it only throws when the demo is wrong
     effectiveBreakerStrength(s, "runner-program-1") <
     effectiveIceStrength(s, iceId)
-  // Stryker disable next-line ConditionalExpression,BlockStatement,StringLiteral: the demo's own sanity check; it only throws when the demo is wrong
+    // Stryker disable next-line ConditionalExpression,BlockStatement,StringLiteral: the demo's own sanity check; it only throws when the demo is wrong
   ) {
     // Stryker disable next-line ConditionalExpression,BlockStatement,StringLiteral: the demo's own sanity check; it only throws when the demo is wrong
     throw new Error("Expected Marjanah to meet Palisade strength after pumps");

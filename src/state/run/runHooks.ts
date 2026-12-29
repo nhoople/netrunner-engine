@@ -1575,8 +1575,8 @@ function oncePerTurnMet(s: GameState, card: CardInstance): boolean {
     return ["hq", "rd", "archives"].includes(String(s.run!.attackedServerId));
   }
   return card.onSuccessfulRunOnServer
-    // Stryker disable next-line ConditionalExpression: survivor: Alice Merchant, the only card, is an identity: its ability met the first run already, and a second is stopped by the fired list above
-    ? s.run!.firstSuccessOnServerThisTurn !== false
+    ? // Stryker disable next-line ConditionalExpression: survivor: Alice Merchant, the only card, is an identity: its ability met the first run already, and a second is stopped by the fired list above
+      s.run!.firstSuccessOnServerThisTurn !== false
     : s.turn.successfulRunCountThisTurn <= 1;
 }
 
