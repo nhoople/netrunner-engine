@@ -96,11 +96,19 @@ describe("Skorpios Defense Systems sees the cards trashed together as one set (C
     dealDamage(s, "net", 3, s.corp.identityId);
     s = must(s, { type: "choose_option", optionId: "skorpios-rfg:sg-1" });
     // Buffer Drive's "1 or more cards" is met once, by the whole set.
-    expect(s.turn.bufferDriveGripStackTrashMetPending).toBe(true);
-    expect([...(s.turn.pendingGripOrStackTrashBatchIds ?? [])].sort()).toEqual([
-      "ihw",
-      "sg-2",
+    expect(s.pendingChoice).toMatchObject({
+      sourceId: "bd-1",
+      chooser: "runner",
+    });
+    expect(s.pendingChoice!.options.map((o) => o.id).sort()).toEqual([
+      "batch-bottom:ihw",
+      "batch-bottom:sg-2",
+      "decline",
     ]);
+    s = must(s, { type: "choose_option", optionId: "batch-bottom:ihw" });
+    expect(s.runner.deck.at(-1)).toBe("ihw");
+    // The other card of the set gets no second offer.
+    expect(s.pendingChoice).toBeFalsy();
   });
 });
 

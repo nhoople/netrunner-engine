@@ -397,6 +397,7 @@ export function applyDamageAndPreventionKinds(
             fx.removeAllTags(),
           ],
           windowId: currentReactionWindow(state)?.id,
+          // Stryker disable next-line BooleanLiteral: survivor: what this checkpoint marks waits for the whole ability (CR 9.1.2a), and no card meets a static condition between its two instructions
           checkpointFirst: true,
         });
         return { ok: true };

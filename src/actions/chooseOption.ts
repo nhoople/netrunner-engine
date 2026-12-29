@@ -44,7 +44,6 @@ import {
   resolveRestrictionChoice,
   declareRootEntry,
 } from "../legality/checkpoints.js";
-import { conditionsNoted } from "../state/triggers/inlineConditionalHooks.js";
 import {
   operationAndEventPlayCostIncreaseTotal,
   releaseSetAsideHostedCards,
@@ -614,8 +613,7 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
   if (
     !effectResolutionBlocked(state) &&
     !state.pendingEffectContinuation &&
-    !state.pendingStartRun &&
-    conditionsNoted(state)
+    !state.pendingStartRun
   ) {
     // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
     checkpointAfterInstruction(state, "choice.answered");

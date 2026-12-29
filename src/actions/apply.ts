@@ -900,13 +900,8 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
     // first; the way back after the answer then resumes any other paused
     // instruction (CR 8.5.16c, 9.2.9).
     if (action.type === "choose_option" && next.pendingChoice) {
-      const together = Boolean(next.trashingTogether);
       const chosen = chooseOption(next, action.optionId);
       if (!chosen.ok) return chosen;
-      if (together) {
-        goOnTrashingTogether(next);
-        return resumeAfterAnswer(next);
-      }
       // Stryker disable next-line CallExpression: survivor: Dummy Box, the only card that asks a question here, prevents only the Corp's trashes, and a waiting install waits only on the Runner's own trash
       resumePausedRunnerInstall(next);
       return chosen;

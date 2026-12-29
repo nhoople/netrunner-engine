@@ -487,16 +487,25 @@ describe("the window on a set trashed together, from its opening to the trash (C
 
   it("a card of the set that left while the Runner decided is not trashed a second time (CR 9.12.2a)", () => {
     // Asked about Fall Guy first and passed, then it pays for Daily Casts.
-    const all = [FALL_GUY, DAILY, FALL_GUY_2];
+    const all = [FALL_GUY, DAILY, KATI, FALL_GUY_2];
     let s = corpTrashes(all, all);
     expect(s.pendingTrashPrevent!.cardId).toBe(FALL_GUY);
     s = pass(s);
     expect(s.pendingTrashPrevent!.cardId).toBe(DAILY);
     s = save(s);
+    expect(s.pendingTrashPrevent!.cardId).toBe(KATI);
+    expect(engineIdView(s, "corp").pendingTrashPrevent!.withCardIds).toEqual([
+      FALL_GUY_2,
+    ]);
     expect(s.runner.discardPile.filter((id) => id === FALL_GUY)).toHaveLength(
       1,
     );
-    while (s.pendingTrashPrevent) s = pass(s);
+    const last = accept(s);
+    s = last.state;
+    expect(trashed(last.events).map(({ card }) => card)).toEqual([
+      KATI,
+      FALL_GUY_2,
+    ]);
     expect(s.runner.discardPile.filter((id) => id === FALL_GUY)).toHaveLength(
       1,
     );

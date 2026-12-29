@@ -347,6 +347,7 @@ function openTrashPreventForSet(
   options: TrashOptions,
   all: RunnerCardSet | undefined,
 ): boolean {
+  // Stryker disable next-line BooleanLiteral: survivor: no card trashes a second set while the window on one is open
   if (state.pendingTrashPrevent || state.trashingTogether) return false;
   state.trashingTogether = {
     undecided: ids.flatMap((id) => {
@@ -355,7 +356,9 @@ function openTrashPreventForSet(
       // Stryker disable next-line ArrayDeclaration: equivalent: every card of the set has a zone; the empty list only satisfies the type
       return zone === undefined ? [] : [{ id, zone }];
     }),
+    // Stryker disable next-line ArrayDeclaration: equivalent: an entry that names no card is left out when the set is trashed
     going: [],
+    // Stryker disable next-line ArrayDeclaration: equivalent: an entry that names no card keeps nothing out of the set
     kept: [],
     ...(all ? { all } : {}),
     by: options.by ?? null,
@@ -373,6 +376,7 @@ function openTrashPreventForNextOfSet(
 ): boolean {
   for (let next = set.undecided.shift(); next; next = set.undecided.shift()) {
     // Fall Guy may have paid its own trash as a cost in this window.
+    // Stryker disable next-line ConditionalExpression: equivalent: a card that is no longer installed opens no window, and `goOnTrashingTogether` leaves it out of the trash
     if (state.cards[next.id]?.zone !== next.zone) continue;
     if (maybeOpenTrashPrevent(state, next.id, set.by, set.cause ?? null)) {
       set.kept.push(next.id);
