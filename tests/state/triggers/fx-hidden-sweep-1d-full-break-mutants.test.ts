@@ -238,7 +238,7 @@ describe("Takobi is offered as soon as the full break ends (CR 9.6.2)", () => {
     expect(s.runner.tags - tags, "Lethe's tag").toBe(1);
   });
 
-  it("when Hippo's offer opens first and the Runner declines it, Takobi's trigger still waits, and later places its counter", () => {
+  it("when the Runner has Hippo's offer resolve first and declines it, Takobi's trigger still waits, and later places its counter", () => {
     let s = board({
       ice: ["enigma"],
       runner: ["gordian-blade", "takobi", "hippo"],
@@ -251,12 +251,19 @@ describe("Takobi is offered as soon as the full break ends (CR 9.6.2)", () => {
         subIndex,
       });
     }
+    // Both wait for the same break, so the Runner chooses the order (CR 9.2.8d).
+    const waits = (def: string) =>
+      s.pendingAbilities.find(
+        (p) => p.sourceId === id(def) && p.status === "pending",
+      );
+    expect(waits("takobi"), "Takobi waits too").toBeTruthy();
+    const hippo = waits("hippo")!;
+    s = apply(s, { type: "choose_option", optionId: `trigger:${hippo.id}` });
     expect(s.pendingChoice?.sourceId, "Hippo's offer").toBe(id("hippo"));
     s = apply(s, { type: "choose_option", optionId: "decl:decline" });
-    expect(
-      marks(s).map((m) => m.cardId),
-      "Takobi still waits",
-    ).toEqual([id("takobi")]);
+    expect(s.pendingChoice?.sourceId, "Takobi still waits, and is next").toBe(
+      id("takobi"),
+    );
     s = acceptAll(s);
     expect(s.cards[id("takobi")]!.powerCounters ?? 0).toBe(1);
     expect(s.cards[id("hippo")]!.zone, "Hippo stays installed").toBe(

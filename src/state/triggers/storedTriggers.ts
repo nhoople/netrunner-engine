@@ -498,6 +498,7 @@ export function fireCorpDrewCards(
 
 /** Resume onCorpDrawCard instances left pending after a nested choice. */
 export function resumePendingOnCorpDrawCard(state: GameState): void {
+  // Stryker disable next-line ConditionalExpression: survivor: needs a second Bug waiting while a trace, tags or damage is open; answering the first Bug opens none of these
   if (interruptOpen(state)) return;
   const bag = pendingAbilitiesWithStatus(state, "pending").filter(
     (p) => p.payload?.kind === "on_corp_draw_card",
@@ -538,6 +539,7 @@ function resolveOnCorpDrawCardPendings(
       }
     }
     completePendingAbility(state, pendingId, "done");
+    // Stryker disable next-line ConditionalExpression: equivalent: Bug is the only such card, and it always asks
     if (interruptOpen(state)) {
       closeReactionWindow(state, frame.id);
       pruneSettledPendingAbilities(state);

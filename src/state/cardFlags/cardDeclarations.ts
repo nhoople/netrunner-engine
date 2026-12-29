@@ -724,13 +724,25 @@ export function onFullBreak(state: GameState, iceId: string): void {
     const hippo = state.cards[id];
     if (!hippo?.mayRfgSelfToTrashOutermostIceOnFirstFullBreakEachTurn) continue;
     state.turn.hippoFiredThisTurn = true;
-    offer(state, id, "runner", [
-      {
-        id: `decl:hippo:${id}:${iceId}`,
-        label: `Remove ${hippo.title} from the game to trash ${ice.title}`,
-      },
-      { id: "decl:decline", label: "Decline" },
-    ]);
+    // Hippo waits beside the break's other abilities, and the Runner chooses
+    // which resolves first (CR 9.2.8d, 9.6.2).
+    noteInlineConditional(state, {
+      cardId: id,
+      // Stryker disable next-line StringLiteral: equivalent: the key only tells apart two abilities of one card, and Hippo has one
+      abilityKey: "remove-to-trash-ice",
+      controller: "runner",
+      // Stryker disable next-line BooleanLiteral: equivalent: recorded on the pending ability, and nothing reads it there
+      mandatory: false,
+      effect: turnChoice("runner", [
+        {
+          id: `decl:hippo:${id}:${iceId}`,
+          label: `Remove ${hippo.title} from the game to trash ${ice.title}`,
+        },
+        { id: "decl:decline", label: "Decline" },
+      ]),
+      // Stryker disable next-line StringLiteral: equivalent: it is only written in the log
+      logLine: `${hippo.title} becomes pending — the outermost ice was fully broken.`,
+    });
     return;
   }
 }

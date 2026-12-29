@@ -204,6 +204,7 @@ function noteStaticConditionResolvedWithNoEffect(
   if (recorded?.timingKey === key && recorded.sourceIds.includes(sourceId)) {
     return;
   }
+  // Stryker disable next-line CallExpression: equivalent: it only keeps the log line below from being written again in this step
   noteStaticConditionNoEffect(state, sourceId);
   log(
     state,

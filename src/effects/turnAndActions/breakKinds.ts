@@ -271,7 +271,7 @@ export function applyBreakKinds(
         return { ok: true };
       }
       listCardInRun(state.run!, "breakersThatBroke", sourceId);
-      maybeFireFluxFirstBreakCharge(state);
+      maybeFireFluxFirstBreakCharge(state, broken);
       return { ok: true };
     }
 
@@ -342,7 +342,7 @@ export function applyBreakKinds(
       if ((source.subtypes ?? []).includes("decoder")) {
         enc.brokePrintedSubWithDecoder = true;
       }
-      maybeFireFluxFirstBreakCharge(state);
+      maybeFireFluxFirstBreakCharge(state, broken);
       // The Tungsten Tailor: "The first time each turn you break a
       // subroutine on a piece of ice with 0 or less strength, gain 1¢." A
       // conditional ability: it becomes pending at the next checkpoint

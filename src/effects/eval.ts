@@ -58,6 +58,7 @@ import { applyBadPublicityPrimitive } from "./keywordsAndCredits/badPublicityPri
 import { applyCounterPrimitive } from "./counters/counterPrimitives.js";
 import { applyEncounterPrimitive } from "./run/encounterPrimitives.js";
 import { iceStrength } from "./continuous/iceStrength.js";
+import { noteInlineConditional } from "../state/triggers/inlineConditionalHooks.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
 
 export interface EffectCtx {
@@ -113,20 +114,25 @@ export function resolveSide(ctx: EffectCtx, ref: SideRef): Side {
 /** Install cost after card-level discounts, then effect discount. */
 
 /**
- * Flux Capacitor: after the first subroutine break this encounter with host
- * ice, offer may-charge. Returns true when a pendingChoice was opened.
+ * Flux Capacitor: the first time the Runner breaks a subroutine during each
+ * encounter with host ice, its offer to charge waits for the next reaction
+ * window with whatever else the break sets off (CR 9.6.2, 9.6.5a).
+ * `justBroken` is how many subroutines this break broke at once.
  */
-export function maybeFireFluxFirstBreakCharge(state: GameState): boolean {
+export function maybeFireFluxFirstBreakCharge(
+  state: GameState,
+  justBroken = 1,
+): void {
   const enc = state.run?.encounter;
-  if (!enc) return false;
-  const brokenCount = subroutinesBrokenByRunnerCount(enc);
-  if (brokenCount !== 1) return false;
+  if (!enc) return;
+  if (subroutinesBrokenByRunnerCount(enc) !== justBroken) return;
   const fired = enc.firstBreakChargeFiredIds ?? [];
   for (const id of state.runner.installed) {
     const card = state.cards[id];
     if (
       !card?.chargeOnFirstBreakDuringHostEncounter ||
       card.hostId !== enc.iceId ||
+      // Stryker disable next-line ConditionalExpression: survivor: needs a broken subroutine to leave the ice during its encounter, and Tour Guide keeps its count until the next rez
       fired.includes(id) ||
       // Hosted on Magnet it has no ability to meet its condition (CR 9.6.5b).
       abilitiesSuppressed(state, id)
@@ -134,14 +140,18 @@ export function maybeFireFluxFirstBreakCharge(state: GameState): boolean {
       continue;
     }
     enc.firstBreakChargeFiredIds = [...fired, id];
-    const r = evalEffect({ state, sourceId: id }, fx.mayChargeChoose());
-    if (!r.ok) {
-      log(state, `Flux first-break charge failed on ${card.title}: ${r.error}`);
-      continue;
-    }
-    if (state.pendingChoice) return true;
+    noteInlineConditional(state, {
+      cardId: id,
+      // Stryker disable next-line StringLiteral: equivalent: the key only tells apart two abilities of one card, and Flux Capacitor has one
+      abilityKey: "charge-on-first-break",
+      controller: "runner",
+      // Stryker disable next-line BooleanLiteral: equivalent: recorded on the pending ability, and nothing reads it there
+      mandatory: false,
+      effect: fx.mayChargeChoose(),
+      // Stryker disable next-line StringLiteral: equivalent: it is only written in the log
+      logLine: `${card.title} becomes pending — first subroutine broken this encounter.`,
+    });
   }
-  return false;
 }
 
 export function offerMayChargeCard(

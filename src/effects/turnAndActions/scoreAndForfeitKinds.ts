@@ -689,7 +689,6 @@ export function applyScoreAndForfeitKinds(
       removeCardFromCurrentZone(state, sourceId);
       state.runner.scoreArea.push(sourceId);
       source.zone = "runner:score";
-      markFaceupWithoutRez(source);
       log(
         state,
         `Liberated Chela — add to Runner score area as a ${pts}-point agenda.`,

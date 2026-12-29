@@ -619,6 +619,7 @@ export function resolveDamage(
       type,
       amount,
       sourceId,
+      // Stryker disable next-line MethodExpression: equivalent: here the damage trashes the whole grip
       state.runner.hand.slice(0, toTrash),
       beforeCore,
     );

@@ -83,8 +83,7 @@ function whenEmpty(card: CardInstance): Effect | null {
   }
   // Rex Campaign's own effect trashes it as well.
   if (card.onPowerCountersEmpty) return card.onPowerCountersEmpty;
-  // Side Hustle draws when it is full, not when it is empty.
-  if (card.onHostedCreditsGte) return null;
+  // (Side Hustle, which draws when it is full, is never loaded.)
   if (
     card.trashWhenHostedCreditsEmpty ||
     card.mayShuffleIntoRdWhenTrashed ||

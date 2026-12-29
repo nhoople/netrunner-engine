@@ -227,7 +227,7 @@ export function breakSubroutine(
       `${ice.title} — Runner loses ${lost}¢ for breaking a printed subroutine → ${state.runner.credits}¢.`,
     );
   }
-  if (maybeFireFluxFirstBreakCharge(state)) return ok(state);
+  maybeFireFluxFirstBreakCharge(state);
   // Curupira: every full break.
   const fully = allSubroutinesBrokenByRunner(run.encounter);
   if (fully) onFullBreak(state, run.encounter.iceId);
@@ -490,7 +490,7 @@ export function finalizePendingSubroutineBreak(
   }
   maybeFireOnHostFullyBrokenThisEncounter(state);
   if (state.pendingChoice) return ok(state);
-  if (maybeFireFluxFirstBreakCharge(state)) return ok(state);
+  maybeFireFluxFirstBreakCharge(state);
   fireAfterBreakSubroutineHooks(state, null);
   if (state.pendingChoice) return ok(state);
   nestPriorityAfterAbility(state, "break_bioroid_subroutine");
@@ -569,7 +569,7 @@ export function breakBioroidSubroutine(
   }
   maybeFireOnHostFullyBrokenThisEncounter(state);
   if (state.pendingChoice) return ok(state);
-  if (maybeFireFluxFirstBreakCharge(state)) return ok(state);
+  maybeFireFluxFirstBreakCharge(state);
   fireAfterBreakSubroutineHooks(state, null);
   if (state.pendingChoice) return ok(state);
   nestPriorityAfterAbility(state, "break_bioroid_subroutine");
@@ -663,7 +663,7 @@ export function breakBioroidSubroutines(
   }
   maybeFireOnHostFullyBrokenThisEncounter(state);
   if (state.pendingChoice) return ok(state);
-  if (maybeFireFluxFirstBreakCharge(state)) return ok(state);
+  maybeFireFluxFirstBreakCharge(state, uniq.length);
   fireAfterBreakSubroutineHooks(state, null);
   if (state.pendingChoice) return ok(state);
   nestPriorityAfterAbility(state, "break_bioroid_subroutines");
