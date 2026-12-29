@@ -77,7 +77,10 @@ import { chooseSparedSubroutine } from "../effects/turnAndActions/breakKinds.js"
 import { chooseSubroutinePosition } from "../effects/visibility/visibilityKinds.js";
 import { resolveDeferredPersistentAmaze } from "../timing/graph/stepHelpers.js";
 import { resumePendingOnCorpDrawCard } from "../state/triggers/storedTriggers.js";
-import { resolvePendingOnEncounter } from "../state/run/onEncounter.js";
+import {
+  resolvePendingOnEncounter,
+  runnerHasWhenEncounteredInterrupt,
+} from "../state/run/onEncounter.js";
 import { resolveDelayedRunEndOrder } from "../effects/run/runKinds.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
 import { modifiersFromStartsRun } from "../state/run/runStart.js";
@@ -634,7 +637,8 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     encounter?.onEncounterPending &&
     !state.pendingChoice &&
     !state.trace &&
-    (state.cards[sourceId]?.chosenIceId === encounter.iceId ||
+    (!runnerHasWhenEncounteredInterrupt(state) ||
+      state.cards[sourceId]?.chosenIceId === encounter.iceId ||
       state.cards[sourceId]?.paidAbilities?.some(
         (ability) => ability.id === "security-nexus-trace",
       ))

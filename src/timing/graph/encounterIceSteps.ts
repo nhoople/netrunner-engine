@@ -974,6 +974,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           // when_encountered_interrupt (AirbladeX). Otherwise fire now.
           runState.encounter!.onEncounterPending = true;
           if (
+            !s.pendingChoice &&
             !runnerHasWhenEncounteredInterrupt(s) &&
             !chosenIceBypassOffered(s, iceId) &&
             !securityNexusTraceOffered(s)
