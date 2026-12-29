@@ -16,7 +16,8 @@ import {
   legalActions,
   setupGame,
 } from "../../../src/index.js";
-import type { GameState, Side } from "../../../src/index.js";
+import type { GameState } from "../../../src/index.js";
+import type { Side } from "../../../src/state/types/shared.js";
 import {
   act,
   corpInstall,

@@ -82,7 +82,7 @@ describe("Esâ Afontov counts the turn's first core damage, even while the ident
   it("control: without Cerebral Static, the first core damage offers the draw and sabotage and the second does not", () => {
     let s = play(corpTurn(false), "hypoxia-1");
     expect(s.pendingChoice?.chooser).toBe("runner");
-    s = declineOffer(s, "draw-sabotage");
+    s = declineOffer(s);
     s = play(s, "scarcity-of-resources-1");
     s = play(s, "hypoxia-2");
     expect(s.runner.coreDamage).toBe(2);

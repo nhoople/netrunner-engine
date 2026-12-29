@@ -37,10 +37,16 @@ export const PART_REASON =
 
 /** The ignorer for a shard that has these units. */
 export const partLines = (units) => ({
-  shouldIgnore({ node, hub }) {
+  shouldIgnore(path) {
+    const { node, hub } = path;
     const file = repoPath(hub.file.opts.filename, "src");
-    return !node.loc ||
-      touchesOwn(units, file, node.loc.start.line, node.loc.end.line)
+    const touches = ({ loc }) =>
+      touchesOwn(units, file, loc.start.line, loc.end.line);
+    if (!node.loc || touches(node)) return undefined;
+    // Stryker removes a whole call statement only when nothing in it can be
+    // changed, so a statement the shard has a line of keeps all of its code.
+    const statement = path.getStatementParent()?.node;
+    return statement?.expression && touches(statement)
       ? undefined
       : PART_REASON;
   },

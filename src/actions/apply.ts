@@ -104,11 +104,7 @@ import {
   noteCorpActionType,
   takeExtraDifferentAction,
 } from "../state/turnAndActions/corpActionHooks.js";
-import {
-  passSecondEvent,
-  playingSecondEvent,
-  secondEventRefusal,
-} from "../state/turnAndActions/secondEvent.js";
+import { secondEventRefusal } from "../state/turnAndActions/secondEvent.js";
 import {
   boostTrace,
   resolveTrace,
@@ -209,8 +205,11 @@ import {
   goOnTrashingTogether,
   trashCard,
 } from "../state/hostingAndTrash/trash.js";
-import { conditionsNoted } from "../state/triggers/inlineConditionalHooks.js";
-import { chooseOption, goOnAfterAnswer } from "./chooseOption.js";
+import {
+  answerInDamageWindow,
+  chooseOption,
+  goOnAfterAnswer,
+} from "./chooseOption.js";
 import { applyAccessAction } from "./accessActions.js";
 
 export function fail(error: string, cites: RuleCite[]): ApplyResult {
@@ -1088,30 +1087,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
   }
 
   if (next.pendingDamage) {
-    // An interrupt used in this window may open a choice, such as the card
-    // Heartbeat trashes to pay its trigger cost (CR 9.5.7b). It is answered
-    // before anything else is done here.
-    if (next.pendingChoice) {
-      if (action.type !== "choose_option") {
-        return fail(
-          `Pending choice for ${next.pendingChoice.chooser} — resolve with choose_option.`,
-          [CR.paidAbility],
-        );
-      }
-      const answered = chooseOption(next, action.optionId);
-      if (!answered.ok) return answered;
-      // What the answer met resolves in this window, in a chain reaction
-      // (CR 9.9.4c).
-      if (
-        answered.state.pendingDamage &&
-        !answered.state.pendingChoice &&
-        conditionsNoted(answered.state)
-      ) {
-        // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
-        checkpointAfterInstruction(answered.state, "damage.interrupt");
-      }
-      return answered;
-    }
+    if (next.pendingChoice) return answerInDamageWindow(next, action);
     if (action.type === "use_paid_ability") {
       const paid = usePaidAbility(
         next,
@@ -1242,10 +1218,6 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
 
   switch (action.type) {
     case "pass_window":
-      if (playingSecondEvent(next)) {
-        passSecondEvent(next);
-        return ok(next);
-      }
       return passWindow(next);
 
     case "keep_starting_hand":

@@ -34,7 +34,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | Section | Title | Owner | Split subrules | `src/` cites | Test cites | Test files |
 |---|---|---|---|---|---|---|
 | 1.1 | General | reference |  | 1 | 2 | 2 |
-| 1.2 | Golden Rules | reference |  | 278 | 1130 | 286 |
+| 1.2 | Golden Rules | reference |  | 278 | 1131 | 287 |
 | 1.3 | Symbols | reference |  | 0 | 1 | 1 |
 | 1.4 | Deck Construction | area 16 |  | 7 | 56 | 10 |
 | 1.5 | Extra Cards | area 16 |  | 38 | 66 | 17 |
@@ -47,7 +47,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.12 | Objects | area 2 |  | 83 | 237 | 80 |
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 168 | 399 | 113 |
 | 1.14 | Ownership and Control | area 11 |  | 116 | 365 | 136 |
-| 1.15 | Targets | area 11 |  | 88 | 489 | 149 |
+| 1.15 | Targets | area 11 |  | 88 | 492 | 151 |
 | 1.16 | Costs | area 11 | 1.16.6b → area 5 | 493 | 1727 | 326 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 46 | 109 | 48 |
 | 1.18 | Advancing Cards | area 12 |  | 29 | 114 | 42 |
@@ -125,13 +125,13 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.3 | Interpreting Card Text | fidelity |  | 100 | 261 | 96 |
 | 9.4 | Static Abilities | standardization |  | 9 | 73 | 16 |
 | 9.5 | Paid Abilities | area 11 |  | 147 | 123 | 53 |
-| 9.6 | Conditional Abilities | fidelity |  | 312 | 737 | 174 |
+| 9.6 | Conditional Abilities | fidelity |  | 312 | 739 | 175 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 9 | 2 |
 | 9.8 | Subroutines | area 11 |  | 49 | 99 | 23 |
-| 9.9 | Interrupts and Replacement Effects | fidelity |  | 256 | 420 | 92 |
+| 9.9 | Interrupts and Replacement Effects | fidelity |  | 255 | 420 | 92 |
 | 9.10 | Lingering Effects | standardization |  | 93 | 96 | 35 |
 | 9.11 | Identifying Instructions | fidelity |  | 51 | 148 | 56 |
-| 9.12 | Other Rules and Terminology | standardization |  | 205 | 723 | 158 |
+| 9.12 | Other Rules and Terminology | standardization |  | 205 | 724 | 159 |
 | 10.1 | General | reference |  | 28 | 71 | 35 |
 | 10.2 | Information | area 4 |  | 465 | 1817 | 319 |
 | 10.3 | Checkpoints | fidelity |  | 302 | 452 | 118 |
