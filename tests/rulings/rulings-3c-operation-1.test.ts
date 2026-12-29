@@ -213,9 +213,10 @@ describe("Mitosis (CR 4.6.8f, 8.5.5, 9.11.4b, 9.1.2a)", () => {
     s = choose(s, "install-dest:__new_remote__");
     expect(serverOf(s, "ice-wall-1")).not.toBe(serverOf(s, "pad-campaign-1"));
     expect(remotes(s)).toHaveLength(2);
-    // Even if the Corp asks for the second card, there is nowhere to put it.
-    if (optionIds(s).includes("choose-card:nico-campaign-1"))
-      s = choose(s, "choose-card:nico-campaign-1");
+    // There is nowhere to put the second card, so it is not offered.
+    expect(s.pendingChoice?.sourceId).toBe("mitosis-1");
+    expect(optionIds(s)).toEqual(["choose-cards-done"]);
+    s = choose(s, "choose-cards-done");
     expect(s.pendingChoice).toBeNull();
     expect(s.corp.hand).toContain("nico-campaign-1");
     expect(remotes(s)).toHaveLength(2);

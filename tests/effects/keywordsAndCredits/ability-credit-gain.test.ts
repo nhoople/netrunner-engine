@@ -18,6 +18,9 @@ import {
   loadCardCatalog,
   loadCardPool,
 } from "../../../src/index.js";
+import { checkpointAfterInstruction } from "../../../src/legality/checkpoints.js";
+import type { GameState } from "../../../src/index.js";
+import { putCard } from "../../helpers/setup.js";
 import { anyOrder } from "../../helpers/choices.js";
 
 beforeAll(() => {
@@ -36,6 +39,12 @@ function corpWithNasx() {
   s.cards["nasx-1"] = nasx;
   s.servers.hq!.root.push("nasx-1");
   return s;
+}
+
+function choose(s: GameState, optionId: string): GameState {
+  const r = applyAction(s, { type: "choose_option", optionId });
+  if (!r.ok) throw new Error(JSON.stringify(r));
+  return r.state;
 }
 
 describe("ability credit gains", () => {
@@ -68,6 +77,7 @@ describe("ability credit gains", () => {
       },
     );
     expect(r.ok).toBe(true);
+    checkpointAfterInstruction(s, "test");
     expect(s.corp.credits).toBe(before + 3);
     expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
       anyOrder(["decline", "nasx-power:1", "nasx-power:2"]),
@@ -101,6 +111,7 @@ describe("ability credit gains", () => {
         },
       },
     );
+    checkpointAfterInstruction(s, "test");
     expect(s.corp.credits).toBe(before);
     expect(s.pendingChoice).toBeNull();
   });
@@ -112,11 +123,12 @@ describe("ability credit gains", () => {
       { state: s, sourceId: "nasx-1" },
       getCardDef("nasx").onTurnBegin!,
     );
+    checkpointAfterInstruction(s, "test");
     expect(s.corp.credits).toBe(before + 1);
     expect(s.pendingChoice).toBeNull();
   });
 
-  it("realloc() triggers NASX once per ice, then continues", () => {
+  it("realloc() derezzes both ice, then triggers NASX once per ice (CR 9.11.1, 9.12.2b)", () => {
     const s = corpWithNasx();
     const iceA = instantiateCard("ice-wall", "ice-a", "server:hq:ice");
     const iceB = instantiateCard("wall-of-static", "ice-b", "server:hq:ice");
@@ -125,8 +137,7 @@ describe("ability credit gains", () => {
     s.cards["ice-a"] = iceA;
     s.cards["ice-b"] = iceB;
     s.servers.hq!.ice.push("ice-a", "ice-b");
-    const op = instantiateCard("realloc", "realloc-1", "corp:play-area");
-    s.cards["realloc-1"] = op;
+    putCard(s, "realloc", "corp:play-area", { id: "realloc-1" });
     const before = s.corp.credits;
 
     const first = evalEffect(
@@ -137,29 +148,24 @@ describe("ability credit gains", () => {
       },
     );
     expect(first.ok).toBe(true);
-    expect(s.corp.credits).toBe(before + 1);
+    expect(s.corp.credits).toBe(before + 1 + 3);
     expect(s.cards["ice-a"]!.rezzed).toBe(false);
-    expect(s.cards["ice-b"]!.rezzed).toBe(true);
-    expect(anyOrder(s.pendingChoice?.options.map((o) => o.id))).toEqual(
+    expect(s.cards["ice-b"]!.rezzed).toBe(false);
+    expect(s.pendingChoice).toBeNull();
+
+    checkpointAfterInstruction(s, "test");
+    expect(s.pendingChoice?.options.map((o) => o.label)).toEqual([
+      "NASX",
+      "NASX",
+    ]);
+    const once = choose(s, s.pendingChoice!.options[0]!.id);
+    expect(anyOrder(once.pendingChoice?.options.map((o) => o.id))).toEqual(
       anyOrder(["decline", "nasx-power:1", "nasx-power:2"]),
     );
-    expect(s.pendingEffectContinuation?.effects).toEqual([
-      {
-        op: "do",
-        action: { kind: "resolve_realloc", iceIds: ["ice-b"] },
-      },
-    ]);
-
-    const declined = applyAction(s, {
-      type: "choose_option",
-      optionId: "decline",
-    });
-    expect(declined.ok).toBe(true);
-    if (!declined.ok) return;
-    expect(declined.state.cards["ice-b"]!.rezzed).toBe(false);
-    expect(declined.state.corp.credits).toBe(before + 1 + 3);
-    expect(declined.state.pendingChoice?.options.map((o) => o.id)).toContain(
-      "nasx-power:2",
+    const twice = choose(once, "decline");
+    expect(anyOrder(twice.pendingChoice?.options.map((o) => o.id))).toEqual(
+      anyOrder(["decline", "nasx-power:1", "nasx-power:2"]),
     );
+    expect(choose(twice, "decline").pendingChoice).toBeNull();
   });
 });

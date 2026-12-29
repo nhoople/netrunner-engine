@@ -7,6 +7,7 @@ import { occurCheckpoint } from "../../legality/checkpoints.js";
 import { syncCorpHandSizeSubroutines } from "../../state/continuous/handSizeSubroutines.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { commitCheckpointSnapshot } from "../../state/triggers/checkpointSnapshot.js";
+import { currentReactionWindow } from "../../state/triggers/pendingAbilities.js";
 import type { GameState } from "../../state/types/game.js";
 import type { Side } from "../../state/types/shared.js";
 import { CR } from "../../timing/labels.js";
@@ -113,7 +114,16 @@ export function commitDraw(
       (state.turn.uotRunnerCardsDrawnThisTurn ?? 0) + n;
   }
   if (state.pendingChoice) {
-    state.pendingDrawSetAside = { side, cardIds: [...setAside] };
+    // A draw made in the window of another draw joins it (CR 8.4.5c).
+    const outer = state.pendingDrawSetAside;
+    state.pendingDrawSetAside =
+      outer?.side === side
+        ? { ...outer, cardIds: [...outer.cardIds, ...setAside] }
+        : {
+            side,
+            cardIds: [...setAside],
+            drawnInWindowId: currentReactionWindow(state)?.id,
+          };
     if (short) runnerWinsOnEmptyRnd(state);
     return setAside;
   }
@@ -137,6 +147,24 @@ export function finishPendingDraw(state: GameState): void {
   }
   state.pendingDrawSetAside = null;
   addSetAsideToHand(state, pending.side, pending.cardIds);
+}
+
+/**
+ * A draw whose checkpoint opened an offer finishes before the next instruction
+ * of the ability that drew (CR 8.4.5c, 9.11.3), and before the next ability of
+ * its window (CR 9.2.8d). True when one did. `windowId` is the reaction
+ * window that ability resolves in: an ability of the draw's own window is not
+ * the one that drew, and its cards stay set aside.
+ */
+export function finishDrawBeforeNextInstruction(
+  state: GameState,
+  windowId: string | undefined,
+): boolean {
+  const pending = state.pendingDrawSetAside;
+  if (!pending || state.turn.dbsBottomOneDrawn) return false;
+  if (pending.drawnInWindowId !== windowId) return false;
+  finishPendingDraw(state);
+  return true;
 }
 
 function leaveDrawSetAside(state: GameState, cardId: string): void {

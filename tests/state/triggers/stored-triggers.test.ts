@@ -23,7 +23,6 @@ import {
   scoreAgenda,
   resolveTrace,
 } from "../../../src/index.js";
-import { occurCheckpoint } from "../../../src/legality/checkpoints.js";
 import { payCost } from "../../../src/state/keywordsAndCredits/costs.js";
 import {
   psiCorpBid,
@@ -36,7 +35,6 @@ import {
 import { createPendingAbilityInstance } from "../../../src/state/triggers/pendingAbilities.js";
 import { startTrace } from "../../../src/state/turnAndActions/trace.js";
 import { completeExpose } from "../../../src/state/visibility/expose.js";
-import { CR } from "../../../src/timing/labels.js";
 import type { GameState } from "../../../src/state/types/game.js";
 import { identityZone } from "../../rulings/rulings-helpers.js";
 
@@ -158,16 +156,9 @@ describe("stored conditional triggers", () => {
       ifBidsMatch: fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
     };
     expect(psiRunnerBid(s, 1)).toBeNull();
+    // Both bids are paid, then a checkpoint resolves Order of Sol before the
+    // game goes on (CR 10.14.5, 10.14.6c).
     expect(psiCorpBid(s, 0)).toBeNull();
-    expect(s.turn.firstCreditPoolEmptyMetPending).toBe(true);
-    expect(s.runner.credits).toBe(0);
-    occurCheckpoint(
-      s,
-      "instruction",
-      "first credit pool empty",
-      [CR.checkpointConditionalAbilities],
-      "test",
-    );
     expect(s.runner.credits).toBe(1);
     expect(s.log.join("\n")).toContain("Order of Sol");
   });

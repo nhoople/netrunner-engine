@@ -9,6 +9,7 @@
  * release. Boards are set up through the engine: cards with `putCard`
  * (`moveCard`), runs with `startRunAt` (CR audit tool 1.21).
  */
+import { checkpointAfterInstruction } from "../../src/legality/checkpoints.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -403,9 +404,11 @@ describe("NASX (CR 1.2.1)", () => {
     const nasx = rezzed(s, "nasx", `server:${remote(s)}:root`);
     s.corp.credits = 6;
     evalAs(s, nasx.id, fx.gainCredits("corp", 1));
+    checkpointAfterInstruction(s, "test");
     expect(s.pendingChoice).toBeNull();
     const other = rezzed(s, "pad-campaign", `server:${remote(s)}:root`);
     evalAs(s, other.id, fx.gainCredits("corp", 1));
+    checkpointAfterInstruction(s, "test");
     expect(optionIds(s)).toEqual(["decline", "nasx-power:1", "nasx-power:2"]);
     const next = choose(s, "nasx-power:2");
     expect(next.cards[nasx.id]!.powerCounters).toBe(2);

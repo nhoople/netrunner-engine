@@ -15,11 +15,9 @@ import { noLegalMoveAfterAnswer } from "../../src/debug/noLegalMove.js";
 import {
   act,
   corpInstall,
-  endTurn,
   newGame,
   optionFor,
   play,
-  runnerInstall,
   toCorpAction,
 } from "../helpers/game.js";
 
@@ -28,19 +26,17 @@ beforeAll(() => {
   assertCardsPinnedTag("v1.148.10");
 });
 
-/** PAD Tap's offer is open: Hedge Fund was the Corp's last click. */
-function padTapAsks(): GameState {
+/** Lateral Growth's "you may install a card" is open: it was the last click. */
+function lateralGrowthAsks(): GameState {
   let s = newGame({
     corpIdentity: "the-outfit-family-owned-and-operated",
-    hq: ["hedge-fund", "pad-campaign", "pad-campaign"],
+    hq: ["lateral-growth", "pad-campaign", "pad-campaign"],
     rd: Array<string>(12).fill("ice-wall"),
-    grip: ["pad-tap"],
   });
-  s = toCorpAction(endTurn(runnerInstall(endTurn(s), "pad-tap-1")));
   s = corpInstall(s, "pad-campaign-1", "new");
   s = corpInstall(toCorpAction(s), "pad-campaign-2", "new");
-  s = play(toCorpAction(s), "hedge-fund-1");
-  expect(s.pendingChoice?.sourceId).toBe("pad-tap-1");
+  s = play(toCorpAction(s), "lateral-growth-1");
+  expect(s.pendingChoice?.sourceId).toBe("lateral-growth-1");
   expect(s.corp.clicks).toBe(0);
   return s;
 }
@@ -55,7 +51,7 @@ function stuck(asks: GameState): GameState {
 
 describe("noLegalMoveAfterAnswer", () => {
   it("reports an answered offer after which neither player has a legal move (CR 9.2.2, 9.2.4)", () => {
-    const asks = padTapAsks();
+    const asks = lateralGrowthAsks();
     expect(noLegalMoveAfterAnswer(asks, stuck(asks))).toEqual({
       code: "NO_LEGAL_MOVE",
       id: "corp",
@@ -66,8 +62,8 @@ describe("noLegalMoveAfterAnswer", () => {
   });
 
   it("names everything the game waited for: a sabotage waits on the Corp's choice of cards too (CR 9.2.2, 10.12.2)", () => {
-    const asks = padTapAsks();
-    const sabotage = { amount: 1, sourceId: "pad-tap-1" };
+    const asks = lateralGrowthAsks();
+    const sabotage = { amount: 1, sourceId: "lateral-growth-1" };
     const before = { ...asks, pendingSabotage: sabotage };
     expect(noLegalMoveAfterAnswer(before, stuck(asks))?.message).toBe(
       "no player has a legal move at corp.takeAction once the pendingChoice, pendingSabotage was answered",
@@ -75,14 +71,14 @@ describe("noLegalMoveAfterAnswer", () => {
   });
 
   it("reports nothing when the answer lets the game go on", () => {
-    const asks = padTapAsks();
-    const answered = act(asks, optionFor(asks, "Decline"));
+    const asks = lateralGrowthAsks();
+    const answered = act(asks, optionFor(asks, "None"));
     expect(answered.pendingChoice).toBeNull();
     expect(noLegalMoveAfterAnswer(asks, answered)).toBeNull();
   });
 
   it("reports nothing once the game is over (CR 1.7.1)", () => {
-    const asks = padTapAsks();
+    const asks = lateralGrowthAsks();
     expect(
       noLegalMoveAfterAnswer(asks, { ...stuck(asks), winner: "corp" }),
     ).toBeNull();
@@ -92,7 +88,7 @@ describe("noLegalMoveAfterAnswer", () => {
   });
 
   it("reports nothing when no answer was due: a board a test built with no clicks is not a stuck game", () => {
-    const s = stuck(padTapAsks());
+    const s = stuck(lateralGrowthAsks());
     expect(noLegalMoveAfterAnswer(s, s)).toBeNull();
   });
 });

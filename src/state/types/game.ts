@@ -319,7 +319,12 @@ export interface GameState {
    * Cards set aside by a draw whose checkpoint reaction window is still open
    * (CR 8.4.5a / 10.3.2). They enter hand when that window closes (CR 8.4.5c).
    */
-  pendingDrawSetAside?: { side: Side; cardIds: string[] } | null;
+  pendingDrawSetAside?: {
+    side: Side;
+    cardIds: string[];
+    /** The reaction window the drawing ability itself resolves in, if any. */
+    drawnInWindowId?: string;
+  } | null;
   /**
    * Exclusive multi-choice scaled by ice passed this run (Into the Depths).
    * Survives nested pendingChoice (charge / search install) until remaining is 0.

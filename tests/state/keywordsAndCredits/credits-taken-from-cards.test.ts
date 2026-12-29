@@ -169,10 +169,15 @@ describe("an ability a question paused goes on before the others that wait (CR 9
         optionIds(s).find((id) => id !== "decline")!,
       );
     }
-    // The 3 credits are gained; PAD Tap's offer interrupts Rashida.
+    // "Gain 3 and draw 3" is one instruction (CR 9.11.3): PAD Tap's offer
+    // opens at the draw's checkpoint, with the 3 cards drawn and still set
+    // aside (CR 8.4.5a, 8.4.5b), and comes before Marilyn Campaign.
     expect(optionIds(s)).toEqual(["pad-tap:gain", "decline"]);
     expect(s.corp.credits).toBe(3);
     expect(s.corp.hand).toHaveLength(hand);
+    expect(
+      Object.values(s.cards).filter((c) => c.zone === "corp:set-aside"),
+    ).toHaveLength(3);
     // No seat is told that other abilities wait on this answer.
     for (const seat of ["corp", "runner", "spectator"] as const) {
       const view = getPublicView(s, seat);

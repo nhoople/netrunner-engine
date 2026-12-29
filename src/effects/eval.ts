@@ -43,7 +43,10 @@ import { noteAbilityTree } from "../debug/abilityFire.js";
 import { applyChooseCards } from "./triggers/chooseCards.js";
 import { applyRunPrimitive } from "./run/runPrimitives.js";
 import { applyTagPrimitive } from "./keywordsAndCredits/tagPrimitives.js";
-import { applyDrawPrimitive } from "./searchAndDeck/draw.js";
+import {
+  applyDrawPrimitive,
+  finishDrawBeforeNextInstruction,
+} from "./searchAndDeck/draw.js";
 import { applyCreditPrimitive } from "./keywordsAndCredits/creditPrimitives.js";
 import {
   deferContinuationAfter,
@@ -761,6 +764,37 @@ export function applyPrimitive(ctx: EffectCtx, action: Primitive): EvalResult {
   };
 }
 
+/** What a sentence can add to a gain or a tag with "and". */
+const JOINED_BY_AND: ReadonlySet<Primitive["kind"]> = new Set([
+  "draw",
+  "gain_clicks",
+  "gain_credits",
+  "give_bad_publicity",
+  "give_tags",
+  "lose_credits",
+] as const);
+
+/**
+ * Whether `next` belongs to the same printed sentence as `done`, which makes
+ * them one instruction with no checkpoint between them (CR 9.11.3). Card data
+ * says so with `oneInstruction`. Where it says nothing, credits or tags
+ * followed by another plain amount are read as one sentence ("gain 3 and draw
+ * 3 cards", "take 1 tag and the Corp loses 3").
+ */
+function sameInstruction(
+  marked: boolean | undefined,
+  done: Effect,
+  next: Effect | undefined,
+): boolean {
+  if (marked !== undefined) return marked;
+  return (
+    done.op === "do" &&
+    (done.action.kind === "gain_credits" || done.action.kind === "give_tags") &&
+    next?.op === "do" &&
+    JOINED_BY_AND.has(next.action.kind)
+  );
+}
+
 /**
  * The checkpoint between two instructions (CR 10.3.5). An ability it triggers
  * resolves before the next instruction does (CR 9.6.5a, 10.3.2): when that
@@ -817,6 +851,7 @@ export function resumePendingEffectContinuation(state: GameState): void {
   const cont = state.pendingEffectContinuation;
   if (!cont) return;
   if (stillWaits(state, cont)) return;
+  finishDrawBeforeNextInstruction(state, cont.windowId);
   state.pendingEffectContinuation = cont.followedBy ?? null;
   if (cont.checkpointFirst && checkpointHoldsUp(state, restOf(cont))) return;
   const r = evalEffect(
@@ -851,6 +886,7 @@ export function resumeContinuationsOfPausedWindows(state: GameState): void {
     const cont = state.pendingEffectContinuation;
     if (!cont?.windowId || !paused.has(cont.windowId)) return;
     if (stillWaits(state, cont)) return;
+    finishDrawBeforeNextInstruction(state, cont.windowId);
     state.pendingEffectContinuation = cont.followedBy ?? null;
     if (cont.checkpointFirst && checkpointHoldsUp(state, restOf(cont))) return;
     const r = resolveInWindow(state, cont.windowId, () =>
@@ -877,6 +913,11 @@ function evalEffect(ctx: EffectCtx, effect: Effect): EvalResult {
         const hadPendingTags = Boolean(ctx.state.pendingTags);
         const hadPendingExpose = Boolean(ctx.state.pendingExpose);
         const hadPendingTrashPrevent = Boolean(ctx.state.pendingTrashPrevent);
+        const joined = sameInstruction(
+          effect.oneInstruction,
+          e,
+          effect.effects[i + 1],
+        );
         const r = evalEffect(ctx, e);
         if (!r.ok) return r;
         const openedNewDamage =
@@ -904,7 +945,7 @@ function evalEffect(ctx: EffectCtx, effect: Effect): EvalResult {
               sourceId: ctx.sourceId,
               effects: rest,
               windowId: currentReactionWindow(ctx.state)?.id,
-              ...(effect.oneInstruction ? {} : { checkpointFirst: true }),
+              ...(joined ? {} : { checkpointFirst: true }),
               ...(effect.oneInstruction === false
                 ? { waitsForAbilities: true }
                 : {}),
@@ -917,7 +958,7 @@ function evalEffect(ctx: EffectCtx, effect: Effect): EvalResult {
         // no checkpoint inside it (CR 9.11.3).
         if (
           i + 1 < effect.effects.length &&
-          !effect.oneInstruction &&
+          !joined &&
           checkpointHoldsUp(ctx.state, {
             sourceId: ctx.sourceId,
             effects: effect.effects.slice(i + 1),

@@ -7,6 +7,7 @@ import { noteStaticConditionWaits } from "./staticConditions.js";
 import { whenScoredEffect } from "../turnAndActions/whenScored.js";
 import { playEffectFromCard } from "../../effects/abilityRecord.js";
 import { evalEffect } from "../../effects/eval.js";
+import { finishDrawBeforeNextInstruction } from "../../effects/searchAndDeck/draw.js";
 import type { Effect } from "../../effects/ir/effect.js";
 import {
   abilitiesSuppressed,
@@ -348,7 +349,9 @@ function windowOrder(windowId: string | null): number {
  * first (CR 9.2.8a): instances never in a window come first, then each
  * window's leftovers from the most recently opened back to the oldest.
  */
-function pausedWindowGroups(state: GameState): string[][] {
+function pausedWindowGroups(
+  state: GameState,
+): { windowId: string | null; ids: string[] }[] {
   const picksIn = state.pendingExclusiveChoices?.windowId;
   const groups = new Map<string | null, string[]>();
   for (const p of pendingAbilitiesWithStatus(state, "pending")) {
@@ -367,7 +370,7 @@ function pausedWindowGroups(state: GameState): string[][] {
       // Picks of "resolve N of the following" still to come hold the window
       // they are made in and every older one (CR 9.2.8d).
       .filter(([id]) => !picksIn || windowOrder(id) > windowOrder(picksIn))
-      .map(([, ids]) => ids)
+      .map(([windowId, ids]) => ({ windowId, ids }))
   );
 }
 
@@ -399,7 +402,14 @@ export function resumePendingStoredConditionals(state: GameState): void {
       !abilitiesSuppressed(state, inst.sourceId) &&
       !sourceTurnedInactive(state, inst),
   );
-  for (const ids of pausedWindowGroups(state)) {
+  for (const { windowId, ids } of pausedWindowGroups(state)) {
+    // The ability that drew resolves fully before another one of its window is
+    // triggered, so its cards reach the hand first (CR 8.4.5c, 9.2.8d).
+    if (windowId && finishDrawBeforeNextInstruction(state, windowId)) {
+      // Stryker disable next-line StringLiteral: equivalent: the name is only a label for the checkpoint
+      checkpointAfterInstruction(state, "draw.finished");
+      if (interruptOpen(state)) return;
+    }
     if (resolveStoredConditionalPendings(state, ids)) return;
   }
 }
