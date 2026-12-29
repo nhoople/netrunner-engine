@@ -233,8 +233,10 @@ function takeTags(state: GameState, amount: number): void {
       if (damage <= 0) continue;
       noteInlineConditional(state, {
         cardId: id,
+        // Stryker disable next-line StringLiteral: equivalent: a name only; the card and the log line already tell this ability from any other
         abilityKey: "meat-damage-when-runner-takes-tags",
         controller: "corp",
+        // Stryker disable next-line BooleanLiteral: equivalent: it is copied to the pending ability, where nothing reads it
         mandatory: true,
         effect: { op: "do", action: { kind: "meat_damage", amount: damage } },
         // The turn's count tells two instances apart (CR 9.6.4b).
@@ -294,8 +296,9 @@ export function giveTags(
     );
     noteRunnerAvoidedOrRemovedTags(state);
     avoided = true;
-    // Stryker disable next-line ConditionalExpression,EqualityOperator,LogicalOperator,BooleanLiteral,BlockStatement: the branch only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
-  } else if (preventSrc && !run && state.turn.tagsGivenThisTurn === 0) {
+  }
+  // Stryker disable next-line ConditionalExpression,EqualityOperator,LogicalOperator,BooleanLiteral,BlockStatement: the branch only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
+  if (preventSrc && !run && state.turn.tagsGivenThisTurn === 0) {
     log(
       state,
       `${state.cards[preventSrc]!.title} — the run has ended, so this tag is not during a run (CR ${CR.checkpointAfterTimingStructure.number}).`,
@@ -365,6 +368,7 @@ export function removeTags(
       state.runner.installed
         .filter(
           (id) =>
+            // Stryker disable next-line OptionalChaining: equivalent: an installed card is always in the card table; the "?" only satisfies the type
             state.cards[id]?.onRemoveTags && !abilitiesSuppressed(state, id),
         )
         .map((id) => ({
@@ -383,6 +387,7 @@ export function removeTags(
   if (!state.turn.firstCorpOnRemoveTagsThisTurn) {
     state.turn.firstCorpOnRemoveTagsThisTurn = true;
     const id = state.corp.identityId;
+    // Stryker disable next-line OptionalChaining: equivalent: the Corp's identity is always in the card table; the "?" only satisfies the type
     if (state.cards[id]?.onRemoveTags && !abilitiesSuppressed(state, id)) {
       noteStoredConditionals(state, [
         {
@@ -414,6 +419,7 @@ function noteRunnerAvoidedOrRemovedTags(state: GameState): void {
       state.runner.installed
         .filter(
           (id) =>
+            // Stryker disable next-line OptionalChaining: equivalent: an installed card is always in the card table; the "?" only satisfies the type
             state.cards[id]?.onFirstAvoidOrRemoveTagThisTurn &&
             !abilitiesSuppressed(state, id),
         )
@@ -455,6 +461,7 @@ function noteRunnerAvoidedOrRemovedTags(state: GameState): void {
               label: "Decline",
               effect: {
                 op: "do",
+                // Stryker disable next-line StringLiteral: equivalent: declining gains nothing, for either side
                 action: { kind: "gain_credits", side: "corp", amount: 0 },
               },
             },

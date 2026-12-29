@@ -393,6 +393,7 @@ export function applyDamageAndPreventionKinds(
         deferContinuationBefore(state, {
           sourceId,
           effects: [
+            // Stryker disable next-line StringLiteral: equivalent: any side but "corp" is read as the Runner's
             fx.do({ kind: "lose_all_credits", side: "runner" }),
             fx.removeAllTags(),
           ],

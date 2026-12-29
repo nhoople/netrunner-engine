@@ -40,6 +40,7 @@ import {
   toTurnBeginChoice,
   payFromCards,
 } from "../../helpers/game.js";
+import { setZone } from "../../helpers/setup.js";
 import {
   atCorpAction,
   atRunnerAction,
@@ -643,6 +644,17 @@ describe("a Runner with 0 tags and Paparazzi ('You are tagged.') is tagged (CR 1
       Object.values(s.servers).flatMap((server) => server.root),
       "it has left the remote",
     ).not.toContain(agenda);
+  });
+
+  it("Quantum Predictive Model accessed in HQ by a Runner with a tag moves from HQ to the Corp's score area", () => {
+    const agenda = "quantum-predictive-model-1";
+    let s = game({ hq: ["quantum-predictive-model"], grip: ["paparazzi"] });
+    s = tagged(endTurn(s), "a tag");
+    setZone(s, "corp:hq", [agenda]);
+    s = runOut(s, "hq");
+    expect(s.corp.scoreArea).toEqual([agenda]);
+    expect(s.runner.scoreArea).toEqual([]);
+    expect(s.corp.hand).not.toContain(agenda);
   });
 
   it("control: Quantum Predictive Model accessed by a Runner who is not tagged is stolen", () => {

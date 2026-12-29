@@ -143,7 +143,7 @@ export function applyCreditPrimitive(
       if (lost > 0 && action.then) {
         // Stryker disable next-line ConditionalExpression,BlockStatement: equivalent: losing credits opens no choice, so nothing is ever left waiting here
         if (effectResolutionBlocked(state)) {
-          // Stryker disable next-line ObjectLiteral: equivalent: losing credits opens no choice, so nothing is ever left waiting here
+          // Stryker disable next-line CallExpression,ObjectLiteral: equivalent: losing credits opens no choice, so nothing is ever left waiting here
           deferContinuationBefore(state, {
             sourceId,
             // Stryker disable next-line ArrayDeclaration: equivalent: losing credits opens no choice, so nothing is ever left waiting here

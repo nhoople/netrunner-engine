@@ -199,6 +199,7 @@ function noteFirstRunnerInstallThisTurn(state: GameState): void {
       count: 1,
       purpose: "trash_grip",
     });
+    // Stryker disable next-line ConditionalExpression: equivalent: this pick also waits by itself while another choice is open (chooseCards.ts)
     if (effectResolutionBlocked(state)) {
       deferContinuationAfter(state, { sourceId: id, effects: [pick] });
     } else {

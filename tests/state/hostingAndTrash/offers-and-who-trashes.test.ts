@@ -70,7 +70,7 @@ const trashes = (s: GameState) =>
   }));
 
 describe("a card from the grip is offered, with a way to decline (CR 1.15.2, 10.2.2a)", () => {
-  it.each<[string, string, string[], Primitive, string[]]>([
+  it.each<[string, string, string[], Primitive, string[], string[]?]>([
     [
       "Methuselah",
       "methuselah",
@@ -109,6 +109,7 @@ describe("a card from the grip is offered, with a way to decline (CR 1.15.2, 10.
       ["corroder", "diesel"],
       { kind: "may_host_one_program_or_hardware_from_grip_faceup" },
       ["Host Corroder faceup", "Decline"],
+      ["host-grip-faceup:corroder-1", "decline"],
     ],
     [
       "Personal Workshop with nothing to host",
@@ -116,14 +117,16 @@ describe("a card from the grip is offered, with a way to decline (CR 1.15.2, 10.
       ["diesel"],
       { kind: "host_grip_program_or_hardware_with_power_equal_install_cost" },
       ["No card can be hosted"],
+      ["host-none"],
     ],
-  ])("%s", (_name, source, grip, action, expected) => {
+  ])("%s", (_name, source, grip, action, expected, ids) => {
     const s = board(source, grip);
     run(s, source, action);
     expect(s.pendingChoice?.chooser).toBe("runner");
     expect(labels(s)!.map((l) => l.replace(/ for \d+¢.*$/, ""))).toEqual(
       expected,
     );
+    if (ids) expect(s.pendingChoice!.options.map((o) => o.id)).toEqual(ids);
   });
 });
 

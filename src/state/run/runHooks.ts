@@ -1571,6 +1571,7 @@ const ONCE_PER_TURN_ON_CENTRAL: ReadonlySet<string> = new Set(["cordyceps"]);
  */
 function oncePerTurnMet(s: GameState, card: CardInstance): boolean {
   if (s.turn.onSuccessfulRunFiredIds.includes(card.id)) return false;
+  // Stryker disable next-line StringLiteral: equivalent: every card has a defId; the fallback only satisfies the type
   if (ONCE_PER_TURN_ON_CENTRAL.has(card.defId ?? "")) {
     return ["hq", "rd", "archives"].includes(String(s.run!.attackedServerId));
   }

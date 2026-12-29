@@ -290,13 +290,11 @@ export function runPumpBreakSlice(): GameState {
       abilityId: "marjanah-pump",
     });
   }
-  if (
-    // Stryker disable next-line ConditionalExpression,BlockStatement,StringLiteral: the demo's own sanity check; it only throws when the demo is wrong
-    effectiveBreakerStrength(s, "runner-program-1") <
-    effectiveIceStrength(s, iceId)
-    // Stryker disable next-line ConditionalExpression,BlockStatement,StringLiteral: the demo's own sanity check; it only throws when the demo is wrong
-  ) {
-    // Stryker disable next-line ConditionalExpression,BlockStatement,StringLiteral: the demo's own sanity check; it only throws when the demo is wrong
+  const breaker = effectiveBreakerStrength(s, "runner-program-1");
+  const ice = effectiveIceStrength(s, iceId);
+  // Stryker disable next-line ConditionalExpression,EqualityOperator,BlockStatement: the demo's own sanity check; it only throws when the demo is wrong
+  if (breaker < ice) {
+    // Stryker disable next-line CallExpression,StringLiteral: the demo's own sanity check; it only throws when the demo is wrong
     throw new Error("Expected Marjanah to meet Palisade strength after pumps");
   }
 
@@ -363,6 +361,7 @@ export function runFortifyPumpSlice(): GameState {
   s = must(s, { type: "rez_ice", cardId: iceId });
   // Stryker disable next-line ConditionalExpression,BlockStatement,StringLiteral: the demo's own sanity check; it only throws when the demo is wrong
   if (effectiveIceStrength(s, iceId) !== 4) {
+    // Stryker disable next-line CallExpression: the demo's own sanity check; it only throws when the demo is wrong
     throw new Error(
       // Stryker disable next-line ConditionalExpression,BlockStatement,StringLiteral: the demo's own sanity check; it only throws when the demo is wrong
       `Expected Palisade strength 4 on remote, got ${effectiveIceStrength(s, iceId)}`,

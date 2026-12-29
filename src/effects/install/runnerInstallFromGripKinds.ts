@@ -377,6 +377,7 @@ export function applyRunnerInstallFromGripKinds(
             },
           },
         })),
+        // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
         `Choose program from grip to install.`,
       );
       return { ok: true };

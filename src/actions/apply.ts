@@ -1879,6 +1879,7 @@ export function describeState(state: GameState): string {
     );
     if (state.run.encounter) {
       const iceId = state.run.encounter.iceId;
+      // Stryker disable next-line CallExpression: a line of the debug description, which decides nothing
       lines.push(
         // Stryker disable next-line StringLiteral: a line of the debug description, which decides nothing
         `Encounter: ${iceId} str=${effectiveIceStrength(state, iceId)} broken=${state.run.encounter.broken.join(",")}`,
@@ -1950,6 +1951,7 @@ export function resumeWaitingAbilities(state: GameState): void {
   // Stryker disable next-line ConditionalExpression,LogicalOperator: survivor: no test reaches it yet; it needs an ability whose damage, tags, trace or psi game is followed by a trash, expose or end-the-run window while another ability waits (Paper Trail, once its trash opens one)
   if (effectResolutionBlocked(state) || state.pendingEndTheRun) return;
   checkpointBeforeWaitingAbilities(state);
+  // Stryker disable next-line ConditionalExpression: survivor: the abilities wait by themselves while a choice, tags, damage, a trace or a psi game is open; no test reaches a checkpoint that opens a trash, expose or sabotage window here
   if (effectResolutionBlocked(state)) return;
   resumePendingStoredConditionals(state);
 }

@@ -127,6 +127,10 @@ describe("Better Citizen Program: the first run event or icebreaker each turn (C
     s = installAndScore(toCorpAction(s), "better-citizen-program-2");
     s = runnerInstall(endTurn(s), "corroder-1");
     expect(labels(s)).toEqual([GIVE, "Decline"]);
+    expect(s.pendingChoice!.options.map((o) => o.id)).toEqual([
+      "decl:tag:better-citizen-program-1",
+      "decl:decline",
+    ]);
     s = takeOffer(s, GIVE);
     expect(labels(s)).toContain(GIVE);
     s = takeOffer(s, GIVE);
