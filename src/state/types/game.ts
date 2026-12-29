@@ -294,6 +294,13 @@ export interface GameState {
   pendingTrashSetAsideAdvancements?: { sourceId: string };
   /** Advancement counters set aside for the trash ability that is resolving. */
   resolvingSetAsideAdvancements?: { sourceId: string; count: number };
+  /**
+   * Armed for the trash-self cost about to be paid when that ability counts
+   * the power counters on its source (CR 9.5.5).
+   */
+  pendingTrashSetAsidePower?: { sourceId: string };
+  /** Power counters set aside for the trash ability that is resolving. */
+  resolvingSetAsidePower?: { sourceId: string; count: number };
   pendingTags: PendingTags | null;
   /**
    * Pending end-the-run awaiting interrupt (Lucky Charm-class).

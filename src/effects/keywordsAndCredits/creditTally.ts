@@ -4,6 +4,7 @@
  * `base` is added before count × per.
  * A total of 0 or less does not happen; the caller skips it.
  */
+import { powerCountersOnSource } from "../../state/counters/powerCounters.js";
 import { effectiveRunnerTags } from "../../state/keywordsAndCredits/tags.js";
 import type { GameState } from "../../state/types/game.js";
 import type { Side } from "../../state/types/shared.js";
@@ -67,7 +68,7 @@ function tallyCount(
       return (source?.advancementCounters ?? 0) + aside;
     }
     case "source_power_counters":
-      return source?.powerCounters ?? 0;
+      return powerCountersOnSource(state, sourceId);
     case "source_virus_counters": {
       const aside =
         state.resolvingSetAsideVirus?.sourceId === sourceId

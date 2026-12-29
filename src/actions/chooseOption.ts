@@ -48,7 +48,7 @@ import {
 import {
   operationAndEventPlayCostIncreaseTotal,
   releaseSetAsideHostedCards,
-  returnSetAsideAdvancements,
+  returnSetAsideCounters,
 } from "../state/keywordsAndCredits/costs.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
 import {
@@ -686,7 +686,7 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
   // cards and counters its trash cost set aside (Reconstruction Contract).
   if (!state.pendingEffectContinuation) {
     releaseSetAsideHostedCards(state);
-    returnSetAsideAdvancements(state);
+    returnSetAsideCounters(state);
   }
   if (
     state.pendingTrashProgram ||

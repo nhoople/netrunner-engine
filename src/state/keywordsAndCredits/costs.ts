@@ -577,8 +577,21 @@ export function returnSetAsideVirusCounters(state: GameState): void {
   );
 }
 
-/** Leftover set-aside advancement counters leave play when the trash ability finishes (CR 9.5.5). */
-export function returnSetAsideAdvancements(state: GameState): void {
+function returnSetAsidePower(state: GameState): void {
+  const aside = state.resolvingSetAsidePower;
+  state.resolvingSetAsidePower = undefined;
+  state.pendingTrashSetAsidePower = undefined;
+  if (!aside) return;
+  const title = state.cards[aside.sourceId]!.title;
+  log(
+    state,
+    `${title}'s ${aside.count} set-aside power counter(s) return to the bank (CR ${CR.trashAbilityKeepsHosted.number}).`,
+  );
+}
+
+/** Leftover set-aside advancement and power counters leave play when the trash ability finishes (CR 9.5.5). */
+export function returnSetAsideCounters(state: GameState): void {
+  returnSetAsidePower(state);
   const aside = state.resolvingSetAsideAdvancements;
   state.resolvingSetAsideAdvancements = undefined;
   state.pendingTrashSetAsideAdvancements = undefined;
@@ -825,6 +838,15 @@ export function payCost(
             `Set aside ${ids.length} hosted card(s) from ${source.title} (CR ${CR.trashAbilityKeepsHosted.number}).`,
           );
         }
+      }
+      if (state.pendingTrashSetAsidePower?.sourceId === source.id) {
+        state.pendingTrashSetAsidePower = undefined;
+        const n = removePowerCounters(state, source, "all");
+        state.resolvingSetAsidePower = { sourceId: source.id, count: n };
+        log(
+          state,
+          `Set aside ${n} power counter(s) from ${source.title} (CR ${CR.trashAbilityKeepsHosted.number}).`,
+        );
       }
       const advAside = state.pendingTrashSetAsideAdvancements;
       if (advAside?.sourceId === source.id) {

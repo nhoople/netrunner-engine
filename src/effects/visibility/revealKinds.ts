@@ -716,6 +716,28 @@ export function applyRevealKinds(
         return { ok: true };
       }
       const gain = creditsEach * chosen.length;
+      if (gain > 0 && !action.revealsDone) {
+        // Attitude Adjustment's reveals are one sentence and its gain and
+        // shuffle the next: abilities that met their condition on the reveals
+        // resolve between the two (CR 9.11.3, 10.3.5).
+        return evalEffect(ctx, {
+          op: "seq",
+          oneInstruction: false,
+          effects: [
+            { op: "seq", effects: [] },
+            {
+              op: "do",
+              action: {
+                kind: "reveal_shuffle_agenda_into_rd",
+                remainingAfter: 0,
+                exclude: chosen,
+                creditsEach,
+                revealsDone: true,
+              },
+            },
+          ],
+        });
+      }
       if (gain > 0) {
         gainCredits(state, "corp", gain, sourceId);
         log(state, `Gain ${gain}¢ → ${state.corp.credits}¢.`);

@@ -357,7 +357,8 @@ describe("Attitude Adjustment: reveal up to 2 agendas from HQ or Archives (CR 10
       },
     ]);
     s = choose(s, "shuffle-agenda:hostile-takeover-1");
-    expect(s.corp.credits).toBe(5 + 2);
+    // The credits come after both reveals (CR 9.11.3).
+    expect(s.corp.credits).toBe(5);
     expect(options(s).map((o) => o.id)).toEqual([
       "done-agendas",
       "shuffle-agenda:project-atlas-1",

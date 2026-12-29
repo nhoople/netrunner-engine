@@ -43,7 +43,7 @@ import {
   paidAbilityOpenIn,
   payCost,
   releaseSetAsideHostedCards,
-  returnSetAsideAdvancements,
+  returnSetAsideCounters,
   returnSetAsideVirusCounters,
 } from "../state/keywordsAndCredits/costs.js";
 import { canPayCost } from "../state/keywordsAndCredits/payability.js";
@@ -273,6 +273,38 @@ function armTrashSetAsideAdvancements(
   state.pendingTrashSetAsideAdvancements = { sourceId: card.id };
 }
 
+function armTrashSetAsidePower(
+  state: GameState,
+  card: CardInstance,
+  cost: CostSpec,
+  effect: unknown,
+): void {
+  state.pendingTrashSetAsidePower = undefined;
+  if (!cost.trashSelf) return;
+  if ((card.powerCounters ?? 0) <= 0) return;
+  if (!effectCountsSourcePower(effect)) return;
+  state.pendingTrashSetAsidePower = { sourceId: card.id };
+}
+
+/**
+ * Kinds that count their source's power counters themselves (Estelle Moon,
+ * Clan Vengeance). NASX, Alix T4LB07 and Prāna Condenser use a tally.
+ */
+const SOURCE_POWER_KINDS = new Set([
+  "trash_per_power",
+  "trash_random_hq_per_power_on_self",
+]);
+
+function effectCountsSourcePower(effect: unknown): boolean {
+  return effectTreeHas(effect, (node) => {
+    const action = node as { kind?: string; tally?: { count?: string } };
+    return (
+      SOURCE_POWER_KINDS.has(action.kind ?? "") ||
+      action.tally?.count === "source_power_counters"
+    );
+  });
+}
+
 function effectActsOnSourceAdvancements(effect: unknown): boolean {
   return effectTreeHas(effect, (node) => {
     const action = node as { kind?: string; tally?: { count?: string } };
@@ -296,7 +328,7 @@ function finishTrashAbilityIfResolved(
     return;
   }
   releaseSetAsideHostedCards(state);
-  returnSetAsideAdvancements(state);
+  returnSetAsideCounters(state);
   if (card) delete card.thisServerWhileResolving;
 }
 
@@ -1104,6 +1136,7 @@ export function usePaidAbility(
   armTrashSetAsideVirus(state, card, cost, ability.effect);
   armTrashSetAsideHosted(state, card, cost, ability.effect);
   armTrashSetAsideAdvancements(state, card, cost, ability.effect);
+  armTrashSetAsidePower(state, card, cost, ability.effect);
   const choiceBeforeCost = state.pendingChoice;
   const thisServer = serverBeforeTrashCost(state, card, cost);
   // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log

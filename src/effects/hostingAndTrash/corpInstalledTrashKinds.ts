@@ -2,6 +2,7 @@
  * Primitive kinds for trashing installed Corp cards. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { powerCountersOnSource } from "../../state/counters/powerCounters.js";
 import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { runnerTrashCostForCard } from "../../cards/stubs.js";
 import { rezzedCardsWithTrashCost } from "../../state/keywordsAndCredits/costs.js";
@@ -1214,7 +1215,7 @@ export function applyCorpInstalledTrashKinds(
     }
 
     case "trash_per_power": {
-      const n = source?.powerCounters ?? 0;
+      const n = powerCountersOnSource(state, sourceId);
       if (n <= 0) {
         log(state, `Estelle Moon — no power counters.`);
         return { ok: true };
