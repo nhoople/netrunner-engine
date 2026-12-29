@@ -1904,21 +1904,6 @@
   },
   {
     "batch": "area-15",
-    "case": "10.10.2-flux-curupira#a",
-    "observations": [
-      {
-        "key": "probe-charge-curupira::legal(probe-charge-curupira)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.2.8d",
-    "area": "area 11",
-    "note": "Flux Capacitor and Curupira wait together and the Runner orders them; with Flux Capacitor first Curupira has no counter to charge. The engine offers no order and lets it be charged"
-  },
-  {
-    "batch": "area-15",
     "case": "9.6.10-above-the-law-daeg#a",
     "observations": [
       {
