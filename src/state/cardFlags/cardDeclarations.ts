@@ -61,6 +61,7 @@ import {
   eligibleForRandomAccess,
 } from "../access/candidateZones.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
+import { noteInlineConditional } from "../triggers/inlineConditionalHooks.js";
 import { uninstallCard } from "../uninstallAndPosition/uninstall.js";
 import { activeInPlayArea } from "../continuous/active.js";
 
