@@ -3,6 +3,7 @@
  * bad publicity, marks, charge and the other keywords. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { installedAbilitiesActive } from "../../state/continuous/abilities.js";
 import {
   badPublicityCounters,
   removeBadPublicity,
@@ -1437,14 +1438,19 @@ export function applyKeywordAndCreditKinds(
     }
     case "tallie_perrault_on_ops_trashed": {
       // Witness Tampering's own choice is answered first: a play ability
-      // resolves before the operation is trashed (CR 8.6.7f, 8.6.7g).
+      // resolves before the operation is trashed, which is what meets this
+      // condition (CR 8.6.7f, 8.6.7g, 8.6.7h).
       if (effectResolutionBlocked(state)) {
         deferContinuationAfter(state, {
           sourceId,
           effects: [{ op: "do", action }],
+          checkpointFirst: true,
         });
         return { ok: true };
       }
+      // Freelancer may have trashed Tallie with that choice: only an ability
+      // active when its condition is met recognizes it (CR 9.6.5b).
+      if (!installedAbilitiesActive(state, sourceId)) return { ok: true };
       // Printed text is a "may": the Runner chooses.
       openPendingChoose(state, {
         sourceId,

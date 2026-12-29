@@ -9,7 +9,7 @@ import {
   cardsDataPresent,
   crDataPresent,
 } from "../../../src/index.js";
-import type { GameState } from "../../../src/index.js";
+import type { Action, GameState } from "../../../src/index.js";
 import {
   act,
   corpInstall,
@@ -22,7 +22,16 @@ import {
   toCorpAction,
   toTurnBeginChoice,
 } from "../../helpers/game.js";
-import { walk } from "../../helpers/walk.js";
+import { step, walk } from "../../helpers/walk.js";
+import { giveTags } from "../../../src/state/keywordsAndCredits/tags.js";
+
+const ACTION = "corp.takeAction";
+/** The option whose id names this card, or is this id. */
+const optionById = (s: GameState, id: string): Action => {
+  const option = s.pendingChoice?.options.find((o) => o.id.includes(id));
+  expect(option, `${id} can be chosen`).toBeDefined();
+  return { type: "choose_option", optionId: option!.id };
+};
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -162,7 +171,7 @@ describe("Profiteering: the Corp takes up to 3 bad publicity for 5 credits each 
   });
 });
 
-describe("Tallie Perrault: the Runner may give 1 bad publicity and take 1 tag (CR 10.6.1)", () => {
+describe("Tallie Perrault: the Runner may give 1 bad publicity and take 1 tag (CR 8.6.7h)", () => {
   it("asks the Runner, who may decline and change nothing", () => {
     let s = newGame({ hq: ["witness-tampering"], grip: ["tallie-perrault"] });
     s = toCorpAction(runnerInstall(endTurn(s), "tallie-perrault-1"));
@@ -178,5 +187,37 @@ describe("Tallie Perrault: the Runner may give 1 bad publicity and take 1 tag (C
     s = answer(s, "Decline");
     expect(s.corp.badPublicity).toBe(1);
     expect(s.runner.tags).toBe(0);
+  });
+
+  /** The Corp plays Freelancer with the Runner tagged, and Tallie Perrault and Daily Casts installed. */
+  function freelancer(): GameState {
+    let s = newGame({
+      hq: ["freelancer"],
+      grip: ["tallie-perrault", "daily-casts"],
+    });
+    s = runnerInstall(endTurn(s), "tallie-perrault-1");
+    s = toCorpAction(runnerInstall(s, "daily-casts-1"));
+    giveTags(s, 1, "test");
+    return play(s, "freelancer-1");
+  }
+  /** Freelancer trashes this resource and no second one; on to the next choice or the Corp's next action. */
+  function trashing(id: string): GameState {
+    let s = freelancer();
+    s = step(s, optionById(s, id));
+    s = step(s, optionById(s, "decline"));
+    return walk(s, (x) => !!x.pendingChoice || x.timingKey === ACTION);
+  }
+
+  it("asks nothing when Freelancer trashed Tallie Perrault before it was trashed itself (CR 8.6.7f, 9.6.5b)", () => {
+    const s = trashing("tallie-perrault-1");
+    expect(s.cards["tallie-perrault-1"]!.zone).toBe("runner:heap");
+    expect(s.pendingChoice).toBeFalsy();
+    expect([s.corp.badPublicity ?? 0, s.runner.tags]).toEqual([0, 1]);
+  });
+
+  it("asks when Freelancer trashed another resource", () => {
+    const s = trashing("daily-casts-1");
+    expect(s.cards["daily-casts-1"]!.zone).toBe("runner:heap");
+    expect(asked(s).labels).toContain("Decline");
   });
 });
