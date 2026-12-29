@@ -1011,7 +1011,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     ).toBe(false);
   });
 
-  it.skip("Dean Lister: the bonus follows the grip size, so trashing grip cards with Faust lowers it (ruling 1; follow-up; filed, area 11, CR 1.2.1: the bonus does not follow the grip size)", () => {
+  it("Dean Lister: the bonus follows the grip size, so trashing grip cards with Faust lowers it (ruling 1; follow-up)", () => {
     let s = newGame({
       hq: ["bastion"],
       grip: ["dean-lister", "corroder", "faust", "sure-gamble", "sure-gamble"],

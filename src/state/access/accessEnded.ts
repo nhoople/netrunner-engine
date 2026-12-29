@@ -20,8 +20,17 @@ export function endAccessWithoutStealOrTrash(
   state: GameState,
   cardId: string,
 ): void {
+  rememberAccessLeft(state, cardId);
+  state.run!.accessingCardId = null;
+}
+
+/**
+ * Remember that the access of `cardId` ended with the Runner neither stealing
+ * nor trashing it, unless they accessed it in Archives. A card the Corp trashes
+ * as it is accessed (Ganked!) is one: the Runner did not trash it.
+ */
+export function rememberAccessLeft(state: GameState, cardId: string): void {
   const run = state.run!;
-  run.accessingCardId = null;
   // Stryker disable next-line ArrayDeclaration: equivalent: a made-up entry has no zone
   const began = (run.accessedCardZones ?? []).filter((n) => !n.followed).at(-1);
   if (began?.zone !== "corp:archives") run.accessLeftCardId = cardId;

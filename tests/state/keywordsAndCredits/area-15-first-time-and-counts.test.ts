@@ -16,6 +16,7 @@ import {
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
+  legalActions,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import {
@@ -30,10 +31,14 @@ import {
   runnerInstall,
   score,
   serverOf,
+  takeOffer,
   toCorpAction,
   toRunnerAction,
 } from "../../helpers/game.js";
 import { walk } from "../../helpers/walk.js";
+import { trashCard } from "../../../src/state/hostingAndTrash/trash.js";
+import { runnerLink } from "../../../src/state/keywordsAndCredits/link.js";
+import { effectiveBreakerStrength } from "../../../src/index.js";
 import { placeMark } from "../../../src/state/keywordsAndCredits/keywords.js";
 
 beforeAll(() => {
@@ -178,5 +183,48 @@ describe("Virtuoso's additional access is for a breach of HQ (CR 7.3.5b)", () =>
   it("Pinhole Threading replaces the breach of HQ, so with Virtuoso the Runner still accesses 1 card", () => {
     expect(pinhole(true)).toEqual(["pad-campaign-1"]);
     expect(pinhole(false)).toEqual(["pad-campaign-1"]);
+  });
+});
+
+describe("Security Chip's icebreaker has +1 strength for each link the Runner has, as it changes during the run (CR 9.10.1, 1.2.1)", () => {
+  /** A run on HQ with 2 link and Corroder chosen for Security Chip. */
+  function chipped(): GameState {
+    let s = newGame({
+      runnerIdentity: "the-catalyst-convention-breaker",
+      hq: hedgeFunds(3),
+      grip: ["security-chip", "corroder", "rabbit-hole", "dyson-mem-chip"],
+      stack: Array<string>(8).fill("sure-gamble"),
+    });
+    s = endTurn(s);
+    s.runner.credits = 20;
+    s.runner.clicks = 6;
+    s = runnerInstall(s, "corroder-1");
+    s = runnerInstall(s, "dyson-mem-chip-1");
+    s = runnerInstall(s, "rabbit-hole-1");
+    s = takeOffer(s, "do-not-search");
+    s = runnerInstall(s, "security-chip-1");
+    expect(runnerLink(s)).toBe(2);
+    s = walk(act(s, { type: "basic_run", serverId: "hq" }), (now) =>
+      legalActions(now).some(
+        (a) => a.type === "use_paid_ability" && a.cardId === "security-chip-1",
+      ),
+    );
+    s = act(
+      s,
+      legalActions(s).find(
+        (a) => a.type === "use_paid_ability" && a.cardId === "security-chip-1",
+      )!,
+    );
+    return takeOffer(s, "sc:corroder-1");
+  }
+
+  it("losing a link later in the run lowers it, and the run's end ends it", () => {
+    const s = chipped();
+    expect(effectiveBreakerStrength(s, "corroder-1")).toBe(4);
+    trashCard(s, "rabbit-hole-1", { by: null });
+    expect(runnerLink(s)).toBe(1);
+    expect(effectiveBreakerStrength(s, "corroder-1")).toBe(3);
+    const over = walk(s, (now) => !now.run);
+    expect(effectiveBreakerStrength(over, "corroder-1")).toBe(2);
   });
 });

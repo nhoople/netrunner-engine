@@ -867,7 +867,6 @@ export const KNOWN_PRIMITIVE_KINDS = new Set([
   "reveal_levy_advanced_research_lab",
   "levy_take_program_rest_bottom",
   "boost_icebreaker",
-  "boost_dean_lister_apply",
   "play_event_from_heap",
   "resolve_the_shadow_net_play",
   "brain_rewiring_spend_credits_force_bottom_draw",

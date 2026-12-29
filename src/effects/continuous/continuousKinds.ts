@@ -44,7 +44,6 @@ import {
   addLingeringEffect,
   blankAbilitiesUntilCorpTurnEnd,
   LINGERING_KIND_GRANTED_SUBTYPES,
-  LINGERING_KIND_BREAKER_STRENGTH_RUN,
   LINGERING_KIND_RUNNER_MU,
 } from "../../state/continuous/lingeringEffects.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
@@ -730,28 +729,12 @@ export function applyContinuousKinds(
           id: `boost:${id}`,
           label: `+${bonus} strength on ${state.cards[id]!.title}`,
           effect: fx.do({
-            kind: "boost_dean_lister_apply",
-            cardId: id,
-            amount: bonus,
+            kind: "boost_breakers",
+            cardIds: [id],
+            per: "grip_card",
           }),
         })),
       });
-      return { ok: true };
-    }
-
-    case "boost_dean_lister_apply": {
-      const cardId = action.cardId;
-      const amount = action.amount ?? 0;
-      if (!cardId || !state.run) return { ok: true };
-      addBreakerStrengthBoostThisRun(state, {
-        createdBy: sourceId,
-        breakerId: cardId,
-        amount,
-      });
-      log(
-        state,
-        `Dean Lister — ${state.cards[cardId]?.title} +${amount} strength this run.`,
-      );
       return { ok: true };
     }
 
@@ -910,8 +893,8 @@ export function applyContinuousKinds(
       // Security Chip: "Choose an icebreaker (or any number of cloud
       // icebreakers). Each chosen icebreaker has +1 strength for each [link]
       // you have for the remainder of this run." The boost is a lingering
-      // effect that ends with the run (CR 9.10.1); its amount is the link
-      // when it resolves.
+      // effect that ends with the run (CR 9.10.1), and it follows the link
+      // while it lasts ("has +1 strength").
       const link = runnerLink(state);
       // A facedown card has no characteristics, so it is no icebreaker
       // (CR 8.1.4a).
@@ -948,7 +931,7 @@ export function applyContinuousKinds(
                     resume: {
                       kind: "boost_breakers",
                       cardIds: [],
-                      amount: link,
+                      per: "link",
                     },
                   }),
                 },
@@ -960,7 +943,7 @@ export function applyContinuousKinds(
             effect: fx.do({
               kind: "boost_breakers",
               cardIds: [id],
-              amount: link,
+              per: "link",
             }),
           })),
         ],
@@ -969,17 +952,18 @@ export function applyContinuousKinds(
     }
 
     case "boost_breakers": {
-      for (const id of action.cardIds) {
-        addLingeringEffect(state, {
+      // Security Chip counts link, Dean Lister cards in the grip.
+      for (const breakerId of action.cardIds) {
+        addBreakerStrengthBoostThisRun(state, {
           createdBy: sourceId,
-          duration: { kind: "run" },
-          kind: LINGERING_KIND_BREAKER_STRENGTH_RUN,
-          payload: { breakerId: id, amount: action.amount },
+          breakerId,
+          amount: 1,
+          per: action.per,
         });
       }
       log(
         state,
-        `Security Chip — ${action.cardIds.length} icebreaker(s) +${action.amount} strength for the remainder of this run.`,
+        `${state.cards[sourceId]?.title} — ${action.cardIds.length} icebreaker(s) get +1 strength for each ${action.per} for the remainder of this run.`,
       );
       return { ok: true };
     }

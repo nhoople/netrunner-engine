@@ -190,6 +190,50 @@ describe("a card added to the Runner's score area as it is accessed was not stol
   });
 });
 
+describe("a card the Corp trashes as it is accessed was not trashed by the Runner (Ganked!)", () => {
+  /** The Runner accesses Ganked! in a remote; the Corp trashes it to have a rezzed Ice Wall encountered. */
+  function ganked(...installed: string[]) {
+    let s = newGame({
+      hq: ["ganked", "ice-wall", "hedge-fund", "hedge-fund"],
+      grip: installed,
+    });
+    s = corpInstall(s, "ganked-1", "new");
+    const server = serverOf(s, "ganked-1");
+    s = corpInstall(s, "ice-wall-1", { ice: server });
+    s = endTurn(s);
+    s.runner.credits = 40;
+    for (const id of installed) s = runnerInstall(s, `${id}-1`);
+    s.cards["ice-wall-1"]!.rezzed = true;
+    // Nothing breaks Ice Wall, so its first encounter is skipped by hand.
+    s.cards["ice-wall-1"]!.subroutines = [];
+    const before = s.runner.credits;
+    const hq = s.corp.hand.length;
+    const end = toRunEnd(
+      act(s, { type: "basic_run", serverId: server }),
+      never,
+      /^accept$|ice-wall/i,
+    );
+    expect(end.s.cards["ganked-1"]!.zone).toBe("corp:archives");
+    return { ...end, before, hq };
+  }
+
+  it("MaW: the Corp trashes a card from HQ", () => {
+    const { s, hq } = ganked("maw");
+    expect(s.corp.hand).toHaveLength(hq - 1);
+  });
+
+  it("control: without MaW, HQ loses nothing", () => {
+    const { s, hq } = ganked();
+    expect(s.corp.hand).toHaveLength(hq);
+  });
+
+  it("Aeneas Informant: the Runner may gain 1 credit", () => {
+    const { s, asked, before } = ganked("aeneas-informant");
+    expect(asked).toContain("aeneas-informant-1");
+    expect(s.runner.credits).toBe(before + 1);
+  });
+});
+
 describe("a blanked Aeneas Informant", () => {
   it("is not asked about (CR 9.1.8)", () => {
     const s = runnerWith(["pad-campaign"], ["aeneas-informant"]);

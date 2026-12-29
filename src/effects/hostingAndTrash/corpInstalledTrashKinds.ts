@@ -1639,7 +1639,18 @@ export function applyCorpInstalledTrashKinds(
       if (!card || card.side !== "corp") return { ok: true };
       // "Reveal and trash": the reveal is its own event (CR 1.21.3), and the
       // card goes to Archives faceup (CR 1.21.6, 4.4.6b).
-      if (action.revealed) revealCards(state, [id], sourceId);
+      // Abilities met by the reveal resolve before the trash (CR 9.11.4e).
+      if (action.revealed && !action.revealDone) {
+        revealCards(state, [id], sourceId);
+        return evalEffect(ctx, {
+          op: "seq",
+          oneInstruction: false,
+          effects: [
+            { op: "seq", effects: [] },
+            { op: "do", action: { ...action, revealDone: true } },
+          ],
+        });
+      }
       trashCard(state, id, {
         by: controllerOf(state, sourceId),
         faceup: action.revealed ? true : undefined,

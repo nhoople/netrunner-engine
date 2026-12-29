@@ -19,7 +19,18 @@
 import { describe, expect, it } from "vitest";
 import type { GameState } from "../../../src/index.js";
 import { anyOrder } from "../../helpers/choices.js";
-import { type Deal, act, corpInstall, newGame } from "../../helpers/game.js";
+import {
+  type Deal,
+  act,
+  corpInstall,
+  declineOffer,
+  endTurn,
+  newGame,
+  play,
+  runnerInstall,
+  takeOffer,
+  toCorpAction,
+} from "../../helpers/game.js";
 
 /**
  * Corp turn 1: `installs` (Elizabeth Mills in a new remote, Tori Hanzo in
@@ -113,6 +124,29 @@ describe("Restoring Face: reveal and trash 1 installed sysop, executive or clone
     expect(
       s.reveals?.flatMap((event) => event.cards.map((c) => c.title)),
     ).toEqual(["Elizabeth Mills"]);
+  });
+
+  it("abilities met by the reveal resolve before the card is trashed (CR 9.11.4e): PAD Tap is offered while Elizabeth Mills is still installed", () => {
+    let s = newGame({
+      corpIdentity: "hyoubu-institute-absolute-clarity",
+      hq: ["restoring-face", "elizabeth-mills"],
+      rd: Array<string>(8).fill("ice-wall"),
+      grip: ["pad-tap"],
+    });
+    s = corpInstall(s, "elizabeth-mills-1", "new");
+    s = runnerInstall(endTurn(s), "pad-tap-1");
+    s = toCorpAction(endTurn(s));
+    s.corp.badPublicity = 3;
+    s = takeOffer(
+      play(s, "restoring-face-1"),
+      "restoring-face:elizabeth-mills-1",
+    );
+    expect(s.pendingChoice?.sourceId).toBe("pad-tap-1");
+    expect(s.cards["elizabeth-mills-1"]!.zone).not.toBe("corp:archives");
+    s = removeMost(declineOffer(s));
+    expect(s.cards["elizabeth-mills-1"]!.zone).toBe("corp:archives");
+    expect(s.cards["elizabeth-mills-1"]!.faceup).toBe(true);
+    expect(s.corp.badPublicity).toBe(1);
   });
 
   it("control: with no sysop, executive or clone installed, nothing is trashed and bad publicity stays 3", () => {

@@ -13,9 +13,12 @@ import type { GameState } from "../../../src/state/types.js";
 import {
   act,
   corpInstall,
+  declineOffer,
   endTurn,
   newGame,
+  play,
   runnerInstall,
+  takeOffer,
 } from "../../helpers/game.js";
 import { walk } from "../../helpers/walk.js";
 
@@ -93,5 +96,56 @@ describe("the Runner's offer as an encounter begins comes before the ice's own a
     expect(window.timingKey).toBe("run.encounterPaw");
     expect(window.runner.credits).toBe(2);
     expect(walk(window, (now) => !now.run).runner.credits).toBe(2);
+  });
+});
+
+describe("on the Corp's turn the ice's own ability comes first (CR 9.2.8b)", () => {
+  /** An Offer You Can't Refuse has Null run HQ, protected by a rezzed Tollbooth, with `credits`. */
+  function offered(credits: number): GameState {
+    let s = newGame({
+      runnerIdentity: "null-whistleblower",
+      hq: ["tollbooth", "an-offer-you-cant-refuse", "hedge-fund"],
+      grip: ["sure-gamble", "sure-gamble"],
+      rd: Array<string>(8).fill("hedge-fund"),
+      stack: Array<string>(5).fill("sure-gamble"),
+    });
+    s = corpInstall(s, TOLLBOOTH, { ice: "hq" });
+    s.cards[TOLLBOOTH]!.rezzed = true;
+    s.corp.credits = 20;
+    s.runner.credits = credits;
+    s = play(s, "an-offer-you-cant-refuse-1");
+    s = takeOffer(s, "offer-central:hq");
+    return takeOffer(s, "offer-run");
+  }
+
+  it("Tollbooth ends the run of a Runner with 2 credits before Null is asked, who trashes no card", () => {
+    const run = offered(2);
+    expect(run.activeSide).toBe("corp");
+    const s = walk(run, (now) => !now.run || now.pendingChoice !== null);
+    expect(s.pendingChoice?.sourceId).not.toBe("null-whistleblower-1");
+    expect(s.run?.endedTheRun ?? true).toBe(true);
+    expect(s.runner.hand).toEqual(run.runner.hand);
+  });
+
+  it("Tollbooth takes 3 credits, and then Null is asked", () => {
+    const s = walk(offered(5), (now) => !now.run || now.pendingChoice !== null);
+    expect(s.pendingChoice?.sourceId).toBe(s.runner.identityId);
+    expect(s.runner.credits).toBe(2);
+    expect(declineOffer(s).runner.credits).toBe(2);
+  });
+
+  it("control: on the Runner's own turn Null is asked first, with 5 credits", () => {
+    let s = offered(5);
+    s = walk(s, (now) => !now.run, {
+      answer: (now) => now.pendingChoice!.options.at(-1)!.id,
+    });
+    s = endTurn(s);
+    s.runner.credits = 5;
+    s = walk(
+      act(s, { type: "basic_run", serverId: "hq" }),
+      (now) => !now.run || now.pendingChoice !== null,
+    );
+    expect(s.pendingChoice?.sourceId).toBe(s.runner.identityId);
+    expect(s.runner.credits).toBe(5);
   });
 });

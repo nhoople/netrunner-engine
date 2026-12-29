@@ -17,6 +17,7 @@ import {
   allocateEffectIdentity,
   applyActiveReplacementsAtInterruptOpen,
 } from "./replacements.js";
+import { runnerLink } from "../keywordsAndCredits/link.js";
 import type { GameState } from "../types/game.js";
 import type { LingeringEffect } from "../types/lingering.js";
 import { CR } from "../../timing/labels.js";
@@ -28,13 +29,21 @@ const KIND_RUN = "breaker_strength_run";
 const KIND_ENCOUNTER = "breaker_strength_encounter";
 const KIND_CHECKPOINT = "breaker_strength_checkpoint";
 
+/** What "+1 strength for each …" counts, as long as the boost lasts. */
+export type StrengthPer = "link" | "grip_card";
+
+/** How many of `per` there are now. */
+export function strengthPerCount(state: GameState, per: StrengthPer): number {
+  return per === "link" ? runnerLink(state) : state.runner.hand.length;
+}
+
 function pushLingering(
   state: GameState,
   args: {
     createdBy: string;
     duration: LingeringEffect["duration"];
     kind: string;
-    payload: { breakerId: string; amount: number };
+    payload: { breakerId: string; amount: number; per?: StrengthPer };
   },
 ): void {
   const effect: LingeringEffect = {
@@ -63,6 +72,7 @@ export function applyBreakerStrengthIncrease(
     breakerId: string;
     amount: number;
     requestedDuration: StrengthIncreaseDuration;
+    per?: StrengthPer;
   },
 ): void {
   if (args.amount === 0) return;
@@ -76,6 +86,12 @@ export function applyBreakerStrengthIncrease(
 
   // Nested duration redirect while a window is open — do not re-open.
   if (state.pendingStrengthIncrease) {
+    commitResolvedStrengthIncrease(state, args);
+    return;
+  }
+
+  // Nothing is increased while there is none of what it counts.
+  if (args.per && strengthPerCount(state, args.per) === 0) {
     commitResolvedStrengthIncrease(state, args);
     return;
   }
@@ -128,6 +144,7 @@ export function applyBreakerStrengthIncrease(
     breakerId: pending.breakerId,
     amount: pending.amount,
     requestedDuration: pending.requestedDuration,
+    per: args.per,
   });
 }
 
@@ -138,6 +155,7 @@ function commitResolvedStrengthIncrease(
     breakerId: string;
     amount: number;
     requestedDuration: StrengthIncreaseDuration;
+    per?: StrengthPer;
   },
 ): void {
   if (args.amount === 0) return;
@@ -176,6 +194,7 @@ function commitByDuration(
     breakerId: string;
     amount: number;
     requestedDuration: StrengthIncreaseDuration;
+    per?: StrengthPer;
   },
 ): void {
   switch (args.requestedDuration) {
@@ -195,7 +214,11 @@ function commitByDuration(
         createdBy: args.createdBy,
         duration: { kind: "run" },
         kind: KIND_RUN,
-        payload: { breakerId: args.breakerId, amount: args.amount },
+        payload: {
+          breakerId: args.breakerId,
+          amount: args.amount,
+          ...(args.per ? { per: args.per } : {}),
+        },
       });
       return;
     }

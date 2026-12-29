@@ -80,7 +80,18 @@ import {
 } from "../subroutineOrder.js";
 import { armNestedBreachIfPending } from "../../state/access/access.js";
 import type { TimingStepDef } from "../graph.js";
+import type { GameState } from "../../state/types/game.js";
 import { encounterIce } from "../../state/run/run.js";
+
+/** The encountered ice has its own encounter ability, and nothing stops it. */
+function encounterAbilityReady(s: GameState, iceId: string): boolean {
+  return (
+    Boolean(s.cards[iceId]?.onEncounter) &&
+    !abilitiesSuppressed(s, iceId) &&
+    !(s.run!.bypassedIceIds ?? []).includes(iceId) &&
+    !s.run!.skipOnEncounterOnce
+  );
+}
 
 export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
   "run.encounter": run(
@@ -514,9 +525,12 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           // Encounter ice (CR 6.9.3a): note its hooks for 10.3.1a.
           noteRunHooks(s, "encounter_ice", { iceId });
           noteEncounterIce(s, iceId);
+          // On the Corp's turn the ice's own ability comes first, so the
+          // Runner's wait for the window it opens below (CR 9.2.8b).
           if (
-            (s.turn.encounterAbilityPending ?? []).length > 0 ||
-            (s.turn.inlineConditionalPending ?? []).length > 0
+            !(s.activeSide === "corp" && encounterAbilityReady(s, iceId)) &&
+            ((s.turn.encounterAbilityPending ?? []).length > 0 ||
+              (s.turn.inlineConditionalPending ?? []).length > 0)
           ) {
             checkpointAfterInstruction(s, "run.encounter");
           }
@@ -964,12 +978,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           );
         }
         syncHostedSubBoost(s, iceId);
-        if (
-          ice.onEncounter &&
-          !abilitiesSuppressed(s, iceId) &&
-          !(runState.bypassedIceIds ?? []).includes(iceId) &&
-          !runState.skipOnEncounterOnce
-        ) {
+        if (encounterAbilityReady(s, iceId)) {
           // Defer while the Runner answers an ability met by the same
           // encounter (CR 9.2.8b), while a bypass can end this encounter
           // (CR 9.2.8f), or for when_encountered_interrupt (AirbladeX).

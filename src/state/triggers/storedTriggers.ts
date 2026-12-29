@@ -197,11 +197,39 @@ function pendingLabel(state: GameState, p: PendingAbilityInstance): string {
     : "No card in the grip to install instead of breaching";
 }
 
+/** Abilities that meet their condition as an encounter begins. */
+const ENCOUNTER_BEGINS_KEYS: ReadonlySet<string> = new Set([
+  "on-encounter",
+  "on-encounter-any-ice-once",
+  "run-event-first-encounter",
+  "on-first-encounter-each-run",
+  "on-host-encounter",
+  "on-encounter-rezzed-after-approach",
+]);
+
+/**
+ * Once the run has ended, abilities still pending from the start of the
+ * encounter do not resolve (CR 6.8.2b, 9.2.8f).
+ */
+function cancelEncounterPendingsOfEndedRun(
+  state: GameState,
+  pendingIds: readonly string[],
+): void {
+  if (!state.run?.endedTheRun) return;
+  for (const id of pendingIds) {
+    const p = findPendingAbility(state, id);
+    if (p?.status !== "pending" || !ENCOUNTER_BEGINS_KEYS.has(p.abilityKey))
+      continue;
+    completePendingAbility(state, id, "cancelled");
+  }
+}
+
 export function resolvePendingInWindowOrder(
   state: GameState,
   pendingIds: readonly string[],
 ): boolean {
   for (;;) {
+    cancelEncounterPendingsOfEndedRun(state, pendingIds);
     cancelPendingIfSourceInactive(
       state,
       (inst) =>
