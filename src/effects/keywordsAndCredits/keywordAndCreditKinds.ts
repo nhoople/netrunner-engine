@@ -3,7 +3,15 @@
  * bad publicity, marks, charge and the other keywords. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import {
+  badPublicityCounters,
+  removeBadPublicity,
+} from "../../state/keywordsAndCredits/badPublicity.js";
 import { payForAbility, payOffered, canPayForAbility } from "./paidOptions.js";
+import {
+  deferContinuationAfter,
+  effectResolutionBlocked,
+} from "../continuation.js";
 import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
 import {
   spendCredits,
@@ -433,7 +441,7 @@ export function applyKeywordAndCreditKinds(
     }
     case "remove_bad_publicity_up_to": {
       const max = action.max ?? 0;
-      const have = state.corp.badPublicity ?? 0;
+      const have = badPublicityCounters(state);
       const cap = Math.min(max, have);
       const options: Array<{ id: string; label: string; effect: Effect }> = [];
       for (let n = 0; n <= cap; n++) {
@@ -861,14 +869,6 @@ export function applyKeywordAndCreditKinds(
       return { ok: true };
     }
 
-    case "remove_bad_publicity_instead": {
-      state.corp.badPublicity = Math.max(
-        0,
-        (state.corp.badPublicity ?? 0) - action.amount,
-      );
-      log(state, `Remove ${action.amount} bad publicity.`);
-      return { ok: true };
-    }
     case "gain_credits_per_corp_credits": {
       const gainAmt = Math.floor((state.corp.credits ?? 0) / 5);
       if (gainAmt <= 0) {
@@ -1322,14 +1322,11 @@ export function applyKeywordAndCreditKinds(
     }
 
     case "remove_bp_equal_forfeited_ap_gain_credits": {
-      const x = Math.min(
-        state.lastForfeitedAgendaPoints ?? 0,
-        state.corp.badPublicity ?? 0,
-      );
+      // "for each bad publicity removed this way" (CR 1.2.4)
+      const x = removeBadPublicity(state, state.lastForfeitedAgendaPoints ?? 0);
       if (x > 0) {
-        state.corp.badPublicity = (state.corp.badPublicity ?? 0) - x;
         state.corp.credits += x;
-        log(state, `Sacrifice — remove ${x} bad publicity; gain ${x}¢.`);
+        log(state, `Sacrifice — gain ${x}¢.`);
       } else {
         log(state, `Sacrifice — no bad publicity to remove.`);
       }
@@ -1439,6 +1436,15 @@ export function applyKeywordAndCreditKinds(
       return { ok: true };
     }
     case "tallie_perrault_on_ops_trashed": {
+      // Witness Tampering's own choice is answered first: a play ability
+      // resolves before the operation is trashed (CR 8.6.7f, 8.6.7g).
+      if (effectResolutionBlocked(state)) {
+        deferContinuationAfter(state, {
+          sourceId,
+          effects: [{ op: "do", action }],
+        });
+        return { ok: true };
+      }
       // Printed text is a "may": the Runner chooses.
       openPendingChoose(state, {
         sourceId,
@@ -1447,7 +1453,11 @@ export function applyKeywordAndCreditKinds(
           {
             id: "tallie-apply",
             label: "Give the Corp 1 bad publicity and take 1 tag",
-            effect: fx.do({ kind: "give_bad_publicity_and_tag" }),
+            effect: {
+              op: "seq",
+              effects: [fx.giveBadPublicity(1), fx.giveTags(1)],
+              oneInstruction: true,
+            },
           },
           {
             id: "decline",
@@ -1456,12 +1466,6 @@ export function applyKeywordAndCreditKinds(
           },
         ],
       });
-      return { ok: true };
-    }
-    case "give_bad_publicity_and_tag": {
-      state.corp.badPublicity = (state.corp.badPublicity ?? 0) + 1;
-      log(state, `Tallie Perrault — Corp takes 1 bad publicity.`);
-      giveTags(state, 1, sourceId);
       return { ok: true };
     }
     case "spend_caprice_nisei_secret": {

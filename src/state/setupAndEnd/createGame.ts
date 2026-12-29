@@ -1,4 +1,5 @@
 import { applyBreakerDef, applyIceDef } from "../../cards/stubs.js";
+import { gameStartIsStartingAmounts } from "./startingAmounts.js";
 import { instantiateCard } from "../../cards/instantiateCard.js";
 import { START_STEP, STEPS, cursorFrom } from "../../timing/graph.js";
 import { emptyTurnBookkeeping } from "../turnAndActions/turn.js";
@@ -237,6 +238,8 @@ export function emptyGameState(
 export function fireOnGameStartSetup(state: GameState): void {
   const idCard = state.cards[state.corp.identityId];
   if (!idCard?.onGameStart || state.turn.gameStartSetupFired) return;
+  // What the Corp starts with is already in place (CR 1.6.1a).
+  if (gameStartIsStartingAmounts(idCard)) return;
   state.turn.gameStartSetupFired = true;
   noteStoredConditionals(state, [
     {

@@ -1,5 +1,6 @@
 import type { GameState } from "../state/types/game.js";
 import type { PendingEffectContinuation } from "../state/types/pendingChoices.js";
+import { pendingAbilitiesWithStatus } from "../state/triggers/pendingAbilities.js";
 
 function chainAfter(
   first: PendingEffectContinuation,
@@ -41,4 +42,39 @@ export function effectResolutionBlocked(state: GameState): boolean {
     state.trace ||
     state.psi,
   );
+}
+
+/**
+ * True while an ability of a reaction window is still resolving, so what comes
+ * after the window waits (CR 9.2.8d): it asked a player something, or it
+ * breaches a server with no run in progress (Raymond Flint).
+ */
+export function windowStillResolving(state: GameState): boolean {
+  return (
+    effectResolutionBlocked(state) ||
+    Boolean(state.pendingStandaloneBreach && !state.run)
+  );
+}
+
+/**
+ * A breach with no run in progress begins: what waited behind it goes on only
+ * once it is complete (CR 9.2.8d, 10.3.2), not when a question asked during
+ * the breach is answered.
+ */
+export function holdUntilBreachEnds(state: GameState): void {
+  const continuation = state.pendingEffectContinuation ?? null;
+  const abilityIds = pendingAbilitiesWithStatus(state, "pending").map(
+    (p) => p.id,
+  );
+  if (!continuation && abilityIds.length === 0) return;
+  state.pendingEffectContinuation = null;
+  state.heldUntilBreachEnds = { continuation, abilityIds };
+}
+
+/** The breach is over: what waited for it may go on. */
+export function releaseAfterBreach(state: GameState): void {
+  const held = state.heldUntilBreachEnds;
+  if (!held || state.run) return;
+  state.heldUntilBreachEnds = null;
+  if (held.continuation) deferContinuationAfter(state, held.continuation);
 }

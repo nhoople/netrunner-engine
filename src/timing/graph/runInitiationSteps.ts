@@ -1,4 +1,5 @@
 /** The run's initiation phase (CR 11.4 step 1, CR 6.9.1); part of STEPS in timing/graph.ts. */
+import { badPublicityConsidered } from "../../state/keywordsAndCredits/badPublicity.js";
 import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
 import { canSpendCredits } from "../../state/keywordsAndCredits/spendCredits.js";
 import { run } from "./stepHelpers.js";
@@ -33,7 +34,7 @@ export const RUN_INITIATION_STEP_DEFS: Record<string, TimingStepDef> = {
     "run.begin",
     {
       onResolve: (s) => {
-        const n = s.corp.badPublicity ?? 0;
+        const n = badPublicityConsidered(s);
         s.badPublicityFund = n;
         if (n > 0) {
           log(

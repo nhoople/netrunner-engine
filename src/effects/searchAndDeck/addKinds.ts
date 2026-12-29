@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is add.
  * The effect switch in eval.ts dispatches here.
  */
+import { badPublicityConsidered } from "../../state/keywordsAndCredits/badPublicity.js";
 import { markFaceupWithoutRez } from "../../state/rez/active.js";
 import { moveCard } from "../../state/zones.js";
 import { revealCards } from "../../state/visibility/reveal.js";
@@ -727,7 +728,7 @@ export function applyAddKinds(
     }
 
     case "add_agenda_counters_equal_to_bad_publicity": {
-      const n = state.corp.badPublicity ?? 0;
+      const n = badPublicityConsidered(state);
       source.agendaCounters = (source.agendaCounters ?? 0) + n;
       log(
         state,

@@ -7,6 +7,8 @@ import { CR } from "../labels.js";
 import {
   collectSubBoostEtrSubs,
   collectFatumaGainedSubs,
+  SUB_BOOST_SUB_PREFIX,
+  TLDR_COPY_SUFFIX,
 } from "../../state/continuous/continuousSubs.js";
 import {
   trimEncounterBreaks,
@@ -28,8 +30,6 @@ import { noteRunHooks } from "../../state/run/runHooks.js";
 import { onPassedAllIce } from "../../state/cardFlags/cardDeclarations.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import type { TimingStepDef } from "../graph.js";
-
-const TLDR_COPY_SUFFIX = "-tldr-copy";
 
 /** Each subroutine gains a copy immediately after it (CR 9.8.2a). */
 export function grantTldrSubroutineCopies(
@@ -82,7 +82,7 @@ export function syncHostedSubBoost(state: GameState, iceId: string): void {
   const gained = collectSubBoostEtrSubs(state, iceId);
   const keepIds = new Set(gained.map((g) => g.subId));
   ice.subroutines = (ice.subroutines ?? []).filter((sub) => {
-    if (!sub.id.startsWith("sub-boost-etr-")) return true;
+    if (!sub.id.startsWith(SUB_BOOST_SUB_PREFIX)) return true;
     return keepIds.has(sub.id);
   });
   for (const g of gained) {

@@ -1156,7 +1156,12 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel. (CR 1.16.10b, 1.16.10
     expect(servers).toContain(`install-dest:${remote}`);
     const after = pick(s, `install-dest:${remote}`);
     expect(zone(after, "amaze-amusements-1")).toBe(`server:${remote}:root`);
-    expect(after.cards["amaze-amusements-1"]!.rezzed).toBe(true);
+    // The Runner says whether it may be accessed at the checkpoint after the
+    // rez cost is paid, and only then is it turned faceup (CR 8.1.2e, 10.3.1j).
+    expect(after.pendingChoice?.chooser).toBe("runner");
+    expect(after.cards["amaze-amusements-1"]!.rezzed).toBe(false);
+    const said = pick(after, "root-access:no");
+    expect(said.cards["amaze-amusements-1"]!.rezzed).toBe(true);
   });
 
   it.skip("Ob Superheavy Logistics: control, AMAZE Amusements installed in the remote that Ice Wall keeps gives 2 tags as the run ends (ruling 25; filed, area 10, CR 9.6.5b: AMAZE Amusements that enters play during the run gives no tags)", () => {

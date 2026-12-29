@@ -1,3 +1,4 @@
+import { badPublicityConsidered } from "../state/keywordsAndCredits/badPublicity.js";
 import { playingCard } from "../state/keywordsAndCredits/creditSources.js";
 import {
   canSpendCredits,
@@ -324,7 +325,7 @@ export function playRestrictionOk(state: GameState, cardId: string): boolean {
   }
   if (
     card.playRequiresCorpBadPublicityGte &&
-    (state.corp.badPublicity ?? 0) < card.playRequiresCorpBadPublicityGte
+    badPublicityConsidered(state) < card.playRequiresCorpBadPublicityGte
   ) {
     return false;
   }

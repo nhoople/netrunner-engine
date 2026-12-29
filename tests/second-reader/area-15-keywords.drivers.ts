@@ -356,7 +356,10 @@ const editorialFlint: Driver = (r) => {
     s = on(choose(s, "unless-instruction"));
   }
   r.snap("accident", s);
-  r.fact("chooser(accident)", chooser(s), "accident");
+  r.cannotObserve(
+    "chooser(accident)",
+    "Raymond Flint's ability is the only one the Runner has and an empty HQ asks nothing, so the engine goes on to the Corp's question in the same step",
+  );
   const mark = accessMark(s);
   if (chooser(s) === "runner") s = on(choose(s, "Raymond Flint"));
   r.snap("flint", s);

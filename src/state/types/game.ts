@@ -356,6 +356,15 @@ export interface GameState {
     cannotJackOut?: boolean;
   } | null;
   /**
+   * What waited in its window when a breach with no run in progress began
+   * (Raymond Flint's, CR 9.2.8d): the instructions and the pending abilities
+   * that go on once that breach is complete, whatever is asked during it.
+   */
+  heldUntilBreachEnds?: {
+    continuation: PendingEffectContinuation | null;
+    abilityIds: string[];
+  } | null;
+  /**
    * Cataloguer-class: begin a standalone post-run-style breach of this server
    * (not a successful run). Cleared when the breach shell starts.
    */

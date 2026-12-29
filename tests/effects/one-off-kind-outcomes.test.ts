@@ -8602,7 +8602,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       root: ["bs-1"],
     };
     s.corp.badPublicity = 0;
-    s.turn.pendingBadPublicityTake = 1;
+    s.turn.pendingBadPublicityTake = { amount: 1 };
     s.runner.link = 0;
     runKind(s, "bs-1", "trace_prevent_bad_publicity");
     expect(s.trace?.baseStrength).toBe(3);
@@ -8620,7 +8620,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       root: ["bs-2"],
     };
     s2.corp.badPublicity = 0;
-    s2.turn.pendingBadPublicityTake = 2;
+    s2.turn.pendingBadPublicityTake = { amount: 2 };
     s2.runner.link = 99;
     runKind(s2, "bs-2", "trace_prevent_bad_publicity");
     const r2 = resolveTrace(s2);

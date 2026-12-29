@@ -6,7 +6,8 @@
  *    Extra cards an identity brings go where its text says: Adam's 3
  *    directives start installed (CR 1.5.3b).
  * 2. Identity abilities that alter setup and have no step of their own, the
- *    Corp's first (CR 1.6.2): a Corp that starts with bad publicity.
+ *    Corp's first (CR 1.6.2): a Corp that starts with bad
+ *    publicity or with other than 5 credits.
  * 3. Each player takes 5 credits (CR 1.6.4) and shuffles their deck
  *    (CR 1.6.5).
  * 4. Identities that act before the starting hand (CR 1.6.1a): Ayla "Bios"
@@ -23,7 +24,7 @@
 import { placeRecurringCredits } from "../keywordsAndCredits/recurringCredits.js";
 import { instantiateCard } from "../../cards/instantiateCard.js";
 import { recomputeRunnerLink } from "../hostingAndTrash/trashHooks.js";
-import { corpStartsWithBadPublicity } from "../cardFlags/staticFlags.js";
+import { applyStartingAmounts } from "./startingAmounts.js";
 import { seedRng, shuffleInPlace } from "../rng.js";
 import { recordEvent } from "../events.js";
 import { runnerWinsOnEmptyRnd } from "./gameEnd.js";
@@ -144,7 +145,7 @@ export function setupGame(options: SetupGameOptions): GameState {
   recomputeRunnerLink(state);
 
   // CR 1.6.2: setup abilities with no step of their own, the Corp's first.
-  corpStartsWithBadPublicity(state);
+  applyStartingAmounts(state);
 
   // CR 1.6.1a, 1.6.6: identities that act before the starting hand, then
   // the starting hands, then the Corp's mulligan.

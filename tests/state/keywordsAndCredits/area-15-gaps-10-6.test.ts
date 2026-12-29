@@ -179,20 +179,20 @@ describe("Exposé removes bad publicity in the middle of an encounter that count
     return takeListed(s, trashExpose).state;
   }
 
-  it.skip("Exposé with 2 advancement counters removes 2 of 3 bad publicity, and the fund keeps its 3 credits for this run (filed, area 15, CR 9.5.5, 10.6.3c)", () => {
+  it("Exposé with 2 advancement counters removes 2 of 3 bad publicity, and the fund keeps its 3 credits for this run (CR 9.5.5, 10.6.3c)", () => {
     const s = trashedMidEncounter();
     expect(s.cards[EXPOSE]!.zone).toBe("corp:archives");
     expect(s.badPublicityFund).toBe(3);
     expect(badPublicity(s)).toBe(1);
   });
 
-  it.skip("Ireress is left with 1 subroutine, so the Runner loses 1 credit and not 3 (filed, area 15, CR 9.8.3d)", () => {
+  it("Ireress is left with 1 subroutine, so the Runner loses 1 credit and not 3 (CR 9.8.3d)", () => {
     const s = walk(trashedMidEncounter(), encounterOver);
     expect(s.runner.credits).toBe(4);
     expect(s.badPublicityFund).toBe(3);
   });
 
-  it.skip("the Runner's next run puts 1 credit in the fund (filed, area 15, CR 10.6.3a, 10.6.3c)", () => {
+  it("the Runner's next run puts 1 credit in the fund (CR 10.6.3a, 10.6.3c)", () => {
     let s = walk(trashedMidEncounter(), (x) => !x.run);
     s = step(toRunnerAction(s), { type: "basic_run", serverId: "archives" });
     expect(s.badPublicityFund).toBe(1);
@@ -273,13 +273,13 @@ describe("cards that need the Corp to have at least 1 bad publicity (CR 10.6.1, 
     expect(applyAction(s, journalism).ok).toBe(false);
   });
 
-  it.skip("Corporate Scandal's additional bad publicity lets the Runner play Blackmail (filed, area 15, CR 1.9.4, 9.3.3b)", () => {
+  it("Corporate Scandal's additional bad publicity lets the Runner play Blackmail (CR 1.9.4, 9.3.3b)", () => {
     const s = noBadPublicity(true);
     expect(isListed(s, blackmail)).toBe(true);
     expect(step(s, blackmail).run?.attackedServerId).toBe("hq");
   });
 
-  it.skip("Corporate Scandal's additional bad publicity lets the Runner install Investigative Journalism (filed, area 15, CR 1.9.4, 9.3.3b)", () => {
+  it("Corporate Scandal's additional bad publicity lets the Runner install Investigative Journalism (CR 1.9.4, 9.3.3b)", () => {
     const s = noBadPublicity(true);
     expect(isListed(s, journalism)).toBe(true);
     expect(step(s, journalism).cards["investigative-journalism-1"]!.zone).toBe(
@@ -362,7 +362,7 @@ describe("Editorial Division and Raymond Flint both answer the same bad publicit
     expect(state.cards[TRAIL]!.zone).toBe("corp:hq");
   });
 
-  it.skip("on the Runner's turn Raymond Flint breaches the empty HQ first, and Public Trail is then added to HQ without being accessed (filed, area 15, CR 9.2.8b)", () => {
+  it("on the Runner's turn Raymond Flint breaches the empty HQ first, and Public Trail is then added to HQ without being accessed (CR 9.2.8b)", () => {
     const s = taken("runner");
     expect(badPublicity(s)).toBe(1);
     const first = breach(s);
@@ -407,7 +407,7 @@ describe("Broadcast Square prevents all of the bad publicity Profiteering would 
     expect(after.runner.credits).toBe(3);
   });
 
-  it.skip("when the Runner spends 3 to beat the trace, the Corp takes 3 bad publicity and gains 15 credits from Profiteering and 3 from The Outfit (filed, area 15, CR 9.12.2c)", () => {
+  it("when the Runner spends 3 to beat the trace, the Corp takes 3 bad publicity and gains 15 credits from Profiteering and 3 from The Outfit (CR 9.12.2c)", () => {
     const { before, after } = traced(3);
     expect(badPublicity(after)).toBe(3);
     expect(after.runner.credits).toBe(0);

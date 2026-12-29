@@ -41,6 +41,7 @@ const TRACKED: Record<string, readonly string[]> = {
     "scoreArea",
     "credits",
     "tags",
+    "badPublicity",
   ],
   GameState: ["removedFromGame", "winner", "winReason", "badPublicityFund"],
   RunState: ["position", "attackedServerId", "eventCredits"],

@@ -1,6 +1,7 @@
 /**
  * Playing an operation or an event, including the Patchwork discount.
  */
+import { badPublicityConsidered } from "../state/keywordsAndCredits/badPublicity.js";
 import { trashPlayedOperation } from "../effects/turnAndActions/playedOperation.js";
 import { placeRecurringCredits } from "../state/keywordsAndCredits/recurringCredits.js";
 import {
@@ -999,7 +1000,7 @@ export function playEvent(
   }
   if (
     card.playRequiresCorpBadPublicityGte &&
-    (state.corp.badPublicity ?? 0) < card.playRequiresCorpBadPublicityGte
+    badPublicityConsidered(state) < card.playRequiresCorpBadPublicityGte
   ) {
     return fail("Play requires the Corp to have bad publicity.", [
       CR.playEvent,

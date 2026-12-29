@@ -3,7 +3,7 @@
  * Graph applies the lists; collectors own the continuous math.
  */
 import { abilitiesSuppressed } from "./abilities.js";
-import { badPublicityConsidered } from "../cardFlags/cardDeclarations.js";
+import { badPublicityConsidered } from "../keywordsAndCredits/badPublicity.js";
 import {
   iceCannotGainAbilities,
   resolveIceSubtypes,
@@ -24,6 +24,12 @@ export type ContinuousGainedSub = {
   /** Insert before printed subs vs after printed. */
   position: "before" | "after";
 };
+
+/** The id of TL;DR's second copy of a subroutine ends with this. */
+export const TLDR_COPY_SUFFIX = "-tldr-copy";
+
+/** The id of a subroutine Sub Boost gives starts with this. */
+export const SUB_BOOST_SUB_PREFIX = "sub-boost-etr-";
 
 const FATUMA_LOSE_CLICK_SUB = {
   id: "warden-lose-click",
@@ -270,7 +276,7 @@ export function collectBadPublicityGainedSubs(
   const decl = firstDecl(ice, "per_bad_publicity");
   const subroutine = decl?.subroutine;
   if (!subroutine) return [];
-  const n = Math.max(0, badPublicityConsidered(state));
+  const n = badPublicityConsidered(state);
   return Array.from({ length: n }, (_, i) => ({
     sourceId: iceId,
     iceId,

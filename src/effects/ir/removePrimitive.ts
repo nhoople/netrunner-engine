@@ -78,7 +78,6 @@ export type RemovePrimitive =
   | { kind: "remove_bigger_picture_tags" }
   | { kind: "remove_enforcement_tags" }
   | { kind: "remove_bad_publicity_up_to"; max: number }
-  | { kind: "remove_bad_publicity_instead"; amount: number }
   | { kind: "remove_bp_equal_forfeited_ap_gain_credits" }
   | { kind: "remove_up_to"; cardId: string; amount: number }
   | { kind: "remove_co_2_look_rd" };

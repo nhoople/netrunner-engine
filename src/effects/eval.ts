@@ -46,7 +46,9 @@ import { applyCreditPrimitive } from "./keywordsAndCredits/creditPrimitives.js";
 import {
   deferContinuationAfter,
   effectResolutionBlocked,
+  windowStillResolving,
 } from "./continuation.js";
+import type { PendingEffectContinuation } from "../state/types/pendingChoices.js";
 import { applyTracePrimitive } from "./turnAndActions/tracePrimitives.js";
 import { applyClickPrimitive } from "./turnAndActions/clickPrimitives.js";
 import { applyPsiPrimitive } from "./turnAndActions/psiPrimitives.js";
@@ -756,30 +758,64 @@ export function applyPrimitive(ctx: EffectCtx, action: Primitive): EvalResult {
 }
 
 /**
- * The checkpoint a paused seq skipped: its instruction has now finished,
- * and the next one is not yet imminent (CR 9.1.2, 9.11.4b.ex1).
+ * The checkpoint between two instructions (CR 10.3.5). An ability it triggers
+ * resolves before the next instruction does (CR 9.6.5a, 10.3.2). When that
+ * ability waits for an answer, `rest` waits behind it if it says so
+ * (`waitsForAbilities`), and this is true.
  */
-function betweenInstructions(
+function checkpointHoldsUp(
   state: GameState,
-  cont: { checkpointFirst?: boolean; sourceId: string },
-): void {
-  if (!cont.checkpointFirst) return;
+  rest: PendingEffectContinuation,
+): boolean {
+  const waiting = state.pendingEffectContinuation;
+  const wasBlocked = windowStillResolving(state);
+  if (rest.waitsForAbilities) state.pendingEffectContinuation = null;
   occurCheckpoint(
     state,
     "instruction",
     "Between instructions",
     [CR.resolveAbility],
-    cont.sourceId,
+    rest.sourceId,
   );
+  if (!rest.waitsForAbilities) return false;
+  const holdsUp = !wasBlocked && windowStillResolving(state);
+  if (holdsUp) deferContinuationAfter(state, rest);
+  if (waiting) deferContinuationAfter(state, waiting);
+  return holdsUp;
+}
+
+/** Whether something a continuation waits for is still resolving. */
+function stillWaits(
+  state: GameState,
+  cont: PendingEffectContinuation,
+): boolean {
+  return cont.waitsForAbilities
+    ? windowStillResolving(state)
+    : effectResolutionBlocked(state);
+}
+
+/** A continuation's own instructions, its checkpoint now done. */
+function restOf(cont: PendingEffectContinuation): PendingEffectContinuation {
+  const { checkpointFirst: _done, followedBy: _later, ...rest } = cont;
+  return rest;
+}
+
+/** The effects a continuation still has to resolve. */
+function remainderOf(cont: PendingEffectContinuation): Effect {
+  return {
+    op: "seq",
+    effects: cont.effects,
+    ...(cont.waitsForAbilities ? { oneInstruction: false } : {}),
+  };
 }
 
 /** Resume a seq that paused on pendingDamage / pendingTags / pendingChoice. */
 export function resumePendingEffectContinuation(state: GameState): void {
   const cont = state.pendingEffectContinuation;
   if (!cont) return;
-  if (effectResolutionBlocked(state)) return;
+  if (stillWaits(state, cont)) return;
   state.pendingEffectContinuation = cont.followedBy ?? null;
-  betweenInstructions(state, cont);
+  if (cont.checkpointFirst && checkpointHoldsUp(state, restOf(cont))) return;
   const r = evalEffect(
     {
       state,
@@ -787,7 +823,7 @@ export function resumePendingEffectContinuation(state: GameState): void {
       // Stryker disable next-line ObjectLiteral: equivalent: no card in the pinned data names the payer in an effect
       ...(cont.payerSide ? { payerSide: cont.payerSide } : {}),
     },
-    { op: "seq", effects: cont.effects },
+    remainderOf(cont),
   );
   if (!r.ok) {
     log(state, `Effect continuation failed: ${r.error}`);
@@ -811,14 +847,11 @@ export function resumeContinuationsOfPausedWindows(state: GameState): void {
   for (;;) {
     const cont = state.pendingEffectContinuation;
     if (!cont?.windowId || !paused.has(cont.windowId)) return;
-    if (effectResolutionBlocked(state)) return;
+    if (stillWaits(state, cont)) return;
     state.pendingEffectContinuation = cont.followedBy ?? null;
-    betweenInstructions(state, cont);
+    if (cont.checkpointFirst && checkpointHoldsUp(state, restOf(cont))) return;
     const r = resolveInWindow(state, cont.windowId, () =>
-      evalEffect(
-        { state, sourceId: cont.sourceId },
-        { op: "seq", effects: cont.effects },
-      ),
+      evalEffect({ state, sourceId: cont.sourceId }, remainderOf(cont)),
     );
     if (!r.ok) log(state, `Effect continuation failed: ${r.error}`);
   }
@@ -869,6 +902,9 @@ function evalEffect(ctx: EffectCtx, effect: Effect): EvalResult {
               effects: rest,
               windowId: currentReactionWindow(ctx.state)?.id,
               ...(effect.oneInstruction ? {} : { checkpointFirst: true }),
+              ...(effect.oneInstruction === false
+                ? { waitsForAbilities: true }
+                : {}),
             });
           }
           return { ok: true };
@@ -876,14 +912,18 @@ function evalEffect(ctx: EffectCtx, effect: Effect): EvalResult {
         // The current instruction has finished. The next one is not yet
         // imminent (CR 9.1.2). One printed sentence is one instruction, with
         // no checkpoint inside it (CR 9.11.3).
-        if (i + 1 < effect.effects.length && !effect.oneInstruction) {
-          occurCheckpoint(
-            ctx.state,
-            "instruction",
-            "Between instructions",
-            [CR.resolveAbility],
-            ctx.sourceId,
-          );
+        if (
+          i + 1 < effect.effects.length &&
+          !effect.oneInstruction &&
+          checkpointHoldsUp(ctx.state, {
+            sourceId: ctx.sourceId,
+            effects: effect.effects.slice(i + 1),
+            windowId: currentReactionWindow(ctx.state)?.id,
+            waitsForAbilities: effect.oneInstruction === false,
+            ...(ctx.payerSide ? { payerSide: ctx.payerSide } : {}),
+          })
+        ) {
+          return { ok: true };
         }
       }
       return { ok: true };

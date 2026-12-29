@@ -763,7 +763,7 @@ describe("bad publicity the Corp takes, however it is given (CR 10.6.1, 9.9.5)",
     return { before, after };
   }
 
-  it.skip("trashing Luana Campos makes the Corp take the 2 bad publicity hosted on her, so The Outfit gains 3 credits (filed, area 15, CR 10.6.1)", () => {
+  it("trashing Luana Campos makes the Corp take the 2 bad publicity hosted on her, so The Outfit gains 3 credits (CR 10.6.1)", () => {
     const { before, after } = luanaTrashed(false);
     expectStateDelta(before, after, {
       "corp.badPublicity": 2,
@@ -771,7 +771,7 @@ describe("bad publicity the Corp takes, however it is given (CR 10.6.1, 9.9.5)",
     });
   });
 
-  it.skip("Broadcast Square traces when the Corp would take Luana Campos's bad publicity, and a successful trace prevents all of it (filed, area 15, CR 9.9.5, 9.9.5b, 10.8.4)", () => {
+  it("Broadcast Square traces when the Corp would take Luana Campos's bad publicity, and a successful trace prevents all of it (CR 9.9.5, 9.9.5b, 10.8.4)", () => {
     // Trace[3] against link 0, with neither player spending.
     const { before, after } = luanaTrashed(true);
     expect(after.corp.badPublicity ?? 0).toBe(0);
@@ -816,19 +816,22 @@ describe("bad publicity the Corp takes, however it is given (CR 10.6.1, 9.9.5)",
     return s;
   }
 
-  it.skip.each(operations)(
-    "Tallie Perrault giving the Corp 1 bad publicity after %s makes The Outfit gain 3 credits (filed, area 15, CR 10.6.1)",
+  it.each(operations)(
+    "Tallie Perrault giving the Corp 1 bad publicity after %s makes The Outfit gain 3 credits (CR 10.6.1)",
     (_title, operation) => {
       const s = tallieOffered(operation);
-      const after = playOn(takeOffer(s), atCorpAction);
+      const after = playOn(
+        takeOffer(s),
+        (x) => atCorpAction(x) && !x.pendingTags,
+      );
       expect(after.corp.badPublicity).toBe(1);
       expect(after.runner.tags).toBe(1);
       expect(after.corp.credits - s.corp.credits).toBe(3);
     },
   );
 
-  it.skip.each(operations)(
-    "the tag Tallie Perrault takes after %s may be prevented with Decoy (filed, area 15, CR 10.5.1, 9.9.5)",
+  it.each(operations)(
+    "the tag Tallie Perrault takes after %s may be prevented with Decoy (CR 10.5.1, 9.9.5)",
     (_title, operation) => {
       expectDecoyPreventsTheTag(takeOffer(tallieOffered(operation)));
     },

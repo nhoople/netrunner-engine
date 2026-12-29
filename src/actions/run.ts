@@ -32,7 +32,12 @@ import { activeCreditLockEvent } from "../state/keywordsAndCredits/runnerCredits
 import { random } from "../state/rng.js";
 import { trashCard } from "../state/hostingAndTrash/trash.js";
 import { settleDeferredPlayedEvent } from "./play.js";
-import { continueRunAfterPausedStep } from "./apply.js";
+import { continueRunAfterPausedStep, resumeWaitingAbilities } from "./apply.js";
+import {
+  holdUntilBreachEnds,
+  releaseAfterBreach,
+  windowStillResolving,
+} from "../effects/continuation.js";
 import { resumePendingEffectContinuation } from "../effects/eval.js";
 import {
   pendingAccessReady,
@@ -153,6 +158,7 @@ export function startPendingStandaloneBreach(
   if (!state.servers[sid]) {
     return fail(`Unknown server for standalone breach: ${sid}`, [CR.breach]);
   }
+  holdUntilBreachEnds(state);
   log(state, `Standalone breach of ${sid} begins (CR ${CR.breach.number}).`);
   state.run = newBreachShell(sid, {
     runSourceId: pending.sourceId,
@@ -188,11 +194,23 @@ export function startAccessForAction(state: GameState): boolean {
 
 export function finishRunReturnToAction(state: GameState): void {
   if (!state.run) {
+    releaseAfterBreach(state);
     // Hired Help-class: waiting on agenda forfeit before the run begins.
     // An access an ability asked for (Quest Completed) is part of the
     // action, which finishes after it (`startPendingAccess`).
     if (state.pendingChoice || state.pendingStartRun || state.pendingAccess)
       return;
+    // Abilities that waited in their window while an ability's breach went on
+    // (The Outfit behind Raymond Flint on the Runner's turn, CR 9.2.8b)
+    // resolve now, then the instruction that waited behind them
+    // (Profiteering's credits, CR 9.6.5a). When one asks a player, the answer
+    // finishes the action.
+    resumeWaitingAbilities(state);
+    resumePendingEffectContinuation(state);
+    if (windowStillResolving(state)) {
+      state.deferAfterBasicAction = true;
+      return;
+    }
     const eventId = state.playedRunEventId;
     if (eventId) {
       state.playedRunEventId = null;

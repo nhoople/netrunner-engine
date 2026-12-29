@@ -699,7 +699,9 @@ export interface TurnBookkeeping {
   /** First-virus-install conditional already marked this turn. */
   firstVirusInstallUsedThisTurn: boolean;
   /** Amount of bad publicity a replacement trace is standing in for. */
-  pendingBadPublicityTake?: number;
+  pendingBadPublicityTake?: { amount: number; givenBy?: string };
+  /** What each card's latest instruction to take bad publicity gave, 0 if prevented. */
+  badPublicityTakenThisWay?: Record<string, number>;
   /** Once-per-turn marks for single-card static declarations. */
   mawFiredThisTurn?: boolean;
   hippoFiredThisTurn?: boolean;
@@ -752,7 +754,8 @@ export interface TurnBookkeeping {
   runnerInstalledProgramOrHardwareThisTurn?: boolean;
   /** The Runner has installed a card this turn (Housekeeping). */
   runnerInstalledCardThisTurn?: boolean;
-  openingBadPublicityApplied?: boolean;
+  /** The amounts an identity starts the game with are in place (CR 1.6.1a). */
+  startingAmountsApplied?: boolean;
   /** Edward Kim: the Runner has accessed an operation this turn. */
   firstAccessedOperationTrashedFreeThisTurn?: boolean;
   /** Enhanced Login Protocol: the Runner took the basic run action this turn. */
@@ -1363,19 +1366,8 @@ export interface TurnBookkeeping {
   moHeapShuffleRemaining?: number;
   /** Sacrifice Zone / Shackleton once-per-turn ability instance ids used. */
   otherServerSuccessAbilityUsedIds: string[];
-  /** Editorial: first BP-take ability already marked this turn. */
-  firstBadPublicityTakeUsedThisTurn: boolean;
-  /**
-   * Editorial: first BP take this turn met since previous checkpoint;
-   * marked pending at the next 10.3.1a (phase 3 scanner).
-   */
-  firstBadPublicityMetPending: boolean;
-  /**
-   * Number of Corp bad-publicity take events since the previous checkpoint
-   * (each call to take BP). Runner onEachCorpBadPublicityTake marks once per
-   * event at 10.3.1a (phase 3 scanner).
-   */
-  corpBadPublicityTakeEventsPending: number;
+  /** Times the Corp took bad publicity this turn (CR 9.6.5c, 10.6.1). */
+  badPublicityTakesThisTurn: number;
   /** Unorthodox Predictions: subtypes whose printed subs cannot be broken. */
   forbidBreakIceSubtypesUntilCorpTurnEnd?: string[];
   /** Leverage: Runner prevents all damage until next turn begins. */

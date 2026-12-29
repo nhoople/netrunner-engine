@@ -6,7 +6,10 @@ import { whenScoredEffect } from "../turnAndActions/whenScored.js";
 import { playEffectFromCard } from "../../effects/abilityRecord.js";
 import { evalEffect } from "../../effects/eval.js";
 import type { Effect } from "../../effects/ir/effect.js";
-import { abilitiesSuppressed } from "../continuous/abilities.js";
+import {
+  abilitiesSuppressed,
+  installedAbilitiesActive,
+} from "../continuous/abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
 import type { CardInstance } from "../types/card.js";
 import type { GameState } from "../types/game.js";
@@ -74,6 +77,9 @@ function interruptOpen(state: GameState): boolean {
     state.pendingDamage ||
     state.psi ||
     state.trace ||
+    // A breach an ability made with no run in progress (Raymond Flint)
+    // finishes before the next ability in the window resolves (CR 9.2.8b).
+    (state.pendingStandaloneBreach && !state.run) ||
     state.done,
   );
 }
@@ -348,9 +354,10 @@ function windowOrder(windowId: string | null): number {
  */
 function pausedWindowGroups(state: GameState): string[][] {
   const picksIn = state.pendingExclusiveChoices?.windowId;
+  const held = state.heldUntilBreachEnds?.abilityIds ?? [];
   const groups = new Map<string | null, string[]>();
   for (const p of pendingAbilitiesWithStatus(state, "pending")) {
-    if (!isStoredOrInline(p)) continue;
+    if (!isStoredOrInline(p) || held.includes(p.id)) continue;
     const ids = groups.get(p.windowId) ?? [];
     ids.push(p.id);
     groups.set(p.windowId, ids);
@@ -397,27 +404,36 @@ export function resumePendingStoredConditionals(state: GameState): void {
   }
 }
 
-/** True when a replacement for taking bad publicity is now pending. */
-export function fireWouldTakeBadPublicity(state: GameState): boolean {
+/**
+ * "Whenever you would take bad publicity" (Broadcast Square, CR 9.9.4). True
+ * when an ability met it: its trace then says whether the Corp takes any.
+ */
+export function fireWouldTakeBadPublicity(
+  state: GameState,
+  amount: number,
+  givenBy?: string,
+): boolean {
   const items: StoredConditionalMark[] = [];
   for (const server of Object.values(state.servers)) {
-    for (const id of [...server.root]) {
+    for (const id of server.root) {
       const card = state.cards[id];
-      if (!card?.rezzed || !card.onWouldTakeBadPublicity) continue;
+      if (!card?.onWouldTakeBadPublicity) continue;
+      if (!installedAbilitiesActive(state, id)) continue;
       items.push({
         abilityKey: "on-would-take-bad-publicity",
         sourceId: id,
         controller: "corp",
         mandatory: true,
         effectKey: "onWouldTakeBadPublicity",
-        logLine: `${card.title} becomes pending — the Corp would take bad publicity (CR 10.6).`,
+        logLine: `${card.title} becomes pending — the Corp would take ${amount} bad publicity (CR ${CR.badPublicity.number}).`,
       });
     }
   }
+  if (items.length === 0) return false;
+  state.turn.pendingBadPublicityTake = { amount, givenBy };
   noteStoredConditionals(state, items);
-  if ((state.turn.storedConditionalPending ?? []).length === 0) return false;
   checkpointAfterInstruction(state, "badPublicity.wouldTake");
-  return interruptOpen(state);
+  return true;
 }
 
 /**

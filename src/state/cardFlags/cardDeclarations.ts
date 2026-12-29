@@ -89,23 +89,6 @@ function offer(
   return true;
 }
 
-export function badPublicityConsidered(state: GameState): number {
-  let n = state.corp.badPublicity ?? 0;
-  for (const card of Object.values(state.cards)) {
-    if (!card) continue;
-    if (abilitiesSuppressed(state, card.id)) continue;
-    if (card.zone !== "runner:play-area" && card.zone !== "corp:play-area")
-      continue;
-    const extra = card.corpAdditionalBadPublicity ?? 0;
-    if (extra <= 0) continue;
-    n += extra;
-    if (card.corpAdditionalBadPublicityCannotBeRemoved) {
-      // The additional publicity is not in the removable pool.
-    }
-  }
-  return n;
-}
-
 export function runnerHeapLocked(state: GameState): boolean {
   for (const server of Object.values(state.servers)) {
     for (const id of [...server.root, ...server.ice]) {
@@ -604,7 +587,7 @@ export function onAgendaScored(state: GameState, agenda: CardInstance): void {
       id,
       base,
       noop("corp"),
-      fx.do({ kind: "suffer_bad_publicity", amount: 1 }),
+      fx.do({ kind: "give_bad_publicity", amount: 1 }),
     );
     log(state, `${card.title} — trace ${base} (Corp scored ${agenda.title}).`);
     return;

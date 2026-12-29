@@ -168,6 +168,11 @@ export interface PendingEffectContinuation {
    * (CR 9.1.2, 9.11.4b.ex1).
    */
   checkpointFirst?: boolean;
+  /**
+   * Each of `effects` waits for the abilities the one before it triggered
+   * (CR 9.6.5a, 10.3.2): the seq says `oneInstruction: false`.
+   */
+  waitsForAbilities?: boolean;
 }
 
 export interface PendingDamage {

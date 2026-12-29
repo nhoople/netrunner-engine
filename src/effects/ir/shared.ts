@@ -20,6 +20,7 @@ const CREDIT_TALLY_COUNTS = [
   "runner_grip",
   "runner_score",
   "bad_publicity",
+  "bad_publicity_taken_this_way",
   "rezzed_ice",
   "remotes_with_root",
   "installed_corp_advanced",

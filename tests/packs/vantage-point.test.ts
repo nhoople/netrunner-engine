@@ -816,8 +816,8 @@ describe("vantage-point", () => {
 
         const { createInitialState, instantiateCard, occurCheckpoint, CR } =
           await import("../../src/index.js");
-        const { fireFirstBadPublicityTake } =
-          await import("../../src/state/keywordsAndCredits/badPublicityHooks.js");
+        const { takeBadPublicity } =
+          await import("../../src/state/keywordsAndCredits/badPublicity.js");
         const s = createInitialState();
         const id = instantiateCard(
           "editorial-division-ad-nihilum",
@@ -826,8 +826,7 @@ describe("vantage-point", () => {
         );
         s.cards["ed"] = id;
         s.corp.identityId = "ed";
-        fireFirstBadPublicityTake(s, 1);
-        expect(s.turn.firstBadPublicityMetPending).toBe(true);
+        takeBadPublicity(s, 1);
         occurCheckpoint(
           s,
           "instruction",
@@ -835,7 +834,7 @@ describe("vantage-point", () => {
           [CR.checkpointConditionalAbilities],
           "test",
         );
-        expect(s.turn.firstBadPublicityTakeUsedThisTurn).toBe(true);
+        expect(s.turn.badPublicityTakesThisTurn).toBe(1);
         expect(
           s.log.some((line) =>
             line.includes(

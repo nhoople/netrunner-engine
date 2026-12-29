@@ -16,8 +16,8 @@
       "string": 13
     },
     "entries": 868,
-    "withKindBuildingReader": 58,
-    "unread": 14,
+    "withKindBuildingReader": 59,
+    "unread": 15,
     "unset": 18
   },
   "flagKinds": {
@@ -172,6 +172,9 @@
       "remove_tags",
       "store_ip_enforcement_tags_removed"
     ],
+    "returnHostedBadPublicityOnUninstall": [
+      "give_bad_publicity"
+    ],
     "rezBioroidDiscountOnFirstPass": [
       "may_rez_card_with_discount"
     ],
@@ -216,6 +219,7 @@
   },
   "unread": [
     "castingCallCondition",
+    "corpAdditionalBadPublicityCannotBeRemoved",
     "hapOncePerTurn",
     "hostStrengthIncreasesLastForRun",
     "mayTakeTagToBypassOnEncounter",
@@ -2903,7 +2907,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#badPublicityConsidered",
+          "site": "src/state/keywordsAndCredits/badPublicity.ts#badPublicityConsidered",
           "kinds": []
         }
       ],
@@ -2920,12 +2924,7 @@
       "setVia": [
         "declaration"
       ],
-      "readers": [
-        {
-          "site": "src/state/cardFlags/cardDeclarations.ts#badPublicityConsidered",
-          "kinds": []
-        }
-      ],
+      "readers": [],
       "kinds": []
     },
     "corpAllottedClicksBonusWhileInstalled": {
@@ -3231,7 +3230,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/staticFlags.ts#corpStartsWithBadPublicity",
+          "site": "src/state/setupAndEnd/startingAmounts.ts#startingAmounts",
           "kinds": []
         }
       ],
@@ -4805,7 +4804,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/badPublicityHooks.ts#fireFirstBadPublicityTake",
+          "site": "src/state/keywordsAndCredits/badPublicity.ts#noteBadPublicityTaken",
           "kinds": []
         }
       ],
@@ -10169,11 +10168,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/legality/checkpointFirstEachTurnMarks.ts#markEachCorpBadPublicityTake",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/badPublicityHooks.ts#fireFirstBadPublicityTake",
+          "site": "src/state/keywordsAndCredits/badPublicity.ts#noteBadPublicityTaken",
           "kinds": []
         }
       ],
@@ -10567,11 +10562,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/legality/checkpointFirstEachTurnMarks.ts#markFirstBadPublicityTake",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/badPublicityHooks.ts#fireFirstBadPublicityTake",
+          "site": "src/state/keywordsAndCredits/badPublicity.ts#noteBadPublicityTaken",
           "kinds": []
         }
       ],
@@ -11538,6 +11529,14 @@
       "readers": [
         {
           "site": "src/state/setupAndEnd/createGame.ts#fireOnGameStartSetup",
+          "kinds": []
+        },
+        {
+          "site": "src/state/setupAndEnd/startingAmounts.ts#gameStartIsStartingAmounts",
+          "kinds": []
+        },
+        {
+          "site": "src/state/setupAndEnd/startingAmounts.ts#startingAmounts",
           "kinds": []
         }
       ],
@@ -16173,11 +16172,15 @@
       ],
       "readers": [
         {
-          "site": "src/state/turnAndActions/scoring.ts#removeCardFromCurrentZone",
-          "kinds": []
+          "site": "src/state/keywordsAndCredits/badPublicity.ts#noteHostedBadPublicityTakenOnUninstall",
+          "kinds": [
+            "give_bad_publicity"
+          ]
         }
       ],
-      "kinds": []
+      "kinds": [
+        "give_bad_publicity"
+      ]
     },
     "returnHostedIdentityToOutsideGameOnUninstall": {
       "cardDef": "boolean",
@@ -19189,6 +19192,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/continuous/badPublicitySubs.ts#recountIn",
+          "kinds": []
+        },
+        {
           "site": "src/state/continuous/continuousSubs.ts#applyContinuousGainedSubs",
           "kinds": []
         },
@@ -20917,10 +20924,6 @@
           "kinds": []
         },
         {
-          "site": "src/legality/checkpointFirstEachTurnMarks.ts#markEachCorpBadPublicityTake",
-          "kinds": []
-        },
-        {
           "site": "src/legality/checkpointFirstEachTurnMarks.ts#markFirstAccessTrash",
           "kinds": []
         },
@@ -20930,10 +20933,6 @@
         },
         {
           "site": "src/legality/checkpointFirstEachTurnMarks.ts#markFirstArchivesRunBegin",
-          "kinds": []
-        },
-        {
-          "site": "src/legality/checkpointFirstEachTurnMarks.ts#markFirstBadPublicityTake",
           "kinds": []
         },
         {
@@ -21393,10 +21392,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/cardFlags/staticFlags.ts#corpStartsWithBadPublicity",
-          "kinds": []
-        },
-        {
           "site": "src/state/cardFlags/staticFlags.ts#iceInstallCapRefuses",
           "kinds": []
         },
@@ -21741,7 +21736,23 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/badPublicityHooks.ts#fireFirstBadPublicityTake",
+          "site": "src/state/keywordsAndCredits/badPublicity.ts#hostBadPublicity",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/badPublicity.ts#noteBadPublicityTaken",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/badPublicity.ts#noteHostedBadPublicityTakenOnUninstall",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/badPublicity.ts#startWithBadPublicity",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/badPublicity.ts#takeHostedBadPublicity",
           "kinds": []
         },
         {
@@ -21985,6 +21996,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/setupAndEnd/startingAmounts.ts#applyStartingAmounts",
+          "kinds": []
+        },
+        {
           "site": "src/state/triggers/cardLifecycleHooks.ts#fireAfterAgendaStolenHooks",
           "kinds": []
         },
@@ -22198,10 +22213,6 @@
         },
         {
           "site": "src/state/turnAndActions/runnerTurnBeginHooks.ts#noteRunnerScoreOnTurnBegin",
-          "kinds": []
-        },
-        {
-          "site": "src/state/turnAndActions/scoring.ts#removeCardFromCurrentZone",
           "kinds": []
         },
         {
@@ -23553,10 +23564,6 @@
           "kinds": []
         },
         {
-          "site": "src/legality/checkpointFirstEachTurnMarks.ts#markFirstBadPublicityTake",
-          "kinds": []
-        },
-        {
           "site": "src/legality/checkpointHookMarks.ts#markDrawConditionals",
           "kinds": []
         },
@@ -23849,10 +23856,6 @@
         },
         {
           "site": "src/state/install/virusInstall.ts#noteVirusProgramInstalled",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/badPublicityHooks.ts#fireFirstBadPublicityTake",
           "kinds": []
         },
         {

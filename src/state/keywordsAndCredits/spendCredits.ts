@@ -415,3 +415,12 @@ export function moveCreditsFromPool(
   if (side === "runner") fireRunnerCreditPoolEmpty(state, before);
   return moved;
 }
+
+/** A side starts the game with this many credits instead of 5 (CR 1.6.4). */
+export function startWithCredits(
+  state: GameState,
+  side: Side,
+  amount: number,
+): void {
+  state[side].credits = amount;
+}

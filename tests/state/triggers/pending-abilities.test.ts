@@ -2,6 +2,7 @@
  * Pending ability instances, checkpoint diffs, reaction windows, lingering
  * registry, and damage expected-effects (CR 9.6 / 9.9.2 / 9.10 / 10.3).
  */
+import { takeBadPublicity } from "../../../src/state/keywordsAndCredits/badPublicity.js";
 import { resumePendingOnCorpDrawCard } from "../../../src/state/triggers/storedTriggers.js";
 import { moveCard } from "../../../src/state/zones.js";
 import { putCard, setZone } from "../../helpers/setup.js";
@@ -4871,10 +4872,7 @@ describe("misc conditionals pending (CR 9.6.2)", () => {
     expect(s.pendingAbilities).toHaveLength(0);
   });
 
-  it("marks first / each bad-publicity take at 10.3.1a (phase 3 scanner)", async () => {
-    const { fireFirstBadPublicityTake } =
-      await import("../../../src/state/keywordsAndCredits/badPublicityHooks.js");
-
+  it("marks first / each bad-publicity take at 10.3.1a", () => {
     const s = createInitialState();
     const editorial = instantiateCard(
       "editorial-division-ad-nihilum",
@@ -4903,10 +4901,9 @@ describe("misc conditionals pending (CR 9.6.2)", () => {
     s.corp.credits = 0;
     s.runner.credits = 0;
 
-    fireFirstBadPublicityTake(s, 1);
-    expect(s.turn.firstBadPublicityMetPending).toBe(true);
-    expect(s.turn.corpBadPublicityTakeEventsPending).toBe(1);
-    expect(s.turn.firstBadPublicityTakeUsedThisTurn).toBe(false);
+    takeBadPublicity(s, 1);
+    expect(s.corp.badPublicity).toBe(1);
+    expect(s.turn.badPublicityTakesThisTurn).toBe(1);
     expect(s.corp.credits).toBe(0);
     expect(s.runner.credits).toBe(0);
 
@@ -4917,9 +4914,6 @@ describe("misc conditionals pending (CR 9.6.2)", () => {
       [CR.checkpointConditionalAbilities],
       "test",
     );
-    expect(s.turn.firstBadPublicityTakeUsedThisTurn).toBe(true);
-    expect(s.turn.firstBadPublicityMetPending).toBe(false);
-    expect(s.turn.corpBadPublicityTakeEventsPending).toBe(0);
     expect(
       s.log.some((line) =>
         line.includes(
@@ -4930,16 +4924,15 @@ describe("misc conditionals pending (CR 9.6.2)", () => {
     expect(
       s.log.some((line) =>
         line.includes(
-          "Raymond Flint becomes pending — Corp took bad publicity",
+          "Raymond Flint becomes pending — the Corp took bad publicity",
         ),
       ),
     ).toBe(true);
     expect(s.corp.credits).toBe(1);
     expect(s.runner.credits).toBe(1);
 
-    fireFirstBadPublicityTake(s, 1);
-    expect(s.turn.firstBadPublicityMetPending).toBe(false);
-    expect(s.turn.corpBadPublicityTakeEventsPending).toBe(1);
+    takeBadPublicity(s, 1);
+    expect(s.turn.badPublicityTakesThisTurn).toBe(2);
     occurCheckpoint(
       s,
       "instruction",

@@ -13,8 +13,10 @@ import type { CardInstance } from "../types/card.js";
 import type { GameState } from "../types/game.js";
 import type { ServerId } from "../types/servers.js";
 import { CR } from "../../timing/labels.js";
-import { fireWouldTakeBadPublicity } from "../triggers/storedTriggers.js";
-import { fireFirstBadPublicityTake } from "../keywordsAndCredits/badPublicityHooks.js";
+import {
+  badPublicityConsidered,
+  takeBadPublicity,
+} from "../keywordsAndCredits/badPublicity.js";
 import { onIceRezzed } from "./cardDeclarations.js";
 import {
   activeRunnerCurrentIds,
@@ -39,18 +41,7 @@ function rezzedWith<K extends keyof CardInstance>(
 
 export function onCardRezzed(state: GameState, card: CardInstance): void {
   placeRecurringCredits(state, card.id); // CR 1.10.5b
-  const bp = card.badPublicityOnRez ?? 0;
-  if (bp > 0) {
-    state.turn.pendingBadPublicityTake = bp;
-    if (!fireWouldTakeBadPublicity(state)) {
-      state.corp.badPublicity = (state.corp.badPublicity ?? 0) + bp;
-      log(
-        state,
-        `${card.title} — take ${bp} bad publicity on rez → ${state.corp.badPublicity}.`,
-      );
-      fireFirstBadPublicityTake(state, bp);
-    }
-  }
+  takeBadPublicity(state, card.badPublicityOnRez ?? 0);
   if (card.type === "ice") onIceRezzed(state, card.id);
   for (const host of rezzedWith(state, "placePowerCounterOnAnyCardRez")) {
     host.powerCounters = (host.powerCounters ?? 0) + 1;
@@ -171,20 +162,8 @@ export function onInstalledCorpCardTrashed(
   }
   // Illegal Arms Factory: "When the Runner trashes this asset (while it is
   // rezzed)": the Corp's own trash does not meet it (CR 1.14.5a).
-  const bp =
-    wasRezzed && trashedBy === "runner"
-      ? (card.onTrashWhileRezzedTakeBadPublicity ?? 0)
-      : 0;
-  if (bp > 0) {
-    state.turn.pendingBadPublicityTake = bp;
-    if (!fireWouldTakeBadPublicity(state)) {
-      state.corp.badPublicity = (state.corp.badPublicity ?? 0) + bp;
-      log(
-        state,
-        `${card.title} — take ${bp} bad publicity (trashed while rezzed) → ${state.corp.badPublicity}.`,
-      );
-      fireFirstBadPublicityTake(state, bp);
-    }
+  if (wasRezzed && trashedBy === "runner") {
+    takeBadPublicity(state, card.onTrashWhileRezzedTakeBadPublicity ?? 0);
   }
 }
 
@@ -216,17 +195,6 @@ export function onRunnerInstalledProgramOrHardware(state: GameState): void {
     card.hostedCredits = (card.hostedCredits ?? 0) + n;
     log(state, `${card.title} — place ${n}¢ (program or hardware installed).`);
   }
-}
-
-export function corpStartsWithBadPublicity(state: GameState): void {
-  const identityId = state.corp.identityId;
-  if (abilitiesSuppressed(state, identityId)) return;
-  const identity = state.cards[identityId];
-  const n = identity?.corpStartsWithBadPublicity ?? 0;
-  if (n <= 0 || state.turn.openingBadPublicityApplied) return;
-  state.turn.openingBadPublicityApplied = true;
-  state.corp.badPublicity = (state.corp.badPublicity ?? 0) + n;
-  log(state, `${identity!.title} — Corp starts with ${n} bad publicity.`);
 }
 
 /**
@@ -270,7 +238,7 @@ export function installBlockReason(
     return `${runnerId.title} cannot install non-virtual resources.`;
   }
   const needBp = card.installRequiresCorpBadPublicityGte ?? 0;
-  if (needBp > 0 && (state.corp.badPublicity ?? 0) < needBp) {
+  if (needBp > 0 && badPublicityConsidered(state) < needBp) {
     return `${card.title} requires the Corp to have ${needBp} bad publicity.`;
   }
   const needLink = card.installRequiresLinkGte ?? 0;

@@ -64,7 +64,10 @@ import {
   resumePendingEffectContinuation,
 } from "../effects/eval.js";
 import { resumeExposeUpTo } from "../effects/visibility/exposeAndReveal.js";
-import { effectResolutionBlocked } from "../effects/continuation.js";
+import {
+  effectResolutionBlocked,
+  releaseAfterBreach,
+} from "../effects/continuation.js";
 import {
   abilityCost,
   costBeginsWithClick,
@@ -228,7 +231,8 @@ function resumeAfterEncounterStartTrace(
     (ability) => ability.id === "security-nexus-trace",
   );
   if (!fromNexus || !state.run || state.timingKey !== "run.encounter") {
-    return ok(state);
+    // The trace is complete, so what waited on it goes on (CR 10.8.5).
+    return resumeAfterAnswer(state);
   }
   if (
     state.pendingChoice ||
@@ -347,6 +351,18 @@ function resolveSabotageIntent(
   if (!r.ok) return fail(r.error, r.cites);
   state.pendingSabotage = null;
   return resumeAfterAnswer(state);
+}
+
+/**
+ * The trace is complete (CR 10.8.6f), so its instruction is, and a checkpoint
+ * follows (CR 10.3.5): abilities its result met resolve now. With more of the
+ * ability to resolve, the continuation runs this checkpoint; with a choice of
+ * its result still open, the answer does.
+ */
+function finishTraceInstruction(state: GameState): void {
+  if (state.pendingEffectContinuation || effectResolutionBlocked(state)) return;
+  // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
+  checkpointAfterInstruction(state, "trace.resolved");
 }
 
 /** The tag window closes and its instruction resolves (CR 9.9.4, 9.9.7d). */
@@ -807,6 +823,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         const traceSourceId = next.trace.sourceId;
         const r = resolveTrace(next);
         if (!r.ok) return fail(r.error, [CR.trace]);
+        finishTraceInstruction(next);
         return resumeAfterEncounterStartTrace(next, traceSourceId);
       }
       case "use_paid_ability": {
@@ -1947,6 +1964,7 @@ function resumeAfterDamage(state: GameState): void {
  * (CR 10.3.5), then the window's other instances (CR 9.2.8d).
  */
 export function resumeWaitingAbilities(state: GameState): void {
+  releaseAfterBreach(state);
   resumeContinuationsOfPausedWindows(state);
   // Stryker disable next-line ConditionalExpression,LogicalOperator: survivor: no test reaches it yet; it needs an ability whose damage, tags, trace or psi game is followed by a trash, expose or end-the-run window while another ability waits (Paper Trail, once its trash opens one)
   if (effectResolutionBlocked(state) || state.pendingEndTheRun) return;

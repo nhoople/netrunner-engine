@@ -612,9 +612,14 @@ export type OtherPrimitive =
        * card data does not.
        */
       asCost?: true;
+      /**
+       * Broadcast Square's trace on this bad publicity has failed, so the Corp
+       * takes it now (CR 9.9.2a, 9.9.7d). The engine sets this; card data does not.
+       */
+      interruptsDone?: true;
+      /** The card that gives it, when a trace on its behalf does the giving. */
+      givenBy?: string;
     }
-  /** The bad publicity is suffered after a replacement trace fails. */
-  | { kind: "suffer_bad_publicity"; amount: number }
   | { kind: "flip_identity" }
   /** Méliès U: choose secretly among HQ / R&D / Archives faces. */
   | { kind: "melies_secretly_set_face" }
@@ -699,7 +704,6 @@ export type OtherPrimitive =
   | { kind: "turn_begin" }
   | { kind: "rex_campaign_when_empty" }
   | { kind: "tallie_perrault_on_ops_trashed" }
-  | { kind: "give_bad_publicity_and_tag" }
   | { kind: "prevent_trash_resource" }
   /**
    * Paintbrush: the chosen ice gains `subtype` (the Runner chooses sentry,

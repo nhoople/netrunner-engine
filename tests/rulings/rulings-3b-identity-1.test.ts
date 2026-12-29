@@ -1297,7 +1297,7 @@ describe("Editorial Division: Ad Nihilum (CR 1.13.3)", () => {
     return s;
   }
 
-  it.skip("Editorial Division: the bad publicity Luana Campos gives back as it is trashed is taken, so the Corp may search for Public Trail (ruling 1; filed, area 15, CR 1.13.3: no search is offered)", () => {
+  it("Editorial Division: the bad publicity Luana Campos gives back as it is trashed is taken, so the Corp may search for Public Trail (ruling 1; CR 1.13.3)", () => {
     const s = trashLuana(luana(true));
     expect(s.corp.badPublicity).toBe(1);
     findPublicTrail(s);

@@ -99,24 +99,34 @@ export function applyScoreAndForfeitKinds(
 
     case "score_profiteering_on": {
       const options = [0, 1, 2, 3].map((n) => {
-        const effects: Effect[] = [];
-        if (n > 0) {
-          effects.push({
-            op: "do",
-            action: { kind: "give_bad_publicity", amount: n },
-          });
-        }
-        effects.push({
-          op: "do",
-          action: { kind: "gain_credits", side: "corp", amount: n * 5 },
-        });
+        // "For each bad publicity taken this way": none that a trace prevented
+        // (CR 9.9.5b, 9.12.2c), and nothing to gain when none is taken.
+        const effects: Effect[] =
+          n === 0
+            ? []
+            : [
+                {
+                  op: "do",
+                  action: { kind: "give_bad_publicity", amount: n },
+                },
+                {
+                  op: "do",
+                  action: {
+                    kind: "gain_credits",
+                    side: "corp",
+                    amount: 0,
+                    tally: { count: "bad_publicity_taken_this_way", per: 5 },
+                  },
+                },
+              ];
         return {
           id: `profiteering-${n}`,
           label:
             n === 0
               ? "Take no bad publicity"
               : `Take ${n} bad publicity — gain ${n * 5}¢`,
-          effect: { op: "seq" as const, effects },
+          // Two printed sentences: what taking it triggers comes first.
+          effect: { op: "seq" as const, effects, oneInstruction: false },
         };
       });
       openPendingChoose(state, {
