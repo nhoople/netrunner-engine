@@ -174,7 +174,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     ).toBeDefined();
   });
 
-  it.skip("Aeneas Informant: removing an accessed card from the game with Salsette Slums does not trash it, so the Runner may reveal it and gain 1 credit (ruling 1; filed, area 15, CR 1.2.1: no credit when the accessed card is removed from game)", () => {
+  it("Aeneas Informant: removing an accessed card from the game with Salsette Slums does not trash it, so the Runner may reveal it and gain 1 credit (ruling 1)", () => {
     let s = newGame({
       hq: ["tech-startup"],
       grip: ["aeneas-informant", "salsette-slums"],
@@ -214,7 +214,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     expectStateDelta(before, s, { "runner.credits": 1 });
   });
 
-  it.skip("Aeneas Informant: with Maw, the Runner may resolve Maw first; if Maw trashes the very card accessed, Aeneas still gives 1 credit (ruling 2; follow-up; filed, area 15, CR 1.2.1: no credit when Maw trashes the accessed card)", () => {
+  it("Aeneas Informant: with Maw, the Runner may resolve Maw first; if Maw trashes the very card accessed, Aeneas still gives 1 credit (ruling 2)", () => {
     // Tech Startup is the only card in HQ, so Maw's random trash takes it.
     let s = newGame({
       hq: ["tech-startup"],

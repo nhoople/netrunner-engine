@@ -1166,7 +1166,7 @@ describe("Program rulings, batch program-1: Cupellation (CR 1.13.2b, 7.2.2)", ()
     expect(virus(finishRun(s).state, "aumakua-1")).toBe(0);
   });
 
-  it.skip("Cupellation: hosting PAD Campaign accessed in HQ does not trash it, so the Runner may use Aeneas Informant to gain 1 credit (ruling 5; filed, area 15, CR 1.2.1: no credit when the accessed card is hosted)", () => {
+  it("Cupellation: hosting PAD Campaign accessed in HQ does not trash it, so the Runner may use Aeneas Informant to gain 1 credit (ruling 5)", () => {
     let s = host(
       accessInHq("pad-campaign", "aeneas-informant"),
       "pad-campaign-1",

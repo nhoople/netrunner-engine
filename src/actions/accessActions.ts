@@ -39,6 +39,7 @@ import {
   findCupellationHost,
   midAccessActions,
 } from "../state/access/accessTrash.js";
+import { endAccessWithoutStealOrTrash } from "../state/access/accessEnded.js";
 import { log } from "../state/setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import { advanceRunUntilStop, finishRunReturnToAction } from "./run.js";
@@ -255,7 +256,7 @@ export function applyAccessAction(
         return fail("Film Critic already hosts an agenda.", [CR.trashing]);
       }
       hostCorpCardFaceupOn(next, action.hostId, action.cardId);
-      next.run.accessingCardId = null;
+      endAccessWithoutStealOrTrash(next, action.cardId);
       log(next, `${host.title} — host accessed agenda ${accessed.title}.`);
       return completeAccessAndContinue(next);
     }

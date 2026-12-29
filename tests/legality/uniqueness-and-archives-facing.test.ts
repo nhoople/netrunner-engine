@@ -17,7 +17,7 @@ import {
   seedRng,
 } from "../../src/index.js";
 import type { Effect } from "../../src/index.js";
-import { onAccessFinishedWithoutStealOrTrash } from "../../src/state/cardFlags/cardDeclarations.js";
+import { onAccessFinishedWithoutStealOrTrash } from "../../src/state/access/accessEnded.js";
 import type { GameState } from "../../src/index.js";
 import { checkpointAfterInstruction } from "../../src/legality/checkpoints.js";
 import { trashCard } from "../../src/state/hostingAndTrash/trash.js";

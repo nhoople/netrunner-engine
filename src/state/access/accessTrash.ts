@@ -34,6 +34,7 @@ import {
   additionalCostToTrash,
   askAdditionalTrashCost,
 } from "./additionalTrashCost.js";
+import { endAccessWithoutStealOrTrash } from "./accessEnded.js";
 import { accessedCardMoved } from "./movedDuringAccess.js";
 import { payDuringAccess, takePaidAccess } from "./paidAccess.js";
 import type { Action } from "../types/actions.js";
@@ -918,14 +919,15 @@ function carryOutTrash(
   if (means.kind === "remove_paying_trash_cost") {
     // An installed card is uninstalled as it is removed (CR 8.5.1b, 4.9.2).
     removeCardFromGame(state, cardId);
+    endAccessWithoutStealOrTrash(state, cardId);
   } else {
     // The trash procedure runs the replacements (Marilyn Campaign, Director
     // Haas), faces the card up (CR 4.4.6b) and fires the trash triggers
     // (CR 1.19.1).
     trashCard(state, cardId, { by: "runner", cause: "access" });
     run.breachStoleOrTrashed = true;
+    run.accessingCardId = null;
   }
-  run.accessingCardId = null;
   log(state, what);
   if (means.kind === "trash_source_then_draw") {
     const drew = drawOne(state, "runner") ? 1 : 0;

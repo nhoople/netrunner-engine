@@ -1,0 +1,200 @@
+/**
+ * An access that ends because its card went somewhere, neither stolen nor
+ * trashed (CR 7.1.7, 7.2.4): MaW, Aeneas Informant and Aumakua each see a
+ * card the Runner accessed and did not steal or trash.
+ */
+import { describe, expect, it } from "vitest";
+import {
+  legalActions,
+  type Action,
+  type GameState,
+} from "../../../src/index.js";
+import { suppressAbilities } from "../../../src/state/continuous/lingeringEffects.js";
+import {
+  act,
+  corpInstall,
+  endTurn,
+  newGame,
+  runnerInstall,
+  serverOf,
+} from "../../helpers/game.js";
+
+const labels = (s: GameState) => s.pendingChoice!.options.map((o) => o.label);
+
+/** Play on, taking `take`'s action or option when there is one, until the run is over. */
+function toRunEnd(
+  s: GameState,
+  take: (a: Action) => boolean,
+  option: RegExp = /^accept$/,
+): { s: GameState; asked: string[] } {
+  const asked: string[] = [];
+  for (let i = 0; i < 80; i++) {
+    if (!s.run && !s.pendingChoice) return { s, asked };
+    if (s.pendingChoice) {
+      const { options, sourceId } = s.pendingChoice;
+      asked.push(sourceId!);
+      const o =
+        options.find((x) => option.test(x.id) || option.test(x.label)) ??
+        options[0]!;
+      s = act(s, { type: "choose_option", optionId: o.id });
+      continue;
+    }
+    const legal = legalActions(s);
+    const next =
+      legal.find(take) ??
+      (
+        [
+          "access_card",
+          "finish_access",
+          "finish_breach",
+          "continue_run",
+          "pass_window",
+        ] as const
+      )
+        .map((t) => legal.find((a) => a.type === t))
+        .find(Boolean);
+    if (!next) throw new Error(`stuck at ${s.timingKey}`);
+    s = act(s, next);
+  }
+  throw new Error("the run did not end");
+}
+
+const never = () => false;
+
+/** `cards` installed by the Runner in their first turn, the Corp's `hq` in HQ. */
+function runnerWith(
+  hq: string[],
+  cards: string[],
+  extra: { grip?: string[]; remote?: boolean } = {},
+): GameState {
+  let s = newGame({ hq, grip: [...cards, ...(extra.grip ?? [])] });
+  if (extra.remote) s = corpInstall(s, `${hq[0]!}-1`, "new");
+  s = endTurn(s);
+  // How the Runner got the credits and clicks is not under test.
+  s.runner.credits = 40;
+  s.runner.clicks = 10;
+  for (const id of cards) s = runnerInstall(s, `${id}-1`);
+  return s;
+}
+
+describe("a card removed from the game as it is accessed was not trashed (Watch the World Burn)", () => {
+  /** PAD Campaign, alone in a remote, is removed by Watch the World Burn's run. */
+  function burn(...installed: string[]) {
+    const s = runnerWith(["pad-campaign", "hedge-fund"], installed, {
+      grip: ["watch-the-world-burn"],
+      remote: true,
+    });
+    const server = serverOf(s, "pad-campaign-1");
+    const before = s.runner.credits;
+    const end = toRunEnd(
+      act(s, {
+        type: "play_event",
+        cardId: "watch-the-world-burn-1",
+        serverId: server,
+      }),
+      never,
+    );
+    expect(end.s.cards["pad-campaign-1"]!.zone).toBe("removed-from-game");
+    return { ...end, before };
+  }
+
+  it("MaW: the Corp trashes a card from HQ", () => {
+    const hq = burn("maw").s.corp;
+    expect(hq.discardPile).toHaveLength(1);
+  });
+
+  it("control: without MaW, HQ loses nothing", () => {
+    expect(burn("aumakua").s.corp.discardPile).toHaveLength(0);
+  });
+
+  it("Aeneas Informant: the Runner may gain 1 credit", () => {
+    const { s, asked, before } = burn("aeneas-informant");
+    expect(asked).toContain("aeneas-informant-1");
+    // 3 to play the event, 1 gained.
+    expect(s.runner.credits).toBe(before - 3 + 1);
+  });
+
+  it("Aumakua: the breach stole and trashed nothing, so it gets 1 virus counter (CR 7.5.7)", () => {
+    expect(burn("aumakua").s.cards["aumakua-1"]!.virusCounters).toBe(1);
+  });
+});
+
+describe("a card the Runner hosts as they access it was not trashed (Cupellation)", () => {
+  const hosts = (a: Action) => /host/.test(a.type);
+
+  it("MaW and Aeneas Informant meet their conditions together, and the Runner orders them (CR 9.2.8d)", () => {
+    const s = runnerWith(
+      ["pad-campaign"],
+      ["cupellation", "maw", "aeneas-informant"],
+    );
+    let t = act(s, { type: "basic_run", serverId: "hq" });
+    let seen: string[] | null = null;
+    for (let i = 0; i < 40 && !seen; i++) {
+      if (t.pendingChoice) {
+        seen = labels(t);
+        break;
+      }
+      const legal = legalActions(t);
+      const next =
+        legal.find(hosts) ??
+        legal.find((a) => a.type === "access_card") ??
+        legal.find((a) => a.type === "continue_run") ??
+        legal.find((a) => a.type === "pass_window")!;
+      t = act(t, next);
+    }
+    expect(seen).toEqual(expect.arrayContaining(["Maw", "Aeneas Informant"]));
+    expect(t.cards["pad-campaign-1"]!.hostId).toBe("cupellation-1");
+  });
+
+  it("accessed in Archives and hosted, it sets off neither", () => {
+    let s = runnerWith(
+      ["pad-campaign", "hedge-fund"],
+      ["cupellation", "maw", "aeneas-informant"],
+      { remote: true },
+    );
+    const server = serverOf(s, "pad-campaign-1");
+    // Trashed first by paying its trash cost, so it is in Archives.
+    s = toRunEnd(
+      act(s, { type: "basic_run", serverId: server }),
+      (a) => a.type === "trash_accessed",
+    ).s;
+    expect(s.cards["pad-campaign-1"]!.zone).toBe("corp:archives");
+    const hq = s.corp.hand.length;
+    const end = toRunEnd(
+      act(s, { type: "basic_run", serverId: "archives" }),
+      hosts,
+    );
+    expect(end.s.cards["pad-campaign-1"]!.hostId).toBe("cupellation-1");
+    expect(end.asked).toEqual([]);
+    expect(end.s.corp.hand).toHaveLength(hq);
+  });
+});
+
+describe("a card added to the Runner's score area as it is accessed was not stolen (News Team)", () => {
+  it("MaW: the Corp trashes a card from HQ", () => {
+    let s = newGame({
+      hq: ["hedge-fund"],
+      rd: ["ice-wall", "news-team"],
+      grip: ["maw"],
+    });
+    s = endTurn(s);
+    s.runner.credits = 40;
+    s = runnerInstall(s, "maw-1");
+    const end = toRunEnd(
+      act(s, { type: "basic_run", serverId: "rd" }),
+      never,
+      /score area/i,
+    ).s;
+    expect(end.runner.scoreArea).toEqual(["news-team-1"]);
+    expect(end.corp.discardPile).toHaveLength(1);
+  });
+});
+
+describe("a blanked Aeneas Informant", () => {
+  it("is not asked about (CR 9.1.8)", () => {
+    const s = runnerWith(["pad-campaign"], ["aeneas-informant"]);
+    suppressAbilities(s, "aeneas-informant-1");
+    const end = toRunEnd(act(s, { type: "basic_run", serverId: "hq" }), never);
+    expect(end.asked).toEqual([]);
+  });
+});

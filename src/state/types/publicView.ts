@@ -115,6 +115,7 @@ export type PublicRunState = Omit<
   | "accessCandidates"
   | "accessedCardIds"
   | "accessingCardId"
+  | "accessLeftCardId"
   | "accessCandidateZones"
   | "accessedCardZones"
   | "accessedObjectsThisRun"

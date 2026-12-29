@@ -61,7 +61,6 @@ import {
   eligibleForRandomAccess,
 } from "../access/candidateZones.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
-import { noteInlineConditional } from "../triggers/inlineConditionalHooks.js";
 import { uninstallCard } from "../uninstallAndPosition/uninstall.js";
 import { activeInPlayArea } from "../continuous/active.js";
 
@@ -594,50 +593,6 @@ export function onAccessed(state: GameState, cardId: string): void {
       state,
       `${card.title} is added to the Corp's score area (Runner is tagged).`,
     );
-    return;
-  }
-}
-
-/**
- * MaW: "The first time each turn you access a card not in Archives and do
- * not steal or trash it". Called as each access completes (CR 7.2.4): a
- * card still out of Archives and out of the Runner's score area was not
- * accessed in Archives, stolen or trashed. Only the first such access each
- * turn meets the condition, MaW installed or not (CR 9.3.2b).
- */
-export function onAccessFinishedWithoutStealOrTrash(
-  state: GameState,
-  cardId: string,
-): void {
-  const card = state.cards[cardId];
-  if (
-    !card ||
-    card.zone === "corp:archives" ||
-    card.zone === "runner:score" ||
-    state.turn.mawFiredThisTurn
-  )
-    return;
-  state.turn.mawFiredThisTurn = true;
-  for (const id of state.runner.installed) {
-    if (abilitiesSuppressed(state, id)) continue;
-    const maw = state.cards[id];
-    if (!maw?.mawFirstAccessNotArchivesNoStealOrTrashForceCorpTrashHq) continue;
-    // A conditional ability: it becomes pending and resolves at the
-    // checkpoint after the access completes (CR 9.3.2, 10.3.1a). "Force the
-    // Corp to trash": the Corp carries it out (CR 1.14.5), facedown from HQ
-    // (CR 4.4.6b). If the trashed card was a breach candidate, the breach
-    // drops it at its next step (CR 7.4.5, candidateZones.ts).
-    noteInlineConditional(state, {
-      cardId: id,
-      abilityKey: "maw-corp-trashes-hq-at-random",
-      controller: "runner",
-      mandatory: true,
-      effect: {
-        op: "do",
-        action: { kind: "trash_hq", pick: "random", amount: 1 },
-      },
-      logLine: `${maw.title} becomes pending — first access this turn not in Archives, not stolen or trashed (Corp trashes 1 card from HQ at random).`,
-    });
     return;
   }
 }

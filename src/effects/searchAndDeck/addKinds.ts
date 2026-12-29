@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is add.
  * The effect switch in eval.ts dispatches here.
  */
+import { endAccessWithoutStealOrTrash } from "../../state/access/accessEnded.js";
 import { placePowerCounters } from "../../state/counters/powerCounters.js";
 import { badPublicityConsidered } from "../../state/keywordsAndCredits/badPublicity.js";
 import { markFaceupWithoutRez } from "../../state/rez/active.js";
@@ -66,7 +67,11 @@ export function applyAddKinds(
       source.convertedInto = "agenda";
       if (state.run) {
         dropCandidate(state, sourceId);
-        state.run.accessingCardId = null;
+        // Added, not stolen or trashed, so the access ends as one that was
+        // neither (CR 7.1.7).
+        if (state.run.accessingCardId === sourceId) {
+          endAccessWithoutStealOrTrash(state, sourceId);
+        }
       }
       log(
         state,

@@ -547,6 +547,7 @@ function publicRun(
 ): PublicRunState {
   const {
     accessedObjectsThisRun: _objects,
+    accessLeftCardId: _left,
     neutralizeAllThreatsCardId: _nat,
     firstOperationFreeCardId: _kim,
     trashFirstNonAgendaCardId: _crash,

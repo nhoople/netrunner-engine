@@ -244,6 +244,7 @@ const RUN_FIELDS = {
   accessTrashFree: "sent",
   trashFirstNonAgendaAccessCorpMayPayRezOrPlayCostToPrevent: "sent",
   trashFirstNonAgendaAccessUsed: "stripped",
+  accessLeftCardId: "stripped",
   neutralizeAllThreatsCardId: "stripped",
   firstOperationFreeCardId: "stripped",
   trashFirstNonAgendaCardId: "stripped",

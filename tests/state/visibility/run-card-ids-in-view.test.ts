@@ -101,6 +101,7 @@ type Holds = "card" | "card_in_text" | "effect" | "own_rule" | "no_card";
 
 const RUN_TEXT = {
   accessingCardId: "own_rule",
+  accessLeftCardId: "own_rule",
   neutralizeAllThreatsCardId: "own_rule",
   firstOperationFreeCardId: "own_rule",
   trashFirstNonAgendaCardId: "own_rule",

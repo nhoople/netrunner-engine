@@ -1309,7 +1309,7 @@ Card counts are from cards `v1.148.10` (2016 cards).
 | `reveal_oracle_top_match` | `cardType: string` | 0 | engine |
 | `reveal_random_hq_card` | — | 1 | card |
 | `reveal_runner_stack_top_to_grip` | `cardId: string` | 0 | engine |
-| `reveal_shuffle_agenda_into_rd` | `cardId?: string`, `remainingAfter: number`, `exclude: string[]`, `creditsEach?: number` | 0 | engine |
+| `reveal_shuffle_agenda_into_rd` | `cardId?: string`, `remainingAfter: number`, `exclude: string[]`, `creditsEach?: number`, `revealsDone?: boolean` | 0 | engine |
 | `reveal_then_may_force_draw` | — | 0 | engine |
 | `reveal_top_3` | — | 1 | card |
 | `reveal_top_four` | — | 1 | card |

@@ -6,12 +6,10 @@ import {
   refreshHqHandCandidate,
   refreshRdDeckCandidate,
   accessLimitEndsBreach,
-  hasTrashCost,
 } from "../../state/access/access.js";
 import { pruneDepartedCandidates } from "../../state/access/candidateZones.js";
 import { breach, endAccessVisibility } from "./stepHelpers.js";
-import { accessHiddenFromASeat } from "../../state/visibility/seatVisibility.js";
-import { onAccessFinishedWithoutStealOrTrash } from "../../state/cardFlags/cardDeclarations.js";
+import { noteAccessComplete } from "../../state/access/accessEnded.js";
 import { noteFinishAccessRdOncePerTurn } from "../../state/access/accessAbilityHooks.js";
 import { resolveCardAccessed } from "../../state/access/accessCard.js";
 import { endAccessOutsideBreach } from "../../state/access/accessOutsideBreach.js";
@@ -21,7 +19,6 @@ import {
   restoreRunBonusAccess,
 } from "../../state/access/access.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
-import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
 import {
   setBreachedServer,
   setRunnerPosition,
@@ -154,56 +151,13 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
     {
       onResolve: (s) => {
         endAccessVisibility(s, s.run?.accessingCardId);
-        if (s.run?.accessingCardId) {
-          onAccessFinishedWithoutStealOrTrash(s, s.run.accessingCardId);
-        }
+        noteAccessComplete(s);
         noteFinishAccessRdOncePerTurn(s);
         if (
           (s.turn.accessAbilityPending ?? []).length > 0 ||
           (s.turn.inlineConditionalPending ?? []).length > 0
         ) {
           checkpointAfterInstruction(s, "access.complete");
-        }
-        const accessedId = s.run?.accessingCardId;
-        if (accessedId) {
-          const accessed = s.cards[accessedId];
-          const inArchives =
-            accessed?.zone === "corp:archives" ||
-            s.corp.discardPile.includes(accessedId);
-          // A card the Corp or a spectator may not see asks the Runner
-          // whether its trash cost was met or not, so the question tells
-          // that seat nothing (CR 10.2.2b). Its payload names only the
-          // card: the handler reads the trash cost as it resolves.
-          const hidden =
-            accessed != null && accessHiddenFromASeat(s, accessedId);
-          if (
-            accessed &&
-            (hasTrashCost(s, accessedId) || hidden) &&
-            !inArchives
-          ) {
-            for (const rid of [...s.runner.installed]) {
-              const info = s.cards[rid];
-              if (!info?.aeneasInformantRevealGainOnAccessWithoutTrash)
-                continue;
-              noteInlineConditional(s, {
-                cardId: rid,
-                abilityKey: "aeneas-may-reveal-gain-on-access-without-trash",
-                controller: "runner",
-                mandatory: true,
-                effect: {
-                  op: "do",
-                  action: {
-                    kind: "may_reveal_aeneas_gain_one",
-                    cardId: accessedId,
-                  },
-                },
-                logLine: `${info.title} becomes pending — access without trash.`,
-              });
-            }
-            if ((s.turn.inlineConditionalPending ?? []).length > 0) {
-              checkpointAfterInstruction(s, "access.complete");
-            }
-          }
         }
         if (s.run) {
           s.run.accessingCardId = null;
