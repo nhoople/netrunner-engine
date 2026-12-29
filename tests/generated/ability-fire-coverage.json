@@ -8,7 +8,7 @@
     "abilities": 2303,
     "firedInPlayouts": 126,
     "neverFired": 2177,
-    "neverFiredNoTest": 485,
+    "neverFiredNoTest": 482,
     "neverRun": 44,
     "byArea": {
       "area 1": {
@@ -58,7 +58,7 @@
       },
       "area 11": {
         "neverFired": 508,
-        "noTest": 143,
+        "noTest": 141,
         "neverRun": 6
       },
       "area 12": {
@@ -78,7 +78,7 @@
       },
       "area 15": {
         "neverFired": 436,
-        "noTest": 111,
+        "noTest": 110,
         "neverRun": 15
       },
       "fidelity": {
@@ -336,7 +336,7 @@
     "tests/playout/timing-walk-standard-eternal.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Standard and Eternal seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 23,
     "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 32,
     "tests/printed/printed-board.test.ts > printed one-instruction subroutines > changes the board by the number printed on the subroutine": 60,
-    "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 15 (keywords and credits): positions whose test failed on the engine (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 28,
+    "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 15 (keywords and credits): positions whose test failed on the engine (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 27,
     "tests/state/visibility/two-worlds.test.ts > (outside a test)": 730,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > follows the last option when a choice has two ways to continue": 317,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > refuses an encounter ability with no encounter, and passes that check once one is open": 28,
@@ -556,7 +556,7 @@
     "boto#3": 2,
     "botulus#1": 25,
     "botulus#2": 25,
-    "botulus#3": 6,
+    "botulus#3": 7,
     "brahman#1": 9,
     "brain-cage#2": 3,
     "brain-rewiring#0": 6,
@@ -569,11 +569,11 @@
     "breaking-news#0": 3,
     "breaking-news#1": 5,
     "bring-them-home#2": 3,
-    "broadcast-square#1": 18,
+    "broadcast-square#1": 21,
     "brute-force-hack#2": 1,
     "buffer-drive#1": 10,
     "buffer-drive#2": 1,
-    "bug#1": 7,
+    "bug#1": 8,
     "bug-out-bag#1": 9,
     "build-script#0": 1,
     "builder#0": 2,
@@ -604,6 +604,7 @@
     "calvin-b4l3y#1": 3,
     "calvin-b4l3y#2": 5,
     "capacitor#1": 1,
+    "capital-investors#0": 1,
     "caprice-nisei#1": 40,
     "capstone#1": 9,
     "captain-padma-isbister-intrepid-explorer#1": 7,
@@ -654,7 +655,7 @@
     "clone-chip#0": 18,
     "clone-retirement#1": 4,
     "clone-suffrage-movement#0": 8,
-    "clones-are-not-people#2": 1,
+    "clones-are-not-people#2": 2,
     "closed-accounts#1": 1,
     "cloud-eater#1": 3,
     "cloud-eater#2": 2,
@@ -717,9 +718,9 @@
     "curtain-wall#1": 2,
     "curtain-wall#2": 2,
     "curtain-wall#3": 2,
-    "curupira#1": 7,
+    "curupira#1": 9,
     "curupira#2": 2,
-    "curupira#3": 7,
+    "curupira#3": 9,
     "curupira#4": 4,
     "customized-secretary#0": 5,
     "customized-secretary#1": 3,
@@ -822,10 +823,11 @@
     "eavesdrop#0": 11,
     "eavesdrop#1": 4,
     "echelon#1": 2,
+    "echo-chamber#0": 1,
     "economic-warfare#1": 7,
     "eden-shard#2": 2,
     "edge-of-world#1": 14,
-    "editorial-division-ad-nihilum#0": 29,
+    "editorial-division-ad-nihilum#0": 31,
     "efficiency-committee#0": 2,
     "efficiency-committee#1": 2,
     "election-day#0": 2,
@@ -943,7 +945,7 @@
     "fermenter#2": 7,
     "fester#0": 2,
     "fetal-ai#3": 8,
-    "film-critic#2": 4,
+    "film-critic#2": 5,
     "financial-collapse#1": 5,
     "firmware-updates#0": 12,
     "firmware-updates#2": 10,
@@ -963,7 +965,7 @@
     "forger#4": 7,
     "formicary#0": 8,
     "foxfire#0": 7,
-    "frame-job#1": 4,
+    "frame-job#1": 5,
     "fransofia-ward#2": 2,
     "frantic-coding#0": 17,
     "free-lunch#0": 3,
@@ -1093,7 +1095,7 @@
     "hoshiko-shiro-untold-protagonist#3": 13,
     "hostage#1": 9,
     "hostile-infrastructure#1": 36,
-    "hostile-takeover#0": 183,
+    "hostile-takeover#0": 184,
     "houdini#2": 7,
     "hourglass#0": 5,
     "hourglass#1": 5,
@@ -1304,7 +1306,7 @@
     "lotus-field#1": 1,
     "lotus-haze#0": 13,
     "lotus-haze#1": 11,
-    "luana-campos#1": 24,
+    "luana-campos#1": 25,
     "lucky-charm#1": 1,
     "lucky-find#1": 11,
     "lycan#2": 9,
@@ -1348,7 +1350,7 @@
     "marjanah#1": 3,
     "mark-yale#3": 2,
     "marked-accounts#0": 2,
-    "marker#0": 4,
+    "marker#0": 7,
     "market-forces#1": 1,
     "markus-1-0#0": 1,
     "markus-1-0#1": 1,
@@ -1462,7 +1464,7 @@
     "net-ready-eyes#2": 7,
     "net-shield#0": 35,
     "networking#0": 9,
-    "neural-emp#1": 36,
+    "neural-emp#1": 37,
     "neural-katana#0": 56,
     "neurospike#0": 8,
     "neurostasis#1": 5,
@@ -1484,7 +1486,7 @@
     "nfr#1": 1,
     "nga#4": 14,
     "ngo-front#1": 2,
-    "nico-campaign#0": 8,
+    "nico-campaign#0": 9,
     "nico-campaign#1": 6,
     "nightdancer#0": 2,
     "nightdancer#1": 2,
@@ -1596,7 +1598,7 @@
     "poetri-luxury-brands-all-the-rage#1": 96,
     "poison-vial#2": 2,
     "political-graffiti#3": 7,
-    "pop-up-window#0": 17,
+    "pop-up-window#0": 18,
     "pop-up-window#1": 14,
     "populist-rally#1": 2,
     "power-grid-overload#1": 5,
@@ -1671,7 +1673,7 @@
     "rashida-jaheem#1": 3,
     "ravana-1-0#0": 5,
     "ravana-1-0#1": 5,
-    "raymond-flint#1": 27,
+    "raymond-flint#1": 34,
     "read-write-share#1": 23,
     "read-write-share#2": 23,
     "read-write-share#3": 3,
@@ -1716,8 +1718,8 @@
     "revolver#1": 2,
     "revolver#2": 4,
     "revolver#3": 4,
-    "rex-campaign#2": 5,
-    "rex-campaign#3": 5,
+    "rex-campaign#2": 6,
+    "rex-campaign#3": 6,
     "rezeki#0": 1,
     "rigged-results#0": 11,
     "rigging-up#0": 33,
@@ -1726,7 +1728,7 @@
     "rng-key#1": 20,
     "rolodex#0": 7,
     "rolodex#1": 2,
-    "ronin#1": 2,
+    "ronin#1": 3,
     "rook#1": 19,
     "rosetta-2-0#0": 21,
     "rototurret#0": 6,
@@ -1892,7 +1894,7 @@
     "strike-fund#0": 1,
     "strike-fund#1": 10,
     "study-guide#2": 8,
-    "sub-boost#0": 7,
+    "sub-boost#0": 9,
     "subcontract#1": 41,
     "subliminal-messaging#0": 3,
     "success#2": 7,
@@ -1925,7 +1927,7 @@
     "take-a-dive#2": 4,
     "takobi#1": 8,
     "takobi#2": 7,
-    "tallie-perrault#1": 12,
+    "tallie-perrault#1": 15,
     "tallie-perrault#2": 1,
     "tapwrm#2": 1,
     "targeted-marketing#3": 2,
@@ -2149,6 +2151,7 @@
     "wotan#4": 1,
     "wraparound#1": 1,
     "wyldside#1": 2,
+    "wyrm#1": 1,
     "wyrm#2": 1,
     "yagura#0": 9,
     "yagura#1": 3,
@@ -2583,9 +2586,9 @@
     "curtain-wall#1": 3,
     "curtain-wall#2": 3,
     "curtain-wall#3": 3,
-    "curupira#1": 6,
+    "curupira#1": 5,
     "curupira#2": 2,
-    "curupira#3": 7,
+    "curupira#3": 6,
     "curupira#4": 5,
     "customized-secretary#0": 1,
     "customized-secretary#1": 6,
@@ -6458,7 +6461,7 @@
         "class": "paid",
         "name": "break-host",
         "area": "area 11",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 7
       }
     ],
@@ -6569,7 +6572,7 @@
         "ability": "broadcast-square#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 18,
+        "tests": 21,
         "sweeps": 1
       }
     ],
@@ -6606,7 +6609,7 @@
         "class": "conditional",
         "name": "Whenever the Corp draws a card, you may pay 2[credit] to reveal that card.",
         "area": "area 4",
-        "tests": 7,
+        "tests": 8,
         "sweeps": 1
       }
     ],
@@ -6931,7 +6934,7 @@
         "class": "paid",
         "name": "capital-investors-gain",
         "area": "area 15",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 5
       }
     ],
@@ -7572,7 +7575,7 @@
         "ability": "clones-are-not-people#2",
         "class": "conditional",
         "area": "area 11",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 1
       }
     ],
@@ -8205,8 +8208,8 @@
         "ability": "curupira#1",
         "class": "conditional",
         "area": "area 12",
-        "tests": 7,
-        "sweeps": 6
+        "tests": 9,
+        "sweeps": 5
       },
       {
         "ability": "curupira#2",
@@ -8221,8 +8224,8 @@
         "class": "paid",
         "name": "curupira-break",
         "area": "area 11",
-        "tests": 7,
-        "sweeps": 7
+        "tests": 9,
+        "sweeps": 6
       },
       {
         "ability": "curupira#4",
@@ -9349,7 +9352,7 @@
         "class": "paid",
         "name": "echo-chamber-score",
         "area": "area 11",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 6
       }
     ],
@@ -9388,7 +9391,7 @@
         "ability": "editorial-division-ad-nihilum#0",
         "class": "conditional",
         "area": "area 13",
-        "tests": 29,
+        "tests": 31,
         "sweeps": 0
       }
     ],
@@ -10709,7 +10712,7 @@
         "class": "paid",
         "name": "film-critic-score",
         "area": "area 1",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 6
       }
     ],
@@ -10961,7 +10964,7 @@
         "ability": "frame-job#1",
         "class": "play",
         "area": "area 11",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 3
       }
     ],
@@ -12447,7 +12450,7 @@
         "ability": "hostile-takeover#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 183,
+        "tests": 184,
         "sweeps": 1
       }
     ],
@@ -15133,7 +15136,7 @@
         "class": "subroutine",
         "name": "marker-etr-next",
         "area": "area 11",
-        "tests": 4,
+        "tests": 7,
         "sweeps": 4
       }
     ],
@@ -16431,7 +16434,7 @@
         "class": "play",
         "name": "Do 1 net damage.",
         "area": "area 9",
-        "tests": 36,
+        "tests": 37,
         "sweeps": 2
       }
     ],
@@ -17851,7 +17854,7 @@
         "ability": "pop-up-window#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 17,
+        "tests": 18,
         "sweeps": 1
       },
       {
@@ -18595,7 +18598,7 @@
         "class": "conditional",
         "name": "Whenever the Corp takes bad publicity, breach HQ. You cannot access cards in the root of HQ during this breach.",
         "area": "area 8",
-        "tests": 27,
+        "tests": 34,
         "sweeps": 0
       },
       {
@@ -19111,14 +19114,14 @@
         "ability": "rex-campaign#2",
         "class": "conditional",
         "area": "area 11",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 2
       },
       {
         "ability": "rex-campaign#3",
         "class": "conditional",
         "area": "area 12",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 1
       }
     ],
@@ -19233,7 +19236,7 @@
         "class": "paid",
         "name": "ronin-damage",
         "area": "area 9",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 2
       }
     ],
@@ -21109,7 +21112,7 @@
         "class": "play",
         "name": "Host this operation on a rezzed piece of ice as a condition counter with \"Host ice gains barrier and gains '[subroutine] End the run.' after its other subroutines.\"",
         "area": "area 1",
-        "tests": 7,
+        "tests": 9,
         "sweeps": 2
       }
     ],
@@ -21462,7 +21465,7 @@
         "ability": "tallie-perrault#1",
         "class": "conditional",
         "area": "fidelity",
-        "tests": 12,
+        "tests": 15,
         "sweeps": 1
       },
       {
@@ -23975,7 +23978,7 @@
         "class": "paid",
         "name": "wyrm-weaken",
         "area": "area 11",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 5
       },
       {
