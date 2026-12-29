@@ -674,9 +674,7 @@ export function applyHostKinds(
       // or not, and the Runner learns nothing of an unrezzed host.
       hostCard(state, sourceId, action.hostId, { faceup: true });
       source.convertedInto = "counter";
-      // The engine marks an active Corp card rezzed; a Runner card is never
-      // rezzed (CR 8.1.4f).
-      if (source.side === "corp") markFaceupWithoutRez(source);
+      markFaceupWithoutRez(source);
       log(
         state,
         // Stryker disable next-line StringLiteral: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)

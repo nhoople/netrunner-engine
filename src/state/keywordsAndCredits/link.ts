@@ -12,9 +12,9 @@ import { abilitiesSuppressed } from "../continuous/abilities.js";
  * (CR 8.1.4a).
  */
 export function runnerLink(state: GameState): number {
-  let link = state.cards[state.runner.identityId]?.link ?? 0;
+  let link = state.cards[state.runner.identityId].link ?? 0;
   for (const id of state.runner.installed) {
-    if (!abilitiesSuppressed(state, id)) link += state.cards[id]?.link ?? 0;
+    if (!abilitiesSuppressed(state, id)) link += state.cards[id].link ?? 0;
   }
   return link;
 }

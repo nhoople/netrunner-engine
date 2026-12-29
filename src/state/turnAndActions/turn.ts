@@ -694,10 +694,7 @@ export function effectiveMemoryCost(state: GameState, cardId: string): number {
   if (!c) return 1;
   const printed = c.memoryCost ?? 1;
   if (abilitiesSuppressed(state, cardId)) return printed;
-  const thresh = c.memoryCostZeroIfLinkGte;
-  if (typeof thresh === "number" && runnerLink(state) >= thresh) {
-    return 0;
-  }
+  if (runnerLink(state) >= (c.memoryCostZeroIfLinkGte ?? Infinity)) return 0;
   const perPower = c.memoryCostPerPowerCounter ?? 0;
   if (perPower !== 0) {
     return printed + perPower * (c.powerCounters ?? 0);

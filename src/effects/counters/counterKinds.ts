@@ -395,6 +395,7 @@ export function applyCounterKinds(
             ),
           },
         ],
+        // Stryker disable next-line StringLiteral: equivalent: it is only written in the log
         logLine: `Rex Campaign — empty; choose benefit then trash.`,
       });
       return { ok: true };

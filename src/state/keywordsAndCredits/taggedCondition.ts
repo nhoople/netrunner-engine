@@ -25,6 +25,7 @@ export function markTrashWhenTagged(state: GameState): void {
       // Stryker disable next-line StringLiteral: equivalent: the key is only compared with itself
       abilityKey: "static:trash-when-tagged",
       effect: { op: "do", action: { kind: "trash_self" } },
+      // Stryker disable next-line StringLiteral: equivalent: it is only written in the log
       because: "the Runner is tagged",
     });
   }

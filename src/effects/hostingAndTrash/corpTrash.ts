@@ -185,8 +185,10 @@ export function markStaticHostTrashConditions(state: GameState): void {
       abilityKey: STATIC_TRASH_HOST_KEY,
       effect: { op: "do", action: { kind: "trash_corp_card", cardId: hostId } },
       because: weak
-        ? `${host.title} is at strength ${iceStrength(state, hostId)}`
-        : `${card.virusCounters} virus counters`,
+        ? // Stryker disable next-line StringLiteral: equivalent: it is only written in the log
+          `${host.title} is at strength ${iceStrength(state, hostId)}`
+        : // Stryker disable next-line StringLiteral: equivalent: it is only written in the log
+          `${card.virusCounters} virus counters`,
     });
   }
 }

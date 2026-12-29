@@ -1011,6 +1011,7 @@ export function markWorkshopInstalls(state: GameState): void {
         op: "do",
         action: { kind: "install_hosted_card_ignore_costs", cardId: ready },
       },
+      // Stryker disable next-line StringLiteral: equivalent: it is only written in the log
       because: `${state.cards[ready]!.title} has no power counters`,
     });
   }

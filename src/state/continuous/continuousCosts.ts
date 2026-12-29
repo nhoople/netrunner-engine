@@ -165,9 +165,7 @@ export function collectRunnerInstallCostDeltas(
       ),
     );
   }
-  if ((card.installCostReductionPerLink ?? 0) > 0 && runnerLink(state) > 0) {
-    push(-(card.installCostReductionPerLink! * runnerLink(state)));
-  }
+  push(-((card.installCostReductionPerLink ?? 0) * runnerLink(state)));
 
   if (card.type === "program" && state.turn.programsInstalledThisTurn === 0) {
     for (const id of state.runner.installed) {

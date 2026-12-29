@@ -3,7 +3,6 @@
  * Their handlers live in the area folders under `effects/`; the kind registry is `effects/coreKinds.ts`.
  * Part of the Effect IR in `effects/ir/`: import each name from the file that declares it.
  */
-import type { Side } from "../../state/types/shared.js";
 import type { ChoiceOption, Effect } from "./effect.js";
 import type { CreditTally, PumpDuration, SideRef } from "./shared.js";
 
@@ -1077,7 +1076,7 @@ export type OtherPrimitive =
   | { kind: "tdatd_oduduwa_encounter" }
   | { kind: "tdatd_oduduwa_place"; cardId: string; amount?: number }
   /** That side wins the game (Superdeep Borehole). */
-  | { kind: "end_game"; winner: Side }
+  | { kind: "end_game"; winner: "corp" }
   /** Whispers in Nalubaale (win) */
   | { kind: "win_contaminate" }
   | { kind: "win_embezzle" }

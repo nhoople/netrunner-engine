@@ -43,11 +43,11 @@ const TRASHED_WHEN_EMPTY: ReadonlySet<string> = new Set([
   "penumbral-toolkit",
 ]);
 
+const TRASH_IT = fx.do({ kind: "trash_self" });
+
 /** "Trash it and …": one instruction, with no checkpoint inside (CR 9.11.3). */
-function trashSelfAnd(...rest: Effect[]): Effect {
-  const trash = fx.do({ kind: "trash_self" });
-  if (rest.length === 0) return trash;
-  return { op: "seq", effects: [trash, ...rest], oneInstruction: true };
+function oneInstruction(...effects: Effect[]): Effect {
+  return { op: "seq", effects, oneInstruction: true };
 }
 
 /** What the card's "draw N" and "gain [click]" say beside its trash. */
@@ -63,8 +63,7 @@ function benefits(card: CardInstance): Effect[] {
 }
 
 /** The effect of the card's "when it is empty" ability, if it has one. */
-function whenEmpty(state: GameState, card: CardInstance): Effect | null {
-  if (!isEmpty(card) || !installedAbilitiesActive(state, card.id)) return null;
+function whenEmpty(card: CardInstance): Effect | null {
   if (card.winWhenBadPublicityCountersEmpty) {
     return fx.do({ kind: "end_game", winner: "corp" });
   }
@@ -78,9 +77,9 @@ function whenEmpty(state: GameState, card: CardInstance): Effect | null {
   if (card.rfgWhenPowerEmpty) return fx.do({ kind: "rfg_self" });
   // Urban Renewal: "trash it and do 4 meat damage".
   if (card.trashWhenPowerEmpty) {
-    return trashSelfAnd(
-      ...(card.onPowerCountersEmpty ? [card.onPowerCountersEmpty] : []),
-    );
+    return card.onPowerCountersEmpty
+      ? oneInstruction(TRASH_IT, card.onPowerCountersEmpty)
+      : TRASH_IT;
   }
   // Rex Campaign's own effect trashes it as well.
   if (card.onPowerCountersEmpty) return card.onPowerCountersEmpty;
@@ -93,7 +92,7 @@ function whenEmpty(state: GameState, card: CardInstance): Effect | null {
     card.clicksOnHostedEmpty ||
     TRASHED_WHEN_EMPTY.has(card.defId!)
   ) {
-    return trashSelfAnd(...benefits(card));
+    return oneInstruction(TRASH_IT, ...benefits(card));
   }
   return null;
 }
@@ -129,14 +128,11 @@ function whenFull(card: CardInstance): Effect | null {
     card.onHostedCreditsGte &&
     (card.hostedCredits ?? 0) >= card.onHostedCreditsGte.amount
   ) {
-    return {
-      op: "seq",
-      effects: [
-        card.onHostedCreditsGte.effect,
-        trashSelfAnd(...benefits(card)),
-      ],
-      oneInstruction: true,
-    };
+    return oneInstruction(
+      card.onHostedCreditsGte.effect,
+      TRASH_IT,
+      ...benefits(card),
+    );
   }
   return null;
 }
@@ -147,7 +143,7 @@ function counterConditions(
 ): { card: CardInstance; empty: boolean; effect: Effect }[] {
   return Object.values(state.cards).flatMap((card) => {
     const empty = isEmpty(card);
-    const effect = empty ? whenEmpty(state, card) : whenFull(card);
+    const effect = empty ? whenEmpty(card) : whenFull(card);
     if (!effect || !installedAbilitiesActive(state, card.id)) return [];
     return [{ card, empty, effect }];
   });
@@ -161,8 +157,10 @@ export function markCounterConditions(state: GameState): void {
   for (const { card, empty, effect } of counterConditions(state)) {
     markStaticCondition(state, {
       sourceId: card.id,
+      // Stryker disable next-line StringLiteral: equivalent: the key is only compared with itself
       abilityKey: empty ? "static:when-empty" : "static:when-full",
       effect,
+      // Stryker disable next-line StringLiteral: equivalent: it is only written in the log
       because: empty ? "it is empty" : "it hosts enough counters",
     });
   }

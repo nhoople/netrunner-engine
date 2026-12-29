@@ -244,7 +244,7 @@ export function installBlockReason(
     return `${card.title} requires the Corp to have ${needBp} bad publicity.`;
   }
   const needLink = card.installRequiresLinkGte ?? 0;
-  if (needLink > 0 && runnerLink(state) < needLink) {
+  if (runnerLink(state) < needLink) {
     return `${card.title} requires link ${needLink}.`;
   }
   if (

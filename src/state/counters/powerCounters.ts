@@ -57,7 +57,6 @@ export function placePowerCounters(
   card: CardInstance,
   amount: number,
 ): void {
-  if (amount <= 0) return;
   setPowerCounters(state, card, (card.powerCounters ?? 0) + amount);
 }
 
@@ -80,12 +79,7 @@ function setPowerCounters(
 ): void {
   card.powerCounters = amount;
   syncEtrPerPowerCounterSubs(card, state);
-  if (
-    card.handSizePerPowerCounter ||
-    card.runnerHandSizePenaltyPerPowerCounter
-  ) {
-    recomputeRunnerMaxHandSize(state);
-  }
+  recomputeRunnerMaxHandSize(state);
 }
 
 /**

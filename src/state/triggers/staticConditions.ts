@@ -31,6 +31,7 @@ export function noteStaticConditionWaits(
   state: GameState,
   { sourceId, abilityKey }: { sourceId: string; abilityKey: string },
 ): void {
+  // Stryker disable next-line ArrayDeclaration: equivalent: no ability has that source
   (state.turn.staticConditionsWaiting ??= []).push({ sourceId, abilityKey });
 }
 
@@ -42,8 +43,10 @@ function waits(
   if (!windowStillResolving(state) && !state.pendingEffectContinuation) {
     state.turn.staticConditionsWaiting = undefined;
   }
-  return (state.turn.staticConditionsWaiting ?? []).some(
-    (w) => w.sourceId === sourceId && w.abilityKey === abilityKey,
+  return (
+    state.turn.staticConditionsWaiting?.some(
+      (w) => w.sourceId === sourceId && w.abilityKey === abilityKey,
+    ) ?? false
   );
 }
 

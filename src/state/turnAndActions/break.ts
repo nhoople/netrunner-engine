@@ -690,7 +690,7 @@ export function declaredBreakBlock(
     // The ice's own server counts, not the attacked one: Konjin can have the
     // Runner encounter ice that protects another server (CR 6.1.3c, 6.5.9a).
     const mark = currentMark(state);
-    if (!mark || !state.servers[mark]?.ice.includes(iceId)) {
+    if (!mark || !state.servers[mark].ice.includes(iceId)) {
       return block(`${breaker.title} can only break ice protecting the mark.`, [
         CR.encounterBreakPaw,
       ]);

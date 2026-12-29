@@ -16,7 +16,6 @@ import type { Primitive } from "../ir/primitive.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { dropCandidate } from "../../state/access/candidateZones.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
-import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
 import { controllerOf, trashCard } from "../../state/hostingAndTrash/trash.js";
 import { unhostCard } from "../../state/hostingAndTrash/host.js";
 import { fireOnAgendaAddedToRunnerScore } from "../../state/hostingAndTrash/trashHooks.js";
@@ -38,9 +37,6 @@ function addSourceToScoreArea(
   side: "corp" | "runner",
 ): boolean {
   if (!uninstallCard(state, card.id, "score-area", { scoreSide: side })) {
-    removeCardFromCurrentZone(state, card.id);
-    // Leaving its host ends the host relationship (CR 1.13.12).
-    unhostCard(state, card.id);
     moveCard(state, card.id, zoneIdForScoreArea(side));
   }
   if (card.zone !== zoneIdForScoreArea(side)) return false;
