@@ -40,7 +40,7 @@ import {
   toTurnBeginChoice,
   payFromCards,
 } from "../../helpers/game.js";
-import { setZone } from "../../helpers/setup.js";
+import { putCard, setZone } from "../../helpers/setup.js";
 import {
   atCorpAction,
   atRunnerAction,
@@ -829,6 +829,15 @@ describe("bad publicity the Corp takes, however it is given (CR 10.6.1, 9.9.5)",
       expect(after.corp.credits - s.corp.credits).toBe(3);
     },
   );
+
+  it("Tallie Perrault's bad publicity and tag are one instruction: the tag comes, and may be prevented with Decoy, before Raymond Flint's breach (CR 9.11.1, 10.3.5)", () => {
+    const s = tallieOffered("neural-emp");
+    putCard(s, "raymond-flint", "runner:installed");
+    const after = takeOffer(s);
+    expect(after.corp.badPublicity).toBe(1);
+    expect(after.pendingTags).toBeTruthy();
+    expect(after.pendingStandaloneBreach).toBeFalsy();
+  });
 
   it.each(operations)(
     "the tag Tallie Perrault takes after %s may be prevented with Decoy (CR 10.5.1, 9.9.5)",

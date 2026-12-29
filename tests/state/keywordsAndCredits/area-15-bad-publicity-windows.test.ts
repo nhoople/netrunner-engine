@@ -16,6 +16,8 @@ import {
   grantTldrSubroutineCopies,
   syncHostedSubBoost,
 } from "../../../src/timing/graph/stepHelpers.js";
+import { startTrace } from "../../../src/state/turnAndActions/trace.js";
+import { evalEffect } from "../../../src/effects/eval.js";
 import { setPrintedPlay } from "../../../src/effects/abilityRecord.js";
 import type { Effect } from "../../../src/effects/ir/effect.js";
 import { CR } from "../../../src/timing/labels.js";
@@ -48,8 +50,7 @@ import {
   toCorpAction,
   toRunnerAction,
 } from "../../helpers/game.js";
-import { hostCard, setZone } from "../../helpers/setup.js";
-import { collectHostedConditionSubsBeforePrinted } from "../../../src/state/continuous/continuousSubs.js";
+import { hostCard, putCard, setZone } from "../../helpers/setup.js";
 import { step, walk } from "../../helpers/walk.js";
 
 beforeAll(() => {
@@ -233,19 +234,16 @@ describe("Ireress's subroutines follow the Corp's bad publicity during the encou
   });
 
   it("the first one goes after the one Wetwork Refit gives before the others (CR 9.8.3a, 9.8.3e)", () => {
-    const s = marked();
+    let s = newGame({ hq: ["ireress", "marker"] });
+    s = corpInstall(s, IRERESS, { ice: "hq" });
     hostCard(s, "wetwork-refit", IRERESS);
-    // Its subroutine, as the start of the encounter would have given it, with
-    // the second copy TL;DR makes.
-    const [refit] = collectHostedConditionSubsBeforePrinted(s, IRERESS);
-    const sub = { id: refit!.subId, text: refit!.text, effect: refit!.effect };
-    s.cards[IRERESS]!.subroutines!.unshift(sub, {
-      ...sub,
-      id: `${sub.id}-tldr-copy`,
-    });
-    resetEncounterBreaks(s.run!.encounter!, 3);
+    s = encounterIreress(endTurn(s));
+    const [REFIT] = texts(s);
+    s.turn.dadDuplicateSubsOnNextIceEncounter = true; // what TL;DR's subroutine arms
+    grantTldrSubroutineCopies(s, IRERESS);
+    resetEncounterBreaks(s.run!.encounter!, 2);
     takeBadPublicity(s, 1);
-    expect(texts(s)).toEqual([sub.text, sub.text, LOSE, "End the run."]);
+    expect(texts(s)).toEqual([REFIT, REFIT, LOSE]);
   });
 
   it("the first one goes after the one Warden Fatuma gives before the others (CR 9.8.3a, 9.8.3e)", () => {
@@ -253,8 +251,19 @@ describe("Ireress's subroutines follow the Corp's bad publicity during the encou
     s = corpInstall(s, IRERESS, { ice: "hq" });
     s = corpInstall(s, "warden-fatuma-1", "new");
     s = rez(s, "warden-fatuma-1");
-    s.cards[IRERESS]!.subtypes = [...s.cards[IRERESS]!.subtypes!, "bioroid"]; // Panchatantra
     s = step(toRunnerAction(endTurn(s)), { type: "basic_run", serverId: "hq" });
+    // What Panchatantra does once the Runner has named the subtype.
+    evalEffect(
+      { state: s, sourceId: IRERESS },
+      {
+        op: "do",
+        action: {
+          kind: "panchatantra_apply_subtype",
+          iceId: IRERESS,
+          subtype: "bioroid",
+        },
+      },
+    );
     s = walk(s, (x) => x.run?.encounter?.iceId === IRERESS, { rez: [IRERESS] });
     const CLICK = "The Runner loses [click].";
     expect(texts(s)).toEqual([CLICK]);
@@ -267,23 +276,15 @@ describe("Ireress's subroutines follow the Corp's bad publicity during the encou
     takeBadPublicity(s, 2);
     removeBadPublicity(s, 1);
     expect(texts(s)).toEqual([LOSE, "End the run."]);
-    // The one left has its second copy from TL;DR beside it, and stays so.
+    // The same with a second copy of each from TL;DR.
     takeBadPublicity(s, 1);
-    const [first, second, end] = subs(s);
-    s.cards[IRERESS]!.subroutines = [
-      first!,
-      { ...first!, id: `${first!.id}-tldr-copy` },
-      second!,
-      end!,
-    ];
-    resetEncounterBreaks(s.run!.encounter!, 4);
+    s.turn.dadDuplicateSubsOnNextIceEncounter = true; // what TL;DR's subroutine arms
+    grantTldrSubroutineCopies(s, IRERESS);
+    resetEncounterBreaks(s.run!.encounter!, 6);
+    const [one, oneCopy, , twoCopy, end, endCopy] = subs(s);
     removeBadPublicity(s, 1);
-    expect(subs(s).map((sub) => sub.id)).toEqual([
-      first!.id,
-      `${first!.id}-tldr-copy`,
-      end!.id,
-    ]);
-    expect(broken(s)).toHaveLength(3);
+    expect(subs(s)).toEqual([one, oneCopy, twoCopy, end, endCopy]);
+    expect(broken(s)).toHaveLength(5);
   });
 
   it("the broken mark of another card's subroutine moves with it", () => {
@@ -301,10 +302,8 @@ describe("Ireress's subroutines follow the Corp's bad publicity during the encou
 
   it("the one Sub Boost gives goes when Sub Boost does, and Ireress's own stays (CR 1.15.3)", () => {
     const s = boosted();
-    const ice = s.cards[IRERESS]!;
-    ice.hostedCardIds = [];
-    s.cards["sub-boost-1"]!.hostId = undefined;
-    syncHostedSubBoost(s, IRERESS);
+    trashCard(s, "sub-boost-1", { by: "corp", cause: "ability" });
+    syncHostedSubBoost(s, IRERESS); // as the next encounter with it starts
     expect(texts(s)).toEqual([LOSE]);
   });
 
@@ -604,6 +603,27 @@ describe("an ability whose sentences are separate instructions waits for the bre
     s = act(s, { type: "resolve_trace" });
     expect(badPublicity(s)).toBe(1);
     expect(breaching(s)).toBe(true);
+  });
+
+  it("a trace's result that empties the credit pool, then asks the Runner to gain some, is one instruction: Dadiana Chacon stays (CR 9.11.1, 10.3.5)", () => {
+    let s = flint();
+    const { id } = putCard(s, "dadiana-chacon", "runner:installed");
+    s.runner.credits = 2;
+    startTrace(s, s.corp.identityId, 5, {
+      op: "seq",
+      oneInstruction: true,
+      effects: [
+        fx.do({ kind: "lose_credits", side: "runner", amount: 2 }),
+        ASK("runner"),
+      ],
+    });
+    s = step(s, { type: "boost_trace", credits: 0 });
+    s = step(s, { type: "spend_link", amount: 0 });
+    s = act(s, { type: "resolve_trace" });
+    expect(s.runner.credits).toBe(0);
+    s = act(s, { type: "choose_option", optionId: "one" });
+    expect(s.runner.credits).toBe(1);
+    expect(s.runner.installed).toContain(id);
   });
 
   it("a [click] ability that asks something after the breach is one action, over only with the answer (CR 9.2.8d)", () => {

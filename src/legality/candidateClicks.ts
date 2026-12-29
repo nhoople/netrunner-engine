@@ -394,6 +394,7 @@ export function addClickActionCandidates(
     const card = state.cards[a.cardId];
     if (!card) continue;
     const refused =
+      // Stryker disable next-line ConditionalExpression: equivalent: a Runner card names no server and has none of the Corp's limits, so both ask the same installBlockReason
       card.side === "corp"
         ? corpInstallDestinationRefusal(state, card, a.destination)
         : installBlockReason(state, card);

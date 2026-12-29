@@ -1,8 +1,7 @@
 /**
  * Conditional abilities whose data was loaded and whose moment was not called.
  */
-import { replaceIdentity } from "../../helpers/setup.js";
-import { setZone } from "../../helpers/setup.js";
+import { putCard, replaceIdentity, setZone } from "../../helpers/setup.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -423,14 +422,13 @@ describe("stored conditional triggers", () => {
     function twoBugs(): GameState {
       const s = createInitialState();
       for (const id of ["bug-1", "bug-2"]) {
-        s.cards[id] = instantiateCard("bug", id, "runner:installed");
-        s.cards[id].onCorpDrawCard = fx.do({
+        putCard(s, "bug", "runner:installed");
+        s.cards[id]!.onCorpDrawCard = fx.do({
           kind: "gain_credits",
           side: "runner",
           amount: 1,
         });
       }
-      setZone(s, "runner:installed", ["bug-1", "bug-2"]);
       s.runner.credits = 0;
       return s;
     }

@@ -50,8 +50,6 @@ export function gameStartIsStartingAmounts(identity: CardInstance): boolean {
 }
 
 export function applyStartingAmounts(state: GameState): void {
-  if (state.turn.startingAmountsApplied) return;
-  state.turn.startingAmountsApplied = true;
   for (const id of [state.corp.identityId, state.runner.identityId]) {
     const identity = state.cards[id];
     if (!identity || abilitiesSuppressed(state, id)) continue;

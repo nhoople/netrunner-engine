@@ -754,8 +754,6 @@ export interface TurnBookkeeping {
   runnerInstalledProgramOrHardwareThisTurn?: boolean;
   /** The Runner has installed a card this turn (Housekeeping). */
   runnerInstalledCardThisTurn?: boolean;
-  /** The amounts an identity starts the game with are in place (CR 1.6.1a). */
-  startingAmountsApplied?: boolean;
   /** Edward Kim: the Runner has accessed an operation this turn. */
   firstAccessedOperationTrashedFreeThisTurn?: boolean;
   /** Enhanced Login Protocol: the Runner took the basic run action this turn. */

@@ -6,6 +6,7 @@ import { takeBadPublicity } from "../../../src/state/keywordsAndCredits/badPubli
 import { resumePendingOnCorpDrawCard } from "../../../src/state/triggers/storedTriggers.js";
 import { moveCard } from "../../../src/state/zones.js";
 import { putCard, setZone } from "../../helpers/setup.js";
+import { noteRunnerRigTurnBegin } from "../../../src/state/turnAndActions/runnerTurnBeginHooks.js";
 import { openAsChoice, identityZone } from "../../rulings/rulings-helpers.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -1898,9 +1899,35 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     ).toBe(true);
   });
 
-  it("marks Runner turn-begin at 10.3.1a (phase 3 scanner)", async () => {
-    const { noteRunnerRigTurnBegin } =
-      await import("../../../src/state/turnAndActions/runnerTurnBeginHooks.js");
+  it('"when your turn begins, if the Corp has no bad publicity" is met only with none (CR 9.6.5c, 10.6.1)', () => {
+    const met = (badPublicity: number) => {
+      const s = createInitialState();
+      const { id } = putCard(s, "daily-casts", "runner:installed", {
+        id: "casts",
+      });
+      s.cards[id]!.onTurnBegin = undefined;
+      // No card in the pinned catalog has the ability yet.
+      s.cards[id]!.onTurnBeginIfCorpNoBadPublicity = fx.gainCredits(
+        "runner",
+        1,
+      );
+      s.corp.badPublicity = badPublicity;
+      noteRunnerRigTurnBegin(s, id);
+      return s.turn.runnerTurnBeginPending ?? [];
+    };
+    expect(met(0)).toEqual([
+      {
+        cardId: "casts",
+        controller: "runner",
+        abilityKey: "on-turn-begin-if-corp-no-bp",
+        effectKey: "onTurnBeginIfCorpNoBadPublicity",
+        logLine: expect.stringMatching(/^Daily Casts .*no bad publicity/),
+      },
+    ]);
+    expect(met(1)).toEqual([]);
+  });
+
+  it("marks Runner turn-begin at 10.3.1a (phase 3 scanner)", () => {
     const s = createInitialState();
     const aesop = instantiateCard(
       "aesops-pawnshop",

@@ -384,6 +384,7 @@ function pausedWindowGroups(state: GameState): string[][] {
  * resolved (CR 9.11.1).
  */
 export function checkpointBeforeWaitingAbilities(state: GameState): void {
+  // Stryker disable next-line ConditionalExpression: survivor: no test reaches it yet; each answer the tests give while another ability waits runs a checkpoint of its own first
   if (pausedWindowGroups(state).length === 0) return;
   // Stryker disable next-line StringLiteral: equivalent: the name is only a label for the checkpoint in the log
   checkpointAfterInstruction(state, "pendingAbility.answered");

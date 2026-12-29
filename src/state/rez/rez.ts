@@ -1260,7 +1260,7 @@ function runRezSteps(
       (!waitedBefore && windowStillResolving(state));
     if (waits && i + 1 < steps.length) {
       const windowId = currentReactionWindow(state)?.id;
-      deferRezFrom(state, cardId, how, i + 1, windowId, true);
+      deferRezFrom(state, cardId, how, i + 1, windowId);
       return;
     }
   }
@@ -1273,7 +1273,6 @@ function deferRezFrom(
   how: RezPaid,
   from: number,
   windowId: string | undefined,
-  afterAbility = false,
 ): void {
   deferContinuationBefore(state, {
     sourceId: cardId,
@@ -1283,7 +1282,7 @@ function deferRezFrom(
     windowId,
     // The ability that paused has then finished an instruction: its checkpoint
     // and what that triggers come first (CR 10.3.5, 10.3.2).
-    ...(afterAbility ? { checkpointFirst: true } : {}),
+    checkpointFirst: true,
     waitsForAbilities: true,
   });
 }

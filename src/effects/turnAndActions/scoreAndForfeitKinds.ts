@@ -102,6 +102,7 @@ export function applyScoreAndForfeitKinds(
         // "For each bad publicity taken this way": none that a trace prevented
         // (CR 9.9.5b, 9.12.2c), and nothing to gain when none is taken.
         const effects: Effect[] =
+          // Stryker disable next-line ConditionalExpression: equivalent: taking 0 and gaining credits for none taken do nothing
           n === 0
             ? []
             : [
@@ -113,6 +114,7 @@ export function applyScoreAndForfeitKinds(
                   op: "do",
                   action: {
                     kind: "gain_credits",
+                    // Stryker disable next-line StringLiteral: equivalent: the tally names who gains
                     side: "corp",
                     amount: 0,
                     tally: { count: "bad_publicity_taken_this_way", per: 5 },

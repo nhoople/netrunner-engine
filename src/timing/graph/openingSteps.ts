@@ -1,6 +1,5 @@
 /** Opening steps before the first turn (CR 1.6.1a identities that alter setup, 1.6.6 starting hands, 1.6.6a mulligans, 1.6.7a before the first turn), part of STEPS in timing/graph.ts. */
 import { opening } from "./stepHelpers.js";
-import { applyStartingAmounts } from "../../state/setupAndEnd/startingAmounts.js";
 import {
   drawStartingHand,
   setAsideBeforeStartingHand,
@@ -84,7 +83,6 @@ export const OPENING_STEP_DEFS: Record<string, TimingStepDef> = {
     "corp.gainClicks",
     {
       onResolve: (s) => {
-        applyStartingAmounts(s);
         fireOnGameStartSetup(s);
         const identity = s.cards[s.corp.identityId];
         if (

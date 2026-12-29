@@ -38,7 +38,8 @@ function recountIn(
   state: GameState,
   encounter: NonNullable<RunState["encounter"]>,
 ): void {
-  const ice = state.cards[encounter.iceId]!;
+  const ice = state.cards[encounter.iceId];
+  if (!ice) return;
   const id = firstDecl(ice, "per_bad_publicity")?.subroutine.id;
   const subs = (ice.subroutines ??= []);
   const change = (at: number, removed: number, added: Subroutine[]): void => {
