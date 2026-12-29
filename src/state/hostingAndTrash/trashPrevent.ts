@@ -274,6 +274,12 @@ export function acceptPendingInstalledTrash(
     return;
   }
   const id = pending.cardId;
+  if (state.trashingTogether) {
+    // It leaves with the others, once each is decided (CR 9.12.2a).
+    state.trashingTogether.going.push({ id, zone: state.cards[id]!.zone });
+    state.pendingTrashPrevent = null;
+    return;
+  }
   // The trash goes ahead as the same player's (CR 1.14.5, 1.14.5a).
   const by = pending.by ?? null;
   const cause = pending.cause ?? null;

@@ -12,6 +12,8 @@ import {
 } from "../../state/keywordsAndCredits/spendCredits.js";
 import { jackOutRefusal } from "../../state/run/jackOutCosts.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
+import { currentReactionWindow } from "../../state/triggers/pendingAbilities.js";
+import { deferContinuationAfter } from "../continuation.js";
 import { resumeExposeUpTo } from "../visibility/exposeAndReveal.js";
 import {
   applyPrimitive,
@@ -383,6 +385,20 @@ export function applyDamageAndPreventionKinds(
       trashCardsTogether(state, [...toTrash, ...state.runner.hand], {
         by: controllerOf(state, sourceId),
       });
+      if (state.trashingTogether) {
+        // The next instructions wait until the Runner has decided which of
+        // those cards to save (CR 9.1.2, 9.9.4).
+        deferContinuationAfter(state, {
+          sourceId,
+          effects: [
+            fx.do({ kind: "lose_all_credits", side: "runner" }),
+            fx.removeAllTags(),
+          ],
+          windowId: currentReactionWindow(state)?.id,
+          checkpointFirst: true,
+        });
+        return { ok: true };
+      }
       loseCredits(state, "runner", creditsInPool(state, "runner"), sourceId);
       removeTags(state, "all", "runner");
       return { ok: true };

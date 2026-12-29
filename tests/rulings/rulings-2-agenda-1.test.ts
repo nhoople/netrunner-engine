@@ -188,7 +188,8 @@ describe("Armed Intimidation", () => {
       cardId: "decoy-1",
       abilityId: "decoy-prevent-tag",
     });
-    s = act(s, { type: "accept_tags" });
+    // Nothing else can prevent the other tag, so the Runner has it now.
+    expect(s.pendingTags ?? null).toBeNull();
     expect(s.runner.tags).toBe(1);
     expect(s.runner.discardPile).toContain("decoy-1");
   });

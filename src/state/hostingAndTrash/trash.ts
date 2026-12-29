@@ -227,8 +227,10 @@ function corpCannotTrash(
  * trashed simultaneously (CR 9.12.2a), so Skorpios Defense Systems sees the
  * Runner cards among them as one set and Buffer Drive one batch (CR 9.1.8b,
  * 10.4.3). Each card still goes through `trashCard` with `options`; one that
- * cannot be trashed is known before any of the others leaves. Returns the ids
- * that left their zone.
+ * cannot be trashed is known before any of the others leaves. While an
+ * interrupt can prevent the trash of one of them, none leaves: the window is
+ * on the whole instruction (CR 1.15.2, 9.9.4), and `goOnTrashingTogether`
+ * trashes them once it closes. Returns the ids that left their zone.
  */
 export function trashCardsTogether(
   state: GameState,
@@ -239,6 +241,7 @@ export function trashCardsTogether(
   const trashable = ids.filter(
     (id) => !corpCannotTrash(state, id, options.by ?? null),
   );
+  if (openTrashPreventForSet(state, trashable, options)) return trashed;
   beginGripOrStackTrashBatch(state);
   for (const id of trashable) {
     const card = state.cards[id];
@@ -249,6 +252,62 @@ export function trashCardsTogether(
   }
   endGripOrStackTrashBatch(state);
   return trashed;
+}
+
+/** Open the interrupt window on a set, if an ability can prevent part of it. */
+function openTrashPreventForSet(
+  state: GameState,
+  ids: readonly string[],
+  options: TrashOptions,
+): boolean {
+  if (state.pendingTrashPrevent || state.trashingTogether) return false;
+  state.trashingTogether = {
+    undecided: ids.flatMap((id) => {
+      const zone = state.cards[id]?.zone;
+      return zone === undefined ? [] : [{ id, zone }];
+    }),
+    going: [],
+    by: options.by ?? null,
+    ...(options.cause ? { cause: options.cause } : {}),
+  };
+  if (openTrashPreventForNextOfSet(state, state.trashingTogether)) return true;
+  delete state.trashingTogether;
+  return false;
+}
+
+/** Ask about the next card of the set whose trash an ability can prevent. */
+function openTrashPreventForNextOfSet(
+  state: GameState,
+  set: NonNullable<GameState["trashingTogether"]>,
+): boolean {
+  for (let next = set.undecided.shift(); next; next = set.undecided.shift()) {
+    // Fall Guy may have paid its own trash as a cost in this window.
+    if (state.cards[next.id]?.zone !== next.zone) continue;
+    if (maybeOpenTrashPrevent(state, next.id, set.by, set.cause ?? null))
+      return true;
+    set.going.push(next);
+  }
+  return false;
+}
+
+/**
+ * The Runner has decided on one card of a set trashed together: go on to the
+ * next one an ability can save, then trash the rest as one set (CR 9.12.2a).
+ */
+export function goOnTrashingTogether(state: GameState): void {
+  const set = state.trashingTogether;
+  if (!set || state.pendingTrashPrevent) return;
+  if (openTrashPreventForNextOfSet(state, set)) return;
+  delete state.trashingTogether;
+  const ids = set.going
+    .filter(({ id, zone }) => state.cards[id]?.zone === zone)
+    .map(({ id }) => id);
+  state.suppressTrashPrevent = true;
+  try {
+    trashCardsTogether(state, ids, { by: set.by, cause: set.cause });
+  } finally {
+    state.suppressTrashPrevent = false;
+  }
 }
 
 /**

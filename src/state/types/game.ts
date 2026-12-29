@@ -242,6 +242,18 @@ export interface GameState {
     /** Why the card is being trashed, kept through the window (CR 1.14.5). */
     cause?: TrashCause | null;
   } | null;
+  /**
+   * Cards one instruction trashes together, while the interrupt window on it
+   * is open: none leaves until each has been decided (CR 1.15.2, 9.12.2a).
+   */
+  trashingTogether?: {
+    /** Cards the Runner has not yet passed on, with the zone each was in. */
+    undecided: { id: string; zone: string }[];
+    /** Cards nothing prevented, which will be trashed together. */
+    going: { id: string; zone: string }[];
+    by: "corp" | "runner" | null;
+    cause?: TrashCause;
+  };
   /** When true, skip trash-prevent interrupt (accepting pending trash). */
   suppressTrashPrevent?: boolean;
   /**

@@ -272,9 +272,6 @@
     "src/state/cardFlags/cardDeclarations.ts#onSuccessfulRunEnded": [
       "additionalClickNextTurnOnSuccessfulRunEndIfRunnerLt6cOrNoClicks"
     ],
-    "src/state/cardFlags/cardDeclarations.ts#onTagsRemoved": [
-      "netAnalyticsMayDrawWhenRunnerAvoidsOrRemovesTags"
-    ],
     "src/state/cardFlags/cardDeclarations.ts#runnerCannotTrashWhileRezzed": [
       "cannotBeTrashedByRunnerWhileRezzed"
     ],
@@ -344,9 +341,6 @@
     "src/state/hostingAndTrash/trash.ts#trashCorpCard": [
       "mayShuffleIntoRdWhenTrashed",
       "onTrashWhileAccessed"
-    ],
-    "src/state/hostingAndTrash/trashHooks.ts#fireMeatDamageWhenRunnerTakesTags": [
-      "meatDamageWhenRunnerTakesTags"
     ],
     "src/state/hostingAndTrash/trashHooks.ts#noteFirstInstallInServerRootThisTurn": [
       "onFirstInstallInThisServerRootThisTurn"

@@ -608,10 +608,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.runner.clicks = 4;
     runKind(s, "q-1", "lose_qianju_click_prevent_tag_until_next_turn");
     expect(s.runner.clicks).toBe(3);
-    expect(
-      (s.runner as { qianjuPreventTagUntilNextTurn?: boolean })
-        .qianjuPreventTagUntilNextTurn,
-    ).toBe(true);
+    expect(s.runner.tagsPreventedNextTime).toBe(1);
   });
 
   it("Assimilator: turns a facedown installed card faceup", () => {

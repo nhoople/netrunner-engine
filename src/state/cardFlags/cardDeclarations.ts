@@ -803,6 +803,22 @@ export function onProgramOrHardwareInstalled(
   cardId: string,
   from: ZoneId,
 ): void {
+  offerOnProgramOrHardwareInstalled(state, cardId, from);
+  // After the Runner's own offer, which is open first if there is one.
+  const installed = state.cards[cardId];
+  if (
+    installed &&
+    ((installed.subtypes ?? []).includes("icebreaker") || installed.breaker)
+  ) {
+    offerBetterCitizenTag(state, "installs an icebreaker");
+  }
+}
+
+function offerOnProgramOrHardwareInstalled(
+  state: GameState,
+  cardId: string,
+  from: ZoneId,
+): void {
   const installed = state.cards[cardId];
   if (!installed) return;
   if (installed.powerCountersOnInstallFromUnusedMu) {
@@ -892,16 +908,17 @@ export function onProgramOrHardwareInstalled(
       return;
     }
   }
-  if (
-    !state.turn.betterCitizenFiredThisTurn &&
-    ((installed.subtypes ?? []).includes("icebreaker") || installed.breaker)
-  ) {
-    maybeBetterCitizen(state, "installs an icebreaker");
-  }
 }
 
-function maybeBetterCitizen(state: GameState, reason: string): void {
+/**
+ * Better Citizen Program: "The first time the Runner plays a run event or
+ * installs an icebreaker program each turn, you may give the Runner 1 tag."
+ * The first time counts whether or not a copy was active for it (CR 9.6.5c),
+ * and each copy has its own offer (CR 9.2.8d).
+ */
+function offerBetterCitizenTag(state: GameState, reason: string): void {
   if (state.turn.betterCitizenFiredThisTurn) return;
+  state.turn.betterCitizenFiredThisTurn = true;
   for (const card of Object.values(state.cards)) {
     if (abilitiesSuppressed(state, card.id)) continue;
     if (!card?.mayTagOnFirstRunEventOrIcebreakerInstallEachTurn) continue;
@@ -913,13 +930,11 @@ function maybeBetterCitizen(state: GameState, reason: string): void {
       !card.rezzed
     )
       continue;
-    state.turn.betterCitizenFiredThisTurn = true;
-    offer(state, card.id, "corp", [
-      { id: "decl:tag", label: "Give the Runner 1 tag" },
+    offerInTurn(state, card.id, "corp", [
+      { id: `decl:tag:${card.id}`, label: "Give the Runner 1 tag" },
       { id: "decl:decline", label: "Decline" },
     ]);
     log(state, `${card.title} — ${reason}.`);
-    return;
   }
 }
 
@@ -929,14 +944,14 @@ export function onRunnerEventPlayed(state: GameState, cardId: string): void {
   if (playedCard) noteAzmariNamedTypeMatch(state, playedCard);
   const event = state.cards[cardId];
   if (event && (event.subtypes ?? []).includes("run"))
-    maybeBetterCitizen(state, "plays a run event");
+    offerBetterCitizenTag(state, "plays a run event");
   if (!state.turn.cometEventPlayedThisTurn) {
     state.turn.cometEventPlayedThisTurn = true;
     for (const id of state.runner.installed) {
       if (abilitiesSuppressed(state, id)) continue;
       const comet = state.cards[id];
       if (!comet?.onFirstEventEachTurnMayPlayAnother) continue;
-      offer(state, id, "runner", [
+      offerInTurn(state, id, "runner", [
         {
           id: "decl:comet",
           label: "Play another event without spending a click",
@@ -967,6 +982,23 @@ export function openOfferInTurn(
     return;
   }
   evalEffect({ state, sourceId }, effect);
+}
+
+/** `offer`, waiting its turn behind a choice already open (CR 9.2.8d). */
+function offerInTurn(
+  state: GameState,
+  sourceId: string,
+  chooser: Side,
+  options: Array<{ id: string; label: string }>,
+): void {
+  openOfferInTurn(
+    state,
+    sourceId,
+    fx.choose(
+      chooser,
+      options.map((option) => ({ ...option, effect: noop(chooser) })),
+    ),
+  );
 }
 
 export function onCorpAbilityGainedCredits(state: GameState): void {
@@ -1032,14 +1064,16 @@ export function onRunnerTrashedFromServer(
     const card = state.cards[id];
     if (
       !card?.rezzed ||
-      !card.mayPayCreditsToTagWhenRunnerTrashesFromThisServerOrRoot
+      !card.mayPayCreditsToTagWhenRunnerTrashesFromThisServerOrRoot ||
+      // The Corp cannot choose to pay a cost they cannot pay (CR 1.16.1).
+      !canSpendCredits(state, "corp", 1, creditUseOf(state, id))
     )
       continue;
-    offer(state, id, "corp", [
+    // Each copy has its own offer (CR 9.2.8d).
+    offerInTurn(state, id, "corp", [
       { id: `decl:overseer:${id}`, label: "Pay 1¢ to give a tag" },
       { id: "decl:decline", label: "Decline" },
     ]);
-    return;
   }
 }
 
@@ -1303,9 +1337,9 @@ export function resolveDeclaration(
     log(state, `Comet — the next event this turn does not spend a click.`);
     return "ok";
   }
-  if (optionId === "decl:tag") {
+  if (optionId.startsWith("decl:tag:")) {
     log(state, `Better Citizen Program — give 1 tag.`);
-    giveTags(state, 1, state.pendingChoice?.sourceId ?? "");
+    giveTags(state, 1, optionId.slice("decl:tag:".length));
     return "ok";
   }
   if (optionId.startsWith("decl:overseer:")) {

@@ -319,7 +319,9 @@ export function giveTags(
     return;
   }
   const answerFirst = avoided && conditionsNoted(state);
-  if (!answerFirst && (expected <= 0 || !hasPayableTagInterrupt(state))) {
+  // The value may be modified at 0 too (CR 9.9.7a), so the window opens for an
+  // interrupt that can still be used.
+  if (!answerFirst && !hasPayableTagInterrupt(state)) {
     takeTags(state, expected);
     return;
   }

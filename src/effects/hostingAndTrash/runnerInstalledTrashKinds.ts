@@ -172,6 +172,8 @@ export function applyRunnerInstalledTrashKinds(
       const trashed = trashCardsTogether(state, targets, {
         by: whoTrashes(state, sourceId, targets[0]!),
       });
+      // Each card's trash is logged once the Runner has decided what to save.
+      if (state.trashingTogether) return { ok: true };
       log(
         state,
         `Trash ${trashed.length} installed resource(s) (CR ${CR.trashing.number}).`,

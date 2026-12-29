@@ -204,7 +204,10 @@ import {
 } from "../timing/machine.js";
 import { fireOnCorpBasicClickForCreditOrDraw } from "../state/triggers/miscConditionalHooks.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
-import { trashCard } from "../state/hostingAndTrash/trash.js";
+import {
+  goOnTrashingTogether,
+  trashCard,
+} from "../state/hostingAndTrash/trash.js";
 import { chooseOption, goOnAfterAnswer } from "./chooseOption.js";
 import { applyAccessAction } from "./accessActions.js";
 
@@ -898,8 +901,13 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
     // first; the way back after the answer then resumes any other paused
     // instruction (CR 8.5.16c, 9.2.9).
     if (action.type === "choose_option" && next.pendingChoice) {
+      const together = Boolean(next.trashingTogether);
       const chosen = chooseOption(next, action.optionId);
       if (!chosen.ok) return chosen;
+      if (together) {
+        goOnTrashingTogether(next);
+        return resumeAfterAnswer(next);
+      }
       // Stryker disable next-line CallExpression: survivor: Dummy Box, the only card that asks a question here, prevents only the Corp's trashes, and a waiting install waits only on the Runner's own trash
       resumePausedRunnerInstall(next);
       return chosen;
@@ -912,6 +920,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         action.serverId,
       );
       if (!paid.ok) return paid;
+      goOnTrashingTogether(next);
       if (next.pendingTrashPrevent) return ok(next);
       resumePausedRunnerInstall(next);
       return resumeAfterAnswer(next);
@@ -919,6 +928,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
     if (action.type === "trigger_pending_trash_interrupt") {
       const triggered = triggerPendingTrashInterrupt(next, action.cardId);
       if (!triggered.ok) return fail(triggered.error, triggered.cites);
+      goOnTrashingTogether(next);
       resumePausedRunnerInstall(next);
       return resumeAfterAnswer(next);
     }
@@ -933,6 +943,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       acceptPendingInstalledTrash(next, (s, id, by, cause) =>
         trashCard(s, id, { by, cause: cause ?? undefined }),
       );
+      goOnTrashingTogether(next);
       resumePausedRunnerInstall(next);
       return resumeAfterAnswer(next);
     }

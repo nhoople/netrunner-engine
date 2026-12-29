@@ -2737,7 +2737,14 @@ describe("CR examples, chapter 9", () => {
     s.cards["decoy-1"] = decoy;
     s.cards["tag-1"] = gallery;
     s.cards["home-1"] = home;
-    s.runner.installed.push("decoy-1", "tag-1");
+    // A second Decoy could still prevent the other tag, so the window stays
+    // open after the first one is used.
+    s.cards["decoy-2"] = instantiateCard(
+      "decoy",
+      "decoy-2",
+      "runner:installed",
+    );
+    s.runner.installed.push("decoy-1", "decoy-2", "tag-1");
     setZone(s, "runner:grip", ["home-1"]);
     s.runner.credits = 5;
 

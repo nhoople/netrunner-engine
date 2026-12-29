@@ -22,6 +22,7 @@ import {
 } from "../../src/index.js";
 import type { Action, GameState } from "../../src/index.js";
 import { getPublicView } from "../../src/api/library.js";
+import { runnerIsTagged } from "../../src/state/keywordsAndCredits/tags.js";
 import {
   act,
   advance,
@@ -983,11 +984,13 @@ describe("terminal operations", () => {
     s = pickWhile(s, ["kati-jones-1"]);
     s = toRunnerAction(s);
     expect(s.runner.tags).toBe(0);
-    expect(listed(s, { type: "basic_remove_tag" })).toBe(false);
-    // Control: with 1 tag token (set directly; how it came is not the
-    // point), the basic action is offered.
-    s.runner.tags = 1;
-    expect(listed(s, { type: "basic_remove_tag" })).toBe(true);
+    // The Runner is tagged, so they may take the action (CR 10.5.4), but it
+    // removes nothing and they are still tagged.
+    expect(runnerIsTagged(s)).toBe(true);
+    s = act(s, { type: "basic_remove_tag" });
+    expect(s.runner.tags).toBe(0);
+    expect(runnerIsTagged(s)).toBe(true);
+    expect(s.cards["mca-informant-1"]!.zone).not.toBe("corp:archives");
   });
 });
 

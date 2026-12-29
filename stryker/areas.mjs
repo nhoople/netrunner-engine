@@ -230,6 +230,7 @@ export const sourceScanTests = new Set([
   "tests/cr-citations/cr-section-owners.test.ts",
   "tests/cr-citations/cr-subrule-coverage.test.ts",
   "tests/effects/effect-ir-names.test.ts",
+  "tests/state/keywordsAndCredits/tag-reads-guard.test.ts",
   "tests/cards/format-counts.test.ts",
   "tests/debug/invariants-baseline.test.ts",
   "tests/effects/kind-effect-coverage.test.ts",
