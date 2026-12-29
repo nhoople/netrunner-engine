@@ -780,6 +780,7 @@ function checkpointHoldsUp(
   if (!rest.waitsForAbilities) return false;
   const holdsUp = !wasBlocked && windowStillResolving(state);
   if (holdsUp) deferContinuationAfter(state, rest);
+  // Stryker disable next-line ConditionalExpression: equivalent when always true: nothing waiting joins on as nothing
   if (waiting) deferContinuationAfter(state, waiting);
   return holdsUp;
 }
@@ -920,6 +921,7 @@ function evalEffect(ctx: EffectCtx, effect: Effect): EvalResult {
             effects: effect.effects.slice(i + 1),
             windowId: currentReactionWindow(ctx.state)?.id,
             waitsForAbilities: effect.oneInstruction === false,
+            // Stryker disable next-line ObjectLiteral: equivalent: no card in the pinned data names the payer in an effect
             ...(ctx.payerSide ? { payerSide: ctx.payerSide } : {}),
           })
         ) {

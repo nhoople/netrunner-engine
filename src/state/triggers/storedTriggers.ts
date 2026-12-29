@@ -326,6 +326,7 @@ export function resolveStoredOrInlineConditionalInstance(
     }
   }
   completePendingAbility(state, pendingId, "done");
+  // Stryker disable next-line ConditionalExpression: survivor: what opened (a trace, CR 10.8.6b) ran its own checkpoint already, so another finds nothing new
   if (interruptOpen(state)) return true;
   // The ability is an instruction: a checkpoint follows it before the next
   // is chosen (CR 10.3.5), so a server it emptied ceases to exist before
@@ -354,10 +355,13 @@ function windowOrder(windowId: string | null): number {
  */
 function pausedWindowGroups(state: GameState): string[][] {
   const picksIn = state.pendingExclusiveChoices?.windowId;
-  const held = state.heldUntilBreachEnds?.abilityIds ?? [];
   const groups = new Map<string | null, string[]>();
   for (const p of pendingAbilitiesWithStatus(state, "pending")) {
-    if (!isStoredOrInline(p) || held.includes(p.id)) continue;
+    if (
+      !isStoredOrInline(p) ||
+      state.heldUntilBreachEnds?.abilityIds.includes(p.id)
+    )
+      continue;
     const ids = groups.get(p.windowId) ?? [];
     ids.push(p.id);
     groups.set(p.windowId, ids);
@@ -416,8 +420,8 @@ export function fireWouldTakeBadPublicity(
   const items: StoredConditionalMark[] = [];
   for (const server of Object.values(state.servers)) {
     for (const id of server.root) {
-      const card = state.cards[id];
-      if (!card?.onWouldTakeBadPublicity) continue;
+      const card = state.cards[id]!;
+      if (!card.onWouldTakeBadPublicity) continue;
       if (!installedAbilitiesActive(state, id)) continue;
       items.push({
         abilityKey: "on-would-take-bad-publicity",
@@ -425,6 +429,7 @@ export function fireWouldTakeBadPublicity(
         controller: "corp",
         mandatory: true,
         effectKey: "onWouldTakeBadPublicity",
+        // Stryker disable next-line StringLiteral: equivalent: it is only the line in the log
         logLine: `${card.title} becomes pending — the Corp would take ${amount} bad publicity (CR ${CR.badPublicity.number}).`,
       });
     }

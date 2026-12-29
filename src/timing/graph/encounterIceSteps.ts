@@ -50,6 +50,7 @@ import {
   applyContinuousGainedSubs,
   firstDecl,
   collectBrainstormGripSubs,
+  STICK_AND_POKE_SUB_SUFFIX,
 } from "../../state/continuous/continuousSubs.js";
 import { syncAllTourGuideSubs } from "../../effects/rez/rezKinds.js";
 import { resolveIceSubtypes } from "../../state/continuous/continuousEffects.js";
@@ -755,7 +756,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             if (!syn) continue;
             s.turn.stickAndPokeUsedThisTurn = true;
             const synSub = {
-              id: `${ice.defId}-stick-and-poke`,
+              id: `${ice.defId}${STICK_AND_POKE_SUB_SUFFIX}`,
               text: syn.text,
               effect: structuredClone(syn.effect),
             };

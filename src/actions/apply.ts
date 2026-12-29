@@ -64,10 +64,7 @@ import {
   resumePendingEffectContinuation,
 } from "../effects/eval.js";
 import { resumeExposeUpTo } from "../effects/visibility/exposeAndReveal.js";
-import {
-  effectResolutionBlocked,
-  releaseAfterBreach,
-} from "../effects/continuation.js";
+import { effectResolutionBlocked } from "../effects/continuation.js";
 import {
   abilityCost,
   costBeginsWithClick,
@@ -1964,7 +1961,6 @@ function resumeAfterDamage(state: GameState): void {
  * (CR 10.3.5), then the window's other instances (CR 9.2.8d).
  */
 export function resumeWaitingAbilities(state: GameState): void {
-  releaseAfterBreach(state);
   resumeContinuationsOfPausedWindows(state);
   // Stryker disable next-line ConditionalExpression,LogicalOperator: survivor: no test reaches it yet; it needs an ability whose damage, tags, trace or psi game is followed by a trash, expose or end-the-run window while another ability waits (Paper Trail, once its trash opens one)
   if (effectResolutionBlocked(state) || state.pendingEndTheRun) return;

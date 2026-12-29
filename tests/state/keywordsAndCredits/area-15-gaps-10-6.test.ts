@@ -38,6 +38,8 @@ import {
   toRunnerAction,
   toTurnBeginChoice,
 } from "../../helpers/game.js";
+import { effectiveAdvancementRequirement } from "../../../src/state/turnAndActions/scoring.js";
+import { CR } from "../../../src/timing/labels.js";
 import { engineIdView } from "../../helpers/seatView.js";
 import { step, walk } from "../../helpers/walk.js";
 
@@ -247,6 +249,29 @@ describe("cards that need the Corp to have at least 1 bad publicity (CR 10.6.1, 
     expect(badPublicity(s)).toBe(0);
     return s;
   }
+
+  it("Blackmail is refused for that reason, and only cards that ask for it are (CR 9.3.3b)", () => {
+    const s = noBadPublicity(false);
+    const refused = applyAction(s, blackmail);
+    if (refused.ok) throw new Error("Blackmail was played");
+    expect(refused.error).toBe("Play requires the Corp to have bad publicity.");
+    expect(refused.cites).toEqual([CR.playEvent]);
+    expect(
+      applyAction(s, { type: "play_event", cardId: "corporate-scandal-1" }).ok,
+    ).toBe(true);
+  });
+
+  it("NAPD Contract needs 1 more advancement for each bad publicity (CR 1.17.3a, 9.1.8e)", () => {
+    const s = corpInstall(
+      newGame({ hq: ["napd-contract"] }),
+      "napd-contract-1",
+      "new",
+    );
+    const napd = s.cards["napd-contract-1"]!;
+    expect(effectiveAdvancementRequirement(s, napd)).toBe(4);
+    s.corp.badPublicity = 2;
+    expect(effectiveAdvancementRequirement(s, napd)).toBe(6);
+  });
 
   it("control: while the Corp has the 1 bad publicity itself, Blackmail can be played and Investigative Journalism installed (CR 10.6.1)", () => {
     const s = withLuana();

@@ -28,8 +28,14 @@ export type ContinuousGainedSub = {
 /** The id of TL;DR's second copy of a subroutine ends with this. */
 export const TLDR_COPY_SUFFIX = "-tldr-copy";
 
+/** The subroutine Stick and Poke gives before the ice's others. */
+export const STICK_AND_POKE_SUB_SUFFIX = "-stick-and-poke";
+
 /** The id of a subroutine Sub Boost gives starts with this. */
 export const SUB_BOOST_SUB_PREFIX = "sub-boost-etr-";
+
+/** The id of a subroutine Warden Fatuma gives starts with this. */
+export const FATUMA_SUB_PREFIX = "warden-lose-click-";
 
 const FATUMA_LOSE_CLICK_SUB = {
   id: "warden-lose-click",
@@ -383,7 +389,7 @@ function looksLikeContinuousGainedSubId(
   ice: NonNullable<GameState["cards"][string]>,
   subId: string,
 ): boolean {
-  if (subId.startsWith("warden-lose-click-")) return true;
+  if (subId.startsWith(FATUMA_SUB_PREFIX)) return true;
   if (subId.startsWith("sub-boost-etr-")) return true;
   if (subId.startsWith(`${ice.defId}-etr-asset-`)) return true;
   if (subId.endsWith("-hq") && firstDecl(ice, "hq_protect_subs")) {

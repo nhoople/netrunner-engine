@@ -238,7 +238,7 @@ export function installBlockReason(
     return `${runnerId.title} cannot install non-virtual resources.`;
   }
   const needBp = card.installRequiresCorpBadPublicityGte ?? 0;
-  if (needBp > 0 && badPublicityConsidered(state) < needBp) {
+  if (badPublicityConsidered(state) < needBp) {
     return `${card.title} requires the Corp to have ${needBp} bad publicity.`;
   }
   const needLink = card.installRequiresLinkGte ?? 0;

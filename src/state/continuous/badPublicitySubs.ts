@@ -8,8 +8,10 @@ import type { GameState } from "../types/game.js";
 import type { RunState } from "../types/run.js";
 import {
   collectBadPublicityGainedSubs,
+  collectHostedConditionSubsBeforePrinted,
   firstDecl,
-  SUB_BOOST_SUB_PREFIX,
+  FATUMA_SUB_PREFIX,
+  STICK_AND_POKE_SUB_SUFFIX,
   TLDR_COPY_SUFFIX,
 } from "./continuousSubs.js";
 
@@ -26,18 +28,19 @@ function lastPlace(
 }
 
 /**
- * New copies go after the ones the ice had, and before a subroutine another
- * card gives after its own (Sub Boost, CR 9.8.3e). The last copies are lost
- * first, so each copy that stays keeps its broken mark (CR 9.8.3d).
+ * New copies go after the ones the ice had, or, when it had none, after those
+ * another card gives before its own (such as Wetwork Refit): so
+ * before those another card gives after them (Sub Boost, CR 9.8.3a, 9.8.3d,
+ * 9.8.3e). The last copies are lost first, so each copy that stays keeps its
+ * broken mark (CR 9.8.3d). Ice with no such ability has none and gains none.
  */
 function recountIn(
   state: GameState,
   encounter: NonNullable<RunState["encounter"]>,
 ): void {
-  const ice = state.cards[encounter.iceId];
-  const id = ice && firstDecl(ice, "per_bad_publicity")?.subroutine.id;
-  if (!ice || !id) return;
-  const subs = ice.subroutines ?? [];
+  const ice = state.cards[encounter.iceId]!;
+  const id = firstDecl(ice, "per_bad_publicity")?.subroutine.id;
+  const subs = (ice.subroutines ??= []);
   const change = (at: number, removed: number, added: Subroutine[]): void => {
     subs.splice(at, removed, ...added);
     encounter.broken.splice(at, removed, ...added.map(() => false));
@@ -52,17 +55,22 @@ function recountIn(
   let has = subs.filter((sub) => own(sub) && !isCopy(sub)).length;
   for (; has > gained.length; has--) {
     const at = lastPlace(subs, (sub) => own(sub) && !isCopy(sub));
-    // Its second copy from TL;DR goes with it.
-    const next = subs[at + 1];
-    change(at, next && own(next) && isCopy(next) ? 2 : 1, []);
+    // Its second copy from TL;DR stays (CR 9.8.2a).
+    change(at, 1, []);
   }
-  if (has === gained.length) return;
-  const last = lastPlace(subs, own);
-  const given = subs.findIndex((sub) =>
-    sub.id.startsWith(SUB_BOOST_SUB_PREFIX),
+  const earlier = [
+    FATUMA_SUB_PREFIX,
+    `${ice.defId}${STICK_AND_POKE_SUB_SUFFIX}`,
+    ...collectHostedConditionSubsBeforePrinted(state, ice.id).map(
+      (sub) => sub.subId,
+    ),
+  ];
+  // A second copy from TL;DR starts with the id of the one it copies.
+  const last = lastPlace(
+    subs,
+    (sub) => own(sub) || earlier.some((given) => sub.id.startsWith(given)),
   );
-  const at = last >= 0 ? last + 1 : given >= 0 ? given : subs.length;
-  change(at, 0, gained.slice(has));
+  change(last + 1, 0, gained.slice(has));
 }
 
 /** Count again for the encounter in progress, or the one a breach paused. */

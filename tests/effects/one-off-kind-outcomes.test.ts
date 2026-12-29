@@ -1,6 +1,7 @@
 import { setZone } from "../helpers/setup.js";
 import { moveCard } from "../../src/state/zones.js";
 import { beforeAll, describe, expect, it } from "vitest";
+import { openPendingChoose } from "../../src/state/triggers/pendingChoice.js";
 import { hostCard } from "../../src/state/hostingAndTrash/host.js";
 import {
   applyAction,
@@ -1505,6 +1506,30 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     if (!after.ok) throw new Error(after.error);
     expect(after.state.corp.badPublicity).toBe(1);
     expect(after.state.runner.tags).toBe(1);
+  });
+
+  it("Tallie Perrault: waits for an open choice, then a checkpoint, then asks (CR 8.6.7f, 8.6.7h)", () => {
+    const s = createInitialState();
+    put(s, "tallie-perrault", "tp-1", "runner:installed");
+    openPendingChoose(s, {
+      sourceId: s.corp.identityId,
+      chooser: "corp",
+      options: [{ id: "a", label: "A", effect: { op: "seq", effects: [] } }],
+    });
+    const open = s.pendingChoice;
+    runKind(s, "tp-1", "tallie_perrault_on_ops_trashed");
+    expect(s.pendingChoice).toBe(open);
+    expect(s.pendingEffectContinuation).toMatchObject({
+      sourceId: "tp-1",
+      checkpointFirst: true,
+    });
+  });
+
+  it("Tallie Perrault: asks nothing once it is no longer installed (CR 9.6.5b)", () => {
+    const s = createInitialState();
+    put(s, "tallie-perrault", "tp-1", "runner:heap");
+    runKind(s, "tp-1", "tallie_perrault_on_ops_trashed");
+    expect(s.pendingChoice).toBeFalsy();
   });
 
   it("Reclamation Order: adds only copies of the named card to HQ", () => {
@@ -9063,7 +9088,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.run = {
       position: 0,
       attackedServerId: "hq",
-      encounter: { iceId: "hs-1" },
+      encounter: { iceId: "hs-1", broken: [] },
     } as unknown as GameState["run"];
     runKind(s, "null-1", "trash_null_grip_lower_encountered_ice_strength", {
       amount: 2,
@@ -9264,7 +9289,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.run = {
       attackedServerId: "hq",
       position: 0,
-      encounter: { iceId: "iw-1" },
+      encounter: { iceId: "iw-1", broken: [] },
     } as unknown as GameState["run"];
     runKind(s, "twins-1", "trash_twins_hq_copy_reencounter");
     // "You may": the Corp may also decline (CR 10.2.2b keeps the choice

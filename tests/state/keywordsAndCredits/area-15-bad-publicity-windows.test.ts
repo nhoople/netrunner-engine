@@ -8,10 +8,19 @@ import {
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
+  fx,
   legalActions,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
-import { grantTldrSubroutineCopies } from "../../../src/timing/graph/stepHelpers.js";
+import {
+  grantTldrSubroutineCopies,
+  syncHostedSubBoost,
+} from "../../../src/timing/graph/stepHelpers.js";
+import { setPrintedPlay } from "../../../src/effects/abilityRecord.js";
+import type { Effect } from "../../../src/effects/ir/effect.js";
+import { CR } from "../../../src/timing/labels.js";
+import { occurCheckpoint } from "../../../src/legality/checkpoints.js";
+import { trashCard } from "../../../src/state/hostingAndTrash/trash.js";
 import {
   armNestedBreachIfPending,
   breachServerNow,
@@ -39,7 +48,8 @@ import {
   toCorpAction,
   toRunnerAction,
 } from "../../helpers/game.js";
-import { setZone } from "../../helpers/setup.js";
+import { hostCard, setZone } from "../../helpers/setup.js";
+import { collectHostedConditionSubsBeforePrinted } from "../../../src/state/continuous/continuousSubs.js";
 import { step, walk } from "../../helpers/walk.js";
 
 beforeAll(() => {
@@ -72,10 +82,10 @@ function encounterIreress(s: GameState): GameState {
 
 describe("Ireress's subroutines follow the Corp's bad publicity during the encounter (CR 9.8.3d, 10.6.1)", () => {
   /** The Corp has `taken` bad publicity; Ireress protects HQ. */
-  function ready(taken: number): GameState {
+  function ready(taken: number, inGrip = "corporate-scandal"): GameState {
     let s = newGame({
       hq: ["ireress"],
-      grip: ["gordian-blade", "corporate-scandal"],
+      grip: ["gordian-blade", inGrip],
     });
     s.corp.badPublicity = taken; // how the Corp took it is not the subject
     s = endTurn(corpInstall(s, IRERESS, { ice: "hq" }));
@@ -169,7 +179,7 @@ describe("Ireress's subroutines follow the Corp's bad publicity during the encou
     return encounterIreress(endTurn(s));
   }
 
-  it("a subroutine lost takes its second copy from TL;DR with it (CR 9.8.2a, 9.8.3d)", () => {
+  it("a subroutine lost leaves its second copy from TL;DR in place (CR 9.8.2a, 9.8.3d)", () => {
     const s = encounterIreress(ready(2));
     s.turn.dadDuplicateSubsOnNextIceEncounter = true; // what TL;DR's subroutine arms
     grantTldrSubroutineCopies(s, IRERESS);
@@ -177,8 +187,147 @@ describe("Ireress's subroutines follow the Corp's bad publicity during the encou
     markSubroutineBroken(s, null, 0);
     expect(broken(s)).toEqual([true, false, false, false]);
     removeBadPublicity(s, 1);
+    expect(subs(s)).toHaveLength(3);
+    expect(broken(s)).toEqual([true, false, false]);
+    expect(subs(s)[2]!.id).toMatch(/-tldr-copy$/);
+  });
+
+  const LOSE = expect.stringMatching(/loses 1/);
+  const texts = (s: GameState) => subs(s).map((sub) => sub.text);
+
+  /** With no bad publicity, the Runner passes Marker, then encounters Ireress. */
+  function marked(): GameState {
+    let s = newGame({ hq: ["ireress", "marker"] });
+    s = corpInstall(s, IRERESS, { ice: "hq" });
+    s = corpInstall(s, "marker-1", { ice: "hq" });
+    s = step(toRunnerAction(endTurn(s)), { type: "basic_run", serverId: "hq" });
+    s = walk(s, (x) => x.run?.encounter?.iceId === IRERESS, {
+      rez: ["marker-1", IRERESS],
+    });
+    return s;
+  }
+
+  it("the first one goes before the one Marker gives after the others (CR 9.8.3d, 9.8.3e)", () => {
+    const s = marked();
+    expect(texts(s)).toEqual(["End the run."]);
+    takeBadPublicity(s, 1);
+    expect(texts(s)).toEqual([LOSE, "End the run."]);
+    expect(broken(s)).toEqual([false, false]);
+  });
+
+  it("the first one goes before the one Sub Boost gives after the others (CR 9.8.3e)", () => {
+    const s = boosted();
+    removeBadPublicity(s, 1);
+    expect(texts(s)).toEqual(["End the run."]);
+    takeBadPublicity(s, 1);
+    expect(texts(s)).toEqual([LOSE, "End the run."]);
+  });
+
+  it("the first one goes after the one Stick and Poke gives before the others (CR 9.8.3a)", () => {
+    let s = runnerInstall(ready(0, "stick-and-poke"), "stick-and-poke-1");
+    s = encounterIreress(s);
+    const POKE = expect.stringMatching(/net damage/);
+    expect(texts(s)).toEqual([POKE]);
+    takeBadPublicity(s, 1);
+    expect(texts(s)).toEqual([POKE, LOSE]);
+  });
+
+  it("the first one goes after the one Wetwork Refit gives before the others (CR 9.8.3a, 9.8.3e)", () => {
+    const s = marked();
+    hostCard(s, "wetwork-refit", IRERESS);
+    // Its subroutine, as the start of the encounter would have given it, with
+    // the second copy TL;DR makes.
+    const [refit] = collectHostedConditionSubsBeforePrinted(s, IRERESS);
+    const sub = { id: refit!.subId, text: refit!.text, effect: refit!.effect };
+    s.cards[IRERESS]!.subroutines!.unshift(sub, {
+      ...sub,
+      id: `${sub.id}-tldr-copy`,
+    });
+    resetEncounterBreaks(s.run!.encounter!, 3);
+    takeBadPublicity(s, 1);
+    expect(texts(s)).toEqual([sub.text, sub.text, LOSE, "End the run."]);
+  });
+
+  it("the first one goes after the one Warden Fatuma gives before the others (CR 9.8.3a, 9.8.3e)", () => {
+    let s = newGame({ hq: ["ireress", "warden-fatuma"] });
+    s = corpInstall(s, IRERESS, { ice: "hq" });
+    s = corpInstall(s, "warden-fatuma-1", "new");
+    s = rez(s, "warden-fatuma-1");
+    s.cards[IRERESS]!.subtypes = [...s.cards[IRERESS]!.subtypes!, "bioroid"]; // Panchatantra
+    s = step(toRunnerAction(endTurn(s)), { type: "basic_run", serverId: "hq" });
+    s = walk(s, (x) => x.run?.encounter?.iceId === IRERESS, { rez: [IRERESS] });
+    const CLICK = "The Runner loses [click].";
+    expect(texts(s)).toEqual([CLICK]);
+    takeBadPublicity(s, 1);
+    expect(texts(s)).toEqual([CLICK, LOSE]);
+  });
+
+  it("losing one takes the last of Ireress's own, never the one another card gave (CR 9.8.3d)", () => {
+    const s = marked();
+    takeBadPublicity(s, 2);
+    removeBadPublicity(s, 1);
+    expect(texts(s)).toEqual([LOSE, "End the run."]);
+    // The one left has its second copy from TL;DR beside it, and stays so.
+    takeBadPublicity(s, 1);
+    const [first, second, end] = subs(s);
+    s.cards[IRERESS]!.subroutines = [
+      first!,
+      { ...first!, id: `${first!.id}-tldr-copy` },
+      second!,
+      end!,
+    ];
+    resetEncounterBreaks(s.run!.encounter!, 4);
+    removeBadPublicity(s, 1);
+    expect(subs(s).map((sub) => sub.id)).toEqual([
+      first!.id,
+      `${first!.id}-tldr-copy`,
+      end!.id,
+    ]);
+    expect(broken(s)).toHaveLength(3);
+  });
+
+  it("the broken mark of another card's subroutine moves with it", () => {
+    const s = marked();
+    takeBadPublicity(s, 2);
+    markSubroutineBroken(s, "gordian-blade-1", 2);
+    expect(broken(s)).toEqual([false, false, true]);
+    removeBadPublicity(s, 1);
+    expect(broken(s)).toEqual([false, true]);
+    expect(s.run!.encounter!.brokenBySource).toEqual({ 1: "gordian-blade-1" });
+    takeBadPublicity(s, 2);
+    expect(broken(s)).toEqual([false, false, false, true]);
+    expect(s.run!.encounter!.brokenBySource).toEqual({ 3: "gordian-blade-1" });
+  });
+
+  it("the one Sub Boost gives goes when Sub Boost does, and Ireress's own stays (CR 1.15.3)", () => {
+    const s = boosted();
+    const ice = s.cards[IRERESS]!;
+    ice.hostedCardIds = [];
+    s.cards["sub-boost-1"]!.hostId = undefined;
+    syncHostedSubBoost(s, IRERESS);
+    expect(texts(s)).toEqual([LOSE]);
+  });
+
+  it("ice with no such ability gains nothing when the Corp takes bad publicity", () => {
+    let s = newGame({ hq: ["pop-up-window"] });
+    s = corpInstall(s, "pop-up-window-1", { ice: "hq" });
+    s = step(toRunnerAction(endTurn(s)), { type: "basic_run", serverId: "hq" });
+    s = walk(s, (x) => x.run?.phase === "encounter_ice", {
+      rez: ["pop-up-window-1"],
+    });
+    const before = s.cards["pop-up-window-1"]!.subroutines!.map((x) => x.id);
+    takeBadPublicity(s, 1);
+    expect(s.cards["pop-up-window-1"]!.subroutines!.map((x) => x.id)).toEqual(
+      before,
+    );
+  });
+
+  it("the checkpoint counts again when Corporate Scandal leaves play (CR 1.9.4, 10.3.1)", () => {
+    const s = encounterIreress(play(ready(1), "corporate-scandal-1"));
     expect(subs(s)).toHaveLength(2);
-    expect(broken(s)).toEqual([true, false]);
+    trashCard(s, "corporate-scandal-1", { by: "corp", cause: "ability" });
+    occurCheckpoint(s, "instruction", "test", [CR.resolveAbility], "test");
+    expect(texts(s)).toEqual([LOSE]);
   });
 
   it("an encounter that a breach paused is counted again too", () => {
@@ -368,5 +517,162 @@ describe("a trace that a rez's bad publicity opens holds back what comes after i
     s = walk(s, (x) => !x.run || x.run.phase === "encounter_ice");
     expect(s.run?.phase).toBe("encounter_ice");
     expect(badPublicity(s)).toBe(0);
+  });
+});
+
+describe("an ability whose sentences are separate instructions waits for the breach each one causes (CR 9.6.5a, 9.11.3)", () => {
+  /** The Corp takes 1 bad publicity: Raymond Flint has the Runner breach HQ. */
+  const TAKE = fx.do({ kind: "give_bad_publicity", amount: 1 });
+  const gain = (amount: number) =>
+    fx.do({ kind: "gain_credits", side: "corp", amount });
+  /** The Corp has 10 credits once it has paid for Hedge Fund; Raymond Flint is installed. */
+  function flint(corpCards: string[] = [], link = 0): GameState {
+    let s = newGame({
+      hq: ["hedge-fund", "ice-wall", ...corpCards],
+      grip: ["raymond-flint"],
+    });
+    s.corp.credits = 20;
+    for (const id of corpCards)
+      s = rez(corpInstall(s, `${id}-1`, "new"), `${id}-1`);
+    s = runnerInstall(endTurn(s), FLINT);
+    s = toCorpAction(endTurn(s));
+    if (link) s.runner.link = link;
+    s.corp.credits = 15;
+    return s;
+  }
+  /** The player gains 1 or 2 credits, as they choose. */
+  const ASK = (side: "corp" | "runner"): Effect =>
+    fx.choose(side, [
+      {
+        id: "one",
+        label: "Gain 1 credit",
+        effect: fx.gainCredits(side, 1),
+      },
+      {
+        id: "two",
+        label: "Gain 2 credits",
+        effect: fx.gainCredits(side, 2),
+      },
+    ]);
+  /** The Corp plays Hedge Fund, which for this test does this instead. */
+  function doing(s: GameState, effect: Effect): GameState {
+    setPrintedPlay(s.cards["hedge-fund-1"]!, effect);
+    return step(s, { type: "play_operation", cardId: "hedge-fund-1" });
+  }
+  const over = (x: GameState) => !x.run && !breaching(x);
+
+  it("the second time waits as the first did, and the credits come last", () => {
+    let s = flint();
+    s = doing(s, {
+      op: "seq",
+      oneInstruction: false,
+      effects: [TAKE, TAKE, gain(3)],
+    });
+    s = walk(s, breaching);
+    expect([badPublicity(s), s.corp.credits]).toEqual([1, 10]);
+    s = act(
+      s,
+      legalActions(s).find((a) => a.type === "access_card")!,
+    );
+    s = walk(s, (x) => badPublicity(x) === 2 && breaching(x));
+    expect(s.corp.credits).toBe(10);
+    s = walk(s, over);
+    expect([badPublicity(s), s.corp.credits]).toEqual([2, 13]);
+  });
+
+  it("a trace that delays the bad publicity delays the rest until after the breach too", () => {
+    let s = flint(["broadcast-square"], 4);
+    s = doing(s, {
+      op: "seq",
+      oneInstruction: false,
+      effects: [TAKE, gain(1), gain(2)],
+    });
+    expect(s.trace).toBeTruthy();
+    s = step(s, { type: "boost_trace", credits: 0 });
+    s = step(s, { type: "spend_link", amount: 0 });
+    s = walk(act(s, { type: "resolve_trace" }), breaching);
+    expect([badPublicity(s), s.corp.credits]).toEqual([1, 10]);
+    s = walk(s, over);
+    expect(s.corp.credits).toBe(13);
+  });
+
+  it("a trace's result is followed by a checkpoint at once: the breach begins (CR 10.3.5, 10.8.6f)", () => {
+    let s = flint(["broadcast-square"], 4);
+    s = doing(s, TAKE);
+    s = step(s, { type: "boost_trace", credits: 0 });
+    s = step(s, { type: "spend_link", amount: 0 });
+    s = act(s, { type: "resolve_trace" });
+    expect(badPublicity(s)).toBe(1);
+    expect(breaching(s)).toBe(true);
+  });
+
+  it("a [click] ability that asks something after the breach is one action, over only with the answer (CR 9.2.8d)", () => {
+    let s = flint(["capital-investors"]);
+    const ability = s.cards["capital-investors-1"]!.abilities!.find(
+      (a) => a.class === "paid",
+    )!;
+    ability.instructions = {
+      op: "seq",
+      oneInstruction: false,
+      effects: [TAKE, ASK("corp")],
+    };
+    const { credits } = s.corp;
+    s = step(s, {
+      type: "use_paid_ability",
+      cardId: "capital-investors-1",
+      abilityId: ability.id!,
+    });
+    s = walk(s, (x) => !!x.pendingChoice);
+    expect(s.pendingChoice!.options.map((o) => o.id)).toEqual(["one", "two"]);
+    expect(s.turn.corpActionsCompletedThisTurn).toBe(0);
+    s = act(s, { type: "choose_option", optionId: "two" });
+    expect(s.pendingChoice).toBeFalsy();
+    expect(s.corp.credits).toBe(credits + 2);
+    expect(s.turn.corpActionsCompletedThisTurn).toBe(1);
+  });
+
+  it("on the Runner's turn, an action that asks something after the breach is over only with the answer (CR 9.2.8d)", () => {
+    let s = endTurn(
+      newGame({ hq: ["hedge-fund"], grip: ["raymond-flint", "frame-job"] }),
+    );
+    s = toRunnerAction(runnerInstall(s, FLINT));
+    setPrintedPlay(s.cards["frame-job-1"]!, {
+      op: "seq",
+      oneInstruction: false,
+      effects: [TAKE, ASK("runner")],
+    });
+    const clicks = s.runner.clicks;
+    const credits = s.runner.credits;
+    s = walk(play(s, "frame-job-1"), (x) => !!x.pendingChoice);
+    expect(s.pendingChoice!.options.map((o) => o.id)).toEqual(["one", "two"]);
+    s = act(s, { type: "choose_option", optionId: "two" });
+    s = toRunnerAction(s);
+    expect(s.cards["frame-job-1"]!.zone).toBe("runner:heap");
+    // Frame Job is a double and costs 1.
+    expect(s.runner.clicks).toBe(clicks - 2);
+    expect(s.runner.credits).toBe(credits - 1 + 2);
+  });
+});
+
+describe("what a [trash] cost sets aside (CR 9.5.5)", () => {
+  it("Ronin's advancement counters are not set aside: its damage does not refer to them", () => {
+    let s = newGame({
+      hq: ["ronin"],
+      grip: ["net-shield", "sure-gamble", "sure-gamble", "sure-gamble"],
+    });
+    s = corpInstall(s, "ronin-1", "new");
+    s = rez(s, "ronin-1");
+    s = runnerInstall(toRunnerAction(endTurn(s)), "net-shield-1");
+    s = toCorpAction(endTurn(s));
+    s.cards["ronin-1"]!.advancementCounters = 4;
+    s = step(s, {
+      type: "use_paid_ability",
+      cardId: "ronin-1",
+      abilityId: "ronin-damage",
+    });
+    // The damage waits for Net Shield, so the ability is still resolving.
+    expect(s.cards["ronin-1"]!.zone).toBe("corp:archives");
+    expect(s.pendingDamage).toBeDefined();
+    expect(s.resolvingSetAsideAdvancements).toBeUndefined();
   });
 });
