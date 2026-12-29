@@ -25,7 +25,7 @@ import {
   deferContinuationAfter,
   effectResolutionBlocked,
 } from "../continuation.js";
-import { noteAccessComplete } from "../../state/access/accessEnded.js";
+import { payByTrashingSource } from "../keywordsAndCredits/paidOptions.js";
 import { type Effect } from "../ir/effect.js";
 import { fx } from "../ir/fx.js";
 import { type Primitive } from "../ir/primitive.js";
@@ -1167,13 +1167,7 @@ export function applyCorpInstalledTrashKinds(
       // Capture host server before trash (Ganked! leaves the root).
       const host = serverHostingCard(state, sourceId);
       const serverId = host?.id ?? state.run?.attackedServerId;
-      // The trash is the price of the encounter ("trash it to", CR 1.16.11a).
-      // It ends the access (CR 7.1.7), so what asks how that access ended is
-      // pending at the cost's checkpoint, before the encounter (CR 1.16.3).
-      withCostCheckpoint(state, sourceId, () => {
-        trashCard(state, sourceId, { by: source.side });
-        noteAccessComplete(state);
-      });
+      payByTrashingSource(ctx);
       log(state, `${source.title} trashed (CR ${CR.trashing.number}).`);
       if (!serverId || !state.run) {
         log(

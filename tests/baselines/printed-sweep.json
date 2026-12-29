@@ -13052,7 +13052,7 @@
         "3.7.1b"
       ],
       "fixedIn": "engine#1080",
-      "test": "the active Runner current makes the Corp lose 1 credit on every draw after its first each turn (CR 1.8.3a)"
+      "test": "the Corp's mandatory draw is its first, and it loses 1 credit on each later draw that turn (CR 1.8.3a, 9.3.2b)"
     },
     "system-seizure": {
       "cycle": "red-sand",

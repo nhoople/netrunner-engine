@@ -11,6 +11,9 @@ import {
   spendCredits,
 } from "../../state/keywordsAndCredits/spendCredits.js";
 import { canPayAll } from "../../state/keywordsAndCredits/payability.js";
+import { noteAccessComplete } from "../../state/access/accessEnded.js";
+import { trashCard } from "../../state/hostingAndTrash/trash.js";
+import { withCostCheckpoint } from "../../legality/checkpoints.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import type { Side } from "../../state/types/shared.js";
 import { CR } from "../../timing/labels.js";
@@ -68,6 +71,22 @@ export function payOffered(ctx: EffectCtx, payer: Side, amount: number): void {
   if (!paid) throw new Error(`${payer} was offered ${amount}¢ they cannot pay`);
   // Stryker disable next-line StringLiteral,CallExpression: log line only; tests check state, not the log (log-reading baseline)
   log(state, `${payer} pays ${amount}¢ → ${state[payer].credits}¢.`);
+}
+
+/**
+ * The source's controller trashes it as a nested cost, "you may trash it to"
+ * (CR 1.16.11a). It is not a {trash} ability (CR 1.19.4a), so `payCost` is not
+ * the way to pay it. If the Runner was accessing the card, that access ends
+ * with it (CR 7.1.7), so what asks how the access ended is pending at the
+ * cost's checkpoint (CR 1.16.3).
+ */
+export function payByTrashingSource(ctx: EffectCtx): void {
+  const { state, sourceId } = ctx;
+  withCostCheckpoint(state, sourceId, () => {
+    const by = state.cards[sourceId]!.side;
+    trashCard(state, sourceId, { by, cause: "cost" });
+    noteAccessComplete(state);
+  });
 }
 
 /** `payer` pays `amount` credits for an ability of this source, or cannot. */
