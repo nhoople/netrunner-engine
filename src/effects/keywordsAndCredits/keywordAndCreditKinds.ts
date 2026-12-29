@@ -5,10 +5,6 @@
  */
 import { installedAbilitiesActive } from "../../state/continuous/abilities.js";
 import { placePowerCounters } from "../../state/counters/powerCounters.js";
-import {
-  deferContinuationAfter,
-  effectResolutionBlocked,
-} from "../continuation.js";
 import { loadCounters } from "../../state/keywordsAndCredits/loadAndEmpty.js";
 import {
   badPublicityCounters,
