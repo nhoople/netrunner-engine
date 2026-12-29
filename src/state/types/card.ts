@@ -17,9 +17,7 @@ import type { CardType, Side, ZoneId } from "./shared.js";
 
 /** The kinds of counter a card is loaded with (CR 10.9.1). */
 export type LoadedCounter =
-  | "hostedCredits"
-  | "powerCounters"
-  | "badPublicityCounters";
+  "hostedCredits" | "powerCounters" | "badPublicityCounters";
 
 export interface CardInstance
   extends CardTriggerHooks, CardCostsAndRequirements {
