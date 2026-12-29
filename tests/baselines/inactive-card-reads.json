@@ -510,7 +510,6 @@
       "dynamicEtrSubroutineCountFromCorpHandSize",
       "dynamicEtrSubroutineCountFromRezzedIceSubtype",
       "iceGainsTrashToResolveChosenSubOnEncounter",
-      "onEncounter",
       "paidAbilities"
     ],
     "src/timing/graph/movementSteps.ts#onResolve": [
@@ -860,6 +859,9 @@
     ],
     "src/timing/graph/encounterIceSteps.ts#<module>": [
       "dynamicEtrSubroutineCountFromCorpHandSize"
+    ],
+    "src/timing/graph/encounterIceSteps.ts#encounterAbilityReady": [
+      "onEncounter"
     ],
     "src/timing/graph/encounterIceSteps.ts#onResolve": [
       "threatCannotSpendCreditsDuringSubs"

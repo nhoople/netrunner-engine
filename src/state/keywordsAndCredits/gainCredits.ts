@@ -33,8 +33,9 @@ export function gainCredits(
 }
 
 /**
- * The gains are counted whether or not a card is there to see them: "the
- * first time each turn" looks at the whole turn (CR 9.3.2b).
+ * Every gain counts, also one made before the card that asks for "the first
+ * time each turn" was installed: that trigger condition describes the whole
+ * turn (CR 9.3.2b).
  */
 function noteCorpAbilityGain(
   state: GameState,

@@ -193,27 +193,26 @@ describe("a card added to the Runner's score area as it is accessed was not stol
 });
 
 describe("a card the Corp trashes as it is accessed was not trashed by the Runner (Ganked!)", () => {
-  /** The Runner accesses Ganked! in a remote; the Corp trashes it to have a rezzed Ice Wall encountered. */
+  /** The Runner accesses Ganked! in a remote; the Corp trashes it to have a rezzed Tour Guide encountered. */
   function ganked(...installed: string[]) {
     let s = newGame({
-      hq: ["ganked", "ice-wall", "hedge-fund", "hedge-fund"],
+      hq: ["ganked", "tour-guide", "hedge-fund", "hedge-fund"],
       grip: installed,
     });
     s = corpInstall(s, "ganked-1", "new");
     const server = serverOf(s, "ganked-1");
-    s = corpInstall(s, "ice-wall-1", { ice: server });
+    s = corpInstall(s, "tour-guide-1", { ice: server });
     s = endTurn(s);
     s.runner.credits = 40;
     for (const id of installed) s = runnerInstall(s, `${id}-1`);
-    s.cards["ice-wall-1"]!.rezzed = true;
-    // Nothing breaks Ice Wall, so its first encounter is skipped by hand.
-    s.cards["ice-wall-1"]!.subroutines = [];
+    s.cards["tour-guide-1"]!.rezzed = true;
+    // With no rezzed asset, Tour Guide has no subroutine to end the run.
     const before = s.runner.credits;
     const hq = s.corp.hand.length;
     const end = toRunEnd(
       act(s, { type: "basic_run", serverId: server }),
       never,
-      /^accept$|ice-wall/i,
+      /^accept$|tour-guide/i,
     );
     expect(end.s.cards["ganked-1"]!.zone).toBe("corp:archives");
     return { ...end, before, hq };

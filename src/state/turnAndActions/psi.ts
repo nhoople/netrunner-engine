@@ -138,8 +138,8 @@ export function psiCorpBid(state: GameState, amount: number): string | null {
 /**
  * The Corp and the Runner have revealed secretly spent credits: every ability
  * that watches for it becomes pending at the next checkpoint (CR 10.14.5).
- * The reveal counts for "the first time each turn" whether or not a card was
- * watching (CR 9.3.2b).
+ * It counts for the trigger condition "the first time each turn" with or
+ * without such a card installed (CR 9.3.2b).
  */
 function noteSecretSpendRevealed(
   state: GameState,

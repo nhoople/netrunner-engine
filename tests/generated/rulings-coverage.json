@@ -5,9 +5,9 @@
     "rulings": 1461,
     "cards": 893,
     "superseded": 200,
-    "fullyTested": 945,
-    "partlyTested": 294,
-    "filed": 177,
+    "fullyTested": 956,
+    "partlyTested": 288,
+    "filed": 172,
     "unreachable": 45,
     "uncited": 0
   },
@@ -15,25 +15,25 @@
     {
       "type": "program",
       "rulings": 183,
-      "fullyTested": 128,
-      "partlyTested": 25,
+      "fullyTested": 129,
+      "partlyTested": 24,
       "filed": 24,
       "uncited": 0
     },
     {
       "type": "resource",
       "rulings": 179,
-      "fullyTested": 114,
+      "fullyTested": 116,
       "partlyTested": 44,
-      "filed": 18,
+      "filed": 16,
       "uncited": 0
     },
     {
       "type": "identity",
       "rulings": 175,
-      "fullyTested": 113,
-      "partlyTested": 40,
-      "filed": 19,
+      "fullyTested": 115,
+      "partlyTested": 39,
+      "filed": 18,
       "uncited": 0
     },
     {
@@ -55,33 +55,33 @@
     {
       "type": "asset",
       "rulings": 131,
-      "fullyTested": 80,
-      "partlyTested": 20,
-      "filed": 15,
+      "fullyTested": 82,
+      "partlyTested": 19,
+      "filed": 14,
       "uncited": 0
     },
     {
       "type": "operation",
       "rulings": 126,
-      "fullyTested": 71,
-      "partlyTested": 25,
+      "fullyTested": 72,
+      "partlyTested": 24,
       "filed": 25,
       "uncited": 0
     },
     {
       "type": "hardware",
       "rulings": 124,
-      "fullyTested": 77,
-      "partlyTested": 34,
+      "fullyTested": 79,
+      "partlyTested": 32,
       "filed": 9,
       "uncited": 0
     },
     {
       "type": "upgrade",
       "rulings": 110,
-      "fullyTested": 69,
+      "fullyTested": 70,
       "partlyTested": 29,
-      "filed": 10,
+      "filed": 9,
       "uncited": 0
     },
     {
@@ -163,11 +163,11 @@
       "rulings-3b-upgrade-1.test.ts › Adrian Seis: a Runner who cannot spend credits because of RSVP can only bid 0, while the Corp bids freely (ruling 1; CR 10.14.3, 10.14.6b)"
     ],
     "aeneas-informant#1": [
-      "rulings-2-resource-1.test.ts › Aeneas Informant: removing an accessed card from the game with Salsette Slums does not trash it, so the Runner may reveal it and gain 1 credit (ruling 1; filed, area 15, CR 1.2.1: no credit when the accessed card is removed from game)"
+      "rulings-2-resource-1.test.ts › Aeneas Informant: removing an accessed card from the game with Salsette Slums does not trash it, so the Runner may reveal it and gain 1 credit (ruling 1)"
     ],
     "aeneas-informant#2": [
       "rulings-2-resource-1.test.ts › Aeneas Informant: the Runner may reveal an accessed rezzed card and gain 1 credit (ruling 2)",
-      "rulings-2-resource-1.test.ts › Aeneas Informant: with Maw, the Runner may resolve Maw first; if Maw trashes the very card accessed, Aeneas still gives 1 credit (ruling 2; follow-up; filed, area 15, CR 1.2.1: no credit when Maw trashes the accessed card)"
+      "rulings-2-resource-1.test.ts › Aeneas Informant: with Maw, the Runner may resolve Maw first; if Maw trashes the very card accessed, Aeneas still gives 1 credit (ruling 2)"
     ],
     "aesops-pawnshop#1": [
       "rulings-2-resource-1.test.ts › Aesop’s Pawnshop: it can trash only 1 card a turn, as its turn-begin trigger fires once (ruling 1)"
@@ -616,7 +616,7 @@
       "rulings-2-agenda-1.test.ts › Bellona: with 2 advancement counters and NAPD Cordon active, the Runner pays both costs at once, 13 credits, and GameNET gains the Corp 1 credit for each, 2 in all (ruling 1; follow-up, CR 1.16.10b; outdated in that part, CR 1.16.2b; filed, area 11, CR 1.16.10: GameNET gives the Corp no credit for the steal costs)"
     ],
     "ben-musashi#2": [
-      "rulings-2-upgrade-1.test.ts › Ben Musashi: a Runner who steals must take the 2 net damage and cannot prevent it, since it is a cost (ruling 2; filed, area 11, CR 1.16.1a: a cost the player chose to pay can be prevented)"
+      "rulings-2-upgrade-1.test.ts › Ben Musashi: a Runner who steals must take the 2 net damage and cannot prevent it, since it is a cost (ruling 2; CR 1.16.1a)"
     ],
     "berserker#1": [
       "rulings-2-program-1.test.ts › Berserker: its strength boost from Eli 1.0's 2 subroutines ends with that encounter, so it cannot break the next barrier, Bastion (strength 4) (ruling 1)",
@@ -1112,8 +1112,8 @@
       "rulings-3b-program-1.test.ts › Cupellation: an accessed PAD Campaign it hosts was neither stolen nor trashed, so Aumakua gets 1 virus counter (ruling 4; CR 1.19.1, 1.17.3, 7.5.7)"
     ],
     "cupellation#5": [
-      "rulings-3b-program-1.test.ts › Cupellation: PAD Campaign accessed in Archives can be hosted, but Aeneas Informant does not trigger for it (ruling 5; CR 7.2.1)",
-      "rulings-3b-program-1.test.ts › Cupellation: hosting PAD Campaign accessed in HQ does not trash it, so the Runner may use Aeneas Informant to gain 1 credit (ruling 5; filed, area 15, CR 1.2.1: no credit when the accessed card is hosted)"
+      "rulings-3b-program-1.test.ts › Cupellation: hosting PAD Campaign accessed in HQ does not trash it, so the Runner may use Aeneas Informant to gain 1 credit (ruling 5)",
+      "rulings-3b-program-1.test.ts › Cupellation: PAD Campaign accessed in Archives can be hosted, but Aeneas Informant does not trigger for it (ruling 5; CR 7.2.1)"
     ],
     "cupellation#6": [
       "rulings-3b-program-1.test.ts › Cupellation: ${card} accessed in Archives can be hosted faceup for 1 credit, and leaves Archives (ruling 6; CR 7.2.2, 9.5.2c)"
@@ -1196,8 +1196,8 @@
     ],
     "ddos#1": [],
     "dean-lister#1": [
-      "rulings-2-resource-1.test.ts › Dean Lister: used outside a run, its strength bonus ends at once, so a later run gets none (ruling 1; filed, area 11, CR 9.10.4: not usable outside a run)",
-      "rulings-2-resource-1.test.ts › Dean Lister: the bonus follows the grip size, so trashing grip cards with Faust lowers it (ruling 1; follow-up; filed, area 11, CR 1.2.1: the bonus does not follow the grip size)"
+      "rulings-2-resource-1.test.ts › Dean Lister: the bonus follows the grip size, so trashing grip cards with Faust lowers it (ruling 1; follow-up)",
+      "rulings-2-resource-1.test.ts › Dean Lister: used outside a run, its strength bonus ends at once, so a later run gets none (ruling 1; filed, area 11, CR 9.10.4: not usable outside a run)"
     ],
     "death-and-taxes#1": [
       "rulings-2-operation-1.test.ts › Death and Taxes: it triggers when the Runner trashes one of their own installed cards (ruling 1)"
@@ -1494,7 +1494,7 @@
       "rulings-3b-asset-1.test.ts › Esca: accessed in Archives it still costs the Runner 1 credit, and 1 net damage if they are tagged (ruling 1)"
     ],
     "estelle-moon#1": [
-      "rulings-2-asset-1.test.ts › Estelle Moon: with 3 power counters the Corp draws 3 cards and gains 6 credits (ruling 1; filed, area 15, CR 1.2.1: the Corp gains no credits)"
+      "rulings-2-asset-1.test.ts › Estelle Moon: with 3 power counters the Corp draws 3 cards and gains 6 credits (ruling 1; CR 9.5.5)"
     ],
     "eureka#2": [
       "rulings-2-event-1.test.ts › Eureka!: the Runner may install a card that costs less than 10, which then costs 0 (ruling 2)"
@@ -2029,7 +2029,7 @@
     ],
     "indian-union-stock-exchange#1": [
       "rulings-2-asset-1.test.ts › Indian Union Stock Exchange: out-of-faction means not of the Corp identity's faction (ruling 1)",
-      "rulings-2-asset-1.test.ts › Indian Union Stock Exchange: with a Weyland identity it is not out of faction, so rezzing it gains nothing (ruling 1; follow-up; filed, area 15, CR 1.2.1: a Weyland identity is treated as out of faction)"
+      "rulings-2-asset-1.test.ts › Indian Union Stock Exchange: with a Weyland identity it is not out of faction, so rezzing it gains nothing (ruling 1; follow-up; CR 1.2.1)"
     ],
     "info-bounty#1": [
       "rulings-3b-resource-2.test.ts › Info Bounty: when Security Testing replaces the breach of the mark, the Runner gains only its 2 credits, because the mark was not breached (ruling 1; CR 9.9.8, 9.9.8b, 6.9.5b)",
@@ -2652,12 +2652,12 @@
       "rulings-2-hardware-1.test.ts › Māui: ice the Corp installs protecting HQ during a run on HQ adds no credit until the Runner's next turn begins (ruling 1; follow-up; CR 1.2.1)"
     ],
     "maw#1": [
-      "rulings-2-hardware-1.test.ts › Maw: an accessed card left in R&D sets Maw off, and the Corp trashes a card from HQ (ruling 1)",
-      "rulings-2-hardware-1.test.ts › Maw: a card the Runner removes from the game with Salsette Slums was neither stolen nor trashed, so Maw trashes a card from HQ (ruling 1; filed, area 11, CR 1.2.1: Maw counts a removed or hosted card as trashed)"
+      "rulings-2-hardware-1.test.ts › Maw: a card the Runner removes from the game with Salsette Slums was neither stolen nor trashed, so Maw trashes a card from HQ (ruling 1)",
+      "rulings-2-hardware-1.test.ts › Maw: an accessed card left in R&D sets Maw off, and the Corp trashes a card from HQ (ruling 1)"
     ],
     "maw#2": [
-      "rulings-2-hardware-1.test.ts › Maw: the HQ card it trashes, the one the Runner just accessed, goes to Archives faceup (ruling 2; follow-up)",
-      "rulings-2-hardware-1.test.ts › Maw: an accessed agenda the Runner hosts on Film Critic was neither stolen nor trashed, so Maw trashes a card from HQ (ruling 2; filed, area 11, CR 1.2.1: Maw counts a removed or hosted card as trashed)"
+      "rulings-2-hardware-1.test.ts › Maw: an accessed agenda the Runner hosts on Film Critic was neither stolen nor trashed, so Maw trashes a card from HQ (ruling 2)",
+      "rulings-2-hardware-1.test.ts › Maw: the HQ card it trashes, the one the Runner just accessed, goes to Archives faceup (ruling 2; follow-up)"
     ],
     "maxwell-james#1": [
       "rulings-3b-resource-2.test.ts › Maxwell James: in the first paid ability window after a successful run on HQ ends, he may be trashed to derez Ice Wall (ruling 1; outdated: CR 5.7.1e)",
@@ -3362,7 +3362,7 @@
       "rulings-2-resource-2.test.ts › Paladin Poemu: spending its credit to install Keiko gives no Keiko credit, since Keiko is not active while its install cost is paid (ruling 1; CR 8.5.16d)"
     ],
     "palana-foods-sustainable-growth#2": [
-      "rulings-2-identity-1.test.ts › Pālanā Foods: the Corp gains 1 credit for Safety First's draw on the Runner's turn and 1 for Drug Dealer's draw on the Corp's turn (ruling 2; filed, area 15, CR 1.2.1: the Corp gains no credits)"
+      "rulings-2-identity-1.test.ts › Pālanā Foods: the Corp gains 1 credit for Safety First's draw on the Runner's turn and 1 for Drug Dealer's draw on the Corp's turn (ruling 2; CR 9.3.2b)"
     ],
     "panchatantra#2": [
       "rulings-2-program-2.test.ts › Panchatantra: the Runner may give the encountered ice any subtype printed on a card other than barrier, code gate or sentry, every other ice subtype included (ruling 2; filed, area 11, CR 2.16.6: the subtype list is wrong)"
@@ -4456,8 +4456,8 @@
       "rulings-identity.test.ts › Tāo Salonga: ice hosted on Awakening Center can be swapped with a rezzed bioroid protecting a server, not with other ice (ruling 2; CR 8.8.2)"
     ],
     "targeted-marketing#2": [
-      "rulings-2-operation-2.test.ts › Targeted Marketing: control, the Corp gains 10 credits when the Runner plays another named card (ruling 2)",
-      "rulings-2-operation-2.test.ts › Targeted Marketing: the Corp gains nothing when the Runner plays the named current, which trashes Targeted Marketing first (ruling 2; filed, area 15, CR 1.2.1: it gains credits after the named current trashes it)"
+      "rulings-2-operation-2.test.ts › Targeted Marketing: the Corp gains nothing when the Runner plays the named current, which trashes Targeted Marketing first (ruling 2; CR 3.5.1b, 9.6.10)",
+      "rulings-2-operation-2.test.ts › Targeted Marketing: control, the Corp gains 10 credits when the Runner plays another named card (ruling 2)"
     ],
     "tatu-bola#1": [
       "rulings-3c-ice-1.test.ts › Tatu-Bola: the Runner first moves it to a remote with Sipa, and the Corp then swaps it there with Enigma from HQ (ruling 1)",
@@ -4632,8 +4632,7 @@
     ],
     "the-zwicky-group-invisible-hands#1": [
       "rulings-3c-identity-1.test.ts › The Zwicky Group: the card drawn with the identity can be the one Mindscaping puts back on R&D (ruling 1)",
-      "rulings-3c-identity-1.test.ts › The Zwicky Group: control, declining leaves the 2 cards drawn before one goes back (ruling 1)",
-      "rulings-3c-identity-1.test.ts › The Zwicky Group: its extra draw is offered only after Mindscaping's 4 credits and 2 cards (ruling 1; filed, area 11, CR 9.11.3: it is offered between the credits and the draw)"
+      "rulings-3c-identity-1.test.ts › The Zwicky Group: control, declining leaves the 2 cards drawn before one goes back (ruling 1)"
     ],
     "thimblerig#2": [
       "rulings-3c-ice-1.test.ts › Thimblerig: swapped by Inversificator as it is passed, it may still swap itself from its new place (ruling 2)",
@@ -5241,7 +5240,6 @@
     "a-teia-ip-recovery#1",
     "a-teia-ip-recovery#2",
     "adjusted-matrix#2",
-    "aeneas-informant#2",
     "aggressive-secretary#3",
     "aghora#3",
     "aginfusion-new-miracles-for-a-new-world#4",
@@ -5293,7 +5291,7 @@
     "complete-image#1",
     "consume#1",
     "credit-crash#1",
-    "cupellation#5",
+    "dean-lister#1",
     "detente#2",
     "deuces-wild#1",
     "dewi-subrotoputri-pedagogical-dhalang#1",
@@ -5344,7 +5342,6 @@
     "hypoxia#1",
     "illumination#1",
     "increased-drop-rates#1",
-    "indian-union-stock-exchange#1",
     "information-sifting#1",
     "jackpot#1",
     "janaina-jk-dumont-kindelan#1",
@@ -5383,8 +5380,6 @@
     "mark-yale#2",
     "masterwork-v37#1",
     "masterwork-v37#2",
-    "maw#1",
-    "maw#2",
     "maxwell-james#1",
     "maya#2",
     "mca-informant#1",
@@ -5481,7 +5476,6 @@
     "success#1",
     "supercorridor#1",
     "system-seizure#1",
-    "targeted-marketing#2",
     "tatu-bola#3",
     "tatu-bola#5",
     "temple-of-the-liberated-mind#2",
@@ -5497,7 +5491,6 @@
     "the-turning-wheel#2",
     "the-twinning#8",
     "the-wizard-s-chest#2",
-    "the-zwicky-group-invisible-hands#1",
     "thimblerig#2",
     "thunder-art-gallery#1",
     "tithonium#1",
@@ -5535,7 +5528,6 @@
   "filed": [
     "accelerated-diagnostics#7",
     "adam-compulsive-hacker#1",
-    "aeneas-informant#1",
     "afterimage#1",
     "aginfusion-new-miracles-for-a-new-world#1",
     "aginfusion-new-miracles-for-a-new-world#2",
@@ -5558,7 +5550,6 @@
     "bazaar#1",
     "behold#1",
     "behold#2",
-    "ben-musashi#2",
     "bioroid-work-crew#1",
     "blood-in-the-water#1",
     "blood-in-the-water#2",
@@ -5576,7 +5567,6 @@
     "cybersand-harvester#1",
     "daily-business-show#2",
     "data-breach#1",
-    "dean-lister#1",
     "dedicated-processor#1",
     "dedication-ceremony#1",
     "devil-charm#1",
@@ -5593,7 +5583,6 @@
     "epiphany-analytica-nations-undivided#1",
     "epiphany-analytica-nations-undivided#2",
     "eru-ayase-pessoa#1",
-    "estelle-moon#1",
     "femme-fatale#3",
     "femme-fatale#4",
     "financial-collapse#1",
@@ -5652,7 +5641,6 @@
     "omar-keung-conspiracy-theorist#3",
     "otoroshi#1",
     "otoroshi#2",
-    "palana-foods-sustainable-growth#2",
     "panchatantra#2",
     "pelangi#1",
     "pharos#1",

@@ -10,7 +10,7 @@
 import { describe, expect, it } from "vitest";
 import type { Effect } from "../../../src/effects/ir/effect.js";
 import { trashCard } from "../../../src/state/hostingAndTrash/trash.js";
-import type { GameState } from "../../../src/state/types.js";
+import type { GameState } from "../../../src/state/types/game.js";
 import {
   act,
   corpInstall,
@@ -60,7 +60,6 @@ function asked(): GameState {
   s = corpInstall(s, TOLLBOOTH, { ice: "hq" });
   s = runnerInstall(endTurn(s), BACKSTITCHING);
   const card = s.cards[BACKSTITCHING]!;
-  card.paidAbilities = [];
   card.abilities = [];
   card.onEncounterAnyIceOncePerTurn = OFFER;
   s.runner.credits = 5;

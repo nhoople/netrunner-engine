@@ -600,7 +600,7 @@
       "engine": "v1.148.64",
       "cards": "v1.148.10",
       "counts": {
-        "knownPrimitiveKinds": 1412,
+        "knownPrimitiveKinds": 1410,
         "oneCardKinds": 729,
         "cardDefFlags": 602
       },

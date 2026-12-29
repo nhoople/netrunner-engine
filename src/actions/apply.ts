@@ -1088,9 +1088,9 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
   }
 
   if (next.pendingDamage) {
-    // A choice an interrupt opened in this window, such as the card Heartbeat
-    // trashes as its cost, is answered before anything else is done with the
-    // damage (CR 9.5.7b, 9.9.6b).
+    // An interrupt used in this window may open a choice, such as the card
+    // Heartbeat trashes to pay its trigger cost (CR 9.5.7b). It is answered
+    // before anything else is done here.
     if (next.pendingChoice) {
       if (action.type !== "choose_option") {
         return fail(
