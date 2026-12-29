@@ -5,7 +5,6 @@
  * so it meets no ability. The Corp's identity comes first (CR 1.6.2).
  */
 import { startWithCredits } from "../keywordsAndCredits/spendCredits.js";
-import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { startWithBadPublicity } from "../keywordsAndCredits/badPublicity.js";
 import type { Effect } from "../../effects/ir/effect.js";
 import type { CardInstance } from "../types/card.js";
@@ -51,8 +50,7 @@ export function gameStartIsStartingAmounts(identity: CardInstance): boolean {
 
 export function applyStartingAmounts(state: GameState): void {
   for (const id of [state.corp.identityId, state.runner.identityId]) {
-    const identity = state.cards[id];
-    if (!identity || abilitiesSuppressed(state, id)) continue;
+    const identity = state.cards[id]!;
     const amounts = startingAmounts(identity);
     if (!amounts) continue;
     if (amounts.credits !== undefined) {

@@ -11,10 +11,13 @@ import {
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
+  fx,
   setupGame,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import { emptyGameState } from "../../../src/state/setupAndEnd/createGame.js";
+import { instantiateCard } from "../../../src/cards/instantiateCard.js";
+import type { Effect } from "../../../src/effects/ir/effect.js";
 import type { SetupGameOptions } from "../../../src/state/setupAndEnd/setupGame.js";
 import { checkInvariants } from "../../../src/debug/invariants.js";
 import { isPlayAreaZone } from "../../../src/state/zones.js";
@@ -178,5 +181,61 @@ describe("A game with no cards yet", () => {
       rfgPrintedTitlesOnAccess: [],
     });
     expect([s.corp.identityId, s.runner.identityId]).toEqual(["", ""]);
+  });
+});
+
+describe("what an identity's game-start ability gives before the first turn (CR 1.6.1a)", () => {
+  /** The game as set up, with a Corp identity whose game-start ability is `effect`. */
+  function startingWith(effect: Effect): GameState {
+    return setup({
+      instantiate: (defId, id, zone) => {
+        const card = instantiateCard(defId, id, zone);
+        if (zone === "corp:identity") card.onGameStart = effect;
+        return card;
+      },
+    });
+  }
+  const gain = (side: "corp" | "runner", amount: number) =>
+    fx.do({ kind: "gain_credits", side, amount });
+  const has = (s: GameState) => [
+    s.corp.credits,
+    s.runner.credits,
+    s.corp.badPublicity ?? 0,
+  ];
+
+  it.each<[string, Effect, number[]]>([
+    [
+      "credits alone are what the Corp starts with, in place of 5",
+      gain("corp", 8),
+      [8, 5, 0],
+    ],
+    [
+      "credits and bad publicity are both in place at once",
+      fx.seq(
+        gain("corp", 10),
+        fx.do({ kind: "give_bad_publicity", amount: 1 }),
+      ),
+      [10, 5, 1],
+    ],
+    [
+      "credits for the Runner wait for the ability",
+      gain("runner", 2),
+      [5, 5, 0],
+    ],
+    [
+      "an ability that also does something else is no starting amount",
+      fx.seq(
+        gain("corp", 10),
+        fx.do({ kind: "draw", side: "corp", amount: 1 }),
+      ),
+      [5, 5, 0],
+    ],
+    [
+      "an ability that asks something is no starting amount",
+      fx.seq(gain("corp", 10), fx.choose("corp", [])),
+      [5, 5, 0],
+    ],
+  ])("%s", (_, effect, expected) => {
+    expect(has(startingWith(effect))).toEqual(expected);
   });
 });

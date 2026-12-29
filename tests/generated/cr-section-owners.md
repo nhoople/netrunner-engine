@@ -38,7 +38,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.3 | Symbols | reference |  | 0 | 1 | 1 |
 | 1.4 | Deck Construction | area 16 |  | 7 | 56 | 10 |
 | 1.5 | Extra Cards | area 16 |  | 38 | 66 | 17 |
-| 1.6 | Starting the Game | area 16 |  | 66 | 99 | 30 |
+| 1.6 | Starting the Game | area 16 |  | 66 | 100 | 30 |
 | 1.7 | Ending the Game | area 16 |  | 35 | 98 | 35 |
 | 1.8 | Cards | reference |  | 50 | 104 | 41 |
 | 1.9 | Counters and Tokens | area 12 |  | 21 | 61 | 23 |
@@ -120,18 +120,18 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.6 | Playing Events and Operations | area 11 |  | 124 | 233 | 59 |
 | 8.7 | Searching for Cards | area 13 |  | 251 | 578 | 84 |
 | 8.8 | Swapping Cards | area 3 |  | 103 | 247 | 47 |
-| 9.1 | General | fidelity |  | 166 | 501 | 125 |
-| 9.2 | Timing and Priority | fidelity |  | 226 | 638 | 174 |
+| 9.1 | General | fidelity |  | 166 | 504 | 126 |
+| 9.2 | Timing and Priority | fidelity |  | 226 | 640 | 174 |
 | 9.3 | Interpreting Card Text | fidelity |  | 97 | 247 | 92 |
 | 9.4 | Static Abilities | standardization |  | 8 | 73 | 16 |
 | 9.5 | Paid Abilities | area 11 |  | 140 | 121 | 52 |
-| 9.6 | Conditional Abilities | fidelity |  | 300 | 700 | 169 |
+| 9.6 | Conditional Abilities | fidelity |  | 300 | 703 | 169 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 9 | 2 |
 | 9.8 | Subroutines | area 11 |  | 51 | 108 | 23 |
 | 9.9 | Interrupts and Replacement Effects | fidelity |  | 252 | 418 | 90 |
 | 9.10 | Lingering Effects | standardization |  | 93 | 94 | 33 |
 | 9.11 | Identifying Instructions | fidelity |  | 39 | 134 | 48 |
-| 9.12 | Other Rules and Terminology | standardization |  | 200 | 712 | 155 |
+| 9.12 | Other Rules and Terminology | standardization |  | 201 | 713 | 155 |
 | 10.1 | General | reference |  | 25 | 69 | 33 |
 | 10.2 | Information | area 4 |  | 463 | 1815 | 318 |
 | 10.3 | Checkpoints | fidelity |  | 294 | 432 | 114 |

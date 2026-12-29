@@ -41,6 +41,7 @@ import {
   toRunnerAction,
   toTurnBeginChoice,
 } from "../../helpers/game.js";
+import { putCard } from "../../helpers/setup.js";
 import { step, walk } from "../../helpers/walk.js";
 
 beforeAll(() => {
@@ -449,6 +450,15 @@ describe("every way the Corp takes bad publicity meets The Outfit (CR 10.6.1, 9.
     const s2 = toCorpAction(s);
     expect(s2.corp.credits).toBe(credits + 3);
     expect(s2.corp.hand).toHaveLength(hand.length + 2);
+  });
+
+  it("her bad publicity is the Corp's to take: on the Corp's turn it comes before the Runner's Gravedigger, and nobody is asked for an order (CR 9.2.8c)", () => {
+    const s0 = luanaHosts2();
+    putCard(s0, "gravedigger", "runner:installed", { id: "gravedigger-1" });
+    const s = rez(s0, "luana-campos-2");
+    expect(s.pendingChoice ?? null).toBeNull();
+    expect(badPublicity(s)).toBe(2);
+    expect(s.cards["gravedigger-1"]!.virusCounters).toBe(1);
   });
 
   it("a second Luana Campos rezzed trashes the first: the Corp takes the 2 bad publicity hosted on her at once, and The Outfit gains 3 credits (CR 10.3.1d, 9.12.2c)", () => {

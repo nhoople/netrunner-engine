@@ -22,6 +22,7 @@ import { setPrintedPlay } from "../../../src/effects/abilityRecord.js";
 import type { Effect } from "../../../src/effects/ir/effect.js";
 import { CR } from "../../../src/timing/labels.js";
 import { occurCheckpoint } from "../../../src/legality/checkpoints.js";
+import { suppressAbilities } from "../../../src/state/continuous/lingeringEffects.js";
 import { trashCard } from "../../../src/state/hostingAndTrash/trash.js";
 import {
   armNestedBreachIfPending,
@@ -147,6 +148,12 @@ describe("Ireress's subroutines follow the Corp's bad publicity during the encou
   it("Corporate Scandal's additional bad publicity counts (CR 1.9.4)", () => {
     const s = encounterIreress(play(ready(1), "corporate-scandal-1"));
     expect(subs(s)).toHaveLength(2);
+  });
+
+  it("Corporate Scandal's does not once it has lost its abilities (CR 9.1.9a)", () => {
+    const s = play(ready(1), "corporate-scandal-1");
+    suppressAbilities(s, "corporate-scandal-1");
+    expect(subs(encounterIreress(s))).toHaveLength(1);
   });
 
   it("new ones go before the one Sub Boost gives after the others (CR 9.8.3e)", () => {
@@ -579,6 +586,57 @@ describe("an ability whose sentences are separate instructions waits for the bre
     expect([badPublicity(s), s.corp.credits]).toEqual([2, 13]);
   });
 
+  it("twice in one instruction is still two times: Raymond Flint has the Runner breach twice (CR 9.6.4b)", () => {
+    let s = flint();
+    s = doing(s, { op: "seq", oneInstruction: true, effects: [TAKE, TAKE] });
+    for (let i = 0; i < 2; i++) {
+      s = walk(s, breaching);
+      expect(badPublicity(s)).toBe(2);
+      s = act(
+        s,
+        legalActions(s).find((a) => a.type === "access_card")!,
+      );
+    }
+    expect(over(walk(s, over))).toBe(true);
+  });
+
+  it("Raymond Flint without his abilities breaches nothing (CR 9.1.9a)", () => {
+    let s = flint();
+    suppressAbilities(s, FLINT);
+    s = doing(s, {
+      op: "seq",
+      oneInstruction: false,
+      effects: [TAKE, gain(3)],
+    });
+    expect([badPublicity(s), s.corp.credits]).toEqual([1, 13]);
+    expect(breaching(s)).toBe(false);
+  });
+
+  it("what a card counts as taken this way starts again with its next instruction: with that prevented, it is 0 (CR 9.12.2c)", () => {
+    const COUNT = fx.do({
+      kind: "gain_credits",
+      side: "corp",
+      amount: 0,
+      tally: { count: "bad_publicity_taken_this_way", per: 5 },
+    });
+    let s = flint(["broadcast-square"], 4);
+    s = doing(s, {
+      op: "seq",
+      oneInstruction: false,
+      effects: [TAKE, COUNT, TAKE, COUNT],
+    });
+    // The Runner beats the first trace: 1 taken, for 5 credits.
+    s = step(s, { type: "boost_trace", credits: 0 });
+    s = step(s, { type: "spend_link", amount: 0 });
+    s = walk(act(s, { type: "resolve_trace" }), (x) => !!x.trace);
+    expect([badPublicity(s), s.corp.credits]).toEqual([1, 15]);
+    // The Corp wins the second: nothing is taken this time.
+    s = step(s, { type: "boost_trace", credits: 5 });
+    s = step(s, { type: "spend_link", amount: 0 });
+    s = walk(act(s, { type: "resolve_trace" }), over);
+    expect([badPublicity(s), s.corp.credits]).toEqual([1, 10]);
+  });
+
   it("a trace that delays the bad publicity delays the rest until after the breach too", () => {
     let s = flint(["broadcast-square"], 4);
     s = doing(s, {
@@ -694,5 +752,59 @@ describe("what a [trash] cost sets aside (CR 9.5.5)", () => {
     expect(s.cards["ronin-1"]!.zone).toBe("corp:archives");
     expect(s.pendingDamage).toBeDefined();
     expect(s.resolvingSetAsideAdvancements).toBeUndefined();
+  });
+});
+
+describe("an identity that acts when the Corp takes bad publicity (CR 9.6.5, 9.1.9a)", () => {
+  const TAKE = fx.do({ kind: "give_bad_publicity", amount: 1 });
+  /** The Corp has 10 credits once it has paid for Hedge Fund, which for this test does `effect` instead. */
+  function takes(corpIdentity: string, blank: boolean, effect: Effect) {
+    const s = newGame({ hq: ["hedge-fund"], corpIdentity });
+    s.corp.credits = 15;
+    if (blank) suppressAbilities(s, s.corp.identityId);
+    setPrintedPlay(s.cards["hedge-fund-1"]!, effect);
+    return step(s, { type: "play_operation", cardId: "hedge-fund-1" });
+  }
+
+  it("The Outfit gains 3 credits for each time, also for two times in one instruction (CR 9.6.4b)", () => {
+    const twice: Effect = {
+      op: "seq",
+      oneInstruction: true,
+      effects: [TAKE, TAKE],
+    };
+    expect(takes(OUTFIT, false, TAKE).corp.credits).toBe(13);
+    const s = takes(OUTFIT, false, twice);
+    expect([badPublicity(s), s.corp.credits]).toEqual([2, 16]);
+  });
+
+  it("The Outfit without its abilities gains nothing", () => {
+    const s = takes(OUTFIT, true, TAKE);
+    expect([badPublicity(s), s.corp.credits]).toEqual([1, 10]);
+  });
+
+  it("Editorial Division searches before Raymond Flint breaches, on the Corp's turn (CR 9.2.8c)", () => {
+    const s = newGame({
+      hq: ["hedge-fund", "ice-wall"],
+      rd: ["public-trail", "ice-wall", "ice-wall"],
+      corpIdentity: "editorial-division-ad-nihilum",
+    });
+    s.corp.credits = 15;
+    putCard(s, "raymond-flint", "runner:installed", { id: FLINT });
+    setPrintedPlay(s.cards["hedge-fund-1"]!, TAKE);
+    const asked = step(s, { type: "play_operation", cardId: "hedge-fund-1" });
+    // Editorial Division's own offer, not a question about the order.
+    expect(asked.pendingChoice?.sourceId).toBe(s.corp.identityId);
+    expect(
+      asked.pendingChoice!.options.some((o) => o.id.startsWith("trigger:")),
+    ).toBe(false);
+    expect(breaching(asked)).toBe(false);
+  });
+
+  it("Editorial Division offers its search, and without its abilities it does not", () => {
+    const EDITORIAL = "editorial-division-ad-nihilum";
+    const asks = (s: GameState) => s.pendingChoice?.sourceId;
+    const s = takes(EDITORIAL, false, TAKE);
+    expect(asks(s)).toBe(s.corp.identityId);
+    expect(asks(takes(EDITORIAL, true, TAKE))).toBeUndefined();
   });
 });

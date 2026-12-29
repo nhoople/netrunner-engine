@@ -66,7 +66,6 @@ export function holdUntilBreachEnds(state: GameState): void {
   const abilityIds = pendingAbilitiesWithStatus(state, "pending").map(
     (p) => p.id,
   );
-  if (!continuation && abilityIds.length === 0) return;
   state.pendingEffectContinuation = null;
   state.heldUntilBreachEnds = { continuation, abilityIds };
 }
@@ -76,5 +75,6 @@ export function releaseAfterBreach(state: GameState): void {
   const held = state.heldUntilBreachEnds;
   if (!held || state.run) return;
   state.heldUntilBreachEnds = null;
+  // Stryker disable next-line ConditionalExpression: equivalent: with nothing held it would queue nothing after what already waits
   if (held.continuation) deferContinuationAfter(state, held.continuation);
 }

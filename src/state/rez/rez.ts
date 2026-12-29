@@ -1249,15 +1249,13 @@ function runRezSteps(
   const card = state.cards[cardId]!;
   const steps = rezSteps(card, how);
   for (let i = from; i < steps.length; i++) {
-    // A choice already open before this step is not one it opened.
-    const before = state.pendingChoice ?? null;
+    // What a player was asked before this step is not something it asked.
     const waitedBefore = windowStillResolving(state);
     steps[i]!(state, card, how);
     // A choice, or a trace (Grim's bad publicity with Broadcast Square), holds
     // back the abilities after it (CR 9.2.8d).
-    const waits =
-      (state.pendingChoice ?? null) !== before ||
-      (!waitedBefore && windowStillResolving(state));
+    const waits = !waitedBefore && windowStillResolving(state);
+    // Stryker disable next-line ConditionalExpression,EqualityOperator,ArithmeticOperator: equivalent: going on after the last step does nothing
     if (waits && i + 1 < steps.length) {
       const windowId = currentReactionWindow(state)?.id;
       deferRezFrom(state, cardId, how, i + 1, windowId);

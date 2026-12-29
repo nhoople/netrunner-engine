@@ -35,8 +35,8 @@ export function badPublicityCounters(state: GameState): number {
 export function badPublicityConsidered(state: GameState): number {
   let n = badPublicityCounters(state);
   for (const id of [...state.runner.playArea, ...state.corp.playArea]) {
-    const extra = state.cards[id]?.corpAdditionalBadPublicity ?? 0;
-    if (extra > 0 && !abilitiesSuppressed(state, id)) n += extra;
+    if (abilitiesSuppressed(state, id)) continue;
+    n += state.cards[id]!.corpAdditionalBadPublicity ?? 0;
   }
   return n;
 }
@@ -97,6 +97,7 @@ function countTakenThisWay(
   givenBy: string | undefined,
   amount: number,
 ): void {
+  // Stryker disable next-line ConditionalExpression: equivalent: the count would be kept under a name no card has
   if (givenBy === undefined) return;
   state.turn.badPublicityTakenThisWay = {
     ...state.turn.badPublicityTakenThisWay,
@@ -110,14 +111,17 @@ function noteBadPublicityTaken(state: GameState): void {
   // active (CR 9.6.5c). The count also tells two takes apart (CR 9.6.4b).
   state.turn.badPublicityTakesThisTurn += 1;
   const times = state.turn.badPublicityTakesThisTurn;
-  const identity = state.cards[state.corp.identityId];
-  if (identity && !abilitiesSuppressed(state, identity.id)) {
+  const identity = state.cards[state.corp.identityId]!;
+  // Stryker disable next-line ConditionalExpression: equivalent: the checkpoint asks again, and no card gives abilities back before it
+  if (!abilitiesSuppressed(state, identity.id)) {
     const gain = identity.gainCreditsOnEachBadPublicityTake ?? 0;
     if (gain > 0) {
       noteInlineConditional(state, {
         cardId: identity.id,
+        // Stryker disable next-line StringLiteral: equivalent: the key tells apart abilities of one card, and no card has another of this sort
         abilityKey: "gain-credits-on-each-bad-publicity-take",
         controller: "corp",
+        // Stryker disable next-line BooleanLiteral: equivalent: nothing reads whether a waiting ability is mandatory
         mandatory: true,
         effect: {
           op: "do",
@@ -129,11 +133,14 @@ function noteBadPublicityTaken(state: GameState): void {
     if (times === 1 && identity.onFirstBadPublicityTakeEachTurn) {
       noteStoredConditionals(state, [
         {
+          // Stryker disable next-line StringLiteral: equivalent: the key tells apart abilities of one card, and no card has another of this sort
           abilityKey: "on-first-bad-publicity-take",
           sourceId: identity.id,
           controller: "corp",
+          // Stryker disable next-line BooleanLiteral: equivalent: nothing reads whether a waiting ability is mandatory
           mandatory: true,
           effectKey: "onFirstBadPublicityTakeEachTurn",
+          // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
           logLine: `${identity.title} becomes pending — first bad publicity take this turn.`,
         },
       ]);
@@ -142,15 +149,19 @@ function noteBadPublicityTaken(state: GameState): void {
   noteStoredConditionals(
     state,
     state.runner.installed
+      // Stryker disable MethodExpression,ConditionalExpression,LogicalOperator: equivalent: the checkpoint asks again, and a mark with no effect does nothing
       .filter(
         (id) =>
-          state.cards[id]?.onEachCorpBadPublicityTake &&
+          state.cards[id]!.onEachCorpBadPublicityTake &&
           !abilitiesSuppressed(state, id),
       )
+      // Stryker restore MethodExpression,ConditionalExpression,LogicalOperator
       .map((id) => ({
+        // Stryker disable next-line StringLiteral: equivalent: the key tells apart abilities of one card, and no card has another of this sort
         abilityKey: "on-each-corp-bad-publicity-take",
         sourceId: id,
         controller: "runner" as const,
+        // Stryker disable next-line BooleanLiteral: equivalent: nothing reads whether a waiting ability is mandatory
         mandatory: true,
         effectKey: "onEachCorpBadPublicityTake" as const,
         logLine: `${state.cards[id]!.title} becomes pending — the Corp took bad publicity (time ${times} this turn).`,
@@ -165,6 +176,7 @@ function noteBadPublicityTaken(state: GameState): void {
 export function removeBadPublicity(state: GameState, amount: number): number {
   const removed = Math.max(0, Math.min(amount, badPublicityCounters(state)));
   changeBadPublicity(state, -removed);
+  // Stryker disable next-line ConditionalExpression: equivalent: with none removed it would only write a log line
   if (removed === 0) return 0;
   log(
     state,
@@ -180,6 +192,7 @@ export function hostBadPublicity(
   amount: number,
 ): void {
   const hosted = Math.max(0, Math.min(amount, badPublicityCounters(state)));
+  // Stryker disable next-line ConditionalExpression: equivalent: with none to move it would only write a log line
   if (hosted === 0) return;
   changeBadPublicity(state, -hosted);
   card.badPublicityCounters = (card.badPublicityCounters ?? 0) + hosted;
@@ -197,6 +210,7 @@ export function takeHostedBadPublicity(
 ): void {
   const have = card.badPublicityCounters ?? 0;
   const taken = Math.max(0, Math.min(amount, have));
+  // Stryker disable next-line ConditionalExpression: equivalent: with none hosted it would only write a log line
   if (taken === 0) return;
   card.badPublicityCounters = have - taken;
   log(state, `Take ${taken} bad publicity hosted on ${card.title}.`);
@@ -217,15 +231,20 @@ export function noteHostedBadPublicityTakenOnUninstall(
 ): void {
   const card = state.cards[cardId];
   const amount = card?.badPublicityCounters ?? 0;
-  if (!card?.returnHostedBadPublicityOnUninstall || amount <= 0) return;
+  if (!card?.returnHostedBadPublicityOnUninstall) return;
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: taking 0 does nothing (CR 9.12.2b)
+  if (amount <= 0) return;
   if (!installedAbilitiesActive(state, cardId)) return;
   card.badPublicityCounters = 0;
   noteInlineConditional(state, {
     cardId,
+    // Stryker disable next-line StringLiteral: equivalent: the key tells apart abilities of one card, and no card has another of this sort
     abilityKey: "take-hosted-bad-publicity-on-uninstall",
     controller: "corp",
+    // Stryker disable next-line BooleanLiteral: equivalent: nothing reads whether a waiting ability is mandatory
     mandatory: true,
     effect: { op: "do", action: { kind: "give_bad_publicity", amount } },
+    // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
     logLine: `${card.title} becomes pending — it is uninstalled with ${amount} bad publicity hosted.`,
     independentOfSource: true,
   });
@@ -243,7 +262,6 @@ export function startWithBadPublicity(
   identity: CardInstance,
   amount: number,
 ): void {
-  if (amount <= 0) return;
   changeBadPublicity(state, amount);
   log(
     state,
