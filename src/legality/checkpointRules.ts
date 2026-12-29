@@ -128,7 +128,7 @@ export function checkUniqueness(state: GameState): void {
   const uniques = new Map<string, CardInstance[]>();
   for (const card of active) {
     // A card added "as an agenda" lost its printed properties, the unique mark
-    // among them (CR 10.1.3).
+    // among them (CR 10.1.3); so did one turned into a counter (CR 10.1.4).
     if (!card.unique || card.convertedInto) continue;
     const group = uniques.get(card.title) ?? [];
     group.push(card);

@@ -101,7 +101,8 @@ function whenEmpty(state: GameState, card: CardInstance): Effect | null {
 /**
  * The Black File: "When your turn begins, place 1 power counter on this
  * resource. If there are 3 or more hosted power counters, remove this
- * resource from the game." It counts them only then, not at each checkpoint.
+ * resource from the game." It counts them only then, not at each checkpoint
+ * (CR 9.6.5d).
  */
 const COUNTS_WHEN_IT_PLACES: ReadonlySet<string> = new Set(["the-black-file"]);
 

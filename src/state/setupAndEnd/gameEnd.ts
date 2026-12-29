@@ -86,9 +86,7 @@ function agendaPointsToWin(state: GameState, side: Side): number {
 
 /**
  * The checkpoint's win check (CR 10.3.1c): a player whose score area holds
- * their agenda-point total wins; both at once is a draw (CR 1.7.1a). A
- * card's "you win the game" that has no trigger of its own is checked here
- * too (Superdeep Borehole).
+ * their agenda-point total wins; both at once is a draw (CR 1.7.1a).
  */
 export function checkWinConditions(state: GameState): void {
   if (state.winner || state.done) return;

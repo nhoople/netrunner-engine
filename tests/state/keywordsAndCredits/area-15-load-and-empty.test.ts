@@ -266,6 +266,20 @@ describe("a Corp asset is emptied as the Corp's turn begins (CR 10.9.1, 10.3.5, 
     expect(won.corp.badPublicity).toBe(6);
   });
 
+  it("Superdeep Borehole, emptied while The Black File says the Corp cannot win, wins only once The Black File is gone (CR 1.2.2, 9.6.7d)", () => {
+    const id = "superdeep-borehole-1";
+    let s = corpInstall(start(["superdeep-borehole"], []), id, "new");
+    s = later(rez(s, id), "corp", 4);
+    putCard(s, "the-black-file", "runner:installed", { id: "black-file" });
+    s = later(s, "corp", 2);
+    expect([s.done, s.corp.badPublicity]).toEqual([false, 6]);
+    expect(power(s, "black-file")).toBe(2);
+    // The Runner's next turn places its third counter and removes it.
+    const won = onTo(s, (x) => x.done);
+    expect(won.cards["black-file"]!.zone).toBe("removed-from-game");
+    expect([won.winner, won.winReason]).toEqual(["corp", "corp_alternate"]);
+  });
+
   it("Nihilo Agent, emptied as the Corp's third discard phase ends, is trashed after that turn's tag and bad publicity, and gives no more", () => {
     const id = "nihilo-agent-1";
     let s = corpInstall(start(["nihilo-agent"], []), id, "new");

@@ -2086,51 +2086,6 @@
   },
   {
     "batch": "area-15",
-    "case": "6.1.3c-konjin-tunnel-vision#a",
-    "observations": [
-      {
-        "key": "probe-break::legal(probe-break)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.1.3c",
-    "area": "area 15",
-    "note": "Whether ice protects the mark depends on where the ice is, not on the attacked server. The engine allows a break it should refuse"
-  },
-  {
-    "batch": "area-15",
-    "case": "6.1.3c-konjin-tunnel-vision#b",
-    "observations": [
-      {
-        "key": "break::legal(break)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "break::runner.credits",
-        "expected": 38,
-        "engine": 40
-      },
-      {
-        "key": "finish::runner.clicks",
-        "expected": 3,
-        "engine": 2
-      },
-      {
-        "key": "finish::run.outcome",
-        "expected": "successful",
-        "engine": "unsuccessful"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.1.3c",
-    "area": "area 15",
-    "note": "Whether ice protects the mark depends on where the ice is, not on the attacked server. The engine refuses a legal break"
-  },
-  {
-    "batch": "area-15",
     "case": "10.8.3-trace-spend-no-link#a",
     "observations": [
       {

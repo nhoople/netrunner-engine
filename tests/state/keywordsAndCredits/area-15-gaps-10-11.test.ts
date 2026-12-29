@@ -543,12 +543,12 @@ describe("Konjin has the Runner encounter ice protecting another server (CR 6.1.
     return s;
   }
 
-  it.skip("the mark is HQ: Tunnel Vision cannot break Enigma, which protects R&D, not the mark (filed, area 15, CR 6.1.3c)", () => {
+  it("the mark is HQ: Tunnel Vision cannot break Enigma, which protects R&D, not the mark (CR 6.1.3c)", () => {
     const s = forced("hq");
     expect([visionBreaks(s, 0), visionBreaks(s, 1)]).toEqual([false, false]);
   });
 
-  it.skip("the mark is R&D: Tunnel Vision may break both of Enigma's subroutines for 2 credits, though the run is on HQ (filed, area 15, CR 6.1.3c)", () => {
+  it("the mark is R&D: Tunnel Vision may break both of Enigma's subroutines for 2 credits, though the run is on HQ (CR 6.1.3c)", () => {
     const s = forced("rd");
     expect([visionBreaks(s, 0), visionBreaks(s, 1)]).toEqual([true, true]);
     const { credits, clicks } = s.runner;

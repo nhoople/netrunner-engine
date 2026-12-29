@@ -3,6 +3,7 @@
  * Runner during a run. The kind registry (`applyCoreKinds`) dispatches here.
  */
 import { endGame } from "../../state/setupAndEnd/gameEnd.js";
+import { noteStaticConditionNoEffect } from "../../state/triggers/staticConditions.js";
 import { markNotRezzed } from "../../state/rez/active.js";
 import { derezCard } from "../../state/rez/rez.js";
 import { CR } from "../../timing/labels.js";
@@ -611,12 +612,15 @@ export function applyUninstallAndPositionKinds(
     }
 
     case "corp_win_game": {
-      endGame(
+      const won = endGame(
         state,
         "corp",
         "corp_alternate",
         `Corp wins the game — ${source.title}.`,
       );
+      // A card that says the Corp cannot win leaves nothing to do
+      // (The Black File; CR 1.2.2, 9.6.7d).
+      if (!won) noteStaticConditionNoEffect(state, sourceId);
       return { ok: true };
     }
 

@@ -687,7 +687,10 @@ export function declaredBreakBlock(
   if (!br || !ice)
     return block("Card is not an icebreaker.", [CR.encounterBreakPaw]);
   if (br.breakRequiresAttackingMark) {
-    if (!state.run || state.run.attackedServerId !== currentMark(state)) {
+    // The ice's own server counts, not the attacked one: Konjin can have the
+    // Runner encounter ice that protects another server (CR 6.1.3c, 6.5.9a).
+    const mark = currentMark(state);
+    if (!mark || !state.servers[mark]?.ice.includes(iceId)) {
       return block(`${breaker.title} can only break ice protecting the mark.`, [
         CR.encounterBreakPaw,
       ]);

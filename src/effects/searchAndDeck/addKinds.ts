@@ -5,7 +5,9 @@
 import { placePowerCounters } from "../../state/counters/powerCounters.js";
 import { badPublicityConsidered } from "../../state/keywordsAndCredits/badPublicity.js";
 import { markFaceupWithoutRez } from "../../state/rez/active.js";
-import { moveCard } from "../../state/zones.js";
+import { moveCard, zoneIdForScoreArea } from "../../state/zones.js";
+import type { CardInstance } from "../../state/types/card.js";
+import type { GameState } from "../../state/types/game.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import { pickRandomSubset } from "../../state/rng.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
@@ -24,6 +26,28 @@ import { withCharacteristics } from "../../state/visibility/facedown.js";
 import { openHiddenZoneChoice } from "../../state/visibility/hiddenZoneChoice.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 
+/**
+ * Move `card` to a score area as an agenda (CR 10.1.3). An installed card is
+ * uninstalled, so the counters on it go back to the bank (CR 1.12.1, 8.5.1b).
+ * Returns false when it went elsewhere: a card that is removed from the game
+ * if it is uninstalled.
+ */
+function addSourceToScoreArea(
+  state: GameState,
+  card: CardInstance,
+  side: "corp" | "runner",
+): boolean {
+  if (!uninstallCard(state, card.id, "score-area", { scoreSide: side })) {
+    removeCardFromCurrentZone(state, card.id);
+    // Leaving its host ends the host relationship (CR 1.13.12).
+    unhostCard(state, card.id);
+    moveCard(state, card.id, zoneIdForScoreArea(side));
+  }
+  if (card.zone !== zoneIdForScoreArea(side)) return false;
+  markFaceupWithoutRez(card);
+  return true;
+}
+
 export function applyAddKinds(
   ctx: EffectCtx,
   action: Primitive,
@@ -41,11 +65,7 @@ export function applyAddKinds(
         ]);
         source.subtypes = [...merged];
       }
-      removeCardFromCurrentZone(state, sourceId);
-      // Leaving its host ends the host relationship (CR 1.13.12).
-      unhostCard(state, sourceId);
-      moveCard(state, sourceId, "runner:score");
-      markFaceupWithoutRez(source);
+      if (!addSourceToScoreArea(state, source, "runner")) return { ok: true };
       source.convertedInto = "agenda";
       if (state.run) {
         dropCandidate(state, sourceId);
@@ -63,10 +83,7 @@ export function applyAddKinds(
       const pts = action.agendaPoints;
       source.agendaPoints = pts;
       if (action.cannotForfeit) source.cannotForfeit = true;
-      removeCardFromCurrentZone(state, sourceId);
-      state.corp.scoreArea.push(sourceId);
-      source.zone = "corp:score";
-      markFaceupWithoutRez(source);
+      if (!addSourceToScoreArea(state, source, "corp")) return { ok: true };
       source.convertedInto = "agenda";
       state.turn.agendaPointsScoredThisTurn += pts;
       log(
