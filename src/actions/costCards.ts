@@ -208,6 +208,7 @@ export function costCardNeedForAction(
       return null;
     }
     case "basic_trash_resource": {
+      if (!state.cards[action.cardId]) return null;
       const count = basicTrashResourceCost(state, action.cardId).trashFromHq;
       if (!count) return null;
       return {

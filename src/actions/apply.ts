@@ -1575,8 +1575,10 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
                   {
                     id: "first-run-cost:pay",
                     label: `${price[0]!.toUpperCase()}${price.slice(1)} and make the run`,
+                    // Stryker disable next-line ObjectLiteral: equivalent: chooseOption answers this option by its id, so its effect is never resolved
                     effect: {
                       op: "do" as const,
+                      // Stryker disable next-line ObjectLiteral: equivalent: chooseOption answers this option by its id, so its effect is never resolved
                       action: {
                         kind: "gain_credits" as const,
                         side: "runner" as const,
@@ -1589,8 +1591,10 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
             {
               id: "first-run-cost:decline",
               label: "Decline the additional cost",
+              // Stryker disable next-line ObjectLiteral: equivalent: chooseOption answers this option by its id, so its effect is never resolved
               effect: {
                 op: "do" as const,
+                // Stryker disable next-line ObjectLiteral: equivalent: chooseOption answers this option by its id, so its effect is never resolved
                 action: {
                   kind: "gain_credits" as const,
                   side: "runner" as const,

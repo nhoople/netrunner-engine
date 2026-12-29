@@ -27,7 +27,6 @@ import {
 import {
   abilityCost,
   basicRemoveTagCreditCost,
-  costBeginsWithClick,
   effectiveEventPlayCost,
 } from "../state/keywordsAndCredits/costs.js";
 import { canPayCost } from "../state/keywordsAndCredits/payability.js";
@@ -806,7 +805,6 @@ function addClickActions(
         if (step.allows?.includes("use_identity_ability")) {
           const idCard = state.cards[state.runner.identityId];
           for (const ab of idCard?.paidAbilities ?? []) {
-            if (!costBeginsWithClick(ab)) continue;
             if (!ab.windows.includes("runner_action_paw")) continue;
             const cost = abilityCost(ab, state, idCard);
             if (canPayCost(state, "runner", cost, idCard)) {
@@ -844,7 +842,6 @@ function addClickActions(
       const corpId = state.cards[state.corp.identityId];
       if (state.activeSide === "corp" && corpId?.paidAbilities) {
         for (const ab of corpId.paidAbilities) {
-          if (!costBeginsWithClick(ab)) continue;
           if (!ab.windows.includes("corp_action_paw")) continue;
           const act =
             ab.effect?.op === "do"

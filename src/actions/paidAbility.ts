@@ -557,9 +557,7 @@ export function usePaidAbility(
     state.turn.deepRedAbility.abilityId === abilityId;
   const clickActionInActionPaw =
     costBeginsWithClick(ability) &&
-    (window === "corp_action_paw" || window === "runner_action_paw") &&
-    (ability.windows.includes("corp_action_paw") ||
-      ability.windows.includes("runner_action_paw"));
+    (window === "corp_action_paw" || window === "runner_action_paw");
   if (clickActionInActionPaw && !interruptOpen && !deepRedFree) {
     return fail(
       "A paid ability whose cost begins with a click is an action (CR 5.2.1).",
@@ -1068,9 +1066,8 @@ export function usePaidAbility(
     if (!isServerAllowedForSpec(state, ability.startsRun, serverId)) {
       return fail("Illegal run target for this ability.", [CR.paidAbility]);
     }
-    armTrashSetAsideVirus(state, card, cost, ability.effect);
-    armTrashSetAsideHosted(state, card, cost, ability.effect);
-    armTrashSetAsideAdvancements(state, card, cost, ability.effect);
+    // No ability that starts a run reads the counters or cards on its own
+    // source, so its cost sets none of them aside (CR 9.5.5).
     const thisServer = serverBeforeTrashCost(state, card, cost);
     // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
     payCost(state, payer, cost, `use_paid_ability:${abilityId}`, card);
@@ -1079,15 +1076,11 @@ export function usePaidAbility(
       markAbilityUsed(state, cardId, abilityId);
     }
     if (state.done) {
-      returnSetAsideVirusCounters(state);
-      releaseSetAsideHostedCards(state);
-      returnSetAsideAdvancements(state);
       // Flatline (or other game end) while paying costs — do not start the run.
       return ok(state);
     }
     resolveGeistAfterTrashCost(state, card, cost);
     const applied = evalEffect(ctx, ability.effect);
-    returnSetAsideVirusCounters(state);
     finishTrashAbilityIfResolved(state, card);
     if (!applied.ok) return fail(applied.error, applied.cites);
     const mods = modifiersFromStartsRun(state, ability.startsRun, cardId);
@@ -1194,15 +1187,13 @@ export function usePaidAbility(
   // is an action (CR 5.2.1).
   if (
     card.type === "resource" &&
-    card.side === "runner" &&
     costBeginsWithClick(ability) &&
     !state.turn.firstResourcePaidAbilityThisTurn
   ) {
     state.turn.firstResourcePaidAbilityThisTurn = true;
     for (const id of state.runner.installed) {
-      if (!state.cards[id]?.onFirstResourcePaidAbilityEachTurn) continue;
+      if (!state.cards[id]!.onFirstResourcePaidAbilityEachTurn) continue;
       fireOnFirstResourcePaidAbilityEachTurn(state, id);
-      if (state.pendingChoice) return ok(state);
     }
   }
 

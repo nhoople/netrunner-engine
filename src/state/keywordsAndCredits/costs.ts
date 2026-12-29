@@ -112,12 +112,11 @@ const RUN_PAID_WINDOWS = new Set<PaidAbility["windows"][number]>([
 ]);
 
 /**
- * CR 9.2.7b: a paid ability that is not an action and is declared for both
- * approaching ice and encounters is usable "during a run", so it is open in
- * every paid ability window of the run.
+ * CR 9.2.7b: a paid ability declared for both approaching ice and encounters
+ * is usable "during a run", so it is open in every paid ability window of the
+ * run. An action (CR 5.2.1) is declared for neither.
  */
 function runWidePaidAbility(ability: PaidAbility): boolean {
-  if (costBeginsWithClick(ability) || ability.startsRun) return false;
   return (
     ability.windows.includes("approach_paw") &&
     ability.windows.includes("encounter_paw")

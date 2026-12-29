@@ -75,6 +75,8 @@ export function noteCorpActionType(state: GameState, actionKind: string): void {
 /**
  * The name `noteCorpActionType` gives the action an intent takes from the
  * Corp's action window, or null when the intent is not a Corp action there.
+ * Only MirrorMorph asks, and it is the Corp's identity with no [click]
+ * ability, so no identity ability can be the action.
  */
 function corpActionKindForIntent(
   state: GameState,
@@ -107,16 +109,6 @@ function corpActionKindForIntent(
         : undefined;
       if (!ability || !costBeginsWithClick(ability)) return null;
       return `use_paid_ability:${action.cardId}:${action.abilityId}`;
-    }
-    case "use_identity_ability": {
-      const idCard = state.cards[state.corp.identityId];
-      const ability = idCard
-        ? (
-            syncPaidAbilitiesFromRecords(idCard) as unknown as PaidAbility[]
-          ).find((a) => a.id === action.abilityId)
-        : undefined;
-      if (!ability || !costBeginsWithClick(ability)) return null;
-      return `use_identity_ability:${action.abilityId}`;
     }
     default:
       return null;
