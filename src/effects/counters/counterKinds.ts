@@ -2,6 +2,7 @@
  * Primitive kinds for placing, moving and removing counters and advancement
  * tokens. The kind registry (`applyCoreKinds`) dispatches here.
  */
+import { loadCounters } from "../../state/keywordsAndCredits/loadAndEmpty.js";
 import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
 import {
   canPayForAbility,
@@ -364,13 +365,15 @@ export function applyCounterKinds(
         state,
         `Rex Campaign — remove 1 power counter → ${card!.powerCounters}.`,
       );
-      if ((card!.powerCounters ?? 0) <= 0) {
-        return applyCounterKinds(ctx, { kind: "rex_campaign_when_empty" });
-      }
       return { ok: true };
     }
     case "rex_campaign_when_empty": {
-      const trashTail = fx.do({ kind: "trash_self" });
+      // "Trash it and either …" is one instruction (CR 9.11.3).
+      const trashIt = (benefit: Effect): Effect => ({
+        op: "seq",
+        effects: [fx.do({ kind: "trash_self" }), benefit],
+        oneInstruction: true,
+      });
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
@@ -378,17 +381,15 @@ export function applyCounterKinds(
           {
             id: "remove-bp",
             label: "Remove 1 bad publicity",
-            effect: fx.seq(
+            effect: trashIt(
               fx.do({ kind: "remove_bad_publicity", amount: 1 }),
-              trashTail,
             ),
           },
           {
             id: "gain-5",
             label: "Gain 5[credit]",
-            effect: fx.seq(
+            effect: trashIt(
               fx.do({ kind: "gain_credits", side: "corp", amount: 5 }),
-              trashTail,
             ),
           },
         ],
@@ -811,7 +812,7 @@ export function applyCounterKinds(
     case "place_x_resolve": {
       const amount = (action as { amount: number }).amount;
       payCost(state, "runner", { credits: amount }, "angel-arena", source);
-      source!.powerCounters = (source!.powerCounters ?? 0) + amount;
+      loadCounters(source!, "powerCounters", amount);
       log(state, `Angel Arena — place ${amount} power counter(s).`);
       return { ok: true };
     }

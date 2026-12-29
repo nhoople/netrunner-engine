@@ -515,6 +515,7 @@ function clearDiscardPileCounters(card: CardInstance): void {
   card.agendaCounters = 0;
   card.badPublicityCounters = 0;
   card.hostedCredits = 0;
+  card.loadedCounter = undefined;
   card.recurringCredits = 0;
 }
 

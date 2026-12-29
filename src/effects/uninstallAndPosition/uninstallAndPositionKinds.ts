@@ -2,6 +2,7 @@
  * Primitive kinds for uninstalling cards to a hand or deck, and moving the
  * Runner during a run. The kind registry (`applyCoreKinds`) dispatches here.
  */
+import { endGame } from "../../state/setupAndEnd/gameEnd.js";
 import { markNotRezzed } from "../../state/rez/active.js";
 import { derezCard } from "../../state/rez/rez.js";
 import { CR } from "../../timing/labels.js";
@@ -606,6 +607,16 @@ export function applyUninstallAndPositionKinds(
           }),
         })),
       });
+      return { ok: true };
+    }
+
+    case "corp_win_game": {
+      endGame(
+        state,
+        "corp",
+        "corp_alternate",
+        `Corp wins the game — ${source.title}.`,
+      );
       return { ok: true };
     }
 

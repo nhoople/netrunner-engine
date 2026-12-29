@@ -1,4 +1,5 @@
 import { markTrashWhenTagged } from "../state/keywordsAndCredits/taggedCondition.js";
+import { markCounterConditions } from "../state/keywordsAndCredits/loadAndEmpty.js";
 import { recountBadPublicitySubs } from "../state/continuous/badPublicitySubs.js";
 import { cardsInRoot } from "../state/hostingAndTrash/host.js";
 import { countAddedRootCandidate } from "../state/access/access.js";
@@ -430,6 +431,7 @@ function markConditionalAbilities(state: GameState): void {
   markWorkshopInstalls(state);
   markEmptyCreditPool(state);
   markTrashWhenTagged(state);
+  markCounterConditions(state);
   const newlyMarked = pendingAbilitiesWithStatus(state, "pending")
     .filter((p) => !before.has(p.id))
     .map((p) => p.id);

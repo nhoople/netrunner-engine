@@ -15,6 +15,12 @@ import type { CardTriggerHooks } from "./cardHooks.js";
 import type { ServerId } from "./servers.js";
 import type { CardType, Side, ZoneId } from "./shared.js";
 
+/** The kinds of counter a card is loaded with (CR 10.9.1). */
+export type LoadedCounter =
+  | "hostedCredits"
+  | "powerCounters"
+  | "badPublicityCounters";
+
 export interface CardInstance
   extends CardTriggerHooks, CardCostsAndRequirements {
   id: string;
@@ -1018,8 +1024,8 @@ export interface CardInstance
   accessHostNonAgendaFaceup?: { creditCost: number };
   /** Power counters (Earthrise). */
   powerCounters?: number;
-  /** Power was hosted, so reaching 0 can trash the card. */
-  powerHosted?: boolean;
+  /** The type of counter loaded onto this card: it is empty at 0 of them (CR 10.9.1). */
+  loadedCounter?: LoadedCounter;
   powerCountersOnInstall?: number;
   /** Perfect Recall: load power counters when rezzed. */
   powerCountersOnRez?: number;

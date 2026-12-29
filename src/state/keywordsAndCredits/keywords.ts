@@ -10,7 +10,6 @@ import {
   removeLingeringEffectsOfKind,
 } from "../continuous/lingeringEffects.js";
 import { openPendingChoose } from "../triggers/pendingChoice.js";
-import { maybeFirePowerCountersGte } from "../counters/powerCounters.js";
 import { random } from "../rng.js";
 import type { CentralServerId, ServerId } from "../types/servers.js";
 import type { GameState } from "../types/game.js";
@@ -286,6 +285,5 @@ export function chargeCard(
     state,
     `Charge ${card.title} → ${card.powerCounters} power (from ${src}; CR ${CR.charge.number}).`,
   );
-  maybeFirePowerCountersGte(state, cardId);
   return { ok: true };
 }

@@ -125,27 +125,6 @@ export function checkWinConditions(state: GameState): void {
     );
     return;
   }
-  // Superdeep Borehole: "When it is empty, you win the game" while it is
-  // installed and rezzed (CR 1.2.1).
-  for (const card of Object.values(state.cards)) {
-    if (
-      !card.winWhenBadPublicityCountersEmpty ||
-      !card.rezzed ||
-      !card.zone.endsWith(":root") ||
-      abilitiesSuppressed(state, card.id)
-    ) {
-      continue;
-    }
-    if ((card.badPublicityCounters ?? 0) <= 0) {
-      endGame(
-        state,
-        "corp",
-        "corp_alternate",
-        `Corp wins — ${card.title} has no hosted bad publicity counters.`,
-      );
-      return;
-    }
-  }
 }
 
 /**

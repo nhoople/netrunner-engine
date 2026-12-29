@@ -12,6 +12,7 @@
  * rez (CR 8.1.2e). `canRez` says whether a rez could happen, for the
  * choices that offer one.
  */
+import { loadCounters } from "../keywordsAndCredits/loadAndEmpty.js";
 import {
   canPayAll,
   forfeitableAgendas,
@@ -1483,14 +1484,14 @@ function turnRootCardFaceup(
   trashCardsOnForbiddenHosts(state);
   onCardRezzed(state, card);
   if ((card.badPublicityCountersOnRez ?? 0) > 0) {
-    card.badPublicityCounters = card.badPublicityCountersOnRez;
+    loadCounters(card, "badPublicityCounters", card.badPublicityCountersOnRez!);
     log(
       state,
       `Load ${card.badPublicityCounters} bad publicity counter(s) on ${card.title}.`,
     );
   }
   if ((card.powerCountersOnRez ?? 0) > 0) {
-    card.powerCounters = card.powerCountersOnRez;
+    loadCounters(card, "powerCounters", card.powerCountersOnRez!);
     log(state, `Load ${card.powerCounters} power counter(s) on ${card.title}.`);
   }
 }

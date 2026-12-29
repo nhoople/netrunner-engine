@@ -38,6 +38,7 @@
  * text, and no abilities, so nothing happens as it is installed
  * (CR 8.1.4a). It goes in the rig.
  */
+import { loadCounters } from "../keywordsAndCredits/loadAndEmpty.js";
 import { runnerLink } from "../keywordsAndCredits/link.js";
 import { placeRecurringCredits } from "../keywordsAndCredits/recurringCredits.js";
 import {
@@ -1101,12 +1102,8 @@ function finishInstall(
   }
   // Recurring credits are placed as it is installed (CR 1.10.5b).
   placeRecurringCredits(state, cardId);
-  if ((card.hostedCreditsOnInstall ?? 0) > 0) {
-    card.hostedCredits = card.hostedCreditsOnInstall;
-  }
-  if ((card.powerCountersOnInstall ?? 0) > 0) {
-    card.powerCounters = card.powerCountersOnInstall;
-  }
+  loadCounters(card, "hostedCredits", card.hostedCreditsOnInstall ?? 0);
+  loadCounters(card, "powerCounters", card.powerCountersOnInstall ?? 0);
   if (
     (card.handSizeBonus ?? 0) !== 0 ||
     (card.handSizePerPowerCounter ?? 0) !== 0 ||

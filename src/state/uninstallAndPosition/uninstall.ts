@@ -191,6 +191,7 @@ export function clearCounters(card: CardInstance): void {
   card.agendaCounters = undefined;
   card.badPublicityCounters = undefined;
   card.hostedCredits = undefined;
+  card.loadedCounter = undefined;
   card.recurringCredits = undefined;
   card.recurringCreditsSpent = undefined;
 }

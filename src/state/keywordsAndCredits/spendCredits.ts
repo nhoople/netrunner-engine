@@ -8,12 +8,8 @@ import type { GameState } from "../types/game.js";
 import type { CardInstance } from "../types/card.js";
 import type { Side } from "../types/shared.js";
 import { fireRunnerCreditPoolEmpty } from "../triggers/storedTriggers.js";
-import {
-  abilitiesSuppressed,
-  installedAbilitiesActive,
-} from "../continuous/abilities.js";
+import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
-import { trashCard } from "../hostingAndTrash/trash.js";
 import { listCardInRun } from "../visibility/runCardNames.js";
 import { openCardName } from "../visibility/seatVisibility.js";
 import { CR } from "../../timing/labels.js";
@@ -256,12 +252,6 @@ function noteCardUsedForCredits(state: GameState, card: CardInstance): void {
   (state.turn.hostedCreditsUsedCardIds ??= []).push(card.id);
 }
 
-/** Resources printed "when it is empty, trash it" that hold credits to spend. */
-const TRASHED_WHEN_EMPTY: ReadonlySet<string> = new Set([
-  "miss-bones",
-  "penumbral-toolkit",
-]);
-
 /** Record what spending from each source did, once every credit is paid. */
 function noteSpent(
   state: GameState,
@@ -275,22 +265,6 @@ function noteSpent(
   if (paid.some(({ source }) => source.stealth)) noteStealthSpend(state);
   for (const { source } of paid) {
     if (source.kind === "card") noteCardUsedForCredits(state, source.card!);
-  }
-  for (const { source } of paid) {
-    if (source.kind !== "card") continue;
-    const card = source.card!;
-    // Stryker disable next-line ConditionalExpression: equivalent: only an active card is a source of credits
-    if (!installedAbilitiesActive(state, card.id)) continue;
-    if ((card.hostedCredits ?? 0) > 0) continue;
-    if (
-      !card.trashWhenHostedCreditsEmpty &&
-      !TRASHED_WHEN_EMPTY.has(card.defId!)
-    ) {
-      continue;
-    }
-    // Its own ability trashes it (CR 1.14.5).
-    trashCard(state, card.id, { by: "runner" });
-    log(state, `${card.title} trashed — hosted credits empty.`);
   }
 }
 

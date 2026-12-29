@@ -1,0 +1,151 @@
+/**
+ * Loading a card and what it does when it is empty (CR 10.9), and the other
+ * abilities whose condition is how many counters their card hosts.
+ *
+ * To load counters onto a card is to place them on it (CR 10.9.1). It is
+ * empty once it hosts none of a type that was loaded onto it before; counters
+ * placed some other way do not count (CR 10.9.3). "When it is empty" is a
+ * static condition checked at checkpoints (CR 9.6.7a), so whatever takes the
+ * last counter, a payment or an instruction, finishes first.
+ */
+import { fx } from "../../effects/ir/fx.js";
+import type { Effect } from "../../effects/ir/effect.js";
+import { installedAbilitiesActive } from "../continuous/abilities.js";
+import { markStaticCondition } from "../triggers/staticConditions.js";
+import type { CardInstance, LoadedCounter } from "../types/card.js";
+import type { GameState } from "../types/game.js";
+
+/** Load `amount` counters onto the card (CR 10.9.1). */
+export function loadCounters(
+  card: CardInstance,
+  counter: LoadedCounter,
+  amount: number,
+): void {
+  if (amount <= 0) return;
+  card[counter] = (card[counter] ?? 0) + amount;
+  card.loadedCounter = counter;
+}
+
+/** The card hosts none of the counters that were loaded onto it (CR 10.9.1). */
+function isEmpty(card: CardInstance): boolean {
+  return (
+    card.loadedCounter !== undefined && (card[card.loadedCounter] ?? 0) <= 0
+  );
+}
+
+/** Cards printed "when it is empty, trash it" whose data has no flag for it. */
+const TRASHED_WHEN_EMPTY: ReadonlySet<string> = new Set([
+  "bank-job",
+  "miss-bones",
+  "penumbral-toolkit",
+]);
+
+/** "Trash it and …": one instruction, with no checkpoint inside (CR 9.11.3). */
+function trashSelfAnd(...rest: Effect[]): Effect {
+  const trash = fx.do({ kind: "trash_self" });
+  if (rest.length === 0) return trash;
+  return { op: "seq", effects: [trash, ...rest], oneInstruction: true };
+}
+
+/** What the card's "draw N" and "gain [click]" say beside its trash. */
+function benefits(card: CardInstance): Effect[] {
+  const out: Effect[] = [];
+  if (card.drawOnHostedEmpty) {
+    out.push(fx.draw(card.side, card.drawOnHostedEmpty));
+  }
+  if (card.clicksOnHostedEmpty) {
+    out.push(fx.gainClicks(card.side, card.clicksOnHostedEmpty));
+  }
+  return out;
+}
+
+/** The effect of the card's "when it is empty" ability, if it has one. */
+function whenEmpty(card: CardInstance): Effect | null {
+  if (card.winWhenBadPublicityCountersEmpty) {
+    return fx.do({ kind: "corp_win_game" });
+  }
+  // Public Support: "add it to your score area as an agenda worth 1 agenda point".
+  if (card.scoreWhenPowerEmpty) {
+    return fx.do({
+      kind: "add_to_corp_score_as_agenda",
+      agendaPoints: card.scoreWhenPowerEmpty.agendaPoints,
+    });
+  }
+  if (card.rfgWhenPowerEmpty) return fx.do({ kind: "rfg_self" });
+  // Rex Campaign's effect trashes it as well.
+  if (card.trashWhenPowerCountersEmpty) return card.onPowerCountersEmpty!;
+  // Urban Renewal: "trash it and do 4 meat damage".
+  if (card.trashWhenPowerEmpty) {
+    return trashSelfAnd(
+      ...(card.onPowerCountersEmpty ? [card.onPowerCountersEmpty] : []),
+    );
+  }
+  // Side Hustle draws when it is full, not when it is empty.
+  if (card.onHostedCreditsGte) return null;
+  if (
+    card.trashWhenHostedCreditsEmpty ||
+    card.mayShuffleIntoRdWhenTrashed ||
+    card.drawOnHostedEmpty ||
+    card.clicksOnHostedEmpty ||
+    TRASHED_WHEN_EMPTY.has(card.defId!)
+  ) {
+    return trashSelfAnd(...benefits(card));
+  }
+  return null;
+}
+
+/**
+ * The Black File: "When your turn begins, place 1 power counter on this
+ * resource. If there are 3 or more hosted power counters, remove this
+ * resource from the game." It counts them only then, not at each checkpoint.
+ */
+const COUNTS_WHEN_IT_PLACES: ReadonlySet<string> = new Set(["the-black-file"]);
+
+/** The rest of an ability that counts its counters as it places one. */
+export function afterPlacingOwnCounter(card: CardInstance): Effect | null {
+  if (!COUNTS_WHEN_IT_PLACES.has(card.defId!)) return null;
+  const { amount, effect } = card.onPowerCountersGte!;
+  return (card.powerCounters ?? 0) >= amount ? effect : null;
+}
+
+/** The effect of "when there are N or more hosted counters", once there are. */
+function whenFull(card: CardInstance): Effect | null {
+  const power = card.powerCounters ?? 0;
+  // Kasi String: "add it to your score area as an agenda worth 1 agenda point".
+  const score = card.scoreWhenPowerGte;
+  if (score && power >= score.threshold) {
+    return fx.addToRunnerScoreAsAgenda(score.agendaPoints);
+  }
+  const gte = card.onPowerCountersGte;
+  if (gte && power >= gte.amount && !COUNTS_WHEN_IT_PLACES.has(card.defId!)) {
+    return gte.effect;
+  }
+  // Side Hustle: "take all credits from this resource, trash it, and draw 1 card".
+  const credits = card.onHostedCreditsGte;
+  if (credits && (card.hostedCredits ?? 0) >= credits.amount) {
+    return {
+      op: "seq",
+      effects: [credits.effect, trashSelfAnd(...benefits(card))],
+      oneInstruction: true,
+    };
+  }
+  return null;
+}
+
+/**
+ * Mark each installed card's ability whose condition is its own counters: it
+ * is empty, or it hosts as many as the ability names (CR 9.6.7a).
+ */
+export function markCounterConditions(state: GameState): void {
+  for (const [id, card] of Object.entries(state.cards)) {
+    const empty = isEmpty(card);
+    const effect = empty ? whenEmpty(card) : whenFull(card);
+    if (!effect || !installedAbilitiesActive(state, id)) continue;
+    markStaticCondition(state, {
+      sourceId: id,
+      abilityKey: empty ? "static:when-empty" : "static:when-full",
+      effect,
+      because: empty ? "it is empty" : "it hosts enough counters",
+    });
+  }
+}

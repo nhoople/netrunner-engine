@@ -680,20 +680,6 @@ export function payCost(
         state,
         `Spend ${cost.powerCounters} power counter(s) from ${source.title} → ${source.powerCounters}.`,
       );
-      if (source.trashWhenPowerEmpty && (source.powerCounters ?? 0) <= 0) {
-        // Its own ability trashes it (CR 1.14.5).
-        trashCard(state, source.id, { by: source.side });
-        log(
-          state,
-          `${source.title} trashed — power counters empty (CR ${CR.trashing.number}).`,
-        );
-      } else if (source.rfgWhenPowerEmpty && (source.powerCounters ?? 0) <= 0) {
-        removeCardFromGame(state, source.id);
-        log(
-          state,
-          `${source.title} removed from the game — power counters empty.`,
-        );
-      }
     }
     if (source && (cost.advancementCounters ?? 0) > 0) {
       source.advancementCounters =

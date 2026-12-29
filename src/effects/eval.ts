@@ -42,7 +42,7 @@ import { noteAbilityTree } from "../debug/abilityFire.js";
 import { applyChooseCards } from "./triggers/chooseCards.js";
 import { applyRunPrimitive } from "./run/runPrimitives.js";
 import { applyTagPrimitive } from "./keywordsAndCredits/tagPrimitives.js";
-import { applyDrawPrimitive, drawCards } from "./searchAndDeck/draw.js";
+import { applyDrawPrimitive } from "./searchAndDeck/draw.js";
 import { applyCreditPrimitive } from "./keywordsAndCredits/creditPrimitives.js";
 import {
   deferContinuationAfter,
@@ -705,7 +705,7 @@ export function applyPrimitive(ctx: EffectCtx, action: Primitive): EvalResult {
   if (chosen) return chosen;
   const chosenCards = applyChooseCards(ctx, action, evalEffect);
   if (chosenCards) return chosenCards;
-  const hostedCredits = applyHostedCreditPrimitive(ctx, action, drawCards);
+  const hostedCredits = applyHostedCreditPrimitive(ctx, action);
   if (hostedCredits) return hostedCredits;
   const damage = applyDamagePrimitive(
     ctx,

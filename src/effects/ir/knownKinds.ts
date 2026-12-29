@@ -1054,6 +1054,7 @@ export const KNOWN_PRIMITIVE_KINDS = new Set([
   "win_embezzle_named",
   "win_slipstream",
   "move_slipstream",
+  "corp_win_game",
   "win_gebrselassie_host",
   "resolve_gebrselassie_host",
   "install_compile_program",

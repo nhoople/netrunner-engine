@@ -6,16 +6,16 @@ import { derezCard } from "../../state/rez/rez.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { recomputeRunnerMaxHandSize } from "../../state/continuous/handSize.js";
 import {
-  maybeFirePowerCountersGte,
   syncEtrPerPowerCounterSubs,
 } from "../../state/counters/powerCounters.js";
+import {
+  afterPlacingOwnCounter,
+  loadCounters,
+} from "../../state/keywordsAndCredits/loadAndEmpty.js";
 import { purgeVirusCounters } from "../../state/hostingAndTrash/trashHooks.js";
 import { CR } from "../../timing/labels.js";
 import { evalEffect, type EffectCtx, type EvalResult } from "../eval.js";
 import type { Primitive } from "../ir/primitive.js";
-import { fireOnPowerCountersEmpty } from "../../state/triggers/miscConditionalHooks.js";
-import { trashCard } from "../../state/hostingAndTrash/trash.js";
-import { removeCardFromGame } from "../../state/uninstallAndPosition/uninstall.js";
 
 export function applyCounterPrimitive(
   ctx: EffectCtx,
@@ -105,37 +105,6 @@ export function applyCounterPrimitive(
       ) {
         recomputeRunnerMaxHandSize(state);
       }
-      if (source.trashWhenPowerEmpty && (source.powerCounters ?? 0) <= 0) {
-        if (source.onPowerCountersEmpty) {
-          fireOnPowerCountersEmpty(state, sourceId);
-        }
-        // Its own ability trashes it (CR 1.14.5).
-        trashCard(state, sourceId, { by: source.side });
-        log(
-          state,
-          `${source.title} trashed — power counters empty (CR ${CR.trashing.number}).`,
-        );
-        recomputeRunnerMaxHandSize(state);
-      } else if (source.rfgWhenPowerEmpty && (source.powerCounters ?? 0) <= 0) {
-        removeCardFromGame(state, sourceId);
-        log(
-          state,
-          `${source.title} removed from the game — power counters empty.`,
-        );
-        recomputeRunnerMaxHandSize(state);
-      } else if (
-        source.scoreWhenPowerEmpty &&
-        (source.powerCounters ?? 0) <= 0
-      ) {
-        const pts = source.scoreWhenPowerEmpty.agendaPoints;
-        return evalEffect(ctx, {
-          op: "do",
-          action: {
-            kind: "add_to_corp_score_as_agenda",
-            agendaPoints: pts,
-          },
-        });
-      }
       return { ok: true };
     }
     case "remove_all_power_counters": {
@@ -149,26 +118,10 @@ export function applyCounterPrimitive(
       ) {
         recomputeRunnerMaxHandSize(state);
       }
-      if (source.trashWhenPowerEmpty && have > 0) {
-        // Its own ability trashes it (CR 1.14.5).
-        trashCard(state, sourceId, { by: source.side });
-        log(
-          state,
-          `${source.title} trashed — power counters empty (CR ${CR.trashing.number}).`,
-        );
-        recomputeRunnerMaxHandSize(state);
-      } else if (source.rfgWhenPowerEmpty && have > 0) {
-        removeCardFromGame(state, sourceId);
-        log(
-          state,
-          `${source.title} removed from the game — power counters empty.`,
-        );
-        recomputeRunnerMaxHandSize(state);
-      }
       return { ok: true };
     }
     case "add_power_counter": {
-      source.powerCounters = (source.powerCounters ?? 0) + action.amount;
+      loadCounters(source, "powerCounters", action.amount);
       log(
         state,
         `Place ${action.amount} power counter(s) on ${source.title} → ${source.powerCounters}.`,
@@ -180,8 +133,8 @@ export function applyCounterPrimitive(
       ) {
         recomputeRunnerMaxHandSize(state);
       }
-      maybeFirePowerCountersGte(state, sourceId);
-      return { ok: true };
+      const rest = afterPlacingOwnCounter(source);
+      return rest ? evalEffect(ctx, rest) : { ok: true };
     }
     default:
       return null;
