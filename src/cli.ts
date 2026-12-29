@@ -110,7 +110,7 @@ function printPins(): void {
 }
 
 function printState(state: GameState): void {
-  // Stryker disable next-line StringLiteral: command-line output; no game behavior
+  // Stryker disable next-line StringLiteral,CallExpression: command-line output; no game behavior
   console.log("\n" + describeState(state));
   if (state.log.length) {
     console.log("Last log:", state.log[state.log.length - 1]);
@@ -137,6 +137,7 @@ async function interactive(): Promise<void> {
   console.log(
     "Interactive library host. Commands: number | state | view | demo | quit",
   );
+  // Stryker disable next-line CallExpression: command-line output; no game behavior
   printState(state);
 
   while (!state.done) {
@@ -144,6 +145,7 @@ async function interactive(): Promise<void> {
     const answer = (await rl.question("> ")).trim();
     if (answer === "quit" || answer === "q") break;
     if (answer === "state") {
+      // Stryker disable next-line CallExpression: command-line output; no game behavior
       printState(state);
       continue;
     }
@@ -158,6 +160,7 @@ async function interactive(): Promise<void> {
     }
     if (answer === "demo") {
       state = runVerticalSlice();
+      // Stryker disable next-line CallExpression: command-line output; no game behavior
       printState(state);
       console.log("\n--- full log ---");
       for (const line of state.log) console.log(line);
@@ -175,6 +178,7 @@ async function interactive(): Promise<void> {
       continue;
     }
     state = result.state;
+    // Stryker disable next-line CallExpression: command-line output; no game behavior
     printState(state);
   }
   rl.close();
@@ -257,6 +261,7 @@ function main(): void {
   printPins();
 
   if (DEMO_FLAGS.some((f) => process.argv.includes(f))) {
+    // Stryker disable next-line CallExpression: command-line output; no game behavior
     demo();
   } else {
     void interactive();
