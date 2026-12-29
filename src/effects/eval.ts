@@ -767,32 +767,62 @@ export function applyPrimitive(ctx: EffectCtx, action: Primitive): EvalResult {
 /** What a sentence can add to a gain or a tag with "and". */
 const JOINED_BY_AND: ReadonlySet<Primitive["kind"]> = new Set([
   "draw",
+  "end_the_run",
   "gain_credits",
   "give_bad_publicity",
   "give_tags",
+  "look_top_n_stack_may_bottom_one",
   "lose_credits",
+  "meat_damage",
+  "net_damage",
+  "place_advancements",
+  "remove_tags",
+  "remove_virus_counters",
 ] as const);
 
 /**
- * Cards that print a gain and the plain amount after it as two sentences, so
- * as two instructions (CR 9.11.3), or as two options that both resolve
+ * Cards that print a gain and what comes after it as two sentences, so as two
+ * instructions (CR 9.11.3), or as two options that both resolve
  * (Predictive Planogram, CR 9.11.4g).
  */
 const PRINTS_SEPARATE_SENTENCES: ReadonlySet<string> = new Set([
+  "akhet",
   "anvil",
+  "bulwark",
   "congratulations",
+  "logjam",
   "medical-research-fundraiser",
   "peace-in-our-time",
   "power-nap",
   "predictive-planogram",
+  "tree-line",
 ]);
 
 /**
- * Whether `next` belongs to the same printed sentence as `done`, which makes
- * them one instruction with no checkpoint between them (CR 9.11.3). Card data
- * says so with `oneInstruction`. Where it says nothing, credits or tags
- * followed by another plain amount are read as one sentence ("gain 3 and draw
- * 3 cards", "take 1 tag and the Corp loses 3"), except on the cards above.
+ * Whether the engine reads `next` as part of the printed sentence that `done`
+ * begins, on a card whose data does not say (`oneInstruction`). Credits or
+ * tags followed by one of the kinds above are read as one sentence ("gain 3
+ * and draw 3 cards", "give the Runner 1 tag and do 3 net damage"), except on
+ * the cards above. tests/effects/one-sentence-effects.test.ts lists every
+ * card this joins, each checked against its printed text.
+ */
+export function readAsOneSentence(
+  defId: string | undefined,
+  done: Effect,
+  next: Effect | undefined,
+): boolean {
+  return (
+    done.op === "do" &&
+    (done.action.kind === "gain_credits" || done.action.kind === "give_tags") &&
+    next?.op === "do" &&
+    JOINED_BY_AND.has(next.action.kind) &&
+    !PRINTS_SEPARATE_SENTENCES.has(defId ?? "")
+  );
+}
+
+/**
+ * Whether `next` is the same instruction as `done`, so that no checkpoint
+ * comes between them (CR 9.11.3).
  */
 function sameInstruction(
   ctx: EffectCtx,
@@ -800,13 +830,9 @@ function sameInstruction(
   done: Effect,
   next: Effect | undefined,
 ): boolean {
-  if (marked !== undefined) return marked;
   return (
-    done.op === "do" &&
-    (done.action.kind === "gain_credits" || done.action.kind === "give_tags") &&
-    next?.op === "do" &&
-    JOINED_BY_AND.has(next.action.kind) &&
-    !PRINTS_SEPARATE_SENTENCES.has(ctx.state.cards[ctx.sourceId]?.defId ?? "")
+    marked ??
+    readAsOneSentence(ctx.state.cards[ctx.sourceId]?.defId, done, next)
   );
 }
 

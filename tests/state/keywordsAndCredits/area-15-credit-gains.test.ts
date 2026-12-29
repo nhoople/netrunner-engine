@@ -939,6 +939,69 @@ describe("a gain and the sentence after it are two instructions (CR 9.11.3, 10.3
   });
 });
 
+describe("one printed sentence is one instruction, with no checkpoint inside it (CR 9.11.1, 9.11.3)", () => {
+  it("Stoke the Embers: the counter is placed before PAD Tap is offered its credit", () => {
+    const scene: Scene = {
+      card: "Stoke the Embers",
+      gain: 3,
+      deal: {
+        hq: ["stoke-the-embers", "ice-wall"],
+        corpIdentity: "the-outfit-family-owned-and-operated",
+      },
+      setup: (s) => {
+        s = corpInstall(nextCorp(s), "ice-wall-1", { ice: "hq" });
+        s = corpInstall(s, "stoke-the-embers-1", "new");
+        s = nextCorp(advance(s, "stoke-the-embers-1"));
+        s = advance(advance(s, "stoke-the-embers-1"), "stoke-the-embers-1");
+        return advance(s, "stoke-the-embers-1");
+      },
+      gains: (s) => score(s, "stoke-the-embers-1"),
+    };
+    let s = gained(scene, "pad-tap");
+    // The Corp first picks the card for the counter.
+    expect(offer(s, PAD)).toEqual({ asked: "corp", offered: false });
+    s = takeOffer(s, "Ice Wall");
+    expect(offer(s, PAD)).toEqual({ asked: "runner", offered: true });
+    expect(s.cards["ice-wall-1"]?.advancementCounters ?? 0).toBe(1);
+  });
+
+  it("Akhet prints two sentences: PAD Tap is offered its credit before the counter is placed (CR 9.6.5a)", () => {
+    const scene: Scene = {
+      card: "Akhet",
+      gain: 1,
+      deal: { hq: ["akhet"] },
+      setup: (s) =>
+        nextRunner(corpInstall(nextCorp(s), "akhet-1", { ice: "hq" })),
+      gains: runHqRezzing("akhet-1"),
+      cost: 3,
+    };
+    let s = gained(scene, "pad-tap");
+    expect(offer(s, PAD)).toEqual({ asked: "runner", offered: true });
+    expect(s.cards["akhet-1"]?.advancementCounters ?? 0).toBe(0);
+    s = choose(s, "decline");
+    expect(s.cards["akhet-1"]?.advancementCounters ?? 0).toBe(1);
+  });
+
+  it("Snare!: the 3 net damage is done before NBN: Reality Plus gains or draws", () => {
+    let s = newGame({
+      hq: ["snare"],
+      grip: ["sure-gamble", "sure-gamble", "sure-gamble", "sure-gamble"],
+      corpIdentity: "nbn-reality-plus",
+    });
+    s = endTurn(corpInstall(s, "snare-1", "new"));
+    const grip = s.runner.hand.length;
+    s = walk(
+      runToAccess(s, serverOf(s, "snare-1"), "snare-1"),
+      (x) => !!x.pendingChoice,
+    );
+    s = choose(s, "pay");
+    if (s.pendingDamage) s = act(s, { type: "accept_damage" });
+    expect(offer(s, "gain2")).toEqual({ asked: "corp", offered: true });
+    expect(s.runner.tags).toBe(1);
+    expect(s.runner.hand.length).toBe(grip - 3);
+  });
+});
+
 describe("what a subroutine triggers resolves before the next subroutine (CR 9.11.2, 10.3.5)", () => {
   it("Negotiator: PAD Tap is offered its credit before a program is trashed", () => {
     const scene: Scene = {
