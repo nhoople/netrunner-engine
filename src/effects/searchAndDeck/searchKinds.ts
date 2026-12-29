@@ -1559,10 +1559,13 @@ export function applySearchKinds(
         // Outside the heap, how many programs qualify is hidden
         // (CR 8.7.2e, 10.2.2a).
         ...(action.zone === "heap"
-          ? {
+          ? // Stryker disable next-line ObjectLiteral: log line only; tests check state, not the log (log-reading baseline)
+            {
+              // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
               logLine: `Muse — choose non-daemon program from the heap (${cands.length}).`,
             }
           : {
+              // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
               logLine: `Muse — choose a non-daemon program from the ${action.zone}.`,
               optionCountHidden:
                 action.zone === "stack" || !gripRevealed(state),

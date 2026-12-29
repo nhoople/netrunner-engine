@@ -278,7 +278,6 @@ export function acceptPendingInstalledTrash(
     // It leaves with the others, once each is decided (CR 9.12.2a).
     const set = state.trashingTogether;
     set.going.push({ id, zone: state.cards[id]!.zone });
-    set.kept = set.kept.filter((kept) => kept !== id);
     state.pendingTrashPrevent = null;
     return;
   }

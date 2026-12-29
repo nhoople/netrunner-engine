@@ -166,7 +166,10 @@ describe("Better Citizen Program: the first run event or icebreaker each turn (C
     expect(s.runner.tags).toBe(1);
     // Comet's offer may come now or once the event has resolved.
     if (!s.pendingChoice) s = walk(s, (now) => !now.run || !!now.pendingChoice);
-    expect(labels(s)).toContain("Play another event without spending a click");
+    expect(labels(s)).toEqual([
+      "Play another event without spending a click",
+      "Decline",
+    ]);
   });
 
   it("control: the second icebreaker in a turn is not the first, so nothing is asked", () => {
@@ -225,5 +228,34 @@ describe("Decoy may be used after Jesminder Sareen prevents the only tag (CR 9.9
     if (s.run) s = passRun(s);
     expect(s.runner.tags).toBe(0);
     expect(s.cards["decoy-1"]!.zone).toBe("runner:installed");
+  });
+});
+
+describe("Crisis Management: 1 meat damage as the Corp's turn begins, if the Runner is tagged (CR 9.6.5b, 10.5.2)", () => {
+  /** Crisis Management is scored; the Corp's next turn begins with `tags` tags and 3 cards in the grip. */
+  function nextCorpTurn(tags: number): GameState {
+    let s = newGame({
+      corpIdentity: OUTFIT, // does nothing here
+      rd: RD,
+      hq: ["crisis-management"],
+      grip: ["sure-gamble", "sure-gamble"],
+    });
+    s.corp.credits = 20; // to advance the agenda
+    s = toRunnerAction(endTurn(installAndScore(s, "crisis-management-1")));
+    s.runner.tags = tags;
+    expect(s.runner.hand).toHaveLength(3);
+    return toCorpAction(endTurn(s));
+  }
+
+  it("with 1 tag the Runner loses 1 card", () => {
+    const s = nextCorpTurn(1);
+    expect(s.runner.hand).toHaveLength(2);
+    expect(s.runner.discardPile).toHaveLength(1);
+  });
+
+  it("control: with no tag the Runner loses nothing", () => {
+    const s = nextCorpTurn(0);
+    expect(s.runner.hand).toHaveLength(3);
+    expect(s.runner.discardPile).toEqual([]);
   });
 });

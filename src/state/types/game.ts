@@ -251,7 +251,7 @@ export interface GameState {
     undecided: { id: string; zone: string }[];
     /** Cards nothing prevented, which will be trashed together. */
     going: { id: string; zone: string }[];
-    /** Cards the Runner was asked about and has not let go. */
+    /** Cards the Runner has been asked about: they are not asked about twice. */
     kept: string[];
     /**
      * "Trash all": which cards those are is worked out again throughout the

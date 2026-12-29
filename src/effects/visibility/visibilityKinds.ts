@@ -1503,6 +1503,7 @@ export function applyVisibilityKinds(
       const agendas = state.corp.hand.filter((id) => {
         const c = state.cards[id];
         return (
+          // Stryker disable next-line OptionalChaining: equivalent: every card in HQ is in the game's cards
           c?.type === "agenda" &&
           effectiveAdvancementRequirement(state, c) <= planBAdv
         );

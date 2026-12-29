@@ -378,6 +378,7 @@ export function applyRunnerHandAndDeckTrashKinds(
         chooser: side,
         optionCountHidden: !gripRevealed(state),
         options,
+        // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
         logLine: `${source.title} — trash up to ${remaining} matching grip card(s) for ${action.per}¢ each (CR ${CR.trashing.number}).`,
       });
       return { ok: true };

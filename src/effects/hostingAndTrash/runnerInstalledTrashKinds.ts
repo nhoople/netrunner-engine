@@ -178,11 +178,13 @@ export function applyRunnerInstalledTrashKinds(
         { by: whoTrashes(state, sourceId, targets[0]!) },
       );
       // Each card's trash is logged once the Runner has decided what to save.
-      if (state.trashingTogether) return { ok: true };
-      log(
-        state,
-        `Trash ${trashed.length} installed resource(s) (CR ${CR.trashing.number}).`,
-      );
+      // Stryker disable next-line ConditionalExpression,BooleanLiteral,BlockStatement: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
+      if (!state.trashingTogether) {
+        log(
+          state,
+          `Trash ${trashed.length} installed resource(s) (CR ${CR.trashing.number}).`,
+        );
+      }
       return { ok: true };
     }
 

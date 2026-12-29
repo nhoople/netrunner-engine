@@ -1127,6 +1127,32 @@ describe("Housekeeping", () => {
     expect(s.runner.discardPile).toEqual([]);
     expect(getPublicView(s, "runner").winner).toBeNull();
   });
+
+  it("Housekeeping: beside In the Groove, both are resolved and the Runner chooses the card trashed (CR 9.2.8b, 9.2.8d)", () => {
+    let s = newGame({
+      hq: ["housekeeping"],
+      grip: ["in-the-groove", "corroder", "sure-gamble", "diesel"],
+    });
+    s = endTurn(play(s, "housekeeping-1"));
+    s = play(s, "in-the-groove-1");
+    const credits = s.runner.credits;
+    s = runnerInstall(s, "corroder-1");
+    // In the Groove is the Runner's, on the Runner's turn: it comes first.
+    expect(s.pendingChoice?.sourceId).toBe("in-the-groove-1");
+    expect(s.runner.discardPile).not.toContain("sure-gamble-1");
+    s = act(s, { type: "choose_option", optionId: "gain" });
+    // Corroder costs 2; In the Groove gave 1.
+    expect(s.runner.credits).toBe(credits - 2 + 1);
+    expect(s.pendingChoice?.sourceId).toBe("housekeeping-1");
+    expect(s.pendingChoice?.chooser).toBe("runner");
+    const gamble = s.pendingChoice!.options.find((o) =>
+      o.id.includes("sure-gamble-1"),
+    )!;
+    s = act(s, { type: "choose_option", optionId: gamble.id });
+    expect(s.pendingChoice).toBeNull();
+    expect(s.runner.discardPile).toContain("sure-gamble-1");
+    expect(s.runner.hand).toContain("diesel-1");
+  });
 });
 
 // ---------------------------------------------------------------------------

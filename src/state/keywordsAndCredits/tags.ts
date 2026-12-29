@@ -294,6 +294,7 @@ export function giveTags(
     );
     noteRunnerAvoidedOrRemovedTags(state);
     avoided = true;
+    // Stryker disable next-line ConditionalExpression,EqualityOperator,LogicalOperator,BooleanLiteral,BlockStatement: the branch only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
   } else if (preventSrc && !run && state.turn.tagsGivenThisTurn === 0) {
     log(
       state,

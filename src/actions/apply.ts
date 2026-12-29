@@ -928,6 +928,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
     if (action.type === "trigger_pending_trash_interrupt") {
       const triggered = triggerPendingTrashInterrupt(next, action.cardId);
       if (!triggered.ok) return fail(triggered.error, triggered.cites);
+      // Stryker disable next-line CallExpression: equivalent: no card in the pinned data trashes several installed programs as one set, and only Harbinger, a program, has this interrupt
       goOnTrashingTogether(next);
       resumePausedRunnerInstall(next);
       return resumeAfterAnswer(next);
@@ -1894,6 +1895,7 @@ export function describeState(state: GameState): string {
     if (state.run.encounter) {
       const iceId = state.run.encounter.iceId;
       lines.push(
+        // Stryker disable next-line StringLiteral: a line of the debug description, which decides nothing
         `Encounter: ${iceId} str=${effectiveIceStrength(state, iceId)} broken=${state.run.encounter.broken.join(",")}`,
       );
     }

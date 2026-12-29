@@ -11,7 +11,7 @@ import {
   crDataPresent,
   legalActions,
 } from "../../../src/index.js";
-import type { GameState } from "../../../src/index.js";
+import type { GameEvent, GameState } from "../../../src/index.js";
 import {
   act,
   corpInstall,
@@ -22,8 +22,11 @@ import {
   runnerInstall,
   serverOf,
   startRun,
+  takeListed,
   toCorpAction,
+  toRunnerAction,
 } from "../../helpers/game.js";
+import { ofKind } from "../../helpers/events.js";
 import { engineIdView } from "../../helpers/seatView.js";
 import { step, walkAndTake } from "../../helpers/walk.js";
 
@@ -34,6 +37,7 @@ beforeAll(() => {
   assertCardsPinnedTag("v1.148.10");
 });
 
+const ARMITAGE = "armitage-codebusting-1";
 const DAILY = "daily-casts-1";
 const FALL_GUY = "fall-guy-1";
 const FALL_GUY_2 = "fall-guy-2";
@@ -323,5 +327,93 @@ describe("Sacrificial Clone trashes the Runner's cards with one instruction, and
     expect(zoneOf(s, KATI)).toBe(INSTALLED);
     expect(s.runner.credits).toBe(0);
     expect(s.runner.tags).toBe(1);
+  });
+});
+
+describe("Paper Trail trashes every connection and job resource together (CR 9.9.4, 9.12.2a)", () => {
+  /** Paper Trail is scored and its trace succeeds, with Kati Jones, Armitage Codebusting (a job) and `extra` installed. */
+  function paperTrail(extra: readonly string[]): {
+    state: GameState;
+    events: GameEvent[];
+  } {
+    const all = [KATI, ARMITAGE, ...extra];
+    let s = newGame({
+      // An identity that asks nothing when an agenda is scored.
+      corpIdentity: "the-outfit-family-owned-and-operated",
+      hq: ["paper-trail"],
+      grip: all.map((id) => id.replace(/-\d+$/, "")),
+    });
+    s = endTurn(s);
+    s.runner.credits = 20; // installing them is not the subject
+    s.runner.clicks = all.length;
+    for (const id of all) s = runnerInstall(s, id);
+    s = toCorpAction(endTurn(s));
+    s.corp.credits = 20; // to advance the agenda
+    s = corpInstall(s, "paper-trail-1", "new");
+    const needed = s.cards["paper-trail-1"]!.advancementRequirement!;
+    while ((s.cards["paper-trail-1"]!.advancementCounters ?? 0) < needed) {
+      s =
+        s.corp.clicks > 0
+          ? act(s, { type: "advance", cardId: "paper-trail-1" })
+          : toCorpAction(endTurn(s));
+    }
+    return takeListed(s, { type: "score_agenda", cardId: "paper-trail-1" });
+  }
+
+  it("the Corp trashes both: Paper Trail names no other player (CR 1.14.5)", () => {
+    const { state, events } = paperTrail([]);
+    expect(zoneOf(state, KATI)).toBe(HEAP);
+    expect(zoneOf(state, ARMITAGE)).toBe(HEAP);
+    const trashed = ofKind(events, "trash_card");
+    expect(trashed.map(({ card, by }) => ({ card, by }))).toEqual([
+      { card: KATI, by: "corp" },
+      { card: ARMITAGE, by: "corp" },
+    ]);
+  });
+
+  it("Fall Guy may save one of them, and the others are trashed (CR 9.9.4)", () => {
+    let s = paperTrail([FALL_GUY]).state;
+    expect(zoneOf(s, KATI)).toBe(INSTALLED);
+    expect(zoneOf(s, ARMITAGE)).toBe(INSTALLED);
+    s = save(s);
+    expect(zoneOf(s, KATI)).toBe(INSTALLED);
+    expect(zoneOf(s, ARMITAGE)).toBe(HEAP);
+    expect(zoneOf(s, FALL_GUY)).toBe(HEAP);
+  });
+});
+
+describe("The Noble Path trashes the grip together (CR 9.12.2a)", () => {
+  it("the Runner trashes each card (CR 1.14.5)", () => {
+    let s = newGame({ grip: ["the-noble-path", "sure-gamble", "easy-mark"] });
+    s = toRunnerAction(endTurn(s));
+    const grip = s.runner.hand.filter((id) => id !== "the-noble-path-1");
+    const { state, events } = takeListed(s, {
+      type: "play_event",
+      cardId: "the-noble-path-1",
+      serverId: "hq",
+    });
+    expect(state.runner.hand).toEqual([]);
+    const byRunner = ofKind(events, "trash_card").filter(
+      (e) => e.by === "runner",
+    );
+    expect(byRunner.map((e) => e.card)).toEqual(expect.arrayContaining(grip));
+  });
+});
+
+describe("Guinea Pig trashes the grip as the Runner (CR 1.14.5, 9.12.2a)", () => {
+  it("the Runner, whose card it is, trashes each card", () => {
+    let s = newGame({ grip: ["guinea-pig", "sure-gamble", "easy-mark"] });
+    s = toRunnerAction(endTurn(s));
+    s.runner.credits = 10; // to play it; not the subject
+    const grip = s.runner.hand.filter((id) => id !== "guinea-pig-1");
+    const { state, events } = takeListed(s, {
+      type: "play_event",
+      cardId: "guinea-pig-1",
+    });
+    expect(state.runner.hand).toEqual([]);
+    const byRunner = ofKind(events, "trash_card").filter(
+      (e) => e.by === "runner",
+    );
+    expect(byRunner.map((e) => e.card)).toEqual(expect.arrayContaining(grip));
   });
 });

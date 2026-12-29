@@ -16,7 +16,7 @@ import type { Primitive } from "../ir/primitive.js";
  * Corp cards whose text says "the Runner removes" tags, until their card data
  * gives `remove_tags` its `side`.
  */
-const RUNNER_REMOVES_TAGS = new Set(["breaking-news"]);
+const RUNNER_REMOVES_TAGS = new Set<string | undefined>(["breaking-news"]);
 
 type PrimResult =
   { ok: true } | { ok: false; error: string; cites: RuleCite[] };
@@ -65,11 +65,11 @@ export function applyTagPrimitive(
       }
       // The controller of the ability removes them, unless its text names
       // the other player (CR 1.14.5, 1.14.5a).
+      // Stryker disable next-line StringLiteral: equivalent: every ability has a controller; the fallback is for the type
+      const controller = controllerOf(state, sourceId) ?? "runner";
       const by =
         action.side ??
-        (RUNNER_REMOVES_TAGS.has(source?.defId ?? "")
-          ? "runner"
-          : (controllerOf(state, sourceId) ?? "runner"));
+        (RUNNER_REMOVES_TAGS.has(source?.defId) ? "runner" : controller);
       removeTags(state, amount, by);
       return { ok: true };
     }

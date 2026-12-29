@@ -502,9 +502,11 @@ export function applyRunnerInstallFromGripKinds(
           {
             id: "decline",
             label: "Decline",
+            // Stryker disable next-line StringLiteral: equivalent: nobody gains 0 credits
             effect: fx.gainCredits("runner", 0),
           },
         ],
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         logLine: `Hayley — may install another ${typ} from grip.`,
       });
       return { ok: true };

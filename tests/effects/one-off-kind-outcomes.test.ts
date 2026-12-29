@@ -6050,6 +6050,31 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(
       expect.arrayContaining(["hayley:prog-2", "decline"]),
     );
+    // The Runner's ability: the Runner chooses (CR 1.14.5).
+    expect(s.pendingChoice?.chooser).toBe("runner");
+    expect(s.pendingChoice?.options.at(-1)?.label).toBe("Decline");
+    const answer = (optionId: string) => {
+      const r = applyAction(s, { type: "choose_option", optionId });
+      if (!r.ok) throw new Error(r.error);
+      return r.state;
+    };
+    // Datasucker is installed, paying its install cost of 1.
+    let installed = answer("hayley:prog-2");
+    if (installed.pendingChoice) {
+      const r = applyAction(installed, {
+        type: "choose_option",
+        optionId: "choose-cards-done",
+      });
+      if (!r.ok) throw new Error(r.error);
+      installed = r.state;
+    }
+    expect(installed.runner.installed).toContain("prog-2");
+    expect(installed.runner.credits).toBe(9);
+    // "You may": declining changes nothing (CR 1.2.5).
+    const declined = answer("decline");
+    expect(declined.runner.hand).toEqual(["prog-2"]);
+    expect(declined.runner.installed).toEqual(["prog-1"]);
+    expect(declined.runner.credits).toBe(10);
   });
 
   it("Priority Construction: installs ice outermost on a remote with advancements", () => {
