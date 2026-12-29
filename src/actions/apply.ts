@@ -1082,6 +1082,30 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
   }
 
   if (next.pendingDamage) {
+    // A choice an interrupt opened in this window, such as the card Heartbeat
+    // trashes as its cost, is answered before anything else is done with the
+    // damage (CR 9.5.7b, 9.9.6b).
+    if (next.pendingChoice) {
+      if (action.type !== "choose_option") {
+        return fail(
+          `Pending choice for ${next.pendingChoice.chooser} — resolve with choose_option.`,
+          [CR.paidAbility],
+        );
+      }
+      const answered = chooseOption(next, action.optionId);
+      if (!answered.ok) return answered;
+      // What the answer met resolves in this window, in a chain reaction
+      // (CR 9.9.4c).
+      if (
+        answered.state.pendingDamage &&
+        !answered.state.pendingChoice &&
+        conditionsNoted(answered.state)
+      ) {
+        // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
+        checkpointAfterInstruction(answered.state, "damage.interrupt");
+      }
+      return answered;
+    }
     if (action.type === "use_paid_ability") {
       const paid = usePaidAbility(
         next,

@@ -2181,21 +2181,6 @@
   },
   {
     "batch": "area-15",
-    "case": "1.16.3-cupellation-heartbeat",
-    "observations": [
-      {
-        "key": "run-ends::runner.grip",
-        "expected": 2,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.9.6b",
-    "area": "area 15",
-    "note": "The choice of card to trash for Heartbeat's cost waits until all the damage is suffered, so it prevents none of it"
-  },
-  {
-    "batch": "area-15",
     "case": "7.3.5b-cupellation-docklands-pass-first-hq-breach",
     "observations": [
       {
