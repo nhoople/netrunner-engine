@@ -16,8 +16,8 @@
       "string": 13
     },
     "entries": 868,
-    "withKindBuildingReader": 59,
-    "unread": 15,
+    "withKindBuildingReader": 63,
+    "unread": 16,
     "unset": 18
   },
   "flagKinds": {
@@ -38,11 +38,17 @@
       "charge",
       "gain_credits"
     ],
+    "clicksOnHostedEmpty": [
+      "gain_clicks"
+    ],
     "creditsOnFirstAdvanceThisTurn": [
       "gain_credits"
     ],
     "creditsPerAccessOnCentralRunEnd": [
       "gain_credits"
+    ],
+    "drawOnHostedEmpty": [
+      "draw"
     ],
     "drawPerAccessOnFirstSuccessfulHqOrRdRunEndEachTurn": [
       "draw"
@@ -178,6 +184,9 @@
     "rezBioroidDiscountOnFirstPass": [
       "may_rez_card_with_discount"
     ],
+    "rfgWhenPowerEmpty": [
+      "rfg_self"
+    ],
     "searchRdNonAgendaOnScoreFromServer": [
       "gain_credits",
       "search_rd_non_agenda"
@@ -215,6 +224,9 @@
     ],
     "trashSelfWhenRunnerTagged": [
       "trash_self"
+    ],
+    "winWhenBadPublicityCountersEmpty": [
+      "corp_win_game"
     ]
   },
   "unread": [
@@ -230,6 +242,7 @@
     "powerCountersOnInstallEqualPaidX",
     "shredPreventFirstEndTheRun",
     "trashSelfWhenNoPowerCounters",
+    "trashWhenPowerCountersEmpty",
     "unsupported",
     "usableByAnyPlayer",
     "wave"
@@ -2792,11 +2805,19 @@
       ],
       "readers": [
         {
-          "site": "src/effects/keywordsAndCredits/hostedCreditPrimitives.ts#takeHostedCredits",
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#benefits",
+          "kinds": [
+            "gain_clicks"
+          ]
+        },
+        {
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenEmpty",
           "kinds": []
         }
       ],
-      "kinds": []
+      "kinds": [
+        "gain_clicks"
+      ]
     },
     "connectionBasicTrashAdditionalCostTrashHq": {
       "cardDef": "boolean",
@@ -3806,11 +3827,19 @@
       ],
       "readers": [
         {
-          "site": "src/effects/keywordsAndCredits/hostedCreditPrimitives.ts#takeHostedCredits",
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#benefits",
+          "kinds": [
+            "draw"
+          ]
+        },
+        {
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenEmpty",
           "kinds": []
         }
       ],
-      "kinds": []
+      "kinds": [
+        "draw"
+      ]
     },
     "drawOnUseTrashAbility": {
       "cardDef": "number",
@@ -5360,15 +5389,11 @@
       ],
       "readers": [
         {
-          "site": "src/effects/counters/counterPrimitives.ts#applyCounterPrimitive",
-          "kinds": []
-        },
-        {
           "site": "src/state/continuous/handSize.ts#computeRunnerMaxHandSize",
           "kinds": []
         },
         {
-          "site": "src/state/install/installRunner.ts#finishInstall",
+          "site": "src/state/counters/powerCounters.ts#setPowerCounters",
           "kinds": []
         }
       ],
@@ -5860,10 +5885,6 @@
         "declaration"
       ],
       "readers": [
-        {
-          "site": "src/effects/keywordsAndCredits/hostedCreditPrimitives.ts#takeHostedCredits",
-          "kinds": []
-        },
         {
           "site": "src/state/install/installRunner.ts#finishInstall",
           "kinds": []
@@ -6646,11 +6667,19 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/playCosts.ts#additionalCreditsToPlay",
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#afterPlacingOwnCounter",
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/spendCredits.ts#noteSpent",
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenEmpty",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenFull",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#additionalCreditsToPlay",
           "kinds": []
         },
         {
@@ -7637,11 +7666,7 @@
           ]
         },
         {
-          "site": "src/effects/eval.ts#evalCond",
-          "kinds": []
-        },
-        {
-          "site": "src/state/hostingAndTrash/trashHooks.ts#recomputeRunnerLink",
+          "site": "src/state/keywordsAndCredits/link.ts#runnerLink",
           "kinds": []
         }
       ],
@@ -8439,11 +8464,11 @@
       ],
       "readers": [
         {
-          "site": "src/effects/keywordsAndCredits/hostedCreditPrimitives.ts#takeHostedCredits",
+          "site": "src/state/hostingAndTrash/trash.ts#trashCorpCard",
           "kinds": []
         },
         {
-          "site": "src/state/hostingAndTrash/trash.ts#trashCorpCard",
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenEmpty",
           "kinds": []
         }
       ],
@@ -11748,7 +11773,11 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/hostedCredits.ts#maybeFireHostedCreditsGte",
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenEmpty",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenFull",
           "kinds": []
         }
       ],
@@ -12079,11 +12108,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/effects/counters/counterPrimitives.ts#applyCounterPrimitive",
-          "kinds": []
-        },
-        {
-          "site": "src/state/triggers/miscConditionalHooks.ts#fireOnPowerCountersEmpty",
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenEmpty",
           "kinds": []
         }
       ],
@@ -12104,7 +12129,11 @@
       ],
       "readers": [
         {
-          "site": "src/state/counters/powerCounters.ts#maybeFirePowerCountersGte",
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#afterPlacingOwnCounter",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenFull",
           "kinds": []
         }
       ],
@@ -16786,15 +16815,15 @@
       ],
       "readers": [
         {
-          "site": "src/effects/counters/counterPrimitives.ts#applyCounterPrimitive",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/costs.ts#payCost",
-          "kinds": []
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenEmpty",
+          "kinds": [
+            "rfg_self"
+          ]
         }
       ],
-      "kinds": []
+      "kinds": [
+        "rfg_self"
+      ]
     },
     "ripDealHeapInsteadOfHqAccess": {
       "cardDef": "boolean",
@@ -17132,11 +17161,11 @@
       ],
       "readers": [
         {
-          "site": "src/effects/counters/counterPrimitives.ts#applyCounterPrimitive",
+          "site": "src/state/continuous/handSize.ts#computeRunnerMaxHandSize",
           "kinds": []
         },
         {
-          "site": "src/state/continuous/handSize.ts#computeRunnerMaxHandSize",
+          "site": "src/state/counters/powerCounters.ts#setPowerCounters",
           "kinds": []
         }
       ],
@@ -17333,7 +17362,7 @@
       ],
       "readers": [
         {
-          "site": "src/effects/counters/counterPrimitives.ts#applyCounterPrimitive",
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenEmpty",
           "kinds": []
         }
       ],
@@ -17352,7 +17381,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#notePowerCounters",
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenFull",
           "kinds": []
         }
       ],
@@ -17654,10 +17683,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/setupAndEnd/setupAndEndKinds.ts#applySetupAndEndKinds",
-          "kinds": []
-        },
-        {
           "site": "src/effects/swap/swapKinds.ts#applySwapKinds",
           "kinds": []
         },
@@ -17920,11 +17945,19 @@
           "kinds": []
         },
         {
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#benefits",
+          "kinds": []
+        },
+        {
           "site": "src/state/keywordsAndCredits/recurringCredits.ts#refillRecurringCredits",
           "kinds": []
         },
         {
           "site": "src/state/keywordsAndCredits/spendCredits.ts#wordsFor",
+          "kinds": []
+        },
+        {
+          "site": "src/state/rez/active.ts#markFaceupWithoutRez",
           "kinds": []
         },
         {
@@ -17961,6 +17994,10 @@
         },
         {
           "site": "src/state/triggers/miscConditionalHooks.ts#fireOnFirstIceRezEachTurn",
+          "kinds": []
+        },
+        {
+          "site": "src/state/triggers/staticConditions.ts#markStaticCondition",
           "kinds": []
         },
         {
@@ -18989,6 +19026,10 @@
       "readers": [
         {
           "site": "src/cards/stubs.ts#effectiveBreakerStrength",
+          "kinds": []
+        },
+        {
+          "site": "src/cards/stubs.ts#effectiveIceStrength",
           "kinds": []
         },
         {
@@ -20556,10 +20597,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#noteStaticConditionNoEffect",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/runnerStackSearchInstall.ts#applyInstallFoundStackCard",
           "kinds": []
         },
@@ -21328,10 +21365,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#notePowerCounters",
-          "kinds": []
-        },
-        {
           "site": "src/state/cardFlags/cardDeclarations.ts#noteSubroutineBrokenOnApIce",
           "kinds": []
         },
@@ -21489,10 +21522,6 @@
         },
         {
           "site": "src/state/counters/powerCounters.ts#firePowerOnHarmonicIceRez",
-          "kinds": []
-        },
-        {
-          "site": "src/state/counters/powerCounters.ts#maybeFirePowerCountersGte",
           "kinds": []
         },
         {
@@ -21804,10 +21833,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/hostedCredits.ts#maybeFireHostedCreditsGte",
-          "kinds": []
-        },
-        {
           "site": "src/state/keywordsAndCredits/keywords.ts#chargeCard",
           "kinds": []
         },
@@ -21833,14 +21858,6 @@
         },
         {
           "site": "src/state/keywordsAndCredits/spendCredits.ts#gainWhenCorpLosesCredits",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/spendCredits.ts#noteSpent",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/taggedCondition.ts#markTrashWhenTagged",
           "kinds": []
         },
         {
@@ -21984,10 +22001,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/setupAndEnd/gameEnd.ts#checkWinConditions",
-          "kinds": []
-        },
-        {
           "site": "src/state/setupAndEnd/identityFlipHooks.ts#fireCorpIdentityFlippedSuccessfulHqOrRdRun",
           "kinds": []
         },
@@ -22097,6 +22110,10 @@
         },
         {
           "site": "src/state/triggers/replacements.ts#applyActiveReplacementsAtInterruptOpen",
+          "kinds": []
+        },
+        {
+          "site": "src/state/triggers/staticConditions.ts#markStaticCondition",
           "kinds": []
         },
         {
@@ -22945,11 +22962,7 @@
       ],
       "readers": [
         {
-          "site": "src/effects/keywordsAndCredits/hostedCreditPrimitives.ts#takeHostedCredits",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/spendCredits.ts#noteSpent",
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenEmpty",
           "kinds": []
         }
       ],
@@ -22985,12 +22998,7 @@
       "setVia": [
         "declaration"
       ],
-      "readers": [
-        {
-          "site": "src/state/cardFlags/cardDeclarations.ts#notePowerCounters",
-          "kinds": []
-        }
-      ],
+      "readers": [],
       "kinds": []
     },
     "trashWhenPowerEmpty": {
@@ -23018,15 +23026,7 @@
       ],
       "readers": [
         {
-          "site": "src/effects/counters/counterPrimitives.ts#applyCounterPrimitive",
-          "kinds": []
-        },
-        {
-          "site": "src/state/cardFlags/cardDeclarations.ts#notePowerCounters",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/costs.ts#payCost",
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenEmpty",
           "kinds": []
         }
       ],
@@ -24281,11 +24281,15 @@
       ],
       "readers": [
         {
-          "site": "src/state/setupAndEnd/gameEnd.ts#checkWinConditions",
-          "kinds": []
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenEmpty",
+          "kinds": [
+            "corp_win_game"
+          ]
         }
       ],
-      "kinds": []
+      "kinds": [
+        "corp_win_game"
+      ]
     },
     "worthZeroAgendaPointsWhileHasAgendaCounters": {
       "cardDef": "boolean",

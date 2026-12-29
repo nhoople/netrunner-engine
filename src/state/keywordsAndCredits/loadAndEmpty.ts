@@ -63,7 +63,8 @@ function benefits(card: CardInstance): Effect[] {
 }
 
 /** The effect of the card's "when it is empty" ability, if it has one. */
-function whenEmpty(card: CardInstance): Effect | null {
+function whenEmpty(state: GameState, card: CardInstance): Effect | null {
+  if (!isEmpty(card) || !installedAbilitiesActive(state, card.id)) return null;
   if (card.winWhenBadPublicityCountersEmpty) {
     return fx.do({ kind: "corp_win_game" });
   }
@@ -143,10 +144,10 @@ function whenFull(card: CardInstance): Effect | null {
 function counterConditions(
   state: GameState,
 ): { card: CardInstance; empty: boolean; effect: Effect }[] {
-  return Object.entries(state.cards).flatMap(([id, card]) => {
+  return Object.values(state.cards).flatMap((card) => {
     const empty = isEmpty(card);
-    const effect = empty ? whenEmpty(card) : whenFull(card);
-    if (!effect || !installedAbilitiesActive(state, id)) return [];
+    const effect = empty ? whenEmpty(state, card) : whenFull(card);
+    if (!effect || !installedAbilitiesActive(state, card.id)) return [];
     return [{ card, empty, effect }];
   });
 }
