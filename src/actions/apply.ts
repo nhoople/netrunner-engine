@@ -47,7 +47,6 @@ import {
   checkpointAfterInstruction,
   withCostCheckpoint,
 } from "../legality/checkpoints.js";
-import { conditionsNoted } from "../state/triggers/inlineConditionalHooks.js";
 import { hostedCardsAwaitCheckpoint } from "../legality/checkpointRules.js";
 import {
   breakInterruptPriorityHolder,
@@ -992,12 +991,8 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           `${next.cards[action.cardId]?.title ?? action.cardId} was not active when the interrupt window opened and can still be used (CR ${CR.paidInterruptNeedNotBeActiveAtOpen.number}).`,
         );
       }
-      // What the ability met resolves in this window, in a chain reaction
-      // (CR 9.9.4c): Thunder Art Gallery when Decoy avoids a tag.
-      if (next.pendingTags && !next.pendingChoice && conditionsNoted(next)) {
-        // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
-        checkpointAfterInstruction(next, "tags.interrupt");
-      }
+      // What the ability met has resolved by now: using it ends with a
+      // checkpoint (CR 9.9.4c, 10.3.5), as when Decoy meets Thunder Art Gallery.
       // The window goes on while a choice is open or the Runner can use one
       // more interrupt, even with no tag left (CR 9.9.4d, 9.9.7a).
       if (next.pendingTags && !tagWindowIsOver(next)) return ok(next);
@@ -1783,13 +1778,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       resumeExposeUpTo(next);
       return ok(next);
     case "accept_installed_trash":
-      if (!next.pendingTrashPrevent) {
-        return fail("No pending installed trash.", [CR.trashing]);
-      }
-      acceptPendingInstalledTrash(next, (s, id, by, cause) =>
-        trashCard(s, id, { by, cause: cause ?? undefined }),
-      );
-      return ok(next);
+      return fail("No pending installed trash.", [CR.trashing]);
     case "trigger_pending_trash_interrupt":
       return fail("No pending installed trash.", [
         CR.conditionalInterruptStillRelevant,

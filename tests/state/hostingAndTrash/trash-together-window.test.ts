@@ -27,6 +27,8 @@ import {
   toRunnerAction,
 } from "../../helpers/game.js";
 import { ofKind } from "../../helpers/events.js";
+import { trashCardsTogether } from "../../../src/state/hostingAndTrash/trash.js";
+import { putCard, setZone } from "../../helpers/setup.js";
 import { engineIdView } from "../../helpers/seatView.js";
 import { step, walkAndTake } from "../../helpers/walk.js";
 
@@ -415,5 +417,127 @@ describe("Guinea Pig trashes the grip as the Runner (CR 1.14.5, 9.12.2a)", () =>
       (e) => e.by === "runner",
     );
     expect(byRunner.map((e) => e.card)).toEqual(expect.arrayContaining(grip));
+  });
+});
+
+describe("the window on a set trashed together, from its opening to the trash (CR 1.14.5, 9.9.4, 9.12.2a)", () => {
+  /** `resources` are installed in the Runner's action phase; the Corp trashes `ids` with one instruction. */
+  function corpTrashes(
+    resources: readonly string[],
+    ids: readonly string[],
+    grip: readonly string[] = [],
+  ): GameState {
+    const s = toRunnerAction(endTurn(newGame({})));
+    setZone(s, "runner:grip", []);
+    for (const id of resources) {
+      putCard(s, id.replace(/-\d+$/, ""), INSTALLED, { id });
+    }
+    for (const id of grip) {
+      putCard(s, id.replace(/-\d+$/, ""), "runner:grip", { id });
+    }
+    trashCardsTogether(s, ids, { by: "corp", cause: "cost" });
+    return s;
+  }
+  const DUMMY_BOX = "dummy-box-1";
+  const accept = (s: GameState) =>
+    takeListed(
+      s,
+      legalActions(s).find((a) => a.type === "accept_installed_trash")!,
+    );
+  const trashed = (events: GameEvent[]) =>
+    ofKind(events, "trash_card").map(({ card, by, cause }) => ({
+      card,
+      by,
+      cause,
+    }));
+
+  it("the question and the trash both say that the Corp trashes them, and why (CR 1.14.5)", () => {
+    let s = corpTrashes([KATI, DAILY, FALL_GUY], [KATI, DAILY]);
+    for (const cardId of [KATI, DAILY]) {
+      expect(s.pendingTrashPrevent).toMatchObject({
+        cardId,
+        by: "corp",
+        cause: "cost",
+      });
+      const passed = accept(s);
+      s = passed.state;
+      expect(trashed(passed.events)).toEqual(
+        cardId === KATI
+          ? []
+          : [
+              { card: KATI, by: "corp", cause: "cost" },
+              { card: DAILY, by: "corp", cause: "cost" },
+            ],
+      );
+    }
+  });
+
+  it("a Fall Guy of the set that paid with its own trash is no longer one of the cards about to be trashed (CR 1.15.2a)", () => {
+    const all = [KATI, FALL_GUY, FALL_GUY_2, DAILY];
+    let s = corpTrashes(all, all);
+    const others = () =>
+      engineIdView(s, "corp").pendingTrashPrevent!.withCardIds;
+    expect(others()).toEqual([FALL_GUY, FALL_GUY_2, DAILY]);
+    s = save(s); // Fall Guy saves Kati Jones
+    // It left as a cost, so it is not asked about and not trashed again.
+    expect(s.pendingTrashPrevent!.cardId).not.toBe(FALL_GUY);
+    expect(others()).not.toContain(FALL_GUY);
+    expect(others()).not.toContain(KATI);
+  });
+
+  it("a card of the set that left while the Runner decided is not trashed a second time (CR 9.12.2a)", () => {
+    // Asked about Fall Guy first and passed, then it pays for Daily Casts.
+    const all = [FALL_GUY, DAILY, FALL_GUY_2];
+    let s = corpTrashes(all, all);
+    expect(s.pendingTrashPrevent!.cardId).toBe(FALL_GUY);
+    s = pass(s);
+    expect(s.pendingTrashPrevent!.cardId).toBe(DAILY);
+    s = save(s);
+    expect(s.runner.discardPile.filter((id) => id === FALL_GUY)).toHaveLength(
+      1,
+    );
+    while (s.pendingTrashPrevent) s = pass(s);
+    expect(s.runner.discardPile.filter((id) => id === FALL_GUY)).toHaveLength(
+      1,
+    );
+    expect(zoneOf(s, DAILY)).toBe(INSTALLED);
+  });
+
+  it("a named set asks about its own cards only, not about others installed beside them (CR 1.15.2)", () => {
+    const s = corpTrashes([KATI, DAILY, ARMITAGE, FALL_GUY], [KATI, DAILY]);
+    expect(engineIdView(s, "corp").pendingTrashPrevent!.withCardIds).toEqual([
+      DAILY,
+    ]);
+    const after = pass(pass(s));
+    expect(zoneOf(after, ARMITAGE)).toBe(INSTALLED);
+    expect(zoneOf(after, FALL_GUY)).toBe(INSTALLED);
+  });
+
+  it("after one set is trashed, the next instruction opens a window of its own (CR 9.9.2)", () => {
+    const s = pass(
+      pass(corpTrashes([KATI, DAILY, ARMITAGE, FALL_GUY], [KATI, DAILY])),
+    );
+    expect(s.pendingTrashPrevent).toBeFalsy();
+    trashCardsTogether(s, [ARMITAGE], { by: "corp", cause: "cost" });
+    expect(s.pendingTrashPrevent?.cardId).toBe(ARMITAGE);
+    expect(zoneOf(save(s), ARMITAGE)).toBe(INSTALLED);
+  });
+
+  it("Dummy Box saves one of the set by trashing a resource from the grip, and the Runner is then asked about the next (CR 9.9.4)", () => {
+    let s = corpTrashes(
+      [KATI, DAILY, DUMMY_BOX],
+      [KATI, DAILY],
+      [ARMITAGE, PAPARAZZI],
+    );
+    expect(s.pendingTrashPrevent!.cardId).toBe(KATI);
+    s = step(s, saveWith(s, DUMMY_BOX)!);
+    if (s.pendingChoice) s = pick(s, ARMITAGE);
+    expect(zoneOf(s, ARMITAGE)).toBe(HEAP);
+    expect(zoneOf(s, KATI)).toBe(INSTALLED);
+    expect(zoneOf(s, DAILY)).toBe(INSTALLED); // still undecided
+    expect(s.pendingTrashPrevent?.cardId).toBe(DAILY);
+    s = pass(s);
+    expect(zoneOf(s, DAILY)).toBe(HEAP);
+    expect(zoneOf(s, KATI)).toBe(INSTALLED);
   });
 });

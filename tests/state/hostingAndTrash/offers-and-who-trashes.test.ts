@@ -13,7 +13,10 @@ import {
 import type { GameState } from "../../../src/index.js";
 import { evalEffect } from "../../../src/effects/eval.js";
 import type { EffectAction } from "../../../src/effects/ir/types.js";
+import { dealDamage } from "../../../src/state/damageAndPrevention/damage.js";
+import { installRunnerCardEffect } from "../../../src/effects/install/runnerInstallFromGripKinds.js";
 import { endTurn, newGame, toRunnerAction } from "../../helpers/game.js";
+import { step } from "../../helpers/walk.js";
 import { eventsOf, ofKind } from "../../helpers/events.js";
 import { putCard, setZone, startRunAt } from "../../helpers/setup.js";
 
@@ -24,11 +27,22 @@ beforeAll(() => {
   assertCardsPinnedTag("v1.148.10");
 });
 
+const HARISHCHANDRA = "harishchandra-ent-where-youre-the-star";
+
 /** The Runner's action phase: `source` installed, and only `grip` in the grip. */
-function board(source: string, grip: string[]): GameState {
+function board(
+  source: string,
+  grip: string[],
+  corpIdentity?: string,
+): GameState {
   const s = toRunnerAction(
     endTurn(
-      newGame({ hq: ["pad-campaign"], grip, stack: ["diesel", "diesel"] }),
+      newGame({
+        hq: ["pad-campaign"],
+        grip,
+        stack: ["diesel", "diesel"],
+        ...(corpIdentity ? { corpIdentity } : {}),
+      }),
     ),
   );
   setZone(
@@ -181,5 +195,75 @@ describe("Fear the Masses: the Runner says which copies to reveal (CR 1.15.2)", 
     );
     run(s, "daily-casts", { kind: "reveal_copies_trash_rd" });
     expect(s.pendingChoice?.prompt).toMatch(/reveal from the grip/);
+  });
+});
+
+describe("Patchwork: 'you may trash 1 card from your grip to lower the install cost by 2' (CR 8.5.16d)", () => {
+  const install = (s: GameState) =>
+    evalEffect(
+      { state: s, sourceId: "patchwork-src" },
+      installRunnerCardEffect("corroder-1", { from: "grip" }),
+    );
+
+  it("each other card in the grip may pay, or Patchwork is not used, and the Corp does not see which (CR 10.2.2a)", () => {
+    const s = board("patchwork", ["corroder", "diesel", "sure-gamble"]);
+    expect(install(s).ok).toBe(true);
+    expect(s.pendingChoice?.prompt).toBe(
+      "Patchwork: trash a card from your grip to install Corroder paying 2¢ less.",
+    );
+    expect(
+      s.pendingChoice?.options.map(({ id, label }) => [id, label]),
+    ).toEqual([
+      ["patchwork-decline", "Do not use Patchwork"],
+      ["patchwork-grip:diesel-1", "Trash Diesel from the grip (2¢ less)"],
+      [
+        "patchwork-grip:sure-gamble-1",
+        "Trash Sure Gamble from the grip (2¢ less)",
+      ],
+    ]);
+    expect(s.pendingChoice?.hiddenFromOpponent).toBe(true);
+  });
+
+  it("with the grip revealed the Corp sees them too (CR 10.2.3b)", () => {
+    const s = board("patchwork", ["corroder", "diesel"], HARISHCHANDRA);
+    s.runner.tags = 1; // "While the Runner is tagged, they play with their grip revealed"
+    expect(install(s).ok).toBe(true);
+    expect(s.pendingChoice?.hiddenFromOpponent).toBeFalsy();
+  });
+});
+
+describe("Monolith: 'install up to 2 programs from your grip' (CR 1.15.2)", () => {
+  it("a second program is offered after the first, and no third", () => {
+    let s = board("monolith", ["corroder", "corroder", "corroder"]);
+    run(s, "monolith", {
+      kind: "install_up_to_n_programs_from_grip_discount",
+      remaining: 2,
+      discount: 4,
+    });
+    for (const id of ["corroder-1", "corroder-2"]) {
+      s = step(s, { type: "choose_option", optionId: `monolith:${id}` });
+      // Before the second install the Runner may trash an installed program (CR 8.5.16c).
+      if (s.pendingChoice?.options.some((o) => o.id === "choose-cards-done")) {
+        s = step(s, { type: "choose_option", optionId: "choose-cards-done" });
+      }
+      expect(s.cards[id]!.zone).toBe("runner:installed");
+    }
+    expect(s.pendingChoice).toBeNull();
+    expect(s.runner.hand).toEqual(["corroder-3"]);
+  });
+});
+
+describe("No One Home prevents what its interrupt answered: all tags, or all net damage (CR 9.9.5)", () => {
+  it("net damage: none is done", () => {
+    const s = board("no-one-home", ["diesel", "sure-gamble"]);
+    putCard(s, "net-shield", "runner:installed", { id: "net-shield-1" });
+    dealDamage(s, "net", 1, "pad-campaign-1");
+    expect(s.pendingDamage?.remaining).toBe(1);
+    run(s, "no-one-home", {
+      kind: "prevent_all_tags_or_net_damage",
+      mode: "net",
+    } as unknown as EffectAction);
+    expect(s.pendingDamage).toBeNull();
+    expect(s.runner.hand).toHaveLength(2);
   });
 });

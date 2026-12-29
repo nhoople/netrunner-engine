@@ -352,6 +352,7 @@ function openTrashPreventForSet(
     undecided: ids.flatMap((id) => {
       // Stryker disable next-line OptionalChaining: equivalent: the card or list is always there; the fallback only satisfies the type
       const zone = state.cards[id]?.zone;
+      // Stryker disable next-line ArrayDeclaration: equivalent: every card of the set has a zone; the empty list only satisfies the type
       return zone === undefined ? [] : [{ id, zone }];
     }),
     going: [],

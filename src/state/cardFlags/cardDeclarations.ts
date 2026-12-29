@@ -1081,6 +1081,7 @@ export function onRunnerTrashedFromServer(
       state,
       id,
       fx.if(
+        // Stryker disable next-line StringLiteral: equivalent: a side that is not named is the source card's own, and Overseer Matrix is a Corp card
         { op: "credits_gte", side: "corp", amount: 1 },
         turnChoice("corp", [
           { id: `decl:overseer:${id}`, label: "Pay 1¢ to give a tag" },
