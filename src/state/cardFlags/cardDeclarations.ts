@@ -939,7 +939,7 @@ export function onRunnerEventPlayed(state: GameState, cardId: string): void {
  * together are triggered one after another, each fully resolved before the
  * next, so an open choice never costs a player the offer (CR 9.2.8d).
  */
-export function openOfferInTurn(
+function openOfferInTurn(
   state: GameState,
   sourceId: string,
   effect: Effect,

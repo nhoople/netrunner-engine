@@ -133,9 +133,6 @@
     "src/effects/hostingAndTrash/runnerInstalledTrashKinds.ts#applyRunnerInstalledTrashKinds": [
       "maxInstalledRunnerTrashesPerEncounter"
     ],
-    "src/effects/keywordsAndCredits/creditPrimitives.ts#applyCreditPrimitive": [
-      "nasxMaySpendUpTo2OnAbilityCreditGainToPlacePower"
-    ],
     "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts#fireSiAfterCorpRezOrPlay": [
       "onRezOrPlayOutOfFactionGainCredits"
     ],
@@ -493,10 +490,6 @@
     ],
     "src/state/turnAndActions/corpActionHooks.ts#noteCorpActionType": [
       "wageWorkersTrackActions"
-    ],
-    "src/state/turnAndActions/psi.ts#resolvePsi": [
-      "firstRevealSecretlySpentCreditsGainThatManyEachTurn",
-      "meatDamageWhenSecretSpendAmountsDiffer"
     ],
     "src/state/turnAndActions/scoring.ts#effectiveAdvancementRequirement": [
       "advancementRequirementReduction"
