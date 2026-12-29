@@ -208,6 +208,7 @@ import {
   goOnTrashingTogether,
   trashCard,
 } from "../state/hostingAndTrash/trash.js";
+import { conditionsNoted } from "../state/triggers/inlineConditionalHooks.js";
 import { chooseOption, goOnAfterAnswer } from "./chooseOption.js";
 import { applyAccessAction } from "./accessActions.js";
 
