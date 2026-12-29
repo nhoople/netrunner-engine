@@ -71,7 +71,8 @@ describe("Overseer Matrix: each rezzed copy lets the Corp pay 1 credit for a tag
   it("two copies: the Corp pays 1 credit for each and gives 2 tags (CR 9.2.8d)", () => {
     let s = padTrashed(2, 5);
     s = takeOffer(s, "Pay 1");
-    expect(labels(s)).toContain("Pay 1¢ to give a tag");
+    expect(labels(s)).toEqual(["Pay 1¢ to give a tag", "Decline"]);
+    expect(s.pendingChoice!.chooser).toBe("corp");
     s = takeOffer(s, "Pay 1");
     expect(s.runner.tags).toBe(2);
     expect(s.corp.credits).toBe(3);
@@ -123,7 +124,7 @@ describe("Better Citizen Program: the first run event or icebreaker each turn (C
     s = installAndScore(s, "better-citizen-program-1");
     s = installAndScore(toCorpAction(s), "better-citizen-program-2");
     s = runnerInstall(endTurn(s), "corroder-1");
-    expect(labels(s)).toContain(GIVE);
+    expect(labels(s)).toEqual([GIVE, "Decline"]);
     s = takeOffer(s, GIVE);
     expect(labels(s)).toContain(GIVE);
     s = takeOffer(s, GIVE);

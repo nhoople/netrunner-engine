@@ -87,7 +87,7 @@ describe("a card from the grip is offered, with a way to decline (CR 1.15.2, 10.
         remaining: 2,
         discount: 4,
       },
-      ["Install Corroder, ignoring all costs", "Done installing"],
+      ["Install Corroder", "Done installing"],
     ],
     [
       "hosting 1 faceup",
