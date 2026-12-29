@@ -373,7 +373,7 @@ export function applyDamageAndPreventionKinds(
       preventDamage(state, "all", sourceId);
       // Trash all installed hardware, non-virtual resources, all grip; lose
       // credits; remove tags. The cards are trashed as one set (CR 9.12.2a),
-      // so Skorpios sees them together (CR 10.4.3).
+      // so Skorpios sees them together.
       trashAllTogether(
         state,
         {

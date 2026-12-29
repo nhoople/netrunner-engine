@@ -1,6 +1,6 @@
 /**
  * One instruction that trashes several cards gives the Runner one chance to
- * modify it, before any of them leaves (CR 1.15.2, 9.9.4, 9.12.2a): Fall Guy
+ * modify it, before any of them leaves (CR 9.9.4, 9.12.2a): Fall Guy
  * may save whichever of them the Runner likes.
  */
 import { beforeAll, describe, expect, it } from "vitest";
@@ -159,12 +159,12 @@ describe("Freelancer trashes two resources with one instruction, and Fall Guy ma
   });
 });
 
-describe("The All-Seeing I trashes every resource with one instruction, and Fall Guy may save one of them (CR 1.15.2, 9.9.4)", () => {
+describe("The All-Seeing I trashes every resource with one instruction, and Fall Guy may save one of them (CR 9.9.4, 9.12.2a)", () => {
   it.each([
     [KATI, DAILY],
     [DAILY, KATI],
   ])(
-    "with %s and %s installed in that order, Fall Guy may save the second (CR 1.15.2)",
+    "with %s and %s installed in that order, Fall Guy may save the second (CR 9.9.4)",
     (first, second) => {
       let s = corpPlays("the-all-seeing-i", [first, second, FALL_GUY]);
       s = pick(s, "trash-resources");
@@ -187,6 +187,42 @@ describe("The All-Seeing I trashes every resource with one instruction, and Fall
     for (const id of [KATI, DAILY, FALL_GUY, PAPARAZZI]) {
       expect(zoneOf(s, id)).toBe(HEAP);
     }
+  });
+});
+
+describe("Jarogniew Mercs, which the Corp cannot trash beside another resource (CR 1.2.2)", () => {
+  const MERCS = "jarogniew-mercs-1";
+
+  it("The All-Seeing I leaves it out, and looking at the table while Fall Guy can be used writes nothing in the log", () => {
+    let s = corpPlays("the-all-seeing-i", [MERCS, KATI, FALL_GUY]);
+    s = pick(s, "trash-resources");
+    expect(saveWith(s)).toBeDefined();
+    const log = [...s.log];
+    for (const seat of ["corp", "runner", "spectator"] as const) {
+      const pending = engineIdView(s, seat).pendingTrashPrevent;
+      expect([pending!.cardId, ...pending!.withCardIds]).not.toContain(MERCS);
+    }
+    expect(s.log).toEqual(log);
+    while (s.pendingTrashPrevent) s = pass(s);
+    expect(zoneOf(s, MERCS)).toBe(INSTALLED);
+    expect(zoneOf(s, KATI)).toBe(HEAP);
+  });
+});
+
+describe("a facedown resource is not a resource (CR 8.1.4a)", () => {
+  it("The All-Seeing I leaves it installed, and no seat's view names it among the cards about to be trashed (CR 10.2.2a)", () => {
+    let s = corpPlays("the-all-seeing-i", [DAILY, KATI, FALL_GUY]);
+    s.cards[DAILY]!.faceup = false; // how it was turned is not the subject
+    s = pick(s, "trash-resources");
+    expect(saveWith(s)).toBeDefined();
+    for (const seat of ["corp", "runner", "spectator"] as const) {
+      const pending = engineIdView(s, seat).pendingTrashPrevent;
+      expect([pending!.cardId, ...pending!.withCardIds]).not.toContain(DAILY);
+      expect([pending!.cardId, ...pending!.withCardIds]).toContain(KATI);
+    }
+    while (s.pendingTrashPrevent) s = pass(s);
+    expect(zoneOf(s, DAILY)).toBe(INSTALLED);
+    expect(zoneOf(s, KATI)).toBe(HEAP);
   });
 });
 
@@ -237,7 +273,7 @@ describe("Sacrificial Clone trashes the Runner's cards with one instruction, and
     expect(s.pendingDamage ?? null).toBeNull();
   });
 
-  it("no one but the Runner sees which grip cards go while Fall Guy can be used (CR 10.2.2a, 1.15.2a)", () => {
+  it("no one but the Runner sees which grip cards go while Fall Guy can be used (CR 10.2.2a, 10.2.3a)", () => {
     const s = cloneUsed([DAILY, KATI, FALL_GUY]);
     const asked = s.pendingTrashPrevent!.cardId;
     const others = [DAILY, KATI, FALL_GUY].filter((id) => id !== asked);

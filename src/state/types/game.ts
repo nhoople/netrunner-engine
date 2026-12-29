@@ -244,7 +244,7 @@ export interface GameState {
   } | null;
   /**
    * Cards one instruction trashes together, while the interrupt window on it
-   * is open: none leaves until each has been decided (CR 1.15.2, 9.12.2a).
+   * is open: none leaves until each has been decided (CR 9.9.4, 9.12.2a).
    */
   trashingTogether?: {
     /** Cards the Runner has not yet passed on, with the zone each was in. */

@@ -19,8 +19,8 @@
  * - `known(corp,facedown card is a resource)`: whether the Corp's view or the
  *   moves it is offered differ from what they are when the facedown card is
  *   an event.
- * - `known(corp,runner grip)`: whether the Corp's view shows every card in
- *   the grip.
+ * - `known(<seat>,runner grip)`: whether the seat's own view (`corp` or
+ *   `spectator`) shows every card in the grip.
  * - `serverCards(remote)`: the titles of the cards the engine lists in the
  *   root of the remote server or protecting it.
  * - `server.exists(remote)`: whether the engine still has that server.
@@ -261,18 +261,21 @@ const facedownResource: Driver = (r) => {
   r.snap("trash-wasteland", on(make(s, "basic_trash_resource", wasteland)));
 };
 
-const paparazziHarishchandra: Driver = (r) => {
-  const b = new Board(r, "runner");
-  b.identity("corp", "harishchandra-ent-where-youre-the-star");
-  b.rig("paparazzi");
-  const grip = b.grip("sure-gamble", "daily-casts");
-  r.snap("look", b.s);
-  const seen = engineIdView(b.s, "corp").opponent.revealedHand ?? [];
-  r.fact(
-    "known(corp,runner grip)",
-    grip.every((id) => seen.includes(id)),
-  );
-};
+/** The grip Harishchandra Ent. keeps revealed, as `viewer` sees it. */
+const paparazziHarishchandra =
+  (viewer: "corp" | "spectator"): Driver =>
+  (r) => {
+    const b = new Board(r, "runner");
+    b.identity("corp", "harishchandra-ent-where-youre-the-star");
+    b.rig("paparazzi");
+    const grip = b.grip("sure-gamble", "daily-casts");
+    r.snap("look", b.s);
+    const seen = engineIdView(b.s, viewer).opponent.revealedHand ?? [];
+    r.fact(
+      `known(${viewer},runner grip)`,
+      grip.every((id) => seen.includes(id)),
+    );
+  };
 
 const acmeZonaSul: Driver = (r) => {
   const b = new Board(r, "runner");
@@ -972,7 +975,9 @@ export const drivers: Record<string, Driver> = {
   "1.15.2b-trash-action-jarogniew": trashActionJarogniew,
   "9.2.8b-sebastiao-mr-stone": sebastiaoMrStone,
   "8.1.4a-facedown-resource": facedownResource,
-  "10.5.2-paparazzi-harishchandra": paparazziHarishchandra,
+  "10.5.2-paparazzi-harishchandra": paparazziHarishchandra("corp"),
+  "10.5.2-paparazzi-harishchandra-spectator":
+    paparazziHarishchandra("spectator"),
   "9.6.7-acme-zona-sul": acmeZonaSul,
   "9.6.7-tagged-resource-installed#a": installTagged("rachel-beckman", 10, 1),
   "9.6.7-tagged-resource-installed#b": installTagged("zona-sul-shipping", 5, 1),

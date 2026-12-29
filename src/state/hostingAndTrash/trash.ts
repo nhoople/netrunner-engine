@@ -223,13 +223,20 @@ function corpCannotTrash(
   cardId: string,
   by: TrashBy | null,
 ): boolean {
-  if (
-    by !== "corp" ||
-    !state.runner.installed.includes(cardId) ||
-    !resourceShieldedByAnother(state, cardId)
-  ) {
-    return false;
-  }
+  return (
+    by === "corp" &&
+    state.runner.installed.includes(cardId) &&
+    resourceShieldedByAnother(state, cardId)
+  );
+}
+
+/** The same, and the log says so when the card is left out. */
+function cardStaysInPlay(
+  state: GameState,
+  cardId: string,
+  by: TrashBy | null,
+): boolean {
+  if (!corpCannotTrash(state, cardId, by)) return false;
   log(
     state,
     `${state.cards[cardId]!.title} cannot be trashed by the Corp while another resource is installed (CR ${CR.cannotPrecedence.number}).`,
@@ -244,7 +251,7 @@ function corpCannotTrash(
  * 10.4.3). Each card still goes through `trashCard` with `options`; one that
  * cannot be trashed is known before any of the others leaves. While an
  * interrupt can prevent the trash of one of them, none leaves: the window is
- * on the whole instruction (CR 1.15.2, 9.9.4), and `goOnTrashingTogether`
+ * on the whole instruction (CR 9.9.4), and `goOnTrashingTogether`
  * trashes them once it closes. Returns the ids that left their zone.
  */
 export function trashCardsTogether(
@@ -255,7 +262,7 @@ export function trashCardsTogether(
 ): string[] {
   const trashed: string[] = [];
   const trashable = ids.filter(
-    (id) => !corpCannotTrash(state, id, options.by ?? null),
+    (id) => !cardStaysInPlay(state, id, options.by ?? null),
   );
   if (openTrashPreventForSet(state, trashable, options, all)) return trashed;
   beginGripOrStackTrashBatch(state);
@@ -302,8 +309,9 @@ export function trashAllTogether(
 
 /**
  * The installed cards that the open instruction is about to trash together,
- * for the view: the targets are announced (CR 1.15.2a) and "all" is what the
- * card says. Cards in the grip are left out (CR 10.2.2a).
+ * for the view: chosen targets are announced (CR 1.15.2a), and which installed
+ * cards "all" means is open to everyone (CR 10.2.3a). Cards in the grip are
+ * left out (CR 10.2.2a).
  */
 export function installedCardsTrashedTogether(state: GameState): string[] {
   const set = state.trashingTogether;
@@ -469,7 +477,7 @@ function trashRunnerCard(
   const fromZone = card.zone;
   const wasInstalled =
     fromZone === "runner:installed" || state.runner.installed.includes(cardId);
-  if (corpCannotTrash(state, cardId, by)) return;
+  if (cardStaysInPlay(state, cardId, by)) return;
   if (!noInterrupt && maybeOpenTrashPrevent(state, cardId, by, cause)) {
     return;
   }

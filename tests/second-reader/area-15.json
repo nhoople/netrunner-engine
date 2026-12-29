@@ -1593,8 +1593,6 @@
       "id": "1.10.3c-houdini-cloak",
       "example": "1.10.3c-houdini-cloak",
       "confidence": "derived",
-      "run": false,
-      "skip": "The engine leaves the Runner on -1 credits here, and tests/setup/invariants.ts refuses a new test that does so. The skipped Houdini test in tests/state/keywordsAndCredits/area-15-credits-pay-2.test.ts holds the fault; area 15 turns this case on when it fixes it.",
       "rules": [
         "1.10.3c",
         "1.10.4b",
@@ -2358,9 +2356,14 @@
           "do": "Nothing is played: the position is read as it stands, from a spectator's seat."
         }
       ],
-      "expect": [],
-      "run": false,
-      "skip": "Not settled by the CR. The Runner is tagged (Paparazzi) and plays with the grip revealed (Harishchandra Ent.). CR 1.21.3 defines revealing as showing a card \"to all players\", and CR 10.2.2a and 10.2.3a define hidden and open information by what the two players can see. The CR has no rule for spectators (a search for the word finds nothing). Reading A: a revealed grip is open to everyone at the table, so a spectator sees both cards. Reading B: the rules give information to players only, and what a spectator sees is a matter for the host or the tournament rules, not the CR."
+      "expect": [
+        {
+          "at": "look",
+          "observe": "known(spectator,runner grip)",
+          "equals": true,
+          "why": "Paparazzi: \"You are tagged.\" Harishchandra Ent.: \"While the Runner is tagged, they play with the grip revealed.\" CR 1.21.3: to reveal a card is to show it to all players. The CR has no rule for spectators; the maintainer decided on 2026-12-25 that a spectator sees a grip that is kept revealed."
+        }
+      ]
     },
     {
       "id": "9.6.7-acme-zona-sul",

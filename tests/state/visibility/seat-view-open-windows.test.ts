@@ -112,6 +112,7 @@ describe("an interrupt window on a card about to be trashed (CR 9.2.9)", () => {
         cardId: "harbinger-1",
         pendingInterruptIds: ["harbinger-1"],
         trashExpected: true,
+        withCardIds: [],
       });
     }
 
@@ -132,6 +133,7 @@ describe("an interrupt window on a card about to be trashed (CR 9.2.9)", () => {
         cardId: "harbinger-1",
         pendingInterruptIds: ["harbinger-1"],
         trashExpected: false,
+        withCardIds: [],
       });
     }
   });

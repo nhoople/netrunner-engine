@@ -297,12 +297,10 @@ export function noteCorpCardTrashedToArchives(
     // Reaver: "you trash an installed card" includes the Corp's installed
     // cards the Runner trashes (CR 1.14.5a).
     if (trashedBy === "runner") noteFirstInstalledTrashForReaver(state);
-    if (trashedBy === "runner") {
-      const serverId = zoneBefore.split(
-        ":",
-      )[1] as import("../../state/types/servers.js").ServerId;
-      if (serverId) onRunnerTrashedFromServer(state, serverId);
-    }
+  }
+  if (trashedBy === "runner") {
+    const serverId = serverOrRootOf(zoneBefore);
+    if (serverId) onRunnerTrashedFromServer(state, serverId);
   }
   // Capture host server for onTrash effects (Vaporframe Fabricator).
   const zoneMatch = /^server:([^:]+):(root|ice)$/.exec(zoneBefore);
@@ -481,6 +479,19 @@ function maybeFireYakovCredits(
     state.corp.credits += n;
     log(state, `${card!.title} — gain ${n}¢ (card trashed from this server).`);
   }
+}
+
+/**
+ * The server a card in `zone` is in, or is in the root of. Ice protecting a
+ * server is in neither (CR 4.6.6i, 4.6.7a).
+ */
+function serverOrRootOf(
+  zone: string,
+): import("../../state/types/servers.js").ServerId | null {
+  if (zone === "corp:hq") return "hq";
+  if (zone === "corp:rd") return "rd";
+  return (/^server:([^:]+):root$/.exec(zone)?.[1] ?? null) as
+    import("../../state/types/servers.js").ServerId | null;
 }
 
 function maybeFireWarroidTracker(
