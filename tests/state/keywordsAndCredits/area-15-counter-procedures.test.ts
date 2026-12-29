@@ -375,6 +375,37 @@ describe("Flux Capacitor: the first time you break a subroutine during each enco
     },
   );
 
+  // An unrezzed card in the root opens the interrupt window (CR 9.2.9c).
+  it("with Tyr's Hand in the root, it is offered once both players pass and the subroutine is broken", () => {
+    let s = encounter("eli-1-0", (x) => {
+      putCard(x, "tyrs-hand", "server:hq:root");
+    });
+    s = act(s, { type: "break_bioroid_subroutine", subIndex: 0 });
+    expect(asked(s)).toBeUndefined();
+    s = act(act(s, { type: "pass_window" }), { type: "pass_window" });
+    expect(s.run!.encounter!.broken[0]).toBe(true);
+    expect(asked(s)).toBe(FLUX);
+    expect(power(takeOffer(s), "earthrise-hotel-1")).toBe(2);
+  });
+
+  it("Tyr's Hand preventing the break leaves it unoffered", () => {
+    let s = encounter("eli-1-0", (x) => {
+      putCard(x, "tyrs-hand", "server:hq:root");
+    });
+    s = act(s, { type: "break_bioroid_subroutine", subIndex: 0 });
+    s = act(act(s, { type: "pass_window" }), {
+      type: "rez_asset",
+      cardId: "tyrs-hand-1",
+    });
+    s = act(s, {
+      type: "use_paid_ability",
+      cardId: "tyrs-hand-1",
+      abilityId: "tyrs-hand-prevent",
+    });
+    expect(s.run!.encounter!.broken[0]).toBe(false);
+    expect(asked(s)).toBeUndefined();
+  });
+
   it("Botulus breaking a subroutine of the ice hosting both offers it", () => {
     const s = encounter("eli-1-0", (x) => {
       hostCard(x, "botulus", "eli-1-0-1", { installed: true }).virusCounters =
