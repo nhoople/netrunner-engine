@@ -13,9 +13,10 @@ import { runnerIsTagged } from "./tags.js";
 const TAGGED_KEY = "trash_self_when_tagged";
 
 /**
- * At a checkpoint where the Runner is tagged, however they came to be
- * (CR 10.5.2, 1.9.4), each of these cards' abilities becomes pending unless
- * an instance of it is pending already (CR 9.6.7a-c).
+ * The Runner is tagged by a tag counter, or by a card that considers them to
+ * have one (CR 10.5.2, 1.9.4). While they are, each of these cards' abilities
+ * becomes pending at a checkpoint, unless an instance of it is pending
+ * already (CR 9.6.7a-c).
  */
 export function markTrashWhenTagged(state: GameState): void {
   if (!runnerIsTagged(state)) return;

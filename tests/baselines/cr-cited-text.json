@@ -127,6 +127,7 @@
     "1.14.2a": "The controller of a card in the play area is the player who installed or placed it there.",
     "1.14.2b": "The Corp controls each agenda in the Corp's score area. The Runner controls each agenda in the Runner's score area.",
     "1.14.2f": "The controller of a counter hosted on a card is the player who controls the host card.",
+    "1.14.3a": "Either player can remove tags or bad publicity from themself or their opponent to pay costs.",
     "1.14.4": "The controller of an ability is the player responsible for that ability. By default, this is the player who controls the ability's source. See also section 9.1.3. A player can only use abilities they control.",
     "1.14.4a": "Unless specifically stated otherwise, abilities on agendas are controlled by the Corp, even for agendas in the Runner's score area.",
     "1.14.4b": "Some abilities state that they can only be used by a specific player. The specified player controls each such ability, even if they do not control its source.",
