@@ -381,7 +381,6 @@ export function applyCounterKinds(
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
-        // Stryker disable next-line ArrayDeclaration: hangs: with nothing to choose the card stays, still empty, and its ability comes back at every checkpoint without end
         options: [
           {
             id: "remove-bp",

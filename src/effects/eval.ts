@@ -124,6 +124,7 @@ export function maybeFireFluxFirstBreakCharge(
   justBroken = 1,
 ): void {
   const enc = state.run?.encounter;
+  // Stryker disable next-line ConditionalExpression: equivalent: with no encounter no subroutine is broken, and the next line returns
   if (!enc) return;
   if (subroutinesBrokenByRunnerCount(enc) !== justBroken) return;
   const fired = enc.firstBreakChargeFiredIds ?? [];

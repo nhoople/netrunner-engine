@@ -61,6 +61,7 @@ export function applyAddKinds(
         ]);
         source.subtypes = [...merged];
       }
+      // Stryker disable next-line StringLiteral: equivalent: a side that is not the Corp has the Runner's score area
       if (!addSourceToScoreArea(state, source, "runner")) return { ok: true };
       source.convertedInto = "agenda";
       if (state.run) {

@@ -116,6 +116,7 @@ export function afterPlacingOwnCounter(card: CardInstance): Effect | null {
 
 /** The effect of "when there are N or more hosted counters", once there are. */
 function whenFull(state: GameState, card: CardInstance): Effect | null {
+  // Stryker disable next-line ConditionalExpression: equivalent: a pending ability its card has lost ceases to be pending before it resolves (CR 9.6.10)
   if (!installedAbilitiesActive(state, card.id)) return null;
   const power = card.powerCounters ?? 0;
   // Kasi String: "add it to your score area as an agenda worth 1 agenda point".

@@ -701,12 +701,9 @@ describe("Fall Guy and a resource's last counter (CR 10.9.1, 9.6.7, 9.9.4d)", ()
     return { id, before, asked: last(before, id) };
   }
 
-  // The rules do not say outright whether an empty card saved this way is
-  // trashed again. These tests take "empty" as a state (CR 10.9.1), so the
-  // ability repeats at the next checkpoint while it is true (CR 9.6.7), like
-  // Parasite's in the example of CR 9.6.7d. The other reading, that the card
-  // stays, takes "becoming empty" as an event (CR 10.9.2, 9.6.6). The choice
-  // between them is the maintainer's, and is open (slice 15d).
+  // "Empty" is a state (CR 10.9.1), so the ability repeats at the next
+  // checkpoint while it is true (CR 9.6.7), like Parasite's in the example of
+  // CR 9.6.7d (decided 2026-12-29).
   it.each(EMPTIED)(
     "$card: Fall Guy is offered while the card is empty and installed; used, he is trashed, and the card is still empty, so its ability trashes it all the same (CR 9.6.7a, 10.3.5)",
     (row) => {

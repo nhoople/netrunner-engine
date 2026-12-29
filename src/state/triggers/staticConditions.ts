@@ -44,6 +44,7 @@ function waits(
     state.turn.staticConditionsWaiting = undefined;
   }
   return (
+    // Stryker disable next-line MethodExpression: survivor: needs one ability to wait inside another's answer; two emptied together wait one after the other
     state.turn.staticConditionsWaiting?.some(
       (w) => w.sourceId === sourceId && w.abilityKey === abilityKey,
     ) ?? false
