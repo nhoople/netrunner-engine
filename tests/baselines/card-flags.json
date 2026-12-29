@@ -17644,6 +17644,10 @@
           ]
         },
         {
+          "site": "src/effects/keywordsAndCredits/paidOptions.ts#payByTrashingSource",
+          "kinds": []
+        },
+        {
           "site": "src/effects/rez/derezKinds.ts#applyDerezKinds",
           "kinds": []
         },

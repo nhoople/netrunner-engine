@@ -51,7 +51,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.16 | Costs | area 11 | 1.16.6b → area 5 | 493 | 1727 | 326 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 46 | 110 | 49 |
 | 1.18 | Advancing Cards | area 12 |  | 29 | 114 | 42 |
-| 1.19 | Trashing | area 1 |  | 127 | 109 | 62 |
+| 1.19 | Trashing | area 1 |  | 128 | 109 | 62 |
 | 1.20 | Memory | area 6 |  | 1 | 43 | 12 |
 | 1.21 | Card Visibility | area 4 |  | 197 | 711 | 202 |
 | 2.1 | Name | reference |  | 1 | 2 | 1 |
