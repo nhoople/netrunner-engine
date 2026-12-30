@@ -112,9 +112,21 @@ describe("a drawn card that was installed and then trashed is not the drawn card
     s = pick(pick(s, "pd:install"), `install-dest-trash:${remote}`);
     s = pick(s, `choose-card:${first}`);
     expect(s.pendingChoice, "no drawn card is left to add to R&D").toBeNull();
+    expect(s.pendingDrawSetAside ?? null, "the draw is finished").toBeNull();
     const second = drawn.find((id) => id !== first)!;
     expect(inRoot()).toEqual([second]);
     expect(s.cards[first!]!.zone).toBe("corp:archives");
     expect(s.corp.hand).not.toContain(first);
+  });
+});
+
+describe("a drawn card joins the hand as the cards already there lie (CR 8.4.5c)", () => {
+  it("a card the Runner draws lies in the grip as those of the opening hand do", () => {
+    let s = endTurn(newGame({ grip: ["corroder"], stack: ["sure-gamble"] }));
+    s = act(s, { type: "basic_draw" });
+    expect(s.runner.hand).toContain("sure-gamble-1");
+    expect(s.cards["sure-gamble-1"]!.faceup).toBe(
+      s.cards["corroder-1"]!.faceup,
+    );
   });
 });

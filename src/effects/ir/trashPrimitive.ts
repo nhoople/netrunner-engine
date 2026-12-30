@@ -288,8 +288,8 @@ export type TrashPrimitive =
       cardId: string;
       /** The ability revealed the card, so it goes to Archives faceup (CR 1.21.6, 4.4.6b). */
       revealed?: boolean;
-      /** The reveal and its checkpoint are done, and the trash is left (CR 9.11.4e). */
-      revealDone?: boolean;
+      /** It was revealed before this trash, which leaves it faceup (CR 1.21.6, 4.4.6b). */
+      faceup?: boolean;
     }
   | { kind: "trash_rezzed_ice_additional_cost" }
   | { kind: "trash_per_tag" }

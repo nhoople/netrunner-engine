@@ -547,12 +547,12 @@ export function endAccessOfMovedCard(state: GameState): boolean {
   // It may have gone somewhere without being stolen or trashed: NBN: Reality
   // Plus draws the card the Runner is accessing. One the Corp trashed was
   // remembered as it was trashed (trash.ts).
-  if (state.cards[id]!.zone === "corp:archives") {
-    state.run!.accessingCardId = null;
-    // Stryker disable next-line BlockStatement: survivor: see the call below
-  } else {
+  // Stryker disable next-line BlockStatement: survivor: see the call below
+  if (state.cards[id]!.zone !== "corp:archives") {
     // Stryker disable next-line CallExpression: survivor: the completed access finds the moved card outside Archives and ends the same way; only a card that left Archives while accessed there would tell them apart
     endAccessWithoutStealOrTrash(state, id);
+  } else {
+    state.run!.accessingCardId = null;
   }
   return true;
 }

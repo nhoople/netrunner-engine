@@ -250,6 +250,7 @@ function rekindBreakerLingering(
   }
   // Stryker disable next-line ArithmeticOperator: survivor: anything is left only of an increase that ended with its run, and one made again then lasts to the next checkpoint, with no ice to use it on
   const moved = amount - remaining;
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: an increase of 0 changes no strength
   if (moved > 0) {
     addLingeringEffect(state, {
       createdBy: breakerId,
@@ -266,8 +267,9 @@ export function noteOriginalDurationsPassed(
   state: GameState,
   ended: Record<HostDurationOriginal, boolean>,
 ): void {
-  for (const rec of state.turn.hostDurationReplacements ?? [])
+  state.turn.hostDurationReplacements?.forEach((rec) => {
     if (ended[rec.original]) rec.originalPassed = true;
+  });
 }
 
 /** Drop replacements whose source is no longer hosted on that icebreaker. */

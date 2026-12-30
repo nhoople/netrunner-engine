@@ -242,7 +242,7 @@ function addSetAsideToHand(
   // trashed too, is no longer the card that was drawn (CR 1.12.2).
   for (const cardId of stillSetAside(state, { cardIds })) {
     const card = state.cards[cardId]!;
-    leaveDrawSetAside(state, cardId);
+    card.setAsideGroupId = undefined;
     // `moveCard` takes it out of every set-aside list, including a card
     // swapped into the group (CR 8.8.4d, 8.4.3b).
     moveCard(state, cardId, zoneIdForHand(side));

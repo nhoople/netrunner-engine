@@ -239,6 +239,52 @@ describe("a card added to the Runner's score area as it is accessed was not stol
     expect(end.runner.scoreArea).toEqual(["news-team-1"]);
     expect(end.corp.discardPile).toHaveLength(1);
   });
+
+  it("MaW: News Team accessed in Archives does not make the Corp trash a card from HQ", () => {
+    let s = newGame({ hq: ["hedge-fund"], rd: ["ice-wall"], grip: ["maw"] });
+    putCard(s, "news-team", "corp:archives", { id: "news-team-1" });
+    s = endTurn(s);
+    s.runner.credits = 40;
+    s = runnerInstall(s, "maw-1");
+    const inHq = s.corp.hand.length;
+    const end = toRunEnd(
+      act(s, { type: "basic_run", serverId: "archives" }),
+      never,
+      /score area/i,
+    ).s;
+    expect(end.runner.scoreArea).toEqual(["news-team-1"]);
+    expect(end.corp.discardPile).toEqual([]);
+    expect(end.corp.hand).toHaveLength(inHq);
+  });
+});
+
+describe("a card the Runner trashes as it is accessed was trashed, though it is added to their score area (Director Haas)", () => {
+  function trashDirectorHaas(card: "maw" | "aeneas-informant") {
+    let s = newGame({
+      hq: ["hedge-fund"],
+      rd: ["ice-wall", "director-haas"],
+      grip: [card],
+    });
+    s = endTurn(s);
+    s.runner.credits = 40;
+    s = runnerInstall(s, `${card}-1`);
+    const run = toRunEnd(
+      act(s, { type: "basic_run", serverId: "rd" }),
+      (a) => a.type === "trash_accessed",
+    );
+    expect(run.s.runner.scoreArea).toEqual(["director-haas-1"]);
+    return run;
+  }
+
+  it("MaW: the Corp trashes no card from HQ", () => {
+    expect(trashDirectorHaas("maw").s.corp.discardPile).toEqual([]);
+  });
+
+  it("Aeneas Informant: nothing is offered", () => {
+    expect(trashDirectorHaas("aeneas-informant").asked).not.toContain(
+      "aeneas-informant-1",
+    );
+  });
 });
 
 describe("a card the Corp trashes as it is accessed was not trashed by the Runner (Ganked!)", () => {

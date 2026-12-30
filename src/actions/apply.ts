@@ -246,10 +246,10 @@ function resumeAfterEncounterStartTrace(
   ) {
     return ok(state);
   }
-  if (
-    state.run.encounter?.onEncounterPending &&
-    !runnerHasWhenEncounteredInterrupt(state)
-  )
+  const enc = state.run.encounter;
+  // Stryker disable next-line all: survivor: the trace has ended the run or bypassed the ice, so nothing waits here until the engine keeps ice that cannot be bypassed (Underway Grid) from being bypassed by it
+  if (enc?.onEncounterPending && !runnerHasWhenEncounteredInterrupt(state))
+    // Stryker disable next-line CallExpression: survivor: as above
     resolvePendingOnEncounter(state);
   if (
     state.pendingChoice ||

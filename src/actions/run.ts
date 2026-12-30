@@ -243,6 +243,7 @@ export function finishRunReturnToAction(state: GameState): void {
 /** Walk the run to its next stop, or to the action phase once it is over. */
 export function goOnWithRun(state: GameState): ApplyResult {
   const cont = advanceRunUntilStop(state);
+  // Stryker disable next-line ConditionalExpression: survivor: the walk fails only on a malformed step graph; no state reaches it
   if (!cont.ok) return cont;
   finishRunReturnToAction(cont.state);
   return cont;
