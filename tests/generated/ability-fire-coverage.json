@@ -779,7 +779,7 @@
     "diesel#0": 4,
     "digital-rights-management#1": 6,
     "direct-access#2": 15,
-    "director-haas#2": 6,
+    "director-haas#2": 8,
     "director-haas-pet-project#2": 5,
     "dirty-laundry#1": 11,
     "disposable-hq#1": 4,
@@ -1473,14 +1473,14 @@
     "net-shield#0": 35,
     "networking#0": 9,
     "neural-emp#1": 37,
-    "neural-katana#0": 56,
+    "neural-katana#0": 59,
     "neurospike#0": 8,
     "neurostasis#1": 5,
     "new-angeles-city-hall#1": 10,
     "new-angeles-sol-your-news#0": 6,
     "new-construction#1": 11,
     "news-hound#1": 1,
-    "news-team#1": 1,
+    "news-team#1": 2,
     "next-big-thing#0": 3,
     "next-big-thing#1": 3,
     "next-big-thing#2": 1,
@@ -1724,7 +1724,7 @@
     "retrieval-run#1": 25,
     "reuse#0": 11,
     "reverse-infection#0": 2,
-    "reversed-accounts#1": 4,
+    "reversed-accounts#1": 5,
     "revolver#1": 2,
     "revolver#2": 4,
     "revolver#3": 4,
@@ -1916,7 +1916,7 @@
     "supercorridor#3": 4,
     "superdeep-borehole#2": 11,
     "superior-cyberwalls#1": 2,
-    "sure-gamble#0": 98,
+    "sure-gamble#0": 99,
     "surfer#0": 6,
     "surge#1": 3,
     "surveyor#1": 10,
@@ -8895,7 +8895,7 @@
         "ability": "director-haas#2",
         "class": "conditional",
         "area": "area 11",
-        "tests": 6,
+        "tests": 8,
         "sweeps": 0
       }
     ],
@@ -16455,7 +16455,7 @@
         "class": "subroutine",
         "name": "neural-katana-net",
         "area": "area 9",
-        "tests": 56,
+        "tests": 59,
         "sweeps": 4
       }
     ],
@@ -16521,7 +16521,7 @@
         "class": "conditional",
         "name": "When the Runner accesses this asset, they must either take 2 tags or add this asset to their score area as an agenda worth -1 agenda point.",
         "area": "area 15",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 1
       }
     ],
@@ -19081,7 +19081,7 @@
         "class": "paid",
         "name": "reversed",
         "area": "area 15",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 5
       }
     ],
