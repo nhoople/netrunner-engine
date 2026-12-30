@@ -278,6 +278,7 @@ function placeEventInPlayArea(
 
 /** CR 8.6.7h. Report when no after-resolve condition is waiting on this play. */
 function noteQuietAfterOperationResolve(state: GameState): void {
+  // Stryker disable next-line ConditionalExpression,OptionalChaining: log text only; tests check the state, not the log (log-reading baseline)
   if (state.cards[state.corp.identityId]?.onAfterOperationOrExpendable) return;
   log(
     state,

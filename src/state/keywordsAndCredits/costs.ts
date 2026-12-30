@@ -839,6 +839,7 @@ export function payCost(
           );
         }
       }
+      // Stryker disable next-line ConditionalExpression: equivalent: the counters leave the card with it anyway, and only an ability that counts them reads the number set aside
       if (state.pendingTrashSetAsidePower?.sourceId === source.id) {
         state.pendingTrashSetAsidePower = undefined;
         const n = removePowerCounters(state, source, "all");

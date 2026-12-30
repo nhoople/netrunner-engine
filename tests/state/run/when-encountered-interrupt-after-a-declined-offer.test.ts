@@ -28,7 +28,7 @@ import {
   toRunnerAction,
 } from "../../helpers/game.js";
 import { walk } from "../../helpers/walk.js";
-import { optionIds, pick } from "../../rulings/rulings-helpers.js";
+import { pick } from "../../rulings/rulings-helpers.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");

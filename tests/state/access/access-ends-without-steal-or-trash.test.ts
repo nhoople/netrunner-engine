@@ -18,7 +18,10 @@ import {
   runnerInstall,
   serverOf,
   takeOffer,
+  toCorpAction,
+  toRunnerAction,
 } from "../../helpers/game.js";
+import { putCard } from "../../helpers/setup.js";
 import { walk } from "../../helpers/walk.js";
 
 const labels = (s: GameState) => s.pendingChoice!.options.map((o) => o.label);
@@ -167,6 +170,52 @@ describe("a card the Runner hosts as they access it was not trashed (Cupellation
       hosts,
     );
     expect(end.s.cards["pad-campaign-1"]!.hostId).toBe("cupellation-1");
+    expect(end.asked).toEqual([]);
+    expect(end.s.corp.hand).toHaveLength(hq);
+  });
+});
+
+describe("a card in Archives that leaves it as it is accessed sets off neither", () => {
+  it("Watch the World Burn removes another copy from the game: no card from HQ, no credit", () => {
+    let s = runnerWith(
+      ["pad-campaign", "hedge-fund"],
+      ["maw", "aeneas-informant"],
+      { remote: true, grip: ["watch-the-world-burn"] },
+    );
+    // Archives holds the second copy; how it got there is not under test.
+    const copy = putCard(s, "pad-campaign", "corp:archives").id;
+    s = toRunEnd(
+      act(s, {
+        type: "play_event",
+        cardId: "watch-the-world-burn-1",
+        serverId: serverOf(s, "pad-campaign-1"),
+      }),
+      never,
+    ).s;
+    expect(s.cards["pad-campaign-1"]!.zone).toBe("removed-from-game");
+    const later = toRunnerAction(endTurn(toCorpAction(s)));
+    const hq = later.corp.hand.length;
+    const end = toRunEnd(
+      act(later, { type: "basic_run", serverId: "archives" }),
+      never,
+    );
+    expect(end.s.cards[copy]!.zone).toBe("removed-from-game");
+    expect(end.asked).toEqual([]);
+    expect(end.s.corp.hand).toHaveLength(hq);
+  });
+
+  it("Film Critic hosts an agenda: no card from HQ, no credit", () => {
+    const s = runnerWith(
+      ["hedge-fund", "ice-wall"],
+      ["film-critic", "maw", "aeneas-informant"],
+    );
+    const agenda = putCard(s, "hostile-takeover", "corp:archives").id;
+    const hq = s.corp.hand.length;
+    const end = toRunEnd(
+      act(s, { type: "basic_run", serverId: "archives" }),
+      (a) => /host/.test(a.type),
+    );
+    expect(end.s.cards[agenda]!.hostId).toBe("film-critic-1");
     expect(end.asked).toEqual([]);
     expect(end.s.corp.hand).toHaveLength(hq);
   });

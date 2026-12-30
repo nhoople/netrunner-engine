@@ -235,7 +235,6 @@ function rekindBreakerLingering(
 ): number {
   let remaining = amount;
   for (const e of state.lingeringEffects) {
-    if (remaining <= 0) break;
     if (e.expired || e.kind !== fromKind) continue;
     const payload = e.payload as
       { breakerId?: string; amount?: number; per?: StrengthPer } | undefined;

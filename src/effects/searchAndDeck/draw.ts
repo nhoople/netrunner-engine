@@ -145,7 +145,6 @@ export function finishPausedDraws(state: GameState): void {
  */
 function finishInnermostDraw(state: GameState, pending: PausedDraw): boolean {
   if (state.turn.dbsBottomOneDrawn && !pending.outer) {
-    if (state.pendingChoice) return false;
     const held = stillSetAside(state, pending);
     if (held.length > 0) {
       state.turn.dbsBottomOneDrawn = false;
@@ -172,7 +171,6 @@ export function finishDrawBeforeNextInstruction(
 ): boolean {
   const pending = state.pendingDrawSetAside;
   if (!pending || pending.drawnInWindowId !== windowId) return false;
-  if (state.turn.dbsBottomOneDrawn && !pending.outer) return false;
   return finishInnermostDraw(state, pending);
 }
 
@@ -384,7 +382,7 @@ export function applyDrawPrimitive(
           : `Daily Business Show — add a card to the bottom of R&D.`,
       );
       const rest = [...pending.cardIds];
-      state.pendingDrawSetAside = pending.outer ?? null;
+      state.pendingDrawSetAside = null;
       state.turn.dbsBottomOneDrawn = false;
       addSetAsideToHand(state, pending.side, rest);
       return { ok: true };

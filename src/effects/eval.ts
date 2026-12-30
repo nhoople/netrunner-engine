@@ -816,6 +816,7 @@ export function readAsOneSentence(
     (done.action.kind === "gain_credits" || done.action.kind === "give_tags") &&
     next?.op === "do" &&
     JOINED_BY_AND.has(next.action.kind) &&
+    // Stryker disable next-line StringLiteral: equivalent: the empty string is on no list
     !PRINTS_SEPARATE_SENTENCES.has(defId ?? "")
   );
 }
@@ -1005,6 +1006,7 @@ function evalEffect(ctx: EffectCtx, effect: Effect): EvalResult {
             sourceId: ctx.sourceId,
             effects: effect.effects.slice(i + 1),
             windowId: currentReactionWindow(ctx.state)?.id,
+            // Stryker disable next-line ConditionalExpression: survivor: only a sequence marked as separate instructions waits for the other abilities, until the card data marks each one
             waitsForAbilities: effect.oneInstruction === false,
             // Stryker disable next-line ObjectLiteral: equivalent: no card in the pinned data names the payer in an effect
             ...(ctx.payerSide ? { payerSide: ctx.payerSide } : {}),

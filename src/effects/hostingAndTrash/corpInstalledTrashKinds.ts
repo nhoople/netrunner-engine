@@ -23,7 +23,6 @@ import {
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import {
   deferContinuationAfter,
-  effectResolutionBlocked,
 } from "../continuation.js";
 import { payByTrashingSource } from "../keywordsAndCredits/paidOptions.js";
 import { type Effect } from "../ir/effect.js";
@@ -1203,7 +1202,6 @@ export function applyCorpInstalledTrashKinds(
                 effect: encounter(id),
               })),
             };
-      if (!effectResolutionBlocked(state)) return evalEffect(ctx, rest);
       // A choice that the cost's checkpoint opened comes first (CR 10.3.4).
       deferContinuationAfter(state, { sourceId, effects: [rest] });
       return { ok: true };
@@ -1593,7 +1591,7 @@ export function applyCorpInstalledTrashKinds(
         reward: "+3¢",
         prompt: `${source.title} — trash any number of rezzed cards, 3¢ each (CR ${CR.trashing.number}).`,
       });
-      if (!trashed || trashed.length === 0) return { ok: true };
+      if (!trashed) return { ok: true };
       gainCredits(state, "corp", 3 * trashed.length, sourceId);
       log(state, `${source.title} — gain ${3 * trashed.length}¢.`);
       return { ok: true };

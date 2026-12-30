@@ -919,6 +919,7 @@ function carryOutTrash(
   if (means.kind === "remove_paying_trash_cost") {
     // An installed card is uninstalled as it is removed (CR 8.5.1b, 4.9.2).
     removeCardFromGame(state, cardId);
+    // Stryker disable next-line CallExpression: equivalent: no trash cost is paid for a card in Archives (CR 7.1.5b), and for any other the access ends the same way in its last step
     endAccessWithoutStealOrTrash(state, cardId);
   } else {
     // The trash procedure runs the replacements (Marilyn Campaign, Director

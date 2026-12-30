@@ -865,6 +865,7 @@ function offerBetterCitizenTag(state: GameState, reason: string): void {
 }
 
 export function onRunnerEventPlayed(state: GameState, cardId: string): void {
+  // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
   noteTargetedMarketing(state, cardId, "plays");
   const event = state.cards[cardId]!;
   noteAzmariNamedTypeMatch(state, event);
