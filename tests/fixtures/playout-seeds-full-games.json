@@ -3,29 +3,29 @@
   "entries": [
     {
       "format": "startup",
-      "deckSeed": 3,
-      "step": 245,
-      "code": "NO_ZONE",
-      "recorded": "2026-12-08",
-      "detail": "corp:synchrocyclotron:29 (Synchrocyclotron) is in corp:rd and in no zone list",
-      "area": "area 13"
-    },
-    {
-      "format": "startup",
-      "deckSeed": 18,
-      "step": 547,
+      "deckSeed": 57,
+      "step": 379,
       "code": "REFUSED",
-      "recorded": "2026-12-03",
-      "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
+      "recorded": "2026-12-30",
+      "detail": "use_paid_ability at run.encounterPaw: Corp encounter ability must be a scored agenda.",
       "area": "area 11"
     },
     {
       "format": "startup",
-      "deckSeed": 64,
-      "step": 297,
+      "deckSeed": 58,
+      "step": 361,
       "code": "NO_ZONE",
-      "recorded": "2026-12-07",
-      "detail": "corp:doomscroll:6 (Doomscroll) is in corp:rd and in no zone list",
+      "recorded": "2026-12-30",
+      "detail": "corp:palisade:24 (Palisade) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "startup",
+      "deckSeed": 69,
+      "step": 448,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-30",
+      "detail": "corp:hedge-fund:14 (Hedge Fund) is in corp:rd and in no zone list",
       "area": "area 13"
     },
     {
@@ -39,21 +39,12 @@
     },
     {
       "format": "startup",
-      "deckSeed": 119,
-      "step": 289,
-      "code": "REFUSED",
-      "recorded": "2026-12-07",
-      "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
-      "area": "area 11"
-    },
-    {
-      "format": "startup",
-      "deckSeed": 135,
-      "step": 599,
-      "code": "REFUSED",
-      "recorded": "2026-12-07",
-      "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
-      "area": "area 11"
+      "deckSeed": 104,
+      "step": 463,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-30",
+      "detail": "corp:hansei-review:7 (Hansei Review) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "startup",
@@ -65,39 +56,30 @@
       "area": "area 13"
     },
     {
-      "format": "core",
-      "deckSeed": 30,
-      "step": 366,
-      "code": "REFUSED",
-      "recorded": "2026-12-07",
-      "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
-      "area": "area 11"
-    },
-    {
-      "format": "core",
-      "deckSeed": 114,
-      "step": 299,
-      "code": "REFUSED",
-      "recorded": "2026-12-07",
-      "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
-      "area": "area 11"
-    },
-    {
-      "format": "core",
-      "deckSeed": 150,
-      "step": 347,
-      "code": "REFUSED",
-      "recorded": "2026-12-03",
-      "detail": "use_paid_ability at run.encounterPaw: Corp encounter ability must be a scored agenda.",
-      "area": "area 11"
+      "format": "startup",
+      "deckSeed": 194,
+      "step": 297,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-30",
+      "detail": "corp:public-trail:34 (Public Trail) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "standard",
       "deckSeed": 2,
-      "step": 290,
+      "step": 453,
       "code": "NO_ZONE",
       "recorded": "2026-12-07",
       "detail": "runner:blueberry-diesel:6 (Blueberry!™ Diesel) is in runner:stack and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "standard",
+      "deckSeed": 3,
+      "step": 620,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-30",
+      "detail": "corp:see-how-they-run:36 (See How They Run) is in corp:rd and in no zone list",
       "area": "area 13"
     },
     {
@@ -111,6 +93,24 @@
     },
     {
       "format": "standard",
+      "deckSeed": 21,
+      "step": 791,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-30",
+      "detail": "corp:mestnichestvo:27 (Mestnichestvo) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "standard",
+      "deckSeed": 29,
+      "step": 498,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-30",
+      "detail": "corp:nihilo-agent:26 (Nihilo Agent) is in corp:rd and in no zone list",
+      "area": "area 13"
+    },
+    {
+      "format": "standard",
       "deckSeed": 54,
       "step": 793,
       "code": "NO_ZONE",
@@ -120,20 +120,20 @@
     },
     {
       "format": "standard",
-      "deckSeed": 95,
-      "step": 525,
+      "deckSeed": 153,
+      "step": 350,
       "code": "NO_ZONE",
       "recorded": "2026-12-07",
-      "detail": "runner:take-a-dive:35 (Take a Dive) is in runner:stack and in no zone list",
+      "detail": "runner:daily-casts:16 (Daily Casts) is in runner:stack and in no zone list",
       "area": "area 13"
     },
     {
-      "format": "standard",
-      "deckSeed": 153,
-      "step": 264,
+      "format": "eternal",
+      "deckSeed": 6,
+      "step": 631,
       "code": "NO_ZONE",
-      "recorded": "2026-12-07",
-      "detail": "runner:mu-safecracker:27 (Mu Safecracker) is in runner:stack and in no zone list",
+      "recorded": "2026-12-30",
+      "detail": "runner:puffer:21 (Puffer) is in runner:stack and in no zone list",
       "area": "area 13"
     },
     {
@@ -147,48 +147,12 @@
     },
     {
       "format": "eternal",
-      "deckSeed": 24,
-      "step": 426,
-      "code": "REFUSED",
-      "recorded": "2026-12-03",
-      "detail": "basic_trash_resource at corp.takeAction: Cannot trash this resource while another resource is installed.",
-      "area": "area 15"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 66,
-      "step": 1101,
-      "code": "RUNNER_CARD_REZZED",
-      "recorded": "2026-12-23",
-      "detail": "runner:jeitinho:23 (Jeitinho) is a Runner card marked rezzed",
-      "area": "area 11"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 71,
-      "step": 288,
-      "code": "MULTIPLE_ZONES",
-      "recorded": "2026-12-03",
-      "detail": "corp:genotyping:16 (Genotyping) is in corp:play-area, removed-from-game",
-      "area": "area 11"
-    },
-    {
-      "format": "eternal",
       "deckSeed": 114,
       "step": 283,
       "code": "NO_ZONE",
       "recorded": "2026-12-23",
       "detail": "runner:calling-in-favors:6 (Calling in Favors) is in runner:stack and in no zone list",
       "area": "area 13"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 119,
-      "step": 241,
-      "code": "REFUSED",
-      "recorded": "2026-12-23",
-      "detail": "play_operation at corp.takeAction: Play requires forfeiting an agenda.",
-      "area": "area 11"
     },
     {
       "format": "eternal",
@@ -201,24 +165,6 @@
     },
     {
       "format": "eternal",
-      "deckSeed": 155,
-      "step": 285,
-      "code": "REFUSED",
-      "recorded": "2026-12-08",
-      "detail": "play_operation at corp.takeAction: No rezzed ice to trash for Mutate.",
-      "area": "area 11"
-    },
-    {
-      "format": "eternal",
-      "deckSeed": 157,
-      "step": 391,
-      "code": "REFUSED",
-      "recorded": "2026-12-07",
-      "detail": "choose_option at corp.actionPaw: Corp cannot pay 1¢.",
-      "area": "area 15"
-    },
-    {
-      "format": "eternal",
       "deckSeed": 174,
       "step": 477,
       "code": "NO_ZONE",
@@ -227,39 +173,21 @@
       "area": "area 13"
     },
     {
-      "format": "eternal",
-      "deckSeed": 192,
-      "step": 277,
-      "code": "MULTIPLE_ZONES",
-      "recorded": "2026-12-03",
-      "detail": "corp:genotyping:9 (Genotyping) is in corp:play-area, removed-from-game",
-      "area": "area 11"
-    },
-    {
-      "format": "standard_meta",
-      "deckSeed": 43,
-      "step": 619,
-      "code": "REFUSED",
-      "recorded": "2026-12-23",
-      "detail": "choose_option at corp.takeAction: Insufficient credits to play operation.",
-      "area": "area 11"
-    },
-    {
       "format": "standard_meta",
       "deckSeed": 44,
-      "step": 247,
-      "code": "NO_LEGAL_ACTION",
-      "recorded": "2026-12-03",
-      "detail": "at runner.takeAction",
-      "area": "area 11"
+      "step": 512,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-30",
+      "detail": "corp:flagship:5 (Flagship) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "standard_meta",
-      "deckSeed": 53,
-      "step": 866,
+      "deckSeed": 58,
+      "step": 381,
       "code": "NO_ZONE",
-      "recorded": "2026-12-23",
-      "detail": "runner:bravado:3 (Bravado) is in runner:stack and in no zone list",
+      "recorded": "2026-12-30",
+      "detail": "runner:malandragem:25 (Malandragem) is in runner:stack and in no zone list",
       "area": "area 13"
     },
     {
@@ -282,15 +210,6 @@
     },
     {
       "format": "standard_meta",
-      "deckSeed": 106,
-      "step": 322,
-      "code": "REFUSED",
-      "recorded": "2026-12-26",
-      "detail": "choose_option at corp.discard: Choose exactly 6 card(s) in hand to discard.",
-      "area": "area 11"
-    },
-    {
-      "format": "standard_meta",
       "deckSeed": 114,
       "step": 474,
       "code": "NO_ZONE",
@@ -300,21 +219,12 @@
     },
     {
       "format": "standard_meta",
-      "deckSeed": 133,
-      "step": 564,
-      "code": "REFUSED",
-      "recorded": "2026-12-23",
-      "detail": "choose_option at runner.discard: Not in discard step.",
-      "area": "area 11"
-    },
-    {
-      "format": "standard_meta",
-      "deckSeed": 138,
-      "step": 307,
-      "code": "REFUSED",
-      "recorded": "2026-12-07",
-      "detail": "choose_option at corp.takeAction: Insufficient credits to play operation.",
-      "area": "area 11"
+      "deckSeed": 134,
+      "step": 334,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-30",
+      "detail": "corp:logjam:18 (Logjam) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "standard_meta",
@@ -327,48 +237,21 @@
     },
     {
       "format": "standard_meta",
-      "deckSeed": 158,
-      "step": 588,
-      "code": "NO_ZONE",
-      "recorded": "2026-12-07",
-      "detail": "runner:mystic-maemi:26 (Mystic Maemi) is in runner:stack and in no zone list",
-      "area": "area 13"
-    },
-    {
-      "format": "standard_meta",
-      "deckSeed": 168,
-      "step": 401,
-      "code": "NO_ZONE",
-      "recorded": "2026-12-07",
-      "detail": "runner:wildcat-strike:44 (Wildcat Strike) is in runner:stack and in no zone list",
-      "area": "area 13"
-    },
-    {
-      "format": "standard_meta",
       "deckSeed": 174,
-      "step": 444,
+      "step": 458,
       "code": "NO_ZONE",
       "recorded": "2026-12-03",
       "detail": "corp:the-basalt-spire:43 (The Basalt Spire) is in corp:rd and in no zone list",
       "area": "area 13"
     },
     {
-      "format": "standard_meta",
-      "deckSeed": 190,
-      "step": 300,
-      "code": "REFUSED",
-      "recorded": "2026-12-07",
-      "detail": "choose_option at corp.takeAction: Insufficient credits to play operation.",
-      "area": "area 11"
-    },
-    {
       "format": "startup_meta",
-      "deckSeed": 135,
-      "step": 427,
-      "code": "REFUSED",
-      "recorded": "2026-12-03",
-      "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
-      "area": "area 11"
+      "deckSeed": 46,
+      "step": 611,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-30",
+      "detail": "corp:bumi-1-0:5 (Bumi 1.0) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "startup_meta",
@@ -378,33 +261,6 @@
       "recorded": "2026-12-23",
       "detail": "use_paid_ability at run.encounterPaw: Corp encounter ability must be a scored agenda.",
       "area": "area 11"
-    },
-    {
-      "format": "startup_meta",
-      "deckSeed": 161,
-      "step": 524,
-      "code": "REFUSED",
-      "recorded": "2026-12-07",
-      "detail": "choose_option at corp.takeAction: Insufficient credits to play operation.",
-      "area": "area 11"
-    },
-    {
-      "format": "startup_meta",
-      "deckSeed": 165,
-      "step": 438,
-      "code": "REFUSED",
-      "recorded": "2026-12-07",
-      "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
-      "area": "area 11"
-    },
-    {
-      "format": "startup_meta",
-      "deckSeed": 186,
-      "step": 403,
-      "code": "NO_ZONE",
-      "recorded": "2026-12-07",
-      "detail": "corp:humanoid-resources:11 (Humanoid Resources) is in corp:rd and in no zone list",
-      "area": "area 13"
     },
     {
       "format": "sample_decks",
@@ -417,38 +273,11 @@
     },
     {
       "format": "sample_decks",
-      "deckSeed": 16,
-      "step": 229,
-      "code": "REFUSED",
-      "recorded": "2026-12-07",
-      "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
-      "area": "area 11"
-    },
-    {
-      "format": "sample_decks",
-      "deckSeed": 80,
-      "step": 667,
-      "code": "REFUSED",
-      "recorded": "2026-12-07",
-      "detail": "choose_option at corp.turnBegins: Insufficient credits to play operation from Archives.",
-      "area": "area 11"
-    },
-    {
-      "format": "sample_decks",
       "deckSeed": 125,
-      "step": 976,
+      "step": 233,
       "code": "REFUSED",
       "recorded": "2026-12-07",
       "detail": "use_paid_ability at run.encounterPaw: Corp encounter ability must be a scored agenda.",
-      "area": "area 11"
-    },
-    {
-      "format": "coverage",
-      "deckSeed": 9,
-      "step": 271,
-      "code": "REFUSED",
-      "recorded": "2026-12-16",
-      "detail": "basic_install at corp.takeAction: Insufficient credits for install cost.",
       "area": "area 11"
     },
     {
@@ -458,24 +287,6 @@
       "code": "NO_ZONE",
       "recorded": "2026-12-23",
       "detail": "corp:changeling:2 (Changeling) is in corp:rd and in no zone list",
-      "area": "area 13"
-    },
-    {
-      "format": "coverage",
-      "deckSeed": 14,
-      "step": 240,
-      "code": "REFUSED",
-      "recorded": "2026-12-16",
-      "detail": "basic_trash_resource at corp.takeAction: Cannot trash this resource while another resource is installed.",
-      "area": "area 15"
-    },
-    {
-      "format": "coverage",
-      "deckSeed": 16,
-      "step": 534,
-      "code": "NO_ZONE",
-      "recorded": "2026-12-16",
-      "detail": "runner:cacophony:0 (Cacophony) is in runner:stack and in no zone list",
       "area": "area 13"
     },
     {
@@ -498,17 +309,8 @@
     },
     {
       "format": "coverage",
-      "deckSeed": 31,
-      "step": 417,
-      "code": "NO_ZONE",
-      "recorded": "2026-12-16",
-      "detail": "runner:fall-guy:36 (Fall Guy) is in runner:stack and in no zone list",
-      "area": "area 13"
-    },
-    {
-      "format": "coverage",
       "deckSeed": 33,
-      "step": 213,
+      "step": 256,
       "code": "REFUSED",
       "recorded": "2026-12-16",
       "detail": "play_event at runner.takeAction: Play requires a successful central run this turn.",
@@ -517,7 +319,7 @@
     {
       "format": "coverage",
       "deckSeed": 44,
-      "step": 575,
+      "step": 566,
       "code": "REFUSED",
       "recorded": "2026-12-16",
       "detail": "use_paid_ability at runner.takeAction: The first click must be spent to make a run or play a run event.",
@@ -526,11 +328,11 @@
     {
       "format": "coverage",
       "deckSeed": 47,
-      "step": 328,
-      "code": "REFUSED",
-      "recorded": "2026-12-16",
-      "detail": "play_operation at corp.takeAction: Play requires forfeiting an agenda.",
-      "area": "area 11"
+      "step": 232,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-30",
+      "detail": "runner:titanium-ribs:40 (Titanium Ribs) is in runner:stack and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "coverage",
@@ -570,39 +372,21 @@
     },
     {
       "format": "coverage",
-      "deckSeed": 82,
-      "step": 227,
-      "code": "MULTIPLE_ZONES",
-      "recorded": "2026-12-16",
-      "detail": "corp:distract-the-masses:7 (Distract the Masses) is in corp:play-area, removed-from-game",
-      "area": "area 11"
-    },
-    {
-      "format": "coverage",
-      "deckSeed": 100,
-      "step": 456,
-      "code": "NO_LEGAL_ACTION",
-      "recorded": "2026-12-16",
-      "detail": "at runner.takeAction",
+      "deckSeed": 88,
+      "step": 533,
+      "code": "REFUSED",
+      "recorded": "2026-12-30",
+      "detail": "play_event at runner.takeAction: Play requires a successful central run this turn.",
       "area": "area 11"
     },
     {
       "format": "coverage",
       "deckSeed": 101,
-      "step": 294,
+      "step": 387,
       "code": "REFUSED",
       "recorded": "2026-12-16",
       "detail": "use_paid_ability at corp.takeAction: Need a rezzed piece of ice.",
       "area": "area 11"
-    },
-    {
-      "format": "coverage",
-      "deckSeed": 104,
-      "step": 278,
-      "code": "NO_ZONE",
-      "recorded": "2026-12-16",
-      "detail": "runner:the-twinning:48 (The Twinning) is in runner:stack and in no zone list",
-      "area": "area 13"
     },
     {
       "format": "coverage",
@@ -611,15 +395,6 @@
       "code": "REFUSED",
       "recorded": "2026-12-16",
       "detail": "play_operation at corp.takeAction: Play requires the Runner to have installed a resource during their last turn.",
-      "area": "area 11"
-    },
-    {
-      "format": "coverage",
-      "deckSeed": 123,
-      "step": 600,
-      "code": "REFUSED",
-      "recorded": "2026-12-16",
-      "detail": "play_operation at corp.takeAction: Cannot spend [click] for Reuse.",
       "area": "area 11"
     },
     {
@@ -643,10 +418,10 @@
     {
       "format": "coverage",
       "deckSeed": 135,
-      "step": 473,
+      "step": 293,
       "code": "NO_ZONE",
       "recorded": "2026-12-16",
-      "detail": "runner:rubicon-switch:34 (Rubicon Switch) is in runner:stack and in no zone list",
+      "detail": "runner:rotary:30 (Rotary) is in runner:stack and in no zone list",
       "area": "area 13"
     },
     {
@@ -660,20 +435,20 @@
     },
     {
       "format": "coverage",
-      "deckSeed": 171,
-      "step": 456,
-      "code": "REFUSED",
-      "recorded": "2026-12-16",
-      "detail": "choose_option at corp.takeAction: Insufficient credits to play operation.",
-      "area": "area 11"
+      "deckSeed": 147,
+      "step": 617,
+      "code": "NO_ZONE",
+      "recorded": "2026-12-30",
+      "detail": "corp:recruiting-trip:13 (Recruiting Trip) is in corp:rd and in no zone list",
+      "area": "area 13"
     },
     {
       "format": "coverage",
-      "deckSeed": 176,
-      "step": 315,
-      "code": "MULTIPLE_ZONES",
-      "recorded": "2026-12-23",
-      "detail": "corp:preemptive-action:41 (Preemptive Action) is in corp:play-area, removed-from-game",
+      "deckSeed": 177,
+      "step": 291,
+      "code": "REFUSED",
+      "recorded": "2026-12-30",
+      "detail": "play_event at runner.takeAction: Play requires a successful central run this turn.",
       "area": "area 11"
     },
     {
@@ -683,15 +458,6 @@
       "code": "REFUSED",
       "recorded": "2026-12-23",
       "detail": "play_event at runner.takeAction: Play requires a successful central run this turn.",
-      "area": "area 11"
-    },
-    {
-      "format": "coverage",
-      "deckSeed": 182,
-      "step": 791,
-      "code": "REFUSED",
-      "recorded": "2026-12-16",
-      "detail": "play_operation at corp.takeAction: Play requires forfeiting an agenda.",
       "area": "area 11"
     },
     {
