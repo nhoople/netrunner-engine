@@ -13402,7 +13402,7 @@
     "the-outfit-family-owned-and-operated": {
       "cycle": "reign-and-reverie",
       "result": "matches",
-      "note": "Whenever the Corp takes bad publicity, gain 3 (badPublicityHooks)."
+      "note": "Whenever the Corp takes bad publicity, gain 3 (badPublicity)."
     },
     "the-personal-touch": {
       "cycle": "core-set",

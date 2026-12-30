@@ -6,6 +6,7 @@
  * run ends during it (CR 6.1.4, 6.9.6a). Each encounter's end is noted once.
  * Passing unrezzed ice is no encounter, so it notes nothing (CR 6.9.2c).
  */
+import { STICK_AND_POKE_SUB_SUFFIX } from "../continuous/continuousSubs.js";
 import type { GameState } from "../types/game.js";
 import { CR } from "../../timing/labels.js";
 import {
@@ -209,7 +210,7 @@ export function noteEncounterEnds(s: GameState): void {
   }
   // Stick and Poke: remove synthetic subroutine after encounter.
   if (runState.encounter?.stickAndPokeSynthetic) {
-    const synId = `${ice.defId}-stick-and-poke`;
+    const synId = `${ice.defId}${STICK_AND_POKE_SUB_SUFFIX}`;
     ice.subroutines = (ice.subroutines ?? []).filter((sub) => sub.id !== synId);
     runState.encounter.stickAndPokeSynthetic = false;
   }

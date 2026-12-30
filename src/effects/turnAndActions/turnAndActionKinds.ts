@@ -949,7 +949,7 @@ export function applyTurnAndActionKinds(
     case "trace_prevent_bad_publicity": {
       // Printed: Trace[3]; if successful, prevent all of that bad publicity
       // (CR 1.2.1).
-      const amount = state.turn.pendingBadPublicityTake ?? 1;
+      const { amount, givenBy } = state.turn.pendingBadPublicityTake!;
       const noop: Effect = {
         op: "do",
         action: { kind: "gain_credits", side: "corp", amount: 0 },
@@ -959,7 +959,12 @@ export function applyTurnAndActionKinds(
         sourceId,
         3,
         noop,
-        fx.do({ kind: "suffer_bad_publicity", amount }),
+        fx.do({
+          kind: "give_bad_publicity",
+          amount,
+          interruptsDone: true,
+          givenBy,
+        }),
       );
       log(
         state,

@@ -490,9 +490,6 @@
     "src/state/triggers/storedTriggers.ts#fireFirstAdvancementOnServer": [
       "onFirstAdvancementOnServerThisTurn"
     ],
-    "src/state/triggers/storedTriggers.ts#fireWouldTakeBadPublicity": [
-      "onWouldTakeBadPublicity"
-    ],
     "src/state/turnAndActions/break.ts#midwayStationBreakTax": [
       "runnerIcebreakerAbilityAdditionalCostOnThisServer"
     ],

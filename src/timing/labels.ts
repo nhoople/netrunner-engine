@@ -1123,6 +1123,8 @@ export const CR = {
   expose: { number: "1.21.4", id: "rule_expose" },
   tags: { number: "10.5.1", id: "rule_tag" },
   tagged: { number: "10.5.2", id: "rule_tagged" },
+  /** Bad publicity: counters placed on the Corp (CR §10.6.1). */
+  badPublicity: { number: "10.6.1", id: "rule_bad_publicity" },
   /** Bad publicity fund location (CR §10.6.2). */
   badPublicityFund: { number: "10.6.2", id: "rule_bad_publicity_fund" },
   /** Fill BP fund at run initiation (CR §10.6.3a / appendix 11.4_1_b). */

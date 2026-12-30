@@ -1,4 +1,5 @@
 import { markTrashWhenTagged } from "../state/keywordsAndCredits/taggedCondition.js";
+import { recountBadPublicitySubs } from "../state/continuous/badPublicitySubs.js";
 import { cardsInRoot } from "../state/hostingAndTrash/host.js";
 import { countAddedRootCandidate } from "../state/access/access.js";
 import type {
@@ -80,8 +81,6 @@ import {
   markHadNoTagsFromCheckpointDiff,
   markFirstRemoteInstallNormal,
   markSeidrFirstClickDuringRun,
-  markFirstBadPublicityTake,
-  markEachCorpBadPublicityTake,
   markFirstEventTrashed,
   markMirrormorphThirdDistinct,
   markFirstCorpCardInstall,
@@ -204,6 +203,9 @@ export function occurCheckpoint(
   openedBy: string,
 ): void {
   const frame = pushCheckpoint(state, kind, label, cites, openedBy);
+  // A card that adds to the Corp's bad publicity may have come or gone
+  // (Corporate Scandal and Ireress, CR 9.8.3d, 10.6.1).
+  recountBadPublicitySubs(state);
   markConditionalAbilities(state);
   // Baseline for the *next* checkpoint's "had" comparison (CR 9.6.6a).
   commitCheckpointSnapshot(state, frame.id);
@@ -349,8 +351,6 @@ function markConditionalAbilities(state: GameState): void {
   markSwapInstallFromZoneDiff(state, diff);
   markFirstRemoteInstallNormal(state, diff);
   markSeidrFirstClickDuringRun(state, diff);
-  markFirstBadPublicityTake(state, diff);
-  markEachCorpBadPublicityTake(state, diff);
   markFirstEventTrashed(state, diff);
   markMirrormorphThirdDistinct(state, diff);
   markFirstCorpCardInstall(state, diff);

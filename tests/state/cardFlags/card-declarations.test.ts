@@ -1,4 +1,5 @@
 import { newRemote, setZone, testCard } from "../../helpers/setup.js";
+import { badPublicityConsidered } from "../../../src/state/keywordsAndCredits/badPublicity.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -14,7 +15,6 @@ import { installRunner } from "../../../src/actions/installRunner.js";
 import { installRunnerCard } from "../../../src/state/install/installRunner.js";
 import { removeCardFromCurrentZone } from "../../../src/state/turnAndActions/scoring.js";
 import {
-  badPublicityConsidered,
   consideredAdvancement,
   onAccessed,
   onCardAdvanced,
@@ -54,7 +54,6 @@ describe("remaining static declarations", () => {
     const s = createInitialState();
     const scandal = instantiateCard("sure-gamble", "sc-1", "runner:play-area");
     scandal.corpAdditionalBadPublicity = 1;
-    scandal.corpAdditionalBadPublicityCannotBeRemoved = true;
     s.cards["sc-1"] = scandal;
     s.runner.playArea = ["sc-1"];
     s.corp.badPublicity = 0;

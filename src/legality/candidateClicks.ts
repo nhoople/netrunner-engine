@@ -1,3 +1,4 @@
+import { badPublicityConsidered } from "../state/keywordsAndCredits/badPublicity.js";
 import { playingCard } from "../state/keywordsAndCredits/creditSources.js";
 import {
   canSpendCredits,
@@ -324,7 +325,7 @@ export function playRestrictionOk(state: GameState, cardId: string): boolean {
   }
   if (
     card.playRequiresCorpBadPublicityGte &&
-    (state.corp.badPublicity ?? 0) < card.playRequiresCorpBadPublicityGte
+    badPublicityConsidered(state) < card.playRequiresCorpBadPublicityGte
   ) {
     return false;
   }
@@ -393,6 +394,7 @@ export function addClickActionCandidates(
     const card = state.cards[a.cardId];
     if (!card) continue;
     const refused =
+      // Stryker disable next-line ConditionalExpression: equivalent: a Runner card names no server and has none of the Corp's limits, so both ask the same installBlockReason
       card.side === "corp"
         ? corpInstallDestinationRefusal(state, card, a.destination)
         : installBlockReason(state, card);

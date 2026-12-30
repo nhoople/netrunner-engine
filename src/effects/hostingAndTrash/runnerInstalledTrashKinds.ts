@@ -2,6 +2,7 @@
  * Primitive kinds for trashing installed Runner cards. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { badPublicityCounters } from "../../state/keywordsAndCredits/badPublicity.js";
 import { effectiveRunnerTags } from "../../state/keywordsAndCredits/tags.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { facedownInstalledRunnerCard } from "../../state/continuous/active.js";
@@ -1400,7 +1401,7 @@ export function applyRunnerInstalledTrashKinds(
     }
 
     case "trash_all_resources_unless_remove_bad_publicity": {
-      const bp = state.corp.badPublicity ?? 0;
+      const bp = badPublicityCounters(state);
       const opts: { id: string; label: string; effect: Effect }[] = [
         {
           id: "trash-resources",
@@ -1412,7 +1413,7 @@ export function applyRunnerInstalledTrashKinds(
         opts.unshift({
           id: "remove-bp",
           label: "Remove 1 bad publicity",
-          effect: fx.do({ kind: "remove_bad_publicity_instead", amount: 1 }),
+          effect: fx.do({ kind: "remove_bad_publicity", amount: 1 }),
         });
       }
       openPendingChoose(state, { sourceId, chooser: "runner", options: opts });

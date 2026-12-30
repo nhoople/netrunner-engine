@@ -200,7 +200,16 @@
     "9.9.5-no-one-home-thunder",
     "9.9.4d-jesminder-thunder-decoy",
     "9.9.7a-two-decoys",
-    "9.9.5-qianju"
+    "9.9.5-qianju",
+    "1.6.2-valencia-outfit-setup",
+    "1.6.1a-grndl-setup",
+    "1.6.2-grndl-valencia-setup",
+    "8.1.2e-editorial-valentao-rez",
+    "9.6.5c-editorial-direct-access",
+    "10.3.2-editorial-broadcast-square-grim",
+    "10.6.1-tallie-outfit-give",
+    "1.9.4-corporate-scandal-fund",
+    "1.2.4-expose-more-counters"
   ],
   "cases": [
     {
@@ -19611,6 +19620,627 @@
           "observe": "runner.tags",
           "equals": 2,
           "why": "CR 9.9.5a: these abilities \"look for the appropriate number of times that effect becomes imminent\", and preventing an effect \"does not allow these abilities to meet their trigger conditions again in the same time period\". This is the second time the Runner would take tags, so nothing is prevented. 1 + 1 = 2."
+        }
+      ]
+    },
+    {
+      "id": "1.6.2-valencia-outfit-setup",
+      "example": "1.6.2-valencia-outfit-setup",
+      "confidence": "stated",
+      "rules": [
+        "1.6.1a",
+        "1.6.2",
+        "1.6.4",
+        "10.6.1"
+      ],
+      "cards": [
+        "Valencia Estevez: The Angel of Cayambe",
+        "The Outfit: Family Owned and Operated"
+      ],
+      "position": "A new game. Corp identity The Outfit: Family Owned and Operated. Runner identity Valencia Estevez: The Angel of Cayambe. Each deck is legal for its identity and holds only cards that do nothing during setup. Neither player takes a mulligan.",
+      "steps": [
+        {
+          "label": "setup",
+          "do": "The engine sets the game up from these identities and decks (CR 1.6.1 to 1.6.6) and the game begins (CR 1.6.7). Read the state before the Corp spends a click in its first turn."
+        }
+      ],
+      "expect": [
+        {
+          "at": "setup",
+          "observe": "corp.badPublicity",
+          "equals": 1,
+          "why": "Valencia Estevez: \"The Corp starts the game with 1 bad publicity.\" CR 1.6.1a: an identity whose ability affects setup alters it even though cards are not active until the game begins; CR 1.6.2 is when a change with no setup step of its own is made."
+        },
+        {
+          "at": "setup",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "CR 1.6.4: five credits. The Outfit's \"Whenever you take 1 or more bad publicity, gain 3[credit].\" does not apply. The official ruling on The Outfit (2023-09-14, UFAQ 24) agrees: starting the game with it is not taking it, so the Corp has no extra credits."
+        },
+        {
+          "at": "setup",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "CR 1.6.4: \"Each player takes five credits from the bank, placing the credits in their credit pool.\" Nothing on either identity changes the Runner's credits."
+        }
+      ]
+    },
+    {
+      "id": "1.6.1a-grndl-setup",
+      "example": "1.6.1a-grndl-setup",
+      "confidence": "derived",
+      "rules": [
+        "1.2.1",
+        "1.6.1a",
+        "1.6.2",
+        "1.6.4",
+        "10.6.1"
+      ],
+      "cards": [
+        "GRNDL: Power Unleashed",
+        "Kate \"Mac\" McCaffrey: Digital Tinker"
+      ],
+      "position": "A new game. Corp identity GRNDL: Power Unleashed. Runner identity Kate \"Mac\" McCaffrey: Digital Tinker (printed text: \"Lower the install cost of the first program or piece of hardware you install each turn by 1.\", nothing about setup). Each deck is legal for its identity and holds only cards that do nothing during setup. Neither player takes a mulligan.",
+      "steps": [
+        {
+          "label": "setup",
+          "do": "The engine sets the game up from these identities and decks (CR 1.6.1 to 1.6.6) and the game begins (CR 1.6.7). Read the state before the Corp spends a click in its first turn."
+        }
+      ],
+      "expect": [
+        {
+          "at": "setup",
+          "observe": "corp.credits",
+          "equals": 10,
+          "why": "GRNDL: \"You start the game with 10[credit] and 1 bad publicity.\" This corresponds to the setup step of CR 1.6.4 and alters it \"at the appropriate step as indicated by [its] text\" (CR 1.6.1a): the card's 10 takes the place of the rule's five (CR 1.2.1). The Corp starts with 10 in all, not 5 + 10 = 15: the text gives the amount the Corp starts with, not an amount added."
+        },
+        {
+          "at": "setup",
+          "observe": "corp.badPublicity",
+          "equals": 1,
+          "why": "GRNDL: \"You start the game with 10[credit] and 1 bad publicity.\" No setup step deals with bad publicity, so the Corp makes this change under CR 1.6.2: 1 bad publicity counter on the Corp (CR 10.6.1)."
+        },
+        {
+          "at": "setup",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "CR 1.6.4: \"Each player takes five credits from the bank, placing the credits in their credit pool.\" Nothing on either identity changes the Runner's credits."
+        }
+      ]
+    },
+    {
+      "id": "1.6.2-grndl-valencia-setup",
+      "example": "1.6.2-grndl-valencia-setup",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.1",
+        "1.6.1a",
+        "1.6.2",
+        "1.6.4",
+        "10.6.1"
+      ],
+      "cards": [
+        "GRNDL: Power Unleashed",
+        "Valencia Estevez: The Angel of Cayambe"
+      ],
+      "position": "A new game. Corp identity GRNDL: Power Unleashed. Runner identity Valencia Estevez: The Angel of Cayambe. Each deck is legal for its identity and holds only cards that do nothing during setup. Neither player takes a mulligan.",
+      "steps": [
+        {
+          "label": "setup",
+          "do": "The engine sets the game up from these identities and decks (CR 1.6.1 to 1.6.6) and the game begins (CR 1.6.7). Read the state before the Corp spends a click in its first turn."
+        }
+      ],
+      "expect": [
+        {
+          "at": "setup",
+          "observe": "corp.badPublicity",
+          "equals": 2,
+          "why": "INFERRED. GRNDL: \"You start the game with 10[credit] and 1 bad publicity.\" Valencia Estevez: \"The Corp starts the game with 1 bad publicity.\" No setup step deals with bad publicity, so both are start-of-game abilities handled under CR 1.6.2, where each player \"makes any necessary decisions and changes for their identity's special setup or start of game abilities\" and \"If both players have setup or start of game abilities at this time, the Corp resolves theirs first.\" Two abilities are each resolved, the Corp's and then the Runner's, and each one's change is 1 bad publicity counter placed on the Corp (CR 10.6.1): 1 + 1 = 2. No rule, example or ruling at this pin speaks of the two together. Rejected reading: each sentence states the Corp's starting total, the way \"10[credit]\" does, so one counter satisfies both and the Corp starts with 1. I rejected it because the 10 credits replace a number a setup step already gives (CR 1.6.4), while bad publicity has no step and no number to replace, so each ability can only act by adding its own counter."
+        },
+        {
+          "at": "setup",
+          "observe": "corp.credits",
+          "equals": 10,
+          "why": "Not the inferred part. GRNDL: \"You start the game with 10[credit] and 1 bad publicity.\" alters the step of CR 1.6.4 (CR 1.6.1a, 1.2.1): 10 in all. Valencia Estevez's text does not mention credits."
+        },
+        {
+          "at": "setup",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Not the inferred part. CR 1.6.4: \"Each player takes five credits from the bank, placing the credits in their credit pool.\" Nothing on either identity changes the Runner's credits."
+        }
+      ]
+    },
+    {
+      "id": "8.1.2e-editorial-valentao-rez",
+      "example": "8.1.2e-editorial-valentao-rez",
+      "confidence": "derived",
+      "rules": [
+        "8.1.2",
+        "8.1.2e",
+        "1.16.3",
+        "10.3.4",
+        "10.3.1a",
+        "10.3.2",
+        "9.6.5a",
+        "9.6.5b",
+        "6.9.2b",
+        "9.2.7e"
+      ],
+      "cards": [
+        "Editorial Division: Ad Nihilum",
+        "Valentão",
+        "Punitive Counterstrike"
+      ],
+      "position": "Runner's turn. Corp identity Editorial Division: Ad Nihilum. The Corp has 10 credits, 0 bad publicity, and has taken no bad publicity this turn. Valentão (rez cost 5) is installed unrezzed and is the only ice protecting HQ. R&D holds Punitive Counterstrike (a black ops operation) among other cards. The Runner has 5 credits and 0 tags. Nothing else is installed.",
+      "steps": [
+        {
+          "label": "reach",
+          "do": "The Runner runs HQ and approaches Valentão, then passes priority in the approach's paid ability window (step 6.9.2b)."
+        },
+        {
+          "label": "pay",
+          "do": "The Corp rezzes Valentão: it pays 5 credits and takes 1 bad publicity as the additional cost (the Runner has no tag to remove). Stop at the first thing the engine asks of the Corp after the cost is paid, and read the state there."
+        },
+        {
+          "label": "search",
+          "do": "The Corp uses Editorial Division's ability: it searches R&D, reveals Punitive Counterstrike, adds it to HQ and shuffles R&D. Everything else pending is resolved. Read the state when the Corp next has priority in the approach's paid ability window."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pay",
+          "observe": "legal(search)",
+          "equals": true,
+          "why": "What the engine asks here is whether the Corp uses Editorial Division's search. Valentão: \"As an additional cost to rez this ice, take 1 bad publicity or remove 1 tag.\" Editorial Division: \"The first time each turn you take bad publicity, you may search R&D ...\". CR 8.1.2e: \"the Corp pays its rez cost (accounting for any modifiers or additional costs), a checkpoint occurs (as required by rule 10.3.4), then the Corp turns the card faceup.\" That checkpoint marks Editorial Division pending (CR 10.3.1a) and its reaction window opens at once (CR 10.3.2)."
+        },
+        {
+          "at": "pay",
+          "observe": "faceup(Valentão)",
+          "equals": false,
+          "why": "CR 8.1.2e puts the checkpoint, and so Editorial Division's reaction window, before \"the Corp turns the card faceup\"; CR 9.6.5a: \"This reaction window is fully resolved and closed before the game proceeds to the next instruction of the original effect or game rule.\" The second example under CR 9.6.5b says the same of a rez: \"After the checkpoint and any corresponding reaction window, the Corp finishes rezzing Tranquility Home Grid and it becomes active.\""
+        },
+        {
+          "at": "pay",
+          "observe": "rezzed(Valentão)",
+          "equals": false,
+          "why": "CR 8.1.2: \"To rez an unrezzed card is to turn it faceup.\" It has not been turned yet. CR 8.1.2e: \"the card is considered to be rezzed at the conclusion of this process.\""
+        },
+        {
+          "at": "pay",
+          "observe": "corp.badPublicity",
+          "equals": 1,
+          "why": "The additional cost has been paid in full before the checkpoint (CR 8.1.2e): 0 + 1."
+        },
+        {
+          "at": "pay",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "10 - 5, Valentão's rez cost, paid before the checkpoint (CR 8.1.2e)."
+        },
+        {
+          "at": "search",
+          "observe": "rezzed(Valentão)",
+          "equals": true,
+          "why": "After the reaction window closes, \"the game proceeds to whatever was due to occur after the checkpoint that caused it to open\" (CR 10.3.2): the Corp turns Valentão faceup (CR 8.1.2e)."
+        },
+        {
+          "at": "search",
+          "observe": "faceup(Valentão)",
+          "equals": true,
+          "why": "CR 8.1.2e: \"then the Corp turns the card faceup.\""
+        },
+        {
+          "at": "search",
+          "observe": "corp.badPublicity",
+          "equals": 1,
+          "why": "Nothing after the cost gives or removes bad publicity."
+        },
+        {
+          "at": "search",
+          "observe": "zone(Punitive Counterstrike)",
+          "equals": "hq",
+          "why": "Editorial Division: \"search R&D for 1 non-agenda black ops, gray ops, or liability card and reveal it. ... Add that card to HQ.\" Punitive Counterstrike is a black ops operation."
+        },
+        {
+          "at": "search",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The rez happened in the paid ability window of step 6.9.2b, which is still open: the Corp receives priority again after resolving an option (CR 9.2.4c)."
+        }
+      ]
+    },
+    {
+      "id": "9.6.5c-editorial-direct-access",
+      "example": "9.6.5c-editorial-direct-access",
+      "confidence": "inferred",
+      "rules": [
+        "9.3.2b",
+        "9.6.5b",
+        "9.6.5c",
+        "10.3.1a",
+        "8.1.2e",
+        "8.6.5",
+        "6.9.3c"
+      ],
+      "cards": [
+        "Editorial Division: Ad Nihilum",
+        "Direct Access",
+        "Valentão"
+      ],
+      "position": "Runner's turn, 4 clicks, 6 credits, 0 tags, an identity with no ability that matters here; Direct Access (play cost 1) is in the grip. Corp identity Editorial Division: Ad Nihilum. The Corp has 20 credits, 0 bad publicity, and has taken no bad publicity this turn. One unrezzed Valentão (rez cost 5) is the only ice protecting HQ, and a second unrezzed Valentão is the only ice protecting R&D. R&D holds Punitive Counterstrike (a black ops operation) among other cards. Nothing else is installed.",
+      "steps": [
+        {
+          "label": "direct-access",
+          "do": "The Runner plays Direct Access (5 credits left), runs HQ with it and approaches the first Valentão."
+        },
+        {
+          "label": "first-rez",
+          "do": "The Corp rezzes that Valentão, paying 5 credits and taking 1 bad publicity as the additional cost. Read the state once the cost is paid; if the engine asks the Corp anything at that point, read before it is answered."
+        },
+        {
+          "label": "first-search",
+          "do": "Probe: at that point the Corp uses Editorial Division's search."
+        },
+        {
+          "label": "end-run",
+          "do": "The rez completes and the Runner encounters Valentão, breaking nothing: the Corp gains 2 credits (17), the Runner loses 2 (3), and the third subroutine ends the run because the Corp has more credits. The Runner declines to shuffle Direct Access into the stack, so it is trashed and has finished resolving."
+        },
+        {
+          "label": "second-rez",
+          "do": "In the same turn the Runner spends a click to run R&D and approaches the second Valentão. The Corp rezzes it, paying 5 credits and taking 1 bad publicity as the additional cost. Read the state once the cost is paid; if the engine asks the Corp anything at that point, read before it is answered."
+        },
+        {
+          "label": "second-search",
+          "do": "Probe: at that point the Corp uses Editorial Division's search."
+        }
+      ],
+      "expect": [
+        {
+          "at": "first-rez",
+          "observe": "corp.badPublicity",
+          "equals": 1,
+          "why": "Valentão: \"As an additional cost to rez this ice, take 1 bad publicity or remove 1 tag.\" The Runner has no tag, so the Corp takes 1."
+        },
+        {
+          "at": "first-search",
+          "observe": "legal(first-search)",
+          "equals": false,
+          "why": "Not the inferred part. Direct Access: \"While you are resolving this event, each player's identity loses all abilities.\" The run it started is still going (CR 8.6.5), so Editorial Division has no ability to become pending (CR 9.6.5b: a conditional ability recognizes its trigger condition only \"if the ability is active at the time\")."
+        },
+        {
+          "at": "end-run",
+          "observe": "run.active",
+          "equals": false,
+          "why": "Valentão: \"[subroutine] End the run if you have more credits than the Runner.\" 17 against 3."
+        },
+        {
+          "at": "second-rez",
+          "observe": "corp.badPublicity",
+          "equals": 2,
+          "why": "1 + 1 for the second Valentão's additional cost."
+        },
+        {
+          "at": "second-rez",
+          "observe": "corp.credits",
+          "equals": 12,
+          "why": "20 - 5 (first rez) + 2 (first Valentão's \"Gain 2[credit].\") - 5 (second rez)."
+        },
+        {
+          "at": "second-search",
+          "observe": "legal(second-search)",
+          "equals": false,
+          "why": "INFERRED. Editorial Division: \"The first time each turn you take bad publicity, you may search R&D ...\". \"The first time\" is part of the trigger condition (CR 9.3.2b names \"ordinal phrases such as 'the first time'\"), and CR 9.6.5c: \"A conditional ability can only recognize its trigger condition occurring if all the stipulations and requirements listed in the trigger condition are met at the moment that the trigger condition would occur.\" This is the second time this turn the Corp takes bad publicity, so the stipulation is not met. The first time went by while the ability was lost to Direct Access, and CR 9.6.5b does not let it be recognized afterwards. A Direct Access ruling (2019-04-27, not verified) reads history the same way: Tennin Institute \"does not need to have its ability when the successful run happens.\" Rejected reading: an ability counts only the occurrences it was active for, so this would be its first time and the Corp could search."
+        }
+      ]
+    },
+    {
+      "id": "10.3.2-editorial-broadcast-square-grim",
+      "example": "10.3.2-editorial-broadcast-square-grim",
+      "confidence": "derived",
+      "rules": [
+        "10.3.2",
+        "9.6.5a",
+        "10.3.5",
+        "10.3.3",
+        "10.8.4",
+        "9.2.4c",
+        "9.2.7b",
+        "9.2.7c",
+        "9.2.8a",
+        "9.2.8c",
+        "9.5.2f",
+        "9.9.4b",
+        "6.9.2b"
+      ],
+      "cards": [
+        "Editorial Division: Ad Nihilum",
+        "Broadcast Square",
+        "Grim",
+        "PAD Campaign",
+        "Fall Guy",
+        "Punitive Counterstrike"
+      ],
+      "position": "Runner's turn. Corp identity Editorial Division: Ad Nihilum. The Corp has 10 credits, 0 bad publicity, and has taken no bad publicity this turn. Broadcast Square is rezzed in the root of a remote server. PAD Campaign (rez cost 2) is installed unrezzed in the root of a second remote server. Grim (rez cost 5, \"When you rez this ice, take 1 bad publicity.\") is installed unrezzed and is the only ice protecting HQ. R&D holds Punitive Counterstrike (a black ops operation) among other cards. The Runner has 5 credits, 0 link, 0 tags, an identity with no ability that matters here, Fall Guy installed and no programs.",
+      "steps": [
+        {
+          "label": "reach",
+          "do": "The Runner runs HQ and approaches Grim, then passes priority in the approach's paid ability window (step 6.9.2b)."
+        },
+        {
+          "label": "rez",
+          "do": "The Corp rezzes Grim for 5 credits. Grim's \"When you rez this ice\" ability is triggered, and as its instruction becomes imminent Broadcast Square's interrupt starts a trace[3]."
+        },
+        {
+          "label": "trace",
+          "do": "The Corp spends 0 credits on the trace and the Runner spends 3, so the Runner beats it and the Corp takes the bad publicity. Stop at the first thing the engine asks of either player after that, and read the state there."
+        },
+        {
+          "label": "search-offer",
+          "do": "Read only: what the engine is asking is whether the Corp uses Editorial Division's search."
+        },
+        {
+          "label": "probe-rez",
+          "do": "Probe, with that question unanswered: the Corp tries to rez PAD Campaign."
+        },
+        {
+          "label": "probe-fall-guy",
+          "do": "Probe, with that question unanswered: the Runner tries to trash Fall Guy for \"[trash]: Gain 2[credit].\""
+        },
+        {
+          "label": "decline",
+          "do": "The Corp declines the search."
+        },
+        {
+          "label": "rez-after",
+          "do": "The Corp, with priority again in the approach's paid ability window, rezzes PAD Campaign for 2 credits."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trace",
+          "observe": "corp.badPublicity",
+          "equals": 1,
+          "why": "Grim: \"When you rez this ice, take 1 bad publicity.\" Broadcast Square: \"Whenever you would take bad publicity, trace[3]. If successful, prevent all of that bad publicity.\" Trace strength 3 + 0, link strength 0 + 3; CR 10.8.4: \"If the link strength is equal to or greater than the trace strength, then the trace attempt is unsuccessful\". Nothing is prevented."
+        },
+        {
+          "at": "trace",
+          "observe": "runner.credits",
+          "equals": 2,
+          "why": "5 - 3 spent on the trace."
+        },
+        {
+          "at": "trace",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "10 - 5 for Grim; 0 spent on the trace."
+        },
+        {
+          "at": "search-offer",
+          "observe": "legal(search-offer)",
+          "equals": true,
+          "why": "Editorial Division: \"The first time each turn you take bad publicity, you may search R&D ...\". Grim's instruction has finished resolving, so a checkpoint occurs (CR 10.3.5), it marks Editorial Division pending, and CR 10.3.2: \"a new reaction window immediately opens to handle those abilities, even if this takes place during another reaction window.\" Here that other window is the one Grim's ability was triggered in."
+        },
+        {
+          "at": "search-offer",
+          "observe": "chooser(search-offer)",
+          "equals": "corp",
+          "why": "Editorial Division is the Corp's identity and the choice is \"you may\"."
+        },
+        {
+          "at": "probe-rez",
+          "observe": "legal(probe-rez)",
+          "equals": false,
+          "why": "A reaction window is open, not a paid ability window. Its only option is triggering a pending conditional ability associated with it (CR 9.2.8c); rezzing an asset is an option of a paid ability window (CR 9.2.7c). CR 9.6.5a: the reaction window \"is fully resolved and closed before the game proceeds\"."
+        },
+        {
+          "at": "probe-fall-guy",
+          "observe": "legal(probe-fall-guy)",
+          "equals": false,
+          "why": "Fall Guy's \"[trash]: Gain 2[credit].\" is a paid ability that is not an action, interrupt or mid-access ability, so it \"can be used during a paid ability window\" (CR 9.5.2f), and the window open now is a reaction window (CR 9.2.8c). The Runner gets no priority in the paid ability window until Editorial Division's window has closed (CR 9.6.5a, 10.3.2)."
+        },
+        {
+          "at": "decline",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 10.3.2: \"After a reaction window closes, the game proceeds to whatever was due to occur after the checkpoint that caused it to open.\" The run is still in the approach to Grim."
+        },
+        {
+          "at": "rez-after",
+          "observe": "legal(rez-after)",
+          "equals": true,
+          "why": "With both reaction windows closed the Corp \"receives priority again after resolving one of their available options\" (CR 9.2.4c) in the paid ability window of step 6.9.2b, in which \"the Corp may rez non-ice cards\"."
+        },
+        {
+          "at": "rez-after",
+          "observe": "corp.credits",
+          "equals": 3,
+          "why": "5 - 2, PAD Campaign's rez cost."
+        }
+      ]
+    },
+    {
+      "id": "10.6.1-tallie-outfit-give",
+      "example": "10.6.1-tallie-outfit-give",
+      "confidence": "inferred",
+      "rules": [
+        "10.6.1",
+        "8.6.7g",
+        "8.6.7h",
+        "9.12.2c",
+        "10.3.5",
+        "10.3.6",
+        "9.6.5a"
+      ],
+      "cards": [
+        "The Outfit: Family Owned and Operated",
+        "Tallie Perrault",
+        "Economic Warfare",
+        "AMAZE Amusements",
+        "Jesminder Sareen: Girl Behind the Curtain"
+      ],
+      "position": "Corp's turn, 3 clicks. Corp identity The Outfit: Family Owned and Operated. The Corp has 5 credits and 0 bad publicity; Economic Warfare (a gray ops operation, play cost 0) is in HQ. The Runner has 10 credits, 0 tags, Tallie Perrault installed, nothing that prevents a tag or bad publicity, and made a successful run during their last turn.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Economic Warfare. It resolves (the Runner loses 4 credits) and is trashed."
+        },
+        {
+          "label": "tallie",
+          "do": "The Runner uses Tallie Perrault's first ability: the Corp is given 1 bad publicity and the Runner takes 1 tag. Every ability that becomes pending is resolved."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "Economic Warfare: \"If the Runner has at least 4[credit], they lose 4[credit].\" 10 - 4."
+        },
+        {
+          "at": "tallie",
+          "observe": "legal(tallie)",
+          "equals": true,
+          "why": "Tallie Perrault: \"Whenever a gray ops or black ops operation is trashed after resolving, you may give the Corp 1 bad publicity and take 1 tag.\" Economic Warfare is gray ops and was trashed at step 8.6.7g."
+        },
+        {
+          "at": "tallie",
+          "observe": "corp.badPublicity",
+          "equals": 1,
+          "why": "Tallie Perrault: \"give the Corp 1 bad publicity\". CR 10.6.1: bad publicity is a counter placed on the Corp. 0 + 1."
+        },
+        {
+          "at": "tallie",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "Tallie Perrault: \"and take 1 tag\". Nothing prevents it. 0 + 1."
+        },
+        {
+          "at": "tallie",
+          "observe": "corp.credits",
+          "equals": 8,
+          "why": "INFERRED. 5 - 0 (Economic Warfare) + 3. The Outfit: \"Whenever you take 1 or more bad publicity, gain 3[credit].\" I read the Corp being given 1 bad publicity by the Runner's card as the Corp taking it: the CR has one event for both wordings. CR 9.12.2c lists only \"taking, removing, or preventing a number of bad publicity\", with no separate giving, and the example under CR 10.3.6 has AMAZE Amusements \"give the Runner 2 tags\" as something the interrupt of Jesminder Sareen (\"The first time each run you would take 1 or more tags\") could apply to during the run. The ruling that The Outfit gains nothing from Valencia Estevez is about starting the game with bad publicity, not about being given it. Rejected reading: \"give the Corp\" is not the Corp taking, so The Outfit gains nothing and the Corp has 5."
+        }
+      ]
+    },
+    {
+      "id": "1.9.4-corporate-scandal-fund#a",
+      "example": "1.9.4-corporate-scandal-fund",
+      "confidence": "derived",
+      "rules": [
+        "1.9.4",
+        "10.6.2",
+        "10.6.3a",
+        "6.9.1b",
+        "6.9.1e"
+      ],
+      "cards": [
+        "Corporate Scandal"
+      ],
+      "position": "Runner's turn, 3 clicks left, 5 credits. Corporate Scandal is the Runner's active current. The Corp has 0 bad publicity counters. Archives is empty and no ice protects it. Nothing else changes or counts bad publicity.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner spends a click to run Archives. Read the state in the paid ability window of step 6.9.1e, before either player acts."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "runner.badPublicityFund",
+          "equals": 1,
+          "why": "Key not in the README table: the number of credits in the bad publicity fund (CR 10.6.2), as other cases of this batch read it. Corporate Scandal: \"The Corp is considered to have 1 additional bad publicity (even if they had no bad publicity).\" CR 1.9.4: a counter considered to exist this way \"conveys all the same information and effects as a counter of the specified type would\". CR 10.6.3a and step 6.9.1b: \"The Runner adds 1[credit] from the bank to their bad publicity fund for each bad publicity the Corp has.\" 0 + 1 = 1."
+        },
+        {
+          "at": "run",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "CR 10.6.2: credits in the bad publicity fund \"are not part of the Runner's credit pool\". The run cost a click and no credits."
+        }
+      ]
+    },
+    {
+      "id": "1.9.4-corporate-scandal-fund#b",
+      "example": "1.9.4-corporate-scandal-fund",
+      "confidence": "derived",
+      "rules": [
+        "1.9.4",
+        "10.6.2",
+        "10.6.3a",
+        "6.9.1b",
+        "6.9.1e"
+      ],
+      "cards": [
+        "Corporate Scandal"
+      ],
+      "position": "Runner's turn, 3 clicks left, 5 credits. Corporate Scandal is the Runner's active current. The Corp has 2 bad publicity counters. Archives is empty and no ice protects it. Nothing else changes or counts bad publicity.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner spends a click to run Archives. Read the state in the paid ability window of step 6.9.1e, before either player acts."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "runner.badPublicityFund",
+          "equals": 3,
+          "why": "Key not in the README table: the number of credits in the bad publicity fund (CR 10.6.2), as other cases of this batch read it. Corporate Scandal: \"The Corp is considered to have 1 additional bad publicity (even if they had no bad publicity).\" CR 1.9.4: a counter considered to exist this way \"conveys all the same information and effects as a counter of the specified type would\". CR 10.6.3a and step 6.9.1b: \"The Runner adds 1[credit] from the bank to their bad publicity fund for each bad publicity the Corp has.\" 2 + 1 = 3."
+        },
+        {
+          "at": "run",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "CR 10.6.2: credits in the bad publicity fund \"are not part of the Runner's credit pool\". The run cost a click and no credits."
+        }
+      ]
+    },
+    {
+      "id": "1.2.4-expose-more-counters",
+      "example": "1.2.4-expose-more-counters",
+      "confidence": "derived",
+      "rules": [
+        "1.2.4",
+        "9.5.5",
+        "9.12.2b",
+        "9.12.2c",
+        "10.6.1",
+        "9.5.2f"
+      ],
+      "cards": [
+        "Exposé"
+      ],
+      "position": "Corp's turn, action phase, 3 clicks left, 5 credits, 1 bad publicity. Exposé is installed and rezzed in the root of a remote server with 3 hosted advancement counters. No other card changes or counts bad publicity.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "With priority in its action phase, the Corp trashes Exposé to use its ability, and the ability resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": true,
+          "why": "Exposé: \"[trash]: Remove 1 bad publicity for each hosted advancement counter.\" The cost is trashing Exposé, which the Corp can pay; no text limits the ability to a number of counters the Corp can match, and the instruction has no \"if able\" (CR 1.2.4)."
+        },
+        {
+          "at": "use",
+          "observe": "corp.badPublicity",
+          "equals": 0,
+          "why": "The 3 advancement counters are set aside as the cost is paid and still count as hosted (CR 9.5.5), so the instruction is one aggregated \"remove 3 bad publicity\" (CR 9.12.2b, 9.12.2c). CR 1.2.4: \"as much of that instruction as possible is carried out. Any parts of the instruction that are not possible to carry out are ignored.\" Only 1 can be removed: 1 - 1 = 0, not below."
+        },
+        {
+          "at": "use",
+          "observe": "zone(Exposé)",
+          "equals": "archives",
+          "why": "Trashing Exposé is the trigger cost of its ability."
+        },
+        {
+          "at": "use",
+          "observe": "corp.clicks",
+          "equals": 3,
+          "why": "The cost is [trash], with no [click]: the ability is not an action (CR 9.5.2a covers only costs that begin with [click])."
         }
       ]
     }

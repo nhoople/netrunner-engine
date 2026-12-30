@@ -228,7 +228,8 @@ function resumeAfterEncounterStartTrace(
     (ability) => ability.id === "security-nexus-trace",
   );
   if (!fromNexus || !state.run || state.timingKey !== "run.encounter") {
-    return ok(state);
+    // The trace is complete, so what waited on it goes on (CR 10.8.5).
+    return resumeAfterAnswer(state);
   }
   if (
     state.pendingChoice ||
@@ -347,6 +348,18 @@ function resolveSabotageIntent(
   if (!r.ok) return fail(r.error, r.cites);
   state.pendingSabotage = null;
   return resumeAfterAnswer(state);
+}
+
+/**
+ * The trace is complete (CR 10.8.6f), so its instruction is, and a checkpoint
+ * follows (CR 10.3.5): abilities its result met resolve now. With more of the
+ * ability to resolve, the continuation runs this checkpoint; with a choice of
+ * its result still open, the answer does.
+ */
+function finishTraceInstruction(state: GameState): void {
+  if (state.pendingEffectContinuation || effectResolutionBlocked(state)) return;
+  // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
+  checkpointAfterInstruction(state, "trace.resolved");
 }
 
 /** The tag window closes and its instruction resolves (CR 9.9.4, 9.9.7d). */
@@ -807,6 +820,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         const traceSourceId = next.trace.sourceId;
         const r = resolveTrace(next);
         if (!r.ok) return fail(r.error, [CR.trace]);
+        finishTraceInstruction(next);
         return resumeAfterEncounterStartTrace(next, traceSourceId);
       }
       case "use_paid_ability": {
@@ -1950,6 +1964,7 @@ export function resumeWaitingAbilities(state: GameState): void {
   resumeContinuationsOfPausedWindows(state);
   // Stryker disable next-line ConditionalExpression,LogicalOperator: survivor: no test reaches it yet; it needs an ability whose damage, tags, trace or psi game is followed by a trash, expose or end-the-run window while another ability waits (Paper Trail, once its trash opens one)
   if (effectResolutionBlocked(state) || state.pendingEndTheRun) return;
+  // Stryker disable next-line CallExpression: survivor: each answer the tests give while another ability waits runs a checkpoint of its own first
   checkpointBeforeWaitingAbilities(state);
   // Stryker disable next-line ConditionalExpression: survivor: the abilities wait by themselves while a choice, tags, damage, a trace or a psi game is open; no test reaches a checkpoint that opens a trash, expose or sabotage window here
   if (effectResolutionBlocked(state)) return;

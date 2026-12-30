@@ -71,7 +71,10 @@ import { fireSiAfterCorpRezOrPlay } from "../../effects/keywordsAndCredits/keywo
 import type { ChoiceOption, Effect } from "../../effects/ir/effect.js";
 import { fx } from "../../effects/ir/fx.js";
 import { evalEffect } from "../../effects/eval.js";
-import { deferContinuationBefore } from "../../effects/continuation.js";
+import {
+  deferContinuationBefore,
+  windowStillResolving,
+} from "../../effects/continuation.js";
 import { currentReactionWindow } from "../triggers/pendingAbilities.js";
 import { recordEvent } from "../events.js";
 import {
@@ -936,33 +939,40 @@ export function rezCard(
     );
     const r = evalEffect(
       ctx,
-      fx.seq(
-        cost,
-        resolveRez(
-          cardId,
-          {
-            ...options,
-            effectCostPaid: true,
-            quoted: {
-              cost: quote.cost,
-              additionalCredits: additional.credits,
+      // Every part of the cost is paid before its one checkpoint (CR 10.3.4).
+      {
+        op: "seq",
+        oneInstruction: true,
+        effects: [
+          cost,
+          resolveRez(
+            cardId,
+            {
+              ...options,
+              effectCostPaid: true,
+              quoted: {
+                cost: quote.cost,
+                additionalCredits: additional.credits,
+              },
             },
-          },
-          pickedPaid,
-          payment,
-        ),
-      ),
+            pickedPaid,
+            payment,
+          ),
+        ],
+      },
     );
     return r.ok
       ? { ok: true, state }
       : { ok: false, error: r.error, cites: r.cites };
   }
   let paid = 0;
+  const windowId = currentReactionWindow(state)?.id;
+  const waitedBefore = windowStillResolving(state);
   withCostCheckpoint(state, openedBy, () => {
     paid = payRezCost(state, cardId, rezCredits, additional.credits, payment);
     payAdditionalCosts(state, additional, pickedPaid);
   });
-  finishRez(state, cardId, {
+  const how: RezPaid = {
     by,
     paid,
     ...(options.costMode === "ignore"
@@ -973,7 +983,16 @@ export function rezCard(
     increase: quote.increase,
     discount: quote.discount + less,
     ...(payment === "credits" ? {} : { forfeited: payment.forfeit }),
-  });
+  };
+  // An ability the cost met (Editorial Division, when Valentão's cost is a bad
+  // publicity) resolves in the reaction window after the cost's checkpoint,
+  // before the card is turned faceup (CR 8.1.2e, 10.3.2, 10.3.4). While it
+  // waits for a player, the rez waits too.
+  if (!waitedBefore && windowStillResolving(state)) {
+    deferRezFrom(state, cardId, how, 0, windowId);
+    return { ok: true, state };
+  }
+  finishRez(state, cardId, how);
   return { ok: true, state };
 }
 
@@ -1230,25 +1249,40 @@ function runRezSteps(
   const card = state.cards[cardId]!;
   const steps = rezSteps(card, how);
   for (let i = from; i < steps.length; i++) {
-    // A choice already open before this step is not one it opened.
-    const before = state.pendingChoice ?? null;
+    // What a player was asked before this step is not something it asked.
+    const waitedBefore = windowStillResolving(state);
     steps[i]!(state, card, how);
-    if ((state.pendingChoice ?? null) !== before && i + 1 < steps.length) {
-      deferContinuationBefore(state, {
-        sourceId: cardId,
-        effects: [
-          fx.do({
-            kind: "rez_card_continue",
-            cardId,
-            from: i + 1,
-            how: { ...how },
-          }),
-        ],
-        windowId: currentReactionWindow(state)?.id,
-      });
+    // A choice, or a trace (Grim's bad publicity with Broadcast Square), holds
+    // back the abilities after it (CR 9.2.8d).
+    const waits = !waitedBefore && windowStillResolving(state);
+    // Stryker disable next-line ConditionalExpression,EqualityOperator,ArithmeticOperator: equivalent: going on after the last step does nothing
+    if (waits && i + 1 < steps.length) {
+      const windowId = currentReactionWindow(state)?.id;
+      deferRezFrom(state, cardId, how, i + 1, windowId);
       return;
     }
   }
+}
+
+/** A rez goes on from step `from` once what waits for a player resolves. */
+function deferRezFrom(
+  state: GameState,
+  cardId: string,
+  how: RezPaid,
+  from: number,
+  windowId: string | undefined,
+): void {
+  deferContinuationBefore(state, {
+    sourceId: cardId,
+    effects: [
+      fx.do({ kind: "rez_card_continue", cardId, from, how: { ...how } }),
+    ],
+    windowId,
+    // The ability that paused has then finished an instruction: its checkpoint
+    // and what that triggers come first (CR 10.3.5, 10.3.2).
+    checkpointFirst: true,
+    waitsForAbilities: true,
+  });
 }
 
 /**

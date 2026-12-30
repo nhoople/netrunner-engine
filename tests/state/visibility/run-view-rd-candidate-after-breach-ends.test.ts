@@ -288,7 +288,7 @@ function obInstalls(s: GameState, cardId: string): GameState {
   if (optionIds(s).includes("choose-cards-done")) {
     s = pick(s, "choose-cards-done");
   }
-  expect(s.cards[cardId]).toMatchObject({ zone: RD_ROOT, rezzed: true });
+  expect(s.cards[cardId]!.zone).toBe(RD_ROOT);
   return s;
 }
 
@@ -332,9 +332,13 @@ describe("a card enters R&D's root after the run was ended during a breach of R&
     );
     expect(s.pendingChoice?.chooser).toBe("runner");
     // Ice Wall would end the run, so what each answer does shows in the view.
-    const shownAfter = optionIds(s).map((optionId) =>
-      candidatesShown(must(s, { type: "choose_option", optionId })),
-    );
+    // The checkpoint after the rez cost asks before the card turns faceup
+    // (CR 8.1.2e, 10.3.1j).
+    const shownAfter = optionIds(s).map((optionId) => {
+      const answered = must(s, { type: "choose_option", optionId });
+      expect(answered.cards["experiential-data-1"]!.rezzed).toBe(true);
+      return candidatesShown(answered);
+    });
     expect(shownAfter).toHaveLength(2);
     expect(shownAfter).toContainEqual(everySeat([RD, RD_ROOT]));
     expect(shownAfter).toContainEqual(everySeat([RD]));

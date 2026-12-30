@@ -71,6 +71,7 @@ const OWN_PROCEDURE_ONLY: readonly string[] = [
   ...LOCATION_PROPERTIES,
   ...CREDIT_PROPERTIES,
   "tags",
+  "badPublicity",
 ];
 
 /** Every other tracked property. */
@@ -103,6 +104,11 @@ const ALLOWLIST: Array<{
     path: "src/state/keywordsAndCredits/tags.ts",
     properties: ["tags"],
     why: "giveTags and removeTags, the one way tags are taken or removed (CR 10.5.1, 10.5.4)",
+  },
+  {
+    path: "src/state/keywordsAndCredits/badPublicity.ts",
+    properties: ["badPublicity"],
+    why: "the one way the Corp takes, removes, hosts or starts with bad publicity (CR 10.6.1)",
   },
   {
     path: "src/state/turnAndActions/break.ts",
@@ -325,6 +331,26 @@ describe("procedure write guard (CR audit Phase 2)", () => {
     expect(
       outside
         .filter((w) => w.property === "tags")
+        .map((w) => `${w.file}:${w.line}`),
+    ).toEqual([]);
+  });
+
+  it("bad publicity given or removed outside badPublicity.ts fails the guard (CR 10.6.1)", () => {
+    const given = scanDirectWrites(SAMPLE).filter(
+      (w) => w.property === "badPublicity",
+    );
+    expect(given.map((w) => w.text)).toEqual([
+      "state.corp.badPublicity = (state.corp.badPublicity ?? 0) + 1",
+      "state.corp.badPublicity = 0",
+    ]);
+    expect(
+      ALLOWLIST.filter((a) => allowed(a.path, "badPublicity")).map(
+        (a) => a.path,
+      ),
+    ).toEqual(["src/state/keywordsAndCredits/badPublicity.ts"]);
+    expect(
+      outside
+        .filter((w) => w.property === "badPublicity")
         .map((w) => `${w.file}:${w.line}`),
     ).toEqual([]);
   });

@@ -274,12 +274,13 @@ function armTrashSetAsideAdvancements(
 }
 
 function effectActsOnSourceAdvancements(effect: unknown): boolean {
-  return effectTreeHas(
-    effect,
-    (node) =>
-      (node as { kind?: string }).kind ===
-      "move_any_advancements_from_self_to_advanceable",
-  );
+  return effectTreeHas(effect, (node) => {
+    const action = node as { kind?: string; tally?: { count?: string } };
+    return (
+      action.kind === "move_any_advancements_from_self_to_advanceable" ||
+      action.tally?.count === "source_advancement_counters"
+    );
+  });
 }
 
 function finishTrashAbilityIfResolved(

@@ -63,6 +63,7 @@ import { drivers as area15CreditSources } from "./area-15-credit-sources.drivers
 import { drivers as area15DamageCosts } from "./area-15-damage-costs.drivers.js";
 import { drivers as area15CostsInEffects } from "./area-15-costs-in-effects.drivers.js";
 import { drivers as area15FundOffers } from "./area-15-fund-offers.drivers.js";
+import { drivers as area15BadPublicity } from "./area-15-bad-publicity.drivers.js";
 import { drivers as area15Keywords } from "./area-15-keywords.drivers.js";
 import { drivers as area15Marks } from "./area-15-marks.drivers.js";
 import { drivers as area15Offers } from "./area-15-offers.drivers.js";
@@ -119,6 +120,7 @@ const BATCHES: Array<{
       ...area15Credits,
       ...area15CreditSources,
       ...area15FundOffers,
+      ...area15BadPublicity,
       ...area15Keywords,
       ...area15Marks,
       ...area15Offers,
@@ -214,6 +216,8 @@ const UNOBSERVED: Record<string, string[]> = {
     "1.16.2c-political-operative-x#a zone(PAD Campaign)",
     "9.2.8b-sebastiao-mr-stone runner.grip",
     "9.2.8b-sebastiao-mr-stone runner.grip",
+    // Raymond Flint's breach of an empty HQ asks nothing, so the next question is already the Corp's.
+    "9.2.8b-editorial-flint chooser(accident)",
   ],
   "rulings-sample-4": ["overclock#1 counters(Overclock,credit)"],
   // The engine gives no state to read these in, or no way to build the position.

@@ -2,6 +2,7 @@
  * Current operations/events (CR 3.5.1d): linger in play-area until replaced or
  * agenda stolen/scored per card flags.
  */
+import { badPublicityConsidered } from "../keywordsAndCredits/badPublicity.js";
 import { abilitiesSuppressed } from "./abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
 import type { CostSpec } from "../types/abilities.js";
@@ -245,7 +246,7 @@ export function corpMaxIceInstallsPerTurnFromCurrents(
  * from active currents (CR 5.5.3b: abilities can modify it directly).
  */
 export function corpHandSizeFromCurrents(state: GameState): number {
-  const bp = state.corp.badPublicity ?? 0;
+  const bp = badPublicityConsidered(state);
   if (bp === 0) return 0;
   let delta = 0;
   for (const id of allActiveCurrentIds(state)) {
