@@ -1589,6 +1589,7 @@ export function applyCorpInstalledTrashKinds(
       const trashed = trashAnyOfYourRezzed(ctx, action, {
         optionPrefix: "liq",
         reward: "+3¢",
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         prompt: `${source.title} — trash any number of rezzed cards, 3¢ each (CR ${CR.trashing.number}).`,
       });
       if (!trashed) return { ok: true };

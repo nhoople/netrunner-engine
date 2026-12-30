@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyAction } from "../../../src/index.js";
 import { legalActions } from "../../../src/legality/query.js";
+import { CR } from "../../../src/timing/labels.js";
 import type { GameState } from "../../../src/state/types/game.js";
 import {
   act,
@@ -65,10 +66,16 @@ describe("Comet: another event is played right after the first one resolves (CR 
   });
 
   it("with clicks left nothing but an event may come next, and it costs no click", () => {
-    let s = play(withComet(["easy-mark", "easy-mark"], 3), "easy-mark-1");
+    const before = withComet(["easy-mark", "easy-mark"], 3);
+    expect(playable(before)).not.toContain("pass_window");
+    let s = play(before, "easy-mark-1");
     s = takeOffer(s, YES);
     expect(playable(s)).toEqual(["easy-mark-2", "pass_window"]);
-    expect(applyAction(s, { type: "basic_gain_credit" }).ok).toBe(false);
+    expect(applyAction(s, { type: "basic_gain_credit" })).toMatchObject({
+      ok: false,
+      error: "The Runner is playing another event with Comet.",
+      cites: [CR.playEvent],
+    });
     s = play(s, "easy-mark-2");
     expect(s.runner.clicks).toBe(2);
     expect(s.timingKey).toBe("runner.actionPaw");

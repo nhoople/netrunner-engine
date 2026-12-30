@@ -61,7 +61,7 @@ function destinations(s: GameState): string[] {
  * unrevealed chosen (the default card, corp-asset-1): the Corp is choosing
  * the card to install.
  */
-function played(): { s: GameState; remote: string } {
+function played(more: string[] = []): { s: GameState; remote: string } {
   let s = newGame({
     hq: [
       "peer-review",
@@ -70,6 +70,7 @@ function played(): { s: GameState; remote: string } {
       "ice-wall",
       "manegarm-skunkworks",
       "calibration-testing",
+      ...more,
     ],
   });
   s = corpInstall(s, "pad-campaign-1", "new");
@@ -85,6 +86,20 @@ describe("Peer Review installs from HQ in the root of a remote server (CR 8.5.2a
     expect(optionIds(s)).not.toContain("choose-card:ice-wall-1");
     expect(optionIds(s)).toContain("choose-card:adonis-campaign-1");
     expect(s.corp.credits).toBe(5 - 4 + 7);
+  });
+
+  it("an agenda, an asset and an upgrade are each offered, and the Corp may install none", () => {
+    const { s } = played(["project-atlas"]);
+    expect(anyOrder(optionIds(s))).toEqual(
+      anyOrder([
+        "choose-card:project-atlas-1",
+        "choose-card:adonis-campaign-1",
+        "choose-card:manegarm-skunkworks-1",
+        "choose-card:calibration-testing-1",
+        "choose-card:corp-asset-1",
+        "choose-cards-done",
+      ]),
+    );
   });
 
   it("an asset may go in the existing remote's root or a new remote (CR 8.5.2a, 8.5.2b)", () => {

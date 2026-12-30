@@ -5,7 +5,6 @@ import { isJackOutCostOption } from "../state/run/jackOutCosts.js";
 import type { Effect } from "../effects/ir/effect.js";
 import type { GameState } from "../state/types/game.js";
 import type { Action, ApplyResult } from "../state/types/actions.js";
-import { conditionsNoted } from "../state/triggers/inlineConditionalHooks.js";
 import type { ServerId } from "../state/types/servers.js";
 import { CR } from "../timing/labels.js";
 import { pendingOptionHiddenFromOpponent } from "../api/library.js";
@@ -981,17 +980,5 @@ export function answerInDamageWindow(
       cites: [CR.paidAbility],
     };
   }
-  const answered = chooseOption(state, action.optionId);
-  if (!answered.ok) return answered;
-  // What the answer met resolves in this window, in a chain reaction
-  // (CR 9.9.4c).
-  if (
-    answered.state.pendingDamage &&
-    !answered.state.pendingChoice &&
-    conditionsNoted(answered.state)
-  ) {
-    // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
-    checkpointAfterInstruction(answered.state, "damage.interrupt");
-  }
-  return answered;
+  return chooseOption(state, action.optionId);
 }

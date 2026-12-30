@@ -37,6 +37,7 @@ import {
 } from "../../helpers/game.js";
 import { walk } from "../../helpers/walk.js";
 import { checkpointAfterInstruction } from "../../../src/legality/checkpoints.js";
+import { addBreakerStrengthBoostThisTurn } from "../../../src/state/continuous/lingeringEffects.js";
 import { trashCard } from "../../../src/state/hostingAndTrash/trash.js";
 import { runnerLink } from "../../../src/state/keywordsAndCredits/link.js";
 import { effectiveBreakerStrength } from "../../../src/index.js";
@@ -329,6 +330,22 @@ describe("Gebrselassie on the icebreaker changes how long the strength lasts, no
     expect(effectiveBreakerStrength(s, "corroder-1")).toBe(1 + grip);
     s = afterRun(s);
     expect(effectiveBreakerStrength(s, "corroder-1")).toBe(2);
+  });
+
+  it("a boost of a set size on the same icebreaker keeps its size when Gebrselassie leaves during the run", () => {
+    let s = boosted("dean-lister", "boost:corroder-1", ["sure-gamble"]);
+    // Corroder: "1[credit]: +1 strength.", for the turn with Gebrselassie.
+    addBreakerStrengthBoostThisTurn(s, {
+      createdBy: "corroder-1",
+      breakerId: "corroder-1",
+      amount: 1,
+    });
+    const grip = s.runner.hand.length;
+    trashCard(s, "gebrselassie-1", { by: null });
+    // Read at once, with no checkpoint in between.
+    expect(effectiveBreakerStrength(s, "corroder-1")).toBe(3 + grip);
+    s = afterRun(s);
+    expect(effectiveBreakerStrength(s, "corroder-1")).toBe(3);
   });
 
   it("when Gebrselassie leaves after the run, the strength ends", () => {

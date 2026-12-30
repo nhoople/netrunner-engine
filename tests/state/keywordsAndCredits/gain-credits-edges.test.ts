@@ -194,6 +194,15 @@ describe("gains from what the Corp does", () => {
     expect(state.corp.credits).toBe(before + 3);
   });
 
+  it("Liquidation: trashing none gains nothing", () => {
+    let s = newGame({ hq: ["liquidation", "pad-campaign"] });
+    s.corp.credits = 20;
+    s = rez(corpInstall(s, "pad-campaign-1", "new"), "pad-campaign-1");
+    s = play(s, "liquidation-1");
+    const before = s.corp.credits;
+    expect(pick(s, "done").corp.credits).toBe(before);
+  });
+
   it("Subcontract: once the Corp is done, players may act as after any operation (CR 5.6.2a)", () => {
     const s = newGame({
       hq: ["subcontract", "hedge-fund", "beanstalk-royalties"],
