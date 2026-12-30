@@ -8,7 +8,7 @@ import { syncCorpHandSizeSubroutines } from "../../state/continuous/handSizeSubr
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { commitCheckpointSnapshot } from "../../state/triggers/checkpointSnapshot.js";
 import { currentReactionWindow } from "../../state/triggers/pendingAbilities.js";
-import type { GameState } from "../../state/types/game.js";
+import type { GameState, PausedDraw } from "../../state/types/game.js";
 import type { Side } from "../../state/types/shared.js";
 import { CR } from "../../timing/labels.js";
 import { moveCard, zoneIdForHand } from "../../state/zones.js";
@@ -23,6 +23,7 @@ import {
   onRunnerDrew,
 } from "../../state/cardFlags/staticFlags.js";
 import type { Primitive } from "../ir/primitive.js";
+import { stillSetAside } from "../../state/searchAndDeck/pausedDraws.js";
 import type { SideRef } from "../ir/shared.js";
 import { fireOnWouldDrawOncePerTurn as markOnWouldDrawOncePerTurn } from "../../state/triggers/miscConditionalHooks.js";
 
@@ -132,21 +133,23 @@ export function commitDraw(
 
 /** 8.4.5c for every paused draw, once all reaction windows have closed. */
 export function finishPausedDraws(state: GameState): void {
-  while (state.pendingDrawSetAside && finishInnermostDraw(state));
+  while (
+    state.pendingDrawSetAside &&
+    finishInnermostDraw(state, state.pendingDrawSetAside)
+  );
 }
 
 /**
  * 8.4.5c once the innermost draw's reaction window has closed. False when
  * Daily Business Show, which replaced the turn's first draw, asks first.
  */
-function finishInnermostDraw(state: GameState): boolean {
-  const pending = state.pendingDrawSetAside;
-  if (!pending) return false;
+function finishInnermostDraw(state: GameState, pending: PausedDraw): boolean {
   if (state.turn.dbsBottomOneDrawn && !pending.outer) {
     if (state.pendingChoice) return false;
-    if (pending.cardIds.length > 0) {
+    const held = stillSetAside(state, pending);
+    if (held.length > 0) {
       state.turn.dbsBottomOneDrawn = false;
-      openDbsBottomChoice(state, pending.cardIds);
+      openDbsBottomChoice(state, held);
       return false;
     }
     state.turn.dbsBottomOneDrawn = false;
@@ -170,7 +173,7 @@ export function finishDrawBeforeNextInstruction(
   const pending = state.pendingDrawSetAside;
   if (!pending || pending.drawnInWindowId !== windowId) return false;
   if (state.turn.dbsBottomOneDrawn && !pending.outer) return false;
-  return finishInnermostDraw(state);
+  return finishInnermostDraw(state, pending);
 }
 
 function leaveDrawSetAside(state: GameState, cardId: string): void {
@@ -200,7 +203,8 @@ export function holdCorpDrawForDbs(state: GameState, drawn: string[]): void {
   state.pendingDrawSetAside = {
     side: "corp",
     cardIds: [...drawn],
-    outer: state.pendingDrawSetAside ?? null,
+    // The mandatory draw replaced is the turn's first: none is paused yet.
+    outer: null,
   };
   openDbsBottomChoice(state, drawn);
 }

@@ -189,22 +189,32 @@ describe("Virtuoso's additional access is for a breach of HQ (CR 7.3.5b)", () =>
 
 describe("Security Chip's icebreaker has +1 strength for each link the Runner has, as it changes during the run (CR 9.10.1, 1.2.1)", () => {
   /** A run on HQ with 2 link and Corroder chosen for Security Chip. */
-  function chipped(): GameState {
+  function chipped(links = true, ...current: string[]): GameState {
     let s = newGame({
       runnerIdentity: "the-catalyst-convention-breaker",
       hq: hedgeFunds(3),
-      grip: ["security-chip", "corroder", "rabbit-hole", "dyson-mem-chip"],
+      grip: [
+        "security-chip",
+        "corroder",
+        "rabbit-hole",
+        "dyson-mem-chip",
+        ...current,
+      ],
       stack: Array<string>(8).fill("sure-gamble"),
     });
     s = endTurn(s);
     s.runner.credits = 20;
     s.runner.clicks = 6;
     s = runnerInstall(s, "corroder-1");
-    s = runnerInstall(s, "dyson-mem-chip-1");
-    s = runnerInstall(s, "rabbit-hole-1");
-    s = takeOffer(s, "do-not-search");
+    for (const id of current)
+      s = toRunnerAction(act(s, { type: "play_event", cardId: `${id}-1` }));
+    if (links) {
+      s = runnerInstall(s, "dyson-mem-chip-1");
+      s = runnerInstall(s, "rabbit-hole-1");
+      s = takeOffer(s, "do-not-search");
+    }
     s = runnerInstall(s, "security-chip-1");
-    expect(runnerLink(s)).toBe(2);
+    expect(runnerLink(s)).toBe(links ? 2 : 0);
     s = walk(act(s, { type: "basic_run", serverId: "hq" }), (now) =>
       legalActions(now).some(
         (a) => a.type === "use_paid_ability" && a.cardId === "security-chip-1",
@@ -218,6 +228,15 @@ describe("Security Chip's icebreaker has +1 strength for each link the Runner ha
     );
     return takeOffer(s, "sc:corroder-1");
   }
+
+  it("with no link it increases nothing, so System Seizure still waits for the turn's first increase (CR 9.9.5a)", () => {
+    const none = chipped(false, "system-seizure");
+    expect(effectiveBreakerStrength(none, "corroder-1")).toBe(2);
+    expect(none.turn.systemSeizureFiredThisTurn ?? false).toBe(false);
+    // With link, Security Chip itself is the turn's first increase.
+    const two = chipped(true, "system-seizure");
+    expect(two.turn.systemSeizureFiredThisTurn).toBe(true);
+  });
 
   it("losing a link later in the run lowers it, and the run's end ends it", () => {
     const s = chipped();

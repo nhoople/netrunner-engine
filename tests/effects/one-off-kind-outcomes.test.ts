@@ -294,6 +294,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       optionId: "shuffle:hq-1",
     });
     if (!after.ok) throw new Error(after.error);
+    expect(
+      after.state.pendingChoice!.options.find((o) => o.id === "done")!.label,
+    ).toBe("Done (draw 1)");
     after = applyAction(after.state, {
       type: "choose_option",
       optionId: "done",
@@ -5745,6 +5748,22 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     if (!resolved.ok) throw new Error(resolved.error);
     expect(s.trace).toBeFalsy();
     expect(s.runner.credits).toBe(5);
+  });
+
+  it("Another Day, Another Paycheck: a successful trace pays nothing", () => {
+    const s = createInitialState();
+    put(s, "another-day-another-paycheck", "adap-1", "runner:play-area");
+    put(s, "nisei-mk-ii", "nisei-1", "runner:score");
+    setZone(s, "runner:score", ["nisei-1"]);
+    s.runner.credits = 3;
+    s.corp.credits = 3;
+    setLink(s, 0);
+    runKind(s, "adap-1", "force_trace_then_gain_credits");
+    s.trace!.corpSpent = 1;
+    const resolved = resolveTrace(s);
+    if (!resolved.ok) throw new Error(resolved.error);
+    expect(s.trace).toBeFalsy();
+    expect(s.runner.credits).toBe(3);
   });
 
   it("Power to the People: arms first-agenda-access credits for the turn", () => {

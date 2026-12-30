@@ -333,8 +333,10 @@ export function syncHostDurationReplacements(state: GameState): void {
         rec,
         fromKind,
         LINGERING_KIND_BREAKER_STRENGTH_CHECKPOINT,
+        // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: removeRevertedHostDurations ends it at that same checkpoint
         { kind: "until_checkpoint" },
       );
+      // Stryker disable next-line ArithmeticOperator: equivalent: every increase of this kind ends at the next checkpoint, whatever amount is recorded
       const move = before - lingeringAmountOfKind(state, rec, fromKind);
       if (move <= 0) continue;
       state.turn.revertedHostDurationBoosts = [

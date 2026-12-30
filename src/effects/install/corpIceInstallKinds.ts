@@ -2,7 +2,6 @@
  * Primitive kinds for Corp ice installs. The kind registry (`applyCoreKinds`)
  * dispatches here.
  */
-import { leavePausedDraw } from "../../state/searchAndDeck/pausedDraws.js";
 import {
   type EffectCtx,
   type EvalResult,
@@ -155,7 +154,7 @@ export function applyCorpIceInstallKinds(
       // ice may still be set aside by the draw (CR 8.4.5); the install is
       // the Corp install procedure (CR 8.5.16, 8.5.11a).
       const iceId = action.cardId;
-      const result = evalEffect(
+      return evalEffect(
         ctx,
         fx.do({
           kind: "install_corp_card",
@@ -168,9 +167,6 @@ export function applyCorpIceInstallKinds(
           required: true,
         }),
       );
-      if (state.cards[iceId]?.zone.startsWith("server:"))
-        leavePausedDraw(state, iceId);
-      return result;
     }
 
     case "may_install_ice_from_hq_inward_of_source_ignore_costs": {

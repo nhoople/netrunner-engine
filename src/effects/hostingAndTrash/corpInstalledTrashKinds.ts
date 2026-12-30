@@ -106,10 +106,11 @@ function trashAnyOfYourRezzed(
   text: { optionPrefix: string; reward: string; prompt: string },
 ): string[] | null {
   const { state, sourceId } = ctx;
+  // Stryker disable next-line ArrayDeclaration: equivalent: an id of no card is never trashed or offered
   const chosen = action.chosen ?? [];
   const left = Object.values(state.servers)
     .flatMap((server) => [...server.ice, ...server.root])
-    .filter((id) => state.cards[id]?.rezzed && !chosen.includes(id));
+    .filter((id) => state.cards[id]!.rezzed && !chosen.includes(id));
   if (!action.done && left.length > 0) {
     openPendingChoose(state, {
       sourceId,

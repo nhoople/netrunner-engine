@@ -3,10 +3,7 @@
  * it, and agenda installs. The kind registry (`applyCoreKinds`) dispatches
  * here.
  */
-import {
-  cardsOfPausedDraws,
-  leavePausedDraw,
-} from "../../state/searchAndDeck/pausedDraws.js";
+import { cardsOfPausedDraws } from "../../state/searchAndDeck/pausedDraws.js";
 import { serverIdForIce } from "../../cards/stubs.js";
 import { type EffectCtx, type EvalResult, evalEffect } from "../eval.js";
 import { type Primitive } from "../ir/primitive.js";
@@ -186,7 +183,7 @@ export function applyCorpInstallThenRezOrAdvanceKinds(
       // install it" (CR 1.21.3, 8.5.16). It may still be set aside by the
       // draw (CR 8.4.5).
       const agendaId = action.cardId;
-      const result = evalEffect(ctx, {
+      return evalEffect(ctx, {
         op: "do",
         // The Corp already chose to (the ability's "may").
         action: {
@@ -196,9 +193,6 @@ export function applyCorpInstallThenRezOrAdvanceKinds(
           required: true,
         },
       });
-      if (serverIdForInstalledCorpCard(state, agendaId))
-        leavePausedDraw(state, agendaId);
-      return result;
     }
 
     default:

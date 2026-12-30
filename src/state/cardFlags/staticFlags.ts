@@ -92,15 +92,17 @@ export function onRunnerDrew(state: GameState): void {
   if (state.turn.runnerDrewThisTurn) return;
   state.turn.runnerDrewThisTurn = true;
   const identityId = state.corp.identityId;
-  const identity = state.cards[identityId];
-  if (!identity?.gainCreditOnFirstRunnerDrawEachTurn) return;
+  const identity = state.cards[identityId]!;
+  if (!identity.gainCreditOnFirstRunnerDrawEachTurn) return;
   if (abilitiesSuppressed(state, identityId)) return;
   noteInlineConditional(state, {
     cardId: identityId,
+    // Stryker disable next-line StringLiteral: equivalent: the key tells apart abilities of one card, and no card has another of this sort
     abilityKey: "first-runner-draw-each-turn",
     controller: "corp",
     mandatory: true,
     effect: fx.gainCredits("corp", 1),
+    // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
     logLine: `${identity.title} becomes pending — the Runner drew a card.`,
   });
 }

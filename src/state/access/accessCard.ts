@@ -547,8 +547,7 @@ export function endAccessOfMovedCard(state: GameState): boolean {
   // It may have gone somewhere without being stolen or trashed: NBN: Reality
   // Plus draws the card the Runner is accessing. One the Corp trashed was
   // remembered as it was trashed (trash.ts).
-  const zone = state.cards[id]!.zone;
-  if (zone === "corp:archives" || zone === "runner:score") {
+  if (state.cards[id]!.zone === "corp:archives") {
     state.run!.accessingCardId = null;
   } else {
     endAccessWithoutStealOrTrash(state, id);

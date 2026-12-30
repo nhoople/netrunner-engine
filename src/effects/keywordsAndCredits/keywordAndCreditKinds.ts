@@ -1321,10 +1321,10 @@ export function applyKeywordAndCreditKinds(
         state,
         sourceId,
         0,
-        fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
+        // If successful, nothing happens.
+        { op: "seq", effects: [] },
         fx.do({
           kind: "gain_credits_equal_to_agenda_points_both_score_areas",
-          side: "runner",
         }),
       );
       log(state, `Another Day, Another Paycheck — force Corp Trace[0].`);

@@ -35,6 +35,7 @@ import {
 import type { Action, GameState } from "../../../src/index.js";
 import type { GameEvent } from "../../../src/state/types/events.js";
 import { moveCard } from "../../../src/state/zones.js";
+import { CR } from "../../../src/timing/labels.js";
 import { ofKind } from "../../helpers/events.js";
 import {
   act,
@@ -88,16 +89,23 @@ describe("Heartbeat trashes a card while Cupellation's ability waits for Shackle
    * bad publicity fund, and the Corp does 4 meat damage, now pending. The
    * Grid is still to be accessed, so the run goes on after this access.
    */
-  function damagePending(): GameState {
+  function damagePending(...more: string[]): GameState {
     let s = newGame({
       hq: ["launch-campaign", "shackleton-grid"],
       // The default Runner card is the first card in the grip.
-      grip: ["cupellation", "heartbeat", "corroder", ...diesels(3)],
+      grip: ["cupellation", "heartbeat", "corroder", ...diesels(3), ...more],
     });
     s = corpInstall(s, ASSET, "new");
     const root = serverOf(s, ASSET);
     s = endTurn(rez(corpInstall(s, GRID, { root }), GRID));
-    for (const id of [CUPELLATION, HEARTBEAT, CORRODER]) {
+    s.runner.clicks += more.length;
+    s.runner.credits += 2 * more.length;
+    for (const id of [
+      CUPELLATION,
+      HEARTBEAT,
+      CORRODER,
+      ...more.map((x) => `${x}-1`),
+    ]) {
       s = runnerInstall(s, id);
     }
     s.corp.badPublicity = 1;
@@ -146,6 +154,25 @@ describe("Heartbeat trashes a card while Cupellation's ability waits for Shackle
     s = takeListed(s, trashFor(CORRODER)).state;
     s = takeListed(s, accept).state;
     expect(s.runner.hand).toHaveLength(1);
+  });
+
+  it("while Heartbeat's cost is asked for, only an option it lists is taken (CR 9.5.2)", () => {
+    const s = takeListed(damagePending(), heartbeat).state;
+    const refused = applyAction(s, accept);
+    expect(refused).toMatchObject({
+      ok: false,
+      error: "Pending choice for runner — resolve with choose_option.",
+      cites: [CR.paidAbility],
+    });
+    expect(applyAction(s, trashFor("no-such-card")).ok).toBe(false);
+  });
+
+  it("Wasteland pays for the card Heartbeat trashes while the damage still waits (CR 9.9.4c)", () => {
+    const s = takeListed(damagePending("wasteland"), heartbeat).state;
+    const paid = takeListed(s, trashFor(CORRODER)).state;
+    expect(paid.cards[CORRODER]!.zone).toBe("runner:heap");
+    expect(paid.pendingDamage).not.toBeNull();
+    expect(paid.runner.credits).toBe(s.runner.credits + 1);
   });
 
   it("when Heartbeat trashes Cupellation, the accessed card is not hosted and stays installed in its server, and the run goes on (CR 1.12.1, 1.16.3, 9.1.4)", () => {

@@ -306,3 +306,29 @@ describe("a blanked Aeneas Informant", () => {
     expect(end.asked).toEqual([]);
   });
 });
+
+describe("a card that leaves the server as it is accessed was not stolen or trashed (CR 7.1.7)", () => {
+  /** Toshiyuki Sakai, accessed in his remote, is swapped with PAD Campaign from HQ. */
+  function swapped(...installed: string[]): {
+    s: GameState;
+    asked: string[];
+    before: number;
+  } {
+    const s = runnerWith(["toshiyuki-sakai", "pad-campaign"], installed, {
+      remote: true,
+    });
+    const run = act(s, {
+      type: "basic_run",
+      serverId: serverOf(s, "toshiyuki-sakai-1"),
+    });
+    const end = toRunEnd(run, never, /swap.*pad-campaign|^accept$|:no/);
+    expect(end.s.cards["toshiyuki-sakai-1"]!.zone).toBe("corp:hq");
+    return { ...end, before: s.runner.credits };
+  }
+
+  it("Aeneas Informant: the Runner may gain 1 credit for Toshiyuki Sakai", () => {
+    const { s, asked, before } = swapped("aeneas-informant");
+    expect(asked.filter((id) => id === "aeneas-informant-1")).toHaveLength(1);
+    expect(s.runner.credits).toBe(before + 1);
+  });
+});

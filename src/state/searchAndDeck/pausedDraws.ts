@@ -10,15 +10,16 @@ function pausedDraws(state: GameState): PausedDraw[] {
   return draws;
 }
 
-/** Every card set aside by a paused draw. */
-export function cardsOfPausedDraws(state: GameState): string[] {
-  return pausedDraws(state).flatMap((draw) => draw.cardIds);
+/** The cards `draw` still holds: one installed since is no longer set aside. */
+export function stillSetAside(state: GameState, draw: PausedDraw): string[] {
+  return draw.cardIds.filter((id) =>
+    state.cards[id]!.zone.endsWith(":set-aside"),
+  );
 }
 
-/** `cardId` was installed, so the draw that set it aside no longer holds it. */
-export function leavePausedDraw(state: GameState, cardId: string): void {
-  for (const draw of pausedDraws(state))
-    draw.cardIds = draw.cardIds.filter((id) => id !== cardId);
+/** Every card set aside by a paused draw. */
+export function cardsOfPausedDraws(state: GameState): string[] {
+  return pausedDraws(state).flatMap((draw) => stillSetAside(state, draw));
 }
 
 /** `cardId` takes the place of `replaced` among a paused draw's cards. */
