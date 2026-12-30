@@ -22,6 +22,7 @@ import {
 } from "../../../src/state/continuous/lingeringEffects.js";
 
 import type { GameState } from "../../../src/index.js";
+import { putCard, setZone } from "../../helpers/setup.js";
 import { CR } from "../../../src/timing/labels.js";
 
 beforeAll(() => {
@@ -213,21 +214,11 @@ describe("System Seizure duration replacement (CR 9.9.9)", () => {
   /** Dean Lister gives Corroder +1 for each card in a grip of `cards`, with System Seizure in play. */
   function deanListerBoost(cards: number): GameState {
     const s = structuredClone(createInitialState());
-    s.cards["corr-1"] = instantiateCard(
-      "corroder",
-      "corr-1",
-      "runner:installed",
-    );
-    s.cards["ss-1"] = instantiateCard(
-      "system-seizure",
-      "ss-1",
-      "runner:play-area",
-    );
-    s.runner.installed = ["corr-1"];
-    s.runner.playArea = ["ss-1"];
-    s.runner.hand = [];
+    putCard(s, "corroder", "runner:installed", { id: "corr-1" });
+    putCard(s, "system-seizure", "runner:play-area", { id: "ss-1" });
+    setZone(s, "runner:grip", []);
     encounterRun(s);
-    for (let n = 0; n < cards; n++) addToGrip(s, n);
+    for (let n = 0; n < cards; n++) putCard(s, "sure-gamble", "runner:grip");
     const boost = evalEffect(
       { state: s, sourceId: "corr-1" },
       fx.do({ kind: "boost_breakers", cardIds: ["corr-1"], per: "grip_card" }),
@@ -236,18 +227,12 @@ describe("System Seizure duration replacement (CR 9.9.9)", () => {
     return s;
   }
 
-  function addToGrip(s: GameState, n: number): void {
-    const id = `gamble-${n}`;
-    s.cards[id] = instantiateCard("sure-gamble", id, "runner:grip");
-    s.runner.hand.push(id);
-  }
-
   it("+1 for each card in an empty grip increases nothing, so the first increase is still to come", () => {
     const s = deanListerBoost(0);
     expect(s.turn.systemSeizureFiredThisTurn ?? false).toBe(false);
     expect(effectiveBreakerStrength(s, "corr-1")).toBe(2);
     // The boost lasts, and counts a card drawn later in the run.
-    addToGrip(s, 0);
+    putCard(s, "sure-gamble", "runner:grip");
     expect(effectiveBreakerStrength(s, "corr-1")).toBe(3);
   });
 

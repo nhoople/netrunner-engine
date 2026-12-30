@@ -394,8 +394,7 @@ describe("a card the Corp draws while it is accessed (Snare! with NBN: Reality P
     s.runner.credits = 40;
     s.corp.credits = 20;
     for (const id of installed) s = runnerInstall(s, `${id}-1`);
-    putCard(s, "snare", "corp:rd");
-    s.corp.deck = ["snare-1", ...s.corp.deck.filter((id) => id !== "snare-1")];
+    putCard(s, "snare", "corp:rd", { index: 0 });
     const hq = s.corp.hand.length;
     const end = toRunEnd(
       act(s, { type: "basic_run", serverId: "rd" }),

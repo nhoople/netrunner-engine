@@ -158,6 +158,7 @@ import { corpInstallEntersFaceup } from "../state/install/installCorp.js";
 import {
   advanceRunUntilStop,
   finishRunReturnToAction,
+  goOnWithRun,
   jackOut,
   startAccessForAction,
   startPendingStandaloneBreach,
@@ -1949,14 +1950,6 @@ export function continueRunAfterPausedStep(state: GameState): ApplyResult {
     return advanceFromMidAccess(state);
   }
   return goOnWithRun(state);
-}
-
-/** Walk the run to its next stop, or to the action phase once it is over. */
-export function goOnWithRun(state: GameState): ApplyResult {
-  const cont = advanceRunUntilStop(state);
-  if (!cont.ok) return cont;
-  finishRunReturnToAction(cont.state);
-  return cont;
 }
 
 /**

@@ -16,6 +16,10 @@ import {
   onAccessFinishedWithoutStealOrTrash,
   rememberAccessLeft,
 } from "../../../src/state/access/accessEnded.js";
+import {
+  accessCard,
+  noteAccessedCardFollowed,
+} from "../../../src/state/access/accessCard.js";
 import { accessedCardMoved } from "../../../src/state/access/movedDuringAccess.js";
 import { onCorpDrew } from "../../../src/state/cardFlags/staticFlags.js";
 import { noteTargetedMarketing } from "../../../src/state/continuous/currents.js";
@@ -30,6 +34,7 @@ import {
   serverOf,
   toRunnerAction,
 } from "../../helpers/game.js";
+import { moveCard } from "../../../src/state/zones.js";
 import { putCard } from "../../helpers/setup.js";
 
 beforeAll(() => {
@@ -181,16 +186,15 @@ describe("an access that ends without a steal or a trash (CR 7.2.4)", () => {
 
   it("where the Corp installed an accessed card is not where its access began (CR 7.3.1a)", () => {
     const s = accessing();
-    // Accessed in Archives, and since installed by the Corp, which the Runner
-    // could follow.
-    s.run!.accessedCardZones = [
-      { cardId: "pad-campaign-1", zone: "corp:archives" },
-      { cardId: "pad-campaign-1", zone: "corp:hq", followed: true },
-    ];
-    rememberAccessLeft(s, "pad-campaign-1");
+    const { id } = putCard(s, "pad-campaign", "corp:archives");
+    expect(accessCard(s, id).ok).toBe(true);
+    // Since installed by the Corp, which the Runner could follow.
+    moveCard(s, id, "corp:hq");
+    noteAccessedCardFollowed(s, id);
+    rememberAccessLeft(s, id);
     expect(s.run!.accessLeftCardId).toBeUndefined();
     // The card is in HQ now, and its access began in Archives: it has moved.
-    expect(accessedCardMoved(s, "pad-campaign-1")).toBe(true);
+    expect(accessedCardMoved(s, id)).toBe(true);
   });
 });
 

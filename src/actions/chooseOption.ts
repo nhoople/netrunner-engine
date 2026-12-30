@@ -31,6 +31,7 @@ import {
   jackOut,
   advanceRunUntilStop,
   finishRunReturnToAction,
+  goOnWithRun,
   startPendingRun,
   startPendingStandaloneBreach,
   startAccessForAction,
@@ -93,7 +94,6 @@ import {
   ok,
   applyActionCore,
   continueRunAfterPausedStep,
-  goOnWithRun,
   resumeAfterAnswer,
   resumeWaitingAbilities,
 } from "./apply.js";

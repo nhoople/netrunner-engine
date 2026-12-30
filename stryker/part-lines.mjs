@@ -40,13 +40,16 @@ export const partLines = (units) => ({
   shouldIgnore(path) {
     const { node, hub } = path;
     const file = repoPath(hub.file.opts.filename, "src");
-    const touches = ({ loc }) =>
-      touchesOwn(units, file, loc.start.line, loc.end.line);
-    if (!node.loc || touches(node)) return undefined;
+    const touches = (from, to) => touchesOwn(units, file, from, to);
+    if (!node.loc || touches(node.loc.start.line, node.loc.end.line)) {
+      return undefined;
+    }
     // Stryker removes a whole call statement only when nothing in it can be
-    // changed, so a statement the shard has a line of keeps all of its code.
+    // changed. That mutant belongs to the shard with the statement's first
+    // line, so that shard keeps all of the statement's code.
     const statement = path.getStatementParent()?.node;
-    return statement?.expression && touches(statement)
+    const first = statement?.loc?.start.line;
+    return statement?.expression && touches(first, first)
       ? undefined
       : PART_REASON;
   },
