@@ -2,6 +2,7 @@
  * Primitive kinds for breaking subroutines. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
 import {
   canPayForAbility,
@@ -494,7 +495,7 @@ export function applyBreakKinds(
 
     case "runner_break_fast_equal_to_scored_agendas": {
       const x = state.runner.scoreArea.length;
-      state.corp.credits += x;
+      gainCredits(state, "corp", x, sourceId);
       log(state, `${source.title} — gain ${x}¢ (X = Runner scored agendas).`);
       if (x <= 0) {
         log(state, `${source.title} — X is 0; no draws or installs.`);

@@ -32,6 +32,7 @@
  * Runner installs have their own procedure, `installRunnerCard`
  * (`installRunner.ts`).
  */
+import { gainCredits } from "../keywordsAndCredits/gainCredits.js";
 import { type CreditUse } from "../keywordsAndCredits/creditSources.js";
 import {
   canSpendCredits,
@@ -340,7 +341,7 @@ function corpCreatedRemote(state: GameState): void {
       if (!card?.rezzed) continue;
       const n = card.gainCreditsOnCreateServer;
       if (typeof n !== "number" || n <= 0) continue;
-      state.corp.credits += n;
+      gainCredits(state, "corp", n, rid);
       log(
         state,
         `${card.title} — gain ${n}¢ creating a server → ${state.corp.credits}¢.`,

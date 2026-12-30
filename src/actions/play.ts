@@ -1,6 +1,7 @@
 /**
  * Playing an operation or an event, including the Patchwork discount.
  */
+import { gainCredits } from "../state/keywordsAndCredits/gainCredits.js";
 import { loadCounters } from "../state/keywordsAndCredits/loadAndEmpty.js";
 import { badPublicityConsidered } from "../state/keywordsAndCredits/badPublicity.js";
 import { trashPlayedOperation } from "../effects/turnAndActions/playedOperation.js";
@@ -79,7 +80,6 @@ import { openPendingChoose } from "../state/triggers/pendingChoice.js";
 import { agendaPointsFor } from "../state/turnAndActions/scoring.js";
 import { trashCard } from "../state/hostingAndTrash/trash.js";
 import { unhostCard } from "../state/hostingAndTrash/host.js";
-import { fireSiAfterCorpRezOrPlay } from "../effects/keywordsAndCredits/keywordAndCreditKinds.js";
 import { fireSiAfterPaidAbilityClicks } from "../effects/turnAndActions/turnAndActionKinds.js";
 
 function fail(error: string, cites: RuleCite[]): ApplyResult {
@@ -277,11 +277,9 @@ function placeEventInPlayArea(
 }
 
 /** CR 8.6.7h. Report when no after-resolve condition is waiting on this play. */
-function noteQuietAfterOperationResolve(
-  state: GameState,
-  cardId: string,
-): void {
-  if (!operationAfterResolveIsQuiet(state, cardId)) return;
+function noteQuietAfterOperationResolve(state: GameState): void {
+  // Stryker disable next-line ConditionalExpression,OptionalChaining: log text only; tests check the state, not the log (log-reading baseline)
+  if (state.cards[state.corp.identityId]?.onAfterOperationOrExpendable) return;
   log(
     state,
     `After-resolve conditions checked (CR ${CR.afterResolveCondition.number}); none met.`,
@@ -299,32 +297,6 @@ function noteQuietAfterEventResolve(state: GameState): void {
     state,
     `After-resolve conditions checked (CR ${CR.afterResolveCondition.number}); none met.`,
   );
-}
-
-function operationAfterResolveIsQuiet(
-  state: GameState,
-  cardId: string,
-): boolean {
-  const played = state.cards[cardId];
-  const idCard = state.cards[state.corp.identityId];
-  if (idCard?.onAfterOperationOrExpendable) return false;
-  if (!played) return true;
-  const idFaction = idCard?.faction;
-  for (const server of Object.values(state.servers)) {
-    for (const rid of server.root) {
-      const exchange = state.cards[rid];
-      if (!exchange?.rezzed) continue;
-      if (typeof exchange.onRezOrPlayOutOfFactionGainCredits !== "number") {
-        continue;
-      }
-      const cardFaction = played.faction;
-      const isSelf = cardId === rid;
-      const isOutOfFaction =
-        Boolean(idFaction) && Boolean(cardFaction) && cardFaction !== idFaction;
-      if (isSelf || isOutOfFaction) return false;
-    }
-  }
-  return true;
 }
 
 /** CR 8.6.7g. A played event that does not stay in play is trashed. */
@@ -816,14 +788,6 @@ export function continuePlayedOperation(
       state,
       `Corp plays ${card.title} for ${paidCredits}¢ (CR ${CR.playOperation.number}).`,
     );
-    if ((card.subtypes ?? []).includes("transaction")) {
-      const idCard = state.cards[state.corp.identityId];
-      const bonus = idCard?.gainCreditOnTransactionPlayed ?? 0;
-      if (bonus > 0) {
-        state.corp.credits += bonus;
-        log(state, `${idCard!.title} — gain ${bonus}¢ (transaction played).`);
-      }
-    }
     if (hasPlayEffect(card) && isFirstSubliminal) {
       fireOnPlay(state, cardId);
     }
@@ -844,7 +808,8 @@ export function continuePlayedOperation(
       if (!r.ok) return fail(r.error, r.cites);
     }
     trashPlayedOperation(state, cardId);
-    noteQuietAfterOperationResolve(state, cardId);
+    // Stryker disable next-line CallExpression: log text only; tests check the state, not the log (log-reading baseline)
+    noteQuietAfterOperationResolve(state);
     noteCorpActionType(state, "play_operation");
     fireCorpIdentityFlippedFirstOperationPlay(state);
     notePlayEffectComplete(state);
@@ -863,7 +828,7 @@ export function continuePlayedOperation(
     const idCard = state.cards[state.corp.identityId];
     const bonus = idCard?.gainCreditOnTransactionPlayed ?? 0;
     if (bonus > 0) {
-      state.corp.credits += bonus;
+      gainCredits(state, "corp", bonus, state.corp.identityId);
       log(state, `${idCard!.title} — gain ${bonus}¢ (transaction played).`);
     }
   }
@@ -873,8 +838,7 @@ export function continuePlayedOperation(
   notePlayCheckpoint(state, "play_operation");
   noteResolvePlayAbilities(state, cardId);
   trashPlayedOperation(state, cardId);
-  noteQuietAfterOperationResolve(state, cardId);
-  fireSiAfterCorpRezOrPlay(state, cardId);
+  noteQuietAfterOperationResolve(state);
   if (state.pendingChoice && card.endsActionPhase) {
     state.pendingTerminalOperationId = cardId;
     state.deferAfterBasicAction = true;
@@ -1125,7 +1089,7 @@ export function playEvent(
       `${state.cards[ignoredBy]!.title} — ignore additional cost on double event.`,
     );
   }
-  const clicksNeeded = 1 + extraClick;
+  const clicksNeeded = (state.turn.cometFreeEvent ? 0 : 1) + extraClick;
   if (state.runner.clicks < clicksNeeded) {
     return fail(
       extraClick > 0
@@ -1285,7 +1249,7 @@ export function playEvent(
       state.turn.runEventsPlayedThisTurn === 0 &&
       !abilitiesSuppressed(state, state.runner.identityId)
     ) {
-      state.runner.credits += bonus;
+      gainCredits(state, "runner", bonus, state.runner.identityId);
       log(
         state,
         `${idCard!.title} — gain ${bonus}¢ (first run event this turn).`,
@@ -1324,7 +1288,7 @@ export function playEvent(
       if (abilitiesSuppressed(state, cid.id)) continue;
       const n = cid.corpGainsCreditsOnFirstRunnerEventEachTurn ?? 0;
       if (n <= 0) continue;
-      state.corp.credits += n;
+      gainCredits(state, "corp", n, cid.id);
       log(
         state,
         `${cid.title} — gain ${n}¢ (first Runner event this turn) → ${state.corp.credits}¢.`,

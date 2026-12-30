@@ -6,6 +6,7 @@ import type { InstallDestination } from "./actions.js";
 import type { StoredConditionalEffectKey } from "./pendingAbilities.js";
 import type { ServerId } from "./servers.js";
 import type { Side } from "./shared.js";
+import type { StrengthPer } from "../triggers/strengthIncrease.js";
 
 /** An ability that met its condition when credits were spent. */
 export interface CreditSpendMark {
@@ -33,8 +34,8 @@ export interface TurnBookkeeping {
     breakerId: string;
     amount: number;
   };
-  /** Hyoubu Research Facility used its first-reveal gain this turn. */
-  hyoubuSecretSpendGainUsedThisTurn: boolean;
+  /** The Corp has revealed secretly spent credits this turn (Hyoubu Research Facility). */
+  corpRevealedSecretSpend: boolean;
   /** What the most recent psi game this turn revealed (CR 10.14.4). */
   revealedBids?: RevealedBids;
   /** Khan: first pass ice each turn already used. */
@@ -430,6 +431,8 @@ export interface TurnBookkeeping {
     independentOfSource?: boolean;
     /** Unknown to the other player wherever its source goes (CR 10.2.2a). */
     sourceHiddenFromOpponent?: boolean;
+    /** Met as an encounter began; ending the run cancels it (CR 6.8.2b). */
+    encounterBegins?: boolean;
   }>;
   /**
    * Off-graph stored Effect-key conditionals met since previous checkpoint;
@@ -601,9 +604,13 @@ export interface TurnBookkeeping {
     sourceId: string;
     breakerId: string;
     amount: number;
+    /** What the boost counts, when it is +N for each of something. */
+    per?: StrengthPer;
     original: "encounter" | "run";
     /** Bucket the boost was placed in after replacement. Defaults to turn. */
     replacedTo?: "turn" | "run";
+    /** The encounter or run it was made in is over: a later one is not its own. */
+    originalPassed?: boolean;
   }[];
   /**
    * Monotonic id for imminent effect occurrences (CR 9.9.9c bookkeeping).
@@ -614,11 +621,6 @@ export interface TurnBookkeeping {
    * (CR 9.9.9c). Cleared at checkpoints.
    */
   appliedReplacements?: Record<string, string[]>;
-  /**
-   * Those increases whose original duration has already expired. The next
-   * checkpoint removes them (CR 9.9.9a).
-   */
-  revertedHostDurationBoosts?: { breakerId: string; amount: number }[];
   /** A run ended; the next checkpoint expires run-duration lingerings. */
   runDurationPassed?: boolean;
   /**
@@ -710,8 +712,12 @@ export interface TurnBookkeeping {
   kasiFiredThisTurn?: boolean;
   oberthFiredThisTurn?: boolean;
   betterCitizenFiredThisTurn?: boolean;
-  padTapFiredThisTurn?: boolean;
+  /** How often the Corp gained credits through a card ability this turn. */
+  corpAbilityCreditGains?: number;
   cometEventPlayedThisTurn?: boolean;
+  /** Comet, when the turn's first event was played with it: asked once that event resolves. */
+  secondEventOfferedBy?: string;
+  /** The Runner is playing another event with Comet, without spending a [click]. */
   cometFreeEvent?: boolean;
   briberyCardId?: string;
   briberyX?: number;
@@ -1115,8 +1121,8 @@ export interface TurnBookkeeping {
   discardStepDone?: "discarded" | "phaseEnd" | "flipBack";
   /** Petty Cash: current operation play originated outside HQ. */
   operationPlayedFromNonHq: boolean;
-  /** Zwicky: first agenda/operation credit-gain draw offered this turn. */
-  zwickyCreditsDrawUsedThisTurn: boolean;
+  /** The Corp gained credits through an agenda's or operation's ability. */
+  corpGainedFromAgendaOrOperation?: boolean;
   /** Top of R&D temporarily removed for look / arrange effects. */
   rdLookedCards: string[];
   /** Cards already placed during R&D arrange (top-to-bottom order). */

@@ -67,7 +67,7 @@ describe("credits taken from a card are gained (CR 1.10.3a, 1.10.4a)", () => {
     expect(s.cards["nasx"]!.powerCounters).toBe(2);
   });
 
-  it("Sealed Vault with PAD Tap and NASX: each player is asked in turn, PAD Tap's Runner first (CR 9.2.8d)", () => {
+  it("Sealed Vault with PAD Tap and NASX: each player is asked in turn, the Corp first on its own turn (CR 9.2.8b)", () => {
     let s = toCorpAction(newGame({}));
     for (const id of ["sealed-vault", "nasx"]) {
       putCard(s, id, `server:${newRemote(s)}:root`, { id });
@@ -83,12 +83,12 @@ describe("credits taken from a card are gained (CR 1.10.3a, 1.10.4a)", () => {
       abilityId: "sealed-vault-take-click",
     });
     s = choose(s, "sealed-take:3");
-    expect(optionIds(s)).toEqual(["pad-tap:gain", "decline"]);
-    s = choose(s, "pad-tap:gain");
-    expect(s.runner.credits).toBe(runner + 1);
     s = choose(s, "nasx-power:2");
     expect(s.corp.credits).toBe(1);
     expect(s.cards["nasx"]!.powerCounters).toBe(2);
+    expect(optionIds(s)).toEqual(["pad-tap:gain", "decline"]);
+    s = choose(s, "pad-tap:gain");
+    expect(s.runner.credits).toBe(runner + 1);
   });
 
   it("Corporate Sales Team: the credit taken from the scored agenda lets The Zwicky Group draw", () => {
@@ -133,22 +133,22 @@ describe("credits taken from a card are gained (CR 1.10.3a, 1.10.4a)", () => {
       }
       const runner = s.runner.credits;
       expect(s.corp.credits).toBe(2);
-      // Which of the two is asked first is not checked here.
-      let offered = 0;
-      for (let asked = 0; asked < 4 && s.pendingChoice; asked++) {
-        const ids = optionIds(s);
-        if (ids.includes("marilyn-rd:marilyn")) {
-          s = choose(s, "marilyn-rd:marilyn");
-        } else if (ids.includes(optionId)) {
-          offered += 1;
-          s = choose(s, optionId);
-        } else {
-          s = act(s, optionFor(s, "Marilyn Campaign"));
-        }
-        if (offered === 1 && s.corp.deck.includes("marilyn")) break;
+      if (other === "nasx") {
+        // Both wait on this gain, and both are the Corp's (CR 9.2.8d).
+        s = act(s, optionFor(s, "Marilyn Campaign"));
       }
+      expect(optionIds(s)).toEqual([
+        "marilyn-rd:marilyn",
+        "marilyn-archives:marilyn",
+      ]);
+      s = choose(s, "marilyn-rd:marilyn");
       expect(s.corp.deck).toContain("marilyn");
-      expect(offered).toBe(1);
+      expect(optionIds(s)).toContain(optionId);
+      // The gain's offer comes before NASX's own turn-begin credit, which
+      // was waiting already (CR 9.1.2a).
+      expect(s.corp.credits).toBe(2);
+      s = choose(s, optionId);
+      expect(s.corp.credits).toBe(2);
       expect(s.runner.credits).toBe(runner + (other === "pad-tap" ? 1 : 0));
       expect(s.cards[other]!.powerCounters ?? 0).toBe(other === "nasx" ? 1 : 0);
     },
@@ -174,10 +174,15 @@ describe("an ability a question paused goes on before the others that wait (CR 9
         optionIds(s).find((id) => id !== "decline")!,
       );
     }
-    // The 3 credits are gained; PAD Tap's offer interrupts Rashida.
+    // "Gain 3 and draw 3" is one instruction (CR 9.11.3): PAD Tap's offer
+    // opens at the draw's checkpoint, with the 3 cards drawn and still set
+    // aside (CR 8.4.5a, 8.4.5b), and comes before Marilyn Campaign.
     expect(optionIds(s)).toEqual(["pad-tap:gain", "decline"]);
     expect(s.corp.credits).toBe(3);
     expect(s.corp.hand).toHaveLength(hand);
+    expect(
+      Object.values(s.cards).filter((c) => c.zone === "corp:set-aside"),
+    ).toHaveLength(3);
     // No seat is told that other abilities wait on this answer.
     for (const seat of ["corp", "runner", "spectator"] as const) {
       const view = getPublicView(s, seat);

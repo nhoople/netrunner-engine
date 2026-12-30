@@ -23,7 +23,6 @@ import {
   activeRunnerCurrentIds,
   allIceStrengthBonusFromCurrents,
 } from "../state/continuous/currents.js";
-import { syncHostDurationReplacements } from "../state/triggers/hostDuration.js";
 import {
   lingeringBreakerStrengthBoost,
   lingeringIceStrengthBoost,
@@ -175,8 +174,6 @@ export function effectiveBreakerStrength(
   state: GameState,
   breakerId: string,
 ): number {
-  // Gebrselassie replacements sync before any strength read (CR 9.9.9a).
-  syncHostDurationReplacements(state);
   const card = state.cards[breakerId];
   // The printed strength is the card's own characteristic (CR 3.9.4a, 1.2.1);
   // the breaker declaration's copy is only a fallback for cards without one.

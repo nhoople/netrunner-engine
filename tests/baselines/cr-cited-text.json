@@ -371,6 +371,7 @@
     "4.6.9b": "If there is no other ice between the server and a piece of ice, that ice is the innermost piece of ice. If there is no ice farther from the server than a piece of ice, that ice is the outermost piece of ice. If there is only one piece of ice protecting a server, that ice is both the innermost and the outermost piece of ice.",
     "4.6.9d": "When the Corp installs a piece of ice protecting a server, they must place it in the outermost position protecting that server. See section 8.5.",
     "4.6.9e": "If the number of other ice between a piece of ice and the server changes, its position will change accordingly, moving either closer or farther from the server. If this occurs while that ice is being approached, encountered, or passed during a run, the Runner's position attacking the server changes in the same way.",
+    "4.7.1": "The bank is an inactive zone shared by both players. It holds an unlimited supply of counters for use during gameplay.",
     "4.8": "Set Aside",
     "4.8.1": "The set-aside zone is an inactive zone shared by both players. It is used as a temporary holding space for objects being affected by abilities.",
     "4.8.2": "If an object is \"set aside\", it is moved from its current zone to the set-aside zone.",

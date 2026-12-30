@@ -53,6 +53,8 @@ export type RevealPrimitive =
       remainingAfter: number;
       exclude: string[];
       creditsEach?: number;
+      /** The checkpoint after the reveals is over: gain and shuffle. */
+      revealsDone?: boolean;
     }
   /**
    * Engram Flush subroutine: reveal grip; Corp may trash 1 revealed card of

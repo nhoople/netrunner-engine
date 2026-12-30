@@ -297,7 +297,16 @@ const installTagged =
     b.s.runner.tags = tags;
     const legal = Boolean(playable(b.s, "basic_install", card));
     r.fact("legal(install)", legal, "install");
-    r.snap("install", on(make(b.s, "basic_install", card)));
+    let s = on(make(b.s, "basic_install", card));
+    // Two cards' abilities may wait at once: the Runner orders them (CR 9.2.8d).
+    if (s.pendingChoice?.options[0])
+      s = on(
+        raw(s, {
+          type: "choose_option",
+          optionId: s.pendingChoice.options[0].id,
+        }),
+      );
+    r.snap("install", s);
   };
 
 const exposeIreress: Driver = (r) => {

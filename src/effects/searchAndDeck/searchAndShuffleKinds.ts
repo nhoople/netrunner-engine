@@ -2,6 +2,7 @@
  * Primitive kinds for searching and shuffling decks. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { canPlayByAbility } from "../../legality/abilityPlays.js";
 import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
 import { payOffered } from "../keywordsAndCredits/paidOptions.js";
@@ -497,7 +498,7 @@ export function applySearchAndShuffleKinds(
       const card = state.cards[top]!;
       const gainAmt = card.installCost ?? 0;
       trashCard(state, top, { by: "runner" });
-      state.runner.credits += gainAmt;
+      gainCredits(state, "runner", gainAmt, sourceId);
       log(
         state,
         `Windfall — trash ${card.title}, gain ${gainAmt}¢ (install cost).`,

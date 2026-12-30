@@ -15,6 +15,7 @@ import {
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
+  effectiveBreakerStrength,
   legalActions,
 } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
@@ -381,8 +382,10 @@ describe("Paying X credits", () => {
     );
     // Three places could pay, so the Runner says how much from each.
     expect(asked.pendingChoice!.options[0]!.label).toMatch(/^\d from /);
+    const before = effectiveBreakerStrength(s, "fawkes-1");
     const pumped = payFromCards(asked);
     expect(held(s) - held(pumped)).toBe(3);
+    expect(effectiveBreakerStrength(pumped, "fawkes-1")).toBe(before + 3);
   });
 });
 

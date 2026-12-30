@@ -12,7 +12,10 @@ import {
   PREDICATE_ENTERED_BREACHED_ROOT,
 } from "../state/triggers/triggerPredicates.js";
 import { clearAppliedReplacements } from "../state/triggers/replacements.js";
-import { removeRevertedHostDurations } from "../state/triggers/hostDuration.js";
+import {
+  noteOriginalDurationsPassed,
+  syncHostDurationReplacements,
+} from "../state/triggers/hostDuration.js";
 import { trashDurationPassedCurrents } from "../state/continuous/currents.js";
 import { CR } from "../timing/labels.js";
 import { expireLingeringEffects } from "../state/continuous/lingeringEffects.js";
@@ -71,8 +74,8 @@ export function noteRootEntriesFromZoneDiff(
  */
 export function removeExpiredDurationAbilities(state: GameState): void {
   clearAppliedReplacements(state);
-  let removed = removeRevertedHostDurations(state);
-  removed += trashDurationPassedCurrents(state);
+  syncHostDurationReplacements(state);
+  let removed = trashDurationPassedCurrents(state);
   const afterEncounter = currentCheckpoint(state)?.cites.some(
     (cite) => cite.number === CR.encounterIcePhase.number,
   );
@@ -82,13 +85,18 @@ export function removeExpiredDurationAbilities(state: GameState): void {
   if (endedTurn) {
     state.turn.turnDurationsPassed = undefined;
   }
+  // A run that ends ends the encounter in progress with it (CR 6.1.4,
+  // 6.9.6), so its encounter durations pass at this checkpoint too.
+  const passedEncounter = Boolean(afterEncounter && state.run) || passedRun;
+  noteOriginalDurationsPassed(state, {
+    encounter: passedEncounter,
+    run: passedRun,
+  });
   // Registry lingerings (CR 9.10.1) expire alongside ad-hoc duration fields.
   removed += expireLingeringEffects(state, {
     turn: endedTurn,
     run: passedRun,
-    // A run that ends ends the encounter in progress with it (CR 6.1.4,
-    // 6.9.6), so its encounter durations pass at this checkpoint too.
-    encounter: Boolean(afterEncounter && state.run) || passedRun,
+    encounter: passedEncounter,
     untilCheckpoint: true,
   });
   if (removed === 0) {

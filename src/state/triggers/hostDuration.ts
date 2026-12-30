@@ -24,7 +24,13 @@ import {
 import { tryApplyReplacement } from "./replacements.js";
 import type { GameState } from "../types/game.js";
 import type { LingeringDuration } from "../types/lingering.js";
+import type { TurnBookkeeping } from "../types/turn.js";
+import type { StrengthPer } from "./strengthIncrease.js";
 import { CR } from "../../timing/labels.js";
+
+type HostDurationReplacement = NonNullable<
+  TurnBookkeeping["hostDurationReplacements"]
+>[number];
 
 export type HostDurationOriginal = "encounter" | "run";
 
@@ -191,6 +197,7 @@ export function noteHostDurationReplacement(
     sourceId: string;
     breakerId: string;
     amount: number;
+    per?: StrengthPer;
     original: HostDurationOriginal;
     replacedTo?: "turn" | "run";
   },
@@ -214,37 +221,25 @@ function stillHosted(
   );
 }
 
-function lingeringAmountOfKind(
-  state: GameState,
-  breakerId: string,
-  kind: string,
-): number {
-  let n = 0;
-  for (const e of state.lingeringEffects) {
-    if (e.expired || e.kind !== kind) continue;
-    const payload = e.payload as
-      { breakerId?: string; amount?: number } | undefined;
-    if (!payload || payload.breakerId !== breakerId) continue;
-    n += payload.amount ?? 0;
-  }
-  return n;
-}
-
+/** Give what is left of a replaced increase its own duration again. How much that was. */
 function rekindBreakerLingering(
   state: GameState,
-  breakerId: string,
-  amount: number,
+  {
+    breakerId,
+    amount,
+    per,
+  }: Pick<HostDurationReplacement, "breakerId" | "amount" | "per">,
   fromKind: string,
   toKind: string,
   toDuration: LingeringDuration,
-): void {
+): number {
   let remaining = amount;
   for (const e of state.lingeringEffects) {
-    if (remaining <= 0) break;
     if (e.expired || e.kind !== fromKind) continue;
     const payload = e.payload as
-      { breakerId?: string; amount?: number } | undefined;
+      { breakerId?: string; amount?: number; per?: StrengthPer } | undefined;
     if (!payload || payload.breakerId !== breakerId) continue;
+    if (payload.per !== per) continue;
     const have = payload.amount ?? 0;
     const take = Math.min(have, remaining);
     if (take <= 0) continue;
@@ -253,14 +248,28 @@ function rekindBreakerLingering(
     else payload.amount = left;
     remaining -= take;
   }
-  if (amount - remaining > 0) {
+  // Stryker disable next-line ArithmeticOperator: survivor: anything is left only of an increase that ended with its run, and one made again then lasts to the next checkpoint, with no ice to use it on
+  const moved = amount - remaining;
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: an increase of 0 changes no strength
+  if (moved > 0) {
     addLingeringEffect(state, {
       createdBy: breakerId,
       duration: toDuration,
       kind: toKind,
-      payload: { breakerId, amount: amount - remaining },
+      payload: { breakerId, amount: moved, ...(per ? { per } : {}) },
     });
   }
+  return moved;
+}
+
+/** The encounter, or the run, that replaced increases were made in has ended. */
+export function noteOriginalDurationsPassed(
+  state: GameState,
+  ended: Record<HostDurationOriginal, boolean>,
+): void {
+  state.turn.hostDurationReplacements?.forEach((rec) => {
+    if (ended[rec.original]) rec.originalPassed = true;
+  });
 }
 
 /** Drop replacements whose source is no longer hosted on that icebreaker. */
@@ -280,90 +289,52 @@ export function syncHostDurationReplacements(state: GameState): void {
         : LINGERING_KIND_BREAKER_STRENGTH;
     const title = state.cards[rec.sourceId]?.title ?? rec.sourceId;
     const breaker = state.cards[rec.breakerId]?.title ?? rec.breakerId;
-    const before = lingeringAmountOfKind(state, rec.breakerId, fromKind);
-    if (rec.original === "encounter" && state.run?.encounter) {
-      rekindBreakerLingering(
+    let moved: number;
+    let lasts: string;
+    if (
+      rec.original === "encounter" &&
+      !rec.originalPassed &&
+      state.run?.encounter
+    ) {
+      moved = rekindBreakerLingering(
         state,
-        rec.breakerId,
-        rec.amount,
+        rec,
         fromKind,
         LINGERING_KIND_BREAKER_STRENGTH_ENCOUNTER,
         { kind: "encounter" },
       );
-      const move =
-        before - lingeringAmountOfKind(state, rec.breakerId, fromKind);
-      if (move <= 0) continue;
-      log(
+      // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+      lasts = "so it lasts for this encounter";
+    } else if (rec.original === "run" && !rec.originalPassed && state.run) {
+      moved = rekindBreakerLingering(
         state,
-        `${title} no longer replaces ${breaker}'s strength duration, so it lasts for this encounter (CR ${CR.replacementStaticMustRemainActive.number}).`,
-      );
-    } else if (rec.original === "run" && state.run) {
-      rekindBreakerLingering(
-        state,
-        rec.breakerId,
-        rec.amount,
+        rec,
         fromKind,
         LINGERING_KIND_BREAKER_STRENGTH_RUN,
         { kind: "run" },
       );
-      const move =
-        before - lingeringAmountOfKind(state, rec.breakerId, fromKind);
-      if (move <= 0) continue;
-      log(
-        state,
-        `${title} no longer replaces ${breaker}'s strength duration, so it lasts for this run (CR ${CR.replacementStaticMustRemainActive.number}).`,
-      );
+      // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+      lasts = "so it lasts for this run";
     } else {
-      // Original duration already expired — keep applying until the next
+      // Its own duration has expired, so it goes on only until the next
       // checkpoint (CR 9.9.9a.ex1).
-      rekindBreakerLingering(
+      moved = rekindBreakerLingering(
         state,
-        rec.breakerId,
-        rec.amount,
+        rec,
         fromKind,
         LINGERING_KIND_BREAKER_STRENGTH_CHECKPOINT,
         { kind: "until_checkpoint" },
       );
-      const move =
-        before - lingeringAmountOfKind(state, rec.breakerId, fromKind);
-      if (move <= 0) continue;
-      state.turn.revertedHostDurationBoosts = [
-        ...(state.turn.revertedHostDurationBoosts ?? []),
-        { breakerId: rec.breakerId, amount: move },
-      ];
+      // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+      lasts = "which has expired, so it ends at the next checkpoint";
+    }
+    // Stryker disable next-line ConditionalExpression,EqualityOperator: log text only; tests check the state, not the log (log-reading baseline)
+    if (moved > 0) {
       log(
         state,
-        `${title} no longer replaces ${breaker}'s strength duration. That duration has expired, so the effect ends at the next checkpoint (CR ${CR.replacementStaticMustRemainActive.number}).`,
+        `${title} no longer replaces ${breaker}'s strength duration, ${lasts} (CR ${CR.replacementStaticMustRemainActive.number}).`,
       );
     }
   }
   state.turn.hostDurationReplacements = keep.length > 0 ? keep : undefined;
-}
-
-/** Remove host-duration boosts whose original duration already expired. */
-export function removeRevertedHostDurations(state: GameState): number {
-  syncHostDurationReplacements(state);
-  const list = state.turn.revertedHostDurationBoosts;
-  if (!list?.length) return 0;
-  let removed = 0;
-  for (const rec of list) {
-    let leftLingering = rec.amount;
-    for (const e of state.lingeringEffects) {
-      if (leftLingering <= 0) break;
-      if (e.expired || e.kind !== LINGERING_KIND_BREAKER_STRENGTH_CHECKPOINT) {
-        continue;
-      }
-      const payload = e.payload as
-        { breakerId?: string; amount?: number } | undefined;
-      if (!payload || payload.breakerId !== rec.breakerId) continue;
-      const take = Math.min(payload.amount ?? 0, leftLingering);
-      const rem = (payload.amount ?? 0) - take;
-      if (rem <= 0) e.expired = true;
-      else payload.amount = rem;
-      leftLingering -= take;
-    }
-    if (leftLingering < rec.amount) removed += 1;
-  }
-  state.turn.revertedHostDurationBoosts = undefined;
-  return removed;
 }

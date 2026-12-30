@@ -1,4 +1,5 @@
 /** The run ends phase (CR 11.4 step 6, CR 6.9.6, 6.8); part of STEPS in timing/graph.ts. */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { placePowerCounters } from "../../state/counters/powerCounters.js";
 import { placeCreditsOnEvent } from "../../state/keywordsAndCredits/spendCredits.js";
 import { objectNamedInRun } from "../../state/visibility/runCardNames.js";
@@ -421,7 +422,7 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
               );
               break;
             }
-            s.runner.credits += n;
+            gainCredits(s, "runner", n, rid);
             log(
               s,
               `${card!.title} — gain ${n}¢ (mark run ended after breach).`,

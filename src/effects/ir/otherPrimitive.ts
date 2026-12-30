@@ -820,7 +820,7 @@ export type OtherPrimitive =
   | { kind: "blank_installed_abilities" }
   | { kind: "blank_card_this_turn"; cardId: string }
   | { kind: "boost_breakers_per_link" }
-  | { kind: "boost_breakers"; cardIds: string[]; amount: number }
+  | { kind: "boost_breakers"; cardIds: string[]; per: "link" | "grip_card" }
   | { kind: "trace_bypass_or_tag_etr" }
   | { kind: "jak_sinclair_run_without_programs" }
   | { kind: "prevent_ramujan_damage_trash_stack" }
@@ -949,7 +949,6 @@ export type OtherPrimitive =
       ordered?: string[];
     }
   | { kind: "boost_icebreaker" }
-  | { kind: "boost_dean_lister_apply"; cardId: string; amount: number }
   | { kind: "brain_rewiring_spend_credits_force_bottom_draw" }
   | { kind: "brain_rewiring_resolve"; amount: number }
   | { kind: "core_or_jack_out" }

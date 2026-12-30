@@ -19,7 +19,7 @@ export function emptyTurnBookkeeping(
     successfulRunCountThisTurn: 0,
     successfulRunLastTurn: prev?.successfulRunLastTurn ?? false,
     unsuccessfulRunThisTurn: false,
-    hyoubuSecretSpendGainUsedThisTurn: false,
+    corpRevealedSecretSpend: false,
     firstPassIceMetPending: false,
     bmFirstPassIceUsedThisTurn: false,
     bmFirstAdvancedIceEncounterEndMeatUsed: false,
@@ -219,7 +219,6 @@ export function emptyTurnBookkeeping(
     corpFlippedIdentityFirstOpMetPending: false,
     runnerDiscardedToMaxHandIds: [],
     operationPlayedFromNonHq: false,
-    zwickyCreditsDrawUsedThisTurn: false,
     rdLookedCards: [],
     rdArrangePlaced: [],
     rdArrangeThenMayDrawIfUnprotected: false,
@@ -336,7 +335,11 @@ export function beginCorpTurnFlags(state: GameState): void {
     successfulRunThisTurn: false,
     successfulRunCountThisTurn: 0,
     unsuccessfulRunThisTurn: false,
-    hyoubuSecretSpendGainUsedThisTurn: false,
+    corpRevealedSecretSpend: false,
+    corpAbilityCreditGains: 0,
+    corpGainedFromAgendaOrOperation: false,
+    corpDrawsThisTurn: 0,
+    runnerDrewThisTurn: false,
     firstPassIceMetPending: false,
     bmFirstPassIceUsedThisTurn: false,
     bmFirstAdvancedIceEncounterEndMeatUsed: false,
@@ -539,7 +542,6 @@ export function beginCorpTurnFlags(state: GameState): void {
     corpFlippedIdentityFirstOpMetPending: false,
     runnerDiscardedToMaxHandIds: [],
     operationPlayedFromNonHq: false,
-    zwickyCreditsDrawUsedThisTurn: false,
   };
 }
 

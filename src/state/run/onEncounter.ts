@@ -10,7 +10,10 @@ import { wasAbilityUsed } from "../turnAndActions/turn.js";
 import { noteStoredConditionals } from "../triggers/storedConditionalHooks.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 
-/** True if Runner has a when_encountered_interrupt paid ability (e.g. AirbladeX). */
+/**
+ * Whether the Runner has an ability that may still prevent a "when
+ * encountered" ability (AirbladeX; Hunting Grounds, unless used this turn).
+ */
 export function runnerHasWhenEncounteredInterrupt(state: GameState): boolean {
   const ids = [state.runner.identityId, ...state.runner.installed];
   for (const id of ids) {
@@ -18,7 +21,11 @@ export function runnerHasWhenEncounteredInterrupt(state: GameState): boolean {
     const card = state.cards[id];
     if (!card || abilitiesSuppressed(state, id)) continue;
     for (const ab of card.paidAbilities ?? []) {
-      if (ab.windows.includes("when_encountered_interrupt")) return true;
+      if (
+        ab.windows.includes("when_encountered_interrupt") &&
+        !wasAbilityUsed(state, id, ab.id)
+      )
+        return true;
     }
   }
   return false;

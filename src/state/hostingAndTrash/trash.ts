@@ -44,6 +44,7 @@ import { removeCardFromCurrentZone } from "../turnAndActions/scoring.js";
 import { endEffectsOnPreviousObject } from "../turnAndActions/turn.js";
 import { cancelPendingIfSourceInactive } from "../triggers/pendingAbilities.js";
 import { maybeOpenTrashPrevent } from "./trashPrevent.js";
+import { rememberAccessLeft } from "../access/accessEnded.js";
 import {
   hasNoCharacteristics,
   withCharacteristics,
@@ -645,8 +646,13 @@ function trashCorpCard(
   maybeFireThreatOnTrash(state, cardId, trashedBy);
   // Hellion Beta Test: "the Runner trashed a card while accessing it"
   // (CR 7.1.5: a card the Runner is accessing may be trashed).
-  if (trashedBy === "runner" && state.run?.accessingCardId === cardId) {
-    state.turn.runnerTrashedAccessedCardThisTurn = true;
+  if (state.run?.accessingCardId === cardId) {
+    if (trashedBy === "runner") {
+      state.turn.runnerTrashedAccessedCardThisTurn = true;
+    } else {
+      // The Runner accessed it and did not trash it (Ganked!, CR 7.2.4).
+      rememberAccessLeft(state, cardId);
+    }
   }
   const origin = {
     trashedBy,

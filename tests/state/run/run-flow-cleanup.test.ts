@@ -19,7 +19,7 @@ import { newRemote, putCard } from "../../helpers/setup.js";
 import { initiateRun } from "../../../src/state/run/run.js";
 import { evalEffect } from "../../../src/effects/eval.js";
 import { fx } from "../../../src/effects/ir/fx.js";
-import { onAccessFinishedWithoutStealOrTrash } from "../../../src/state/cardFlags/cardDeclarations.js";
+import { onAccessFinishedWithoutStealOrTrash } from "../../../src/state/access/accessEnded.js";
 import { checkpointAfterInstruction } from "../../../src/legality/checkpoints.js";
 import type { Action, GameState } from "../../../src/index.js";
 import type { GameEvent } from "../../../src/state/types/events.js";

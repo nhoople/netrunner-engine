@@ -28,8 +28,9 @@ export function sampleWrites(state: GameState): void {
   state.cards["sample"]!.powerCounters =
     (state.cards["sample"]!.powerCounters ?? 0) + 1;
   state.cards["sample"]!.powerCounters = 0;
-  // Credits gained or placed are not counted.
+  // Credits gained by hand, not through gainCredits.
   state.corp.credits += 1;
+  // Credits placed on a card are not counted.
   state.cards["sample"]!.hostedCredits =
     (state.cards["sample"]!.hostedCredits ?? 0) + 1;
   // An untracked property on an untracked type is not counted.

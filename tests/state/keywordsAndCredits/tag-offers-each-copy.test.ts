@@ -137,6 +137,20 @@ describe("Better Citizen Program: the first run event or icebreaker each turn (C
     expect(s.runner.tags).toBe(2);
   });
 
+  it("an event that is not a run gives the Corp no offer (CR 9.6.5c)", () => {
+    let s = newGame({
+      corpIdentity: OUTFIT, // does nothing here
+      rd: RD,
+      hq: ["better-citizen-program"],
+      grip: ["sure-gamble"],
+    });
+    s.corp.credits = 20; // to advance the agenda
+    s = toRunnerAction(endTurn(installAndScore(s, "better-citizen-program-1")));
+    s = step(s, { type: "play_event", cardId: "sure-gamble-1" });
+    expect(labels(s) ?? []).not.toContain(GIVE);
+    expect(s.runner.discardPile).toContain("sure-gamble-1");
+  });
+
   it("Deep Red answers the install of Knight first, and the Corp may still give the tag (CR 9.2.8d)", () => {
     let s = newGame({
       corpIdentity: OUTFIT, // does nothing here
@@ -171,8 +185,8 @@ describe("Better Citizen Program: the first run event or icebreaker each turn (C
     expect(labels(s)).toContain(GIVE);
     s = takeOffer(s, GIVE);
     expect(s.runner.tags).toBe(1);
-    // Comet's offer may come now or once the event has resolved.
-    if (!s.pendingChoice) s = walk(s, (now) => !now.run || !!now.pendingChoice);
+    // Comet's offer comes once the event has resolved, after its run.
+    s = walk(s, (now) => !now.run, { answer: () => "breach" });
     expect(labels(s)).toEqual([
       "Play another event without spending a click",
       "Decline",

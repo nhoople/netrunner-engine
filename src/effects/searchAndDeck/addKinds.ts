@@ -66,7 +66,6 @@ export function applyAddKinds(
       source.convertedInto = "agenda";
       if (state.run) {
         dropCandidate(state, sourceId);
-        state.run.accessingCardId = null;
       }
       log(
         state,

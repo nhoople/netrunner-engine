@@ -4,6 +4,7 @@
  * (`spendCredits`) read the same sources, so a payment never takes more than
  * a player has.
  */
+import { gainCredits } from "./gainCredits.js";
 import type { GameState } from "../types/game.js";
 import type { CardInstance } from "../types/card.js";
 import type { Side } from "../types/shared.js";
@@ -330,7 +331,7 @@ function gainWhenCorpLosesCredits(state: GameState): void {
     const gain = card.gainCreditsWhenCorpLosesCredits;
     // A facedown or blanked card's ability is not active (CR 8.1.4a).
     if (!gain || abilitiesSuppressed(state, id)) continue;
-    state.runner.credits += gain;
+    gainCredits(state, "runner", gain, id);
     log(
       state,
       `${card.title} — gain ${gain}¢ (Corp lost credits) → ${state.runner.credits}¢.`,

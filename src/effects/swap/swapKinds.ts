@@ -7,6 +7,8 @@
  * through the one leaf kind `swap_cards`. A card's own swap rule is a field
  * on that leaf (`keepAdvancements`, `then`), not a copy of the procedure.
  */
+import { cardsOfPausedDraws } from "../../state/searchAndDeck/pausedDraws.js";
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 import { type EffectCtx, type EvalResult, evalEffect } from "../eval.js";
 import { iceAtRunnerPosition } from "../../state/uninstallAndPosition/runPosition.js";
@@ -591,7 +593,7 @@ export function applySwapKinds(
     case "mitra_aman_approach_ice": {
       // Its own ability trashes it, so the Corp does (CR 1.14.5).
       trashCard(state, sourceId, { by: "corp", cause: "cost" });
-      state.corp.credits += 3;
+      gainCredits(state, "corp", 3, sourceId);
       log(state, `Mitra Aman trashed → gain 3¢ (${state.corp.credits}¢).`);
       const approachedId = iceAtRunnerPosition(state);
       if (!state.run || !approachedId) {
@@ -779,8 +781,7 @@ export function applySwapKinds(
       // card in Archives of the same type. Swap those cards."
       if ((state.corp.clicks ?? 0) < 1) return { ok: true };
       const { drawnId, archivesId } = action;
-      const inSetAside =
-        state.pendingDrawSetAside?.cardIds.includes(drawnId) ?? false;
+      const inSetAside = cardsOfPausedDraws(state).includes(drawnId);
       // Stryker disable next-line ConditionalExpression,BlockStatement: survivor: needs the drawn card to leave HQ before Raman Rai resolves; no test reaches it yet (see PR #1240, Found, not fixed)
       if (!inSetAside && !state.corp.hand.includes(drawnId)) {
         // Stryker disable next-line ObjectLiteral,BooleanLiteral: survivor: see the guard above

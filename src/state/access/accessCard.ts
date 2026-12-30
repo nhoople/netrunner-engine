@@ -19,6 +19,7 @@
  * the rest. Its events: `access_card` when a card is accessed, and
  * `steal_agenda` when one is stolen (recipe step 9).
  */
+import { gainCredits } from "../keywordsAndCredits/gainCredits.js";
 import { canPayAll } from "../keywordsAndCredits/payability.js";
 import { spendCredits } from "../keywordsAndCredits/spendCredits.js";
 import type {
@@ -80,6 +81,7 @@ import {
   ANY_OTHER_USE,
   creditUseOf,
 } from "../keywordsAndCredits/creditSources.js";
+import { endAccessWithoutStealOrTrash } from "./accessEnded.js";
 import { accessedCardMoved } from "./movedDuringAccess.js";
 import { payDuringAccess, takePaidAccess } from "./paidAccess.js";
 import { accessHiddenFromASeat } from "../visibility/seatVisibility.js";
@@ -331,7 +333,8 @@ function fireAccessAbilities(state: GameState, cardId: string): ApplyResult {
   ) {
     const gain = state.turn.uotFirstAgendaAccessCredits;
     state.turn.uotFirstAgendaAccessCredits = undefined;
-    state.runner.credits += gain;
+    // The event left play long ago: no card of the Runner's to name as source.
+    gainCredits(state, "runner", gain, null);
     log(
       state,
       `Power to the People — gain ${gain}¢ on first agenda access → ${state.runner.credits}¢.`,
@@ -399,8 +402,9 @@ function fireAccessAbilities(state: GameState, cardId: string): ApplyResult {
         }
       }
       removeCardFromGame(state, cardId);
-      run.accessingCardId = null;
-      run.breachStoleOrTrashed = true;
+      // Removed, not trashed: MaW, Aeneas Informant and Aumakua see a card the
+      // Runner accessed and did not trash.
+      endAccessWithoutStealOrTrash(state, cardId);
       log(state, `Watch the World Burn — remove ${card.title} from the game.`);
       if (paused(state)) return ok(state);
       return completeAccessAndContinue(state);
@@ -540,7 +544,16 @@ export function endAccessOfMovedCard(state: GameState): boolean {
     state,
     `${state.cards[id]?.title ?? id} moved while being accessed — the access ends (CR ${CR.movedWhileAccessing.number}).`,
   );
-  state.run!.accessingCardId = null;
+  // It may have gone somewhere without being stolen or trashed: NBN: Reality
+  // Plus draws the card the Runner is accessing. One the Corp trashed was
+  // remembered as it was trashed (trash.ts).
+  // Stryker disable next-line BlockStatement: survivor: see the call below
+  if (state.cards[id]!.zone !== "corp:archives") {
+    // Stryker disable next-line CallExpression: survivor: the completed access finds the moved card outside Archives and ends the same way; only a card that left Archives while accessed there would tell them apart
+    endAccessWithoutStealOrTrash(state, id);
+  } else {
+    state.run!.accessingCardId = null;
+  }
   return true;
 }
 
@@ -892,7 +905,7 @@ export function hostAccessedCard(
 function hostPaidFor(state: GameState, paid: PaidAccessHost): void {
   if (!state.runner.installed.includes(paid.hostId)) return;
   hostCorpCardFaceupOn(state, paid.hostId, paid.cardId);
-  state.run!.accessingCardId = null;
+  endAccessWithoutStealOrTrash(state, paid.cardId);
   log(
     state,
     `${state.cards[paid.hostId]!.title} — pay ${paid.cost}¢ to host accessed ${state.cards[paid.cardId]!.title}.`,

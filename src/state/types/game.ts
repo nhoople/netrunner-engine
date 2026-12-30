@@ -57,6 +57,16 @@ export interface GameConfig {
   log?: boolean;
 }
 
+/** A draw whose checkpoint reaction window is still open (CR 8.4.5b). */
+export interface PausedDraw {
+  side: Side;
+  cardIds: string[];
+  /** The reaction window the drawing ability itself resolves in, if any. */
+  drawnInWindowId?: string;
+  /** The paused draw whose window this one was made in, if any. */
+  outer?: PausedDraw | null;
+}
+
 /** The card in the play area being installed, and where it came from (CR 8.5.16a). */
 interface CardBeingInstalled {
   cardId: string;
@@ -284,6 +294,13 @@ export interface GameState {
   pendingTrashSetAsideAdvancements?: { sourceId: string };
   /** Advancement counters set aside for the trash ability that is resolving. */
   resolvingSetAsideAdvancements?: { sourceId: string; count: number };
+  /**
+   * Armed for the trash-self cost about to be paid when that ability counts
+   * the power counters on its source (CR 9.5.5).
+   */
+  pendingTrashSetAsidePower?: { sourceId: string };
+  /** Power counters set aside for the trash ability that is resolving. */
+  resolvingSetAsidePower?: { sourceId: string; count: number };
   pendingTags: PendingTags | null;
   /**
    * Pending end-the-run awaiting interrupt (Lucky Charm-class).
@@ -319,7 +336,7 @@ export interface GameState {
    * Cards set aside by a draw whose checkpoint reaction window is still open
    * (CR 8.4.5a / 10.3.2). They enter hand when that window closes (CR 8.4.5c).
    */
-  pendingDrawSetAside?: { side: Side; cardIds: string[] } | null;
+  pendingDrawSetAside?: PausedDraw | null;
   /**
    * Exclusive multi-choice scaled by ice passed this run (Into the Depths).
    * Survives nested pendingChoice (charge / search install) until remaining is 0.

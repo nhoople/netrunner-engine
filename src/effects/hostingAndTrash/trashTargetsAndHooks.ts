@@ -1,4 +1,5 @@
 /** Legal targets and restrictions for trashing installed cards (CR 1.16.1c), and the first-R&D-trash hook. */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { installedAbilitiesActive } from "../../state/continuous/abilities.js";
 import type { GameState } from "../../state/types/game.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
@@ -14,7 +15,7 @@ export function maybeFireNuvemFirstRdTrash(state: GameState): void {
   const n = idCard?.creditsOnFirstRdTrashThisTurn ?? 0;
   if (n <= 0) return;
   state.turn.nuvemFirstRdTrashUsedThisTurn = true;
-  state.corp.credits += n;
+  gainCredits(state, "corp", n, state.corp.identityId);
   log(state, `${idCard!.title} — gain ${n}¢ (first R&D trash this turn).`);
 }
 

@@ -2,6 +2,7 @@
  * Run initiation, automatic advance, jack out, and return to the action phase.
  * Approaching ice and encounters are driven by the timing machine.
  */
+import { gainCredits } from "../state/keywordsAndCredits/gainCredits.js";
 import { revealCards } from "../state/visibility/reveal.js";
 import { log } from "../state/setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
@@ -239,6 +240,15 @@ export function finishRunReturnToAction(state: GameState): void {
   }
 }
 
+/** Walk the run to its next stop, or to the action phase once it is over. */
+export function goOnWithRun(state: GameState): ApplyResult {
+  const cont = advanceRunUntilStop(state);
+  // Stryker disable next-line ConditionalExpression: survivor: the walk fails only on a malformed step graph; no state reaches it
+  if (!cont.ok) return cont;
+  finishRunReturnToAction(cont.state);
+  return cont;
+}
+
 export function startRun(
   state: GameState,
   serverId: ServerId,
@@ -318,7 +328,7 @@ export function resolveJackOut(state: GameState): void {
     const card = state.cards[rid];
     const n = card?.gainCreditsOnJackOut;
     if (typeof n === "number" && n > 0) {
-      state.runner.credits += n;
+      gainCredits(state, "runner", n, rid);
       log(
         state,
         `${card!.title} — gain ${n}¢ on jack out → ${state.runner.credits}¢.`,

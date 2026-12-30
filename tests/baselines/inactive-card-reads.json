@@ -28,9 +28,6 @@
     "src/actions/phase.ts#passWindow": [
       "afterMandatoryDraw"
     ],
-    "src/actions/play.ts#operationAfterResolveIsQuiet": [
-      "onRezOrPlayOutOfFactionGainCredits"
-    ],
     "src/actions/run.ts#dailyBusinessShowSource": [
       "interruptFirstDrawBottomOne"
     ],
@@ -132,12 +129,6 @@
     ],
     "src/effects/hostingAndTrash/runnerInstalledTrashKinds.ts#applyRunnerInstalledTrashKinds": [
       "maxInstalledRunnerTrashesPerEncounter"
-    ],
-    "src/effects/keywordsAndCredits/creditPrimitives.ts#applyCreditPrimitive": [
-      "nasxMaySpendUpTo2OnAbilityCreditGainToPlacePower"
-    ],
-    "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts#fireSiAfterCorpRezOrPlay": [
-      "onRezOrPlayOutOfFactionGainCredits"
     ],
     "src/effects/rez/rezDuringRunHooks.ts#fireIceRezDuringRunHooks": [
       "oncePerTurnOnRezIceProtectingThisServerDuringRun"
@@ -494,10 +485,6 @@
     "src/state/turnAndActions/corpActionHooks.ts#noteCorpActionType": [
       "wageWorkersTrackActions"
     ],
-    "src/state/turnAndActions/psi.ts#resolvePsi": [
-      "firstRevealSecretlySpentCreditsGainThatManyEachTurn",
-      "meatDamageWhenSecretSpendAmountsDiffer"
-    ],
     "src/state/turnAndActions/scoring.ts#effectiveAdvancementRequirement": [
       "advancementRequirementReduction"
     ],
@@ -523,7 +510,6 @@
       "dynamicEtrSubroutineCountFromCorpHandSize",
       "dynamicEtrSubroutineCountFromRezzedIceSubtype",
       "iceGainsTrashToResolveChosenSubOnEncounter",
-      "onEncounter",
       "paidAbilities"
     ],
     "src/timing/graph/movementSteps.ts#onResolve": [
@@ -666,9 +652,6 @@
     "src/state/cardFlags/cardDeclarations.ts#hostLimitReason": [
       "hostAssetsOnly",
       "hostAssetsOrAgendas"
-    ],
-    "src/state/cardFlags/cardDeclarations.ts#onRunnerTurnBegan": [
-      "onTurnBegin"
     ],
     "src/state/cardFlags/cardDeclarations.ts#paidAbilitiesIncludingHosted": [
       "paidAbilities"
@@ -873,6 +856,9 @@
     ],
     "src/timing/graph/encounterIceSteps.ts#<module>": [
       "dynamicEtrSubroutineCountFromCorpHandSize"
+    ],
+    "src/timing/graph/encounterIceSteps.ts#encounterAbilityReady": [
+      "onEncounter"
     ],
     "src/timing/graph/encounterIceSteps.ts#onResolve": [
       "threatCannotSpendCreditsDuringSubs"

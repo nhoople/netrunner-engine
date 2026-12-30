@@ -1,7 +1,9 @@
 /**
- * Current operations/events (CR 3.5.1d): linger in play-area until replaced or
+ * Current operations/events (CR 3.5.1b): linger in play-area until replaced or
  * agenda stolen/scored per card flags.
  */
+import { fx } from "../../effects/ir/fx.js";
+import { noteInlineConditional } from "../triggers/inlineConditionalHooks.js";
 import { badPublicityConsidered } from "../keywordsAndCredits/badPublicity.js";
 import { abilitiesSuppressed } from "./abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
@@ -67,10 +69,11 @@ export function allIceStrengthBonusFromCurrents(state: GameState): number {
 }
 
 /**
- * Targeted Marketing (CR 3.5.1d current): "Gain 10 credits whenever the
+ * Targeted Marketing (CR 3.5.1b current): "Gain 10 credits whenever the
  * Runner plays or installs a copy of that card." Called when the Runner
  * plays an event or installs a card; each active Targeted Marketing whose
- * named card matches gains the Corp 10 credits.
+ * named card matches is pending at the next checkpoint. A current the Runner
+ * plays trashes it at that checkpoint, before it resolves (CR 3.5.1b, 9.6.10).
  */
 export function noteTargetedMarketing(
   state: GameState,
@@ -85,11 +88,17 @@ export function noteTargetedMarketing(
     if (!current.namedCardDefId || current.namedCardDefId !== played.defId) {
       continue;
     }
-    state.corp.credits += 10;
-    log(
-      state,
-      `Targeted Marketing — Runner ${how} ${played.title}; Corp gains 10¢ → ${state.corp.credits}¢.`,
-    );
+    noteInlineConditional(state, {
+      cardId: id,
+      // Stryker disable next-line StringLiteral: equivalent: the key tells apart abilities of one card, and two copies never meet it at one checkpoint
+      abilityKey: `named-card-played-or-installed:${cardId}`,
+      controller: "corp",
+      mandatory: true,
+      // Stryker disable next-line StringLiteral: equivalent: with no side, the card's own side gains, and it is the Corp's
+      effect: fx.gainCredits("corp", 10),
+      // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+      logLine: `${current.title} becomes pending — the Runner ${how} ${played.title}.`,
+    });
   }
 }
 

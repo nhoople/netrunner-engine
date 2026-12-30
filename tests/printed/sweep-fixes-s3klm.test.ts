@@ -218,8 +218,9 @@ describe("Attitude Adjustment and Gatekeeper (CR 1.2.1, 1.21.6)", () => {
     );
     const before = s.corp.deck.slice();
     let t = choose(s, `shuffle-agenda:${agenda.id}`);
-    expect(t.corp.credits).toBe(2);
+    expect(t.corp.credits).toBe(0);
     t = choose(t, "done-agendas");
+    expect(t.corp.credits).toBe(2);
     expect(t.cards[agenda.id]!.zone).toBe("corp:rd");
     expect(t.corp.deck).toContain(agenda.id);
     expect(t.corp.deck.filter((id) => id !== agenda.id)).not.toEqual(before);

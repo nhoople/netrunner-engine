@@ -808,6 +808,7 @@ export type TriggerPredicateMatch =
         logLine: string;
         independentOfSource?: boolean;
         sourceHiddenFromOpponent?: boolean;
+        encounterBegins?: boolean;
       }>;
     }
   | {

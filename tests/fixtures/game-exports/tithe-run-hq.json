@@ -988,7 +988,6 @@
       "corpFlippedIdentityFirstOpMetPending": false,
       "runnerDiscardedToMaxHandIds": [],
       "operationPlayedFromNonHq": false,
-      "zwickyCreditsDrawUsedThisTurn": false,
       "rdLookedCards": [],
       "rdArrangePlaced": [],
       "rdArrangeThenMayDrawIfUnprotected": false,
@@ -1202,7 +1201,7 @@
   ],
   "failures": [],
   "final": {
-    "stateHash": "7c5f7ee0059801e9d9145de18de630bcd00942fcf75a1b8f513c73a4c6adebb0",
+    "stateHash": "8a1f1cd55607e2bef89ce0583d3c92f1eb8c142728cb88af4b370c335dad0e56",
     "timingKey": "runner.takeAction",
     "turnNumber": 2,
     "activeSide": "runner",

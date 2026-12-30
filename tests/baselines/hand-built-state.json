@@ -168,7 +168,7 @@
       "zoneList": 8
     },
     "tests/effects/keywordsAndCredits/ability-credit-gain.test.ts": {
-      "card": 6,
+      "card": 5,
       "zoneList": 4
     },
     "tests/effects/keywordsAndCredits/credit-tally-and-search.test.ts": {

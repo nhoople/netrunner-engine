@@ -16,8 +16,8 @@
       "string": 13
     },
     "entries": 868,
-    "withKindBuildingReader": 63,
-    "unread": 16,
+    "withKindBuildingReader": 66,
+    "unread": 17,
     "unset": 18
   },
   "flagKinds": {
@@ -59,6 +59,9 @@
     "firstAdvancedIceEncounterEndMeatDamageEachTurn": [
       "meat_damage"
     ],
+    "firstRevealSecretlySpentCreditsGainThatManyEachTurn": [
+      "gain_credits"
+    ],
     "firstSuccessfulHqRunEachTurnPsiCorpChoosesAccess": [
       "corp_choose_hq_access",
       "play_psi_game"
@@ -67,6 +70,9 @@
       "flip_identity"
     ],
     "gainCreditOnBreakIceStrengthLteOncePerTurn": [
+      "gain_credits"
+    ],
+    "gainCreditOnFirstRunnerDrawEachTurn": [
       "gain_credits"
     ],
     "gainsEtrSubroutineWhileCurrentActive": [
@@ -210,6 +216,9 @@
     "supplierHost": [
       "resolve_supplier_host"
     ],
+    "targetedMarketing": [
+      "gain_credits"
+    ],
     "trashSelfOnCorpIceInstall": [
       "trash_self"
     ],
@@ -230,6 +239,7 @@
     ]
   },
   "unread": [
+    "aesopPawnshop",
     "castingCallCondition",
     "corpAdditionalBadPublicityCannotBeRemoved",
     "hapOncePerTurn",
@@ -964,7 +974,7 @@
       ],
       "readers": [
         {
-          "site": "src/timing/graph/breachSteps.ts#BREACH_STEP_DEFS.onResolve",
+          "site": "src/state/access/accessEnded.ts#noteAeneasInformant",
           "kinds": [
             "may_reveal_aeneas_gain_one"
           ]
@@ -985,12 +995,7 @@
       "setVia": [
         "declaration"
       ],
-      "readers": [
-        {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onRunnerTurnBegan",
-          "kinds": []
-        }
-      ],
+      "readers": [],
       "kinds": []
     },
     "afterMandatoryDraw": {
@@ -4110,15 +4115,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/play.ts#operationAfterResolveIsQuiet",
-          "kinds": []
-        },
-        {
           "site": "src/effects/hostingAndTrash/runnerInstalledTrashKinds.ts#applyRunnerInstalledTrashKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts#fireSiAfterCorpRezOrPlay",
           "kinds": []
         },
         {
@@ -4150,6 +4147,10 @@
         },
         {
           "site": "src/state/setupAndEnd/additionalIdentities.ts#outsideGameIdentitiesToHost",
+          "kinds": []
+        },
+        {
+          "site": "src/state/triggers/outOfFactionHooks.ts#isOutOfFaction",
           "kinds": []
         }
       ],
@@ -4423,11 +4424,15 @@
       ],
       "readers": [
         {
-          "site": "src/state/turnAndActions/psi.ts#resolvePsi",
-          "kinds": []
+          "site": "src/state/turnAndActions/psi.ts#noteSecretSpendRevealed",
+          "kinds": [
+            "gain_credits"
+          ]
         }
       ],
-      "kinds": []
+      "kinds": [
+        "gain_credits"
+      ]
     },
     "firstRunCannotTargetRemote": {
       "cardDef": "boolean",
@@ -4716,10 +4721,14 @@
       "readers": [
         {
           "site": "src/state/cardFlags/staticFlags.ts#onRunnerDrew",
-          "kinds": []
+          "kinds": [
+            "gain_credits"
+          ]
         }
       ],
-      "kinds": []
+      "kinds": [
+        "gain_credits"
+      ]
     },
     "gainCreditOnTransactionPlayed": {
       "cardDef": "number",
@@ -6523,6 +6532,10 @@
           "kinds": []
         },
         {
+          "site": "src/effects/eval.ts#sameInstruction",
+          "kinds": []
+        },
+        {
           "site": "src/effects/hostingAndTrash/corpInstalledTrashKinds.ts#applyCorpInstalledTrashKinds",
           "kinds": []
         },
@@ -7742,7 +7755,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onAccessFinishedWithoutStealOrTrash",
+          "site": "src/state/access/accessEnded.ts#noteMaw",
           "kinds": [
             "trash_hq"
           ]
@@ -8052,7 +8065,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onCorpAbilityGainedCredits",
+          "site": "src/state/keywordsAndCredits/gainCredits.ts#notePadTap",
           "kinds": [
             "gain_credits"
           ]
@@ -8656,7 +8669,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/turnAndActions/psi.ts#resolvePsi",
+          "site": "src/state/turnAndActions/psi.ts#noteSecretSpendRevealed",
           "kinds": []
         }
       ],
@@ -9025,7 +9038,7 @@
       ],
       "readers": [
         {
-          "site": "src/effects/keywordsAndCredits/creditPrimitives.ts#applyCreditPrimitive",
+          "site": "src/state/keywordsAndCredits/gainCredits.ts#noteNasx",
           "kinds": [
             "may_spend_to_place_power"
           ]
@@ -9401,7 +9414,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/actions/play.ts#operationAfterResolveIsQuiet",
+          "site": "src/actions/play.ts#noteQuietAfterOperationResolve",
           "kinds": []
         },
         {
@@ -10077,11 +10090,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/effects/keywordsAndCredits/abilityCreditGain.ts#maybeFireZwickyCreditsGained",
-          "kinds": []
-        },
-        {
-          "site": "src/state/triggers/miscConditionalHooks.ts#fireOnCreditsGainedFromAgendaOrOperationAbility",
+          "site": "src/state/keywordsAndCredits/gainCredits.ts#noteZwicky",
           "kinds": []
         }
       ],
@@ -10252,7 +10261,7 @@
           "kinds": []
         },
         {
-          "site": "src/timing/graph/encounterIceSteps.ts#ENCOUNTER_ICE_STEP_DEFS.onResolve",
+          "site": "src/timing/graph/encounterIceSteps.ts#encounterAbilityReady",
           "kinds": []
         }
       ],
@@ -12159,7 +12168,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/state/triggers/storedTriggers.ts#firePsiCreditsRevealed",
+          "site": "src/state/triggers/storedTriggers.ts#notePsiCreditsRevealed",
           "kinds": []
         }
       ],
@@ -12255,11 +12264,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/play.ts#operationAfterResolveIsQuiet",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts#fireSiAfterCorpRezOrPlay",
+          "site": "src/state/triggers/outOfFactionHooks.ts#noteOutOfFactionRezOrPlay",
           "kinds": []
         }
       ],
@@ -13113,10 +13118,6 @@
       "cardCount": 157,
       "setVia": [],
       "readers": [
-        {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onRunnerTurnBegan",
-          "kinds": []
-        },
         {
           "site": "src/state/turnAndActions/corpTurnBeginHooks.ts#noteCorpOnTurnBegin",
           "kinds": []
@@ -17635,6 +17636,10 @@
           ]
         },
         {
+          "site": "src/effects/keywordsAndCredits/paidOptions.ts#payByTrashingSource",
+          "kinds": []
+        },
+        {
           "site": "src/effects/rez/derezKinds.ts#applyDerezKinds",
           "kinds": []
         },
@@ -17787,10 +17792,6 @@
         },
         {
           "site": "src/state/access/accessTrash.ts#findCupellationHost",
-          "kinds": []
-        },
-        {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onTrashAbility",
           "kinds": []
         },
         {
@@ -20030,10 +20031,14 @@
       "readers": [
         {
           "site": "src/state/continuous/currents.ts#noteTargetedMarketing",
-          "kinds": []
+          "kinds": [
+            "gain_credits"
+          ]
         }
       ],
-      "kinds": []
+      "kinds": [
+        "gain_credits"
+      ]
     },
     "threatBasicTrashAdditionalCostTrashHq": {
       "cardDef": "number",
@@ -20437,6 +20442,10 @@
           "kinds": []
         },
         {
+          "site": "src/effects/hostingAndTrash/corpInstalledTrashKinds.ts#trashAnyOfYourRezzed",
+          "kinds": []
+        },
+        {
           "site": "src/effects/hostingAndTrash/corpTrash.ts#corpTrashRefused",
           "kinds": []
         },
@@ -20610,10 +20619,6 @@
         },
         {
           "site": "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts#applyKeywordAndCreditKindsWhenSourceExists",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts#fireSiAfterCorpRezOrPlay",
           "kinds": []
         },
         {
@@ -21285,6 +21290,14 @@
           "kinds": []
         },
         {
+          "site": "src/state/access/accessEnded.ts#noteAeneasInformant",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessEnded.ts#noteMaw",
+          "kinds": []
+        },
+        {
           "site": "src/state/access/accessFilter.ts#applyMaxAccessOtherThanSelf",
           "kinds": []
         },
@@ -21365,10 +21378,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onAccessFinishedWithoutStealOrTrash",
-          "kinds": []
-        },
-        {
           "site": "src/state/cardFlags/cardDeclarations.ts#onAccessed",
           "kinds": []
         },
@@ -21390,10 +21399,6 @@
         },
         {
           "site": "src/state/cardFlags/cardDeclarations.ts#onIceRezzed",
-          "kinds": []
-        },
-        {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onRunnerTurnBegan",
           "kinds": []
         },
         {
@@ -21789,7 +21794,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/costs.ts#returnSetAsideAdvancements",
+          "site": "src/state/keywordsAndCredits/costs.ts#returnSetAsideCounters",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/costs.ts#returnSetAsidePower",
           "kinds": []
         },
         {
@@ -21814,6 +21823,14 @@
         },
         {
           "site": "src/state/keywordsAndCredits/emptyPoolCondition.ts#markEmptyCreditPool",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/gainCredits.ts#noteNasx",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/gainCredits.ts#notePadTap",
           "kinds": []
         },
         {
@@ -22089,6 +22106,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/triggers/outOfFactionHooks.ts#noteOutOfFactionRezOrPlay",
+          "kinds": []
+        },
+        {
           "site": "src/state/triggers/pendingAbilities.ts#cancelPendingIfSourceInactive",
           "kinds": []
         },
@@ -22113,11 +22134,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/triggers/storedTriggers.ts#firePsiCreditsRevealed",
+          "site": "src/state/triggers/storedTriggers.ts#fireWouldTakeBadPublicity",
           "kinds": []
         },
         {
-          "site": "src/state/triggers/storedTriggers.ts#fireWouldTakeBadPublicity",
+          "site": "src/state/triggers/storedTriggers.ts#notePsiCreditsRevealed",
           "kinds": []
         },
         {
@@ -22201,7 +22222,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/turnAndActions/psi.ts#resolvePsi",
+          "site": "src/state/turnAndActions/psi.ts#noteSecretSpendRevealed",
           "kinds": []
         },
         {
@@ -23084,10 +23105,6 @@
           "kinds": []
         },
         {
-          "site": "src/actions/chooseOption.ts#goOnAfterAnswer",
-          "kinds": []
-        },
-        {
           "site": "src/actions/installCorp.ts#installCorp",
           "kinds": []
         },
@@ -23333,10 +23350,6 @@
         },
         {
           "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#markWorkshopInstalls",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/keywordsAndCredits/abilityCreditGain.ts#maybeFireZwickyCreditsGained",
           "kinds": []
         },
         {
@@ -23880,6 +23893,10 @@
         },
         {
           "site": "src/state/keywordsAndCredits/creditSources.ts#purposeCovers",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/gainCredits.ts#noteCorpAbilityGain",
           "kinds": []
         },
         {

@@ -2227,8 +2227,17 @@ describe("the-automata-initiative", () => {
         s.runner.credits = 5;
         s.corp.credits = 5;
         s.activeSide = "runner";
+        newRemote(s, "remote-1");
+        const { id: sourceId } = putCard(
+          s,
+          "adrian-seis",
+          "server:remote-1:root",
+          {
+            id: "psi-src",
+          },
+        );
         const r = evalEffect(
-          { state: s, sourceId: "psi-src" },
+          { state: s, sourceId },
           fx.do({
             kind: "play_psi_game",
             maxBid: 2,

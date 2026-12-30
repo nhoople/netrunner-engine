@@ -19,15 +19,29 @@
 import { describe, expect, it } from "vitest";
 import type { GameState } from "../../../src/index.js";
 import { anyOrder } from "../../helpers/choices.js";
-import { act, corpInstall, newGame } from "../../helpers/game.js";
+import {
+  type Deal,
+  act,
+  corpInstall,
+  declineOffer,
+  endTurn,
+  newGame,
+  play,
+  runnerInstall,
+  takeOffer,
+  toCorpAction,
+} from "../../helpers/game.js";
 
 /**
  * Corp turn 1: `installs` (Elizabeth Mills in a new remote, Tori Hanzo in
  * the root of HQ, both unrezzed), with Restoring Face in HQ and 3 bad
  * publicity.
  */
-function board(installs: readonly ("elizabeth-mills" | "tori-hanzo")[]) {
-  let s = newGame({ hq: ["restoring-face", ...installs] });
+function board(
+  installs: readonly ("elizabeth-mills" | "tori-hanzo")[],
+  cards: Deal = {},
+) {
+  let s = newGame({ hq: ["restoring-face", ...installs], ...cards });
   for (const c of installs) {
     s = corpInstall(s, `${c}-1`, c === "tori-hanzo" ? { root: "hq" } : "new");
   }
@@ -93,6 +107,46 @@ describe("Restoring Face: reveal and trash 1 installed sysop, executive or clone
       "Trash Elizabeth Mills",
       "Trash Tori Hanzō",
     ]);
+  });
+
+  it("the card is revealed, so Hyoubu Institute gains 1 credit for the turn's first reveal, and both players may see it (CR 1.21.3)", () => {
+    const played = board(["elizabeth-mills"], {
+      corpIdentity: "hyoubu-institute-absolute-clarity",
+    });
+    const credits = played.corp.credits;
+    const s = removeMost(
+      act(played, {
+        type: "choose_option",
+        optionId: "restoring-face:elizabeth-mills-1",
+      }),
+    );
+    expect(s.corp.credits).toBe(credits + 1);
+    expect(
+      s.reveals?.flatMap((event) => event.cards.map((c) => c.title)),
+    ).toEqual(["Elizabeth Mills"]);
+  });
+
+  it("abilities met by the reveal resolve before the card is trashed (CR 9.11.4e): PAD Tap is offered while Elizabeth Mills is still installed", () => {
+    let s = newGame({
+      corpIdentity: "hyoubu-institute-absolute-clarity",
+      hq: ["restoring-face", "elizabeth-mills"],
+      rd: Array<string>(8).fill("ice-wall"),
+      grip: ["pad-tap"],
+    });
+    s = corpInstall(s, "elizabeth-mills-1", "new");
+    s = runnerInstall(endTurn(s), "pad-tap-1");
+    s = toCorpAction(endTurn(s));
+    s.corp.badPublicity = 3;
+    s = takeOffer(
+      play(s, "restoring-face-1"),
+      "restoring-face:elizabeth-mills-1",
+    );
+    expect(s.pendingChoice?.sourceId).toBe("pad-tap-1");
+    expect(s.cards["elizabeth-mills-1"]!.zone).not.toBe("corp:archives");
+    s = removeMost(declineOffer(s));
+    expect(s.cards["elizabeth-mills-1"]!.zone).toBe("corp:archives");
+    expect(s.cards["elizabeth-mills-1"]!.faceup).toBe(true);
+    expect(s.corp.badPublicity).toBe(1);
   });
 
   it("control: with no sysop, executive or clone installed, nothing is trashed and bad publicity stays 3", () => {

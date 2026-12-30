@@ -43,7 +43,7 @@ import {
   paidAbilityOpenIn,
   payCost,
   releaseSetAsideHostedCards,
-  returnSetAsideAdvancements,
+  returnSetAsideCounters,
   returnSetAsideVirusCounters,
 } from "../state/keywordsAndCredits/costs.js";
 import { canPayCost } from "../state/keywordsAndCredits/payability.js";
@@ -201,6 +201,7 @@ function armTrashSetAsideVirus(
   effect: unknown,
 ): void {
   state.pendingTrashSetAsideVirus = undefined;
+  // Stryker disable next-line ConditionalExpression: equivalent: only paying a cost that trashes the card reads what is noted here
   if (!cost.trashSelf) return;
   if ((card.virusCounters ?? 0) <= 0) return;
   if (!effectRefersToSourceVirusCounters(effect)) return;
@@ -273,6 +274,23 @@ function armTrashSetAsideAdvancements(
   state.pendingTrashSetAsideAdvancements = { sourceId: card.id };
 }
 
+/**
+ * Power counters are set aside whatever the ability does (CR 9.5.5): those
+ * that no ability counts change nothing.
+ */
+function armTrashSetAsidePower(
+  state: GameState,
+  card: CardInstance,
+  cost: CostSpec,
+): void {
+  state.pendingTrashSetAsidePower = undefined;
+  // Stryker disable next-line ConditionalExpression: equivalent: only trashing the source as the cost reads the mark
+  if (!cost.trashSelf) return;
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: with no counters, none are set aside
+  if ((card.powerCounters ?? 0) <= 0) return;
+  state.pendingTrashSetAsidePower = { sourceId: card.id };
+}
+
 function effectActsOnSourceAdvancements(effect: unknown): boolean {
   return effectTreeHas(effect, (node) => {
     const action = node as { kind?: string; tally?: { count?: string } };
@@ -296,7 +314,7 @@ function finishTrashAbilityIfResolved(
     return;
   }
   releaseSetAsideHostedCards(state);
-  returnSetAsideAdvancements(state);
+  returnSetAsideCounters(state);
   if (card) delete card.thisServerWhileResolving;
 }
 
@@ -1082,6 +1100,7 @@ export function usePaidAbility(
     }
     resolveGeistAfterTrashCost(state, card, cost);
     const applied = evalEffect(ctx, ability.effect);
+    // Stryker disable next-line CallExpression: equivalent: nothing was set aside above, and only a Corp card notes its server, none of which starts a run
     finishTrashAbilityIfResolved(state, card);
     if (!applied.ok) return fail(applied.error, applied.cites);
     const mods = modifiersFromStartsRun(state, ability.startsRun, cardId);
@@ -1104,6 +1123,7 @@ export function usePaidAbility(
   armTrashSetAsideVirus(state, card, cost, ability.effect);
   armTrashSetAsideHosted(state, card, cost, ability.effect);
   armTrashSetAsideAdvancements(state, card, cost, ability.effect);
+  armTrashSetAsidePower(state, card, cost);
   const choiceBeforeCost = state.pendingChoice;
   const thisServer = serverBeforeTrashCost(state, card, cost);
   // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log

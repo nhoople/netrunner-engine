@@ -1,3 +1,4 @@
+import { gainCredits } from "../state/keywordsAndCredits/gainCredits.js";
 import { canPayToRun } from "../state/run/runInitiateTax.js";
 import { ANY_OTHER_USE } from "../state/keywordsAndCredits/creditSources.js";
 import {
@@ -30,11 +31,7 @@ import {
   answeringWith,
   withoutAsking,
 } from "../state/keywordsAndCredits/creditChoice.js";
-import {
-  activePlayer,
-  cloneState,
-  log,
-} from "../state/setupAndEnd/createGame.js";
+import { cloneState, log } from "../state/setupAndEnd/createGame.js";
 import { currentWindow, effectiveIceStrength } from "../cards/stubs.js";
 import {
   basicRunCost,
@@ -118,7 +115,10 @@ import {
   isInstalledResource,
 } from "../state/keywordsAndCredits/basicTrashResource.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
-import { resolvePendingOnEncounter } from "../state/run/onEncounter.js";
+import {
+  resolvePendingOnEncounter,
+  runnerHasWhenEncounteredInterrupt,
+} from "../state/run/onEncounter.js";
 import { beginBreachAccess } from "../state/access/access.js";
 import { isRunTargetAllowed } from "../state/run/runLegality.js";
 import type {
@@ -157,6 +157,7 @@ import { corpInstallEntersFaceup } from "../state/install/installCorp.js";
 import {
   advanceRunUntilStop,
   finishRunReturnToAction,
+  goOnWithRun,
   jackOut,
   startAccessForAction,
   startPendingStandaloneBreach,
@@ -207,7 +208,11 @@ import {
   goOnTrashingTogether,
   trashCard,
 } from "../state/hostingAndTrash/trash.js";
-import { chooseOption, goOnAfterAnswer } from "./chooseOption.js";
+import {
+  answerInDamageWindow,
+  chooseOption,
+  goOnAfterAnswer,
+} from "./chooseOption.js";
 import { applyAccessAction } from "./accessActions.js";
 
 export function fail(error: string, cites: RuleCite[]): ApplyResult {
@@ -241,7 +246,11 @@ function resumeAfterEncounterStartTrace(
   ) {
     return ok(state);
   }
-  if (state.run.encounter?.onEncounterPending) resolvePendingOnEncounter(state);
+  const enc = state.run.encounter;
+  // Stryker disable next-line all: survivor: the trace has ended the run or bypassed the ice, so nothing waits here until the engine keeps ice that cannot be bypassed (Underway Grid) from being bypassed by it
+  if (enc?.onEncounterPending && !runnerHasWhenEncounteredInterrupt(state))
+    // Stryker disable next-line CallExpression: survivor: as above
+    resolvePendingOnEncounter(state);
   if (
     state.pendingChoice ||
     state.pendingTrashProgram ||
@@ -1085,6 +1094,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
   }
 
   if (next.pendingDamage) {
+    if (next.pendingChoice) return answerInDamageWindow(next, action);
     if (action.type === "use_paid_ability") {
       const paid = usePaidAbility(
         next,
@@ -1241,7 +1251,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       if (bad) return bad;
       const cite =
         next.activeSide === "corp" ? CR.corpBasicCredit : CR.runnerBasicCredit;
-      activePlayer(next).credits += 1;
+      gainCredits(next, next.activeSide, 1, null);
       log(
         next,
         `${next.activeSide} gains 1 credit (CR ${cite.number}, ${CR.gainCredits.number}).`,
@@ -1259,7 +1269,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
               ? c.corpGainsOnFirstRunnerBasicGainCreditEachTurn
               : undefined;
             if (typeof gainAmt === "number" && gainAmt > 0) {
-              next.corp.credits += gainAmt;
+              gainCredits(next, "corp", gainAmt, id);
               next.turn.cpcGeneratorFiredThisTurn = true;
               log(
                 next,
@@ -1936,10 +1946,7 @@ export function continueRunAfterPausedStep(state: GameState): ApplyResult {
     autoWalk(state);
     return advanceFromMidAccess(state);
   }
-  const cont = advanceRunUntilStop(state);
-  if (!cont.ok) return cont;
-  finishRunReturnToAction(cont.state);
-  return cont;
+  return goOnWithRun(state);
 }
 
 /**

@@ -2,6 +2,7 @@
  * Primitive kinds for scoring and forfeiting agendas. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { runnerIsTagged } from "../../state/keywordsAndCredits/tags.js";
 import { markFaceupWithoutRez } from "../../state/rez/active.js";
 import {
@@ -587,7 +588,7 @@ export function applyScoreAndForfeitKinds(
         }
       }
       if (n > 0) {
-        state.corp.credits += n;
+        gainCredits(state, "corp", n, sourceId);
         log(state, `Encrypted Portals — gain ${n}¢ for rezzed code gates.`);
       }
       return { ok: true };

@@ -3,6 +3,7 @@
  * it, and agenda installs. The kind registry (`applyCoreKinds`) dispatches
  * here.
  */
+import { cardsOfPausedDraws } from "../../state/searchAndDeck/pausedDraws.js";
 import { serverIdForIce } from "../../cards/stubs.js";
 import { type EffectCtx, type EvalResult, evalEffect } from "../eval.js";
 import { type Primitive } from "../ir/primitive.js";
@@ -145,8 +146,7 @@ export function applyCorpInstallThenRezOrAdvanceKinds(
 
     case "may_install_drawn_agenda": {
       const agendaId = action.cardId;
-      const setAside =
-        state.pendingDrawSetAside?.cardIds.includes(agendaId) ?? false;
+      const setAside = cardsOfPausedDraws(state).includes(agendaId);
       if (
         !state.corp.hand.includes(agendaId) &&
         !setAside &&
@@ -183,7 +183,7 @@ export function applyCorpInstallThenRezOrAdvanceKinds(
       // install it" (CR 1.21.3, 8.5.16). It may still be set aside by the
       // draw (CR 8.4.5).
       const agendaId = action.cardId;
-      const result = evalEffect(ctx, {
+      return evalEffect(ctx, {
         op: "do",
         // The Corp already chose to (the ability's "may").
         action: {
@@ -193,14 +193,6 @@ export function applyCorpInstallThenRezOrAdvanceKinds(
           required: true,
         },
       });
-      if (
-        state.pendingDrawSetAside &&
-        serverIdForInstalledCorpCard(state, agendaId)
-      ) {
-        state.pendingDrawSetAside.cardIds =
-          state.pendingDrawSetAside.cardIds.filter((id) => id !== agendaId);
-      }
-      return result;
     }
 
     default:

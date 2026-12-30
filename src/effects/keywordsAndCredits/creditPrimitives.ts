@@ -2,19 +2,13 @@
  * Credit pool gain and loss. Card formulas that compute an amount
  * and then add credits stay in eval.ts.
  */
-import { fx } from "../ir/fx.js";
 import {
   creditsInPool,
   loseCredits,
 } from "../../state/keywordsAndCredits/spendCredits.js";
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
-import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { runnerCreditPoolLocked } from "../../state/keywordsAndCredits/runnerCredits.js";
-import {
-  onCorpAbilityGainedCredits,
-  openOfferInTurn,
-} from "../../state/cardFlags/cardDeclarations.js";
-import type { GameState } from "../../state/types/game.js";
 import type { RuleCite } from "../../state/types/restrictions.js";
 import type { Side } from "../../state/types/shared.js";
 import { CR } from "../../timing/labels.js";
@@ -39,7 +33,6 @@ export function applyCreditPrimitive(
   action: Primitive,
   resolveSide: ResolveSide,
   evalEffect: EvalEffect,
-  maybeFireZwickyCreditsGained: (state: GameState, sourceId: string) => void,
 ): PrimResult | null {
   const { state, sourceId } = ctx;
 
@@ -54,35 +47,8 @@ export function applyCreditPrimitive(
         side = tallied.side;
         amount = tallied.amount;
       }
-      const p = side === "corp" ? state.corp : state.runner;
-      p.credits += amount;
+      gainCredits(state, side, amount, sourceId);
       log(state, `${side} gains ${amount}¢ (CR ${CR.gainCredits.number}).`);
-      if (amount > 0 && side === "corp") {
-        maybeFireZwickyCreditsGained(state, sourceId);
-        onCorpAbilityGainedCredits(state);
-        // NASX: whenever the Corp gains credits through a card ability
-        // other than NASX's own (CR 1.2.1). One offer per gain instance
-        // (CR 9.12.2b when the gain is a single instruction).
-        for (const server of Object.values(state.servers)) {
-          for (const id of server.root) {
-            const nasx = state.cards[id];
-            if (
-              id === sourceId ||
-              !nasx?.rezzed ||
-              !nasx.nasxMaySpendUpTo2OnAbilityCreditGainToPlacePower ||
-              abilitiesSuppressed(state, id)
-            ) {
-              continue;
-            }
-            openOfferInTurn(
-              state,
-              id,
-              fx.do({ kind: "may_spend_to_place_power", amount }),
-            );
-            break;
-          }
-        }
-      }
       return { ok: true };
     }
     case "lose_all_credits": {

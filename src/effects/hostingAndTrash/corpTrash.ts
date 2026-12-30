@@ -2,6 +2,7 @@
  * The hooks that fire when a Corp card is trashed to Archives. The trash
  * itself is `trashCard` in `src/state/hostingAndTrash/trash.ts`.
  */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { placePowerCounters } from "../../state/counters/powerCounters.js";
 import { giveTags } from "../../state/keywordsAndCredits/tags.js";
 import { namedAgainInRun } from "../../state/visibility/runCardNames.js";
@@ -459,7 +460,7 @@ function maybeFireYakovCredits(
     // pays if it was rezzed when trashed (CR 9.1.8g).
     const active = id === trashedId ? trashedWasRezzed : Boolean(card?.rezzed);
     if (!active) continue;
-    state.corp.credits += n;
+    gainCredits(state, "corp", n, id);
     log(state, `${card!.title} — gain ${n}¢ (card trashed from this server).`);
   }
 }

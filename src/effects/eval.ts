@@ -43,7 +43,10 @@ import { noteAbilityTree } from "../debug/abilityFire.js";
 import { applyChooseCards } from "./triggers/chooseCards.js";
 import { applyRunPrimitive } from "./run/runPrimitives.js";
 import { applyTagPrimitive } from "./keywordsAndCredits/tagPrimitives.js";
-import { applyDrawPrimitive } from "./searchAndDeck/draw.js";
+import {
+  applyDrawPrimitive,
+  finishDrawBeforeNextInstruction,
+} from "./searchAndDeck/draw.js";
 import { applyCreditPrimitive } from "./keywordsAndCredits/creditPrimitives.js";
 import {
   deferContinuationAfter,
@@ -91,7 +94,6 @@ import {
 } from "../state/triggers/cardLifecycleHooks.js";
 import { trashCard } from "../state/hostingAndTrash/trash.js";
 import { subroutinesBrokenByRunnerCount } from "../state/turnAndActions/break.js";
-import { maybeFireZwickyCreditsGained } from "./keywordsAndCredits/abilityCreditGain.js";
 export {
   fireOnBypassTriggers,
   fireHostRezStateTriggers,
@@ -736,13 +738,7 @@ export function applyPrimitive(ctx: EffectCtx, action: Primitive): EvalResult {
   if (tags) return tags;
   const drawn = applyDrawPrimitive(ctx, action, resolveSide);
   if (drawn) return drawn;
-  const credits = applyCreditPrimitive(
-    ctx,
-    action,
-    resolveSide,
-    evalEffect,
-    maybeFireZwickyCreditsGained,
-  );
+  const credits = applyCreditPrimitive(ctx, action, resolveSide, evalEffect);
   if (credits) return credits;
   const trace = applyTracePrimitive(ctx, action);
   if (trace) return trace;
@@ -768,19 +764,91 @@ export function applyPrimitive(ctx: EffectCtx, action: Primitive): EvalResult {
   };
 }
 
+/** What a sentence can add to a gain or a tag with "and". */
+const JOINED_BY_AND: ReadonlySet<Primitive["kind"]> = new Set([
+  "draw",
+  "end_the_run",
+  "gain_credits",
+  "give_bad_publicity",
+  "give_tags",
+  "look_top_n_stack_may_bottom_one",
+  "lose_credits",
+  "meat_damage",
+  "net_damage",
+  "place_advancements",
+  "remove_tags",
+  "remove_virus_counters",
+] as const);
+
+/**
+ * Cards that print a gain and what comes after it as two sentences, so as two
+ * instructions (CR 9.11.3), or as two options that both resolve
+ * (Predictive Planogram, CR 9.11.4g).
+ */
+const PRINTS_SEPARATE_SENTENCES: ReadonlySet<string> = new Set([
+  "akhet",
+  "anvil",
+  "bulwark",
+  "congratulations",
+  "logjam",
+  "medical-research-fundraiser",
+  "peace-in-our-time",
+  "power-nap",
+  "predictive-planogram",
+  "tree-line",
+]);
+
+/**
+ * Whether the engine reads `next` as part of the printed sentence that `done`
+ * begins, on a card whose data does not say (`oneInstruction`). Credits or
+ * tags followed by one of the kinds above are read as one sentence ("gain 3
+ * and draw 3 cards", "give the Runner 1 tag and do 3 net damage"), except on
+ * the cards above. tests/effects/one-sentence-effects.test.ts lists every
+ * card this joins, each checked against its printed text.
+ */
+export function readAsOneSentence(
+  defId: string | undefined,
+  done: Effect,
+  next: Effect | undefined,
+): boolean {
+  return (
+    done.op === "do" &&
+    (done.action.kind === "gain_credits" || done.action.kind === "give_tags") &&
+    next?.op === "do" &&
+    JOINED_BY_AND.has(next.action.kind) &&
+    // Stryker disable next-line StringLiteral: equivalent: the empty string is on no list
+    !PRINTS_SEPARATE_SENTENCES.has(defId ?? "")
+  );
+}
+
+/**
+ * Whether `next` is the same instruction as `done`, so that no checkpoint
+ * comes between them (CR 9.11.3).
+ */
+function sameInstruction(
+  ctx: EffectCtx,
+  marked: boolean | undefined,
+  done: Effect,
+  next: Effect | undefined,
+): boolean {
+  return (
+    marked ??
+    readAsOneSentence(ctx.state.cards[ctx.sourceId]?.defId, done, next)
+  );
+}
+
 /**
  * The checkpoint between two instructions (CR 10.3.5). An ability it triggers
- * resolves before the next instruction does (CR 9.6.5a, 10.3.2). When that
- * ability waits for an answer, `rest` waits behind it if it says so
- * (`waitsForAbilities`), and this is true.
+ * resolves before the next instruction does (CR 9.6.5a, 10.3.2): when that
+ * ability waits for an answer, `rest` waits behind it, and this is true.
  */
 function checkpointHoldsUp(
   state: GameState,
   rest: PendingEffectContinuation,
 ): boolean {
   const waiting = state.pendingEffectContinuation;
-  const wasBlocked = windowStillResolving(state);
-  if (rest.waitsForAbilities) state.pendingEffectContinuation = null;
+  const wasBlocked = stillWaits(state, rest);
+  state.pendingEffectContinuation = null;
   occurCheckpoint(
     state,
     "instruction",
@@ -788,8 +856,7 @@ function checkpointHoldsUp(
     [CR.resolveAbility],
     rest.sourceId,
   );
-  if (!rest.waitsForAbilities) return false;
-  const holdsUp = !wasBlocked && windowStillResolving(state);
+  const holdsUp = !wasBlocked && stillWaits(state, rest);
   if (holdsUp) deferContinuationAfter(state, rest);
   // Stryker disable next-line ConditionalExpression: equivalent when always true: nothing waiting joins on as nothing
   if (waiting) deferContinuationAfter(state, waiting);
@@ -826,6 +893,7 @@ export function resumePendingEffectContinuation(state: GameState): void {
   const cont = state.pendingEffectContinuation;
   if (!cont) return;
   if (stillWaits(state, cont)) return;
+  finishDrawBeforeNextInstruction(state, cont.windowId);
   state.pendingEffectContinuation = cont.followedBy ?? null;
   if (cont.checkpointFirst && checkpointHoldsUp(state, restOf(cont))) return;
   const r = evalEffect(
@@ -860,6 +928,7 @@ export function resumeContinuationsOfPausedWindows(state: GameState): void {
     const cont = state.pendingEffectContinuation;
     if (!cont?.windowId || !paused.has(cont.windowId)) return;
     if (stillWaits(state, cont)) return;
+    finishDrawBeforeNextInstruction(state, cont.windowId);
     state.pendingEffectContinuation = cont.followedBy ?? null;
     if (cont.checkpointFirst && checkpointHoldsUp(state, restOf(cont))) return;
     const r = resolveInWindow(state, cont.windowId, () =>
@@ -886,6 +955,12 @@ function evalEffect(ctx: EffectCtx, effect: Effect): EvalResult {
         const hadPendingTags = Boolean(ctx.state.pendingTags);
         const hadPendingExpose = Boolean(ctx.state.pendingExpose);
         const hadPendingTrashPrevent = Boolean(ctx.state.pendingTrashPrevent);
+        const joined = sameInstruction(
+          ctx,
+          effect.oneInstruction,
+          e,
+          effect.effects[i + 1],
+        );
         const r = evalEffect(ctx, e);
         if (!r.ok) return r;
         const openedNewDamage =
@@ -913,7 +988,7 @@ function evalEffect(ctx: EffectCtx, effect: Effect): EvalResult {
               sourceId: ctx.sourceId,
               effects: rest,
               windowId: currentReactionWindow(ctx.state)?.id,
-              ...(effect.oneInstruction ? {} : { checkpointFirst: true }),
+              ...(joined ? {} : { checkpointFirst: true }),
               ...(effect.oneInstruction === false
                 ? { waitsForAbilities: true }
                 : {}),
@@ -926,11 +1001,12 @@ function evalEffect(ctx: EffectCtx, effect: Effect): EvalResult {
         // no checkpoint inside it (CR 9.11.3).
         if (
           i + 1 < effect.effects.length &&
-          !effect.oneInstruction &&
+          !joined &&
           checkpointHoldsUp(ctx.state, {
             sourceId: ctx.sourceId,
             effects: effect.effects.slice(i + 1),
             windowId: currentReactionWindow(ctx.state)?.id,
+            // Stryker disable next-line ConditionalExpression: survivor: only a sequence marked as separate instructions waits for the other abilities, until the card data marks each one
             waitsForAbilities: effect.oneInstruction === false,
             // Stryker disable next-line ObjectLiteral: equivalent: no card in the pinned data names the payer in an effect
             ...(ctx.payerSide ? { payerSide: ctx.payerSide } : {}),

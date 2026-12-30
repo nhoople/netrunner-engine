@@ -304,26 +304,6 @@
   },
   {
     "batch": "cr-examples-ch9",
-    "case": "9.12.1c.ex1#b",
-    "observations": [
-      {
-        "key": "::chooser(trashed-card)",
-        "expected": "corp",
-        "engine": "nobody"
-      },
-      {
-        "key": "::zone(Sure Gamble)",
-        "expected": "heap",
-        "engine": "grip"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.5.5",
-    "area": "area 11",
-    "note": "Prāna Condenser's ability trashes it as a cost and then counts its hosted power counters, which are set aside as the cost is paid. The engine does no damage: the counters go with the card"
-  },
-  {
-    "batch": "cr-examples-ch9",
     "case": "9.12.2b.ex1",
     "observations": [
       {
@@ -1480,23 +1460,6 @@
     "note": "The reader expected the Corp to be asked which icebreaker, with Corroder the only one that broke a subroutine this run. The choice is forced (CR 1.15.2b, 1.15.2e) and which icebreakers were used is open information, so moving Corroder without a window changes neither the game nor what a seat learns; no rule requires the window. The expectation was dropped."
   },
   {
-    "batch": "fx-hidden-sweep-2",
-    "case": "10.2.2a-restoring-face-unrezzed-sysop",
-    "observations": [
-      {
-        "key": "pick-batty::revealedToRunner",
-        "expected": [
-          "Marcus Batty"
-        ],
-        "engine": []
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.21.3",
-    "area": "area 15",
-    "note": "Restoring Face's 'Reveal and trash' is a reveal by the Corp (CR 1.21.3; NSG 2025.06 ruling: 'must reveal it to the Runner'). The engine trashes the card faceup (right by CR 4.4.6b) but never calls revealCards, so no reveal is recorded and Hyoubu Institute's first-reveal-each-turn credit does not trigger. Fixing it changes that outcome, so it was not fixed in FX-hidden-sweep-2."
-  },
-  {
     "batch": "fx-search-leaks",
     "case": "8.7.2d-eminent-domain-search-must-find",
     "observations": [
@@ -1707,26 +1670,6 @@
     "rule": "1.16.1c",
     "area": "area 11",
     "note": "Trashing a card as a cost is barred only when a restriction would then no longer be met (CR 1.16.1c). SanSan City Grid lowers the advancement requirement only in its own server, so Azef Protocol's 3 counters are enough without it. The engine counts the reduction as lost wherever the grid is, and refuses the score."
-  },
-  {
-    "batch": "area-15",
-    "case": "9.6.7-tagged-resource-installed#c",
-    "observations": [
-      {
-        "key": "install::zone(Rachel Beckman)",
-        "expected": "heap",
-        "engine": "rig"
-      },
-      {
-        "key": "install::zone(Zona Sul Shipping)",
-        "expected": "heap",
-        "engine": "rig"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.6.7",
-    "area": "area 15",
-    "note": "Tagged by Paparazzi, the Runner installs a card that trashes itself when they are tagged. The engine leaves it installed"
   },
   {
     "batch": "area-15",
@@ -2143,56 +2086,6 @@
     "rule": "10.8.3",
     "area": "area 11",
     "note": "Both players may spend credits on a trace whatever the Runner's link is. The engine resolves the trace at once and trashes the card"
-  },
-  {
-    "batch": "area-15",
-    "case": "5.7.1-comet-accept",
-    "observations": [
-      {
-        "key": "second::legal(second)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "second::runner.credits",
-        "expected": 18,
-        "engine": 14
-      },
-      {
-        "key": "second::runner.heap",
-        "expected": 2,
-        "engine": 1
-      },
-      {
-        "key": "second::runner.grip",
-        "expected": 1,
-        "engine": 2
-      },
-      {
-        "key": "another-action::runner.credits",
-        "expected": 18,
-        "engine": 14
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.2.1",
-    "area": "area 15",
-    "note": "Comet allows a second event without a click after the first resolves. The engine accepts the offer, then asks a click for the second event"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.16.3-cupellation-heartbeat",
-    "observations": [
-      {
-        "key": "run-ends::runner.grip",
-        "expected": 2,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.9.6b",
-    "area": "area 15",
-    "note": "The choice of card to trash for Heartbeat's cost waits until all the damage is suffered, so it prevents none of it"
   },
   {
     "batch": "area-15",

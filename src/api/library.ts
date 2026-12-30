@@ -474,7 +474,6 @@ function setAsideViews(
   for (const id of state.runner.setAside ?? []) push(id);
   for (const id of state.corp.corpSetAside ?? []) push(id);
   for (const id of state.corp.setAside ?? []) push(id);
-  for (const id of state.pendingDrawSetAside?.cardIds ?? []) push(id);
   return out;
 }
 
@@ -546,6 +545,7 @@ function publicRun(
 ): PublicRunState {
   const {
     accessedObjectsThisRun: _objects,
+    accessLeftCardId: _left,
     neutralizeAllThreatsCardId: _nat,
     firstOperationFreeCardId: _kim,
     trashFirstNonAgendaCardId: _crash,

@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is reveal.
  * The effect switch in eval.ts dispatches here.
  */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import { markNotRezzed } from "../../state/rez/active.js";
 import type { GameState } from "../../state/types/game.js";
@@ -474,7 +475,7 @@ export function applyRevealKinds(
       );
       revealCards(state, shown, sourceId);
       const gain = shown.length * action.creditsEach;
-      state.corp.credits += gain;
+      gainCredits(state, "corp", gain, sourceId);
       log(
         state,
         `Reveal ${shown.length} card(s) from HQ → gain ${gain}¢ (${action.creditsEach}¢ each).`,
@@ -657,7 +658,7 @@ export function applyRevealKinds(
         );
       }
       const shown = action.cardIds.filter((id) => inGrip.includes(id));
-      state.runner.credits += shown.length;
+      gainCredits(state, "runner", shown.length, sourceId);
       // Revealed cards are shown to both players and stay in the grip (CR 1.21.3).
       revealCards(state, shown, sourceId);
       log(
@@ -689,23 +690,15 @@ export function applyRevealKinds(
 
     case "reveal_shuffle_agenda_into_rd": {
       // Attitude Adjustment, Gatekeeper, Descent: each pick reveals one agenda
-      // (CR 1.21.3) and gains its credits. "Then shuffle those agendas into
-      // R&D" happens once, after the last pick or Done, so an agenda the Corp
+      // (CR 1.21.3). The credits for all of them are one gain (CR 9.12.2b).
+      // "Then shuffle those agendas into R&D" happens once, after the last pick or Done, so an agenda the Corp
       // chose is never left unshuffled (CR 1.2.1, 1.21.6).
       const creditsEach = action.creditsEach ?? 0;
       const card = action.cardId ? state.cards[action.cardId] : undefined;
       const chosen = [...action.exclude];
       if (card && card.type === "agenda") {
         revealCards(state, [card.id], sourceId);
-        if (creditsEach > 0) {
-          state.corp.credits += creditsEach;
-          log(
-            state,
-            `Reveal ${card.title}, gain ${creditsEach}¢ → ${state.corp.credits}¢.`,
-          );
-        } else {
-          log(state, `Reveal ${card.title}.`);
-        }
+        log(state, `Reveal ${card.title}.`);
       }
       if (
         action.cardId &&
@@ -721,6 +714,35 @@ export function applyRevealKinds(
           creditsEach,
         );
         return { ok: true };
+      }
+      const gain = creditsEach * chosen.length;
+      // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: with nothing revealed, the second part gains and shuffles nothing
+      if (gain > 0 && !action.revealsDone) {
+        // Attitude Adjustment's reveals are one sentence and its gain and
+        // shuffle the next: abilities that met their condition on the reveals
+        // resolve between the two (CR 9.11.3, 10.3.5).
+        return evalEffect(ctx, {
+          op: "seq",
+          oneInstruction: false,
+          effects: [
+            { op: "seq", effects: [] },
+            {
+              op: "do",
+              action: {
+                kind: "reveal_shuffle_agenda_into_rd",
+                remainingAfter: 0,
+                exclude: chosen,
+                creditsEach,
+                revealsDone: true,
+              },
+            },
+          ],
+        });
+      }
+      // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: a gain of 0 is no gain
+      if (gain > 0) {
+        gainCredits(state, "corp", gain, sourceId);
+        log(state, `Gain ${gain}¢ → ${state.corp.credits}¢.`);
       }
       for (const id of chosen) {
         if (state.cards[id]?.type !== "agenda") continue;
@@ -765,7 +787,7 @@ export function applyRevealKinds(
         card.faceup = false;
         markNotRezzed(card);
         const ap = card.agendaPoints ?? 0;
-        state.corp.credits += ap;
+        gainCredits(state, "corp", ap, sourceId);
         shuffleInPlace(state, state.corp.deck);
         revealCards(state, [card.id], sourceId);
         log(

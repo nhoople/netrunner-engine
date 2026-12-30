@@ -110,9 +110,11 @@ export type TrashPrimitive =
     }
   /**
    * Trash any number of rezzed Corp cards; give the Runner 1 tag per
-   * card trashed (Mutually Assured Destruction). Iterative Corp choice.
+   * card trashed (Mutually Assured Destruction). The Corp chooses the cards
+   * one at a time (`chosen`, then `done`); they are trashed together
+   * (CR 9.12.2a).
    */
-  | { kind: "trash_any_rezzed_give_tags" }
+  | { kind: "trash_any_rezzed_give_tags"; chosen?: string[]; done?: boolean }
   /** Leaf: trash one looked R&D card during Cultivate. */
   | { kind: "trash_cultivate_looked"; cardId: string }
   | { kind: "trash_self" }
@@ -286,6 +288,8 @@ export type TrashPrimitive =
       cardId: string;
       /** The ability revealed the card, so it goes to Archives faceup (CR 1.21.6, 4.4.6b). */
       revealed?: boolean;
+      /** It was revealed before this trash, which leaves it faceup (CR 1.21.6, 4.4.6b). */
+      faceup?: boolean;
     }
   | { kind: "trash_rezzed_ice_additional_cost" }
   | { kind: "trash_per_tag" }
@@ -391,8 +395,8 @@ export type TrashPrimitive =
   | { kind: "trash_sadaka_hq_resolve"; cardId: string }
   | { kind: "trash_sadaka_resource"; cardId: string }
   | { kind: "trash_installed_not_matching_runner_identity_faction" }
-  | { kind: "trash_any_rezzed_gain_3_each" }
-  | { kind: "trash_rezzed_card"; cardId: string }
+  /** The same choice of cards, for 3 credits each (Liquidation). */
+  | { kind: "trash_any_rezzed_gain_3_each"; chosen?: string[]; done?: boolean }
   | { kind: "trash_chronos_pick"; cardId: string }
   | { kind: "trash_hq_gain_credits" }
   | { kind: "trash_hq_tick" }

@@ -294,6 +294,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       optionId: "shuffle:hq-1",
     });
     if (!after.ok) throw new Error(after.error);
+    expect(
+      after.state.pendingChoice!.options.find((o) => o.id === "done")!.label,
+    ).toBe("Done (draw 1)");
     after = applyAction(after.state, {
       type: "choose_option",
       optionId: "done",
@@ -301,6 +304,36 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     if (!after.ok) throw new Error(after.error);
     expect(after.state.corp.hand.length).toBe(2); // 1 kept + 1 drawn
     expect(after.state.corp.deck.length).toBe(3); // 3 - 1 drawn + 1 shuffled
+  });
+
+  it("Special Report: 2 shuffled is 2 drawn, and its next resolution counts from 0", () => {
+    let s = createInitialState();
+    put(s, "special-report", "sr-1", "corp:play-area");
+    const hq = ["hq-1", "hq-2", "hq-3"];
+    for (const id of hq) put(s, "hedge-fund", id, "corp:hq");
+    const rd = Array.from({ length: 6 }, (_, i) => `rd-${i}`);
+    for (const id of rd) put(s, "hedge-fund", id, "corp:rd");
+    setZone(s, "corp:hq", hq);
+    setZone(s, "corp:rd", rd);
+    const choose = (optionId: string) => {
+      const r = applyAction(s, { type: "choose_option", optionId });
+      if (!r.ok) throw new Error(r.error);
+      s = r.state;
+    };
+    const done = () =>
+      s.pendingChoice!.options.find((o) => o.id === "done")!.label;
+    runKind(s, "sr-1", "shuffle_any_hq_draw");
+    choose("shuffle:hq-1");
+    choose("shuffle:hq-2");
+    expect(done()).toBe("Done (draw 2)");
+    choose("done");
+    expect(s.corp.hand).toHaveLength(3); // 1 kept + 2 drawn
+    expect(s.corp.deck).toHaveLength(6); // 6 - 2 drawn + 2 shuffled
+
+    runKind(s, "sr-1", "shuffle_any_hq_draw");
+    expect(done()).toBe("Done (draw 0)");
+    choose("done");
+    expect(s.corp.hand).toHaveLength(3);
   });
 
   it("Mark Yale: spend an agenda counter from a scored agenda to gain 2", () => {
@@ -1735,8 +1768,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       sourceId: "some-ice",
     } as GameState["pendingDamage"];
     runKind(s, "hb-1", "trash_installed_prevent_damage", { amount: 1 });
-    // applyAction refuses to resolve choices while damage is pending, so
-    // resolve the choice effect directly (same pattern as Recon Drone).
+    // This state is built by hand, so the choice's effect runs directly;
+    // credit-payment-waits.test.ts answers the choice through play.
     const opt = s.pendingChoice?.options.find((o) => o.id === "hb:prog-1");
     if (!opt) throw new Error("expected hb:prog-1 option");
     s.pendingChoice = null;
@@ -5747,6 +5780,22 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(s.runner.credits).toBe(5);
   });
 
+  it("Another Day, Another Paycheck: a successful trace pays nothing", () => {
+    const s = createInitialState();
+    put(s, "another-day-another-paycheck", "adap-1", "runner:play-area");
+    put(s, "nisei-mk-ii", "nisei-1", "runner:score");
+    setZone(s, "runner:score", ["nisei-1"]);
+    s.runner.credits = 3;
+    s.corp.credits = 3;
+    setLink(s, 0);
+    runKind(s, "adap-1", "force_trace_then_gain_credits");
+    s.trace!.corpSpent = 1;
+    const resolved = resolveTrace(s);
+    if (!resolved.ok) throw new Error(resolved.error);
+    expect(s.trace).toBeFalsy();
+    expect(s.runner.credits).toBe(3);
+  });
+
   it("Power to the People: arms first-agenda-access credits for the turn", () => {
     const s = createInitialState();
     put(s, "power-to-the-people", "ptp-1", "runner:play-area");
@@ -5840,8 +5889,6 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     if (!after.ok) throw new Error(after.error);
     expect(after.state.cards["ti-1"]?.hostId).toBe("nisei-1");
     expect(after.state.cards["nisei-1"]?.faceup).toBe(true);
-    // The +1 on advance is the hosted card's own ability, not the agenda's.
-    expect(after.state.cards["nisei-1"]?.gainCreditsOnAdvance).toBeUndefined();
   });
 
   it("On the Lam: hosts on an installed resource as a condition", () => {

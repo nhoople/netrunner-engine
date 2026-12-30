@@ -275,6 +275,13 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
   }
 
   if (state.pendingDamage) {
+    // A choice an interrupt opened is answered first (CR 9.5.7b, 9.9.6b).
+    if (state.pendingChoice) {
+      for (const opt of state.pendingChoice.options) {
+        actions.push({ type: "choose_option", optionId: opt.id });
+      }
+      return actions;
+    }
     // No pass while a mandatory interrupt is still pending and relevant
     // (CR 9.2.9f, 9.6.9b): Muresh Bodysuit.
     if (pendingMandatoryDamageInterrupts(state).length === 0) {

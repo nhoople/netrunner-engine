@@ -97,6 +97,11 @@ const ALLOWLIST: Array<{
     why: "spendCredits and loseCredits, the one way credits are paid or lost (CR 1.10.3b, 1.10.3c)",
   },
   {
+    path: "src/state/keywordsAndCredits/gainCredits.ts",
+    properties: ["credits"],
+    why: "gainCredits, the one way a player gains credits (CR 1.10.3a)",
+  },
+  {
     path: "src/state/keywordsAndCredits/recurringCredits.ts",
     properties: ["recurringCredits"],
     why: "the one way recurring credits are placed and refilled (CR 1.10.5a)",
@@ -299,20 +304,24 @@ describe("procedure write guard (CR audit Phase 2)", () => {
     expect(helperLocationWrites).toEqual([]);
   });
 
-  it("credits paid or lost outside spendCredits.ts fail the guard, even in a helper module (CR 1.10.3b, 1.10.3c)", () => {
+  it("credits gained, paid or lost outside gainCredits.ts and spendCredits.ts fail the guard, even in a helper module (CR 1.10.3a, 1.10.3b, 1.10.3c)", () => {
     const credit = scanDirectWrites(SAMPLE).filter((w) =>
       CREDIT_PROPERTIES.includes(w.property),
     );
-    // The payments and not the gains.
+    // The payments and the gain, and not the placement on a card.
     expect(credit.map((w) => w.property)).toEqual([
       "credits",
       "recurringCredits",
       "badPublicityFund",
+      "credits",
     ]);
     for (const w of credit) {
       const helpers = ALLOWLIST.filter((a) => allowed(a.path, w.property));
       expect(helpers.map((a) => a.path)).toEqual([
         "src/state/keywordsAndCredits/spendCredits.ts",
+        ...(w.property === "credits"
+          ? ["src/state/keywordsAndCredits/gainCredits.ts"]
+          : []),
         // Placing and refilling them is not paying (CR 1.10.5a).
         ...(w.property === "recurringCredits"
           ? ["src/state/keywordsAndCredits/recurringCredits.ts"]

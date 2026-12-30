@@ -4,6 +4,7 @@
  * (`applyCoreKinds`) dispatches here.
  */
 import { installedAbilitiesActive } from "../../state/continuous/abilities.js";
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { placePowerCounters } from "../../state/counters/powerCounters.js";
 import { loadCounters } from "../../state/keywordsAndCredits/loadAndEmpty.js";
 import {
@@ -71,34 +72,6 @@ function runnerHasInstalledSubtype(state: GameState, subtype: string): boolean {
       .map((s) => s.toLowerCase())
       .includes(subtype),
   );
-}
-
-/** Indian Union Stock Exchange: rez/play out-of-faction → gain credits. */
-export function fireSiAfterCorpRezOrPlay(
-  state: GameState,
-  cardId: string,
-): void {
-  const played = state.cards[cardId];
-  if (!played) return;
-  const idFaction = state.cards[state.corp.identityId]?.faction;
-  for (const server of Object.values(state.servers)) {
-    for (const rid of server.root) {
-      const exchange = state.cards[rid];
-      if (!exchange?.rezzed) continue;
-      const gain = exchange.onRezOrPlayOutOfFactionGainCredits;
-      if (typeof gain !== "number") continue;
-      const cardFaction = played.faction;
-      const isSelf = cardId === rid;
-      const isOutOfFaction =
-        Boolean(idFaction) && Boolean(cardFaction) && cardFaction !== idFaction;
-      if (!isSelf && !isOutOfFaction) continue;
-      state.corp.credits += gain;
-      log(
-        state,
-        `${exchange.title} — rez/play ${played.title}: gain ${gain}¢.`,
-      );
-    }
-  }
 }
 
 export function applyKeywordAndCreditKinds(
@@ -384,7 +357,7 @@ export function applyKeywordAndCreditKinds(
     case "resolve_diversion_of_funds": {
       if (state.run) state.run.skipBreach = true;
       const lose = loseCredits(state, "corp", action.loseAmount, sourceId);
-      state.runner.credits += lose;
+      gainCredits(state, "runner", lose, sourceId);
       log(
         state,
         `Diversion of Funds — Corp loses ${lose}¢; Runner gains ${lose}¢.`,
@@ -396,7 +369,7 @@ export function applyKeywordAndCreditKinds(
       const tags = effectiveRunnerTags(state);
       const want = tags * 3;
       const lost = loseCredits(state, "runner", want, sourceId);
-      state.corp.credits += lost;
+      gainCredits(state, "corp", lost, sourceId);
       log(
         state,
         `Market Forces — Runner loses ${lost}¢ (${tags} tag(s) × 3); Corp gains ${lost}¢.`,
@@ -682,7 +655,7 @@ export function applyKeywordAndCreditKinds(
     }
     case "gain_credits_equal_to_last_purged_viruses": {
       const n = state.turn.lastVirusCountersPurged ?? 0;
-      state.runner.credits += n;
+      gainCredits(state, "runner", n, sourceId);
       log(
         state,
         `${source?.title ?? "Acacia"} — gain ${n}¢ (virus counters purged) → ${state.runner.credits}¢.`,
@@ -729,7 +702,7 @@ export function applyKeywordAndCreditKinds(
         return { ok: false, error: "No agenda counter to spend.", cites: [] };
       }
       card.agendaCounters = (card.agendaCounters ?? 0) - 1;
-      state.corp.credits += 2;
+      gainCredits(state, "corp", 2, sourceId);
       noteCorpSpentAgendaCounters(state, 1);
       log(state, `Mark Yale — spend agenda counter on ${card.title}; gain 2¢.`);
       return { ok: true };
@@ -759,7 +732,7 @@ export function applyKeywordAndCreditKinds(
       const amount = (action as { amount: number }).amount;
       const unused = memoryLimit(state) - usedMemory(state);
       if (unused >= threshold) {
-        state.runner.credits += amount;
+        gainCredits(state, "runner", amount, sourceId);
         log(state, `Data Folding — gain ${amount}¢ (${unused} unused MU).`);
       }
       return { ok: true };
@@ -861,7 +834,7 @@ export function applyKeywordAndCreditKinds(
     case "gain_personalized_portal": {
       const grip = state.runner.hand.length;
       const n = Math.floor(grip / 2);
-      state.corp.credits += n;
+      gainCredits(state, "corp", n, sourceId);
       log(
         state,
         `${source?.title ?? "Personalized Portal"} — gain ${n}¢ (${grip} in grip).`,
@@ -872,7 +845,7 @@ export function applyKeywordAndCreditKinds(
     case "gain_reality_threedee_credits": {
       const tagged = runnerIsTagged(state);
       const amount = tagged ? 2 : 1;
-      state.corp.credits += amount;
+      gainCredits(state, "corp", amount, sourceId);
       log(
         state,
         `Reality Threedee — gain ${amount}¢ (${tagged ? "tagged" : "untagged"}).`,
@@ -886,7 +859,7 @@ export function applyKeywordAndCreditKinds(
         log(state, `Tapwrm — Corp has <5¢; gain 0.`);
         return { ok: true };
       }
-      state.runner.credits += gainAmt;
+      gainCredits(state, "runner", gainAmt, sourceId);
       log(
         state,
         `Tapwrm — gain ${gainAmt}¢ (Corp has ${state.corp.credits}¢).`,
@@ -1021,7 +994,7 @@ export function applyKeywordAndCreditKinds(
         log(state, `Standard Procedure — reveal ${c.title}.`);
       }
       const gainAmt = n * 2;
-      state.corp.credits += gainAmt;
+      gainCredits(state, "corp", gainAmt, sourceId);
       log(
         state,
         `Standard Procedure — gain ${gainAmt}¢ (${n} ${action.cardType}).`,
@@ -1108,7 +1081,7 @@ export function applyKeywordAndCreditKinds(
       const runs = state.turn.successfulRunCountThisTurn ?? 0;
       const gain = runs * 2;
       if (gain > 0) {
-        state.runner.credits += gain;
+        gainCredits(state, "runner", gain, sourceId);
         log(
           state,
           `Three Steps Ahead — gain ${gain}¢ (${runs} successful runs).`,
@@ -1181,7 +1154,7 @@ export function applyKeywordAndCreditKinds(
       const corp = agendaPointsFor(state, "corp");
       const run = agendaPointsFor(state, "runner");
       if (corp > run) {
-        state.runner.credits += 2;
+        gainCredits(state, "runner", 2, sourceId);
         log(state, `Iain Stirling — gain 2¢ (Corp ahead on agenda).`);
       }
       return { ok: true };
@@ -1202,7 +1175,7 @@ export function applyKeywordAndCreditKinds(
     }
     case "gain_credits_twice_secret_spend": {
       const spent = state.turn.revealedBids!.runner;
-      state.runner.credits += 2 * spent;
+      gainCredits(state, "runner", 2 * spent, sourceId);
       log(state, `Push Your Luck — Corp guessed wrong; gain ${2 * spent}¢.`);
       return { ok: true };
     }
@@ -1336,7 +1309,7 @@ export function applyKeywordAndCreditKinds(
       // "for each bad publicity removed this way" (CR 1.2.4)
       const x = removeBadPublicity(state, state.lastForfeitedAgendaPoints ?? 0);
       if (x > 0) {
-        state.corp.credits += x;
+        gainCredits(state, "corp", x, sourceId);
         log(state, `Sacrifice — gain ${x}¢.`);
       } else {
         log(state, `Sacrifice — no bad publicity to remove.`);
@@ -1348,10 +1321,10 @@ export function applyKeywordAndCreditKinds(
         state,
         sourceId,
         0,
-        fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
+        // If successful, nothing happens.
+        { op: "seq", effects: [] },
         fx.do({
           kind: "gain_credits_equal_to_agenda_points_both_score_areas",
-          side: "runner",
         }),
       );
       log(state, `Another Day, Another Paycheck — force Corp Trace[0].`);
@@ -1509,7 +1482,7 @@ export function applyKeywordAndCreditKinds(
       const gain =
         iceId && state.cards[iceId] ? quoteRezCost(state, iceId).cost : 0;
       if (gain > 0) {
-        state.runner.credits += gain;
+        gainCredits(state, "runner", gain, sourceId);
         log(state, `Nasir Meidan — Runner gains ${gain}¢.`);
       }
       return { ok: true };
@@ -1555,7 +1528,7 @@ export function applyKeywordAndCreditKindsWhenSourceExists(
         log(state, `Expo Grid — no rezzed asset in this server root.`);
         return { ok: true };
       }
-      state.corp.credits += 1;
+      gainCredits(state, "corp", 1, sourceId);
       log(state, `Expo Grid — gain 1¢ → ${state.corp.credits}¢.`);
       return { ok: true };
     }

@@ -2,6 +2,10 @@
  * Priority windows, passing priority, and the discard phase.
  * Drawing one card is shared with the basic draw action.
  */
+import {
+  passSecondEvent,
+  playingSecondEvent,
+} from "../state/turnAndActions/secondEvent.js";
 import { effectiveMaxHandSize } from "../state/continuous/handSize.js";
 import {
   commitDraw,
@@ -92,6 +96,10 @@ export function passWindow(state: GameState): ApplyResult {
     return fail("Prevent or accept pending end the run before passing.", [
       CR.endTheRun,
     ]);
+  }
+  if (playingSecondEvent(state)) {
+    passSecondEvent(state);
+    return { ok: true, state };
   }
   if (state.pendingTrashProgram) {
     return fail("Choose a program to trash before passing.", [CR.trashing]);

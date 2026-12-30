@@ -1650,10 +1650,14 @@ describe("The Zwicky Group: Invisible Hands (CR 9.6.5a, 9.11.3, 10.3.5)", () => 
     return s;
   }
 
-  it.skip("The Zwicky Group: its extra draw is offered only after Mindscaping's 4 credits and 2 cards (ruling 1; filed, area 11, CR 9.11.3: it is offered between the credits and the draw)", () => {
-    expect(mindscaping().corp.hand).toEqual(
-      expect.arrayContaining(["ice-wall-1", "enigma-1"]),
-    );
+  it("The Zwicky Group: its extra draw is offered only after Mindscaping's 4 credits and 2 cards (ruling 1, CR 9.11.3)", () => {
+    // The 2 cards count as drawn while they are set aside (CR 8.4.5a), and the
+    // offer opens at the draw's checkpoint (CR 8.4.5b).
+    const s = mindscaping();
+    for (const id of ["ice-wall-1", "enigma-1"]) {
+      expect(s.cards[id]!.zone).toBe("corp:set-aside");
+    }
+    expect(s.corp.deck.slice(0, 2)).toEqual(["pad-campaign-1", "vanilla-1"]);
   });
 
   it("The Zwicky Group: the card drawn with the identity can be the one Mindscaping puts back on R&D (ruling 1)", () => {

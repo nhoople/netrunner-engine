@@ -2,6 +2,8 @@
  * Primitive kinds for trashing installed Corp cards. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { powerCountersOnSource } from "../../state/counters/powerCounters.js";
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { runnerTrashCostForCard } from "../../cards/stubs.js";
 import { rezzedCardsWithTrashCost } from "../../state/keywordsAndCredits/costs.js";
 import { withCostCheckpoint } from "../../legality/checkpoints.js";
@@ -19,6 +21,9 @@ import {
   type EffectCtx,
 } from "../eval.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
+import { deferContinuationAfter } from "../continuation.js";
+import { currentReactionWindow } from "../../state/triggers/pendingAbilities.js";
+import { payByTrashingSource } from "../keywordsAndCredits/paidOptions.js";
 import { type Effect } from "../ir/effect.js";
 import { fx } from "../ir/fx.js";
 import { type Primitive } from "../ir/primitive.js";
@@ -46,11 +51,7 @@ import { revealCards, lookAtCards } from "../../state/visibility/reveal.js";
 import { installedRunnerIds } from "../visibility/visibilityKinds.js";
 import { random } from "../../state/rng.js";
 import type { ServerId } from "../../state/types/servers.js";
-import {
-  bmCounter,
-  setBmCounter,
-  applyDeckOrderKinds,
-} from "../searchAndDeck/deckOrderKinds.js";
+import { applyDeckOrderKinds } from "../searchAndDeck/deckOrderKinds.js";
 import { installedTrashCostPool } from "../../state/keywordsAndCredits/costs.js";
 import { askAdditionalTrashCost } from "../../state/access/additionalTrashCost.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
@@ -86,6 +87,51 @@ function rfgFromHeap(state: EffectCtx["state"], cardId: string): void {
   if (!state.removedFromGame.includes(cardId)) {
     state.removedFromGame.push(cardId);
   }
+}
+
+/**
+ * "Trash any number of your rezzed cards" (Liquidation, Mutually Assured
+ * Destruction): the Corp chooses the cards one at a time, and once it is done
+ * they are trashed together (CR 9.12.2a). Returns the ids trashed, or null
+ * while the Corp still chooses.
+ */
+function trashAnyOfYourRezzed(
+  ctx: EffectCtx,
+  action: Extract<
+    Primitive,
+    { kind: "trash_any_rezzed_give_tags" | "trash_any_rezzed_gain_3_each" }
+  >,
+  text: { optionPrefix: string; reward: string; prompt: string },
+): string[] | null {
+  const { state, sourceId } = ctx;
+  // Stryker disable next-line ArrayDeclaration: equivalent: an id of no card is never trashed or offered
+  const chosen = action.chosen ?? [];
+  const left = Object.values(state.servers)
+    .flatMap((server) => [...server.ice, ...server.root])
+    .filter((id) => state.cards[id]!.rezzed && !chosen.includes(id));
+  if (!action.done && left.length > 0) {
+    openPendingChoose(state, {
+      sourceId,
+      chooser: "corp",
+      options: [
+        ...left.map((id) => ({
+          id: `${text.optionPrefix}:${id}`,
+          label: `Trash ${state.cards[id]!.title} (${text.reward})`,
+          effect: fx.do({ kind: action.kind, chosen: [...chosen, id] }),
+        })),
+        {
+          id: "done",
+          label: "Done",
+          effect: fx.do({ kind: action.kind, chosen, done: true }),
+        },
+      ],
+      logLine: text.prompt,
+    });
+    return null;
+  }
+  return trashCardsTogether(state, chosen, {
+    by: controllerOf(state, sourceId),
+  });
 }
 
 export function applyCorpInstalledTrashKinds(
@@ -381,61 +427,23 @@ export function applyCorpInstalledTrashKinds(
     }
 
     case "trash_any_rezzed_give_tags": {
-      const targets: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of [...server.ice, ...server.root]) {
-          const c = state.cards[id];
-          if (!c || c.side !== "corp" || !c.rezzed) continue;
-          targets.push(id);
-        }
-      }
-      if (targets.length === 0) {
-        log(
-          state,
-          `Trash any rezzed — no rezzed Corp cards (CR ${CR.trashing.number}).`,
-        );
-        return { ok: true };
-      }
-      const options: Array<{ id: string; label: string; effect: Effect }> =
-        targets.map((id) => {
-          const title = state.cards[id]!.title;
-          return {
-            id: `trash-tag:${id}`,
-            label: `Trash ${title} (give 1 tag)`,
-            effect: {
-              op: "seq" as const,
-              effects: [
-                {
-                  op: "do" as const,
-                  action: { kind: "trash_corp_card" as const, cardId: id },
-                },
-                {
-                  op: "do" as const,
-                  action: { kind: "give_tags" as const, amount: 1 },
-                },
-                {
-                  op: "do" as const,
-                  action: { kind: "trash_any_rezzed_give_tags" as const },
-                },
-              ],
-            },
-          };
-        });
-      options.push({
-        id: "done",
-        label: "Done",
-        effect: {
-          op: "do",
-          action: { kind: "gain_credits", side: "corp", amount: 0 },
-        },
+      // Mutually Assured Destruction. Two sentences: the chosen cards are
+      // trashed together, then the Runner is given all the tags at once
+      // (CR 9.11.3, 9.12.2a, 9.12.2b).
+      const trashed = trashAnyOfYourRezzed(ctx, action, {
+        optionPrefix: "trash-tag",
+        reward: "give 1 tag",
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+        prompt: `${source.title} — trash any number of rezzed cards, 1 tag each (CR ${CR.trashing.number}, ${CR.tags.number}).`,
       });
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options,
-        logLine: `${source.title} — trash any number of rezzed cards, 1 tag each (CR ${CR.trashing.number}, ${CR.tags.number}).`,
+      // Stryker disable next-line ConditionalExpression: equivalent: with no card trashed, giving 0 tags gives none
+      if (!trashed || trashed.length === 0) return { ok: true };
+      return evalEffect(ctx, {
+        op: "seq",
+        // Stryker disable next-line BooleanLiteral: survivor: the trash has ended its own instruction by now, so abilities it met are asked first either way
+        oneInstruction: false,
+        effects: [{ op: "seq", effects: [] }, fx.giveTags(trashed.length)],
       });
-      return { ok: true };
     }
 
     case "trash_project_ares_next": {
@@ -882,7 +890,7 @@ export function applyCorpInstalledTrashKinds(
         return { ok: true };
       }
       trashCard(state, action.cardId, { by: source.side });
-      state.corp.credits += action.amount;
+      gainCredits(state, "corp", action.amount, sourceId);
       log(
         state,
         `${source.title} — trash ${card.title}, gain ${action.amount}¢.`,
@@ -1161,7 +1169,7 @@ export function applyCorpInstalledTrashKinds(
       // Capture host server before trash (Ganked! leaves the root).
       const host = serverHostingCard(state, sourceId);
       const serverId = host?.id ?? state.run?.attackedServerId;
-      trashCard(state, sourceId, { by: source.side });
+      payByTrashingSource(ctx);
       log(state, `${source.title} trashed (CR ${CR.trashing.number}).`);
       if (!serverId || !state.run) {
         log(
@@ -1182,24 +1190,26 @@ export function applyCorpInstalledTrashKinds(
         );
         return { ok: true };
       }
-      if (iceIds.length === 1) {
-        return applyPrimitive(ctx, {
-          kind: "set_reencounter_ice",
-          iceId: iceIds[0]!,
-        });
-      }
-      openPendingChoose(state, {
+      const encounter = (iceId: string): Effect =>
+        fx.do({ kind: "set_reencounter_ice", iceId });
+      const rest: Effect =
+        iceIds.length === 1
+          ? encounter(iceIds[0]!)
+          : {
+              op: "choose",
+              chooser: "corp",
+              options: iceIds.map((id) => ({
+                id: `ganked-encounter:${id}`,
+                label: `Runner encounters ${state.cards[id]!.title}`,
+                effect: encounter(id),
+              })),
+            };
+      // A choice that the cost's checkpoint opened comes first (CR 10.3.4).
+      // Its window's other abilities wait until it has finished (CR 9.2.8d).
+      deferContinuationAfter(state, {
         sourceId,
-        chooser: "corp",
-        options: iceIds.map((id) => ({
-          id: `ganked-encounter:${id}`,
-          label: `Runner encounters ${state.cards[id]!.title}`,
-          effect: {
-            op: "do" as const,
-            action: { kind: "set_reencounter_ice" as const, iceId: id },
-          },
-        })),
-        logLine: `${source.title} — choose rezzed ice protecting ${serverId} for encounter.`,
+        windowId: currentReactionWindow(state)?.id,
+        effects: [rest],
       });
       return { ok: true };
     }
@@ -1214,12 +1224,12 @@ export function applyCorpInstalledTrashKinds(
     }
 
     case "trash_per_power": {
-      const n = source?.powerCounters ?? 0;
+      const n = powerCountersOnSource(state, sourceId);
       if (n <= 0) {
         log(state, `Estelle Moon — no power counters.`);
         return { ok: true };
       }
-      state.corp.credits += 2 * n;
+      gainCredits(state, "corp", 2 * n, sourceId);
       log(state, `Estelle Moon — gain ${2 * n}¢ and draw ${n}.`);
       return evalEffect(ctx, fx.draw("corp", n));
     }
@@ -1229,7 +1239,7 @@ export function applyCorpInstalledTrashKinds(
       // follows it before the credits are gained (CR 1.16.3).
       withCostCheckpoint(state, sourceId, () => rfgCard(state, action.cardId));
       const n = action.credits ?? 2;
-      state.runner.credits += n;
+      gainCredits(state, "runner", n, sourceId);
       log(
         state,
         `Bloo Moose — RFG ${state.cards[action.cardId]?.title ?? action.cardId}; gain ${n}¢ → ${state.runner.credits}¢.`,
@@ -1486,7 +1496,7 @@ export function applyCorpInstalledTrashKinds(
         }
       }
       if (trashed > 0) {
-        state.runner.credits += trashed * 4;
+        gainCredits(state, "runner", trashed * 4, sourceId);
         log(state, `Embezzle — gain ${trashed * 4}¢.`);
       }
       return { ok: true };
@@ -1575,59 +1585,24 @@ export function applyCorpInstalledTrashKinds(
       // it (CR 1.2.1, 1.16.2).
       const gainAmt = runnerTrashCostForCard(state, id);
       trashCard(state, id, { by: controllerOf(state, sourceId) });
-      state.corp.credits += gainAmt;
+      gainCredits(state, "corp", gainAmt, sourceId);
       log(state, `Product Recall — trash ${card.title}; gain ${gainAmt}¢.`);
       return { ok: true };
     }
 
     case "trash_any_rezzed_gain_3_each": {
-      const targets: string[] = [];
-      for (const server of Object.values(state.servers)) {
-        for (const id of [...server.ice, ...server.root]) {
-          const c = state.cards[id];
-          if (c?.rezzed) targets.push(id);
-        }
-      }
-      const trashed = bmCounter(source, "bmLiquidated");
-      if (targets.length === 0) {
-        log(state, `Liquidation — no rezzed cards.`);
-        return { ok: true };
-      }
-      openPendingChoose(state, {
-        sourceId,
-        chooser: "corp",
-        options: [
-          ...targets.map((id) => ({
-            id: `liq:${id}`,
-            label: `Trash ${state.cards[id]!.title} (+3¢)`,
-            effect: fx.do({
-              kind: "trash_rezzed_card",
-              cardId: id,
-            }),
-          })),
-          {
-            id: "done",
-            label: `Done (gained ${trashed * 3}¢)`,
-            effect: fx.do({ kind: "gain_credits", side: "corp", amount: 0 }),
-          },
-        ],
+      // Liquidation. One sentence: the chosen cards are trashed together, and
+      // the credits for all of them are one gain (CR 9.12.2a, 9.12.2b).
+      const trashed = trashAnyOfYourRezzed(ctx, action, {
+        optionPrefix: "liq",
+        reward: "+3¢",
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+        prompt: `${source.title} — trash any number of rezzed cards, 3¢ each (CR ${CR.trashing.number}).`,
       });
+      if (!trashed) return { ok: true };
+      gainCredits(state, "corp", 3 * trashed.length, sourceId);
+      log(state, `${source.title} — gain ${3 * trashed.length}¢.`);
       return { ok: true };
-    }
-
-    case "trash_rezzed_card": {
-      const cardId = action.cardId;
-      const card = state.cards[cardId];
-      if (!card?.rezzed) return { ok: true };
-      trashCard(state, cardId, { by: controllerOf(state, sourceId) });
-      state.corp.credits += 3;
-      setBmCounter(
-        source,
-        "bmLiquidated",
-        bmCounter(source, "bmLiquidated") + 1,
-      );
-      log(state, `Liquidation — trash ${card.title}; gain 3¢.`);
-      return evalEffect(ctx, fx.do({ kind: "trash_any_rezzed_gain_3_each" }));
     }
 
     case "trash_rezzed_copy": {
@@ -1672,10 +1647,26 @@ export function applyCorpInstalledTrashKinds(
       const id = action.cardId;
       const card = state.cards[id];
       if (!card || card.side !== "corp") return { ok: true };
-      // A card the ability revealed goes to Archives faceup (CR 1.21.6, 4.4.6b).
+      // "Reveal and trash": the reveal is its own event (CR 1.21.3), and the
+      // card goes to Archives faceup (CR 1.21.6, 4.4.6b).
+      // Abilities met by the reveal resolve before the trash (CR 9.11.4e).
+      if (action.revealed) {
+        revealCards(state, [id], sourceId);
+        return evalEffect(ctx, {
+          op: "seq",
+          oneInstruction: false,
+          effects: [
+            { op: "seq", effects: [] },
+            {
+              op: "do",
+              action: { kind: action.kind, cardId: id, faceup: true },
+            },
+          ],
+        });
+      }
       trashCard(state, id, {
         by: controllerOf(state, sourceId),
-        faceup: action.revealed ? true : undefined,
+        faceup: action.faceup,
       });
       log(state, `Trash installed ${card.title}.`);
       return { ok: true };
@@ -1789,7 +1780,7 @@ export function applyCorpInstalledTrashKindsWhenSourceExists(
       if (!card) return { ok: true };
       const adv = card.advancementCounters ?? 0;
       const gain = 3 * adv;
-      state.corp.credits += gain;
+      gainCredits(state, "corp", gain, sourceId);
       // The Corp's operation trashes the card (CR 1.14.5).
       trashCard(state, cardId, { by: "corp" });
       log(

@@ -430,9 +430,11 @@ function cupellationHeartbeat(r: Report): void {
   s = attempt(s, heartbeat);
   const onlyTrash = (x: GameState): boolean =>
     x.cards["cupellation-1"]!.zone === "runner:heap" && !x.pendingDamage;
-  // The engine takes the answer only once the rest of the damage is suffered.
+  // The cost is paid before the rest of the damage is suffered (CR 9.9.4c).
   const suffer = (x: GameState): GameState | undefined =>
-    x.pendingDamage ? raw(x, { type: "accept_damage" }) : undefined;
+    x.pendingDamage && !x.pendingChoice
+      ? raw(x, { type: "accept_damage" })
+      : undefined;
   s = r.snap("heartbeat", go(s, onlyTrash, ["hb:cupellation-1"], suffer));
   s = r.snap("run-ends", go(s, idle));
   r.fact("accessed", accessedAfter(s, from), "run-ends");

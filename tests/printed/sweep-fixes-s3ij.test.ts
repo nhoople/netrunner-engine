@@ -9,6 +9,7 @@
  * release. Boards are set up through the engine: cards with `putCard`
  * (`moveCard`), runs with `startRunAt` (CR audit tool 1.21).
  */
+import { checkpointAfterInstruction } from "../../src/legality/checkpoints.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -26,7 +27,7 @@ import type { ServerId } from "../../src/state/types/servers.js";
 import type { Effect } from "../../src/effects/ir/effect.js";
 import { fx } from "../../src/effects/ir/fx.js";
 import { trashCard } from "../../src/state/hostingAndTrash/trash.js";
-import { onCorpDrew } from "../../src/state/cardFlags/staticFlags.js";
+import { drawCards } from "../../src/effects/searchAndDeck/draw.js";
 import { onIceRezzed } from "../../src/state/cardFlags/cardDeclarations.js";
 import { noteInstalledThisTurn } from "../../src/state/install/programHardwareInstall.js";
 import {
@@ -46,6 +47,12 @@ import {
   expectStateDelta,
   snapshot,
 } from "../effects/kind-coverage.js";
+import {
+  endTurn,
+  newGame,
+  toCorpAction,
+  toRunnerAction,
+} from "../helpers/game.js";
 import {
   declineExposeRezOffer,
   playToRunnerAction,
@@ -364,23 +371,37 @@ describe("Government Investigations (CR 3.7.1b)", () => {
 });
 
 describe("System Outage (CR 1.8.3a, 3.7.1b)", () => {
-  it("the active Runner current makes the Corp lose 1 credit on every draw after its first each turn (CR 1.8.3a)", () => {
-    const s = board();
-    putCard(s, "system-outage", "runner:play-area");
-    s.corp.credits = 5;
-    onCorpDrew(s, 1);
-    expect(s.corp.credits).toBe(5);
-    onCorpDrew(s, 1);
-    expect(s.corp.credits).toBe(4);
+  /** The Runner's turn, with a full R&D and System Outage in `zone`. */
+  function outageIn(zone: "runner:play-area" | "runner:grip") {
+    const s = toRunnerAction(
+      endTurn(newGame({ rd: Array<string>(8).fill("hedge-fund") })),
+    );
+    putCard(s, "system-outage", zone);
+    return s;
+  }
+
+  it("the Corp's mandatory draw is its first, and it loses 1 credit on each later draw that turn (CR 1.8.3a, 9.3.2b)", () => {
+    const s = toCorpAction(endTurn(outageIn("runner:play-area")));
+    const before = s.corp.credits;
+    drawCards(s, "corp", 1);
+    expect(s.corp.credits).toBe(before - 1);
+    drawCards(s, "corp", 2); // one draw of 2 cards
+    expect(s.corp.credits).toBe(before - 2);
+  });
+
+  it("a Corp draw on the Runner's turn does not make the mandatory draw a later one (CR 9.3.2b)", () => {
+    const s = outageIn("runner:play-area");
+    const before = s.corp.credits;
+    drawCards(s, "corp", 1);
+    expect(s.corp.credits).toBe(before);
+    expect(toCorpAction(endTurn(s)).corp.credits).toBe(before);
   });
 
   it("a System Outage in the grip does nothing (CR 1.8.4a)", () => {
-    const s = board();
-    putCard(s, "system-outage", "runner:grip");
-    s.corp.credits = 5;
-    onCorpDrew(s, 1);
-    onCorpDrew(s, 1);
-    expect(s.corp.credits).toBe(5);
+    const s = toCorpAction(endTurn(outageIn("runner:grip")));
+    const before = s.corp.credits;
+    drawCards(s, "corp", 1);
+    expect(s.corp.credits).toBe(before);
   });
 });
 
@@ -403,9 +424,11 @@ describe("NASX (CR 1.2.1)", () => {
     const nasx = rezzed(s, "nasx", `server:${remote(s)}:root`);
     s.corp.credits = 6;
     evalAs(s, nasx.id, fx.gainCredits("corp", 1));
+    checkpointAfterInstruction(s, "test");
     expect(s.pendingChoice).toBeNull();
     const other = rezzed(s, "pad-campaign", `server:${remote(s)}:root`);
     evalAs(s, other.id, fx.gainCredits("corp", 1));
+    checkpointAfterInstruction(s, "test");
     expect(optionIds(s)).toEqual(["decline", "nasx-power:1", "nasx-power:2"]);
     const next = choose(s, "nasx-power:2");
     expect(next.cards[nasx.id]!.powerCounters).toBe(2);
@@ -727,7 +750,7 @@ describe("Part fixes on Flashpoint cards filed under their areas", () => {
     expect(psiRunnerBid(s, 1)).toBeNull();
     expect(psiCorpBid(s, 2)).toBeNull();
     expect(s.corp.credits).toBe(5);
-    expect(s.turn.hyoubuSecretSpendGainUsedThisTurn).toBeFalsy();
+    expect(s.turn.corpRevealedSecretSpend).toBeFalsy();
   });
 
   it("Psychokinesis installs the chosen card facedown and unrezzed, so the Runner does not see it (CR 8.5.2, 10.2.2a)", () => {

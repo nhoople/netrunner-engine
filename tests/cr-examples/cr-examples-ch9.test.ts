@@ -4325,10 +4325,20 @@ describe("CR examples, chapter 9", () => {
       type: "choose_option",
       optionId: "realloc-second:ice-b",
     });
-    expect(second.pendingChoice?.options.map((o) => o.id)).toContain(
+    // Both instances wait in one window: the Corp chooses which resolves first
+    // (CR 9.2.8d).
+    expect(second.pendingChoice?.options.map((o) => o.label)).toEqual([
+      "NASX",
+      "NASX",
+    ]);
+    const firstOffer = must(second, {
+      type: "choose_option",
+      optionId: second.pendingChoice!.options[0]!.id,
+    });
+    expect(firstOffer.pendingChoice?.options.map((o) => o.id)).toContain(
       "nasx-power:1",
     );
-    const declined = must(second, {
+    const declined = must(firstOffer, {
       type: "choose_option",
       optionId: "decline",
     });

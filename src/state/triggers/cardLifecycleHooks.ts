@@ -2,6 +2,7 @@
  * Card lifecycle conditionals (install / rez / play / access / forfeit /
  * break-subroutine) marked onto the pending bag (CR 9.6.2).
  */
+import { noteOutOfFactionRezOrPlay } from "./outOfFactionHooks.js";
 import { whenScoredEffect } from "../turnAndActions/whenScored.js";
 import { playEffectFromCard } from "../../effects/abilityRecord.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
@@ -111,6 +112,7 @@ export function noteCorpOperationPlayed(
   if (card.subtypes?.includes("double")) {
     state.turn.doubleOperationPlayedThisTurn = true;
   }
+  noteOutOfFactionRezOrPlay(state, cardId);
 }
 
 /**

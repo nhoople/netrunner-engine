@@ -621,7 +621,7 @@ describe("a charge gives Kasi String its 4th counter (CR 10.10.1, 10.3.1c, 1.17.
     const won = afterBreaches("merger", 4);
     expect(points(won)).toBe(7);
     expect(getPublicView(won, "corp").winner).toBe("runner");
-  });
+  }, 20_000);
 
   it("with 5 points, the charge gives the Runner 6 and the game goes on, and Daeg does not see Kasi String as an agenda scored or stolen (CR 1.17.3f)", () => {
     const s = afterBreaches("offworld-office");

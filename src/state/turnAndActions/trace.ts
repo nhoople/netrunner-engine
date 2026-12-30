@@ -1,3 +1,4 @@
+import { gainCredits } from "../keywordsAndCredits/gainCredits.js";
 import { runnerLink } from "../keywordsAndCredits/link.js";
 import { FOR_TRACE } from "../keywordsAndCredits/creditSources.js";
 /** Trace initiation and resolution (CR 10.8). */
@@ -56,7 +57,7 @@ export function startTrace(
     const card = state.cards[id];
     const n = card?.gainCreditsOnTraceInitiated ?? 0;
     if (n > 0) {
-      state.runner.credits += n;
+      gainCredits(state, "runner", n, id);
       log(state, `${card.title} — gain ${n}¢ (trace initiated).`);
     }
   }
@@ -101,14 +102,15 @@ export function spendLink(state: GameState, amount: number): string | null {
   if (state.trace.runnerSpendsFirst) state.trace.runnerSpendLocked = true;
   state.trace.runnerLinkSpent += amount;
   // Net Quarantine: Corp gains 1¢ for every 2¢ Runner spends for link.
-  const nqGain = state.corp.scoreArea.some(
+  const netQuarantine = state.corp.scoreArea.find(
     (id) =>
       !abilitiesSuppressed(state, id) &&
       state.cards[id]?.gainCreditsWhenRunnerSpendsForLinkPer2Spent,
   );
-  if (nqGain && amount >= 2) {
+  // Stryker disable next-line ConditionalExpression: equivalent: half of 1 rounds down to 0, and a gain of 0 is no gain
+  if (netQuarantine && amount >= 2) {
     const gain = Math.floor(amount / 2);
-    state.corp.credits += gain;
+    gainCredits(state, "corp", gain, netQuarantine);
     log(
       state,
       `Net Quarantine — Corp gains ${gain}¢ (Runner spent ${amount}¢ for link).`,
@@ -172,7 +174,7 @@ export function resolveTrace(
         if (!card?.rezzed || !card.onAnySuccessfulTraceGainAndRunnerLose)
           continue;
         const { gain, lose } = card.onAnySuccessfulTraceGainAndRunnerLose;
-        state.corp.credits += gain;
+        gainCredits(state, "corp", gain, rid);
         const lost = loseCredits(state, "runner", lose, rid);
         log(
           state,

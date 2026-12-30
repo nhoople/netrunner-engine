@@ -1334,7 +1334,7 @@ function mawAccess(top: string, resource: string): GameState {
 }
 
 describe("Maw", () => {
-  it.skip("Maw: a card the Runner removes from the game with Salsette Slums was neither stolen nor trashed, so Maw trashes a card from HQ (ruling 1; filed, area 11, CR 1.2.1: Maw counts a removed or hosted card as trashed)", () => {
+  it("Maw: a card the Runner removes from the game with Salsette Slums was neither stolen nor trashed, so Maw trashes a card from HQ (ruling 1)", () => {
     let s = mawAccess("pad-campaign", "salsette-slums");
     s = act(s, {
       type: "access_rfg_paying_trash_cost",
@@ -1356,7 +1356,7 @@ describe("Maw", () => {
     expect(s.corp.discardPile).toHaveLength(1);
   });
 
-  it.skip("Maw: an accessed agenda the Runner hosts on Film Critic was neither stolen nor trashed, so Maw trashes a card from HQ (ruling 2; filed, area 11, CR 1.2.1: Maw counts a removed or hosted card as trashed)", () => {
+  it("Maw: an accessed agenda the Runner hosts on Film Critic was neither stolen nor trashed, so Maw trashes a card from HQ (ruling 2)", () => {
     let s = mawAccess("hostile-takeover", "film-critic");
     s = act(s, {
       type: "access_host_agenda_on_film_critic",

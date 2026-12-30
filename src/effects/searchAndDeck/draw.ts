@@ -7,7 +7,8 @@ import { occurCheckpoint } from "../../legality/checkpoints.js";
 import { syncCorpHandSizeSubroutines } from "../../state/continuous/handSizeSubroutines.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { commitCheckpointSnapshot } from "../../state/triggers/checkpointSnapshot.js";
-import type { GameState } from "../../state/types/game.js";
+import { currentReactionWindow } from "../../state/triggers/pendingAbilities.js";
+import type { GameState, PausedDraw } from "../../state/types/game.js";
 import type { Side } from "../../state/types/shared.js";
 import { CR } from "../../timing/labels.js";
 import { moveCard, zoneIdForHand } from "../../state/zones.js";
@@ -22,6 +23,7 @@ import {
   onRunnerDrew,
 } from "../../state/cardFlags/staticFlags.js";
 import type { Primitive } from "../ir/primitive.js";
+import { stillSetAside } from "../../state/searchAndDeck/pausedDraws.js";
 import type { SideRef } from "../ir/shared.js";
 import { fireOnWouldDrawOncePerTurn as markOnWouldDrawOncePerTurn } from "../../state/triggers/miscConditionalHooks.js";
 
@@ -98,6 +100,8 @@ export function commitDraw(
       ? `Set aside 1 (CR ${CR.drawSetAside.number}).`
       : `Set aside ${n} (CR ${CR.drawSetAside.number}).`,
   );
+  if (side === "runner") onRunnerDrew(state);
+  else onCorpDrew(state);
   // On-draw conditionals mark from the set-aside zone diff at 10.3.1a (CR 8.4.5a).
   occurCheckpoint(
     state,
@@ -113,7 +117,12 @@ export function commitDraw(
       (state.turn.uotRunnerCardsDrawnThisTurn ?? 0) + n;
   }
   if (state.pendingChoice) {
-    state.pendingDrawSetAside = { side, cardIds: [...setAside] };
+    state.pendingDrawSetAside = {
+      side,
+      cardIds: [...setAside],
+      drawnInWindowId: currentReactionWindow(state)?.id,
+      outer: state.pendingDrawSetAside ?? null,
+    };
     if (short) runnerWinsOnEmptyRnd(state);
     return setAside;
   }
@@ -122,21 +131,47 @@ export function commitDraw(
   return setAside;
 }
 
-/** 8.4.5c once the draw checkpoint's reaction window has closed. */
-export function finishPendingDraw(state: GameState): void {
-  const pending = state.pendingDrawSetAside;
-  if (!pending) return;
-  if (state.turn.dbsBottomOneDrawn) {
-    if (state.pendingChoice) return;
-    if (pending.cardIds.length > 0) {
+/** 8.4.5c for every paused draw, once all reaction windows have closed. */
+export function finishPausedDraws(state: GameState): void {
+  while (
+    state.pendingDrawSetAside &&
+    finishInnermostDraw(state, state.pendingDrawSetAside)
+  );
+}
+
+/**
+ * 8.4.5c once the innermost draw's reaction window has closed. False when
+ * Daily Business Show, which replaced the turn's first draw, asks first.
+ */
+function finishInnermostDraw(state: GameState, pending: PausedDraw): boolean {
+  if (state.turn.dbsBottomOneDrawn && !pending.outer) {
+    const held = stillSetAside(state, pending);
+    if (held.length > 0) {
       state.turn.dbsBottomOneDrawn = false;
-      openDbsBottomChoice(state, pending.cardIds);
-      return;
+      openDbsBottomChoice(state, held);
+      return false;
     }
     state.turn.dbsBottomOneDrawn = false;
   }
-  state.pendingDrawSetAside = null;
+  state.pendingDrawSetAside = pending.outer ?? null;
   addSetAsideToHand(state, pending.side, pending.cardIds);
+  return true;
+}
+
+/**
+ * A draw whose checkpoint opened an offer finishes before the next instruction
+ * of the ability that drew (CR 8.4.5c, 9.11.3), and before the next ability of
+ * its window (CR 9.2.8d). True when one did. `windowId` is the reaction
+ * window that ability resolves in: an ability of the draw's own window is not
+ * the one that drew, and its cards stay set aside.
+ */
+export function finishDrawBeforeNextInstruction(
+  state: GameState,
+  windowId: string | undefined,
+): boolean {
+  const pending = state.pendingDrawSetAside;
+  if (!pending || pending.drawnInWindowId !== windowId) return false;
+  return finishInnermostDraw(state, pending);
 }
 
 function leaveDrawSetAside(state: GameState, cardId: string): void {
@@ -163,7 +198,12 @@ export function holdCorpDrawForDbs(state: GameState, drawn: string[]): void {
     if (!state.corp.setAside) state.corp.setAside = [];
     if (!state.corp.setAside.includes(id)) state.corp.setAside.push(id);
   }
-  state.pendingDrawSetAside = { side: "corp", cardIds: [...drawn] };
+  state.pendingDrawSetAside = {
+    side: "corp",
+    cardIds: [...drawn],
+    // The mandatory draw replaced is the turn's first: none is paused yet.
+    outer: null,
+  };
   openDbsBottomChoice(state, drawn);
 }
 
@@ -197,14 +237,12 @@ function addSetAsideToHand(
   side: Side,
   cardIds: string[],
 ): void {
-  const p = side === "corp" ? state.corp : state.runner;
   const added: string[] = [];
-  for (const cardId of cardIds) {
-    const card = state.cards[cardId];
-    if (!card || p.hand.includes(cardId)) continue;
-    if (card.zone.startsWith("server:") || card.zone === "removed-from-game")
-      continue;
-    leaveDrawSetAside(state, cardId);
+  // A drawn card that went elsewhere meanwhile, one installed and then
+  // trashed too, is no longer the card that was drawn (CR 1.12.2).
+  for (const cardId of stillSetAside(state, { cardIds })) {
+    const card = state.cards[cardId]!;
+    card.setAsideGroupId = undefined;
     // `moveCard` takes it out of every set-aside list, including a card
     // swapped into the group (CR 8.8.4d, 8.4.3b).
     moveCard(state, cardId, zoneIdForHand(side));
@@ -286,10 +324,6 @@ export function applyDrawPrimitive(
       }
       const n = drawCards(state, side, amount);
       // Bug fires from addSetAsideToHand (per drawn card id), not here.
-      if (side === "corp") {
-        onCorpDrew(state, n);
-      }
-      if (side === "runner" && n > 0) onRunnerDrew(state);
       log(
         state,
         `${side} draws ${n} (requested ${amount}) (CR ${CR.drawing.number}).`,
