@@ -201,6 +201,7 @@ function armTrashSetAsideVirus(
   effect: unknown,
 ): void {
   state.pendingTrashSetAsideVirus = undefined;
+  // Stryker disable next-line ConditionalExpression: equivalent: only paying a cost that trashes the card reads what is noted here
   if (!cost.trashSelf) return;
   if ((card.virusCounters ?? 0) <= 0) return;
   if (!effectRefersToSourceVirusCounters(effect)) return;

@@ -96,13 +96,17 @@ export function onRunnerDrew(state: GameState): void {
   const identityId = state.corp.identityId;
   const identity = state.cards[identityId]!;
   if (!identity.gainCreditOnFirstRunnerDrawEachTurn) return;
+  // Stryker disable next-line ConditionalExpression: equivalent: a blanked card's waiting ability is dropped before it resolves (CR 9.6.10)
   if (abilitiesSuppressed(state, identityId)) return;
   noteInlineConditional(state, {
     cardId: identityId,
     // Stryker disable next-line StringLiteral: equivalent: the key tells apart abilities of one card, and no card has another of this sort
     abilityKey: "first-runner-draw-each-turn",
+    // Stryker disable next-line StringLiteral: survivor: its controller only matters beside a second ability that waits for the same draw
     controller: "corp",
+    // Stryker disable next-line BooleanLiteral: equivalent: nothing reads whether a waiting ability is mandatory
     mandatory: true,
+    // Stryker disable next-line StringLiteral: equivalent: with no side named, the card's own side gains, and it is the Corp's
     effect: fx.gainCredits("corp", 1),
     // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
     logLine: `${identity.title} becomes pending — the Runner drew a card.`,

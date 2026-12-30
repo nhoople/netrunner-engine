@@ -653,9 +653,6 @@
       "hostAssetsOnly",
       "hostAssetsOrAgendas"
     ],
-    "src/state/cardFlags/cardDeclarations.ts#onRunnerTurnBegan": [
-      "onTurnBegin"
-    ],
     "src/state/cardFlags/cardDeclarations.ts#paidAbilitiesIncludingHosted": [
       "paidAbilities"
     ],

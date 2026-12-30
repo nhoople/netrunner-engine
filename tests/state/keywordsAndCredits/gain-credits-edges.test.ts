@@ -4,6 +4,8 @@
  *
  * - Bailiff: "Whenever the Runner breaks a subroutine on Bailiff, gain
  *   1[credit]."
+ * - TechnoCo: "Whenever the Runner installs a program, piece of hardware, or
+ *   virtual resource, you may gain 1[credit]."
  * - Pālanā Foods: Sustainable Growth: "The first time each turn the Runner
  *   draws a card, gain 1[credit]."
  * - Nihilo Agent: "When your discard phase ends, give the Runner 1 tag, take
@@ -62,6 +64,19 @@ beforeAll(() => {
 });
 
 describe("gains from what the Runner does", () => {
+  it("TechnoCo: the Corp gains 1 credit when the Runner installs a program, and nothing for a connection", () => {
+    let s = newGame({ hq: ["technoco"], grip: ["corroder", "kati-jones"] });
+    s = corpInstall(s, "technoco-1", "new");
+    s.corp.credits = 20;
+    s = endTurn(rez(s, "technoco-1"));
+    s.runner.credits = 20;
+    const before = s.corp.credits;
+    s = runnerInstall(s, "corroder-1");
+    expect(s.corp.credits).toBe(before + 1);
+    s = runnerInstall(s, "kati-jones-1");
+    expect(s.corp.credits).toBe(before + 1);
+  });
+
   it("Bailiff: the Corp gains 1 credit when the Runner breaks its subroutine", () => {
     let s = newGame({ hq: ["bailiff"], grip: ["corroder"] });
     s = endTurn(corpInstall(s, "bailiff-1", { ice: "rd" }));
@@ -219,6 +234,15 @@ describe("gains from what the Corp does", () => {
     expect(done.corp.credits).toBe(plain.corp.credits);
     expect(legalActions(done)).toEqual(legalActions(plain));
     expect(done.deferAfterBasicAction ?? false).toBe(false);
+  });
+
+  it("Subcontract with no operation played: the action is complete all the same (CR 5.6.2a)", () => {
+    const s = newGame({ hq: ["subcontract", "hedge-fund", "ice-wall"] });
+    s.runner.tags = 1;
+    const plain = play(s, "hedge-fund-1");
+    const done = pick(play(s, "subcontract-1"), "subcontract-done");
+    expect(done.timingKey).toBe(plain.timingKey);
+    expect(done.corp.hand).toContain("hedge-fund-1");
   });
 });
 

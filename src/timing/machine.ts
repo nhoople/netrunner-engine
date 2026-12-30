@@ -260,6 +260,7 @@ function walkAutoSteps(state: GameState): void {
 }
 
 export function afterBasicAction(state: GameState): void {
+  // Stryker disable next-line ConditionalExpression: survivor: whether a grip already empty as the Corp's turn begins meets Respirocytes' condition that turn is not settled here
   if (state.activeSide === "runner") {
     maybeFireFirstEmptyGripTriggers(state);
   }

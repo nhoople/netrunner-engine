@@ -36,6 +36,7 @@ export function noteOutOfFactionRezOrPlay(
         abilityKey: `rez-or-play-out-of-faction:${cardId}`,
         controller: "corp",
         mandatory: true,
+        // Stryker disable next-line StringLiteral: equivalent: with no side named, the card's own side gains, and it is the Corp's
         effect: fx.gainCredits("corp", gain),
         // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         logLine: `${exchange.title} becomes pending — ${state.cards[cardId]!.title} is out of faction.`,

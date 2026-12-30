@@ -159,6 +159,7 @@ function noteSecretSpendRevealed(
           // Stryker disable next-line StringLiteral: equivalent: the key tells apart abilities of one card, and no card has another of this sort
           abilityKey: "secret-spend-revealed",
           controller: "corp",
+          // Stryker disable next-line BooleanLiteral: equivalent: nothing reads whether a waiting ability is mandatory
           mandatory: true,
           effect,
           logLine,
@@ -170,6 +171,7 @@ function noteSecretSpendRevealed(
         card.firstRevealSecretlySpentCreditsGainThatManyEachTurn
       )
         note(
+          // Stryker disable next-line StringLiteral: equivalent: with no side named, the card's own side gains, and it is the Corp's
           fx.gainCredits("corp", corpSpent),
           // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
           `${card.title} becomes pending — gain the ${corpSpent}¢ revealed.`,

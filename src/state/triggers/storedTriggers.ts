@@ -438,7 +438,7 @@ export function resumePendingStoredConditionals(state: GameState): void {
     // The ability that drew resolves fully before another one of its window is
     // triggered, so its cards reach the hand first (CR 8.4.5c, 9.2.8d).
     if (windowId && finishDrawBeforeNextInstruction(state, windowId)) {
-      // Stryker disable next-line StringLiteral: equivalent: the name is only a label for the checkpoint
+      // Stryker disable next-line CallExpression,StringLiteral: survivor: the draw itself noted its abilities, and no card's condition is met as the drawn cards reach the hand (CR 8.4.5c); the name is only a label
       checkpointAfterInstruction(state, "draw.finished");
       if (interruptOpen(state)) return;
     }

@@ -113,6 +113,15 @@ describe("abilities that watch secretly spent credits", () => {
     expect(s.pendingChoice!.chooser).toBe("runner");
   });
 
+  it("Fumiko Yamamori does nothing when both players spend the same (CR 10.14.5)", () => {
+    let s = labs(["fumiko-yamamori-1"], ["fumiko-yamamori"]);
+    s = play(s, "cerebral-cast-1");
+    const grip = s.runner.hand.length;
+    s = bids(s, 1, 1);
+    expect(s.pendingDamage).toBeFalsy();
+    expect(s.runner.hand).toHaveLength(grip);
+  });
+
   it("while unrezzed neither does anything (CR 9.1.8)", () => {
     let s = labs([], [LAB, "fumiko-yamamori"]);
     s = play(s, "cerebral-cast-1");

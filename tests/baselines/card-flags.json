@@ -17,7 +17,7 @@
     },
     "entries": 868,
     "withKindBuildingReader": 66,
-    "unread": 16,
+    "unread": 17,
     "unset": 18
   },
   "flagKinds": {
@@ -239,6 +239,7 @@
     ]
   },
   "unread": [
+    "aesopPawnshop",
     "castingCallCondition",
     "corpAdditionalBadPublicityCannotBeRemoved",
     "hapOncePerTurn",
@@ -994,12 +995,7 @@
       "setVia": [
         "declaration"
       ],
-      "readers": [
-        {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onRunnerTurnBegan",
-          "kinds": []
-        }
-      ],
+      "readers": [],
       "kinds": []
     },
     "afterMandatoryDraw": {
@@ -13123,10 +13119,6 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onRunnerTurnBegan",
-          "kinds": []
-        },
-        {
           "site": "src/state/turnAndActions/corpTurnBeginHooks.ts#noteCorpOnTurnBegin",
           "kinds": []
         },
@@ -17803,10 +17795,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onTrashAbility",
-          "kinds": []
-        },
-        {
           "site": "src/state/cardFlags/staticFlags.ts#corpIceInstallBlockReason",
           "kinds": []
         },
@@ -21414,10 +21402,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onRunnerTurnBegan",
-          "kinds": []
-        },
-        {
           "site": "src/state/cardFlags/cardDeclarations.ts#onSuccessfulRunEnded",
           "kinds": []
         },
@@ -23118,10 +23102,6 @@
         },
         {
           "site": "src/actions/chooseOption.ts#chooseOption",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/chooseOption.ts#startForcedEncounter",
           "kinds": []
         },
         {

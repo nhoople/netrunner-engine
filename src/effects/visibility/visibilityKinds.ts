@@ -434,6 +434,7 @@ export function applyVisibilityKinds(
           { op: "seq", effects: [] },
           {
             op: "do",
+            // Stryker disable next-line StringLiteral: equivalent: with no side named, the card's own side gains, and it is the Corp's
             action: { kind: "gain_credits", side: "corp", amount: 7 },
           },
           {

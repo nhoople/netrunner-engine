@@ -93,7 +93,9 @@ describe("Hunting Grounds, once per turn, already used this turn", () => {
     expect(s.runner.credits, "prevented the first time").toBe(before);
     s = act(s, { type: "basic_run", serverId: "rd" });
     s = walk(s, (now) => Boolean(now.run?.encounter));
-    s = walk(s, (now) => legalActions(now).some((a) => a.type === "pass_window"));
+    s = walk(s, (now) =>
+      legalActions(now).some((a) => a.type === "pass_window"),
+    );
     expect(s.run!.encounter!.iceId).toBe("tollbooth-1");
     expect(s.runner.credits).toBe(before - 3);
   });

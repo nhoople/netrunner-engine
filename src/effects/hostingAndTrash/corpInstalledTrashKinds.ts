@@ -435,6 +435,7 @@ export function applyCorpInstalledTrashKinds(
         reward: "give 1 tag",
         prompt: `${source.title} — trash any number of rezzed cards, 1 tag each (CR ${CR.trashing.number}, ${CR.tags.number}).`,
       });
+      // Stryker disable next-line ConditionalExpression: equivalent: with no card trashed, giving 0 tags gives none
       if (!trashed || trashed.length === 0) return { ok: true };
       return evalEffect(ctx, {
         op: "seq",

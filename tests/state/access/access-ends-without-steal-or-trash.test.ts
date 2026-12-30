@@ -382,6 +382,44 @@ describe("a card that leaves the server as it is accessed was not stolen or tras
   });
 });
 
+describe("a card the Corp draws while it is accessed (Snare! with NBN: Reality Plus, CR 7.1.7)", () => {
+  /** Snare!, on top of R&D, is accessed; its tag has the Corp draw 2 cards, Snare! first. */
+  function drawnAway(...installed: string[]) {
+    let s = newGame({
+      hq: ["hedge-fund", "ice-wall"],
+      grip: [...installed, "sure-gamble", "sure-gamble", "sure-gamble"],
+      corpIdentity: "nbn-reality-plus",
+    });
+    s = endTurn(s);
+    s.runner.credits = 40;
+    s.corp.credits = 20;
+    for (const id of installed) s = runnerInstall(s, `${id}-1`);
+    putCard(s, "snare", "corp:rd");
+    s.corp.deck = ["snare-1", ...s.corp.deck.filter((id) => id !== "snare-1")];
+    const hq = s.corp.hand.length;
+    const end = toRunEnd(
+      act(s, { type: "basic_run", serverId: "rd" }),
+      never,
+      /accept|pay|Draw 2/i,
+    ).s;
+    return { s: end, hq };
+  }
+
+  it("MaW: the Corp trashes a card from HQ", () => {
+    const { s, hq } = drawnAway("maw");
+    expect(s.runner.tags).toBe(1);
+    expect(s.corp.hand).toHaveLength(hq + 2 - 1);
+    expect(s.corp.discardPile).toHaveLength(1);
+  });
+
+  it("control: without MaW, HQ keeps both cards drawn, Snare! among them", () => {
+    const { s, hq } = drawnAway();
+    expect(s.runner.tags).toBe(1);
+    expect(s.corp.hand).toHaveLength(hq + 2);
+    expect(s.corp.hand).toContain("snare-1");
+  });
+});
+
 describe("accesses that do not meet the condition (CR 9.6.5)", () => {
   it("MaW: a card accessed in Archives and left there costs HQ nothing", () => {
     const s = runnerWith(["hedge-fund", "ice-wall"], ["maw"]);
