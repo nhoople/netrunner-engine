@@ -13,11 +13,7 @@ import type { RuleCite } from "../types/restrictions.js";
 
 /** The Runner said yes, and is to play the second event now. */
 export function playingSecondEvent(state: GameState): boolean {
-  return (
-    state.turn.cometFreeEvent === true &&
-    state.timingKey === "runner.takeAction" &&
-    !state.pendingChoice
-  );
+  return state.turn.cometFreeEvent === true && !state.pendingChoice;
 }
 
 /** Why the Runner cannot do this while the second event is being played. */

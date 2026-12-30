@@ -42,6 +42,7 @@ function collectCandidates(state: GameState): Action[] {
     return [{ type: "keep_starting_hand" }, { type: "mulligan" }];
   }
 
+  // Stryker disable next-line ConditionalExpression: equivalent: a pass listed where none is legal is refused by the check every candidate goes through
   if (step.kind === "pass" || playingSecondEvent(state)) {
     actions.push({ type: "pass_window" });
   }

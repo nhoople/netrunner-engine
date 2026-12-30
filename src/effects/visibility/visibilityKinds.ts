@@ -442,7 +442,6 @@ export function applyVisibilityKinds(
               kind: "install_corp_card",
               cardTypes: ["agenda", "asset", "upgrade"],
               serverKind: "remote",
-              inRoot: true,
             },
           },
         ],

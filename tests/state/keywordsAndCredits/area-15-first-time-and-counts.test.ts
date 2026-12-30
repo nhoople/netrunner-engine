@@ -252,7 +252,12 @@ describe("Security Chip's icebreaker has +1 strength for each link the Runner ha
 
 describe("Gebrselassie on the icebreaker changes how long the strength lasts, not how it is counted (CR 9.9.9a)", () => {
   /** A run on HQ with Gebrselassie on Corroder, and `source`'s strength given to it. */
-  function boosted(source: string, option: string, more: string[]): GameState {
+  function boosted(
+    source: string,
+    option: string,
+    more: string[],
+    beforeIt: (s: GameState) => void = () => {},
+  ): GameState {
     let s = newGame({
       runnerIdentity: "the-catalyst-convention-breaker",
       hq: hedgeFunds(3),
@@ -290,6 +295,7 @@ describe("Gebrselassie on the icebreaker changes how long the strength lasts, no
       act(s, { type: "basic_run", serverId: "hq" }),
       (now) => use(now) !== undefined,
     );
+    beforeIt(s);
     return takeOffer(act(s, use(s)!), option);
   }
 
@@ -333,13 +339,14 @@ describe("Gebrselassie on the icebreaker changes how long the strength lasts, no
   });
 
   it("a boost of a set size on the same icebreaker keeps its size when Gebrselassie leaves during the run", () => {
-    let s = boosted("dean-lister", "boost:corroder-1", ["sure-gamble"]);
-    // Corroder: "1[credit]: +1 strength.", for the turn with Gebrselassie.
-    addBreakerStrengthBoostThisTurn(s, {
-      createdBy: "corroder-1",
-      breakerId: "corroder-1",
-      amount: 1,
-    });
+    const more = ["sure-gamble", "sure-gamble", "sure-gamble"];
+    let s = boosted("dean-lister", "boost:corroder-1", more, (now) =>
+      addBreakerStrengthBoostThisTurn(now, {
+        createdBy: "corroder-1",
+        breakerId: "corroder-1",
+        amount: 1,
+      }),
+    );
     const grip = s.runner.hand.length;
     trashCard(s, "gebrselassie-1", { by: null });
     // Read at once, with no checkpoint in between.
