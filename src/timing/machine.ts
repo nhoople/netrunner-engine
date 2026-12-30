@@ -269,17 +269,15 @@ export function afterBasicAction(state: GameState): void {
   // CR 10.3.5 / 9.11.2: the take-action step has finished. Checkpoint before
   // the paid ability window, whose own checkpoint runs when priority is given.
   checkpointAfterInstruction(state, state.timingKey);
-  if (state.activeSide === "runner") {
-    if (offerSecondEvent(state)) {
-      state.deferAfterBasicAction = true;
-      return;
-    }
-    // Comet: the Runner said yes, and the other event is played before this
-    // action is complete (CR 5.2.2b), so nothing else comes between.
-    if (state.turn.cometFreeEvent) {
-      enterStep(state, "runner.takeAction");
-      return;
-    }
+  if (offerSecondEvent(state)) {
+    state.deferAfterBasicAction = true;
+    return;
+  }
+  // Comet: the Runner said yes, and the other event is played before this
+  // action is complete (CR 5.2.2b), so nothing else comes between.
+  if (state.turn.cometFreeEvent) {
+    enterStep(state, "runner.takeAction");
+    return;
   }
   // Appendix 11.2_2_c / 11.3_1_g: every action returns to the paid ability
   // window. The click check there ends the phase when none remain (11.2_2_b_i,

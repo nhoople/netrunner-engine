@@ -101,6 +101,29 @@ describe("abilities that watch secretly spent credits", () => {
     expect(s.pendingChoice!.chooser).toBe("runner");
   });
 
+  it("with only the Runner spending, the Corp is not asked to order anything: Fumiko Yamamori does 1 damage and Hyoubu Research Facility has nothing to gain (CR 9.6.5, 9.12.2b)", () => {
+    let s = labs([`${LAB}-1`, "fumiko-yamamori-1"], [LAB, "fumiko-yamamori"]);
+    s = play(s, "cerebral-cast-1");
+    const before = s.corp.credits;
+    const grip = s.runner.hand.length;
+    s = bids(s, 1, 0);
+    expect(s.runner.hand).toHaveLength(grip - 1);
+    expect(s.corp.credits).toBe(before);
+    // Already the outcome: the Runner picks core damage or a tag.
+    expect(s.pendingChoice!.chooser).toBe("runner");
+  });
+
+  it("while unrezzed neither does anything (CR 9.1.8)", () => {
+    let s = labs([], [LAB, "fumiko-yamamori"]);
+    s = play(s, "cerebral-cast-1");
+    const before = s.corp.credits;
+    const grip = s.runner.hand.length;
+    s = bids(s, 0, 2);
+    expect(s.runner.hand).toHaveLength(grip);
+    expect(s.corp.credits).toBe(before - 2);
+    expect(s.pendingChoice!.chooser).toBe("runner");
+  });
+
   it("Hyoubu Research Facility gains only from the first reveal each turn (CR 9.3.2b)", () => {
     let s = labs([`${LAB}-1`]);
     s = bids(play(s, "cerebral-cast-1"), 0, 2);

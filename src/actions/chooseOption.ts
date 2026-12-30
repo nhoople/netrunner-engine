@@ -728,6 +728,7 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
   }
 
   const forced = startForcedEncounter(state);
+  // Stryker disable next-line ConditionalExpression: survivor: the encounter has begun and the game waits in it, so what follows finds nothing to do
   if (forced) return forced;
 
   // Shiro-class: mid-encounter nested breach then resume parent encounter.

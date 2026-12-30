@@ -6,8 +6,10 @@ import {
   assertPinnedTag,
   crDataPresent,
   createGame,
+  explainAction,
   queryLegality,
 } from "../../src/index.js";
+import { CR } from "../../src/timing/labels.js";
 import type { Action } from "../../src/state/types/actions.js";
 import type { GameState } from "../../src/state/types/game.js";
 import { anyOrder } from "../helpers/choices.js";
@@ -375,5 +377,14 @@ describe("basic action legality", () => {
     expect(ofType(state, "basic_remove_tag")).toHaveLength(1);
     state.runner.clicks = 0;
     expect(ofType(state, "basic_gain_credit")).toHaveLength(0);
+  });
+
+  it("the step in which the active player takes an action is no window to pass in (CR 9.2.4)", () => {
+    const state = toCorpTakeAction(createGame());
+    expect(explainAction(state, { type: "pass_window" })).toMatchObject({
+      legal: false,
+      reason: "Cannot pass at corp.takeAction (kind=action).",
+      cites: [CR.priorityWindow],
+    });
   });
 });

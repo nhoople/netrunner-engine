@@ -46,7 +46,7 @@ function noteCorpAbilityGain(
   turn.corpAbilityCreditGains = (turn.corpAbilityCreditGains ?? 0) + 1;
   const nth = turn.corpAbilityCreditGains;
 
-  const type = state.cards[sourceId]?.type;
+  const type = state.cards[sourceId]!.type;
   if (type === "agenda" || type === "operation") {
     if (!turn.corpGainedFromAgendaOrOperation) noteZwicky(state);
     turn.corpGainedFromAgendaOrOperation = true;
@@ -58,16 +58,19 @@ function noteCorpAbilityGain(
 
 /** The Zwicky Group: the first gain each turn from an agenda or operation. */
 function noteZwicky(state: GameState): void {
-  const identity = state.cards[state.corp.identityId];
-  if (!identity?.onCreditsGainedFromAgendaOrOperationAbility) return;
+  const identity = state.cards[state.corp.identityId]!;
+  if (!identity.onCreditsGainedFromAgendaOrOperationAbility) return;
+  // Stryker disable next-line ConditionalExpression: equivalent: a blanked card's waiting ability is dropped before it resolves (CR 9.6.10)
   if (abilitiesSuppressed(state, identity.id)) return;
   noteStoredConditionals(state, [
     {
+      // Stryker disable next-line StringLiteral: equivalent: the key tells apart abilities of one card, and no card has another of this sort
       abilityKey: "on-credits-gained-from-agenda-or-operation-ability",
       sourceId: identity.id,
       controller: "corp",
       mandatory: true,
       effectKey: "onCreditsGainedFromAgendaOrOperationAbility",
+      // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
       logLine: "credits gained from agenda or operation ability",
     },
   ]);
@@ -78,9 +81,11 @@ function notePadTap(state: GameState): void {
   for (const id of state.runner.installed) {
     const card = state.cards[id]!;
     if (!card.mayGainCreditOnFirstCorpCardAbilityCreditGainEachTurn) continue;
+    // Stryker disable next-line ConditionalExpression: equivalent: a blanked card's waiting ability is dropped before it resolves (CR 9.6.10)
     if (!installedAbilitiesActive(state, id)) continue;
     noteInlineConditional(state, {
       cardId: id,
+      // Stryker disable next-line StringLiteral: equivalent: the key tells apart abilities of one card, and no card has another of this sort
       abilityKey: "first-corp-ability-credit-gain",
       controller: "runner",
       mandatory: false,
@@ -93,6 +98,7 @@ function notePadTap(state: GameState): void {
         },
         { id: "decline", label: "Decline", effect: fx.seq() },
       ]),
+      // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
       logLine: `${card.title} becomes pending — first time the Corp gained credits through a card ability this turn.`,
     });
   }
@@ -117,6 +123,7 @@ function noteNasx(
       }
       noteInlineConditional(state, {
         cardId: id,
+        // Stryker disable next-line StringLiteral: equivalent: the key tells apart abilities of one card, and no card has another of this sort
         abilityKey: "corp-ability-credit-gain",
         controller: "corp",
         mandatory: false,

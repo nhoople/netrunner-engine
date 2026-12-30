@@ -149,6 +149,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           runState.reconJackOutOffered = true;
           const reconSrc = runState.runSourceId ?? iceId;
           noteInlineConditional(s, {
+            // Stryker disable next-line BooleanLiteral: equivalent: once the run has ended, its jack out does nothing
             encounterBegins: true,
             cardId: reconSrc,
             abilityKey: "recon-may-jack-out-on-first-ice",

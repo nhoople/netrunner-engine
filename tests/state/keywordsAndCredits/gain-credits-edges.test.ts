@@ -42,6 +42,7 @@ import {
   play,
   rez,
   runnerInstall,
+  serverOf,
   startRun,
   takeOffer,
   toCorpAction,
@@ -49,6 +50,7 @@ import {
   toTurnBeginChoice,
 } from "../../helpers/game.js";
 import { ofKind } from "../../helpers/events.js";
+import { putCard } from "../../helpers/setup.js";
 import { walk } from "../../helpers/walk.js";
 import { optionIds, pick } from "../../rulings/rulings-helpers.js";
 
@@ -257,9 +259,74 @@ describe("an ability met as an encounter begins is one the run's end cancels (CR
     return asked;
   }
 
+  it("Paperclip in the heap is not offered once Recon's Runner has jacked out (CR 6.9.3a)", () => {
+    let s = newGame({
+      hq: ["ice-wall"],
+      grip: ["recon"],
+    });
+    s = toRunnerAction(endTurn(corpInstall(s, "ice-wall-1", { ice: "rd" })));
+    s.runner.credits = 20;
+    putCard(s, "paperclip", "runner:heap");
+    s = act(s, { type: "play_event", cardId: "recon-1", serverId: "rd" });
+    s = walk(s, (now) => legalActions(now).some((a) => a.type === "rez_ice"));
+    s = act(s, { type: "rez_ice", cardId: "ice-wall-1" });
+    s = walk(s, (now) => now.pendingChoice !== null);
+    // Both wait together; the Runner resolves Recon's first (CR 9.2.8d).
+    const named = (title: string) =>
+      s.pendingChoice!.options.find((o) => o.label.includes(title));
+    expect(named("Paperclip")).toBeDefined();
+    s = takeOffer(s, named("Recon")!.id);
+    const jackedOut = pick(s, "jack_out");
+    expect(jackedOut.pendingChoice).toBeNull();
+    expect(jackedOut.run).toBeNull();
+    expect(jackedOut.cards["paperclip-1"]!.zone).toBe("runner:heap");
+  });
+
   it("Şifr is not offered once Nero Severn's Runner has jacked out", () => {
     const s = atNerosQuestion();
     expect(askedAfter(pick(s, "continue"))).toContain("sifr-accept");
     expect(askedAfter(pick(s, "jack_out"))).toEqual([]);
+  });
+});
+
+describe("Death and Taxes: the Runner trashes a Corp card they access", () => {
+  /** The credits the Corp gains as the Runner pays to trash PAD Campaign. */
+  function gainedByTrash(installed: boolean): number {
+    let s = newGame({ hq: ["pad-campaign"], rd: ["pad-campaign"] });
+    if (installed) s = corpInstall(s, "pad-campaign-1", "new");
+    s = toRunnerAction(s);
+    putCard(s, "death-and-taxes", "corp:play-area").faceup = true;
+    s.runner.credits = 20;
+    s = act(s, {
+      type: "basic_run",
+      serverId: installed ? serverOf(s, "pad-campaign-1") : "hq",
+    });
+    const trash = (now: GameState) =>
+      legalActions(now).find((a) => a.type === "trash_accessed");
+    s = walk(s, (now) => trash(now) !== undefined);
+    const before = s.corp.credits;
+    s = act(s, trash(s)!);
+    expect(s.corp.discardPile).toHaveLength(1);
+    return s.corp.credits - before;
+  }
+
+  it("an installed card: the Corp gains 1 credit", () => {
+    expect(gainedByTrash(true)).toBe(1);
+  });
+
+  it("a card in HQ is not an installed card, so the Corp gains nothing", () => {
+    expect(gainedByTrash(false)).toBe(0);
+  });
+});
+
+describe("Subliminal Messaging, played again in the turn (CR 9.3.2b)", () => {
+  it("gains its credit and no click, and the action is complete: the paid ability window follows (CR 5.6.2a, 5.6.2c)", () => {
+    let s = newGame({ hq: ["subliminal-messaging", "subliminal-messaging"] });
+    s = toCorpAction(play(s, "subliminal-messaging-1"));
+    const { credits, clicks } = s.corp;
+    s = play(s, "subliminal-messaging-2");
+    expect(s.corp.credits).toBe(credits + 1);
+    expect(s.corp.clicks).toBe(clicks - 1);
+    expect(s.timingKey).toBe("corp.actionPaw");
   });
 });

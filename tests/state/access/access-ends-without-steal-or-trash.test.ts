@@ -381,3 +381,49 @@ describe("a card that leaves the server as it is accessed was not stolen or tras
     expect(s.runner.credits).toBe(before + 1);
   });
 });
+
+describe("accesses that do not meet the condition (CR 9.6.5)", () => {
+  it("MaW: a card accessed in Archives and left there costs HQ nothing", () => {
+    const s = runnerWith(["hedge-fund", "ice-wall"], ["maw"]);
+    putCard(s, "pad-campaign", "corp:archives");
+    const hq = s.corp.hand.length;
+    const end = toRunEnd(
+      act(s, { type: "basic_run", serverId: "archives" }),
+      never,
+    ).s;
+    expect(end.corp.hand).toHaveLength(hq);
+    expect(end.corp.discardPile).toEqual(["pad-campaign-1"]);
+  });
+
+  it("MaW: only the first access of the turn costs HQ a card (CR 9.3.2b)", () => {
+    let s = runnerWith(["hedge-fund", "ice-wall", "hedge-fund"], ["maw"]);
+    const hq = s.corp.hand.length;
+    for (let run = 0; run < 2; run++) {
+      s = toRunnerAction(s);
+      s = toRunEnd(act(s, { type: "basic_run", serverId: "hq" }), never).s;
+      expect(s.corp.hand).toHaveLength(hq - 1);
+    }
+  });
+
+  it("MaW: a stolen agenda is not left, though Freedom Through Equality joins it in the score area", () => {
+    let s = runnerWith(["hostile-takeover", "hedge-fund"], ["maw"], {
+      grip: ["freedom-through-equality"],
+      remote: true,
+    });
+    s = act(s, { type: "play_event", cardId: "freedom-through-equality-1" });
+    s = toRunnerAction(s);
+    const hq = s.corp.hand.length;
+    const end = toRunEnd(
+      act(s, {
+        type: "basic_run",
+        serverId: serverOf(s, "hostile-takeover-1"),
+      }),
+      (a) => /steal/.test(a.type),
+    ).s;
+    expect(end.runner.scoreArea).toEqual([
+      "hostile-takeover-1",
+      "freedom-through-equality-1",
+    ]);
+    expect(end.corp.hand).toHaveLength(hq);
+  });
+});

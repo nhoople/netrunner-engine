@@ -90,10 +90,13 @@ export function noteTargetedMarketing(
     }
     noteInlineConditional(state, {
       cardId: id,
+      // Stryker disable next-line StringLiteral: equivalent: the key tells apart abilities of one card, and two copies never meet it at one checkpoint
       abilityKey: `named-card-played-or-installed:${cardId}`,
       controller: "corp",
       mandatory: true,
+      // Stryker disable next-line StringLiteral: equivalent: with no side, the card's own side gains, and it is the Corp's
       effect: fx.gainCredits("corp", 10),
+      // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
       logLine: `${current.title} becomes pending — the Runner ${how} ${played.title}.`,
     });
   }

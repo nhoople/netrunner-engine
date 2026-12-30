@@ -306,6 +306,36 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(after.state.corp.deck.length).toBe(3); // 3 - 1 drawn + 1 shuffled
   });
 
+  it("Special Report: 2 shuffled is 2 drawn, and its next resolution counts from 0", () => {
+    let s = createInitialState();
+    put(s, "special-report", "sr-1", "corp:play-area");
+    const hq = ["hq-1", "hq-2", "hq-3"];
+    for (const id of hq) put(s, "hedge-fund", id, "corp:hq");
+    const rd = Array.from({ length: 6 }, (_, i) => `rd-${i}`);
+    for (const id of rd) put(s, "hedge-fund", id, "corp:rd");
+    setZone(s, "corp:hq", hq);
+    setZone(s, "corp:rd", rd);
+    const choose = (optionId: string) => {
+      const r = applyAction(s, { type: "choose_option", optionId });
+      if (!r.ok) throw new Error(r.error);
+      s = r.state;
+    };
+    const done = () =>
+      s.pendingChoice!.options.find((o) => o.id === "done")!.label;
+    runKind(s, "sr-1", "shuffle_any_hq_draw");
+    choose("shuffle:hq-1");
+    choose("shuffle:hq-2");
+    expect(done()).toBe("Done (draw 2)");
+    choose("done");
+    expect(s.corp.hand).toHaveLength(3); // 1 kept + 2 drawn
+    expect(s.corp.deck).toHaveLength(6); // 6 - 2 drawn + 2 shuffled
+
+    runKind(s, "sr-1", "shuffle_any_hq_draw");
+    expect(done()).toBe("Done (draw 0)");
+    choose("done");
+    expect(s.corp.hand).toHaveLength(3);
+  });
+
   it("Mark Yale: spend an agenda counter from a scored agenda to gain 2", () => {
     const s = createInitialState();
     put(s, "mark-yale", "yale-1", "server:remote-1:root");

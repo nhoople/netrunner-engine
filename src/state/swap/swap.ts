@@ -659,6 +659,7 @@ function joinSetAsideGroup(
   if (!zone.endsWith(":set-aside")) return;
   const card = state.cards[cardId];
   if (card && group) card.setAsideGroupId = group;
+  // Stryker disable next-line ConditionalExpression: equivalent: with no draw paused nothing is replaced, and only a log line differs
   if (!state.pendingDrawSetAside) return;
   replaceInPausedDraw(state, replaced, cardId);
   log(

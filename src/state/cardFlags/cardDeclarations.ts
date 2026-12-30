@@ -927,9 +927,10 @@ function turnChoice(
   );
 }
 
+/** Tech Trader: the Runner used a [trash] ability. */
 export function onTrashAbility(state: GameState, side: Side): void {
-  const ids = side === "runner" ? state.runner.installed : [];
-  for (const id of ids) {
+  if (side !== "runner") return;
+  for (const id of state.runner.installed) {
     if (abilitiesSuppressed(state, id)) continue;
     const card = state.cards[id];
     if (!card?.gainCreditOnTrashAbilityUse) continue;
@@ -938,20 +939,6 @@ export function onTrashAbility(state: GameState, side: Side): void {
       state,
       `${card.title} — gain 1¢ (trash ability) → ${state.runner.credits}¢.`,
     );
-  }
-  for (const card of Object.values(state.cards)) {
-    if (abilitiesSuppressed(state, card.id)) continue;
-    if (
-      card?.side === "corp" &&
-      card.gainCreditOnTrashAbilityUse &&
-      (card.rezzed || card.zone === "corp:score")
-    ) {
-      gainCredits(state, "corp", 1, card.id);
-      log(
-        state,
-        `${card.title} — gain 1¢ (trash ability) → ${state.corp.credits}¢.`,
-      );
-    }
   }
 }
 

@@ -141,6 +141,17 @@ describe("Comet: another event is played right after the first one resolves (CR 
     expect(play(two, "lawyer-up-1").runner.clicks).toBe(0);
   });
 
+  it("as the turn's first event a double event needs both its clicks (CR 1.16.10b)", () => {
+    const refused = applyAction(withComet(["lawyer-up"], 1), {
+      type: "play_event",
+      cardId: "lawyer-up-1",
+    });
+    expect(refused).toMatchObject({
+      ok: false,
+      error: "Event requires additional click(s).",
+    });
+  });
+
   it("after a run event the Runner is asked when the run is over, and may run again with a run event", () => {
     let s = withComet(["dirty-laundry", "dirty-laundry"], 1);
     const run = (id: string) =>
