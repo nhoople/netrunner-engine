@@ -462,7 +462,6 @@ export interface CardInstance
   afterMandatoryDraw?: Effect;
   hostAgendaGainsPublic?: boolean;
   hostStrengthPerPowerCounter?: number;
-  gainCreditsOnAdvance?: number;
   placeVirusCounterOnExposeAnyCard?: boolean;
   placeVirusCounterOnFinishBreachIfNoStealOrTrash?: boolean;
   revealCorpBasicActionDraws?: boolean;

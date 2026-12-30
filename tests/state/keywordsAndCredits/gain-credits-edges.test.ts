@@ -19,8 +19,9 @@
  *   each card trashed."
  * - Nero Severn: "Once per turn → When you encounter a sentry, you may jack
  *   out."
- * - Diana's Hunt: "Whenever you encounter a piece of ice during that run, you
- *   may install 1 program from your grip, ignoring all costs."
+ * - Şifr: "Once per turn → When you encounter a piece of ice, you may lower
+ *   your maximum hand size by 1 until your next turn begins to set that ice's
+ *   strength to 0."
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -49,7 +50,7 @@ import {
 } from "../../helpers/game.js";
 import { ofKind } from "../../helpers/events.js";
 import { walk } from "../../helpers/walk.js";
-import { pick } from "../../rulings/rulings-helpers.js";
+import { optionIds, pick } from "../../rulings/rulings-helpers.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -211,28 +212,49 @@ describe("gains from what the Corp does", () => {
 });
 
 describe("an ability met as an encounter begins is one the run's end cancels (CR 6.8.2b, 9.2.8f)", () => {
-  const offeredBy = (s: GameState, sourceId: string) =>
-    s.pendingAbilities.find((p) => p.sourceId === sourceId)?.encounterBegins;
-
-  it("Nero Severn's jack out and Diana's Hunt's install", () => {
-    const nero = newGame({
+  /** Nero Severn's jack out is asked as the Runner encounters Rototurret. */
+  function atNerosQuestion(): GameState {
+    let s = newGame({
       runnerIdentity: "nero-severn-information-broker",
       hq: ["rototurret"],
-      grip: ["dianas-hunt", "corroder"],
+      grip: ["sifr"],
     });
-    let s = toRunnerAction(
-      endTurn(corpInstall(nero, "rototurret-1", { ice: "rd" })),
+    s.runner.credits = 20;
+    s = toRunnerAction(
+      endTurn(corpInstall(s, "rototurret-1", { ice: "rd" })),
     );
-    s = act(s, {
-      type: "play_event",
-      cardId: "dianas-hunt-1",
-      serverId: "rd",
-    });
-    s = walk(s, (now) => legalActions(now).some((a) => a.type === "rez_ice"));
+    s = act(runnerInstall(s, "sifr-1"), { type: "basic_run", serverId: "rd" });
+    s = walk(s, (now) =>
+      legalActions(now).some((a) => a.type === "rez_ice"),
+    );
     s = act(s, { type: "rez_ice", cardId: "rototurret-1" });
     s = walk(s, (now) => now.pendingChoice !== null);
-    expect(s.timingKey).toMatch(/encounter/i);
-    expect(offeredBy(s, s.runner.identityId)).toBe(true);
-    expect(offeredBy(s, "dianas-hunt-1")).toBe(true);
+    return pickNero(s);
+  }
+  /** With more than one ability waiting, resolve Nero Severn's first. */
+  function pickNero(s: GameState): GameState {
+    if (optionIds(s).includes("jack_out")) return s;
+    const nero = s.pendingChoice!.options.find((o) =>
+      o.label.includes("Nero Severn"),
+    );
+    return takeOffer(s, nero!.id);
+  }
+
+  /** Every option the Runner is asked about until the run is over. */
+  function askedAfter(s: GameState): string[] {
+    const asked: string[] = [];
+    while (s.run) {
+      if (s.pendingChoice) {
+        asked.push(...optionIds(s));
+        s = takeOffer(s);
+      } else s = walk(s, (now) => !now.run || now.pendingChoice !== null);
+    }
+    return asked;
+  }
+
+  it("Şifr is not offered once Nero Severn's Runner has jacked out", () => {
+    const s = atNerosQuestion();
+    expect(askedAfter(pick(s, "continue"))).toContain("sifr-accept");
+    expect(askedAfter(pick(s, "jack_out"))).toEqual([]);
   });
 });

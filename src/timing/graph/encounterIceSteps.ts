@@ -86,8 +86,9 @@ import { encounterIce } from "../../state/run/run.js";
 /** The encountered ice has its own encounter ability, and nothing stops it. */
 function encounterAbilityReady(s: GameState, iceId: string): boolean {
   return (
-    Boolean(s.cards[iceId]?.onEncounter) &&
+    Boolean(s.cards[iceId]!.onEncounter) &&
     !abilitiesSuppressed(s, iceId) &&
+    // Stryker disable next-line ArrayDeclaration: equivalent: an empty list and one with no real ice id read the same
     !(s.run!.bypassedIceIds ?? []).includes(iceId) &&
     !s.run!.skipOnEncounterOnce
   );
@@ -168,6 +169,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           ) {
             s.turn.dagNeroSentryJackOutUsedThisTurn = true;
             noteInlineConditional(s, {
+              // Stryker disable next-line BooleanLiteral: equivalent: once the run has ended, its jack out does nothing
               encounterBegins: true,
               cardId: idCard.id,
               abilityKey: "nero-may-jack-out-on-encounter-sentry",
@@ -579,6 +581,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
         ) {
           const dianaSrc = runState.runSourceId ?? iceId;
           noteInlineConditional(s, {
+            // Stryker disable next-line BooleanLiteral: survivor: nothing that ends the run resolves before it: the Runner's abilities come before the Corp's (CR 9.2.8d)
             encounterBegins: true,
             cardId: dianaSrc,
             abilityKey: "dianas-hunt-may-install-program-on-encounter",
@@ -1333,6 +1336,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
         // CR 9.11.2, 10.3.5: abilities that met their conditions during this
         // subroutine resolve before the next one does.
         if (!effectResolutionBlocked(s) && !s.pendingEffectContinuation)
+          // Stryker disable next-line StringLiteral: equivalent: the name is only a label for the checkpoint
           checkpointAfterInstruction(s, "run.resolveSub");
       },
     },

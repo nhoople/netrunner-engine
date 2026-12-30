@@ -5859,8 +5859,6 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     if (!after.ok) throw new Error(after.error);
     expect(after.state.cards["ti-1"]?.hostId).toBe("nisei-1");
     expect(after.state.cards["nisei-1"]?.faceup).toBe(true);
-    // The +1 on advance is the hosted card's own ability, not the agenda's.
-    expect(after.state.cards["nisei-1"]?.gainCreditsOnAdvance).toBeUndefined();
   });
 
   it("On the Lam: hosts on an installed resource as a condition", () => {

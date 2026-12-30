@@ -94,6 +94,7 @@ import {
   ok,
   applyActionCore,
   continueRunAfterPausedStep,
+  goOnWithRun,
   resumeAfterAnswer,
   resumeWaitingAbilities,
 } from "./apply.js";
@@ -638,11 +639,9 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     encounter?.onEncounterPending &&
     !state.pendingChoice &&
     !state.trace &&
-    (!runnerHasWhenEncounteredInterrupt(state) ||
-      state.cards[sourceId]?.chosenIceId === encounter.iceId ||
-      state.cards[sourceId]?.paidAbilities?.some(
-        (ability) => ability.id === "security-nexus-trace",
-      ))
+    // With one, it waits for the paid ability window: declining another offer
+    // (Femme Fatale) does not resolve it early (CR 9.9.4d).
+    !runnerHasWhenEncounteredInterrupt(state)
   ) {
     resolvePendingOnEncounter(state);
   }
@@ -685,25 +684,12 @@ function startForcedEncounter(state: GameState): ApplyResult | null {
   const run = state.run;
   const iceId = run?.reencounterIceId;
   if (!run || !iceId) return null;
-  const duringAccess = Boolean(
-    run.resumeAccessAfterReencounter && run.accessingCardId,
-  );
-  const duringEncounter = Boolean(
-    run.resumeEncounterIceId && !run.resumeAccessAfterReencounter,
-  );
-  if (!duringAccess && !duringEncounter) return null;
-  run.reencounterIceId = undefined;
-  if (duringAccess && state.cards[iceId]?.type !== "ice") {
-    run.resumeAccessAfterReencounter = false;
+  if (!run.resumeAccessAfterReencounter && !run.resumeEncounterIceId)
     return null;
-  }
+  run.reencounterIceId = undefined;
   run.forceEncounterIceId = iceId;
   enterStep(state, "run.approachIce");
-  autoWalk(state);
-  const cont = advanceRunUntilStop(state);
-  if (!cont.ok) return cont;
-  finishRunReturnToAction(cont.state);
-  return cont;
+  return goOnWithRun(state);
 }
 
 /**
@@ -939,10 +925,8 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
 
   // Ganked! trashed itself and an ability asked how its access ended (Aeneas
   // Informant): the encounter it forces was in the rest that just resolved.
-  const forcedByTheRest = startForcedEncounter(state);
-  if (forcedByTheRest) return forcedByTheRest;
-
-  if (state.run) return continueRunAfterPausedStep(state);
+  if (state.run)
+    return startForcedEncounter(state) ?? continueRunAfterPausedStep(state);
 
   const standalone = startPendingStandaloneBreach(state);
   if (standalone) return standalone;

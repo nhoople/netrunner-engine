@@ -115,13 +115,6 @@ export function noteInstalledThisTurn(
       if (abilitiesSuppressed(state, id)) continue;
       const c = state.cards[id];
       if (!c?.rezzed) continue;
-      if (c.mayGainCreditWhenRunnerInstallsOrTrashesInstalled) {
-        gainCredits(state, "corp", 1, id);
-        log(
-          state,
-          `${c.title} — gain 1¢ (Runner install) → ${state.corp.credits}¢.`,
-        );
-      }
       const isVirtualRes =
         card.type === "resource" && (card.subtypes ?? []).includes("virtual");
       if (

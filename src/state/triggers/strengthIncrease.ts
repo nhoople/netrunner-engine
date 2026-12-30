@@ -96,12 +96,6 @@ export function applyBreakerStrengthIncrease(
     return;
   }
 
-  // Decreases are not "would increase" (System Seizure / CR 9.9.5a).
-  if (args.amount < 0) {
-    commitResolvedStrengthIncrease(state, args);
-    return;
-  }
-
   const effectId = allocateEffectIdentity(state, `strength:${args.breakerId}`);
   const expectedEffects = applyActiveReplacementsAtInterruptOpen(
     state,
@@ -158,11 +152,6 @@ function commitResolvedStrengthIncrease(
     per?: StrengthPer;
   },
 ): void {
-  if (args.amount === 0) return;
-  if (args.amount < 0) {
-    commitByDuration(state, args);
-    return;
-  }
   const resolved = resolveStrengthIncreaseDuration(
     state,
     args.breakerId,

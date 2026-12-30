@@ -12,7 +12,7 @@ import {
   PREDICATE_ENTERED_BREACHED_ROOT,
 } from "../state/triggers/triggerPredicates.js";
 import { clearAppliedReplacements } from "../state/triggers/replacements.js";
-import { removeRevertedHostDurations } from "../state/triggers/hostDuration.js";
+import { syncHostDurationReplacements } from "../state/triggers/hostDuration.js";
 import { trashDurationPassedCurrents } from "../state/continuous/currents.js";
 import { CR } from "../timing/labels.js";
 import { expireLingeringEffects } from "../state/continuous/lingeringEffects.js";
@@ -71,8 +71,8 @@ export function noteRootEntriesFromZoneDiff(
  */
 export function removeExpiredDurationAbilities(state: GameState): void {
   clearAppliedReplacements(state);
-  let removed = removeRevertedHostDurations(state);
-  removed += trashDurationPassedCurrents(state);
+  syncHostDurationReplacements(state);
+  let removed = trashDurationPassedCurrents(state);
   const afterEncounter = currentCheckpoint(state)?.cites.some(
     (cite) => cite.number === CR.encounterIcePhase.number,
   );

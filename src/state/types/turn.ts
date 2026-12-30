@@ -619,15 +619,6 @@ export interface TurnBookkeeping {
    * (CR 9.9.9c). Cleared at checkpoints.
    */
   appliedReplacements?: Record<string, string[]>;
-  /**
-   * Those increases whose original duration has already expired. The next
-   * checkpoint removes them (CR 9.9.9a).
-   */
-  revertedHostDurationBoosts?: {
-    breakerId: string;
-    amount: number;
-    per?: StrengthPer;
-  }[];
   /** A run ended; the next checkpoint expires run-duration lingerings. */
   runDurationPassed?: boolean;
   /**

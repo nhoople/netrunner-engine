@@ -116,7 +116,10 @@ import {
   isInstalledResource,
 } from "../state/keywordsAndCredits/basicTrashResource.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
-import { resolvePendingOnEncounter } from "../state/run/onEncounter.js";
+import {
+  resolvePendingOnEncounter,
+  runnerHasWhenEncounteredInterrupt,
+} from "../state/run/onEncounter.js";
 import { beginBreachAccess } from "../state/access/access.js";
 import { isRunTargetAllowed } from "../state/run/runLegality.js";
 import type {
@@ -243,7 +246,11 @@ function resumeAfterEncounterStartTrace(
   ) {
     return ok(state);
   }
-  if (state.run.encounter?.onEncounterPending) resolvePendingOnEncounter(state);
+  if (
+    state.run.encounter?.onEncounterPending &&
+    !runnerHasWhenEncounteredInterrupt(state)
+  )
+    resolvePendingOnEncounter(state);
   if (
     state.pendingChoice ||
     state.pendingTrashProgram ||
@@ -1941,6 +1948,11 @@ export function continueRunAfterPausedStep(state: GameState): ApplyResult {
     autoWalk(state);
     return advanceFromMidAccess(state);
   }
+  return goOnWithRun(state);
+}
+
+/** Walk the run to its next stop, or to the action phase once it is over. */
+export function goOnWithRun(state: GameState): ApplyResult {
   const cont = advanceRunUntilStop(state);
   if (!cont.ok) return cont;
   finishRunReturnToAction(cont.state);

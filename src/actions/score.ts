@@ -213,16 +213,6 @@ export function advanceCard(state: GameState, cardId: string): ApplyResult {
       logLine: `${hosted.title} becomes pending — host advanced.`,
     });
   }
-  if (
-    typeof card.gainCreditsOnAdvance === "number" &&
-    card.gainCreditsOnAdvance > 0
-  ) {
-    gainCredits(state, "corp", card.gainCreditsOnAdvance, card.id);
-    log(
-      state,
-      `${card.title} — gain ${card.gainCreditsOnAdvance}¢ on advance → ${state.corp.credits}¢.`,
-    );
-  }
   log(
     state,
     `Corp advances ${card.title} → ${card.advancementCounters} (CR ${CR.corpBasicAdvance.number}, ${CR.advancing.number}).`,
