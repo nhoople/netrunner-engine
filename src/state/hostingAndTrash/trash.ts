@@ -56,7 +56,6 @@ import {
   setAsideForSkorpios,
   beginGripOrStackTrashBatch,
   endGripOrStackTrashBatch,
-  recomputeRunnerLink,
 } from "./trashHooks.js";
 import {
   corpTrashRefused,
@@ -811,7 +810,6 @@ function trashByCheckpoint(
   state.activeOrder = (state.activeOrder ?? []).filter((x) => x !== id);
   log(state, `${card.title} trashed${why} (CR ${cite.number}).`);
   if (wasInstalled) {
-    recomputeRunnerLink(state);
     recomputeRunnerMaxHandSize(state);
   }
   // The checkpoint trashes it, not a player (CR 10.3.1), so a Corp "when the Runner

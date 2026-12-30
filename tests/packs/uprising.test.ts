@@ -1,6 +1,7 @@
 /**
  * uprising play tests.
  */
+import { runnerLink } from "../../src/state/keywordsAndCredits/link.js";
 import { setZone } from "../helpers/setup.js";
 import { describe, expect, it, beforeAll } from "vitest";
 import {
@@ -1122,7 +1123,7 @@ describe("uprising", () => {
         expect(s.cards["hoshiko-1"]!.identityFlipped).toBe(true);
         expect(s.cards["hoshiko-1"]!.subtypes).toEqual(["digital"]);
         expect(s.cards["hoshiko-1"]!.link).toBe(1);
-        expect(s.runner.link).toBe(1);
+        expect(runnerLink(s)).toBe(1);
       });
 
       it("DRM wires no-HQ-last-turn gate + search + remote install + forbid score", () => {

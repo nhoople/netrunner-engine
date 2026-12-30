@@ -4,6 +4,7 @@
  * CR 9.2.8d: the player with priority triggers their pending abilities in
  * any order, and each resolves fully before the next is chosen.
  */
+import { setLink } from "../../helpers/setup.js";
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -154,7 +155,7 @@ describe("reaction window order (CR 9.2.8b, 9.2.8d)", () => {
     runnerCard(s, "aesops-pawnshop", "aesop-1");
     runnerCard(s, "underworld-contact", "uw-1");
     s.cards[s.runner.identityId]!.link = 2;
-    s.runner.link = 2;
+    setLink(s, 2);
     s.runner.credits = 3;
     const aesop = s.cards["aesop-1"]!.title;
 

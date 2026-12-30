@@ -2,9 +2,12 @@
  * Primitive kinds whose procedure is add.
  * The effect switch in eval.ts dispatches here.
  */
+import { placePowerCounters } from "../../state/counters/powerCounters.js";
 import { badPublicityConsidered } from "../../state/keywordsAndCredits/badPublicity.js";
 import { markFaceupWithoutRez } from "../../state/rez/active.js";
-import { moveCard } from "../../state/zones.js";
+import { moveCard, zoneIdForScoreArea } from "../../state/zones.js";
+import type { CardInstance } from "../../state/types/card.js";
+import type { GameState } from "../../state/types/game.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import { pickRandomSubset } from "../../state/rng.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
@@ -13,7 +16,6 @@ import type { Primitive } from "../ir/primitive.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { dropCandidate } from "../../state/access/candidateZones.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
-import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
 import { controllerOf, trashCard } from "../../state/hostingAndTrash/trash.js";
 import { unhostCard } from "../../state/hostingAndTrash/host.js";
 import { fireOnAgendaAddedToRunnerScore } from "../../state/hostingAndTrash/trashHooks.js";
@@ -22,6 +24,25 @@ import { uninstallCard } from "../../state/uninstallAndPosition/uninstall.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
 import { openHiddenZoneChoice } from "../../state/visibility/hiddenZoneChoice.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
+
+/**
+ * Move `card` to a score area as an agenda (CR 10.1.3). An installed card is
+ * uninstalled (CR 8.5.1b). It is a new object there, without the counters it
+ * had (CR 1.12.1). Returns false when it went elsewhere: a card that is
+ * removed from the game if it is uninstalled.
+ */
+function addSourceToScoreArea(
+  state: GameState,
+  card: CardInstance,
+  side: "corp" | "runner",
+): boolean {
+  if (!uninstallCard(state, card.id, "score-area", { scoreSide: side })) {
+    moveCard(state, card.id, zoneIdForScoreArea(side));
+  }
+  if (card.zone !== zoneIdForScoreArea(side)) return false;
+  markFaceupWithoutRez(card);
+  return true;
+}
 
 export function applyAddKinds(
   ctx: EffectCtx,
@@ -40,11 +61,8 @@ export function applyAddKinds(
         ]);
         source.subtypes = [...merged];
       }
-      removeCardFromCurrentZone(state, sourceId);
-      // Leaving its host ends the host relationship (CR 1.13.12).
-      unhostCard(state, sourceId);
-      moveCard(state, sourceId, "runner:score");
-      markFaceupWithoutRez(source);
+      // Stryker disable next-line StringLiteral: equivalent: a side that is not the Corp has the Runner's score area
+      if (!addSourceToScoreArea(state, source, "runner")) return { ok: true };
       source.convertedInto = "agenda";
       if (state.run) {
         dropCandidate(state, sourceId);
@@ -62,10 +80,7 @@ export function applyAddKinds(
       const pts = action.agendaPoints;
       source.agendaPoints = pts;
       if (action.cannotForfeit) source.cannotForfeit = true;
-      removeCardFromCurrentZone(state, sourceId);
-      state.corp.scoreArea.push(sourceId);
-      source.zone = "corp:score";
-      markFaceupWithoutRez(source);
+      if (!addSourceToScoreArea(state, source, "corp")) return { ok: true };
       source.convertedInto = "agenda";
       state.turn.agendaPointsScoredThisTurn += pts;
       log(
@@ -800,7 +815,7 @@ export function applyAddKinds(
         log(state, `${source.title} — trash cost 0; no power placed.`);
         return { ok: true };
       }
-      source.powerCounters = (source.powerCounters ?? 0) + n;
+      placePowerCounters(state, source, n);
       log(
         state,
         `${source.title} — place ${n} power (access trash cost) → ${source.powerCounters}.`,

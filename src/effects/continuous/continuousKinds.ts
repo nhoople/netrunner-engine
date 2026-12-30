@@ -3,6 +3,7 @@
  * granted subtypes and subroutines, blanking, can't-restrictions, hand size
  * and memory. The kind registry (`applyCoreKinds`) dispatches here.
  */
+import { runnerLink } from "../../state/keywordsAndCredits/link.js";
 import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
 import { payOffered } from "../keywordsAndCredits/paidOptions.js";
 import {
@@ -911,7 +912,7 @@ export function applyContinuousKinds(
       // you have for the remainder of this run." The boost is a lingering
       // effect that ends with the run (CR 9.10.1); its amount is the link
       // when it resolves.
-      const link = state.runner.link ?? 0;
+      const link = runnerLink(state);
       // A facedown card has no characteristics, so it is no icebreaker
       // (CR 8.1.4a).
       const breakers = installedRunnerIds(state).filter((id) => {

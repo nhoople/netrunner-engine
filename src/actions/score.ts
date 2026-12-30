@@ -30,7 +30,10 @@ import {
   effectiveAdvancementRequirement,
   scoreAgenda,
 } from "../state/turnAndActions/scoring.js";
-import { syncGainsSubroutinesPerAdvancement } from "../state/counters/powerCounters.js";
+import {
+  placePowerCounters,
+  syncGainsSubroutinesPerAdvancement,
+} from "../state/counters/powerCounters.js";
 import { corpMayScore } from "../cards/stubs.js";
 import { nestPriorityAfterAbility } from "../legality/priority.js";
 import { afterBasicAction } from "../timing/machine.js";
@@ -372,7 +375,7 @@ export function fireScoreOrStealSideEffects(
         const card = state.cards[id];
         const n = card?.powerCounterOnAgendaScoredOrStolenFromThisServer;
         if (!n || !card.rezzed) continue;
-        card.powerCounters = (card.powerCounters ?? 0) + n;
+        placePowerCounters(state, card, n);
         log(
           state,
           `${card.title} — place ${n} power (agenda scored/stolen from this server) → ${card.powerCounters}.`,
@@ -601,7 +604,7 @@ export function scoreAgendaAction(
       state.turn.installedThisTurn.includes(cardId) ||
       state.turn.advancedThisTurn.includes(cardId);
     if (!touched) {
-      idCard.powerCounters = (idCard.powerCounters ?? 0) + 1;
+      placePowerCounters(state, idCard, 1);
       log(
         state,
         `${idCard.title} — place 1 power → ${idCard.powerCounters} (agenda not installed/advanced this turn).`,

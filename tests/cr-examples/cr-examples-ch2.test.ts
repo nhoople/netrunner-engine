@@ -2,6 +2,7 @@
  * Comprehensive Rules examples from chapter 2.
  * Each test plays that example's board.
  */
+import { runnerLink } from "../../src/state/keywordsAndCredits/link.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import { putCard, replaceIdentity } from "../helpers/setup.js";
 import {
@@ -13,7 +14,6 @@ import {
   effectiveIceSubtypes,
   instantiateCard,
 } from "../../src/index.js";
-import { recomputeRunnerLink } from "../../src/state/hostingAndTrash/trashHooks.js";
 import {
   addLingeringEffect,
   LINGERING_KIND_GRANTED_SUBTYPES,
@@ -29,7 +29,7 @@ beforeAll(() => {
 describe("CR examples, chapter 2", () => {
   it("starts the Runner at the identity's printed base link (CR 2.9.1)", () => {
     const s = createInitialState();
-    expect(s.runner.link).toBe(s.cards["runner-id"]?.link ?? 0);
+    expect(runnerLink(s)).toBe(s.cards["runner-id"]?.link ?? 0);
     // Kate "Mac" McCaffrey prints 1 link and The Toolbox +2 link.
     const kate = instantiateCard(
       "kate-mac-mccaffrey-digital-tinker",
@@ -41,8 +41,7 @@ describe("CR examples, chapter 2", () => {
     replaceIdentity(s, "runner", "kate-id");
     putCard(s, "the-toolbox", "runner:installed", { id: "link-1" });
     expect([kate.link, s.cards["link-1"]?.link]).toEqual([1, 2]);
-    recomputeRunnerLink(s);
-    expect(s.runner.link).toBe(3);
+    expect(runnerLink(s)).toBe(3);
   });
 
   it("keeps Lycan a sentry after Tinkering and one advancement (CR 2.16.5.ex1)", () => {

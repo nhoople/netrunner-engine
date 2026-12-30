@@ -1,3 +1,4 @@
+import { setLink } from "../../helpers/setup.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import { testCard } from "../../helpers/setup.js";
 import {
@@ -70,7 +71,7 @@ describe("static declarations", () => {
     const card = instantiateCard("sure-gamble", "st-1", "runner:grip");
     card.installRequiresLinkGte = 2;
     s.cards["st-1"] = card;
-    s.runner.link = 0;
+    setLink(s, 0);
     expect(installBlockReason(s, card)).toMatch(/link/);
   });
 

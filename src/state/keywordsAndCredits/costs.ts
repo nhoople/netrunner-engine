@@ -1,5 +1,7 @@
 /** Richer cost model + recurring credit refill (CR 1.10 / 1.16). */
 
+import { removePowerCounters } from "../counters/powerCounters.js";
+import { runnerLink } from "./link.js";
 import { giveTags, removeTags } from "./tags.js";
 import { ANY_OTHER_USE } from "./creditSources.js";
 import { withCharacteristics } from "../visibility/facedown.js";
@@ -673,26 +675,11 @@ export function payCost(
       noteCorpSpentAgendaCounters(state, cost.agendaCounters!);
     }
     if (source && (cost.powerCounters ?? 0) > 0) {
-      source.powerCounters =
-        (source.powerCounters ?? 0) - (cost.powerCounters ?? 0);
+      removePowerCounters(state, source, cost.powerCounters ?? 0);
       log(
         state,
         `Spend ${cost.powerCounters} power counter(s) from ${source.title} → ${source.powerCounters}.`,
       );
-      if (source.trashWhenPowerEmpty && (source.powerCounters ?? 0) <= 0) {
-        // Its own ability trashes it (CR 1.14.5).
-        trashCard(state, source.id, { by: source.side });
-        log(
-          state,
-          `${source.title} trashed — power counters empty (CR ${CR.trashing.number}).`,
-        );
-      } else if (source.rfgWhenPowerEmpty && (source.powerCounters ?? 0) <= 0) {
-        removeCardFromGame(state, source.id);
-        log(
-          state,
-          `${source.title} removed from the game — power counters empty.`,
-        );
-      }
     }
     if (source && (cost.advancementCounters ?? 0) > 0) {
       source.advancementCounters =
@@ -1019,7 +1006,7 @@ export function effectiveEventPlayCost(
     discount += state.servers[sid]?.ice.length ?? 0;
   }
   if (card?.playCostReducedByLink) {
-    discount += state.runner.link;
+    discount += runnerLink(state);
   }
   if (state.turn.patchworkPendingDiscountThisAction > 0) {
     discount += state.turn.patchworkPendingDiscountThisAction;

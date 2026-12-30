@@ -7,6 +7,7 @@ import { checkpointAfterInstruction } from "../../src/legality/checkpoints.js";
 import { putCard, newRemote } from "../helpers/setup.js";
 import { hostCard } from "../../src/state/hostingAndTrash/host.js";
 import { describe, expect, it, beforeAll } from "vitest";
+import { loadCounters } from "../../src/state/keywordsAndCredits/loadAndEmpty.js";
 import { canSeeCard } from "../../src/state/visibility/seatVisibility.js";
 import {
   applyAction,
@@ -24,7 +25,6 @@ import {
   validateEffectTree,
   abilitiesSuppressed,
   agendaPointsFor,
-  checkWinConditions,
   effectiveBreakerStrength,
   playEffectFromCard,
 } from "../../src/index.js";
@@ -530,7 +530,7 @@ describe("parhelion", () => {
           "runner:installed",
         );
         // Installed: the 2 power counters it loads on install.
-        nuka.powerCounters = 2;
+        loadCounters(s, nuka, "powerCounters", 2);
         s.cards["nuka-1"] = nuka;
         setZone(s, "runner:installed", ["nuka-1"]);
         for (let i = 0; i < 6; i++) {
@@ -2770,7 +2770,7 @@ describe("parhelion", () => {
           s = r.state;
         }
         expect(s.run).toBeNull();
-        expect(s.cards["rain-1"]!.powerCounters).toBe(0);
+        expect(s.cards["rain-1"]!.powerCounters ?? 0).toBe(0);
         // Played from hand (empty) then drew 1 for the power counter.
         expect(s.runner.hand.length).toBe(1);
         expect(s.runner.credits).toBe(creditsBefore - 1 + 3); // playCost 1, gain 3
@@ -2827,7 +2827,6 @@ describe("parhelion", () => {
           "server:remote-1:root",
         );
         hole.badPublicityCountersOnRez = 6;
-        hole.winWhenBadPublicityCountersEmpty = true;
         hole.onTurnBegin = fx.takeHostedBadPublicity(1);
         s.cards["bh-1"] = hole;
         s.servers["remote-1"] = {
@@ -2861,8 +2860,7 @@ describe("parhelion", () => {
           "server:remote-1:root",
         );
         hole.rezzed = true;
-        hole.badPublicityCounters = 1;
-        hole.winWhenBadPublicityCountersEmpty = true;
+        loadCounters(s, hole, "badPublicityCounters", 1);
         s.cards["bh-2"] = hole;
         s.servers["remote-1"] = {
           id: "remote-1",
@@ -2877,8 +2875,8 @@ describe("parhelion", () => {
         expect(r.ok).toBe(true);
         expect(s.cards["bh-2"]!.badPublicityCounters).toBe(0);
         expect(s.corp.badPublicity).toBe(1);
-        // The game ends at the checkpoint after the instruction (CR 10.3.1c,
-        // 1.7.1), the one win check in gameEnd.ts.
+        // It is empty, which the checkpoint after the instruction sees
+        // (CR 10.9.1, 9.6.7a); its ability then ends the game.
         expect(s.winner).toBeNull();
         checkpointAfterInstruction(s, "test");
         expect(s.winner).toBe("corp");
@@ -2886,7 +2884,7 @@ describe("parhelion", () => {
         expect(s.done).toBe(true);
       });
 
-      it("checkWinConditions sees empty rezzed borehole", () => {
+      it("a checkpoint sees the empty rezzed borehole", () => {
         let s = createInitialState();
         s = structuredClone(s);
         const hole = instantiateCard(
@@ -2895,8 +2893,8 @@ describe("parhelion", () => {
           "server:remote-1:root",
         );
         hole.rezzed = true;
+        loadCounters(s, hole, "badPublicityCounters", 1);
         hole.badPublicityCounters = 0;
-        hole.winWhenBadPublicityCountersEmpty = true;
         s.cards["bh-3"] = hole;
         s.servers["remote-1"] = {
           id: "remote-1",
@@ -2904,7 +2902,7 @@ describe("parhelion", () => {
           ice: [],
           root: ["bh-3"],
         };
-        checkWinConditions(s);
+        checkpointAfterInstruction(s, "test");
         expect(s.winner).toBe("corp");
         expect(s.winReason).toBe("corp_alternate");
       });

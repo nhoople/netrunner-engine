@@ -2,6 +2,8 @@
  * Comprehensive Rules examples from chapter 9.
  * Each test plays that example's board.
  */
+import { runnerLink } from "../../src/state/keywordsAndCredits/link.js";
+import { setLink } from "../helpers/setup.js";
 import { replaceIdentity } from "../helpers/setup.js";
 import { setZone } from "../helpers/setup.js";
 import { declineExposeRezOffer, putCard, newRemote } from "../helpers/setup.js";
@@ -1562,7 +1564,7 @@ describe("CR examples, chapter 9", () => {
     let s = createInitialState();
     const identity = s.cards[s.runner.identityId]!;
     identity.link = 1;
-    s.runner.link = 1;
+    setLink(s, 1);
     const supplier = instantiateCard(
       "the-supplier",
       "sup-1",
@@ -1603,7 +1605,7 @@ describe("CR examples, chapter 9", () => {
         (p) => p.sourceId === "uw-1" && p.status === "pending",
       ),
     ).toBe(true);
-    expect(s.runner.link).toBe(1);
+    expect(runnerLink(s)).toBe(1);
     expect(s.runner.credits).toBe(5);
     expect(s.log.some((line) => line.includes("runner gains 1¢"))).toBe(false);
 
@@ -1612,7 +1614,7 @@ describe("CR examples, chapter 9", () => {
     const installed = at(s.log, "Runner installs Dyson Mem Chip");
     const gained = at(s.log, "runner gains 1¢");
     expect(installed).toBeLessThan(gained);
-    expect(s.runner.link).toBe(2);
+    expect(runnerLink(s)).toBe(2);
     expect(s.runner.installed).toContain("dyson-1");
     expect(s.cards["dyson-1"]?.zone).toBe("runner:installed");
     expect(s.runner.credits).toBe(5);
@@ -3131,7 +3133,7 @@ describe("CR examples, chapter 9", () => {
     setZone(s, "corp:score", ["cl-1"]);
     setZone(s, "runner:installed", ["pap-1"]);
     setZone(s, "runner:grip", []);
-    s.runner.link = 0;
+    setLink(s, 0);
     s.corp.credits = 0;
     for (const id of ["g1", "g2", "g3"]) {
       s.cards[id] = instantiateCard("sure-gamble", id, "runner:grip");
@@ -4410,7 +4412,7 @@ describe("CR examples, chapter 9", () => {
       ice: ["sv-1", "wall-1"],
       root: ["zato-1"],
     };
-    s.runner.link = 0;
+    setLink(s, 0);
     s.run = {
       attackedServerId: "remote-1",
       phase: "encounter_ice",

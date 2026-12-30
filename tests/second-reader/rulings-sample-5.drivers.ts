@@ -419,7 +419,7 @@ export const drivers: Record<string, Driver> = {
     const b = new Board(r, "runner", 5);
     const ship = b.rig("stoneship-chart-room");
     const hotel = b.rig("earthrise-hotel");
-    b.card(hotel).powerCounters = 3;
+    b.loaded(hotel, "powerCounters", 3);
     const w = runnerWindow(b.s);
     debug("stoneship:", JSON.stringify(offered(w, "use_paid_ability", ship)));
     const charge = ability(w, ship, "charge");

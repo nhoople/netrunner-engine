@@ -485,6 +485,7 @@ function missBonesFallGuy(r: Report): void {
     inRemote("pad-campaign"),
     ["miss-bones-1", "fall-guy-1"],
   );
+  // 4 of the 12 she was loaded with when she was installed (CR 10.9.1).
   s.cards["miss-bones-1"]!.hostedCredits = 4;
   names(r, s, PAD, "miss-bones-1", "fall-guy-1");
   s = r.snap("run", accessInRemote(s, PAD, [PAD]));

@@ -72,6 +72,7 @@ const OWN_PROCEDURE_ONLY: readonly string[] = [
   ...CREDIT_PROPERTIES,
   "tags",
   "badPublicity",
+  "powerCounters",
 ];
 
 /** Every other tracked property. */
@@ -111,14 +112,19 @@ const ALLOWLIST: Array<{
     why: "the one way the Corp takes, removes, hosts or starts with bad publicity (CR 10.6.1)",
   },
   {
+    path: "src/state/counters/powerCounters.ts",
+    properties: ["powerCounters"],
+    why: "placePowerCounters and removePowerCounters, the one way power counters come and go (CR 10.10.1)",
+  },
+  {
     path: "src/state/turnAndActions/break.ts",
     properties: ALL_BUT_LOCATION,
     why: "the break helper (area 11)",
   },
   {
     path: "src/state/uninstallAndPosition/uninstall.ts",
-    properties: ALL_BUT_LOCATION,
-    why: "the uninstall helper (area 2)",
+    properties: [...ALL_BUT_LOCATION, "powerCounters"],
+    why: "the uninstall helper (area 2); clearCounters returns a card's counters to the bank (CR 1.12.1)",
   },
   {
     path: "src/state/uninstallAndPosition/rearrange.ts",
@@ -351,6 +357,30 @@ describe("procedure write guard (CR audit Phase 2)", () => {
     expect(
       outside
         .filter((w) => w.property === "badPublicity")
+        .map((w) => `${w.file}:${w.line}`),
+    ).toEqual([]);
+  });
+
+  it("power counters placed or removed outside powerCounters.ts fail the guard (CR 10.10.1, 1.12.1)", () => {
+    const placed = scanDirectWrites(SAMPLE).filter(
+      (w) => w.property === "powerCounters",
+    );
+    expect(placed.map((w) => w.text)).toEqual([
+      'state.cards["sample"]!.powerCounters = (state.cards["sample"]!.powerCounters ?? 0) + 1',
+      'state.cards["sample"]!.powerCounters = 0',
+    ]);
+    // Uninstalling a card returns its counters to the bank (CR 1.12.1).
+    expect(
+      ALLOWLIST.filter((a) => allowed(a.path, "powerCounters")).map(
+        (a) => a.path,
+      ),
+    ).toEqual([
+      "src/state/counters/powerCounters.ts",
+      "src/state/uninstallAndPosition/uninstall.ts",
+    ]);
+    expect(
+      outside
+        .filter((w) => w.property === "powerCounters")
         .map((w) => `${w.file}:${w.line}`),
     ).toEqual([]);
   });

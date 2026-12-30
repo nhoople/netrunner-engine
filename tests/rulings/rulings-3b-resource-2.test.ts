@@ -724,7 +724,18 @@ describe("Juli Moreira Lee (CR 5.2.1, 5.2.2c, 9.3.2b, 1.12.6)", () => {
     expect(s.cards[TELEWORK]!.hostedCredits).toBe(3);
     expect(juli(s)).toEqual({ counters: 4, clicks: 3 });
     const credits = s.runner.credits;
-    s = settled(use(s, TELEWORK));
+    s = use(s, TELEWORK);
+    // Both abilities wait at once, and the Runner orders them (CR 9.2.8d).
+    expect(s.pendingChoice!.options.map(({ label }) => label)).toEqual([
+      "Juli Moreira Lee",
+      "Telework Contract",
+    ]);
+    s = settled(
+      act(s, {
+        type: "choose_option",
+        optionId: s.pendingChoice!.options[1]!.id,
+      }),
+    );
     expect(zone(s, TELEWORK)).toBe("runner:heap");
     expect(s.runner.credits).toBe(credits + 3);
     expect(juli(s)).toEqual({ counters: 3, clicks: 3 });

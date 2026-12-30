@@ -2,6 +2,7 @@
  * CR adherence G3: Runner spends credits (not link rating) to raise
  * link strength during a trace (CR 10.8.3 / 10.8.6d).
  */
+import { setLink } from "../../helpers/setup.js";
 import { describe, expect, it, beforeAll } from "vitest";
 import {
   applyAction,
@@ -44,7 +45,7 @@ describe("CR G3 — trace Runner spends credits (10.8.3)", () => {
   it("Runner spend_link deducts credits and raises link strength", () => {
     let s = createInitialState();
     s = structuredClone(s);
-    s.runner.link = 1;
+    setLink(s, 1);
     s.runner.credits = 4;
     s.corp.credits = 5;
     startTrace(s, "corp-id", 2, fx.giveTags(1), fx.gainCredits("runner", 1));
@@ -78,7 +79,7 @@ describe("CR G3 — trace Runner spends credits (10.8.3)", () => {
   it("cannot spend more credits than the Runner has", () => {
     let s = createInitialState();
     s = structuredClone(s);
-    s.runner.link = 5;
+    setLink(s, 5);
     s.runner.credits = 1;
     startTrace(s, "corp-id", 0, fx.giveTags(1));
     const r = applyAction(s, { type: "spend_link", amount: 2 });

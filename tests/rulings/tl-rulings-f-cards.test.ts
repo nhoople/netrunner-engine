@@ -3,6 +3,7 @@
  * with no test against their printed text. Expected values come from the
  * CR (v26.03) and the printed card text only.
  */
+import { runnerLink } from "../../src/state/keywordsAndCredits/link.js";
 import { describe, expect, it } from "vitest";
 import {
   act,
@@ -119,7 +120,7 @@ describe("Reflection: +1[mu] +1[link]; whenever the Runner jacks out, the Corp r
 
   it("gives 1 link and room for 5 MU of programs", () => {
     let s = withReflection();
-    expect(s.runner.link).toBe(1);
+    expect(runnerLink(s)).toBe(1);
     expect(getPublicView(s, "corp").opponent.link).toBe(1);
     s = runnerInstall(s, "brahman-1");
     s = runnerInstall(s, "audrey-v2-1");

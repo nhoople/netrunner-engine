@@ -803,7 +803,7 @@ describe("CR examples, chapter 1", () => {
     );
     expect(installed.ok).toBe(true);
     expect(s.cards["nbt-1"]?.zone).toBe("server:remote-1:root");
-    expect(s.cards["nbt-1"]?.agendaCounters).toBe(0);
+    expect(s.cards["nbt-1"]?.agendaCounters ?? 0).toBe(0);
     // It left the score area at step 8.5.16a, so the cost-paid checkpoint
     // trashes the counter it hosted (CR 1.13.13, 10.3.1f).
     expect(s.log.join("\n")).toContain(

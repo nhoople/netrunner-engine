@@ -9,6 +9,7 @@
  * fix is card JSON read the pinned catalog, so these tests also prove the
  * paired cards release.
  */
+import { setLink } from "../helpers/setup.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   assertCardsPinnedTag,
@@ -714,7 +715,7 @@ function traceAtFive(s: GameState, iceDefId: string, link: number): void {
   // Its one subroutine is the one resolving now.
   s.run!.encounter = { iceId: "ice-1", broken: [true], notBrokenByRunner: [0] };
   s.timingKey = "run.resolveSub";
-  s.runner.link = link;
+  setLink(s, link);
 }
 
 describe("Sagittarius, Taurus and Virgo", () => {
@@ -823,7 +824,7 @@ describe("Self-destruct", () => {
     );
     sd.zone = "corp:archives";
     s.corp.discardPile.push("sd-1");
-    s.runner.link = 0;
+    setLink(s, 0);
     evalAs(s, "sd-1", fx.do({ kind: "self_destruct_ability" }));
     expect(s.log.some((l) => /Trace initiated strength 2\b/.test(l))).toBe(
       true,
@@ -993,7 +994,7 @@ describe("LLDS Energy Regulator", () => {
 describe("Security Chip", () => {
   it("the chosen icebreaker has +1 strength per link for the remainder of the run, and the Runner may choose any number of cloud icebreakers (CR 9.10.1)", () => {
     const s = runnerTurn(fresh());
-    s.runner.link = 2;
+    setLink(s, 2);
     installRunner(s, "security-chip", "sc-1");
     installRunner(s, "corroder", "c-1");
     const base = effectiveBreakerStrength(s, "c-1");
@@ -1005,7 +1006,7 @@ describe("Security Chip", () => {
     expect(effectiveBreakerStrength(s, "c-1")).toBe(base);
 
     const t = runnerTurn(fresh());
-    t.runner.link = 1;
+    setLink(t, 1);
     installRunner(t, "security-chip", "sc-1");
     installRunner(t, "gs-sherman-m3", "cl-1");
     installRunner(t, "creeper", "cl-2");

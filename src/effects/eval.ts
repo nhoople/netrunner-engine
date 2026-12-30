@@ -1,3 +1,5 @@
+import { abilitiesSuppressed } from "../state/continuous/abilities.js";
+import { runnerLink } from "../state/keywordsAndCredits/link.js";
 import { creditsInPool } from "../state/keywordsAndCredits/spendCredits.js";
 import { paidOption } from "./keywordsAndCredits/paidOptions.js";
 import { facedownInstalledRunnerCard } from "../state/continuous/active.js";
@@ -41,7 +43,7 @@ import { noteAbilityTree } from "../debug/abilityFire.js";
 import { applyChooseCards } from "./triggers/chooseCards.js";
 import { applyRunPrimitive } from "./run/runPrimitives.js";
 import { applyTagPrimitive } from "./keywordsAndCredits/tagPrimitives.js";
-import { applyDrawPrimitive, drawCards } from "./searchAndDeck/draw.js";
+import { applyDrawPrimitive } from "./searchAndDeck/draw.js";
 import { applyCreditPrimitive } from "./keywordsAndCredits/creditPrimitives.js";
 import {
   deferContinuationAfter,
@@ -56,6 +58,7 @@ import { applyBadPublicityPrimitive } from "./keywordsAndCredits/badPublicityPri
 import { applyCounterPrimitive } from "./counters/counterPrimitives.js";
 import { applyEncounterPrimitive } from "./run/encounterPrimitives.js";
 import { iceStrength } from "./continuous/iceStrength.js";
+import { noteInlineConditional } from "../state/triggers/inlineConditionalHooks.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
 
 export interface EffectCtx {
@@ -111,33 +114,45 @@ export function resolveSide(ctx: EffectCtx, ref: SideRef): Side {
 /** Install cost after card-level discounts, then effect discount. */
 
 /**
- * Flux Capacitor: after the first subroutine break this encounter with host
- * ice, offer may-charge. Returns true when a pendingChoice was opened.
+ * Flux Capacitor: the first time the Runner breaks a subroutine during each
+ * encounter with host ice, its offer to charge waits for the next reaction
+ * window with whatever else the break sets off (CR 9.6.2, 9.6.5a).
+ * `justBroken` is how many subroutines this break broke at once.
  */
-export function maybeFireFluxFirstBreakCharge(state: GameState): boolean {
+export function maybeFireFluxFirstBreakCharge(
+  state: GameState,
+  justBroken = 1,
+): void {
   const enc = state.run?.encounter;
-  if (!enc) return false;
-  const brokenCount = subroutinesBrokenByRunnerCount(enc);
-  if (brokenCount !== 1) return false;
+  // Stryker disable next-line ConditionalExpression: equivalent: with no encounter no subroutine is broken, and the next line returns
+  if (!enc) return;
+  if (subroutinesBrokenByRunnerCount(enc) !== justBroken) return;
   const fired = enc.firstBreakChargeFiredIds ?? [];
   for (const id of state.runner.installed) {
     const card = state.cards[id];
     if (
       !card?.chargeOnFirstBreakDuringHostEncounter ||
       card.hostId !== enc.iceId ||
-      fired.includes(id)
+      // Stryker disable next-line ConditionalExpression: survivor: needs a broken subroutine to leave the ice during its encounter, and Tour Guide keeps its count until the next rez
+      fired.includes(id) ||
+      // Hosted on Magnet it has no ability to meet its condition (CR 9.6.5b).
+      abilitiesSuppressed(state, id)
     ) {
       continue;
     }
     enc.firstBreakChargeFiredIds = [...fired, id];
-    const r = evalEffect({ state, sourceId: id }, fx.mayChargeChoose());
-    if (!r.ok) {
-      log(state, `Flux first-break charge failed on ${card.title}: ${r.error}`);
-      continue;
-    }
-    if (state.pendingChoice) return true;
+    noteInlineConditional(state, {
+      cardId: id,
+      // Stryker disable next-line StringLiteral: equivalent: the key only tells apart two abilities of one card, and Flux Capacitor has one
+      abilityKey: "charge-on-first-break",
+      controller: "runner",
+      // Stryker disable next-line BooleanLiteral: equivalent: recorded on the pending ability, and nothing reads it there
+      mandatory: false,
+      effect: fx.mayChargeChoose(),
+      // Stryker disable next-line StringLiteral: equivalent: it is only written in the log
+      logLine: `${card.title} becomes pending — first subroutine broken this encounter.`,
+    });
   }
-  return false;
 }
 
 export function offerMayChargeCard(
@@ -675,12 +690,8 @@ function evalCond(ctx: EffectCtx, cond: Cond): boolean {
       const idCard = state.cards[state.runner.identityId];
       return (idCard?.subtypes ?? []).includes(cond.subtype);
     }
-    case "link_gte": {
-      const idCard = state.cards[state.runner.identityId];
-      const printed = idCard?.link ?? 0;
-      const effective = Math.max(state.runner.link ?? 0, printed);
-      return effective >= cond.amount;
-    }
+    case "link_gte":
+      return runnerLink(state) >= cond.amount;
     case "runner_mu_full":
       return usedMemory(state) >= memoryLimit(state);
     case "runner_unused_mu_gte":
@@ -708,7 +719,7 @@ export function applyPrimitive(ctx: EffectCtx, action: Primitive): EvalResult {
   if (chosen) return chosen;
   const chosenCards = applyChooseCards(ctx, action, evalEffect);
   if (chosenCards) return chosenCards;
-  const hostedCredits = applyHostedCreditPrimitive(ctx, action, drawCards);
+  const hostedCredits = applyHostedCreditPrimitive(ctx, action);
   if (hostedCredits) return hostedCredits;
   const damage = applyDamagePrimitive(
     ctx,

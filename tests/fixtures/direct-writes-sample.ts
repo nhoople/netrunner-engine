@@ -24,6 +24,10 @@ export function sampleWrites(state: GameState): void {
   // Bad publicity given or removed by hand, not through badPublicity.ts.
   state.corp.badPublicity = (state.corp.badPublicity ?? 0) + 1;
   state.corp.badPublicity = 0;
+  // Power counters placed or removed by hand, not through powerCounters.ts.
+  state.cards["sample"]!.powerCounters =
+    (state.cards["sample"]!.powerCounters ?? 0) + 1;
+  state.cards["sample"]!.powerCounters = 0;
   // Credits gained or placed are not counted.
   state.corp.credits += 1;
   state.cards["sample"]!.hostedCredits =

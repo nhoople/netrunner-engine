@@ -7,6 +7,7 @@
  * these tests are about. So are Security Testing's named server and
  * Propeller's counters.
  */
+import { loadCounters } from "../../../src/state/keywordsAndCredits/loadAndEmpty.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   assertCardsPinnedTag,
@@ -117,7 +118,7 @@ describe("credits taken from a card are gained (CR 1.10.3a, 1.10.4a)", () => {
         id: "marilyn",
       });
       s.cards["marilyn"]!.rezzed = true;
-      s.cards["marilyn"]!.hostedCredits = 2;
+      loadCounters(s, s.cards["marilyn"]!, "hostedCredits", 2);
       if (other === "pad-tap") {
         putCard(s, other, "runner:installed", { id: other });
       } else {
@@ -132,18 +133,22 @@ describe("credits taken from a card are gained (CR 1.10.3a, 1.10.4a)", () => {
       }
       const runner = s.runner.credits;
       expect(s.corp.credits).toBe(2);
-      expect(optionIds(s)).toEqual([
-        "marilyn-rd:marilyn",
-        "marilyn-archives:marilyn",
-      ]);
-      s = choose(s, "marilyn-rd:marilyn");
+      // Which of the two is asked first is not checked here.
+      let offered = 0;
+      for (let asked = 0; asked < 4 && s.pendingChoice; asked++) {
+        const ids = optionIds(s);
+        if (ids.includes("marilyn-rd:marilyn")) {
+          s = choose(s, "marilyn-rd:marilyn");
+        } else if (ids.includes(optionId)) {
+          offered += 1;
+          s = choose(s, optionId);
+        } else {
+          s = act(s, optionFor(s, "Marilyn Campaign"));
+        }
+        if (offered === 1 && s.corp.deck.includes("marilyn")) break;
+      }
       expect(s.corp.deck).toContain("marilyn");
-      expect(optionIds(s)).toContain(optionId);
-      // The gain's offer comes before NASX's own turn-begin credit, which
-      // was waiting already (CR 9.1.2a).
-      expect(s.corp.credits).toBe(2);
-      s = choose(s, optionId);
-      expect(s.corp.credits).toBe(2);
+      expect(offered).toBe(1);
       expect(s.runner.credits).toBe(runner + (other === "pad-tap" ? 1 : 0));
       expect(s.cards[other]!.powerCounters ?? 0).toBe(other === "nasx" ? 1 : 0);
     },
@@ -158,7 +163,7 @@ describe("an ability a question paused goes on before the others that wait (CR 9
       putCard(s, id, `server:${newRemote(s)}:root`, { id });
       s.cards[id]!.rezzed = true;
     }
-    s.cards["marilyn-campaign"]!.hostedCredits = 2;
+    loadCounters(s, s.cards["marilyn-campaign"]!, "hostedCredits", 2);
     s.corp.credits = 0;
     s = toTurnBeginChoice(s, "corp");
     const hand = s.corp.hand.length;

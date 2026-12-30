@@ -24,7 +24,7 @@ import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import {
   countHarmonicIceRezzedTogether,
-  syncEtrPerPowerCounterSubs,
+  placePowerCounters,
 } from "../../state/counters/powerCounters.js";
 import { CR } from "../../timing/labels.js";
 import { moveIce } from "../../state/uninstallAndPosition/rearrange.js";
@@ -636,12 +636,11 @@ export function applyRezKinds(
       const amount = Math.max(0, action.amount);
       if (amount > 0) {
         payOffered(ctx, "corp", amount);
-        source.powerCounters = (source.powerCounters ?? 0) + amount;
+        placePowerCounters(state, source, amount);
         log(
           state,
           `${source.title} — pay ${amount}¢ → ${amount} power counter(s) (now ${source.powerCounters}).`,
         );
-        syncEtrPerPowerCounterSubs(source, state);
       } else {
         log(state, `${source.title} — place 0 power counters.`);
       }

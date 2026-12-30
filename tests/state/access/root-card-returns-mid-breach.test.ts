@@ -35,6 +35,7 @@
  * controls have 2 link, so SYNC BRE's Trace[2] fails (CR 10.8.4) and the
  * number of accesses follows from the rules alone.
  */
+import { runnerLink } from "../../../src/state/keywordsAndCredits/link.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   HQ_RANDOM_CANDIDATE,
@@ -149,7 +150,7 @@ function toDeclaration(
     s = runnerInstall(s, "access-to-globalsec-1");
     s = runnerInstall(s, "access-to-globalsec-2");
   }
-  expect(s.runner.link).toBe(second === "fails" ? 2 : 0);
+  expect(runnerLink(s)).toBe(second === "fails" ? 2 : 0);
   s =
     breached === "HQ"
       ? act(s, { type: "play_event", cardId: "legwork-1", serverId: "hq" })

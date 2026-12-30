@@ -25,7 +25,10 @@ import {
   programMemoryCosts,
 } from "../state/turnAndActions/turn.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
-import { ceaseVacantPositions } from "../state/uninstallAndPosition/uninstall.js";
+import {
+  ceaseVacantPositions,
+  clearCounters,
+} from "../state/uninstallAndPosition/uninstall.js";
 import { getCardDef } from "../cards/load.js";
 import { returnHostedIdentityToOutsideGame } from "../state/setupAndEnd/additionalIdentities.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
@@ -124,7 +127,9 @@ export function checkUniqueness(state: GameState): void {
   const trashIds = new Set<string>();
   const uniques = new Map<string, CardInstance[]>();
   for (const card of active) {
-    if (!card.unique) continue;
+    // A card added "as an agenda" lost its printed properties, the unique mark
+    // among them (CR 10.1.3); so did one turned into a counter (CR 10.1.4).
+    if (!card.unique || card.convertedInto) continue;
     const group = uniques.get(card.title) ?? [];
     group.push(card);
     uniques.set(card.title, group);
@@ -247,7 +252,7 @@ export function checkHostedOnAgenda(state: GameState): void {
       trashed += 1;
     }
     trashed += discardPileCounters(agenda);
-    clearDiscardPileCounters(agenda);
+    clearCounters(agenda);
   }
   if (trashed === 0) {
     log(
@@ -493,7 +498,7 @@ export function checkDiscardPileCounters(state: GameState): void {
     if (sitting === 0) continue;
     if (state.run && state.run.runSourceId === id) continue;
     returned += sitting;
-    clearDiscardPileCounters(card);
+    clearCounters(card);
   }
   if (returned === 0) {
     log(
@@ -506,16 +511,6 @@ export function checkDiscardPileCounters(state: GameState): void {
     state,
     `Discard pile counters checked (CR ${CR.checkpointDiscardPileCounters.number}); ${returned} return to the bank.`,
   );
-}
-
-function clearDiscardPileCounters(card: CardInstance): void {
-  card.advancementCounters = 0;
-  card.virusCounters = 0;
-  card.powerCounters = 0;
-  card.agendaCounters = 0;
-  card.badPublicityCounters = 0;
-  card.hostedCredits = 0;
-  card.recurringCredits = 0;
 }
 
 function discardPileCounters(card: CardInstance): number {

@@ -2,6 +2,8 @@
  * Conditional abilities whose card data is loaded and whose moment is a
  * shared procedure: the ability becomes pending when that moment happens.
  */
+import { windowStillResolving } from "../../effects/continuation.js";
+import { noteStaticConditionWaits } from "./staticConditions.js";
 import { whenScoredEffect } from "../turnAndActions/whenScored.js";
 import { playEffectFromCard } from "../../effects/abilityRecord.js";
 import { evalEffect } from "../../effects/eval.js";
@@ -70,18 +72,9 @@ export function effectFromKey(
   return card[key as keyof CardInstance] as Effect | undefined;
 }
 
+/** The next ability of a window waits for the one before it (CR 9.2.8b, 9.2.8d). */
 function interruptOpen(state: GameState): boolean {
-  return Boolean(
-    state.pendingChoice ||
-    state.pendingTags ||
-    state.pendingDamage ||
-    state.psi ||
-    state.trace ||
-    // A breach an ability made with no run in progress (Raymond Flint)
-    // finishes before the next ability in the window resolves (CR 9.2.8b).
-    (state.pendingStandaloneBreach && !state.run) ||
-    state.done,
-  );
+  return windowStillResolving(state) || state.done;
 }
 
 export type StoredConditionalMark = {
@@ -326,8 +319,10 @@ export function resolveStoredOrInlineConditionalInstance(
     }
   }
   completePendingAbility(state, pendingId, "done");
-  // Stryker disable next-line ConditionalExpression: survivor: what opened (a trace, CR 10.8.6b) ran its own checkpoint already, so another finds nothing new
-  if (interruptOpen(state)) return true;
+  if (interruptOpen(state)) {
+    noteStaticConditionWaits(state, inst);
+    return true;
+  }
   // The ability is an instruction: a checkpoint follows it before the next
   // is chosen (CR 10.3.5), so a server it emptied ceases to exist before
   // the Runner breaches it (CR 10.3.1h). One that waits on a choice gets
@@ -503,6 +498,7 @@ export function fireCorpDrewCards(
 
 /** Resume onCorpDrawCard instances left pending after a nested choice. */
 export function resumePendingOnCorpDrawCard(state: GameState): void {
+  // Stryker disable next-line ConditionalExpression: survivor: needs a second Bug waiting while a trace, tags or damage is open; answering the first Bug opens none of these
   if (interruptOpen(state)) return;
   const bag = pendingAbilitiesWithStatus(state, "pending").filter(
     (p) => p.payload?.kind === "on_corp_draw_card",
@@ -543,6 +539,7 @@ function resolveOnCorpDrawCardPendings(
       }
     }
     completePendingAbility(state, pendingId, "done");
+    // Stryker disable next-line ConditionalExpression: equivalent: Bug is the only such card, and it always asks
     if (interruptOpen(state)) {
       closeReactionWindow(state, frame.id);
       pruneSettledPendingAbilities(state);

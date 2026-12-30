@@ -51,7 +51,7 @@ import {
   toCorpAction,
   toRunnerAction,
 } from "../../helpers/game.js";
-import { hostCard, putCard, setZone } from "../../helpers/setup.js";
+import { hostCard, putCard, setLink, setZone } from "../../helpers/setup.js";
 import { step, walk } from "../../helpers/walk.js";
 
 beforeAll(() => {
@@ -559,7 +559,7 @@ describe("an ability whose sentences are separate instructions waits for the bre
       s = rez(corpInstall(s, `${id}-1`, "new"), `${id}-1`);
     s = runnerInstall(endTurn(s), FLINT);
     s = toCorpAction(endTurn(s));
-    if (link) s.runner.link = link;
+    if (link) setLink(s, link);
     s.corp.credits = 15;
     return s;
   }

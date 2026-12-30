@@ -2,6 +2,8 @@
  * Static declarations the loader copies onto a card. Each function runs at
  * the moment that declaration names.
  */
+import { placePowerCounters } from "../counters/powerCounters.js";
+import { runnerLink } from "../keywordsAndCredits/link.js";
 import { loseCredits } from "../keywordsAndCredits/spendCredits.js";
 import { placeRecurringCredits } from "../keywordsAndCredits/recurringCredits.js";
 import { rootServerOf } from "../hostingAndTrash/host.js";
@@ -44,7 +46,7 @@ export function onCardRezzed(state: GameState, card: CardInstance): void {
   takeBadPublicity(state, card.badPublicityOnRez ?? 0);
   if (card.type === "ice") onIceRezzed(state, card.id);
   for (const host of rezzedWith(state, "placePowerCounterOnAnyCardRez")) {
-    host.powerCounters = (host.powerCounters ?? 0) + 1;
+    placePowerCounters(state, host, 1);
     log(
       state,
       `${host.title} — place 1 power (a card was rezzed) → ${host.powerCounters}.`,
@@ -242,7 +244,7 @@ export function installBlockReason(
     return `${card.title} requires the Corp to have ${needBp} bad publicity.`;
   }
   const needLink = card.installRequiresLinkGte ?? 0;
-  if (needLink > 0 && (state.runner.link ?? 0) < needLink) {
+  if (runnerLink(state) < needLink) {
     return `${card.title} requires link ${needLink}.`;
   }
   if (

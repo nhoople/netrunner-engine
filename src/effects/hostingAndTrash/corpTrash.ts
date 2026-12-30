@@ -2,6 +2,7 @@
  * The hooks that fire when a Corp card is trashed to Archives. The trash
  * itself is `trashCard` in `src/state/hostingAndTrash/trash.ts`.
  */
+import { placePowerCounters } from "../../state/counters/powerCounters.js";
 import { giveTags } from "../../state/keywordsAndCredits/tags.js";
 import { namedAgainInRun } from "../../state/visibility/runCardNames.js";
 import { serverBeingBreached } from "../../state/run/run.js";
@@ -29,7 +30,10 @@ import {
 import { evalEffect } from "../eval.js";
 import { maybeFireNuvemFirstRdTrash } from "./trashTargetsAndHooks.js";
 import { iceStrength } from "../continuous/iceStrength.js";
-import { createPendingAbilityInstance } from "../../state/triggers/pendingAbilities.js";
+import {
+  markStaticCondition,
+  noteStaticConditionNoEffect,
+} from "../../state/triggers/staticConditions.js";
 import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
 import {
@@ -129,7 +133,7 @@ function maybeFireAuCoOnHqTrash(state: GameState, wasFromHq: boolean): void {
   if (!wasFromHq) return;
   const idCard = state.cards[state.corp.identityId];
   if (!idCard?.powerCounterOnDamageOrTrashFromHq) return;
-  idCard.powerCounters = (idCard.powerCounters ?? 0) + 1;
+  placePowerCounters(state, idCard, 1);
   log(
     state,
     `${idCard.title} — place 1 power (trash from HQ) → ${idCard.powerCounters}.`,
@@ -162,15 +166,6 @@ export function markStaticHostTrashConditions(state: GameState): void {
     const infested =
       typeof atVirus === "number" && (card.virusCounters ?? 0) >= atVirus;
     if (!weak && !infested) continue;
-    const open = state.pendingAbilities.some(
-      (p) =>
-        p.sourceId === id &&
-        p.abilityKey === STATIC_TRASH_HOST_KEY &&
-        (p.status === "pending" ||
-          p.status === "imminent" ||
-          p.status === "resolving"),
-    );
-    if (open) continue;
     // Only while the host ice is rezzed and active (CR 1.8.3a, 9.1.8).
     if (
       host.playersCannotTrashThisIce &&
@@ -185,23 +180,16 @@ export function markStaticHostTrashConditions(state: GameState): void {
       );
       continue;
     }
-    createPendingAbilityInstance(state, {
-      abilityKey: STATIC_TRASH_HOST_KEY,
+    markStaticCondition(state, {
       sourceId: id,
-      controller: "runner",
-      mandatory: true,
-      payload: {
-        kind: "inline_conditional",
-        effect: {
-          op: "do",
-          action: { kind: "trash_corp_card", cardId: hostId },
-        },
-      },
+      abilityKey: STATIC_TRASH_HOST_KEY,
+      effect: { op: "do", action: { kind: "trash_corp_card", cardId: hostId } },
+      because: weak
+        ? // Stryker disable next-line StringLiteral: equivalent: it is only written in the log
+          `${host.title} is at strength ${iceStrength(state, hostId)}`
+        : // Stryker disable next-line StringLiteral: equivalent: it is only written in the log
+          `${card.virusCounters} virus counters`,
     });
-    log(
-      state,
-      `${card.title} becomes pending — ${weak ? `${host.title} is at strength ${iceStrength(state, hostId)}` : `${card.virusCounters} virus counters`} (CR ${CR.staticConditionPending.number}).`,
-    );
   }
 }
 
@@ -216,14 +204,8 @@ function noteStaticConditionResolvedWithNoEffect(
   if (recorded?.timingKey === key && recorded.sourceIds.includes(sourceId)) {
     return;
   }
-  if (!recorded || recorded.timingKey !== key) {
-    state.turn.staticConditionNoEffect = {
-      timingKey: key,
-      sourceIds: [sourceId],
-    };
-  } else {
-    recorded.sourceIds.push(sourceId);
-  }
+  // Stryker disable next-line CallExpression: equivalent: it only keeps the log line below from being written again in this step
+  noteStaticConditionNoEffect(state, sourceId);
   log(
     state,
     `${sourceTitle}'s ability resolves once; ${hostTitle} cannot be trashed (CR ${CR.staticConditionNoEffect.number}).`,

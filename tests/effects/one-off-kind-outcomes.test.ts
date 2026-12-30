@@ -1,3 +1,4 @@
+import { setLink } from "../helpers/setup.js";
 import { setZone } from "../helpers/setup.js";
 import { moveCard } from "../../src/state/zones.js";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -420,7 +421,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "security-chip", "sc-1", "runner:installed");
     put(s, "corroder", "prog-1", "runner:installed");
     setZone(s, "runner:installed", ["prog-1"]);
-    s.runner.link = 2;
+    setLink(s, 2);
     runKind(s, "sc-1", "boost_breakers_per_link");
     const opt = s.pendingChoice?.options.find((o) => o.id === "sc:prog-1");
     expect(opt?.label).toContain("+2");
@@ -1595,13 +1596,13 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   it("Virgo: successful trace gives 1 tag; failed trace gives none", () => {
     const s = createInitialState();
     put(s, "virgo", "virgo-1", "server:hq:ice");
-    s.runner.link = 0;
+    setLink(s, 0);
     runKind(s, "virgo-1", "trace_virgo_subroutine");
     expect(s.runner.tags).toBe(1);
 
     const s2 = createInitialState();
     put(s2, "virgo", "virgo-1", "server:hq:ice");
-    s2.runner.link = 99;
+    setLink(s2, 99);
     runKind(s2, "virgo-1", "trace_virgo_subroutine");
     expect(s2.runner.tags).toBe(0);
   });
@@ -1611,7 +1612,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "taurus", "taurus-1", "server:hq:ice");
     put(s, "clone-chip", "hw-1", "runner:installed");
     setZone(s, "runner:installed", ["hw-1"]);
-    s.runner.link = 0;
+    setLink(s, 0);
     runKind(s, "taurus-1", "trace_taurus_subroutine");
     const opt = s.pendingChoice?.options[0];
     if (opt) {
@@ -1628,7 +1629,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "sagittarius", "sag-1", "server:hq:ice");
     put(s, "corroder", "prog-1", "runner:installed");
     setZone(s, "runner:installed", ["prog-1"]);
-    s.runner.link = 0;
+    setLink(s, 0);
     runKind(s, "sag-1", "trace_sagittarius_subroutine");
     const opt = s.pendingChoice?.options[0];
     if (opt) {
@@ -1644,7 +1645,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     const sl = put(s, "searchlight", "sl-1", "server:hq:ice");
     sl.advancementCounters = 3;
-    s.runner.link = 0;
+    setLink(s, 0);
     runKind(s, "sl-1", "trace_strength_equal_source_advancements", {
       onSuccess: fx.do({ kind: "give_tags", amount: 1 }),
     });
@@ -1834,7 +1835,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "corroder", "prog-1", "runner:installed");
     put(s, "clone-chip", "hw-1", "runner:installed");
     setZone(s, "runner:installed", ["prog-1", "hw-1"]);
-    s.runner.link = 0;
+    setLink(s, 0);
     runKind(s, "io-1", "information_overload_encounter");
     expect(s.runner.tags).toBe(1);
     s.runner.tags = 2;
@@ -1970,7 +1971,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "snatch-and-grab", "snatch-1", "corp:play-area");
     put(s, "john-masanori", "conn-1", "runner:installed");
     setZone(s, "runner:installed", ["conn-1"]);
-    s.runner.link = 0;
+    setLink(s, 0);
     runKind(s, "snatch-1", "snatch_and_grab_on_play");
     let after = applyAction(s, {
       type: "choose_option",
@@ -1988,7 +1989,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s2, "snatch-and-grab", "snatch-1", "corp:play-area");
     put(s2, "john-masanori", "conn-1", "runner:installed");
     setZone(s2, "runner:installed", ["conn-1"]);
-    s2.runner.link = 0;
+    setLink(s2, 0);
     runKind(s2, "snatch-1", "snatch_and_grab_on_play");
     let a2 = applyAction(s2, {
       type: "choose_option",
@@ -2052,7 +2053,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     const src = installRoot(s, "kuwinda-k4h1u3", "kuw-1", false);
     src.powerCounters = 2;
-    s.runner.link = 99;
+    setLink(s, 99);
     runKind(s, "kuw-1", "trace_kuwinda");
     const after = applyAction(s, {
       type: "choose_option",
@@ -5111,7 +5112,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "hedge-fund", "hf-1", "corp:hq");
     setZone(s, "corp:hq", ["hf-1"]);
     // Link 99 with 0/0 bids makes the trace fail (printed: reveal HQ).
-    s.runner.link = 99;
+    setLink(s, 99);
     runKind(s, "wh-1", "cotc_white_hat");
     expect(s.pendingChoice?.chooser).toBe("corp");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(["do-trace"]);
@@ -5737,7 +5738,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     put(s, "nisei-mk-ii", "nisei-1", "runner:score");
     setZone(s, "runner:score", ["nisei-1"]);
     s.runner.credits = 3;
-    s.runner.link = 99; // force Trace failure at 0/0 bids
+    setLink(s, 99); // force Trace failure at 0/0 bids
     runKind(s, "adap-1", "force_trace_then_gain_credits");
     expect(s.trace).toBeTruthy();
     const resolved = resolveTrace(s);
@@ -7851,7 +7852,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.run = runState("remote-1", "movement");
     for (let i = 0; i < 4; i++) put(s, "sure-gamble", `sg-${i}`, "runner:grip");
     setZone(s, "runner:grip", ["sg-0", "sg-1", "sg-2", "sg-3"]);
-    s.runner.link = 0;
+    setLink(s, 0);
     runKind(s, "sd-1", "self_destruct_ability");
     expect(s.servers["remote-1"]!.ice).toEqual([]);
     expect(s.servers["remote-1"]!.root).toEqual(["sd-1"]);
@@ -8567,7 +8568,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     setZone(s, "corp:score", ["ht-1"]);
     setZone(s, "runner:installed", ["prog-1"]);
     setZone(s, "runner:grip", []);
-    s.runner.link = 0;
+    setLink(s, 0);
     s.turn.lastScoredOrStolenAgendaId = "ht-1";
     runKind(s, "amani-1", "trace_amani");
     expect(s.turn.lastResolvedTraceStrength).toBe(2);
@@ -8585,7 +8586,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "security-nexus", "sn-1", "runner:installed");
     setZone(s, "runner:installed", ["sn-1"]);
-    s.runner.link = 0;
+    setLink(s, 0);
     put(s, "ice-wall", "iw-1", "server:hq:ice");
     s.servers["hq"]!.ice = ["iw-1"];
     s.run = {
@@ -8603,7 +8604,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s2 = createInitialState();
     put(s2, "security-nexus", "sn-2", "runner:installed");
     setZone(s2, "runner:installed", ["sn-2"]);
-    s2.runner.link = 99;
+    setLink(s2, 99);
     put(s2, "ice-wall", "iw-2", "server:hq:ice");
     s2.servers["hq"]!.ice = ["iw-2"];
     s2.run = {
@@ -8628,7 +8629,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     };
     s.corp.badPublicity = 0;
     s.turn.pendingBadPublicityTake = { amount: 1 };
-    s.runner.link = 0;
+    setLink(s, 0);
     runKind(s, "bs-1", "trace_prevent_bad_publicity");
     expect(s.trace?.baseStrength).toBe(3);
     const resolved = resolveTrace(s);
@@ -8646,7 +8647,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     };
     s2.corp.badPublicity = 0;
     s2.turn.pendingBadPublicityTake = { amount: 2 };
-    s2.runner.link = 99;
+    setLink(s2, 99);
     runKind(s2, "bs-2", "trace_prevent_bad_publicity");
     const r2 = resolveTrace(s2);
     if (!r2.ok) throw new Error(r2.error);
@@ -8657,7 +8658,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     const s = createInitialState();
     put(s, "troll", "troll-1", "server:hq:ice");
     s.servers["hq"]!.ice = ["troll-1"];
-    s.runner.link = 0;
+    setLink(s, 0);
     s.runner.clicks = 3;
     s.run = {
       position: 0,

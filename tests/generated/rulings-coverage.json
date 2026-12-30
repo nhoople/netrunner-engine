@@ -5,9 +5,9 @@
     "rulings": 1461,
     "cards": 893,
     "superseded": 200,
-    "fullyTested": 944,
+    "fullyTested": 945,
     "partlyTested": 294,
-    "filed": 178,
+    "filed": 177,
     "unreachable": 45,
     "uncited": 0
   },
@@ -23,9 +23,9 @@
     {
       "type": "resource",
       "rulings": 179,
-      "fullyTested": 113,
+      "fullyTested": 114,
       "partlyTested": 44,
-      "filed": 19,
+      "filed": 18,
       "uncited": 0
     },
     {
@@ -2207,7 +2207,7 @@
       "rulings-ice.test.ts › Karunā: met through Ganked! mid-breach, the Runner may jack out, which ends the breach before the next access (ruling 1; CR 6.1.5, 6.1.4a)"
     ],
     "kasi-string#2": [
-      "rulings-2-resource-1.test.ts › Kasi String: installing another Kasi String while one is in the score area does nothing to the scored one (ruling 2; filed, area 15, CR 1.10: another Kasi String disturbs the scored one)"
+      "rulings-2-resource-1.test.ts › Kasi String: installing another Kasi String while one is in the score area does nothing to the scored one (ruling 2)"
     ],
     "katorga-breakout#1": [
       "rulings-3b-event-1.test.ts › Katorga Breakout: it is not in the heap yet when it resolves, so Sure Gamble is the only card it can add, and it goes to the heap afterwards (ruling 1; CR 8.6.5, 8.6.7g)",
@@ -5625,7 +5625,6 @@
     "jeeves-model-bioroids#2",
     "jinja-city-grid#2",
     "jua#1",
-    "kasi-string#2",
     "keyhole#3",
     "kill-switch#1",
     "lean-and-mean#1",

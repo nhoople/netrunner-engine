@@ -39,10 +39,7 @@ import type { ServerId } from "../types/servers.js";
 import { removeCardFromCurrentZone } from "../turnAndActions/scoring.js";
 import { endEffectsOnPreviousObject } from "../turnAndActions/turn.js";
 import { cancelPendingIfSourceInactive } from "../triggers/pendingAbilities.js";
-import {
-  fireOnUninstall,
-  recomputeRunnerLink,
-} from "../hostingAndTrash/trashHooks.js";
+import { fireOnUninstall } from "../hostingAndTrash/trashHooks.js";
 import { recomputeRunnerMaxHandSize } from "../continuous/handSize.js";
 import { shuffleInPlace } from "../rng.js";
 import { notePositionsCeased } from "./runPosition.js";
@@ -160,7 +157,6 @@ export function uninstallCard(
     );
   }
   if (runnerCard) {
-    recomputeRunnerLink(state);
     recomputeRunnerMaxHandSize(state);
   }
   fireOnUninstall(state, card);
@@ -195,6 +191,7 @@ export function clearCounters(card: CardInstance): void {
   card.agendaCounters = undefined;
   card.badPublicityCounters = undefined;
   card.hostedCredits = undefined;
+  card.loadedCounter = undefined;
   card.recurringCredits = undefined;
   card.recurringCreditsSpent = undefined;
 }

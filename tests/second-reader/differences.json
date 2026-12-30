@@ -1744,36 +1744,6 @@
   },
   {
     "batch": "area-15",
-    "case": "10.7.1-kate-cerebral-static",
-    "observations": [
-      {
-        "key": "install::runner.link",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "2.9.1",
-    "area": "area 15",
-    "note": "Base link is printed on the identity and is not an ability, so Cerebral Static leaves Kate on 1 link. The engine gives 0"
-  },
-  {
-    "batch": "area-15",
-    "case": "9.1.9a-malia-maxwell-james",
-    "observations": [
-      {
-        "key": "rez::runner.link",
-        "expected": 0,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.1.9a",
-    "area": "area 10",
-    "note": "Blanked by Malia Z0L0K4, Maxwell James gives no link. The engine still counts it"
-  },
-  {
-    "batch": "area-15",
     "case": "10.5.2-paparazzi-counts#d",
     "observations": [
       {
@@ -1786,56 +1756,6 @@
     "rule": "10.8.2",
     "area": "area 11",
     "note": "Drone Screen traces with Paparazzi, and the damage is done. The engine resolves the trace by itself as the run is announced, so neither player is asked to spend credits on it"
-  },
-  {
-    "batch": "area-15",
-    "case": "10.7.1-cerebral-static-globalsec#a",
-    "observations": [
-      {
-        "key": "first::runner.link",
-        "expected": 2,
-        "engine": 1
-      },
-      {
-        "key": "second::runner.link",
-        "expected": 3,
-        "engine": 2
-      },
-      {
-        "key": "hunter::runner.tags",
-        "expected": 0,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.7.1",
-    "area": "area 15",
-    "note": "Cerebral Static leaves base link alone, so link is 2, then 3, and Hunter's trace of 3 fails. The engine drops the base link"
-  },
-  {
-    "batch": "area-15",
-    "case": "10.7.1-cerebral-static-globalsec#b",
-    "observations": [
-      {
-        "key": "install::legal(install)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "install::zone(Globalsec Security Clearance)",
-        "expected": "rig",
-        "engine": "grip"
-      },
-      {
-        "key": "install::runner.credits",
-        "expected": 8,
-        "engine": 10
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.7.1",
-    "area": "area 15",
-    "note": "Cerebral Static leaves base link alone, so link is 2 and the install that needs it is legal. The engine drops the base link, and the answer depends on which card came first"
   },
   {
     "batch": "area-15",
@@ -1901,36 +1821,6 @@
     "rule": "9.6.10",
     "area": "area 10",
     "note": "Blanked while its ability waits, Daily Casts loses that ability and keeps 2 credits. The engine takes them and trashes it"
-  },
-  {
-    "batch": "area-15",
-    "case": "8.1.4a-apocalypse-globalsec",
-    "observations": [
-      {
-        "key": "play::runner.link",
-        "expected": 1,
-        "engine": 2
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "8.1.4a",
-    "area": "area 15",
-    "note": "Turned facedown by Apocalypse, Access to Globalsec gives no link. The engine still counts it"
-  },
-  {
-    "batch": "area-15",
-    "case": "8.1.4e-assimilator-dyson",
-    "observations": [
-      {
-        "key": "assimilate::runner.link",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "8.1.4e",
-    "area": "area 15",
-    "note": "Turned faceup by Assimilator, Dyson Mem Chip gives its 1 link. The engine gives none"
   },
   {
     "batch": "area-15",
@@ -2014,21 +1904,6 @@
   },
   {
     "batch": "area-15",
-    "case": "10.10.2-flux-curupira#a",
-    "observations": [
-      {
-        "key": "probe-charge-curupira::legal(probe-charge-curupira)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.2.8d",
-    "area": "area 11",
-    "note": "Flux Capacitor and Curupira wait together and the Runner orders them; with Flux Capacitor first Curupira has no counter to charge. The engine offers no order and lets it be charged"
-  },
-  {
-    "batch": "area-15",
     "case": "9.6.10-above-the-law-daeg#a",
     "observations": [
       {
@@ -2061,86 +1936,6 @@
     "rule": "9.2.8b",
     "area": "area 11",
     "note": "On the Corp's turn Above the Law is offered before Daeg's charge. The engine asks the Runner first and never makes the Corp's offer"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.17.3f-kasi-charge#a",
-    "observations": [
-      {
-        "key": "charge::zone(Kasi String)",
-        "expected": "runner-score",
-        "engine": "rig"
-      },
-      {
-        "key": "charge::runner.score",
-        "expected": 7,
-        "engine": 6
-      },
-      {
-        "key": "charge::game.winner",
-        "expected": "runner",
-        "engine": null
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.10.1",
-    "area": "area 15",
-    "note": "Charging places a power counter, so Kasi String at its fourth goes to the score area and the Runner wins. The engine leaves it installed"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.17.3f-kasi-charge#b",
-    "observations": [
-      {
-        "key": "charge::zone(Kasi String)",
-        "expected": "runner-score",
-        "engine": "rig"
-      },
-      {
-        "key": "charge::runner.score",
-        "expected": 6,
-        "engine": 5
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.10.1",
-    "area": "area 15",
-    "note": "Charging places a power counter, so Kasi String at its fourth goes to the score area for 1 point. The engine leaves it installed"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.17.3f-kasi-run",
-    "observations": [
-      {
-        "key": "run::runner.score",
-        "expected": 6,
-        "engine": 5
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.1.3",
-    "area": "area 15",
-    "note": "Kasi String in the score area is worth 1 agenda point. The engine moves it there and counts 0"
-  },
-  {
-    "batch": "area-15",
-    "case": "9.1.9a-magnet-flux",
-    "observations": [
-      {
-        "key": "probe-charge::legal(probe-charge)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "probe-charge::counters(Earthrise Hotel,power)",
-        "expected": 3,
-        "engine": 4
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.1.9a",
-    "area": "area 15",
-    "note": "Flux Capacitor hosted on a rezzed Magnet is blank, so it charges nothing. The engine still offers the charge"
   },
   {
     "batch": "area-15",
@@ -2273,51 +2068,6 @@
     "rule": "9.2.8d",
     "area": "area 10",
     "note": "Jak Sinclair's ability makes a run, here before Virtuoso has identified a mark. The engine asks for no server and starts no run"
-  },
-  {
-    "batch": "area-15",
-    "case": "6.1.3c-konjin-tunnel-vision#a",
-    "observations": [
-      {
-        "key": "probe-break::legal(probe-break)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.1.3c",
-    "area": "area 15",
-    "note": "Whether ice protects the mark depends on where the ice is, not on the attacked server. The engine allows a break it should refuse"
-  },
-  {
-    "batch": "area-15",
-    "case": "6.1.3c-konjin-tunnel-vision#b",
-    "observations": [
-      {
-        "key": "break::legal(break)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "break::runner.credits",
-        "expected": 38,
-        "engine": 40
-      },
-      {
-        "key": "finish::runner.clicks",
-        "expected": 3,
-        "engine": 2
-      },
-      {
-        "key": "finish::run.outcome",
-        "expected": "successful",
-        "engine": "unsuccessful"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.1.3c",
-    "area": "area 15",
-    "note": "Whether ice protects the mark depends on where the ice is, not on the attacked server. The engine refuses a legal break"
   },
   {
     "batch": "area-15",
@@ -2467,26 +2217,6 @@
     "rule": "7.3.5b",
     "area": "area 11",
     "note": "After the answer to a question asked as a breach begins, the engine sets the breach up a second time, so it counts as the turn's second HQ breach and Docklands Pass adds nothing"
-  },
-  {
-    "batch": "area-15",
-    "case": "1.16.3-miss-bones-fall-guy#b",
-    "observations": [
-      {
-        "key": "run-ends::zone(Miss Bones)",
-        "expected": "heap",
-        "engine": "rig"
-      },
-      {
-        "key": "run-ends::installed(Miss Bones)",
-        "expected": false,
-        "engine": true
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.6.7",
-    "area": "area 15",
-    "note": "A card with no credits left on it is trashed again at the next checkpoint after its trash was prevented. Belongs with loading and emptying cards (slice 15d)"
   },
   {
     "batch": "area-15",

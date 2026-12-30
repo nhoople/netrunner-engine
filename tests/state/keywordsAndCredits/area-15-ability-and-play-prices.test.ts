@@ -3,6 +3,7 @@
  * cheaper pump, Office Supplies' play cost, Project Wotan's approached ice and
  * 24/7 News Cycle's forfeit (CR 1.16.2a, 1.16.10, 9.5.6b).
  */
+import { runnerLink } from "../../../src/state/keywordsAndCredits/link.js";
 import { describe, expect, it } from "vitest";
 import { applyAction, legalActions } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
@@ -141,7 +142,7 @@ describe("Office Supplies costs 4 credits, 1 less for each link (CR 1.16.2a)", (
         ...(runnerIdentity ? { runnerIdentity } : {}),
       }),
     );
-    expect(s.runner.link).toBe(link);
+    expect(runnerLink(s)).toBe(link);
     const before = snapshot(s);
     const after = play(s, "office-supplies-1");
     expect(before.runner.credits - after.runner.credits).toBe(price);

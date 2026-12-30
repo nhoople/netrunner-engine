@@ -114,12 +114,9 @@ function spendClicksThen(
 }
 
 describe("Notoriety as the 7th agenda point wins at once (CR 1.7.2a, 10.3.1c)", () => {
-  // TL-rulings finding: the win itself holds, but playing Notoriety leaves it
-  // in the Runner's score area marked rezzed, a new invariant problem
-  // (RUNNER_CARD_REZZED, CR 8.1.4f: a Runner card is never rezzed) that
-  // tests/setup/invariants.ts fails on. CR 8.1.4 was area 6 (done); filed to
-  // area 10 (card flags), the next open area that touches the rezzed flag.
-  it.skip("G1-7: the Runner at 6 points makes successful runs on R&D, HQ and Archives, plays Notoriety, and wins (CR 8.1.4f; filed, area 10)", () => {
+  // Notoriety is a Runner card, so in the score area it is faceup but never
+  // marked rezzed (RUNNER_CARD_REZZED in tests/setup/invariants.ts).
+  it("G1-7: the Runner at 6 points makes successful runs on R&D, HQ and Archives, plays Notoriety, and wins (CR 8.1.4f)", () => {
     let s = newGame({ hq: ["government-takeover"], grip: ["notoriety"] });
     s = stealFromHq(s, "government-takeover-1");
     expect(runnerScore(s)).toBe(6);

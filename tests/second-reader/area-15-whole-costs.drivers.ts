@@ -360,7 +360,7 @@ const isolation =
     const b = new Board(r, "runner", 3);
     b.s.runner.clicks = 2;
     const sot = b.rig("same-old-thing");
-    if (otherResource) b.card(b.rig("daily-casts")).hostedCredits = 6;
+    if (otherResource) b.loaded(b.rig("daily-casts"), "hostedCredits", 6);
     const [event] = b.heap("isolation");
     let s = b.s;
     const using = use(sot, "sot-play");
@@ -433,7 +433,7 @@ function gagarin(r: Report): void {
   const b = new Board(r, "runner", 0);
   b.identity("corp", "gagarin-deep-space-expanding-the-horizon");
   const [pad, server] = b.remote("pad-campaign");
-  b.card(b.rig("ghost-runner")).hostedCredits = 1;
+  b.loaded(b.rig("ghost-runner"), "hostedCredits", 1);
   let s = drive(run(b.s, server), (x) => offered(x, "access_card").length > 0);
   const mark = accessMark(s);
   s = r.snap("run", accessCard(s, pad));

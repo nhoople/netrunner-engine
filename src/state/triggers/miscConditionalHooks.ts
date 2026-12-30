@@ -425,19 +425,6 @@ export function fireOnWouldDrawOncePerTurn(
   );
 }
 
-export function fireOnPowerCountersEmpty(
-  state: GameState,
-  cardId: string,
-): boolean {
-  return fire(
-    state,
-    cardId,
-    "onPowerCountersEmpty",
-    "on-power-counters-empty",
-    "power counters empty",
-  );
-}
-
 export function fireAfterMandatoryDraw(
   state: GameState,
   cardId: string,

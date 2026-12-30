@@ -12,11 +12,12 @@ import type { CardInstance } from "../types/card.js";
 
 /**
  * Turn `card` faceup and mark it in play, without a rez. Not "active": an
- * agenda in the Runner's score area is faceup but inactive (CR 1.8.3a).
+ * agenda in the Runner's score area is faceup but inactive (CR 1.8.3a). A
+ * Runner card is only turned faceup: it is never rezzed (CR 8.1.4f).
  */
 export function markFaceupWithoutRez(card: CardInstance): void {
   card.faceup = true;
-  card.rezzed = true;
+  if (card.side === "corp") card.rezzed = true;
 }
 
 /**

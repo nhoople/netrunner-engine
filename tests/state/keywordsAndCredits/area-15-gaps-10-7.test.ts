@@ -225,7 +225,7 @@ describe("the Runner's identity loses its abilities but keeps its base link (CR 
     linkGrows(false);
   });
 
-  it.skip("while Cerebral Static is active, each Access to Globalsec installed adds 1 to the base link of 1: link is 2, then 3 (filed, area 15, CR 10.7.1)", () => {
+  it("while Cerebral Static is active, each Access to Globalsec installed adds 1 to the base link of 1: link is 2, then 3 (CR 10.7.1)", () => {
     linkGrows(true);
   });
 
@@ -241,7 +241,7 @@ describe("the Runner's identity loses its abilities but keeps its base link (CR 
     hunterFails(false);
   });
 
-  it.skip("while Cerebral Static is active, Hunter's trace of 3 fails against base link 1 and two Access to Globalsec, so the Runner takes no tag (filed, area 15, CR 10.7.1, 10.8.4)", () => {
+  it("while Cerebral Static is active, Hunter's trace of 3 fails against base link 1 and two Access to Globalsec, so the Runner takes no tag (CR 10.7.1, 10.8.4)", () => {
     hunterFails(true);
   });
 
@@ -250,7 +250,7 @@ describe("the Runner's identity loses its abilities but keeps its base link (CR 
     expect(throughHunter(s).runner.tags).toBe(1);
   });
 
-  it.skip("while Cerebral Static is active, base link 1 and one Access to Globalsec are the 2 link Globalsec Security Clearance needs to be installed (filed, area 15, CR 10.7.1)", () => {
+  it("while Cerebral Static is active, base link 1 and one Access to Globalsec are the 2 link Globalsec Security Clearance needs to be installed (CR 10.7.1)", () => {
     const clearance: Action = {
       type: "basic_install",
       cardId: "globalsec-security-clearance-1",
@@ -339,7 +339,7 @@ describe("Underworld Contact and Dr. Lovegood as the Runner's turn begins at exa
 });
 
 describe("a link card turned facedown or faceup while it stays installed (CR 8.1.4a, 8.1.4d, 8.1.4e, 10.7.1)", () => {
-  it.skip("Apocalypse turns Access to Globalsec facedown: it stays installed and gives no link, so Kate's link goes from 2 to 1 (filed, area 15, CR 8.1.4a, 8.1.4d)", () => {
+  it("Apocalypse turns Access to Globalsec facedown: it stays installed and gives no link, so Kate's link goes from 2 to 1 (CR 8.1.4a, 8.1.4d)", () => {
     let s = toRunnerAction(
       newGame({
         runnerIdentity: KATE,
@@ -406,7 +406,7 @@ describe("a link card turned facedown or faceup while it stays installed (CR 8.1
     return s;
   }
 
-  it.skip("Dyson Mem Chip gives Apex no link while facedown, and 1 link once Assimilator turns it faceup (filed, area 15, CR 8.1.4a, 8.1.4e)", () => {
+  it("Dyson Mem Chip gives Apex no link while facedown, and 1 link once Assimilator turns it faceup (CR 8.1.4a, 8.1.4e)", () => {
     const s = facedownChip();
     expect(link(s)).toBe(0);
     expect(link(assimilate(s))).toBe(1);

@@ -32,6 +32,7 @@
  * Globalsec ("+1[link]") make Trace[2] fail and Trace[4] still succeed
  * (CR 10.8.4: the trace strength must exceed the link strength).
  */
+import { runnerLink } from "../../../src/state/keywordsAndCredits/link.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   HQ_RANDOM_CANDIDATE,
@@ -96,7 +97,7 @@ function linkFor(s: GameState, second: SecondTrace): GameState {
     s = runnerInstall(s, "access-to-globalsec-1");
     s = runnerInstall(s, "access-to-globalsec-2");
   }
-  expect(s.runner.link).toBe(second === "fails" ? 2 : 0);
+  expect(runnerLink(s)).toBe(second === "fails" ? 2 : 0);
   return s;
 }
 

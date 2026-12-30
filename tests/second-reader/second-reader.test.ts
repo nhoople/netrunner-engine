@@ -65,6 +65,7 @@ import { drivers as area15CostsInEffects } from "./area-15-costs-in-effects.driv
 import { drivers as area15FundOffers } from "./area-15-fund-offers.drivers.js";
 import { drivers as area15BadPublicity } from "./area-15-bad-publicity.drivers.js";
 import { drivers as area15Keywords } from "./area-15-keywords.drivers.js";
+import { drivers as area15GainsAndCounters } from "./area-15-gains-and-counters.drivers.js";
 import { drivers as area15Marks } from "./area-15-marks.drivers.js";
 import { drivers as area15Offers } from "./area-15-offers.drivers.js";
 import { drivers as area15AbilityPlays } from "./area-15-ability-plays.drivers.js";
@@ -122,6 +123,7 @@ const BATCHES: Array<{
       ...area15FundOffers,
       ...area15BadPublicity,
       ...area15Keywords,
+      ...area15GainsAndCounters,
       ...area15Marks,
       ...area15Offers,
       ...area15AbilityPlays,

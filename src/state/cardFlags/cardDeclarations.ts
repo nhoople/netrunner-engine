@@ -2,6 +2,8 @@
  * Static declarations that name one card's procedure. Each function runs
  * at the moment that declaration describes.
  */
+import { placePowerCounters } from "../counters/powerCounters.js";
+import { loadCounters } from "../keywordsAndCredits/loadAndEmpty.js";
 import { giveTags, runnerIsTagged } from "../keywordsAndCredits/tags.js";
 import {
   cardsWithSpentRecurringCredit,
@@ -456,37 +458,8 @@ export function noteKasiStringOnRunEnd(state: GameState, run: RunState): void {
     const card = state.cards[id];
     if (!card?.placePowerOnFirstSuccessfulRemoteRunEndIfBreachedNoSteal)
       continue;
-    card.powerCounters = (card.powerCounters ?? 0) + 1;
+    placePowerCounters(state, card, 1);
     log(state, `${card.title} — place 1 power → ${card.powerCounters}.`);
-    notePowerCounters(state, card);
-  }
-}
-
-export function notePowerCounters(state: GameState, card: CardInstance): void {
-  if ((card.powerCounters ?? 0) > 0) card.powerHosted = true;
-  const threshold = card.scoreWhenPowerGte?.threshold ?? 0;
-  if (
-    threshold > 0 &&
-    (card.powerCounters ?? 0) >= threshold &&
-    card.zone === "runner:installed"
-  ) {
-    uninstallCard(state, card.id, "score-area");
-    card.convertedInto = "agenda";
-    log(
-      state,
-      `${card.title} is added to the Runner's score area as an agenda.`,
-    );
-    return;
-  }
-  if (
-    (card.trashWhenPowerEmpty || card.trashWhenPowerCountersEmpty) &&
-    card.powerHosted &&
-    (card.powerCounters ?? 0) === 0 &&
-    card.zone.startsWith("server:")
-  ) {
-    // The card's own ability trashes it, so the Corp does (CR 1.14.5).
-    trashCard(state, card.id, { by: "corp" });
-    log(state, `${card.title} is trashed — power counters are empty.`);
   }
 }
 
@@ -516,7 +489,7 @@ export function onCorpCardInstalledInRemote(state: GameState): void {
       if (!card?.rezzed || !card.placePowerCounterOnInstallCardInRemoteRoot)
         continue;
       if (server.kind !== "remote") continue;
-      card.powerCounters = (card.powerCounters ?? 0) + 1;
+      placePowerCounters(state, card, 1);
       log(
         state,
         `${card.title} — place 1 power (remote root install) → ${card.powerCounters}.`,
@@ -751,13 +724,25 @@ export function onFullBreak(state: GameState, iceId: string): void {
     const hippo = state.cards[id];
     if (!hippo?.mayRfgSelfToTrashOutermostIceOnFirstFullBreakEachTurn) continue;
     state.turn.hippoFiredThisTurn = true;
-    offer(state, id, "runner", [
-      {
-        id: `decl:hippo:${id}:${iceId}`,
-        label: `Remove ${hippo.title} from the game to trash ${ice.title}`,
-      },
-      { id: "decl:decline", label: "Decline" },
-    ]);
+    // Hippo waits beside the break's other abilities, and the Runner chooses
+    // which resolves first (CR 9.2.8d, 9.6.2).
+    noteInlineConditional(state, {
+      cardId: id,
+      // Stryker disable next-line StringLiteral: equivalent: the key only tells apart two abilities of one card, and Hippo has one
+      abilityKey: "remove-to-trash-ice",
+      controller: "runner",
+      // Stryker disable next-line BooleanLiteral: equivalent: recorded on the pending ability, and nothing reads it there
+      mandatory: false,
+      effect: turnChoice("runner", [
+        {
+          id: `decl:hippo:${id}:${iceId}`,
+          label: `Remove ${hippo.title} from the game to trash ${ice.title}`,
+        },
+        { id: "decl:decline", label: "Decline" },
+      ]),
+      // Stryker disable next-line StringLiteral: equivalent: it is only written in the log
+      logLine: `${hippo.title} becomes pending — the outermost ice was fully broken.`,
+    });
     return;
   }
 }
@@ -808,8 +793,7 @@ function offerOnProgramOrHardwareInstalled(
   if (!installed) return;
   if (installed.powerCountersOnInstallFromUnusedMu) {
     const unused = Math.max(0, memoryLimit(state) - usedMemory(state));
-    installed.powerCounters = (installed.powerCounters ?? 0) + unused;
-    installed.powerHosted = unused > 0;
+    loadCounters(state, installed, "powerCounters", unused);
     log(state, `${installed.title} — place ${unused} power (unused memory).`);
   }
   // Bazaar: "Whenever you install a piece of hardware from your grip, you

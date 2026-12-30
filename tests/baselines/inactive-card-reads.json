@@ -71,6 +71,7 @@
       "strengthCannotBeLowered",
       "strengthPerAdvancement",
       "strengthPerCorpCardInHq",
+      "strengthPerPowerCounter",
       "strengthPerVirusCounter"
     ],
     "src/cards/stubs.ts#installedCardsTrashCostBonusTotal": [
@@ -89,11 +90,7 @@
       "onAccess"
     ],
     "src/effects/counters/counterPrimitives.ts#applyCounterPrimitive": [
-      "onPowerCountersEmpty",
-      "runnerHandSizePenaltyPerPowerCounter",
-      "scoreWhenPowerEmpty",
-      "strengthPerPowerCounter",
-      "trashWhenPowerEmpty"
+      "strengthPerPowerCounter"
     ],
     "src/effects/hostingAndTrash/corpCardSetTrash.ts#trashCorpCardSet": [
       "netDamageWheneverRunnerTrashesCorpCard",
@@ -381,9 +378,6 @@
     "src/state/keywordsAndCredits/costs.ts#noteCorpSpentAgendaCounters": [
       "gainCreditsOnSpendAgendaCounter"
     ],
-    "src/state/keywordsAndCredits/costs.ts#payCost": [
-      "trashWhenPowerEmpty"
-    ],
     "src/state/keywordsAndCredits/playCosts.ts#additionalCreditsToPlay": [
       "eventPlayExtraCostIfCopyInHeap"
     ],
@@ -477,9 +471,6 @@
     ],
     "src/state/run/runStart.ts#collectPersistentAmazeTags": [
       "tagsIfAgendaStolenThisRun"
-    ],
-    "src/state/setupAndEnd/gameEnd.ts#checkWinConditions": [
-      "winWhenBadPublicityCountersEmpty"
     ],
     "src/state/swap/swap.ts#hostAccepts": [
       "hostsBioroidIceIgnoreInstallCost"
@@ -638,12 +629,6 @@
     "src/effects/ir/validate.ts#validateEffectTree": [
       "onAccess"
     ],
-    "src/effects/keywordsAndCredits/hostedCreditPrimitives.ts#takeHostedCredits": [
-      "clicksOnHostedEmpty",
-      "drawOnHostedEmpty",
-      "mayShuffleIntoRdWhenTrashed",
-      "trashWhenHostedCreditsEmpty"
-    ],
     "src/effects/searchAndDeck/searchAndArrange.ts#heapCardsWithTrashAbilities": [
       "paidAbilities"
     ],
@@ -681,10 +666,6 @@
     "src/state/cardFlags/cardDeclarations.ts#hostLimitReason": [
       "hostAssetsOnly",
       "hostAssetsOrAgendas"
-    ],
-    "src/state/cardFlags/cardDeclarations.ts#notePowerCounters": [
-      "trashWhenPowerCountersEmpty",
-      "trashWhenPowerEmpty"
     ],
     "src/state/cardFlags/cardDeclarations.ts#onRunnerTurnBegan": [
       "onTurnBegin"
@@ -756,6 +737,10 @@
     ],
     "src/state/keywordsAndCredits/creditSources.ts#recurringCovers": [
       "recurringSpendFor"
+    ],
+    "src/state/keywordsAndCredits/loadAndEmpty.ts#benefits": [
+      "clicksOnHostedEmpty",
+      "drawOnHostedEmpty"
     ],
     "src/state/keywordsAndCredits/recurringCredits.ts#printedNumber": [
       "recurringCreditsMax",

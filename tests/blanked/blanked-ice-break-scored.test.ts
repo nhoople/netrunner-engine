@@ -6,6 +6,7 @@
  * (`unblankedThenBlanked`), and checks what a player sees: whether a break
  * is legal, cards trashed by damage, tags, credits, cards drawn.
  */
+import { runnerLink } from "../../src/state/keywordsAndCredits/link.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -193,7 +194,7 @@ describe("blanked scored agendas (CR 9.12.1d)", () => {
     s.runner.credits = 20;
     s = runnerInstall(s, "security-nexus-1");
     s = runnerInstall(s, "access-to-globalsec-1");
-    expect(s.runner.link).toBe(2);
+    expect(runnerLink(s)).toBe(2);
     return startRun(s, "hq", "encounter_ice", 0, { rez: ["ice-wall-1"] });
   }
 

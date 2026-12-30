@@ -1,6 +1,7 @@
 /**
  * Playing an operation or an event, including the Patchwork discount.
  */
+import { loadCounters } from "../state/keywordsAndCredits/loadAndEmpty.js";
 import { badPublicityConsidered } from "../state/keywordsAndCredits/badPublicity.js";
 import { trashPlayedOperation } from "../effects/turnAndActions/playedOperation.js";
 import { placeRecurringCredits } from "../state/keywordsAndCredits/recurringCredits.js";
@@ -1267,9 +1268,7 @@ export function playEvent(
   if (card.lingerAsCurrent) {
     placeCurrentAfterPlay(state, cardId, "runner");
   }
-  if ((card.powerCountersOnPlay ?? 0) > 0) {
-    card.powerCounters = card.powerCountersOnPlay;
-  }
+  loadCounters(state, card, "powerCounters", card.powerCountersOnPlay ?? 0);
   log(
     state,
     `Runner plays ${card.title} for ${cost}¢ (CR ${CR.playEvent.number}${

@@ -1136,7 +1136,7 @@ export function shiroTwice(r: Report, build: (b: Board) => void): void {
 export function redTeam(r: Report): void {
   const b = new Board(r, "runner", 5);
   const team = b.rig("red-team");
-  b.card(team).hostedCredits = 12;
+  b.loaded(team, "hostedCredits", 12);
   const door = b.rig("sneakdoor-beta");
   b.hq("hedge-fund");
   let s = go(raw(b.s, ability(b.s, door)!), idle);

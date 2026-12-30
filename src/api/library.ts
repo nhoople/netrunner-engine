@@ -2,6 +2,7 @@
  * Pure library API for hosts (CLI, tests, future online Project).
  * No sockets / HTTP / UI — intents in, state out.
  */
+import { runnerLink } from "../state/keywordsAndCredits/link.js";
 import { effectiveMaxHandSize } from "../state/continuous/handSize.js";
 import { applyAction } from "../actions/apply.js";
 import { queryLegality } from "../legality/query.js";
@@ -495,7 +496,7 @@ function playerView(
     credits: player.credits,
     tags: player.tags,
     coreDamage: player.coreDamage,
-    link: player.link,
+    link: side === "runner" ? runnerLink(state) : 0,
     maxHandSize: effectiveMaxHandSize(state, side),
     hand: own ? [...player.hand] : [],
     handCount: player.hand.length,

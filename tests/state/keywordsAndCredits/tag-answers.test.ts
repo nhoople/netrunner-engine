@@ -60,7 +60,7 @@ describe("Rachel Beckman and Zona Sul Shipping: 'If you are tagged, trash this r
   const RACHEL = "rachel-beckman-1";
   const waiting = (s: GameState) =>
     s.pendingAbilities
-      .filter((p) => p.abilityKey === "trash_self_when_tagged")
+      .filter((p) => p.abilityKey === "static:trash-when-tagged")
       .map((p) => ({
         sourceId: p.sourceId,
         controller: p.controller,

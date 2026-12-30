@@ -504,7 +504,7 @@ describe("the Runner's link is their base link plus the link of their installed 
     return s;
   }
 
-  it.skip("Cerebral Static takes Kate's printed abilities, not her base link: her link is 1 before and after a card with no link is installed (filed, area 15, CR 2.9.2, 9.1.9a)", () => {
+  it("Cerebral Static takes Kate's printed abilities, not her base link: her link is 1 before and after a card with no link is installed (CR 2.9.2, 9.1.9a)", () => {
     const s = kate(true);
     const before = link(s);
     const after = runnerInstall(s, "corroder-1");
@@ -532,7 +532,7 @@ describe("the Runner's link is their base link plus the link of their installed 
     expect(getPublicView(after, "runner").run).not.toBeNull();
   };
 
-  it.skip("under Cerebral Static, Kate's base link 1, Security Nexus's 1 and 3 credits match trace strength 5: no tag, and the run goes on (filed, area 15, CR 10.8.3, 10.8.4)", () => {
+  it("under Cerebral Static, Kate's base link 1, Security Nexus's 1 and 3 credits match trace strength 5: no tag, and the run goes on (CR 10.8.3, 10.8.4)", () => {
     noTag(true);
   });
 
@@ -555,11 +555,11 @@ describe("the Runner's link is their base link plus the link of their installed 
     return takeOffer(rez(s, "malia-z0l0k4-1"), `malia:${chosen}`);
   }
 
-  it.skip("Malia Z0L0K4 choosing Maxwell James takes away his +1 link at once (filed, area 10, CR 10.7.1, 9.1.9a)", () => {
+  it("Malia Z0L0K4 choosing Maxwell James takes away his +1 link at once (CR 10.7.1, 9.1.9a)", () => {
     expect(link(maliaOn("maxwell-james-1"))).toBe(0);
   });
 
-  it.skip("Maxwell James's +1 link is back once Malia Z0L0K4 is trashed (filed, area 10, CR 10.7.1, 9.1.9a)", () => {
+  it("Maxwell James's +1 link is back once Malia Z0L0K4 is trashed (CR 10.7.1, 9.1.9a)", () => {
     const blanked = maliaOn("maxwell-james-1");
     const after = accessAndTrash(blanked, "malia-z0l0k4-1");
     expect(after.corp.discardPile).toContain("malia-z0l0k4-1");

@@ -4,6 +4,8 @@
  * (`applyCoreKinds`) dispatches here.
  */
 import { installedAbilitiesActive } from "../../state/continuous/abilities.js";
+import { placePowerCounters } from "../../state/counters/powerCounters.js";
+import { loadCounters } from "../../state/keywordsAndCredits/loadAndEmpty.js";
 import {
   badPublicityCounters,
   removeBadPublicity,
@@ -248,6 +250,15 @@ export function applyKeywordAndCreditKinds(
     }
 
     case "sabotage": {
+      // An ability the cost triggered is answered first (CR 10.3.4): Nga's
+      // last counter pays, Nga is trashed, and District 99 may answer.
+      if (effectResolutionBlocked(state)) {
+        deferContinuationAfter(state, {
+          sourceId,
+          effects: [{ op: "do", action }],
+        });
+        return { ok: true };
+      }
       // The Corp chooses which HQ cards go (CR 10.12.2). With nothing in
       // HQ, or fewer than N cards in HQ and R&D together (CR 10.12.3b),
       // there is nothing to choose.
@@ -461,7 +472,7 @@ export function applyKeywordAndCreditKinds(
       // "the number of tags you have" counts tags the Runner is considered
       // to have (CR 1.9.4; MCA Informant).
       const n = effectiveRunnerTags(state) + 3;
-      source.powerCounters = n;
+      loadCounters(state, source, "powerCounters", n);
       log(state, `${source.title} — load ${n} power (tags+3).`);
       return { ok: true };
     }
@@ -498,8 +509,7 @@ export function applyKeywordAndCreditKinds(
       // Bug Out Bag: X is the X paid to install it (CR 8.5.11b), so its
       // counters are placed with no second choice or payment.
       if (source.installCostXPaid !== undefined) {
-        source.powerCounters =
-          (source.powerCounters ?? 0) + source.installCostXPaid;
+        placePowerCounters(state, source, source.installCostXPaid);
         log(
           state,
           `${source.title} — place ${source.installCostXPaid} power (X paid to install).`,
@@ -530,7 +540,7 @@ export function applyKeywordAndCreditKinds(
       const amount = Math.max(0, action.amount ?? 0);
       if (!source) return { ok: true };
       payOffered(ctx, "runner", amount);
-      source.powerCounters = amount;
+      loadCounters(state, source, "powerCounters", amount);
       log(
         state,
         `Bug-Out Bag — pay ${amount}¢, load ${amount} power → ${state.runner.credits}¢.`,

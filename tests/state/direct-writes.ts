@@ -30,6 +30,7 @@ const TRACKED: Record<string, readonly string[]> = {
     "hostedCardIds",
     "rezzed",
     "hostedCredits",
+    "powerCounters",
     "recurringCredits",
   ],
   Server: ["ice", "root"],

@@ -10,6 +10,7 @@
  * Extraordinaire prints link 0. No card is installed in these games, so the
  * link value is the identity's base link.
  */
+import { runnerLink } from "../../../src/state/keywordsAndCredits/link.js";
 import { describe, expect, it } from "vitest";
 import { legalActions, setupGame } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
@@ -49,7 +50,7 @@ function setUpWith(runnerIdentity: string): GameState {
 /** The Runner's link in state and in each seat's view. */
 function linkEverywhere(s: GameState) {
   return {
-    state: s.runner.link,
+    state: runnerLink(s),
     runner: engineIdView(s, "runner").self.link,
     corp: engineIdView(s, "corp").opponent.link,
     spectator: engineIdView(s, "spectator").opponent.link,

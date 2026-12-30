@@ -1075,6 +1075,8 @@ export type OtherPrimitive =
   | { kind: "tdatd_city_works_meat" }
   | { kind: "tdatd_oduduwa_encounter" }
   | { kind: "tdatd_oduduwa_place"; cardId: string; amount?: number }
+  /** That side wins the game (Superdeep Borehole). */
+  | { kind: "end_game"; winner: "corp" }
   /** Whispers in Nalubaale (win) */
   | { kind: "win_contaminate" }
   | { kind: "win_embezzle" }
