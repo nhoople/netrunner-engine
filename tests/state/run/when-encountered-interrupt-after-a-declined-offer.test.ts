@@ -48,8 +48,7 @@ function atFemmesOffer(...installed: string[]): GameState {
   s = toRunnerAction(endTurn(corpInstall(s, "tollbooth-1", { ice: "rd" })));
   s = runnerInstall(s, "femme-fatale-1");
   s = pick(s, "tollbooth-1");
-  for (const id of installed)
-    s = runnerInstall(toRunnerAction(s), `${id}-1`);
+  for (const id of installed) s = runnerInstall(toRunnerAction(s), `${id}-1`);
   s = act(toRunnerAction(s), { type: "basic_run", serverId: "rd" });
   s = walk(s, (now) => legalActions(now).some((a) => a.type === "rez_ice"));
   s = act(s, { type: "rez_ice", cardId: "tollbooth-1" });

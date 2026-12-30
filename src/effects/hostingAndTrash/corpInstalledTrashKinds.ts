@@ -21,9 +21,7 @@ import {
   type EffectCtx,
 } from "../eval.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
-import {
-  deferContinuationAfter,
-} from "../continuation.js";
+import { deferContinuationAfter } from "../continuation.js";
 import { payByTrashingSource } from "../keywordsAndCredits/paidOptions.js";
 import { type Effect } from "../ir/effect.js";
 import { fx } from "../ir/fx.js";

@@ -229,13 +229,9 @@ describe("an ability met as an encounter begins is one the run's end cancels (CR
       grip: ["sifr"],
     });
     s.runner.credits = 20;
-    s = toRunnerAction(
-      endTurn(corpInstall(s, "rototurret-1", { ice: "rd" })),
-    );
+    s = toRunnerAction(endTurn(corpInstall(s, "rototurret-1", { ice: "rd" })));
     s = act(runnerInstall(s, "sifr-1"), { type: "basic_run", serverId: "rd" });
-    s = walk(s, (now) =>
-      legalActions(now).some((a) => a.type === "rez_ice"),
-    );
+    s = walk(s, (now) => legalActions(now).some((a) => a.type === "rez_ice"));
     s = act(s, { type: "rez_ice", cardId: "rototurret-1" });
     s = walk(s, (now) => now.pendingChoice !== null);
     return pickNero(s);
