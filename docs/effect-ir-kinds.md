@@ -1785,7 +1785,7 @@ Card counts are from cards `v1.148.10` (2016 cards).
 | `trash_hunter_seeker_installed` | — | 1 | card |
 | `trash_ice_rezzed_this_run` | `pick: "first" \| "choose"` | 1 | card |
 | `trash_installed` | `rezzedOnly?: boolean`, `includeSubtypes?: string[]`, `attackedServerOnly?: boolean`, `then?: Effect` | 1 | card |
-| `trash_installed_corp_card` | `cardId: string`, `revealed?: boolean`, `revealDone?: boolean` | 0 | engine |
+| `trash_installed_corp_card` | `cardId: string`, `revealed?: boolean`, `faceup?: boolean` | 0 | engine |
 | `trash_installed_icebreaker` | — | 1 | card |
 | `trash_installed_not_matching_runner_identity_faction` | — | 1 | card |
 | `trash_installed_prevent_damage` | `amount: number` | 1 | card |
