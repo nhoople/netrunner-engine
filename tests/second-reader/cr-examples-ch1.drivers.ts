@@ -68,7 +68,7 @@ export const drivers: Record<string, Driver> = {
   "1.10.3c.ex2": (r) => {
     const b = new Board(r, "runner", 0);
     const ghost = b.rig("ghost-runner");
-    b.card(ghost).hostedCredits = 3;
+    b.loaded(ghost, "hostedCredits", 3);
     b.hq("the-future-perfect");
     let s = drive(run(b.s, "hq"), (x) => Boolean(x.psi));
     r.fact("legal(psi)", accepts(s, { type: "psi_runner_bid", amount: 2 }));
@@ -83,7 +83,7 @@ export const drivers: Record<string, Driver> = {
   "1.10.3c.ex3": (r) => {
     const b = new Board(r, "runner", 1);
     const ghost = b.rig("ghost-runner");
-    b.card(ghost).hostedCredits = 3;
+    b.loaded(ghost, "hostedCredits", 3);
     b.ice("tollbooth", "hq");
     b.hq("hedge-fund");
     let s = run(b.s, "hq");
@@ -298,7 +298,7 @@ export const drivers: Record<string, Driver> = {
   "1.13.3.ex1": (r) => {
     const b = new Board(r, "runner", 2);
     const ghost = b.rig("ghost-runner");
-    b.card(ghost).hostedCredits = 3;
+    b.loaded(ghost, "hostedCredits", 3);
     b.ice("whitespace", "hq");
     b.hq("hedge-fund");
     const s = drive(run(b.s, "hq"), runOver);

@@ -994,11 +994,10 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "CardInstance.trashWhenHostedCreditsEmpty",
-        "CardInstance.trashWhenPowerCountersEmpty"
+        "CardInstance.trashWhenHostedCreditsEmpty"
       ],
       "aliasesBanned": [],
-      "notes": "A loaded card is empty once it hosts no counters of the loaded type. Modelled per card; no general load procedure.",
+      "notes": "A loaded card is empty once it hosts no counters of the loaded type. One procedure: loadAndEmpty.ts notes it and resolves what each card does.",
       "cite": "10.9.1"
     },
     {
@@ -1481,7 +1480,7 @@
       "type": "term",
       "status": "aligned",
       "code": [
-        "PlayerState.link"
+        "runnerLink"
       ],
       "aliasesBanned": [],
       "notes": "UI label Link value",
@@ -1492,11 +1491,12 @@
       "type": "term",
       "status": "aligned",
       "code": [
+        "loadCounters",
         "CardInstance.powerCountersOnInstall",
         "CardInstance.hostedCreditsOnInstall"
       ],
       "aliasesBanned": [],
-      "notes": "To load a card is to place counters on it. Modelled per card; no general load procedure.",
+      "notes": "To load a card is to place counters on it. One procedure: loadCounters in loadAndEmpty.ts.",
       "cite": "10.9.1"
     },
     {
@@ -1719,7 +1719,7 @@
       "status": "aligned",
       "code": [
         "offerNestedUnless",
-        "canPayTakeTagsNestedCost"
+        "opensAsCost"
       ],
       "aliasesBanned": [],
       "notes": "",

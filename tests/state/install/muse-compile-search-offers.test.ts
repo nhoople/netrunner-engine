@@ -165,6 +165,10 @@ interface MuseBoard {
   stack?: readonly string[];
   /** The Corp rezzes its Ice Wall as the Runner approaches it first. */
   rezIce?: boolean;
+  /** The Runner is tagged against Harishchandra Ent., which shows the grip. */
+  gripShown?: boolean;
+  /** The heap, by definition id. */
+  heap?: readonly string[];
 }
 
 /**
@@ -175,11 +179,21 @@ interface MuseBoard {
  */
 function installMuse(board: MuseBoard): GameState {
   const grip = board.grip ?? [];
+  const heap = board.heap ?? [];
   let s = newGame({
+    ...(board.gripShown
+      ? { corpIdentity: "harishchandra-ent-where-youre-the-star" }
+      : {}),
     hq: ["ice-wall"],
-    grip: ["muse", ...grip],
+    grip: ["muse", ...grip, ...heap],
     stack: board.stack ?? [],
   });
+  if (board.gripShown) s.runner.tags = 1;
+  setZone(
+    s,
+    "runner:heap",
+    heap.map((defId) => `${defId}-1`),
+  );
   // The game's default grip program (Marjanah) leaves, so the grip holds
   // only the cards the test names.
   setZone(s, "runner:grip", ["muse-1", ...grip.map((defId) => `${defId}-1`)]);
@@ -248,6 +262,10 @@ describe("Muse may find nothing in the stack, but not in the grip or heap while 
     s = chooseZone(s, "stack");
     expect(offered(s)).toEqual(["imp-1"]);
     expect(nothingOffered(s)).toBe(true);
+    expect(s.pendingChoice!.options.at(-1)).toMatchObject({
+      id: "muse-none",
+      label: "Find nothing",
+    });
   });
 
   it("Muse's search of the grip must find Corroder, which can be installed: the grip is not a deck (CR 8.7.2e, 4.1.1a)", () => {
@@ -301,7 +319,38 @@ describe("Muse may find nothing in the stack, but not in the grip or heap while 
   });
 });
 
+/** A heap of Imp and Corroder; the Runner has just chosen to search it. */
+function searchHeapOfTwo(): GameState {
+  return chooseZone(installMuse({ heap: ["imp", "corroder"] }), "heap");
+}
+
 describe("What the Corp sees of Muse's search (CR 10.2.2a)", () => {
+  it("how many programs Muse can find is hidden in the stack and in the grip, but not in the heap or in a grip everyone sees (CR 10.2.2a, 10.2.3a)", () => {
+    const hidden = (s: GameState) =>
+      Boolean(s.pendingChoice?.optionCountHidden);
+    const grip = ["corroder"];
+    const stack = ["imp"];
+    expect(hidden(chooseZone(installMuse({ stack }), "stack"))).toBe(true);
+    expect(hidden(chooseZone(installMuse({ grip }), "grip"))).toBe(true);
+    const shown = installMuse({ grip, stack, gripShown: true });
+    expect(hidden(chooseZone(shown, "grip"))).toBe(false);
+    expect(hidden(chooseZone(shown, "stack"))).toBe(true);
+    // A stack with nothing to find looks the same (CR 8.7.2e).
+    const nothing = installMuse({
+      grip,
+      stack: ["sure-gamble"],
+      gripShown: true,
+    });
+    expect(hidden(chooseZone(nothing, "stack"))).toBe(true);
+    expect(hidden(searchHeapOfTwo())).toBe(false);
+  });
+
+  it("with two programs in the heap the Runner picks one, and may not find nothing (CR 8.7.2e, 4.1.1a)", () => {
+    const s = searchHeapOfTwo();
+    expect(offered(s)).toEqual(anyOrder(["imp-1", "corroder-1"]));
+    expect(nothingOffered(s)).toBe(false);
+  });
+
   it("The Corp sees and may do the same whether or not the stack holds a program Muse can install (CR 10.2.2a, 8.7.2e)", () => {
     const seen = [
       ["imp", "sure-gamble"],

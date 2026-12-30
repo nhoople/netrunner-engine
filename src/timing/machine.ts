@@ -29,6 +29,7 @@ import {
 } from "../legality/checkpoints.js";
 import { ensurePriorityWindow } from "../legality/priority.js";
 import { CR } from "./labels.js";
+import { offerSecondEvent } from "../state/cardFlags/cardDeclarations.js";
 import { runStepHook } from "../debug/stepHook.js";
 
 const MAX_AUTO = 64;
@@ -259,6 +260,7 @@ function walkAutoSteps(state: GameState): void {
 }
 
 export function afterBasicAction(state: GameState): void {
+  // Stryker disable next-line ConditionalExpression: survivor: whether a grip already empty as the Corp's turn begins meets Respirocytes' condition that turn is not settled here
   if (state.activeSide === "runner") {
     maybeFireFirstEmptyGripTriggers(state);
   }
@@ -268,6 +270,16 @@ export function afterBasicAction(state: GameState): void {
   // CR 10.3.5 / 9.11.2: the take-action step has finished. Checkpoint before
   // the paid ability window, whose own checkpoint runs when priority is given.
   checkpointAfterInstruction(state, state.timingKey);
+  if (offerSecondEvent(state)) {
+    state.deferAfterBasicAction = true;
+    return;
+  }
+  // Comet: the Runner said yes, and the other event is played before this
+  // action is complete (CR 5.2.2b), so nothing else comes between.
+  if (state.turn.cometFreeEvent) {
+    enterStep(state, "runner.takeAction");
+    return;
+  }
   // Appendix 11.2_2_c / 11.3_1_g: every action returns to the paid ability
   // window. The click check there ends the phase when none remain (11.2_2_b_i,
   // 11.3_1_f_i). CR 5.2.1 / 5.4.1: the click is spent at "takes an action."

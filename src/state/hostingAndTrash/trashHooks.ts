@@ -2,8 +2,8 @@
  * Trash-triggered card abilities (Steelskin / Mavirus-class).
  */
 
+import { gainCredits } from "../keywordsAndCredits/gainCredits.js";
 import { withCharacteristics } from "../visibility/facedown.js";
-import { dealDamage } from "../damageAndPrevention/damage.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { resolveSkorpiosTrash, trashCard } from "./trash.js";
 import type { CardInstance } from "../types/card.js";
@@ -33,18 +33,6 @@ function noteAndCheckpointStored(
   }
 }
 
-/** Mr. Stone: taking tags makes its meat damage imminent. */
-export function fireMeatDamageWhenRunnerTakesTags(state: GameState): void {
-  for (const server of Object.values(state.servers)) {
-    for (const id of server.root) {
-      const card = state.cards[id];
-      const amount = card?.meatDamageWhenRunnerTakesTags;
-      if (!card?.rezzed || typeof amount !== "number" || amount <= 0) continue;
-      if (abilitiesSuppressed(state, id)) continue;
-      dealDamage(state, "meat", amount, id);
-    }
-  }
-}
 /** Conditional abilities that trigger when an agenda enters the Runner score area (CR 1.17.7). */
 export function fireOnAgendaAddedToRunnerScore(state: GameState): void {
   const items: StoredConditionalMark[] = [];
@@ -71,9 +59,11 @@ export function fireOnAgendaAddedToRunnerScore(state: GameState): void {
  * pending here. Still notes the turn tracker for play gates.
  */
 export function noteRunnerStoleOrTrashedCorpCard(state: GameState): void {
+  // "The first time each turn" counts one from before the card was active
+  // (CR 9.3.2b, 9.6.5c).
+  const first = !state.turn.runnerStoleOrTrashedCorpCardThisTurn;
   state.turn.runnerStoleOrTrashedCorpCardThisTurn = true;
-  if (state.turn.firstRunnerStoleOrTrashedUsedThisTurn) return;
-  if (state.turn.firstRunnerStoleOrTrashedMetPending) return;
+  if (!first) return;
   const idCard = state.cards[state.runner.identityId];
   if (idCard?.onFirstRunnerStoleOrTrashedCorpCardThisTurn) {
     state.turn.firstRunnerStoleOrTrashedMetPending = true;
@@ -86,19 +76,6 @@ export function noteRunnerStoleOrTrashedCorpCard(state: GameState): void {
     state.turn.firstRunnerStoleOrTrashedMetPending = true;
     return;
   }
-}
-
-/**
- * Sebastião "had no tags" is marked at 10.3.1a from the checkpoint tag diff
- * (CR 9.6.6a), not mid-instruction. Kept as a no-op so tag-application call
- * sites stay stable until those imports are cleaned up.
- */
-export function fireOnTakeTagsWhenUntagged(
-  _state: GameState,
-  _tagsBefore: number,
-  _amount: number,
-): void {
-  // Marked in markHadNoTagsFromCheckpointDiff (CR 9.6.6a / 10.3.1a).
 }
 
 function skorpiosIdentity(state: GameState): CardInstance | undefined {
@@ -242,7 +219,7 @@ function noteRunnerTrashedOwnInstalledCard(state: GameState): void {
     const c = state.cards[id];
     const n = c?.gainCreditsOnFirstOwnInstalledTrashEachTurn ?? 0;
     if (n <= 0) continue;
-    state.runner.credits += n;
+    gainCredits(state, "runner", n, id);
     log(
       state,
       `${c!.title} — gain ${n}¢ (first own installed card trashed this turn).`,
@@ -306,8 +283,6 @@ export function noteRunnerCardTrashed(
   // them (CR 8.1.4a; NISEI Uprising Release Notes, Simulchip).
   // Only an installed card is facedown, so it was installed.
   if (hadNoCharacteristics) {
-    // Stryker disable next-line CallExpression: equivalent: a facedown card adds no link (abilitiesSuppressed), so the link is the same after it leaves
-    recomputeRunnerLink(state);
     if (by === "runner") noteFirstInstalledTrashForReaver(state);
     return;
   }
@@ -323,7 +298,6 @@ export function noteRunnerCardTrashed(
     fireHardwareInstallOrTrash(state);
   }
   if (wasInstalled) {
-    recomputeRunnerLink(state);
     // Reaver: "you trash" is the Runner's trash only (CR 1.14.5a).
     if (by === "runner") noteFirstInstalledTrashForReaver(state);
   }
@@ -363,20 +337,6 @@ export function fireOnFirstEventTrashedThisTurn(state: GameState): void {
     state.turn.firstEventTrashedMetPending = true;
     return;
   }
-}
-
-/** Recompute Runner link from identity + installed cards with printed link. */
-export function recomputeRunnerLink(state: GameState): void {
-  let n = 0;
-  const identityId = state.runner.identityId;
-  if (!abilitiesSuppressed(state, identityId)) {
-    n += state.cards[identityId]?.link ?? 0;
-  }
-  for (const id of state.runner.installed) {
-    if (abilitiesSuppressed(state, id)) continue;
-    n += state.cards[id]?.link ?? 0;
-  }
-  state.runner.link = n;
 }
 
 /** Tranquility-class: first install into this server's root each turn. */
@@ -932,7 +892,7 @@ function gainDeathAndTaxesOnRunnerTrash(state: GameState): void {
       activeInPlayArea(state, cur.id) &&
       cur.mayGainCreditWhenRunnerInstallsOrTrashesInstalled
     ) {
-      state.corp.credits += 1;
+      gainCredits(state, "corp", 1, cur.id);
       log(
         state,
         `${cur.title} — gain 1¢ (Runner trashed an installed card) → ${state.corp.credits}¢.`,
@@ -1030,85 +990,4 @@ export function purgeVirusCounters(state: GameState, sourceId: string): void {
 /** Count Corp cards entering Archives this turn (Regenesis). */
 export function noteCorpCardAddedToArchives(state: GameState): void {
   state.turn.corpCardsAddedToArchivesThisTurn += 1;
-}
-
-/**
- * Valentina-class: whenever 1+ tags are removed, fire `onRemoveTags` on
- * installed Runner cards. Returns the first failure if any effect fails.
- */
-export function fireOnRemoveTags(state: GameState):
-  | { ok: true }
-  | {
-      ok: false;
-      error: string;
-      cites: import("../types/restrictions.js").RuleCite[];
-    } {
-  const items: StoredConditionalMark[] = [];
-  for (const id of [...state.runner.installed]) {
-    if (abilitiesSuppressed(state, id)) continue;
-    const card = state.cards[id];
-    if (!card?.onRemoveTags) continue;
-    items.push({
-      abilityKey: "on-remove-tags",
-      sourceId: id,
-      controller: "runner",
-      mandatory: true,
-      effectKey: "onRemoveTags",
-      logLine: `${card.title} becomes pending — tags removed.`,
-    });
-  }
-  if (!state.turn.firstCorpOnRemoveTagsThisTurn) {
-    const corpId = state.cards[state.corp.identityId];
-    if (corpId?.onRemoveTags) {
-      state.turn.firstCorpOnRemoveTagsThisTurn = true;
-      items.push({
-        abilityKey: "on-remove-tags",
-        sourceId: corpId.id,
-        controller: "corp",
-        mandatory: true,
-        effectKey: "onRemoveTags",
-        logLine: `${corpId.title} becomes pending — tags removed.`,
-      });
-    }
-  }
-  noteStoredConditionals(state, items);
-  const avoidOrRemove = fireOnFirstAvoidOrRemoveTagThisTurn(state);
-  if (!avoidOrRemove.ok) return avoidOrRemove;
-  if ((state.turn.storedConditionalPending ?? []).length > 0) {
-    checkpointAfterInstruction(state, "tags.removed");
-  }
-  return { ok: true };
-}
-
-/**
- * Thunder Art Gallery: first avoid or remove tag each turn while installed.
- */
-export function fireOnFirstAvoidOrRemoveTagThisTurn(state: GameState):
-  | { ok: true }
-  | {
-      ok: false;
-      error: string;
-      cites: import("../types/restrictions.js").RuleCite[];
-    } {
-  if (!state.turn.onFirstAvoidOrRemoveTagFiredIds) {
-    state.turn.onFirstAvoidOrRemoveTagFiredIds = [];
-  }
-  const items: StoredConditionalMark[] = [];
-  for (const id of [...state.runner.installed]) {
-    if (abilitiesSuppressed(state, id)) continue;
-    const card = state.cards[id];
-    if (!card?.onFirstAvoidOrRemoveTagThisTurn) continue;
-    if (state.turn.onFirstAvoidOrRemoveTagFiredIds.includes(id)) continue;
-    state.turn.onFirstAvoidOrRemoveTagFiredIds.push(id);
-    items.push({
-      abilityKey: "on-first-avoid-or-remove-tag",
-      sourceId: id,
-      controller: "runner",
-      mandatory: true,
-      effectKey: "onFirstAvoidOrRemoveTagThisTurn",
-      logLine: `${card.title} becomes pending — first avoid/remove tag this turn.`,
-    });
-  }
-  noteAndCheckpointStored(state, items, "tags.firstAvoidOrRemove");
-  return { ok: true };
 }

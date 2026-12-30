@@ -17,6 +17,8 @@
 import { must } from "../rulings/rulings-helpers.js";
 import { accepts, Board, offered } from "./harness.js";
 import {
+  accessedAfter,
+  accessMark,
   corpWindow,
   drive,
   idle,
@@ -42,14 +44,19 @@ function daniela(
     stackOf(b, 5);
 
     const accessed = agenda ?? upgrade;
-    let s = r.snap("access", toAccessOf(run(b.s, server), accessed));
-    if (s.run?.accessingCardId !== accessed) {
+    const started = run(b.s, server);
+    let s = r.snap("access", toAccessOf(started, accessed));
+    const { title } = s.cards[accessed]!;
+    // With no move to make on the card, the engine ends the access itself.
+    const ended =
+      !s.run && accessedAfter(s, accessMark(started)).includes(title);
+    if (!ended && s.run?.accessingCardId !== accessed) {
       throw new Error(`${accessed} is not being accessed at ${s.timingKey}`);
     }
     const type = move === "steal" ? "steal_agenda" : "trash_accessed";
     const [action] = offered(s, type, accessed);
     r.fact(`legal(${move})`, Boolean(action), move);
-    s = must(s, action ?? { type: "finish_access" });
+    if (!ended) s = must(s, action ?? { type: "finish_access" });
     // The rest of the breach: any other card is left alone.
     r.snap(
       move,

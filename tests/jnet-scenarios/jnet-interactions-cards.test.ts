@@ -142,7 +142,7 @@ describe("rez cost modifiers and additional costs (CR 1.16.2a, 1.16.10)", () => 
   // Engine bug, filed under area 11 (1.16 costs): the engine adds Hernando
   // Cortez's additional cost to the rez cost before Vovô lowers it, so the
   // Corp pays 1 (1 + 2 − 2), not 0 + 2.
-  it.skip("with Hernando Cortez and Vovô Ozetti, Tithe's rez cost floors at 0 and the additional cost of 2 (its subroutines) is paid on top (CR 1.16.2a, 1.16.10; filed, area 11)", () => {
+  it("with Hernando Cortez and Vovô Ozetti, Tithe's rez cost floors at 0 and the additional cost of 2 (its subroutines) is paid on top (CR 1.16.2a, 1.16.10)", () => {
     const b = titheWithVovo(20, ["Hernando Cortez"]);
     let { s } = b;
     const { tithe, vovo } = b;

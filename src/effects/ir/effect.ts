@@ -21,8 +21,12 @@ export type Effect =
       effects: Effect[];
       /**
        * The effects are one printed sentence, so one instruction: no
-       * checkpoint between them (CR 9.11.3, 9.1.2). Without it each effect
-       * is its own instruction.
+       * checkpoint between them (CR 9.11.3, 9.1.2). `false` says they are
+       * separate instructions, so an ability one of them triggers resolves
+       * before the next (CR 9.6.5a, 10.3.2). Without either there is a
+       * checkpoint between them, and the next does not wait for a question
+       * that checkpoint opens: much of the card data does not say yet which
+       * of its effects share a sentence.
        */
       oneInstruction?: boolean;
     }

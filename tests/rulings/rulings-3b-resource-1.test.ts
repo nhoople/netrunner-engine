@@ -24,6 +24,7 @@ import {
 import type { Action, GameState } from "../../src/index.js";
 import type { RunOutcome } from "../../src/state/types/events.js";
 import type { ServerId } from "../../src/state/types/servers.js";
+import { abilityCost } from "../../src/state/keywordsAndCredits/costs.js";
 import { setRng } from "../../src/state/rng.js";
 import { anyOrder } from "../helpers/choices.js";
 import {
@@ -625,7 +626,13 @@ describe("Resource rulings, batch resource-1: X in a cost, and what is hosted (C
   });
 
   it('"Baklan" Bochkin: control, with 2 power counters Enigma is derezzed and the Runner takes 1 tag (ruling 2; CR 9.11.3, 1.16.2c)', () => {
-    const s = useBaklan(baklanMeetsEnigma(2), 2);
+    const met = baklanMeetsEnigma(2);
+    // X is Enigma's strength: 2 of his counters pay for it (CR 1.16.1).
+    const baklan = met.cards[BAKLAN]!;
+    expect(
+      abilityCost(baklan.paidAbilities![0]!, met, baklan).powerCounters,
+    ).toBe(2);
+    const s = useBaklan(met, 2);
     expect(zone(s, BAKLAN)).toBe("runner:heap");
     expect(s.cards["enigma-1"]!.rezzed).toBe(false);
     expect(s.runner.tags).toBe(1);

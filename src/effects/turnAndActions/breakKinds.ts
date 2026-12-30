@@ -2,6 +2,7 @@
  * Primitive kinds for breaking subroutines. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
 import {
   canPayForAbility,
@@ -271,7 +272,7 @@ export function applyBreakKinds(
         return { ok: true };
       }
       listCardInRun(state.run!, "breakersThatBroke", sourceId);
-      maybeFireFluxFirstBreakCharge(state);
+      maybeFireFluxFirstBreakCharge(state, broken);
       return { ok: true };
     }
 
@@ -342,7 +343,7 @@ export function applyBreakKinds(
       if ((source.subtypes ?? []).includes("decoder")) {
         enc.brokePrintedSubWithDecoder = true;
       }
-      maybeFireFluxFirstBreakCharge(state);
+      maybeFireFluxFirstBreakCharge(state, broken);
       // The Tungsten Tailor: "The first time each turn you break a
       // subroutine on a piece of ice with 0 or less strength, gain 1¢." A
       // conditional ability: it becomes pending at the next checkpoint
@@ -494,7 +495,7 @@ export function applyBreakKinds(
 
     case "runner_break_fast_equal_to_scored_agendas": {
       const x = state.runner.scoreArea.length;
-      state.corp.credits += x;
+      gainCredits(state, "corp", x, sourceId);
       log(state, `${source.title} — gain ${x}¢ (X = Runner scored agendas).`);
       if (x <= 0) {
         log(state, `${source.title} — X is 0; no draws or installs.`);

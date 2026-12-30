@@ -192,10 +192,14 @@ describe("Two Nihilo Agents are pending as the Corp's discard phase ends and For
   // would not stop between the abilities: Decoy, never used, makes it stop.
   it("when Forger prevents the first tag, that Nihilo Agent still finishes before the second one's tag may be prevented (CR 9.2.8d, 9.9.7d, 9.11.3)", () => {
     const first = atFirstTag(["decoy"]);
-    const second = step(first, FORGER_PREVENT);
-    expectStateDelta(first, second, {
+    const prevented = step(first, FORGER_PREVENT);
+    expectStateDelta(first, prevented, {
       "cards.forger-1.zone": { from: "runner:installed", to: "runner:heap" },
     });
+    // The first tag is down to 0, and Decoy could still lower it while it is
+    // imminent (CR 9.9.7a): the Runner passes, and the ability goes on.
+    expect(tally(prevented).badPublicity, "not yet").toBe(0);
+    const second = step(prevented, { type: "accept_tags" });
     expect(tally(second)).toEqual({
       tags: 0,
       badPublicity: 1,

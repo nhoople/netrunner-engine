@@ -157,9 +157,7 @@
       "deck": 1
     },
     "src/actions/play.ts": {
-      "hand": 2,
-      "removedFromGame": 2,
-      "zone": 1
+      "hand": 2
     },
     "src/actions/rez.ts": {
       "scoreArea": 1
@@ -244,8 +242,8 @@
       "deck": 8,
       "discardPile": 6,
       "hand": 5,
-      "scoreArea": 2,
-      "zone": 11
+      "scoreArea": 1,
+      "zone": 10
     },
     "src/effects/searchAndDeck/archivesAndHeapRetrievalKinds.ts": {
       "deck": 1,
@@ -297,9 +295,6 @@
       "discardPile": 2,
       "zone": 2
     },
-    "src/effects/turnAndActions/playKinds.ts": {
-      "discardPile": 2
-    },
     "src/effects/turnAndActions/scoreAndForfeitKinds.ts": {
       "discardPile": 2,
       "hand": 2,
@@ -309,7 +304,7 @@
       "zone": 7
     },
     "src/effects/turnAndActions/turnAndActionKinds.ts": {
-      "deck": 3,
+      "deck": 1,
       "discardPile": 1,
       "hand": 1,
       "removedFromGame": 2,
@@ -339,10 +334,6 @@
       "hand": 4,
       "zone": 3
     },
-    "src/legality/checkpointRules.ts": {
-      "hostedCredits": 1,
-      "recurringCredits": 1
-    },
     "src/state/cardFlags/cardDeclarations.ts": {
       "deck": 2,
       "discardPile": 1,
@@ -354,9 +345,6 @@
       "deck": 1
     },
     "src/state/hostingAndTrash/trash.ts": {
-      "hostedCredits": 1
-    },
-    "src/state/install/installRunner.ts": {
       "hostedCredits": 1
     },
     "src/state/keywordsAndCredits/keywords.ts": {

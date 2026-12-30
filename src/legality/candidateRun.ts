@@ -17,10 +17,10 @@ import {
   abilityCost,
   abilityNeedsEncounter,
   approachedIceMissesStipulation,
-  canPayCost,
   costBeginsWithClick,
   paidAbilityOpenIn,
 } from "../state/keywordsAndCredits/costs.js";
+import { canPayCost } from "../state/keywordsAndCredits/payability.js";
 import { directHostedTakeFromEmpty } from "../state/keywordsAndCredits/hostedCredits.js";
 import { agendaPointsFor } from "../state/turnAndActions/scoring.js";
 import {
@@ -52,7 +52,7 @@ import { runnerIsTagged } from "../state/keywordsAndCredits/tags.js";
 import type { PaidAbilityWindow } from "../state/types/abilities.js";
 import type { TimingStepDef } from "../timing/graph.js";
 import { hasAbilityFlag, threatValue } from "../effects/abilityRecord.js";
-import { applyTakes, effectPaysPartOfCost } from "./trial.js";
+import { applyTakes } from "./trial.js";
 import { withCorpCardsInstalledOnThem } from "../state/hostingAndTrash/host.js";
 
 function listServers(state: GameState): Server[] {
@@ -438,28 +438,11 @@ export function addPaidWindowCandidates(
           }
         }
         if (directHostedTakeFromEmpty(card.hostedCredits, ab.effect)) continue;
-        const use: Action = {
+        actions.push({
           type: "use_paid_ability",
           cardId,
           abilityId: ab.id,
-        };
-        // An ability used from HQ, Archives or the Runner's score area plays
-        // or moves its own card, at costs the ability's own cost leaves out
-        // (Petty Cash plays itself from Archives for its play cost). Apply
-        // owns those, so they are tried (CR 1.16.1, 8.6.2).
-        const outsidePlay =
-          card.side === "corp" &&
-          (state.corp.hand.includes(cardId) ||
-            state.corp.discardPile.includes(cardId) ||
-            state.runner.scoreArea.includes(cardId));
-        if (
-          // Stryker disable next-line ConditionalExpression: equivalent: trying a use whose cost says it all finds nothing to refuse
-          (outsidePlay || effectPaysPartOfCost(ab.effect)) &&
-          !applyTakes(state, use)
-        ) {
-          continue;
-        }
-        actions.push(use);
+        });
       }
     };
     if (

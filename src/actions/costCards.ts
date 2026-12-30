@@ -15,9 +15,9 @@ import {
 import { cloneState, log } from "../state/setupAndEnd/createGame.js";
 import type { CreditQuestion } from "../state/keywordsAndCredits/creditChoice.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
-import { agendaPointsFor } from "../state/turnAndActions/scoring.js";
-import { runnerAbilityCarrierIds } from "../state/setupAndEnd/additionalIdentities.js";
+import { basicTrashResourceCost } from "../state/keywordsAndCredits/basicTrashResource.js";
 import type { Effect } from "../effects/ir/effect.js";
+import { forfeitableAgendas } from "../state/keywordsAndCredits/payability.js";
 import type { Action, InstallDestination } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
 import type { PendingCost } from "../state/types/pendingChoices.js";
@@ -37,31 +37,6 @@ const NO_EFFECT = {
   op: "do" as const,
   action: { kind: "gain_credits" as const, side: "corp" as const, amount: 0 },
 };
-
-/** Which additional HQ cost a basic trash of this resource carries, if any. */
-function basicTrashResourceHqCost(
-  state: GameState,
-  targetId: string,
-): { label: string } | null {
-  const target = state.cards[targetId];
-  if (!target) return null;
-  const threat = Math.max(
-    agendaPointsFor(state, "corp"),
-    agendaPointsFor(state, "runner"),
-  );
-  const threatCost = target.threatBasicTrashAdditionalCostTrashHq;
-  if (typeof threatCost === "number" && threat >= threatCost) {
-    return { label: `Threat ${threatCost}` };
-  }
-  const connection = runnerAbilityCarrierIds(state).some((cid) => {
-    if (abilitiesSuppressed(state, cid)) return false;
-    return (
-      Boolean(state.cards[cid]?.connectionBasicTrashAdditionalCostTrashHq) &&
-      (target.subtypes ?? []).includes("connection")
-    );
-  });
-  return connection ? { label: "Sebastião" } : null;
-}
 
 /** The Runner card whose ability trashes an accessed card for grip cards. */
 function accessTrashFromGripSource(state: GameState) {
@@ -96,6 +71,96 @@ function gripCardsTrashedToPlay(effect: Effect | undefined): number {
   return 0;
 }
 
+/** The cards the additional cost to play `cardId` has its player pick. */
+function playCostCardNeed(
+  state: GameState,
+  cardId: string,
+): CostCardNeed | null {
+  const card = state.cards[cardId];
+  if (!card) return null;
+  const cost = card.playAdditionalCost;
+  const installed =
+    cost?.op === "do" ? installedTrashCostCandidates(state, cost.action) : null;
+  if (installed) {
+    return {
+      payer: card.side,
+      candidates: installed,
+      count: 1,
+      what: "trash as an additional cost",
+      hidden: false,
+      sourceId: cardId,
+    };
+  }
+  const count = gripCardsTrashedToPlay(cost);
+  if (count <= 0) return null;
+  return {
+    payer: "runner",
+    candidates: state.runner.hand.filter((id) => id !== cardId),
+    count,
+    what: "trash from the grip as an additional cost",
+    hidden: true,
+    sourceId: cardId,
+  };
+}
+
+/** The card an option's effect plays, when all its costs are paid. */
+function cardPlayedPayingCosts(effect: Effect): string | undefined {
+  if (effect.op !== "do") return undefined;
+  const { action } = effect;
+  // Stryker disable ConditionalExpression: equivalent: each case falls through to one that returns the same, and the default to the end, which returns nothing
+  switch (action.kind) {
+    case "play_hq_operation_paying_costs":
+    case "play_heap_event_card":
+    case "play_hq_operation_card":
+      return action.cardId;
+    // Stryker disable next-line StringLiteral: equivalent in the pinned pool: no transaction operation has an additional cost paid with cards
+    case "play_archives_transaction_then_rfg":
+      return action.cardId;
+    // Stryker disable next-line StringLiteral: equivalent in the pinned pool: no current has an additional cost paid with cards
+    case "play_current_card":
+      return action.cardId;
+    default:
+      return undefined;
+  }
+}
+// Stryker restore ConditionalExpression
+
+/**
+ * An option that plays a card by an ability: its additional cost is part of
+ * that play's cost, so its player picks the cards as the option is taken
+ * (CR 1.16.4a, 1.16.10b).
+ */
+function abilityPlayCostCardNeed(
+  state: GameState,
+  optionId: string,
+): CostCardNeed | null {
+  const option = state.pendingChoice?.options.find((o) => o.id === optionId);
+  if (!option) return null;
+  const cardId = optionId.startsWith("subcontract-play:")
+    ? optionId.slice("subcontract-play:".length)
+    : cardPlayedPayingCosts(option.effect);
+  return cardId ? playedCardCostNeed(state, cardId) : null;
+}
+
+/** The cards that pay for playing `cardId`, a forfeited agenda included. */
+export function playedCardCostNeed(
+  state: GameState,
+  cardId: string,
+): CostCardNeed | null {
+  const card = state.cards[cardId]!;
+  if (card.playAdditionalCostForfeitAgenda) {
+    return {
+      payer: card.side,
+      candidates: forfeitableAgendas(state, card.side),
+      count: 1,
+      what: "forfeit as an additional cost",
+      hidden: false,
+      sourceId: cardId,
+    };
+  }
+  return playCostCardNeed(state, cardId);
+}
+
 /** The cards this action's cost has its payer pick, if any. */
 export function costCardNeedForAction(
   state: GameState,
@@ -112,35 +177,10 @@ export function costCardNeedForAction(
       return costCardNeed(state, found.payer, found.cost, found.card);
     }
     case "play_operation":
-    case "play_event": {
-      const card = state.cards[action.cardId];
-      if (!card) return null;
-      const cost = card.playAdditionalCost;
-      const installed =
-        cost?.op === "do"
-          ? installedTrashCostCandidates(state, cost.action)
-          : null;
-      if (installed) {
-        return {
-          payer: card.side,
-          candidates: installed,
-          count: 1,
-          what: "trash as an additional cost",
-          hidden: false,
-          sourceId: action.cardId,
-        };
-      }
-      const count = gripCardsTrashedToPlay(cost);
-      if (count <= 0) return null;
-      return {
-        payer: "runner",
-        candidates: state.runner.hand.filter((id) => id !== action.cardId),
-        count,
-        what: "trash from the grip as an additional cost",
-        hidden: true,
-        sourceId: action.cardId,
-      };
-    }
+    case "play_event":
+      return playCostCardNeed(state, action.cardId);
+    case "choose_option":
+      return abilityPlayCostCardNeed(state, action.optionId);
     case "rez_ice":
     case "rez_asset": {
       const card = state.cards[action.cardId];
@@ -148,9 +188,7 @@ export function costCardNeedForAction(
       if (card.rezAdditionalCostForfeitAgenda) {
         return {
           payer: "corp",
-          candidates: state.corp.scoreArea.filter(
-            (id) => !state.cards[id]?.cannotForfeit,
-          ),
+          candidates: forfeitableAgendas(state, "corp"),
           count: 1,
           what: "forfeit as an additional cost",
           hidden: false,
@@ -170,11 +208,13 @@ export function costCardNeedForAction(
       return null;
     }
     case "basic_trash_resource": {
-      if (!basicTrashResourceHqCost(state, action.cardId)) return null;
+      if (!state.cards[action.cardId]) return null;
+      const count = basicTrashResourceCost(state, action.cardId).trashFromHq;
+      if (!count) return null;
       return {
         payer: "corp",
         candidates: [...state.corp.hand],
-        count: 1,
+        count,
         what: "trash from HQ as an additional cost",
         hidden: true,
         sourceId: action.cardId,
@@ -307,9 +347,11 @@ function offer(state: GameState): void {
     openPendingChoose(state, {
       sourceId: pending.sourceId,
       chooser: pending.payer,
-      options: pending.xValues.map((x) => ({
+      options: pending.xValues.map((x, i) => ({
         id: `cost-x:${x}`,
-        label: `X = ${x}: pay ${x}[credit]`,
+        label: [`X = ${x}: pay ${x}[credit]`, pending.xNotes![i]]
+          .filter(Boolean)
+          .join(", "),
         effect: NO_EFFECT,
       })),
       prompt: `Choose X, paid with the rest of the cost.`,
@@ -404,6 +446,8 @@ export function openCostChoice(
     what: need.what,
     hidden: need.hidden,
     sourceId: need.sourceId,
+    // Taking the option again needs the choice it belongs to.
+    ...(state.pendingChoice && { choice: state.pendingChoice }),
   };
   const who = need.payer === "corp" ? "The Corp" : "The Runner";
   log(
@@ -425,6 +469,7 @@ export function openCostXChoice(
   payer: "corp" | "runner",
   sourceId: string,
   xValues: number[],
+  noteOf: (x: number) => string | null,
 ): void {
   state.pendingCost = {
     action: structuredClone(action),
@@ -436,6 +481,7 @@ export function openCostXChoice(
     hidden: false,
     sourceId,
     xValues: [...xValues],
+    xNotes: xValues.map(noteOf),
   };
   offer(state);
 }
@@ -572,7 +618,7 @@ export function takeCostPick(
       return { ok: true, action: null };
     }
   }
-  state.pendingChoice = null;
+  state.pendingChoice = pending.choice ?? null;
   state.pendingCost = undefined;
   return {
     ok: true,

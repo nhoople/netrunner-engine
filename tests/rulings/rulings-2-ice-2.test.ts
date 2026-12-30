@@ -10,6 +10,7 @@
  * never from the engine. Every board is reached by legal moves with the game
  * builder (tests/helpers/game.ts).
  */
+import { runnerLink } from "../../src/state/keywordsAndCredits/link.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -876,7 +877,7 @@ describe("TMI", () => {
     s = toRunnerAction(s);
     s = runnerInstall(s, "access-to-globalsec-1");
     // Link 3 against Trace[2]: the trace fails (CR 10.8.4).
-    expect(s.runner.link).toBe(3);
+    expect(runnerLink(s)).toBe(3);
     s = startRun(s, "hq", "approach_ice", 0);
     s = passUntil(s, (x) => listed(x, rezzes("tmi-1")));
     s = take(s, find(s, rezzes("tmi-1")));
@@ -1018,7 +1019,7 @@ describe("Waiver", () => {
     s = runnerInstall(s, "access-to-globalsec-1");
     s = runnerInstall(s, "access-to-globalsec-2");
     // Link 4 against Trace[5]: the trace exceeds the link by 1.
-    expect(s.runner.link).toBe(4);
+    expect(runnerLink(s)).toBe(4);
     s.runner.credits = 0; // no credits to raise the link
     s = startRun(s, "hq", "encounter_ice", 0, { rez: ["waiver-1"] });
     s = passUntil(s, (x) => !encountering("waiver-1")(x));

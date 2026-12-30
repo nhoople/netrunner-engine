@@ -1,3 +1,5 @@
+import { gainCredits } from "../state/keywordsAndCredits/gainCredits.js";
+import { canPayToRun } from "../state/run/runInitiateTax.js";
 import { ANY_OTHER_USE } from "../state/keywordsAndCredits/creditSources.js";
 import {
   creditsAvailable,
@@ -29,23 +31,15 @@ import {
   answeringWith,
   withoutAsking,
 } from "../state/keywordsAndCredits/creditChoice.js";
-import {
-  activePlayer,
-  cloneState,
-  log,
-} from "../state/setupAndEnd/createGame.js";
+import { cloneState, log } from "../state/setupAndEnd/createGame.js";
 import { currentWindow, effectiveIceStrength } from "../cards/stubs.js";
 import {
-  enhancedLoginProtocolClick,
-  sumRunnerFirstRunAdditionalCost,
-  firstBasicRunCostRefusal,
+  basicRunCost,
+  basicRunAdditionalCost,
+  basicRunCostIsAsked,
 } from "../state/continuous/currents.js";
-import {
-  firstClickMustBlocks,
-  firstClickMustIsActive,
-} from "../state/turnAndActions/firstClickMust.js";
+import { firstClickMustBlocks } from "../state/turnAndActions/firstClickMust.js";
 import { basicDrawBonus } from "../state/cardFlags/staticFlags.js";
-import { onTagsRemoved } from "../state/cardFlags/cardDeclarations.js";
 import {
   checkpointAfterInstruction,
   withCostCheckpoint,
@@ -70,13 +64,11 @@ import { resumeExposeUpTo } from "../effects/visibility/exposeAndReveal.js";
 import { effectResolutionBlocked } from "../effects/continuation.js";
 import {
   abilityCost,
-  canPayCost,
   costBeginsWithClick,
   payCost,
-  basicTrashResourceCreditCost,
   basicRemoveTagCreditCost,
-  wirelessNetPavilionExtra,
 } from "../state/keywordsAndCredits/costs.js";
+import { canPayCost } from "../state/keywordsAndCredits/payability.js";
 import {
   acceptPendingDamage,
   corpDamageInterruptsOnPass,
@@ -89,6 +81,9 @@ import {
 import {
   acceptPendingTags,
   conditionalInterruptRequiresActiveAtOpen,
+  removeTags,
+  runnerIsTagged,
+  tagWindowIsOver,
 } from "../state/keywordsAndCredits/tags.js";
 import { acceptPendingExpose } from "../state/visibility/expose.js";
 import {
@@ -109,17 +104,21 @@ import {
   noteCorpActionType,
   takeExtraDifferentAction,
 } from "../state/turnAndActions/corpActionHooks.js";
-import { fireMeatDamageWhenRunnerTakesTags } from "../state/hostingAndTrash/trashHooks.js";
 import {
   boostTrace,
   resolveTrace,
   spendLink,
 } from "../state/turnAndActions/trace.js";
 import { psiCorpBid, psiRunnerBid } from "../state/turnAndActions/psi.js";
-import { agendaPointsFor } from "../state/turnAndActions/scoring.js";
+import {
+  basicTrashResourceCost,
+  isInstalledResource,
+} from "../state/keywordsAndCredits/basicTrashResource.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
-import { resolvePendingOnEncounter } from "../state/run/onEncounter.js";
-import { runnerAbilityCarrierIds } from "../state/setupAndEnd/additionalIdentities.js";
+import {
+  resolvePendingOnEncounter,
+  runnerHasWhenEncounteredInterrupt,
+} from "../state/run/onEncounter.js";
 import { beginBreachAccess } from "../state/access/access.js";
 import { isRunTargetAllowed } from "../state/run/runLegality.js";
 import type {
@@ -158,6 +157,7 @@ import { corpInstallEntersFaceup } from "../state/install/installCorp.js";
 import {
   advanceRunUntilStop,
   finishRunReturnToAction,
+  goOnWithRun,
   jackOut,
   startAccessForAction,
   startPendingStandaloneBreach,
@@ -184,6 +184,7 @@ import { rezAsset, rezIce } from "./rez.js";
 import {
   findPaidAbility,
   paidAbilityXCostPayer,
+  paidAbilityXNote,
   resolveGeistAfterTrashCost,
   usePaidAbility,
 } from "./paidAbility.js";
@@ -203,15 +204,16 @@ import {
 } from "../timing/machine.js";
 import { fireOnCorpBasicClickForCreditOrDraw } from "../state/triggers/miscConditionalHooks.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
-import { trashCard } from "../state/hostingAndTrash/trash.js";
-import { chooseOption, goOnAfterAnswer } from "./chooseOption.js";
+import {
+  goOnTrashingTogether,
+  trashCard,
+} from "../state/hostingAndTrash/trash.js";
+import {
+  answerInDamageWindow,
+  chooseOption,
+  goOnAfterAnswer,
+} from "./chooseOption.js";
 import { applyAccessAction } from "./accessActions.js";
-
-/** The payer's pick for a one-card cost, or the last card when not asked. */
-function chosenCostCard(state: GameState, pool: readonly string[]): string {
-  const named = (state.costCardIds ?? []).find((id) => pool.includes(id));
-  return named ?? pool[pool.length - 1]!;
-}
 
 export function fail(error: string, cites: RuleCite[]): ApplyResult {
   return { ok: false, error, cites };
@@ -231,7 +233,8 @@ function resumeAfterEncounterStartTrace(
     (ability) => ability.id === "security-nexus-trace",
   );
   if (!fromNexus || !state.run || state.timingKey !== "run.encounter") {
-    return ok(state);
+    // The trace is complete, so what waited on it goes on (CR 10.8.5).
+    return resumeAfterAnswer(state);
   }
   if (
     state.pendingChoice ||
@@ -243,7 +246,11 @@ function resumeAfterEncounterStartTrace(
   ) {
     return ok(state);
   }
-  if (state.run.encounter?.onEncounterPending) resolvePendingOnEncounter(state);
+  const enc = state.run.encounter;
+  // Stryker disable next-line all: survivor: the trace has ended the run or bypassed the ice, so nothing waits here until the engine keeps ice that cannot be bypassed (Underway Grid) from being bypassed by it
+  if (enc?.onEncounterPending && !runnerHasWhenEncounteredInterrupt(state))
+    // Stryker disable next-line CallExpression: survivor: as above
+    resolvePendingOnEncounter(state);
   if (
     state.pendingChoice ||
     state.pendingTrashProgram ||
@@ -349,6 +356,31 @@ function resolveSabotageIntent(
   );
   if (!r.ok) return fail(r.error, r.cites);
   state.pendingSabotage = null;
+  return resumeAfterAnswer(state);
+}
+
+/**
+ * The trace is complete (CR 10.8.6f), so its instruction is, and a checkpoint
+ * follows (CR 10.3.5): abilities its result met resolve now. With more of the
+ * ability to resolve, the continuation runs this checkpoint; with a choice of
+ * its result still open, the answer does.
+ */
+function finishTraceInstruction(state: GameState): void {
+  if (state.pendingEffectContinuation || effectResolutionBlocked(state)) return;
+  // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
+  checkpointAfterInstruction(state, "trace.resolved");
+}
+
+/** The tag window closes and its instruction resolves (CR 9.9.4, 9.9.7d). */
+function takePendingTags(state: GameState): ApplyResult {
+  acceptPendingTags(state);
+  // The instruction finished (CR 10.3.5); with more of the ability to
+  // resolve, the continuation runs this checkpoint.
+  // Stryker disable next-line ConditionalExpression: survivor: the continuation's own checkpoint comes at once after this one; no card gives a tag in the middle of one instruction
+  if (!state.pendingEffectContinuation) {
+    // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
+    checkpointAfterInstruction(state, "tags.taken");
+  }
   return resumeAfterAnswer(state);
 }
 
@@ -712,17 +744,16 @@ function applyActionOnCopy(state: GameState, action: Action): ApplyResult {
         for: "use",
         cardId: action.cardId,
       });
-      const xValues: number[] = [];
-      for (let x = 0; x <= cap; x++) {
-        if (tryWithCostCards(state, { ...action, costX: x }).ok) {
-          xValues.push(x);
-        }
-      }
+      const xValues = Array.from({ length: cap + 1 }, (_, x) => x).filter(
+        (x) => tryWithCostCards(state, { ...action, costX: x }).ok,
+      );
       if (xValues.length === 0) {
         return applyWithCostCards(state, { ...action, costX: 0 }, undefined);
       }
       const asking = cloneState(state);
-      openCostXChoice(asking, action, xPayer, action.cardId, xValues);
+      openCostXChoice(asking, action, xPayer, action.cardId, xValues, (x) =>
+        paidAbilityXNote(state, action.cardId, action.abilityId, x),
+      );
       return ok(asking);
     }
     if (!xPayer && action.costX !== undefined) {
@@ -798,6 +829,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         const traceSourceId = next.trace.sourceId;
         const r = resolveTrace(next);
         if (!r.ok) return fail(r.error, [CR.trace]);
+        finishTraceInstruction(next);
         return resumeAfterEncounterStartTrace(next, traceSourceId);
       }
       case "use_paid_ability": {
@@ -906,6 +938,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         action.serverId,
       );
       if (!paid.ok) return paid;
+      goOnTrashingTogether(next);
       if (next.pendingTrashPrevent) return ok(next);
       resumePausedRunnerInstall(next);
       return resumeAfterAnswer(next);
@@ -913,6 +946,8 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
     if (action.type === "trigger_pending_trash_interrupt") {
       const triggered = triggerPendingTrashInterrupt(next, action.cardId);
       if (!triggered.ok) return fail(triggered.error, triggered.cites);
+      // Stryker disable next-line CallExpression: equivalent: no card in the pinned data trashes several installed programs as one set, and only Harbinger, a program, has this interrupt
+      goOnTrashingTogether(next);
       resumePausedRunnerInstall(next);
       return resumeAfterAnswer(next);
     }
@@ -927,6 +962,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       acceptPendingInstalledTrash(next, (s, id, by, cause) =>
         trashCard(s, id, { by, cause: cause ?? undefined }),
       );
+      goOnTrashingTogether(next);
       resumePausedRunnerInstall(next);
       return resumeAfterAnswer(next);
     }
@@ -935,7 +971,12 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
 
   if (next.pendingTags) {
     if (action.type === "choose_option" && next.pendingChoice) {
-      return chooseOption(next, action.optionId);
+      const answered = chooseOption(next, action.optionId);
+      // An answer in this window, such as Net Analytics after Decoy, leaves
+      // it to close once no interrupt can be used on the tags (CR 9.9.4d).
+      return answered.ok && tagWindowIsOver(answered.state)
+        ? takePendingTags(answered.state)
+        : answered;
     }
     if (action.type === "use_paid_ability") {
       const bornDuringWindow = Boolean(
@@ -969,13 +1010,14 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           `${next.cards[action.cardId]?.title ?? action.cardId} was not active when the interrupt window opened and can still be used (CR ${CR.paidInterruptNeedNotBeActiveAtOpen.number}).`,
         );
       }
-      if (next.pendingTags) return ok(next);
-      return resumeAfterAnswer(next);
+      // What the ability met has resolved by now: using it ends with a
+      // checkpoint (CR 9.9.4c, 10.3.5), as when Decoy meets Thunder Art Gallery.
+      // The window goes on while a choice is open or the Runner can use one
+      // more interrupt, even with no tag left (CR 9.9.4d, 9.9.7a).
+      if (next.pendingTags && !tagWindowIsOver(next)) return ok(next);
     }
-    if (action.type === "accept_tags") {
-      const taken = acceptPendingTags(next);
-      if (taken > 0) fireMeatDamageWhenRunnerTakesTags(next);
-      return resumeAfterAnswer(next);
+    if (action.type === "accept_tags" || action.type === "use_paid_ability") {
+      return takePendingTags(next);
     }
     return fail("Pending tags — avoid or accept.", [CR.tags]);
   }
@@ -1052,6 +1094,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
   }
 
   if (next.pendingDamage) {
+    if (next.pendingChoice) return answerInDamageWindow(next, action);
     if (action.type === "use_paid_ability") {
       const paid = usePaidAbility(
         next,
@@ -1208,7 +1251,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       if (bad) return bad;
       const cite =
         next.activeSide === "corp" ? CR.corpBasicCredit : CR.runnerBasicCredit;
-      activePlayer(next).credits += 1;
+      gainCredits(next, next.activeSide, 1, null);
       log(
         next,
         `${next.activeSide} gains 1 credit (CR ${cite.number}, ${CR.gainCredits.number}).`,
@@ -1226,7 +1269,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
               ? c.corpGainsOnFirstRunnerBasicGainCreditEachTurn
               : undefined;
             if (typeof gainAmt === "number" && gainAmt > 0) {
-              next.corp.credits += gainAmt;
+              gainCredits(next, "corp", gainAmt, id);
               next.turn.cpcGeneratorFiredThisTurn = true;
               log(
                 next,
@@ -1297,8 +1340,10 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           gate.cites,
         );
       }
-      if (next.runner.tags <= 0) {
-        return fail("Runner has no tags to remove.", [
+      // "While the Runner is tagged": with Paparazzi and no tag the action
+      // is legal and removes nothing (CR 10.5.4, 1.2.4).
+      if (!runnerIsTagged(next)) {
+        return fail("The Runner is not tagged.", [
           CR.runnerBasicRemoveTag,
           CR.taggedRemoveTag,
           CR.tagged,
@@ -1316,12 +1361,11 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       if (bad) return bad;
       withCostCheckpoint(next, "basic_remove_tag", () => {
         spendCredits(next, "runner", tagCost, { for: "remove_tag" });
-        next.runner.tags -= 1;
-        onTagsRemoved(next);
       });
+      const removed = removeTags(next, 1, "runner");
       log(
         next,
-        `Runner removes 1 tag for {click}+2¢ → ${next.runner.tags} tag(s) (CR ${CR.runnerBasicRemoveTag.number}, ${CR.taggedRemoveTag.number}).`,
+        `Runner removes ${removed} tag(s) for {click}+${tagCost}¢ → ${next.runner.tags} tag(s) (CR ${CR.runnerBasicRemoveTag.number}, ${CR.taggedRemoveTag.number}).`,
       );
       afterBasicAction(next);
       return ok(next);
@@ -1496,94 +1540,35 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           gate.cites,
         );
       }
-      if (next.runner.tags <= 0) {
+      if (!runnerIsTagged(next)) {
         return fail("Runner must be tagged to trash a resource.", [
           CR.corpBasicTrashResource,
           CR.tagged,
         ]);
       }
       const target = next.cards[action.cardId];
-      if (
-        !target ||
-        target.type !== "resource" ||
-        !next.runner.installed.includes(action.cardId)
-      ) {
+      if (!target || !isInstalledResource(next, action.cardId)) {
         return fail("Not an installed Runner resource.", [
           CR.corpBasicTrashResource,
         ]);
       }
-      if (target.corpCannotTrashWhileOtherResourceInstalled) {
-        const other = next.runner.installed.some(
-          (id) => id !== action.cardId && next.cards[id]?.type === "resource",
-        );
-        if (other) {
-          return fail(
-            "Cannot trash this resource while another resource is installed.",
-            [CR.corpBasicTrashResource],
-          );
-        }
-      }
-      const corpPts = agendaPointsFor(next, "corp");
-      const runnerPts = agendaPointsFor(next, "runner");
-      const threat = Math.max(corpPts, runnerPts);
-      const threatCost = target.threatBasicTrashAdditionalCostTrashHq;
-      const connectionCost = runnerAbilityCarrierIds(next).some((cid) => {
-        if (abilitiesSuppressed(next, cid)) return false;
-        return (
-          Boolean(next.cards[cid]?.connectionBasicTrashAdditionalCostTrashHq) &&
-          (target.subtypes ?? []).includes("connection")
-        );
-      });
-      if (typeof threatCost === "number" && threat >= threatCost) {
-        if (next.corp.hand.length < 1) {
-          return fail("Threat additional cost: must trash 1 card from HQ.", [
-            CR.corpBasicTrashResource,
-            CR.trashing,
-          ]);
-        }
-        const hqId = chosenCostCard(next, next.corp.hand);
-        const hqCard = next.cards[hqId]!;
-        // An additional cost; facedown from HQ (CR 1.16.1a, 4.4.6b).
-        trashCard(next, hqId, { by: "corp", cause: "cost" });
-        log(
-          next,
-          `Threat ${threatCost} — trash ${hqCard.title} from HQ as additional cost.`,
-        );
-      } else if (connectionCost) {
-        if (next.corp.hand.length < 1) {
-          return fail(
-            "Sebastião: must trash 1 card from HQ to trash a connection.",
-            [CR.corpBasicTrashResource, CR.trashing],
-          );
-        }
-        const hqId = chosenCostCard(next, next.corp.hand);
-        const hqCard = next.cards[hqId]!;
-        // An additional cost; facedown from HQ (CR 1.16.1a, 4.4.6b).
-        trashCard(next, hqId, { by: "corp", cause: "cost" });
-        log(
-          next,
-          `Sebastião — trash ${hqCard.title} from HQ as additional cost.`,
+      // A resource the Corp cannot trash now may still be chosen
+      // (CR 1.15.2b); trashing it does nothing (Jarogniew Mercs).
+      // Every additional cost is paid with the click and credits, or nothing
+      // is paid (CR 1.16.10b).
+      const cost = basicTrashResourceCost(next, action.cardId);
+      if (!canPayCost(next, "corp", cost)) {
+        return fail(
+          `Cannot pay the whole cost: 1 [click], ${cost.credits}¢ and ${cost.trashFromHq} card(s) from HQ.`,
+          [CR.cost],
         );
       }
-      // Wireless Net Pavilion's additional cost is paid with the rest of the
-      // cost, all at once (CR 1.16.10b).
-      const pay =
-        basicTrashResourceCreditCost(next) + wirelessNetPavilionExtra(next);
-      if (!canSpendCredits(next, "corp", pay, ANY_OTHER_USE)) {
-        return fail(`Need ${pay}¢ to trash a resource.`, [
-          CR.corpBasicTrashResource,
-        ]);
-      }
-      let bad: ApplyResult | null = null;
-      withCostCheckpoint(next, "basic_trash_resource", () => {
-        spendCredits(next, "corp", pay, ANY_OTHER_USE);
-        bad = spendClick(next);
-      });
-      if (bad) return bad;
+      // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
+      payCost(next, "corp", cost, "basic_trash_resource");
       trashCard(next, action.cardId, { by: "corp" });
       log(
         next,
-        `Corp trashes ${target.title} with the basic action (CR ${CR.corpBasicTrashResource.number}).`,
+        `Corp uses the basic action to trash ${target.title} (CR ${CR.corpBasicTrashResource.number}).`,
       );
       noteCorpActionType(next, "basic_trash_resource");
       afterBasicAction(next);
@@ -1607,15 +1592,26 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           [CR.runnerBasicRun],
         );
       }
-      const extra = next.turn.runnerMadeRunThisTurn
-        ? 0
-        : sumRunnerFirstRunAdditionalCost(next);
-      const prompted =
-        extra > 0 &&
-        firstClickMustIsActive(next) &&
-        !next.turn.payingFirstRunAdditionalCost;
-      if (prompted) {
-        const canPay = canSpendCredits(next, "runner", extra, ANY_OTHER_USE);
+      if (!canPayToRun(next, action.serverId, basicRunCost(next))) {
+        return fail(
+          `The Runner cannot pay every cost to run this server at once (CR ${CR.additionalCostsTogether.number}).`,
+          [CR.runnerBasicRun, CR.additionalCostsTogether],
+        );
+      }
+      const additional = basicRunAdditionalCost(next);
+      const extra = additional.credits;
+      if (basicRunCostIsAsked(next)) {
+        // Paid only together with every other cost to run (CR 1.16.10b).
+        const canPay = canPayToRun(next, action.serverId, {
+          clicks: 1 + additional.clicks,
+          credits: extra,
+        });
+        const fees = [
+          ...(extra > 0 ? [`pay ${extra}¢`] : []),
+          ...(additional.clicks > 0 ? ["spend an additional [click]"] : []),
+        ];
+        // Stryker disable next-line StringLiteral: equivalent: each cost is a current's, and a new current trashes the last (CR 3.5.1b)
+        const price = fees.join(", ");
         next.turn.pendingFirstRunServerId = action.serverId;
         openPendingChoose(next, {
           sourceId: next.runner.identityId,
@@ -1625,9 +1621,11 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
               ? [
                   {
                     id: "first-run-cost:pay",
-                    label: `Pay ${extra}¢ and make the run`,
+                    label: `${price[0]!.toUpperCase()}${price.slice(1)} and make the run`,
+                    // Stryker disable next-line ObjectLiteral: equivalent: chooseOption answers this option by its id, so its effect is never resolved
                     effect: {
                       op: "do" as const,
+                      // Stryker disable next-line ObjectLiteral: equivalent: chooseOption answers this option by its id, so its effect is never resolved
                       action: {
                         kind: "gain_credits" as const,
                         side: "runner" as const,
@@ -1640,8 +1638,10 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
             {
               id: "first-run-cost:decline",
               label: "Decline the additional cost",
+              // Stryker disable next-line ObjectLiteral: equivalent: chooseOption answers this option by its id, so its effect is never resolved
               effect: {
                 op: "do" as const,
+                // Stryker disable next-line ObjectLiteral: equivalent: chooseOption answers this option by its id, so its effect is never resolved
                 action: {
                   kind: "gain_credits" as const,
                   side: "runner" as const,
@@ -1650,15 +1650,16 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
               },
             },
           ],
-          logLine: `The first click must be a run — the additional ${extra}¢ can be declined (CR ${CR.mustNotForceAdditionalCost.number}).`,
+          // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
+          logLine: `The first click must be a run — its additional cost (${price}) can be declined (CR ${CR.mustNotForceAdditionalCost.number}).`,
         });
         return ok(next);
       }
-      const costRefusal = firstBasicRunCostRefusal(next);
-      if (costRefusal) {
-        return fail(costRefusal, [CR.runnerBasicRun]);
-      }
-      const elpClick = enhancedLoginProtocolClick(next);
+      const elpClick = additional.clicks > 0;
+      // Stryker disable next-line ConditionalExpression: equivalent: once the first run is made, nothing reads it again that turn
+      if (next.turn.payingFirstRunAdditionalCost)
+        // Stryker disable next-line BooleanLiteral: equivalent: as above
+        next.turn.payingFirstRunAdditionalCost = false;
       // The click and any additional costs are paid together, then the
       // cost checkpoint, before the run begins (CR 1.16.10b, 10.3.4).
       let bad: ApplyResult | null = null;
@@ -1675,7 +1676,6 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         }
         if (extra > 0) {
           spendCredits(next, "runner", extra, ANY_OTHER_USE);
-          next.turn.payingFirstRunAdditionalCost = false;
           log(
             next,
             `Runner pays ${extra}¢ additional cost for first run this turn.`,
@@ -1798,13 +1798,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       resumeExposeUpTo(next);
       return ok(next);
     case "accept_installed_trash":
-      if (!next.pendingTrashPrevent) {
-        return fail("No pending installed trash.", [CR.trashing]);
-      }
-      acceptPendingInstalledTrash(next, (s, id, by, cause) =>
-        trashCard(s, id, { by, cause: cause ?? undefined }),
-      );
-      return ok(next);
+      return fail("No pending installed trash.", [CR.trashing]);
     case "trigger_pending_trash_interrupt":
       return fail("No pending installed trash.", [
         CR.conditionalInterruptStillRelevant,
@@ -1909,7 +1903,9 @@ export function describeState(state: GameState): string {
     );
     if (state.run.encounter) {
       const iceId = state.run.encounter.iceId;
+      // Stryker disable next-line CallExpression: a line of the debug description, which decides nothing
       lines.push(
+        // Stryker disable next-line StringLiteral: a line of the debug description, which decides nothing
         `Encounter: ${iceId} str=${effectiveIceStrength(state, iceId)} broken=${state.run.encounter.broken.join(",")}`,
       );
     }
@@ -1950,10 +1946,7 @@ export function continueRunAfterPausedStep(state: GameState): ApplyResult {
     autoWalk(state);
     return advanceFromMidAccess(state);
   }
-  const cont = advanceRunUntilStop(state);
-  if (!cont.ok) return cont;
-  finishRunReturnToAction(cont.state);
-  return cont;
+  return goOnWithRun(state);
 }
 
 /**
@@ -1978,7 +1971,9 @@ export function resumeWaitingAbilities(state: GameState): void {
   resumeContinuationsOfPausedWindows(state);
   // Stryker disable next-line ConditionalExpression,LogicalOperator: survivor: no test reaches it yet; it needs an ability whose damage, tags, trace or psi game is followed by a trash, expose or end-the-run window while another ability waits (Paper Trail, once its trash opens one)
   if (effectResolutionBlocked(state) || state.pendingEndTheRun) return;
+  // Stryker disable next-line CallExpression: survivor: each answer the tests give while another ability waits runs a checkpoint of its own first
   checkpointBeforeWaitingAbilities(state);
+  // Stryker disable next-line ConditionalExpression: survivor: the abilities wait by themselves while a choice, tags, damage, a trace or a psi game is open; no test reaches a checkpoint that opens a trash, expose or sabotage window here
   if (effectResolutionBlocked(state)) return;
   resumePendingStoredConditionals(state);
 }

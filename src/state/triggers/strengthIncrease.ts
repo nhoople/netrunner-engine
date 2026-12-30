@@ -17,6 +17,7 @@ import {
   allocateEffectIdentity,
   applyActiveReplacementsAtInterruptOpen,
 } from "./replacements.js";
+import { runnerLink } from "../keywordsAndCredits/link.js";
 import type { GameState } from "../types/game.js";
 import type { LingeringEffect } from "../types/lingering.js";
 import { CR } from "../../timing/labels.js";
@@ -28,13 +29,21 @@ const KIND_RUN = "breaker_strength_run";
 const KIND_ENCOUNTER = "breaker_strength_encounter";
 const KIND_CHECKPOINT = "breaker_strength_checkpoint";
 
+/** What "+1 strength for each …" counts, as long as the boost lasts. */
+export type StrengthPer = "link" | "grip_card";
+
+/** How many of `per` there are now. */
+export function strengthPerCount(state: GameState, per: StrengthPer): number {
+  return per === "link" ? runnerLink(state) : state.runner.hand.length;
+}
+
 function pushLingering(
   state: GameState,
   args: {
     createdBy: string;
     duration: LingeringEffect["duration"];
     kind: string;
-    payload: { breakerId: string; amount: number };
+    payload: { breakerId: string; amount: number; per?: StrengthPer };
   },
 ): void {
   const effect: LingeringEffect = {
@@ -63,6 +72,7 @@ export function applyBreakerStrengthIncrease(
     breakerId: string;
     amount: number;
     requestedDuration: StrengthIncreaseDuration;
+    per?: StrengthPer;
   },
 ): void {
   if (args.amount === 0) return;
@@ -74,14 +84,8 @@ export function applyBreakerStrengthIncrease(
     return;
   }
 
-  // Nested duration redirect while a window is open — do not re-open.
-  if (state.pendingStrengthIncrease) {
-    commitResolvedStrengthIncrease(state, args);
-    return;
-  }
-
-  // Decreases are not "would increase" (System Seizure / CR 9.9.5a).
-  if (args.amount < 0) {
+  // Nothing is increased while there is none of what it counts.
+  if (args.per && strengthPerCount(state, args.per) === 0) {
     commitResolvedStrengthIncrease(state, args);
     return;
   }
@@ -128,6 +132,7 @@ export function applyBreakerStrengthIncrease(
     breakerId: pending.breakerId,
     amount: pending.amount,
     requestedDuration: pending.requestedDuration,
+    per: args.per,
   });
 }
 
@@ -138,13 +143,9 @@ function commitResolvedStrengthIncrease(
     breakerId: string;
     amount: number;
     requestedDuration: StrengthIncreaseDuration;
+    per?: StrengthPer;
   },
 ): void {
-  if (args.amount === 0) return;
-  if (args.amount < 0) {
-    commitByDuration(state, args);
-    return;
-  }
   const resolved = resolveStrengthIncreaseDuration(
     state,
     args.breakerId,
@@ -159,6 +160,7 @@ function commitResolvedStrengthIncrease(
       sourceId: resolved.replacement.sourceId,
       breakerId: args.breakerId,
       amount: args.amount,
+      ...(args.per ? { per: args.per } : {}),
       original: resolved.original,
       replacedTo: resolved.replacement.to,
     });
@@ -176,8 +178,15 @@ function commitByDuration(
     breakerId: string;
     amount: number;
     requestedDuration: StrengthIncreaseDuration;
+    per?: StrengthPer;
   },
 ): void {
+  // A replaced duration keeps what the effect counts (CR 9.9.9a).
+  const payload = {
+    breakerId: args.breakerId,
+    amount: args.amount,
+    ...(args.per ? { per: args.per } : {}),
+  };
   switch (args.requestedDuration) {
     case "turn": {
       // Registry single-write (residual lingering migration).
@@ -185,7 +194,7 @@ function commitByDuration(
         createdBy: args.createdBy,
         duration: { kind: "turn" },
         kind: KIND_TURN,
-        payload: { breakerId: args.breakerId, amount: args.amount },
+        payload,
       });
       return;
     }
@@ -195,7 +204,7 @@ function commitByDuration(
         createdBy: args.createdBy,
         duration: { kind: "run" },
         kind: KIND_RUN,
-        payload: { breakerId: args.breakerId, amount: args.amount },
+        payload,
       });
       return;
     }
@@ -205,7 +214,7 @@ function commitByDuration(
         createdBy: args.createdBy,
         duration: { kind: "encounter" },
         kind: KIND_ENCOUNTER,
-        payload: { breakerId: args.breakerId, amount: args.amount },
+        payload,
       });
       return;
     }
@@ -214,7 +223,7 @@ function commitByDuration(
         createdBy: args.createdBy,
         duration: { kind: "until_checkpoint" },
         kind: KIND_CHECKPOINT,
-        payload: { breakerId: args.breakerId, amount: args.amount },
+        payload,
       });
       return;
     }

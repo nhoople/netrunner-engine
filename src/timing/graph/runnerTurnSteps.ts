@@ -10,7 +10,6 @@ import {
 } from "./stepHelpers.js";
 import { refillRecurringCredits } from "../../state/keywordsAndCredits/recurringCredits.js";
 import { checkpointAfterInstruction } from "../../legality/checkpoints.js";
-import { onRunnerTurnBegan } from "../../state/cardFlags/cardDeclarations.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { noteInlineConditional } from "../../state/triggers/inlineConditionalHooks.js";
 import {
@@ -116,9 +115,9 @@ export const RUNNER_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
           return;
         }
         s.turn.runnerTurnBegan = true;
-        onRunnerTurnBegan(s);
         log(s, `Runner turn begins (appendix 11.3_1_d).`);
         s.turn.leveragePreventRunnerDamage = false;
+        s.runner.tagsPreventedNextTime = 0;
         s.turn.tlmDedicatedNeuralNetUsedThisTurn = false;
         // Security Testing: the Runner may choose a server. The choice lasts
         // only until this turn ends (CR 9.10.3b).

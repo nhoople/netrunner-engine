@@ -2,6 +2,8 @@
  * Primitive kinds whose procedure is remove.
  * The effect switch in eval.ts dispatches here.
  */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
+import { removePowerCounters } from "../../state/counters/powerCounters.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
@@ -161,7 +163,7 @@ export function applyRemoveKinds(
         log(state, `${source.title} — need 2 power counters.`);
         return { ok: true };
       }
-      source.powerCounters = (source.powerCounters ?? 0) - 2;
+      removePowerCounters(state, source, 2);
       const top = state.corp.deck.slice(0, 3);
       if (top.length === 0) {
         log(state, `${source.title} — R&D empty.`);
@@ -343,7 +345,7 @@ export function applyRemoveKinds(
         return { ok: true };
       }
       card.advancementCounters = (card.advancementCounters ?? 0) - 1;
-      state.corp.credits += action.credits;
+      gainCredits(state, "corp", action.credits, sourceId);
       log(
         state,
         `Remove 1 advancement from ${card.title}; gain ${action.credits}¢ → ${state.corp.credits}¢.`,
@@ -394,7 +396,7 @@ export function applyRemoveKinds(
         log(state, `${source.title} — cannot remove power from that card.`);
         return { ok: true };
       }
-      card.powerCounters = (card.powerCounters ?? 0) - 1;
+      removePowerCounters(state, card, 1);
       log(state, `Remove 1 power from ${card.title} → ${card.powerCounters}.`);
       // At 0, Personal Workshop's static condition installs it at the next
       // checkpoint (CR 9.6.7a).

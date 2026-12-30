@@ -8,6 +8,7 @@
  * steps (`src/timing/graph/`) note them through `noteRunHooks`.
  */
 import { abilitiesSuppressed } from "../continuous/abilities.js";
+import type { CardInstance } from "../types/card.js";
 import type { GameState } from "../types/game.js";
 import type { StoredConditionalEffectKey } from "../types/pendingAbilities.js";
 import { CR } from "../../timing/labels.js";
@@ -1557,6 +1558,29 @@ function successfulRunSourceIds(s: GameState): string[] {
   ];
 }
 
+/**
+ * Card data writes "once per turn" and "the first time each turn" with one
+ * flag. These cards print the first, and theirs is about a central server.
+ */
+const ONCE_PER_TURN_ON_CENTRAL: ReadonlySet<string> = new Set(["cordyceps"]);
+
+/**
+ * Whether this successful run is the one a card's once-per-turn ability looks
+ * for. "The first time each turn" counts the turn's earlier runs, whether or
+ * not the card was active for them (CR 9.3.2b, 9.6.5c).
+ */
+function oncePerTurnMet(s: GameState, card: CardInstance): boolean {
+  if (s.turn.onSuccessfulRunFiredIds.includes(card.id)) return false;
+  // Stryker disable next-line StringLiteral: equivalent: every card has a defId; the fallback only satisfies the type
+  if (ONCE_PER_TURN_ON_CENTRAL.has(card.defId ?? "")) {
+    return ["hq", "rd", "archives"].includes(String(s.run!.attackedServerId));
+  }
+  return card.onSuccessfulRunOnServer
+    ? // Stryker disable next-line ConditionalExpression: survivor: Alice Merchant, the only card, is an identity: its ability met the first run already, and a second is stopped by the fired list above
+      s.run!.firstSuccessOnServerThisTurn !== false
+    : s.turn.successfulRunCountThisTurn <= 1;
+}
+
 /** Note one card's successful-run ability, keeping its once per turn. */
 function queueSuccessfulRun(s: GameState, cardId: string): void {
   const card = s.cards[cardId];
@@ -1569,12 +1593,7 @@ function queueSuccessfulRun(s: GameState, cardId: string): void {
   ) {
     return;
   }
-  if (
-    card.onSuccessfulRunOncePerTurn &&
-    s.turn.onSuccessfulRunFiredIds.includes(cardId)
-  ) {
-    return;
-  }
+  if (card.onSuccessfulRunOncePerTurn && !oncePerTurnMet(s, card)) return;
   const before = (s.turn.successfulRunPendingIds ?? []).length;
   noteOnSuccessfulRun(s, cardId);
   if (

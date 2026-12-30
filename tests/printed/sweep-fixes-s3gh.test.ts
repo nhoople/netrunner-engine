@@ -58,7 +58,7 @@ import {
   stackRd,
   toHand,
 } from "../rulings/rulings-helpers.js";
-import { trashCorpCardSet } from "../../src/effects/hostingAndTrash/corpInstalledTrashKinds.js";
+import { trashCorpCardSet } from "../../src/effects/hostingAndTrash/corpCardSetTrash.js";
 import { fireSiAfterPaidAbilityClicks } from "../../src/effects/turnAndActions/turnAndActionKinds.js";
 import { engineIdView } from "../helpers/seatView.js";
 

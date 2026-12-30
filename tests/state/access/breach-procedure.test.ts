@@ -505,6 +505,8 @@ describe("Neutralize All Threats (CR 7.1.5d, 1.16.10a, 9.12.3e)", () => {
   ): { s: GameState; id: string } {
     let s = runnerTurn();
     putCard(s, "neutralize-all-threats", "runner:installed");
+    // Enough for Daniela Jorge Inácio's additional cost to trash her.
+    while (s.runner.hand.length < 2) putCard(s, "diesel", "runner:grip");
     const server = newRemote(s);
     const card = putCard(s, defId, `server:${server}:root`);
     card.rezzed = rezzed;

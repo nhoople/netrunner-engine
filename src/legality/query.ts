@@ -11,6 +11,10 @@ import type { Side } from "../state/types/shared.js";
 import { corpMayRez, corpMayScore, currentWindow } from "../cards/stubs.js";
 import { costBeginsWithClick } from "../state/keywordsAndCredits/costs.js";
 import { extraDifferentActionRefusal } from "../state/turnAndActions/corpActionHooks.js";
+import {
+  playingSecondEvent,
+  secondEventRefusal,
+} from "../state/turnAndActions/secondEvent.js";
 import { actionAllowedHere, getStep } from "../timing/machine.js";
 import { CR } from "../timing/labels.js";
 import { isForbidden } from "./checkpoints.js";
@@ -401,7 +405,9 @@ export function windowRefusal(
     return { reason: "Game marked done.", cites: [] };
   }
 
-  const extraRefusal = extraDifferentActionRefusal(state, action);
+  const extraRefusal =
+    extraDifferentActionRefusal(state, action) ??
+    secondEventRefusal(state, action);
   if (extraRefusal) {
     return { reason: extraRefusal.error, cites: extraRefusal.cites };
   }
@@ -813,9 +819,7 @@ function gateAction(
         ab &&
         costBeginsWithClick(ab) &&
         (openPaidWindow === "corp_action_paw" ||
-          openPaidWindow === "runner_action_paw") &&
-        (ab.windows.includes("corp_action_paw") ||
-          ab.windows.includes("runner_action_paw"))
+          openPaidWindow === "runner_action_paw")
       ) {
         return {
           ok: false,
@@ -838,7 +842,7 @@ function gateAction(
       }
       return { ok: true };
     case "pass_window":
-      if (step.kind !== "pass") {
+      if (step.kind !== "pass" && !playingSecondEvent(state)) {
         return {
           ok: false,
           reason: `Cannot pass at ${step.key} (kind=${step.kind}).`,

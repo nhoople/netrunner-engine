@@ -202,7 +202,7 @@ describe("Backstitching bypasses Tollbooth before Tollbooth's cost is paid (CR 6
   }
 
   for (const credits of [2, 5]) {
-    it.skip(`with ${credits} credits, the Runner may trash Backstitching before anything is paid: Tollbooth is passed, no credits are lost and the run goes on (filed, area 15, CR 9.2.8b, 9.2.8f)`, () => {
+    it.skip(`with ${credits} credits, the Runner may trash Backstitching before anything is paid: Tollbooth is passed, no credits are lost and the run goes on (filed, cut C, CR 9.2.8b, 9.2.8f)`, () => {
       const s = run(credits);
       expect({
         offered: bypassOffered(s),
@@ -266,7 +266,7 @@ describe("Backstitching can be used only as the encounter begins (CR 6.9.3a, 6.9
       (x) => !x.run || lists(x, breakSub(1)),
     );
 
-  it.skip("the Runner is asked as the encounter begins, before the window where icebreakers may be used (filed, area 15, CR 6.9.3a, 6.9.3b)", () => {
+  it.skip("the Runner is asked as the encounter begins, before the window where icebreakers may be used (filed, cut C, CR 6.9.3a, 6.9.3b)", () => {
     const s = encounter(ready());
     expect(bypassOffered(s)).toBe(true);
     expect(s.run?.phase).toBe("encounter_ice");
@@ -274,7 +274,7 @@ describe("Backstitching can be used only as the encounter begins (CR 6.9.3a, 6.9
     expect(lists(s, breakSub(1))).toBe(false);
   });
 
-  it.skip("once declined, Backstitching cannot be used in the paid ability window, before or after a subroutine is broken (filed, area 15, CR 6.9.3b, 9.2.8e)", () => {
+  it.skip("once declined, Backstitching cannot be used in the paid ability window, before or after a subroutine is broken (filed, cut C, CR 6.9.3b, 9.2.8e)", () => {
     let s = declined();
     expect(lists(s, breakSub(1))).toBe(true);
     expect(bypassOffered(s)).toBe(false);
@@ -543,12 +543,12 @@ describe("Konjin has the Runner encounter ice protecting another server (CR 6.1.
     return s;
   }
 
-  it.skip("the mark is HQ: Tunnel Vision cannot break Enigma, which protects R&D, not the mark (filed, area 15, CR 6.1.3c)", () => {
+  it("the mark is HQ: Tunnel Vision cannot break Enigma, which protects R&D, not the mark (CR 6.1.3c)", () => {
     const s = forced("hq");
     expect([visionBreaks(s, 0), visionBreaks(s, 1)]).toEqual([false, false]);
   });
 
-  it.skip("the mark is R&D: Tunnel Vision may break both of Enigma's subroutines for 2 credits, though the run is on HQ (filed, area 15, CR 6.1.3c)", () => {
+  it("the mark is R&D: Tunnel Vision may break both of Enigma's subroutines for 2 credits, though the run is on HQ (CR 6.1.3c)", () => {
     const s = forced("rd");
     expect([visionBreaks(s, 0), visionBreaks(s, 1)]).toEqual([true, true]);
     const { credits, clicks } = s.runner;

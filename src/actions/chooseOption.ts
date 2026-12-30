@@ -1,9 +1,10 @@
 /** chooseOption: resolve the option a player picked in an open choice (the choose_option action), with the two helpers only it uses. */
+import { gainCredits } from "../state/keywordsAndCredits/gainCredits.js";
 import { resolveInWindow } from "../state/triggers/pendingAbilities.js";
 import { isJackOutCostOption } from "../state/run/jackOutCosts.js";
 import type { Effect } from "../effects/ir/effect.js";
 import type { GameState } from "../state/types/game.js";
-import type { ApplyResult } from "../state/types/actions.js";
+import type { Action, ApplyResult } from "../state/types/actions.js";
 import type { ServerId } from "../state/types/servers.js";
 import { CR } from "../timing/labels.js";
 import { pendingOptionHiddenFromOpponent } from "../api/library.js";
@@ -30,6 +31,7 @@ import {
   jackOut,
   advanceRunUntilStop,
   finishRunReturnToAction,
+  goOnWithRun,
   startPendingRun,
   startPendingStandaloneBreach,
   startAccessForAction,
@@ -37,16 +39,18 @@ import {
   startRun,
 } from "./run.js";
 import { resolveChronosFirstNetPick } from "../state/damageAndPrevention/damage.js";
+import { canPlayByAbility } from "../legality/abilityPlays.js";
+import { playPrice } from "../state/keywordsAndCredits/playCosts.js";
 import {
+  checkpointAfterInstruction,
   resolveRestrictionChoice,
   declareRootEntry,
 } from "../legality/checkpoints.js";
 import {
   operationAndEventPlayCostIncreaseTotal,
   releaseSetAsideHostedCards,
-  returnSetAsideAdvancements,
+  returnSetAsideCounters,
 } from "../state/keywordsAndCredits/costs.js";
-import { forfeitSpecificAgenda } from "./rez.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
 import {
   resolveMarilynTrash,
@@ -74,12 +78,15 @@ import { chooseSparedSubroutine } from "../effects/turnAndActions/breakKinds.js"
 import { chooseSubroutinePosition } from "../effects/visibility/visibilityKinds.js";
 import { resolveDeferredPersistentAmaze } from "../timing/graph/stepHelpers.js";
 import { resumePendingOnCorpDrawCard } from "../state/triggers/storedTriggers.js";
-import { resolvePendingOnEncounter } from "../state/run/onEncounter.js";
+import {
+  resolvePendingOnEncounter,
+  runnerHasWhenEncounteredInterrupt,
+} from "../state/run/onEncounter.js";
 import { resolveDelayedRunEndOrder } from "../effects/run/runKinds.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
 import { modifiersFromStartsRun } from "../state/run/runStart.js";
 import { scoreAgendaAction } from "./score.js";
-import { finishPendingDraw } from "../effects/searchAndDeck/draw.js";
+import { finishPausedDraws } from "../effects/searchAndDeck/draw.js";
 import { resumeExposeUpTo } from "../effects/visibility/exposeAndReveal.js";
 import { corpCardsHiddenFromOpponent } from "../state/visibility/seatVisibility.js";
 import {
@@ -107,7 +114,7 @@ function answerZahyaRunEnd(
     );
     return;
   }
-  state.runner.credits += credits;
+  gainCredits(state, "runner", credits, sourceId);
   state.turn.zahyaRunEndUsed = true;
   log(
     state,
@@ -357,16 +364,14 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     if (!op?.playAdditionalCostForfeitAgenda) {
       return fail("No agenda forfeit is waiting.", [CR.playOperation]);
     }
-    if (
-      !state.corp.scoreArea.includes(agendaId) ||
-      state.cards[agendaId]?.cannotForfeit
-    ) {
-      return fail("That agenda cannot be forfeited.", [CR.playOperation]);
-    }
-    forfeitSpecificAgenda(state, agendaId);
-    const increase = operationAndEventPlayCostIncreaseTotal(state);
-    const cost = (op.playCost ?? 0) + increase;
-    return continuePlayedOperation(state, sourceId, cost);
+    // Only agendas that can be forfeited were offered.
+    return continuePlayedOperation(
+      state,
+      sourceId,
+      playPrice(state, op),
+      undefined,
+      agendaId,
+    );
   }
 
   if (
@@ -384,9 +389,8 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
       if (state.pendingChoice) return ok(state);
     }
     const remaining = state.turn.ftmSubcontractRemaining ?? 0;
-    const more = state.corp.hand.filter(
-      (id) => state.cards[id]?.type === "operation",
-    );
+    // What can be paid for may have changed with the first play (CR 8.6.3).
+    const more = state.corp.hand.filter((id) => canPlayByAbility(state, id));
     // Asked again while HQ holds a card the Runner may not see, whether or
     // not it is an operation (CR 10.2.2a, 10.2.2b), as on the first pick.
     const countHidden = corpCardsHiddenFromOpponent(state, state.corp.hand);
@@ -450,6 +454,7 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     }
     if (state.deferAfterBasicAction) {
       state.deferAfterBasicAction = false;
+      // Stryker disable next-line CallExpression: survivor: Trieste's choice follows a rez, which is no action
       afterBasicAction(state);
     }
     return ok(state);
@@ -608,6 +613,19 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     );
   }
 
+  // The instruction the answer finished meets conditions of its own, such as a
+  // tag taken for Data Raven: their checkpoint comes before anything that
+  // waited behind the choice (CR 10.3.5, 9.6.7).
+  if (
+    !effectResolutionBlocked(state) &&
+    !state.pendingEffectContinuation &&
+    // Stryker disable next-line ConditionalExpression,BooleanLiteral: survivor: no card's answer meets a condition and then starts a run; the instruction ends when the run begins (CR 10.3.5)
+    !state.pendingStartRun
+  ) {
+    // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
+    checkpointAfterInstruction(state, "choice.answered");
+  }
+
   if (!state.pendingChoice && !state.pendingStartRun) {
     // Amaze deferred across a Doppelgänger run resolves at run.ends (CR 9.12.5d),
     // not while that follow-up run is already open.
@@ -621,10 +639,9 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     encounter?.onEncounterPending &&
     !state.pendingChoice &&
     !state.trace &&
-    (state.cards[sourceId]?.chosenIceId === encounter.iceId ||
-      state.cards[sourceId]?.paidAbilities?.some(
-        (ability) => ability.id === "security-nexus-trace",
-      ))
+    // With one, it waits for the paid ability window: declining another offer
+    // (Femme Fatale) does not resolve it early (CR 9.9.4d).
+    !runnerHasWhenEncounteredInterrupt(state)
   ) {
     resolvePendingOnEncounter(state);
   }
@@ -659,6 +676,23 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
 }
 
 /**
+ * Start the encounter an ability has forced, during an access (Ganked!) or
+ * during another encounter (Konjin). The Runner's position does not change
+ * (CR 6.5.9a): the encounter names its ice. Null when none is due.
+ */
+function startForcedEncounter(state: GameState): ApplyResult | null {
+  const run = state.run;
+  const iceId = run?.reencounterIceId;
+  if (!run || !iceId) return null;
+  if (!run.resumeAccessAfterReencounter && !run.resumeEncounterIceId)
+    return null;
+  run.reencounterIceId = undefined;
+  run.forceEncounterIceId = iceId;
+  enterStep(state, "run.approachIce");
+  return goOnWithRun(state);
+}
+
+/**
  * A player has answered what the game waited for (a choice, a sabotage, a
  * damage or tag window) and the answer has resolved. Whatever the pause held
  * up resolves next, and then the game goes on from where it stopped: the
@@ -673,7 +707,7 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
   // cards and counters its trash cost set aside (Reconstruction Contract).
   if (!state.pendingEffectContinuation) {
     releaseSetAsideHostedCards(state);
-    returnSetAsideAdvancements(state);
+    returnSetAsideCounters(state);
   }
   if (
     state.pendingTrashProgram ||
@@ -694,45 +728,9 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
     });
   }
 
-  // Ganked!-class: a forced encounter during an access. The Runner's
-  // position does not change (CR 6.5.9a): the encounter names its ice.
-  if (
-    state.run?.reencounterIceId &&
-    state.run.resumeAccessAfterReencounter &&
-    state.run.accessingCardId
-  ) {
-    const iceId = state.run.reencounterIceId;
-    if (state.cards[iceId]?.type === "ice") {
-      state.run.forceEncounterIceId = iceId;
-      state.run.reencounterIceId = undefined;
-      enterStep(state, "run.approachIce");
-      autoWalk(state);
-      const cont = advanceRunUntilStop(state);
-      if (!cont.ok) return cont;
-      finishRunReturnToAction(cont.state);
-      return cont;
-    }
-    state.run.reencounterIceId = undefined;
-    state.run.resumeAccessAfterReencounter = false;
-  }
-
-  // Konjin-class: nested encounter then resume parent — divert now.
-  if (
-    state.run?.reencounterIceId &&
-    state.run.resumeEncounterIceId &&
-    !state.run.resumeAccessAfterReencounter
-  ) {
-    const iceId = state.run.reencounterIceId;
-    state.run.reencounterIceId = undefined;
-    // A forced encounter: the Runner stays in their position (CR 6.5.9a).
-    state.run.forceEncounterIceId = iceId;
-    enterStep(state, "run.approachIce");
-    autoWalk(state);
-    const cont = advanceRunUntilStop(state);
-    if (!cont.ok) return cont;
-    finishRunReturnToAction(cont.state);
-    return cont;
-  }
+  const forced = startForcedEncounter(state);
+  // Stryker disable next-line ConditionalExpression: survivor: the encounter has begun and the game waits in it, so what follows finds nothing to do
+  if (forced) return forced;
 
   // Shiro-class: mid-encounter nested breach then resume parent encounter.
   if (armNestedBreachIfPending(state)) {
@@ -849,8 +847,9 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
     const mods = runCard?.runEvent
       ? modifiersFromStartsRun(state, runCard.runEvent, pending.sourceId)
       : { runSourceId: pending.sourceId };
+    // Also when no run starts, so that the event finishes resolving below.
+    state.playedRunEventId = pending.sourceId;
     if (state.servers[pending.serverId]) {
-      state.playedRunEventId = pending.sourceId;
       const title = state.cards[pending.sourceId]?.title;
       if (title) {
         log(
@@ -859,11 +858,19 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
         );
       }
       const walked = startRun(state, pending.serverId, mods);
-      if (!walked.ok) return walked;
-      finishRunReturnToAction(walked.state);
-      return walked;
+      // Stryker disable next-line ConditionalExpression,BlockStatement: survivor: a stopped run stays where it is, and the code below ends the action the same way
+      if (walked.ok) {
+        // Stryker disable next-line CallExpression: survivor: as above
+        finishRunReturnToAction(walked.state);
+        return walked;
+      }
+      // What the event asked first left the Runner a run they cannot make
+      // (Reprise leaving Ruhr Valley installed): the event is already played,
+      // so no run starts and it finishes resolving (CR 6.3.2a, 6.3.2b, 1.2.4).
+      log(state, `No run starts: ${walked.error}`);
+    } else {
+      log(state, `Deferred run event — server missing.`);
     }
-    log(state, `Deferred run event — server missing.`);
   }
 
   // The abilities that a payment during an access triggered have resolved;
@@ -872,14 +879,13 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
   if (state.pendingStealAgendaId) {
     return stealNowPaidFor(state, state.pendingStealAgendaId);
   }
-  if (state.pendingPaidAccess) return carryOutPaidAccess(state);
-
-  if (state.pendingTrashAccessedCardId) {
-    const cardId = state.pendingTrashAccessedCardId;
-    state.pendingTrashAccessedCardId = null;
-    const trashed = applyActionCore(state, { type: "trash_accessed", cardId });
-    return trashed;
+  if (state.pendingPaidAccess?.act === "access") {
+    // The additional cost to access the card is paid (CR 1.16.10c).
+    const { cardId } = state.pendingPaidAccess;
+    state.pendingPaidAccess = undefined;
+    return applyActionCore(state, { type: "access_card", cardId });
   }
+  if (state.pendingPaidAccess) return carryOutPaidAccess(state);
 
   // Resume scoring after scoreAdditionalCost (Azef must_trash).
   if (state.pendingScoreAgendaId) {
@@ -918,7 +924,10 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
     return ok(state);
   }
 
-  if (state.run) return continueRunAfterPausedStep(state);
+  // Ganked! trashed itself and an ability asked how its access ended (Aeneas
+  // Informant): the encounter it forces was in the rest that just resolved.
+  if (state.run)
+    return startForcedEncounter(state) ?? continueRunAfterPausedStep(state);
 
   const standalone = startPendingStandaloneBreach(state);
   if (standalone) return standalone;
@@ -928,7 +937,7 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
   // finishes once it is complete.
   if (startAccessForAction(state)) return ok(state);
 
-  finishPendingDraw(state);
+  finishPausedDraws(state);
   if (!state.pendingChoice) resumeExposeUpTo(state);
   if (!state.pendingChoice) settleDeferredPlayedEvent(state);
   if (!state.pendingChoice) settleDeferredTerminalOperation(state);
@@ -955,4 +964,23 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
     afterBasicAction(state);
   }
   return ok(state);
+}
+
+/**
+ * An interrupt used while damage is waiting may open a choice, such as the
+ * card Heartbeat trashes to pay its trigger cost (CR 9.5.7b). It is answered
+ * before anything else is done in that window.
+ */
+export function answerInDamageWindow(
+  state: GameState,
+  action: Action,
+): ApplyResult {
+  if (action.type !== "choose_option") {
+    return {
+      ok: false,
+      error: `Pending choice for ${state.pendingChoice!.chooser} — resolve with choose_option.`,
+      cites: [CR.paidAbility],
+    };
+  }
+  return chooseOption(state, action.optionId);
 }

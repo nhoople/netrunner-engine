@@ -138,7 +138,8 @@ describe("Rosetta 2.0 offers only non-virus programs the Runner can afford after
     if (!use) throw new Error("Rosetta 2.0's ability is not listed");
     s = apply(s, use);
     // Pay the cost: remove Corroder from the game.
-    return chooseCard(s, "corroder-1");
+    // Corroder, the only program there is, pays the cost without a question.
+    return s;
   }
 
   it("Rosetta 2.0 with 3¢ offers Gordian Blade and Mimic, not Imp (a virus) nor Femme Fatale (7¢ after the reduction), and may find nothing (CR 8.7.2b, 8.7.2e)", () => {

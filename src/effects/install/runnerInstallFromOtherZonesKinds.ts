@@ -34,7 +34,10 @@ import { isBeingInstalled } from "../../state/install/playArea.js";
 import { uninstallCard } from "../../state/uninstallAndPosition/uninstall.js";
 import type { GameState } from "../../state/types/game.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
-import { createPendingAbilityInstance } from "../../state/triggers/pendingAbilities.js";
+import {
+  markStaticCondition,
+  noteStaticConditionNoEffect,
+} from "../../state/triggers/staticConditions.js";
 import { nameCardInRun } from "../../state/visibility/runCardNames.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
 import { openHiddenZoneChoice } from "../../state/visibility/hiddenZoneChoice.js";
@@ -980,27 +983,6 @@ function paulesCafeDiscount(state: GameState): number {
 const WORKSHOP_INSTALL_KEY = "static:workshop-install";
 
 /**
- * The static-condition ability's source resolved with no effect: it cannot
- * be marked pending again until a timing structure step is completed
- * (CR 9.6.7d).
- */
-function noteStaticConditionNoEffect(state: GameState, sourceId: string): void {
-  const recorded = state.turn.staticConditionNoEffect;
-  if (!recorded || recorded.timingKey !== state.timingKey) {
-    state.turn.staticConditionNoEffect = {
-      timingKey: state.timingKey,
-      sourceIds: [sourceId],
-    };
-  } else if (!recorded.sourceIds.includes(sourceId)) {
-    recorded.sourceIds.push(sourceId);
-  }
-  log(
-    state,
-    `${state.cards[sourceId]?.title ?? sourceId}'s ability installed nothing; it waits for the next step (CR ${CR.staticConditionNoEffect.number}).`,
-  );
-}
-
-/**
  * Personal Workshop: "When there are no power counters left on a hosted
  * card, install it, ignoring all costs" is a conditional ability with a
  * static condition (CR 9.6.7). During each checkpoint, a Workshop hosting a
@@ -1011,13 +993,9 @@ function noteStaticConditionNoEffect(state: GameState, sourceId: string): void {
  * Runner resolves it in the checkpoint's reaction window (CR 10.3.2).
  */
 export function markWorkshopInstalls(state: GameState): void {
-  const quiet = state.turn.staticConditionNoEffect;
   for (const id of state.runner.installed) {
     const workshop = state.cards[id];
     if (!workshop?.personalWorkshop || abilitiesSuppressed(state, id)) continue;
-    if (quiet?.timingKey === state.timingKey && quiet.sourceIds.includes(id)) {
-      continue;
-    }
     const ready = (workshop.hostedCardIds ?? []).find((hid) => {
       const card = state.cards[hid];
       return (
@@ -1026,31 +1004,15 @@ export function markWorkshopInstalls(state: GameState): void {
       );
     });
     if (!ready) continue;
-    const open = state.pendingAbilities.some(
-      (p) =>
-        p.sourceId === id &&
-        p.abilityKey === WORKSHOP_INSTALL_KEY &&
-        (p.status === "pending" ||
-          p.status === "imminent" ||
-          p.status === "resolving"),
-    );
-    if (open) continue;
-    createPendingAbilityInstance(state, {
-      abilityKey: WORKSHOP_INSTALL_KEY,
+    markStaticCondition(state, {
       sourceId: id,
-      controller: "runner",
-      mandatory: true,
-      payload: {
-        kind: "inline_conditional",
-        effect: {
-          op: "do",
-          action: { kind: "install_hosted_card_ignore_costs", cardId: ready },
-        },
+      abilityKey: WORKSHOP_INSTALL_KEY,
+      effect: {
+        op: "do",
+        action: { kind: "install_hosted_card_ignore_costs", cardId: ready },
       },
+      // Stryker disable next-line StringLiteral: equivalent: it is only written in the log
+      because: `${state.cards[ready]!.title} has no power counters`,
     });
-    log(
-      state,
-      `${workshop.title} becomes pending — ${state.cards[ready]!.title} has no power counters (CR ${CR.staticConditionPending.number}).`,
-    );
   }
 }

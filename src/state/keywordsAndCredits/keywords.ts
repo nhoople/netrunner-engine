@@ -3,6 +3,7 @@
  * Sabotage, mark, and charge — used by Effect IR eval / host intents.
  */
 
+import { placePowerCounters } from "../counters/powerCounters.js";
 import { log } from "../setupAndEnd/createGame.js";
 import {
   addLingeringEffect,
@@ -10,7 +11,6 @@ import {
   removeLingeringEffectsOfKind,
 } from "../continuous/lingeringEffects.js";
 import { openPendingChoose } from "../triggers/pendingChoice.js";
-import { maybeFirePowerCountersGte } from "../counters/powerCounters.js";
 import { random } from "../rng.js";
 import type { CentralServerId, ServerId } from "../types/servers.js";
 import type { GameState } from "../types/game.js";
@@ -280,12 +280,11 @@ export function chargeCard(
     );
     return { ok: true };
   }
-  card.powerCounters = (card.powerCounters ?? 0) + 1;
+  placePowerCounters(state, card, 1);
   const src = state.cards[sourceId]?.title ?? sourceId;
   log(
     state,
     `Charge ${card.title} → ${card.powerCounters} power (from ${src}; CR ${CR.charge.number}).`,
   );
-  maybeFirePowerCountersGte(state, cardId);
   return { ok: true };
 }

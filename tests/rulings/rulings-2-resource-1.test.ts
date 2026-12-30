@@ -174,7 +174,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     ).toBeDefined();
   });
 
-  it.skip("Aeneas Informant: removing an accessed card from the game with Salsette Slums does not trash it, so the Runner may reveal it and gain 1 credit (ruling 1; filed, area 15, CR 1.2.1: no credit when the accessed card is removed from game)", () => {
+  it("Aeneas Informant: removing an accessed card from the game with Salsette Slums does not trash it, so the Runner may reveal it and gain 1 credit (ruling 1)", () => {
     let s = newGame({
       hq: ["tech-startup"],
       grip: ["aeneas-informant", "salsette-slums"],
@@ -214,7 +214,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     expectStateDelta(before, s, { "runner.credits": 1 });
   });
 
-  it.skip("Aeneas Informant: with Maw, the Runner may resolve Maw first; if Maw trashes the very card accessed, Aeneas still gives 1 credit (ruling 2; follow-up; filed, area 15, CR 1.2.1: no credit when Maw trashes the accessed card)", () => {
+  it("Aeneas Informant: with Maw, the Runner may resolve Maw first; if Maw trashes the very card accessed, Aeneas still gives 1 credit (ruling 2)", () => {
     // Tech Startup is the only card in HQ, so Maw's random trash takes it.
     let s = newGame({
       hq: ["tech-startup"],
@@ -796,7 +796,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     expect(walkThrough(s).accessed).toHaveLength(1);
   });
 
-  it.skip("Councilman: the credits to pay are the rez cost after modifiers such as Breaker Bay Grid's (ruling 1; filed, area 15, CR 1.2.1: the printed rez cost is used, not the modified one)", () => {
+  it("Councilman: the credits to pay are the rez cost after modifiers such as Breaker Bay Grid's (ruling 1; CR 1.2.1, 1.16.2)", () => {
     let s = newGame({
       hq: ["pad-campaign", "breaker-bay-grid"],
       grip: ["councilman"],
@@ -1011,7 +1011,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     ).toBe(false);
   });
 
-  it.skip("Dean Lister: the bonus follows the grip size, so trashing grip cards with Faust lowers it (ruling 1; follow-up; filed, area 11, CR 1.2.1: the bonus does not follow the grip size)", () => {
+  it("Dean Lister: the bonus follows the grip size, so trashing grip cards with Faust lowers it (ruling 1; follow-up)", () => {
     let s = newGame({
       hq: ["bastion"],
       grip: ["dean-lister", "corroder", "faust", "sure-gamble", "sure-gamble"],
@@ -1563,7 +1563,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     expect(s.cards["jarogniew-mercs-1"]!.powerCounters).toBe(4);
   });
 
-  it.skip("Jarogniew Mercs: The All-Seeing I cannot trash it while another resource is installed; only the other resource is trashed (ruling 1; follow-up; filed, cut C, CR 1.2.1: The All-Seeing I trashes it with another resource installed)", () => {
+  it("Jarogniew Mercs: The All-Seeing I cannot trash it while another resource is installed; only the other resource is trashed (ruling 1, CR 1.2.2)", () => {
     let s = newGame({
       hq: ["the-all-seeing-i"],
       grip: ["jarogniew-mercs", "daily-casts"],
@@ -1579,7 +1579,7 @@ describe("Runner resource rulings, Aaron Marrón to Keros Mcintyre", () => {
     expect(s.cards["jarogniew-mercs-1"]!.zone).toBe("runner:installed");
   });
 
-  it.skip("Kasi String: installing another Kasi String while one is in the score area does nothing to the scored one (ruling 2; filed, area 15, CR 1.10: another Kasi String disturbs the scored one)", () => {
+  it("Kasi String: installing another Kasi String while one is in the score area does nothing to the scored one (ruling 2)", () => {
     let s = newGame({
       hq: ["tech-startup"],
       grip: ["kasi-string", "kasi-string"],

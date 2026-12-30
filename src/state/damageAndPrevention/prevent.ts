@@ -399,11 +399,7 @@ export function preventInstruction(
   let prevented = 0;
   switch (instruction) {
     case "tags": {
-      const pending = state.pendingTags;
-      if (!pending) break;
-      const before = pending.remaining;
-      preventPendingTags(state, amount === "all" ? before : amount);
-      prevented = before - (state.pendingTags?.remaining ?? 0);
+      prevented = preventPendingTags(state, amount);
       break;
     }
     case "trash":

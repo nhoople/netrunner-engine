@@ -1,5 +1,9 @@
 /** Richer cost model + recurring credit refill (CR 1.10 / 1.16). */
 
+import { gainCredits } from "./gainCredits.js";
+import { removePowerCounters } from "../counters/powerCounters.js";
+import { runnerLink } from "./link.js";
+import { giveTags, removeTags } from "./tags.js";
 import { ANY_OTHER_USE } from "./creditSources.js";
 import { withCharacteristics } from "../visibility/facedown.js";
 import type { Primitive } from "../../effects/ir/primitive.js";
@@ -14,10 +18,7 @@ import {
   removeCardFromCurrentZone,
 } from "../turnAndActions/scoring.js";
 import { enterSetAside, moveCard } from "../zones.js";
-import {
-  fireOnRemoveTags,
-  fireOnTakeTagsWhenUntagged,
-} from "../hostingAndTrash/trashHooks.js";
+import {} from "../hostingAndTrash/trashHooks.js";
 import { noteStoredConditionals } from "../triggers/storedConditionalHooks.js";
 import { onTrashAbility } from "../cardFlags/cardDeclarations.js";
 import type { CardInstance } from "../types/card.js";
@@ -30,26 +31,23 @@ import {
   withCostCheckpoint,
   occurCheckpoint,
 } from "../../legality/checkpoints.js";
-import { effectiveIceStrength } from "../../cards/stubs.js";
+import {
+  effectiveIceStrength,
+  runnerTrashCostForCard,
+} from "../../cards/stubs.js";
+import type { Effect } from "../../effects/ir/effect.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
 import { hostCard, unhostCard } from "../hostingAndTrash/host.js";
 import { removeCardFromGame } from "../uninstallAndPosition/uninstall.js";
-import {
-  canSpendCredits,
-  spendCredits,
-  type PaymentTerms,
-} from "./spendCredits.js";
+import { spendCredits, type PaymentTerms } from "./spendCredits.js";
 import type { CreditUse } from "./creditSources.js";
+import { forfeitableAgendas } from "./payability.js";
 
 /** Installed programs eligible for Simulchip-class additional trash cost. */
-function installedProgramsForSimulchipCost(
-  state: GameState,
-  sourceId?: string,
-): string[] {
-  return state.runner.installed.filter((id) => {
-    if (sourceId && id === sourceId) return false;
-    return state.cards[id]?.type === "program";
-  });
+export function installedProgramsForSimulchipCost(state: GameState): string[] {
+  return state.runner.installed.filter(
+    (id) => state.cards[id]!.type === "program",
+  );
 }
 
 /**
@@ -60,9 +58,7 @@ function installedProgramsForSimulchipCost(
  * it (CR 1.11.3b), so it never makes the ability an action.
  */
 export function costBeginsWithClick(ability: PaidAbility): boolean {
-  const clicks = ability.cost
-    ? (ability.cost.clicks ?? 0)
-    : (ability.clickCost ?? 0);
+  const clicks = ability.cost ? (ability.cost.clicks ?? 0) : ability.clickCost;
   return clicks > 0;
 }
 
@@ -117,12 +113,11 @@ const RUN_PAID_WINDOWS = new Set<PaidAbility["windows"][number]>([
 ]);
 
 /**
- * CR 9.2.7b: a paid ability that is not an action and is declared for both
- * approaching ice and encounters is usable "during a run", so it is open in
- * every paid ability window of the run.
+ * CR 9.2.7b: a paid ability declared for both approaching ice and encounters
+ * is usable "during a run", so it is open in every paid ability window of the
+ * run. An action (CR 5.2.1) is declared for neither.
  */
 function runWidePaidAbility(ability: PaidAbility): boolean {
-  if (costBeginsWithClick(ability) || ability.startsRun) return false;
   return (
     ability.windows.includes("approach_paw") &&
     ability.windows.includes("encounter_paw")
@@ -135,17 +130,15 @@ function runWidePaidAbility(ability: PaidAbility): boolean {
  * window, so nothing else may be used or rezzed at that step.
  */
 export function approachServerAbility(ability: PaidAbility): boolean {
-  return (
-    ability.windows.length === 1 && ability.windows[0] === "approach_server_paw"
-  );
+  return ability.windows.every((window) => window === "approach_server_paw");
 }
 
 export function paidAbilityOpenIn(
   ability: PaidAbility,
   paw: PaidAbility["windows"][number] | null,
 ): boolean {
+  // Stryker disable next-line BooleanLiteral: equivalent: no ability is looked at while no window is open
   if (!paw) return false;
-  if (encounterBeginsConditional(ability)) return false;
   if (paw === "approach_server_paw") return approachServerAbility(ability);
   if (ability.windows.includes(paw)) return true;
   if (runWidePaidAbility(ability) && RUN_PAID_WINDOWS.has(paw)) return true;
@@ -153,7 +146,6 @@ export function paidAbilityOpenIn(
 }
 
 export function effectHasKind(effect: unknown, kinds: Set<string>): boolean {
-  if (!effect || typeof effect !== "object") return false;
   const node = effect as {
     kind?: string;
     action?: unknown;
@@ -199,11 +191,10 @@ export function approachedIceMissesStipulation(
   if (!effectHasKind(ability.effect, APPROACHED_REZZED_BIOROID_KINDS)) {
     return false;
   }
-  const run = state.run;
-  if (!run || run.position === null) return true;
-  const iceId = iceAtRunnerPosition(state);
-  const ice = iceId ? state.cards[iceId] : undefined;
-  return !(ice?.rezzed && (ice.subtypes ?? []).includes("bioroid"));
+  // The ice can leave play while its approach window is open (CR 8.5.10).
+  // Stryker disable next-line StringLiteral: equivalent: no card has that id
+  const ice = state.cards[iceAtRunnerPosition(state) ?? ""];
+  return !(ice?.rezzed && ice.subtypes!.includes("bioroid"));
 }
 
 /**
@@ -211,74 +202,144 @@ export function approachedIceMissesStipulation(
  * the `creditsX` cost field).
  */
 export function abilityCostsXCredits(ability: PaidAbility): boolean {
-  return Boolean(ability.cost?.creditsX);
+  return Boolean(ability.cost?.creditsX) || trashesByTrashCostX(ability);
 }
 
+/**
+ * Political Operative: "[trash], X[credit]: Trash 1 rezzed card with trash
+ * cost equal to X." Its card data names only the [trash], so the X is read
+ * from what the ability does.
+ */
+function trashesByTrashCostX(ability: PaidAbility): boolean {
+  const { effect } = ability;
+  return (
+    effect.op === "do" &&
+    effect.action.kind === "trash_rezzed_paying_trash_cost"
+  );
+}
+
+/** The rezzed cards whose trash cost, as it is now, is `x` (CR 1.16.2). */
+export function rezzedCardsWithTrashCost(
+  state: GameState,
+  x: number,
+): string[] {
+  return Object.values(state.servers)
+    .flatMap((server) => [...server.root, ...server.ice])
+    .filter((id) => {
+      const card = state.cards[id]!;
+      return (
+        card.rezzed &&
+        typeof card.trashCost === "number" &&
+        runnerTrashCostForCard(state, id) === x
+      );
+    });
+}
+
+/**
+ * What choosing X would let an ability trash, for the payer to read beside it.
+ * Any X they can pay may be chosen (CR 1.16.2c), also one that trashes
+ * nothing.
+ */
+export function chosenXNote(
+  state: GameState,
+  ability: PaidAbility,
+  x: number,
+): string | null {
+  if (!trashesByTrashCostX(ability)) return null;
+  const titles = rezzedCardsWithTrashCost(state, x).map(
+    (id) => state.cards[id]!.title,
+  );
+  return titles.length > 0
+    ? `trash ${[...new Set(titles)].join(" or ")}`
+    : "trash nothing";
+}
+
+/**
+ * What an ability does, with the X its payer chose written in, so it still
+ * knows X if it has to wait for a choice its cost's checkpoint opened.
+ */
+export function effectWithChosenX(
+  state: GameState,
+  ability: PaidAbility,
+): Effect {
+  const { effect } = ability;
+  if (
+    effect.op === "do" &&
+    effect.action.kind === "trash_rezzed_paying_trash_cost"
+  ) {
+    return { ...effect, action: { ...effect.action, x: state.costX ?? 0 } };
+  }
+  return effect;
+}
+
+/**
+ * What the card data leaves out of an ability's cost, by the kind its effect
+ * begins with. The printed text puts it before the colon, so it is paid with
+ * the rest of the cost, all at once, or the ability is not used (CR 1.16.1,
+ * 9.5.7b).
+ */
+const COST_OF_KIND: Readonly<Record<string, CostSpec>> = {
+  trash_aginfusion_approached_unrezzed_redirect: {
+    trashApproachedUnrezzedIce: true,
+  },
+  search_rosetta_rfg_program_install_non_virus: {
+    removeInstalledProgramFromGame: true,
+  },
+};
+
+/**
+ * The full trigger cost of a paid ability: what the card data gives, what its
+ * effect kind adds, and with `state` the parts counted from the encounter.
+ */
 export function abilityCost(
   ability: PaidAbility,
-  state?: GameState,
+  state: GameState,
   source?: CardInstance,
 ): CostSpec {
-  const base = ability.cost
-    ? { ...ability.cost }
-    : {
-        clicks: ability.clickCost,
-        credits: ability.creditCost,
-      };
-  if (
-    state &&
-    (base.creditsPerEncounterSubroutine ?? 0) > 0 &&
-    state.run?.encounter
-  ) {
-    const ice = state.cards[state.run.encounter.iceId];
-    const subs = ice?.subroutines?.length ?? 0;
-    const per = base.creditsPerEncounterSubroutine ?? 0;
-    base.credits = (base.credits ?? 0) + per * subs;
+  const effect = ability.effect;
+  const base: CostSpec = {
+    ...(ability.cost ?? {
+      clicks: ability.clickCost,
+      credits: ability.creditCost,
+    }),
+    ...(effect.op === "do" ? COST_OF_KIND[effect.action.kind] : undefined),
+  };
+  const perSubroutine = base.creditsPerEncounterSubroutine;
+  if (perSubroutine && state.run?.encounter) {
+    const ice = state.cards[state.run.encounter.iceId]!;
+    const subs = ice.subroutines!.length;
+    base.credits = (base.credits ?? 0) + perSubroutine * subs;
     delete base.creditsPerEncounterSubroutine;
   }
-  if (
-    state &&
-    base.powerCountersEqualEncounterStrength &&
-    state.run?.encounter
-  ) {
+  if (base.powerCountersEqualEncounterStrength && state.run?.encounter) {
     const iceId = state.run.encounter.iceId;
     const str = Math.max(0, effectiveIceStrength(state, iceId));
     base.powerCounters = (base.powerCounters ?? 0) + str;
     delete base.powerCountersEqualEncounterStrength;
   } else if (base.powerCountersEqualEncounterStrength) {
     // Not encountering — unpayable.
-    base.powerCounters = (base.powerCounters ?? 0) + 999;
+    base.powerCounters = 999;
     delete base.powerCountersEqualEncounterStrength;
   }
   // Recon Drone: "X[credit], [trash]". X is chosen with the action and paid
   // with the trash (CR 1.16.1, 9.1.6a).
-  if (base.creditsX) {
-    base.credits = (base.credits ?? 0) + (state?.costX ?? 0);
+  if (abilityCostsXCredits(ability)) {
+    base.credits = (base.credits ?? 0) + (state.costX ?? 0);
     delete base.creditsX;
   }
   const discount =
-    source?.paidAbilityCreditDiscountIfOwnInstalledTrashedThisTurn ?? 0;
-  if (
-    discount > 0 &&
-    state?.turn.runnerTrashedOwnInstalledThisTurn &&
-    (base.credits ?? 0) > 0
-  ) {
+    source?.paidAbilityCreditDiscountIfOwnInstalledTrashedThisTurn;
+  if (discount && state.turn.runnerTrashedOwnInstalledThisTurn) {
     base.credits = Math.max(0, (base.credits ?? 0) - discount);
   }
-  const runEventDiscount =
-    source?.paidAbilityCreditDiscountIfRunEventActive ?? 0;
-  if (runEventDiscount > 0 && state?.run && (base.credits ?? 0) > 0) {
-    const srcId = state.run.runSourceId;
-    const src = srcId ? state.cards[srcId] : undefined;
-    const active = Boolean(
-      src?.runEvent ||
-      (src?.type === "event" && (src.subtypes ?? []).includes("run")),
-    );
-    if (active) {
-      base.credits = Math.max(0, (base.credits ?? 0) - runEventDiscount);
-    }
+  const runEventDiscount = source?.paidAbilityCreditDiscountIfRunEventActive;
+  // Sang Kancil: "If a run event is active". Only events are runs by subtype.
+  // Stryker disable next-line StringLiteral: equivalent: no card has that id
+  const runSource = state.cards[state.run?.runSourceId ?? ""];
+  if (runEventDiscount && runSource?.subtypes?.includes("run")) {
+    base.credits = Math.max(0, (base.credits ?? 0) - runEventDiscount);
   }
-  if (source?.paidAbilitiesUseStealthCreditsOnly && (base.credits ?? 0) > 0) {
+  if (source?.paidAbilitiesUseStealthCreditsOnly) {
     base.creditsFromStealthOnly = true;
   }
   return base;
@@ -346,6 +407,20 @@ export function installedTrashCostPool(
   return named.length > 0 ? named : candidates;
 }
 
+/** The unrezzed ice the Runner is approaching, while they approach it (CR 6.9.2). */
+export function approachedUnrezzedIce(state: GameState): string[] {
+  if (state.run?.phase !== "approach_ice") return [];
+  const iceId = iceAtRunnerPosition(state);
+  return iceId && !state.cards[iceId]!.rezzed ? [iceId] : [];
+}
+
+/** Installed programs. A facedown card has no card type (CR 8.1.4a). */
+export function installedPrograms(state: GameState): string[] {
+  return state.runner.installed.filter(
+    (id) => withCharacteristics(state, id)?.type === "program",
+  );
+}
+
 /**
  * The cards this cost has its payer pick, if any. Card data never combines
  * two of these on one cost, so the first that applies is the answer.
@@ -354,13 +429,14 @@ export function costCardNeed(
   state: GameState,
   side: Side,
   cost: CostSpec,
-  source?: CardInstance,
+  source: CardInstance,
 ): CostCardNeed | null {
-  const sourceId = source?.id ?? "";
+  const sourceId = source.id;
   if ((cost.addHostedCardsToHq ?? 0) > 0) {
     return {
       payer: side,
-      candidates: [...(source?.hostedCardIds ?? [])],
+      // Stryker disable next-line ArrayDeclaration: equivalent: one id that is no card is still fewer than the cost needs, so nothing is asked
+      candidates: [...(source.hostedCardIds ?? [])],
       count: cost.addHostedCardsToHq ?? 0,
       what: "add to HQ as a cost",
       // Detente hosts its cards faceup (CR 1.21.1).
@@ -402,7 +478,7 @@ export function costCardNeed(
     return {
       payer: "runner",
       candidates: state.runner.hand.filter(
-        (id) => state.cards[id]?.type === "program",
+        (id) => state.cards[id]!.type === "program",
       ),
       count: 1,
       what: "trash from the grip as a cost",
@@ -416,19 +492,27 @@ export function costCardNeed(
   ) {
     return {
       payer: "runner",
-      candidates: installedProgramsForSimulchipCost(state, source?.id),
+      candidates: installedProgramsForSimulchipCost(state),
       count: 1,
       what: "trash as an additional cost",
       hidden: false,
       sourceId,
     };
   }
+  if (cost.removeInstalledProgramFromGame) {
+    return {
+      payer: "runner",
+      candidates: installedPrograms(state),
+      count: 1,
+      what: "remove from the game as a cost",
+      hidden: false,
+      sourceId,
+    };
+  }
   if (cost.forfeitAgenda) {
-    const score =
-      side === "corp" ? state.corp.scoreArea : state.runner.scoreArea;
     return {
       payer: side,
-      candidates: score.filter((id) => !state.cards[id]?.cannotForfeit),
+      candidates: forfeitableAgendas(state, side),
       count: 1,
       what: "forfeit as a cost",
       hidden: false,
@@ -439,7 +523,7 @@ export function costCardNeed(
 }
 
 /** Grip cards of the same type as the installed card whose trash is pending. */
-function gripCardsOfPendingTrashType(state: GameState): string[] {
+export function gripCardsOfPendingTrashType(state: GameState): string[] {
   const pendingId = state.pendingTrashPrevent?.cardId;
   const type = pendingId ? state.cards[pendingId]?.type : undefined;
   if (!type) return [];
@@ -468,98 +552,16 @@ function takeCostCards(
 }
 
 /** Paying a cost of `source`'s ability is using that card (CR 9.1.6). */
-function useOf(source: CardInstance | undefined): CreditUse {
+export function useOf(source: CardInstance | undefined): CreditUse {
   if (source) return { for: "use", cardId: source.id };
   return ANY_OTHER_USE;
 }
 
-function stealthTerms(cost: CostSpec): PaymentTerms {
+export function stealthTerms(cost: CostSpec): PaymentTerms {
   if (cost.creditsFromStealthOnly) return { stealth: "all" };
   return cost.minCreditsFromStealth
     ? { stealth: cost.minCreditsFromStealth }
     : {};
-}
-
-export function canPayCost(
-  state: GameState,
-  side: Side,
-  cost: CostSpec,
-  source?: CardInstance,
-): boolean {
-  const p = side === "corp" ? state.corp : state.runner;
-  if ((cost.clicks ?? 0) + (cost.loseClicks ?? 0) > p.clicks) return false;
-  const creditNeed = cost.credits ?? 0;
-  if (
-    !canSpendCredits(state, side, creditNeed, useOf(source), stealthTerms(cost))
-  ) {
-    return false;
-  }
-  if ((cost.virusCounters ?? 0) > 0) {
-    if (!source || (source.virusCounters ?? 0) < (cost.virusCounters ?? 0)) {
-      return false;
-    }
-  }
-  if ((cost.agendaCounters ?? 0) > 0) {
-    if (!source || (source.agendaCounters ?? 0) < (cost.agendaCounters ?? 0)) {
-      return false;
-    }
-  }
-  if ((cost.powerCounters ?? 0) > 0) {
-    if (!source || (source.powerCounters ?? 0) < (cost.powerCounters ?? 0)) {
-      return false;
-    }
-  }
-  if ((cost.advancementCounters ?? 0) > 0) {
-    if (
-      !source ||
-      (source.advancementCounters ?? 0) < (cost.advancementCounters ?? 0)
-    ) {
-      return false;
-    }
-  }
-  if ((cost.addHostedCardsToHq ?? 0) > 0) {
-    // A cost that cannot be paid in full cannot be paid (CR 1.16.1).
-    const hosted = source?.hostedCardIds?.length ?? 0;
-    if (hosted < (cost.addHostedCardsToHq ?? 0)) return false;
-  }
-  if ((cost.trashFromHq ?? 0) > 0) {
-    if (state.corp.hand.length < (cost.trashFromHq ?? 0)) return false;
-  }
-  if ((cost.trashFromGrip ?? 0) > 0) {
-    if (state.runner.hand.length < (cost.trashFromGrip ?? 0)) return false;
-  }
-  if (cost.trashFromGripSameTypeAsPendingTrash) {
-    if (gripCardsOfPendingTrashType(state).length === 0) return false;
-  }
-  // trashEntireGrip is always payable (including empty grip).
-  if (cost.trashProgramFromGrip) {
-    if (!state.runner.hand.some((id) => state.cards[id]?.type === "program")) {
-      return false;
-    }
-  }
-  if ((cost.removeTags ?? 0) > 0) {
-    if (state.runner.tags < (cost.removeTags ?? 0)) return false;
-  }
-  if (cost.trashInstalledProgramUnlessOwnInstalledTrashedThisTurn) {
-    if (!state.turn.installedProgramTrashedThisTurn) {
-      const programs = installedProgramsForSimulchipCost(state, source?.id);
-      if (programs.length === 0) return false;
-    }
-  }
-  if (cost.forfeitAgenda) {
-    const score =
-      side === "corp" ? state.corp.scoreArea : state.runner.scoreArea;
-    if (!score.some((id) => !state.cards[id]?.cannotForfeit)) return false;
-  }
-  if (cost.forfeitSelf) {
-    // Only a scored agenda can be forfeited (CR 8.2.5); unpayable means unusable (CR 1.16.1).
-    const score =
-      side === "corp" ? state.corp.scoreArea : state.runner.scoreArea;
-    if (!source || !score.includes(source.id) || source.cannotForfeit)
-      return false;
-  }
-  // coreDamage / tags (add) are always payable (may flatline when paid).
-  return true;
 }
 
 /** The trash ability has finished; set-aside virus counters leave play (CR 9.5.5). */
@@ -567,16 +569,30 @@ export function returnSetAsideVirusCounters(state: GameState): void {
   const aside = state.resolvingSetAsideVirus;
   state.resolvingSetAsideVirus = undefined;
   state.pendingTrashSetAsideVirus = undefined;
-  if (!aside || aside.count <= 0) return;
-  const title = state.cards[aside.sourceId]?.title ?? aside.sourceId;
+  if (!aside) return;
+  const title = state.cards[aside.sourceId]!.title;
   log(
     state,
     `${title}'s ${aside.count} set-aside virus counter(s) return to the bank (CR ${CR.trashAbilityKeepsHosted.number}).`,
   );
 }
 
-/** Leftover set-aside advancement counters leave play when the trash ability finishes (CR 9.5.5). */
-export function returnSetAsideAdvancements(state: GameState): void {
+function returnSetAsidePower(state: GameState): void {
+  const aside = state.resolvingSetAsidePower;
+  state.resolvingSetAsidePower = undefined;
+  state.pendingTrashSetAsidePower = undefined;
+  // Stryker disable next-line ConditionalExpression: log text only; tests check the state, not the log (log-reading baseline)
+  if (!aside) return;
+  const title = state.cards[aside.sourceId]!.title;
+  log(
+    state,
+    `${title}'s ${aside.count} set-aside power counter(s) return to the bank (CR ${CR.trashAbilityKeepsHosted.number}).`,
+  );
+}
+
+/** Leftover set-aside advancement and power counters leave play when the trash ability finishes (CR 9.5.5). */
+export function returnSetAsideCounters(state: GameState): void {
+  returnSetAsidePower(state);
   const aside = state.resolvingSetAsideAdvancements;
   state.resolvingSetAsideAdvancements = undefined;
   state.pendingTrashSetAsideAdvancements = undefined;
@@ -595,8 +611,7 @@ export function releaseSetAsideHostedCards(state: GameState): void {
   state.resolvingSetAsideHosted = undefined;
   let restored = 0;
   for (const id of pending.cardIds) {
-    const card = state.cards[id];
-    if (!card) continue;
+    const card = state.cards[id]!;
     if (card.zone !== "runner:set-aside" && card.zone !== "corp:set-aside") {
       continue;
     }
@@ -626,7 +641,7 @@ export function noteCorpSpentAgendaCounters(state: GameState, n: number): void {
     const per = c.gainCreditsOnSpendAgendaCounter ?? 0;
     if (per <= 0 || c.side !== "corp" || !c.rezzed) continue;
     if (abilitiesSuppressed(state, id)) continue;
-    state.corp.credits += per * n;
+    gainCredits(state, "corp", per * n, id);
     log(state, `${c.title} — gain ${per * n}¢ (agenda counter spent).`);
   }
 }
@@ -671,30 +686,15 @@ export function payCost(
         state,
         `Spend ${cost.agendaCounters} agenda counter(s) from ${source.title} → ${source.agendaCounters}.`,
       );
-      if (side === "corp")
-        noteCorpSpentAgendaCounters(state, cost.agendaCounters!);
+      // Only the Corp's cards have agenda counters to spend.
+      noteCorpSpentAgendaCounters(state, cost.agendaCounters!);
     }
     if (source && (cost.powerCounters ?? 0) > 0) {
-      source.powerCounters =
-        (source.powerCounters ?? 0) - (cost.powerCounters ?? 0);
+      removePowerCounters(state, source, cost.powerCounters ?? 0);
       log(
         state,
         `Spend ${cost.powerCounters} power counter(s) from ${source.title} → ${source.powerCounters}.`,
       );
-      if (source.trashWhenPowerEmpty && (source.powerCounters ?? 0) <= 0) {
-        // Its own ability trashes it (CR 1.14.5).
-        trashCard(state, source.id, { by: source.side });
-        log(
-          state,
-          `${source.title} trashed — power counters empty (CR ${CR.trashing.number}).`,
-        );
-      } else if (source.rfgWhenPowerEmpty && (source.powerCounters ?? 0) <= 0) {
-        removeCardFromGame(state, source.id);
-        log(
-          state,
-          `${source.title} removed from the game — power counters empty.`,
-        );
-      }
     }
     if (source && (cost.advancementCounters ?? 0) > 0) {
       source.advancementCounters =
@@ -707,7 +707,7 @@ export function payCost(
     if (source && (cost.addHostedCardsToHq ?? 0) > 0) {
       for (const id of takeCostCards(
         state,
-        source.hostedCardIds ?? [],
+        source.hostedCardIds!,
         cost.addHostedCardsToHq ?? 0,
         "first",
       )) {
@@ -775,16 +775,14 @@ export function payCost(
         state.runner.hand.filter((cid) => state.cards[cid]?.type === "program"),
         1,
         "first",
-      )[0];
-      if (id) {
-        const c = state.cards[id];
-        trashCard(state, id, { by: "runner", cause: "cost" });
-        log(state, `Trash ${c.title} (program) from grip as cost.`);
-      }
+      )[0]!;
+      const c = state.cards[id]!;
+      trashCard(state, id, { by: "runner", cause: "cost" });
+      log(state, `Trash ${c.title} (program) from grip as cost.`);
     }
     if (cost.trashInstalledProgramUnlessOwnInstalledTrashedThisTurn) {
       if (!state.turn.installedProgramTrashedThisTurn) {
-        const programs = installedProgramsForSimulchipCost(state, source?.id);
+        const programs = installedProgramsForSimulchipCost(state);
         const pick = takeCostCards(state, programs, 1, "first")[0];
         if (pick) {
           const prog = state.cards[pick]!;
@@ -828,27 +826,29 @@ export function payCost(
       const hostedAside = state.pendingTrashSetAsideHosted;
       if (hostedAside?.sourceId === source.id) {
         state.pendingTrashSetAsideHosted = undefined;
-        const ids = [...(source.hostedCardIds ?? [])].filter(
-          (id) => state.cards[id],
-        );
+        const ids = [...source.hostedCardIds!];
         if (ids.length > 0) {
-          const side = source.side === "runner" ? "runner" : "corp";
-          const bag = side === "runner" ? "setAside" : "corpSetAside";
-          // Keep each card's face; facedown peers share one group (CR 4.8.6 / 4.8.7).
-          const faceupIds = ids.filter((id) => state.cards[id]!.faceup);
-          const facedownIds = ids.filter((id) => !state.cards[id]!.faceup);
-          if (faceupIds.length) {
-            enterSetAside(state, faceupIds, { side, faceup: true, bag });
-          }
-          if (facedownIds.length) {
-            enterSetAside(state, facedownIds, { side, faceup: false, bag });
-          }
+          // Only Runner cards act on the cards they hosted once trashed.
+          // Every card with such an ability hosts its cards facedown (Street
+          // Peddler, Read-Write Share, Bookmark), and they keep that face as
+          // one group (CR 4.8.6, 4.8.7).
+          enterSetAside(state, ids, { side: "runner", faceup: false });
           state.resolvingSetAsideHosted = { sourceId: source.id, cardIds: ids };
           log(
             state,
             `Set aside ${ids.length} hosted card(s) from ${source.title} (CR ${CR.trashAbilityKeepsHosted.number}).`,
           );
         }
+      }
+      // Stryker disable next-line ConditionalExpression: equivalent: the counters leave the card with it anyway, and only an ability that counts them reads the number set aside
+      if (state.pendingTrashSetAsidePower?.sourceId === source.id) {
+        state.pendingTrashSetAsidePower = undefined;
+        const n = removePowerCounters(state, source, "all");
+        state.resolvingSetAsidePower = { sourceId: source.id, count: n };
+        log(
+          state,
+          `Set aside ${n} power counter(s) from ${source.title} (CR ${CR.trashAbilityKeepsHosted.number}).`,
+        );
       }
       const advAside = state.pendingTrashSetAsideAdvancements;
       if (advAside?.sourceId === source.id) {
@@ -867,6 +867,24 @@ export function payCost(
         }
       }
     }
+    if (cost.trashApproachedUnrezzedIce) {
+      for (const id of approachedUnrezzedIce(state)) {
+        trashCard(state, id, { by: side, cause: "cost" });
+      }
+    }
+    if (cost.removeInstalledProgramFromGame) {
+      const programs = installedPrograms(state);
+      // Stryker disable next-line StringLiteral: equivalent: the Runner has named the program whenever there is more than one (costCardNeed)
+      for (const id of takeCostCards(state, programs, 1, "first")) {
+        removeCardFromGame(state, id);
+        state.turn.programRemovedAsCost = id;
+        // Stryker disable next-line StringLiteral,CallExpression: log line only; tests check state, not the log (log-reading baseline)
+        log(
+          state,
+          `${state.cards[id]!.title} removed from the game as a cost (CR ${CR.cost.number}).`,
+        );
+      }
+    }
     if (cost.rfgSelf && source) {
       removeCardFromGame(state, source.id);
       log(
@@ -874,37 +892,25 @@ export function payCost(
         `${source.title} removed from the game as cost (CR ${CR.trashing.number}).`,
       );
     }
+    // No interrupt may prevent damage suffered as a cost (CR 1.16.1a).
+    const asCost = { cannotPrevent: true };
     if ((cost.coreDamage ?? 0) > 0 && source) {
-      dealDamage(state, "core", cost.coreDamage ?? 0, source.id);
+      dealDamage(state, "core", cost.coreDamage ?? 0, source.id, asCost);
     }
     if ((cost.netDamage ?? 0) > 0 && source) {
-      dealDamage(state, "net", cost.netDamage ?? 0, source.id);
+      dealDamage(state, "net", cost.netDamage ?? 0, source.id, asCost);
     }
     if ((cost.tags ?? 0) > 0) {
-      const n = cost.tags ?? 0;
-      const tagsBefore = state.runner.tags;
-      state.runner.tags += n;
-      state.turn.tagsGivenThisTurn += n;
-      log(state, `Take ${n} tag(s) as cost → ${state.runner.tags}.`);
-      fireOnTakeTagsWhenUntagged(state, tagsBefore, n);
+      // Stryker disable next-line LogicalOperator,OptionalChaining: equivalent: a tag taken as a cost opens no window, and only the window keeps the source
+      giveTags(state, cost.tags ?? 0, source?.id ?? openedBy, { asCost: true });
     }
     if ((cost.removeTags ?? 0) > 0) {
-      const n = Math.min(cost.removeTags ?? 0, state.runner.tags);
-      state.runner.tags -= n;
-      log(state, `Remove ${n} tag(s) as cost → ${state.runner.tags}.`);
-      if (n > 0) {
-        const r = fireOnRemoveTags(state);
-        if (!r.ok) {
-          log(state, `onRemoveTags failed: ${r.error}`);
-        }
-      }
+      removeTags(state, cost.removeTags ?? 0, side);
     }
     if (cost.forfeitAgenda) {
-      const score =
-        side === "corp" ? state.corp.scoreArea : state.runner.scoreArea;
       const id = takeCostCards(
         state,
-        score.filter((x) => !state.cards[x]?.cannotForfeit),
+        forfeitableAgendas(state, side),
         1,
         "first",
       )[0];
@@ -963,22 +969,13 @@ export function payInstallCost(
   forCard?: CardInstance,
   destinationServerId?: ServerId,
 ): void {
-  // A new remote created for this install is not yet empty in the rules
-  // sense: the card moves into it at 8.5.16e (CR 8.5.9, 10.3.1h).
-  const spared = state.turn.installDestinationServerId;
-  if (destinationServerId && !spared) {
-    state.turn.installDestinationServerId = destinationServerId;
-  }
-  try {
-    withCostCheckpoint(state, "install_cost", () => {
-      const use: CreditUse = forCard
-        ? { for: "install", cardId: forCard.id, serverId: destinationServerId }
-        : ANY_OTHER_USE;
-      spendCredits(state, side, amount, use);
-    });
-  } finally {
-    state.turn.installDestinationServerId = spared;
-  }
+  // Stryker disable next-line StringLiteral: equivalent: the name says what opened the checkpoint, and nothing reads it
+  withCostCheckpoint(state, "install_cost", () => {
+    const use: CreditUse = forCard
+      ? { for: "install", cardId: forCard.id, serverId: destinationServerId }
+      : ANY_OTHER_USE;
+    spendCredits(state, side, amount, use);
+  });
 }
 
 /**
@@ -1018,6 +1015,11 @@ export function operationAndEventPlayCostIncreaseTotal(
   return n;
 }
 
+/**
+ * An event's play cost with everything that raises or lowers it. An additional
+ * cost to play it is not part of this (CR 1.16.2b): add
+ * `additionalCreditsToPlay` for all the credits the play takes.
+ */
 export function effectiveEventPlayCost(
   state: GameState,
   playCost: number | undefined,
@@ -1029,40 +1031,23 @@ export function effectiveEventPlayCost(
     discount += state.servers[sid]?.ice.length ?? 0;
   }
   if (card?.playCostReducedByLink) {
-    discount += state.runner.link ?? 0;
+    discount += runnerLink(state);
   }
   if (state.turn.patchworkPendingDiscountThisAction > 0) {
     discount += state.turn.patchworkPendingDiscountThisAction;
   }
-  let extra = 0;
-  if (card?.defId) {
-    const copyInHeap = state.runner.discardPile.some(
-      (id) => state.cards[id]?.defId === card.defId,
-    );
-    if (copyInHeap) {
-      for (const server of Object.values(state.servers)) {
-        for (const id of server.root) {
-          if (abilitiesSuppressed(state, id)) continue;
-          const asset = state.cards[id];
-          if (!asset?.rezzed) continue;
-          const n = asset.eventPlayExtraCostIfCopyInHeap ?? 0;
-          if (n > 0) extra += n;
-        }
-      }
-    }
-  }
   const increase = operationAndEventPlayCostIncreaseTotal(state);
-  return Math.max(0, (playCost ?? 0) - discount + extra + increase);
+  return Math.max(0, (playCost ?? 0) - discount + increase);
 }
 
 /**
  * Synchrocyclotron-class: max first-double click discount from rezzed Corp cards,
- * or 0 if already used this turn.
+ * or 0 once the Corp has played a double operation this turn.
  */
 export function firstDoubleOperationClickDiscountAvailable(
   state: GameState,
 ): number {
-  if (state.turn.doubleOpClickDiscountUsedThisTurn) return 0;
+  if (state.turn.doubleOperationPlayedThisTurn) return 0;
   let best = 0;
   for (const server of Object.values(state.servers)) {
     for (const id of [...server.root, ...server.ice]) {
@@ -1078,7 +1063,8 @@ export function firstDoubleOperationClickDiscountAvailable(
 
 /**
  * Extra clicks beyond the base play click for an operation, after Synchro-class
- * first-double discount (CR play operation / additional costs).
+ * first-double discount (CR play operation / additional costs). A triple is
+ * not a double: they are two subtypes (CR 2.16.7e).
  */
 export function effectiveOperationExtraClicks(
   state: GameState,
@@ -1091,44 +1077,12 @@ export function effectiveOperationExtraClicks(
         ? 1
         : 0;
   if (extra <= 0) return 0;
+  if (!card.subtypes?.includes("double")) return extra;
   const discount = Math.min(
     extra,
     firstDoubleOperationClickDiscountAvailable(state),
   );
   return extra - discount;
-}
-
-/**
- * What the Corp pays to install this card (CR 1.16.6b, 8.5.11a).
- * Ice costs 1 credit per ice already protecting the destination.
- * Assets, agendas, and upgrades have no install cost.
- * The catalog `installCost` on those types is the Null Signal `cost`
- * copied onto both install and rez, which is the rez cost.
- */
-export function corpInstallCost(
-  card: { type: string; installCost?: number },
-  iceAlreadyProtecting = 0,
-): number {
-  if (card.type === "ice") return Math.max(0, iceAlreadyProtecting);
-  if (
-    card.type === "asset" ||
-    card.type === "agenda" ||
-    card.type === "upgrade"
-  ) {
-    return 0;
-  }
-  return Math.max(0, card.installCost ?? 0);
-}
-
-/** Click-and-2¢ trash resource, after an identity reduction (CR 5.2.6g). */
-export function basicTrashResourceCreditCost(state: GameState): number {
-  const identity = state.cards[state.corp.identityId];
-  const reduction =
-    identity?.identityFlipped &&
-    !abilitiesSuppressed(state, state.corp.identityId)
-      ? (identity.basicTrashResourceCreditReductionWhileFlipped ?? 0)
-      : 0;
-  return Math.max(0, 2 - reduction);
 }
 
 /** SYNC front-class: ¢ cost of the Runner's basic remove-tag action. */
@@ -1146,17 +1100,4 @@ export function basicRemoveTagCreditCost(state: GameState): number {
     }
   }
   return cost;
-}
-
-/** Wireless Net Pavilion-class: additional ¢ on Corp basic trash resource. */
-export function wirelessNetPavilionExtra(state: GameState): number {
-  let extra = 0;
-  for (const rid of state.runner.installed) {
-    if (abilitiesSuppressed(state, rid)) continue;
-    const c = state.cards[rid];
-    if (typeof c?.basicTrashResourceAdditionalCostCredits === "number") {
-      extra = Math.max(extra, c.basicTrashResourceAdditionalCostCredits);
-    }
-  }
-  return extra;
 }

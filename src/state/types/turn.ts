@@ -6,6 +6,7 @@ import type { InstallDestination } from "./actions.js";
 import type { StoredConditionalEffectKey } from "./pendingAbilities.js";
 import type { ServerId } from "./servers.js";
 import type { Side } from "./shared.js";
+import type { StrengthPer } from "../triggers/strengthIncrease.js";
 
 /** An ability that met its condition when credits were spent. */
 export interface CreditSpendMark {
@@ -33,8 +34,8 @@ export interface TurnBookkeeping {
     breakerId: string;
     amount: number;
   };
-  /** Hyoubu Research Facility used its first-reveal gain this turn. */
-  hyoubuSecretSpendGainUsedThisTurn: boolean;
+  /** The Corp has revealed secretly spent credits this turn (Hyoubu Research Facility). */
+  corpRevealedSecretSpend: boolean;
   /** What the most recent psi game this turn revealed (CR 10.14.4). */
   revealedBids?: RevealedBids;
   /** Khan: first pass ice each turn already used. */
@@ -430,6 +431,8 @@ export interface TurnBookkeeping {
     independentOfSource?: boolean;
     /** Unknown to the other player wherever its source goes (CR 10.2.2a). */
     sourceHiddenFromOpponent?: boolean;
+    /** Met as an encounter began; ending the run cancels it (CR 6.8.2b). */
+    encounterBegins?: boolean;
   }>;
   /**
    * Off-graph stored Effect-key conditionals met since previous checkpoint;
@@ -601,9 +604,13 @@ export interface TurnBookkeeping {
     sourceId: string;
     breakerId: string;
     amount: number;
+    /** What the boost counts, when it is +N for each of something. */
+    per?: StrengthPer;
     original: "encounter" | "run";
     /** Bucket the boost was placed in after replacement. Defaults to turn. */
     replacedTo?: "turn" | "run";
+    /** The encounter or run it was made in is over: a later one is not its own. */
+    originalPassed?: boolean;
   }[];
   /**
    * Monotonic id for imminent effect occurrences (CR 9.9.9c bookkeeping).
@@ -614,11 +621,6 @@ export interface TurnBookkeeping {
    * (CR 9.9.9c). Cleared at checkpoints.
    */
   appliedReplacements?: Record<string, string[]>;
-  /**
-   * Those increases whose original duration has already expired. The next
-   * checkpoint removes them (CR 9.9.9a).
-   */
-  revertedHostDurationBoosts?: { breakerId: string; amount: number }[];
   /** A run ended; the next checkpoint expires run-duration lingerings. */
   runDurationPassed?: boolean;
   /**
@@ -632,6 +634,8 @@ export interface TurnBookkeeping {
    * wherever the host went, a score area included (CR 8.5.1b, 1.13.13).
    */
   hostsUninstalled?: { hostId: string; hostedIds: string[] }[];
+  /** The program last removed from the game to pay a cost (Rosetta 2.0). */
+  programRemovedAsCost?: string;
   /** Mutate additional-cost trashed ice slot. */
   reuseTrashedFromHq?: number;
   tradeInCredits?: number;
@@ -648,11 +652,12 @@ export interface TurnBookkeeping {
    */
   installedCardCreditSpendThisTurn: boolean;
   /**
-   * Keiko: first companion install / companion credit-spend credit gain
-   * already fired this turn.
+   * Keiko: a companion card was already installed, or credits spent from
+   * one, this turn (whether or not a Keiko was active to see it).
    */
   companionInstallOrSpendCreditsFiredThisTurn: boolean;
   tagsGivenThisTurn: number;
+  tagsRemovedThisTurn: number;
   /**
    * NBN: Reality Plus — first tag(s) given this turn met since previous
    * checkpoint; marked pending at the next 10.3.1a (phase 3).
@@ -696,7 +701,9 @@ export interface TurnBookkeeping {
   /** First-virus-install conditional already marked this turn. */
   firstVirusInstallUsedThisTurn: boolean;
   /** Amount of bad publicity a replacement trace is standing in for. */
-  pendingBadPublicityTake?: number;
+  pendingBadPublicityTake?: { amount: number; givenBy?: string };
+  /** What each card's latest instruction to take bad publicity gave, 0 if prevented. */
+  badPublicityTakenThisWay?: Record<string, number>;
   /** Once-per-turn marks for single-card static declarations. */
   mawFiredThisTurn?: boolean;
   hippoFiredThisTurn?: boolean;
@@ -705,8 +712,12 @@ export interface TurnBookkeeping {
   kasiFiredThisTurn?: boolean;
   oberthFiredThisTurn?: boolean;
   betterCitizenFiredThisTurn?: boolean;
-  padTapFiredThisTurn?: boolean;
+  /** How often the Corp gained credits through a card ability this turn. */
+  corpAbilityCreditGains?: number;
   cometEventPlayedThisTurn?: boolean;
+  /** Comet, when the turn's first event was played with it: asked once that event resolves. */
+  secondEventOfferedBy?: string;
+  /** The Runner is playing another event with Comet, without spending a [click]. */
   cometFreeEvent?: boolean;
   briberyCardId?: string;
   briberyX?: number;
@@ -749,7 +760,6 @@ export interface TurnBookkeeping {
   runnerInstalledProgramOrHardwareThisTurn?: boolean;
   /** The Runner has installed a card this turn (Housekeeping). */
   runnerInstalledCardThisTurn?: boolean;
-  openingBadPublicityApplied?: boolean;
   /** Edward Kim: the Runner has accessed an operation this turn. */
   firstAccessedOperationTrashedFreeThisTurn?: boolean;
   /** Enhanced Login Protocol: the Runner took the basic run action this turn. */
@@ -912,6 +922,11 @@ export interface TurnBookkeeping {
    * timing step. They stay quiet until a later step (CR 9.6.7d).
    */
   staticConditionNoEffect?: { timingKey: string; sourceIds: string[] };
+  /**
+   * Static-condition abilities still resolving because a player has a
+   * question to answer or an interrupt to use (CR 9.6.7c).
+   */
+  staticConditionsWaiting?: { sourceId: string; abilityKey: string }[];
   /**
    * Server that hosted the Corp card most recently trashed (for onTrash
    * effects that exclude installing into that server's root — Vaporframe).
@@ -1106,8 +1121,8 @@ export interface TurnBookkeeping {
   discardStepDone?: "discarded" | "phaseEnd" | "flipBack";
   /** Petty Cash: current operation play originated outside HQ. */
   operationPlayedFromNonHq: boolean;
-  /** Zwicky: first agenda/operation credit-gain draw offered this turn. */
-  zwickyCreditsDrawUsedThisTurn: boolean;
+  /** The Corp gained credits through an agenda's or operation's ability. */
+  corpGainedFromAgendaOrOperation?: boolean;
   /** Top of R&D temporarily removed for look / arrange effects. */
   rdLookedCards: string[];
   /** Cards already placed during R&D arrange (top-to-bottom order). */
@@ -1254,11 +1269,8 @@ export interface TurnBookkeeping {
   incubatorMoveAmount?: number;
   /** Bribery: X paid as play cost this run. */
   briberyXPaid?: number;
-  /**
-   * Card instance ids whose `onFirstAvoidOrRemoveTagThisTurn` already fired
-   * this turn (Thunder Art Gallery).
-   */
-  onFirstAvoidOrRemoveTagFiredIds: string[];
+  /** Times the Runner avoided or removed tags this turn (Thunder Art Gallery). */
+  timesRunnerAvoidedOrRemovedTagsThisTurn: number;
   /**
    * True after the first successful R&D run end this turn has offered
    * `onFirstSuccessfulRunOnRdEndsThisTurn` (Psych Mike).
@@ -1325,7 +1337,7 @@ export interface TurnBookkeeping {
    */
   lightningPendingDerez: { serverId: ServerId; maxIce: number } | null;
   /**
-   * Synapse Global: Corp identity `onRemoveTags` fires at most once per turn.
+   * Synapse Global: a tag was removed this turn, by either player.
    */
   firstCorpOnRemoveTagsThisTurn: boolean;
   /** IP Enforcement: tags removed as additional play cost this operation. */
@@ -1333,9 +1345,10 @@ export interface TurnBookkeeping {
   /** Ryō Phoenix: first successful-after-sub ability already fired this turn. */
   ryoPhoenixFiredThisTurn: boolean;
   /**
-   * Synchrocyclotron: first-double click discount already applied this Corp turn.
+   * Synchrocyclotron: the Corp has played a double operation this turn, by the
+   * basic action or an ability, whether or not anything lowered its cost.
    */
-  doubleOpClickDiscountUsedThisTurn: boolean;
+  doubleOperationPlayedThisTurn: boolean;
   /**
    * Tungsten Tailor: gain-credit-on-break-lte-strength already used this turn.
    */
@@ -1362,19 +1375,8 @@ export interface TurnBookkeeping {
   moHeapShuffleRemaining?: number;
   /** Sacrifice Zone / Shackleton once-per-turn ability instance ids used. */
   otherServerSuccessAbilityUsedIds: string[];
-  /** Editorial: first BP-take ability already marked this turn. */
-  firstBadPublicityTakeUsedThisTurn: boolean;
-  /**
-   * Editorial: first BP take this turn met since previous checkpoint;
-   * marked pending at the next 10.3.1a (phase 3 scanner).
-   */
-  firstBadPublicityMetPending: boolean;
-  /**
-   * Number of Corp bad-publicity take events since the previous checkpoint
-   * (each call to take BP). Runner onEachCorpBadPublicityTake marks once per
-   * event at 10.3.1a (phase 3 scanner).
-   */
-  corpBadPublicityTakeEventsPending: number;
+  /** Times the Corp took bad publicity this turn (CR 9.6.5c, 10.6.1). */
+  badPublicityTakesThisTurn: number;
   /** Unorthodox Predictions: subtypes whose printed subs cannot be broken. */
   forbidBreakIceSubtypesUntilCorpTurnEnd?: string[];
   /** Leverage: Runner prevents all damage until next turn begins. */

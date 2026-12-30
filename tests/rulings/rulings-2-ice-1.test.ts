@@ -746,7 +746,7 @@ describe("Archangel", () => {
 // ---------------------------------------------------------------------------
 
 describe("Authenticator", () => {
-  it.skip("Authenticator: once the Runner chooses to take the tag to bypass it, they cannot then avoid that tag with New Angeles City Hall; they take it and bypass (ruling 2; filed, area 11, CR 1.2.1: City Hall can still avoid a tag chosen as a cost)", () => {
+  it("Authenticator: once the Runner chooses to take the tag to bypass it, they cannot then avoid that tag with New Angeles City Hall; they take it and bypass (ruling 2; CR 1.16.1a)", () => {
     let s = newGame({ hq: ["authenticator"], grip: ["new-angeles-city-hall"] });
     s = corpInstall(s, "authenticator-1", { ice: "hq" });
     s = toRunnerAction(s);
@@ -771,7 +771,7 @@ describe("Authenticator", () => {
     expect(listed(s, (a) => a.type === "access_card")).toBe(true);
   });
 
-  it.skip("Authenticator: Jesminder Sareen, with no tag avoided yet this run, cannot bypass it, since her identity would avoid the tag; its subroutines resolve (ruling 3; filed, area 11, CR 1.2.1: Jesminder can bypass despite avoiding the tag)", () => {
+  it("Authenticator: Jesminder Sareen, with no tag avoided yet this run, cannot bypass it, since her identity would avoid the tag; its subroutines resolve (ruling 3; CR 1.16.1b)", () => {
     let s = newGame({
       hq: ["authenticator"],
       runnerIdentity: "jesminder-sareen-girl-behind-the-curtain",
@@ -781,9 +781,10 @@ describe("Authenticator", () => {
     s = act(s, { type: "basic_run", serverId: "hq" });
     s = walkRun(s, ["authenticator-1"]);
     const corpBefore = s.corp.credits;
-    // If the engine offers the bypass, the Runner tries it.
+    // The bypass is not offered: its cost cannot be paid.
     if (s.pendingChoice?.sourceId === "authenticator-1") {
-      s = pick(s, "accept");
+      expect(s.pendingChoice.options.map((o) => o.id)).toEqual(["decline"]);
+      s = pick(s, "decline");
     }
     s = passUntil(
       s,
@@ -1369,7 +1370,7 @@ describe("Magnet", () => {
 });
 
 describe("Masvingo", () => {
-  it.skip("Masvingo: unrezzed with 2 advancement counters, Hernando Cortez adds no cost to rez it, so the Corp pays only 3 (ruling 1; filed, area 15, CR 1.2.1: Hernando Cortez adds a rez cost)", () => {
+  it("Masvingo: unrezzed with 2 advancement counters, Hernando Cortez adds no cost to rez it, so the Corp pays only 3 (ruling 1; CR 1.2.1, 1.16.2)", () => {
     let s = newGame({ hq: ["masvingo"], grip: ["hernando-cortez"] });
     s = corpInstall(s, "masvingo-1", { ice: "hq" });
     s = advance(s, "masvingo-1");

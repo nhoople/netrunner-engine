@@ -67,7 +67,7 @@ Action window ≠ PAW. Convenience aliases must be named `actionPaw`, not `actio
 | Random access limit | 7.3.5 | `RunState.randomAccessLimit` | `accessRemaining` |
 | Core damage | 10.4.2b | `PlayerState.coreDamage` | `PlayerState.brainDamage` |
 | Brain (alias of core) | 10.4.2c | `DamageType.brain` | — |
-| Link value | 10.7.1 | `PlayerState.link` (UI: Link value) | — |
+| Link value | 10.7.1 | `runnerLink` (UI: Link value) | — |
 | Link strength | 10.8.3 | `TraceState.runnerLinkSpent`, `runnerTraceLink` | — |
 | Agenda points | 1.17 | `agendaPointsFor` (UI: Agenda points) | stat label “Score” for points |
 

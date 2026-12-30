@@ -115,6 +115,7 @@ export type PublicRunState = Omit<
   | "accessCandidates"
   | "accessedCardIds"
   | "accessingCardId"
+  | "accessLeftCardId"
   | "accessCandidateZones"
   | "accessedCardZones"
   | "accessedObjectsThisRun"
@@ -267,6 +268,12 @@ export interface PublicView {
     cardId: string;
     pendingInterruptIds: string[];
     trashExpected: boolean;
+    /**
+     * The other installed cards the same instruction is about to trash
+     * (chosen targets CR 1.15.2a, "all" CR 9.12.2a). Cards in the grip are
+     * never named here (CR 10.2.2a).
+     */
+    withCardIds: string[];
   } | null;
   /**
    * Open information for every seat (CR 10.2.3a): an interrupt window is

@@ -367,6 +367,7 @@ describe("what the Corp and a spectator see (6d)", () => {
         cardId: "hb-1",
         pendingInterruptIds: ["hb-1"],
         trashExpected: true,
+        withCardIds: [],
       });
     }
   });

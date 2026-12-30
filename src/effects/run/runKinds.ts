@@ -2,6 +2,7 @@
  * Primitive kinds for starting runs, encounters, bypass and jacking out. The
  * kind registry (`applyCoreKinds`) dispatches here.
  */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import {
   canPayForAbility,
   payOffered,
@@ -468,7 +469,7 @@ export function applyRunKinds(
         return { ok: true };
       }
       state.turn.ryoPhoenixFiredThisTurn = true;
-      state.runner.credits += 1;
+      gainCredits(state, "runner", 1, sourceId);
       log(state, `${source.title} — gain 1¢ (successful run after sub).`);
       // "The Corp trashes 1 card from HQ": the Corp chooses (CR 1.15.2).
       return applyPrimitive(ctx, {
@@ -780,7 +781,7 @@ export function applyRunKinds(
       }
       if (state.turn.mobiusSecondRun) {
         state.turn.mobiusSecondRun = false;
-        state.runner.credits += 4;
+        gainCredits(state, "runner", 4, sourceId);
         log(state, `Möbius — second run successful; gain 4¢.`);
         return { ok: true };
       }

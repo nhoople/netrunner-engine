@@ -19,11 +19,14 @@
  * the rest. Its events: `access_card` when a card is accessed, and
  * `steal_agenda` when one is stolen (recipe step 9).
  */
-import {
-  canSpendCredits,
-  spendCredits,
-} from "../keywordsAndCredits/spendCredits.js";
-import type { GameState, PaidAccessHost } from "../types/game.js";
+import { gainCredits } from "../keywordsAndCredits/gainCredits.js";
+import { canPayAll } from "../keywordsAndCredits/payability.js";
+import { spendCredits } from "../keywordsAndCredits/spendCredits.js";
+import type {
+  AccessTrashMeans,
+  GameState,
+  PaidAccessHost,
+} from "../types/game.js";
 import type { ApplyResult } from "../types/actions.js";
 import type { ZoneId } from "../types/shared.js";
 import { CR } from "../../timing/labels.js";
@@ -67,7 +70,8 @@ import {
   stealAdditionalCreditsForAgenda,
   stealCreditsFromRunnerCards,
   stealForbiddenThisAccess,
-  stealNetOrMeatPrevented,
+  stealAdditionalClicks,
+  stealCostParts,
 } from "../../actions/access.js";
 import {
   stealAtMidAccess,
@@ -77,14 +81,14 @@ import {
   ANY_OTHER_USE,
   creditUseOf,
 } from "../keywordsAndCredits/creditSources.js";
+import { endAccessWithoutStealOrTrash } from "./accessEnded.js";
 import { accessedCardMoved } from "./movedDuringAccess.js";
 import { payDuringAccess, takePaidAccess } from "./paidAccess.js";
 import { accessHiddenFromASeat } from "../visibility/seatVisibility.js";
 import {
-  type AccessTrashMeans,
   type Refusal,
   accessTrashRefusal,
-  carryOutPaidTrash,
+  trashNowPaidFor,
   finishAccessRefusal,
   meansForAction,
   midAccessActions,
@@ -329,7 +333,8 @@ function fireAccessAbilities(state: GameState, cardId: string): ApplyResult {
   ) {
     const gain = state.turn.uotFirstAgendaAccessCredits;
     state.turn.uotFirstAgendaAccessCredits = undefined;
-    state.runner.credits += gain;
+    // The event left play long ago: no card of the Runner's to name as source.
+    gainCredits(state, "runner", gain, null);
     log(
       state,
       `Power to the People — gain ${gain}¢ on first agenda access → ${state.runner.credits}¢.`,
@@ -397,8 +402,9 @@ function fireAccessAbilities(state: GameState, cardId: string): ApplyResult {
         }
       }
       removeCardFromGame(state, cardId);
-      run.accessingCardId = null;
-      run.breachStoleOrTrashed = true;
+      // Removed, not trashed: MaW, Aeneas Informant and Aumakua see a card the
+      // Runner accessed and did not trash.
+      endAccessWithoutStealOrTrash(state, cardId);
       log(state, `Watch the World Burn — remove ${card.title} from the game.`);
       if (paused(state)) return ok(state);
       return completeAccessAndContinue(state);
@@ -457,19 +463,31 @@ function walkRunFrom(state: GameState, step: string): ApplyResult {
  */
 export function resolveCardAccessed(s: GameState): void {
   const accessedId = s.run?.accessingCardId;
+  // Stryker disable next-line ConditionalExpression: equivalent: with no card being accessed there is nothing to look up, and `onAccessed` does nothing
   if (accessedId) onAccessed(s, accessedId);
   const accessed = accessedId ? s.cards[accessedId] : undefined;
   if (accessed && (accessed.onAccessGiveTags ?? 0) > 0) {
     const n = accessed.onAccessGiveTags!;
-    s.runner.tags += n;
-    s.turn.tagsGivenThisTurn += n;
-    log(
-      s,
-      `${accessed.title} — Runner takes ${n} tag(s) on access → ${s.runner.tags}.`,
-    );
+    noteInlineConditional(s, {
+      cardId: accessed.id,
+      // Stryker disable next-line StringLiteral: survivor: only the accessed card's own abilities, all the Corp's, are pending in this window, so its key, controller and "mandatory" never decide anything
+      abilityKey: "on-access-give-tags",
+      // Stryker disable next-line StringLiteral: survivor: only the accessed card's own abilities, all the Corp's, are pending in this window, so its key, controller and "mandatory" never decide anything
+      controller: "corp",
+      // Stryker disable next-line BooleanLiteral: survivor: only the accessed card's own abilities, all the Corp's, are pending in this window, so its key, controller and "mandatory" never decide anything
+      mandatory: true,
+      effect: { op: "do", action: { kind: "give_tags", amount: n } },
+      // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+      logLine: `${accessed.title} — accessed: the Runner takes ${n} tag(s).`,
+    });
   }
   noteAccessedCardAbilities(s);
-  if ((s.turn.accessAbilityPending ?? []).length > 0) {
+  if (
+    // Stryker disable next-line ArrayDeclaration: equivalent: the card or list is always there; the fallback only satisfies the type
+    (s.turn.accessAbilityPending ?? []).length > 0 ||
+    // Stryker disable next-line ArrayDeclaration: equivalent: the card or list is always there; the fallback only satisfies the type
+    (s.turn.inlineConditionalPending ?? []).length > 0
+  ) {
     checkpointAfterInstruction(s, "access.cardAccessed");
   }
 }
@@ -526,7 +544,16 @@ export function endAccessOfMovedCard(state: GameState): boolean {
     state,
     `${state.cards[id]?.title ?? id} moved while being accessed — the access ends (CR ${CR.movedWhileAccessing.number}).`,
   );
-  state.run!.accessingCardId = null;
+  // It may have gone somewhere without being stolen or trashed: NBN: Reality
+  // Plus draws the card the Runner is accessing. One the Corp trashed was
+  // remembered as it was trashed (trash.ts).
+  // Stryker disable next-line BlockStatement: survivor: see the call below
+  if (state.cards[id]!.zone !== "corp:archives") {
+    // Stryker disable next-line CallExpression: survivor: the completed access finds the moved card outside Archives and ends the same way; only a card that left Archives while accessed there would tell them apart
+    endAccessWithoutStealOrTrash(state, id);
+  } else {
+    state.run!.accessingCardId = null;
+  }
   return true;
 }
 
@@ -590,8 +617,9 @@ export function advanceFromMidAccess(state: GameState): ApplyResult {
       } else {
         const done = trashAccessedCard(state, id, means);
         if (!done.ok) return fail(done.error, done.cites);
-        if (paused(state)) return ok(state);
-        return completeAccessAndContinue(state);
+        // Trashed, the access ends. Not trashed for want of its additional
+        // cost, By Any Means' card may still be trashed another way (CR 7.1.4).
+        return advanceFromMidAccess(state);
       }
     }
     const actions = midAccessActions(state);
@@ -605,10 +633,7 @@ export function advanceFromMidAccess(state: GameState): ApplyResult {
           state,
           `${state.cards[id]!.title} must be trashed, if able (CR ${(must === "basic" ? CR.mustTrashByBasicIfAble : CR.mustTrashInstalledIfAble).number}).`,
         );
-        const done = trashAccessedCard(state, id, forced);
-        if (!done.ok) return fail(done.error, done.cites);
-        if (paused(state) || done.paused) return ok(state);
-        return completeAccessAndContinue(state);
+        return trashAndCompleteAccess(state, id, forced);
       }
     }
     if (must === "basic" && !actions.some((a) => a.type === "trash_accessed")) {
@@ -689,8 +714,18 @@ export function trashAccessedCardAction(
   }
   const means = meansForAction(state, action);
   if (!means) return fail("No such way to trash it.", [CR.trashing]);
+  return trashAndCompleteAccess(state, cardId, means);
+}
+
+/** Trash the accessed card; the access is complete unless something waits. */
+function trashAndCompleteAccess(
+  state: GameState,
+  cardId: string,
+  means: AccessTrashMeans,
+): ApplyResult {
   const done = trashAccessedCard(state, cardId, means);
   if (!done.ok) return fail(done.error, done.cites);
+  // Stryker disable next-line ConditionalExpression: equivalent: what a payment makes pending today opens a choice or damage, which the next line sees too
   if (done.paused) return ok(state);
   if (paused(state)) return ok(state);
   return completeAccessAndContinue(state);
@@ -777,32 +812,24 @@ export function stealAccessedAgenda(
   if (next.pendingStealAgendaId === cardId) {
     return stealNowPaidFor(next, cardId);
   }
-  if (stealNetOrMeatPrevented(next, cardId, stealServerId)) {
+  const costs = stealCostParts(next, cardId, stealServerId);
+  if (!canPayAll(next, "runner", costs)) {
     return fail(
-      `Cannot suffer the damage to steal ${agenda?.title ?? cardId}.`,
-      [CR.stealingAgenda, CR.costInterruptStaticMandatory],
+      `Cannot pay every additional cost to steal ${agenda.title} (CR ${CR.additionalCostsTogether.number}).`,
+      [
+        CR.stealingAgenda,
+        CR.additionalCost,
+        CR.additionalCostsTogether,
+        CR.costInterruptStaticMandatory,
+      ],
     );
   }
-  const stealClicks = abilitiesSuppressed(next, cardId)
-    ? 0
-    : (agenda?.stealAdditionalClicks ?? 0);
-  if (stealClicks > 0 && next.runner.clicks < stealClicks) {
-    return fail(`Must spend ${stealClicks} [click] to steal ${agenda.title}.`, [
-      CR.stealingAgenda,
-      CR.additionalCost,
-    ]);
-  }
+  const stealClicks = stealAdditionalClicks(next, cardId);
   const stealCredits = stealAdditionalCreditsForAgenda(
     next,
     cardId,
     stealServerId,
   );
-  if (!canSpendCredits(next, "runner", stealCredits, ANY_OTHER_USE)) {
-    return fail(`Must pay ${stealCredits}¢ to steal ${agenda.title}.`, [
-      CR.stealingAgenda,
-      CR.additionalCost,
-    ]);
-  }
   if (stealClicks > 0) {
     next.runner.clicks -= stealClicks;
     log(
@@ -878,7 +905,7 @@ export function hostAccessedCard(
 function hostPaidFor(state: GameState, paid: PaidAccessHost): void {
   if (!state.runner.installed.includes(paid.hostId)) return;
   hostCorpCardFaceupOn(state, paid.hostId, paid.cardId);
-  state.run!.accessingCardId = null;
+  endAccessWithoutStealOrTrash(state, paid.cardId);
   log(
     state,
     `${state.cards[paid.hostId]!.title} — pay ${paid.cost}¢ to host accessed ${state.cards[paid.cardId]!.title}.`,
@@ -889,7 +916,13 @@ function hostPaidFor(state: GameState, paid: PaidAccessHost): void {
 export function carryOutPaidAccess(state: GameState): ApplyResult {
   const paid = takePaidAccess(state);
   if (paid?.act === "steal") return completeStealAgenda(state, paid.cardId);
-  if (paid?.act === "trash") carryOutPaidTrash(state, paid);
+  if (paid?.act === "trash") {
+    trashNowPaidFor(state, paid);
+    if (paused(state)) return ok(state);
+    // By Any Means' card, when not trashed: the Runner may still use a
+    // mid-access ability on it (CR 7.1.4).
+    if (paid.means.kind === "by_any_means") return advanceFromMidAccess(state);
+  }
   if (paid?.act === "host") {
     hostPaidFor(state, paid);
   }

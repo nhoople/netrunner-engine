@@ -350,7 +350,7 @@ describe("Turntable", () => {
 // ---------------------------------------------------------------------------
 
 describe("Zer0", () => {
-  it.skip("Zer0: the net damage paid as its cost cannot be prevented (ruling 2; filed, area 11, CR 1.16.1a: Feedback Filter is offered on the net damage paid as a cost)", () => {
+  it("Zer0: the net damage paid as its cost cannot be prevented (ruling 2; CR 1.16.1a)", () => {
     let s = newGame({
       grip: ["zer0", "feedback-filter", "sure-gamble", "sure-gamble"],
       stack: ["diesel", "diesel"],
@@ -384,7 +384,7 @@ describe("Zer0", () => {
     });
   });
 
-  it.skip("Zer0: its ability cannot be used while Guru Davinder is installed, since his mandatory prevention keeps the damage cost from being paid (ruling 2; filed, area 11, CR 1.16.1b: the ability is still offered)", () => {
+  it("Zer0: its ability cannot be used while Guru Davinder is installed, since his mandatory prevention keeps the damage cost from being paid (ruling 2; CR 1.16.1b)", () => {
     const board = (withGuru: boolean) => {
       let s = newGame({
         grip: ["zer0", "guru-davinder", "sure-gamble", "sure-gamble"],

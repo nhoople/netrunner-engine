@@ -19,27 +19,39 @@
  * trigger on any means once the trash has resolved in full (CR 9.3.2b,
  * Carnivore's ruling 1).
  */
+import { removePowerCounters } from "../counters/powerCounters.js";
 import { creditUseOf } from "../keywordsAndCredits/creditSources.js";
 import {
   canSpendCredits,
   spendCredits,
 } from "../keywordsAndCredits/spendCredits.js";
-import type { GameState, PaidAccessTrash } from "../types/game.js";
+import type {
+  AccessTrashMeans,
+  GameState,
+  PaidAccessTrash,
+} from "../types/game.js";
+import {
+  additionalCostToTrash,
+  askAdditionalTrashCost,
+} from "./additionalTrashCost.js";
+import { endAccessWithoutStealOrTrash } from "./accessEnded.js";
 import { accessedCardMoved } from "./movedDuringAccess.js";
 import { payDuringAccess, takePaidAccess } from "./paidAccess.js";
 import type { Action } from "../types/actions.js";
 import type { RuleCite } from "../types/restrictions.js";
 import { CR } from "../../timing/labels.js";
-import {
-  abilitiesSuppressed,
-  installedAbilitiesActive,
-} from "../continuous/abilities.js";
+import { abilitiesSuppressed } from "../continuous/abilities.js";
 import {
   runnerCannotTrashWhileRezzed,
   spendVirusCounters,
   virusCountersAvailable,
 } from "../cardFlags/cardDeclarations.js";
-import { canPayCost, payCost } from "../keywordsAndCredits/costs.js";
+import { payCost } from "../keywordsAndCredits/costs.js";
+import {
+  canPayAll,
+  canPayCost,
+  type CostPart,
+} from "../keywordsAndCredits/payability.js";
 import { runnerTrashCostForCard } from "../../cards/stubs.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
 import { noteAccessTrash } from "../hostingAndTrash/trashHooks.js";
@@ -53,7 +65,6 @@ import {
   wasAbilityUsed,
 } from "../turnAndActions/turn.js";
 import { dealDamage } from "../damageAndPrevention/damage.js";
-import type { Effect } from "../../effects/ir/effect.js";
 import { drawOne } from "../../actions/phase.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { evalEffect } from "../../effects/eval.js";
@@ -62,41 +73,6 @@ export interface Refusal {
   reason: string;
   cites: RuleCite[];
 }
-
-/**
- * How the Runner trashes the card they are accessing. Each names the
- * ability it uses; `sourceId` is that ability's card.
- */
-export type AccessTrashMeans =
-  /** The basic trash ability: pay the trash cost (CR 7.1.5). */
-  | { kind: "basic" }
-  /** Salsette Slums: pay the trash cost, remove it from the game instead. */
-  | { kind: "remove_paying_trash_cost"; sourceId: string }
-  /** Carnivore: trash cards from the grip. */
-  | { kind: "trash_grip_cards"; sourceId: string }
-  /** Imp: spend a hosted virus counter. */
-  | { kind: "spend_virus_counter"; sourceId: string }
-  /**
-   * Freedom Khumalo: "Any X virus counters", X the accessed non-agenda's rez
-   * or play cost, once per turn.
-   */
-  | { kind: "spend_virus_counters"; sourceId: string; amount: number }
-  /** Demolition Run: at no cost, this run. */
-  | { kind: "free_this_run" }
-  /** Lampades: a power counter and the printed rez or play cost from stealth credits. */
-  | { kind: "printed_cost_from_stealth"; sourceId: string }
-  /** Gourmand: trash the program itself, then draw. */
-  | { kind: "trash_source_then_draw"; sourceId: string }
-  /** Edward Kim: the first operation accessed each turn, at no cost (mandatory). */
-  | { kind: "first_operation_free"; sourceId: string }
-  /** By Any Means: every card accessed outside Archives, then 1 meat damage (mandatory). */
-  | { kind: "by_any_means" }
-  /**
-   * An ability trashes it at no cost (`trash_accessed_card`): Credit
-   * Crash's trash of the first non-agenda accessed this run, once the Corp
-   * has not paid to prevent it.
-   */
-  | { kind: "ability_at_no_cost"; sourceId: string };
 
 /** Does this means trash the card? Salsette Slums removes it from the game. */
 function trashes(means: AccessTrashMeans): boolean {
@@ -197,6 +173,16 @@ function canPayTrashCost(state: GameState, cardId: string): boolean {
   );
 }
 
+/** The Runner can pay the trash cost and any additional cost to trash it. */
+function canPayBasicTrash(state: GameState, cardId: string): boolean {
+  const additional = additionalCostToTrash(state, cardId);
+  const parts: CostPart[] = [
+    { cost: { credits: runnerTrashCostForCard(state, cardId) } },
+  ];
+  if (additional) parts.push({ effect: additional, sourceId: cardId });
+  return canPayAll(state, "runner", parts, { for: "trash", cardId });
+}
+
 /** Lampades: "pay the printed rez or play cost of the card you are accessing". */
 export function printedRezOrPlayCost(card: {
   rezCost?: number;
@@ -239,8 +225,15 @@ export function accessTrashRefusal(
     case "basic": {
       const basic = basicTrashRefusal(state, cardId);
       if (basic) return basic;
-      if (!canPayTrashCost(state, cardId)) {
-        return no("Insufficient credits to trash.");
+      // Both costs are paid together, or neither is (CR 1.16.10b).
+      if (!canPayBasicTrash(state, cardId)) {
+        if (!canPayTrashCost(state, cardId)) {
+          return no("Insufficient credits to trash.");
+        }
+        return {
+          reason: `The Runner cannot pay the additional cost to trash ${card.title}.`,
+          cites: [CR.additionalCostsTogether],
+        };
       }
       return null;
     }
@@ -495,9 +488,7 @@ export function meansForAction(
       return (
         usable("trash_grip_cards").find(
           (m) => !accessTrashRefusal(state, cardId, m),
-        ) ??
-        usable("trash_grip_cards")[0] ??
-        null
+        ) ?? null
       );
     case "access_trash_with_virus":
       if (action.sourceId !== undefined) {
@@ -523,21 +514,6 @@ export function meansForAction(
     default:
       return null;
   }
-}
-
-/**
- * The additional cost the Runner pays to trash the accessed card, or
- * undefined (Daniela Jorge Inácio). It is an ability of that card, and
- * CR 9.1.8 makes no exception for a cost to trash, so it applies only while
- * the card is installed and rezzed (CR 9.1.7).
- */
-function additionalCostToTrash(
-  state: GameState,
-  cardId: string,
-): Effect | undefined {
-  return installedAbilitiesActive(state, cardId)
-    ? state.cards[cardId]!.trashAdditionalCost
-    : undefined;
 }
 
 /**
@@ -711,9 +687,9 @@ export type AccessTrashResult =
  * pay the means' cost, trash it with `trashCard` (Salsette Slums removes
  * it from the game instead), end the access, and note the access trash
  * for the abilities that trigger on it (`noteAccessTrash`; René "Loup"
- * Arcemont and Mâché, CR 9.3.2b). `paused` is true when a cost's choice
- * (an additional cost to trash) waits for the Runner, so the caller
- * resumes the trash afterwards (`pendingTrashAccessedCardId`).
+ * Arcemont and Mâché, CR 9.3.2b). `paused` is true when the
+ * trash waits for an answer (an ability the payment triggered, or an
+ * additional cost to trash the card); `pendingPaidAccess` holds it.
  */
 export function trashAccessedCard(
   state: GameState,
@@ -725,170 +701,211 @@ export function trashAccessedCard(
     mustTrashRefusal(state, cardId, means);
   if (refusal)
     return { ok: false, error: refusal.reason, cites: refusal.cites };
-  const card = state.cards[cardId]!;
-  let cost = 0;
-  let what = "";
-  switch (means.kind) {
-    case "basic": {
-      // An additional cost to trash (CR 1.16.10) is paid first; its choice
-      // may pause, and the trash resumes once it is made.
-      const additional = additionalCostToTrash(state, cardId);
-      if (additional) {
-        if (state.pendingTrashAccessedCardId === cardId) {
-          state.pendingTrashAccessedCardId = null;
-        } else {
-          state.pendingTrashAccessedCardId = cardId;
-          const r = evalEffect({ state, sourceId: cardId }, additional);
-          if (!r.ok) {
-            state.pendingTrashAccessedCardId = null;
-            return { ok: false, error: r.error, cites: r.cites };
-          }
-          if (state.pendingChoice) return { ok: true, paused: true };
-          state.pendingTrashAccessedCardId = null;
-        }
-      }
-      return payTrashCost(state, cardId, means);
-    }
-    case "remove_paying_trash_cost": {
-      state.turn.siSalsetteSlumsUsedThisTurn = true;
-      return payTrashCost(state, cardId, means);
-    }
-    case "trash_grip_cards": {
-      const source = state.cards[means.sourceId]!;
-      const n = source.accessTrashFromGrip!.gripCards;
-      const named = (state.costCardIds ?? []).filter((id) =>
-        state.runner.hand.includes(id),
-      );
-      const others = state.runner.hand.filter((id) => !named.includes(id));
-      const gripCost = [
-        ...named,
-        ...others.slice(others.length - Math.max(0, n - named.length)),
-      ].slice(0, n);
-      for (const gid of gripCost) {
-        trashCard(state, gid, { by: "runner", cause: "cost" });
-      }
-      if (source.accessTrashFromGrip!.oncePerTurn) {
-        state.turn.carnivoreAccessTrashUsed = true;
-      }
-      cost = card.trashCost ?? 0;
-      what = `${source.title} — trash ${n} from grip to trash accessed ${card.title}.`;
-      break;
-    }
-    case "spend_virus_counter": {
-      const imp = state.cards[means.sourceId]!;
-      imp.virusCounters = (imp.virusCounters ?? 0) - 1;
-      markAbilityUsed(state, imp.id, "imp-access-trash");
-      cost = card.trashCost ?? 0;
-      what = `${imp.title} — spend virus counter to trash accessed ${card.title}.`;
-      break;
-    }
-    case "spend_virus_counters": {
-      const source = state.cards[means.sourceId]!;
-      spendVirusCounters(state, source, means.amount);
-      state.turn.khumaloUsedThisTurn = true;
-      cost = card.trashCost ?? 0;
-      what = `${source.title} — spend ${means.amount} virus counter(s) to trash accessed ${card.title}.`;
-      break;
-    }
-    case "free_this_run": {
-      what = `Demolition Run — trash accessed ${card.title} for 0¢.`;
-      break;
-    }
-    case "printed_cost_from_stealth": {
-      const lamp = state.cards[means.sourceId]!;
-      const printed = printedRezOrPlayCost(card)!;
-      lamp.powerCounters = (lamp.powerCounters ?? 0) - 1;
-      return payThenTrash(
-        state,
-        // Stryker disable next-line LogicalOperator: equivalent: no log line names this cost
-        { act: "trash", cardId, means, cost: card.trashCost ?? 0 },
-        () =>
-          payCost(
-            state,
-            "runner",
-            { credits: printed, creditsFromStealthOnly: true },
-            "lampades-access-trash",
-            lamp,
-          ),
-      );
-    }
-    case "trash_source_then_draw": {
-      const gourmand = state.cards[means.sourceId]!;
-      trashCard(state, means.sourceId, { by: "runner", cause: "cost" });
-      cost = card.trashCost ?? 0;
-      what = `${gourmand.title} — trash self to trash accessed ${card.title}.`;
-      break;
-    }
-    case "first_operation_free": {
-      what = `${state.cards[means.sourceId]!.title} — trash ${card.title}, the first operation accessed this turn, at no cost.`;
-      break;
-    }
-    case "by_any_means": {
-      what = `By Any Means — trash accessed ${card.title} (not Archives).`;
-      break;
-    }
-    case "ability_at_no_cost": {
-      what = `${state.cards[means.sourceId]?.title ?? "An ability"} — trash accessed ${card.title} at no cost.`;
-      break;
-    }
+  const payment = paymentFor(state, cardId, means);
+  if (payment === null) {
+    trashNowPaidFor(state, { act: "trash", cardId, means, cost: 0 });
+    // Stryker disable next-line BooleanLiteral: equivalent: only an action's means read `paused`, and those always cost something, if only 0
+    return { ok: true, paused: false };
   }
-  carryOutTrash(state, cardId, means, cost, what);
+  // The abilities that met their condition as the cost was paid resolve before
+  // the trash (CR 1.16.3, 10.3.4; Shackleton Grid's ruling 2). When one asks a
+  // player something, the trash waits.
+  const paid: PaidAccessTrash = {
+    act: "trash",
+    cardId,
+    means,
+    cost: payment.cost,
+  };
+  // Stryker disable next-line StringLiteral: equivalent: names the checkpoint in the log only
+  if (payDuringAccess(state, "trash_accessed", paid, payment.pay)) {
+    return { ok: true, paused: true };
+  }
+  if (takePaidAccess(state)) trashNowPaidFor(state, paid);
   return { ok: true, paused: false };
-}
-
-/** Pay the accessed card's trash cost, then trash it or remove it from the game. */
-function payTrashCost(
-  state: GameState,
-  cardId: string,
-  means: PaidAccessTrash["means"],
-): AccessTrashResult {
-  const cost = runnerTrashCostForCard(state, cardId);
-  return payThenTrash(state, { act: "trash", cardId, means, cost }, () =>
-    spendCredits(state, "runner", cost, { for: "trash", cardId }),
-  );
 }
 
 /**
- * Pay to trash the accessed card, then trash it (or, for Salsette Slums,
- * remove it from the game). The abilities that met their condition as the
- * cost was paid resolve before the trash (CR 1.16.3, 10.3.4; Shackleton
- * Grid's ruling 2). When one asks a player something, the trash waits.
+ * What the Runner pays to use this means, and the cost the trash is noted
+ * with (Mâché). Null when an ability trashes the card at no cost.
  */
-function payThenTrash(
+function paymentFor(
   state: GameState,
-  paid: PaidAccessTrash,
-  pay: () => void,
-): AccessTrashResult {
-  // Stryker disable next-line StringLiteral: equivalent: names the checkpoint in the log only
-  if (payDuringAccess(state, "trash_accessed", paid, pay)) {
-    return { ok: true, paused: true };
-  }
-  if (takePaidAccess(state)) carryOutPaidTrash(state, paid);
-  return { ok: true, paused: false };
-}
-
-/** Trash the accessed card whose trash cost is paid. */
-export function carryOutPaidTrash(
-  state: GameState,
-  paid: PaidAccessTrash,
-): void {
-  const { cardId, means, cost } = paid;
-  carryOutTrash(state, cardId, means, cost, whatWasPaidFor(state, paid));
-}
-
-// Stryker disable StringLiteral,ConditionalExpression,BlockStatement: log line only; tests check state, not the log (log-reading baseline)
-function whatWasPaidFor(state: GameState, paid: PaidAccessTrash): string {
-  const title = state.cards[paid.cardId]!.title;
-  switch (paid.means.kind) {
+  cardId: string,
+  means: AccessTrashMeans,
+): { cost: number; pay: () => void } | null {
+  const card = state.cards[cardId]!;
+  const cost = card.trashCost ?? 0;
+  const paidTrashCost = runnerTrashCostForCard(state, cardId);
+  const payTrashCost = (): void => {
+    spendCredits(state, "runner", paidTrashCost, { for: "trash", cardId });
+  };
+  switch (means.kind) {
     case "basic":
-      return `Runner trashes accessed ${title} for ${paid.cost}¢ (CR ${CR.basicTrashAbility.number}).`;
-    case "printed_cost_from_stealth":
-      return `${state.cards[paid.means.sourceId]!.title} — trash accessed ${title} for stealth credits.`;
+      return {
+        cost: paidTrashCost,
+        pay: () => {
+          payTrashCost();
+          const additional = additionalCostToTrash(state, cardId);
+          if (additional) evalEffect({ state, sourceId: cardId }, additional);
+        },
+      };
     case "remove_paying_trash_cost":
-      return `Salsette Slums — pay ${paid.cost}¢: remove ${title} from the game.`;
+      return {
+        cost: paidTrashCost,
+        pay: () => {
+          state.turn.siSalsetteSlumsUsedThisTurn = true;
+          payTrashCost();
+        },
+      };
+    case "trash_grip_cards":
+      return { cost, pay: () => trashGripCards(state, means.sourceId) };
+    case "spend_virus_counter":
+      return {
+        cost,
+        pay: () => {
+          const imp = state.cards[means.sourceId]!;
+          imp.virusCounters = (imp.virusCounters ?? 0) - 1;
+          markAbilityUsed(state, imp.id, "imp-access-trash");
+        },
+      };
+    case "spend_virus_counters":
+      return {
+        cost,
+        pay: () => {
+          spendVirusCounters(state, state.cards[means.sourceId]!, means.amount);
+          state.turn.khumaloUsedThisTurn = true;
+        },
+      };
+    case "free_this_run":
+      // "0[credit]" is a cost, with its checkpoint (CR 1.16.1d, 1.16.3a).
+      return { cost: 0, pay: () => {} };
+    case "printed_cost_from_stealth":
+      return {
+        cost,
+        pay: () => {
+          const lamp = state.cards[means.sourceId]!;
+          removePowerCounters(state, lamp, 1);
+          payCost(
+            state,
+            "runner",
+            {
+              credits: printedRezOrPlayCost(card)!,
+              creditsFromStealthOnly: true,
+            },
+            "lampades-access-trash",
+            lamp,
+          );
+        },
+      };
+    case "trash_source_then_draw":
+      return {
+        cost,
+        pay: () => {
+          trashCard(state, means.sourceId, { by: "runner", cause: "cost" });
+        },
+      };
+    case "first_operation_free":
+    case "by_any_means":
+    case "ability_at_no_cost":
+      return null;
   }
 }
-// Stryker restore StringLiteral,ConditionalExpression,BlockStatement
+
+/** Carnivore's cost: the named cards from the grip, else its last ones. */
+function trashGripCards(state: GameState, sourceId: string): void {
+  const { gripCards, oncePerTurn } =
+    state.cards[sourceId]!.accessTrashFromGrip!;
+  const cost = (state.costCardIds ?? state.runner.hand).slice(-gripCards);
+  for (const id of cost) {
+    trashCard(state, id, { by: "runner", cause: "cost" });
+  }
+  if (oncePerTurn) state.turn.carnivoreAccessTrashUsed = true;
+}
+
+/**
+ * Trash the accessed card, the cost of the ability that does it being paid.
+ * An ability other than the basic one resolves its instruction to trash the
+ * card here, so an additional cost to trash it is asked for now and the trash
+ * waits for the answer (CR 1.16.10a, 1.16.10c).
+ */
+export function trashNowPaidFor(state: GameState, paid: PaidAccessTrash): void {
+  const { cardId, means } = paid;
+  if (chargesAdditionalCostApart(means) && !paid.additionalCost) {
+    const asked = askAdditionalTrashCost(state, {
+      cardId,
+      sourceId: "sourceId" in means ? means.sourceId : cardId,
+      paid: { op: "do", action: { kind: "mark_additional_trash_cost_paid" } },
+      notPaid: { op: "seq", effects: [] },
+    });
+    if (asked === "asked") {
+      state.pendingPaidAccess = { ...paid, additionalCost: "asked" };
+      return;
+    }
+    if (asked === "unpayable") return notTrashed(state, means);
+  }
+  if (paid.additionalCost === "asked") return notTrashed(state, means);
+  carryOutTrash(state, cardId, means, paid.cost);
+}
+
+/**
+ * Does this ability's instruction to trash the card charge an additional cost
+ * by itself? The basic trash ability pays it with the trash cost
+ * (CR 1.16.10b), Salsette Slums does not trash the card, and "at no cost"
+ * charges nothing (Credit Crash).
+ */
+function chargesAdditionalCostApart(means: AccessTrashMeans): boolean {
+  return (
+    means.kind !== "basic" &&
+    means.kind !== "remove_paying_trash_cost" &&
+    means.kind !== "ability_at_no_cost"
+  );
+}
+
+/** The additional cost was not paid, so the card stays where it is. */
+function notTrashed(state: GameState, means: AccessTrashMeans): void {
+  // By Any Means: "trash it and suffer 1 meat damage". The damage is still
+  // suffered (CR 1.2.4).
+  if (means.kind === "by_any_means") {
+    dealDamage(state, "meat", 1, "by-any-means");
+  }
+}
+
+// Stryker disable StringLiteral,ConditionalExpression,BlockStatement,LogicalOperator,OptionalChaining: log line only; tests check state, not the log (log-reading baseline)
+function howItWasTrashed(
+  state: GameState,
+  cardId: string,
+  means: AccessTrashMeans,
+  cost: number,
+): string {
+  const title = state.cards[cardId]!.title;
+  const source =
+    ("sourceId" in means && state.cards[means.sourceId]?.title) || "An ability";
+  switch (means.kind) {
+    case "basic":
+      return `Runner trashes accessed ${title} for ${cost}¢ (CR ${CR.basicTrashAbility.number}).`;
+    case "remove_paying_trash_cost":
+      return `${source} — pay ${cost}¢: remove ${title} from the game.`;
+    case "trash_grip_cards":
+      return `${source} — trash cards from grip to trash accessed ${title}.`;
+    case "spend_virus_counter":
+      return `${source} — spend virus counter to trash accessed ${title}.`;
+    case "spend_virus_counters":
+      return `${source} — spend ${means.amount} virus counter(s) to trash accessed ${title}.`;
+    case "free_this_run":
+      return `Demolition Run — trash accessed ${title} for 0¢.`;
+    case "printed_cost_from_stealth":
+      return `${source} — trash accessed ${title} for stealth credits.`;
+    case "trash_source_then_draw":
+      return `${source} — trash self to trash accessed ${title}.`;
+    case "first_operation_free":
+      return `${source} — trash ${title}, the first operation accessed this turn, at no cost.`;
+    case "by_any_means":
+      return `By Any Means — trash accessed ${title} (not Archives).`;
+    case "ability_at_no_cost":
+      return `${source} — trash accessed ${title} at no cost.`;
+  }
+}
+// Stryker restore StringLiteral,ConditionalExpression,BlockStatement,LogicalOperator,OptionalChaining
 
 /** The trash itself, its cost paid: trash the card, end the access, and note it. */
 function carryOutTrash(
@@ -896,20 +913,22 @@ function carryOutTrash(
   cardId: string,
   means: AccessTrashMeans,
   cost: number,
-  what: string,
 ): void {
   const run = state.run!;
+  const what = howItWasTrashed(state, cardId, means, cost);
   if (means.kind === "remove_paying_trash_cost") {
     // An installed card is uninstalled as it is removed (CR 8.5.1b, 4.9.2).
     removeCardFromGame(state, cardId);
+    // Stryker disable next-line CallExpression: equivalent: no trash cost is paid for a card in Archives (CR 7.1.5b), and for any other the access ends the same way in its last step
+    endAccessWithoutStealOrTrash(state, cardId);
   } else {
     // The trash procedure runs the replacements (Marilyn Campaign, Director
     // Haas), faces the card up (CR 4.4.6b) and fires the trash triggers
     // (CR 1.19.1).
     trashCard(state, cardId, { by: "runner", cause: "access" });
     run.breachStoleOrTrashed = true;
+    run.accessingCardId = null;
   }
-  run.accessingCardId = null;
   log(state, what);
   if (means.kind === "trash_source_then_draw") {
     const drew = drawOne(state, "runner") ? 1 : 0;

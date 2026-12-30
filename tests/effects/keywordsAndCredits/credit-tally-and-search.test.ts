@@ -14,6 +14,7 @@ import {
   validateEffectTree,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
+import { abilityCreditTally } from "../../../src/effects/keywordsAndCredits/creditTally.js";
 import { setZone } from "../../helpers/setup.js";
 
 /** Answer the open choice: a search is the Corp's pick (CR 8.7.2, 8.7.2e). */
@@ -600,4 +601,21 @@ describe("remove every tag", () => {
     );
     expect(s.runner.tags).toBe(3);
   });
+});
+
+describe("a tally with nothing to count is 0", () => {
+  const COUNTS = [
+    "source_advancement_counters",
+    "source_power_counters",
+    "source_virus_counters",
+    "bad_publicity_taken_this_way",
+  ] as const;
+  for (const count of COUNTS) {
+    it(`${count}, when the source is gone and nothing was taken`, () => {
+      expect(
+        abilityCreditTally(createInitialState(), "no-such-card", { count })
+          .amount,
+      ).toBe(0);
+    });
+  }
 });

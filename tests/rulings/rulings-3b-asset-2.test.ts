@@ -347,7 +347,7 @@ describe("Humanoid Resources (CR 5.2.2a, 9.11.4b, 8.5.5, 9.1.2a)", () => {
     expect(zone(s, "petty-cash-1")).toBe("corp:archives");
   });
 
-  it.skip("Humanoid Resources: used after another action, it cannot play Petty Cash (ruling 1; follow-up; filed, area 11, CR 5.2.2a: Petty Cash is offered and played, its play restriction is not checked)", () => {
+  it("Humanoid Resources: used after another action, it cannot play Petty Cash (ruling 1; follow-up; CR 5.2.2a)", () => {
     let s = humanoid(["petty-cash", "biotic-labor"], []);
     s = play(s, "biotic-labor-1");
     s = pass(s, (x) => x.timingKey === "corp.takeAction");
@@ -577,7 +577,7 @@ describe("Luana Campos (CR 10.1.1, 10.3.1d, 1.13.3, 9.1.9a, 1.8.4a, 1.13.13)", (
     expect(badPublicity(s)).toBe(0);
   });
 
-  it.skip("Luana Campos: the bad publicity taken when Extract trashes her lets Editorial Division search R&D for Too Big to Fail (ruling 5; filed, area 15, CR 10.6.1: the Corp takes the counter, but no search is offered)", () => {
+  it("Luana Campos: the bad publicity taken when Extract trashes her lets Editorial Division search R&D for Too Big to Fail (ruling 5; CR 10.6.1)", () => {
     let s = luana({
       corp: EDITORIAL,
       hq: ["extract"],

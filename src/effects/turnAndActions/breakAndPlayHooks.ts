@@ -1,4 +1,5 @@
 /** Hooks after a subroutine is broken and after an operation or event resolves, moved out of `effects/eval.ts`. */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { canPayForAbility } from "../keywordsAndCredits/paidOptions.js";
 import type { GameState } from "../../state/types/game.js";
 import { allSubroutinesBrokenByRunner } from "../../state/turnAndActions/break.js";
@@ -39,7 +40,7 @@ export function fireAfterBreakSubroutineHooks(
       const n = hw?.gainCreditsOnFirstFullyBreakEachTurn;
       if (!hw || typeof n !== "number" || n <= 0) continue;
       state.turn.ssFirstFullyBreakCreditsFired = true;
-      state.runner.credits += n;
+      gainCredits(state, "runner", n, rid);
       log(
         state,
         `${hw.title} — gain ${n}¢ (first full break this turn) → ${state.runner.credits}¢.`,
@@ -49,7 +50,7 @@ export function fireAfterBreakSubroutineHooks(
   }
   const ice = state.cards[enc.iceId];
   if (ice?.gainCreditWheneverRunnerBreaksSubroutine) {
-    state.corp.credits += 1;
+    gainCredits(state, "corp", 1, ice.id);
     log(
       state,
       `${ice.title} — gain 1¢ (subroutine broken) → ${state.corp.credits}¢.`,
@@ -63,7 +64,7 @@ export function fireAfterBreakSubroutineHooks(
       const up = state.cards[sid]!;
       const amt = up.gainCreditsOnBreakSubThisServerIfTagged;
       if (typeof amt !== "number") continue;
-      state.corp.credits += amt;
+      gainCredits(state, "corp", amt, sid);
       log(
         state,
         `${up.title} — gain ${amt}¢ (break while tagged) → ${state.corp.credits}¢.`,

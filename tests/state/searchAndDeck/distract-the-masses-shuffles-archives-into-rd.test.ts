@@ -228,7 +228,7 @@ describe("Distract the Masses: trash up to 2 from HQ, then shuffle up to 2 from 
     expect(s.corp.deck).toHaveLength(rdBefore + 1);
   });
 
-  it.skip("the Runner gains 2 credits and Distract the Masses ends removed from the game, not in Archives (card text, CR 4.9.2) (filed, area 13)", () => {
+  it("the Runner gains 2 credits and Distract the Masses ends removed from the game, not in Archives (card text, CR 4.9.2)", () => {
     let s = setUp(2, ["ice-wall"]);
     const before = snapshot(s);
     s = play(s, DTM);
@@ -246,7 +246,7 @@ describe("Distract the Masses: trash up to 2 from HQ, then shuffle up to 2 from 
     expect(s.corp.deck).not.toContain(DTM);
   });
 
-  it.skip("once it resolves, Distract the Masses is no longer in the Corp's play area: a card removed from the game is in that zone only (CR 4.9.2, CR 4.1.1c) (filed, area 13)", () => {
+  it("once it resolves, Distract the Masses is no longer in the Corp's play area: a card removed from the game is in that zone only (CR 4.9.2, CR 4.1.1c)", () => {
     let s = setUp(2, ["ice-wall"]);
     s = play(s, DTM);
     s = trashNone(s);

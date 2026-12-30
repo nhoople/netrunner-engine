@@ -295,14 +295,14 @@ function archivesOfThree(extra: string[]): GameState {
 }
 
 describe("Preemptive Action", () => {
-  it.skip("Preemptive Action: after it resolves the Corp's action phase ends, so the clicks left go unused (ruling 1; filed, area 13, CR 4.1.2b: a card is in both the play area and removed from game)", () => {
+  it("Preemptive Action: after it resolves the Corp's action phase ends, so the clicks left go unused (ruling 1; CR 4.1.2b)", () => {
     let s = archivesOfThree(["preemptive-action"]);
     expect(s.corp.clicks).toBeGreaterThanOrEqual(2);
     s = finishTerminal(play(s, "preemptive-action-1"));
     expectActionPhaseEnded(s);
   });
 
-  it.skip("Preemptive Action: played first with Subcontract, it ends the action phase, no second operation is played and Subcontract is trashed (ruling 1; follow-up; filed, area 13, CR 4.1.2b: a card is in both the play area and removed from game)", () => {
+  it("Preemptive Action: played first with Subcontract, it ends the action phase, no second operation is played and Subcontract is trashed (ruling 1; CR 4.1.2b)", () => {
     const s = archivesOfThree([
       "subcontract",
       "preemptive-action",
@@ -372,7 +372,7 @@ describe("Violet Level Clearance", () => {
 // ---------------------------------------------------------------------------
 
 describe("Product Recall", () => {
-  it.skip("Product Recall: the credits gained count Industrial Genomics' increase to the trash cost (ruling 3; filed, area 15, CR 1.2.1: the gain ignores the trash cost increase)", () => {
+  it("Product Recall: the credits gained count Industrial Genomics' increase to the trash cost (ruling 3; CR 1.2.1)", () => {
     let s = newGame({
       hq: [
         "pad-campaign",
@@ -952,7 +952,7 @@ function targetedMarketing(named: string, runnerCard: string): number {
 }
 
 describe("Targeted Marketing", () => {
-  it.skip("Targeted Marketing: the Corp gains nothing when the Runner plays the named current, which trashes Targeted Marketing first (ruling 2; filed, area 15, CR 1.2.1: it gains credits after the named current trashes it)", () => {
+  it("Targeted Marketing: the Corp gains nothing when the Runner plays the named current, which trashes Targeted Marketing first (ruling 2; CR 3.5.1b, 9.6.10)", () => {
     expect(targetedMarketing("employee-strike", "employee-strike")).toBe(0);
   });
 
@@ -1090,7 +1090,7 @@ function wakeUpCallTurn(before: string[], after: string[]): GameState {
 }
 
 describe("Wake Up Call", () => {
-  it.skip("Wake Up Call: the Runner trashes the chosen Jarogniew Mercs even with another resource installed (ruling 1; filed, area 13, CR 4.1.2b: a card is in both the play area and removed from game)", () => {
+  it("Wake Up Call: the Runner trashes the chosen Jarogniew Mercs even with another resource installed (ruling 1; CR 4.1.2b)", () => {
     let s = wakeUpCallTurn(["jarogniew-mercs"], ["fan-site"]);
     s = play(s, "wake-up-call-1");
     s = choose(s, "wuc:jarogniew-mercs-1");

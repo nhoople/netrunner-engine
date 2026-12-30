@@ -213,9 +213,10 @@ describe("Mitosis (CR 4.6.8f, 8.5.5, 9.11.4b, 9.1.2a)", () => {
     s = choose(s, "install-dest:__new_remote__");
     expect(serverOf(s, "ice-wall-1")).not.toBe(serverOf(s, "pad-campaign-1"));
     expect(remotes(s)).toHaveLength(2);
-    // Even if the Corp asks for the second card, there is nowhere to put it.
-    if (optionIds(s).includes("choose-card:nico-campaign-1"))
-      s = choose(s, "choose-card:nico-campaign-1");
+    // There is nowhere to put the second card, so it is not offered.
+    expect(s.pendingChoice?.sourceId).toBe("mitosis-1");
+    expect(optionIds(s)).toEqual(["choose-cards-done"]);
+    s = choose(s, "choose-cards-done");
     expect(s.pendingChoice).toBeNull();
     expect(s.corp.hand).toContain("nico-campaign-1");
     expect(remotes(s)).toHaveLength(2);
@@ -710,7 +711,7 @@ describe("Petty Cash (CR 5.2.1, 5.2.2a, 5.2.5a, 5.2.5b, 5.6.2b, 8.6.6d)", () => 
     expect(zone(s, PETTY)).toBe("corp:archives");
   });
 
-  it.skip("Petty Cash: control, after Biotic Labor an action is finished, so Humanoid Resources cannot play it (ruling 3; filed, area 11, CR 5.2.2a: Petty Cash is offered and played, its play restriction is not checked)", () => {
+  it("Petty Cash: control, after Biotic Labor an action is finished, so Humanoid Resources cannot play it (ruling 3; CR 5.2.2a)", () => {
     let s = toCorpAction(play(humanoid(), "biotic-labor-1"));
     expect(s.corp.clicks).toBe(4);
     expect(playable(s, PETTY)).toBe(false);
@@ -1359,6 +1360,33 @@ describe("Unleash (CR 8.6.7b, 10.3.4, 9.1.2a, 8.6.7f, 8.1.2, 1.15.2b, 1.15.3)", 
     s = choose(s, `unleash-sub:${TITHE}:0`);
     expect(s.pendingChoice).toBeNull();
     expect(s.runner.hand).toHaveLength(start.runner.hand.length - 1);
+  });
+
+  it("Unleash: Lycian Multi-Munition's subtypes are chosen as it is rezzed, before a subroutine is used (CR 8.1.2e, 9.1.2a)", () => {
+    const LYCIAN = "lycian-multi-munition-1";
+    let s = game({
+      hq: ["unleash", "lycian-multi-munition"],
+      grip: ["sure-gamble", "diesel"],
+    });
+    s = toCorpAction(toRunnerAction(corpInstall(s, LYCIAN, { ice: "hq" })));
+    s.runner.tags = 1; // how it came is not what the test is about
+    const credits = s.corp.credits;
+    s = play(s, UNLEASH);
+    s = choose(s, `unleash-rez:${LYCIAN}`);
+    expect(s.cards[LYCIAN]!.rezzed).toBe(true);
+    // Lycian asks first.
+    expect(s.pendingChoice?.sourceId).toBe(LYCIAN);
+    const labelled = (what: RegExp) =>
+      s.pendingChoice!.options.find((o) => what.test(o.label))!.id;
+    s = choose(s, labelled(/barrier/i));
+    expect(s.pendingChoice?.sourceId).toBe(LYCIAN);
+    s = choose(s, labelled(/done|stop|finish|no more/i));
+    // Then Unleash asks for a subroutine, once.
+    expect(optionIds(s)).toContain(`unleash-sub:${LYCIAN}:2`);
+    // "If this ice is a barrier, gain 1[credit] and end the run."
+    s = choose(s, `unleash-sub:${LYCIAN}:2`);
+    expect(s.pendingChoice).toBeNull();
+    expect(s.corp.credits).toBe(credits + 1);
   });
 });
 

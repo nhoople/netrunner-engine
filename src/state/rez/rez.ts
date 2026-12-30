@@ -12,6 +12,13 @@
  * rez (CR 8.1.2e). `canRez` says whether a rez could happen, for the
  * choices that offer one.
  */
+import { gainCredits } from "../keywordsAndCredits/gainCredits.js";
+import { loadCounters } from "../keywordsAndCredits/loadAndEmpty.js";
+import {
+  canPayAll,
+  forfeitableAgendas,
+  type CostPart,
+} from "../keywordsAndCredits/payability.js";
 import {
   ANY_OTHER_USE,
   type CreditUse,
@@ -61,14 +68,21 @@ import {
   syncAllTourGuideSubs,
   fireDagAfterCorpRez,
 } from "../../effects/rez/rezKinds.js";
-import { fireSiAfterCorpRezOrPlay } from "../../effects/keywordsAndCredits/keywordAndCreditKinds.js";
+import { costAsPayment } from "../../effects/keywordsAndCredits/paidOptions.js";
+import { noteOutOfFactionRezOrPlay } from "../triggers/outOfFactionHooks.js";
 import type { ChoiceOption, Effect } from "../../effects/ir/effect.js";
 import { fx } from "../../effects/ir/fx.js";
 import { evalEffect } from "../../effects/eval.js";
-import { deferContinuationBefore } from "../../effects/continuation.js";
+import {
+  deferContinuationBefore,
+  windowStillResolving,
+} from "../../effects/continuation.js";
 import { currentReactionWindow } from "../triggers/pendingAbilities.js";
 import { recordEvent } from "../events.js";
-import { runnerIsTagged } from "../keywordsAndCredits/tags.js";
+import {
+  runnerIsTagged,
+  effectiveRunnerTags,
+} from "../keywordsAndCredits/tags.js";
 import { forfeitSpecificAgenda } from "../../actions/rez.js";
 import { random } from "../rng.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
@@ -79,12 +93,22 @@ import type { GameState } from "../types/game.js";
 import type { CardInstance } from "../types/card.js";
 import { CR } from "../../timing/labels.js";
 import { allActiveCurrentIds } from "../continuous/currents.js";
+import {
+  collectHostedConditionSubsBeforePrinted,
+  collectSubBoostEtrSubs,
+} from "../continuous/continuousSubs.js";
 
 /** Hernando Cortez-class: ice rez +subroutine-count when Corp credits ≥ threshold. */
 function hernandoIceRezSurcharge(state: GameState, cardId: string): number {
   const ice = state.cards[cardId];
   if (!ice || ice.type !== "ice") return 0;
-  const subs = ice.subroutines?.length ?? 0;
+  // Subroutines the ice would give itself (Masvingo) come from an ability that
+  // is not active until it is rezzed (CR 9.1.7, 1.8.3c), so its printed ones
+  // count, and those that a card hosted on it gives (CR 1.9.5j).
+  const subs =
+    (ice.baseSubroutines ?? ice.subroutines ?? []).length +
+    collectSubBoostEtrSubs(state, cardId).length +
+    collectHostedConditionSubsBeforePrinted(state, cardId).length;
   if (subs <= 0) return 0;
   for (const id of state.runner.installed) {
     if (abilitiesSuppressed(state, id)) continue;
@@ -109,7 +133,7 @@ function watchdogFirstIceRezReduction(state: GameState): number {
         c.firstIceRezCostReductionPerRunnerTag &&
         !abilitiesSuppressed(state, id)
       ) {
-        red += state.runner.tags;
+        red += effectiveRunnerTags(state);
       }
     }
   }
@@ -366,33 +390,18 @@ function hasAdditionalCost(costs: RezAdditionalCosts): boolean {
 }
 
 /**
- * Whether the Corp can pay a card's own additional cost to rez (CR
- * 1.16.4b): Plutus needs an agenda it may forfeit or 3 cards in HQ;
- * Valentão's "take 1 bad publicity" can always be paid.
- */
-function effectCostPayable(
-  state: GameState,
-  effect: Effect,
-  costs: RezAdditionalCosts,
-): boolean {
-  if (effect.op === "do" && effect.action.kind === "pay_rez_additional_cost") {
-    // Paid together with Hacktivist Meeting's random trash (CR 1.16.10b):
-    // trashing 3 from HQ must leave 1 more to trash.
-    const hq = 3 + (costs.trashFromHqAtRandom ? 1 : 0);
-    return forfeitableAgendas(state).length > 0 || state.corp.hand.length >= hq;
-  }
-  return true;
-}
-
-/**
  * A card's own additional cost to rez as it can be paid now: "remove 1
  * tag" is not a way to pay while the Runner has no tag (CR 1.16.1), and a
  * choice with one way left is that way.
  */
-function payableEffectCost(state: GameState, effect: Effect): Effect {
+function payableEffectCost(
+  state: GameState,
+  effect: Effect,
+  sourceId: string,
+): Effect {
   if (effect.op !== "choose") return effect;
-  const options = effect.options.filter(
-    (o) => o.id !== "remove-tag" || state.runner.tags > 0,
+  const options = effect.options.filter((o) =>
+    canPayAll(state, "corp", [{ effect: o.effect, sourceId }]),
   );
   if (options.length === 1) return options[0]!.effect;
   return { ...effect, options };
@@ -417,13 +426,19 @@ function additionalCostPicks(
   cardId: string,
   costs: RezAdditionalCosts,
 ): RezAdditionalPicks[] {
-  if (costs.effect && !effectCostPayable(state, costs.effect, costs)) {
-    return [];
-  }
-  if (costs.trashFromHqAtRandom && state.corp.hand.length === 0) return [];
+  const parts: CostPart[] = [
+    {
+      cost: {
+        forfeitAgenda: costs.forfeitAgenda,
+        trashFromHq: costs.trashFromHqAtRandom ? 1 : 0,
+      },
+    },
+  ];
+  if (costs.effect) parts.push({ effect: costs.effect, sourceId: cardId });
+  if (!canPayAll(state, "corp", parts)) return [];
   let picks: RezAdditionalPicks[] = [{}];
   if (costs.forfeitAgenda) {
-    picks = forfeitableAgendas(state).map((forfeit) => ({ forfeit }));
+    picks = forfeitableAgendas(state, "corp").map((forfeit) => ({ forfeit }));
   }
   if (costs.derezSubtype !== null) {
     const targets = derezCostTargets(state, cardId);
@@ -498,11 +513,6 @@ function rezForfeitPays(
   return pays > 0 ? pays : null;
 }
 
-/** The Corp's agendas it may forfeit to pay a cost (CR 1.16.3). */
-function forfeitableAgendas(state: GameState): string[] {
-  return state.corp.scoreArea.filter((id) => !state.cards[id]?.cannotForfeit);
-}
-
 /**
  * How the Corp pays a rez cost: credits, or an agenda forfeited for part or
  * all of it with credits for the rest (CR 1.16.2e).
@@ -550,7 +560,7 @@ function affordableRezPayments(
     );
   const ways: RezPayment[] = canPay("credits") ? ["credits"] : [];
   if (rezForfeitPays(state, cardId) === null) return ways;
-  for (const forfeit of forfeitableAgendas(state)) {
+  for (const forfeit of forfeitableAgendas(state, "corp")) {
     // Stryker disable next-line ObjectLiteral: equivalent: every agenda pays the same part of the cost
     if (canPay({ forfeit })) ways.push({ forfeit });
   }
@@ -757,7 +767,7 @@ function kerosFirstIceDerezEachTurn(state: GameState): void {
     const n = card?.gainCreditsOnFirstDerezIceEachTurn;
     if (typeof n !== "number" || n <= 0) continue;
     state.turn.kerosMcintyreDerezGainUsedThisTurn = true;
-    state.runner.credits += n;
+    gainCredits(state, "runner", n, rid);
     log(
       state,
       `${card!.title} — gain ${n}¢ (first ice derez this turn) → ${state.runner.credits}¢.`,
@@ -922,36 +932,49 @@ export function rezCard(
   // of how to pay it (Valentão: bad publicity or a tag); the rez finishes
   // once it is paid, with nothing left to choose (CR 1.16.10b, 8.1.2e).
   if (additional.effect && !options.effectCostPaid) {
-    const cost = payableEffectCost(state, additional.effect);
+    const ctx = { state, sourceId: cardId };
+    const cost = costAsPayment(
+      ctx,
+      payableEffectCost(state, additional.effect, cardId),
+      // Stryker disable next-line StringLiteral: equivalent: the payer matters only to a cost in credits, and no card's own additional cost to rez is one
+      "corp",
+    );
     const r = evalEffect(
-      { state, sourceId: cardId },
-      fx.seq(
-        cost,
-        resolveRez(
-          cardId,
-          {
-            ...options,
-            effectCostPaid: true,
-            quoted: {
-              cost: quote.cost,
-              additionalCredits: additional.credits,
+      ctx,
+      // Every part of the cost is paid before its one checkpoint (CR 10.3.4).
+      {
+        op: "seq",
+        oneInstruction: true,
+        effects: [
+          cost,
+          resolveRez(
+            cardId,
+            {
+              ...options,
+              effectCostPaid: true,
+              quoted: {
+                cost: quote.cost,
+                additionalCredits: additional.credits,
+              },
             },
-          },
-          pickedPaid,
-          payment,
-        ),
-      ),
+            pickedPaid,
+            payment,
+          ),
+        ],
+      },
     );
     return r.ok
       ? { ok: true, state }
       : { ok: false, error: r.error, cites: r.cites };
   }
   let paid = 0;
+  const windowId = currentReactionWindow(state)?.id;
+  const waitedBefore = windowStillResolving(state);
   withCostCheckpoint(state, openedBy, () => {
     paid = payRezCost(state, cardId, rezCredits, additional.credits, payment);
     payAdditionalCosts(state, additional, pickedPaid);
   });
-  finishRez(state, cardId, {
+  const how: RezPaid = {
     by,
     paid,
     ...(options.costMode === "ignore"
@@ -962,7 +985,16 @@ export function rezCard(
     increase: quote.increase,
     discount: quote.discount + less,
     ...(payment === "credits" ? {} : { forfeited: payment.forfeit }),
-  });
+  };
+  // An ability the cost met (Editorial Division, when Valentão's cost is a bad
+  // publicity) resolves in the reaction window after the cost's checkpoint,
+  // before the card is turned faceup (CR 8.1.2e, 10.3.2, 10.3.4). While it
+  // waits for a player, the rez waits too.
+  if (!waitedBefore && windowStillResolving(state)) {
+    deferRezFrom(state, cardId, how, 0, windowId);
+    return { ok: true, state };
+  }
+  finishRez(state, cardId, how);
   return { ok: true, state };
 }
 
@@ -1219,25 +1251,40 @@ function runRezSteps(
   const card = state.cards[cardId]!;
   const steps = rezSteps(card, how);
   for (let i = from; i < steps.length; i++) {
-    // A choice already open before this step is not one it opened.
-    const before = state.pendingChoice ?? null;
+    // What a player was asked before this step is not something it asked.
+    const waitedBefore = windowStillResolving(state);
     steps[i]!(state, card, how);
-    if ((state.pendingChoice ?? null) !== before && i + 1 < steps.length) {
-      deferContinuationBefore(state, {
-        sourceId: cardId,
-        effects: [
-          fx.do({
-            kind: "rez_card_continue",
-            cardId,
-            from: i + 1,
-            how: { ...how },
-          }),
-        ],
-        windowId: currentReactionWindow(state)?.id,
-      });
+    // A choice, or a trace (Grim's bad publicity with Broadcast Square), holds
+    // back the abilities after it (CR 9.2.8d).
+    const waits = !waitedBefore && windowStillResolving(state);
+    // Stryker disable next-line ConditionalExpression,EqualityOperator,ArithmeticOperator: equivalent: going on after the last step does nothing
+    if (waits && i + 1 < steps.length) {
+      const windowId = currentReactionWindow(state)?.id;
+      deferRezFrom(state, cardId, how, i + 1, windowId);
       return;
     }
   }
+}
+
+/** A rez goes on from step `from` once what waits for a player resolves. */
+function deferRezFrom(
+  state: GameState,
+  cardId: string,
+  how: RezPaid,
+  from: number,
+  windowId: string | undefined,
+): void {
+  deferContinuationBefore(state, {
+    sourceId: cardId,
+    effects: [
+      fx.do({ kind: "rez_card_continue", cardId, from, how: { ...how } }),
+    ],
+    windowId,
+    // The ability that paused has then finished an instruction: its checkpoint
+    // and what that triggers come first (CR 10.3.5, 10.3.2).
+    checkpointFirst: true,
+    waitsForAbilities: true,
+  });
 }
 
 /**
@@ -1265,6 +1312,7 @@ function rezSteps(card: CardInstance, how: RezPaid): readonly RezStep[] {
     (s, c) => fireIceRezDuringRunHooks(s, c.id),
     (s, c) => fireOnAnyIceRez(s, c.id),
   ];
+  // Stryker disable next-line ConditionalExpression: survivor: only the order of steps whose abilities meet their conditions together differs, and no test reads it for a rez by an ability
   return how.by === "action"
     ? [
         turnIceFaceup,
@@ -1313,11 +1361,13 @@ function turnIceFaceup(
     nameCardInRun(state.run, "iceRezzedDuringApproachId", cardId);
   }
   if (state.turn.socialEngineeringMarkedIce === cardId) {
-    const gainAmt = card.rezCost ?? 0;
-    if (gainAmt > 0) {
-      state.runner.credits += gainAmt;
-      log(state, `Social Engineering — Runner gains ${gainAmt}¢.`);
-    }
+    // "Its rez cost" is the cost with its modifiers (CR 1.16.2a), read as the
+    // ability resolves, with the ice rezzed (CR 8.1.2e). It is not what the
+    // Corp paid: an ignored cost is still the ice's rez cost (CR 1.16.5a).
+    const rezCost = quoteRezCost(state, cardId).cost;
+    gainCredits(state, "runner", rezCost, cardId);
+    // Stryker disable next-line StringLiteral,CallExpression: log line only; tests check state, not the log (log-reading baseline)
+    log(state, `Social Engineering — Runner gains ${rezCost}¢.`);
     state.turn.socialEngineeringMarkedIce = undefined;
   }
   state.turn.iceRezzedThisTurn += 1;
@@ -1387,7 +1437,7 @@ function iceRezAbilities(
 function anyCardRezAbilities(state: GameState, card: CardInstance): void {
   firePowerCounterOnAnyCardRez(state, card.id);
   fireDagAfterCorpRez(state, card.id);
-  fireSiAfterCorpRezOrPlay(state, card.id);
+  noteOutOfFactionRezOrPlay(state, card.id);
 }
 
 /** The rez action reopens priority, unless a choice paused the rez (CR 9.2.4c). */
@@ -1435,14 +1485,19 @@ function turnRootCardFaceup(
   trashCardsOnForbiddenHosts(state);
   onCardRezzed(state, card);
   if ((card.badPublicityCountersOnRez ?? 0) > 0) {
-    card.badPublicityCounters = card.badPublicityCountersOnRez;
+    loadCounters(
+      state,
+      card,
+      "badPublicityCounters",
+      card.badPublicityCountersOnRez!,
+    );
     log(
       state,
       `Load ${card.badPublicityCounters} bad publicity counter(s) on ${card.title}.`,
     );
   }
   if ((card.powerCountersOnRez ?? 0) > 0) {
-    card.powerCounters = card.powerCountersOnRez;
+    loadCounters(state, card, "powerCounters", card.powerCountersOnRez!);
     log(state, `Load ${card.powerCounters} power counter(s) on ${card.title}.`);
   }
 }

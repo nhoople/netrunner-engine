@@ -20,13 +20,17 @@ import {
   noteEncounterEndIfRezzed,
   noteRunHooks,
 } from "../../state/run/runHooks.js";
+import { effectResolutionBlocked } from "../../effects/continuation.js";
 import { syncSubroutinesFromRecords } from "../../effects/abilityRecord.js";
 import { abilitiesSuppressed } from "../../state/continuous/abilities.js";
 import { agendaPointsFor } from "../../state/turnAndActions/scoring.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { CR } from "../labels.js";
 import { syncCorpHandSizeSubroutines } from "../../state/continuous/handSizeSubroutines.js";
-import { syncNextSubtypeEtrSubs } from "../../state/counters/powerCounters.js";
+import {
+  placePowerCounters,
+  syncNextSubtypeEtrSubs,
+} from "../../state/counters/powerCounters.js";
 import {
   ensureConditionalSubroutine,
   noteEncounterIce,
@@ -50,6 +54,7 @@ import {
   applyContinuousGainedSubs,
   firstDecl,
   collectBrainstormGripSubs,
+  STICK_AND_POKE_SUB_SUFFIX,
 } from "../../state/continuous/continuousSubs.js";
 import { syncAllTourGuideSubs } from "../../effects/rez/rezKinds.js";
 import { resolveIceSubtypes } from "../../state/continuous/continuousEffects.js";
@@ -75,7 +80,19 @@ import {
 } from "../subroutineOrder.js";
 import { armNestedBreachIfPending } from "../../state/access/access.js";
 import type { TimingStepDef } from "../graph.js";
+import type { GameState } from "../../state/types/game.js";
 import { encounterIce } from "../../state/run/run.js";
+
+/** The encountered ice has its own encounter ability, and nothing stops it. */
+function encounterAbilityReady(s: GameState, iceId: string): boolean {
+  return (
+    Boolean(s.cards[iceId]!.onEncounter) &&
+    !abilitiesSuppressed(s, iceId) &&
+    // Stryker disable next-line ArrayDeclaration: equivalent: an empty list and one with no real ice id read the same
+    !(s.run!.bypassedIceIds ?? []).includes(iceId) &&
+    !s.run!.skipOnEncounterOnce
+  );
+}
 
 export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
   "run.encounter": run(
@@ -132,6 +149,8 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           runState.reconJackOutOffered = true;
           const reconSrc = runState.runSourceId ?? iceId;
           noteInlineConditional(s, {
+            // Stryker disable next-line BooleanLiteral: equivalent: once the run has ended, its jack out does nothing
+            encounterBegins: true,
             cardId: reconSrc,
             abilityKey: "recon-may-jack-out-on-first-ice",
             controller: "runner",
@@ -151,6 +170,8 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           ) {
             s.turn.dagNeroSentryJackOutUsedThisTurn = true;
             noteInlineConditional(s, {
+              // Stryker disable next-line BooleanLiteral: equivalent: once the run has ended, its jack out does nothing
+              encounterBegins: true,
               cardId: idCard.id,
               abilityKey: "nero-may-jack-out-on-encounter-sentry",
               controller: "runner",
@@ -166,6 +187,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             const c = s.cards[heapId];
             if (!c?.mayInstallSelfFromHeapOnEncounterBarrier) continue;
             noteInlineConditional(s, {
+              encounterBegins: true,
               cardId: heapId,
               abilityKey: "paperclip-heap-install-on-encounter-barrier",
               controller: "runner",
@@ -213,6 +235,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             const c = s.cards[heapId];
             if (!c?.mayInstallSelfFromHeapOnEncounterCodeGate) continue;
             noteInlineConditional(s, {
+              encounterBegins: true,
               cardId: heapId,
               abilityKey: "black-orchestra-heap-install-on-encounter-code-gate",
               controller: "runner",
@@ -259,6 +282,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             const c = s.cards[heapId];
             if (!c?.mayInstallSelfFromHeapOnEncounterSentry) continue;
             noteInlineConditional(s, {
+              encounterBegins: true,
               cardId: heapId,
               abilityKey: "mkultra-heap-install-on-encounter-sentry",
               controller: "runner",
@@ -306,6 +330,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             const c = s.cards[rid];
             if (!c?.sifrMayZeroEncounterIceStrengthOncePerTurn) continue;
             noteInlineConditional(s, {
+              encounterBegins: true,
               cardId: rid,
               abilityKey: "sifr-may-zero-encounter-ice-strength",
               controller: "runner",
@@ -509,10 +534,10 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           // Encounter ice (CR 6.9.3a): note its hooks for 10.3.1a.
           noteRunHooks(s, "encounter_ice", { iceId });
           noteEncounterIce(s, iceId);
-          if (
-            (s.turn.encounterAbilityPending ?? []).length > 0 ||
-            (s.turn.inlineConditionalPending ?? []).length > 0
-          ) {
+          // On the Corp's turn the ice's own ability comes first, so the
+          // Runner's wait for the window it opens below (CR 9.2.8b).
+          if (!(s.activeSide === "corp" && encounterAbilityReady(s, iceId))) {
+            // Stryker disable next-line StringLiteral: equivalent: the name is only a label for the checkpoint
             checkpointAfterInstruction(s, "run.encounter");
           }
           if (runState.markerExtraEtrNextIce) {
@@ -554,6 +579,8 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
         ) {
           const dianaSrc = runState.runSourceId ?? iceId;
           noteInlineConditional(s, {
+            // Stryker disable next-line BooleanLiteral: survivor: nothing that ends the run resolves before it: the Runner's abilities come before the Corp's (CR 9.2.8d)
+            encounterBegins: true,
             cardId: dianaSrc,
             abilityKey: "dianas-hunt-may-install-program-on-encounter",
             controller: "runner",
@@ -755,7 +782,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
             if (!syn) continue;
             s.turn.stickAndPokeUsedThisTurn = true;
             const synSub = {
-              id: `${ice.defId}-stick-and-poke`,
+              id: `${ice.defId}${STICK_AND_POKE_SUB_SUFFIX}`,
               text: syn.text,
               effect: structuredClone(syn.effect),
             };
@@ -959,16 +986,14 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           );
         }
         syncHostedSubBoost(s, iceId);
-        if (
-          ice.onEncounter &&
-          !abilitiesSuppressed(s, iceId) &&
-          !(runState.bypassedIceIds ?? []).includes(iceId) &&
-          !runState.skipOnEncounterOnce
-        ) {
-          // Defer while a bypass can end this encounter (CR 9.2.8f), or for
-          // when_encountered_interrupt (AirbladeX). Otherwise fire now.
+        if (encounterAbilityReady(s, iceId)) {
+          // Defer while the Runner answers an ability met by the same
+          // encounter (CR 9.2.8b), while a bypass can end this encounter
+          // (CR 9.2.8f), or for when_encountered_interrupt (AirbladeX).
+          // Otherwise fire now.
           runState.encounter!.onEncounterPending = true;
           if (
+            !s.pendingChoice &&
             !runnerHasWhenEncounteredInterrupt(s) &&
             !chosenIceBypassOffered(s, iceId) &&
             !securityNexusTraceOffered(s)
@@ -1299,13 +1324,18 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
         const srcId = runState.runSourceId;
         if (n > 0 && srcId && s.cards[srcId]) {
           const src = s.cards[srcId]!;
-          src.powerCounters = (src.powerCounters ?? 0) + n;
+          placePowerCounters(s, src, n);
           log(
             s,
             `Place ${n} power counter(s) on ${src.title} → ${src.powerCounters}.`,
           );
         }
         runState.subroutineResolvedThisRun = true;
+        // CR 9.11.2, 10.3.5: abilities that met their conditions during this
+        // subroutine resolve before the next one does.
+        if (!effectResolutionBlocked(s) && !s.pendingEffectContinuation)
+          // Stryker disable next-line StringLiteral: equivalent: the name is only a label for the checkpoint
+          checkpointAfterInstruction(s, "run.resolveSub");
       },
     },
   ),

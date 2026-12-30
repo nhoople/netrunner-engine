@@ -562,7 +562,7 @@ describe("Scrubber", () => {
     };
     const control = po(4);
     let c = must(control, paidAbility(control, "po-1")!);
-    if (c.pendingChoice) c = pick(c, "root-1");
+    if (c.pendingChoice) c = pick(c, "cost-x:4");
     expect(c.corp.discardPile).toContain("root-1");
     const b = po(2);
     const use = paidAbility(b, "po-1");
@@ -571,6 +571,7 @@ describe("Scrubber", () => {
       const after = r.ok ? r.state : b;
       const options = after.pendingChoice ? optionIds(after) : [];
       expect(options.some((id) => id.includes("root-1"))).toBe(false);
+      expect(options).not.toContain("cost-x:4");
       expect(after.corp.discardPile).not.toContain("root-1");
     }
   });

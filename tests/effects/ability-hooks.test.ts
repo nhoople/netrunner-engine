@@ -31,6 +31,20 @@ const WRITERS = new Set([
 /** The state types in `src/state/types/`, which declare the hooks too. */
 const WRITER_DIRS = new Set([join(process.cwd(), "src/state/types")]);
 
+/**
+ * Hooks no procedure needs, because a rule or the card's other ability already
+ * does what they say. The
+ * card data drops them in cut C, and then the entry here must go too.
+ */
+const RESTATES_A_RULE = new Map([
+  // Its own turn-begin ability (trash another installed card, gain 3) is all of it.
+  ["aesopPawnshop", "aesops-pawnshop"],
+  // CR 1.9.4: a counter a card is only considered to have cannot be removed.
+  ["corpAdditionalBadPublicityCannotBeRemoved", "corporate-scandal"],
+  // Its "when it is empty" ability already trashes it, whichever option is taken.
+  ["trashWhenPowerCountersEmpty", "rex-campaign"],
+]);
+
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
@@ -134,6 +148,8 @@ describe("ability hooks are read by a procedure", () => {
       if (pattern.test(readers)) continue;
       dead.push(`${hook} (${ids.join(", ")})`);
     }
-    expect(dead).toEqual([]);
+    expect(dead).toEqual(
+      [...RESTATES_A_RULE].map(([hook, ids]) => `${hook} (${ids})`),
+    );
   });
 });

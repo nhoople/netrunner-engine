@@ -268,6 +268,7 @@ export function markInlineConditional(
       mandatory: m.mandatory,
       independentOfSource: m.independentOfSource,
       ...(m.sourceHiddenFromOpponent ? { sourceHiddenFromOpponent: true } : {}),
+      ...(m.encounterBegins ? { encounterBegins: true } : {}),
       payload: {
         kind: "inline_conditional",
         effect: m.effect,

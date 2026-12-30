@@ -668,6 +668,10 @@ function adrianSeis(corpBid: 0 | 1): Line {
   s = walk(s, bidding, { rez: [card] });
   s = step(s, { type: "psi_runner_bid", amount: 0 });
   s = step(s, { type: "psi_corp_bid", amount: corpBid });
+
+  // The Runner's own ability of the same window is answered before the bids'
+  // outcome goes on (CR 9.2.8d).
+  s = pick(s, "breach");
   return movedByHand(card, s, "corp:hq", "server:hq:root");
 }
 

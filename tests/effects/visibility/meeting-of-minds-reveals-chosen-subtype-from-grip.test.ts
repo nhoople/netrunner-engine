@@ -81,6 +81,9 @@ describe("Meeting of Minds offers only grip cards of the chosen subtype to revea
     let s = played.s;
 
     expect(s.pendingChoice?.chooser).toBe("runner");
+    expect(s.pendingChoice?.prompt).toContain(
+      "reveal from the grip (connection)",
+    );
     const cardOptions = (s.pendingChoice?.options ?? []).filter((o) =>
       CARD_OPTION.test(o.id),
     );

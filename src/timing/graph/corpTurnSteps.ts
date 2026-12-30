@@ -1,4 +1,5 @@
 /** The Corp's turn (CR 11.2): draw phase, action phase, discard phase; part of STEPS in timing/graph.ts. */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { derezCard } from "../../state/rez/rez.js";
 import { isCardActive } from "../../state/continuous/active.js";
 import { trashFlameOutHostedPrograms } from "../../state/cardFlags/staticFlags.js";
@@ -284,6 +285,7 @@ export const CORP_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
           noteCorpOnTurnBeginIfRunnerTagged(s, id);
         }
         for (const id of s.runner.installed) {
+          // Stryker disable next-line CallExpression: equivalent: no card in the pinned data has such an ability
           noteOnCorpTurnBeginIfRunnerUntagged(s, id);
         }
         for (const id of s.runner.installed) {
@@ -419,7 +421,7 @@ export const CORP_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
           !abilitiesSuppressed(s, idCard.id) &&
           s.corp.discardPile.some((id) => !s.cards[id].faceup)
         ) {
-          s.corp.credits += facedownGain;
+          gainCredits(s, "corp", facedownGain, idCard.id);
           log(
             s,
             `${idCard.title} — gain ${facedownGain}¢ (facedown Archives).`,

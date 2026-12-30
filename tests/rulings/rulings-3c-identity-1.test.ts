@@ -1156,7 +1156,12 @@ describe("Ob Superheavy Logistics: Extract. Export. Excel. (CR 1.16.10b, 1.16.10
     expect(servers).toContain(`install-dest:${remote}`);
     const after = pick(s, `install-dest:${remote}`);
     expect(zone(after, "amaze-amusements-1")).toBe(`server:${remote}:root`);
-    expect(after.cards["amaze-amusements-1"]!.rezzed).toBe(true);
+    // The Runner says whether it may be accessed at the checkpoint after the
+    // rez cost is paid, and only then is it turned faceup (CR 8.1.2e, 10.3.1j).
+    expect(after.pendingChoice?.chooser).toBe("runner");
+    expect(after.cards["amaze-amusements-1"]!.rezzed).toBe(false);
+    const said = pick(after, "root-access:no");
+    expect(said.cards["amaze-amusements-1"]!.rezzed).toBe(true);
   });
 
   it.skip("Ob Superheavy Logistics: control, AMAZE Amusements installed in the remote that Ice Wall keeps gives 2 tags as the run ends (ruling 25; filed, area 10, CR 9.6.5b: AMAZE Amusements that enters play during the run gives no tags)", () => {
@@ -1485,7 +1490,7 @@ describe("Sebastião Souza Pessoa: Activist Organizer (CR 1.9.4, 9.6.6a, 10.5.1,
     return s;
   }
 
-  it.skip("Sebastião Souza Pessoa: with Acme Consulting's additional tag at the outermost ice he already had a tag, so Funhouse's tag offers no install (ruling 1; filed, area 15, CR 1.9.4: the additional tag is not counted, so the install is offered)", () => {
+  it("Sebastião Souza Pessoa: with Acme Consulting's additional tag at the outermost ice he already had a tag, so Funhouse's tag offers no install (ruling 1)", () => {
     const s = acmeFunhouse(true);
     // The next question is Funhouse's subroutine, not his install.
     expect(chooserCard(s)).toBe("funhouse-1");
@@ -1645,10 +1650,14 @@ describe("The Zwicky Group: Invisible Hands (CR 9.6.5a, 9.11.3, 10.3.5)", () => 
     return s;
   }
 
-  it.skip("The Zwicky Group: its extra draw is offered only after Mindscaping's 4 credits and 2 cards (ruling 1; filed, area 11, CR 9.11.3: it is offered between the credits and the draw)", () => {
-    expect(mindscaping().corp.hand).toEqual(
-      expect.arrayContaining(["ice-wall-1", "enigma-1"]),
-    );
+  it("The Zwicky Group: its extra draw is offered only after Mindscaping's 4 credits and 2 cards (ruling 1, CR 9.11.3)", () => {
+    // The 2 cards count as drawn while they are set aside (CR 8.4.5a), and the
+    // offer opens at the draw's checkpoint (CR 8.4.5b).
+    const s = mindscaping();
+    for (const id of ["ice-wall-1", "enigma-1"]) {
+      expect(s.cards[id]!.zone).toBe("corp:set-aside");
+    }
+    expect(s.corp.deck.slice(0, 2)).toEqual(["pad-campaign-1", "vanilla-1"]);
   });
 
   it("The Zwicky Group: the card drawn with the identity can be the one Mindscaping puts back on R&D (ruling 1)", () => {

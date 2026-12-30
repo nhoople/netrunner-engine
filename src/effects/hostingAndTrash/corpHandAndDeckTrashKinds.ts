@@ -2,6 +2,8 @@
  * Primitive kinds for trashing and discarding Corp cards from HQ and R&D. The
  * kind registry (`applyCoreKinds`) dispatches here.
  */
+import { powerCountersOnSource } from "../../state/counters/powerCounters.js";
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { carryEarlierNames } from "../../state/visibility/runCardNames.js";
 import { canRez, rezOptionLabel } from "../../state/rez/rez.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
@@ -645,7 +647,7 @@ export function applyCorpHandAndDeckTrashKinds(
     }
     case "trash_hq_gain_credits_finalize": {
       const n = state.turn.reuseTrashedFromHq ?? 0;
-      state.corp.credits += n * 2;
+      gainCredits(state, "corp", n * 2, sourceId);
       log(state, `Reuse — gain ${n * 2}¢ for ${n} trashed HQ card(s).`);
       state.turn.reuseTrashedFromHq = undefined;
       return { ok: true };
@@ -730,7 +732,7 @@ export function applyCorpHandAndDeckTrashKinds(
     }
 
     case "trash_random_hq_per_power_on_self": {
-      const n = source?.powerCounters ?? 0;
+      const n = powerCountersOnSource(state, sourceId);
       if (n <= 0 || state.corp.hand.length === 0) {
         log(state, `Clan Vengeance — no power / empty HQ.`);
         return { ok: true };

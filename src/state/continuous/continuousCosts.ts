@@ -2,6 +2,7 @@
  * Continuous cost modifiers (framework migration M5 residual).
  * Collect/solve over stub helpers so rez and install consumers share one layer.
  */
+import { runnerLink } from "../keywordsAndCredits/link.js";
 import {
   continuousIceRezCostIncrease,
   continuousIceRezCostReduction,
@@ -164,9 +165,7 @@ export function collectRunnerInstallCostDeltas(
       ),
     );
   }
-  if ((card.installCostReductionPerLink ?? 0) > 0 && state.runner.link > 0) {
-    push(-(card.installCostReductionPerLink! * state.runner.link));
-  }
+  push(-((card.installCostReductionPerLink ?? 0) * runnerLink(state)));
 
   if (card.type === "program" && state.turn.programsInstalledThisTurn === 0) {
     for (const id of state.runner.installed) {

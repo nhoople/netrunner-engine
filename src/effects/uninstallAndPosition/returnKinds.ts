@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is return.
  * The effect switch in eval.ts dispatches here.
  */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { canPayForAbility } from "../keywordsAndCredits/paidOptions.js";
 import { markNotRezzed } from "../../state/rez/active.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
@@ -78,7 +79,7 @@ export function applyReturnKinds(
         return { ok: true };
       }
       if (rez > 0) {
-        state.corp.credits += rez;
+        gainCredits(state, "corp", rez, sourceId);
       }
       log(state, `Add ${card.title} to HQ; Corp gains ${rez}¢ (rez cost).`);
       return { ok: true };

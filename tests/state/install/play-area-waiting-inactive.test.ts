@@ -40,8 +40,9 @@ describe("A card waiting to be installed is not active (CR 8.5.16a, 1.8.3a)", ()
     expect(s.cards["bcp-1"]!.zone).toBe("corp:play-area");
     expect(activeInPlayArea(s, "bcp-1")).toBe(false);
     onRunnerEventPlayed(s, "ij-1");
-    expect(s.turn.betterCitizenFiredThisTurn).toBeFalsy();
     expect(s.pendingChoice ?? null).toBeNull();
+    // The first time each turn counts though no copy was active (CR 9.6.5c).
+    expect(s.turn.betterCitizenFiredThisTurn).toBe(true);
   });
 
   it("the event being played is active in the play area", () => {

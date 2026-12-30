@@ -12,7 +12,10 @@ import {
   PREDICATE_ENTERED_BREACHED_ROOT,
 } from "../state/triggers/triggerPredicates.js";
 import { clearAppliedReplacements } from "../state/triggers/replacements.js";
-import { removeRevertedHostDurations } from "../state/triggers/hostDuration.js";
+import {
+  noteOriginalDurationsPassed,
+  syncHostDurationReplacements,
+} from "../state/triggers/hostDuration.js";
 import { trashDurationPassedCurrents } from "../state/continuous/currents.js";
 import { CR } from "../timing/labels.js";
 import { expireLingeringEffects } from "../state/continuous/lingeringEffects.js";
@@ -25,7 +28,10 @@ import {
   programMemoryCosts,
 } from "../state/turnAndActions/turn.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
-import { ceaseVacantPositions } from "../state/uninstallAndPosition/uninstall.js";
+import {
+  ceaseVacantPositions,
+  clearCounters,
+} from "../state/uninstallAndPosition/uninstall.js";
 import { getCardDef } from "../cards/load.js";
 import { returnHostedIdentityToOutsideGame } from "../state/setupAndEnd/additionalIdentities.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
@@ -68,8 +74,8 @@ export function noteRootEntriesFromZoneDiff(
  */
 export function removeExpiredDurationAbilities(state: GameState): void {
   clearAppliedReplacements(state);
-  let removed = removeRevertedHostDurations(state);
-  removed += trashDurationPassedCurrents(state);
+  syncHostDurationReplacements(state);
+  let removed = trashDurationPassedCurrents(state);
   const afterEncounter = currentCheckpoint(state)?.cites.some(
     (cite) => cite.number === CR.encounterIcePhase.number,
   );
@@ -79,13 +85,18 @@ export function removeExpiredDurationAbilities(state: GameState): void {
   if (endedTurn) {
     state.turn.turnDurationsPassed = undefined;
   }
+  // A run that ends ends the encounter in progress with it (CR 6.1.4,
+  // 6.9.6), so its encounter durations pass at this checkpoint too.
+  const passedEncounter = Boolean(afterEncounter && state.run) || passedRun;
+  noteOriginalDurationsPassed(state, {
+    encounter: passedEncounter,
+    run: passedRun,
+  });
   // Registry lingerings (CR 9.10.1) expire alongside ad-hoc duration fields.
   removed += expireLingeringEffects(state, {
     turn: endedTurn,
     run: passedRun,
-    // A run that ends ends the encounter in progress with it (CR 6.1.4,
-    // 6.9.6), so its encounter durations pass at this checkpoint too.
-    encounter: Boolean(afterEncounter && state.run) || passedRun,
+    encounter: passedEncounter,
     untilCheckpoint: true,
   });
   if (removed === 0) {
@@ -124,7 +135,9 @@ export function checkUniqueness(state: GameState): void {
   const trashIds = new Set<string>();
   const uniques = new Map<string, CardInstance[]>();
   for (const card of active) {
-    if (!card.unique) continue;
+    // A card added "as an agenda" lost its printed properties, the unique mark
+    // among them (CR 10.1.3); so did one turned into a counter (CR 10.1.4).
+    if (!card.unique || card.convertedInto) continue;
     const group = uniques.get(card.title) ?? [];
     group.push(card);
     uniques.set(card.title, group);
@@ -247,7 +260,7 @@ export function checkHostedOnAgenda(state: GameState): void {
       trashed += 1;
     }
     trashed += discardPileCounters(agenda);
-    clearDiscardPileCounters(agenda);
+    clearCounters(agenda);
   }
   if (trashed === 0) {
     log(
@@ -493,7 +506,7 @@ export function checkDiscardPileCounters(state: GameState): void {
     if (sitting === 0) continue;
     if (state.run && state.run.runSourceId === id) continue;
     returned += sitting;
-    clearDiscardPileCounters(card);
+    clearCounters(card);
   }
   if (returned === 0) {
     log(
@@ -506,16 +519,6 @@ export function checkDiscardPileCounters(state: GameState): void {
     state,
     `Discard pile counters checked (CR ${CR.checkpointDiscardPileCounters.number}); ${returned} return to the bank.`,
   );
-}
-
-function clearDiscardPileCounters(card: CardInstance): void {
-  card.advancementCounters = 0;
-  card.virusCounters = 0;
-  card.powerCounters = 0;
-  card.agendaCounters = 0;
-  card.badPublicityCounters = 0;
-  card.hostedCredits = 0;
-  card.recurringCredits = 0;
 }
 
 function discardPileCounters(card: CardInstance): number {

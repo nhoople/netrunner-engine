@@ -29,6 +29,8 @@ export function createPendingAbilityInstance(
     independentOfSource?: boolean;
     /** Unknown to the other player wherever its source goes (CR 10.2.2a). */
     sourceHiddenFromOpponent?: boolean;
+    /** Met as an encounter began (CR 6.8.2b). */
+    encounterBegins?: boolean;
   },
 ): PendingAbilityInstance {
   const instance: PendingAbilityInstance = {
@@ -47,6 +49,7 @@ export function createPendingAbilityInstance(
     ...(args.sourceHiddenFromOpponent
       ? { sourceHiddenFromOpponent: true }
       : {}),
+    ...(args.encounterBegins ? { encounterBegins: true } : {}),
   };
   state.pendingAbilities.push(instance);
   return instance;

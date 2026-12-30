@@ -3,6 +3,8 @@
  * cards faceup or facedown. The kind registry (`applyCoreKinds`) dispatches
  * here.
  */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
+import { removePowerCounters } from "../../state/counters/powerCounters.js";
 import { placeRecurringCredits } from "../../state/keywordsAndCredits/recurringCredits.js";
 import {
   canPayForAbility,
@@ -414,24 +416,36 @@ export function applyVisibilityKinds(
       // Revealed cards are shown to both players and stay hidden in HQ
       // afterwards (CR 1.21.3).
       const revealed = state.corp.hand.filter((id) => id !== kept);
-      state.corp.credits += 7;
       revealCards(state, revealed, sourceId);
       log(
         state,
         revealed.length > 0
-          ? `Peer Review — the rest of HQ is revealed; gain 7¢ → ${state.corp.credits}¢.`
-          : `Peer Review — no card in HQ to reveal; gain 7¢ → ${state.corp.credits}¢.`,
+          ? `${state.cards[sourceId]!.title} — the rest of HQ is revealed.`
+          : `${state.cards[sourceId]!.title} — no card in HQ to reveal.`,
       );
       // "You may install 1 card from HQ in the root of a remote server":
-      // an existing one or a new one (CR 8.5.2a, 8.5.16).
+      // an existing one or a new one (CR 8.5.2a, 8.5.16). Each sentence is an
+      // instruction: what the reveal and the gain trigger resolves before the
+      // next one (CR 9.11.3, 10.3.5).
       return evalEffect(ctx, {
-        op: "do",
-        action: {
-          kind: "install_corp_card",
-          cardTypes: ["agenda", "asset", "upgrade"],
-          serverKind: "remote",
-          inRoot: true,
-        },
+        op: "seq",
+        oneInstruction: false,
+        effects: [
+          { op: "seq", effects: [] },
+          {
+            op: "do",
+            // Stryker disable next-line StringLiteral: equivalent: with no side named, the card's own side gains, and it is the Corp's
+            action: { kind: "gain_credits", side: "corp", amount: 7 },
+          },
+          {
+            op: "do",
+            action: {
+              kind: "install_corp_card",
+              cardTypes: ["agenda", "asset", "upgrade"],
+              serverKind: "remote",
+            },
+          },
+        ],
       });
     }
 
@@ -983,7 +997,7 @@ export function applyVisibilityKinds(
       }
       state.runner.hand.push(...toGrip);
       for (const id of toGrip) state.cards[id]!.zone = "runner:grip";
-      state.runner.credits += gained;
+      gainCredits(state, "runner", gained, sourceId);
       log(
         state,
         `Inject — trash ${gained} program(s), gain ${gained}¢, ${toGrip.length} to grip.`,
@@ -1025,6 +1039,9 @@ export function applyVisibilityKinds(
         1;
       const target = state.cards[cardId];
       if (!target) return { ok: true };
+      const expose = fx.do({ kind: "expose_419", cardId });
+      // A cost the Corp cannot pay is not offered (CR 1.16.11b).
+      if (!canPayForAbility(ctx, "corp", cost)) return evalEffect(ctx, expose);
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
@@ -1040,10 +1057,7 @@ export function applyVisibilityKinds(
           {
             id: "expose",
             label: `Allow expose of ${target.title}`,
-            effect: fx.do({
-              kind: "expose_419",
-              cardId,
-            }),
+            effect: expose,
           },
         ],
       });
@@ -1122,7 +1136,7 @@ export function applyVisibilityKinds(
         (state.turn.exposureCounts?.[cardId] ?? 0) >
         (action.exposuresBefore ?? 0);
       if (c && exposed && c.type === cardType) {
-        state.runner.credits += 5;
+        gainCredits(state, "runner", 5, sourceId);
         log(
           state,
           `Falsified Credentials — the exposed card is ${cardType}; gain 5¢ → ${state.runner.credits}¢.`,
@@ -1220,7 +1234,7 @@ export function applyVisibilityKinds(
         log(state, `Lakshmi Smartfabrics — not enough power counters.`);
         return { ok: true };
       }
-      source.powerCounters = power - x;
+      removePowerCounters(state, source, x);
       const defId = card.defId ?? id;
       state.turn.bfCannotStealAgendaDefIds = [
         ...(state.turn.bfCannotStealAgendaDefIds ?? []),
@@ -1503,6 +1517,7 @@ export function applyVisibilityKinds(
       const agendas = state.corp.hand.filter((id) => {
         const c = state.cards[id];
         return (
+          // Stryker disable next-line OptionalChaining: equivalent: every card in HQ is in the game's cards
           c?.type === "agenda" &&
           effectiveAdvancementRequirement(state, c) <= planBAdv
         );
@@ -1686,7 +1701,7 @@ export function applyVisibilityKinds(
         revealCards(state, [card.id], sourceId);
         log(state, `Aeneas Informant — reveal ${card.title}.`);
       }
-      state.runner.credits += 1;
+      gainCredits(state, "runner", 1, sourceId);
       log(state, `Aeneas Informant — gain 1¢ → ${state.runner.credits}¢.`);
       return { ok: true };
     }

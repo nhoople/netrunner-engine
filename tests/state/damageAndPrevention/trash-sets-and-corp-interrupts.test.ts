@@ -96,11 +96,19 @@ describe("Skorpios Defense Systems sees the cards trashed together as one set (C
     dealDamage(s, "net", 3, s.corp.identityId);
     s = must(s, { type: "choose_option", optionId: "skorpios-rfg:sg-1" });
     // Buffer Drive's "1 or more cards" is met once, by the whole set.
-    expect(s.turn.bufferDriveGripStackTrashMetPending).toBe(true);
-    expect([...(s.turn.pendingGripOrStackTrashBatchIds ?? [])].sort()).toEqual([
-      "ihw",
-      "sg-2",
+    expect(s.pendingChoice).toMatchObject({
+      sourceId: "bd-1",
+      chooser: "runner",
+    });
+    expect(s.pendingChoice!.options.map((o) => o.id).sort()).toEqual([
+      "batch-bottom:ihw",
+      "batch-bottom:sg-2",
+      "decline",
     ]);
+    s = must(s, { type: "choose_option", optionId: "batch-bottom:ihw" });
+    expect(s.runner.deck.at(-1)).toBe("ihw");
+    // The other card of the set gets no second offer.
+    expect(s.pendingChoice).toBeFalsy();
   });
 });
 
@@ -292,5 +300,19 @@ describe("Marilyn Campaign when the Corp cannot be asked (CR 9.6.9c)", () => {
     s = must(s, { type: "choose_option", optionId: "marilyn-rd:mc-1" });
     expect(s.cards["mc-1"]?.zone).toBe("corp:rd");
     expect(s.turn.pendingMarilynTrash).toBeUndefined();
+  });
+});
+
+describe("letting a trash go ahead when none is waiting", () => {
+  it("is refused, naming the trashing rule, and changes nothing (CR 1.19.1)", () => {
+    const s = runnerTurn(fresh());
+    const before = JSON.stringify(s);
+    const result = applyAction(s, { type: "accept_installed_trash" });
+    expect(result).toMatchObject({
+      ok: false,
+      error: "No pending installed trash.",
+      cites: [{ number: "1.19.1" }],
+    });
+    expect(JSON.stringify(s)).toBe(before);
   });
 });

@@ -2,12 +2,16 @@
  * Primitive kinds for trashing installed Runner cards. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
+import { badPublicityCounters } from "../../state/keywordsAndCredits/badPublicity.js";
+import { effectiveRunnerTags } from "../../state/keywordsAndCredits/tags.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { facedownInstalledRunnerCard } from "../../state/continuous/active.js";
 import { CR } from "../../timing/labels.js";
 import {
   controllerOf,
   trashCard,
+  trashAllTogether,
   trashCardsTogether,
   whoTrashes,
 } from "../../state/hostingAndTrash/trash.js";
@@ -168,13 +172,21 @@ export function applyRunnerInstalledTrashKinds(
         return { ok: true };
       }
       // Trashed together (CR 9.12.2a).
-      const trashed = trashCardsTogether(state, targets, {
-        by: whoTrashes(state, sourceId, targets[0]!),
-      });
-      log(
+      const trashed = trashAllTogether(
         state,
-        `Trash ${trashed.length} installed resource(s) (CR ${CR.trashing.number}).`,
+        {
+          installed: [{ type: "resource", withAnySubtype: action.subtypes }],
+        },
+        { by: whoTrashes(state, sourceId, targets[0]!) },
       );
+      // Each card's trash is logged once the Runner has decided what to save.
+      // Stryker disable next-line ConditionalExpression,BooleanLiteral,BlockStatement: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)
+      if (!state.trashingTogether) {
+        log(
+          state,
+          `Trash ${trashed.length} installed resource(s) (CR ${CR.trashing.number}).`,
+        );
+      }
       return { ok: true };
     }
 
@@ -510,58 +522,50 @@ export function applyRunnerInstalledTrashKinds(
     }
 
     case "trash_up_to_n_resources": {
-      const remaining =
-        typeof action.remaining === "number" ? action.remaining : action.n;
-      if (remaining <= 0) return { ok: true };
+      // Every card is chosen before any is trashed (CR 1.15.2), then they
+      // are trashed together (CR 9.12.2a).
+      const chosen = action.chosen ?? [];
       const resources = state.runner.installed.filter(
         // A facedown card has no characteristics (CR 8.1.4a).
-        (id) => withCharacteristics(state, id)?.type === "resource",
+        (id) =>
+          !chosen.includes(id) &&
+          withCharacteristics(state, id)?.type === "resource",
       );
-      if (resources.length === 0) {
+      if (chosen.length >= action.n || resources.length === 0) {
+        trashCardsTogether(state, chosen, {
+          by: controllerOf(state, sourceId),
+        });
         log(
           state,
-          `Trash up to ${remaining} resources — none installed (CR ${CR.trashing.number}).`,
+          `${source.title} — ${chosen.length} resource(s) chosen (CR ${CR.trashing.number}).`,
         );
         return { ok: true };
       }
-      const options: Array<{ id: string; label: string; effect: Effect }> =
-        resources.map((id) => ({
-          id: `trash-res-up:${id}`,
-          label: `Trash ${state.cards[id]!.title}`,
-          effect: {
-            op: "seq" as const,
-            effects: [
-              {
-                op: "do" as const,
-                action: {
-                  kind: "trash_runner_rig_card" as const,
-                  cardId: id,
-                },
-              },
-              {
-                op: "do" as const,
-                action: {
-                  kind: "trash_up_to_n_resources" as const,
-                  n: action.n,
-                  remaining: remaining - 1,
-                },
-              },
-            ],
-          },
-        }));
-      options.push({
-        id: "decline",
-        label: "Decline further trashes",
-        effect: {
-          op: "do",
-          action: { kind: "gain_credits", side: "corp", amount: 0 },
-        },
-      });
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
-        options,
-        logLine: `${source.title} — may trash up to ${remaining} more resource(s).`,
+        options: [
+          ...resources.map((id) => ({
+            id: `trash-res-up:${id}`,
+            label: `Trash ${state.cards[id]!.title}`,
+            effect: fx.do({
+              kind: "trash_up_to_n_resources",
+              n: action.n,
+              chosen: [...chosen, id],
+            }),
+          })),
+          {
+            id: "decline",
+            label: "Decline further trashes",
+            effect: fx.do({
+              kind: "trash_up_to_n_resources",
+              n: chosen.length,
+              chosen,
+            }),
+          },
+        ],
+        // Stryker disable next-line StringLiteral,ArithmeticOperator: log text only; tests check the state, not the log (log-reading baseline)
+        logLine: `${source.title} — may trash up to ${action.n - chosen.length} more resource(s).`,
       });
       return { ok: true };
     }
@@ -870,7 +874,7 @@ export function applyRunnerInstalledTrashKinds(
         `Aesop's Pawnshop — trash ${card.title}, gain ${action.amount}¢.`,
       );
       trashCard(state, cardId, { by: controllerOf(state, sourceId) });
-      state.runner.credits += action.amount;
+      gainCredits(state, "runner", action.amount, sourceId);
       return { ok: true };
     }
 
@@ -1019,7 +1023,8 @@ export function applyRunnerInstalledTrashKinds(
     }
 
     case "trash_wake_up_call": {
-      trashCard(state, action.cardId, { by: controllerOf(state, sourceId) });
+      // "The Runner must either trash that card or…" (CR 1.14.5).
+      trashCard(state, action.cardId, { by: "runner" });
       log(
         state,
         `Wake Up Call — trash ${state.cards[action.cardId]?.title ?? action.cardId}.`,
@@ -1336,7 +1341,7 @@ export function applyRunnerInstalledTrashKinds(
     }
 
     case "trash_installed_with_install_cost_lte_tags": {
-      const tags = state.runner.tags;
+      const tags = effectiveRunnerTags(state);
       const targets = state.runner.installed.filter((id) => {
         // A facedown card has no characteristics (CR 8.1.4a).
         const c = withCharacteristics(state, id);
@@ -1397,7 +1402,7 @@ export function applyRunnerInstalledTrashKinds(
     }
 
     case "trash_all_resources_unless_remove_bad_publicity": {
-      const bp = state.corp.badPublicity ?? 0;
+      const bp = badPublicityCounters(state);
       const opts: { id: string; label: string; effect: Effect }[] = [
         {
           id: "trash-resources",
@@ -1409,7 +1414,7 @@ export function applyRunnerInstalledTrashKinds(
         opts.unshift({
           id: "remove-bp",
           label: "Remove 1 bad publicity",
-          effect: fx.do({ kind: "remove_bad_publicity_instead", amount: 1 }),
+          effect: fx.do({ kind: "remove_bad_publicity", amount: 1 }),
         });
       }
       openPendingChoose(state, { sourceId, chooser: "runner", options: opts });
@@ -1418,12 +1423,9 @@ export function applyRunnerInstalledTrashKinds(
 
     case "trash_all_resources": {
       // Trashed together (CR 9.12.2a).
-      trashCardsTogether(
+      trashAllTogether(
         state,
-        state.runner.installed.filter(
-          // A facedown card has no characteristics (CR 8.1.4a).
-          (id) => withCharacteristics(state, id)?.type === "resource",
-        ),
+        { installed: [{ type: "resource" }] },
         { by: controllerOf(state, sourceId) },
       );
       log(state, `The All-Seeing I — trash all resources.`);
@@ -1710,7 +1712,7 @@ export function applyRunnerInstalledTrashKinds(
     case "trash_per_tag": {
       // Each gained subroutine: "The Runner trashes 1 of their installed
       // cards" — the Runner chooses, one subroutine at a time.
-      const tags = state.runner.tags;
+      const tags = effectiveRunnerTags(state);
       if (tags <= 0) {
         log(state, `Information Overload — Runner has no tags.`);
         return { ok: true };

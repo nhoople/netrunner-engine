@@ -22,6 +22,7 @@ import { anyOrder } from "../../helpers/choices.js";
 import {
   act,
   corpInstall,
+  declineOffer,
   endTurn,
   newGame,
   passRun,
@@ -31,6 +32,7 @@ import {
   startRun,
   toCorpAction,
 } from "../../helpers/game.js";
+import { putCard } from "../../helpers/setup.js";
 import { expectStateDelta, snapshot } from "../../effects/kind-coverage.js";
 
 function cardOf(s: GameState, optionId: string): string | undefined {
@@ -67,8 +69,9 @@ function stop(s: GameState): GameState {
  * Adonis Campaign installed unrezzed. Runner turn 1: the Runner runs HQ and
  * the Corp rezzes Ice Wall on approach. Corp turn 2, at its first action.
  */
-function corpTurn2(): GameState {
+function corpTurn2(corpIdentity?: string): GameState {
   let s = newGame({
+    ...(corpIdentity ? { corpIdentity } : {}),
     hq: [
       "pad-campaign",
       "ice-wall",
@@ -129,6 +132,32 @@ describe("Mutually Assured Destruction and Liquidation trash any number of the C
       "corp.clicks": -3,
       "corp.credits": -4,
     });
+  });
+
+  it("MAD: the cards are chosen first and trashed together, then the Runner is given both tags at once (CR 9.12.2a, 9.12.2b, 9.11.3)", () => {
+    const ready = corpTurn2();
+    putCard(ready, "decoy", "runner:installed", { id: "decoy-1" });
+    let s = play(ready, "mutually-assured-destruction-1");
+    s = pickCard(s, "pad-campaign-1");
+    // Nothing is trashed, and no tag given, until every card is chosen.
+    expect(s.cards["pad-campaign-1"]?.rezzed).toBe(true);
+    expect(s.pendingTags).toBeNull();
+    s = pickCard(s, "ice-wall-1");
+    if (s.pendingChoice) s = stop(s);
+    expect(s.cards["pad-campaign-1"]?.zone).toBe("corp:archives");
+    expect(s.cards["ice-wall-1"]?.zone).toBe("corp:archives");
+    expect(s.pendingTags?.remaining).toBe(2);
+  });
+
+  it("MAD: its two sentences are two instructions, so Ob's ability met by the trash is asked before the tag is given (CR 9.11.2)", () => {
+    const ready = corpTurn2("ob-superheavy-logistics-extract-export-excel");
+    let s = play(ready, "mutually-assured-destruction-1");
+    s = stop(pickCard(s, "pad-campaign-1"));
+    expect(s.cards["pad-campaign-1"]?.zone).toBe("corp:archives");
+    expect(s.pendingChoice?.sourceId).toBe(s.corp.identityId);
+    expect(s.runner.tags).toBe(0);
+    s = declineOffer(s);
+    expect(s.runner.tags).toBe(1);
   });
 
   it("control: MAD stopping at once trashes nothing and gives no tag", () => {

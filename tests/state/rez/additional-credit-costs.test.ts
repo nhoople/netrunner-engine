@@ -19,7 +19,12 @@ import {
 } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
 import { rezCard } from "../../../src/state/rez/rez.js";
-import { playToRunnerAction, putCard } from "../../helpers/setup.js";
+import {
+  hostCard,
+  newRemote,
+  playToRunnerAction,
+  putCard,
+} from "../../helpers/setup.js";
 
 beforeAll(() => {
   if (!crDataPresent()) throw new Error("Run npm run fetch-cr");
@@ -67,6 +72,17 @@ describe("Hernando Cortez's credits are an additional cost to rez (CR 1.16.5a)",
   it("paying: the rez cost and 1 more", () => {
     expect(spent(withHernando(), "pay")).toBe(2);
   });
+  // A hosted condition counter gives its subroutine to the ice whether or not
+  // the ice is rezzed (CR 1.9.5j), so it is one of "the number of subroutines".
+  it.each(["sub-boost", "wetwork-refit"])(
+    "paying with %s hosted on the ice: 2 more, one for each subroutine (CR 1.9.5j, 9.1.7)",
+    (counter) => {
+      const s = withHernando();
+      const hosted = hostCard(s, counter, "wall-1");
+      hosted.faceup = true;
+      expect(spent(s, "pay")).toBe(3);
+    },
+  );
   it("ignoring the rez cost: the 1 additional credit is still paid", () => {
     expect(spent(withHernando(), "ignore")).toBe(1);
   });
@@ -113,5 +129,32 @@ describe("Bribery's X is an additional cost to rez (CR 1.16.2b)", () => {
     expect(r.ok).toBe(true);
     expect(s.cards["wall-1"]?.rezzed).toBe(true);
     expect(s.corp.credits).toBe(7);
+  });
+});
+
+describe("An additional cost to rez ice is not asked where it does not apply (CR 1.16.10)", () => {
+  it("the rez action outside a run pays the rez cost alone", () => {
+    const s = board();
+    s.corp.credits = 5;
+    expect(s.run).toBeNull();
+    const r = rezCard(s, "wall-1", { costMode: "pay", by: "action" });
+    expect(r.ok).toBe(true);
+    expect(s.cards["wall-1"]?.rezzed).toBe(true);
+    expect(s.corp.credits).toBe(4);
+  });
+
+  it("Running Interference: rezzing an asset during its run pays the rez cost once", () => {
+    // The card asks it for each piece of ice, and PAD Campaign is an asset.
+    let s = playToRunnerAction(board());
+    putCard(s, "pad-campaign", `server:${newRemote(s)}:root`, { id: "pad-1" });
+    putCard(s, "running-interference", "runner:grip", { id: "ri-1" });
+    s.runner.credits = 10;
+    s = must(s, { type: "play_event", cardId: "ri-1", serverId: "hq" });
+    expect(s.run?.iceRezAdditionalCostEqualsRezCost).toBe(true);
+    s.corp.credits = 10;
+    const r = rezCard(s, "pad-1", { costMode: "pay" });
+    expect(r.ok).toBe(true);
+    expect(s.cards["pad-1"]?.rezzed).toBe(true);
+    expect(s.corp.credits).toBe(8);
   });
 });

@@ -666,7 +666,7 @@
     "src/state/ids.ts": [0, 153],
     "src/state/install/firstInstallDiscount.ts": [39, 0],
     "src/state/install/playArea.ts": [86, 0, 73, 126, 29, 139],
-    "src/state/keywordsAndCredits/badPublicityHooks.ts": [0, 10, 2],
+    "src/state/keywordsAndCredits/badPublicity.ts": [0, 10, 2],
     "src/state/keywordsAndCredits/corpCausedCreditLoss.ts": [0, 40],
     "src/state/keywordsAndCredits/costs.ts": [
       0, 4, 3, 104, 279, 293, 9, 1, 264, 65

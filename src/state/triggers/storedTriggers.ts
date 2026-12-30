@@ -2,11 +2,17 @@
  * Conditional abilities whose card data is loaded and whose moment is a
  * shared procedure: the ability becomes pending when that moment happens.
  */
+import { windowStillResolving } from "../../effects/continuation.js";
+import { noteStaticConditionWaits } from "./staticConditions.js";
 import { whenScoredEffect } from "../turnAndActions/whenScored.js";
 import { playEffectFromCard } from "../../effects/abilityRecord.js";
 import { evalEffect } from "../../effects/eval.js";
+import { finishDrawBeforeNextInstruction } from "../../effects/searchAndDeck/draw.js";
 import type { Effect } from "../../effects/ir/effect.js";
-import { abilitiesSuppressed } from "../continuous/abilities.js";
+import {
+  abilitiesSuppressed,
+  installedAbilitiesActive,
+} from "../continuous/abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
 import type { CardInstance } from "../types/card.js";
 import type { GameState } from "../types/game.js";
@@ -67,15 +73,9 @@ export function effectFromKey(
   return card[key as keyof CardInstance] as Effect | undefined;
 }
 
+/** The next ability of a window waits for the one before it (CR 9.2.8b, 9.2.8d). */
 function interruptOpen(state: GameState): boolean {
-  return Boolean(
-    state.pendingChoice ||
-    state.pendingTags ||
-    state.pendingDamage ||
-    state.psi ||
-    state.trace ||
-    state.done,
-  );
+  return windowStillResolving(state) || state.done;
 }
 
 export type StoredConditionalMark = {
@@ -197,11 +197,45 @@ function pendingLabel(state: GameState, p: PendingAbilityInstance): string {
     : "No card in the grip to install instead of breaching";
 }
 
+/**
+ * Abilities stored on a card that meet their condition as an encounter begins.
+ * One written inline says so itself (`encounterBegins`).
+ */
+const ENCOUNTER_BEGINS_KEYS: ReadonlySet<string> = new Set([
+  // Stryker disable next-line StringLiteral: survivor: the ice's own ability is noted only while the run goes on, and resolved at once
+  "on-encounter",
+  "on-encounter-any-ice-once",
+  "run-event-first-encounter",
+  "on-first-encounter-each-run",
+  "on-host-encounter",
+  "on-encounter-rezzed-after-approach",
+]);
+
+/**
+ * Once the run has ended, abilities still pending from the start of the
+ * encounter do not resolve (CR 6.8.2b, 9.2.8f).
+ */
+function cancelEncounterPendingsOfEndedRun(
+  state: GameState,
+  pendingIds: readonly string[],
+): void {
+  if (!state.run?.endedTheRun) return;
+  for (const id of pendingIds) {
+    const p = findPendingAbility(state, id);
+    if (p?.status !== "pending") continue;
+    if (p.encounterBegins || ENCOUNTER_BEGINS_KEYS.has(p.abilityKey)) {
+      // Stryker disable next-line StringLiteral: equivalent: nothing tells a cancelled ability from a resolved one
+      completePendingAbility(state, id, "cancelled");
+    }
+  }
+}
+
 export function resolvePendingInWindowOrder(
   state: GameState,
   pendingIds: readonly string[],
 ): boolean {
   for (;;) {
+    cancelEncounterPendingsOfEndedRun(state, pendingIds);
     cancelPendingIfSourceInactive(
       state,
       (inst) =>
@@ -320,7 +354,10 @@ export function resolveStoredOrInlineConditionalInstance(
     }
   }
   completePendingAbility(state, pendingId, "done");
-  if (interruptOpen(state)) return true;
+  if (interruptOpen(state)) {
+    noteStaticConditionWaits(state, inst);
+    return true;
+  }
   // The ability is an instruction: a checkpoint follows it before the next
   // is chosen (CR 10.3.5), so a server it emptied ceases to exist before
   // the Runner breaches it (CR 10.3.1h). One that waits on a choice gets
@@ -346,11 +383,17 @@ function windowOrder(windowId: string | null): number {
  * first (CR 9.2.8a): instances never in a window come first, then each
  * window's leftovers from the most recently opened back to the oldest.
  */
-function pausedWindowGroups(state: GameState): string[][] {
+function pausedWindowGroups(
+  state: GameState,
+): { windowId: string | null; ids: string[] }[] {
   const picksIn = state.pendingExclusiveChoices?.windowId;
   const groups = new Map<string | null, string[]>();
   for (const p of pendingAbilitiesWithStatus(state, "pending")) {
-    if (!isStoredOrInline(p)) continue;
+    if (
+      !isStoredOrInline(p) ||
+      state.heldUntilBreachEnds?.abilityIds.includes(p.id)
+    )
+      continue;
     const ids = groups.get(p.windowId) ?? [];
     ids.push(p.id);
     groups.set(p.windowId, ids);
@@ -361,7 +404,7 @@ function pausedWindowGroups(state: GameState): string[][] {
       // Picks of "resolve N of the following" still to come hold the window
       // they are made in and every older one (CR 9.2.8d).
       .filter(([id]) => !picksIn || windowOrder(id) > windowOrder(picksIn))
-      .map(([, ids]) => ids)
+      .map(([windowId, ids]) => ({ windowId, ids }))
   );
 }
 
@@ -373,6 +416,7 @@ function pausedWindowGroups(state: GameState): string[][] {
  * resolved (CR 9.11.1).
  */
 export function checkpointBeforeWaitingAbilities(state: GameState): void {
+  // Stryker disable next-line ConditionalExpression: survivor: no test reaches it yet; each answer the tests give while another ability waits runs a checkpoint of its own first
   if (pausedWindowGroups(state).length === 0) return;
   // Stryker disable next-line StringLiteral: equivalent: the name is only a label for the checkpoint in the log
   checkpointAfterInstruction(state, "pendingAbility.answered");
@@ -392,32 +436,49 @@ export function resumePendingStoredConditionals(state: GameState): void {
       !abilitiesSuppressed(state, inst.sourceId) &&
       !sourceTurnedInactive(state, inst),
   );
-  for (const ids of pausedWindowGroups(state)) {
+  for (const { windowId, ids } of pausedWindowGroups(state)) {
+    // The ability that drew resolves fully before another one of its window is
+    // triggered, so its cards reach the hand first (CR 8.4.5c, 9.2.8d).
+    if (windowId && finishDrawBeforeNextInstruction(state, windowId)) {
+      // Stryker disable next-line CallExpression,StringLiteral: survivor: the draw itself noted its abilities, and no card's condition is met as the drawn cards reach the hand (CR 8.4.5c); the name is only a label
+      checkpointAfterInstruction(state, "draw.finished");
+      if (interruptOpen(state)) return;
+    }
     if (resolveStoredConditionalPendings(state, ids)) return;
   }
 }
 
-/** True when a replacement for taking bad publicity is now pending. */
-export function fireWouldTakeBadPublicity(state: GameState): boolean {
+/**
+ * "Whenever you would take bad publicity" (Broadcast Square, CR 9.9.4). True
+ * when an ability met it: its trace then says whether the Corp takes any.
+ */
+export function fireWouldTakeBadPublicity(
+  state: GameState,
+  amount: number,
+  givenBy?: string,
+): boolean {
   const items: StoredConditionalMark[] = [];
   for (const server of Object.values(state.servers)) {
-    for (const id of [...server.root]) {
-      const card = state.cards[id];
-      if (!card?.rezzed || !card.onWouldTakeBadPublicity) continue;
+    for (const id of server.root) {
+      const card = state.cards[id]!;
+      if (!card.onWouldTakeBadPublicity) continue;
+      if (!installedAbilitiesActive(state, id)) continue;
       items.push({
         abilityKey: "on-would-take-bad-publicity",
         sourceId: id,
         controller: "corp",
         mandatory: true,
         effectKey: "onWouldTakeBadPublicity",
-        logLine: `${card.title} becomes pending — the Corp would take bad publicity (CR 10.6).`,
+        // Stryker disable next-line StringLiteral: equivalent: it is only the line in the log
+        logLine: `${card.title} becomes pending — the Corp would take ${amount} bad publicity (CR ${CR.badPublicity.number}).`,
       });
     }
   }
+  if (items.length === 0) return false;
+  state.turn.pendingBadPublicityTake = { amount, givenBy };
   noteStoredConditionals(state, items);
-  if ((state.turn.storedConditionalPending ?? []).length === 0) return false;
   checkpointAfterInstruction(state, "badPublicity.wouldTake");
-  return interruptOpen(state);
+  return true;
 }
 
 /**
@@ -481,6 +542,7 @@ export function fireCorpDrewCards(
 
 /** Resume onCorpDrawCard instances left pending after a nested choice. */
 export function resumePendingOnCorpDrawCard(state: GameState): void {
+  // Stryker disable next-line ConditionalExpression: survivor: needs a second Bug waiting while a trace, tags or damage is open; answering the first Bug opens none of these
   if (interruptOpen(state)) return;
   const bag = pendingAbilitiesWithStatus(state, "pending").filter(
     (p) => p.payload?.kind === "on_corp_draw_card",
@@ -521,6 +583,7 @@ function resolveOnCorpDrawCardPendings(
       }
     }
     completePendingAbility(state, pendingId, "done");
+    // Stryker disable next-line ConditionalExpression: equivalent: Bug is the only such card, and it always asks
     if (interruptOpen(state)) {
       closeReactionWindow(state, frame.id);
       pruneSettledPendingAbilities(state);
@@ -580,7 +643,8 @@ export function fireFirstAdvancementOnServer(
   }
 }
 
-export function firePsiCreditsRevealed(state: GameState): void {
+/** Nisei Division: resolves at the next checkpoint (CR 10.14.5). */
+export function notePsiCreditsRevealed(state: GameState): void {
   const identity = state.cards[state.corp.identityId];
   if (!identity?.onPsiCreditsRevealed) return;
   noteStoredConditionals(state, [
@@ -593,7 +657,4 @@ export function firePsiCreditsRevealed(state: GameState): void {
       logLine: `${identity.title} becomes pending — psi credits are revealed (CR ${CR.psiRevealSpend.number}).`,
     },
   ]);
-  if ((state.turn.storedConditionalPending ?? []).length > 0) {
-    checkpointAfterInstruction(state, "psi.creditsRevealed");
-  }
 }

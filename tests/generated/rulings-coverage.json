@@ -5,9 +5,9 @@
     "rulings": 1461,
     "cards": 893,
     "superseded": 200,
-    "fullyTested": 911,
-    "partlyTested": 314,
-    "filed": 191,
+    "fullyTested": 956,
+    "partlyTested": 288,
+    "filed": 172,
     "unreachable": 45,
     "uncited": 0
   },
@@ -15,81 +15,81 @@
     {
       "type": "program",
       "rulings": 183,
-      "fullyTested": 127,
-      "partlyTested": 25,
-      "filed": 25,
+      "fullyTested": 129,
+      "partlyTested": 24,
+      "filed": 24,
       "uncited": 0
     },
     {
       "type": "resource",
       "rulings": 179,
-      "fullyTested": 107,
-      "partlyTested": 48,
-      "filed": 21,
+      "fullyTested": 116,
+      "partlyTested": 44,
+      "filed": 16,
       "uncited": 0
     },
     {
       "type": "identity",
       "rulings": 175,
-      "fullyTested": 110,
-      "partlyTested": 42,
-      "filed": 20,
+      "fullyTested": 115,
+      "partlyTested": 39,
+      "filed": 18,
       "uncited": 0
     },
     {
       "type": "ice",
       "rulings": 171,
-      "fullyTested": 114,
-      "partlyTested": 31,
-      "filed": 24,
+      "fullyTested": 119,
+      "partlyTested": 29,
+      "filed": 21,
       "uncited": 0
     },
     {
       "type": "event",
       "rulings": 164,
-      "fullyTested": 106,
-      "partlyTested": 35,
-      "filed": 21,
+      "fullyTested": 108,
+      "partlyTested": 34,
+      "filed": 20,
       "uncited": 0
     },
     {
       "type": "asset",
       "rulings": 131,
-      "fullyTested": 76,
-      "partlyTested": 24,
-      "filed": 15,
+      "fullyTested": 82,
+      "partlyTested": 19,
+      "filed": 14,
       "uncited": 0
     },
     {
       "type": "operation",
       "rulings": 126,
-      "fullyTested": 65,
-      "partlyTested": 29,
-      "filed": 27,
+      "fullyTested": 72,
+      "partlyTested": 24,
+      "filed": 25,
       "uncited": 0
     },
     {
       "type": "hardware",
       "rulings": 124,
-      "fullyTested": 73,
-      "partlyTested": 37,
-      "filed": 10,
+      "fullyTested": 79,
+      "partlyTested": 32,
+      "filed": 9,
       "uncited": 0
     },
     {
       "type": "upgrade",
       "rulings": 110,
-      "fullyTested": 68,
+      "fullyTested": 70,
       "partlyTested": 29,
-      "filed": 11,
+      "filed": 9,
       "uncited": 0
     },
     {
       "type": "agenda",
       "rulings": 98,
-      "fullyTested": 65,
+      "fullyTested": 66,
       "partlyTested": 14,
-      "filed": 17,
+      "filed": 16,
       "uncited": 0
     }
   ],
@@ -163,11 +163,11 @@
       "rulings-3b-upgrade-1.test.ts › Adrian Seis: a Runner who cannot spend credits because of RSVP can only bid 0, while the Corp bids freely (ruling 1; CR 10.14.3, 10.14.6b)"
     ],
     "aeneas-informant#1": [
-      "rulings-2-resource-1.test.ts › Aeneas Informant: removing an accessed card from the game with Salsette Slums does not trash it, so the Runner may reveal it and gain 1 credit (ruling 1; filed, area 15, CR 1.2.1: no credit when the accessed card is removed from game)"
+      "rulings-2-resource-1.test.ts › Aeneas Informant: removing an accessed card from the game with Salsette Slums does not trash it, so the Runner may reveal it and gain 1 credit (ruling 1)"
     ],
     "aeneas-informant#2": [
       "rulings-2-resource-1.test.ts › Aeneas Informant: the Runner may reveal an accessed rezzed card and gain 1 credit (ruling 2)",
-      "rulings-2-resource-1.test.ts › Aeneas Informant: with Maw, the Runner may resolve Maw first; if Maw trashes the very card accessed, Aeneas still gives 1 credit (ruling 2; follow-up; filed, area 15, CR 1.2.1: no credit when Maw trashes the accessed card)"
+      "rulings-2-resource-1.test.ts › Aeneas Informant: with Maw, the Runner may resolve Maw first; if Maw trashes the very card accessed, Aeneas still gives 1 credit (ruling 2)"
     ],
     "aesops-pawnshop#1": [
       "rulings-2-resource-1.test.ts › Aesop’s Pawnshop: it can trash only 1 card a turn, as its turn-begin trigger fires once (ruling 1)"
@@ -206,8 +206,8 @@
       "rulings-2-identity-1.test.ts › AgInfusion: redirected to a server with no ice, the Runner goes to the Movement Phase and may jack out before approaching the server (ruling 5)"
     ],
     "airbladex-jsrf-ed#1": [
-      "rulings-3b-hardware-1.test.ts › AirbladeX (JSRF Ed.): control, the net damage from a Karunā subroutine is no cost, so its counters may prevent it (ruling 1; CR 1.16.1a)",
-      "rulings-3b-hardware-1.test.ts › AirbladeX (JSRF Ed.): the 3 net damage suffered as Semak-samun's cost cannot be prevented with its counters (ruling 1; filed, area 11, CR 1.16.11b: the Runner may spend counters on damage that pays a cost)"
+      "rulings-3b-hardware-1.test.ts › AirbladeX (JSRF Ed.): the 3 net damage suffered as Semak-samun's cost cannot be prevented with its counters (ruling 1; CR 1.16.1a)",
+      "rulings-3b-hardware-1.test.ts › AirbladeX (JSRF Ed.): control, the net damage from a Karunā subroutine is no cost, so its counters may prevent it (ruling 1; CR 1.16.1a)"
     ],
     "airbladex-jsrf-ed#2": [
       "rulings-3b-hardware-1.test.ts › AirbladeX (JSRF Ed.): the Runner prevents both points on their turn, and Prāna Condenser gets no counter and the Corp no credits (ruling 2; CR 9.2.1)",
@@ -253,9 +253,9 @@
       "rulings-2-asset-1.test.ts › Amani Senai: scoring the first Medical Breakthrough gives a base trace strength of 3, its lowered advancement requirement (ruling 1; filed, area 11, CR 10.8.1: the trace has no base strength from the lowered requirement)"
     ],
     "amanuensis#1": [
-      "rulings-3b-hardware-1.test.ts › Amanuensis: control, the Runner removes a tag with Networking and may spend the counter to draw 2 cards (ruling 1; CR 9.6.5a)",
-      "rulings-3b-hardware-1.test.ts › Amanuensis: a tag the Corp removes to play End of the Line does not let the Runner draw (ruling 1; filed, area 15, CR 1.14.5a: the Runner is offered the draw when the Corp removes the tag)",
-      "rulings-3b-hardware-1.test.ts › Amanuensis: control, the Runner removes a tag with the basic action and may spend the counter to draw 2 cards (ruling 1; filed, area 15, CR 9.6.5a: the basic action never offers the draw)"
+      "rulings-3b-hardware-1.test.ts › Amanuensis: a tag the Corp removes to play End of the Line does not let the Runner draw (ruling 1)",
+      "rulings-3b-hardware-1.test.ts › Amanuensis: control, the Runner removes a tag with the basic action and may spend the counter to draw 2 cards (ruling 1)",
+      "rulings-3b-hardware-1.test.ts › Amanuensis: control, the Runner removes a tag with Networking and may spend the counter to draw 2 cards (ruling 1; CR 9.6.5a)"
     ],
     "amaze-amusements#1": [
       "rulings-upgrade.test.ts › AMAZE Amusements: trashed by Political Operative, not while accessed, its ability does not persist (ruling 1)"
@@ -437,10 +437,10 @@
       "rulings-3b-program-1.test.ts › Aumakua: an accessed card removed from the game with Salsette Slums was neither stolen nor trashed, so Aumakua gets 1 virus counter (ruling 2; CR 8.2.1a, 7.5.7)"
     ],
     "authenticator#2": [
-      "rulings-2-ice-1.test.ts › Authenticator: once the Runner chooses to take the tag to bypass it, they cannot then avoid that tag with New Angeles City Hall; they take it and bypass (ruling 2; filed, area 11, CR 1.2.1: City Hall can still avoid a tag chosen as a cost)"
+      "rulings-2-ice-1.test.ts › Authenticator: once the Runner chooses to take the tag to bypass it, they cannot then avoid that tag with New Angeles City Hall; they take it and bypass (ruling 2; CR 1.16.1a)"
     ],
     "authenticator#3": [
-      "rulings-2-ice-1.test.ts › Authenticator: Jesminder Sareen, with no tag avoided yet this run, cannot bypass it, since her identity would avoid the tag; its subroutines resolve (ruling 3; filed, area 11, CR 1.2.1: Jesminder can bypass despite avoiding the tag)"
+      "rulings-2-ice-1.test.ts › Authenticator: Jesminder Sareen, with no tag avoided yet this run, cannot bypass it, since her identity would avoid the tag; its subroutines resolve (ruling 3; CR 1.16.1b)"
     ],
     "avgustina-ivanovskaya#1": [
       "rulings-resource.test.ts › Avgustina Ivanovskaya: the Corp trashes the sabotaged card, so Demolisher gains the Runner nothing (ruling 1)"
@@ -616,7 +616,7 @@
       "rulings-2-agenda-1.test.ts › Bellona: with 2 advancement counters and NAPD Cordon active, the Runner pays both costs at once, 13 credits, and GameNET gains the Corp 1 credit for each, 2 in all (ruling 1; follow-up, CR 1.16.10b; outdated in that part, CR 1.16.2b; filed, area 11, CR 1.16.10: GameNET gives the Corp no credit for the steal costs)"
     ],
     "ben-musashi#2": [
-      "rulings-2-upgrade-1.test.ts › Ben Musashi: a Runner who steals must take the 2 net damage and cannot prevent it, since it is a cost (ruling 2; filed, area 11, CR 1.16.1a: a cost the player chose to pay can be prevented)"
+      "rulings-2-upgrade-1.test.ts › Ben Musashi: a Runner who steals must take the 2 net damage and cannot prevent it, since it is a cost (ruling 2; CR 1.16.1a)"
     ],
     "berserker#1": [
       "rulings-2-program-1.test.ts › Berserker: its strength boost from Eli 1.0's 2 subroutines ends with that encounter, so it cannot break the next barrier, Bastion (strength 4) (ruling 1)",
@@ -1032,7 +1032,7 @@
       "rulings-program.test.ts › Conduit: the access count is set when the breach begins, so a purge by Cyberdex Virus Suite mid-breach leaves the third access (ruling 3)"
     ],
     "consulting-visit#1": [
-      "rulings-2-operation-1.test.ts › Consulting Visit: found by the third Mumbad City Hall use, it can be played with the click Jeeves Model Bioroids gives (ruling 1; answered part only; filed, area 11, CR 1.2.1: Mumbad City Hall and Jeeves click handling is wrong)",
+      "rulings-2-operation-1.test.ts › Consulting Visit: found by the third Mumbad City Hall use, it can be played with the click Jeeves Model Bioroids gives (ruling 1; answered part only; filed, area 11, CR 1.2.1: Jeeves counts only [click] paid at once, not 3 uses of one ability)",
       "rulings-2-operation-1.test.ts › Consulting Visit: played with Accelerated Diagnostics, its shuffle of R&D means the other operations looked at can no longer be played (ruling 1; follow-up; filed, area 13, CR 1.12.3: a shuffle does not end the rest of the effect)"
     ],
     "consulting-visit#2": [],
@@ -1054,15 +1054,15 @@
       "rulings-2-program-1.test.ts › Cordyceps: an unrezzed piece of ice protecting HQ cannot be swapped onto Awakening Center, only with other installed ice (ruling 1)"
     ],
     "corporate-scandal#1": [
-      "rulings-2-event-1.test.ts › Corporate Scandal: the Runner cannot remove its additional bad publicity to stop The All-Seeing I (ruling 1; follow-up)",
-      "rulings-2-event-1.test.ts › Corporate Scandal: its additional bad publicity cannot be removed, so after Restoring Face the Runner's run still fills the fund with 1 (ruling 1; answered part; filed, area 11, CR 6.9.1b: the extra bad publicity can be removed)"
+      "rulings-2-event-1.test.ts › Corporate Scandal: its additional bad publicity cannot be removed, so after Restoring Face the Runner's run still fills the fund with 1 (ruling 1; answered part)",
+      "rulings-2-event-1.test.ts › Corporate Scandal: the Runner cannot remove its additional bad publicity to stop The All-Seeing I (ruling 1; follow-up)"
     ],
     "corsair#1": [
       "rulings-3b-program-1.test.ts › Corsair: its strength-lowering ability cannot be used in the action phase, nor in the windows of a run on HQ before and after the encounter with Ice Wall (ruling 1; CR 9.5.6c)"
     ],
     "councilman#1": [
-      "rulings-2-resource-1.test.ts › Councilman: Worlds Plaza's lower rez cost applies only while its ability resolves, so Councilman pays the full rez cost (ruling 1; follow-up)",
-      "rulings-2-resource-1.test.ts › Councilman: the credits to pay are the rez cost after modifiers such as Breaker Bay Grid's (ruling 1; filed, area 15, CR 1.2.1: the printed rez cost is used, not the modified one)"
+      "rulings-2-resource-1.test.ts › Councilman: the credits to pay are the rez cost after modifiers such as Breaker Bay Grid's (ruling 1; CR 1.2.1, 1.16.2)",
+      "rulings-2-resource-1.test.ts › Councilman: Worlds Plaza's lower rez cost applies only while its ability resolves, so Councilman pays the full rez cost (ruling 1; follow-up)"
     ],
     "counter-surveillance#1": [
       "rulings-2-resource-1.test.ts › Counter Surveillance: with fewer credits than tags when the run succeeds, the Runner cannot pay and accesses nothing (ruling 1)",
@@ -1112,8 +1112,8 @@
       "rulings-3b-program-1.test.ts › Cupellation: an accessed PAD Campaign it hosts was neither stolen nor trashed, so Aumakua gets 1 virus counter (ruling 4; CR 1.19.1, 1.17.3, 7.5.7)"
     ],
     "cupellation#5": [
-      "rulings-3b-program-1.test.ts › Cupellation: PAD Campaign accessed in Archives can be hosted, but Aeneas Informant does not trigger for it (ruling 5; CR 7.2.1)",
-      "rulings-3b-program-1.test.ts › Cupellation: hosting PAD Campaign accessed in HQ does not trash it, so the Runner may use Aeneas Informant to gain 1 credit (ruling 5; filed, area 15, CR 1.2.1: no credit when the accessed card is hosted)"
+      "rulings-3b-program-1.test.ts › Cupellation: hosting PAD Campaign accessed in HQ does not trash it, so the Runner may use Aeneas Informant to gain 1 credit (ruling 5)",
+      "rulings-3b-program-1.test.ts › Cupellation: PAD Campaign accessed in Archives can be hosted, but Aeneas Informant does not trigger for it (ruling 5; CR 7.2.1)"
     ],
     "cupellation#6": [
       "rulings-3b-program-1.test.ts › Cupellation: ${card} accessed in Archives can be hosted faceup for 1 credit, and leaves Archives (ruling 6; CR 7.2.2, 9.5.2c)"
@@ -1170,8 +1170,8 @@
       "rulings-2-resource-1.test.ts › Daily Casts: loads 8 credits on install and takes 2 when the Runner's turn begins, as before the reprint (ruling 1)"
     ],
     "daniela-jorge-inacio#1": [
-      "rulings-3b-upgrade-1.test.ts › Daniela Jorge Inácio: trashing her with Carnivore costs 2 random cards from the grip besides Carnivore's own 2 (ruling 1; filed, area 15, CR 1.16.10, 1.16.10c: her additional cost is charged only with the basic trash)",
-      "rulings-3b-upgrade-1.test.ts › Daniela Jorge Inácio: trashing her with Charm Offensive when the run ends costs 2 random cards from the grip (ruling 1; follow-up; filed, area 15, CR 1.16.10, 1.16.10a: her additional cost is charged only with the basic trash)"
+      "rulings-3b-upgrade-1.test.ts › Daniela Jorge Inácio: trashing her with Carnivore costs 2 random cards from the grip besides Carnivore's own 2 (ruling 1; CR 1.16.10, 1.16.10c)",
+      "rulings-3b-upgrade-1.test.ts › Daniela Jorge Inácio: trashing her with Charm Offensive when the run ends costs 2 random cards from the grip (ruling 1; follow-up; CR 1.16.10, 1.16.10a)"
     ],
     "daniela-jorge-inacio#2": [
       "rulings-3b-upgrade-1.test.ts › Daniela Jorge Inácio: the 2 cards her cost takes from the grip are random, and so is their order on the bottom of the stack (ruling 2; CR 4.2.3)"
@@ -1196,8 +1196,8 @@
     ],
     "ddos#1": [],
     "dean-lister#1": [
-      "rulings-2-resource-1.test.ts › Dean Lister: used outside a run, its strength bonus ends at once, so a later run gets none (ruling 1; filed, area 11, CR 9.10.4: not usable outside a run)",
-      "rulings-2-resource-1.test.ts › Dean Lister: the bonus follows the grip size, so trashing grip cards with Faust lowers it (ruling 1; follow-up; filed, area 11, CR 1.2.1: the bonus does not follow the grip size)"
+      "rulings-2-resource-1.test.ts › Dean Lister: the bonus follows the grip size, so trashing grip cards with Faust lowers it (ruling 1; follow-up)",
+      "rulings-2-resource-1.test.ts › Dean Lister: used outside a run, its strength bonus ends at once, so a later run gets none (ruling 1; filed, area 11, CR 9.10.4: not usable outside a run)"
     ],
     "death-and-taxes#1": [
       "rulings-2-operation-1.test.ts › Death and Taxes: it triggers when the Runner trashes one of their own installed cards (ruling 1)"
@@ -1376,9 +1376,9 @@
       "rulings-3b-ice-1.test.ts › Echo: derezzed to rez Bloop, it is no longer active to gain a counter for that rez, and keeps the ones it had (ruling 2; CR 9.6.5b)"
     ],
     "editorial-division-ad-nihilum#1": [
+      "rulings-3b-identity-1.test.ts › Editorial Division: the bad publicity Luana Campos gives back as it is trashed is taken, so the Corp may search for Public Trail (ruling 1; CR 1.13.3)",
       "rulings-3b-identity-1.test.ts › Editorial Division: control, trashing Luana Campos with nothing hosted takes no bad publicity and offers no search (ruling 1)",
-      "rulings-3b-identity-1.test.ts › Editorial Division: control, after bad publicity from Mining Accident that turn the search was used, and Luana Campos's gives no second one (ruling 1)",
-      "rulings-3b-identity-1.test.ts › Editorial Division: the bad publicity Luana Campos gives back as it is trashed is taken, so the Corp may search for Public Trail (ruling 1; filed, area 15, CR 1.13.3: no search is offered)"
+      "rulings-3b-identity-1.test.ts › Editorial Division: control, after bad publicity from Mining Accident that turn the search was used, and Luana Campos's gives no second one (ruling 1)"
     ],
     "edward-kim-humanitys-hammer#2": [
       "rulings-2-identity-1.test.ts › Edward Kim: after the first operation accessed is in Archives, he cannot trash another operation accessed that turn (ruling 2)",
@@ -1429,8 +1429,7 @@
       "rulings-2-event-1.test.ts › Encore: two Encores played in one turn give the Runner two additional turns (ruling 1; filed, area 11, CR 1.2.1: two Encores give one additional turn)"
     ],
     "end-of-the-line#1": [
-      "rulings-3b-operation-1.test.ts › End of the Line: control, with a real tag as well, that tag pays, 4 meat damage is done, and the Runner is still tagged (ruling 1)",
-      "rulings-3b-operation-1.test.ts › End of the Line: the tag MCA Informant makes the Runner count as having cannot be removed to pay for it (ruling 1; filed, area 11, CR 1.16.10b: playable with no tag that can be removed)"
+      "rulings-3b-operation-1.test.ts › End of the Line: control, with a real tag as well, that tag pays, 4 meat damage is done, and the Runner is still tagged (ruling 1)"
     ],
     "endless-eula#1": [
       "rulings-3b-ice-1.test.ts › Endless EULA: after Banner the Runner may decline to pay for every subroutine, and the run goes on (ruling 1)"
@@ -1495,7 +1494,7 @@
       "rulings-3b-asset-1.test.ts › Esca: accessed in Archives it still costs the Runner 1 credit, and 1 net damage if they are tagged (ruling 1)"
     ],
     "estelle-moon#1": [
-      "rulings-2-asset-1.test.ts › Estelle Moon: with 3 power counters the Corp draws 3 cards and gains 6 credits (ruling 1; filed, area 15, CR 1.2.1: the Corp gains no credits)"
+      "rulings-2-asset-1.test.ts › Estelle Moon: with 3 power counters the Corp draws 3 cards and gains 6 credits (ruling 1; CR 9.5.5)"
     ],
     "eureka#2": [
       "rulings-2-event-1.test.ts › Eureka!: the Runner may install a card that costs less than 10, which then costs 0 (ruling 2)"
@@ -1746,7 +1745,7 @@
       "rulings-2-event-1.test.ts › Glut Cipher: the Corp trashes the HQ cards, so Hostile Infrastructure deals no damage (ruling 1; follow-up)"
     ],
     "god-of-war#1": [
-      "rulings-2-program-1.test.ts › God of War: when Decoy prevents the tag, the cost is not paid and no virus counters are placed (ruling 1; filed, area 11, CR 1.2.1: the cost is paid when Decoy prevents the tag)"
+      "rulings-2-program-1.test.ts › God of War: taking the tag is a cost, so Decoy cannot avoid it and the 2 virus counters are placed (ruling 1; outdated, docs/cr-removed-rules.md: a cost can no longer be prevented; CR 1.16.1a)"
     ],
     "gold-farmer#1": [
       "rulings-2-ice-1.test.ts › Gold Farmer: when Paperclip breaks both subroutines with one use, the Runner loses 2 credits (ruling 1; answered part; filed, area 11, CR 1.2.1: breaking both subroutines with one use costs the wrong credits)",
@@ -1854,7 +1853,7 @@
     "heritage-committee#2": [],
     "heritage-committee#3": [
       "rulings-3b-operation-1.test.ts › Heritage Committee: it plays as normal once a Jinteki card has left the game and fewer than 6 are left (ruling 3)",
-      "rulings-3b-operation-1.test.ts › Heritage Committee: it plays as normal after Genotyping removes itself from the game (ruling 3; filed, area 13, CR 4.1.2b: a card is in both the play area and removed from game)"
+      "rulings-3b-operation-1.test.ts › Heritage Committee: it plays as normal after Genotyping removes itself from the game (ruling 3; CR 4.1.2b)"
     ],
     "hermes#1": [
       "rulings-3b-hardware-2.test.ts › Hermes: the only unrezzed card goes to HQ when an agenda is stolen, and the Runner cannot decline (ruling 1)"
@@ -1949,7 +1948,7 @@
     ],
     "humanoid-resources#1": [
       "rulings-3b-asset-2.test.ts › Humanoid Resources: used as the first action of the turn, it may play Petty Cash, since that action is not finished yet (ruling 1)",
-      "rulings-3b-asset-2.test.ts › Humanoid Resources: used after another action, it cannot play Petty Cash (ruling 1; follow-up; filed, area 11, CR 5.2.2a: Petty Cash is offered and played, its play restriction is not checked)"
+      "rulings-3b-asset-2.test.ts › Humanoid Resources: used after another action, it cannot play Petty Cash (ruling 1; follow-up; CR 5.2.2a)"
     ],
     "humanoid-resources#2": [
       "rulings-3b-asset-2.test.ts › Humanoid Resources: what the first install triggers resolves before the second install, so a card drawn that way can be installed too (ruling 2)"
@@ -2030,7 +2029,7 @@
     ],
     "indian-union-stock-exchange#1": [
       "rulings-2-asset-1.test.ts › Indian Union Stock Exchange: out-of-faction means not of the Corp identity's faction (ruling 1)",
-      "rulings-2-asset-1.test.ts › Indian Union Stock Exchange: with a Weyland identity it is not out of faction, so rezzing it gains nothing (ruling 1; follow-up; filed, area 15, CR 1.2.1: a Weyland identity is treated as out of faction)"
+      "rulings-2-asset-1.test.ts › Indian Union Stock Exchange: with a Weyland identity it is not out of faction, so rezzing it gains nothing (ruling 1; follow-up; CR 1.2.1)"
     ],
     "info-bounty#1": [
       "rulings-3b-resource-2.test.ts › Info Bounty: when Security Testing replaces the breach of the mark, the Runner gains only its 2 credits, because the mark was not breached (ruling 1; CR 9.9.8, 9.9.8b, 6.9.5b)",
@@ -2124,8 +2123,7 @@
       "rulings-3b-asset-2.test.ts › Janaína “JK” Dumont Kindelán: the Corp still takes the 3 credits that were on her when she went to HQ (ruling 1; follow-up; filed, area 11, CR 9.5.5: the credits are lost as the cost is paid, so the Corp gains 0)"
     ],
     "jarogniew-mercs#1": [
-      "rulings-2-resource-1.test.ts › Jarogniew Mercs: installed with no tags, it gets 4 power counters, 3 plus the tag it gives (ruling 1)",
-      "rulings-2-resource-1.test.ts › Jarogniew Mercs: The All-Seeing I cannot trash it while another resource is installed; only the other resource is trashed (ruling 1; follow-up; filed, cut C, CR 1.2.1: The All-Seeing I trashes it with another resource installed)"
+      "rulings-2-resource-1.test.ts › Jarogniew Mercs: installed with no tags, it gets 4 power counters, 3 plus the tag it gives (ruling 1)"
     ],
     "jeeves-model-bioroids#1": [
       "rulings-2-asset-1.test.ts › Jeeves Model Bioroids: clicking for 3 credits is spending 3 clicks on the same action, but only if it is rezzed while all 3 are spent (ruling 1; filed, area 11, CR 9.6.6: clicking for credits is not counted as spending clicks on one action)"
@@ -2209,7 +2207,7 @@
       "rulings-ice.test.ts › Karunā: met through Ganked! mid-breach, the Runner may jack out, which ends the breach before the next access (ruling 1; CR 6.1.5, 6.1.4a)"
     ],
     "kasi-string#2": [
-      "rulings-2-resource-1.test.ts › Kasi String: installing another Kasi String while one is in the score area does nothing to the scored one (ruling 2; filed, area 15, CR 1.10: another Kasi String disturbs the scored one)"
+      "rulings-2-resource-1.test.ts › Kasi String: installing another Kasi String while one is in the score area does nothing to the scored one (ruling 2)"
     ],
     "katorga-breakout#1": [
       "rulings-3b-event-1.test.ts › Katorga Breakout: it is not in the heap yet when it resolves, so Sure Gamble is the only card it can add, and it goes to the heap afterwards (ruling 1; CR 8.6.5, 8.6.7g)",
@@ -2221,7 +2219,7 @@
     ],
     "keiko#1": [
       "rulings-2-hardware-1.test.ts › Keiko: installing Keiko, the turn's first companion install, gains the Runner 1 credit (ruling 1)",
-      "rulings-2-hardware-1.test.ts › Keiko: when a Paladin Poemu credit pays Keiko's install cost, Keiko is not yet active and the Runner gains nothing (ruling 1; follow-up; filed, area 15, CR 8.5.16d: Keiko is active while its install cost is paid by Paladin Poemu)"
+      "rulings-2-hardware-1.test.ts › Keiko: when a Paladin Poemu credit pays Keiko's install cost, Keiko is not yet active and the Runner gains nothing (ruling 1; follow-up; CR 8.5.16d)"
     ],
     "keros-mcintyre#1": [
       "rulings-2-resource-1.test.ts › Keros Mcintyre: a derez the Corp carries out for Muertos Gang Member does not trigger it (ruling 1)",
@@ -2493,8 +2491,8 @@
       "rulings-3b-asset-2.test.ts › Luana Campos: derezzed and then trashed on access, she gives the Corp no bad publicity (ruling 4; CR 9.1.7)"
     ],
     "luana-campos#5": [
-      "rulings-3b-asset-2.test.ts › Luana Campos: with no counter on her, Extract trashing her gives no bad publicity and Editorial Division no search (ruling 5; follow-up)",
-      "rulings-3b-asset-2.test.ts › Luana Campos: the bad publicity taken when Extract trashes her lets Editorial Division search R&D for Too Big to Fail (ruling 5; filed, area 15, CR 10.6.1: the Corp takes the counter, but no search is offered)"
+      "rulings-3b-asset-2.test.ts › Luana Campos: the bad publicity taken when Extract trashes her lets Editorial Division search R&D for Too Big to Fail (ruling 5; CR 10.6.1)",
+      "rulings-3b-asset-2.test.ts › Luana Campos: with no counter on her, Extract trashing her gives no bad publicity and Editorial Division no search (ruling 5; follow-up)"
     ],
     "lucky-charm#1": [
       "rulings-2-hardware-1.test.ts › Lucky Charm: after the Runner chooses \"end the run\" for Data Raven's encounter ability, it can prevent the run from ending (ruling 1; filed, area 11, CR 1.2.1: blocked by the Lucky Charm row)",
@@ -2644,7 +2642,7 @@
       "rulings-3b-hardware-2.test.ts › Masterwork (v37): the first hardware of the turn installed with Topan: Ormas Leader lets the Runner choose whether to draw or to suffer the meat damage first (ruling 2; filed, area 11, CR 9.2.8d: the damage is done at once and Masterwork never draws)"
     ],
     "masvingo#1": [
-      "rulings-2-ice-1.test.ts › Masvingo: unrezzed with 2 advancement counters, Hernando Cortez adds no cost to rez it, so the Corp pays only 3 (ruling 1; filed, area 15, CR 1.2.1: Hernando Cortez adds a rez cost)"
+      "rulings-2-ice-1.test.ts › Masvingo: unrezzed with 2 advancement counters, Hernando Cortez adds no cost to rez it, so the Corp pays only 3 (ruling 1; CR 1.2.1, 1.16.2)"
     ],
     "matryoshka#1": [
       "rulings-3b-program-2.test.ts › Matryoshka: the copies it hosts are not installed, so with only it installed the Runner cannot shuffle 2 installed cards into the stack to steal Degree Mill (ruling 1; CR 1.13.2a, 4.6.5h)"
@@ -2654,12 +2652,12 @@
       "rulings-2-hardware-1.test.ts › Māui: ice the Corp installs protecting HQ during a run on HQ adds no credit until the Runner's next turn begins (ruling 1; follow-up; CR 1.2.1)"
     ],
     "maw#1": [
-      "rulings-2-hardware-1.test.ts › Maw: an accessed card left in R&D sets Maw off, and the Corp trashes a card from HQ (ruling 1)",
-      "rulings-2-hardware-1.test.ts › Maw: a card the Runner removes from the game with Salsette Slums was neither stolen nor trashed, so Maw trashes a card from HQ (ruling 1; filed, area 11, CR 1.2.1: Maw counts a removed or hosted card as trashed)"
+      "rulings-2-hardware-1.test.ts › Maw: a card the Runner removes from the game with Salsette Slums was neither stolen nor trashed, so Maw trashes a card from HQ (ruling 1)",
+      "rulings-2-hardware-1.test.ts › Maw: an accessed card left in R&D sets Maw off, and the Corp trashes a card from HQ (ruling 1)"
     ],
     "maw#2": [
-      "rulings-2-hardware-1.test.ts › Maw: the HQ card it trashes, the one the Runner just accessed, goes to Archives faceup (ruling 2; follow-up)",
-      "rulings-2-hardware-1.test.ts › Maw: an accessed agenda the Runner hosts on Film Critic was neither stolen nor trashed, so Maw trashes a card from HQ (ruling 2; filed, area 11, CR 1.2.1: Maw counts a removed or hosted card as trashed)"
+      "rulings-2-hardware-1.test.ts › Maw: an accessed agenda the Runner hosts on Film Critic was neither stolen nor trashed, so Maw trashes a card from HQ (ruling 2)",
+      "rulings-2-hardware-1.test.ts › Maw: the HQ card it trashes, the one the Runner just accessed, goes to Archives faceup (ruling 2; follow-up)"
     ],
     "maxwell-james#1": [
       "rulings-3b-resource-2.test.ts › Maxwell James: in the first paid ability window after a successful run on HQ ends, he may be trashed to derez Ice Wall (ruling 1; outdated: CR 5.7.1e)",
@@ -2897,8 +2895,8 @@
     "mumbad-city-hall#3": [
       "rulings-3c-asset-1.test.ts › Mumbad City Hall: the Corp may find nothing though R&D holds an alliance card they could install; the click is spent and R&D is only shuffled (ruling 3; outdated, see docs/cr-removed-rules.md)",
       "rulings-3c-asset-1.test.ts › Mumbad City Hall: it may be used with R&D empty; the click is spent, nothing is found and the game goes on (ruling 3; outdated, see docs/cr-removed-rules.md)",
-      "rulings-3c-asset-1.test.ts › Mumbad City Hall: with 0 credits, Consulting Visit cannot be found, since it could not be played (ruling 3; outdated, see docs/cr-removed-rules.md; filed, area 11, CR 8.7.2b: the search offers a card the Corp cannot play)",
-      "rulings-3c-asset-1.test.ts › Mumbad City Hall: control, with the credits and clicks for it Consulting Visit is found and played, all costs paid (ruling 3; outdated, see docs/cr-removed-rules.md; filed, area 11, CR 8.6.1: the operation found goes to HQ and is not played)"
+      "rulings-3c-asset-1.test.ts › Mumbad City Hall: with 0 credits, Consulting Visit cannot be found, since it could not be played (ruling 3; outdated, see docs/cr-removed-rules.md; CR 8.7.2b)",
+      "rulings-3c-asset-1.test.ts › Mumbad City Hall: control, with the credits and clicks for it Consulting Visit is found and played, all costs paid (ruling 3; outdated, see docs/cr-removed-rules.md; CR 8.6.1)"
     ],
     "mumbad-construction-co#1": [
       "rulings-2-asset-1.test.ts › Mumbad Construction Co.: moving its advancement token to a public agenda is not advancing it, so Oaktown Renovation gains nothing (ruling 1; CR 8.2.4)"
@@ -3277,7 +3275,7 @@
       "rulings-2-hardware-1.test.ts › Obelus: cards accessed in Archives with Hades Shard during a run on HQ count too, drawing 1 for each access (ruling 1; follow-up)"
     ],
     "obokata-protocol#1": [
-      "rulings-2-agenda-1.test.ts › Obokata Protocol: Tori Hanzō cannot turn the net damage the Runner suffers to steal it into core damage (ruling 1; filed, area 11, CR 1.16.1a: Tori Hanzo is offered on the net damage paid as a cost)"
+      "rulings-2-agenda-1.test.ts › Obokata Protocol: Tori Hanzō cannot turn the net damage the Runner suffers to steal it into core damage (ruling 1; CR 1.16.1a)"
     ],
     "observe-and-destroy#1": [
       "rulings-2-operation-2.test.ts › Observe and Destroy: it can trash an installed Corp card (ruling 1; filed, area 11, CR 8.6.6b: it cannot trash an installed Corp card)"
@@ -3361,10 +3359,10 @@
       "rulings-2-program-2.test.ts › Paintbrush: with no run after it is used, the gained subtype ends as the turn passes to the Corp, so on the Runner's next run Mongoose cannot break Ice Wall (ruling 2)"
     ],
     "paladin-poemu#1": [
-      "rulings-2-resource-2.test.ts › Paladin Poemu: spending its credit to install Keiko gives no Keiko credit, since Keiko is not active while its install cost is paid (ruling 1; filed, area 15, CR 8.5.16d: Keiko is active while its install cost is paid by Paladin Poemu)"
+      "rulings-2-resource-2.test.ts › Paladin Poemu: spending its credit to install Keiko gives no Keiko credit, since Keiko is not active while its install cost is paid (ruling 1; CR 8.5.16d)"
     ],
     "palana-foods-sustainable-growth#2": [
-      "rulings-2-identity-1.test.ts › Pālanā Foods: the Corp gains 1 credit for Safety First's draw on the Runner's turn and 1 for Drug Dealer's draw on the Corp's turn (ruling 2; filed, area 15, CR 1.2.1: the Corp gains no credits)"
+      "rulings-2-identity-1.test.ts › Pālanā Foods: the Corp gains 1 credit for Safety First's draw on the Runner's turn and 1 for Drug Dealer's draw on the Corp's turn (ruling 2; CR 9.3.2b)"
     ],
     "panchatantra#2": [
       "rulings-2-program-2.test.ts › Panchatantra: the Runner may give the encountered ice any subtype printed on a card other than barrier, code gate or sentry, every other ice subtype included (ruling 2; filed, area 11, CR 2.16.6: the subtype list is wrong)"
@@ -3474,7 +3472,7 @@
     ],
     "petty-cash#3": [
       "rulings-3c-operation-1.test.ts › Petty Cash: Humanoid Resources, used as the first action, can play it, since that action is not finished (ruling 3)",
-      "rulings-3c-operation-1.test.ts › Petty Cash: control, after Biotic Labor an action is finished, so Humanoid Resources cannot play it (ruling 3; filed, area 11, CR 5.2.2a: Petty Cash is offered and played, its play restriction is not checked)"
+      "rulings-3c-operation-1.test.ts › Petty Cash: control, after Biotic Labor an action is finished, so Humanoid Resources cannot play it (ruling 3; CR 5.2.2a)"
     ],
     "petty-cash#4": [
       "rulings-3c-operation-1.test.ts › Petty Cash: rezzing a card is not an action, so it can still be played after one (ruling 4)",
@@ -3543,8 +3541,8 @@
     ],
     "plutus#2": [
       "rulings-3c-asset-1.test.ts › Plutus: Hedge Fund played from Archives as the turn begins costs its 5 credits but no click (ruling 2)",
-      "rulings-3c-asset-1.test.ts › Plutus: control, Hedge Fund played from HQ with the basic action spends a click (ruling 2)",
-      "rulings-3c-asset-1.test.ts › Plutus: Blue Level Clearance played from Archives still costs its extra click, so the Corp starts the action phase with 2 clicks (ruling 2; filed, area 11, CR 1.16.10: the extra click is not spent)"
+      "rulings-3c-asset-1.test.ts › Plutus: Blue Level Clearance played from Archives still costs its extra click, so the Corp starts the action phase with 2 clicks (ruling 2; CR 1.16.10)",
+      "rulings-3c-asset-1.test.ts › Plutus: control, Hedge Fund played from HQ with the basic action spends a click (ruling 2)"
     ],
     "plutus#3": [
       "rulings-3c-asset-1.test.ts › Plutus: the 3 HQ cards trashed to rez it are faceup in Archives, where the Runner sees them (ruling 3)",
@@ -3582,7 +3580,7 @@
     "political-operative#1": [
       "rulings-2-resource-2.test.ts › Political Operative: Scrubber's credits, which pay only trash costs, cannot pay its X (ruling 1)",
       "rulings-2-resource-2.test.ts › Political Operative: with 3 credits in the pool it trashes Adonis Campaign, trash cost 3 (ruling 1)",
-      "rulings-2-resource-2.test.ts › Political Operative: its X follows modified trash costs, so with Skulljack Adonis Campaign is trashed for 2 (ruling 1; follow-up; filed, area 15, CR 1.2.1: modified trash costs are not used)"
+      "rulings-2-resource-2.test.ts › Political Operative: its X follows modified trash costs, so with Skulljack Adonis Campaign is trashed for 2 (ruling 1; follow-up; CR 1.2.1, 1.16.2)"
     ],
     "populist-rally#1": [
       "rulings-2-event-2.test.ts › Populist Rally: it can be played when the Corp already has 0 clicks to spend on their next turn (ruling 1; outdated, docs/cr-removed-rules.md: CR version 25.04 removed the rule it rests on)",
@@ -3618,8 +3616,8 @@
       "rulings-operation.test.ts › Predictive Planogram: resolving both, the Corp may draw first and then gain (ruling 1; filed, area 11, CR 9.12.6b: both modes resolve in printed order)"
     ],
     "preemptive-action#1": [
-      "rulings-2-operation-2.test.ts › Preemptive Action: after it resolves the Corp's action phase ends, so the clicks left go unused (ruling 1; filed, area 13, CR 4.1.2b: a card is in both the play area and removed from game)",
-      "rulings-2-operation-2.test.ts › Preemptive Action: played first with Subcontract, it ends the action phase, no second operation is played and Subcontract is trashed (ruling 1; follow-up; filed, area 13, CR 4.1.2b: a card is in both the play area and removed from game)"
+      "rulings-2-operation-2.test.ts › Preemptive Action: after it resolves the Corp's action phase ends, so the clicks left go unused (ruling 1; CR 4.1.2b)",
+      "rulings-2-operation-2.test.ts › Preemptive Action: played first with Subcontract, it ends the action phase, no second operation is played and Subcontract is trashed (ruling 1; CR 4.1.2b)"
     ],
     "pretty-mary-da-silva#1": [
       "rulings-3c-resource-1.test.ts › “Pretty” Mary da Silva: she resolves before Mwanza City Grid allows more accesses, so she adds none: 4 cards of R&D and the grid (ruling 1; filed, cut C, CR 7.3.5b, 9.6.5d: with her choice the grid counts twice and she still adds 1, 8 cards in all)",
@@ -3647,7 +3645,7 @@
     ],
     "product-recall#2": [],
     "product-recall#3": [
-      "rulings-2-operation-2.test.ts › Product Recall: the credits gained count Industrial Genomics' increase to the trash cost (ruling 3; filed, area 15, CR 1.2.1: the gain ignores the trash cost increase)"
+      "rulings-2-operation-2.test.ts › Product Recall: the credits gained count Industrial Genomics' increase to the trash cost (ruling 3; CR 1.2.1)"
     ],
     "prognostic-q-loop#1": [
       "rulings-2-hardware-1.test.ts › Prognostic Q-Loop: a program it installs costs its install cost as well as the 1 credit to use it (ruling 1)"
@@ -3876,7 +3874,7 @@
       "rulings-event.test.ts › Running Hot: it is in the play area when its core damage is paid, so the damage cannot trash it (ruling 1)"
     ],
     "running-hot#2": [
-      "rulings-event.test.ts › Running Hot: its core damage is a cost and cannot be prevented, even with Feedback Filter (ruling 2; filed, area 11, CR 1.16.3: the cost is left pending and preventable)"
+      "rulings-event.test.ts › Running Hot: its core damage is a cost and cannot be prevented, even with Feedback Filter (ruling 2; CR 1.16.1a)"
     ],
     "running-hot#3": [
       "rulings-event.test.ts › Running Hot: the Runner may play it as the only card in the grip, and flatlines (ruling 3)"
@@ -3947,8 +3945,8 @@
       "rulings-2-resource-2.test.ts › Salsette Slums: the Runner may trash the first accessed card normally and use it on the second accessed card that turn (ruling 1; follow-up)"
     ],
     "same-old-thing#2": [
-      "rulings-2-resource-2.test.ts › Same Old Thing: it plays Sure Gamble from the heap, paying its play cost (ruling 2; CR 1.11.4)",
-      "rulings-2-resource-2.test.ts › Same Old Thing: it cannot play the priority event Peace in Our Time from the heap (ruling 2; filed, area 11, CR 1.11.4: a priority event can be played)"
+      "rulings-2-resource-2.test.ts › Same Old Thing: it cannot play the priority event Peace in Our Time from the heap (ruling 2; CR 1.11.4)",
+      "rulings-2-resource-2.test.ts › Same Old Thing: it plays Sure Gamble from the heap, paying its play cost (ruling 2; CR 1.11.4)"
     ],
     "sandburg#1": [
       "rulings-2-asset-2.test.ts › Sandburg: paying for Hedge Fund from exactly 10 credits drops Ice Wall with 1 Parasite counter to 0 strength, and Parasite trashes it (ruling 1; CR 1.16.1)"
@@ -4017,8 +4015,8 @@
       "rulings-operation.test.ts › Seamless Launch: placing counters is not advancing, so Oaktown Renovation gains nothing (ruling 3)"
     ],
     "sebastiao-souza-pessoa-activist-organizer#1": [
-      "rulings-3c-identity-1.test.ts › Sebastião Souza Pessoa: control, at an inner Funhouse Acme Consulting adds no tag, so he may install Kati Jones for 0 (ruling 1)",
-      "rulings-3c-identity-1.test.ts › Sebastião Souza Pessoa: with Acme Consulting's additional tag at the outermost ice he already had a tag, so Funhouse's tag offers no install (ruling 1; filed, area 15, CR 1.9.4: the additional tag is not counted, so the install is offered)"
+      "rulings-3c-identity-1.test.ts › Sebastião Souza Pessoa: with Acme Consulting's additional tag at the outermost ice he already had a tag, so Funhouse's tag offers no install (ruling 1)",
+      "rulings-3c-identity-1.test.ts › Sebastião Souza Pessoa: control, at an inner Funhouse Acme Consulting adds no tag, so he may install Kati Jones for 0 (ruling 1)"
     ],
     "sebastiao-souza-pessoa-activist-organizer#2": [
       "rulings-3c-identity-1.test.ts › Sebastião Souza Pessoa: being tagged through Paparazzi is not having a tag, so his first tag lets him install Kati Jones for 0 (ruling 2)",
@@ -4045,12 +4043,12 @@
       "rulings-2-program-2.test.ts › Self-modifying Code: the program found is installed paying its install cost, 2 for Corroder on top of the ability's 2 (ruling 1; CR 1.16.6, 8.5.11)"
     ],
     "semak-samun#1": [
-      "rulings-3c-ice-1.test.ts › Semak-samun: control, Neural Katana's 3 net damage is no cost, so AirbladeX (JSRF Ed.) may prevent it (ruling 1)",
-      "rulings-3c-ice-1.test.ts › Semak-samun: the 3 net damage the Runner chooses to suffer cannot be prevented with AirbladeX (JSRF Ed.) (ruling 1; filed, area 11, CR 1.16.11b: a prevention is offered for damage that pays a cost)"
+      "rulings-3c-ice-1.test.ts › Semak-samun: the 3 net damage the Runner chooses to suffer cannot be prevented with AirbladeX (JSRF Ed.) (ruling 1; CR 1.16.1a)",
+      "rulings-3c-ice-1.test.ts › Semak-samun: control, Neural Katana's 3 net damage is no cost, so AirbladeX (JSRF Ed.) may prevent it (ruling 1)"
     ],
     "semak-samun#2": [
-      "rulings-3c-ice-1.test.ts › Semak-samun: control, Prāna Condenser may prevent 1 of Neural Katana's 3 net damage for a power counter and 3 credits (ruling 2)",
-      "rulings-3c-ice-1.test.ts › Semak-samun: Prāna Condenser is not offered for the 3 net damage the Runner chooses to suffer (ruling 2; filed, area 11, CR 1.16.11b: a prevention is offered for damage that pays a cost)"
+      "rulings-3c-ice-1.test.ts › Semak-samun: Prāna Condenser is not offered for the 3 net damage the Runner chooses to suffer (ruling 2; CR 1.16.1a)",
+      "rulings-3c-ice-1.test.ts › Semak-samun: control, Prāna Condenser may prevent 1 of Neural Katana's 3 net damage for a power counter and 3 credits (ruling 2)"
     ],
     "semak-samun#3": [
       "rulings-3c-ice-1.test.ts › Semak-samun: Mayfly may not break its printed subroutine, which resolves (ruling 3)",
@@ -4458,8 +4456,8 @@
       "rulings-identity.test.ts › Tāo Salonga: ice hosted on Awakening Center can be swapped with a rezzed bioroid protecting a server, not with other ice (ruling 2; CR 8.8.2)"
     ],
     "targeted-marketing#2": [
-      "rulings-2-operation-2.test.ts › Targeted Marketing: control, the Corp gains 10 credits when the Runner plays another named card (ruling 2)",
-      "rulings-2-operation-2.test.ts › Targeted Marketing: the Corp gains nothing when the Runner plays the named current, which trashes Targeted Marketing first (ruling 2; filed, area 15, CR 1.2.1: it gains credits after the named current trashes it)"
+      "rulings-2-operation-2.test.ts › Targeted Marketing: the Corp gains nothing when the Runner plays the named current, which trashes Targeted Marketing first (ruling 2; CR 3.5.1b, 9.6.10)",
+      "rulings-2-operation-2.test.ts › Targeted Marketing: control, the Corp gains 10 credits when the Runner plays another named card (ruling 2)"
     ],
     "tatu-bola#1": [
       "rulings-3c-ice-1.test.ts › Tatu-Bola: the Runner first moves it to a remote with Sipa, and the Corp then swaps it there with Enigma from HQ (ruling 1)",
@@ -4565,7 +4563,7 @@
       "rulings-3c-event-2.test.ts › The Noble Path: control, on a basic run Checkpoint's 3 meat damage flatlines a Runner with 2 cards (ruling 2)"
     ],
     "the-outfit-family-owned-and-operated#1": [
-      "rulings-2-identity-2.test.ts › The Outfit: against Valencia Estevez the Corp starts with 1 bad publicity but does not gain 3 credits for it (ruling 1; filed, area 15, CR 1.2.1: Valencia's starting bad publicity is never applied)"
+      "rulings-2-identity-2.test.ts › The Outfit: against Valencia Estevez the Corp starts with 1 bad publicity but does not gain 3 credits for it (ruling 1; CR 1.2.1)"
     ],
     "the-price-of-freedom#1": [
       "rulings-2-event-2.test.ts › The Price of Freedom: the Corp cannot take the advance action, but Shipment from SanSan still places advancement tokens (ruling 1)",
@@ -4576,7 +4574,7 @@
       "rulings-3c-event-2.test.ts › The Price: a trashed Steelskin Scarring resolves first, and then one of the four trashed cards may be installed, not one that was drawn (ruling 1; filed, area 11, CR 9.11.3: the install is never offered after the draw)"
     ],
     "the-shadow-net#1": [
-      "rulings-2-resource-2.test.ts › The Shadow Net: it cannot play the priority event Peace in Our Time, since its own click was spent to use it (ruling 1; filed, area 11, CR 1.11.4: a priority event can be played)"
+      "rulings-2-resource-2.test.ts › The Shadow Net: it cannot play the priority event Peace in Our Time, since its own click was spent to use it (ruling 1; CR 1.11.4)"
     ],
     "the-supplier#2": [
       "rulings-2-resource-2.test.ts › The Supplier: Daily Casts installed from it when the turn begins gives no credits that turn (ruling 2)"
@@ -4634,8 +4632,7 @@
     ],
     "the-zwicky-group-invisible-hands#1": [
       "rulings-3c-identity-1.test.ts › The Zwicky Group: the card drawn with the identity can be the one Mindscaping puts back on R&D (ruling 1)",
-      "rulings-3c-identity-1.test.ts › The Zwicky Group: control, declining leaves the 2 cards drawn before one goes back (ruling 1)",
-      "rulings-3c-identity-1.test.ts › The Zwicky Group: its extra draw is offered only after Mindscaping's 4 credits and 2 cards (ruling 1; filed, area 11, CR 9.11.3: it is offered between the credits and the draw)"
+      "rulings-3c-identity-1.test.ts › The Zwicky Group: control, declining leaves the 2 cards drawn before one goes back (ruling 1)"
     ],
     "thimblerig#2": [
       "rulings-3c-ice-1.test.ts › Thimblerig: swapped by Inversificator as it is passed, it may still swap itself from its new place (ruling 2)",
@@ -5063,8 +5060,8 @@
       "rulings-3c-hardware-1.test.ts › WAKE Implant v2A-JRJ: control, with nothing to prevent the damage a card is trashed from the grip and it is installed all the same (ruling 1)"
     ],
     "wake-up-call#1": [
-      "rulings-2-operation-2.test.ts › Wake Up Call: it cannot be played when the Runner has no installed hardware or non-virtual resource (ruling 1; follow-up)",
-      "rulings-2-operation-2.test.ts › Wake Up Call: the Runner trashes the chosen Jarogniew Mercs even with another resource installed (ruling 1; filed, area 13, CR 4.1.2b: a card is in both the play area and removed from game)"
+      "rulings-2-operation-2.test.ts › Wake Up Call: the Runner trashes the chosen Jarogniew Mercs even with another resource installed (ruling 1; CR 4.1.2b)",
+      "rulings-2-operation-2.test.ts › Wake Up Call: it cannot be played when the Runner has no installed hardware or non-virtual resource (ruling 1; follow-up)"
     ],
     "wall-to-wall#1": [
       "rulings-2-asset-2.test.ts › Wall to Wall: the Corp picks each instruction after the last has resolved, in any order, not all 3 up front (ruling 1)",
@@ -5234,8 +5231,8 @@
       "rulings-2-asset-2.test.ts › Zealous Judge: Worlds Plaza cannot install it while the Runner is not tagged, as it could not be rezzed (ruling 1; filed, area 11, CR 8.5.13d: Worlds Plaza offers the install while the Runner is untagged)"
     ],
     "zer0#2": [
-      "rulings-2-hardware-2.test.ts › Zer0: the net damage paid as its cost cannot be prevented (ruling 2; filed, area 11, CR 1.16.1a: Feedback Filter is offered on the net damage paid as a cost)",
-      "rulings-2-hardware-2.test.ts › Zer0: its ability cannot be used while Guru Davinder is installed, since his mandatory prevention keeps the damage cost from being paid (ruling 2; filed, area 11, CR 1.16.1b: the ability is still offered)"
+      "rulings-2-hardware-2.test.ts › Zer0: the net damage paid as its cost cannot be prevented (ruling 2; CR 1.16.1a)",
+      "rulings-2-hardware-2.test.ts › Zer0: its ability cannot be used while Guru Davinder is installed, since his mandatory prevention keeps the damage cost from being paid (ruling 2; CR 1.16.1b)"
     ]
   },
   "partlyTested": [
@@ -5243,15 +5240,12 @@
     "a-teia-ip-recovery#1",
     "a-teia-ip-recovery#2",
     "adjusted-matrix#2",
-    "aeneas-informant#2",
     "aggressive-secretary#3",
     "aghora#3",
     "aginfusion-new-miracles-for-a-new-world#4",
-    "airbladex-jsrf-ed#1",
     "airbladex-jsrf-ed#2",
     "airbladex-jsrf-ed#4",
     "always-have-a-backup-plan#1",
-    "amanuensis#1",
     "amelia-earhart#1",
     "anansi#1",
     "angel-arena#1",
@@ -5296,10 +5290,8 @@
     "cloud-eater#2",
     "complete-image#1",
     "consume#1",
-    "corporate-scandal#1",
-    "councilman#1",
     "credit-crash#1",
-    "cupellation#5",
+    "dean-lister#1",
     "detente#2",
     "deuces-wild#1",
     "dewi-subrotoputri-pedagogical-dhalang#1",
@@ -5312,9 +5304,7 @@
     "dj-fenris#1",
     "dr-vientiane-keeling#1",
     "dummy-box#1",
-    "editorial-division-ad-nihilum#1",
     "emptied-mind#1",
-    "end-of-the-line#1",
     "enforcing-loyalty#1",
     "engram-flush#1",
     "eru-ayase-pessoa#3",
@@ -5339,7 +5329,6 @@
     "hard-hitting-news#1",
     "harvester#1",
     "hellion-beta-test#1",
-    "heritage-committee#3",
     "hermes#3",
     "hippo#2",
     "hippo#3",
@@ -5350,15 +5339,12 @@
     "hivemind#1",
     "holmegaard#2",
     "hoshiko-shiro-untold-protagonist#1",
-    "humanoid-resources#1",
     "hypoxia#1",
     "illumination#1",
     "increased-drop-rates#1",
-    "indian-union-stock-exchange#1",
     "information-sifting#1",
     "jackpot#1",
     "janaina-jk-dumont-kindelan#1",
-    "jarogniew-mercs#1",
     "jemison-astronautics-sacrifice-audacity-success#1",
     "jesminder-sareen-girl-behind-the-curtain#3",
     "jinja-city-grid#1",
@@ -5366,7 +5352,6 @@
     "juli-moreira-lee#2",
     "juli-moreira-lee#3",
     "kabonesa-wu-netspace-thrillseeker#1",
-    "keiko#1",
     "khusyuk#1",
     "knowledge-seeker#1",
     "la-costa-grid#1",
@@ -5386,7 +5371,6 @@
     "lotus-haze#2",
     "lotus-haze#3",
     "lotus-haze#4",
-    "luana-campos#5",
     "lycian-multi-munition#1",
     "lycian-multi-munition#3",
     "mahkota-langit-grid#2",
@@ -5396,8 +5380,6 @@
     "mark-yale#2",
     "masterwork-v37#1",
     "masterwork-v37#2",
-    "maw#1",
-    "maw#2",
     "maxwell-james#1",
     "maya#2",
     "mca-informant#1",
@@ -5410,7 +5392,6 @@
     "mirrormorph-endless-iteration#3",
     "mirrormorph-endless-iteration#4",
     "mumbad-city-grid#1",
-    "mumbad-city-hall#3",
     "muse#1",
     "mwanza-city-grid#1",
     "mycoweb#1",
@@ -5443,12 +5424,9 @@
     "perfect-recall#1",
     "perfect-recall#2",
     "personality-profiles#2",
-    "petty-cash#3",
     "physarum-entangler#1",
     "pichacao#1",
-    "plutus#2",
     "political-graffiti#1",
-    "political-operative#1",
     "predictive-planogram#1",
     "pretty-mary-da-silva#3",
     "privileged-access#2",
@@ -5470,11 +5448,7 @@
     "sacrifice#1",
     "sadyojata#3",
     "salsette-slums#1",
-    "same-old-thing#2",
     "sandstone#2",
-    "sebastiao-souza-pessoa-activist-organizer#1",
-    "semak-samun#1",
-    "semak-samun#2",
     "semak-samun#3",
     "sensie-actors-union#2",
     "service-outage#1",
@@ -5502,7 +5476,6 @@
     "success#1",
     "supercorridor#1",
     "system-seizure#1",
-    "targeted-marketing#2",
     "tatu-bola#3",
     "tatu-bola#5",
     "temple-of-the-liberated-mind#2",
@@ -5518,7 +5491,6 @@
     "the-turning-wheel#2",
     "the-twinning#8",
     "the-wizard-s-chest#2",
-    "the-zwicky-group-invisible-hands#1",
     "thimblerig#2",
     "thunder-art-gallery#1",
     "tithonium#1",
@@ -5540,7 +5512,6 @@
     "virtual-service-agent#1",
     "virtual-service-agent#3",
     "wage-workers#7",
-    "wake-up-call#1",
     "wall-to-wall#1",
     "weyland-consortium-built-to-last#4",
     "whistleblower#1",
@@ -5557,7 +5528,6 @@
   "filed": [
     "accelerated-diagnostics#7",
     "adam-compulsive-hacker#1",
-    "aeneas-informant#1",
     "afterimage#1",
     "aginfusion-new-miracles-for-a-new-world#1",
     "aginfusion-new-miracles-for-a-new-world#2",
@@ -5570,8 +5540,6 @@
     "ark-lockdown#1",
     "artist-colony#1",
     "audrey-v2#1",
-    "authenticator#2",
-    "authenticator#3",
     "azef-protocol#2",
     "azmari-edtech-shaping-the-future#1",
     "backstitching#4",
@@ -5582,7 +5550,6 @@
     "bazaar#1",
     "behold#1",
     "behold#2",
-    "ben-musashi#2",
     "bioroid-work-crew#1",
     "blood-in-the-water#1",
     "blood-in-the-water#2",
@@ -5599,9 +5566,7 @@
     "cyberdelia#1",
     "cybersand-harvester#1",
     "daily-business-show#2",
-    "daniela-jorge-inacio#1",
     "data-breach#1",
-    "dean-lister#1",
     "dedicated-processor#1",
     "dedication-ceremony#1",
     "devil-charm#1",
@@ -5618,7 +5583,6 @@
     "epiphany-analytica-nations-undivided#1",
     "epiphany-analytica-nations-undivided#2",
     "eru-ayase-pessoa#1",
-    "estelle-moon#1",
     "femme-fatale#3",
     "femme-fatale#4",
     "financial-collapse#1",
@@ -5635,7 +5599,6 @@
     "ganked#3",
     "gemini#1",
     "gemini#2",
-    "god-of-war#1",
     "gold-farmer#1",
     "gpi-net-tap#1",
     "heliamphora#1",
@@ -5651,7 +5614,6 @@
     "jeeves-model-bioroids#2",
     "jinja-city-grid#2",
     "jua#1",
-    "kasi-string#2",
     "keyhole#3",
     "kill-switch#1",
     "lean-and-mean#1",
@@ -5663,7 +5625,6 @@
     "mammon#1",
     "manuel-lattes-de-moura#1",
     "mass-commercialization#1",
-    "masvingo#1",
     "mayfly#2",
     "medium#1",
     "megaprix-qualifier#3",
@@ -5675,14 +5636,11 @@
     "no-one-home#1",
     "ob-superheavy-logistics-extract-export-excel#15",
     "ob-superheavy-logistics-extract-export-excel#27",
-    "obokata-protocol#1",
     "observe-and-destroy#1",
     "omar-keung-conspiracy-theorist#1",
     "omar-keung-conspiracy-theorist#3",
     "otoroshi#1",
     "otoroshi#2",
-    "paladin-poemu#1",
-    "palana-foods-sustainable-growth#2",
     "panchatantra#2",
     "pelangi#1",
     "pharos#1",
@@ -5691,9 +5649,7 @@
     "poetri-luxury-brands-all-the-rage#3",
     "political-dealings#2",
     "prana-condenser#1",
-    "preemptive-action#1",
     "pretty-mary-da-silva#1",
-    "product-recall#3",
     "psychokinesis#1",
     "puffer#1",
     "quarantine-system#1",
@@ -5707,7 +5663,6 @@
     "ritual#2",
     "rook#2",
     "rover-algorithm#1",
-    "running-hot#2",
     "s-dobrado#1",
     "s-dobrado#2",
     "sadaka#1",
@@ -5731,8 +5686,6 @@
     "success#2",
     "taurus#2",
     "the-class-act#2",
-    "the-outfit-family-owned-and-operated#1",
-    "the-shadow-net#1",
     "the-twinning#6",
     "tranquilizer#3",
     "transparency-initiative#1",
@@ -5744,7 +5697,6 @@
     "warroid-tracker#1",
     "weyland-consortium-builder-of-nations#1",
     "weyland-consortium-built-to-last#3",
-    "zahya-sadeghi-versatile-smuggler#1",
-    "zer0#2"
+    "zahya-sadeghi-versatile-smuggler#1"
   ]
 }

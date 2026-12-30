@@ -547,7 +547,7 @@ describe("End of the Line (CR 1.9.4)", () => {
     return s;
   }
 
-  it.skip("End of the Line: the tag MCA Informant makes the Runner count as having cannot be removed to pay for it (ruling 1; filed, area 11, CR 1.16.10b: playable with no tag that can be removed)", () => {
+  it("End of the Line: the tag MCA Informant makes the Runner count as having cannot be removed to pay for it (ruling 1, CR 1.16.10b)", () => {
     const s = informed();
     expect(s.runner.hand).toHaveLength(4);
     expect(playable(s, "end-of-the-line-1")).toBe(false);
@@ -614,7 +614,7 @@ describe("Heritage Committee (CR 2.14.3)", () => {
     heritage(s);
   });
 
-  it.skip("Heritage Committee: it plays as normal after Genotyping removes itself from the game (ruling 3; filed, area 13, CR 4.1.2b: a card is in both the play area and removed from game)", () => {
+  it("Heritage Committee: it plays as normal after Genotyping removes itself from the game (ruling 3; CR 4.1.2b)", () => {
     let s = game({
       hq: ["heritage-committee", "enigma", "genotyping"],
       rd: ["hedge-fund", "snare", "snare", ...Array(3).fill("precognition")],

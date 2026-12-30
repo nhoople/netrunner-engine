@@ -1,6 +1,6 @@
 /** `GameConfig` and `GameState`: the whole game. */
 
-import type { TrashCause } from "../hostingAndTrash/trash.js";
+import type { RunnerCardSet, TrashCause } from "../hostingAndTrash/trash.js";
 import type { CardInstance } from "./card.js";
 import type { CheckpointFrame, CheckpointSnapshot } from "./checkpoints.js";
 import type { LingeringEffect } from "./lingering.js";
@@ -57,6 +57,16 @@ export interface GameConfig {
   log?: boolean;
 }
 
+/** A draw whose checkpoint reaction window is still open (CR 8.4.5b). */
+export interface PausedDraw {
+  side: Side;
+  cardIds: string[];
+  /** The reaction window the drawing ability itself resolves in, if any. */
+  drawnInWindowId?: string;
+  /** The paused draw whose window this one was made in, if any. */
+  outer?: PausedDraw | null;
+}
+
 /** The card in the play area being installed, and where it came from (CR 8.5.16a). */
 interface CardBeingInstalled {
   cardId: string;
@@ -99,17 +109,54 @@ export interface PausedRunnerInstall {
 }
 
 /**
+ * How the Runner trashes the card they are accessing. Each names the
+ * ability it uses; `sourceId` is that ability's card.
+ */
+export type AccessTrashMeans =
+  /** The basic trash ability: pay the trash cost (CR 7.1.5). */
+  | { kind: "basic" }
+  /** Salsette Slums: pay the trash cost, remove it from the game instead. */
+  | { kind: "remove_paying_trash_cost"; sourceId: string }
+  /** Carnivore: trash cards from the grip. */
+  | { kind: "trash_grip_cards"; sourceId: string }
+  /** Imp: spend a hosted virus counter. */
+  | { kind: "spend_virus_counter"; sourceId: string }
+  /**
+   * Freedom Khumalo: "Any X virus counters", X the accessed non-agenda's rez
+   * or play cost, once per turn.
+   */
+  | { kind: "spend_virus_counters"; sourceId: string; amount: number }
+  /** Demolition Run: at no cost, this run. */
+  | { kind: "free_this_run" }
+  /** Lampades: a power counter and the printed rez or play cost from stealth credits. */
+  | { kind: "printed_cost_from_stealth"; sourceId: string }
+  /** Gourmand: trash the program itself, then draw. */
+  | { kind: "trash_source_then_draw"; sourceId: string }
+  /** Edward Kim: the first operation accessed each turn, at no cost (mandatory). */
+  | { kind: "first_operation_free"; sourceId: string }
+  /** By Any Means: every card accessed outside Archives, then 1 meat damage (mandatory). */
+  | { kind: "by_any_means" }
+  /**
+   * An ability trashes it at no cost (`trash_accessed_card`): Credit
+   * Crash's trash of the first non-agenda accessed this run, once the Corp
+   * has not paid to prevent it.
+   */
+  | { kind: "ability_at_no_cost"; sourceId: string };
+
+/**
  * An accessed card whose trash cost is paid. The trash waits for the
  * abilities that paying it triggered (CR 1.16.3, 10.3.4).
  */
 export interface PaidAccessTrash {
   act: "trash";
   cardId: string;
-  means:
-    | { kind: "basic" }
-    | { kind: "remove_paying_trash_cost"; sourceId: string }
-    | { kind: "printed_cost_from_stealth"; sourceId: string };
+  means: AccessTrashMeans;
   cost: number;
+  /**
+   * An additional cost to trash the card, which its ability's instruction
+   * charges (CR 1.16.10c): the Runner was asked for it, or has paid it.
+   */
+  additionalCost?: "asked" | "paid";
 }
 
 /** An accessed card to host on `hostId`, whose cost is paid. */
@@ -122,7 +169,11 @@ export interface PaidAccessHost {
 
 /** What the Runner has paid for on the card they are accessing (CR 1.16.10c). */
 export type PaidAccess =
-  PaidAccessTrash | { act: "steal"; cardId: string } | PaidAccessHost;
+  | PaidAccessTrash
+  | { act: "steal"; cardId: string }
+  | PaidAccessHost
+  /** Gagarin Deep Space: the access itself, not yet begun. */
+  | { act: "access"; cardId: string };
 
 export interface GameState {
   turnNumber: number;
@@ -201,6 +252,25 @@ export interface GameState {
     /** Why the card is being trashed, kept through the window (CR 1.14.5). */
     cause?: TrashCause | null;
   } | null;
+  /**
+   * Cards one instruction trashes together, while the interrupt window on it
+   * is open: none leaves until each has been decided (CR 9.9.4, 9.12.2a).
+   */
+  trashingTogether?: {
+    /** Cards the Runner has not yet passed on, with the zone each was in. */
+    undecided: { id: string; zone: string }[];
+    /** Cards nothing prevented, which will be trashed together. */
+    going: { id: string; zone: string }[];
+    /** Cards the Runner has been asked about: they are not asked about twice. */
+    kept: string[];
+    /**
+     * "Trash all": which cards those are is worked out again throughout the
+     * window (CR 9.9.2). Absent for announced targets (CR 1.15.2).
+     */
+    all?: RunnerCardSet;
+    by: "corp" | "runner" | null;
+    cause?: TrashCause;
+  };
   /** When true, skip trash-prevent interrupt (accepting pending trash). */
   suppressTrashPrevent?: boolean;
   /**
@@ -224,6 +294,13 @@ export interface GameState {
   pendingTrashSetAsideAdvancements?: { sourceId: string };
   /** Advancement counters set aside for the trash ability that is resolving. */
   resolvingSetAsideAdvancements?: { sourceId: string; count: number };
+  /**
+   * Armed for the trash-self cost about to be paid when that ability counts
+   * the power counters on its source (CR 9.5.5).
+   */
+  pendingTrashSetAsidePower?: { sourceId: string };
+  /** Power counters set aside for the trash ability that is resolving. */
+  resolvingSetAsidePower?: { sourceId: string; count: number };
   pendingTags: PendingTags | null;
   /**
    * Pending end-the-run awaiting interrupt (Lucky Charm-class).
@@ -259,7 +336,7 @@ export interface GameState {
    * Cards set aside by a draw whose checkpoint reaction window is still open
    * (CR 8.4.5a / 10.3.2). They enter hand when that window closes (CR 8.4.5c).
    */
-  pendingDrawSetAside?: { side: Side; cardIds: string[] } | null;
+  pendingDrawSetAside?: PausedDraw | null;
   /**
    * Exclusive multi-choice scaled by ice passed this run (Into the Depths).
    * Survives nested pendingChoice (charge / search install) until remaining is 0.
@@ -294,6 +371,15 @@ export interface GameState {
     preventFirstSubroutine?: boolean;
     /** An Offer You Can't Refuse: the Runner cannot jack out this run. */
     cannotJackOut?: boolean;
+  } | null;
+  /**
+   * What waited in its window when a breach with no run in progress began
+   * (Raymond Flint's, CR 9.2.8d): the instructions and the pending abilities
+   * that go on once that breach is complete, whatever is asked during it.
+   */
+  heldUntilBreachEnds?: {
+    continuation: PendingEffectContinuation | null;
+    abilityIds: string[];
   } | null;
   /**
    * Cataloguer-class: begin a standalone post-run-style breach of this server
@@ -353,8 +439,6 @@ export interface GameState {
   pendingScoreAgendaId: string | null;
   /** Agenda awaiting steal after steal additional costs (Daniela). */
   pendingStealAgendaId: string | null;
-  /** Card awaiting trash_accessed after trashAdditionalCost (Daniela). */
-  pendingTrashAccessedCardId: string | null;
   /** Paid for during an access, and waiting for what paying started. */
   pendingPaidAccess?: PaidAccess;
   /**

@@ -10,6 +10,7 @@
  * (credits, bad publicity) is set directly only where how it got there is not
  * what the test is about, and a comment says so.
  */
+import { runnerLink } from "../../src/state/keywordsAndCredits/link.js";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -498,7 +499,7 @@ describe("Nanisivik Grid (CR 6.9.4g, 4.4.4)", () => {
       ["ice-wall", "archives"],
       ["ice-wall", "hq"],
     ]);
-    expect(before.runner.link).toBe(0);
+    expect(runnerLink(before)).toBe(0);
     const s = breaches(flip(before, "surveyor", 0), remote);
     expect(s.runner.tags).toBe(0);
   });
@@ -514,7 +515,7 @@ describe("Nanisivik Grid (CR 6.9.4g, 4.4.4)", () => {
       s = runnerInstall(s, `rabbit-hole-${i}`);
       if (asks(s)) s = pick(s, "do-not-search");
     }
-    expect(s.runner.link).toBe(link);
+    expect(runnerLink(s)).toBe(link);
     s = goOn(run(s, "hq"), encountering("surveyor-1"), ["surveyor-1"]);
     expect(encountering("surveyor-1")(s)).toBe(true);
     return goOn(

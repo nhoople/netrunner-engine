@@ -12,6 +12,7 @@
  * CR 1.16.1a: optional interrupts cannot cancel paying a cost.
  * CR 3.5.1b, 10.3.1b: an ended current is trashed during the next checkpoint.
  */
+import { runnerLink } from "../../../src/state/keywordsAndCredits/link.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -44,7 +45,6 @@ import { createPendingAbilityInstance } from "../../../src/state/triggers/pendin
 import {
   beginGripOrStackTrashBatch,
   endGripOrStackTrashBatch,
-  recomputeRunnerLink,
 } from "../../../src/state/hostingAndTrash/trashHooks.js";
 import { openPendingChoose } from "../../../src/state/triggers/pendingChoice.js";
 import { recomputeRunnerMaxHandSize } from "../../../src/state/continuous/handSize.js";
@@ -566,12 +566,11 @@ describe("a checkpoint's trash (CR 10.3.1g)", () => {
     hostCard(s, "bs-1", "oca-1", { installed: true });
     s.activeOrder = ["oca-1", "bs-1"];
     s.cards["bs-1"]!.onTrash = fx.gainCredits("runner", 1);
-    recomputeRunnerLink(s);
     recomputeRunnerMaxHandSize(s);
-    const linkWith = s.runner.link;
+    const linkWith = runnerLink(s);
     const handWith = s.runner.maxHandSize;
     trashCard(s, "bs-1", { by: null, cause: "checkpoint" });
-    expect(s.runner.link).toBe(linkWith - 1);
+    expect(runnerLink(s)).toBe(linkWith - 1);
     expect(s.runner.maxHandSize).toBe(handWith - 1);
     expect(s.activeOrder).toEqual(["oca-1"]);
     expect(s.turn.storedConditionalPending).toEqual([

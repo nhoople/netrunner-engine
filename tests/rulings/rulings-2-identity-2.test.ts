@@ -181,7 +181,7 @@ describe("The Outfit: Family Owned and Operated", () => {
     );
   }
 
-  it.skip("The Outfit: against Valencia Estevez the Corp starts with 1 bad publicity but does not gain 3 credits for it (ruling 1; filed, area 15, CR 1.2.1: Valencia's starting bad publicity is never applied)", () => {
+  it("The Outfit: against Valencia Estevez the Corp starts with 1 bad publicity but does not gain 3 credits for it (ruling 1; CR 1.2.1)", () => {
     const s = againstValencia("the-outfit-family-owned-and-operated");
     expect(s.corp.badPublicity ?? 0).toBe(1);
     expect(s.corp.credits).toBe(5);
@@ -190,7 +190,7 @@ describe("The Outfit: Family Owned and Operated", () => {
   // Control: the same setup with a Corp identity other than The Outfit.
   // Valencia's "The Corp starts the game with 1 bad publicity." gives that
   // Corp 1 bad publicity and nothing else (5 credits, CR 1.6.4).
-  it.skip("The Outfit: control, against Valencia Estevez a Corp that is not The Outfit starts with 1 bad publicity and 5 credits (filed, area 15, CR 1.2.1: Valencia's starting bad publicity is never applied)", () => {
+  it("The Outfit: control, against Valencia Estevez a Corp that is not The Outfit starts with 1 bad publicity and 5 credits (CR 1.2.1)", () => {
     const s = againstValencia("haas-bioroid-engineering-the-future");
     expect(s.corp.badPublicity ?? 0).toBe(1);
     expect(s.corp.credits).toBe(5);

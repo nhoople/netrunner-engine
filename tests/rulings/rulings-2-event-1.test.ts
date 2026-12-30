@@ -501,7 +501,7 @@ describe("Glut Cipher", () => {
 // ---------------------------------------------------------------------------
 
 describe("Corporate Scandal", () => {
-  it.skip("Corporate Scandal: its additional bad publicity cannot be removed, so after Restoring Face the Runner's run still fills the fund with 1 (ruling 1; answered part; filed, area 11, CR 6.9.1b: the extra bad publicity can be removed)", () => {
+  it("Corporate Scandal: its additional bad publicity cannot be removed, so after Restoring Face the Runner's run still fills the fund with 1 (ruling 1; answered part)", () => {
     let s = newGame({
       hq: ["akitaro-watanabe", "restoring-face"],
       grip: ["corporate-scandal"],

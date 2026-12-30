@@ -28,9 +28,6 @@
     "src/actions/phase.ts#passWindow": [
       "afterMandatoryDraw"
     ],
-    "src/actions/play.ts#operationAfterResolveIsQuiet": [
-      "onRezOrPlayOutOfFactionGainCredits"
-    ],
     "src/actions/run.ts#dailyBusinessShowSource": [
       "interruptFirstDrawBottomOne"
     ],
@@ -71,6 +68,7 @@
       "strengthCannotBeLowered",
       "strengthPerAdvancement",
       "strengthPerCorpCardInHq",
+      "strengthPerPowerCounter",
       "strengthPerVirusCounter"
     ],
     "src/cards/stubs.ts#installedCardsTrashCostBonusTotal": [
@@ -89,18 +87,14 @@
       "onAccess"
     ],
     "src/effects/counters/counterPrimitives.ts#applyCounterPrimitive": [
-      "onPowerCountersEmpty",
-      "runnerHandSizePenaltyPerPowerCounter",
-      "scoreWhenPowerEmpty",
-      "strengthPerPowerCounter",
-      "trashWhenPowerEmpty"
+      "strengthPerPowerCounter"
+    ],
+    "src/effects/hostingAndTrash/corpCardSetTrash.ts#trashCorpCardSet": [
+      "netDamageWheneverRunnerTrashesCorpCard",
+      "onRunnerTrashFromThisServerRootOrProtecting"
     ],
     "src/effects/hostingAndTrash/corpHandAndDeckTrashKinds.ts#applyCorpHandAndDeckTrashKinds": [
       "dynamicEtrSubroutineCountFromCorpHandSize"
-    ],
-    "src/effects/hostingAndTrash/corpInstalledTrashKinds.ts#trashCorpCardSet": [
-      "netDamageWheneverRunnerTrashesCorpCard",
-      "onRunnerTrashFromThisServerRootOrProtecting"
     ],
     "src/effects/hostingAndTrash/corpTrash.ts#activeRonaldFives": [
       "runnerLosesClickWhenTrashesCorpCard"
@@ -135,12 +129,6 @@
     ],
     "src/effects/hostingAndTrash/runnerInstalledTrashKinds.ts#applyRunnerInstalledTrashKinds": [
       "maxInstalledRunnerTrashesPerEncounter"
-    ],
-    "src/effects/keywordsAndCredits/creditPrimitives.ts#applyCreditPrimitive": [
-      "nasxMaySpendUpTo2OnAbilityCreditGainToPlacePower"
-    ],
-    "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts#fireSiAfterCorpRezOrPlay": [
-      "onRezOrPlayOutOfFactionGainCredits"
     ],
     "src/effects/rez/rezDuringRunHooks.ts#fireIceRezDuringRunHooks": [
       "oncePerTurnOnRezIceProtectingThisServerDuringRun"
@@ -178,9 +166,6 @@
     "src/legality/candidatePending.ts#collectPendingCandidates": [
       "paidAbilities",
       "preventSubroutineBreakOnBioroidByTrash"
-    ],
-    "src/legality/candidatePending.ts#stealDecision": [
-      "stealAdditionalCreditsWhileRezzed"
     ],
     "src/legality/candidateRun.ts#addPaidWindowCandidates": [
       "bioroidBreakMaxSubs",
@@ -275,9 +260,6 @@
     "src/state/cardFlags/cardDeclarations.ts#onSuccessfulRunEnded": [
       "additionalClickNextTurnOnSuccessfulRunEndIfRunnerLt6cOrNoClicks"
     ],
-    "src/state/cardFlags/cardDeclarations.ts#onTagsRemoved": [
-      "netAnalyticsMayDrawWhenRunnerAvoidsOrRemovesTags"
-    ],
     "src/state/cardFlags/cardDeclarations.ts#runnerCannotTrashWhileRezzed": [
       "cannotBeTrashedByRunnerWhileRezzed"
     ],
@@ -348,9 +330,6 @@
       "mayShuffleIntoRdWhenTrashed",
       "onTrashWhileAccessed"
     ],
-    "src/state/hostingAndTrash/trashHooks.ts#fireMeatDamageWhenRunnerTakesTags": [
-      "meatDamageWhenRunnerTakesTags"
-    ],
     "src/state/hostingAndTrash/trashHooks.ts#noteFirstInstallInServerRootThisTurn": [
       "onFirstInstallInThisServerRootThisTurn"
     ],
@@ -384,17 +363,14 @@
     "src/state/install/programHardwareInstall.ts#noteInstalledThisTurn": [
       "mayGainCreditWhenRunnerInstallsProgramHardwareOrVirtual"
     ],
-    "src/state/keywordsAndCredits/costs.ts#effectiveEventPlayCost": [
-      "eventPlayExtraCostIfCopyInHeap"
-    ],
     "src/state/keywordsAndCredits/costs.ts#firstDoubleOperationClickDiscountAvailable": [
       "firstDoubleOperationClickDiscount"
     ],
     "src/state/keywordsAndCredits/costs.ts#noteCorpSpentAgendaCounters": [
       "gainCreditsOnSpendAgendaCounter"
     ],
-    "src/state/keywordsAndCredits/costs.ts#payCost": [
-      "trashWhenPowerEmpty"
+    "src/state/keywordsAndCredits/playCosts.ts#additionalCreditsToPlay": [
+      "eventPlayExtraCostIfCopyInHeap"
     ],
     "src/state/rez/iceRezHooks.ts#noteOnAnyIceRez": [
       "onRezIceProtectingThisServer"
@@ -487,9 +463,6 @@
     "src/state/run/runStart.ts#collectPersistentAmazeTags": [
       "tagsIfAgendaStolenThisRun"
     ],
-    "src/state/setupAndEnd/gameEnd.ts#checkWinConditions": [
-      "winWhenBadPublicityCountersEmpty"
-    ],
     "src/state/swap/swap.ts#hostAccepts": [
       "hostsBioroidIceIgnoreInstallCost"
     ],
@@ -498,9 +471,6 @@
     ],
     "src/state/triggers/storedTriggers.ts#fireFirstAdvancementOnServer": [
       "onFirstAdvancementOnServerThisTurn"
-    ],
-    "src/state/triggers/storedTriggers.ts#fireWouldTakeBadPublicity": [
-      "onWouldTakeBadPublicity"
     ],
     "src/state/turnAndActions/break.ts#midwayStationBreakTax": [
       "runnerIcebreakerAbilityAdditionalCostOnThisServer"
@@ -514,10 +484,6 @@
     ],
     "src/state/turnAndActions/corpActionHooks.ts#noteCorpActionType": [
       "wageWorkersTrackActions"
-    ],
-    "src/state/turnAndActions/psi.ts#resolvePsi": [
-      "firstRevealSecretlySpentCreditsGainThatManyEachTurn",
-      "meatDamageWhenSecretSpendAmountsDiffer"
     ],
     "src/state/turnAndActions/scoring.ts#effectiveAdvancementRequirement": [
       "advancementRequirementReduction"
@@ -544,7 +510,6 @@
       "dynamicEtrSubroutineCountFromCorpHandSize",
       "dynamicEtrSubroutineCountFromRezzedIceSubtype",
       "iceGainsTrashToResolveChosenSubOnEncounter",
-      "onEncounter",
       "paidAbilities"
     ],
     "src/timing/graph/movementSteps.ts#onResolve": [
@@ -650,12 +615,6 @@
     "src/effects/ir/validate.ts#validateEffectTree": [
       "onAccess"
     ],
-    "src/effects/keywordsAndCredits/hostedCreditPrimitives.ts#takeHostedCredits": [
-      "clicksOnHostedEmpty",
-      "drawOnHostedEmpty",
-      "mayShuffleIntoRdWhenTrashed",
-      "trashWhenHostedCreditsEmpty"
-    ],
     "src/effects/searchAndDeck/searchAndArrange.ts#heapCardsWithTrashAbilities": [
       "paidAbilities"
     ],
@@ -693,13 +652,6 @@
     "src/state/cardFlags/cardDeclarations.ts#hostLimitReason": [
       "hostAssetsOnly",
       "hostAssetsOrAgendas"
-    ],
-    "src/state/cardFlags/cardDeclarations.ts#notePowerCounters": [
-      "trashWhenPowerCountersEmpty",
-      "trashWhenPowerEmpty"
-    ],
-    "src/state/cardFlags/cardDeclarations.ts#onRunnerTurnBegan": [
-      "onTurnBegin"
     ],
     "src/state/cardFlags/cardDeclarations.ts#paidAbilitiesIncludingHosted": [
       "paidAbilities"
@@ -768,6 +720,10 @@
     ],
     "src/state/keywordsAndCredits/creditSources.ts#recurringCovers": [
       "recurringSpendFor"
+    ],
+    "src/state/keywordsAndCredits/loadAndEmpty.ts#benefits": [
+      "clicksOnHostedEmpty",
+      "drawOnHostedEmpty"
     ],
     "src/state/keywordsAndCredits/recurringCredits.ts#printedNumber": [
       "recurringCreditsMax",
@@ -900,6 +856,9 @@
     ],
     "src/timing/graph/encounterIceSteps.ts#<module>": [
       "dynamicEtrSubroutineCountFromCorpHandSize"
+    ],
+    "src/timing/graph/encounterIceSteps.ts#encounterAbilityReady": [
+      "onEncounter"
     ],
     "src/timing/graph/encounterIceSteps.ts#onResolve": [
       "threatCannotSpendCreditsDuringSubs"

@@ -2,6 +2,7 @@
  * Pure library API for hosts (CLI, tests, future online Project).
  * No sockets / HTTP / UI — intents in, state out.
  */
+import { runnerLink } from "../state/keywordsAndCredits/link.js";
 import { effectiveMaxHandSize } from "../state/continuous/handSize.js";
 import { applyAction } from "../actions/apply.js";
 import { queryLegality } from "../legality/query.js";
@@ -31,6 +32,7 @@ import {
 import { withoutLostCards } from "../state/visibility/runCardNames.js";
 import { candidatesNow } from "../state/access/access.js";
 import { withCorpCardsInstalledOnThem } from "../state/hostingAndTrash/host.js";
+import { installedCardsTrashedTogether } from "../state/hostingAndTrash/trash.js";
 import { installSourceZone } from "../state/install/playArea.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
 import { lingeringPlayAreaIds, objectZoneOf } from "../state/zones.js";
@@ -279,14 +281,29 @@ function chooserOption(
 }
 
 /**
+ * Where an effect keeps the installed cards a player has already chosen, or
+ * has answered a cost for (Chain Reaction, CR 1.15.2). An option holds them
+ * for the engine to carry on; they are not the card it offers.
+ */
+const PICKS_ALREADY_MADE: ReadonlySet<string> = new Set([
+  "alreadyChosen",
+  "costsPaidFor",
+  "notPaidFor",
+]);
+
+/**
  * Every string an option's effect holds, the card ids it acts on among them.
- * The ice "rez up to N" has already rezzed (`rezzed`) are not what the option
- * does, so they are left out of what names it.
+ * The ice "rez up to N" has already rezzed (`rezzed`) and the picks already
+ * made are not what the option does, so they are left out of what names it.
  */
 function namedByEffect(
   option: PendingChoice["options"][number],
 ): ReadonlySet<string> {
-  const { effect } = option;
+  const effect = JSON.parse(
+    JSON.stringify(option.effect, (key, value: unknown) =>
+      PICKS_ALREADY_MADE.has(key) ? undefined : value,
+    ),
+  ) as typeof option.effect;
   const named = new Set<string>();
   stringsIn(
     effect.op === "do" && "rezzed" in effect.action
@@ -457,7 +474,6 @@ function setAsideViews(
   for (const id of state.runner.setAside ?? []) push(id);
   for (const id of state.corp.corpSetAside ?? []) push(id);
   for (const id of state.corp.setAside ?? []) push(id);
-  for (const id of state.pendingDrawSetAside?.cardIds ?? []) push(id);
   return out;
 }
 
@@ -479,7 +495,7 @@ function playerView(
     credits: player.credits,
     tags: player.tags,
     coreDamage: player.coreDamage,
-    link: player.link,
+    link: side === "runner" ? runnerLink(state) : 0,
     maxHandSize: effectiveMaxHandSize(state, side),
     hand: own ? [...player.hand] : [],
     handCount: player.hand.length,
@@ -529,6 +545,7 @@ function publicRun(
 ): PublicRunState {
   const {
     accessedObjectsThisRun: _objects,
+    accessLeftCardId: _left,
     neutralizeAllThreatsCardId: _nat,
     firstOperationFreeCardId: _kim,
     trashFirstNonAgendaCardId: _crash,
@@ -776,6 +793,7 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
             ...(state.pendingTrashPrevent.pendingInterruptIds ?? []),
           ],
           trashExpected: state.pendingTrashPrevent.trashExpected !== false,
+          withCardIds: installedCardsTrashedTogether(state),
         }
       : null,
     // Open information, shown to every seat (CR 10.2.3a): a break

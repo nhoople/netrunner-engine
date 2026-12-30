@@ -9,11 +9,6 @@
       "NO_ZONE": "area 13"
     }
   },
-  "tests/effects/keywordsAndCredits/ability-credit-gain.test.ts": {
-    "ability credit gains > realloc() triggers NASX once per ice, then continues": {
-      "NO_ZONE": "area 11"
-    }
-  },
   "tests/effects/one-off-kind-outcomes.test.ts": {
     "one-off kind outcomes (batch A: immediate effects) > Customized Secretary: reveals top 5 and offers to host revealed programs": {
       "NO_ZONE": "area 13"

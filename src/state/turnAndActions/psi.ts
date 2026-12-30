@@ -7,15 +7,19 @@ import {
   spendCredits,
 } from "../keywordsAndCredits/spendCredits.js";
 import { evalEffect } from "../../effects/eval.js";
-import { firePsiCreditsRevealed } from "../triggers/storedTriggers.js";
+import { noteInlineConditional } from "../triggers/inlineConditionalHooks.js";
+import { notePsiCreditsRevealed } from "../triggers/storedTriggers.js";
 import type { Effect } from "../../effects/ir/effect.js";
-import { abilitiesSuppressed } from "../continuous/abilities.js";
+import { fx } from "../../effects/ir/fx.js";
+import {
+  abilitiesSuppressed,
+  installedAbilitiesActive,
+} from "../continuous/abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
 import {
   activeCorpCurrentIds,
   activeRunnerCurrentIds,
 } from "../continuous/currents.js";
-import { dealDamage } from "../damageAndPrevention/damage.js";
 import type { GameState } from "../types/game.js";
 import type { RevealedBids } from "../types/publicView.js";
 import { CR } from "../../timing/labels.js";
@@ -131,6 +135,59 @@ export function psiCorpBid(state: GameState, amount: number): string | null {
   return null;
 }
 
+/**
+ * The Corp and the Runner have revealed secretly spent credits: every ability
+ * that watches for it becomes pending at the next checkpoint (CR 10.14.5).
+ * It counts for the trigger condition "the first time each turn" with or
+ * without such a card installed (CR 9.3.2b).
+ */
+function noteSecretSpendRevealed(
+  state: GameState,
+  corpSpent: number,
+  runnerSpent: number,
+): void {
+  notePsiCreditsRevealed(state);
+  const first = !state.turn.corpRevealedSecretSpend;
+  state.turn.corpRevealedSecretSpend = true;
+  for (const server of Object.values(state.servers)) {
+    for (const id of server.root) {
+      if (!installedAbilitiesActive(state, id)) continue;
+      const card = state.cards[id]!;
+      const note = (effect: Effect, logLine: string): void =>
+        noteInlineConditional(state, {
+          cardId: id,
+          // Stryker disable next-line StringLiteral: equivalent: the key tells apart abilities of one card, and no card has another of this sort
+          abilityKey: "secret-spend-revealed",
+          controller: "corp",
+          // Stryker disable next-line BooleanLiteral: equivalent: nothing reads whether a waiting ability is mandatory
+          mandatory: true,
+          effect,
+          logLine,
+        });
+      // Hyoubu Research Facility
+      if (
+        first &&
+        corpSpent > 0 &&
+        card.firstRevealSecretlySpentCreditsGainThatManyEachTurn
+      )
+        note(
+          // Stryker disable next-line StringLiteral: equivalent: with no side named, the card's own side gains, and it is the Corp's
+          fx.gainCredits("corp", corpSpent),
+          // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+          `${card.title} becomes pending — gain the ${corpSpent}¢ revealed.`,
+        );
+      // Fumiko Yamamori
+      const damage = card.meatDamageWhenSecretSpendAmountsDiffer ?? 0;
+      if (damage > 0 && corpSpent !== runnerSpent)
+        note(
+          fx.meatDamage(damage),
+          // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+          `${card.title} becomes pending — ${damage} meat damage (secret spends differed).`,
+        );
+    }
+  }
+}
+
 function resolvePsi(state: GameState): void {
   const psi = state.psi;
   if (!psi || psi.runnerBid === null || psi.corpBid === null) return;
@@ -165,61 +222,27 @@ function resolvePsi(state: GameState): void {
       ? `Revealed — Runner spent ${psi.runnerBid}¢; the Corp guessed ${psi.corpGuess === "parity" ? guess : `${psi.corpBid}¢`} (CR ${CR.psiRevealSpend.number}).`
       : `Bids revealed — Runner spends ${psi.runnerBid}¢ and the Corp spends ${psi.corpBid}¢ (CR ${CR.psiRevealSpend.number}).`,
   );
-  // Nisei Division: only when both players secretly spent and revealed;
-  // a guess (Push Your Luck, Rigged Results) is not a Corp spend (CR 10.14.5).
-  if (!psi.corpGuess) firePsiCreditsRevealed(state);
   log(
     state,
     `Psi resolves: Runner ${psi.runnerBid}¢ vs Corp ${psi.corpBid}¢ → ${match ? "match" : "differ"}.`,
   );
-  // Hyoubu Research Facility: first reveal of secretly spent credits each
-  // turn. A guess (Push Your Luck, Rigged Results) is not a Corp secret
-  // spend, so there is nothing of the Corp's to gain (CR 10.14.5, 1.2.1).
-  if (!psi.corpGuess && !state.turn.hyoubuSecretSpendGainUsedThisTurn) {
-    for (const server of Object.values(state.servers)) {
-      for (const id of server.root) {
-        const card = state.cards[id];
-        if (
-          !card?.rezzed ||
-          !card.firstRevealSecretlySpentCreditsGainThatManyEachTurn ||
-          abilitiesSuppressed(state, id)
-        ) {
-          continue;
-        }
-        const gained = psi.corpBid;
-        if (gained > 0) {
-          state.corp.credits += gained;
-          state.turn.hyoubuSecretSpendGainUsedThisTurn = true;
-          log(
-            state,
-            `${card.title} — gain ${gained}¢ (first secretly spent credits revealed this turn).`,
-          );
-        }
-        break;
-      }
-      if (state.turn.hyoubuSecretSpendGainUsedThisTurn) break;
-    }
-  }
-  // Fumiko Yamamori: meat when secretly spent amounts differ.
-  if (!psi.corpGuess && psi.runnerBid !== psi.corpBid) {
-    for (const server of Object.values(state.servers)) {
-      for (const id of server.root) {
-        const card = state.cards[id];
-        const n = card?.rezzed
-          ? (card.meatDamageWhenSecretSpendAmountsDiffer ?? 0)
-          : 0;
-        if (n <= 0) continue;
-        dealDamage(state, "meat", n, id);
-        log(
-          state,
-          `${card!.title} — ${n} meat damage (secret spends differed).`,
-        );
-      }
-    }
-  }
+  // A guess (Push Your Luck, Rigged Results) is not a Corp secret spend, so
+  // the players have not both revealed spent credits (CR 10.14.5, 1.2.1).
+  if (!psi.corpGuess)
+    noteSecretSpendRevealed(state, psi.corpBid, psi.runnerBid);
   const effect = match ? psi.ifBidsMatch : psi.ifBidsDiffer;
   state.psi = null;
-  const r = evalEffect({ state, sourceId: psi.sourceId }, effect);
+  // The psi game is one instruction. The checkpoint after it is where the
+  // revealed credits meet conditions, and the outcome's instructions wait for
+  // those abilities (CR 10.14.5, 10.14.6c, 10.3.5).
+  const r = evalEffect(
+    { state, sourceId: psi.sourceId },
+    {
+      op: "seq",
+      oneInstruction: false,
+      effects: [{ op: "seq", effects: [] }, effect],
+    },
+  );
   if (!r.ok) {
     log(state, `Psi branch failed: ${r.error}`);
   }

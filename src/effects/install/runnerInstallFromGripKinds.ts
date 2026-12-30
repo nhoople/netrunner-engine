@@ -5,6 +5,7 @@
  * procedure (CR 8.5.16), and every offer asks `runnerEffectCanInstall`, so
  * a card is offered exactly when it can be installed.
  */
+import { removePowerCounters } from "../../state/counters/powerCounters.js";
 import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import type { GameState } from "../../state/types/game.js";
 import { type EffectCtx, type EvalResult, evalEffect } from "../eval.js";
@@ -130,6 +131,7 @@ export function applyRunnerInstallFromGripKinds(
           })),
         ],
         optionCountHidden: !gripRevealed(state),
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         logLine: `May install a card from grip.`,
       });
       return { ok: true };
@@ -198,6 +200,7 @@ export function applyRunnerInstallFromGripKinds(
           label: installLabel(state, id, spec),
           effect: buildEffect(id),
         })),
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         `Install from grip — choose a card (${action.discount}¢ discount).`,
       );
       return { ok: true };
@@ -270,9 +273,11 @@ export function applyRunnerInstallFromGripKinds(
           {
             id: "done",
             label: "Done installing",
+            // Stryker disable next-line StringLiteral: equivalent: gaining 0 credits does nothing for either side
             effect: fx.gainCredits("runner", 0),
           },
         ],
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         logLine: `${source.title} — install up to ${remaining} program(s) from grip (${action.discount}¢ discount each; CR ${CR.runnerBasicInstall.number}).`,
       });
       return { ok: true };
@@ -373,6 +378,7 @@ export function applyRunnerInstallFromGripKinds(
             },
           },
         })),
+        // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
         `Choose program from grip to install.`,
       );
       return { ok: true };
@@ -418,6 +424,7 @@ export function applyRunnerInstallFromGripKinds(
           {
             id: "diana-decline",
             label: "Decline",
+            // Stryker disable next-line StringLiteral: equivalent: gaining 0 credits does nothing for either side
             effect: fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
           },
         ],
@@ -502,9 +509,11 @@ export function applyRunnerInstallFromGripKinds(
           {
             id: "decline",
             label: "Decline",
+            // Stryker disable next-line StringLiteral: equivalent: nobody gains 0 credits
             effect: fx.gainCredits("runner", 0),
           },
         ],
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         logLine: `Hayley — may install another ${typ} from grip.`,
       });
       return { ok: true };
@@ -544,7 +553,7 @@ export function applyRunnerInstallFromGripKinds(
           `Chatterjee University — no program in grip can be installed.`,
         );
         if ((source.powerCounters ?? 0) > 0) {
-          source.powerCounters = (source.powerCounters ?? 0) - 1;
+          removePowerCounters(state, source, 1);
           log(state, `Chatterjee University — remove 1 power counter.`);
         }
       }
@@ -554,7 +563,7 @@ export function applyRunnerInstallFromGripKinds(
     case "install_chatterjee_program_resolve": {
       if (!source) return { ok: true };
       if ((source.powerCounters ?? 0) > 0) {
-        source.powerCounters = (source.powerCounters ?? 0) - 1;
+        removePowerCounters(state, source, 1);
         log(state, `Chatterjee University — remove 1 power counter.`);
       }
       return evalEffect(
@@ -626,6 +635,7 @@ export function applyRunnerInstallFromGripKinds(
             cardId: id,
           }),
         })),
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         `Savoir-faire — install a program from grip (pay install cost).`,
       );
       if (!asked) {
@@ -672,6 +682,7 @@ export function applyRunnerInstallFromGripKindsWhenSourceExists(
             },
           },
         })),
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         `DaVinci — choose grip card to install (≤ ${counters}).`,
       );
       if (!asked) {
@@ -722,6 +733,7 @@ function openGripInstallChoice(
     chooser: "runner",
     options,
     optionCountHidden: !gripRevealed(state),
+    // Stryker disable next-line ObjectLiteral: log text only; tests check the state, not the log (log-reading baseline)
     ...(logLine ? { logLine } : {}),
   });
   return true;

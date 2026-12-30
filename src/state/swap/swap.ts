@@ -27,6 +27,7 @@
  * only through `hostingAndTrash/host.ts`, and the Runner's position only
  * through `uninstallAndPosition/runPosition.ts`.
  */
+import { replaceInPausedDraw } from "../searchAndDeck/pausedDraws.js";
 import { markNotRezzed } from "../rez/active.js";
 import { fireOnFirstRemoteInstallThisTurn } from "../triggers/miscConditionalHooks.js";
 import { occurCheckpoint } from "../../legality/checkpoints.js";
@@ -658,10 +659,9 @@ function joinSetAsideGroup(
   if (!zone.endsWith(":set-aside")) return;
   const card = state.cards[cardId];
   if (card && group) card.setAsideGroupId = group;
-  const draw = state.pendingDrawSetAside;
-  if (!draw) return;
-  const at = draw.cardIds.indexOf(replaced);
-  if (at >= 0) draw.cardIds[at] = cardId;
+  // Stryker disable next-line ConditionalExpression: equivalent: with no draw paused nothing is replaced, and only a log line differs
+  if (!state.pendingDrawSetAside) return;
+  replaceInPausedDraw(state, replaced, cardId);
   log(
     state,
     `${name} joins the set-aside cards (CR ${CR.swapToSetAside.number}, ${CR.drawnCardSwapped.number}).`,

@@ -86,9 +86,7 @@ function agendaPointsToWin(state: GameState, side: Side): number {
 
 /**
  * The checkpoint's win check (CR 10.3.1c): a player whose score area holds
- * their agenda-point total wins; both at once is a draw (CR 1.7.1a). A
- * card's "you win the game" that has no trigger of its own is checked here
- * too (Superdeep Borehole).
+ * their agenda-point total wins; both at once is a draw (CR 1.7.1a).
  */
 export function checkWinConditions(state: GameState): void {
   if (state.winner || state.done) return;
@@ -124,27 +122,6 @@ export function checkWinConditions(state: GameState): void {
       `Runner wins with ${runnerPts} agenda points (need ${runnerNeed}) (CR ${CR.runnerWinAgenda.number}).`,
     );
     return;
-  }
-  // Superdeep Borehole: "When it is empty, you win the game" while it is
-  // installed and rezzed (CR 1.2.1).
-  for (const card of Object.values(state.cards)) {
-    if (
-      !card.winWhenBadPublicityCountersEmpty ||
-      !card.rezzed ||
-      !card.zone.endsWith(":root") ||
-      abilitiesSuppressed(state, card.id)
-    ) {
-      continue;
-    }
-    if ((card.badPublicityCounters ?? 0) <= 0) {
-      endGame(
-        state,
-        "corp",
-        "corp_alternate",
-        `Corp wins — ${card.title} has no hosted bad publicity counters.`,
-      );
-      return;
-    }
   }
 }
 

@@ -68,6 +68,10 @@ describe("Frame Job: the Runner forfeits 1 agenda of their choice (CR 1.14.5, 8.
     expect(s.pendingChoice?.chooser).toBe("runner");
     const options = s.pendingChoice?.options ?? [];
     expect(options).toHaveLength(2);
+    for (const option of options) {
+      const agenda = AGENDAS.find((a) => option.id.includes(a))!;
+      expect(option.label).toBe(`Forfeit ${ready.cards[agenda]!.title}`);
+    }
     const named = options.map((o) => AGENDAS.filter((a) => o.id.includes(a)));
     expect(named.every((n) => n.length === 1)).toBe(true);
     expect(anyOrder(named.map((n) => n[0]!))).toEqual(anyOrder(AGENDAS));

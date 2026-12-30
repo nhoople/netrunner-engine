@@ -2,10 +2,12 @@
  * Primitive kinds whose procedure is play.
  * The effect switch in eval.ts dispatches here.
  */
+import { canPlayByAbility } from "../../legality/abilityPlays.js";
 import {
-  canSpendCredits,
-  spendCredits,
-} from "../../state/keywordsAndCredits/spendCredits.js";
+  additionalCreditsToPlay,
+  hasAdditionalPlayCost,
+  playPrice,
+} from "../../state/keywordsAndCredits/playCosts.js";
 import { corpCardsHiddenFromOpponent } from "../../state/visibility/seatVisibility.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Primitive } from "../ir/primitive.js";
@@ -13,9 +15,9 @@ import { corpCanInstallByAbility } from "../install/corpAbilityInstall.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { fireCorpIdentityFlippedFirstOperationPlay } from "../../state/setupAndEnd/identityFlipHooks.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
-import { enterLingeringPlayArea } from "../../state/zones.js";
 import { CR } from "../../timing/labels.js";
 import { fireOnAfterOperationOrExpendable } from "./breakAndPlayHooks.js";
+import { payToPlay } from "./playByAbility.js";
 
 import { noteCheckpointAndResolvePlay } from "../eval.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
@@ -35,18 +37,9 @@ export function applyPlayKinds(
       const affordableInstall = state.corp.hand.filter((id) =>
         corpCanInstallByAbility(state, id),
       );
-      const playableOps = state.corp.hand.filter((id) => {
-        const c = state.cards[id];
-        return (
-          c.type === "operation" &&
-          // Stryker disable next-line ObjectLiteral: equivalent: no card in the pinned data pays for operations
-          canSpendCredits(state, "corp", c.playCost ?? 0, {
-            // Stryker disable next-line StringLiteral: equivalent: no card in the pinned data pays for operations
-            for: "play",
-            cardId: id,
-          })
-        );
-      });
+      const playableOps = state.corp.hand.filter((id) =>
+        canPlayByAbility(state, id),
+      );
       // Whether the choice opens, and how many cards it offers, would tell
       // the Runner what hidden HQ holds (CR 10.2.2a, 10.2.2b): while HQ
       // holds a card they may not see, it opens with its count hidden.
@@ -69,6 +62,7 @@ export function applyPlayKinds(
             label: "Decline",
             effect: {
               op: "do",
+              // Stryker disable next-line StringLiteral: equivalent: gaining 0 credits does nothing for either side
               action: { kind: "gain_credits", side: "corp", amount: 0 },
             },
           },
@@ -82,7 +76,7 @@ export function applyPlayKinds(
           })),
           ...playableOps.map((id) => ({
             id: `hq-play:${id}`,
-            label: `Play ${state.cards[id].title} for ${state.cards[id].playCost ?? 0}¢`,
+            label: `Play ${state.cards[id].title} for ${playPrice(state, state.cards[id])}¢`,
             effect: {
               op: "do" as const,
               action: {
@@ -92,6 +86,7 @@ export function applyPlayKinds(
             },
           })),
         ],
+        // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
         logLine: `May play an operation or install from HQ.`,
       });
       return { ok: true };
@@ -108,48 +103,60 @@ export function applyPlayKinds(
         log(state, `Play from HQ — operation not in HQ.`);
         return { ok: true };
       }
-      const cost = card.playCost ?? 0;
-      // The offer lists only operations the Corp can pay for.
-      // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: no card in the pinned data pays for operations
-      spendCredits(state, "corp", cost, { for: "play", cardId });
+      const paid = payToPlay(state, cardId, action);
+      // Stryker disable next-line ConditionalExpression,BlockStatement,ObjectLiteral,BooleanLiteral: defensive: only a card that can be played is offered
+      if (!paid) return { ok: true };
       // The played operation is trashed by the Corp (CR 3.5.1, 8.6.7g).
       trashCard(state, cardId, { by: "corp", faceup: true });
-      log(state, `Corp plays ${card.title} from HQ for ${cost}¢.`);
+      log(state, `Corp plays ${card.title} from HQ.`);
       noteCheckpointAndResolvePlay(state, cardId, "effect.play");
       return { ok: true };
     }
 
     case "play_event_from_heap_paying_costs": {
-      const candidates = state.runner.discardPile.filter((id) => {
-        const c = state.cards[id]!;
-        return (
-          c.type === "event" &&
-          canSpendCredits(state, "runner", c.playCost ?? 0, {
-            for: "play",
-            cardId: id,
-          })
-        );
-      });
+      // Only an event can be played from the heap: `canPlayByAbility` says so.
+      const candidates = state.runner.discardPile.filter((id) =>
+        canPlayByAbility(state, id),
+      );
       if (candidates.length === 0) {
-        log(state, `${source.title} — play event from heap: none affordable.`);
+        log(
+          state,
+          `${source.title} — play event from heap: none can be played.`,
+        );
         return { ok: true };
       }
       // "Play an event from your heap" has no "may": once the cost is paid
       // the Runner plays one if able, and chooses which (CR 1.2.4, 1.15.2).
+      // Only an additional cost may be declined, and then the event is not
+      // played and nothing is paid for it (CR 1.16.4c, 1.16.10a).
+      const mayDecline = candidates.some((id) =>
+        hasAdditionalPlayCost(state, state.cards[id]!),
+      );
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
-        options: candidates.map((id) => {
-          const c = state.cards[id]!;
-          return {
-            id: `play-heap:${id}`,
-            label: `Play ${c.title} (${c.playCost ?? 0}¢)`,
-            effect: {
-              op: "do" as const,
-              action: { kind: "play_heap_event_card" as const, cardId: id },
-            },
-          };
-        }),
+        options: [
+          ...candidates.map((id) => {
+            const c = state.cards[id]!;
+            return {
+              id: `play-heap:${id}`,
+              label: `Play ${c.title} (${playPrice(state, c) + additionalCreditsToPlay(state, c)}¢)`,
+              effect: {
+                op: "do" as const,
+                action: { kind: "play_heap_event_card" as const, cardId: id },
+              },
+            };
+          }),
+          ...(mayDecline
+            ? [
+                {
+                  id: "decline",
+                  label: "Decline to pay an additional cost",
+                  effect: { op: "seq" as const, effects: [] },
+                },
+              ]
+            : []),
+        ],
         logLine: `${source.title} — play an event from the heap.`,
       });
       return { ok: true };
@@ -166,25 +173,26 @@ export function applyPlayKinds(
         log(state, `play_heap_event_card — ${cardId} not in heap.`);
         return { ok: true };
       }
-      const cost = card.playCost ?? 0;
-      // The offer lists only events the Runner can pay for.
-      spendCredits(state, "runner", cost, { for: "play", cardId });
+      const paid = payToPlay(state, cardId);
+      // Stryker disable next-line ConditionalExpression,BooleanLiteral,ObjectLiteral: defensive: only an event that can be paid for is offered, and nothing is spent between offering and playing it
+      if (!paid) return { ok: true };
+      // The played event is trashed by the Runner (CR 3.5.1, 8.6.7g).
+      trashCard(state, cardId, { by: "runner" });
       log(
         state,
-        `Runner plays ${card.title} from heap for ${cost}¢ (CR ${CR.playEvent.number}).`,
+        `Runner plays ${card.title} from heap (CR ${CR.playEvent.number}).`,
       );
       noteCheckpointAndResolvePlay(state, cardId, "effect.play");
       return { ok: true };
     }
 
     case "may_play_transaction_from_archives": {
-      const ops = state.corp.discardPile.filter((id) => {
-        const c = state.cards[id];
-        return (
-          c?.type === "operation" && (c.subtypes ?? []).includes("transaction")
-        );
-      });
-      // Asked whenever a transaction is in Archives or Archives holds a
+      const ops = state.corp.discardPile.filter(
+        (id) =>
+          state.cards[id]!.subtypes?.includes("transaction") &&
+          canPlayByAbility(state, id),
+      );
+      // Asked whenever a transaction it can play is in Archives or Archives holds a
       // facedown card, with the count hidden in the second case: which
       // facedown cards are transactions is hidden from the Runner
       // (CR 4.4.6c, 10.2.2a, 10.2.2b).
@@ -194,7 +202,7 @@ export function applyPlayKinds(
       );
       if (ops.length === 0 && !countHidden) {
         // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
-        log(state, `Plutus — no transaction operations in Archives.`);
+        log(state, `Plutus — no transaction in Archives can be played.`);
         return { ok: true };
       }
       openPendingChoose(state, {
@@ -238,23 +246,8 @@ export function applyPlayKinds(
         log(state, `play_archives_transaction_then_rfg — not in Archives.`);
         return { ok: true };
       }
-      const cost = card.playCost ?? 0;
-      // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: no card in the pinned data pays for operations
-      if (!spendCredits(state, "corp", cost, { for: "play", cardId })) {
-        return {
-          ok: false,
-          error: "Insufficient credits to play operation from Archives.",
-          cites: [CR.playOperation],
-        };
-      }
-      state.corp.discardPile = state.corp.discardPile.filter(
-        (id) => id !== cardId,
-      );
-      enterLingeringPlayArea(state, cardId, "corp");
-      log(
-        state,
-        `Corp plays ${card.title} from Archives for ${cost}¢ (Plutus).`,
-      );
+      if (!payToPlay(state, cardId)) return { ok: true };
+      log(state, `Corp plays ${card.title} from Archives (Plutus).`);
       noteCheckpointAndResolvePlay(state, cardId, "effect.play");
       removeCardFromGame(state, cardId);
       log(state, `${card.title} removed from the game after resolving.`);
@@ -276,23 +269,9 @@ export function applyPlayKinds(
         log(state, `play_self_from_archives_then_rfg — Corp already acted.`);
         return { ok: true };
       }
-      const cost = source.playCost ?? 0;
-      if (
-        // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: no card in the pinned data pays for operations
-        !spendCredits(state, "corp", cost, { for: "play", cardId: sourceId })
-      ) {
-        return {
-          ok: false,
-          error: "Insufficient credits to play operation from Archives.",
-          cites: [CR.playOperation],
-        };
-      }
-      state.corp.discardPile = state.corp.discardPile.filter(
-        (id) => id !== sourceId,
-      );
-      enterLingeringPlayArea(state, sourceId, "corp");
+      if (!payToPlay(state, sourceId)) return { ok: true };
       state.turn.operationPlayedFromNonHq = true;
-      log(state, `Corp plays ${source.title} from Archives for ${cost}¢.`);
+      log(state, `Corp plays ${source.title} from Archives.`);
       noteCheckpointAndResolvePlay(state, sourceId, "effect.play");
       state.turn.operationPlayedFromNonHq = false;
       log(
@@ -307,9 +286,8 @@ export function applyPlayKinds(
     }
 
     case "may_play_operation_from_hq": {
-      const ops = state.corp.hand.filter(
-        (id) => state.cards[id]?.type === "operation",
-      );
+      // HQ holds no events, so what can be played there is an operation.
+      const ops = state.corp.hand.filter((id) => canPlayByAbility(state, id));
       // Asked whenever HQ holds a card, with the count hidden: whether an
       // operation there qualifies is hidden from the Runner (CR 10.2.2a,
       // 10.2.2b). An empty HQ is open (CR 10.2.3a).
@@ -356,12 +334,9 @@ export function applyPlayKinds(
 
     case "may_play_nonterminal_operation_from_hq": {
       const ops = state.corp.hand.filter((id) => {
-        const c = state.cards[id];
-        return (
-          c?.type === "operation" &&
-          !(c.subtypes ?? []).includes("terminal") &&
-          !c.endsActionPhase
-        );
+        // Stryker disable next-line ArrayDeclaration: equivalent: no subtype equals Stryker's placeholder string
+        const subtypes = state.cards[id]!.subtypes ?? [];
+        return !subtypes.includes("terminal") && canPlayByAbility(state, id);
       });
       // Asked whenever HQ holds a card, with the count hidden: whether an
       // operation there qualifies is hidden from the Runner (CR 10.2.2a,
@@ -408,7 +383,7 @@ export function applyPlayKinds(
     }
 
     case "play_hq_operation_card": {
-      // Minimal play: pay playCost from Corp credits and eval onPlay (no click).
+      // Pay what playing it costs, without the basic [click], and resolve it.
       const cardId = action.cardId;
       const card = state.cards[cardId];
       const idx = state.corp.hand.indexOf(cardId);
@@ -416,25 +391,14 @@ export function applyPlayKinds(
         log(state, `play_hq_operation_card — invalid target.`);
         return { ok: true };
       }
-      const cost = card.playCost ?? 0;
-      // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: no card in the pinned data pays for operations
-      if (!spendCredits(state, "corp", cost, { for: "play", cardId })) {
-        return {
-          ok: false,
-          error: "Insufficient credits to play operation.",
-          cites: [CR.playOperation],
-        };
-      }
+      if (!payToPlay(state, cardId)) return { ok: true };
       // The played operation is trashed by the Corp (CR 3.5.1, 8.6.7g).
       trashCard(state, cardId, { by: "corp", faceup: true });
       if ((card.subtypes ?? []).includes("mandate")) {
         state.turn.mandatesPlayedThisTurn =
           (state.turn.mandatesPlayedThisTurn ?? 0) + 1;
       }
-      log(
-        state,
-        `Corp plays ${card.title} for ${cost}¢ (from ${source.title}).`,
-      );
+      log(state, `Corp plays ${card.title} (from ${source.title}).`);
       noteCheckpointAndResolvePlay(state, cardId, "effect.play");
       return { ok: true };
     }

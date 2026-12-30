@@ -7,6 +7,8 @@
  * test fails on cards v1.148.3 (it passes on v1.148.4) and names the printed behavior.
  */
 import { beforeAll, describe, expect, it } from "vitest";
+import { checkpointAfterInstruction } from "../../src/legality/checkpoints.js";
+import { loadCounters } from "../../src/state/keywordsAndCredits/loadAndEmpty.js";
 import {
   applyAction,
   assertCardsPinnedTag,
@@ -134,13 +136,14 @@ describe("Anthill Excavation Contract (CR 1.2.1)", () => {
       `server:${remote}:root`,
     );
     anthill.rezzed = true;
-    anthill.hostedCredits = 4;
+    loadCounters(s, anthill, "hostedCredits", 4);
     run(
       s,
       anthill.id,
       conditional("anthill-excavation-contract", "turn_begin"),
     );
     expect(anthill.hostedCredits).toBe(0);
+    checkpointAfterInstruction(s, "test");
     expect(s.corp.discardPile).toContain(anthill.id);
     expect(s.servers[remote]?.root ?? []).not.toContain(anthill.id);
   });

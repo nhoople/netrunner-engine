@@ -18,6 +18,7 @@
  * Runner breaks the third subroutine with Gordian Blade, so the trashed
  * virus stays in the heap to be seen there.
  */
+import { runnerLink } from "../../../src/state/keywordsAndCredits/link.js";
 import { describe, expect, it } from "vitest";
 import { queryLegality } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
@@ -77,7 +78,7 @@ function subroutinesFire(rig: readonly string[]): GameState {
   s.runner.credits = 20;
   for (const id of [...rig, "gordian-blade-1"]) s = runnerInstall(s, id);
   s = startRun(s, "hq", "encounter_ice", 0, { rez: ["macrophage-1"] });
-  expect(s.runner.link).toBe(0);
+  expect(runnerLink(s)).toBe(0);
   for (let i = 0; i < 5; i++) {
     s = act(s, {
       type: "use_paid_ability",

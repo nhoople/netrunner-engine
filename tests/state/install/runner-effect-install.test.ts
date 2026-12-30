@@ -734,7 +734,10 @@ describe("what the other seat sees of an install among hidden cards (CR 10.2.2a,
     toStack(s, "corroder", "cr-1");
     const r = evalEffect(
       { state: s, sourceId: "ro-1" },
-      { op: "do", action: { kind: "search_rosetta_rfg_then", cardId: "wy-1" } },
+      {
+        op: "do",
+        action: { kind: "search_rosetta_rfg_program_install_non_virus" },
+      },
     );
     expect(r.ok).toBe(true);
     expect(optionIds(s)).toEqual(
@@ -863,6 +866,9 @@ describe("what the other seat sees of an install among hidden cards (CR 10.2.2a,
     expect(shownToOthers(s)).toEqual([["Hidden"], ["Hidden"]]);
   });
   /** Two programs in the grip, Corroder and Gordian Blade. */
+  const optionIds = (s: GameState) =>
+    (s.pendingChoice?.options ?? []).map((o) => o.id);
+
   function twoInGrip(): GameState {
     const s = runnerTurn(fresh(), 10);
     toHand(s, "runner", "corroder", "cr-1");
@@ -968,6 +974,30 @@ describe("what the other seat sees of an install among hidden cards (CR 10.2.2a,
       expect.arrayContaining(["install-cr-1", "install-gb-1"]),
     );
   });
+  it.each([
+    ["with the grip revealed by Harishchandra Ent., the Corp sees", 1, true],
+    ["with the grip hidden, the Corp does not see", 0, false],
+  ])(
+    "Patchwork used by Rigging Up's install: %s which grip cards it may trash (CR 10.2.2a, 10.2.3b)",
+    (_when, tags, open) => {
+      let s = twoInGrip();
+      setIdentity(s, "corp", "harishchandra-ent-where-youre-the-star");
+      s.runner.tags = tags;
+      installRunner(s, "patchwork", "pw-1");
+      toHand(s, "runner", "rigging-up", "ru-1");
+      s = must(s, { type: "play_event", cardId: "ru-1" });
+      if (optionIds(s).includes("patchwork-decline")) {
+        s = must(s, { type: "choose_option", optionId: "patchwork-decline" });
+      }
+      s = must(s, { type: "choose_option", optionId: "install-cr-1" });
+      expect(optionIds(s)).toContain("patchwork-grip:gb-1");
+      expect(optionIds(s)).not.toContain("patchwork-grip:cr-1");
+      const shown = engineIdView(s, "corp").pendingChoice?.options.map(
+        (o) => o.id,
+      );
+      expect(!!shown?.includes("patchwork-grip:gb-1")).toBe(open);
+    },
+  );
   it("Eureka!: the revealed top card's install-or-trash choice stays shown to the Corp and a spectator (CR 1.21.3, 10.2.3b)", () => {
     const s = runnerTurn(fresh(), 5);
     installRunner(s, "corroder", "anchor-1");

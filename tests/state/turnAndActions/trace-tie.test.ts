@@ -3,6 +3,7 @@
  * When link strength is equal to or greater than trace strength, the trace
  * is unsuccessful and only "if unsuccessful" abilities fire.
  */
+import { setLink } from "../../helpers/setup.js";
 import { describe, expect, it, beforeAll } from "vitest";
 import {
   applyAction,
@@ -33,7 +34,7 @@ function must(state: GameState, action: Action): GameState {
 
 function fresh(link: number): GameState {
   const s = structuredClone(createInitialState());
-  s.runner.link = link;
+  setLink(s, link);
   s.runner.credits = 5;
   s.runner.tags = 0;
   s.corp.credits = 5;

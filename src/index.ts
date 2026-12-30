@@ -123,8 +123,6 @@ export {
   PREDICATE_EXPOSED_SINCE_PREVIOUS,
   PREDICATE_RUNNER_TAGS_FROM_ZERO,
   PREDICATE_SEIDR_FIRST_CLICK_DURING_RUN,
-  PREDICATE_FIRST_BAD_PUBLICITY_TAKE,
-  PREDICATE_EACH_CORP_BAD_PUBLICITY_TAKE,
   PREDICATE_FIRST_EVENT_TRASHED,
   PREDICATE_MIRRORMORPH_THIRD_DISTINCT,
   PREDICATE_FIRST_CORP_CARD_INSTALL,
@@ -455,13 +453,23 @@ export {
 export {
   abilityCost,
   payCost,
-  canPayCost,
   effectiveEventPlayCost,
   operationAndEventPlayCostIncreaseTotal,
   eventPlayCostDiscountTotal,
   firstDoubleOperationClickDiscountAvailable,
   effectiveOperationExtraClicks,
+  basicRemoveTagCreditCost,
 } from "./state/keywordsAndCredits/costs.js";
+export { quoteRezCost } from "./state/rez/rez.js";
+export type { RezQuote } from "./state/rez/rez.js";
+export { corpInstallCostToPay } from "./state/install/installCorp.js";
+export { runnerInstallCostToPay } from "./state/install/installRunner.js";
+export { canPayCost } from "./state/keywordsAndCredits/payability.js";
+export { additionalCreditsToPlay } from "./state/keywordsAndCredits/playCosts.js";
+export {
+  basicTrashResourceCost,
+  resourceShieldedByAnother,
+} from "./state/keywordsAndCredits/basicTrashResource.js";
 export { startingHandSizeFor } from "./state/setupAndEnd/startingHand.js";
 export {
   agendaPointBand,

@@ -2,6 +2,8 @@
  * Comprehensive Rules examples from chapter 9.
  * Each test plays that example's board.
  */
+import { runnerLink } from "../../src/state/keywordsAndCredits/link.js";
+import { setLink } from "../helpers/setup.js";
 import { replaceIdentity } from "../helpers/setup.js";
 import { setZone } from "../helpers/setup.js";
 import { declineExposeRezOffer, putCard, newRemote } from "../helpers/setup.js";
@@ -1562,7 +1564,7 @@ describe("CR examples, chapter 9", () => {
     let s = createInitialState();
     const identity = s.cards[s.runner.identityId]!;
     identity.link = 1;
-    s.runner.link = 1;
+    setLink(s, 1);
     const supplier = instantiateCard(
       "the-supplier",
       "sup-1",
@@ -1603,7 +1605,7 @@ describe("CR examples, chapter 9", () => {
         (p) => p.sourceId === "uw-1" && p.status === "pending",
       ),
     ).toBe(true);
-    expect(s.runner.link).toBe(1);
+    expect(runnerLink(s)).toBe(1);
     expect(s.runner.credits).toBe(5);
     expect(s.log.some((line) => line.includes("runner gains 1¢"))).toBe(false);
 
@@ -1612,7 +1614,7 @@ describe("CR examples, chapter 9", () => {
     const installed = at(s.log, "Runner installs Dyson Mem Chip");
     const gained = at(s.log, "runner gains 1¢");
     expect(installed).toBeLessThan(gained);
-    expect(s.runner.link).toBe(2);
+    expect(runnerLink(s)).toBe(2);
     expect(s.runner.installed).toContain("dyson-1");
     expect(s.cards["dyson-1"]?.zone).toBe("runner:installed");
     expect(s.runner.credits).toBe(5);
@@ -2737,7 +2739,10 @@ describe("CR examples, chapter 9", () => {
     s.cards["decoy-1"] = decoy;
     s.cards["tag-1"] = gallery;
     s.cards["home-1"] = home;
+    // A second Decoy could still prevent the other tag, so the window stays
+    // open after the first one is used.
     s.runner.installed.push("decoy-1", "tag-1");
+    putCard(s, "decoy", "runner:installed", { id: "decoy-2" });
     setZone(s, "runner:grip", ["home-1"]);
     s.runner.credits = 5;
 
@@ -3128,7 +3133,7 @@ describe("CR examples, chapter 9", () => {
     setZone(s, "corp:score", ["cl-1"]);
     setZone(s, "runner:installed", ["pap-1"]);
     setZone(s, "runner:grip", []);
-    s.runner.link = 0;
+    setLink(s, 0);
     s.corp.credits = 0;
     for (const id of ["g1", "g2", "g3"]) {
       s.cards[id] = instantiateCard("sure-gamble", id, "runner:grip");
@@ -4320,10 +4325,20 @@ describe("CR examples, chapter 9", () => {
       type: "choose_option",
       optionId: "realloc-second:ice-b",
     });
-    expect(second.pendingChoice?.options.map((o) => o.id)).toContain(
+    // Both instances wait in one window: the Corp chooses which resolves first
+    // (CR 9.2.8d).
+    expect(second.pendingChoice?.options.map((o) => o.label)).toEqual([
+      "NASX",
+      "NASX",
+    ]);
+    const firstOffer = must(second, {
+      type: "choose_option",
+      optionId: second.pendingChoice!.options[0]!.id,
+    });
+    expect(firstOffer.pendingChoice?.options.map((o) => o.id)).toContain(
       "nasx-power:1",
     );
-    const declined = must(second, {
+    const declined = must(firstOffer, {
       type: "choose_option",
       optionId: "decline",
     });
@@ -4407,7 +4422,7 @@ describe("CR examples, chapter 9", () => {
       ice: ["sv-1", "wall-1"],
       root: ["zato-1"],
     };
-    s.runner.link = 0;
+    setLink(s, 0);
     s.run = {
       attackedServerId: "remote-1",
       phase: "encounter_ice",

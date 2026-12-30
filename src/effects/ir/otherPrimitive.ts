@@ -52,6 +52,11 @@ export type OtherPrimitive =
        * A total of 0 or less does not happen.
        */
       tally?: CreditTally;
+      /**
+       * The Runner suffers it as a cost, so no optional interrupt can
+       * prevent it (CR 1.16.1a). The engine sets this; card data does not.
+       */
+      asCost?: true;
     }
   /**
    * Sting!: do 1 + (copies of source title in the other player's score area)
@@ -83,6 +88,11 @@ export type OtherPrimitive =
       preventByLoseAllClicks?: boolean;
       /** Stimhack-class: damage cannot be prevented (CR §10.4). */
       cannotPrevent?: boolean;
+      /**
+       * The Runner suffers it as a cost, so no optional interrupt can
+       * prevent it (CR 1.16.1a). The engine sets this; card data does not.
+       */
+      asCost?: true;
     }
   /**
    * CR §10.4.2c synonym for `core_damage` (“brain damage”). Prefer
@@ -93,6 +103,11 @@ export type OtherPrimitive =
       kind: "give_tags";
       amount: number;
       cannotBeAvoided?: boolean;
+      /**
+       * The Runner takes them as a cost, so no optional interrupt can
+       * prevent them (CR 1.16.1a). The engine sets this; card data does not.
+       */
+      asCost?: true;
       /**
        * Count, then give that many tags as this one instruction
        * (CR 9.12.2b, 9.12.2c). `amount` is unused when `tally` is set.
@@ -454,6 +469,8 @@ export type OtherPrimitive =
    * trash once the Corp has not paid to prevent it.
    */
   | { kind: "trash_accessed_card" }
+  /** Follow-up: the additional cost to trash the accessed card is paid. */
+  | { kind: "mark_additional_trash_cost_paid" }
   /**
    * Dedicated Neural Net: with no card, the Corp chooses which cards the
    * Runner accesses from HQ for the rest of the run; with a card, the Corp's
@@ -586,9 +603,23 @@ export type OtherPrimitive =
    * otherwise no-op (if able).
    */
   | { kind: "may_charge_card"; cardId: string }
-  | { kind: "give_bad_publicity"; amount: number }
-  /** The bad publicity is suffered after a replacement trace fails. */
-  | { kind: "suffer_bad_publicity"; amount: number }
+  | {
+      kind: "give_bad_publicity";
+      amount: number;
+      /**
+       * The Corp takes it as a cost, which Broadcast Square does not meet: a
+       * reading, as CR 1.16.1b leaves the case open. The engine sets this;
+       * card data does not.
+       */
+      asCost?: true;
+      /**
+       * Broadcast Square's trace on this bad publicity has failed, so the Corp
+       * takes it now (CR 9.9.2a, 9.9.7d). The engine sets this; card data does not.
+       */
+      interruptsDone?: true;
+      /** The card that gives it, when a trace on its behalf does the giving. */
+      givenBy?: string;
+    }
   | { kind: "flip_identity" }
   /** Méliès U: choose secretly among HQ / R&D / Archives faces. */
   | { kind: "melies_secretly_set_face" }
@@ -673,7 +704,6 @@ export type OtherPrimitive =
   | { kind: "turn_begin" }
   | { kind: "rex_campaign_when_empty" }
   | { kind: "tallie_perrault_on_ops_trashed" }
-  | { kind: "give_bad_publicity_and_tag" }
   | { kind: "prevent_trash_resource" }
   /**
    * Paintbrush: the chosen ice gains `subtype` (the Runner chooses sentry,
@@ -790,7 +820,7 @@ export type OtherPrimitive =
   | { kind: "blank_installed_abilities" }
   | { kind: "blank_card_this_turn"; cardId: string }
   | { kind: "boost_breakers_per_link" }
-  | { kind: "boost_breakers"; cardIds: string[]; amount: number }
+  | { kind: "boost_breakers"; cardIds: string[]; per: "link" | "grip_card" }
   | { kind: "trace_bypass_or_tag_etr" }
   | { kind: "jak_sinclair_run_without_programs" }
   | { kind: "prevent_ramujan_damage_trash_stack" }
@@ -919,7 +949,6 @@ export type OtherPrimitive =
       ordered?: string[];
     }
   | { kind: "boost_icebreaker" }
-  | { kind: "boost_dean_lister_apply"; cardId: string; amount: number }
   | { kind: "brain_rewiring_spend_credits_force_bottom_draw" }
   | { kind: "brain_rewiring_resolve"; amount: number }
   | { kind: "core_or_jack_out" }
@@ -1045,6 +1074,8 @@ export type OtherPrimitive =
   | { kind: "tdatd_city_works_meat" }
   | { kind: "tdatd_oduduwa_encounter" }
   | { kind: "tdatd_oduduwa_place"; cardId: string; amount?: number }
+  /** That side wins the game (Superdeep Borehole). */
+  | { kind: "end_game"; winner: "corp" }
   /** Whispers in Nalubaale (win) */
   | { kind: "win_contaminate" }
   | { kind: "win_embezzle" }

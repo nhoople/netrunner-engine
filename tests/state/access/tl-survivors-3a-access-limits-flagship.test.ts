@@ -413,7 +413,7 @@ function operativeTrashesFlagship(s: GameState): GameState {
     cardId: POLOP,
     abilityId: "political-operative-trash",
   });
-  s = step(s, { type: "choose_option", optionId: `po:${FLAGSHIP}` });
+  s = step(s, { type: "choose_option", optionId: "cost-x:4" });
   expect(s.cards[FLAGSHIP]!.zone).toBe("corp:archives");
   expect(s.cards[POLOP]!.zone).toBe("runner:heap");
   expect(s.runner.credits).toBe(credits - 4);

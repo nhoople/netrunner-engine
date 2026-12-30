@@ -2,6 +2,7 @@
  * Comprehensive Rules examples from chapter 6.
  * Each test plays that example's board.
  */
+import { setLink } from "../helpers/setup.js";
 import { setZone } from "../helpers/setup.js";
 import { playRunToEnd, putCard } from "../helpers/setup.js";
 import type { ZoneId } from "../../src/state/types/shared.js";
@@ -986,7 +987,7 @@ describe("CR examples, chapter 6", () => {
     s.cards["ash-1"] = ash;
     s.servers.hq.root = ["ash-1"];
     s.servers.hq.ice = [];
-    s.runner.link = 0;
+    setLink(s, 0);
     s.run = {
       attackedServerId: "hq",
       phase: "success",
@@ -1150,7 +1151,7 @@ describe("CR examples, chapter 6", () => {
     s.cards["toll-1"] = booth;
     s.cards["nexus-1"] = nexus;
     setZone(s, "runner:installed", ["nexus-1"]);
-    s.runner.link = 0;
+    setLink(s, 0);
     s.runner.credits = 5;
     s.servers.hq.ice = ["toll-1"];
     s.run = {

@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is rez.
  * The effect switch in eval.ts dispatches here.
  */
+import { effectiveRunnerTags } from "../../state/keywordsAndCredits/tags.js";
 import {
   canPayForAbility,
   payOffered,
@@ -23,7 +24,7 @@ import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import {
   countHarmonicIceRezzedTogether,
-  syncEtrPerPowerCounterSubs,
+  placePowerCounters,
 } from "../../state/counters/powerCounters.js";
 import { CR } from "../../timing/labels.js";
 import { moveIce } from "../../state/uninstallAndPosition/rearrange.js";
@@ -34,10 +35,12 @@ import {
   canRez,
   continueRez,
   derezCard,
+  quoteRezCost,
   rezCard,
   rezOptionLabel,
 } from "../../state/rez/rez.js";
-import { controllerOf, trashCard } from "../../state/hostingAndTrash/trash.js";
+import { withCostCheckpoint } from "../../legality/checkpoints.js";
+import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import {
   deferContinuationAfter,
   effectResolutionBlocked,
@@ -443,6 +446,7 @@ export function applyRezKinds(
         // this ice, choose 1 or more subtypes") resolves first; then the
         // Corp may resolve a subroutine, on the ice as it now is
         // (CR 8.1.2e, 6.1.4c).
+        // Stryker disable next-line ConditionalExpression,LogicalOperator: equivalent: with nothing to wait for the rest goes on at once, and ice that is not rezzed offers no subroutine
         if (rez.ok && effectResolutionBlocked(state)) {
           deferContinuationAfter(state, {
             sourceId,
@@ -450,6 +454,7 @@ export function applyRezKinds(
               fx.do({
                 kind: "rez_ice_then_may_resolve_sub",
                 cardId: action.cardId,
+                // Stryker disable next-line BooleanLiteral: equivalent: a second rez of rezzed ice is refused and only logged
                 afterRez: true,
               }),
             ],
@@ -631,12 +636,11 @@ export function applyRezKinds(
       const amount = Math.max(0, action.amount);
       if (amount > 0) {
         payOffered(ctx, "corp", amount);
-        source.powerCounters = (source.powerCounters ?? 0) + amount;
+        placePowerCounters(state, source, amount);
         log(
           state,
           `${source.title} — pay ${amount}¢ → ${amount} power counter(s) (now ${source.powerCounters}).`,
         );
-        syncEtrPerPowerCounterSubs(source, state);
       } else {
         log(state, `${source.title} — place 0 power counters.`);
       }
@@ -1044,7 +1048,7 @@ export function applyRezKinds(
       return { ok: true };
     }
     case "rez_ice_per_tag": {
-      const tags = state.runner.tags;
+      const tags = effectiveRunnerTags(state);
       if (tags <= 0) {
         log(state, `Shoot the Moon — Runner has no tags.`);
         return { ok: true };
@@ -1316,7 +1320,9 @@ export function applyRezKinds(
       const rezzedId = action.cardId;
       const rezzed = state.cards[rezzedId];
       if (!rezzed?.rezzed || !source) return { ok: true };
-      const cost = rezzed.rezCost ?? 0;
+      // Its rez cost as it is now, with what raises or lowers it
+      // (CR 1.16.2, 9.12.1a).
+      const cost = quoteRezCost(state, rezzedId).cost;
       if (!canPayForAbility(ctx, "runner", cost)) {
         log(
           state,
@@ -1350,17 +1356,38 @@ export function applyRezKinds(
       const rezzedId = action.cardId;
       const rezzed = state.cards[rezzedId];
       if (!rezzed?.rezzed || !source) return { ok: true };
-      const cost = rezzed.rezCost ?? 0;
-      payOffered(ctx, "runner", cost);
+      if (!action.paid) {
+        // Its rez cost as it is now, with what raises or lowers it
+        // (CR 1.16.2, 9.12.1a).
+        const cost = quoteRezCost(state, rezzedId).cost;
+        // The credits and Councilman are one cost, paid at once before the
+        // card is derezzed (CR 1.16.1, 1.16.11a). It is not a {trash} ability,
+        // so Tech Trader does not meet it (CR 1.19.4a).
+        // Stryker disable next-line StringLiteral: equivalent: the name only words the log and the checkpoint's note
+        withCostCheckpoint(state, "councilman", () => {
+          payOffered(ctx, "runner", cost);
+          trashCard(state, sourceId, { by: "runner", cause: "cost" });
+        });
+        const derez = fx.do({
+          kind: "derez_resolve",
+          cardId: rezzedId,
+          paid: true,
+        });
+        // Stryker disable next-line ConditionalExpression: equivalent: with nothing open, a queued derez resolves at once
+        if (!effectResolutionBlocked(state)) return evalEffect(ctx, derez);
+        // A choice that the cost's checkpoint opened comes first (CR 10.3.4).
+        deferContinuationAfter(state, { sourceId, effects: [derez] });
+        return { ok: true };
+      }
       derezCard(state, rezzedId, {
         by: "runner",
-        logLine: `Councilman — pay ${cost}¢; derez ${rezzed.title}; cannot rez again this turn.`,
+        // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
+        logLine: `Councilman — derez ${rezzed.title}; cannot rez again this turn.`,
       });
       state.turn.dagCannotRezCardIds = [
         ...(state.turn.dagCannotRezCardIds ?? []),
         rezzedId,
       ];
-      trashCard(state, sourceId, { by: controllerOf(state, sourceId) });
       return { ok: true };
     }
 

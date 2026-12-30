@@ -44,6 +44,11 @@ export interface PendingAbilityInstance {
    * 10.2.2b).
    */
   sourceHiddenFromOpponent?: boolean;
+  /**
+   * Its condition was met as an encounter began: once the run has ended, it
+   * is no longer pending (CR 6.8.2b, 9.2.8f).
+   */
+  encounterBegins?: boolean;
   /** Resolver payload until the ability is fully on Effect IR hooks. */
   payload?: PendingAbilityPayload;
 }

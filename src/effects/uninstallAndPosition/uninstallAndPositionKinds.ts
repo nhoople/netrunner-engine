@@ -2,6 +2,8 @@
  * Primitive kinds for uninstalling cards to a hand or deck, and moving the
  * Runner during a run. The kind registry (`applyCoreKinds`) dispatches here.
  */
+import { endGame } from "../../state/setupAndEnd/gameEnd.js";
+import { noteStaticConditionNoEffect } from "../../state/triggers/staticConditions.js";
 import { markNotRezzed } from "../../state/rez/active.js";
 import { derezCard } from "../../state/rez/rez.js";
 import { CR } from "../../timing/labels.js";
@@ -606,6 +608,21 @@ export function applyUninstallAndPositionKinds(
           }),
         })),
       });
+      return { ok: true };
+    }
+
+    case "end_game": {
+      endGame(
+        state,
+        "corp",
+        "corp_alternate",
+        // Stryker disable next-line StringLiteral: equivalent: it is only written in the log
+        `Corp wins the game — ${source.title}.`,
+      );
+      // The game goes on when a card says that side cannot win, and the
+      // ability had nothing to do (The Black File; CR 1.2.2, 9.6.7d).
+      noteStaticConditionNoEffect(state, sourceId);
+      // Stryker disable next-line ObjectLiteral,BooleanLiteral: equivalent: nothing follows this effect, and a failed result only writes a log line
       return { ok: true };
     }
 

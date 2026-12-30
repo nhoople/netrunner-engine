@@ -19,6 +19,8 @@ export type InlineConditionalPendingMark = {
    * its source goes (the Shard question, CR 10.2.2a, 10.2.2b).
    */
   sourceHiddenFromOpponent?: boolean;
+  /** Met as an encounter began; ending the run cancels it (CR 6.8.2b). */
+  encounterBegins?: boolean;
 };
 
 /** Queue an inline Effect conditional for the next 10.3.1a checkpoint. */
@@ -41,4 +43,14 @@ export function noteInlineConditional(
     return;
   }
   q.push(mark);
+}
+
+/** Whether an ability has met its condition since the last checkpoint. */
+export function conditionsNoted(state: GameState): boolean {
+  return (
+    // Stryker disable next-line ArrayDeclaration,ConditionalExpression,EqualityOperator: equivalent: only the tag window asks, and with nothing noted its checkpoint does nothing and the tags are taken at once
+    (state.turn.inlineConditionalPending ?? []).length > 0 ||
+    // Stryker disable next-line ArrayDeclaration,ConditionalExpression,EqualityOperator: equivalent: only the tag window asks, and with nothing noted its checkpoint does nothing and the tags are taken at once
+    (state.turn.storedConditionalPending ?? []).length > 0
+  );
 }

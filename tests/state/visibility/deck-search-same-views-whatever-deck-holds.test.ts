@@ -564,6 +564,36 @@ describe.each(CASES)("$card: searching a hidden deck", (c) => {
   });
 });
 
+describe("Consulting Visit: an operation whose additional cost cannot be paid (CR 1.16.10b, 8.7.2b)", () => {
+  const c = CASES[3]!;
+
+  /** The search with these 6 cards in R&D and no rezzed ice. */
+  function searchingDeck(deck: readonly string[]): GameState {
+    const s = c.before(deck);
+    return act(s, c.start);
+  }
+
+  it("the Runner and a spectator are not told that R&D holds Mutate, which the Corp cannot find", () => {
+    const rest = [
+      "ice-wall",
+      "enigma",
+      "pad-campaign",
+      "ice-wall",
+      "hostile-takeover",
+    ];
+    const none = searchingDeck(["vanilla", ...rest]);
+    const mutate = searchingDeck(["mutate", ...rest]);
+    expect(JSON.stringify(mutate.pendingChoice?.options)).not.toContain(
+      "Mutate",
+    );
+    for (const viewer of ["runner", "spectator"] as const) {
+      expect(getPublicView(mutate, viewer), viewer).toEqual(
+        getPublicView(none, viewer),
+      );
+    }
+  });
+});
+
 describe("Shannon Claire: the agenda found is revealed", () => {
   it('when the Corp finds an agenda with Shannon Claire, the Runner sees it revealed (printed "reveal it", CR 10.2.3b)', () => {
     const c = CASES[4]!;

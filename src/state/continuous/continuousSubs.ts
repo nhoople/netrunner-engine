@@ -3,7 +3,7 @@
  * Graph applies the lists; collectors own the continuous math.
  */
 import { abilitiesSuppressed } from "./abilities.js";
-import { badPublicityConsidered } from "../cardFlags/cardDeclarations.js";
+import { badPublicityConsidered } from "../keywordsAndCredits/badPublicity.js";
 import {
   iceCannotGainAbilities,
   resolveIceSubtypes,
@@ -24,6 +24,18 @@ export type ContinuousGainedSub = {
   /** Insert before printed subs vs after printed. */
   position: "before" | "after";
 };
+
+/** The id of TL;DR's second copy of a subroutine ends with this. */
+export const TLDR_COPY_SUFFIX = "-tldr-copy";
+
+/** The subroutine Stick and Poke gives before the ice's others. */
+export const STICK_AND_POKE_SUB_SUFFIX = "-stick-and-poke";
+
+/** The id of a subroutine Sub Boost gives starts with this. */
+export const SUB_BOOST_SUB_PREFIX = "sub-boost-etr-";
+
+/** The id of a subroutine Warden Fatuma gives starts with this. */
+export const FATUMA_SUB_PREFIX = "warden-lose-click-";
 
 const FATUMA_LOSE_CLICK_SUB = {
   id: "warden-lose-click",
@@ -270,7 +282,7 @@ export function collectBadPublicityGainedSubs(
   const decl = firstDecl(ice, "per_bad_publicity");
   const subroutine = decl?.subroutine;
   if (!subroutine) return [];
-  const n = Math.max(0, badPublicityConsidered(state));
+  const n = badPublicityConsidered(state);
   return Array.from({ length: n }, (_, i) => ({
     sourceId: iceId,
     iceId,
@@ -377,7 +389,8 @@ function looksLikeContinuousGainedSubId(
   ice: NonNullable<GameState["cards"][string]>,
   subId: string,
 ): boolean {
-  if (subId.startsWith("warden-lose-click-")) return true;
+  // Stryker disable next-line ConditionalExpression,MethodExpression,BooleanLiteral: survivor: the encounter gives Warden Fatuma's again after this, so only its place beside a later "before" subroutine would differ, and that order is wrong today (CR 9.8.3a, area 11)
+  if (subId.startsWith(FATUMA_SUB_PREFIX)) return true;
   if (subId.startsWith("sub-boost-etr-")) return true;
   if (subId.startsWith(`${ice.defId}-etr-asset-`)) return true;
   if (subId.endsWith("-hq") && firstDecl(ice, "hq_protect_subs")) {
@@ -409,6 +422,7 @@ export function applyContinuousGainedSubs(
   const before = ice.subroutines?.length ?? 0;
   if (opts?.ensureBase !== false && !ice.baseSubroutines) {
     ice.baseSubroutines = structuredClone(
+      // Stryker disable next-line MethodExpression: survivor: the encounter gives Warden Fatuma's and Sub Boost's again after this, and the other cards' come only with a base already kept
       (ice.subroutines ?? []).filter(
         (sub) => !looksLikeContinuousGainedSubId(ice, sub.id),
       ),

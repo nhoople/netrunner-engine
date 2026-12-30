@@ -36,15 +36,17 @@ import {
   abilityNeedsEncounter,
   encounterBeginsConditional,
   approachedIceMissesStipulation,
-  canPayCost,
   abilityCostsXCredits,
+  effectWithChosenX,
+  chosenXNote,
   costBeginsWithClick,
   paidAbilityOpenIn,
   payCost,
   releaseSetAsideHostedCards,
-  returnSetAsideAdvancements,
+  returnSetAsideCounters,
   returnSetAsideVirusCounters,
 } from "../state/keywordsAndCredits/costs.js";
+import { canPayCost } from "../state/keywordsAndCredits/payability.js";
 import { noteCorpActionType } from "../state/turnAndActions/corpActionHooks.js";
 import { armNestedBreachIfPending } from "../state/access/access.js";
 import { runnerIsTagged } from "../state/keywordsAndCredits/tags.js";
@@ -199,6 +201,7 @@ function armTrashSetAsideVirus(
   effect: unknown,
 ): void {
   state.pendingTrashSetAsideVirus = undefined;
+  // Stryker disable next-line ConditionalExpression: equivalent: only paying a cost that trashes the card reads what is noted here
   if (!cost.trashSelf) return;
   if ((card.virusCounters ?? 0) <= 0) return;
   if (!effectRefersToSourceVirusCounters(effect)) return;
@@ -271,13 +274,31 @@ function armTrashSetAsideAdvancements(
   state.pendingTrashSetAsideAdvancements = { sourceId: card.id };
 }
 
+/**
+ * Power counters are set aside whatever the ability does (CR 9.5.5): those
+ * that no ability counts change nothing.
+ */
+function armTrashSetAsidePower(
+  state: GameState,
+  card: CardInstance,
+  cost: CostSpec,
+): void {
+  state.pendingTrashSetAsidePower = undefined;
+  // Stryker disable next-line ConditionalExpression: equivalent: only trashing the source as the cost reads the mark
+  if (!cost.trashSelf) return;
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: with no counters, none are set aside
+  if ((card.powerCounters ?? 0) <= 0) return;
+  state.pendingTrashSetAsidePower = { sourceId: card.id };
+}
+
 function effectActsOnSourceAdvancements(effect: unknown): boolean {
-  return effectTreeHas(
-    effect,
-    (node) =>
-      (node as { kind?: string }).kind ===
-      "move_any_advancements_from_self_to_advanceable",
-  );
+  return effectTreeHas(effect, (node) => {
+    const action = node as { kind?: string; tally?: { count?: string } };
+    return (
+      action.kind === "move_any_advancements_from_self_to_advanceable" ||
+      action.tally?.count === "source_advancement_counters"
+    );
+  });
 }
 
 function finishTrashAbilityIfResolved(
@@ -293,7 +314,7 @@ function finishTrashAbilityIfResolved(
     return;
   }
   releaseSetAsideHostedCards(state);
-  returnSetAsideAdvancements(state);
+  returnSetAsideCounters(state);
   if (card) delete card.thisServerWhileResolving;
 }
 
@@ -401,10 +422,21 @@ export function paidAbilityXCostPayer(
   cardId: string,
   abilityId: string,
 ): "corp" | "runner" | null {
-  const card = state.cards[cardId];
+  // A card that is not there has no ability either.
   const ability = paidAbilityOn(state, cardId, abilityId);
-  if (!card || !ability || !abilityCostsXCredits(ability)) return null;
-  return paidAbilityPayer(state, card, ability);
+  if (!ability || !abilityCostsXCredits(ability)) return null;
+  return paidAbilityPayer(state, state.cards[cardId], ability);
+}
+
+/** What the payer reads beside X, or null when X says it all. */
+export function paidAbilityXNote(
+  state: GameState,
+  cardId: string,
+  abilityId: string,
+  x: number,
+): string | null {
+  const ability = paidAbilityOn(state, cardId, abilityId);
+  return ability ? chosenXNote(state, ability, x) : null;
 }
 
 /**
@@ -544,9 +576,7 @@ export function usePaidAbility(
     state.turn.deepRedAbility.abilityId === abilityId;
   const clickActionInActionPaw =
     costBeginsWithClick(ability) &&
-    (window === "corp_action_paw" || window === "runner_action_paw") &&
-    (ability.windows.includes("corp_action_paw") ||
-      ability.windows.includes("runner_action_paw"));
+    (window === "corp_action_paw" || window === "runner_action_paw");
   if (clickActionInActionPaw && !interruptOpen && !deepRedFree) {
     return fail(
       "A paid ability whose cost begins with a click is an action (CR 5.2.1).",
@@ -818,10 +848,7 @@ export function usePaidAbility(
     );
   }
   if (!canPayCost(state, payer, cost, card)) {
-    return fail("Cannot pay ability cost.", [
-      CR.paidAbility,
-      CR.costCheckpoint,
-    ]);
+    return fail("Cannot pay ability cost.", [CR.paidAbility, CR.cost]);
   }
   if (isOncePerTurn(ability) && wasAbilityUsed(state, cardId, abilityId)) {
     return fail("Ability already used this turn.", [
@@ -1058,9 +1085,8 @@ export function usePaidAbility(
     if (!isServerAllowedForSpec(state, ability.startsRun, serverId)) {
       return fail("Illegal run target for this ability.", [CR.paidAbility]);
     }
-    armTrashSetAsideVirus(state, card, cost, ability.effect);
-    armTrashSetAsideHosted(state, card, cost, ability.effect);
-    armTrashSetAsideAdvancements(state, card, cost, ability.effect);
+    // No ability that starts a run reads the counters or cards on its own
+    // source, so its cost sets none of them aside (CR 9.5.5).
     const thisServer = serverBeforeTrashCost(state, card, cost);
     // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
     payCost(state, payer, cost, `use_paid_ability:${abilityId}`, card);
@@ -1069,15 +1095,12 @@ export function usePaidAbility(
       markAbilityUsed(state, cardId, abilityId);
     }
     if (state.done) {
-      returnSetAsideVirusCounters(state);
-      releaseSetAsideHostedCards(state);
-      returnSetAsideAdvancements(state);
       // Flatline (or other game end) while paying costs — do not start the run.
       return ok(state);
     }
     resolveGeistAfterTrashCost(state, card, cost);
     const applied = evalEffect(ctx, ability.effect);
-    returnSetAsideVirusCounters(state);
+    // Stryker disable next-line CallExpression: equivalent: nothing was set aside above, and only a Corp card notes its server, none of which starts a run
     finishTrashAbilityIfResolved(state, card);
     if (!applied.ok) return fail(applied.error, applied.cites);
     const mods = modifiersFromStartsRun(state, ability.startsRun, cardId);
@@ -1091,7 +1114,8 @@ export function usePaidAbility(
     return walked;
   }
 
-  const pre = validatePaidEffect(ctx, ability.effect);
+  const effect = effectWithChosenX(state, ability);
+  const pre = validatePaidEffect(ctx, effect);
   if (pre !== null) {
     return fail(pre.error, pre.cites);
   }
@@ -1099,6 +1123,7 @@ export function usePaidAbility(
   armTrashSetAsideVirus(state, card, cost, ability.effect);
   armTrashSetAsideHosted(state, card, cost, ability.effect);
   armTrashSetAsideAdvancements(state, card, cost, ability.effect);
+  armTrashSetAsidePower(state, card, cost);
   const choiceBeforeCost = state.pendingChoice;
   const thisServer = serverBeforeTrashCost(state, card, cost);
   // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
@@ -1129,11 +1154,11 @@ export function usePaidAbility(
     deferContinuationAfter(state, {
       sourceId: cardId,
       payerSide: payer,
-      effects: [ability.effect],
+      effects: [effect],
     });
     applied = { ok: true };
   } else {
-    applied = evalEffect(ctx, ability.effect);
+    applied = evalEffect(ctx, effect);
   }
   returnSetAsideVirusCounters(state);
   finishTrashAbilityIfResolved(state, card);
@@ -1183,15 +1208,12 @@ export function usePaidAbility(
   // is an action (CR 5.2.1).
   if (
     card.type === "resource" &&
-    card.side === "runner" &&
     costBeginsWithClick(ability) &&
     !state.turn.firstResourcePaidAbilityThisTurn
   ) {
     state.turn.firstResourcePaidAbilityThisTurn = true;
     for (const id of state.runner.installed) {
-      if (!state.cards[id]?.onFirstResourcePaidAbilityEachTurn) continue;
       fireOnFirstResourcePaidAbilityEachTurn(state, id);
-      if (state.pendingChoice) return ok(state);
     }
   }
 

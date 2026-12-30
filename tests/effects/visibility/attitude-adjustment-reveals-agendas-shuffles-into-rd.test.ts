@@ -19,7 +19,17 @@
 import { describe, expect, it } from "vitest";
 import { getPublicView, seedRng } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
-import { act, newGame, play } from "../../helpers/game.js";
+import {
+  act,
+  declineOffer,
+  endTurn,
+  newGame,
+  play,
+  runnerInstall,
+  takeOffer,
+  toCorpAction,
+  toRunnerAction,
+} from "../../helpers/game.js";
 import { setZone } from "../../helpers/setup.js";
 import { anyOrder } from "../../helpers/choices.js";
 import { expectStateDelta, snapshot } from "../../effects/kind-coverage.js";
@@ -91,7 +101,7 @@ function optionNaming(s: GameState, title: string): string {
 }
 
 describe("Attitude Adjustment reveals up to 2 agendas from HQ, 2 credits each, and shuffles them into R&D (Attitude Adjustment, CR 1.21.3, 10.2.2a)", () => {
-  it("the Corp is offered Done and the 3 agendas only; Priority Requisition is shown to both seats for 2; then Done and the other 2 agendas; Hostile Takeover for 2 more; no third offer, both in R&D", () => {
+  it("the Corp is offered Done and the 3 agendas only; Priority Requisition is shown to both seats; then Done and the other 2 agendas; after Hostile Takeover no third offer, 4 credits at once, both in R&D", () => {
     const start = played();
     let s = start.s;
 
@@ -115,7 +125,8 @@ describe("Attitude Adjustment reveals up to 2 agendas from HQ, 2 credits each, a
     });
     expect(reveals(s, "corp")).toEqual(["Priority Requisition"]);
     expect(reveals(s, "runner")).toEqual(["Priority Requisition"]);
-    expectStateDelta(before, s, { "corp.credits": 2 });
+    // The credits come in the next sentence, for all the agendas together.
+    expect(s.corp.credits).toBe(before.corp.credits);
     expect(s.pendingChoice?.chooser).toBe("corp");
     expect(offer(s)).toEqual({
       agendas: anyOrder(["Hostile Takeover", "Project Atlas"]),
@@ -129,7 +140,7 @@ describe("Attitude Adjustment reveals up to 2 agendas from HQ, 2 credits each, a
     });
     // Up to 2: no third offer.
     expect(s.pendingChoice).toBeNull();
-    expectStateDelta(before, s, { "corp.credits": 2 });
+    expectStateDelta(before, s, { "corp.credits": 4 });
     for (const seat of ["corp", "runner"] as const) {
       expect(anyOrder(reveals(s, seat))).toEqual(
         anyOrder(["Priority Requisition", "Hostile Takeover"]),
@@ -176,4 +187,28 @@ describe("Attitude Adjustment reveals up to 2 agendas from HQ, 2 credits each, a
     expect(reveals(s, "runner")).toEqual([]);
     expect(s.corp.hand).toHaveLength(4);
   });
+});
+
+it("Attitude Adjustment: Hyoubu Institute's credit for the reveal, and PAD Tap's offer for it, come before the 4 credits (CR 9.11.3, 10.3.5)", () => {
+  let s = newGame({
+    corpIdentity: "hyoubu-institute-absolute-clarity",
+    hq: ["attitude-adjustment", "project-atlas", "hostile-takeover"],
+    rd: Array<string>(8).fill("ice-wall"),
+    grip: ["pad-tap"],
+  });
+  s = runnerInstall(toRunnerAction(s), "pad-tap-1");
+  s = toCorpAction(endTurn(s));
+  s = play(s, "attitude-adjustment-1");
+  const before = s.corp.credits;
+  s = takeOffer(s, "Reveal Project Atlas");
+  // Both reveals are one instruction: nothing resolves between them.
+  expect(s.corp.credits).toBe(before);
+  s = takeOffer(s, "Reveal Hostile Takeover");
+  expect(s.pendingChoice?.sourceId).toBe("pad-tap-1");
+  expect(s.corp.credits).toBe(before + 1);
+  expect(s.corp.hand).toContain("project-atlas-1");
+  s = declineOffer(s);
+  expect(s.corp.credits).toBe(before + 5);
+  expect(s.corp.deck).toContain("project-atlas-1");
+  expect(s.corp.deck).toContain("hostile-takeover-1");
 });

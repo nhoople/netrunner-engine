@@ -89,7 +89,12 @@ export type DerezPrimitive =
   | { kind: "derez_per_advancement_on_self" }
   | { kind: "derez_n_from_list"; cardIds: string[]; remaining: number }
   | { kind: "may_derez_rezzed"; cardId: string }
-  | { kind: "derez_resolve"; cardId: string }
+  | {
+      kind: "derez_resolve";
+      cardId: string;
+      /** Its cost is paid: the engine sets this. */
+      paid?: true;
+    }
   /** Daedalus Complex (dc) Red Sand */
   | { kind: "derez_up_to_ice"; max?: number }
   | { kind: "derez_up_to_ice_continue"; remaining: number; cardIds: string[] }

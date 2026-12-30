@@ -15,6 +15,7 @@
  * Approaching the server (CR 6.9.4g) and the breach (CR 6.9.5b) are steps
  * inside the Movement and Success Phases, not phases of their own.
  */
+import { runnerIsTagged } from "../keywordsAndCredits/tags.js";
 import {
   ANY_OTHER_USE,
   creditUseOf,
@@ -44,6 +45,7 @@ import { CR } from "../../timing/labels.js";
 import { additionalRunInitiateTax } from "./runInitiateTax.js";
 import { isRunTargetAllowed } from "./runLegality.js";
 import { collectPersistentAmazeTags, type RunModifiers } from "./runStart.js";
+import { forfeitableAgendas } from "../keywordsAndCredits/payability.js";
 
 /** The result of starting a run: refused with the rule, or started. */
 export type RunStart =
@@ -365,9 +367,7 @@ export function initiateRun(
     );
   }
   if (initiateTax.requireForfeitAgenda && !mods.hiredHelpAgendaTaxPaid) {
-    const agendas = state.runner.scoreArea.filter(
-      (id) => !state.cards[id]?.cannotForfeit,
-    );
+    const agendas = forfeitableAgendas(state, "runner");
     if (agendas.length === 0) {
       return fail(
         "Must forfeit a scored agenda to initiate a run on this server (Hired Help).",
@@ -580,7 +580,7 @@ export function initiateRun(
     if (amaze.sourceId) state.run.persistentAmazeSourceId = amaze.sourceId;
   }
   // Drone Screen: if Runner tagged, when they initiate a run on this server.
-  if (state.runner.tags > 0) {
+  if (runnerIsTagged(state)) {
     for (const rid of server.root) {
       const up = state.cards[rid];
       if (!up?.rezzed || !up.onRunDeclaredOnThisServerIfTagged) continue;

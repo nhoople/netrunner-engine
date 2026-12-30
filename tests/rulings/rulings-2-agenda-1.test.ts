@@ -188,7 +188,8 @@ describe("Armed Intimidation", () => {
       cardId: "decoy-1",
       abilityId: "decoy-prevent-tag",
     });
-    s = act(s, { type: "accept_tags" });
+    // Nothing else can prevent the other tag, so the Runner has it now.
+    expect(s.pendingTags ?? null).toBeNull();
     expect(s.runner.tags).toBe(1);
     expect(s.runner.discardPile).toContain("decoy-1");
   });
@@ -545,7 +546,7 @@ describe("NAPD Contract", () => {
 });
 
 describe("Obokata Protocol", () => {
-  it.skip("Obokata Protocol: Tori Hanzō cannot turn the net damage the Runner suffers to steal it into core damage (ruling 1; filed, area 11, CR 1.16.1a: Tori Hanzo is offered on the net damage paid as a cost)", () => {
+  it("Obokata Protocol: Tori Hanzō cannot turn the net damage the Runner suffers to steal it into core damage (ruling 1; CR 1.16.1a)", () => {
     let s = game({
       hq: ["obokata-protocol", "tori-hanzo"],
       grip: ["sure-gamble", "sure-gamble", "sure-gamble", "sure-gamble"],

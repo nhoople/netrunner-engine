@@ -1,11 +1,13 @@
 /**
- * Current operations/events (CR 3.5.1d): linger in play-area until replaced or
+ * Current operations/events (CR 3.5.1b): linger in play-area until replaced or
  * agenda stolen/scored per card flags.
  */
-import { ANY_OTHER_USE } from "../keywordsAndCredits/creditSources.js";
-import { canSpendCredits } from "../keywordsAndCredits/spendCredits.js";
+import { fx } from "../../effects/ir/fx.js";
+import { noteInlineConditional } from "../triggers/inlineConditionalHooks.js";
+import { badPublicityConsidered } from "../keywordsAndCredits/badPublicity.js";
 import { abilitiesSuppressed } from "./abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
+import type { CostSpec } from "../types/abilities.js";
 import type { CardInstance } from "../types/card.js";
 import type { GameState } from "../types/game.js";
 import { CR } from "../../timing/labels.js";
@@ -67,10 +69,11 @@ export function allIceStrengthBonusFromCurrents(state: GameState): number {
 }
 
 /**
- * Targeted Marketing (CR 3.5.1d current): "Gain 10 credits whenever the
+ * Targeted Marketing (CR 3.5.1b current): "Gain 10 credits whenever the
  * Runner plays or installs a copy of that card." Called when the Runner
  * plays an event or installs a card; each active Targeted Marketing whose
- * named card matches gains the Corp 10 credits.
+ * named card matches is pending at the next checkpoint. A current the Runner
+ * plays trashes it at that checkpoint, before it resolves (CR 3.5.1b, 9.6.10).
  */
 export function noteTargetedMarketing(
   state: GameState,
@@ -85,11 +88,17 @@ export function noteTargetedMarketing(
     if (!current.namedCardDefId || current.namedCardDefId !== played.defId) {
       continue;
     }
-    state.corp.credits += 10;
-    log(
-      state,
-      `Targeted Marketing — Runner ${how} ${played.title}; Corp gains 10¢ → ${state.corp.credits}¢.`,
-    );
+    noteInlineConditional(state, {
+      cardId: id,
+      // Stryker disable next-line StringLiteral: equivalent: the key tells apart abilities of one card, and two copies never meet it at one checkpoint
+      abilityKey: `named-card-played-or-installed:${cardId}`,
+      controller: "corp",
+      mandatory: true,
+      // Stryker disable next-line StringLiteral: equivalent: with no side, the card's own side gains, and it is the Corp's
+      effect: fx.gainCredits("corp", 10),
+      // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+      logLine: `${current.title} becomes pending — the Runner ${how} ${played.title}.`,
+    });
   }
 }
 
@@ -106,7 +115,7 @@ export function enhancedLoginProtocolClick(state: GameState): boolean {
   );
 }
 
-export function sumRunnerFirstRunAdditionalCost(state: GameState): number {
+function sumRunnerFirstRunAdditionalCost(state: GameState): number {
   let n = 0;
   for (const id of activeCorpCurrentIds(state)) {
     const card = state.cards[id];
@@ -116,30 +125,53 @@ export function sumRunnerFirstRunAdditionalCost(state: GameState): number {
   return n;
 }
 
+/** The additional costs of the basic action to run, any server (CR 1.16.10). */
+export interface BasicRunAdditionalCost {
+  /** Enhanced Login Protocol's [click]. */
+  clicks: number;
+  /** What the first run this turn costs. */
+  credits: number;
+}
+
+export function basicRunAdditionalCost(
+  state: GameState,
+): BasicRunAdditionalCost {
+  return {
+    clicks: enhancedLoginProtocolClick(state) ? 1 : 0,
+    credits: firstRunCredits(state),
+  };
+}
+
 /**
- * Why the Runner cannot take the basic action to run now: the first run
- * this turn has an additional cost they cannot pay (CR 1.16.10, 6.3.2b), or
- * Enhanced Login Protocol's additional click is not there. Null when the
- * run can start. Under a "first click must" ability the credit cost is
- * offered as a choice the Runner may decline (CR 9.12.3e), so it refuses
- * nothing here. Shared by the action and the legal actions.
+ * True while a "first click must" ability asks for a run that has an
+ * additional cost. The ability cannot force that cost, so the Runner is
+ * asked whether they pay it, even when they cannot (CR 9.12.3e, 1.16.10a).
  */
-export function firstBasicRunCostRefusal(state: GameState): string | null {
-  const extra = state.turn.runnerMadeRunThisTurn
+export function basicRunCostIsAsked(state: GameState): boolean {
+  const { clicks, credits } = basicRunAdditionalCost(state);
+  return (
+    clicks + credits > 0 &&
+    firstClickMustIsActive(state) &&
+    !state.turn.payingFirstRunAdditionalCost
+  );
+}
+
+/**
+ * What the basic action to run costs now, the cost to run a certain server
+ * aside: its click and its additional costs (CR 5.2.7f, 1.16.10). While the
+ * Runner is still to be asked about the additional costs, only the click.
+ */
+export function basicRunCost(state: GameState): CostSpec {
+  if (basicRunCostIsAsked(state)) return { clicks: 1, credits: 0 };
+  const { clicks, credits } = basicRunAdditionalCost(state);
+  return { clicks: 1 + clicks, credits };
+}
+
+/** Credits the Runner pays for the first run this turn, 0 after it. */
+function firstRunCredits(state: GameState): number {
+  return state.turn.runnerMadeRunThisTurn
     ? 0
     : sumRunnerFirstRunAdditionalCost(state);
-  const prompted =
-    extra > 0 &&
-    firstClickMustIsActive(state) &&
-    !state.turn.payingFirstRunAdditionalCost;
-  if (prompted) return null;
-  if (!canSpendCredits(state, "runner", extra, ANY_OTHER_USE)) {
-    return `The first run this turn has an additional cost of ${extra} credits (CR 1.16.10).`;
-  }
-  if (enhancedLoginProtocolClick(state) && state.runner.clicks < 2) {
-    return "Enhanced Login Protocol — the first run each turn spends an additional click.";
-  }
-  return null;
 }
 
 /** Active currents on both sides (a current is in either play area). */
@@ -223,7 +255,7 @@ export function corpMaxIceInstallsPerTurnFromCurrents(
  * from active currents (CR 5.5.3b: abilities can modify it directly).
  */
 export function corpHandSizeFromCurrents(state: GameState): number {
-  const bp = state.corp.badPublicity ?? 0;
+  const bp = badPublicityConsidered(state);
   if (bp === 0) return 0;
   let delta = 0;
   for (const id of allActiveCurrentIds(state)) {

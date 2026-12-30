@@ -240,6 +240,8 @@ export interface RunState {
   endAfterPaidAbilityWindow?: boolean;
   /** Bandwidth: tags given that remove on successful run. */
   bandwidthTagsToRemoveOnSuccess?: number;
+  /** Whether this run is the first successful one on its server this turn (Alice). */
+  firstSuccessOnServerThisTurn?: boolean;
   /** Transport Monopoly-class: this run cannot be declared successful. */
   cannotDeclareSuccessful?: boolean;
   accessedCardIds: string[];
@@ -390,6 +392,12 @@ export interface RunState {
   lokiIceIds?: string[];
   /** Card currently being accessed (awaiting steal/trash/no-action). */
   accessingCardId: string | null;
+  /**
+   * The card whose access just ended because it went somewhere without being
+   * stolen or trashed, not accessed in Archives (`accessEnded.ts`); read and
+   * cleared as the access completes (CR 7.1.7, 7.2.4).
+   */
+  accessLeftCardId?: string;
   /** Vikram 1.0: Runner cannot use programs for the remainder of this run. */
   kgCannotUsePrograms?: boolean;
   /** Interrupt 0: additional ¢ to use icebreaker break abilities this run. */

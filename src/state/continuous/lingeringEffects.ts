@@ -5,7 +5,11 @@
  */
 import { CR } from "../../timing/labels.js";
 import { cancelPendingIfSourceInactive } from "../triggers/pendingAbilities.js";
-import { applyBreakerStrengthIncrease } from "../triggers/strengthIncrease.js";
+import {
+  applyBreakerStrengthIncrease,
+  strengthPerCount,
+  type StrengthPer,
+} from "../triggers/strengthIncrease.js";
 import type { GameState } from "../types/game.js";
 import type { LingeringDuration, LingeringEffect } from "../types/lingering.js";
 import type { Side } from "../types/shared.js";
@@ -133,9 +137,10 @@ export function lingeringBreakerStrengthBoost(
       continue;
     }
     const payload = e.payload as
-      { breakerId?: string; amount?: number } | undefined;
+      { breakerId?: string; amount?: number; per?: StrengthPer } | undefined;
     if (!payload || payload.breakerId !== breakerId) continue;
-    n += payload.amount ?? 0;
+    const times = payload.per ? strengthPerCount(state, payload.per) : 1;
+    n += (payload.amount ?? 0) * times;
   }
   return n;
 }
@@ -317,10 +322,17 @@ export function suppressAbilities(state: GameState, cardId: string): void {
 /**
  * Register a run-duration icebreaker strength boost (CR 9.10.1).
  * Opens the strength-increase interrupt window; 9.9.9 may stretch duration.
+ * With `per`, the breaker has +`amount` for each of those there are now,
+ * whenever its strength is asked for (Security Chip, Dean Lister).
  */
 export function addBreakerStrengthBoostThisRun(
   state: GameState,
-  args: { createdBy: string; breakerId: string; amount: number },
+  args: {
+    createdBy: string;
+    breakerId: string;
+    amount: number;
+    per?: StrengthPer;
+  },
 ): void {
   applyBreakerStrengthIncrease(state, {
     ...args,

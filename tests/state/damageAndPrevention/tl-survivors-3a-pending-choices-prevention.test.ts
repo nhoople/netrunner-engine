@@ -172,7 +172,7 @@ describe("a tag with Decoy, New Angeles City Hall and Sacrificial Construct inst
     expectCorpGoesOn(taken);
   });
 
-  it("2 credits: New Angeles City Hall can also be used: 0 credits, no tag, and it and Decoy stay installed (CR 9.2.9d, 9.9.4d)", () => {
+  it("2 credits: New Angeles City Hall can also be used: 0 credits, no tag, and it and Decoy stay installed (CR 9.2.9d, 9.9.4d, 9.9.7a)", () => {
     const s = atTag(2);
     expect(usable(s)).toEqual(names(DECOY, CITY_HALL));
     expectRefused(s, CONSTRUCT);
@@ -187,8 +187,13 @@ describe("a tag with Decoy, New Angeles City Hall and Sacrificial Construct inst
       ]),
     );
     expect(after.runner.discardPile).toEqual([]);
-    expect(offers(after, "accept_tags")).toBe(false);
-    expectCorpGoesOn(after);
+    // The value may still be modified at 0 (CR 9.9.7a), so Decoy may be used
+    // until the Runner declines; no tag is left to take (CR 9.9.7d).
+    expect(usable(after)).toEqual(names(DECOY));
+    const declined = must(after, { type: "accept_tags" });
+    expect(declined.runner.tags).toBe(0);
+    expect(declined.runner.discardPile).toEqual([]);
+    expectCorpGoesOn(declined);
   });
 });
 

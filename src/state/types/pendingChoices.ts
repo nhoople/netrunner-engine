@@ -38,6 +38,8 @@ export interface PendingCost {
   sourceId: string;
   /** The payer may stop at any number of picks. */
   anyNumber?: boolean;
+  /** The choice still open when the action waiting is one of its options. */
+  choice?: PendingChoice;
   /** The action field the picks go in. Defaults to costCardIds. */
   into?: "costCardIds" | "trashFirstIds";
   /**
@@ -45,6 +47,8 @@ export interface PendingCost {
    * the values of X the action can be taken with (CR 1.16.1, 9.1.6a).
    */
   xValues?: number[];
+  /** What the payer reads beside each of `xValues`, in the same order. */
+  xNotes?: (string | null)[];
   /**
    * With `anyNumber`: candidates the payer must pick before stopping, the
    * cards an install trashes anyway (CR 8.5.6a).
@@ -164,6 +168,11 @@ export interface PendingEffectContinuation {
    * (CR 9.1.2, 9.11.4b.ex1).
    */
   checkpointFirst?: boolean;
+  /**
+   * Each of `effects` waits for the abilities the one before it triggered
+   * (CR 9.6.5a, 10.3.2): the seq says `oneInstruction: false`.
+   */
+  waitsForAbilities?: boolean;
 }
 
 export interface PendingDamage {

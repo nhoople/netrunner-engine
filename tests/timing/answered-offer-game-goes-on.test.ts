@@ -301,12 +301,11 @@ describe("an offer answered during the Corp's action: the window after the actio
     expectTurnEnds(s, "corp");
   });
 
-  // The engine never makes this offer when a tag is avoided (area 15d).
-  it.skip.each([
+  it.each([
     ["draws", "Draw 1 card", 1],
     ["does not draw", "Decline", 0],
   ] as const)(
-    "Bigger Picture on the Corp's last click, the Runner avoids its tag with Decoy and the Corp %s for Net Analytics (filed, area 15): the window opens, then the Runner's turn begins (CR 9.9.5, 5.6.2, 9.2.4)",
+    "Bigger Picture on the Corp's last click, the Runner avoids its tag with Decoy and the Corp %s for Net Analytics: the window opens, then the Runner's turn begins (CR 9.9.5, 5.6.2, 9.2.4)",
     (_, label, drawn) => {
       let s = game({
         hq: ["net-analytics", "bigger-picture"],

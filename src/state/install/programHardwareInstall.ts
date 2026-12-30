@@ -3,6 +3,7 @@
  * (Environmental Testing–class; CR §9.6.14b when installed).
  */
 
+import { gainCredits } from "../keywordsAndCredits/gainCredits.js";
 import { loseCredits } from "../keywordsAndCredits/spendCredits.js";
 import { evalEffect } from "../../effects/eval.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
@@ -44,7 +45,7 @@ export function noteAzmariNamedTypeMatch(
   if (!card || card.side !== "runner" || card.type !== named) return;
   const gain = idCard?.gainCreditsOnFirstRunnerPlayOrInstallNamedType ?? 0;
   if (gain <= 0) return;
-  state.corp.credits += gain;
+  gainCredits(state, "corp", gain, state.corp.identityId);
   state.turn.cotcAzmariNamedTypeFired = true;
   log(
     state,
@@ -102,7 +103,7 @@ export function noteInstalledThisTurn(
       activeInPlayArea(state, cur.id) &&
       cur.mayGainCreditWhenRunnerInstallsOrTrashesInstalled
     ) {
-      state.corp.credits += 1;
+      gainCredits(state, "corp", 1, cur.id);
       log(
         state,
         `${cur.title} — gain 1¢ (Runner install) → ${state.corp.credits}¢.`,
@@ -114,20 +115,13 @@ export function noteInstalledThisTurn(
       if (abilitiesSuppressed(state, id)) continue;
       const c = state.cards[id];
       if (!c?.rezzed) continue;
-      if (c.mayGainCreditWhenRunnerInstallsOrTrashesInstalled) {
-        state.corp.credits += 1;
-        log(
-          state,
-          `${c.title} — gain 1¢ (Runner install) → ${state.corp.credits}¢.`,
-        );
-      }
       const isVirtualRes =
         card.type === "resource" && (card.subtypes ?? []).includes("virtual");
       if (
         c.mayGainCreditWhenRunnerInstallsProgramHardwareOrVirtual &&
         (card.type === "program" || card.type === "hardware" || isVirtualRes)
       ) {
-        state.corp.credits += 1;
+        gainCredits(state, "corp", 1, id);
         log(
           state,
           `${c.title} — gain 1¢ (program/hardware/virtual install) → ${state.corp.credits}¢.`,
@@ -199,6 +193,7 @@ function noteFirstRunnerInstallThisTurn(state: GameState): void {
       count: 1,
       purpose: "trash_grip",
     });
+    // Stryker disable next-line ConditionalExpression: equivalent: this pick also waits by itself while another choice is open (chooseCards.ts)
     if (effectResolutionBlocked(state)) {
       deferContinuationAfter(state, { sourceId: id, effects: [pick] });
     } else {
@@ -219,6 +214,7 @@ export function noteProgramOrHardwareInstalled(
 ): void {
   const installed = state.cards[installedId];
   if (!installed) return;
+  // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
   noteTargetedMarketing(state, installedId, "installs");
   fireRemainderOfTurnOnInstallPrintedCostGte(state, installedId);
   noteJobConnectionOrHardwareInstalled(state, installed);

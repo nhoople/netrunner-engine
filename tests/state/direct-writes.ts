@@ -30,6 +30,7 @@ const TRACKED: Record<string, readonly string[]> = {
     "hostedCardIds",
     "rezzed",
     "hostedCredits",
+    "powerCounters",
     "recurringCredits",
   ],
   Server: ["ice", "root"],
@@ -40,6 +41,8 @@ const TRACKED: Record<string, readonly string[]> = {
     "discardPile",
     "scoreArea",
     "credits",
+    "tags",
+    "badPublicity",
   ],
   GameState: ["removedFromGame", "winner", "winReason", "badPublicityFund"],
   RunState: ["position", "attackedServerId", "eventCredits"],
@@ -48,8 +51,9 @@ const TRACKED: Record<string, readonly string[]> = {
 /**
  * Where a player's credits are: the pool, the bad publicity fund, a run
  * event, and the cards that hold credits. A write that only adds to one
- * (`+=`, `++`, `x.p = (x.p ?? 0) + n`) is a gain or a placement and is not
- * counted; every other write may take credits away.
+ * (`+=`, `++`, `x.p = (x.p ?? 0) + n`) is a placement and is not counted;
+ * every other write may take credits away. Adding to a pool is a gain, and
+ * is counted: other abilities watch for it (CR 1.10.3a).
  */
 export const CREDIT_PROPERTIES: readonly string[] = [
   "credits",
@@ -249,7 +253,9 @@ export function scanDirectWrites(samplePath?: string): DirectWrite[] {
     if (!sf) throw new Error(`not in program: ${path}`);
     const file = relative(ROOT, path).split("\\").join("/");
     const record = (node: ts.Node, property: string, kind: WriteKind): void => {
-      if (CREDIT_PROPERTIES.includes(property) && onlyAdds(node)) return;
+      const placement =
+        property !== "credits" && CREDIT_PROPERTIES.includes(property);
+      if (placement && onlyAdds(node)) return;
       const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
       out.push({
         file,

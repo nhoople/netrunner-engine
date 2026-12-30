@@ -31,17 +31,20 @@
  * A discard is not a trash (CR 1.19.3): `discardCard` moves a card to the
  * discard pile with no trash triggers and no prevention.
  */
+import { resourceShieldedByAnother } from "../keywordsAndCredits/basicTrashResource.js";
 import { markNotRezzed } from "../rez/active.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { recordEvent } from "../events.js";
 import { CR } from "../../timing/labels.js";
 import type { CardInstance } from "../types/card.js";
 import type { GameState } from "../types/game.js";
+import type { CardType } from "../types/shared.js";
 import type { RuleCite } from "../types/restrictions.js";
 import { removeCardFromCurrentZone } from "../turnAndActions/scoring.js";
 import { endEffectsOnPreviousObject } from "../turnAndActions/turn.js";
 import { cancelPendingIfSourceInactive } from "../triggers/pendingAbilities.js";
 import { maybeOpenTrashPrevent } from "./trashPrevent.js";
+import { rememberAccessLeft } from "../access/accessEnded.js";
 import {
   hasNoCharacteristics,
   withCharacteristics,
@@ -54,7 +57,6 @@ import {
   setAsideForSkorpios,
   beginGripOrStackTrashBatch,
   endGripOrStackTrashBatch,
-  recomputeRunnerLink,
 } from "./trashHooks.js";
 import {
   corpTrashRefused,
@@ -79,6 +81,20 @@ export type TrashBy = "corp" | "runner";
 /** Why the card is trashed. Only `checkpoint` changes the procedure. */
 export type TrashCause =
   "ability" | "cost" | "access" | "damage" | "rule" | "checkpoint";
+
+/** "Trash all ...": which of the Runner's cards an instruction trashes. */
+export interface RunnerCardSet {
+  /** Installed cards that fit any of these. */
+  installed: {
+    type: CardType;
+    /** With at least one of these subtypes. */
+    withAnySubtype?: string[];
+    /** Without this subtype. */
+    withoutSubtype?: string;
+  }[];
+  /** Every card in the grip as well. */
+  grip?: boolean;
+}
 
 export interface TrashOptions {
   /**
@@ -199,20 +215,58 @@ export function trashCard(
 }
 
 /**
+ * Jarogniew Mercs: "The Corp cannot trash this resource while there is
+ * another resource installed" (CR 1.2.2).
+ */
+function corpCannotTrash(
+  state: GameState,
+  cardId: string,
+  by: TrashBy | null,
+): boolean {
+  return (
+    by === "corp" &&
+    state.runner.installed.includes(cardId) &&
+    resourceShieldedByAnother(state, cardId)
+  );
+}
+
+/** The same, and the log says so when the card is left out. */
+function cardStaysInPlay(
+  state: GameState,
+  cardId: string,
+  by: TrashBy | null,
+): boolean {
+  if (!corpCannotTrash(state, cardId, by)) return false;
+  log(
+    state,
+    `${state.cards[cardId]!.title} cannot be trashed by the Corp while another resource is installed (CR ${CR.cannotPrecedence.number}).`,
+  );
+  return true;
+}
+
+/**
  * Trash `ids` as one set: cards trashed together by one instruction are
  * trashed simultaneously (CR 9.12.2a), so Skorpios Defense Systems sees the
  * Runner cards among them as one set and Buffer Drive one batch (CR 9.1.8b,
- * 10.4.3). Each card still goes through `trashCard` with `options`. Returns
- * the ids that left their zone.
+ * 10.4.3). Each card still goes through `trashCard` with `options`; one that
+ * cannot be trashed is known before any of the others leaves. While an
+ * interrupt can prevent the trash of one of them, none leaves: the window is
+ * on the whole instruction (CR 9.9.4), and `goOnTrashingTogether`
+ * trashes them once it closes. Returns the ids that left their zone.
  */
 export function trashCardsTogether(
   state: GameState,
   ids: readonly string[],
   options: TrashOptions,
+  all?: RunnerCardSet,
 ): string[] {
   const trashed: string[] = [];
+  const trashable = ids.filter(
+    (id) => !cardStaysInPlay(state, id, options.by ?? null),
+  );
+  if (openTrashPreventForSet(state, trashable, options, all)) return trashed;
   beginGripOrStackTrashBatch(state);
-  for (const id of ids) {
+  for (const id of trashable) {
     const card = state.cards[id];
     if (!card) continue;
     const before = card.zone;
@@ -221,6 +275,139 @@ export function trashCardsTogether(
   }
   endGripOrStackTrashBatch(state);
   return trashed;
+}
+
+/** The Runner's cards `set` describes now. */
+function cardsInSet(state: GameState, set: RunnerCardSet): string[] {
+  const installed = state.runner.installed.filter((id) => {
+    // A facedown card has no card type or subtypes (CR 8.1.4a).
+    const card = withCharacteristics(state, id);
+    // Stryker disable next-line ArrayDeclaration: equivalent: the card or list is always there; the fallback only satisfies the type
+    const subtypes = (card?.subtypes ?? []).map((s) => s.toLowerCase());
+    return set.installed.some(
+      ({ type, withAnySubtype, withoutSubtype }) =>
+        card?.type === type &&
+        (!withAnySubtype ||
+          withAnySubtype.some((s) => subtypes.includes(s.toLowerCase()))) &&
+        (!withoutSubtype || !subtypes.includes(withoutSubtype)),
+    );
+  });
+  return set.grip ? [...installed, ...state.runner.hand] : installed;
+}
+
+/**
+ * Trash all of the Runner's cards `set` describes, as one set
+ * (CR 9.12.2a). A card that comes to fit while the interrupt window is open
+ * is trashed too (CR 9.9.2).
+ */
+export function trashAllTogether(
+  state: GameState,
+  set: RunnerCardSet,
+  options: TrashOptions,
+): string[] {
+  return trashCardsTogether(state, cardsInSet(state, set), options, set);
+}
+
+/**
+ * The installed cards that the open instruction is about to trash together,
+ * for the view: chosen targets are announced (CR 1.15.2a), and which installed
+ * cards "all" means is open to everyone (CR 10.2.3a). Cards in the grip are
+ * left out (CR 10.2.2a).
+ */
+export function installedCardsTrashedTogether(state: GameState): string[] {
+  const set = state.trashingTogether;
+  if (!set) return [];
+  return [...set.going, ...set.undecided, ...newCardsOfSet(state, set)]
+    .filter(
+      ({ id, zone }) =>
+        // Stryker disable next-line OptionalChaining: equivalent: the card is always there; the fallback only satisfies the type
+        zone === "runner:installed" && state.cards[id]?.zone === zone,
+    )
+    .map(({ id }) => id);
+}
+
+/** Cards that have come to fit an "all" set since its window opened (CR 9.9.2). */
+function newCardsOfSet(
+  state: GameState,
+  set: NonNullable<GameState["trashingTogether"]>,
+): { id: string; zone: string }[] {
+  // Stryker disable next-line ArrayDeclaration: equivalent: an entry that names no card is left out when the set is trashed
+  if (!set.all) return [];
+  const known = new Set([
+    ...set.kept,
+    ...[...set.undecided, ...set.going].map(({ id }) => id),
+  ]);
+  return cardsInSet(state, set.all)
+    .filter((id) => !known.has(id) && !corpCannotTrash(state, id, set.by))
+    .map((id) => ({ id, zone: state.cards[id]!.zone }));
+}
+
+/** Open the interrupt window on a set, if an ability can prevent part of it. */
+function openTrashPreventForSet(
+  state: GameState,
+  ids: readonly string[],
+  options: TrashOptions,
+  all: RunnerCardSet | undefined,
+): boolean {
+  // Stryker disable next-line BooleanLiteral,ConditionalExpression,LogicalOperator: survivor: no card trashes a second set while the window on one is open
+  if (state.pendingTrashPrevent || state.trashingTogether) return false;
+  state.trashingTogether = {
+    undecided: ids.flatMap((id) => {
+      // Stryker disable next-line OptionalChaining: equivalent: the card or list is always there; the fallback only satisfies the type
+      const zone = state.cards[id]?.zone;
+      // Stryker disable next-line ArrayDeclaration,ConditionalExpression: equivalent: every card of the set has a zone; the empty list only satisfies the type
+      return zone === undefined ? [] : [{ id, zone }];
+    }),
+    // Stryker disable next-line ArrayDeclaration: equivalent: an entry that names no card is left out when the set is trashed
+    going: [],
+    // Stryker disable next-line ArrayDeclaration: equivalent: an entry that names no card keeps nothing out of the set
+    kept: [],
+    ...(all ? { all } : {}),
+    by: options.by ?? null,
+    ...(options.cause ? { cause: options.cause } : {}),
+  };
+  if (openTrashPreventForNextOfSet(state, state.trashingTogether)) return true;
+  delete state.trashingTogether;
+  return false;
+}
+
+/** Ask about the next card of the set whose trash an ability can prevent. */
+function openTrashPreventForNextOfSet(
+  state: GameState,
+  set: NonNullable<GameState["trashingTogether"]>,
+): boolean {
+  for (let next = set.undecided.shift(); next; next = set.undecided.shift()) {
+    // Fall Guy may have paid its own trash as a cost in this window.
+    // Stryker disable next-line ConditionalExpression,OptionalChaining: equivalent: a card that is no longer installed opens no window, and `goOnTrashingTogether` leaves it out of the trash
+    if (state.cards[next.id]?.zone !== next.zone) continue;
+    if (maybeOpenTrashPrevent(state, next.id, set.by, set.cause ?? null)) {
+      set.kept.push(next.id);
+      return true;
+    }
+    set.going.push(next);
+  }
+  return false;
+}
+
+/**
+ * The Runner has decided on one card of a set trashed together: go on to the
+ * next one an ability can save, then trash the rest as one set (CR 9.12.2a).
+ */
+export function goOnTrashingTogether(state: GameState): void {
+  const set = state.trashingTogether;
+  if (!set || state.pendingTrashPrevent) return;
+  set.undecided.push(...newCardsOfSet(state, set));
+  if (openTrashPreventForNextOfSet(state, set)) return;
+  delete state.trashingTogether;
+  const ids = set.going
+    .filter(({ id, zone }) => state.cards[id]!.zone === zone)
+    .map(({ id }) => id);
+  state.suppressTrashPrevent = true;
+  try {
+    trashCardsTogether(state, ids, { by: set.by, cause: set.cause });
+  } finally {
+    state.suppressTrashPrevent = false;
+  }
 }
 
 /**
@@ -299,6 +486,7 @@ function trashRunnerCard(
   const fromZone = card.zone;
   const wasInstalled =
     fromZone === "runner:installed" || state.runner.installed.includes(cardId);
+  if (cardStaysInPlay(state, cardId, by)) return;
   if (!noInterrupt && maybeOpenTrashPrevent(state, cardId, by, cause)) {
     return;
   }
@@ -458,8 +646,13 @@ function trashCorpCard(
   maybeFireThreatOnTrash(state, cardId, trashedBy);
   // Hellion Beta Test: "the Runner trashed a card while accessing it"
   // (CR 7.1.5: a card the Runner is accessing may be trashed).
-  if (trashedBy === "runner" && state.run?.accessingCardId === cardId) {
-    state.turn.runnerTrashedAccessedCardThisTurn = true;
+  if (state.run?.accessingCardId === cardId) {
+    if (trashedBy === "runner") {
+      state.turn.runnerTrashedAccessedCardThisTurn = true;
+    } else {
+      // The Runner accessed it and did not trash it (Ganked!, CR 7.2.4).
+      rememberAccessLeft(state, cardId);
+    }
   }
   const origin = {
     trashedBy,
@@ -623,7 +816,6 @@ function trashByCheckpoint(
   state.activeOrder = (state.activeOrder ?? []).filter((x) => x !== id);
   log(state, `${card.title} trashed${why} (CR ${cite.number}).`);
   if (wasInstalled) {
-    recomputeRunnerLink(state);
     recomputeRunnerMaxHandSize(state);
   }
   // The checkpoint trashes it, not a player (CR 10.3.1), so a Corp "when the Runner

@@ -40,6 +40,7 @@ import {
   toTurnBeginChoice,
   payFromCards,
 } from "../../helpers/game.js";
+import { putCard, setZone } from "../../helpers/setup.js";
 import {
   atCorpAction,
   atRunnerAction,
@@ -176,13 +177,16 @@ describe("Cacophony: 'you may remove 2 hosted power counters to sabotage 3' (CR 
   function sabotageIfOffered(s: GameState): GameState {
     s = endPhase(s);
     if (!s.pendingChoice) return s;
+    // With too few counters the question can only be declined.
+    if (!s.pendingChoice.options.some((o) => o.id === "sabotage"))
+      return declineOffer(s);
     s = takeOffer(s, "sabotage");
     // The Corp trashes none from HQ, so all come from the top of R&D.
     return must(s, { type: "resolve_sabotage", hqCardIds: [] });
   }
 
-  it.skip.each([0, 1])(
-    "cannot sabotage as the action phase ends with %i hosted power counters, because the 2 cannot all be removed (filed, area 15, CR 1.16.1, 1.16.11a)",
+  it.each([0, 1])(
+    "cannot sabotage as the action phase ends with %i hosted power counters, because the 2 cannot all be removed (CR 1.16.1, 1.16.11a)",
     (count) => {
       const before = withCounters(count);
       expect(before.cards[CACOPHONY]!.powerCounters ?? 0).toBe(count);
@@ -235,7 +239,7 @@ describe("NBN: Reality Plus: 'the first time each turn the Runner takes a tag' (
     throw new Error(`throughTheIce: no stop at ${s.timingKey}`);
   }
 
-  it.skip("a second tag in the turn is the first one taken when Jesminder Sareen prevented the one before it: the Corp may gain 2 credits (filed, area 15, CR 9.9.5b, 9.6.5b)", () => {
+  it("a second tag in the turn is the first one taken when Jesminder Sareen prevented the one before it: the Corp may gain 2 credits (CR 9.9.5b, 9.6.5b)", () => {
     const at = throughTheIce(atBandwidth(2, JESMINDER));
     expect(
       asked(at),
@@ -275,7 +279,7 @@ describe("NBN: Reality Plus: 'the first time each turn the Runner takes a tag' (
     return takeListed(s, crew).state;
   }
 
-  it.skip("a tag taken to pay for Arruaceiras Crew is the first tag taken this turn: the Corp may gain 2 credits (filed, area 15, CR 10.5.1, 9.6.5b)", () => {
+  it("a tag taken to pay for Arruaceiras Crew is the first tag taken this turn: the Corp may gain 2 credits (CR 10.5.1, 9.6.5b)", () => {
     const s = crewUsed();
     expect(s.runner.tags, "the cost was paid").toBe(1);
     const at = playOn(s, (x) => !!x.pendingChoice || x.runner.tags > 1);
@@ -301,8 +305,8 @@ describe("'If you are tagged, trash this resource' is checked at every checkpoin
     return s;
   }
 
-  it.skip.each(resources)(
-    "%s installed while the Runner has a tag is trashed at once (filed, area 15, CR 9.6.7)",
+  it.each(resources)(
+    "%s installed while the Runner has a tag is trashed at once (CR 9.6.7)",
     (_title, card) => {
       const s = runnerTurn(card);
       s.runner.tags = 1; // How the Runner got it is not the subject.
@@ -335,8 +339,8 @@ describe("'If you are tagged, trash this resource' is checked at every checkpoin
     return s;
   }
 
-  it.skip.each(resources)(
-    "%s is trashed when a tag lands that the Runner chose not to prevent with Decoy (filed, area 15, CR 9.6.7, 9.9.5)",
+  it.each(resources)(
+    "%s is trashed when a tag lands that the Runner chose not to prevent with Decoy (CR 9.6.7, 9.9.5)",
     (_title, card) => {
       const after = must(tagComing(card), { type: "accept_tags" });
       expect(after.runner.tags).toBe(1);
@@ -355,8 +359,8 @@ describe("'If you are tagged, trash this resource' is checked at every checkpoin
     },
   );
 
-  it.skip.each(resources)(
-    "%s is trashed when Paparazzi arrives, which makes the Runner tagged with 0 tags (filed, area 15, CR 9.6.7, 10.5.2, 1.2.1)",
+  it.each(resources)(
+    "%s is trashed when Paparazzi arrives, which makes the Runner tagged with 0 tags (CR 9.6.7, 10.5.2, 1.2.1)",
     (_title, card) => {
       let s = runnerInstall(runnerTurn(card), `${card}-1`);
       s = runnerInstall(s, PAPARAZZI);
@@ -367,7 +371,7 @@ describe("'If you are tagged, trash this resource' is checked at every checkpoin
 });
 
 describe("a tag given by any card may be prevented with Decoy (CR 10.5.1, 9.9.5)", () => {
-  it.skip("Better Citizen Program: the tag for the first icebreaker installed this turn (filed, area 15)", () => {
+  it("Better Citizen Program: the tag for the first icebreaker installed this turn", () => {
     let s = game({
       hq: ["better-citizen-program"],
       grip: ["decoy", "corroder"],
@@ -393,7 +397,7 @@ describe("a tag given by any card may be prevented with Decoy (CR 10.5.1, 9.9.5)
     return accessAndTrash(runnerInstall(s, DECOY), "public-access-plaza-1");
   }
 
-  it.skip("Public Access Plaza: the tag for trashing it at threat 2 (filed, area 15)", () => {
+  it("Public Access Plaza: the tag for trashing it at threat 2", () => {
     expectDecoyPreventsTheTag(plazaTrashed(true));
   });
 
@@ -404,7 +408,7 @@ describe("a tag given by any card may be prevented with Decoy (CR 10.5.1, 9.9.5)
     expect(at.runner.installed).toContain(DECOY);
   });
 
-  it.skip("Overseer Matrix: the tag the Corp pays 1 credit for when a card is trashed from its server (filed, area 15)", () => {
+  it("Overseer Matrix: the tag the Corp pays 1 credit for when a card is trashed from its server", () => {
     let s = game({ hq: ["overseer-matrix", "pad-campaign"], grip: ["decoy"] });
     s = corpInstall(s, "pad-campaign-1", "new");
     s = corpInstall(s, "overseer-matrix-1", {
@@ -443,7 +447,7 @@ describe("after Overseer Matrix's offer, the breach goes on (CR 7.1.7, 7.3.4)", 
 });
 
 describe("'the first time each turn' counts what happened before the card arrived (CR 9.3.2b, 9.6.5b, 9.6.5c)", () => {
-  it.skip("Nga installed after a successful run: the next successful run this turn is not the first, so no sabotage is offered (filed, area 15, CR 9.6.5c)", () => {
+  it("Nga installed after a successful run: the next successful run this turn is not the first, so no sabotage is offered (CR 9.6.5c)", () => {
     let s = runOut(endTurn(game({ grip: ["nga"] })), "archives");
     s = runOut(runnerInstall(s, "nga-1"), "archives");
     expect(asked(s)).toEqual([]);
@@ -474,7 +478,7 @@ describe("'the first time each turn' counts what happened before the card arrive
     return s;
   }
 
-  it.skip("Cacophony installed after a trashed Corp card: the second one trashed this turn places no counter (filed, area 15, CR 9.6.5c)", () => {
+  it("Cacophony installed after a trashed Corp card: the second one trashed this turn places no counter (CR 9.6.5c)", () => {
     expect(twoTrashed(false).cards[CACOPHONY]!.powerCounters ?? 0).toBe(0);
   });
 
@@ -500,7 +504,7 @@ describe("the Runner's link is their base link plus the link of their installed 
     return s;
   }
 
-  it.skip("Cerebral Static takes Kate's printed abilities, not her base link: her link is 1 before and after a card with no link is installed (filed, area 15, CR 2.9.2, 9.1.9a)", () => {
+  it("Cerebral Static takes Kate's printed abilities, not her base link: her link is 1 before and after a card with no link is installed (CR 2.9.2, 9.1.9a)", () => {
     const s = kate(true);
     const before = link(s);
     const after = runnerInstall(s, "corroder-1");
@@ -528,7 +532,7 @@ describe("the Runner's link is their base link plus the link of their installed 
     expect(getPublicView(after, "runner").run).not.toBeNull();
   };
 
-  it.skip("under Cerebral Static, Kate's base link 1, Security Nexus's 1 and 3 credits match trace strength 5: no tag, and the run goes on (filed, area 15, CR 10.8.3, 10.8.4)", () => {
+  it("under Cerebral Static, Kate's base link 1, Security Nexus's 1 and 3 credits match trace strength 5: no tag, and the run goes on (CR 10.8.3, 10.8.4)", () => {
     noTag(true);
   });
 
@@ -551,11 +555,11 @@ describe("the Runner's link is their base link plus the link of their installed 
     return takeOffer(rez(s, "malia-z0l0k4-1"), `malia:${chosen}`);
   }
 
-  it.skip("Malia Z0L0K4 choosing Maxwell James takes away his +1 link at once (filed, area 10, CR 10.7.1, 9.1.9a)", () => {
+  it("Malia Z0L0K4 choosing Maxwell James takes away his +1 link at once (CR 10.7.1, 9.1.9a)", () => {
     expect(link(maliaOn("maxwell-james-1"))).toBe(0);
   });
 
-  it.skip("Maxwell James's +1 link is back once Malia Z0L0K4 is trashed (filed, area 10, CR 10.7.1, 9.1.9a)", () => {
+  it("Maxwell James's +1 link is back once Malia Z0L0K4 is trashed (CR 10.7.1, 9.1.9a)", () => {
     const blanked = maliaOn("maxwell-james-1");
     const after = accessAndTrash(blanked, "malia-z0l0k4-1");
     expect(after.corp.discardPile).toContain("malia-z0l0k4-1");
@@ -587,7 +591,7 @@ describe("a Runner with 0 tags and Paparazzi ('You are tagged.') is tagged (CR 1
     expect(seen.revealedHand?.length ?? 0).toBe(open ? seen.handCount : 0);
   };
 
-  it.skip("Harishchandra Ent. reveals the grip to the Corp with Paparazzi (filed, area 15, CR 10.5.2)", () => {
+  it("Harishchandra Ent. reveals the grip to the Corp with Paparazzi (CR 10.5.2)", () => {
     harishchandra("Paparazzi", true);
   });
 
@@ -606,7 +610,7 @@ describe("a Runner with 0 tags and Paparazzi ('You are tagged.') is tagged (CR 1
     expect(getPublicView(s, "corp").self.scorePoints).toBe(points);
   };
 
-  it.skip("Market Research scored against a Runner with Paparazzi is worth 3 points (filed, area 15, CR 10.5.2)", () => {
+  it("Market Research scored against a Runner with Paparazzi is worth 3 points (CR 10.5.2)", () => {
     marketResearch("Paparazzi", 3);
   });
 
@@ -628,7 +632,7 @@ describe("a Runner with 0 tags and Paparazzi ('You are tagged.') is tagged (CR 1
     return { s, agenda, areas };
   }
 
-  it.skip("Quantum Predictive Model accessed by a Runner with Paparazzi is added to the Corp's score area (filed, area 15)", () => {
+  it.skip("Quantum Predictive Model accessed by a Runner with Paparazzi is added to the Corp's score area (filed, area 11, CR 4.1.1c, 4.1.2b)", () => {
     const { agenda, areas } = modelAccessed("Paparazzi");
     expect(areas).toEqual({ corp: [agenda], runner: [] });
   });
@@ -640,6 +644,17 @@ describe("a Runner with 0 tags and Paparazzi ('You are tagged.') is tagged (CR 1
       Object.values(s.servers).flatMap((server) => server.root),
       "it has left the remote",
     ).not.toContain(agenda);
+  });
+
+  it("Quantum Predictive Model accessed in HQ by a Runner with a tag moves from HQ to the Corp's score area", () => {
+    const agenda = "quantum-predictive-model-1";
+    let s = game({ hq: ["quantum-predictive-model"], grip: ["paparazzi"] });
+    s = tagged(endTurn(s), "a tag");
+    setZone(s, "corp:hq", [agenda]);
+    s = runOut(s, "hq");
+    expect(s.corp.scoreArea).toEqual([agenda]);
+    expect(s.runner.scoreArea).toEqual([]);
+    expect(s.corp.hand).not.toContain(agenda);
   });
 
   it("control: Quantum Predictive Model accessed by a Runner who is not tagged is stolen", () => {
@@ -654,7 +669,7 @@ describe("a Runner with 0 tags and Paparazzi ('You are tagged.') is tagged (CR 1
     expectStateDelta(s, toCorpAction(s), { "corp.credits": gain });
   };
 
-  it.skip("Reality Threedee, as the Corp's turn begins against a Runner with Paparazzi, gains 2 credits (filed, area 15, CR 10.5.2)", () => {
+  it("Reality Threedee, as the Corp's turn begins against a Runner with Paparazzi, gains 2 credits (CR 10.5.2)", () => {
     threedee("Paparazzi", 2);
   });
 
@@ -684,7 +699,7 @@ describe("a Runner with 0 tags and Paparazzi ('You are tagged.') is tagged (CR 1
     expect(s.cards[agenda]!.advancementCounters ?? 0).toBe(counters);
   };
 
-  it.skip("IP Enforcement removing the Runner's only tag, with Paparazzi left making them tagged, places 1 advancement counter on the agenda (filed, area 15, CR 10.5.2)", () => {
+  it("IP Enforcement removing the Runner's only tag, with Paparazzi left making them tagged, places 1 advancement counter on the agenda (CR 10.5.2)", () => {
     ipEnforcement("Paparazzi", 1);
   });
 
@@ -708,7 +723,7 @@ describe("a Runner with 0 tags and Paparazzi ('You are tagged.') is tagged (CR 1
     expect(grip - s.runner.hand.length).toBe(damage);
   };
 
-  it.skip("Drone Screen's trace as a run on its server begins, against a Runner with Paparazzi, does 1 meat damage that cannot be prevented (filed, area 15, CR 10.5.2)", () => {
+  it("Drone Screen's trace as a run on its server begins, against a Runner with Paparazzi, does 1 meat damage that cannot be prevented (CR 10.5.2)", () => {
     droneScreen("Paparazzi", 1);
   });
 
@@ -748,7 +763,7 @@ describe("bad publicity the Corp takes, however it is given (CR 10.6.1, 9.9.5)",
     return { before, after };
   }
 
-  it.skip("trashing Luana Campos makes the Corp take the 2 bad publicity hosted on her, so The Outfit gains 3 credits (filed, area 15, CR 10.6.1)", () => {
+  it("trashing Luana Campos makes the Corp take the 2 bad publicity hosted on her, so The Outfit gains 3 credits (CR 10.6.1)", () => {
     const { before, after } = luanaTrashed(false);
     expectStateDelta(before, after, {
       "corp.badPublicity": 2,
@@ -756,7 +771,7 @@ describe("bad publicity the Corp takes, however it is given (CR 10.6.1, 9.9.5)",
     });
   });
 
-  it.skip("Broadcast Square traces when the Corp would take Luana Campos's bad publicity, and a successful trace prevents all of it (filed, area 15, CR 9.9.5, 9.9.5b, 10.8.4)", () => {
+  it("Broadcast Square traces when the Corp would take Luana Campos's bad publicity, and a successful trace prevents all of it (CR 9.9.5, 9.9.5b, 10.8.4)", () => {
     // Trace[3] against link 0, with neither player spending.
     const { before, after } = luanaTrashed(true);
     expect(after.corp.badPublicity ?? 0).toBe(0);
@@ -801,19 +816,31 @@ describe("bad publicity the Corp takes, however it is given (CR 10.6.1, 9.9.5)",
     return s;
   }
 
-  it.skip.each(operations)(
-    "Tallie Perrault giving the Corp 1 bad publicity after %s makes The Outfit gain 3 credits (filed, area 15, CR 10.6.1)",
+  it.each(operations)(
+    "Tallie Perrault giving the Corp 1 bad publicity after %s makes The Outfit gain 3 credits (CR 10.6.1)",
     (_title, operation) => {
       const s = tallieOffered(operation);
-      const after = playOn(takeOffer(s), atCorpAction);
+      const after = playOn(
+        takeOffer(s),
+        (x) => atCorpAction(x) && !x.pendingTags,
+      );
       expect(after.corp.badPublicity).toBe(1);
       expect(after.runner.tags).toBe(1);
       expect(after.corp.credits - s.corp.credits).toBe(3);
     },
   );
 
-  it.skip.each(operations)(
-    "the tag Tallie Perrault takes after %s may be prevented with Decoy (filed, area 15, CR 10.5.1, 9.9.5)",
+  it("Tallie Perrault's bad publicity and tag are one instruction: the tag comes, and may be prevented with Decoy, before Raymond Flint's breach (CR 9.11.1, 10.3.5)", () => {
+    const s = tallieOffered("neural-emp");
+    putCard(s, "raymond-flint", "runner:installed");
+    const after = takeOffer(s);
+    expect(after.corp.badPublicity).toBe(1);
+    expect(after.pendingTags).toBeTruthy();
+    expect(after.pendingStandaloneBreach).toBeFalsy();
+  });
+
+  it.each(operations)(
+    "the tag Tallie Perrault takes after %s may be prevented with Decoy (CR 10.5.1, 9.9.5)",
     (_title, operation) => {
       expectDecoyPreventsTheTag(takeOffer(tallieOffered(operation)));
     },
@@ -834,7 +861,7 @@ describe("Acme Consulting's additional tag counts for a card that counts tags (C
     return hq.ice[behind ? 1 : 0]!.strength;
   }
 
-  it.skip("Resistor ('+1 strength for each tag the Runner has') has strength 1 while encountered as the outermost ice by a Runner with 0 tags (filed, area 15)", () => {
+  it("Resistor ('+1 strength for each tag the Runner has') has strength 1 while encountered as the outermost ice by a Runner with 0 tags", () => {
     expect(resistorStrength(ACME, false)).toBe(1);
   });
 
@@ -863,7 +890,7 @@ describe("Net Analytics: 'whenever the Runner avoids or removes 1 or more tags, 
     expect(after.corp.hand).toHaveLength(at.corp.hand.length + 1);
   }
 
-  it.skip("triggers when the Runner removes 2 tags with Misdirection (filed, area 15)", () => {
+  it("triggers when the Runner removes 2 tags with Misdirection", () => {
     let s = analytics({ grip: ["misdirection"] });
     s = toRunnerAction(runnerInstall(s, "misdirection-1"));
     s.runner.tags = 2; // Their source is not the subject.
@@ -873,7 +900,7 @@ describe("Net Analytics: 'whenever the Runner avoids or removes 1 or more tags, 
     expectDraw(s);
   });
 
-  it.skip("triggers when the Runner removes 2 tags with Sacrificial Clone (filed, area 15)", () => {
+  it("triggers when the Runner removes 2 tags with Sacrificial Clone", () => {
     let s = analytics({ hq: ["neural-emp"], grip: ["sacrificial-clone"] });
     s = runnerInstall(s, "sacrificial-clone-1");
     s = endTurn(runOut(s, "archives")); // Neural EMP needs a run.

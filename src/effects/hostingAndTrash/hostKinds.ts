@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is host.
  * The effect switch in eval.ts dispatches here.
  */
+import { placePowerCounters } from "../../state/counters/powerCounters.js";
 import { random } from "../../state/rng.js";
 import { rezCard } from "../../state/rez/rez.js";
 import { markFaceupWithoutRez, markNotRezzed } from "../../state/rez/active.js";
@@ -225,6 +226,7 @@ export function applyHostKinds(
             },
           },
         ],
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         logLine: `${source.title} — may host 1 program or hardware from grip faceup.`,
       });
       return { ok: true };
@@ -598,6 +600,7 @@ export function applyHostKinds(
         // How many programs and hardware the grip holds is hidden from the
         // Corp unless the grip is revealed (CR 10.2.2a, 10.2.3b).
         optionCountHidden: !gripRevealed(state),
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         logLine: `${source.title} — host a program or hardware from grip with power = install cost.`,
       });
       return { ok: true };
@@ -616,7 +619,7 @@ export function applyHostKinds(
       // Hosted, not installed (CR 1.13.2a): it leaves the grip for Personal
       // Workshop's zone, faceup.
       hostCard(state, card.id, sourceId, { faceup: true });
-      card.powerCounters = Math.max(0, card.installCost ?? 0);
+      placePowerCounters(state, card, card.installCost ?? 0);
       log(
         state,
         `${source.title} hosts ${card.title} with ${card.powerCounters} power (install cost).`,
@@ -671,9 +674,7 @@ export function applyHostKinds(
       // or not, and the Runner learns nothing of an unrezzed host.
       hostCard(state, sourceId, action.hostId, { faceup: true });
       source.convertedInto = "counter";
-      // The engine marks an active Corp card rezzed; a Runner card is never
-      // rezzed (CR 8.1.4f).
-      if (source.side === "corp") markFaceupWithoutRez(source);
+      markFaceupWithoutRez(source);
       log(
         state,
         // Stryker disable next-line StringLiteral: the line only writes the log, and tests may not read the log (tests/known-failures/log-reading-tests.test.ts)

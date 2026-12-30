@@ -16,8 +16,8 @@
       "string": 13
     },
     "entries": 868,
-    "withKindBuildingReader": 56,
-    "unread": 14,
+    "withKindBuildingReader": 66,
+    "unread": 17,
     "unset": 18
   },
   "flagKinds": {
@@ -38,11 +38,17 @@
       "charge",
       "gain_credits"
     ],
+    "clicksOnHostedEmpty": [
+      "gain_clicks"
+    ],
     "creditsOnFirstAdvanceThisTurn": [
       "gain_credits"
     ],
     "creditsPerAccessOnCentralRunEnd": [
       "gain_credits"
+    ],
+    "drawOnHostedEmpty": [
+      "draw"
     ],
     "drawPerAccessOnFirstSuccessfulHqOrRdRunEndEachTurn": [
       "draw"
@@ -53,6 +59,9 @@
     "firstAdvancedIceEncounterEndMeatDamageEachTurn": [
       "meat_damage"
     ],
+    "firstRevealSecretlySpentCreditsGainThatManyEachTurn": [
+      "gain_credits"
+    ],
     "firstSuccessfulHqRunEachTurnPsiCorpChoosesAccess": [
       "corp_choose_hq_access",
       "play_psi_game"
@@ -61,6 +70,9 @@
       "flip_identity"
     ],
     "gainCreditOnBreakIceStrengthLteOncePerTurn": [
+      "gain_credits"
+    ],
+    "gainCreditOnFirstRunnerDrawEachTurn": [
       "gain_credits"
     ],
     "gainsEtrSubroutineWhileCurrentActive": [
@@ -130,8 +142,15 @@
     "nasxMaySpendUpTo2OnAbilityCreditGainToPlacePower": [
       "may_spend_to_place_power"
     ],
+    "netAnalyticsMayDrawWhenRunnerAvoidsOrRemovesTags": [
+      "draw",
+      "gain_credits"
+    ],
     "netDamageOnAgendaScoredOrStolen": [
       "net_damage"
+    ],
+    "onAccessGiveTags": [
+      "give_tags"
     ],
     "onCorpRezAssetOrUpgradeMayPayRezCostTrashSelfDerez": [
       "may_derez_rezzed"
@@ -161,15 +180,18 @@
     "placeVirusCounterWhenInstalledCorpCardTrashed": [
       "add_virus_counter"
     ],
-    "playCost": [
-      "accelerated_diagnostics"
-    ],
     "playCostXMaxRunnerTags": [
       "remove_tags",
       "store_ip_enforcement_tags_removed"
     ],
+    "returnHostedBadPublicityOnUninstall": [
+      "give_bad_publicity"
+    ],
     "rezBioroidDiscountOnFirstPass": [
       "may_rez_card_with_discount"
+    ],
+    "rfgWhenPowerEmpty": [
+      "rfg_self"
     ],
     "searchRdNonAgendaOnScoreFromServer": [
       "gain_credits",
@@ -194,6 +216,9 @@
     "supplierHost": [
       "resolve_supplier_host"
     ],
+    "targetedMarketing": [
+      "gain_credits"
+    ],
     "trashSelfOnCorpIceInstall": [
       "trash_self"
     ],
@@ -205,10 +230,18 @@
     ],
     "trashSelfWhenInstalledProgramTrashed": [
       "trash_self"
+    ],
+    "trashSelfWhenRunnerTagged": [
+      "trash_self"
+    ],
+    "winWhenBadPublicityCountersEmpty": [
+      "end_game"
     ]
   },
   "unread": [
+    "aesopPawnshop",
     "castingCallCondition",
+    "corpAdditionalBadPublicityCannotBeRemoved",
     "hapOncePerTurn",
     "hostStrengthIncreasesLastForRun",
     "mayTakeTagToBypassOnEncounter",
@@ -219,6 +252,7 @@
     "powerCountersOnInstallEqualPaidX",
     "shredPreventFirstEndTheRun",
     "trashSelfWhenNoPowerCounters",
+    "trashWhenPowerCountersEmpty",
     "unsupported",
     "usableByAnyPlayer",
     "wave"
@@ -376,7 +410,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/access/accessTrash.ts#trashAccessedCard",
+          "site": "src/state/access/accessTrash.ts#trashGripCards",
           "kinds": []
         }
       ],
@@ -583,10 +617,6 @@
         "declaration"
       ],
       "readers": [
-        {
-          "site": "src/legality/candidateClicks.ts#corpIceInstallCost",
-          "kinds": []
-        },
         {
           "site": "src/state/install/installCorp.ts#additionalInstallCost",
           "kinds": []
@@ -944,7 +974,7 @@
       ],
       "readers": [
         {
-          "site": "src/timing/graph/breachSteps.ts#BREACH_STEP_DEFS.onResolve",
+          "site": "src/state/access/accessEnded.ts#noteAeneasInformant",
           "kinds": [
             "may_reveal_aeneas_gain_one"
           ]
@@ -965,12 +995,7 @@
       "setVia": [
         "declaration"
       ],
-      "readers": [
-        {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onRunnerTurnBegan",
-          "kinds": []
-        }
-      ],
+      "readers": [],
       "kinds": []
     },
     "afterMandatoryDraw": {
@@ -1446,11 +1471,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/access.ts#stealNetOrMeatPrevented",
+          "site": "src/state/damageAndPrevention/damage.ts#preventAllPendingNetOrMeat",
           "kinds": []
         },
         {
-          "site": "src/state/damageAndPrevention/damage.ts#preventAllPendingNetOrMeat",
+          "site": "src/state/damageAndPrevention/preventedCosts.ts#damageCostPrevented",
           "kinds": []
         }
       ],
@@ -1590,7 +1615,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/costs.ts#wirelessNetPavilionExtra",
+          "site": "src/state/keywordsAndCredits/basicTrashResource.ts#additionalCredits",
           "kinds": []
         }
       ],
@@ -1609,7 +1634,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/costs.ts#basicTrashResourceCreditCost",
+          "site": "src/state/keywordsAndCredits/basicTrashResource.ts#actionCredits",
           "kinds": []
         }
       ],
@@ -2785,11 +2810,19 @@
       ],
       "readers": [
         {
-          "site": "src/effects/keywordsAndCredits/hostedCreditPrimitives.ts#takeHostedCredits",
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#benefits",
+          "kinds": [
+            "gain_clicks"
+          ]
+        },
+        {
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenEmpty",
           "kinds": []
         }
       ],
-      "kinds": []
+      "kinds": [
+        "gain_clicks"
+      ]
     },
     "connectionBasicTrashAdditionalCostTrashHq": {
       "cardDef": "boolean",
@@ -2804,15 +2837,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/apply.ts#applyResolved",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/costCards.ts#basicTrashResourceHqCost",
-          "kinds": []
-        },
-        {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
+          "site": "src/state/keywordsAndCredits/basicTrashResource.ts#additionalHqCards",
           "kinds": []
         }
       ],
@@ -2908,7 +2933,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#badPublicityConsidered",
+          "site": "src/state/keywordsAndCredits/badPublicity.ts#badPublicityConsidered",
           "kinds": []
         }
       ],
@@ -2925,12 +2950,7 @@
       "setVia": [
         "declaration"
       ],
-      "readers": [
-        {
-          "site": "src/state/cardFlags/cardDeclarations.ts#badPublicityConsidered",
-          "kinds": []
-        }
-      ],
+      "readers": [],
       "kinds": []
     },
     "corpAllottedClicksBonusWhileInstalled": {
@@ -2965,7 +2985,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/apply.ts#applyResolved",
+          "site": "src/state/keywordsAndCredits/basicTrashResource.ts#resourceShieldedByAnother",
           "kinds": []
         }
       ],
@@ -3236,7 +3256,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/staticFlags.ts#corpStartsWithBadPublicity",
+          "site": "src/state/setupAndEnd/startingAmounts.ts#startingAmounts",
           "kinds": []
         }
       ],
@@ -3812,11 +3832,19 @@
       ],
       "readers": [
         {
-          "site": "src/effects/keywordsAndCredits/hostedCreditPrimitives.ts#takeHostedCredits",
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#benefits",
+          "kinds": [
+            "draw"
+          ]
+        },
+        {
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenEmpty",
           "kinds": []
         }
       ],
-      "kinds": []
+      "kinds": [
+        "draw"
+      ]
     },
     "drawOnUseTrashAbility": {
       "cardDef": "number",
@@ -3992,10 +4020,6 @@
         {
           "site": "src/actions/play.ts#settleDeferredTerminalOperation",
           "kinds": []
-        },
-        {
-          "site": "src/effects/turnAndActions/playKinds.ts#applyPlayKinds",
-          "kinds": []
         }
       ],
       "kinds": []
@@ -4056,7 +4080,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/costs.ts#effectiveEventPlayCost",
+          "site": "src/state/keywordsAndCredits/playCosts.ts#additionalCreditsToPlay",
           "kinds": []
         }
       ],
@@ -4091,15 +4115,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/play.ts#operationAfterResolveIsQuiet",
-          "kinds": []
-        },
-        {
           "site": "src/effects/hostingAndTrash/runnerInstalledTrashKinds.ts#applyRunnerInstalledTrashKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts#fireSiAfterCorpRezOrPlay",
           "kinds": []
         },
         {
@@ -4131,6 +4147,10 @@
         },
         {
           "site": "src/state/setupAndEnd/additionalIdentities.ts#outsideGameIdentitiesToHost",
+          "kinds": []
+        },
+        {
+          "site": "src/state/triggers/outOfFactionHooks.ts#isOutOfFaction",
           "kinds": []
         }
       ],
@@ -4404,11 +4424,15 @@
       ],
       "readers": [
         {
-          "site": "src/state/turnAndActions/psi.ts#resolvePsi",
-          "kinds": []
+          "site": "src/state/turnAndActions/psi.ts#noteSecretSpendRevealed",
+          "kinds": [
+            "gain_credits"
+          ]
         }
       ],
-      "kinds": []
+      "kinds": [
+        "gain_credits"
+      ]
     },
     "firstRunCannotTargetRemote": {
       "cardDef": "boolean",
@@ -4697,10 +4721,14 @@
       "readers": [
         {
           "site": "src/state/cardFlags/staticFlags.ts#onRunnerDrew",
-          "kinds": []
+          "kinds": [
+            "gain_credits"
+          ]
         }
       ],
-      "kinds": []
+      "kinds": [
+        "gain_credits"
+      ]
     },
     "gainCreditOnTransactionPlayed": {
       "cardDef": "number",
@@ -4814,7 +4842,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/badPublicityHooks.ts#fireFirstBadPublicityTake",
+          "site": "src/state/keywordsAndCredits/badPublicity.ts#noteBadPublicityTaken",
           "kinds": []
         }
       ],
@@ -5370,15 +5398,7 @@
       ],
       "readers": [
         {
-          "site": "src/effects/counters/counterPrimitives.ts#applyCounterPrimitive",
-          "kinds": []
-        },
-        {
           "site": "src/state/continuous/handSize.ts#computeRunnerMaxHandSize",
-          "kinds": []
-        },
-        {
-          "site": "src/state/install/installRunner.ts#finishInstall",
           "kinds": []
         }
       ],
@@ -5871,10 +5891,6 @@
       ],
       "readers": [
         {
-          "site": "src/effects/keywordsAndCredits/hostedCreditPrimitives.ts#takeHostedCredits",
-          "kinds": []
-        },
-        {
           "site": "src/state/install/installRunner.ts#finishInstall",
           "kinds": []
         }
@@ -6272,10 +6288,6 @@
       ],
       "readers": [
         {
-          "site": "src/legality/candidateClicks.ts#corpIceInstallCost",
-          "kinds": []
-        },
-        {
           "site": "src/state/install/installCorp.ts#installCostAt",
           "kinds": []
         }
@@ -6520,6 +6532,10 @@
           "kinds": []
         },
         {
+          "site": "src/effects/eval.ts#sameInstruction",
+          "kinds": []
+        },
+        {
           "site": "src/effects/hostingAndTrash/corpInstalledTrashKinds.ts#applyCorpInstalledTrashKinds",
           "kinds": []
         },
@@ -6541,6 +6557,10 @@
         },
         {
           "site": "src/effects/keywordsAndCredits/creditTally.ts#tallyCount",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/keywordsAndCredits/tagPrimitives.ts#applyTagPrimitive",
           "kinds": []
         },
         {
@@ -6600,7 +6620,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onProgramOrHardwareInstalled",
+          "site": "src/state/cardFlags/cardDeclarations.ts#offerOnProgramOrHardwareInstalled",
+          "kinds": []
+        },
+        {
+          "site": "src/state/continuous/badPublicitySubs.ts#recountIn",
           "kinds": []
         },
         {
@@ -6636,10 +6660,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/costs.ts#effectiveEventPlayCost",
-          "kinds": []
-        },
-        {
           "site": "src/state/keywordsAndCredits/creditSources.ts#countsAsPool",
           "kinds": []
         },
@@ -6656,11 +6676,27 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/spendCredits.ts#noteSpent",
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#afterPlacingOwnCounter",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenEmpty",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenFull",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#additionalCreditsToPlay",
           "kinds": []
         },
         {
           "site": "src/state/run/encounterEnd.ts#noteEncounterEnds",
+          "kinds": []
+        },
+        {
+          "site": "src/state/run/runHooks.ts#oncePerTurnMet",
           "kinds": []
         },
         {
@@ -6811,7 +6847,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/play.ts#doubleEventAdditionalCostIgnoredBy",
+          "site": "src/state/keywordsAndCredits/playCosts.ts#doubleEventAdditionalCostIgnoredBy",
           "kinds": []
         }
       ],
@@ -6829,10 +6865,6 @@
         "declaration"
       ],
       "readers": [
-        {
-          "site": "src/legality/candidateClicks.ts#corpIceInstallCost",
-          "kinds": []
-        },
         {
           "site": "src/state/install/installCorp.ts#installCostAt",
           "kinds": []
@@ -6973,13 +7005,6 @@
         {
           "site": "src/state/install/programHardwareInstall.ts#fireRemainderOfTurnOnInstallPrintedCostGte",
           "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/costs.ts#corpInstallCost",
-          "kinds": [],
-          "mirrors": [
-            "src/state/keywordsAndCredits/costs.ts#{card}"
-          ]
         },
         {
           "site": "src/state/rez/iceRezHooks.ts#noteJeitinhoHeapInstallOnBypass",
@@ -7189,7 +7214,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onProgramOrHardwareInstalled",
+          "site": "src/state/cardFlags/cardDeclarations.ts#offerOnProgramOrHardwareInstalled",
           "kinds": []
         },
         {
@@ -7591,11 +7616,15 @@
           "kinds": []
         },
         {
-          "site": "src/actions/play.ts#trashPlayedOperation",
+          "site": "src/actions/run.ts#finishRunReturnToAction",
           "kinds": []
         },
         {
-          "site": "src/actions/run.ts#finishRunReturnToAction",
+          "site": "src/effects/turnAndActions/playedOperation.ts#trashPlayedOperation",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/turnAndActions/turnAndActionKinds.ts#applyTurnAndActionKinds",
           "kinds": []
         },
         {
@@ -7622,7 +7651,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/play.ts#trashPlayedOperation",
+          "site": "src/effects/turnAndActions/playedOperation.ts#trashPlayedOperation",
           "kinds": []
         }
       ],
@@ -7646,11 +7675,7 @@
           ]
         },
         {
-          "site": "src/effects/eval.ts#evalCond",
-          "kinds": []
-        },
-        {
-          "site": "src/state/hostingAndTrash/trashHooks.ts#recomputeRunnerLink",
+          "site": "src/state/keywordsAndCredits/link.ts#runnerLink",
           "kinds": []
         }
       ],
@@ -7730,7 +7755,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onAccessFinishedWithoutStealOrTrash",
+          "site": "src/state/access/accessEnded.ts#noteMaw",
           "kinds": [
             "trash_hq"
           ]
@@ -8040,7 +8065,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onCorpAbilityGainedCredits",
+          "site": "src/state/keywordsAndCredits/gainCredits.ts#notePadTap",
           "kinds": [
             "gain_credits"
           ]
@@ -8448,11 +8473,11 @@
       ],
       "readers": [
         {
-          "site": "src/effects/keywordsAndCredits/hostedCreditPrimitives.ts#takeHostedCredits",
+          "site": "src/state/hostingAndTrash/trash.ts#trashCorpCard",
           "kinds": []
         },
         {
-          "site": "src/state/hostingAndTrash/trash.ts#trashCorpCard",
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenEmpty",
           "kinds": []
         }
       ],
@@ -8538,7 +8563,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#maybeBetterCitizen",
+          "site": "src/state/cardFlags/cardDeclarations.ts#offerBetterCitizenTag",
           "kinds": []
         }
       ],
@@ -8625,7 +8650,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/hostingAndTrash/trashHooks.ts#fireMeatDamageWhenRunnerTakesTags",
+          "site": "src/state/keywordsAndCredits/tags.ts#takeTags",
           "kinds": []
         }
       ],
@@ -8644,7 +8669,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/turnAndActions/psi.ts#resolvePsi",
+          "site": "src/state/turnAndActions/psi.ts#noteSecretSpendRevealed",
           "kinds": []
         }
       ],
@@ -9013,7 +9038,7 @@
       ],
       "readers": [
         {
-          "site": "src/effects/keywordsAndCredits/creditPrimitives.ts#applyCreditPrimitive",
+          "site": "src/state/keywordsAndCredits/gainCredits.ts#noteNasx",
           "kinds": [
             "may_spend_to_place_power"
           ]
@@ -9036,11 +9061,17 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onTagsRemoved",
-          "kinds": []
+          "site": "src/state/keywordsAndCredits/tags.ts#noteRunnerAvoidedOrRemovedTags",
+          "kinds": [
+            "draw",
+            "gain_credits"
+          ]
         }
       ],
-      "kinds": []
+      "kinds": [
+        "draw",
+        "gain_credits"
+      ]
     },
     "netDamageOnAgendaScoredOrStolen": {
       "cardDef": "number",
@@ -9097,7 +9128,7 @@
       ],
       "readers": [
         {
-          "site": "src/effects/hostingAndTrash/corpInstalledTrashKinds.ts#trashCorpCardSet",
+          "site": "src/effects/hostingAndTrash/corpCardSetTrash.ts#trashCorpCardSet",
           "kinds": []
         },
         {
@@ -9212,10 +9243,14 @@
         },
         {
           "site": "src/state/access/accessCard.ts#resolveCardAccessed",
-          "kinds": []
+          "kinds": [
+            "give_tags"
+          ]
         }
       ],
-      "kinds": []
+      "kinds": [
+        "give_tags"
+      ]
     },
     "onAccessNotFromRd": {
       "cardDef": "other",
@@ -9379,7 +9414,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/actions/play.ts#operationAfterResolveIsQuiet",
+          "site": "src/actions/play.ts#noteQuietAfterOperationResolve",
           "kinds": []
         },
         {
@@ -10055,11 +10090,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/effects/keywordsAndCredits/abilityCreditGain.ts#maybeFireZwickyCreditsGained",
-          "kinds": []
-        },
-        {
-          "site": "src/state/triggers/miscConditionalHooks.ts#fireOnCreditsGainedFromAgendaOrOperationAbility",
+          "site": "src/state/keywordsAndCredits/gainCredits.ts#noteZwicky",
           "kinds": []
         }
       ],
@@ -10171,11 +10202,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/legality/checkpointFirstEachTurnMarks.ts#markEachCorpBadPublicityTake",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/badPublicityHooks.ts#fireFirstBadPublicityTake",
+          "site": "src/state/keywordsAndCredits/badPublicity.ts#noteBadPublicityTaken",
           "kinds": []
         }
       ],
@@ -10234,7 +10261,7 @@
           "kinds": []
         },
         {
-          "site": "src/timing/graph/encounterIceSteps.ts#ENCOUNTER_ICE_STEP_DEFS.onResolve",
+          "site": "src/timing/graph/encounterIceSteps.ts#encounterAbilityReady",
           "kinds": []
         }
       ],
@@ -10552,7 +10579,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/state/hostingAndTrash/trashHooks.ts#fireOnFirstAvoidOrRemoveTagThisTurn",
+          "site": "src/state/keywordsAndCredits/tags.ts#noteRunnerAvoidedOrRemovedTags",
           "kinds": []
         }
       ],
@@ -10569,11 +10596,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/legality/checkpointFirstEachTurnMarks.ts#markFirstBadPublicityTake",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/badPublicityHooks.ts#fireFirstBadPublicityTake",
+          "site": "src/state/keywordsAndCredits/badPublicity.ts#noteBadPublicityTaken",
           "kinds": []
         }
       ],
@@ -11079,10 +11102,6 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/actions/paidAbility.ts#usePaidAbility",
-          "kinds": []
-        },
-        {
           "site": "src/state/triggers/miscConditionalHooks.ts#fireOnFirstResourcePaidAbilityEachTurn",
           "kinds": []
         }
@@ -11545,6 +11564,14 @@
         {
           "site": "src/state/setupAndEnd/createGame.ts#fireOnGameStartSetup",
           "kinds": []
+        },
+        {
+          "site": "src/state/setupAndEnd/startingAmounts.ts#gameStartIsStartingAmounts",
+          "kinds": []
+        },
+        {
+          "site": "src/state/setupAndEnd/startingAmounts.ts#startingAmounts",
+          "kinds": []
         }
       ],
       "kinds": []
@@ -11751,7 +11778,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/keywordsAndCredits/hostedCredits.ts#maybeFireHostedCreditsGte",
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenFull",
           "kinds": []
         }
       ],
@@ -11805,7 +11832,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onProgramOrHardwareInstalled",
+          "site": "src/state/cardFlags/cardDeclarations.ts#offerOnProgramOrHardwareInstalled",
           "kinds": []
         }
       ],
@@ -12082,11 +12109,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/effects/counters/counterPrimitives.ts#applyCounterPrimitive",
-          "kinds": []
-        },
-        {
-          "site": "src/state/triggers/miscConditionalHooks.ts#fireOnPowerCountersEmpty",
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenEmpty",
           "kinds": []
         }
       ],
@@ -12107,7 +12130,11 @@
       ],
       "readers": [
         {
-          "site": "src/state/counters/powerCounters.ts#maybeFirePowerCountersGte",
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#afterPlacingOwnCounter",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenFull",
           "kinds": []
         }
       ],
@@ -12141,7 +12168,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/state/triggers/storedTriggers.ts#firePsiCreditsRevealed",
+          "site": "src/state/triggers/storedTriggers.ts#notePsiCreditsRevealed",
           "kinds": []
         }
       ],
@@ -12160,7 +12187,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/state/hostingAndTrash/trashHooks.ts#fireOnRemoveTags",
+          "site": "src/state/keywordsAndCredits/tags.ts#removeTags",
           "kinds": []
         }
       ],
@@ -12237,11 +12264,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/play.ts#operationAfterResolveIsQuiet",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts#fireSiAfterCorpRezOrPlay",
+          "site": "src/state/triggers/outOfFactionHooks.ts#noteOutOfFactionRezOrPlay",
           "kinds": []
         }
       ],
@@ -12430,7 +12453,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/effects/hostingAndTrash/corpInstalledTrashKinds.ts#trashCorpCardSet",
+          "site": "src/effects/hostingAndTrash/corpCardSetTrash.ts#trashCorpCardSet",
           "kinds": []
         },
         {
@@ -12846,6 +12869,10 @@
       ],
       "readers": [
         {
+          "site": "src/state/run/runHooks.ts#oncePerTurnMet",
+          "kinds": []
+        },
+        {
           "site": "src/state/run/runHooks.ts#queueSuccessfulRun",
           "kinds": []
         }
@@ -13091,10 +13118,6 @@
       "cardCount": 157,
       "setVia": [],
       "readers": [
-        {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onRunnerTurnBegan",
-          "kinds": []
-        },
         {
           "site": "src/state/turnAndActions/corpTurnBeginHooks.ts#noteCorpOnTurnBegin",
           "kinds": []
@@ -13394,7 +13417,7 @@
           ]
         },
         {
-          "site": "src/state/access/accessTrash.ts#trashAccessedCard",
+          "site": "src/state/access/accessTrash.ts#trashGripCards",
           "kinds": [],
           "mirrors": [
             "src/state/types/card.ts#{accessTrashFromGrip}"
@@ -13991,15 +14014,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/play.ts#eventAdditionalClicks",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/play.ts#playOperation",
-          "kinds": []
-        },
-        {
           "site": "src/state/keywordsAndCredits/costs.ts#effectiveOperationExtraClicks",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#eventAdditionalClicks",
           "kinds": []
         }
       ],
@@ -14024,15 +14043,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/play.ts#eventAdditionalClicks",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/play.ts#playOperation",
-          "kinds": []
-        },
-        {
           "site": "src/state/keywordsAndCredits/costs.ts#effectiveOperationExtraClicks",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#eventAdditionalClicks",
           "kinds": []
         }
       ],
@@ -14065,7 +14080,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/actions/costCards.ts#costCardNeedForAction",
+          "site": "src/actions/costCards.ts#playCostCardNeed",
           "kinds": []
         },
         {
@@ -14073,7 +14088,19 @@
           "kinds": []
         },
         {
-          "site": "src/legality/candidateClicks.ts#addClickActions.pushPlay",
+          "site": "src/effects/turnAndActions/playByAbility.ts#payToPlay",
+          "kinds": []
+        },
+        {
+          "site": "src/legality/candidateClicks.ts#addClickActions.pushPlay.push",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#hasAdditionalPlayCost",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#playCostParts",
           "kinds": []
         }
       ],
@@ -14098,7 +14125,23 @@
           "kinds": []
         },
         {
+          "site": "src/actions/costCards.ts#playedCardCostNeed",
+          "kinds": []
+        },
+        {
           "site": "src/actions/play.ts#playOperation",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/turnAndActions/playByAbility.ts#payToPlay",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#hasAdditionalPlayCost",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#playCostParts",
           "kinds": []
         }
       ],
@@ -14114,15 +14157,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/chooseOption.ts#chooseOption",
-          "kinds": []
-        },
-        {
           "site": "src/actions/play.ts#playEvent",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/play.ts#playOperation",
           "kinds": []
         },
         {
@@ -14132,16 +14167,6 @@
         {
           "site": "src/effects/searchAndDeck/deckOrderKinds.ts#applyDeckOrderKinds",
           "kinds": []
-        },
-        {
-          "site": "src/effects/turnAndActions/playKinds.ts#applyPlayKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/turnAndActions/turnAndActionKinds.ts#applyTurnAndActionKinds",
-          "kinds": [
-            "accelerated_diagnostics"
-          ]
         },
         {
           "site": "src/effects/visibility/revealKinds.ts#applyRevealKinds",
@@ -14165,11 +14190,13 @@
           "mirrors": [
             "src/state/access/accessTrash.ts#{card}"
           ]
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#playPrice",
+          "kinds": []
         }
       ],
-      "kinds": [
-        "accelerated_diagnostics"
-      ]
+      "kinds": []
     },
     "playCostDiscountPerIceProtectingServer": {
       "cardDef": "other",
@@ -14498,6 +14525,10 @@
       "readers": [
         {
           "site": "src/actions/play.ts#playEvent",
+          "kinds": []
+        },
+        {
+          "site": "src/legality/abilityPlays.ts#canPlayByAbility",
           "kinds": []
         },
         {
@@ -15553,7 +15584,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onProgramOrHardwareInstalled",
+          "site": "src/state/cardFlags/cardDeclarations.ts#offerOnProgramOrHardwareInstalled",
           "kinds": []
         }
       ],
@@ -15709,7 +15740,7 @@
       ],
       "readers": [
         {
-          "site": "src/effects/keywordsAndCredits/tagPrimitives.ts#findPreventFirstTagEachRun",
+          "site": "src/state/damageAndPrevention/preventedCosts.ts#findPreventFirstTagEachRun",
           "kinds": []
         }
       ],
@@ -16167,11 +16198,15 @@
       ],
       "readers": [
         {
-          "site": "src/state/turnAndActions/scoring.ts#removeCardFromCurrentZone",
-          "kinds": []
+          "site": "src/state/keywordsAndCredits/badPublicity.ts#noteHostedBadPublicityTakenOnUninstall",
+          "kinds": [
+            "give_bad_publicity"
+          ]
         }
       ],
-      "kinds": []
+      "kinds": [
+        "give_bad_publicity"
+      ]
     },
     "returnHostedIdentityToOutsideGameOnUninstall": {
       "cardDef": "boolean",
@@ -16467,10 +16502,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/rez/rez.ts#turnIceFaceup",
-          "kinds": []
-        },
-        {
           "site": "src/state/turnAndActions/break.ts#declaredBreakBlock",
           "kinds": []
         }
@@ -16715,11 +16746,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/play.ts#continuePlayedOperation",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/play.ts#trashPlayedOperation",
+          "site": "src/effects/turnAndActions/playedOperation.ts#trashPlayedOperation",
           "kinds": []
         }
       ],
@@ -16781,15 +16808,15 @@
       ],
       "readers": [
         {
-          "site": "src/effects/counters/counterPrimitives.ts#applyCounterPrimitive",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/costs.ts#payCost",
-          "kinds": []
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenEmpty",
+          "kinds": [
+            "rfg_self"
+          ]
         }
       ],
-      "kinds": []
+      "kinds": [
+        "rfg_self"
+      ]
     },
     "ripDealHeapInsteadOfHqAccess": {
       "cardDef": "boolean",
@@ -16890,10 +16917,6 @@
         },
         {
           "site": "src/state/access/access.ts#buildBreachCandidates",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/costs.ts#abilityCost",
           "kinds": []
         },
         {
@@ -17131,10 +17154,6 @@
       ],
       "readers": [
         {
-          "site": "src/effects/counters/counterPrimitives.ts#applyCounterPrimitive",
-          "kinds": []
-        },
-        {
           "site": "src/state/continuous/handSize.ts#computeRunnerMaxHandSize",
           "kinds": []
         }
@@ -17332,7 +17351,7 @@
       ],
       "readers": [
         {
-          "site": "src/effects/counters/counterPrimitives.ts#applyCounterPrimitive",
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenEmpty",
           "kinds": []
         }
       ],
@@ -17351,7 +17370,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#notePowerCounters",
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenFull",
           "kinds": []
         }
       ],
@@ -17494,11 +17513,15 @@
           "kinds": []
         },
         {
-          "site": "src/actions/costCards.ts#costCardNeedForAction",
+          "site": "src/actions/costCards.ts#openInstallTrashChoice",
           "kinds": []
         },
         {
-          "site": "src/actions/costCards.ts#openInstallTrashChoice",
+          "site": "src/actions/costCards.ts#playCostCardNeed",
+          "kinds": []
+        },
+        {
+          "site": "src/actions/costCards.ts#playedCardCostNeed",
           "kinds": []
         },
         {
@@ -17523,6 +17546,10 @@
         },
         {
           "site": "src/actions/paidAbility.ts#usePaidAbility",
+          "kinds": []
+        },
+        {
+          "site": "src/actions/play.ts#payPlayAdditionalCost",
           "kinds": []
         },
         {
@@ -17574,10 +17601,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/hostingAndTrash/hostKinds.ts#applyHostKinds",
-          "kinds": []
-        },
-        {
           "site": "src/effects/hostingAndTrash/hostedCardKinds.ts#applyHostedCardKinds",
           "kinds": []
         },
@@ -17613,6 +17636,10 @@
           ]
         },
         {
+          "site": "src/effects/keywordsAndCredits/paidOptions.ts#payByTrashingSource",
+          "kinds": []
+        },
+        {
           "site": "src/effects/rez/derezKinds.ts#applyDerezKinds",
           "kinds": []
         },
@@ -17645,10 +17672,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/setupAndEnd/setupAndEndKinds.ts#applySetupAndEndKinds",
-          "kinds": []
-        },
-        {
           "site": "src/effects/swap/swapKinds.ts#applySwapKinds",
           "kinds": []
         },
@@ -17658,6 +17681,14 @@
         },
         {
           "site": "src/effects/triggers/chooseKinds.ts#applyChooseKinds",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/turnAndActions/playByAbility.ts#payToPlay",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/turnAndActions/playByAbility.ts#spendAdditionalClicks",
           "kinds": []
         },
         {
@@ -17681,6 +17712,10 @@
         },
         {
           "site": "src/effects/visibility/visibilityKinds.ts#fireTdatd419OnFirstCorpInstall",
+          "kinds": []
+        },
+        {
+          "site": "src/legality/abilityPlays.ts#canPlayByAbility",
           "kinds": []
         },
         {
@@ -17757,10 +17792,6 @@
         },
         {
           "site": "src/state/access/accessTrash.ts#findCupellationHost",
-          "kinds": []
-        },
-        {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onTrashAbility",
           "kinds": []
         },
         {
@@ -17899,11 +17930,19 @@
           "kinds": []
         },
         {
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#benefits",
+          "kinds": []
+        },
+        {
           "site": "src/state/keywordsAndCredits/recurringCredits.ts#refillRecurringCredits",
           "kinds": []
         },
         {
           "site": "src/state/keywordsAndCredits/spendCredits.ts#wordsFor",
+          "kinds": []
+        },
+        {
+          "site": "src/state/rez/active.ts#markFaceupWithoutRez",
           "kinds": []
         },
         {
@@ -17940,6 +17979,10 @@
         },
         {
           "site": "src/state/triggers/miscConditionalHooks.ts#fireOnFirstIceRezEachTurn",
+          "kinds": []
+        },
+        {
+          "site": "src/state/triggers/staticConditions.ts#markStaticCondition",
           "kinds": []
         },
         {
@@ -18222,11 +18265,7 @@
       ],
       "readers": [
         {
-          "site": "src/legality/candidatePending.ts#stealDecision",
-          "kinds": []
-        },
-        {
-          "site": "src/state/access/accessCard.ts#stealAccessedAgenda",
+          "site": "src/actions/access.ts#stealAdditionalClicks",
           "kinds": []
         }
       ],
@@ -18288,10 +18327,6 @@
         {
           "site": "src/actions/access.ts#stealAdditionalCreditsForAgenda",
           "kinds": []
-        },
-        {
-          "site": "src/legality/candidatePending.ts#stealDecision",
-          "kinds": []
         }
       ],
       "kinds": []
@@ -18330,10 +18365,6 @@
         {
           "site": "src/actions/access.ts#stealAdditionalCreditsFromProtectingServerRoot",
           "kinds": []
-        },
-        {
-          "site": "src/legality/candidatePending.ts#stealDecision",
-          "kinds": []
         }
       ],
       "kinds": []
@@ -18358,10 +18389,6 @@
         },
         {
           "site": "src/actions/access.ts#stealCreditsFromRunnerCards",
-          "kinds": []
-        },
-        {
-          "site": "src/legality/candidatePending.ts#stealDecision",
           "kinds": []
         }
       ],
@@ -18987,6 +19014,10 @@
           "kinds": []
         },
         {
+          "site": "src/cards/stubs.ts#effectiveIceStrength",
+          "kinds": []
+        },
+        {
           "site": "src/effects/counters/counterPrimitives.ts#applyCounterPrimitive",
           "kinds": []
         }
@@ -19191,6 +19222,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/continuous/badPublicitySubs.ts#recountIn",
+          "kinds": []
+        },
+        {
           "site": "src/state/continuous/continuousSubs.ts#applyContinuousGainedSubs",
           "kinds": []
         },
@@ -19291,10 +19326,6 @@
       ],
       "readers": [
         {
-          "site": "src/actions/apply.ts#applyResolved",
-          "kinds": []
-        },
-        {
           "site": "src/actions/breakSubroutine.ts#breakBioroidSubroutine",
           "kinds": []
         },
@@ -19311,10 +19342,6 @@
           "kinds": []
         },
         {
-          "site": "src/actions/costCards.ts#basicTrashResourceHqCost",
-          "kinds": []
-        },
-        {
           "site": "src/actions/installRunner.ts#chooseBreakerSubtype",
           "kinds": []
         },
@@ -19324,10 +19351,6 @@
         },
         {
           "site": "src/actions/play.ts#continuePlayedOperation",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/play.ts#doubleEventAdditionalCostIgnoredBy",
           "kinds": []
         },
         {
@@ -19344,10 +19367,6 @@
         },
         {
           "site": "src/actions/play.ts#playOperation",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/play.ts#trashPlayedOperation",
           "kinds": []
         },
         {
@@ -19645,6 +19664,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/cardFlags/cardDeclarations.ts#offerOnProgramOrHardwareInstalled",
+          "kinds": []
+        },
+        {
           "site": "src/state/cardFlags/cardDeclarations.ts#onAgendaScored",
           "kinds": []
         },
@@ -19732,6 +19755,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/hostingAndTrash/trash.ts#cardsInSet",
+          "kinds": []
+        },
+        {
           "site": "src/state/install/firstInstallDiscount.ts#isJobConnectionOrHardware",
           "kinds": []
         },
@@ -19780,6 +19807,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/keywordsAndCredits/basicTrashResource.ts#additionalHqCards",
+          "kinds": []
+        },
+        {
           "site": "src/state/keywordsAndCredits/costs.ts#abilityCost",
           "kinds": []
         },
@@ -19788,11 +19819,19 @@
           "kinds": []
         },
         {
+          "site": "src/state/keywordsAndCredits/costs.ts#effectiveOperationExtraClicks",
+          "kinds": []
+        },
+        {
           "site": "src/state/keywordsAndCredits/costs.ts#installedTrashCostCandidates",
           "kinds": []
         },
         {
           "site": "src/state/keywordsAndCredits/creditSources.ts#hasSubtype.hasSubtype",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#doubleEventAdditionalCostIgnoredBy",
           "kinds": []
         },
         {
@@ -19829,6 +19868,10 @@
         },
         {
           "site": "src/state/swap/swap.ts#rootAccepts.oneOfAKind",
+          "kinds": []
+        },
+        {
+          "site": "src/state/triggers/cardLifecycleHooks.ts#noteCorpOperationPlayed",
           "kinds": []
         },
         {
@@ -19988,10 +20031,14 @@
       "readers": [
         {
           "site": "src/state/continuous/currents.ts#noteTargetedMarketing",
-          "kinds": []
+          "kinds": [
+            "gain_credits"
+          ]
         }
       ],
-      "kinds": []
+      "kinds": [
+        "gain_credits"
+      ]
     },
     "threatBasicTrashAdditionalCostTrashHq": {
       "cardDef": "number",
@@ -20006,15 +20053,7 @@
       ],
       "readers": [
         {
-          "site": "src/actions/apply.ts#applyResolved",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/costCards.ts#basicTrashResourceHqCost",
-          "kinds": []
-        },
-        {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
+          "site": "src/state/keywordsAndCredits/basicTrashResource.ts#additionalHqCards",
           "kinds": []
         }
       ],
@@ -20089,6 +20128,10 @@
       "readers": [
         {
           "site": "src/actions/access.ts#hostCorpCardFaceupOn",
+          "kinds": []
+        },
+        {
+          "site": "src/actions/access.ts#stealCostParts",
           "kinds": []
         },
         {
@@ -20225,10 +20268,6 @@
         },
         {
           "site": "src/actions/play.ts#trashPlayedEvent",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/play.ts#trashPlayedOperation",
           "kinds": []
         },
         {
@@ -20371,6 +20410,10 @@
           "kinds": []
         },
         {
+          "site": "src/effects/hostingAndTrash/corpCardSetTrash.ts#trashCorpCardSet",
+          "kinds": []
+        },
+        {
           "site": "src/effects/hostingAndTrash/corpHandAndDeckTrashKinds.ts#applyCorpHandAndDeckTrashKinds",
           "kinds": []
         },
@@ -20399,7 +20442,7 @@
           "kinds": []
         },
         {
-          "site": "src/effects/hostingAndTrash/corpInstalledTrashKinds.ts#trashCorpCardSet",
+          "site": "src/effects/hostingAndTrash/corpInstalledTrashKinds.ts#trashAnyOfYourRezzed",
           "kinds": []
         },
         {
@@ -20455,7 +20498,7 @@
           "kinds": []
         },
         {
-          "site": "src/effects/hostingAndTrash/runnerHandAndDeckTrashKinds.ts#applyRunnerHandAndDeckTrashKinds.apply",
+          "site": "src/effects/hostingAndTrash/runnerHandAndDeckTrashKinds.ts#payNullAndLowerIce",
           "kinds": []
         },
         {
@@ -20547,10 +20590,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#noteStaticConditionNoEffect",
-          "kinds": []
-        },
-        {
           "site": "src/effects/install/runnerStackSearchInstall.ts#applyInstallFoundStackCard",
           "kinds": []
         },
@@ -20583,23 +20622,11 @@
           "kinds": []
         },
         {
-          "site": "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts#fireSiAfterCorpRezOrPlay",
-          "kinds": []
-        },
-        {
           "site": "src/effects/keywordsAndCredits/payKinds.ts#applyPayKinds",
           "kinds": []
         },
         {
           "site": "src/effects/keywordsAndCredits/tagPrimitives.ts#applyTagPrimitive",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/keywordsAndCredits/tagPrimitives.ts#giveTags",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/keywordsAndCredits/tagPrimitives.ts#trashCardsThatTrashWhenTagged",
           "kinds": []
         },
         {
@@ -20811,7 +20838,19 @@
           "kinds": []
         },
         {
+          "site": "src/effects/turnAndActions/playByAbility.ts#payToPlay",
+          "kinds": []
+        },
+        {
           "site": "src/effects/turnAndActions/playKinds.ts#applyPlayKinds",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/turnAndActions/playedOperation.ts#removeInstead",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/turnAndActions/playedOperation.ts#trashPlayedOperation",
           "kinds": []
         },
         {
@@ -20915,10 +20954,6 @@
           "kinds": []
         },
         {
-          "site": "src/legality/checkpointFirstEachTurnMarks.ts#markEachCorpBadPublicityTake",
-          "kinds": []
-        },
-        {
           "site": "src/legality/checkpointFirstEachTurnMarks.ts#markFirstAccessTrash",
           "kinds": []
         },
@@ -20928,10 +20963,6 @@
         },
         {
           "site": "src/legality/checkpointFirstEachTurnMarks.ts#markFirstArchivesRunBegin",
-          "kinds": []
-        },
-        {
-          "site": "src/legality/checkpointFirstEachTurnMarks.ts#markFirstBadPublicityTake",
           "kinds": []
         },
         {
@@ -21259,6 +21290,14 @@
           "kinds": []
         },
         {
+          "site": "src/state/access/accessEnded.ts#noteAeneasInformant",
+          "kinds": []
+        },
+        {
+          "site": "src/state/access/accessEnded.ts#noteMaw",
+          "kinds": []
+        },
+        {
           "site": "src/state/access/accessFilter.ts#applyMaxAccessOtherThanSelf",
           "kinds": []
         },
@@ -21283,15 +21322,15 @@
           "kinds": []
         },
         {
+          "site": "src/state/access/accessTrash.ts#howItWasTrashed",
+          "kinds": []
+        },
+        {
           "site": "src/state/access/accessTrash.ts#sharedRefusal",
           "kinds": []
         },
         {
-          "site": "src/state/access/accessTrash.ts#trashAccessedCard",
-          "kinds": []
-        },
-        {
-          "site": "src/state/access/accessTrash.ts#whatWasPaidFor",
+          "site": "src/state/access/additionalTrashCost.ts#askAdditionalTrashCost",
           "kinds": []
         },
         {
@@ -21319,15 +21358,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#maybeBetterCitizen",
-          "kinds": []
-        },
-        {
           "site": "src/state/cardFlags/cardDeclarations.ts#noteKasiStringOnRunEnd",
-          "kinds": []
-        },
-        {
-          "site": "src/state/cardFlags/cardDeclarations.ts#notePowerCounters",
           "kinds": []
         },
         {
@@ -21335,11 +21366,15 @@
           "kinds": []
         },
         {
+          "site": "src/state/cardFlags/cardDeclarations.ts#offerBetterCitizenTag",
+          "kinds": []
+        },
+        {
           "site": "src/state/cardFlags/cardDeclarations.ts#offerCharlatanBypass",
           "kinds": []
         },
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onAccessFinishedWithoutStealOrTrash",
+          "site": "src/state/cardFlags/cardDeclarations.ts#offerOnProgramOrHardwareInstalled",
           "kinds": []
         },
         {
@@ -21367,14 +21402,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onProgramOrHardwareInstalled",
-          "kinds": []
-        },
-        {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onRunnerTurnBegan",
-          "kinds": []
-        },
-        {
           "site": "src/state/cardFlags/cardDeclarations.ts#onSuccessfulRunEnded",
           "kinds": []
         },
@@ -21388,10 +21415,6 @@
         },
         {
           "site": "src/state/cardFlags/staticFlags.ts#breachCreditGain",
-          "kinds": []
-        },
-        {
-          "site": "src/state/cardFlags/staticFlags.ts#corpStartsWithBadPublicity",
           "kinds": []
         },
         {
@@ -21491,10 +21514,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/counters/powerCounters.ts#maybeFirePowerCountersGte",
-          "kinds": []
-        },
-        {
           "site": "src/state/damageAndPrevention/damage.ts#dealDamage",
           "kinds": []
         },
@@ -21528,6 +21547,10 @@
         },
         {
           "site": "src/state/damageAndPrevention/prevent.ts#preventInstruction",
+          "kinds": []
+        },
+        {
+          "site": "src/state/hostingAndTrash/trash.ts#cardStaysInPlay",
           "kinds": []
         },
         {
@@ -21568,14 +21591,6 @@
         },
         {
           "site": "src/state/hostingAndTrash/trashHooks.ts#fireOnAgendaAddedToRunnerScore",
-          "kinds": []
-        },
-        {
-          "site": "src/state/hostingAndTrash/trashHooks.ts#fireOnFirstAvoidOrRemoveTagThisTurn",
-          "kinds": []
-        },
-        {
-          "site": "src/state/hostingAndTrash/trashHooks.ts#fireOnRemoveTags",
           "kinds": []
         },
         {
@@ -21743,7 +21758,27 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/badPublicityHooks.ts#fireFirstBadPublicityTake",
+          "site": "src/state/keywordsAndCredits/badPublicity.ts#hostBadPublicity",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/badPublicity.ts#noteBadPublicityTaken",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/badPublicity.ts#noteHostedBadPublicityTakenOnUninstall",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/badPublicity.ts#startWithBadPublicity",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/badPublicity.ts#takeHostedBadPublicity",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/costs.ts#chosenXNote",
           "kinds": []
         },
         {
@@ -21759,7 +21794,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/costs.ts#returnSetAsideAdvancements",
+          "site": "src/state/keywordsAndCredits/costs.ts#returnSetAsideCounters",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/costs.ts#returnSetAsidePower",
           "kinds": []
         },
         {
@@ -21787,7 +21826,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/hostedCredits.ts#maybeFireHostedCreditsGte",
+          "site": "src/state/keywordsAndCredits/gainCredits.ts#noteNasx",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/gainCredits.ts#notePadTap",
           "kinds": []
         },
         {
@@ -21819,7 +21862,19 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/spendCredits.ts#noteSpent",
+          "site": "src/state/keywordsAndCredits/tags.ts#giveTags",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/tags.ts#noteRunnerAvoidedOrRemovedTags",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/tags.ts#removeTags",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/tags.ts#takeTags",
           "kinds": []
         },
         {
@@ -21947,10 +22002,6 @@
           "kinds": []
         },
         {
-          "site": "src/state/setupAndEnd/gameEnd.ts#checkWinConditions",
-          "kinds": []
-        },
-        {
           "site": "src/state/setupAndEnd/identityFlipHooks.ts#fireCorpIdentityFlippedSuccessfulHqOrRdRun",
           "kinds": []
         },
@@ -21960,6 +22011,10 @@
         },
         {
           "site": "src/state/setupAndEnd/setupGame.ts#startWithDirectives",
+          "kinds": []
+        },
+        {
+          "site": "src/state/setupAndEnd/startingAmounts.ts#applyStartingAmounts",
           "kinds": []
         },
         {
@@ -22051,11 +22106,19 @@
           "kinds": []
         },
         {
+          "site": "src/state/triggers/outOfFactionHooks.ts#noteOutOfFactionRezOrPlay",
+          "kinds": []
+        },
+        {
           "site": "src/state/triggers/pendingAbilities.ts#cancelPendingIfSourceInactive",
           "kinds": []
         },
         {
           "site": "src/state/triggers/replacements.ts#applyActiveReplacementsAtInterruptOpen",
+          "kinds": []
+        },
+        {
+          "site": "src/state/triggers/staticConditions.ts#markStaticCondition",
           "kinds": []
         },
         {
@@ -22071,11 +22134,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/triggers/storedTriggers.ts#firePsiCreditsRevealed",
+          "site": "src/state/triggers/storedTriggers.ts#fireWouldTakeBadPublicity",
           "kinds": []
         },
         {
-          "site": "src/state/triggers/storedTriggers.ts#fireWouldTakeBadPublicity",
+          "site": "src/state/triggers/storedTriggers.ts#notePsiCreditsRevealed",
           "kinds": []
         },
         {
@@ -22159,7 +22222,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/turnAndActions/psi.ts#resolvePsi",
+          "site": "src/state/turnAndActions/psi.ts#noteSecretSpendRevealed",
           "kinds": []
         },
         {
@@ -22176,10 +22239,6 @@
         },
         {
           "site": "src/state/turnAndActions/runnerTurnBeginHooks.ts#noteRunnerScoreOnTurnBegin",
-          "kinds": []
-        },
-        {
-          "site": "src/state/turnAndActions/scoring.ts#removeCardFromCurrentZone",
           "kinds": []
         },
         {
@@ -22379,7 +22438,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/state/access/accessTrash.ts#additionalCostToTrash",
+          "site": "src/state/access/additionalTrashCost.ts#additionalCostToTrash",
           "kinds": []
         }
       ],
@@ -22430,10 +22489,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/hostingAndTrash/corpInstalledTrashKinds.ts#applyCorpInstalledTrashKinds",
-          "kinds": []
-        },
-        {
           "site": "src/effects/searchAndDeck/searchAndArrange.ts#heapCardsWithTrashAbilities",
           "kinds": []
         },
@@ -22454,7 +22509,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/access/accessTrash.ts#trashAccessedCard",
+          "site": "src/state/access/accessTrash.ts#paymentFor",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/costs.ts#rezzedCardsWithTrashCost",
           "kinds": []
         }
       ],
@@ -22795,11 +22854,15 @@
       ],
       "readers": [
         {
-          "site": "src/effects/keywordsAndCredits/tagPrimitives.ts#trashCardsThatTrashWhenTagged",
-          "kinds": []
+          "site": "src/state/keywordsAndCredits/taggedCondition.ts#markTrashWhenTagged",
+          "kinds": [
+            "trash_self"
+          ]
         }
       ],
-      "kinds": []
+      "kinds": [
+        "trash_self"
+      ]
     },
     "trashTopOfStackOnAdvance": {
       "cardDef": "other",
@@ -22904,11 +22967,7 @@
       ],
       "readers": [
         {
-          "site": "src/effects/keywordsAndCredits/hostedCreditPrimitives.ts#takeHostedCredits",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/spendCredits.ts#noteSpent",
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenEmpty",
           "kinds": []
         }
       ],
@@ -22944,12 +23003,7 @@
       "setVia": [
         "declaration"
       ],
-      "readers": [
-        {
-          "site": "src/state/cardFlags/cardDeclarations.ts#notePowerCounters",
-          "kinds": []
-        }
-      ],
+      "readers": [],
       "kinds": []
     },
     "trashWhenPowerEmpty": {
@@ -22977,15 +23031,7 @@
       ],
       "readers": [
         {
-          "site": "src/effects/counters/counterPrimitives.ts#applyCounterPrimitive",
-          "kinds": []
-        },
-        {
-          "site": "src/state/cardFlags/cardDeclarations.ts#notePowerCounters",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/costs.ts#payCost",
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenEmpty",
           "kinds": []
         }
       ],
@@ -23004,7 +23050,7 @@
       ],
       "readers": [
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onProgramOrHardwareInstalled",
+          "site": "src/state/cardFlags/cardDeclarations.ts#offerOnProgramOrHardwareInstalled",
           "kinds": []
         }
       ],
@@ -23047,10 +23093,6 @@
           "kinds": []
         },
         {
-          "site": "src/actions/apply.ts#applyResolved",
-          "kinds": []
-        },
-        {
           "site": "src/actions/breakSubroutine.ts#breakSubroutine",
           "kinds": []
         },
@@ -23060,10 +23102,6 @@
         },
         {
           "site": "src/actions/chooseOption.ts#chooseOption",
-          "kinds": []
-        },
-        {
-          "site": "src/actions/chooseOption.ts#goOnAfterAnswer",
           "kinds": []
         },
         {
@@ -23164,10 +23202,6 @@
         },
         {
           "site": "src/effects/counters/placeKinds.ts#applyPlaceKinds",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/damageAndPrevention/damageAndPreventionKinds.ts#applyDamageAndPreventionKinds",
           "kinds": []
         },
         {
@@ -23319,10 +23353,6 @@
           "kinds": []
         },
         {
-          "site": "src/effects/keywordsAndCredits/abilityCreditGain.ts#maybeFireZwickyCreditsGained",
-          "kinds": []
-        },
-        {
           "site": "src/effects/keywordsAndCredits/creditTally.ts#tallyCount",
           "kinds": []
         },
@@ -23336,10 +23366,6 @@
         },
         {
           "site": "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts#applyKeywordAndCreditKindsWhenSourceExists",
-          "kinds": []
-        },
-        {
-          "site": "src/effects/keywordsAndCredits/payKinds.ts#applyPayKinds",
           "kinds": []
         },
         {
@@ -23507,6 +23533,10 @@
           "kinds": []
         },
         {
+          "site": "src/legality/abilityPlays.ts#canPlayByAbility",
+          "kinds": []
+        },
+        {
           "site": "src/legality/candidateClicks.ts#addClickActions",
           "kinds": []
         },
@@ -23532,10 +23562,6 @@
         },
         {
           "site": "src/legality/candidateRun.ts#addPaidWindowCandidates.consider",
-          "kinds": []
-        },
-        {
-          "site": "src/legality/checkpointFirstEachTurnMarks.ts#markFirstBadPublicityTake",
           "kinds": []
         },
         {
@@ -23599,11 +23625,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onIceRezzed",
+          "site": "src/state/cardFlags/cardDeclarations.ts#offerOnProgramOrHardwareInstalled",
           "kinds": []
         },
         {
-          "site": "src/state/cardFlags/cardDeclarations.ts#onProgramOrHardwareInstalled",
+          "site": "src/state/cardFlags/cardDeclarations.ts#onIceRezzed",
           "kinds": []
         },
         {
@@ -23703,6 +23729,10 @@
         },
         {
           "site": "src/state/damageAndPrevention/damage.ts#sufferPickedDamage",
+          "kinds": []
+        },
+        {
+          "site": "src/state/hostingAndTrash/trash.ts#cardsInSet",
           "kinds": []
         },
         {
@@ -23830,15 +23860,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/badPublicityHooks.ts#fireFirstBadPublicityTake",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/costs.ts#abilityCost",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/costs.ts#canPayCost",
+          "site": "src/state/keywordsAndCredits/basicTrashResource.ts#isInstalledResource",
           "kinds": []
         },
         {
@@ -23847,6 +23869,10 @@
         },
         {
           "site": "src/state/keywordsAndCredits/costs.ts#gripCardsOfPendingTrashType",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/costs.ts#installedPrograms",
           "kinds": []
         },
         {
@@ -23867,6 +23893,26 @@
         },
         {
           "site": "src/state/keywordsAndCredits/creditSources.ts#purposeCovers",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/gainCredits.ts#noteCorpAbilityGain",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/payability.ts#addCost.isProgram",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#additionalClicksToPlay",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#additionalCreditsToPlay",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#playPrice",
           "kinds": []
         },
         {
@@ -24236,11 +24282,15 @@
       ],
       "readers": [
         {
-          "site": "src/state/setupAndEnd/gameEnd.ts#checkWinConditions",
-          "kinds": []
+          "site": "src/state/keywordsAndCredits/loadAndEmpty.ts#whenEmpty",
+          "kinds": [
+            "end_game"
+          ]
         }
       ],
-      "kinds": []
+      "kinds": [
+        "end_game"
+      ]
     },
     "worthZeroAgendaPointsWhileHasAgendaCounters": {
       "cardDef": "boolean",

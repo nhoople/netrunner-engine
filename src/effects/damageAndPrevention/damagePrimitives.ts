@@ -2,6 +2,7 @@
  * Damage primitives. Deal, prevent, and pay-for-damage cases extracted from
  * eval.ts. Run-unless-damage and card-specific loops stay in the switch.
  */
+import { effectiveRunnerTags } from "../../state/keywordsAndCredits/tags.js";
 import { canPayForAbility } from "../keywordsAndCredits/paidOptions.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import {
@@ -58,13 +59,14 @@ function dealStandardDamage(
     action.kind === "core_damage" && Boolean(action.interactive);
   const preventByLoseAllClicks =
     action.kind === "core_damage" && Boolean(action.preventByLoseAllClicks);
-  const cannotPrevent =
-    (action.kind === "meat_damage" || action.kind === "core_damage") &&
-    Boolean(action.cannotPrevent);
+  const { cannotPrevent, asCost } = action as {
+    cannotPrevent?: boolean;
+    asCost?: true;
+  };
   dealDamage(state, dtype, amount, sourceId, {
     interactive,
     preventByLoseAllClicks,
-    ...(cannotPrevent ? { cannotPrevent: true } : {}),
+    ...(cannotPrevent || asCost ? { cannotPrevent: true } : {}),
     ...(ctx.runnerSuffers ? { runnerSuffers: true } : {}),
   });
   return { ok: true };
@@ -291,9 +293,9 @@ export function applyDamagePrimitive(
       return { ok: true };
     }
     case "net_damage_up_to_tags": {
-      const n = Math.min(state.runner.tags, action.max);
+      const n = Math.min(effectiveRunnerTags(state), action.max);
       if (n <= 0) {
-        log(state, `Net damage up to tags — 0 (tags ${state.runner.tags}).`);
+        log(state, `Net damage up to tags — 0 (no tags).`);
         return { ok: true };
       }
       return evalEffect(ctx, fx.netDamage(n));

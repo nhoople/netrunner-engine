@@ -143,7 +143,11 @@ describe("A cost a player cannot pay (CR 1.16.1)", () => {
       putCard(s, "planned-assault", "runner:play-area", { id: "assault" });
       putCard(s, "dirty-laundry", "runner:stack", { id: "laundry" });
       run(s, "assault", { kind: "play_run_event_from_stack" });
-      s = act(s, { type: "choose_option", optionId: "choose-card:laundry" });
+      // An event the Runner cannot pay for is not one they can find (CR 8.7.2b).
+      expect((options(s) ?? []).includes("choose-card:laundry")).toBe(played);
+      if (played) {
+        s = act(s, { type: "choose_option", optionId: "choose-card:laundry" });
+      }
       expect(s.cards["laundry"]!.zone).toBe(
         played ? "runner:play-area" : "runner:stack",
       );
@@ -356,7 +360,7 @@ describe("What an offer to pay costs and does (CR 1.16.1)", () => {
     expect(paid.cards["bug-out-bag"]!.powerCounters).toBe(2);
   });
 
-  it("Political Operative: only rezzed cards whose trash cost the Runner can pay are offered", () => {
+  it("Political Operative: only rezzed cards whose trash cost is X are offered", () => {
     const s = game([5, 3], ["political-operative"]);
     const put = (defId: string, faceup = true) => {
       const card = putCard(s, defId, `server:${newRemote(s)}:root`, {
@@ -366,8 +370,12 @@ describe("What an offer to pay costs and does (CR 1.16.1)", () => {
     };
     put("pad-campaign"); // trash cost 4
     put("adonis-campaign"); // trash cost 3
-    put("marilyn-campaign", false); // unrezzed
-    run(s, "political-operative", { kind: "trash_rezzed_paying_trash_cost" });
-    expect(options(s)).toEqual(["po:adonis-campaign", "po:decline"]);
+    put("marilyn-campaign"); // trash cost 3
+    put("eve-campaign", false); // unrezzed
+    run(s, "political-operative", {
+      kind: "trash_rezzed_paying_trash_cost",
+      x: 3,
+    });
+    expect(options(s)).toEqual(["po:adonis-campaign", "po:marilyn-campaign"]);
   });
 });

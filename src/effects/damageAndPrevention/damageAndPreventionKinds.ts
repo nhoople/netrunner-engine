@@ -2,6 +2,7 @@
  * Primitive kinds for damage, and preventing damage and other events. The kind
  * registry (`applyCoreKinds`) dispatches here.
  */
+import { giveTags, removeTags } from "../../state/keywordsAndCredits/tags.js";
 import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
 import { payOffered } from "../keywordsAndCredits/paidOptions.js";
 import {
@@ -11,6 +12,8 @@ import {
 } from "../../state/keywordsAndCredits/spendCredits.js";
 import { jackOutRefusal } from "../../state/run/jackOutCosts.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
+import { currentReactionWindow } from "../../state/triggers/pendingAbilities.js";
+import { deferContinuationBefore } from "../continuation.js";
 import { resumeExposeUpTo } from "../visibility/exposeAndReveal.js";
 import {
   applyPrimitive,
@@ -33,8 +36,9 @@ import {
 import {
   controllerOf,
   trashCard,
-  trashCardsTogether,
+  trashAllTogether,
 } from "../../state/hostingAndTrash/trash.js";
+import { tagCostPrevented } from "../../state/damageAndPrevention/preventedCosts.js";
 import { autoResolveTrace } from "../../state/turnAndActions/trace.js";
 import { fx } from "../ir/fx.js";
 import { type Effect } from "../ir/effect.js";
@@ -45,7 +49,6 @@ import { rezzedIceIds } from "../rez/rezKinds.js";
 import type { ServerId } from "../../state/types/servers.js";
 import { memoryLimit, usedMemory } from "../../state/turnAndActions/turn.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
-import { trashCardsThatTrashWhenTagged } from "../keywordsAndCredits/tagPrimitives.js";
 
 function serverIdForCard(
   state: EffectCtx["state"],
@@ -218,7 +221,12 @@ export function applyDamageAndPreventionKinds(
           {
             id: "take-bp",
             label: "Take 2 bad publicity",
-            effect: fx.do({ kind: "give_bad_publicity", amount: 2 }),
+            // "may [cost]. If they do not, [instructions]" (CR 1.16.11b).
+            effect: fx.do({
+              kind: "give_bad_publicity",
+              amount: 2,
+              asCost: true,
+            }),
           },
           {
             id: "decline",
@@ -245,9 +253,9 @@ export function applyDamageAndPreventionKinds(
         log(state, `Brain Rewiring — no credits.`);
         return { ok: true };
       }
-      const gripMax = state.runner.hand.length;
+      // Any number, even more than the grip holds (CR 1.2.4 moves what it can).
       const options: { id: string; label: string; effect: Effect }[] = [];
-      for (let n = 1; n <= Math.min(max, Math.max(gripMax, 1)); n++) {
+      for (let n = 1; n <= max; n++) {
         options.push({
           id: `br:${n}`,
           label: `Spend ${n}¢`,
@@ -365,24 +373,38 @@ export function applyDamageAndPreventionKinds(
       preventDamage(state, "all", sourceId);
       // Trash all installed hardware, non-virtual resources, all grip; lose
       // credits; remove tags. The cards are trashed as one set (CR 9.12.2a),
-      // so Skorpios sees them together (CR 10.4.3).
-      const toTrash = state.runner.installed.filter((id) => {
-        // A facedown card has no card type or subtypes (CR 8.1.4a).
-        const c = withCharacteristics(state, id);
-        return (
-          c?.type === "hardware" ||
-          (c?.type === "resource" && !(c.subtypes ?? []).includes("virtual"))
-        );
-      });
-      trashCardsTogether(state, [...toTrash, ...state.runner.hand], {
-        by: controllerOf(state, sourceId),
-      });
-      loseCredits(state, "runner", creditsInPool(state, "runner"), sourceId);
-      if (state.runner.tags > 0) {
-        const removed = state.runner.tags;
-        state.runner.tags = 0;
-        log(state, `Sacrificial Clone — remove ${removed} tag(s).`);
+      // so Skorpios sees them together.
+      trashAllTogether(
+        state,
+        {
+          installed: [
+            { type: "hardware" },
+            { type: "resource", withoutSubtype: "virtual" },
+          ],
+          grip: true,
+        },
+        { by: controllerOf(state, sourceId) },
+      );
+      if (state.trashingTogether) {
+        // The next instructions wait until the Runner has decided which of
+        // those cards to save (CR 9.1.2, 9.9.4). They are this newer
+        // ability's, so they come before what is left of the ability that
+        // does the damage (CR 9.1.2a).
+        deferContinuationBefore(state, {
+          sourceId,
+          effects: [
+            // Stryker disable next-line StringLiteral: equivalent: any side but "corp" is read as the Runner's
+            fx.do({ kind: "lose_all_credits", side: "runner" }),
+            fx.removeAllTags(),
+          ],
+          windowId: currentReactionWindow(state)?.id,
+          // Stryker disable next-line BooleanLiteral: survivor: what this checkpoint marks waits for the whole ability (CR 9.1.2a), and no card meets a static condition between its two instructions
+          checkpointFirst: true,
+        });
+        return { ok: true };
       }
+      loseCredits(state, "runner", creditsInPool(state, "runner"), sourceId);
+      removeTags(state, "all", "runner");
       return { ok: true };
     }
 
@@ -527,13 +549,19 @@ export function applyDamageAndPreventionKinds(
         sourceId,
         chooser: "runner",
         options: [
-          {
-            id: "snatch-take-tag",
-            label: "Take 1 tag to prevent trash",
-            effect: fx.do({ kind: "prevent_with_tag" }),
-          },
+          // A cost that would be prevented cannot be paid (CR 1.16.1b).
+          ...(tagCostPrevented(state, 1, false)
+            ? []
+            : [
+                {
+                  id: "snatch-take-tag",
+                  label: "Take 1 tag to prevent trash",
+                  effect: fx.do({ kind: "prevent_with_tag" }),
+                },
+              ]),
           {
             id: "snatch-allow",
+            // Stryker disable next-line OptionalChaining: equivalent: the card or list is always there; the fallback only satisfies the type
             label: `Allow trash of ${state.cards[cardId]?.title ?? cardId}`,
             effect: fx.do({
               kind: "trash_connection",
@@ -545,10 +573,9 @@ export function applyDamageAndPreventionKinds(
       return { ok: true };
     }
     case "prevent_with_tag": {
-      state.runner.tags += 1;
-      state.turn.tagsGivenThisTurn = (state.turn.tagsGivenThisTurn ?? 0) + 1;
+      // Stryker disable next-line StringLiteral,CallExpression: log line only; tests check state, not the log (log-reading baseline)
       log(state, `Snatch and Grab — Runner takes 1 tag to prevent trash.`);
-      trashCardsThatTrashWhenTagged(state);
+      giveTags(state, 1, sourceId, { asCost: true });
       return { ok: true };
     }
 

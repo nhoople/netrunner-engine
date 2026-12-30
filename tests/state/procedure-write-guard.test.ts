@@ -66,9 +66,18 @@ const LOCATION_PROPERTIES: readonly string[] = [
   "removedFromGame",
 ];
 
-/** Every tracked property except a card's location and the credits. */
+/** What only its own procedure writes, a helper module of another one never. */
+const OWN_PROCEDURE_ONLY: readonly string[] = [
+  ...LOCATION_PROPERTIES,
+  ...CREDIT_PROPERTIES,
+  "tags",
+  "badPublicity",
+  "powerCounters",
+];
+
+/** Every other tracked property. */
 const ALL_BUT_LOCATION = TRACKED_PROPERTIES.filter(
-  (p) => !LOCATION_PROPERTIES.includes(p) && !CREDIT_PROPERTIES.includes(p),
+  (p) => !OWN_PROCEDURE_ONLY.includes(p),
 );
 
 /** Helper modules allowed to write the listed properties. */
@@ -88,9 +97,29 @@ const ALLOWLIST: Array<{
     why: "spendCredits and loseCredits, the one way credits are paid or lost (CR 1.10.3b, 1.10.3c)",
   },
   {
+    path: "src/state/keywordsAndCredits/gainCredits.ts",
+    properties: ["credits"],
+    why: "gainCredits, the one way a player gains credits (CR 1.10.3a)",
+  },
+  {
     path: "src/state/keywordsAndCredits/recurringCredits.ts",
     properties: ["recurringCredits"],
     why: "the one way recurring credits are placed and refilled (CR 1.10.5a)",
+  },
+  {
+    path: "src/state/keywordsAndCredits/tags.ts",
+    properties: ["tags"],
+    why: "giveTags and removeTags, the one way tags are taken or removed (CR 10.5.1, 10.5.4)",
+  },
+  {
+    path: "src/state/keywordsAndCredits/badPublicity.ts",
+    properties: ["badPublicity"],
+    why: "the one way the Corp takes, removes, hosts or starts with bad publicity (CR 10.6.1)",
+  },
+  {
+    path: "src/state/counters/powerCounters.ts",
+    properties: ["powerCounters"],
+    why: "placePowerCounters and removePowerCounters, the one way power counters come and go (CR 10.10.1)",
   },
   {
     path: "src/state/turnAndActions/break.ts",
@@ -99,8 +128,8 @@ const ALLOWLIST: Array<{
   },
   {
     path: "src/state/uninstallAndPosition/uninstall.ts",
-    properties: ALL_BUT_LOCATION,
-    why: "the uninstall helper (area 2)",
+    properties: [...ALL_BUT_LOCATION, "powerCounters"],
+    why: "the uninstall helper (area 2); clearCounters returns a card's counters to the bank (CR 1.12.1)",
   },
   {
     path: "src/state/uninstallAndPosition/rearrange.ts",
@@ -275,20 +304,24 @@ describe("procedure write guard (CR audit Phase 2)", () => {
     expect(helperLocationWrites).toEqual([]);
   });
 
-  it("credits paid or lost outside spendCredits.ts fail the guard, even in a helper module (CR 1.10.3b, 1.10.3c)", () => {
+  it("credits gained, paid or lost outside gainCredits.ts and spendCredits.ts fail the guard, even in a helper module (CR 1.10.3a, 1.10.3b, 1.10.3c)", () => {
     const credit = scanDirectWrites(SAMPLE).filter((w) =>
       CREDIT_PROPERTIES.includes(w.property),
     );
-    // The payments and not the gains.
+    // The payments and the gain, and not the placement on a card.
     expect(credit.map((w) => w.property)).toEqual([
       "credits",
       "recurringCredits",
       "badPublicityFund",
+      "credits",
     ]);
     for (const w of credit) {
       const helpers = ALLOWLIST.filter((a) => allowed(a.path, w.property));
       expect(helpers.map((a) => a.path)).toEqual([
         "src/state/keywordsAndCredits/spendCredits.ts",
+        ...(w.property === "credits"
+          ? ["src/state/keywordsAndCredits/gainCredits.ts"]
+          : []),
         // Placing and refilling them is not paying (CR 1.10.5a).
         ...(w.property === "recurringCredits"
           ? ["src/state/keywordsAndCredits/recurringCredits.ts"]
@@ -298,6 +331,66 @@ describe("procedure write guard (CR audit Phase 2)", () => {
     const pool = outside.filter((w) => w.property === "credits");
     expect(
       pool.filter((w) => !/^src\/(cards\/shortGame|demo\/)/.test(w.file)),
+    ).toEqual([]);
+  });
+
+  it("tags given or removed outside tags.ts fail the guard, even in a helper module (CR 10.5.1, 10.5.4)", () => {
+    const given = scanDirectWrites(SAMPLE).filter((w) => w.property === "tags");
+    expect(given.map((w) => w.text)).toEqual([
+      "state.runner.tags += 1",
+      "state.runner.tags = 0",
+    ]);
+    expect(
+      ALLOWLIST.filter((a) => allowed(a.path, "tags")).map((a) => a.path),
+    ).toEqual(["src/state/keywordsAndCredits/tags.ts"]);
+    expect(
+      outside
+        .filter((w) => w.property === "tags")
+        .map((w) => `${w.file}:${w.line}`),
+    ).toEqual([]);
+  });
+
+  it("bad publicity given or removed outside badPublicity.ts fails the guard (CR 10.6.1)", () => {
+    const given = scanDirectWrites(SAMPLE).filter(
+      (w) => w.property === "badPublicity",
+    );
+    expect(given.map((w) => w.text)).toEqual([
+      "state.corp.badPublicity = (state.corp.badPublicity ?? 0) + 1",
+      "state.corp.badPublicity = 0",
+    ]);
+    expect(
+      ALLOWLIST.filter((a) => allowed(a.path, "badPublicity")).map(
+        (a) => a.path,
+      ),
+    ).toEqual(["src/state/keywordsAndCredits/badPublicity.ts"]);
+    expect(
+      outside
+        .filter((w) => w.property === "badPublicity")
+        .map((w) => `${w.file}:${w.line}`),
+    ).toEqual([]);
+  });
+
+  it("power counters placed or removed outside powerCounters.ts fail the guard (CR 10.10.1, 1.12.1)", () => {
+    const placed = scanDirectWrites(SAMPLE).filter(
+      (w) => w.property === "powerCounters",
+    );
+    expect(placed.map((w) => w.text)).toEqual([
+      'state.cards["sample"]!.powerCounters = (state.cards["sample"]!.powerCounters ?? 0) + 1',
+      'state.cards["sample"]!.powerCounters = 0',
+    ]);
+    // Uninstalling a card returns its counters to the bank (CR 1.12.1).
+    expect(
+      ALLOWLIST.filter((a) => allowed(a.path, "powerCounters")).map(
+        (a) => a.path,
+      ),
+    ).toEqual([
+      "src/state/counters/powerCounters.ts",
+      "src/state/uninstallAndPosition/uninstall.ts",
+    ]);
+    expect(
+      outside
+        .filter((w) => w.property === "powerCounters")
+        .map((w) => `${w.file}:${w.line}`),
     ).toEqual([]);
   });
 

@@ -23,14 +23,16 @@ import {
   activeRunnerCurrentIds,
   allIceStrengthBonusFromCurrents,
 } from "../state/continuous/currents.js";
-import { syncHostDurationReplacements } from "../state/triggers/hostDuration.js";
 import {
   lingeringBreakerStrengthBoost,
   lingeringIceStrengthBoost,
 } from "../state/continuous/lingeringEffects.js";
 import { allIceStrengthBonusFromLockdowns } from "../state/continuous/lockdowns.js";
 import { agendaPointsFor } from "../state/turnAndActions/scoring.js";
-import { runnerIsTagged } from "../state/keywordsAndCredits/tags.js";
+import {
+  runnerIsTagged,
+  effectiveRunnerTags,
+} from "../state/keywordsAndCredits/tags.js";
 import { memoryLimit, usedMemory } from "../state/turnAndActions/turn.js";
 import { applyCardDef, getCardDef } from "./load.js";
 import { facedownInstalledRunnerCard } from "../state/continuous/active.js";
@@ -172,8 +174,6 @@ export function effectiveBreakerStrength(
   state: GameState,
   breakerId: string,
 ): number {
-  // Gebrselassie replacements sync before any strength read (CR 9.9.9a).
-  syncHostDurationReplacements(state);
   const card = state.cards[breakerId];
   // The printed strength is the card's own characteristic (CR 3.9.4a, 1.2.1);
   // the breaker declaration's copy is only a fallback for cards without one.
@@ -425,7 +425,7 @@ export function effectiveIceStrength(state: GameState, iceId: string): number {
     base += state.corp.hand.length * card.strengthPerCorpCardInHq;
   }
   if (selfOk && card.strengthBonusPerRunnerTag) {
-    base += card.strengthBonusPerRunnerTag * (state.runner.tags ?? 0);
+    base += card.strengthBonusPerRunnerTag * effectiveRunnerTags(state);
   }
   if (selfOk && card.strengthBonusPerIcebreaker) {
     const n = shownRunnerInstalled(state).filter(
@@ -516,6 +516,9 @@ export function effectiveIceStrength(state: GameState, iceId: string): number {
     if ((card.advancementCounters ?? 0) >= threshold) {
       base += bonus;
     }
+  }
+  if (selfOk && card.strengthPerPowerCounter) {
+    base += card.powerCounters ?? 0;
   }
   if (selfOk && card.strengthPerAdvancement) {
     base += (card.advancementCounters ?? 0) * card.strengthPerAdvancement;
@@ -917,12 +920,6 @@ export function runnerTrashCostForCard(
   const card = state.cards[cardId];
   if (!card) return 0;
   let cost = card.trashCost ?? 0;
-  let reduction = 0;
-  for (const id of state.runner.installed) {
-    if (abilitiesSuppressed(state, id)) continue;
-    reduction += state.cards[id]?.corpCardTrashCostReduction ?? 0;
-  }
-  cost = Math.max(0, cost - reduction);
   // Encryption Protocol: +N trash cost to all installed cards while rezzed.
   cost += installedCardsTrashCostBonusTotal(state);
   // Full Immersion RecStudio: +N per hosted card (self static; blanked skips).
@@ -950,15 +947,18 @@ export function runnerTrashCostForCard(
       if (!installedAbilitiesActive(state, id)) continue;
       const rootInc = state.cards[id]!.rootTrashCostIncreaseThisServer ?? 0;
       if (rootInc > 0) cost += rootInc;
+      if (card.type === "asset") {
+        cost += state.cards[id]!.serverRootAssetTrashCostBonus ?? 0;
+      }
     }
   }
-  if (card.type !== "asset") return cost;
-  if (!host) return cost;
-  for (const id of host.root) {
-    if (!installedAbilitiesActive(state, id)) continue;
-    cost += state.cards[id]!.serverRootAssetTrashCostBonus ?? 0;
+  // Skulljack: what lowers a cost comes after everything that raises it, and
+  // the cost is never less than 0 (CR 1.16.2a).
+  for (const id of state.runner.installed) {
+    if (abilitiesSuppressed(state, id)) continue;
+    cost -= state.cards[id]!.corpCardTrashCostReduction ?? 0;
   }
-  return cost;
+  return Math.max(0, cost);
 }
 
 /** Sum of Encryption Protocol-class trash-cost bonuses from rezzed Corp cards. */

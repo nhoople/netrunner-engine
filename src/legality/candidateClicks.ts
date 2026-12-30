@@ -1,15 +1,13 @@
+import { badPublicityConsidered } from "../state/keywordsAndCredits/badPublicity.js";
+import { playingCard } from "../state/keywordsAndCredits/creditSources.js";
 import {
-  ANY_OTHER_USE,
-  playingCard,
-} from "../state/keywordsAndCredits/creditSources.js";
-import {
-  canSpendAfter,
   canSpendCredits,
   creditsAvailable,
   creditsInPool,
 } from "../state/keywordsAndCredits/spendCredits.js";
 import {
   corpHostRefusal,
+  corpInstallCostToPay,
   corpInstallDestinationRefusal,
   corpMayInstallAgendasFaceup,
 } from "../state/install/installCorp.js";
@@ -29,15 +27,10 @@ import {
 } from "../state/turnAndActions/firstClickMust.js";
 import {
   abilityCost,
-  basicTrashResourceCreditCost,
   basicRemoveTagCreditCost,
-  canPayCost,
-  corpInstallCost,
-  costBeginsWithClick,
   effectiveEventPlayCost,
-  effectiveOperationExtraClicks,
-  wirelessNetPavilionExtra,
 } from "../state/keywordsAndCredits/costs.js";
+import { canPayCost } from "../state/keywordsAndCredits/payability.js";
 import {
   runnerInstallDestinations,
   runnerInstallNeedsRoom,
@@ -46,14 +39,20 @@ import {
   runnerInstallTrashSet,
   type RunnerInstallOptions,
 } from "../state/install/installRunner.js";
-import { eventClicksToPlay, patchworkDiscountSource } from "../actions/play.js";
+import { patchworkDiscountSource } from "../actions/play.js";
+import {
+  eventClicksToPlay,
+  additionalCreditsToPlay,
+  playCostParts,
+} from "../state/keywordsAndCredits/playCosts.js";
+import { canPayAll } from "../state/keywordsAndCredits/payability.js";
 import {
   agendaPointsFor,
   canScoreAgenda,
 } from "../state/turnAndActions/scoring.js";
 import { isRunTargetAllowed } from "../state/run/runLegality.js";
-import { firstBasicRunCostRefusal } from "../state/continuous/currents.js";
-import { additionalRunInitiateTax } from "../state/run/runInitiateTax.js";
+import { basicRunCost } from "../state/continuous/currents.js";
+import { canPayToRun, hasCostToRun } from "../state/run/runInitiateTax.js";
 import {
   isServerAllowedForSpec,
   serversMatchingSpec,
@@ -62,7 +61,10 @@ import { trashInstalledLegalTargets } from "../effects/hostingAndTrash/trashTarg
 import { syncLongTermInvestment } from "../state/cardFlags/cardDeclarations.js";
 import { wasAbilityUsed } from "../state/turnAndActions/turn.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
-import { runnerAbilityCarrierIds } from "../state/setupAndEnd/additionalIdentities.js";
+import {
+  basicTrashResourceCost,
+  isInstalledResource,
+} from "../state/keywordsAndCredits/basicTrashResource.js";
 import {
   effectiveRunnerTags,
   runnerIsTagged,
@@ -76,8 +78,8 @@ import {
 import { mayAdvanceInstalledCard } from "../state/counters/advanceable.js";
 import { isForbidden } from "./checkpoints.js";
 import type { TimingStepDef } from "../timing/graph.js";
-import { hasAbilityFlag, hasPlayEffect } from "../effects/abilityRecord.js";
-import { applyTakes } from "./trial.js";
+import { hasAbilityFlag } from "../effects/abilityRecord.js";
+import { applyTakes, eventCanRun } from "./trial.js";
 
 /**
  * Turn-scoped "cannot score" from Luminal / Mitosis / Clot-class effects.
@@ -323,7 +325,7 @@ export function playRestrictionOk(state: GameState, cardId: string): boolean {
   }
   if (
     card.playRequiresCorpBadPublicityGte &&
-    (state.corp.badPublicity ?? 0) < card.playRequiresCorpBadPublicityGte
+    badPublicityConsidered(state) < card.playRequiresCorpBadPublicityGte
   ) {
     return false;
   }
@@ -375,42 +377,6 @@ function listServers(state: GameState): Server[] {
   return Object.values(state.servers);
 }
 
-/** What the Corp would pay to install this ice protecting `server` (mirrors installCorp). */
-function corpIceInstallCost(
-  state: GameState,
-  card: GameState["cards"][string],
-  server: Server,
-): number {
-  let cost = corpInstallCost(card, server.ice.length);
-  for (const id of state.runner.installed) {
-    if (abilitiesSuppressed(state, id)) continue;
-    const diwan = state.cards[id];
-    const extra = diwan?.additionalCreditCostToInstallInChosenServer ?? 0;
-    if (extra > 0 && diwan?.chosenServerId === server.id) cost += extra;
-  }
-  // Network Exchange: only an installed, active copy raises the cost
-  // (CR 1.8.3a, 1.8.4a).
-  if (server.ice.length > 0) {
-    for (const id of state.runner.installed) {
-      if (abilitiesSuppressed(state, id)) continue;
-      cost += state.cards[id]?.iceNotInnermostInstallCostIncrease ?? 0;
-    }
-  }
-  if (
-    !state.turn.ignoredFirstIceInstallCostThisTurn &&
-    Object.values(state.cards).some(
-      (other) =>
-        other &&
-        !abilitiesSuppressed(state, other.id) &&
-        other.ignoreInstallCostFirstIceEachTurn &&
-        other.zone === "corp:score",
-    )
-  ) {
-    cost = 0;
-  }
-  return cost;
-}
-
 export function addClickActionCandidates(
   state: GameState,
   actions: Action[],
@@ -428,6 +394,7 @@ export function addClickActionCandidates(
     const card = state.cards[a.cardId];
     if (!card) continue;
     const refused =
+      // Stryker disable next-line ConditionalExpression: equivalent: a Runner card names no server and has none of the Corp's limits, so both ask the same installBlockReason
       card.side === "corp"
         ? corpInstallDestinationRefusal(state, card, a.destination)
         : installBlockReason(state, card);
@@ -450,7 +417,8 @@ function addClickActions(
   }
   if (step.kind === "action" && !state.run) {
     const p = state.activeSide === "corp" ? state.corp : state.runner;
-    if (p.clicks > 0) {
+    // Comet's second event costs no [click]; everything else is refused then.
+    if (p.clicks > 0 || state.turn.cometFreeEvent) {
       if (
         step.allows?.includes("basic_gain_credit") &&
         !isForbidden(state, "basic_gain_credit")
@@ -480,6 +448,19 @@ function addClickActions(
         for (const id of state.corp.hand) {
           const card = state.cards[id];
           const firstOffer = actions.length;
+          // Both costs together, or the install is not on offer (CR 1.16.1,
+          // 1.16.10b): Diwan's reaches a card with no install cost too.
+          const payable = (
+            serverId: ServerId,
+            // Stryker disable next-line ArrayDeclaration: equivalent: an id that names no card changes no cost
+            trashed: readonly string[] = [],
+          ): boolean =>
+            canSpendCredits(
+              state,
+              "corp",
+              corpInstallCostToPay(state, id, serverId, trashed),
+              { for: "install", cardId: id, serverId },
+            );
           // A second offer with trashFirst asks which other cards in the
           // destination to trash before installing (CR 8.5.6a, 8.5.6b).
           const offerTrashFirst = (
@@ -495,7 +476,12 @@ function addClickActions(
               destination.serverId,
               false,
             );
-            if (optional.length > 0) {
+            // Ice trashed first is not counted for the cost (CR 8.5.6b), so
+            // this is on offer even when keeping it all costs too much.
+            if (
+              optional.length > 0 &&
+              payable(destination.serverId, optional)
+            ) {
               actions.push({
                 type: "basic_install",
                 cardId: id,
@@ -511,6 +497,7 @@ function addClickActions(
           // not show a hidden card's type (CR 8.5.6a, 10.2.2a). A card
           // installed faceup is open from step 8.5.16a (CR 10.2.3b).
           const offerRoot = (serverId: ServerId, faceup = false): void => {
+            if (!payable(serverId)) return;
             const destination = { kind: "remote_root" as const, serverId };
             const face = faceup ? { faceup: true as const } : {};
             const hidden = installHiddenFromRunner(state, id, faceup);
@@ -574,19 +561,8 @@ function addClickActions(
             });
             for (const s of listServers(state)) {
               const destination = { kind: "protect" as const, serverId: s.id };
-              // Ice trashed first is not counted for the cost (CR 8.5.6b),
-              // so this is on offer even when the full cost is not.
               offerTrashFirst(destination);
-              if (
-                !canSpendCredits(
-                  state,
-                  "corp",
-                  corpIceInstallCost(state, card, s),
-                  { for: "install", cardId: id, serverId: s.id },
-                )
-              ) {
-                continue;
-              }
+              if (!payable(s.id)) continue;
               actions.push({ type: "basic_install", cardId: id, destination });
             }
             if ((card.subtypes ?? []).includes("bioroid")) {
@@ -630,42 +606,11 @@ function addClickActions(
         state.activeSide === "corp" &&
         step.allows?.includes("basic_trash_resource") &&
         !isForbidden(state, "basic_trash_resource") &&
-        state.runner.tags > 0
+        runnerIsTagged(state)
       ) {
-        const corpPts = agendaPointsFor(state, "corp");
-        const runnerPts = agendaPointsFor(state, "runner");
-        const threat = Math.max(corpPts, runnerPts);
         for (const id of state.runner.installed) {
-          const card = state.cards[id];
-          if (card?.type !== "resource") continue;
-          const threatCost = card.threatBasicTrashAdditionalCostTrashHq;
-          const connectionCost = runnerAbilityCarrierIds(state).some((cid) => {
-            if (abilitiesSuppressed(state, cid)) return false;
-            return (
-              Boolean(
-                state.cards[cid]?.connectionBasicTrashAdditionalCostTrashHq,
-              ) && (card.subtypes ?? []).includes("connection")
-            );
-          });
-          if (
-            typeof threatCost === "number" &&
-            threat >= threatCost &&
-            state.corp.hand.length < 1
-          ) {
-            continue;
-          }
-          if (connectionCost && state.corp.hand.length < 1) {
-            continue;
-          }
-          const pavilionExtra = wirelessNetPavilionExtra(state);
-          if (
-            !canSpendCredits(
-              state,
-              "corp",
-              basicTrashResourceCreditCost(state) + pavilionExtra,
-              ANY_OTHER_USE,
-            )
-          ) {
+          if (!isInstalledResource(state, id)) continue;
+          if (!canPayCost(state, "corp", basicTrashResourceCost(state, id))) {
             continue;
           }
           actions.push({ type: "basic_trash_resource", cardId: id });
@@ -678,19 +623,15 @@ function addClickActions(
         for (const id of state.corp.hand) {
           const card = state.cards[id];
           if (card.type === "operation") {
-            const cost = card.playCost ?? 0;
-            const extra = effectiveOperationExtraClicks(state, card);
-            const clicksNeeded = 1 + extra;
-            // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: no card in the pinned data pays for operations
-            const canPay = canSpendCredits(
-              state,
-              "corp",
-              cost,
-              playingCard(id),
-            );
+            // The play cost, as modified, and every additional cost
+            // (CR 1.16.1, 1.16.10b).
             if (
-              canPay &&
-              state.corp.clicks >= clicksNeeded &&
+              canPayAll(
+                state,
+                "corp",
+                playCostParts(state, card, { basicClick: true }),
+                playingCard(id),
+              ) &&
               playRestrictionOk(state, id)
             ) {
               actions.push({ type: "play_operation", cardId: id });
@@ -738,17 +679,9 @@ function addClickActions(
               continue;
             }
             const cost = abilityCost(ab, state, card);
-            // Stryker disable next-line StringLiteral: equivalent: only a credit cost reads the side by name, and no ability that starts a run has one
-            if (!canPayCost(state, "runner", cost, card)) continue;
             for (const sid of serversMatchingSpec(state, ab.startsRun)) {
               if (!isServerAllowedForSpec(state, ab.startsRun, sid)) continue;
-              const tax = additionalRunInitiateTax(state, sid);
-              const clicksNeeded = (cost.clicks ?? 0) + tax.clicks;
-              if (
-                (tax.clicks > 0 && state.runner.clicks < clicksNeeded) ||
-                !canSpendCredits(state, "runner", tax.credits, ANY_OTHER_USE)
-              )
-                continue;
+              if (!canPayToRun(state, sid, cost, card)) continue;
               actions.push({
                 type: "use_paid_ability",
                 cardId: rid,
@@ -758,28 +691,13 @@ function addClickActions(
             }
           }
         }
-        if (!firstBasicRunCostRefusal(state)) {
-          for (const s of listServers(state)) {
-            if (!isRunTargetAllowed(state, s.id)) continue;
-            const tax = additionalRunInitiateTax(state, s.id);
-            if (
-              state.runner.clicks < 1 + tax.clicks ||
-              !canSpendCredits(state, "runner", tax.credits, ANY_OTHER_USE)
-            )
-              continue;
-            if (
-              tax.requireForfeitAgenda &&
-              state.runner.scoreArea.filter(
-                (id) => !state.cards[id]!.cannotForfeit,
-              ).length === 0
-            ) {
-              continue;
-            }
-            actions.push({ type: "basic_run", serverId: s.id });
-          }
+        for (const s of listServers(state)) {
+          if (!isRunTargetAllowed(state, s.id)) continue;
+          if (!canPayToRun(state, s.id, basicRunCost(state))) continue;
+          actions.push({ type: "basic_run", serverId: s.id });
         }
         if (
-          state.runner.tags > 0 &&
+          runnerIsTagged(state) &&
           canSpendCredits(state, "runner", basicRemoveTagCreditCost(state), {
             for: "remove_tag",
           })
@@ -813,29 +731,40 @@ function addClickActions(
             const card = state.cards[id];
             if (card.type !== "event") continue;
             const cost = effectiveEventPlayCost(state, card.playCost, card);
+            const extra = additionalCreditsToPlay(state, card);
             const credits = creditsAvailable(state, "runner", playingCard(id));
-            const canPayBase = credits >= cost;
-            const canPayWithPw =
-              patchworkDisc > 0 &&
-              credits >= Math.max(0, cost - patchworkDisc) &&
-              state.runner.hand.some((gid) => gid !== id);
-            if (!canPayBase && !canPayWithPw) continue;
-            if (state.runner.clicks < eventClicksToPlay(state, card)) continue;
+            const canPayBase = credits >= cost + extra;
+            // The grip card is trashed before the cost is paid, so a copy of
+            // the event trashed that way is in the heap (CR 1.16.2).
+            const discounted = (gid: string) =>
+              Math.max(0, cost - patchworkDisc) +
+              additionalCreditsToPlay(state, card, [gid]);
+            const patchworkTrashes =
+              patchworkDisc > 0
+                ? state.runner.hand.filter(
+                    (gid) => gid !== id && credits >= discounted(gid),
+                  )
+                : [];
+            const clicks =
+              eventClicksToPlay(state, card) -
+              (state.turn.cometFreeEvent ? 1 : 0);
+            if (state.runner.clicks < clicks) continue;
             if (!playRestrictionOk(state, id)) continue;
             // Scavenge, The Price of Freedom, Trade-In: all costs, the
             // additional one included, are paid at once or the event is not
             // played (CR 1.16.10b). Apply is the one place that pays it, so
             // the list asks apply rather than copying the cost.
-            // So too for credits asked to run a server: which credits may pay
-            // them depends on the event (CR 6.3.2b, 1.10.4c).
+            // So too for a run on a server with a cost to run it.
             const pushPlay = (serverId?: ServerId) => {
-              const asksApply =
-                // Stryker disable next-line ConditionalExpression,LogicalOperator: equivalent: as on the next line
-                card.playAdditionalCost ||
-                // Stryker disable next-line ConditionalExpression,LogicalOperator: equivalent: apply refuses only a play it cannot take, so asking it more often gives the same list
-                (serverId && additionalRunInitiateTax(state, serverId).credits);
               const push = (action: Action) => {
-                if (asksApply && !applyTakes(state, action)) return;
+                // Stryker disable next-line ConditionalExpression,LogicalOperator: equivalent: it only skips trial plays that nothing can refuse
+                if (serverId && hasCostToRun(state, serverId)) {
+                  if (!eventCanRun(state, action, serverId)) return;
+                }
+                // Stryker disable next-line ConditionalExpression: equivalent: it only skips trial plays that nothing can refuse
+                if (card.playAdditionalCost) {
+                  if (!applyTakes(state, action)) return;
+                }
                 actions.push(action);
               };
               if (canPayBase) {
@@ -845,56 +774,26 @@ function addClickActions(
                     : { type: "play_event", cardId: id },
                 );
               }
-              if (canPayWithPw) {
-                for (const gid of state.runner.hand) {
-                  if (gid === id) continue;
-                  push(
-                    serverId
-                      ? {
-                          type: "play_event",
-                          cardId: id,
-                          serverId,
-                          trashGripForDiscountCardId: gid,
-                        }
-                      : {
-                          type: "play_event",
-                          cardId: id,
-                          trashGripForDiscountCardId: gid,
-                        },
-                  );
-                }
+              for (const gid of patchworkTrashes) {
+                push(
+                  serverId
+                    ? {
+                        type: "play_event",
+                        cardId: id,
+                        serverId,
+                        trashGripForDiscountCardId: gid,
+                      }
+                    : {
+                        type: "play_event",
+                        cardId: id,
+                        trashGripForDiscountCardId: gid,
+                      },
+                );
               }
             };
             if (card.runEvent) {
               for (const sid of serversMatchingSpec(state, card.runEvent)) {
                 if (!isServerAllowedForSpec(state, card.runEvent, sid)) {
-                  continue;
-                }
-                const tax = additionalRunInitiateTax(state, sid);
-                if (
-                  state.runner.clicks <
-                  eventClicksToPlay(state, card) + tax.clicks
-                ) {
-                  continue;
-                }
-                // An event that asks something before its run would ask it, then
-                // have every answer refused (CR 1.16.10b).
-                if (
-                  hasPlayEffect(card) &&
-                  !canSpendAfter(
-                    state,
-                    "runner",
-                    {
-                      amount: Math.max(
-                        0,
-                        cost - (canPayWithPw ? patchworkDisc : 0),
-                      ),
-                      use: playingCard(id),
-                    },
-                    tax.credits,
-                    ANY_OTHER_USE,
-                  )
-                ) {
                   continue;
                 }
                 pushPlay(sid);
@@ -910,7 +809,6 @@ function addClickActions(
         if (step.allows?.includes("use_identity_ability")) {
           const idCard = state.cards[state.runner.identityId];
           for (const ab of idCard?.paidAbilities ?? []) {
-            if (!costBeginsWithClick(ab)) continue;
             if (!ab.windows.includes("runner_action_paw")) continue;
             const cost = abilityCost(ab, state, idCard);
             if (canPayCost(state, "runner", cost, idCard)) {
@@ -948,7 +846,6 @@ function addClickActions(
       const corpId = state.cards[state.corp.identityId];
       if (state.activeSide === "corp" && corpId?.paidAbilities) {
         for (const ab of corpId.paidAbilities) {
-          if (!costBeginsWithClick(ab)) continue;
           if (!ab.windows.includes("corp_action_paw")) continue;
           const act =
             ab.effect?.op === "do"

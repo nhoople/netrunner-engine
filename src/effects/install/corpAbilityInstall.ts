@@ -9,6 +9,7 @@
  * `installCorpCard` (CR 8.5.16). An ability that names a destination that
  * cannot be used installs nothing (CR 8.5.14).
  */
+import { runnerIsTagged } from "../../state/keywordsAndCredits/tags.js";
 import { nameCardInRun } from "../../state/visibility/runCardNames.js";
 import {
   isBeingInstalled,
@@ -708,7 +709,7 @@ function afterInstall(
   if (action.thenHostSourceAsCondition) {
     hostSourceAsCondition(state, sourceId, cardId);
   }
-  if ((action.advancementsIfRunnerTagged ?? 0) > 0 && state.runner.tags > 0) {
+  if ((action.advancementsIfRunnerTagged ?? 0) > 0 && runnerIsTagged(state)) {
     // IP Enforcement: "If the Runner is still tagged, place 1 advancement
     // counter on that agenda."
     const placed = evalEffect(ctx, {

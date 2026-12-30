@@ -28,6 +28,7 @@ import type { GameState } from "../../../src/index.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
 import {
   act,
+  actWithEvents,
   corpInstall,
   endTurn,
   newGame,
@@ -38,6 +39,7 @@ import {
   toCorpAction,
   toRunnerAction,
 } from "../../helpers/game.js";
+import { ofKind } from "../../helpers/events.js";
 import { anyOrder } from "../../helpers/choices.js";
 import { engineIdView } from "../../helpers/seatView.js";
 
@@ -120,7 +122,15 @@ describe(
   () => {
     it("trashing Ganked!, the Corp is offered exactly the rezzed Ice Wall and Enigma, not the unrezzed Ice Wall; choosing Enigma, the Runner encounters Enigma and, breaking nothing, loses a click as the run ends", () => {
       let { s } = accessGanked(true);
-      s = act(s, { type: "choose_option", optionId: "trash-encounter" });
+      const trashing = actWithEvents(s, {
+        type: "choose_option",
+        optionId: "trash-encounter",
+      });
+      s = trashing.state;
+      // "You may trash it to ...": the Corp trashes it, as a cost (CR 1.16).
+      expect(ofKind(trashing.events, "trash_card")).toEqual([
+        { kind: "trash_card", card: GANKED, by: "corp", cause: "cost" },
+      ]);
       expect(s.cards[GANKED]!.zone).toBe("corp:archives");
       expect(s.pendingChoice?.chooser).toBe("corp");
       const options = s.pendingChoice!.options;

@@ -120,9 +120,10 @@ describe("who trashes a card (CR 1.14.5, 1.14.5a)", () => {
       { state: s, sourceId: "trap" },
       fx.do({ kind: "runner_trashes_one_installed" }),
     );
+    const grip = s.runner.hand.length;
     s = must(s, { type: "choose_option", optionId: "trash-installed:co-1" });
     expect(s.cards["co-1"]!.zone).toBe("runner:heap");
-    expect(reaverMet(s)).toBe(true);
+    expect(s.runner.hand).toHaveLength(grip + 1);
   });
 
   it("a Corp trash does not count for Reaver", () => {

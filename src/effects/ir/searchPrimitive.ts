@@ -250,7 +250,6 @@ export type SearchPrimitive =
       cardIds?: string[];
     }
   | { kind: "search_rosetta_rfg_program_install_non_virus" }
-  | { kind: "search_rosetta_rfg_then"; cardId: string }
   | { kind: "search_kabonesa_install" }
   | { kind: "search_emergent_install"; discount: number }
   | { kind: "search_crypt_install" }

@@ -2,6 +2,7 @@
  * Run initiation, automatic advance, jack out, and return to the action phase.
  * Approaching ice and encounters are driven by the timing machine.
  */
+import { gainCredits } from "../state/keywordsAndCredits/gainCredits.js";
 import { revealCards } from "../state/visibility/reveal.js";
 import { log } from "../state/setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
@@ -32,7 +33,12 @@ import { activeCreditLockEvent } from "../state/keywordsAndCredits/runnerCredits
 import { random } from "../state/rng.js";
 import { trashCard } from "../state/hostingAndTrash/trash.js";
 import { settleDeferredPlayedEvent } from "./play.js";
-import { continueRunAfterPausedStep } from "./apply.js";
+import { continueRunAfterPausedStep, resumeWaitingAbilities } from "./apply.js";
+import {
+  holdUntilBreachEnds,
+  releaseAfterBreach,
+  windowStillResolving,
+} from "../effects/continuation.js";
 import { resumePendingEffectContinuation } from "../effects/eval.js";
 import {
   pendingAccessReady,
@@ -153,6 +159,7 @@ export function startPendingStandaloneBreach(
   if (!state.servers[sid]) {
     return fail(`Unknown server for standalone breach: ${sid}`, [CR.breach]);
   }
+  holdUntilBreachEnds(state);
   log(state, `Standalone breach of ${sid} begins (CR ${CR.breach.number}).`);
   state.run = newBreachShell(sid, {
     runSourceId: pending.sourceId,
@@ -188,11 +195,23 @@ export function startAccessForAction(state: GameState): boolean {
 
 export function finishRunReturnToAction(state: GameState): void {
   if (!state.run) {
+    releaseAfterBreach(state);
     // Hired Help-class: waiting on agenda forfeit before the run begins.
     // An access an ability asked for (Quest Completed) is part of the
     // action, which finishes after it (`startPendingAccess`).
     if (state.pendingChoice || state.pendingStartRun || state.pendingAccess)
       return;
+    // Abilities that waited in their window while an ability's breach went on
+    // (The Outfit behind Raymond Flint on the Runner's turn, CR 9.2.8b)
+    // resolve now, then the instruction that waited behind them
+    // (Profiteering's credits, CR 9.6.5a). When one asks a player, the answer
+    // finishes the action.
+    resumeWaitingAbilities(state);
+    resumePendingEffectContinuation(state);
+    if (windowStillResolving(state)) {
+      state.deferAfterBasicAction = true;
+      return;
+    }
     const eventId = state.playedRunEventId;
     if (eventId) {
       state.playedRunEventId = null;
@@ -219,6 +238,15 @@ export function finishRunReturnToAction(state: GameState): void {
     );
     afterBasicAction(state);
   }
+}
+
+/** Walk the run to its next stop, or to the action phase once it is over. */
+export function goOnWithRun(state: GameState): ApplyResult {
+  const cont = advanceRunUntilStop(state);
+  // Stryker disable next-line ConditionalExpression: survivor: the walk fails only on a malformed step graph; no state reaches it
+  if (!cont.ok) return cont;
+  finishRunReturnToAction(cont.state);
+  return cont;
 }
 
 export function startRun(
@@ -300,7 +328,7 @@ export function resolveJackOut(state: GameState): void {
     const card = state.cards[rid];
     const n = card?.gainCreditsOnJackOut;
     if (typeof n === "number" && n > 0) {
-      state.runner.credits += n;
+      gainCredits(state, "runner", n, rid);
       log(
         state,
         `${card!.title} — gain ${n}¢ on jack out → ${state.runner.credits}¢.`,

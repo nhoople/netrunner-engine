@@ -1,4 +1,5 @@
 /** Recurring credits (CR 1.10.5): how many a card's "N{recurring}" stands for now, and the only places they are put on it: when the card becomes active, at the refill each turn, and when an effect replaces a spent one. Spending them is `spendCredits.ts`. */
+import { runnerLink } from "./link.js";
 import type { GameState } from "../types/game.js";
 import type { CardInstance } from "../types/card.js";
 import type { Side } from "../types/shared.js";
@@ -9,7 +10,7 @@ import { CR } from "../../timing/labels.js";
 
 /** The N of the card's "N{recurring}" as it stands now; most cards print a number, four count something. */
 function printedNumber(state: GameState, card: CardInstance): number {
-  if (card.recurringCreditsMaxEqualsRunnerLink) return state.runner.link;
+  if (card.recurringCreditsMaxEqualsRunnerLink) return runnerLink(state);
   if (card.recurringCreditsMaxEqualsVirusCounters) {
     return card.virusCounters ?? 0;
   }

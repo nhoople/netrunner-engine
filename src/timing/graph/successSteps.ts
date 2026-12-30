@@ -1,3 +1,5 @@
+import { removePowerCounters } from "../../state/counters/powerCounters.js";
+import { removeTags } from "../../state/keywordsAndCredits/tags.js";
 import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
 /** The run's success phase (CR 11.4 step 5, CR 6.9.5); part of STEPS in timing/graph.ts. */
 import { canSpendCredits } from "../../state/keywordsAndCredits/spendCredits.js";
@@ -173,7 +175,7 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
               continue;
             }
             if ((card.powerCounters ?? 0) <= 0) continue;
-            card.powerCounters = (card.powerCounters ?? 0) - 1;
+            removePowerCounters(s, card, 1);
             log(
               s,
               `${card.title} — remove 1 power counter (successful run) → ${card.powerCounters}.`,
@@ -200,20 +202,16 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
           {
             const n = s.run!.bandwidthTagsToRemoveOnSuccess ?? 0;
             if (n > 0) {
-              const removed = Math.min(n, s.runner.tags);
-              s.runner.tags -= removed;
               s.run!.bandwidthTagsToRemoveOnSuccess = 0;
-              if (removed > 0) {
-                log(
-                  s,
-                  `Bandwidth — remove ${removed} tag(s) (run successful) → ${s.runner.tags}.`,
-                );
-              }
+              // "the Runner removes 1 tag" (CR 1.14.5a)
+              removeTags(s, n, "runner");
             }
           }
           {
             const sid = s.run!.attackedServerId;
-            if (!s.turn.successfulRunServersThisTurn.includes(sid)) {
+            const again = s.turn.successfulRunServersThisTurn.includes(sid);
+            s.run!.firstSuccessOnServerThisTurn = !again;
+            if (!again) {
               s.turn.successfulRunServersThisTurn.push(sid);
             }
             const isCentral =

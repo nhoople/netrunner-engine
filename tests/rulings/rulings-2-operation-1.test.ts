@@ -22,6 +22,7 @@ import {
 } from "../../src/index.js";
 import type { Action, GameState } from "../../src/index.js";
 import { getPublicView } from "../../src/api/library.js";
+import { runnerIsTagged } from "../../src/state/keywordsAndCredits/tags.js";
 import {
   act,
   advance,
@@ -661,7 +662,7 @@ describe("Complete Image", () => {
 // ---------------------------------------------------------------------------
 
 describe("Consulting Visit", () => {
-  it.skip("Consulting Visit: found by the third Mumbad City Hall use, it can be played with the click Jeeves Model Bioroids gives (ruling 1; answered part only; filed, area 11, CR 1.2.1: Mumbad City Hall and Jeeves click handling is wrong)", () => {
+  it.skip("Consulting Visit: found by the third Mumbad City Hall use, it can be played with the click Jeeves Model Bioroids gives (ruling 1; answered part only; filed, area 11, CR 1.2.1: Jeeves counts only [click] paid at once, not 3 uses of one ability)", () => {
     // R&D after the two mandatory draws take the Ice Walls: Hedge Fund,
     // Consulting Visit, Ice Wall, then the default cards.
     let s = newGame({
@@ -983,11 +984,13 @@ describe("terminal operations", () => {
     s = pickWhile(s, ["kati-jones-1"]);
     s = toRunnerAction(s);
     expect(s.runner.tags).toBe(0);
-    expect(listed(s, { type: "basic_remove_tag" })).toBe(false);
-    // Control: with 1 tag token (set directly; how it came is not the
-    // point), the basic action is offered.
-    s.runner.tags = 1;
-    expect(listed(s, { type: "basic_remove_tag" })).toBe(true);
+    // The Runner is tagged, so they may take the action (CR 10.5.4), but it
+    // removes nothing and they are still tagged.
+    expect(runnerIsTagged(s)).toBe(true);
+    s = act(s, { type: "basic_remove_tag" });
+    expect(s.runner.tags).toBe(0);
+    expect(runnerIsTagged(s)).toBe(true);
+    expect(s.cards["mca-informant-1"]!.zone).not.toBe("corp:archives");
   });
 });
 
@@ -1123,6 +1126,32 @@ describe("Housekeeping", () => {
     expect(s.runner.installed).toContain("corroder-1");
     expect(s.runner.discardPile).toEqual([]);
     expect(getPublicView(s, "runner").winner).toBeNull();
+  });
+
+  it("Housekeeping: beside In the Groove, both are resolved and the Runner chooses the card trashed (CR 9.2.8b, 9.2.8d)", () => {
+    let s = newGame({
+      hq: ["housekeeping"],
+      grip: ["in-the-groove", "corroder", "sure-gamble", "diesel"],
+    });
+    s = endTurn(play(s, "housekeeping-1"));
+    s = play(s, "in-the-groove-1");
+    const credits = s.runner.credits;
+    s = runnerInstall(s, "corroder-1");
+    // In the Groove is the Runner's, on the Runner's turn: it comes first.
+    expect(s.pendingChoice?.sourceId).toBe("in-the-groove-1");
+    expect(s.runner.discardPile).not.toContain("sure-gamble-1");
+    s = act(s, { type: "choose_option", optionId: "gain" });
+    // Corroder costs 2; In the Groove gave 1.
+    expect(s.runner.credits).toBe(credits - 2 + 1);
+    expect(s.pendingChoice?.sourceId).toBe("housekeeping-1");
+    expect(s.pendingChoice?.chooser).toBe("runner");
+    const gamble = s.pendingChoice!.options.find((o) =>
+      o.id.includes("sure-gamble-1"),
+    )!;
+    s = act(s, { type: "choose_option", optionId: gamble.id });
+    expect(s.pendingChoice).toBeNull();
+    expect(s.runner.discardPile).toContain("sure-gamble-1");
+    expect(s.runner.hand).toContain("diesel-1");
   });
 });
 

@@ -27,6 +27,7 @@ import { openCardName, serverName } from "../visibility/seatVisibility.js";
 import { hostCorpCardFaceupOn } from "../../actions/access.js";
 import { spendAccessLimitOnChoice } from "./access.js";
 import { dropCandidate } from "./candidateZones.js";
+import { payDuringAccess } from "./paidAccess.js";
 import type { Effect } from "../../effects/ir/effect.js";
 import type { GameState } from "../types/game.js";
 import type { PreAccessKind } from "../types/run.js";
@@ -239,6 +240,8 @@ export function offerPreAccessChoice(
 export type PreAccessOutcome =
   /** Access the card: the choice let the access go on. */
   | { then: "access"; cardId: string }
+  /** The cost to access it is paid; the access waits for what that started. */
+  | { then: "wait" }
   /** The card was not accessed; the breach goes on from this step. */
   | { then: "breach" }
   /** The card was not accessed; walk the breach on to its next stop. */
@@ -321,23 +324,31 @@ export function resolvePreAccessChoice(
       }
       if (optionId !== id("access-tax-pay")) return null;
       const tax = card ? remoteRootAccessTax(state, card) : 0;
-      if (
-        // Stryker disable next-line ObjectLiteral: equivalent: only GameNET asks whose ability it was, and GameNET and Gagarin Deep Space are both identities
-        !spendCredits(state, "runner", tax, ANY_OTHER_USE, {
-          causedBy: sourceId,
-        })
-      ) {
-        return {
-          then: "refused",
-          error: "Cannot pay the additional cost to access.",
-        };
-      }
       delete run.preAccessChoice;
-      log(
+      markPassed(state, cardId, kind);
+      // What paying triggered resolves before the access (CR 1.16.10c, 10.3.4).
+      const waits = payDuringAccess(
         state,
-        `Paid ${tax}¢ to access ${card ? runnerName(state, cardId) : cardId}.`,
+        // Stryker disable next-line StringLiteral: equivalent: names the checkpoint in the log only
+        "access_tax",
+        { act: "access", cardId },
+        () => {
+          // Stryker disable next-line ObjectLiteral: equivalent: only Gagarin asks this cost, and only another Corp identity's ability asks what caused a payment
+          spendCredits(state, "runner", tax, ANY_OTHER_USE, {
+            causedBy: sourceId,
+          });
+          // Stryker disable next-line StringLiteral,CallExpression: log line only; tests check state, not the log (log-reading baseline)
+          log(
+            state,
+            // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
+            `Paid ${tax}¢ to access ${card ? runnerName(state, cardId) : cardId}.`,
+          );
+        },
       );
-      return goOn();
+      // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: the caller acts on "access", "walk_breach" and "refused" only
+      if (waits) return { then: "wait" };
+      state.pendingPaidAccess = undefined;
+      return { then: "access", cardId };
     }
     case "heliamphora": {
       if (optionId === id("heliamphora-access")) {

@@ -1,8 +1,12 @@
 /**
  * Conditional abilities whose data was loaded and whose moment was not called.
  */
-import { replaceIdentity } from "../../helpers/setup.js";
-import { setZone } from "../../helpers/setup.js";
+import {
+  putCard,
+  replaceIdentity,
+  setLink,
+  setZone,
+} from "../../helpers/setup.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -19,14 +23,18 @@ import {
   scoreAgenda,
   resolveTrace,
 } from "../../../src/index.js";
-import { occurCheckpoint } from "../../../src/legality/checkpoints.js";
 import { payCost } from "../../../src/state/keywordsAndCredits/costs.js";
 import {
   psiCorpBid,
   psiRunnerBid,
 } from "../../../src/state/turnAndActions/psi.js";
+import {
+  fireCorpDrewCards,
+  resumePendingOnCorpDrawCard,
+} from "../../../src/state/triggers/storedTriggers.js";
+import { createPendingAbilityInstance } from "../../../src/state/triggers/pendingAbilities.js";
+import { startTrace } from "../../../src/state/turnAndActions/trace.js";
 import { completeExpose } from "../../../src/state/visibility/expose.js";
-import { CR } from "../../../src/timing/labels.js";
 import type { GameState } from "../../../src/state/types/game.js";
 import { identityZone } from "../../rulings/rulings-helpers.js";
 
@@ -103,7 +111,7 @@ describe("stored conditional triggers", () => {
     expect(s.corp.badPublicity).toBe(0);
     expect(s.trace).toBeTruthy();
     // Printed Trace[3]: link must exceed strength for the fail path (take BP).
-    s.runner.link = 4;
+    setLink(s, 4);
     const failed = resolveTrace(s);
     expect(failed.ok).toBe(true);
     expect(s.corp.badPublicity).toBe(1);
@@ -148,16 +156,9 @@ describe("stored conditional triggers", () => {
       ifBidsMatch: fx.do({ kind: "gain_credits", side: "runner", amount: 0 }),
     };
     expect(psiRunnerBid(s, 1)).toBeNull();
+    // Both bids are paid, then a checkpoint resolves Order of Sol before the
+    // game goes on (CR 10.14.5, 10.14.6c).
     expect(psiCorpBid(s, 0)).toBeNull();
-    expect(s.turn.firstCreditPoolEmptyMetPending).toBe(true);
-    expect(s.runner.credits).toBe(0);
-    occurCheckpoint(
-      s,
-      "instruction",
-      "first credit pool empty",
-      [CR.checkpointConditionalAbilities],
-      "test",
-    );
     expect(s.runner.credits).toBe(1);
     expect(s.log.join("\n")).toContain("Order of Sol");
   });
@@ -410,5 +411,50 @@ describe("stored conditional triggers", () => {
     const bid = must(s, { type: "psi_runner_bid", amount: 0 });
     const revealed = must(bid, { type: "psi_corp_bid", amount: 0 });
     expect(revealed.corp.credits).toBe(6);
+  });
+
+  describe("two Bugs when the Corp draws a card (CR 9.2.8, 9.6.2)", () => {
+    /** Two Bugs whose ability is, for this test, to gain the Runner 1 credit. */
+    function twoBugs(): GameState {
+      const s = createInitialState();
+      for (const id of ["bug-1", "bug-2"]) {
+        putCard(s, "bug", "runner:installed");
+        s.cards[id]!.onCorpDrawCard = fx.do({
+          kind: "gain_credits",
+          side: "runner",
+          amount: 1,
+        });
+      }
+      s.runner.credits = 0;
+      return s;
+    }
+
+    it("both resolve when the first asks nothing", () => {
+      const s = twoBugs();
+      fireCorpDrewCards(s, ["hq-1"]);
+      expect(s.runner.credits).toBe(2);
+    });
+
+    it("one that waits resolves only when the open trace is over", () => {
+      const s = twoBugs();
+      createPendingAbilityInstance(s, {
+        abilityKey: "on-corp-draw-card",
+        sourceId: "bug-1",
+        controller: "runner",
+        mandatory: false,
+        payload: { kind: "on_corp_draw_card", drawnCardId: "hq-1" },
+      });
+      startTrace(
+        s,
+        s.corp.identityId,
+        3,
+        fx.do({ kind: "gain_credits", side: "corp", amount: 0 }),
+      );
+      resumePendingOnCorpDrawCard(s);
+      expect(s.runner.credits).toBe(0);
+      s.trace = null;
+      resumePendingOnCorpDrawCard(s);
+      expect(s.runner.credits).toBe(1);
+    });
   });
 });

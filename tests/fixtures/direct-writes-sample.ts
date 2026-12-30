@@ -18,8 +18,19 @@ export function sampleWrites(state: GameState): void {
   state.runner.credits -= 1;
   state.cards["sample"]!.recurringCredits = 0;
   state.badPublicityFund = (state.badPublicityFund ?? 0) - 1;
-  // Credits gained or placed are not counted.
+  // Tags given or removed by hand, not through tags.ts.
+  state.runner.tags += 1;
+  state.runner.tags = 0;
+  // Bad publicity given or removed by hand, not through badPublicity.ts.
+  state.corp.badPublicity = (state.corp.badPublicity ?? 0) + 1;
+  state.corp.badPublicity = 0;
+  // Power counters placed or removed by hand, not through powerCounters.ts.
+  state.cards["sample"]!.powerCounters =
+    (state.cards["sample"]!.powerCounters ?? 0) + 1;
+  state.cards["sample"]!.powerCounters = 0;
+  // Credits gained by hand, not through gainCredits.
   state.corp.credits += 1;
+  // Credits placed on a card are not counted.
   state.cards["sample"]!.hostedCredits =
     (state.cards["sample"]!.hostedCredits ?? 0) + 1;
   // An untracked property on an untracked type is not counted.

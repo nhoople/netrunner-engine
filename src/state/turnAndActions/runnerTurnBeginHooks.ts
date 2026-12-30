@@ -2,6 +2,7 @@
  * Runner turn-begin conditionals. Notes a pending mark list for 10.3.1a
  * (phase 3). Multiple Effect keys share one instruction checkpoint.
  */
+import { badPublicityConsidered } from "../keywordsAndCredits/badPublicity.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import type { GameState } from "../types/game.js";
 import type { StoredConditionalEffectKey } from "../types/pendingAbilities.js";
@@ -60,7 +61,7 @@ export function noteRunnerRigTurnBegin(state: GameState, cardId: string): void {
   if (!card) return;
   if (
     card.onTurnBeginIfCorpNoBadPublicity &&
-    (state.corp.badPublicity ?? 0) === 0
+    badPublicityConsidered(state) === 0
   ) {
     pushMark(state, {
       cardId,

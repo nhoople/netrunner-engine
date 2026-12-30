@@ -996,7 +996,7 @@
       "crossing": 2
     },
     "src/state/install/virusInstall.ts": { "minutes": 29.3 },
-    "src/state/keywordsAndCredits/badPublicityHooks.ts": { "minutes": 5.6 },
+    "src/state/keywordsAndCredits/badPublicity.ts": { "minutes": 5.6 },
     "src/state/keywordsAndCredits/corpCausedCreditLoss.ts": { "minutes": 8.2 },
     "src/state/keywordsAndCredits/costs.ts": {
       "minutes": 690.2,

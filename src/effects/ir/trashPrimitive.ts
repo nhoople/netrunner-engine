@@ -68,10 +68,10 @@ export type TrashPrimitive =
       pick: "first" | "choose";
     }
   /**
-   * Freelancer: trash up to `n` installed resources (decline or choose sequentially).
-   * `remaining` is internal for the recursive choice chain.
+   * Freelancer: choose up to `n` installed resources, then trash them together.
+   * `chosen` is what the engine adds as each is chosen.
    */
-  | { kind: "trash_up_to_n_resources"; n: number; remaining?: number }
+  | { kind: "trash_up_to_n_resources"; n: number; chosen?: string[] }
   /**
    * Paper Trail: trash every installed resource that has any of the listed
    * subtypes (e.g. connection / job).
@@ -110,9 +110,11 @@ export type TrashPrimitive =
     }
   /**
    * Trash any number of rezzed Corp cards; give the Runner 1 tag per
-   * card trashed (Mutually Assured Destruction). Iterative Corp choice.
+   * card trashed (Mutually Assured Destruction). The Corp chooses the cards
+   * one at a time (`chosen`, then `done`); they are trashed together
+   * (CR 9.12.2a).
    */
-  | { kind: "trash_any_rezzed_give_tags" }
+  | { kind: "trash_any_rezzed_give_tags"; chosen?: string[]; done?: boolean }
   /** Leaf: trash one looked R&D card during Cultivate. */
   | { kind: "trash_cultivate_looked"; cardId: string }
   | { kind: "trash_self" }
@@ -121,7 +123,15 @@ export type TrashPrimitive =
    * ice id, trash self, then derez host if it is rezzed ice.
    */
   | { kind: "trash_self_and_derez_host" }
-  | { kind: "trash_attacked_server_root" }
+  /**
+   * `costsPaidFor`, `notPaidFor`: the engine sets them as the Runner answers
+   * for each card with an additional cost to trash (CR 1.16.10a).
+   */
+  | {
+      kind: "trash_attacked_server_root";
+      costsPaidFor?: string[];
+      notPaidFor?: string[];
+    }
   | { kind: "trash_installed_runner"; pick: "first" | "choose" }
   /**
    * May trash 1 card from grip to draw 1 (Abaasy). Decline / empty grip = no-op.
@@ -197,7 +207,8 @@ export type TrashPrimitive =
   /** Whistleblower: may trash self to name; steal that agenda ignoring costs. */
   | { kind: "may_trash_name_agenda_steal_ignore_costs" }
   /** Trash a specific Corp installed card (ice / asset / upgrade / agenda). */
-  | { kind: "trash_corp_card"; cardId: string }
+  /** `additionalCostPaid`: the engine sets it once the Runner paid (CR 1.16.10c). */
+  | { kind: "trash_corp_card"; cardId: string; additionalCostPaid?: true }
   /**
    * May trash another Corp installed card (Svyatogor / Extract / Stavka).
    * Opens a Corp choice when ≥1 eligible target exists; decline is always
@@ -225,20 +236,18 @@ export type TrashPrimitive =
       then?: Effect;
     }
   /**
-   * Chain Reaction: trash `count` installed Corp cards; chooser picks each.
-   * Recursive: after each trash, require remaining count.
+   * Chain Reaction: trash `count` installed Corp cards, all chosen before
+   * any is trashed (CR 1.15.2). `costsPaidFor`, `notPaidFor`: as for
+   * `trash_attacked_server_root`.
    */
   | {
       kind: "trash_n_installed_corp";
       count: number;
       chooser: "runner" | "corp";
-    }
-  /** Leaf: trash one Corp card then continue trash_n with remaining. */
-  | {
-      kind: "trash_corp_card_then_trash_n";
-      cardId: string;
-      remaining: number;
-      chooser: "runner" | "corp";
+      /** Engine-set: the targets chosen so far (CR 1.15.2e). */
+      alreadyChosen?: string[];
+      costsPaidFor?: string[];
+      notPaidFor?: string[];
     }
   /**
    * Trash 1 installed Runner card with printed install cost ≤
@@ -279,6 +288,8 @@ export type TrashPrimitive =
       cardId: string;
       /** The ability revealed the card, so it goes to Archives faceup (CR 1.21.6, 4.4.6b). */
       revealed?: boolean;
+      /** It was revealed before this trash, which leaves it faceup (CR 1.21.6, 4.4.6b). */
+      faceup?: boolean;
     }
   | { kind: "trash_rezzed_ice_additional_cost" }
   | { kind: "trash_per_tag" }
@@ -300,7 +311,12 @@ export type TrashPrimitive =
   | { kind: "trash_remote_root" }
   | { kind: "trash_all_resources_unless_remove_bad_publicity" }
   | { kind: "trash_all_resources" }
-  | { kind: "trash_all_installed_corp_cards" }
+  /** `costsPaidFor`, `notPaidFor`: as for `trash_attacked_server_root`. */
+  | {
+      kind: "trash_all_installed_corp_cards";
+      costsPaidFor?: string[];
+      notPaidFor?: string[];
+    }
   | { kind: "trash_installed_prevent_damage"; amount: number }
   | { kind: "trash_own_installed"; cardId: string }
   | {
@@ -309,7 +325,8 @@ export type TrashPrimitive =
       cardIds?: string[];
     }
   | { kind: "trash_rezzed_gain_trash_cost" }
-  | { kind: "trash_rezzed_paying_trash_cost" }
+  /** Political Operative: `x` is the X its payer chose and paid. */
+  | { kind: "trash_rezzed_paying_trash_cost"; x?: number }
   | { kind: "trash_political_operative_resolve"; cardId: string }
   | { kind: "trash_stack_pick"; cardId: string }
   /** Salem's Hospitality: reveal the grip, trash the cards with this title. */
@@ -323,7 +340,7 @@ export type TrashPrimitive =
   | { kind: "trash_hq_draw"; amount?: number }
   /** 23 Seconds (23s) Flashpoint */
   | { kind: "trash_null_grip_lower_encountered_ice_strength"; amount?: number }
-  | { kind: "trash_null_grip_card_resolve"; cardId: string; amount?: number }
+  | { kind: "trash_null_grip_card_resolve"; cardId: string; amount: number }
   | { kind: "trash_hellion_beta_two_installed_non_program" }
   | { kind: "trash_hellion_beta_pick"; cardId: string; remaining: number }
   | { kind: "trash_frantic_coding_looked"; lookedIds: string[] }
@@ -378,8 +395,8 @@ export type TrashPrimitive =
   | { kind: "trash_sadaka_hq_resolve"; cardId: string }
   | { kind: "trash_sadaka_resource"; cardId: string }
   | { kind: "trash_installed_not_matching_runner_identity_faction" }
-  | { kind: "trash_any_rezzed_gain_3_each" }
-  | { kind: "trash_rezzed_card"; cardId: string }
+  /** The same choice of cards, for 3 credits each (Liquidation). */
+  | { kind: "trash_any_rezzed_gain_3_each"; chosen?: string[]; done?: boolean }
   | { kind: "trash_chronos_pick"; cardId: string }
   | { kind: "trash_hq_gain_credits" }
   | { kind: "trash_hq_tick" }

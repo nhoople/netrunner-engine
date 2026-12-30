@@ -2,9 +2,11 @@
  * Pending ability instances, checkpoint diffs, reaction windows, lingering
  * registry, and damage expected-effects (CR 9.6 / 9.9.2 / 9.10 / 10.3).
  */
+import { takeBadPublicity } from "../../../src/state/keywordsAndCredits/badPublicity.js";
 import { resumePendingOnCorpDrawCard } from "../../../src/state/triggers/storedTriggers.js";
 import { moveCard } from "../../../src/state/zones.js";
 import { putCard, setZone } from "../../helpers/setup.js";
+import { noteRunnerRigTurnBegin } from "../../../src/state/turnAndActions/runnerTurnBeginHooks.js";
 import { openAsChoice, identityZone } from "../../rulings/rulings-helpers.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -1897,9 +1899,35 @@ describe("checkpoint snapshot / diff (CR 10.3.1a / 9.6.6a)", () => {
     ).toBe(true);
   });
 
-  it("marks Runner turn-begin at 10.3.1a (phase 3 scanner)", async () => {
-    const { noteRunnerRigTurnBegin } =
-      await import("../../../src/state/turnAndActions/runnerTurnBeginHooks.js");
+  it('"when your turn begins, if the Corp has no bad publicity" is met only with none (CR 9.6.5c, 10.6.1)', () => {
+    const met = (badPublicity: number) => {
+      const s = createInitialState();
+      const { id } = putCard(s, "daily-casts", "runner:installed", {
+        id: "casts",
+      });
+      s.cards[id]!.onTurnBegin = undefined;
+      // No card in the pinned catalog has the ability yet.
+      s.cards[id]!.onTurnBeginIfCorpNoBadPublicity = fx.gainCredits(
+        "runner",
+        1,
+      );
+      s.corp.badPublicity = badPublicity;
+      noteRunnerRigTurnBegin(s, id);
+      return s.turn.runnerTurnBeginPending ?? [];
+    };
+    expect(met(0)).toEqual([
+      {
+        cardId: "casts",
+        controller: "runner",
+        abilityKey: "on-turn-begin-if-corp-no-bp",
+        effectKey: "onTurnBeginIfCorpNoBadPublicity",
+        logLine: expect.stringMatching(/^Daily Casts .*no bad publicity/),
+      },
+    ]);
+    expect(met(1)).toEqual([]);
+  });
+
+  it("marks Runner turn-begin at 10.3.1a (phase 3 scanner)", () => {
     const s = createInitialState();
     const aesop = instantiateCard(
       "aesops-pawnshop",
@@ -4871,10 +4899,7 @@ describe("misc conditionals pending (CR 9.6.2)", () => {
     expect(s.pendingAbilities).toHaveLength(0);
   });
 
-  it("marks first / each bad-publicity take at 10.3.1a (phase 3 scanner)", async () => {
-    const { fireFirstBadPublicityTake } =
-      await import("../../../src/state/keywordsAndCredits/badPublicityHooks.js");
-
+  it("marks first / each bad-publicity take at 10.3.1a", () => {
     const s = createInitialState();
     const editorial = instantiateCard(
       "editorial-division-ad-nihilum",
@@ -4903,10 +4928,9 @@ describe("misc conditionals pending (CR 9.6.2)", () => {
     s.corp.credits = 0;
     s.runner.credits = 0;
 
-    fireFirstBadPublicityTake(s, 1);
-    expect(s.turn.firstBadPublicityMetPending).toBe(true);
-    expect(s.turn.corpBadPublicityTakeEventsPending).toBe(1);
-    expect(s.turn.firstBadPublicityTakeUsedThisTurn).toBe(false);
+    takeBadPublicity(s, 1);
+    expect(s.corp.badPublicity).toBe(1);
+    expect(s.turn.badPublicityTakesThisTurn).toBe(1);
     expect(s.corp.credits).toBe(0);
     expect(s.runner.credits).toBe(0);
 
@@ -4917,9 +4941,6 @@ describe("misc conditionals pending (CR 9.6.2)", () => {
       [CR.checkpointConditionalAbilities],
       "test",
     );
-    expect(s.turn.firstBadPublicityTakeUsedThisTurn).toBe(true);
-    expect(s.turn.firstBadPublicityMetPending).toBe(false);
-    expect(s.turn.corpBadPublicityTakeEventsPending).toBe(0);
     expect(
       s.log.some((line) =>
         line.includes(
@@ -4930,16 +4951,15 @@ describe("misc conditionals pending (CR 9.6.2)", () => {
     expect(
       s.log.some((line) =>
         line.includes(
-          "Raymond Flint becomes pending — Corp took bad publicity",
+          "Raymond Flint becomes pending — the Corp took bad publicity",
         ),
       ),
     ).toBe(true);
     expect(s.corp.credits).toBe(1);
     expect(s.runner.credits).toBe(1);
 
-    fireFirstBadPublicityTake(s, 1);
-    expect(s.turn.firstBadPublicityMetPending).toBe(false);
-    expect(s.turn.corpBadPublicityTakeEventsPending).toBe(1);
+    takeBadPublicity(s, 1);
+    expect(s.turn.badPublicityTakesThisTurn).toBe(2);
     occurCheckpoint(
       s,
       "instruction",

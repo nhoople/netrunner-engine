@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is search.
  * The effect switch in eval.ts dispatches here.
  */
+import { canPlayByAbility } from "../../legality/abilityPlays.js";
 import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import { lookAtCards, revealCards } from "../../state/visibility/reveal.js";
 import { askToSearch } from "./askToSearch.js";
@@ -1069,12 +1070,13 @@ export function applySearchKinds(
       // Mumbad City Hall: "Search R&D for an alliance card, reveal it, and
       // play or install it (paying all costs). Shuffle R&D." The Corp may
       // find nothing (CR 8.7.2e), and R&D is shuffled before the card is
-      // revealed (CR 8.7.3). Playing or installing the card waits for the
-      // Corp install and operation play procedures (areas 5 and 11); until
-      // then it is added to HQ.
+      // revealed (CR 8.7.3). A card the Corp could neither play nor install
+      // cannot be found (CR 8.7.2b).
       if (!action.cardIds) {
-        const alliance = state.corp.deck.filter((id) =>
-          (state.cards[id]?.subtypes ?? []).includes("alliance"),
+        const alliance = state.corp.deck.filter(
+          (id) =>
+            state.cards[id].subtypes?.includes("alliance") &&
+            (canPlayByAbility(state, id) || corpCanInstallByAbility(state, id)),
         );
         // The searcher looks at every card in R&D (CR 8.7.1).
         lookAtCards(state, [...state.corp.deck], sourceId, "corp");
@@ -1095,6 +1097,12 @@ export function applySearchKinds(
         (state.cards[id]?.subtypes ?? []).includes("alliance"),
       );
       const pick = found[0];
+      if (pick && state.cards[pick]!.type === "operation") {
+        return evalEffect(
+          ctx,
+          fx.do({ kind: "play_resolve", cardId: pick, reveal: true }),
+        );
+      }
       if (
         pick &&
         state.corp.deck.includes(pick) &&
@@ -1537,12 +1545,12 @@ export function applySearchKinds(
           // A deck search may find nothing (CR 8.7.2e). The grip is not a
           // deck: "Find nothing" is offered there only when no program can
           // be installed, and the count stays hidden (CR 10.2.2a).
-          ...(action.zone === "stack" ||
-          (action.zone === "grip" && cands.length === 0)
+          ...(action.zone === "stack" || cands.length === 0
             ? [
                 {
                   id: "muse-none",
                   label: "Find nothing",
+                  // Stryker disable next-line StringLiteral: equivalent: no card has either id, so nothing is found
                   effect: pickEffect(""),
                 },
               ]
@@ -1551,10 +1559,13 @@ export function applySearchKinds(
         // Outside the heap, how many programs qualify is hidden
         // (CR 8.7.2e, 10.2.2a).
         ...(action.zone === "heap"
-          ? {
+          ? // Stryker disable next-line ObjectLiteral: log line only; tests check state, not the log (log-reading baseline)
+            {
+              // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
               logLine: `Muse — choose non-daemon program from the heap (${cands.length}).`,
             }
           : {
+              // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
               logLine: `Muse — choose a non-daemon program from the ${action.zone}.`,
               optionCountHidden:
                 action.zone === "stack" || !gripRevealed(state),

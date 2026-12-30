@@ -1,8 +1,8 @@
 import { applyBreakerDef, applyIceDef } from "../../cards/stubs.js";
+import { gameStartIsStartingAmounts } from "./startingAmounts.js";
 import { instantiateCard } from "../../cards/instantiateCard.js";
 import { START_STEP, STEPS, cursorFrom } from "../../timing/graph.js";
 import { emptyTurnBookkeeping } from "../turnAndActions/turn.js";
-import { recomputeRunnerLink } from "../hostingAndTrash/trashHooks.js";
 import { DEFAULT_RNG_SEED, seedRng } from "../rng.js";
 import type { CardInstance } from "../types/card.js";
 import type { GameConfig, GameState } from "../types/game.js";
@@ -20,7 +20,6 @@ function player(side: "corp" | "runner", identityId: string): PlayerState {
     identityId,
     tags: 0,
     coreDamage: 0,
-    link: side === "runner" ? 0 : 0,
     memoryLimit: side === "runner" ? 4 : 0,
     deck: [],
     hand: [],
@@ -135,7 +134,6 @@ export function createInitialState(
   state.runner.deck = [...runnerDeck];
   state.runner.hand = ["runner-program-1"];
   if (config.seed !== undefined) seedRng(state, config.seed);
-  recomputeRunnerLink(state);
   return state;
 }
 
@@ -201,7 +199,6 @@ export function emptyGameState(
     playedRunEventId: null,
     pendingScoreAgendaId: null,
     pendingStealAgendaId: null,
-    pendingTrashAccessedCardId: null,
     deferAfterBasicAction: false,
     runnerAllottedClicksDeltaNextTurn: 0,
     corpAllottedClicksDeltaNextTurn: 0,
@@ -238,6 +235,8 @@ export function emptyGameState(
 export function fireOnGameStartSetup(state: GameState): void {
   const idCard = state.cards[state.corp.identityId];
   if (!idCard?.onGameStart || state.turn.gameStartSetupFired) return;
+  // What the Corp starts with is already in place (CR 1.6.1a).
+  if (gameStartIsStartingAmounts(idCard)) return;
   state.turn.gameStartSetupFired = true;
   noteStoredConditionals(state, [
     {

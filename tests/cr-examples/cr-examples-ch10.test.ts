@@ -2,6 +2,7 @@
  * Comprehensive Rules examples from chapter 10.
  * Each test plays that example's board.
  */
+import { setLink } from "../helpers/setup.js";
 import { moveCard } from "../../src/state/zones.js";
 import { replaceIdentity } from "../helpers/setup.js";
 import { setZone } from "../helpers/setup.js";
@@ -743,7 +744,7 @@ describe("CR examples, chapter 10", () => {
     const low = createInitialState();
     gemini(low);
     grip(low);
-    low.runner.link = 0;
+    setLink(low, 0);
     const lowTrace = evalEffect(
       { state: low, sourceId: "gem-1" },
       fx.do({ kind: "trace_subroutine" }),
@@ -754,7 +755,7 @@ describe("CR examples, chapter 10", () => {
     const missed = createInitialState();
     gemini(missed);
     grip(missed);
-    missed.runner.link = 3;
+    setLink(missed, 3);
     const missedTrace = evalEffect(
       { state: missed, sourceId: "gem-1" },
       fx.do({ kind: "trace_subroutine" }),
@@ -765,7 +766,7 @@ describe("CR examples, chapter 10", () => {
     const strongFail = createInitialState();
     gemini(strongFail);
     grip(strongFail);
-    strongFail.runner.link = 6;
+    setLink(strongFail, 6);
     strongFail.corp.credits = 5;
     const whenDetermined = fx.do({ kind: "trace_when_determined" });
     startTrace(

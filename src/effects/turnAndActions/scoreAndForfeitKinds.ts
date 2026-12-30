@@ -2,6 +2,8 @@
  * Primitive kinds for scoring and forfeiting agendas. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
+import { runnerIsTagged } from "../../state/keywordsAndCredits/tags.js";
 import { markFaceupWithoutRez } from "../../state/rez/active.js";
 import {
   removeCardFromCurrentZone,
@@ -98,24 +100,36 @@ export function applyScoreAndForfeitKinds(
 
     case "score_profiteering_on": {
       const options = [0, 1, 2, 3].map((n) => {
-        const effects: Effect[] = [];
-        if (n > 0) {
-          effects.push({
-            op: "do",
-            action: { kind: "give_bad_publicity", amount: n },
-          });
-        }
-        effects.push({
-          op: "do",
-          action: { kind: "gain_credits", side: "corp", amount: n * 5 },
-        });
+        // "For each bad publicity taken this way": none that a trace prevented
+        // (CR 9.9.5b, 9.12.2c), and nothing to gain when none is taken.
+        const effects: Effect[] =
+          // Stryker disable next-line ConditionalExpression: equivalent: taking 0 and gaining credits for none taken do nothing
+          n === 0
+            ? []
+            : [
+                {
+                  op: "do",
+                  action: { kind: "give_bad_publicity", amount: n },
+                },
+                {
+                  op: "do",
+                  action: {
+                    kind: "gain_credits",
+                    // Stryker disable next-line StringLiteral: equivalent: the tally names who gains
+                    side: "corp",
+                    amount: 0,
+                    tally: { count: "bad_publicity_taken_this_way", per: 5 },
+                  },
+                },
+              ];
         return {
           id: `profiteering-${n}`,
           label:
             n === 0
               ? "Take no bad publicity"
               : `Take ${n} bad publicity — gain ${n * 5}¢`,
-          effect: { op: "seq" as const, effects },
+          // Two printed sentences: what taking it triggers comes first.
+          effect: { op: "seq" as const, effects, oneInstruction: false },
         };
       });
       openPendingChoose(state, {
@@ -391,7 +405,7 @@ export function applyScoreAndForfeitKinds(
         if (!card) continue;
         if (
           card.onScoreIfRunnerTaggedPlaceAgendaCounter &&
-          (state.runner.tags ?? 0) <= 0
+          !runnerIsTagged(state)
         ) {
           log(
             state,
@@ -574,7 +588,7 @@ export function applyScoreAndForfeitKinds(
         }
       }
       if (n > 0) {
-        state.corp.credits += n;
+        gainCredits(state, "corp", n, sourceId);
         log(state, `Encrypted Portals — gain ${n}¢ for rezzed code gates.`);
       }
       return { ok: true };
@@ -676,7 +690,6 @@ export function applyScoreAndForfeitKinds(
       removeCardFromCurrentZone(state, sourceId);
       state.runner.scoreArea.push(sourceId);
       source.zone = "runner:score";
-      markFaceupWithoutRez(source);
       log(
         state,
         `Liberated Chela — add to Runner score area as a ${pts}-point agenda.`,

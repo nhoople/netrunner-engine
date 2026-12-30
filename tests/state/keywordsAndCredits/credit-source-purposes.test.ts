@@ -8,6 +8,8 @@
  * faceup, and each has 2 credits, since how they got there is not what this
  * table is about.
  */
+import { checkpointAfterInstruction } from "../../../src/legality/checkpoints.js";
+import { loadCounters } from "../../../src/state/keywordsAndCredits/loadAndEmpty.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   assertCardsPinnedTag,
@@ -560,10 +562,14 @@ describe("Miss Bones: when it is empty, trash it", () => {
   it("is trashed once its last credit is spent, and not before", () => {
     const s = runnerBoard("miss-bones", "hosted");
     s.runner.credits = 0;
+    s.cards["paying"]!.hostedCredits = 0;
+    loadCounters(s, s.cards["paying"]!, "hostedCredits", 2);
     const use = { for: "trash", cardId: "heinlein-grid-1" } as const;
     expect(spendCredits(s, "runner", 1, use)).toBe(true);
+    checkpointAfterInstruction(s, "test");
     expect(s.cards["paying"]!.zone).toBe("runner:installed");
     expect(spendCredits(s, "runner", 1, use)).toBe(true);
+    checkpointAfterInstruction(s, "test");
     expect(s.cards["paying"]!.zone).toBe("runner:heap");
   });
 });

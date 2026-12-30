@@ -34,6 +34,8 @@
  * CR 10.3.2 is checked after the frame closes and stays closed when nothing
  * is marked pending.
  */
+import { runnerLink } from "../../src/state/keywordsAndCredits/link.js";
+import { setLink } from "../helpers/setup.js";
 import { HQ_RANDOM_CANDIDATE } from "../../src/state/access/candidateZones.js";
 import { setZone } from "../helpers/setup.js";
 import { moveCard } from "../../src/state/zones.js";
@@ -230,7 +232,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     setZone(s, "runner:grip", ["jak-1"]);
     s.runner.credits = 5;
     s.runner.clicks = 1;
-    s.runner.link = 2;
+    setLink(s, 2);
     s.cards[s.runner.identityId]!.link = 2;
     s.activeSide = "runner";
     s.timingKey = "runner.takeAction";
@@ -246,7 +248,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     expect(s.log[active]).toContain(CR.sourceInstallCost.number);
     expect(installed).toBeLessThan(active);
     expect(s.runner.credits).toBe(4);
-    expect(s.runner.link).toBe(2);
+    expect(runnerLink(s)).toBe(2);
     expect(s.cards["jak-1"]?.zone).toBe("runner:installed");
     expect(s.runner.hand).toEqual([]);
     expect(s.pendingChoice).toBeNull();
@@ -2699,7 +2701,7 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     s = must(s, { type: "basic_gain_credit" });
     expect(s.corp.discardPile).toContain("wall-1");
     expect(s.cards["wall-1"]!.hostId).toBeUndefined();
-    expect(s.cards["ag-1"]!.agendaCounters).toBe(0);
+    expect(s.cards["ag-1"]!.agendaCounters ?? 0).toBe(0);
     expect(s.log.join("\n")).toContain(
       `Hosted on agendas checked (CR ${CR.checkpointHostedOnAgenda.number}); 2 trashed.`,
     );
@@ -2843,8 +2845,8 @@ describe("instruction checkpoints (CR 9.11.1)", () => {
     s.cards["ice-1"] = ice;
     setZone(s, "corp:archives", ["ice-1"]);
     s = must(s, { type: "basic_gain_credit" });
-    expect(s.cards["ice-1"]!.powerCounters).toBe(0);
-    expect(s.cards["ice-1"]!.advancementCounters).toBe(0);
+    expect(s.cards["ice-1"]!.powerCounters ?? 0).toBe(0);
+    expect(s.cards["ice-1"]!.advancementCounters ?? 0).toBe(0);
     expect(s.log.join("\n")).toContain(
       `Discard pile counters checked (CR ${CR.checkpointDiscardPileCounters.number}); 3 return to the bank.`,
     );

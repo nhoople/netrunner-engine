@@ -19,8 +19,8 @@
  * - `known(corp,facedown card is a resource)`: whether the Corp's view or the
  *   moves it is offered differ from what they are when the facedown card is
  *   an event.
- * - `known(corp,runner grip)`: whether the Corp's view shows every card in
- *   the grip.
+ * - `known(<seat>,runner grip)`: whether the seat's own view (`corp` or
+ *   `spectator`) shows every card in the grip.
  * - `serverCards(remote)`: the titles of the cards the engine lists in the
  *   root of the remote server or protecting it.
  * - `server.exists(remote)`: whether the engine still has that server.
@@ -29,7 +29,6 @@
  */
 import { getPublicView, legalActions } from "../../src/index.js";
 import type { Action, GameState, ServerId } from "../../src/index.js";
-import { recomputeRunnerLink } from "../../src/state/hostingAndTrash/trashHooks.js";
 import { engineIdView } from "../helpers/seatView.js";
 import type { Driver } from "./driving.js";
 import {
@@ -138,7 +137,6 @@ function fill(b: Board, hq: number, rd: number): void {
  * turn, and the Runner's turn begins. The caller sets the credits after.
  */
 function underCerebralStatic(b: Board): GameState {
-  recomputeRunnerLink(b.s);
   const [current] = b.hq("cerebral-static");
   return runnerTurnBegins(take(b.s, "play_operation", current));
 }
@@ -159,9 +157,15 @@ function gallery(r: Report): Board {
   return b;
 }
 
+/** Thunder Art Gallery asks whether to install, then which card. */
+function galleryInstall(s: GameState): GameState {
+  return option(s, "Install a card") ? choose(s, "Install a card") : s;
+}
+
 const removeTagThunderArt: Driver = (r) => {
   let s = take(gallery(r).s, "basic_remove_tag");
   r.snap("remove", s);
+  s = galleryInstall(s);
   r.fact("legal(install)", Boolean(option(s, "Daily Casts")), "install");
   s = on(choose(s, "Daily Casts"));
   r.snap("install", s);
@@ -175,7 +179,7 @@ const removeTagOrder: Driver = (r) => {
   r.snap("remove", s);
   r.fact("chooser(remove)", chooser(s), "remove");
   if (!option(s, "Daily Casts")) s = on(choose(s, "Thunder Art Gallery"));
-  s = on(choose(s, "Daily Casts"));
+  s = on(choose(galleryInstall(s), "Daily Casts"));
   r.snap("runner-answers", s);
   const draw = chooser(s) === "corp" && Boolean(option(s, "Draw"));
   r.fact("legal(corp-answers)", draw, "corp-answers");
@@ -185,7 +189,7 @@ const removeTagOrder: Driver = (r) => {
 const trashActionJarogniew: Driver = (r) => {
   const b = new Board(r, "corp", 5);
   const mercs = b.rig("jarogniew-mercs");
-  b.card(mercs).powerCounters = 4;
+  b.loaded(mercs, "powerCounters", 4);
   b.rig("daily-casts");
   b.s.runner.tags = 1;
   const legal = playable(b.s, "basic_trash_resource", mercs);
@@ -207,6 +211,8 @@ const sebastiaoMrStone: Driver = (r) => {
   r.fact("legal(install)", Boolean(option(s, "Kati Jones")), "install");
   s = choose(s, "Kati Jones");
   r.snap("install", s);
+  // Nobody has a decision between the install and the damage.
+  r.cannotObserve("runner.grip", "the damage follows in the same step");
   r.snap(
     "damage",
     on(s, (x) => atAction(x) || atEncounter(x)),
@@ -253,18 +259,21 @@ const facedownResource: Driver = (r) => {
   r.snap("trash-wasteland", on(make(s, "basic_trash_resource", wasteland)));
 };
 
-const paparazziHarishchandra: Driver = (r) => {
-  const b = new Board(r, "runner");
-  b.identity("corp", "harishchandra-ent-where-youre-the-star");
-  b.rig("paparazzi");
-  const grip = b.grip("sure-gamble", "daily-casts");
-  r.snap("look", b.s);
-  const seen = engineIdView(b.s, "corp").opponent.revealedHand ?? [];
-  r.fact(
-    "known(corp,runner grip)",
-    grip.every((id) => seen.includes(id)),
-  );
-};
+/** The grip Harishchandra Ent. keeps revealed, as `viewer` sees it. */
+const paparazziHarishchandra =
+  (viewer: "corp" | "spectator"): Driver =>
+  (r) => {
+    const b = new Board(r, "runner");
+    b.identity("corp", "harishchandra-ent-where-youre-the-star");
+    b.rig("paparazzi");
+    const grip = b.grip("sure-gamble", "daily-casts");
+    r.snap("look", b.s);
+    const seen = engineIdView(b.s, viewer).opponent.revealedHand ?? [];
+    r.fact(
+      `known(${viewer},runner grip)`,
+      grip.every((id) => seen.includes(id)),
+    );
+  };
 
 const acmeZonaSul: Driver = (r) => {
   const b = new Board(r, "runner");
@@ -288,7 +297,16 @@ const installTagged =
     b.s.runner.tags = tags;
     const legal = Boolean(playable(b.s, "basic_install", card));
     r.fact("legal(install)", legal, "install");
-    r.snap("install", on(make(b.s, "basic_install", card)));
+    let s = on(make(b.s, "basic_install", card));
+    // Two cards' abilities may wait at once: the Runner orders them (CR 9.2.8d).
+    if (s.pendingChoice?.options[0])
+      s = on(
+        raw(s, {
+          type: "choose_option",
+          optionId: s.pendingChoice.options[0].id,
+        }),
+      );
+    r.snap("install", s);
   };
 
 const exposeIreress: Driver = (r) => {
@@ -345,7 +363,10 @@ const editorialFlint: Driver = (r) => {
     s = on(choose(s, "unless-instruction"));
   }
   r.snap("accident", s);
-  r.fact("chooser(accident)", chooser(s), "accident");
+  r.cannotObserve(
+    "chooser(accident)",
+    "Raymond Flint's ability is the only one the Runner has and an empty HQ asks nothing, so the engine goes on to the Corp's question in the same step",
+  );
   const mark = accessMark(s);
   if (chooser(s) === "runner") s = on(choose(s, "Raymond Flint"));
   r.snap("flint", s);
@@ -520,7 +541,6 @@ const maliaMaxwellJames: Driver = (r) => {
   b.s.corp.credits = 10;
   b.identity("runner", NO_LINK);
   const james = b.rig("maxwell-james");
-  recomputeRunnerLink(b.s);
   const [malia, server] = b.remote("malia-z0l0k4");
   let s = on(
     runnerWindow(b.s),
@@ -735,7 +755,6 @@ const forgerMemory: Driver = (r) => {
   b.rig("mimic");
   b.rig("zu-13-key-master");
   b.s.runner.tags = 1;
-  recomputeRunnerLink(b.s);
   let s = runnerWindow(b.s);
   s = raw(
     s,
@@ -809,7 +828,6 @@ function contactPosition(r: Report) {
   const access = b.rig("access-to-globalsec");
   const contact = b.rig("underworld-contact");
   b.rig("dr-lovegood");
-  recomputeRunnerLink(b.s);
   b.s.runner.credits = 1;
   return { b, access, contact };
 }
@@ -832,11 +850,129 @@ const lovegoodDailyCasts: Driver = (r) => {
   const b = new Board(r, "corp");
   b.rig("dr-lovegood");
   const casts = b.rig("daily-casts");
-  b.card(casts).hostedCredits = 2;
+  b.loaded(casts, "hostedCredits", 2);
   b.s.runner.credits = 20;
   const s = lovegood(b, casts);
   r.snap("lovegood", s);
   r.snap("done", on(s));
+};
+
+/** The basic action to remove a tag, for a Runner tagged with no tag. */
+const removeNoTag: Driver = (r) => {
+  const b = new Board(r, "runner", 4);
+  b.rig("paparazzi");
+  b.s.runner.credits = 5;
+  const legal = playable(b.s, "basic_remove_tag");
+  r.fact("legal(remove-tag)", Boolean(legal), "remove-tag");
+  r.snap("remove-tag", make(b.s, "basic_remove_tag"));
+};
+
+/** Daily Casts was installed first, then Jarogniew Mercs; the Runner has 1 tag. */
+function besideMercs(r: Report, operation: string) {
+  const b = new Board(r, "corp");
+  const casts = b.rig("daily-casts");
+  const mercs = b.rig("jarogniew-mercs");
+  b.s.runner.tags = 1;
+  const [card] = b.hq(operation);
+  return { casts, mercs, s: take(b.s, "play_operation", card) };
+}
+
+const allSeeingMercs: Driver = (r) => {
+  const { s } = besideMercs(r, "the-all-seeing-i");
+  r.snap("play", on(choose(s, "Trash all")));
+};
+
+const freelancerMercs: Driver = (r) => {
+  const { casts, mercs, s: played } = besideMercs(r, "freelancer");
+  r.snap("play", played);
+  let s = choose(played, casts);
+  r.snap("choose-first", s);
+  r.fact("legal(choose-second)", Boolean(option(s, mercs)), "choose-second");
+  s = choose(s, mercs);
+  r.snap("choose-second", s);
+  r.snap("resolve", on(s));
+};
+
+/** Zealous Judge gives the Runner 1 tag on the Corp's turn. */
+function judged(b: Board): GameState {
+  const [judge] = b.remote("zealous-judge", true);
+  return on(take(b.s, "use_paid_ability", judge), tagsImminent);
+}
+
+const noOneHomeThunder: Driver = (r) => {
+  const b = new Board(r, "corp");
+  const home = b.rig("no-one-home");
+  b.rig("thunder-art-gallery");
+  b.grip("sure-gamble", "daily-casts");
+  b.s.runner.credits = 10;
+  let s = judged(b);
+  r.snap("tag", s);
+  s = choose(take(s, "use_paid_ability", home), "Trace");
+  // The engine still resolves this trace[0] by itself, with nobody spending.
+  if (s.trace) {
+    s = raw(s, { type: "boost_trace", credits: 0 });
+    s = raw(s, { type: "spend_link", amount: 1 });
+    s = take(s, "resolve_trace");
+  }
+  r.snap("no-one-home", s);
+  s = galleryInstall(s);
+  r.fact("legal(thunder)", Boolean(option(s, "Daily Casts")), "thunder");
+  r.snap("thunder", on(choose(s, "Daily Casts")));
+};
+
+const jesminderThunderDecoy: Driver = (r) => {
+  const b = new Board(r, "runner");
+  b.identity("runner", "jesminder-sareen-girl-behind-the-curtain");
+  b.rig("thunder-art-gallery");
+  const [decoy] = b.grip("decoy");
+  b.s.runner.credits = 10;
+  const [ghost, server] = b.remote("ghost-branch");
+  b.card(ghost).advancementCounters = 2;
+  let s = on(run(b.s, server));
+  s = on(choose(s, "tag"), tagsImminent);
+  r.snap("tags", s);
+  s = galleryInstall(s);
+  r.fact("legal(thunder)", Boolean(option(s, "Decoy")), "thunder");
+  s = choose(s, "Decoy");
+  r.snap("thunder", s);
+  s = useDecoy(r, s, decoy!);
+  r.snap("decoy", s);
+  r.snap("resolve", on(s));
+};
+
+const twoDecoys: Driver = (r) => {
+  const b = new Board(r, "corp");
+  const first = b.rig("decoy");
+  const second = b.rig("decoy");
+  let s = judged(b);
+  r.snap("tag", s);
+  s = take(s, "use_paid_ability", first);
+  r.snap("first-decoy", s);
+  const legal = playable(s, "use_paid_ability", second);
+  r.fact("legal(second-decoy)", Boolean(legal), "second-decoy");
+  if (legal) s = raw(s, legal);
+  r.snap("second-decoy", s);
+  r.snap("resolve", on(s));
+};
+
+const qianjuPrevention: Driver = (r) => {
+  const b = new Board(r, "corp", 1);
+  b.rig("qianju-pt");
+  fill(b, 0, 3);
+  const [judge] = b.remote("zealous-judge", true);
+  const [brother] = b.hq("big-brother");
+  let s = runnerTurnBegins(b.s, ["accept"]);
+  r.snap("lose-click", s);
+  s = corpTurnBegins(s);
+  // Big Brother can only be played against a tagged Runner, so the Runner is
+  // given a tag for that moment only.
+  s.runner.tags = 1;
+  s = take(s, "play_operation", brother);
+  s.runner.tags -= 1;
+  s = on(s);
+  r.snap("two-tags", s);
+  s.corp.credits = 5;
+  r.snap("one-tag", on(take(s, "use_paid_ability", judge)));
 };
 
 export const drivers: Record<string, Driver> = {
@@ -846,7 +982,9 @@ export const drivers: Record<string, Driver> = {
   "1.15.2b-trash-action-jarogniew": trashActionJarogniew,
   "9.2.8b-sebastiao-mr-stone": sebastiaoMrStone,
   "8.1.4a-facedown-resource": facedownResource,
-  "10.5.2-paparazzi-harishchandra": paparazziHarishchandra,
+  "10.5.2-paparazzi-harishchandra": paparazziHarishchandra("corp"),
+  "10.5.2-paparazzi-harishchandra-spectator":
+    paparazziHarishchandra("spectator"),
   "9.6.7-acme-zona-sul": acmeZonaSul,
   "9.6.7-tagged-resource-installed#a": installTagged("rachel-beckman", 10, 1),
   "9.6.7-tagged-resource-installed#b": installTagged("zona-sul-shipping", 5, 1),
@@ -888,4 +1026,11 @@ export const drivers: Record<string, Driver> = {
   "9.6.5d-lovegood-globalsec": lovegoodGlobalsec,
   "9.6.10-lovegood-underworld": lovegoodUnderworld,
   "9.6.10-lovegood-daily-casts": lovegoodDailyCasts,
+  "10.5.4-paparazzi-no-tags": removeNoTag,
+  "1.2.2-jarogniew-all-seeing": allSeeingMercs,
+  "1.15.2-jarogniew-freelancer": freelancerMercs,
+  "9.9.5-no-one-home-thunder": noOneHomeThunder,
+  "9.9.4d-jesminder-thunder-decoy": jesminderThunderDecoy,
+  "9.9.7a-two-decoys": twoDecoys,
+  "9.9.5-qianju": qianjuPrevention,
 };

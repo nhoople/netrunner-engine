@@ -1,3 +1,5 @@
+import { abilitiesSuppressed } from "../state/continuous/abilities.js";
+import { runnerLink } from "../state/keywordsAndCredits/link.js";
 import { creditsInPool } from "../state/keywordsAndCredits/spendCredits.js";
 import { paidOption } from "./keywordsAndCredits/paidOptions.js";
 import { facedownInstalledRunnerCard } from "../state/continuous/active.js";
@@ -40,16 +42,18 @@ import { applyChooseCard } from "./triggers/chooseCard.js";
 import { noteAbilityTree } from "../debug/abilityFire.js";
 import { applyChooseCards } from "./triggers/chooseCards.js";
 import { applyRunPrimitive } from "./run/runPrimitives.js";
+import { applyTagPrimitive } from "./keywordsAndCredits/tagPrimitives.js";
 import {
-  applyTagPrimitive,
-  canPayTakeTagsNestedCost,
-} from "./keywordsAndCredits/tagPrimitives.js";
-import { applyDrawPrimitive, drawCards } from "./searchAndDeck/draw.js";
+  applyDrawPrimitive,
+  finishDrawBeforeNextInstruction,
+} from "./searchAndDeck/draw.js";
 import { applyCreditPrimitive } from "./keywordsAndCredits/creditPrimitives.js";
 import {
   deferContinuationAfter,
   effectResolutionBlocked,
+  windowStillResolving,
 } from "./continuation.js";
+import type { PendingEffectContinuation } from "../state/types/pendingChoices.js";
 import { applyTracePrimitive } from "./turnAndActions/tracePrimitives.js";
 import { applyClickPrimitive } from "./turnAndActions/clickPrimitives.js";
 import { applyPsiPrimitive } from "./turnAndActions/psiPrimitives.js";
@@ -57,6 +61,7 @@ import { applyBadPublicityPrimitive } from "./keywordsAndCredits/badPublicityPri
 import { applyCounterPrimitive } from "./counters/counterPrimitives.js";
 import { applyEncounterPrimitive } from "./run/encounterPrimitives.js";
 import { iceStrength } from "./continuous/iceStrength.js";
+import { noteInlineConditional } from "../state/triggers/inlineConditionalHooks.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
 
 export interface EffectCtx {
@@ -89,7 +94,6 @@ import {
 } from "../state/triggers/cardLifecycleHooks.js";
 import { trashCard } from "../state/hostingAndTrash/trash.js";
 import { subroutinesBrokenByRunnerCount } from "../state/turnAndActions/break.js";
-import { maybeFireZwickyCreditsGained } from "./keywordsAndCredits/abilityCreditGain.js";
 export {
   fireOnBypassTriggers,
   fireHostRezStateTriggers,
@@ -112,33 +116,45 @@ export function resolveSide(ctx: EffectCtx, ref: SideRef): Side {
 /** Install cost after card-level discounts, then effect discount. */
 
 /**
- * Flux Capacitor: after the first subroutine break this encounter with host
- * ice, offer may-charge. Returns true when a pendingChoice was opened.
+ * Flux Capacitor: the first time the Runner breaks a subroutine during each
+ * encounter with host ice, its offer to charge waits for the next reaction
+ * window with whatever else the break sets off (CR 9.6.2, 9.6.5a).
+ * `justBroken` is how many subroutines this break broke at once.
  */
-export function maybeFireFluxFirstBreakCharge(state: GameState): boolean {
+export function maybeFireFluxFirstBreakCharge(
+  state: GameState,
+  justBroken = 1,
+): void {
   const enc = state.run?.encounter;
-  if (!enc) return false;
-  const brokenCount = subroutinesBrokenByRunnerCount(enc);
-  if (brokenCount !== 1) return false;
+  // Stryker disable next-line ConditionalExpression: equivalent: with no encounter no subroutine is broken, and the next line returns
+  if (!enc) return;
+  if (subroutinesBrokenByRunnerCount(enc) !== justBroken) return;
   const fired = enc.firstBreakChargeFiredIds ?? [];
   for (const id of state.runner.installed) {
     const card = state.cards[id];
     if (
       !card?.chargeOnFirstBreakDuringHostEncounter ||
       card.hostId !== enc.iceId ||
-      fired.includes(id)
+      // Stryker disable next-line ConditionalExpression: survivor: needs a broken subroutine to leave the ice during its encounter, and Tour Guide keeps its count until the next rez
+      fired.includes(id) ||
+      // Hosted on Magnet it has no ability to meet its condition (CR 9.6.5b).
+      abilitiesSuppressed(state, id)
     ) {
       continue;
     }
     enc.firstBreakChargeFiredIds = [...fired, id];
-    const r = evalEffect({ state, sourceId: id }, fx.mayChargeChoose());
-    if (!r.ok) {
-      log(state, `Flux first-break charge failed on ${card.title}: ${r.error}`);
-      continue;
-    }
-    if (state.pendingChoice) return true;
+    noteInlineConditional(state, {
+      cardId: id,
+      // Stryker disable next-line StringLiteral: equivalent: the key only tells apart two abilities of one card, and Flux Capacitor has one
+      abilityKey: "charge-on-first-break",
+      controller: "runner",
+      // Stryker disable next-line BooleanLiteral: equivalent: recorded on the pending ability, and nothing reads it there
+      mandatory: false,
+      effect: fx.mayChargeChoose(),
+      // Stryker disable next-line StringLiteral: equivalent: it is only written in the log
+      logLine: `${card.title} becomes pending — first subroutine broken this encounter.`,
+    });
   }
-  return false;
 }
 
 export function offerMayChargeCard(
@@ -676,12 +692,8 @@ function evalCond(ctx: EffectCtx, cond: Cond): boolean {
       const idCard = state.cards[state.runner.identityId];
       return (idCard?.subtypes ?? []).includes(cond.subtype);
     }
-    case "link_gte": {
-      const idCard = state.cards[state.runner.identityId];
-      const printed = idCard?.link ?? 0;
-      const effective = Math.max(state.runner.link ?? 0, printed);
-      return effective >= cond.amount;
-    }
+    case "link_gte":
+      return runnerLink(state) >= cond.amount;
     case "runner_mu_full":
       return usedMemory(state) >= memoryLimit(state);
     case "runner_unused_mu_gte":
@@ -709,7 +721,7 @@ export function applyPrimitive(ctx: EffectCtx, action: Primitive): EvalResult {
   if (chosen) return chosen;
   const chosenCards = applyChooseCards(ctx, action, evalEffect);
   if (chosenCards) return chosenCards;
-  const hostedCredits = applyHostedCreditPrimitive(ctx, action, drawCards);
+  const hostedCredits = applyHostedCreditPrimitive(ctx, action);
   if (hostedCredits) return hostedCredits;
   const damage = applyDamagePrimitive(
     ctx,
@@ -718,24 +730,15 @@ export function applyPrimitive(ctx: EffectCtx, action: Primitive): EvalResult {
     serverHostingCard,
   );
   if (damage) return damage;
-  const run = applyRunPrimitive(
-    ctx,
-    action,
-    (s, id, by) => trashCard(s, id, { by }),
-    canPayTakeTagsNestedCost,
+  const run = applyRunPrimitive(ctx, action, (s, id, by) =>
+    trashCard(s, id, { by }),
   );
   if (run) return run;
   const tags = applyTagPrimitive(ctx, action, evalEffect);
   if (tags) return tags;
   const drawn = applyDrawPrimitive(ctx, action, resolveSide);
   if (drawn) return drawn;
-  const credits = applyCreditPrimitive(
-    ctx,
-    action,
-    resolveSide,
-    evalEffect,
-    maybeFireZwickyCreditsGained,
-  );
+  const credits = applyCreditPrimitive(ctx, action, resolveSide, evalEffect);
   if (credits) return credits;
   const trace = applyTracePrimitive(ctx, action);
   if (trace) return trace;
@@ -761,31 +764,138 @@ export function applyPrimitive(ctx: EffectCtx, action: Primitive): EvalResult {
   };
 }
 
+/** What a sentence can add to a gain or a tag with "and". */
+const JOINED_BY_AND: ReadonlySet<Primitive["kind"]> = new Set([
+  "draw",
+  "end_the_run",
+  "gain_credits",
+  "give_bad_publicity",
+  "give_tags",
+  "look_top_n_stack_may_bottom_one",
+  "lose_credits",
+  "meat_damage",
+  "net_damage",
+  "place_advancements",
+  "remove_tags",
+  "remove_virus_counters",
+] as const);
+
 /**
- * The checkpoint a paused seq skipped: its instruction has now finished,
- * and the next one is not yet imminent (CR 9.1.2, 9.11.4b.ex1).
+ * Cards that print a gain and what comes after it as two sentences, so as two
+ * instructions (CR 9.11.3), or as two options that both resolve
+ * (Predictive Planogram, CR 9.11.4g).
  */
-function betweenInstructions(
+const PRINTS_SEPARATE_SENTENCES: ReadonlySet<string> = new Set([
+  "akhet",
+  "anvil",
+  "bulwark",
+  "congratulations",
+  "logjam",
+  "medical-research-fundraiser",
+  "peace-in-our-time",
+  "power-nap",
+  "predictive-planogram",
+  "tree-line",
+]);
+
+/**
+ * Whether the engine reads `next` as part of the printed sentence that `done`
+ * begins, on a card whose data does not say (`oneInstruction`). Credits or
+ * tags followed by one of the kinds above are read as one sentence ("gain 3
+ * and draw 3 cards", "give the Runner 1 tag and do 3 net damage"), except on
+ * the cards above. tests/effects/one-sentence-effects.test.ts lists every
+ * card this joins, each checked against its printed text.
+ */
+export function readAsOneSentence(
+  defId: string | undefined,
+  done: Effect,
+  next: Effect | undefined,
+): boolean {
+  return (
+    done.op === "do" &&
+    (done.action.kind === "gain_credits" || done.action.kind === "give_tags") &&
+    next?.op === "do" &&
+    JOINED_BY_AND.has(next.action.kind) &&
+    // Stryker disable next-line StringLiteral: equivalent: the empty string is on no list
+    !PRINTS_SEPARATE_SENTENCES.has(defId ?? "")
+  );
+}
+
+/**
+ * Whether `next` is the same instruction as `done`, so that no checkpoint
+ * comes between them (CR 9.11.3).
+ */
+function sameInstruction(
+  ctx: EffectCtx,
+  marked: boolean | undefined,
+  done: Effect,
+  next: Effect | undefined,
+): boolean {
+  return (
+    marked ??
+    readAsOneSentence(ctx.state.cards[ctx.sourceId]?.defId, done, next)
+  );
+}
+
+/**
+ * The checkpoint between two instructions (CR 10.3.5). An ability it triggers
+ * resolves before the next instruction does (CR 9.6.5a, 10.3.2): when that
+ * ability waits for an answer, `rest` waits behind it, and this is true.
+ */
+function checkpointHoldsUp(
   state: GameState,
-  cont: { checkpointFirst?: boolean; sourceId: string },
-): void {
-  if (!cont.checkpointFirst) return;
+  rest: PendingEffectContinuation,
+): boolean {
+  const waiting = state.pendingEffectContinuation;
+  const wasBlocked = stillWaits(state, rest);
+  state.pendingEffectContinuation = null;
   occurCheckpoint(
     state,
     "instruction",
     "Between instructions",
     [CR.resolveAbility],
-    cont.sourceId,
+    rest.sourceId,
   );
+  const holdsUp = !wasBlocked && stillWaits(state, rest);
+  if (holdsUp) deferContinuationAfter(state, rest);
+  // Stryker disable next-line ConditionalExpression: equivalent when always true: nothing waiting joins on as nothing
+  if (waiting) deferContinuationAfter(state, waiting);
+  return holdsUp;
+}
+
+/** Whether something a continuation waits for is still resolving. */
+function stillWaits(
+  state: GameState,
+  cont: PendingEffectContinuation,
+): boolean {
+  return cont.waitsForAbilities
+    ? windowStillResolving(state)
+    : effectResolutionBlocked(state);
+}
+
+/** A continuation's own instructions, its checkpoint now done. */
+function restOf(cont: PendingEffectContinuation): PendingEffectContinuation {
+  const { checkpointFirst: _done, followedBy: _later, ...rest } = cont;
+  return rest;
+}
+
+/** The effects a continuation still has to resolve. */
+function remainderOf(cont: PendingEffectContinuation): Effect {
+  return {
+    op: "seq",
+    effects: cont.effects,
+    ...(cont.waitsForAbilities ? { oneInstruction: false } : {}),
+  };
 }
 
 /** Resume a seq that paused on pendingDamage / pendingTags / pendingChoice. */
 export function resumePendingEffectContinuation(state: GameState): void {
   const cont = state.pendingEffectContinuation;
   if (!cont) return;
-  if (effectResolutionBlocked(state)) return;
+  if (stillWaits(state, cont)) return;
+  finishDrawBeforeNextInstruction(state, cont.windowId);
   state.pendingEffectContinuation = cont.followedBy ?? null;
-  betweenInstructions(state, cont);
+  if (cont.checkpointFirst && checkpointHoldsUp(state, restOf(cont))) return;
   const r = evalEffect(
     {
       state,
@@ -793,14 +903,12 @@ export function resumePendingEffectContinuation(state: GameState): void {
       // Stryker disable next-line ObjectLiteral: equivalent: no card in the pinned data names the payer in an effect
       ...(cont.payerSide ? { payerSide: cont.payerSide } : {}),
     },
-    { op: "seq", effects: cont.effects },
+    remainderOf(cont),
   );
   if (!r.ok) {
     log(state, `Effect continuation failed: ${r.error}`);
   }
-  if (!effectResolutionBlocked(state)) {
-    resumePendingEffectContinuation(state);
-  }
+  resumePendingEffectContinuation(state);
 }
 
 /**
@@ -819,14 +927,12 @@ export function resumeContinuationsOfPausedWindows(state: GameState): void {
   for (;;) {
     const cont = state.pendingEffectContinuation;
     if (!cont?.windowId || !paused.has(cont.windowId)) return;
-    if (effectResolutionBlocked(state)) return;
+    if (stillWaits(state, cont)) return;
+    finishDrawBeforeNextInstruction(state, cont.windowId);
     state.pendingEffectContinuation = cont.followedBy ?? null;
-    betweenInstructions(state, cont);
+    if (cont.checkpointFirst && checkpointHoldsUp(state, restOf(cont))) return;
     const r = resolveInWindow(state, cont.windowId, () =>
-      evalEffect(
-        { state, sourceId: cont.sourceId },
-        { op: "seq", effects: cont.effects },
-      ),
+      evalEffect({ state, sourceId: cont.sourceId }, remainderOf(cont)),
     );
     if (!r.ok) log(state, `Effect continuation failed: ${r.error}`);
   }
@@ -849,6 +955,12 @@ function evalEffect(ctx: EffectCtx, effect: Effect): EvalResult {
         const hadPendingTags = Boolean(ctx.state.pendingTags);
         const hadPendingExpose = Boolean(ctx.state.pendingExpose);
         const hadPendingTrashPrevent = Boolean(ctx.state.pendingTrashPrevent);
+        const joined = sameInstruction(
+          ctx,
+          effect.oneInstruction,
+          e,
+          effect.effects[i + 1],
+        );
         const r = evalEffect(ctx, e);
         if (!r.ok) return r;
         const openedNewDamage =
@@ -876,7 +988,10 @@ function evalEffect(ctx: EffectCtx, effect: Effect): EvalResult {
               sourceId: ctx.sourceId,
               effects: rest,
               windowId: currentReactionWindow(ctx.state)?.id,
-              ...(effect.oneInstruction ? {} : { checkpointFirst: true }),
+              ...(joined ? {} : { checkpointFirst: true }),
+              ...(effect.oneInstruction === false
+                ? { waitsForAbilities: true }
+                : {}),
             });
           }
           return { ok: true };
@@ -884,14 +999,20 @@ function evalEffect(ctx: EffectCtx, effect: Effect): EvalResult {
         // The current instruction has finished. The next one is not yet
         // imminent (CR 9.1.2). One printed sentence is one instruction, with
         // no checkpoint inside it (CR 9.11.3).
-        if (i + 1 < effect.effects.length && !effect.oneInstruction) {
-          occurCheckpoint(
-            ctx.state,
-            "instruction",
-            "Between instructions",
-            [CR.resolveAbility],
-            ctx.sourceId,
-          );
+        if (
+          i + 1 < effect.effects.length &&
+          !joined &&
+          checkpointHoldsUp(ctx.state, {
+            sourceId: ctx.sourceId,
+            effects: effect.effects.slice(i + 1),
+            windowId: currentReactionWindow(ctx.state)?.id,
+            // Stryker disable next-line ConditionalExpression: survivor: only a sequence marked as separate instructions waits for the other abilities, until the card data marks each one
+            waitsForAbilities: effect.oneInstruction === false,
+            // Stryker disable next-line ObjectLiteral: equivalent: no card in the pinned data names the payer in an effect
+            ...(ctx.payerSide ? { payerSide: ctx.payerSide } : {}),
+          })
+        ) {
+          return { ok: true };
         }
       }
       return { ok: true };

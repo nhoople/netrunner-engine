@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is resolve.
  * The effect switch in eval.ts dispatches here.
  */
+import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { payOffered } from "../keywordsAndCredits/paidOptions.js";
 import { loseCredits } from "../../state/keywordsAndCredits/spendCredits.js";
 import type { GameState } from "../../state/types/game.js";
@@ -434,6 +435,7 @@ export function applyResolveKinds(
           iceIds: rest,
         },
       };
+      // Stryker disable next-line ConditionalExpression: equivalent: with nothing open, what is put off goes on at once
       if (effectResolutionBlocked(state)) {
         deferContinuationBefore(state, { sourceId, effects: [next] });
         return { ok: true };
@@ -472,7 +474,7 @@ export function applyResolveKinds(
       if (state.run) state.run.skipBreach = true;
       const lose = loseCredits(state, "corp", action.loseAmount, sourceId);
       const gain = lose * 2;
-      state.runner.credits += gain;
+      gainCredits(state, "runner", gain, sourceId);
       log(
         state,
         `Account Siphon — Corp loses ${lose}¢; Runner gains ${gain}¢.`,

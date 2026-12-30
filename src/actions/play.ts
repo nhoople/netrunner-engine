@@ -1,24 +1,24 @@
 /**
  * Playing an operation or an event, including the Patchwork discount.
  */
+import { gainCredits } from "../state/keywordsAndCredits/gainCredits.js";
+import { loadCounters } from "../state/keywordsAndCredits/loadAndEmpty.js";
+import { badPublicityConsidered } from "../state/keywordsAndCredits/badPublicity.js";
+import { trashPlayedOperation } from "../effects/turnAndActions/playedOperation.js";
 import { placeRecurringCredits } from "../state/keywordsAndCredits/recurringCredits.js";
-import { ANY_OTHER_USE } from "../state/keywordsAndCredits/creditSources.js";
 import {
-  canSpendAfter,
   canSpendCredits,
   creditsAvailable,
   spendCredits,
 } from "../state/keywordsAndCredits/spendCredits.js";
-import { additionalRunInitiateTax } from "../state/run/runInitiateTax.js";
+import { hasCostToRun } from "../state/run/runInitiateTax.js";
+import { withoutAsking } from "../state/keywordsAndCredits/creditChoice.js";
 import { withCharacteristics } from "../state/visibility/facedown.js";
-import { log } from "../state/setupAndEnd/createGame.js";
+import { cloneState, log } from "../state/setupAndEnd/createGame.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import { type EvalResult, evalEffect } from "../effects/eval.js";
-import {
-  fireGrayBlackOpsTrashedHooks,
-  fireOnAfterOperationOrExpendable,
-} from "../effects/turnAndActions/breakAndPlayHooks.js";
+import { fireOnAfterOperationOrExpendable } from "../effects/turnAndActions/breakAndPlayHooks.js";
 import { hasPlayEffect } from "../effects/abilityRecord.js";
 import {
   fireOnPlay,
@@ -38,7 +38,6 @@ import {
 } from "../state/continuous/currents.js";
 import {
   effectiveEventPlayCost,
-  firstDoubleOperationClickDiscountAvailable,
   operationAndEventPlayCostIncreaseTotal,
 } from "../state/keywordsAndCredits/costs.js";
 import { forfeitSpecificAgenda } from "./rez.js";
@@ -48,15 +47,26 @@ import {
   runnerIsTagged,
 } from "../state/keywordsAndCredits/tags.js";
 import { noteCorpActionType } from "../state/turnAndActions/corpActionHooks.js";
-import {
-  enterLingeringPlayArea,
-  leaveLingeringPlayAreaBag,
-} from "../state/zones.js";
+import { enterLingeringPlayArea } from "../state/zones.js";
 import {
   isServerAllowedForSpec,
   modifiersFromStartsRun,
 } from "../state/run/runStart.js";
 import { afterBasicAction } from "../timing/machine.js";
+import {
+  additionalClicksToPlay,
+  doubleEventAdditionalCostIgnoredBy,
+  eventAdditionalClicks,
+  additionalCreditsToPlay,
+  playCostParts,
+  playPrice,
+} from "../state/keywordsAndCredits/playCosts.js";
+import {
+  canPayAll,
+  forfeitableAgendas,
+} from "../state/keywordsAndCredits/payability.js";
+import { playingCard } from "../state/keywordsAndCredits/creditSources.js";
+import { costAsPayment } from "../effects/keywordsAndCredits/paidOptions.js";
 import type { ApplyResult } from "../state/types/actions.js";
 import type { CardInstance } from "../state/types/card.js";
 import type { GameState } from "../state/types/game.js";
@@ -70,7 +80,6 @@ import { openPendingChoose } from "../state/triggers/pendingChoice.js";
 import { agendaPointsFor } from "../state/turnAndActions/scoring.js";
 import { trashCard } from "../state/hostingAndTrash/trash.js";
 import { unhostCard } from "../state/hostingAndTrash/host.js";
-import { fireSiAfterCorpRezOrPlay } from "../effects/keywordsAndCredits/keywordAndCreditKinds.js";
 import { fireSiAfterPaidAbilityClicks } from "../effects/turnAndActions/turnAndActionKinds.js";
 
 function fail(error: string, cites: RuleCite[]): ApplyResult {
@@ -82,43 +91,6 @@ function ok(state: GameState): ApplyResult {
 }
 
 /** Patchwork-class: installed unblanked play/install discount amount. */
-/** The additional [click] an event's play costs, as printed. */
-function eventAdditionalClicks(card: CardInstance): number {
-  return typeof card.playAdditionalClicks === "number"
-    ? card.playAdditionalClicks
-    : card.playAdditionalClick
-      ? 1
-      : 0;
-}
-
-/**
- * Starlight Crusade Funding: "Ignore any additional costs on each double
- * event you play" (CR 1.2.1). Returns the card that ignores them, if any.
- */
-function doubleEventAdditionalCostIgnoredBy(
-  state: GameState,
-  card: CardInstance,
-): string | null {
-  if (!(card.subtypes ?? []).includes("double")) return null;
-  for (const rid of state.runner.installed) {
-    if (abilitiesSuppressed(state, rid)) continue;
-    if (state.cards[rid]?.ignoreAdditionalCostFirstDoubleEventEachTurn) {
-      return rid;
-    }
-  }
-  return null;
-}
-
-/** The [click]s playing this event costs in all (CR 8.6.2, 1.16). */
-export function eventClicksToPlay(
-  state: GameState,
-  card: CardInstance,
-): number {
-  return doubleEventAdditionalCostIgnoredBy(state, card)
-    ? 1
-    : 1 + eventAdditionalClicks(card);
-}
-
 export function patchworkDiscountSource(
   state: GameState,
 ): { id: string; amount: number } | null {
@@ -304,34 +276,10 @@ function placeEventInPlayArea(
   );
 }
 
-/** CR 8.6.7g. A played operation that does not stay in play is trashed. */
-function trashPlayedOperation(state: GameState, cardId: string): void {
-  const card = state.cards[cardId];
-  if (!card || card.zone !== "corp:play-area") return;
-  const linger =
-    Boolean(card.lingerUntilCorpNextTurnBegins) ||
-    (card.subtypes ?? []).includes("lockdown");
-  if (linger) {
-    log(
-      state,
-      `${card.title} is not trashed; it remains in play until Corp's next turn begins (CR ${CR.playNotTrashedUntil.number}).`,
-    );
-    return;
-  }
-  if (card.lingerAsCurrent || card.rfgInsteadOfTrashing) return;
-  leaveLingeringPlayAreaBag(state, cardId);
-  // The Corp trashes its operation once it resolves (CR 3.5.1, 8.6.7g).
-  trashCard(state, cardId, { by: "corp" });
-  fireGrayBlackOpsTrashedHooks(state, cardId);
-  log(state, `${card.title} trashed (CR ${CR.trashPlayedCard.number}).`);
-}
-
 /** CR 8.6.7h. Report when no after-resolve condition is waiting on this play. */
-function noteQuietAfterOperationResolve(
-  state: GameState,
-  cardId: string,
-): void {
-  if (!operationAfterResolveIsQuiet(state, cardId)) return;
+function noteQuietAfterOperationResolve(state: GameState): void {
+  // Stryker disable next-line ConditionalExpression,OptionalChaining: log text only; tests check the state, not the log (log-reading baseline)
+  if (state.cards[state.corp.identityId]?.onAfterOperationOrExpendable) return;
   log(
     state,
     `After-resolve conditions checked (CR ${CR.afterResolveCondition.number}); none met.`,
@@ -349,32 +297,6 @@ function noteQuietAfterEventResolve(state: GameState): void {
     state,
     `After-resolve conditions checked (CR ${CR.afterResolveCondition.number}); none met.`,
   );
-}
-
-function operationAfterResolveIsQuiet(
-  state: GameState,
-  cardId: string,
-): boolean {
-  const played = state.cards[cardId];
-  const idCard = state.cards[state.corp.identityId];
-  if (idCard?.onAfterOperationOrExpendable) return false;
-  if (!played) return true;
-  const idFaction = idCard?.faction;
-  for (const server of Object.values(state.servers)) {
-    for (const rid of server.root) {
-      const exchange = state.cards[rid];
-      if (!exchange?.rezzed) continue;
-      if (typeof exchange.onRezOrPlayOutOfFactionGainCredits !== "number") {
-        continue;
-      }
-      const cardFaction = played.faction;
-      const isSelf = cardId === rid;
-      const isOutOfFaction =
-        Boolean(idFaction) && Boolean(cardFaction) && cardFaction !== idFaction;
-      if (isSelf || isOutOfFaction) return false;
-    }
-  }
-  return true;
 }
 
 /** CR 8.6.7g. A played event that does not stay in play is trashed. */
@@ -673,17 +595,10 @@ export function playOperation(
     ]);
   }
   const fromAbility = opts?.fromAbility === true;
-  const rawExtra =
-    typeof card.playAdditionalClicks === "number"
-      ? card.playAdditionalClicks
-      : card.playAdditionalClick
-        ? 1
-        : 0;
-  const discount =
-    rawExtra > 0
-      ? Math.min(rawExtra, firstDoubleOperationClickDiscountAvailable(state))
-      : 0;
-  const extraClick = rawExtra - discount;
+  const rawExtra = eventAdditionalClicks(card);
+  const extraClick = additionalClicksToPlay(state, card);
+  // Stryker disable next-line ArithmeticOperator: log line only; the discount is already in extraClick, and tests check state, not the log
+  const discount = rawExtra - extraClick;
   const basicClick = fromAbility ? 0 : 1;
   const clicksNeeded = basicClick + extraClick;
   if (state.corp.clicks < clicksNeeded) {
@@ -694,19 +609,31 @@ export function playOperation(
       [CR.playOperation],
     );
   }
-  const cost =
-    (card.playCost ?? 0) + operationAndEventPlayCostIncreaseTotal(state);
+  const cost = playPrice(state, card);
   // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: no card in the pinned data pays for operations
   if (!canSpendCredits(state, "corp", cost, { for: "play", cardId })) {
     return fail("Insufficient credits to play operation.", [CR.playOperation]);
   }
   if (card.playAdditionalCostForfeitAgenda) {
-    const agendas = state.corp.scoreArea.filter(
-      (id) => !state.cards[id]?.cannotForfeit,
-    );
+    const agendas = forfeitableAgendas(state, "corp");
     if (agendas.length === 0) {
       return fail("Play requires forfeiting an agenda.", [CR.playOperation]);
     }
+  }
+  // The play cost and every additional cost are paid together or not at all
+  // (CR 1.16.1, 1.16.10b).
+  if (
+    !canPayAll(
+      state,
+      "corp",
+      // Stryker disable next-line ObjectLiteral: equivalent: the [click]s are checked above, and no operation's other additional cost spends one
+      playCostParts(state, card, { basicClick: !fromAbility }),
+      playingCard(cardId),
+    )
+  ) {
+    return fail("The Corp cannot pay all the costs to play this operation.", [
+      CR.playOperation,
+    ]);
   }
   if (!fromAbility) {
     const bad = spendClick(state);
@@ -717,7 +644,6 @@ export function playOperation(
   }
   fireSiAfterPaidAbilityClicks(state, clicksNeeded);
   if (discount > 0) {
-    state.turn.doubleOpClickDiscountUsedThisTurn = true;
     log(
       state,
       `First double operation click discount −${discount} (Synchrocyclotron-class).`,
@@ -739,7 +665,7 @@ export function playOperation(
     // Stryker disable next-line ObjectLiteral,StringLiteral: equivalent: no card in the pinned data pays for operations
     const spendable = creditsAvailable(state, "corp", { for: "play", cardId });
     const maxX = card.playCostXMaxRunnerTags
-      ? Math.min(spendable - increase, state.runner.tags)
+      ? Math.min(spendable - increase, effectiveRunnerTags(state))
       : spendable - increase;
     if (maxX < 0) {
       return fail("Insufficient credits to play operation.", [
@@ -769,9 +695,11 @@ export function playOperation(
     return ok(state);
   }
   if (card.playAdditionalCostForfeitAgenda) {
-    const agendas = state.corp.scoreArea.filter(
-      (id) => !state.cards[id]?.cannotForfeit,
-    );
+    const agendas = forfeitableAgendas(state, "corp");
+    const named = agendas.find((id) => state.costCardIds?.includes(id));
+    if (named) {
+      return continuePlayedOperation(state, cardId, cost, undefined, named);
+    }
     if (agendas.length > 1) {
       openPendingChoose(state, {
         sourceId: cardId,
@@ -792,7 +720,7 @@ export function playOperation(
       });
       return ok(state);
     }
-    forfeitSpecificAgenda(state, agendas[0]!);
+    return continuePlayedOperation(state, cardId, cost, undefined, agendas[0]);
   }
   return continuePlayedOperation(state, cardId, cost);
 }
@@ -807,9 +735,10 @@ function payPlayAdditionalCost(
   cite: RuleCite,
 ): Extract<EvalResult, { ok: false }> | undefined {
   if (!card.playAdditionalCost) return undefined;
+  const ctx = { state, sourceId: card.id };
   const paid = evalEffect(
-    { state, sourceId: card.id },
-    card.playAdditionalCost,
+    ctx,
+    costAsPayment(ctx, card.playAdditionalCost, card.side),
   );
   if (!paid.ok) return paid;
   // Stryker disable next-line StringLiteral: log line only; tests check state, not the log (log-reading baseline)
@@ -823,6 +752,7 @@ export function continuePlayedOperation(
   cardId: string,
   paidCredits: number,
   chosenX?: number,
+  forfeitAgendaId?: string,
 ): ApplyResult {
   const card = state.cards[cardId];
   if (!card) return fail("Not an operation.", [CR.playOperation]);
@@ -838,6 +768,9 @@ export function continuePlayedOperation(
       state,
       `Play cost of ${paidCredits}¢ paid (CR ${CR.playCostStep.number}).`,
     );
+    // Paid with the play cost, not before it (CR 1.16.10b).
+    // Stryker disable next-line ConditionalExpression: equivalent: with no agenda named, nothing is found to forfeit
+    if (forfeitAgendaId) forfeitSpecificAgenda(state, forfeitAgendaId);
     unpaid = payPlayAdditionalCost(state, card, CR.playOperation);
   });
   if (unpaid) return fail(unpaid.error, unpaid.cites);
@@ -847,14 +780,6 @@ export function continuePlayedOperation(
   noteQuietPlayedOperationConditions(state, cardId);
   if (card.lingerAsCurrent) {
     placeCurrentAfterPlay(state, cardId, "corp");
-  } else if (card.rfgInsteadOfTrashing) {
-    card.zone = "removed-from-game";
-    card.faceup = true;
-    if (!state.removedFromGame) state.removedFromGame = [];
-    if (!state.removedFromGame.includes(cardId)) {
-      state.removedFromGame.push(cardId);
-    }
-    log(state, `${card.title} is removed from the game instead of trashing.`);
   }
   if (card.subliminalMessaging) {
     const isFirstSubliminal = !state.turn.subliminalPlayedThisTurn;
@@ -863,14 +788,6 @@ export function continuePlayedOperation(
       state,
       `Corp plays ${card.title} for ${paidCredits}¢ (CR ${CR.playOperation.number}).`,
     );
-    if ((card.subtypes ?? []).includes("transaction")) {
-      const idCard = state.cards[state.corp.identityId];
-      const bonus = idCard?.gainCreditOnTransactionPlayed ?? 0;
-      if (bonus > 0) {
-        state.corp.credits += bonus;
-        log(state, `${idCard!.title} — gain ${bonus}¢ (transaction played).`);
-      }
-    }
     if (hasPlayEffect(card) && isFirstSubliminal) {
       fireOnPlay(state, cardId);
     }
@@ -891,7 +808,8 @@ export function continuePlayedOperation(
       if (!r.ok) return fail(r.error, r.cites);
     }
     trashPlayedOperation(state, cardId);
-    noteQuietAfterOperationResolve(state, cardId);
+    // Stryker disable next-line CallExpression: log text only; tests check the state, not the log (log-reading baseline)
+    noteQuietAfterOperationResolve(state);
     noteCorpActionType(state, "play_operation");
     fireCorpIdentityFlippedFirstOperationPlay(state);
     notePlayEffectComplete(state);
@@ -910,7 +828,7 @@ export function continuePlayedOperation(
     const idCard = state.cards[state.corp.identityId];
     const bonus = idCard?.gainCreditOnTransactionPlayed ?? 0;
     if (bonus > 0) {
-      state.corp.credits += bonus;
+      gainCredits(state, "corp", bonus, state.corp.identityId);
       log(state, `${idCard!.title} — gain ${bonus}¢ (transaction played).`);
     }
   }
@@ -920,8 +838,7 @@ export function continuePlayedOperation(
   notePlayCheckpoint(state, "play_operation");
   noteResolvePlayAbilities(state, cardId);
   trashPlayedOperation(state, cardId);
-  noteQuietAfterOperationResolve(state, cardId);
-  fireSiAfterCorpRezOrPlay(state, cardId);
+  noteQuietAfterOperationResolve(state);
   if (state.pendingChoice && card.endsActionPhase) {
     state.pendingTerminalOperationId = cardId;
     state.deferAfterBasicAction = true;
@@ -1048,7 +965,7 @@ export function playEvent(
   }
   if (
     card.playRequiresCorpBadPublicityGte &&
-    (state.corp.badPublicity ?? 0) < card.playRequiresCorpBadPublicityGte
+    badPublicityConsidered(state) < card.playRequiresCorpBadPublicityGte
   ) {
     return fail("Play requires the Corp to have bad publicity.", [
       CR.playEvent,
@@ -1165,13 +1082,14 @@ export function playEvent(
   }
   const ignoredBy = doubleEventAdditionalCostIgnoredBy(state, card);
   const extraClick = ignoredBy ? 0 : eventAdditionalClicks(card);
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: log line only; tests check state, not the log (log-reading baseline)
   if (ignoredBy && eventAdditionalClicks(card) > 0) {
     log(
       state,
       `${state.cards[ignoredBy]!.title} — ignore additional cost on double event.`,
     );
   }
-  const clicksNeeded = 1 + extraClick;
+  const clicksNeeded = (state.turn.cometFreeEvent ? 0 : 1) + extraClick;
   if (state.runner.clicks < clicksNeeded) {
     return fail(
       extraClick > 0
@@ -1189,30 +1107,37 @@ export function playEvent(
     if (!pw.ok) return fail(pw.error, [CR.playEvent]);
     state.turn.patchworkPendingDiscountThisAction = pw.discount;
   }
+  // Read once the card trashed for Patchwork is in the heap (CR 1.16.2).
+  const extraCredits = additionalCreditsToPlay(state, card);
   if (card.briberyPlayCostX && state.turn.briberyCardId !== cardId) {
     const maxX = creditsAvailable(state, "runner", { for: "play", cardId });
-    // X is announced before the costs are paid, and the cost to run the server
-    // is one the Runner must still be able to pay (CR 1.16.2c, 1.16.10b).
-    const toRun = serverId
-      ? additionalRunInitiateTax(state, serverId).credits
-      : 0;
-    const payable = Array.from({ length: maxX + 1 }, (_, x) => x).filter((x) =>
-      canSpendAfter(
-        state,
-        "runner",
-        {
-          amount: effectiveEventPlayCost(state, x, card),
-          use: { for: "play", cardId },
-        },
-        toRun,
-        ANY_OTHER_USE,
-      ),
+    // X is announced before the costs are paid (CR 1.16.2c). The cost to run
+    // the server is paid later, once the event resolves, so credits gained in
+    // between can pay it (Ken "Express" Tenma; CR 8.6.7e, 6.3.2b): each X is
+    // tried.
+    // Stryker disable next-line ConditionalExpression,LogicalOperator: equivalent: it only skips trial plays that nothing can refuse
+    const costToRun = serverId !== undefined && hasCostToRun(state, serverId);
+    const reachesRun = (x: number) => {
+      const trial = cloneState(state);
+      trial.turn.briberyCardId = cardId;
+      trial.turn.briberyX = x;
+      return withoutAsking(() => playEvent(trial, cardId, serverId)).ok;
+    };
+    const payable = Array.from({ length: maxX + 1 }, (_, x) => x).filter(
+      (x) =>
+        canSpendCredits(
+          state,
+          "runner",
+          effectiveEventPlayCost(state, x, card) + extraCredits,
+          { for: "play", cardId },
+        ) &&
+        (!costToRun || reachesRun(x)),
     );
     if (payable.length === 0) {
-      return fail(`Cannot pay additional ${toRun}¢ to initiate this run.`, [
-        CR.playEvent,
-        CR.costCheckpoint,
-      ]);
+      return fail(
+        "Cannot pay every cost to play this event and make its run.",
+        [CR.playEvent, CR.costCheckpoint],
+      );
     }
     state.turn.briberyServerId = serverId;
     openPendingChoose(state, {
@@ -1247,6 +1172,27 @@ export function playEvent(
       CR.eventPlayCost,
     ]);
   }
+  // The play cost and every additional cost are paid together or not at all
+  // (CR 1.16.1, 1.16.10b).
+  if (
+    !canPayAll(
+      state,
+      "runner",
+      // Stryker disable next-line ObjectLiteral: equivalent: the [click]s are checked above, and the parts read the same price themselves
+      playCostParts(state, card, {
+        price: cost,
+        // Stryker disable next-line BooleanLiteral: equivalent: the [click]s are checked above
+        basicClick: !state.turn.cometFreeEvent,
+      }),
+      { for: "play", cardId },
+    )
+  ) {
+    state.turn.patchworkPendingDiscountThisAction = 0;
+    return fail("The Runner cannot pay all the costs to play this event.", [
+      CR.playEvent,
+      CR.costCalculation,
+    ]);
+  }
   if (state.turn.cometFreeEvent) {
     state.turn.cometFreeEvent = false;
   } else {
@@ -1262,9 +1208,12 @@ export function playEvent(
   placeEventInPlayArea(state, cardId, blingHostId);
   let unpaid: Extract<EvalResult, { ok: false }> | undefined;
   withCostCheckpoint(state, "play_event", () => {
-    spendCredits(state, "runner", cost, { for: "play", cardId });
+    spendCredits(state, "runner", cost + extraCredits, { for: "play", cardId });
     log(state, `Play cost of ${cost}¢ paid (CR ${CR.playCostStep.number}).`);
-    unpaid = payPlayAdditionalCost(state, card, CR.playEvent);
+    // Stryker disable next-line ConditionalExpression: equivalent: the additional costs of a double event are [click]s and credits, taken above
+    if (!ignoredBy) {
+      unpaid = payPlayAdditionalCost(state, card, CR.playEvent);
+    }
   });
   if (unpaid) return fail(unpaid.error, unpaid.cites);
   state.turn.patchworkPendingDiscountThisAction = 0;
@@ -1283,9 +1232,7 @@ export function playEvent(
   if (card.lingerAsCurrent) {
     placeCurrentAfterPlay(state, cardId, "runner");
   }
-  if ((card.powerCountersOnPlay ?? 0) > 0) {
-    card.powerCounters = card.powerCountersOnPlay;
-  }
+  loadCounters(state, card, "powerCounters", card.powerCountersOnPlay ?? 0);
   log(
     state,
     `Runner plays ${card.title} for ${cost}¢ (CR ${CR.playEvent.number}${
@@ -1302,7 +1249,7 @@ export function playEvent(
       state.turn.runEventsPlayedThisTurn === 0 &&
       !abilitiesSuppressed(state, state.runner.identityId)
     ) {
-      state.runner.credits += bonus;
+      gainCredits(state, "runner", bonus, state.runner.identityId);
       log(
         state,
         `${idCard!.title} — gain ${bonus}¢ (first run event this turn).`,
@@ -1341,7 +1288,7 @@ export function playEvent(
       if (abilitiesSuppressed(state, cid.id)) continue;
       const n = cid.corpGainsCreditsOnFirstRunnerEventEachTurn ?? 0;
       if (n <= 0) continue;
-      state.corp.credits += n;
+      gainCredits(state, "corp", n, cid.id);
       log(
         state,
         `${cid.title} — gain ${n}¢ (first Runner event this turn) → ${state.corp.credits}¢.`,

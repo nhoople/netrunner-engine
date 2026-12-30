@@ -1,5 +1,6 @@
 /** Per-turn bookkeeping for Gateway abilities (successful runs, once-per-turn, etc.). */
 
+import { runnerLink } from "../keywordsAndCredits/link.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { recomputeRunnerMaxHandSize } from "../continuous/handSize.js";
 import {
@@ -18,7 +19,7 @@ export function emptyTurnBookkeeping(
     successfulRunCountThisTurn: 0,
     successfulRunLastTurn: prev?.successfulRunLastTurn ?? false,
     unsuccessfulRunThisTurn: false,
-    hyoubuSecretSpendGainUsedThisTurn: false,
+    corpRevealedSecretSpend: false,
     firstPassIceMetPending: false,
     bmFirstPassIceUsedThisTurn: false,
     bmFirstAdvancedIceEncounterEndMeatUsed: false,
@@ -218,7 +219,6 @@ export function emptyTurnBookkeeping(
     corpFlippedIdentityFirstOpMetPending: false,
     runnerDiscardedToMaxHandIds: [],
     operationPlayedFromNonHq: false,
-    zwickyCreditsDrawUsedThisTurn: false,
     rdLookedCards: [],
     rdArrangePlaced: [],
     rdArrangeThenMayDrawIfUnprotected: false,
@@ -250,7 +250,8 @@ export function emptyTurnBookkeeping(
     onSuccessfulRunFiredIds: [],
     onSuccessfulRunEndFiredIds: [],
     cannotMakeAnotherRunThisTurn: false,
-    onFirstAvoidOrRemoveTagFiredIds: [],
+    timesRunnerAvoidedOrRemovedTagsThisTurn: 0,
+    tagsRemovedThisTurn: 0,
     firstSuccessfulRdRunEndUsedThisTurn: false,
     firstProgramOrHardwareTrashUsedThisTurn: false,
     firstProgramOrHardwareTrashMetPending: false,
@@ -270,14 +271,12 @@ export function emptyTurnBookkeeping(
     firstCorpOnRemoveTagsThisTurn: false,
     ipEnforcementTagsRemoved: 0,
     ryoPhoenixFiredThisTurn: false,
-    doubleOpClickDiscountUsedThisTurn: false,
+    doubleOperationPlayedThisTurn: false,
     tungstenBreakCreditUsedThisTurn: false,
     stickAndPokeUsedThisTurn: false,
     sipaSwapUsedThisTurn: false,
     otherServerSuccessAbilityUsedIds: [],
-    firstBadPublicityTakeUsedThisTurn: false,
-    firstBadPublicityMetPending: false,
-    corpBadPublicityTakeEventsPending: 0,
+    badPublicityTakesThisTurn: 0,
     firstEventTrashedUsedThisTurn: false,
     firstEventTrashedMetPending: false,
     firstInstallInServerRootUsedIds: [],
@@ -336,7 +335,11 @@ export function beginCorpTurnFlags(state: GameState): void {
     successfulRunThisTurn: false,
     successfulRunCountThisTurn: 0,
     unsuccessfulRunThisTurn: false,
-    hyoubuSecretSpendGainUsedThisTurn: false,
+    corpRevealedSecretSpend: false,
+    corpAbilityCreditGains: 0,
+    corpGainedFromAgendaOrOperation: false,
+    corpDrawsThisTurn: 0,
+    runnerDrewThisTurn: false,
     firstPassIceMetPending: false,
     bmFirstPassIceUsedThisTurn: false,
     bmFirstAdvancedIceEncounterEndMeatUsed: false,
@@ -479,9 +482,7 @@ export function beginCorpTurnFlags(state: GameState): void {
     seidrClickMetPending: false,
     firstRemoteInstallThisTurnUsed: false,
     firstRemoteInstallMetPending: false,
-    firstBadPublicityTakeUsedThisTurn: false,
-    firstBadPublicityMetPending: false,
-    corpBadPublicityTakeEventsPending: 0,
+    badPublicityTakesThisTurn: 0,
     firstEventTrashedUsedThisTurn: false,
     firstEventTrashedMetPending: false,
     corpInstallInProgress: false,
@@ -493,7 +494,8 @@ export function beginCorpTurnFlags(state: GameState): void {
     brasiliaAbilityUsedIds: [],
     lightningPendingDerez: null,
     firstCorpOnRemoveTagsThisTurn: false,
-    onFirstAvoidOrRemoveTagFiredIds: [],
+    timesRunnerAvoidedOrRemovedTagsThisTurn: 0,
+    tagsRemovedThisTurn: 0,
     firstSuccessfulRdRunEndUsedThisTurn: false,
     firstProgramOrHardwareTrashUsedThisTurn: false,
     firstProgramOrHardwareTrashMetPending: false,
@@ -510,7 +512,7 @@ export function beginCorpTurnFlags(state: GameState): void {
     lastAccessTrashCost: 0,
     ipEnforcementTagsRemoved: 0,
     ryoPhoenixFiredThisTurn: false,
-    doubleOpClickDiscountUsedThisTurn: false,
+    doubleOperationPlayedThisTurn: false,
     tungstenBreakCreditUsedThisTurn: false,
     firstAgendaScoredOrStolenUsedThisTurn: false,
     firstAgendaScoredOrStolenMetPending: false,
@@ -540,7 +542,6 @@ export function beginCorpTurnFlags(state: GameState): void {
     corpFlippedIdentityFirstOpMetPending: false,
     runnerDiscardedToMaxHandIds: [],
     operationPlayedFromNonHq: false,
-    zwickyCreditsDrawUsedThisTurn: false,
   };
 }
 
@@ -688,17 +689,14 @@ export function wasAbilityUsedThisEncounter(
 
 /**
  * Effective MU cost for a program (Key Master cloud: 0 while link ≥ threshold).
- * Uses recomputed printed link (`state.runner.link`).
+ * Reads the link value (`runnerLink`).
  */
 export function effectiveMemoryCost(state: GameState, cardId: string): number {
   const c = state.cards[cardId];
   if (!c) return 1;
   const printed = c.memoryCost ?? 1;
   if (abilitiesSuppressed(state, cardId)) return printed;
-  const thresh = c.memoryCostZeroIfLinkGte;
-  if (typeof thresh === "number" && (state.runner.link ?? 0) >= thresh) {
-    return 0;
-  }
+  if (runnerLink(state) >= (c.memoryCostZeroIfLinkGte ?? Infinity)) return 0;
   const perPower = c.memoryCostPerPowerCounter ?? 0;
   if (perPower !== 0) {
     return printed + perPower * (c.powerCounters ?? 0);

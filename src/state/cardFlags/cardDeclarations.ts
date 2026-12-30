@@ -2,6 +2,10 @@
  * Static declarations that name one card's procedure. Each function runs
  * at the moment that declaration describes.
  */
+import { gainCredits } from "../keywordsAndCredits/gainCredits.js";
+import { placePowerCounters } from "../counters/powerCounters.js";
+import { loadCounters } from "../keywordsAndCredits/loadAndEmpty.js";
+import { giveTags, runnerIsTagged } from "../keywordsAndCredits/tags.js";
 import {
   cardsWithSpentRecurringCredit,
   replaceSpentRecurringCredit,
@@ -88,23 +92,6 @@ function offer(
   return true;
 }
 
-export function badPublicityConsidered(state: GameState): number {
-  let n = state.corp.badPublicity ?? 0;
-  for (const card of Object.values(state.cards)) {
-    if (!card) continue;
-    if (abilitiesSuppressed(state, card.id)) continue;
-    if (card.zone !== "runner:play-area" && card.zone !== "corp:play-area")
-      continue;
-    const extra = card.corpAdditionalBadPublicity ?? 0;
-    if (extra <= 0) continue;
-    n += extra;
-    if (card.corpAdditionalBadPublicityCannotBeRemoved) {
-      // The additional publicity is not in the removable pool.
-    }
-  }
-  return n;
-}
-
 export function runnerHeapLocked(state: GameState): boolean {
   for (const server of Object.values(state.servers)) {
     for (const id of [...server.root, ...server.ice]) {
@@ -132,7 +119,7 @@ export function naviMumbaiBlocksPaidAbilities(state: GameState): boolean {
 }
 
 export function gripRevealed(state: GameState): boolean {
-  if ((state.runner.tags ?? 0) <= 0) return false;
+  if (!runnerIsTagged(state)) return false;
   const identityId = state.corp.identityId;
   if (
     !abilitiesSuppressed(state, identityId) &&
@@ -472,56 +459,9 @@ export function noteKasiStringOnRunEnd(state: GameState, run: RunState): void {
     const card = state.cards[id];
     if (!card?.placePowerOnFirstSuccessfulRemoteRunEndIfBreachedNoSteal)
       continue;
-    card.powerCounters = (card.powerCounters ?? 0) + 1;
+    placePowerCounters(state, card, 1);
     log(state, `${card.title} — place 1 power → ${card.powerCounters}.`);
-    notePowerCounters(state, card);
   }
-}
-
-export function notePowerCounters(state: GameState, card: CardInstance): void {
-  if ((card.powerCounters ?? 0) > 0) card.powerHosted = true;
-  const threshold = card.scoreWhenPowerGte?.threshold ?? 0;
-  if (
-    threshold > 0 &&
-    (card.powerCounters ?? 0) >= threshold &&
-    card.zone === "runner:installed"
-  ) {
-    uninstallCard(state, card.id, "score-area");
-    card.convertedInto = "agenda";
-    log(
-      state,
-      `${card.title} is added to the Runner's score area as an agenda.`,
-    );
-    return;
-  }
-  if (
-    (card.trashWhenPowerEmpty || card.trashWhenPowerCountersEmpty) &&
-    card.powerHosted &&
-    (card.powerCounters ?? 0) === 0 &&
-    card.zone.startsWith("server:")
-  ) {
-    // The card's own ability trashes it, so the Corp does (CR 1.14.5).
-    trashCard(state, card.id, { by: "corp" });
-    log(state, `${card.title} is trashed — power counters are empty.`);
-  }
-}
-
-export function onRunnerTurnBegan(state: GameState): void {
-  for (const id of state.runner.installed) {
-    if (abilitiesSuppressed(state, id)) continue;
-    const shop = state.cards[id];
-    if (!shop?.aesopPawnshop || shop.onTurnBegin) continue;
-    const targets = state.runner.installed.filter((other) => other !== id);
-    offer(state, id, "runner", [
-      ...targets.slice(0, 8).map((other) => ({
-        id: `decl:aesop:${other}`,
-        label: `Trash ${state.cards[other]?.title ?? other} and gain 3¢`,
-      })),
-      { id: "decl:decline", label: "Decline" },
-    ]);
-  }
-  // Personal Workshop's turn-begin removal is its own conditional ability
-  // (card IR), and its install a static condition (`markWorkshopInstalls`).
 }
 
 export function onCorpCardInstalledInRemote(state: GameState): void {
@@ -532,7 +472,7 @@ export function onCorpCardInstalledInRemote(state: GameState): void {
       if (!card?.rezzed || !card.placePowerCounterOnInstallCardInRemoteRoot)
         continue;
       if (server.kind !== "remote") continue;
-      card.powerCounters = (card.powerCounters ?? 0) + 1;
+      placePowerCounters(state, card, 1);
       log(
         state,
         `${card.title} — place 1 power (remote root install) → ${card.powerCounters}.`,
@@ -602,8 +542,9 @@ export function onAgendaScored(state: GameState, agenda: CardInstance): void {
       state,
       id,
       base,
+      // Stryker disable next-line StringLiteral: equivalent: it gains 0 credits, whichever side is named
       noop("corp"),
-      fx.do({ kind: "suffer_bad_publicity", amount: 1 }),
+      fx.do({ kind: "give_bad_publicity", amount: 1 }),
     );
     log(state, `${card.title} — trace ${base} (Corp scored ${agenda.title}).`);
     return;
@@ -616,7 +557,7 @@ export function onAccessed(state: GameState, cardId: string): void {
   if (
     card.addToCorpScoreOnAccessIfRunnerTagged &&
     !abilitiesSuppressed(state, cardId) &&
-    (state.runner.tags ?? 0) > 0 &&
+    runnerIsTagged(state) &&
     card.zone !== "corp:score"
   ) {
     const zone = card.zone;
@@ -636,50 +577,6 @@ export function onAccessed(state: GameState, cardId: string): void {
       state,
       `${card.title} is added to the Corp's score area (Runner is tagged).`,
     );
-    return;
-  }
-}
-
-/**
- * MaW: "The first time each turn you access a card not in Archives and do
- * not steal or trash it". Called as each access completes (CR 7.2.4): a
- * card still out of Archives and out of the Runner's score area was not
- * accessed in Archives, stolen or trashed. Only the first such access each
- * turn meets the condition, MaW installed or not (CR 9.3.2b).
- */
-export function onAccessFinishedWithoutStealOrTrash(
-  state: GameState,
-  cardId: string,
-): void {
-  const card = state.cards[cardId];
-  if (
-    !card ||
-    card.zone === "corp:archives" ||
-    card.zone === "runner:score" ||
-    state.turn.mawFiredThisTurn
-  )
-    return;
-  state.turn.mawFiredThisTurn = true;
-  for (const id of state.runner.installed) {
-    if (abilitiesSuppressed(state, id)) continue;
-    const maw = state.cards[id];
-    if (!maw?.mawFirstAccessNotArchivesNoStealOrTrashForceCorpTrashHq) continue;
-    // A conditional ability: it becomes pending and resolves at the
-    // checkpoint after the access completes (CR 9.3.2, 10.3.1a). "Force the
-    // Corp to trash": the Corp carries it out (CR 1.14.5), facedown from HQ
-    // (CR 4.4.6b). If the trashed card was a breach candidate, the breach
-    // drops it at its next step (CR 7.4.5, candidateZones.ts).
-    noteInlineConditional(state, {
-      cardId: id,
-      abilityKey: "maw-corp-trashes-hq-at-random",
-      controller: "runner",
-      mandatory: true,
-      effect: {
-        op: "do",
-        action: { kind: "trash_hq", pick: "random", amount: 1 },
-      },
-      logLine: `${maw.title} becomes pending — first access this turn not in Archives, not stolen or trashed (Corp trashes 1 card from HQ at random).`,
-    });
     return;
   }
 }
@@ -767,13 +664,25 @@ export function onFullBreak(state: GameState, iceId: string): void {
     const hippo = state.cards[id];
     if (!hippo?.mayRfgSelfToTrashOutermostIceOnFirstFullBreakEachTurn) continue;
     state.turn.hippoFiredThisTurn = true;
-    offer(state, id, "runner", [
-      {
-        id: `decl:hippo:${id}:${iceId}`,
-        label: `Remove ${hippo.title} from the game to trash ${ice.title}`,
-      },
-      { id: "decl:decline", label: "Decline" },
-    ]);
+    // Hippo waits beside the break's other abilities, and the Runner chooses
+    // which resolves first (CR 9.2.8d, 9.6.2).
+    noteInlineConditional(state, {
+      cardId: id,
+      // Stryker disable next-line StringLiteral: equivalent: the key only tells apart two abilities of one card, and Hippo has one
+      abilityKey: "remove-to-trash-ice",
+      controller: "runner",
+      // Stryker disable next-line BooleanLiteral: equivalent: recorded on the pending ability, and nothing reads it there
+      mandatory: false,
+      effect: turnChoice("runner", [
+        {
+          id: `decl:hippo:${id}:${iceId}`,
+          label: `Remove ${hippo.title} from the game to trash ${ice.title}`,
+        },
+        { id: "decl:decline", label: "Decline" },
+      ]),
+      // Stryker disable next-line StringLiteral: equivalent: it is only written in the log
+      logLine: `${hippo.title} becomes pending — the outermost ice was fully broken.`,
+    });
     return;
   }
 }
@@ -802,12 +711,29 @@ export function onProgramOrHardwareInstalled(
   cardId: string,
   from: ZoneId,
 ): void {
+  offerOnProgramOrHardwareInstalled(state, cardId, from);
+  // After the Runner's own offer, which is open first if there is one.
+  const installed = state.cards[cardId];
+  if (
+    installed &&
+    // Stryker disable next-line ArrayDeclaration: equivalent: the card or list is always there; the fallback only satisfies the type
+    ((installed.subtypes ?? []).includes("icebreaker") || installed.breaker)
+  ) {
+    // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+    offerBetterCitizenTag(state, "installs an icebreaker");
+  }
+}
+
+function offerOnProgramOrHardwareInstalled(
+  state: GameState,
+  cardId: string,
+  from: ZoneId,
+): void {
   const installed = state.cards[cardId];
   if (!installed) return;
   if (installed.powerCountersOnInstallFromUnusedMu) {
     const unused = Math.max(0, memoryLimit(state) - usedMemory(state));
-    installed.powerCounters = (installed.powerCounters ?? 0) + unused;
-    installed.powerHosted = unused > 0;
+    loadCounters(state, installed, "powerCounters", unused);
     log(state, `${installed.title} — place ${unused} power (unused memory).`);
   }
   // Bazaar: "Whenever you install a piece of hardware from your grip, you
@@ -891,16 +817,17 @@ export function onProgramOrHardwareInstalled(
       return;
     }
   }
-  if (
-    !state.turn.betterCitizenFiredThisTurn &&
-    ((installed.subtypes ?? []).includes("icebreaker") || installed.breaker)
-  ) {
-    maybeBetterCitizen(state, "installs an icebreaker");
-  }
 }
 
-function maybeBetterCitizen(state: GameState, reason: string): void {
+/**
+ * Better Citizen Program: "The first time the Runner plays a run event or
+ * installs an icebreaker program each turn, you may give the Runner 1 tag."
+ * The first time counts whether or not a copy was active for it (CR 9.6.5c),
+ * and each copy has its own offer (CR 9.2.8d).
+ */
+function offerBetterCitizenTag(state: GameState, reason: string): void {
   if (state.turn.betterCitizenFiredThisTurn) return;
+  state.turn.betterCitizenFiredThisTurn = true;
   for (const card of Object.values(state.cards)) {
     if (abilitiesSuppressed(state, card.id)) continue;
     if (!card?.mayTagOnFirstRunEventOrIcebreakerInstallEachTurn) continue;
@@ -912,39 +839,51 @@ function maybeBetterCitizen(state: GameState, reason: string): void {
       !card.rezzed
     )
       continue;
-    state.turn.betterCitizenFiredThisTurn = true;
-    offer(state, card.id, "corp", [
-      { id: "decl:tag", label: "Give the Runner 1 tag" },
+    offerInTurn(state, card.id, "corp", [
+      { id: `decl:tag:${card.id}`, label: "Give the Runner 1 tag" },
       { id: "decl:decline", label: "Decline" },
     ]);
     log(state, `${card.title} — ${reason}.`);
-    return;
   }
 }
 
 export function onRunnerEventPlayed(state: GameState, cardId: string): void {
+  // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
   noteTargetedMarketing(state, cardId, "plays");
-  const playedCard = state.cards[cardId];
-  if (playedCard) noteAzmariNamedTypeMatch(state, playedCard);
-  const event = state.cards[cardId];
-  if (event && (event.subtypes ?? []).includes("run"))
-    maybeBetterCitizen(state, "plays a run event");
+  const event = state.cards[cardId]!;
+  noteAzmariNamedTypeMatch(state, event);
+  if (event.subtypes?.includes("run"))
+    // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+    offerBetterCitizenTag(state, "plays a run event");
   if (!state.turn.cometEventPlayedThisTurn) {
     state.turn.cometEventPlayedThisTurn = true;
     for (const id of state.runner.installed) {
       if (abilitiesSuppressed(state, id)) continue;
       const comet = state.cards[id];
       if (!comet?.onFirstEventEachTurnMayPlayAnother) continue;
-      offer(state, id, "runner", [
-        {
-          id: "decl:comet",
-          label: "Play another event without spending a click",
-        },
-        { id: "decl:decline", label: "Decline" },
-      ]);
+      state.turn.secondEventOfferedBy = id;
       return;
     }
   }
+}
+
+/**
+ * Comet: "you may play another event […] after the first one resolves." Asked
+ * when the first event is done and in the heap, before the action ends
+ * (CR 8.6.7h). True when the question was asked.
+ */
+export function offerSecondEvent(state: GameState): boolean {
+  const cometId = state.turn.secondEventOfferedBy;
+  if (!cometId) return false;
+  state.turn.secondEventOfferedBy = undefined;
+  offerInTurn(state, cometId, "runner", [
+    {
+      id: "decl:comet",
+      label: "Play another event without spending a click",
+    },
+    { id: "decl:decline", label: "Decline" },
+  ]);
+  return true;
 }
 
 /**
@@ -952,7 +891,7 @@ export function onRunnerEventPlayed(state: GameState, cardId: string): void {
  * together are triggered one after another, each fully resolved before the
  * next, so an open choice never costs a player the offer (CR 9.2.8d).
  */
-export function openOfferInTurn(
+function openOfferInTurn(
   state: GameState,
   sourceId: string,
   effect: Effect,
@@ -968,55 +907,39 @@ export function openOfferInTurn(
   evalEffect({ state, sourceId }, effect);
 }
 
-export function onCorpAbilityGainedCredits(state: GameState): void {
-  if (state.turn.padTapFiredThisTurn) return;
+/** `offer`, waiting its turn behind a choice already open (CR 9.2.8d). */
+function offerInTurn(
+  state: GameState,
+  sourceId: string,
+  chooser: Side,
+  options: Array<{ id: string; label: string }>,
+): void {
+  openOfferInTurn(state, sourceId, turnChoice(chooser, options));
+}
+
+/** A choice whose answer `resolveDeclarationOption` carries out. */
+function turnChoice(
+  chooser: Side,
+  options: Array<{ id: string; label: string }>,
+): Effect {
+  return fx.choose(
+    chooser,
+    options.map((option) => ({ ...option, effect: noop(chooser) })),
+  );
+}
+
+/** Tech Trader: the Runner used a [trash] ability. */
+export function onTrashAbility(state: GameState, side: Side): void {
+  if (side !== "runner") return;
   for (const id of state.runner.installed) {
     if (abilitiesSuppressed(state, id)) continue;
     const card = state.cards[id];
-    if (!card?.mayGainCreditOnFirstCorpCardAbilityCreditGainEachTurn) continue;
-    state.turn.padTapFiredThisTurn = true;
-    openOfferInTurn(
-      state,
-      id,
-      fx.choose("runner", [
-        {
-          id: "pad-tap:gain",
-          label: "Gain 1¢",
-          // Stryker disable next-line StringLiteral: equivalent: with no side, the card's own side gains, and PAD Tap is the Runner's
-          effect: fx.do({ kind: "gain_credits", side: "runner", amount: 1 }),
-        },
-        { id: "decline", label: "Decline", effect: fx.seq() },
-      ]),
-    );
-    return;
-  }
-}
-
-export function onTrashAbility(state: GameState, side: Side): void {
-  const ids = side === "runner" ? state.runner.installed : [];
-  for (const id of ids) {
-    if (abilitiesSuppressed(state, id)) continue;
-    const card = state.cards[id];
     if (!card?.gainCreditOnTrashAbilityUse) continue;
-    state.runner.credits += 1;
+    gainCredits(state, "runner", 1, id);
     log(
       state,
       `${card.title} — gain 1¢ (trash ability) → ${state.runner.credits}¢.`,
     );
-  }
-  for (const card of Object.values(state.cards)) {
-    if (abilitiesSuppressed(state, card.id)) continue;
-    if (
-      card?.side === "corp" &&
-      card.gainCreditOnTrashAbilityUse &&
-      (card.rezzed || card.zone === "corp:score")
-    ) {
-      state.corp.credits += 1;
-      log(
-        state,
-        `${card.title} — gain 1¢ (trash ability) → ${state.corp.credits}¢.`,
-      );
-    }
   }
 }
 
@@ -1034,30 +957,22 @@ export function onRunnerTrashedFromServer(
       !card.mayPayCreditsToTagWhenRunnerTrashesFromThisServerOrRoot
     )
       continue;
-    offer(state, id, "corp", [
-      { id: `decl:overseer:${id}`, label: "Pay 1¢ to give a tag" },
-      { id: "decl:decline", label: "Decline" },
-    ]);
-    return;
-  }
-}
-
-export function onTagsRemoved(state: GameState): void {
-  for (const server of Object.values(state.servers)) {
-    for (const id of [...server.root, ...server.ice]) {
-      if (abilitiesSuppressed(state, id)) continue;
-      const card = state.cards[id];
-      if (
-        !card?.rezzed ||
-        !card.netAnalyticsMayDrawWhenRunnerAvoidsOrRemovesTags
-      )
-        continue;
-      offer(state, id, "corp", [
-        { id: `decl:analytics:${id}`, label: "Draw 1 card" },
-        { id: "decl:decline", label: "Decline" },
-      ]);
-      return;
-    }
+    // Each copy has its own offer (CR 9.2.8d). The Corp cannot choose to pay
+    // a cost they cannot pay, and paying for one copy can leave too little
+    // for the next (CR 1.16.1).
+    openOfferInTurn(
+      state,
+      id,
+      fx.if(
+        // Stryker disable next-line StringLiteral: equivalent: a side that is not named is the source card's own, and Overseer Matrix is a Corp card
+        { op: "credits_gte", side: "corp", amount: 1 },
+        turnChoice("corp", [
+          { id: `decl:overseer:${id}`, label: "Pay 1¢ to give a tag" },
+          // Stryker disable next-line StringLiteral: equivalent: an id no declaration names resolves the option's empty effect, as declining does; label text is read by a test
+          { id: "decl:decline", label: "Decline" },
+        ]),
+      ),
+    );
   }
 }
 
@@ -1144,17 +1059,6 @@ export function resolveDeclaration(
   optionId: string,
 ): "jackout" | "ok" {
   if (optionId === "decl:decline") return "ok";
-  if (optionId.startsWith("decl:aesop:")) {
-    const cardId = optionId.slice("decl:aesop:".length);
-    // Aesop's Pawnshop: the Runner trashes it (CR 1.14.5).
-    trashCard(state, cardId, { by: "runner" });
-    state.runner.credits += 3;
-    log(
-      state,
-      `Aesop's Pawnshop — trash an installed card and gain 3¢ → ${state.runner.credits}¢.`,
-    );
-    return "ok";
-  }
   if (optionId.startsWith("decl:gpi-expose:")) {
     const [, , sourceId, iceId] = optionId.split(":");
     // GPI Net Tap exposes the approached ice through the expose procedure
@@ -1318,29 +1222,24 @@ export function resolveDeclaration(
   }
   if (optionId === "decl:comet") {
     state.turn.cometFreeEvent = true;
-    log(state, `Comet — the next event this turn does not spend a click.`);
+    log(
+      state,
+      `Comet — the Runner plays another event without spending a click.`,
+    );
     return "ok";
   }
-  if (optionId === "decl:tag") {
-    state.runner.tags += 1;
-    log(state, `Better Citizen Program — give 1 tag → ${state.runner.tags}.`);
+  if (optionId.startsWith("decl:tag:")) {
+    log(state, `Better Citizen Program — give 1 tag.`);
+    giveTags(state, 1, optionId.slice("decl:tag:".length));
     return "ok";
   }
   if (optionId.startsWith("decl:overseer:")) {
     // Stryker disable next-line MethodExpression,StringLiteral: equivalent: no Corp card holds credits for using a card
     const sourceId = optionId.slice("decl:overseer:".length);
     if (spendCredits(state, "corp", 1, creditUseOf(state, sourceId))) {
-      state.runner.tags += 1;
-      log(
-        state,
-        `Overseer Matrix — pay 1¢ and give 1 tag → ${state.runner.tags}.`,
-      );
+      log(state, `Overseer Matrix — pay 1¢ and give 1 tag.`);
+      giveTags(state, 1, sourceId);
     }
-    return "ok";
-  }
-  if (optionId.startsWith("decl:analytics:")) {
-    drawOne(state, "corp");
-    log(state, `Net Analytics — Corp draws 1.`);
     return "ok";
   }
   return "ok";

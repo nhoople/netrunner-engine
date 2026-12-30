@@ -1,5 +1,6 @@
 /** Runner max hand size recompute (CR §5.5.3 / continuous modifiers). */
 
+import { effectiveRunnerTags } from "../keywordsAndCredits/tags.js";
 import type { GameState } from "../types/game.js";
 import { abilitiesSuppressed } from "./abilities.js";
 import { agendaPointHandSize } from "../cardFlags/staticFlags.js";
@@ -47,7 +48,8 @@ export function computeRunnerMaxHandSize(state: GameState): number {
     if (!c) continue;
     n += c.handSizeBonus ?? 0;
     const perTag = c.handSizeBonusPerTag ?? 0;
-    if (perTag !== 0) n += perTag * (state.runner.tags ?? 0);
+    // Stryker disable next-line ConditionalExpression: equivalent: without a bonus per tag it adds 0
+    if (perTag !== 0) n += perTag * effectiveRunnerTags(state);
     const per = c.handSizePerPowerCounter ?? 0;
     if (per !== 0) n += (c.powerCounters ?? 0) * per;
     const hostBonus = c.handSizeBonusIfHostingCompanionAndConnection;

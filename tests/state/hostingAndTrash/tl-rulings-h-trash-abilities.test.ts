@@ -40,6 +40,7 @@ import {
   corpInstall,
   endTurn,
   newGame,
+  rez,
   runnerInstall,
   serverOf,
   startRun,
@@ -116,6 +117,28 @@ describe("Paying a trash cost is not a [trash] ability (CR 1.19.4a, 7.1.5)", () 
       before.runner.hand.length,
     );
     expect(s.runner.deck.length).toBe(before.runner.deck.length);
+  });
+});
+
+describe("Tech Trader answers the Runner's [trash] abilities", () => {
+  it("the Corp's Reversed Accounts gives the Runner no credit", () => {
+    let s = newGame({
+      hq: ["reversed-accounts"],
+      grip: ["tech-trader"],
+      stack: STACK,
+    });
+    s = corpInstall(s, "reversed-accounts-1", "new");
+    s = toRunnerAction(rez(s, "reversed-accounts-1"));
+    s = toCorpAction(runnerInstall(s, "tech-trader-1"));
+    const before = s.runner.credits;
+    const ability = legalActions(s).find(
+      (a) =>
+        a.type === "use_paid_ability" && a.cardId === "reversed-accounts-1",
+    );
+    s = step(s, ability!);
+    expect(s.corp.discardPile).toContain("reversed-accounts-1");
+    // It has no advancement counters, so the Runner loses nothing either.
+    expect(s.runner.credits).toBe(before);
   });
 });
 

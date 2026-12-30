@@ -15,6 +15,7 @@ import {
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
+  effectiveBreakerStrength,
   legalActions,
 } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
@@ -381,8 +382,10 @@ describe("Paying X credits", () => {
     );
     // Three places could pay, so the Runner says how much from each.
     expect(asked.pendingChoice!.options[0]!.label).toMatch(/^\d from /);
+    const before = effectiveBreakerStrength(s, "fawkes-1");
     const pumped = payFromCards(asked);
     expect(held(s) - held(pumped)).toBe(3);
+    expect(effectiveBreakerStrength(pumped, "fawkes-1")).toBe(before + 3);
   });
 });
 
@@ -736,8 +739,31 @@ describe("A cost a player cannot pay (CR 1.16.1)", () => {
     });
     expect(!result.ok && result.cites.map((c) => c.number)).toEqual([
       "9.5.1",
-      "1.16.3",
+      "1.16.1",
     ]);
+  });
+
+  it("Jarogniew Mercs: the Corp may choose it while another resource is installed, but it is trashed only once it is alone (CR 1.2.2, 1.15.2b, 5.2.6g)", () => {
+    const mercs: Action = {
+      type: "basic_trash_resource",
+      cardId: "jarogniew-mercs-1",
+    };
+    const other: Action = {
+      type: "basic_trash_resource",
+      cardId: "wireless-net-pavilion-1",
+    };
+    let s = withInstalled(["wireless-net-pavilion", "jarogniew-mercs"]);
+    s = toCorpAction(endTurn(s));
+    s.corp.credits = 10;
+    expect(legalActions(s)).toContainEqual(mercs);
+    // The cost is paid, 2 credits and Wireless Net Pavilion's 2 more.
+    s = toCorpAction(act(s, mercs));
+    expect(s.corp.credits).toBe(6);
+    expect(s.runner.installed).toContain("jarogniew-mercs-1");
+    s = toCorpAction(act(s, other));
+    expect(legalActions(s)).toContainEqual(mercs);
+    s = act(s, mercs);
+    expect(s.runner.discardPile).toContain("jarogniew-mercs-1");
   });
 
   it("Wireless Net Pavilion: the Corp needs 4 credits to trash a resource, and pays all 4", () => {
@@ -749,7 +775,7 @@ describe("A cost a player cannot pay (CR 1.16.1)", () => {
       cardId: "wireless-net-pavilion-1",
     };
     s.corp.credits = 3;
-    expectRefused(s, trash, /Need 4¢ to trash a resource\./);
+    expectRefused(s, trash, /Cannot pay the whole cost: 1 \[click\], 4¢/);
     s.corp.credits = 4;
     const after = act(s, trash);
     expect(after.corp.credits).toBe(0);

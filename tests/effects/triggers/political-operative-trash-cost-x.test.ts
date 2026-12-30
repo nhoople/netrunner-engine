@@ -17,8 +17,11 @@
  * - CR 1.15.2b: "The player resolving the instruction can only choose
  *   targets that are valid for that instruction."
  *
- * The engine offers the Runner each rezzed card at its trash cost, so
- * choosing a card is choosing X. Set up by legal actions: the Corp installs
+ * - CR 1.16.2c: "Before a player pays such a cost, they choose and announce a
+ *   positive integer or 0 to be the value for X."
+ *
+ * The engine first offers the Runner each X that is the trash cost of a rezzed
+ * card, then, when two rezzed cards share it, which one. Set up by legal actions: the Corp installs
  * PAD Campaign, Adonis Campaign and Caprice Nisei, each in a new remote, then
  * on its next turn a second PAD Campaign (left unrezzed) and, for the
  * control, a second Adonis Campaign, and rezzes all but the second PAD. On
@@ -27,7 +30,6 @@
  */
 import { describe, expect, it } from "vitest";
 import type { GameState } from "../../../src/index.js";
-import { anyOrder } from "../../helpers/choices.js";
 import {
   act,
   corpInstall,
@@ -90,19 +92,31 @@ function board(secondAdonis: boolean): GameState {
   return s;
 }
 
-/** Use Political Operative; the card ids the Runner is offered to trash. */
-function useOperative(s: GameState): { s: GameState; offered: string[] } {
+const offers = (s: GameState) => {
+  expect(s.pendingChoice?.chooser).toBe("runner");
+  return s.pendingChoice!.options.map((o) => o.id);
+};
+
+/** Use Political Operative for X; the values of X the Runner was offered. */
+function useOperative(
+  s: GameState,
+  x: number,
+): { s: GameState; offered: string[] } {
   s = act(s, {
     type: "use_paid_ability",
     cardId: OPERATIVE,
     abilityId: "political-operative-trash",
   });
-  expect(s.pendingChoice?.chooser).toBe("runner");
-  const offered = s
-    .pendingChoice!.options.map((o) => o.id)
-    .filter((id) => id !== "po:decline");
+  const offered = offers(s);
+  // Nothing is paid until X is chosen.
+  expect(s.runner.credits).toBe(6);
+  expect(s.cards[OPERATIVE]!.zone).toBe("runner:installed");
+  s = act(s, { type: "choose_option", optionId: `cost-x:${x}` });
   return { s, offered };
 }
+
+/** X may be any number the Runner can pay, 0 included (CR 1.16.2c). */
+const EVERY_X = [0, 1, 2, 3, 4, 5, 6].map((x) => `cost-x:${x}`);
 
 const installedIn = (s: GameState, id: string) =>
   expect(s.cards[id]!.zone).toBe(`server:${serverOf(s, id)}:root`);
@@ -113,17 +127,9 @@ describe(
   () => {
     it("X=4 trashes the rezzed PAD Campaign, not the unrezzed one, and leaves the Runner at 2 credits", () => {
       const start = board(false);
-      const { s: chosen, offered } = useOperative(start);
-      expect(anyOrder(offered)).toEqual(
-        anyOrder([`po:${PAD}`, `po:${ADONIS}`, `po:${CAPRICE}`]),
-      );
-      const labels = chosen.pendingChoice!.options.map((o) => o.label);
-      expect(labels).toContain("Pay 4¢: trash PAD Campaign");
-      expect(labels).toContain("Pay 3¢: trash Adonis Campaign");
-      expect(labels).toContain("Pay 1¢: trash Caprice Nisei");
-
       const before = snapshot(start);
-      const s = act(chosen, { type: "choose_option", optionId: `po:${PAD}` });
+      const { s, offered } = useOperative(start, 4);
+      expect(offered).toEqual(EVERY_X);
       expectStateDelta(before, snapshot(s), {
         "runner.credits": -4,
         [`cards.${PAD}.zone`]: { to: "corp:archives" },
@@ -136,15 +142,12 @@ describe(
 
     it("control: X=3 with two rezzed Adonis Campaigns, the Runner chooses which one is trashed", () => {
       const start = board(true);
-      const { s: chosen, offered } = useOperative(start);
-      expect(anyOrder(offered)).toEqual(
-        anyOrder([
-          `po:${PAD}`,
-          `po:${ADONIS}`,
-          `po:${SECOND_ADONIS}`,
-          `po:${CAPRICE}`,
-        ]),
-      );
+      const { s: chosen, offered } = useOperative(start, 3);
+      expect(offered).toEqual(EVERY_X);
+      // Both are paid before the card is chosen (CR 9.5.7c).
+      expect(chosen.runner.credits).toBe(3);
+      expect(chosen.cards[OPERATIVE]!.zone).toBe("runner:heap");
+      expect(offers(chosen)).toEqual([`po:${ADONIS}`, `po:${SECOND_ADONIS}`]);
       const s = act(chosen, {
         type: "choose_option",
         optionId: `po:${SECOND_ADONIS}`,

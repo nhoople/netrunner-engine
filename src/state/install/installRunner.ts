@@ -38,6 +38,8 @@
  * text, and no abilities, so nothing happens as it is installed
  * (CR 8.1.4a). It goes in the rig.
  */
+import { loadCounters } from "../keywordsAndCredits/loadAndEmpty.js";
+import { runnerLink } from "../keywordsAndCredits/link.js";
 import { placeRecurringCredits } from "../keywordsAndCredits/recurringCredits.js";
 import {
   canSpendCredits,
@@ -72,7 +74,6 @@ import {
   noteJobConnectionOrHardwareInstalled,
 } from "./firstInstallDiscount.js";
 import { recomputeRunnerMaxHandSize } from "../continuous/handSize.js";
-import { recomputeRunnerLink } from "../hostingAndTrash/trashHooks.js";
 import {
   cardBecameNewObject,
   effectiveMemoryCost,
@@ -1101,15 +1102,10 @@ function finishInstall(
   }
   // Recurring credits are placed as it is installed (CR 1.10.5b).
   placeRecurringCredits(state, cardId);
-  if ((card.hostedCreditsOnInstall ?? 0) > 0) {
-    card.hostedCredits = card.hostedCreditsOnInstall;
-  }
-  if ((card.powerCountersOnInstall ?? 0) > 0) {
-    card.powerCounters = card.powerCountersOnInstall;
-  }
+  loadCounters(state, card, "hostedCredits", card.hostedCreditsOnInstall ?? 0);
+  loadCounters(state, card, "powerCounters", card.powerCountersOnInstall ?? 0);
   if (
     (card.handSizeBonus ?? 0) !== 0 ||
-    (card.handSizePerPowerCounter ?? 0) !== 0 ||
     (hostId &&
       state.cards[hostId]?.handSizeBonusIfHostingCompanionAndConnection)
   ) {
@@ -1135,11 +1131,13 @@ function finishInstall(
       ? `Runner installs ${card.title} hosted on ${host.title}${paid} (CR ${CR.installing.number}).`
       : `Runner installs ${card.title}${paid} (CR ${CR.installing.number}).`,
   );
-  const perLink = card.installCostReductionPerLink ?? 0;
-  if (perLink > 0 && state.runner.link > 0) {
+  const lessForLink =
+    (card.installCostReductionPerLink ?? 0) * runnerLink(state);
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: it only decides whether a log line is written
+  if (lessForLink > 0) {
     log(
       state,
-      `${card.title} costs ${perLink * state.runner.link}¢ less to install (CR ${CR.sourceInstallCost.number}).`,
+      `${card.title} costs ${lessForLink}¢ less to install (CR ${CR.sourceInstallCost.number}).`,
     );
   }
   recordEvent(state, {
@@ -1288,7 +1286,6 @@ function afterInstalled(
     }
   }
   noteProgramOrHardwareInstalled(state, cardId);
-  recomputeRunnerLink(state);
   if (card.type === "program" && (card.subtypes ?? []).includes("icebreaker")) {
     // Cybertrooper Talut: each non-AI icebreaker; LLDS Processor: each
     // icebreaker (CR 1.2.1).
