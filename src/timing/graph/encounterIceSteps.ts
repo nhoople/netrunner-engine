@@ -536,11 +536,8 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           noteEncounterIce(s, iceId);
           // On the Corp's turn the ice's own ability comes first, so the
           // Runner's wait for the window it opens below (CR 9.2.8b).
-          if (
-            !(s.activeSide === "corp" && encounterAbilityReady(s, iceId)) &&
-            ((s.turn.encounterAbilityPending ?? []).length > 0 ||
-              (s.turn.inlineConditionalPending ?? []).length > 0)
-          ) {
+          if (!(s.activeSide === "corp" && encounterAbilityReady(s, iceId))) {
+            // Stryker disable next-line StringLiteral: equivalent: the name is only a label for the checkpoint
             checkpointAfterInstruction(s, "run.encounter");
           }
           if (runState.markerExtraEtrNextIce) {

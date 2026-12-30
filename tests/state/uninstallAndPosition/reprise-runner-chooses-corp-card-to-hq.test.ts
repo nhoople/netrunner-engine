@@ -177,4 +177,14 @@ describe("Reprise with no installed Corp card is still played and its run is all
     expect(s.runner.discardPile).toContain("reprise-1");
     expect(s.runner.hand).not.toContain("reprise-1");
   });
+
+  it("nothing is installed and the Runner makes no run: playing Reprise is the whole action, and the window after it opens (CR 5.6.2a)", () => {
+    const ready = afterStealFromHq({ iceWall: false, pad: false });
+    const s = act(ready, { type: "play_event", cardId: "reprise-1" });
+    expect(s.run).toBeNull();
+    expect(s.pendingChoice).toBeNull();
+    expect(s.runner.discardPile).toContain("reprise-1");
+    expect(ready.timingKey).toBe("runner.takeAction");
+    expect(s.timingKey).toBe("runner.actionPaw");
+  });
 });

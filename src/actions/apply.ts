@@ -104,7 +104,6 @@ import {
   noteCorpActionType,
   takeExtraDifferentAction,
 } from "../state/turnAndActions/corpActionHooks.js";
-import { secondEventRefusal } from "../state/turnAndActions/secondEvent.js";
 import {
   boostTrace,
   resolveTrace,
@@ -1219,9 +1218,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
   }
 
   // MirrorMorph's extra action must differ from the first three (CR 5.2.5b).
-  // Comet's second event is played before anything else is done.
-  const extraRefusal =
-    takeExtraDifferentAction(next, action) ?? secondEventRefusal(next, action);
+  const extraRefusal = takeExtraDifferentAction(next, action);
   if (extraRefusal) return fail(extraRefusal.error, extraRefusal.cites);
 
   switch (action.type) {

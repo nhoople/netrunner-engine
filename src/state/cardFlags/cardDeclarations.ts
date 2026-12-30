@@ -542,6 +542,7 @@ export function onAgendaScored(state: GameState, agenda: CardInstance): void {
       state,
       id,
       base,
+      // Stryker disable next-line StringLiteral: equivalent: it gains 0 credits, whichever side is named
       noop("corp"),
       fx.do({ kind: "give_bad_publicity", amount: 1 }),
     );

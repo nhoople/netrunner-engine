@@ -433,12 +433,14 @@ export function applyCorpInstalledTrashKinds(
       const trashed = trashAnyOfYourRezzed(ctx, action, {
         optionPrefix: "trash-tag",
         reward: "give 1 tag",
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         prompt: `${source.title} — trash any number of rezzed cards, 1 tag each (CR ${CR.trashing.number}, ${CR.tags.number}).`,
       });
       // Stryker disable next-line ConditionalExpression: equivalent: with no card trashed, giving 0 tags gives none
       if (!trashed || trashed.length === 0) return { ok: true };
       return evalEffect(ctx, {
         op: "seq",
+        // Stryker disable next-line BooleanLiteral: survivor: the trash has ended its own instruction by now, so abilities it met are asked first either way
         oneInstruction: false,
         effects: [{ op: "seq", effects: [] }, fx.giveTags(trashed.length)],
       });

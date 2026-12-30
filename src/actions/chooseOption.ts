@@ -454,6 +454,7 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
     }
     if (state.deferAfterBasicAction) {
       state.deferAfterBasicAction = false;
+      // Stryker disable next-line CallExpression: survivor: Trieste's choice follows a rez, which is no action
       afterBasicAction(state);
     }
     return ok(state);

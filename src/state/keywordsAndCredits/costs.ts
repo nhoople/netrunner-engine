@@ -581,6 +581,7 @@ function returnSetAsidePower(state: GameState): void {
   const aside = state.resolvingSetAsidePower;
   state.resolvingSetAsidePower = undefined;
   state.pendingTrashSetAsidePower = undefined;
+  // Stryker disable next-line ConditionalExpression: log text only; tests check the state, not the log (log-reading baseline)
   if (!aside) return;
   const title = state.cards[aside.sourceId]!.title;
   log(

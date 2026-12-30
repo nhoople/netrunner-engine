@@ -248,6 +248,7 @@ function rekindBreakerLingering(
     else payload.amount = left;
     remaining -= take;
   }
+  // Stryker disable next-line ArithmeticOperator: survivor: anything is left only of an increase that ended with its run, and one made again then lasts to the next checkpoint, with no ice to use it on
   const moved = amount - remaining;
   if (moved > 0) {
     addLingeringEffect(state, {

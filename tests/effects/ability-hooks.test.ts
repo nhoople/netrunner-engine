@@ -32,10 +32,13 @@ const WRITERS = new Set([
 const WRITER_DIRS = new Set([join(process.cwd(), "src/state/types")]);
 
 /**
- * Hooks no procedure needs, because a rule already does what they say. The
+ * Hooks no procedure needs, because a rule or the card's other ability already
+ * does what they say. The
  * card data drops them in cut C, and then the entry here must go too.
  */
 const RESTATES_A_RULE = new Map([
+  // Its own turn-begin ability (trash another installed card, gain 3) is all of it.
+  ["aesopPawnshop", "aesops-pawnshop"],
   // CR 1.9.4: a counter a card is only considered to have cannot be removed.
   ["corpAdditionalBadPublicityCannotBeRemoved", "corporate-scandal"],
   // Its "when it is empty" ability already trashes it, whichever option is taken.

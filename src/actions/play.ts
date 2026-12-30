@@ -788,14 +788,6 @@ export function continuePlayedOperation(
       state,
       `Corp plays ${card.title} for ${paidCredits}¢ (CR ${CR.playOperation.number}).`,
     );
-    if ((card.subtypes ?? []).includes("transaction")) {
-      const idCard = state.cards[state.corp.identityId];
-      const bonus = idCard?.gainCreditOnTransactionPlayed ?? 0;
-      if (bonus > 0) {
-        gainCredits(state, "corp", bonus, state.corp.identityId);
-        log(state, `${idCard!.title} — gain ${bonus}¢ (transaction played).`);
-      }
-    }
     if (hasPlayEffect(card) && isFirstSubliminal) {
       fireOnPlay(state, cardId);
     }

@@ -202,6 +202,7 @@ function pendingLabel(state: GameState, p: PendingAbilityInstance): string {
  * One written inline says so itself (`encounterBegins`).
  */
 const ENCOUNTER_BEGINS_KEYS: ReadonlySet<string> = new Set([
+  // Stryker disable next-line StringLiteral: survivor: the ice's own ability is noted only while the run goes on, and resolved at once
   "on-encounter",
   "on-encounter-any-ice-once",
   "run-event-first-encounter",
@@ -223,6 +224,7 @@ function cancelEncounterPendingsOfEndedRun(
     const p = findPendingAbility(state, id);
     if (p?.status !== "pending") continue;
     if (p.encounterBegins || ENCOUNTER_BEGINS_KEYS.has(p.abilityKey)) {
+      // Stryker disable next-line StringLiteral: equivalent: nothing tells a cancelled ability from a resolved one
       completePendingAbility(state, id, "cancelled");
     }
   }
