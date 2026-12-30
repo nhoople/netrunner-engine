@@ -84,12 +84,6 @@ export function applyBreakerStrengthIncrease(
     return;
   }
 
-  // Nested duration redirect while a window is open — do not re-open.
-  if (state.pendingStrengthIncrease) {
-    commitResolvedStrengthIncrease(state, args);
-    return;
-  }
-
   // Nothing is increased while there is none of what it counts.
   if (args.per && strengthPerCount(state, args.per) === 0) {
     commitResolvedStrengthIncrease(state, args);

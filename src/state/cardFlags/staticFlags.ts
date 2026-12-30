@@ -74,10 +74,12 @@ export function onCorpDrew(state: GameState): void {
     if (loss === 0 || abilitiesSuppressed(state, id)) continue;
     noteInlineConditional(state, {
       cardId: id,
+      // Stryker disable next-line StringLiteral: equivalent: the key tells apart abilities of one card, and no card has another of this sort
       abilityKey: "later-corp-draw-each-turn",
       controller: "runner",
       mandatory: true,
       effect: fx.loseCredits("corp", loss),
+      // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
       logLine: `${card.title} becomes pending — the Corp's draw ${nth} this turn.`,
     });
   }

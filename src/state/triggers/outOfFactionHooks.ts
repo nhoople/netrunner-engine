@@ -13,8 +13,8 @@ import { noteInlineConditional } from "./inlineConditionalHooks.js";
  * A neutral card is in no faction, and neither is a neutral identity.
  */
 function isOutOfFaction(state: GameState, cardId: string): boolean {
-  const faction = state.cards[cardId]?.faction;
-  const own = state.cards[state.corp.identityId]?.faction;
+  const faction = state.cards[cardId]!.faction;
+  const own = state.cards[state.corp.identityId]!.faction;
   return faction !== own || faction === "neutral-corp";
 }
 
@@ -32,10 +32,12 @@ export function noteOutOfFactionRezOrPlay(
       if (!gain) continue;
       noteInlineConditional(state, {
         cardId: id,
+        // Stryker disable next-line StringLiteral: equivalent: the log line also names the card, so two waiting abilities stay apart
         abilityKey: `rez-or-play-out-of-faction:${cardId}`,
         controller: "corp",
         mandatory: true,
         effect: fx.gainCredits("corp", gain),
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         logLine: `${exchange.title} becomes pending — ${state.cards[cardId]!.title} is out of faction.`,
       });
     }

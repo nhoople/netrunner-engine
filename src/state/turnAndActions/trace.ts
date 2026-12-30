@@ -107,6 +107,7 @@ export function spendLink(state: GameState, amount: number): string | null {
       !abilitiesSuppressed(state, id) &&
       state.cards[id]?.gainCreditsWhenRunnerSpendsForLinkPer2Spent,
   );
+  // Stryker disable next-line ConditionalExpression: equivalent: half of 1 rounds down to 0, and a gain of 0 is no gain
   if (netQuarantine && amount >= 2) {
     const gain = Math.floor(amount / 2);
     gainCredits(state, "corp", gain, netQuarantine);

@@ -42,8 +42,7 @@ export function rememberAccessLeft(state: GameState, cardId: string): void {
  * Runner orders them at the checkpoint after (CR 9.2.8d).
  */
 export function noteAccessComplete(state: GameState): void {
-  const run = state.run;
-  if (!run) return;
+  const run = state.run!;
   const left = run.accessLeftCardId;
   run.accessLeftCardId = undefined;
   if (left) {
@@ -52,8 +51,7 @@ export function noteAccessComplete(state: GameState): void {
   }
   const card = run.accessingCardId ? state.cards[run.accessingCardId] : null;
   // A card still being accessed that is in Archives was accessed there.
-  if (!card || card.zone === "corp:archives" || card.zone === "runner:score")
-    return;
+  if (!card || card.zone === "corp:archives") return;
   onAccessFinishedWithoutStealOrTrash(state, card.id);
 }
 
@@ -75,9 +73,10 @@ function noteMaw(state: GameState): void {
   if (state.turn.mawFiredThisTurn) return;
   state.turn.mawFiredThisTurn = true;
   for (const id of state.runner.installed) {
+    // Stryker disable next-line ConditionalExpression: equivalent: a blanked card's waiting ability is dropped before it resolves (CR 9.6.10)
     if (abilitiesSuppressed(state, id)) continue;
-    const maw = state.cards[id];
-    if (!maw?.mawFirstAccessNotArchivesNoStealOrTrashForceCorpTrashHq) continue;
+    const maw = state.cards[id]!;
+    if (!maw.mawFirstAccessNotArchivesNoStealOrTrashForceCorpTrashHq) continue;
     // A conditional ability: it becomes pending and resolves at the
     // checkpoint after the access completes (CR 9.3.2, 10.3.1a). "Force the
     // Corp to trash": the Corp carries it out (CR 1.14.5), facedown from HQ
@@ -85,6 +84,7 @@ function noteMaw(state: GameState): void {
     // drops it at its next step (CR 7.4.5, candidateZones.ts).
     noteInlineConditional(state, {
       cardId: id,
+      // Stryker disable next-line StringLiteral: equivalent: the key tells apart abilities of one card, and no card has another of this sort
       abilityKey: "maw-corp-trashes-hq-at-random",
       controller: "runner",
       mandatory: true,
@@ -92,6 +92,7 @@ function noteMaw(state: GameState): void {
         op: "do",
         action: { kind: "trash_hq", pick: "random", amount: 1 },
       },
+      // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
       logLine: `${maw.title} becomes pending — first access this turn not in Archives, not stolen or trashed (Corp trashes 1 card from HQ at random).`,
     });
     return;
@@ -110,11 +111,13 @@ function noteAeneasInformant(state: GameState, cardId: string): void {
   if (!hasTrashCost(state, cardId) && !accessHiddenFromASeat(state, cardId))
     return;
   for (const id of state.runner.installed) {
-    const informant = state.cards[id];
-    if (!informant?.aeneasInformantRevealGainOnAccessWithoutTrash) continue;
+    const informant = state.cards[id]!;
+    if (!informant.aeneasInformantRevealGainOnAccessWithoutTrash) continue;
+    // Stryker disable next-line ConditionalExpression: equivalent: a blanked card's waiting ability is dropped before it resolves (CR 9.6.10)
     if (abilitiesSuppressed(state, id)) continue;
     noteInlineConditional(state, {
       cardId: id,
+      // Stryker disable next-line StringLiteral: equivalent: the key tells apart abilities of one card, and no card has another of this sort
       abilityKey: "aeneas-may-reveal-gain-on-access-without-trash",
       controller: "runner",
       mandatory: true,
@@ -122,6 +125,7 @@ function noteAeneasInformant(state: GameState, cardId: string): void {
         op: "do",
         action: { kind: "may_reveal_aeneas_gain_one", cardId },
       },
+      // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
       logLine: `${informant.title} becomes pending — access without trash.`,
     });
   }

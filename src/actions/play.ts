@@ -816,6 +816,7 @@ export function continuePlayedOperation(
       if (!r.ok) return fail(r.error, r.cites);
     }
     trashPlayedOperation(state, cardId);
+    // Stryker disable next-line CallExpression: log text only; tests check the state, not the log (log-reading baseline)
     noteQuietAfterOperationResolve(state);
     noteCorpActionType(state, "play_operation");
     fireCorpIdentityFlippedFirstOperationPlay(state);

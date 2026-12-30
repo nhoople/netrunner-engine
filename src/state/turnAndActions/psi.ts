@@ -156,6 +156,7 @@ function noteSecretSpendRevealed(
       const note = (effect: Effect, logLine: string): void =>
         noteInlineConditional(state, {
           cardId: id,
+          // Stryker disable next-line StringLiteral: equivalent: the key tells apart abilities of one card, and no card has another of this sort
           abilityKey: "secret-spend-revealed",
           controller: "corp",
           mandatory: true,
@@ -170,6 +171,7 @@ function noteSecretSpendRevealed(
       )
         note(
           fx.gainCredits("corp", corpSpent),
+          // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
           `${card.title} becomes pending — gain the ${corpSpent}¢ revealed.`,
         );
       // Fumiko Yamamori
@@ -177,6 +179,7 @@ function noteSecretSpendRevealed(
       if (damage > 0 && corpSpent !== runnerSpent)
         note(
           fx.meatDamage(damage),
+          // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
           `${card.title} becomes pending — ${damage} meat damage (secret spends differed).`,
         );
     }

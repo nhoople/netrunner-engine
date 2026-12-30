@@ -716,6 +716,7 @@ export function applyRevealKinds(
         return { ok: true };
       }
       const gain = creditsEach * chosen.length;
+      // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: with nothing revealed, the second part gains and shuffles nothing
       if (gain > 0 && !action.revealsDone) {
         // Attitude Adjustment's reveals are one sentence and its gain and
         // shuffle the next: abilities that met their condition on the reveals
@@ -738,6 +739,7 @@ export function applyRevealKinds(
           ],
         });
       }
+      // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: a gain of 0 is no gain
       if (gain > 0) {
         gainCredits(state, "corp", gain, sourceId);
         log(state, `Gain ${gain}¢ → ${state.corp.credits}¢.`);

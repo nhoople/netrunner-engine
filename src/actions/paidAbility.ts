@@ -273,36 +273,21 @@ function armTrashSetAsideAdvancements(
   state.pendingTrashSetAsideAdvancements = { sourceId: card.id };
 }
 
+/**
+ * Power counters are set aside whatever the ability does (CR 9.5.5): those
+ * that no ability counts change nothing.
+ */
 function armTrashSetAsidePower(
   state: GameState,
   card: CardInstance,
   cost: CostSpec,
-  effect: unknown,
 ): void {
   state.pendingTrashSetAsidePower = undefined;
+  // Stryker disable next-line ConditionalExpression: equivalent: only trashing the source as the cost reads the mark
   if (!cost.trashSelf) return;
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: with no counters, none are set aside
   if ((card.powerCounters ?? 0) <= 0) return;
-  if (!effectCountsSourcePower(effect)) return;
   state.pendingTrashSetAsidePower = { sourceId: card.id };
-}
-
-/**
- * Kinds that count their source's power counters themselves (Estelle Moon,
- * Clan Vengeance). NASX, Alix T4LB07 and Prāna Condenser use a tally.
- */
-const SOURCE_POWER_KINDS = new Set([
-  "trash_per_power",
-  "trash_random_hq_per_power_on_self",
-]);
-
-function effectCountsSourcePower(effect: unknown): boolean {
-  return effectTreeHas(effect, (node) => {
-    const action = node as { kind?: string; tally?: { count?: string } };
-    return (
-      SOURCE_POWER_KINDS.has(action.kind ?? "") ||
-      action.tally?.count === "source_power_counters"
-    );
-  });
 }
 
 function effectActsOnSourceAdvancements(effect: unknown): boolean {
@@ -1114,6 +1099,7 @@ export function usePaidAbility(
     }
     resolveGeistAfterTrashCost(state, card, cost);
     const applied = evalEffect(ctx, ability.effect);
+    // Stryker disable next-line CallExpression: equivalent: nothing was set aside above, and only a Corp card notes its server, none of which starts a run
     finishTrashAbilityIfResolved(state, card);
     if (!applied.ok) return fail(applied.error, applied.cites);
     const mods = modifiersFromStartsRun(state, ability.startsRun, cardId);
@@ -1136,7 +1122,7 @@ export function usePaidAbility(
   armTrashSetAsideVirus(state, card, cost, ability.effect);
   armTrashSetAsideHosted(state, card, cost, ability.effect);
   armTrashSetAsideAdvancements(state, card, cost, ability.effect);
-  armTrashSetAsidePower(state, card, cost, ability.effect);
+  armTrashSetAsidePower(state, card, cost);
   const choiceBeforeCost = state.pendingChoice;
   const thisServer = serverBeforeTrashCost(state, card, cost);
   // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log

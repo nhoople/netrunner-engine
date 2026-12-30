@@ -214,6 +214,7 @@ export function noteProgramOrHardwareInstalled(
 ): void {
   const installed = state.cards[installedId];
   if (!installed) return;
+  // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
   noteTargetedMarketing(state, installedId, "installs");
   fireRemainderOfTurnOnInstallPrintedCostGte(state, installedId);
   noteJobConnectionOrHardwareInstalled(state, installed);

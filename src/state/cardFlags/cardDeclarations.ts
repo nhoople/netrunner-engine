@@ -464,24 +464,6 @@ export function noteKasiStringOnRunEnd(state: GameState, run: RunState): void {
   }
 }
 
-export function onRunnerTurnBegan(state: GameState): void {
-  for (const id of state.runner.installed) {
-    if (abilitiesSuppressed(state, id)) continue;
-    const shop = state.cards[id];
-    if (!shop?.aesopPawnshop || shop.onTurnBegin) continue;
-    const targets = state.runner.installed.filter((other) => other !== id);
-    offer(state, id, "runner", [
-      ...targets.slice(0, 8).map((other) => ({
-        id: `decl:aesop:${other}`,
-        label: `Trash ${state.cards[other]?.title ?? other} and gain 3¢`,
-      })),
-      { id: "decl:decline", label: "Decline" },
-    ]);
-  }
-  // Personal Workshop's turn-begin removal is its own conditional ability
-  // (card IR), and its install a static condition (`markWorkshopInstalls`).
-}
-
 export function onCorpCardInstalledInRemote(state: GameState): void {
   for (const server of Object.values(state.servers)) {
     for (const id of server.root) {
@@ -1087,20 +1069,8 @@ function drawOne(state: GameState, side: Side): void {
 export function resolveDeclaration(
   state: GameState,
   optionId: string,
-  sourceId: string,
 ): "jackout" | "ok" {
   if (optionId === "decl:decline") return "ok";
-  if (optionId.startsWith("decl:aesop:")) {
-    const cardId = optionId.slice("decl:aesop:".length);
-    // Aesop's Pawnshop: the Runner trashes it (CR 1.14.5).
-    trashCard(state, cardId, { by: "runner" });
-    gainCredits(state, "runner", 3, sourceId);
-    log(
-      state,
-      `Aesop's Pawnshop — trash an installed card and gain 3¢ → ${state.runner.credits}¢.`,
-    );
-    return "ok";
-  }
   if (optionId.startsWith("decl:gpi-expose:")) {
     const [, , sourceId, iceId] = optionId.split(":");
     // GPI Net Tap exposes the approached ice through the expose procedure

@@ -218,7 +218,7 @@ export function chooseOption(state: GameState, optionId: string): ApplyResult {
       };
       return usePaidAbility(state, installedId, ability.id);
     }
-    const outcome = resolveDeclaration(state, optionId, pending.sourceId);
+    const outcome = resolveDeclaration(state, optionId);
     if (outcome === "jackout") return jackOut(state);
     return resumeAfterAnswer(state);
   }
