@@ -24,7 +24,9 @@ import {
   corpInstall,
   endTurn,
   newGame,
+  passRun,
   runnerInstall,
+  startRun,
   toRunnerAction,
 } from "../../helpers/game.js";
 import { walk } from "../../helpers/walk.js";
@@ -75,5 +77,24 @@ describe("Femme Fatale declined, Tollbooth's ability still to come", () => {
     const kept = act(after, prevention);
     expect(kept.runner.credits).toBe(s.runner.credits);
     expect(kept.run!.encounter!.iceId).toBe("tollbooth-1");
+  });
+});
+
+describe("Hunting Grounds, once per turn, already used this turn", () => {
+  it("cannot prevent Tollbooth's ability again, so it resolves as the encounter begins: 3 credits (CR 6.9.3a)", () => {
+    let s = newGame({ hq: ["tollbooth"], grip: ["hunting-grounds"] });
+    s.corp.credits = 20;
+    s = toRunnerAction(endTurn(corpInstall(s, "tollbooth-1", { ice: "rd" })));
+    s.runner.credits = 30;
+    s = runnerInstall(s, "hunting-grounds-1");
+    s = startRun(s, "rd", "encounter_ice", 0, { rez: ["tollbooth-1"] });
+    const before = s.runner.credits;
+    s = passRun(act(s, prevention));
+    expect(s.runner.credits, "prevented the first time").toBe(before);
+    s = act(s, { type: "basic_run", serverId: "rd" });
+    s = walk(s, (now) => Boolean(now.run?.encounter));
+    s = walk(s, (now) => legalActions(now).some((a) => a.type === "pass_window"));
+    expect(s.run!.encounter!.iceId).toBe("tollbooth-1");
+    expect(s.runner.credits).toBe(before - 3);
   });
 });

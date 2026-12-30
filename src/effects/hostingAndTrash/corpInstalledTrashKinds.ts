@@ -22,6 +22,7 @@ import {
 } from "../eval.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { deferContinuationAfter } from "../continuation.js";
+import { currentReactionWindow } from "../../state/triggers/pendingAbilities.js";
 import { payByTrashingSource } from "../keywordsAndCredits/paidOptions.js";
 import { type Effect } from "../ir/effect.js";
 import { fx } from "../ir/fx.js";
@@ -1201,7 +1202,12 @@ export function applyCorpInstalledTrashKinds(
               })),
             };
       // A choice that the cost's checkpoint opened comes first (CR 10.3.4).
-      deferContinuationAfter(state, { sourceId, effects: [rest] });
+      // Its window's other abilities wait until it has finished (CR 9.2.8d).
+      deferContinuationAfter(state, {
+        sourceId,
+        windowId: currentReactionWindow(state)?.id,
+        effects: [rest],
+      });
       return { ok: true };
     }
 

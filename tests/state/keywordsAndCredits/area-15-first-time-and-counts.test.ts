@@ -334,7 +334,66 @@ describe("Gebrselassie on the icebreaker changes how long the strength lasts, no
     expect(effectiveBreakerStrength(s, "corroder-1")).toBe(2 + grip);
     trashCard(s, s.runner.hand[0]!, { by: null });
     expect(effectiveBreakerStrength(s, "corroder-1")).toBe(1 + grip);
-    s = afterRun(s);
+    s = act(afterRun(s), { type: "basic_run", serverId: "hq" });
+    expect(effectiveBreakerStrength(s, "corroder-1")).toBe(2);
+  });
+
+  it("when Gebrselassie leaves during a later run, a boost for the first run ends (CR 9.9.9a, 9.10.1)", () => {
+    let s = afterRun(
+      boosted("dean-lister", "boost:corroder-1", ["sure-gamble"]),
+    );
+    s = act(s, { type: "basic_run", serverId: "hq" });
+    expect(effectiveBreakerStrength(s, "corroder-1")).toBeGreaterThan(2);
+    trashCard(s, "gebrselassie-1", { by: null });
+    checkpointAfterInstruction(s, "test");
+    expect(effectiveBreakerStrength(s, "corroder-1")).toBe(2);
+  });
+
+  /** Encountering Wall of Static, a boost of +1 made against Ice Wall before it. */
+  const WALL = "wall-of-static-1";
+  function boostedAgainstIceWall(): GameState {
+    let s = newGame({
+      hq: ["wall-of-static", "ice-wall"],
+      grip: ["corroder", "gebrselassie"],
+    });
+    s = corpInstall(s, WALL, { ice: "hq" });
+    s = endTurn(corpInstall(s, "ice-wall-1", { ice: "hq" }));
+    s.corp.credits = 30;
+    s.runner.credits = 30;
+    s.runner.clicks = 8;
+    s = runnerInstall(runnerInstall(s, "corroder-1"), "gebrselassie-1");
+    s = act(toRunnerAction(s), {
+      type: "use_paid_ability",
+      cardId: "gebrselassie-1",
+      abilityId: "gebrselassie-host",
+    });
+    if (s.pendingChoice) s = takeOffer(s, s.pendingChoice.options[0]!.id);
+    expect(s.cards["gebrselassie-1"]!.hostId).toBe("corroder-1");
+    s = act(s, { type: "basic_run", serverId: "hq" });
+    const usable = (now: GameState) =>
+      legalActions(now).find(
+        (a) => a.type === "use_paid_ability" && a.cardId === "corroder-1",
+      );
+    const next = (now: GameState) =>
+      legalActions(now).find((a) => a.type === "rez_ice") ??
+      legalActions(now).find((a) => a.type === "break_subroutine");
+    for (let i = 0; i < 60 && s.run!.encounter?.iceId !== WALL; i++) {
+      const pump = usable(s);
+      const boosted = effectiveBreakerStrength(s, "corroder-1") > 2;
+      s = act(
+        s,
+        (pump && !boosted ? pump : next(s)) ?? { type: "pass_window" },
+      );
+    }
+    expect(s.run!.encounter!.iceId).toBe(WALL);
+    return s;
+  }
+
+  it("when Gebrselassie leaves during a later encounter, a boost for the first encounter ends at the next checkpoint (CR 9.9.9a)", () => {
+    const s = boostedAgainstIceWall();
+    expect(effectiveBreakerStrength(s, "corroder-1")).toBe(3);
+    trashCard(s, "gebrselassie-1", { by: null });
+    checkpointAfterInstruction(s, "test");
     expect(effectiveBreakerStrength(s, "corroder-1")).toBe(2);
   });
 

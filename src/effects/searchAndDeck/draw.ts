@@ -237,13 +237,11 @@ function addSetAsideToHand(
   side: Side,
   cardIds: string[],
 ): void {
-  const p = side === "corp" ? state.corp : state.runner;
   const added: string[] = [];
-  for (const cardId of cardIds) {
-    const card = state.cards[cardId];
-    if (!card || p.hand.includes(cardId)) continue;
-    if (card.zone.startsWith("server:") || card.zone === "removed-from-game")
-      continue;
+  // A drawn card that went elsewhere meanwhile, one installed and then
+  // trashed too, is no longer the card that was drawn (CR 1.12.2).
+  for (const cardId of stillSetAside(state, { cardIds })) {
+    const card = state.cards[cardId]!;
     leaveDrawSetAside(state, cardId);
     // `moveCard` takes it out of every set-aside list, including a card
     // swapped into the group (CR 8.8.4d, 8.4.3b).

@@ -260,6 +260,15 @@ function rekindBreakerLingering(
   return moved;
 }
 
+/** The encounter, or the run, that replaced increases were made in has ended. */
+export function noteOriginalDurationsPassed(
+  state: GameState,
+  ended: Record<HostDurationOriginal, boolean>,
+): void {
+  for (const rec of state.turn.hostDurationReplacements ?? [])
+    if (ended[rec.original]) rec.originalPassed = true;
+}
+
 /** Drop replacements whose source is no longer hosted on that icebreaker. */
 export function syncHostDurationReplacements(state: GameState): void {
   const list = state.turn.hostDurationReplacements;
@@ -279,7 +288,11 @@ export function syncHostDurationReplacements(state: GameState): void {
     const breaker = state.cards[rec.breakerId]?.title ?? rec.breakerId;
     let moved: number;
     let lasts: string;
-    if (rec.original === "encounter" && state.run?.encounter) {
+    if (
+      rec.original === "encounter" &&
+      !rec.originalPassed &&
+      state.run?.encounter
+    ) {
       moved = rekindBreakerLingering(
         state,
         rec,
@@ -289,7 +302,7 @@ export function syncHostDurationReplacements(state: GameState): void {
       );
       // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
       lasts = "so it lasts for this encounter";
-    } else if (rec.original === "run" && state.run) {
+    } else if (rec.original === "run" && !rec.originalPassed && state.run) {
       moved = rekindBreakerLingering(
         state,
         rec,

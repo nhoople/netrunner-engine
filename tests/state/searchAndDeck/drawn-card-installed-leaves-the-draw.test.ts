@@ -7,6 +7,8 @@
  * - Daily Business Show: "[interrupt] → The first time each turn you would
  *   draw any number of cards, increase the number of cards you will draw by 1.
  *   When you draw those cards, add 1 of them to the bottom of R&D."
+ * - Political Dealings: "Whenever you draw an agenda, you may reveal that
+ *   agenda and install it."
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -78,5 +80,41 @@ describe("a drawn card that is installed leaves the draw it came from (CR 4.7.1)
     }
     expect(s.corp.deck.at(-1)).toBe(left);
     expect(s.cards[installed[0]!]!.zone).toMatch(/^server:.+:ice$/);
+  });
+});
+
+describe("a drawn card that was installed and then trashed is not the drawn card any more (CR 1.12.2)", () => {
+  it("Political Dealings installs both drawn agendas in one remote: the first one, trashed for the second, stays in Archives (CR 8.5.6a)", () => {
+    let s = newGame({
+      hq: ["political-dealings", "daily-business-show"],
+      rd: ["hedge-fund", "hostile-takeover", "priority-requisition"],
+    });
+    s.corp.credits = 20;
+    s = rez(
+      corpInstall(s, "political-dealings-1", "new"),
+      "political-dealings-1",
+    );
+    s = rez(
+      corpInstall(s, "daily-business-show-1", "new"),
+      "daily-business-show-1",
+    );
+    s = endTurn(s);
+    s.runner.clicks = 1; // the Runner's turn is not under test
+    s = act(s, { type: "basic_gain_credit" });
+    s = walk(s, (now) => now.pendingChoice !== null);
+    // The Corp orders the two abilities (CR 9.2.8d), then answers each in full.
+    s = pick(pick(pick(s, "trigger:"), "pd:install"), "__new_remote__");
+    const drawn = ["hostile-takeover-1", "priority-requisition-1"];
+    const inRoot = () =>
+      drawn.filter((id) => s.cards[id]!.zone.endsWith(":root"));
+    const [first] = inRoot();
+    const remote = s.cards[first!]!.zone.split(":")[1]!;
+    s = pick(pick(s, "pd:install"), `install-dest-trash:${remote}`);
+    s = pick(s, `choose-card:${first}`);
+    expect(s.pendingChoice, "no drawn card is left to add to R&D").toBeNull();
+    const second = drawn.find((id) => id !== first)!;
+    expect(inRoot()).toEqual([second]);
+    expect(s.cards[first!]!.zone).toBe("corp:archives");
+    expect(s.corp.hand).not.toContain(first);
   });
 });

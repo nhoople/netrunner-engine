@@ -609,6 +609,8 @@ export interface TurnBookkeeping {
     original: "encounter" | "run";
     /** Bucket the boost was placed in after replacement. Defaults to turn. */
     replacedTo?: "turn" | "run";
+    /** The encounter or run it was made in is over: a later one is not its own. */
+    originalPassed?: boolean;
   }[];
   /**
    * Monotonic id for imminent effect occurrences (CR 9.9.9c bookkeeping).

@@ -11,7 +11,10 @@ function pausedDraws(state: GameState): PausedDraw[] {
 }
 
 /** The cards `draw` still holds: one installed since is no longer set aside. */
-export function stillSetAside(state: GameState, draw: PausedDraw): string[] {
+export function stillSetAside(
+  state: GameState,
+  draw: Pick<PausedDraw, "cardIds">,
+): string[] {
   return draw.cardIds.filter((id) =>
     state.cards[id]!.zone.endsWith(":set-aside"),
   );
