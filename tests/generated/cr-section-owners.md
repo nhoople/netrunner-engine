@@ -96,7 +96,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 5.3 | Draw Phase | area 11 |  | 5 | 8 | 5 |
 | 5.4 | Action Phase | area 11 |  | 16 | 18 | 6 |
 | 5.5 | Discard Phase | area 11 |  | 24 | 125 | 60 |
-| 5.6 | Steps of the Corp's Turn | area 11 |  | 9 | 192 | 85 |
+| 5.6 | Steps of the Corp's Turn | area 11 |  | 9 | 193 | 86 |
 | 5.7 | Steps of the Runner's Turn | area 11 |  | 5 | 85 | 37 |
 | 6.1 | General | area 14 |  | 84 | 246 | 71 |
 | 6.2 | Position | area 2 |  | 158 | 292 | 56 |
@@ -105,8 +105,8 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.5 | Encounter Ice | area 11 |  | 139 | 187 | 59 |
 | 6.6 | Movement | area 14 |  | 9 | 27 | 10 |
 | 6.7 | Success | area 14 |  | 72 | 149 | 50 |
-| 6.8 | Run Ends Phase | area 14 |  | 63 | 91 | 32 |
-| 6.9 | Steps of a Run | area 14 |  | 155 | 768 | 196 |
+| 6.8 | Run Ends Phase | area 14 |  | 63 | 92 | 33 |
+| 6.9 | Steps of a Run | area 14 |  | 156 | 768 | 196 |
 | 7.1 | Accessing Cards | area 8 |  | 177 | 441 | 120 |
 | 7.2 | Steps of Accessing a Card | area 8 |  | 24 | 90 | 47 |
 | 7.3 | Breaching Servers | area 8 |  | 149 | 434 | 101 |
@@ -121,7 +121,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.7 | Searching for Cards | area 13 |  | 251 | 578 | 84 |
 | 8.8 | Swapping Cards | area 3 |  | 103 | 247 | 47 |
 | 9.1 | General | fidelity |  | 167 | 511 | 132 |
-| 9.2 | Timing and Priority | fidelity |  | 237 | 667 | 187 |
+| 9.2 | Timing and Priority | fidelity |  | 237 | 670 | 188 |
 | 9.3 | Interpreting Card Text | fidelity |  | 100 | 267 | 100 |
 | 9.4 | Static Abilities | standardization |  | 9 | 73 | 16 |
 | 9.5 | Paid Abilities | area 11 |  | 148 | 126 | 55 |
@@ -130,7 +130,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.8 | Subroutines | area 11 |  | 52 | 110 | 23 |
 | 9.9 | Interrupts and Replacement Effects | fidelity |  | 250 | 426 | 93 |
 | 9.10 | Lingering Effects | standardization |  | 93 | 97 | 35 |
-| 9.11 | Identifying Instructions | fidelity |  | 51 | 154 | 61 |
+| 9.11 | Identifying Instructions | fidelity |  | 51 | 155 | 61 |
 | 9.12 | Other Rules and Terminology | standardization |  | 206 | 726 | 160 |
 | 10.1 | General | reference |  | 28 | 73 | 36 |
 | 10.2 | Information | area 4 |  | 465 | 1818 | 320 |

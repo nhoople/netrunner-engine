@@ -592,6 +592,9 @@ export function applyTurnAndActionKinds(
       // Security Nexus: the Runner chose to use the ability (CR 9.1.6b,
       // 9.3.6g). The trace is a full attempt: the Corp spends, then the
       // Runner (CR 10.8.6c–d). The encounter's pending abilities wait for it.
+      // It is offered only as an encounter begins (CR 6.9.3a).
+      const encounter = state.run?.encounter;
+      if (!encounter) return { ok: true };
       markAbilityUsed(state, sourceId, "security-nexus-trace");
       startTrace(
         state,
@@ -601,8 +604,7 @@ export function applyTurnAndActionKinds(
           fx.do({ kind: "give_tags", amount: 1 }),
           fx.do({ kind: "end_the_run" }),
         ),
-        // It is offered only as an encounter begins (CR 6.9.3a).
-        fx.do({ kind: "bypass_ice", iceId: state.run!.encounter!.iceId }),
+        fx.do({ kind: "bypass_ice", iceId: encounter.iceId }),
       );
       return { ok: true };
     }
