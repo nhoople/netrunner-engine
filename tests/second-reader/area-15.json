@@ -243,7 +243,9 @@
     "1.11.4-early-bird-after-ability",
     "1.11.4-early-bird-after-qianju",
     "1.11.3b-seidr-ikawah",
-    "1.11.3b-heinlein-wanton"
+    "1.11.3b-heinlein-wanton",
+    "10.14.6-future-perfect-bids-differ",
+    "10.14.3-future-perfect-bids-match"
   ],
   "cases": [
     {
@@ -24041,6 +24043,320 @@
           "observe": "corp.score",
           "equals": 0,
           "why": "1 - 1 = 0. CR 8.2.5: \"its agenda points no longer contribute to that player's score.\""
+        }
+      ]
+    },
+    {
+      "id": "10.14.6-future-perfect-bids-differ",
+      "example": "10.14.6-future-perfect-bids-differ",
+      "confidence": "derived",
+      "rules": [
+        "10.14.1",
+        "10.14.2",
+        "10.14.3",
+        "10.14.4",
+        "10.14.6a",
+        "10.14.6b",
+        "10.14.6c",
+        "10.14.6d",
+        "1.2.2",
+        "1.10.2",
+        "7.1.6"
+      ],
+      "cards": [
+        "The Future Perfect"
+      ],
+      "position": "Runner's turn, 4 clicks. The Runner has 5 credits in the credit pool and the Corp has 5. HQ holds exactly one card, The Future Perfect. No ice protects HQ and nothing is in its root. No other card is installed on either side and neither player has scored anything.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, breaches it and accesses The Future Perfect. Its ability resolves and the Psi Game opens: both selections are still to be made."
+        },
+        {
+          "label": "runner-bid",
+          "do": "The Runner's selection is made: 1 credit. The Corp's selection has not been made yet. (The CR has the two selections made in secret and gives them no order; this label is the moment one is made and the other is not.)"
+        },
+        {
+          "label": "corp-bid",
+          "do": "The Corp's selection is made: 2 credits. Both selections are now made, so the bids are revealed and spent without any further act by a player."
+        },
+        {
+          "label": "finish",
+          "do": "The access of The Future Perfect finishes, the breach ends and the run ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "accessed",
+          "equals": [
+            "The Future Perfect"
+          ],
+          "why": "HQ holds one card and the breach of HQ accesses it. It is in HQ, so it is accessed while not installed and its ability applies. The Future Perfect: 'When the Runner accesses this agenda while it is not installed, play a Psi Game. (Players secretly bid 0-2[credit]. Then each player reveals and spends their bid.) If the bids differ, the Runner cannot steal this agenda during this access.'"
+        },
+        {
+          "at": "run",
+          "observe": "chooser(runner-bid)",
+          "equals": "runner",
+          "why": "CR 10.14.1: 'A bid is a number of credits that a player secretly chooses to spend'. 10.14.2: 'Players select their bids in secret.' Each player selects their own bid; the Runner's amount is the Runner's choice."
+        },
+        {
+          "at": "run",
+          "observe": "chooser(corp-bid)",
+          "equals": "corp",
+          "why": "CR 10.14.1 and 10.14.2: each player secretly chooses their own bid. The Corp's amount is the Corp's choice, not the Runner's and not the engine's."
+        },
+        {
+          "at": "run",
+          "observe": "legal(runner-bid-0)",
+          "equals": true,
+          "why": "legal(runner-bid-0) is whether the engine offers or accepts 0 credits as the Runner's selection in this Psi Game. CR 10.14.6b: 'When playing a Psi Game, each player can bid 0[c], 1[c], or 2[c].' 10.14.3 only removes an amount the player is unable to spend, and the Runner has 5 credits."
+        },
+        {
+          "at": "run",
+          "observe": "legal(runner-bid-1)",
+          "equals": true,
+          "why": "legal(runner-bid-1) is whether the engine offers or accepts 1 credit as the Runner's selection in this Psi Game. CR 10.14.6b: 'When playing a Psi Game, each player can bid 0[c], 1[c], or 2[c].' 10.14.3 only removes an amount the player is unable to spend, and the Runner has 5 credits."
+        },
+        {
+          "at": "run",
+          "observe": "legal(runner-bid-2)",
+          "equals": true,
+          "why": "legal(runner-bid-2) is whether the engine offers or accepts 2 credits as the Runner's selection in this Psi Game. CR 10.14.6b: 'When playing a Psi Game, each player can bid 0[c], 1[c], or 2[c].' 10.14.3 only removes an amount the player is unable to spend, and the Runner has 5 credits."
+        },
+        {
+          "at": "run",
+          "observe": "legal(runner-bid-3)",
+          "equals": false,
+          "why": "legal(runner-bid-3) is whether the engine offers or accepts 3 credits as the Runner's selection in this Psi Game. CR 10.14.6b limits a Psi Game bid to 0, 1 or 2 credits, and the card says 0-2. Having 5 credits does not widen that."
+        },
+        {
+          "at": "run",
+          "observe": "legal(corp-bid-0)",
+          "equals": true,
+          "why": "legal(corp-bid-0) is whether the engine offers or accepts 0 credits as the Corp's selection in this Psi Game. CR 10.14.6b: 'each player can bid 0[c], 1[c], or 2[c].' The Corp has 5 credits, so 10.14.3 removes none of them."
+        },
+        {
+          "at": "run",
+          "observe": "legal(corp-bid-1)",
+          "equals": true,
+          "why": "legal(corp-bid-1) is whether the engine offers or accepts 1 credit as the Corp's selection in this Psi Game. CR 10.14.6b: 'each player can bid 0[c], 1[c], or 2[c].' The Corp has 5 credits, so 10.14.3 removes none of them."
+        },
+        {
+          "at": "run",
+          "observe": "legal(corp-bid-2)",
+          "equals": true,
+          "why": "legal(corp-bid-2) is whether the engine offers or accepts 2 credits as the Corp's selection in this Psi Game. CR 10.14.6b: 'each player can bid 0[c], 1[c], or 2[c].' The Corp has 5 credits, so 10.14.3 removes none of them."
+        },
+        {
+          "at": "run",
+          "observe": "legal(corp-bid-3)",
+          "equals": false,
+          "why": "legal(corp-bid-3) is whether the engine offers or accepts 3 credits as the Corp's selection in this Psi Game. CR 10.14.6b limits a Psi Game bid to 0, 1 or 2 credits."
+        },
+        {
+          "at": "runner-bid",
+          "observe": "known(corp,runner-bid)",
+          "equals": false,
+          "why": "known(corp,runner-bid) is whether anything shown to the Corp's seat tells it the amount the Runner selected. CR 10.14.2: 'Players select their bids in secret.' 10.14.1: both players 'bid simultaneously'. 10.14.4: bids are revealed only 'After all bids are selected'. The Corp's selection is not made yet, so the Corp may know nothing of the Runner's amount: not the number, and not through a changed credit total or a log line. (Were the Corp's selection taken first, the same holds for the Runner about the Corp's amount.)"
+        },
+        {
+          "at": "runner-bid",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "CR 10.14.4: 'Each player must spend a number of credits equal to their bid as soon as the bid is revealed.' A selected bid that is not yet revealed is not yet spent, so the pool still holds 5. The pool is open information (1.10.2), so a pool of 4 here would tell the Corp the bid."
+        },
+        {
+          "at": "runner-bid",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "The Corp has selected and spent nothing yet."
+        },
+        {
+          "at": "corp-bid",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "CR 10.14.6c: 'After both players have selected a bid for a Psi Game, they immediately proceed to reveal and spend their bids.' 10.14.4: each player spends credits equal to their bid when it is revealed. 5 - 1 = 4. Making the run cost a click and no credits."
+        },
+        {
+          "at": "corp-bid",
+          "observe": "corp.credits",
+          "equals": 3,
+          "why": "CR 10.14.6c and 10.14.4: the Corp spends its revealed bid. 5 - 2 = 3."
+        },
+        {
+          "at": "corp-bid",
+          "observe": "known(corp,runner-bid)",
+          "equals": true,
+          "why": "CR 10.14.6a: 'The instruction \"Play a Psi Game.\" encompasses both bidding and revealing bids.' The card: 'Then each player reveals and spends their bid.' Once both are selected the Runner's bid of 1 is revealed to the Corp."
+        },
+        {
+          "at": "corp-bid",
+          "observe": "known(runner,corp-bid)",
+          "equals": true,
+          "why": "The same reveal (CR 10.14.6a, 10.14.6c): the Corp's bid of 2 is revealed to the Runner."
+        },
+        {
+          "at": "finish",
+          "observe": "legal(steal)",
+          "equals": false,
+          "why": "legal(steal) is whether the engine offered or carried out the Runner stealing The Future Perfect in this access. CR 10.14.6d: '\"if the bids differ\" is satisfied if the Corp and Runner did not bid the same number of credits.' 1 and 2 differ, so the card's 'the Runner cannot steal this agenda during this access' applies. 7.1.6 says the Runner must steal an accessed agenda, but 1.2.2 gives the 'cannot' precedence."
+        },
+        {
+          "at": "finish",
+          "observe": "zone(The Future Perfect)",
+          "equals": "hq",
+          "why": "It could not be stolen (bids 1 and 2 differ), nothing else moves it, and an accessed card that is not stolen or trashed stays where it was: in HQ."
+        },
+        {
+          "at": "finish",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "The Future Perfect is still the one card in HQ."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "Nothing was stolen, so the Runner has no agenda points (CR 1.17.1)."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Only the bid was spent: 5 - 1 = 4 (CR 10.14.4)."
+        },
+        {
+          "at": "finish",
+          "observe": "corp.credits",
+          "equals": 3,
+          "why": "Only the bid was spent: 5 - 2 = 3 (CR 10.14.4)."
+        }
+      ]
+    },
+    {
+      "id": "10.14.3-future-perfect-bids-match",
+      "example": "10.14.3-future-perfect-bids-match",
+      "confidence": "derived",
+      "rules": [
+        "10.14.1",
+        "10.14.2",
+        "10.14.3",
+        "10.14.4",
+        "10.14.6a",
+        "10.14.6b",
+        "10.14.6c",
+        "10.14.6d",
+        "1.10.3c",
+        "1.17.3d",
+        "7.1.6"
+      ],
+      "cards": [
+        "The Future Perfect"
+      ],
+      "position": "Runner's turn, 4 clicks. The Runner has 1 credit in the credit pool and the Corp has 0. HQ holds exactly one card, The Future Perfect. No ice protects HQ and nothing is in its root. No other card is installed on either side, so neither player has credits anywhere but the credit pool, and neither has scored anything.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ, breaches it and accesses The Future Perfect. Its ability resolves and the Psi Game opens: both selections are still to be made."
+        },
+        {
+          "label": "runner-bid",
+          "do": "The Runner's selection is made: 0 credits."
+        },
+        {
+          "label": "corp-bid",
+          "do": "The Corp's selection is made, from the amounts the Corp may select. Both selections are now made, so the bids are revealed and spent without any further act by a player."
+        },
+        {
+          "label": "finish",
+          "do": "The access of The Future Perfect finishes, the breach ends and the run ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "legal(runner-bid-0)",
+          "equals": true,
+          "why": "legal(runner-bid-0) is whether the engine offers or accepts 0 credits as the Runner's selection in this Psi Game. CR 10.14.3: 'Players can always bid 0[c].'"
+        },
+        {
+          "at": "run",
+          "observe": "legal(runner-bid-1)",
+          "equals": true,
+          "why": "legal(runner-bid-1) is whether the engine offers or accepts 1 credit as the Runner's selection in this Psi Game. CR 10.14.6b allows 0, 1 or 2 and 10.14.3 removes only what the player is unable to spend. The Runner has 1 credit in the pool and can spend it."
+        },
+        {
+          "at": "run",
+          "observe": "legal(runner-bid-2)",
+          "equals": false,
+          "why": "legal(runner-bid-2) is whether the engine offers or accepts 2 credits as the Runner's selection in this Psi Game. CR 10.14.3: 'A player cannot bid a number of credits they are unable to spend.' The Runner has 1 credit and no other source of credits, so cannot spend 2. Its example has a Runner with 1 credit available who 'cannot bid 2[c]' but can bid 1."
+        },
+        {
+          "at": "run",
+          "observe": "legal(corp-bid-0)",
+          "equals": true,
+          "why": "legal(corp-bid-0) is whether the engine offers or accepts 0 credits as the Corp's selection in this Psi Game. CR 10.14.3: 'Players can always bid 0[c].' A Corp with 0 credits still bids, and bids 0."
+        },
+        {
+          "at": "run",
+          "observe": "legal(corp-bid-1)",
+          "equals": false,
+          "why": "legal(corp-bid-1) is whether the engine offers or accepts 1 credit as the Corp's selection in this Psi Game. CR 10.14.3: 'A player cannot bid a number of credits they are unable to spend.' The Corp has 0 credits and no other source (1.10.3c: credits are spent from the pool by default)."
+        },
+        {
+          "at": "run",
+          "observe": "legal(corp-bid-2)",
+          "equals": false,
+          "why": "legal(corp-bid-2) is whether the engine offers or accepts 2 credits as the Corp's selection in this Psi Game. CR 10.14.3: the Corp has 0 credits and cannot spend 2."
+        },
+        {
+          "at": "corp-bid",
+          "observe": "runner.credits",
+          "equals": 1,
+          "why": "CR 10.14.4: the Runner spends credits equal to the revealed bid, which is 0. 1 - 0 = 1."
+        },
+        {
+          "at": "corp-bid",
+          "observe": "corp.credits",
+          "equals": 0,
+          "why": "The Corp's only possible bid is 0 (CR 10.14.3), so it spends 0. 0 - 0 = 0."
+        },
+        {
+          "at": "finish",
+          "observe": "legal(steal)",
+          "equals": true,
+          "why": "legal(steal) is whether the engine offered or carried out the Runner stealing The Future Perfect in this access. The Runner bid 0 and the Corp bid 0. CR 10.14.6d: '\"if the bids match\" is satisfied if the Corp and Runner bid the same number of credits', and 'if the bids differ' is not. The card stops the steal only 'If the bids differ', so nothing stops it."
+        },
+        {
+          "at": "finish",
+          "observe": "zone(The Future Perfect)",
+          "equals": "runner-score",
+          "why": "CR 7.1.6: 'If, after resolving mid-access abilities, the Runner is still accessing an agenda, they must steal it.' 1.17.3d: the Runner cannot decline with no additional cost to steal. The bids match, so the card's 'cannot steal' does not apply and the agenda goes to the Runner's score area."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.score",
+          "equals": 3,
+          "why": "The Future Perfect is worth 3 agenda points and is now in the Runner's score area."
+        },
+        {
+          "at": "finish",
+          "observe": "corp.hq",
+          "equals": 0,
+          "why": "The one card in HQ was stolen."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.credits",
+          "equals": 1,
+          "why": "The bid was 0 and stealing The Future Perfect has no cost: still 1."
+        },
+        {
+          "at": "finish",
+          "observe": "corp.credits",
+          "equals": 0,
+          "why": "The Corp bid 0 and had 0: still 0."
         }
       ]
     }
