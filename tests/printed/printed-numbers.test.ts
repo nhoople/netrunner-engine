@@ -19,8 +19,10 @@
  *     word. A 1 needs nothing, since cards print it as "a card" or "that ice".
  *
  * And the other way round: when a card's data uses a wording, every number the
- * card prints in that wording must be in the data. So on a card that prints
- * "gain 1 credit" and "gain 2 credits", turning the 1 into a 2 still fails.
+ * card prints in that wording must be in the data, and so must every printed
+ * cost. So on a card that prints "gain 1 credit" and "gain 2 credits", turning
+ * the only 1 into a 2 still fails. A wrong number passes when the card prints
+ * it in the same wording and another ability still holds the right one.
  *
  * An ability whose own label or text is printed word for word is looked up in
  * that sentence, not in the whole card.
@@ -32,6 +34,9 @@
  *     read. It must stay 0, and the tally's own numbers are checked;
  *   - `noLimit`: 99 and 999, which stand for "any number" or "all";
  *   - `ones`: a 1 in a field with no wording rule.
+ * The first and third are listed by card (`unread`), so a number turned into
+ * one of them is a new line. A number below 0 fails unless its field may be
+ * negative (`MAY_BE_NEGATIVE`); a sign lost from one of those is not seen.
  *
  * The baseline also records how much this guards: every ability number raised
  * by 1, one at a time, and how many of those wrong numbers are reported
@@ -108,31 +113,44 @@ const sentences = (text: string): string[] => text.split(/[.:;"]\s*/);
 const toNumber = (word: string): number =>
   WORD_NUMBERS[word] ?? Math.abs(Number(word));
 
-/** Every number `noun` is counted by after one of `verbs`, sentence by sentence. */
-function counted(text: string, verbs: RegExp | null, noun: string): number[] {
-  const out: number[] = [];
+/** Verbs that start another instruction, so a number after one is its own. */
+const OTHER_VERB =
+  /\b(?:gain|take|lose|pay|spend|draw|do|suffer|deal|give|remove|place|load|trash|install|add)s?\b/g;
+
+/** What each of `verbs` acts on: from the verb to the next different one. */
+function objects(text: string, verbs: RegExp): string[] {
+  return sentences(text).flatMap((sentence) => {
+    const out: string[] = [];
+    for (const m of sentence.matchAll(new RegExp(verbs, "g"))) {
+      const rest = sentence.slice(m.index);
+      const next = [...rest.matchAll(OTHER_VERB)].find(
+        (v) => v.index > 0 && !new RegExp(verbs).test(v[0]),
+      );
+      out.push(rest.slice(0, next?.index));
+    }
+    return out;
+  });
+}
+
+/** Every number `noun` is counted by after one of `verbs`. "1 or 2 cards" is both. */
+function counted(text: string, verbs: RegExp, noun: string): number[] {
   const number = Object.keys(WORD_NUMBERS).join("|");
   const re = new RegExp(
-    `(?<![\\w])([+-]?\\d+|${number}) (?:or \\d+ )?(?:additional |more |hosted |other )?(?:${noun})\\b`,
+    `(?<![\\w])([+-]?\\d+|${number}) (?:or (\\d+) )?(?:additional |more |hosted |other )?(?:${noun})\\b`,
     "g",
   );
-  for (const sentence of sentences(text)) {
-    const start = verbs ? sentence.search(verbs) : 0;
-    if (start < 0) continue;
-    for (const m of sentence.slice(start).matchAll(re)) {
-      out.push(toNumber(m[1]!));
-    }
-  }
-  return out;
+  return objects(text, verbs).flatMap((part) =>
+    [...part.matchAll(re)].flatMap((m) =>
+      [m[1], m[2]].filter((n) => n !== undefined).map(toNumber),
+    ),
+  );
 }
 
 /** "gain click click" is 2, and so is "gain 2 clicks". */
 function clickRuns(text: string, verb: RegExp): number[] {
   const out = counted(text, verb, "click");
-  for (const sentence of sentences(text)) {
-    const start = sentence.search(verb);
-    if (start < 0) continue;
-    for (const m of sentence.slice(start).matchAll(/click(?:,? click)*/g)) {
+  for (const part of objects(text, verb)) {
+    for (const m of part.matchAll(/click(?:,? click)*/g)) {
       out.push(m[0].match(/click/g)!.length);
     }
   }
@@ -183,6 +201,13 @@ const WORDING = {
   gainClicks: {
     label: "gain N clicks",
     read: (text) => clickRuns(text, /\bgain/),
+  },
+  anyClicks: {
+    label: "N clicks",
+    read: (text) =>
+      [...text.matchAll(/click(?:,? click)*/g)]
+        .map((m) => m[0].match(/click/g)!.length)
+        .concat(matches(text, /(\d+) click/g)),
   },
   loseClicks: {
     label: "lose N clicks",
@@ -260,6 +285,8 @@ const WORDINGS: Record<string, WordingName> = {
   "gain_clicks.amount": "gainClicks",
   "lose_clicks.amount": "loseClicks",
   "playAdditionalClicks.value": "loseClicks",
+  "may_run_server.bypassFirstEncounterForClicks": "loseClicks",
+  "approachServerTax.clicks": "anyClicks",
   "trace.strength": "trace",
   "threat.level": "threat",
   "sabotage.amount": "sabotage",
@@ -280,7 +307,10 @@ const WORDINGS: Record<string, WordingName> = {
 /** What stands before a colon, and the sentence after it. */
 interface Clause {
   cost: Record<string, number>;
+  /** The first sentence after the colon. */
   body: string;
+  /** Everything up to the next colon. */
+  rest: string;
 }
 
 const COST_COUNTERS: Record<string, string> = {
@@ -319,10 +349,10 @@ export function clauses(text: string): Clause[] {
   const out: Clause[] = [];
   const parts = text.split(":");
   for (let i = 0; i + 1 < parts.length; i += 1) {
-    const before = parts[i]!.split(/[."]\s|->/).at(-1)!;
+    const before = parts[i]!.split(/\.\s|"|->/).at(-1)!;
     const body = parts[i + 1]!.split(/\.\s/)[0]!.trim();
     for (const cost of before.split(" or ")) {
-      out.push({ cost: readCost(cost), body });
+      out.push({ cost: readCost(cost), body, rest: parts[i + 1]! });
     }
   }
   return out;
@@ -422,6 +452,31 @@ export interface Tally {
 }
 
 const NO_LIMIT = new Set([99, 999]);
+/** Numbers that may be below 0: a printed "-2 strength" or "reduced by 1". */
+const MAY_BE_NEGATIVE = new Set([
+  "add_to_corp_score_as_agenda.agendaPoints",
+  "add_to_runner_score_as_agenda.agendaPoints",
+  "agendaPointsModifierInRunnerScoreArea.value",
+  "agendaPointsToWinModifierBoth.value",
+  "allotted_clicks_next_turn.delta",
+  "corpHandSizeBonusPerBadPublicity.value",
+  "corpHandSizeBonusWhileInstalled.value",
+  "handSizeBonus.value",
+  "hostAgendaPointsModifier.value",
+  "hostStrengthModifier.value",
+  "hostStrengthPerVirusCounter.value",
+  "may_install_from_grip.discount",
+  "otherIceProtectingServerStrengthModifier.value",
+  "runnerAllottedClicksBonus.value",
+  "runnerEncounterIceStrengthModifier.value",
+  "runnerHandSizeBonus.value",
+  "runnerScoredAgendaPointsModifier.value",
+  "runner_mu_modifier_until_turn_end.delta",
+  "search_rd_install_rez_by_printed_rez_cost.delta",
+  "strengthBonusPerIcebreaker.value",
+  "strengthPerVirusCounter.value",
+  "threatStrengthBonus.amount",
+]);
 const emptyTally = (): Tally => ({
   worded: 0,
   anywhere: 0,
@@ -436,8 +491,11 @@ export function checkNumbers(
   card: Card,
   printed: string,
   tally: Tally = emptyTally(),
+  unread: string[] = [],
 ): string[] {
   const hits: string[] = [];
+  /** The costs the abilities ask for, to compare with every printed one. */
+  const asked: Array<Record<string, number>> = [];
   const whole = normalize(printed);
   /** Wording -> the numbers the data holds for it. */
   const held = new Map<WordingName, Set<number>>();
@@ -476,7 +534,7 @@ export function checkNumbers(
         typeof n === "number"
       ) {
         asks.push({ cost: paid, what: "break", n });
-      } else if (Object.keys(paid).length > 0) {
+      } else {
         asks.push({ cost: paid });
       }
     } else {
@@ -520,13 +578,25 @@ export function checkNumbers(
     left.push(...leaves(rest, "ability", "value"));
 
     const printedClauses = clauses(scope);
+    /** The ability's own numbers that have a wording, to tell two costs apart. */
+    const effects = leaves(ability.instructions, "ability", "value").filter(
+      (leaf) => !leaf.idle && !NO_LIMIT.has(leaf.value) && WORDINGS[leaf.name],
+    );
+    const fits = (body: string): boolean =>
+      effects.length === 0 ||
+      effects.some((leaf) =>
+        WORDING[WORDINGS[leaf.name]!].read(body).includes(leaf.value),
+      );
     for (const ask of asks) {
+      asked.push(ask.cost);
       tally.worded +=
         Object.keys(ask.cost).length + (ask.what === undefined ? 0 : 1);
       const found = printedClauses.some(
         (clause) =>
           COST_KEYS.every((k) => (ask.cost[k] ?? 0) === clause.cost[k]) &&
-          (ask.what === undefined || bought(clause.body, ask.what) === ask.n),
+          (ask.what === undefined
+            ? fits(clause.rest)
+            : bought(clause.body, ask.what) === ask.n),
       );
       if (found) continue;
       if (ask.what === undefined && costInSentence(scope, ask.cost)) continue;
@@ -542,13 +612,22 @@ export function checkNumbers(
         if (size !== 0) {
           hits.push(`${at} ${leaf.name} ${leaf.value}: must be 0 by a tally`);
         }
+        if (leaf.idle === "decline") {
+          unread.push(`${at} ${leaf.name} ${leaf.value}`);
+        }
         continue;
+      }
+      if (leaf.value < 0 && !MAY_BE_NEGATIVE.has(leaf.name)) {
+        hits.push(`${at} ${leaf.name} ${leaf.value}: a number below 0`);
       }
       if (NO_LIMIT.has(size)) {
         tally.noLimit += 1;
+        unread.push(`${at} ${leaf.name} ${leaf.value}`);
         continue;
       }
-      const name = WORDINGS[leaf.name];
+      const name = leaf.name.endsWith(".threat")
+        ? "threat"
+        : WORDINGS[leaf.name];
       if (name) {
         tally.worded += 1;
         if (!held.has(name)) held.set(name, new Set());
@@ -576,6 +655,15 @@ export function checkNumbers(
     }
   });
 
+  for (const { cost } of clauses(whole)) {
+    const price = COST_KEYS.filter((k) => cost[k]! > 0);
+    if (price.length === 0) continue;
+    if (asked.some((a) => COST_KEYS.every((k) => (a[k] ?? 0) === cost[k])))
+      continue;
+    hits.push(
+      `prints cost ${price.map((k) => `${cost[k]} ${k}`).join(", ")}: not in the abilities`,
+    );
+  }
   for (const [name, values] of held) {
     for (const n of new Set(WORDING[name].read(whole))) {
       if (!values.has(n)) {
@@ -606,20 +694,31 @@ interface Report {
    */
   raisedByOne: { numbers: number; caught: number };
   entries: Record<string, string[]>;
+  /** The `noLimit` and `decline` numbers, which are not looked for. */
+  unread: Record<string, string[]>;
 }
 
 /**
  * Real errors in the pinned card data, kept apart from the baseline so they
  * are not lost in it. Each goes away with the cards release that fixes it.
  */
-const KNOWN_WRONG: Record<string, { entry: string; why: string }> = {
-  "enhanced-login-protocol": {
-    entry: "#2 runnerFirstRunEachTurnAdditionalCost.value 10: not printed",
-    why:
-      'prints "the Runner must spend [click]"; the data asks for 10 credits. ' +
-      "Nothing goes wrong in play: the engine knows the card by its title, " +
-      "charges the click and skips this number (enhancedLoginProtocolClick)",
-  },
+const KNOWN_WRONG: Record<string, string> = {
+  // Prints "the Runner must spend [click]"; the data asks for 10 credits.
+  // Nothing goes wrong in play: the engine knows the card by its title,
+  // charges the click and skips this number (enhancedLoginProtocolClick).
+  "enhanced-login-protocol":
+    "#2 runnerFirstRunEachTurnAdditionalCost.value 10: not printed",
+  // A second strength in the breaker record that is not the printed one. The
+  // engine reads it only for a card with no strength of its own.
+  alpha: "#0 breaker.strength 0: the card's strength is 1",
+  "cyber-cypher": "#2 breaker.strength 0: the card's strength is 4",
+  garrote: "#0 breaker.strength 0: the card's strength is 2",
+  gingerbread: "#0 breaker.strength 1: the card's strength is 2",
+  leviathan: "#0 breaker.strength 0: the card's strength is 3",
+  omega: "#0 breaker.strength 0: the card's strength is 1",
+  passport: "#0 breaker.strength 1: the card's strength is 2",
+  sharpshooter: "#0 breaker.strength 0: the card's strength is 3",
+  torch: "#0 breaker.strength 0: the card's strength is 4",
 };
 
 function printedText(id: string): string {
@@ -659,6 +758,7 @@ function buildReport(): Report {
   const tally = emptyTally();
   const raisedByOne = { numbers: 0, caught: 0 };
   const entries: Record<string, string[]> = {};
+  const unread: Record<string, string[]> = {};
   const files = CARD_STORAGE_DIRS.flatMap((dir) =>
     readdirSync(join(CARDS_DIR, dir))
       .filter((f) => f.endsWith(".json"))
@@ -667,9 +767,11 @@ function buildReport(): Report {
   for (const file of files) {
     const card = JSON.parse(readFileSync(file, "utf8")) as Card;
     const printed = printedText(card.id);
-    const all = checkNumbers(card, printed, tally);
-    const hits = all.filter((hit) => hit !== KNOWN_WRONG[card.id]?.entry);
+    const skipped: string[] = [];
+    const all = checkNumbers(card, printed, tally, skipped);
+    const hits = all.filter((hit) => hit !== KNOWN_WRONG[card.id]);
     if (hits.length > 0) entries[card.id] = hits;
+    if (skipped.length > 0) unread[card.id] = skipped.sort();
     raiseEach(card.abilities, () => {
       raisedByOne.numbers += 1;
       if (newLines(checkNumbers(card, printed), all).length > 0) {
@@ -689,11 +791,15 @@ function buildReport(): Report {
       ...tally,
     },
     raisedByOne,
-    entries: Object.fromEntries(
-      Object.entries(entries).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
-    ),
+    entries: byId(entries),
+    unread: byId(unread),
   };
 }
+
+const byId = (lists: Record<string, string[]>): Record<string, string[]> =>
+  Object.fromEntries(
+    Object.entries(lists).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+  );
 
 const serialize = (r: Report): string => `${JSON.stringify(r, null, 2)}\n`;
 
@@ -704,8 +810,10 @@ function readBaseline(): Report | undefined {
 
 /** `card: entry` strings in `now` that `before` lacks. */
 const added = (now: Report, before: Report): string[] =>
-  Object.entries(now.entries).flatMap(([id, hits]) =>
-    newLines(hits, before.entries[id] ?? []).map((hit) => `${id}: ${hit}`),
+  (["entries", "unread"] as const).flatMap((list) =>
+    Object.entries(now[list]).flatMap(([id, lines]) =>
+      newLines(lines, before[list][id] ?? []).map((line) => `${id}: ${line}`),
+    ),
   );
 
 // ---------------------------------------------------------------------------
@@ -834,6 +942,41 @@ describe("printed ability numbers", () => {
     ).toEqual(["#0 gain_credits.amount 1: must be 0 by a tally"]);
   });
 
+  it("two abilities cannot trade costs, and no printed cost goes unasked", () => {
+    const text =
+      "1 hosted power counter: Gain 5 credits. 2 hosted power counters: Gain 8 credits.";
+    const ability = (powerCounters: number, amount: number): Json => ({
+      ...gain(amount),
+      class: "paid",
+      cost: { powerCounters },
+    });
+    const card = (...abilities: Json[]): Card => ({ id: "x", abilities });
+    expect(checkNumbers(card(ability(1, 5), ability(2, 8)), text)).toEqual([]);
+    expect(checkNumbers(card(ability(2, 5), ability(1, 8)), text)).toEqual([
+      "#0 cost 2 powerCounters: not printed",
+      "#1 cost 1 powerCounters: not printed",
+    ]);
+    expect(checkNumbers(card(ability(1, 5), ability(1, 8)), text)).toEqual([
+      "#1 cost 1 powerCounters: not printed",
+      "prints cost 2 powerCounters: not in the abilities",
+    ]);
+  });
+
+  it("a number turned negative, into 99 or into a decline is not silent", () => {
+    const text = "Gain 5 credits.";
+    const read = (amount: number): [string[], string[]] => {
+      const unread: string[] = [];
+      const card = { id: "x", abilities: [gain(amount)] };
+      return [checkNumbers(card, text, emptyTally(), unread), unread];
+    };
+    expect(read(5)).toEqual([[], []]);
+    expect(read(-5)[0]).toEqual([
+      "#0 gain_credits.amount -5: a number below 0",
+    ]);
+    expect(read(99)[1]).toEqual(["#0 gain_credits.amount 99"]);
+    expect(read(0)[1]).toEqual(["#0 gain_credits.amount 0"]);
+  });
+
   it("reads the costs printed before a colon", () => {
     const costs = clauses(
       normalize(
@@ -849,7 +992,7 @@ describe("printed ability numbers", () => {
   });
 
   it("the known wrong numbers are still in the pinned cards", () => {
-    for (const [id, { entry }] of Object.entries(KNOWN_WRONG)) {
+    for (const [id, entry] of Object.entries(KNOWN_WRONG)) {
       const file = CARD_STORAGE_DIRS.map((dir) =>
         join(CARDS_DIR, dir, `${id}.json`),
       ).find((path) => existsSync(path))!;
@@ -862,7 +1005,12 @@ describe("printed ability numbers", () => {
   });
 
   const expectNoGrowth = (): void => {
-    if (!baseline || ALLOW_GROWTH) return;
+    if (ALLOW_GROWTH) return;
+    if (!baseline) {
+      throw new Error(
+        "No baseline; run with UPDATE_PRINTED_NUMBERS=1 ALLOW_PRINTED_NUMBER_GROWTH=1",
+      );
+    }
     expect(
       added(report, baseline),
       "ability numbers the card does not print. Fix the card data (CR 1.2.1: " +
@@ -873,9 +1021,6 @@ describe("printed ability numbers", () => {
   };
 
   it("only shrinks: no new number the card does not print", () => {
-    if (!baseline && !UPDATE) {
-      throw new Error("No baseline; run with UPDATE_PRINTED_NUMBERS=1");
-    }
     expectNoGrowth();
   });
 
