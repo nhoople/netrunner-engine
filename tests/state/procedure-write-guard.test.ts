@@ -73,6 +73,7 @@ const OWN_PROCEDURE_ONLY: readonly string[] = [
   "tags",
   "badPublicity",
   "powerCounters",
+  "clicks",
 ];
 
 /** Every other tracked property. */
@@ -95,6 +96,11 @@ const ALLOWLIST: Array<{
     path: "src/state/keywordsAndCredits/spendCredits.ts",
     properties: CREDIT_PROPERTIES,
     why: "spendCredits and loseCredits, the one way credits are paid or lost (CR 1.10.3b, 1.10.3c)",
+  },
+  {
+    path: "src/state/turnAndActions/clickHooks.ts",
+    properties: ["clicks"],
+    why: "spendClicks and loseClicks, the one way clicks are spent or lost (CR 1.11.3)",
   },
   {
     path: "src/state/keywordsAndCredits/gainCredits.ts",
@@ -392,6 +398,17 @@ describe("procedure write guard (CR audit Phase 2)", () => {
         .filter((w) => w.property === "powerCounters")
         .map((w) => `${w.file}:${w.line}`),
     ).toEqual([]);
+  });
+
+  it("clicks spent or lost outside clickHooks.ts fail the guard (CR 1.11.3, 1.11.3b)", () => {
+    const taken = scanDirectWrites(SAMPLE).filter(
+      (w) => w.property === "clicks",
+    );
+    // The gain is not counted.
+    expect(taken.map((w) => w.text)).toEqual(["state.runner.clicks -= 1"]);
+    expect(
+      ALLOWLIST.filter((a) => allowed(a.path, "clicks")).map((a) => a.path),
+    ).toEqual(["src/state/turnAndActions/clickHooks.ts"]);
   });
 
   it("does not count a public-view object's fields", () => {

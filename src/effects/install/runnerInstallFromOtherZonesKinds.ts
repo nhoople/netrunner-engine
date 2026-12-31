@@ -2,6 +2,8 @@
  * Primitive kinds for Runner installs from the stack, the heap, hosted cards
  * and set-aside cards. The kind registry (`applyCoreKinds`) dispatches here.
  */
+import { spendClicksThen } from "../keywordsAndCredits/paidOptions.js";
+import { canPayCost } from "../../state/keywordsAndCredits/payability.js";
 import {
   type EffectCtx,
   type EvalResult,
@@ -612,12 +614,16 @@ export function applyRunnerInstallFromOtherZonesKinds(
         log(state, `install_heap_paying_click — the card cannot be installed.`);
         return { ok: true };
       }
-      if (state.runner.clicks < action.clickCost) {
+      if (!canPayCost(state, "runner", { clicks: action.clickCost })) {
         log(state, `install_heap_paying_click — not enough clicks.`);
         return { ok: true };
       }
-      state.runner.clicks -= action.clickCost;
-      return evalEffect(ctx, installRunnerCardEffect(action.cardId, spec));
+      return spendClicksThen(
+        ctx,
+        "runner",
+        action.clickCost,
+        installRunnerCardEffect(action.cardId, spec),
+      );
     }
 
     case "wizard_chest_for_type": {

@@ -15,10 +15,7 @@ import {
   installedAbilitiesActive,
 } from "../state/continuous/abilities.js";
 import { evalEffect } from "../effects/eval.js";
-import {
-  checkpointAfterInstruction,
-  withCostCheckpoint,
-} from "../legality/checkpoints.js";
+import { checkpointAfterInstruction } from "../legality/checkpoints.js";
 import { dealDamage } from "../state/damageAndPrevention/damage.js";
 import { noteCorpActionType } from "../state/turnAndActions/corpActionHooks.js";
 import { onCardAdvanced } from "../state/cardFlags/cardDeclarations.js";
@@ -45,7 +42,7 @@ import type { ServerId } from "../state/types/servers.js";
 import { fx } from "../effects/ir/fx.js";
 import { mayAdvanceInstalledCard } from "../state/counters/advanceable.js";
 import { CR } from "../timing/labels.js";
-import { spendClick } from "./spendClick.js";
+import { spendActionClicks } from "./spendClick.js";
 import {
   fireOnAgendaScoredFromThisServer,
   fireOnAgendaScoredOrStolen,
@@ -92,11 +89,10 @@ export function advanceCard(state: GameState, cardId: string): ApplyResult {
   if (!canSpendCredits(state, "corp", 1, use)) {
     return fail("Need 1¢ to advance.", [CR.advancing]);
   }
-  const bad = spendClick(state);
-  if (bad) return bad;
-  withCostCheckpoint(state, "advance", () => {
+  const bad = spendActionClicks(state, "advance", 1, () => {
     spendCredits(state, "corp", 1, use);
   });
+  if (bad) return bad;
   const prior = card.advancementCounters ?? 0;
   card.advancementCounters = prior + 1;
   (state.turn.advancedSincePreviousCheckpoint ??= []).push(cardId);

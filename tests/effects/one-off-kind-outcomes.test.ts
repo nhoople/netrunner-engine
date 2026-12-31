@@ -7694,7 +7694,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       ice: [],
       root: ["qs-1"],
     };
-    s.lastForfeitedAgendaPoints = 1;
+    s.lastForfeitedPrintedAgendaPoints = 1;
     s.corp.credits = 1;
     runKind(s, "qs-1", "rez_up_to_3_ice_discount");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(

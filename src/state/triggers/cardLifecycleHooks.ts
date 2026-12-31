@@ -169,19 +169,6 @@ export function fireOnAccess(state: GameState, cardId: string): boolean {
   );
 }
 
-/** Fire a card's onForfeit when present. */
-export function fireOnForfeit(state: GameState, cardId: string): boolean {
-  const card = state.cards[cardId];
-  if (!card?.onForfeit) return false;
-  return fireCardConditional(
-    state,
-    cardId,
-    "onForfeit",
-    "on-forfeit",
-    `${card.title} becomes pending — forfeited.`,
-  );
-}
-
 /** e3 Feedback Implants / Snowball: installed Runner onBreakSubroutine. */
 export function fireOnBreakSubroutineTriggers(state: GameState): boolean {
   const items: StoredConditionalMark[] = [];

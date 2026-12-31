@@ -1,5 +1,6 @@
 import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
 /** The run's encounter ice phase (CR 11.4 step 3, CR 6.9.3); part of STEPS in timing/graph.ts. */
+import { firstClickMustIsActive } from "../../state/turnAndActions/firstClickMust.js";
 import { canSpendCredits } from "../../state/keywordsAndCredits/spendCredits.js";
 import {
   carryEarlierNames,
@@ -841,6 +842,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           runState.iceEncounteredCount === 2 &&
           !(runState.bypassedIceIds ?? []).includes(iceId) &&
           s.runner.clicks >= 1 &&
+          !firstClickMustIsActive(s) &&
           !s.pendingChoice
         ) {
           openPendingChoose(s, {
@@ -859,6 +861,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
                         kind: "lose_clicks",
                         side: "runner",
                         amount: 1,
+                        spent: true,
                       },
                     },
                     {
@@ -890,6 +893,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
           runState.iceEncounteredCount === 1 &&
           !(runState.bypassedIceIds ?? []).includes(iceId) &&
           s.runner.clicks >= (runState.bypassFirstEncounterForClicks ?? 0) &&
+          !firstClickMustIsActive(s) &&
           !s.pendingChoice
         ) {
           const n = runState.bypassFirstEncounterForClicks!;
@@ -909,6 +913,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
                         kind: "lose_clicks",
                         side: "runner",
                         amount: n,
+                        spent: true,
                       },
                     },
                     {

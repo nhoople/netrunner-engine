@@ -1278,7 +1278,7 @@ describe("Prāna Condenser", () => {
 // ---------------------------------------------------------------------------
 
 describe("Quarantine System", () => {
-  it.skip("Quarantine System: Jemison Astronautics places its 2 counters on Asteroid Belt before the rez, so forfeiting Hostile Takeover rezzes it for 1 credit (ruling 1; filed, area 12, CR 10.3.4: Jemison's counters are not placed before the rez)", () => {
+  it("Quarantine System: Jemison Astronautics places its 2 counters on Asteroid Belt before the rez, so forfeiting Hostile Takeover rezzes it for 1 credit (ruling 1)", () => {
     let s = newGame({
       hq: ["quarantine-system", "hostile-takeover", "asteroid-belt"],
       corpIdentity: "jemison-astronautics-sacrifice-audacity-success",
@@ -1908,7 +1908,7 @@ describe("Quarantine System follow-up", () => {
     return credits - s.corp.credits;
   }
 
-  it.skip('Quarantine System: forfeiting "Clones are not People", which has no printed agenda points, lowers the ice\'s rez cost by nothing (ruling 1; follow-up; filed, area 12, CR 1.2.1: blocked by the Quarantine System row: forfeiting gives no rez discount)', () => {
+  it('Quarantine System: forfeiting "Clones are not People", which has no printed agenda points, lowers the ice\'s rez cost by nothing (ruling 1; follow-up)', () => {
     // Control: Hostile Takeover's 1 printed point lowers it by 2.
     expect(enigmaCost("hostile-takeover-1")).toBe(1);
     expect(enigmaCost("clones-are-not-people-1")).toBe(3);

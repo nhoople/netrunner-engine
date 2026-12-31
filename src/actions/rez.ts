@@ -4,14 +4,9 @@
  * and what happens once the card is rezzed are the shared rez step
  * (`state/rez/rez.ts`).
  */
-import { moveForfeitedAgendaOutOfGame } from "../state/turnAndActions/scoring.js";
 import { iceAtRunnerPosition } from "../state/uninstallAndPosition/runPosition.js";
-import { log } from "../state/setupAndEnd/createGame.js";
-import { getCardDef } from "../cards/load.js";
 import { corpMayRez, currentWindow } from "../cards/stubs.js";
 import { ensurePriorityWindow } from "../legality/priority.js";
-import { evalEffect } from "../effects/eval.js";
-import { fireOnForfeit } from "../state/triggers/cardLifecycleHooks.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import type { ApplyResult } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
@@ -27,43 +22,6 @@ function fail(error: string, cites: RuleCite[]): ApplyResult {
 export function approachedIceId(state: GameState): string | null {
   return iceAtRunnerPosition(state);
 }
-
-/** Forfeit one of `forfeitableAgendas`, the choice its callers offer (CR 8.2.5). */
-function forfeitSpecificAgenda(state: GameState, id: string): void {
-  const card = state.cards[id]!;
-  state.corp.scoreArea = state.corp.scoreArea.filter((x) => x !== id);
-  state.lastForfeitedAgendaPoints = card.agendaPoints ?? 0;
-  state.lastForfeitedAdvancementRequirement =
-    card.advancementRequirement ??
-    (card.defId ? getCardDef(card.defId)?.advancementRequirement : undefined) ??
-    0;
-  fireOnForfeit(state, id);
-  // Jemison Astronautics identity
-  const jemisonId = state.corp.identityId;
-  const jemison = state.cards[jemisonId];
-  if (jemison?.jemisonOnForfeitPlaceAdvancementsEqualAgendaPointsPlus1) {
-    const jr = evalEffect(
-      { state, sourceId: jemisonId },
-      {
-        op: "do",
-        action: {
-          kind: "place_advancements_on_forfeit",
-          agendaPoints: state.lastForfeitedAgendaPoints,
-        },
-      },
-    );
-    if (!jr.ok) {
-      log(state, `Jemison forfeit trigger failed: ${jr.error}`);
-    }
-  }
-  moveForfeitedAgendaOutOfGame(state, id);
-  log(
-    state,
-    `Forfeit ${card.title}: it is removed from the game (CR ${CR.forfeit.number}).`,
-  );
-}
-
-export { forfeitSpecificAgenda };
 
 function iceServerId(state: GameState, iceId: string): string | null {
   for (const [sid, server] of Object.entries(state.servers)) {

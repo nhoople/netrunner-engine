@@ -73,6 +73,8 @@ import { noteOutOfFactionRezOrPlay } from "../triggers/outOfFactionHooks.js";
 import type { ChoiceOption, Effect } from "../../effects/ir/effect.js";
 import { fx } from "../../effects/ir/fx.js";
 import { evalEffect } from "../../effects/eval.js";
+import type { Primitive } from "../../effects/ir/primitive.js";
+import { chooseCards } from "../../effects/triggers/chooseCards.js";
 import {
   deferContinuationBefore,
   windowStillResolving,
@@ -83,7 +85,7 @@ import {
   runnerIsTagged,
   effectiveRunnerTags,
 } from "../keywordsAndCredits/tags.js";
-import { forfeitSpecificAgenda } from "../../actions/rez.js";
+import { forfeitAgenda } from "../turnAndActions/forfeit.js";
 import { random } from "../rng.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
 import type { ServerId } from "../types/servers.js";
@@ -297,7 +299,7 @@ function rezRefusal(state: GameState, cardId: string): ApplyResult | null {
 }
 
 /** Hacktivist Meeting: "As an additional cost to rez non-ice cards, the Corp must randomly trash a card from HQ." */
-export function hacktivistMeetingRequiresHqTrash(state: GameState): boolean {
+function hacktivistMeetingRequiresHqTrash(state: GameState): boolean {
   return allActiveCurrentIds(state).some((id) => {
     const c = state.cards[id];
     return (
@@ -390,21 +392,63 @@ function hasAdditionalCost(costs: RezAdditionalCosts): boolean {
 }
 
 /**
- * A card's own additional cost to rez as it can be paid now: "remove 1
- * tag" is not a way to pay while the Runner has no tag (CR 1.16.1), and a
- * choice with one way left is that way.
+ * The ways to pay Plutus's own additional cost: "forfeit 1 agenda or reveal
+ * and trash 3 cards from HQ". One option for each agenda the Corp can
+ * forfeit (CR 8.2.5).
+ */
+export function plutusRezCosts(
+  state: GameState,
+): Extract<Effect, { op: "choose" }> {
+  return {
+    op: "choose",
+    chooser: "corp",
+    options: [
+      ...forfeitableAgendas(state, "corp").map((cardId) => ({
+        id: `forfeit:${cardId}`,
+        label: `Forfeit ${state.cards[cardId]!.title}`,
+        effect: fx.do({ kind: "forfeit_scored_agenda", cardId }),
+      })),
+      {
+        id: "trash-hq-3",
+        label: "Reveal and trash 3 cards from HQ",
+        effect: fx.do({
+          kind: "trash_hq",
+          amount: 3,
+          pick: "choose",
+          reveal: true,
+        }),
+      },
+    ],
+  };
+}
+
+/**
+ * A card's own additional cost to rez as it can be paid now, beside the
+ * rez's other additional costs (CR 1.16.10b): "remove 1 tag" is not a way to
+ * pay while the Runner has no tag (CR 1.16.1), and trashing 3 cards from HQ
+ * needs a fourth for Hacktivist Meeting. A printed choice with one way left
+ * is that way.
  */
 function payableEffectCost(
   state: GameState,
-  effect: Effect,
-  sourceId: string,
-): Effect {
-  if (effect.op !== "choose") return effect;
-  const options = effect.options.filter((o) =>
-    canPayAll(state, "corp", [{ effect: o.effect, sourceId }]),
+  cardId: string,
+  costs: RezAdditionalCosts,
+  picked: RezAdditionalPicks,
+): Effect | null {
+  const { effect } = costs;
+  if (!effect) return null;
+  const plutus =
+    effect.op === "do" && effect.action.kind === "pay_rez_additional_cost";
+  const choice = plutus ? plutusRezCosts(state) : effect;
+  if (choice.op !== "choose") return choice;
+  const options = choice.options.filter((o) =>
+    picksPay(
+      additionalCostPicks(state, cardId, { ...costs, effect: o.effect }),
+      picked,
+    ),
   );
-  if (options.length === 1) return options[0]!.effect;
-  return { ...effect, options };
+  if (!plutus && options.length === 1) return options[0]!.effect;
+  return { ...choice, options };
 }
 
 /**
@@ -472,7 +516,7 @@ function payAdditionalCosts(
       `Pay ${costs.credits}¢ as an additional cost to rez (CR ${CR.additionalCost.number}).`,
     );
   }
-  if (picks.forfeit) forfeitSpecificAgenda(state, picks.forfeit);
+  if (picks.forfeit) forfeitAgenda(state, picks.forfeit);
   if (picks.derez) {
     // Bloop: "As an additional cost to rez, derez another rezzed ice" —
     // a derez by the Corp's own card (CR 8.1.3a, 1.16.4c).
@@ -581,7 +625,7 @@ function payRezCost(
   payment: RezPayment = "credits",
 ): number {
   const left = leftAfterForfeit(state, cardId, cost, payment);
-  if (payment !== "credits") forfeitSpecificAgenda(state, payment.forfeit);
+  if (payment !== "credits") forfeitAgenda(state, payment.forfeit);
   spendCredits(state, "corp", left + additional, { for: "rez", cardId });
   return left + additional;
 }
@@ -609,17 +653,10 @@ interface RezCheckOptions {
   /** The rez action, or an ability's rez (CR 8.1.2b). Default "ability". */
   by?: "action" | "ability";
   /**
-   * The card's own additional cost effect is already paid and the rez
-   * resumes after it: it is not asked for or checked again (CR 1.16.10b).
+   * The Corp's choice of how to pay the card's own additional cost
+   * (Valentão: bad publicity or a tag), once it has chosen (CR 1.16.10b).
    */
-  effectCostPaid?: boolean;
-  /**
-   * The credits quoted before the card's own additional cost was paid.
-   * All the costs are paid together, at that price (CR 1.16.10b), so
-   * paying the card's own cost (Valentão removing a tag under Watchdog)
-   * does not change what the rest costs.
-   */
-  quoted?: { cost: number; additionalCredits: number };
+  effectCost?: Effect;
 }
 
 /**
@@ -629,25 +666,17 @@ interface RezCheckOptions {
 function rezPrice(
   state: GameState,
   cardId: string,
-  {
-    costMode = "pay",
-    less = 0,
-    by = "ability",
-    effectCostPaid = false,
-    quoted,
-  }: RezCheckOptions,
+  { costMode = "pay", less = 0, by = "ability", effectCost }: RezCheckOptions,
   first?: SpentFirst,
 ) {
-  const current = quoteRezCost(state, cardId, { less });
-  const quote = quoted ? { ...current, cost: quoted.cost } : current;
+  const quote = quoteRezCost(state, cardId, { less });
   const additional = rezAdditionalCosts(
     state,
     cardId,
     quote.cost,
     by === "action",
   );
-  if (effectCostPaid) additional.effect = null;
-  if (quoted) additional.credits = quoted.additionalCredits;
+  if (effectCost) additional.effect = effectCost;
   if (costMode === "ignore_credits") additional.credits = 0;
   const picks = additionalCostPicks(state, cardId, additional);
   const rezCredits = costMode === "pay" ? quote.cost : 0;
@@ -928,50 +957,33 @@ export function rezCard(
   if (payment === undefined || !ways.some((w) => samePayment(w, payment))) {
     return insufficient;
   }
-  // The card's own additional cost as an effect may open the Corp's choice
-  // of how to pay it (Valentão: bad publicity or a tag); the rez finishes
-  // once it is paid, with nothing left to choose (CR 1.16.10b, 8.1.2e).
-  if (additional.effect && !options.effectCostPaid) {
-    const ctx = { state, sourceId: cardId };
-    const cost = costAsPayment(
-      ctx,
-      payableEffectCost(state, additional.effect, cardId),
-      // Stryker disable next-line StringLiteral: equivalent: the payer matters only to a cost in credits, and no card's own additional cost to rez is one
-      "corp",
-    );
-    const r = evalEffect(
-      ctx,
-      // Every part of the cost is paid before its one checkpoint (CR 10.3.4).
-      {
-        op: "seq",
-        oneInstruction: true,
-        effects: [
-          cost,
-          resolveRez(
-            cardId,
-            {
-              ...options,
-              effectCostPaid: true,
-              quoted: {
-                cost: quote.cost,
-                additionalCredits: additional.credits,
-              },
-            },
-            pickedPaid,
-            payment,
-          ),
-        ],
-      },
-    );
-    return r.ok
-      ? { ok: true, state }
-      : { ok: false, error: r.error, cites: r.cites };
+  // The card's own additional cost may leave the Corp a choice of how to pay
+  // it (Valentão: bad publicity or a tag). The Corp chooses first, then pays
+  // the whole cost together (CR 1.16.10b).
+  const effectCost = payableEffectCost(state, cardId, additional, pickedPaid);
+  if (effectCost?.op === "choose") {
+    if (
+      openEffectCostChoice(state, effectCost, cardId, (chosenCost) =>
+        resolveRez(
+          cardId,
+          { ...options, effectCost: chosenCost },
+          pickedPaid,
+          payment,
+        ),
+      )
+    ) {
+      return { ok: true, state };
+    }
+    return insufficient;
   }
   let paid = 0;
   const windowId = currentReactionWindow(state)?.id;
   const waitedBefore = windowStillResolving(state);
   withCostCheckpoint(state, openedBy, () => {
     paid = payRezCost(state, cardId, rezCredits, additional.credits, payment);
+    // The cards the Corp chose from HQ are spoken for before Hacktivist
+    // Meeting takes one at random (CR 1.16.10b).
+    if (effectCost) payEffectCost(state, effectCost, cardId);
     payAdditionalCosts(state, additional, pickedPaid);
   });
   const how: RezPaid = {
@@ -1040,8 +1052,7 @@ function resolveRez(
       : payment === "credits"
         ? { credits: true }
         : { forfeitId: payment.forfeit }),
-    ...(options.effectCostPaid ? { effectCostPaid: true } : {}),
-    ...(options.quoted ? { quoted: options.quoted } : {}),
+    ...(options.effectCost ? { effectCost: options.effectCost } : {}),
   });
 }
 
@@ -1092,12 +1103,58 @@ function openAdditionalCostChoice(
 }
 
 /**
+ * The Corp chooses how to pay the card's own additional cost, before any of
+ * the rez's costs is paid (CR 1.16.10b). `rez` finishes the rez with it.
+ */
+function openEffectCostChoice(
+  state: GameState,
+  cost: Extract<Effect, { op: "choose" }>,
+  cardId: string,
+  rez: (cost: Effect) => Effect,
+): boolean {
+  return openPendingChoose(state, {
+    sourceId: cardId,
+    chooser: cost.chooser,
+    options: cost.options.map((o) => ({
+      id: o.id,
+      label: o.label,
+      effect: chooseCostCards(state, o.effect, rez(o.effect)),
+    })),
+    // The card is still facedown: it is named once it is rezzed.
+    logLine: `The Corp chooses how to pay an additional cost to rez (CR ${CR.additionalCostsTogether.number}).`,
+  });
+}
+
+/**
+ * Plutus's "trash 3 cards from HQ": the Corp chooses the cards before it
+ * pays anything, and `rez` pays with them (CR 1.16.10b).
+ */
+function chooseCostCards(state: GameState, cost: Effect, rez: Effect): Effect {
+  if (cost.op !== "do" || cost.action.kind !== "trash_hq") return rez;
+  if (rez.op !== "do") return rez;
+  return chooseCards({
+    chooser: "corp",
+    candidates: [...state.corp.hand],
+    count: cost.action.amount ?? 1,
+    purpose: "resume",
+    label: "reveal and trash from HQ",
+    resume: rez.action,
+  });
+}
+
+/** Pay the card's own additional cost, inside the rez's cost checkpoint. */
+function payEffectCost(state: GameState, cost: Effect, cardId: string): void {
+  const ctx = { state, sourceId: cardId };
+  // Stryker disable next-line StringLiteral: equivalent: the payer matters only to a cost in credits, and no card's own additional cost to rez is one
+  evalEffect(ctx, costAsPayment(ctx, cost, "corp"));
+}
+
+/**
  * After `rezCard` opened a choice for `cardId` (how to pay, whether to pay
  * an additional cost, or how to pay the card's own additional cost), the
  * caller's own step after the rez ("if you rezzed ...") goes after each
- * option that rezzes the card, or after the rest of the rez that waits on
- * the card's own cost (Valentão; CR 1.16.10b, 8.1.2e). Returns false,
- * changing nothing, when no such choice is open.
+ * option that rezzes the card. Returns false, changing nothing, when no
+ * such choice is open.
  */
 export function afterRezPaymentChoice(
   state: GameState,
@@ -1106,34 +1163,15 @@ export function afterRezPaymentChoice(
 ): boolean {
   const choice = state.pendingChoice;
   if (!choice) return false;
-  const rezzes = (o: { effect: Effect }) =>
-    o.effect.op === "do" &&
-    o.effect.action.kind === "rez_card_resolve" &&
-    o.effect.action.cardId === cardId;
+  const isRez = (action: Primitive | undefined): boolean =>
+    action?.kind === "rez_card_resolve" && action.cardId === cardId;
+  // Plutus: the Corp picks the cards it trashes, then the rez resumes.
+  const rezzes = ({ effect }: { effect: Effect }): boolean =>
+    effect.op === "do" &&
+    (isRez(effect.action) ||
+      (effect.action.kind === "choose_cards" && isRez(effect.action.resume)));
   const rezOptions = choice.options.filter(rezzes);
-  if (rezOptions.length === 0) {
-    // The card's own additional cost opened its choice; the rest of the
-    // rez waits as a continuation after it.
-    for (
-      let waiting = state.pendingEffectContinuation ?? undefined;
-      waiting;
-      waiting = waiting.followedBy
-    ) {
-      if (
-        waiting.effects.some(
-          (e) =>
-            e.op === "do" &&
-            e.action.kind === "rez_card_resolve" &&
-            e.action.cardId === cardId &&
-            e.action.effectCostPaid === true,
-        )
-      ) {
-        waiting.effects = [...waiting.effects, then];
-        return true;
-      }
-    }
-    return false;
-  }
+  if (rezOptions.length === 0) return false;
   if (!choice.options.every((o) => rezzes(o) || o.id === "rez-decline")) {
     return false;
   }

@@ -82,7 +82,7 @@ describe("Quarantine System lowers each rez cost by 2 for each agenda point (CR 
     card(s, "enigma", "enigma", "server:hq:ice"); // rez 3, now 1
     card(s, "archer", "archer", "server:rd:ice"); // rez 4, now 2, and a forfeit
     card(s, "tollbooth", "tollbooth", "server:archives:ice"); // rez 8, now 6
-    s.lastForfeitedAgendaPoints = 1;
+    s.lastForfeitedPrintedAgendaPoints = 1;
     runKind(s, "qs-1", "rez_up_to_3_ice_discount");
     expect(ids(s)).toEqual(["rez:enigma", "done"]);
     const after = choose(s, "rez:enigma");

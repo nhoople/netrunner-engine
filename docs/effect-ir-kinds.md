@@ -47,7 +47,7 @@ Card counts are from cards `v1.148.10` (2016 cards).
 | `access_pile` | `pile: "a" \| "b"`, `cardIds?: string[]` | 0 | engine |
 | `access_random_hq` | — | 0 | engine |
 | `access_set_aside` | `cardId: string` | 0 | engine |
-| `access_set_aside_pick` | `cardId?: string`, `second?: boolean`, `accessedCardId?: string` | 0 | engine |
+| `access_set_aside_pick` | `cardId?: string`, `second?: boolean`, `paid?: true`, `accessedCardId?: string` | 0 | engine |
 
 <a id="verb-add"></a>
 
@@ -815,7 +815,7 @@ Card counts are from cards `v1.148.10` (2016 cards).
 | `corp_lose_two_if_can` | — | 1 | card |
 | `lose_2_per_resource_or_trash` | — | 1 | card |
 | `lose_all_credits` | `side: SideRef` | 3 | card, engine |
-| `lose_clicks` | `side: SideRef`, `amount: number` | 25 | card, engine |
+| `lose_clicks` | `side: SideRef`, `amount: number`, `spent?: true` | 25 | card, engine |
 | `lose_credits` | `side: SideRef`, `amount: number`, `tally?: CreditTally`, `then?: Effect`, `gainPerCreditLost?: { side: SideRef; per: number }` | 77 | card, engine |
 | `lose_nasir_all_credits` | — | 1 | card |
 | `lose_qianju_click_prevent_tag_until_next_turn` | — | 1 | card |
@@ -1344,7 +1344,7 @@ Card counts are from cards `v1.148.10` (2016 cards).
 | `rez_bioroid_and_host` | — | 1 | card |
 | `rez_card_continue` | `cardId: string`, `from: number`, `how: import("../../state/rez/rez.js").RezPaid` | 0 | engine |
 | `rez_card_ignoring_costs` | — | 1 | card |
-| `rez_card_resolve` | `cardId: string`, `less: number`, `costMode?: "pay" \| "ignore" \| "ignore_credits" \| "ignore_all"`, `byAction?: boolean`, `credits?: boolean`, `forfeitId?: string`, `additionalPaid?: boolean`, `additionalForfeitId?: string`, `additionalDerezId?: string`, `effectCostPaid?: boolean`, `quoted?: { cost: number; additionalCredits: number }` | 0 | engine |
+| `rez_card_resolve` | `cardId: string`, `less: number`, `costMode?: "pay" \| "ignore" \| "ignore_credits" \| "ignore_all"`, `byAction?: boolean`, `credits?: boolean`, `forfeitId?: string`, `additionalPaid?: boolean`, `additionalForfeitId?: string`, `additionalDerezId?: string`, `effectCost?: Effect`, `cardIds?: string[]` | 0 | engine |
 | `rez_continue` | `remaining: number`, `discount: number`, `cardIds: string[]` | 0 | engine |
 | `rez_emp_device_limit_ice_this_run` | — | 1 | card |
 | `rez_for_expose_interrupt` | `cardId: string` | 0 | engine |
@@ -1586,7 +1586,7 @@ Card counts are from cards `v1.148.10` (2016 cards).
 | `spend_shi_kyu_for_net_damage` | — | 1 | card |
 | `spend_stealth_credits` | `amount: number` | 0 | engine |
 | `spend_voting_machine_lose_click` | — | 0 | engine |
-| `spend_wanton_clicks_trash_hq` | `amount: number` | 0 | engine |
+| `spend_wanton_clicks_trash_hq` | `amount: number`, `paid?: true` | 0 | engine |
 | `spend_x_pump` | — | 1 | card |
 | `spend_x_pump_and_break` | — | 1 | card |
 | `spend_x_pump_and_break_resolve` | `amount: number` | 0 | engine |

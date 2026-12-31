@@ -40,7 +40,7 @@ import {
   effectiveEventPlayCost,
   operationAndEventPlayCostIncreaseTotal,
 } from "../state/keywordsAndCredits/costs.js";
-import { forfeitSpecificAgenda } from "./rez.js";
+import { forfeitAgenda } from "../state/turnAndActions/forfeit.js";
 import { hasActiveLockdown } from "../state/continuous/lockdowns.js";
 import {
   effectiveRunnerTags,
@@ -75,7 +75,11 @@ import type { ServerId } from "../state/types/servers.js";
 import { CR } from "../timing/labels.js";
 import { hostedPlayableAsGrip } from "../state/install/installRunner.js";
 import { finishRunReturnToAction, startRun } from "./run.js";
-import { spendClick } from "./spendClick.js";
+import {
+  noteRunnerClickSpend,
+  spendClicks,
+  takeSpentClicks,
+} from "../state/turnAndActions/clickHooks.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
 import { agendaPointsFor } from "../state/turnAndActions/scoring.js";
 import { trashCard } from "../state/hostingAndTrash/trash.js";
@@ -635,13 +639,7 @@ export function playOperation(
       CR.playOperation,
     ]);
   }
-  if (!fromAbility) {
-    const bad = spendClick(state);
-    if (bad) return bad;
-  }
-  if (extraClick > 0) {
-    state.corp.clicks -= extraClick;
-  }
+  spendClicks(state, "corp", clicksNeeded);
   fireSiAfterPaidAbilityClicks(state, clicksNeeded);
   if (discount > 0) {
     log(
@@ -770,7 +768,7 @@ export function continuePlayedOperation(
     );
     // Paid with the play cost, not before it (CR 1.16.10b).
     // Stryker disable next-line ConditionalExpression: equivalent: with no agenda named, nothing is found to forfeit
-    if (forfeitAgendaId) forfeitSpecificAgenda(state, forfeitAgendaId);
+    if (forfeitAgendaId) forfeitAgenda(state, forfeitAgendaId);
     unpaid = payPlayAdditionalCost(state, card, CR.playOperation);
   });
   if (unpaid) return fail(unpaid.error, unpaid.cites);
@@ -1193,27 +1191,19 @@ export function playEvent(
       CR.costCalculation,
     ]);
   }
-  if (state.turn.cometFreeEvent) {
-    state.turn.cometFreeEvent = false;
-  } else {
-    const bad = spendClick(state);
-    if (bad) {
-      state.turn.patchworkPendingDiscountThisAction = 0;
-      return bad;
-    }
-  }
-  if (extraClick > 0) {
-    state.runner.clicks -= extraClick;
-  }
+  state.turn.cometFreeEvent = false;
   placeEventInPlayArea(state, cardId, blingHostId);
   let unpaid: Extract<EvalResult, { ok: false }> | undefined;
   withCostCheckpoint(state, "play_event", () => {
+    takeSpentClicks(state, "runner", clicksNeeded);
     spendCredits(state, "runner", cost + extraCredits, { for: "play", cardId });
     log(state, `Play cost of ${cost}¢ paid (CR ${CR.playCostStep.number}).`);
     // Stryker disable next-line ConditionalExpression: equivalent: the additional costs of a double event are [click]s and credits, taken above
     if (!ignoredBy) {
       unpaid = payPlayAdditionalCost(state, card, CR.playEvent);
     }
+    // What a spent [click] sets off comes after the whole cost (CR 1.16.10c).
+    if (clicksNeeded > 0) noteRunnerClickSpend(state, { forAction: true });
   });
   if (unpaid) return fail(unpaid.error, unpaid.cites);
   state.turn.patchworkPendingDiscountThisAction = 0;

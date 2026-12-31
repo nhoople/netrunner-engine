@@ -4,6 +4,7 @@ import type { Action } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
 import { currentWindow } from "../cards/stubs.js";
 import { playingSecondEvent } from "../state/turnAndActions/secondEvent.js";
+import { firstClickMustBlocks } from "../state/turnAndActions/firstClickMust.js";
 import { getStep } from "../timing/machine.js";
 import { collectPendingCandidates } from "./candidatePending.js";
 import {
@@ -87,5 +88,5 @@ function collectCandidates(state: GameState): Action[] {
   }
 
   addFreeScoreCandidates(state, actions);
-  return actions;
+  return actions.filter((action) => !firstClickMustBlocks(state, action));
 }

@@ -30,6 +30,10 @@ export function sampleWrites(state: GameState): void {
   state.cards["sample"]!.powerCounters = 0;
   // Credits gained by hand, not through gainCredits.
   state.corp.credits += 1;
+  // Clicks taken by hand, not through clickHooks.ts.
+  state.runner.clicks -= 1;
+  // Clicks gained are not counted.
+  state.corp.clicks += 1;
   // Credits placed on a card are not counted.
   state.cards["sample"]!.hostedCredits =
     (state.cards["sample"]!.hostedCredits ?? 0) + 1;

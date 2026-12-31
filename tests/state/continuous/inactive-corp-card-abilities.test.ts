@@ -406,7 +406,7 @@ describe("Daniela Jorge Inácio adds a cost to steal only while she is rezzed (C
   );
 });
 
-describe("Chronos Protocol selects a card for Obokata Protocol's cost to steal, and another cost takes that card first (CR 1.16.10b, 10.4.3)", () => {
+describe("Chronos Protocol selects a card for Obokata Protocol's cost to steal, and another cost takes cards too (CR 1.16.10b, 10.4.3)", () => {
   it.each([
     ["ben-musashi", 6, 0],
     ["daniela-jorge-inacio", 4, 2],
@@ -427,7 +427,12 @@ describe("Chronos Protocol selects a card for Obokata Protocol's cost to steal, 
       s = step(before, { type: "steal_agenda", cardId: "obokata-protocol-1" });
       expect(s.pendingChoice?.chooser).toBe("corp");
       expect(s.runner.scoreArea).toEqual([]);
-      const gone = before.runner.hand.find((c) => !s.runner.hand.includes(c));
+      // Beside Ben Musashi, his 2 net damage and the agenda's 4 are suffered
+      // together, so the Corp selects before any card is trashed. Beside
+      // Daniela, her 2 cards have already left the grip.
+      const gone =
+        before.runner.hand.find((c) => !s.runner.hand.includes(c)) ??
+        before.runner.hand[0];
       s = step(s, { type: "choose_option", optionId: `chronos:${gone}` });
       // The engine asks for the steal again here, its cost already paid.
       if (mayTake(s, "steal_agenda")) {

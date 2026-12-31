@@ -317,15 +317,15 @@ describe("a shard's own mutants", () => {
           .map((m) => m.span[1])
           .filter((line) => line <= last),
       );
-    // A body that starts in 150-160 ends after it.
-    expect(end(150, 160)).toBeGreaterThan(160);
-    expect(await partRanges(`${breach}@150-160,234-Infinity`)).toEqual([
-      `${breach}:150-${end(150, 160)}`,
+    // A body that starts in 160-170 ends after it.
+    expect(end(160, 170)).toBeGreaterThan(170);
+    expect(await partRanges(`${breach}@160-170,234-Infinity`)).toEqual([
+      `${breach}:160-${end(160, 170)}`,
       `${breach}:234-${end(234, Infinity)}`,
     ]);
     // Never past the entry's own last line.
-    expect(await partRanges(`${breach}:1-161@150-160`)).toEqual([
-      `${breach}:150-${end(150, 160, 161)}`,
+    expect(await partRanges(`${breach}:1-171@160-170`)).toEqual([
+      `${breach}:160-${end(160, 170, 171)}`,
     ]);
   });
 

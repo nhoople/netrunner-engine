@@ -2,10 +2,7 @@
  * Primitive kinds whose procedure is pay.
  * The effect switch in eval.ts dispatches here.
  */
-import {
-  canPayAll,
-  forfeitableAgendas,
-} from "../../state/keywordsAndCredits/payability.js";
+import { canPayAll } from "../../state/keywordsAndCredits/payability.js";
 import { canPayForAbility, payForAbility, payOffered } from "./paidOptions.js";
 import { carryEarlierNames } from "../../state/visibility/runCardNames.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
@@ -14,7 +11,7 @@ import type { Primitive } from "../ir/primitive.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { CR } from "../../timing/labels.js";
-import { hacktivistMeetingRequiresHqTrash } from "../../state/rez/rez.js";
+import { plutusRezCosts } from "../../state/rez/rez.js";
 import { resolveSide, applyPrimitive } from "../eval.js";
 
 export function applyPayKinds(
@@ -165,37 +162,10 @@ export function applyPayKinds(
     }
 
     case "pay_rez_additional_cost": {
-      const options: Array<{ id: string; label: string; effect: Effect }> = [];
-      for (const agId of forfeitableAgendas(state, "corp")) {
-        options.push({
-          id: `forfeit:${agId}`,
-          label: `Forfeit ${state.cards[agId]!.title}`,
-          effect: {
-            op: "do",
-            action: { kind: "forfeit_scored_agenda", cardId: agId },
-          },
-        });
-      }
-      // Paid together with Hacktivist Meeting's random trash: Plutus is
-      // not ice (CR 1.16.10b): trashing 3 must leave 1 more in HQ.
-      const hacktivist = hacktivistMeetingRequiresHqTrash(state);
-      const fromHq = { trashFromHq: 3 + (hacktivist ? 1 : 0) };
-      if (canPayAll(state, "corp", [{ cost: fromHq }])) {
-        options.push({
-          id: "trash-hq-3",
-          label: "Reveal and trash 3 cards from HQ",
-          effect: {
-            op: "do",
-            action: {
-              kind: "trash_hq",
-              amount: 3,
-              // Stryker disable next-line StringLiteral: equivalent: any value but "random" has the Corp choose
-              pick: "choose",
-              reveal: true,
-            },
-          },
-        });
-      }
+      // A rez asks for this cost itself, beside its other costs (`rezCard`).
+      const options = plutusRezCosts(state).options.filter((o) =>
+        canPayAll(state, "corp", [{ effect: o.effect, sourceId }]),
+      );
       if (options.length === 0) {
         return {
           ok: false,

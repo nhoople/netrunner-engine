@@ -62,29 +62,35 @@ export function agendaCounterPoints(card: CardInstance): number {
   return each + flat;
 }
 
+/**
+ * What an agenda in a score area is worth now: its printed points, its agenda
+ * counters, cards hosted on it, and what changes agendas in the Runner's
+ * score area (CR 1.17.1).
+ */
+export function agendaWorth(state: GameState, id: string, side: Side): number {
+  const card = state.cards[id]!;
+  if (
+    side === "runner" &&
+    card.worthZeroAgendaPointsWhileHasAgendaCounters &&
+    (card.agendaCounters ?? 0) >= 1
+  ) {
+    return 0;
+  }
+  let worth = (card.agendaPoints ?? 0) + agendaCounterPoints(card);
+  if (side === "runner") {
+    worth +=
+      (card.agendaPointsModifierInRunnerScoreArea ?? 0) +
+      runnerScoredAgendaPointsModifier(state);
+  }
+  for (const hid of card.hostedCardIds ?? []) {
+    worth += state.cards[hid]?.hostAgendaPointsModifier ?? 0;
+  }
+  return worth;
+}
+
 export function agendaPointsFor(state: GameState, side: Side): number {
   const p = side === "corp" ? state.corp : state.runner;
-  const eachRunnerAgenda =
-    side === "runner" ? runnerScoredAgendaPointsModifier(state) : 0;
-  return p.scoreArea.reduce((sum, id) => {
-    const card = state.cards[id];
-    if (
-      side === "runner" &&
-      card.worthZeroAgendaPointsWhileHasAgendaCounters &&
-      (card.agendaCounters ?? 0) >= 1
-    ) {
-      return sum;
-    }
-    const base = card.agendaPoints ?? 0;
-    const fromCounters = agendaCounterPoints(card);
-    const runnerMod =
-      side === "runner" ? (card.agendaPointsModifierInRunnerScoreArea ?? 0) : 0;
-    let hostedMod = 0;
-    for (const hid of card.hostedCardIds ?? []) {
-      hostedMod += state.cards[hid]?.hostAgendaPointsModifier ?? 0;
-    }
-    return sum + base + fromCounters + runnerMod + hostedMod + eachRunnerAgenda;
-  }, 0);
+  return p.scoreArea.reduce((sum, id) => sum + agendaWorth(state, id, side), 0);
 }
 
 /**

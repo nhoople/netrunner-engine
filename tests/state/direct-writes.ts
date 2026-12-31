@@ -43,6 +43,7 @@ const TRACKED: Record<string, readonly string[]> = {
     "credits",
     "tags",
     "badPublicity",
+    "clicks",
   ],
   GameState: ["removedFromGame", "winner", "winReason", "badPublicityFund"],
   RunState: ["position", "attackedServerId", "eventCredits"],
@@ -61,6 +62,15 @@ export const CREDIT_PROPERTIES: readonly string[] = [
   "eventCredits",
   "hostedCredits",
   "recurringCredits",
+];
+
+/**
+ * A write that only adds clicks is a gain, which no ability watches for, so
+ * only the writes that take clicks away are counted (CR 1.11.3).
+ */
+const ONLY_TAKEN: readonly string[] = [
+  ...CREDIT_PROPERTIES.filter((p) => p !== "credits"),
+  "clicks",
 ];
 
 /** Every tracked property, once. */
@@ -253,9 +263,7 @@ export function scanDirectWrites(samplePath?: string): DirectWrite[] {
     if (!sf) throw new Error(`not in program: ${path}`);
     const file = relative(ROOT, path).split("\\").join("/");
     const record = (node: ts.Node, property: string, kind: WriteKind): void => {
-      const placement =
-        property !== "credits" && CREDIT_PROPERTIES.includes(property);
-      if (placement && onlyAdds(node)) return;
+      if (ONLY_TAKEN.includes(property) && onlyAdds(node)) return;
       const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
       out.push({
         file,

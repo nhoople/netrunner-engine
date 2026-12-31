@@ -1,4 +1,5 @@
 /** The run's movement phase, through approaching the server (CR 11.4 step 4, CR 6.9.4); part of STEPS in timing/graph.ts. */
+import { firstClickMustIsActive } from "../../state/turnAndActions/firstClickMust.js";
 import { ANY_OTHER_USE } from "../../state/keywordsAndCredits/creditSources.js";
 import { canSpendCredits } from "../../state/keywordsAndCredits/spendCredits.js";
 import {
@@ -645,7 +646,7 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
             label: string;
             effect: import("../../effects/ir/effect.js").Effect;
           }> = [];
-          if (s.runner.clicks >= tax.clicks) {
+          if (s.runner.clicks >= tax.clicks && !firstClickMustIsActive(s)) {
             options.push({
               id: "pay-clicks",
               label: `Spend ${tax.clicks} [click]`,
@@ -655,6 +656,7 @@ export const MOVEMENT_STEP_DEFS: Record<string, TimingStepDef> = {
                   kind: "lose_clicks",
                   side: "runner",
                   amount: tax.clicks,
+                  spent: true,
                 },
               },
             });

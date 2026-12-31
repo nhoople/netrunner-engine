@@ -10,14 +10,27 @@ import {
   canSpendCredits,
   spendCredits,
 } from "../../state/keywordsAndCredits/spendCredits.js";
-import { canPayAll } from "../../state/keywordsAndCredits/payability.js";
+import {
+  canPayAll,
+  canPayCost,
+} from "../../state/keywordsAndCredits/payability.js";
+import { spendClicks } from "../../state/turnAndActions/clickHooks.js";
+import {
+  deferContinuationAfter,
+  windowStillResolving,
+} from "../continuation.js";
 import { noteAccessComplete } from "../../state/access/accessEnded.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import { withCostCheckpoint } from "../../legality/checkpoints.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import type { Side } from "../../state/types/shared.js";
 import { CR } from "../../timing/labels.js";
-import { resolveSide, type EffectCtx, type EvalResult } from "../eval.js";
+import {
+  evalEffect,
+  resolveSide,
+  type EffectCtx,
+  type EvalResult,
+} from "../eval.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
 import { abilityCreditTally } from "./creditTally.js";
@@ -107,6 +120,39 @@ export function payForAbility(
 }
 
 /**
+ * `payer` spends [click]s as a nested cost, "you may spend [click] to", then
+ * carries out `rest`. What the cost's checkpoint asks a player, such as Seidr
+ * Laboratories' offer, is answered before `rest` (CR 1.16.3, 10.3.4).
+ */
+export function spendClicksThen(
+  ctx: EffectCtx,
+  payer: Side,
+  clicks: number,
+  rest: Effect,
+): EvalResult {
+  const { state, sourceId } = ctx;
+  if (!canPayCost(state, payer, { clicks }, state.cards[sourceId])) {
+    return {
+      ok: false,
+      error: "Not enough clicks.",
+      cites: [CR.spendClicks],
+    };
+  }
+  withCostCheckpoint(state, sourceId, () => {
+    spendClicks(state, payer, clicks);
+  });
+  if (windowStillResolving(state)) {
+    deferContinuationAfter(state, {
+      sourceId,
+      payerSide: payer,
+      effects: [rest],
+    });
+    return { ok: true };
+  }
+  return evalEffect(ctx, rest);
+}
+
+/**
  * `cost` with each loss of `payer`'s credits written as a payment, and its
  * damage marked as suffered for a cost, which cannot be prevented (CR 1.16.1a).
  * Bad publicity is marked too, so that Broadcast Square does not meet it: a
@@ -118,9 +164,17 @@ export function costAsPayment(
   payer: Side,
 ): Effect {
   if (cost.op === "seq") {
+    const parts = cost.effects.map((part) => costAsPayment(ctx, part, payer));
+    // A cost is paid all at once (CR 1.16.10b), so no checkpoint comes between
+    // its parts, and what a spent [click] sets off, such as Heinlein Grid's
+    // loss of credits, meets the credits paid.
     return {
       ...cost,
-      effects: cost.effects.map((part) => costAsPayment(ctx, part, payer)),
+      oneInstruction: true,
+      effects: [
+        ...parts.filter((part) => !spendsClicks(part)),
+        ...parts.filter(spendsClicks),
+      ],
     };
   }
   // Valentão: "take 1 bad publicity or remove 1 tag".
@@ -143,8 +197,22 @@ export function costAsPayment(
   ) {
     return { ...cost, action: { ...action, asCost: true } };
   }
+  if (
+    action.kind === "lose_clicks" &&
+    resolveSide(ctx, action.side) === payer
+  ) {
+    return { ...cost, action: { ...action, spent: true } };
+  }
   const amount = creditsPaid(ctx, action, payer);
   return amount === null ? cost : paymentOf(payer, amount);
+}
+
+function spendsClicks(part: Effect): boolean {
+  return (
+    part.op === "do" &&
+    part.action.kind === "lose_clicks" &&
+    part.action.spent === true
+  );
 }
 
 /**
@@ -180,9 +248,15 @@ function openingPayment(ctx: EffectCtx, part: Effect, chooser: Side): Effect {
   // an "unless" is left alone: card data writes Data Raven's choice between a
   // tag and the end of the run (CR 9.12.3d) as one too.
   // Stryker disable next-line ConditionalExpression: equivalent: only an instruction that opens as a cost gets here, and each is a "do"
-  return part.op === "do" && part.action.kind === "give_tags"
-    ? { ...part, action: { ...part.action, asCost: true } }
-    : costAsPayment(ctx, part, chooser);
+  if (part.op === "do") {
+    if (part.action.kind === "give_tags") {
+      return { ...part, action: { ...part.action, asCost: true } };
+    }
+    // GlobalSec Security Clearance's "you may lose [click]" is a loss, not a
+    // click spent (CR 1.11.3b).
+    if (part.action.kind === "lose_clicks") return part;
+  }
+  return costAsPayment(ctx, part, chooser);
 }
 
 /**

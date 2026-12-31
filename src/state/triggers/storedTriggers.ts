@@ -2,11 +2,17 @@
  * Conditional abilities whose card data is loaded and whose moment is a
  * shared procedure: the ability becomes pending when that moment happens.
  */
-import { windowStillResolving } from "../../effects/continuation.js";
+import {
+  effectResolutionBlocked,
+  windowStillResolving,
+} from "../../effects/continuation.js";
 import { noteStaticConditionWaits } from "./staticConditions.js";
 import { whenScoredEffect } from "../turnAndActions/whenScored.js";
 import { playEffectFromCard } from "../../effects/abilityRecord.js";
-import { evalEffect } from "../../effects/eval.js";
+import {
+  evalEffect,
+  resumeContinuationsOfPausedWindows,
+} from "../../effects/eval.js";
 import { finishDrawBeforeNextInstruction } from "../../effects/searchAndDeck/draw.js";
 import type { Effect } from "../../effects/ir/effect.js";
 import {
@@ -415,7 +421,7 @@ function pausedWindowGroups(
  * Only for the way back from an answer, once the whole instruction has
  * resolved (CR 9.11.1).
  */
-export function checkpointBeforeWaitingAbilities(state: GameState): void {
+function checkpointBeforeWaitingAbilities(state: GameState): void {
   // Stryker disable next-line ConditionalExpression: survivor: no test reaches it yet; each answer the tests give while another ability waits runs a checkpoint of its own first
   if (pausedWindowGroups(state).length === 0) return;
   // Stryker disable next-line StringLiteral: equivalent: the name is only a label for the checkpoint in the log
@@ -657,4 +663,20 @@ export function notePsiCreditsRevealed(state: GameState): void {
       logLine: `${identity.title} becomes pending — psi credits are revealed (CR ${CR.psiRevealSpend.number}).`,
     },
   ]);
+}
+
+/**
+ * The abilities that wait on an answer, once its instruction has resolved:
+ * the rest of the instance that asked, that instruction's checkpoint
+ * (CR 10.3.5), then the window's other instances (CR 9.2.8d).
+ */
+export function resumeWaitingAbilities(state: GameState): void {
+  resumeContinuationsOfPausedWindows(state);
+  // Stryker disable next-line ConditionalExpression,LogicalOperator: survivor: no test reaches it yet; it needs an ability whose damage, tags, trace or psi game is followed by a trash, expose or end-the-run window while another ability waits (Paper Trail, once its trash opens one)
+  if (effectResolutionBlocked(state) || state.pendingEndTheRun) return;
+  // Stryker disable next-line CallExpression: survivor: each answer the tests give while another ability waits runs a checkpoint of its own first
+  checkpointBeforeWaitingAbilities(state);
+  // Stryker disable next-line ConditionalExpression: survivor: the abilities wait by themselves while a choice, tags, damage, a trace or a psi game is open; no test reaches a checkpoint that opens a trash, expose or sabotage window here
+  if (effectResolutionBlocked(state)) return;
+  resumePendingStoredConditionals(state);
 }

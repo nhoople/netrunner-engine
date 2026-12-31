@@ -196,6 +196,25 @@ export function stealCostParts(
   return parts;
 }
 
+/**
+ * The costs with their net damage added up: costs paid at the same time are
+ * one payment, so Obokata Protocol's 4 and Ben Musashi's 2 are 6 at once, and
+ * no card drawn between them can be trashed (CR 1.16.10b).
+ */
+function sufferedTogether(costs: Effect[]): Effect[] {
+  const out: Effect[] = [];
+  let damage = 0;
+  for (const cost of costs) {
+    if (cost.op === "do" && cost.action.kind === "net_damage") {
+      damage += cost.action.amount;
+    } else {
+      out.push(cost);
+    }
+  }
+  if (damage === 0) return out;
+  return [{ op: "do", action: { kind: "net_damage", amount: damage } }, ...out];
+}
+
 export function payStealAdditionalCosts(
   state: GameState,
   agendaId: string,
@@ -204,7 +223,9 @@ export function payStealAdditionalCosts(
   // Not stopped by a cost that asks the Runner to choose cards (Degree Mill):
   // the steal follows that choice, so the other costs are paid, or the steal
   // refused, before it is made (CR 1.16.10b).
-  for (const eff of stealAdditionalCosts(state, serverId, agendaId)) {
+  for (const eff of sufferedTogether(
+    stealAdditionalCosts(state, serverId, agendaId),
+  )) {
     const ctx = { state, sourceId: agendaId };
     // Stryker disable next-line StringLiteral: equivalent: the payer matters only for a loss of credits, and no additional cost to steal is one
     const r = evalEffect(ctx, costAsPayment(ctx, eff, "runner"));

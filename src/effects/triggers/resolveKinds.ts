@@ -2,8 +2,12 @@
  * Primitive kinds whose procedure is resolve.
  * The effect switch in eval.ts dispatches here.
  */
+import { canPayCost } from "../../state/keywordsAndCredits/payability.js";
 import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
-import { payOffered } from "../keywordsAndCredits/paidOptions.js";
+import {
+  payOffered,
+  spendClicksThen,
+} from "../keywordsAndCredits/paidOptions.js";
 import { loseCredits } from "../../state/keywordsAndCredits/spendCredits.js";
 import type { GameState } from "../../state/types/game.js";
 import { revealCards } from "../../state/visibility/reveal.js";
@@ -13,7 +17,6 @@ import type { Primitive } from "../ir/primitive.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
 import { accessCardOutsideBreach } from "../../state/access/accessOutsideBreach.js";
-import { noteRunnerClickSpend } from "../../state/turnAndActions/clickHooks.js";
 import { enterSetAside, moveCard } from "../../state/zones.js";
 import {
   applyPatron,
@@ -361,12 +364,18 @@ export function applyResolveKinds(
       if (action.second) {
         // "You may spend [click] to access another 1 of those cards": one
         // chance, one click (Deep Dive ruling 1).
-        if (state.runner.clicks < 1) {
-          shuffleSetAsideIntoRd(state, source.title);
-          return { ok: true };
+        if (!action.paid) {
+          if (!canPayCost(state, "runner", { clicks: 1 })) {
+            shuffleSetAsideIntoRd(state, source.title);
+            return { ok: true };
+          }
+          return spendClicksThen(
+            ctx,
+            "runner",
+            1,
+            fx.do({ ...action, paid: true }),
+          );
         }
-        state.runner.clicks -= 1;
-        noteRunnerClickSpend(state);
         log(state, `${source.title} — spend [click] to access another card.`);
         // "Another 1 of those cards": not the one already accessed.
         offerDeepDivePick(state, sourceId, true, action.accessedCardId);
@@ -377,7 +386,7 @@ export function applyResolveKinds(
           state.cards[id]?.zone === "corp:set-aside" &&
           id !== action.accessedCardId,
       );
-      if (state.runner.clicks >= 1 && left.length > 0) {
+      if (canPayCost(state, "runner", { clicks: 1 }) && left.length > 0) {
         openPendingChoose(state, {
           sourceId,
           chooser: "runner",

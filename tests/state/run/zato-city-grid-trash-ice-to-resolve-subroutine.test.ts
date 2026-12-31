@@ -50,6 +50,7 @@ describe("ZATO City Grid: the Corp chooses a subroutine and may trash the ice to
     const labels = s.pendingChoice!.options.map((o) => o.label).join("\n");
     expect(labels).toContain("The Runner loses [click]");
     expect(labels).toContain("End the run");
+    expect(s.pendingChoice!.options.at(-1)!.label).toBe("Decline");
   });
 
   it("the Corp trashes Enigma to resolve 'The Runner loses [click]': Enigma is in Archives and the Runner loses a click (CR 1.19.1)", () => {

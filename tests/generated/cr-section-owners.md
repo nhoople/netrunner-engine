@@ -34,7 +34,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | Section | Title | Owner | Split subrules | `src/` cites | Test cites | Test files |
 |---|---|---|---|---|---|---|
 | 1.1 | General | reference |  | 6 | 9 | 4 |
-| 1.2 | Golden Rules | reference |  | 278 | 1143 | 295 |
+| 1.2 | Golden Rules | reference |  | 278 | 1140 | 295 |
 | 1.3 | Symbols | reference |  | 0 | 1 | 1 |
 | 1.4 | Deck Construction | area 16 |  | 7 | 56 | 10 |
 | 1.5 | Extra Cards | area 16 |  | 38 | 66 | 17 |
@@ -43,14 +43,14 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.8 | Cards | reference |  | 50 | 104 | 41 |
 | 1.9 | Counters and Tokens | area 12 |  | 21 | 64 | 24 |
 | 1.10 | Credits | area 15 |  | 72 | 418 | 70 |
-| 1.11 | Clicks | area 11 |  | 31 | 22 | 15 |
+| 1.11 | Clicks | area 11 |  | 38 | 59 | 17 |
 | 1.12 | Objects | area 2 |  | 86 | 248 | 83 |
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 167 | 400 | 114 |
 | 1.14 | Ownership and Control | area 11 |  | 115 | 368 | 137 |
 | 1.15 | Targets | area 11 |  | 89 | 497 | 153 |
-| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 494 | 1732 | 330 |
-| 1.17 | Score, Scoring and Stealing | area 11 |  | 46 | 114 | 50 |
-| 1.18 | Advancing Cards | area 12 |  | 29 | 114 | 42 |
+| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 503 | 1816 | 334 |
+| 1.17 | Score, Scoring and Stealing | area 11 |  | 47 | 116 | 52 |
+| 1.18 | Advancing Cards | area 12 |  | 29 | 116 | 43 |
 | 1.19 | Trashing | area 1 |  | 128 | 112 | 63 |
 | 1.20 | Memory | area 6 |  | 1 | 43 | 12 |
 | 1.21 | Card Visibility | area 4 |  | 198 | 711 | 202 |
@@ -94,7 +94,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 5.1 | General | area 11 |  | 18 | 9 | 5 |
 | 5.2 | Actions | area 11 |  | 220 | 150 | 51 |
 | 5.3 | Draw Phase | area 11 |  | 5 | 8 | 5 |
-| 5.4 | Action Phase | area 11 |  | 16 | 18 | 6 |
+| 5.4 | Action Phase | area 11 |  | 15 | 18 | 6 |
 | 5.5 | Discard Phase | area 11 |  | 24 | 125 | 60 |
 | 5.6 | Steps of the Corp's Turn | area 11 |  | 9 | 193 | 86 |
 | 5.7 | Steps of the Runner's Turn | area 11 |  | 5 | 85 | 37 |
@@ -109,11 +109,11 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.9 | Steps of a Run | area 14 |  | 156 | 770 | 197 |
 | 7.1 | Accessing Cards | area 8 |  | 176 | 441 | 120 |
 | 7.2 | Steps of Accessing a Card | area 8 |  | 24 | 90 | 47 |
-| 7.3 | Breaching Servers | area 8 |  | 149 | 434 | 101 |
+| 7.3 | Breaching Servers | area 8 |  | 150 | 434 | 101 |
 | 7.4 | Determining Candidates | area 8 |  | 105 | 469 | 63 |
 | 7.5 | Steps of Breaching a Server | area 8 |  | 2 | 33 | 10 |
-| 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 276 | 686 | 165 |
-| 8.2 | Card Movements | reference | 8.2.2 → fidelity | 15 | 66 | 33 |
+| 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 275 | 695 | 168 |
+| 8.2 | Card Movements | reference | 8.2.2 → fidelity | 13 | 73 | 34 |
 | 8.3 | Arranging and Rearranging Cards | area 2 |  | 30 | 97 | 20 |
 | 8.4 | Drawing Cards | area 13 |  | 60 | 58 | 26 |
 | 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 491 | 1711 | 265 |
@@ -121,20 +121,20 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.7 | Searching for Cards | area 13 |  | 251 | 578 | 84 |
 | 8.8 | Swapping Cards | area 3 |  | 103 | 247 | 47 |
 | 9.1 | General | fidelity |  | 167 | 515 | 133 |
-| 9.2 | Timing and Priority | fidelity |  | 237 | 675 | 190 |
+| 9.2 | Timing and Priority | fidelity |  | 239 | 680 | 192 |
 | 9.3 | Interpreting Card Text | fidelity |  | 101 | 272 | 101 |
 | 9.4 | Static Abilities | standardization |  | 11 | 73 | 16 |
 | 9.5 | Paid Abilities | area 11 |  | 153 | 140 | 58 |
-| 9.6 | Conditional Abilities | fidelity |  | 322 | 761 | 181 |
+| 9.6 | Conditional Abilities | fidelity |  | 322 | 772 | 183 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 9 | 2 |
 | 9.8 | Subroutines | area 11 |  | 55 | 128 | 24 |
 | 9.9 | Interrupts and Replacement Effects | fidelity |  | 250 | 427 | 94 |
 | 9.10 | Lingering Effects | standardization |  | 93 | 97 | 35 |
 | 9.11 | Identifying Instructions | fidelity |  | 50 | 155 | 61 |
-| 9.12 | Other Rules and Terminology | standardization |  | 208 | 729 | 161 |
+| 9.12 | Other Rules and Terminology | standardization |  | 208 | 732 | 162 |
 | 10.1 | General | reference |  | 28 | 73 | 36 |
 | 10.2 | Information | area 4 |  | 465 | 1818 | 320 |
-| 10.3 | Checkpoints | fidelity |  | 302 | 458 | 121 |
+| 10.3 | Checkpoints | fidelity |  | 304 | 471 | 122 |
 | 10.4 | Damage | area 9 |  | 49 | 156 | 63 |
 | 10.5 | Tags | area 15 |  | 23 | 62 | 19 |
 | 10.6 | Bad Publicity | area 15 |  | 16 | 99 | 30 |

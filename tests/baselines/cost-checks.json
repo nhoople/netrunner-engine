@@ -3,8 +3,7 @@
   "counts": {
     "src/actions/apply.ts": {
       "asks credits": 2,
-      "compares pool": 2,
-      "takes a cost": 2
+      "compares pool": 2
     },
     "src/actions/breakSubroutine.ts": {
       "asks credits": 1,
@@ -21,7 +20,7 @@
     },
     "src/actions/score.ts": {
       "asks credits": 1,
-      "takes a cost": 3
+      "takes a cost": 2
     },
     "src/actions/spendClick.ts": {
       "takes a cost": 1
@@ -33,9 +32,6 @@
       "compares pool": 2
     },
     "src/demo/verticalSlice.ts": {
-      "compares pool": 1
-    },
-    "src/effects/access/accessKinds.ts": {
       "compares pool": 1
     },
     "src/effects/access/breachKinds.ts": {
@@ -68,12 +64,9 @@
     "src/effects/install/runnerEffectInstall.ts": {
       "asks credits": 1
     },
-    "src/effects/install/runnerInstallFromOtherZonesKinds.ts": {
-      "compares pool": 1
-    },
     "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts": {
       "asks credits": 2,
-      "compares pool": 3
+      "compares pool": 1
     },
     "src/effects/rez/rezKinds.ts": {
       "asks credits": 1,
@@ -85,9 +78,6 @@
     "src/effects/swap/swapKinds.ts": {
       "takes a cost": 1
     },
-    "src/effects/triggers/resolveKinds.ts": {
-      "compares pool": 2
-    },
     "src/effects/turnAndActions/breakKinds.ts": {
       "asks credits": 2
     },
@@ -96,7 +86,7 @@
     },
     "src/legality/candidateClicks.ts": {
       "asks credits": 4,
-      "compares pool": 4
+      "compares pool": 2
     },
     "src/legality/candidatePending.ts": {
       "asks credits": 2,
@@ -141,9 +131,6 @@
       "asks credits": 2,
       "compares pool": 1,
       "takes a cost": 3
-    },
-    "src/state/run/encounterEnd.ts": {
-      "compares pool": 1
     },
     "src/state/run/endTheRun.ts": {
       "asks credits": 1,

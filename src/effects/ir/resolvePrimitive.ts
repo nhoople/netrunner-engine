@@ -71,6 +71,8 @@ export type ResolvePrimitive =
       kind: "access_set_aside_pick";
       cardId?: string;
       second?: boolean;
+      /** The second access's [click] is spent: what is left is the access. */
+      paid?: true;
       accessedCardId?: string;
     }
   /** Deep Dive's last step: shuffle the set-aside cards into R&D. */

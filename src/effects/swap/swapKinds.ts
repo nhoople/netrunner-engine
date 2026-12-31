@@ -7,6 +7,7 @@
  * through the one leaf kind `swap_cards`. A card's own swap rule is a field
  * on that leaf (`keepAdvancements`, `then`), not a copy of the procedure.
  */
+import { loseClicks } from "../../state/turnAndActions/clickHooks.js";
 import { cardsOfPausedDraws } from "../../state/searchAndDeck/pausedDraws.js";
 import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
@@ -790,7 +791,7 @@ export function applySwapKinds(
       if (archivesId === undefined) {
         // No Archives card of its type: lose [click] and reveal the drawn
         // card, the part of the ability that is possible (CR 1.2.4).
-        state.corp.clicks -= 1;
+        loseClicks(state, "corp", 1);
         revealCards(state, [drawnId], sourceId);
         // Stryker disable next-line CallExpression: log text only; tests check the state, not the log (log-reading baseline)
         log(
@@ -807,7 +808,7 @@ export function applySwapKinds(
       ) {
         return { ok: true };
       }
-      state.corp.clicks -= 1;
+      loseClicks(state, "corp", 1);
       const drawn = state.cards[drawnId]!;
       const arch = state.cards[archivesId]!;
       revealCards(state, [drawnId, archivesId], sourceId);

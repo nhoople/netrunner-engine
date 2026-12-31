@@ -36,6 +36,7 @@ import {
   encounterBeginsConditional,
   approachedIceMissesStipulation,
   abilityCostsXCredits,
+  effectHasKind,
   effectWithChosenX,
   chosenXNote,
   costBeginsWithClick,
@@ -47,7 +48,6 @@ import {
 } from "../state/keywordsAndCredits/costs.js";
 import { canPayCost } from "../state/keywordsAndCredits/payability.js";
 import { noteCorpActionType } from "../state/turnAndActions/corpActionHooks.js";
-import { armNestedBreachIfPending } from "../state/access/access.js";
 import { lacksGainedAbility } from "../state/cardFlags/cardDeclarations.js";
 import { runnerIsTagged } from "../state/keywordsAndCredits/tags.js";
 import { agendaPointsFor } from "../state/turnAndActions/scoring.js";
@@ -56,6 +56,7 @@ import {
   syncPaidAbilitiesFromRecords,
   threatValue,
 } from "../effects/abilityRecord.js";
+import type { Effect } from "../effects/ir/effect.js";
 import type { AbilityRecord } from "../effects/abilityRecord.js";
 import {
   markAbilityUsed,
@@ -81,7 +82,7 @@ import {
   isServerAllowedForSpec,
   modifiersFromStartsRun,
 } from "../state/run/runStart.js";
-import { afterBasicAction, autoWalk, enterStep } from "../timing/machine.js";
+import { afterBasicAction, enterStep } from "../timing/machine.js";
 import type { ApplyResult } from "../state/types/actions.js";
 import type { CardInstance } from "../state/types/card.js";
 import type { CostSpec, PaidAbility } from "../state/types/abilities.js";
@@ -95,6 +96,7 @@ import {
   finishRunReturnToAction,
   startAccessForAction,
   startPendingRun,
+  startPendingNestedBreach,
   startPendingStandaloneBreach,
   startRun,
 } from "./run.js";
@@ -384,20 +386,28 @@ function paidAbilityPayer(
   return card.side;
 }
 
+/** The kinds a cost of losing [click] pays to break a subroutine with. */
+const BREAK_KINDS = new Set([
+  "break_any_subroutine",
+  "break_subroutine_on_self",
+]);
+
 /**
- * The Runner lost [click] to use an ability printed on Corp ice (Markus 1.0:
- * "Lose [click]: Break 1 subroutine on this ice"). Zed 1.0 and 2.0 check that
- * the Runner "has lost [click] to break a subroutine during this run", and
- * Týr adds to the Corp's next allotment, as on the basic bioroid break.
+ * The Runner lost [click] to break a subroutine with an ability (Markus 1.0:
+ * "Lose [click]: Break 1 subroutine on this ice"; Always Be Running). Zed 1.0
+ * and 2.0 check that the Runner "has lost [click] to break a subroutine during
+ * this run", and Týr adds to the Corp's next allotment, as on the basic
+ * bioroid break.
  */
-function noteRunnerLostClicksOnCorpIce(
+function noteClickLostToBreak(
   state: GameState,
   card: CardInstance,
   payer: "corp" | "runner",
   cost: CostSpec,
+  effect: Effect,
 ): void {
-  if (payer !== "runner" || card.side !== "corp" || card.type !== "ice") return;
-  if ((cost.loseClicks ?? 0) < 1 || !state.run) return;
+  if (payer !== "runner" || (cost.loseClicks ?? 0) < 1 || !state.run) return;
+  if (!effectHasKind(effect, BREAK_KINDS)) return;
   state.run.lostClickToBreakThisRun = true;
   if (card.bioroidBreakGivesCorpAllottedClickNextTurn) {
     state.corpAllottedClicksDeltaNextTurn =
@@ -1143,7 +1153,7 @@ export function usePaidAbility(
   // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
   payCost(state, payer, cost, `use_paid_ability:${abilityId}`, card);
   if (thisServer) card.thisServerWhileResolving = thisServer;
-  noteRunnerLostClicksOnCorpIce(state, card, payer, cost);
+  noteClickLostToBreak(state, card, payer, cost, ability.effect);
   if (payer === "corp") {
     fireSiAfterPaidAbilityClicks(state, cost.clicks ?? ability.clickCost ?? 0);
   }
@@ -1200,17 +1210,8 @@ export function usePaidAbility(
   if (standalone) return standalone;
 
   // Hades Shard: a breach during the run, then the run goes on (CR 7.3.1).
-  if (armNestedBreachIfPending(state)) {
-    enterStep(state, "breach.begin");
-    // Stryker disable next-line CallExpression: advanceRunUntilStop walks the same steps
-    autoWalk(state);
-    const cont = advanceRunUntilStop(state);
-    // Stryker disable next-line BooleanLiteral,ConditionalExpression: survivor: needs a run that ends in this walk; no test reaches it yet
-    if (!cont.ok) return cont;
-    // Stryker disable next-line CallExpression: survivor: needs a run that ends in this walk; no test reaches it yet
-    finishRunReturnToAction(cont.state);
-    return cont;
-  }
+  const nested = startPendingNestedBreach(state);
+  if (nested) return nested;
 
   // An access the ability asked for (Detente) goes through the access
   // procedure and is not a breach (CR 7.1, 6.7.4b). The action finishes

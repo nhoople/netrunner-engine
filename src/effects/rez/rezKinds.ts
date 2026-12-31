@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is rez.
  * The effect switch in eval.ts dispatches here.
  */
+import { chooseCards } from "../triggers/chooseCards.js";
 import { effectiveRunnerTags } from "../../state/keywordsAndCredits/tags.js";
 import {
   canPayForAbility,
@@ -295,8 +296,18 @@ export function applyRezKinds(
               },
             }
           : {}),
-        ...(action.effectCostPaid ? { effectCostPaid: true } : {}),
-        quoted: action.quoted,
+        ...(action.cardIds
+          ? {
+              effectCost: chooseCards({
+                chooser: "corp",
+                candidates: action.cardIds,
+                count: action.cardIds.length,
+                purpose: "reveal_trash_hq",
+              }),
+            }
+          : action.effectCost
+            ? { effectCost: action.effectCost }
+            : {}),
       });
       // A card the Corp can no longer rez is not rezzed (CR 1.16.4b).
       if (!r.ok) log(state, `${r.error} It is not rezzed.`);
@@ -1209,8 +1220,8 @@ export function applyRezKinds(
     }
 
     case "rez_up_to_3_ice_discount": {
-      const forfeitedAp = state.lastForfeitedAgendaPoints ?? 1;
-      const discountPer = 2 * forfeitedAp;
+      // "2[credit] for each printed agenda point on the forfeited agenda"
+      const discountPer = 2 * state.lastForfeitedPrintedAgendaPoints;
       const unrezzed: string[] = [];
       for (const server of Object.values(state.servers)) {
         for (const iceId of server.ice) {

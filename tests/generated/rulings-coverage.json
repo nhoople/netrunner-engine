@@ -5,9 +5,9 @@
     "rulings": 1461,
     "cards": 893,
     "superseded": 200,
-    "fullyTested": 964,
-    "partlyTested": 284,
-    "filed": 168,
+    "fullyTested": 967,
+    "partlyTested": 282,
+    "filed": 167,
     "unreachable": 45,
     "uncited": 0
   },
@@ -31,8 +31,8 @@
     {
       "type": "identity",
       "rulings": 175,
-      "fullyTested": 115,
-      "partlyTested": 39,
+      "fullyTested": 116,
+      "partlyTested": 38,
       "filed": 18,
       "uncited": 0
     },
@@ -55,16 +55,16 @@
     {
       "type": "asset",
       "rulings": 131,
-      "fullyTested": 83,
+      "fullyTested": 84,
       "partlyTested": 19,
-      "filed": 13,
+      "filed": 12,
       "uncited": 0
     },
     {
       "type": "operation",
       "rulings": 126,
-      "fullyTested": 72,
-      "partlyTested": 24,
+      "fullyTested": 73,
+      "partlyTested": 23,
       "filed": 25,
       "uncited": 0
     },
@@ -2138,7 +2138,7 @@
     ],
     "jemison-astronautics-sacrifice-audacity-success#1": [
       "rulings-2-identity-1.test.ts › Jemison Astronautics: all the advancement counters go on the same installed card (ruling 1)",
-      "rulings-2-identity-1.test.ts › Jemison Astronautics: forfeiting Hostile Takeover that hosts Political Graffiti places 1 counter, as it is worth 0 points (ruling 1; follow-up; filed, area 12, CR 1.2.1: a forfeited agenda that hosts a card places 2 counters)"
+      "rulings-2-identity-1.test.ts › Jemison Astronautics: forfeiting Hostile Takeover that hosts Political Graffiti places 1 counter, as it is worth 0 points (ruling 1; follow-up)"
     ],
     "jesminder-sareen-girl-behind-the-curtain#2": [
       "rulings-2-identity-1.test.ts › Jesminder Sareen: when her ability would prevent the tag, Funhouse ends the run: taking the tag is not an option (ruling 2)",
@@ -3696,8 +3696,8 @@
       "rulings-2-event-2.test.ts › Pushing the Envelope: an icebreaker installed during the run does not get the +2 strength (ruling 1; follow-up)"
     ],
     "quarantine-system#1": [
-      "rulings-2-asset-1.test.ts › Quarantine System: Jemison Astronautics places its 2 counters on Asteroid Belt before the rez, so forfeiting Hostile Takeover rezzes it for 1 credit (ruling 1; filed, area 12, CR 10.3.4: Jemison's counters are not placed before the rez)",
-      "rulings-2-asset-1.test.ts › Quarantine System: forfeiting \"Clones are not People\", which has no printed agenda points, lowers the ice's rez cost by nothing (ruling 1; follow-up; filed, area 12, CR 1.2.1: blocked by the Quarantine System row: forfeiting gives no rez discount)"
+      "rulings-2-asset-1.test.ts › Quarantine System: Jemison Astronautics places its 2 counters on Asteroid Belt before the rez, so forfeiting Hostile Takeover rezzes it for 1 credit (ruling 1)",
+      "rulings-2-asset-1.test.ts › Quarantine System: forfeiting \"Clones are not People\", which has no printed agenda points, lowers the ice's rez cost by nothing (ruling 1; follow-up)"
     ],
     "quetzal-free-spirit#1": [
       "rulings-identity.test.ts › Quetzal: Free Spirit: the break is a paid ability, used in the encounter's paid ability window for 0 credits, once per turn (ruling 1)"
@@ -3910,10 +3910,10 @@
       "rulings-3c-agenda-1.test.ts › Sacrifice Zone Expansion: once scored it has no advancement counters, so a successful run costs the Runner no cards (ruling 1)"
     ],
     "sacrifice#1": [
+      "rulings-2-operation-2.test.ts › Sacrifice: forfeiting a Project Beale worth 3 points removes 3 bad publicity and gains 3 credits (ruling 1)",
       "rulings-2-operation-2.test.ts › Sacrifice: with fewer bad publicity than the forfeited Project Beale's 3 points, all of it is removed and that many credits gained (ruling 1)",
       "rulings-2-operation-2.test.ts › Sacrifice: it can be played while the Corp has no bad publicity (ruling 1; follow-up; outdated, docs/cr-removed-rules.md: CR version 25.04 removed the rule it rests on)",
-      "rulings-2-operation-2.test.ts › Sacrifice: control, with 1 bad publicity and an agenda to forfeit it can be played (ruling 1; follow-up)",
-      "rulings-2-operation-2.test.ts › Sacrifice: forfeiting a Project Beale worth 3 points removes 3 bad publicity and gains 3 credits (ruling 1; filed, area 11, CR 1.2.1: it removes the printed points, not the Beale total)"
+      "rulings-2-operation-2.test.ts › Sacrifice: control, with 1 bad publicity and an agenda to forfeit it can be played (ruling 1; follow-up)"
     ],
     "sadaka#1": [
       "rulings-2-ice-2.test.ts › Sadaka: when the Corp declines to trash a card in HQ, its second subroutine still trashes Sadaka (ruling 1; filed, area 13, CR 4.1.2b: a card taken from R&D or the stack is left in no zone)"
@@ -5343,7 +5343,6 @@
     "information-sifting#1",
     "jackpot#1",
     "janaina-jk-dumont-kindelan#1",
-    "jemison-astronautics-sacrifice-audacity-success#1",
     "jesminder-sareen-girl-behind-the-curtain#3",
     "jinja-city-grid#1",
     "jinteki-potential-unleashed#1",
@@ -5442,7 +5441,6 @@
     "rsvp#2",
     "rumor-mill#1",
     "run-amok#1",
-    "sacrifice#1",
     "sadyojata#3",
     "salsette-slums#1",
     "sandstone#2",
@@ -5646,7 +5644,6 @@
     "pretty-mary-da-silva#1",
     "psychokinesis#1",
     "puffer#1",
-    "quarantine-system#1",
     "raindrops-cut-stone#1",
     "raindrops-cut-stone#2",
     "raindrops-cut-stone#3",

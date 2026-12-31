@@ -24,11 +24,26 @@ import {
   setRunnerPosition,
 } from "../../state/uninstallAndPosition/runPosition.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
+import { releaseAfterBreach } from "../../effects/continuation.js";
+import { resumePendingEffectContinuation } from "../../effects/eval.js";
+import { resumeWaitingAbilities } from "../../state/triggers/storedTriggers.js";
 import { CR } from "../labels.js";
 import { trashCard } from "../../state/hostingAndTrash/trash.js";
 import { breachCreditGain } from "../../state/cardFlags/staticFlags.js";
 import type { TimingStepDef } from "../graph.js";
+import type { GameState } from "../../state/types/game.js";
 import { completeBreach, setRunPhase } from "../../state/run/run.js";
+
+/**
+ * A breach during the run is over, and the run is back where it was: what
+ * waited for the breach goes on (CR 9.2.8d, 10.3.2), such as the rest of the
+ * rez whose cost set off Raymond Flint (CR 8.1.2e).
+ */
+function goOnAfterNestedBreach(state: GameState): void {
+  releaseAfterBreach(state);
+  resumeWaitingAbilities(state);
+  resumePendingEffectContinuation(state);
+}
 
 export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
   // --- Breach (appendix 11.5) ---
@@ -205,6 +220,7 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
           run.attackedServerIdBeforeNestedBreach = undefined;
         }
         log(s, `The run goes on after the breach (CR ${CR.breach.number}).`);
+        goOnAfterNestedBreach(s);
         return resumeKey;
       }
       // Shiro-class: resume suspended ice encounter after nested breach.
@@ -249,6 +265,7 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
           run.skipOnEncounterOnce = true;
           setRunPhase(s, "encounter_ice");
           log(s, `Resume encounter with ${parent.title} after nested breach.`);
+          goOnAfterNestedBreach(s);
           return "run.encounterPaw";
         }
         log(
@@ -257,6 +274,7 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
         );
         // The Encounter Ice Phase is over; the Movement Phase begins with
         // passing the position (CR 6.9.4a).
+        goOnAfterNestedBreach(s);
         return "run.movement";
       }
       // Clear post-run breach shell here (after onResolve) so next() still

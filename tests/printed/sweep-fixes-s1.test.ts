@@ -305,6 +305,11 @@ describe("Plutus", () => {
     put(s, "hostile-takeover", "hq-d", "corp:hq");
     s.corp.hand = ["hq-a", "hq-b", "hq-c", "hq-d"];
     run(s, "plutus-1", fx.do({ kind: "pay_rez_additional_cost" }));
+    // "Forfeit 1 agenda" is not offered with no agenda, and nor is declining.
+    expect(s.pendingChoice!.chooser).toBe("corp");
+    expect(s.pendingChoice!.options.map((o) => o.label)).toEqual([
+      "Reveal and trash 3 cards from HQ",
+    ]);
     pick(s, "trash-hq-3");
     pick(s, "choose-card:hq-a");
     pick(s, "choose-card:hq-b");

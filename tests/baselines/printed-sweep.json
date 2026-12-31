@@ -6774,16 +6774,18 @@
     },
     "jemison-astronautics-sacrifice-audacity-success": {
       "cycle": "red-sand",
-      "result": "filed",
+      "result": "fixed",
       "abilities": [
         "Whenever you forfeit an agenda, place X advancement counters on 1 installed card."
       ],
-      "note": "Area 11 (moved). The forfeit trigger is read only by forfeitSpecificAgenda; every forfeit path (forfeit_self, forfeit_scored_agenda, forfeit as a paid cost or rez cost) needs one forfeit procedure. Placing on any installed card is area 12's placing filter.",
+      "note": "Every way to forfeit an agenda now goes through one procedure (forfeitAgenda), so the trigger is met by a paid cost, a rez cost and an effect alike; the counters may go on any installed card.",
       "cr": [
         "1.2.1",
         "1.18.2",
         "8.2.5"
-      ]
+      ],
+      "fixedIn": "engine#1340",
+      "test": "the counters may go on an installed card that cannot be advanced, since placing them is not advancing it (CR 1.18.2, 1.18.3)"
     },
     "jesminder-sareen-girl-behind-the-curtain": {
       "cycle": "mumbad",
