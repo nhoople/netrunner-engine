@@ -238,7 +238,12 @@
     "9.12.4b-fully-operational-jinja",
     "9.6.5a-hyperloop-extension",
     "6.5.7a-ashigaru-utopia-shard",
-    "9.8.6-mass-driver-n-pot"
+    "9.8.6-mass-driver-n-pot",
+    "1.11.3-sundew-magnum-opus",
+    "1.11.4-early-bird-after-ability",
+    "1.11.4-early-bird-after-qianju",
+    "1.11.3b-seidr-ikawah",
+    "1.11.3b-heinlein-wanton"
   ],
   "cases": [
     {
@@ -22951,6 +22956,327 @@
           "observe": "legal(use-4)",
           "equals": false,
           "why": "CR 9.8.6: 'Only unbroken subroutines can be chosen as targets for abilities that would break them', and N-Pot has none left. The Runner also has only 1 credit of the 3 the ability costs."
+        }
+      ]
+    },
+    {
+      "id": "1.11.3-sundew-magnum-opus",
+      "example": "1.11.3-sundew-magnum-opus",
+      "confidence": "derived",
+      "rules": [
+        "1.11.3",
+        "1.11.3b",
+        "5.2.1",
+        "5.2.2",
+        "5.2.2c",
+        "5.2.7b",
+        "9.3.2b",
+        "9.6.2",
+        "1.16.3",
+        "10.3.4"
+      ],
+      "cards": [
+        "Sundew",
+        "Magnum Opus"
+      ],
+      "position": "The Runner's turn, at the first action window: the Runner has spent no clicks this turn. The Runner has 4 clicks and 5 credits, and Magnum Opus installed. The Corp has 5 credits and a rezzed Sundew in the root of a remote server. Nothing else is on the board.",
+      "steps": [
+        {
+          "label": "ability",
+          "do": "The Runner uses Magnum Opus's ability ('[click]: Gain 2[credit].'). No run is made."
+        },
+        {
+          "label": "credit",
+          "do": "At the next action window the Runner takes the basic action to gain 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "ability",
+          "observe": "corp.credits",
+          "equals": 7,
+          "why": "Sundew: 'The first time the Runner spends 1 or more [click] during their turn, gain 2[credit].' Magnum Opus's cost is [click], an action the Runner initiates 'by paying its cost in [click]' (CR 5.2.1, 5.2.2), so the Runner has spent a click (CR 1.11.3b) for the first time this turn: 5 + 2 = 7. Sundew's second sentence makes the Corp pay only when 'a run on this server begins' during that action, and no run is made."
+        },
+        {
+          "at": "ability",
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "Magnum Opus: '[click]: Gain 2[credit].' 5 + 2 = 7. Sundew gives its credits to the Corp, not the Runner."
+        },
+        {
+          "at": "ability",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "CR 1.11.3b: 'If a player loses or spends clicks, the number of clicks they have is reduced by that amount.' 4 - 1 = 3."
+        },
+        {
+          "at": "credit",
+          "observe": "corp.credits",
+          "equals": 7,
+          "why": "Sundew pays out only 'the first time the Runner spends 1 or more [click] during their turn' (CR 9.3.2b: an ordinal phrase is part of the trigger condition). The click for the basic action is the second spend of the turn, so the Corp stays at 7."
+        },
+        {
+          "at": "credit",
+          "observe": "runner.credits",
+          "equals": 8,
+          "why": "CR 5.2.7b: '[click]: Gain 1[credit].' 7 + 1 = 8."
+        },
+        {
+          "at": "credit",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "CR 1.11.3b: the click spent on the basic action reduces 3 to 2."
+        }
+      ]
+    },
+    {
+      "id": "1.11.4-early-bird-after-ability",
+      "example": "1.11.4-early-bird-after-ability",
+      "confidence": "derived",
+      "rules": [
+        "1.11.4",
+        "1.11.3b",
+        "5.2.1",
+        "5.2.2",
+        "5.2.7e"
+      ],
+      "cards": [
+        "Early Bird",
+        "Magnum Opus"
+      ],
+      "position": "The Runner's turn, at the first action window: the Runner has spent no clicks this turn. The Runner has 4 clicks and 5 credits, Magnum Opus installed, and Early Bird (play cost 1) in the grip. Nothing else is on the board.",
+      "steps": [
+        {
+          "label": "before",
+          "do": "Asked without doing it: can the Runner play Early Bird from the grip with the basic action now, as the first click of the turn?"
+        },
+        {
+          "label": "after",
+          "do": "The Runner does not play Early Bird. Instead the Runner uses Magnum Opus's ability ('[click]: Gain 2[credit].'). At the next action window: can the Runner play Early Bird from the grip with the basic action? legal(after) is about that Early Bird play, not about the Magnum Opus ability."
+        }
+      ],
+      "expect": [
+        {
+          "at": "before",
+          "observe": "legal(before)",
+          "equals": true,
+          "why": "Early Bird: 'Play only as your first click.' CR 1.11.4: 'A player can only play a priority card using the basic action to play an event or operation, and only if they have not spent any other clicks that turn.' The Runner has spent none, uses the basic action (CR 5.2.7e), and has the click and the 1 credit."
+        },
+        {
+          "at": "after",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "Magnum Opus's cost is [click]: the Runner spent 1 of 4 clicks (CR 1.11.3b)."
+        },
+        {
+          "at": "after",
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "Magnum Opus: 'Gain 2[credit].' 5 + 2 = 7. Early Bird was not played, so its play cost was not paid."
+        },
+        {
+          "at": "after",
+          "observe": "legal(after)",
+          "equals": false,
+          "why": "CR 1.11.4: a priority card can be played 'only if they have not spent any other clicks that turn.' The click paid for Magnum Opus's ability was spent (CR 5.2.2: an action is initiated 'by paying its cost in [click]'), so Early Bird can no longer be played this turn, though the Runner has the clicks and credits for it."
+        }
+      ]
+    },
+    {
+      "id": "1.11.4-early-bird-after-qianju",
+      "example": "1.11.4-early-bird-after-qianju",
+      "confidence": "derived",
+      "rules": [
+        "1.11.4",
+        "1.11.3b",
+        "1.11.2b",
+        "5.7.1",
+        "5.2.7e"
+      ],
+      "cards": [
+        "Early Bird",
+        "Qianju PT"
+      ],
+      "position": "The Runner's turn is beginning. The Runner has Qianju PT installed and Early Bird (play cost 1) in the grip, and gains the allotted 4 clicks. The caller gave no credit total for the Runner: this reading takes the Runner to have 5 credits, as in the batch's other Early Bird case, so that the play cost can be paid and only the priority restriction decides the answer. Nothing else is on the board.",
+      "steps": [
+        {
+          "label": "lose",
+          "do": "When the turn begins, the Runner uses Qianju PT's ability and loses 1 click."
+        },
+        {
+          "label": "play",
+          "do": "At the first action window, with no click spent this turn: can the Runner play Early Bird from the grip with the basic action?"
+        }
+      ],
+      "expect": [
+        {
+          "at": "lose",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "CR 5.7.1a: the Runner gains the allotted 4 clicks, then at 5.7.1d 'the Runner's turn formally begins'. Qianju PT: 'When your turn begins, you may lose [click].' CR 1.11.3b: losing a click reduces the number by that amount: 4 - 1 = 3."
+        },
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "CR 1.11.4: 'Losing clicks does not affect a player's ability to play a priority card', and CR 1.11.3b: 'The terms \"lose\" and \"spend\" are not synonymous for the purposes of meeting conditions and restrictions of card abilities.' Qianju PT's click was lost, not spent, so the Runner has 'not spent any other clicks that turn' and Early Bird ('Play only as your first click.') can be played with the basic action. This holds only if the Runner can pay the play cost of 1 credit, which the position as given by the caller did not say; with 0 credits the play would be refused for the cost alone."
+        }
+      ]
+    },
+    {
+      "id": "1.11.3b-seidr-ikawah",
+      "example": "1.11.3b-seidr-ikawah",
+      "confidence": "derived",
+      "rules": [
+        "1.11.3b",
+        "1.11.3c",
+        "6.3.4",
+        "5.2.7f",
+        "1.16.10",
+        "1.16.10a",
+        "1.16.10b",
+        "1.16.10c",
+        "1.16.3",
+        "10.3.4",
+        "9.6.2",
+        "9.3.2b",
+        "1.17.3d"
+      ],
+      "cards": [
+        "Seidr Laboratories: Destiny Defined",
+        "Ikawah Project",
+        "Hedge Fund"
+      ],
+      "position": "The Runner's turn, at an action window. The Corp's identity is Seidr Laboratories: Destiny Defined. Ikawah Project (3 agenda points) is the only card in the root of a remote server with no ice. Archives holds exactly one card, Hedge Fund, faceup. R&D has 3 cards. The Runner has 4 clicks, 5 credits and no agenda points, and has not run this turn. Nothing else is on the board.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner takes the basic action to run that remote server. No one uses anything during the run, the run is successful, and the Runner accesses Ikawah Project. The Runner has not yet decided whether to steal it."
+        },
+        {
+          "label": "steal",
+          "do": "The Runner pays Ikawah Project's additional cost and steals it. The Corp uses any ability it may, and where that ability moves a card from Archives it picks Hedge Fund."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "CR 5.2.7f: '[click]: Run any server.' 4 - 1 = 3."
+        },
+        {
+          "at": "run",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The basic action to run costs only a click, and nothing has been paid yet for Ikawah Project."
+        },
+        {
+          "at": "run",
+          "observe": "zone(Hedge Fund)",
+          "equals": "archives",
+          "why": "Seidr Laboratories looks for a click lost or spent 'during a run'. CR 6.3.4: 'the run formally begins only after the attacked server is announced and any costs are paid', and its example says a click spent to initiate the run 'is not spent during the run'. The click for the basic action is spent before the run, so Seidr has not met its condition and Hedge Fund has not moved."
+        },
+        {
+          "at": "run",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "Ikawah Project has 'an additional cost to steal', so the steal does not happen until the Runner chooses to pay (CR 1.16.10a, 1.17.3d)."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "Ikawah Project: 'As an additional cost to steal Ikawah Project, the Runner must spend [click] and 2[credit].' CR 1.11.3c lets the Runner spend a click outside an action, and CR 1.11.3b reduces the clicks by the amount spent: 3 - 1 = 2."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "Ikawah Project's additional cost includes 2[credit], paid together with the click (CR 1.16.10b): 5 - 2 = 3."
+        },
+        {
+          "at": "steal",
+          "observe": "zone(Hedge Fund)",
+          "equals": "rd",
+          "why": "Seidr Laboratories: 'The first time each turn the Runner loses or spends [click] during a run, you may add 1 card from Archives to the top of R&D.' The click paid for Ikawah Project is spent (CR 1.11.3b) during the run, in its breach, and it is the first such click this turn because the click that started the run was not spent during it (CR 6.3.4). Paying the cost is followed by a checkpoint (CR 1.16.3, 10.3.4) at which Seidr's ability becomes pending (CR 9.6.2), and by CR 1.16.10c it resolves before Ikawah Project is added to the score area. The Corp uses it on Hedge Fund, the only card in Archives."
+        },
+        {
+          "at": "steal",
+          "observe": "corp.rd",
+          "equals": 4,
+          "why": "R&D had 3 cards and Hedge Fund is added to its top: 3 + 1 = 4."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.score",
+          "equals": 3,
+          "why": "With the additional cost paid in full (CR 1.16.10), the Runner steals Ikawah Project, worth 3 agenda points."
+        }
+      ]
+    },
+    {
+      "id": "1.11.3b-heinlein-wanton",
+      "example": "1.11.3b-heinlein-wanton",
+      "confidence": "derived",
+      "rules": [
+        "1.11.3b",
+        "1.11.3c",
+        "6.3.4",
+        "5.2.7e",
+        "5.2.2",
+        "8.6.2",
+        "6.9.1c",
+        "6.9.5",
+        "1.16.3",
+        "10.3.4",
+        "9.6.2"
+      ],
+      "cards": [
+        "Heinlein Grid",
+        "Wanton Destruction"
+      ],
+      "position": "The Runner's turn, at an action window. Heinlein Grid is rezzed in the root of HQ. HQ holds 3 cards and has no ice. The Runner has 4 clicks and 5 credits, and Wanton Destruction (play cost 1) in the grip. Nothing else is on the board.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Wanton Destruction with the basic action and runs HQ. No one uses anything during the run, and the run is declared successful. The Runner has not yet chosen how many clicks to spend on Wanton Destruction's ability."
+        },
+        {
+          "label": "spend",
+          "do": "Instead of breaching HQ, the Runner spends 2 clicks on Wanton Destruction's ability."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Wanton Destruction's play cost is 1: 5 - 1 = 4. Heinlein Grid ('Whenever the Runner loses or spends [click] during a run on this server, they lose all credits in their credit pool.') does not apply to the click spent to play the event: that click is the cost that initiates the action (CR 5.2.2, 5.2.7e), paid before the event resolves and its run formally begins (CR 6.9.1c), and CR 6.3.4's example says of Heinlein Grid that a click 'spent to initiate the run ... is not spent during the run'."
+        },
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "CR 5.2.7e: '[click]: Play 1 event from the grip.' 4 - 1 = 3."
+        },
+        {
+          "at": "spend",
+          "observe": "runner.clicks",
+          "equals": 1,
+          "why": "Wanton Destruction: 'you may spend any number of [click]'. The Runner spends 2, and CR 1.11.3b reduces the clicks by that amount: 3 - 2 = 1."
+        },
+        {
+          "at": "spend",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "Heinlein Grid: 'Whenever the Runner loses or spends [click] during a run on this server, they lose all credits in their credit pool.' The 2 clicks are spent (CR 1.11.3b) in the Success Phase of the run on HQ (CR 6.9.5), which has not ended, so the Runner loses all 4 credits. Wanton Destruction itself costs no credits here."
+        },
+        {
+          "at": "spend",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "Wanton Destruction: 'spend any number of [click] to force the Corp to trash that many cards from HQ at random.' 2 clicks trash 2 of the 3 cards in HQ: 3 - 2 = 1. Heinlein Grid is in HQ's root, not in HQ, and is not counted or trashed."
         }
       ]
     }
