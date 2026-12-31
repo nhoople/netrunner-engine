@@ -111,9 +111,9 @@ describe("the push gate", () => {
     expect(reason).toContain("node scripts/push-gate.mjs");
   });
 
-  it("refuses a commit whose run had a failing test, naming the step, and skips the step that needs it", () => {
+  it("refuses a commit whose run had a failing test, naming the step, and skips the step that needs it", async () => {
     const dir = repo();
-    const record = runGate({
+    const record = await runGate({
       cwd: dir,
       steps: [
         fail("suite"),
@@ -136,9 +136,114 @@ describe("the push gate", () => {
     );
   });
 
-  it("allows a commit whose tree a run passed at, and refuses the next commit until it runs again", () => {
+  it("runs every quick check when one fails, and skips the suite and what needs it", async () => {
     const dir = repo();
-    const record = runGate({
+    const quick = [
+      pass("prepare-data"),
+      { ...fail("format:check"), together: true },
+      { ...pass("lint"), together: true },
+      { ...fail("knip"), together: true },
+    ];
+    const record = await runGate({
+      cwd: dir,
+      steps: [
+        ...quick,
+        {
+          name: "suite",
+          cmd: node("require('fs').writeFileSync('src/a.ts', 'suite ran')"),
+          after: quick.map((s) => s.name),
+        },
+        { ...pass("ability fire coverage"), after: "suite" },
+        pass("later"),
+      ],
+      ...quiet,
+    });
+    expect(record.steps.map((s) => `${s.name} ${s.status}`)).toEqual([
+      "prepare-data pass",
+      "format:check fail",
+      "lint pass",
+      "knip fail",
+      "suite skipped",
+      "ability fire coverage skipped",
+      "later pass",
+    ]);
+    expect(record.unexpected).toEqual([]);
+    expect(record.passed).toBe(false);
+    expect(verdict(record).text).toMatch(
+      /FAILED: format:check \(fail\), knip \(fail\), suite \(skipped\)/,
+    );
+    expect(checkPush(dir).allow).toBe(false);
+  });
+
+  it("runs the steps marked together at once and the others in turn, and keeps each one's output apart", async () => {
+    const dir = repo();
+    const marks = mkdtempSync(join(tmpdir(), "push-gate-marks-"));
+    repos.push(marks);
+    // Each says it started, waits up to 3 seconds for the other to start, and
+    // says whether it did.
+    const meets = (name: string, other: string, together: boolean) => ({
+      name,
+      cmd: node(`
+        const fs = require('fs');
+        console.log('${name} first');
+        fs.writeFileSync('${marks}/${name}', '');
+        const until = Date.now() + ${together ? 3000 : 300};
+        const look = () => {
+          const met = fs.existsSync('${marks}/${other}');
+          if (!met && Date.now() < until) return setTimeout(look, 10);
+          console.log('${name} last');
+          process.exit(met ? 0 : 1);
+        };
+        look();`),
+      ...(together ? { together } : {}),
+    });
+    const statuses = async (together: boolean) => {
+      for (const name of ["a", "b"]) rmSync(join(marks, name), { force: true });
+      const lines: string[] = [];
+      const record = await runGate({
+        cwd: dir,
+        steps: [meets("a", "b", together), meets("b", "a", together)],
+        log: (line) => lines.push(line),
+      });
+      const output = readFileSync(record.log, "utf8")
+        .split("\n")
+        .filter((l) => /^[ab] (first|last)$/.test(l));
+      expect(output).toEqual(["a first", "a last", "b first", "b last"]);
+      return { statuses: record.steps.map((s) => s.status), lines };
+    };
+    expect((await statuses(true)).statuses).toEqual(["pass", "pass"]);
+    const inTurn = await statuses(false);
+    expect(inTurn.statuses).toEqual(["fail", "pass"]);
+    expect(inTurn.lines.join("\n")).toContain("    a last");
+  });
+
+  it("shows a failed check's own output, not that of a check beside it, and fails one that cannot start", async () => {
+    const dir = repo();
+    const lines: string[] = [];
+    const record = await runGate({
+      cwd: dir,
+      steps: [
+        { ...fail("suite part"), together: true },
+        {
+          name: "lint",
+          cmd: node("console.log('lint is fine')"),
+          together: true,
+        },
+        { name: "gone", cmd: ["no-such-command-here"], together: true },
+      ],
+      log: (line) => lines.push(line),
+    });
+    expect(record.steps.map((s) => s.status)).toEqual(["fail", "pass", "fail"]);
+    const said = lines.join("\n");
+    expect(said).toContain("    1 test failed");
+    expect(said).toContain("no-such-command-here");
+    expect(said).not.toContain("lint is fine");
+    expect(readFileSync(record.log, "utf8")).toContain("lint is fine");
+  });
+
+  it("allows a commit whose tree a run passed at, and refuses the next commit until it runs again", async () => {
+    const dir = repo();
+    const record = await runGate({
       cwd: dir,
       steps: [pass("suite"), pass("lint")],
       ...quiet,
@@ -154,9 +259,9 @@ describe("the push gate", () => {
     expect(checkPush(dir).allow).toBe(false);
   });
 
-  it("refuses a commit with a stale generated table, and allows it once the regenerated table is committed", () => {
+  it("refuses a commit with a stale generated table, and allows it once the regenerated table is committed", async () => {
     const dir = repo();
-    const record = runGate({
+    const record = await runGate({
       cwd: dir,
       steps: [regenerate, pass("suite")],
       ...quiet,
@@ -189,9 +294,9 @@ describe("the push gate", () => {
     expect(git(dir, "show", `${tree}:tests/generated/table.md`)).toBe("two");
   });
 
-  it("names a table it rewrote even when another step failed", () => {
+  it("names a table it rewrote even when another step failed", async () => {
     const dir = repo();
-    const record = runGate({
+    const record = await runGate({
       cwd: dir,
       steps: [regenerate, fail("lint")],
       ...quiet,
@@ -204,7 +309,7 @@ describe("the push gate", () => {
     });
   });
 
-  it("lets a step rewrite the nights table in docs/mutation-scores.md, and nothing else in it", () => {
+  it("lets a step rewrite the nights table in docs/mutation-scores.md, and nothing else in it", async () => {
     const doc = (before: string, table: string) =>
       `${before}\n<!-- nights: how -->\n\n${table}\n\n<!-- /nights -->\nafter\n`;
     const dir = repo();
@@ -219,13 +324,13 @@ describe("the push gate", () => {
     });
     const run = (text: string) =>
       runGate({ cwd: dir, steps: [rewrite(text)], ...quiet });
-    const prose = run(doc("other text", "newer"));
+    const prose = await run(doc("other text", "newer"));
     expect(prose.unexpected).toEqual([file]);
     expect(prose.passed).toBe(false);
     write(dir, file, doc("text", "old"));
-    expect(run("no table").unexpected).toEqual([file]);
+    expect((await run("no table")).unexpected).toEqual([file]);
     write(dir, file, doc("text", "old"));
-    const table = run(doc("text", "newer"));
+    const table = await run(doc("text", "newer"));
     expect(table).toMatchObject({
       passed: true,
       regenerated: [file],
@@ -244,20 +349,20 @@ describe("the push gate", () => {
     expect(worktreeTree(dir)).toBe(git(dir, "rev-parse", "HEAD^{tree}"));
   });
 
-  it("counts uncommitted edits in the tree it runs on, so a commit without them is not cleared", () => {
+  it("counts uncommitted edits in the tree it runs on, so a commit without them is not cleared", async () => {
     const dir = repo();
     write(dir, "src/b.ts", "export const b = 1;\n");
-    expect(runGate({ cwd: dir, steps: [pass("suite")], ...quiet }).passed).toBe(
-      true,
-    );
+    expect(
+      (await runGate({ cwd: dir, steps: [pass("suite")], ...quiet })).passed,
+    ).toBe(true);
     expect(checkPush(dir).allow).toBe(false);
     commitAll(dir, "add b");
     expect(checkPush(dir).allow).toBe(true);
   });
 
-  it("does not pass a run during which a file outside the generated tables changed", () => {
+  it("does not pass a run during which a file outside the generated tables changed", async () => {
     const dir = repo();
-    const record = runGate({
+    const record = await runGate({
       cwd: dir,
       steps: [
         {
@@ -272,7 +377,7 @@ describe("the push gate", () => {
     expect(verdict(record).text).toMatch(/changed during the run: src\/a\.ts/);
   });
 
-  it("puts back a file a step only stamps, as prepare-data stamps the CR pin's fetch time", () => {
+  it("puts back a file a step only stamps, as prepare-data stamps the CR pin's fetch time", async () => {
     const dir = repo();
     const stamp = (restore?: string[]): GateStep => ({
       name: "prepare-data",
@@ -280,10 +385,10 @@ describe("the push gate", () => {
       ...(restore ? { restore } : {}),
     });
     expect(
-      runGate({ cwd: dir, steps: [stamp()], ...quiet }).unexpected,
+      (await runGate({ cwd: dir, steps: [stamp()], ...quiet })).unexpected,
     ).toEqual(["docs/readme.md"]);
     git(dir, "checkout", "--", "docs/readme.md");
-    const record = runGate({
+    const record = await runGate({
       cwd: dir,
       steps: [stamp(["docs/readme.md"])],
       ...quiet,
@@ -298,7 +403,7 @@ describe("the push gate", () => {
     ["the folder above", "vendor", ".."],
   ])(
     "does not start when a fetch would write through a link: %s",
-    (_, link, to) => {
+    async (_, link, to) => {
       const dir = repo();
       const other = mkdtempSync(join(tmpdir(), "push-gate-other-"));
       repos.push(other);
@@ -313,7 +418,9 @@ describe("the push gate", () => {
         fills: ["vendor/cards-data", "vendor/cr-data"],
       };
       const run = () => runGate({ cwd: dir, steps: [fetch], ...quiet });
-      expect(run).toThrow(`not started, nothing recorded. ${link} links`);
+      await expect(run()).rejects.toThrow(
+        `not started, nothing recorded. ${link} links`,
+      );
       expect(
         readFileSync(join(other, "vendor/cr-data/nodes.json"), "utf8"),
       ).toBe("theirs");
@@ -321,7 +428,7 @@ describe("the push gate", () => {
       // With the link gone and a real folder there, it runs.
       rmSync(join(dir, link));
       mkdirSync(join(dir, "vendor/cr-data"), { recursive: true });
-      expect(run().steps).toMatchObject([{ status: "pass" }]);
+      expect((await run()).steps).toMatchObject([{ status: "pass" }]);
     },
   );
 
@@ -371,24 +478,36 @@ describe("the push gate", () => {
     expect(checkPush(dir).allow).toBe(false);
   });
 
-  it("runs the whole suite with ability fire records, rewrites the generated tables and runs every repo check", () => {
+  it("rewrites the generated tables, runs every repo check and the bookkeeping tests at once, then the whole suite with ability fire records", () => {
     const steps = defaultSteps("/tmp/out");
     expect(steps.map((s) => s.name)).toEqual([
       "prepare-data",
       "generated tables",
-      "suite",
-      "ability fire coverage",
       "format:check",
       "lint",
       "typecheck",
       "typecheck:tests",
       "knip",
+      "bookkeeping tests",
+      "suite",
+      "ability fire coverage",
     ]);
+    expect(steps.filter((s) => s.together).map((s) => s.name)).toEqual(
+      steps.slice(2, 8).map((s) => s.name),
+    );
+    for (const { name, cmd } of steps.slice(2, 7))
+      expect(cmd).toEqual(["npm", "run", name]);
+    const bookkeeping = steps[7]!.cmd;
+    expect(bookkeeping.slice(0, 3)).toEqual(["npx", "vitest", "run"]);
+    const named = bookkeeping.slice(3).filter((a) => !a.startsWith("-"));
+    expect(named).toHaveLength(3);
+    for (const path of named) expect(existsSync(path)).toBe(true);
     expect(steps[0]!.restore).toEqual(["vendor/cr-data/PIN.json"]);
     expect(steps[0]!.fills).toEqual(["vendor/cards-data", "vendor/cr-data"]);
     const suite = steps.find((s) => s.name === "suite")!;
     expect(suite.cmd).toEqual(["npx", "vitest", "run"]);
     expect(suite.env).toEqual({ ABILITY_FIRE_OUT: "/tmp/out" });
+    expect(suite.after).toEqual(steps.slice(0, 8).map((s) => s.name));
     expect(steps.find((s) => s.name === "ability fire coverage")).toMatchObject(
       {
         cmd: [
