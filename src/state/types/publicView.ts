@@ -219,7 +219,7 @@ export interface PublicView {
   setAside: PublicSetAsideCardView[];
   /** Credits in the bad publicity fund (CR 10.6.2). Open to every seat. */
   badPublicityFund: number;
-  /** Tags that will be prevented the next time the Runner would take tags (Qianju PT), 0 when none waits. Open to every seat (CR 10.2.3a). */
+  /** Tags Qianju PT waits to prevent the next time the Runner would take tags, 0 when none. Open to every seat (CR 10.2.3a). */
   tagsPreventedNextTime: number;
   /** The bids revealed by the most recent psi game this turn, else null. Open to every seat (CR 10.14.4, 10.2.3a). */
   revealedBids: RevealedBids | null;

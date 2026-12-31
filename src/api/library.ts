@@ -586,11 +586,17 @@ function shownAccesses(
   viewer: Viewer,
 ): Pick<PublicRunState, "accessedCardIds" | "accessedCardZones"> {
   const notes = run.accessedCardZones ?? [];
-  // The card's last note, or one the Runner followed the card from up to it.
-  const followedSince = (note: (typeof notes)[number]): boolean =>
-    notes
-      .slice(notes.indexOf(note) + 1)
-      .every((later) => later.cardId !== note.cardId || later.followed);
+  // Whether the Runner followed the card each time it became a new object
+  // since `note` (CR 1.12.1, 7.3.1a).
+  const followedSince = (note: (typeof notes)[number]): boolean => {
+    let object = note.objectNumber;
+    for (const later of notes.slice(notes.indexOf(note) + 1)) {
+      if (later.cardId !== note.cardId) continue;
+      if (!later.followed && later.objectNumber !== object) return false;
+      object = later.objectNumber;
+    }
+    return true;
+  };
   const shown = (note: (typeof notes)[number]): boolean =>
     (viewer === "corp" && note.zone !== "corp:rd") ||
     note.objectNumber === undefined ||

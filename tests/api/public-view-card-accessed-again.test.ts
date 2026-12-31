@@ -59,32 +59,37 @@ function accessGanked(
   return s;
 }
 
+/** The breach of HQ in which the Runner has accessed the card there, and three Ganked! wait in the root. */
+function accessedInHq(): GameState {
+  let s = newGame({
+    hq: ["drafter", "ganked", "ganked", "ganked", "experiential-data"],
+    rd: ["marilyn-campaign"],
+    grip: ["legwork"],
+  });
+  s = corpInstall(s, "drafter-1", { ice: "hq" });
+  s = corpInstall(s, "ganked-1", { root: "hq" });
+  s = corpInstall(s, "ganked-2", { root: "hq" });
+  s = endTurn(endTurn(s));
+  s = corpInstall(s, "ganked-3", { root: "hq" });
+  s = endTurn(s);
+  s = act(s, { type: "play_event", cardId: "legwork-1", serverId: "hq" });
+  // Drafter's own encounter: the Corp declines both subroutines.
+  s = walk(s, picking, {
+    rez: ["drafter-1"],
+    answer: (x) =>
+      x.pendingChoice!.options.find((o) =>
+        ["decline", "choose-cards-done"].includes(o.id),
+      )?.id,
+  });
+
+  // First access: the random card from HQ (CR 7.3.4a).
+  return walk(accessFromHq(s, DATA), picking);
+}
+
 describe("a card accessed in HQ, then installed twice in the same breach and accessed again (CR 1.12.1, 7.4.6a)", () => {
   /** The state while the Runner accesses the card for the second time. */
   function secondAccess(): GameState {
-    let s = newGame({
-      hq: ["drafter", "ganked", "ganked", "ganked", "experiential-data"],
-      rd: ["marilyn-campaign"],
-      grip: ["legwork"],
-    });
-    s = corpInstall(s, "drafter-1", { ice: "hq" });
-    s = corpInstall(s, "ganked-1", { root: "hq" });
-    s = corpInstall(s, "ganked-2", { root: "hq" });
-    s = endTurn(endTurn(s));
-    s = corpInstall(s, "ganked-3", { root: "hq" });
-    s = endTurn(s);
-    s = act(s, { type: "play_event", cardId: "legwork-1", serverId: "hq" });
-    // Drafter's own encounter: the Corp declines both subroutines.
-    s = walk(s, picking, {
-      rez: ["drafter-1"],
-      answer: (x) =>
-        x.pendingChoice!.options.find((o) =>
-          ["decline", "choose-cards-done"].includes(o.id),
-        )?.id,
-    });
-
-    // First access: the random card from HQ (CR 7.3.4a).
-    s = walk(accessFromHq(s, DATA), picking);
+    let s = accessedInHq();
     // Installed from HQ in a new remote.
     s = accessGanked(s, "ganked-1", [
       "trash-encounter",
@@ -139,5 +144,42 @@ describe("a card accessed in HQ, then installed twice in the same breach and acc
     expect(
       run.accessedCardZones?.filter((note) => note.cardId === DATA),
     ).toEqual([{ cardId: DATA, zone: "server:hq:root" }]);
+  });
+});
+
+describe("a card accessed in HQ, then installed in the root of HQ and accessed there in the same breach (CR 7.3.1a, 7.4.6a)", () => {
+  /** The state while the Runner accesses the installed card. */
+  function accessedAgain(): GameState {
+    let s = accessedInHq();
+    s = accessGanked(s, "ganked-1", [
+      "trash-encounter",
+      "decline",
+      `choose-card:${DATA}`,
+      "install-dest-trash:hq",
+      "choose-cards-done",
+      "root-access:yes",
+    ]);
+    s = step(s, { type: "access_card", cardId: DATA });
+    expect(s.run?.accessingCardId).toBe(DATA);
+    return s;
+  }
+
+  it("the Runner, who followed the card from HQ into the root, still sees that both accesses were of it (CR 7.3.1a)", () => {
+    const run = engineIdView(accessedAgain(), "runner").run!;
+    expect(run.accessedCardIds).toEqual([DATA, null, DATA]);
+  });
+
+  it("the Corp sees both accesses, and a spectator only the one of the installed card (CR 10.2.2a, 10.2.3a)", () => {
+    const s = accessedAgain();
+    expect(engineIdView(s, "corp").run!.accessedCardIds).toEqual([
+      DATA,
+      "ganked-1",
+      DATA,
+    ]);
+    expect(engineIdView(s, "spectator").run!.accessedCardIds).toEqual([
+      null,
+      null,
+      DATA,
+    ]);
   });
 });
