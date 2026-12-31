@@ -75,6 +75,7 @@ import { drivers as area15AbilityPlays } from "./area-15-ability-plays.drivers.j
 import { drivers as area15WholeCosts } from "./area-15-whole-costs.drivers.js";
 import { drivers as area15Clicks } from "./area-15-clicks.drivers.js";
 import { drivers as area15IgnoredCosts } from "./area-15-ignored-costs.drivers.js";
+import { drivers as area15PsiBids } from "./area-15-psi-bids.drivers.js";
 import type { Driver } from "./driving.js";
 
 /**
@@ -133,6 +134,7 @@ const BATCHES: Array<{
       ...area15AbilityPlays,
       ...area15WholeCosts,
       ...area15IgnoredCosts,
+      ...area15PsiBids,
       ...area15Clicks,
       ...area15CostsInEffects,
       ...area15DamageCosts,

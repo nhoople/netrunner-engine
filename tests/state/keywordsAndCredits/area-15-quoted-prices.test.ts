@@ -391,6 +391,29 @@ describe("a quoted price is the price paid (CR 1.16.1, 1.16.2)", () => {
     expect(runActionPrice(after, "rd").clicks).toBe(1);
   });
 
+  it("Always Be Running and Enhanced Login Protocol: the first run is quoted with its additional click before the Runner is asked about it, and saying yes takes it (CR 1.16.10, 9.12.3e)", () => {
+    let s = newGame({
+      hq: ["enhanced-login-protocol"],
+      grip: ["always-be-running"],
+    });
+    s = toRunnerAction(play(s, "enhanced-login-protocol-1"));
+    s = runnerInstall(s, "always-be-running-1");
+    s = toRunnerAction(endTurn(s));
+    expect(s.runner.clicks).toBe(4);
+    expect(runActionPrice(s, "hq")).toEqual({
+      clicks: 2,
+      credits: 0,
+      more: [],
+    });
+    const asked = act(s, { type: "basic_run", serverId: "hq" });
+    const ran = asked
+      .pendingChoice!.options.map((o) =>
+        act(asked, { type: "choose_option", optionId: o.id }),
+      )
+      .filter((x) => x.run);
+    expect(ran.map((x) => x.runner.clicks)).toEqual([2]);
+  });
+
   it("Hired Help: a run on its server is quoted with the agenda to trash (CR 6.3.2b)", () => {
     let s = newGame({ hq: ["hired-help"] });
     s = toCorpAction(corpInstall(s, "hired-help-1", "new"));

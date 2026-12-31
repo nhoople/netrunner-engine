@@ -1,7 +1,7 @@
 /** Earth Station / Reduced Service / Cold Site: additional cost to initiate a run. */
 
 import { abilitiesSuppressed } from "../continuous/abilities.js";
-import { basicRunCost } from "../continuous/currents.js";
+import { basicRunAdditionalCost } from "../continuous/currents.js";
 import { canPayAll } from "../keywordsAndCredits/payability.js";
 import type { CostSpec } from "../types/abilities.js";
 import type { CardInstance } from "../types/card.js";
@@ -127,18 +127,20 @@ export function canPayToRun(
 
 /**
  * What the basic action to run on `serverId` costs now, for a label: its
- * click, its additional costs, and the cost to run on that server. `more`
- * holds a cost that is not clicks or credits, in words (CR 1.16.10b, 6.3.2b).
+ * click, its additional costs, and the cost to run on that server. They count
+ * even while the Runner is still to be asked whether they pay the additional
+ * ones (`basicRunCostIsAsked`). `more` holds a cost that is not clicks or
+ * credits, in words (CR 1.16.10b, 6.3.2b).
  */
 export function runActionPrice(
   state: GameState,
   serverId: ServerId,
 ): { clicks: number; credits: number; more: string[] } {
-  const action = basicRunCost(state);
+  const action = basicRunAdditionalCost(state);
   const server = additionalRunInitiateTax(state, serverId);
   return {
-    clicks: (action.clicks ?? 0) + server.clicks,
-    credits: (action.credits ?? 0) + server.credits,
+    clicks: 1 + action.clicks + server.clicks,
+    credits: action.credits + server.credits,
     more: server.requireForfeitAgenda
       ? ["trash 1 agenda from the score area"]
       : [],
