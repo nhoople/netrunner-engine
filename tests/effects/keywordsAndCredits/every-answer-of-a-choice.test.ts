@@ -349,6 +349,8 @@ describe("tags, bad publicity and damage (CR 10.4, 10.5, 10.6)", () => {
       "Gain 7¢": { "corp credits": 7 },
       Decline: {},
     });
+    // 7 cards were enough for 7 damage: 1 more would flatline (CR 10.4.4).
+    expect(say(s, "Do 7 meat damage (instead of gaining 7¢)").done).toBe(false);
   });
 
   it("Meteor Mining with the Runner tagged once: the Corp may gain 7¢ and is not offered the damage (CR 1.15.2)", () => {
