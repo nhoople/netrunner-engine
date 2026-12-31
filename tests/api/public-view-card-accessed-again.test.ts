@@ -131,4 +131,13 @@ describe("a card accessed in HQ, then installed twice in the same breach and acc
       { cardId: DATA, zone: "server:hq:root" },
     ]);
   });
+
+  it("the Runner, who did not follow the card back to HQ's root, is not told that the first access was of the same card (CR 1.12.1, 10.2.2a)", () => {
+    const run = engineIdView(secondAccess(), "runner").run!;
+    expect(run.accessedCardIds).toEqual([null, null, null, null, DATA]);
+    // Nor that the facedown card they saw trashed from Remote 1 was it.
+    expect(
+      run.accessedCardZones?.filter((note) => note.cardId === DATA),
+    ).toEqual([{ cardId: DATA, zone: "server:hq:root" }]);
+  });
 });

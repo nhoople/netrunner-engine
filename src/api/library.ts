@@ -577,6 +577,8 @@ function publicRun(
  * card accessed there that was then shuffled in and drawn is a new object,
  * and its id would name a card of R&D the Corp never saw. The engine's note
  * that the Runner followed a card is no access, so a spectator is not shown it.
+ * An earlier access of a card the Runner did not follow since stays unnamed
+ * while they access it again: its id would tell that the same copy came back.
  */
 function shownAccesses(
   state: GameState,
@@ -584,11 +586,17 @@ function shownAccesses(
   viewer: Viewer,
 ): Pick<PublicRunState, "accessedCardIds" | "accessedCardZones"> {
   const notes = run.accessedCardZones ?? [];
+  // The card's last note, or one the Runner followed the card from up to it.
+  const followedSince = (note: (typeof notes)[number]): boolean =>
+    notes
+      .slice(notes.indexOf(note) + 1)
+      .every((later) => later.cardId !== note.cardId || later.followed);
   const shown = (note: (typeof notes)[number]): boolean =>
     (viewer === "corp" && note.zone !== "corp:rd") ||
     note.objectNumber === undefined ||
     note.objectNumber === (state.cards[note.cardId]?.objectNumber ?? 0) ||
     (viewer === "runner" &&
+      followedSince(note) &&
       runnerSeesAccessedCard(
         state,
         note.cardId,
@@ -719,6 +727,7 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
     },
     setAside: setAsideViews(state, hidden),
     badPublicityFund: state.badPublicityFund ?? 0,
+    tagsPreventedNextTime: state.runner.tagsPreventedNextTime ?? 0,
     // A copy: the view may not share the state's own object.
     revealedBids: state.turn.revealedBids
       ? { ...state.turn.revealedBids }
