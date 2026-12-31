@@ -38,7 +38,7 @@ import {
   toTurnBeginChoice,
 } from "../../helpers/game.js";
 import { engineIdView } from "../../helpers/seatView.js";
-import { setZone } from "../../helpers/setup.js";
+import { putCard, setZone } from "../../helpers/setup.js";
 import { step, walk } from "../../helpers/walk.js";
 
 beforeAll(() => {
@@ -488,6 +488,26 @@ describe("Nga's last power counter pays for its sabotage (CR 9.11.4f, 9.1.2a, 9.
     s = toRunnerAction(endTurn(endTurn(toRunnerAction(s))));
     s = passRun(step(s, { type: "basic_run", serverId: "archives" }));
     expect([s.run, s.pendingChoice]).toEqual([null, null]);
+  });
+
+  it("District 99's offer for the trashed Nga is answered before the Corp chooses (CR 10.3.4)", () => {
+    let s = ngaAfter(2);
+    // Set directly: only District 99 being installed by now matters.
+    const district = putCard(s, "district-99", "runner:installed");
+    s = useNga(s);
+    expect(s.runner.discardPile).toContain(NGA);
+    expect(s.pendingChoice).toMatchObject({
+      chooser: "runner",
+      sourceId: district.id,
+    });
+    expect(s.pendingSabotage ?? null).toBeNull();
+    const archives = [...s.corp.discardPile];
+    const top = s.corp.deck[0]!;
+    s = takeOffer(s, "place-power");
+    expect(s.cards[district.id]!.powerCounters).toBe(1);
+    expectCorpIsChoosing(s);
+    s = step(s, sabotageWith([]));
+    expect(anyOrder(s.corp.discardPile)).toEqual(anyOrder([...archives, top]));
   });
 
   it("control: Nga stays installed while the Corp chooses for its second counter", () => {

@@ -13,7 +13,8 @@ import {
   cardsDataPresent,
   crDataPresent,
 } from "../../../src/index.js";
-import type { GameState } from "../../../src/index.js";
+import type { Effect, GameState } from "../../../src/index.js";
+import { evalEffect } from "../../../src/effects/index.js";
 import {
   chargeableInstalledIds,
   currentMark,
@@ -21,7 +22,7 @@ import {
   resolveSabotageAmount,
   sabotageHqBounds,
 } from "../../../src/state/keywordsAndCredits/keywords.js";
-import { newGame } from "../../helpers/game.js";
+import { newGame, takeOffer } from "../../helpers/game.js";
 import { newRemote, putCard, setZone } from "../../helpers/setup.js";
 
 beforeAll(() => {
@@ -82,6 +83,81 @@ describe("sabotage: the HQ cards the Corp must and may choose (CR 10.12.3a)", ()
   });
 });
 
+/** Runs one instruction of an ability of `sourceId`. */
+function run(s: GameState, sourceId: string, effect: Effect) {
+  expect(evalEffect({ state: s, sourceId }, effect)).toEqual({ ok: true });
+}
+
+describe("the sabotage instruction (CR 10.12.2, 10.12.3b)", () => {
+  const sabotage = (amount: number, interactive?: true): Effect => ({
+    op: "do",
+    action: {
+      kind: "sabotage",
+      amount,
+      ...(interactive ? { interactive } : {}),
+    },
+  });
+  /** A Corp with these cards, and Time Bomb whose ability sabotages. */
+  function bomb(hq: number, rd: number) {
+    const board = corpWith(hq, rd);
+    const source = putCard(board.s, "time-bomb", "runner:installed").id;
+    return { ...board, source };
+  }
+
+  it("waits for a question that is already open, then asks the Corp (CR 10.3.4)", () => {
+    const { s, source } = bomb(3, 3);
+    run(s, source, {
+      op: "choose",
+      chooser: "runner",
+      options: [
+        {
+          id: "gain",
+          label: "Gain 1 credit",
+          effect: {
+            op: "do",
+            action: { kind: "gain_credits", side: "runner", amount: 1 },
+          },
+        },
+      ],
+    });
+    run(s, source, sabotage(2, true));
+    expect(s.pendingChoice?.chooser).toBe("runner");
+    expect(s.pendingSabotage ?? null).toBeNull();
+    const after = takeOffer(s, "gain");
+    expect(after.pendingChoice?.chooser).toBe("corp");
+    expect(after.pendingSabotage).toMatchObject({
+      sourceId: source,
+      amount: 2,
+    });
+    expect(sizes(after)).toEqual([3, 3, 0]);
+  });
+
+  it("sabotage 0 trashes nothing and asks nothing", () => {
+    const { s, source } = bomb(3, 3);
+    run(s, source, sabotage(0));
+    expect(s.pendingSabotage ?? null).toBeNull();
+    expect(s.pendingChoice ?? null).toBeNull();
+    expect(sizes(s)).toEqual([3, 3, 0]);
+  });
+
+  it("with fewer cards than the number, trashes them all and asks nothing; with exactly enough, the Corp is asked", () => {
+    const few = bomb(1, 1);
+    run(few.s, few.source, sabotage(3));
+    expect(few.s.pendingSabotage ?? null).toBeNull();
+    expect(sizes(few.s)).toEqual([0, 0, 2]);
+    const enough = bomb(1, 2);
+    run(enough.s, enough.source, sabotage(3));
+    expect(enough.s.pendingSabotage).toMatchObject({ amount: 3 });
+  });
+
+  it("with no card in HQ, the top of R&D is trashed and nothing is asked", () => {
+    const { s, source } = bomb(0, 4);
+    run(s, source, sabotage(3));
+    expect(s.pendingSabotage ?? null).toBeNull();
+    expect(sizes(s)).toEqual([0, 1, 3]);
+  });
+});
+
 describe("the mark (CR 10.11.4)", () => {
   it("is the server of the mark effect, not of another lingering effect, and ends with it", () => {
     const s = newGame();
@@ -113,5 +189,24 @@ describe("cards that can be charged", () => {
     program.powerCounters = 1;
     expect(chargeableInstalledIds(s, "corp")).toEqual([ice.id, asset.id]);
     expect(chargeableInstalledIds(s, "runner")).toEqual([program.id]);
+  });
+
+  it("'charge this card' charges its source, though another card could be charged", () => {
+    const s = newGame();
+    const nga = putCard(s, "nga", "runner:installed");
+    const other = putCard(s, "time-bomb", "runner:installed");
+    nga.powerCounters = 2;
+    other.powerCounters = 1;
+    run(s, nga.id, { op: "do", action: { kind: "charge", pick: "self" } });
+    expect(s.pendingChoice ?? null).toBeNull();
+    expect([nga.powerCounters, other.powerCounters]).toEqual([3, 1]);
+  });
+
+  it("a charge with no card to charge asks nothing and adds no counter", () => {
+    const s = newGame();
+    const orca = putCard(s, "orca", "runner:installed");
+    run(s, orca.id, { op: "do", action: { kind: "charge", pick: "choose" } });
+    expect(s.pendingChoice ?? null).toBeNull();
+    expect(orca.powerCounters ?? 0).toBe(0);
   });
 });

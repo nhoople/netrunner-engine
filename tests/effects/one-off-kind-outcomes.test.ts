@@ -199,6 +199,9 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.corp.credits = 1;
     runKind(s, "fester-1", "corp_lose_two_if_can");
     expect(s.corp.credits).toBe(1);
+    s.corp.credits = 2;
+    runKind(s, "fester-1", "corp_lose_two_if_can");
+    expect(s.corp.credits).toBe(0);
   });
 
   it("Beth Kilrain-Chang: tiers at 5-9 / 10-14 / 15+ Corp credits", () => {

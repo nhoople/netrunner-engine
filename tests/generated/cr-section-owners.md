@@ -134,7 +134,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.12 | Other Rules and Terminology | standardization |  | 208 | 740 | 164 |
 | 10.1 | General | reference |  | 28 | 73 | 36 |
 | 10.2 | Information | area 4 |  | 466 | 1825 | 322 |
-| 10.3 | Checkpoints | fidelity |  | 304 | 471 | 122 |
+| 10.3 | Checkpoints | fidelity |  | 304 | 473 | 124 |
 | 10.4 | Damage | area 9 |  | 49 | 159 | 64 |
 | 10.5 | Tags | area 15 |  | 23 | 67 | 22 |
 | 10.6 | Bad Publicity | area 15 |  | 16 | 101 | 31 |
@@ -143,7 +143,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 10.9 | Load and Empty | area 15 |  | 8 | 52 | 12 |
 | 10.10 | Charge | area 15 |  | 9 | 51 | 10 |
 | 10.11 | Mark | area 15 |  | 11 | 26 | 8 |
-| 10.12 | Sabotage | area 15 |  | 30 | 94 | 19 |
+| 10.12 | Sabotage | area 15 |  | 30 | 96 | 19 |
 | 10.13 | Dividends | area 15 |  | 11 | 26 | 9 |
 | 10.14 | Bidding | area 11 |  | 26 | 104 | 24 |
 | 11.1 | Overview | reference |  | 0 | 0 | 0 |
