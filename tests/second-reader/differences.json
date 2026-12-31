@@ -2275,5 +2275,40 @@
     "rule": "9.4.2",
     "area": "area 15",
     "note": "After the Corp takes 3 of the 8 credits, 5 are left, so Long-Term Investment no longer has its click ability. The engine still lists and accepts it: the Corp spends another click and takes nothing."
+  },
+  {
+    "batch": "area-15",
+    "case": "8.1.2e-valentao-raymond-flint",
+    "observations": [
+      {
+        "key": "access::corp.credits",
+        "expected": 2,
+        "engine": 4
+      },
+      {
+        "key": "access::rezzed(Valentão)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "8.1.2e",
+    "area": "area 15",
+    "note": "Raymond Flint's breach of HQ comes at the checkpoint after the rez cost is paid, before Valentão is turned faceup. The engine turns Valentão faceup, goes on to the encounter and resolves its first subroutine (the Corp gains 2 credits) before the breach begins."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.5.7b-jemison-false-lead",
+    "observations": [
+      {
+        "key": "use::counters(Ice Wall,advancement)",
+        "expected": 2,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.5.7b",
+    "area": "area 15",
+    "note": "Forfeiting False Lead to pay for its own ability is forfeiting an agenda, so Jemison's ability becomes pending and places 2 advancement counters. The engine never asks for a card and places none."
   }
 ]
