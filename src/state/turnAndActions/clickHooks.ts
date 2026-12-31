@@ -18,6 +18,7 @@ import { fireRunnerValTrigger } from "../../effects/triggers/firstTimeEachTurnTr
  * servers whose Sundew asks its price of a run "during that action".
  */
 function maybeFireSundewOnClickSpend(state: GameState): string[] {
+  // Stryker disable next-line ArrayDeclaration: equivalent: no server has the id it would name
   if (state.turn.sundewFirstClickSpendFiredThisTurn) return [];
   state.turn.sundewFirstClickSpendFiredThisTurn = true;
   const refundServers: string[] = [];

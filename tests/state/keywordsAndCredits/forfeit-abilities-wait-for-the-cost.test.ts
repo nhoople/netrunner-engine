@@ -50,6 +50,7 @@ import {
   toCorpAction,
   toRunnerAction,
 } from "../../helpers/game.js";
+import { putCard } from "../../helpers/setup.js";
 import { step } from "../../helpers/walk.js";
 import { unblankedThenBlanked } from "../../blanked/blanked-helpers.js";
 import { expectStateDelta, snapshot } from "../../effects/kind-coverage.js";
@@ -413,5 +414,43 @@ describe("Quarantine System's discount counts the agenda its cost forfeited (CR 
     s = step(s, { type: "choose_option", optionId: offers[0]!.id });
     expect(s.cards["hadrians-wall-1"]!.rezzed).toBe(true);
     expect(s.corp.credits).toBe(2);
+  });
+});
+
+describe("An agenda the Runner forfeits (CR 3.2.3, 8.2.5)", () => {
+  /** The Runner's action with Data Dealer installed and Greenmail stolen from Jemison Astronautics. */
+  function stolen(): GameState {
+    const s = toRunnerAction(
+      newGame({ corpIdentity: JEMISON, hq: ["hedge-fund"] }),
+    );
+    // Set directly: how the Runner stole it is not what this is about.
+    putCard(s, "greenmail", "runner:score", { id: GREENMAIL });
+    putCard(s, "data-dealer", "runner:installed", { id: "data-dealer-1" });
+    putCard(s, "ice-wall", "server:hq:ice", { id: WALL });
+    return s;
+  }
+
+  it("is not the Corp's: neither Greenmail nor Jemison Astronautics triggers", () => {
+    const s = stolen();
+    const corpCredits = s.corp.credits;
+    const runnerCredits = s.runner.credits;
+    const after = step(s, abilityOf(s, "data-dealer-1"));
+    expect(after.removedFromGame).toContain(GREENMAIL);
+    expect(after.runner.scoreArea).toEqual([]);
+    expect(after.runner.credits, "Data Dealer's 9").toBe(runnerCredits + 9);
+    expect(after.pendingChoice).toBeNull();
+    expect(after.corp.credits).toBe(corpCredits);
+    expect(counters(after, WALL)).toBe(0);
+  });
+});
+
+describe("What was on a forfeited agenda (CR 10.3.1f, 8.2.5)", () => {
+  it("its agenda counters are gone after the checkpoint that follows", () => {
+    const s = readyTo(ARCHER, "hostile-takeover");
+    // Set directly: how the counters came there is not what this is about.
+    s.cards[TAKEOVER]!.agendaCounters = 2;
+    const after = ARCHER.pay(s, "hostile-takeover");
+    expect(after.removedFromGame).toContain(TAKEOVER);
+    expect(after.cards[TAKEOVER]!.agendaCounters ?? 0).toBe(0);
   });
 });

@@ -187,6 +187,25 @@ describe("Sundew: the first click the Runner spends each turn gains the Corp 2 c
     expect(second.corp.credits - first.corp.credits, "second click").toBe(0);
   });
 
+  it("Charlatan's own action that runs Sundew's server gains the Corp 2 and then costs it 2 (CR 1.16.1)", () => {
+    const start = secondTurn({ rig: ["charlatan"], stopAt: "action" });
+    const server = serverOf(start, SUNDEW);
+    const used = act(
+      start,
+      legalActions(start).find(
+        (a) => a.type === "use_paid_ability" && a.cardId === "charlatan-1",
+      )!,
+    );
+    const runOn = (id: string) => {
+      const option = used.pendingChoice!.options.find((o) =>
+        o.id.endsWith(id),
+      )!;
+      return pickOnly(used, option.id);
+    };
+    expect(runOn(server).corp.credits - start.corp.credits).toBe(0);
+    expect(runOn("archives").corp.credits - start.corp.credits).toBe(2);
+  });
+
   it("control: the first click spent on the basic action gains 2, and Magnum Opus after it nothing more (CR 1.11.3)", () => {
     const start = secondTurn({ rig: ["magnum-opus"], stopAt: "action" });
     const first = act(start, GAIN);
@@ -466,6 +485,21 @@ describe("Adjusted Chronotype: the first click lost each turn comes back, unless
     let s = declineOffer(alarmClockAtIce("eli-1-0", ["adjusted-chronotype"]));
     s = act(s, { type: "break_bioroid_subroutine", subIndex: 0 });
     expect(toRunnerAction(s).runner.clicks).toBe(3);
+  });
+
+  it("nor does the click lost to Markus 1.0's own paid ability (CR 1.11.3b)", () => {
+    let s = newGame({ hq: ["markus-1-0"], grip: ["adjusted-chronotype"] });
+    s = corpInstall(s, "markus-1-0-1", { ice: "hq" });
+    s = runnerInstall(toRunnerAction(s), "adjusted-chronotype-1");
+    s = startRun(s, "hq", "encounter_ice", 0, { rez: ["markus-1-0-1"] });
+    const useMarkus = legalActions(s).find(
+      (a) => a.type === "use_paid_ability" && a.cardId === "markus-1-0-1",
+    )!;
+    let after = act(s, useMarkus);
+    if (after.pendingChoice) {
+      after = pickOnly(after, after.pendingChoice.options[0]!.id);
+    }
+    expect(after.runner.clicks - s.runner.clicks).toBe(-1);
   });
 
   it("nor do the 2 clicks lost as the trigger cost to break 2 of Heimdall 2.0's subroutines (CR 1.11.3b)", () => {
@@ -1060,5 +1094,26 @@ describe("Zed 1.0: clicks lost to Always Be Running to break its subroutine coun
   it("control: with nothing broken, neither subroutine does damage (CR 1.11.3b)", () => {
     const s = atZed();
     expect(passRun(s).runner.coreDamage).toBe(s.runner.coreDamage);
+  });
+
+  it("credits paid to break Negotiator's subroutine are not a lost click, so Zed 1.0 behind it does no damage (CR 1.11.3b)", () => {
+    let s = newGame({ hq: ["zed-1-0", "negotiator"] });
+    s = corpInstall(s, "zed-1-0-1", { ice: "hq" });
+    s = corpInstall(s, "negotiator-1", { ice: "hq" });
+    s.corp.credits = 20;
+    s = startRun(toRunnerAction(s), "hq", "encounter_ice", 0, {
+      rez: ["negotiator-1"],
+    });
+    const useNegotiator = legalActions(s).find(
+      (a) => a.type === "use_paid_ability" && a.cardId === "negotiator-1",
+    )!;
+    let after = act(s, useNegotiator);
+    if (after.pendingChoice) {
+      after = pickOnly(after, after.pendingChoice.options[0]!.id);
+    }
+    expect(after.runner.credits - s.runner.credits).toBe(-2);
+    after = walk(after, (x) => !x.run, { rez: ["zed-1-0-1"] });
+    expect(after.cards["zed-1-0-1"]!.rezzed, "Zed 1.0 was met").toBe(true);
+    expect(after.runner.coreDamage).toBe(s.runner.coreDamage);
   });
 });

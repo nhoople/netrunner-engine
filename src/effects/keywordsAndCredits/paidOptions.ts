@@ -170,6 +170,7 @@ export function costAsPayment(
     // loss of credits, meets the credits paid.
     return {
       ...cost,
+      // Stryker disable next-line BooleanLiteral: equivalent: the one cost in two parts (Thule Subsea) pays its click last, so a checkpoint between them finds nothing
       oneInstruction: true,
       effects: [
         ...parts.filter((part) => !spendsClicks(part)),

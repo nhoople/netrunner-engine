@@ -32,7 +32,7 @@ import { moveIce } from "../../state/uninstallAndPosition/rearrange.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 import { installCorpCard } from "../../state/install/installCorp.js";
 import {
-  afterRezPaymentChoice,
+  afterWaitingRez,
   canRez,
   continueRez,
   derezCard,
@@ -299,6 +299,7 @@ export function applyRezKinds(
         ...(action.cardIds
           ? {
               effectCost: chooseCards({
+                // Stryker disable next-line StringLiteral: equivalent: the cards are chosen already; this only says what the cost needs
                 chooser: "corp",
                 candidates: action.cardIds,
                 count: action.cardIds.length,
@@ -545,9 +546,10 @@ export function applyRezKinds(
           return { ok: true };
         }
         if (!ice.rezzed) {
-          afterRezPaymentChoice(
+          afterWaitingRez(
             state,
             action.cardId,
+            sourceId,
             fx.do({
               kind: "rez_hosted",
               cardId: action.cardId,
@@ -671,7 +673,7 @@ export function applyRezKinds(
         return evalEffect(ctx, goOn);
       }
       // Stryker disable next-line ConditionalExpression,LogicalOperator,BooleanLiteral,BlockStatement: equivalent: only Zaibatsu Loyalty is rezzed here, and no additional cost of an asset asks the Corp to choose
-      if (!card.rezzed && afterRezPaymentChoice(state, card.id, goOn)) {
+      if (!card.rezzed && afterWaitingRez(state, card.id, sourceId, goOn)) {
         return { ok: true };
       }
       return evalEffect(ctx, goOn);
@@ -730,8 +732,9 @@ export function applyRezKinds(
           return { ok: true };
         }
         if (!source.rezzed) {
-          afterRezPaymentChoice(
+          afterWaitingRez(
             state,
+            sourceId,
             sourceId,
             fx.do({ kind: "rez_move_innermost", rezDiscount: discount }),
           );

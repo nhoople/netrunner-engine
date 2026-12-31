@@ -669,6 +669,7 @@ export function payCost(
 ): void {
   withCostCheckpoint(state, openedBy, () => {
     const spent = cost.clicks ?? 0;
+    // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: spending 0 clicks changes nothing
     if (spent > 0) takeSpentClicks(state, side, spent);
     // CR 1.11.3b: a lost click reduces the clicks but is not spent.
     const lost = cost.loseClicks ?? 0;
@@ -945,6 +946,7 @@ export function payCost(
         1,
         "first",
       )[0];
+      // Stryker disable next-line ConditionalExpression: equivalent: `forfeitAgenda` does nothing without a card
       if (id) forfeitAgenda(state, id);
     }
     if (cost.forfeitSelf && source) {

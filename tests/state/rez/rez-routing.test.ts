@@ -289,6 +289,24 @@ describe("An ability's rez pays the rez cost with its modifiers (CR 1.16.2a)", (
     expect(t.servers.hq.ice.at(-1)).toBe("fm-1");
   });
 
+  it("the move waits while the Corp chooses how to pay the rez (CR 8.1.2e)", () => {
+    const s = board();
+    card(s, "ice-wall", "iw-1", "server:hq:ice");
+    // Formicary's ability on ice whose rez asks which agenda to forfeit.
+    card(s, "archer", "fm-1", "server:remote-1:ice");
+    card(s, "pad-campaign", "pad-1", "server:remote-1:root");
+    card(s, "hostile-takeover", "ht-1", "corp:score");
+    card(s, "hostile-takeover", "ht-2", "corp:score");
+    let t = runTo(s, "hq", "approach_ice", 0, 10);
+    runKind(t, "fm-1", "rez_move_innermost", { rezDiscount: 2 });
+    expect(t.cards["fm-1"]!.rezzed).toBe(false);
+    expect(t.servers["remote-1"]!.ice).toContain("fm-1");
+    const pick = t.pendingChoice!.options.find((o) => o.id.includes("ht-1"))!;
+    t = step(t, { type: "choose_option", optionId: pick.id });
+    expect(t.cards["fm-1"]!.rezzed).toBe(true);
+    expect(t.servers.hq.ice.at(-1)).toBe("fm-1");
+  });
+
   it("Formicary is not moved when it cannot be rezzed", () => {
     const s = board();
     card(s, "ice-wall", "iw-1", "server:hq:ice");

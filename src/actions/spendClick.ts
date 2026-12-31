@@ -38,6 +38,7 @@ export function spendActionClicks(
   let bad: ApplyResult | null = null;
   withCostCheckpoint(state, openedBy, () => {
     bad = spendClick(state, count);
+    // Stryker disable next-line ConditionalExpression: equivalent: an action that cannot pay its clicks was refused before this
     if (!bad) also?.();
   });
   return bad;

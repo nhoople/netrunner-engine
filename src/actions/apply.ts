@@ -1381,6 +1381,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           gate.cites,
         );
       }
+      // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
       const bad = spendActionClicks(next, "basic_draw");
       if (bad) return bad;
       if (next.activeSide === "runner" && next.turn.ccRunnerCannotDraw) {
@@ -1665,13 +1666,16 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         next.turn.payingFirstRunAdditionalCost = false;
       // The click and any additional costs are paid together, then the
       // cost checkpoint, before the run begins (CR 1.16.10b, 10.3.4).
+      // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
       const bad = spendActionClicks(next, "basic_run", elpClick ? 2 : 1, () => {
+        // Stryker disable next-line ConditionalExpression: equivalent: the block only writes the log
         if (elpClick) {
           log(
             next,
             `Enhanced Login Protocol — spend 1 click to initiate the run (CR ${CR.abilitiesDuringRun.number}).`,
           );
         }
+        // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: paying 0 credits changes nothing but the log
         if (extra > 0) {
           spendCredits(next, "runner", extra, ANY_OTHER_USE);
           log(

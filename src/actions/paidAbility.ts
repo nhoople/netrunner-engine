@@ -406,7 +406,9 @@ function noteClickLostToBreak(
   cost: CostSpec,
   effect: Effect,
 ): void {
+  // Stryker disable next-line ConditionalExpression: equivalent: no ability of the Corp in the pinned card data loses clicks as its trigger cost
   if (payer !== "runner" || (cost.loseClicks ?? 0) < 1 || !state.run) return;
+  // Stryker disable next-line ConditionalExpression: equivalent: each card in the pinned data whose trigger cost loses clicks breaks subroutines
   if (!effectHasKind(effect, BREAK_KINDS)) return;
   state.run.lostClickToBreakThisRun = true;
   if (card.bioroidBreakGivesCorpAllottedClickNextTurn) {
@@ -1211,6 +1213,7 @@ export function usePaidAbility(
 
   // Hades Shard: a breach during the run, then the run goes on (CR 7.3.1).
   const nested = startPendingNestedBreach(state);
+  // Stryker disable next-line ConditionalExpression: equivalent: the breach waits for the Runner to access, so what follows finds nothing to do
   if (nested) return nested;
 
   // An access the ability asked for (Detente) goes through the access

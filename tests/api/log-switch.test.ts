@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   applyIntent,
   createGame,
+  createInitialState,
   createShortGameState,
   queryLegality,
 } from "../../src/index.js";
@@ -57,6 +58,12 @@ describe("the log switch in createGame", () => {
     expect(off.timingKey).toBe(on.timingKey);
     expect(off.corp.credits).toBe(on.corp.credits);
     expect(off.runner.credits).toBe(on.runner.credits);
+  });
+
+  it("the demo setup keeps the switch it is given", () => {
+    expect(createInitialState().config).not.toHaveProperty("log");
+    expect(createInitialState({ log: true }).config).not.toHaveProperty("log");
+    expect(createInitialState({ log: false }).config.log).toBe(false);
   });
 
   it("log: false turns off the log of a host's own setup too", () => {

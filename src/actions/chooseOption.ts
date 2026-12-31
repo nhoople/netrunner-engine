@@ -732,6 +732,7 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
 
   // Shiro-class: mid-encounter nested breach then resume parent encounter.
   const nested = startPendingNestedBreach(state);
+  // Stryker disable next-line ConditionalExpression: equivalent: the breach waits for the Runner to access, so what follows finds nothing to do
   if (nested) return nested;
 
   const picksWindow = state.pendingExclusiveChoices?.windowId;

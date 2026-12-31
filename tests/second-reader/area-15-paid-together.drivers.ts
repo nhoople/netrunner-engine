@@ -8,10 +8,13 @@
  * The batch's own keys used here:
  * - `legal(<step>)`: whether the engine lists and accepts that step's move.
  * - `game.over`: whether the game has ended.
+ * - `chooser(b)`: which side the engine asks for step b's choice.
+ * - `run.encountering`: the title of the ice being encountered, or null.
+ * - `count(<title>,<zone>)`: how many copies of a card are in a zone.
  *
  * Not a test file: vitest only runs `*.test.ts`.
  */
-import type { Action, GameState } from "../../src/index.js";
+import type { Action, GameState, ServerId } from "../../src/index.js";
 import { putCard } from "../helpers/setup.js";
 import { walk } from "../helpers/walk.js";
 import {
@@ -25,6 +28,7 @@ import {
   ability,
   atApproach,
   debug,
+  encounterOrOver,
   handOver,
   idle,
   raw,
@@ -146,11 +150,68 @@ const jemisonFalseLead: Driver = (r) => {
   if (target) r.snap("use", raw(s, target));
 };
 
+/**
+ * Awakening Center rezzes the Enforcer 1.0 it hosts for one of `agendas`
+ * copies of Hostile Takeover, with Jemison Astronautics as the identity. The
+ * agenda area's zone is read only where there is one copy to name.
+ */
+const awakeningEnforcer =
+  (agendas: number): Driver =>
+  (r) => {
+    const b = new Board(r, "runner", 5);
+    b.identity("corp", JEMISON);
+    b.s.corp.credits = 10;
+    const takeovers = Array.from({ length: agendas }, () =>
+      b.scored("corp", "hostile-takeover"),
+    );
+    const [center, server] = b.remote("awakening-center", true);
+    b.ice("ice-wall", server, false);
+    const enforcer = b.hostedOn("enforcer-1-0", center);
+    Object.assign(b.card(enforcer), { installedOnHost: true, faceup: false });
+    const read = (label: string, at: GameState): void => {
+      const s = r.snap(label, at);
+      const encountered = s.run?.encounter?.iceId;
+      r.fact(
+        "run.encountering",
+        encountered ? s.cards[encountered]!.title : null,
+        label,
+      );
+      for (const zone of ["removed", "corp-score"]) {
+        const inZone = (id: string) =>
+          zone === "removed"
+            ? s.removedFromGame.includes(id)
+            : s.corp.scoreArea.includes(id);
+        r.fact(
+          `count(Hostile Takeover,${zone})`,
+          takeovers.filter(inZone).length,
+          label,
+        );
+      }
+    };
+    const enforcerOption = (at: GameState) => option(at, /enforcer/i);
+    let s = walk(
+      raw(b.s, { type: "basic_run", serverId: server as ServerId }),
+      (at) => enforcerOption(at) !== undefined,
+    );
+    s = raw(s, enforcerOption(s)!);
+    const forfeit = option(s, /hostile takeover/i);
+    if (forfeit) s = raw(s, forfeit);
+    const counter = option(s, /awakening center/i);
+    r.fact("legal(b)", counter !== undefined, "a");
+    r.fact("chooser(b)", s.pendingChoice?.chooser ?? "none", "a");
+    read("a", s);
+    // The engine opens an approach window before a forced encounter (filed,
+    // area 11, CR 6.5.9a): walk past it with nobody using anything.
+    if (counter) read("b", through(raw(s, counter), encounterOrOver));
+  };
+
 export const drivers: Record<string, Driver> = {
   "1.16.10b-obokata-ben-musashi-ive-had-worse": obokataMusashi,
   "8.1.2e-valentao-raymond-flint": valentaoFlint,
   "1.16.10b-greenmail-archer#a": archerGreenmail(3),
   "1.16.10b-greenmail-archer#b": archerGreenmail(4),
+  "8.1.2e-awakening-center-enforcer-jemison": awakeningEnforcer(1),
+  "8.1.2e-awakening-center-enforcer-jemison-two-agendas": awakeningEnforcer(2),
   "9.6.14d-jemison-news-cycle": jemisonNewsCycle,
   "9.5.7b-jemison-false-lead": jemisonFalseLead,
 };

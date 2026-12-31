@@ -17,7 +17,8 @@ import {
 import type { Effect, GameState } from "../../../src/index.js";
 import type { ZoneId } from "../../../src/state/types/shared.js";
 import { firstClickMustTakeAction } from "../../../src/state/turnAndActions/firstClickMust.js";
-import { afterRezPaymentChoice, rezCard } from "../../../src/state/rez/rez.js";
+import { afterWaitingRez, rezCard } from "../../../src/state/rez/rez.js";
+import { canPayAll } from "../../../src/state/keywordsAndCredits/payability.js";
 import { agendaWorth } from "../../../src/state/turnAndActions/scoring.js";
 import { newGame, toRunnerAction } from "../../helpers/game.js";
 import {
@@ -90,8 +91,8 @@ describe("Plutus: forfeit 1 agenda or reveal and trash 3 cards from HQ as an add
     let s = plutus(4, 1);
     expect(rezCard(s, "plutus-1", { sourceId: "plutus-1" }).ok).toBe(true);
     const then = fx.gainCredits("corp", 7);
-    expect(afterRezPaymentChoice(s, "hq-0", then)).toBe(false);
-    expect(afterRezPaymentChoice(s, "plutus-1", then)).toBe(true);
+    expect(afterWaitingRez(s, "hq-0", "hq-0", then)).toBe(false);
+    expect(afterWaitingRez(s, "plutus-1", "plutus-1", then)).toBe(true);
     // Plutus's rez cost is 0.
     const before = s.corp.credits;
     s = choose(s, TRASH);
@@ -107,10 +108,28 @@ describe("Plutus: forfeit 1 agenda or reveal and trash 3 cards from HQ as an add
     expect(s.corp.credits).toBe(before + 7);
   });
 
+  it("the Corp picks the 3 cards before any part of the cost is paid: Hacktivist Meeting's random card is still in HQ (CR 1.16.10b)", () => {
+    let s = plutus(6, 1);
+    // A current stays in the play area while it is active (CR 3.6.3e).
+    card(s, "hacktivist-meeting", "hacktivist", "runner:play-area");
+    expect(rezCard(s, "plutus-1", { sourceId: "plutus-1" }).ok).toBe(true);
+    s = choose(
+      s,
+      s.pendingChoice!.options.find((o) => o.id.startsWith("trash-hq"))!.id,
+    );
+    for (const id of ["hq-0", "hq-1", "hq-2"]) {
+      expect(s.corp.hand).toHaveLength(6);
+      s = choose(s, `choose-card:${id}`);
+    }
+    // 3 picked and 1 at random.
+    expect(s.corp.hand).toHaveLength(2);
+    expect(s.cards["plutus-1"]!.rezzed).toBe(true);
+  });
+
   it("with no choice open, nothing is left to follow the rez", () => {
     const s = plutus(4, 1);
     const then = fx.gainCredits("corp", 7);
-    expect(afterRezPaymentChoice(s, "plutus-1", then)).toBe(false);
+    expect(afterWaitingRez(s, "plutus-1", "plutus-1", then)).toBe(false);
   });
 });
 
@@ -125,7 +144,7 @@ describe("what follows an ability's rez, when the Corp must first choose how to 
     expect(rezCard(s, "ice", options).ok).toBe(true);
     expect(s.cards["ice"]!.rezzed).toBe(false);
     const then = fx.gainCredits("corp", 7);
-    expect(afterRezPaymentChoice(s, "ice", then)).toBe(true);
+    expect(afterWaitingRez(s, "ice", "ice", then)).toBe(true);
     return s;
   }
 
@@ -290,5 +309,64 @@ describe("Awakening Center rezzing a hosted Enforcer 1.0, whose cost asks which 
     expect(s.cards["enforcer"]!.rezzed).toBe(true);
     expect(s.run?.awakeningCenterHostedIceIds).toEqual(["enforcer"]);
     expect(meets(s).run?.encounter?.iceId).toBe("enforcer");
+  });
+});
+
+describe("What a cost still needs before it can be paid (CR 1.16.1)", () => {
+  const payable = (s: GameState, payer: "corp" | "runner", effect: Effect) =>
+    canPayAll(s, payer, [{ effect, sourceId: "source-1" }]);
+
+  it("with Always Be Running, the first click can be lost for a cost and cannot be spent on one (CR 1.11.3b, 1.16.1c)", () => {
+    const s = toRunnerAction(newGame({ hq: ["hedge-fund"] }));
+    card(s, "always-be-running", "source-1", "runner:installed");
+    s.timingKey = "runner.turnBegins";
+    const click = { kind: "lose_clicks", side: "runner", amount: 1 } as const;
+    expect(payable(s, "runner", fx.do(click))).toBe(true);
+    expect(payable(s, "runner", fx.do({ ...click, spent: true }))).toBe(false);
+  });
+
+  it("an agenda that is not in the Corp's score area cannot be forfeited (CR 8.2.5)", () => {
+    const s = corpTurn(5);
+    card(s, "archer", "source-1", "server:remote-1:ice");
+    card(s, "hostile-takeover", "scored-1", "corp:score");
+    card(s, "hostile-takeover", "in-hq", "corp:hq");
+    const forfeit = (cardId: string) =>
+      fx.do({ kind: "forfeit_scored_agenda", cardId });
+    expect(payable(s, "corp", forfeit("scored-1"))).toBe(true);
+    expect(payable(s, "corp", forfeit("in-hq"))).toBe(false);
+  });
+
+  it("each card chosen for the cost must still be in HQ (CR 1.16.1)", () => {
+    const s = corpTurn(5);
+    card(s, "plutus", "source-1", "server:remote-1:root");
+    card(s, "hedge-fund", "hq-1", "corp:hq");
+    card(s, "hedge-fund", "gone-1", "corp:archives");
+    const chosen = (...candidates: string[]): Effect =>
+      fx.do({
+        kind: "choose_cards",
+        chooser: "corp",
+        candidates,
+        count: candidates.length,
+        purpose: "reveal_trash_hq",
+      } as never);
+    expect(payable(s, "corp", chosen("hq-1"))).toBe(true);
+    expect(payable(s, "corp", chosen("hq-1", "gone-1"))).toBe(false);
+  });
+});
+
+describe("Qianju PT: “you may lose [click]. If you do, …” (CR 1.11.3b)", () => {
+  it("with no click to lose, no tag is prevented", () => {
+    const preventedWith = (clicks: number) => {
+      const s = toRunnerAction(newGame({ hq: ["hedge-fund"] }));
+      card(s, "qianju-pt", "qianju-1", "runner:installed");
+      s.runner.clicks = clicks;
+      expect(
+        runKind(s, "qianju-1", "lose_qianju_click_prevent_tag_until_next_turn")
+          .ok,
+      ).toBe(true);
+      return s.runner.tagsPreventedNextTime ?? 0;
+    };
+    expect(preventedWith(1)).toBe(1);
+    expect(preventedWith(0)).toBe(0);
   });
 });

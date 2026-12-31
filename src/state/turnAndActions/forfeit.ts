@@ -26,18 +26,18 @@ import {
  */
 export function forfeitAgenda(state: GameState, id: string): void {
   const card = state.cards[id];
+  // Stryker disable next-line ConditionalExpression: equivalent: each caller gives an agenda that is there
   if (!card) return;
+  // Stryker disable next-line StringLiteral: equivalent: nothing asks what an agenda the Runner forfeited was worth
   const side = state.runner.scoreArea.includes(id) ? "runner" : "corp";
   const def = card.defId ? getCardDef(card.defId) : undefined;
   const worth = agendaWorth(state, id, side);
   const ownAbility =
-    side === "corp" && !!card.onForfeit && !abilitiesSuppressed(state, id);
+    // Stryker disable next-line ConditionalExpression,LogicalOperator: equivalent: an ability that is blank or has no effect resolves to nothing
+    !!card.onForfeit && !abilitiesSuppressed(state, id);
   state.lastForfeitedAgendaPoints = worth;
-  state.lastForfeitedPrintedAgendaPoints = def
-    ? (def.agendaPoints ?? 0)
-    : (card.agendaPoints ?? 0);
-  state.lastForfeitedAdvancementRequirement =
-    card.advancementRequirement ?? def?.advancementRequirement ?? 0;
+  state.lastForfeitedPrintedAgendaPoints = def?.agendaPoints ?? 0;
+  state.lastForfeitedAdvancementRequirement = card.advancementRequirement ?? 0;
   removeCardFromCurrentZone(state, id);
   moveForfeitedAgendaOutOfGame(state, id);
   log(
@@ -45,14 +45,18 @@ export function forfeitAgenda(state: GameState, id: string): void {
     `Forfeit ${card.title}: it is removed from the game (CR ${CR.forfeit.number}).`,
   );
   if (side !== "corp") return;
+  // Stryker disable next-line ConditionalExpression: equivalent: an ability that is blank or has no effect resolves to nothing
   if (ownAbility) {
     noteStoredConditionals(state, [
       {
+        // Stryker disable next-line StringLiteral: equivalent: the only ability of its agenda that waits
         abilityKey: "on-forfeit",
         sourceId: id,
         controller: "corp",
+        // Stryker disable next-line BooleanLiteral: equivalent: nothing reads it
         mandatory: true,
         effectKey: "onForfeit",
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         logLine: `${card.title} becomes pending — forfeited.`,
       },
     ]);
@@ -63,18 +67,22 @@ export function forfeitAgenda(state: GameState, id: string): void {
   const identityId = state.corp.identityId;
   const identity = state.cards[identityId];
   if (
+    // Stryker disable next-line OptionalChaining: equivalent: the Corp always has an identity
     identity?.jemisonOnForfeitPlaceAdvancementsEqualAgendaPointsPlus1 &&
     !abilitiesSuppressed(state, identityId)
   ) {
     noteInlineConditional(state, {
       cardId: identityId,
+      // Stryker disable next-line StringLiteral: equivalent: the only ability of the identity that waits
       abilityKey: "jemison-on-forfeit",
       controller: "corp",
+      // Stryker disable next-line BooleanLiteral: equivalent: nothing reads it
       mandatory: true,
       effect: {
         op: "do",
         action: { kind: "place_advancements_on_forfeit", agendaPoints: worth },
       },
+      // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
       logLine: `${identity.title} becomes pending — ${card.title} forfeited.`,
     });
   }

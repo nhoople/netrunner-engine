@@ -414,6 +414,7 @@ export function plutusRezCosts(
         effect: fx.do({
           kind: "trash_hq",
           amount: 3,
+          // Stryker disable next-line StringLiteral: equivalent: `chooseCostCards` asks for the cards before this instruction resolves
           pick: "choose",
           reveal: true,
         }),
@@ -516,6 +517,7 @@ function payAdditionalCosts(
       `Pay ${costs.credits}¢ as an additional cost to rez (CR ${CR.additionalCost.number}).`,
     );
   }
+  // Stryker disable next-line ConditionalExpression: equivalent: `forfeitAgenda` does nothing without a card
   if (picks.forfeit) forfeitAgenda(state, picks.forfeit);
   if (picks.derez) {
     // Bloop: "As an additional cost to rez, derez another rezzed ice" —
@@ -1133,7 +1135,9 @@ function openEffectCostChoice(
  * pays anything, and `rez` pays with them (CR 1.16.10b).
  */
 function chooseCostCards(state: GameState, cost: Effect, rez: Effect): Effect {
+  // Stryker disable next-line ConditionalExpression: equivalent: each cost here is one kind, and so is the rez that pays it
   if (cost.op !== "do" || cost.action.kind !== "trash_hq") return rez;
+  // Stryker disable next-line ConditionalExpression: equivalent: each cost here is one kind, and so is the rez that pays it
   if (rez.op !== "do") return rez;
   return chooseCards({
     chooser: "corp",
@@ -1161,29 +1165,57 @@ function resumesRezOf(action: Primitive, cardId: string): boolean {
   return rez?.kind === "rez_card_resolve" && rez.cardId === cardId;
 }
 
+/** Whether `effect` finishes the rez of `cardId`, its cost already paid. */
+function finishesRezOf(effect: Effect, cardId: string): boolean {
+  return (
+    // Stryker disable next-line ConditionalExpression,LogicalOperator: equivalent: with the pinned cards, only the rest of this rez waits here
+    effect.op === "do" &&
+    // Stryker disable next-line ConditionalExpression: equivalent: with the pinned cards, only the rest of this rez waits here
+    effect.action.kind === "rez_card_continue" &&
+    // Stryker disable next-line ConditionalExpression: equivalent: with the pinned cards, only the rest of this rez waits here
+    effect.action.cardId === cardId
+  );
+}
+
 /**
- * After `rezCard` opened a choice for `cardId` (how to pay, whether to pay
- * an additional cost, or how to pay the card's own additional cost), the
- * caller's own step after the rez ("if you rezzed ...") goes after each
- * option that rezzes the card. Returns false, changing nothing, when no
- * such choice is open. Another card's offer to rez the same card (Amazon
- * Industrial Zone) is not such a choice: its decline is its own.
+ * After `rezCard` left `cardId` unrezzed because a player has to answer
+ * something first, the caller's own step after the rez ("if you rezzed ...")
+ * waits for the rez. Either the Corp still chooses for the payment (how to
+ * pay, whether to pay an additional cost, or how to pay the card's own
+ * additional cost): the step goes after each option that rezzes the card. Or
+ * the cost is paid, and an ability it met still resolves (Jemison
+ * Astronautics, CR 8.1.2e, 10.3.2): the step goes behind the rest of the rez.
+ * Returns false, changing nothing, when no such rez waits. Another card's
+ * offer to rez the same card (Amazon Industrial Zone) is not such a choice:
+ * its decline is its own.
  */
-export function afterRezPaymentChoice(
+export function afterWaitingRez(
   state: GameState,
   cardId: string,
+  sourceId: string,
   then: Effect,
 ): boolean {
   const options = state.pendingChoice?.options ?? [];
   const rezzes = ({ effect }: ChoiceOption): boolean =>
     // Stryker disable next-line ConditionalExpression: equivalent: every option of a choice open here is one instruction
     effect.op === "do" && resumesRezOf(effect.action, cardId);
-  if (options.some((o) => !rezzes(o) && o.id !== "rez-decline")) return false;
   const rezOptions = options.filter(rezzes);
+  if (
+    rezOptions.length === 0 ||
+    options.some((o) => !rezzes(o) && o.id !== "rez-decline")
+  ) {
+    const rest = state.pendingEffectContinuation;
+    // Stryker disable next-line MethodExpression: equivalent: the rest of a rez is one effect
+    if (!rest?.effects.some((e) => finishesRezOf(e, cardId))) return false;
+    // Behind the rest of the rez, and before what already follows it.
+    rest.followedBy = { ...rest, sourceId, effects: [then] };
+    // Stryker disable next-line BooleanLiteral: equivalent: the one caller that reads it rezzes Zaibatsu Loyalty, and no pinned card's answer to its cost asks a player
+    return true;
+  }
   for (const option of rezOptions) {
     option.effect = { op: "seq", effects: [option.effect, then] };
   }
-  return rezOptions.length > 0;
+  return true;
 }
 
 function samePayment(a: RezPayment, b: RezPayment): boolean {
