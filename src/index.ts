@@ -462,6 +462,7 @@ export {
 } from "./state/keywordsAndCredits/costs.js";
 export { quoteRezCost, rezActionPrice } from "./state/rez/rez.js";
 export { breakActionPrice } from "./state/turnAndActions/break.js";
+export { runActionPrice } from "./state/run/runInitiateTax.js";
 export type { RezQuote } from "./state/rez/rez.js";
 export { corpInstallCostToPay } from "./state/install/installCorp.js";
 export { runnerInstallCostToPay } from "./state/install/installRunner.js";

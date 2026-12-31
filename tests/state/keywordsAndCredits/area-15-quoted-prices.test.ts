@@ -16,6 +16,7 @@ import {
   playPrice,
   quoteRezCost,
   rezActionPrice,
+  runActionPrice,
   runnerInstallCostToPay,
   withGripTrashDiscount,
 } from "../../../src/index.js";
@@ -27,6 +28,7 @@ import {
   endTurn,
   installAndScore,
   newGame,
+  play,
   rez,
   runnerInstall,
   startRun,
@@ -360,6 +362,51 @@ describe("a quoted price is the price paid (CR 1.16.1, 1.16.2)", () => {
         trashGripForDiscountCardId: "sure-gamble-2",
       }).runner.credits,
     ).toBe(5 - 1);
+  });
+
+  it("Enhanced Login Protocol and Reduced Service: the first basic run each turn is quoted with both additional costs, and takes them (CR 1.16.10b, 6.3.2b)", () => {
+    let s = newGame({ hq: ["enhanced-login-protocol", "reduced-service"] });
+    s = corpInstall(s, "reduced-service-1", { root: "hq" });
+    s = toCorpAction(play(s, "enhanced-login-protocol-1"));
+    s = toRunnerAction(endTurn(s));
+    s = structuredClone(s);
+    const upgrade = s.cards["reduced-service-1"]!;
+    upgrade.rezzed = true;
+    upgrade.faceup = true;
+    upgrade.powerCounters = 1;
+    s.runner.credits = 9;
+    expect(runActionPrice(s, "hq")).toEqual({
+      clicks: 2,
+      credits: 2,
+      more: [],
+    });
+    expect(runActionPrice(s, "rd")).toEqual({
+      clicks: 2,
+      credits: 0,
+      more: [],
+    });
+    const after = act(s, { type: "basic_run", serverId: "hq" });
+    expect(s.runner.clicks - after.runner.clicks).toBe(2);
+    expect(s.runner.credits - after.runner.credits).toBe(2);
+    expect(runActionPrice(after, "rd").clicks).toBe(1);
+  });
+
+  it("Hired Help: a run on its server is quoted with the agenda to trash (CR 6.3.2b)", () => {
+    let s = newGame({ hq: ["hired-help"] });
+    s = toCorpAction(corpInstall(s, "hired-help-1", "new"));
+    s = structuredClone(toRunnerAction(endTurn(s)));
+    const helper = s.cards["hired-help-1"]!;
+    helper.rezzed = true;
+    helper.faceup = true;
+    const server = Object.values(s.servers).find((x) =>
+      x.root.includes(helper.id),
+    )!.id;
+    expect(runActionPrice(s, server)).toEqual({
+      clicks: 1,
+      credits: 0,
+      more: ["trash 1 agenda from the score area"],
+    });
+    expect(runActionPrice(s, "hq").more).toEqual([]);
   });
 
   it("Demara: its first break is quoted at 2 credits and takes 2, and the second subroutine of that use at 0 and takes nothing (CR 1.16.1)", () => {
