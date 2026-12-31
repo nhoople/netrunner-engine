@@ -106,10 +106,6 @@ function afterMulligans(s: GameState): GameState {
 }
 
 describe("Valencia Estevez: the Corp starts the game with 1 bad publicity (CR 1.6.1a)", () => {
-  // TL-rulings finding: after setup and both mulligans the Corp has 0 bad
-  // publicity, not the 1 Valencia's setup ability gives, CR 1.6.1a.
-  // Owner: area 16 (CR 1.6) is closed; filed to area 15, which owns bad
-  // publicity (CR 10.6).
   it("G1-1: after setup and both mulligans, before its first turn, the Corp has 1 bad publicity, 5 credits and 5 cards (CR 1.6.1a, 1.6.4, 1.6.6)", () => {
     const s = afterMulligans(
       setup(
@@ -140,9 +136,6 @@ describe("Valencia Estevez: the Corp starts the game with 1 bad publicity (CR 1.
 });
 
 describe("GRNDL: Power Unleashed starts the game with 10 credits and 1 bad publicity (CR 1.6.4, 1.2.1)", () => {
-  // TL-rulings finding: GRNDL starts with 15 credits (CR 1.6.4's 5 plus 10),
-  // not the 10 its printed text sets; card text wins, CR 1.2.1, 1.6.4.
-  // Owner: area 16 (CR 1.6) is closed; filed to area 15, which owns credits.
   it("G1-2: after setup and both mulligans, before its first turn, the Corp has exactly 10 credits and 1 bad publicity (CR 1.6.4, 1.2.1)", () => {
     const s = afterMulligans(
       setup("grndl-power-unleashed", "the-catalyst-convention-breaker"),

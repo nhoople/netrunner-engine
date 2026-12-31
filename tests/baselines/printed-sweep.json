@@ -4834,7 +4834,7 @@
       "abilities": [
         "Use these credits to pay for using hosted program. When a turn ends in which you used credits on Flame-out, trash hosted program."
       ],
-      "note": "Fixed: spending Flame-out's credits is recorded, and the hosted program is trashed at the end of either player's turn. Spending them with no choice of source stays area 15's.",
+      "note": "Fixed: spending Flame-out's credits is recorded, and the hosted program is trashed at the end of either player's turn. The player chooses which credits to spend (area 15).",
       "cr": [
         "1.2.1",
         "1.10.3c"
@@ -8546,7 +8546,7 @@
       "abilities": [
         "Use these credits to trash installed cards."
       ],
-      "note": "Fixed: her credits pay only to trash an installed card being accessed. Spending them with no choice of source stays area 15's (one credit-spend helper).",
+      "note": "Fixed: her credits pay only to trash an installed card being accessed. The player chooses which credits to spend (area 15).",
       "cr": [
         "1.10.4b",
         "9.6.7"
@@ -9533,7 +9533,7 @@
       "abilities": [
         "The memory cost of the hosted program does not count against your memory limit."
       ],
-      "note": "Card JSON (cards v1.147.27, engine#1002 pins it): hostedProgramMemoryDoesNotCount. Its recurring credit paying for any program stays in area 15 (Cyberfeeder pattern).",
+      "note": "Card JSON (cards v1.147.27, engine#1002 pins it): hostedProgramMemoryDoesNotCount. Its recurring credit pays only for the hosted program (area 15).",
       "cr": [
         "1.20.3",
         "1.2.1"

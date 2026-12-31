@@ -82,7 +82,7 @@
     {
       "id": "test-sv-1",
       "file": "tests/state/keywordsAndCredits/lose-click-cost.test.ts",
-      "area": "area 15",
+      "area": "area 11",
       "reason": "Paid abilities with each kind of lose-a-click cost; no printed card has them all"
     },
     {

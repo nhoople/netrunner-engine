@@ -1887,7 +1887,7 @@
     ],
     "verdict": "engine-wrong",
     "rule": "9.2.8b",
-    "area": "area 15",
+    "area": "cut C",
     "note": "On the Runner's turn Backstitching resolves before Tollbooth and bypasses it, so nothing is paid. The engine resolves Tollbooth first and ends the run"
   },
   {
@@ -1917,7 +1917,7 @@
     ],
     "verdict": "engine-wrong",
     "rule": "9.2.8b",
-    "area": "area 15",
+    "area": "cut C",
     "note": "On the Runner's turn Backstitching resolves before Tollbooth and bypasses it, so nothing is paid. The engine takes the 3 credits first"
   },
   {
@@ -1942,7 +1942,7 @@
     ],
     "verdict": "engine-wrong",
     "rule": "6.9.3a",
-    "area": "area 15",
+    "area": "cut C",
     "note": "Backstitching resolves or is declined as the encounter begins, before any breaking. The engine offers it later, as a paid ability"
   },
   {
