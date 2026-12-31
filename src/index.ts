@@ -469,6 +469,7 @@ export { canPayCost } from "./state/keywordsAndCredits/payability.js";
 export {
   additionalClicksToPlay,
   additionalCreditsToPlay,
+  playActionPrice,
   playPrice,
 } from "./state/keywordsAndCredits/playCosts.js";
 export {

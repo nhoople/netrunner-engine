@@ -12,11 +12,13 @@ import {
   breakActionPrice,
   corpInstallCostToPay,
   legalActions,
+  playActionPrice,
   playPrice,
   quoteRezCost,
   rezActionPrice,
   runnerInstallCostToPay,
 } from "../../../src/index.js";
+import { loadCardCatalog } from "../../../src/cards/load.js";
 import type { Action, GameState } from "../../../src/index.js";
 import {
   act,
@@ -194,6 +196,86 @@ describe("a quoted price is the price paid (CR 1.16.1, 1.16.2)", () => {
     ];
     expect(price("blue-level-clearance-1")).toEqual([2, 1]);
     expect(price("hedge-fund-1")).toEqual([5, 0]);
+  });
+
+  it.each([
+    ["24-7-news-cycle", "forfeit an agenda"],
+    ["success", "forfeit an agenda"],
+    ["sacrifice", "forfeit an agenda"],
+    ["backroom-machinations", "remove 1 tag"],
+    ["end-of-the-line", "remove 1 tag"],
+    ["observe-and-destroy", "remove 1 tag"],
+    ["unleash", "remove 1 tag"],
+    ["ip-enforcement", "remove X tags"],
+    ["hasty-relocation", "trash the top card of R&D"],
+    ["mutate", "trash a rezzed piece of ice"],
+    ["finality", "suffer 1 core damage"],
+    ["running-hot", "suffer 1 core damage"],
+    ["moshing", "trash 3 cards from the grip"],
+    ["isolation", "trash an installed resource"],
+    ["sell-out", "trash an installed resource"],
+    ["the-price-of-freedom", "trash an installed connection resource"],
+    ["scavenge", "trash an installed program"],
+    ["spec-work", "trash an installed program"],
+    ["trade-in", "trash an installed piece of hardware"],
+  ])(
+    "%s: the quote for playing it says to %s as well (CR 1.16.10)",
+    (defId, words) => {
+      const def = loadCardCatalog().get(defId)!;
+      const s = newGame(
+        def.side === "corp" ? { hq: [defId] } : { grip: [defId] },
+      );
+      expect(playActionPrice(s, `${defId}-1`)).toEqual({
+        credits: def.playCost ?? 0,
+        // Success is a triple event: 2 additional clicks.
+        clicks: defId === "success" ? 3 : 1,
+        more: [words],
+      });
+    },
+  );
+
+  it("every additional cost to play a card is quoted in its own words (CR 1.16.10)", () => {
+    const unnamed = [...loadCardCatalog().values()]
+      .filter((def) => def.type === "event" || def.type === "operation")
+      .filter((def) => {
+        const s = newGame(
+          def.side === "corp" ? { hq: [def.id] } : { grip: [def.id] },
+        );
+        const { more } = playActionPrice(s, `${def.id}-1`);
+        return more.includes("pay its own additional cost");
+      })
+      .map((def) => def.id);
+    expect(unnamed).toEqual([]);
+  });
+
+  it("the quote for playing a card adds its additional clicks and credits, and an event played for Comet costs no click", () => {
+    let s = newGame({
+      hq: ["student-loans", "blue-level-clearance"],
+      grip: ["sure-gamble", "sure-gamble"],
+    });
+    expect(playActionPrice(s, "blue-level-clearance-1")).toEqual({
+      credits: 2,
+      clicks: 2,
+      more: [],
+    });
+    s = rez(corpInstall(s, "student-loans-1", "new"), "student-loans-1");
+    s = toRunnerAction(endTurn(s));
+    s = toRunnerAction(act(s, { type: "play_event", cardId: "sure-gamble-1" }));
+    const second = { credits: 7, more: [] };
+    expect(playActionPrice(s, "sure-gamble-2")).toEqual({
+      ...second,
+      clicks: 1,
+    });
+    s.turn.cometFreeEvent = true;
+    expect(playActionPrice(s, "sure-gamble-2")).toEqual({
+      ...second,
+      clicks: 0,
+    });
+    expect(playActionPrice(s, "no-such-card")).toEqual({
+      credits: 0,
+      clicks: 0,
+      more: [],
+    });
   });
 
   it("Demara: its first break is quoted at 2 credits and takes 2, and the second subroutine of that use at 0 and takes nothing (CR 1.16.1)", () => {

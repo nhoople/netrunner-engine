@@ -66,6 +66,9 @@ describe("Blackguard cannot force an additional cost (CR 9.12.3e)", () => {
     expect(s.pendingChoice?.chooser).toBe("corp");
     expect(ids).toContain("rez-decline");
     expect(ids.some((id) => id.startsWith("rez-additional:"))).toBe(true);
+    expect(
+      s.pendingChoice!.options.find((o) => o.id === "rez-decline")!.label,
+    ).toBe("Do not pay the additional cost; the card is not rezzed");
     const t = must(s, { type: "choose_option", optionId: "rez-decline" });
     expect(t.cards["archer-1"]!.rezzed).toBe(false);
     expect(t.corp.scoreArea).toContain("ht-1");

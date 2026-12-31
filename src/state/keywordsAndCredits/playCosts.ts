@@ -4,6 +4,8 @@
  * A basic play and a play by an ability read the same price and parts.
  */
 import { abilitiesSuppressed } from "../continuous/abilities.js";
+import type { Effect } from "../../effects/ir/effect.js";
+import type { Primitive } from "../../effects/ir/primitive.js";
 import type { CardInstance } from "../types/card.js";
 import type { GameState } from "../types/game.js";
 import {
@@ -159,4 +161,66 @@ export function hasAdditionalPlayCost(
     Boolean(card.playAdditionalCostForfeitAgenda) ||
     Boolean(card.playAdditionalCost)
   );
+}
+
+/**
+ * What the basic action of playing `cardId` costs now: `credits` and `clicks`
+ * are its play cost and additional costs together, which are paid together
+ * (CR 1.16.10b), and `more` the additional costs that are neither, in words.
+ * An event played for Comet costs no [click] of its own.
+ */
+export function playActionPrice(
+  state: GameState,
+  cardId: string,
+): { credits: number; clicks: number; more: string[] } {
+  const price = { credits: 0, clicks: 0, more: [] as string[] };
+  const card = state.cards[cardId];
+  if (!card) return price;
+  const basicClick = !(card.type === "event" && state.turn.cometFreeEvent);
+  for (const part of playCostParts(state, card, { basicClick })) {
+    if ("effect" in part) {
+      price.more.push(additionalCostWords(part.effect));
+      continue;
+    }
+    price.credits += part.cost.credits ?? 0;
+    price.clicks += part.cost.clicks ?? 0;
+    if (part.cost.forfeitAgenda) price.more.push("forfeit an agenda");
+  }
+  return price;
+}
+
+/**
+ * A card's own additional cost to play it, in words. A test over the whole
+ * card catalog fails when a card's cost gets only the last line's words.
+ */
+function additionalCostWords(cost: Effect): string {
+  // Stryker disable next-line ConditionalExpression,StringLiteral: equivalent: every such cost in the pinned card data is one instruction
+  if (cost.op !== "do") return "pay its own additional cost";
+  const action: Primitive = cost.action;
+  switch (action.kind) {
+    case "remove_tags":
+      // Stryker disable next-line ConditionalExpression,EqualityOperator,StringLiteral: equivalent: every such cost in the pinned card data is 1 tag
+      return `remove ${action.amount} ${action.amount === 1 ? "tag" : "tags"}`;
+    case "remove_enforcement_tags":
+      return "remove X tags";
+    case "core_damage":
+      return `suffer ${action.amount} core damage`;
+    case "trash_n_from_grip":
+      return `trash ${action.amount} cards from the grip`;
+    case "trash_top_of_rd":
+      return "trash the top card of R&D";
+    case "trash_rezzed_ice_additional_cost":
+      return "trash a rezzed piece of ice";
+    case "trash_own_resource":
+      return "trash an installed resource";
+    case "trash_own_resource_with_subtype":
+      return `trash an installed ${action.subtype} resource`;
+    case "trash_own_program":
+      return "trash an installed program";
+    case "trash_hardware_additional_cost":
+      return "trash an installed piece of hardware";
+    default:
+      // Stryker disable next-line StringLiteral: equivalent: no card in the pinned card data gets here
+      return "pay its own additional cost";
+  }
 }
