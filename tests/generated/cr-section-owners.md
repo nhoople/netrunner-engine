@@ -34,7 +34,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | Section | Title | Owner | Split subrules | `src/` cites | Test cites | Test files |
 |---|---|---|---|---|---|---|
 | 1.1 | General | reference |  | 6 | 10 | 5 |
-| 1.2 | Golden Rules | reference |  | 278 | 1139 | 295 |
+| 1.2 | Golden Rules | reference |  | 278 | 1140 | 296 |
 | 1.3 | Symbols | reference |  | 0 | 1 | 1 |
 | 1.4 | Deck Construction | area 16 |  | 7 | 56 | 10 |
 | 1.5 | Extra Cards | area 16 |  | 38 | 66 | 17 |
@@ -42,13 +42,13 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.7 | Ending the Game | area 16 |  | 35 | 100 | 36 |
 | 1.8 | Cards | reference |  | 50 | 104 | 41 |
 | 1.9 | Counters and Tokens | area 12 |  | 21 | 64 | 24 |
-| 1.10 | Credits | area 15 |  | 72 | 422 | 73 |
+| 1.10 | Credits | area 15 |  | 72 | 423 | 74 |
 | 1.11 | Clicks | area 11 |  | 38 | 59 | 17 |
-| 1.12 | Objects | area 2 |  | 87 | 250 | 84 |
+| 1.12 | Objects | area 2 |  | 87 | 251 | 84 |
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 167 | 400 | 114 |
 | 1.14 | Ownership and Control | area 11 |  | 115 | 368 | 137 |
 | 1.15 | Targets | area 11 |  | 89 | 508 | 154 |
-| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 507 | 1836 | 338 |
+| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 508 | 1846 | 340 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 47 | 118 | 54 |
 | 1.18 | Advancing Cards | area 12 |  | 29 | 116 | 43 |
 | 1.19 | Trashing | area 1 |  | 128 | 112 | 63 |
@@ -87,7 +87,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 4.3 | Hand | area 4 | 4.3.6 → area 11 | 0 | 27 | 15 |
 | 4.4 | Discard Pile | area 1 |  | 66 | 159 | 54 |
 | 4.5 | Score Area | area 11 |  | 3 | 5 | 3 |
-| 4.6 | Play Area | area 5 | 4.6.2 → area 4; 4.6.3 → area 4; 4.6.4e → area 11; 4.6.5d → area 11; 4.6.8e → area 14; 4.6.9 → area 2 | 93 | 260 | 101 |
+| 4.6 | Play Area | area 5 | 4.6.2 → area 4; 4.6.3 → area 4; 4.6.4e → area 11; 4.6.5d → area 11; 4.6.8e → area 14; 4.6.9 → area 2 | 93 | 261 | 102 |
 | 4.7 | Bank | reference |  | 0 | 2 | 1 |
 | 4.8 | Set Aside | area 13 | 4.8.5 → area 2; 4.8.6 → area 4; 4.8.7 → area 4 | 29 | 27 | 18 |
 | 4.9 | Remove from the Game | area 2 |  | 17 | 61 | 23 |
@@ -99,8 +99,8 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 5.6 | Steps of the Corp's Turn | area 11 |  | 9 | 198 | 87 |
 | 5.7 | Steps of the Runner's Turn | area 11 |  | 5 | 86 | 38 |
 | 6.1 | General | area 14 |  | 85 | 249 | 71 |
-| 6.2 | Position | area 2 |  | 158 | 292 | 56 |
-| 6.3 | Initiation | area 14 |  | 27 | 77 | 22 |
+| 6.2 | Position | area 2 |  | 158 | 293 | 57 |
+| 6.3 | Initiation | area 14 |  | 28 | 79 | 23 |
 | 6.4 | Approach Ice | area 14 |  | 10 | 15 | 6 |
 | 6.5 | Encounter Ice | area 11 |  | 148 | 217 | 64 |
 | 6.6 | Movement | area 14 |  | 9 | 27 | 10 |
@@ -109,20 +109,20 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.9 | Steps of a Run | area 14 |  | 156 | 769 | 199 |
 | 7.1 | Accessing Cards | area 8 |  | 176 | 441 | 120 |
 | 7.2 | Steps of Accessing a Card | area 8 |  | 24 | 90 | 47 |
-| 7.3 | Breaching Servers | area 8 |  | 151 | 437 | 102 |
+| 7.3 | Breaching Servers | area 8 |  | 151 | 438 | 102 |
 | 7.4 | Determining Candidates | area 8 |  | 105 | 472 | 64 |
 | 7.5 | Steps of Breaching a Server | area 8 |  | 2 | 33 | 10 |
-| 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 275 | 695 | 168 |
+| 8.1 | Faceup and Facedown Status | area 7 | 8.1.4 → area 6 | 275 | 696 | 169 |
 | 8.2 | Card Movements | reference | 8.2.2 → fidelity | 13 | 73 | 34 |
 | 8.3 | Arranging and Rearranging Cards | area 2 |  | 30 | 97 | 20 |
 | 8.4 | Drawing Cards | area 13 |  | 60 | 58 | 26 |
-| 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 491 | 1712 | 266 |
+| 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 491 | 1713 | 266 |
 | 8.6 | Playing Events and Operations | area 11 |  | 127 | 237 | 62 |
 | 8.7 | Searching for Cards | area 13 |  | 251 | 578 | 84 |
 | 8.8 | Swapping Cards | area 3 |  | 103 | 247 | 47 |
-| 9.1 | General | fidelity |  | 167 | 516 | 134 |
+| 9.1 | General | fidelity |  | 167 | 517 | 135 |
 | 9.2 | Timing and Priority | fidelity |  | 239 | 680 | 192 |
-| 9.3 | Interpreting Card Text | fidelity |  | 101 | 272 | 101 |
+| 9.3 | Interpreting Card Text | fidelity |  | 101 | 273 | 102 |
 | 9.4 | Static Abilities | standardization |  | 11 | 73 | 16 |
 | 9.5 | Paid Abilities | area 11 |  | 153 | 140 | 58 |
 | 9.6 | Conditional Abilities | fidelity |  | 322 | 780 | 185 |
@@ -131,7 +131,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.9 | Interrupts and Replacement Effects | fidelity |  | 250 | 428 | 95 |
 | 9.10 | Lingering Effects | standardization |  | 93 | 97 | 35 |
 | 9.11 | Identifying Instructions | fidelity |  | 50 | 155 | 61 |
-| 9.12 | Other Rules and Terminology | standardization |  | 208 | 737 | 163 |
+| 9.12 | Other Rules and Terminology | standardization |  | 208 | 739 | 164 |
 | 10.1 | General | reference |  | 28 | 73 | 36 |
 | 10.2 | Information | area 4 |  | 466 | 1825 | 322 |
 | 10.3 | Checkpoints | fidelity |  | 304 | 471 | 122 |
@@ -142,10 +142,10 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 10.8 | Traces | area 11 |  | 44 | 231 | 61 |
 | 10.9 | Load and Empty | area 15 |  | 8 | 52 | 12 |
 | 10.10 | Charge | area 15 |  | 9 | 51 | 10 |
-| 10.11 | Mark | area 15 |  | 11 | 24 | 7 |
-| 10.12 | Sabotage | area 15 |  | 30 | 92 | 18 |
+| 10.11 | Mark | area 15 |  | 11 | 26 | 8 |
+| 10.12 | Sabotage | area 15 |  | 30 | 94 | 19 |
 | 10.13 | Dividends | area 15 |  | 11 | 26 | 9 |
-| 10.14 | Bidding | area 11 |  | 24 | 81 | 23 |
+| 10.14 | Bidding | area 11 |  | 26 | 104 | 24 |
 | 11.1 | Overview | reference |  | 0 | 0 | 0 |
 | 11.2 | Timing Structure of The Corp's Turn | reference |  | 1 | 3 | 3 |
 | 11.3 | Timing Structure of The Runner's Turn | reference |  | 1 | 0 | 0 |

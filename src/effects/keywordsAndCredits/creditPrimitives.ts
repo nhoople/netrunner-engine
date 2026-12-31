@@ -43,6 +43,7 @@ export function applyCreditPrimitive(
       if (action.tally) {
         const tallied = abilityCreditTally(state, sourceId, action.tally);
         // A summed value of 0 or less does not happen (CR 9.12.2b).
+        // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: gaining or losing 0 or less changes nothing but the log
         if (tallied.amount <= 0) return { ok: true };
         side = tallied.side;
         amount = tallied.amount;
@@ -78,6 +79,7 @@ export function applyCreditPrimitive(
       if (action.tally) {
         const tallied = abilityCreditTally(state, sourceId, action.tally);
         // A summed value of 0 or less does not happen (CR 9.12.2b).
+        // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: gaining or losing 0 or less changes nothing but the log
         if (tallied.amount <= 0) return { ok: true };
         side = tallied.side;
         amount = tallied.amount;

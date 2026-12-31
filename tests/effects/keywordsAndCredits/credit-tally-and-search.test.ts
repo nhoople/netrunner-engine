@@ -15,7 +15,7 @@ import {
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import { abilityCreditTally } from "../../../src/effects/keywordsAndCredits/creditTally.js";
-import { setZone } from "../../helpers/setup.js";
+import { newRemote, putCard, setZone } from "../../helpers/setup.js";
 
 /** Answer the open choice: a search is the Corp's pick (CR 8.7.2, 8.7.2e). */
 function pick(s: GameState, optionId: string): GameState {
@@ -601,4 +601,163 @@ describe("a tally with nothing to count is 0", () => {
       ).toBe(0);
     });
   }
+});
+
+describe("what each tally counts, and what it leaves out", () => {
+  type Tally = Parameters<typeof abilityCreditTally>[2];
+  const count = (s: GameState, source: string, tally: Tally): number =>
+    abilityCreditTally(s, source, tally).amount;
+
+  /** Put a card on the board; only the rezzed ones are named here. */
+  function rezzed(
+    s: GameState,
+    defId: string,
+    zone: Parameters<typeof putCard>[2],
+  ): string {
+    const card = putCard(s, defId, zone);
+    card.rezzed = true;
+    card.faceup = true;
+    return card.id;
+  }
+
+  /**
+   * HQ: Wave and Ice Wall rezzed, Pulse not. R&D: Eli 1.0 rezzed. A remote
+   * with Ash rezzed and PAD Campaign not, one with only a rezzed Adonis
+   * Campaign, and an empty one.
+   */
+  function corpBoard(): GameState {
+    const s = structuredClone(createInitialState());
+    rezzed(s, "wave", "server:hq:ice");
+    putCard(s, "pulse", "server:hq:ice");
+    rezzed(s, "ice-wall", "server:hq:ice");
+    rezzed(s, "eli-1-0", "server:rd:ice");
+    const first = newRemote(s);
+    rezzed(s, "ash-2x3zb9cy", `server:${first}:root`);
+    putCard(s, "pad-campaign", `server:${first}:root`);
+    rezzed(s, "adonis-campaign", `server:${newRemote(s)}:root`);
+    newRemote(s);
+    return s;
+  }
+
+  it("Peak Efficiency: each rezzed piece of ice, on every server", () => {
+    expect(count(corpBoard(), "none", { count: "rezzed_ice" })).toBe(3);
+  });
+
+  it("Wave: each rezzed piece of ice with the subtype", () => {
+    const s = corpBoard();
+    const harmonic = { count: "rezzed_ice_subtype", subtype: "harmonic" };
+    expect(count(s, "wave-1", harmonic as Tally)).toBe(1);
+    s.cards["pulse-1"]!.rezzed = true;
+    expect(count(s, "wave-1", harmonic as Tally)).toBe(2);
+    expect(count(s, "wave-1", { count: "rezzed_ice_subtype" })).toBe(0);
+  });
+
+  it("CFC Excavation Contract: each rezzed bioroid, ice and upgrades alike (CR 1.2.1)", () => {
+    const s = corpBoard();
+    const bioroids = { count: "rezzed_subtype", subtype: "Bioroid" } as Tally;
+    expect(count(s, "none", bioroids)).toBe(2);
+    s.cards["ash-2x3zb9cy-1"]!.rezzed = false;
+    expect(count(s, "none", bioroids)).toBe(1);
+    expect(count(s, "none", { count: "rezzed_subtype" })).toBe(0);
+  });
+
+  it("Diversified Portfolio: each remote server with a card in its root, never a central server", () => {
+    const s = corpBoard();
+    for (const central of ["hq", "rd", "archives"] as const) {
+      putCard(s, "ash-2x3zb9cy", `server:${central}:root`);
+    }
+    expect(count(s, "none", { count: "remotes_with_root" })).toBe(2);
+  });
+
+  it("Mass Commercialization: each installed card with an advancement counter, not each counter", () => {
+    const s = corpBoard();
+    const advanced: Tally = { count: "installed_corp_advanced" };
+    expect(count(s, "none", advanced)).toBe(0);
+    s.cards["ice-wall-1"]!.advancementCounters = 3;
+    s.cards["pad-campaign-1"]!.advancementCounters = 1;
+    expect(count(s, "none", advanced)).toBe(2);
+  });
+
+  it("Calling in Favors: each installed connection resource, whatever other subtypes it has (CR 8.1.4a)", () => {
+    const s = structuredClone(createInitialState());
+    const connections: Tally = { count: "installed_resource_subtype" };
+    for (const id of [
+      "kati-jones", // connection
+      "aesops-pawnshop", // connection, location
+      "armitage-codebusting", // job
+      "daily-casts", // no subtype
+      "corroder", // a program
+    ]) {
+      putCard(s, id, "runner:installed");
+    }
+    expect(count(s, "none", connections)).toBe(2);
+    expect(count(s, "none", { ...connections, subtype: "Job" })).toBe(1);
+    expect(count(s, "none", { ...connections, subtype: "icebreaker" })).toBe(0);
+  });
+
+  it("Exclusive Party: each copy of it in the heap, and no other card", () => {
+    const s = structuredClone(createInitialState());
+    const copies: Tally = { count: "copies_in_runner_heap" };
+    const played = putCard(s, "exclusive-party", "runner:play-area").id;
+    for (const id of ["exclusive-party", "exclusive-party", "sure-gamble"]) {
+      putCard(s, id, "runner:heap");
+    }
+    expect(count(s, played, copies)).toBe(2);
+    expect(count(s, "no-such-card", copies)).toBe(0);
+  });
+
+  it("Power Nap: each double event in the heap", () => {
+    const s = structuredClone(createInitialState());
+    const doubles = { count: "runner_heap_subtype", subtype: "Double" };
+    for (const id of ["power-nap", "sure-gamble", "direct-access"]) {
+      putCard(s, id, "runner:heap");
+    }
+    expect(count(s, "none", doubles as Tally)).toBe(1);
+    expect(count(s, "none", { count: "runner_heap_subtype" })).toBe(0);
+  });
+
+  it("Border Control: each piece of ice protecting its server, or Archives for one already there (CR 4.6.6i)", () => {
+    const s = corpBoard();
+    const ice: Tally = { count: "ice_protecting_source_server" };
+    expect(count(s, "wave-1", ice)).toBe(3);
+    expect(count(s, "eli-1-0-1", ice)).toBe(1);
+    const trashed = putCard(s, "border-control", "corp:archives");
+    expect(count(s, trashed.id, ice)).toBe(0);
+    putCard(s, "enigma", "server:archives:ice");
+    expect(count(s, trashed.id, ice)).toBe(1);
+    // In a root, and with no run, it names no server's ice.
+    expect(count(s, "pad-campaign-1", ice)).toBe(0);
+  });
+
+  it("clicks remaining: the named player's own", () => {
+    const s = structuredClone(createInitialState());
+    s.corp.clicks = 2;
+    s.runner.clicks = 4;
+    const clicks = { count: "clicks_remaining" } as const;
+    expect(count(s, "none", { ...clicks, side: "corp" })).toBe(2);
+    expect(count(s, "none", { ...clicks, side: "runner" })).toBe(4);
+  });
+
+  it("takes off no bad publicity when the tally is 0 (CR 9.12.2b)", () => {
+    const s = structuredClone(createInitialState());
+    s.corp.badPublicity = 2; // Its source is not the subject.
+    const removal = (tags: number) => {
+      s.runner.tags = tags;
+      const r = evalEffect(
+        { state: s, sourceId: s.corp.identityId },
+        {
+          op: "do",
+          action: {
+            kind: "remove_bad_publicity",
+            amount: 0,
+            tally: { count: "runner_tags" },
+          },
+        },
+      );
+      expect(r).toEqual({ ok: true });
+      return s.corp.badPublicity;
+    };
+    expect(removal(0)).toBe(2);
+    expect(removal(1)).toBe(1);
+  });
 });

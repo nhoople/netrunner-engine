@@ -40,7 +40,8 @@ import {
   toTurnBeginChoice,
   payFromCards,
 } from "../../helpers/game.js";
-import { putCard, setZone } from "../../helpers/setup.js";
+import { newRemote, putCard, setZone } from "../../helpers/setup.js";
+import { walk } from "../../helpers/walk.js";
 import {
   atCorpAction,
   atRunnerAction,
@@ -870,6 +871,37 @@ describe("Acme Consulting's additional tag counts for a card that counts tags (C
     ["outermost, with another Corp identity", OUTFIT, false],
   ])("control: Resistor %s has strength 0", (_where, identity, behind) => {
     expect(resistorStrength(identity, behind)).toBe(0);
+  });
+
+  it("Resistor protecting a remote server, encountered as its outermost ice, has strength 1 (CR 6.2)", () => {
+    let s = game({ corpIdentity: ACME, hq: ["ice-wall"] });
+    s = corpInstall(s, "ice-wall-1", { ice: "hq" });
+    const remote = newRemote(s);
+    putCard(s, "resistor", `server:${remote}:ice`);
+    s = startRun(endTurn(s), remote, "encounter_ice", 0, {
+      rez: ["resistor-1"],
+    });
+    const view = getPublicView(s, "corp").servers.find((x) => x.id === remote)!;
+    expect(view.ice[0]!.strength).toBe(1);
+  });
+
+  it("control: Resistor has strength 0 while Direct Access makes Acme Consulting lose its abilities", () => {
+    let s = game({
+      corpIdentity: ACME,
+      hq: ["resistor"],
+      grip: ["direct-access"],
+    });
+    s = toRunnerAction(endTurn(corpInstall(s, "resistor-1", { ice: "hq" })));
+    s = act(s, {
+      type: "play_event",
+      cardId: "direct-access-1",
+      serverId: "hq",
+    });
+    s = walk(s, (x) => x.run?.phase === "encounter_ice", {
+      rez: ["resistor-1"],
+    });
+    const hq = getPublicView(s, "corp").servers.find((x) => x.id === "hq")!;
+    expect(hq.ice[0]!.strength).toBe(0);
   });
 });
 
