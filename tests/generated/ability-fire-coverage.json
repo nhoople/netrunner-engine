@@ -704,7 +704,7 @@
     "corporate-town#1": 9,
     "corporate-troubleshooter#0": 3,
     "corporate-war#0": 4,
-    "corroder#1": 132,
+    "corroder#1": 133,
     "corsair#1": 1,
     "cortex-lock#0": 1,
     "cortez-chip#0": 9,
@@ -8013,7 +8013,7 @@
         "class": "paid",
         "name": "corroder-pump",
         "area": "area 11",
-        "tests": 132,
+        "tests": 133,
         "sweeps": 5
       }
     ],
