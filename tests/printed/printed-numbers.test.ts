@@ -29,7 +29,7 @@
  *   - `decline`: the `gain_credits` 0 that a choice option uses for "do
  *     nothing";
  *   - `tallied`: the `amount` 0 beside a `tally`, which the engine does not
- *     read. The tally's own numbers are checked;
+ *     read. It must stay 0, and the tally's own numbers are checked;
  *   - `noLimit`: 99 and 999, which stand for "any number" or "all";
  *   - `ones`: a 1 in a field with no wording rule.
  *
@@ -377,7 +377,7 @@ interface Leaf {
   /** `<kind, op, field or class>.<key>`, for example `gain_credits.amount`. */
   name: string;
   value: number;
-  /** A 0 the engine does not play as a number, and which kind it is. */
+  /** A number the engine does not play, and which kind it is. It must be 0. */
   idle?: "decline" | "tallied";
 }
 
@@ -396,12 +396,9 @@ function leaves(node: unknown, context: string, key: string): Leaf[] {
     Object.keys(node).every((k) => ["kind", "amount", "side"].includes(k));
   return Object.entries(node).flatMap(([k, v]) => {
     const found = leaves(v, own ?? context, k);
-    if (k !== "amount" || v !== 0) return found;
-    const idle = decline
-      ? "decline"
-      : node.tally !== undefined
-        ? "tallied"
-        : undefined;
+    if (k !== "amount") return found;
+    const idle =
+      node.tally !== undefined ? "tallied" : decline ? "decline" : undefined;
     return found.map((leaf) => (idle ? { ...leaf, idle } : leaf));
   });
 }
@@ -542,6 +539,9 @@ export function checkNumbers(
       const size = Math.abs(leaf.value);
       if (leaf.idle) {
         tally[leaf.idle] += 1;
+        if (size !== 0) {
+          hits.push(`${at} ${leaf.name} ${leaf.value}: must be 0 by a tally`);
+        }
         continue;
       }
       if (NO_LIMIT.has(size)) {
@@ -825,6 +825,13 @@ describe("printed ability numbers", () => {
       '#2 gain_credits.per 3: no "gain N credits"',
     ]);
     expect(tally).toMatchObject({ decline: 1, tallied: 2, worded: 2 });
+    const wrong = gain(1, { tally: { count: "tags", per: 2 } });
+    expect(
+      checkNumbers(
+        { id: "x", abilities: [wrong] },
+        "Gain 2 credits for each tag.",
+      ),
+    ).toEqual(["#0 gain_credits.amount 1: must be 0 by a tally"]);
   });
 
   it("reads the costs printed before a colon", () => {
