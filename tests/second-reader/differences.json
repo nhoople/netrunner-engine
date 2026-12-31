@@ -2175,5 +2175,105 @@
     "rule": "10.8.3",
     "area": "area 11",
     "note": "No One Home traces and the Runner may spend credits to raise their link. The engine resolves the trace by itself, so the Runner is not asked and keeps the credit. The prevention and Thunder Art Gallery's install are as read"
+  },
+  {
+    "batch": "area-15",
+    "case": "1.16.11a-hippo-corroder",
+    "observations": [
+      {
+        "key": "hippo::zone(Hippo)",
+        "expected": "removed",
+        "engine": "heap"
+      },
+      {
+        "key": "hippo::runner.heap",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "hippo::zone(Ice Wall)",
+        "expected": "archives",
+        "engine": "ice:HQ"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.16.11a",
+    "area": "area 15",
+    "note": "Hippo's cost is removing itself from the game, and paying it trashes the ice that was fully broken. In the engine Hippo is trashed to the heap instead, and Ice Wall stays where it is: the resolver reads the chosen option's id one part off, so it trashes Hippo in the ice's place."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.12.2-hippo-ankusa#a",
+    "observations": [
+      {
+        "key": "hippo::zone(Hippo)",
+        "expected": "removed",
+        "engine": "heap"
+      },
+      {
+        "key": "hippo::runner.heap",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.16.11a",
+    "area": "area 15",
+    "note": "With Ice Wall already added to HQ by Ankusa, the Runner may still pay Hippo's cost, which removes Hippo from the game; nothing is trashed. In the engine Hippo is trashed to the heap instead of being removed from the game."
+  },
+  {
+    "batch": "area-15",
+    "case": "1.15.2b-khusyuk-cost-nothing-has#a",
+    "observations": [
+      {
+        "key": "choose::legal(choose)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.15.1b",
+    "area": "area 15",
+    "note": "Khusyuk asks for any install cost greater than 0, and naming a number is not choosing a target, so a cost none of the Runner's installed cards has may be chosen. The engine offers only the costs of installed cards: with Corroder alone, only 2."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.4.2-long-term-investment#a",
+    "observations": [
+      {
+        "key": "use::legal(use)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "use::corp.clicks",
+        "expected": 3,
+        "engine": 2
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.4.2",
+    "area": "area 15",
+    "note": "Long-Term Investment has its click ability only while at least 8 credits are on it. With 6 on it the engine still lists and accepts the ability: the Corp spends a click and takes nothing."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.4.2-long-term-investment#b",
+    "observations": [
+      {
+        "key": "again::legal(again)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "again::corp.clicks",
+        "expected": 2,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.4.2",
+    "area": "area 15",
+    "note": "After the Corp takes 3 of the 8 credits, 5 are left, so Long-Term Investment no longer has its click ability. The engine still lists and accepts it: the Corp spends another click and takes nothing."
   }
 ]
