@@ -5,9 +5,9 @@
     "rulings": 1461,
     "cards": 893,
     "superseded": 200,
-    "fullyTested": 956,
-    "partlyTested": 288,
-    "filed": 172,
+    "fullyTested": 962,
+    "partlyTested": 284,
+    "filed": 170,
     "unreachable": 45,
     "uncited": 0
   },
@@ -39,8 +39,8 @@
     {
       "type": "ice",
       "rulings": 171,
-      "fullyTested": 119,
-      "partlyTested": 29,
+      "fullyTested": 121,
+      "partlyTested": 27,
       "filed": 21,
       "uncited": 0
     },
@@ -71,9 +71,9 @@
     {
       "type": "hardware",
       "rulings": 124,
-      "fullyTested": 79,
-      "partlyTested": 32,
-      "filed": 9,
+      "fullyTested": 82,
+      "partlyTested": 30,
+      "filed": 8,
       "uncited": 0
     },
     {
@@ -87,9 +87,9 @@
     {
       "type": "agenda",
       "rulings": 98,
-      "fullyTested": 66,
+      "fullyTested": 67,
       "partlyTested": 14,
-      "filed": 16,
+      "filed": 15,
       "uncited": 0
     }
   ],
@@ -1874,11 +1874,11 @@
       "rulings-2-event-1.test.ts › High-Stakes Job: the Runner gains 12 as the successful run ends, not before (ruling 1; CR 6.9.6)"
     ],
     "hippo#1": [
-      "rulings-2-hardware-1.test.ts › Hippo: after the Runner breaks Mirāju's subroutine, Hippo trashes it and the Runner is not moved to Archives (ruling 1; filed, area 11, CR 1.2.1: Hippo does not remove the broken ice from the game)"
+      "rulings-2-hardware-1.test.ts › Hippo: after the Runner breaks Mirāju's subroutine, Hippo trashes it and the Runner is not moved to Archives (ruling 1; CR 1.2.1)"
     ],
     "hippo#2": [
       "rulings-3b-hardware-2.test.ts › Hippo: declined for R&D's outermost ice, it is not offered for HQ's later that turn, but is on the next turn (ruling 2)",
-      "rulings-3b-hardware-2.test.ts › Hippo: control, used on the next turn, it trashes HQ's outermost ice (ruling 2; filed, area 11, CR 8.5.10: Hippo goes to the heap and the ice stays installed)"
+      "rulings-3b-hardware-2.test.ts › Hippo: control, used on the next turn, it trashes HQ's outermost ice (ruling 2; CR 8.5.10)"
     ],
     "hippo#3": [
       "rulings-3b-hardware-2.test.ts › Hippo: control, declined when Ice Wall was first broken, it is not offered again in the encounter Konjin forces (ruling 3)",
@@ -1886,8 +1886,8 @@
       "rulings-3b-hardware-2.test.ts › Hippo: it is not offered when the ice Konjin makes the Runner encounter protects R&D and not the attacked server (ruling 3; filed, area 11, CR 6.5.9a: Hippo is offered for ice on another server)"
     ],
     "hippo#4": [
-      "rulings-3b-hardware-2.test.ts › Hippo: control, declined for Tatu-Bola, the Corp may swap it with ice from HQ as it is passed and gain 4 credits (ruling 4)",
-      "rulings-3b-hardware-2.test.ts › Hippo: used on Tatu-Bola, it trashes it before it is passed, so the Corp cannot swap it or gain credits (ruling 4; filed, area 11, CR 6.2.7c: Tatu-Bola stays installed, Hippo goes to the heap and the swap is offered)"
+      "rulings-3b-hardware-2.test.ts › Hippo: used on Tatu-Bola, it trashes it before it is passed, so the Corp cannot swap it or gain credits (ruling 4; CR 6.2.7c)",
+      "rulings-3b-hardware-2.test.ts › Hippo: control, declined for Tatu-Bola, the Corp may swap it with ice from HQ as it is passed and gain 4 credits (ruling 4)"
     ],
     "hiram-0mission-svensson-shadow-of-the-past#1": [
       "rulings-3b-identity-2.test.ts › Hiram “0mission” Svensson: installing hardware shows the top card of R&D to the Runner alone, which is no expose, so Zaibatsu Loyalty is not asked (ruling 1)",
@@ -4153,7 +4153,7 @@
       "rulings-3c-agenda-1.test.ts › Sisyphus Protocol: Physarum Entangler may bypass Enigma in the forced encounter, which ends at once with the run going on (ruling 3)"
     ],
     "sisyphus-protocol#4": [
-      "rulings-3c-agenda-1.test.ts › Sisyphus Protocol: ice trashed with Hippo is never passed, so passing the next Enigma is what triggers it (ruling 4; filed, area 11, CR 8.5.10: Hippo goes to the heap and the ice stays installed)"
+      "rulings-3c-agenda-1.test.ts › Sisyphus Protocol: ice trashed with Hippo is never passed, so passing the next Enigma is what triggers it (ruling 4; CR 8.5.10)"
     ],
     "sisyphus-protocol#5": [
       "rulings-3c-agenda-1.test.ts › Sisyphus Protocol: it still resolves for a bypassed Enigma that Capybara derezzed, but paying forces no encounter, and it is used up for the turn (ruling 5; filed, area 11, CR 6.5.8a: Sisyphus Protocol is not offered for the derezzed ice, and is offered for the next one)"
@@ -4468,8 +4468,8 @@
       "rulings-3c-ice-1.test.ts › Tatu-Bola: control, a normal install of Enigma on that server does let the Corp trash ice there first (ruling 2; CR 8.5.6b)"
     ],
     "tatu-bola#3": [
-      "rulings-3c-ice-1.test.ts › Tatu-Bola: control, when the Runner does not use Hippo the Corp may swap it as it is passed and gain 4 credits (ruling 3)",
-      "rulings-3c-ice-1.test.ts › Tatu-Bola: trashed with Hippo, it is never passed, so the Corp gets no swap and no credits (ruling 3; filed, area 11, CR 8.5.10: Hippo goes to the heap, the ice stays installed and the swap is offered)"
+      "rulings-3c-ice-1.test.ts › Tatu-Bola: trashed with Hippo, it is never passed, so the Corp gets no swap and no credits (ruling 3; CR 8.5.10)",
+      "rulings-3c-ice-1.test.ts › Tatu-Bola: control, when the Runner does not use Hippo the Corp may swap it as it is passed and gain 4 credits (ruling 3)"
     ],
     "tatu-bola#4": [
       "rulings-3c-ice-1.test.ts › Tatu-Bola: the Corp may rez an asset or upgrade in its approach but not in its encounter, and is asked about the swap first (ruling 4; CR 6.9.3b, 9.2.7c, 6.9.4a)"
@@ -4636,7 +4636,7 @@
     ],
     "thimblerig#2": [
       "rulings-3c-ice-1.test.ts › Thimblerig: swapped by Inversificator as it is passed, it may still swap itself from its new place (ruling 2)",
-      "rulings-3c-ice-1.test.ts › Thimblerig: control, trashed with Hippo when fully broken, it is never passed and offers no swap (ruling 2; filed, area 11, CR 8.5.10: Hippo goes to the heap and the ice stays installed)"
+      "rulings-3c-ice-1.test.ts › Thimblerig: control, trashed with Hippo when fully broken, it is never passed and offers no swap (ruling 2; CR 8.5.10)"
     ],
     "thimblerig#3": [
       "rulings-2-ice-2.test.ts › Thimblerig: swapped in by Inversificator after the Runner fully broke Enigma, it may not then be swapped by the Corp on that pass (ruling 3)"
@@ -5330,9 +5330,7 @@
     "harvester#1",
     "hellion-beta-test#1",
     "hermes#3",
-    "hippo#2",
     "hippo#3",
-    "hippo#4",
     "hiram-0mission-svensson-shadow-of-the-past#5",
     "hiram-0mission-svensson-shadow-of-the-past#7",
     "hiram-0mission-svensson-shadow-of-the-past#8",
@@ -5476,7 +5474,6 @@
     "success#1",
     "supercorridor#1",
     "system-seizure#1",
-    "tatu-bola#3",
     "tatu-bola#5",
     "temple-of-the-liberated-mind#2",
     "tempus#1",
@@ -5491,7 +5488,6 @@
     "the-turning-wheel#2",
     "the-twinning#8",
     "the-wizard-s-chest#2",
-    "thimblerig#2",
     "thunder-art-gallery#1",
     "tithonium#1",
     "topan-ormas-leader#1",
@@ -5602,7 +5598,6 @@
     "gold-farmer#1",
     "gpi-net-tap#1",
     "heliamphora#1",
-    "hippo#1",
     "hush#1",
     "hush#4",
     "hybrid-release#1",
@@ -5673,7 +5668,6 @@
     "seamless-launch#2",
     "sisyphus-protocol#1",
     "sisyphus-protocol#2",
-    "sisyphus-protocol#4",
     "sisyphus-protocol#5",
     "sisyphus-protocol#6",
     "sisyphus-protocol#7",

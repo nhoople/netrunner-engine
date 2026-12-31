@@ -1,7 +1,4 @@
-/**
- * Midnight Sun set-defining keyword helpers (CR §10.10–10.12).
- * Sabotage, mark, and charge — used by Effect IR eval / host intents.
- */
+/** The keywords sabotage, charge, and mark (CR 10.10 to 10.12). */
 
 import { placePowerCounters } from "../counters/powerCounters.js";
 import { log } from "../setupAndEnd/createGame.js";

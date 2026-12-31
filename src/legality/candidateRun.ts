@@ -35,6 +35,7 @@ import {
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import {
   naviMumbaiBlocksPaidAbilities,
+  lacksGainedAbility,
   paidAbilitiesIncludingHosted,
 } from "../state/cardFlags/cardDeclarations.js";
 import {
@@ -123,6 +124,7 @@ export function addPaidWindowCandidates(
       }
       for (const ab of paidAbilitiesIncludingHosted(state, card)) {
         if (!abilityWindowOpen(ab)) continue;
+        if (lacksGainedAbility(card)) continue;
         if (abilityNeedsEncounter(ab) && !state.run?.encounter) continue;
         if (approachedIceMissesStipulation(state, ab)) continue;
         // CR 5.2.1 / 11.2_2_b_ii / 11.3_1_f_ii: a cost that begins with a

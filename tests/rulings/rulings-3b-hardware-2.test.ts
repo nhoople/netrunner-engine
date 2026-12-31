@@ -765,7 +765,7 @@ describe("Hippo (CR 6.5.7a, 6.5.9a, 6.2.7c, 6.9.4a, 4.4.4)", () => {
     expect(hippoAsks(s)).toBe(true);
   });
 
-  it.skip("Hippo: control, used on the next turn, it trashes HQ's outermost ice (ruling 2; filed, area 11, CR 8.5.10: Hippo goes to the heap and the ice stays installed)", () => {
+  it("Hippo: control, used on the next turn, it trashes HQ's outermost ice (ruling 2; CR 8.5.10)", () => {
     let s = finish(brokenOnHq()).state;
     s = breakOne(runTo(nextTurn(s), "hq", "ice-wall-2"));
     s = pick(s, /hippo-1/);
@@ -843,7 +843,7 @@ describe("Hippo (CR 6.5.7a, 6.5.9a, 6.2.7c, 6.9.4a, 4.4.4)", () => {
     return s;
   }
 
-  it.skip("Hippo: used on Tatu-Bola, it trashes it before it is passed, so the Corp cannot swap it or gain credits (ruling 4; filed, area 11, CR 6.2.7c: Tatu-Bola stays installed, Hippo goes to the heap and the swap is offered)", () => {
+  it("Hippo: used on Tatu-Bola, it trashes it before it is passed, so the Corp cannot swap it or gain credits (ruling 4; CR 6.2.7c)", () => {
     const start = tatuBola();
     const { credits } = start.corp;
     const s = pass(pick(start, /hippo-1/), (x) =>

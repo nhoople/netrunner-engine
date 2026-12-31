@@ -58,7 +58,6 @@ import {
   serversMatchingSpec,
 } from "../state/run/runStart.js";
 import { trashInstalledLegalTargets } from "../effects/hostingAndTrash/trashTargetsAndHooks.js";
-import { syncLongTermInvestment } from "../state/cardFlags/cardDeclarations.js";
 import { wasAbilityUsed } from "../state/turnAndActions/turn.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import {
@@ -407,14 +406,6 @@ function addClickActions(
   actions: Action[],
   step: TimingStepDef,
 ): void {
-  for (const card of Object.values(state.cards)) {
-    if (
-      card?.longTermInvestmentGainAbilityAtHostedCredits &&
-      !abilitiesSuppressed(state, card.id)
-    ) {
-      syncLongTermInvestment(state, card);
-    }
-  }
   if (step.kind === "action" && !state.run) {
     const p = state.activeSide === "corp" ? state.corp : state.runner;
     // Comet's second event costs no [click]; everything else is refused then.

@@ -945,7 +945,7 @@ describe("Sisyphus Protocol: when it triggers, and the encounter it forces (CR 6
       return s;
     }
 
-    it.skip("Sisyphus Protocol: ice trashed with Hippo is never passed, so passing the next Enigma is what triggers it (ruling 4; filed, area 11, CR 8.5.10: Hippo goes to the heap and the ice stays installed)", () => {
+    it("Sisyphus Protocol: ice trashed with Hippo is never passed, so passing the next Enigma is what triggers it (ruling 4; CR 8.5.10)", () => {
       let s = pick(outerBroken(), "hippo:hippo-1");
       expect(iceOf(s, "rd")).toEqual(["enigma-1"]);
       expect(defIds(s, s.corp.discardPile)).toContain("enigma");

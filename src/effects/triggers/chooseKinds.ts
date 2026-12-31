@@ -246,21 +246,18 @@ export function applyChooseKinds(
     }
 
     case "choose_install_cost_set_aside_access_shuffle": {
-      const costs = new Set<number>();
-      for (const id of state.runner.installed) {
+      // Khusyuk: any "install cost greater than 0", chosen as the instruction
+      // resolves (CR 1.15.1b), not only one that an installed card has: X is
+      // then 0. 1 to 9 always, and one more than the highest cost installed,
+      // so that X = 0 can be chosen whatever is installed.
+      const highest = Math.max(
+        9,
         // A facedown card has no install cost (CR 8.1.4a).
-        const c = withCharacteristics(state, id);
-        const cost = c?.installCost ?? 0;
-        if (cost > 0) costs.add(cost);
-      }
-      const costList = [...costs].sort((a, b) => a - b);
-      if (costList.length === 0) {
-        log(
-          state,
-          `${source.title} — no installed cards with install cost >0; X=0.`,
-        );
-        return { ok: true };
-      }
+        ...state.runner.installed.map(
+          (id) => (withCharacteristics(state, id)?.installCost ?? 0) + 1,
+        ),
+      );
+      const costList = Array.from({ length: highest }, (_, i) => i + 1);
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",

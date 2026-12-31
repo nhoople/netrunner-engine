@@ -49,6 +49,7 @@ import {
 import { canPayCost } from "../state/keywordsAndCredits/payability.js";
 import { noteCorpActionType } from "../state/turnAndActions/corpActionHooks.js";
 import { armNestedBreachIfPending } from "../state/access/access.js";
+import { lacksGainedAbility } from "../state/cardFlags/cardDeclarations.js";
 import { runnerIsTagged } from "../state/keywordsAndCredits/tags.js";
 import { agendaPointsFor } from "../state/turnAndActions/scoring.js";
 import {
@@ -883,6 +884,11 @@ export function usePaidAbility(
       `Need ${ability.requiresAdvancements}+ advancements on ${card.title}.`,
       [CR.paidAbility],
     );
+  }
+  if (lacksGainedAbility(card)) {
+    return fail(`${card.title} does not have that ability now.`, [
+      CR.staticGrant,
+    ]);
   }
   const threatNeed = requiredThreat(ability);
   if (threatNeed !== undefined) {

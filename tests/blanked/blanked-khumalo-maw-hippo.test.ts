@@ -97,7 +97,7 @@ describe("blanked Runner hardware and resource triggers (CR 9.12.1d)", () => {
   // Skipped as a finding: taking Hippo's offer trashes Hippo and leaves Ice
   // Wall installed, where the card removes Hippo from the game and trashes
   // the ice.
-  it.skip("Hippo: fully breaking the outermost ice of the attacked server lets the Runner remove Hippo from the game to trash that ice, and nothing once Hippo is blank (CR 9.12.1d) (filed, area 10)", () => {
+  it("Hippo: fully breaking the outermost ice of the attacked server lets the Runner remove Hippo from the game to trash that ice, and nothing once Hippo is blank (CR 9.12.1d)", () => {
     const { unblanked, blanked } = unblankedThenBlanked(
       () => {
         let s = newGame({ hq: ["ice-wall"], grip: ["hippo", "corroder"] });

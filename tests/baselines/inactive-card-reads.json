@@ -160,7 +160,6 @@
     "src/legality/candidateClicks.ts#addClickActions": [
       "hostAssetsOrAgendas",
       "hostsBioroidIceIgnoreInstallCost",
-      "longTermInvestmentGainAbilityAtHostedCredits",
       "paidAbilities"
     ],
     "src/legality/candidatePending.ts#collectPendingCandidates": [
@@ -265,10 +264,6 @@
     ],
     "src/state/cardFlags/cardDeclarations.ts#runnerHeapLocked": [
       "cardsCannotLeaveRunnerHeap"
-    ],
-    "src/state/cardFlags/cardDeclarations.ts#syncLongTermInvestment": [
-      "longTermInvestmentGainAbilityAtHostedCredits",
-      "paidAbilities"
     ],
     "src/state/cardFlags/staticFlags.ts#breachCreditGain": [
       "gainCreditsPerCardAccessedDuringBreach"
@@ -652,6 +647,9 @@
     "src/state/cardFlags/cardDeclarations.ts#hostLimitReason": [
       "hostAssetsOnly",
       "hostAssetsOrAgendas"
+    ],
+    "src/state/cardFlags/cardDeclarations.ts#lacksGainedAbility": [
+      "longTermInvestmentGainAbilityAtHostedCredits"
     ],
     "src/state/cardFlags/cardDeclarations.ts#paidAbilitiesIncludingHosted": [
       "paidAbilities"

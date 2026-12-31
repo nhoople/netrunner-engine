@@ -63,15 +63,18 @@ import type { GameState } from "../../state/types/game.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 /**
- * Bulwark, IP Block: whether the Runner has an installed card with
- * `subtype` (lower case). A facedown card has no subtypes (CR 8.1.4a).
+ * Bulwark, IP Block: whether the Runner has "an installed AI program": one
+ * with `subtype` (lower case) that is a program too. A facedown card has
+ * neither type nor subtype (CR 8.1.4a).
  */
-function runnerHasInstalledSubtype(state: GameState, subtype: string): boolean {
-  return state.runner.installed.some((id) =>
-    (withCharacteristics(state, id)?.subtypes ?? [])
-      .map((s) => s.toLowerCase())
-      .includes(subtype),
-  );
+function runnerHasInstalledProgram(state: GameState, subtype: string): boolean {
+  return state.runner.installed.some((id) => {
+    const card = withCharacteristics(state, id);
+    return (
+      card?.type === "program" &&
+      (card.subtypes ?? []).some((s) => s.toLowerCase() === subtype)
+    );
+  });
 }
 
 export function applyKeywordAndCreditKinds(
@@ -543,10 +546,6 @@ export function applyKeywordAndCreditKinds(
 
     case "take_any_hosted_credits": {
       const hosted = source?.hostedCredits ?? 0;
-      if (!source || hosted < 8) {
-        log(state, `Long-Term Investment — need ≥8 hosted credits.`);
-        return { ok: true };
-      }
       const options: { id: string; label: string; effect: Effect }[] = [];
       for (let n = 1; n <= hosted; n++) {
         options.push({
@@ -795,7 +794,7 @@ export function applyKeywordAndCreditKinds(
       const subtype = (action.subtype ?? "ai").toLowerCase();
       const amount = action.amount ?? 2;
       const side = action.side ?? "corp";
-      const has = runnerHasInstalledSubtype(state, subtype);
+      const has = runnerHasInstalledProgram(state, subtype);
       if (!has) {
         log(
           state,
@@ -1143,7 +1142,7 @@ export function applyKeywordAndCreditKinds(
     case "give_tags_if_runner_has_installed_subtype": {
       const subtype = (action.subtype ?? "ai").toLowerCase();
       const amount = action.amount ?? 1;
-      const has = runnerHasInstalledSubtype(state, subtype);
+      const has = runnerHasInstalledProgram(state, subtype);
       if (!has) {
         log(state, `IP Block — no installed ${subtype}; no tag.`);
         return { ok: true };
