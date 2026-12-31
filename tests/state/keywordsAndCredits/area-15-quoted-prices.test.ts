@@ -317,6 +317,8 @@ describe("a quoted price is the price paid (CR 1.16.1, 1.16.2)", () => {
       ...second,
       clicks: 0,
     });
+    // Comet's offer is for an event only.
+    expect(playActionPrice(s, "blue-level-clearance-1").clicks).toBe(2);
     expect(playActionPrice(s, "no-such-card")).toEqual({
       credits: 0,
       clicks: 0,

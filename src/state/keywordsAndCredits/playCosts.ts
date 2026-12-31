@@ -221,6 +221,7 @@ export function playActionPrice(
   const basicClick = !(card.type === "event" && state.turn.cometFreeEvent);
   for (const part of playCostParts(state, card, {
     basicClick,
+    // Stryker disable next-line ArrayDeclaration: equivalent: an id of no card changes no price
     trashedFirst: trashedFirst ? [trashedFirst] : [],
   })) {
     if ("effect" in part) {
@@ -264,6 +265,7 @@ function additionalCostWords(cost: Effect): string {
       return "trash an installed program";
     case "trash_hardware_additional_cost":
       return "trash an installed piece of hardware";
+    // Stryker disable next-line ConditionalExpression: equivalent: no card in the pinned card data gets here
     default:
       // Stryker disable next-line StringLiteral: equivalent: no card in the pinned card data gets here
       return "pay its own additional cost";
