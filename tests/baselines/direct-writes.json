@@ -150,6 +150,12 @@
       "file": "src/timing/graph/runInitiationSteps.ts",
       "property": "badPublicityFund",
       "reason": "CR audit 15b counts credit writes from today: the fund is set when a run begins and emptied when it ends (CR 10.6.3a, 10.6.3b)."
+    },
+    {
+      "date": "2026-12-31",
+      "file": "src/state/keywordsAndCredits/hostedCredits.ts",
+      "property": "hostedCredits",
+      "reason": "CR audit 15e: the write that takes credits off a card moved here from hostedCreditPrimitives.ts and keywordAndCreditKinds.ts, whose counts each fell by 1, so that every take also sees the credits a [trash] cost set aside (CR 9.5.5)."
     }
   ],
   "counts": {
@@ -224,10 +230,10 @@
       "deck": 1
     },
     "src/effects/keywordsAndCredits/hostedCreditPrimitives.ts": {
-      "hostedCredits": 2
+      "hostedCredits": 1
     },
     "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts": {
-      "hostedCredits": 2
+      "hostedCredits": 1
     },
     "src/effects/run/runKinds.ts": {
       "deck": 2,
@@ -345,6 +351,9 @@
       "deck": 1
     },
     "src/state/hostingAndTrash/trash.ts": {
+      "hostedCredits": 1
+    },
+    "src/state/keywordsAndCredits/hostedCredits.ts": {
       "hostedCredits": 1
     },
     "src/state/keywordsAndCredits/keywords.ts": {

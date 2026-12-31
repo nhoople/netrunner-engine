@@ -7694,11 +7694,7 @@
       ],
       "readers": [
         {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
-          "kinds": []
-        },
-        {
-          "site": "src/state/cardFlags/cardDeclarations.ts#syncLongTermInvestment",
+          "site": "src/state/cardFlags/cardDeclarations.ts#lacksGainedAbility",
           "kinds": []
         }
       ],
@@ -11515,7 +11511,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/actions/breakSubroutine.ts#breakSubroutine",
+          "site": "src/state/triggers/cardLifecycleHooks.ts#firstFullBreakThisTurnBy",
           "kinds": []
         },
         {
@@ -13551,10 +13547,6 @@
         },
         {
           "site": "src/state/cardFlags/cardDeclarations.ts#paidAbilitiesIncludingHosted",
-          "kinds": []
-        },
-        {
-          "site": "src/state/cardFlags/cardDeclarations.ts#syncLongTermInvestment",
           "kinds": []
         },
         {
@@ -19501,7 +19493,7 @@
           "kinds": []
         },
         {
-          "site": "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts#runnerHasInstalledSubtype",
+          "site": "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts#runnerHasInstalledProgram",
           "kinds": []
         },
         {
@@ -21798,6 +21790,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/keywordsAndCredits/costs.ts#returnSetAsideCredits",
+          "kinds": []
+        },
+        {
           "site": "src/state/keywordsAndCredits/costs.ts#returnSetAsidePower",
           "kinds": []
         },
@@ -23353,6 +23349,10 @@
           "kinds": []
         },
         {
+          "site": "src/effects/install/runnerInstallFromOtherZonesKinds.ts#paulesCafeDiscount",
+          "kinds": []
+        },
+        {
           "site": "src/effects/keywordsAndCredits/creditTally.ts#tallyCount",
           "kinds": []
         },
@@ -23366,6 +23366,10 @@
         },
         {
           "site": "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts#applyKeywordAndCreditKindsWhenSourceExists",
+          "kinds": []
+        },
+        {
+          "site": "src/effects/keywordsAndCredits/keywordAndCreditKinds.ts#runnerHasInstalledProgram",
           "kinds": []
         },
         {

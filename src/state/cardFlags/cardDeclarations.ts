@@ -62,7 +62,10 @@ import {
 } from "../access/candidateZones.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
 import { noteInlineConditional } from "../triggers/inlineConditionalHooks.js";
-import { uninstallCard } from "../uninstallAndPosition/uninstall.js";
+import {
+  isInstalled,
+  removeCardFromGame,
+} from "../uninstallAndPosition/uninstall.js";
 import { activeInPlayArea } from "../continuous/active.js";
 
 const noop = (side: Side) => fx.do({ kind: "gain_credits", side, amount: 0 });
@@ -653,17 +656,21 @@ export function noteSubroutineBrokenOnApIce(
 }
 
 export function onFullBreak(state: GameState, iceId: string): void {
-  const ice = state.cards[iceId];
-  if (state.turn.hippoFiredThisTurn || !ice) return;
-  const server = Object.values(state.servers).find((s) =>
-    s.ice.includes(iceId),
-  );
-  if (!server || server.ice[0] !== iceId) return;
+  // Only the attacked server's outermost ice meets the condition: ice of
+  // another server, encountered through Konjin, does not. The first time
+  // counts whether or not a Hippo was there to see it (CR 9.3.2b).
+  // Nor does an encounter outside a run ("during a run", CR 6.1.4b).
+  const run = state.run!;
+  if (run.encounterOutsideRun) return;
+  // Stryker disable next-line OptionalChaining: equivalent: the ice being encountered keeps the attacked server in play
+  if (state.servers[run.attackedServerId]?.ice[0] !== iceId) return;
+  if (state.turn.outermostIceFullyBrokenThisTurn) return;
+  state.turn.outermostIceFullyBrokenThisTurn = true;
+  const ice = state.cards[iceId]!;
   for (const id of state.runner.installed) {
     if (abilitiesSuppressed(state, id)) continue;
     const hippo = state.cards[id];
     if (!hippo?.mayRfgSelfToTrashOutermostIceOnFirstFullBreakEachTurn) continue;
-    state.turn.hippoFiredThisTurn = true;
     // Hippo waits beside the break's other abilities, and the Runner chooses
     // which resolves first (CR 9.2.8d, 9.6.2).
     noteInlineConditional(state, {
@@ -987,38 +994,16 @@ export function prepareTraceSpendOrder(state: GameState): void {
   if (sweep) state.trace.runnerSpendsFirst = true;
 }
 
-export function syncLongTermInvestment(
-  state: GameState,
-  card: CardInstance,
-): void {
-  void state;
-  const threshold = card.longTermInvestmentGainAbilityAtHostedCredits ?? 0;
-  if (threshold <= 0) return;
-  const id = `${card.id}:take-hosted`;
-  const ready = (card.hostedCredits ?? 0) >= threshold && card.rezzed;
-  const has = (card.paidAbilities ?? []).some((ability) => ability.id === id);
-  if (ready && !has) {
-    card.paidAbilities = [
-      ...(card.paidAbilities ?? []),
-      {
-        id,
-        label: "Take all hosted credits",
-        clickCost: 1,
-        creditCost: 0,
-        cost: { clicks: 1 },
-        windows: ["corp_action_paw"],
-        effect: fx.do({
-          kind: "take_hosted_credits",
-          amount: card.hostedCredits ?? 0,
-        }),
-      },
-    ];
-  }
-  if (!ready && has) {
-    card.paidAbilities = (card.paidAbilities ?? []).filter(
-      (ability) => ability.id !== id,
-    );
-  }
+/**
+ * Long-Term Investment: "If there are at least 8[credit] on" it, "it gains"
+ * its [click] ability. A static ability gives it only while the condition is
+ * met (CR 9.4.2), so below that the card does not have the ability.
+ */
+export function lacksGainedAbility(card: CardInstance): boolean {
+  return (
+    (card.hostedCredits ?? 0) <
+    (card.longTermInvestmentGainAbilityAtHostedCredits ?? 0)
+  );
 }
 
 export function paidAbilitiesIncludingHosted(
@@ -1202,16 +1187,17 @@ export function resolveDeclaration(
     return "ok";
   }
   if (optionId.startsWith("decl:hippo:")) {
-    const [, sourceId, iceId] = optionId.split(":");
-    if (sourceId) {
-      uninstallCard(state, sourceId, "removed-from-game");
-    }
-    const ice = iceId ? state.cards[iceId] : undefined;
-    if (ice) {
-      // Hippo is the Runner's card, so the Runner trashes the ice (CR 1.14.5).
-      trashCard(state, ice.id, { by: "runner" });
-      log(state, `${ice.title} is trashed.`);
-    }
+    const [, , sourceId, iceId] = optionId.split(":");
+    // "Remove this hardware from the game to trash that ice": without the
+    // cost, no trash (CR 1.16.11a).
+    // Stryker disable next-line StringLiteral: equivalent: the caller tells only "jackout" apart
+    if (!removeCardFromGame(state, sourceId!)) return "ok";
+    // Ice that has left its server, such as to HQ with Ankusa, is a new
+    // object and no longer "that ice" (CR 1.12.1, 1.12.2).
+    // Stryker disable next-line StringLiteral: equivalent: the caller tells only "jackout" apart
+    if (!isInstalled(state, iceId!)) return "ok";
+    // Hippo is the Runner's card, so the Runner trashes the ice (CR 1.14.5).
+    trashCard(state, iceId!, { by: "runner" });
     return "ok";
   }
   if (optionId.startsWith("decl:poly:")) {

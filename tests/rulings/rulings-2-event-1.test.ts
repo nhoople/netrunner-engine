@@ -1331,7 +1331,7 @@ function khusyukRun(withAsh: boolean): GameState {
       const ids = choiceIds(s);
       s = choose(
         s,
-        ids.find((id) => id.startsWith("khusyuk-cost")) ??
+        ids.find((id) => id === "khusyuk-cost:2") ??
           ids.find((id) => id.includes("khusyuk")) ??
           ids[0]!,
       );
@@ -1782,7 +1782,7 @@ describe("Khusyuk (follow-up)", () => {
         const ids = choiceIds(s);
         s = choose(
           s,
-          ids.find((id) => id.startsWith("khusyuk-cost")) ??
+          ids.find((id) => id === "khusyuk-cost:2") ??
             ids.find((id) => id.includes("khusyuk")) ??
             ids[0]!,
         );

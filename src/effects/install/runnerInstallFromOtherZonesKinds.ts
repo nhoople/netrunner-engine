@@ -976,7 +976,12 @@ function paulesCafeDiscount(state: GameState): number {
   return state.runner.installed.filter((id) => {
     // A facedown card is not unique and has no subtypes (CR 8.1.4a).
     const c = withCharacteristics(state, id);
-    return Boolean(c?.unique) && (c?.subtypes ?? []).includes("connection");
+    return (
+      c?.type === "resource" &&
+      Boolean(c.unique) &&
+      // Stryker disable next-line ArrayDeclaration: equivalent: a card with no subtypes is no connection either way
+      (c.subtypes ?? []).includes("connection")
+    );
   }).length;
 }
 

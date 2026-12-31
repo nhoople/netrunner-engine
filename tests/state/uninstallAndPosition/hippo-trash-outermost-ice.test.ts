@@ -123,7 +123,7 @@ describe("Hippo trashes the outermost ice it fully broke (CR 4.9.2, 1.19.1, 6.2.
     expect(s.pendingChoice!.options.length).toBe(2);
   });
 
-  it.skip("removing Hippo from the game puts it in the removed-from-game zone, not the heap or the rig (CR 4.9.2; filed, cut C: Hippo is trashed to the heap)", () => {
+  it("removing Hippo from the game puts it in the removed-from-game zone, not the heap or the rig (CR 4.9.2)", () => {
     const s = fullyBreakOutermostIce();
     const before = snapshot(s);
     const after = act(s, {
@@ -141,7 +141,7 @@ describe("Hippo trashes the outermost ice it fully broke (CR 4.9.2, 1.19.1, 6.2.
     expect(after.runner.discardPile, "not in the heap").not.toContain(HIPPO);
   });
 
-  it.skip("the ice Hippo names is trashed to Archives and no longer protects HQ (CR 1.19.1; filed, cut C: Ice Wall stays installed)", () => {
+  it("the ice Hippo names is trashed to Archives and no longer protects HQ (CR 1.19.1)", () => {
     const s = fullyBreakOutermostIce();
     const before = snapshot(s);
     const after = act(s, {
@@ -158,7 +158,7 @@ describe("Hippo trashes the outermost ice it fully broke (CR 4.9.2, 1.19.1, 6.2.
     expect(after.corp.discardPile).toContain(ICE_WALL);
   });
 
-  it.skip("the encounter ends and the run goes on to HQ and succeeds (CR 6.2.7c, 8.5.10, 6.6.6; filed, cut C: Hippo is trashed and the encounter goes on)", () => {
+  it("the encounter ends and the run goes on to HQ and succeeds (CR 6.2.7c, 8.5.10, 6.6.6)", () => {
     const s = fullyBreakOutermostIce();
     const { state, events } = takeAndFinishRun(s, {
       type: "choose_option",

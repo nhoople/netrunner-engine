@@ -2,6 +2,10 @@
  * Hosted-credit primitives. Common cases extracted from eval.ts so a take or
  * place is readable without the rest of the switch.
  */
+import {
+  creditsOnSource,
+  removeCreditsFromSource,
+} from "../../state/keywordsAndCredits/hostedCredits.js";
 import { loadCounters } from "../../state/keywordsAndCredits/loadAndEmpty.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import type { RuleCite } from "../../state/types/restrictions.js";
@@ -18,13 +22,13 @@ type PrimResult =
 function takeHostedCredits(ctx: EffectCtx, amount: number): PrimResult {
   const { state, sourceId } = ctx;
   const source = state.cards[sourceId]!;
-  const available = source.hostedCredits ?? 0;
-  const taken = Math.min(amount, available);
-  source.hostedCredits = available - taken;
+  const taken = removeCreditsFromSource(state, sourceId, amount);
   const side = source.side;
+  // Stryker disable next-line CallExpression: log text only; tests check the state, not the log (log-reading baseline)
   log(
     state,
-    `Take ${taken}¢ from ${source.title} (hosted ${source.hostedCredits}) (CR ${CR.gainCredits.number}).`,
+    // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+    `Take ${taken}¢ from ${source.title} (hosted ${creditsOnSource(state, sourceId)}) (CR ${CR.gainCredits.number}).`,
   );
   // "When it is empty" is checked at the next checkpoint (CR 9.6.7a).
   // Credits taken from a card are gained (CR 1.10.3a, 1.10.4a).
@@ -64,7 +68,8 @@ export function applyHostedCreditPrimitive(
           },
         },
       ];
-      for (let n = 1; n <= available; n++) {
+      // Any number may be 0 (CR 1.1.3).
+      for (let n = 0; n <= available; n++) {
         options.push({
           id: `take:${n}`,
           label: `Take ${n}¢ from ${source.title} (skip breach)`,

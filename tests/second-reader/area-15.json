@@ -217,7 +217,28 @@
     "10.9.1-daily-casts-fall-guy",
     "10.9.1-anthill-emptied",
     "10.9.1-toolkit-fall-guy-reload",
-    "10.10.1-charge-threshold"
+    "10.10.1-charge-threshold",
+    "1.16.11a-hippo-corroder",
+    "1.12.2-hippo-ankusa",
+    "1.15.2b-khusyuk-cost-nothing-has",
+    "9.4.2-long-term-investment",
+    "1.16.10b-obokata-ben-musashi-ive-had-worse",
+    "8.1.2e-valentao-raymond-flint",
+    "1.16.10b-greenmail-archer",
+    "9.6.14d-jemison-news-cycle",
+    "9.5.7b-jemison-false-lead",
+    "9.9.5a-qianju-two-lots",
+    "9.3.2b-hippo-konjin",
+    "9.3.2b-hippo-installed-after-first-break",
+    "8.1.4a-chiyashi-facedown-crypsis",
+    "9.5.5-ci-fund-take-all",
+    "9.5.5-sealed-vault-trash",
+    "1.1.3-bank-job-take-zero",
+    "9.12.3c-clyde-van-rite-empty-stack",
+    "9.12.4b-fully-operational-jinja",
+    "9.6.5a-hyperloop-extension",
+    "6.5.7a-ashigaru-utopia-shard",
+    "9.8.6-mass-driver-n-pot"
   ],
   "cases": [
     {
@@ -20821,6 +20842,2115 @@
           "observe": "runner.grip",
           "equals": 3,
           "why": "Being trashed by its own ability is not damage, and Respirocytes' 'The first time each turn you have no cards in your grip' was never met."
+        }
+      ]
+    },
+    {
+      "id": "1.16.11a-hippo-corroder",
+      "example": "1.16.11a-hippo-corroder",
+      "confidence": "derived",
+      "rules": [
+        "1.12.1",
+        "1.16.3",
+        "1.16.11a",
+        "1.19.1",
+        "4.9.2",
+        "6.2.7c",
+        "6.5.7a",
+        "8.2.1a",
+        "8.5.10",
+        "9.6.2",
+        "9.6.9",
+        "9.11.4f"
+      ],
+      "cards": [
+        "Hippo",
+        "Corroder",
+        "Ice Wall"
+      ],
+      "position": "The Runner's turn, during a run on HQ. HQ is protected by one piece of ice, a rezzed Ice Wall (strength 1, 1 subroutine, no advancement counters), which the Runner is encountering. The Runner has Hippo and Corroder (strength 2) installed, 5 credits and an empty heap. The Runner has not fully broken any ice this turn.",
+      "steps": [
+        {
+          "label": "break",
+          "do": "The Runner pays 1 credit to break Ice Wall's subroutine with Corroder."
+        },
+        {
+          "label": "hippo",
+          "do": "The Runner uses Hippo's ability."
+        }
+      ],
+      "expect": [
+        {
+          "at": "break",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Corroder: \"Interface → 1[credit]: Break 1 barrier subroutine.\" Its strength (2) is at least Ice Wall's (1). 5 - 1 = 4."
+        },
+        {
+          "at": "break",
+          "observe": "zone(Ice Wall)",
+          "equals": "ice:HQ",
+          "why": "Hippo's ability is optional (\"you may\", CR 9.6.9) and is only pending after the break (CR 9.6.2), so Ice Wall has not moved yet."
+        },
+        {
+          "at": "break",
+          "observe": "zone(Hippo)",
+          "equals": "rig",
+          "why": "Hippo's ability is pending, not resolved (CR 9.6.2)."
+        },
+        {
+          "at": "hippo",
+          "observe": "legal(hippo)",
+          "equals": true,
+          "why": "Hippo: \"The first time each turn you fully break the outermost piece of ice protecting the attacked server during a run, you may remove this hardware from the game to trash that ice.\" Breaking Ice Wall's only subroutine fully breaks it (CR 6.5.7a). It is the only ice protecting HQ, so it is the outermost, and this is the first time this turn."
+        },
+        {
+          "at": "hippo",
+          "observe": "zone(Hippo)",
+          "equals": "removed",
+          "why": "\"you may remove this hardware from the game to trash that ice\" is a nested cost in the form \"[player] may [cost] to [instructions]\" (CR 1.16.11a). Paying it moves Hippo to the removed-from-game zone (CR 4.9.2). Removing from the game is not trashing (CR 8.2.1a), so Hippo does not go to the heap."
+        },
+        {
+          "at": "hippo",
+          "observe": "runner.heap",
+          "equals": 0,
+          "why": "Hippo is removed from the game, not trashed (CR 4.9.2, 8.2.1a), and no other Runner card moves. The heap was empty."
+        },
+        {
+          "at": "hippo",
+          "observe": "zone(Ice Wall)",
+          "equals": "archives",
+          "why": "The cost was paid, so the instruction \"trash that ice\" resolves (CR 1.16.11a). Trashing moves a card to its owner's discard pile (CR 1.19.1)."
+        },
+        {
+          "at": "hippo",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Hippo's cost is removing itself from the game. No credits are part of it."
+        },
+        {
+          "at": "hippo",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 6.2.7c: \"If a piece of ice is uninstalled or derezzed while it is being encountered, the Encounter Phase ends and the run continues to the Movement Phase.\" CR 8.5.10 says the same: the Runner passes the position and the run continues."
+        }
+      ]
+    },
+    {
+      "id": "1.12.2-hippo-ankusa#a",
+      "example": "1.12.2-hippo-ankusa",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.4",
+        "1.12.1",
+        "1.12.2",
+        "1.12.2a",
+        "1.15.2c",
+        "1.15.3",
+        "1.16.11a",
+        "4.9.2",
+        "6.5.7a",
+        "6.5.7b",
+        "8.5.10",
+        "9.1.4",
+        "9.2.8d",
+        "9.2.8f",
+        "9.6.2",
+        "9.6.9a",
+        "9.6.10",
+        "9.11.4f"
+      ],
+      "cards": [
+        "Hippo",
+        "Ankusa",
+        "Ice Wall"
+      ],
+      "position": "The Runner's turn, during a run on HQ. HQ is protected by one piece of ice, a rezzed Ice Wall (strength 1, 1 subroutine, no advancement counters), which the Runner is encountering. The Runner has Hippo and Ankusa installed; Ankusa (printed strength 0) has already been raised to strength 1 for this encounter. After that raise the Runner has 5 credits. The heap is empty, and the Runner has not fully broken any ice this turn.",
+      "steps": [
+        {
+          "label": "break",
+          "do": "The Runner pays 2 credits to break Ice Wall's subroutine with Ankusa. Read before either pending ability is triggered."
+        },
+        {
+          "label": "ankusa",
+          "do": "The Runner triggers and resolves Ankusa's ability first."
+        },
+        {
+          "label": "hippo",
+          "do": "The Runner then triggers Hippo's ability and pays its cost."
+        }
+      ],
+      "expect": [
+        {
+          "at": "break",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "Ankusa: \"Interface → 2[credit]: Break 1 barrier subroutine.\" Its strength (1) equals Ice Wall's (1). 5 - 2 = 3."
+        },
+        {
+          "at": "break",
+          "observe": "zone(Ice Wall)",
+          "equals": "ice:HQ",
+          "why": "Breaking the only subroutine fully breaks Ice Wall for the Runner (CR 6.5.7a) and for Ankusa (CR 6.5.7b), so both abilities become pending in the next reaction window (CR 9.6.2). A pending instance waits for its controller to trigger it, so nothing has moved yet."
+        },
+        {
+          "at": "break",
+          "observe": "zone(Hippo)",
+          "equals": "rig",
+          "why": "Hippo's ability is pending, not resolved (CR 9.6.2), and it is optional (\"you may\")."
+        },
+        {
+          "at": "ankusa",
+          "observe": "zone(Ice Wall)",
+          "equals": "hq",
+          "why": "Ankusa: \"Whenever this program fully breaks a barrier, add that barrier to HQ.\" The Runner may trigger their pending abilities in any order (CR 9.2.8d), and the step has Ankusa first."
+        },
+        {
+          "at": "ankusa",
+          "observe": "zone(Hippo)",
+          "equals": "rig",
+          "why": "Each triggered ability is fully resolved before another is chosen (CR 9.2.8d). Hippo is still installed and active, so its instance is still pending (CR 9.6.10 removes an instance only when the ability becomes inactive)."
+        },
+        {
+          "at": "hippo",
+          "observe": "legal(hippo)",
+          "equals": true,
+          "why": "Inferred. Hippo's instance stays pending: Hippo is still active (CR 9.6.10), and the reaction window did not open \"due to a timing structure beginning\", so CR 9.2.8f does not close it when the encounter ends (CR 8.5.10 lets the open window complete). The ability is \"you may [cost] to [instructions]\" (CR 1.16.11a): the choice to pay is the Runner's (CR 9.11.4f), and no rule stops a player paying a nested cost whose instruction can then do nothing (CR 1.2.4, 1.15.3; the Mayfly example under CR 9.1.4 resolves an ability \"with nothing to trash\"). Rejected readings: (1) the cost cannot be paid because \"that ice\" can no longer be trashed; (2) Hippo's pending instance is lost once the encounter with Ice Wall has ended."
+        },
+        {
+          "at": "hippo",
+          "observe": "zone(Hippo)",
+          "equals": "removed",
+          "why": "Paying \"remove this hardware from the game\" moves Hippo to the removed-from-game zone (CR 4.9.2, 1.16.11a). Same inference as legal(hippo): the rejected readings leave Hippo in the rig."
+        },
+        {
+          "at": "hippo",
+          "observe": "zone(Ice Wall)",
+          "equals": "hq",
+          "why": "CR 1.12.1: when a card moves from one zone to another it becomes a new object. CR 1.12.2: \"Restrictions and effects on a card or counter only apply for as long as that card or counter remains the same object.\" The Ice Wall that was fully broken no longer exists, and only the ability that moved a card can follow it (CR 1.12.2a: that was Ankusa, not Hippo). A card in HQ is also not a valid thing for \"that ice\" to act on (CR 1.15.2c, 1.15.3). So \"trash that ice\" does nothing (CR 1.2.4)."
+        },
+        {
+          "at": "hippo",
+          "observe": "runner.heap",
+          "equals": 0,
+          "why": "Hippo is removed from the game, not trashed (CR 4.9.2), and nothing else of the Runner's moves. The heap was empty."
+        }
+      ]
+    },
+    {
+      "id": "1.12.2-hippo-ankusa#b",
+      "example": "1.12.2-hippo-ankusa",
+      "confidence": "derived",
+      "rules": [
+        "1.2.4",
+        "1.12.1",
+        "1.12.2",
+        "1.12.2a",
+        "1.15.2c",
+        "1.15.3",
+        "1.16.11a",
+        "4.9.2",
+        "6.5.7a",
+        "6.5.7b",
+        "8.5.10",
+        "9.1.4",
+        "9.2.8d",
+        "9.2.8f",
+        "9.6.2",
+        "9.6.9a",
+        "9.6.10",
+        "9.11.4f"
+      ],
+      "cards": [
+        "Hippo",
+        "Ankusa",
+        "Ice Wall"
+      ],
+      "position": "The Runner's turn, during a run on HQ. HQ is protected by one piece of ice, a rezzed Ice Wall (strength 1, 1 subroutine, no advancement counters), which the Runner is encountering. The Runner has Hippo and Ankusa installed; Ankusa (printed strength 0) has already been raised to strength 1 for this encounter. After that raise the Runner has 5 credits. The heap is empty, and the Runner has not fully broken any ice this turn.",
+      "steps": [
+        {
+          "label": "break",
+          "do": "The Runner pays 2 credits to break Ice Wall's subroutine with Ankusa. Read before either pending ability is triggered."
+        },
+        {
+          "label": "ankusa",
+          "do": "The Runner triggers and resolves Ankusa's ability first."
+        },
+        {
+          "label": "hippo",
+          "do": "The Runner then declines Hippo's ability (does not pay its cost, or passes with it still pending)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "break",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "Ankusa: \"Interface → 2[credit]: Break 1 barrier subroutine.\" Its strength (1) equals Ice Wall's (1). 5 - 2 = 3."
+        },
+        {
+          "at": "break",
+          "observe": "zone(Ice Wall)",
+          "equals": "ice:HQ",
+          "why": "Breaking the only subroutine fully breaks Ice Wall for the Runner (CR 6.5.7a) and for Ankusa (CR 6.5.7b), so both abilities become pending in the next reaction window (CR 9.6.2). A pending instance waits for its controller to trigger it, so nothing has moved yet."
+        },
+        {
+          "at": "break",
+          "observe": "zone(Hippo)",
+          "equals": "rig",
+          "why": "Hippo's ability is pending, not resolved (CR 9.6.2), and it is optional (\"you may\")."
+        },
+        {
+          "at": "ankusa",
+          "observe": "zone(Ice Wall)",
+          "equals": "hq",
+          "why": "Ankusa: \"Whenever this program fully breaks a barrier, add that barrier to HQ.\" The Runner may trigger their pending abilities in any order (CR 9.2.8d), and the step has Ankusa first."
+        },
+        {
+          "at": "ankusa",
+          "observe": "zone(Hippo)",
+          "equals": "rig",
+          "why": "Each triggered ability is fully resolved before another is chosen (CR 9.2.8d). Hippo is still installed and active, so its instance is still pending (CR 9.6.10 removes an instance only when the ability becomes inactive)."
+        },
+        {
+          "at": "hippo",
+          "observe": "zone(Hippo)",
+          "equals": "rig",
+          "why": "Hippo's ability is optional (\"you may\"). CR 9.6.9a: \"Players are not required to trigger optional conditional abilities.\" The cost is not paid, so Hippo stays installed."
+        },
+        {
+          "at": "hippo",
+          "observe": "zone(Ice Wall)",
+          "equals": "hq",
+          "why": "Ankusa: \"Whenever this program fully breaks a barrier, add that barrier to HQ.\" Nothing after that acts on the card in HQ (CR 1.12.1, 1.12.2)."
+        },
+        {
+          "at": "hippo",
+          "observe": "runner.heap",
+          "equals": 0,
+          "why": "No Runner card was trashed. The heap was empty."
+        }
+      ]
+    },
+    {
+      "id": "1.15.2b-khusyuk-cost-nothing-has#a",
+      "example": "1.15.2b-khusyuk-cost-nothing-has",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.4",
+        "1.15.1b",
+        "1.15.2b"
+      ],
+      "cards": [
+        "Khusyuk",
+        "Corroder",
+        "Hedge Fund"
+      ],
+      "position": "The Runner's turn. The Runner's only installed card is Corroder (printed install cost 2). R&D has no ice and 10 cards; in this writing all 10 are Hedge Fund (an operation with no trash cost, so an accessed card is neither stolen nor trashed). The Runner plays Khusyuk and the run on R&D is successful.",
+      "steps": [
+        {
+          "label": "choose",
+          "do": "For Khusyuk's ability, the Runner chooses an install cost of 5."
+        }
+      ],
+      "expect": [
+        {
+          "at": "choose",
+          "observe": "legal(choose)",
+          "equals": true,
+          "why": "Inferred. Khusyuk: \"choose an install cost greater than 0[credit].\" The only stated requirement is \"greater than 0\". CR 1.15.1b: choosing a number is not announcing a target, so the validity test for targets (CR 1.15.2b) does not narrow it to costs that an installed card has. Rejected reading: the Runner may only choose an install cost printed on at least one of their installed cards."
+        },
+        {
+          "at": "choose",
+          "observe": "setAside",
+          "equals": 0,
+          "why": "Not a README key: the number of cards the Corp set aside from R&D while Khusyuk resolved. Khusyuk: \"The Corp sets aside the top X cards of R&D faceup, where X is equal to the number of your installed cards with that printed install cost, up to 6.\" No installed card has a printed install cost of 5 (Corroder's is 2), so X = 0."
+        },
+        {
+          "at": "choose",
+          "observe": "accessed",
+          "equals": [],
+          "why": "Khusyuk: \"instead of breaching R&D, ... Access 1 of the set-aside cards.\" There is no breach, and with no set-aside cards the access cannot be carried out, so that part is ignored (CR 1.2.4)."
+        },
+        {
+          "at": "choose",
+          "observe": "corp.rd",
+          "equals": 10,
+          "why": "Number of cards in R&D. No card was set aside, accessed or moved; shuffling changes no count."
+        }
+      ]
+    },
+    {
+      "id": "1.15.2b-khusyuk-cost-nothing-has#b",
+      "example": "1.15.2b-khusyuk-cost-nothing-has",
+      "confidence": "derived",
+      "rules": [
+        "1.15.1b"
+      ],
+      "cards": [
+        "Khusyuk",
+        "Corroder",
+        "Hedge Fund"
+      ],
+      "position": "The Runner's turn. The Runner's only installed card is Corroder (printed install cost 2). R&D has no ice and 10 cards; in this writing all 10 are Hedge Fund (an operation with no trash cost, so an accessed card is neither stolen nor trashed). The Runner plays Khusyuk and the run on R&D is successful.",
+      "steps": [
+        {
+          "label": "choose",
+          "do": "For Khusyuk's ability, the Runner chooses an install cost of 2."
+        }
+      ],
+      "expect": [
+        {
+          "at": "choose",
+          "observe": "legal(choose)",
+          "equals": true,
+          "why": "Khusyuk: \"choose an install cost greater than 0[credit].\" 2 is greater than 0."
+        },
+        {
+          "at": "choose",
+          "observe": "setAside",
+          "equals": 1,
+          "why": "Not a README key: the number of cards the Corp set aside from R&D while Khusyuk resolved. \"X is equal to the number of your installed cards with that printed install cost, up to 6.\" Corroder is the one installed card with a printed install cost of 2 (Khusyuk itself is an event being played, not an installed card), so X = 1."
+        },
+        {
+          "at": "choose",
+          "observe": "accessed",
+          "equals": [
+            "Hedge Fund"
+          ],
+          "why": "Khusyuk: \"Access 1 of the set-aside cards.\" One card is set aside, and it is a Hedge Fund."
+        },
+        {
+          "at": "choose",
+          "observe": "corp.rd",
+          "equals": 10,
+          "why": "Number of cards in R&D. Khusyuk: \"The Corp shuffles the set-aside cards into R&D.\" The accessed Hedge Fund cannot be stolen and has no trash cost, so it goes back: 9 + 1 = 10."
+        }
+      ]
+    },
+    {
+      "id": "9.4.2-long-term-investment#a",
+      "example": "9.4.2-long-term-investment",
+      "confidence": "derived",
+      "rules": [
+        "9.3.5",
+        "9.4.1",
+        "9.4.2"
+      ],
+      "cards": [
+        "Long-Term Investment"
+      ],
+      "position": "The Corp's turn, at the first action window of its action phase: 3 clicks, 5 credits. A rezzed Long-Term Investment holds 6 credits, counting the 2 placed when this turn began.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Corp tries to use Long-Term Investment's click ability."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": false,
+          "why": "Long-Term Investment: \"When your turn begins, place 2[credit] on Long-Term Investment. If there are at least 8[credit] on Long-Term Investment, it gains '[click]: Take any number of credits from Long-Term Investment.'\" It holds 6, fewer than 8, so the static condition is not met and the card does not have the ability (CR 9.4.2)."
+        },
+        {
+          "at": "use",
+          "observe": "corp.clicks",
+          "equals": 3,
+          "why": "No ability was used, so no click was spent."
+        },
+        {
+          "at": "use",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "No credits were taken."
+        },
+        {
+          "at": "use",
+          "observe": "counters(Long-Term Investment,credit)",
+          "equals": 6,
+          "why": "No credits were taken from the 6 it holds."
+        }
+      ]
+    },
+    {
+      "id": "9.4.2-long-term-investment#b",
+      "example": "9.4.2-long-term-investment",
+      "confidence": "inferred",
+      "rules": [
+        "1.16.9",
+        "9.3.5",
+        "9.4.1",
+        "9.4.2",
+        "9.4.4",
+        "9.5.2a",
+        "9.5.4",
+        "9.10.1"
+      ],
+      "cards": [
+        "Long-Term Investment"
+      ],
+      "position": "The Corp's turn, at the first action window of its action phase: 3 clicks, 5 credits. A rezzed Long-Term Investment holds 8 credits, counting the 2 placed when this turn began.",
+      "steps": [
+        {
+          "label": "take",
+          "do": "The Corp uses Long-Term Investment's click ability and takes 3 credits from it."
+        },
+        {
+          "label": "again",
+          "do": "At its next action window (the one right after), the Corp tries to use that ability again."
+        }
+      ],
+      "expect": [
+        {
+          "at": "take",
+          "observe": "legal(take)",
+          "equals": true,
+          "why": "Long-Term Investment: \"When your turn begins, place 2[credit] on Long-Term Investment. If there are at least 8[credit] on Long-Term Investment, it gains '[click]: Take any number of credits from Long-Term Investment.'\" It holds 8, so it has the ability, and \"any number\" allows 3."
+        },
+        {
+          "at": "take",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "The trigger cost is [click] (CR 1.16.9). 3 - 1 = 2."
+        },
+        {
+          "at": "take",
+          "observe": "corp.credits",
+          "equals": 8,
+          "why": "5 + 3 taken = 8. The ability is independent of its source once its cost is paid (CR 9.5.4), so it finishes even though the card holds fewer than 8 as the credits leave."
+        },
+        {
+          "at": "take",
+          "observe": "counters(Long-Term Investment,credit)",
+          "equals": 5,
+          "why": "8 - 3 = 5."
+        },
+        {
+          "at": "again",
+          "observe": "legal(again)",
+          "equals": false,
+          "why": "Inferred. \"If there are at least 8[credit] on Long-Term Investment, it gains ...\" is a declaration with a static condition, so it is a static ability: it applies continuously and only while its condition is met (CR 9.3.5, 9.4.1, 9.4.2), and has no duration (CR 9.4.4). The card now holds 5, so it no longer has the click ability. Rejected reading: the sentence is an instruction of the \"When your turn begins\" ability, checked once after the placement, so that the gained ability stays for the turn. A lingering effect needs a duration stated by the instruction that creates it (CR 9.10.1), and this text states none."
+        },
+        {
+          "at": "again",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "The second use is not possible, so no further click is spent."
+        },
+        {
+          "at": "again",
+          "observe": "corp.credits",
+          "equals": 8,
+          "why": "Nothing more is taken."
+        },
+        {
+          "at": "again",
+          "observe": "counters(Long-Term Investment,credit)",
+          "equals": 5,
+          "why": "Nothing more is taken."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-obokata-ben-musashi-ive-had-worse",
+      "example": "1.16.10b-obokata-ben-musashi-ive-had-worse",
+      "confidence": "derived",
+      "rules": [
+        "1.16.3",
+        "1.16.10b",
+        "1.16.10c",
+        "1.17.1",
+        "9.1.8b",
+        "10.4.2a",
+        "10.4.3",
+        "10.4.4"
+      ],
+      "cards": [
+        "Obokata Protocol",
+        "Ben Musashi",
+        "I've Had Worse",
+        "Sure Gamble",
+        "Corroder"
+      ],
+      "position": "The Runner is accessing Obokata Protocol in the root of a remote server. That root also holds a rezzed Ben Musashi, already accessed and not trashed. The grip holds exactly 6 cards: 1 I've Had Worse and 5 copies of Sure Gamble. The heap is empty. The top 3 cards of the stack are 3 copies of Corroder; more cards, none of them Corroder, lie under them. The Runner has 0 credits and an empty score area.",
+      "steps": [
+        {
+          "label": "steal",
+          "do": "The Runner chooses to steal Obokata Protocol and pays every additional cost; everything pending then resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "steal",
+          "observe": "legal(steal)",
+          "equals": true,
+          "why": "Obokata Protocol: \"As an additional cost to steal Obokata Protocol, the Runner must suffer 4 net damage.\" Ben Musashi: \"As an additional cost to steal an agenda from this server or its root, the Runner must suffer 2 net damage.\" CR 1.16.10b: all additional costs are paid at once, so 6 net damage. The grip has 6 cards, and the Runner is flatlined only by \"more damage than the number of cards in their grip\" (CR 10.4.4)."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.heap",
+          "equals": 6,
+          "why": "CR 1.16.10b example: with Obokata Protocol and Ben Musashi the Runner must \"suffer 6 net damage all at once\". Each point trashes 1 random card from the grip (CR 10.4.2a), simultaneously (CR 10.4.3): all 6 cards of the grip. The cards drawn afterwards do not go to the heap."
+        },
+        {
+          "at": "steal",
+          "observe": "zone(I've Had Worse)",
+          "equals": "heap",
+          "why": "All 6 grip cards are trashed by the 6 net damage, so the random choice does not matter."
+        },
+        {
+          "at": "steal",
+          "observe": "zone(Sure Gamble)",
+          "equals": "heap",
+          "why": "True of every one of the 5 copies: all 6 grip cards are trashed by the 6 net damage paid at once (CR 1.16.10b, 10.4.3). Paying 4 and then 2 with a draw between would leave some other mix."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "I've Had Worse: \"Whenever I've Had Worse is trashed by taking net or meat damage, draw 3 cards.\" CR 1.16.10b example: \"After all costs have been paid, abilities that meet their trigger conditions from the paying of any of those costs, such as I've Had Worse or Order of Sol, can then resolve as applicable.\" The grip is empty after the damage, then 3 cards are drawn."
+        },
+        {
+          "at": "steal",
+          "observe": "zone(Corroder)",
+          "equals": "grip",
+          "why": "True of all 3 copies: they were the top 3 cards of the stack and are the 3 cards drawn for I've Had Worse. The grip is exactly these 3."
+        },
+        {
+          "at": "steal",
+          "observe": "zone(Obokata Protocol)",
+          "equals": "runner-score",
+          "why": "The additional costs were paid in full, so the steal happens (CR 1.16.10b), after the checkpoint that follows the payment (CR 1.16.3, 1.16.10c)."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.score",
+          "equals": 3,
+          "why": "Obokata Protocol is worth 3 agenda points and is the only agenda in the Runner's score area (CR 1.17.1)."
+        },
+        {
+          "at": "steal",
+          "observe": "game.over",
+          "equals": false,
+          "why": "Not a README key: whether the game has ended. 6 damage against 6 cards in the grip is not \"more damage than the number of cards in their grip\" (CR 10.4.4), so the Runner is not flatlined, and 3 agenda points do not win."
+        }
+      ]
+    },
+    {
+      "id": "8.1.2e-valentao-raymond-flint",
+      "example": "8.1.2e-valentao-raymond-flint",
+      "confidence": "derived",
+      "rules": [
+        "1.16.3",
+        "1.16.10b",
+        "8.1.1",
+        "8.1.2e",
+        "9.6.5a",
+        "9.6.5b",
+        "10.3.2",
+        "10.3.4"
+      ],
+      "cards": [
+        "Valentão",
+        "Raymond Flint"
+      ],
+      "position": "The Runner's turn, during a run on R&D. R&D is protected only by an unrezzed Valentão, which the Runner is approaching. The Corp has 7 credits, 0 bad publicity and 2 cards in HQ. The Runner has Raymond Flint installed and 0 tags.",
+      "steps": [
+        {
+          "label": "rez",
+          "do": "The Corp rezzes Valentão, paying its rez cost and taking 1 bad publicity as its additional cost."
+        },
+        {
+          "label": "access",
+          "do": "Raymond Flint's ability resolves, and the first access of its breach of HQ is reached. Read while that card is being accessed."
+        }
+      ],
+      "expect": [
+        {
+          "at": "rez",
+          "observe": "legal(rez)",
+          "equals": true,
+          "why": "Valentão has rez cost 5 and \"As an additional cost to rez this ice, take 1 bad publicity or remove 1 tag.\" The Corp has 7 credits and can take 1 bad publicity (the Runner has no tag to remove, so that is the only way to pay)."
+        },
+        {
+          "at": "access",
+          "observe": "corp.credits",
+          "equals": 2,
+          "why": "CR 1.16.10b: \"A player must pay all additional costs simultaneously with the cost that is being added to.\" The 5 credits are paid with the bad publicity, before Raymond Flint can trigger. 7 - 5 = 2."
+        },
+        {
+          "at": "access",
+          "observe": "corp.badPublicity",
+          "equals": 1,
+          "why": "The additional cost is taking 1 bad publicity. 0 + 1 = 1."
+        },
+        {
+          "at": "access",
+          "observe": "rezzed(Valentão)",
+          "equals": false,
+          "why": "CR 8.1.2e: \"the Corp pays its rez cost (accounting for any modifiers or additional costs), a checkpoint occurs (as required by rule 10.3.4), then the Corp turns the card faceup.\" Raymond Flint (\"Whenever the Corp takes bad publicity, breach HQ.\") becomes pending at that checkpoint, and its reaction window \"is fully resolved and closed before the game proceeds\" (CR 9.6.5a). So the breach happens while Valentão is still facedown, which is unrezzed (CR 8.1.1). The Tranquility Home Grid example under CR 9.6.5b has the same order."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-greenmail-archer#a",
+      "example": "1.16.10b-greenmail-archer",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.10b"
+      ],
+      "cards": [
+        "Greenmail",
+        "Archer"
+      ],
+      "position": "The Runner's turn, during a run on R&D. R&D is protected only by an unrezzed Archer, which the Runner is approaching. Greenmail is the only card in the Corp's score area. The Corp has 3 credits.",
+      "steps": [
+        {
+          "label": "rez",
+          "do": "The Corp tries to rez Archer, forfeiting Greenmail."
+        }
+      ],
+      "expect": [
+        {
+          "at": "rez",
+          "observe": "legal(rez)",
+          "equals": false,
+          "why": "Archer has rez cost 4 and \"As an additional cost to rez this ice, forfeit 1 agenda.\" CR 1.16.10b: \"If they cannot pay for all of the costs at once, then they do not pay any of the costs and the corresponding effects cannot occur.\" The Corp has 3 credits. Greenmail ruling (2025-06-30, on Biawak): \"The Corp must pay the rez cost of Biawak all at once. Greenmail's ability will only give the Corp 4[credit] after they finish paying the entire cost.\""
+        },
+        {
+          "at": "rez",
+          "observe": "corp.credits",
+          "equals": 3,
+          "why": "No cost is paid (CR 1.16.10b), and Greenmail is not forfeited, so it gives nothing."
+        },
+        {
+          "at": "rez",
+          "observe": "zone(Greenmail)",
+          "equals": "corp-score",
+          "why": "CR 1.16.10b: none of the costs is paid, so Greenmail is not forfeited."
+        },
+        {
+          "at": "rez",
+          "observe": "rezzed(Archer)",
+          "equals": false,
+          "why": "The cost cannot be paid, so Archer is not rezzed (CR 1.16.1)."
+        }
+      ]
+    },
+    {
+      "id": "1.16.10b-greenmail-archer#b",
+      "example": "1.16.10b-greenmail-archer",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.3",
+        "1.16.10b",
+        "4.9.3",
+        "8.1.2e",
+        "8.2.5",
+        "9.1.8g"
+      ],
+      "cards": [
+        "Greenmail",
+        "Archer"
+      ],
+      "position": "The Runner's turn, during a run on R&D. R&D is protected only by an unrezzed Archer, which the Runner is approaching. Greenmail is the only card in the Corp's score area. The Corp has 4 credits.",
+      "steps": [
+        {
+          "label": "rez",
+          "do": "The Corp rezzes Archer, forfeiting Greenmail; everything pending then resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "rez",
+          "observe": "legal(rez)",
+          "equals": true,
+          "why": "Archer has rez cost 4 and \"As an additional cost to rez this ice, forfeit 1 agenda.\" The Corp has 4 credits and an agenda to forfeit, so it can pay everything at once (CR 1.16.10b)."
+        },
+        {
+          "at": "rez",
+          "observe": "corp.credits",
+          "equals": 4,
+          "why": "4 - 4 for the rez cost = 0. Then Greenmail: \"When you forfeit this agenda, gain 4[credit].\" It resolves after the whole cost is paid (CR 1.16.3; Greenmail ruling 2025-06-30), and its ability stays active for that instance although the card has left the score area (CR 9.1.8g). 0 + 4 = 4."
+        },
+        {
+          "at": "rez",
+          "observe": "zone(Greenmail)",
+          "equals": "removed",
+          "why": "CR 8.2.5: \"To forfeit an agenda is to move it from a player's score area to the removed-from-game zone.\" (also CR 4.9.3)."
+        },
+        {
+          "at": "rez",
+          "observe": "corp.score",
+          "equals": 0,
+          "why": "CR 8.2.5: \"its agenda points no longer contribute to that player's score\". Greenmail was the only agenda."
+        },
+        {
+          "at": "rez",
+          "observe": "rezzed(Archer)",
+          "equals": true,
+          "why": "After the cost is paid and the checkpoint and its reaction window are done, the Corp turns Archer faceup (CR 8.1.2e)."
+        }
+      ]
+    },
+    {
+      "id": "9.6.14d-jemison-news-cycle",
+      "example": "9.6.14d-jemison-news-cycle",
+      "confidence": "derived",
+      "rules": [
+        "1.16.3",
+        "1.16.10b",
+        "1.17.1",
+        "1.18.2",
+        "8.2.5",
+        "8.6.7b",
+        "8.6.7f",
+        "8.6.7g",
+        "9.6.2",
+        "9.6.5a",
+        "9.6.14c",
+        "9.6.14d",
+        "10.3.4"
+      ],
+      "cards": [
+        "Jemison Astronautics: Sacrifice. Audacity. Success.",
+        "24/7 News Cycle",
+        "Hostile Takeover",
+        "Ice Wall"
+      ],
+      "position": "The Corp's turn, at an action window. The Corp's identity is Jemison Astronautics: Sacrifice. Audacity. Success. The Corp has 3 clicks, 5 credits, 0 bad publicity, and 24/7 News Cycle in HQ. Its score area holds two copies of Hostile Takeover (1 agenda point each) and nothing else. The only installed card on either side is an unrezzed Ice Wall with no counters.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp spends a click to play 24/7 News Cycle (play cost 0), forfeiting one Hostile Takeover as its additional cost. Read after the cost is paid and before Jemison's pending ability is triggered."
+        },
+        {
+          "label": "pending",
+          "do": "Everything pending from paying that cost resolves: Jemison's ability, with Ice Wall as the card."
+        },
+        {
+          "label": "resolve",
+          "do": "24/7 News Cycle resolves on the other Hostile Takeover and is trashed."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "Playing an operation is a basic action costing a click. 3 - 1 = 2."
+        },
+        {
+          "at": "play",
+          "observe": "corp.score",
+          "equals": 1,
+          "why": "24/7 News Cycle: \"As an additional cost to play 24/7 News Cycle, forfeit an agenda.\" It is paid with the play cost (CR 1.16.10b, 8.6.7b). The forfeited Hostile Takeover no longer counts (CR 8.2.5), leaving one worth 1 point."
+        },
+        {
+          "at": "play",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "The play cost is 0, and the operation has not resolved yet (CR 8.6.7b comes before 8.6.7f)."
+        },
+        {
+          "at": "play",
+          "observe": "corp.badPublicity",
+          "equals": 0,
+          "why": "The operation has not resolved yet."
+        },
+        {
+          "at": "play",
+          "observe": "counters(Ice Wall,advancement)",
+          "equals": 0,
+          "why": "Jemison's ability became pending at the checkpoint after the cost was paid (CR 10.3.4, 9.6.2) and has not been triggered yet."
+        },
+        {
+          "at": "pending",
+          "observe": "counters(Ice Wall,advancement)",
+          "equals": 2,
+          "why": "Jemison Astronautics: \"Whenever you forfeit an agenda, place X advancement counters on 1 installed card. X is equal to the agenda point value of the forfeited agenda plus 1.\" Hostile Takeover is worth 1 agenda point, so X = 1 + 1 = 2. Ice Wall is the only installed card. Placing counters is not advancing (CR 1.18.2), so it does not matter that the ice is unrezzed. This reaction window resolves before the play goes on (CR 9.6.5a)."
+        },
+        {
+          "at": "pending",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "Jemison's ability gives no credits, and the operation has not resolved yet (CR 9.6.5a)."
+        },
+        {
+          "at": "pending",
+          "observe": "corp.badPublicity",
+          "equals": 0,
+          "why": "The operation has not resolved yet."
+        },
+        {
+          "at": "pending",
+          "observe": "corp.score",
+          "equals": 1,
+          "why": "One Hostile Takeover (1 point) is left in the score area."
+        },
+        {
+          "at": "resolve",
+          "observe": "corp.credits",
+          "equals": 12,
+          "why": "24/7 News Cycle: \"Resolve the 'when scored' ability on an agenda in your score area.\" Hostile Takeover: \"When you score this agenda, gain 7[credit] and take 1 bad publicity.\" CR 9.6.14d marks it pending as though it had been scored. 5 + 7 = 12."
+        },
+        {
+          "at": "resolve",
+          "observe": "corp.badPublicity",
+          "equals": 1,
+          "why": "Hostile Takeover: \"gain 7[credit] and take 1 bad publicity.\" 0 + 1 = 1."
+        },
+        {
+          "at": "resolve",
+          "observe": "counters(Ice Wall,advancement)",
+          "equals": 2,
+          "why": "Only one agenda was forfeited, so Jemison's ability resolved once. Resolving a \"when scored\" ability forfeits nothing."
+        },
+        {
+          "at": "resolve",
+          "observe": "corp.score",
+          "equals": 1,
+          "why": "The remaining Hostile Takeover stays in the score area: its ability is resolved, the card is not moved (CR 9.6.14d)."
+        },
+        {
+          "at": "resolve",
+          "observe": "zone(24/7 News Cycle)",
+          "equals": "archives",
+          "why": "An operation is trashed after its play abilities resolve (CR 8.6.7g)."
+        }
+      ]
+    },
+    {
+      "id": "9.5.7b-jemison-false-lead",
+      "example": "9.5.7b-jemison-false-lead",
+      "confidence": "derived",
+      "rules": [
+        "1.16.3",
+        "1.16.9",
+        "1.18.2",
+        "8.2.5",
+        "9.5.4",
+        "9.5.7b",
+        "9.6.5a",
+        "10.3.4"
+      ],
+      "cards": [
+        "Jemison Astronautics: Sacrifice. Audacity. Success.",
+        "False Lead",
+        "Ice Wall"
+      ],
+      "position": "The Runner's turn, in a paid ability window; the Runner has 3 clicks left. The Corp's identity is Jemison Astronautics: Sacrifice. Audacity. Success. False Lead (1 agenda point) is the only card in the Corp's score area. An unrezzed Ice Wall with no counters is the only installed Corp card.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Corp uses False Lead's ability. For Jemison's ability the Corp chooses Ice Wall. Everything pending resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": true,
+          "why": "False Lead: \"Forfeit this agenda: If the Runner has 2 or more [click] remaining, they lose [click][click].\" It is a paid ability whose trigger cost is forfeiting itself (CR 1.16.9), usable in a paid ability window."
+        },
+        {
+          "at": "use",
+          "observe": "zone(False Lead)",
+          "equals": "removed",
+          "why": "CR 8.2.5: \"To forfeit an agenda is to move it from a player's score area to the removed-from-game zone.\""
+        },
+        {
+          "at": "use",
+          "observe": "corp.score",
+          "equals": 0,
+          "why": "False Lead was the only agenda, and a forfeited agenda no longer counts (CR 8.2.5)."
+        },
+        {
+          "at": "use",
+          "observe": "counters(Ice Wall,advancement)",
+          "equals": 2,
+          "why": "Jemison Astronautics: \"Whenever you forfeit an agenda, place X advancement counters on 1 installed card. X is equal to the agenda point value of the forfeited agenda plus 1.\" Forfeiting as a trigger cost is still forfeiting an agenda, and it becomes pending at the checkpoint after the cost is paid (CR 9.5.7b, 10.3.4). False Lead is worth 1 agenda point, so X = 1 + 1 = 2. Placing counters is not advancing (CR 1.18.2), so an unrezzed Ice Wall can take them."
+        },
+        {
+          "at": "use",
+          "observe": "runner.clicks",
+          "equals": 1,
+          "why": "False Lead: \"If the Runner has 2 or more [click] remaining, they lose [click][click].\" The ability is independent of its source once the cost is paid (CR 9.5.4), so it resolves although False Lead is out of the game. 3 - 2 = 1."
+        }
+      ]
+    },
+    {
+      "id": "9.9.5a-qianju-two-lots",
+      "example": "9.9.5a-qianju-two-lots",
+      "confidence": "derived",
+      "rules": [
+        "9.9.5",
+        "9.9.5a",
+        "9.9.6a",
+        "9.10.1",
+        "10.5.1"
+      ],
+      "cards": [
+        "Qianju PT",
+        "Account Siphon",
+        "Jarogniew Mercs"
+      ],
+      "position": "The Runner's turn. When it began, the Runner used Qianju PT's ability and lost 1 click, so 3 clicks are left. The Runner has 0 tags and 0 credits, and Account Siphon and Jarogniew Mercs in the grip. HQ has no ice. The Corp has 5 credits. Nothing else in play gives, removes or prevents tags.",
+      "steps": [
+        {
+          "label": "siphon",
+          "do": "The Runner plays Account Siphon. The run on HQ is successful, and the Runner uses its ability, making the Corp lose 5 credits."
+        },
+        {
+          "label": "mercs",
+          "do": "Later the same turn, the Runner installs Jarogniew Mercs (install cost 0)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "siphon",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "Account Siphon: \"then you gain 2[credit] for each credit lost and take 2 tags.\" Qianju PT: \"the first time you would take tags from now until your next turn begins, prevent 1 tag.\" This is the first time, and preventing 1 lowers the number of tags taken from 2 to 1 (CR 9.9.6a). 0 + 1 = 1."
+        },
+        {
+          "at": "mercs",
+          "observe": "runner.tags",
+          "equals": 2,
+          "why": "Jarogniew Mercs: \"When you install this resource, take 1 tag.\" This is the second time the Runner would take tags since Qianju PT was used, so nothing is prevented (CR 9.9.5a: such abilities count the times the effect becomes imminent). Qianju PT prevents 1 tag once, not 1 tag out of each lot. 1 + 1 = 2."
+        },
+        {
+          "at": "mercs",
+          "observe": "counters(Jarogniew Mercs,power)",
+          "equals": 5,
+          "why": "Jarogniew Mercs: \"Load X power counters onto this resource, where X is equal to the number of tags you have plus 3.\" The Runner has 2 tags after taking this one (the card's ruling counts the tag it gives). 2 + 3 = 5."
+        }
+      ]
+    },
+    {
+      "id": "9.3.2b-hippo-konjin#a",
+      "example": "9.3.2b-hippo-konjin",
+      "confidence": "derived",
+      "rules": [
+        "6.1.2",
+        "6.1.3c",
+        "6.5.7a",
+        "6.5.9a",
+        "9.3.2b",
+        "10.14.6"
+      ],
+      "cards": [
+        "Hippo",
+        "Konjin",
+        "Ice Wall",
+        "Corroder"
+      ],
+      "position": "Runner's turn. HQ is protected by one rezzed Konjin (its only ice). R&D is protected by one rezzed Ice Wall (its only ice, strength 1, no advancement counters). The Runner has Hippo and Corroder installed and 10 credits. The Corp has 5 credits. Nothing has been fully broken this turn.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ and encounters Konjin."
+        },
+        {
+          "label": "psi",
+          "do": "Konjin's Psi Game: the Corp bids 1, the Runner bids 0. The bids differ."
+        },
+        {
+          "label": "choose-ice",
+          "do": "The Corp chooses Ice Wall (protecting R&D). The Runner encounters Ice Wall as a forced encounter."
+        },
+        {
+          "label": "break",
+          "do": "The Runner pays 1 credit to Corroder and breaks Ice Wall's only subroutine. Read before anything else is done."
+        },
+        {
+          "label": "hippo-ice-wall",
+          "do": "The Runner removes Hippo from the game to trash Ice Wall."
+        }
+      ],
+      "expect": [
+        {
+          "at": "break",
+          "observe": "legal(hippo-ice-wall)",
+          "equals": false,
+          "why": "Hippo: 'The first time each turn you fully break the outermost piece of ice protecting the attacked server during a run'. CR 6.1.3c: a forced encounter 'does not change ... the attacked server, or the Runner's position', so the attacked server is still HQ (CR 6.1.2) and Ice Wall protects R&D. Hippo ruling (2024-07-19) on a Konjin forced encounter: 'Only if that ice is the outermost piece of ice protecting the attacked server'. Ice Wall is fully broken (CR 6.5.7a) but is not that ice, so Hippo is not offered."
+        },
+        {
+          "at": "break",
+          "observe": "zone(Hippo)",
+          "equals": "rig",
+          "why": "Hippo's condition was not met, so it was not removed from the game."
+        },
+        {
+          "at": "break",
+          "observe": "zone(Ice Wall)",
+          "equals": "ice:R&D",
+          "why": "Nothing trashes Ice Wall: Hippo's condition is not met for ice that protects a server other than the attacked one."
+        },
+        {
+          "at": "break",
+          "observe": "runner.credits",
+          "equals": 9,
+          "why": "10, less the Runner's bid of 0 (Konjin: 'each player reveals and spends their bid'), less 1 for Corroder's 'Interface -> 1 credit: Break 1 barrier subroutine' (Corroder strength 2 against Ice Wall strength 1 needs no boost)."
+        }
+      ]
+    },
+    {
+      "id": "9.3.2b-hippo-konjin#b",
+      "example": "9.3.2b-hippo-konjin",
+      "confidence": "derived",
+      "rules": [
+        "6.1.2",
+        "6.1.3c",
+        "6.5.7a",
+        "6.5.7c",
+        "6.5.9a",
+        "6.9.3",
+        "9.3.2b",
+        "9.12.2d",
+        "8.5.10"
+      ],
+      "cards": [
+        "Hippo",
+        "Konjin",
+        "Ice Wall",
+        "Corroder"
+      ],
+      "position": "The same position as #a: Runner's turn. HQ is protected by one rezzed Konjin (its only ice; Konjin has no subroutines). R&D is protected by one rezzed Ice Wall (its only ice). The Runner has Hippo and Corroder installed and 10 credits. The Corp has 5 credits. Nothing has been fully broken this turn.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ and encounters Konjin."
+        },
+        {
+          "label": "psi",
+          "do": "Konjin's Psi Game: the Corp bids 1, the Runner bids 0. The bids differ."
+        },
+        {
+          "label": "choose-ice",
+          "do": "The Corp chooses Ice Wall (protecting R&D). The Runner encounters Ice Wall as a forced encounter."
+        },
+        {
+          "label": "break",
+          "do": "The Runner pays 1 credit to Corroder and breaks Ice Wall's only subroutine. Hippo is not used."
+        },
+        {
+          "label": "resume",
+          "do": "Both players pass. The forced encounter with Ice Wall ends with no unbroken subroutine, and the encounter with Konjin goes on to its own paid ability window (step 6.9.3b)."
+        },
+        {
+          "label": "hippo-konjin",
+          "do": "The Runner removes Hippo from the game to trash Konjin."
+        }
+      ],
+      "expect": [
+        {
+          "at": "resume",
+          "observe": "legal(hippo-konjin)",
+          "equals": true,
+          "why": "CR 6.5.9a: 'After the encounter, return to the effect that caused the encounter and proceed from there', and the Konjin ruling: 'the game proceeds with the rest of the encounter with Konjin itself'. CR 6.5.7c: 'If an encountered piece of ice has no subroutines, the Runner fully breaks it when step 6.9.3b of the encounter begins.' Konjin is the outermost ice protecting HQ, the attacked server. The break of Ice Wall did not meet Hippo's trigger condition (Hippo ruling: the condition is met 'the first time the Runner fully breaks a piece of ice that is currently the outermost piece of ice protecting a server being attacked'), so this is the first time this turn and Hippo is offered."
+        },
+        {
+          "at": "hippo-konjin",
+          "observe": "zone(Konjin)",
+          "equals": "archives",
+          "why": "Hippo: 'you may remove this hardware from the game to trash that ice'."
+        },
+        {
+          "at": "hippo-konjin",
+          "observe": "zone(Hippo)",
+          "equals": "removed",
+          "why": "Hippo: 'remove this hardware from the game'."
+        },
+        {
+          "at": "hippo-konjin",
+          "observe": "zone(Ice Wall)",
+          "equals": "ice:R&D",
+          "why": "Hippo trashes 'that ice', the ice whose full break met the condition, which is Konjin and not Ice Wall."
+        }
+      ]
+    },
+    {
+      "id": "9.3.2b-hippo-installed-after-first-break",
+      "example": "9.3.2b-hippo-installed-after-first-break",
+      "confidence": "inferred",
+      "rules": [
+        "6.5.7a",
+        "9.3.2b",
+        "9.6.5b",
+        "9.6.5c"
+      ],
+      "cards": [
+        "Hippo",
+        "Ice Wall",
+        "Corroder",
+        "Hedge Fund"
+      ],
+      "position": "Runner's turn, 4 clicks, 10 credits. R&D is protected by one rezzed Ice Wall (its only ice) and HQ is protected by another rezzed Ice Wall (its only ice); neither has advancement counters. The top card of R&D is Hedge Fund. The Runner has Corroder installed and Hippo in the grip (install cost 2). Archives is empty. Nothing has been fully broken this turn.",
+      "steps": [
+        {
+          "label": "run-rd",
+          "do": "The Runner spends a click to run R&D, encounters its Ice Wall, pays 1 credit to Corroder to break its subroutine, passes it, and finishes the run (the breach accesses Hedge Fund, which is left in place)."
+        },
+        {
+          "label": "install-hippo",
+          "do": "The Runner spends a click and 2 credits to install Hippo."
+        },
+        {
+          "label": "run-hq",
+          "do": "The Runner spends a click to run HQ, encounters its Ice Wall, and pays 1 credit to Corroder to break its subroutine. Read before anything else is done."
+        },
+        {
+          "label": "hippo",
+          "do": "The Runner removes Hippo from the game to trash the Ice Wall protecting HQ."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run-hq",
+          "observe": "legal(hippo)",
+          "equals": false,
+          "why": "Hippo: 'The first time each turn you fully break the outermost piece of ice protecting the attacked server during a run'. CR 9.3.2b: 'the first time' is part of the trigger condition, a change in game state. The first time this turn was the break on R&D, and Hippo ruling (2024-07-19) says the condition is not met 'separately for different servers'. Hippo was in the grip then, so it could not recognise that occurrence (CR 9.6.5b), and the break on HQ is the second time this turn, so the condition is not met (CR 9.6.5c). Rejected reading: Hippo counts only the breaks that happen while it is installed, so the HQ break would be its first and it could be used. The printed ordinal is 'each turn', not 'since this hardware was installed'."
+        },
+        {
+          "at": "run-hq",
+          "observe": "zone(Hippo)",
+          "equals": "rig",
+          "why": "Hippo's condition was not met, so it stays installed."
+        },
+        {
+          "at": "run-hq",
+          "observe": "corp.archives",
+          "equals": 0,
+          "why": "No ice was trashed: Hippo's condition was not met on either run (it was not installed for the first, and the second is not the first time this turn)."
+        },
+        {
+          "at": "run-hq",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "10 - 1 (Corroder break on R&D) - 2 (Hippo's install cost) - 1 (Corroder break on HQ)."
+        }
+      ]
+    },
+    {
+      "id": "8.1.4a-chiyashi-facedown-crypsis",
+      "example": "8.1.4a-chiyashi-facedown-crypsis",
+      "confidence": "derived",
+      "rules": [
+        "8.1.4a",
+        "1.8.4a",
+        "1.8.4b",
+        "9.6.5c"
+      ],
+      "cards": [
+        "Chiyashi",
+        "Apex: Invasive Predator",
+        "Crypsis",
+        "Corroder",
+        "Mongoose"
+      ],
+      "position": "Runner's turn. The Runner's identity is Apex: Invasive Predator. Crypsis is installed facedown (it is the Runner's only AI card anywhere in play). Corroder is installed faceup. The Runner has 10 credits, 10 cards in the stack, 5 filler cards in the grip and an empty heap. HQ is protected by one rezzed Chiyashi (barrier, AP, strength 8). (Corroder, a non-AI fracter, is the breaker here because Chiyashi is a barrier, which Mongoose cannot break.)",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs HQ and encounters Chiyashi."
+        },
+        {
+          "label": "break",
+          "do": "The Runner pays 6 credits for +6 strength on Corroder (strength 8) and 1 credit to break Chiyashi's first subroutine ('Do 2 net damage.'). Read at once, while the encounter's paid ability window is still open and before any other subroutine resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "break",
+          "observe": "runner.stack",
+          "equals": 10,
+          "why": "Chiyashi: 'Whenever the Runner breaks a subroutine on Chiyashi while there is an AI installed, trash the top 2 cards of the Runner's stack.' CR 8.1.4a: 'Installed Runner cards that are facedown do not have any characteristics (name, card type, faction, cost, subtypes, influence, etc)', so the facedown Crypsis is not an AI. Corroder is an icebreaker and fracter, not an AI. No AI is installed, so nothing is trashed."
+        },
+        {
+          "at": "break",
+          "observe": "runner.heap",
+          "equals": 0,
+          "why": "No card left the stack (CR 8.1.4a: the facedown Crypsis has no AI subtype), and no subroutine has resolved yet."
+        },
+        {
+          "at": "break",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "10 - 6 (Corroder '1 credit: +1 strength', six times, from 2 to Chiyashi's 8) - 1 (Corroder 'Interface -> 1 credit: Break 1 barrier subroutine')."
+        }
+      ]
+    },
+    {
+      "id": "9.5.5-ci-fund-take-all",
+      "example": "9.5.5-ci-fund-take-all",
+      "confidence": "derived",
+      "rules": [
+        "9.5.5",
+        "4.8.5",
+        "1.10.4a",
+        "10.3.1g"
+      ],
+      "cards": [
+        "C.I. Fund"
+      ],
+      "position": "Corp's turn, in a paid ability window. C.I. Fund is rezzed in the root of a remote server with 3 credits on it. The Corp has 4 credits.",
+      "steps": [
+        {
+          "label": "take",
+          "do": "The Corp uses C.I. Fund's last ability: pays 2 credits and trashes C.I. Fund to take all credits from it."
+        }
+      ],
+      "expect": [
+        {
+          "at": "take",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "C.I. Fund: '2 credits, trash: Take all credits from C.I. Fund.' 4 - 2 = 2 for the cost. CR 9.5.5: when the trigger cost uninstalls the source and the effect acts on counters hosted on it, 'set aside any hosted cards and counters as the trigger cost is paid. The set-aside cards or counters are still considered hosted for purposes of this ability' (as in the Fermenter example). The Corp takes the 3 set-aside credits and gains them (CR 1.10.4a): 2 + 3 = 5."
+        },
+        {
+          "at": "take",
+          "observe": "zone(C.I. Fund)",
+          "equals": "archives",
+          "why": "Trashing C.I. Fund is part of the trigger cost."
+        },
+        {
+          "at": "take",
+          "observe": "counters(C.I. Fund,credit)",
+          "equals": 0,
+          "why": "All 3 credits were taken; none stay with the card in Archives."
+        }
+      ]
+    },
+    {
+      "id": "9.5.5-sealed-vault-trash#a",
+      "example": "9.5.5-sealed-vault-trash",
+      "confidence": "derived",
+      "rules": [
+        "9.5.5",
+        "4.8.5",
+        "1.10.4a",
+        "10.3.1g"
+      ],
+      "cards": [
+        "Sealed Vault"
+      ],
+      "position": "Corp's turn, in a paid ability window (the ability costs no click). Sealed Vault is rezzed in the root of a remote server with 5 credits on it. The Corp has 1 credit.",
+      "steps": [
+        {
+          "label": "take-two",
+          "do": "The Corp uses Sealed Vault's trash ability ('trash: Take any number of credits from this asset.') and takes 2 credits."
+        }
+      ],
+      "expect": [
+        {
+          "at": "take-two",
+          "observe": "corp.credits",
+          "equals": 3,
+          "why": "The cost is only the trash. CR 9.5.5: the 5 hosted credits are set aside as the cost is paid and 'are still considered hosted for purposes of this ability', so the Corp can take 2 of them and gains them (CR 1.10.4a): 1 + 2 = 3."
+        },
+        {
+          "at": "take-two",
+          "observe": "zone(Sealed Vault)",
+          "equals": "archives",
+          "why": "Trashing Sealed Vault is the trigger cost."
+        },
+        {
+          "at": "take-two",
+          "observe": "counters(Sealed Vault,credit)",
+          "equals": 0,
+          "why": "CR 9.5.5: 'When the ability finishes resolving, if any of those cards or counters are still set aside, they are trashed during step 10.3.1f or step 10.3.1g of the next checkpoint'. The 3 credits not taken return to the bank; they do not stay on the card in Archives and the Corp does not gain them."
+        }
+      ]
+    },
+    {
+      "id": "9.5.5-sealed-vault-trash#b",
+      "example": "9.5.5-sealed-vault-trash",
+      "confidence": "derived",
+      "rules": [
+        "9.5.5",
+        "1.1.3",
+        "4.8.5",
+        "10.3.1g"
+      ],
+      "cards": [
+        "Sealed Vault"
+      ],
+      "position": "Corp's turn, in a paid ability window (the ability costs no click). Sealed Vault is rezzed in the root of a remote server with 5 credits on it. The Corp has 1 credit.",
+      "steps": [
+        {
+          "label": "take-zero",
+          "do": "The Corp uses Sealed Vault's trash ability ('trash: Take any number of credits from this asset.') and takes 0 credits."
+        }
+      ],
+      "expect": [
+        {
+          "at": "take-zero",
+          "observe": "legal(take-zero)",
+          "equals": true,
+          "why": "Sealed Vault: 'Take any number of credits'. CR 1.1.3: 'Unless otherwise stated, a given value can be positive, negative, or zero.' Nothing on the card sets a minimum, so 0 may be named."
+        },
+        {
+          "at": "take-zero",
+          "observe": "corp.credits",
+          "equals": 1,
+          "why": "The cost is only the trash, and the Corp takes 0 credits."
+        },
+        {
+          "at": "take-zero",
+          "observe": "zone(Sealed Vault)",
+          "equals": "archives",
+          "why": "Trashing Sealed Vault is the trigger cost, paid before the number is named."
+        },
+        {
+          "at": "take-zero",
+          "observe": "counters(Sealed Vault,credit)",
+          "equals": 0,
+          "why": "CR 9.5.5: the 5 set-aside credits that were not taken 'are trashed during step 10.3.1f or step 10.3.1g of the next checkpoint' and return to the bank."
+        }
+      ]
+    },
+    {
+      "id": "1.1.3-bank-job-take-zero",
+      "example": "1.1.3-bank-job-take-zero",
+      "confidence": "inferred",
+      "rules": [
+        "1.1.3",
+        "6.9.5",
+        "9.6.9",
+        "9.9.8",
+        "1.10.4a"
+      ],
+      "cards": [
+        "Bank Job",
+        "PAD Campaign"
+      ],
+      "position": "Runner's turn. The Runner has Bank Job installed with 8 credits on it, and 3 credits in the credit pool. A remote server has no ice and one unrezzed PAD Campaign in its root.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs the remote server. The run is successful."
+        },
+        {
+          "label": "take-zero",
+          "do": "Instead of breaching the server, the Runner uses Bank Job's ability and names 0 as the number of credits to take."
+        }
+      ],
+      "expect": [
+        {
+          "at": "take-zero",
+          "observe": "legal(take-zero)",
+          "equals": true,
+          "why": "Bank Job: 'instead of breaching that server, you may take any number of credits from this resource.' CR 1.1.3: 'Unless otherwise stated, a given value can be positive, negative, or zero.' The card sets no minimum, so 0 is a number the Runner may name. Rejected reading: taking 0 credits is not taking credits, so the ability could only be used for 1 or more. No rule or ruling says so."
+        },
+        {
+          "at": "take-zero",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "The Runner takes 0 credits (CR 1.10.4a: 'they remove that many credits from that card and gain those credits')."
+        },
+        {
+          "at": "take-zero",
+          "observe": "counters(Bank Job,credit)",
+          "equals": 8,
+          "why": "0 credits were removed from Bank Job."
+        },
+        {
+          "at": "take-zero",
+          "observe": "accessed",
+          "equals": [],
+          "why": "Bank Job's effect is carried out 'instead of breaching that server' (a replacement effect, CR 9.9.8). The Runner chose to carry it out, with the number 0, so the breach at step 6.9.5b does not happen and PAD Campaign is not accessed. Rejected reading: because nothing was taken, nothing replaced the breach and the server is breached anyway."
+        },
+        {
+          "at": "take-zero",
+          "observe": "installed(Bank Job)",
+          "equals": true,
+          "why": "Bank Job: 'When it is empty, trash it.' It still has 8 credits."
+        },
+        {
+          "at": "take-zero",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "The run was declared successful at step 6.9.5a, before the breach was replaced."
+        }
+      ]
+    },
+    {
+      "id": "9.12.3c-clyde-van-rite-empty-stack#a",
+      "example": "9.12.3c-clyde-van-rite-empty-stack",
+      "confidence": "derived",
+      "rules": [
+        "9.12.3c",
+        "5.6.1d"
+      ],
+      "cards": [
+        "Clyde Van Rite"
+      ],
+      "position": "Clyde Van Rite is rezzed in the root of a remote server. The Runner has 6 credits, an empty stack and an empty heap. The Corp's turn is about to begin.",
+      "steps": [
+        {
+          "label": "turn-begins",
+          "do": "The Corp's turn begins and Clyde Van Rite's ability resolves: the Runner must pay 1 credit or trash the top card of the stack. Read while the Runner's choice is open."
+        },
+        {
+          "label": "choose-trash",
+          "do": "The Runner chooses to trash the top card of the stack."
+        },
+        {
+          "label": "choose-pay",
+          "do": "The Runner chooses to pay 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "turn-begins",
+          "observe": "legal(choose-trash)",
+          "equals": false,
+          "why": "CR 9.12.3c: 'If the must ability presents a player with a choice between two or more effects, that player must choose an effect that can be fully resolved.' With an empty stack there is no top card to trash, so that effect cannot be fully resolved and may not be chosen (as in the Fairchild 2.0 example: 'the Runner must choose to pay 2 credits')."
+        },
+        {
+          "at": "turn-begins",
+          "observe": "legal(choose-pay)",
+          "equals": true,
+          "why": "The Runner has 6 credits, so paying 1 credit can be fully resolved; CR 9.12.3c makes it the choice the Runner must take."
+        },
+        {
+          "at": "choose-pay",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "6 - 1: Clyde Van Rite, 'the Runner must pay 1 credit or trash the top card of the stack', and paying is the only effect that can be fully resolved (CR 9.12.3c)."
+        },
+        {
+          "at": "choose-pay",
+          "observe": "runner.heap",
+          "equals": 0,
+          "why": "No card was trashed: the stack is empty."
+        }
+      ]
+    },
+    {
+      "id": "9.12.3c-clyde-van-rite-empty-stack#b",
+      "example": "9.12.3c-clyde-van-rite-empty-stack",
+      "confidence": "derived",
+      "rules": [
+        "9.12.3c",
+        "5.6.1d"
+      ],
+      "cards": [
+        "Clyde Van Rite"
+      ],
+      "position": "Clyde Van Rite is rezzed in the root of a remote server. The Runner has 0 credits (no credits on any card either), an empty stack and an empty heap. The Corp's turn is about to begin.",
+      "steps": [
+        {
+          "label": "turn-begins",
+          "do": "The Corp's turn begins and Clyde Van Rite's ability resolves. Read once it has resolved, or while a choice is open if the engine opens one."
+        },
+        {
+          "label": "choose-trash",
+          "do": "The Runner chooses to trash the top card of the stack."
+        },
+        {
+          "label": "choose-pay",
+          "do": "The Runner chooses to pay 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "turn-begins",
+          "observe": "legal(choose-trash)",
+          "equals": false,
+          "why": "CR 9.12.3c: the Runner 'must choose an effect that can be fully resolved'. The stack is empty, so trashing its top card cannot be fully resolved."
+        },
+        {
+          "at": "turn-begins",
+          "observe": "legal(choose-pay)",
+          "equals": false,
+          "why": "The Runner has 0 credits, so paying 1 credit cannot be fully resolved. CR 9.12.3c: 'If none of the choices can be fully resolved, then the must ability does nothing' (as in the Fairchild 2.0 example: 'the Runner can neither pay 2 credits nor trash an installed card, so nothing happens')."
+        },
+        {
+          "at": "turn-begins",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "The ability does nothing (CR 9.12.3c)."
+        },
+        {
+          "at": "turn-begins",
+          "observe": "runner.heap",
+          "equals": 0,
+          "why": "The ability does nothing (CR 9.12.3c), and the stack is empty."
+        }
+      ]
+    },
+    {
+      "id": "9.12.4b-fully-operational-jinja",
+      "example": "9.12.4b-fully-operational-jinja",
+      "confidence": "derived",
+      "rules": [
+        "9.12.4b",
+        "9.12.4d",
+        "9.6.5a",
+        "8.4.2",
+        "8.4.3a",
+        "8.4.5",
+        "8.5.11a"
+      ],
+      "cards": [
+        "Fully Operational",
+        "Jinja City Grid",
+        "Ice Wall",
+        "Hedge Fund"
+      ],
+      "position": "Corp's turn, at least 1 click. The Corp has 5 credits before playing Fully Operational (play cost 1). HQ holds only Fully Operational. The top 2 cards of R&D are Ice Wall, then Hedge Fund, with filler cards under them. There is exactly one remote server: Jinja City Grid is rezzed in its root and no ice protects it. Archives is empty.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Fully Operational, paying 1 credit, and for the first resolution chooses to draw 2 cards (Ice Wall and Hedge Fund)."
+        },
+        {
+          "label": "jinja",
+          "do": "Jinja City Grid: the Corp reveals the drawn Ice Wall and installs it protecting the remote server, paying 4 credits less."
+        },
+        {
+          "label": "repeat",
+          "do": "The Corp carries out every repetition Fully Operational gives, choosing to gain 2 credits each time, until the operation has finished resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "jinja",
+          "observe": "zone(Ice Wall)",
+          "equals": "ice:remote",
+          "why": "Jinja City Grid: 'Whenever you draw a piece of ice, you may reveal it and install it protecting this server, paying 4 credits less.' The draw's checkpoint (CR 8.4.5b) opens the reaction window, which is 'fully resolved and closed before the game proceeds to the next instruction of the original effect' (CR 9.6.5a)."
+        },
+        {
+          "at": "repeat",
+          "observe": "repetitions(Fully Operational)",
+          "equals": 1,
+          "why": "Not a README key: the number of times the 'Gain 2 credits or draw 2 cards' process is carried out after the first resolution. CR 9.12.4b: 'The number of repetitions is determined after the first full resolution but before the first repetition, and once the number of repetitions is determined it cannot be changed.' Fully Operational ruling: the Corp can raise the number with Jinja City Grid 'Only if this happens during the initial resolution. When the instruction to Repeat this process would resolve, it then counts your servers, and that number of repetitions is locked in.' At that count the one remote has a card in its root (Jinja City Grid) and is protected by ice (Ice Wall), so the count is 1."
+        },
+        {
+          "at": "repeat",
+          "observe": "corp.credits",
+          "equals": 6,
+          "why": "5 - 1 (play cost) - 0 (Ice Wall is the first ice on the server, so its install cost is 0 before Jinja City Grid's reduction, CR 8.5.11a) + 2 (the one repetition, gaining 2 credits)."
+        },
+        {
+          "at": "repeat",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "Of the 2 drawn cards, Ice Wall was installed from the set-aside zone (CR 8.4.3a) and Hedge Fund was added to HQ. Fully Operational left HQ when it was played."
+        },
+        {
+          "at": "repeat",
+          "observe": "zone(Hedge Fund)",
+          "equals": "hq",
+          "why": "CR 8.4.2: 'When resolving any such abilities is complete, the set-aside cards are added to their owner's hand.'"
+        }
+      ]
+    },
+    {
+      "id": "9.6.5a-hyperloop-extension#a",
+      "example": "9.6.5a-hyperloop-extension",
+      "confidence": "derived",
+      "rules": [
+        "9.6.5a",
+        "1.17.6",
+        "1.8.3c"
+      ],
+      "cards": [
+        "Hyperloop Extension"
+      ],
+      "position": "Corp's turn, in a paid ability window in which agendas can be scored. Hyperloop Extension (advancement requirement 3, 1 agenda point) is installed in the root of a remote server with 3 advancement counters. The Corp has 5 credits and no other scored agenda.",
+      "steps": [
+        {
+          "label": "score",
+          "do": "The Corp scores Hyperloop Extension."
+        }
+      ],
+      "expect": [
+        {
+          "at": "score",
+          "observe": "corp.credits",
+          "equals": 8,
+          "why": "Hyperloop Extension: 'When Hyperloop Extension is scored or stolen, the Corp gains 3 credits.' CR 1.17.6: such abilities 'become pending after the Corp moves the agenda from its current zone to their score area', and the reaction window resolves them (CR 9.6.5a). Scoring costs nothing: 5 + 3 = 8, gained once."
+        },
+        {
+          "at": "score",
+          "observe": "corp.score",
+          "equals": 1,
+          "why": "Hyperloop Extension is worth 1 agenda point and is in the Corp's score area."
+        }
+      ]
+    },
+    {
+      "id": "9.6.5a-hyperloop-extension#b",
+      "example": "9.6.5a-hyperloop-extension",
+      "confidence": "derived",
+      "rules": [
+        "9.6.5a",
+        "1.17.7",
+        "1.17.3",
+        "9.1.8b",
+        "1.14.5",
+        "1.2.1"
+      ],
+      "cards": [
+        "Hyperloop Extension"
+      ],
+      "position": "Runner's turn. Hyperloop Extension is installed unrezzed in the root of a remote server with no ice and no advancement counters. The Corp has 5 credits. The Runner has no stolen agenda.",
+      "steps": [
+        {
+          "label": "steal",
+          "do": "The Runner runs the remote server, the run is successful, and the Runner accesses and steals Hyperloop Extension."
+        }
+      ],
+      "expect": [
+        {
+          "at": "steal",
+          "observe": "corp.credits",
+          "equals": 8,
+          "why": "Hyperloop Extension: 'When Hyperloop Extension is scored or stolen, the Corp gains 3 credits.' CR 1.17.7: abilities on agendas 'with a trigger condition related to an agenda being stolen ... become pending after the Runner moves the agenda from its current zone to their score area', and the reaction window resolves it (CR 9.6.5a). The printed text names the Corp as the player who gains (CR 1.14.5), although the card is now in the Runner's score area: 5 + 3 = 8."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.score",
+          "equals": 1,
+          "why": "Hyperloop Extension is worth 1 agenda point and is in the Runner's score area."
+        },
+        {
+          "at": "steal",
+          "observe": "zone(Hyperloop Extension)",
+          "equals": "runner-score",
+          "why": "The Runner stole it (CR 1.17.3)."
+        }
+      ]
+    },
+    {
+      "id": "6.5.7a-ashigaru-utopia-shard#a",
+      "example": "6.5.7a-ashigaru-utopia-shard",
+      "confidence": "inferred",
+      "rules": [
+        "6.5.7a",
+        "6.5.7b",
+        "6.5.7c",
+        "9.8.3d",
+        "9.8.4a",
+        "9.8.5",
+        "9.4.1",
+        "9.6.2",
+        "9.2.8",
+        "6.9.3b",
+        "3.9.5g",
+        "4.6.9b",
+        "1.19.1",
+        "4.9.2",
+        "8.5.10"
+      ],
+      "cards": [
+        "Hippo",
+        "Ashigaru",
+        "Utopia Shard",
+        "Curupira"
+      ],
+      "position": "The Runner's turn. R&D is protected by exactly one piece of ice, a rezzed Ashigaru (barrier, strength 4), so Ashigaru is the outermost ice protecting R&D. HQ holds exactly 3 cards (three Hedge Fund), Archives is empty, and the top card of R&D is Hedge Fund. The Runner has Hippo, Utopia Shard and Curupira (strength 1, no power counters) installed, 10 credits and an empty heap, and has fully broken no ice this turn. The Corp takes no action during the run.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner spends a click to run R&D. The Corp does nothing. The Runner encounters Ashigaru."
+        },
+        {
+          "label": "break-first",
+          "do": "In the encounter's paid ability window the Runner pays 3 credits to give Curupira +3 strength (1 to 4), then 1 credit for Curupira's interface ability, breaking Ashigaru's first subroutine. The Runner breaks nothing else."
+        },
+        {
+          "label": "shard",
+          "do": "Still in that window, the Runner uses Utopia Shard's paid ability, trashing it as the cost. The Corp discards 2 cards from HQ at random. If Curupira's mandatory ability is now pending, the Runner resolves it. If Hippo's ability is now offered, the Runner has not answered it yet."
+        },
+        {
+          "label": "hippo",
+          "do": "The Runner uses Hippo's ability: they remove Hippo from the game to trash Ashigaru."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "subroutines(Ashigaru)",
+          "equals": 3,
+          "why": "Not a README key: the number of subroutines the ice has now. Ashigaru: 'This ice gains \"[subroutine] End the run.\" for each card in HQ.' HQ holds 3 cards, and Ashigaru prints no subroutine of its own."
+        },
+        {
+          "at": "break-first",
+          "observe": "brokenSubroutines(Ashigaru)",
+          "equals": 1,
+          "why": "Not a README key: how many of the ice's current subroutines are broken with respect to this encounter (CR 9.8.4). The Runner broke 1 with Curupira (CR 9.8.5); the other 2 began the encounter unbroken (CR 9.8.4a)."
+        },
+        {
+          "at": "break-first",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "Curupira: '1[credit]: +1 strength.' three times to reach Ashigaru's strength 4 (CR 3.9.5g), then 'Interface -> 1[credit]: Break 1 barrier subroutine.' once: 10 - 3 - 1 = 6."
+        },
+        {
+          "at": "break-first",
+          "observe": "legal(hippo)",
+          "equals": false,
+          "why": "Read right after the first subroutine is broken, before Utopia Shard is used: Hippo is not offered. 2 of Ashigaru's 3 subroutines are unbroken, so the Runner has not fully broken it (CR 6.5.7a), and Hippo's condition 'you fully break the outermost piece of ice' is not met."
+        },
+        {
+          "at": "break-first",
+          "observe": "counters(Curupira,power)",
+          "equals": 0,
+          "why": "Curupira: 'Whenever this program fully breaks a piece of ice, place 1 power counter on this program.' Nothing is fully broken yet (CR 6.5.7a)."
+        },
+        {
+          "at": "shard",
+          "observe": "zone(Utopia Shard)",
+          "equals": "heap",
+          "why": "Its trigger cost is '[trash]', and trashing moves a card to its owner's discard pile (CR 1.19.1)."
+        },
+        {
+          "at": "shard",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "Utopia Shard: '[trash]: The Corp discards 2 cards from HQ at random.' 3 - 2 = 1."
+        },
+        {
+          "at": "shard",
+          "observe": "subroutines(Ashigaru)",
+          "equals": 1,
+          "why": "Not a README key (see the 'run' entry). CR 9.8.3d example, this exact position: 'Ashigaru correspondingly loses its last 2 subroutines, leaving behind the subroutine that was already broken.' Ashigaru's static ability counts the 1 card left in HQ (CR 9.4.1)."
+        },
+        {
+          "at": "shard",
+          "observe": "brokenSubroutines(Ashigaru)",
+          "equals": 1,
+          "why": "Not a README key (see the 'break-first' entry). CR 9.8.3d: subroutines 'are lost beginning with the last subroutine the ice previously had from the same ability and working backwards', and its example says what is left is 'the subroutine that was already broken'. So the one subroutine Ashigaru has is broken, and none is unbroken."
+        },
+        {
+          "at": "shard",
+          "observe": "corp.archives",
+          "equals": 2,
+          "why": "The 2 discarded cards are in Archives, which was empty."
+        },
+        {
+          "at": "shard",
+          "observe": "fullyBroken(Ashigaru)",
+          "equals": true,
+          "why": "Not a README key: whether the Runner has fully broken the ice in this encounter. CR 6.5.7a: 'the Runner fully breaks the encountered ice the first time all subroutines on that ice are broken.' When the last 2 subroutines are lost, every subroutine Ashigaru has (1) is broken, for the first time in this encounter. Reading rejected: that only the act of breaking a subroutine can fully break ice, so a loss of subroutines never does. 6.5.7a states a condition on the ice's subroutines and names no break, and 6.5.7c fully breaks ice with no break at all. CR 9.8.5 ('If the Runner breaks all the subroutines on the encountered ice, they fully break that ice') also holds here: the Runner broke the only subroutine the ice has."
+        },
+        {
+          "at": "shard",
+          "observe": "counters(Curupira,power)",
+          "equals": 1,
+          "why": "CR 6.5.7b: 'Whenever the Runner fully breaks a piece of ice, if all its subroutines were broken using abilities on a single object, that object also fully breaks the ice.' The only subroutine Ashigaru has was broken with Curupira, so Curupira fully breaks it and places 1 power counter. Reading rejected: that the 2 lost subroutines still count as 'its subroutines' that Curupira did not break. They are no longer on the ice."
+        },
+        {
+          "at": "hippo",
+          "observe": "legal(hippo)",
+          "equals": true,
+          "why": "Hippo: 'The first time each turn you fully break the outermost piece of ice protecting the attacked server during a run, you may remove this hardware from the game to trash that ice.' Ashigaru is the only ice protecting R&D, so it is the outermost (CR 4.6.9b), and this is the first full break this turn. The condition is met when Utopia Shard's ability has resolved, so Hippo is pending in the next reaction window (CR 9.6.2, 9.2.8), inside the paid ability window of step 6.9.3b: before the Runner breaks anything more, and not at the first break or when Ashigaru is passed. It rests on the 6.5.7a reading in the 'fullyBroken' entry."
+        },
+        {
+          "at": "hippo",
+          "observe": "zone(Hippo)",
+          "equals": "removed",
+          "why": "Hippo: 'remove this hardware from the game' (CR 4.9.2)."
+        },
+        {
+          "at": "hippo",
+          "observe": "zone(Ashigaru)",
+          "equals": "archives",
+          "why": "Hippo: 'to trash that ice.' A trashed Corp card goes to Archives (CR 1.19.1)."
+        },
+        {
+          "at": "hippo",
+          "observe": "corp.archives",
+          "equals": 3,
+          "why": "The 2 discarded cards and Ashigaru."
+        },
+        {
+          "at": "hippo",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 8.5.10: when encountered ice is uninstalled, the encounter ends, 'The Runner passes the position the uninstalled ice had occupied, and the run continues.'"
+        }
+      ]
+    },
+    {
+      "id": "6.5.7a-ashigaru-utopia-shard#b",
+      "example": "6.5.7a-ashigaru-utopia-shard",
+      "confidence": "derived",
+      "rules": [
+        "9.8.3d",
+        "9.8.4a",
+        "9.8.5",
+        "9.8.7",
+        "9.4.1",
+        "6.9.3c",
+        "6.9.4",
+        "6.9.5a",
+        "9.6.9a",
+        "3.9.5g"
+      ],
+      "cards": [
+        "Hippo",
+        "Ashigaru",
+        "Utopia Shard",
+        "Curupira",
+        "Hedge Fund"
+      ],
+      "position": "The Runner's turn. R&D is protected by exactly one piece of ice, a rezzed Ashigaru (barrier, strength 4), so Ashigaru is the outermost ice protecting R&D. HQ holds exactly 3 cards (three Hedge Fund), Archives is empty, and the top card of R&D is Hedge Fund. The Runner has Hippo, Utopia Shard and Curupira (strength 1, no power counters) installed, 10 credits and an empty heap, and has fully broken no ice this turn. The Corp takes no action during the run.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner spends a click to run R&D. The Corp does nothing. The Runner encounters Ashigaru."
+        },
+        {
+          "label": "break-first",
+          "do": "In the encounter's paid ability window the Runner pays 3 credits to give Curupira +3 strength (1 to 4), then 1 credit for Curupira's interface ability, breaking Ashigaru's first subroutine. The Runner breaks nothing else."
+        },
+        {
+          "label": "shard",
+          "do": "Still in that window, the Runner uses Utopia Shard's paid ability, trashing it as the cost. The Corp discards 2 cards from HQ at random. If Curupira's mandatory ability is now pending, the Runner resolves it. If Hippo's ability is now offered, the Runner has not answered it yet."
+        },
+        {
+          "label": "decline",
+          "do": "If Hippo's ability is offered, the Runner declines it. The Runner breaks no more subroutines and passes, and the Corp passes, so the paid ability window closes and the encounter with Ashigaru runs to its end."
+        },
+        {
+          "label": "finish",
+          "do": "The Runner does not jack out and uses no more abilities. The run goes on to its end; if the Runner breaches R&D they access its top card (Hedge Fund) and do nothing with it."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "subroutines(Ashigaru)",
+          "equals": 3,
+          "why": "Not a README key: the number of subroutines the ice has now. Ashigaru: 'This ice gains \"[subroutine] End the run.\" for each card in HQ.' HQ holds 3 cards, and Ashigaru prints no subroutine of its own."
+        },
+        {
+          "at": "break-first",
+          "observe": "brokenSubroutines(Ashigaru)",
+          "equals": 1,
+          "why": "Not a README key: how many of the ice's current subroutines are broken with respect to this encounter (CR 9.8.4). The Runner broke 1 with Curupira (CR 9.8.5); the other 2 began the encounter unbroken (CR 9.8.4a)."
+        },
+        {
+          "at": "break-first",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "Curupira: '1[credit]: +1 strength.' three times to reach Ashigaru's strength 4 (CR 3.9.5g), then 'Interface -> 1[credit]: Break 1 barrier subroutine.' once: 10 - 3 - 1 = 6."
+        },
+        {
+          "at": "shard",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "Utopia Shard: '[trash]: The Corp discards 2 cards from HQ at random.' 3 - 2 = 1."
+        },
+        {
+          "at": "shard",
+          "observe": "subroutines(Ashigaru)",
+          "equals": 1,
+          "why": "Not a README key (see the 'run' entry). CR 9.8.3d example, this exact position: 'Ashigaru correspondingly loses its last 2 subroutines, leaving behind the subroutine that was already broken.' Ashigaru's static ability counts the 1 card left in HQ (CR 9.4.1)."
+        },
+        {
+          "at": "shard",
+          "observe": "brokenSubroutines(Ashigaru)",
+          "equals": 1,
+          "why": "Not a README key (see the 'break-first' entry). CR 9.8.3d: subroutines 'are lost beginning with the last subroutine the ice previously had from the same ability and working backwards', and its example says what is left is 'the subroutine that was already broken'. So the one subroutine Ashigaru has is broken, and none is unbroken."
+        },
+        {
+          "at": "decline",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The run does not end at Ashigaru. CR 6.9.3c and 9.8.7: the Corp resolves only 'subroutines that are unbroken with respect to that encounter.' Ashigaru's one remaining 'End the run.' subroutine is broken (CR 9.8.3d example), and the 2 unbroken ones are no longer on the ice, so nothing resolves and the run goes on to the Movement Phase (CR 6.9.3e, 6.9.4)."
+        },
+        {
+          "at": "decline",
+          "observe": "zone(Ashigaru)",
+          "equals": "ice:R&D",
+          "why": "Hippo was declined (CR 9.6.9a), so nothing trashed Ashigaru."
+        },
+        {
+          "at": "decline",
+          "observe": "installed(Hippo)",
+          "equals": true,
+          "why": "Hippo is removed from the game only as part of using its ability, and the Runner did not use it."
+        },
+        {
+          "at": "finish",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "No subroutine ended the run, Ashigaru was the only ice, and the Runner did not jack out, so the Runner approaches R&D and 'The run is declared successful' (CR 6.9.4g, 6.9.5a)."
+        }
+      ]
+    },
+    {
+      "id": "9.8.6-mass-driver-n-pot",
+      "example": "9.8.6-mass-driver-n-pot",
+      "confidence": "derived",
+      "rules": [
+        "9.8.4a",
+        "9.8.5",
+        "9.8.6",
+        "6.5.7a",
+        "6.5.7b",
+        "9.5.2f",
+        "6.9.3b",
+        "8.5.10",
+        "9.10.1",
+        "4.6.9b",
+        "3.9.5g",
+        "4.9.2",
+        "1.19.1"
+      ],
+      "cards": [
+        "Mass-Driver",
+        "N-Pot",
+        "Hippo",
+        "Quandary"
+      ],
+      "position": "The Runner's turn. HQ is protected by two rezzed pieces of ice: Quandary (code gate, strength 0, one subroutine) in the outer position, so Quandary is the outermost ice when the run begins, and N-Pot (code gate, strength 4, three printed subroutines) in the inner position. The Runner has Mass-Driver (strength 1) and Hippo installed and 12 credits, and has fully broken no ice this turn. Neither player has agenda points, so the threat level is 0. The Corp takes no action during the run. The first step removes Quandary, so that from then on N-Pot is the only and therefore the outermost ice protecting HQ, with nothing before it, and Hippo is out of the game.",
+      "steps": [
+        {
+          "label": "reach",
+          "do": "The Runner spends a click to run HQ and encounters Quandary. The Runner pays 2 credits for Mass-Driver's interface ability and breaks Quandary's only subroutine. Mass-Driver's ability ('the first 3 subroutines of the next encounter this run do not resolve') resolves first, then the Runner uses Hippo, removing it from the game to trash Quandary. Both players pass, the Runner does not jack out, and the Runner encounters N-Pot. Nothing else is paid for."
+        },
+        {
+          "label": "use-1",
+          "do": "In the paid ability window of the encounter with N-Pot, the Runner uses N-Pot's own ability, '3[credit]: Break 1 subroutine on this ice.', choosing N-Pot's first subroutine ('End the run.')."
+        },
+        {
+          "label": "use-2",
+          "do": "The Runner uses N-Pot's ability again, choosing its second subroutine ('If the threat level is 2 or greater, end the run.')."
+        },
+        {
+          "label": "use-3",
+          "do": "The Runner uses N-Pot's ability a third time, choosing its third subroutine ('If the threat level is 4 or greater, end the run.')."
+        },
+        {
+          "label": "use-4",
+          "do": "The Runner tries to use N-Pot's ability a fourth time."
+        }
+      ],
+      "expect": [
+        {
+          "at": "reach",
+          "observe": "zone(Quandary)",
+          "equals": "archives",
+          "why": "Mass-Driver broke Quandary's only subroutine, so the Runner fully broke the outermost ice protecting the attacked server for the first time this turn (CR 6.5.7a), and Hippo: 'you may remove this hardware from the game to trash that ice.'"
+        },
+        {
+          "at": "reach",
+          "observe": "zone(Hippo)",
+          "equals": "removed",
+          "why": "Hippo: 'remove this hardware from the game' (CR 4.9.2). It is not there to act on N-Pot."
+        },
+        {
+          "at": "reach",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "Mass-Driver: 'Interface -> 2[credit]: Break 1 code gate subroutine.' once, with no strength needed against strength 0 (CR 3.9.5g): 12 - 2 = 10."
+        },
+        {
+          "at": "reach",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 8.5.10: after the encountered ice is uninstalled, 'The Runner passes the position the uninstalled ice had occupied, and the run continues.' The Runner is now encountering N-Pot."
+        },
+        {
+          "at": "reach",
+          "observe": "brokenSubroutines(N-Pot)",
+          "equals": 0,
+          "why": "Not a README key: how many of the ice's subroutines are broken with respect to this encounter. CR 9.8.4a: 'When an encounter begins, each of the encountered ice's subroutines becomes unbroken with respect to that encounter.' Mass-Driver's effect says the first 3 subroutines 'do not resolve'; it does not break them."
+        },
+        {
+          "at": "use-1",
+          "observe": "legal(use-1)",
+          "equals": true,
+          "why": "N-Pot: '3[credit]: Break 1 subroutine on this ice. Only the Runner can use this ability.' It is a paid ability usable in the window of step 6.9.3b (CR 9.5.2f), the Runner has 10 credits, and all 3 subroutines are unbroken, so each can be chosen (CR 9.8.6). Mass-Driver ruling: 'can they still break the subroutines on the next piece of ice that would not normally resolve? Yes.'"
+        },
+        {
+          "at": "use-1",
+          "observe": "broken(N-Pot,1)",
+          "equals": true,
+          "why": "Not a README key: whether the ice's Nth subroutine, in order, is broken. The use breaks the subroutine the Runner chose, the first: CR 9.8.5, 'To break a subroutine is to change its status with respect to the active encounter from unbroken to broken.' It breaks one, not none."
+        },
+        {
+          "at": "use-1",
+          "observe": "brokenSubroutines(N-Pot)",
+          "equals": 1,
+          "why": "'Break 1 subroutine on this ice.'"
+        },
+        {
+          "at": "use-1",
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "10 - 3."
+        },
+        {
+          "at": "use-1",
+          "observe": "fullyBroken(N-Pot)",
+          "equals": false,
+          "why": "Not a README key: whether the Runner has fully broken the ice in this encounter. 2 subroutines are unbroken (CR 6.5.7a). The N-Pot ruling says its threat subroutines exist below their threat level and 'still affect whether or not the Runner fully breaks the ice'."
+        },
+        {
+          "at": "use-2",
+          "observe": "legal(use-2)",
+          "equals": true,
+          "why": "CR 9.5.2f: a paid ability 'can be used an unlimited number of times as long as its cost is paid each time'. The second subroutine is unbroken (CR 9.8.6) and the Runner has 7 credits."
+        },
+        {
+          "at": "use-2",
+          "observe": "brokenSubroutines(N-Pot)",
+          "equals": 2,
+          "why": "The first and second subroutines are broken (CR 9.8.5)."
+        },
+        {
+          "at": "use-2",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "7 - 3."
+        },
+        {
+          "at": "use-2",
+          "observe": "fullyBroken(N-Pot)",
+          "equals": false,
+          "why": "The third subroutine is unbroken (CR 6.5.7a)."
+        },
+        {
+          "at": "use-3",
+          "observe": "legal(use-3)",
+          "equals": true,
+          "why": "The third subroutine is unbroken (CR 9.8.6) and the Runner has 4 credits."
+        },
+        {
+          "at": "use-3",
+          "observe": "brokenSubroutines(N-Pot)",
+          "equals": 3,
+          "why": "All three printed subroutines are broken (CR 9.8.5)."
+        },
+        {
+          "at": "use-3",
+          "observe": "runner.credits",
+          "equals": 1,
+          "why": "4 - 3."
+        },
+        {
+          "at": "use-3",
+          "observe": "fullyBroken(N-Pot)",
+          "equals": true,
+          "why": "CR 6.5.7a: 'the Runner fully breaks the encountered ice the first time all subroutines on that ice are broken.' CR 9.8.5: 'If the Runner breaks all the subroutines on the encountered ice, they fully break that ice.' That Mass-Driver's effect stops those subroutines from resolving changes neither rule."
+        },
+        {
+          "at": "use-4",
+          "observe": "legal(use-4)",
+          "equals": false,
+          "why": "CR 9.8.6: 'Only unbroken subroutines can be chosen as targets for abilities that would break them', and N-Pot has none left. The Runner also has only 1 credit of the 3 the ability costs."
         }
       ]
     }

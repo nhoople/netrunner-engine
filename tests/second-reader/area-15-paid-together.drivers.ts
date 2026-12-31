@@ -1,0 +1,156 @@
+/**
+ * Drivers for the cases of `area-15.json` in which a cost has parts that are
+ * paid together, and paying it triggers something (CR 1.16.10b, 10.3.4):
+ * Obokata Protocol with Ben Musashi, Valentão, Archer with Greenmail, and
+ * Jemison Astronautics. A driver builds the position, plays the listed steps
+ * and reports. It does not say what should happen.
+ *
+ * The batch's own keys used here:
+ * - `legal(<step>)`: whether the engine lists and accepts that step's move.
+ * - `game.over`: whether the game has ended.
+ *
+ * Not a test file: vitest only runs `*.test.ts`.
+ */
+import type { Action, GameState } from "../../src/index.js";
+import { putCard } from "../helpers/setup.js";
+import { walk } from "../helpers/walk.js";
+import {
+  attempt,
+  names,
+  option,
+  playStep,
+  steal,
+} from "./area-15-credits.drivers.js";
+import {
+  ability,
+  atApproach,
+  debug,
+  handOver,
+  idle,
+  raw,
+  run,
+  stackOf,
+  through,
+  toAccessOf,
+  what,
+} from "./driving.js";
+import type { Driver } from "./driving.js";
+import { Board } from "./harness.js";
+import type { Report } from "./harness.js";
+
+const JEMISON = "jemison-astronautics-sacrifice-audacity-success";
+
+/**
+ * Name one of several copies for the comparison: one from the zone fewest of
+ * them are in, so copies that parted ways do not read as if they had not.
+ */
+function nameOddCopy(r: Report, s: GameState, copies: string[]): void {
+  const together = (id: string): number =>
+    copies.filter((other) => s.cards[other]!.zone === s.cards[id]!.zone).length;
+  debug(copies.map((id) => `${id} ${s.cards[id]!.zone}`).join(", "));
+  names(r, s, [...copies].sort((a, b) => together(a) - together(b))[0]!);
+}
+
+const obokataMusashi: Driver = (r) => {
+  const b = new Board(r, "runner", 0);
+  const [agenda, server] = b.remote("obokata-protocol");
+  const musashi = b.root("ben-musashi", server, true);
+  b.grip("ive-had-worse");
+  const gambles = Array.from(
+    { length: 5 },
+    () => putCard(b.s, "sure-gamble", "runner:grip").id,
+  );
+  stackOf(b, 7);
+  const corroders = [0, 1, 2].map(
+    (index) => putCard(b.s, "corroder", "runner:stack", { index }).id,
+  );
+  let s = toAccessOf(toAccessOf(run(b.s, server), musashi), agenda);
+  if (s.run?.accessingCardId !== agenda) {
+    throw new Error(`Obokata Protocol is not being accessed: ${what(s)}`);
+  }
+  s = playStep(r, "steal", s, steal(agenda));
+  // A refused steal leaves the access open, and the state is read there.
+  if (s.run?.accessingCardId !== agenda) {
+    s = r.snap(
+      "steal",
+      through(s, (x) => idle(x) || !!x.done, ["pay"]),
+    );
+  }
+  nameOddCopy(r, s, gambles);
+  nameOddCopy(r, s, corroders);
+  r.fact("game.over", !!s.done, "steal");
+};
+
+/** R&D's only ice is approached, and the Runner has passed priority. */
+const approached = (b: Board): GameState =>
+  handOver(walk(run(b.s, "rd"), atApproach));
+
+const valentaoFlint: Driver = (r) => {
+  const b = new Board(r, "runner", 5);
+  b.s.corp.credits = 7;
+  const ice = b.ice("valentao", "rd", false);
+  b.rig("raymond-flint");
+  const [inHq] = b.hq("hedge-fund", "ipo");
+  let s = approached(b);
+  s = playStep(r, "rez", s, { type: "rez_ice", cardId: ice });
+  const badPublicity = option(s, /bad pub/i);
+  if (badPublicity) s = r.snap("rez", raw(s, badPublicity));
+  debug("rez:", what(s));
+  s = toAccessOf(s, inHq!);
+  debug("access:", what(s), s.run?.accessingCardId);
+  r.snap("access", s);
+};
+
+const archerGreenmail =
+  (credits: number): Driver =>
+  (r) => {
+    const b = new Board(r, "runner", 5);
+    b.s.corp.credits = credits;
+    const ice = b.ice("archer", "rd", false);
+    b.scored("corp", "greenmail");
+    const rezzing: Action = { type: "rez_ice", cardId: ice };
+    const s = playStep(r, "rez", approached(b), rezzing);
+    const forfeit = option(s, /greenmail/i);
+    if (forfeit) r.snap("rez", raw(s, forfeit));
+  };
+
+/** Jemison's Corp, with an unrezzed Ice Wall as its only installed card. */
+function jemison(r: Report, side: "corp" | "runner"): Board {
+  const b = new Board(r, side, 5);
+  b.identity("corp", JEMISON);
+  b.ice("ice-wall", "hq", false);
+  return b;
+}
+
+const jemisonNewsCycle: Driver = (r) => {
+  const b = jemison(r, "corp");
+  const [news] = b.hq("24-7-news-cycle");
+  b.scored("corp", "hostile-takeover");
+  b.scored("corp", "hostile-takeover");
+  let s = attempt(b.s, { type: "play_operation", cardId: news! });
+  // Each answer is applied alone, so the state between the cost and Jemison's
+  // ability is the one in which the engine asks for the ability's card.
+  s = playStep(r, "play", s, option(s, /^forfeit/i));
+  s = playStep(r, "pending", s, option(s, /ice wall/i));
+  s = playStep(r, "resolve", s, option(s, /hostile takeover/i));
+  r.snap("resolve", through(s, idle));
+};
+
+const jemisonFalseLead: Driver = (r) => {
+  const b = jemison(r, "runner");
+  const falseLead = b.scored("corp", "false-lead");
+  // The Runner's first click opens the window after it; the Runner passes.
+  let s = handOver(raw(b.s, { type: "basic_gain_credit" }));
+  s = playStep(r, "use", s, ability(s, falseLead));
+  const target = option(s, /ice wall/i);
+  if (target) r.snap("use", raw(s, target));
+};
+
+export const drivers: Record<string, Driver> = {
+  "1.16.10b-obokata-ben-musashi-ive-had-worse": obokataMusashi,
+  "8.1.2e-valentao-raymond-flint": valentaoFlint,
+  "1.16.10b-greenmail-archer#a": archerGreenmail(3),
+  "1.16.10b-greenmail-archer#b": archerGreenmail(4),
+  "9.6.14d-jemison-news-cycle": jemisonNewsCycle,
+  "9.5.7b-jemison-false-lead": jemisonFalseLead,
+};

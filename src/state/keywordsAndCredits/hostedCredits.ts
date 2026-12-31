@@ -1,14 +1,30 @@
+/** Credits hosted on the source of a resolving ability (CR 9.5.5). */
+import type { GameState } from "../types/game.js";
+
 /**
- * A paid ability whose whole effect is "take hosted credits" cannot be used
- * when the card has none. Sequences that place credits first (Pennyshaver)
- * are not this shape.
+ * The credits hosted on the source of a resolving ability. The ones its own
+ * [trash] cost set aside still count as hosted for it (CR 9.5.5).
  */
-export function directHostedTakeFromEmpty(
-  hostedCredits: number | undefined,
-  effect:
-    { op?: string; action?: { kind?: string; amount?: number } } | undefined,
-): boolean {
-  if (effect?.op !== "do") return false;
-  if (effect.action?.kind !== "take_hosted_credits") return false;
-  return (hostedCredits ?? 0) <= 0;
+export function creditsOnSource(state: GameState, sourceId: string): number {
+  const aside = state.resolvingSetAsideCredits;
+  if (aside?.sourceId === sourceId) return aside.count;
+  // Stryker disable next-line OptionalChaining: equivalent: the source of a resolving ability is always in state.cards
+  return state.cards[sourceId]?.hostedCredits ?? 0;
+}
+
+/**
+ * Take up to `amount` of those credits off the source and return how many
+ * came off. The caller gives them to a player.
+ */
+export function removeCreditsFromSource(
+  state: GameState,
+  sourceId: string,
+  amount: number,
+): number {
+  const have = creditsOnSource(state, sourceId);
+  const taken = Math.min(amount, have);
+  const aside = state.resolvingSetAsideCredits;
+  if (aside?.sourceId === sourceId) aside.count = have - taken;
+  else state.cards[sourceId]!.hostedCredits = have - taken;
+  return taken;
 }

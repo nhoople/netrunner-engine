@@ -25,6 +25,7 @@
  * - `markSubroutineBroken`: marks a subroutine broken and records who broke it.
  * - `breakActionCost`: what the basic break action costs a declared breaker.
  */
+import { onFullBreak } from "../cardFlags/cardDeclarations.js";
 import {
   abilitiesSuppressed,
   runnerCannotUseProgram,
@@ -39,6 +40,10 @@ import {
   cannotBreakExceptIcebreakerActive,
   cardHasIcebreakerSubtype,
 } from "../continuous/lockdowns.js";
+import {
+  firstFullBreakThisTurnBy,
+  noteRunnerFullyBreak,
+} from "../triggers/cardLifecycleHooks.js";
 import { currentMark } from "../keywordsAndCredits/keywords.js";
 import {
   effectiveBreakerStrength,
@@ -556,15 +561,16 @@ export function nextBreakableSubroutine(
 /**
  * Mark a subroutine broken this encounter. A printed subroutine broken by a
  * breaker the ice exempts from its cap (Hammer: killers) is counted, so the
- * cap leaves it out.
+ * cap leaves it out. True when this break fully broke the ice: the first time
+ * only, so breaking a subroutine gained later meets no full-break condition
+ * again (CR 6.5.7d).
  */
 export function markSubroutineBroken(
   state: GameState,
   sourceId: string | null,
   index: number,
-): void {
-  const enc = state.run?.encounter;
-  if (!enc) return;
+): boolean {
+  const enc = state.run!.encounter!;
   const ice = state.cards[enc.iceId];
   if (
     !subroutineBrokenByRunner(enc, index) &&
@@ -576,7 +582,53 @@ export function markSubroutineBroken(
     enc.exemptPrintedBreaks = (enc.exemptPrintedBreaks ?? 0) + 1;
   }
   markSubroutineBrokenByRunner(enc, index, sourceId);
-  if (!countingBreaks) noteSubroutineBrokenOnApIce(state, enc.iceId);
+  // Stryker disable next-line BooleanLiteral: equivalent: the trial drops the answer
+  if (countingBreaks) return false;
+  noteSubroutineBrokenOnApIce(state, enc.iceId);
+  return noteFullyBroken(state);
+}
+
+/**
+ * The Runner fully breaks the encountered ice the first time all of its
+ * subroutines are broken, whatever broke them (CR 6.5.7a). Ice with none is
+ * fully broken when step 6.9.3b begins (CR 6.5.7c). True when that is now.
+ */
+export function noteFullyBroken(
+  state: GameState,
+  // Stryker disable next-line OptionalChaining: equivalent: every caller is in a run
+  enc: Encounter | null | undefined = state.run?.encounter,
+): boolean {
+  if (!enc || enc.fullyBrokenByRunner || !allSubroutinesBrokenByRunner(enc)) {
+    return false;
+  }
+  enc.fullyBrokenByRunner = true;
+  onFullBreak(state, enc.iceId);
+  return true;
+}
+
+/**
+ * The encountered ice lost subroutines and keeps the others' broken marks
+ * (CR 9.8.3d). When every one it still has is broken, the Runner fully breaks
+ * it now (CR 6.5.7a), and so does the one card that broke them all
+ * (CR 6.5.7b). Losing the last subroutine is unsettled, so nothing happens
+ * then: CR 6.5.7c speaks only of the start of step 6.9.3b, though CR 9.12.2d
+ * could be read to make it a full break.
+ */
+export function noteSubroutinesRemoved(state: GameState, enc: Encounter): void {
+  if (
+    enc.broken.length === 0 ||
+    enc.fullyBrokenByRunner ||
+    !allSubroutinesBrokenByRunner(enc)
+  ) {
+    return;
+  }
+  noteFullBreakObject(enc);
+  noteFullyBroken(state, enc);
+  const breakerId = enc.fullyBrokenBySource ?? null;
+  noteRunnerFullyBreak(state, breakerId, {
+    firstFullBreakThisTurn: firstFullBreakThisTurnBy(state, breakerId),
+    iceId: enc.iceId,
+  });
 }
 
 /** True while `breakableCount` tries breaks it then undoes: no triggers. */

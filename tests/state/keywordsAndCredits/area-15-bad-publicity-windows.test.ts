@@ -15,6 +15,7 @@ import type { GameState } from "../../../src/index.js";
 import {
   grantTldrSubroutineCopies,
   syncHostedSubBoost,
+  syncWardenBeforeSubroutines,
 } from "../../../src/timing/graph/stepHelpers.js";
 import { startTrace } from "../../../src/state/turnAndActions/trace.js";
 import { evalEffect } from "../../../src/effects/eval.js";
@@ -51,6 +52,7 @@ import {
   toCorpAction,
   toRunnerAction,
 } from "../../helpers/game.js";
+import { pendingFrom } from "../../helpers/events.js";
 import { hostCard, putCard, setLink, setZone } from "../../helpers/setup.js";
 import { step, walk } from "../../helpers/walk.js";
 
@@ -270,7 +272,8 @@ describe("Ireress's subroutines follow the Corp's bad publicity during the encou
     expect(texts(s)).toEqual([REFIT, REFIT, LOSE]);
   });
 
-  it("the first one goes after the one Warden Fatuma gives before the others (CR 9.8.3a, 9.8.3e)", () => {
+  /** Ireress gains Warden Fatuma's subroutine, and has none of its own. */
+  function wardened(): GameState {
     let s = newGame({ hq: ["ireress", "warden-fatuma"] });
     s = corpInstall(s, IRERESS, { ice: "hq" });
     s = corpInstall(s, "warden-fatuma-1", "new");
@@ -288,8 +291,14 @@ describe("Ireress's subroutines follow the Corp's bad publicity during the encou
         },
       },
     );
-    s = walk(s, (x) => x.run?.encounter?.iceId === IRERESS, { rez: [IRERESS] });
-    const CLICK = "The Runner loses [click].";
+    return walk(s, (x) => x.run?.encounter?.iceId === IRERESS, {
+      rez: [IRERESS],
+    });
+  }
+  const CLICK = "The Runner loses [click].";
+
+  it("the first one goes after the one Warden Fatuma gives before the others (CR 9.8.3a, 9.8.3e)", () => {
+    const s = wardened();
     expect(texts(s)).toEqual([CLICK]);
     takeBadPublicity(s, 1);
     expect(texts(s)).toEqual([CLICK, LOSE]);
@@ -329,6 +338,84 @@ describe("Ireress's subroutines follow the Corp's bad publicity during the encou
     trashCard(s, "sub-boost-1", { by: "corp", cause: "ability" });
     syncHostedSubBoost(s, IRERESS); // as the next encounter with it starts
     expect(texts(s)).toEqual([LOSE]);
+  });
+
+  // Abaasy: "The first time each turn this program fully breaks a piece of
+  // ice, you may trash 1 card from your grip to draw 1 card." Curupira:
+  // "Whenever this program fully breaks a piece of ice, place 1 power counter
+  // on this program."
+  const ABAASY = "abaasy-1";
+  const CURUPIRA = "curupira-1";
+  const fullyBroken = (s: GameState) =>
+    s.run!.encounter!.fullyBrokenByRunner === true;
+  const withBreakers = (s: GameState): GameState => {
+    putCard(s, "abaasy", "runner:installed");
+    putCard(s, "curupira", "runner:installed");
+    return s;
+  };
+
+  it("losing its last unbroken one fully breaks it, for the card that broke the others too (CR 6.5.7a, 6.5.7b, 9.8.3d)", () => {
+    const s = withBreakers(encounterIreress(ready(2)));
+    markSubroutineBroken(s, ABAASY, 0);
+    expect(fullyBroken(s)).toBe(false);
+    removeBadPublicity(s, 1);
+    expect(broken(s)).toEqual([true]);
+    expect(fullyBroken(s)).toBe(true);
+    expect(pendingFrom(s, ABAASY)).toBe(1);
+    expect(pendingFrom(s, CURUPIRA)).toBe(0);
+  });
+
+  it("with an unbroken one left, it is not fully broken (CR 6.5.7a)", () => {
+    const s = withBreakers(encounterIreress(ready(3)));
+    markSubroutineBroken(s, ABAASY, 0);
+    removeBadPublicity(s, 1);
+    expect(broken(s)).toEqual([true, false]);
+    expect(fullyBroken(s)).toBe(false);
+    expect(pendingFrom(s, ABAASY)).toBe(0);
+  });
+
+  it("losing one after they were all broken is not a second full break (CR 6.5.7d)", () => {
+    const s = withBreakers(encounterIreress(ready(2)));
+    markSubroutineBroken(s, CURUPIRA, 0);
+    markSubroutineBroken(s, CURUPIRA, 1);
+    expect(fullyBroken(s)).toBe(true);
+    const before = pendingFrom(s, CURUPIRA);
+    removeBadPublicity(s, 1);
+    expect(broken(s)).toEqual([true]);
+    expect(pendingFrom(s, CURUPIRA)).toBe(before);
+  });
+
+  // The rules do not settle whether losing the last subroutine is a full
+  // break (CR 6.5.7c, 9.12.2d): the engine does nothing at that moment.
+  it("losing the only one, unbroken, is no full break at that moment", () => {
+    const s = withBreakers(encounterIreress(ready(1)));
+    removeBadPublicity(s, 1);
+    expect(broken(s)).toEqual([]);
+    expect(fullyBroken(s)).toBe(false);
+  });
+
+  it("losing Sub Boost's fully breaks it once Ireress's own are broken (CR 6.5.7a, 1.15.3)", () => {
+    const s = withBreakers(boosted());
+    markSubroutineBroken(s, CURUPIRA, 0);
+    expect(fullyBroken(s)).toBe(false);
+    trashCard(s, "sub-boost-1", { by: "corp", cause: "ability" });
+    syncHostedSubBoost(s, IRERESS);
+    expect(texts(s)).toEqual([LOSE]);
+    expect(fullyBroken(s)).toBe(true);
+    expect(pendingFrom(s, CURUPIRA)).toBe(1);
+  });
+
+  it("losing Warden Fatuma's fully breaks it once Ireress's own are broken (CR 6.5.7a, 9.8.3a)", () => {
+    const s = withBreakers(wardened());
+    takeBadPublicity(s, 1);
+    markSubroutineBroken(s, CURUPIRA, 1);
+    expect(fullyBroken(s)).toBe(false);
+    trashCard(s, "warden-fatuma-1", { by: "corp", cause: "ability" });
+    syncWardenBeforeSubroutines(s, IRERESS);
+    expect(texts(s)).toEqual([LOSE]);
+    expect(broken(s)).toEqual([true]);
+    expect(fullyBroken(s)).toBe(true);
+    expect(pendingFrom(s, CURUPIRA)).toBe(1);
   });
 
   it("ice with no such ability gains nothing when the Corp takes bad publicity", () => {

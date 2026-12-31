@@ -935,6 +935,23 @@ describe("forced encounters outside a run (CR 6.1.4b, 6.5.9a)", () => {
     expect(s.turn.unsuccessfulRunThisTurn).toBe(false);
   });
 
+  it("Hippo offers nothing when the Runner fully breaks the ice in a forced encounter outside a run: no server is attacked and it is not during a run (CR 6.1.4b, 6.5.7a)", () => {
+    const board = questCompletedIntoLittleEngine(["Gordian Blade", "Hippo"]);
+    const { le } = board;
+    let { s } = board;
+    const blade = card(s, "Gordian Blade").id;
+    while (strength(s, blade) < 7) s = paid(s, blade, "gordian-pump");
+    for (const i of [0, 1, 2]) {
+      expect(s.pendingChoice).toBeNull();
+      s = breakSub(s, blade, i);
+    }
+    expect(s.run?.encounter?.broken).toEqual([true, true, true]);
+    expect(s.pendingChoice).toBeNull();
+    s = passUntil(s, (x) => !x.run, "encounter ends");
+    expect(s.cards[le]!.zone).toMatch(/^server:/);
+    expect(s.runner.installed).toContain(card(s, "Hippo").id);
+  });
+
   it("jacking out with Flip Switch in a forced encounter outside a run ends that encounter (CR 6.1.5, 6.1.4b)", () => {
     let { s } = questCompletedIntoLittleEngine(["Flip Switch"]);
     const credits = s.runner.credits;

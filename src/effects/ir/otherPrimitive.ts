@@ -1229,7 +1229,8 @@ export type OtherPrimitive =
       oncePerTurn?: "mercury";
     }
   /** Leaf: one Fully Operational choose step; continues while remaining > 0. */
-  | { kind: "fully_operational_step"; remaining: number }
+  /** Without `remaining` it is the first time, before the repeats are counted. */
+  | { kind: "fully_operational_step"; remaining?: number }
   /** Leaf: grant one ice subtype to the current encounter. */
   | { kind: "grant_encounter_ice_subtype"; subtype: string }
   /** Leaf: resolve Loot Box pick among revealed stack ids. */

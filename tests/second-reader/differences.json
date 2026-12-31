@@ -1612,31 +1612,6 @@
     "note": "A swap changes nothing else about the game (CR 8.8.3), so the decoder still broke the printed subroutine and there is no tag. The engine forgets how the ice was broken once a swap is offered as the ice is passed. Also skipped in tests/rulings/rulings-3c-ice-1.test.ts."
   },
   {
-    "batch": "rulings-3c",
-    "case": "n-pot-hippo",
-    "observations": [
-      {
-        "key": "break::triggered(Hippo)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "hippo::zone(N-Pot)",
-        "expected": "archives",
-        "engine": "ice:HQ"
-      },
-      {
-        "key": "hippo::zone(Hippo)",
-        "expected": "removed",
-        "engine": "rig"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "6.5.7a",
-    "area": "area 11",
-    "note": "The Runner fully breaks ice the first time all its subroutines are broken, whatever broke them (CR 6.5.7a). The engine offers Hippo only after an icebreaker's break, not after break_subroutine_on_self. Negotiator, Hákarl 1.0, Markus 1.0, Kamali 1.0 and Hudson 1.0 use the same kind (not run). Also skipped in tests/rulings/rulings-3c-ice-1.test.ts."
-  },
-  {
     "batch": "fx-facedown-upgrades",
     "case": "1.16.1c-azef-cost-trashes-other-server-sansan",
     "observations": [
@@ -2175,5 +2150,40 @@
     "rule": "10.8.3",
     "area": "area 11",
     "note": "No One Home traces and the Runner may spend credits to raise their link. The engine resolves the trace by itself, so the Runner is not asked and keeps the credit. The prevention and Thunder Art Gallery's install are as read"
+  },
+  {
+    "batch": "area-15",
+    "case": "8.1.2e-valentao-raymond-flint",
+    "observations": [
+      {
+        "key": "access::corp.credits",
+        "expected": 2,
+        "engine": 4
+      },
+      {
+        "key": "access::rezzed(Valentão)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "8.1.2e",
+    "area": "area 15",
+    "note": "Raymond Flint's breach of HQ comes at the checkpoint after the rez cost is paid, before Valentão is turned faceup. The engine turns Valentão faceup, goes on to the encounter and resolves its first subroutine (the Corp gains 2 credits) before the breach begins."
+  },
+  {
+    "batch": "area-15",
+    "case": "9.5.7b-jemison-false-lead",
+    "observations": [
+      {
+        "key": "use::counters(Ice Wall,advancement)",
+        "expected": 2,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.5.7b",
+    "area": "area 15",
+    "note": "Forfeiting False Lead to pay for its own ability is forfeiting an agenda, so Jemison's ability becomes pending and places 2 advancement counters. The engine never asks for a card and places none."
   }
 ]

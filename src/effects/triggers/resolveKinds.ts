@@ -679,19 +679,23 @@ export function applyResolveKinds(
     }
 
     case "resolve_fully_operational": {
+      if (!action.repeat) {
+        return applyPrimitive(ctx, { kind: "fully_operational_step" });
+      }
+      // The servers are counted, and the number locked in, when "Repeat this
+      // process" resolves: after the first time (ruling 2019-04-27).
       let remotes = 0;
       for (const server of Object.values(state.servers)) {
         if (server.kind !== "remote") continue;
         if (server.root.length > 0 && server.ice.length > 0) remotes += 1;
       }
-      const remaining = 1 + remotes;
       log(
         state,
-        `${source.title} — resolve ${remaining} time(s) (1 + ${remotes} iced rooted remote(s)).`,
+        `${source.title} — repeat ${remotes} time(s), once for each remote server with a card in its root and ice.`,
       );
       return applyPrimitive(ctx, {
         kind: "fully_operational_step",
-        remaining,
+        remaining: remotes,
       });
     }
 

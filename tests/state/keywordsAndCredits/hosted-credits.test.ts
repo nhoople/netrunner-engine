@@ -9,6 +9,10 @@ import {
   setupEmptyRemoteWithIce,
 } from "../../../src/index.js";
 import { loadCounters } from "../../../src/state/keywordsAndCredits/loadAndEmpty.js";
+import {
+  creditsOnSource,
+  removeCreditsFromSource,
+} from "../../../src/state/keywordsAndCredits/hostedCredits.js";
 import type { GameState } from "../../../src/state/types/game.js";
 
 beforeAll(() => {
@@ -49,20 +53,25 @@ function offersTake(state: GameState, abilityId: string): boolean {
 }
 
 describe("hosted credits", () => {
-  it("does not offer or accept a take from an empty card, and does not trash it", () => {
+  it("offers a take from an empty card, which gains nothing and does not trash it (CR 9.5.2a, 1.2.4)", () => {
     let s = installRunnerCard(
       setupEmptyRemoteWithIce(),
       "zona-sul-shipping",
       "zona-1",
     );
     expect(s.cards["zona-1"].hostedCredits).toBeUndefined();
-    expect(offersTake(s, "zona-take")).toBe(false);
-    const refused = applyIntent(s, {
+    // The ability's only condition is its cost: nothing asks for credits to
+    // take, or for the ability to change anything.
+    expect(offersTake(s, "zona-take")).toBe(true);
+    const empty = applyIntent(s, {
       type: "use_paid_ability",
       cardId: "zona-1",
       abilityId: "zona-take",
     });
-    expect(refused.ok).toBe(false);
+    if (!empty.ok) throw new Error(empty.error);
+    expect(empty.state.runner.credits).toBe(s.runner.credits);
+    expect(empty.state.runner.clicks).toBe(s.runner.clicks - 1);
+    expect(empty.state.runner.installed).toContain("zona-1");
 
     s.cards["zona-1"].hostedCredits = 1;
     s.timingKey = "runner.takeAction";
@@ -76,7 +85,6 @@ describe("hosted credits", () => {
     s = last.state;
     expect(s.cards["zona-1"].hostedCredits).toBe(0);
     expect(s.runner.installed).toContain("zona-1");
-    expect(offersTake(s, "zona-take")).toBe(false);
   });
 
   it("trashes a card flagged to trash when a take empties it", () => {
@@ -114,5 +122,20 @@ describe("hosted credits", () => {
     expect(paid.state.runner.credits).toBe(before + 1);
     expect(paid.state.runner.installed).toContain("penny-1");
     expect(paid.state.cards["penny-1"].hostedCredits).toBe(0);
+  });
+
+  it("credits a [trash] cost set aside are taken from there, and the rest stay set aside (CR 9.5.5)", () => {
+    const s = installRunnerCard(
+      setupEmptyRemoteWithIce(),
+      "pennyshaver",
+      "penny-1",
+    );
+    s.resolvingSetAsideCredits = { sourceId: "penny-1", count: 3 };
+    expect(removeCreditsFromSource(s, "penny-1", 2)).toBe(2);
+    expect(s.resolvingSetAsideCredits.count).toBe(1);
+    expect(creditsOnSource(s, "penny-1")).toBe(1);
+    expect(s.cards["penny-1"].hostedCredits).toBeUndefined();
+    expect(removeCreditsFromSource(s, "penny-1", 2)).toBe(1);
+    expect(creditsOnSource(s, "penny-1")).toBe(0);
   });
 });

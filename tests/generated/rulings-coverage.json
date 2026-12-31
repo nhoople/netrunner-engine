@@ -5,9 +5,9 @@
     "rulings": 1461,
     "cards": 893,
     "superseded": 200,
-    "fullyTested": 956,
-    "partlyTested": 288,
-    "filed": 172,
+    "fullyTested": 964,
+    "partlyTested": 284,
+    "filed": 168,
     "unreachable": 45,
     "uncited": 0
   },
@@ -39,9 +39,9 @@
     {
       "type": "ice",
       "rulings": 171,
-      "fullyTested": 119,
-      "partlyTested": 29,
-      "filed": 21,
+      "fullyTested": 122,
+      "partlyTested": 27,
+      "filed": 20,
       "uncited": 0
     },
     {
@@ -55,9 +55,9 @@
     {
       "type": "asset",
       "rulings": 131,
-      "fullyTested": 82,
+      "fullyTested": 83,
       "partlyTested": 19,
-      "filed": 14,
+      "filed": 13,
       "uncited": 0
     },
     {
@@ -71,9 +71,9 @@
     {
       "type": "hardware",
       "rulings": 124,
-      "fullyTested": 79,
-      "partlyTested": 32,
-      "filed": 9,
+      "fullyTested": 82,
+      "partlyTested": 30,
+      "filed": 8,
       "uncited": 0
     },
     {
@@ -87,9 +87,9 @@
     {
       "type": "agenda",
       "rulings": 98,
-      "fullyTested": 66,
+      "fullyTested": 67,
       "partlyTested": 14,
-      "filed": 16,
+      "filed": 15,
       "uncited": 0
     }
   ],
@@ -1146,8 +1146,8 @@
       "rulings-2-hardware-1.test.ts › Cyberfeeder: with 1 credit in the pool, Femme Fatale's bypass of the chosen ice is offered (ruling 1)"
     ],
     "cybersand-harvester#1": [
-      "rulings-3b-asset-1.test.ts › Cybersand Harvester: the Corp may trash it with no credits on it, and gains nothing (ruling 1; filed, area 11, CR 9.5.2f: the ability is not offered with 0 hosted credits)",
-      "rulings-3b-asset-1.test.ts › Cybersand Harvester: trashed with 2 credits on it, it gives the Corp those 2 credits (ruling 1; follow-up; filed, area 11, CR 9.5.5: the hosted credits are lost as the trash cost is paid, so the Corp gains 0)"
+      "rulings-3b-asset-1.test.ts › Cybersand Harvester: the Corp may trash it with no credits on it, and gains nothing (ruling 1; CR 9.5.2f)",
+      "rulings-3b-asset-1.test.ts › Cybersand Harvester: trashed with 2 credits on it, it gives the Corp those 2 credits (ruling 1; CR 9.5.5)"
     ],
     "cybertrooper-talut#1": [
       "rulings-2-resource-1.test.ts › Cybertrooper Talut: an icebreaker keeps the +2 strength after Adjusted Matrix makes it an AI (ruling 1)"
@@ -1749,7 +1749,7 @@
     ],
     "gold-farmer#1": [
       "rulings-2-ice-1.test.ts › Gold Farmer: when Paperclip breaks both subroutines with one use, the Runner loses 2 credits (ruling 1; answered part; filed, area 11, CR 1.2.1: breaking both subroutines with one use costs the wrong credits)",
-      "rulings-2-ice-1.test.ts › Gold Farmer: on the Runner's turn, breaking both subroutines one at a time and trashing it with Hippo first means its second loss never resolves, so Gold Farmer takes only 1 credit (ruling 1; follow-up; filed, area 11, CR 1.2.1: Gold Farmer takes too many credits after Hippo)"
+      "rulings-2-ice-1.test.ts › Gold Farmer: on the Runner's turn, breaking both subroutines one at a time and trashing it with Hippo first means its second loss never resolves, so Gold Farmer takes only 1 credit (ruling 1; follow-up; filed, area 11, CR 9.2.8d: Gold Farmer's loss resolves as the subroutine breaks and does not wait beside Hippo)"
     ],
     "golden#1": [
       "rulings-2-program-1.test.ts › Golden: it cannot derez Troll, which has no subroutines for Golden to fully break (ruling 1)"
@@ -1874,20 +1874,20 @@
       "rulings-2-event-1.test.ts › High-Stakes Job: the Runner gains 12 as the successful run ends, not before (ruling 1; CR 6.9.6)"
     ],
     "hippo#1": [
-      "rulings-2-hardware-1.test.ts › Hippo: after the Runner breaks Mirāju's subroutine, Hippo trashes it and the Runner is not moved to Archives (ruling 1; filed, area 11, CR 1.2.1: Hippo does not remove the broken ice from the game)"
+      "rulings-2-hardware-1.test.ts › Hippo: after the Runner breaks Mirāju's subroutine, Hippo trashes it and the Runner is not moved to Archives (ruling 1; CR 1.2.1)"
     ],
     "hippo#2": [
       "rulings-3b-hardware-2.test.ts › Hippo: declined for R&D's outermost ice, it is not offered for HQ's later that turn, but is on the next turn (ruling 2)",
-      "rulings-3b-hardware-2.test.ts › Hippo: control, used on the next turn, it trashes HQ's outermost ice (ruling 2; filed, area 11, CR 8.5.10: Hippo goes to the heap and the ice stays installed)"
+      "rulings-3b-hardware-2.test.ts › Hippo: control, used on the next turn, it trashes HQ's outermost ice (ruling 2; CR 8.5.10)"
     ],
     "hippo#3": [
+      "rulings-3b-hardware-2.test.ts › Hippo: it is not offered when the ice Konjin makes the Runner encounter protects R&D and not the attacked server (ruling 3; CR 6.5.9a)",
       "rulings-3b-hardware-2.test.ts › Hippo: control, declined when Ice Wall was first broken, it is not offered again in the encounter Konjin forces (ruling 3)",
-      "rulings-3b-hardware-2.test.ts › Hippo: fully breaking the bypassed outermost Ice Wall in the encounter Konjin forces lets the Runner trash it, and the run goes back to Konjin (ruling 3; filed, area 11, CR 6.5.9a: Inside Job bypasses the forced encounter as well, so nothing can be broken)",
-      "rulings-3b-hardware-2.test.ts › Hippo: it is not offered when the ice Konjin makes the Runner encounter protects R&D and not the attacked server (ruling 3; filed, area 11, CR 6.5.9a: Hippo is offered for ice on another server)"
+      "rulings-3b-hardware-2.test.ts › Hippo: fully breaking the bypassed outermost Ice Wall in the encounter Konjin forces lets the Runner trash it, and the run goes back to Konjin (ruling 3; filed, area 11, CR 6.5.9a: Inside Job bypasses the forced encounter as well, so nothing can be broken)"
     ],
     "hippo#4": [
-      "rulings-3b-hardware-2.test.ts › Hippo: control, declined for Tatu-Bola, the Corp may swap it with ice from HQ as it is passed and gain 4 credits (ruling 4)",
-      "rulings-3b-hardware-2.test.ts › Hippo: used on Tatu-Bola, it trashes it before it is passed, so the Corp cannot swap it or gain credits (ruling 4; filed, area 11, CR 6.2.7c: Tatu-Bola stays installed, Hippo goes to the heap and the swap is offered)"
+      "rulings-3b-hardware-2.test.ts › Hippo: used on Tatu-Bola, it trashes it before it is passed, so the Corp cannot swap it or gain credits (ruling 4; CR 6.2.7c)",
+      "rulings-3b-hardware-2.test.ts › Hippo: control, declined for Tatu-Bola, the Corp may swap it with ice from HQ as it is passed and gain 4 credits (ruling 4)"
     ],
     "hiram-0mission-svensson-shadow-of-the-past#1": [
       "rulings-3b-identity-2.test.ts › Hiram “0mission” Svensson: installing hardware shows the top card of R&D to the Runner alone, which is no expose, so Zaibatsu Loyalty is not asked (ruling 1)",
@@ -2949,7 +2949,7 @@
       "rulings-3c-ice-1.test.ts › N-Pot: at threat 0 its last two subroutines still resolve, doing nothing, so Ryō's ability applies when the run succeeds (ruling 1)",
       "rulings-3c-ice-1.test.ts › N-Pot: with only the first subroutine broken it is not fully broken, so Hippo is not offered (ruling 1)",
       "rulings-3c-ice-1.test.ts › N-Pot: control, with all three subroutines broken for 9 credits none resolved, so Ryō's ability gives nothing (ruling 1)",
-      "rulings-3c-ice-1.test.ts › N-Pot: control, with all three subroutines broken by its own ability Hippo may trash it (ruling 1; filed, area 11, CR 6.5.7a: Hippo is not offered)"
+      "rulings-3c-ice-1.test.ts › N-Pot: control, with all three subroutines broken by its own ability Hippo may trash it (ruling 1; CR 6.5.7a)"
     ],
     "nanisivik-grid#1": [
       "rulings-3c-upgrade-1.test.ts › Nanisivik Grid: Drafter's first subroutine, resolved from Archives, may add that same Drafter to HQ (ruling 1; CR 1.15.2c)",
@@ -4153,7 +4153,7 @@
       "rulings-3c-agenda-1.test.ts › Sisyphus Protocol: Physarum Entangler may bypass Enigma in the forced encounter, which ends at once with the run going on (ruling 3)"
     ],
     "sisyphus-protocol#4": [
-      "rulings-3c-agenda-1.test.ts › Sisyphus Protocol: ice trashed with Hippo is never passed, so passing the next Enigma is what triggers it (ruling 4; filed, area 11, CR 8.5.10: Hippo goes to the heap and the ice stays installed)"
+      "rulings-3c-agenda-1.test.ts › Sisyphus Protocol: ice trashed with Hippo is never passed, so passing the next Enigma is what triggers it (ruling 4; CR 8.5.10)"
     ],
     "sisyphus-protocol#5": [
       "rulings-3c-agenda-1.test.ts › Sisyphus Protocol: it still resolves for a bypassed Enigma that Capybara derezzed, but paying forces no encounter, and it is used up for the turn (ruling 5; filed, area 11, CR 6.5.8a: Sisyphus Protocol is not offered for the derezzed ice, and is offered for the next one)"
@@ -4468,8 +4468,8 @@
       "rulings-3c-ice-1.test.ts › Tatu-Bola: control, a normal install of Enigma on that server does let the Corp trash ice there first (ruling 2; CR 8.5.6b)"
     ],
     "tatu-bola#3": [
-      "rulings-3c-ice-1.test.ts › Tatu-Bola: control, when the Runner does not use Hippo the Corp may swap it as it is passed and gain 4 credits (ruling 3)",
-      "rulings-3c-ice-1.test.ts › Tatu-Bola: trashed with Hippo, it is never passed, so the Corp gets no swap and no credits (ruling 3; filed, area 11, CR 8.5.10: Hippo goes to the heap, the ice stays installed and the swap is offered)"
+      "rulings-3c-ice-1.test.ts › Tatu-Bola: trashed with Hippo, it is never passed, so the Corp gets no swap and no credits (ruling 3; CR 8.5.10)",
+      "rulings-3c-ice-1.test.ts › Tatu-Bola: control, when the Runner does not use Hippo the Corp may swap it as it is passed and gain 4 credits (ruling 3)"
     ],
     "tatu-bola#4": [
       "rulings-3c-ice-1.test.ts › Tatu-Bola: the Corp may rez an asset or upgrade in its approach but not in its encounter, and is asked about the swap first (ruling 4; CR 6.9.3b, 9.2.7c, 6.9.4a)"
@@ -4636,7 +4636,7 @@
     ],
     "thimblerig#2": [
       "rulings-3c-ice-1.test.ts › Thimblerig: swapped by Inversificator as it is passed, it may still swap itself from its new place (ruling 2)",
-      "rulings-3c-ice-1.test.ts › Thimblerig: control, trashed with Hippo when fully broken, it is never passed and offers no swap (ruling 2; filed, area 11, CR 8.5.10: Hippo goes to the heap and the ice stays installed)"
+      "rulings-3c-ice-1.test.ts › Thimblerig: control, trashed with Hippo when fully broken, it is never passed and offers no swap (ruling 2; CR 8.5.10)"
     ],
     "thimblerig#3": [
       "rulings-2-ice-2.test.ts › Thimblerig: swapped in by Inversificator after the Runner fully broke Enigma, it may not then be swapped by the Corp on that pass (ruling 3)"
@@ -4877,7 +4877,7 @@
       "rulings-2-hardware-2.test.ts › Turntable: swapped agendas keep their hosted counters, and the one now in the Runner's score area has no active text (ruling 2; CR 8.8.4c)"
     ],
     "tyr#1": [
-      "rulings-2-ice-2.test.ts › Týr: trashed by Hippo after the Runner spent 3 clicks breaking it, the Corp still gets 3 more allotted clicks next turn (ruling 1; filed, area 11, CR 1.2.1: Hippo is not offered after the break)",
+      "rulings-2-ice-2.test.ts › Týr: trashed by Hippo after the Runner spent 3 clicks breaking it, the Corp still gets 3 more allotted clicks next turn (ruling 1; CR 6.5.7a)",
       "rulings-2-ice-2.test.ts › Týr: when Tyr's Hand prevents the break after the Runner lost the click, the Corp still gets the extra allotted click (ruling 1; follow-up; filed, area 11, CR 1.2.1: a prevented break does not count for Tyr's extra click)"
     ],
     "umbrella#1": [
@@ -5330,9 +5330,7 @@
     "harvester#1",
     "hellion-beta-test#1",
     "hermes#3",
-    "hippo#2",
     "hippo#3",
-    "hippo#4",
     "hiram-0mission-svensson-shadow-of-the-past#5",
     "hiram-0mission-svensson-shadow-of-the-past#7",
     "hiram-0mission-svensson-shadow-of-the-past#8",
@@ -5395,7 +5393,6 @@
     "muse#1",
     "mwanza-city-grid#1",
     "mycoweb#1",
-    "n-pot#1",
     "nanisivik-grid#3",
     "nanisivik-grid#4",
     "nanisivik-grid#5",
@@ -5476,7 +5473,6 @@
     "success#1",
     "supercorridor#1",
     "system-seizure#1",
-    "tatu-bola#3",
     "tatu-bola#5",
     "temple-of-the-liberated-mind#2",
     "tempus#1",
@@ -5491,7 +5487,6 @@
     "the-turning-wheel#2",
     "the-twinning#8",
     "the-wizard-s-chest#2",
-    "thimblerig#2",
     "thunder-art-gallery#1",
     "tithonium#1",
     "topan-ormas-leader#1",
@@ -5506,6 +5501,7 @@
     "tsakhia-bankhar-gantulga#4",
     "tsakhia-bankhar-gantulga#6",
     "tucana#2",
+    "tyr#1",
     "umbrella#1",
     "vera-ivanovna-shuyskaya#1",
     "violet-level-clearance#1",
@@ -5564,7 +5560,6 @@
     "curupira#1",
     "customized-secretary#1",
     "cyberdelia#1",
-    "cybersand-harvester#1",
     "daily-business-show#2",
     "data-breach#1",
     "dedicated-processor#1",
@@ -5602,7 +5597,6 @@
     "gold-farmer#1",
     "gpi-net-tap#1",
     "heliamphora#1",
-    "hippo#1",
     "hush#1",
     "hush#4",
     "hybrid-release#1",
@@ -5673,7 +5667,6 @@
     "seamless-launch#2",
     "sisyphus-protocol#1",
     "sisyphus-protocol#2",
-    "sisyphus-protocol#4",
     "sisyphus-protocol#5",
     "sisyphus-protocol#6",
     "sisyphus-protocol#7",
@@ -5689,7 +5682,6 @@
     "the-twinning#6",
     "tranquilizer#3",
     "transparency-initiative#1",
-    "tyr#1",
     "verbal-plasticity#1",
     "virgo#2",
     "voter-intimidation#1",

@@ -11,6 +11,7 @@ import {
   TLDR_COPY_SUFFIX,
 } from "../../state/continuous/continuousSubs.js";
 import {
+  noteSubroutinesRemoved,
   trimEncounterBreaks,
   shiftEncounterBreaks,
   encounterFullyBrokenByRunner,
@@ -104,6 +105,7 @@ export function syncHostedSubBoost(state: GameState, iceId: string): void {
   if (encounter.broken.length > count) {
     encounter.broken = encounter.broken.slice(0, count);
     trimEncounterBreaks(encounter, count);
+    noteSubroutinesRemoved(state, encounter);
   }
 }
 
@@ -144,6 +146,8 @@ export function syncWardenBeforeSubroutines(
   }
   ice.subroutines = subs;
   encounter.broken = broken;
+  // With none lost, a full break was noted at the break itself.
+  noteSubroutinesRemoved(state, encounter);
 }
 
 function turnBeginPaused(state: GameState): boolean {

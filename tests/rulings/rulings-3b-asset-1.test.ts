@@ -722,7 +722,7 @@ describe("Cohort Guidance Program (CR 9.6.5b, 9.1.8b)", () => {
 // ---------------------------------------------------------------------------
 
 describe("Cybersand Harvester (CR 9.5.2f, 9.5.5)", () => {
-  it.skip("Cybersand Harvester: the Corp may trash it with no credits on it, and gains nothing (ruling 1; filed, area 11, CR 9.5.2f: the ability is not offered with 0 hosted credits)", () => {
+  it("Cybersand Harvester: the Corp may trash it with no credits on it, and gains nothing (ruling 1; CR 9.5.2f)", () => {
     let s = game(["cybersand-harvester"]);
     s = corpInstall(s, "cybersand-harvester-1", "new");
     s = rez(s, "cybersand-harvester-1");
@@ -734,7 +734,7 @@ describe("Cybersand Harvester (CR 9.5.2f, 9.5.5)", () => {
     expect(s.corp.credits).toBe(credits);
   });
 
-  it.skip("Cybersand Harvester: trashed with 2 credits on it, it gives the Corp those 2 credits (ruling 1; follow-up; filed, area 11, CR 9.5.5: the hosted credits are lost as the trash cost is paid, so the Corp gains 0)", () => {
+  it("Cybersand Harvester: trashed with 2 credits on it, it gives the Corp those 2 credits (ruling 1; CR 9.5.5)", () => {
     let s = game(["cybersand-harvester", "ice-wall"]);
     s = corpInstall(s, "ice-wall-1", { ice: "hq" });
     s = corpInstall(s, "cybersand-harvester-1", "new");

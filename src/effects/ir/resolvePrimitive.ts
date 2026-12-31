@@ -187,4 +187,5 @@ export type ResolvePrimitive =
    * Fully Operational: choose gain 2¢ or draw 2; repeat for each iced rooted
    * remote (plus the initial resolve).
    */
-  | { kind: "resolve_fully_operational" };
+  /** `repeat`: the first time is done; count the servers and repeat. */
+  | { kind: "resolve_fully_operational"; repeat?: boolean };

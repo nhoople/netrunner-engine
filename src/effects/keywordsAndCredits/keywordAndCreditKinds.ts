@@ -6,6 +6,10 @@
 import { installedAbilitiesActive } from "../../state/continuous/abilities.js";
 import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { placePowerCounters } from "../../state/counters/powerCounters.js";
+import {
+  creditsOnSource,
+  removeCreditsFromSource,
+} from "../../state/keywordsAndCredits/hostedCredits.js";
 import { loadCounters } from "../../state/keywordsAndCredits/loadAndEmpty.js";
 import {
   badPublicityCounters,
@@ -63,15 +67,19 @@ import type { GameState } from "../../state/types/game.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
 
 /**
- * Bulwark, IP Block: whether the Runner has an installed card with
- * `subtype` (lower case). A facedown card has no subtypes (CR 8.1.4a).
+ * Bulwark, IP Block: whether the Runner has "an installed AI program": one
+ * with `subtype` (lower case) that is a program too. A facedown card has
+ * neither type nor subtype (CR 8.1.4a).
  */
-function runnerHasInstalledSubtype(state: GameState, subtype: string): boolean {
-  return state.runner.installed.some((id) =>
-    (withCharacteristics(state, id)?.subtypes ?? [])
-      .map((s) => s.toLowerCase())
-      .includes(subtype),
-  );
+function runnerHasInstalledProgram(state: GameState, subtype: string): boolean {
+  return state.runner.installed.some((id) => {
+    const card = withCharacteristics(state, id);
+    return (
+      card?.type === "program" &&
+      // Stryker disable next-line ArrayDeclaration: equivalent: a card with no subtypes has not this one either way
+      (card.subtypes ?? []).some((s) => s.toLowerCase() === subtype)
+    );
+  });
 }
 
 export function applyKeywordAndCreditKinds(
@@ -258,63 +266,38 @@ export function applyKeywordAndCreditKinds(
     }
 
     case "fully_operational_step": {
-      const remaining = Math.max(0, action.remaining ?? 0);
-      if (remaining <= 0) return { ok: true };
-      const nextRemaining = remaining - 1;
+      const { remaining } = action;
+      if (remaining === 0) return { ok: true };
+      const next: Effect = fx.do(
+        remaining === undefined
+          ? { kind: "resolve_fully_operational", repeat: true }
+          : { kind: "fully_operational_step", remaining: remaining - 1 },
+      );
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
         options: [
           {
-            id: `fo-gain:${remaining}`,
+            id: `fo-gain:${remaining ?? "first"}`,
             label: "Gain 2¢",
-            effect: {
-              op: "seq" as const,
-              effects: [
-                {
-                  op: "do" as const,
-                  action: {
-                    kind: "gain_credits" as const,
-                    side: "corp" as const,
-                    amount: 2,
-                  },
-                },
-                {
-                  op: "do" as const,
-                  action: {
-                    kind: "fully_operational_step" as const,
-                    remaining: nextRemaining,
-                  },
-                },
-              ],
-            },
+            effect: fx.seq(
+              // Stryker disable next-line StringLiteral: equivalent: any other side is read as the source's (`resolveSide`), and the source is a Corp operation
+              fx.do({ kind: "gain_credits", side: "corp", amount: 2 }),
+              next,
+            ),
           },
           {
-            id: `fo-draw:${remaining}`,
+            id: `fo-draw:${remaining ?? "first"}`,
             label: "Draw 2 cards",
-            effect: {
-              op: "seq" as const,
-              effects: [
-                {
-                  op: "do" as const,
-                  action: {
-                    kind: "draw" as const,
-                    side: "corp" as const,
-                    amount: 2,
-                  },
-                },
-                {
-                  op: "do" as const,
-                  action: {
-                    kind: "fully_operational_step" as const,
-                    remaining: nextRemaining,
-                  },
-                },
-              ],
-            },
+            effect: fx.seq(
+              // Stryker disable next-line StringLiteral: equivalent: any other side is read as the source's (`resolveSide`), and the source is a Corp operation
+              fx.do({ kind: "draw", side: "corp", amount: 2 }),
+              next,
+            ),
           },
         ],
-        logLine: `${source.title} — choose gain 2¢ or draw 2 (${remaining} remaining).`,
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+        logLine: `${source.title} — choose gain 2¢ or draw 2.`,
       });
       return { ok: true };
     }
@@ -542,13 +525,10 @@ export function applyKeywordAndCreditKinds(
     }
 
     case "take_any_hosted_credits": {
-      const hosted = source?.hostedCredits ?? 0;
-      if (!source || hosted < 8) {
-        log(state, `Long-Term Investment — need ≥8 hosted credits.`);
-        return { ok: true };
-      }
+      const hosted = creditsOnSource(state, sourceId);
       const options: { id: string; label: string; effect: Effect }[] = [];
-      for (let n = 1; n <= hosted; n++) {
+      // Any number may be 0 (CR 1.1.3).
+      for (let n = 0; n <= hosted; n++) {
         options.push({
           id: `take:${n}`,
           label: `Take ${n}¢`,
@@ -795,7 +775,7 @@ export function applyKeywordAndCreditKinds(
       const subtype = (action.subtype ?? "ai").toLowerCase();
       const amount = action.amount ?? 2;
       const side = action.side ?? "corp";
-      const has = runnerHasInstalledSubtype(state, subtype);
+      const has = runnerHasInstalledProgram(state, subtype);
       if (!has) {
         log(
           state,
@@ -937,16 +917,11 @@ export function applyKeywordAndCreditKinds(
     case "win_jackpot_take_credits": {
       if (!source) return { ok: true };
       const n = source.hostedCredits ?? 0;
-      if (n <= 0) {
-        log(state, `Jackpot! — no credits.`);
-        return { ok: true };
-      }
-      // Printed: "take any number of credits from Jackpot!. If you do,
-      // trash Jackpot!" — the Runner chooses how many.
+      // The Runner chooses how many credits to take, 0 included (CR 1.1.3).
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",
-        options: Array.from({ length: n }, (_, i) => i + 1).map((x) => ({
+        options: Array.from({ length: n + 1 }, (_, x) => ({
           id: `jackpot-take:${x}`,
           label: `Take ${x}¢ from Jackpot! and trash it`,
           effect: fx.do({ kind: "take_jackpot_credits_resolve", amount: x }),
@@ -958,7 +933,6 @@ export function applyKeywordAndCreditKinds(
     case "take_jackpot_credits_resolve": {
       if (!source) return { ok: true };
       const take = Math.min(action.amount, source.hostedCredits ?? 0);
-      if (take <= 0) return { ok: true };
       source.hostedCredits = 0;
       // Stryker disable next-line StringLiteral: equivalent: any other side reads the source card's own, the Runner
       grantAbilityCredits(ctx, "runner", take);
@@ -1027,13 +1001,13 @@ export function applyKeywordAndCreditKinds(
       return evalEffect(ctx, fx.do({ kind: "give_tags", amount: 1 }));
     }
     case "sealed_vault_store_from_pool": {
-      // Printed: move *any number* of credits from the pool to this asset.
+      // Printed: move *any number* of credits from the pool to this asset,
+      // 0 included (CR 1.1.3).
       const pool = state.corp.credits;
-      if (pool <= 0) return { ok: true };
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
-        options: Array.from({ length: pool }, (_, i) => i + 1).map((n) => ({
+        options: Array.from({ length: pool + 1 }, (_, n) => ({
           id: `sealed-store:${n}`,
           label: `Store ${n}¢ on Sealed Vault`,
           effect: fx.do({ kind: "move_credits_to_sealed_vault", amount: n }),
@@ -1048,14 +1022,14 @@ export function applyKeywordAndCreditKinds(
       return { ok: true };
     }
     case "take_to_pool": {
-      // Printed: take *any number* of credits from this asset.
-      const card = state.cards[sourceId];
-      const hosted = card?.hostedCredits ?? 0;
-      if (!card || hosted <= 0) return { ok: true };
+      // Printed: take *any number* of credits from this asset, 0 included
+      // (CR 1.1.3).
+      const hosted = creditsOnSource(state, sourceId);
+      if (hosted <= 0) return { ok: true };
       openPendingChoose(state, {
         sourceId,
         chooser: "corp",
-        options: Array.from({ length: hosted }, (_, i) => i + 1).map((n) => ({
+        options: Array.from({ length: hosted + 1 }, (_, n) => ({
           id: `sealed-take:${n}`,
           label: `Take ${n}¢ from Sealed Vault`,
           effect: fx.do({ kind: "move_credits_from_sealed_vault", amount: n }),
@@ -1064,15 +1038,14 @@ export function applyKeywordAndCreditKinds(
       return { ok: true };
     }
     case "move_credits_from_sealed_vault": {
-      const card = state.cards[sourceId];
-      const n = Math.min(action.amount ?? 0, card?.hostedCredits ?? 0);
-      if (!card || n <= 0) return { ok: true };
-      card.hostedCredits = (card.hostedCredits ?? 0) - n;
+      const n = removeCreditsFromSource(state, sourceId, action.amount);
       // Stryker disable next-line StringLiteral: equivalent: any other side reads the source card's own, the Corp
       grantAbilityCredits(ctx, "corp", n);
+      // Stryker disable next-line CallExpression: log text only; tests check the state, not the log (log-reading baseline)
       log(
         state,
-        `Sealed Vault — take ${n}¢ to pool (${card.hostedCredits} hosted).`,
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
+        `Sealed Vault — take ${n}¢ to pool (${creditsOnSource(state, sourceId)} hosted).`,
       );
       return { ok: true };
     }
@@ -1143,7 +1116,7 @@ export function applyKeywordAndCreditKinds(
     case "give_tags_if_runner_has_installed_subtype": {
       const subtype = (action.subtype ?? "ai").toLowerCase();
       const amount = action.amount ?? 1;
-      const has = runnerHasInstalledSubtype(state, subtype);
+      const has = runnerHasInstalledProgram(state, subtype);
       if (!has) {
         log(state, `IP Block — no installed ${subtype}; no tag.`);
         return { ok: true };
@@ -1291,11 +1264,15 @@ export function applyKeywordAndCreditKinds(
           effect: fx.do({ kind: "runner_pay_credits", amount: 1 }),
         });
       }
-      options.push({
-        id: "trash-top",
-        label: "Trash the top card of the stack",
-        effect: fx.do({ kind: "trash_top_of_stack" }),
-      });
+      // An effect that cannot be fully resolved is not chosen (CR 9.12.3c).
+      if (state.runner.deck.length > 0) {
+        options.push({
+          id: "trash-top",
+          label: "Trash the top card of the stack",
+          effect: fx.do({ kind: "trash_top_of_stack" }),
+        });
+      }
+      // With neither possible, no choice opens and nothing happens.
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",

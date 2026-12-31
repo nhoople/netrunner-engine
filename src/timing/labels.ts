@@ -737,6 +737,11 @@ export const CR = {
   },
   /** Ability flags (access, interface, interrupt, persistent, threat N, once per turn) (CR 9.3.6). */
   abilityFlag: { number: "9.3.6", id: "rule_ability_flag" },
+  /** What a static ability grants applies only while its condition is met. */
+  staticGrant: {
+    number: "9.4.2",
+    id: "rule_static_ability_with_condition",
+  },
   /** Interface abilities: only during an encounter, and only at strength ≥ the ice's (CR 9.3.6c). */
   interfaceFlag: { number: "9.3.6c", id: "rule_interface_flag" },
   /** Dividends N: agenda counters per excess advancement when scored (CR 10.13.1). */

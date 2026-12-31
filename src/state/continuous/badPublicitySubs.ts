@@ -2,7 +2,10 @@
  * Ireress during its encounter: the subroutines it gains for each bad publicity
  * follow the number the Corp has (CR 9.8.3d, 10.6.1).
  */
-import { shiftEncounterBreaks } from "../turnAndActions/break.js";
+import {
+  noteSubroutinesRemoved,
+  shiftEncounterBreaks,
+} from "../turnAndActions/break.js";
 import type { Subroutine } from "../types/abilities.js";
 import type { GameState } from "../types/game.js";
 import type { RunState } from "../types/run.js";
@@ -72,6 +75,9 @@ function recountIn(
     (sub) => own(sub) || earlier.some((given) => sub.id.startsWith(given)),
   );
   change(last + 1, 0, gained.slice(has));
+  // With none lost, a full break was noted at the break itself.
+  // Ashigaru's count (`handSizeSubroutines.ts`) relies on this line too.
+  noteSubroutinesRemoved(state, encounter);
 }
 
 /** Count again for the encounter in progress, or the one a breach paused. */

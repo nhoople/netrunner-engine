@@ -376,13 +376,15 @@ export function fireScoreOrStealSideEffects(
   }
 
   // Vera Ivanovna-class: rezzed Corp installed onAgendaScoredOrStolen, which
-  // the call below looks for among the active installed cards.
-  fireOnAgendaScoredOrStolen(
-    state,
-    Object.values(state.servers)
+  // the call below looks for among the active installed cards; and the agenda
+  // itself (Hyperloop Extension).
+  fireOnAgendaScoredOrStolen(state, [
+    ...Object.values(state.servers)
       .flatMap((server) => [...server.root, ...server.ice])
       .filter((id) => installedAbilitiesActive(state, id)),
-  );
+    // Stryker disable next-line ArrayDeclaration: equivalent: an id that is no card has no such ability
+    ...(abilitiesSuppressed(state, scoredOrStolenId) ? [] : [scoredOrStolenId]),
+  ]);
 
   if (
     (state.turn.inlineConditionalPending ?? []).length > 0 ||

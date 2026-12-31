@@ -1110,7 +1110,7 @@ describe("GPI Net Tap", () => {
 // ---------------------------------------------------------------------------
 
 describe("Hippo", () => {
-  it.skip("Hippo: after the Runner breaks Mirāju's subroutine, Hippo trashes it and the Runner is not moved to Archives (ruling 1; filed, area 11, CR 1.2.1: Hippo does not remove the broken ice from the game)", () => {
+  it("Hippo: after the Runner breaks Mirāju's subroutine, Hippo trashes it and the Runner is not moved to Archives (ruling 1; CR 1.2.1)", () => {
     let s = newGame({ hq: ["miraju"], grip: ["hippo", "gordian-blade"] });
     s = corpInstall(s, "miraju-1", { ice: "hq" });
     s = endTurn(s);

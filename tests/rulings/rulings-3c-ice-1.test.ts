@@ -428,7 +428,7 @@ describe("N-Pot (CR 9.8.7a, 1.17.1a, 6.5.7a)", () => {
     expect(s.corp.hand).toHaveLength(1);
   });
 
-  it.skip("N-Pot: control, with all three subroutines broken by its own ability Hippo may trash it (ruling 1; filed, area 11, CR 6.5.7a: Hippo is not offered)", () => {
+  it("N-Pot: control, with all three subroutines broken by its own ability Hippo may trash it (ruling 1; CR 6.5.7a)", () => {
     let s = breakOne(breakOne(breakOne(facingNPot("hippo-1"))));
     expect(offersHippo(s)).toBe(true);
     s = pick(s, "hippo-1");
@@ -1138,7 +1138,7 @@ describe("Tatu-Bola: swapped as it is passed (CR 9.2.8b, 6.9.4a, 8.8.3, 8.8.4b)"
     return s;
   }
 
-  it.skip("Tatu-Bola: trashed with Hippo, it is never passed, so the Corp gets no swap and no credits (ruling 3; filed, area 11, CR 8.5.10: Hippo goes to the heap, the ice stays installed and the swap is offered)", () => {
+  it("Tatu-Bola: trashed with Hippo, it is never passed, so the Corp gets no swap and no credits (ruling 3; CR 8.5.10)", () => {
     let s = hippoOffer();
     const { credits } = s.corp;
     s = goOn(pick(s, "hippo-1"), pastIce);
@@ -1267,7 +1267,7 @@ describe("Thimblerig (CR 9.2.8b, 9.2.8d, 8.8.3)", () => {
     expect(ice(s, "archives")).toEqual(["thimblerig-1"]);
   });
 
-  it.skip("Thimblerig: control, trashed with Hippo when fully broken, it is never passed and offers no swap (ruling 2; filed, area 11, CR 8.5.10: Hippo goes to the heap and the ice stays installed)", () => {
+  it("Thimblerig: control, trashed with Hippo when fully broken, it is never passed and offers no swap (ruling 2; CR 8.5.10)", () => {
     let s = game({
       hq: ["thimblerig", "ice-wall"],
       grip: ["inversificator", "hippo"],

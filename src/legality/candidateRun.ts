@@ -21,7 +21,6 @@ import {
   paidAbilityOpenIn,
 } from "../state/keywordsAndCredits/costs.js";
 import { canPayCost } from "../state/keywordsAndCredits/payability.js";
-import { directHostedTakeFromEmpty } from "../state/keywordsAndCredits/hostedCredits.js";
 import { agendaPointsFor } from "../state/turnAndActions/scoring.js";
 import {
   accessLimitEndsBreach,
@@ -35,6 +34,7 @@ import {
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import {
   naviMumbaiBlocksPaidAbilities,
+  lacksGainedAbility,
   paidAbilitiesIncludingHosted,
 } from "../state/cardFlags/cardDeclarations.js";
 import {
@@ -123,6 +123,7 @@ export function addPaidWindowCandidates(
       }
       for (const ab of paidAbilitiesIncludingHosted(state, card)) {
         if (!abilityWindowOpen(ab)) continue;
+        if (lacksGainedAbility(card)) continue;
         if (abilityNeedsEncounter(ab) && !state.run?.encounter) continue;
         if (approachedIceMissesStipulation(state, ab)) continue;
         // CR 5.2.1 / 11.2_2_b_ii / 11.3_1_f_ii: a cost that begins with a
@@ -437,7 +438,6 @@ export function addPaidWindowCandidates(
             continue;
           }
         }
-        if (directHostedTakeFromEmpty(card.hostedCredits, ab.effect)) continue;
         actions.push({
           type: "use_paid_ability",
           cardId,
