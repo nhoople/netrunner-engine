@@ -50,7 +50,7 @@ import {
   toCorpAction,
   toRunnerAction,
 } from "../../helpers/game.js";
-import { putCard } from "../../helpers/setup.js";
+import { installCorpOnHost, newRemote, putCard } from "../../helpers/setup.js";
 import { step } from "../../helpers/walk.js";
 import { unblankedThenBlanked } from "../../blanked/blanked-helpers.js";
 import { expectStateDelta, snapshot } from "../../effects/kind-coverage.js";
@@ -452,5 +452,36 @@ describe("What was on a forfeited agenda (CR 10.3.1f, 8.2.5)", () => {
     const after = ARCHER.pay(s, "hostile-takeover");
     expect(after.removedFromGame).toContain(TAKEOVER);
     expect(after.cards[TAKEOVER]!.agendaCounters ?? 0).toBe(0);
+  });
+});
+
+describe("Jemison Astronautics may place its counters on any installed card (CR 1.13.2, 8.5.1a)", () => {
+  /** Jemison's choice, with an Enforcer 1.0 installed onto Awakening Center. */
+  function choosing(): GameState {
+    const s = readyTo(TOWN, "hostile-takeover", JEMISON);
+    const center = putCard(
+      s,
+      "awakening-center",
+      `server:${newRemote(s)}:root`,
+      { id: "center" },
+    );
+    center.rezzed = true;
+    center.faceup = true;
+    installCorpOnHost(s, "enforcer-1-0", "center", { id: "enforcer" });
+    const after = TOWN.pay(s, "hostile-takeover");
+    expect(after.pendingChoice?.chooser).toBe("corp");
+    return after;
+  }
+  const targets = (s: GameState) =>
+    s.pendingChoice!.options.map((o) => o.id.replace("adv:", ""));
+
+  it("the Corp's cards in a server's root", () => {
+    expect(targets(choosing())).toEqual(
+      expect.arrayContaining(["center", "corporate-town-1"]),
+    );
+  });
+
+  it.skip("ice installed onto Awakening Center (filed, area 12, CR 1.13.2, 8.5.1a)", () => {
+    expect(targets(choosing())).toContain("enforcer");
   });
 });

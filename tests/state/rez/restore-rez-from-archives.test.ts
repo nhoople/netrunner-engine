@@ -27,7 +27,7 @@ import {
   rez,
   serverOf,
 } from "../../helpers/game.js";
-import { setZone } from "../../helpers/setup.js";
+import { putCard, setZone } from "../../helpers/setup.js";
 import { expectStateDelta, snapshot } from "../../effects/kind-coverage.js";
 
 const MARILYN = "marilyn-campaign-1";
@@ -90,5 +90,35 @@ describe("Restore: the card it installs from Archives is rezzed like any rez (CR
     expect(s.cards[MARILYN]?.rezzed).toBe(true);
     expect(s.cards[MARILYN]?.hostedCredits).toBe(8);
     expectStateDelta(before, s, { "corp.credits": -3 });
+  });
+});
+
+describe("Restore removes the other copies after its rez (CR 9.1.2a, 1.16.10b)", () => {
+  /** Restore rezzing one of two Archers, at the choice of the agenda to forfeit. */
+  function payingForArcher(): GameState {
+    let s = newGame({ hq: ["restore"] });
+    s.corp.credits = 20;
+    putCard(s, "archer", "corp:archives", { id: "archer-1" });
+    putCard(s, "archer", "corp:archives", { id: "archer-2" });
+    putCard(s, "hostile-takeover", "corp:score", { id: "takeover-1" });
+    putCard(s, "hostile-takeover", "corp:score", { id: "takeover-2" });
+    s = play(s, RESTORE);
+    s = choose(s, "choose-card:archer-1");
+    s = choose(s, "install-dest:hq");
+    expect(s.pendingChoice?.options.map((o) => o.id)).toContain(
+      "rez-additional:takeover-1",
+    );
+    return s;
+  }
+
+  it("the other Archer is removed from the game once Restore has resolved", () => {
+    const s = choose(payingForArcher(), "rez-additional:takeover-1");
+    expect(s.pendingChoice).toBeNull();
+    expect(s.cards["archer-1"]!.rezzed).toBe(true);
+    expect(s.cards["archer-2"]!.zone).toBe("removed-from-game");
+  });
+
+  it.skip("the other Archer is still in Archives while the Corp chooses the agenda to forfeit (filed, round 2, CR 9.1.2a)", () => {
+    expect(payingForArcher().cards["archer-2"]!.zone).toBe("corp:archives");
   });
 });

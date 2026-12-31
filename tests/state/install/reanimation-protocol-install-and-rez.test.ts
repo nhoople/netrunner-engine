@@ -228,3 +228,38 @@ describe("Reanimation Protocol rezzes Archer while Jemison answers the forfeit (
     expect(s.cards["archer-1"]!.advancementCounters ?? 0).toBe(n);
   });
 });
+
+describe("Reanimation Protocol rezzes Archer protecting a server with Amazon Industrial Zone (CR 8.5.15, 1.16.4c)", () => {
+  /** Archer installed protecting HQ, at Amazon Industrial Zone's offer. */
+  function zoneOffers(): GameState {
+    let s = iceInArchives("archer", {
+      corpIdentity: "the-syndicate-profit-over-principle",
+    });
+    putCard(s, "hostile-takeover", "corp:score", { id: "takeover" });
+    const zone = putCard(s, "amazon-industrial-zone", "server:hq:root", {
+      id: "zone",
+    });
+    zone.rezzed = true;
+    zone.faceup = true;
+    s.corp.credits = 30;
+    s = play(s, "reanimation-protocol-1");
+    s = choose(s, "choose-card:archer-1");
+    s = choose(s, "install-dest:hq");
+    s = choose(s, "split-install:0");
+    expect(s.pendingChoice?.sourceId).toBe("zone");
+    return s;
+  }
+
+  it("rezzed with Amazon Industrial Zone, it costs the agenda", () => {
+    const s = choose(zoneOffers(), "aiz-rez:archer-1");
+    expect(s.cards["archer-1"]!.rezzed).toBe(true);
+    expect(s.removedFromGame).toContain("takeover");
+  });
+
+  it.skip("when the Corp declines that, it may still pay Archer's additional cost for Reanimation Protocol's own rez (filed, round 2, CR 1.16.4c, 8.5.15)", () => {
+    let s = choose(zoneOffers(), "decline");
+    s = choose(s, "rez-additional:takeover");
+    expect(s.cards["archer-1"]!.rezzed).toBe(true);
+    expect(s.removedFromGame).toContain("takeover");
+  });
+});

@@ -672,7 +672,7 @@ export function applyRezKinds(
         log(state, `${rezzed.error} It is not rezzed.`);
         return evalEffect(ctx, goOn);
       }
-      // Stryker disable next-line ConditionalExpression,LogicalOperator,BooleanLiteral,BlockStatement: equivalent: only Zaibatsu Loyalty is rezzed here, and no additional cost of an asset asks the Corp to choose
+      // Stryker disable next-line ConditionalExpression,LogicalOperator,BooleanLiteral,BlockStatement: equivalent: only Zaibatsu Loyalty is rezzed here, and no pinned card answers a cost added to its rez by asking a player
       if (!card.rezzed && afterWaitingRez(state, card.id, sourceId, goOn)) {
         return { ok: true };
       }
