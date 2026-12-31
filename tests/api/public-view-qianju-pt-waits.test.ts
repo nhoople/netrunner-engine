@@ -41,8 +41,8 @@ const shown = (s: GameState): number[] =>
 
 /** The Runner's second turn begins with Qianju PT installed. */
 function turnBegins(): GameState {
-  // The Runner is tagged before Qianju PT is used, so Big Brother may be
-  // played on the Corp's next turn.
+  // Paparazzi makes the Runner tagged with no tag to remove, so Big Brother
+  // ("Play only if the Runner is tagged.") may be played on the Corp's turn.
   const s = newGame({ hq: ["big-brother"], grip: ["qianju-pt", "paparazzi"] });
   s.runner.credits = 20; // installing the cards is not the subject
   return toTurnBeginChoice(
