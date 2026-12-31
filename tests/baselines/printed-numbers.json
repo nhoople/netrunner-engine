@@ -1,0 +1,241 @@
+{
+  "cardsPin": "v1.148.10",
+  "counts": {
+    "cards": 2016,
+    "cardsWithHits": 69,
+    "hits": 82,
+    "zeroHits": 17,
+    "worded": 2781,
+    "anywhere": 524,
+    "decline": 235,
+    "tallied": 54,
+    "noLimit": 30,
+    "ones": 452
+  },
+  "raisedByOne": {
+    "numbers": 3947,
+    "caught": 3732
+  },
+  "entries": {
+    "aesops-pawnshop": [
+      "#1 recurringCreditsMax.value 0: no \"N recurring credits\""
+    ],
+    "alarm-clock": [
+      "#1 may_run_server.bypassFirstEncounterForClicks 2: not printed"
+    ],
+    "algo-trading": [
+      "prints \"place N credits\" with 3: not in the abilities",
+      "prints \"place N credits\" with 6: not in the abilities"
+    ],
+    "alpha": [
+      "#0 breaker.strength 0: the card's strength is 1"
+    ],
+    "armed-asset-protection": [
+      "prints \"gain N credits\" with 1: not in the abilities",
+      "prints \"gain N credits\" with 2: not in the abilities"
+    ],
+    "audrey-v2": [
+      "#0 cost 0 credits: break 1: not printed"
+    ],
+    "banner": [
+      "#0 cost 0 credits: break 1: not printed"
+    ],
+    "black-orchestra": [
+      "#1 cost 3 credits: break 2: not printed"
+    ],
+    "c-i-fund": [
+      "prints \"place N credits\" with 3: not in the abilities"
+    ],
+    "cerberus-cuj-0-h3": [
+      "#0 cost 0 credits: break 1: not printed"
+    ],
+    "cerberus-lady-h1": [
+      "#0 cost 0 credits: break 1: not printed"
+    ],
+    "cerberus-rex-h2": [
+      "#0 cost 0 credits: break 1: not printed"
+    ],
+    "cyber-cypher": [
+      "#2 breaker.strength 0: the card's strength is 4"
+    ],
+    "dadiana-chacon": [
+      "#1 credits_lte.amount 5: not printed",
+      "prints \"gain N credits\" with 6: not in the abilities"
+    ],
+    "darwin": [
+      "#0 strengthPerVirusCounter.value 1: no \"N strength\""
+    ],
+    "debbie-downtown-moreira": [
+      "prints \"place N credits\" with 1: not in the abilities"
+    ],
+    "devil-charm": [
+      "#1 cost 0 credits: not printed"
+    ],
+    "dewi-subrotoputri-pedagogical-dhalang": [
+      "#0 identityFaces.link 0: not printed",
+      "#2 draw.amount 1: no \"draw N cards\""
+    ],
+    "echelon": [
+      "prints \"N strength\" with 1: not in the abilities"
+    ],
+    "flashbang": [
+      "#1 cost 0 credits: break 1: not printed"
+    ],
+    "formicary": [
+      "#0 cost 0 credits: not printed",
+      "#0 rez_move_innermost.rezDiscount 0: not printed"
+    ],
+    "garrote": [
+      "#0 breaker.strength 0: the card's strength is 2"
+    ],
+    "gauss": [
+      "prints \"N strength\" with 3: not in the abilities"
+    ],
+    "gingerbread": [
+      "#0 breaker.strength 1: the card's strength is 2"
+    ],
+    "god-of-war": [
+      "#2 cost 0 credits: break 1: not printed"
+    ],
+    "gold-farmer": [
+      "prints \"lose or pay N credits\" with 1: not in the abilities"
+    ],
+    "grndl-power-unleashed": [
+      "#0 gain_credits.amount 10: no \"gain N credits\""
+    ],
+    "hijacked-router": [
+      "prints \"lose or pay N credits\" with 1: not in the abilities"
+    ],
+    "hoshiko-shiro-untold-protagonist": [
+      "#0 identityFaces.link 0: not printed"
+    ],
+    "idiosyncresis": [
+      "prints \"gain N credits\" with 2: not in the abilities"
+    ],
+    "leviathan": [
+      "#0 breaker.strength 0: the card's strength is 3"
+    ],
+    "living-mural": [
+      "prints \"N strength\" with 3: not in the abilities"
+    ],
+    "long-term-investment": [
+      "#2 cost 1 clicks: not printed"
+    ],
+    "malandragem": [
+      "#3 cost 0 credits: not printed"
+    ],
+    "mammon": [
+      "#0 cost 0 credits: break 1: not printed"
+    ],
+    "manegarm-skunkworks": [
+      "#1 approachServerTax.clicks 2: not printed"
+    ],
+    "mark-yale": [
+      "prints \"gain N credits\" with 1: not in the abilities"
+    ],
+    "mass-install": [
+      "#0 install_up_to_n_programs_from_grip_discount.discount 0: not printed"
+    ],
+    "matryoshka": [
+      "#1 cost 0 credits: break 1: not printed"
+    ],
+    "mkultra": [
+      "#1 cost 3 credits: break 2: not printed"
+    ],
+    "muresh-bodysuit": [
+      "#0 cost 0 credits: not printed"
+    ],
+    "musaazi": [
+      "#1 cost 1 virusCounters: break 1: not printed",
+      "#3 cost 0 credits: break 1: not printed"
+    ],
+    "nathaniel-gnat-hall-one-of-a-kind": [
+      "#1 grip_count_gte.amount 3: not printed"
+    ],
+    "omega": [
+      "#0 breaker.strength 0: the card's strength is 1"
+    ],
+    "overmind": [
+      "#0 cost 0 credits: break 1: not printed"
+    ],
+    "pad-campaign": [
+      "#0 recurringCreditsMax.value 0: no \"N recurring credits\""
+    ],
+    "paperclip": [
+      "#1 cost 1 credits: break 1: not printed"
+    ],
+    "passport": [
+      "#0 breaker.strength 1: the card's strength is 2"
+    ],
+    "pichacao": [
+      "#1 clicks_gained_this_run_gte.amount 2: not printed"
+    ],
+    "piranhas": [
+      "#0 give_bad_publicity.amount 1: no \"N bad publicity\"",
+      "#0 remove_tags.amount 1: no \"remove N tags\""
+    ],
+    "prana-condenser": [
+      "#1 cost 0 credits: not printed"
+    ],
+    "privileged-access": [
+      "#2 may_install_from_heap.discount 0: not printed"
+    ],
+    "psychographics": [
+      "#2 place_advancements.amount 0: no \"place N advancement counters\""
+    ],
+    "ryon-knight": [
+      "#1 paid.requireRunnerClicksEq 0: not printed"
+    ],
+    "scrounge": [
+      "#1 install_from_heap.discount 0: not printed"
+    ],
+    "sea-source": [
+      "#1 give_tags.amount 1: no \"give or take N tags\""
+    ],
+    "security-nexus": [
+      "#3 cost 0 credits: not printed"
+    ],
+    "sharpshooter": [
+      "#0 breaker.strength 0: the card's strength is 3",
+      "#0 cost 0 credits: break 1: not printed"
+    ],
+    "switchblade": [
+      "#0 cost 1 credits: break 1: not printed"
+    ],
+    "the-holo-man": [
+      "prints \"place N advancement counters\" with 3: not in the abilities"
+    ],
+    "torch": [
+      "#0 breaker.strength 0: the card's strength is 4"
+    ],
+    "transfer-of-wealth": [
+      "#1 lose_credits.per 2: no \"lose or pay N credits\""
+    ],
+    "umbrella": [
+      "#1 cost 0 credits: break 1: not printed"
+    ],
+    "unity": [
+      "#0 cost 1 credits: pump 1: not printed",
+      "#1 cost 1 credits: pump 1: not printed",
+      "#1 pump_strength.amount 1: no \"N strength\""
+    ],
+    "upayoga": [
+      "prints \"lose or pay N credits\" with 0: not in the abilities",
+      "prints \"lose or pay N credits\" with 1: not in the abilities"
+    ],
+    "valentao": [
+      "#0 give_bad_publicity.amount 1: no \"N bad publicity\"",
+      "#0 remove_tags.amount 1: no \"remove N tags\""
+    ],
+    "vampyronassa": [
+      "#3 draw.amount 2: no \"draw N cards\""
+    ],
+    "vicsek": [
+      "#0 give_tags.per 1: no \"give or take N tags\"",
+      "#0 net_damage.per 1: no \"N net damage\""
+    ],
+    "yusuf": [
+      "#3 cost 0 credits: break 1: not printed"
+    ]
+  }
+}

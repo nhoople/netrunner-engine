@@ -47,6 +47,7 @@ export const CHECK_TOOLS = [
   "tests/playout/",
   // Tool 1.12 and the printed-text sweep record.
   "tests/printed/printed-phrases.test.ts",
+  "tests/printed/printed-numbers.test.ts",
   "tests/printed/printed-sweep.test.ts",
   // Tool 1.2, Phase 2 guard 2 and the kind names.
   "tests/effects/kind-liveness.test.ts",
