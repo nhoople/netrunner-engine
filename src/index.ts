@@ -471,6 +471,7 @@ export {
   additionalCreditsToPlay,
   playActionPrice,
   playPrice,
+  withGripTrashDiscount,
 } from "./state/keywordsAndCredits/playCosts.js";
 export {
   basicTrashResourceCost,

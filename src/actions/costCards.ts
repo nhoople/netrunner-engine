@@ -31,7 +31,7 @@ import {
   runnerInstallTrashSet,
   type RunnerInstallOptions,
 } from "../state/install/installRunner.js";
-import { patchworkDiscountSource } from "./play.js";
+import { patchworkDiscountSource } from "../state/keywordsAndCredits/playCosts.js";
 
 const NO_EFFECT = {
   op: "do" as const,

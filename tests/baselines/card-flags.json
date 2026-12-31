@@ -2230,6 +2230,10 @@
         {
           "site": "src/actions/play.ts#playEvent",
           "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#playActionPrice",
+          "kinds": []
         }
       ],
       "kinds": []
@@ -14249,6 +14253,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#playActionPrice",
+          "kinds": []
+        },
+        {
           "site": "src/state/triggers/cardLifecycleHooks.ts#noteCheckpointAndResolvePlay",
           "kinds": []
         }
@@ -14317,11 +14325,11 @@
       ],
       "readers": [
         {
-          "site": "src/actions/play.ts#patchworkDiscountSource",
+          "site": "src/legality/candidateClicks.ts#addClickActions",
           "kinds": []
         },
         {
-          "site": "src/legality/candidateClicks.ts#addClickActions",
+          "site": "src/state/keywordsAndCredits/playCosts.ts#patchworkDiscountSource",
           "kinds": []
         }
       ],
@@ -23893,6 +23901,10 @@
         },
         {
           "site": "src/state/keywordsAndCredits/playCosts.ts#additionalCreditsToPlay",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/playCosts.ts#playActionPrice",
           "kinds": []
         },
         {

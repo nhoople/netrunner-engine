@@ -35,11 +35,11 @@ import {
   runnerInstallTrashSet,
   type RunnerInstallOptions,
 } from "../state/install/installRunner.js";
-import { patchworkDiscountSource } from "../actions/play.js";
 import {
   eventClicksToPlay,
   additionalCreditsToPlay,
   playCostParts,
+  patchworkDiscountSource,
 } from "../state/keywordsAndCredits/playCosts.js";
 import { canPayAll } from "../state/keywordsAndCredits/payability.js";
 import {

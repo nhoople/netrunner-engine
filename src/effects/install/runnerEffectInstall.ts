@@ -37,10 +37,8 @@ import {
   placeInPlayArea,
   returnFromPlayArea,
 } from "../../state/install/playArea.js";
-import {
-  applyPatchworkDiscount,
-  patchworkDiscountSource,
-} from "../../actions/play.js";
+import { applyPatchworkDiscount } from "../../actions/play.js";
+import { patchworkDiscountSource } from "../../state/keywordsAndCredits/playCosts.js";
 import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";

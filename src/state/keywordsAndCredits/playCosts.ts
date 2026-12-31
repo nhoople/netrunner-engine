@@ -110,6 +110,7 @@ export function additionalClicksToPlay(
  * Everything playing this card costs, for the one payability check.
  * `basicClick`: the play is the basic action, which costs [click].
  * `ignoreAdditional`: the ability says "ignoring any additional costs".
+ * `trashedFirst`: as for `additionalCreditsToPlay`.
  */
 export function playCostParts(
   state: GameState,
@@ -118,6 +119,7 @@ export function playCostParts(
     price?: number;
     basicClick?: boolean;
     ignoreAdditional?: boolean;
+    trashedFirst?: readonly string[];
   } = {},
 ): CostPart[] {
   const extra = opts.ignoreAdditional ? 0 : additionalClicksToPlay(state, card);
@@ -136,7 +138,7 @@ export function playCostParts(
   ) {
     return parts;
   }
-  const credits = additionalCreditsToPlay(state, card);
+  const credits = additionalCreditsToPlay(state, card, opts.trashedFirst);
   // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: a part of 0 credits asks for nothing
   if (credits > 0) parts.push({ cost: { credits }, source: card });
   if (card.playAdditionalCostForfeitAgenda) {
@@ -163,21 +165,64 @@ export function hasAdditionalPlayCost(
   );
 }
 
+/** Patchwork-class: installed unblanked play/install discount amount. */
+export function patchworkDiscountSource(
+  state: GameState,
+): { id: string; amount: number } | null {
+  for (const id of state.runner.installed) {
+    if (abilitiesSuppressed(state, id)) continue;
+    const n = state.cards[id]?.playOrInstallDiscountByTrashingGripOncePerTurn;
+    if (n) return { id, amount: n };
+  }
+  return null;
+}
+
+/**
+ * The board as an install or a play is priced on once a grip card is trashed
+ * for Patchwork's discount (CR 1.16.2). Changes nothing in `state`.
+ */
+export function withGripTrashDiscount(state: GameState): GameState {
+  return {
+    ...state,
+    turn: {
+      ...state.turn,
+      patchworkPendingDiscountThisAction:
+        patchworkDiscountSource(state)?.amount ?? 0,
+    },
+  };
+}
+
+interface PlayActionPrice {
+  credits: number;
+  clicks: number;
+  more: string[];
+  plusX?: true;
+}
+
 /**
  * What the basic action of playing `cardId` costs now: `credits` and `clicks`
  * are its play cost and additional costs together, which are paid together
  * (CR 1.16.10b), and `more` the additional costs that are neither, in words.
- * An event played for Comet costs no [click] of its own.
+ * An event played for Comet costs no [click] of its own. `trashedFirst` is the
+ * grip card trashed for Patchwork's discount: the price is read once it is in
+ * the heap (CR 1.16.2). `plusX` is set when the play cost is X: the player
+ * chooses it as the cost is paid, on top of `credits` (CR 8.6.2a).
  */
 export function playActionPrice(
-  state: GameState,
+  board: GameState,
   cardId: string,
-): { credits: number; clicks: number; more: string[] } {
-  const price = { credits: 0, clicks: 0, more: [] as string[] };
+  trashedFirst?: string,
+): PlayActionPrice {
+  const price: PlayActionPrice = { credits: 0, clicks: 0, more: [] };
+  const state = trashedFirst ? withGripTrashDiscount(board) : board;
   const card = state.cards[cardId];
   if (!card) return price;
+  if (card.playCostX || card.briberyPlayCostX) price.plusX = true;
   const basicClick = !(card.type === "event" && state.turn.cometFreeEvent);
-  for (const part of playCostParts(state, card, { basicClick })) {
+  for (const part of playCostParts(state, card, {
+    basicClick,
+    trashedFirst: trashedFirst ? [trashedFirst] : [],
+  })) {
     if ("effect" in part) {
       price.more.push(additionalCostWords(part.effect));
       continue;

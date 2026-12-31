@@ -48,7 +48,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 167 | 400 | 114 |
 | 1.14 | Ownership and Control | area 11 |  | 115 | 368 | 137 |
 | 1.15 | Targets | area 11 |  | 89 | 508 | 154 |
-| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 505 | 1833 | 338 |
+| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 507 | 1836 | 338 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 47 | 118 | 54 |
 | 1.18 | Advancing Cards | area 12 |  | 29 | 116 | 43 |
 | 1.19 | Trashing | area 1 |  | 128 | 112 | 63 |
@@ -117,7 +117,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.3 | Arranging and Rearranging Cards | area 2 |  | 30 | 97 | 20 |
 | 8.4 | Drawing Cards | area 13 |  | 60 | 58 | 26 |
 | 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 491 | 1712 | 266 |
-| 8.6 | Playing Events and Operations | area 11 |  | 126 | 235 | 61 |
+| 8.6 | Playing Events and Operations | area 11 |  | 127 | 237 | 62 |
 | 8.7 | Searching for Cards | area 13 |  | 251 | 578 | 84 |
 | 8.8 | Swapping Cards | area 3 |  | 103 | 247 | 47 |
 | 9.1 | General | fidelity |  | 167 | 516 | 134 |

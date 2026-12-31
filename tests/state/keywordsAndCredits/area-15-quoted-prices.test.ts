@@ -17,6 +17,7 @@ import {
   quoteRezCost,
   rezActionPrice,
   runnerInstallCostToPay,
+  withGripTrashDiscount,
 } from "../../../src/index.js";
 import { loadCardCatalog } from "../../../src/cards/load.js";
 import type { Action, GameState } from "../../../src/index.js";
@@ -33,6 +34,8 @@ import {
   toCorpAction,
   toRunnerAction,
 } from "../../helpers/game.js";
+import { anyOrder } from "../../helpers/choices.js";
+import { putCard } from "../../helpers/setup.js";
 
 const WALL = "ice-wall-1";
 const onHq = { kind: "protect", serverId: "hq" } as const;
@@ -41,6 +44,18 @@ const wallOnHq: Action = {
   cardId: WALL,
   destination: onHq,
 };
+
+/** What playing each event and operation in the catalog is quoted at, in its owner's hand. */
+function everyPlayQuoted() {
+  const board = newGame({});
+  return [...loadCardCatalog().values()]
+    .filter((def) => def.type === "event" || def.type === "operation")
+    .map(({ id, side }) => {
+      const s = structuredClone(board);
+      const card = putCard(s, id, side === "corp" ? "corp:hq" : "runner:grip");
+      return { id, price: playActionPrice(s, card.id) };
+    });
+}
 
 /** Eden Fragment scored, ice already on HQ, and Diwan on HQ if asked for. */
 function edenTurn(diwan: boolean): GameState {
@@ -230,21 +245,50 @@ describe("a quoted price is the price paid (CR 1.16.1, 1.16.2)", () => {
         // Success is a triple event: 2 additional clicks.
         clicks: defId === "success" ? 3 : 1,
         more: [words],
+        ...(defId === "ip-enforcement" && { plusX: true }),
       });
     },
   );
 
+  it("a play cost of X is quoted as X, which its player still has to choose, and no other card's is (CR 8.6.2a)", () => {
+    const quotedWithX = everyPlayQuoted()
+      .filter(({ price }) => price.plusX)
+      .map(({ id }) => id);
+    expect(anyOrder(quotedWithX)).toEqual(
+      anyOrder([
+        "ad-blitz",
+        "bribery",
+        "brute-force-hack",
+        "ip-enforcement",
+        "psychographics",
+        "recruiting-trip",
+      ]),
+    );
+  });
+
+  it("a cost added to a play cost of X is quoted beside it (CR 1.16.10, 8.6.2a)", () => {
+    let s = newGame({
+      hq: ["student-loans"],
+      grip: ["brute-force-hack", "brute-force-hack"],
+    });
+    s = rez(corpInstall(s, "student-loans-1", "new"), "student-loans-1");
+    s = toRunnerAction(endTurn(s));
+    putCard(s, "brute-force-hack", "runner:heap");
+    expect(playActionPrice(s, "brute-force-hack-1")).toEqual({
+      credits: 2,
+      // A double event.
+      clicks: 2,
+      more: [],
+      plusX: true,
+    });
+  });
+
+  // Rejig's cost, a card added to the grip, is not in this list because the
+  // card data makes it an effect (filed for cut C).
   it("every additional cost to play a card is quoted in its own words (CR 1.16.10)", () => {
-    const unnamed = [...loadCardCatalog().values()]
-      .filter((def) => def.type === "event" || def.type === "operation")
-      .filter((def) => {
-        const s = newGame(
-          def.side === "corp" ? { hq: [def.id] } : { grip: [def.id] },
-        );
-        const { more } = playActionPrice(s, `${def.id}-1`);
-        return more.includes("pay its own additional cost");
-      })
-      .map((def) => def.id);
+    const unnamed = everyPlayQuoted()
+      .filter(({ price }) => price.more.includes("pay its own additional cost"))
+      .map(({ id }) => id);
     expect(unnamed).toEqual([]);
   });
 
@@ -276,6 +320,46 @@ describe("a quoted price is the price paid (CR 1.16.1, 1.16.2)", () => {
       clicks: 0,
       more: [],
     });
+  });
+
+  it("Patchwork: an event played with its discount is quoted 2 lower, and Student Loans counts the copy trashed for it (CR 1.16.2, 1.16.10)", () => {
+    let s = newGame({
+      hq: ["student-loans"],
+      grip: ["patchwork", "sure-gamble", "sure-gamble", "daily-casts"],
+    });
+    s = rez(corpInstall(s, "student-loans-1", "new"), "student-loans-1");
+    s = toRunnerAction(endTurn(s));
+    s = toRunnerAction(runnerInstall(s, "patchwork-1"));
+    const board = structuredClone(s);
+    const price = (trashed?: string) =>
+      playActionPrice(s, "sure-gamble-1", trashed).credits;
+    expect([price(), price("daily-casts-1"), price("sure-gamble-2")]).toEqual([
+      5, 3, 5,
+    ]);
+    // Daily Casts costs 3: installed with the discount it takes 1.
+    const install = (at: GameState) =>
+      runnerInstallCostToPay(at, "daily-casts-1", { kind: "installed" });
+    expect([install(s), install(withGripTrashDiscount(s))]).toEqual([3, 1]);
+    expect(s).toEqual(board);
+
+    s.runner.credits = 5;
+    const paid = (trashed: string) =>
+      act(s, {
+        type: "play_event",
+        cardId: "sure-gamble-1",
+        trashGripForDiscountCardId: trashed,
+      }).runner.credits;
+    // What is left of 5 credits, then Sure Gamble's 9.
+    expect(paid("daily-casts-1")).toBe(5 - 3 + 9);
+    expect(paid("sure-gamble-2")).toBe(5 - 5 + 9);
+    expect(
+      act(s, {
+        type: "basic_install",
+        cardId: "daily-casts-1",
+        destination: { kind: "installed" },
+        trashGripForDiscountCardId: "sure-gamble-2",
+      }).runner.credits,
+    ).toBe(5 - 1);
   });
 
   it("Demara: its first break is quoted at 2 credits and takes 2, and the second subroutine of that use at 0 and takes nothing (CR 1.16.1)", () => {
