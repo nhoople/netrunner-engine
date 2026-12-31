@@ -23637,6 +23637,412 @@
           "why": "2 - 1 = 1: the forfeited Hostile Takeover no longer counts (CR 8.2.5), and nothing was scored."
         }
       ]
+    },
+    {
+      "id": "9.1.2a-restore-archer-two-copies",
+      "example": "9.1.2a-restore-archer-two-copies",
+      "confidence": "derived",
+      "rules": [
+        "9.1.2",
+        "9.1.2a",
+        "8.5.15",
+        "8.5.2",
+        "8.5.16e",
+        "8.5.11a",
+        "8.1.2e",
+        "1.16.4c",
+        "1.16.10b",
+        "8.2.5",
+        "8.6.7b",
+        "8.6.7g",
+        "10.3.4"
+      ],
+      "cards": [
+        "Restore",
+        "Archer",
+        "Hostile Takeover",
+        "The Syndicate: Profit over Principle"
+      ],
+      "position": "The Corp's action phase, 20 credits, 3 clicks. The Corp's identity is The Syndicate: Profit over Principle (no abilities). Restore is the only card in HQ. Two copies of Archer are in Archives: \"Archer A\" is the one the Corp picks, \"Archer B\" the other. Two Hostile Takeovers are in the Corp's score area (2 agenda points). The Corp has no installed cards, and no Runner card matters.",
+      "steps": [
+        {
+          "label": "offer",
+          "do": "The Corp spends a click and 1 credit to play Restore, picks Archer A in Archives, and installs it protecting HQ (no other ice there). Restore now rezzes it: the Corp is to choose which agenda to forfeit for Archer's additional cost, or to decline. Read here, before that choice is answered (snapshot a)."
+        },
+        {
+          "label": "forfeit",
+          "do": "The Corp forfeits one of the two Hostile Takeovers and pays Archer's rez cost, and everything finishes resolving. Read after Restore has fully resolved (snapshot b)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "offer",
+          "observe": "zone(Archer A)",
+          "equals": "ice:HQ",
+          "why": "\"Archer A\" is the copy the Corp picked, \"Archer B\" the other. CR 8.5.15: \"the Corp first installs the card normally. After the installation is complete, the Corp rezzes the card.\" The rez (and so the choice of its additional cost) comes only after step 8.5.16e has moved the card to its install location."
+        },
+        {
+          "at": "offer",
+          "observe": "installed(Archer A)",
+          "equals": true,
+          "why": "CR 8.5.16e: \"Move the card to the chosen install location. It becomes installed.\" CR 8.5.15 puts the rez after the installation is complete."
+        },
+        {
+          "at": "offer",
+          "observe": "rezzed(Archer A)",
+          "equals": false,
+          "why": "CR 8.1.2e: \"the Corp pays its rez cost (accounting for any modifiers or additional costs), a checkpoint occurs (as required by rule 10.3.4), then the Corp turns the card faceup.\" The cost has not been paid yet, and CR 8.5.2 installs Corp cards facedown and unrezzed."
+        },
+        {
+          "at": "offer",
+          "observe": "zone(Archer B)",
+          "equals": "archives",
+          "why": "Restore has two instructions: \"Install and rez 1 card from Archives (paying all costs).\" and \"Remove all other copies of that card in Archives from the game.\" CR 9.1.2 resolves \"each of that ability's instructions in the order they appear\", and CR 9.1.2a says the current instruction finishes before anything later. Install and rez is one instruction (CR 8.5.15), and its rez is still waiting on the Corp's choice, so the second instruction has not started and the other copy is still in Archives."
+        },
+        {
+          "at": "offer",
+          "observe": "chooser(forfeit)",
+          "equals": "corp",
+          "why": "Archer: \"As an additional cost to rez this ice, forfeit 1 agenda.\" The Corp pays the cost of its own rez and has two agendas to pick from. CR 1.16.4c also lets the Corp decline: \"the player is not forced to pay the additional cost.\""
+        },
+        {
+          "at": "offer",
+          "observe": "legal(forfeit)",
+          "equals": true,
+          "why": "The Corp has two agendas in its score area and 19 credits against a rez cost of 4, so it can pay the rez cost and the additional cost together (CR 1.16.10b)."
+        },
+        {
+          "at": "offer",
+          "observe": "count(Hostile Takeover,corp-score)",
+          "equals": 2,
+          "why": "The number of cards with that title in the zone (the batch's key for same-titled cards). Nothing has been forfeited yet: the choice is not answered."
+        },
+        {
+          "at": "offer",
+          "observe": "count(Hostile Takeover,removed)",
+          "equals": 0,
+          "why": "The number of cards with that title removed from the game. No agenda has been forfeited yet (CR 8.2.5)."
+        },
+        {
+          "at": "offer",
+          "observe": "corp.credits",
+          "equals": 19,
+          "why": "20 - 1 (Restore's play cost, CR 8.6.7b) - 0 (install cost of ice with no ice already protecting HQ, CR 8.5.11a) = 19. The rez cost of 4 is not paid yet: CR 1.16.10b, \"A player must pay all additional costs simultaneously with the cost that is being added to\", and the Archer ruling of 2026-05-08, \"The decision of what you use to pay is made upfront and then the cost is paid simultaneously.\""
+        },
+        {
+          "at": "forfeit",
+          "observe": "zone(Archer A)",
+          "equals": "ice:HQ",
+          "why": "Rezzing turns the card faceup where it is (CR 8.1.2e). It stays installed protecting HQ."
+        },
+        {
+          "at": "forfeit",
+          "observe": "rezzed(Archer A)",
+          "equals": true,
+          "why": "The Corp paid the rez cost of 4 and forfeited 1 agenda together (CR 1.16.10b), so the rez goes through: CR 8.1.2e, \"then the Corp turns the card faceup.\""
+        },
+        {
+          "at": "forfeit",
+          "observe": "zone(Archer B)",
+          "equals": "removed",
+          "why": "Restore's second instruction, resolved after the first has finished (CR 9.1.2, 9.1.2a): \"Remove all other copies of that card in Archives from the game.\" Archer B is the only other copy of Archer in Archives."
+        },
+        {
+          "at": "forfeit",
+          "observe": "count(Hostile Takeover,corp-score)",
+          "equals": 1,
+          "why": "2 - 1 = 1. Archer's additional cost is \"forfeit 1 agenda\", and CR 8.2.5: \"To forfeit an agenda is to move it from a player's score area to the removed-from-game zone.\""
+        },
+        {
+          "at": "forfeit",
+          "observe": "count(Hostile Takeover,removed)",
+          "equals": 1,
+          "why": "The one forfeited Hostile Takeover (CR 8.2.5). Restore's second instruction removes only other copies of Archer in Archives, so no second Hostile Takeover leaves the score area."
+        },
+        {
+          "at": "forfeit",
+          "observe": "corp.score",
+          "equals": 1,
+          "why": "2 - 1 = 1. CR 8.2.5: \"its agenda points no longer contribute to that player's score.\""
+        },
+        {
+          "at": "forfeit",
+          "observe": "corp.credits",
+          "equals": 15,
+          "why": "19 - 4 (Archer's rez cost; Restore says \"paying all costs\") = 15."
+        },
+        {
+          "at": "forfeit",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "3 - 1 for the basic action that played Restore. Nothing else costs a click."
+        },
+        {
+          "at": "forfeit",
+          "observe": "zone(Restore)",
+          "equals": "archives",
+          "why": "CR 8.6.7g: after its play abilities resolve, \"Trash the card\". Restore removes only other copies of the chosen card (Archer), not itself."
+        }
+      ]
+    },
+    {
+      "id": "1.16.4c-reanimation-amazon-archer",
+      "example": "1.16.4c-reanimation-amazon-archer",
+      "confidence": "inferred",
+      "rules": [
+        "1.16.4c",
+        "8.5.15",
+        "8.1.2e",
+        "9.1.2a",
+        "9.6.9",
+        "9.6.9c",
+        "1.16.2a",
+        "1.16.2f",
+        "1.16.10b",
+        "8.5.11a",
+        "8.5.16e",
+        "8.5.16f",
+        "8.2.5",
+        "8.6.7b",
+        "8.6.7g"
+      ],
+      "cards": [
+        "Reanimation Protocol",
+        "Amazon Industrial Zone",
+        "Archer",
+        "Hostile Takeover",
+        "The Syndicate: Profit over Principle"
+      ],
+      "position": "The Corp's action phase, 30 credits, 3 clicks, no bad publicity. The Corp's identity is The Syndicate: Profit over Principle (no abilities). Reanimation Protocol is the only card in HQ. One Archer is in Archives. Amazon Industrial Zone is installed and rezzed in the root of HQ. One Hostile Takeover is in the Corp's score area. The Corp has no other installed cards.",
+      "steps": [
+        {
+          "label": "decline-amazon",
+          "do": "The Corp spends a click and 2 credits to play Reanimation Protocol, picks Archer in Archives, installs it protecting HQ (no other ice there), and puts all of the \"total of 10 credits less\" on the rez cost. Amazon Industrial Zone offers to rez the newly installed Archer, and the Corp declines. Read right after that decline (snapshot a)."
+        },
+        {
+          "label": "pay",
+          "do": "If the Corp is given a choice to pay Archer's additional cost, it pays it: it forfeits Hostile Takeover and rezzes Archer. Everything finishes resolving. Read after Reanimation Protocol has fully resolved (snapshot b)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "decline-amazon",
+          "observe": "legal(pay)",
+          "equals": true,
+          "why": "The reading chosen: declining Amazon Industrial Zone's \"you may immediately rez it\" declines only that card's optional effect (CR 9.6.9, 9.6.9c). Reanimation Protocol's own instruction is still resolving, and CR 8.5.15 says of it: \"After the installation is complete, the Corp rezzes the card.\" So the Corp is now asked whether to pay Archer's additional cost (CR 1.16.4c), and it can: it has 1 agenda, and the rez cost is 4 - 10, set to 0 (CR 1.16.2a, 1.16.2f). Rejected reading: that the decline given to Amazon Industrial Zone also counts as declining Archer's additional cost under CR 1.16.4c for Reanimation Protocol's rez, so that nothing more is asked and Archer stays unrezzed. CR 1.16.4c is about one effect that directs a rez; two effects each offer a rez here, and declining one says nothing about the other. Note on order: the steps put Amazon Industrial Zone's offer before Reanimation Protocol's rez. By CR 9.1.2a an ability whose condition is met at step 8.5.16f resolves after the current instruction, and install and rez is one instruction (CR 8.5.15), so the rules also allow Reanimation Protocol's rez to be asked first. In either order the Corp is asked to rez through Reanimation Protocol, and the outcome after the last step is the same."
+        },
+        {
+          "at": "decline-amazon",
+          "observe": "chooser(pay)",
+          "equals": "corp",
+          "why": "CR 1.16.4c: \"the player is not forced to pay the additional cost.\" The player directed to rez is the Corp, and it is the Corp's agenda to forfeit."
+        },
+        {
+          "at": "decline-amazon",
+          "observe": "choice.source",
+          "equals": "Reanimation Protocol",
+          "why": "Not a README key: the title of the card whose effect the open choice belongs to. The rez now offered is the one in Reanimation Protocol's \"Install and rez 1 piece of ice from Archives\" (CR 8.5.15). Amazon Industrial Zone's offer has been declined and is over. Archer's text sets what the rez costs, but Reanimation Protocol is the effect that directs it (CR 1.16.4c, \"If an effect directs a player to install, rez, or play a card\")."
+        },
+        {
+          "at": "decline-amazon",
+          "observe": "rezzed(Archer)",
+          "equals": false,
+          "why": "The Corp declined Amazon Industrial Zone's rez, and Reanimation Protocol's rez has not been paid for yet (CR 8.1.2e: the card is turned faceup after the cost is paid)."
+        },
+        {
+          "at": "decline-amazon",
+          "observe": "zone(Archer)",
+          "equals": "ice:HQ",
+          "why": "CR 8.5.15: the card is installed normally first, and the installation is complete before either rez is offered (CR 8.5.16e, 8.5.16f)."
+        },
+        {
+          "at": "decline-amazon",
+          "observe": "count(Hostile Takeover,corp-score)",
+          "equals": 1,
+          "why": "The number of cards with that title in the zone. No cost has been paid: the Corp declined the only rez offered so far."
+        },
+        {
+          "at": "decline-amazon",
+          "observe": "corp.badPublicity",
+          "equals": 0,
+          "why": "Reanimation Protocol's second instruction, \"If you rezzed a piece of non-liability ice this way, take 1 bad publicity\", has not been reached. Hostile Takeover was in the score area from the start, so its \"When you score this agenda\" never happened."
+        },
+        {
+          "at": "decline-amazon",
+          "observe": "corp.credits",
+          "equals": 28,
+          "why": "30 - 2 (Reanimation Protocol's play cost, CR 8.6.7b) - 0 (install cost of ice with no ice already protecting HQ, CR 8.5.11a) = 28."
+        },
+        {
+          "at": "pay",
+          "observe": "rezzed(Archer)",
+          "equals": true,
+          "why": "The Corp pays the rez cost (0) and forfeits 1 agenda together (CR 1.16.10b), then turns Archer faceup (CR 8.1.2e), as Reanimation Protocol's \"Install and rez\" directs (CR 8.5.15)."
+        },
+        {
+          "at": "pay",
+          "observe": "count(Hostile Takeover,corp-score)",
+          "equals": 0,
+          "why": "1 - 1 = 0. Archer: \"As an additional cost to rez this ice, forfeit 1 agenda.\" CR 8.2.5 moves it out of the score area."
+        },
+        {
+          "at": "pay",
+          "observe": "count(Hostile Takeover,removed)",
+          "equals": 1,
+          "why": "CR 8.2.5: \"To forfeit an agenda is to move it from a player's score area to the removed-from-game zone.\""
+        },
+        {
+          "at": "pay",
+          "observe": "corp.score",
+          "equals": 0,
+          "why": "1 - 1 = 0. CR 8.2.5: \"its agenda points no longer contribute to that player's score.\""
+        },
+        {
+          "at": "pay",
+          "observe": "corp.badPublicity",
+          "equals": 1,
+          "why": "Reanimation Protocol: \"If you rezzed a piece of non-liability ice this way, take 1 bad publicity.\" Archer's subtypes are sentry and destroyer, not liability, and it was rezzed by Reanimation Protocol's own instruction (the Corp declined Amazon Industrial Zone's rez). 0 + 1 = 1."
+        },
+        {
+          "at": "pay",
+          "observe": "corp.credits",
+          "equals": 28,
+          "why": "28 - 0 = 28. Archer's rez cost is 4, lowered by the 10 the Corp put on the rez cost (CR 1.16.2f), and CR 1.16.2a: \"if the value determined by this process is less than 0, set the value to 0.\" Archer's first subroutine does not resolve outside an encounter, and Hostile Takeover is not scored."
+        },
+        {
+          "at": "pay",
+          "observe": "zone(Reanimation Protocol)",
+          "equals": "archives",
+          "why": "CR 8.6.7g: after its play abilities resolve, \"Trash the card\"."
+        }
+      ]
+    },
+    {
+      "id": "1.13.12-jemison-hosted-installed-ice",
+      "example": "1.13.12-jemison-hosted-installed-ice",
+      "confidence": "derived",
+      "rules": [
+        "1.13.2",
+        "1.13.9",
+        "1.13.12",
+        "1.15.2b",
+        "1.15.2c",
+        "1.18.2",
+        "4.6.5g",
+        "8.2.5",
+        "8.5.1",
+        "8.5.1a",
+        "8.1.2e",
+        "1.16.10b"
+      ],
+      "cards": [
+        "Jemison Astronautics: Sacrifice. Audacity. Success.",
+        "Awakening Center",
+        "Enforcer 1.0",
+        "Corporate Town",
+        "Hostile Takeover"
+      ],
+      "position": "The Corp's identity is Jemison Astronautics: Sacrifice. Audacity. Success. In the root of one remote server: Awakening Center, rezzed, with one unrezzed Enforcer 1.0 hosted on it, installed there by Awakening Center's own ability (\"You can install bioroid ice onto this upgrade at no install cost.\"). In the root of another remote server: Corporate Town, unrezzed. One Hostile Takeover (1 agenda point) is in the Corp's score area. The Corp has 10 credits. No card has an advancement counter. The Runner has no installed cards.",
+      "steps": [
+        {
+          "label": "rez",
+          "do": "The Corp rezzes Corporate Town, paying 1 credit and forfeiting Hostile Takeover as its additional cost. Jemison Astronautics's ability resolves, and the Corp is to choose the installed card that gets the advancement counters. Read at that choice, before it is answered (snapshot a)."
+        },
+        {
+          "label": "choose",
+          "do": "The Corp chooses Enforcer 1.0, if it may. Read after the ability has resolved (snapshot b)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "rez",
+          "observe": "installed(Enforcer 1.0)",
+          "equals": true,
+          "why": "CR 8.5.1a: \"Cards and counters can also be installed onto other cards if either the card being installed onto or the card or counter being installed has an ability allowing this. The relationship created this way is called hosting\". CR 1.13.2: \"The state of being hosted is distinct, but not exclusive from, the state of being installed.\" Awakening Center says \"install\", so the hosted Enforcer 1.0 is both hosted and installed (CR 4.6.5g)."
+        },
+        {
+          "at": "rez",
+          "observe": "zone(Enforcer 1.0)",
+          "equals": "hosted:Awakening Center",
+          "why": "It was installed onto Awakening Center and nothing has moved it. CR 4.6.5g: \"both the host card and the hosted card are in the play area\" (CR 1.13.12)."
+        },
+        {
+          "at": "rez",
+          "observe": "chooser(choose)",
+          "equals": "corp",
+          "why": "Jemison Astronautics: \"Whenever you forfeit an agenda, place X advancement counters on 1 installed card.\" The Corp controls the ability and resolves its instruction."
+        },
+        {
+          "at": "rez",
+          "observe": "legal(choose)",
+          "equals": true,
+          "why": "Jemison Astronautics asks only for \"1 installed card\". Enforcer 1.0 is installed though hosted (CR 1.13.2, 8.5.1a), and CR 1.15.2c makes installed cards valid targets. Being unrezzed, being ice, or not being advanceable does not matter: CR 1.18.2, \"Resolving an instruction that directly places an advancement counter onto a card is not the same as advancing a card.\""
+        },
+        {
+          "at": "rez",
+          "observe": "targets",
+          "equals": [
+            "Awakening Center",
+            "Corporate Town",
+            "Enforcer 1.0"
+          ],
+          "why": "Not a README key: the titles of the cards the Corp may choose for the counters, in alphabetical order. They are the Corp's three installed cards. Awakening Center and Corporate Town are installed in roots, and Corporate Town is installed whether or not it has been turned faceup yet (CR 8.1.2e). Enforcer 1.0 is installed onto Awakening Center (CR 1.13.2, 8.5.1a). The identity is never installed (CR 8.5.1: \"Events, operations, and identities are never installed\"), and the forfeited Hostile Takeover is removed from the game (CR 8.2.5). The Runner has no installed cards."
+        },
+        {
+          "at": "rez",
+          "observe": "count(Hostile Takeover,removed)",
+          "equals": 1,
+          "why": "The number of cards with that title removed from the game. The forfeit is the cost that met Jemison Astronautics's condition, so it has been paid (CR 8.2.5, 1.16.10b)."
+        },
+        {
+          "at": "choose",
+          "observe": "counters(Enforcer 1.0,advancement)",
+          "equals": 2,
+          "why": "Jemison Astronautics: \"X is equal to the agenda point value of the forfeited agenda plus 1.\" Hostile Takeover is worth 1, so X = 1 + 1 = 2, all on the one chosen card (Jemison ruling of 2024-05-03: \"all the advancement tokens must be placed on the same card\")."
+        },
+        {
+          "at": "choose",
+          "observe": "counters(Awakening Center,advancement)",
+          "equals": 0,
+          "why": "The counters go on the chosen card, Enforcer 1.0, not on its host. CR 1.13.9: \"Host relationships are not transitive.\""
+        },
+        {
+          "at": "choose",
+          "observe": "counters(Corporate Town,advancement)",
+          "equals": 0,
+          "why": "Jemison Astronautics places the counters on 1 installed card, and the Corp chose Enforcer 1.0."
+        },
+        {
+          "at": "choose",
+          "observe": "zone(Enforcer 1.0)",
+          "equals": "hosted:Awakening Center",
+          "why": "Placing counters on a card does not move it or end its hosting (CR 1.13.12 ends hosting only when the hosted object moves to another zone or host)."
+        },
+        {
+          "at": "choose",
+          "observe": "rezzed(Enforcer 1.0)",
+          "equals": false,
+          "why": "Nothing rezzed it. Only Corporate Town was rezzed, and the one agenda went to its additional cost."
+        },
+        {
+          "at": "choose",
+          "observe": "rezzed(Corporate Town)",
+          "equals": true,
+          "why": "The Corp paid its rez cost of 1 and its additional cost together (CR 1.16.10b), so it is turned faceup (CR 8.1.2e)."
+        },
+        {
+          "at": "choose",
+          "observe": "corp.credits",
+          "equals": 9,
+          "why": "10 - 1 (Corporate Town's rez cost) = 9. Hostile Takeover's \"When you score this agenda\" does not apply to a forfeit."
+        },
+        {
+          "at": "choose",
+          "observe": "corp.score",
+          "equals": 0,
+          "why": "1 - 1 = 0. CR 8.2.5: \"its agenda points no longer contribute to that player's score.\""
+        }
+      ]
     }
   ]
 }
