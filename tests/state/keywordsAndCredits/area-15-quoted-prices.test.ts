@@ -5,11 +5,16 @@
  */
 import { describe, expect, it } from "vitest";
 import {
+  additionalClicksToPlay,
+  additionalCreditsToPlay,
   basicRemoveTagCreditCost,
   basicTrashResourceCost,
+  breakActionPrice,
   corpInstallCostToPay,
   legalActions,
+  playPrice,
   quoteRezCost,
+  rezActionPrice,
   runnerInstallCostToPay,
 } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
@@ -130,5 +135,89 @@ describe("a quoted price is the price paid (CR 1.16.1, 1.16.2)", () => {
     s.corp.credits = 0;
     s = act(s, { type: "basic_trash_resource", cardId: "daily-casts-1" });
     expect(s.runner.discardPile).toContain("daily-casts-1");
+  });
+
+  it("Cortez Chip on Tithonium: its rez is quoted at 11 credits, its rez cost of 9 and the additional 2, and takes 11 (CR 1.16.10b)", () => {
+    const TITHONIUM = "tithonium-1";
+    let s = newGame({ hq: ["tithonium"], grip: ["cortez-chip"] });
+    s = toCorpAction(corpInstall(s, TITHONIUM, { ice: "hq" }));
+    s = runnerInstall(endTurn(s), "cortez-chip-1");
+    expect(rezActionPrice(s, TITHONIUM)).toEqual({ credits: 9, more: [] });
+    s = act(s, {
+      type: "use_paid_ability",
+      cardId: "cortez-chip-1",
+      abilityId: "cortez-chip-rez",
+    });
+    if (s.pendingChoice) s = takeOffer(s, TITHONIUM);
+    expect(rezActionPrice(s, TITHONIUM)).toEqual({ credits: 11, more: [] });
+    s.corp.credits = 12;
+    s = startRun(s, "hq", "approach_ice", 0);
+    s = act(s, { type: "pass_window" }); // the Runner has priority first
+    expect(rez(s, TITHONIUM).corp.credits).toBe(1);
+  });
+
+  it("Archer: its rez is quoted at 4 credits and an agenda to forfeit (CR 1.16.10b)", () => {
+    const s = newGame({ hq: ["archer"] });
+    expect(rezActionPrice(s, "archer-1")).toEqual({
+      credits: 4,
+      more: ["forfeit an agenda"],
+    });
+  });
+
+  it("Student Loans: a second Sure Gamble is quoted at its play cost of 5 and 2 more, and takes 7 (CR 1.16.10)", () => {
+    let s = newGame({
+      hq: ["student-loans"],
+      grip: ["sure-gamble", "sure-gamble"],
+    });
+    s = rez(corpInstall(s, "student-loans-1", "new"), "student-loans-1");
+    s = toRunnerAction(endTurn(s));
+    const second = () => s.cards["sure-gamble-2"]!;
+    const quoted = () => [
+      playPrice(s, second()),
+      additionalCreditsToPlay(s, second()),
+      additionalClicksToPlay(s, second()),
+    ];
+    expect(quoted()).toEqual([5, 0, 0]);
+    s = toRunnerAction(act(s, { type: "play_event", cardId: "sure-gamble-1" }));
+    expect(quoted()).toEqual([5, 2, 0]);
+    s.runner.credits = 7;
+    s = act(s, { type: "play_event", cardId: "sure-gamble-2" });
+    // 7 paid, then Sure Gamble's 9 gained.
+    expect(s.runner.credits).toBe(9);
+  });
+
+  it("a double operation is quoted at its play cost and 1 additional click (CR 10.13.3a)", () => {
+    const s = newGame({ hq: ["blue-level-clearance", "hedge-fund"] });
+    const price = (id: string) => [
+      playPrice(s, s.cards[id]!),
+      additionalClicksToPlay(s, s.cards[id]!),
+    ];
+    expect(price("blue-level-clearance-1")).toEqual([2, 1]);
+    expect(price("hedge-fund-1")).toEqual([5, 0]);
+  });
+
+  it("Demara: its first break is quoted at 2 credits and takes 2, and the second subroutine of that use at 0 and takes nothing (CR 1.16.1)", () => {
+    const DEMARA = "demara-1";
+    let s = newGame({ hq: ["heimdall-1-0"], grip: ["demara"] });
+    s = corpInstall(s, "heimdall-1-0-1", { ice: "hq" });
+    s = runnerInstall(endTurn(s), DEMARA);
+    s.corp.credits = 8;
+    s.runner.credits = 6;
+    s = startRun(s, "hq", "encounter_ice", 0, { rez: ["heimdall-1-0-1"] });
+    for (let i = 0; i < 2; i++)
+      s = act(s, {
+        type: "use_paid_ability",
+        cardId: DEMARA,
+        abilityId: "demara-pump",
+      });
+    const breakSub = (subIndex: number) =>
+      act(s, { type: "break_subroutine", breakerId: DEMARA, subIndex });
+    expect([breakActionPrice(s, DEMARA), s.runner.credits]).toEqual([2, 2]);
+    s = breakSub(0);
+    expect([breakActionPrice(s, DEMARA), s.runner.credits]).toEqual([0, 0]);
+    s = breakSub(1);
+    // Both are broken for the 2 credits; a third would be a new use.
+    expect([breakActionPrice(s, DEMARA), s.runner.credits]).toEqual([2, 0]);
+    expect(s.run!.encounter!.broken.filter(Boolean)).toHaveLength(2);
   });
 });

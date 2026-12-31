@@ -38,7 +38,7 @@ import {
   paidAbilitiesIncludingHosted,
 } from "../state/cardFlags/cardDeclarations.js";
 import {
-  breakActionCost,
+  breakActionPrice,
   declaredBreakBlock,
   interfaceBlock,
   paidAbilityBreakBlock,
@@ -681,20 +681,18 @@ export function addPaidWindowCandidates(
         ) {
           continue;
         }
-        const free =
-          enc.freeBreaksRemaining?.breakerId === breakerId &&
-          (enc.freeBreaksRemaining.remaining ?? 0) > 0;
-        if (!free) {
-          if (
-            !canSpendCredits(
-              state,
-              "runner",
-              breakActionCost(state, breakerId),
-              { for: "use", cardId: breakerId },
-            )
-          ) {
-            continue;
-          }
+        if (
+          !canSpendCredits(
+            state,
+            "runner",
+            breakActionPrice(state, breakerId),
+            {
+              for: "use",
+              cardId: breakerId,
+            },
+          )
+        ) {
+          continue;
         }
         actions.push({
           type: "break_subroutine",

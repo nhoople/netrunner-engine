@@ -34,6 +34,7 @@ import {
 import { effectiveBreakerStrength } from "../cards/stubs.js";
 import {
   breakActionCost,
+  nextBreakIsPaidFor,
   declaredBreakBlock,
   interfaceBlock,
   markSubroutineBroken,
@@ -121,7 +122,7 @@ export function breakSubroutine(
 
   const free = run.encounter.freeBreaksRemaining;
   let cost = 0;
-  if (free && free.breakerId === breakerId && free.remaining > 0) {
+  if (free && nextBreakIsPaidFor(state, breakerId)) {
     free.remaining -= 1;
     if (free.remaining <= 0) {
       delete run.encounter.freeBreaksRemaining;

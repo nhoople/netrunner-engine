@@ -748,6 +748,24 @@ export function rezOptionLabel(
     : `Rez ${title} for ${credits}¢${more}`;
 }
 
+/**
+ * What the rez action costs the Corp for `cardId` now: `credits` is its rez
+ * cost and every additional cost in credits together (CR 1.16.10b), and
+ * `more` the additional costs that are not credits, in words. An alternate
+ * payment ("forfeit an agenda instead") is a choice made as it is paid, so
+ * the price quoted is in credits.
+ */
+export function rezActionPrice(
+  state: GameState,
+  cardId: string,
+): { credits: number; more: string[] } {
+  const { rezCredits, additional } = rezPrice(state, cardId, { by: "action" });
+  return {
+    credits: rezCredits + additional.credits,
+    more: additionalCostWords(additional),
+  };
+}
+
 /** The additional costs to rez that are not credits, in words (CR 1.16.4c). */
 function additionalCostWords(costs: RezAdditionalCosts): string[] {
   const words: string[] = [];
