@@ -133,6 +133,37 @@ Since 2026-12-25 a mutant stopped by the clock is not killed ([what counts as ca
 | 8. Access (TL-test-quality) | 2026-12-08 | master c5196f592 | 2457 | 1211 | 904 | 342 | 49.29% | 57.26% |
 | 16. Game setup and end (TL-test-quality) | 2026-12-08 | master c5196f592 | 591 | 386 | 148 | 57 | 65.31% | 72.28% |
 
+## 15. Keywords and credits (close, 2026-12-31)
+
+CI run 53032103208 on the area's closing pull request mutated the 12 helper files. The scores below are from before that pull request's new tests; plain log lines are not counted.
+
+| File | Score | Covered |
+| --- | ---: | ---: |
+| `keywordAndCreditKinds.ts` | 83.37% | 87.45% |
+| `runnerCredits.ts` | 94.74% | |
+| `tags.ts` | 94.71% | |
+| `hostedCredits.ts` | 100.00% | |
+| `hostedCreditPrimitives.ts` | 89.47% | |
+| `tagPrimitives.ts` | 86.00% | 86.54% |
+| `badPublicityPrimitives.ts` | 80.65% | |
+| `abilityCreditGain.ts` | 77.78% | |
+| `corpCausedCreditLoss.ts` | 69.57% | |
+| `creditPrimitives.ts` | 66.28% | |
+| `creditTally.ts` | 63.07% | |
+| `keywords.ts` | 61.90% | 62.62% |
+
+Every survivor was read. The ones that could change what a rule-citing branch does now have a test, each proved by making the change and seeing the test fail: the sabotage instruction (CR 10.12.2, 10.12.3a, 10.12.3b, and waiting for an open question, 10.3.4), the mark (10.11.4), charging, credit loss caused by the Corp (1.16.2b), tallies (1.2.1) and tags from a tally of 0 (9.12.2b). The tests are in `sabotage-mark-and-charge.test.ts`, `area-15-keywords.test.ts`, `credit-loss.test.ts` and `credit-tally-and-search.test.ts`.
+
+### What survives
+
+No survivor changes the outcome of a CR-cited branch. They are:
+
+- **Text:** option labels and ids, refusal messages, and the names a checkpoint puts in the log.
+- **Guards for states the engine does not reach:** a missing source card or side, the `switch` defaults, Caprice Nisei's "no run" guard, `needHq > 0` in the sabotage picker, and `charge` with no card named.
+- **Equivalent mutants:** a gain or loss of 0, which changes nothing (`Nasir`, removing 0 bad publicity, a pool locked by Aircheck); a charge with no card that can be charged, which opens no choice either way; the ice check for a subroutine, since only ice has one (1.14.5).
+- **Paths no supported card reaches:** `requireDuringRun` in `tags.ts` (no card that prevents tags has it), and `net_mercur_place_or_draw` and `net_mercur_place_credit`, which no card uses.
+- **Printed numbers with no rule behind them:** the exact boundary of a few cards' own thresholds, such as Slot Machine and Expo Grid with nothing rezzed.
+
 ## Areas 5, 6, 7, 8 and 16 (TL-test-quality, 2026-12-08)
 
 These areas closed without a score; TL-test-quality recorded one for each. Each was run on master at c5196f592 (after #1205), with each area's one procedure module added to its `mutate` list: `src/state/install/installRunner.ts` (6), `src/state/rez/rez.ts` (7) and `src/state/access/accessCard.ts` (8). Area 16 is new: `mutate:setup-and-end`, over `src/state/setupAndEnd/`. The ability fire tests are left out of every area: they read a recorder that only the main vitest config installs, so they failed Stryker's clean run. Killed counts include timeouts.
