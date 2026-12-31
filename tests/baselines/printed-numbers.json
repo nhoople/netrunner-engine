@@ -1,0 +1,1077 @@
+{
+  "cardsPin": "v1.148.10",
+  "counts": {
+    "cards": 2016,
+    "cardsWithHits": 95,
+    "hits": 111,
+    "zeroHits": 10,
+    "worded": 2786,
+    "anywhere": 519,
+    "decline": 235,
+    "tallied": 54,
+    "noLimit": 30,
+    "ones": 452
+  },
+  "raisedByOne": {
+    "numbers": 3947,
+    "caught": 3770
+  },
+  "entries": {
+    "adjusted-matrix": [
+      "prints cost 1 loseClicks: not in the abilities"
+    ],
+    "aesops-pawnshop": [
+      "#1 recurringCreditsMax.value 0: no \"N recurring credits\""
+    ],
+    "algo-trading": [
+      "prints \"place N credits\" with 3: not in the abilities",
+      "prints \"place N credits\" with 6: not in the abilities"
+    ],
+    "ansel-1-0": [
+      "prints cost 1 loseClicks: not in the abilities"
+    ],
+    "ansel-2-0": [
+      "prints cost 2 loseClicks: not in the abilities"
+    ],
+    "armed-asset-protection": [
+      "prints \"gain N credits\" with 1: not in the abilities",
+      "prints \"gain N credits\" with 2: not in the abilities"
+    ],
+    "audrey-v2": [
+      "#0 cost 0 credits: break 1: not printed"
+    ],
+    "backstitching": [
+      "#1 cost none: not printed"
+    ],
+    "banner": [
+      "#0 cost 0 credits: break 1: not printed"
+    ],
+    "black-orchestra": [
+      "#1 cost 3 credits: break 2: not printed"
+    ],
+    "bran-1-0": [
+      "prints cost 1 loseClicks: not in the abilities"
+    ],
+    "bryan-stinson": [
+      "prints cost 1 clicks: not in the abilities"
+    ],
+    "bumi-1-0": [
+      "prints cost 1 loseClicks: not in the abilities"
+    ],
+    "c-i-fund": [
+      "prints \"place N credits\" with 3: not in the abilities"
+    ],
+    "cerberus-cuj-0-h3": [
+      "#0 cost 0 credits: break 1: not printed"
+    ],
+    "cerberus-lady-h1": [
+      "#0 cost 0 credits: break 1: not printed"
+    ],
+    "cerberus-rex-h2": [
+      "#0 cost 0 credits: break 1: not printed"
+    ],
+    "contract-killer": [
+      "prints cost 2 advancementCounters: not in the abilities"
+    ],
+    "cupellation": [
+      "prints cost 1 credits: not in the abilities"
+    ],
+    "dadiana-chacon": [
+      "#1 credits_lte.amount 5: not printed",
+      "prints \"gain N credits\" with 6: not in the abilities"
+    ],
+    "darwin": [
+      "#0 strengthPerVirusCounter.value 1: no \"N strength\""
+    ],
+    "debbie-downtown-moreira": [
+      "prints \"place N credits\" with 1: not in the abilities"
+    ],
+    "dedicated-processor": [
+      "prints cost 2 credits: not in the abilities"
+    ],
+    "devil-charm": [
+      "#1 cost 0 credits: not printed"
+    ],
+    "dewi-subrotoputri-pedagogical-dhalang": [
+      "#0 identityFaces.link 0: not printed",
+      "#2 draw.amount 1: no \"draw N cards\""
+    ],
+    "echelon": [
+      "prints \"N strength\" with 1: not in the abilities"
+    ],
+    "eli-1-0": [
+      "prints cost 1 loseClicks: not in the abilities"
+    ],
+    "eli-2-0": [
+      "prints cost 2 loseClicks: not in the abilities"
+    ],
+    "enforcer-1-0": [
+      "prints cost 1 loseClicks: not in the abilities"
+    ],
+    "fairchild-1-0": [
+      "prints cost 1 loseClicks: not in the abilities"
+    ],
+    "fairchild-2-0": [
+      "prints cost 2 loseClicks: not in the abilities"
+    ],
+    "fairchild-3-0": [
+      "prints cost 3 loseClicks: not in the abilities"
+    ],
+    "flashbang": [
+      "#1 cost 0 credits: break 1: not printed"
+    ],
+    "formicary": [
+      "#0 cost 0 credits: not printed",
+      "#0 rez_move_innermost.rezDiscount 0: not printed"
+    ],
+    "fransofia-ward": [
+      "#2 cost none: not printed"
+    ],
+    "gauss": [
+      "prints \"N strength\" with 3: not in the abilities"
+    ],
+    "god-of-war": [
+      "#2 cost 0 credits: break 1: not printed"
+    ],
+    "gold-farmer": [
+      "prints \"lose or pay N credits\" with 1: not in the abilities"
+    ],
+    "grndl-power-unleashed": [
+      "#0 gain_credits.amount 10: no \"gain N credits\""
+    ],
+    "heimdall-1-0": [
+      "prints cost 1 loseClicks: not in the abilities"
+    ],
+    "heimdall-2-0": [
+      "prints cost 2 loseClicks: not in the abilities"
+    ],
+    "hijacked-router": [
+      "prints \"lose or pay N credits\" with 1: not in the abilities"
+    ],
+    "hoshiko-shiro-untold-protagonist": [
+      "#0 identityFaces.link 0: not printed"
+    ],
+    "ichi-1-0": [
+      "prints cost 1 loseClicks: not in the abilities"
+    ],
+    "ichi-2-0": [
+      "prints cost 2 loseClicks: not in the abilities"
+    ],
+    "imp": [
+      "prints cost 1 virusCounters: not in the abilities"
+    ],
+    "janus-1-0": [
+      "prints cost 1 loseClicks: not in the abilities"
+    ],
+    "lampades": [
+      "prints cost 1 powerCounters: not in the abilities"
+    ],
+    "laser-pointer": [
+      "#0 cost none: not printed",
+      "#1 cost none: not printed",
+      "#2 cost none: not printed"
+    ],
+    "living-mural": [
+      "prints \"N strength\" with 3: not in the abilities"
+    ],
+    "malandragem": [
+      "#3 cost 0 credits: not printed"
+    ],
+    "mammon": [
+      "#0 cost 0 credits: break 1: not printed"
+    ],
+    "mark-yale": [
+      "prints \"gain N credits\" with 1: not in the abilities",
+      "prints cost 1 agendaCounters: not in the abilities"
+    ],
+    "mass-install": [
+      "#0 install_up_to_n_programs_from_grip_discount.discount 0: not printed"
+    ],
+    "matryoshka": [
+      "#1 cost 0 credits: break 1: not printed"
+    ],
+    "mca-informant": [
+      "prints cost 1 clicks, 2 credits: not in the abilities"
+    ],
+    "mkultra": [
+      "#1 cost 3 credits: break 2: not printed"
+    ],
+    "muresh-bodysuit": [
+      "#0 cost 0 credits: not printed"
+    ],
+    "musaazi": [
+      "#1 cost 1 virusCounters: break 1: not printed",
+      "#3 cost 0 credits: break 1: not printed"
+    ],
+    "najja-1-0": [
+      "prints cost 1 loseClicks: not in the abilities"
+    ],
+    "nathaniel-gnat-hall-one-of-a-kind": [
+      "#1 grip_count_gte.amount 3: not printed"
+    ],
+    "nerine-2-0": [
+      "prints cost 2 loseClicks: not in the abilities"
+    ],
+    "no-one-home": [
+      "#0 cost none: not printed",
+      "#1 cost none: not printed"
+    ],
+    "overmind": [
+      "#0 cost 0 credits: break 1: not printed"
+    ],
+    "pad-campaign": [
+      "#0 recurringCreditsMax.value 0: no \"N recurring credits\""
+    ],
+    "paperclip": [
+      "#1 cost 1 credits: break 1: not printed"
+    ],
+    "physarum-entangler": [
+      "#2 cost none: not printed"
+    ],
+    "pichacao": [
+      "#1 clicks_gained_this_run_gte.amount 2: not printed"
+    ],
+    "piranhas": [
+      "#0 give_bad_publicity.amount 1: no \"N bad publicity\"",
+      "#0 remove_tags.amount 1: no \"remove N tags\""
+    ],
+    "prana-condenser": [
+      "#1 cost 0 credits: not printed"
+    ],
+    "privileged-access": [
+      "#2 may_install_from_heap.discount 0: not printed"
+    ],
+    "psychographics": [
+      "#2 place_advancements.amount 0: no \"place N advancement counters\""
+    ],
+    "ravana-1-0": [
+      "prints cost 1 loseClicks: not in the abilities"
+    ],
+    "ryon-knight": [
+      "#1 paid.requireRunnerClicksEq 0: not printed"
+    ],
+    "scrounge": [
+      "#1 install_from_heap.discount 0: not printed"
+    ],
+    "sea-source": [
+      "#1 give_tags.amount 1: no \"give or take N tags\""
+    ],
+    "security-nexus": [
+      "#3 cost 0 credits: not printed"
+    ],
+    "sharpshooter": [
+      "#0 cost 0 credits: break 1: not printed"
+    ],
+    "sherlock-1-0": [
+      "prints cost 1 loseClicks: not in the abilities"
+    ],
+    "sherlock-2-0": [
+      "prints cost 2 loseClicks: not in the abilities"
+    ],
+    "switchblade": [
+      "#0 cost 1 credits: break 1: not printed"
+    ],
+    "the-holo-man": [
+      "prints \"place N advancement counters\" with 3: not in the abilities"
+    ],
+    "transfer-of-wealth": [
+      "#1 lose_credits.per 2: no \"lose or pay N credits\""
+    ],
+    "tyr": [
+      "prints cost 1 loseClicks: not in the abilities"
+    ],
+    "umbrella": [
+      "#1 cost 0 credits: break 1: not printed"
+    ],
+    "unity": [
+      "#0 cost 1 credits: pump 1: not printed",
+      "#1 cost 1 credits: pump 1: not printed",
+      "#1 pump_strength.amount 1: no \"N strength\""
+    ],
+    "upayoga": [
+      "prints \"lose or pay N credits\" with 0: not in the abilities",
+      "prints \"lose or pay N credits\" with 1: not in the abilities"
+    ],
+    "valentao": [
+      "#0 give_bad_publicity.amount 1: no \"N bad publicity\"",
+      "#0 remove_tags.amount 1: no \"remove N tags\""
+    ],
+    "vicsek": [
+      "#0 give_tags.per 1: no \"give or take N tags\"",
+      "#0 net_damage.per 1: no \"N net damage\""
+    ],
+    "vikram-1-0": [
+      "prints cost 1 loseClicks: not in the abilities"
+    ],
+    "viktor-1-0": [
+      "prints cost 1 loseClicks: not in the abilities"
+    ],
+    "viktor-2-0": [
+      "prints cost 2 loseClicks: not in the abilities"
+    ],
+    "yusuf": [
+      "#3 cost 0 credits: break 1: not printed"
+    ],
+    "zed-1-0": [
+      "prints cost 1 loseClicks: not in the abilities"
+    ],
+    "zed-2-0": [
+      "prints cost 2 loseClicks: not in the abilities"
+    ]
+  },
+  "unread": {
+    "above-the-law": [
+      "#0 gain_credits.amount 0"
+    ],
+    "acacia": [
+      "#0 gain_credits.amount 0"
+    ],
+    "active-policing": [
+      "#2 gain_credits.amount 0"
+    ],
+    "advanced-concept-hopper": [
+      "#0 gain_credits.amount 0"
+    ],
+    "aesops-pawnshop": [
+      "#3 gain_credits.amount 0"
+    ],
+    "algo-trading": [
+      "#1 take_hosted_credits.amount 999"
+    ],
+    "amani-senai": [
+      "#1 gain_credits.amount 0"
+    ],
+    "amanuensis": [
+      "#3 gain_credits.amount 0"
+    ],
+    "amelia-earhart": [
+      "#2 gain_credits.amount 0",
+      "#2 gain_credits.amount 0"
+    ],
+    "anansi": [
+      "#2 gain_credits.amount 0",
+      "#2 gain_credits.amount 0"
+    ],
+    "anemone": [
+      "#1 gain_credits.amount 0"
+    ],
+    "angelique-garza-correa": [
+      "#2 gain_credits.amount 0"
+    ],
+    "apex-invasive-predator": [
+      "#2 gain_credits.amount 0"
+    ],
+    "archangel": [
+      "#2 gain_credits.amount 0"
+    ],
+    "asa-group-security-through-vigilance": [
+      "#0 gain_credits.amount 0"
+    ],
+    "au-co-the-gold-standard-in-clones": [
+      "#1 gain_credits.amount 0"
+    ],
+    "authenticator": [
+      "#0 gain_credits.amount 0"
+    ],
+    "award-bait": [
+      "#1 gain_credits.amount 0"
+    ],
+    "azmari-edtech-shaping-the-future": [
+      "#0 gain_credits.amount 0"
+    ],
+    "baba-yaga": [
+      "#0 maxHostedCards.value 99"
+    ],
+    "bacterial-programming": [
+      "#0 gain_credits.amount 0",
+      "#1 gain_credits.amount 0"
+    ],
+    "baker": [
+      "#0 gain_credits.amount 0"
+    ],
+    "balanced-coverage": [
+      "#0 gain_credits.amount 0"
+    ],
+    "bankroll": [
+      "#0 gain_credits.amount 0",
+      "#1 take_hosted_credits.amount 99"
+    ],
+    "beatriz-friere-gonzalez": [
+      "#1 gain_credits.amount 0"
+    ],
+    "because-i-can": [
+      "#1 gain_credits.amount 0"
+    ],
+    "behold": [
+      "#2 gain_credits.amount 0"
+    ],
+    "black-hat": [
+      "#0 gain_credits.amount 0"
+    ],
+    "bling": [
+      "#3 gain_credits.amount 0"
+    ],
+    "bloo-moose": [
+      "#1 gain_credits.amount 0"
+    ],
+    "borrowed-goods": [
+      "#1 gain_credits.amount 0"
+    ],
+    "brain-rewiring": [
+      "#0 gain_credits.amount 0"
+    ],
+    "bring-them-home": [
+      "#2 gain_credits.amount 0"
+    ],
+    "bumi-1-0": [
+      "#0 gain_credits.amount 0"
+    ],
+    "business-as-usual": [
+      "#0 gain_credits.amount 0",
+      "#0 gain_credits.amount 0"
+    ],
+    "byte": [
+      "#2 gain_credits.amount 0"
+    ],
+    "c-i-fund": [
+      "#1 take_hosted_credits.amount 999"
+    ],
+    "cacophony": [
+      "#2 gain_credits.amount 0"
+    ],
+    "calvin-b4l3y": [
+      "#2 gain_credits.amount 0"
+    ],
+    "captain-padma-isbister-intrepid-explorer": [
+      "#1 gain_credits.amount 0"
+    ],
+    "capybara": [
+      "#1 gain_credits.amount 0"
+    ],
+    "cataloguer": [
+      "#2 gain_credits.amount 0"
+    ],
+    "cerebral-cast": [
+      "#1 gain_credits.amount 0"
+    ],
+    "charlotte-cacador": [
+      "#2 gain_credits.amount 0"
+    ],
+    "chop-bot-3000": [
+      "#1 gain_credits.amount 0"
+    ],
+    "citadel-sanctuary": [
+      "#1 gain_credits.amount 0",
+      "#2 prevent_pending_damage.amount 99"
+    ],
+    "clearinghouse": [
+      "#0 gain_credits.amount 0"
+    ],
+    "clone-retirement": [
+      "#0 gain_credits.amount 0"
+    ],
+    "clone-suffrage-movement": [
+      "#0 gain_credits.amount 0"
+    ],
+    "code-replicator": [
+      "#0 gain_credits.amount 0"
+    ],
+    "cohort-guidance-program": [
+      "#0 gain_credits.amount 0"
+    ],
+    "compile": [
+      "#1 gain_credits.amount 0"
+    ],
+    "conduit": [
+      "#0 gain_credits.amount 0",
+      "#1 gain_credits.amount 0"
+    ],
+    "constellation-protocol": [
+      "#0 gain_credits.amount 0"
+    ],
+    "consume": [
+      "#1 remove_virus_counters.amount 99"
+    ],
+    "copycat": [
+      "#0 gain_credits.amount 0"
+    ],
+    "cordyceps": [
+      "#2 gain_credits.amount 0"
+    ],
+    "corporate-town": [
+      "#1 gain_credits.amount 0"
+    ],
+    "crypt": [
+      "#0 gain_credits.amount 0"
+    ],
+    "csr-campaign": [
+      "#0 gain_credits.amount 0"
+    ],
+    "cupellation": [
+      "#2 gain_credits.amount 0"
+    ],
+    "cyberdex-sandbox": [
+      "#2 gain_credits.amount 0"
+    ],
+    "cyberdex-virus-suite": [
+      "#1 gain_credits.amount 0"
+    ],
+    "cybersand-harvester": [
+      "#2 take_hosted_credits.amount 999"
+    ],
+    "daeg-first-net-cat": [
+      "#1 gain_credits.amount 0"
+    ],
+    "dai-v": [
+      "#1 break_encounter_subroutine.maxSubs 99"
+    ],
+    "daruma": [
+      "#0 gain_credits.amount 0"
+    ],
+    "debbie-downtown-moreira": [
+      "#3 gain_credits.amount 0"
+    ],
+    "deep-thought": [
+      "#1 gain_credits.amount 0"
+    ],
+    "descent": [
+      "#0 gain_credits.amount 0"
+    ],
+    "detente": [
+      "#2 gain_credits.amount 0"
+    ],
+    "deus-x": [
+      "#1 break_encounter_subroutine.maxSubs 99",
+      "#2 prevent_pending_damage.amount 99"
+    ],
+    "dewi-subrotoputri-pedagogical-dhalang": [
+      "#2 gain_credits.amount 0"
+    ],
+    "dhegdheer": [
+      "#1 daemonHostMaxMu.value 99"
+    ],
+    "disposable-hq": [
+      "#1 gain_credits.amount 0"
+    ],
+    "district-99": [
+      "#1 gain_credits.amount 0"
+    ],
+    "draco": [
+      "#0 rezSpendCreditsForPowerCounters.max 99"
+    ],
+    "drafter": [
+      "#0 gain_credits.amount 0"
+    ],
+    "early-premiere": [
+      "#0 gain_credits.amount 0"
+    ],
+    "eli-2-0": [
+      "#1 gain_credits.amount 0"
+    ],
+    "embedded-reporting": [
+      "#1 gain_credits.amount 0"
+    ],
+    "embolus": [
+      "#2 gain_credits.amount 0"
+    ],
+    "empiricist": [
+      "#0 gain_credits.amount 0"
+    ],
+    "eru-ayase-pessoa": [
+      "#1 gain_credits.amount 0"
+    ],
+    "executive-retreat": [
+      "#0 shuffle_hq_to_rd.amount 99"
+    ],
+    "expert-schedule-analyzer": [
+      "#0 gain_credits.amount 0"
+    ],
+    "explode-a-palooza": [
+      "#1 gain_credits.amount 0"
+    ],
+    "false-echo": [
+      "#0 gain_credits.amount 0"
+    ],
+    "federal-fundraising": [
+      "#0 gain_credits.amount 0",
+      "#0 gain_credits.amount 0"
+    ],
+    "find-the-truth": [
+      "#2 gain_credits.amount 0"
+    ],
+    "flame-out": [
+      "#2 hostsAnyProgramMemoryCostLte.value 99"
+    ],
+    "flywheel": [
+      "#0 gain_credits.amount 0",
+      "#1 gain_credits.amount 0"
+    ],
+    "friday-chip": [
+      "#1 gain_credits.amount 0"
+    ],
+    "ganked": [
+      "#1 gain_credits.amount 0"
+    ],
+    "gaslight": [
+      "#0 gain_credits.amount 0"
+    ],
+    "genetic-resequencing": [
+      "#0 gain_credits.amount 0"
+    ],
+    "ghost-branch": [
+      "#1 gain_credits.amount 0"
+    ],
+    "globalsec-security-clearance": [
+      "#1 gain_credits.amount 0"
+    ],
+    "god-of-war": [
+      "#0 gain_credits.amount 0"
+    ],
+    "graft": [
+      "#0 gain_credits.amount 0"
+    ],
+    "guinea-pig": [
+      "#0 trash_random_from_grip.amount 99"
+    ],
+    "haas-bioroid-precision-design": [
+      "#1 gain_credits.amount 0"
+    ],
+    "hayley-kaplan-universal-scholar": [
+      "#0 gain_credits.amount 0"
+    ],
+    "hearts-and-minds": [
+      "#0 gain_credits.amount 0",
+      "#0 gain_credits.amount 0"
+    ],
+    "hijacked-router": [
+      "#2 gain_credits.amount 0"
+    ],
+    "hybrid-release": [
+      "#0 gain_credits.amount 0"
+    ],
+    "hyperdriver": [
+      "#0 gain_credits.amount 0"
+    ],
+    "idiosyncresis": [
+      "#1 gain_credits.amount 0"
+    ],
+    "illicit-sales": [
+      "#0 gain_credits.amount 0"
+    ],
+    "insight": [
+      "#1 gain_credits.amount 0"
+    ],
+    "isaac-liberdade": [
+      "#2 gain_credits.amount 0"
+    ],
+    "jackpot": [
+      "#0 gain_credits.amount 0",
+      "#1 gain_credits.amount 0"
+    ],
+    "jak-sinclair": [
+      "#2 gain_credits.amount 0"
+    ],
+    "janaina-jk-dumont-kindelan": [
+      "#2 take_hosted_credits.amount 99"
+    ],
+    "jeitinho": [
+      "#1 gain_credits.amount 0"
+    ],
+    "kala-ghoda-real-tv": [
+      "#0 gain_credits.amount 0"
+    ],
+    "kati-jones": [
+      "#3 take_hosted_credits.amount 999"
+    ],
+    "keyhole": [
+      "#0 gain_credits.amount 0"
+    ],
+    "khan-savvy-skiptracer": [
+      "#1 gain_credits.amount 0"
+    ],
+    "knobkierie": [
+      "#3 gain_credits.amount 0"
+    ],
+    "kuwinda-k4h1u3": [
+      "#1 gain_credits.amount 0"
+    ],
+    "lago-paranoa-shelter": [
+      "#1 gain_credits.amount 0"
+    ],
+    "laramy-fisk-savvy-investor": [
+      "#1 gain_credits.amount 0"
+    ],
+    "lat-ethical-freelancer": [
+      "#1 gain_credits.amount 0"
+    ],
+    "letheia-nisei": [
+      "#2 gain_credits.amount 0"
+    ],
+    "light-the-fire": [
+      "#0 gain_credits.amount 0"
+    ],
+    "lilypad": [
+      "#2 gain_credits.amount 0"
+    ],
+    "lobisomem": [
+      "#4 break_encounter_subroutine.maxSubs 99"
+    ],
+    "longevity-serum": [
+      "#0 trash_hq.amount 99"
+    ],
+    "mache": [
+      "#1 gain_credits.amount 0"
+    ],
+    "maglectric-rapid-748-mod": [
+      "#1 gain_credits.amount 0"
+    ],
+    "mamba": [
+      "#2 gain_credits.amount 0"
+    ],
+    "mammon": [
+      "#1 gain_credits.amount 0"
+    ],
+    "matrix-analyzer": [
+      "#0 gain_credits.amount 0"
+    ],
+    "mavirus": [
+      "#1 gain_credits.amount 0"
+    ],
+    "maya": [
+      "#2 gain_credits.amount 0"
+    ],
+    "mestnichestvo": [
+      "#1 gain_credits.amount 0"
+    ],
+    "minds-eye": [
+      "#2 gain_credits.amount 0"
+    ],
+    "miraju": [
+      "#1 gain_credits.amount 0"
+    ],
+    "mirrormorph-endless-iteration": [
+      "#0 gain_credits.amount 0"
+    ],
+    "mitra-aman": [
+      "#1 gain_credits.amount 0"
+    ],
+    "motivation": [
+      "#0 gain_credits.amount 0"
+    ],
+    "mti-mwekundu-life-improved": [
+      "#1 gain_credits.amount 0"
+    ],
+    "muertos-gang-member": [
+      "#1 gain_credits.amount 0"
+    ],
+    "musaazi": [
+      "#0 gain_credits.amount 0"
+    ],
+    "museum-of-history": [
+      "#2 gain_credits.amount 0"
+    ],
+    "nanoetching-matrix": [
+      "#1 gain_credits.amount 0"
+    ],
+    "nbn-controlling-the-message": [
+      "#0 gain_credits.amount 0"
+    ],
+    "nerine-2-0": [
+      "#1 gain_credits.amount 0",
+      "#2 gain_credits.amount 0"
+    ],
+    "new-angeles-sol-your-news": [
+      "#0 gain_credits.amount 0"
+    ],
+    "new-construction": [
+      "#1 gain_credits.amount 0"
+    ],
+    "nga": [
+      "#4 gain_credits.amount 0"
+    ],
+    "nonequivalent-exchange": [
+      "#0 gain_credits.amount 0"
+    ],
+    "null-whistleblower": [
+      "#1 gain_credits.amount 0"
+    ],
+    "odore": [
+      "#1 break_encounter_subroutine.maxSubs 99"
+    ],
+    "off-the-books": [
+      "#1 gain_credits.amount 0"
+    ],
+    "omar-keung-conspiracy-theorist": [
+      "#1 gain_credits.amount 0"
+    ],
+    "oppo-research": [
+      "#2 gain_credits.amount 0"
+    ],
+    "orca": [
+      "#2 gain_credits.amount 0"
+    ],
+    "paige-piper": [
+      "#1 gain_credits.amount 0"
+    ],
+    "panchatantra": [
+      "#0 gain_credits.amount 0"
+    ],
+    "paragon": [
+      "#3 gain_credits.amount 0"
+    ],
+    "pennyshaver": [
+      "#1 take_hosted_credits.amount 99"
+    ],
+    "personalized-portal": [
+      "#0 gain_credits.amount 0"
+    ],
+    "pichacao": [
+      "#1 gain_credits.amount 0"
+    ],
+    "piranhas": [
+      "#0 gain_credits.amount 0"
+    ],
+    "plague": [
+      "#1 gain_credits.amount 0"
+    ],
+    "post-truth-dividend": [
+      "#0 gain_credits.amount 0"
+    ],
+    "posted-bounty": [
+      "#0 gain_credits.amount 0"
+    ],
+    "pravdivost-consulting-political-solutions": [
+      "#0 gain_credits.amount 0"
+    ],
+    "prisec": [
+      "#1 gain_credits.amount 0"
+    ],
+    "progenitor": [
+      "#1 daemonHostMaxMu.value 99"
+    ],
+    "prognostic-q-loop": [
+      "#1 gain_credits.amount 0"
+    ],
+    "project-ingatan": [
+      "#1 gain_credits.amount 0"
+    ],
+    "psych-mike": [
+      "#1 gain_credits.amount 0"
+    ],
+    "psychic-field": [
+      "#0 gain_credits.amount 0",
+      "#1 gain_credits.amount 0"
+    ],
+    "pt-untaian-lifes-building-blocks": [
+      "#0 gain_credits.amount 0"
+    ],
+    "qianju-pt": [
+      "#0 gain_credits.amount 0"
+    ],
+    "rashida-jaheem": [
+      "#1 gain_credits.amount 0"
+    ],
+    "reaper-function": [
+      "#0 gain_credits.amount 0"
+    ],
+    "red-team": [
+      "#2 gain_credits.amount 0"
+    ],
+    "remote-enforcement": [
+      "#0 gain_credits.amount 0"
+    ],
+    "research-grant": [
+      "#0 gain_credits.amount 0"
+    ],
+    "rng-key": [
+      "#1 gain_credits.amount 0"
+    ],
+    "roughneck-repair-squad": [
+      "#0 gain_credits.amount 0"
+    ],
+    "sacrifice-zone-expansion": [
+      "#2 gain_credits.amount 0"
+    ],
+    "sadaka": [
+      "#0 gain_credits.amount 0",
+      "#1 gain_credits.amount 0"
+    ],
+    "salvo-testing": [
+      "#0 gain_credits.amount 0"
+    ],
+    "scheherazade": [
+      "#1 hostsAnyProgramMemoryCostLte.value 99",
+      "#2 maxHostedCards.value 99"
+    ],
+    "sensie-actors-union": [
+      "#0 gain_credits.amount 0"
+    ],
+    "sericulture-expansion": [
+      "#1 gain_credits.amount 0"
+    ],
+    "shackleton-grid": [
+      "#0 gain_credits.amount 0"
+    ],
+    "shell-corporation": [
+      "#2 take_hosted_credits.amount 999"
+    ],
+    "side-hustle": [
+      "#2 take_hosted_credits.amount 999"
+    ],
+    "silhouette-stealth-operative": [
+      "#0 gain_credits.amount 0"
+    ],
+    "sisyphus-protocol": [
+      "#0 gain_credits.amount 0"
+    ],
+    "siu": [
+      "#1 gain_credits.amount 0"
+    ],
+    "sleipnir": [
+      "#0 gain_credits.amount 0",
+      "#1 gain_credits.amount 0"
+    ],
+    "slipstream": [
+      "#0 gain_credits.amount 0"
+    ],
+    "snare": [
+      "#1 gain_credits.amount 0"
+    ],
+    "sneakdoor-beta": [
+      "#0 gain_credits.amount 0"
+    ],
+    "solidarity-badge": [
+      "#2 gain_credits.amount 0"
+    ],
+    "space-camp": [
+      "#1 gain_credits.amount 0"
+    ],
+    "ssl-endorsement": [
+      "#3 gain_credits.amount 0"
+    ],
+    "sso-industries-fueling-innovation": [
+      "#0 gain_credits.amount 0"
+    ],
+    "stargate": [
+      "#0 gain_credits.amount 0"
+    ],
+    "steelskin-scarring": [
+      "#1 gain_credits.amount 0"
+    ],
+    "stoke-the-embers": [
+      "#1 gain_credits.amount 0"
+    ],
+    "strike-fund": [
+      "#1 gain_credits.amount 0"
+    ],
+    "sudden-commandment": [
+      "#0 gain_credits.amount 0"
+    ],
+    "superconducting-hub": [
+      "#1 gain_credits.amount 0"
+    ],
+    "supercorridor": [
+      "#3 gain_credits.amount 0"
+    ],
+    "switchblade": [
+      "#2 break_encounter_subroutine.maxSubs 99"
+    ],
+    "syailendra": [
+      "#1 gain_credits.amount 0",
+      "#2 gain_credits.amount 0"
+    ],
+    "takobi": [
+      "#1 gain_credits.amount 0"
+    ],
+    "tapestry": [
+      "#1 gain_credits.amount 0",
+      "#2 gain_credits.amount 0"
+    ],
+    "tatu-bola": [
+      "#0 gain_credits.amount 0"
+    ],
+    "tech-startup": [
+      "#0 gain_credits.amount 0"
+    ],
+    "technical-writer": [
+      "#1 take_hosted_credits.amount 99"
+    ],
+    "the-basalt-spire": [
+      "#0 gain_credits.amount 0"
+    ],
+    "the-future-perfect": [
+      "#0 gain_credits.amount 0"
+    ],
+    "the-twins": [
+      "#1 gain_credits.amount 0"
+    ],
+    "the-zwicky-group-invisible-hands": [
+      "#0 gain_credits.amount 0"
+    ],
+    "thunder-art-gallery": [
+      "#1 gain_credits.amount 0"
+    ],
+    "titan-transnational-investing-in-your-future": [
+      "#0 gain_credits.amount 0"
+    ],
+    "tmi": [
+      "#0 gain_credits.amount 0"
+    ],
+    "tracker": [
+      "#0 gain_credits.amount 0"
+    ],
+    "tributary": [
+      "#1 gain_credits.amount 0",
+      "#2 gain_credits.amount 0"
+    ],
+    "trypano": [
+      "#2 gain_credits.amount 0"
+    ],
+    "tucana": [
+      "#2 gain_credits.amount 0"
+    ],
+    "turntable": [
+      "#3 gain_credits.amount 0"
+    ],
+    "ultraviolet-clearance": [
+      "#1 gain_credits.amount 0"
+    ],
+    "umbrella": [
+      "#2 gain_credits.amount 0",
+      "#2 gain_credits.amount 0"
+    ],
+    "unsmiling-tsarevna": [
+      "#3 gain_credits.amount 0"
+    ],
+    "upya": [
+      "#0 gain_credits.amount 0"
+    ],
+    "utae": [
+      "#1 break_encounter_subroutine.maxSubs 99"
+    ],
+    "valentina-ferreira-carvalho": [
+      "#2 gain_credits.amount 0"
+    ],
+    "vampyronassa": [
+      "#3 gain_credits.amount 0"
+    ],
+    "vasilisa": [
+      "#0 gain_credits.amount 0"
+    ],
+    "wari": [
+      "#1 gain_credits.amount 0"
+    ],
+    "warm-reception": [
+      "#0 gain_credits.amount 0"
+    ],
+    "wave": [
+      "#0 gain_credits.amount 0"
+    ],
+    "yusuf": [
+      "#0 gain_credits.amount 0"
+    ],
+    "zona-sul-shipping": [
+      "#2 take_hosted_credits.amount 999"
+    ]
+  }
+}
