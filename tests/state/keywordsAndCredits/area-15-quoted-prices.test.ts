@@ -175,6 +175,20 @@ describe("a quoted price is the price paid (CR 1.16.1, 1.16.2)", () => {
     expect(rez(s, TITHONIUM).corp.credits).toBe(1);
   });
 
+  it("Bribery with X = 3: Ice Wall's rez is quoted at 4 credits, its rez cost of 1 and the additional 3, and takes 4 (CR 1.16.2b, 1.16.10b)", () => {
+    const WALL = "ice-wall-1";
+    let s = newGame({ hq: ["ice-wall"], grip: ["bribery"] });
+    s = toRunnerAction(endTurn(corpInstall(s, WALL, { ice: "hq" })));
+    s.runner.credits = 10;
+    s.corp.credits = 10;
+    expect(rezActionPrice(s, WALL)).toEqual({ credits: 1, more: [] });
+    s = act(s, { type: "play_event", cardId: "bribery-1", serverId: "hq" });
+    s = act(s, { type: "choose_option", optionId: "bribery-x:3" });
+    expect(rezActionPrice(s, WALL)).toEqual({ credits: 4, more: [] });
+    s = act(s, { type: "pass_window" }); // the Runner has priority first
+    expect(rez(s, WALL).corp.credits).toBe(6);
+  });
+
   it("Archer: its rez is quoted at 4 credits and an agenda to forfeit (CR 1.16.10b)", () => {
     const s = newGame({ hq: ["archer"] });
     expect(rezActionPrice(s, "archer-1")).toEqual({

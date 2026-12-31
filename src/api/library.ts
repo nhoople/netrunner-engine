@@ -599,7 +599,9 @@ function shownAccesses(
   };
   const shown = (note: (typeof notes)[number]): boolean =>
     (viewer === "corp" && note.zone !== "corp:rd") ||
+    // Stryker disable next-line ConditionalExpression: equivalent: every access and every followed card is noted with its object
     note.objectNumber === undefined ||
+    // Stryker disable next-line OptionalChaining: equivalent: every noted id is a card's
     note.objectNumber === (state.cards[note.cardId]?.objectNumber ?? 0) ||
     (viewer === "runner" &&
       followedSince(note) &&

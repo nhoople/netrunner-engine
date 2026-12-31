@@ -60,7 +60,9 @@ function accessGanked(
 }
 
 /** The breach of HQ in which the Runner has accessed the card there, and three Ganked! wait in the root. */
-function accessedInHq(): GameState {
+function accessedInHq(
+  onAccess: (s: GameState) => GameState = (s) => s,
+): GameState {
   let s = newGame({
     hq: ["drafter", "ganked", "ganked", "ganked", "experiential-data"],
     rd: ["marilyn-campaign"],
@@ -83,7 +85,7 @@ function accessedInHq(): GameState {
   });
 
   // First access: the random card from HQ (CR 7.3.4a).
-  return walk(accessFromHq(s, DATA), picking);
+  return walk(onAccess(accessFromHq(s, DATA)), picking);
 }
 
 describe("a card accessed in HQ, then installed twice in the same breach and accessed again (CR 1.12.1, 7.4.6a)", () => {
@@ -144,6 +146,37 @@ describe("a card accessed in HQ, then installed twice in the same breach and acc
     expect(
       run.accessedCardZones?.filter((note) => note.cardId === DATA),
     ).toEqual([{ cardId: DATA, zone: "server:hq:root" }]);
+  });
+});
+
+describe("a card accessed in HQ and trashed, then added back to HQ, accessed there and installed from there (CR 1.12.1, 7.3.1a)", () => {
+  it("the Runner, who followed it from HQ into the remote, sees which access was of it, and not that the first one was", () => {
+    let s = accessedInHq((x) =>
+      step(x, { type: "trash_accessed", cardId: DATA }),
+    );
+    expect(s.cards[DATA]!.zone).toBe("corp:archives");
+    // Drafter's first subroutine adds it to HQ; the second installs nothing.
+    s = accessGanked(s, "ganked-1", [
+      "trash-encounter",
+      "take",
+      `choose-card:${DATA}`,
+      "choose-cards-done",
+    ]);
+    expect(s.cards[DATA]!.zone).toBe("corp:hq");
+    s = walk(accessFromHq(s, DATA), picking);
+    s = accessGanked(s, "ganked-2", [
+      "trash-encounter",
+      "decline",
+      `choose-card:${DATA}`,
+      "new_remote",
+    ]);
+    expect(s.cards[DATA]!.zone).toBe("server:remote-1:root");
+    expect(engineIdView(s, "runner").run!.accessedCardIds).toEqual([
+      null,
+      null,
+      DATA,
+      null,
+    ]);
   });
 });
 

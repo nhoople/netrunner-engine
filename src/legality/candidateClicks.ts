@@ -893,10 +893,9 @@ function addRunnerInstallOffers(state: GameState, actions: Action[]): void {
       return host.hostedCardIds ?? [];
     }),
   ];
-  const patchwork =
-    !state.turn.patchworkDiscountUsedThisTurn && state.runner.hand.length > 1
-      ? patchworkDiscountSource(state)
-      : null;
+  const patchwork = state.turn.patchworkDiscountUsedThisTurn
+    ? null
+    : patchworkDiscountSource(state);
   for (const id of fromGrip) {
     const card = state.cards[id];
     if (!card || !["program", "hardware", "resource"].includes(card.type)) {

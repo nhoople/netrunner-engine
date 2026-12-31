@@ -147,6 +147,25 @@ describe("Patchwork on the basic install of a program that fits (CR 8.5.6c, 9.6.
     expect(s.cards["sahasrara"]!.recurringCredits).toBe(0);
   });
 
+  it("once Patchwork was used this turn, no install trashing a card with it is listed (CR 9.3.6g)", () => {
+    let s = withPatchwork();
+    s.runner.clicks = 3;
+    const spare = putCard(s, "diesel", "runner:grip", { id: "diesel" });
+    s = toRunnerAction(
+      act(s, {
+        type: "play_event",
+        cardId: "sure-gamble-1",
+        trashGripForDiscountCardId: spare.id,
+      }),
+    );
+    expect(zoneOf(s, "diesel")).toBe("runner:heap");
+    putCard(s, "diesel", "runner:grip", { id: "diesel-2" });
+    expect(gordianInstalls(s).length).toBeGreaterThan(0);
+    expect(
+      gordianInstalls(s).filter((x) => x.trashGripForDiscountCardId),
+    ).toEqual([]);
+  });
+
   it("with no Patchwork installed, an install that asks for its discount and a trash first is refused (CR 1.16.1)", () => {
     const s = withPatchwork();
     setZone(
