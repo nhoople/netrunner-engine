@@ -43,6 +43,7 @@ import {
   toTurnBeginChoice,
 } from "../../helpers/game.js";
 import { anyOrder } from "../../helpers/choices.js";
+import { putCard, replaceIdentity } from "../../helpers/setup.js";
 import { step } from "../../helpers/walk.js";
 import { expectStateDelta, snapshot } from "../../effects/kind-coverage.js";
 
@@ -135,6 +136,19 @@ describe("Valentão's credits and its bad publicity or tag are paid together (CR
     s = step(s, { type: "finish_access" });
     expect(s.cards[VALENTAO]!.rezzed).toBe(true);
     expect(s.run?.attackedServerId).toBe("rd");
+  });
+
+  it("The Outfit's 3 credits wait for Raymond Flint's breach, and are gained once, before the rez goes on (CR 9.2.8b, 9.2.8d)", () => {
+    const at = approachingValentao({ credits: 7, tags: 0 });
+    const OUTFIT = "the-outfit-family-owned-and-operated";
+    replaceIdentity(at, "corp", putCard(at, OUTFIT, "corp:identity").id);
+    let s = answerBreachOnly(step(at, REZ));
+    expect(legalActions(s)).toEqual([ACCESS_HQ]);
+    expect(s.corp.credits).toBe(2);
+    s = step(s, ACCESS_HQ);
+    s = step(s, { type: "finish_access" });
+    expect(s.corp.credits).toBe(5);
+    expect(s.cards[VALENTAO]!.rezzed).toBe(true);
   });
 
   it("control: until the Corp chooses which additional cost to pay, no part of the cost is paid (CR 1.16.10b)", () => {

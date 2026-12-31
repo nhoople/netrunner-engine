@@ -128,7 +128,7 @@ function secondTurn(o: {
  * spent to start, stopped at Alarm Clock's offer to spend 2 clicks to bypass.
  */
 function alarmClockAtIce(
-  ice: "ice-wall" | "eli-1-0" | "turing",
+  ice: "ice-wall" | "eli-1-0" | "heimdall-2-0" | "turing",
   rig: readonly string[] = [],
   also?: (s: GameState) => void,
 ): GameState {
@@ -213,6 +213,26 @@ describe("Sundew: the first click the Runner spends each turn gains the Corp 2 c
       "runner.scoreArea": { from: [], to: ["ikawah-project-1"] },
     });
     expect(stolen.corp.credits - start.corp.credits).toBe(2);
+  });
+
+  it("the event Comet lets the Runner play after the first is part of the same action, so its run on Sundew's server costs the Corp 2 credits (CR 1.2.1, 5.2.2b)", () => {
+    const start = secondTurn({
+      rig: ["comet"],
+      grip: ["easy-mark", "dirty-laundry"],
+      stopAt: "action",
+    });
+    const first = play(start, "easy-mark-1");
+    expect(first.corp.credits - start.corp.credits, "the click").toBe(2);
+    const second = act(
+      takeOffer(first, "Play another event without spending a click"),
+      {
+        type: "play_event",
+        cardId: "dirty-laundry-1",
+        serverId: serverOf(first, SUNDEW),
+      },
+    );
+    expect(second.runner.clicks).toBe(first.runner.clicks);
+    expect(second.corp.credits - first.corp.credits, "the run").toBe(-2);
   });
 
   /** At Doppelgänger's offer, as a run ends, to run on Sundew's server. */
@@ -447,6 +467,17 @@ describe("Adjusted Chronotype: the first click lost each turn comes back, unless
     s = act(s, { type: "break_bioroid_subroutine", subIndex: 0 });
     expect(toRunnerAction(s).runner.clicks).toBe(3);
   });
+
+  it("nor do the 2 clicks lost as the trigger cost to break 2 of Heimdall 2.0's subroutines (CR 1.11.3b)", () => {
+    const at = declineOffer(
+      alarmClockAtIce("heimdall-2-0", ["adjusted-chronotype"]),
+    );
+    const s = act(at, {
+      type: "break_bioroid_subroutines",
+      subIndexes: [0, 1],
+    });
+    expect(s.runner.clicks).toBe(2);
+  });
 });
 
 describe("Always Be Running: the first click spent each turn must take the basic action to run or to play a run event (CR 1.11.3, 1.16.1c)", () => {
@@ -518,6 +549,42 @@ describe("Always Be Running: the first click spent each turn must take the basic
 
   it("the first clicks cannot be spent on Turing's subroutine in Alarm Clock's run: the run ends (CR 1.16.1c, 1.16.11b)", () => {
     expect(atTuring(["always-be-running"])).not.toContain("unless-pay");
+  });
+
+  /** Alarm Clock's run on HQ, with Strongbox rezzed in its root and an agenda accessed. */
+  function atStrongbox(rig: readonly string[] = []): GameState {
+    let s = secondTurn({
+      rig: ["alarm-clock", ...rig],
+      hq: ["hostile-takeover"],
+      stopAt: "turn begins",
+      also: (x) => {
+        const box = putCard(x, "strongbox", "server:hq:root", {
+          id: "strongbox-1",
+        });
+        box.rezzed = true;
+        box.faceup = true;
+      },
+    });
+    s = walk(takeOffer(s), (x) => !x.run || !!x.run.breaching);
+    s = accessFromHq(s, "hostile-takeover-1");
+    expect(s.runner.clicks, "the run cost no click").toBe(4);
+    return s;
+  }
+  const STEAL_BESIDE_STRONGBOX: Action = {
+    type: "steal_agenda",
+    cardId: "hostile-takeover-1",
+  };
+
+  it("the first click cannot be spent on Strongbox's additional cost to steal in Alarm Clock's run (CR 1.16.1c, 1.16.10b)", () => {
+    expect(
+      allowed(atStrongbox(["always-be-running"]), STEAL_BESIDE_STRONGBOX),
+    ).toBe("no");
+  });
+
+  it("control: without Always Be Running, it can be (CR 1.16.10)", () => {
+    const s = atStrongbox();
+    expect(allowed(s, STEAL_BESIDE_STRONGBOX)).toBe("yes");
+    expect(act(s, STEAL_BESIDE_STRONGBOX).runner.clicks).toBe(3);
   });
 
   it("control: without Always Be Running, they can be (CR 1.16.11b)", () => {
@@ -886,6 +953,25 @@ describe("Heinlein Grid: any click lost or spent in a run on its server takes th
     expect(allowed(s, pay), "pay the click and 2 credits at once").toBe("yes");
     const after = act(s, pay);
     expectStateDelta(s, after, { "runner.clicks": -1, "runner.credits": -10 });
+    expect(after.runner.coreDamage).toBe(s.runner.coreDamage);
+  });
+
+  it("with 2 credits left, the Runner pays them and the click for Thule Subsea's ability, though Heinlein Grid takes all credits for a spent click (CR 1.16.10b, 10.3.4)", () => {
+    const agenda = "global-food-initiative-1";
+    let s = newGame({
+      hq: ["heinlein-grid", "global-food-initiative"],
+      corpIdentity: "thule-subsea-safety-below",
+    });
+    s = corpInstall(s, agenda, "new");
+    const server = serverOf(s, agenda);
+    s = toRunnerAction(rez(corpInstall(s, GRID, { root: server }), GRID));
+    s.runner.credits = 2;
+    s = act(runToAccess(s, server, agenda), {
+      type: "steal_agenda",
+      cardId: agenda,
+    });
+    const after = takeOffer(s, "unless-pay");
+    expectStateDelta(s, after, { "runner.clicks": -1, "runner.credits": -2 });
     expect(after.runner.coreDamage).toBe(s.runner.coreDamage);
   });
 });

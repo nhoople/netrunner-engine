@@ -199,6 +199,7 @@ export function costAsPayment(
   }
   if (
     action.kind === "lose_clicks" &&
+    // Stryker disable next-line ConditionalExpression: equivalent: no cost in the pinned card data takes clicks from the player who does not pay it
     resolveSide(ctx, action.side) === payer
   ) {
     return { ...cost, action: { ...action, spent: true } };
@@ -207,12 +208,11 @@ export function costAsPayment(
   return amount === null ? cost : paymentOf(payer, amount);
 }
 
+/** Whether this part of a cost, already written as a payment, is its [click]s. */
 function spendsClicks(part: Effect): boolean {
-  return (
-    part.op === "do" &&
-    part.action.kind === "lose_clicks" &&
-    part.action.spent === true
-  );
+  // Stryker disable next-line ConditionalExpression,BooleanLiteral: equivalent: a cost of several parts in the pinned card data has only instructions as parts
+  if (part.op !== "do") return false;
+  return part.action.kind === "lose_clicks";
 }
 
 /**

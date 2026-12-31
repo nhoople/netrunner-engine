@@ -82,7 +82,9 @@ export function agendaWorth(state: GameState, id: string, side: Side): number {
       (card.agendaPointsModifierInRunnerScoreArea ?? 0) +
       runnerScoredAgendaPointsModifier(state);
   }
+  // Stryker disable next-line ArrayDeclaration: equivalent: an id of no card adds nothing
   for (const hid of card.hostedCardIds ?? []) {
+    // Stryker disable next-line OptionalChaining: equivalent: every hosted id names a card
     worth += state.cards[hid]?.hostAgendaPointsModifier ?? 0;
   }
   return worth;

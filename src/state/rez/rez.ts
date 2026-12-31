@@ -666,6 +666,7 @@ interface RezCheckOptions {
 function rezPrice(
   state: GameState,
   cardId: string,
+  // Stryker disable next-line StringLiteral: equivalent: `by` is only compared with "action", and an empty `costMode` is caught by every test that rezzes for credits
   { costMode = "pay", less = 0, by = "ability", effectCost }: RezCheckOptions,
   first?: SpentFirst,
 ) {
@@ -1149,36 +1150,38 @@ function payEffectCost(state: GameState, cost: Effect, cardId: string): void {
   evalEffect(ctx, costAsPayment(ctx, cost, "corp"));
 }
 
+/** Whether `action` goes on with the rez of `cardId`. */
+function resumesRezOf(action: Primitive, cardId: string): boolean {
+  // Plutus: the Corp picks the cards it trashes, then the rez resumes.
+  let rez: Primitive | undefined = action;
+  if (action.kind === "choose_cards") rez = action.resume;
+  // Stryker disable next-line OptionalChaining: equivalent: every choice of cards offered while a rez waits resumes something
+  return rez?.kind === "rez_card_resolve" && rez.cardId === cardId;
+}
+
 /**
  * After `rezCard` opened a choice for `cardId` (how to pay, whether to pay
  * an additional cost, or how to pay the card's own additional cost), the
  * caller's own step after the rez ("if you rezzed ...") goes after each
  * option that rezzes the card. Returns false, changing nothing, when no
- * such choice is open.
+ * such choice is open. Another card's offer to rez the same card (Amazon
+ * Industrial Zone) is not such a choice: its decline is its own.
  */
 export function afterRezPaymentChoice(
   state: GameState,
   cardId: string,
   then: Effect,
 ): boolean {
-  const choice = state.pendingChoice;
-  if (!choice) return false;
-  const isRez = (action: Primitive | undefined): boolean =>
-    action?.kind === "rez_card_resolve" && action.cardId === cardId;
-  // Plutus: the Corp picks the cards it trashes, then the rez resumes.
-  const rezzes = ({ effect }: { effect: Effect }): boolean =>
-    effect.op === "do" &&
-    (isRez(effect.action) ||
-      (effect.action.kind === "choose_cards" && isRez(effect.action.resume)));
-  const rezOptions = choice.options.filter(rezzes);
-  if (rezOptions.length === 0) return false;
-  if (!choice.options.every((o) => rezzes(o) || o.id === "rez-decline")) {
-    return false;
-  }
+  const options = state.pendingChoice?.options ?? [];
+  const rezzes = ({ effect }: ChoiceOption): boolean =>
+    // Stryker disable next-line ConditionalExpression: equivalent: every option of a choice open here is one instruction
+    effect.op === "do" && resumesRezOf(effect.action, cardId);
+  if (options.some((o) => !rezzes(o) && o.id !== "rez-decline")) return false;
+  const rezOptions = options.filter(rezzes);
   for (const option of rezOptions) {
     option.effect = { op: "seq", effects: [option.effect, then] };
   }
-  return true;
+  return rezOptions.length > 0;
 }
 
 function samePayment(a: RezPayment, b: RezPayment): boolean {

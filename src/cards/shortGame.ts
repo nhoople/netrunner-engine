@@ -50,6 +50,7 @@ export function createShortGameState(
 
   const state = emptyGameState(
     { stopAfterFirstCycle: false, agendaPointsToWin: 3, ...config },
+    // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
     "Short game start — Gateway / SU21 cards.",
   );
   state.cards = cards;

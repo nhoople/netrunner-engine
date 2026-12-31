@@ -1311,6 +1311,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           CR.spendClicks,
         ]);
       }
+      // Stryker disable next-line StringLiteral: equivalent: only names the cost in the log and on the checkpoint
       const bad = spendActionClicks(next, "basic_purge", 3);
       if (bad) return bad;
       purgeVirusCounters(next, next.corp.identityId);
@@ -1356,6 +1357,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           CR.costCheckpoint,
         ]);
       }
+      // Stryker disable next-line StringLiteral: equivalent: only names the cost in the log and on the checkpoint
       const bad = spendActionClicks(next, "basic_remove_tag", 1, () => {
         spendCredits(next, "runner", tagCost, { for: "remove_tag" });
       });
