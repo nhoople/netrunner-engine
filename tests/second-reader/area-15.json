@@ -236,7 +236,9 @@
     "1.1.3-bank-job-take-zero",
     "9.12.3c-clyde-van-rite-empty-stack",
     "9.12.4b-fully-operational-jinja",
-    "9.6.5a-hyperloop-extension"
+    "9.6.5a-hyperloop-extension",
+    "6.5.7a-ashigaru-utopia-shard",
+    "9.8.6-mass-driver-n-pot"
   ],
   "cases": [
     {
@@ -22524,6 +22526,431 @@
           "observe": "zone(Hyperloop Extension)",
           "equals": "runner-score",
           "why": "The Runner stole it (CR 1.17.3)."
+        }
+      ]
+    },
+    {
+      "id": "6.5.7a-ashigaru-utopia-shard#a",
+      "example": "6.5.7a-ashigaru-utopia-shard",
+      "confidence": "inferred",
+      "rules": [
+        "6.5.7a",
+        "6.5.7b",
+        "6.5.7c",
+        "9.8.3d",
+        "9.8.4a",
+        "9.8.5",
+        "9.4.1",
+        "9.6.2",
+        "9.2.8",
+        "6.9.3b",
+        "3.9.5g",
+        "4.6.9b",
+        "1.19.1",
+        "4.9.2",
+        "8.5.10"
+      ],
+      "cards": [
+        "Hippo",
+        "Ashigaru",
+        "Utopia Shard",
+        "Curupira"
+      ],
+      "position": "The Runner's turn. R&D is protected by exactly one piece of ice, a rezzed Ashigaru (barrier, strength 4), so Ashigaru is the outermost ice protecting R&D. HQ holds exactly 3 cards (three Hedge Fund), Archives is empty, and the top card of R&D is Hedge Fund. The Runner has Hippo, Utopia Shard and Curupira (strength 1, no power counters) installed, 10 credits and an empty heap, and has fully broken no ice this turn. The Corp takes no action during the run.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner spends a click to run R&D. The Corp does nothing. The Runner encounters Ashigaru."
+        },
+        {
+          "label": "break-first",
+          "do": "In the encounter's paid ability window the Runner pays 3 credits to give Curupira +3 strength (1 to 4), then 1 credit for Curupira's interface ability, breaking Ashigaru's first subroutine. The Runner breaks nothing else."
+        },
+        {
+          "label": "shard",
+          "do": "Still in that window, the Runner uses Utopia Shard's paid ability, trashing it as the cost. The Corp discards 2 cards from HQ at random. If Curupira's mandatory ability is now pending, the Runner resolves it. If Hippo's ability is now offered, the Runner has not answered it yet."
+        },
+        {
+          "label": "hippo",
+          "do": "The Runner uses Hippo's ability: they remove Hippo from the game to trash Ashigaru."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "subroutines(Ashigaru)",
+          "equals": 3,
+          "why": "Not a README key: the number of subroutines the ice has now. Ashigaru: 'This ice gains \"[subroutine] End the run.\" for each card in HQ.' HQ holds 3 cards, and Ashigaru prints no subroutine of its own."
+        },
+        {
+          "at": "break-first",
+          "observe": "brokenSubroutines(Ashigaru)",
+          "equals": 1,
+          "why": "Not a README key: how many of the ice's current subroutines are broken with respect to this encounter (CR 9.8.4). The Runner broke 1 with Curupira (CR 9.8.5); the other 2 began the encounter unbroken (CR 9.8.4a)."
+        },
+        {
+          "at": "break-first",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "Curupira: '1[credit]: +1 strength.' three times to reach Ashigaru's strength 4 (CR 3.9.5g), then 'Interface -> 1[credit]: Break 1 barrier subroutine.' once: 10 - 3 - 1 = 6."
+        },
+        {
+          "at": "break-first",
+          "observe": "legal(hippo)",
+          "equals": false,
+          "why": "Read right after the first subroutine is broken, before Utopia Shard is used: Hippo is not offered. 2 of Ashigaru's 3 subroutines are unbroken, so the Runner has not fully broken it (CR 6.5.7a), and Hippo's condition 'you fully break the outermost piece of ice' is not met."
+        },
+        {
+          "at": "break-first",
+          "observe": "counters(Curupira,power)",
+          "equals": 0,
+          "why": "Curupira: 'Whenever this program fully breaks a piece of ice, place 1 power counter on this program.' Nothing is fully broken yet (CR 6.5.7a)."
+        },
+        {
+          "at": "shard",
+          "observe": "zone(Utopia Shard)",
+          "equals": "heap",
+          "why": "Its trigger cost is '[trash]', and trashing moves a card to its owner's discard pile (CR 1.19.1)."
+        },
+        {
+          "at": "shard",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "Utopia Shard: '[trash]: The Corp discards 2 cards from HQ at random.' 3 - 2 = 1."
+        },
+        {
+          "at": "shard",
+          "observe": "subroutines(Ashigaru)",
+          "equals": 1,
+          "why": "Not a README key (see the 'run' entry). CR 9.8.3d example, this exact position: 'Ashigaru correspondingly loses its last 2 subroutines, leaving behind the subroutine that was already broken.' Ashigaru's static ability counts the 1 card left in HQ (CR 9.4.1)."
+        },
+        {
+          "at": "shard",
+          "observe": "brokenSubroutines(Ashigaru)",
+          "equals": 1,
+          "why": "Not a README key (see the 'break-first' entry). CR 9.8.3d: subroutines 'are lost beginning with the last subroutine the ice previously had from the same ability and working backwards', and its example says what is left is 'the subroutine that was already broken'. So the one subroutine Ashigaru has is broken, and none is unbroken."
+        },
+        {
+          "at": "shard",
+          "observe": "corp.archives",
+          "equals": 2,
+          "why": "The 2 discarded cards are in Archives, which was empty."
+        },
+        {
+          "at": "shard",
+          "observe": "fullyBroken(Ashigaru)",
+          "equals": true,
+          "why": "Not a README key: whether the Runner has fully broken the ice in this encounter. CR 6.5.7a: 'the Runner fully breaks the encountered ice the first time all subroutines on that ice are broken.' When the last 2 subroutines are lost, every subroutine Ashigaru has (1) is broken, for the first time in this encounter. Reading rejected: that only the act of breaking a subroutine can fully break ice, so a loss of subroutines never does. 6.5.7a states a condition on the ice's subroutines and names no break, and 6.5.7c fully breaks ice with no break at all. CR 9.8.5 ('If the Runner breaks all the subroutines on the encountered ice, they fully break that ice') also holds here: the Runner broke the only subroutine the ice has."
+        },
+        {
+          "at": "shard",
+          "observe": "counters(Curupira,power)",
+          "equals": 1,
+          "why": "CR 6.5.7b: 'Whenever the Runner fully breaks a piece of ice, if all its subroutines were broken using abilities on a single object, that object also fully breaks the ice.' The only subroutine Ashigaru has was broken with Curupira, so Curupira fully breaks it and places 1 power counter. Reading rejected: that the 2 lost subroutines still count as 'its subroutines' that Curupira did not break. They are no longer on the ice."
+        },
+        {
+          "at": "hippo",
+          "observe": "legal(hippo)",
+          "equals": true,
+          "why": "Hippo: 'The first time each turn you fully break the outermost piece of ice protecting the attacked server during a run, you may remove this hardware from the game to trash that ice.' Ashigaru is the only ice protecting R&D, so it is the outermost (CR 4.6.9b), and this is the first full break this turn. The condition is met when Utopia Shard's ability has resolved, so Hippo is pending in the next reaction window (CR 9.6.2, 9.2.8), inside the paid ability window of step 6.9.3b: before the Runner breaks anything more, and not at the first break or when Ashigaru is passed. It rests on the 6.5.7a reading in the 'fullyBroken' entry."
+        },
+        {
+          "at": "hippo",
+          "observe": "zone(Hippo)",
+          "equals": "removed",
+          "why": "Hippo: 'remove this hardware from the game' (CR 4.9.2)."
+        },
+        {
+          "at": "hippo",
+          "observe": "zone(Ashigaru)",
+          "equals": "archives",
+          "why": "Hippo: 'to trash that ice.' A trashed Corp card goes to Archives (CR 1.19.1)."
+        },
+        {
+          "at": "hippo",
+          "observe": "corp.archives",
+          "equals": 3,
+          "why": "The 2 discarded cards and Ashigaru."
+        },
+        {
+          "at": "hippo",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 8.5.10: when encountered ice is uninstalled, the encounter ends, 'The Runner passes the position the uninstalled ice had occupied, and the run continues.'"
+        }
+      ]
+    },
+    {
+      "id": "6.5.7a-ashigaru-utopia-shard#b",
+      "example": "6.5.7a-ashigaru-utopia-shard",
+      "confidence": "derived",
+      "rules": [
+        "9.8.3d",
+        "9.8.4a",
+        "9.8.5",
+        "9.8.7",
+        "9.4.1",
+        "6.9.3c",
+        "6.9.4",
+        "6.9.5a",
+        "9.6.9a",
+        "3.9.5g"
+      ],
+      "cards": [
+        "Hippo",
+        "Ashigaru",
+        "Utopia Shard",
+        "Curupira",
+        "Hedge Fund"
+      ],
+      "position": "The Runner's turn. R&D is protected by exactly one piece of ice, a rezzed Ashigaru (barrier, strength 4), so Ashigaru is the outermost ice protecting R&D. HQ holds exactly 3 cards (three Hedge Fund), Archives is empty, and the top card of R&D is Hedge Fund. The Runner has Hippo, Utopia Shard and Curupira (strength 1, no power counters) installed, 10 credits and an empty heap, and has fully broken no ice this turn. The Corp takes no action during the run.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner spends a click to run R&D. The Corp does nothing. The Runner encounters Ashigaru."
+        },
+        {
+          "label": "break-first",
+          "do": "In the encounter's paid ability window the Runner pays 3 credits to give Curupira +3 strength (1 to 4), then 1 credit for Curupira's interface ability, breaking Ashigaru's first subroutine. The Runner breaks nothing else."
+        },
+        {
+          "label": "shard",
+          "do": "Still in that window, the Runner uses Utopia Shard's paid ability, trashing it as the cost. The Corp discards 2 cards from HQ at random. If Curupira's mandatory ability is now pending, the Runner resolves it. If Hippo's ability is now offered, the Runner has not answered it yet."
+        },
+        {
+          "label": "decline",
+          "do": "If Hippo's ability is offered, the Runner declines it. The Runner breaks no more subroutines and passes, and the Corp passes, so the paid ability window closes and the encounter with Ashigaru runs to its end."
+        },
+        {
+          "label": "finish",
+          "do": "The Runner does not jack out and uses no more abilities. The run goes on to its end; if the Runner breaches R&D they access its top card (Hedge Fund) and do nothing with it."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "subroutines(Ashigaru)",
+          "equals": 3,
+          "why": "Not a README key: the number of subroutines the ice has now. Ashigaru: 'This ice gains \"[subroutine] End the run.\" for each card in HQ.' HQ holds 3 cards, and Ashigaru prints no subroutine of its own."
+        },
+        {
+          "at": "break-first",
+          "observe": "brokenSubroutines(Ashigaru)",
+          "equals": 1,
+          "why": "Not a README key: how many of the ice's current subroutines are broken with respect to this encounter (CR 9.8.4). The Runner broke 1 with Curupira (CR 9.8.5); the other 2 began the encounter unbroken (CR 9.8.4a)."
+        },
+        {
+          "at": "break-first",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "Curupira: '1[credit]: +1 strength.' three times to reach Ashigaru's strength 4 (CR 3.9.5g), then 'Interface -> 1[credit]: Break 1 barrier subroutine.' once: 10 - 3 - 1 = 6."
+        },
+        {
+          "at": "shard",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "Utopia Shard: '[trash]: The Corp discards 2 cards from HQ at random.' 3 - 2 = 1."
+        },
+        {
+          "at": "shard",
+          "observe": "subroutines(Ashigaru)",
+          "equals": 1,
+          "why": "Not a README key (see the 'run' entry). CR 9.8.3d example, this exact position: 'Ashigaru correspondingly loses its last 2 subroutines, leaving behind the subroutine that was already broken.' Ashigaru's static ability counts the 1 card left in HQ (CR 9.4.1)."
+        },
+        {
+          "at": "shard",
+          "observe": "brokenSubroutines(Ashigaru)",
+          "equals": 1,
+          "why": "Not a README key (see the 'break-first' entry). CR 9.8.3d: subroutines 'are lost beginning with the last subroutine the ice previously had from the same ability and working backwards', and its example says what is left is 'the subroutine that was already broken'. So the one subroutine Ashigaru has is broken, and none is unbroken."
+        },
+        {
+          "at": "decline",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The run does not end at Ashigaru. CR 6.9.3c and 9.8.7: the Corp resolves only 'subroutines that are unbroken with respect to that encounter.' Ashigaru's one remaining 'End the run.' subroutine is broken (CR 9.8.3d example), and the 2 unbroken ones are no longer on the ice, so nothing resolves and the run goes on to the Movement Phase (CR 6.9.3e, 6.9.4)."
+        },
+        {
+          "at": "decline",
+          "observe": "zone(Ashigaru)",
+          "equals": "ice:R&D",
+          "why": "Hippo was declined (CR 9.6.9a), so nothing trashed Ashigaru."
+        },
+        {
+          "at": "decline",
+          "observe": "installed(Hippo)",
+          "equals": true,
+          "why": "Hippo is removed from the game only as part of using its ability, and the Runner did not use it."
+        },
+        {
+          "at": "finish",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "No subroutine ended the run, Ashigaru was the only ice, and the Runner did not jack out, so the Runner approaches R&D and 'The run is declared successful' (CR 6.9.4g, 6.9.5a)."
+        }
+      ]
+    },
+    {
+      "id": "9.8.6-mass-driver-n-pot",
+      "example": "9.8.6-mass-driver-n-pot",
+      "confidence": "derived",
+      "rules": [
+        "9.8.4a",
+        "9.8.5",
+        "9.8.6",
+        "6.5.7a",
+        "6.5.7b",
+        "9.5.2f",
+        "6.9.3b",
+        "8.5.10",
+        "9.10.1",
+        "4.6.9b",
+        "3.9.5g",
+        "4.9.2",
+        "1.19.1"
+      ],
+      "cards": [
+        "Mass-Driver",
+        "N-Pot",
+        "Hippo",
+        "Quandary"
+      ],
+      "position": "The Runner's turn. HQ is protected by two rezzed pieces of ice: Quandary (code gate, strength 0, one subroutine) in the outer position, so Quandary is the outermost ice when the run begins, and N-Pot (code gate, strength 4, three printed subroutines) in the inner position. The Runner has Mass-Driver (strength 1) and Hippo installed and 12 credits, and has fully broken no ice this turn. Neither player has agenda points, so the threat level is 0. The Corp takes no action during the run. The first step removes Quandary, so that from then on N-Pot is the only and therefore the outermost ice protecting HQ, with nothing before it, and Hippo is out of the game.",
+      "steps": [
+        {
+          "label": "reach",
+          "do": "The Runner spends a click to run HQ and encounters Quandary. The Runner pays 2 credits for Mass-Driver's interface ability and breaks Quandary's only subroutine. Mass-Driver's ability ('the first 3 subroutines of the next encounter this run do not resolve') resolves first, then the Runner uses Hippo, removing it from the game to trash Quandary. Both players pass, the Runner does not jack out, and the Runner encounters N-Pot. Nothing else is paid for."
+        },
+        {
+          "label": "use-1",
+          "do": "In the paid ability window of the encounter with N-Pot, the Runner uses N-Pot's own ability, '3[credit]: Break 1 subroutine on this ice.', choosing N-Pot's first subroutine ('End the run.')."
+        },
+        {
+          "label": "use-2",
+          "do": "The Runner uses N-Pot's ability again, choosing its second subroutine ('If the threat level is 2 or greater, end the run.')."
+        },
+        {
+          "label": "use-3",
+          "do": "The Runner uses N-Pot's ability a third time, choosing its third subroutine ('If the threat level is 4 or greater, end the run.')."
+        },
+        {
+          "label": "use-4",
+          "do": "The Runner tries to use N-Pot's ability a fourth time."
+        }
+      ],
+      "expect": [
+        {
+          "at": "reach",
+          "observe": "zone(Quandary)",
+          "equals": "archives",
+          "why": "Mass-Driver broke Quandary's only subroutine, so the Runner fully broke the outermost ice protecting the attacked server for the first time this turn (CR 6.5.7a), and Hippo: 'you may remove this hardware from the game to trash that ice.'"
+        },
+        {
+          "at": "reach",
+          "observe": "zone(Hippo)",
+          "equals": "removed",
+          "why": "Hippo: 'remove this hardware from the game' (CR 4.9.2). It is not there to act on N-Pot."
+        },
+        {
+          "at": "reach",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "Mass-Driver: 'Interface -> 2[credit]: Break 1 code gate subroutine.' once, with no strength needed against strength 0 (CR 3.9.5g): 12 - 2 = 10."
+        },
+        {
+          "at": "reach",
+          "observe": "run.active",
+          "equals": true,
+          "why": "CR 8.5.10: after the encountered ice is uninstalled, 'The Runner passes the position the uninstalled ice had occupied, and the run continues.' The Runner is now encountering N-Pot."
+        },
+        {
+          "at": "reach",
+          "observe": "brokenSubroutines(N-Pot)",
+          "equals": 0,
+          "why": "Not a README key: how many of the ice's subroutines are broken with respect to this encounter. CR 9.8.4a: 'When an encounter begins, each of the encountered ice's subroutines becomes unbroken with respect to that encounter.' Mass-Driver's effect says the first 3 subroutines 'do not resolve'; it does not break them."
+        },
+        {
+          "at": "use-1",
+          "observe": "legal(use-1)",
+          "equals": true,
+          "why": "N-Pot: '3[credit]: Break 1 subroutine on this ice. Only the Runner can use this ability.' It is a paid ability usable in the window of step 6.9.3b (CR 9.5.2f), the Runner has 10 credits, and all 3 subroutines are unbroken, so each can be chosen (CR 9.8.6). Mass-Driver ruling: 'can they still break the subroutines on the next piece of ice that would not normally resolve? Yes.'"
+        },
+        {
+          "at": "use-1",
+          "observe": "broken(N-Pot,1)",
+          "equals": true,
+          "why": "Not a README key: whether the ice's Nth subroutine, in order, is broken. The use breaks the subroutine the Runner chose, the first: CR 9.8.5, 'To break a subroutine is to change its status with respect to the active encounter from unbroken to broken.' It breaks one, not none."
+        },
+        {
+          "at": "use-1",
+          "observe": "brokenSubroutines(N-Pot)",
+          "equals": 1,
+          "why": "'Break 1 subroutine on this ice.'"
+        },
+        {
+          "at": "use-1",
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "10 - 3."
+        },
+        {
+          "at": "use-1",
+          "observe": "fullyBroken(N-Pot)",
+          "equals": false,
+          "why": "Not a README key: whether the Runner has fully broken the ice in this encounter. 2 subroutines are unbroken (CR 6.5.7a). The N-Pot ruling says its threat subroutines exist below their threat level and 'still affect whether or not the Runner fully breaks the ice'."
+        },
+        {
+          "at": "use-2",
+          "observe": "legal(use-2)",
+          "equals": true,
+          "why": "CR 9.5.2f: a paid ability 'can be used an unlimited number of times as long as its cost is paid each time'. The second subroutine is unbroken (CR 9.8.6) and the Runner has 7 credits."
+        },
+        {
+          "at": "use-2",
+          "observe": "brokenSubroutines(N-Pot)",
+          "equals": 2,
+          "why": "The first and second subroutines are broken (CR 9.8.5)."
+        },
+        {
+          "at": "use-2",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "7 - 3."
+        },
+        {
+          "at": "use-2",
+          "observe": "fullyBroken(N-Pot)",
+          "equals": false,
+          "why": "The third subroutine is unbroken (CR 6.5.7a)."
+        },
+        {
+          "at": "use-3",
+          "observe": "legal(use-3)",
+          "equals": true,
+          "why": "The third subroutine is unbroken (CR 9.8.6) and the Runner has 4 credits."
+        },
+        {
+          "at": "use-3",
+          "observe": "brokenSubroutines(N-Pot)",
+          "equals": 3,
+          "why": "All three printed subroutines are broken (CR 9.8.5)."
+        },
+        {
+          "at": "use-3",
+          "observe": "runner.credits",
+          "equals": 1,
+          "why": "4 - 3."
+        },
+        {
+          "at": "use-3",
+          "observe": "fullyBroken(N-Pot)",
+          "equals": true,
+          "why": "CR 6.5.7a: 'the Runner fully breaks the encountered ice the first time all subroutines on that ice are broken.' CR 9.8.5: 'If the Runner breaks all the subroutines on the encountered ice, they fully break that ice.' That Mass-Driver's effect stops those subroutines from resolving changes neither rule."
+        },
+        {
+          "at": "use-4",
+          "observe": "legal(use-4)",
+          "equals": false,
+          "why": "CR 9.8.6: 'Only unbroken subroutines can be chosen as targets for abilities that would break them', and N-Pot has none left. The Runner also has only 1 credit of the 3 the ability costs."
         }
       ]
     }
