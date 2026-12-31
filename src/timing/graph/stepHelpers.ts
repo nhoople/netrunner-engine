@@ -11,6 +11,7 @@ import {
   TLDR_COPY_SUFFIX,
 } from "../../state/continuous/continuousSubs.js";
 import {
+  noteSubroutinesRemoved,
   trimEncounterBreaks,
   shiftEncounterBreaks,
   encounterFullyBrokenByRunner,
@@ -104,6 +105,7 @@ export function syncHostedSubBoost(state: GameState, iceId: string): void {
   if (encounter.broken.length > count) {
     encounter.broken = encounter.broken.slice(0, count);
     trimEncounterBreaks(encounter, count);
+    noteSubroutinesRemoved(state, encounter);
   }
 }
 
@@ -119,6 +121,7 @@ export function syncWardenBeforeSubroutines(
   const keepIds = new Set(gained.map((g) => g.subId));
   const subs = [...(ice.subroutines ?? [])];
   const broken = [...encounter.broken];
+  const before = subs.length;
   for (let i = subs.length - 1; i >= 0; i--) {
     const sub = subs[i]!;
     if (!sub.id.startsWith("warden-lose-click-")) continue;
@@ -127,6 +130,7 @@ export function syncWardenBeforeSubroutines(
     broken.splice(i, 1);
     shiftEncounterBreaks(encounter, i, -1);
   }
+  const lost = subs.length < before;
   for (const g of [...gained].reverse()) {
     if (subs.some((sub) => sub.id === g.subId)) continue;
     subs.unshift({
@@ -144,6 +148,7 @@ export function syncWardenBeforeSubroutines(
   }
   ice.subroutines = subs;
   encounter.broken = broken;
+  if (lost) noteSubroutinesRemoved(state, encounter);
 }
 
 function turnBeginPaused(state: GameState): boolean {

@@ -13,8 +13,8 @@ Card counts are from cards `v1.148.10` (2016 cards).
 | Kinds in `KNOWN_PRIMITIVE_KINDS` | 1410 |
 | Kinds used by card JSON | 869 |
 | Kinds used by exactly one card | 718 |
-| Kinds built by the engine | 657 |
-| Kinds built by both cards and the engine | 127 |
+| Kinds built by the engine | 658 |
+| Kinds built by both cards and the engine | 128 |
 | Engine-only kinds (no card uses them; the engine builds them) | 530 |
 | Kinds neither a card nor the engine builds | 11 |
 | Verb groups | 75 |
@@ -1189,7 +1189,7 @@ Card counts are from cards `v1.148.10` (2016 cards).
 
 ## `resolve`
 
-50 kinds: 18 used by cards, 35 built by the engine.
+50 kinds: 18 used by cards, 36 built by the engine.
 
 | Kind | Fields | Cards | Built by |
 | --- | --- | ---: | --- |
@@ -1204,7 +1204,7 @@ Card counts are from cards `v1.148.10` (2016 cards).
 | `resolve_deep_dive` | `setAside?: number`, `initialAccess?: number` | 1 | card |
 | `resolve_diversion_of_funds` | `loseAmount: number` | 0 | engine |
 | `resolve_early_premiere` | `cardId: string` | 0 | engine |
-| `resolve_fully_operational` | — | 1 | card |
+| `resolve_fully_operational` | `repeat?: boolean` | 1 | card, engine |
 | `resolve_gachapon` | — | 1 | card |
 | `resolve_gebrselassie_host` | `cardId: string` | 0 | engine |
 | `resolve_ice_subroutine` | `iceId: string`, `subIndex: number` | 0 | engine |
@@ -1991,7 +1991,7 @@ Card counts are from cards `v1.148.10` (2016 cards).
 | `firmware_place_advancement_on_advanceable_ice` | — | 1 | card |
 | `focus_group_after_type` | `cardType: import("../../state/types/shared.js").CardType` | 0 | engine |
 | `forged_activation_orders` | — | 1 | card |
-| `fully_operational_step` | `remaining: number` | 0 | engine |
+| `fully_operational_step` | `remaining?: number` | 0 | engine |
 | `game_over_after_type` | `cardType: import("../../state/types/shared.js").CardType` | 0 | engine |
 | `game_over_continue` | `remaining: string[]` | 0 | engine |
 | `game_over_process_card` | `cardId: string`, `remaining: string[]` | 0 | engine |

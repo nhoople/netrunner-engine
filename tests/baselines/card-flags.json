@@ -11511,7 +11511,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/actions/breakSubroutine.ts#breakSubroutine",
+          "site": "src/state/triggers/cardLifecycleHooks.ts#firstFullBreakThisTurnBy",
           "kinds": []
         },
         {
@@ -21787,6 +21787,10 @@
         },
         {
           "site": "src/state/keywordsAndCredits/costs.ts#returnSetAsideCounters",
+          "kinds": []
+        },
+        {
+          "site": "src/state/keywordsAndCredits/costs.ts#returnSetAsideCredits",
           "kinds": []
         },
         {

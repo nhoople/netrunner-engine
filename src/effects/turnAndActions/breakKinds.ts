@@ -17,7 +17,6 @@ import {
   runnerBreakBlock,
   nextBreakableSubroutine,
   markSubroutineBroken,
-  allSubroutinesBrokenByRunner,
   breakableCount,
   breakNextSubroutines,
   subroutineBreakBlock,
@@ -312,6 +311,7 @@ export function applyBreakKinds(
       }
       const maxSubs = Math.max(1, action.maxSubs ?? 1);
       let broken = 0;
+      let fully = false;
       for (let n = 0; n < maxSubs; n++) {
         const idx = nextBreakableSubroutine(state, sourceId);
         if (idx < 0) break;
@@ -327,7 +327,7 @@ export function applyBreakKinds(
             `${source.title} pays ${need}¢ to break a subroutine → ${state.runner.credits}¢.`,
           );
         }
-        markSubroutineBroken(state, sourceId, idx);
+        if (markSubroutineBroken(state, sourceId, idx)) fully = true;
         broken += 1;
         const sub = ice.subroutines?.[idx];
         log(
@@ -375,7 +375,6 @@ export function applyBreakKinds(
       }
       // Mark the full-break triggers, run the rest of the break, then one
       // checkpoint: they all wait together (CR 9.6.2).
-      const fully = allSubroutinesBrokenByRunner(enc);
       if (fully) noteRunnerFullyBreak(state, sourceId, { iceId: enc.iceId });
       if (action.thenIfBroke) {
         const thenR = evalEffect({ state, sourceId }, action.thenIfBroke);
@@ -535,15 +534,15 @@ export function applyBreakKinds(
           cites: [],
         };
       }
-      const broken = state.run.encounter.broken ?? [];
-      const idx = broken.findIndex((b) => !b);
+      // One Mass-Driver kept from resolving is still unbroken (CR 9.8.5, 9.8.6).
+      const idx = nextBreakableSubroutine(state, sourceId);
       if (idx < 0) {
         log(state, `${source.title} — no unbroken subroutines.`);
         return { ok: true };
       }
-      broken[idx] = true;
-      state.run.encounter.broken = broken;
+      const fully = markSubroutineBroken(state, sourceId, idx);
       log(state, `${source.title} — Runner breaks 1 subroutine.`);
+      if (fully) noteRunnerFullyBreak(state, sourceId, { iceId });
       return { ok: true };
     }
 

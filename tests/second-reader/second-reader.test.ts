@@ -61,6 +61,7 @@ import { drivers as rulings3c } from "./rulings-3c.drivers.js";
 import { drivers as area15Credits } from "./area-15-credits.drivers.js";
 import { drivers as area15CreditSources } from "./area-15-credit-sources.drivers.js";
 import { drivers as area15DamageCosts } from "./area-15-damage-costs.drivers.js";
+import { drivers as area15FirstAndZero } from "./area-15-first-and-zero.drivers.js";
 import { drivers as area15OneCard } from "./area-15-one-card.drivers.js";
 import { drivers as area15PaidTogether } from "./area-15-paid-together.drivers.js";
 import { drivers as area15CostsInEffects } from "./area-15-costs-in-effects.drivers.js";
@@ -133,6 +134,7 @@ const BATCHES: Array<{
       ...area15IgnoredCosts,
       ...area15CostsInEffects,
       ...area15DamageCosts,
+      ...area15FirstAndZero,
       ...area15OneCard,
       ...area15PaidTogether,
     },

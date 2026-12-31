@@ -706,7 +706,8 @@ export interface TurnBookkeeping {
   badPublicityTakenThisWay?: Record<string, number>;
   /** Once-per-turn marks for single-card static declarations. */
   mawFiredThisTurn?: boolean;
-  hippoFiredThisTurn?: boolean;
+  /** The attacked server's outermost ice was fully broken this turn (Hippo). */
+  outermostIceFullyBrokenThisTurn?: boolean;
   synthDnaFiredThisTurn?: boolean;
   polyhistorFiredThisTurn?: boolean;
   kasiFiredThisTurn?: boolean;

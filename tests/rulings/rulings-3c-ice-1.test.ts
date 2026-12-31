@@ -428,7 +428,7 @@ describe("N-Pot (CR 9.8.7a, 1.17.1a, 6.5.7a)", () => {
     expect(s.corp.hand).toHaveLength(1);
   });
 
-  it.skip("N-Pot: control, with all three subroutines broken by its own ability Hippo may trash it (ruling 1; filed, area 11, CR 6.5.7a: Hippo is not offered)", () => {
+  it("N-Pot: control, with all three subroutines broken by its own ability Hippo may trash it (ruling 1; CR 6.5.7a)", () => {
     let s = breakOne(breakOne(breakOne(facingNPot("hippo-1"))));
     expect(offersHippo(s)).toBe(true);
     s = pick(s, "hippo-1");

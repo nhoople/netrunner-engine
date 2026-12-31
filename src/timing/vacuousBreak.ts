@@ -7,7 +7,10 @@ import { log } from "../state/setupAndEnd/createGame.js";
 import type { GameState } from "../state/types/game.js";
 import { CR } from "./labels.js";
 import { trashCard } from "../state/hostingAndTrash/trash.js";
-import { allSubroutinesBrokenByRunner } from "../state/turnAndActions/break.js";
+import {
+  allSubroutinesBrokenByRunner,
+  noteFullyBroken,
+} from "../state/turnAndActions/break.js";
 import { effectiveIceSubtypes } from "../cards/stubs.js";
 
 export function noteVacuousFullBreak(state: GameState): void {
@@ -24,7 +27,7 @@ export function noteVacuousFullBreak(state: GameState): void {
       `${ice.title} has no subroutines — all of them are broken (CR ${CR.vacuousAll.number}).`,
     );
   }
-  enc.fullyBrokenByRunner = true;
+  noteFullyBroken(state);
   const subtype = run.trashFirstFullyBrokenSubtype;
   if (!subtype || run.trashFirstFullyBrokenSubtypeUsed) return;
   if (!ice?.rezzed) return;

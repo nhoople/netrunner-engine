@@ -1,6 +1,7 @@
 /**
  * Breaking ice subroutines, including bioroid break and the Tyrs Hand interrupt.
  */
+import { withCharacteristics } from "../state/visibility/facedown.js";
 import {
   canSpendCredits,
   spendCredits,
@@ -15,10 +16,7 @@ import { rezCard } from "../state/rez/rez.js";
 import { noteRunnerClickDuringRun } from "../state/turnAndActions/clickHooks.js";
 import { log } from "../state/setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
-import {
-  noteSubroutineBrokenOnApIce,
-  onFullBreak,
-} from "../state/cardFlags/cardDeclarations.js";
+import { noteSubroutineBrokenOnApIce } from "../state/cardFlags/cardDeclarations.js";
 import { noteVacuousFullBreak } from "../timing/vacuousBreak.js";
 import { withCostCheckpoint } from "../legality/checkpoints.js";
 import {
@@ -29,12 +27,12 @@ import {
 import { evalEffect, maybeFireFluxFirstBreakCharge } from "../effects/eval.js";
 import { fireAfterBreakSubroutineHooks } from "../effects/turnAndActions/breakAndPlayHooks.js";
 import {
+  firstFullBreakThisTurnBy,
   noteRunnerFullyBreak,
   checkpointStoredConditionals,
 } from "../state/triggers/cardLifecycleHooks.js";
 import { effectiveBreakerStrength } from "../cards/stubs.js";
 import {
-  allSubroutinesBrokenByRunner,
   breakActionCost,
   declaredBreakBlock,
   interfaceBlock,
@@ -162,16 +160,13 @@ export function breakSubroutine(
       };
     }
   }
-  markSubroutineBroken(state, breakerId, subIndex);
+  const fully = markSubroutineBroken(state, breakerId, subIndex);
   // Eater: "Break 1 subroutine. You cannot access cards for the remainder
   // of this run" (CR 1.2.1).
   if (breaker.breaker.breakPreventsCardAccessForRun) {
     run.cannotAccessCardsThisRun = true;
   }
-  if (allSubroutinesBrokenByRunner(run.encounter)) {
-    run.encounter.fullyBrokenByRunner = true;
-    noteVacuousFullBreak(state);
-  }
+  noteVacuousFullBreak(state);
   maybeFireOnHostFullyBrokenThisEncounter(state);
   // Mayfly's trash is a delayed "when the run ends" ability. An encounter
   // outside a run never creates that ability (CR 9.6.13d).
@@ -204,8 +199,9 @@ export function breakSubroutine(
   // Chiyashi: break while AI installed → trash top N of stack.
   const chiyashiN = ice.trashTopOfStackOnBreakSubIfRunnerHasAi ?? 0;
   if (chiyashiN > 0) {
+    // A facedown card has no subtypes (CR 8.1.4a).
     const hasAi = state.runner.installed.some((id) =>
-      (state.cards[id]?.subtypes ?? []).includes("ai"),
+      (withCharacteristics(state, id)?.subtypes ?? []).includes("ai"),
     );
     if (hasAi) {
       for (let i = 0; i < chiyashiN; i++) {
@@ -228,18 +224,10 @@ export function breakSubroutine(
     );
   }
   maybeFireFluxFirstBreakCharge(state);
-  // Curupira: every full break.
-  const fully = allSubroutinesBrokenByRunner(run.encounter);
-  if (fully) onFullBreak(state, run.encounter.iceId);
   if (fully) {
-    // Orca / Abaasy: first full break this turn by this program.
-    const firstFullBreakThisTurn = Boolean(
-      breaker.onFullyBreakOncePerTurn &&
-      !state.turn.onFullyBreakFiredIds.includes(breakerId),
-    );
-    // Stryker disable next-line ConditionalExpression: equivalent: onFullyBreakFiredIds is read only for a breaker with onFullyBreakOncePerTurn, and this pushes such a breaker on its first full break
-    if (firstFullBreakThisTurn) state.turn.onFullyBreakFiredIds.push(breakerId);
-    noteRunnerFullyBreak(state, breakerId, { firstFullBreakThisTurn });
+    noteRunnerFullyBreak(state, breakerId, {
+      firstFullBreakThisTurn: firstFullBreakThisTurnBy(state, breakerId),
+    });
   }
   fireAfterBreakSubroutineHooks(state, breakerId);
   if (state.pendingChoice) return ok(state);
@@ -269,8 +257,10 @@ function maybeFireOnHostFullyBrokenThisEncounter(state: GameState): void {
       { op: "do", action: { kind: "trash_self" } },
     );
   }
-  // Valley Grid: fully break ice protecting this server.
-  {
+  // Valley Grid: fully break ice protecting this server, once in an encounter
+  // even when the ice gains subroutines later (CR 6.5.7d).
+  if (!enc.protectingIceFullBreakMet) {
+    enc.protectingIceFullBreakMet = true;
     const server = Object.values(state.servers).find((s) =>
       s.ice.includes(enc.iceId),
     );
@@ -484,10 +474,7 @@ export function finalizePendingSubroutineBreak(
       `${ice.title} — Corp allotted clicks next turn +1 → pending ${state.corpAllottedClicksDeltaNextTurn} (CR ${CR.corpAllottedClicks.number}).`,
     );
   }
-  if (allSubroutinesBrokenByRunner(run.encounter)) {
-    run.encounter.fullyBrokenByRunner = true;
-    noteVacuousFullBreak(state);
-  }
+  noteVacuousFullBreak(state);
   maybeFireOnHostFullyBrokenThisEncounter(state);
   if (state.pendingChoice) return ok(state);
   maybeFireFluxFirstBreakCharge(state);
@@ -563,10 +550,7 @@ export function breakBioroidSubroutine(
       `${ice.title} — Corp allotted clicks next turn +1 → pending ${state.corpAllottedClicksDeltaNextTurn} (CR ${CR.corpAllottedClicks.number}).`,
     );
   }
-  if (allSubroutinesBrokenByRunner(run.encounter)) {
-    run.encounter.fullyBrokenByRunner = true;
-    noteVacuousFullBreak(state);
-  }
+  noteVacuousFullBreak(state);
   maybeFireOnHostFullyBrokenThisEncounter(state);
   if (state.pendingChoice) return ok(state);
   maybeFireFluxFirstBreakCharge(state);
@@ -657,10 +641,7 @@ export function breakBioroidSubroutines(
       `${ice.title} — Corp allotted clicks next turn +1 → pending ${state.corpAllottedClicksDeltaNextTurn} (CR ${CR.corpAllottedClicks.number}).`,
     );
   }
-  if (allSubroutinesBrokenByRunner(run.encounter)) {
-    run.encounter.fullyBrokenByRunner = true;
-    noteVacuousFullBreak(state);
-  }
+  noteVacuousFullBreak(state);
   maybeFireOnHostFullyBrokenThisEncounter(state);
   if (state.pendingChoice) return ok(state);
   maybeFireFluxFirstBreakCharge(state, uniq.length);

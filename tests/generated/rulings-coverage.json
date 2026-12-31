@@ -5,9 +5,9 @@
     "rulings": 1461,
     "cards": 893,
     "superseded": 200,
-    "fullyTested": 962,
+    "fullyTested": 964,
     "partlyTested": 284,
-    "filed": 170,
+    "filed": 168,
     "unreachable": 45,
     "uncited": 0
   },
@@ -39,9 +39,9 @@
     {
       "type": "ice",
       "rulings": 171,
-      "fullyTested": 121,
+      "fullyTested": 122,
       "partlyTested": 27,
-      "filed": 21,
+      "filed": 20,
       "uncited": 0
     },
     {
@@ -55,9 +55,9 @@
     {
       "type": "asset",
       "rulings": 131,
-      "fullyTested": 82,
+      "fullyTested": 83,
       "partlyTested": 19,
-      "filed": 14,
+      "filed": 13,
       "uncited": 0
     },
     {
@@ -1146,8 +1146,8 @@
       "rulings-2-hardware-1.test.ts › Cyberfeeder: with 1 credit in the pool, Femme Fatale's bypass of the chosen ice is offered (ruling 1)"
     ],
     "cybersand-harvester#1": [
-      "rulings-3b-asset-1.test.ts › Cybersand Harvester: the Corp may trash it with no credits on it, and gains nothing (ruling 1; filed, area 11, CR 9.5.2f: the ability is not offered with 0 hosted credits)",
-      "rulings-3b-asset-1.test.ts › Cybersand Harvester: trashed with 2 credits on it, it gives the Corp those 2 credits (ruling 1; follow-up; filed, area 11, CR 9.5.5: the hosted credits are lost as the trash cost is paid, so the Corp gains 0)"
+      "rulings-3b-asset-1.test.ts › Cybersand Harvester: the Corp may trash it with no credits on it, and gains nothing (ruling 1; CR 9.5.2f)",
+      "rulings-3b-asset-1.test.ts › Cybersand Harvester: trashed with 2 credits on it, it gives the Corp those 2 credits (ruling 1; CR 9.5.5)"
     ],
     "cybertrooper-talut#1": [
       "rulings-2-resource-1.test.ts › Cybertrooper Talut: an icebreaker keeps the +2 strength after Adjusted Matrix makes it an AI (ruling 1)"
@@ -1749,7 +1749,7 @@
     ],
     "gold-farmer#1": [
       "rulings-2-ice-1.test.ts › Gold Farmer: when Paperclip breaks both subroutines with one use, the Runner loses 2 credits (ruling 1; answered part; filed, area 11, CR 1.2.1: breaking both subroutines with one use costs the wrong credits)",
-      "rulings-2-ice-1.test.ts › Gold Farmer: on the Runner's turn, breaking both subroutines one at a time and trashing it with Hippo first means its second loss never resolves, so Gold Farmer takes only 1 credit (ruling 1; follow-up; filed, area 11, CR 1.2.1: Gold Farmer takes too many credits after Hippo)"
+      "rulings-2-ice-1.test.ts › Gold Farmer: on the Runner's turn, breaking both subroutines one at a time and trashing it with Hippo first means its second loss never resolves, so Gold Farmer takes only 1 credit (ruling 1; follow-up; filed, area 11, CR 9.2.8d: Gold Farmer's loss resolves as the subroutine breaks and does not wait beside Hippo)"
     ],
     "golden#1": [
       "rulings-2-program-1.test.ts › Golden: it cannot derez Troll, which has no subroutines for Golden to fully break (ruling 1)"
@@ -1881,9 +1881,9 @@
       "rulings-3b-hardware-2.test.ts › Hippo: control, used on the next turn, it trashes HQ's outermost ice (ruling 2; CR 8.5.10)"
     ],
     "hippo#3": [
+      "rulings-3b-hardware-2.test.ts › Hippo: it is not offered when the ice Konjin makes the Runner encounter protects R&D and not the attacked server (ruling 3; CR 6.5.9a)",
       "rulings-3b-hardware-2.test.ts › Hippo: control, declined when Ice Wall was first broken, it is not offered again in the encounter Konjin forces (ruling 3)",
-      "rulings-3b-hardware-2.test.ts › Hippo: fully breaking the bypassed outermost Ice Wall in the encounter Konjin forces lets the Runner trash it, and the run goes back to Konjin (ruling 3; filed, area 11, CR 6.5.9a: Inside Job bypasses the forced encounter as well, so nothing can be broken)",
-      "rulings-3b-hardware-2.test.ts › Hippo: it is not offered when the ice Konjin makes the Runner encounter protects R&D and not the attacked server (ruling 3; filed, area 11, CR 6.5.9a: Hippo is offered for ice on another server)"
+      "rulings-3b-hardware-2.test.ts › Hippo: fully breaking the bypassed outermost Ice Wall in the encounter Konjin forces lets the Runner trash it, and the run goes back to Konjin (ruling 3; filed, area 11, CR 6.5.9a: Inside Job bypasses the forced encounter as well, so nothing can be broken)"
     ],
     "hippo#4": [
       "rulings-3b-hardware-2.test.ts › Hippo: used on Tatu-Bola, it trashes it before it is passed, so the Corp cannot swap it or gain credits (ruling 4; CR 6.2.7c)",
@@ -2949,7 +2949,7 @@
       "rulings-3c-ice-1.test.ts › N-Pot: at threat 0 its last two subroutines still resolve, doing nothing, so Ryō's ability applies when the run succeeds (ruling 1)",
       "rulings-3c-ice-1.test.ts › N-Pot: with only the first subroutine broken it is not fully broken, so Hippo is not offered (ruling 1)",
       "rulings-3c-ice-1.test.ts › N-Pot: control, with all three subroutines broken for 9 credits none resolved, so Ryō's ability gives nothing (ruling 1)",
-      "rulings-3c-ice-1.test.ts › N-Pot: control, with all three subroutines broken by its own ability Hippo may trash it (ruling 1; filed, area 11, CR 6.5.7a: Hippo is not offered)"
+      "rulings-3c-ice-1.test.ts › N-Pot: control, with all three subroutines broken by its own ability Hippo may trash it (ruling 1; CR 6.5.7a)"
     ],
     "nanisivik-grid#1": [
       "rulings-3c-upgrade-1.test.ts › Nanisivik Grid: Drafter's first subroutine, resolved from Archives, may add that same Drafter to HQ (ruling 1; CR 1.15.2c)",
@@ -4877,7 +4877,7 @@
       "rulings-2-hardware-2.test.ts › Turntable: swapped agendas keep their hosted counters, and the one now in the Runner's score area has no active text (ruling 2; CR 8.8.4c)"
     ],
     "tyr#1": [
-      "rulings-2-ice-2.test.ts › Týr: trashed by Hippo after the Runner spent 3 clicks breaking it, the Corp still gets 3 more allotted clicks next turn (ruling 1; filed, area 11, CR 1.2.1: Hippo is not offered after the break)",
+      "rulings-2-ice-2.test.ts › Týr: trashed by Hippo after the Runner spent 3 clicks breaking it, the Corp still gets 3 more allotted clicks next turn (ruling 1; CR 6.5.7a)",
       "rulings-2-ice-2.test.ts › Týr: when Tyr's Hand prevents the break after the Runner lost the click, the Corp still gets the extra allotted click (ruling 1; follow-up; filed, area 11, CR 1.2.1: a prevented break does not count for Tyr's extra click)"
     ],
     "umbrella#1": [
@@ -5393,7 +5393,6 @@
     "muse#1",
     "mwanza-city-grid#1",
     "mycoweb#1",
-    "n-pot#1",
     "nanisivik-grid#3",
     "nanisivik-grid#4",
     "nanisivik-grid#5",
@@ -5502,6 +5501,7 @@
     "tsakhia-bankhar-gantulga#4",
     "tsakhia-bankhar-gantulga#6",
     "tucana#2",
+    "tyr#1",
     "umbrella#1",
     "vera-ivanovna-shuyskaya#1",
     "violet-level-clearance#1",
@@ -5560,7 +5560,6 @@
     "curupira#1",
     "customized-secretary#1",
     "cyberdelia#1",
-    "cybersand-harvester#1",
     "daily-business-show#2",
     "data-breach#1",
     "dedicated-processor#1",
@@ -5683,7 +5682,6 @@
     "the-twinning#6",
     "tranquilizer#3",
     "transparency-initiative#1",
-    "tyr#1",
     "verbal-plasticity#1",
     "virgo#2",
     "voter-intimidation#1",

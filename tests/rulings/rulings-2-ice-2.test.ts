@@ -914,7 +914,7 @@ describe("Týr", () => {
   const tyrBreak = (i: number) => (a: Action) =>
     a.type === "break_bioroid_subroutine" && a.subIndex === i;
 
-  it.skip("Týr: trashed by Hippo after the Runner spent 3 clicks breaking it, the Corp still gets 3 more allotted clicks next turn (ruling 1; filed, area 11, CR 1.2.1: Hippo is not offered after the break)", () => {
+  it("Týr: trashed by Hippo after the Runner spent 3 clicks breaking it, the Corp still gets 3 more allotted clicks next turn (ruling 1; CR 6.5.7a)", () => {
     let s = tyrBoard(false);
     s = startRun(s, "hq", "encounter_ice", 0, { rez: ["tyr-1"] });
     for (const i of [0, 1, 2]) {

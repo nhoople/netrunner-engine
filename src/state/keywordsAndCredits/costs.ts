@@ -590,9 +590,21 @@ function returnSetAsidePower(state: GameState): void {
   );
 }
 
-/** Leftover set-aside advancement and power counters leave play when the trash ability finishes (CR 9.5.5). */
+function returnSetAsideCredits(state: GameState): void {
+  const aside = state.resolvingSetAsideCredits;
+  state.resolvingSetAsideCredits = undefined;
+  state.pendingTrashSetAsideCredits = undefined;
+  if (!aside || aside.count <= 0) return;
+  log(
+    state,
+    `${state.cards[aside.sourceId]!.title}'s ${aside.count} set-aside credit(s) return to the bank (CR ${CR.trashAbilityKeepsHosted.number}).`,
+  );
+}
+
+/** Leftover set-aside credits and advancement and power counters leave play when the trash ability finishes (CR 9.5.5). */
 export function returnSetAsideCounters(state: GameState): void {
   returnSetAsidePower(state);
+  returnSetAsideCredits(state);
   const aside = state.resolvingSetAsideAdvancements;
   state.resolvingSetAsideAdvancements = undefined;
   state.pendingTrashSetAsideAdvancements = undefined;
@@ -807,6 +819,8 @@ export function payCost(
       if (source.side === "corp" && state.corp.hand.includes(source.id)) {
         revealCards(state, [source.id], source.id, CR.reveal, "corp");
       }
+      // Trashing takes the credits off the card, so they are counted first.
+      const hostedCredits = source.hostedCredits ?? 0;
       // The {trash} cost: no interrupt cancels it (CR 1.16.1a, 1.19.4).
       trashCard(state, source.id, { by: source.side, cause: "cost" });
       log(state, `${source.title} trashed as cost (CR ${CR.trashing.number}).`);
@@ -848,6 +862,17 @@ export function payCost(
         log(
           state,
           `Set aside ${n} power counter(s) from ${source.title} (CR ${CR.trashAbilityKeepsHosted.number}).`,
+        );
+      }
+      if (state.pendingTrashSetAsideCredits?.sourceId === source.id) {
+        state.pendingTrashSetAsideCredits = undefined;
+        state.resolvingSetAsideCredits = {
+          sourceId: source.id,
+          count: hostedCredits,
+        };
+        log(
+          state,
+          `Set aside ${hostedCredits}¢ from ${source.title} (CR ${CR.trashAbilityKeepsHosted.number}).`,
         );
       }
       const advAside = state.pendingTrashSetAsideAdvancements;

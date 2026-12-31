@@ -656,17 +656,20 @@ export function noteSubroutineBrokenOnApIce(
 }
 
 export function onFullBreak(state: GameState, iceId: string): void {
-  const ice = state.cards[iceId];
-  if (state.turn.hippoFiredThisTurn || !ice) return;
-  const server = Object.values(state.servers).find((s) =>
-    s.ice.includes(iceId),
-  );
-  if (!server || server.ice[0] !== iceId) return;
+  // Only the attacked server's outermost ice meets the condition: ice of
+  // another server, encountered through Konjin, does not. The first time
+  // counts whether or not a Hippo was there to see it (CR 9.3.2b).
+  // Nor does an encounter outside a run ("during a run", CR 6.1.4b).
+  const run = state.run!;
+  if (run.encounterOutsideRun) return;
+  if (state.servers[run.attackedServerId]?.ice[0] !== iceId) return;
+  if (state.turn.outermostIceFullyBrokenThisTurn) return;
+  state.turn.outermostIceFullyBrokenThisTurn = true;
+  const ice = state.cards[iceId]!;
   for (const id of state.runner.installed) {
     if (abilitiesSuppressed(state, id)) continue;
     const hippo = state.cards[id];
     if (!hippo?.mayRfgSelfToTrashOutermostIceOnFirstFullBreakEachTurn) continue;
-    state.turn.hippoFiredThisTurn = true;
     // Hippo waits beside the break's other abilities, and the Runner chooses
     // which resolves first (CR 9.2.8d, 9.6.2).
     noteInlineConditional(state, {

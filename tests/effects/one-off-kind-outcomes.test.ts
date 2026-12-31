@@ -3763,7 +3763,12 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     s.runner.credits = 0;
     runKind(s, "jk-1", "win_jackpot_take_credits");
     const ids = s.pendingChoice?.options.map((o) => o.id) ?? [];
-    expect(ids).toEqual(["jackpot-take:1", "jackpot-take:2", "jackpot-take:3"]);
+    expect(ids).toEqual([
+      "jackpot-take:0",
+      "jackpot-take:1",
+      "jackpot-take:2",
+      "jackpot-take:3",
+    ]);
     const after = applyAction(s, {
       type: "choose_option",
       optionId: "jackpot-take:2",

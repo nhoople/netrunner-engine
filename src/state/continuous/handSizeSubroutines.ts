@@ -7,7 +7,10 @@ import { abilitiesSuppressed } from "./abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
 import type { GameState } from "../types/game.js";
 import { CR } from "../../timing/labels.js";
-import { trimEncounterBreaks } from "../turnAndActions/break.js";
+import {
+  noteSubroutinesRemoved,
+  trimEncounterBreaks,
+} from "../turnAndActions/break.js";
 
 export function syncCorpHandSizeSubroutines(
   state: GameState,
@@ -59,5 +62,6 @@ export function syncCorpHandSizeSubroutines(
       state,
       `${ice.title} loses ${before - n} subroutine(s) from the last (CR ${CR.subroutineOriginStaticAfter.number}).`,
     );
+    noteSubroutinesRemoved(state, encounter);
   }
 }

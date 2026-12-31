@@ -120,6 +120,8 @@ interface EncounterState {
   senseiEtrSynthetic?: boolean;
   /** True once every printed (+synthetic) sub was broken by the Runner. */
   fullyBrokenByRunner?: boolean;
+  /** True once "whenever the Runner fully breaks a piece of ice protecting this server" was met: once per encounter (CR 6.5.7d). */
+  protectingIceFullBreakMet?: boolean;
   /** Ids whose onHostFullyBrokenThisEncounter already fired this encounter. */
   hostFullyBrokenFiredIds?: string[];
   /**

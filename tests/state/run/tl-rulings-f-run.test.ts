@@ -355,7 +355,6 @@ describe("Hippo removes itself from the game to trash the ice (card text; CR 8.5
     expect(choiceIds(s).some((id) => id.includes("hippo-1"))).toBe(true);
   });
 
-  // TL-rulings finding: using Hippo puts Hippo in the heap, not removed from the game, and Ice Wall stays installed; the card removes itself from the game to trash that ice, card text and CR 8.5.10 (filed, area 11)
   it("using Hippo removes it from the game and trashes Ice Wall, leaving Enigma as the only ice (CR 8.5.10)", () => {
     let s = fullyBreakIceWall();
     s = take(s, {

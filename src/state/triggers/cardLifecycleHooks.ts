@@ -228,10 +228,31 @@ export function fireOnFullyBreak(state: GameState, cardId: string): boolean {
 }
 
 /**
+ * Whether this is the first full break this turn by a program that counts its
+ * own ("the first time each turn this program fully breaks a piece of ice":
+ * Orca, Abaasy). Marks it as having happened.
+ */
+export function firstFullBreakThisTurnBy(
+  state: GameState,
+  breakerId: string | null,
+): boolean {
+  if (
+    !breakerId ||
+    !state.cards[breakerId]?.onFullyBreakOncePerTurn ||
+    state.turn.onFullyBreakFiredIds.includes(breakerId)
+  ) {
+    return false;
+  }
+  state.turn.onFullyBreakFiredIds.push(breakerId);
+  return true;
+}
+
+/**
  * A piece of ice was fully broken (CR 6.5.7a). An icebreaker's own trigger
  * reads "whenever this program fully breaks", so it fires only for the
  * breaker; a non-icebreaker's reads "whenever you fully break" (Takobi), so it
  * fires on every full break. A facedown card's abilities are off (CR 8.1.4a).
+ * `breakerId` is null when no one card broke every subroutine (CR 6.5.7b).
  *
  * This only marks the triggers. The caller runs the rest of the break's
  * hooks, whose triggers meet their condition at the same moment, and then
@@ -240,7 +261,7 @@ export function fireOnFullyBreak(state: GameState, cardId: string): boolean {
  */
 export function noteRunnerFullyBreak(
   state: GameState,
-  breakerId: string,
+  breakerId: string | null,
   opts: {
     /**
      * Also mark the breaker's "the first time each turn this program fully
@@ -273,8 +294,9 @@ export function noteRunnerFullyBreak(
       logLine: `${ice.title} becomes pending — ice fully broken.`,
     });
   }
-  const breaker = state.cards[breakerId];
+  const breaker = breakerId ? state.cards[breakerId] : undefined;
   if (
+    breakerId &&
     opts.firstFullBreakThisTurn &&
     // Stryker disable next-line OptionalChaining: the breaker id is a card in state.cards
     breaker?.onFullyBreakOncePerTurn &&
@@ -292,7 +314,7 @@ export function noteRunnerFullyBreak(
   }
   // Stryker disable next-line MethodExpression,ConditionalExpression: equivalent: a second mark for the breaker is the same mark, and noteStoredConditionals keeps one
   const others = state.runner.installed.filter((id) => id !== breakerId);
-  for (const id of [breakerId, ...others]) {
+  for (const id of breakerId ? [breakerId, ...others] : others) {
     const card = state.cards[id];
     // Stryker disable next-line OptionalChaining: every id in runner.installed is a card in state.cards, and so is the breaker id
     if (!card?.onFullyBreak || abilitiesSuppressed(state, id)) continue;

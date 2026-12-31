@@ -2,7 +2,10 @@
  * Ireress during its encounter: the subroutines it gains for each bad publicity
  * follow the number the Corp has (CR 9.8.3d, 10.6.1).
  */
-import { shiftEncounterBreaks } from "../turnAndActions/break.js";
+import {
+  noteSubroutinesRemoved,
+  shiftEncounterBreaks,
+} from "../turnAndActions/break.js";
 import type { Subroutine } from "../types/abilities.js";
 import type { GameState } from "../types/game.js";
 import type { RunState } from "../types/run.js";
@@ -54,6 +57,7 @@ function recountIn(
     (sub) => ({ id: sub.subId, text: sub.text, effect: sub.effect }),
   );
   let has = subs.filter((sub) => own(sub) && !isCopy(sub)).length;
+  const lost = has > gained.length;
   for (; has > gained.length; has--) {
     const at = lastPlace(subs, (sub) => own(sub) && !isCopy(sub));
     // Its second copy from TL;DR stays (CR 9.8.2a).
@@ -72,6 +76,7 @@ function recountIn(
     (sub) => own(sub) || earlier.some((given) => sub.id.startsWith(given)),
   );
   change(last + 1, 0, gained.slice(has));
+  if (lost) noteSubroutinesRemoved(state, encounter);
 }
 
 /** Count again for the encounter in progress, or the one a breach paused. */

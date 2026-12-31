@@ -19,7 +19,6 @@ import {
 import { facedownInstalledRunnerCard } from "../state/continuous/active.js";
 import { firstTagsOrNetDamageThisTurnAllows } from "../state/damageAndPrevention/damage.js";
 import { damageInterruptRefusal } from "../state/damageAndPrevention/prevent.js";
-import { directHostedTakeFromEmpty } from "../state/keywordsAndCredits/hostedCredits.js";
 import {
   currentWindow,
   effectiveIceSubtypes,
@@ -290,6 +289,17 @@ function armTrashSetAsidePower(
   // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: with no counters, none are set aside
   if ((card.powerCounters ?? 0) <= 0) return;
   state.pendingTrashSetAsidePower = { sourceId: card.id };
+}
+
+/** Credits are set aside whatever the ability does, as power counters are (CR 9.5.5). */
+function armTrashSetAsideCredits(
+  state: GameState,
+  card: CardInstance,
+  cost: CostSpec,
+): void {
+  state.pendingTrashSetAsideCredits = undefined;
+  if (!cost.trashSelf) return;
+  state.pendingTrashSetAsideCredits = { sourceId: card.id };
 }
 
 function effectActsOnSourceAdvancements(effect: unknown): boolean {
@@ -1074,10 +1084,6 @@ export function usePaidAbility(
     }
   }
 
-  if (directHostedTakeFromEmpty(card.hostedCredits, ability.effect)) {
-    return fail("Not enough credits on this card.", [CR.paidAbility]);
-  }
-
   const ctx = {
     state,
     sourceId: cardId,
@@ -1130,6 +1136,7 @@ export function usePaidAbility(
   armTrashSetAsideHosted(state, card, cost, ability.effect);
   armTrashSetAsideAdvancements(state, card, cost, ability.effect);
   armTrashSetAsidePower(state, card, cost);
+  armTrashSetAsideCredits(state, card, cost);
   const choiceBeforeCost = state.pendingChoice;
   const thisServer = serverBeforeTrashCost(state, card, cost);
   // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log

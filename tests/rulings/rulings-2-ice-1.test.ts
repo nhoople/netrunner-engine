@@ -1630,7 +1630,7 @@ describe("Formicary follow-up", () => {
 });
 
 describe("Gold Farmer follow-up", () => {
-  it.skip("Gold Farmer: on the Runner's turn, breaking both subroutines one at a time and trashing it with Hippo first means its second loss never resolves, so Gold Farmer takes only 1 credit (ruling 1; follow-up; filed, area 11, CR 1.2.1: Gold Farmer takes too many credits after Hippo)", () => {
+  it.skip("Gold Farmer: on the Runner's turn, breaking both subroutines one at a time and trashing it with Hippo first means its second loss never resolves, so Gold Farmer takes only 1 credit (ruling 1; follow-up; filed, area 11, CR 9.2.8d: Gold Farmer's loss resolves as the subroutine breaks and does not wait beside Hippo)", () => {
     let s = newGame({ hq: ["gold-farmer"], grip: ["corroder", "hippo"] });
     s.corp.credits = 10; // pool for the rez
     s = corpInstall(s, "gold-farmer-1", { ice: "hq" });

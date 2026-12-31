@@ -816,7 +816,7 @@ describe("Hippo (CR 6.5.7a, 6.5.9a, 6.2.7c, 6.9.4a, 4.4.4)", () => {
     expect(s.run?.encounter?.iceId).toBe("konjin-1");
   });
 
-  it.skip("Hippo: it is not offered when the ice Konjin makes the Runner encounter protects R&D and not the attacked server (ruling 3; filed, area 11, CR 6.5.9a: Hippo is offered for ice on another server)", () => {
+  it("Hippo: it is not offered when the ice Konjin makes the Runner encounter protects R&D and not the attacked server (ruling 3; CR 6.5.9a)", () => {
     const s = breakOne(forced(bypassed(), "ice-wall-2"));
     expect(hippoAsks(s)).toBe(false);
     expect(asked(s)).not.toEqual(offered);
