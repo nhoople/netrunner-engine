@@ -39,12 +39,13 @@ import {
   rez,
   runnerInstall,
   startRun,
+  takeOffer,
   toRunnerAction,
   toTurnBeginChoice,
 } from "../../helpers/game.js";
 import { anyOrder } from "../../helpers/choices.js";
-import { putCard, replaceIdentity } from "../../helpers/setup.js";
-import { step } from "../../helpers/walk.js";
+import { putCard, replaceIdentity, setZone } from "../../helpers/setup.js";
+import { step, walk } from "../../helpers/walk.js";
 import { expectStateDelta, snapshot } from "../../effects/kind-coverage.js";
 
 const VALENTAO = "valentao-1";
@@ -222,5 +223,31 @@ describe("Valentão rezzed by an ability, with no run in progress (CR 8.1.2d, 8.
     s = step(step(s, ACCESS_HQ), { type: "finish_access" });
     expect(s.cards[VALENTAO]!.rezzed).toBe(true);
     expect(s.corp.credits).toBe(before.corp.credits - 4);
+  });
+});
+
+describe("what waits for the breach that Valentão's cost caused (CR 9.2.8d, 10.3.2)", () => {
+  it("The Outfit's 3 credits come once the breach is over, not when a question asked during it is answered", () => {
+    let s = newGame({
+      hq: ["valentao", "snare"],
+      grip: ["raymond-flint", "sure-gamble", "sure-gamble", "sure-gamble"],
+      corpIdentity: "the-outfit-family-owned-and-operated",
+    });
+    s = corpInstall(s, VALENTAO, { ice: "rd" });
+    s = runnerInstall(toRunnerAction(s), FLINT);
+    // Set directly: Snare! is the only card the breach can access.
+    setZone(s, "corp:hq", ["snare-1"]);
+    s.corp.credits = 20;
+    s = startRun(s, "rd", "approach_ice", 0);
+    s = step(step(s, { type: "pass_window" }), REZ);
+    s = walk(s, (x) => x.pendingChoice?.sourceId === "snare-1");
+    expect(s.corp.credits).toBe(20 - 5);
+    s = takeOffer(s);
+    // Snare! is paid for and resolves; the breach is not over yet.
+    expect(s.corp.credits).toBe(20 - 5 - 4);
+    expect(s.cards[VALENTAO]!.rezzed).toBe(false);
+    s = walk(s, (x) => x.cards[VALENTAO]!.rezzed === true);
+    expect(s.corp.credits).toBe(20 - 5 - 4 + 3);
+    expect(s.run?.attackedServerId).toBe("rd");
   });
 });

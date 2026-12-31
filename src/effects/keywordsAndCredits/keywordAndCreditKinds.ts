@@ -757,6 +757,7 @@ export function applyKeywordAndCreditKinds(
       const counters = source.agendaCounters ?? 0;
       if (counters < 1) return { ok: true };
       source.agendaCounters = counters - 1;
+      // Stryker disable next-line EqualityOperator,ConditionalExpression: equivalent: the click is lost either way; it only picks the log line
       if (loseClicks(state, "runner", 1) > 0) {
         log(
           state,

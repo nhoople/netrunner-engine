@@ -140,3 +140,14 @@ describe("Hades Shard's breach of Archives during a run on HQ (CR 7.3.1, 6.9.5b)
     expect(getPublicView(s, "corp").run?.attackedServerId).toBe("hq");
   });
 });
+
+describe("nothing else can be done while Hades Shard's breach is under way (CR 7.3.1)", () => {
+  it("the Runner's only play is to access the card in Archives, and no window is open behind it", () => {
+    const at = hqRunWithHades();
+    const s = useHades(at);
+    expect(legalActions(s)).toEqual([
+      { type: "access_card", cardId: PRIORITY_REQ },
+    ]);
+    expect(s.priorityStack).toHaveLength(at.priorityStack.length);
+  });
+});

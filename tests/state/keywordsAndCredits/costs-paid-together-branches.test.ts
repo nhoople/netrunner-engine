@@ -20,8 +20,13 @@ import { firstClickMustTakeAction } from "../../../src/state/turnAndActions/firs
 import { afterRezPaymentChoice, rezCard } from "../../../src/state/rez/rez.js";
 import { agendaWorth } from "../../../src/state/turnAndActions/scoring.js";
 import { newGame, toRunnerAction } from "../../helpers/game.js";
-import { newRemote, putCard, replaceIdentity } from "../../helpers/setup.js";
-import { step } from "../../helpers/walk.js";
+import {
+  hostCard,
+  newRemote,
+  putCard,
+  replaceIdentity,
+} from "../../helpers/setup.js";
+import { step, walk } from "../../helpers/walk.js";
 
 const optionIds = (s: GameState) =>
   (s.pendingChoice?.options ?? []).map((o) => o.id);
@@ -236,5 +241,54 @@ describe("the basic action to remove a tag (CR 5.2.7g)", () => {
     const after = step(s, { type: "basic_remove_tag" });
     expect(after.runner.tags).toBe(0);
     expect(after.runner.credits).toBe(3);
+  });
+});
+
+describe("Wanton Destruction: the clicks are spent, or nothing happens (CR 1.16.1)", () => {
+  it("with fewer clicks than it asks for, no click is spent and HQ keeps its cards", () => {
+    const s = toRunnerAction(newGame({ hq: ["hedge-fund", "hedge-fund"] }));
+    s.runner.clicks = 1;
+    card(s, "wanton-destruction", "wanton", "runner:heap");
+    const hq = [...s.corp.hand];
+    const kind = "spend_wanton_clicks_trash_hq";
+    const r = runKind(s, "wanton", kind, { amount: 2 });
+    expect(r).toMatchObject({ ok: false, error: "Not enough clicks." });
+    expect(!r.ok && r.cites?.length).toBeGreaterThan(0);
+    expect(s.runner.clicks).toBe(1);
+    expect(s.corp.hand).toEqual(hq);
+  });
+});
+
+describe("Awakening Center rezzing a hosted Enforcer 1.0, whose cost asks which agenda to forfeit (CR 1.16.10b, 8.1.2e)", () => {
+  /** The Corp has agreed to rez Enforcer 1.0 during a run on its server. */
+  function rezEnforcer(agendas: number): GameState {
+    let s = toRunnerAction(newGame({}));
+    newRemote(s, "remote-1");
+    // Never rezzed: the Runner passes it, and so all of the server's ice.
+    card(s, "ice-wall", "wall", "server:remote-1:ice");
+    card(s, "awakening-center", "ac", "server:remote-1:root").rezzed = true;
+    hostCard(s, "enforcer-1-0", "ac", { id: "enforcer" });
+    for (let i = 0; i < agendas; i += 1) {
+      card(s, "hostile-takeover", `scored-${i}`, "corp:score");
+    }
+    s.corp.credits = 5;
+    s = step(s, { type: "basic_run", serverId: "remote-1" });
+    s = walk(s, (x) => optionIds(x).includes("awakening-rez:enforcer"));
+    return choose(s, "awakening-rez:enforcer");
+  }
+  const meets = (s: GameState) =>
+    walk(s, (x) => x.run?.encounter?.iceId === "enforcer" || !x.run);
+
+  it("the Runner encounters it once the Corp has chosen the agenda and it is rezzed", () => {
+    let s = rezEnforcer(2);
+    expect(s.cards["enforcer"]!.rezzed).toBe(false);
+    s = choose(
+      s,
+      optionIds(s).find((id) => id.includes("scored-1"))!,
+    );
+    expect(s.corp.scoreArea).toEqual(["scored-0"]);
+    expect(s.cards["enforcer"]!.rezzed).toBe(true);
+    expect(s.run?.awakeningCenterHostedIceIds).toEqual(["enforcer"]);
+    expect(meets(s).run?.encounter?.iceId).toBe("enforcer");
   });
 });

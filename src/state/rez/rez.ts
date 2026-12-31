@@ -625,6 +625,7 @@ function payRezCost(
   payment: RezPayment = "credits",
 ): number {
   const left = leftAfterForfeit(state, cardId, cost, payment);
+  // Stryker disable next-line ConditionalExpression,StringLiteral: equivalent: with no agenda named, `forfeitAgenda` does nothing
   if (payment !== "credits") forfeitAgenda(state, payment.forfeit);
   spendCredits(state, "corp", left + additional, { for: "rez", cardId });
   return left + additional;
@@ -1122,6 +1123,7 @@ function openEffectCostChoice(
       effect: chooseCostCards(state, o.effect, rez(o.effect)),
     })),
     // The card is still facedown: it is named once it is rezzed.
+    // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
     logLine: `The Corp chooses how to pay an additional cost to rez (CR ${CR.additionalCostsTogether.number}).`,
   });
 }

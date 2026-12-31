@@ -488,6 +488,7 @@ function applyActionOnce(state: GameState, action: Action): StepResult {
   // Corp scores) or during one (Raymond Flint when the Corp takes bad
   // publicity to rez Valentão), happens once nothing waits for a player,
   // whichever action set it off (CR 7.3.1).
+  // Stryker disable next-line ConditionalExpression: equivalent: a breach waits only between the ability that asks for it and this line, and no such ability ends the game
   if (!result.state.done) {
     const breach = result.state.run
       ? startPendingNestedBreach(result.state)
@@ -1246,6 +1247,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           gate.cites,
         );
       }
+      // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
       const bad = spendActionClicks(next, "basic_gain_credit");
       if (bad) return bad;
       const cite =
@@ -1478,6 +1480,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           gate.cites,
         );
       }
+      // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
       const bad = spendActionClicks(next, "basic_install");
       if (bad) return bad;
       if (next.activeSide === "runner" && action.trashGripForDiscountCardId) {

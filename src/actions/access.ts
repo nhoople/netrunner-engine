@@ -205,12 +205,14 @@ function sufferedTogether(costs: Effect[]): Effect[] {
   const out: Effect[] = [];
   let damage = 0;
   for (const cost of costs) {
+    // Stryker disable next-line ConditionalExpression: equivalent: every additional cost to steal at the pin is one `do`
     if (cost.op === "do" && cost.action.kind === "net_damage") {
       damage += cost.action.amount;
     } else {
       out.push(cost);
     }
   }
+  // Stryker disable next-line ConditionalExpression: equivalent: 0 net damage does nothing (`dealDamage`)
   if (damage === 0) return out;
   return [{ op: "do", action: { kind: "net_damage", amount: damage } }, ...out];
 }
@@ -229,6 +231,7 @@ export function payStealAdditionalCosts(
     const ctx = { state, sourceId: agendaId };
     // Stryker disable next-line StringLiteral: equivalent: the payer matters only for a loss of credits, and no additional cost to steal is one
     const r = evalEffect(ctx, costAsPayment(ctx, eff, "runner"));
+    // Stryker disable next-line ConditionalExpression: equivalent: a steal goes ahead only when `canPayAll` says every cost can be paid
     if (!r.ok) return fail(r.error, r.cites);
   }
   return ok(state);
