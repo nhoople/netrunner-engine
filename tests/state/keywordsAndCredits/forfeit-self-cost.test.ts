@@ -168,9 +168,7 @@ describe("forfeitAgenda cost fires when you forfeit", () => {
     // The forfeit happens first; the cost checkpoint then marks the trigger
     // (CR 1.16.3, 9.6.6).
     const lines = s.log.map(String);
-    const moved = lines.findIndex((l) =>
-      l.includes("Forfeit Greenmail:"),
-    );
+    const moved = lines.findIndex((l) => l.includes("Forfeit Greenmail:"));
     const pending = lines.findIndex((l) =>
       l.includes("Greenmail becomes pending"),
     );

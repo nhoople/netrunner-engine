@@ -258,7 +258,10 @@ describe("choices a run opens about its ice: who is asked, and what they may ans
     s = act(s, { type: "basic_run", serverId: "hq" });
     s = walk(s, asks("security-nexus-1"), { rez: ["ice-wall-1"] });
     expectAsked(s, "runner", ["nexus-trace", "decline"]);
-    expectLabels(s, ["Trace 5 — success gives a tag and ends the run", "Decline"]);
+    expectLabels(s, [
+      "Trace 5 — success gives a tag and ends the run",
+      "Decline",
+    ]);
     expect(pick(s, "nexus-trace").trace).toBeTruthy();
     expect(inPaidWindow("ice-wall-1")(pick(s, "decline"))).toBe(true);
   });
