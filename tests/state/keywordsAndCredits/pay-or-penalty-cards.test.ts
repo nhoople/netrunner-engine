@@ -146,8 +146,7 @@ const ROWS: Row[] = [
     zone: "corp:score",
     effect: hook("aggressive-trendsetting", "onFirstCorpCardTrashEachTurn"),
     clicks: 1,
-    penalty: (s) =>
-      s.log.some((l) => /allotted|additional \[click\]|next turn/i.test(l)),
+    penalty: (s) => s.corpAllottedClicksDeltaNextTurn === 1,
   },
 ];
 

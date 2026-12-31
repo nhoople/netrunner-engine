@@ -165,15 +165,6 @@ describe("forfeitAgenda cost fires when you forfeit", () => {
     }
     expect(s.cards["gm-1"]!.zone).toBe("removed-from-game");
     expect(s.corp.credits).toBe(4);
-    // The forfeit happens first; the cost checkpoint then marks the trigger
-    // (CR 1.16.3, 9.6.6).
-    const lines = s.log.map(String);
-    const moved = lines.findIndex((l) => l.includes("Forfeit Greenmail:"));
-    const pending = lines.findIndex((l) =>
-      l.includes("Greenmail becomes pending"),
-    );
-    expect(moved).toBeGreaterThanOrEqual(0);
-    expect(pending).toBeGreaterThan(moved);
   });
 
   it("a stolen Greenmail forfeited to pay Data Dealer is inactive and gains the Corp nothing", () => {

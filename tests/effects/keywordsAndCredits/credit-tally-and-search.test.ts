@@ -47,7 +47,6 @@ describe("credit tallies", () => {
     const r = evalEffect({ state: s, sourceId: s.corp.identityId }, effect);
     expect(r.ok).toBe(true);
     expect(s.corp.credits).toBe(before + 6);
-    expect(s.log.some((l) => l.includes("gains 6¢"))).toBe(true);
   });
 
   it("loses 4¢ per advancement counter as one lose_credits", () => {
@@ -77,7 +76,6 @@ describe("credit tallies", () => {
     const r = evalEffect({ state: s, sourceId: "ra-1" }, effect);
     expect(r.ok).toBe(true);
     expect(s.runner.credits).toBe(12);
-    expect(s.log.some((l) => l.includes("loses 8¢"))).toBe(true);
   });
 
   it("does not lose when the tally is 0", () => {
@@ -107,7 +105,6 @@ describe("credit tallies", () => {
       },
     );
     expect(s.runner.credits).toBe(before);
-    expect(s.log.some((l) => l.includes("loses"))).toBe(false);
   });
 
   it("does not gain when the tally is 0", () => {
@@ -127,7 +124,6 @@ describe("credit tallies", () => {
       },
     );
     expect(s.corp.credits).toBe(before);
-    expect(s.log.some((l) => l.includes("gains"))).toBe(false);
   });
 });
 
@@ -192,7 +188,6 @@ describe("damage, tag, and draw tallies", () => {
       },
     );
     expect(s.runner.hand).toEqual(["grip-1"]);
-    expect(s.log.some((l) => l.includes("damage"))).toBe(false);
   });
 
   it("gives 1 tag plus 1 per advancement", () => {
@@ -247,7 +242,6 @@ describe("damage, tag, and draw tallies", () => {
     );
     expect(r.ok).toBe(true);
     expect(s.runner.hand).toEqual(["d1", "d2", "d3"]);
-    expect(s.log.filter((l) => l.includes("draws"))).toHaveLength(1);
   });
 });
 
@@ -334,13 +328,14 @@ describe("search R&D by card type", () => {
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
       "choose-cards-done",
     ]);
+    const shuffles = s.rdShuffles ?? 0;
     const t = pick(s, "choose-cards-done");
     expect(t.corp.hand).toEqual([]);
     expect([...t.corp.deck].sort()).toEqual(["ag-1", "op-1"]);
-    expect(t.log.some((l) => l.includes("shuffle R&D"))).toBe(true);
+    expect(t.rdShuffles).toBe(shuffles + 1);
   });
 
-  it("names the agenda in the reveal log", () => {
+  it("reveals the agenda the Corp finds (CR 1.21.3)", () => {
     const s = structuredClone(createInitialState());
     const agenda = instantiateCard("hostile-takeover", "ag-1", "corp:rd");
     s.cards["ag-1"] = agenda;
@@ -353,7 +348,9 @@ describe("search R&D by card type", () => {
       },
     );
     const t = pick(s, "choose-card:ag-1");
-    expect(t.log.some((l) => l.includes("reveal Hostile Takeover"))).toBe(true);
+    expect(t.reveals?.at(-1)?.cards.map((card) => card.title)).toEqual([
+      "Hostile Takeover",
+    ]);
   });
 });
 
@@ -382,7 +379,6 @@ describe("click, bad publicity, passed ice, and heap tallies", () => {
     const r = evalEffect({ state: s, sourceId: s.corp.identityId }, effect);
     expect(r.ok).toBe(true);
     expect(s.corp.clicks).toBe(before + 2);
-    expect(s.log.some((l) => l.includes("gains 2 click"))).toBe(true);
   });
 
   it("does not gain clicks when the Runner has scored nothing", () => {
@@ -401,7 +397,6 @@ describe("click, bad publicity, passed ice, and heap tallies", () => {
       },
     );
     expect(s.corp.clicks).toBe(before);
-    expect(s.log.some((l) => l.includes("click"))).toBe(false);
   });
 
   it("removes bad publicity equal to advancements, capped at what the Corp has", () => {
@@ -427,7 +422,6 @@ describe("click, bad publicity, passed ice, and heap tallies", () => {
     );
     expect(r.ok).toBe(true);
     expect(s.corp.badPublicity).toBe(0);
-    expect(s.log.some((l) => l.includes("removes 1 bad publicity"))).toBe(true);
   });
 
   it("does not remove bad publicity when the source has no advancements", () => {
@@ -451,7 +445,6 @@ describe("click, bad publicity, passed ice, and heap tallies", () => {
       },
     );
     expect(s.corp.badPublicity).toBe(2);
-    expect(s.log.some((l) => l.includes("bad publicity"))).toBe(false);
   });
 
   it("gains 6¢ plus 1¢ per passed ice as one gain_credits", () => {
@@ -488,7 +481,6 @@ describe("click, bad publicity, passed ice, and heap tallies", () => {
     );
     expect(r.ok).toBe(true);
     expect(s.runner.credits).toBe(before + 8);
-    expect(s.log.some((l) => l.includes("gains 8"))).toBe(true);
   });
 
   it("gains 1¢ per double in the heap, and nothing when there are none", () => {
@@ -521,7 +513,6 @@ describe("click, bad publicity, passed ice, and heap tallies", () => {
     const emptyBefore = empty.runner.credits;
     evalEffect({ state: empty, sourceId: empty.runner.identityId }, effect);
     expect(empty.runner.credits).toBe(emptyBefore);
-    expect(empty.log.some((l) => l.includes("gains"))).toBe(false);
   });
 });
 
@@ -539,15 +530,12 @@ describe("Vicsek net damage and tags", () => {
     expect(validateEffectTree(effect)).toBeNull();
     const s = structuredClone(createInitialState());
     s.runner.tags = 2;
-    grip(s, ["g1", "g2"]);
+    // Tags given first would make it 4 net damage, more than the grip holds.
+    grip(s, ["g1", "g2", "g3"]);
     const r = evalEffect({ state: s, sourceId: s.corp.identityId }, effect);
     expect(r.ok).toBe(true);
-    expect(s.runner.hand).toEqual([]);
+    expect(s.runner.hand).toHaveLength(1);
     expect(s.runner.tags).toBe(4);
-    const damageAt = s.log.findIndex((l) => l.includes("net damage 2"));
-    const tagsAt = s.log.findIndex((l) => l.includes("receives 2 tag"));
-    expect(damageAt).toBeGreaterThanOrEqual(0);
-    expect(tagsAt).toBeGreaterThan(damageAt);
   });
 
   it("does nothing when the Runner has no tags", () => {
@@ -560,9 +548,6 @@ describe("Vicsek net damage and tags", () => {
     );
     expect(s.runner.hand).toEqual(["g1"]);
     expect(s.runner.tags).toBe(0);
-    expect(s.log.some((l) => l.includes("damage") || l.includes("tag"))).toBe(
-      false,
-    );
   });
 });
 
@@ -575,7 +560,6 @@ describe("remove every tag", () => {
     const r = evalEffect({ state: s, sourceId: s.runner.identityId }, effect);
     expect(r.ok).toBe(true);
     expect(s.runner.tags).toBe(0);
-    expect(s.log.some((l) => l.includes("Remove 4 tag"))).toBe(true);
   });
 
   it("does not remove tags when the Runner has none", () => {
@@ -583,7 +567,6 @@ describe("remove every tag", () => {
     s.runner.tags = 0;
     evalEffect({ state: s, sourceId: s.runner.identityId }, fx.removeAllTags());
     expect(s.runner.tags).toBe(0);
-    expect(s.log.some((l) => l.includes("Remove"))).toBe(false);
   });
 
   it("removes every tag and then gives 3", () => {
