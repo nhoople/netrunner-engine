@@ -15,7 +15,7 @@
  * tests are about.
  */
 import { describe, expect, it } from "vitest";
-import { applyAction, legalActions } from "../../../src/index.js";
+import { applyAction, CR, legalActions } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
 import type { ServerId } from "../../../src/state/types/servers.js";
 import { expectStateDelta } from "../../effects/kind-coverage.js";
@@ -527,6 +527,15 @@ describe("Always Be Running: the first click spent each turn must take the basic
 
   it("the first click cannot be spent on Magnum Opus's ability (CR 1.16.1c)", () => {
     expect(allowed(atFirstAction(), OPUS)).toBe("no");
+  });
+
+  it("the refusal says why and names the rule (CR 1.16.1c)", () => {
+    const refused = applyAction(atFirstAction(), GAIN);
+    if (refused.ok) throw new Error("taken");
+    expect(refused.error).toBe(
+      "The first click must be spent to make a run or play a run event.",
+    );
+    expect(refused.cites).toEqual([CR.mustNotForceAdditionalCost]);
   });
 
   it("control: the first click may take the basic run action or play a run event, and no other basic action (CR 1.16.1c)", () => {

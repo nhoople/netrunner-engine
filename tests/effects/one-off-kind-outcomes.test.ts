@@ -7021,6 +7021,21 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(after.state.corp.deck).toContain("rd-0");
   });
 
+  it("Deep Dive: a second pick no click can pay for shuffles the rest back (CR 1.16.1)", () => {
+    const { s } = deepDive(0);
+    s.pendingChoice = null;
+    runKind(s, "dd-1", "access_set_aside_pick", {
+      second: true,
+      accessedCardId: "rd-0",
+    });
+    expect(s.pendingChoice).toBeNull();
+    expect(s.runner.clicks).toBe(0);
+    expect(s.corp.corpSetAside ?? []).toEqual([]);
+    expect(s.corp.deck).toEqual(
+      expect.arrayContaining(["rd-0", "ht-1", "rd-1", "rd-2"]),
+    );
+  });
+
   it("Deep Dive: with a click left the Runner may spend 1 for one more pick, or shuffle the rest back", () => {
     const { s } = deepDive(2);
     const after = applyAction(s, {
