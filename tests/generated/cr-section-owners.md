@@ -131,7 +131,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.9 | Interrupts and Replacement Effects | fidelity |  | 250 | 428 | 95 |
 | 9.10 | Lingering Effects | standardization |  | 93 | 97 | 35 |
 | 9.11 | Identifying Instructions | fidelity |  | 50 | 155 | 61 |
-| 9.12 | Other Rules and Terminology | standardization |  | 208 | 739 | 164 |
+| 9.12 | Other Rules and Terminology | standardization |  | 208 | 740 | 164 |
 | 10.1 | General | reference |  | 28 | 73 | 36 |
 | 10.2 | Information | area 4 |  | 466 | 1825 | 322 |
 | 10.3 | Checkpoints | fidelity |  | 304 | 471 | 122 |

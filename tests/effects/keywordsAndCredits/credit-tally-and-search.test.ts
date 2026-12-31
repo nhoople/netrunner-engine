@@ -738,9 +738,31 @@ describe("what each tally counts, and what it leaves out", () => {
     expect(count(s, "none", { ...clicks, side: "runner" })).toBe(4);
   });
 
+  it("gives no tags when the tally is 0, and the ability still resolves (CR 9.12.2b)", () => {
+    const s = structuredClone(createInitialState());
+    const give = () =>
+      evalEffect(
+        { state: s, sourceId: s.corp.identityId },
+        {
+          op: "do",
+          action: {
+            kind: "give_tags",
+            amount: 0,
+            tally: { count: "bad_publicity" },
+          },
+        },
+      );
+    expect(give()).toEqual({ ok: true });
+    expect(s.runner.tags).toBe(0);
+    expect(s.turn.tagsOrNetDamageWouldThisTurn ?? 0).toBe(0);
+    s.corp.badPublicity = 2;
+    expect(give()).toEqual({ ok: true });
+    expect(s.runner.tags).toBe(2);
+  });
+
   it("takes off no bad publicity when the tally is 0 (CR 9.12.2b)", () => {
     const s = structuredClone(createInitialState());
-    s.corp.badPublicity = 2; // Its source is not the subject.
+    s.corp.badPublicity = 2;
     const removal = (tags: number) => {
       s.runner.tags = tags;
       const r = evalEffect(
