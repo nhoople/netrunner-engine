@@ -171,6 +171,7 @@ export function patchworkDiscountSource(
 ): { id: string; amount: number } | null {
   for (const id of state.runner.installed) {
     if (abilitiesSuppressed(state, id)) continue;
+    // Stryker disable next-line OptionalChaining: equivalent: every installed id is a card
     const n = state.cards[id]?.playOrInstallDiscountByTrashingGripOncePerTurn;
     if (n) return { id, amount: n };
   }

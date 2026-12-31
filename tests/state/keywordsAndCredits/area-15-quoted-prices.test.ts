@@ -458,4 +458,102 @@ describe("a quoted price is the price paid (CR 1.16.1, 1.16.2)", () => {
     expect([breakActionPrice(s, DEMARA), s.runner.credits]).toEqual([2, 0]);
     expect(s.run!.encounter!.broken.filter(Boolean)).toHaveLength(2);
   });
+
+  it("Demara's second subroutine is paid for only while Demara breaks it: Corroder is quoted its own 1 credit and takes it (CR 1.16.1)", () => {
+    let s = newGame({ hq: ["heimdall-1-0"], grip: ["demara", "corroder"] });
+    s = corpInstall(s, "heimdall-1-0-1", { ice: "hq" });
+    s = runnerInstall(endTurn(s), "demara-1");
+    s.runner.credits = 9;
+    s = runnerInstall(s, "corroder-1");
+    s.corp.credits = 8;
+    s.runner.credits = 12;
+    s = startRun(s, "hq", "encounter_ice", 0, { rez: ["heimdall-1-0-1"] });
+    for (const [cardId, abilityId, times] of [
+      ["demara-1", "demara-pump", 2],
+      ["corroder-1", "corroder-pump", 4],
+    ] as const)
+      for (let i = 0; i < times; i++)
+        s = act(s, { type: "use_paid_ability", cardId, abilityId });
+    const breakSub = (breakerId: string, subIndex: number) =>
+      act(s, { type: "break_subroutine", breakerId, subIndex });
+    expect(s.runner.credits).toBe(4);
+    s = breakSub("demara-1", 0);
+    expect(breakActionPrice(s, "corroder-1")).toBe(1);
+    expect(s.runner.credits).toBe(2);
+    s = breakSub("corroder-1", 1);
+    // Corroder breaks 1 subroutine a use, so its next costs another credit.
+    expect([breakActionPrice(s, "corroder-1"), s.runner.credits]).toEqual([
+      1, 1,
+    ]);
+    s = breakSub("corroder-1", 2);
+    expect(s.runner.credits).toBe(0);
+  });
+
+  it("Morning Star: 1 credit breaks all five of Hive's subroutines (CR 1.16.1)", () => {
+    let s = newGame({ hq: ["hive"], grip: ["demara"] });
+    s = corpInstall(s, "hive-1", { ice: "hq" });
+    s = runnerInstall(endTurn(s), "demara-1");
+    putCard(s, "morning-star", "runner:installed", { id: "star" });
+    s.corp.credits = 8;
+    s = startRun(s, "hq", "encounter_ice", 0, { rez: ["hive-1"] });
+    s.runner.credits = 1;
+    for (const subIndex of [0, 1, 2, 3, 4])
+      s = act(s, { type: "break_subroutine", breakerId: "star", subIndex });
+    expect(s.runner.credits).toBe(0);
+    expect(s.run!.encounter!.broken).toEqual(Array(5).fill(true));
+  });
+
+  it("a break is quoted at its full price with no run, and in a run before any encounter", () => {
+    let s = newGame({ grip: ["demara"] });
+    s = runnerInstall(endTurn(s), "demara-1");
+    expect(breakActionPrice(s, "demara-1")).toBe(2);
+    s = act(s, { type: "basic_run", serverId: "hq" });
+    expect(s.run!.encounter).toBeFalsy();
+    expect(breakActionPrice(s, "demara-1")).toBe(2);
+  });
+});
+
+describe('The Back: "The first time you use a piece of hardware during a run each turn" (CR 1.10.4d, 9.1.6c)', () => {
+  /** Demara, strong enough for Ice Wall, about to break it with `sources`' credits only. */
+  function paidWith(sources: readonly string[]): GameState {
+    let s = newGame({ hq: ["ice-wall"], grip: ["demara"] });
+    s = corpInstall(s, WALL, { ice: "hq" });
+    s = runnerInstall(endTurn(s), "demara-1");
+    putCard(s, "the-back", "runner:installed", { id: "back" });
+    for (const id of sources) {
+      putCard(s, id, "runner:installed", { id });
+      s.cards[id]!.recurringCredits = 1;
+    }
+    s = startRun(s, "hq", "encounter_ice", 0, { rez: [WALL] });
+    s.runner.credits = 2 - sources.length;
+    return act(s, {
+      type: "break_subroutine",
+      breakerId: "demara-1",
+      subIndex: 0,
+    });
+  }
+  it.each([
+    ["Cloak, a program", ["cloak"], 0],
+    ["Cyberfeeder, a piece of hardware", ["cyberfeeder"], 1],
+    ["Cloak and Cyberfeeder together", ["cloak", "cyberfeeder"], 1],
+  ] as const)(
+    "breaking a subroutine with credits from %s",
+    (_, sources, counters) => {
+      const s = paidWith(sources);
+      expect(s.runner.credits).toBe(0);
+      expect(sources.map((id) => s.cards[id]!.recurringCredits)).toEqual(
+        sources.map(() => 0),
+      );
+      expect(s.cards["back"]!.powerCounters ?? 0).toBe(counters);
+    },
+  );
+});
+
+describe("a price with Patchwork's discount asked for and no Patchwork installed", () => {
+  it("is the card's whole price (CR 1.16.2)", () => {
+    const s = toRunnerAction(newGame({ grip: ["sure-gamble"] }));
+    expect(
+      playActionPrice(withGripTrashDiscount(s), "sure-gamble-1").credits,
+    ).toBe(5);
+  });
 });

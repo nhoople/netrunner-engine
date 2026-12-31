@@ -849,8 +849,8 @@ export function nextBreakIsPaidFor(
   state: GameState,
   breakerId: string,
 ): boolean {
-  const free = state.run?.encounter?.freeBreaksRemaining;
-  return free?.breakerId === breakerId && free.remaining > 0;
+  // The count is dropped when it runs out, so one that is there pays for a break.
+  return state.run?.encounter?.freeBreaksRemaining?.breakerId === breakerId;
 }
 
 /** What breaking the next subroutine with this breaker costs the Runner now. */

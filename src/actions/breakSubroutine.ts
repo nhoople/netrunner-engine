@@ -138,18 +138,22 @@ export function breakSubroutine(
     withCostCheckpoint(state, "break_subroutine", () => {
       spendCredits(state, "runner", cost, use);
     });
+    // Stryker disable next-line ArrayDeclaration: equivalent: the list was made just above
     const counterSources = state.turn.counterSpendSourceIds ?? [];
     state.turn.counterSpendSourceIds = undefined;
     if (counterSources.length > 0) {
       const sourceTitles = counterSources.map(
+        // Stryker disable next-line OptionalChaining: equivalent: every id here is a card the Runner took credits from
         (id) => state.cards[id]?.title ?? id,
       );
       log(
         state,
         `${breaker.title} and ${sourceTitles.join(" and ")} have been used (CR ${CR.hostedCounterUsed.number}).`,
       );
+      // Stryker disable next-line OptionalChaining: equivalent: every id here is a card the Runner took credits from
       if (counterSources.some((id) => state.cards[id]?.type === "hardware")) {
         const hardwareUse = noteHardwareUsedDuringRun(state);
+        // Stryker disable next-line ConditionalExpression: equivalent: The Back, the one card this fires, asks nothing
         if (hardwareUse) return hardwareUse;
       }
     }

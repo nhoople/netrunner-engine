@@ -303,6 +303,7 @@ function withPatchwork(
   if (action.type !== "basic_install" || !action.trashGripForDiscountCardId) {
     return options;
   }
+  // Stryker disable next-line OptionalChaining: equivalent: the install is held only once Patchwork is found, and only programs are trashed before it
   const amount = patchworkDiscountSource(state)?.amount ?? 0;
   return amount > 0 ? { ...options, costMode: { discount: amount } } : options;
 }
