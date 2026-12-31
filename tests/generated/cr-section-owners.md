@@ -43,12 +43,12 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.8 | Cards | reference |  | 50 | 104 | 41 |
 | 1.9 | Counters and Tokens | area 12 |  | 21 | 64 | 24 |
 | 1.10 | Credits | area 15 |  | 72 | 418 | 70 |
-| 1.11 | Clicks | area 11 |  | 38 | 64 | 18 |
+| 1.11 | Clicks | area 11 |  | 38 | 74 | 19 |
 | 1.12 | Objects | area 2 |  | 86 | 248 | 83 |
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 167 | 402 | 115 |
 | 1.14 | Ownership and Control | area 11 |  | 115 | 368 | 137 |
 | 1.15 | Targets | area 11 |  | 89 | 499 | 154 |
-| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 503 | 1842 | 337 |
+| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 503 | 1844 | 337 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 47 | 116 | 52 |
 | 1.18 | Advancing Cards | area 12 |  | 29 | 116 | 43 |
 | 1.19 | Trashing | area 1 |  | 128 | 112 | 63 |
