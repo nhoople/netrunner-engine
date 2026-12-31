@@ -76,6 +76,7 @@ function recountIn(
   );
   change(last + 1, 0, gained.slice(has));
   // With none lost, a full break was noted at the break itself.
+  // Ashigaru's count (`handSizeSubroutines.ts`) relies on this line too.
   noteSubroutinesRemoved(state, encounter);
 }
 

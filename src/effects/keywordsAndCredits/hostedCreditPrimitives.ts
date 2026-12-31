@@ -24,6 +24,7 @@ function takeHostedCredits(ctx: EffectCtx, amount: number): PrimResult {
   const source = state.cards[sourceId]!;
   const taken = removeCreditsFromSource(state, sourceId, amount);
   const side = source.side;
+  // Stryker disable next-line CallExpression: log text only; tests check the state, not the log (log-reading baseline)
   log(
     state,
     // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)

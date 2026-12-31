@@ -54,7 +54,7 @@ import {
   takeOffer,
 } from "../../helpers/game.js";
 import { engineIdView } from "../../helpers/seatView.js";
-import { putCard } from "../../helpers/setup.js";
+import { putCard, setZone } from "../../helpers/setup.js";
 import { walk } from "../../helpers/walk.js";
 
 const use = (cardId: string, abilityId: string): Action => ({
@@ -171,6 +171,19 @@ describe("Ashigaru loses its unbroken subroutines to Utopia Shard (CR 6.5.7a, 9.
     };
     expect(subsAtResolution(0)).toHaveLength(1);
     expect(subsAtResolution(2)).toHaveLength(3);
+  });
+
+  it("a card that left HQ during the encounter takes the last unbroken subroutine with it, so the ice is fully broken as step 6.9.3c begins (CR 6.5.7a, 9.8.3d, 6.9.3c)", () => {
+    const atResolution = (cardLeaves: boolean) => {
+      const s = breakSub(encounter(2), 0);
+      if (cardLeaves) setZone(s, "corp:hq", s.corp.hand.slice(1));
+      return walk(
+        s,
+        (x) => x.pendingChoice?.sourceId === HIPPO || !x.run?.encounter,
+      );
+    };
+    expectHippoOffer(atResolution(true), "Ashigaru");
+    expectNoOffer(atResolution(false));
   });
 });
 

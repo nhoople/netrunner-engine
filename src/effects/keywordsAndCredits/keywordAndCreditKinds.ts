@@ -281,6 +281,7 @@ export function applyKeywordAndCreditKinds(
             id: `fo-gain:${remaining ?? "first"}`,
             label: "Gain 2¢",
             effect: fx.seq(
+              // Stryker disable next-line StringLiteral: equivalent: any other side is read as the source's (`resolveSide`), and the source is a Corp operation
               fx.do({ kind: "gain_credits", side: "corp", amount: 2 }),
               next,
             ),
@@ -289,6 +290,7 @@ export function applyKeywordAndCreditKinds(
             id: `fo-draw:${remaining ?? "first"}`,
             label: "Draw 2 cards",
             effect: fx.seq(
+              // Stryker disable next-line StringLiteral: equivalent: any other side is read as the source's (`resolveSide`), and the source is a Corp operation
               fx.do({ kind: "draw", side: "corp", amount: 2 }),
               next,
             ),
@@ -1039,6 +1041,7 @@ export function applyKeywordAndCreditKinds(
       const n = removeCreditsFromSource(state, sourceId, action.amount);
       // Stryker disable next-line StringLiteral: equivalent: any other side reads the source card's own, the Corp
       grantAbilityCredits(ctx, "corp", n);
+      // Stryker disable next-line CallExpression: log text only; tests check the state, not the log (log-reading baseline)
       log(
         state,
         // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
