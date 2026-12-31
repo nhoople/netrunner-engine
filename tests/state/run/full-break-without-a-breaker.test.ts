@@ -158,6 +158,20 @@ describe("Ashigaru loses its unbroken subroutines to Utopia Shard (CR 6.5.7a, 9.
     expect(brokenSeen(s)).toEqual([true, false]);
     expectHippoOffer(breakSub(s, 1), "Ashigaru");
   });
+
+  // Ashigaru's count is read again as step 6.9.3c begins, whatever changed
+  // HQ. The card is put there by hand: how it came is not the subject.
+  it("a card that reached HQ during the encounter gives one more subroutine to resolve (CR 9.8.3d, 6.9.3c)", () => {
+    const subsAtResolution = (cards: number) => {
+      const s = encounter(1);
+      for (let i = 0; i < cards; i++) putCard(s, "hedge-fund", "corp:hq");
+      return walk(s, (x) => x.run?.phase !== "encounter_ice" || !x.run).cards[
+        ASHIGARU
+      ]!.subroutines;
+    };
+    expect(subsAtResolution(0)).toHaveLength(1);
+    expect(subsAtResolution(2)).toHaveLength(3);
+  });
 });
 
 describe("N-Pot's own break ability on subroutines Mass-Driver keeps from resolving (CR 9.8.5, 9.8.6, 6.5.7a)", () => {

@@ -8,6 +8,7 @@ import type { GameState } from "../types/game.js";
 export function creditsOnSource(state: GameState, sourceId: string): number {
   const aside = state.resolvingSetAsideCredits;
   if (aside?.sourceId === sourceId) return aside.count;
+  // Stryker disable next-line OptionalChaining: equivalent: the source of a resolving ability is always in state.cards
   return state.cards[sourceId]?.hostedCredits ?? 0;
 }
 

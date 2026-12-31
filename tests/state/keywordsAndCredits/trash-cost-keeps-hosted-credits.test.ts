@@ -65,6 +65,8 @@ function expectNoCreditsLeft(s: GameState, id: string): void {
   expect(hostedAnywhere(s)).toBe(0);
   expect(s.corp.setAside ?? []).toEqual([]);
   expect(s.runner.setAside ?? []).toEqual([]);
+  expect(s.resolvingSetAsideCredits).toBeUndefined();
+  expect(s.pendingTrashSetAsideCredits).toBeUndefined();
 }
 
 /** The Corp's first action with `hq` dealt and credits enough for everything. */
@@ -325,9 +327,9 @@ describe('Sealed Vault\'s "[trash]: Take any number of credits from this asset" 
 
   it("control: with no credits on it, it is trashed and the Corp gains nothing", () => {
     const before = snapshot(vault(0));
-    let s = use(before);
-    // The only number the Corp could name is 0, whether or not it is asked.
-    if (s.pendingChoice) s = act(s, takeZero(s));
+    const s = use(before);
+    // The only number the Corp could name is 0, so it is not asked.
+    expect(s.pendingChoice).toBeNull();
     expect(s.corp.credits).toBe(before.corp.credits);
     expectTrashed(s, "corp", VAULT);
     expectNoCreditsLeft(s, VAULT);
@@ -346,12 +348,4 @@ describe('Sealed Vault\'s "[trash]: Take any number of credits from this asset" 
     expect(s.corp.credits).toBe(paid);
     expect(hostedOn(s, VAULT)).toBe(0);
   });
-
-  function takeZero(s: GameState) {
-    expect(s.pendingChoice!.options.map((o) => amountOf(o.label))).toEqual([0]);
-    return {
-      type: "choose_option" as const,
-      optionId: s.pendingChoice!.options[0]!.id,
-    };
-  }
 });

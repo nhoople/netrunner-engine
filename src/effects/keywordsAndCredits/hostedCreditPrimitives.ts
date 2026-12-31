@@ -26,6 +26,7 @@ function takeHostedCredits(ctx: EffectCtx, amount: number): PrimResult {
   const side = source.side;
   log(
     state,
+    // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
     `Take ${taken}¢ from ${source.title} (hosted ${creditsOnSource(state, sourceId)}) (CR ${CR.gainCredits.number}).`,
   );
   // "When it is empty" is checked at the next checkpoint (CR 9.6.7a).

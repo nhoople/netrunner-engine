@@ -76,6 +76,7 @@ function runnerHasInstalledProgram(state: GameState, subtype: string): boolean {
     const card = withCharacteristics(state, id);
     return (
       card?.type === "program" &&
+      // Stryker disable next-line ArrayDeclaration: equivalent: a card with no subtypes has not this one either way
       (card.subtypes ?? []).some((s) => s.toLowerCase() === subtype)
     );
   });
@@ -293,6 +294,7 @@ export function applyKeywordAndCreditKinds(
             ),
           },
         ],
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         logLine: `${source.title} — choose gain 2¢ or draw 2.`,
       });
       return { ok: true };
@@ -1039,6 +1041,7 @@ export function applyKeywordAndCreditKinds(
       grantAbilityCredits(ctx, "corp", n);
       log(
         state,
+        // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
         `Sealed Vault — take ${n}¢ to pool (${creditsOnSource(state, sourceId)} hosted).`,
       );
       return { ok: true };
@@ -1266,10 +1269,7 @@ export function applyKeywordAndCreditKinds(
           effect: fx.do({ kind: "trash_top_of_stack" }),
         });
       }
-      if (options.length === 0) {
-        log(state, `Clyde Van Rite — the Runner can do neither.`);
-        return { ok: true };
-      }
+      // With neither possible, no choice opens and nothing happens.
       openPendingChoose(state, {
         sourceId,
         chooser: "runner",

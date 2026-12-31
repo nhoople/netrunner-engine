@@ -662,6 +662,7 @@ export function onFullBreak(state: GameState, iceId: string): void {
   // Nor does an encounter outside a run ("during a run", CR 6.1.4b).
   const run = state.run!;
   if (run.encounterOutsideRun) return;
+  // Stryker disable next-line OptionalChaining: equivalent: the ice being encountered keeps the attacked server in play
   if (state.servers[run.attackedServerId]?.ice[0] !== iceId) return;
   if (state.turn.outermostIceFullyBrokenThisTurn) return;
   state.turn.outermostIceFullyBrokenThisTurn = true;
@@ -1189,9 +1190,11 @@ export function resolveDeclaration(
     const [, , sourceId, iceId] = optionId.split(":");
     // "Remove this hardware from the game to trash that ice": without the
     // cost, no trash (CR 1.16.11a).
+    // Stryker disable next-line StringLiteral: equivalent: the caller tells only "jackout" apart
     if (!removeCardFromGame(state, sourceId!)) return "ok";
     // Ice that has left its server, such as to HQ with Ankusa, is a new
     // object and no longer "that ice" (CR 1.12.1, 1.12.2).
+    // Stryker disable next-line StringLiteral: equivalent: the caller tells only "jackout" apart
     if (!isInstalled(state, iceId!)) return "ok";
     // Hippo is the Runner's card, so the Runner trashes the ice (CR 1.14.5).
     trashCard(state, iceId!, { by: "runner" });

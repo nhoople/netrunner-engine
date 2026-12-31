@@ -9,6 +9,10 @@ import {
   setupEmptyRemoteWithIce,
 } from "../../../src/index.js";
 import { loadCounters } from "../../../src/state/keywordsAndCredits/loadAndEmpty.js";
+import {
+  creditsOnSource,
+  removeCreditsFromSource,
+} from "../../../src/state/keywordsAndCredits/hostedCredits.js";
 import type { GameState } from "../../../src/state/types/game.js";
 
 beforeAll(() => {
@@ -118,5 +122,20 @@ describe("hosted credits", () => {
     expect(paid.state.runner.credits).toBe(before + 1);
     expect(paid.state.runner.installed).toContain("penny-1");
     expect(paid.state.cards["penny-1"].hostedCredits).toBe(0);
+  });
+
+  it("credits a [trash] cost set aside are taken from there, and the rest stay set aside (CR 9.5.5)", () => {
+    const s = installRunnerCard(
+      setupEmptyRemoteWithIce(),
+      "pennyshaver",
+      "penny-1",
+    );
+    s.resolvingSetAsideCredits = { sourceId: "penny-1", count: 3 };
+    expect(removeCreditsFromSource(s, "penny-1", 2)).toBe(2);
+    expect(s.resolvingSetAsideCredits.count).toBe(1);
+    expect(creditsOnSource(s, "penny-1")).toBe(1);
+    expect(s.cards["penny-1"].hostedCredits).toBeUndefined();
+    expect(removeCreditsFromSource(s, "penny-1", 2)).toBe(1);
+    expect(creditsOnSource(s, "penny-1")).toBe(0);
   });
 });

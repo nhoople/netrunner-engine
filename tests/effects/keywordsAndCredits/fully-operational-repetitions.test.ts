@@ -20,6 +20,7 @@ import { describe, expect, it } from "vitest";
 import type { GameState } from "../../../src/index.js";
 import { anyOrder } from "../../helpers/choices.js";
 import {
+  act,
   corpInstall,
   endTurn,
   newGame,
@@ -110,6 +111,22 @@ describe("Fully Operational counts matching remotes after the first time through
     expectIceInstalled(s);
     expect(times).toBe(3);
     expect(s.corp.credits).toBe(start.corp.credits - 1 + 4);
+  });
+
+  it("each time asks the same two things in the same order", () => {
+    const asked: { id: string; label: string }[][] = [];
+    let s = play(board(true), FULLY_OPERATIONAL);
+    while (s.pendingChoice?.sourceId === FULLY_OPERATIONAL) {
+      asked.push(
+        s.pendingChoice.options.map(({ id, label }) => ({ id, label })),
+      );
+      s = act(s, optionFor(s, GAIN));
+    }
+    const time = (name: string) => [
+      { id: `fo-gain:${name}`, label: GAIN },
+      { id: `fo-draw:${name}`, label: DRAW },
+    ];
+    expect(asked).toEqual([time("first"), time("1")]);
   });
 
   it("control: no remote matches and the first draw finds no ice: nothing is repeated", () => {

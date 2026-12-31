@@ -382,6 +382,7 @@ export function fireScoreOrStealSideEffects(
     ...Object.values(state.servers)
       .flatMap((server) => [...server.root, ...server.ice])
       .filter((id) => installedAbilitiesActive(state, id)),
+    // Stryker disable next-line ArrayDeclaration: equivalent: an id that is no card has no such ability
     ...(abilitiesSuppressed(state, scoredOrStolenId) ? [] : [scoredOrStolenId]),
   ]);
 

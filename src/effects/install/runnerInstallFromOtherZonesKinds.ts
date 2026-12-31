@@ -979,6 +979,7 @@ function paulesCafeDiscount(state: GameState): number {
     return (
       c?.type === "resource" &&
       Boolean(c.unique) &&
+      // Stryker disable next-line ArrayDeclaration: equivalent: a card with no subtypes is no connection either way
       (c.subtypes ?? []).includes("connection")
     );
   }).length;

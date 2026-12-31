@@ -237,7 +237,9 @@ export function firstFullBreakThisTurnBy(
   breakerId: string | null,
 ): boolean {
   if (
+    // Stryker disable next-line ConditionalExpression,LogicalOperator: equivalent: noteRunnerFullyBreak asks again for the breaker and its own ability
     !breakerId ||
+    // Stryker disable next-line OptionalChaining: equivalent: the breaker id is a card in state.cards
     !state.cards[breakerId]?.onFullyBreakOncePerTurn ||
     state.turn.onFullyBreakFiredIds.includes(breakerId)
   ) {

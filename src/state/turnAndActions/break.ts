@@ -570,8 +570,7 @@ export function markSubroutineBroken(
   sourceId: string | null,
   index: number,
 ): boolean {
-  const enc = state.run?.encounter;
-  if (!enc) return false;
+  const enc = state.run!.encounter!;
   const ice = state.cards[enc.iceId];
   if (
     !subroutineBrokenByRunner(enc, index) &&
@@ -583,6 +582,7 @@ export function markSubroutineBroken(
     enc.exemptPrintedBreaks = (enc.exemptPrintedBreaks ?? 0) + 1;
   }
   markSubroutineBrokenByRunner(enc, index, sourceId);
+  // Stryker disable next-line BooleanLiteral: equivalent: the trial drops the answer
   if (countingBreaks) return false;
   noteSubroutineBrokenOnApIce(state, enc.iceId);
   return noteFullyBroken(state);
@@ -595,6 +595,7 @@ export function markSubroutineBroken(
  */
 export function noteFullyBroken(
   state: GameState,
+  // Stryker disable next-line OptionalChaining: equivalent: every caller is in a run
   enc: Encounter | null | undefined = state.run?.encounter,
 ): boolean {
   if (!enc || enc.fullyBrokenByRunner || !allSubroutinesBrokenByRunner(enc)) {

@@ -19,7 +19,9 @@
  *   that all its subroutines are broken.
  */
 import { describe, expect, it } from "vitest";
+import { legalActions } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
+import { effectiveMaxHandSize } from "../../../src/state/continuous/handSize.js";
 import { anyOrder } from "../../helpers/choices.js";
 import {
   act,
@@ -29,12 +31,14 @@ import {
   optionFor,
   passRun,
   runnerInstall,
+  serverOf,
   startRun,
   takeListed,
   toCorpAction,
   toRunnerAction,
 } from "../../helpers/game.js";
 import { engineIdView } from "../../helpers/seatView.js";
+import { hostCard, putCard } from "../../helpers/setup.js";
 import { walk } from "../../helpers/walk.js";
 
 const HIPPO = "hippo-1";
@@ -231,5 +235,90 @@ describe("Hippo and a full break by a card that is not an icebreaker (CR 6.5.7a)
       abilityId: "quetzal-break",
     }).state;
     expectHippoOffer(s, "Ice Wall");
+  });
+});
+
+// Eli 1.0: "Lose [click]: Break 1 subroutine on this ice." Viktor 2.0: "Lose
+// [click][click]: Break up to 2 subroutines on this ice." Both have 2
+// subroutines. Valley Grid (upgrade): "Whenever the Runner fully breaks a
+// piece of ice protecting this server, they get -1 maximum hand size until
+// the beginning of your next turn." Hippo's ability is the active player's,
+// so it resolves first (CR 9.2.8b).
+describe("Fully breaking a bioroid by losing clicks is a full break like any other (card text; CR 6.5.7a)", () => {
+  /** The Runner, with Hippo, encounters `ice` protecting a remote that holds Valley Grid and `facedown`. */
+  function bioroid(ice: string, facedown?: string): GameState {
+    const other = facedown ?? "hedge-fund";
+    let s = newGame({ hq: ["valley-grid", ice, other] });
+    s.corp.credits = 30;
+    s = corpInstall(s, "valley-grid-1", "new");
+    const server = serverOf(s, "valley-grid-1");
+    s.cards["valley-grid-1"]!.rezzed = true;
+    if (facedown) s = corpInstall(s, `${facedown}-1`, { root: server });
+    s = corpInstall(s, `${ice}-1`, { ice: server });
+    putCard(s, "hippo", "runner:installed", { id: HIPPO });
+    return startRun(s, server, "encounter_ice", 0, { rez: [`${ice}-1`] });
+  }
+
+  it("2 subroutines at once, for [click][click]: Hippo is offered and Valley Grid takes 1", () => {
+    let s = bioroid("viktor-2-0");
+    const before = effectiveMaxHandSize(s, "runner");
+    s = act(s, { type: "break_bioroid_subroutines", subIndexes: [0, 1] });
+    expectHippoOffer(s, "Viktor 2.0");
+    s = act(s, optionFor(s, "Decline"));
+    expect(effectiveMaxHandSize(s, "runner")).toBe(before - 1);
+  });
+
+  it("1 at a time, each after the window a facedown card in the server's root opens: only the second break offers Hippo and lets Valley Grid take 1 (CR 9.2.9c)", () => {
+    let s = bioroid("eli-1-0", "tyrs-hand");
+    const before = effectiveMaxHandSize(s, "runner");
+    const breakSub = (subIndex: number) => {
+      s = act(s, { type: "break_bioroid_subroutine", subIndex });
+      expect(s.pendingSubroutineBreak).toBeTruthy();
+      s = act(s, { type: "pass_window" }); // the Runner
+      s = act(s, { type: "pass_window" }); // the Corp
+      expect(s.run!.encounter!.broken[subIndex]).toBe(true);
+    };
+    breakSub(0);
+    expect(hippoAsks(s)).toBe(false);
+    expect(effectiveMaxHandSize(s, "runner")).toBe(before);
+    s = walk(s, (x) =>
+      legalActions(x).some((a) => a.type === "break_bioroid_subroutine"),
+    );
+    breakSub(1);
+    expectHippoOffer(s, "Eli 1.0");
+    s = act(s, optionFor(s, "Decline"));
+    expect(effectiveMaxHandSize(s, "runner")).toBe(before - 1);
+  });
+});
+
+// Matryoshka (icebreaker): "Interface -> X[credit], turn 1 hosted copy of
+// Matryoshka facedown: Break X subroutines."
+describe("Working out how large Matryoshka's X may be breaks nothing (card text; CR 1.16.1, 6.5.7a)", () => {
+  it("breaking 1 of Enigma's 2 subroutines offers nothing; breaking the other is the turn's first full break", () => {
+    let s = newGame({ hq: ["enigma"] });
+    s = corpInstall(s, "enigma-1", { ice: "hq" });
+    putCard(s, "hippo", "runner:installed", { id: HIPPO });
+    putCard(s, "matryoshka", "runner:installed", { id: "mat-1" });
+    for (const id of ["mat-a", "mat-b"]) {
+      hostCard(s, "matryoshka", "mat-1", { id });
+      s.cards[id]!.faceup = true;
+    }
+    s.runner.credits = 10;
+    s = startRun(s, "hq", "encounter_ice", 0, { rez: ["enigma-1"] });
+    const useBreak = () =>
+      (s = act(s, {
+        type: "use_paid_ability",
+        cardId: "mat-1",
+        abilityId: "matryoshka-break",
+      }));
+    useBreak();
+    expect(s.pendingChoice?.sourceId).toBe("mat-1");
+    s = act(s, { type: "choose_option", optionId: "break:1" });
+    expect(s.run!.encounter!.broken).toEqual([true, false]);
+    expect(hippoAsks(s)).toBe(false);
+    expect(s.turn.outermostIceFullyBrokenThisTurn).toBeFalsy();
+    // With 1 unbroken subroutine left, X can only be 1: nothing is asked.
+    useBreak();
+    expectHippoOffer(s, "Enigma");
   });
 });

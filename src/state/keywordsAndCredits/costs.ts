@@ -594,6 +594,7 @@ function returnSetAsideCredits(state: GameState): void {
   const aside = state.resolvingSetAsideCredits;
   state.resolvingSetAsideCredits = undefined;
   state.pendingTrashSetAsideCredits = undefined;
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: log text only; tests check the state, not the log (log-reading baseline)
   if (!aside || aside.count <= 0) return;
   log(
     state,
@@ -864,6 +865,7 @@ export function payCost(
           `Set aside ${n} power counter(s) from ${source.title} (CR ${CR.trashAbilityKeepsHosted.number}).`,
         );
       }
+      // Stryker disable next-line ConditionalExpression: equivalent: the credits leave the card with it anyway, and only an ability that counts them reads the number set aside
       if (state.pendingTrashSetAsideCredits?.sourceId === source.id) {
         state.pendingTrashSetAsideCredits = undefined;
         state.resolvingSetAsideCredits = {

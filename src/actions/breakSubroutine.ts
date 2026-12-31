@@ -201,6 +201,7 @@ export function breakSubroutine(
   if (chiyashiN > 0) {
     // A facedown card has no subtypes (CR 8.1.4a).
     const hasAi = state.runner.installed.some((id) =>
+      // Stryker disable next-line ArrayDeclaration: equivalent: a card with no subtypes is not an AI either way
       (withCharacteristics(state, id)?.subtypes ?? []).includes("ai"),
     );
     if (hasAi) {

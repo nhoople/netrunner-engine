@@ -17,6 +17,7 @@
 import { describe, expect, it } from "vitest";
 import { applyAction, legalActions } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
+import { CR } from "../../../src/timing/labels.js";
 import { expectStateDelta, snapshot } from "../../effects/kind-coverage.js";
 import {
   act,
@@ -80,6 +81,12 @@ describe("Long-Term Investment: no take ability below 8 hosted credits (card tex
       for (const action of atEight) {
         const result = applyAction(s, action);
         expect(result.ok, JSON.stringify(action)).toBe(false);
+        if (!result.ok) {
+          expect(result.error).toBe(
+            "Long-Term Investment does not have that ability now.",
+          );
+          expect(result.cites).toEqual([CR.staticGrant]);
+        }
         expect(s.corp.clicks).toBe(before.corp.clicks);
         expect(s.corp.credits).toBe(before.corp.credits);
         expect(s.cards[LTI]!.hostedCredits).toBe(credits);

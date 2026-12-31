@@ -542,6 +542,7 @@ export function applyBreakKinds(
       }
       const fully = markSubroutineBroken(state, sourceId, idx);
       log(state, `${source.title} — Runner breaks 1 subroutine.`);
+      // Stryker disable next-line ObjectLiteral: equivalent: no ice with this kind has a "whenever the Runner fully breaks this ice" ability of its own
       if (fully) noteRunnerFullyBreak(state, sourceId, { iceId });
       return { ok: true };
     }

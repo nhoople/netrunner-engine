@@ -298,6 +298,7 @@ function armTrashSetAsideCredits(
   cost: CostSpec,
 ): void {
   state.pendingTrashSetAsideCredits = undefined;
+  // Stryker disable next-line ConditionalExpression: equivalent: only trashing the source as the cost reads the mark
   if (!cost.trashSelf) return;
   state.pendingTrashSetAsideCredits = { sourceId: card.id };
 }
