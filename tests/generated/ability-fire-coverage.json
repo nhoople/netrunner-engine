@@ -704,7 +704,7 @@
     "corporate-town#1": 9,
     "corporate-troubleshooter#0": 3,
     "corporate-war#0": 4,
-    "corroder#1": 131,
+    "corroder#1": 132,
     "corsair#1": 1,
     "cortex-lock#0": 1,
     "cortez-chip#0": 9,
@@ -987,7 +987,7 @@
     "front-company#3": 3,
     "fujii-asset-retrieval#0": 1,
     "fujii-asset-retrieval#1": 1,
-    "fully-operational#0": 8,
+    "fully-operational#0": 9,
     "funhouse#0": 37,
     "funhouse#1": 13,
     "gabriel-santiago-consummate-professional#1": 2,
@@ -1374,9 +1374,9 @@
     "masterwork-v37#2": 10,
     "masterwork-v37#3": 7,
     "masvingo#1": 6,
-    "matryoshka#2": 3,
+    "matryoshka#2": 4,
     "matryoshka#3": 7,
-    "matryoshka#4": 4,
+    "matryoshka#4": 5,
     "matryoshka#5": 1,
     "mausolus#1": 3,
     "mausolus#2": 3,
@@ -1912,7 +1912,7 @@
     "strike-fund#0": 1,
     "strike-fund#1": 10,
     "study-guide#2": 8,
-    "sub-boost#0": 10,
+    "sub-boost#0": 11,
     "subcontract#1": 43,
     "subliminal-messaging#0": 4,
     "success#2": 7,
@@ -2098,7 +2098,7 @@
     "valentao#2": 19,
     "valentina-ferreira-carvalho#1": 6,
     "valentina-ferreira-carvalho#2": 5,
-    "valley-grid#0": 2,
+    "valley-grid#0": 4,
     "vamadeva#2": 3,
     "vamp#1": 17,
     "vampyronassa#0": 3,
@@ -8013,7 +8013,7 @@
         "class": "paid",
         "name": "corroder-pump",
         "area": "area 11",
-        "tests": 131,
+        "tests": 132,
         "sweeps": 5
       }
     ],
@@ -11134,7 +11134,7 @@
         "ability": "fully-operational#0",
         "class": "play",
         "area": "area 11",
-        "tests": 8,
+        "tests": 9,
         "sweeps": 3
       }
     ],
@@ -15309,7 +15309,7 @@
         "class": "conditional",
         "name": "When your turn begins, turn each hosted card faceup.",
         "area": "area 11",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 2
       },
       {
@@ -15325,7 +15325,7 @@
         "class": "paid",
         "name": "matryoshka-break",
         "area": "area 11",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 6
       },
       {
@@ -21133,7 +21133,7 @@
         "class": "play",
         "name": "Host this operation on a rezzed piece of ice as a condition counter with \"Host ice gains barrier and gains '[subroutine] End the run.' after its other subroutines.\"",
         "area": "area 1",
-        "tests": 10,
+        "tests": 11,
         "sweeps": 2
       }
     ],
@@ -23155,7 +23155,7 @@
         "ability": "valley-grid#0",
         "class": "conditional",
         "area": "area 11",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 1
       }
     ],

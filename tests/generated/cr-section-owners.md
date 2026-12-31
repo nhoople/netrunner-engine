@@ -47,8 +47,8 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.12 | Objects | area 2 |  | 86 | 248 | 83 |
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 167 | 400 | 114 |
 | 1.14 | Ownership and Control | area 11 |  | 115 | 368 | 137 |
-| 1.15 | Targets | area 11 |  | 89 | 496 | 153 |
-| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 494 | 1731 | 329 |
+| 1.15 | Targets | area 11 |  | 89 | 497 | 153 |
+| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 494 | 1732 | 330 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 46 | 114 | 50 |
 | 1.18 | Advancing Cards | area 12 |  | 29 | 114 | 42 |
 | 1.19 | Trashing | area 1 |  | 128 | 112 | 63 |
@@ -102,11 +102,11 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.2 | Position | area 2 |  | 158 | 292 | 56 |
 | 6.3 | Initiation | area 14 |  | 27 | 77 | 22 |
 | 6.4 | Approach Ice | area 14 |  | 10 | 15 | 6 |
-| 6.5 | Encounter Ice | area 11 |  | 148 | 205 | 62 |
+| 6.5 | Encounter Ice | area 11 |  | 148 | 214 | 63 |
 | 6.6 | Movement | area 14 |  | 9 | 27 | 10 |
 | 6.7 | Success | area 14 |  | 72 | 151 | 51 |
 | 6.8 | Run Ends Phase | area 14 |  | 63 | 92 | 33 |
-| 6.9 | Steps of a Run | area 14 |  | 156 | 768 | 196 |
+| 6.9 | Steps of a Run | area 14 |  | 156 | 769 | 197 |
 | 7.1 | Accessing Cards | area 8 |  | 176 | 441 | 120 |
 | 7.2 | Steps of Accessing a Card | area 8 |  | 24 | 90 | 47 |
 | 7.3 | Breaching Servers | area 8 |  | 149 | 434 | 101 |
@@ -121,17 +121,17 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.7 | Searching for Cards | area 13 |  | 251 | 578 | 84 |
 | 8.8 | Swapping Cards | area 3 |  | 103 | 247 | 47 |
 | 9.1 | General | fidelity |  | 167 | 515 | 133 |
-| 9.2 | Timing and Priority | fidelity |  | 237 | 673 | 189 |
+| 9.2 | Timing and Priority | fidelity |  | 237 | 675 | 190 |
 | 9.3 | Interpreting Card Text | fidelity |  | 101 | 272 | 101 |
 | 9.4 | Static Abilities | standardization |  | 11 | 73 | 16 |
-| 9.5 | Paid Abilities | area 11 |  | 153 | 139 | 58 |
+| 9.5 | Paid Abilities | area 11 |  | 153 | 140 | 58 |
 | 9.6 | Conditional Abilities | fidelity |  | 322 | 761 | 181 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 9 | 2 |
-| 9.8 | Subroutines | area 11 |  | 55 | 124 | 24 |
+| 9.8 | Subroutines | area 11 |  | 55 | 127 | 24 |
 | 9.9 | Interrupts and Replacement Effects | fidelity |  | 250 | 427 | 94 |
 | 9.10 | Lingering Effects | standardization |  | 93 | 97 | 35 |
 | 9.11 | Identifying Instructions | fidelity |  | 50 | 155 | 61 |
-| 9.12 | Other Rules and Terminology | standardization |  | 208 | 728 | 161 |
+| 9.12 | Other Rules and Terminology | standardization |  | 208 | 729 | 161 |
 | 10.1 | General | reference |  | 28 | 73 | 36 |
 | 10.2 | Information | area 4 |  | 465 | 1818 | 320 |
 | 10.3 | Checkpoints | fidelity |  | 302 | 458 | 121 |
