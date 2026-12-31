@@ -2150,5 +2150,107 @@
     "rule": "10.8.3",
     "area": "area 11",
     "note": "No One Home traces and the Runner may spend credits to raise their link. The engine resolves the trace by itself, so the Runner is not asked and keeps the credit. The prevention and Thunder Art Gallery's install are as read"
+  },
+  {
+    "batch": "area-15",
+    "case": "9.1.2a-restore-archer-two-copies",
+    "observations": [
+      {
+        "key": "offer::zone(Archer B)",
+        "expected": "archives",
+        "engine": "removed"
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.1.2a",
+    "area": "round 2",
+    "note": "Restore removes the other copies only after its rez. The engine removes them while the Corp still chooses the agenda to forfeit for Archer"
+  },
+  {
+    "batch": "area-15",
+    "case": "1.16.4c-reanimation-amazon-archer",
+    "observations": [
+      {
+        "key": "decline-amazon::legal(pay)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "decline-amazon::chooser(pay)",
+        "expected": "corp",
+        "engine": "none"
+      },
+      {
+        "key": "decline-amazon::choice.source",
+        "expected": "Reanimation Protocol",
+        "engine": "none"
+      },
+      {
+        "key": "pay::rezzed(Archer)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "pay::count(Hostile Takeover,corp-score)",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "pay::count(Hostile Takeover,removed)",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "pay::corp.score",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "pay::corp.badPublicity",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.16.4c",
+    "area": "round 2",
+    "note": "The Corp declines Amazon Industrial Zone's rez, which is not Reanimation Protocol's. The engine then never asks for Archer's additional cost, so Reanimation Protocol does not rez it"
+  },
+  {
+    "batch": "area-15",
+    "case": "1.13.12-jemison-hosted-installed-ice",
+    "observations": [
+      {
+        "key": "rez::legal(choose)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "rez::targets",
+        "expected": [
+          "Awakening Center",
+          "Corporate Town",
+          "Enforcer 1.0"
+        ],
+        "engine": [
+          "Awakening Center",
+          "Corporate Town"
+        ]
+      },
+      {
+        "key": "choose::counters(Enforcer 1.0,advancement)",
+        "expected": 2,
+        "engine": 0
+      },
+      {
+        "key": "choose::rezzed(Corporate Town)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.13.2",
+    "area": "area 12",
+    "note": "Ice installed onto Awakening Center is an installed card, so Jemison Astronautics may put its counters there. The engine lists only cards in a server's root or protecting a server"
   }
 ]
