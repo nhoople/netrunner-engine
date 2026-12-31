@@ -6,8 +6,11 @@
  *   bash ../.claude/scripts/heavy.sh --label "engine push gate" -- node scripts/push-gate.mjs
  *   node scripts/push-gate.mjs --check [<rev>]
  *
- * The run (a heavy job: run it through heavy.sh, in the background) does, in
- * order, and goes on after a failure so one run names every failure:
+ * The run (a heavy job: run it through heavy.sh, in the background) does the
+ * quick steps first, 1 to 3, and goes on after a failure so one run names
+ * every quick failure. The suite takes most of the time, so it runs only when
+ * all of them passed: on 2026-12-31 four runs in nine failed, each on
+ * something the quick steps catch, and each still ran the whole suite.
  *
  * 1. `npm run prepare-data`, so vendor/ matches the pins of this tree. It
  *    stamps the time it fetched in vendor/cr-data/PIN.json, a tracked file:
@@ -17,11 +20,14 @@
  * 2. Rewrites the generated tables the suite checks, where they are stale:
  *    CR section owners, CR example coverage, CR subrule coverage (its
  *    baseline only shrinks or regroups) and the mutation nights.
- * 3. The whole suite (`vitest run`), recording the abilities each test
+ * 3. All at once, the repo checks (format:check, lint, typecheck,
+ *    typecheck:tests, knip) and the bookkeeping tests: the parts of the
+ *    suite that check the repo, its CR citations and its card flag list
+ *    rather than play.
+ * 4. The whole suite (`vitest run`), recording the abilities each test
  *    resolved, as CI's test shards do.
- * 4. Regenerates ability fire coverage from those records
+ * 5. Regenerates ability fire coverage from those records
  *    (scripts/update-ability-fire.ts --from), as CI's `generated` job does.
- * 5. The repo checks: format:check, lint, typecheck, typecheck:tests, knip.
  *
  * A step may only rewrite files under tests/generated/ and tests/baselines/,
  * and the mutation nights table in docs/mutation-scores.md (nothing else in
@@ -40,7 +46,7 @@
  *
  * Test: tests/repo/push-gate.test.ts.
  */
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import {
   closeSync,
   copyFileSync,
@@ -123,7 +129,8 @@ export function worktreeTree(cwd) {
 /** The steps of a run. `out` is the folder for the suite's ability fire records. */
 export function defaultSteps(out) {
   const npx = (...args) => ["npx", ...args];
-  return [
+  const check = (name) => ({ name, cmd: ["npm", "run", name], together: true });
+  const quick = [
     {
       name: "prepare-data",
       cmd: ["npm", "run", "prepare-data"],
@@ -147,21 +154,37 @@ export function defaultSteps(out) {
         UPDATE_MUTATION_NIGHTS: "1",
       },
     },
+    ...["format:check", "lint", "typecheck", "typecheck:tests", "knip"].map(
+      check,
+    ),
+    {
+      name: "bookkeeping tests",
+      cmd: npx(
+        "vitest",
+        "run",
+        "tests/repo",
+        "tests/cr-citations",
+        "tests/state/cardFlags/card-flag-inventory.test.ts",
+        // The checks beside them slow them down. The suite holds them to the
+        // usual limit.
+        "--testTimeout=30000",
+      ),
+      together: true,
+    },
+  ];
+  return [
+    ...quick,
     {
       name: "suite",
       cmd: npx("vitest", "run"),
       env: { ABILITY_FIRE_OUT: out },
+      after: quick.map((step) => step.name),
     },
     {
       name: "ability fire coverage",
       cmd: npx("tsx", "scripts/update-ability-fire.ts", "--from", out),
       after: "suite",
     },
-    { name: "format:check", cmd: ["npm", "run", "format:check"] },
-    { name: "lint", cmd: ["npm", "run", "lint"] },
-    { name: "typecheck", cmd: ["npm", "run", "typecheck"] },
-    { name: "typecheck:tests", cmd: ["npm", "run", "typecheck:tests"] },
-    { name: "knip", cmd: ["npm", "run", "knip"] },
   ];
 }
 
@@ -204,12 +227,51 @@ function linksOn(cwd, folder) {
     .filter((path) => isLink(join(cwd, path)));
 }
 
+/** Runs a step with its output in `logFile`: whether it passed, and how long it took. */
+async function runStep(step, cwd, logFile) {
+  const started = Date.now();
+  writeFileSync(logFile, `\n===== ${step.name}: ${step.cmd.join(" ")}\n`, {
+    flag: "a",
+  });
+  const kept = (step.restore ?? []).map((rel) => {
+    const file = join(cwd, rel);
+    return { file, bytes: existsSync(file) ? readFileSync(file) : null };
+  });
+  const fd = openSync(logFile, "a");
+  const code = await new Promise((done) => {
+    const child = spawn(step.cmd[0], step.cmd.slice(1), {
+      cwd,
+      env: { ...process.env, ...step.env },
+      stdio: ["ignore", fd, fd],
+    });
+    child.once("error", (error) => {
+      writeFileSync(logFile, `${error.message}\n`, { flag: "a" });
+      done(1);
+    });
+    child.once("close", done);
+  });
+  closeSync(fd);
+  for (const { file, bytes } of kept)
+    if (bytes) writeFileSync(file, bytes);
+    else rmSync(file, { force: true });
+  return {
+    name: step.name,
+    status: code === 0 ? "pass" : "fail",
+    seconds: Math.round((Date.now() - started) / 1000),
+  };
+}
+
 /**
- * Runs the steps in `cwd` and records the result. A step whose `after` step
- * failed is skipped. Returns the record. Throws before the first step when a
+ * Runs the steps in `cwd` and records the result. Steps in a row marked
+ * `together` run at once. A step is skipped unless every step its `after`
+ * names passed. Returns the record. Throws before the first step when a
  * folder a step fills is a link or holds one.
  */
-export function runGate({ cwd, steps, log = (line) => console.log(line) }) {
+export async function runGate({
+  cwd,
+  steps,
+  log = (line) => console.log(line),
+}) {
   const links = new Set(
     steps.flatMap((step) => step.fills ?? []).flatMap((f) => linksOn(cwd, f)),
   );
@@ -227,44 +289,47 @@ export function runGate({ cwd, steps, log = (line) => console.log(line) }) {
     `Push gate at ${commit.slice(0, 12)}, tree ${source.slice(0, 12)}. Full output: ${logFile}`,
   );
   const results = [];
-  for (const step of steps) {
-    const blocked =
-      step.after &&
-      results.find((r) => r.name === step.after)?.status !== "pass";
-    if (blocked) {
-      results.push({ name: step.name, status: "skipped", seconds: 0 });
-      log(`- ${step.name}: skipped (${step.after} did not pass)`);
-      continue;
+  const report = (result, output) => {
+    results.push(result);
+    log(`- ${result.name}: ${result.status} (${result.seconds}s)`);
+    if (result.status === "fail")
+      for (const line of output.trimEnd().split("\n").slice(-30))
+        log(`    ${line}`);
+  };
+  const parts = mkdtempSync(join(tmpdir(), "push-gate-log-"));
+  try {
+    for (let i = 0; i < steps.length;) {
+      const batch = [steps[i++]];
+      while (batch[0].together && steps[i]?.together) batch.push(steps[i++]);
+      const ready = batch.filter((step) => {
+        const missing = [step.after ?? []]
+          .flat()
+          .filter(
+            (name) => results.find((r) => r.name === name)?.status !== "pass",
+          );
+        if (missing.length === 0) return true;
+        results.push({ name: step.name, status: "skipped", seconds: 0 });
+        log(`- ${step.name}: skipped (${missing.join(", ")} did not pass)`);
+        return false;
+      });
+      if (ready.length === 1) {
+        const result = await runStep(ready[0], cwd, logFile);
+        report(result, readFileSync(logFile, "utf8"));
+        continue;
+      }
+      // Each writes its own file, so their lines do not mix in the log.
+      const part = (n) => join(parts, `${i}-${n}`);
+      const done = await Promise.all(
+        ready.map((step, n) => runStep(step, cwd, part(n))),
+      );
+      done.forEach((result, n) => {
+        const output = readFileSync(part(n), "utf8");
+        writeFileSync(logFile, output, { flag: "a" });
+        report(result, output);
+      });
     }
-    const started = Date.now();
-    writeFileSync(logFile, `\n===== ${step.name}: ${step.cmd.join(" ")}\n`, {
-      flag: "a",
-    });
-    const kept = (step.restore ?? []).map((rel) => {
-      const file = join(cwd, rel);
-      return { file, bytes: existsSync(file) ? readFileSync(file) : null };
-    });
-    const fd = openSync(logFile, "a");
-    const run = spawnSync(step.cmd[0], step.cmd.slice(1), {
-      cwd,
-      env: { ...process.env, ...step.env },
-      stdio: ["ignore", fd, fd],
-    });
-    closeSync(fd);
-    for (const { file, bytes } of kept)
-      if (bytes) writeFileSync(file, bytes);
-      else rmSync(file, { force: true });
-    const seconds = Math.round((Date.now() - started) / 1000);
-    const status = run.status === 0 ? "pass" : "fail";
-    results.push({ name: step.name, status, seconds });
-    log(`- ${step.name}: ${status} (${seconds}s)`);
-    if (status === "fail") {
-      const tail = readFileSync(logFile, "utf8")
-        .trimEnd()
-        .split("\n")
-        .slice(-30);
-      for (const line of tail) log(`    ${line}`);
-    }
+  } finally {
+    rmSync(parts, { recursive: true, force: true });
   }
   const tree = worktreeTree(cwd);
   const changed = changedBetween(cwd, source, tree);
@@ -448,7 +513,7 @@ if (resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) {
   }
   const out = mkdtempSync(join(tmpdir(), "push-gate-ability-fire-"));
   try {
-    const record = runGate({ cwd, steps: defaultSteps(out) });
+    const record = await runGate({ cwd, steps: defaultSteps(out) });
     const { code, text } = verdict(record);
     console.log(text);
     process.exitCode = code;

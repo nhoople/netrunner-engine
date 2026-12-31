@@ -6,8 +6,10 @@ export interface GateStep {
   name: string;
   cmd: string[];
   env?: Record<string, string>;
-  /** Skip this step unless the named step passed. */
-  after?: string;
+  /** Skip this step unless each named step passed. */
+  after?: string | string[];
+  /** Run at once with the steps next to it that say so too. */
+  together?: boolean;
   /** Files put back as they were before the step ran. */
   restore?: string[];
   /** Folders the step writes files into: the gate does not start when one is a link or holds one. */
@@ -39,7 +41,7 @@ export declare function runGate(options: {
   cwd: string;
   steps: GateStep[];
   log?: (line: string) => void;
-}): GateRecord;
+}): Promise<GateRecord>;
 export declare function verdict(record: GateRecord): {
   code: number;
   text: string;
