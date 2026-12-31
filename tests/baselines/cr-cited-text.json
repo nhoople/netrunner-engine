@@ -1122,6 +1122,7 @@
     "10.8.6b": "A checkpoint occurs.",
     "10.8.6c": "The Corp may spend credits to increase the trace strength.",
     "10.8.6d": "The Runner may spend credits to increase their link strength.",
+    "10.8.6e": "The trace is determined to be successful or unsuccessful.",
     "10.8.6f": "The trace is complete.",
     "10.9": "Load and Empty",
     "10.9.1": "To load a card with counters is to place those counters on that card. A card is empty when it is no longer hosting any counters of a type that were previously loaded onto it.",

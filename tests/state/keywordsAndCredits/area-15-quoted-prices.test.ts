@@ -186,7 +186,7 @@ describe("a quoted price is the price paid (CR 1.16.1, 1.16.2)", () => {
     expect(s.runner.credits).toBe(9);
   });
 
-  it("a double operation is quoted at its play cost and 1 additional click (CR 10.13.3a)", () => {
+  it("a double operation is quoted at its play cost and 1 additional click (CR 1.16.10)", () => {
     const s = newGame({ hq: ["blue-level-clearance", "hedge-fund"] });
     const price = (id: string) => [
       playPrice(s, s.cards[id]!),

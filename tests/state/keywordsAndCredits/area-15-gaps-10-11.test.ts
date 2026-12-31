@@ -388,6 +388,31 @@ describe("Sneakdoor Beta moves the run onto the mark, or off it, as it succeeds 
     });
   }
 
+  /** The credits Info Bounty gives for a run with Sneakdoor Beta, and for a basic run on Archives after it if `again`. */
+  function bountyFrom(mark: ServerId, again = false): number {
+    let s = start(
+      ["hedge-fund", "hedge-fund", "hedge-fund"],
+      ["sneakdoor-beta", "info-bounty"],
+    );
+    s = endTurn(play(s, s.corp.hand[0]!));
+    for (const id of [SNEAKDOOR, INFO_BOUNTY]) s = runnerInstall(s, id);
+    s = endTurn(s);
+    s = withMark(mark, () => runnerTurn(s, false));
+    const before = s.runner.credits;
+    s = finishRun(sneak(s)).s;
+    if (again) s = basicRun(s, "archives").s;
+    return s.runner.credits - before;
+  }
+
+  it("the mark is HQ: the run is on HQ when it ends and HQ was breached, so Info Bounty gives 2 credits (CR 6.1.2b, 9.6.5c)", () => {
+    expect(bountyFrom("hq")).toBe(2);
+  });
+
+  it("the mark is Archives: the run is on HQ when it ends, so Info Bounty gives nothing, and a later basic run on Archives gives its 2 credits (CR 6.1.2b, 9.6.5c)", () => {
+    expect(bountyFrom("archives")).toBe(0);
+    expect(bountyFrom("archives", true)).toBe(2);
+  });
+
   it("the mark is HQ: Backstitching cannot bypass ice protecting Archives, since Archives is still the attacked server (CR 6.1.2b)", () => {
     let offered = false;
     let met = false;
