@@ -288,7 +288,7 @@ const massDriverNPot: Driver = (r) => {
   const b = new Board(r, "runner", 12);
   const nPot = b.ice("n-pot", "hq");
   const quandary = b.ice("quandary", "hq");
-  b.s.servers.hq!.ice = [quandary, nPot];
+  setZone(b.s, "server:hq:ice", [quandary, nPot]);
   b.rig("hippo");
   const driver = b.rig("mass-driver");
   let s = walk(run(b.s, "hq"), inEncounter(quandary));
