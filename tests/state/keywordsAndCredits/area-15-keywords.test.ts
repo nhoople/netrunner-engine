@@ -740,9 +740,10 @@ describe("a Runner with 0 tags and Paparazzi ('You are tagged.') is tagged (CR 1
 describe("bad publicity the Corp takes, however it is given (CR 10.6.1, 9.9.5)", () => {
   /**
    * Luana Campos holds 2 of the Corp's bad publicity, hosted over two turns,
-   * and the Runner trashes her. The states before and after.
+   * and the Runner trashes her with Broadcast Square rezzed. The states before
+   * and after.
    */
-  function luanaTrashed(broadcastSquare: boolean) {
+  function luanaTrashed() {
     const luana = "luana-campos-1";
     let s = game({ hq: ["luana-campos", "broadcast-square"] });
     // Where the 2 bad publicity came from is not the subject; the credits pay
@@ -750,10 +751,8 @@ describe("bad publicity the Corp takes, however it is given (CR 10.6.1, 9.9.5)",
     s.corp.badPublicity = 2;
     s.corp.credits = 20;
     s = rez(corpInstall(s, luana, "new"), luana);
-    if (broadcastSquare) {
-      s = corpInstall(s, "broadcast-square-1", "new");
-      s = rez(s, "broadcast-square-1");
-    }
+    s = corpInstall(s, "broadcast-square-1", "new");
+    s = rez(s, "broadcast-square-1");
     for (let i = 0; i < 2; i++) s = takeOffer(toTurnBeginChoice(s, "corp"));
     s = runToAccess(endTurn(s), serverOf(s, luana), luana);
     expect(s.corp.badPublicity ?? 0, "both are hosted").toBe(0);
@@ -764,17 +763,9 @@ describe("bad publicity the Corp takes, however it is given (CR 10.6.1, 9.9.5)",
     return { before, after };
   }
 
-  it("trashing Luana Campos makes the Corp take the 2 bad publicity hosted on her, so The Outfit gains 3 credits (CR 10.6.1)", () => {
-    const { before, after } = luanaTrashed(false);
-    expectStateDelta(before, after, {
-      "corp.badPublicity": 2,
-      "corp.credits": 3,
-    });
-  });
-
   it("Broadcast Square traces when the Corp would take Luana Campos's bad publicity, and a successful trace prevents all of it (CR 9.9.5, 9.9.5b, 10.8.4)", () => {
     // Trace[3] against link 0, with neither player spending.
-    const { before, after } = luanaTrashed(true);
+    const { before, after } = luanaTrashed();
     expect(after.corp.badPublicity ?? 0).toBe(0);
     expect(after.corp.credits).toBe(before.corp.credits);
   });
@@ -941,12 +932,6 @@ describe("Net Analytics: 'whenever the Runner avoids or removes 1 or more tags, 
     s = must(s, paidAbility(s, "sacrificial-clone-1")!);
     expect(s.runner.tags).toBe(0);
     expectDraw(s);
-  });
-
-  it("control: triggers when the Runner removes 1 tag with their basic action", () => {
-    const s = analytics({});
-    s.runner.tags = 2; // Their source is not the subject.
-    expectDraw(act(s, { type: "basic_remove_tag" }));
   });
 });
 

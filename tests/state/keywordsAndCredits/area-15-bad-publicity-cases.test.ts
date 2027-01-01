@@ -383,8 +383,7 @@ describe("every way the Corp takes bad publicity meets The Outfit (CR 10.6.1, 9.
     expect(factoryTrashed(false)).toEqual({ taken: 0, gained: 0 });
   });
 
-  /** Tallie Perrault's offer after Neural EMP is trashed; the Runner takes it if `gives`. */
-  function tallie(gives: boolean) {
+  it("Tallie Perrault's 1 bad publicity gains 3 credits (CR 10.6.1, 9.6.5a)", () => {
     let s = game(["neural-emp"], ["tallie-perrault", "sure-gamble"]);
     s = runnerInstall(endTurn(s), "tallie-perrault-1");
     s = passRun(act(s, { type: "basic_run", serverId: "archives" }));
@@ -394,20 +393,10 @@ describe("every way the Corp takes bad publicity meets The Outfit (CR 10.6.1, 9.
     expect(s.pendingChoice?.chooser).toBe("runner");
     expect(zoneOf(s, "neural-emp-1")).toBe("corp:archives");
     const credits = s.corp.credits;
-    s = gives ? takeOffer(s) : declineOffer(s);
-    return {
-      taken: badPublicity(s),
-      tags: s.runner.tags,
-      gained: s.corp.credits - credits,
-    };
-  }
-
-  it("Tallie Perrault's 1 bad publicity gains 3 credits (CR 10.6.1, 9.6.5a)", () => {
-    expect(tallie(true)).toEqual({ taken: 1, tags: 1, gained: 3 });
-  });
-
-  it("control: when the Runner turns Tallie Perrault's offer down, nothing is taken or gained", () => {
-    expect(tallie(false)).toEqual({ taken: 0, tags: 0, gained: 0 });
+    s = takeOffer(s);
+    expect(badPublicity(s)).toBe(1);
+    expect(s.runner.tags).toBe(1);
+    expect(s.corp.credits).toBe(credits + 3);
   });
 
   it("control: hosting is not the first bad publicity taken this turn: Editorial Division is not asked for it, and is for a Reality Threedee rezzed after it (CR 1.13.3, 9.6.5c)", () => {

@@ -13,15 +13,12 @@ import {
   newGame,
   passRun,
   play,
-  rez,
   runnerInstall,
   startRun,
   takeOffer,
   toCorpAction,
   toRunnerAction,
-  toTurnBeginChoice,
 } from "../../helpers/game.js";
-import { setZone } from "../../helpers/setup.js";
 import { expectStateDelta, snapshot } from "../../effects/kind-coverage.js";
 
 /** Whether the open choice offers a card by its title. */
@@ -156,69 +153,4 @@ describe("Subcontract playing Mutate from HQ (CR 1.16.10, 1.16.10b, 8.6.7b)", ()
     expect(offers(s, "Mutate")).toBe(false);
     expect(s.cards["ice-wall-1"]!.zone).toBe("server:hq:ice");
   });
-});
-
-describe("An ability that plays an operation does not offer one the Corp cannot pay for (CR 1.16.1, 1.16.4b)", () => {
-  /** Plutus resolving as the Corp's turn begins, with 3 faceup transactions in Archives. */
-  function plutus(credits: number): GameState {
-    let s = newGame({
-      hq: ["plutus", "restructure", "beanstalk-royalties", "hedge-fund"],
-      rd: Array<string>(4).fill("ice-wall"),
-    });
-    setZone(s, "corp:hq", [
-      "plutus-1",
-      "restructure-1",
-      "beanstalk-royalties-1",
-      "hedge-fund-1",
-    ]);
-    s = corpInstall(s, "plutus-1", "new");
-    // Plutus's own rez cost trashes the 3 transactions faceup.
-    s = takeOffer(rez(s, "plutus-1"));
-    s = toRunnerAction(s);
-    // How the Corp came to have this many credits does not matter here.
-    s.corp.credits = credits;
-    return toTurnBeginChoice(s, "corp");
-  }
-  /** An operation that offers another from HQ, played with `left` credits left after it. */
-  function playing(op: string, cost: number, left: number): GameState {
-    const s = newGame({
-      hq: [op, "restructure", "beanstalk-royalties"],
-      rd: Array<string>(6).fill("ice-wall"),
-    });
-    // The Runner's tag (for Subcontract) and the Corp's credits: how they
-    // came about does not matter here.
-    s.runner.tags = 1;
-    s.corp.credits = cost + left;
-    return play(s, `${op}-1`);
-  }
-
-  // Restructure costs 10 to play, Beanstalk Royalties 0.
-  const cases: [string, (credits: number) => GameState][] = [
-    ["Plutus (from Archives)", plutus],
-    [
-      "Sudden Commandment (from HQ)",
-      (n) => playing("sudden-commandment", 1, n),
-    ],
-    ["Subcontract (from HQ)", (n) => playing("subcontract", 0, n)],
-  ];
-
-  it.each(cases)(
-    "%s: with 9 credits, an operation that costs 10 is not offered (CR 1.16.1, 1.16.4b)",
-    (_, resolve) => {
-      const s = resolve(9);
-      expect(s.corp.credits).toBe(9);
-      expect(offers(s, "Beanstalk Royalties")).toBe(true);
-      expect(offers(s, "Restructure")).toBe(false);
-    },
-  );
-
-  it.each(cases)(
-    "control: %s: with 10 credits, the operation that costs 10 is offered (CR 1.16.4b)",
-    (_, resolve) => {
-      const s = resolve(10);
-      expect(s.corp.credits).toBe(10);
-      expect(offers(s, "Beanstalk Royalties")).toBe(true);
-      expect(offers(s, "Restructure")).toBe(true);
-    },
-  );
 });

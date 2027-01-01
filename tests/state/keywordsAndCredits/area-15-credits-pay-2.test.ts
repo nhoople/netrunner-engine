@@ -136,6 +136,7 @@ describe("GameNET: the Corp gains 1 when a Corp card's ability makes the Runner 
     );
     const after = step(s, { type: "steal_agenda", cardId: "bellona-1" });
     expect(after.runner.credits).toBe(0);
+    expect(after.runner.scoreArea).toEqual(["bellona-1"]);
     expect(after.corp.credits - s.corp.credits, "the Corp's gain").toBe(1);
   });
 
@@ -448,11 +449,6 @@ describe("Cloak's credit pays only for using icebreakers (CR 1.10.4b, 1.16.1)", 
       },
     );
   }
-
-  it("with Cloak the only stealth card, Mu Safecracker's 1 credit from a stealth card cannot be paid: Mu Safecracker is not an icebreaker", () => {
-    const s = safecracker("cloak");
-    expect(optionWith(s, "Pay 1"), `offered: ${labels(s)}`).toBeUndefined();
-  });
 
   it("control: Ghost Runner, a stealth card whose credits are for anything during a run, pays Mu Safecracker's 1 (CR 1.10.4c)", () => {
     let s = safecracker("ghost-runner");

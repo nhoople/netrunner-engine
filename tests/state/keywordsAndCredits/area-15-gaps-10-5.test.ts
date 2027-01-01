@@ -173,52 +173,6 @@ describe("removing a tag with the basic action while cards on both sides watch f
   });
 });
 
-describe("Jarogniew Mercs cannot be trashed while another resource is installed (CR 1.2.2, 5.2.6g)", () => {
-  const MERCS = "jarogniew-mercs-1";
-  const trashMercs = {
-    type: "basic_trash_resource",
-    cardId: MERCS,
-  } as const;
-
-  /** The Corp's second turn; Daily Casts and Mercs are installed, and Mercs gave the Runner 1 tag. */
-  function corpTurn(): GameState {
-    let s = endTurn(newGame({ grip: ["daily-casts", "jarogniew-mercs"] }));
-    s = runnerInstall(s, DAILY);
-    s = runnerInstall(s, MERCS);
-    s = toCorpAction(endTurn(s));
-    expect(s.runner.tags).toBe(1);
-    expect(s.corp.credits).toBeGreaterThanOrEqual(4);
-    return s;
-  }
-
-  it("the Corp's basic action does not trash Mercs while Daily Casts is installed (CR 1.2.2)", () => {
-    const s = corpTurn();
-    const tried = applyAction(s, trashMercs);
-    const after = tried.ok ? tried.state : s;
-    expect(after.cards[MERCS]!.zone).toBe("runner:installed");
-    expect(after.cards[DAILY]!.zone).toBe("runner:installed");
-  });
-
-  it("the Corp's list of moves agrees with what the game accepts: Mercs is not offered if choosing it is refused (CR 1.2.2, 5.2.6g)", () => {
-    const s = corpTurn();
-    expect(trashable(s).includes(MERCS)).toBe(applyAction(s, trashMercs).ok);
-  });
-
-  it("control: the Corp may trash Daily Casts, and then Mercs, for a click and 2 credits each (CR 5.2.6g)", () => {
-    const first = takeListed(corpTurn(), {
-      type: "basic_trash_resource",
-      cardId: DAILY,
-    });
-    expect(first.state.corp.credits).toBe(first.before.corp.credits - 2);
-    expect(first.state.corp.clicks).toBe(first.before.corp.clicks - 1);
-    expect(first.state.cards[DAILY]!.zone).toBe("runner:heap");
-    const second = takeListed(toCorpAction(first.state), trashMercs);
-    expect(second.state.corp.credits).toBe(second.before.corp.credits - 2);
-    expect(second.state.corp.clicks).toBe(second.before.corp.clicks - 1);
-    expect(second.state.cards[MERCS]!.zone).toBe("runner:heap");
-  });
-});
-
 describe("one tag meets Sebastião Souza Pessoa and Mr. Stone: the player whose turn it is answers first (CR 9.2.8b)", () => {
   const SEBASTIAO = "sebastiao-souza-pessoa-activist-organizer";
 

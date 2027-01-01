@@ -327,6 +327,7 @@ describe("a run whose costs cannot all be paid is not begun, and nothing is aske
 
   it("control: Bribery on R&D costs only its X, up to the whole pool (CR 1.16.2c)", () => {
     const asked = act(twoIce("bribery", 1), playOn("bribery-1", "rd"));
+    expect(asked.pendingChoice?.chooser).toBe("runner");
     expect(asked.pendingChoice?.options.map((o) => o.label)).toEqual([
       "X = 0",
       "X = 1",

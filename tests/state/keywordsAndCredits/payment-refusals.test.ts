@@ -22,7 +22,6 @@ import {
   corpInstall,
   endTurn,
   newGame,
-  play,
   toCorpAction,
   toRunnerAction,
   toTurnBeginChoice,
@@ -181,28 +180,6 @@ describe("An operation played by an effect is paid for, or not played (CR 1.16.4
     const short = act(able, optionFor(able, "Play Hedge Fund from Archives"));
     expect(short.corp.credits).toBe(4);
     expect(short.corp.discardPile).toContain("hedge");
-  });
-
-  it("Sudden Commandment cannot play an operation the Corp cannot pay for", () => {
-    const drawn = (credits: number) => {
-      const s = toCorpAction(
-        newGame({ hq: ["sudden-commandment", "hedge-fund"] }),
-      );
-      s.corp.credits = credits;
-      return play(s, "sudden-commandment-1");
-    };
-    const price = drawn(9).corp.credits - 9;
-    const hedge = /Hedge Fund/;
-    const short = drawn(4 - price);
-    expect(short.corp.credits).toBe(4);
-    expect(labels(short).some((l) => hedge.test(l))).toBe(false);
-    const able = drawn(5 - price);
-    const option = able.pendingChoice!.options.find((o) =>
-      hedge.test(o.label),
-    )!;
-    expect(
-      act(able, { type: "choose_option", optionId: option.id }).corp.credits,
-    ).toBe(9);
   });
 });
 

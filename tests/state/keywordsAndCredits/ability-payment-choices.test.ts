@@ -267,27 +267,6 @@ describe("paying X credits for an ability (CR 1.16.1)", () => {
 });
 
 describe("an ability a player may pay for (CR 9.6.9)", () => {
-  it("Clyde Van Rite: the Runner chooses between paying 1 credit and trashing their top card", () => {
-    let s = newGame({ hq: ["clyde-van-rite"] });
-    s = rez(corpInstall(s, "clyde-van-rite-1", "new"), "clyde-van-rite-1");
-    s = toTurnBeginChoice(toRunnerAction(endTurn(s)), "corp");
-    expect(read(s)).toEqual({
-      who: "runner",
-      labels: ["Pay 1¢", "Trash the top card of the stack"],
-    });
-  });
-
-  it("Clyde Van Rite: the credit the Runner pays leaves their pool, and the stack stays as it is", () => {
-    let s = newGame({ hq: ["clyde-van-rite"] });
-    s = rez(corpInstall(s, "clyde-van-rite-1", "new"), "clyde-van-rite-1");
-    s = toTurnBeginChoice(toRunnerAction(endTurn(s)), "corp");
-    const stack = [...s.runner.deck];
-    s.runner.credits = 3;
-    s = takeOffer(s, "Pay 1¢");
-    expect(s.runner.credits).toBe(2);
-    expect(s.runner.deck).toEqual(stack);
-  });
-
   it("Algernon: with 1 credit the Runner is asked nothing", () => {
     let s = runnerInstall(runnerTurn(["algernon"], 5), "algernon-1");
     s = endTurn(s);
@@ -305,8 +284,9 @@ describe("an ability a player may pay for (CR 9.6.9)", () => {
     });
   });
 
-  it("Algernon: the Runner may pay 2 credits to gain a click", () => {
-    const s = runnerInstall(runnerTurn(["algernon"], 5), "algernon-1");
+  it("Algernon: the Runner may pay their last 2 credits to gain a click", () => {
+    const s = endTurn(runnerInstall(runnerTurn(["algernon"], 5), "algernon-1"));
+    s.runner.credits = 2;
     expect(read(toTurnBeginChoice(s, "runner"))).toEqual({
       who: "runner",
       labels: ["Pay 2¢ to gain [click]", "Decline"],

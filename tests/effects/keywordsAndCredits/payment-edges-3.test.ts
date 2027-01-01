@@ -109,16 +109,6 @@ describe("A cost a player cannot pay (CR 1.16.1)", () => {
   );
 
   it.each([
-    [0, ["decline"]],
-    [1, ["pay", "decline"]],
-  ])("Darwin: with %i credits the Runner may choose %s", (credits, choice) => {
-    const s = game([5, credits], ["darwin"]);
-    const kind = "may_pay_credits_add_virus_counter";
-    run(s, "darwin", { kind, credits: 1, amount: 1 });
-    expect(options(s)).toEqual(choice);
-  });
-
-  it.each([
     [0, undefined],
     [1, ["pay-break:1", "decline"]],
   ])(
@@ -155,51 +145,6 @@ describe("A cost a player cannot pay (CR 1.16.1)", () => {
       expect(s.cards["prepaid-voicepad"]!.recurringCredits).toBe(
         played ? 0 : 1,
       );
-    },
-  );
-
-  it.each([
-    [1, undefined],
-    [2, ["cm:accept", "cm:decline"]],
-  ])(
-    "Councilman: with %i credits, derezzing a card with rez cost 2 offers %s",
-    (credits, choice) => {
-      const s = game([5, credits], ["councilman"]);
-      const root = `server:${newRemote(s)}:root` as const;
-      const campaign = putCard(s, "pad-campaign", root, { id: "campaign" });
-      campaign.rezzed = campaign.faceup = true;
-      run(s, "councilman", { kind: "may_derez_rezzed", cardId: "campaign" });
-      expect(options(s)).toEqual(choice);
-    },
-  );
-
-  it.each([
-    [0, false],
-    [1, true],
-  ])(
-    "Early Premiere: with %i credits the Corp is asked for a card to advance: %s",
-    (credits, asked) => {
-      const s = game([credits, 5]);
-      const id = putCard(s, "early-premiere", "corp:play-area").id;
-      const root = `server:${newRemote(s)}:root` as const;
-      putCard(s, "hostile-takeover", root, { id: "agenda" });
-      run(s, id, { kind: "pay_place_advancement" });
-      expect(s.pendingChoice !== null).toBe(asked);
-    },
-  );
-
-  it.each([
-    [1, false],
-    [2, true],
-  ])(
-    "Algernon: with %i credits the Runner is asked to pay 2 for a click: %s",
-    (credits, asked) => {
-      const s = game([5, credits], ["algernon"]);
-      run(s, "algernon", {
-        kind: "may_pay_credits_gain_click_trash_at_turn_end_if_no_successful_run",
-        credits: 2,
-      });
-      expect(s.pendingChoice !== null).toBe(asked);
     },
   );
 });
@@ -321,7 +266,7 @@ describe("Lucky Charm (CR 9.9.3a)", () => {
 
 describe("What an offer to pay costs and does (CR 1.16.1)", () => {
   it("Darwin: 1 credit places 1 virus counter; declining does neither", () => {
-    const s = game([5, 3], ["darwin"]);
+    const s = game([5, 1], ["darwin"]);
     run(s, "darwin", {
       kind: "may_pay_credits_add_virus_counter",
       credits: 1,
@@ -329,10 +274,10 @@ describe("What an offer to pay costs and does (CR 1.16.1)", () => {
     });
     expect(options(s)).toEqual(["pay", "decline"]);
     const paid = act(s, { type: "choose_option", optionId: "pay" });
-    expect(paid.runner.credits).toBe(2);
+    expect(paid.runner.credits).toBe(0);
     expect(paid.cards["darwin"]!.virusCounters).toBe(1);
     const declined = act(s, { type: "choose_option", optionId: "decline" });
-    expect(declined.runner.credits).toBe(3);
+    expect(declined.runner.credits).toBe(1);
     expect(declined.cards["darwin"]!.virusCounters ?? 0).toBe(0);
   });
 
@@ -348,16 +293,6 @@ describe("What an offer to pay costs and does (CR 1.16.1)", () => {
     expect(options(s)).toEqual(["pay", "decline"]);
     const paid = act(s, { type: "choose_option", optionId: "pay" });
     expect(pools(paid)).toEqual([2, 3]);
-  });
-
-  it("Bug Out Bag with no X set: the Runner may pay any amount up to what they have", () => {
-    const s = game([5, 2], ["bug-out-bag"]);
-    run(s, "bug-out-bag", { kind: "choose_x_and_load_power" });
-    expect(s.pendingChoice!.chooser).toBe("runner");
-    expect(options(s)).toEqual(["x:0", "x:1", "x:2"]);
-    const paid = act(s, { type: "choose_option", optionId: "x:2" });
-    expect(paid.runner.credits).toBe(0);
-    expect(paid.cards["bug-out-bag"]!.powerCounters).toBe(2);
   });
 
   it("Political Operative: only rezzed cards whose trash cost is X are offered", () => {

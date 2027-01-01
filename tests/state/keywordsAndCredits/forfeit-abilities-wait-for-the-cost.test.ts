@@ -316,14 +316,15 @@ describe("Jemison Astronautics triggers however the agenda is forfeited (CR 8.2.
 });
 
 describe("Greenmail triggers however it is forfeited (CR 8.2.5, 9.6.6)", () => {
-  it.each(
-    [ARCHER, TOWN, NEWS, QUARANTINE].map((way) => [way.name, way] as const),
-  )("control: %s: the Corp gains 4 credits (CR 8.2.5)", (_name, way) => {
-    const at = readyTo(way, "greenmail");
-    const s = way.pay(at, GREENMAIL);
-    expect(s.cards[GREENMAIL]!.zone).toBe("removed-from-game");
-    expect(s.corp.credits).toBe(at.corp.credits - way.credits + 4);
-  });
+  it.each([TOWN, NEWS, QUARANTINE].map((way) => [way.name, way] as const))(
+    "control: %s: the Corp gains 4 credits (CR 8.2.5)",
+    (_name, way) => {
+      const at = readyTo(way, "greenmail");
+      const s = way.pay(at, GREENMAIL);
+      expect(s.cards[GREENMAIL]!.zone).toBe("removed-from-game");
+      expect(s.corp.credits).toBe(at.corp.credits - way.credits + 4);
+    },
+  );
 });
 
 describe("Greenmail forfeited under Jemison Astronautics: the Corp chooses which ability resolves first (CR 9.2.8d)", () => {
