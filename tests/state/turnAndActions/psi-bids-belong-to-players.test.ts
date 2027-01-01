@@ -24,6 +24,7 @@ import {
   queryLegality,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
+import { actorSideForAction } from "../../../src/legality/priority.js";
 import {
   corpInstall,
   newGame,
@@ -161,6 +162,24 @@ describe("The Future Perfect accessed in HQ: each player selects their own bid (
       });
     },
   );
+});
+
+describe("Passing a player's idle windows asks whose move a bid is (CR 10.14.2)", () => {
+  it("every bid listed is its own player's there too, as in the legal-move list (CR 10.14.2)", () => {
+    const { points } = playPsi(accessFuturePerfect({ runner: 5, corp: 5 }), {
+      runner: 0,
+      corp: 0,
+    });
+    const owners = points.flatMap((s) =>
+      legalActions(s)
+        .filter((a) => a.type === BID.runner || a.type === BID.corp)
+        .map((a) => `${a.type}: ${actorSideForAction(a, s)}`),
+    );
+    expect([...new Set(owners)].sort()).toEqual([
+      "psi_corp_bid: corp",
+      "psi_runner_bid: runner",
+    ]);
+  });
 });
 
 describe("controls: the psi game is open and works as the rules say", () => {

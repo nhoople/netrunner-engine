@@ -25,6 +25,7 @@ export function applyGainKinds(
       }
       let gained = types.size;
       if (types.has("agenda")) gained += 2;
+      // Stryker disable next-line StringLiteral: equivalent: with no side named the gain goes to the source card's own side, and only a Corp card does this
       return grantAbilityCredits(ctx, "corp", gained);
     }
 
@@ -131,6 +132,7 @@ export function applyGainKinds(
         return { ok: true };
       }
       const n = ice.advancementCounters ?? 0;
+      // Stryker disable next-line StringLiteral: equivalent: with no side named the gain goes to the source card's own side, and only a Corp card does this
       return grantAbilityCredits(ctx, "corp", n);
     }
 
@@ -156,6 +158,7 @@ export function applyGainKinds(
         log(state, `${source.title} — no R&D accesses this run.`);
         return { ok: true };
       }
+      // Stryker disable next-line StringLiteral: equivalent: with no side named the gain goes to the source card's own side, and only a Runner card does this
       return grantAbilityCredits(ctx, "runner", n);
     }
     default:

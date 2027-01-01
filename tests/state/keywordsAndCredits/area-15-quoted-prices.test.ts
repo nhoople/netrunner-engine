@@ -407,6 +407,25 @@ describe("a quoted price is the price paid (CR 1.16.1, 1.16.2)", () => {
     expect(runActionPrice(after, "rd").clicks).toBe(1);
   });
 
+  it("Cold Site Server: a run on its server is quoted with [click] and 1 credit for each of its power counters, and takes them (CR 1.16.10b, 6.3.2b)", () => {
+    let s = newGame({ hq: ["cold-site-server"] });
+    s = corpInstall(s, "cold-site-server-1", { root: "hq" });
+    s = structuredClone(toRunnerAction(endTurn(s)));
+    const upgrade = s.cards["cold-site-server-1"]!;
+    upgrade.rezzed = true;
+    upgrade.faceup = true;
+    upgrade.powerCounters = 2;
+    s.runner.credits = 9;
+    expect(runActionPrice(s, "hq")).toEqual({
+      clicks: 3,
+      credits: 2,
+      more: [],
+    });
+    const after = act(s, { type: "basic_run", serverId: "hq" });
+    expect(s.runner.clicks - after.runner.clicks).toBe(3);
+    expect(s.runner.credits - after.runner.credits).toBe(2);
+  });
+
   it("Always Be Running and Enhanced Login Protocol: the first run is quoted with its additional click before the Runner is asked about it, and saying yes takes it (CR 1.16.10, 9.12.3e)", () => {
     let s = newGame({
       hq: ["enhanced-login-protocol"],

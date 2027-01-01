@@ -632,6 +632,7 @@ export function applyKeywordAndCreditKinds(
         `Biased Reporting — Corp gains ${gainAmt}¢ (${remaining} ${t}(s) remain).`,
       );
       // A card ability's gain goes through the gain procedure (NASX sees it).
+      // Stryker disable next-line StringLiteral: equivalent: with no side named the gain goes to the source card's own side, and only a Corp card does this
       return grantAbilityCredits(ctx, "corp", gainAmt);
     }
     case "gain_credits_equal_to_last_purged_viruses": {
@@ -645,6 +646,7 @@ export function applyKeywordAndCreditKinds(
     }
     case "gain_credits_equal_to_runner_credits": {
       const n = creditsInPool(state, "runner");
+      // Stryker disable next-line StringLiteral: equivalent: with no side named the gain goes to the source card's own side, and only a Corp card does this
       return grantAbilityCredits(ctx, "corp", n);
     }
 
@@ -693,6 +695,7 @@ export function applyKeywordAndCreditKinds(
       const agendaId = (state.turn as { lastScoredOrStolenAgendaId?: string })
         .lastScoredOrStolenAgendaId;
       const pts = agendaId ? (state.cards[agendaId]?.agendaPoints ?? 0) : 0;
+      // Stryker disable next-line StringLiteral: equivalent: with no side named the gain goes to the source card's own side, and only a Runner card does this
       return grantAbilityCredits(ctx, "runner", pts);
     }
 
