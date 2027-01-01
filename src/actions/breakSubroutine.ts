@@ -1,6 +1,7 @@
 /**
  * Breaking ice subroutines, including bioroid break and the Tyrs Hand interrupt.
  */
+import { passInterruptPriority } from "../state/turnAndActions/interruptPriority.js";
 import { withCharacteristics } from "../state/visibility/facedown.js";
 import {
   canSpendCredits,
@@ -22,7 +23,6 @@ import { withCostCheckpoint } from "../legality/checkpoints.js";
 import {
   ensurePriorityWindow,
   nestPriorityAfterAbility,
-  breakInterruptPriorityHolder,
 } from "../legality/priority.js";
 import { evalEffect, maybeFireFluxFirstBreakCharge } from "../effects/eval.js";
 import { fireAfterBreakSubroutineHooks } from "../effects/turnAndActions/breakAndPlayHooks.js";
@@ -408,26 +408,13 @@ export function passInBreakInterrupt(state: GameState): ApplyResult {
       CR.encounterBreakPaw,
     ]);
   }
-  if (pending.passedTo) return finalizePendingSubroutineBreak(state, false);
-  const holder = breakInterruptPriorityHolder(pending, state);
-  pending.priorityHolder = holder === "corp" ? "runner" : "corp";
-  pending.passedTo = true;
+  if (passInterruptPriority(pending, state))
+    return finalizePendingSubroutineBreak(state, false);
   log(
     state,
     `Pass priority in the interrupt window → ${pending.priorityHolder} (CR ${CR.interruptWindowPriority.number}).`,
   );
   return ok(state);
-}
-
-/**
- * The player holding priority in the break interrupt window acted, so
- * they keep it, and a pass by either player no longer closes the window
- * until the other has had priority again (CR 9.2.9c).
- */
-export function noteActInBreakInterrupt(state: GameState): void {
-  if (state.pendingSubroutineBreak) {
-    state.pendingSubroutineBreak.passedTo = false;
-  }
 }
 
 /**

@@ -1,3 +1,5 @@
+import type { TraceState } from "../types/pendingChoices.js";
+import type { Side } from "../types/shared.js";
 import { gainCredits } from "../keywordsAndCredits/gainCredits.js";
 import { runnerLink } from "../keywordsAndCredits/link.js";
 import { FOR_TRACE } from "../keywordsAndCredits/creditSources.js";
@@ -71,15 +73,54 @@ export function startTrace(
   );
 }
 
+/**
+ * The player who spends for this trace next: the Corp, then the Runner, once
+ * each (CR 10.8.6c, 10.8.6d), or the Runner first when a card says so
+ * (Surveillance Sweep, CR 1.2.1). Null once both have.
+ */
+export function nextToSpendForTrace(trace: TraceState): Side | null {
+  const order: Side[] = trace.runnerSpendsFirst
+    ? ["runner", "corp"]
+    : ["corp", "runner"];
+  return (
+    order.find(
+      (side) =>
+        !(side === "corp" ? trace.corpSpendLocked : trace.runnerSpendLocked),
+    ) ?? null
+  );
+}
+
+/**
+ * Who carries the trace to its comparison (CR 10.8.6e). No rule asks a
+ * player to: it follows the last spend, so it is the move of the player who
+ * made it.
+ */
+export function lastToSpendForTrace(trace: TraceState): Side {
+  return trace.runnerSpendsFirst ? "corp" : "runner";
+}
+
+/** Why a trace move is out of order (CR 10.8.6c, 10.8.6d), or null. */
+export function traceOrderRefusal(
+  trace: TraceState,
+  move: "boost_trace" | "spend_link" | "resolve_trace",
+): string | null {
+  const next = nextToSpendForTrace(trace);
+  const needs =
+    move === "boost_trace" ? "corp" : move === "spend_link" ? "runner" : null;
+  if (next === needs) return null;
+  if (next === null) return "Both players have spent for this trace.";
+  return next === "corp"
+    ? "The Corp spends for this trace first."
+    : "The Runner spends for this trace first.";
+}
+
 export function boostTrace(state: GameState, credits: number): string | null {
   if (!state.trace) return "No trace in progress.";
-  if (state.trace.runnerSpendsFirst && !state.trace.runnerSpendLocked) {
-    return "The Runner spends for this trace first.";
-  }
   if (credits < 0) return "Cannot spend negative credits.";
   if (!spendCredits(state, "corp", credits, FOR_TRACE)) {
     return "Insufficient Corp credits.";
   }
+  state.trace.corpSpendLocked = true;
   state.trace.corpSpent += credits;
   log(
     state,
@@ -99,7 +140,7 @@ export function spendLink(state: GameState, amount: number): string | null {
   if (!spendCredits(state, "runner", amount, FOR_TRACE)) {
     return "Insufficient Runner credits.";
   }
-  if (state.trace.runnerSpendsFirst) state.trace.runnerSpendLocked = true;
+  state.trace.runnerSpendLocked = true;
   state.trace.runnerLinkSpent += amount;
   // Net Quarantine: Corp gains 1¢ for every 2¢ Runner spends for link.
   const netQuarantine = state.corp.scoreArea.find(

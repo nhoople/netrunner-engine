@@ -89,7 +89,7 @@
       "compares pool": 2
     },
     "src/legality/candidatePending.ts": {
-      "asks credits": 2,
+      "asks credits": 1,
       "compares pool": 1
     },
     "src/legality/candidateRun.ts": {

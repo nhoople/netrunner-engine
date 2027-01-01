@@ -1,3 +1,4 @@
+import { nextToSpendForTrace } from "../state/turnAndActions/trace.js";
 import { canPayAll } from "../state/keywordsAndCredits/payability.js";
 import { psiBids } from "../state/turnAndActions/psi.js";
 import { FOR_TRACE } from "../state/keywordsAndCredits/creditSources.js";
@@ -21,7 +22,7 @@ import {
 import { accessHiddenFromASeat } from "../state/visibility/seatVisibility.js";
 import { conditionalInterruptRequiresActiveAtOpen } from "../state/keywordsAndCredits/tags.js";
 import { applyTakes } from "./trial.js";
-import { breakInterruptPriorityHolder } from "./priority.js";
+import { interruptPriorityHolder } from "../state/turnAndActions/interruptPriority.js";
 import { stealCostParts, stealForbiddenThisAccess } from "../actions/access.js";
 import {
   midAccessActions,
@@ -78,24 +79,19 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
   }
 
   if (state.trace) {
-    const runnerFirst = Boolean(
-      state.trace.runnerSpendsFirst && !state.trace.runnerSpendLocked,
-    );
-    if (!runnerFirst) {
-      actions.push({ type: "boost_trace", credits: 0 });
-      const corpTraceCredits = creditsAvailable(state, "corp", FOR_TRACE);
-      if (corpTraceCredits > 0) {
-        for (let c = 1; c <= Math.min(corpTraceCredits, 5); c++) {
-          actions.push({ type: "boost_trace", credits: c });
-        }
+    // The Corp spends, then the Runner, each any amount they can pay
+    // (CR 10.8.2, 10.8.3, 10.8.6c-d); then the strengths are compared.
+    const spender = nextToSpendForTrace(state.trace);
+    if (spender === null) actions.push({ type: "resolve_trace" });
+    else {
+      const most = creditsAvailable(state, spender, FOR_TRACE);
+      for (let c = 0; c <= most; c++) {
+        actions.push(
+          spender === "corp"
+            ? { type: "boost_trace", credits: c }
+            : { type: "spend_link", amount: c },
+        );
       }
-      actions.push({ type: "resolve_trace" });
-    }
-    // Runner spends credits to raise link strength (CR 10.8.3 / 10.8.6d).
-    actions.push({ type: "spend_link", amount: 0 });
-    const linkCredits = creditsAvailable(state, "runner", FOR_TRACE);
-    for (let c = 1; c <= Math.min(linkCredits, 5); c++) {
-      actions.push({ type: "spend_link", amount: c });
     }
     // Flip Switch-class: trash to set base trace strength to 0.
     for (const id of state.runner.installed) {
@@ -241,10 +237,7 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
     actions.push({ type: "pass_window" });
     // Only the player holding priority acts (CR 9.2.9c); the Runner has
     // no ability for this window.
-    const holder = breakInterruptPriorityHolder(
-      state.pendingSubroutineBreak,
-      state,
-    );
+    const holder = interruptPriorityHolder(state.pendingSubroutineBreak, state);
     if (holder !== "corp") return actions;
     const ice = state.cards[state.pendingSubroutineBreak.iceId];
     const server = ice
@@ -282,25 +275,28 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
       }
       return actions;
     }
-    // No pass while a mandatory interrupt is still pending and relevant
-    // (CR 9.2.9f, 9.6.9b): Muresh Bodysuit.
+    // Only the player holding priority acts or passes (CR 9.2.9c); they
+    // cannot pass while a mandatory interrupt of theirs is still pending and
+    // relevant (CR 9.2.9f, 9.6.9b): Muresh Bodysuit.
+    const holder = interruptPriorityHolder(state.pendingDamage, state);
     if (pendingMandatoryDamageInterrupts(state).length === 0) {
       actions.push({ type: "accept_damage" });
     }
-    if (state.pendingDamage.preventByLoseAllClicks) {
+    if (holder === "runner" && state.pendingDamage.preventByLoseAllClicks) {
       if (state.runner.clicks > 0) {
         actions.push({ type: "prevent_damage_lose_all_clicks" });
       }
       return actions;
     }
-    if (!state.pendingDamage.interruptPawOnly) {
+    if (holder === "runner" && !state.pendingDamage.interruptPawOnly) {
       for (let a = 1; a <= state.pendingDamage.remaining; a++) {
         actions.push({ type: "prevent_damage", amount: a });
       }
     }
-    // Every damage interrupt relevant to this damage, both sides' (CR 9.9.3,
-    // 9.9.4d, 9.2.9c), by the one relevance check.
-    for (const { id } of damageInterruptCarriers(state)) {
+    // Every damage interrupt of theirs relevant to this damage (CR 9.9.3,
+    // 9.9.4d), by the one relevance check.
+    for (const { id, payer } of damageInterruptCarriers(state)) {
+      if (payer !== holder) continue;
       const card = state.cards[id];
       if (!card) continue;
       for (const ab of card.paidAbilities ?? []) {

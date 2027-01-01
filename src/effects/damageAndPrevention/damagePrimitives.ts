@@ -221,10 +221,9 @@ export function applyDamagePrimitive(
                 op: "do",
                 action: {
                   kind: "core_damage",
+                  // Cerebral Overwriter prints no prevention (CR 1.2.1): unlike
+                  // Mr. Hendrik, only the Runner's own interrupts answer this.
                   amount: damage,
-                  interactive: true,
-                  // Cerebral Overwriter prints no prevention (CR 1.2.1): unlike Mr. Hendrik,
-                  // the Runner cannot lose all clicks to prevent this damage.
                 },
               },
             ],
@@ -346,7 +345,6 @@ export function applyDamagePrimitive(
                 action: {
                   kind: "core_damage",
                   amount: iceCount,
-                  interactive: true,
                 },
               },
             ],

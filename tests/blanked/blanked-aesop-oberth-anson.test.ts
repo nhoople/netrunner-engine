@@ -98,7 +98,7 @@ describe("blanked Runner turn-begin and score triggers (CR 9.12.1d)", () => {
         s = score(s, "ar-enhanced-security-1");
         // The Corp spends nothing on the trace and the Runner no link:
         // trace strength 1 against link 1 fails (CR 10.4.4).
-        const traced = legalActions(s).some((a) => a.type === "resolve_trace");
+        const traced = legalActions(s).some((a) => a.type === "boost_trace");
         if (traced) {
           s = act(s, { type: "boost_trace", credits: 0 });
           s = act(s, { type: "spend_link", amount: 0 });

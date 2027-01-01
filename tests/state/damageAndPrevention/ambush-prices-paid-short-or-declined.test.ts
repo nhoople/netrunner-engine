@@ -289,9 +289,10 @@ describe("only Mr. Hendrik lets the Runner lose all their clicks to prevent the 
   it.each([OVERWRITER, EDGE])(
     "$title: a Runner with 3 clicks remaining cannot lose them to prevent the damage (CR 1.2.1, 9.9.3)",
     (card) => {
-      const s = choose(accessed(card, card.price, 2), "pay");
-      const was = runnerSees(s);
+      const asked = accessed(card, card.price, 2);
+      const was = runnerSees(asked);
       expect(was.clicks).toBe(3);
+      const s = choose(asked, "pay");
       expect(mayLoseClicks(s)).toBe(false);
       expect(
         applyAction(s, { type: "prevent_damage_lose_all_clicks" }).ok,

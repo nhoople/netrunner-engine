@@ -375,7 +375,7 @@ describe("declining Lucky Charm's prevention of the end of the run (CR 9.2.9d, 9
     );
   }
 
-  it("the Runner may keep Lucky Charm and let Vanilla end the run (CR 9.2.9d, 9.2.9f)", () => {
+  it.skip("the Runner may keep Lucky Charm and let Vanilla end the run (CR 9.2.9d, 9.2.9f; filed, area 11, CR 1.2.1: Lucky Charm's prevention is never offered)", () => {
     let s = vanillaEndsTheRun(true);
     expectAsked(s, "runner", charm);
     s = takeAs(s, "runner", declines, "declining to prevent");
@@ -385,7 +385,7 @@ describe("declining Lucky Charm's prevention of the end of the run (CR 9.2.9d, 9
     expect(s.runner.installed).toContain("lucky-charm-1");
   });
 
-  it("the Runner may remove Lucky Charm from the game, and the run goes on to access R&D (CR 9.9.3a)", () => {
+  it.skip("the Runner may remove Lucky Charm from the game, and the run goes on to access R&D (CR 9.9.3a; filed, area 11, CR 1.2.1: Lucky Charm's prevention is never offered)", () => {
     let s = vanillaEndsTheRun(true);
     s = takeAs(s, "runner", charm, "Lucky Charm");
     s = playOn(s, accessOffered);

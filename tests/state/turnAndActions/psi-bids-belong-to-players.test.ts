@@ -24,7 +24,7 @@ import {
   queryLegality,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
-import { actorSideForAction } from "../../../src/legality/priority.js";
+import { actorFor } from "../../../src/legality/query.js";
 import {
   corpInstall,
   newGame,
@@ -173,7 +173,7 @@ describe("Passing a player's idle windows asks whose move a bid is (CR 10.14.2)"
     const owners = points.flatMap((s) =>
       legalActions(s)
         .filter((a) => a.type === BID.runner || a.type === BID.corp)
-        .map((a) => `${a.type}: ${actorSideForAction(a, s)}`),
+        .map((a) => `${a.type}: ${actorFor(a, s)}`),
     );
     expect([...new Set(owners)].sort()).toEqual([
       "psi_corp_bid: corp",

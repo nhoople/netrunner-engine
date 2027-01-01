@@ -50,6 +50,12 @@ describe("CR G3 — trace Runner spends credits (10.8.3)", () => {
     s.corp.credits = 5;
     startTrace(s, "corp-id", 2, fx.giveTags(1), fx.gainCredits("runner", 1));
 
+    // The Corp spends first (CR 10.8.6c).
+    expect(legalActions(s).some((a) => a.type === "spend_link")).toBe(false);
+    s = must(s, { type: "boost_trace", credits: 1 });
+    expect(traceStrength(s)).toBe(3);
+    expect(s.corp.credits).toBe(4);
+
     expect(
       legalActions(s).some((a) => a.type === "spend_link" && a.amount === 3),
     ).toBe(true);
@@ -59,10 +65,6 @@ describe("CR G3 — trace Runner spends credits (10.8.3)", () => {
         .filter((a) => a.type === "spend_link")
         .map((a) => (a.type === "spend_link" ? a.amount : -1)),
     ).toEqual([0, 1, 2, 3, 4]);
-
-    s = must(s, { type: "boost_trace", credits: 1 });
-    expect(traceStrength(s)).toBe(3);
-    expect(s.corp.credits).toBe(4);
 
     s = must(s, { type: "spend_link", amount: 3 });
     expect(s.runner.credits).toBe(1);

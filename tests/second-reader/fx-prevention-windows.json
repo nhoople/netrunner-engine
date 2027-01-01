@@ -1,15 +1,36 @@
 {
   "batch": "fx-prevention-windows",
+  "title": "FX-prevention-windows: interrupt windows and traces, who is asked, in what order, and declining",
   "reader": {
-    "model": "claude-fable-5-2"
+    "model": "claude-fable-5-2",
+    "name": "Claude Fable 5.2"
   },
   "sources": {
     "cr": "v26.03",
     "cards": "v1.148.10"
   },
+  "scenarios": [
+    "9.2.9c-feedback-filter-unused",
+    "9.2.4c-feedback-filter-used-once",
+    "1.16.1-feedback-filter-unaffordable",
+    "9.2.9c-forger-unused",
+    "9.2.9c-zaibatsu-loyalty-unused",
+    "9.9.5-zaibatsu-loyalty-prevents",
+    "1.14.5-sacrificial-construct-unused",
+    "9.2.9d-lucky-charm-unused",
+    "9.1.8a-mr-hendrik-unrezzed",
+    "9.1.8a-mr-hendrik-rezzed",
+    "7.1.6-film-critic-declined",
+    "9.2.9c-tori-hanzo-feedback-filter",
+    "9.9.4c-tori-hanzo-after-feedback-filter",
+    "9.2.1-tori-hanzo-on-corp-turn",
+    "10.8.2-security-nexus",
+    "1.2.1-surveillance-sweep-runner-spends-first"
+  ],
   "cases": [
     {
       "id": "9.2.9c-feedback-filter-unused",
+      "example": "9.2.9c-feedback-filter-unused",
       "confidence": "derived",
       "rules": [
         "1.14.5",
@@ -145,6 +166,7 @@
     },
     {
       "id": "9.2.4c-feedback-filter-used-once",
+      "example": "9.2.4c-feedback-filter-used-once",
       "confidence": "derived",
       "rules": [
         "1.16.11a",
@@ -275,6 +297,7 @@
     },
     {
       "id": "1.16.1-feedback-filter-unaffordable",
+      "example": "1.16.1-feedback-filter-unaffordable",
       "confidence": "derived",
       "rules": [
         "1.16.1",
@@ -367,6 +390,7 @@
     },
     {
       "id": "9.2.9c-forger-unused",
+      "example": "9.2.9c-forger-unused",
       "confidence": "derived",
       "rules": [
         "1.16.11a",
@@ -473,6 +497,7 @@
     },
     {
       "id": "9.2.9c-zaibatsu-loyalty-unused",
+      "example": "9.2.9c-zaibatsu-loyalty-unused",
       "confidence": "derived",
       "rules": [
         "1.14.5",
@@ -610,6 +635,7 @@
     },
     {
       "id": "9.9.5-zaibatsu-loyalty-prevents",
+      "example": "9.9.5-zaibatsu-loyalty-prevents",
       "confidence": "derived",
       "rules": [
         "1.14.5",
@@ -723,6 +749,7 @@
     },
     {
       "id": "1.14.5-sacrificial-construct-unused",
+      "example": "1.14.5-sacrificial-construct-unused",
       "confidence": "derived",
       "rules": [
         "1.14.5",
@@ -825,6 +852,7 @@
     },
     {
       "id": "9.2.9d-lucky-charm-unused",
+      "example": "9.2.9d-lucky-charm-unused",
       "confidence": "derived",
       "rules": [
         "6.1.4",
@@ -907,6 +935,7 @@
     },
     {
       "id": "9.1.8a-mr-hendrik-unrezzed",
+      "example": "9.1.8a-mr-hendrik-unrezzed",
       "confidence": "derived",
       "rules": [
         "1.14.5",
@@ -1032,6 +1061,7 @@
     },
     {
       "id": "9.1.8a-mr-hendrik-rezzed",
+      "example": "9.1.8a-mr-hendrik-rezzed",
       "confidence": "derived",
       "rules": [
         "1.14.5",
@@ -1157,6 +1187,7 @@
     },
     {
       "id": "7.1.6-film-critic-declined",
+      "example": "7.1.6-film-critic-declined",
       "confidence": "derived",
       "rules": [
         "1.14.5",
@@ -1256,6 +1287,7 @@
     },
     {
       "id": "9.2.9c-tori-hanzo-feedback-filter#both-decline",
+      "example": "9.2.9c-tori-hanzo-feedback-filter",
       "confidence": "derived",
       "rules": [
         "1.14.5",
@@ -1401,6 +1433,7 @@
     },
     {
       "id": "9.2.9c-tori-hanzo-feedback-filter#tori-replaces",
+      "example": "9.2.9c-tori-hanzo-feedback-filter",
       "confidence": "derived",
       "rules": [
         "1.14.5",
@@ -1546,6 +1579,7 @@
     },
     {
       "id": "9.2.9c-tori-hanzo-feedback-filter#core-prevented",
+      "example": "9.2.9c-tori-hanzo-feedback-filter",
       "confidence": "derived",
       "rules": [
         "1.14.5",
@@ -1677,6 +1711,7 @@
     },
     {
       "id": "9.9.4c-tori-hanzo-after-feedback-filter",
+      "example": "9.9.4c-tori-hanzo-after-feedback-filter",
       "confidence": "inferred",
       "rules": [
         "1.14.5",
@@ -1808,6 +1843,7 @@
     },
     {
       "id": "9.2.1-tori-hanzo-on-corp-turn",
+      "example": "9.2.1-tori-hanzo-on-corp-turn",
       "confidence": "derived",
       "rules": [
         "9.2.1",
@@ -1946,6 +1982,7 @@
     },
     {
       "id": "10.8.2-security-nexus#corp2-runner3",
+      "example": "10.8.2-security-nexus",
       "confidence": "derived",
       "rules": [
         "1.2.1",
@@ -2075,6 +2112,7 @@
     },
     {
       "id": "10.8.2-security-nexus#both-zero",
+      "example": "10.8.2-security-nexus",
       "confidence": "derived",
       "rules": [
         "1.2.1",
@@ -2204,6 +2242,7 @@
     },
     {
       "id": "10.8.2-security-nexus#corp7-runner7",
+      "example": "10.8.2-security-nexus",
       "confidence": "derived",
       "rules": [
         "1.2.1",
@@ -2333,6 +2372,7 @@
     },
     {
       "id": "1.2.1-surveillance-sweep-runner-spends-first",
+      "example": "1.2.1-surveillance-sweep-runner-spends-first",
       "confidence": "derived",
       "rules": [
         "1.2.1",

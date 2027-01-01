@@ -92,8 +92,8 @@ function take(s: GameState, wanted: Action): GameState {
 function runAndTakeTwoCoreDamage(s: GameState, remote: ServerId): GameState {
   s = take(toRunnerAction(s), { type: "basic_run", serverId: remote });
   s = passRun(s);
-  s = take(s, { type: "choose_option", optionId: "pay" });
-  return take(s, { type: "accept_damage" });
+  // Nobody can prevent the damage, so no one is asked (CR 9.2.9c).
+  return take(s, { type: "choose_option", optionId: "pay" });
 }
 
 /**

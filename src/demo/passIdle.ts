@@ -26,13 +26,10 @@
  * It reads the engine's own candidates, which include hidden cards, so it is
  * a test driver and not something a seat may see.
  */
+import { actorFor } from "../legality/query.js";
 import { applyAction } from "../actions/apply.js";
 import { collectCandidateActions } from "../legality/candidates.js";
-import {
-  actorSideForAction,
-  currentPriorityWindow,
-  isWindowAct,
-} from "../legality/priority.js";
+import { currentPriorityWindow, isWindowAct } from "../legality/priority.js";
 import { gripInsteadOfBreachCards } from "../state/access/gripInsteadOfBreach.js";
 import type { Action, StepResult } from "../state/types/actions.js";
 import type { GameState } from "../state/types/game.js";
@@ -55,7 +52,7 @@ function idle(state: GameState): boolean {
   const acts = collectCandidateActions(state).filter(isWindowAct);
   if (second)
     return !acts.some(
-      (action) => actorSideForAction(action, state) === frame.priorityHolder,
+      (action) => actorFor(action, state) === frame.priorityHolder,
     );
   return acts.length === 0;
 }

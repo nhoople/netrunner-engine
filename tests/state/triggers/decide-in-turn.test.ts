@@ -516,6 +516,39 @@ describe("an interrupt window on the Corp's turn, in a run made by An Offer You 
   });
 });
 
+describe("damage prevented down to 0 is still imminent, so a player with an interrupt on it is still asked (CR 9.9.7a)", () => {
+  it("Feedback Filter twice, then Prāna Condenser for the last 1: the Runner receives priority again at 0, and may pass (CR 9.2.9c, 9.9.7a)", () => {
+    let s = netDamage({
+      corp: "prana-condenser",
+      runner: "feedback-filter",
+      turn: "runner",
+    });
+    const before = snapshot(s);
+    s = pass(step(step(s, FILTER_NET), FILTER_NET));
+    expectPriority(s, "corp", [FILTER_NET]);
+    s = passIfAsked(step(s, PRANA_NET), "corp");
+    expect(getPublicView(s, "corp").pendingDamage?.remaining).toBe(0);
+    expectPriority(s, "runner", [PRANA_NET]);
+    s = pass(s);
+    expectStateDelta(before, s, { "corp.credits": 3, "runner.credits": -6 });
+    expectWindowClosed(s);
+  });
+
+  it("Feedback Filter three times: Tori Hanzō has no net damage left to replace, so the Corp is not asked (CR 9.9.4c)", () => {
+    let s = netDamage({
+      corp: "tori-hanzo",
+      runner: "feedback-filter",
+      turn: "runner",
+    });
+    const before = snapshot(s);
+    for (let i = 0; i < 3; i++) s = step(s, FILTER_NET);
+    expect(refused(s, TORI_CORE), "Tori Hanzō is refused").toBe(true);
+    s = pass(s);
+    expectStateDelta(before, s, { "runner.credits": -9 });
+    expectWindowClosed(s);
+  });
+});
+
 describe("control: only one player has an interrupt, so their one pass is enough (CR 9.2.9c)", () => {
   for (const [name, board] of [
     [

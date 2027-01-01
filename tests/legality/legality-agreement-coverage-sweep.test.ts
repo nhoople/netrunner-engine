@@ -495,13 +495,15 @@ describe("the agreement check finds every legal move: access and what follows it
   it("m. accessing Edge of World behind 2 ice: the Corp's pay choice, then 2 core damage pending (CR 10.4.2, 9.9.4)", () => {
     let s = newGame({
       hq: ["edge-of-world", "ice-wall", "ice-wall"],
-      grip: ["sure-gamble", "sure-gamble", "sure-gamble"],
+      grip: ["sure-gamble", "sure-gamble", "sure-gamble", "feedback-filter"],
     });
     s = corpInstall(s, "edge-of-world-1", "new");
     const remote = serverOf(s, "edge-of-world-1");
     s = corpInstall(s, "ice-wall-1", { ice: remote });
     s = corpInstall(s, "ice-wall-2", { ice: remote });
     s = toRunnerAction(s);
+    // Feedback Filter can prevent core damage, so the damage waits.
+    s = toRunnerAction(runnerInstall(s, "feedback-filter-1"));
     expect(s.corp.credits).toBeGreaterThanOrEqual(3);
     expect(s.runner.hand.length).toBeGreaterThanOrEqual(3);
     s = must(s, { type: "basic_run", serverId: remote });
@@ -515,8 +517,11 @@ describe("the agreement check finds every legal move: access and what follows it
     s = act(s, { type: "choose_option", optionId: "pay" });
     expect(s.pendingDamage).toMatchObject({ type: "core", remaining: 2 });
     sweep(s, [
-      { type: "prevent_damage", amount: 1 },
-      { type: "prevent_damage", amount: 2 },
+      {
+        type: "use_paid_ability",
+        cardId: "feedback-filter-1",
+        abilityId: "ff-core",
+      },
       { type: "accept_damage" },
     ]);
   });

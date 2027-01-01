@@ -5,8 +5,8 @@
     "rulings": 1461,
     "cards": 893,
     "superseded": 200,
-    "fullyTested": 967,
-    "partlyTested": 282,
+    "fullyTested": 969,
+    "partlyTested": 280,
     "filed": 167,
     "unreachable": 45,
     "uncited": 0
@@ -71,16 +71,16 @@
     {
       "type": "hardware",
       "rulings": 124,
-      "fullyTested": 82,
-      "partlyTested": 30,
+      "fullyTested": 83,
+      "partlyTested": 29,
       "filed": 8,
       "uncited": 0
     },
     {
       "type": "upgrade",
       "rulings": 110,
-      "fullyTested": 70,
-      "partlyTested": 29,
+      "fullyTested": 71,
+      "partlyTested": 28,
       "filed": 9,
       "uncited": 0
     },
@@ -211,7 +211,7 @@
     ],
     "airbladex-jsrf-ed#2": [
       "rulings-3b-hardware-1.test.ts › AirbladeX (JSRF Ed.): the Runner prevents both points on their turn, and Prāna Condenser gets no counter and the Corp no credits (ruling 2; CR 9.2.1)",
-      "rulings-3b-hardware-1.test.ts › AirbladeX (JSRF Ed.): on the Runner's turn only the Runner may prevent at first, and Prāna Condenser waits until they pass (ruling 2; filed, area 11, CR 9.2.9c: both players' preventions are listed at once)"
+      "rulings-3b-hardware-1.test.ts › AirbladeX (JSRF Ed.): on the Runner's turn only the Runner may prevent at first, and Prāna Condenser waits until they pass (ruling 2; CR 9.2.9c)"
     ],
     "airbladex-jsrf-ed#3": [
       "rulings-3b-hardware-1.test.ts › AirbladeX (JSRF Ed.): it may prevent Saisentan's encounter ability before a card type is named, and then none is and no trashed card adds damage (ruling 3)"
@@ -4710,10 +4710,10 @@
       "rulings-3c-identity-1.test.ts › Topan: with Feedback Filter as the first hardware of the turn, the Runner chooses whether Masterwork (v37)'s draw or the meat damage comes first, and both happen (ruling 1; filed, area 11, CR 9.2.8d: the damage is done at once and Masterwork never draws)"
     ],
     "tori-hanzo#3": [
+      "rulings-2-upgrade-1.test.ts › Tori Hanzō: on the Runner's turn the Runner has priority first, and once they prevent all of the net damage Tori can no longer replace it (ruling 3; CR 9.2.9c, 9.9.5a)",
+      "rulings-2-upgrade-1.test.ts › Tori Hanzō: on the Corp's turn (An Offer You Can't Refuse), the Corp decides on Tori before the Runner may prevent (ruling 3; CR 9.2.9c)",
       "rulings-2-upgrade-1.test.ts › Tori Hanzō: when the run's first net damage was replaced, Tori cannot be used on later net damage in that run (ruling 3)",
-      "rulings-2-upgrade-1.test.ts › Tori Hanzō: when the run's first net damage was all prevented, Tori cannot be used on later net damage in that run (ruling 3)",
-      "rulings-2-upgrade-1.test.ts › Tori Hanzō: on the Runner's turn, once the Runner prevents some of the net damage, Tori can no longer replace it (ruling 3; filed, area 11, CR 9.2.9c: simultaneous triggers are not ordered by the Runner)",
-      "rulings-2-upgrade-1.test.ts › Tori Hanzō: on the Corp's turn (An Offer You Can't Refuse), the Corp decides on Tori before the Runner may prevent (ruling 3; filed, area 11, CR 9.2.9c: simultaneous triggers are not ordered by the Runner)"
+      "rulings-2-upgrade-1.test.ts › Tori Hanzō: when the run's first net damage was all prevented, Tori cannot be used on later net damage in that run (ruling 3)"
     ],
     "toshiyuki-sakai#2": [
       "rulings-2-asset-2.test.ts › Toshiyuki Sakai: the swapped-in card is newly installed, Toshiyuki's access has ended, and the Runner may choose to access it or not (ruling 2; CR 7.4.6a)"
@@ -5243,7 +5243,6 @@
     "aggressive-secretary#3",
     "aghora#3",
     "aginfusion-new-miracles-for-a-new-world#4",
-    "airbladex-jsrf-ed#2",
     "airbladex-jsrf-ed#4",
     "always-have-a-backup-plan#1",
     "amelia-earhart#1",
@@ -5488,7 +5487,6 @@
     "thunder-art-gallery#1",
     "tithonium#1",
     "topan-ormas-leader#1",
-    "tori-hanzo#3",
     "toshiyuki-sakai#2",
     "tranquility-home-grid#1",
     "tranquility-home-grid#2",

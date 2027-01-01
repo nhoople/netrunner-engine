@@ -1,3 +1,9 @@
+import type { Side } from "../types/shared.js";
+import {
+  interruptPriorityHolder,
+  noteActWithInterruptPriority,
+  passInterruptPriority,
+} from "../turnAndActions/interruptPriority.js";
 import { placePowerCounters } from "../counters/powerCounters.js";
 import { loseClicks } from "../turnAndActions/clickHooks.js";
 import { creditUseOf } from "../keywordsAndCredits/creditSources.js";
@@ -127,11 +133,16 @@ export function isCoreDamageType(type: DamageType): boolean {
  * `damageInterruptRefusal`'s (CR 9.9.3); the cost check is a light one, so
  * this module need not import `costs.ts` (which imports `dealDamage`). With
  * no `pending`, it asks about the damage now imminent, as one of `damageType`
- * if given.
+ * if given. With a `side`, only that player's interrupts count.
+ *
+ * It reads open information only, so that which player is asked tells the
+ * other nothing (CR 10.2.2a): a cost paid from the grip (Monolith) is not
+ * checked here.
  */
 export function hasPayableDamageInterrupt(
   state: GameState,
   pendingOrType?: PendingDamage | DamageType,
+  side?: Side,
 ): boolean {
   const pending: PendingDamage | null =
     typeof pendingOrType === "object"
@@ -146,6 +157,7 @@ export function hasPayableDamageInterrupt(
           : null;
   if (!pending) return false;
   for (const { id, payer } of damageInterruptCarriers(state)) {
+    if (side && payer !== side) continue;
     const card = state.cards[id];
     if (!card) continue;
     for (const ab of card.paidAbilities ?? []) {
@@ -388,7 +400,7 @@ export function dealDamage(
       expectedEffects,
     };
 
-    if (state.activeSide === "corp") corpDamageInterruptsOnPass(state);
+    settleDamagePriority(state);
     log(
       state,
       `Pending ${state.pendingDamage.remaining} ${expectedEffects.damage?.type ?? type} damage from ${sourceId} (CR ${CR.sufferDamage.number}${
@@ -413,22 +425,54 @@ function increaseDamage(state: GameState, amount: number, by: number): number {
 }
 
 /**
- * The Runner passes priority in the damage window. A Corp interrupt that is
- * still to resolve (The Cleaners) resolves now, while the damage is still
- * imminent, even at 0 (CR 9.9.7f.ex1); the Runner then has priority
- * again if an interrupt of theirs is still relevant. Returns true when the
- * window stays open.
+ * Whether `side` has anything to do in the open damage window. Damage
+ * prevented down to 0 is still imminent, so interrupts on it still count
+ * (CR 9.9.7a).
  */
-export function corpDamageInterruptsOnPass(state: GameState): boolean {
+function mayActInDamageWindow(state: GameState, side: Side): boolean {
   const pending = state.pendingDamage;
-  if (!pending?.corpIncrease) return false;
-  const by = pending.corpIncrease;
-  pending.corpIncrease = undefined;
-  pending.remaining = increaseDamage(state, pending.remaining, by);
-  if (pending.expectedEffects?.damage) {
-    pending.expectedEffects.damage.amount = pending.remaining;
+  if (!pending) return false;
+  // The damage itself lets the Runner prevent it (Mr. Hendrik).
+  if (side === "runner" && !pending.interruptPawOnly) return true;
+  return hasPayableDamageInterrupt(state, pending, side);
+}
+
+/**
+ * Hand priority in the damage window to the next player who can act on it:
+ * the active player first, then back and forth (CR 9.2.9c). A player with
+ * nothing to do passes at once. A Corp interrupt that must resolve (The
+ * Cleaners) does so when the Corp receives priority (CR 9.2.9f), while the
+ * damage is still imminent, even at 0 (CR 9.9.7a.ex1). Returns true when a
+ * pass closes the window.
+ */
+function settleDamagePriority(state: GameState): boolean {
+  const pending = state.pendingDamage;
+  if (!pending) return true;
+  for (;;) {
+    const holder = interruptPriorityHolder(pending, state);
+    pending.priorityHolder = holder;
+    if (holder === "corp" && pending.corpIncrease) {
+      const by = pending.corpIncrease;
+      pending.corpIncrease = undefined;
+      pending.remaining = increaseDamage(state, pending.remaining, by);
+      if (pending.expectedEffects?.damage) {
+        pending.expectedEffects.damage.amount = pending.remaining;
+      }
+      noteActWithInterruptPriority(pending);
+    }
+    if (mayActInDamageWindow(state, holder)) return false;
+    if (passInterruptPriority(pending, state)) return true;
   }
-  return hasPayableDamageInterrupt(state, pending);
+}
+
+/**
+ * The player holding priority in the damage window passes (CR 9.2.9c).
+ * Returns true when the window closes and the damage is done.
+ */
+export function passDamagePriority(state: GameState): boolean {
+  const pending = state.pendingDamage;
+  if (!pending || passInterruptPriority(pending, state)) return true;
+  return settleDamagePriority(state);
 }
 
 export function resolveDamage(

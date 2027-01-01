@@ -137,8 +137,10 @@ describe("Edge of World", () => {
     );
     choose(s, "pay");
     expect(s.corp.credits).toBe(2);
-    expect(s.pendingDamage?.remaining).toBe(2);
-    expect(s.pendingDamage?.preventByLoseAllClicks ?? false).toBe(false);
+    // Nothing can prevent it, so it is suffered with no one asked.
+    expect(s.pendingDamage).toBeFalsy();
+    expect(s.runner.coreDamage).toBe(2);
+    expect(s.runner.clicks).toBe(3);
   });
 });
 

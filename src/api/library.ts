@@ -38,7 +38,7 @@ import { currentMark } from "../state/keywordsAndCredits/keywords.js";
 import { lingeringPlayAreaIds, objectZoneOf } from "../state/zones.js";
 import { isInstalled } from "../state/uninstallAndPosition/uninstall.js";
 import { STEPS, cursorFrom } from "../timing/graph.js";
-import { breakInterruptPriorityHolder } from "../legality/priority.js";
+import { interruptPriorityHolder } from "../state/turnAndActions/interruptPriority.js";
 import type { Action, Intent, StepResult } from "../state/types/actions.js";
 import type { GameConfig, GameState } from "../state/types/game.js";
 import type {
@@ -820,7 +820,7 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
       ? {
           iceId: state.pendingSubroutineBreak.iceId,
           subIndex: state.pendingSubroutineBreak.subIndex,
-          priorityHolder: breakInterruptPriorityHolder(
+          priorityHolder: interruptPriorityHolder(
             state.pendingSubroutineBreak,
             state,
           ),

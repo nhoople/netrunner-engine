@@ -1,5 +1,6 @@
 /** Open decisions the game waits on: traces, psi games, costs to pick, damage, tags and card choices. */
 
+import type { InterruptPriority } from "../turnAndActions/interruptPriority.js";
 import type { Effect } from "../../effects/ir/effect.js";
 import type { Action } from "./actions.js";
 import type { DamageType, Side } from "./shared.js";
@@ -21,7 +22,10 @@ export interface TraceState {
   netQuarantineLinkZero?: boolean;
   /** Surveillance Sweep: the Runner spends for this trace before the Corp. */
   runnerSpendsFirst?: boolean;
+  /** The Runner has spent for this trace, 0 included (CR 10.8.6d). */
   runnerSpendLocked?: boolean;
+  /** The Corp has spent for this trace, 0 included (CR 10.8.6c). */
+  corpSpendLocked?: boolean;
 }
 
 /** Cards a cost has its payer pick, and the action waiting on them. */
@@ -126,20 +130,10 @@ export interface PendingEndTheRun {
  * `prevent_pending_subroutine_break` Effect IR leaf; the dispatcher then
  * finalizes (does not mark the subroutine broken) instead of completing it.
  */
-export interface PendingSubroutineBreak {
+export interface PendingSubroutineBreak extends InterruptPriority {
   iceId: string;
   subIndex: number;
   prevented?: boolean;
-  /**
-   * Who holds priority in this interrupt window: the active player first
-   * (CR 9.2.9c). Left out, the active player.
-   */
-  priorityHolder?: Side;
-  /**
-   * The holder received priority from the other player's pass and has not
-   * acted since: their pass closes the window (CR 9.2.9c).
-   */
-  passedTo?: boolean;
   /** Live expected effects for this imminent break (CR 9.9.2). */
   expectedEffects?: ExpectedEffects;
 }
@@ -175,7 +169,7 @@ export interface PendingEffectContinuation {
   waitsForAbilities?: boolean;
 }
 
-export interface PendingDamage {
+export interface PendingDamage extends InterruptPriority {
   type: DamageType;
   remaining: number;
   sourceId: string;

@@ -1,7 +1,7 @@
 /**
- * The no-legal-move check (src/debug/noLegalMove.ts) reports an answered
- * offer that leaves neither player a legal move (CR 9.2.2, 9.2.4), and
- * nothing else. `tests/setup/invariants.ts` runs it after every action of
+ * The no-legal-move check (src/debug/noLegalMove.ts) reports a position
+ * where the game waits, or has just had its answer, and neither player has a
+ * legal move (CR 9.2.2, 9.2.4), and nothing else. `tests/setup/invariants.ts` runs it after every action of
  * every test, so a stuck game fails the test that played it.
  */
 import { beforeAll, describe, expect, it } from "vitest";
@@ -68,6 +68,33 @@ describe("noLegalMoveAfterAnswer", () => {
     expect(noLegalMoveAfterAnswer(before, stuck(asks))?.message).toBe(
       "no player has a legal move at corp.takeAction once the pendingChoice, pendingSabotage was answered",
     );
+  });
+
+  it("reports a question nobody can answer while it is still open (CR 9.2.2)", () => {
+    const asks = lateralGrowthAsks();
+    const s = structuredClone(asks);
+    s.pendingChoice!.options = [];
+    expect(noLegalMoveAfterAnswer(stuck(asks), s)).toEqual({
+      code: "NO_LEGAL_MOVE",
+      id: "corp",
+      message:
+        "no player has a legal move at corp.takeAction while the pendingChoice waits for an answer",
+      rules: ["9.2.2", "9.2.4"],
+    });
+  });
+
+  it("reports a question whose moves name no player, since neither seat is offered them (CR 9.2.9c, 1.14.5)", () => {
+    const asks = lateralGrowthAsks();
+    const s = structuredClone(asks);
+    expect(noLegalMoveAfterAnswer(asks, s)).toBeNull();
+    s.pendingChoice!.chooser = undefined as never;
+    expect(legalActions(s).length).toBeGreaterThan(0);
+    expect(noLegalMoveAfterAnswer(asks, s)).toEqual({
+      code: "MOVE_WITHOUT_PLAYER",
+      id: "corp",
+      message: "no player is offered choose_option at corp.takeAction",
+      rules: ["9.2.9c", "1.14.5"],
+    });
   });
 
   it("reports nothing when the answer lets the game go on", () => {

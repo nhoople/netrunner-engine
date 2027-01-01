@@ -2867,6 +2867,7 @@ describe("CR examples, chapter 9", () => {
     s.runner.installed.push("ff-1");
     s.corp.credits = 5;
     s.runner.credits = 8;
+    s.activeSide = "runner";
     s.run = {
       attackedServerId: "hq",
       phase: "movement",
@@ -2890,20 +2891,18 @@ describe("CR examples, chapter 9", () => {
     expect(
       at(s.log, "Net damage would be dealt (1) this run"),
     ).toBeGreaterThanOrEqual(0);
-    const firstOffers = legalActions(s);
-    expect(
-      firstOffers.some(
+    const offers = (x: typeof s, abilityId: string) =>
+      legalActions(x).some(
         (action) =>
-          action.type === "use_paid_ability" &&
-          action.abilityId === "tori-first-net",
-      ),
-    ).toBe(true);
-    expect(
-      firstOffers.some(
-        (action) =>
-          action.type === "use_paid_ability" && action.abilityId === "ff-net",
-      ),
-    ).toBe(true);
+          action.type === "use_paid_ability" && action.abilityId === abilityId,
+      );
+    // On the Runner's turn the Runner has priority first; Tori Hanzō could
+    // be used on this damage once they pass (CR 9.2.9c).
+    expect(offers(s, "ff-net")).toBe(true);
+    expect(offers(s, "tori-first-net")).toBe(false);
+    expect(offers(must(s, { type: "accept_damage" }), "tori-first-net")).toBe(
+      true,
+    );
 
     s = must(s, {
       type: "use_paid_ability",

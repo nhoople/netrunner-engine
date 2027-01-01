@@ -182,14 +182,6 @@ export function closePriorityWindow(state: GameState, stepKey: string): void {
   }
 }
 
-/** Who holds priority in the open break interrupt window (CR 9.2.9c). */
-export function breakInterruptPriorityHolder(
-  pending: NonNullable<GameState["pendingSubroutineBreak"]>,
-  state: GameState,
-): Side {
-  return pending.priorityHolder ?? state.activeSide;
-}
-
 /**
  * Record a pass. The other player receives priority (CR 9.2.7a), even when
  * their only option is to pass (CR 9.2.7f). Whether they could do anything
@@ -262,52 +254,4 @@ export function paidAbilityActor(
   const ability = abilities.find((a) => a.id === abilityId);
   if (ability?.usableByRunnerOnSelfIce) return "runner";
   return card.side;
-}
-
-export function actorSideForAction(
-  action: Action,
-  state: GameState,
-): Side | "system" {
-  switch (action.type) {
-    case "rez_ice":
-    case "rez_asset":
-    case "play_operation":
-    case "advance":
-    case "score_agenda":
-    case "basic_purge_virus":
-    case "boost_trace":
-    case "resolve_sabotage":
-      return "corp";
-    // "The Runner trashes ..." gives the Runner the choice (CR 1.14.5).
-    case "choose_trash_program":
-      return state.pendingTrashProgram?.chooser ?? "corp";
-    case "choose_option":
-      return state.pendingChoice?.chooser ?? "system";
-    // Each player selects their own bid (CR 10.14.2).
-    case "psi_runner_bid":
-      return "runner";
-    case "psi_corp_bid":
-      return "corp";
-    case "break_subroutine":
-    case "break_bioroid_subroutine":
-    case "jack_out":
-    case "basic_run":
-    case "access_card":
-    case "play_event":
-    case "steal_agenda":
-    case "trash_accessed":
-    case "access_rfg_paying_trash_cost":
-    case "spend_link":
-      return "runner";
-    case "use_paid_ability":
-      return paidAbilityActor(state, action.cardId, action.abilityId);
-    case "use_identity_ability":
-    case "basic_gain_credit":
-    case "basic_draw":
-    case "basic_install":
-    case "basic_remove_tag":
-      return state.activeSide;
-    default:
-      return "system";
-  }
 }
