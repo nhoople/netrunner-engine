@@ -912,3 +912,29 @@ describe("an identity that acts when the Corp takes bad publicity (CR 9.6.5, 9.1
     expect(asks(takes(EDITORIAL, true, TAKE))).toBeUndefined();
   });
 });
+
+describe("What waits for Raymond Flint's breach during an encounter (CR 9.2.8d, 10.3.2)", () => {
+  it("The Outfit's 3 credits come as soon as the breach is over, with the encounter still going on", () => {
+    let s = newGame({
+      hq: ["enigma", "hedge-fund"],
+      grip: ["raymond-flint"],
+      corpIdentity: OUTFIT,
+    });
+    s = corpInstall(s, "enigma-1", { ice: "rd" });
+    s = runnerInstall(toRunnerAction(s), FLINT);
+    s.corp.credits = 20; // how the Corp came by them is not the subject
+    s = step(toRunnerAction(s), { type: "basic_run", serverId: "rd" });
+    s = walk(s, (x) => x.run?.phase === "encounter_ice", { rez: ["enigma-1"] });
+    const credits = s.corp.credits;
+    takeBadPublicity(s, 1);
+    s = step(s, { type: "pass_window" });
+    expect(breaching(s)).toBe(true);
+    expect(s.corp.credits).toBe(credits);
+    s = walk(s, (x) => x.timingKey === "access.midAccess");
+    expect(s.corp.credits).toBe(credits);
+    s = step(s, { type: "finish_access" });
+    expect(s.run?.phase).toBe("encounter_ice");
+    expect(s.run?.encounter?.iceId).toBe("enigma-1");
+    expect(s.corp.credits).toBe(credits + 3);
+  });
+});

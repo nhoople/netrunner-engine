@@ -89,6 +89,7 @@ export function advanceCard(state: GameState, cardId: string): ApplyResult {
   if (!canSpendCredits(state, "corp", 1, use)) {
     return fail("Need 1¢ to advance.", [CR.advancing]);
   }
+  // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
   const bad = spendActionClicks(state, "advance", 1, () => {
     spendCredits(state, "corp", 1, use);
   });

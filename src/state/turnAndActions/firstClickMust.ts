@@ -64,6 +64,7 @@ function abilitySpendsClick(
   abilityId: string,
 ): boolean {
   const card = state.cards[cardId];
+  // Stryker disable next-line OptionalChaining: equivalent: every card keeps a list of its paid abilities, empty or not
   const ability = card?.paidAbilities?.find((ab) => ab.id === abilityId);
   return (
     ability !== undefined && (abilityCost(ability, state, card).clicks ?? 0) > 0
