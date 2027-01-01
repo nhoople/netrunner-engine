@@ -336,7 +336,7 @@
     "tests/playout/timing-walk-standard-eternal.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Standard and Eternal seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 23,
     "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 32,
     "tests/printed/printed-board.test.ts > printed one-instruction subroutines > changes the board by the number printed on the subroutine": 60,
-    "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 15 (keywords and credits): positions whose test failed on the engine (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 24,
+    "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 15 (keywords and credits): positions whose test failed on the engine (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 26,
     "tests/state/visibility/two-worlds.test.ts > (outside a test)": 730,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > follows the last option when a choice has two ways to continue": 328,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > refuses an encounter ability with no encounter, and passes that check once one is open": 29,
@@ -390,7 +390,7 @@
     "akhet#3": 2,
     "akhet#4": 4,
     "akiko-nisei-head-case#1": 1,
-    "alarm-clock#1": 17,
+    "alarm-clock#1": 20,
     "alexa-belsky#1": 5,
     "algernon#1": 7,
     "algo-trading#0": 4,
@@ -639,7 +639,7 @@
     "chairman-hiro#2": 1,
     "chakana#0": 1,
     "character-assassination#0": 4,
-    "charlatan#0": 7,
+    "charlatan#0": 8,
     "charlotte-cacador#2": 4,
     "charm-offensive#1": 11,
     "chastushka#1": 17,
@@ -669,7 +669,7 @@
     "clone-retirement#1": 4,
     "clone-suffrage-movement#0": 8,
     "clones-are-not-people#2": 3,
-    "closed-accounts#1": 1,
+    "closed-accounts#1": 2,
     "cloud-eater#1": 3,
     "cloud-eater#2": 2,
     "cloud-eater#3": 3,
@@ -711,7 +711,7 @@
     "corporate-town#1": 9,
     "corporate-troubleshooter#0": 3,
     "corporate-war#0": 4,
-    "corroder#1": 133,
+    "corroder#1": 134,
     "corsair#1": 1,
     "cortex-lock#0": 1,
     "cortez-chip#0": 10,
@@ -752,7 +752,7 @@
     "daily-quest#2": 9,
     "daruma#0": 19,
     "darwin#2": 5,
-    "data-dealer#0": 8,
+    "data-dealer#0": 9,
     "data-folding#0": 3,
     "data-hound#0": 2,
     "data-loop#0": 2,
@@ -777,7 +777,7 @@
     "deep-thought#1": 5,
     "defense-construct#1": 1,
     "deja-vu#0": 5,
-    "demara#1": 1,
+    "demara#1": 2,
     "demolisher#3": 10,
     "descent#0": 1,
     "descent#1": 1,
@@ -798,7 +798,7 @@
     "disposable-hq#1": 4,
     "distract-the-masses#1": 3,
     "distributed-tracing#2": 2,
-    "district-99#1": 11,
+    "district-99#1": 12,
     "diversion-of-funds#2": 3,
     "divert-power#0": 14,
     "divested-trust#0": 14,
@@ -819,8 +819,8 @@
     "dr-nuka-vrolyck#3": 3,
     "dr-vientiane-keeling#2": 6,
     "dr-vientiane-keeling#3": 6,
-    "drafter#0": 34,
-    "drafter#1": 37,
+    "drafter#0": 35,
+    "drafter#1": 38,
     "drago-ivanov#2": 2,
     "dreamnet#1": 7,
     "drive-by#1": 5,
@@ -834,7 +834,7 @@
     "earth-station-sea-headquarters#3": 2,
     "earth-station-sea-headquarters#5": 2,
     "earthrise-hotel#2": 10,
-    "easy-mark#0": 36,
+    "easy-mark#0": 37,
     "eavesdrop#0": 11,
     "eavesdrop#1": 4,
     "echelon#1": 2,
@@ -877,10 +877,10 @@
     "endless-hunger#1": 6,
     "endurance#4": 2,
     "endurance#5": 1,
-    "enforcer-1-0#2": 6,
-    "enforcer-1-0#3": 6,
-    "enforcer-1-0#4": 10,
-    "enforcer-1-0#5": 9,
+    "enforcer-1-0#2": 12,
+    "enforcer-1-0#3": 12,
+    "enforcer-1-0#4": 16,
+    "enforcer-1-0#5": 15,
     "enforcing-loyalty#1": 7,
     "engram-flush#0": 7,
     "engram-flush#1": 7,
@@ -1005,9 +1005,9 @@
     "game-over#1": 6,
     "gamedragon-pro#1": 15,
     "gamedragon-pro#2": 15,
-    "gamenet-where-dreams-are-real#0": 18,
+    "gamenet-where-dreams-are-real#0": 19,
     "gang-sign#0": 16,
-    "ganked#1": 125,
+    "ganked#1": 126,
     "gaslight#0": 1,
     "gatekeeper#1": 4,
     "gatekeeper#2": 3,
@@ -1046,9 +1046,9 @@
     "guinea-pig#0": 17,
     "gyri-labyrinth#0": 2,
     "haas-bioroid-engineering-the-future#0": 31,
-    "haas-bioroid-precision-design#1": 236,
+    "haas-bioroid-precision-design#1": 237,
     "hades-fragment#2": 1,
-    "hades-shard#3": 9,
+    "hades-shard#3": 10,
     "hadrians-wall#2": 1,
     "hadrians-wall#3": 1,
     "hafrun#0": 10,
@@ -1111,7 +1111,7 @@
     "hoshiko-shiro-untold-protagonist#3": 13,
     "hostage#1": 9,
     "hostile-infrastructure#1": 42,
-    "hostile-takeover#0": 204,
+    "hostile-takeover#0": 216,
     "hot-pursuit#1": 1,
     "houdini#2": 7,
     "hourglass#0": 5,
@@ -1372,7 +1372,7 @@
     "marked-accounts#0": 2,
     "marker#0": 7,
     "market-forces#1": 11,
-    "markus-1-0#0": 1,
+    "markus-1-0#0": 2,
     "markus-1-0#1": 1,
     "markus-1-0#2": 1,
     "marrow#3": 11,
@@ -1482,9 +1482,9 @@
     "nbn-reality-plus#0": 26,
     "nebula-talent-management-making-stars#1": 1,
     "nebula-talent-management-making-stars#3": 1,
-    "negotiator#0": 4,
+    "negotiator#0": 5,
     "negotiator#1": 1,
-    "negotiator#2": 1,
+    "negotiator#2": 2,
     "neotokyo-grid#0": 3,
     "net-ready-eyes#1": 8,
     "net-ready-eyes#2": 7,
@@ -1511,7 +1511,7 @@
     "next-sapphire#2": 2,
     "next-wave-2#0": 6,
     "nfr#1": 1,
-    "nga#4": 14,
+    "nga#4": 15,
     "ngo-front#1": 2,
     "nico-campaign#0": 9,
     "nico-campaign#1": 6,
@@ -1545,7 +1545,7 @@
     "off-the-books#1": 16,
     "office-supplies#1": 2,
     "officer-frank#1": 1,
-    "offworld-office#0": 12,
+    "offworld-office#0": 17,
     "omar-keung-conspiracy-theorist#1": 9,
     "on-the-lam#0": 8,
     "on-the-lam#1": 1,
@@ -1556,7 +1556,7 @@
     "oracle-thinktank#0": 1,
     "oracle-thinktank#1": 2,
     "orca#1": 1,
-    "orca#2": 5,
+    "orca#2": 6,
     "order-of-sol#1": 9,
     "otoroshi#0": 19,
     "otto-campaign#0": 2,
@@ -1687,7 +1687,7 @@
     "pup#0": 9,
     "pup#1": 9,
     "push-your-luck#0": 6,
-    "qianju-pt#0": 17,
+    "qianju-pt#0": 18,
     "quality-time#0": 4,
     "quandary#0": 6,
     "quarantine-system#0": 8,
@@ -1702,13 +1702,13 @@
     "rashida-jaheem#1": 5,
     "ravana-1-0#0": 5,
     "ravana-1-0#1": 5,
-    "raymond-flint#1": 40,
+    "raymond-flint#1": 42,
     "read-write-share#1": 23,
     "read-write-share#2": 23,
     "read-write-share#3": 3,
     "reality-threedee#1": 8,
     "realloc#1": 4,
-    "reanimation-protocol#0": 10,
+    "reanimation-protocol#0": 15,
     "reaper-function#0": 5,
     "rebirth#2": 8,
     "reboot#2": 2,
@@ -1735,7 +1735,7 @@
     "reshape#0": 8,
     "respirocytes#0": 6,
     "respirocytes#1": 7,
-    "restore#0": 13,
+    "restore#0": 14,
     "restoring-face#0": 12,
     "restructure#0": 12,
     "retirement-plan#1": 7,
@@ -1865,13 +1865,13 @@
     "slipstream#0": 12,
     "smartware-distributor#0": 7,
     "smartware-distributor#1": 4,
-    "snare#1": 68,
+    "snare#1": 69,
     "snatch-and-grab#0": 16,
     "sneakdoor-beta#0": 45,
     "snoop#0": 1,
     "snoop#1": 2,
     "snoop#2": 1,
-    "snowflake#0": 2,
+    "snowflake#0": 4,
     "social-engineering#1": 12,
     "solidarity-badge#1": 4,
     "solidarity-badge#2": 2,
@@ -1935,7 +1935,7 @@
     "supercorridor#3": 4,
     "superdeep-borehole#2": 11,
     "superior-cyberwalls#1": 2,
-    "sure-gamble#0": 103,
+    "sure-gamble#0": 104,
     "surfer#0": 6,
     "surge#1": 3,
     "surveyor#1": 10,
@@ -1980,7 +1980,7 @@
     "test-run#0": 20,
     "the-all-seeing-i#1": 19,
     "the-artist#2": 10,
-    "the-back#1": 3,
+    "the-back#1": 5,
     "the-back#2": 1,
     "the-basalt-spire#0": 1,
     "the-basalt-spire#1": 1,
@@ -1991,7 +1991,7 @@
     "the-class-act#2": 10,
     "the-foundry-refining-the-process#0": 28,
     "the-future-is-now#0": 5,
-    "the-future-perfect#0": 15,
+    "the-future-perfect#0": 25,
     "the-helpful-ai#2": 12,
     "the-holo-man#1": 8,
     "the-holo-man#2": 4,
@@ -2018,7 +2018,7 @@
     "threat-assessment#3": 1,
     "threat-level-alpha#1": 1,
     "three-steps-ahead#1": 1,
-    "thule-subsea-safety-below#0": 14,
+    "thule-subsea-safety-below#0": 15,
     "thunder-art-gallery#1": 18,
     "tiered-subscription#0": 3,
     "time-bomb#3": 27,
@@ -2196,8 +2196,8 @@
     "zaibatsu-loyalty#1": 6,
     "zaibatsu-loyalty#2": 6,
     "zealous-judge#1": 8,
-    "zed-1-0#0": 10,
-    "zed-1-0#1": 10,
+    "zed-1-0#0": 11,
+    "zed-1-0#1": 11,
     "zed-2-0#1": 6,
     "zed-2-0#2": 6,
     "zed-2-0#3": 5,
@@ -3720,7 +3720,7 @@
     "read-write-share#3": 6,
     "reality-threedee#1": 2,
     "realloc#1": 3,
-    "reanimation-protocol#0": 3,
+    "reanimation-protocol#0": 4,
     "reaper-function#0": 1,
     "rebirth#2": 3,
     "reboot#2": 1,
@@ -3753,7 +3753,7 @@
     "research-grant#0": 2,
     "reshape#0": 3,
     "resistor#1": 3,
-    "restore#0": 2,
+    "restore#0": 3,
     "restoring-face#0": 3,
     "restructure#0": 2,
     "restructured-datapool#0": 5,
@@ -4758,7 +4758,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may run HQ. The first time you encounter a piece of ice during that run, you may spend [click][click] to bypass it.",
         "area": "area 14",
-        "tests": 17,
+        "tests": 20,
         "sweeps": 1
       }
     ],
@@ -7275,7 +7275,7 @@
         "class": "paid",
         "name": "charlatan-run",
         "area": "area 14",
-        "tests": 7,
+        "tests": 8,
         "sweeps": 6
       }
     ],
@@ -7620,7 +7620,7 @@
         "ability": "closed-accounts#1",
         "class": "play",
         "area": "area 15",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -8028,7 +8028,7 @@
         "class": "paid",
         "name": "corroder-pump",
         "area": "area 11",
-        "tests": 133,
+        "tests": 134,
         "sweeps": 5
       }
     ],
@@ -8451,7 +8451,7 @@
         "class": "paid",
         "name": "data-dealer-forfeit",
         "area": "area 15",
-        "tests": 8,
+        "tests": 9,
         "sweeps": 2
       }
     ],
@@ -8775,7 +8775,7 @@
         "class": "paid",
         "name": "demara-pump",
         "area": "area 11",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 5
       },
       {
@@ -8987,7 +8987,7 @@
         "ability": "district-99#1",
         "class": "conditional",
         "area": "area 12",
-        "tests": 11,
+        "tests": 12,
         "sweeps": 0
       },
       {
@@ -9220,7 +9220,7 @@
         "class": "subroutine",
         "name": "drafter-archives",
         "area": "area 15",
-        "tests": 34,
+        "tests": 35,
         "sweeps": 3
       },
       {
@@ -9228,7 +9228,7 @@
         "class": "subroutine",
         "name": "drafter-install",
         "area": "area 5",
-        "tests": 37,
+        "tests": 38,
         "sweeps": 3
       }
     ],
@@ -9350,7 +9350,7 @@
         "ability": "easy-mark#0",
         "class": "play",
         "area": "area 15",
-        "tests": 36,
+        "tests": 37,
         "sweeps": 2
       }
     ],
@@ -9803,7 +9803,7 @@
         "class": "subroutine",
         "name": "enforcer-trash-program",
         "area": "area 1",
-        "tests": 6,
+        "tests": 12,
         "sweeps": 3
       },
       {
@@ -9811,7 +9811,7 @@
         "class": "subroutine",
         "name": "enforcer-core",
         "area": "area 9",
-        "tests": 6,
+        "tests": 12,
         "sweeps": 3
       },
       {
@@ -9819,7 +9819,7 @@
         "class": "subroutine",
         "name": "enforcer-trash-console",
         "area": "area 1",
-        "tests": 10,
+        "tests": 16,
         "sweeps": 3
       },
       {
@@ -9827,7 +9827,7 @@
         "class": "subroutine",
         "name": "enforcer-trash-virtual",
         "area": "area 1",
-        "tests": 9,
+        "tests": 15,
         "sweeps": 2
       }
     ],
@@ -11249,7 +11249,7 @@
         "ability": "gamenet-where-dreams-are-real#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 18,
+        "tests": 19,
         "sweeps": 0
       }
     ],
@@ -11768,7 +11768,7 @@
         "ability": "haas-bioroid-precision-design#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 236,
+        "tests": 237,
         "sweeps": 1
       }
     ],
@@ -11787,7 +11787,7 @@
         "class": "paid",
         "name": "hades-breach",
         "area": "area 8",
-        "tests": 9,
+        "tests": 10,
         "sweeps": 6
       }
     ],
@@ -12486,7 +12486,7 @@
         "ability": "hostile-takeover#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 204,
+        "tests": 216,
         "sweeps": 1
       }
     ],
@@ -15191,7 +15191,7 @@
         "class": "paid",
         "name": "markus-break",
         "area": "area 11",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 6
       },
       {
@@ -16371,7 +16371,7 @@
         "class": "paid",
         "name": "negotiator-break",
         "area": "area 11",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 6
       },
       {
@@ -16387,7 +16387,7 @@
         "class": "subroutine",
         "name": "negotiator-trash",
         "area": "area 1",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 2
       }
     ],
@@ -16688,7 +16688,7 @@
         "ability": "nga#4",
         "class": "conditional",
         "area": "area 12",
-        "tests": 14,
+        "tests": 15,
         "sweeps": 1
       }
     ],
@@ -17027,7 +17027,7 @@
         "ability": "offworld-office#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 12,
+        "tests": 17,
         "sweeps": 1
       }
     ],
@@ -17130,7 +17130,7 @@
         "ability": "orca#2",
         "class": "conditional",
         "area": "area 15",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 0
       }
     ],
@@ -18483,7 +18483,7 @@
         "ability": "qianju-pt#0",
         "class": "conditional",
         "area": "area 11",
-        "tests": 17,
+        "tests": 18,
         "sweeps": 2
       }
     ],
@@ -18634,7 +18634,7 @@
         "class": "conditional",
         "name": "Whenever the Corp takes bad publicity, breach HQ. You cannot access cards in the root of HQ during this breach.",
         "area": "area 8",
-        "tests": 40,
+        "tests": 42,
         "sweeps": 0
       },
       {
@@ -18697,8 +18697,8 @@
         "class": "play",
         "name": "Install and rez 1 piece of ice from Archives, paying a total of 10[credit] less. If you rezzed a piece of non-liability ice this way, take 1 bad publicity.",
         "area": "area 5",
-        "tests": 10,
-        "sweeps": 3
+        "tests": 15,
+        "sweeps": 4
       }
     ],
     "reaper-function": [
@@ -19000,8 +19000,8 @@
         "class": "play",
         "name": "Install and rez 1 card from Archives (paying all costs). Remove all other copies of that card in Archives from the game.",
         "area": "area 5",
-        "tests": 13,
-        "sweeps": 2
+        "tests": 14,
+        "sweeps": 3
       }
     ],
     "restoring-face": [
@@ -20554,7 +20554,7 @@
         "class": "conditional",
         "name": "When the Runner accesses this asset anywhere except in Archives, you may pay 4[credit]. If you do, give the Runner 1 tag and do 3 net damage.",
         "area": "area 15",
-        "tests": 68,
+        "tests": 69,
         "sweeps": 1
       }
     ],
@@ -20619,7 +20619,7 @@
         "class": "subroutine",
         "name": "snowflake-psi",
         "area": "area 11",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 3
       }
     ],
@@ -21742,7 +21742,7 @@
         "ability": "the-back#1",
         "class": "conditional",
         "area": "area 12",
-        "tests": 3,
+        "tests": 5,
         "sweeps": 0
       },
       {
@@ -21836,7 +21836,7 @@
         "ability": "the-future-perfect#0",
         "class": "conditional",
         "area": "area 11",
-        "tests": 15,
+        "tests": 25,
         "sweeps": 2
       }
     ],
@@ -22133,7 +22133,7 @@
         "class": "conditional",
         "name": "Whenever the Runner steals an agenda, do 1 core damage unless they spend [click] and 2[credit].",
         "area": "area 11",
-        "tests": 14,
+        "tests": 15,
         "sweeps": 0
       }
     ],
@@ -24112,7 +24112,7 @@
         "class": "subroutine",
         "name": "zed-1-0-core-1",
         "area": "area 9",
-        "tests": 10,
+        "tests": 11,
         "sweeps": 3
       },
       {
@@ -24120,7 +24120,7 @@
         "class": "subroutine",
         "name": "zed-1-0-core-2",
         "area": "area 9",
-        "tests": 10,
+        "tests": 11,
         "sweeps": 3
       }
     ],
