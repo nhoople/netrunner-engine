@@ -32,9 +32,11 @@ import {
   crDataPresent,
   getPublicView,
   legalActions,
+  queryLegality,
 } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
 import type { GameEvent } from "../../../src/state/types/events.js";
+import { CR } from "../../../src/timing/labels.js";
 import {
   act,
   corpInstall,
@@ -164,6 +166,13 @@ describe("Lucky Charm saves a run from Ice Wall's End the run with no clicks and
       ]),
     );
     expect(kinds).not.toContain("declare_run_unsuccessful");
+  });
+
+  it("letting the run end is the Runner's move (CR 6.1.4, 1.14.5)", () => {
+    const offer = queryLegality(toEndTheRun(atIceWall(true))).legal.find(
+      (entry) => entry.action.type === "accept_end_the_run",
+    );
+    expect(offer).toMatchObject({ actor: "runner", cites: [CR.endTheRun] });
   });
 
   it("letting the run end: the run ends unsuccessful, no card of R&D is accessed and Lucky Charm stays installed (CR 6.1.4, 6.9.6c)", () => {

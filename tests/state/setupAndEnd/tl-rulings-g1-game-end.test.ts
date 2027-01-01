@@ -285,8 +285,7 @@ describe("a maximum hand size below 0 flatlines the Runner only at the beginning
     );
     expect(pay, "the Corp may pay for Cerebral Overwriter").toBeDefined();
     s = act(s, { type: "choose_option", optionId: pay!.id });
-    // The Runner has no prevention and suffers the damage.
-    s = must(s, { type: "accept_damage" });
+    // Nobody can prevent the damage, so it is suffered with no one asked.
     if (s.run) s = passRun(s);
     expect(getPublicView(s, "runner").self.coreDamage).toBe(6);
     expect(getPublicView(s, "runner").self.handCount).toBe(0);

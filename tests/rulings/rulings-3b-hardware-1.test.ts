@@ -411,18 +411,23 @@ describe("AirbladeX (JSRF Ed.) (CR 1.16.11b, 9.2.9c, 9.2.9e, 9.6.14a, 9.6.15c)",
     expect(s.corp.credits).toBe(credits);
 
     // Control: the Runner prevents nothing, and Prāna Condenser prevents 1.
-    let t = take(start, find(start, ability("prana-condenser-1")));
+    let t = acceptDamage(start); // the Runner has priority first
+    t = take(t, find(t, ability("prana-condenser-1")));
     expect(counters(t, "prana-condenser-1")).toBe(1);
     expect(t.corp.credits).toBe(credits + 3);
-    t = acceptDamage(t);
+    // The Corp passes, and the Runner, with priority again, prevents nothing.
+    t = acceptDamage(acceptDamage(t));
     expect(t.runner.discardPile).toHaveLength(1);
     expect(counters(t)).toBe(3);
   });
 
-  it.skip("AirbladeX (JSRF Ed.): on the Runner's turn only the Runner may prevent at first, and Prāna Condenser waits until they pass (ruling 2; filed, area 11, CR 9.2.9c: both players' preventions are listed at once)", () => {
+  it("AirbladeX (JSRF Ed.): on the Runner's turn only the Runner may prevent at first, and Prāna Condenser waits until they pass (ruling 2; CR 9.2.9c)", () => {
     const s = karuna("prana-condenser");
     expect(listed(s, preventDamage)).toBe(true);
     expect(listed(s, ability("prana-condenser-1"))).toBe(false);
+    const passed = acceptDamage(s);
+    expect(listed(passed, preventDamage)).toBe(false);
+    expect(listed(passed, ability("prana-condenser-1"))).toBe(true);
   });
 
   it("AirbladeX (JSRF Ed.): it may prevent Saisentan's encounter ability before a card type is named, and then none is and no trashed card adds damage (ruling 3)", () => {

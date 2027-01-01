@@ -159,6 +159,10 @@ describe("The Cleaners resolves when the Corp has priority in the damage window 
     s = must(s, { type: "accept_damage" });
     expect(s.pendingDamage).toMatchObject({ remaining: 1 });
     expect(s.pendingDamage?.corpIncrease).toBeUndefined();
+    expect(s.pendingDamage?.expectedEffects?.damage).toEqual({
+      type: "meat",
+      amount: 1,
+    });
     const last = applyAction(s, { type: "accept_damage" });
     expect(last.ok).toBe(true);
     if (!last.ok) return;

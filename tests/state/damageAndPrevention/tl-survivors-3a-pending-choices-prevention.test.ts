@@ -278,7 +278,7 @@ describe("Infiltration exposes Hostile Takeover while Zaibatsu Loyalty is facedo
     expectRunnerGoesOn(after);
   });
 
-  it.skip("rezzed with 0 credits, the Corp may pass instead: the card is exposed and Zaibatsu Loyalty stays rezzed (filed, area 11, CR 9.2.9c, 9.5.3)", () => {
+  it("rezzed with 0 credits, the Corp may pass instead: the card is exposed and Zaibatsu Loyalty stays rezzed (CR 9.2.9c, 9.5.3)", () => {
     let s = rezzed(0);
     const pass = legalActions(s).find(
       (a) => a.type === "accept_expose" || a.type === "pass_window",

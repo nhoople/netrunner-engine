@@ -1,3 +1,4 @@
+import { noteActWithInterruptPriority } from "../state/turnAndActions/interruptPriority.js";
 import { gainCredits } from "../state/keywordsAndCredits/gainCredits.js";
 import { canPayToRun } from "../state/run/runInitiateTax.js";
 import { ANY_OTHER_USE } from "../state/keywordsAndCredits/creditSources.js";
@@ -42,15 +43,13 @@ import { firstClickMustBlocks } from "../state/turnAndActions/firstClickMust.js"
 import { basicDrawBonus } from "../state/cardFlags/staticFlags.js";
 import { checkpointAfterInstruction } from "../legality/checkpoints.js";
 import { hostedCardsAwaitCheckpoint } from "../legality/checkpointRules.js";
-import {
-  breakInterruptPriorityHolder,
-  nestPriorityAfterAbility,
-  paidAbilityActor,
-} from "../legality/priority.js";
+import { nestPriorityAfterAbility } from "../legality/priority.js";
 import { playRestrictionOk } from "../legality/candidateClicks.js";
 import {
   legalActions as queryLegalActions,
   windowRefusal,
+  actorFor,
+  priorityFor,
 } from "../legality/query.js";
 import {
   evalEffect,
@@ -67,7 +66,7 @@ import {
 import { canPayCost } from "../state/keywordsAndCredits/payability.js";
 import {
   acceptPendingDamage,
-  corpDamageInterruptsOnPass,
+  passDamagePriority,
   preventPendingDamageLoseAllClicks,
 } from "../state/damageAndPrevention/damage.js";
 import {
@@ -162,7 +161,6 @@ import {
   breakBioroidSubroutines,
   breakSubroutine,
   finalizePendingSubroutineBreak,
-  noteActInBreakInterrupt,
   passInBreakInterrupt,
   resolveTyrsHandRezDuringBreakInterrupt,
 } from "./breakSubroutine.js";
@@ -207,6 +205,20 @@ import { applyAccessAction } from "./accessActions.js";
 
 export function fail(error: string, cites: RuleCite[]): ApplyResult {
   return { ok: false, error, cites };
+}
+
+/**
+ * Refuses a move in an open interrupt window by a player who does not hold
+ * priority there (CR 9.2.9c, 9.2.9d).
+ */
+function interruptPriorityRefusal(
+  state: GameState,
+  action: Action,
+): ApplyResult | null {
+  if (actorFor(action, state) === priorityFor(state)) return null;
+  return fail("The other player has priority in this interrupt window.", [
+    CR.interruptWindowPriority,
+  ]);
 }
 
 /**
@@ -1043,27 +1055,15 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
   if (next.pendingSubroutineBreak && !next.pendingChoice) {
     // Only the player holding priority in the interrupt window may act
     // (CR 9.2.9c, 9.2.9d).
-    const holder = breakInterruptPriorityHolder(
-      next.pendingSubroutineBreak,
-      next,
-    );
-    const actor =
-      action.type === "use_paid_ability"
-        ? paidAbilityActor(next, action.cardId, action.abilityId)
-        : action.type === "rez_asset"
-          ? "corp"
-          : holder;
-    if (actor !== holder) {
-      return fail("The other player has priority in this interrupt window.", [
-        CR.interruptWindowPriority,
-      ]);
-    }
+    const refused = interruptPriorityRefusal(next, action);
+    if (refused) return refused;
     if (action.type === "rez_asset") {
       const rezzed = resolveTyrsHandRezDuringBreakInterrupt(
         next,
         action.cardId,
       );
-      if (rezzed.ok) noteActInBreakInterrupt(next);
+      // Stryker disable next-line ConditionalExpression: a refused rez returns no state, so what it notes on this copy is never seen
+      if (rezzed.ok) noteActWithInterruptPriority(next.pendingSubroutineBreak);
       return rezzed;
     }
     if (action.type === "use_paid_ability") {
@@ -1077,7 +1077,8 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       if (next.pendingSubroutineBreak?.prevented) {
         return finalizePendingSubroutineBreak(next, true);
       }
-      noteActInBreakInterrupt(next);
+      // Stryker disable next-line CallExpression: no game gets here; the one ability with this window (Tyr's Hand) always prevents the break
+      noteActWithInterruptPriority(next.pendingSubroutineBreak);
       return ok(next);
     }
     if (action.type === "pass_window") {
@@ -1091,6 +1092,8 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
 
   if (next.pendingDamage) {
     if (next.pendingChoice) return answerInDamageWindow(next, action);
+    const refused = interruptPriorityRefusal(next, action);
+    if (refused) return refused;
     if (action.type === "use_paid_ability") {
       const paid = usePaidAbility(
         next,
@@ -1099,6 +1102,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         action.serverId,
       );
       if (!paid.ok) return paid;
+      noteActWithInterruptPriority(next.pendingDamage);
       if (next.pendingDamage) return ok(next);
       return resumeAfterAnswer(next);
     }
@@ -1118,6 +1122,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           return fail("Cannot prevent that much damage.", [CR.preventDamage]);
         }
         preventDamage(next, action.amount, null);
+        noteActWithInterruptPriority(next.pendingDamage);
         break;
       case "prevent_damage_lose_all_clicks":
         if (!next.pendingDamage.preventByLoseAllClicks) {
@@ -1134,14 +1139,14 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         break;
       case "accept_damage":
         // A mandatory interrupt still pending and relevant must resolve
-        // before the Runner passes the window (CR 9.2.9f, 9.6.9b).
+        // before the player passes (CR 9.2.9f, 9.6.9b).
         if (pendingMandatoryDamageInterrupts(next).length > 0) {
           return fail(
             "A mandatory interrupt on this damage must resolve first.",
             [CR.interruptMandatoryBeforePass],
           );
         }
-        if (corpDamageInterruptsOnPass(next)) return ok(next);
+        if (!passDamagePriority(next)) return ok(next);
         acceptPendingDamage(next);
         break;
       default:

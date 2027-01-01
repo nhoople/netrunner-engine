@@ -59,8 +59,10 @@ export type ProblemCode =
   | "WIN_REASON"
   /** A card is in a zone of the player who does not own it, where no rule lets it be (CR 1.14.1, 1.14.2). */
   | "WRONG_SIDE"
-  /** An answered choice or window left neither player a legal move (CR 9.2.2, 9.2.4); `src/debug/noLegalMove.ts` finds it. */
-  | "NO_LEGAL_MOVE";
+  /** An open or answered choice or window leaves neither player a legal move (CR 9.2.2, 9.2.4); `src/debug/noLegalMove.ts` finds it. */
+  | "NO_LEGAL_MOVE"
+  /** A legal move names no player, so neither is offered it (CR 9.2.9c, 1.14.5); `src/debug/noLegalMove.ts` finds it. */
+  | "MOVE_WITHOUT_PLAYER";
 
 export interface Problem {
   code: ProblemCode;
@@ -94,6 +96,7 @@ export const PROBLEM_RULES: Readonly<Record<ProblemCode, readonly string[]>> = {
   WIN_REASON: ["1.7.1", "1.7.2"],
   WRONG_SIDE: ["1.14.1", "1.14.2a", "1.14.2b", "4.1.1b", "1.19.1", "8.2.1a"],
   NO_LEGAL_MOVE: ["9.2.2", "9.2.4"],
+  MOVE_WITHOUT_PLAYER: ["9.2.9c", "1.14.5"],
 };
 
 const WIN_REASONS = new Set([

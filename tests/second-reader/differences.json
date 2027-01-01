@@ -2252,5 +2252,85 @@
     "rule": "1.13.2",
     "area": "area 12",
     "note": "Ice installed onto Awakening Center is an installed card, so Jemison Astronautics may put its counters there. The engine lists only cards in a server's root or protecting a server"
+  },
+  {
+    "batch": "fx-prevention-windows",
+    "case": "9.2.9c-feedback-filter-unused",
+    "observations": [
+      {
+        "key": "snare-pay::runner.tags",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.11.4f",
+    "area": "area 11",
+    "note": "Snare! gives the tag and does the net damage in one instruction, so prevention of either is offered before both (one interrupt window). The engine gives the tag first, then opens a window for the damage"
+  },
+  {
+    "batch": "fx-prevention-windows",
+    "case": "9.2.4c-feedback-filter-used-once",
+    "observations": [
+      {
+        "key": "ff-net::runner.tags",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.11.4f",
+    "area": "area 11",
+    "note": "Snare! gives the tag and does the net damage in one instruction, so prevention of either is offered before both (one interrupt window). The engine gives the tag first, then opens a window for the damage"
+  },
+  {
+    "batch": "fx-prevention-windows",
+    "case": "9.2.9d-lucky-charm-unused",
+    "observations": [
+      {
+        "key": "encounter::legal(lucky-charm)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.9.3a",
+    "area": "area 11",
+    "note": "Lucky Charm's prevention is a paid ability the Runner may use while the run would end. The engine opens the window and never lists the ability"
+  },
+  {
+    "batch": "fx-prevention-windows",
+    "case": "1.2.1-surveillance-sweep-runner-spends-first",
+    "observations": [
+      {
+        "key": "encounter::chooser(runner-spend)",
+        "expected": "runner",
+        "engine": "nobody"
+      },
+      {
+        "key": "runner-spend::runner.credits",
+        "expected": 4,
+        "engine": 5
+      },
+      {
+        "key": "runner-spend::chooser(corp-spend)",
+        "expected": "corp",
+        "engine": "nobody"
+      },
+      {
+        "key": "finish::corp.credits",
+        "expected": 4,
+        "engine": 5
+      },
+      {
+        "key": "finish::runner.credits",
+        "expected": 4,
+        "engine": 5
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "10.8.2",
+    "area": "area 11",
+    "note": "Each player may spend credits on a trace. Hunter's trace, like most printed traces, resolves with neither player asked. The Runner-first order itself is tested with Security Nexus in tests/state/triggers/decide-in-turn.test.ts"
   }
 ]

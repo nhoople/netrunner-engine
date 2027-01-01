@@ -14,6 +14,7 @@
 import { describe, expect, it } from "vitest";
 import { applyAction, legalActions } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
+import { CR } from "../../../src/timing/labels.js";
 import {
   endTurn,
   newGame,
@@ -81,6 +82,15 @@ function accessBreachedDome(s: GameState): GameState {
 }
 
 describe("Muresh Bodysuit prevents 1 of the first meat damage each turn, and cannot be skipped (CR 9.2.9f, 9.9.5a)", () => {
+  it("accepting the damage while Bodysuit is pending is refused, and says why (CR 9.2.9f)", () => {
+    const s = accessBreachedDome(runnerTurnWithBodysuit());
+    expect(applyAction(s, { type: "accept_damage" })).toMatchObject({
+      ok: false,
+      error: "A mandatory interrupt on this damage must resolve first.",
+      cites: [CR.interruptMandatoryBeforePass],
+    });
+  });
+
   it("control: the first meat damage of the turn is prevented even when the Runner accepts the damage as soon as that is listed (CR 9.2.9f)", () => {
     let s = runnerTurnWithBodysuit();
     const handBefore = s.runner.hand.length;

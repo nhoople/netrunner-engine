@@ -1174,6 +1174,8 @@ describe("CR examples, chapter 6", () => {
     );
     s = must(s, { type: "choose_option", optionId: "nexus-trace" });
     // Trace[5] vs link 0, neither player spends (CR 10.8.6c–e).
+    s = must(s, { type: "boost_trace", credits: 0 });
+    s = must(s, { type: "spend_link", amount: 0 });
     s = must(s, { type: "resolve_trace" });
     expect(s.runner.tags).toBe(1);
     // Tollbooth's "pay 3 credits" never resolved (CR 6.8.2b).

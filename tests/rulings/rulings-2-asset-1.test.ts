@@ -1849,7 +1849,7 @@ describe("Prāna Condenser follow-up", () => {
     return { s, offered, grip };
   }
 
-  it.skip("Prāna Condenser: after the Corp prevents Neural EMP's damage with it, its own damage that turn counts as the Corp's second net damage that turn, so No One Home cannot be used (ruling 1; follow-up; filed, area 11, CR 1.2.1: blocked by the Prana Condenser row: its click ability does no damage)", () => {
+  it("Prāna Condenser: after the Corp prevents Neural EMP's damage with it, its own damage that turn counts as the Corp's second net damage that turn, so No One Home cannot be used (ruling 1; follow-up; CR 1.2.1)", () => {
     // Control: on a later turn its damage is the first, and No One Home is
     // offered.
     const c = pranaDischarge(false);

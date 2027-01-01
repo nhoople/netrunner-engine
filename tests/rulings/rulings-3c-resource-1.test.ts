@@ -351,7 +351,7 @@ describe("No One Home (CR 9.11.4f, 9.11.4g, 9.9.4b, 9.9.4c, 9.9.5a)", () => {
     return goOn(run(s, "rd"), ["ping-1"], (x) => isRezzed(x, "ping-1"));
   }
 
-  it.skip("No One Home: a second copy installed after net damage was already prevented that turn is not offered against a tag (ruling 2; follow-up; filed, area 11, CR 9.2.9e: the trace cannot start while the net damage is pending)", () => {
+  it("No One Home: a second copy installed after net damage was already prevented that turn is not offered against a tag (ruling 2; follow-up; CR 9.2.9e)", () => {
     const s = damageThenTag(true);
     expect(s.runner.tags).toBe(1);
     expect(zone(s, SECOND)).toBe("runner:installed");

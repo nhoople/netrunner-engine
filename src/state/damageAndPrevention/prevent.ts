@@ -10,6 +10,7 @@
  *   `prevent_*` kind calls (CR 9.9.5, 9.9.7). Each records what it
  *   prevented as an event.
  */
+import { interruptPriorityHolder } from "../turnAndActions/interruptPriority.js";
 import type { Effect } from "../../effects/ir/effect.js";
 import { CR } from "../../timing/labels.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
@@ -172,6 +173,14 @@ export function damageInterruptRefusal(
       cites: [CR.ordinalWould],
     };
   }
+  // Tori Hanzō replaces 1 or more net damage: prevented down to 0, there is
+  // none left to replace (CR 9.9.4c).
+  if (ability.onlyFirstNetDamageWouldThisRun && pending.remaining <= 0) {
+    return {
+      reason: "No net damage is left to replace.",
+      cites: [CR.conditionalInterruptStillRelevant],
+    };
+  }
   const firstType = firstDamageWouldType(ability);
   if (
     firstType !== undefined &&
@@ -252,16 +261,19 @@ export function damageInterruptCarriers(
 }
 
 /**
- * The mandatory damage interrupts still pending and relevant (Muresh
- * Bodysuit), as `cardId:abilityId`. While there is one, its controller
- * cannot pass the window by accepting the damage (CR 9.2.9f, 9.6.9b).
+ * The mandatory damage interrupts still pending and relevant that the
+ * player holding priority controls (Muresh Bodysuit), as
+ * `cardId:abilityId`. While there is one, that player cannot pass the
+ * window by accepting the damage (CR 9.2.9f, 9.6.9b).
  * An ability already used this turn is no longer pending (CR 9.3.6g).
  */
 export function pendingMandatoryDamageInterrupts(state: GameState): string[] {
   const pending = state.pendingDamage;
   if (!pending) return [];
+  const holder = interruptPriorityHolder(pending, state);
   const out: string[] = [];
-  for (const { id } of damageInterruptCarriers(state)) {
+  for (const { id, payer } of damageInterruptCarriers(state)) {
+    if (payer !== holder) continue;
     for (const ab of state.cards[id]?.paidAbilities ?? []) {
       if (!isMandatoryInterrupt(ab)) continue;
       if (state.turn.usedAbilities.includes(`${id}:${ab.id}`)) continue;

@@ -1,3 +1,8 @@
+import {
+  lastToSpendForTrace,
+  traceOrderRefusal,
+} from "../state/turnAndActions/trace.js";
+import { interruptPriorityHolder } from "../state/turnAndActions/interruptPriority.js";
 import { psiBids } from "../state/turnAndActions/psi.js";
 import {
   mandatoryTrashInterruptPending,
@@ -22,7 +27,6 @@ import { collectCandidateActions } from "./candidates.js";
 import { pendingStepOpen } from "./candidatePending.js";
 import { rezzesAsNonIce } from "../actions/rez.js";
 import {
-  breakInterruptPriorityHolder,
   currentPriorityWindow,
   paidAbilityActor,
   priorityHolderForStep,
@@ -87,11 +91,11 @@ function windowInfo(state: GameState): WindowInfo {
   };
 }
 
-function priorityFor(state: GameState): Side | "system" {
+export function priorityFor(state: GameState): Side | "system" {
   // An interrupt window has its own priority (CR 9.2.9c).
-  const breakWindow = state.pendingSubroutineBreak;
-  if (breakWindow && !state.pendingChoice)
-    return breakInterruptPriorityHolder(breakWindow, state);
+  const interrupt = state.pendingSubroutineBreak ?? state.pendingDamage;
+  if (interrupt && !state.pendingChoice)
+    return interruptPriorityHolder(interrupt, state);
   const open = currentPriorityWindow(state);
   if (open && open.stepKey === state.timingKey) return open.priorityHolder;
   return priorityHolderForStep(state.timingKey, state.activeSide);
@@ -172,9 +176,13 @@ function citesForAction(action: Action): RuleCite[] {
     case "accept_damage":
       return [CR.preventDamage];
     case "accept_tags":
-    case "accept_expose":
-    case "accept_installed_trash":
       return [CR.tags];
+    case "accept_expose":
+      return [CR.expose];
+    case "accept_installed_trash":
+      return [CR.trashing];
+    case "accept_end_the_run":
+      return [CR.endTheRun];
     case "trigger_pending_trash_interrupt":
       return [CR.conditionalInterruptStillRelevant];
     case "choose_trash_program":
@@ -213,7 +221,15 @@ function isSimultaneousWindowOption(action: Action): boolean {
   }
 }
 
-function actorFor(action: Action, state: GameState): Side | "system" {
+/**
+ * The player who makes `action`. This is the one place that says so: a seat
+ * is only ever offered the moves it makes, so a move with no player is a
+ * move nobody can take. Every move type has a case; a new one without is a
+ * type error. `"system"` is left only for a move that is not on offer: an
+ * answer with no question open, an ability of a card that is gone, a pass in
+ * a step that gives no player priority.
+ */
+export function actorFor(action: Action, state: GameState): Side | "system" {
   switch (action.type) {
     case "rez_ice":
     case "rez_asset":
@@ -271,18 +287,36 @@ function actorFor(action: Action, state: GameState): Side | "system" {
       return state.timingKey === "opening.runnerMulligan" ? "runner" : "corp";
     case "pass_window":
       return priorityFor(state);
-    case "resolve_trace":
+    // Letting the damage happen is a pass, so it belongs to the player
+    // holding priority in the window (CR 9.2.9c).
+    case "accept_damage":
+      return priorityFor(state);
+    // "They may ... to prevent": the Runner, who would suffer the damage,
+    // has the choice (CR 1.14.5).
     case "prevent_damage":
     case "prevent_damage_lose_all_clicks":
-    case "accept_damage":
-    case "accept_tags":
-    case "accept_expose":
-    case "accept_installed_trash":
-      return "system";
-    case "trigger_pending_trash_interrupt":
       return "runner";
-    default:
-      return "system";
+    // Only the Runner has interrupts on tags, on the Runner's installed
+    // cards being trashed, and on a run ending, so only the Runner is asked
+    // in these windows (CR 9.2.9, 9.9.4d).
+    case "accept_tags":
+    case "accept_installed_trash":
+    case "trigger_pending_trash_interrupt":
+    case "accept_end_the_run":
+      return "runner";
+    // As above, with the Corp: only Corp cards have interrupts here
+    // (CR 9.2.9).
+    case "accept_expose":
+      return "corp";
+    // The comparison follows the last spend (CR 10.8.6e).
+    case "resolve_trace":
+      return state.trace ? lastToSpendForTrace(state.trace) : "system";
+    // The Runner controls the card that hosts, so "you may" is the Runner's
+    // (CR 1.14.5): Film Critic's as the access begins (CR 7.2.1),
+    // Cupellation's during it (CR 7.2.2).
+    case "access_host_agenda_on_film_critic":
+    case "access_host_non_agenda_faceup":
+      return "runner";
   }
 }
 
@@ -601,11 +635,15 @@ function gateAction(
       return { ok: true };
     case "boost_trace":
     case "spend_link":
-    case "resolve_trace":
+    case "resolve_trace": {
       if (!state.trace) {
         return { ok: false, reason: "No trace.", cites: [CR.trace] };
       }
-      return { ok: true };
+      const outOfOrder = traceOrderRefusal(state.trace, action.type);
+      return outOfOrder
+        ? { ok: false, reason: outOfOrder, cites: [CR.trace] }
+        : { ok: true };
+    }
     case "psi_runner_bid":
     case "psi_corp_bid": {
       if (!state.psi) {
@@ -632,8 +670,25 @@ function gateAction(
         };
       }
       return { ok: true };
-    case "accept_tags":
     case "accept_expose":
+      if (!state.pendingExpose) {
+        return {
+          ok: false,
+          reason: "No pending expose.",
+          cites: [CR.expose],
+        };
+      }
+      return { ok: true };
+    case "accept_end_the_run":
+      if (!state.pendingEndTheRun) {
+        return {
+          ok: false,
+          reason: "The run is not about to end.",
+          cites: [CR.endTheRun],
+        };
+      }
+      return { ok: true };
+    case "accept_tags":
       if (!state.pendingTags) {
         return {
           ok: false,

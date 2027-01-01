@@ -57,6 +57,7 @@ import { drivers as fxHiddenSweep1d } from "./fx-hidden-sweep-1d.drivers.js";
 import { drivers as fxHiddenSweep2 } from "./fx-hidden-sweep-2.drivers.js";
 import { drivers as fxSearchLeaks } from "./fx-search-leaks.drivers.js";
 import { drivers as rulings3b } from "./rulings-3b.drivers.js";
+import { drivers as fxPreventionWindows } from "./fx-prevention-windows.drivers.js";
 import { drivers as rulings3c } from "./rulings-3c.drivers.js";
 import { drivers as area15Credits } from "./area-15-credits.drivers.js";
 import { drivers as area15CreditSources } from "./area-15-credit-sources.drivers.js";
@@ -119,6 +120,7 @@ const BATCHES: Array<{
   { name: "fx-hidden-sweep-2", drivers: fxHiddenSweep2 },
   { name: "fx-search-leaks", drivers: fxSearchLeaks },
   { name: "rulings-3b", drivers: rulings3b },
+  { name: "fx-prevention-windows", drivers: fxPreventionWindows },
   { name: "rulings-3c", drivers: rulings3c },
   {
     name: "area-15",
@@ -204,6 +206,10 @@ const WRITTEN_TITLES: Record<string, string> = {
  * they are named here and do not count as agreement.
  */
 const UNOBSERVED: Record<string, string[]> = {
+  // The engine takes the only installed program without asking the Corp.
+  "fx-prevention-windows": [
+    "1.14.5-sacrificial-construct-unused chooser(target)",
+  ],
   "cr-examples-ch1": [
     "1.10.3c.ex1 legal(spend-two)",
     "1.10.3c.ex1 legal(spend-one)",

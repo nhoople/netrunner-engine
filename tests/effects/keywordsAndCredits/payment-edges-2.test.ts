@@ -16,7 +16,7 @@ import {
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import type { Effect } from "../../../src/effects/ir/effect.js";
-import { newGame } from "../../helpers/game.js";
+import { act, newGame } from "../../helpers/game.js";
 import { walk } from "../../helpers/walk.js";
 import {
   playToRunnerAction,
@@ -217,8 +217,11 @@ describe("Credits that pay only for traces (CR 1.10.4b)", () => {
   });
 
   it("Compromised Employee lets a Runner with no credits spend 1 on link", () => {
-    expect(amounts(trace(["compromised-employee"]), "spend_link")).toEqual([
-      0, 1,
-    ]);
+    // The Corp spends first (CR 10.8.6c).
+    const corpSpent = act(trace(["compromised-employee"]), {
+      type: "boost_trace",
+      credits: 0,
+    });
+    expect(amounts(corpSpent, "spend_link")).toEqual([0, 1]);
   });
 });

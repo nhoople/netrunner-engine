@@ -2141,15 +2141,23 @@ describe("Tori Hanzō", () => {
     return s;
   }
 
-  it.skip("Tori Hanzō: on the Runner's turn, once the Runner prevents some of the net damage, Tori can no longer replace it (ruling 3; filed, area 11, CR 9.2.9c: simultaneous triggers are not ordered by the Runner)", () => {
+  it("Tori Hanzō: on the Runner's turn the Runner has priority first, and once they prevent all of the net damage Tori can no longer replace it (ruling 3; CR 9.2.9c, 9.9.5a)", () => {
     let s = katanaRun(1);
     expect(s.pendingDamage?.type).toBe("net");
     expect(filterListed(s)).toBe(true);
-    s = useAbility(s, "feedback-filter-1", "ff-net");
     expect(toriListed(s)).toBe(false);
+    const { credits } = s.corp;
+    for (let i = 0; i < 3; i++)
+      s = useAbility(s, "feedback-filter-1", "ff-net");
+    expect(toriListed(s)).toBe(false);
+    s = act(s, { type: "accept_damage" });
+    expect(s.pendingDamage).toBeFalsy();
+    expect(toriListed(s)).toBe(false);
+    expect(s.corp.credits).toBe(credits);
+    expect(s.runner.coreDamage).toBe(0);
   });
 
-  it.skip("Tori Hanzō: on the Corp's turn (An Offer You Can't Refuse), the Corp decides on Tori before the Runner may prevent (ruling 3; filed, area 11, CR 9.2.9c: simultaneous triggers are not ordered by the Runner)", () => {
+  it("Tori Hanzō: on the Corp's turn (An Offer You Can't Refuse), the Corp decides on Tori before the Runner may prevent (ruling 3; CR 9.2.9c)", () => {
     let s = newGame({
       hq: ["tori-hanzo", "neural-katana", "an-offer-you-cant-refuse"],
       grip: ["feedback-filter", ...GRIP],
@@ -2181,6 +2189,7 @@ describe("Tori Hanzō", () => {
 
   it("Tori Hanzō: when the run's first net damage was replaced, Tori cannot be used on later net damage in that run (ruling 3)", () => {
     let s = katanaRun(2);
+    s = act(s, { type: "accept_damage" }); // the Runner has priority first
     s = useAbility(s, "tori-hanzo-1", "tori-first-net");
     for (let i = 0; i < 4 && s.pendingChoice; i++) {
       s = choose(

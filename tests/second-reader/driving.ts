@@ -40,6 +40,11 @@ const WALK: Action["type"][] = [
   "discard_to_hand_size",
 ];
 
+/** The player whose turn it is to spend on a trace spends nothing (CR 10.8.6c-d). */
+const spendsNothingOnTrace = (a: Action): boolean =>
+  (a.type === "boost_trace" && a.credits === 0) ||
+  (a.type === "spend_link" && a.amount === 0);
+
 /**
  * Take the obvious step (continue, access, finish, pass) until `stop` holds
  * or a choice opens. With nothing obvious left it throws, so a driver cannot
@@ -159,7 +164,7 @@ export function settleTrace(s: GameState): GameState {
     const legal = legalActions(s);
     const next =
       legal.find((a) => a.type === "resolve_trace") ??
-      legal.find((a) => a.type === "boost_trace" && a.credits === 0);
+      legal.find(spendsNothingOnTrace);
     if (!next) break;
     s = must(s, next);
   }
@@ -390,7 +395,7 @@ export function go(
     s = answerBreachOnly(s);
     const legal = legalActions(s);
     const next =
-      legal.find((a) => a.type === "boost_trace" && a.credits === 0) ??
+      legal.find(spendsNothingOnTrace) ??
       OBVIOUS.map((t) => legal.find((a) => a.type === t)).find(Boolean);
     if (process.env.SR_DEBUG === "2") {
       debug(

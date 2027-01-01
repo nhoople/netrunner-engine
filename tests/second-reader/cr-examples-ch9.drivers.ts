@@ -1025,6 +1025,8 @@ export const drivers: Record<string, Driver> = {
       const use = offered(s, "use_paid_ability", tori)[0];
       if (use) {
         s = raw(s, use);
+        // The Corp passes, and the Runner has priority again.
+        if (s.pendingDamage) s = raw(s, { type: "accept_damage" });
         break;
       }
       const option = optionIds(s).find(
@@ -1034,8 +1036,10 @@ export const drivers: Record<string, Driver> = {
         s = raw(s, { type: "choose_option", optionId: option });
         break;
       }
-      if (!offered(s, "pass_window").length) break;
-      s = handOver(s);
+      // On the Runner's turn the Runner has priority first (CR 9.2.9c).
+      if (s.pendingDamage) s = raw(s, { type: "accept_damage" });
+      else if (!offered(s, "pass_window").length) break;
+      else s = handOver(s);
       debug("handed over:", what(s), JSON.stringify(legalActions(s)));
     }
     debug("after tori:", what(s), JSON.stringify(legalActions(s)));
