@@ -8,7 +8,7 @@
     "abilities": 2303,
     "firedInPlayouts": 126,
     "neverFired": 2177,
-    "neverFiredNoTest": 446,
+    "neverFiredNoTest": 444,
     "neverRun": 31,
     "byArea": {
       "area 1": {
@@ -78,7 +78,7 @@
       },
       "area 15": {
         "neverFired": 436,
-        "noTest": 86,
+        "noTest": 84,
         "neverRun": 3
       },
       "fidelity": {
@@ -384,7 +384,7 @@
     "aghora#2": 13,
     "aginfusion-new-miracles-for-a-new-world#0": 15,
     "aimor#0": 5,
-    "airbladex-jsrf-ed#3": 6,
+    "airbladex-jsrf-ed#3": 7,
     "airbladex-jsrf-ed#4": 2,
     "aircheck#1": 10,
     "akhet#3": 2,
@@ -405,7 +405,7 @@
     "amanuensis#3": 4,
     "amina#1": 2,
     "amped-up#0": 7,
-    "an-offer-you-cant-refuse#0": 14,
+    "an-offer-you-cant-refuse#0": 22,
     "analog-dreamers#0": 7,
     "anansi#0": 6,
     "anansi#1": 2,
@@ -841,7 +841,7 @@
     "echo-chamber#0": 1,
     "economic-warfare#1": 7,
     "eden-shard#2": 5,
-    "edge-of-world#1": 14,
+    "edge-of-world#1": 15,
     "editorial-division-ad-nihilum#0": 31,
     "efficiency-committee#0": 2,
     "efficiency-committee#1": 2,
@@ -950,8 +950,8 @@
     "fawkes#1": 4,
     "fear-the-masses#2": 13,
     "federal-fundraising#0": 2,
-    "feedback-filter#0": 22,
-    "feedback-filter#1": 4,
+    "feedback-filter#0": 24,
+    "feedback-filter#1": 7,
     "fencer-fueno#1": 7,
     "fencer-fueno#2": 7,
     "fencer-fueno#4": 9,
@@ -976,7 +976,7 @@
     "flyswatter#1": 2,
     "focus-group#1": 7,
     "forged-activation-orders#0": 16,
-    "forger#3": 4,
+    "forger#3": 5,
     "forger#4": 7,
     "formicary#0": 8,
     "foxfire#0": 7,
@@ -1124,7 +1124,7 @@
     "hudson-1-0#2": 28,
     "human-first#1": 1,
     "humanoid-resources#0": 14,
-    "hunter#0": 15,
+    "hunter#0": 16,
     "hunter-seeker#2": 5,
     "hunting-grounds#0": 4,
     "hunting-grounds#1": 336,
@@ -1139,7 +1139,7 @@
     "hypoxia#1": 9,
     "iain-stirling-retired-spook#0": 2,
     "ibrahim-salem#3": 14,
-    "ice-wall#2": 341,
+    "ice-wall#2": 342,
     "ichi-1-0#0": 5,
     "ichi-1-0#1": 5,
     "ichi-1-0#2": 4,
@@ -1158,7 +1158,7 @@
     "incubator#1": 6,
     "independent-thinking#0": 19,
     "indexing#1": 12,
-    "infiltration#0": 30,
+    "infiltration#0": 36,
     "info-bounty#1": 10,
     "information-overload#0": 1,
     "information-overload#1": 1,
@@ -1213,7 +1213,7 @@
     "kamali-1-0#1": 9,
     "kamali-1-0#2": 6,
     "kamali-1-0#3": 6,
-    "karuna#0": 13,
+    "karuna#0": 14,
     "karuna#1": 7,
     "kati-jones#2": 2,
     "katorga-breakout#1": 5,
@@ -1259,7 +1259,7 @@
     "lancelot#0": 10,
     "lancelot#1": 8,
     "lat-ethical-freelancer#1": 6,
-    "lateral-growth#0": 7,
+    "lateral-growth#0": 9,
     "launch-campaign#0": 3,
     "launch-campaign#1": 2,
     "lawyer-up#1": 6,
@@ -1444,7 +1444,7 @@
     "moshing#1": 9,
     "mother-goddess#2": 2,
     "motivation#0": 4,
-    "mr-hendrik#0": 11,
+    "mr-hendrik#0": 15,
     "mti-mwekundu-life-improved#1": 13,
     "muertos-gang-member#0": 7,
     "muertos-gang-member#1": 5,
@@ -1488,10 +1488,10 @@
     "neotokyo-grid#0": 3,
     "net-ready-eyes#1": 8,
     "net-ready-eyes#2": 7,
-    "net-shield#0": 35,
+    "net-shield#0": 28,
     "networking#0": 9,
-    "neural-emp#1": 37,
-    "neural-katana#0": 59,
+    "neural-emp#1": 38,
+    "neural-katana#0": 85,
     "neurospike#0": 8,
     "neurostasis#1": 5,
     "new-angeles-city-hall#1": 10,
@@ -1529,7 +1529,7 @@
     "no-free-lunch#0": 2,
     "no-free-lunch#1": 6,
     "no-one-home#0": 9,
-    "no-one-home#1": 4,
+    "no-one-home#1": 2,
     "noise-hacker-extraordinaire#1": 2,
     "nonequivalent-exchange#0": 1,
     "notoriety#1": 1,
@@ -1611,7 +1611,7 @@
     "phoneutria#0": 2,
     "physarum-entangler#2": 2,
     "pichacao#1": 5,
-    "ping#0": 24,
+    "ping#0": 25,
     "ping#1": 8,
     "pinhole-threading#1": 16,
     "piranhas#0": 6,
@@ -1620,7 +1620,7 @@
     "pivot#1": 19,
     "plan-b#1": 12,
     "planned-assault#1": 18,
-    "plascrete-carapace#2": 9,
+    "plascrete-carapace#2": 8,
     "plutus#1": 14,
     "poetri-luxury-brands-all-the-rage#0": 14,
     "poetri-luxury-brands-all-the-rage#1": 96,
@@ -1634,8 +1634,8 @@
     "power-nap#1": 1,
     "power-shutdown#1": 12,
     "power-to-the-people#1": 2,
-    "prana-condenser#1": 6,
-    "prana-condenser#2": 2,
+    "prana-condenser#1": 10,
+    "prana-condenser#2": 3,
     "pravdivost-consulting-political-solutions#0": 7,
     "precognition#0": 14,
     "predictive-planogram#0": 9,
@@ -1760,8 +1760,8 @@
     "ronin#1": 3,
     "rook#1": 19,
     "rosetta-2-0#0": 21,
-    "rototurret#0": 9,
-    "rototurret#1": 10,
+    "rototurret#0": 12,
+    "rototurret#1": 13,
     "rover-algorithm#0": 4,
     "rsvp#0": 18,
     "rubicon-switch#1": 4,
@@ -1772,8 +1772,8 @@
     "saci#2": 13,
     "sacrifice#1": 6,
     "sacrifice-zone-expansion#2": 2,
-    "sacrificial-clone#0": 18,
-    "sacrificial-construct#0": 15,
+    "sacrificial-clone#0": 17,
+    "sacrificial-construct#0": 16,
     "sadaka#0": 2,
     "sadaka#1": 5,
     "sadyojata#2": 3,
@@ -1812,7 +1812,7 @@
     "sebastiao-souza-pessoa-activist-organizer#1": 28,
     "secure-and-protect#1": 14,
     "security-chip#0": 10,
-    "security-nexus#3": 17,
+    "security-nexus#3": 37,
     "security-subcontract#0": 4,
     "seidr-laboratories-destiny-defined#0": 12,
     "self-destruct#1": 11,
@@ -1865,7 +1865,7 @@
     "slipstream#0": 12,
     "smartware-distributor#0": 7,
     "smartware-distributor#1": 4,
-    "snare#1": 69,
+    "snare#1": 76,
     "snatch-and-grab#0": 16,
     "sneakdoor-beta#0": 45,
     "snoop#0": 1,
@@ -2038,10 +2038,12 @@
     "tocsin#0": 11,
     "tollbooth#0": 40,
     "tollbooth#1": 24,
+    "tomorrows-headline#0": 2,
+    "tomorrows-headline#1": 2,
     "too-big-to-fail#1": 13,
     "top-down-solutions#0": 10,
     "topan-ormas-leader#1": 12,
-    "tori-hanzo#1": 7,
+    "tori-hanzo#1": 13,
     "toshiyuki-sakai#2": 24,
     "touch-ups#1": 6,
     "tracker#1": 4,
@@ -2118,7 +2120,7 @@
     "vampyronassa#1": 3,
     "vampyronassa#2": 3,
     "vampyronassa#3": 3,
-    "vanilla#0": 27,
+    "vanilla#0": 29,
     "vaporframe-fabricator#0": 11,
     "vaporframe-fabricator#1": 4,
     "vasilisa#0": 1,
@@ -2193,8 +2195,8 @@
     "yagura#1": 3,
     "your-digital-life#0": 5,
     "yusuf#0": 1,
-    "zaibatsu-loyalty#1": 6,
-    "zaibatsu-loyalty#2": 6,
+    "zaibatsu-loyalty#1": 8,
+    "zaibatsu-loyalty#2": 8,
     "zealous-judge#1": 8,
     "zed-1-0#0": 11,
     "zed-1-0#1": 11,
@@ -4702,7 +4704,7 @@
         "class": "paid",
         "name": "airblade-prevent-damage",
         "area": "area 9",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 3
       },
       {
@@ -4919,7 +4921,7 @@
         "class": "play",
         "name": "Choose a central server. The Runner may run that server. They cannot jack out during that run. If no run is made this way, add this operation to your score area as an agenda worth 1 agenda point.",
         "area": "area 11",
-        "tests": 14,
+        "tests": 22,
         "sweeps": 3
       }
     ],
@@ -9418,7 +9420,7 @@
         "class": "conditional",
         "name": "When the Runner accesses this asset while it is installed, you may pay 3[credit]. If you do, do 1 core damage for each piece of ice protecting this server.",
         "area": "area 15",
-        "tests": 14,
+        "tests": 15,
         "sweeps": 2
       }
     ],
@@ -10660,7 +10662,7 @@
         "class": "paid",
         "name": "ff-net",
         "area": "area 9",
-        "tests": 22,
+        "tests": 24,
         "sweeps": 3
       },
       {
@@ -10668,7 +10670,7 @@
         "class": "paid",
         "name": "ff-core",
         "area": "area 9",
-        "tests": 4,
+        "tests": 7,
         "sweeps": 3
       }
     ],
@@ -10955,7 +10957,7 @@
         "class": "paid",
         "name": "forger-prevent-tag",
         "area": "area 15",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 4
       },
       {
@@ -12622,7 +12624,7 @@
         "class": "subroutine",
         "name": "hunter-trace-tag",
         "area": "area 11",
-        "tests": 15,
+        "tests": 16,
         "sweeps": 3
       }
     ],
@@ -12798,7 +12800,7 @@
         "class": "subroutine",
         "name": "iw-etr",
         "area": "area 14",
-        "tests": 341,
+        "tests": 342,
         "sweeps": 3
       }
     ],
@@ -13004,7 +13006,7 @@
         "class": "play",
         "name": "Gain 2[credit] or expose 1 card.",
         "area": "area 15",
-        "tests": 30,
+        "tests": 36,
         "sweeps": 3
       }
     ],
@@ -14087,7 +14089,7 @@
         "class": "play",
         "name": "Gain 4[credit]. You may install 1 card (paying the install cost).",
         "area": "area 15",
-        "tests": 7,
+        "tests": 9,
         "sweeps": 2
       }
     ],
@@ -15902,7 +15904,7 @@
         "class": "conditional",
         "name": "When the Runner accesses this upgrade while it is installed, you may pay 2[credit] to do 1 core damage. If the Runner has any [click] remaining, they may lose all their [click] to prevent this damage.",
         "area": "area 15",
-        "tests": 11,
+        "tests": 15,
         "sweeps": 2
       }
     ],
@@ -16450,7 +16452,7 @@
         "class": "paid",
         "name": "net-shield-prevent",
         "area": "area 9",
-        "tests": 35,
+        "tests": 28,
         "sweeps": 3
       }
     ],
@@ -16470,7 +16472,7 @@
         "class": "play",
         "name": "Do 1 net damage.",
         "area": "area 9",
-        "tests": 37,
+        "tests": 38,
         "sweeps": 2
       }
     ],
@@ -16480,7 +16482,7 @@
         "class": "subroutine",
         "name": "neural-katana-net",
         "area": "area 9",
-        "tests": 59,
+        "tests": 85,
         "sweeps": 4
       }
     ],
@@ -16840,7 +16842,7 @@
         "class": "paid",
         "name": "no-one-home-net",
         "area": "area 11",
-        "tests": 4,
+        "tests": 2,
         "sweeps": 3
       }
     ],
@@ -17824,7 +17826,7 @@
         "class": "paid",
         "name": "plascrete-prevent-meat",
         "area": "area 9",
-        "tests": 9,
+        "tests": 8,
         "sweeps": 3
       }
     ],
@@ -17965,7 +17967,7 @@
         "class": "paid",
         "name": "prana-prevent-net",
         "area": "area 9",
-        "tests": 6,
+        "tests": 10,
         "sweeps": 4
       },
       {
@@ -17973,7 +17975,7 @@
         "class": "paid",
         "name": "prana-discharge",
         "area": "area 9",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 5
       }
     ],
@@ -19312,7 +19314,7 @@
         "class": "subroutine",
         "name": "roto-trash",
         "area": "area 1",
-        "tests": 9,
+        "tests": 12,
         "sweeps": 3
       },
       {
@@ -19320,7 +19322,7 @@
         "class": "subroutine",
         "name": "roto-etr",
         "area": "area 14",
-        "tests": 10,
+        "tests": 13,
         "sweeps": 2
       }
     ],
@@ -19442,7 +19444,7 @@
         "class": "paid",
         "name": "sac-clone-prevent",
         "area": "area 9",
-        "tests": 18,
+        "tests": 17,
         "sweeps": 4
       }
     ],
@@ -19452,7 +19454,7 @@
         "class": "paid",
         "name": "sacrificial-prevent-trash",
         "area": "area 1",
-        "tests": 15,
+        "tests": 16,
         "sweeps": 3
       }
     ],
@@ -19866,7 +19868,7 @@
         "class": "paid",
         "name": "security-nexus-trace",
         "area": "area 11",
-        "tests": 17,
+        "tests": 37,
         "sweeps": 3
       }
     ],
@@ -20554,7 +20556,7 @@
         "class": "conditional",
         "name": "When the Runner accesses this asset anywhere except in Archives, you may pay 4[credit]. If you do, give the Runner 1 tag and do 3 net damage.",
         "area": "area 15",
-        "tests": 69,
+        "tests": 76,
         "sweeps": 1
       }
     ],
@@ -22322,7 +22324,7 @@
         "class": "conditional",
         "name": "When this agenda is scored or stolen, give the Runner 1 tag.",
         "area": "area 15",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 1
       },
       {
@@ -22330,7 +22332,7 @@
         "class": "conditional",
         "name": "When this agenda is scored or stolen, give the Runner 1 tag.",
         "area": "area 15",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 1
       }
     ],
@@ -22359,7 +22361,7 @@
         "class": "conditional",
         "name": "[interrupt] → The first time you would do 1 or more net damage during each run against this server, instead you may pay 2[credit] to do 1 core damage.",
         "area": "area 9",
-        "tests": 7,
+        "tests": 13,
         "sweeps": 4
       }
     ],
@@ -23234,7 +23236,7 @@
         "class": "subroutine",
         "name": "vanilla-etr",
         "area": "area 14",
-        "tests": 27,
+        "tests": 29,
         "sweeps": 3
       }
     ],
@@ -24084,7 +24086,7 @@
         "class": "paid",
         "name": "zaibatsu-prevent-expose-credit",
         "area": "area 4",
-        "tests": 6,
+        "tests": 8,
         "sweeps": 4
       },
       {
@@ -24092,7 +24094,7 @@
         "class": "paid",
         "name": "zaibatsu-prevent-expose-trash",
         "area": "area 4",
-        "tests": 6,
+        "tests": 8,
         "sweeps": 4
       }
     ],
