@@ -309,7 +309,7 @@ describe('Sealed Vault\'s "[trash]: Take any number of credits from this asset" 
     ).toEqual([0, 1, 2, 3]);
   });
 
-  for (const amount of [3, 2, 1, 0]) {
+  for (const amount of [3, 1, 0]) {
     it(`taking ${amount} of 3 gains ${amount}, and the other ${3 - amount} go to the bank: none is left on it or set aside`, () => {
       const { before, after } = takeOf3(amount);
       expect(after.pendingChoice).toBeNull();

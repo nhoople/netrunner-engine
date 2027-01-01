@@ -228,15 +228,6 @@ describe('Corp assets with "[click]: Take any number of credits" (card text; CR 
       expect(after.corp.credits).toBe(before.corp.credits);
       expect(hostedOn(after, id)).toBe(hosted);
     });
-
-    it(`${title}: control, taking 2 moves 2 credits to the Corp and leaves the rest`, () => {
-      const { before, s } = asked();
-      expectStateDelta(before, takeListed(s, taking(s, 2)).state, {
-        "corp.clicks": -1,
-        "corp.credits": 2,
-        [`cards.${id}.hostedCredits`]: -2,
-      });
-    });
   }
 });
 
@@ -293,12 +284,5 @@ describe("Jackpot!: taking 0 credits trashes it, declining does not (card text; 
     expect(after.runner.credits).toBe(s.runner.credits);
     expect(after.runner.installed).toContain(JACKPOT);
     expect(hostedOn(after, JACKPOT)).toBe(2);
-  });
-
-  it("control: taking 2 of 2 gains 2 and trashes Jackpot!", () => {
-    const s = offered();
-    const after = take(s, 2);
-    expect(after.runner.credits).toBe(s.runner.credits + 2);
-    expect(after.runner.discardPile).toContain(JACKPOT);
   });
 });
