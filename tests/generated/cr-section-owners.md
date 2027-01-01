@@ -39,7 +39,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.4 | Deck Construction | area 16 |  | 7 | 56 | 10 |
 | 1.5 | Extra Cards | area 16 |  | 38 | 66 | 17 |
 | 1.6 | Starting the Game | area 16 |  | 66 | 99 | 30 |
-| 1.7 | Ending the Game | area 16 |  | 35 | 100 | 36 |
+| 1.7 | Ending the Game | area 16 |  | 35 | 101 | 36 |
 | 1.8 | Cards | reference |  | 50 | 104 | 41 |
 | 1.9 | Counters and Tokens | area 12 |  | 21 | 64 | 24 |
 | 1.10 | Credits | area 15 |  | 72 | 418 | 70 |
@@ -134,7 +134,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.12 | Other Rules and Terminology | standardization |  | 208 | 732 | 162 |
 | 10.1 | General | reference |  | 28 | 73 | 36 |
 | 10.2 | Information | area 4 |  | 465 | 1818 | 320 |
-| 10.3 | Checkpoints | fidelity |  | 305 | 482 | 125 |
+| 10.3 | Checkpoints | fidelity |  | 305 | 483 | 126 |
 | 10.4 | Damage | area 9 |  | 49 | 156 | 63 |
 | 10.5 | Tags | area 15 |  | 23 | 62 | 19 |
 | 10.6 | Bad Publicity | area 15 |  | 16 | 99 | 30 |
