@@ -1,0 +1,2425 @@
+{
+  "batch": "fx-prevention-windows",
+  "reader": {
+    "model": "claude-fable-5-2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.10"
+  },
+  "cases": [
+    {
+      "id": "9.2.9c-feedback-filter-unused",
+      "confidence": "derived",
+      "rules": [
+        "1.14.5",
+        "1.16.11a",
+        "9.2.1",
+        "9.2.4b",
+        "9.2.9c",
+        "9.2.9d",
+        "9.5.3",
+        "9.9.3a",
+        "9.9.4",
+        "9.11.3",
+        "9.11.4f",
+        "10.4.2a"
+      ],
+      "cards": [
+        "Feedback Filter",
+        "Snare!"
+      ],
+      "position": "Runner's turn. Runner: Feedback Filter installed, 6 credits, 0 tags, 5 cards in the grip, empty heap. Corp: 10 credits. HQ holds exactly one card, Snare!, and no ice protects HQ. Nobody uses any other ability.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs HQ. The run is successful and the breach accesses Snare!. The Corp is offered Snare!'s 'you may pay 4 credits'."
+        },
+        {
+          "label": "snare-decline",
+          "do": "Check only, not played: the Corp declining to pay for Snare!."
+        },
+        {
+          "label": "snare-pay",
+          "do": "The Corp pays 4 credits for Snare!. The instruction 'give the Runner 1 tag and do 3 net damage' is now imminent."
+        },
+        {
+          "label": "ff-net",
+          "do": "Check only, not played: the Runner paying 3 credits for Feedback Filter's 'Prevent 1 net damage'."
+        },
+        {
+          "label": "runner-pass",
+          "do": "The Runner uses nothing: they pass priority in the interrupt window."
+        },
+        {
+          "label": "finish",
+          "do": "Play on with no ability used: the tag and the damage resolve, the Runner does not trash Snare!, and the access and the run end."
+        }
+      ],
+      "expect": [
+        {
+          "at": "access",
+          "observe": "chooser(snare-pay)",
+          "equals": "corp",
+          "why": "Snare!: 'you may pay 4[credit]'. The Corp controls the ability and makes its choices (CR 1.14.5)."
+        },
+        {
+          "at": "access",
+          "observe": "legal(snare-decline)",
+          "equals": true,
+          "why": "Snare!: 'you may pay 4[credit]. If you do, ...' is a nested cost the Corp may leave unpaid (CR 1.16.11a)."
+        },
+        {
+          "at": "snare-pay",
+          "observe": "corp.credits",
+          "equals": 6,
+          "why": "10 credits less the 4 paid for Snare!."
+        },
+        {
+          "at": "snare-pay",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "CR 1.16.11a and 9.11.4f: the Corp's choice to pay ends an instruction, and 'give the Runner 1 tag and do 3 net damage' is the next one. It is one sentence, so one instruction (CR 9.11.3), with one interrupt window before it resolves (CR 9.9.4). While the Runner holds priority in that window nothing of it has happened yet."
+        },
+        {
+          "at": "snare-pay",
+          "observe": "runner.grip",
+          "equals": 5,
+          "why": "CR 1.16.11a and 9.11.4f: the Corp's choice to pay ends an instruction, and 'give the Runner 1 tag and do 3 net damage' is the next one. It is one sentence, so one instruction (CR 9.11.3), with one interrupt window before it resolves (CR 9.9.4). While the Runner holds priority in that window nothing of it has happened yet."
+        },
+        {
+          "at": "snare-pay",
+          "observe": "chooser(runner-pass)",
+          "equals": "runner",
+          "why": "CR 9.2.9c: 'Interrupt windows give both players priority, starting with the active player.' CR 9.2.1: the active player is the player whose turn it is. It is the Runner's turn, so the Runner is the first to be asked."
+        },
+        {
+          "at": "snare-pay",
+          "observe": "legal(ff-net)",
+          "equals": true,
+          "why": "Feedback Filter: '[interrupt] -> 3[credit]: Prevent 1 net damage.' It could prevent part of the imminent instruction's expected effects, so it is relevant (CR 9.9.3a) and the player with priority may trigger it (CR 9.2.9d). The Runner has 6 credits."
+        },
+        {
+          "at": "snare-pay",
+          "observe": "legal(runner-pass)",
+          "equals": true,
+          "why": "CR 9.2.4b: except in an action window the player with priority may pass. CR 9.5.3: 'Paid abilities are always optional.'"
+        },
+        {
+          "at": "finish",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "Snare!: 'give the Runner 1 tag'. Nothing prevented it."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "Snare!: 'do 3 net damage', none prevented. CR 10.4.2a: 1 card is trashed from the grip for each point. 5 - 3 = 2."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.heap",
+          "equals": 3,
+          "why": "The 3 cards trashed by the net damage (CR 10.4.2a). The heap was empty."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "The Runner paid for nothing."
+        },
+        {
+          "at": "finish",
+          "observe": "corp.credits",
+          "equals": 6,
+          "why": "10 - 4."
+        },
+        {
+          "at": "finish",
+          "observe": "installed(Feedback Filter)",
+          "equals": true,
+          "why": "It was not used, and its net damage ability does not trash it."
+        }
+      ]
+    },
+    {
+      "id": "9.2.4c-feedback-filter-used-once",
+      "confidence": "derived",
+      "rules": [
+        "1.16.11a",
+        "9.2.1",
+        "9.2.4b",
+        "9.2.4c",
+        "9.2.9c",
+        "9.2.9d",
+        "9.5.2b",
+        "9.5.3",
+        "9.9.3a",
+        "9.9.6b",
+        "9.11.3",
+        "9.11.4f",
+        "10.4.2a"
+      ],
+      "cards": [
+        "Feedback Filter",
+        "Snare!"
+      ],
+      "position": "Runner's turn. Runner: Feedback Filter installed, 6 credits, 0 tags, 5 cards in the grip, empty heap. Corp: 10 credits. HQ holds exactly one card, Snare!, and no ice protects HQ. Nobody uses any other ability.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs HQ. The run is successful and the breach accesses Snare!. The Corp is offered Snare!'s 'you may pay 4 credits'."
+        },
+        {
+          "label": "snare-pay",
+          "do": "The Corp pays 4 credits for Snare!. The instruction 'give the Runner 1 tag and do 3 net damage' is now imminent."
+        },
+        {
+          "label": "ff-net",
+          "do": "The Runner pays 3 credits for Feedback Filter's 'Prevent 1 net damage'."
+        },
+        {
+          "label": "ff-net-again",
+          "do": "Check only, not played: the Runner paying 3 more credits to use the same ability a second time."
+        },
+        {
+          "label": "runner-pass",
+          "do": "The Runner uses nothing more: they pass priority."
+        },
+        {
+          "label": "finish",
+          "do": "Play on with no ability used: the tag and the damage resolve, the Runner does not trash Snare!, and the access and the run end."
+        }
+      ],
+      "expect": [
+        {
+          "at": "snare-pay",
+          "observe": "chooser(ff-net)",
+          "equals": "runner",
+          "why": "CR 9.2.9c: 'Interrupt windows give both players priority, starting with the active player.' CR 9.2.1: the active player is the player whose turn it is. It is the Runner's turn, so the Runner is the first to be asked."
+        },
+        {
+          "at": "ff-net",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "6 - 3 for one use of Feedback Filter."
+        },
+        {
+          "at": "ff-net",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "CR 1.16.11a and 9.11.4f: the Corp's choice to pay ends an instruction, and 'give the Runner 1 tag and do 3 net damage' is the next one. It is one sentence, so one instruction (CR 9.11.3), with one interrupt window before it resolves (CR 9.9.4). While the Runner holds priority in that window nothing of it has happened yet."
+        },
+        {
+          "at": "ff-net",
+          "observe": "runner.grip",
+          "equals": 5,
+          "why": "The instruction is still imminent: its expected net damage is now 2 (CR 9.9.6b), and none has been done."
+        },
+        {
+          "at": "ff-net",
+          "observe": "chooser(runner-pass)",
+          "equals": "runner",
+          "why": "CR 9.2.4c: 'the player with priority receives priority again after resolving one of their available options. That player will continue to receive priority until they pass.' So the Runner is asked again."
+        },
+        {
+          "at": "ff-net",
+          "observe": "legal(ff-net-again)",
+          "equals": true,
+          "why": "CR 9.5.2b: an interrupt paid ability 'can be used as many times as its effects could apply to the imminent instruction'. 2 net damage is still expected and the Runner has 3 credits."
+        },
+        {
+          "at": "ff-net",
+          "observe": "legal(runner-pass)",
+          "equals": true,
+          "why": "CR 9.2.4b: except in an action window the player with priority may pass. CR 9.5.3: 'Paid abilities are always optional.'"
+        },
+        {
+          "at": "finish",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "Snare!: 'give the Runner 1 tag'. Feedback Filter prevents net damage, not tags."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "3 net damage less 1 prevented is 2 (CR 9.9.6b). 5 - 2 = 3 (CR 10.4.2a)."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "The 2 cards trashed by the net damage. The heap was empty."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "6 - 3."
+        },
+        {
+          "at": "finish",
+          "observe": "corp.credits",
+          "equals": 6,
+          "why": "10 - 4."
+        },
+        {
+          "at": "finish",
+          "observe": "installed(Feedback Filter)",
+          "equals": true,
+          "why": "The cost of the net damage ability is 3 credits. Only the core damage ability's cost trashes it."
+        }
+      ]
+    },
+    {
+      "id": "1.16.1-feedback-filter-unaffordable",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.11a",
+        "9.2.4b",
+        "9.2.9",
+        "9.2.9d",
+        "9.5.1",
+        "9.9.3a",
+        "9.11.4f",
+        "10.4.2a"
+      ],
+      "cards": [
+        "Feedback Filter",
+        "Snare!"
+      ],
+      "position": "Runner's turn. Runner: Feedback Filter installed, 2 credits, 0 tags, 5 cards in the grip, empty heap. Corp: 10 credits. HQ holds exactly one card, Snare!, and no ice protects HQ. Nobody uses any other ability.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs HQ. The run is successful and the breach accesses Snare!. The Corp is offered Snare!'s 'you may pay 4 credits'."
+        },
+        {
+          "label": "snare-pay",
+          "do": "The Corp pays 4 credits for Snare!. The instruction 'give the Runner 1 tag and do 3 net damage' is now imminent."
+        },
+        {
+          "label": "ff-net",
+          "do": "Check only, not played: the Runner using Feedback Filter's 'Prevent 1 net damage' (cost 3 credits) with 2 credits."
+        },
+        {
+          "label": "ff-core",
+          "do": "Check only, not played: the Runner trashing Feedback Filter for its 'Prevent up to 2 core damage'."
+        },
+        {
+          "label": "finish",
+          "do": "Play on with no ability used: the tag and the damage resolve, the Runner does not trash Snare!, and the access and the run end."
+        }
+      ],
+      "expect": [
+        {
+          "at": "snare-pay",
+          "observe": "legal(ff-net)",
+          "equals": false,
+          "why": "CR 1.16.1: 'If a player cannot pay the full cost of an action or ability all at once ... they cannot use the effect associated with that cost.' The cost is 3 credits and the Runner has 2. So the Runner has no decision here: with priority they can only pass (CR 9.2.4b). The CR does not say whether a player whose only option is to pass is shown a prompt, so this case expects nothing about one."
+        },
+        {
+          "at": "snare-pay",
+          "observe": "legal(ff-core)",
+          "equals": false,
+          "why": "CR 9.2.9d: in an interrupt window a player may trigger an interrupt 'that is relevant to the imminent effect'. The expected effects are 1 tag and 3 net damage. An ability that prevents core damage can prevent none of them (CR 9.9.3a)."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "Snare!: 'give the Runner 1 tag'."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "3 net damage, none prevented: 5 - 3 (CR 10.4.2a)."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.heap",
+          "equals": 3,
+          "why": "The 3 cards trashed by the net damage."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.credits",
+          "equals": 2,
+          "why": "Nothing could be paid for."
+        },
+        {
+          "at": "finish",
+          "observe": "corp.credits",
+          "equals": 6,
+          "why": "10 - 4."
+        },
+        {
+          "at": "finish",
+          "observe": "installed(Feedback Filter)",
+          "equals": true,
+          "why": "Neither ability was used."
+        }
+      ]
+    },
+    {
+      "id": "9.2.9c-forger-unused",
+      "confidence": "derived",
+      "rules": [
+        "1.16.11a",
+        "9.2.1",
+        "9.2.4b",
+        "9.2.9c",
+        "9.2.9d",
+        "9.5.3",
+        "9.9.3a",
+        "9.9.6a",
+        "9.11.3",
+        "9.11.4f",
+        "10.4.2a"
+      ],
+      "cards": [
+        "Forger",
+        "Snare!"
+      ],
+      "position": "Runner's turn. Runner: Forger installed, 6 credits, 0 tags, 5 cards in the grip, empty heap. Corp: 10 credits. HQ holds exactly one card, Snare!, and no ice protects HQ. Nobody uses any other ability.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs HQ. The run is successful and the breach accesses Snare!. The Corp is offered Snare!'s 'you may pay 4 credits'."
+        },
+        {
+          "label": "snare-pay",
+          "do": "The Corp pays 4 credits for Snare!. The instruction 'give the Runner 1 tag and do 3 net damage' is now imminent."
+        },
+        {
+          "label": "forger-prevent",
+          "do": "Check only, not played: the Runner trashing Forger for its 'Prevent 1 tag'."
+        },
+        {
+          "label": "runner-pass",
+          "do": "The Runner uses nothing: they pass priority in the interrupt window."
+        },
+        {
+          "label": "finish",
+          "do": "Play on with no ability used: the tag and the damage resolve, the Runner does not trash Snare!, and the access and the run end."
+        }
+      ],
+      "expect": [
+        {
+          "at": "snare-pay",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "CR 1.16.11a and 9.11.4f: the Corp's choice to pay ends an instruction, and 'give the Runner 1 tag and do 3 net damage' is the next one. It is one sentence, so one instruction (CR 9.11.3), with one interrupt window before it resolves (CR 9.9.4). While the Runner holds priority in that window nothing of it has happened yet."
+        },
+        {
+          "at": "snare-pay",
+          "observe": "runner.grip",
+          "equals": 5,
+          "why": "CR 1.16.11a and 9.11.4f: the Corp's choice to pay ends an instruction, and 'give the Runner 1 tag and do 3 net damage' is the next one. It is one sentence, so one instruction (CR 9.11.3), with one interrupt window before it resolves (CR 9.9.4). While the Runner holds priority in that window nothing of it has happened yet."
+        },
+        {
+          "at": "snare-pay",
+          "observe": "chooser(runner-pass)",
+          "equals": "runner",
+          "why": "CR 9.2.9c: 'Interrupt windows give both players priority, starting with the active player.' CR 9.2.1: the active player is the player whose turn it is. It is the Runner's turn, so the Runner is the first to be asked."
+        },
+        {
+          "at": "snare-pay",
+          "observe": "legal(forger-prevent)",
+          "equals": true,
+          "why": "Forger: '[interrupt] -> [trash]: Prevent 1 tag.' The imminent instruction is expected to give 1 tag, so the ability is relevant (CR 9.9.3a, 9.9.6a) and may be triggered by the player with priority (CR 9.2.9d)."
+        },
+        {
+          "at": "snare-pay",
+          "observe": "legal(runner-pass)",
+          "equals": true,
+          "why": "CR 9.2.4b: except in an action window the player with priority may pass. CR 9.5.3: 'Paid abilities are always optional.'"
+        },
+        {
+          "at": "finish",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "Snare!: 'give the Runner 1 tag'. The Runner declined to prevent it."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "3 net damage: 5 - 3 (CR 10.4.2a). Forger prevents tags only."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.heap",
+          "equals": 3,
+          "why": "The 3 cards trashed by the net damage. Forger was not trashed."
+        },
+        {
+          "at": "finish",
+          "observe": "installed(Forger)",
+          "equals": true,
+          "why": "Its trash cost was not paid."
+        },
+        {
+          "at": "finish",
+          "observe": "corp.credits",
+          "equals": 6,
+          "why": "10 - 4."
+        }
+      ]
+    },
+    {
+      "id": "9.2.9c-zaibatsu-loyalty-unused",
+      "confidence": "derived",
+      "rules": [
+        "1.14.5",
+        "1.21.3",
+        "1.21.3a",
+        "1.21.4",
+        "9.2.4b",
+        "9.2.9",
+        "9.2.9c",
+        "9.2.9d",
+        "9.5.3",
+        "9.9.3a",
+        "9.11.4g"
+      ],
+      "cards": [
+        "Zaibatsu Loyalty",
+        "Infiltration",
+        "Snare!"
+      ],
+      "position": "Runner's turn, 4 clicks. Runner: 5 credits, 0 tags, 5 cards in the grip, one of them Infiltration, empty heap. Corp: 5 credits. Zaibatsu Loyalty is rezzed in the root of one remote server. Snare! is installed facedown and unrezzed in the root of another remote server. No ice. Nobody uses any other ability.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Infiltration (1 click, 0 credits), chooses 'expose 1 card' over 'gain 2 credits', and names the facedown Snare!. The expose is now imminent."
+        },
+        {
+          "label": "zl-credit",
+          "do": "Check only, not played: the Corp paying 1 credit for Zaibatsu Loyalty's 'Prevent 1 card from being exposed'."
+        },
+        {
+          "label": "zl-trash",
+          "do": "Check only, not played: the Corp trashing Zaibatsu Loyalty for the same ability."
+        },
+        {
+          "label": "corp-pass",
+          "do": "The Corp uses nothing: it passes priority in the interrupt window."
+        },
+        {
+          "label": "finish",
+          "do": "Infiltration finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "Playing an event costs 1 click. 4 - 1."
+        },
+        {
+          "at": "play",
+          "observe": "chooser(corp-pass)",
+          "equals": "corp",
+          "why": "Zaibatsu Loyalty's abilities are the Corp's (CR 1.14.5). The Runner, as active player, has priority first (CR 9.2.9c) but has no interrupt relevant to an expose, so the only decision in this window is the Corp's, after the Runner passes."
+        },
+        {
+          "at": "play",
+          "observe": "legal(zl-credit)",
+          "equals": true,
+          "why": "Zaibatsu Loyalty: '[interrupt] -> 1[credit] or [trash]: Prevent 1 card from being exposed.' It could prevent the imminent expose (CR 9.9.3a, 9.2.9d). The Corp has 5 credits."
+        },
+        {
+          "at": "play",
+          "observe": "legal(zl-trash)",
+          "equals": true,
+          "why": "Zaibatsu Loyalty: '1[credit] or [trash]'. Either cost may be paid, and it is installed and rezzed."
+        },
+        {
+          "at": "play",
+          "observe": "legal(corp-pass)",
+          "equals": true,
+          "why": "CR 9.2.4b: except in an action window the player with priority may pass. CR 9.5.3: 'Paid abilities are always optional.'"
+        },
+        {
+          "at": "play",
+          "observe": "exposed(Snare!)",
+          "equals": false,
+          "why": "Key not in the README: whether the expose has happened, that is, whether Snare! has been shown to the Runner by this effect (CR 1.21.4: to expose is to reveal; CR 1.21.3). The interrupt window opens 'just before an instruction would resolve' (CR 9.2.9), so while the Corp is deciding the card has not been shown."
+        },
+        {
+          "at": "finish",
+          "observe": "exposed(Snare!)",
+          "equals": true,
+          "why": "Same key as above. Infiltration: 'expose 1 card'. Nothing prevented it, so Snare! is shown to both players (CR 1.21.4, 1.21.3)."
+        },
+        {
+          "at": "finish",
+          "observe": "rezzed(Snare!)",
+          "equals": false,
+          "why": "CR 1.21.3: to reveal a card is to show its front face 'then return it to its previous state'."
+        },
+        {
+          "at": "finish",
+          "observe": "faceup(Snare!)",
+          "equals": false,
+          "why": "CR 1.21.3a: 'Revealing a facedown card does not count as turning it faceup.'"
+        },
+        {
+          "at": "finish",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "The Corp paid nothing."
+        },
+        {
+          "at": "finish",
+          "observe": "installed(Zaibatsu Loyalty)",
+          "equals": true,
+          "why": "It was not trashed."
+        },
+        {
+          "at": "finish",
+          "observe": "rezzed(Zaibatsu Loyalty)",
+          "equals": true,
+          "why": "Nothing changed it."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "Infiltration: 'Gain 2[credit] or expose 1 card.' The Runner chose the expose, and its play cost is 0."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.grip",
+          "equals": 4,
+          "why": "Infiltration left the grip when played."
+        },
+        {
+          "at": "finish",
+          "observe": "zone(Infiltration)",
+          "equals": "heap",
+          "why": "A played event is trashed once it has resolved."
+        }
+      ]
+    },
+    {
+      "id": "9.9.5-zaibatsu-loyalty-prevents",
+      "confidence": "derived",
+      "rules": [
+        "1.14.5",
+        "1.21.4",
+        "9.2.4c",
+        "9.2.9c",
+        "9.2.9d",
+        "9.5.2b",
+        "9.9.3a",
+        "9.9.5",
+        "9.11.4g"
+      ],
+      "cards": [
+        "Zaibatsu Loyalty",
+        "Infiltration",
+        "Snare!"
+      ],
+      "position": "Runner's turn, 4 clicks. Runner: 5 credits, 0 tags, 5 cards in the grip, one of them Infiltration, empty heap. Corp: 5 credits. Zaibatsu Loyalty is rezzed in the root of one remote server. Snare! is installed facedown and unrezzed in the root of another remote server. No ice. Nobody uses any other ability.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Infiltration (1 click, 0 credits), chooses 'expose 1 card' over 'gain 2 credits', and names the facedown Snare!. The expose is now imminent."
+        },
+        {
+          "label": "zl-credit",
+          "do": "The Corp pays 1 credit for Zaibatsu Loyalty's 'Prevent 1 card from being exposed'."
+        },
+        {
+          "label": "zl-again",
+          "do": "Check only, not played: the Corp paying 1 more credit, or trashing Zaibatsu Loyalty, to use the ability again."
+        },
+        {
+          "label": "finish",
+          "do": "Both players pass and Infiltration finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "chooser(zl-credit)",
+          "equals": "corp",
+          "why": "Zaibatsu Loyalty's abilities are the Corp's (CR 1.14.5). The Runner, as active player, has priority first (CR 9.2.9c) but has no interrupt relevant to an expose, so the only decision in this window is the Corp's, after the Runner passes."
+        },
+        {
+          "at": "zl-credit",
+          "observe": "corp.credits",
+          "equals": 4,
+          "why": "5 - 1."
+        },
+        {
+          "at": "zl-credit",
+          "observe": "legal(zl-again)",
+          "equals": false,
+          "why": "CR 9.5.2b: an interrupt paid ability 'can be used as many times as its effects could apply to the imminent instruction'. The one expose has been prevented (CR 9.9.5), so the expected effects no longer include a card being exposed and the ability is no longer relevant (CR 9.9.3a, 9.2.9d). The Corp still holds priority (CR 9.2.4c) but can only pass."
+        },
+        {
+          "at": "finish",
+          "observe": "exposed(Snare!)",
+          "equals": false,
+          "why": "Key not in the README: whether Snare! was shown to the Runner by this effect. CR 9.9.5: 'To prevent or avoid an effect is to stop that effect from happening.'"
+        },
+        {
+          "at": "finish",
+          "observe": "rezzed(Snare!)",
+          "equals": false,
+          "why": "Nothing happened to it."
+        },
+        {
+          "at": "finish",
+          "observe": "faceup(Snare!)",
+          "equals": false,
+          "why": "Nothing happened to it."
+        },
+        {
+          "at": "finish",
+          "observe": "corp.credits",
+          "equals": 4,
+          "why": "5 - 1."
+        },
+        {
+          "at": "finish",
+          "observe": "installed(Zaibatsu Loyalty)",
+          "equals": true,
+          "why": "The Corp paid the credit cost, not the trash cost."
+        },
+        {
+          "at": "finish",
+          "observe": "rezzed(Zaibatsu Loyalty)",
+          "equals": true,
+          "why": "Nothing changed it."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "CR 9.11.4g: choosing between the two options ended an instruction, and the chosen option is the one that resolves. Preventing the expose does not give the Runner the other option's 2 credits."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.grip",
+          "equals": 4,
+          "why": "Infiltration left the grip when played."
+        },
+        {
+          "at": "finish",
+          "observe": "zone(Infiltration)",
+          "equals": "heap",
+          "why": "A played event is trashed once it has resolved."
+        }
+      ]
+    },
+    {
+      "id": "1.14.5-sacrificial-construct-unused",
+      "confidence": "derived",
+      "rules": [
+        "1.14.5",
+        "6.1.4",
+        "6.8.4",
+        "6.9.3c",
+        "6.9.6c",
+        "9.2.1",
+        "9.2.4b",
+        "9.2.9c",
+        "9.2.9d",
+        "9.5.3",
+        "9.9.3a",
+        "9.11.3"
+      ],
+      "cards": [
+        "Sacrificial Construct",
+        "Corroder",
+        "Rototurret"
+      ],
+      "position": "Runner's turn. Runner: Sacrificial Construct and Corroder installed (Corroder is the only installed program), 0 tags, 5 cards in the grip, empty heap. Corp: a rezzed Rototurret protects HQ. Nobody uses any other ability, and the Runner breaks no subroutine.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner runs HQ and encounters Rototurret. No subroutine is broken. Its first subroutine, 'Trash 1 installed program.', begins to resolve."
+        },
+        {
+          "label": "target",
+          "do": "The Corp chooses Corroder as the program to trash. The trash is now imminent."
+        },
+        {
+          "label": "sac-prevent",
+          "do": "Check only, not played: the Runner trashing Sacrificial Construct to prevent Corroder from being trashed."
+        },
+        {
+          "label": "runner-pass",
+          "do": "The Runner uses nothing: they pass priority in the interrupt window."
+        },
+        {
+          "label": "sub2",
+          "do": "The first subroutine finishes and the second, 'End the run.', resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "chooser(target)",
+          "equals": "corp",
+          "why": "CR 1.14.5 example: 'Rototurret's first subroutine reads, \"Trash 1 installed program.\" Since Rototurret is a Corp card, the Corp chooses which installed program to trash.'"
+        },
+        {
+          "at": "target",
+          "observe": "installed(Corroder)",
+          "equals": true,
+          "why": "CR 9.11.3: targets are announced, then the instruction becomes imminent and the interrupt window opens. The Corp's choice is known before the Runner is asked, and Corroder is still installed while they decide."
+        },
+        {
+          "at": "target",
+          "observe": "chooser(runner-pass)",
+          "equals": "runner",
+          "why": "CR 9.2.9c: 'Interrupt windows give both players priority, starting with the active player.' CR 9.2.1: the active player is the player whose turn it is. It is the Runner's turn, so the Runner is the first to be asked."
+        },
+        {
+          "at": "target",
+          "observe": "legal(sac-prevent)",
+          "equals": true,
+          "why": "Sacrificial Construct: '[interrupt] -> [trash]: Prevent a player from trashing 1 installed program or piece of hardware.' The Corp is about to trash an installed program, so it is relevant (CR 9.9.3a, 9.2.9d)."
+        },
+        {
+          "at": "target",
+          "observe": "legal(runner-pass)",
+          "equals": true,
+          "why": "CR 9.2.4b: except in an action window the player with priority may pass. CR 9.5.3: 'Paid abilities are always optional.'"
+        },
+        {
+          "at": "sub2",
+          "observe": "zone(Corroder)",
+          "equals": "heap",
+          "why": "Rototurret: 'Trash 1 installed program.' Nothing prevented it."
+        },
+        {
+          "at": "sub2",
+          "observe": "installed(Sacrificial Construct)",
+          "equals": true,
+          "why": "Its trash cost was not paid."
+        },
+        {
+          "at": "sub2",
+          "observe": "run.active",
+          "equals": false,
+          "why": "Rototurret's second subroutine: 'End the run.' (CR 6.9.3c: each unbroken subroutine resolves in order; CR 6.1.4)."
+        },
+        {
+          "at": "sub2",
+          "observe": "run.outcome",
+          "equals": "unsuccessful",
+          "why": "CR 6.9.6c and 6.8.4: the run ended without reaching the Success Phase."
+        }
+      ]
+    },
+    {
+      "id": "9.2.9d-lucky-charm-unused",
+      "confidence": "derived",
+      "rules": [
+        "6.1.4",
+        "6.8.4",
+        "6.9.6c",
+        "9.2.1",
+        "9.2.4b",
+        "9.2.9c",
+        "9.2.9d",
+        "9.5.3",
+        "9.9.3a"
+      ],
+      "cards": [
+        "Lucky Charm",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn. Runner: Lucky Charm installed, no icebreaker, 0 tags, 5 cards in the grip. Earlier this turn the Runner made a successful run on HQ (no ice protects HQ; what was accessed does not matter). Corp: a rezzed Ice Wall with no advancement counters protects R&D. Nobody uses any other ability.",
+      "steps": [
+        {
+          "label": "hq-run",
+          "do": "Earlier this turn: the Runner runs HQ and the run is successful."
+        },
+        {
+          "label": "encounter",
+          "do": "The Runner runs R&D and encounters Ice Wall. The subroutine is not broken, and 'End the run.' is now imminent."
+        },
+        {
+          "label": "lucky-charm",
+          "do": "Check only, not played: the Runner removing Lucky Charm from the game to prevent the run from ending."
+        },
+        {
+          "label": "runner-pass",
+          "do": "The Runner uses nothing: they pass priority in the interrupt window."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The interrupt window opens before the instruction resolves (CR 9.2.9), so the run has not ended while the Runner decides."
+        },
+        {
+          "at": "encounter",
+          "observe": "chooser(runner-pass)",
+          "equals": "runner",
+          "why": "CR 9.2.9c: 'Interrupt windows give both players priority, starting with the active player.' CR 9.2.1: the active player is the player whose turn it is. It is the Runner's turn, so the Runner is the first to be asked."
+        },
+        {
+          "at": "encounter",
+          "observe": "legal(lucky-charm)",
+          "equals": true,
+          "why": "Lucky Charm: '[interrupt] -> Remove this hardware from the game: Prevent a Corp card ability from ending the run. Use this ability only if you made a successful run on HQ this turn.' Ice Wall's subroutine is a Corp card ability about to end the run, and the Runner made a successful run on HQ this turn (CR 9.9.3a, 9.2.9d)."
+        },
+        {
+          "at": "encounter",
+          "observe": "legal(runner-pass)",
+          "equals": true,
+          "why": "CR 9.2.4b: except in an action window the player with priority may pass. CR 9.5.3: 'Paid abilities are always optional.'"
+        },
+        {
+          "at": "runner-pass",
+          "observe": "run.active",
+          "equals": false,
+          "why": "Ice Wall: 'End the run.' Nothing prevented it (CR 6.1.4)."
+        },
+        {
+          "at": "runner-pass",
+          "observe": "run.outcome",
+          "equals": "unsuccessful",
+          "why": "CR 6.9.6c and 6.8.4: the run on R&D ended without reaching the Success Phase."
+        },
+        {
+          "at": "runner-pass",
+          "observe": "zone(Lucky Charm)",
+          "equals": "rig",
+          "why": "Its cost (remove it from the game) was not paid."
+        }
+      ]
+    },
+    {
+      "id": "9.1.8a-mr-hendrik-unrezzed",
+      "confidence": "derived",
+      "rules": [
+        "1.14.5",
+        "1.16.11a",
+        "7.1.3",
+        "7.2.1",
+        "9.1.8a",
+        "9.2.9",
+        "9.9.5",
+        "9.11.4f",
+        "10.4.2b"
+      ],
+      "cards": [
+        "Mr. Hendrik"
+      ],
+      "position": "Runner's turn. Runner: 5 credits, 0 tags, 5 cards in the grip, empty heap, 3 clicks before the run. Corp: 5 credits. Mr. Hendrik is installed facedown and unrezzed in the root of a remote server with no ice and no other card. Nobody uses any other ability.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner spends a click to run the remote server (2 clicks left). The run is successful and the breach accesses Mr. Hendrik. The Corp is offered 'you may pay 2 credits to do 1 core damage'."
+        },
+        {
+          "label": "hendrik-decline",
+          "do": "Check only, not played: the Corp declining to pay."
+        },
+        {
+          "label": "hendrik-pay",
+          "do": "The Corp pays 2 credits. 'Do 1 core damage' is now imminent."
+        },
+        {
+          "label": "runner-prevent",
+          "do": "Check only, not played: the Runner losing all their clicks (2) to prevent the damage."
+        },
+        {
+          "label": "runner-decline",
+          "do": "The Runner does not prevent the damage."
+        },
+        {
+          "label": "finish",
+          "do": "Play on with no ability used: the damage resolves, the Runner does not trash Mr. Hendrik, and the access and the run end."
+        }
+      ],
+      "expect": [
+        {
+          "at": "access",
+          "observe": "chooser(hendrik-pay)",
+          "equals": "corp",
+          "why": "Mr. Hendrik: 'When the Runner accesses this upgrade while it is installed, you may pay 2[credit] to do 1 core damage.' CR 9.1.8a and 7.1.3: an ability that meets its condition when its source is accessed is active even while the card is inactive, so it does not matter whether Mr. Hendrik is rezzed. Here it is facedown and unrezzed. The Corp decides first, and the Runner is not asked anything before the Corp has paid."
+        },
+        {
+          "at": "access",
+          "observe": "legal(hendrik-decline)",
+          "equals": true,
+          "why": "Mr. Hendrik: 'you may pay'. A nested cost may be left unpaid (CR 1.16.11a)."
+        },
+        {
+          "at": "hendrik-pay",
+          "observe": "corp.credits",
+          "equals": 3,
+          "why": "5 - 2."
+        },
+        {
+          "at": "hendrik-pay",
+          "observe": "runner.grip",
+          "equals": 5,
+          "why": "The damage is imminent, not yet done, while the Runner decides (CR 9.2.9)."
+        },
+        {
+          "at": "hendrik-pay",
+          "observe": "chooser(runner-decline)",
+          "equals": "runner",
+          "why": "Mr. Hendrik: 'If the Runner has any [click] remaining, they may lose all their [click] to prevent this damage.' CR 1.14.5: a player specified to perform part of an effect makes that choice. The 2023-03-26 ruling has the same order: the Corp pays, then the Runner loses their clicks or not."
+        },
+        {
+          "at": "hendrik-pay",
+          "observe": "legal(runner-prevent)",
+          "equals": true,
+          "why": "Mr. Hendrik: 'If the Runner has any [click] remaining, they may lose all their [click]'. The Runner has 2."
+        },
+        {
+          "at": "hendrik-pay",
+          "observe": "legal(runner-decline)",
+          "equals": true,
+          "why": "Mr. Hendrik: 'they may'."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.grip",
+          "equals": 4,
+          "why": "CR 10.4.2b: 1 core damage trashes 1 random card from the grip. 5 - 1."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "The card trashed by the core damage."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.coreDamage",
+          "equals": 1,
+          "why": "Key not in the README: the number of core damage counters on the Runner. CR 10.4.2b: 'The Runner takes a core damage counter for each core damage suffered'."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "The Runner did not lose their clicks."
+        },
+        {
+          "at": "finish",
+          "observe": "corp.credits",
+          "equals": 3,
+          "why": "5 - 2."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The Runner paid for nothing."
+        }
+      ]
+    },
+    {
+      "id": "9.1.8a-mr-hendrik-rezzed",
+      "confidence": "derived",
+      "rules": [
+        "1.14.5",
+        "1.16.11a",
+        "7.1.3",
+        "7.2.1",
+        "9.1.8a",
+        "9.2.9",
+        "9.9.5",
+        "9.11.4f",
+        "10.4.2b"
+      ],
+      "cards": [
+        "Mr. Hendrik"
+      ],
+      "position": "Runner's turn. Runner: 5 credits, 0 tags, 5 cards in the grip, empty heap, 3 clicks before the run. Corp: 5 credits. Mr. Hendrik is installed and rezzed in the root of a remote server with no ice and no other card. Nobody uses any other ability.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner spends a click to run the remote server (2 clicks left). The run is successful and the breach accesses Mr. Hendrik. The Corp is offered 'you may pay 2 credits to do 1 core damage'."
+        },
+        {
+          "label": "hendrik-decline",
+          "do": "Check only, not played: the Corp declining to pay."
+        },
+        {
+          "label": "hendrik-pay",
+          "do": "The Corp pays 2 credits. 'Do 1 core damage' is now imminent."
+        },
+        {
+          "label": "runner-prevent",
+          "do": "Check only, not played: the Runner losing all their clicks (2) to prevent the damage."
+        },
+        {
+          "label": "runner-decline",
+          "do": "The Runner does not prevent the damage."
+        },
+        {
+          "label": "finish",
+          "do": "Play on with no ability used: the damage resolves, the Runner does not trash Mr. Hendrik, and the access and the run end."
+        }
+      ],
+      "expect": [
+        {
+          "at": "access",
+          "observe": "chooser(hendrik-pay)",
+          "equals": "corp",
+          "why": "Mr. Hendrik: 'When the Runner accesses this upgrade while it is installed, you may pay 2[credit] to do 1 core damage.' CR 9.1.8a and 7.1.3: an ability that meets its condition when its source is accessed is active even while the card is inactive, so it does not matter whether Mr. Hendrik is rezzed. Here it is and rezzed. The Corp decides first, and the Runner is not asked anything before the Corp has paid."
+        },
+        {
+          "at": "access",
+          "observe": "legal(hendrik-decline)",
+          "equals": true,
+          "why": "Mr. Hendrik: 'you may pay'. A nested cost may be left unpaid (CR 1.16.11a)."
+        },
+        {
+          "at": "hendrik-pay",
+          "observe": "corp.credits",
+          "equals": 3,
+          "why": "5 - 2."
+        },
+        {
+          "at": "hendrik-pay",
+          "observe": "runner.grip",
+          "equals": 5,
+          "why": "The damage is imminent, not yet done, while the Runner decides (CR 9.2.9)."
+        },
+        {
+          "at": "hendrik-pay",
+          "observe": "chooser(runner-decline)",
+          "equals": "runner",
+          "why": "Mr. Hendrik: 'If the Runner has any [click] remaining, they may lose all their [click] to prevent this damage.' CR 1.14.5: a player specified to perform part of an effect makes that choice. The 2023-03-26 ruling has the same order: the Corp pays, then the Runner loses their clicks or not."
+        },
+        {
+          "at": "hendrik-pay",
+          "observe": "legal(runner-prevent)",
+          "equals": true,
+          "why": "Mr. Hendrik: 'If the Runner has any [click] remaining, they may lose all their [click]'. The Runner has 2."
+        },
+        {
+          "at": "hendrik-pay",
+          "observe": "legal(runner-decline)",
+          "equals": true,
+          "why": "Mr. Hendrik: 'they may'."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.grip",
+          "equals": 4,
+          "why": "CR 10.4.2b: 1 core damage trashes 1 random card from the grip. 5 - 1."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "The card trashed by the core damage."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.coreDamage",
+          "equals": 1,
+          "why": "Key not in the README: the number of core damage counters on the Runner. CR 10.4.2b: 'The Runner takes a core damage counter for each core damage suffered'."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "The Runner did not lose their clicks."
+        },
+        {
+          "at": "finish",
+          "observe": "corp.credits",
+          "equals": 3,
+          "why": "5 - 2."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The Runner paid for nothing."
+        }
+      ]
+    },
+    {
+      "id": "7.1.6-film-critic-declined",
+      "confidence": "derived",
+      "rules": [
+        "1.14.5",
+        "1.17.1",
+        "1.17.3d",
+        "7.1.4",
+        "7.1.6",
+        "7.2.1",
+        "7.2.3",
+        "8.2.10",
+        "9.6.9",
+        "9.6.9a"
+      ],
+      "cards": [
+        "Film Critic",
+        "Project Atlas"
+      ],
+      "position": "Runner's turn. Runner: Film Critic installed with nothing hosted on it, score 0, 0 tags, 5 cards in the grip. Corp: HQ holds exactly one card, Project Atlas (an agenda worth 2 agenda points), and no ice protects HQ. Nobody uses any other ability.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs HQ. The run is successful and the breach accesses Project Atlas."
+        },
+        {
+          "label": "host",
+          "do": "Check only, not played: the Runner hosting Project Atlas on Film Critic."
+        },
+        {
+          "label": "decline",
+          "do": "The Runner does not host it."
+        },
+        {
+          "label": "leave",
+          "do": "Check only, not played: the Runner ending the access without stealing Project Atlas."
+        },
+        {
+          "label": "finish",
+          "do": "Play on with no ability used until the access and the run end."
+        }
+      ],
+      "expect": [
+        {
+          "at": "access",
+          "observe": "chooser(decline)",
+          "equals": "runner",
+          "why": "Film Critic: 'Whenever you access an agenda, you may host that agenda on Film Critic'. It is the Runner's ability (CR 1.14.5)."
+        },
+        {
+          "at": "access",
+          "observe": "legal(host)",
+          "equals": true,
+          "why": "Film Critic: 'Film Critic can host a single agenda', and nothing is hosted on it."
+        },
+        {
+          "at": "access",
+          "observe": "legal(decline)",
+          "equals": true,
+          "why": "Film Critic: 'you may'. CR 9.6.9a: 'Players are not required to trigger optional conditional abilities.'"
+        },
+        {
+          "at": "access",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "The Runner is asked at the start of the access (CR 7.2.1), before the steal at CR 7.2.3 (CR 7.1.4: 'before the Runner steals an accessed agenda')."
+        },
+        {
+          "at": "decline",
+          "observe": "legal(leave)",
+          "equals": false,
+          "why": "CR 7.1.6: 'If, after resolving mid-access abilities, the Runner is still accessing an agenda, they must steal it.' CR 1.17.3d: the Runner cannot decline to steal unless there is an additional cost. Project Atlas has none. Declining Film Critic leaves no second choice."
+        },
+        {
+          "at": "finish",
+          "observe": "zone(Project Atlas)",
+          "equals": "runner-score",
+          "why": "CR 7.2.3 and 8.2.10: stealing moves the agenda to the Runner's score area."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.score",
+          "equals": 2,
+          "why": "Project Atlas is worth 2 agenda points (CR 1.17.1)."
+        },
+        {
+          "at": "finish",
+          "observe": "hostedCards(Film Critic)",
+          "equals": 0,
+          "why": "The Runner did not host the agenda."
+        },
+        {
+          "at": "finish",
+          "observe": "corp.hq",
+          "equals": 0,
+          "why": "The only card in HQ was stolen."
+        }
+      ]
+    },
+    {
+      "id": "9.2.9c-tori-hanzo-feedback-filter#both-decline",
+      "confidence": "derived",
+      "rules": [
+        "1.14.5",
+        "9.2.1",
+        "9.2.4b",
+        "9.2.4c",
+        "9.2.9b",
+        "9.2.9c",
+        "9.2.9d",
+        "9.2.9f",
+        "9.5.3",
+        "9.6.9a",
+        "9.9.3a",
+        "9.9.4b",
+        "9.9.4c",
+        "9.9.6b",
+        "9.9.10",
+        "10.4.2a",
+        "10.4.2b"
+      ],
+      "cards": [
+        "Feedback Filter",
+        "Tori Hanzō",
+        "Neural Katana"
+      ],
+      "position": "Runner's turn. Runner: Feedback Filter installed, no icebreaker, 9 credits, 0 tags, 5 cards in the grip, empty heap. Corp: 10 credits. A remote server is protected by a rezzed Neural Katana and has a rezzed Tori Hanzō in its root. Nobody uses any other ability, and the Runner breaks no subroutine.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner runs the remote server and encounters Neural Katana. Its subroutine is not broken, and 'Do 3 net damage.' is now imminent. It is the first net damage of this run."
+        },
+        {
+          "label": "corp-first",
+          "do": "Check only, not played: the Corp triggering Tori Hanzō before the Runner has passed."
+        },
+        {
+          "label": "ff-net",
+          "do": "Check only, not played: the Runner paying 3 credits for Feedback Filter's 'Prevent 1 net damage'."
+        },
+        {
+          "label": "ff-core",
+          "do": "Check only, not played: the Runner trashing Feedback Filter for its 'Prevent up to 2 core damage'."
+        },
+        {
+          "label": "runner-pass",
+          "do": "The Runner uses nothing: they pass priority."
+        },
+        {
+          "label": "tori",
+          "do": "Check only, not played: the Corp paying 2 credits for Tori Hanzō's replacement."
+        },
+        {
+          "label": "corp-pass",
+          "do": "The Corp uses nothing: it passes priority. The window closes and the damage resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "chooser(runner-pass)",
+          "equals": "runner",
+          "why": "CR 9.2.9c: 'Interrupt windows give both players priority, starting with the active player.' CR 9.2.1: the active player is the player whose turn it is. It is the Runner's turn, so the Runner is the first to be asked. The 2025-03-07 Tori Hanzō ruling says the same: on the Runner's turn the Runner can prevent before Tori Hanzō resolves."
+        },
+        {
+          "at": "encounter",
+          "observe": "legal(corp-first)",
+          "equals": false,
+          "why": "CR 9.2.9c: priority starts with the active player, and 'When a player passes, the other player receives priority.' The Corp does not hold priority until the Runner passes, and only the player with priority may trigger an interrupt (CR 9.2.9d)."
+        },
+        {
+          "at": "encounter",
+          "observe": "legal(ff-net)",
+          "equals": true,
+          "why": "Feedback Filter: '[interrupt] -> 3[credit]: Prevent 1 net damage.' Net damage is expected and the Runner has the credits (CR 9.9.3a, 9.2.9d)."
+        },
+        {
+          "at": "encounter",
+          "observe": "legal(ff-core)",
+          "equals": false,
+          "why": "No core damage is expected, so the core damage ability is not relevant (CR 9.9.3a, 9.2.9d)."
+        },
+        {
+          "at": "encounter",
+          "observe": "legal(runner-pass)",
+          "equals": true,
+          "why": "CR 9.2.4b: except in an action window the player with priority may pass. CR 9.5.3: 'Paid abilities are always optional.'"
+        },
+        {
+          "at": "runner-pass",
+          "observe": "chooser(corp-pass)",
+          "equals": "corp",
+          "why": "CR 9.2.9c: 'When a player passes, the other player receives priority.' The Corp is asked second."
+        },
+        {
+          "at": "runner-pass",
+          "observe": "legal(tori)",
+          "equals": true,
+          "why": "Tori Hanzō: '[interrupt] -> The first time you would do 1 or more net damage during each run against this server, instead you may pay 2[credit] to do 1 core damage.' It became pending as the window opened (CR 9.9.4b), net damage is still expected, and the Corp can pay 2."
+        },
+        {
+          "at": "runner-pass",
+          "observe": "legal(corp-pass)",
+          "equals": true,
+          "why": "Tori Hanzō: 'you may'. CR 9.2.9f: a player 'may pass with optional conditional abilities still pending'."
+        },
+        {
+          "at": "runner-pass",
+          "observe": "runner.grip",
+          "equals": 5,
+          "why": "The damage is still imminent."
+        },
+        {
+          "at": "corp-pass",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "CR 9.2.9c: the window closes when 'a player who receives priority from their opponent passes without resolving any other option'. The Corp got priority from the Runner and passed, so the Runner is not asked again. 3 net damage: 5 - 3 (CR 10.4.2a)."
+        },
+        {
+          "at": "corp-pass",
+          "observe": "runner.heap",
+          "equals": 3,
+          "why": "The 3 cards trashed by the net damage."
+        },
+        {
+          "at": "corp-pass",
+          "observe": "runner.coreDamage",
+          "equals": 0,
+          "why": "Key not in the README: the number of core damage counters on the Runner (CR 10.4.2b). The damage stayed net damage."
+        },
+        {
+          "at": "corp-pass",
+          "observe": "runner.credits",
+          "equals": 9,
+          "why": "The Runner paid for nothing."
+        },
+        {
+          "at": "corp-pass",
+          "observe": "corp.credits",
+          "equals": 10,
+          "why": "The Corp paid for nothing."
+        }
+      ]
+    },
+    {
+      "id": "9.2.9c-tori-hanzo-feedback-filter#tori-replaces",
+      "confidence": "derived",
+      "rules": [
+        "1.14.5",
+        "9.2.1",
+        "9.2.4b",
+        "9.2.4c",
+        "9.2.9b",
+        "9.2.9c",
+        "9.2.9d",
+        "9.2.9f",
+        "9.5.3",
+        "9.6.9a",
+        "9.9.3a",
+        "9.9.4b",
+        "9.9.4c",
+        "9.9.6b",
+        "9.9.10",
+        "10.4.2a",
+        "10.4.2b"
+      ],
+      "cards": [
+        "Feedback Filter",
+        "Tori Hanzō",
+        "Neural Katana"
+      ],
+      "position": "Runner's turn. Runner: Feedback Filter installed, no icebreaker, 9 credits, 0 tags, 5 cards in the grip, empty heap. Corp: 10 credits. A remote server is protected by a rezzed Neural Katana and has a rezzed Tori Hanzō in its root. Nobody uses any other ability, and the Runner breaks no subroutine.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner runs the remote server and encounters Neural Katana. Its subroutine is not broken, and 'Do 3 net damage.' is now imminent. It is the first net damage of this run."
+        },
+        {
+          "label": "runner-pass",
+          "do": "The Runner uses nothing: they pass priority."
+        },
+        {
+          "label": "tori",
+          "do": "The Corp pays 2 credits for Tori Hanzō's replacement."
+        },
+        {
+          "label": "corp-pass",
+          "do": "The Corp passes priority."
+        },
+        {
+          "label": "ff-core",
+          "do": "Check only, not played: the Runner trashing Feedback Filter for its 'Prevent up to 2 core damage'."
+        },
+        {
+          "label": "ff-net",
+          "do": "Check only, not played: the Runner paying 3 credits for Feedback Filter's 'Prevent 1 net damage'."
+        },
+        {
+          "label": "runner-pass-2",
+          "do": "The Runner uses nothing: they pass priority again. The window closes and the damage resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "chooser(runner-pass)",
+          "equals": "runner",
+          "why": "CR 9.2.9c: 'Interrupt windows give both players priority, starting with the active player.' CR 9.2.1: the active player is the player whose turn it is. It is the Runner's turn, so the Runner is the first to be asked."
+        },
+        {
+          "at": "runner-pass",
+          "observe": "chooser(tori)",
+          "equals": "corp",
+          "why": "CR 9.2.9c: 'When a player passes, the other player receives priority.' Tori Hanzō is the Corp's ability (CR 1.14.5)."
+        },
+        {
+          "at": "tori",
+          "observe": "corp.credits",
+          "equals": 8,
+          "why": "Tori Hanzō: 'pay 2[credit]'. 10 - 2."
+        },
+        {
+          "at": "tori",
+          "observe": "runner.grip",
+          "equals": 5,
+          "why": "The instruction is still imminent. Its expected effect is now 1 core damage. CR 9.9.10 example: 'The Corp uses Tori Hanzō's ability, creating a replacement effect replacing net damage with core damage. The replacement effect applies immediately, so after Tori Hanzō's ability resolves, the expected effect is now to do 1 core damage. When players get priority again, their interrupts are relevant or not based on the new expected effects.'"
+        },
+        {
+          "at": "corp-pass",
+          "observe": "chooser(runner-pass-2)",
+          "equals": "runner",
+          "why": "CR 9.2.9c: players 'continue to exchange priority until a player who receives priority from their opponent passes without resolving any other option'. The Corp resolved an option (Tori Hanzō) before passing, so the window does not close and the Runner receives priority again."
+        },
+        {
+          "at": "corp-pass",
+          "observe": "legal(ff-core)",
+          "equals": true,
+          "why": "Feedback Filter: '[interrupt] -> [trash]: Prevent up to 2 core damage.' CR 9.9.10 example: 'The Corp uses Tori Hanzō's ability, creating a replacement effect replacing net damage with core damage. The replacement effect applies immediately, so after Tori Hanzō's ability resolves, the expected effect is now to do 1 core damage. When players get priority again, their interrupts are relevant or not based on the new expected effects.' 1 core damage is now expected, so this ability is relevant (CR 9.9.3a)."
+        },
+        {
+          "at": "corp-pass",
+          "observe": "legal(ff-net)",
+          "equals": false,
+          "why": "No net damage is expected any more, so the net damage ability is not relevant (CR 9.9.3a, 9.2.9d). CR 9.9.10 example: 'The Corp uses Tori Hanzō's ability, creating a replacement effect replacing net damage with core damage. The replacement effect applies immediately, so after Tori Hanzō's ability resolves, the expected effect is now to do 1 core damage. When players get priority again, their interrupts are relevant or not based on the new expected effects.'"
+        },
+        {
+          "at": "corp-pass",
+          "observe": "legal(runner-pass-2)",
+          "equals": true,
+          "why": "CR 9.2.4b: except in an action window the player with priority may pass. CR 9.5.3: 'Paid abilities are always optional.'"
+        },
+        {
+          "at": "runner-pass-2",
+          "observe": "runner.grip",
+          "equals": 4,
+          "why": "CR 10.4.2b: 1 core damage trashes 1 random card from the grip. 5 - 1."
+        },
+        {
+          "at": "runner-pass-2",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "The card trashed by the core damage."
+        },
+        {
+          "at": "runner-pass-2",
+          "observe": "runner.coreDamage",
+          "equals": 1,
+          "why": "Key not in the README: the number of core damage counters on the Runner (CR 10.4.2b). Tori Hanzō: 'do 1 core damage'."
+        },
+        {
+          "at": "runner-pass-2",
+          "observe": "runner.credits",
+          "equals": 9,
+          "why": "The Runner paid for nothing."
+        },
+        {
+          "at": "runner-pass-2",
+          "observe": "corp.credits",
+          "equals": 8,
+          "why": "10 - 2."
+        },
+        {
+          "at": "runner-pass-2",
+          "observe": "installed(Feedback Filter)",
+          "equals": true,
+          "why": "Neither ability was used."
+        }
+      ]
+    },
+    {
+      "id": "9.2.9c-tori-hanzo-feedback-filter#core-prevented",
+      "confidence": "derived",
+      "rules": [
+        "1.14.5",
+        "9.2.1",
+        "9.2.4b",
+        "9.2.4c",
+        "9.2.9b",
+        "9.2.9c",
+        "9.2.9d",
+        "9.2.9f",
+        "9.5.3",
+        "9.6.9a",
+        "9.9.3a",
+        "9.9.4b",
+        "9.9.4c",
+        "9.9.6b",
+        "9.9.10",
+        "10.4.2a",
+        "10.4.2b",
+        "9.9.5",
+        "9.9.7d"
+      ],
+      "cards": [
+        "Feedback Filter",
+        "Tori Hanzō",
+        "Neural Katana"
+      ],
+      "position": "Runner's turn. Runner: Feedback Filter installed, no icebreaker, 9 credits, 0 tags, 5 cards in the grip, empty heap. Corp: 10 credits. A remote server is protected by a rezzed Neural Katana and has a rezzed Tori Hanzō in its root. Nobody uses any other ability, and the Runner breaks no subroutine.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner runs the remote server and encounters Neural Katana. Its subroutine is not broken, and 'Do 3 net damage.' is now imminent. It is the first net damage of this run."
+        },
+        {
+          "label": "runner-pass",
+          "do": "The Runner uses nothing at their first chance: they pass priority."
+        },
+        {
+          "label": "tori",
+          "do": "The Corp pays 2 credits for Tori Hanzō's replacement."
+        },
+        {
+          "label": "corp-pass",
+          "do": "The Corp passes priority."
+        },
+        {
+          "label": "ff-core",
+          "do": "The Runner trashes Feedback Filter for its 'Prevent up to 2 core damage', preventing the 1 core damage."
+        },
+        {
+          "label": "finish",
+          "do": "Both players pass with nothing more used. The window closes and the instruction resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "chooser(runner-pass)",
+          "equals": "runner",
+          "why": "CR 9.2.9c: 'Interrupt windows give both players priority, starting with the active player.' CR 9.2.1: the active player is the player whose turn it is. It is the Runner's turn, so the Runner is the first to be asked."
+        },
+        {
+          "at": "runner-pass",
+          "observe": "chooser(tori)",
+          "equals": "corp",
+          "why": "CR 9.2.9c: 'When a player passes, the other player receives priority.'"
+        },
+        {
+          "at": "tori",
+          "observe": "corp.credits",
+          "equals": 8,
+          "why": "Tori Hanzō: 'pay 2[credit]'. 10 - 2."
+        },
+        {
+          "at": "corp-pass",
+          "observe": "chooser(ff-core)",
+          "equals": "runner",
+          "why": "CR 9.2.9c: players 'continue to exchange priority until a player who receives priority from their opponent passes without resolving any other option'. The Corp resolved an option (Tori Hanzō) before passing, so the window does not close and the Runner receives priority again. So the Runner does get a second chance."
+        },
+        {
+          "at": "corp-pass",
+          "observe": "legal(ff-core)",
+          "equals": true,
+          "why": "Feedback Filter: '[interrupt] -> [trash]: Prevent up to 2 core damage.' CR 9.9.10 example: 'The Corp uses Tori Hanzō's ability, creating a replacement effect replacing net damage with core damage. The replacement effect applies immediately, so after Tori Hanzō's ability resolves, the expected effect is now to do 1 core damage. When players get priority again, their interrupts are relevant or not based on the new expected effects.'"
+        },
+        {
+          "at": "ff-core",
+          "observe": "zone(Feedback Filter)",
+          "equals": "heap",
+          "why": "Its cost is to trash it."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.grip",
+          "equals": 5,
+          "why": "Feedback Filter prevented the 1 core damage (CR 9.9.5, 9.9.6b: the value must be greater than 0 for the damage to occur; CR 9.9.7d). The net damage was already replaced ('instead'), so it does not come back. The Runner suffers no damage."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Feedback Filter only. No card was trashed from the grip."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.coreDamage",
+          "equals": 0,
+          "why": "Key not in the README: the number of core damage counters on the Runner (CR 10.4.2b). The core damage was prevented."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.credits",
+          "equals": 9,
+          "why": "The core damage ability's cost is the trash, not credits."
+        },
+        {
+          "at": "finish",
+          "observe": "corp.credits",
+          "equals": 8,
+          "why": "The 2 credits paid for Tori Hanzō stay paid."
+        },
+        {
+          "at": "finish",
+          "observe": "rezzed(Tori Hanzō)",
+          "equals": true,
+          "why": "Nothing changed it."
+        }
+      ]
+    },
+    {
+      "id": "9.9.4c-tori-hanzo-after-feedback-filter",
+      "confidence": "inferred",
+      "rules": [
+        "1.14.5",
+        "9.2.1",
+        "9.2.4b",
+        "9.2.4c",
+        "9.2.9b",
+        "9.2.9c",
+        "9.2.9d",
+        "9.2.9f",
+        "9.5.3",
+        "9.6.9a",
+        "9.9.3a",
+        "9.9.4b",
+        "9.9.4c",
+        "9.9.6b",
+        "9.9.10",
+        "10.4.2a",
+        "10.4.2b"
+      ],
+      "cards": [
+        "Feedback Filter",
+        "Tori Hanzō",
+        "Neural Katana"
+      ],
+      "position": "Runner's turn. Runner: Feedback Filter installed, no icebreaker, 9 credits, 0 tags, 5 cards in the grip, empty heap. Corp: 10 credits. A remote server is protected by a rezzed Neural Katana and has a rezzed Tori Hanzō in its root. Nobody uses any other ability, and the Runner breaks no subroutine.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner runs the remote server and encounters Neural Katana. Its subroutine is not broken, and 'Do 3 net damage.' is now imminent. It is the first net damage of this run."
+        },
+        {
+          "label": "ff-net",
+          "do": "The Runner pays 3 credits for Feedback Filter's 'Prevent 1 net damage'."
+        },
+        {
+          "label": "runner-pass",
+          "do": "The Runner uses nothing more: they pass priority."
+        },
+        {
+          "label": "tori",
+          "do": "Check only, not played: the Corp paying 2 credits for Tori Hanzō's replacement."
+        },
+        {
+          "label": "corp-pass",
+          "do": "The Corp uses nothing: it passes priority. The window closes and the damage resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "chooser(ff-net)",
+          "equals": "runner",
+          "why": "CR 9.2.9c: 'Interrupt windows give both players priority, starting with the active player.' CR 9.2.1: the active player is the player whose turn it is. It is the Runner's turn, so the Runner is the first to be asked."
+        },
+        {
+          "at": "ff-net",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "9 - 3."
+        },
+        {
+          "at": "ff-net",
+          "observe": "chooser(runner-pass)",
+          "equals": "runner",
+          "why": "CR 9.2.4c: the player with priority 'will continue to receive priority until they pass'."
+        },
+        {
+          "at": "ff-net",
+          "observe": "runner.grip",
+          "equals": 5,
+          "why": "The instruction is still imminent, now with 2 net damage expected (CR 9.9.6b)."
+        },
+        {
+          "at": "runner-pass",
+          "observe": "chooser(corp-pass)",
+          "equals": "corp",
+          "why": "CR 9.2.9c: 'When a player passes, the other player receives priority.'"
+        },
+        {
+          "at": "runner-pass",
+          "observe": "legal(tori)",
+          "equals": true,
+          "why": "This is the expectation that rests on a chosen reading. Chosen: CR 9.9.4c lets the Corp trigger a pending conditional interrupt that is 'still relevant to the imminent instruction', and with 2 net damage still expected Tori Hanzō's 'would do 1 or more net damage' is still met, for the first time this run. Rejected: reading the 2025-03-07 ruling ('If the Runner is running on their turn and they prevent a net damage, then Tori Hanzō's replacement ability cannot resolve') to shut Tori Hanzō off after any prevention. That ruling answers 'If the first net damage is prevented', which fits damage prevented in full, with no net damage left to replace."
+        },
+        {
+          "at": "runner-pass",
+          "observe": "legal(corp-pass)",
+          "equals": true,
+          "why": "Tori Hanzō: 'you may'. CR 9.2.9f."
+        },
+        {
+          "at": "corp-pass",
+          "observe": "runner.grip",
+          "equals": 3,
+          "why": "3 net damage less 1 prevented is 2 (CR 9.9.6b). 5 - 2 (CR 10.4.2a). The Corp passed without resolving an option, so the window closed (CR 9.2.9c)."
+        },
+        {
+          "at": "corp-pass",
+          "observe": "runner.heap",
+          "equals": 2,
+          "why": "The 2 cards trashed by the net damage."
+        },
+        {
+          "at": "corp-pass",
+          "observe": "runner.coreDamage",
+          "equals": 0,
+          "why": "Key not in the README: the number of core damage counters on the Runner (CR 10.4.2b). The damage stayed net damage."
+        },
+        {
+          "at": "corp-pass",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "9 - 3."
+        },
+        {
+          "at": "corp-pass",
+          "observe": "corp.credits",
+          "equals": 10,
+          "why": "The Corp paid for nothing."
+        },
+        {
+          "at": "corp-pass",
+          "observe": "installed(Feedback Filter)",
+          "equals": true,
+          "why": "The net damage ability does not trash it."
+        }
+      ]
+    },
+    {
+      "id": "9.2.1-tori-hanzo-on-corp-turn",
+      "confidence": "derived",
+      "rules": [
+        "9.2.1",
+        "9.2.4b",
+        "9.2.9c",
+        "9.2.9d",
+        "9.2.9f",
+        "9.5.3",
+        "9.9.3a",
+        "9.9.4b",
+        "10.4.2a"
+      ],
+      "cards": [
+        "An Offer You Can’t Refuse",
+        "Feedback Filter",
+        "Tori Hanzō",
+        "Neural Katana"
+      ],
+      "position": "Corp's turn. Corp: 10 credits before playing, An Offer You Can’t Refuse in HQ. HQ is protected by a rezzed Neural Katana and has a rezzed Tori Hanzō in its root. Runner: Feedback Filter installed, no icebreaker, 9 credits, 0 tags, 5 cards in the grip, empty heap. Nobody uses any other ability, and the Runner breaks no subroutine.",
+      "steps": [
+        {
+          "label": "offer",
+          "do": "The Corp plays An Offer You Can’t Refuse (4 credits) and chooses HQ. The Runner chooses to run HQ."
+        },
+        {
+          "label": "encounter",
+          "do": "The Runner encounters Neural Katana. Its subroutine is not broken, and 'Do 3 net damage.' is now imminent. It is the first net damage of this run."
+        },
+        {
+          "label": "runner-first",
+          "do": "Check only, not played: the Runner paying 3 credits for Feedback Filter before the Corp has passed."
+        },
+        {
+          "label": "tori",
+          "do": "Check only, not played: the Corp paying 2 credits for Tori Hanzō's replacement."
+        },
+        {
+          "label": "corp-pass",
+          "do": "The Corp uses nothing: it passes priority."
+        },
+        {
+          "label": "ff-net",
+          "do": "Check only, not played: the Runner paying 3 credits for Feedback Filter's 'Prevent 1 net damage'."
+        },
+        {
+          "label": "runner-pass",
+          "do": "The Runner uses nothing: they pass priority. The window closes and the damage resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "offer",
+          "observe": "corp.credits",
+          "equals": 6,
+          "why": "An Offer You Can’t Refuse has play cost 4. 10 - 4."
+        },
+        {
+          "at": "encounter",
+          "observe": "chooser(corp-pass)",
+          "equals": "corp",
+          "why": "CR 9.2.9c: interrupt windows give priority 'starting with the active player', and CR 9.2.1: the active player is the player whose turn it is. It is the Corp's turn, so the Corp is asked first. The 2025-03-07 Tori Hanzō ruling: 'If the Runner is running on the Corp's turn (e.g. An Offer You Can't Refuse), then Tori Hanzō's replacement ability resolves before the Runner can prevent it.'"
+        },
+        {
+          "at": "encounter",
+          "observe": "legal(runner-first)",
+          "equals": false,
+          "why": "CR 9.2.9c: the Runner, the inactive player, receives priority only when the Corp passes, and only the player with priority may trigger an interrupt (CR 9.2.9d)."
+        },
+        {
+          "at": "encounter",
+          "observe": "legal(tori)",
+          "equals": true,
+          "why": "Tori Hanzō: '[interrupt] -> The first time you would do 1 or more net damage during each run against this server, instead you may pay 2[credit] to do 1 core damage.' It became pending as the window opened (CR 9.9.4b), net damage is still expected, and the Corp can pay 2. The Corp has 6 credits."
+        },
+        {
+          "at": "encounter",
+          "observe": "legal(corp-pass)",
+          "equals": true,
+          "why": "Tori Hanzō: 'you may'. CR 9.2.9f."
+        },
+        {
+          "at": "corp-pass",
+          "observe": "chooser(runner-pass)",
+          "equals": "runner",
+          "why": "CR 9.2.9c: 'When a player passes, the other player receives priority.' The Runner is asked second."
+        },
+        {
+          "at": "corp-pass",
+          "observe": "legal(ff-net)",
+          "equals": true,
+          "why": "Feedback Filter: '[interrupt] -> 3[credit]: Prevent 1 net damage.' Net damage is expected and the Runner has the credits (CR 9.9.3a, 9.2.9d)."
+        },
+        {
+          "at": "corp-pass",
+          "observe": "legal(runner-pass)",
+          "equals": true,
+          "why": "CR 9.2.4b: except in an action window the player with priority may pass. CR 9.5.3: 'Paid abilities are always optional.'"
+        },
+        {
+          "at": "corp-pass",
+          "observe": "runner.grip",
+          "equals": 5,
+          "why": "The damage is still imminent."
+        },
+        {
+          "at": "runner-pass",
+          "observe": "runner.grip",
+          "equals": 2,
+          "why": "CR 9.2.9c: the Runner received priority from the Corp and passed without resolving an option, so the window closes and the Corp is not asked again. 3 net damage: 5 - 3 (CR 10.4.2a)."
+        },
+        {
+          "at": "runner-pass",
+          "observe": "runner.heap",
+          "equals": 3,
+          "why": "The 3 cards trashed by the net damage."
+        },
+        {
+          "at": "runner-pass",
+          "observe": "runner.coreDamage",
+          "equals": 0,
+          "why": "Key not in the README: the number of core damage counters on the Runner (CR 10.4.2b). The damage stayed net damage."
+        },
+        {
+          "at": "runner-pass",
+          "observe": "runner.credits",
+          "equals": 9,
+          "why": "The Runner paid for nothing."
+        },
+        {
+          "at": "runner-pass",
+          "observe": "corp.credits",
+          "equals": 6,
+          "why": "10 - 4. Nothing was paid for Tori Hanzō."
+        }
+      ]
+    },
+    {
+      "id": "10.8.2-security-nexus#corp2-runner3",
+      "confidence": "derived",
+      "rules": [
+        "1.2.1",
+        "1.14.5",
+        "6.1.4",
+        "6.8.4",
+        "6.9.6c",
+        "9.6.9",
+        "10.7.1",
+        "10.8.2",
+        "10.8.3",
+        "10.8.4",
+        "10.8.6c",
+        "10.8.6d"
+      ],
+      "cards": [
+        "Security Nexus",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn. Runner: Security Nexus installed and not yet used this turn, link value 1 (Security Nexus's +1 link, identity base link 0), 5 credits, 0 tags, no icebreaker. Corp: 6 credits, a rezzed Ice Wall with no advancement counters protecting R&D. Nobody uses any other ability.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner runs R&D and encounters Ice Wall."
+        },
+        {
+          "label": "nexus",
+          "do": "The Runner uses Security Nexus: the Corp traces, base trace strength 5."
+        },
+        {
+          "label": "runner-first",
+          "do": "Check only, not played: the Runner spending credits on link strength before the Corp has spent."
+        },
+        {
+          "label": "corp-spend",
+          "do": "The Corp spends 2 credits on the trace."
+        },
+        {
+          "label": "runner-spend",
+          "do": "The Runner spends 3 credits on link strength."
+        },
+        {
+          "label": "finish",
+          "do": "The trace is determined and its result resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "chooser(nexus)",
+          "equals": "runner",
+          "why": "Security Nexus: 'When you encounter a piece of ice, you may have the Corp trace[5].' It is the Runner's optional ability (CR 1.14.5, 9.6.9)."
+        },
+        {
+          "at": "nexus",
+          "observe": "chooser(corp-spend)",
+          "equals": "corp",
+          "why": "CR 10.8.2: 'The Corp acts first during a trace attempt, openly spending any number of credits.' CR 10.8.6c comes before 10.8.6d. It is a trace from a Runner card on the Runner's turn, but nothing on Security Nexus changes the order (CR 1.2.1 has nothing to apply)."
+        },
+        {
+          "at": "nexus",
+          "observe": "legal(runner-first)",
+          "equals": false,
+          "why": "CR 10.8.3: 'After the Corp spends their credits, the Runner has the opportunity to spend credits to establish their link strength.'"
+        },
+        {
+          "at": "nexus",
+          "observe": "legal(corp-spend)",
+          "equals": true,
+          "why": "CR 10.8.2: 'any number of credits', and CR 10.8.6c: 'The Corp may spend credits'. 2 is allowed with 6 credits."
+        },
+        {
+          "at": "corp-spend",
+          "observe": "corp.credits",
+          "equals": 4,
+          "why": "6 - 2. Trace strength is 5 + 2 = 7 (CR 10.8.2)."
+        },
+        {
+          "at": "corp-spend",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The Runner has not spent yet: they decide after seeing the Corp's spend (CR 10.8.2 'openly', 10.8.3)."
+        },
+        {
+          "at": "corp-spend",
+          "observe": "chooser(runner-spend)",
+          "equals": "runner",
+          "why": "CR 10.8.3 and 10.8.6d: the Runner spends second."
+        },
+        {
+          "at": "corp-spend",
+          "observe": "legal(runner-spend)",
+          "equals": true,
+          "why": "CR 10.8.6d: 'The Runner may spend credits'. 3 is allowed with 5 credits."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.credits",
+          "equals": 2,
+          "why": "5 - 3. Link strength is 1 + 3 = 4 (CR 10.8.3, 10.7.1)."
+        },
+        {
+          "at": "finish",
+          "observe": "corp.credits",
+          "equals": 4,
+          "why": "6 - 2."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "CR 10.8.4: the trace is successful when trace strength exceeds link strength. 7 > 4. Security Nexus: 'If successful, they give you 1 tag and end the run.'"
+        },
+        {
+          "at": "finish",
+          "observe": "run.active",
+          "equals": false,
+          "why": "Security Nexus: 'If successful, they give you 1 tag and end the run.' (CR 6.1.4)."
+        },
+        {
+          "at": "finish",
+          "observe": "run.outcome",
+          "equals": "unsuccessful",
+          "why": "CR 6.9.6c and 6.8.4: the run ended without reaching the Success Phase."
+        }
+      ]
+    },
+    {
+      "id": "10.8.2-security-nexus#both-zero",
+      "confidence": "derived",
+      "rules": [
+        "1.2.1",
+        "1.14.5",
+        "6.1.4",
+        "6.8.4",
+        "6.9.6c",
+        "9.6.9",
+        "10.7.1",
+        "10.8.2",
+        "10.8.3",
+        "10.8.4",
+        "10.8.6c",
+        "10.8.6d"
+      ],
+      "cards": [
+        "Security Nexus",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn. Runner: Security Nexus installed and not yet used this turn, link value 1 (Security Nexus's +1 link, identity base link 0), 5 credits, 0 tags, no icebreaker. Corp: 6 credits, a rezzed Ice Wall with no advancement counters protecting R&D. Nobody uses any other ability.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner runs R&D and encounters Ice Wall."
+        },
+        {
+          "label": "nexus",
+          "do": "The Runner uses Security Nexus: the Corp traces, base trace strength 5."
+        },
+        {
+          "label": "runner-first",
+          "do": "Check only, not played: the Runner spending credits on link strength before the Corp has spent."
+        },
+        {
+          "label": "corp-spend",
+          "do": "The Corp spends 0 credits on the trace."
+        },
+        {
+          "label": "runner-spend",
+          "do": "The Runner spends 0 credits on link strength."
+        },
+        {
+          "label": "finish",
+          "do": "The trace is determined and its result resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "chooser(nexus)",
+          "equals": "runner",
+          "why": "Security Nexus: 'When you encounter a piece of ice, you may have the Corp trace[5].' It is the Runner's optional ability (CR 1.14.5, 9.6.9)."
+        },
+        {
+          "at": "nexus",
+          "observe": "chooser(corp-spend)",
+          "equals": "corp",
+          "why": "CR 10.8.2: 'The Corp acts first during a trace attempt, openly spending any number of credits.' CR 10.8.6c comes before 10.8.6d. It is a trace from a Runner card on the Runner's turn, but nothing on Security Nexus changes the order (CR 1.2.1 has nothing to apply)."
+        },
+        {
+          "at": "nexus",
+          "observe": "legal(runner-first)",
+          "equals": false,
+          "why": "CR 10.8.3: 'After the Corp spends their credits, the Runner has the opportunity to spend credits to establish their link strength.'"
+        },
+        {
+          "at": "nexus",
+          "observe": "legal(corp-spend)",
+          "equals": true,
+          "why": "CR 10.8.2: 'any number of credits', and CR 10.8.6c: 'The Corp may spend credits'. 0 is allowed with 6 credits."
+        },
+        {
+          "at": "corp-spend",
+          "observe": "corp.credits",
+          "equals": 6,
+          "why": "6 - 0. Trace strength is 5 + 0 = 5 (CR 10.8.2)."
+        },
+        {
+          "at": "corp-spend",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The Runner has not spent yet: they decide after seeing the Corp's spend (CR 10.8.2 'openly', 10.8.3)."
+        },
+        {
+          "at": "corp-spend",
+          "observe": "chooser(runner-spend)",
+          "equals": "runner",
+          "why": "CR 10.8.3 and 10.8.6d: the Runner spends second."
+        },
+        {
+          "at": "corp-spend",
+          "observe": "legal(runner-spend)",
+          "equals": true,
+          "why": "CR 10.8.6d: 'The Runner may spend credits'. 0 is allowed with 5 credits."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "5 - 0. Link strength is 1 + 0 = 1 (CR 10.8.3, 10.7.1)."
+        },
+        {
+          "at": "finish",
+          "observe": "corp.credits",
+          "equals": 6,
+          "why": "6 - 0."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "CR 10.8.4: the trace is successful when trace strength exceeds link strength. 5 > 1. Security Nexus: 'If successful, they give you 1 tag and end the run.'"
+        },
+        {
+          "at": "finish",
+          "observe": "run.active",
+          "equals": false,
+          "why": "Security Nexus: 'If successful, they give you 1 tag and end the run.' (CR 6.1.4)."
+        },
+        {
+          "at": "finish",
+          "observe": "run.outcome",
+          "equals": "unsuccessful",
+          "why": "CR 6.9.6c and 6.8.4: the run ended without reaching the Success Phase."
+        }
+      ]
+    },
+    {
+      "id": "10.8.2-security-nexus#corp7-runner7",
+      "confidence": "derived",
+      "rules": [
+        "1.2.1",
+        "1.14.5",
+        "6.1.4",
+        "6.8.4",
+        "6.9.6c",
+        "9.6.9",
+        "10.7.1",
+        "10.8.2",
+        "10.8.3",
+        "10.8.4",
+        "10.8.6c",
+        "10.8.6d"
+      ],
+      "cards": [
+        "Security Nexus",
+        "Ice Wall"
+      ],
+      "position": "Runner's turn. Runner: Security Nexus installed and not yet used this turn, link value 1 (Security Nexus's +1 link, identity base link 0), 8 credits, 0 tags, no icebreaker. Corp: 8 credits, a rezzed Ice Wall with no advancement counters protecting R&D. Nobody uses any other ability.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner runs R&D and encounters Ice Wall."
+        },
+        {
+          "label": "nexus",
+          "do": "The Runner uses Security Nexus: the Corp traces, base trace strength 5."
+        },
+        {
+          "label": "runner-first",
+          "do": "Check only, not played: the Runner spending credits on link strength before the Corp has spent."
+        },
+        {
+          "label": "corp-spend",
+          "do": "The Corp spends 7 credits on the trace."
+        },
+        {
+          "label": "runner-spend",
+          "do": "The Runner spends 7 credits on link strength."
+        },
+        {
+          "label": "finish",
+          "do": "The trace is determined and its result resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "chooser(nexus)",
+          "equals": "runner",
+          "why": "Security Nexus: 'When you encounter a piece of ice, you may have the Corp trace[5].' It is the Runner's optional ability (CR 1.14.5, 9.6.9)."
+        },
+        {
+          "at": "nexus",
+          "observe": "chooser(corp-spend)",
+          "equals": "corp",
+          "why": "CR 10.8.2: 'The Corp acts first during a trace attempt, openly spending any number of credits.' CR 10.8.6c comes before 10.8.6d. It is a trace from a Runner card on the Runner's turn, but nothing on Security Nexus changes the order (CR 1.2.1 has nothing to apply)."
+        },
+        {
+          "at": "nexus",
+          "observe": "legal(runner-first)",
+          "equals": false,
+          "why": "CR 10.8.3: 'After the Corp spends their credits, the Runner has the opportunity to spend credits to establish their link strength.'"
+        },
+        {
+          "at": "nexus",
+          "observe": "legal(corp-spend)",
+          "equals": true,
+          "why": "CR 10.8.2: 'any number of credits', and CR 10.8.6c: 'The Corp may spend credits'. 7 is allowed with 8 credits."
+        },
+        {
+          "at": "corp-spend",
+          "observe": "corp.credits",
+          "equals": 1,
+          "why": "8 - 7. Trace strength is 5 + 7 = 12 (CR 10.8.2)."
+        },
+        {
+          "at": "corp-spend",
+          "observe": "runner.credits",
+          "equals": 8,
+          "why": "The Runner has not spent yet: they decide after seeing the Corp's spend (CR 10.8.2 'openly', 10.8.3)."
+        },
+        {
+          "at": "corp-spend",
+          "observe": "chooser(runner-spend)",
+          "equals": "runner",
+          "why": "CR 10.8.3 and 10.8.6d: the Runner spends second."
+        },
+        {
+          "at": "corp-spend",
+          "observe": "legal(runner-spend)",
+          "equals": true,
+          "why": "CR 10.8.6d: 'The Runner may spend credits'. 7 is allowed with 8 credits."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.credits",
+          "equals": 1,
+          "why": "8 - 7. Link strength is 1 + 7 = 8 (CR 10.8.3, 10.7.1)."
+        },
+        {
+          "at": "finish",
+          "observe": "corp.credits",
+          "equals": 1,
+          "why": "8 - 7."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "CR 10.8.4: the trace is successful when trace strength exceeds link strength. 12 > 8. Security Nexus: 'If successful, they give you 1 tag and end the run.'"
+        },
+        {
+          "at": "finish",
+          "observe": "run.active",
+          "equals": false,
+          "why": "Security Nexus: 'If successful, they give you 1 tag and end the run.' (CR 6.1.4)."
+        },
+        {
+          "at": "finish",
+          "observe": "run.outcome",
+          "equals": "unsuccessful",
+          "why": "CR 6.9.6c and 6.8.4: the run ended without reaching the Success Phase."
+        }
+      ]
+    },
+    {
+      "id": "1.2.1-surveillance-sweep-runner-spends-first",
+      "confidence": "derived",
+      "rules": [
+        "1.2.1",
+        "10.7.1",
+        "10.8.2",
+        "10.8.3",
+        "10.8.4",
+        "10.8.6c",
+        "10.8.6d"
+      ],
+      "cards": [
+        "Surveillance Sweep",
+        "Hunter"
+      ],
+      "position": "Runner's turn. Corp: 5 credits. Surveillance Sweep is the active current (played on an earlier Corp turn). A rezzed Hunter protects R&D. Runner: link value 0, 5 credits, 0 tags, no icebreaker. Nobody uses any other ability, and the Runner breaks no subroutine.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner runs R&D and encounters Hunter. Its subroutine is not broken and resolves: 'Trace[3]. If successful, give the Runner 1 tag.' The trace is initiated."
+        },
+        {
+          "label": "corp-first",
+          "do": "Check only, not played: the Corp spending credits on the trace before the Runner has spent."
+        },
+        {
+          "label": "runner-spend",
+          "do": "The Runner spends 1 credit on link strength."
+        },
+        {
+          "label": "corp-spend",
+          "do": "The Corp spends 1 credit on the trace."
+        },
+        {
+          "label": "finish",
+          "do": "The trace is determined and its result resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "encounter",
+          "observe": "chooser(runner-spend)",
+          "equals": "runner",
+          "why": "Surveillance Sweep: 'The Runner must spend credits first for each trace attempt during a run.' This directly contradicts CR 10.8.2 ('The Corp acts first during a trace attempt'), so the card wins (CR 1.2.1). The trace is during a run."
+        },
+        {
+          "at": "encounter",
+          "observe": "legal(corp-first)",
+          "equals": false,
+          "why": "Surveillance Sweep: 'The Runner must spend credits first'. The Corp spends only after the Runner has (CR 1.2.1 over CR 10.8.2 and the order of 10.8.6c and 10.8.6d)."
+        },
+        {
+          "at": "runner-spend",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "5 - 1. Link strength is 0 + 1 = 1 (CR 10.8.3, 10.7.1)."
+        },
+        {
+          "at": "runner-spend",
+          "observe": "corp.credits",
+          "equals": 5,
+          "why": "The Corp has not spent yet: with the order reversed it decides after seeing the Runner's spend."
+        },
+        {
+          "at": "runner-spend",
+          "observe": "chooser(corp-spend)",
+          "equals": "corp",
+          "why": "Surveillance Sweep reverses the order, so the Corp spends second."
+        },
+        {
+          "at": "finish",
+          "observe": "corp.credits",
+          "equals": 4,
+          "why": "5 - 1. Trace strength is 3 + 1 = 4 (CR 10.8.2)."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "5 - 1."
+        },
+        {
+          "at": "finish",
+          "observe": "runner.tags",
+          "equals": 1,
+          "why": "CR 10.8.4: 4 > 1, so the trace is successful. Hunter: 'If successful, give the Runner 1 tag.'"
+        }
+      ]
+    }
+  ]
+}
