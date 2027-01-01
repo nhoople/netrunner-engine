@@ -126,14 +126,8 @@ describe("Reuse and Synchrocyclotron (CR 1.16.2a, 1.16.10)", () => {
     expect(clicksToPlay(turnTwo(false), REUSE)).toBe(2);
   });
 
-  it("control: with Synchrocyclotron not rezzed, playing Reuse with 1 click left is refused", () => {
-    const s = downToOneClick(turnTwo(false));
-    expect(applyAction(s, playing(REUSE)).ok).toBe(false);
-  });
-
-  it("with Synchrocyclotron not rezzed, Reuse is not offered with 1 click left", () => {
-    const s = downToOneClick(turnTwo(false));
-    expect(legalActions(s)).not.toContainEqual(playing(REUSE));
+  it("control: with Synchrocyclotron not rezzed, Reuse is not offered with 1 click left, and playing it is refused", () => {
+    expectCannotPlay(downToOneClick(turnTwo(false)), REUSE);
   });
 
   it("control: Reuse played as the second double of the turn costs 2 clicks", () => {
@@ -231,11 +225,7 @@ describe("a double played by Bryan Stinson's ability and Synchrocyclotron (CR 8.
     expectCannotPlay(downToOneClick(playByBryan(BLUE, 5)), SHUFFLE);
   });
 
-  it("control: after Hedge Fund, not a double, was played by the ability, the next double costs 1 click", () => {
-    expect(clicksToPlay(playByBryan(HEDGE, 9), SHUFFLE)).toBe(1);
-  });
-
-  it("control: after Hedge Fund was played by the ability, the next double can be played with 1 click left", () => {
+  it("control: after Hedge Fund, not a double, was played by the ability, the next double costs 1 click and can be played with 1 click left", () => {
     const s = downToOneClick(playByBryan(HEDGE, 9));
     expect(legalActions(s)).toContainEqual(playing(SHUFFLE));
     expect(clicksToPlay(s, SHUFFLE)).toBe(1);

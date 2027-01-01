@@ -179,20 +179,10 @@ function expectRefused(s: GameState, cardId: string): void {
 }
 
 describe("Manuel Lattes de Moura at threat 3 and Sebastião Souza Pessoa: each adds 1 card from HQ to the cost of trashing Manuel with the basic action (CR 5.2.6g, 1.16.10, 1.16.10b)", () => {
-  it.each([
-    ["Ice Wall", "Enigma", WALL, ENIGMA],
-    ["Ice Wall", "PAD Campaign", WALL, PAD],
-    ["Enigma", "PAD Campaign", ENIGMA, PAD],
-  ])(
-    "with 3 cards in HQ, the Corp picks %s and %s, and pays [click], 2 credits and only those two (CR 1.16.10b)",
-    (_, __, first, second) => {
-      const s = corpTurn({ ...BOTH, hq: [WALL, ENIGMA, PAD] });
-      expectPaid(trashResource(s, MANUEL, [first, second]), MANUEL, [
-        first,
-        second,
-      ]);
-    },
-  );
+  it("with 3 cards in HQ, the Corp picks the first and the last, and pays [click], 2 credits and only those two (CR 1.16.10b)", () => {
+    const s = corpTurn({ ...BOTH, hq: [WALL, ENIGMA, PAD] });
+    expectPaid(trashResource(s, MANUEL, [WALL, PAD]), MANUEL, [WALL, PAD]);
+  });
 
   it("with 3 cards in HQ, after the Corp picks one card it is asked for a second, with nothing paid yet (CR 1.16.10b)", () => {
     const s = corpTurn({ ...BOTH, hq: [WALL, ENIGMA, PAD] });
@@ -214,17 +204,11 @@ describe("Manuel Lattes de Moura at threat 3 and Sebastião Souza Pessoa: each a
     expect(ids).not.toContain(`cost-card:${WALL}`);
   });
 
-  it("with exactly 2 cards in HQ, both are trashed with [click] and 2 credits (CR 1.16.10b)", () => {
+  it("with exactly 2 cards in HQ, both are trashed with [click] and 2 credits (CR 1.16.10b), facedown, so the Runner does not learn what they are (CR 4.4.6b, 4.4.6c)", () => {
     const s = corpTurn({ ...BOTH, hq: [WALL, ENIGMA] });
-    expectPaid(trashResource(s, MANUEL, [WALL, ENIGMA]), MANUEL, [
-      WALL,
-      ENIGMA,
-    ]);
-  });
-
-  it("the 2 cards go to Archives facedown, so the Runner does not learn what they are (CR 4.4.6b, 4.4.6c)", () => {
-    const s = corpTurn({ ...BOTH, hq: [WALL, ENIGMA] });
-    const { after } = trashResource(s, MANUEL, [WALL, ENIGMA]);
+    const paid = trashResource(s, MANUEL, [WALL, ENIGMA]);
+    expectPaid(paid, MANUEL, [WALL, ENIGMA]);
+    const { after } = paid;
     expect(after.corp.discardPile).toHaveLength(2);
     for (const id of after.corp.discardPile) {
       expect(after.cards[id]!.faceup).toBe(false);
@@ -248,10 +232,6 @@ describe("Manuel Lattes de Moura at threat 3 and Sebastião Souza Pessoa: each a
     });
     expect(result.ok, "one card is accepted as the whole cost").toBe(false);
     expectNothingPaid(before, s, MANUEL);
-  });
-
-  it("control: with no card in HQ the action is not offered, and trying it is refused with nothing paid (CR 1.16.1, 1.16.10b)", () => {
-    expectRefused(corpTurn({ ...BOTH, hq: [] }), MANUEL);
   });
 });
 

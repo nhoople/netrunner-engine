@@ -104,21 +104,19 @@ function expectHippoOffer(s: GameState): void {
 }
 
 describe("Hippo: removed from the game to trash the ice the Runner fully broke (card text; CR 1.2.1, 1.16.1)", () => {
-  it("accepting removes Hippo from the game, not to the heap, and trashes Ice Wall to Archives, off the server; Enigma behind it stays (CR 4.9.2, 1.19.1)", () => {
-    let s = fullyBreakIceWall(board("corroder"), "corroder");
-    expectHippoOffer(s);
-    s = act(s, optionFor(s, ACCEPT));
+  it("accepting removes Hippo from the game, not to the heap and not trashed on the way, and trashes Ice Wall to Archives, off the server; Enigma behind it stays (CR 4.9.2, 1.19.1)", () => {
+    const offered = fullyBreakIceWall(board("corroder"), "corroder");
+    expectHippoOffer(offered);
+    const { state: s, events } = takeListed(
+      offered,
+      optionFor(offered, ACCEPT),
+    );
 
     expect(s.corp.discardPile).toContain(ICE_WALL);
     expect(s.servers.hq.ice).toEqual([ENIGMA]);
     expect(s.runner.installed).not.toContain(HIPPO);
     expect(s.runner.discardPile).not.toContain(HIPPO);
     expect(s.cards[HIPPO]!.zone).toBe("removed-from-game");
-  });
-
-  it("Hippo leaves the game and is not trashed on the way (CR 4.9.2, 1.19.1)", () => {
-    const s = fullyBreakIceWall(board("corroder"), "corroder");
-    const { events } = takeListed(s, optionFor(s, ACCEPT));
     expect(ofKind(events, "trash_card").map((e) => e.card)).not.toContain(
       HIPPO,
     );
