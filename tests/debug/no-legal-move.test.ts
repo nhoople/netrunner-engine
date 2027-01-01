@@ -15,11 +15,14 @@ import { noLegalMoveAfterAnswer } from "../../src/debug/noLegalMove.js";
 import {
   act,
   corpInstall,
+  endTurn,
   newGame,
   optionFor,
   play,
+  startRun,
   toCorpAction,
 } from "../helpers/game.js";
+import { accessFromHq } from "../helpers/setup.js";
 
 beforeAll(() => {
   if (!cardsDataPresent()) throw new Error("Run npm run fetch-cards");
@@ -111,11 +114,13 @@ describe("noLegalMoveAfterAnswer", () => {
   });
 
   it("names an access, where the Runner decides about the accessed card (CR 7.2, 9.2.2)", () => {
+    const turn = endTurn(newGame({ hq: ["pad-campaign"] }));
+    const before = accessFromHq(
+      startRun(turn, "hq", "breach", null),
+      "pad-campaign-1",
+    );
+    expect(before.run?.accessingCardId).toBe("pad-campaign-1");
     const after = stuck(lateralGrowthAsks());
-    const before = {
-      ...after,
-      run: { accessingCardId: "pad-campaign-1" } as GameState["run"],
-    };
     expect(noLegalMoveAfterAnswer(before, after)?.message).toBe(
       "no player has a legal move at corp.takeAction once the access was answered",
     );

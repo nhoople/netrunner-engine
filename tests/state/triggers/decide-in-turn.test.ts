@@ -34,6 +34,7 @@ import {
 } from "../../helpers/game.js";
 import { putCard } from "../../helpers/setup.js";
 import { step, walk } from "../../helpers/walk.js";
+import { dealDamage } from "../../../src/state/damageAndPrevention/damage.js";
 import {
   damageInterruptRefusal,
   pendingMandatoryDamageInterrupts,
@@ -700,15 +701,8 @@ describe("a mandatory interrupt holds up only its own player, and only while it 
   });
 
   it("the Corp may pass while the Runner's Muresh Bodysuit is still pending", () => {
-    const s = withBodysuit(
-      netDamage({ runner: "feedback-filter", turn: "runner" }),
-    );
-    // Meat damage for the first time this turn, with the suit active.
-    Object.assign(s.pendingDamage!, {
-      type: "meat",
-      firstOfTypeThisTurn: "meat",
-      activeAtOpen: [...s.runner.installed],
-    });
+    const s = withBodysuit(toRunnerAction(newGame({ grip: ["sure-gamble"] })));
+    expect(dealDamage(s, "meat", 1, s.corp.identityId)).toBe("pending");
     expect(pendingMandatoryDamageInterrupts(s)).toHaveLength(1);
     s.pendingDamage!.priorityHolder = "corp";
     expect(pendingMandatoryDamageInterrupts(s)).toEqual([]);
