@@ -128,7 +128,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.6 | Conditional Abilities | fidelity |  | 322 | 781 | 186 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 9 | 2 |
 | 9.8 | Subroutines | area 11 |  | 55 | 128 | 24 |
-| 9.9 | Interrupts and Replacement Effects | fidelity |  | 255 | 452 | 99 |
+| 9.9 | Interrupts and Replacement Effects | fidelity |  | 255 | 454 | 99 |
 | 9.10 | Lingering Effects | standardization |  | 93 | 97 | 35 |
 | 9.11 | Identifying Instructions | fidelity |  | 50 | 155 | 61 |
 | 9.12 | Other Rules and Terminology | standardization |  | 208 | 740 | 164 |
@@ -139,7 +139,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 10.5 | Tags | area 15 |  | 23 | 67 | 22 |
 | 10.6 | Bad Publicity | area 15 |  | 16 | 101 | 31 |
 | 10.7 | Link | area 15 |  | 1 | 27 | 4 |
-| 10.8 | Traces | area 11 |  | 54 | 272 | 64 |
+| 10.8 | Traces | area 11 |  | 54 | 273 | 64 |
 | 10.9 | Load and Empty | area 15 |  | 8 | 52 | 12 |
 | 10.10 | Charge | area 15 |  | 9 | 51 | 10 |
 | 10.11 | Mark | area 15 |  | 11 | 26 | 8 |
