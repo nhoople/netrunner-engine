@@ -107,7 +107,7 @@ function nameOf(task: RunnerTask): string {
 }
 
 export default class FieldCheckRunner extends TestRunner {
-  onAfterRunFiles(files: RunnerTestFile[]): void {
+  override onAfterRunFiles(files: RunnerTestFile[]): void {
     super.onAfterRunFiles(files);
     for (const file of files)
       report({ file: pathOf(file), failed: failuresIn(file) });
