@@ -52,13 +52,12 @@ export function noLegalMoveAfterAnswer(
   const answered = waitingFor(before);
   if (waiting.length === 0 && answered.length === 0) return null;
   const { legal } = queryLegality(after);
-  const nobodys = legal.filter((entry) => entry.actor === "system");
-  if (nobodys.length > 0) {
-    const types = [...new Set(nobodys.map((entry) => entry.action.type))];
+  const nobodys = legal.find((entry) => entry.actor === "system");
+  if (nobodys) {
     return {
       code: "MOVE_WITHOUT_PLAYER",
       id: after.activeSide,
-      message: `no player is offered ${types.join(", ")} at ${after.timingKey}`,
+      message: `no player is offered ${nobodys.action.type} at ${after.timingKey}`,
       rules: PROBLEM_RULES.MOVE_WITHOUT_PLAYER,
     };
   }

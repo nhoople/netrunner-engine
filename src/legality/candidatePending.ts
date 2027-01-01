@@ -296,10 +296,12 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
     // Every damage interrupt of theirs relevant to this damage (CR 9.9.3,
     // 9.9.4d), by the one relevance check.
     for (const { id, payer } of damageInterruptCarriers(state)) {
+      // Stryker disable next-line ConditionalExpression: saves work only; offerInterrupt tries the move, and applyAction refuses the other player's
       if (payer !== holder) continue;
       const card = state.cards[id];
       if (!card) continue;
       for (const ab of card.paidAbilities ?? []) {
+        // Stryker disable next-line ConditionalExpression,BlockStatement: saves work only; offerInterrupt tries the move, and applyAction refuses it for the same reason
         if (damageInterruptRefusal(state, state.pendingDamage, id, ab)) {
           continue;
         }

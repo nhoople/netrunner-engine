@@ -544,17 +544,16 @@ export function usePaidAbility(
   // Damage / tag interrupt PAWs — open while pending awaits prevent/accept,
   // independent of graph timingKey (CR 9.9.3a / 9.9.5 / 9.1.2a). Whether a
   // damage interrupt is relevant is the one check in prevent.ts.
-  const damageRefusal =
-    state.pendingDamage && ability.windows.includes("damage_interrupt")
-      ? damageInterruptRefusal(state, state.pendingDamage, cardId, ability)
-      : null;
+  const damageRefusal = damageInterruptRefusal(
+    state,
+    state.pendingDamage,
+    cardId,
+    ability,
+  );
   if (damageRefusal && !ability.windows.some((w) => w !== "damage_interrupt")) {
     return fail(damageRefusal.reason, damageRefusal.cites);
   }
-  const damageInterruptOpen =
-    Boolean(state.pendingDamage) &&
-    ability.windows.includes("damage_interrupt") &&
-    !damageRefusal;
+  const damageInterruptOpen = !damageRefusal;
   const tagInterruptOpen =
     Boolean(state.pendingTags) &&
     ability.windows.includes("tag_interrupt") &&

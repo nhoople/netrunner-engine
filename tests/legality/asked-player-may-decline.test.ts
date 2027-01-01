@@ -17,10 +17,12 @@ import {
   assertPinnedTag,
   cardsDataPresent,
   crDataPresent,
+  explainAction,
   getPublicView,
   queryLegality,
 } from "../../src/index.js";
 import type { Action, GameState } from "../../src/index.js";
+import { CR } from "../../src/timing/labels.js";
 import type { Side } from "../../src/state/types/shared.js";
 import { expectStateDelta, snapshot } from "../effects/kind-coverage.js";
 import {
@@ -223,6 +225,26 @@ describe("declining Feedback Filter's prevention of net damage (CR 9.2.9d, 9.2.9
   });
 });
 
+/** The rules the listed `type` move cites. */
+const citesOf = (s: GameState, type: Action["type"]) =>
+  queryLegality(s).legal.find((entry) => entry.action.type === type)?.cites;
+
+describe("a decline with nothing to decline is refused with its reason and rule", () => {
+  for (const [type, reason, cite] of [
+    ["accept_tags", "No pending tags.", CR.tags],
+    ["accept_expose", "No pending expose.", CR.expose],
+    ["accept_end_the_run", "The run is not about to end.", CR.endTheRun],
+  ] as const) {
+    it(`${type}: "${reason}" (CR ${cite.number})`, () => {
+      expect(explainAction(newGame({}), { type })).toMatchObject({
+        legal: false,
+        reason,
+        cites: [cite],
+      });
+    });
+  }
+});
+
 describe("declining Forger's prevention of a tag (CR 9.2.9d, 9.2.9f, 9.9.4d)", () => {
   const forger = uses("forger-1");
 
@@ -240,6 +262,7 @@ describe("declining Forger's prevention of a tag (CR 9.2.9d, 9.2.9f, 9.9.4d)", (
   it("the Runner may keep Forger and take the tag (CR 9.2.9d, 9.2.9f)", () => {
     let s = headlineTag();
     expectAsked(s, "runner", forger);
+    expect(citesOf(s, "accept_tags")).toEqual([CR.tags]);
     const before = snapshot(s);
     s = playOn(takeAs(s, "runner", declines, "declining to prevent"));
     expectStateDelta(before, s, { "runner.tags": 1 });
@@ -290,6 +313,7 @@ describe("declining Zaibatsu Loyalty's prevention of an expose (CR 9.2.9c, 9.2.9
   it("the Corp may decline to prevent the expose, and PAD Campaign is exposed (CR 9.2.9d, 9.2.9f)", () => {
     let s = untilAsked(infiltration(true));
     expectAsked(s, "corp", loyalty);
+    expect(citesOf(s, "accept_expose")).toEqual([CR.expose]);
     const credits = s.corp.credits;
     s = playOn(takeAs(s, "corp", declines, "declining to prevent"));
     expect(shownToRunner(s)).toContain("PAD Campaign");
@@ -335,6 +359,7 @@ describe("declining Sacrificial Construct's prevention of a trash (CR 9.2.9d, 9.
   it("the Runner may keep Sacrificial Construct and let the program be trashed (CR 9.2.9d, 9.2.9f)", () => {
     let s = rototurretTrash();
     expectAsked(s, "runner", construct);
+    expect(citesOf(s, "accept_installed_trash")).toEqual([CR.trashing]);
     const before = snapshot(s);
     s = playOn(takeAs(s, "runner", declines, "declining to prevent"));
     expectStateDelta(before, s, {
@@ -378,6 +403,7 @@ describe("declining Lucky Charm's prevention of the end of the run (CR 9.2.9d, 9
   it.skip("the Runner may keep Lucky Charm and let Vanilla end the run (CR 9.2.9d, 9.2.9f; filed, area 11, CR 1.2.1: Lucky Charm's prevention is never offered)", () => {
     let s = vanillaEndsTheRun(true);
     expectAsked(s, "runner", charm);
+    expect(citesOf(s, "accept_end_the_run")).toEqual([CR.endTheRun]);
     s = takeAs(s, "runner", declines, "declining to prevent");
     s = playOn(s, accessOffered);
     expect(accessOffered(s)).toBe(false);

@@ -97,6 +97,30 @@ describe("noLegalMoveAfterAnswer", () => {
     });
   });
 
+  it("names everything the game still waits for (CR 9.2.2)", () => {
+    const asks = lateralGrowthAsks();
+    const s = structuredClone(asks);
+    s.pendingChoice!.options = [];
+    s.pendingTrashProgram = {
+      candidates: [],
+      sourceId: "pad-campaign-1",
+    };
+    expect(noLegalMoveAfterAnswer(asks, s)?.message).toBe(
+      "no player has a legal move at corp.takeAction while the pendingChoice, pendingTrashProgram waits for an answer",
+    );
+  });
+
+  it("names an access, where the Runner decides about the accessed card (CR 7.2, 9.2.2)", () => {
+    const after = stuck(lateralGrowthAsks());
+    const before = {
+      ...after,
+      run: { accessingCardId: "pad-campaign-1" } as GameState["run"],
+    };
+    expect(noLegalMoveAfterAnswer(before, after)?.message).toBe(
+      "no player has a legal move at corp.takeAction once the access was answered",
+    );
+  });
+
   it("reports nothing when the answer lets the game go on", () => {
     const asks = lateralGrowthAsks();
     const answered = act(asks, optionFor(asks, "None"));

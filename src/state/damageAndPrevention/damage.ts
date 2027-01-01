@@ -400,7 +400,7 @@ export function dealDamage(
       expectedEffects,
     };
 
-    settleDamagePriority(state);
+    settleDamagePriority(state, state.pendingDamage);
     log(
       state,
       `Pending ${state.pendingDamage.remaining} ${expectedEffects.damage?.type ?? type} damage from ${sourceId} (CR ${CR.sufferDamage.number}${
@@ -429,9 +429,11 @@ function increaseDamage(state: GameState, amount: number, by: number): number {
  * prevented down to 0 is still imminent, so interrupts on it still count
  * (CR 9.9.7a).
  */
-function mayActInDamageWindow(state: GameState, side: Side): boolean {
-  const pending = state.pendingDamage;
-  if (!pending) return false;
+function mayActInDamageWindow(
+  state: GameState,
+  pending: PendingDamage,
+  side: Side,
+): boolean {
   // The damage itself lets the Runner prevent it (Mr. Hendrik).
   if (side === "runner" && !pending.interruptPawOnly) return true;
   return hasPayableDamageInterrupt(state, pending, side);
@@ -445,9 +447,10 @@ function mayActInDamageWindow(state: GameState, side: Side): boolean {
  * damage is still imminent, even at 0 (CR 9.9.7a.ex1). Returns true when a
  * pass closes the window.
  */
-function settleDamagePriority(state: GameState): boolean {
-  const pending = state.pendingDamage;
-  if (!pending) return true;
+function settleDamagePriority(
+  state: GameState,
+  pending: PendingDamage,
+): boolean {
   for (;;) {
     const holder = interruptPriorityHolder(pending, state);
     pending.priorityHolder = holder;
@@ -455,12 +458,10 @@ function settleDamagePriority(state: GameState): boolean {
       const by = pending.corpIncrease;
       pending.corpIncrease = undefined;
       pending.remaining = increaseDamage(state, pending.remaining, by);
-      if (pending.expectedEffects?.damage) {
-        pending.expectedEffects.damage.amount = pending.remaining;
-      }
+      expectPendingDamage(pending);
       noteActWithInterruptPriority(pending);
     }
-    if (mayActInDamageWindow(state, holder)) return false;
+    if (mayActInDamageWindow(state, pending, holder)) return false;
     if (passInterruptPriority(pending, state)) return true;
   }
 }
@@ -472,7 +473,7 @@ function settleDamagePriority(state: GameState): boolean {
 export function passDamagePriority(state: GameState): boolean {
   const pending = state.pendingDamage;
   if (!pending || passInterruptPriority(pending, state)) return true;
-  return settleDamagePriority(state);
+  return settleDamagePriority(state, pending);
 }
 
 export function resolveDamage(
@@ -936,15 +937,20 @@ function sufferPickedDamage(
   return "applied";
 }
 
+/** The expected effects follow a change to the imminent damage (CR 9.9.2). */
+function expectPendingDamage(pending: PendingDamage): void {
+  pending.expectedEffects = {
+    ...pending.expectedEffects,
+    damage: { type: pending.type, amount: pending.remaining },
+  };
+}
+
 /** Another interrupt raises an imminent damage amount (CR 9.9.7a). */
 export function addPendingDamage(state: GameState, amount: number): void {
   const pending = state.pendingDamage;
   if (!pending || amount <= 0) return;
   pending.remaining += amount;
-  pending.expectedEffects = {
-    ...(pending.expectedEffects ?? {}),
-    damage: { type: pending.type, amount: pending.remaining },
-  };
+  expectPendingDamage(pending);
   log(
     state,
     `Expected ${pending.type} damage is now ${pending.remaining} (CR ${CR.negativeDamageValue.number}).`,
@@ -964,10 +970,7 @@ export function replacePendingDamage(
   if (!pending) return;
   pending.type = type;
   pending.remaining = amount;
-  pending.expectedEffects = {
-    ...(pending.expectedEffects ?? {}),
-    damage: { type, amount },
-  };
+  expectPendingDamage(pending);
 }
 
 /**

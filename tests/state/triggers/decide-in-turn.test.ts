@@ -15,6 +15,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
+  explainAction,
   getPublicView,
   queryLegality,
 } from "../../../src/index.js";
@@ -31,7 +32,13 @@ import {
   toCorpAction,
   toRunnerAction,
 } from "../../helpers/game.js";
+import { putCard } from "../../helpers/setup.js";
 import { step, walk } from "../../helpers/walk.js";
+import {
+  damageInterruptRefusal,
+  pendingMandatoryDamageInterrupts,
+} from "../../../src/state/damageAndPrevention/prevent.js";
+import { CR } from "../../../src/timing/labels.js";
 
 type Player = "corp" | "runner";
 
@@ -586,4 +593,146 @@ describe("control: only one player has an interrupt, so their one pass is enough
       expectWindowClosed(s);
     });
   }
+});
+
+describe("a move out of turn is refused with its reason and rule", () => {
+  /** What a player who tries `action` is told, and the rules cited. */
+  const refusal = (s: GameState, action: Action) => {
+    const result = applyAction(snapshot(s), action);
+    return result.ok ? null : { error: result.error, cites: result.cites };
+  };
+  const outOfTurn = {
+    error: "The other player has priority in this interrupt window.",
+    cites: [CR.interruptWindowPriority],
+  };
+  const traceRefusal = (error: string) => ({
+    error,
+    cites: [CR.trace],
+  });
+  const why = (s: GameState, action: Action) => {
+    const verdict = explainAction(s, action);
+    return verdict.legal
+      ? null
+      : { error: verdict.reason, cites: verdict.cites };
+  };
+
+  it("in a trace: whose spend comes first, then that both have spent (CR 10.8.6c, 10.8.6d)", () => {
+    const corpFirst = traceRefusal("The Corp spends for this trace first.");
+    let s = nexusTrace();
+    expect(why(s, spend("runner", 1))).toEqual(corpFirst);
+    expect(why(s, { type: "resolve_trace" })).toEqual(corpFirst);
+    s = step(s, spend("corp", 0));
+    const runnerFirst = traceRefusal("The Runner spends for this trace first.");
+    expect(why(s, spend("corp", 1))).toEqual(runnerFirst);
+    expect(why(s, { type: "resolve_trace" })).toEqual(runnerFirst);
+    s = step(s, spend("runner", 0));
+    const spent = traceRefusal("Both players have spent for this trace.");
+    expect(why(s, spend("corp", 1))).toEqual(spent);
+    expect(why(s, spend("runner", 1))).toEqual(spent);
+  });
+
+  it("the comparison is the move of the player who spent last: the Runner, or the Corp under Surveillance Sweep (CR 10.8.6e, 1.2.1)", () => {
+    const first = step(
+      step(nexusTrace(), spend("corp", 0)),
+      spend("runner", 0),
+    );
+    expect(movers(first)).toEqual(["runner"]);
+    expect(listed(first, "resolve_trace")).toHaveLength(1);
+    const swept = step(
+      step(nexusTrace(true), spend("runner", 0)),
+      spend("corp", 0),
+    );
+    expect(movers(swept)).toEqual(["corp"]);
+    expect(listed(swept, "resolve_trace")).toHaveLength(1);
+  });
+
+  it("in a damage window: the other player has priority (CR 9.2.9c)", () => {
+    const s = netDamage({
+      corp: "tori-hanzo",
+      runner: "feedback-filter",
+      turn: "runner",
+    });
+    expect(refusal(s, TORI_CORE)).toEqual(outOfTurn);
+    expect(refusal(pass(s), FILTER_NET)).toEqual(outOfTurn);
+  });
+
+  it("Tori Hanzō with no net damage left: there is nothing to replace (CR 9.9.4c)", () => {
+    let s = netDamage({
+      corp: "tori-hanzo",
+      runner: "feedback-filter",
+      turn: "runner",
+    });
+    for (let i = 0; i < 3; i++) s = step(s, FILTER_NET);
+    const tori = s.cards[TORI]!.paidAbilities!.find(
+      (ab) => ab.id === "tori-first-net",
+    )!;
+    expect(damageInterruptRefusal(s, s.pendingDamage!, TORI, tori)).toEqual({
+      reason: "No net damage is left to replace.",
+      cites: [CR.conditionalInterruptStillRelevant],
+    });
+  });
+
+  it("Feedback Filter: the ability for the other type of damage is not relevant, and neither is usable with no damage imminent (CR 9.9.3, 9.9.4d)", () => {
+    const s = netDamage({ runner: "feedback-filter", turn: "runner" });
+    expect(refusal(s, FILTER_CORE)).toEqual({
+      error: "That ability does not prevent net damage.",
+      cites: [CR.preventRelevant],
+    });
+    expect(refusal(pass(s), FILTER_NET)).toEqual({
+      error: "No damage is imminent.",
+      cites: [CR.preventDamage],
+    });
+  });
+});
+
+describe("a mandatory interrupt holds up only its own player, and only while it is relevant (CR 9.2.9f, 9.6.9b)", () => {
+  const withBodysuit = (s: GameState): GameState => {
+    putCard(s, "muresh-bodysuit", "runner:installed", { id: "suit" });
+    return s;
+  };
+
+  it("Muresh Bodysuit is about meat damage, so the Runner may pass on net damage", () => {
+    const s = withBodysuit(
+      netDamage({ runner: "feedback-filter", turn: "runner" }),
+    );
+    expect(pendingMandatoryDamageInterrupts(s)).toEqual([]);
+    expectPriority(s, "runner");
+  });
+
+  it("the Corp may pass while the Runner's Muresh Bodysuit is still pending", () => {
+    const s = withBodysuit(
+      netDamage({ runner: "feedback-filter", turn: "runner" }),
+    );
+    // Meat damage for the first time this turn, with the suit active.
+    Object.assign(s.pendingDamage!, {
+      type: "meat",
+      firstOfTypeThisTurn: "meat",
+      activeAtOpen: [...s.runner.installed],
+    });
+    expect(pendingMandatoryDamageInterrupts(s)).toHaveLength(1);
+    s.pendingDamage!.priorityHolder = "corp";
+    expect(pendingMandatoryDamageInterrupts(s)).toEqual([]);
+    expect(listed(s, "accept_damage")).toHaveLength(1);
+  });
+});
+
+describe("damage an effect itself lets the Runner prevent (CR 9.9.5)", () => {
+  it("the Runner is offered each amount up to the damage, and the Corp none (CR 9.2.9c)", () => {
+    const s = netDamage({ runner: "feedback-filter", turn: "runner" });
+    // No printed card offers this prevention; a custom effect can.
+    s.pendingDamage!.interruptPawOnly = false;
+    expect(listed(s, "prevent_damage")).toEqual(
+      [1, 2, 3].map((amount) => ({ type: "prevent_damage", amount })),
+    );
+    s.pendingDamage!.priorityHolder = "corp";
+    expect(listed(s, "prevent_damage")).toEqual([]);
+  });
+
+  it("losing all clicks to prevent it is offered to the Runner only (CR 9.2.9c)", () => {
+    const s = netDamage({ runner: "feedback-filter", turn: "runner" });
+    s.pendingDamage!.preventByLoseAllClicks = true;
+    expect(listed(s, "prevent_damage_lose_all_clicks")).toHaveLength(1);
+    s.pendingDamage!.priorityHolder = "corp";
+    expect(listed(s, "prevent_damage_lose_all_clicks")).toEqual([]);
+  });
 });

@@ -1062,6 +1062,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         next,
         action.cardId,
       );
+      // Stryker disable next-line ConditionalExpression: a refused rez returns no state, so what it notes on this copy is never seen
       if (rezzed.ok) noteActWithInterruptPriority(next.pendingSubroutineBreak);
       return rezzed;
     }
@@ -1076,6 +1077,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
       if (next.pendingSubroutineBreak?.prevented) {
         return finalizePendingSubroutineBreak(next, true);
       }
+      // Stryker disable next-line CallExpression: no game gets here; the one ability with this window (Tyr's Hand) always prevents the break
       noteActWithInterruptPriority(next.pendingSubroutineBreak);
       return ok(next);
     }
