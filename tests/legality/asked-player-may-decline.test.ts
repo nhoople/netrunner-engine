@@ -22,6 +22,7 @@ import {
   queryLegality,
 } from "../../src/index.js";
 import type { Action, GameState } from "../../src/index.js";
+import { actorFor } from "../../src/legality/query.js";
 import { CR } from "../../src/timing/labels.js";
 import type { Side } from "../../src/state/types/shared.js";
 import { expectStateDelta, snapshot } from "../effects/kind-coverage.js";
@@ -243,6 +244,13 @@ describe("a decline with nothing to decline is refused with its reason and rule"
       });
     });
   }
+
+  it("resolve_trace with no trace open is no player's move, and is refused (CR 10.8.6e)", () => {
+    const s = newGame({});
+    const compare: Action = { type: "resolve_trace" };
+    expect(actorFor(compare, s)).toBe("system");
+    expect(explainAction(s, compare).legal).toBe(false);
+  });
 });
 
 describe("declining Forger's prevention of a tag (CR 9.2.9d, 9.2.9f, 9.9.4d)", () => {

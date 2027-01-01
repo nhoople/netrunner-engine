@@ -96,6 +96,22 @@ describe("the damage of an effect (CR 9.9.2, 10.4.1)", () => {
     expectImminent(s, "net", 3, "src");
   });
 
+  it("an interrupt that raises the damage by 2 changes the expected damage too: 3 net damage (CR 9.9.2, 9.9.7a)", () => {
+    const s = board("pad-campaign");
+    s.turn.agendaPointsScoredThisTurn = 1;
+    resolve(s, "net_damage_agenda_points_this_turn");
+    expectImminent(s, "net", 1, "src");
+    evalEffect(
+      { state: s, sourceId: "src" },
+      fx.do({ kind: "add_pending_damage", amount: 2 }),
+    );
+    expectImminent(s, "net", 3, "src");
+    expect(s.pendingDamage!.expectedEffects?.damage).toEqual({
+      type: "net",
+      amount: 3,
+    });
+  });
+
   it('Stim Dealer\'s "cannot be prevented" core damage asks nobody, though Feedback Filter prevents core damage (CR 1.2.1, 1.2.2)', () => {
     const s = withFilter(createInitialState());
     putCard(s, "stim-dealer", "runner:installed", {

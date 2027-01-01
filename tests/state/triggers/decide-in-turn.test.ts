@@ -500,6 +500,10 @@ describe("an interrupt window on the Corp's turn, in a run made by An Offer You 
     const before = snapshot(s);
     expectPriority(s, "corp", [FILTER_NET]);
     s = passIfAsked(step(s, TORI_CORE), "corp");
+    expect(s.pendingDamage!.expectedEffects?.damage).toEqual({
+      type: "core",
+      amount: 1,
+    });
     expectPriority(s, "runner", [FILTER_NET]);
     s = pass(s);
     expectStateDelta(before, s, {
