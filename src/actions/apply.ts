@@ -1120,6 +1120,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           return fail("Cannot prevent that much damage.", [CR.preventDamage]);
         }
         preventDamage(next, action.amount, null);
+        noteActWithInterruptPriority(next.pendingDamage);
         break;
       case "prevent_damage_lose_all_clicks":
         if (!next.pendingDamage.preventByLoseAllClicks) {

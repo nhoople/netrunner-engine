@@ -32,7 +32,11 @@ const WAITING = [
   "psi",
 ] as const satisfies readonly (keyof GameState)[];
 
-const waitingFor = (state: GameState) => WAITING.filter((key) => state[key]);
+/** What `state` waits for, the Runner's decisions about an accessed card among them (CR 7.2). */
+const waitingFor = (state: GameState): string[] => [
+  ...WAITING.filter((key) => state[key]),
+  ...(state.run?.accessingCardId ? ["access"] : []),
+];
 
 /**
  * The problem when `after` waits for an answer, or an answer to what

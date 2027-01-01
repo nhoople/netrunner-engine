@@ -70,8 +70,7 @@ function edgeOfWorldPaid(feedbackFilter: boolean): GameState {
 }
 
 describe("Edge of World's core damage: prevention needs a prevention ability (CR 9.2.9d, 9.9.3)", () => {
-  // TL-rulings finding: with no prevention card the Runner is offered prevent_damage, and taking it stops Edge of World's core damage, CR 9.2.9d, 9.9.3
-  it.skip("with no prevention card installed, the Runner is not offered to prevent the core damage and cannot prevent it (CR 9.2.9d, 9.9.3, 9.9.5; filed, cut C)", () => {
+  it("with no prevention card installed, the Runner is not offered to prevent the core damage and cannot prevent it (CR 9.2.9d, 9.9.3, 9.9.5)", () => {
     const s = edgeOfWorldPaid(false);
     expect(s.runner.installed).toEqual([]);
     expect(

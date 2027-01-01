@@ -214,6 +214,10 @@ describe("an ambush with a price does its damage only when the Corp pays in full
       const s = accessed(card, card.price, 2);
       const was = runnerSees(s);
       expect(mayPay(s)).toBe(true);
+      expect(s.pendingChoice!.options.map((o) => o.label)).toEqual([
+        `Pay ${card.price}¢: do ${card.damage} ${card.type} damage`,
+        "Decline",
+      ]);
       const after = passRun(choose(s, "decline"));
       expect(after.run).toBeNull();
       expect(after.corp.credits).toBe(card.price);

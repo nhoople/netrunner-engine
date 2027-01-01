@@ -262,9 +262,9 @@ export function damageInterruptCarriers(
 
 /**
  * The mandatory damage interrupts still pending and relevant that the
- * player holding priority controls (Muresh
- * Bodysuit), as `cardId:abilityId`. While there is one, its controller
- * cannot pass the window by accepting the damage (CR 9.2.9f, 9.6.9b).
+ * player holding priority controls (Muresh Bodysuit), as
+ * `cardId:abilityId`. While there is one, that player cannot pass the
+ * window by accepting the damage (CR 9.2.9f, 9.6.9b).
  * An ability already used this turn is no longer pending (CR 9.3.6g).
  */
 export function pendingMandatoryDamageInterrupts(state: GameState): string[] {

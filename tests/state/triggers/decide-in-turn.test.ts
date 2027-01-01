@@ -501,6 +501,20 @@ describe("an interrupt window on the Corp's turn, in a run made by An Offer You 
     expectWindowClosed(s);
   });
 
+  it("the Corp passes, the Runner prevents 1 with no ability of a card and passes: the Corp has priority again (CR 9.2.9c)", () => {
+    let s = netDamage({
+      corp: "prana-condenser",
+      runner: "feedback-filter",
+      turn: "corp",
+    });
+    // No printed card offers this prevention; a custom effect can.
+    s.pendingDamage!.interruptPawOnly = false;
+    s = step(pass(s), { type: "prevent_damage", amount: 1 });
+    s = pass(s);
+    expect(getPublicView(s, "corp").pendingDamage?.remaining).toBe(2);
+    expectPriority(s, "corp", []);
+  });
+
   it("the Corp passes, the Runner prevents 1 and passes: the Corp has priority again and may use Prāna Condenser (CR 9.2.9c, 9.2.9f)", () => {
     let s = netDamage({ ...board, corp: "prana-condenser" });
     const before = snapshot(s);

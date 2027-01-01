@@ -405,7 +405,7 @@ describe("the agreement check finds every legal move: runs (CR 6.9)", () => {
   }
   const upTo = (n: number) => Array.from({ length: n + 1 }, (_, i) => i);
 
-  it.skip("j. a trace: the Corp may spend 0 up to all its credits (CR 10.8.2; filed, area 11)", () => {
+  it("j. a trace: the Corp may spend 0 up to all its credits (CR 10.8.2)", () => {
     const s = nexusTrace();
     expect(s.trace).not.toBeNull();
     expect(s.corp.credits).toBeLessThanOrEqual(10);
