@@ -6,8 +6,8 @@
     "cards": 893,
     "superseded": 200,
     "fullyTested": 969,
-    "partlyTested": 280,
-    "filed": 167,
+    "partlyTested": 281,
+    "filed": 166,
     "unreachable": 45,
     "uncited": 0
   },
@@ -56,8 +56,8 @@
       "type": "asset",
       "rulings": 131,
       "fullyTested": 84,
-      "partlyTested": 19,
-      "filed": 12,
+      "partlyTested": 20,
+      "filed": 11,
       "uncited": 0
     },
     {
@@ -3142,10 +3142,10 @@
     ],
     "no-one-home#2": [
       "rulings-3c-resource-1.test.ts › No One Home: it is offered on Snare! after the Corp paid 4 credits and before any tag or damage (ruling 2)",
+      "rulings-3c-resource-1.test.ts › No One Home: a second copy installed after net damage was already prevented that turn is not offered against a tag (ruling 2; follow-up; CR 9.2.9e)",
       "rulings-3c-resource-1.test.ts › No One Home: control, with no earlier tag or net damage that turn the newly installed copy is offered against the tag (ruling 2; follow-up)",
       "rulings-3c-resource-1.test.ts › No One Home: after the trace fails, the Runner picks between no tag and no net damage (ruling 2; filed, area 11, CR 1.2.1: the tag is prevented with no choice)",
-      "rulings-3c-resource-1.test.ts › No One Home: two copies are used one after the other, and together prevent the tag and the net damage (ruling 2; follow-up; filed, area 11, CR 1.2.1: the first copy prevents the tag with no choice, and the second is not offered against the net damage)",
-      "rulings-3c-resource-1.test.ts › No One Home: a second copy installed after net damage was already prevented that turn is not offered against a tag (ruling 2; follow-up; filed, area 11, CR 9.2.9e: the trace cannot start while the net damage is pending)"
+      "rulings-3c-resource-1.test.ts › No One Home: two copies are used one after the other, and together prevent the tag and the net damage (ruling 2; follow-up; filed, area 11, CR 1.2.1: the first copy prevents the tag with no choice, and the second is not offered against the net damage)"
     ],
     "noise-hacker-extraordinaire#2": [
       "rulings-2-identity-1.test.ts › Noise: the card his ability trashes from R&D goes to Archives facedown (ruling 2; CR 4.4.6b)"
@@ -3599,8 +3599,8 @@
       "rulings-2-operation-2.test.ts › Power Shutdown: control, it cannot be played when the Runner made no run during their last turn (ruling 4)"
     ],
     "prana-condenser#1": [
-      "rulings-2-asset-1.test.ts › Prāna Condenser: the active Corp prevents first, and once the damage is 0 the Runner's Feedback Filter can no longer prevent it (ruling 1; filed, area 11, CR 9.9.7a: question: the engine and the second reader let Feedback Filter prevent at 0, against the unverified 2020-04-10 ruling)",
-      "rulings-2-asset-1.test.ts › Prāna Condenser: after the Corp prevents Neural EMP's damage with it, its own damage that turn counts as the Corp's second net damage that turn, so No One Home cannot be used (ruling 1; follow-up; filed, area 11, CR 1.2.1: blocked by the Prana Condenser row: its click ability does no damage)"
+      "rulings-2-asset-1.test.ts › Prāna Condenser: after the Corp prevents Neural EMP's damage with it, its own damage that turn counts as the Corp's second net damage that turn, so No One Home cannot be used (ruling 1; follow-up; CR 1.2.1)",
+      "rulings-2-asset-1.test.ts › Prāna Condenser: the active Corp prevents first, and once the damage is 0 the Runner's Feedback Filter can no longer prevent it (ruling 1; filed, area 11, CR 9.9.7a: question: the engine and the second reader let Feedback Filter prevent at 0, against the unverified 2020-04-10 ruling)"
     ],
     "pravdivost-consulting-political-solutions#1": [
       "rulings-identity.test.ts › Pravdivost Consulting: the Corp may place the counter on the card the Runner is about to access (ruling 1)"
@@ -5422,6 +5422,7 @@
     "physarum-entangler#1",
     "pichacao#1",
     "political-graffiti#1",
+    "prana-condenser#1",
     "predictive-planogram#1",
     "pretty-mary-da-silva#3",
     "privileged-access#2",
@@ -5638,7 +5639,6 @@
     "pivot#2",
     "poetri-luxury-brands-all-the-rage#3",
     "political-dealings#2",
-    "prana-condenser#1",
     "pretty-mary-da-silva#1",
     "psychokinesis#1",
     "puffer#1",
