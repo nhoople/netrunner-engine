@@ -51,7 +51,7 @@ describe("tagging a new playout entry (TL-playout-list)", () => {
       [
         entry("REFUSED", "play_event of corp:a:1", "area 11"),
         entry("REFUSED", "play_event of corp:b:2", "area 11"),
-        entry("REFUSED", "rez of corp:c:3", "area 15"),
+        entry("REFUSED", "rez of corp:c:3", "area 12"),
         // A done area does not count.
         entry("REFUSED", "x", "area 1"),
         entry("REFUSED", "y", "area 1"),
@@ -64,11 +64,11 @@ describe("tagging a new playout entry (TL-playout-list)", () => {
 
   it("breaks a tie by the open areas' order", () => {
     const tag = playoutTagger(
-      [entry("NO_ZONE", "a", "area 13"), entry("NO_ZONE", "b", "area 15")],
+      [entry("NO_ZONE", "a", "area 13"), entry("NO_ZONE", "b", "area 12")],
       [],
     );
-    // areas.ts lists area 15 before area 13.
-    expect(tag("NO_ZONE", "c")).toBe("area 15");
+    // areas.ts lists area 12 before area 13.
+    expect(tag("NO_ZONE", "c")).toBe("area 12");
   });
 
   it("keeps the area of the entry's own shape over its kind's", () => {
@@ -131,7 +131,7 @@ describe("known failures by area", () => {
       where: "eternal seed 87: NO_LEGAL_ACTION@503",
       area,
     });
-    expect(untagged([full("area 15")])).toEqual([]);
+    expect(untagged([full("area 12")])).toEqual([]);
     expect(untagged([full(null)])).toEqual([
       "playouts (full games): eternal seed 87: NO_LEGAL_ACTION@503 — names no area",
     ]);

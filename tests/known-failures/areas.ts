@@ -17,7 +17,6 @@
  * to `round 2`.
  */
 export const OPEN_AREAS = [
-  { tag: "area 15", name: "Keywords and credits" },
   { tag: "area 12", name: "Counters and advancement" },
   { tag: "area 13", name: "Search, shuffle and deck order" },
   {

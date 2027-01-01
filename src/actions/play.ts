@@ -58,6 +58,7 @@ import {
   doubleEventAdditionalCostIgnoredBy,
   eventAdditionalClicks,
   additionalCreditsToPlay,
+  patchworkDiscountSource,
   playCostParts,
   playPrice,
 } from "../state/keywordsAndCredits/playCosts.js";
@@ -92,18 +93,6 @@ function fail(error: string, cites: RuleCite[]): ApplyResult {
 
 function ok(state: GameState): ApplyResult {
   return { ok: true, state };
-}
-
-/** Patchwork-class: installed unblanked play/install discount amount. */
-export function patchworkDiscountSource(
-  state: GameState,
-): { id: string; amount: number } | null {
-  for (const id of state.runner.installed) {
-    if (abilitiesSuppressed(state, id)) continue;
-    const n = state.cards[id]?.playOrInstallDiscountByTrashingGripOncePerTurn;
-    if (n) return { id, amount: n };
-  }
-  return null;
 }
 
 export function applyPatchworkDiscount(

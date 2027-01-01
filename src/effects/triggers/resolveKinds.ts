@@ -429,6 +429,7 @@ export function applyResolveKinds(
         // copied from its definition and no effect writes it, so it is the
         // printed cost, not the cost as modified (CR 1.16.2a).
         const gain = ice.rezCost ?? 0;
+        // Stryker disable next-line StringLiteral: equivalent: with no side named the gain goes to the source card's own side, and only a Corp card does this
         const gained = grantAbilityCredits(ctx, "corp", gain);
         if (!gained.ok) return gained;
         const line = `realloc() — gain ${gain}¢ from ${ice.title}, then derez.`;

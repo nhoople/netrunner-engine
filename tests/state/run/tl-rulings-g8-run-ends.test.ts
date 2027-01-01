@@ -488,11 +488,6 @@ describe("TL-rulings G8: a delayed breach is not initiated once the run has ende
 });
 
 describe("TL-rulings G8: the order of run-begin abilities (CR 6.9.1c, 9.2.8b)", () => {
-  // TL-rulings finding (area 15, CR 1.10.4c): with 2 credits in the pool
-  // and 2 hosted on Methuselah ("You can spend hosted credits during
-  // runs"), SYNC Rerouting gives the Runner the tag without offering to
-  // pay 4; the run has begun (CR 6.9.1c), so the hosted credits can be
-  // spent for any purpose other than losing credits, CR 1.10.4c, 1.10.3c.
   it("G8-9: SYNC Rerouting and Methuselah meet their condition as the run begins; the Runner, the active player, resolves Methuselah first and can pay 4 with 2 hosted credits to avoid SYNC's tag (CR 6.9.1c, 9.2.8b, 1.10.4c)", () => {
     let s = newGame({
       hq: ["sync-rerouting"],

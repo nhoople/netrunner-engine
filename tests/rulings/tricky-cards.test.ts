@@ -32,15 +32,13 @@ const LIST_LENGTH = 10;
 
 /**
  * Each open area's subject, as words: the titles of the CR sections it owns
- * (area 15: 1.10, 10.5-10.7, 10.9-10.13; area 12: 1.9, 1.18; area 13: 4.2,
+ * (area 12: 1.9, 1.18; area 13: 4.2,
  * 4.8, 8.4, 8.7; area 11: 1.11, 1.14-1.17, 4.5, 5.x, 6.5, 8.6, 9.5, 9.7, 9.8,
  * 10.8, 10.14) and, for area 10 (no section of its own), card flags and
  * declarations: limits, restrictions ("cannot", "can only"), subtypes,
  * blanking and abilities that last while a card is installed or rezzed. Cut C has no subject of its own and no list.
  */
 const AREA_WORDS: Record<string, RegExp> = {
-  "area 15":
-    /\b(credits?|recurring|tags?|tagged|bad publicity|link|load(ed|s)?|empty|charge|mark|sabotage|dividends?)\b/i,
   "area 12": /\b(counters?|tokens?|advance(d|ment|s)?)\b/i,
   "area 13":
     /\b(draws?|drawing|drawn|search(es|ed|ing)?|shuffl(e[sd]?|ing)|set aside|top (\d+ )?cards? of (R&D|the stack|your stack)|arrange[sd]?|arranging)\b/i,

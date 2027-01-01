@@ -58,13 +58,13 @@ npx tsx scripts/mutation-baseline.ts nights --write docs/mutation-scores.md
 
 | Night | Areas and folders | Minutes | Last run |
 |---|---|---|---|
-| 0 Sunday | 3. Swap; src/effects/damageAndPrevention/; src/effects/install/; src/effects/ir/; src/effects/triggers/; src/state/install/ | 5890 | 2026-12-20, [cancelled](https://github.com/nhoople/netrunner-engine/actions/runs/50590389897) |
-| 1 Monday | 5. Corp install; src/cards/; src/effects/continuous/; src/effects/keywordsAndCredits/; src/effects/searchAndDeck/; src/effects/turnAndActions/; src/legality/ (candidates.ts, trial.ts); src/state/run/ | 5761 | 2026-12-21, [running](https://github.com/nhoople/netrunner-engine/actions/runs/50749695850) |
-| 2 Tuesday | 7. Rez and derez; src/actions/; src/effects/hostingAndTrash/; src/effects/uninstallAndPosition/; src/legality/ (candidatePending.ts, checkpointRules.ts, priority.ts); src/state/rez/; src/state/searchAndDeck/; src/state/visibility/; src/timing/ | 5713 | 2026-12-15, [success](https://github.com/nhoople/netrunner-engine/actions/runs/49638198964) |
-| 3 Wednesday | 2. Uninstall, ice removal, run position, rearrange; 14. Run flow; 16. Game setup and end; src/cr/; src/effects/; src/effects/run/; src/effects/setupAndEnd/; src/legality/ (checkpointFirstEachTurnMarks.ts); src/state/hostingAndTrash/; src/timing/graph/ | 5875 | 2026-12-16, [cancelled](https://github.com/nhoople/netrunner-engine/actions/runs/49795742672) |
-| 4 Thursday | 9. Damage; RA-2. Continuous effects (re-audit of CR 9.4, 9.10, 9.12); src/; src/effects/access/; src/effects/counters/; src/legality/ (abilityPlays.ts, checkpointRunMarks.ts); src/state/; src/state/access/; src/state/triggers/; src/state/turnAndActions/; src/state/types/ | 5751 | 2026-12-17, [failure](https://github.com/nhoople/netrunner-engine/actions/runs/50128562518) |
-| 5 Friday | 6. Runner install; RA-1. Timing re-audit (9.1–9.3, 9.6, 9.9, 9.11, 10.3); src/effects/rez/; src/effects/visibility/; src/legality/ (checkpointHookMarks.ts, query.ts); src/state/cardFlags/; src/state/counters/; src/state/damageAndPrevention/; src/state/keywordsAndCredits/ | 5312 | 2026-12-18, [cancelled](https://github.com/nhoople/netrunner-engine/actions/runs/50241131055) |
-| 6 Saturday | 1. Hosting and trash; 4. Visibility; 8. Access; 10. Card flags and declarations; src/debug/; src/demo/; src/legality/ (candidateClicks.ts, candidateRun.ts, checkpoints.ts); src/state/continuous/; src/state/setupAndEnd/ | 5839 | 2026-12-19, [cancelled](https://github.com/nhoople/netrunner-engine/actions/runs/50452882999) |
+| 0 Sunday | src/effects/install/; src/effects/ir/; src/effects/triggers/; src/state/counters/; src/state/install/; src/state/rez/; src/state/searchAndDeck/ | 5871 | 2026-12-20, [cancelled](https://github.com/nhoople/netrunner-engine/actions/runs/50590389897) |
+| 1 Monday | 5. Corp install; src/cards/; src/effects/continuous/; src/effects/keywordsAndCredits/; src/effects/searchAndDeck/; src/effects/turnAndActions/; src/legality/ (abilityPlays.ts, candidates.ts); src/state/run/ | 5754 | 2026-12-21, [running](https://github.com/nhoople/netrunner-engine/actions/runs/50749695850) |
+| 2 Tuesday | 7. Rez and derez; src/actions/; src/effects/damageAndPrevention/; src/effects/hostingAndTrash/; src/effects/uninstallAndPosition/; src/legality/ (candidatePending.ts, checkpointRules.ts, priority.ts); src/state/visibility/; src/timing/ | 5738 | 2026-12-15, [success](https://github.com/nhoople/netrunner-engine/actions/runs/49638198964) |
+| 3 Wednesday | 2. Uninstall, ice removal, run position, rearrange; 14. Run flow; 16. Game setup and end; src/cr/; src/demo/; src/effects/; src/effects/run/; src/legality/ (checkpointFirstEachTurnMarks.ts); src/state/hostingAndTrash/; src/timing/graph/ | 5895 | 2026-12-16, [cancelled](https://github.com/nhoople/netrunner-engine/actions/runs/49795742672) |
+| 4 Thursday | 9. Damage; RA-2. Continuous effects (re-audit of CR 9.4, 9.10, 9.12); src/; src/effects/access/; src/effects/counters/; src/effects/setupAndEnd/; src/legality/ (checkpointRunMarks.ts); src/state/; src/state/access/; src/state/triggers/; src/state/turnAndActions/; src/state/types/ | 5764 | 2026-12-17, [failure](https://github.com/nhoople/netrunner-engine/actions/runs/50128562518) |
+| 5 Friday | 3. Swap; 6. Runner install; RA-1. Timing re-audit (9.1–9.3, 9.6, 9.9, 9.11, 10.3); src/effects/rez/; src/effects/visibility/; src/legality/ (checkpointHookMarks.ts, query.ts, trial.ts); src/state/cardFlags/; src/state/keywordsAndCredits/ | 5293 | 2026-12-18, [cancelled](https://github.com/nhoople/netrunner-engine/actions/runs/50241131055) |
+| 6 Saturday | 1. Hosting and trash; 4. Visibility; 8. Access; 10. Card flags and declarations; src/debug/; src/legality/ (candidateClicks.ts, candidateRun.ts, checkpoints.ts); src/state/continuous/; src/state/damageAndPrevention/; src/state/setupAndEnd/ | 5826 | 2026-12-19, [cancelled](https://github.com/nhoople/netrunner-engine/actions/runs/50452882999) |
 
 <!-- /nights -->
 
@@ -132,6 +132,37 @@ Since 2026-12-25 a mutant stopped by the clock is not killed ([what counts as ca
 | 7. Rez and derez (TL-test-quality) | 2026-12-08 | master c5196f592 | 1749 | 724 | 669 | 356 | 41.40% | 51.97% |
 | 8. Access (TL-test-quality) | 2026-12-08 | master c5196f592 | 2457 | 1211 | 904 | 342 | 49.29% | 57.26% |
 | 16. Game setup and end (TL-test-quality) | 2026-12-08 | master c5196f592 | 591 | 386 | 148 | 57 | 65.31% | 72.28% |
+
+## 15. Keywords and credits (close, 2026-12-31)
+
+CI run 53032103208 on the area's closing pull request mutated the 12 helper files. The scores below are from before that pull request's new tests; plain log lines are not counted.
+
+| File | Score | Covered |
+| --- | ---: | ---: |
+| `keywordAndCreditKinds.ts` | 83.37% | 87.45% |
+| `runnerCredits.ts` | 94.74% | |
+| `tags.ts` | 94.71% | |
+| `hostedCredits.ts` | 100.00% | |
+| `hostedCreditPrimitives.ts` | 89.47% | |
+| `tagPrimitives.ts` | 86.00% | 86.54% |
+| `badPublicityPrimitives.ts` | 80.65% | |
+| `abilityCreditGain.ts` | 77.78% | |
+| `corpCausedCreditLoss.ts` | 69.57% | |
+| `creditPrimitives.ts` | 66.28% | |
+| `creditTally.ts` | 63.07% | |
+| `keywords.ts` | 61.90% | 62.62% |
+
+Every survivor was read. The ones that could change what a rule-citing branch does now have a test, each proved by making the change and seeing the test fail: the sabotage instruction (CR 10.12.2, 10.12.3a, 10.12.3b, and waiting for an open question, 10.3.4), the mark (10.11.4), charging, credit loss caused by the Corp (1.16.2b), tallies (1.2.1) and tags from a tally of 0 (9.12.2b). The tests are in `sabotage-mark-and-charge.test.ts`, `area-15-keywords.test.ts`, `credit-loss.test.ts` and `credit-tally-and-search.test.ts`.
+
+### What survives
+
+No survivor changes the outcome of a CR-cited branch. They are:
+
+- **Text:** option labels and ids, refusal messages, and the names a checkpoint puts in the log.
+- **Guards for states the engine does not reach:** a missing source card or side, the `switch` defaults, Caprice Nisei's "no run" guard, `needHq > 0` in the sabotage picker, and `charge` with no card named.
+- **Equivalent mutants:** a gain or loss of 0, which changes nothing (`Nasir`, removing 0 bad publicity, a pool locked by Aircheck); a charge with no card that can be charged, which opens no choice either way; the ice check for a subroutine, since only ice has one (1.14.5).
+- **Paths no supported card reaches:** `requireDuringRun` in `tags.ts` (no card that prevents tags has it), and `net_mercur_place_or_draw` and `net_mercur_place_credit`, which no card uses.
+- **Printed numbers with no rule behind them:** the exact boundary of a few cards' own thresholds, such as Slot Machine and Expo Grid with nothing rezzed.
 
 ## Areas 5, 6, 7, 8 and 16 (TL-test-quality, 2026-12-08)
 

@@ -168,12 +168,8 @@ import {
 } from "./breakSubroutine.js";
 import { spendActionClicks } from "./spendClick.js";
 import { advanceCard, scoreAgendaAction } from "./score.js";
-import {
-  applyPatchworkDiscount,
-  patchworkDiscountSource,
-  playEvent,
-  playOperation,
-} from "./play.js";
+import { applyPatchworkDiscount, playEvent, playOperation } from "./play.js";
+import { patchworkDiscountSource } from "../state/keywordsAndCredits/playCosts.js";
 import { rezAsset, rezIce } from "./rez.js";
 import {
   findPaidAbility,

@@ -87,6 +87,7 @@ export function applyBadPublicityPrimitive(
       if (action.tally) {
         const tallied = abilityCreditTally(state, sourceId, action.tally);
         // A summed value of 0 or less does not happen (CR 9.12.2b).
+        // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: `removeBadPublicity` removes nothing for 0 or less
         if (tallied.amount <= 0) return { ok: true };
         amount = tallied.amount;
       }

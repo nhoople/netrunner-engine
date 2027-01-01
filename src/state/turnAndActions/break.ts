@@ -23,7 +23,8 @@
  *   printed subroutines, which counts only printed subroutines broken by a
  *   breaker the ice does not exempt).
  * - `markSubroutineBroken`: marks a subroutine broken and records who broke it.
- * - `breakActionCost`: what the basic break action costs a declared breaker.
+ * - `breakActionCost`: what the basic break action costs a declared breaker,
+ *   and `breakActionPrice`, which is 0 for a break already paid for.
  */
 import { onFullBreak } from "../cardFlags/cardDeclarations.js";
 import {
@@ -838,4 +839,23 @@ export function breakActionCost(state: GameState, breakerId: string): number {
     cost = Math.max(0, cost - trashedDiscount);
   }
   return cost + midwayStationBreakTax(state);
+}
+
+/**
+ * Whether the next subroutine this breaker breaks is already paid for: "break
+ * up to N subroutines" costs its credits once, with the first of them.
+ */
+export function nextBreakIsPaidFor(
+  state: GameState,
+  breakerId: string,
+): boolean {
+  // The count is dropped when it runs out, so one that is there pays for a break.
+  return state.run?.encounter?.freeBreaksRemaining?.breakerId === breakerId;
+}
+
+/** What breaking the next subroutine with this breaker costs the Runner now. */
+export function breakActionPrice(state: GameState, breakerId: string): number {
+  return nextBreakIsPaidFor(state, breakerId)
+    ? 0
+    : breakActionCost(state, breakerId);
 }

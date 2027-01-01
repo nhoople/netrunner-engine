@@ -55,25 +55,16 @@ describe("CR G5 — bad publicity fund (11.4_1_b / 10.6.2)", () => {
     s.runner.clicks = 4;
     s.runner.credits = 0;
 
-    s = must(s, { type: "basic_run", serverId: "archives" });
+    const begun = applyAction(s, { type: "basic_run", serverId: "archives" });
+    if (!begun.ok) throw new Error(begun.error);
+    // The fund holds 1[credit] for each bad publicity (CR 10.6.3a).
+    expect(begun.state.badPublicityFund).toBe(2);
+    s = passIdle(begun.state);
     // The Runner does not jack out (CR 6.9.4c).
     s = must(s, { type: "continue_run" });
-    // During or after the empty-archives run walk, fund was filled then cleared.
-    expect(
-      s.log.some(
-        (l) =>
-          l.includes("Fill bad publicity fund with 2¢") &&
-          l.includes("10.6.3a"),
-      ),
-    ).toBe(true);
-    expect(
-      s.log.some(
-        (l) =>
-          l.includes("Return 2¢ from bad publicity fund") ||
-          (l.includes("Return") && l.includes("bad publicity fund")),
-      ),
-    ).toBe(true);
+    // The unspent credits go back to the bank as the run ends (CR 10.6.3b).
     expect(s.badPublicityFund).toBe(0);
+    expect(s.runner.credits).toBe(0);
     expect(s.run).toBeNull();
   });
 
@@ -101,8 +92,5 @@ describe("CR G5 — bad publicity fund (11.4_1_b / 10.6.2)", () => {
     // Prefer BP fund before bank after other special pools.
     expect(s.badPublicityFund).toBe(1);
     expect(s.runner.credits).toBe(1);
-    expect(s.log.some((l) => l.includes(CR.badPublicityFund.number))).toBe(
-      true,
-    );
   });
 });

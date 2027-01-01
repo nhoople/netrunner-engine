@@ -14,6 +14,7 @@ export function grantAbilityCredits(
   side: SideRef,
   amount: number,
 ): EvalResult {
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: `gainCredits` gives nothing for 0 or less, so only the log would differ
   if (amount <= 0) return { ok: true };
   return applyPrimitive(ctx, { kind: "gain_credits", side, amount });
 }

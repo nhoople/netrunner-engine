@@ -231,6 +231,11 @@ function actorFor(action: Action, state: GameState): Side | "system" {
       return "corp";
     case "choose_option":
       return state.pendingChoice?.chooser ?? "system";
+    // Each player selects their own bid (CR 10.14.2).
+    case "psi_runner_bid":
+      return "runner";
+    case "psi_corp_bid":
+      return "corp";
     case "break_subroutine":
     case "break_bioroid_subroutine":
     case "break_bioroid_subroutines":

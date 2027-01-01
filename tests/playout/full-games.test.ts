@@ -145,9 +145,9 @@ describe("playouts played to the end", () => {
         "runner:all-nighter:0 (All-nighter) is in runner:installed and in no zone list",
         "area 6",
       ),
-      entry("NEGATIVE_CREDITS", "runner has -1 credits", "area 15"),
+      entry("NEGATIVE_CREDITS", "runner has -1 credits", "area 12"),
       entry("NEGATIVE_CREDITS", "corp has -2 credits", "area 9"),
-      entry("NEGATIVE_CREDITS", "corp has -5 credits", "area 15"),
+      entry("NEGATIVE_CREDITS", "corp has -5 credits", "area 12"),
     ];
     const tag = areaTagger(known);
     // Another card, one level of parentheses in its title: still area 13.
@@ -163,7 +163,7 @@ describe("playouts played to the end", () => {
         "runner:dmz:3 (DMZ) is in runner:installed and in no zone list",
       ),
     ).toBe("area 6");
-    expect(tag("NEGATIVE_CREDITS", "runner has -4 credits")).toBe("area 15");
+    expect(tag("NEGATIVE_CREDITS", "runner has -4 credits")).toBe("area 12");
     // Two areas for one shape: a person decides.
     expect(tag("NEGATIVE_CREDITS", "corp has -1 credits")).toBeNull();
     expect(tag("CRASH", "something new")).toBeNull();
@@ -357,7 +357,7 @@ describe("the full-game known list", () => {
     const list = knownList(
       known(1, "NO_ZONE"),
       known(2, "REFUSED", { area: "area 11" }),
-      known(9, "NEGATIVE_CREDITS", { area: "area 15" }),
+      known(9, "NEGATIVE_CREDITS", { area: "area 12" }),
     );
     const written = writeKnownList(
       [
@@ -388,7 +388,7 @@ describe("the full-game known list", () => {
       // The tagger knows no area: left for a person (known-failures fails).
       [4, "MULTIPLE_ZONES", 500, "2026-12-09", undefined],
       // Seed 9 not played: kept.
-      [9, "NEGATIVE_CREDITS", 400, "2026-12-01", "area 15"],
+      [9, "NEGATIVE_CREDITS", 400, "2026-12-01", "area 12"],
     ]);
     // A failure before step 200 is the 200-step lists', not this one's.
     expect(
@@ -447,6 +447,8 @@ describe("the full-game known list", () => {
     // area 7 is done. The three hosting shapes (HOST_NOT_IN_PLAY,
     // OFF_BOARD_HOSTED) were filed to cut B; cut B4 ended hosting on every
     // move and trashes a gone host's cards before priority, so they left.
+    // Area 15 is done: the refused resource trash (CR 5.2.6g) and 419's
+    // "expose unless the Corp pays" (CR 1.16.11b) are fixed, so they left.
     const filed: [string, string, string][] = [
       [
         "CRASH",
@@ -475,17 +477,6 @@ describe("the full-game known list", () => {
         "REFUSED",
         "choose_option at runner.discard: Not in discard step.",
         "area 11",
-      ],
-      [
-        "REFUSED",
-        "basic_trash_resource at corp.takeAction: Cannot trash this resource while another resource is installed.",
-        "area 15",
-      ],
-      // Cut B5's full run, eternal 157: 419's "expose unless the Corp pays".
-      [
-        "REFUSED",
-        "choose_option at corp.actionPaw: Corp cannot pay 1¢.",
-        "area 15",
       ],
     ];
     expect(filed.map(([code, detail]) => tag(code, detail))).toEqual(

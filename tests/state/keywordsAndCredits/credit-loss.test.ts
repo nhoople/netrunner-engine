@@ -16,6 +16,7 @@ import {
   legalActions,
 } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
+import { noteCorpAbilityCausedRunnerCreditLossOrSpend } from "../../../src/state/keywordsAndCredits/corpCausedCreditLoss.js";
 import { loseCredits } from "../../../src/state/keywordsAndCredits/spendCredits.js";
 import {
   act,
@@ -240,6 +241,33 @@ describe("GameNET: a Corp card that makes the Runner lose credits during a run (
 
   it("nothing when a Runner card caused the loss", () => {
     expect(lost("corroder-1")).toBe(0);
+  });
+
+  it("nothing for a loss of 0", () => {
+    let s = toRunnerAction(
+      newGame({ corpIdentity: "gamenet-where-dreams-are-real" }),
+    );
+    putRezzed(s, "pad-campaign", newRemote(s));
+    s = act(s, { type: "basic_run", serverId: "hq" });
+    const before = s.corp.credits;
+    noteCorpAbilityCausedRunnerCreditLossOrSpend(s, 0, "pad-campaign-1");
+    expect(s.corp.credits).toBe(before);
+    noteCorpAbilityCausedRunnerCreditLossOrSpend(s, 1, "pad-campaign-1");
+    expect(s.corp.credits).toBe(before + 1);
+  });
+
+  it("nothing when Closed Accounts takes the Runner's credits outside a run (CR 1.16.2b)", () => {
+    let s = newGame({
+      corpIdentity: "gamenet-where-dreams-are-real",
+      hq: ["closed-accounts"],
+    });
+    s.runner.tags = 1; // Its source is not the subject.
+    const before = s.corp.credits;
+    s = play(s, "closed-accounts-1");
+    expect(s.runner.credits).toBe(0);
+    expect(s.corp.credits).toBe(
+      before - s.cards["closed-accounts-1"]!.playCost!,
+    );
   });
 });
 

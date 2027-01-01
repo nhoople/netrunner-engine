@@ -186,6 +186,7 @@ export function resolveSabotageAmount(
 /** A random central server, each equally likely (CR 10.11.2a). */
 export function pickRandomCentral(state: GameState): CentralServerId {
   const index = Math.floor(random(state) * CENTRAL_SERVERS.length);
+  // Stryker disable next-line ArithmeticOperator: equivalent: `random` is below 1, so the index is never past the last server
   return CENTRAL_SERVERS[Math.min(index, CENTRAL_SERVERS.length - 1)]!;
 }
 

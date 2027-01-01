@@ -460,12 +460,20 @@ export {
   effectiveOperationExtraClicks,
   basicRemoveTagCreditCost,
 } from "./state/keywordsAndCredits/costs.js";
-export { quoteRezCost } from "./state/rez/rez.js";
+export { quoteRezCost, rezActionPrice } from "./state/rez/rez.js";
+export { breakActionPrice } from "./state/turnAndActions/break.js";
+export { runActionPrice } from "./state/run/runInitiateTax.js";
 export type { RezQuote } from "./state/rez/rez.js";
 export { corpInstallCostToPay } from "./state/install/installCorp.js";
 export { runnerInstallCostToPay } from "./state/install/installRunner.js";
 export { canPayCost } from "./state/keywordsAndCredits/payability.js";
-export { additionalCreditsToPlay } from "./state/keywordsAndCredits/playCosts.js";
+export {
+  additionalClicksToPlay,
+  additionalCreditsToPlay,
+  playActionPrice,
+  playPrice,
+  withGripTrashDiscount,
+} from "./state/keywordsAndCredits/playCosts.js";
 export {
   basicTrashResourceCost,
   resourceShieldedByAnother,

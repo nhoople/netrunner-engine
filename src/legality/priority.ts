@@ -283,6 +283,11 @@ export function actorSideForAction(
       return state.pendingTrashProgram?.chooser ?? "corp";
     case "choose_option":
       return state.pendingChoice?.chooser ?? "system";
+    // Each player selects their own bid (CR 10.14.2).
+    case "psi_runner_bid":
+      return "runner";
+    case "psi_corp_bid":
+      return "corp";
     case "break_subroutine":
     case "break_bioroid_subroutine":
     case "jack_out":

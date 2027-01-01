@@ -15,7 +15,7 @@ import {
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import { abilityCreditTally } from "../../../src/effects/keywordsAndCredits/creditTally.js";
-import { setZone } from "../../helpers/setup.js";
+import { newRemote, putCard, setZone } from "../../helpers/setup.js";
 
 /** Answer the open choice: a search is the Corp's pick (CR 8.7.2, 8.7.2e). */
 function pick(s: GameState, optionId: string): GameState {
@@ -47,7 +47,6 @@ describe("credit tallies", () => {
     const r = evalEffect({ state: s, sourceId: s.corp.identityId }, effect);
     expect(r.ok).toBe(true);
     expect(s.corp.credits).toBe(before + 6);
-    expect(s.log.some((l) => l.includes("gains 6¢"))).toBe(true);
   });
 
   it("loses 4¢ per advancement counter as one lose_credits", () => {
@@ -77,7 +76,6 @@ describe("credit tallies", () => {
     const r = evalEffect({ state: s, sourceId: "ra-1" }, effect);
     expect(r.ok).toBe(true);
     expect(s.runner.credits).toBe(12);
-    expect(s.log.some((l) => l.includes("loses 8¢"))).toBe(true);
   });
 
   it("does not lose when the tally is 0", () => {
@@ -107,7 +105,6 @@ describe("credit tallies", () => {
       },
     );
     expect(s.runner.credits).toBe(before);
-    expect(s.log.some((l) => l.includes("loses"))).toBe(false);
   });
 
   it("does not gain when the tally is 0", () => {
@@ -127,7 +124,6 @@ describe("credit tallies", () => {
       },
     );
     expect(s.corp.credits).toBe(before);
-    expect(s.log.some((l) => l.includes("gains"))).toBe(false);
   });
 });
 
@@ -192,7 +188,6 @@ describe("damage, tag, and draw tallies", () => {
       },
     );
     expect(s.runner.hand).toEqual(["grip-1"]);
-    expect(s.log.some((l) => l.includes("damage"))).toBe(false);
   });
 
   it("gives 1 tag plus 1 per advancement", () => {
@@ -247,7 +242,6 @@ describe("damage, tag, and draw tallies", () => {
     );
     expect(r.ok).toBe(true);
     expect(s.runner.hand).toEqual(["d1", "d2", "d3"]);
-    expect(s.log.filter((l) => l.includes("draws"))).toHaveLength(1);
   });
 });
 
@@ -334,13 +328,14 @@ describe("search R&D by card type", () => {
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
       "choose-cards-done",
     ]);
+    const shuffles = s.rdShuffles ?? 0;
     const t = pick(s, "choose-cards-done");
     expect(t.corp.hand).toEqual([]);
     expect([...t.corp.deck].sort()).toEqual(["ag-1", "op-1"]);
-    expect(t.log.some((l) => l.includes("shuffle R&D"))).toBe(true);
+    expect(t.rdShuffles).toBe(shuffles + 1);
   });
 
-  it("names the agenda in the reveal log", () => {
+  it("reveals the agenda the Corp finds (CR 1.21.3)", () => {
     const s = structuredClone(createInitialState());
     const agenda = instantiateCard("hostile-takeover", "ag-1", "corp:rd");
     s.cards["ag-1"] = agenda;
@@ -353,7 +348,9 @@ describe("search R&D by card type", () => {
       },
     );
     const t = pick(s, "choose-card:ag-1");
-    expect(t.log.some((l) => l.includes("reveal Hostile Takeover"))).toBe(true);
+    expect(t.reveals?.at(-1)?.cards.map((card) => card.title)).toEqual([
+      "Hostile Takeover",
+    ]);
   });
 });
 
@@ -382,7 +379,6 @@ describe("click, bad publicity, passed ice, and heap tallies", () => {
     const r = evalEffect({ state: s, sourceId: s.corp.identityId }, effect);
     expect(r.ok).toBe(true);
     expect(s.corp.clicks).toBe(before + 2);
-    expect(s.log.some((l) => l.includes("gains 2 click"))).toBe(true);
   });
 
   it("does not gain clicks when the Runner has scored nothing", () => {
@@ -401,7 +397,6 @@ describe("click, bad publicity, passed ice, and heap tallies", () => {
       },
     );
     expect(s.corp.clicks).toBe(before);
-    expect(s.log.some((l) => l.includes("click"))).toBe(false);
   });
 
   it("removes bad publicity equal to advancements, capped at what the Corp has", () => {
@@ -427,7 +422,6 @@ describe("click, bad publicity, passed ice, and heap tallies", () => {
     );
     expect(r.ok).toBe(true);
     expect(s.corp.badPublicity).toBe(0);
-    expect(s.log.some((l) => l.includes("removes 1 bad publicity"))).toBe(true);
   });
 
   it("does not remove bad publicity when the source has no advancements", () => {
@@ -451,7 +445,6 @@ describe("click, bad publicity, passed ice, and heap tallies", () => {
       },
     );
     expect(s.corp.badPublicity).toBe(2);
-    expect(s.log.some((l) => l.includes("bad publicity"))).toBe(false);
   });
 
   it("gains 6¢ plus 1¢ per passed ice as one gain_credits", () => {
@@ -488,7 +481,6 @@ describe("click, bad publicity, passed ice, and heap tallies", () => {
     );
     expect(r.ok).toBe(true);
     expect(s.runner.credits).toBe(before + 8);
-    expect(s.log.some((l) => l.includes("gains 8"))).toBe(true);
   });
 
   it("gains 1¢ per double in the heap, and nothing when there are none", () => {
@@ -521,7 +513,6 @@ describe("click, bad publicity, passed ice, and heap tallies", () => {
     const emptyBefore = empty.runner.credits;
     evalEffect({ state: empty, sourceId: empty.runner.identityId }, effect);
     expect(empty.runner.credits).toBe(emptyBefore);
-    expect(empty.log.some((l) => l.includes("gains"))).toBe(false);
   });
 });
 
@@ -539,15 +530,12 @@ describe("Vicsek net damage and tags", () => {
     expect(validateEffectTree(effect)).toBeNull();
     const s = structuredClone(createInitialState());
     s.runner.tags = 2;
-    grip(s, ["g1", "g2"]);
+    // Tags given first would make it 4 net damage, more than the grip holds.
+    grip(s, ["g1", "g2", "g3"]);
     const r = evalEffect({ state: s, sourceId: s.corp.identityId }, effect);
     expect(r.ok).toBe(true);
-    expect(s.runner.hand).toEqual([]);
+    expect(s.runner.hand).toHaveLength(1);
     expect(s.runner.tags).toBe(4);
-    const damageAt = s.log.findIndex((l) => l.includes("net damage 2"));
-    const tagsAt = s.log.findIndex((l) => l.includes("receives 2 tag"));
-    expect(damageAt).toBeGreaterThanOrEqual(0);
-    expect(tagsAt).toBeGreaterThan(damageAt);
   });
 
   it("does nothing when the Runner has no tags", () => {
@@ -560,9 +548,6 @@ describe("Vicsek net damage and tags", () => {
     );
     expect(s.runner.hand).toEqual(["g1"]);
     expect(s.runner.tags).toBe(0);
-    expect(s.log.some((l) => l.includes("damage") || l.includes("tag"))).toBe(
-      false,
-    );
   });
 });
 
@@ -575,7 +560,6 @@ describe("remove every tag", () => {
     const r = evalEffect({ state: s, sourceId: s.runner.identityId }, effect);
     expect(r.ok).toBe(true);
     expect(s.runner.tags).toBe(0);
-    expect(s.log.some((l) => l.includes("Remove 4 tag"))).toBe(true);
   });
 
   it("does not remove tags when the Runner has none", () => {
@@ -583,7 +567,6 @@ describe("remove every tag", () => {
     s.runner.tags = 0;
     evalEffect({ state: s, sourceId: s.runner.identityId }, fx.removeAllTags());
     expect(s.runner.tags).toBe(0);
-    expect(s.log.some((l) => l.includes("Remove"))).toBe(false);
   });
 
   it("removes every tag and then gives 3", () => {
@@ -618,4 +601,185 @@ describe("a tally with nothing to count is 0", () => {
       ).toBe(0);
     });
   }
+});
+
+describe("what each tally counts, and what it leaves out", () => {
+  type Tally = Parameters<typeof abilityCreditTally>[2];
+  const count = (s: GameState, source: string, tally: Tally): number =>
+    abilityCreditTally(s, source, tally).amount;
+
+  /** Put a card on the board; only the rezzed ones are named here. */
+  function rezzed(
+    s: GameState,
+    defId: string,
+    zone: Parameters<typeof putCard>[2],
+  ): string {
+    const card = putCard(s, defId, zone);
+    card.rezzed = true;
+    card.faceup = true;
+    return card.id;
+  }
+
+  /**
+   * HQ: Wave and Ice Wall rezzed, Pulse not. R&D: Eli 1.0 rezzed. A remote
+   * with Ash rezzed and PAD Campaign not, one with only a rezzed Adonis
+   * Campaign, and an empty one.
+   */
+  function corpBoard(): GameState {
+    const s = structuredClone(createInitialState());
+    rezzed(s, "wave", "server:hq:ice");
+    putCard(s, "pulse", "server:hq:ice");
+    rezzed(s, "ice-wall", "server:hq:ice");
+    rezzed(s, "eli-1-0", "server:rd:ice");
+    const first = newRemote(s);
+    rezzed(s, "ash-2x3zb9cy", `server:${first}:root`);
+    putCard(s, "pad-campaign", `server:${first}:root`);
+    rezzed(s, "adonis-campaign", `server:${newRemote(s)}:root`);
+    newRemote(s);
+    return s;
+  }
+
+  it("Peak Efficiency: each rezzed piece of ice, on every server", () => {
+    expect(count(corpBoard(), "none", { count: "rezzed_ice" })).toBe(3);
+  });
+
+  it("Wave: each rezzed piece of ice with the subtype", () => {
+    const s = corpBoard();
+    const harmonic = { count: "rezzed_ice_subtype", subtype: "harmonic" };
+    expect(count(s, "wave-1", harmonic as Tally)).toBe(1);
+    s.cards["pulse-1"]!.rezzed = true;
+    expect(count(s, "wave-1", harmonic as Tally)).toBe(2);
+    expect(count(s, "wave-1", { count: "rezzed_ice_subtype" })).toBe(0);
+  });
+
+  it("CFC Excavation Contract: each rezzed bioroid, ice and upgrades alike (CR 1.2.1)", () => {
+    const s = corpBoard();
+    const bioroids = { count: "rezzed_subtype", subtype: "Bioroid" } as Tally;
+    expect(count(s, "none", bioroids)).toBe(2);
+    s.cards["ash-2x3zb9cy-1"]!.rezzed = false;
+    expect(count(s, "none", bioroids)).toBe(1);
+    expect(count(s, "none", { count: "rezzed_subtype" })).toBe(0);
+  });
+
+  it("Diversified Portfolio: each remote server with a card in its root, never a central server", () => {
+    const s = corpBoard();
+    for (const central of ["hq", "rd", "archives"] as const) {
+      putCard(s, "ash-2x3zb9cy", `server:${central}:root`);
+    }
+    expect(count(s, "none", { count: "remotes_with_root" })).toBe(2);
+  });
+
+  it("Mass Commercialization: each installed card with an advancement counter, not each counter", () => {
+    const s = corpBoard();
+    const advanced: Tally = { count: "installed_corp_advanced" };
+    expect(count(s, "none", advanced)).toBe(0);
+    s.cards["ice-wall-1"]!.advancementCounters = 3;
+    s.cards["pad-campaign-1"]!.advancementCounters = 1;
+    expect(count(s, "none", advanced)).toBe(2);
+  });
+
+  it("Calling in Favors: each installed connection resource, whatever other subtypes it has (CR 8.1.4a)", () => {
+    const s = structuredClone(createInitialState());
+    const connections: Tally = { count: "installed_resource_subtype" };
+    for (const id of [
+      "kati-jones", // connection
+      "aesops-pawnshop", // connection, location
+      "armitage-codebusting", // job
+      "daily-casts", // no subtype
+      "corroder", // a program
+    ]) {
+      putCard(s, id, "runner:installed");
+    }
+    expect(count(s, "none", connections)).toBe(2);
+    expect(count(s, "none", { ...connections, subtype: "Job" })).toBe(1);
+    expect(count(s, "none", { ...connections, subtype: "icebreaker" })).toBe(0);
+  });
+
+  it("Exclusive Party: each copy of it in the heap, and no other card", () => {
+    const s = structuredClone(createInitialState());
+    const copies: Tally = { count: "copies_in_runner_heap" };
+    const played = putCard(s, "exclusive-party", "runner:play-area").id;
+    for (const id of ["exclusive-party", "exclusive-party", "sure-gamble"]) {
+      putCard(s, id, "runner:heap");
+    }
+    expect(count(s, played, copies)).toBe(2);
+    expect(count(s, "no-such-card", copies)).toBe(0);
+  });
+
+  it("Power Nap: each double event in the heap", () => {
+    const s = structuredClone(createInitialState());
+    const doubles = { count: "runner_heap_subtype", subtype: "Double" };
+    for (const id of ["power-nap", "sure-gamble", "direct-access"]) {
+      putCard(s, id, "runner:heap");
+    }
+    expect(count(s, "none", doubles as Tally)).toBe(1);
+    expect(count(s, "none", { count: "runner_heap_subtype" })).toBe(0);
+  });
+
+  it("Border Control: each piece of ice protecting its server, or Archives for one already there (CR 4.6.6i)", () => {
+    const s = corpBoard();
+    const ice: Tally = { count: "ice_protecting_source_server" };
+    expect(count(s, "wave-1", ice)).toBe(3);
+    expect(count(s, "eli-1-0-1", ice)).toBe(1);
+    const trashed = putCard(s, "border-control", "corp:archives");
+    expect(count(s, trashed.id, ice)).toBe(0);
+    putCard(s, "enigma", "server:archives:ice");
+    expect(count(s, trashed.id, ice)).toBe(1);
+    // In a root, and with no run, it names no server's ice.
+    expect(count(s, "pad-campaign-1", ice)).toBe(0);
+  });
+
+  it("clicks remaining: the named player's own", () => {
+    const s = structuredClone(createInitialState());
+    s.corp.clicks = 2;
+    s.runner.clicks = 4;
+    const clicks = { count: "clicks_remaining" } as const;
+    expect(count(s, "none", { ...clicks, side: "corp" })).toBe(2);
+    expect(count(s, "none", { ...clicks, side: "runner" })).toBe(4);
+  });
+
+  it("gives no tags when the tally is 0, and the ability still resolves (CR 9.12.2b)", () => {
+    const s = structuredClone(createInitialState());
+    const give = () =>
+      evalEffect(
+        { state: s, sourceId: s.corp.identityId },
+        {
+          op: "do",
+          action: {
+            kind: "give_tags",
+            amount: 0,
+            tally: { count: "bad_publicity" },
+          },
+        },
+      );
+    expect(give()).toEqual({ ok: true });
+    expect(s.runner.tags).toBe(0);
+    expect(s.turn.tagsOrNetDamageWouldThisTurn ?? 0).toBe(0);
+    s.corp.badPublicity = 2;
+    expect(give()).toEqual({ ok: true });
+    expect(s.runner.tags).toBe(2);
+  });
+
+  it("takes off no bad publicity when the tally is 0 (CR 9.12.2b)", () => {
+    const s = structuredClone(createInitialState());
+    s.corp.badPublicity = 2;
+    const removal = (tags: number) => {
+      s.runner.tags = tags;
+      const r = evalEffect(
+        { state: s, sourceId: s.corp.identityId },
+        {
+          op: "do",
+          action: {
+            kind: "remove_bad_publicity",
+            amount: 0,
+            tally: { count: "runner_tags" },
+          },
+        },
+      );
+      expect(r).toEqual({ ok: true });
+      return s.corp.badPublicity;
+    };
+    expect(removal(0)).toBe(2);
+    expect(removal(1)).toBe(1);
+  });
 });

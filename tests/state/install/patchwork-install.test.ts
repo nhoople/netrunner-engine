@@ -16,7 +16,7 @@
  *   installed, it fits under the 5[mu] limit Patchwork's "+1[mu]" gives.
  */
 import { describe, expect, it } from "vitest";
-import { legalActions } from "../../../src/index.js";
+import { applyAction, legalActions } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
 import {
   act,
@@ -24,6 +24,7 @@ import {
   runnerInstall,
   toRunnerAction,
 } from "../../helpers/game.js";
+import { putCard, setZone } from "../../helpers/setup.js";
 import { expectStateDelta, snapshot } from "../../effects/kind-coverage.js";
 
 const zoneOf = (s: GameState, id: string) => s.cards[id]?.zone;
@@ -119,6 +120,67 @@ describe("Patchwork on the basic install of a program that fits (CR 8.5.6c, 9.6.
       "cards.corroder-1.zone": { to: "runner:heap" },
       "cards.gordian-blade-1.zone": { to: "runner:installed" },
     });
+  });
+
+  it("with 0 credits, Gordian Blade is paid for by Patchwork's 2 less and Sahasrara's 2 credits, so the Runner may trash Corroder first and stop there (CR 1.16.1, 8.5.6c)", () => {
+    let s = withPatchwork();
+    putCard(s, "sahasrara", "runner:installed", { id: "sahasrara" });
+    s.cards["sahasrara"]!.recurringCredits = 2;
+    s.runner.credits = 0;
+    s = act(s, {
+      type: "basic_install",
+      cardId: "gordian-blade-1",
+      destination: { kind: "installed" },
+      trashFirst: true,
+      trashGripForDiscountCardId: "sure-gamble-1",
+    });
+    s = choose(s, "corroder-1");
+    const done = s.pendingChoice?.options.find(
+      (o) => !o.id.includes("sahasrara"),
+    );
+    expect(done, "the Runner may stop with Corroder picked").toBeDefined();
+    s = act(s, { type: "choose_option", optionId: done!.id });
+    expect(zoneOf(s, "gordian-blade-1")).toBe("runner:installed");
+    expect(zoneOf(s, "corroder-1")).toBe("runner:heap");
+    expect(zoneOf(s, "sure-gamble-1")).toBe("runner:heap");
+    expect(zoneOf(s, "sahasrara")).toBe("runner:installed");
+    expect(s.cards["sahasrara"]!.recurringCredits).toBe(0);
+  });
+
+  it("once Patchwork was used this turn, no install trashing a card with it is listed (CR 9.3.6g)", () => {
+    let s = withPatchwork();
+    s.runner.clicks = 3;
+    const spare = putCard(s, "diesel", "runner:grip", { id: "diesel" });
+    s = toRunnerAction(
+      act(s, {
+        type: "play_event",
+        cardId: "sure-gamble-1",
+        trashGripForDiscountCardId: spare.id,
+      }),
+    );
+    expect(zoneOf(s, "diesel")).toBe("runner:heap");
+    putCard(s, "diesel", "runner:grip", { id: "diesel-2" });
+    expect(gordianInstalls(s).length).toBeGreaterThan(0);
+    expect(
+      gordianInstalls(s).filter((x) => x.trashGripForDiscountCardId),
+    ).toEqual([]);
+  });
+
+  it("with no Patchwork installed, an install that asks for its discount and a trash first is refused (CR 1.16.1)", () => {
+    const s = withPatchwork();
+    setZone(
+      s,
+      "runner:installed",
+      s.runner.installed.filter((id) => !id.startsWith("patchwork")),
+    );
+    const result = applyAction(s, {
+      type: "basic_install",
+      cardId: "gordian-blade-1",
+      destination: { kind: "installed" },
+      trashFirst: true,
+      trashGripForDiscountCardId: "sure-gamble-1",
+    });
+    expect(result.ok).toBe(false);
   });
 
   it("control: Patchwork may be declined, and the full cost is paid with the grip kept (CR 9.6.9)", () => {
