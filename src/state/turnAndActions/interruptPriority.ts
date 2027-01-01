@@ -19,7 +19,7 @@ export interface InterruptPriority {
   passedTo?: boolean;
 }
 
-export function otherSide(side: Side): Side {
+function otherSide(side: Side): Side {
   return side === "corp" ? "runner" : "corp";
 }
 

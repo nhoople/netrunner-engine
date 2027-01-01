@@ -108,7 +108,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.8 | Run Ends Phase | area 14 |  | 63 | 92 | 33 |
 | 6.9 | Steps of a Run | area 14 |  | 156 | 772 | 201 |
 | 7.1 | Accessing Cards | area 8 |  | 176 | 444 | 121 |
-| 7.2 | Steps of Accessing a Card | area 8 |  | 25 | 91 | 48 |
+| 7.2 | Steps of Accessing a Card | area 8 |  | 27 | 91 | 48 |
 | 7.3 | Breaching Servers | area 8 |  | 151 | 439 | 102 |
 | 7.4 | Determining Candidates | area 8 |  | 105 | 472 | 64 |
 | 7.5 | Steps of Breaching a Server | area 8 |  | 2 | 33 | 10 |
@@ -121,14 +121,14 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.7 | Searching for Cards | area 13 |  | 251 | 578 | 84 |
 | 8.8 | Swapping Cards | area 3 |  | 103 | 247 | 47 |
 | 9.1 | General | fidelity |  | 167 | 519 | 136 |
-| 9.2 | Timing and Priority | fidelity |  | 251 | 738 | 197 |
+| 9.2 | Timing and Priority | fidelity |  | 251 | 739 | 197 |
 | 9.3 | Interpreting Card Text | fidelity |  | 101 | 273 | 102 |
 | 9.4 | Static Abilities | standardization |  | 11 | 73 | 16 |
 | 9.5 | Paid Abilities | area 11 |  | 153 | 140 | 58 |
 | 9.6 | Conditional Abilities | fidelity |  | 322 | 780 | 185 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 9 | 2 |
 | 9.8 | Subroutines | area 11 |  | 55 | 128 | 24 |
-| 9.9 | Interrupts and Replacement Effects | fidelity |  | 252 | 442 | 98 |
+| 9.9 | Interrupts and Replacement Effects | fidelity |  | 254 | 444 | 98 |
 | 9.10 | Lingering Effects | standardization |  | 93 | 97 | 35 |
 | 9.11 | Identifying Instructions | fidelity |  | 50 | 155 | 61 |
 | 9.12 | Other Rules and Terminology | standardization |  | 208 | 740 | 164 |
