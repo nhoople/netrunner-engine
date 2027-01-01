@@ -51,6 +51,11 @@ function expectAsked(s: GameState, side: Side, ids: readonly string[]): void {
   expect(anyOrder(optionIds(s))).toEqual(anyOrder([...ids]));
 }
 
+/** What each option's button says, in the order they are offered. */
+function expectLabels(s: GameState, labels: readonly string[]): void {
+  expect(s.pendingChoice!.options.map((o) => o.label)).toEqual(labels);
+}
+
 const asks = (sourceId: string) => (s: GameState) =>
   !s.run || s.pendingChoice?.sourceId === sourceId;
 
@@ -182,6 +187,7 @@ describe("choices a run opens about its ice: who is asked, and what they may ans
     s = act(s, { type: "play_event", cardId: "s-dobrado-1", serverId: "hq" });
     s = walk(s, asks("s-dobrado-1"), { rez: ["enigma-1", "ice-wall-1"] });
     expectAsked(s, "runner", ["bypass-click", "decline"]);
+    expectLabels(s, ["Spend [click]: bypass this ice", "Decline"]);
     const { clicks } = s.runner;
     const bypassed = walk(pick(s, "bypass-click"), settled);
     expect(bypassed.run).not.toBeNull();
@@ -201,6 +207,7 @@ describe("choices a run opens about its ice: who is asked, and what they may ans
     s = pick(s, "run:hq");
     s = walk(s, (x) => !x.run || !!x.pendingChoice, { rez: ["ice-wall-1"] });
     expectAsked(s, "runner", ["bypass-clicks", "decline"]);
+    expectLabels(s, ["Spend 2 [click]: bypass this ice", "Decline"]);
     const { clicks } = s.runner;
     const bypassed = walk(pick(s, "bypass-clicks"), settled);
     expect(bypassed.run).not.toBeNull();
@@ -221,6 +228,7 @@ describe("choices a run opens about its ice: who is asked, and what they may ans
       rez: ["ice-wall-1"],
     });
     expectAsked(s, "runner", ["rr-bypass"]);
+    expectLabels(s, ["Bypass Ice Wall (Rigged Results)"]);
     s = walk(pick(s, "rr-bypass"), settled);
     expect(s.run).not.toBeNull();
   });
@@ -233,6 +241,7 @@ describe("choices a run opens about its ice: who is asked, and what they may ans
     s = act(s, { type: "basic_run", serverId: "hq" });
     s = walk(s, asks("femme-fatale-1"), { rez: ["enigma-1"] });
     expectAsked(s, "runner", ["bypass", "decline"]);
+    expectLabels(s, ["Bypass Enigma for 2¢", "Decline"]);
     const bypassed = walk(pick(s, "bypass"), settled);
     expect(bypassed.run).not.toBeNull();
     // Enigma has two subroutines.
@@ -249,6 +258,10 @@ describe("choices a run opens about its ice: who is asked, and what they may ans
     s = act(s, { type: "basic_run", serverId: "hq" });
     s = walk(s, asks("security-nexus-1"), { rez: ["ice-wall-1"] });
     expectAsked(s, "runner", ["nexus-trace", "decline"]);
+    expectLabels(s, [
+      "Trace 5 — success gives a tag and ends the run",
+      "Decline",
+    ]);
     expect(pick(s, "nexus-trace").trace).toBeTruthy();
     expect(inPaidWindow("ice-wall-1")(pick(s, "decline"))).toBe(true);
   });
@@ -266,6 +279,7 @@ describe("choices a run opens about its ice: who is asked, and what they may ans
     s = act(toRunnerAction(s), { type: "basic_run", serverId: "hq" });
     s = walk(s, asks(grid));
     expectAsked(s, "corp", ["mumbad-swap:ice-wall-1", "decline"]);
+    expectLabels(s, ["Swap with Ice Wall", "Decline"]);
     const before = s.servers.hq!.ice;
     expect(before).toHaveLength(2);
     expect(pick(s, "mumbad-swap:").servers.hq!.ice).toEqual(
@@ -284,6 +298,7 @@ describe("choices a run opens about its ice: who is asked, and what they may ans
     s = act(s, { type: "basic_run", serverId: "hq" });
     s = walk(s, asks(grid));
     expectAsked(s, "runner", ["pay-credits", "etr"]);
+    expectLabels(s, ["Spend 2¢", "End the run"]);
     expect(pick(s, "pay-credits").runner.credits).toBe(38);
     const ended = walk(pick(s, "etr"), (x) => !x.run);
     expect(ended.runner.credits).toBe(40);

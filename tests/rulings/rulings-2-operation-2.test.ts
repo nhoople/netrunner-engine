@@ -575,7 +575,7 @@ function bealeScored(): GameState {
 }
 
 describe("Sacrifice", () => {
-  it.skip("Sacrifice: forfeiting a Project Beale worth 3 points removes 3 bad publicity and gains 3 credits (ruling 1; filed, area 11, CR 1.2.1: it removes the printed points, not the Beale total)", () => {
+  it("Sacrifice: forfeiting a Project Beale worth 3 points removes 3 bad publicity and gains 3 credits (ruling 1)", () => {
     let s = bealeScored();
     // Bad publicity to remove; how the Corp took it is not the ruling.
     s.corp.badPublicity = 4;

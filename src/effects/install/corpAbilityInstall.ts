@@ -51,7 +51,7 @@ import {
 } from "./corpInstallTrashFirst.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
-import { afterRezPaymentChoice } from "../../state/rez/rez.js";
+import { afterWaitingRez } from "../../state/rez/rez.js";
 import type { Primitive } from "../ir/primitive.js";
 
 export type InstallCorpCard = Extract<Primitive, { kind: "install_corp_card" }>;
@@ -693,7 +693,7 @@ function afterInstall(
       const bp = evalEffect(ctx, takeBadPublicity);
       if (!bp.ok) return bp;
     } else {
-      afterRezPaymentChoice(state, cardId, takeBadPublicity);
+      afterWaitingRez(state, cardId, sourceId, takeBadPublicity);
     }
   }
   if (action.thenRemoveOtherCopiesInArchives) {

@@ -3,6 +3,7 @@
  * bad publicity, marks, charge and the other keywords. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import { loseClicks } from "../../state/turnAndActions/clickHooks.js";
 import { installedAbilitiesActive } from "../../state/continuous/abilities.js";
 import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { placePowerCounters } from "../../state/counters/powerCounters.js";
@@ -696,11 +697,10 @@ export function applyKeywordAndCreditKinds(
     }
 
     case "lose_qianju_click_prevent_tag_until_next_turn": {
-      if (state.runner.clicks < 1) {
+      if (loseClicks(state, "runner", 1) === 0) {
         log(state, `Qianju PT — no click to lose.`);
         return { ok: true };
       }
-      state.runner.clicks -= 1;
       state.runner.tagsPreventedNextTime =
         (state.runner.tagsPreventedNextTime ?? 0) + 1;
       log(state, `Qianju PT — lose [click]; prevent 1 tag until next turn.`);
@@ -757,8 +757,8 @@ export function applyKeywordAndCreditKinds(
       const counters = source.agendaCounters ?? 0;
       if (counters < 1) return { ok: true };
       source.agendaCounters = counters - 1;
-      if (state.runner.clicks > 0) {
-        state.runner.clicks -= 1;
+      // Stryker disable next-line EqualityOperator,ConditionalExpression: equivalent: the click is lost either way; it only picks the log line
+      if (loseClicks(state, "runner", 1) > 0) {
         log(
           state,
           `Voting Machine Initiative — spend counter; Runner loses [click] → ${state.runner.clicks}.`,

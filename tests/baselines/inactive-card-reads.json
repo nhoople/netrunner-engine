@@ -561,7 +561,7 @@
     "src/actions/chooseOption.ts#chooseOption": [
       "paidAbilities"
     ],
-    "src/actions/paidAbility.ts#noteRunnerLostClicksOnCorpIce": [
+    "src/actions/paidAbility.ts#noteClickLostToBreak": [
       "bioroidBreakGivesCorpAllottedClickNextTurn"
     ],
     "src/actions/rez.ts#rezzesAsNonIce": [
@@ -827,6 +827,9 @@
     ],
     "src/state/turnAndActions/corpTurnEndHooks.ts#noteOnCorpTurnEnd": [
       "onCorpTurnEnd"
+    ],
+    "src/state/turnAndActions/firstClickMust.ts#abilitySpendsClick": [
+      "paidAbilities"
     ],
     "src/state/turnAndActions/phaseEndHooks.ts#noteCorpActionPhaseEnd": [
       "onCorpActionPhaseEnd"

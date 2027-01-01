@@ -49,7 +49,10 @@ import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js
 import { placeCurrentAfterPlay } from "../../state/continuous/currents.js";
 import { markAbilityUsed } from "../../state/turnAndActions/turn.js";
 import type { GameState } from "../../state/types/game.js";
-import { noteRunnerClickSpend } from "../../state/turnAndActions/clickHooks.js";
+import {
+  loseClicks,
+  spendClicks,
+} from "../../state/turnAndActions/clickHooks.js";
 import { withCharacteristics } from "../../state/visibility/facedown.js";
 import { openHiddenZoneChoice } from "../../state/visibility/hiddenZoneChoice.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
@@ -692,7 +695,6 @@ export function applyTurnAndActionKinds(
           cites: [CR.spendClicks],
         };
       }
-      player.clicks -= 1;
       log(
         state,
         `${title} — spend 1 [click] (additional cost, CR ${CR.spendClicks.number}).`,
@@ -700,12 +702,11 @@ export function applyTurnAndActionKinds(
       // A click spent on a cost is spent like any other: Seidr Laboratories'
       // "the first time each turn the Runner spends [click] during a run"
       // and Heinlein Grid see it (CR 7.4.7a.ex2).
-      if (action.side === "runner") noteRunnerClickSpend(state);
+      spendClicks(state, action.side ?? "corp", 1);
       return { ok: true };
     }
     case "lose_tempus_clicks": {
-      const lose = Math.min(2, state.runner.clicks);
-      state.runner.clicks -= lose;
+      const lose = loseClicks(state, "runner", 2);
       log(
         state,
         `Tempus — Runner loses ${lose} click(s) → ${state.runner.clicks}.`,
@@ -726,8 +727,7 @@ export function applyTurnAndActionKinds(
       });
     }
     case "lose_remaining_clicks": {
-      const lost = state.runner.clicks;
-      state.runner.clicks = 0;
+      const lost = loseClicks(state, "runner", state.runner.clicks);
       log(state, `Logic Bomb — lose ${lost} remaining click(s).`);
       return { ok: true };
     }

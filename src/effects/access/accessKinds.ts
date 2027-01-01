@@ -4,7 +4,10 @@
  * dispatches here.
  */
 import { removePowerCounters } from "../../state/counters/powerCounters.js";
-import { canPayForAbility } from "../keywordsAndCredits/paidOptions.js";
+import {
+  canPayForAbility,
+  spendClicksThen,
+} from "../keywordsAndCredits/paidOptions.js";
 import {
   carryEarlierNames,
   nameCardInRun,
@@ -942,11 +945,15 @@ export function applyAccessKinds(
     }
 
     case "spend_wanton_clicks_trash_hq": {
-      const amount = (action as { amount: number }).amount;
-      if (state.runner.clicks < amount) {
-        return { ok: false, error: "Not enough clicks.", cites: [] };
+      const { amount } = action;
+      if (!action.paid) {
+        return spendClicksThen(
+          ctx,
+          "runner",
+          amount,
+          fx.do({ kind: "spend_wanton_clicks_trash_hq", amount, paid: true }),
+        );
       }
-      state.runner.clicks -= amount;
       const hq = [...state.corp.hand];
       for (let i = 0; i < amount && hq.length > 0; i++) {
         const idx = Math.floor(random(state) * hq.length);

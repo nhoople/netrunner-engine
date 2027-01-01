@@ -4787,7 +4787,7 @@ describe("misc conditionals pending (CR 9.6.2)", () => {
     } = await import("../../../src/state/triggers/miscConditionalHooks.js");
     const { noteOnBeforeFirstTurn } =
       await import("../../../src/state/setupAndEnd/beforeFirstTurnHooks.js");
-    const { maybeFireSeidrOnClickSpendOrLose } =
+    const { noteRunnerClickLose } =
       await import("../../../src/state/turnAndActions/clickHooks.js");
 
     const s = createInitialState();
@@ -4859,7 +4859,7 @@ describe("misc conditionals pending (CR 9.6.2)", () => {
     ).toBe(true);
     expect(s.corp.credits).toBe(2);
 
-    maybeFireSeidrOnClickSpendOrLose(s);
+    noteRunnerClickLose(s);
     expect(s.turn.seidrClickMetPending).toBe(true);
     occurCheckpoint(
       s,

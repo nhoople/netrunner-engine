@@ -55,7 +55,10 @@ import {
 } from "../uninstallAndPosition/uninstall.js";
 import { setRunnerPosition } from "../uninstallAndPosition/runPosition.js";
 import { stealAgenda } from "../turnAndActions/scoring.js";
-import { noteRunnerClickDuringRun } from "../turnAndActions/clickHooks.js";
+import {
+  noteRunnerClickSpend,
+  takeSpentClicks,
+} from "../turnAndActions/clickHooks.js";
 import { programBannedThisRun } from "../turnAndActions/turn.js";
 import { fireTdatdOnAgendaAccessedOrScored } from "../../effects/access/accessKinds.js";
 import { evalEffect } from "../../effects/eval.js";
@@ -831,7 +834,7 @@ export function stealAccessedAgenda(
     stealServerId,
   );
   if (stealClicks > 0) {
-    next.runner.clicks -= stealClicks;
+    takeSpentClicks(next, "runner", stealClicks);
     log(
       next,
       `Runner spends ${stealClicks} [click] to steal ${agenda.title} → ${next.runner.clicks} (CR ${CR.spendClicks.number}).`,
@@ -856,7 +859,7 @@ export function stealAccessedAgenda(
   }
   // The click and the credits are paid at once (CR 1.16.10b), so what a spent
   // click sets off comes after both (CR 1.16.10c).
-  if (stealClicks > 0) noteRunnerClickDuringRun(next);
+  if (stealClicks > 0) noteRunnerClickSpend(next);
   next.pendingStealAgendaId = cardId;
   const paid = payStealAdditionalCosts(next, cardId, stealServerId);
   if (!paid.ok || next.pendingChoice) return paid;

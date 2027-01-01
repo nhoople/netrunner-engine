@@ -40,10 +40,7 @@ import {
 } from "../state/continuous/currents.js";
 import { firstClickMustBlocks } from "../state/turnAndActions/firstClickMust.js";
 import { basicDrawBonus } from "../state/cardFlags/staticFlags.js";
-import {
-  checkpointAfterInstruction,
-  withCostCheckpoint,
-} from "../legality/checkpoints.js";
+import { checkpointAfterInstruction } from "../legality/checkpoints.js";
 import { hostedCardsAwaitCheckpoint } from "../legality/checkpointRules.js";
 import {
   breakInterruptPriorityHolder,
@@ -57,7 +54,6 @@ import {
 } from "../legality/query.js";
 import {
   evalEffect,
-  resumeContinuationsOfPausedWindows,
   resumePendingEffectContinuation,
 } from "../effects/eval.js";
 import { resumeExposeUpTo } from "../effects/visibility/exposeAndReveal.js";
@@ -132,10 +128,7 @@ import type { RuleCite } from "../state/types/restrictions.js";
 import type { Server } from "../state/types/servers.js";
 import type { Side } from "../state/types/shared.js";
 import { CR } from "../timing/labels.js";
-import {
-  checkpointBeforeWaitingAbilities,
-  resumePendingStoredConditionals,
-} from "../state/triggers/storedTriggers.js";
+import { resumeWaitingAbilities } from "../state/triggers/storedTriggers.js";
 import { installCorp } from "./installCorp.js";
 import {
   asksWhatToTrashFirst,
@@ -160,6 +153,7 @@ import {
   goOnWithRun,
   jackOut,
   startAccessForAction,
+  startPendingNestedBreach,
   startPendingStandaloneBreach,
   startRun,
 } from "./run.js";
@@ -172,7 +166,7 @@ import {
   passInBreakInterrupt,
   resolveTyrsHandRezDuringBreakInterrupt,
 } from "./breakSubroutine.js";
-import { spendActionClicks, spendClick } from "./spendClick.js";
+import { spendActionClicks } from "./spendClick.js";
 import { advanceCard, scoreAgendaAction } from "./score.js";
 import {
   applyPatchworkDiscount,
@@ -490,11 +484,15 @@ function applyActionOnce(state: GameState, action: Action): StepResult {
   // the walk stopped for it (CR 7.1.1). Each access that completes with
   // nothing to decide may ask for the next, and each card is accessed at
   // most once per ask, so the loop ends.
-  // A breach an ability made with no run in progress (Gang Sign when the
-  // Corp scores, Raymond Flint when the Corp takes bad publicity) happens
-  // once nothing waits for a player, whichever action set it off (CR 7.3.1).
-  if (!result.state.done && !result.state.run) {
-    const breach = startPendingStandaloneBreach(result.state);
+  // A breach an ability made, with no run in progress (Gang Sign when the
+  // Corp scores) or during one (Raymond Flint when the Corp takes bad
+  // publicity to rez Valentão), happens once nothing waits for a player,
+  // whichever action set it off (CR 7.3.1).
+  // Stryker disable next-line ConditionalExpression: equivalent: a breach waits only between the ability that asks for it and this line, and no such ability ends the game
+  if (!result.state.done) {
+    const breach = result.state.run
+      ? startPendingNestedBreach(result.state)
+      : startPendingStandaloneBreach(result.state);
     if (breach && !breach.ok) return { ...breach, events: [] };
   }
   while (!result.state.done && startAccessForAction(result.state)) {
@@ -1044,7 +1042,9 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
     return fail("Pending end the run — prevent or accept.", [CR.endTheRun]);
   }
 
-  if (next.pendingSubroutineBreak) {
+  // A choice that paying for the break or an act in its window opened is
+  // answered first (CR 9.2.8, 10.3.4).
+  if (next.pendingSubroutineBreak && !next.pendingChoice) {
     // Only the player holding priority in the interrupt window may act
     // (CR 9.2.9c, 9.2.9d).
     const holder = breakInterruptPriorityHolder(
@@ -1247,6 +1247,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           gate.cites,
         );
       }
+      // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
       const bad = spendActionClicks(next, "basic_gain_credit");
       if (bad) return bad;
       const cite =
@@ -1312,6 +1313,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           CR.spendClicks,
         ]);
       }
+      // Stryker disable next-line StringLiteral: equivalent: only names the cost in the log and on the checkpoint
       const bad = spendActionClicks(next, "basic_purge", 3);
       if (bad) return bad;
       purgeVirusCounters(next, next.corp.identityId);
@@ -1357,11 +1359,11 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           CR.costCheckpoint,
         ]);
       }
-      const bad = spendClick(next);
-      if (bad) return bad;
-      withCostCheckpoint(next, "basic_remove_tag", () => {
+      // Stryker disable next-line StringLiteral: equivalent: only names the cost in the log and on the checkpoint
+      const bad = spendActionClicks(next, "basic_remove_tag", 1, () => {
         spendCredits(next, "runner", tagCost, { for: "remove_tag" });
       });
+      if (bad) return bad;
       const removed = removeTags(next, 1, "runner");
       log(
         next,
@@ -1379,6 +1381,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           gate.cites,
         );
       }
+      // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
       const bad = spendActionClicks(next, "basic_draw");
       if (bad) return bad;
       if (next.activeSide === "runner" && next.turn.ccRunnerCannotDraw) {
@@ -1478,6 +1481,7 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
           gate.cites,
         );
       }
+      // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
       const bad = spendActionClicks(next, "basic_install");
       if (bad) return bad;
       if (next.activeSide === "runner" && action.trashGripForDiscountCardId) {
@@ -1662,18 +1666,16 @@ function applyResolved(next: GameState, action: Action): ApplyResult {
         next.turn.payingFirstRunAdditionalCost = false;
       // The click and any additional costs are paid together, then the
       // cost checkpoint, before the run begins (CR 1.16.10b, 10.3.4).
-      let bad: ApplyResult | null = null;
-      withCostCheckpoint(next, "basic_run", () => {
-        bad = spendClick(next);
-        if (bad) return;
+      // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
+      const bad = spendActionClicks(next, "basic_run", elpClick ? 2 : 1, () => {
+        // Stryker disable next-line ConditionalExpression: equivalent: the block only writes the log
         if (elpClick) {
-          bad = spendClick(next);
-          if (bad) return;
           log(
             next,
             `Enhanced Login Protocol — spend 1 click to initiate the run (CR ${CR.abilitiesDuringRun.number}).`,
           );
         }
+        // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: paying 0 credits changes nothing but the log
         if (extra > 0) {
           spendCredits(next, "runner", extra, ANY_OTHER_USE);
           log(
@@ -1960,22 +1962,6 @@ export function continueRunAfterPausedStep(state: GameState): ApplyResult {
 function resumeAfterDamage(state: GameState): void {
   resumeWaitingAbilities(state);
   resumePendingEffectContinuation(state);
-}
-
-/**
- * The abilities that wait on an answer, once its instruction has resolved:
- * the rest of the instance that asked, that instruction's checkpoint
- * (CR 10.3.5), then the window's other instances (CR 9.2.8d).
- */
-export function resumeWaitingAbilities(state: GameState): void {
-  resumeContinuationsOfPausedWindows(state);
-  // Stryker disable next-line ConditionalExpression,LogicalOperator: survivor: no test reaches it yet; it needs an ability whose damage, tags, trace or psi game is followed by a trash, expose or end-the-run window while another ability waits (Paper Trail, once its trash opens one)
-  if (effectResolutionBlocked(state) || state.pendingEndTheRun) return;
-  // Stryker disable next-line CallExpression: survivor: each answer the tests give while another ability waits runs a checkpoint of its own first
-  checkpointBeforeWaitingAbilities(state);
-  // Stryker disable next-line ConditionalExpression: survivor: the abilities wait by themselves while a choice, tags, damage, a trace or a psi game is open; no test reaches a checkpoint that opens a trash, expose or sabotage window here
-  if (effectResolutionBlocked(state)) return;
-  resumePendingStoredConditionals(state);
 }
 
 /**

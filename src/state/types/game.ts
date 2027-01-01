@@ -495,8 +495,10 @@ export interface GameState {
   rfgPrintedTitlesOnAccess: string[];
   /** Encore: additional Runner turns to take after this one. */
   pendingExtraRunnerTurns: number;
-  /** Most recent forfeited agenda's printed agenda points (Jemison / Quarantine). */
+  /** What the most recently forfeited agenda was worth (Jemison, Sacrifice). */
   lastForfeitedAgendaPoints: number;
+  /** Its printed agenda points; 0 for a card that became an agenda (Quarantine System). */
+  lastForfeitedPrintedAgendaPoints: number;
   /** Advancement requirement of the most recently forfeited agenda (Success). */
   lastForfeitedAdvancementRequirement: number;
   /** Winner when the game has ended. A draw is neither side. */

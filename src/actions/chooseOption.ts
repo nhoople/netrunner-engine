@@ -33,6 +33,7 @@ import {
   finishRunReturnToAction,
   goOnWithRun,
   startPendingRun,
+  startPendingNestedBreach,
   startPendingStandaloneBreach,
   startAccessForAction,
   resolveJackOutCostChoice,
@@ -51,15 +52,13 @@ import {
   releaseSetAsideHostedCards,
   returnSetAsideCounters,
 } from "../state/keywordsAndCredits/costs.js";
+import { resumeWaitingAbilities } from "../state/triggers/storedTriggers.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
 import {
   resolveMarilynTrash,
   resolveSkorpiosTrash,
 } from "../state/hostingAndTrash/trash.js";
-import {
-  armNestedBreachIfPending,
-  beginBreachAccess,
-} from "../state/access/access.js";
+import { beginBreachAccess } from "../state/access/access.js";
 import { resolvePreAccessChoice } from "../state/access/preAccess.js";
 import {
   carryOutPaidAccess,
@@ -95,7 +94,6 @@ import {
   applyActionCore,
   continueRunAfterPausedStep,
   resumeAfterAnswer,
-  resumeWaitingAbilities,
 } from "./apply.js";
 
 /** Zahya Sadeghi: the Runner answers the offer of the run that just ended. */
@@ -733,17 +731,9 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
   if (forced) return forced;
 
   // Shiro-class: mid-encounter nested breach then resume parent encounter.
-  if (armNestedBreachIfPending(state)) {
-    enterStep(state, "breach.begin");
-    // Stryker disable next-line CallExpression: advanceRunUntilStop walks the same steps
-    autoWalk(state);
-    const cont = advanceRunUntilStop(state);
-    // Stryker disable next-line BooleanLiteral,ConditionalExpression: survivor: needs a run that ends in this walk; no test reaches it yet
-    if (!cont.ok) return cont;
-    // Stryker disable next-line CallExpression: survivor: needs a run that ends in this walk; no test reaches it yet
-    finishRunReturnToAction(cont.state);
-    return cont;
-  }
+  const nested = startPendingNestedBreach(state);
+  // Stryker disable next-line ConditionalExpression: equivalent: the breach waits for the Runner to access, so what follows finds nothing to do
+  if (nested) return nested;
 
   const picksWindow = state.pendingExclusiveChoices?.windowId;
   const exclusiveCont = resumeExclusiveChoicesIfPending(state);

@@ -2,7 +2,6 @@
  * Playing an event or operation through an ability: the one payment every
  * such ability uses (CR 1.16.4a, 8.6.7).
  */
-import { forfeitSpecificAgenda } from "../../actions/rez.js";
 import { canPlayByAbility } from "../../legality/abilityPlays.js";
 import { withCostCheckpoint } from "../../legality/checkpoints.js";
 import { playingCard } from "../../state/keywordsAndCredits/creditSources.js";
@@ -15,35 +14,21 @@ import {
 } from "../../state/keywordsAndCredits/playCosts.js";
 import { spendCredits } from "../../state/keywordsAndCredits/spendCredits.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
+import { forfeitAgenda } from "../../state/turnAndActions/forfeit.js";
 import { removeCardFromCurrentZone } from "../../state/turnAndActions/scoring.js";
-import type { CardInstance } from "../../state/types/card.js";
 import type { GameState } from "../../state/types/game.js";
 import { enterLingeringPlayArea } from "../../state/zones.js";
 import { CR } from "../../timing/labels.js";
 import { evalEffect } from "../eval.js";
+import { spendClicks } from "../../state/turnAndActions/clickHooks.js";
 import { costAsPayment } from "../keywordsAndCredits/paidOptions.js";
-
-/** Spend the additional [click]s of a play (CR 1.16.10). */
-function spendAdditionalClicks(
-  state: GameState,
-  card: CardInstance,
-  extra: number,
-): void {
-  if (card.side === "corp") {
-    state.corp.clicks -= extra;
-    return;
-  }
-  state.runner.clicks -= extra;
-  // Stryker disable next-line AssignmentOperator: equivalent: read only as "any spent this turn", and the ability's own [click] is one
-  state.turn.runnerClicksSpentThisTurn += extra;
-}
 
 /** Forfeit the agenda its player picked for this play, or their only one. */
 function forfeitForPlay(state: GameState, side: "corp" | "runner"): void {
   const agendas = forfeitableAgendas(state, side);
   const id = agendas.find((a) => state.costCardIds?.includes(a)) ?? agendas[0];
   // Stryker disable next-line ConditionalExpression: equivalent: a card whose cost is an agenda is played only with one to forfeit
-  if (id) forfeitSpecificAgenda(state, id);
+  if (id) forfeitAgenda(state, id);
 }
 
 /**
@@ -81,7 +66,7 @@ export function payToPlay(
   // Stryker disable next-line StringLiteral: equivalent: the name says what opened the checkpoint, and nothing reads it
   withCostCheckpoint(state, "effect.play", () => {
     spendCredits(state, side, price + additionalCredits, playingCard(cardId));
-    spendAdditionalClicks(state, card, extra);
+    spendClicks(state, card.side, extra);
     if (!ignoresCosts && card.playAdditionalCostForfeitAgenda) {
       forfeitForPlay(state, side);
     }

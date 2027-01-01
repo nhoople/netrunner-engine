@@ -9,20 +9,15 @@ import {
   removeCardFromCurrentZone,
   canScoreAgenda,
   scoreAgenda,
-  moveForfeitedAgendaOutOfGame,
 } from "../../state/turnAndActions/scoring.js";
+import { forfeitAgenda } from "../../state/turnAndActions/forfeit.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { CR } from "../../timing/labels.js";
 import { type Effect } from "../ir/effect.js";
 import { fx } from "../ir/fx.js";
 import { type Primitive } from "../ir/primitive.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
-import {
-  applyPrimitive,
-  fireOnForfeit,
-  type EffectCtx,
-  type EvalResult,
-} from "../eval.js";
+import { applyPrimitive, type EffectCtx, type EvalResult } from "../eval.js";
 import { revealCards } from "../../state/visibility/reveal.js";
 import { corpCardsHiddenFromOpponent } from "../../state/visibility/seatVisibility.js";
 import { whenScoredEffect } from "../../state/turnAndActions/whenScored.js";
@@ -237,21 +232,7 @@ export function applyScoreAndForfeitKinds(
           cites: [CR.scoringAgenda],
         };
       }
-      state.runner.scoreArea = state.runner.scoreArea.filter(
-        (id) => id !== cardId,
-      );
-      const card = state.cards[cardId]!;
-      state.runner.hand = state.runner.hand.filter((id) => id !== cardId);
-      state.runner.installed = state.runner.installed.filter(
-        (id) => id !== cardId,
-      );
-      card.zone = "removed-from-game";
-      card.faceup = true;
-      if (!state.removedFromGame) state.removedFromGame = [];
-      if (!state.removedFromGame.includes(cardId)) {
-        state.removedFromGame.push(cardId);
-      }
-      log(state, `Forfeit ${card.title} (RFG).`);
+      forfeitAgenda(state, cardId);
       return { ok: true };
     }
 
@@ -271,13 +252,7 @@ export function applyScoreAndForfeitKinds(
           cites: [CR.scoringAgenda],
         };
       }
-      const card = state.cards[cardId]!;
-      fireOnForfeit(state, cardId);
-      moveForfeitedAgendaOutOfGame(state, cardId);
-      log(
-        state,
-        `Forfeit ${card.title}: it is removed from the game (CR ${CR.forfeit.number}).`,
-      );
+      forfeitAgenda(state, cardId);
       return { ok: true };
     }
 
@@ -297,13 +272,7 @@ export function applyScoreAndForfeitKinds(
           cites: [CR.scoringAgenda],
         };
       }
-      const card = state.cards[cardId]!;
-      fireOnForfeit(state, cardId);
-      moveForfeitedAgendaOutOfGame(state, cardId);
-      log(
-        state,
-        `Forfeit ${card.title}: it is removed from the game (CR ${CR.forfeit.number}).`,
-      );
+      forfeitAgenda(state, cardId);
       return { ok: true };
     }
 

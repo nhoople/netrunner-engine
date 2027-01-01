@@ -156,6 +156,30 @@
       "file": "src/state/keywordsAndCredits/hostedCredits.ts",
       "property": "hostedCredits",
       "reason": "CR audit 15e: the write that takes credits off a card moved here from hostedCreditPrimitives.ts and keywordAndCreditKinds.ts, whose counts each fell by 1, so that every take also sees the credits a [trash] cost set aside (CR 9.5.5)."
+    },
+    {
+      "date": "2026-12-31",
+      "file": "src/actions/play.ts",
+      "property": "clicks",
+      "reason": "CR audit 15e counts click writes from today: a terminal card ends the action phase (CR 9.7.1): the clicks are neither spent nor lost, and area 11 owns how a phase ends."
+    },
+    {
+      "date": "2026-12-31",
+      "file": "src/timing/graph/corpTurnSteps.ts",
+      "property": "clicks",
+      "reason": "CR audit 15e counts click writes from today: the Corp's allotted clicks are set as its turn begins, and unspent clicks go as the turn ends (CR 11.2); area 11 owns the turn steps."
+    },
+    {
+      "date": "2026-12-31",
+      "file": "src/timing/graph/runnerTurnSteps.ts",
+      "property": "clicks",
+      "reason": "CR audit 15e counts click writes from today: the Runner's allotted clicks are set as the turn begins, and unspent clicks go as it ends (CR 11.3); area 11 owns the turn steps."
+    },
+    {
+      "date": "2026-12-31",
+      "file": "src/state/turnAndActions/corpActionHooks.ts",
+      "property": "clicks",
+      "reason": "CR audit 15e counts click writes from today: a click given for an extra action is taken back when no action can be taken, so nothing was lost (CR 1.16.1)."
     }
   ],
   "counts": {
@@ -163,10 +187,8 @@
       "deck": 1
     },
     "src/actions/play.ts": {
+      "clicks": 6,
       "hand": 2
-    },
-    "src/actions/rez.ts": {
-      "scoreArea": 1
     },
     "src/cards/load.ts": {
       "rezzed": 1,
@@ -303,11 +325,9 @@
     },
     "src/effects/turnAndActions/scoreAndForfeitKinds.ts": {
       "discardPile": 2,
-      "hand": 2,
-      "installed": 1,
-      "removedFromGame": 2,
-      "scoreArea": 6,
-      "zone": 7
+      "hand": 1,
+      "scoreArea": 5,
+      "zone": 6
     },
     "src/effects/turnAndActions/turnAndActionKinds.ts": {
       "deck": 1,
@@ -366,6 +386,9 @@
       "deck": 2,
       "hand": 1
     },
+    "src/state/turnAndActions/corpActionHooks.ts": {
+      "clicks": 1
+    },
     "src/state/turnAndActions/scoring.ts": {
       "removedFromGame": 2,
       "root": 1,
@@ -376,12 +399,18 @@
       "hostedCredits": 1,
       "recurringCredits": 1
     },
+    "src/timing/graph/corpTurnSteps.ts": {
+      "clicks": 2
+    },
     "src/timing/graph/runEndsSteps.ts": {
       "badPublicityFund": 1,
       "eventCredits": 1
     },
     "src/timing/graph/runInitiationSteps.ts": {
       "badPublicityFund": 1
+    },
+    "src/timing/graph/runnerTurnSteps.ts": {
+      "clicks": 2
     }
   }
 }

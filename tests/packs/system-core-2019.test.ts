@@ -1745,7 +1745,7 @@ describe("system-core-2019", () => {
         sd.rezzed = true;
         s.cards["sd"] = sd;
         const before = s.corp.credits;
-        noteRunnerClickSpend(s);
+        noteRunnerClickSpend(s, { forAction: true });
         expect(s.corp.credits).toBe(before + 2);
         expect(s.turn.sundewFirstClickSpendFiredThisTurn).toBe(true);
         expect(s.turn.sundewRefundServerIdsThisAction).toContain("remote-1");

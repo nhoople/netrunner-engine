@@ -18,7 +18,7 @@ import {
   createInitialState,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
-import { afterRezPaymentChoice, rezCard } from "../../../src/state/rez/rez.js";
+import { afterWaitingRez, rezCard } from "../../../src/state/rez/rez.js";
 import { newRemote, putCard } from "../../helpers/setup.js";
 import { anyOrder } from "../../helpers/choices.js";
 
@@ -74,7 +74,7 @@ describe("A step after the rez waits for Valentão's own cost (CR 8.1.2e)", () =
     );
     expect(s.cards["val-1"]!.rezzed).toBe(false);
     expect(
-      afterRezPaymentChoice(s, "val-1", {
+      afterWaitingRez(s, "val-1", "val-1", {
         op: "do",
         action: { kind: "gain_credits", side: "runner", amount: 1 },
       }),

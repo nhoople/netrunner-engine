@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is rez.
  * The effect switch in eval.ts dispatches here.
  */
+import { chooseCards } from "../triggers/chooseCards.js";
 import { effectiveRunnerTags } from "../../state/keywordsAndCredits/tags.js";
 import {
   canPayForAbility,
@@ -31,7 +32,7 @@ import { moveIce } from "../../state/uninstallAndPosition/rearrange.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
 import { installCorpCard } from "../../state/install/installCorp.js";
 import {
-  afterRezPaymentChoice,
+  afterWaitingRez,
   canRez,
   continueRez,
   derezCard,
@@ -295,8 +296,19 @@ export function applyRezKinds(
               },
             }
           : {}),
-        ...(action.effectCostPaid ? { effectCostPaid: true } : {}),
-        quoted: action.quoted,
+        ...(action.cardIds
+          ? {
+              effectCost: chooseCards({
+                // Stryker disable next-line StringLiteral: equivalent: the cards are chosen already; this only says what the cost needs
+                chooser: "corp",
+                candidates: action.cardIds,
+                count: action.cardIds.length,
+                purpose: "reveal_trash_hq",
+              }),
+            }
+          : action.effectCost
+            ? { effectCost: action.effectCost }
+            : {}),
       });
       // A card the Corp can no longer rez is not rezzed (CR 1.16.4b).
       if (!r.ok) log(state, `${r.error} It is not rezzed.`);
@@ -534,9 +546,10 @@ export function applyRezKinds(
           return { ok: true };
         }
         if (!ice.rezzed) {
-          afterRezPaymentChoice(
+          afterWaitingRez(
             state,
             action.cardId,
+            sourceId,
             fx.do({
               kind: "rez_hosted",
               cardId: action.cardId,
@@ -659,7 +672,8 @@ export function applyRezKinds(
         log(state, `${rezzed.error} It is not rezzed.`);
         return evalEffect(ctx, goOn);
       }
-      if (!card.rezzed && afterRezPaymentChoice(state, card.id, goOn)) {
+      // Stryker disable next-line ConditionalExpression,LogicalOperator,BooleanLiteral,BlockStatement: equivalent: only Zaibatsu Loyalty is rezzed here, and no pinned card answers a cost added to its rez by asking a player
+      if (!card.rezzed && afterWaitingRez(state, card.id, sourceId, goOn)) {
         return { ok: true };
       }
       return evalEffect(ctx, goOn);
@@ -718,8 +732,9 @@ export function applyRezKinds(
           return { ok: true };
         }
         if (!source.rezzed) {
-          afterRezPaymentChoice(
+          afterWaitingRez(
             state,
+            sourceId,
             sourceId,
             fx.do({ kind: "rez_move_innermost", rezDiscount: discount }),
           );
@@ -1209,8 +1224,8 @@ export function applyRezKinds(
     }
 
     case "rez_up_to_3_ice_discount": {
-      const forfeitedAp = state.lastForfeitedAgendaPoints ?? 1;
-      const discountPer = 2 * forfeitedAp;
+      // "2[credit] for each printed agenda point on the forfeited agenda"
+      const discountPer = 2 * state.lastForfeitedPrintedAgendaPoints;
       const unrezzed: string[] = [];
       for (const server of Object.values(state.servers)) {
         for (const iceId of server.ice) {

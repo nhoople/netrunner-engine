@@ -15,6 +15,10 @@
  * Approaching the server (CR 6.9.4g) and the breach (CR 6.9.5b) are steps
  * inside the Movement and Success Phases, not phases of their own.
  */
+import {
+  noteRunnerClickSpend,
+  takeSpentClicks,
+} from "../turnAndActions/clickHooks.js";
 import { runnerIsTagged } from "../keywordsAndCredits/tags.js";
 import {
   ANY_OTHER_USE,
@@ -428,8 +432,7 @@ export function initiateRun(
     }
   }
   if (initiateTax.clicks > 0) {
-    state.runner.clicks -= initiateTax.clicks;
-    state.turn.runnerClicksSpentThisTurn += initiateTax.clicks;
+    takeSpentClicks(state, "runner", initiateTax.clicks);
     log(
       state,
       `Runner spends ${initiateTax.clicks} [click] additional cost to initiate run on ${serverId}.`,
@@ -443,6 +446,7 @@ export function initiateRun(
     );
     // Not GameNET: spend is the cost to initiate, not "during a run" (1.16.2b).
   }
+  if (initiateTax.clicks > 0) noteRunnerClickSpend(state);
   if (!state.turn.serversRunThisTurn.includes(serverId)) {
     state.turn.serversRunThisTurn.push(serverId);
   }

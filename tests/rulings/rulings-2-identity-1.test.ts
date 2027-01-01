@@ -763,7 +763,7 @@ describe("Jemison Astronautics: Sacrifice. Audacity. Success.", () => {
     expect(s.cards["hostile-takeover-2"]!.advancementCounters).toBe(2);
   });
 
-  it.skip("Jemison Astronautics: forfeiting Hostile Takeover that hosts Political Graffiti places 1 counter, as it is worth 0 points (ruling 1; follow-up; filed, area 12, CR 1.2.1: a forfeited agenda that hosts a card places 2 counters)", () => {
+  it("Jemison Astronautics: forfeiting Hostile Takeover that hosts Political Graffiti places 1 counter, as it is worth 0 points (ruling 1; follow-up)", () => {
     let s = forfeit(true);
     s = choose(
       s,

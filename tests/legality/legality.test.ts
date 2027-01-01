@@ -12,6 +12,10 @@ import {
   idForNumber,
 } from "../../src/index.js";
 import type { ServerId } from "../../src/state/types/servers.js";
+import {
+  addRestriction,
+  pushCheckpoint,
+} from "../../src/legality/checkpoints.js";
 import { passIdle } from "../../src/demo/passIdle.js";
 
 beforeAll(() => {
@@ -19,6 +23,19 @@ beforeAll(() => {
     throw new Error("Run `npm run fetch-cr` before tests.");
   }
   assertPinnedTag("v26.03");
+});
+
+it("the snapshot lists the open checkpoints and restrictions, as copies", () => {
+  const s = createInitialState();
+  pushCheckpoint(s, "timing", "test", [CR.trace], "test");
+  addRestriction(s, "jack_out", CR.trace, "test");
+  const view = queryLegality(s);
+  expect(view.checkpoints).toEqual(s.checkpoints);
+  expect(view.checkpoints).toHaveLength(1);
+  expect(view.checkpoints).not.toBe(s.checkpoints);
+  expect(view.restrictions).toEqual(s.restrictions);
+  expect(view.restrictions).toHaveLength(1);
+  expect(view.restrictions).not.toBe(s.restrictions);
 });
 
 function must(

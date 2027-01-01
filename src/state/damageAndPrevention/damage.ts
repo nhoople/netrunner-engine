@@ -1,4 +1,5 @@
 import { placePowerCounters } from "../counters/powerCounters.js";
+import { loseClicks } from "../turnAndActions/clickHooks.js";
 import { creditUseOf } from "../keywordsAndCredits/creditSources.js";
 import { canSpendCredits } from "../keywordsAndCredits/spendCredits.js";
 import { openPendingChoose } from "../triggers/pendingChoice.js";
@@ -982,8 +983,7 @@ export function preventAllPendingNetOrMeat(
 export function preventPendingDamageLoseAllClicks(state: GameState): void {
   const pending = state.pendingDamage;
   if (!pending?.preventByLoseAllClicks) return;
-  const lost = state.runner.clicks;
-  state.runner.clicks = 0;
+  const lost = loseClicks(state, "runner", state.runner.clicks);
   log(state, `Runner loses ${lost} click(s) to prevent the damage.`);
   preventDamage(state, "all", pending.sourceId);
 }

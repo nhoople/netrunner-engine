@@ -24,6 +24,7 @@ import {
   play,
   runnerInstall,
 } from "../../helpers/game.js";
+import { putCard } from "../../helpers/setup.js";
 import { snapshot, expectStateDelta } from "../../effects/kind-coverage.js";
 import {
   atCorpAction,
@@ -65,7 +66,11 @@ const choose = (s: GameState, optionId: string): GameState => {
  */
 function iceInArchives(
   ice: string,
-  opts: { hqIce?: boolean; runnerInstalls?: string } = {},
+  opts: {
+    corpIdentity?: string;
+    hqIce?: boolean;
+    runnerInstalls?: string;
+  } = {},
 ): GameState {
   const fillers = opts.hqIce
     ? ["ice-wall", "ice-wall", "enigma", "enigma", "enigma", "enigma"]
@@ -73,6 +78,7 @@ function iceInArchives(
   // The top card of R&D is drawn at the Corp's first turn, so it is the
   // last card added to HQ and the one discarded to hand size.
   let s = newGame({
+    ...(opts.corpIdentity ? { corpIdentity: opts.corpIdentity } : {}),
     hq: ["reanimation-protocol", ...fillers],
     rd: [ice],
     grip: opts.runnerInstalls ? [opts.runnerInstalls] : [],
@@ -183,5 +189,77 @@ describe("Reanimation Protocol installs and rezzes ice from Archives, paying a t
     expect(s.cards["hadrians-wall-1"]!.rezzed).toBe(true);
     // 2 to play; install 0 + rez 10 - 10 = 0; + 2 for Hernando Cortez.
     expectStateDelta(before, s, { "corp.credits": -4 });
+  });
+});
+
+describe("Reanimation Protocol rezzes Archer while Jemison answers the forfeit (CR 8.1.2e, 1.16.10b, 10.3.2)", () => {
+  /**
+   * Archer costs an agenda to rez, and Jemison's ability resolves before it
+   * is turned faceup. Only the scored agenda is set by hand.
+   */
+  function archerRezzed(corpIdentity: string) {
+    let s = iceInArchives("archer", { corpIdentity });
+    putCard(s, "hostile-takeover", "corp:score", { id: "takeover" });
+    s.corp.credits = 20;
+    const before = badPublicity(s);
+    s = play(s, "reanimation-protocol-1");
+    s = choose(s, "choose-card:archer-1");
+    s = choose(s, "install-dest:hq");
+    while (s.pendingChoice) {
+      const ids = optionIds(s);
+      const pick = ids.find((id) => /split|additional|archer/.test(id));
+      s = choose(s, pick ?? ids[0]!);
+    }
+    return { s, taken: badPublicity(s) - before };
+  }
+
+  it.each([
+    ["The Syndicate", "the-syndicate-profit-over-principle", 0],
+    [
+      "Jemison Astronautics",
+      "jemison-astronautics-sacrifice-audacity-success",
+      2,
+    ],
+  ])("as %s, the Corp takes 1 bad publicity for it", (_, corpIdentity, n) => {
+    const { s, taken } = archerRezzed(corpIdentity);
+    expect(s.cards["archer-1"]!.rezzed).toBe(true);
+    expect(taken).toBe(1);
+    // Jemison: the forfeited agenda's 1 point plus 1.
+    expect(s.cards["archer-1"]!.advancementCounters ?? 0).toBe(n);
+  });
+});
+
+describe("Reanimation Protocol rezzes Archer protecting a server with Amazon Industrial Zone (CR 8.5.15, 1.16.4c)", () => {
+  /** Archer installed protecting HQ, at Amazon Industrial Zone's offer. */
+  function zoneOffers(): GameState {
+    let s = iceInArchives("archer", {
+      corpIdentity: "the-syndicate-profit-over-principle",
+    });
+    putCard(s, "hostile-takeover", "corp:score", { id: "takeover" });
+    const zone = putCard(s, "amazon-industrial-zone", "server:hq:root", {
+      id: "zone",
+    });
+    zone.rezzed = true;
+    zone.faceup = true;
+    s.corp.credits = 30;
+    s = play(s, "reanimation-protocol-1");
+    s = choose(s, "choose-card:archer-1");
+    s = choose(s, "install-dest:hq");
+    s = choose(s, "split-install:0");
+    expect(s.pendingChoice?.sourceId).toBe("zone");
+    return s;
+  }
+
+  it("rezzed with Amazon Industrial Zone, it costs the agenda", () => {
+    const s = choose(zoneOffers(), "aiz-rez:archer-1");
+    expect(s.cards["archer-1"]!.rezzed).toBe(true);
+    expect(s.removedFromGame).toContain("takeover");
+  });
+
+  it.skip("when the Corp declines that, it may still pay Archer's additional cost for Reanimation Protocol's own rez (filed, round 2, CR 1.16.4c, 8.5.15)", () => {
+    let s = choose(zoneOffers(), "decline");
+    s = choose(s, "rez-additional:takeover");
+    expect(s.cards["archer-1"]!.rezzed).toBe(true);
+    expect(s.removedFromGame).toContain("takeover");
   });
 });

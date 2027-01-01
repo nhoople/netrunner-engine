@@ -1,6 +1,5 @@
 /**
- * Click gain and loss. Seidr's first click spent during a run and
- * the Valencia first-click-loss hook run here.
+ * Click gain, loss and spending by an effect.
  */
 import { log } from "../../state/setupAndEnd/createGame.js";
 import type { RuleCite } from "../../state/types/restrictions.js";
@@ -11,10 +10,9 @@ import { abilityCreditTally } from "../keywordsAndCredits/creditTally.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
 import type { SideRef } from "../ir/shared.js";
-import { fireRunnerValTrigger } from "../triggers/firstTimeEachTurnTriggers.js";
 import {
-  maybeFireSeidrOnClickSpendOrLose,
-  noteRunnerClickDuringRun,
+  loseClicks,
+  spendClicks,
 } from "../../state/turnAndActions/clickHooks.js";
 
 type PrimResult =
@@ -36,20 +34,11 @@ export function applyClickPrimitive(
       const side = resolveSide(ctx, action.side);
       const p = side === "corp" ? state.corp : state.runner;
       const lost = Math.min(action.amount, p.clicks);
-      p.clicks -= lost;
-      if (side === "runner" && lost > 0) {
-        noteRunnerClickDuringRun(state);
-        maybeFireSeidrOnClickSpendOrLose(state);
-        fireRunnerValTrigger(
-          state,
-          "valClickLossTriggerCount",
-          "onFirstClickLossEachTurnExceptPaidAbility",
-          "onFirstClickLossEachTurnExceptPaidAbility",
-        );
-      }
+      if (action.spent) spendClicks(state, side, lost);
+      else loseClicks(state, side, lost);
       log(
         state,
-        `${side} loses ${lost} click(s) (requested ${action.amount}) → ${p.clicks} (CR ${CR.spendClicks.number}).`,
+        `${side} ${action.spent ? "spends" : "loses"} ${lost} click(s) (requested ${action.amount}) → ${p.clicks} (CR ${CR.spendClicks.number}).`,
       );
       return { ok: true };
     }

@@ -47,17 +47,18 @@ export function effectResolutionBlocked(state: GameState): boolean {
 /**
  * True while an ability of a reaction window is still resolving, so what comes
  * after the window waits (CR 9.2.8d): it asked a player something, or it
- * breaches a server with no run in progress (Raymond Flint).
+ * breaches a server (Raymond Flint), during a run or with none in progress.
  */
 export function windowStillResolving(state: GameState): boolean {
   return (
     effectResolutionBlocked(state) ||
-    Boolean(state.pendingStandaloneBreach && !state.run)
+    Boolean(state.pendingStandaloneBreach && !state.run) ||
+    Boolean(state.run?.pendingNestedBreach)
   );
 }
 
 /**
- * A breach with no run in progress begins: what waited behind it goes on only
+ * A breach an ability asked for begins: what waited behind it goes on only
  * once it is complete (CR 9.2.8d, 10.3.2), not when a question asked during
  * the breach is answered.
  */
@@ -73,7 +74,7 @@ export function holdUntilBreachEnds(state: GameState): void {
 /** The breach is over: what waited for it may go on. */
 export function releaseAfterBreach(state: GameState): void {
   const held = state.heldUntilBreachEnds;
-  if (!held || state.run) return;
+  if (!held) return;
   state.heldUntilBreachEnds = null;
   // Stryker disable next-line ConditionalExpression: equivalent: with nothing held it would queue nothing after what already waits
   if (held.continuation) deferContinuationAfter(state, held.continuation);

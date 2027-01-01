@@ -3,6 +3,8 @@
  * Their handlers live in the area folders under `effects/`; the kind registry is `effects/coreKinds.ts`.
  * Part of the Effect IR in `effects/ir/`: import each name from the file that declares it.
  */
+import type { Effect } from "./effect.js";
+
 export type RezPrimitive =
   /**
    * The Corp rezzes this ice (False Echo, Forged Activation Orders), or
@@ -87,10 +89,9 @@ export type RezPrimitive =
    * (CR 1.16.2e); left out, the Corp is asked when it has a choice.
    * `additionalPaid` with `additionalForfeitId` / `additionalDerezId`: the
    * Corp agreed to pay the additional costs with these picks
-   * (CR 1.16.4c). `effectCostPaid` with `quoted`: the
-   * card's own additional cost is paid, and the rest is paid at the price
-   * quoted before it (CR 1.16.10b). A card
-   * the Corp can no longer rez is not rezzed.
+   * (CR 1.16.4c). `effectCost`: how the Corp chose to
+   * pay the card's own additional cost (CR 1.16.10b). A card the Corp can no
+   * longer rez is not rezzed.
    */
   | {
       kind: "rez_card_resolve";
@@ -103,8 +104,9 @@ export type RezPrimitive =
       additionalPaid?: boolean;
       additionalForfeitId?: string;
       additionalDerezId?: string;
-      effectCostPaid?: boolean;
-      quoted?: { cost: number; additionalCredits: number };
+      effectCost?: Effect;
+      /** The cards of HQ the Corp chose to pay that cost with (Plutus). */
+      cardIds?: string[];
     }
   /**
    * The rez procedure's follow-up: the steps of a rez after a choice one of

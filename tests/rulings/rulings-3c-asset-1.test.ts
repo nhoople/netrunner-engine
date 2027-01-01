@@ -671,6 +671,34 @@ describe("Plutus (CR 8.6.6d, 5.2.6e, 8.6.2, 1.16.10, 4.4.6b, 1.21.6)", () => {
       "ice-wall-1",
     );
 
+  it("Plutus asks how its additional cost is paid, then for the 3 cards from HQ, and only then is it rezzed with them in Archives (CR 1.16.10b, 8.1.2e)", () => {
+    let s = rez(corpInstall(game({ hq: FIVE }), "plutus-1", "new"), "plutus-1");
+    const before = snapshot(s);
+    expect(s.pendingChoice?.chooser).toBe("corp");
+    expect(s.pendingChoice?.options.map((o) => o.label)).toEqual([
+      "Reveal and trash 3 cards from HQ",
+    ]);
+    s = choose(s, "trash-hq-3");
+    const PICKS = ["hedge-fund-1", "blue-level-clearance-1", "ice-wall-1"];
+    for (const [n, id] of PICKS.entries()) {
+      // Nothing is paid until the last card is chosen.
+      expect(s.corp.hand).toEqual(before.corp.hand);
+      expect(s.corp.credits).toBe(before.corp.credits);
+      expect(s.cards["plutus-1"]!.rezzed).toBe(false);
+      expect(s.pendingChoice!.prompt).toBe(
+        `Choose a card to reveal and trash from HQ (${n + 1} of 3).`,
+      );
+      s = choose(s, `choose-card:${id}`);
+    }
+    expect(s.pendingChoice).toBeNull();
+    expect(s.cards["plutus-1"]!.rezzed).toBe(true);
+    for (const id of PICKS) {
+      expect(zone(s, id)).toBe("corp:archives");
+      expect(s.cards[id]!.faceup).toBe(true);
+    }
+    expect(s.corp.hand).toHaveLength(before.corp.hand.length - 3);
+  });
+
   it("Plutus: Hedge Fund played from Archives as the turn begins costs its 5 credits but no click (ruling 2)", () => {
     const s = abilityAtTurnBegin(plutusReady(), "Plutus");
     const { credits } = s.corp;

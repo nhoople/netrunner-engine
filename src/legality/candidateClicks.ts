@@ -22,10 +22,6 @@ import { withCorpCardsInstalledOnThem } from "../state/hostingAndTrash/host.js";
 import type { GameState } from "../state/types/game.js";
 import type { Server, ServerId } from "../state/types/servers.js";
 import {
-  actionMeetsFirstClickMust,
-  firstClickMustIsActive,
-} from "../state/turnAndActions/firstClickMust.js";
-import {
   abilityCost,
   basicRemoveTagCreditCost,
   effectiveEventPlayCost,
@@ -426,7 +422,7 @@ function addClickActions(
       if (
         state.activeSide === "corp" &&
         step.allows?.includes("basic_purge_virus") &&
-        state.corp.clicks >= 3 &&
+        canPayCost(state, "corp", { clicks: 3 }) &&
         !isForbidden(state, "basic_purge_virus")
       ) {
         actions.push({ type: "basic_purge_virus" });
@@ -739,7 +735,7 @@ function addClickActions(
             const clicks =
               eventClicksToPlay(state, card) -
               (state.turn.cometFreeEvent ? 1 : 0);
-            if (state.runner.clicks < clicks) continue;
+            if (!canPayCost(state, "runner", { clicks })) continue;
             if (!playRestrictionOk(state, id)) continue;
             // Scavenge, The Price of Freedom, Trade-In: all costs, the
             // additional one included, are paid at once or the event is not
@@ -808,23 +804,6 @@ function addClickActions(
                 abilityId: ab.id,
               });
             }
-          }
-        }
-      }
-      if (state.activeSide === "runner" && firstClickMustIsActive(state)) {
-        for (let i = actions.length - 1; i >= 0; i--) {
-          const action = actions[i]!;
-          if (
-            (action.type === "basic_gain_credit" ||
-              action.type === "basic_draw" ||
-              action.type === "basic_install" ||
-              action.type === "basic_remove_tag" ||
-              action.type === "play_event" ||
-              action.type === "use_paid_ability" ||
-              action.type === "use_identity_ability") &&
-            !actionMeetsFirstClickMust(state, action)
-          ) {
-            actions.splice(i, 1);
           }
         }
       }

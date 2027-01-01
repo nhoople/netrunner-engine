@@ -3,8 +3,10 @@
  * declines an additional cost on that run (CR 9.12.3e).
  */
 import { abilitiesSuppressed } from "../continuous/abilities.js";
+import { abilityCost } from "../keywordsAndCredits/costs.js";
 import type { Action } from "../types/actions.js";
 import type { GameState } from "../types/game.js";
+import type { Side } from "../types/shared.js";
 
 export function firstClickMustIsActive(state: GameState): boolean {
   if ((state.turn.runnerClicksSpentThisTurn ?? 0) > 0) return false;
@@ -16,10 +18,24 @@ export function firstClickMustIsActive(state: GameState): boolean {
   );
 }
 
-export function actionMeetsFirstClickMust(
+/**
+ * Always Be Running keeps `payer` from spending a [click] on this cost now:
+ * no [click] was spent this turn, and one spent in a run or outside the
+ * action window takes no basic action (CR 1.16.1c). An action's own [click]s
+ * are `firstClickMustBlocks`'s to judge.
+ */
+export function firstClickMustTakeAction(
   state: GameState,
-  action: Action,
+  payer: Side,
 ): boolean {
+  return (
+    payer === "runner" &&
+    (Boolean(state.run) || state.timingKey !== "runner.takeAction") &&
+    firstClickMustIsActive(state)
+  );
+}
+
+function actionMeetsFirstClickMust(state: GameState, action: Action): boolean {
   if (action.type === "basic_run") return true;
   if (action.type === "play_event") {
     const card = state.cards[action.cardId];
@@ -39,9 +55,36 @@ const RESTRICTED_CLICKS = new Set<Action["type"]>([
   "basic_install",
   "basic_remove_tag",
   "play_event",
-  "use_paid_ability",
-  "use_identity_ability",
 ]);
+
+/** Whether an ability's cost spends a [click]; losing one is not spending. */
+function abilitySpendsClick(
+  state: GameState,
+  cardId: string,
+  abilityId: string,
+): boolean {
+  const card = state.cards[cardId];
+  // Stryker disable next-line OptionalChaining: equivalent: every card keeps a list of its paid abilities, empty or not
+  const ability = card?.paidAbilities?.find((ab) => ab.id === abilityId);
+  return (
+    ability !== undefined && (abilityCost(ability, state, card).clicks ?? 0) > 0
+  );
+}
+
+function spendsClick(state: GameState, action: Action): boolean {
+  switch (action.type) {
+    case "use_paid_ability":
+      return abilitySpendsClick(state, action.cardId, action.abilityId);
+    case "use_identity_ability":
+      return abilitySpendsClick(
+        state,
+        state.runner.identityId,
+        action.abilityId,
+      );
+    default:
+      return RESTRICTED_CLICKS.has(action.type);
+  }
+}
 
 export function firstClickMustBlocks(
   state: GameState,
@@ -49,6 +92,6 @@ export function firstClickMustBlocks(
 ): boolean {
   if (state.activeSide !== "runner") return false;
   if (!firstClickMustIsActive(state)) return false;
-  if (!RESTRICTED_CLICKS.has(action.type)) return false;
+  if (!spendsClick(state, action)) return false;
   return !actionMeetsFirstClickMust(state, action);
 }

@@ -86,7 +86,6 @@ import {
   fireOnAnyIceRez,
 } from "../state/rez/iceRezHooks.js";
 import {
-  fireOnForfeit,
   noteRunnerFullyBreak,
   checkpointStoredConditionals,
   fireOnMovedToServerRoot,
@@ -98,7 +97,6 @@ export {
   fireOnBypassTriggers,
   fireHostRezStateTriggers,
   fireOnAnyIceRez,
-  fireOnForfeit,
   noteRunnerFullyBreak,
   checkpointStoredConditionals,
   fireOnMovedToServerRoot,

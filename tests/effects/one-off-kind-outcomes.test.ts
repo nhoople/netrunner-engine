@@ -6947,7 +6947,10 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
   });
 
   /** Deep Dive's 4 set aside from R&D, Hostile Takeover second, no clicks. */
-  function deepDive(clicks: number): { s: GameState; rest: string[] } {
+  function deepDive(
+    clicks: number,
+    setAside = 4,
+  ): { s: GameState; rest: string[] } {
     const s = createInitialState();
     putCard(s, "deep-dive", "runner:heap", { id: "dd-1" });
     for (let i = 0; i < 5; i++) {
@@ -6965,7 +6968,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       ...rest,
     ]);
     s.runner.clicks = clicks;
-    runKind(s, "dd-1", "resolve_deep_dive", { setAside: 4, initialAccess: 1 });
+    runKind(s, "dd-1", "resolve_deep_dive", { setAside, initialAccess: 1 });
     return { s, rest };
   }
 
@@ -7003,6 +7006,34 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
     expect(t.corp.deck).toHaveLength(5 + rest.length);
     expect(t.corp.deck).not.toContain("ht-1");
     expect(t.run).toBeNull();
+  });
+
+  it("Deep Dive: with no other card set aside, a click left offers no second pick", () => {
+    const { s } = deepDive(2, 1);
+    const after = applyAction(s, {
+      type: "choose_option",
+      optionId: "deep-dive-access:rd-0",
+    });
+    if (!after.ok) throw new Error(after.error);
+    expect(after.state.pendingChoice).toBeNull();
+    expect(after.state.runner.clicks).toBe(2);
+    expect(after.state.corp.corpSetAside ?? []).toEqual([]);
+    expect(after.state.corp.deck).toContain("rd-0");
+  });
+
+  it("Deep Dive: a second pick no click can pay for shuffles the rest back (CR 1.16.1)", () => {
+    const { s } = deepDive(0);
+    s.pendingChoice = null;
+    runKind(s, "dd-1", "access_set_aside_pick", {
+      second: true,
+      accessedCardId: "rd-0",
+    });
+    expect(s.pendingChoice).toBeNull();
+    expect(s.runner.clicks).toBe(0);
+    expect(s.corp.corpSetAside ?? []).toEqual([]);
+    expect(s.corp.deck).toEqual(
+      expect.arrayContaining(["rd-0", "ht-1", "rd-1", "rd-2"]),
+    );
   });
 
   it("Deep Dive: with a click left the Runner may spend 1 for one more pick, or shuffle the rest back", () => {
@@ -7694,7 +7725,7 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       ice: [],
       root: ["qs-1"],
     };
-    s.lastForfeitedAgendaPoints = 1;
+    s.lastForfeitedPrintedAgendaPoints = 1;
     s.corp.credits = 1;
     runKind(s, "qs-1", "rez_up_to_3_ice_discount");
     expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(

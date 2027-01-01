@@ -18,7 +18,7 @@ import {
 import { noteRunHooks } from "./runHooks.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { noteInlineConditional } from "../triggers/inlineConditionalHooks.js";
-import { noteRunnerClickLose } from "../turnAndActions/clickHooks.js";
+import { loseClicks } from "../turnAndActions/clickHooks.js";
 import { trashCard } from "../hostingAndTrash/trash.js";
 import { log } from "../setupAndEnd/createGame.js";
 
@@ -119,11 +119,7 @@ export function noteEncounterEnds(s: GameState): void {
       if (!up?.rezzed || !up.loseClickOnProtectingIceEncounterEndIfBroke) {
         continue;
       }
-      if (s.runner.clicks > 0) {
-        s.runner.clicks -= 1;
-        s.turn.runnerClicksSpentThisTurn += 1;
-        noteRunnerClickLose(s);
-      }
+      loseClicks(s, "runner", 1);
       log(
         s,
         `${up.title} — Runner loses [click] (broke a subroutine on ${ice.title}).`,

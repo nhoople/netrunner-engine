@@ -18,6 +18,7 @@ import { jackOutRefusal } from "../run/jackOutCosts.js";
 import type { CostSpec } from "../types/abilities.js";
 import type { CardInstance } from "../types/card.js";
 import type { GameState } from "../types/game.js";
+import { firstClickMustTakeAction } from "../turnAndActions/firstClickMust.js";
 import type { Side } from "../types/shared.js";
 import {
   gripCardsOfPendingTrashType,
@@ -44,6 +45,8 @@ type Payment =
 /** What one way of paying a cost takes from the player. */
 interface CostNeeds {
   clicks: number;
+  /** How many of those are spent, not lost (CR 1.11.3b). */
+  clicksSpent: number;
   credits: number;
   terms: PaymentTerms;
   tagsRemoved: number;
@@ -154,6 +157,7 @@ function addCost(
   needs: CostNeeds,
 ): void {
   needs.clicks += (cost.clicks ?? 0) + (cost.loseClicks ?? 0);
+  needs.clicksSpent += cost.clicks ?? 0;
   needs.credits += cost.credits ?? 0;
   needs.terms = { ...needs.terms, ...stealthTerms(cost) };
   takeCounters(needs, source, "virus", cost.virusCounters ?? 0);
@@ -224,9 +228,11 @@ function addAction(
       return;
     case "lose_clicks":
       needs.clicks += Math.max(0, action.amount);
+      if (action.spent) needs.clicksSpent += Math.max(0, action.amount);
       return;
     case "spend_click_additional_cost":
       needs.clicks += 1;
+      needs.clicksSpent += 1;
       return;
     case "remove_tags":
       needs.tagsRemoved += action.amount;
@@ -239,6 +245,22 @@ function addAction(
       return takeCounters(needs, source, "power", action.amount);
     case "add_to_corp_score_as_agenda":
       // Word on the Street adds itself: it is installed, so it always can.
+      return;
+    case "forfeit_scored_agenda": {
+      const { cardId } = action;
+      const scored = forfeitableAgendas(state, payer);
+      return take(
+        1,
+        scored.filter((id) => id === cardId),
+      );
+    }
+    case "trash_hq":
+      return take(action.amount ?? 1, state.corp.hand);
+    case "choose_cards":
+      // The cards of HQ the Corp chose for Plutus.
+      for (const id of action.candidates) {
+        take(1, state.corp.hand.includes(id) ? [id] : []);
+      }
       return;
     case "forfeit_self":
       return addCost(state, payer, { forfeitSelf: true }, source, needs);
@@ -318,6 +340,7 @@ function canPayThisWay(
 ): boolean {
   const needs: CostNeeds = {
     clicks: 0,
+    clicksSpent: 0,
     credits: 0,
     terms: {},
     tagsRemoved: 0,
@@ -335,6 +358,7 @@ function canPayThisWay(
   return (
     !needs.impossible &&
     needs.clicks <= state[payer].clicks &&
+    !(needs.clicksSpent > 0 && firstClickMustTakeAction(state, payer)) &&
     canSpendCredits(state, payer, needs.credits, use, needs.terms) &&
     needs.tagsRemoved <= state.runner.tags &&
     needs.topOfRd <= state.corp.deck.length &&

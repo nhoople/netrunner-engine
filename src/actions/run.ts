@@ -33,7 +33,9 @@ import { activeCreditLockEvent } from "../state/keywordsAndCredits/runnerCredits
 import { random } from "../state/rng.js";
 import { trashCard } from "../state/hostingAndTrash/trash.js";
 import { settleDeferredPlayedEvent } from "./play.js";
-import { continueRunAfterPausedStep, resumeWaitingAbilities } from "./apply.js";
+import { continueRunAfterPausedStep } from "./apply.js";
+import { resumeWaitingAbilities } from "../state/triggers/storedTriggers.js";
+import { armNestedBreachIfPending } from "../state/access/access.js";
 import {
   holdUntilBreachEnds,
   releaseAfterBreach,
@@ -174,6 +176,25 @@ export function startPendingStandaloneBreach(
   autoWalk(state);
   const cont = advanceRunUntilStop(state);
   if (!cont.ok) return cont;
+  finishRunReturnToAction(cont.state);
+  return cont;
+}
+
+/**
+ * An ability told the Runner to breach a server during a run (Raymond Flint,
+ * Hades Shard, Shiro): the breach begins once nothing waits on a player, and
+ * the run goes on after it (CR 7.3.1). Returns null when no such breach may
+ * begin.
+ */
+export function startPendingNestedBreach(state: GameState): ApplyResult | null {
+  if (!armNestedBreachIfPending(state)) return null;
+  enterStep(state, "breach.begin");
+  // Stryker disable next-line CallExpression: advanceRunUntilStop walks the same steps
+  autoWalk(state);
+  const cont = advanceRunUntilStop(state);
+  // Stryker disable next-line BooleanLiteral,ConditionalExpression: survivor: needs a run that ends in this walk; no test reaches it yet
+  if (!cont.ok) return cont;
+  // Stryker disable next-line CallExpression: survivor: needs a run that ends in this walk; no test reaches it yet
   finishRunReturnToAction(cont.state);
   return cont;
 }

@@ -443,15 +443,14 @@ export function applyCounterKinds(
     }
 
     case "place_advancements_on_forfeit": {
-      const ap = action.agendaPoints ?? state.lastForfeitedAgendaPoints ?? 0;
-      const x = ap + 1;
+      const x = (action.agendaPoints ?? state.lastForfeitedAgendaPoints) + 1;
       if (x <= 0) return { ok: true };
-      // Jemison places the counters on a card that can be advanced
-      // (CR 1.18.3).
-      const { ids, countHidden } = installedCardsCorpCanAdvance(state);
+      // Placing counters is not advancing, so any installed card may take
+      // them, the Runner's included (CR 1.18.2).
+      const ids = [...installedCorpCardIds(state), ...state.runner.installed];
       openAdvanceTargetChoice(state, {
         sourceId,
-        countHidden,
+        countHidden: false,
         targets: ids.map((id) => ({
           id: `adv:${id}`,
           // Stryker disable next-line StringLiteral: label text only; the choice resolves by option id

@@ -173,7 +173,13 @@ export type OtherPrimitive =
    * advancement past the advancement requirement at score begin (CR 10.13.2).
    */
   | { kind: "dividends"; n: number }
-  | { kind: "lose_clicks"; side: SideRef; amount: number }
+  | {
+      kind: "lose_clicks";
+      side: SideRef;
+      amount: number;
+      /** Printed "spend": paid as a cost, so spent and not lost (CR 1.11.3b). */
+      spent?: true;
+    }
   | { kind: "take_hosted_credits"; amount: number }
   | {
       kind: "arrange_looked";
@@ -773,7 +779,12 @@ export type OtherPrimitive =
   | { kind: "checkpoint_schedule_meat_on_successful_run"; amount: number }
   | { kind: "trace_strength_equal_source_advancements"; onSuccess?: Effect }
   | { kind: "twins_apply_reencounter"; trashId: string; iceId: string }
-  | { kind: "spend_wanton_clicks_trash_hq"; amount: number }
+  | {
+      kind: "spend_wanton_clicks_trash_hq";
+      amount: number;
+      /** The [click]s are spent: what is left is the trash. */
+      paid?: true;
+    }
   | { kind: "uninstall_program_or_hardware_to_grip" }
   | { kind: "uninstall_to_grip"; cardId: string }
   | { kind: "draw_if_hq_full" }

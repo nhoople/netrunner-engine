@@ -237,7 +237,7 @@ export function collectPendingCandidates(state: GameState): Action[] | null {
     return actions;
   }
 
-  if (state.pendingSubroutineBreak) {
+  if (state.pendingSubroutineBreak && !state.pendingChoice) {
     actions.push({ type: "pass_window" });
     // Only the player holding priority acts (CR 9.2.9c); the Runner has
     // no ability for this window.

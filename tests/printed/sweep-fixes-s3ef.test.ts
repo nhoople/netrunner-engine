@@ -47,10 +47,7 @@ import {
   expectStateDelta,
   snapshot,
 } from "../effects/kind-coverage.js";
-import {
-  actionMeetsFirstClickMust,
-  firstClickMustBlocks,
-} from "../../src/state/turnAndActions/firstClickMust.js";
+import { firstClickMustBlocks } from "../../src/state/turnAndActions/firstClickMust.js";
 import {
   effectiveBreakerStrength,
   effectiveIceStrength,
@@ -306,22 +303,15 @@ describe("Always Be Running", () => {
     const sd = installRunner(s, "sneakdoor-beta", "sd-1");
     const abilityId = sd.paidAbilities![0]!.id;
     expect(
-      actionMeetsFirstClickMust(s, {
-        type: "use_paid_ability",
-        cardId: "sd-1",
-        abilityId,
-      }),
-    ).toBe(false);
-    expect(
       firstClickMustBlocks(s, {
         type: "use_paid_ability",
         cardId: "sd-1",
         abilityId,
       }),
     ).toBe(true);
-    expect(
-      actionMeetsFirstClickMust(s, { type: "basic_run", serverId: "hq" }),
-    ).toBe(true);
+    expect(firstClickMustBlocks(s, { type: "basic_run", serverId: "hq" })).toBe(
+      false,
+    );
   });
 });
 

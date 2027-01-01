@@ -2153,37 +2153,104 @@
   },
   {
     "batch": "area-15",
-    "case": "8.1.2e-valentao-raymond-flint",
+    "case": "9.1.2a-restore-archer-two-copies",
     "observations": [
       {
-        "key": "access::corp.credits",
-        "expected": 2,
-        "engine": 4
-      },
-      {
-        "key": "access::rezzed(Valentão)",
-        "expected": false,
-        "engine": true
+        "key": "offer::zone(Archer B)",
+        "expected": "archives",
+        "engine": "removed"
       }
     ],
-    "verdict": "pending",
-    "rule": "8.1.2e",
-    "area": "area 15",
-    "note": "Raymond Flint's breach of HQ comes at the checkpoint after the rez cost is paid, before Valentão is turned faceup. The engine turns Valentão faceup, goes on to the encounter and resolves its first subroutine (the Corp gains 2 credits) before the breach begins."
+    "verdict": "engine-wrong",
+    "rule": "9.1.2a",
+    "area": "round 2",
+    "note": "Restore removes the other copies only after its rez. The engine removes them while the Corp still chooses the agenda to forfeit for Archer"
   },
   {
     "batch": "area-15",
-    "case": "9.5.7b-jemison-false-lead",
+    "case": "1.16.4c-reanimation-amazon-archer",
     "observations": [
       {
-        "key": "use::counters(Ice Wall,advancement)",
-        "expected": 2,
+        "key": "decline-amazon::legal(pay)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "decline-amazon::chooser(pay)",
+        "expected": "corp",
+        "engine": "none"
+      },
+      {
+        "key": "decline-amazon::choice.source",
+        "expected": "Reanimation Protocol",
+        "engine": "none"
+      },
+      {
+        "key": "pay::rezzed(Archer)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "pay::count(Hostile Takeover,corp-score)",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "pay::count(Hostile Takeover,removed)",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "pay::corp.score",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "pay::corp.badPublicity",
+        "expected": 1,
         "engine": 0
       }
     ],
-    "verdict": "pending",
-    "rule": "9.5.7b",
-    "area": "area 15",
-    "note": "Forfeiting False Lead to pay for its own ability is forfeiting an agenda, so Jemison's ability becomes pending and places 2 advancement counters. The engine never asks for a card and places none."
+    "verdict": "engine-wrong",
+    "rule": "1.16.4c",
+    "area": "round 2",
+    "note": "The Corp declines Amazon Industrial Zone's rez, which is not Reanimation Protocol's. The engine then never asks for Archer's additional cost, so Reanimation Protocol does not rez it"
+  },
+  {
+    "batch": "area-15",
+    "case": "1.13.12-jemison-hosted-installed-ice",
+    "observations": [
+      {
+        "key": "rez::legal(choose)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "rez::targets",
+        "expected": [
+          "Awakening Center",
+          "Corporate Town",
+          "Enforcer 1.0"
+        ],
+        "engine": [
+          "Awakening Center",
+          "Corporate Town"
+        ]
+      },
+      {
+        "key": "choose::counters(Enforcer 1.0,advancement)",
+        "expected": 2,
+        "engine": 0
+      },
+      {
+        "key": "choose::rezzed(Corporate Town)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.13.2",
+    "area": "area 12",
+    "note": "Ice installed onto Awakening Center is an installed card, so Jemison Astronautics may put its counters there. The engine lists only cards in a server's root or protecting a server"
   }
 ]

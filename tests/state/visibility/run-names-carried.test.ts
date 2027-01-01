@@ -429,3 +429,31 @@ describe("a shuffled deck", () => {
     expect(sees()).not.toContain(top);
   });
 });
+
+describe("ice derezzed during a breach that interrupted its encounter (CR 6.9.4, 9.2.8d)", () => {
+  it("the run moves on, and what waited for the breach goes on too", () => {
+    const s = encounter();
+    const run = s.run!;
+    run.suspendedEncounter = run.encounter!;
+    run.resumeEncounterIceId = ICE;
+    run.nestedBreachFromEncounter = true;
+    run.encounter = null;
+    s.cards[ICE]!.rezzed = false;
+    s.heldUntilBreachEnds = {
+      continuation: {
+        sourceId: ICE,
+        effects: [
+          {
+            op: "do",
+            action: { kind: "gain_credits", side: "corp", amount: 3 },
+          },
+        ],
+      },
+      abilityIds: [],
+    };
+    const before = s.corp.credits;
+    expect(nextStep(s, "breach.complete")).toBe("run.movement");
+    expect(s.heldUntilBreachEnds).toBeNull();
+    expect(s.corp.credits).toBe(before + 3);
+  });
+});

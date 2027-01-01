@@ -13,7 +13,7 @@ import {
   withCardNamed,
 } from "../state/visibility/runCardNames.js";
 import { rezCard } from "../state/rez/rez.js";
-import { noteRunnerClickDuringRun } from "../state/turnAndActions/clickHooks.js";
+import { loseClicks } from "../state/turnAndActions/clickHooks.js";
 import { log } from "../state/setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import { noteSubroutineBrokenOnApIce } from "../state/cardFlags/cardDeclarations.js";
@@ -526,8 +526,7 @@ export function breakBioroidSubroutine(
     ]);
   }
   withCostCheckpoint(state, "break_bioroid_subroutine", () => {
-    state.runner.clicks -= 1;
-    noteRunnerClickDuringRun(state);
+    loseClicks(state, "runner", 1, { abilityCost: true });
   });
   run.lostClickToBreakThisRun = true;
   if (maybeOpenTyrsHandInterrupt(state, ice, subIndex)) {
@@ -622,8 +621,7 @@ export function breakBioroidSubroutines(
     ]);
   }
   withCostCheckpoint(state, "break_bioroid_subroutines", () => {
-    state.runner.clicks -= maxSubs;
-    noteRunnerClickDuringRun(state);
+    loseClicks(state, "runner", maxSubs, { abilityCost: true });
   });
   for (const subIndex of uniq) {
     markSubroutineBrokenByRunner(run.encounter, subIndex);

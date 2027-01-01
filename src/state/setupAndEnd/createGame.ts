@@ -209,6 +209,7 @@ export function emptyGameState(
     rfgPrintedTitlesOnAccess: [],
     pendingExtraRunnerTurns: 0,
     lastForfeitedAgendaPoints: 0,
+    lastForfeitedPrintedAgendaPoints: 0,
     lastForfeitedAdvancementRequirement: 0,
     winner: null,
     winReason: null,

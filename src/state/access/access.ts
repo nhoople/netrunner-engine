@@ -17,6 +17,7 @@ import {
   installedAbilitiesActive,
 } from "../continuous/abilities.js";
 import type { Effect } from "../../effects/ir/effect.js";
+import { holdUntilBreachEnds } from "../../effects/continuation.js";
 import type { GameState } from "../types/game.js";
 import type { RunState } from "../types/run.js";
 import type { ServerId } from "../types/servers.js";
@@ -1288,6 +1289,7 @@ export function armNestedBreachIfPending(state: GameState): boolean {
     return false;
   }
   run.pendingNestedBreach = undefined;
+  holdUntilBreachEnds(state);
   if (pending.resumeIceId) {
     if (run.encounter) {
       run.suspendedEncounter = structuredClone(run.encounter);

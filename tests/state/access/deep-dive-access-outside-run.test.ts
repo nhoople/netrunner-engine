@@ -163,6 +163,11 @@ describe("Deep Dive: the click for a second access can be spent only once (Deep 
     s = accessWithDive(s, "hedge-fund-2");
     s = finishAccess(s);
     expect(optionIds(s)).toContain("deep-dive-spend-click");
+    expect(s.pendingChoice!.chooser).toBe("runner");
+    expect(s.pendingChoice!.options.map((o) => o.label)).toEqual([
+      "Spend [click] to access another card",
+      "Do not access another card",
+    ]);
     s = act(s, { type: "choose_option", optionId: "deep-dive-spend-click" });
     expect(s.runner.clicks).toBe(1);
     // "another 1 of those cards": the card already accessed is not offered.

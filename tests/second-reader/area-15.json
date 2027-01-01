@@ -238,7 +238,12 @@
     "9.12.4b-fully-operational-jinja",
     "9.6.5a-hyperloop-extension",
     "6.5.7a-ashigaru-utopia-shard",
-    "9.8.6-mass-driver-n-pot"
+    "9.8.6-mass-driver-n-pot",
+    "1.11.3-sundew-magnum-opus",
+    "1.11.4-early-bird-after-ability",
+    "1.11.4-early-bird-after-qianju",
+    "1.11.3b-seidr-ikawah",
+    "1.11.3b-heinlein-wanton"
   ],
   "cases": [
     {
@@ -22951,6 +22956,1091 @@
           "observe": "legal(use-4)",
           "equals": false,
           "why": "CR 9.8.6: 'Only unbroken subroutines can be chosen as targets for abilities that would break them', and N-Pot has none left. The Runner also has only 1 credit of the 3 the ability costs."
+        }
+      ]
+    },
+    {
+      "id": "1.11.3-sundew-magnum-opus",
+      "example": "1.11.3-sundew-magnum-opus",
+      "confidence": "derived",
+      "rules": [
+        "1.11.3",
+        "1.11.3b",
+        "5.2.1",
+        "5.2.2",
+        "5.2.2c",
+        "5.2.7b",
+        "9.3.2b",
+        "9.6.2",
+        "1.16.3",
+        "10.3.4"
+      ],
+      "cards": [
+        "Sundew",
+        "Magnum Opus"
+      ],
+      "position": "The Runner's turn, at the first action window: the Runner has spent no clicks this turn. The Runner has 4 clicks and 5 credits, and Magnum Opus installed. The Corp has 5 credits and a rezzed Sundew in the root of a remote server. Nothing else is on the board.",
+      "steps": [
+        {
+          "label": "ability",
+          "do": "The Runner uses Magnum Opus's ability ('[click]: Gain 2[credit].'). No run is made."
+        },
+        {
+          "label": "credit",
+          "do": "At the next action window the Runner takes the basic action to gain 1 credit."
+        }
+      ],
+      "expect": [
+        {
+          "at": "ability",
+          "observe": "corp.credits",
+          "equals": 7,
+          "why": "Sundew: 'The first time the Runner spends 1 or more [click] during their turn, gain 2[credit].' Magnum Opus's cost is [click], an action the Runner initiates 'by paying its cost in [click]' (CR 5.2.1, 5.2.2), so the Runner has spent a click (CR 1.11.3b) for the first time this turn: 5 + 2 = 7. Sundew's second sentence makes the Corp pay only when 'a run on this server begins' during that action, and no run is made."
+        },
+        {
+          "at": "ability",
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "Magnum Opus: '[click]: Gain 2[credit].' 5 + 2 = 7. Sundew gives its credits to the Corp, not the Runner."
+        },
+        {
+          "at": "ability",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "CR 1.11.3b: 'If a player loses or spends clicks, the number of clicks they have is reduced by that amount.' 4 - 1 = 3."
+        },
+        {
+          "at": "credit",
+          "observe": "corp.credits",
+          "equals": 7,
+          "why": "Sundew pays out only 'the first time the Runner spends 1 or more [click] during their turn' (CR 9.3.2b: an ordinal phrase is part of the trigger condition). The click for the basic action is the second spend of the turn, so the Corp stays at 7."
+        },
+        {
+          "at": "credit",
+          "observe": "runner.credits",
+          "equals": 8,
+          "why": "CR 5.2.7b: '[click]: Gain 1[credit].' 7 + 1 = 8."
+        },
+        {
+          "at": "credit",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "CR 1.11.3b: the click spent on the basic action reduces 3 to 2."
+        }
+      ]
+    },
+    {
+      "id": "1.11.4-early-bird-after-ability",
+      "example": "1.11.4-early-bird-after-ability",
+      "confidence": "derived",
+      "rules": [
+        "1.11.4",
+        "1.11.3b",
+        "5.2.1",
+        "5.2.2",
+        "5.2.7e"
+      ],
+      "cards": [
+        "Early Bird",
+        "Magnum Opus"
+      ],
+      "position": "The Runner's turn, at the first action window: the Runner has spent no clicks this turn. The Runner has 4 clicks and 5 credits, Magnum Opus installed, and Early Bird (play cost 1) in the grip. Nothing else is on the board.",
+      "steps": [
+        {
+          "label": "before",
+          "do": "Asked without doing it: can the Runner play Early Bird from the grip with the basic action now, as the first click of the turn?"
+        },
+        {
+          "label": "after",
+          "do": "The Runner does not play Early Bird. Instead the Runner uses Magnum Opus's ability ('[click]: Gain 2[credit].'). At the next action window: can the Runner play Early Bird from the grip with the basic action? legal(after) is about that Early Bird play, not about the Magnum Opus ability."
+        }
+      ],
+      "expect": [
+        {
+          "at": "before",
+          "observe": "legal(before)",
+          "equals": true,
+          "why": "Early Bird: 'Play only as your first click.' CR 1.11.4: 'A player can only play a priority card using the basic action to play an event or operation, and only if they have not spent any other clicks that turn.' The Runner has spent none, uses the basic action (CR 5.2.7e), and has the click and the 1 credit."
+        },
+        {
+          "at": "after",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "Magnum Opus's cost is [click]: the Runner spent 1 of 4 clicks (CR 1.11.3b)."
+        },
+        {
+          "at": "after",
+          "observe": "runner.credits",
+          "equals": 7,
+          "why": "Magnum Opus: 'Gain 2[credit].' 5 + 2 = 7. Early Bird was not played, so its play cost was not paid."
+        },
+        {
+          "at": "after",
+          "observe": "legal(after)",
+          "equals": false,
+          "why": "CR 1.11.4: a priority card can be played 'only if they have not spent any other clicks that turn.' The click paid for Magnum Opus's ability was spent (CR 5.2.2: an action is initiated 'by paying its cost in [click]'), so Early Bird can no longer be played this turn, though the Runner has the clicks and credits for it."
+        }
+      ]
+    },
+    {
+      "id": "1.11.4-early-bird-after-qianju",
+      "example": "1.11.4-early-bird-after-qianju",
+      "confidence": "derived",
+      "rules": [
+        "1.11.4",
+        "1.11.3b",
+        "1.11.2b",
+        "5.7.1",
+        "5.2.7e"
+      ],
+      "cards": [
+        "Early Bird",
+        "Qianju PT"
+      ],
+      "position": "The Runner's turn is beginning. The Runner has Qianju PT installed and Early Bird (play cost 1) in the grip, and gains the allotted 4 clicks. The caller gave no credit total for the Runner: this reading takes the Runner to have 5 credits, as in the batch's other Early Bird case, so that the play cost can be paid and only the priority restriction decides the answer. Nothing else is on the board.",
+      "steps": [
+        {
+          "label": "lose",
+          "do": "When the turn begins, the Runner uses Qianju PT's ability and loses 1 click."
+        },
+        {
+          "label": "play",
+          "do": "At the first action window, with no click spent this turn: can the Runner play Early Bird from the grip with the basic action?"
+        }
+      ],
+      "expect": [
+        {
+          "at": "lose",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "CR 5.7.1a: the Runner gains the allotted 4 clicks, then at 5.7.1d 'the Runner's turn formally begins'. Qianju PT: 'When your turn begins, you may lose [click].' CR 1.11.3b: losing a click reduces the number by that amount: 4 - 1 = 3."
+        },
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "CR 1.11.4: 'Losing clicks does not affect a player's ability to play a priority card', and CR 1.11.3b: 'The terms \"lose\" and \"spend\" are not synonymous for the purposes of meeting conditions and restrictions of card abilities.' Qianju PT's click was lost, not spent, so the Runner has 'not spent any other clicks that turn' and Early Bird ('Play only as your first click.') can be played with the basic action. This holds only if the Runner can pay the play cost of 1 credit, which the position as given by the caller did not say; with 0 credits the play would be refused for the cost alone."
+        }
+      ]
+    },
+    {
+      "id": "1.11.3b-seidr-ikawah",
+      "example": "1.11.3b-seidr-ikawah",
+      "confidence": "derived",
+      "rules": [
+        "1.11.3b",
+        "1.11.3c",
+        "6.3.4",
+        "5.2.7f",
+        "1.16.10",
+        "1.16.10a",
+        "1.16.10b",
+        "1.16.10c",
+        "1.16.3",
+        "10.3.4",
+        "9.6.2",
+        "9.3.2b",
+        "1.17.3d"
+      ],
+      "cards": [
+        "Seidr Laboratories: Destiny Defined",
+        "Ikawah Project",
+        "Hedge Fund"
+      ],
+      "position": "The Runner's turn, at an action window. The Corp's identity is Seidr Laboratories: Destiny Defined. Ikawah Project (3 agenda points) is the only card in the root of a remote server with no ice. Archives holds exactly one card, Hedge Fund, faceup. R&D has 3 cards. The Runner has 4 clicks, 5 credits and no agenda points, and has not run this turn. Nothing else is on the board.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner takes the basic action to run that remote server. No one uses anything during the run, the run is successful, and the Runner accesses Ikawah Project. The Runner has not yet decided whether to steal it."
+        },
+        {
+          "label": "steal",
+          "do": "The Runner pays Ikawah Project's additional cost and steals it. The Corp uses any ability it may, and where that ability moves a card from Archives it picks Hedge Fund."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "CR 5.2.7f: '[click]: Run any server.' 4 - 1 = 3."
+        },
+        {
+          "at": "run",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The basic action to run costs only a click, and nothing has been paid yet for Ikawah Project."
+        },
+        {
+          "at": "run",
+          "observe": "zone(Hedge Fund)",
+          "equals": "archives",
+          "why": "Seidr Laboratories looks for a click lost or spent 'during a run'. CR 6.3.4: 'the run formally begins only after the attacked server is announced and any costs are paid', and its example says a click spent to initiate the run 'is not spent during the run'. The click for the basic action is spent before the run, so Seidr has not met its condition and Hedge Fund has not moved."
+        },
+        {
+          "at": "run",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "Ikawah Project has 'an additional cost to steal', so the steal does not happen until the Runner chooses to pay (CR 1.16.10a, 1.17.3d)."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "Ikawah Project: 'As an additional cost to steal Ikawah Project, the Runner must spend [click] and 2[credit].' CR 1.11.3c lets the Runner spend a click outside an action, and CR 1.11.3b reduces the clicks by the amount spent: 3 - 1 = 2."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.credits",
+          "equals": 3,
+          "why": "Ikawah Project's additional cost includes 2[credit], paid together with the click (CR 1.16.10b): 5 - 2 = 3."
+        },
+        {
+          "at": "steal",
+          "observe": "zone(Hedge Fund)",
+          "equals": "rd",
+          "why": "Seidr Laboratories: 'The first time each turn the Runner loses or spends [click] during a run, you may add 1 card from Archives to the top of R&D.' The click paid for Ikawah Project is spent (CR 1.11.3b) during the run, in its breach, and it is the first such click this turn because the click that started the run was not spent during it (CR 6.3.4). Paying the cost is followed by a checkpoint (CR 1.16.3, 10.3.4) at which Seidr's ability becomes pending (CR 9.6.2), and by CR 1.16.10c it resolves before Ikawah Project is added to the score area. The Corp uses it on Hedge Fund, the only card in Archives."
+        },
+        {
+          "at": "steal",
+          "observe": "corp.rd",
+          "equals": 4,
+          "why": "R&D had 3 cards and Hedge Fund is added to its top: 3 + 1 = 4."
+        },
+        {
+          "at": "steal",
+          "observe": "runner.score",
+          "equals": 3,
+          "why": "With the additional cost paid in full (CR 1.16.10), the Runner steals Ikawah Project, worth 3 agenda points."
+        }
+      ]
+    },
+    {
+      "id": "1.11.3b-heinlein-wanton",
+      "example": "1.11.3b-heinlein-wanton",
+      "confidence": "derived",
+      "rules": [
+        "1.11.3b",
+        "1.11.3c",
+        "6.3.4",
+        "5.2.7e",
+        "5.2.2",
+        "8.6.2",
+        "6.9.1c",
+        "6.9.5",
+        "1.16.3",
+        "10.3.4",
+        "9.6.2"
+      ],
+      "cards": [
+        "Heinlein Grid",
+        "Wanton Destruction"
+      ],
+      "position": "The Runner's turn, at an action window. Heinlein Grid is rezzed in the root of HQ. HQ holds 3 cards and has no ice. The Runner has 4 clicks and 5 credits, and Wanton Destruction (play cost 1) in the grip. Nothing else is on the board.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Wanton Destruction with the basic action and runs HQ. No one uses anything during the run, and the run is declared successful. The Runner has not yet chosen how many clicks to spend on Wanton Destruction's ability."
+        },
+        {
+          "label": "spend",
+          "do": "Instead of breaching HQ, the Runner spends 2 clicks on Wanton Destruction's ability."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "runner.credits",
+          "equals": 4,
+          "why": "Wanton Destruction's play cost is 1: 5 - 1 = 4. Heinlein Grid ('Whenever the Runner loses or spends [click] during a run on this server, they lose all credits in their credit pool.') does not apply to the click spent to play the event: that click is the cost that initiates the action (CR 5.2.2, 5.2.7e), paid before the event resolves and its run formally begins (CR 6.9.1c), and CR 6.3.4's example says of Heinlein Grid that a click 'spent to initiate the run ... is not spent during the run'."
+        },
+        {
+          "at": "play",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "CR 5.2.7e: '[click]: Play 1 event from the grip.' 4 - 1 = 3."
+        },
+        {
+          "at": "spend",
+          "observe": "runner.clicks",
+          "equals": 1,
+          "why": "Wanton Destruction: 'you may spend any number of [click]'. The Runner spends 2, and CR 1.11.3b reduces the clicks by that amount: 3 - 2 = 1."
+        },
+        {
+          "at": "spend",
+          "observe": "runner.credits",
+          "equals": 0,
+          "why": "Heinlein Grid: 'Whenever the Runner loses or spends [click] during a run on this server, they lose all credits in their credit pool.' The 2 clicks are spent (CR 1.11.3b) in the Success Phase of the run on HQ (CR 6.9.5), which has not ended, so the Runner loses all 4 credits. Wanton Destruction itself costs no credits here."
+        },
+        {
+          "at": "spend",
+          "observe": "corp.hq",
+          "equals": 1,
+          "why": "Wanton Destruction: 'spend any number of [click] to force the Corp to trash that many cards from HQ at random.' 2 clicks trash 2 of the 3 cards in HQ: 3 - 2 = 1. Heinlein Grid is in HQ's root, not in HQ, and is not counted or trashed."
+        }
+      ]
+    },
+    {
+      "id": "8.1.2e-awakening-center-enforcer-jemison",
+      "example": "8.1.2e-awakening-center-enforcer-jemison",
+      "confidence": "derived",
+      "rules": [
+        "1.16.2a",
+        "1.16.3",
+        "1.16.3a",
+        "1.16.10",
+        "1.16.10b",
+        "1.17.1",
+        "1.18.2",
+        "5.2.7f",
+        "6.2.1a",
+        "6.5.9a",
+        "6.9.4a",
+        "8.1.2d",
+        "8.1.2e",
+        "8.2.5",
+        "9.2.8b",
+        "9.2.8e",
+        "9.6.5a",
+        "9.6.5b",
+        "9.6.9b",
+        "10.3.1a",
+        "10.3.2",
+        "10.3.4",
+        "10.3.5"
+      ],
+      "cards": [
+        "Awakening Center",
+        "Enforcer 1.0",
+        "Jemison Astronautics: Sacrifice. Audacity. Success.",
+        "Hostile Takeover",
+        "Ice Wall"
+      ],
+      "position": "The Runner's turn: 4 clicks, 5 credits, nothing installed. The Corp's identity is Jemison Astronautics: Sacrifice. Audacity. Success. The Corp has 10 credits, no bad publicity (the score area is set up as given, nothing was scored this game), and exactly 1 agenda, Hostile Takeover (1 point, score 1), in its score area. Remote server 1 is protected by one unrezzed Ice Wall with no counters. Its root holds a rezzed Awakening Center with no counters, which hosts an unrezzed Enforcer 1.0 (rez cost 1). Nothing else is installed.",
+      "steps": [
+        {
+          "label": "a",
+          "do": "The Runner spends a click on the basic action to run remote 1. Nobody uses a paid ability, the Corp does not rez Ice Wall, and the Runner passes it. In the reaction window for passing all of the ice, the Corp uses Awakening Center to rez the hosted Enforcer 1.0 and pays for it. Read the state at that moment, before any player answers anything further."
+        },
+        {
+          "label": "b",
+          "do": "The Corp picks Awakening Center itself as the installed card for Jemison Astronautics's ability. Nobody uses anything else."
+        }
+      ],
+      "expect": [
+        {
+          "at": "a",
+          "observe": "rezzed(Enforcer 1.0)",
+          "equals": false,
+          "why": "CR 8.1.2e: 'To resolve rezzing a card, the Corp pays its rez cost (accounting for any modifiers or additional costs), a checkpoint occurs (as required by rule 10.3.4), then the Corp turns the card faceup.' The forfeit is part of that payment (Enforcer 1.0: 'As an additional cost to rez this ice, forfeit 1 agenda'; CR 1.16.10b: paid simultaneously with the rez cost). The checkpoint after the payment (CR 10.3.4, 1.16.3) marks Jemison's 'Whenever you forfeit an agenda' as pending (CR 10.3.1a), and CR 10.3.2 and 9.6.5a say the reaction window for it opens at once and 'is fully resolved and closed before the game proceeds'. So while Jemison's ability is still waiting for its card to be picked, the Corp has not yet turned Enforcer 1.0 faceup. CR 9.6.5b's Tranquility Home Grid example shows the same order: the rez cost is paid, the checkpoint and its reaction window happen, and only 'after the checkpoint and any corresponding reaction window, the Corp finishes rezzing'."
+        },
+        {
+          "at": "a",
+          "observe": "zone(Hostile Takeover)",
+          "equals": "removed",
+          "why": "CR 8.2.5: 'To forfeit an agenda is to move it from a player's score area to the removed-from-game zone.' The forfeit is the additional cost of the rez (Enforcer 1.0: 'As an additional cost to rez this ice, forfeit 1 agenda'), and it has been paid."
+        },
+        {
+          "at": "a",
+          "observe": "corp.score",
+          "equals": 0,
+          "why": "CR 8.2.5: 'When a player forfeits an agenda, its agenda points no longer contribute to that player's score'; CR 1.17.1: the score is the sum of agenda points in the score area. 1 - 1 (Hostile Takeover, 1 point) = 0."
+        },
+        {
+          "at": "a",
+          "observe": "corp.credits",
+          "equals": 10,
+          "why": "Awakening Center: 'you may rez 1 hosted piece of ice, paying 7[credit] less.' Enforcer 1.0's rez cost is 1; CR 1.16.2a: apply the reduction and 'if the value determined by this process is less than 0, set the value to 0'. The credit part of the cost is 0, so the Corp spends no credits: 10. The reduction does not remove the additional cost, which is not credits."
+        },
+        {
+          "at": "a",
+          "observe": "chooser(b)",
+          "equals": "corp",
+          "why": "Jemison Astronautics: 'Whenever you forfeit an agenda, place X advancement counters on 1 installed card.' It is the Corp's ability and it is mandatory (no 'may'; CR 9.6.9b), so after the forfeit the Corp must pick the installed card before anything else happens (CR 9.2.8e: the player with priority cannot pass with a pending mandatory ability)."
+        },
+        {
+          "at": "a",
+          "observe": "legal(b)",
+          "equals": true,
+          "why": "Jemison Astronautics places the counters 'on 1 installed card', with no other restriction. Awakening Center is installed. CR 1.18.2: 'Resolving an instruction that directly places an advancement counter onto a card is not the same as advancing a card', so the limit on which cards can be advanced (CR 1.18.3) does not apply."
+        },
+        {
+          "at": "a",
+          "observe": "counters(Awakening Center,advancement)",
+          "equals": 0,
+          "why": "Jemison's ability is pending and its card has not been picked, so no advancement counter has been placed anywhere yet."
+        },
+        {
+          "at": "a",
+          "observe": "run.encountering",
+          "equals": null,
+          "why": "The title of the ice being encountered, null when there is none (not in the README table). Awakening Center: 'If you do, the Runner encounters that ice.' That instruction follows the rez, and the rez is not finished (CR 8.1.2e): the reaction window opened by the cost's checkpoint comes first (CR 10.3.2). Ice Wall was unrezzed and was passed without an encounter (CR 6.9.2c). So no encounter is under way."
+        },
+        {
+          "at": "a",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The Runner is in the Movement Phase of the run on remote 1, in the reaction window of step 6.9.4a (passing Ice Wall), inside which the rez and its cost checkpoint are happening. Nothing has ended the run."
+        },
+        {
+          "at": "a",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "CR 5.2.7f: '[click]: Run any server.' 4 - 1 = 3."
+        },
+        {
+          "at": "a",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The basic run action costs a click and no credits (CR 5.2.7f), and nothing else has made the Runner pay or lose credits."
+        },
+        {
+          "at": "b",
+          "observe": "counters(Awakening Center,advancement)",
+          "equals": 2,
+          "why": "Jemison Astronautics: 'place X advancement counters on 1 installed card. X is equal to the agenda point value of the forfeited agenda plus 1.' Hostile Takeover is worth 1 point: X = 1 + 1 = 2, all on the one card picked (ruling 2024-05-03: 'all the advancement tokens must be placed on the same card')."
+        },
+        {
+          "at": "b",
+          "observe": "rezzed(Enforcer 1.0)",
+          "equals": true,
+          "why": "Once Jemison's ability has resolved and its reaction window has closed, 'the game proceeds to whatever was due to occur after the checkpoint that caused it to open' (CR 10.3.2), which is the last part of CR 8.1.2e: 'then the Corp turns the card faceup.' The cost was already paid in full, so the rez completes."
+        },
+        {
+          "at": "b",
+          "observe": "run.encountering",
+          "equals": "Enforcer 1.0",
+          "why": "The title of the ice being encountered (not in the README table). Awakening Center: 'If you do, the Runner encounters that ice.' The Corp did rez the hosted ice with this ability, so the Runner now encounters Enforcer 1.0. CR 6.5.9a: 'resolve an Encounter Ice Phase but do not change the Runner's position' (a forced encounter; hosted ice has no position, CR 6.2.1a). Nobody has acted in the encounter's paid ability window (step 6.9.3b), so the encounter is still on, with no subroutine broken or resolved."
+        },
+        {
+          "at": "b",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The forced encounter happens inside the run, in the Movement Phase after Ice Wall was passed (CR 6.5.9a: after the encounter, return to the effect that caused it). Nothing has ended the run."
+        },
+        {
+          "at": "b",
+          "observe": "run.outcome",
+          "equals": "in-progress",
+          "why": "The run has reached neither the Success Phase (CR 6.9.5a) nor the Run Ends Phase: it is in a forced encounter during step 6.9.4a."
+        },
+        {
+          "at": "b",
+          "observe": "zone(Enforcer 1.0)",
+          "equals": "hosted:Awakening Center",
+          "why": "Rezzing turns the card faceup where it is (CR 8.1.2), and Awakening Center's encounter does not move it (CR 6.5.9a). Awakening Center trashes it only 'when this run ends', and the run has not ended."
+        },
+        {
+          "at": "b",
+          "observe": "counters(Enforcer 1.0,advancement)",
+          "equals": 0,
+          "why": "Jemison Astronautics places its counters 'on 1 installed card', and the Corp picked Awakening Center. None go on the ice that was rezzed."
+        },
+        {
+          "at": "b",
+          "observe": "rezzed(Ice Wall)",
+          "equals": false,
+          "why": "The Corp did not rez Ice Wall when it was approached (step 6.9.2b), which is the only time it could (CR 6.4.3), and nothing in these steps rezzes it."
+        },
+        {
+          "at": "b",
+          "observe": "corp.credits",
+          "equals": 10,
+          "why": "The rez cost came to 0 credits (1 - 7, floored at 0 by CR 1.16.2a), and Jemison's ability has no cost. 10 credits throughout."
+        },
+        {
+          "at": "b",
+          "observe": "corp.score",
+          "equals": 0,
+          "why": "1 - 1 = 0: the forfeited Hostile Takeover no longer counts (CR 8.2.5), and nothing was scored."
+        }
+      ]
+    },
+    {
+      "id": "8.1.2e-awakening-center-enforcer-jemison-two-agendas",
+      "example": "8.1.2e-awakening-center-enforcer-jemison-two-agendas",
+      "confidence": "derived",
+      "rules": [
+        "1.16.2a",
+        "1.16.3",
+        "1.16.3a",
+        "1.16.10",
+        "1.16.10b",
+        "1.17.1",
+        "1.18.2",
+        "5.2.7f",
+        "6.2.1a",
+        "6.5.9a",
+        "6.9.4a",
+        "8.1.2d",
+        "8.1.2e",
+        "8.2.5",
+        "9.2.8b",
+        "9.2.8e",
+        "9.6.5a",
+        "9.6.5b",
+        "9.6.9b",
+        "10.3.1a",
+        "10.3.2",
+        "10.3.4",
+        "10.3.5"
+      ],
+      "cards": [
+        "Awakening Center",
+        "Enforcer 1.0",
+        "Jemison Astronautics: Sacrifice. Audacity. Success.",
+        "Hostile Takeover",
+        "Ice Wall"
+      ],
+      "position": "The Runner's turn: 4 clicks, 5 credits, nothing installed. The Corp's identity is Jemison Astronautics: Sacrifice. Audacity. Success. The Corp has 10 credits, no bad publicity (the score area is set up as given, nothing was scored this game), and exactly 2 agendas, 2 copies of Hostile Takeover (1 point each, score 2), in its score area. Remote server 1 is protected by one unrezzed Ice Wall with no counters. Its root holds a rezzed Awakening Center with no counters, which hosts an unrezzed Enforcer 1.0 (rez cost 1). Nothing else is installed.",
+      "steps": [
+        {
+          "label": "a",
+          "do": "The Runner spends a click on the basic action to run remote 1. Nobody uses a paid ability, the Corp does not rez Ice Wall, and the Runner passes it. In the reaction window for passing all of the ice, the Corp uses Awakening Center to rez the hosted Enforcer 1.0 and pays for it, picking one of the two copies of Hostile Takeover to forfeit. Read the state at that moment, before any player answers anything further."
+        },
+        {
+          "label": "b",
+          "do": "The Corp picks Awakening Center itself as the installed card for Jemison Astronautics's ability. Nobody uses anything else."
+        }
+      ],
+      "expect": [
+        {
+          "at": "a",
+          "observe": "rezzed(Enforcer 1.0)",
+          "equals": false,
+          "why": "CR 8.1.2e: 'To resolve rezzing a card, the Corp pays its rez cost (accounting for any modifiers or additional costs), a checkpoint occurs (as required by rule 10.3.4), then the Corp turns the card faceup.' The forfeit is part of that payment (Enforcer 1.0: 'As an additional cost to rez this ice, forfeit 1 agenda'; CR 1.16.10b: paid simultaneously with the rez cost). The checkpoint after the payment (CR 10.3.4, 1.16.3) marks Jemison's 'Whenever you forfeit an agenda' as pending (CR 10.3.1a), and CR 10.3.2 and 9.6.5a say the reaction window for it opens at once and 'is fully resolved and closed before the game proceeds'. So while Jemison's ability is still waiting for its card to be picked, the Corp has not yet turned Enforcer 1.0 faceup. CR 9.6.5b's Tranquility Home Grid example shows the same order: the rez cost is paid, the checkpoint and its reaction window happen, and only 'after the checkpoint and any corresponding reaction window, the Corp finishes rezzing'."
+        },
+        {
+          "at": "a",
+          "observe": "count(Hostile Takeover,removed)",
+          "equals": 1,
+          "why": "Not a README key: the number of cards titled Hostile Takeover in the removed-from-game zone (zone(Card) cannot tell the two copies apart). CR 8.2.5: 'To forfeit an agenda is to move it from a player's score area to the removed-from-game zone.' Enforcer 1.0 asks for 'forfeit 1 agenda', so exactly one copy moved and the other is still in the score area."
+        },
+        {
+          "at": "a",
+          "observe": "count(Hostile Takeover,corp-score)",
+          "equals": 1,
+          "why": "Not a README key: the number of cards titled Hostile Takeover in the Corp's score area. Enforcer 1.0's additional cost is 'forfeit 1 agenda', not all of them: 2 - 1 = 1 copy stays (CR 8.2.5 moves only the forfeited agenda)."
+        },
+        {
+          "at": "a",
+          "observe": "corp.score",
+          "equals": 1,
+          "why": "CR 8.2.5: 'When a player forfeits an agenda, its agenda points no longer contribute to that player's score'; CR 1.17.1: the score is the sum of agenda points in the score area. 2 - 1 (Hostile Takeover, 1 point) = 1."
+        },
+        {
+          "at": "a",
+          "observe": "corp.credits",
+          "equals": 10,
+          "why": "Awakening Center: 'you may rez 1 hosted piece of ice, paying 7[credit] less.' Enforcer 1.0's rez cost is 1; CR 1.16.2a: apply the reduction and 'if the value determined by this process is less than 0, set the value to 0'. The credit part of the cost is 0, so the Corp spends no credits: 10. The reduction does not remove the additional cost, which is not credits."
+        },
+        {
+          "at": "a",
+          "observe": "chooser(b)",
+          "equals": "corp",
+          "why": "Jemison Astronautics: 'Whenever you forfeit an agenda, place X advancement counters on 1 installed card.' It is the Corp's ability and it is mandatory (no 'may'; CR 9.6.9b), so after the forfeit the Corp must pick the installed card before anything else happens (CR 9.2.8e: the player with priority cannot pass with a pending mandatory ability)."
+        },
+        {
+          "at": "a",
+          "observe": "legal(b)",
+          "equals": true,
+          "why": "Jemison Astronautics places the counters 'on 1 installed card', with no other restriction. Awakening Center is installed. CR 1.18.2: 'Resolving an instruction that directly places an advancement counter onto a card is not the same as advancing a card', so the limit on which cards can be advanced (CR 1.18.3) does not apply."
+        },
+        {
+          "at": "a",
+          "observe": "counters(Awakening Center,advancement)",
+          "equals": 0,
+          "why": "Jemison's ability is pending and its card has not been picked, so no advancement counter has been placed anywhere yet."
+        },
+        {
+          "at": "a",
+          "observe": "run.encountering",
+          "equals": null,
+          "why": "The title of the ice being encountered, null when there is none (not in the README table). Awakening Center: 'If you do, the Runner encounters that ice.' That instruction follows the rez, and the rez is not finished (CR 8.1.2e): the reaction window opened by the cost's checkpoint comes first (CR 10.3.2). Ice Wall was unrezzed and was passed without an encounter (CR 6.9.2c). So no encounter is under way."
+        },
+        {
+          "at": "a",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The Runner is in the Movement Phase of the run on remote 1, in the reaction window of step 6.9.4a (passing Ice Wall), inside which the rez and its cost checkpoint are happening. Nothing has ended the run."
+        },
+        {
+          "at": "a",
+          "observe": "runner.clicks",
+          "equals": 3,
+          "why": "CR 5.2.7f: '[click]: Run any server.' 4 - 1 = 3."
+        },
+        {
+          "at": "a",
+          "observe": "runner.credits",
+          "equals": 5,
+          "why": "The basic run action costs a click and no credits (CR 5.2.7f), and nothing else has made the Runner pay or lose credits."
+        },
+        {
+          "at": "b",
+          "observe": "counters(Awakening Center,advancement)",
+          "equals": 2,
+          "why": "Jemison Astronautics: 'place X advancement counters on 1 installed card. X is equal to the agenda point value of the forfeited agenda plus 1.' Hostile Takeover is worth 1 point: X = 1 + 1 = 2, all on the one card picked (ruling 2024-05-03: 'all the advancement tokens must be placed on the same card')."
+        },
+        {
+          "at": "b",
+          "observe": "rezzed(Enforcer 1.0)",
+          "equals": true,
+          "why": "Once Jemison's ability has resolved and its reaction window has closed, 'the game proceeds to whatever was due to occur after the checkpoint that caused it to open' (CR 10.3.2), which is the last part of CR 8.1.2e: 'then the Corp turns the card faceup.' The cost was already paid in full, so the rez completes."
+        },
+        {
+          "at": "b",
+          "observe": "run.encountering",
+          "equals": "Enforcer 1.0",
+          "why": "The title of the ice being encountered (not in the README table). Awakening Center: 'If you do, the Runner encounters that ice.' The Corp did rez the hosted ice with this ability, so the Runner now encounters Enforcer 1.0. CR 6.5.9a: 'resolve an Encounter Ice Phase but do not change the Runner's position' (a forced encounter; hosted ice has no position, CR 6.2.1a). Nobody has acted in the encounter's paid ability window (step 6.9.3b), so the encounter is still on, with no subroutine broken or resolved."
+        },
+        {
+          "at": "b",
+          "observe": "run.active",
+          "equals": true,
+          "why": "The forced encounter happens inside the run, in the Movement Phase after Ice Wall was passed (CR 6.5.9a: after the encounter, return to the effect that caused it). Nothing has ended the run."
+        },
+        {
+          "at": "b",
+          "observe": "run.outcome",
+          "equals": "in-progress",
+          "why": "The run has reached neither the Success Phase (CR 6.9.5a) nor the Run Ends Phase: it is in a forced encounter during step 6.9.4a."
+        },
+        {
+          "at": "b",
+          "observe": "zone(Enforcer 1.0)",
+          "equals": "hosted:Awakening Center",
+          "why": "Rezzing turns the card faceup where it is (CR 8.1.2), and Awakening Center's encounter does not move it (CR 6.5.9a). Awakening Center trashes it only 'when this run ends', and the run has not ended."
+        },
+        {
+          "at": "b",
+          "observe": "counters(Enforcer 1.0,advancement)",
+          "equals": 0,
+          "why": "Jemison Astronautics places its counters 'on 1 installed card', and the Corp picked Awakening Center. None go on the ice that was rezzed."
+        },
+        {
+          "at": "b",
+          "observe": "rezzed(Ice Wall)",
+          "equals": false,
+          "why": "The Corp did not rez Ice Wall when it was approached (step 6.9.2b), which is the only time it could (CR 6.4.3), and nothing in these steps rezzes it."
+        },
+        {
+          "at": "b",
+          "observe": "corp.credits",
+          "equals": 10,
+          "why": "The rez cost came to 0 credits (1 - 7, floored at 0 by CR 1.16.2a), and Jemison's ability has no cost. 10 credits throughout."
+        },
+        {
+          "at": "b",
+          "observe": "corp.score",
+          "equals": 1,
+          "why": "2 - 1 = 1: the forfeited Hostile Takeover no longer counts (CR 8.2.5), and nothing was scored."
+        }
+      ]
+    },
+    {
+      "id": "9.1.2a-restore-archer-two-copies",
+      "example": "9.1.2a-restore-archer-two-copies",
+      "confidence": "derived",
+      "rules": [
+        "9.1.2",
+        "9.1.2a",
+        "8.5.15",
+        "8.5.2",
+        "8.5.16e",
+        "8.5.11a",
+        "8.1.2e",
+        "1.16.4c",
+        "1.16.10b",
+        "8.2.5",
+        "8.6.7b",
+        "8.6.7g",
+        "10.3.4"
+      ],
+      "cards": [
+        "Restore",
+        "Archer",
+        "Hostile Takeover",
+        "The Syndicate: Profit over Principle"
+      ],
+      "position": "The Corp's action phase, 20 credits, 3 clicks. The Corp's identity is The Syndicate: Profit over Principle (no abilities). Restore is the only card in HQ. Two copies of Archer are in Archives: \"Archer A\" is the one the Corp picks, \"Archer B\" the other. Two Hostile Takeovers are in the Corp's score area (2 agenda points). The Corp has no installed cards, and no Runner card matters.",
+      "steps": [
+        {
+          "label": "offer",
+          "do": "The Corp spends a click and 1 credit to play Restore, picks Archer A in Archives, and installs it protecting HQ (no other ice there). Restore now rezzes it: the Corp is to choose which agenda to forfeit for Archer's additional cost, or to decline. Read here, before that choice is answered (snapshot a)."
+        },
+        {
+          "label": "forfeit",
+          "do": "The Corp forfeits one of the two Hostile Takeovers and pays Archer's rez cost, and everything finishes resolving. Read after Restore has fully resolved (snapshot b)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "offer",
+          "observe": "zone(Archer A)",
+          "equals": "ice:HQ",
+          "why": "\"Archer A\" is the copy the Corp picked, \"Archer B\" the other. CR 8.5.15: \"the Corp first installs the card normally. After the installation is complete, the Corp rezzes the card.\" The rez (and so the choice of its additional cost) comes only after step 8.5.16e has moved the card to its install location."
+        },
+        {
+          "at": "offer",
+          "observe": "installed(Archer A)",
+          "equals": true,
+          "why": "CR 8.5.16e: \"Move the card to the chosen install location. It becomes installed.\" CR 8.5.15 puts the rez after the installation is complete."
+        },
+        {
+          "at": "offer",
+          "observe": "rezzed(Archer A)",
+          "equals": false,
+          "why": "CR 8.1.2e: \"the Corp pays its rez cost (accounting for any modifiers or additional costs), a checkpoint occurs (as required by rule 10.3.4), then the Corp turns the card faceup.\" The cost has not been paid yet, and CR 8.5.2 installs Corp cards facedown and unrezzed."
+        },
+        {
+          "at": "offer",
+          "observe": "zone(Archer B)",
+          "equals": "archives",
+          "why": "Restore has two instructions: \"Install and rez 1 card from Archives (paying all costs).\" and \"Remove all other copies of that card in Archives from the game.\" CR 9.1.2 resolves \"each of that ability's instructions in the order they appear\", and CR 9.1.2a says the current instruction finishes before anything later. Install and rez is one instruction (CR 8.5.15), and its rez is still waiting on the Corp's choice, so the second instruction has not started and the other copy is still in Archives."
+        },
+        {
+          "at": "offer",
+          "observe": "chooser(forfeit)",
+          "equals": "corp",
+          "why": "Archer: \"As an additional cost to rez this ice, forfeit 1 agenda.\" The Corp pays the cost of its own rez and has two agendas to pick from. CR 1.16.4c also lets the Corp decline: \"the player is not forced to pay the additional cost.\""
+        },
+        {
+          "at": "offer",
+          "observe": "legal(forfeit)",
+          "equals": true,
+          "why": "The Corp has two agendas in its score area and 19 credits against a rez cost of 4, so it can pay the rez cost and the additional cost together (CR 1.16.10b)."
+        },
+        {
+          "at": "offer",
+          "observe": "count(Hostile Takeover,corp-score)",
+          "equals": 2,
+          "why": "The number of cards with that title in the zone (the batch's key for same-titled cards). Nothing has been forfeited yet: the choice is not answered."
+        },
+        {
+          "at": "offer",
+          "observe": "count(Hostile Takeover,removed)",
+          "equals": 0,
+          "why": "The number of cards with that title removed from the game. No agenda has been forfeited yet (CR 8.2.5)."
+        },
+        {
+          "at": "offer",
+          "observe": "corp.credits",
+          "equals": 19,
+          "why": "20 - 1 (Restore's play cost, CR 8.6.7b) - 0 (install cost of ice with no ice already protecting HQ, CR 8.5.11a) = 19. The rez cost of 4 is not paid yet: CR 1.16.10b, \"A player must pay all additional costs simultaneously with the cost that is being added to\", and the Archer ruling of 2026-05-08, \"The decision of what you use to pay is made upfront and then the cost is paid simultaneously.\""
+        },
+        {
+          "at": "forfeit",
+          "observe": "zone(Archer A)",
+          "equals": "ice:HQ",
+          "why": "Rezzing turns the card faceup where it is (CR 8.1.2e). It stays installed protecting HQ."
+        },
+        {
+          "at": "forfeit",
+          "observe": "rezzed(Archer A)",
+          "equals": true,
+          "why": "The Corp paid the rez cost of 4 and forfeited 1 agenda together (CR 1.16.10b), so the rez goes through: CR 8.1.2e, \"then the Corp turns the card faceup.\""
+        },
+        {
+          "at": "forfeit",
+          "observe": "zone(Archer B)",
+          "equals": "removed",
+          "why": "Restore's second instruction, resolved after the first has finished (CR 9.1.2, 9.1.2a): \"Remove all other copies of that card in Archives from the game.\" Archer B is the only other copy of Archer in Archives."
+        },
+        {
+          "at": "forfeit",
+          "observe": "count(Hostile Takeover,corp-score)",
+          "equals": 1,
+          "why": "2 - 1 = 1. Archer's additional cost is \"forfeit 1 agenda\", and CR 8.2.5: \"To forfeit an agenda is to move it from a player's score area to the removed-from-game zone.\""
+        },
+        {
+          "at": "forfeit",
+          "observe": "count(Hostile Takeover,removed)",
+          "equals": 1,
+          "why": "The one forfeited Hostile Takeover (CR 8.2.5). Restore's second instruction removes only other copies of Archer in Archives, so no second Hostile Takeover leaves the score area."
+        },
+        {
+          "at": "forfeit",
+          "observe": "corp.score",
+          "equals": 1,
+          "why": "2 - 1 = 1. CR 8.2.5: \"its agenda points no longer contribute to that player's score.\""
+        },
+        {
+          "at": "forfeit",
+          "observe": "corp.credits",
+          "equals": 15,
+          "why": "19 - 4 (Archer's rez cost; Restore says \"paying all costs\") = 15."
+        },
+        {
+          "at": "forfeit",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "3 - 1 for the basic action that played Restore. Nothing else costs a click."
+        },
+        {
+          "at": "forfeit",
+          "observe": "zone(Restore)",
+          "equals": "archives",
+          "why": "CR 8.6.7g: after its play abilities resolve, \"Trash the card\". Restore removes only other copies of the chosen card (Archer), not itself."
+        }
+      ]
+    },
+    {
+      "id": "1.16.4c-reanimation-amazon-archer",
+      "example": "1.16.4c-reanimation-amazon-archer",
+      "confidence": "inferred",
+      "rules": [
+        "1.16.4c",
+        "8.5.15",
+        "8.1.2e",
+        "9.1.2a",
+        "9.6.9",
+        "9.6.9c",
+        "1.16.2a",
+        "1.16.2f",
+        "1.16.10b",
+        "8.5.11a",
+        "8.5.16e",
+        "8.5.16f",
+        "8.2.5",
+        "8.6.7b",
+        "8.6.7g"
+      ],
+      "cards": [
+        "Reanimation Protocol",
+        "Amazon Industrial Zone",
+        "Archer",
+        "Hostile Takeover",
+        "The Syndicate: Profit over Principle"
+      ],
+      "position": "The Corp's action phase, 30 credits, 3 clicks, no bad publicity. The Corp's identity is The Syndicate: Profit over Principle (no abilities). Reanimation Protocol is the only card in HQ. One Archer is in Archives. Amazon Industrial Zone is installed and rezzed in the root of HQ. One Hostile Takeover is in the Corp's score area. The Corp has no other installed cards.",
+      "steps": [
+        {
+          "label": "decline-amazon",
+          "do": "The Corp spends a click and 2 credits to play Reanimation Protocol, picks Archer in Archives, installs it protecting HQ (no other ice there), and puts all of the \"total of 10 credits less\" on the rez cost. Amazon Industrial Zone offers to rez the newly installed Archer, and the Corp declines. Read right after that decline (snapshot a)."
+        },
+        {
+          "label": "pay",
+          "do": "If the Corp is given a choice to pay Archer's additional cost, it pays it: it forfeits Hostile Takeover and rezzes Archer. Everything finishes resolving. Read after Reanimation Protocol has fully resolved (snapshot b)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "decline-amazon",
+          "observe": "legal(pay)",
+          "equals": true,
+          "why": "The reading chosen: declining Amazon Industrial Zone's \"you may immediately rez it\" declines only that card's optional effect (CR 9.6.9, 9.6.9c). Reanimation Protocol's own instruction is still resolving, and CR 8.5.15 says of it: \"After the installation is complete, the Corp rezzes the card.\" So the Corp is now asked whether to pay Archer's additional cost (CR 1.16.4c), and it can: it has 1 agenda, and the rez cost is 4 - 10, set to 0 (CR 1.16.2a, 1.16.2f). Rejected reading: that the decline given to Amazon Industrial Zone also counts as declining Archer's additional cost under CR 1.16.4c for Reanimation Protocol's rez, so that nothing more is asked and Archer stays unrezzed. CR 1.16.4c is about one effect that directs a rez; two effects each offer a rez here, and declining one says nothing about the other. Note on order: the steps put Amazon Industrial Zone's offer before Reanimation Protocol's rez. By CR 9.1.2a an ability whose condition is met at step 8.5.16f resolves after the current instruction, and install and rez is one instruction (CR 8.5.15), so the rules also allow Reanimation Protocol's rez to be asked first. In either order the Corp is asked to rez through Reanimation Protocol, and the outcome after the last step is the same."
+        },
+        {
+          "at": "decline-amazon",
+          "observe": "chooser(pay)",
+          "equals": "corp",
+          "why": "CR 1.16.4c: \"the player is not forced to pay the additional cost.\" The player directed to rez is the Corp, and it is the Corp's agenda to forfeit."
+        },
+        {
+          "at": "decline-amazon",
+          "observe": "choice.source",
+          "equals": "Reanimation Protocol",
+          "why": "Not a README key: the title of the card whose effect the open choice belongs to. The rez now offered is the one in Reanimation Protocol's \"Install and rez 1 piece of ice from Archives\" (CR 8.5.15). Amazon Industrial Zone's offer has been declined and is over. Archer's text sets what the rez costs, but Reanimation Protocol is the effect that directs it (CR 1.16.4c, \"If an effect directs a player to install, rez, or play a card\")."
+        },
+        {
+          "at": "decline-amazon",
+          "observe": "rezzed(Archer)",
+          "equals": false,
+          "why": "The Corp declined Amazon Industrial Zone's rez, and Reanimation Protocol's rez has not been paid for yet (CR 8.1.2e: the card is turned faceup after the cost is paid)."
+        },
+        {
+          "at": "decline-amazon",
+          "observe": "zone(Archer)",
+          "equals": "ice:HQ",
+          "why": "CR 8.5.15: the card is installed normally first, and the installation is complete before either rez is offered (CR 8.5.16e, 8.5.16f)."
+        },
+        {
+          "at": "decline-amazon",
+          "observe": "count(Hostile Takeover,corp-score)",
+          "equals": 1,
+          "why": "The number of cards with that title in the zone. No cost has been paid: the Corp declined the only rez offered so far."
+        },
+        {
+          "at": "decline-amazon",
+          "observe": "corp.badPublicity",
+          "equals": 0,
+          "why": "Reanimation Protocol's second instruction, \"If you rezzed a piece of non-liability ice this way, take 1 bad publicity\", has not been reached. Hostile Takeover was in the score area from the start, so its \"When you score this agenda\" never happened."
+        },
+        {
+          "at": "decline-amazon",
+          "observe": "corp.credits",
+          "equals": 28,
+          "why": "30 - 2 (Reanimation Protocol's play cost, CR 8.6.7b) - 0 (install cost of ice with no ice already protecting HQ, CR 8.5.11a) = 28."
+        },
+        {
+          "at": "pay",
+          "observe": "rezzed(Archer)",
+          "equals": true,
+          "why": "The Corp pays the rez cost (0) and forfeits 1 agenda together (CR 1.16.10b), then turns Archer faceup (CR 8.1.2e), as Reanimation Protocol's \"Install and rez\" directs (CR 8.5.15)."
+        },
+        {
+          "at": "pay",
+          "observe": "count(Hostile Takeover,corp-score)",
+          "equals": 0,
+          "why": "1 - 1 = 0. Archer: \"As an additional cost to rez this ice, forfeit 1 agenda.\" CR 8.2.5 moves it out of the score area."
+        },
+        {
+          "at": "pay",
+          "observe": "count(Hostile Takeover,removed)",
+          "equals": 1,
+          "why": "CR 8.2.5: \"To forfeit an agenda is to move it from a player's score area to the removed-from-game zone.\""
+        },
+        {
+          "at": "pay",
+          "observe": "corp.score",
+          "equals": 0,
+          "why": "1 - 1 = 0. CR 8.2.5: \"its agenda points no longer contribute to that player's score.\""
+        },
+        {
+          "at": "pay",
+          "observe": "corp.badPublicity",
+          "equals": 1,
+          "why": "Reanimation Protocol: \"If you rezzed a piece of non-liability ice this way, take 1 bad publicity.\" Archer's subtypes are sentry and destroyer, not liability, and it was rezzed by Reanimation Protocol's own instruction (the Corp declined Amazon Industrial Zone's rez). 0 + 1 = 1."
+        },
+        {
+          "at": "pay",
+          "observe": "corp.credits",
+          "equals": 28,
+          "why": "28 - 0 = 28. Archer's rez cost is 4, lowered by the 10 the Corp put on the rez cost (CR 1.16.2f), and CR 1.16.2a: \"if the value determined by this process is less than 0, set the value to 0.\" Archer's first subroutine does not resolve outside an encounter, and Hostile Takeover is not scored."
+        },
+        {
+          "at": "pay",
+          "observe": "zone(Reanimation Protocol)",
+          "equals": "archives",
+          "why": "CR 8.6.7g: after its play abilities resolve, \"Trash the card\"."
+        }
+      ]
+    },
+    {
+      "id": "1.13.12-jemison-hosted-installed-ice",
+      "example": "1.13.12-jemison-hosted-installed-ice",
+      "confidence": "derived",
+      "rules": [
+        "1.13.2",
+        "1.13.9",
+        "1.13.12",
+        "1.15.2b",
+        "1.15.2c",
+        "1.18.2",
+        "4.6.5g",
+        "8.2.5",
+        "8.5.1",
+        "8.5.1a",
+        "8.1.2e",
+        "1.16.10b"
+      ],
+      "cards": [
+        "Jemison Astronautics: Sacrifice. Audacity. Success.",
+        "Awakening Center",
+        "Enforcer 1.0",
+        "Corporate Town",
+        "Hostile Takeover"
+      ],
+      "position": "The Corp's identity is Jemison Astronautics: Sacrifice. Audacity. Success. In the root of one remote server: Awakening Center, rezzed, with one unrezzed Enforcer 1.0 hosted on it, installed there by Awakening Center's own ability (\"You can install bioroid ice onto this upgrade at no install cost.\"). In the root of another remote server: Corporate Town, unrezzed. One Hostile Takeover (1 agenda point) is in the Corp's score area. The Corp has 10 credits. No card has an advancement counter. The Runner has no installed cards.",
+      "steps": [
+        {
+          "label": "rez",
+          "do": "The Corp rezzes Corporate Town, paying 1 credit and forfeiting Hostile Takeover as its additional cost. Jemison Astronautics's ability resolves, and the Corp is to choose the installed card that gets the advancement counters. Read at that choice, before it is answered (snapshot a)."
+        },
+        {
+          "label": "choose",
+          "do": "The Corp chooses Enforcer 1.0, if it may. Read after the ability has resolved (snapshot b)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "rez",
+          "observe": "installed(Enforcer 1.0)",
+          "equals": true,
+          "why": "CR 8.5.1a: \"Cards and counters can also be installed onto other cards if either the card being installed onto or the card or counter being installed has an ability allowing this. The relationship created this way is called hosting\". CR 1.13.2: \"The state of being hosted is distinct, but not exclusive from, the state of being installed.\" Awakening Center says \"install\", so the hosted Enforcer 1.0 is both hosted and installed (CR 4.6.5g)."
+        },
+        {
+          "at": "rez",
+          "observe": "zone(Enforcer 1.0)",
+          "equals": "hosted:Awakening Center",
+          "why": "It was installed onto Awakening Center and nothing has moved it. CR 4.6.5g: \"both the host card and the hosted card are in the play area\" (CR 1.13.12)."
+        },
+        {
+          "at": "rez",
+          "observe": "chooser(choose)",
+          "equals": "corp",
+          "why": "Jemison Astronautics: \"Whenever you forfeit an agenda, place X advancement counters on 1 installed card.\" The Corp controls the ability and resolves its instruction."
+        },
+        {
+          "at": "rez",
+          "observe": "legal(choose)",
+          "equals": true,
+          "why": "Jemison Astronautics asks only for \"1 installed card\". Enforcer 1.0 is installed though hosted (CR 1.13.2, 8.5.1a), and CR 1.15.2c makes installed cards valid targets. Being unrezzed, being ice, or not being advanceable does not matter: CR 1.18.2, \"Resolving an instruction that directly places an advancement counter onto a card is not the same as advancing a card.\""
+        },
+        {
+          "at": "rez",
+          "observe": "targets",
+          "equals": [
+            "Awakening Center",
+            "Corporate Town",
+            "Enforcer 1.0"
+          ],
+          "why": "Not a README key: the titles of the cards the Corp may choose for the counters, in alphabetical order. They are the Corp's three installed cards. Awakening Center and Corporate Town are installed in roots, and Corporate Town is installed whether or not it has been turned faceup yet (CR 8.1.2e). Enforcer 1.0 is installed onto Awakening Center (CR 1.13.2, 8.5.1a). The identity is never installed (CR 8.5.1: \"Events, operations, and identities are never installed\"), and the forfeited Hostile Takeover is removed from the game (CR 8.2.5). The Runner has no installed cards."
+        },
+        {
+          "at": "rez",
+          "observe": "count(Hostile Takeover,removed)",
+          "equals": 1,
+          "why": "The number of cards with that title removed from the game. The forfeit is the cost that met Jemison Astronautics's condition, so it has been paid (CR 8.2.5, 1.16.10b)."
+        },
+        {
+          "at": "choose",
+          "observe": "counters(Enforcer 1.0,advancement)",
+          "equals": 2,
+          "why": "Jemison Astronautics: \"X is equal to the agenda point value of the forfeited agenda plus 1.\" Hostile Takeover is worth 1, so X = 1 + 1 = 2, all on the one chosen card (Jemison ruling of 2024-05-03: \"all the advancement tokens must be placed on the same card\")."
+        },
+        {
+          "at": "choose",
+          "observe": "counters(Awakening Center,advancement)",
+          "equals": 0,
+          "why": "The counters go on the chosen card, Enforcer 1.0, not on its host. CR 1.13.9: \"Host relationships are not transitive.\""
+        },
+        {
+          "at": "choose",
+          "observe": "counters(Corporate Town,advancement)",
+          "equals": 0,
+          "why": "Jemison Astronautics places the counters on 1 installed card, and the Corp chose Enforcer 1.0."
+        },
+        {
+          "at": "choose",
+          "observe": "zone(Enforcer 1.0)",
+          "equals": "hosted:Awakening Center",
+          "why": "Placing counters on a card does not move it or end its hosting (CR 1.13.12 ends hosting only when the hosted object moves to another zone or host)."
+        },
+        {
+          "at": "choose",
+          "observe": "rezzed(Enforcer 1.0)",
+          "equals": false,
+          "why": "Nothing rezzed it. Only Corporate Town was rezzed, and the one agenda went to its additional cost."
+        },
+        {
+          "at": "choose",
+          "observe": "rezzed(Corporate Town)",
+          "equals": true,
+          "why": "The Corp paid its rez cost of 1 and its additional cost together (CR 1.16.10b), so it is turned faceup (CR 8.1.2e)."
+        },
+        {
+          "at": "choose",
+          "observe": "corp.credits",
+          "equals": 9,
+          "why": "10 - 1 (Corporate Town's rez cost) = 9. Hostile Takeover's \"When you score this agenda\" does not apply to a forfeit."
+        },
+        {
+          "at": "choose",
+          "observe": "corp.score",
+          "equals": 0,
+          "why": "1 - 1 = 0. CR 8.2.5: \"its agenda points no longer contribute to that player's score.\""
         }
       ]
     }

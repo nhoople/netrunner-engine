@@ -9,17 +9,18 @@ import { withCharacteristics } from "../visibility/facedown.js";
 import type { Primitive } from "../../effects/ir/primitive.js";
 import { revealCards } from "../visibility/reveal.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
-import { noteRunnerClickDuringRun } from "../turnAndActions/clickHooks.js";
+import {
+  noteRunnerClickLose,
+  noteRunnerClickSpend,
+  takeLostClicks,
+  takeSpentClicks,
+} from "../turnAndActions/clickHooks.js";
 import { iceAtRunnerPosition } from "../uninstallAndPosition/runPosition.js";
 import { log } from "../setupAndEnd/createGame.js";
 import { dealDamage } from "../damageAndPrevention/damage.js";
-import {
-  moveForfeitedAgendaOutOfGame,
-  removeCardFromCurrentZone,
-} from "../turnAndActions/scoring.js";
+import { forfeitAgenda } from "../turnAndActions/forfeit.js";
 import { enterSetAside, moveCard } from "../zones.js";
 import {} from "../hostingAndTrash/trashHooks.js";
-import { noteStoredConditionals } from "../triggers/storedConditionalHooks.js";
 import { onTrashAbility } from "../cardFlags/cardDeclarations.js";
 import type { CardInstance } from "../types/card.js";
 import type { CostSpec, PaidAbility } from "../types/abilities.js";
@@ -666,13 +667,14 @@ export function payCost(
   openedBy: string,
   source?: CardInstance,
 ): void {
-  const p = side === "corp" ? state.corp : state.runner;
   withCostCheckpoint(state, openedBy, () => {
-    p.clicks -= cost.clicks ?? 0;
+    const spent = cost.clicks ?? 0;
+    // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: spending 0 clicks changes nothing
+    if (spent > 0) takeSpentClicks(state, side, spent);
     // CR 1.11.3b: a lost click reduces the clicks but is not spent.
     const lost = cost.loseClicks ?? 0;
     if (lost > 0) {
-      p.clicks -= lost;
+      takeLostClicks(state, side, lost);
       log(
         state,
         `${side === "corp" ? "Corp" : "Runner"} loses ${lost} [click] as a cost (CR ${CR.spendClicks.number}).`,
@@ -685,8 +687,11 @@ export function payCost(
     });
     // The whole cost is paid at once (CR 1.16.1), so what a spent or lost
     // click sets off comes after the credits (CR 1.16.3).
-    if (side === "runner" && (cost.clicks ?? 0) + lost > 0) {
-      noteRunnerClickDuringRun(state);
+    // An ability with [click] in its trigger cost is an action.
+    if (side === "runner" && spent > 0) {
+      noteRunnerClickSpend(state, { forAction: true });
+    } else if (side === "runner" && lost > 0) {
+      noteRunnerClickLose(state, { abilityCost: true });
     }
     if (source && (cost.virusCounters ?? 0) > 0) {
       source.virusCounters =
@@ -941,47 +946,13 @@ export function payCost(
         1,
         "first",
       )[0];
-      if (id) forfeitAgendaAsCost(state, id);
+      // Stryker disable next-line ConditionalExpression: equivalent: `forfeitAgenda` does nothing without a card
+      if (id) forfeitAgenda(state, id);
     }
     if (cost.forfeitSelf && source) {
-      forfeitAgendaAsCost(state, source.id);
+      forfeitAgenda(state, source.id);
     }
   });
-}
-
-/**
- * Forfeit a scored agenda to pay a cost: it is removed from the game, not
- * trashed, and its points no longer count (CR 8.2.5, 4.9.3). A "when you
- * forfeit" ability is noted after the move, and the cost checkpoint marks
- * and resolves it (CR 1.16.3, 9.6.6), still active in its new zone
- * (CR 9.1.8g). Only an agenda in the Corp's score area is active; one in
- * the Runner's score area is not (CR 3.2.3).
- */
-function forfeitAgendaAsCost(state: GameState, id: string): void {
-  const card = state.cards[id];
-  if (!card) return;
-  const triggers =
-    state.corp.scoreArea.includes(id) &&
-    !!card.onForfeit &&
-    !abilitiesSuppressed(state, id);
-  removeCardFromCurrentZone(state, id);
-  moveForfeitedAgendaOutOfGame(state, id);
-  log(
-    state,
-    `Forfeit ${card.title} as a cost: it is removed from the game (CR ${CR.forfeit.number}).`,
-  );
-  if (triggers) {
-    noteStoredConditionals(state, [
-      {
-        abilityKey: "on-forfeit",
-        sourceId: id,
-        controller: "corp",
-        mandatory: true,
-        effectKey: "onForfeit",
-        logLine: `${card.title} becomes pending — forfeited.`,
-      },
-    ]);
-  }
 }
 
 /**

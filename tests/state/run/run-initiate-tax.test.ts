@@ -259,3 +259,24 @@ describe("a run event's effects as its run begins (CR 6.9.1c)", () => {
     expect(other.run!.blankIdentities).toBeFalsy();
   });
 });
+
+describe("a click spent as an additional cost to run is a click the Runner spends (Sundew, CR 1.16.10)", () => {
+  /** Sundew rezzed in a remote; `ruhr`: Ruhr Valley rezzed in HQ's root. */
+  function runOnHq(ruhr: boolean): GameState {
+    const s = board();
+    rezzed(s, "sundew", `server:${newRemote(s)}:root`, "sun");
+    if (ruhr) rezzed(s, "ruhr-valley", "server:hq:root", "ruhr");
+    s.corp.credits = 5;
+    s.turn.runnerClicksSpentThisTurn = 0;
+    expect(start(s, "hq").ok).toBe(true);
+    return s;
+  }
+
+  it("Ruhr Valley's click, the first of the turn, gives the Corp Sundew's 2 credits", () => {
+    expect(runOnHq(true).corp.credits).toBe(7);
+  });
+
+  it("with no click to pay for the run, Sundew gives nothing", () => {
+    expect(runOnHq(false).corp.credits).toBe(5);
+  });
+});
