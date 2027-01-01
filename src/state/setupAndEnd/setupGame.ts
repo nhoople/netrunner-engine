@@ -110,6 +110,7 @@ export function setupGame(options: SetupGameOptions): GameState {
       stopAfterFirstCycle: false,
       ...(options.log === false ? { log: false } : {}),
     },
+    // Stryker disable next-line LogicalOperator,StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
     options.label ?? "Game set up (CR 1.6).",
   );
 

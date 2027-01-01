@@ -79,6 +79,11 @@ describe("setting up a game (CR 1.6)", () => {
     expect(s.timingKey).toBe("opening.corpMulligan");
   });
 
+  it("is won at 7 agenda points, or at the number the host gives for a shorter game (CR 1.7.2a, 10.3.1c)", () => {
+    expect(setup().config.agendaPointsToWin).toBe(7);
+    expect(setup({ agendaPointsToWin: 6 }).config.agendaPointsToWin).toBe(6);
+  });
+
   it("moves every card with moveCard: each deck card to its deck, then each starting hand from the top (CR 1.6.5, 1.6.6)", () => {
     const s = setup();
     const moves = eventsOf(s).filter((e) => e.kind === "move_card");

@@ -36,6 +36,7 @@ export function forfeitAgenda(state: GameState, id: string): void {
     // Stryker disable next-line ConditionalExpression,LogicalOperator: equivalent: an ability that is blank or has no effect resolves to nothing
     !!card.onForfeit && !abilitiesSuppressed(state, id);
   state.lastForfeitedAgendaPoints = worth;
+  // Stryker disable next-line OptionalChaining: equivalent: every agenda in a score area has a printed card
   state.lastForfeitedPrintedAgendaPoints = def?.agendaPoints ?? 0;
   state.lastForfeitedAdvancementRequirement = card.advancementRequirement ?? 0;
   removeCardFromCurrentZone(state, id);
