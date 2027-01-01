@@ -1692,7 +1692,7 @@
     "rashida-jaheem#1": 5,
     "ravana-1-0#0": 5,
     "ravana-1-0#1": 5,
-    "raymond-flint#1": 42,
+    "raymond-flint#1": 43,
     "read-write-share#1": 23,
     "read-write-share#2": 23,
     "read-write-share#3": 3,
@@ -18620,7 +18620,7 @@
         "class": "conditional",
         "name": "Whenever the Corp takes bad publicity, breach HQ. You cannot access cards in the root of HQ during this breach.",
         "area": "area 8",
-        "tests": 42,
+        "tests": 43,
         "sweeps": 0
       },
       {
