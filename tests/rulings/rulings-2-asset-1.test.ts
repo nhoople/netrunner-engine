@@ -615,7 +615,7 @@ describe("Cerebral Overwriter", () => {
 // ---------------------------------------------------------------------------
 
 describe("Allele Repression", () => {
-  it.skip("Allele Repression: it can add itself to HQ as its own ability resolves (ruling 2; filed, area 13, CR 8.8.4: it cannot add itself to HQ as its ability resolves)", () => {
+  it("Allele Repression: it can add itself to HQ as its own ability resolves (ruling 2; CR 9.5.5, 1.15.2)", () => {
     let s = newGame({ hq: ["allele-repression"] });
     s = corpInstall(s, "allele-repression-1", "new");
     s = rez(s, "allele-repression-1");

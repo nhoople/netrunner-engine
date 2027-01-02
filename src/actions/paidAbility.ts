@@ -102,6 +102,10 @@ import {
   fireOnFirstHardwareUseDuringRunEachTurn,
   fireOnFirstResourcePaidAbilityEachTurn,
 } from "../state/triggers/miscConditionalHooks.js";
+import {
+  effectActsOnHostedCards,
+  effectUsesOwnCounters,
+} from "./usesHosted.js";
 import { fireSiAfterPaidAbilityClicks } from "../effects/turnAndActions/turnAndActionKinds.js";
 
 function fail(error: string, cites: RuleCite[]): ApplyResult {
@@ -194,53 +198,22 @@ export function noteHardwareUsedDuringRun(
 }
 
 /**
- * Every counter on the source is set aside as a [trash] cost is paid,
- * whatever the ability does (CR 9.5.5). The rule asks for it only when the
- * ability refers to them, but a list of the effects that do misses the next
- * card, and counters no ability counts go to the bank all the same.
+ * The counters on the source are set aside as a [trash] cost is paid, when
+ * the ability uses them or the cards hosted there (CR 9.5.5: "any hosted cards
+ * and counters").
  */
 function armTrashSetAsideCounters(
   state: GameState,
   card: CardInstance,
   cost: CostSpec,
+  effect: unknown,
 ): void {
   state.pendingTrashSetAsideCounters = undefined;
   // Stryker disable next-line ConditionalExpression: equivalent: only paying a cost that trashes the card reads what is noted here
   if (!cost.trashSelf) return;
+  if (!effectUsesOwnCounters(effect) && !effectActsOnHostedCards(effect))
+    return;
   state.pendingTrashSetAsideCounters = { sourceId: card.id };
-}
-
-/**
- * Kinds that act on the source's hosted cards. A [trash] cost sets those
- * cards aside instead of leaving them for the hosted-card checkpoint (CR 9.5.5):
- * Street Peddler, Read-Write Share, Bookmark.
- */
-const HOSTED_CARD_KINDS = new Set([
-  "install_hosted",
-  "shuffle_hosted_cards_into_stack",
-  "add_all_hosted_to_grip",
-]);
-
-function effectActsOnHostedCards(effect: unknown): boolean {
-  return effectTreeHas(effect, (node) =>
-    HOSTED_CARD_KINDS.has((node as { kind?: string }).kind ?? ""),
-  );
-}
-
-function effectTreeHas(
-  effect: unknown,
-  match: (node: object) => boolean,
-): boolean {
-  const seen = new Set<object>();
-  const walk = (node: unknown): boolean => {
-    if (!node || typeof node !== "object") return false;
-    if (seen.has(node)) return false;
-    seen.add(node);
-    if (Array.isArray(node)) return node.some(walk);
-    if (match(node)) return true;
-    return Object.values(node as Record<string, unknown>).some(walk);
-  };
-  return walk(effect);
 }
 
 function armTrashSetAsideHosted(
@@ -1068,7 +1041,7 @@ export function usePaidAbility(
     return fail(pre.error, pre.cites);
   }
 
-  armTrashSetAsideCounters(state, card, cost);
+  armTrashSetAsideCounters(state, card, cost, ability.effect);
   armTrashSetAsideHosted(state, card, cost, ability.effect);
   const choiceBeforeCost = state.pendingChoice;
   const thisServer = serverBeforeTrashCost(state, card, cost);

@@ -47,7 +47,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.12 | Objects | area 2 |  | 93 | 266 | 88 |
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 168 | 414 | 119 |
 | 1.14 | Ownership and Control | area 11 |  | 117 | 379 | 141 |
-| 1.15 | Targets | area 11 |  | 89 | 570 | 162 |
+| 1.15 | Targets | area 11 |  | 89 | 571 | 162 |
 | 1.16 | Costs | area 11 | 1.16.6b → area 5 | 509 | 1894 | 348 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 49 | 138 | 57 |
 | 1.18 | Advancing Cards | area 12 |  | 30 | 167 | 49 |
@@ -119,12 +119,12 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 491 | 1717 | 267 |
 | 8.6 | Playing Events and Operations | area 11 |  | 127 | 237 | 62 |
 | 8.7 | Searching for Cards | area 13 |  | 251 | 578 | 84 |
-| 8.8 | Swapping Cards | area 3 |  | 103 | 257 | 49 |
+| 8.8 | Swapping Cards | area 3 |  | 103 | 256 | 48 |
 | 9.1 | General | fidelity |  | 167 | 523 | 139 |
 | 9.2 | Timing and Priority | fidelity |  | 251 | 756 | 200 |
 | 9.3 | Interpreting Card Text | fidelity |  | 101 | 275 | 104 |
 | 9.4 | Static Abilities | standardization |  | 12 | 73 | 16 |
-| 9.5 | Paid Abilities | area 11 |  | 150 | 204 | 67 |
+| 9.5 | Paid Abilities | area 11 |  | 150 | 206 | 67 |
 | 9.6 | Conditional Abilities | fidelity |  | 324 | 857 | 193 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 9 | 2 |
 | 9.8 | Subroutines | area 11 |  | 55 | 128 | 24 |
@@ -134,7 +134,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.12 | Other Rules and Terminology | standardization |  | 209 | 742 | 166 |
 | 10.1 | General | reference |  | 28 | 77 | 37 |
 | 10.2 | Information | area 4 |  | 474 | 1844 | 328 |
-| 10.3 | Checkpoints | fidelity |  | 314 | 506 | 134 |
+| 10.3 | Checkpoints | fidelity |  | 315 | 506 | 134 |
 | 10.4 | Damage | area 9 |  | 49 | 166 | 66 |
 | 10.5 | Tags | area 15 |  | 23 | 67 | 22 |
 | 10.6 | Bad Publicity | area 15 |  | 17 | 101 | 33 |

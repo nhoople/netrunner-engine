@@ -578,8 +578,8 @@ const SET_ASIDE = [
 ] as const;
 
 /**
- * A [trash] cost sets aside the counters on its source, until the ability
- * finishes resolving (CR 9.5.5). They come off before the card moves: an
+ * A [trash] cost sets aside the counters on its source when the ability uses
+ * them, until it finishes resolving (CR 9.5.5). They come off before the card moves: an
  * ability met by the trash (Ob Superheavy Logistics) has its own checkpoint,
  * which would send counters on a card in Archives to the bank (CR 10.3.1l),
  * and it cannot interact with the ones set aside. A card with none leaves

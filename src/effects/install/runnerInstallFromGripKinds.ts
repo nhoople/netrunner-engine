@@ -6,6 +6,7 @@
  * a card is offered exactly when it can be installed.
  */
 import { removeCounters } from "../../state/counters/counters.js";
+import { powerCountersOnSource } from "../../state/counters/powerCounters.js";
 import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import type { GameState } from "../../state/types/game.js";
 import { type EffectCtx, type EvalResult, evalEffect } from "../eval.js";
@@ -660,7 +661,7 @@ export function applyRunnerInstallFromGripKindsWhenSourceExists(
       // DaVinci: "install a card from your grip with an install cost equal
       // to or less than the number of power counters on DaVinci, ignoring
       // its install cost".
-      const counters = source.powerCounters ?? 0;
+      const counters = powerCountersOnSource(state, sourceId);
       const spec: RunnerEffectInstall = {
         from: "grip",
         ignoreCosts: "install",

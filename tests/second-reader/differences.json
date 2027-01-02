@@ -2605,31 +2605,6 @@
   },
   {
     "batch": "area-12",
-    "case": "davinci-trash",
-    "observations": [
-      {
-        "key": "probe-imp::legal(probe-imp)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "install::installed(Imp)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "install::counters(Imp,virus)",
-        "expected": 2,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.5.5",
-    "area": "area 12",
-    "note": "DaVinci is trashed as the cost, but its counters still count for its own ability, so Imp can be installed. The engine counts 0."
-  },
-  {
-    "batch": "area-12",
     "case": "gorman-basic-clicks",
     "observations": [
       {

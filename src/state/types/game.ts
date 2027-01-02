@@ -274,8 +274,8 @@ export interface GameState {
   /** When true, skip trash-prevent interrupt (accepting pending trash). */
   suppressTrashPrevent?: boolean;
   /**
-   * The card whose trash-self cost is about to be paid for its own ability:
-   * the cost sets its counters aside (CR 9.5.5).
+   * The card whose trash-self cost is about to be paid for its own ability,
+   * which uses its counters: the cost sets them aside (CR 9.5.5).
    */
   pendingTrashSetAsideCounters?: { sourceId: string };
   /** Virus counters set aside for the trash ability that is resolving. */

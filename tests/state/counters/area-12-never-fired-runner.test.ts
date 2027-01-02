@@ -206,7 +206,7 @@ describe("DaVinci (CR 9.5.5, 1.9.5h)", () => {
     expect(optionWith(s, "medium-1")).toBeUndefined();
   });
 
-  it.skip("its [trash] installs a grip card costing up to the 2 counters it had, ignoring the install cost (CR 9.5.5) (filed, area 12, CR 9.5.5: the engine counts 0 counters once it is trashed)", () => {
+  it("its [trash] installs a grip card costing up to the 2 counters it had, ignoring the install cost (CR 9.5.5)", () => {
     const { before, s } = used();
     expect(optionWith(s, "imp-1")).toBeDefined();
     const after = choose(s, "imp-1");

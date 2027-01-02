@@ -4,7 +4,7 @@
  * the source are set aside as the trigger cost is paid, and are "still
  * considered 'hosted' for purposes of this ability").
  *
- * The first test reads the printed text of the whole card pool, so that a new
+ * The first two tests read the printed text of the whole card pool, so that a new
  * card of this kind fails here until a test plays its ability. The rest are
  * the cards no other file plays. Each position is reached by legal play; the
  * Corp's credits are set once, since how it got them is not the point.
@@ -12,6 +12,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { effectUsesOwnCounters } from "../../../src/actions/usesHosted.js";
+import { getCardDef, getPublicView } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import {
   act,
@@ -19,8 +21,13 @@ import {
   corpInstall,
   endTurn,
   newGame,
+  play,
   rez,
+  toCorpAction,
+  toRunnerAction,
+  runnerInstall,
 } from "../../helpers/game.js";
+import { step } from "../../helpers/walk.js";
 
 const ROOT = join(import.meta.dirname, "../../..");
 const PRINTED = join(ROOT, "vendor/cards-data/print/printed");
@@ -124,7 +131,24 @@ function advanced(defId: string, n: number): GameState {
 const use = (s: GameState, defId: string, abilityId: string): GameState =>
   act(s, { type: "use_paid_ability", cardId: `${defId}-1`, abilityId });
 
+/** The cards in the pool whose [trash] ability the engine sets counters aside for. */
+function engineSetsAsideFor(): string[] {
+  return readdirSync(PRINTED)
+    .map((file) => file.replace(/\.json$/, ""))
+    .filter((cardId) =>
+      (getCardDef(cardId).paidAbilities ?? []).some(
+        (ability) =>
+          ability.cost?.trashSelf && effectUsesOwnCounters(ability.effect),
+      ),
+    )
+    .sort();
+}
+
 describe("CR 9.5.5: a card's own [trash] ability gets the counters on the card", () => {
+  it("the engine sets counters aside for the cards whose printed ability uses them, and for no other", () => {
+    expect(engineSetsAsideFor()).toEqual(ownCounterTrashCards());
+  });
+
   it("every card in the pool with such an ability has a test that uses it", () => {
     expect(ownCounterTrashCards()).toEqual(Object.keys(PLAYED_IN).sort());
     for (const [cardId, [named, file]] of Object.entries(PLAYED_IN)) {
@@ -194,4 +218,54 @@ describe("CR 9.5.5: a card's own [trash] ability gets the counters on the card",
       expect(s.cards[ID]!.powerCounters ?? 0).toBe(0);
     },
   );
+});
+
+describe("CR 9.5.5: a [trash] ability that does not use its card's counters", () => {
+  it("Ronin's counters are gone by the time the Runner answers its 3 net damage, not set aside", () => {
+    let s = newGame({
+      hq: ["ronin"],
+      rd: Array<string>(12).fill("hedge-fund"),
+      grip: ["feedback-filter", ...Array<string>(4).fill("sure-gamble")],
+    });
+    s = advance(
+      advance(corpInstall(s, "ronin-1", "new"), "ronin-1"),
+      "ronin-1",
+    );
+    s = toCorpAction(runnerInstall(endTurn(s), "feedback-filter-1"));
+    s = rez(advance(advance(s, "ronin-1"), "ronin-1"), "ronin-1");
+    expect(s.cards["ronin-1"]!.advancementCounters).toBe(4);
+    const grip = s.runner.hand.length;
+    s = use(s, "ronin", getCardDef("ronin").paidAbilities![0]!.id);
+    expect(s.corp.discardPile).toContain("ronin-1");
+    // Feedback Filter may prevent the damage, so the ability is still resolving.
+    expect(s.runner.hand).toHaveLength(grip);
+    for (const seat of ["corp", "runner"] as const)
+      expect(getPublicView(s, seat).countersSetAside, seat).toEqual([]);
+    expect(s.cards["ronin-1"]!.advancementCounters ?? 0).toBe(0);
+    s = step(s, { type: "accept_damage" });
+    expect(s.runner.hand).toHaveLength(grip - 3);
+  });
+});
+
+describe("CR 9.5.5: an ability that uses the hosted cards sets aside the counters too", () => {
+  it("Street Peddler's virus counters from Contaminate are set aside while the Runner picks a card to install", () => {
+    let s = newGame({
+      hq: Array<string>(5).fill("hedge-fund"),
+      grip: ["street-peddler", "contaminate"],
+      stack: Array<string>(12).fill("imp"),
+    });
+    s = runnerInstall(toRunnerAction(endTurn(s)), "street-peddler-1");
+    s = play(s, "contaminate-1");
+    expect(s.cards["street-peddler-1"]!.virusCounters).toBe(3);
+    s = use(s, "street-peddler", "street-peddler-install");
+    expect(s.runner.discardPile).toContain("street-peddler-1");
+    expect(s.pendingChoice?.sourceId).toBe("street-peddler-1");
+    for (const seat of ["corp", "runner"] as const)
+      expect(
+        getPublicView(s, seat).countersSetAside.map(
+          ({ type, count }) => `${count} ${type}`,
+        ),
+        seat,
+      ).toEqual(["3 virus"]);
+  });
 });
