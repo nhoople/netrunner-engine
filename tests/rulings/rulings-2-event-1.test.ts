@@ -2021,7 +2021,7 @@ describe("Surge", () => {
     ).toBe(true);
   });
 
-  it.skip("Surge: can be played on a faceup program that got virus counters from Contaminate this turn (filed, area 12, CR 1.2.1: Surge does not count virus counters placed by Contaminate)", () => {
+  it("Surge: can be played on a faceup program that got virus counters from Contaminate this turn (CR 1.2.1)", () => {
     // Apex's facedown install is declined and Datasucker is installed faceup.
     let s = newGame({
       runnerIdentity: "apex-invasive-predator",

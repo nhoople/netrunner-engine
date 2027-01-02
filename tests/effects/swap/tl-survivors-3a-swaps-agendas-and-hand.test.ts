@@ -514,7 +514,7 @@ describe("Allele Repression: one swap between HQ and Archives for each hosted ad
     );
     expect(anyOrder(s.corp.hand)).toEqual(anyOrder(hq.map((d) => `${d}-1`)));
     expect(anyOrder(s.corp.discardPile)).toEqual(DISCARDED);
-    expect(s.cards[ALLELE]?.advancementCounters).toBe(tokens);
+    expect(s.cards[ALLELE]?.advancementCounters ?? 0).toBe(tokens);
     return s;
   }
   const HQ = ["hedge-fund", "ice-wall", "pad-campaign"];

@@ -53,7 +53,7 @@
       "takes a cost": 2
     },
     "src/effects/hostingAndTrash/corpInstalledTrashKinds.ts": {
-      "takes a cost": 2
+      "takes a cost": 3
     },
     "src/effects/hostingAndTrash/runnerHandAndDeckTrashKinds.ts": {
       "takes a cost": 3
@@ -176,5 +176,12 @@
       "asks credits": 1
     }
   },
-  "raised": []
+  "raised": [
+    {
+      "file": "src/effects/hostingAndTrash/corpInstalledTrashKinds.ts",
+      "kind": "takes a cost",
+      "date": "2027-01-02",
+      "reason": "ZATO City Grid's \"you may trash this ice to resolve that subroutine\" is a nested cost (CR 1.16.11a), so it gets the checkpoint after a cost (CR 10.3.4), which returns the ice's counters to the bank before the subroutine reads them."
+    }
+  ]
 }

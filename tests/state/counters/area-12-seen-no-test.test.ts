@@ -113,7 +113,7 @@ describe("an installed asset with counters is hosted on Cupellation (CR 1.13.2b,
     return access(toCorpAction(s), LUANA);
   }
 
-  it.skip("Rex Campaign loses its 3 power counters: it is uninstalled and has none on Cupellation (filed, area 12, CR 10.3.1g: it keeps all 3)", () => {
+  it("Rex Campaign loses its 3 power counters: it is uninstalled and has none on Cupellation (CR 10.3.1g)", () => {
     const s = rexAccessed();
     expect(power(s, REX)).toBe(3);
     const after = host(s, REX);
@@ -122,7 +122,7 @@ describe("an installed asset with counters is hosted on Cupellation (CR 1.13.2b,
     expect(power(after, REX)).toBe(0);
   });
 
-  it.skip("Marilyn Campaign loses its 8 credits: it is uninstalled and has none on Cupellation (filed, area 12, CR 10.3.1g: it keeps all 8)", () => {
+  it("Marilyn Campaign loses its 8 credits: it is uninstalled and has none on Cupellation (CR 10.3.1g)", () => {
     const s = access(
       rez(
         corpInstall(

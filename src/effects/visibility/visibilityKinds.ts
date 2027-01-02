@@ -3,8 +3,8 @@
  * cards faceup or facedown. The kind registry (`applyCoreKinds`) dispatches
  * here.
  */
+import { removeCounters } from "../../state/counters/counters.js";
 import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
-import { removePowerCounters } from "../../state/counters/powerCounters.js";
 import { placeRecurringCredits } from "../../state/keywordsAndCredits/recurringCredits.js";
 import {
   canPayForAbility,
@@ -1234,7 +1234,7 @@ export function applyVisibilityKinds(
         log(state, `Lakshmi Smartfabrics — not enough power counters.`);
         return { ok: true };
       }
-      removePowerCounters(state, source, x);
+      removeCounters(state, source.id, "power", x);
       const defId = card.defId ?? id;
       state.turn.bfCannotStealAgendaDefIds = [
         ...(state.turn.bfCannotStealAgendaDefIds ?? []),

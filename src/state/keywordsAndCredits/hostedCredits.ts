@@ -1,4 +1,5 @@
 /** Credits hosted on the source of a resolving ability (CR 9.5.5). */
+import { removeCounters } from "../counters/counters.js";
 import type { GameState } from "../types/game.js";
 
 /**
@@ -25,6 +26,6 @@ export function removeCreditsFromSource(
   const taken = Math.min(amount, have);
   const aside = state.resolvingSetAsideCredits;
   if (aside?.sourceId === sourceId) aside.count = have - taken;
-  else state.cards[sourceId]!.hostedCredits = have - taken;
+  else removeCounters(state, sourceId, "credit", taken);
   return taken;
 }

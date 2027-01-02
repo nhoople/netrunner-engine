@@ -2,6 +2,7 @@
  * Writes that tests/state/direct-writes.ts must see, for the scanner check in
  * tests/state/procedure-write-guard.test.ts. Not imported by anything.
  */
+import type { CounterField } from "../../src/state/types/card.js";
 import type { GameState } from "../../src/state/types/game.js";
 
 export function sampleWrites(state: GameState): void {
@@ -24,19 +25,29 @@ export function sampleWrites(state: GameState): void {
   // Bad publicity given or removed by hand, not through badPublicity.ts.
   state.corp.badPublicity = (state.corp.badPublicity ?? 0) + 1;
   state.corp.badPublicity = 0;
-  // Power counters placed or removed by hand, not through powerCounters.ts.
-  state.cards["sample"]!.powerCounters =
-    (state.cards["sample"]!.powerCounters ?? 0) + 1;
-  state.cards["sample"]!.powerCounters = 0;
+  // Counters placed or removed by hand, not through counters.ts.
+  const card = state.cards["sample"]!;
+  card.advancementCounters = (card.advancementCounters ?? 0) + 1;
+  card.advancementCounters = 0;
+  card.powerCounters = (card.powerCounters ?? 0) + 1;
+  card.powerCounters = 0;
+  card.virusCounters = (card.virusCounters ?? 0) + 1;
+  card.virusCounters = 0;
+  card.agendaCounters = (card.agendaCounters ?? 0) + 1;
+  card.agendaCounters = 0;
+  card.badPublicityCounters = (card.badPublicityCounters ?? 0) + 1;
+  card.badPublicityCounters = 0;
+  card.hostedCredits = (card.hostedCredits ?? 0) + 1;
+  card.hostedCredits = 0;
+  // The same through a computed key.
+  const key = "powerCounters" as CounterField;
+  card[key] = 1;
   // Credits gained by hand, not through gainCredits.
   state.corp.credits += 1;
   // Clicks taken by hand, not through clickHooks.ts.
   state.runner.clicks -= 1;
   // Clicks gained are not counted.
   state.corp.clicks += 1;
-  // Credits placed on a card are not counted.
-  state.cards["sample"]!.hostedCredits =
-    (state.cards["sample"]!.hostedCredits ?? 0) + 1;
   // An untracked property on an untracked type is not counted.
   const view = { label: "" };
   view.label = "x";

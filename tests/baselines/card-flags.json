@@ -10519,7 +10519,7 @@
       "setVia": [],
       "readers": [
         {
-          "site": "src/state/triggers/storedTriggers.ts#fireFirstAdvancementOnServer",
+          "site": "src/state/triggers/storedTriggers.ts#noteAdvancementPlacedInRoot",
           "kinds": []
         }
       ],
@@ -21790,6 +21790,10 @@
           "kinds": []
         },
         {
+          "site": "src/state/keywordsAndCredits/costs.ts#setAsideCounters.noteSetAside",
+          "kinds": []
+        },
+        {
           "site": "src/state/keywordsAndCredits/creditSources.ts#creditSources",
           "kinds": []
         },
@@ -22114,11 +22118,11 @@
           "kinds": []
         },
         {
-          "site": "src/state/triggers/storedTriggers.ts#fireFirstAdvancementOnServer",
+          "site": "src/state/triggers/storedTriggers.ts#fireWouldTakeBadPublicity",
           "kinds": []
         },
         {
-          "site": "src/state/triggers/storedTriggers.ts#fireWouldTakeBadPublicity",
+          "site": "src/state/triggers/storedTriggers.ts#noteAdvancementPlacedInRoot",
           "kinds": []
         },
         {
@@ -23709,6 +23713,10 @@
         },
         {
           "site": "src/state/counters/advanceable.ts#mayAdvanceInstalledCard",
+          "kinds": []
+        },
+        {
+          "site": "src/state/counters/counters.ts#noteVirusCounterPlaced",
           "kinds": []
         },
         {

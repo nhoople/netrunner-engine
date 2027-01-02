@@ -5,6 +5,7 @@
  * functions only record which conditions were met; the checkpoint after the
  * instruction makes those abilities pending together (CR 9.2.8b, 10.3.1a).
  */
+import { placeCounters, removeCounters } from "../counters/counters.js";
 import { recountBadPublicitySubs } from "../continuous/badPublicitySubs.js";
 import {
   abilitiesSuppressed,
@@ -199,7 +200,7 @@ export function hostBadPublicity(
   // Stryker disable next-line ConditionalExpression: equivalent: with none to move it would only write a log line
   if (hosted === 0) return;
   changeBadPublicity(state, -hosted);
-  card.badPublicityCounters = (card.badPublicityCounters ?? 0) + hosted;
+  placeCounters(state, card.id, "bad_publicity", hosted);
   log(
     state,
     `Host ${hosted} bad publicity on ${card.title} → hosted ${card.badPublicityCounters}; player BP ${state.corp.badPublicity}.`,
@@ -216,7 +217,7 @@ export function takeHostedBadPublicity(
   const taken = Math.max(0, Math.min(amount, have));
   // Stryker disable next-line ConditionalExpression: equivalent: with none hosted it would only write a log line
   if (taken === 0) return;
-  card.badPublicityCounters = have - taken;
+  removeCounters(state, card.id, "bad_publicity", taken);
   log(state, `Take ${taken} bad publicity hosted on ${card.title}.`);
   takeBadPublicity(state, taken);
 }
@@ -239,7 +240,6 @@ export function noteHostedBadPublicityTakenOnUninstall(
   // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: taking 0 does nothing (CR 9.12.2b)
   if (amount <= 0) return;
   if (!installedAbilitiesActive(state, cardId)) return;
-  card.badPublicityCounters = 0;
   noteInlineConditional(state, {
     cardId,
     // Stryker disable next-line StringLiteral: equivalent: the key tells apart abilities of one card, and no card has another of this sort

@@ -2,8 +2,8 @@
  * Primitive kinds whose procedure is remove.
  * The effect switch in eval.ts dispatches here.
  */
+import { countersOn, removeCounters } from "../../state/counters/counters.js";
 import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
-import { removePowerCounters } from "../../state/counters/powerCounters.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
 import type { Primitive } from "../ir/primitive.js";
@@ -22,19 +22,21 @@ export function applyRemoveKinds(
   const source = state.cards[sourceId];
   switch (action.kind) {
     case "remove_virus_counters": {
-      const have = source.virusCounters ?? 0;
-      const removed = Math.min(action.amount, have);
-      source.virusCounters = have - removed;
+      const removed = removeCounters(state, sourceId, "virus", action.amount);
       log(
         state,
-        `Remove ${removed} virus counter(s) from ${source.title} → ${source.virusCounters}.`,
+        `Remove ${removed} virus counter(s) from ${source.title} → ${countersOn(state, sourceId, "virus")}.`,
       );
       return { ok: true };
     }
 
     case "remove_advancements": {
-      const have = source.advancementCounters ?? 0;
-      const removed = Math.min(action.amount, have);
+      const removed = removeCounters(
+        state,
+        sourceId,
+        "advancement",
+        action.amount,
+      );
       if (removed <= 0) {
         log(
           state,
@@ -42,7 +44,6 @@ export function applyRemoveKinds(
         );
         return { ok: true };
       }
-      source.advancementCounters = have - removed;
       log(
         state,
         `Remove ${removed} advancement(s) from ${source.title} → ${source.advancementCounters} (CR ${CR.advancing.number}).`,
@@ -146,10 +147,11 @@ export function applyRemoveKinds(
     case "remove_up_to": {
       const card = state.cards[action.cardId];
       if (!card) return { ok: true };
-      const remove = Math.min(action.amount, card.advancementCounters ?? 0);
-      card.advancementCounters = Math.max(
-        0,
-        (card.advancementCounters ?? 0) - remove,
+      const remove = removeCounters(
+        state,
+        card.id,
+        "advancement",
+        action.amount,
       );
       log(
         state,
@@ -163,7 +165,7 @@ export function applyRemoveKinds(
         log(state, `${source.title} — need 2 power counters.`);
         return { ok: true };
       }
-      removePowerCounters(state, source, 2);
+      removeCounters(state, source.id, "power", 2);
       const top = state.corp.deck.slice(0, 3);
       if (top.length === 0) {
         log(state, `${source.title} — R&D empty.`);
@@ -194,12 +196,10 @@ export function applyRemoveKinds(
         log(state, `Nihilist remove virus — unknown card.`);
         return { ok: true };
       }
-      const have = card.virusCounters ?? 0;
-      const removed = Math.min(action.amount, have);
-      card.virusCounters = have - removed;
+      const removed = removeCounters(state, card.id, "virus", action.amount);
       log(
         state,
-        `${source.title} — remove ${removed} virus from ${card.title} → ${card.virusCounters}.`,
+        `${source.title} — remove ${removed} virus from ${card.title} → ${countersOn(state, card.id, "virus")}.`,
       );
       if (action.remaining <= 0) {
         return applyPrimitive(ctx, {
@@ -289,8 +289,7 @@ export function applyRemoveKinds(
         log(state, `Remove all virus — unknown card.`);
         return { ok: true };
       }
-      const had = card.virusCounters ?? 0;
-      card.virusCounters = 0;
+      const had = removeCounters(state, card.id, "virus", "all");
       log(state, `Remove all virus counters from ${card.title} (had ${had}).`);
       return { ok: true };
     }
@@ -344,7 +343,7 @@ export function applyRemoveKinds(
         log(state, `Remove advancement — card has none.`);
         return { ok: true };
       }
-      card.advancementCounters = (card.advancementCounters ?? 0) - 1;
+      removeCounters(state, card.id, "advancement", 1);
       gainCredits(state, "corp", action.credits, sourceId);
       log(
         state,
@@ -396,7 +395,7 @@ export function applyRemoveKinds(
         log(state, `${source.title} — cannot remove power from that card.`);
         return { ok: true };
       }
-      removePowerCounters(state, card, 1);
+      removeCounters(state, card.id, "power", 1);
       log(state, `Remove 1 power from ${card.title} → ${card.powerCounters}.`);
       // At 0, Personal Workshop's static condition installs it at the next
       // checkpoint (CR 9.6.7a).

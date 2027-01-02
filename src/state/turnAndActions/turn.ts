@@ -29,7 +29,6 @@ export function emptyTurnBookkeeping(
     unsuccessfulRunLastTurn: prev?.unsuccessfulRunLastTurn ?? false,
     advertisementRezzedThisTurn: false,
     dadDuplicateSubsOnNextIceEncounter: false,
-    dadBlankedCardIds: [],
     dadCannotUseProgramsThisRun: false,
     dadOwnInstalledTrashedThisTurn: 0,
     successfulRunServersThisTurn: [],
@@ -339,6 +338,9 @@ export function beginCorpTurnFlags(state: GameState): void {
     corpAbilityCreditGains: 0,
     corpGainedFromAgendaOrOperation: false,
     corpDrawsThisTurn: 0,
+    // "The first time each turn" (NeoTokyo Grid) is counted afresh.
+    // Stryker disable next-line ArrayDeclaration: equivalent: a string that names no server
+    advancementPlacedInRootOf: [],
     runnerDrewThisTurn: false,
     firstPassIceMetPending: false,
     bmFirstPassIceUsedThisTurn: false,
@@ -349,7 +351,6 @@ export function beginCorpTurnFlags(state: GameState): void {
     unsuccessfulRunLastTurn: state.turn.unsuccessfulRunThisTurn,
     advertisementRezzedThisTurn: false,
     dadDuplicateSubsOnNextIceEncounter: false,
-    dadBlankedCardIds: [],
     dadCannotUseProgramsThisRun: false,
     dadOwnInstalledTrashedThisTurn: 0,
     successfulRunServersThisTurn: [],

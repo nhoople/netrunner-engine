@@ -1,3 +1,4 @@
+import { placeCounters } from "../counters/counters.js";
 import { creditUseOf } from "../keywordsAndCredits/creditSources.js";
 import { openPendingChoose } from "../triggers/pendingChoice.js";
 /** Expose interrupt helpers (CR 1.21.4). */
@@ -226,7 +227,7 @@ export function completeExpose(state: GameState, cardId: string): void {
     if (abilitiesSuppressed(state, rid)) continue;
     const c = state.cards[rid];
     if (!c?.placeVirusCounterOnExposeAnyCard) continue;
-    c.virusCounters = (c.virusCounters ?? 0) + 1;
+    placeCounters(state, c.id, "virus", 1);
     log(state, `${c.title} — place 1 virus (expose) → ${c.virusCounters}.`);
   }
   // Zamba: whenever a Corp card is exposed, you may gain N¢.

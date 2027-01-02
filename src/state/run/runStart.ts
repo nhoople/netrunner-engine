@@ -1,5 +1,6 @@
 /** Shared helpers for starting runs from events / paid abilities. */
 
+import { removeCounters } from "../counters/counters.js";
 import type { Effect } from "../../effects/ir/effect.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { currentMark } from "../keywordsAndCredits/keywords.js";
@@ -176,12 +177,8 @@ export function modifiersFromStartsRun(
     mods.eventCredits = spec.placeEventCredits;
   }
   if (spec.transferHostedCreditsToEventCredits) {
-    const source = state.cards[sourceId];
-    const hosted = source?.hostedCredits ?? 0;
-    if (hosted > 0) {
-      mods.eventCredits = (mods.eventCredits ?? 0) + hosted;
-      source!.hostedCredits = 0;
-    }
+    const hosted = removeCounters(state, sourceId, "credit", "all");
+    mods.eventCredits = (mods.eventCredits ?? 0) + hosted;
   }
   if (spec.icebreakerStrengthBonusIfGripLte) {
     mods.icebreakerStrengthBonusIfGripLte = {

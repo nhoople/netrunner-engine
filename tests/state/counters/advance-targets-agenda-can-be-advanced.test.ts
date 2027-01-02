@@ -156,7 +156,7 @@ describe("Space Camp may place its counter on an installed agenda, since agendas
   it("control: Space Camp places 1 advancement counter on a facedown Ice Wall, which says you can advance it (CR 1.18.3)", () => {
     const { before, after } = spaceCampAccess("ice-wall");
     expectStateDelta(before, after, {
-      [`cards.${TARGET}.advancementCounters`]: 1,
+      [`cards.${TARGET}.advancementCounters`]: { from: undefined, to: 1 },
     });
   });
 
@@ -172,7 +172,7 @@ describe("Puppet Master may place its counter on an installed agenda, since agen
   it("control: after a successful run, Puppet Master places 1 advancement counter on a facedown Ice Wall, which says you can advance it (CR 1.18.3)", () => {
     const { before, after } = puppetMasterRun("ice-wall");
     expectStateDelta(before, after, {
-      [`cards.${TARGET}.advancementCounters`]: 1,
+      [`cards.${TARGET}.advancementCounters`]: { from: undefined, to: 1 },
     });
   });
 

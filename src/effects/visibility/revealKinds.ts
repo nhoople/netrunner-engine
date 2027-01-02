@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is reveal.
  * The effect switch in eval.ts dispatches here.
  */
+import { placeCounters } from "../../state/counters/counters.js";
 import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import { markNotRezzed } from "../../state/rez/active.js";
@@ -231,7 +232,7 @@ export function applyRevealKinds(
       state.runner.deck.shift();
       const card = state.cards[top]!;
       const cost = card.playCost ?? card.installCost ?? 0;
-      source.hostedCredits = (source.hostedCredits ?? 0) + cost;
+      placeCounters(state, source.id, "credit", cost);
       state.runner.hand.push(top);
       card.zone = "runner:grip";
       revealCards(state, [card.id], sourceId);

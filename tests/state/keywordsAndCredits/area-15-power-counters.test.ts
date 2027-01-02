@@ -41,7 +41,7 @@ import {
   toRunnerAction,
 } from "../../helpers/game.js";
 import { putCard, setZone } from "../../helpers/setup.js";
-import { placePowerCounters } from "../../../src/state/counters/powerCounters.js";
+import { placeCounters } from "../../../src/state/counters/counters.js";
 import { step, walk } from "../../helpers/walk.js";
 
 beforeAll(() => {
@@ -681,7 +681,7 @@ describe("a [trash] ability counts the power counters its own cost set aside (CR
   function asset(defId: string, n: number): GameState {
     const id = `${defId}-1`;
     const s = rez(corpInstall(start([defId], []), id, "new"), id);
-    placePowerCounters(s, s.cards[id]!, n);
+    placeCounters(s, id, "power", n);
     return s;
   }
 
@@ -717,7 +717,7 @@ describe("a [trash] ability counts the power counters its own cost set aside (CR
       endTurn(start(Array<string>(4).fill("hedge-fund"), ["clan-vengeance"])),
     );
     s = install(s, "clan-vengeance-1");
-    placePowerCounters(s, s.cards["clan-vengeance-1"]!, 2);
+    placeCounters(s, "clan-vengeance-1", "power", 2);
     const before = s.corp.hand.length;
     s = act(s, use("clan-vengeance-1", "clan-vengeance-trash-hq"));
     expect(before - s.corp.hand.length).toBe(2);

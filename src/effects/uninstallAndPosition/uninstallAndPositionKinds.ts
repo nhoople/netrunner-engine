@@ -2,6 +2,7 @@
  * Primitive kinds for uninstalling cards to a hand or deck, and moving the
  * Runner during a run. The kind registry (`applyCoreKinds`) dispatches here.
  */
+import { returnCountersToBank } from "../../state/counters/counters.js";
 import { endGame } from "../../state/setupAndEnd/gameEnd.js";
 import { noteStaticConditionNoEffect } from "../../state/triggers/staticConditions.js";
 import { markNotRezzed } from "../../state/rez/active.js";
@@ -930,7 +931,7 @@ export function applyUninstallAndPositionKinds(
       markNotRezzed(card);
       card.faceup = false;
       unhostCard(state, card.id);
-      card.advancementCounters = 0;
+      returnCountersToBank(state, card);
       state.corp.hand.push(cardId);
       log(state, line);
       return { ok: true };

@@ -360,7 +360,7 @@ describe("counters on a card that is hosted, moved from or uninstalled (CR 1.13.
     return s.run ? passRun(s) : s;
   }
 
-  it.skip("Film Critic: an installed Hostile Takeover with 1 advancement counter has none once it is hosted (filed, area 12, CR 1.13.2b, 10.3.1g: it keeps the counter)", () => {
+  it("Film Critic: an installed Hostile Takeover with 1 advancement counter has none once it is hosted (CR 1.13.2b, 10.3.1g)", () => {
     const s = take(
       accessing("hostile-takeover", 1, "film-critic"),
       "access_host_agenda_on_film_critic",
@@ -369,7 +369,7 @@ describe("counters on a card that is hosted, moved from or uninstalled (CR 1.13.
     expect(adv(s, "hostile-takeover-1")).toBe(0);
   });
 
-  it.skip("Cupellation: an installed GRNDL Refinery with 2 advancement counters has none once it is hosted (filed, area 12, CR 1.13.2b, 10.3.1g: it keeps the counters)", () => {
+  it("Cupellation: an installed GRNDL Refinery with 2 advancement counters has none once it is hosted (CR 1.13.2b, 10.3.1g)", () => {
     const s = take(
       accessing("grndl-refinery", 2, "cupellation"),
       "access_host_non_agenda_faceup",
@@ -407,7 +407,7 @@ describe("counters on a card that is hosted, moved from or uninstalled (CR 1.13.
     return s;
   }
 
-  it.skip("Red Planet Couriers with no installed card that can be advanced moves nothing: PAD Campaign keeps its counter (filed, area 12, CR 1.2.4, 1.15.2e: the counter is removed)", () => {
+  it("Red Planet Couriers with no installed card that can be advanced moves nothing: PAD Campaign keeps its counter (CR 1.2.4, 1.15.2e)", () => {
     expect(adv(couriers(false), PAD)).toBe(1);
   });
 

@@ -605,7 +605,7 @@ describe("Surge: a program a virus counter was placed on this turn (CR 1.9.2b)",
     expectStateDelta(before, s, { [`cards.${id}.virusCounters`]: 2 });
   };
 
-  it.skip("a counter moved by Virus Breeding Ground counts as placed (filed, area 12, CR 1.9.2b: Surge does not count a moved counter)", () => {
+  it("a counter moved by Virus Breeding Ground counts as placed (CR 1.9.2b)", () => {
     let s = installAll(
       runnerTurn({ grip: ["virus-breeding-ground", "imp", "surge"] }),
       "virus-breeding-ground-1",
@@ -640,7 +640,7 @@ describe("Surge: a program a virus counter was placed on this turn (CR 1.9.2b)",
     return toTurnBeginChoice(s, "runner");
   };
 
-  it.skip("a counter moved by Friday Chip counts as placed (filed, area 12, CR 1.9.2b: Surge does not count a moved counter)", () => {
+  it("a counter moved by Friday Chip counts as placed (CR 1.9.2b)", () => {
     let s = takeOffer(friday());
     if (s.pendingChoice) s = takeOffer(s, "Datasucker");
     expect(virus(s, "friday-chip-1")).toBe(0);
@@ -665,7 +665,7 @@ describe("Surge: a program a virus counter was placed on this turn (CR 1.9.2b)",
       "archives",
     );
 
-  it.skip("a counter placed by Knobkierie counts as placed (filed, area 12, CR 1.2.1: Surge does not count a counter Knobkierie placed)", () => {
+  it("a counter placed by Knobkierie counts as placed (CR 1.2.1)", () => {
     const s = takeOffer(knobkierie());
     expect(virus(s, "medium-1")).toBe(1);
     surged(s, "medium-1");

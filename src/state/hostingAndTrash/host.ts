@@ -17,6 +17,8 @@
  * trashes them at CR 10.3.1g (CR 1.13.13), so no code clears `hostId` on a
  * host's behalf.
  */
+import { returnCountersToBank } from "../counters/counters.js";
+import { isInstalled } from "../uninstallAndPosition/uninstall.js";
 import { removeCardFromCurrentZone } from "../turnAndActions/scoring.js";
 import type { GameState } from "../types/game.js";
 import type { ServerId } from "../types/servers.js";
@@ -51,9 +53,14 @@ export function hostCard(
   if (!card || !host) return false;
   const hostedHereBefore = card.hostId === hostId;
   if (!options.installed && card.zone !== `hosted:${hostId}`) {
+    const wasInstalled = isInstalled(state, cardId);
     // A card that cannot leave its zone is not hosted (Blacklist, CR 1.2.1).
     if (!removeCardFromCurrentZone(state, cardId)) return false;
     moveCard(state, cardId, `hosted:${hostId}`);
+    // Uninstalled by being hosted (Cupellation, Film Critic, CR 1.13.2b): a
+    // new object, without the counters of the old one (CR 1.12.1, 1.12.2).
+    // Stryker disable next-line ConditionalExpression: survivor: `true` is equivalent, as no card hosts an uninstalled card that has counters; `false` is caught (Cupellation, Film Critic)
+    if (wasInstalled) returnCountersToBank(state, card);
   }
   if (card.hostId && card.hostId !== hostId) unhostCard(state, cardId);
   card.hostId = hostId;

@@ -1,4 +1,5 @@
 /** Breaching a server (CR 11.5) and accessing a card within it (CR 11.6); part of STEPS in timing/graph.ts. */
+import { placeCounters } from "../../state/counters/counters.js";
 import { carryEarlierNames } from "../../state/visibility/runCardNames.js";
 import {
   beginBreachAccess,
@@ -320,7 +321,7 @@ export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
             const card = s.cards[rid];
             if (!card?.placeVirusCounterOnFinishBreachIfNoStealOrTrash)
               continue;
-            card.virusCounters = (card.virusCounters ?? 0) + 1;
+            placeCounters(s, card.id, "virus", 1);
             log(
               s,
               `${card.title} — place 1 virus (finish breach, no steal/trash) → ${card.virusCounters}.`,

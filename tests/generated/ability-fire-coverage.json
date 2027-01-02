@@ -336,8 +336,8 @@
     "tests/playout/timing-walk-standard-eternal.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Standard and Eternal seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 23,
     "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 32,
     "tests/printed/printed-board.test.ts > printed one-instruction subroutines > changes the board by the number printed on the subroutine": 60,
-    "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 12 (counters, objects, advancing, optional conditional abilities): positions read blind (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 66,
-    "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 15 (keywords and credits): positions whose test failed on the engine (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 26,
+    "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 12 (counters, objects, advancing, optional conditional abilities): positions read blind (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 59,
+    "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 15 (keywords and credits): positions whose test failed on the engine (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 23,
     "tests/state/visibility/two-worlds.test.ts > (outside a test)": 730,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > follows the last option when a choice has two ways to continue": 328,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > refuses an encounter ability with no encounter, and passes that check once one is open": 29,
@@ -350,7 +350,7 @@
     "tests/timing/choice-timing.test.ts > paid-ability choices stay on the step that allowed them > refuses a paid ability with no window open, and keeps a choice on that step": 328
   },
   "handBuiltTests": {
-    "15-minutes#2": 1,
+    "15-minutes#2": 2,
     "24-7-news-cycle#1": 29,
     "a-teia-ip-recovery#1": 20,
     "aaron-marron#1": 6,
@@ -436,7 +436,7 @@
     "anvil#0": 8,
     "anvil#1": 3,
     "anvil#2": 3,
-    "apex-invasive-predator#2": 241,
+    "apex-invasive-predator#2": 242,
     "api-s-keeper-isobel#1": 2,
     "apocalypse#1": 39,
     "archangel#2": 34,
@@ -559,7 +559,7 @@
     "boom#2": 3,
     "boomerang#2": 17,
     "border-control#0": 4,
-    "border-control#1": 5,
+    "border-control#1": 6,
     "border-control#2": 4,
     "borrowed-goods#1": 2,
     "boto#1": 1,
@@ -586,7 +586,7 @@
     "buffer-drive#1": 10,
     "buffer-drive#2": 1,
     "bug#1": 9,
-    "bug-out-bag#1": 11,
+    "bug-out-bag#1": 12,
     "build-script#0": 1,
     "builder#0": 2,
     "builder#1": 4,
@@ -685,8 +685,8 @@
     "cold-read#1": 7,
     "cold-site-server#0": 6,
     "cold-site-server#2": 6,
-    "colossus#2": 3,
-    "colossus#3": 3,
+    "colossus#2": 4,
+    "colossus#3": 4,
     "commercial-bankers-group#0": 1,
     "commercialization#0": 6,
     "compile#1": 12,
@@ -700,7 +700,7 @@
     "constellation-protocol#0": 8,
     "consulting-visit#2": 29,
     "consume#1": 1,
-    "contaminate#0": 3,
+    "contaminate#0": 5,
     "contract-killer#1": 5,
     "conundrum#1": 4,
     "conundrum#2": 6,
@@ -732,7 +732,7 @@
     "crypt#0": 2,
     "crypt#1": 3,
     "cultivate#0": 17,
-    "cupellation#2": 6,
+    "cupellation#2": 7,
     "curtain-wall#1": 2,
     "curtain-wall#2": 2,
     "curtain-wall#3": 2,
@@ -752,7 +752,7 @@
     "d4v1d#1": 2,
     "dadiana-chacon#1": 7,
     "daeg-first-net-cat#1": 9,
-    "daily-casts#2": 28,
+    "daily-casts#2": 29,
     "daily-quest#1": 5,
     "daily-quest#2": 9,
     "daruma#0": 19,
@@ -766,7 +766,7 @@
     "data-raven#1": 9,
     "data-raven#2": 3,
     "data-ward#0": 3,
-    "datasucker#0": 40,
+    "datasucker#0": 44,
     "datasucker#1": 5,
     "davinci#0": 1,
     "davinci#1": 5,
@@ -806,7 +806,7 @@
     "distributed-tracing#2": 2,
     "district-99#1": 13,
     "diversion-of-funds#2": 3,
-    "divert-power#0": 14,
+    "divert-power#0": 15,
     "divested-trust#0": 15,
     "divide-and-conquer#1": 20,
     "diviner#0": 19,
@@ -823,7 +823,7 @@
     "door-to-door#2": 1,
     "doppelganger#2": 14,
     "dorm-computer#1": 5,
-    "dr-lovegood#1": 7,
+    "dr-lovegood#1": 15,
     "dr-nuka-vrolyck#3": 3,
     "dr-vientiane-keeling#2": 6,
     "dr-vientiane-keeling#3": 6,
@@ -896,7 +896,7 @@
     "engram-flush#1": 7,
     "engram-flush#2": 7,
     "enhanced-vision#1": 9,
-    "enigma#0": 106,
+    "enigma#0": 107,
     "enigma#1": 108,
     "envelopment#1": 8,
     "envelopment#2": 3,
@@ -914,7 +914,7 @@
     "eureka#1": 15,
     "eve-campaign#0": 3,
     "eve-campaign#1": 2,
-    "exchange-of-information#1": 12,
+    "exchange-of-information#1": 13,
     "exclusive-party#1": 1,
     "executive-boot-camp#0": 21,
     "executive-boot-camp#1": 4,
@@ -1001,7 +1001,7 @@
     "freedom-through-equality#2": 1,
     "freelance-coding-contract#0": 14,
     "freelancer#1": 27,
-    "friday-chip#1": 13,
+    "friday-chip#1": 15,
     "friend-of-a-friend#0": 2,
     "friends-in-high-places#1": 4,
     "front-company#3": 3,
@@ -1161,7 +1161,7 @@
     "hypoxia#1": 9,
     "iain-stirling-retired-spook#0": 2,
     "ibrahim-salem#3": 14,
-    "ice-wall#2": 345,
+    "ice-wall#2": 346,
     "ichi-1-0#0": 5,
     "ichi-1-0#1": 5,
     "ichi-1-0#2": 4,
@@ -1172,7 +1172,7 @@
     "ika#1": 4,
     "illegal-arms-factory#0": 3,
     "illumination#1": 13,
-    "imp#0": 79,
+    "imp#0": 85,
     "inazuma#0": 1,
     "inazuma#1": 4,
     "increased-drop-rates#1": 9,
@@ -1194,7 +1194,7 @@
     "invasion-of-privacy#1": 3,
     "ip-block#0": 10,
     "ip-block#1": 4,
-    "ip-enforcement#2": 22,
+    "ip-enforcement#2": 24,
     "ipo#1": 1,
     "iq#2": 1,
     "isaac-liberdade#2": 6,
@@ -1255,7 +1255,7 @@
     "klevetnik#1": 7,
     "knickknack-obrian#1": 10,
     "knight#1": 16,
-    "knobkierie#3": 8,
+    "knobkierie#3": 12,
     "knowledge-seeker#0": 3,
     "knowledge-seeker#1": 3,
     "knowledge-seeker#2": 1,
@@ -1267,7 +1267,7 @@
     "kraken#1": 6,
     "kuwinda-k4h1u3#1": 1,
     "kyuban#1": 2,
-    "la-costa-grid#1": 4,
+    "la-costa-grid#1": 6,
     "lab-dog#0": 2,
     "labor-rights#1": 8,
     "labyrinthine-servers#0": 1,
@@ -1348,7 +1348,7 @@
     "lotus-field#1": 1,
     "lotus-haze#0": 14,
     "lotus-haze#1": 11,
-    "luana-campos#1": 26,
+    "luana-campos#1": 28,
     "lucky-charm#1": 1,
     "lucky-find#1": 11,
     "lycan#2": 9,
@@ -1384,11 +1384,11 @@
     "mamba#1": 1,
     "mamba#2": 1,
     "mammon#1": 1,
-    "mammon#2": 1,
+    "mammon#2": 2,
     "mandatory-seed-replacement#0": 5,
     "marathon#1": 3,
     "marcus-batty#1": 1,
-    "marilyn-campaign#0": 22,
+    "marilyn-campaign#0": 23,
     "marilyn-campaign#1": 12,
     "marjanah#1": 3,
     "mark-yale#2": 2,
@@ -1426,7 +1426,7 @@
     "mca-informant#1": 16,
     "measured-response#2": 4,
     "media-blitz#2": 1,
-    "medium#0": 5,
+    "medium#0": 9,
     "meeting-of-minds#0": 27,
     "megaprix-qualifier#0": 5,
     "melange-mining-corp#0": 1,
@@ -1475,8 +1475,8 @@
     "muertos-gang-member#1": 5,
     "muertos-gang-member#2": 2,
     "mumbad-city-hall#0": 20,
-    "mumbad-construction-co#0": 6,
-    "mumbad-construction-co#1": 5,
+    "mumbad-construction-co#0": 8,
+    "mumbad-construction-co#1": 7,
     "muresh-bodysuit#0": 8,
     "musaazi#0": 2,
     "musaazi#1": 1,
@@ -1513,7 +1513,7 @@
     "negotiator#0": 5,
     "negotiator#1": 1,
     "negotiator#2": 2,
-    "neotokyo-grid#0": 3,
+    "neotokyo-grid#0": 9,
     "nerve-agent#0": 4,
     "net-ready-eyes#1": 8,
     "net-ready-eyes#2": 7,
@@ -1567,9 +1567,9 @@
     "nyusha-sable-sintashta-symphonic-prodigy#1": 19,
     "nyusha-sable-sintashta-symphonic-prodigy#2": 10,
     "o2-shortage#0": 6,
-    "ob-superheavy-logistics-extract-export-excel#0": 79,
+    "ob-superheavy-logistics-extract-export-excel#0": 84,
     "observe-and-destroy#1": 9,
-    "oduduwa#1": 2,
+    "oduduwa#1": 3,
     "off-the-books#0": 24,
     "off-the-books#1": 16,
     "office-supplies#1": 2,
@@ -1667,7 +1667,7 @@
     "power-to-the-people#1": 2,
     "prana-condenser#1": 10,
     "prana-condenser#2": 3,
-    "pravdivost-consulting-political-solutions#0": 7,
+    "pravdivost-consulting-political-solutions#0": 9,
     "precognition#0": 14,
     "predictive-planogram#0": 9,
     "preemptive-action#2": 6,
@@ -1684,7 +1684,7 @@
     "prognostic-q-loop#1": 4,
     "prognostic-q-loop#2": 5,
     "project-ares#0": 3,
-    "project-atlas#0": 28,
+    "project-atlas#0": 31,
     "project-atlas#1": 3,
     "project-beale#0": 7,
     "project-ingatan#0": 21,
@@ -1696,8 +1696,8 @@
     "project-vitruvius#0": 13,
     "project-wotan#0": 4,
     "project-wotan#1": 2,
-    "project-yagi-uda#0": 4,
-    "project-yagi-uda#1": 11,
+    "project-yagi-uda#0": 5,
+    "project-yagi-uda#1": 12,
     "propeller#1": 1,
     "proprionegation#0": 9,
     "proprionegation#1": 8,
@@ -1746,11 +1746,11 @@
     "reclaim#0": 2,
     "reclamation-order#1": 4,
     "recon-drone#0": 7,
-    "reconstruction-contract#1": 8,
+    "reconstruction-contract#1": 10,
     "record-reconstructor#0": 21,
     "recruiting-trip#1": 3,
     "red-level-clearance#0": 8,
-    "red-planet-couriers#1": 5,
+    "red-planet-couriers#1": 10,
     "red-team#2": 4,
     "red-team#3": 4,
     "reduced-service#3": 2,
@@ -1805,7 +1805,7 @@
     "saci#1": 13,
     "saci#2": 13,
     "sacrifice#1": 6,
-    "sacrifice-zone-expansion#2": 2,
+    "sacrifice-zone-expansion#2": 3,
     "sacrificial-clone#0": 17,
     "sacrificial-construct#0": 16,
     "sadaka#0": 2,
@@ -1891,7 +1891,7 @@
     "side-hustle#1": 3,
     "signal-jamming#0": 12,
     "simulation-reset#0": 4,
-    "simulchip#0": 13,
+    "simulchip#0": 15,
     "singularity#2": 17,
     "sisyphus-protocol#0": 14,
     "skulljack#2": 9,
@@ -1979,7 +1979,7 @@
     "superior-cyberwalls#1": 2,
     "sure-gamble#0": 104,
     "surfer#0": 6,
-    "surge#1": 7,
+    "surge#1": 16,
     "surveyor#1": 10,
     "surveyor#2": 4,
     "susanoo-no-mikoto#1": 11,
@@ -2020,7 +2020,7 @@
     "tempus#2": 2,
     "temujin-contract#1": 4,
     "temujin-contract#4": 3,
-    "tenma-line#0": 39,
+    "tenma-line#0": 40,
     "tennin-institute-the-secrets-within#0": 5,
     "test-ground#1": 1,
     "test-run#0": 20,
@@ -2041,8 +2041,8 @@
     "the-helpful-ai#2": 12,
     "the-holo-man#1": 8,
     "the-holo-man#2": 4,
-    "the-nihilist#1": 3,
-    "the-nihilist#2": 5,
+    "the-nihilist#1": 4,
+    "the-nihilist#2": 6,
     "the-noble-path#0": 18,
     "the-personal-touch#1": 10,
     "the-powers-that-be#1": 1,
@@ -2112,7 +2112,7 @@
     "tributary#1": 7,
     "tributary#2": 9,
     "tributary#3": 9,
-    "trick-of-light#0": 23,
+    "trick-of-light#0": 26,
     "trick-shot#1": 6,
     "trick-shot#2": 7,
     "trickster-taka#1": 7,
@@ -2130,7 +2130,7 @@
     "tucana#2": 23,
     "tunnel-vision#2": 11,
     "turing#2": 6,
-    "turntable#3": 8,
+    "turntable#3": 9,
     "tycoon#2": 2,
     "tyrs-hand#1": 7,
     "tyson-observatory#1": 16,
@@ -2139,7 +2139,7 @@
     "umbrella#2": 4,
     "under-the-bus#1": 6,
     "underdome-irregulars#0": 9,
-    "underworld-contact#0": 9,
+    "underworld-contact#0": 12,
     "uninstall#0": 8,
     "unity#1": 7,
     "universal-connectivity-fee#0": 5,
@@ -2192,13 +2192,13 @@
     "virtual-service-agent#1": 9,
     "virtuoso#2": 37,
     "virtuoso#3": 40,
-    "virus-breeding-ground#0": 1,
-    "virus-breeding-ground#1": 2,
+    "virus-breeding-ground#0": 3,
+    "virus-breeding-ground#1": 4,
     "vladisibirsk-city-grid#1": 5,
     "voting-machine-initiative#0": 1,
     "voting-machine-initiative#1": 2,
     "vrcation#0": 4,
-    "vulture-fund#0": 1,
+    "vulture-fund#0": 4,
     "waiver#0": 2,
     "wake-implant-v2a-jrj#1": 8,
     "wake-implant-v2a-jrj#2": 6,
@@ -2696,7 +2696,7 @@
     "daeg-first-net-cat#1": 1,
     "dai-v#1": 2,
     "dai-v#2": 5,
-    "daily-casts#2": 2,
+    "daily-casts#2": 1,
     "daily-quest#1": 1,
     "daily-quest#2": 2,
     "daruma#0": 2,
@@ -2719,7 +2719,7 @@
     "data-ward#4": 3,
     "datapike#0": 4,
     "datapike#1": 2,
-    "datasucker#0": 2,
+    "datasucker#0": 1,
     "datasucker#1": 5,
     "davinci#0": 2,
     "davinci#1": 7,
@@ -2775,7 +2775,7 @@
     "doomscroll#1": 3,
     "doomscroll#2": 2,
     "dorm-computer#1": 6,
-    "dr-lovegood#1": 3,
+    "dr-lovegood#1": 2,
     "dr-nuka-vrolyck#3": 5,
     "dr-vientiane-keeling#2": 3,
     "dr-vientiane-keeling#3": 3,
@@ -2981,7 +2981,7 @@
     "free-lunch#2": 3,
     "freelance-coding-contract#0": 3,
     "freelancer#1": 3,
-    "friday-chip#1": 3,
+    "friday-chip#1": 2,
     "friend-of-a-friend#0": 5,
     "friend-of-a-friend#1": 5,
     "friends-in-high-places#1": 2,
@@ -3263,7 +3263,7 @@
     "knickknack-obrian#1": 1,
     "knight#0": 6,
     "knight#1": 6,
-    "knobkierie#3": 2,
+    "knobkierie#3": 1,
     "knowledge-seeker#0": 4,
     "knowledge-seeker#1": 2,
     "knowledge-seeker#2": 2,
@@ -3274,7 +3274,7 @@
     "konjin#1": 2,
     "kraken#1": 3,
     "kuwinda-k4h1u3#1": 2,
-    "la-costa-grid#1": 2,
+    "la-costa-grid#1": 1,
     "lab-dog#0": 3,
     "labor-rights#1": 3,
     "labyrinthine-servers#0": 3,
@@ -3536,7 +3536,6 @@
     "negotiator#0": 6,
     "negotiator#1": 4,
     "negotiator#2": 2,
-    "neotokyo-grid#0": 1,
     "nerine-2-0#1": 3,
     "nerine-2-0#2": 3,
     "nerve-agent#0": 1,
@@ -3702,7 +3701,6 @@
     "power-to-the-people#1": 3,
     "prana-condenser#1": 4,
     "prana-condenser#2": 5,
-    "pravdivost-consulting-political-solutions#0": 1,
     "precognition#0": 2,
     "predictive-planogram#0": 4,
     "preemptive-action#2": 2,
@@ -3959,7 +3957,7 @@
     "side-hustle#1": 2,
     "signal-jamming#0": 3,
     "simulation-reset#0": 3,
-    "simulchip#0": 3,
+    "simulchip#0": 2,
     "singularity#2": 2,
     "sisyphus-protocol#0": 1,
     "siu#1": 1,
@@ -4212,7 +4210,7 @@
     "ultraviolet-clearance#1": 2,
     "umbrella#2": 2,
     "under-the-bus#1": 2,
-    "underworld-contact#0": 2,
+    "underworld-contact#0": 1,
     "uninstall#0": 3,
     "unity#1": 5,
     "universal-connectivity-fee#0": 4,
@@ -4362,7 +4360,7 @@
         "class": "paid",
         "name": "15-minutes-shuffle",
         "area": "area 13",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 6
       }
     ],
@@ -5159,7 +5157,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may install 1 card from your grip facedown.",
         "area": "area 6",
-        "tests": 241,
+        "tests": 242,
         "sweeps": 1
       }
     ],
@@ -6492,7 +6490,7 @@
         "class": "subroutine",
         "name": "border-gain-per-ice",
         "area": "area 15",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 3
       },
       {
@@ -6717,7 +6715,7 @@
         "ability": "bug-out-bag#1",
         "class": "conditional",
         "area": "area 5",
-        "tests": 11,
+        "tests": 12,
         "sweeps": 1
       }
     ],
@@ -7821,7 +7819,7 @@
         "class": "subroutine",
         "name": "colossus-tag",
         "area": "area 15",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 4
       },
       {
@@ -7829,7 +7827,7 @@
         "class": "subroutine",
         "name": "colossus-trash",
         "area": "area 1",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 3
       }
     ],
@@ -7948,7 +7946,7 @@
         "ability": "contaminate#0",
         "class": "play",
         "area": "area 11",
-        "tests": 3,
+        "tests": 5,
         "sweeps": 3
       }
     ],
@@ -8272,7 +8270,7 @@
         "class": "conditional",
         "name": "Whenever you breach HQ, if this program has a hosted Corp card, you may pay 1[credit] and trash this program to access 2 additional cards.",
         "area": "area 15",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 2
       }
     ],
@@ -8475,8 +8473,8 @@
         "ability": "daily-casts#2",
         "class": "conditional",
         "area": "area 1",
-        "tests": 28,
-        "sweeps": 2
+        "tests": 29,
+        "sweeps": 1
       }
     ],
     "daruma": [
@@ -8673,8 +8671,8 @@
         "ability": "datasucker#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 40,
-        "sweeps": 2
+        "tests": 44,
+        "sweeps": 1
       },
       {
         "ability": "datasucker#1",
@@ -9087,7 +9085,7 @@
         "class": "play",
         "name": "Derez any number of cards. You may rez a card, lowering its rez cost by 3 for each card that you derezzed this way.",
         "area": "area 7",
-        "tests": 14,
+        "tests": 15,
         "sweeps": 3
       }
     ],
@@ -9237,8 +9235,8 @@
         "ability": "dr-lovegood#1",
         "class": "conditional",
         "area": "area 11",
-        "tests": 7,
-        "sweeps": 3
+        "tests": 15,
+        "sweeps": 2
       }
     ],
     "dr-nuka-vrolyck": [
@@ -9945,7 +9943,7 @@
         "class": "subroutine",
         "name": "enigma-click",
         "area": "area 11",
-        "tests": 106,
+        "tests": 107,
         "sweeps": 4
       },
       {
@@ -10212,7 +10210,7 @@
         "class": "play",
         "name": "Swap an agenda in your score area with an agenda in the Runner's score area.",
         "area": "area 3",
-        "tests": 12,
+        "tests": 13,
         "sweeps": 4
       }
     ],
@@ -11147,8 +11145,8 @@
         "ability": "friday-chip#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 13,
-        "sweeps": 3
+        "tests": 15,
+        "sweeps": 2
       }
     ],
     "friend-of-a-friend": [
@@ -12861,7 +12859,7 @@
         "class": "subroutine",
         "name": "iw-etr",
         "area": "area 14",
-        "tests": 345,
+        "tests": 346,
         "sweeps": 4
       }
     ],
@@ -12976,7 +12974,7 @@
         "ability": "imp#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 79,
+        "tests": 85,
         "sweeps": 1
       }
     ],
@@ -13860,8 +13858,8 @@
         "ability": "knobkierie#3",
         "class": "conditional",
         "area": "area 15",
-        "tests": 8,
-        "sweeps": 2
+        "tests": 12,
+        "sweeps": 1
       }
     ],
     "knowledge-seeker": [
@@ -13968,8 +13966,8 @@
         "ability": "la-costa-grid#1",
         "class": "conditional",
         "area": "area 12",
-        "tests": 4,
-        "sweeps": 2
+        "tests": 6,
+        "sweeps": 1
       }
     ],
     "lab-dog": [
@@ -15108,7 +15106,7 @@
         "ability": "mammon#2",
         "class": "conditional",
         "area": "area 12",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 0
       },
       {
@@ -15173,7 +15171,7 @@
         "ability": "marilyn-campaign#0",
         "class": "conditional",
         "area": "area 1",
-        "tests": 22,
+        "tests": 23,
         "sweeps": 2
       },
       {
@@ -15550,7 +15548,7 @@
         "ability": "medium#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 5,
+        "tests": 9,
         "sweeps": 2
       }
     ],
@@ -16071,7 +16069,7 @@
         "ability": "mumbad-construction-co#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 6,
+        "tests": 8,
         "sweeps": 2
       },
       {
@@ -16079,7 +16077,7 @@
         "class": "paid",
         "name": "mcc-move-adv",
         "area": "area 12",
-        "tests": 5,
+        "tests": 7,
         "sweeps": 7
       }
     ],
@@ -16459,8 +16457,8 @@
         "ability": "neotokyo-grid#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 3,
-        "sweeps": 1
+        "tests": 9,
+        "sweeps": 0
       }
     ],
     "nerine-2-0": [
@@ -16985,7 +16983,7 @@
         "ability": "ob-superheavy-logistics-extract-export-excel#0",
         "class": "conditional",
         "area": "area 13",
-        "tests": 79,
+        "tests": 84,
         "sweeps": 0
       }
     ],
@@ -17030,7 +17028,7 @@
         "ability": "oduduwa#1",
         "class": "conditional",
         "area": "area 11",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 2
       },
       {
@@ -18045,8 +18043,8 @@
         "ability": "pravdivost-consulting-political-solutions#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 7,
-        "sweeps": 1
+        "tests": 9,
+        "sweeps": 0
       }
     ],
     "precognition": [
@@ -18242,7 +18240,7 @@
         "ability": "project-atlas#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 28,
+        "tests": 31,
         "sweeps": 1
       },
       {
@@ -18355,7 +18353,7 @@
         "ability": "project-yagi-uda#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 1
       },
       {
@@ -18363,7 +18361,7 @@
         "class": "paid",
         "name": "yagi-swap",
         "area": "area 3",
-        "tests": 11,
+        "tests": 12,
         "sweeps": 3
       }
     ],
@@ -18829,7 +18827,7 @@
         "class": "paid",
         "name": "reconstruction-move",
         "area": "area 12",
-        "tests": 8,
+        "tests": 10,
         "sweeps": 6
       }
     ],
@@ -18867,7 +18865,7 @@
         "ability": "red-planet-couriers#1",
         "class": "play",
         "area": "area 12",
-        "tests": 5,
+        "tests": 10,
         "sweeps": 4
       }
     ],
@@ -20467,8 +20465,8 @@
         "class": "paid",
         "name": "simulchip-install",
         "area": "area 6",
-        "tests": 13,
-        "sweeps": 3
+        "tests": 15,
+        "sweeps": 2
       }
     ],
     "singularity": [
@@ -21331,7 +21329,7 @@
         "ability": "surge#1",
         "class": "play",
         "area": "area 11",
-        "tests": 7,
+        "tests": 16,
         "sweeps": 4
       }
     ],
@@ -21729,7 +21727,7 @@
         "class": "paid",
         "name": "tenma-swap",
         "area": "area 3",
-        "tests": 39,
+        "tests": 40,
         "sweeps": 6
       }
     ],
@@ -21936,14 +21934,14 @@
         "ability": "the-nihilist#1",
         "class": "conditional",
         "area": "area 12",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 0
       },
       {
         "ability": "the-nihilist#2",
         "class": "conditional",
         "area": "area 13",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 2
       }
     ],
@@ -22663,7 +22661,7 @@
         "class": "play",
         "name": "Choose 1 installed card you can advance. Move up to 2 advancement counters from 1 other card to the chosen card.",
         "area": "area 12",
-        "tests": 23,
+        "tests": 26,
         "sweeps": 3
       }
     ],
@@ -22851,7 +22849,7 @@
         "class": "conditional",
         "name": "Whenever you steal an agenda, you may swap that agenda with an agenda in the Corp's score area.",
         "area": "area 3",
-        "tests": 8,
+        "tests": 9,
         "sweeps": 2
       }
     ],
@@ -22974,8 +22972,8 @@
         "ability": "underworld-contact#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 9,
-        "sweeps": 2
+        "tests": 12,
+        "sweeps": 1
       }
     ],
     "uninstall": [
@@ -23584,7 +23582,7 @@
         "ability": "virus-breeding-ground#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 1,
+        "tests": 3,
         "sweeps": 2
       },
       {
@@ -23592,7 +23590,7 @@
         "class": "paid",
         "name": "vbg-move",
         "area": "area 12",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 7
       }
     ],
@@ -23664,7 +23662,7 @@
         "ability": "vulture-fund#0",
         "class": "play",
         "area": "area 15",
-        "tests": 1,
+        "tests": 4,
         "sweeps": 2
       }
     ],

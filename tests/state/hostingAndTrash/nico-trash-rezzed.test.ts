@@ -34,8 +34,8 @@ function nicoBoard(credits: number): GameState {
   );
   nico.rezzed = true;
   nico.faceup = true;
-  loadCounters(s, nico, "hostedCredits", credits);
   s.cards["nico-1"] = nico;
+  loadCounters(s, nico, "hostedCredits", credits);
   s.servers["remote-1"] = {
     id: "remote-1",
     kind: "remote",

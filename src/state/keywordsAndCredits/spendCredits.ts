@@ -4,6 +4,7 @@
  * (`spendCredits`) read the same sources, so a payment never takes more than
  * a player has.
  */
+import { placeCounters, removeCounters } from "../counters/counters.js";
 import { gainCredits } from "./gainCredits.js";
 import type { GameState } from "../types/game.js";
 import type { CardInstance } from "../types/card.js";
@@ -205,7 +206,7 @@ function takeFrom(
       return;
     case "event":
       if (state.run) state.run.eventCredits = source.amount - taken;
-      else source.card!.hostedCredits = source.amount - taken;
+      else removeCounters(state, source.card!.id, "credit", taken);
       return;
     case "card": {
       const card = source.card!;
@@ -214,7 +215,7 @@ function takeFrom(
         card.recurringCredits = source.amount - taken;
         card.recurringCreditsSpent = (card.recurringCreditsSpent ?? 0) + taken;
       } else {
-        card.hostedCredits = source.amount - taken;
+        removeCounters(state, card.id, "credit", taken);
       }
     }
   }
@@ -226,18 +227,12 @@ export function placeCreditsOnEvent(
   eventId: string,
   amount: number,
 ): void {
-  const event = state.cards[eventId]!;
-  // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: placing 0 credits leaves as many
-  if (amount > 0) event.hostedCredits = (event.hostedCredits ?? 0) + amount;
+  placeCounters(state, eventId, "credit", amount);
 }
 
 /** The credits on a run event, which the run counts while it lasts. */
 export function takeCreditsOffEvent(state: GameState, eventId: string): number {
-  const event = state.cards[eventId]!;
-  const hosted = event.hostedCredits ?? 0;
-  // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: an event with no credits still has none
-  if (hosted > 0) event.hostedCredits = 0;
-  return hosted;
+  return removeCounters(state, eventId, "credit", "all");
 }
 
 /** The Runner spent credits on `card`, so they used it (CR 1.10.4d, 9.1.6c). */
@@ -386,7 +381,7 @@ export function moveCreditsFromPool(
   const before = state[side].credits;
   const moved = Math.min(amount, before);
   state[side].credits -= moved;
-  card.hostedCredits = (card.hostedCredits ?? 0) + moved;
+  placeCounters(state, card.id, "credit", moved);
   if (side === "runner") fireRunnerCreditPoolEmpty(state, before);
   return moved;
 }

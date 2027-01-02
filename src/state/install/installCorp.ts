@@ -32,6 +32,7 @@
  * Runner installs have their own procedure, `installRunnerCard`
  * (`installRunner.ts`).
  */
+import { placeCounters } from "../counters/counters.js";
 import { gainCredits } from "../keywordsAndCredits/gainCredits.js";
 import { type CreditUse } from "../keywordsAndCredits/creditSources.js";
 import {
@@ -1137,9 +1138,6 @@ function installSteps(
     if (face.inactive) card.faceupInstalledInactive = true;
   }
   landedFromPlayArea(state, cardId);
-  if (card.type !== "upgrade") {
-    card.advancementCounters = card.advancementCounters ?? 0;
-  }
   if (createdRemote) corpCreatedRemote(state);
   if (server && card.type === "ice" && hostId === null && !outwardIce) {
     if (
@@ -1249,8 +1247,7 @@ function installSteps(
 
   // After the install: counters, then the rez of "install and rez".
   if ((options.advancements ?? 0) > 0) {
-    card.advancementCounters =
-      (card.advancementCounters ?? 0) + options.advancements!;
+    placeCounters(state, card.id, "advancement", options.advancements!);
   }
   if (options.rezAfter) {
     rezAfterInstall(

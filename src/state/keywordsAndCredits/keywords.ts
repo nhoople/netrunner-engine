@@ -1,6 +1,6 @@
 /** The keywords sabotage, charge, and mark (CR 10.10 to 10.12). */
 
-import { placePowerCounters } from "../counters/powerCounters.js";
+import { placeCounters } from "../counters/counters.js";
 import { log } from "../setupAndEnd/createGame.js";
 import {
   addLingeringEffect,
@@ -278,7 +278,7 @@ export function chargeCard(
     );
     return { ok: true };
   }
-  placePowerCounters(state, card, 1);
+  placeCounters(state, card.id, "power", 1);
   const src = state.cards[sourceId]?.title ?? sourceId;
   log(
     state,

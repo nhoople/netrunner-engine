@@ -2290,7 +2290,8 @@ describe("one-off kind outcomes (batch A: immediate effects)", () => {
       optionId: "love:prog-1",
     });
     if (!after.ok) throw new Error(after.error);
-    expect(after.state.turn.dadBlankedCardIds).toContain("prog-1");
+    expect(abilitiesSuppressed(after.state, "prog-1")).toBe(true);
+    expect(abilitiesSuppressed(after.state, "love-1")).toBe(false);
   });
 
   it("Product Recall: trashing a rezzed asset gains its printed trash cost", () => {

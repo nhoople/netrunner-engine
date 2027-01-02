@@ -1,4 +1,4 @@
-import { removePowerCounters } from "../../state/counters/powerCounters.js";
+import { removeCounters } from "../../state/counters/counters.js";
 import { removeTags } from "../../state/keywordsAndCredits/tags.js";
 import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
 /** The run's success phase (CR 11.4 step 5, CR 6.9.5); part of STEPS in timing/graph.ts. */
@@ -175,7 +175,7 @@ export const SUCCESS_STEP_DEFS: Record<string, TimingStepDef> = {
               continue;
             }
             if ((card.powerCounters ?? 0) <= 0) continue;
-            removePowerCounters(s, card, 1);
+            removeCounters(s, card.id, "power", 1);
             log(
               s,
               `${card.title} — remove 1 power counter (successful run) → ${card.powerCounters}.`,

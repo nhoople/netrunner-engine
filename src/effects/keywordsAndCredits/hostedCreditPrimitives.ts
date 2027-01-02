@@ -2,6 +2,7 @@
  * Hosted-credit primitives. Common cases extracted from eval.ts so a take or
  * place is readable without the rest of the switch.
  */
+import { countersOn, removeCounters } from "../../state/counters/counters.js";
 import {
   creditsOnSource,
   removeCreditsFromSource,
@@ -88,15 +89,13 @@ export function applyHostedCreditPrimitive(
       return { ok: true };
     }
     case "take_hosted_credits_skip_breach": {
-      const available = source.hostedCredits ?? 0;
-      const taken = Math.min(action.amount, available);
-      source.hostedCredits = available - taken;
+      const taken = removeCounters(state, sourceId, "credit", action.amount);
       // Stryker disable next-line StringLiteral: equivalent: any other side reads the source card's own, the Runner
       grantAbilityCredits(ctx, "runner", taken);
       if (state.run) state.run.skipBreach = true;
       log(
         state,
-        `Take ${taken}¢ from ${source.title}; skip breach (hosted ${source.hostedCredits}).`,
+        `Take ${taken}¢ from ${source.title}; skip breach (hosted ${countersOn(state, sourceId, "credit")}).`,
       );
       return { ok: true };
     }

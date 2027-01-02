@@ -1,3 +1,4 @@
+import { placeCounters } from "../state/counters/counters.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
 import { runnerLink } from "../state/keywordsAndCredits/link.js";
 import { creditsInPool } from "../state/keywordsAndCredits/spendCredits.js";
@@ -9,7 +10,6 @@ import { log } from "../state/setupAndEnd/createGame.js";
 import { lookAtChoiceCards } from "../state/visibility/reveal.js";
 import { currentMark } from "../state/keywordsAndCredits/keywords.js";
 
-import { syncGainsSubroutinesPerAdvancement } from "../state/counters/powerCounters.js";
 import {
   effectiveRunnerTags,
   runnerIsTagged,
@@ -398,10 +398,8 @@ export function finishPlaceAdvancementsOnTarget(
   ) {
     amount += action.bonusAmountIfNoCorpInstallFromHqThisTurn!;
   }
-  const prior = target.advancementCounters ?? 0;
-  target.advancementCounters = prior + amount;
+  placeCounters(state, targetId, "advancement", amount);
   state.turn.lastAdvancementTargetId = targetId;
-  syncGainsSubroutinesPerAdvancement(target);
   if (action.cannotScoreTargetThisTurn) {
     if (!state.turn.cannotScoreOrRezCardIds.includes(targetId)) {
       state.turn.cannotScoreOrRezCardIds.push(targetId);

@@ -21,7 +21,10 @@ import {
   type EffectCtx,
 } from "../eval.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
-import { deferContinuationAfter } from "../continuation.js";
+import {
+  deferContinuationAfter,
+  windowStillResolving,
+} from "../continuation.js";
 import { currentReactionWindow } from "../../state/triggers/pendingAbilities.js";
 import { payByTrashingSource } from "../keywordsAndCredits/paidOptions.js";
 import { type Effect } from "../ir/effect.js";
@@ -1054,14 +1057,24 @@ export function applyCorpInstalledTrashKinds(
       // The cost moves the ice. "This server" stays the server it protected
       // for the rest of this ability (CR 4.6.6i).
       ice.thisServerWhileResolving = state.run?.attackedServerId;
-      // Trash ice; no other subroutine fires, and none was broken by the
-      // Runner (CR 6.5.7a).
-      trashCard(state, enc.iceId, { by: "corp", cause: "cost" });
-      markRemainingSubroutinesNotBrokenByRunner(
-        enc,
-        (ice.subroutines ?? []).length,
-      );
+      // Trash the ice: the cost of a nested "you may" (CR 1.16.11a). No other
+      // subroutine fires, and none was broken by the Runner (CR 6.5.7a). The
+      // checkpoint after the cost returns the counters it hosted to the bank
+      // before the subroutine reads them (CR 10.3.4, 10.3.1l).
+      withCostCheckpoint(state, sourceId, () => {
+        trashCard(state, enc.iceId, { by: "corp", cause: "cost" });
+        markRemainingSubroutinesNotBrokenByRunner(enc, ice.subroutines!.length);
+      });
       log(state, `Trash ${ice.title}; resolve "${sub.text}" (ZATO City Grid).`);
+      if (windowStillResolving(state)) {
+        deferContinuationAfter(state, {
+          sourceId: enc.iceId,
+          // Stryker disable next-line StringLiteral: equivalent: with no payer named, the source's own side pays, and ice is the Corp's
+          payerSide: "corp",
+          effects: [sub.effect],
+        });
+        return { ok: true };
+      }
       const resolved = evalEffect({ state, sourceId: enc.iceId }, sub.effect);
       ice.thisServerWhileResolving = undefined;
       return resolved;

@@ -2,6 +2,10 @@
  * Primitive kinds whose procedure is rez.
  * The effect switch in eval.ts dispatches here.
  */
+import {
+  placeCounters,
+  removeCounters,
+} from "../../state/counters/counters.js";
 import { chooseCards } from "../triggers/chooseCards.js";
 import { effectiveRunnerTags } from "../../state/keywordsAndCredits/tags.js";
 import {
@@ -23,10 +27,7 @@ import { type Primitive } from "../ir/primitive.js";
 import { fx } from "../ir/fx.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { openPendingChoose } from "../../state/triggers/pendingChoice.js";
-import {
-  countHarmonicIceRezzedTogether,
-  placePowerCounters,
-} from "../../state/counters/powerCounters.js";
+import { countHarmonicIceRezzedTogether } from "../../state/counters/powerCounters.js";
 import { CR } from "../../timing/labels.js";
 import { moveIce } from "../../state/uninstallAndPosition/rearrange.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
@@ -649,7 +650,7 @@ export function applyRezKinds(
       const amount = Math.max(0, action.amount);
       if (amount > 0) {
         payOffered(ctx, "corp", amount);
-        placePowerCounters(state, source, amount);
+        placeCounters(state, source.id, "power", amount);
         log(
           state,
           `${source.title} — pay ${amount}¢ → ${amount} power counter(s) (now ${source.powerCounters}).`,
@@ -916,7 +917,7 @@ export function applyRezKinds(
         log(state, `${source.title} — no agenda counters.`);
         return { ok: true };
       }
-      source.agendaCounters = (source.agendaCounters ?? 0) - 1;
+      removeCounters(state, source.id, "agenda", 1);
       const maxIce = Math.max(0, action.maxIce);
       const serverId = state.run?.attackedServerId;
       if (serverId) {
