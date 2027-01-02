@@ -102,7 +102,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 6.2 | Position | area 2 |  | 158 | 293 | 57 |
 | 6.3 | Initiation | area 14 |  | 28 | 80 | 23 |
 | 6.4 | Approach Ice | area 14 |  | 10 | 15 | 6 |
-| 6.5 | Encounter Ice | area 11 |  | 148 | 223 | 66 |
+| 6.5 | Encounter Ice | area 11 |  | 148 | 224 | 67 |
 | 6.6 | Movement | area 14 |  | 9 | 27 | 10 |
 | 6.7 | Success | area 14 |  | 72 | 157 | 53 |
 | 6.8 | Run Ends Phase | area 14 |  | 63 | 92 | 33 |
@@ -131,7 +131,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.9 | Interrupts and Replacement Effects | fidelity |  | 255 | 466 | 103 |
 | 9.10 | Lingering Effects | standardization |  | 96 | 97 | 35 |
 | 9.11 | Identifying Instructions | fidelity |  | 50 | 157 | 62 |
-| 9.12 | Other Rules and Terminology | standardization |  | 209 | 742 | 166 |
+| 9.12 | Other Rules and Terminology | standardization |  | 208 | 743 | 167 |
 | 10.1 | General | reference |  | 28 | 77 | 37 |
 | 10.2 | Information | area 4 |  | 474 | 1844 | 328 |
 | 10.3 | Checkpoints | fidelity |  | 315 | 506 | 134 |

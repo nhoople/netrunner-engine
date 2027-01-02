@@ -638,6 +638,7 @@ export function noteAdvancementPlacedInRoot(
 ): void {
   const serverId = rootServerOf(state, card.id);
   if (!serverId) return;
+  // Stryker disable next-line ArrayDeclaration: equivalent: a string that names no server
   const before = state.turn.advancementPlacedInRootOf ?? [];
   if (before.includes(serverId)) return;
   state.turn.advancementPlacedInRootOf = [...before, serverId];
@@ -648,9 +649,11 @@ export function noteAdvancementPlacedInRoot(
     noteStoredConditionals(state, [
       {
         sourceId: id,
+        // Stryker disable next-line StringLiteral: equivalent: the key tells apart abilities of one card, and no card has another of this sort
         abilityKey: "on-first-advancement-on-server",
         effectKey: "onFirstAdvancementOnServerThisTurn",
         controller: "corp",
+        // Stryker disable next-line BooleanLiteral: equivalent: nothing reads whether a waiting ability is mandatory
         mandatory: true,
         logLine: `${grid.title} becomes pending — first advancement counter placed in this server's root this turn (CR ${CR.advancing.number}).`,
       },

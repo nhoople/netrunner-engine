@@ -830,6 +830,7 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
     state.pendingRunEventStart = null;
     state.deferAfterBasicAction = false;
     const runCard = state.cards[pending.sourceId];
+    // Stryker disable next-line OptionalChaining: equivalent: the source of a run is always a card
     const mods = runCard?.runEvent
       ? modifiersFromStartsRun(state, runCard.runEvent, pending.sourceId)
       : { runSourceId: pending.sourceId };

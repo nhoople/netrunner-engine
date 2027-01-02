@@ -1069,6 +1069,7 @@ export function applyCorpInstalledTrashKinds(
       if (windowStillResolving(state)) {
         deferContinuationAfter(state, {
           sourceId: enc.iceId,
+          // Stryker disable next-line StringLiteral: equivalent: with no payer named, the source's own side pays, and ice is the Corp's
           payerSide: "corp",
           effects: [sub.effect],
         });

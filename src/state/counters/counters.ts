@@ -196,7 +196,11 @@ function put(
   if (type === "advancement") noteAdvancementPlacedInRoot(state, card);
 }
 
-/** What is counted from the card's counters is right at once (CR 9.4.1). */
+/**
+ * What is counted from the card's counters of this type is right at once
+ * (CR 9.4.1). Only that: counting subroutines again builds the list anew,
+ * without the ones another effect has given the ice.
+ */
 function countAgain(
   state: GameState,
   card: CardInstance,
