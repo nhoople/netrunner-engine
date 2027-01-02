@@ -1,6 +1,6 @@
 /**
- * Stryker area configs (CR audit tool 1.9). Mutation runs are local only
- * (`npm run mutate:<area>`); this keeps the per-area scope from going stale
+ * Stryker area configs (CR audit tool 1.9). Mutation runs are in CI only
+ * (docs/mutation-scores.md); this keeps the per-area scope from going stale
  * as files move.
  */
 import { existsSync, readFileSync, statSync } from "node:fs";

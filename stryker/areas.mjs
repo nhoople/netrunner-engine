@@ -13,9 +13,10 @@
  *              helper names, card titles), so card tests in other files that
  *              exercise the area are included too.
  *
- * Area runs are local: `npm run mutate:<area>`. Scores go in
- * docs/mutation-scores.md. CI's `mutation` job mutates a pull request's
- * changed lines instead, against prTestFiles() (stryker/pr.config.mjs).
+ * Never run an area locally (`npm run mutate:<area>`): dispatch ci.yml with
+ * its `mutate` files as the mutation_scope (docs/mutation-scores.md, where
+ * scores go). CI runs them, and a pull request's changed lines, against
+ * prTestFiles() (stryker/pr.config.mjs).
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";

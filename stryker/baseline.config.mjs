@@ -4,6 +4,8 @@
  *
  *   MUTATION_CHUNK=7 npx stryker run stryker/baseline.config.mjs
  *
+ * Only that workflow runs it; never run it locally.
+ *
  * It reports and fails on nothing: survivors go to their owning areas.
  */
 import { baselineChunks } from "./baseline.mjs";
