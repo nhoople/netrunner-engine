@@ -79,15 +79,20 @@ function approachingValentao(o: { credits: number; tags: number }): GameState {
 }
 
 describe("Valentão's credits and its bad publicity or tag are paid together (CR 1.16.10b)", () => {
-  it("Raymond Flint's breach of HQ comes at once after the Corp takes the bad publicity, with the 5 credits already spent (CR 1.16.10b, 1.16.3, 9.6.5a)", () => {
+  it("Raymond Flint's breach of HQ comes at once after the Corp takes the bad publicity, with the 5 credits already spent, and Valentão is rezzed only when the breach is over (CR 1.16.10b, 1.16.3, 8.1.2e, 9.6.5a)", () => {
     const at = approachingValentao({ credits: 7, tags: 0 });
     const before = snapshot(at);
-    const s = answerBreachOnly(step(at, REZ));
+    let s = answerBreachOnly(step(at, REZ));
     expectStateDelta(before, s, {
       "corp.credits": -5,
       "corp.badPublicity": { to: 1 },
     });
     expect(legalActions(s)).toEqual([ACCESS_HQ]);
+    expect(s.cards[VALENTAO]!.rezzed).toBe(false);
+    s = step(s, ACCESS_HQ);
+    s = step(s, { type: "finish_access" });
+    expect(s.cards[VALENTAO]!.rezzed).toBe(true);
+    expect(s.run?.attackedServerId).toBe("rd");
   });
 
   it("the same with a tag to remove, when the Corp chooses to take the bad publicity (CR 1.16.10b, 9.6.5a)", () => {
@@ -125,18 +130,6 @@ describe("Valentão's credits and its bad publicity or tag are paid together (CR
       "corp.badPublicity": { to: 1 },
       [`cards.${VALENTAO}.rezzed`]: { to: true },
     });
-  });
-
-  it("Valentão is still facedown while Raymond Flint's breach resolves, and is rezzed when the breach is over (CR 8.1.2e, 9.6.5a)", () => {
-    let s = answerBreachOnly(
-      step(approachingValentao({ credits: 7, tags: 0 }), REZ),
-    );
-    expect(legalActions(s)).toEqual([ACCESS_HQ]);
-    expect(s.cards[VALENTAO]!.rezzed).toBe(false);
-    s = step(s, ACCESS_HQ);
-    s = step(s, { type: "finish_access" });
-    expect(s.cards[VALENTAO]!.rezzed).toBe(true);
-    expect(s.run?.attackedServerId).toBe("rd");
   });
 
   it("The Outfit's 3 credits wait for Raymond Flint's breach, and are gained once, before the rez goes on (CR 9.2.8b, 9.2.8d)", () => {

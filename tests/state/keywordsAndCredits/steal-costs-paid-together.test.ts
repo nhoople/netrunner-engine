@@ -85,8 +85,9 @@ function stealWithSeed(at: GameState, agenda: string, seed: number): GameState {
 }
 
 describe("Stealing Obokata Protocol beside Ben Musashi is one payment of 6 net damage (CR 1.16.10b, 1.16.3)", () => {
-  it("all 6 grip cards are in the heap and the 3 cards I've Had Worse draws are all still in the grip, whichever order the cards are trashed in (CR 1.16.10b)", () => {
+  it("the agenda is stolen, all 6 grip cards are in the heap and the 3 cards I've Had Worse draws are all still in the grip, whichever order the cards are trashed in (CR 1.16.10b, 1.17.3d)", () => {
     const at = accessing(OBOKATA, true, 6);
+    expect(legalActions(at)).toContainEqual(steal(OBOKATA));
     const paid = [...at.runner.hand];
     expect(paid).toHaveLength(6);
     const results = SEEDS.map((seed) => {
@@ -96,6 +97,8 @@ describe("Stealing Obokata Protocol beside Ben Musashi is one payment of 6 net d
         grip: anyOrder(s.runner.hand),
         heap: anyOrder(s.runner.discardPile),
         topOfStack: s.runner.deck[0],
+        stolen: s.runner.scoreArea,
+        over: !!s.done,
       };
     });
     expect(results).toEqual(
@@ -104,16 +107,10 @@ describe("Stealing Obokata Protocol beside Ben Musashi is one payment of 6 net d
         grip: anyOrder(DRAWN),
         heap: anyOrder(paid),
         topOfStack: NEXT,
+        stolen: [OBOKATA],
+        over: false,
       })),
     );
-  });
-
-  it("control: the agenda is in the Runner's score area once the 6 damage is suffered (CR 1.16.10b, 1.17.3d)", () => {
-    const at = accessing(OBOKATA, true, 6);
-    expect(legalActions(at)).toContainEqual(steal(OBOKATA));
-    const s = stealWithSeed(at, OBOKATA, 1);
-    expect(s.runner.scoreArea).toEqual([OBOKATA]);
-    expect(s.done).toBeFalsy();
   });
 
   it("control: a Runner who declines to pay keeps the grip and does not steal the agenda (CR 1.16.10a)", () => {

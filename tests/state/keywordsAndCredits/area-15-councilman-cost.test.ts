@@ -78,6 +78,7 @@ describe("Councilman's credits and its trash are one cost (CR 1.16.1, 1.16.3, 1.
 
   it("the choice names the price and the card, and may be declined", () => {
     const s = padRezzed(2);
+    expect(s.pendingChoice!.chooser).toBe("runner");
     expect(s.pendingChoice!.options.map((o) => o.label)).toEqual([
       "Pay 2¢ and trash Councilman: derez PAD Campaign",
       "Decline",

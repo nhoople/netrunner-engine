@@ -320,6 +320,10 @@ const named = cases.map((c) => [`${c.by}, ${c.card}`, c] as const);
 /** Consulting Visit and Mumbad City Hall: "play it (paying all costs)". */
 const fromRd = named.filter(([, c]) => c.by.includes("from R&D"));
 const fromElsewhere = named.filter(([, c]) => !c.by.includes("from R&D"));
+/** The cards whose ability is also tried 1 credit short with nothing raising the price. */
+const shortAtPrinted = named.filter(([, c]) =>
+  /^(Plutus|Sudden Commandment|Subcontract) /.test(c.by),
+);
 
 /** Without Donut Taganes, the card is offered at its printed play cost, which is what is paid. */
 function expectPrintedPricePaid(c: Played): void {
@@ -368,6 +372,16 @@ describe("A card played by another card's ability costs its play cost as Donut T
   it.each(fromElsewhere)(
     "control: %s: without Donut Taganes it is offered at its printed play cost, and that is what is paid (CR 1.16.4a)",
     (_, c) => expectPrintedPricePaid(c),
+  );
+
+  it.each(shortAtPrinted)(
+    "%s: without Donut Taganes and with 9 credits, it costs 10 and is not offered (CR 1.16.1, 1.16.4b)",
+    (_, c) => {
+      const s = c.open(false, 9);
+      expect(s.corp.credits).toBe(9);
+      expect(offers(s, c.cheap)).toBe(true);
+      expect(offers(s, c.card)).toBe(false);
+    },
   );
 
   it.each(named)(

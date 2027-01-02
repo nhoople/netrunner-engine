@@ -43,6 +43,7 @@ import {
   payFromCards,
   payWith,
   play,
+  takeListed,
   rez,
   runnerInstall,
   runToAccess,
@@ -757,13 +758,18 @@ describe("A cost a player cannot pay (CR 1.16.1)", () => {
     s.corp.credits = 10;
     expect(legalActions(s)).toContainEqual(mercs);
     // The cost is paid, 2 credits and Wireless Net Pavilion's 2 more.
+    const { clicks } = s.corp;
     s = toCorpAction(act(s, mercs));
     expect(s.corp.credits).toBe(6);
+    expect(s.corp.clicks).toBe(clicks - 1);
     expect(s.runner.installed).toContain("jarogniew-mercs-1");
+    expect(s.runner.installed).toContain("wireless-net-pavilion-1");
     s = toCorpAction(act(s, other));
-    expect(legalActions(s)).toContainEqual(mercs);
-    s = act(s, mercs);
-    expect(s.runner.discardPile).toContain("jarogniew-mercs-1");
+    expect(s.runner.discardPile).toContain("wireless-net-pavilion-1");
+    // Alone now, and without Wireless Net Pavilion's 2 more.
+    const alone = takeListed(s, mercs);
+    expect(alone.state.corp.credits).toBe(alone.before.corp.credits - 2);
+    expect(alone.state.runner.discardPile).toContain("jarogniew-mercs-1");
   });
 
   it("Wireless Net Pavilion: the Corp needs 4 credits to trash a resource, and pays all 4", () => {

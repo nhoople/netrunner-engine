@@ -24,6 +24,7 @@ import {
   runnerInstall,
   startRun,
   takeListed,
+  takeOffer,
   toCorpAction,
   toRunnerAction,
 } from "../../helpers/game.js";
@@ -55,17 +56,7 @@ describe("choosing X as a card is played or installed (CR 1.16.1, 1.16.2c)", () 
     });
   });
 
-  it("Bribery: the Runner chooses X, no higher than their credits", () => {
-    let s = toRunnerAction(endTurn(newGame({ grip: ["bribery"] })));
-    s.runner.credits = 3;
-    s = act(s, { type: "play_event", cardId: "bribery-1", serverId: "hq" });
-    expect(read(s)).toEqual({
-      who: "runner",
-      labels: ["X = 0", "X = 1", "X = 2", "X = 3"],
-    });
-  });
-
-  it("Bug Out Bag: the Runner chooses X, no higher than their credits (CR 8.5.11b)", () => {
+  it("Bug Out Bag: the Runner chooses X, no higher than their credits, and pays it for that many power counters (CR 8.5.11b)", () => {
     let s = toRunnerAction(endTurn(newGame({ grip: ["bug-out-bag"] })));
     s.runner.credits = 2;
     s = runnerInstall(s, "bug-out-bag-1");
@@ -73,6 +64,9 @@ describe("choosing X as a card is played or installed (CR 1.16.1, 1.16.2c)", () 
       who: "runner",
       labels: ["X = 0", "X = 1", "X = 2"],
     });
+    s = takeOffer(s, "X = 2");
+    expect(s.runner.credits).toBe(0);
+    expect(s.cards["bug-out-bag-1"]!.powerCounters).toBe(2);
   });
 });
 

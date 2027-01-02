@@ -138,9 +138,8 @@ describe("Shattered Remains when the Corp cannot pay 1 credit (CR 1.16.1, 1.16.1
   }
 
   it("with 0 credits the Corp is not offered to pay, and no hardware is trashed (CR 1.16.1, 1.16.11a)", () => {
-    let s = accessShattered(0);
-    expect(offered(s, /^pay/i)).toEqual([]);
-    if (s.pendingChoice) s = declineOffer(s);
+    const s = accessShattered(0);
+    expect(s.pendingChoice, "nothing is asked").toBeNull();
     const after = toRunnerAction(s);
     expect(after.cards["dorm-computer-1"]!.zone).toBe("runner:installed");
     expect(after.corp.credits).toBe(0);

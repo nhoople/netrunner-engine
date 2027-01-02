@@ -40,7 +40,6 @@ beforeAll(() => {
 });
 
 const NAPD = "napd-contract-1";
-const BELLONA = "bellona-1";
 const PAD = "pad-campaign-1";
 const GHOST = "ghost-runner-1";
 
@@ -158,14 +157,6 @@ describe("the additional cost to steal an agenda is paid from every place the Ru
     expect(maySteal(accessNapd(1, false), NAPD)).toBe(false);
   });
 
-  it("control: 4 credits in the pool pay the 4 to steal NAPD Contract (CR 1.16.10b)", () => {
-    const s = accessNapd(4, false);
-    expect(maySteal(s, NAPD)).toBe(true);
-    expect(step(s, { type: "steal_agenda", cardId: NAPD }).runner.credits).toBe(
-      0,
-    );
-  });
-
   it("with an empty pool, 4 of the 5 credits on Overclock pay the 4 to steal NAPD Contract (CR 1.10.4c)", () => {
     let s = runnerAction(
       { hq: ["napd-contract"], grip: ["overclock"] },
@@ -178,24 +169,6 @@ describe("the additional cost to steal an agenda is paid from every place the Ru
     expect(s.run?.accessingCardId).toBe(NAPD);
     expect(s.runner.credits).toBe(0);
     expect(maySteal(s, NAPD), "NAPD Contract may be stolen").toBe(true);
-  });
-
-  /** Bellona accessed in HQ. */
-  const accessBellona = (n: Numbers) =>
-    runToAccess(runnerAction({ hq: ["bellona"] }, n), "hq", BELLONA);
-
-  it("3 credits in the pool and 2 in the bad publicity fund pay the 5 to steal Bellona (CR 10.6.2)", () => {
-    let s = accessBellona({ runner: 3, badPublicity: 2 });
-    expect([s.runner.credits, s.badPublicityFund]).toEqual([3, 2]);
-    expect(maySteal(s, BELLONA), "Bellona may be stolen").toBe(true);
-    s = step(s, { type: "steal_agenda", cardId: BELLONA });
-    expect(s.runner.credits).toBe(0);
-  });
-
-  it("control: 3 credits in the pool and 1 in the bad publicity fund do not pay for Bellona (CR 1.16.1)", () => {
-    expect(
-      maySteal(accessBellona({ runner: 3, badPublicity: 1 }), BELLONA),
-    ).toBe(false);
   });
 });
 

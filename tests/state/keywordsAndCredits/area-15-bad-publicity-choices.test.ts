@@ -184,7 +184,9 @@ describe("Tallie Perrault: the Runner may give 1 bad publicity and take 1 tag (C
       chooser: "runner",
       labels: ["Give the Corp 1 bad publicity and take 1 tag", "Decline"],
     });
+    const { credits } = s.corp;
     s = answer(s, "Decline");
+    expect(s.corp.credits).toBe(credits);
     expect(s.corp.badPublicity).toBe(1);
     expect(s.runner.tags).toBe(0);
   });

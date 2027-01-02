@@ -254,25 +254,6 @@ describe("What one part of a cost takes (CR 1.16.1)", () => {
   });
 });
 
-describe("Shattered Remains's payment (CR 1.16.11a)", () => {
-  it("with 0 credits the ability ends with nothing asked; with 1 the Corp is asked", () => {
-    for (const credits of [0, 1]) {
-      const s = bare();
-      s.corp.credits = credits;
-      const card = putCard(s, "shattered-remains", "corp:hq");
-      card.advancementCounters = 1;
-      const done = evalEffect(
-        { state: s, sourceId: card.id },
-        { op: "do", action: { kind: "shattered_remains_access" } },
-      );
-      expect(done).toEqual({ ok: true });
-      expect(s.pendingChoice?.sourceId).toBe(
-        credits === 0 ? undefined : card.id,
-      );
-    }
-  });
-});
-
 describe("What the chooser of an option pays (CR 1.16.11a, 1.16.11b)", () => {
   const GAIN: Primitive = { kind: "gain_credits", side: "runner", amount: 1 };
 

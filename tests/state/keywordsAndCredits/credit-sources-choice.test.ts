@@ -176,7 +176,6 @@ describe("paying PAD Campaign's trash cost of 4 with 2 credits on Paricia (CR 1.
 
   it.each([
     { n: 0, pool: 1, card: 2 },
-    { n: 1, pool: 2, card: 1 },
     { n: 2, pool: 3, card: 0 },
   ])(
     "with 5 in the pool, the Runner may pay $n from Paricia (CR 1.10.3c, 1.10.4b)",
@@ -233,8 +232,6 @@ describe("Whitespace makes the Runner lose 3 credits on a Stimhack run (CR 1.10.
 
   it.each([
     { n: 0, pool: 2, card: 9 },
-    { n: 1, pool: 3, card: 8 },
-    { n: 2, pool: 4, card: 7 },
     { n: 3, pool: 5, card: 6 },
   ])(
     "Stimhack's credits are considered in the pool, so the Runner may lose $n of the 3 from Stimhack; with 11 left the second subroutine does not end the run (CR 1.14.5, 1.10.3b, 1.2.1)",

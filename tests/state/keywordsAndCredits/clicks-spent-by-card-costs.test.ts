@@ -927,17 +927,11 @@ describe("Heinlein Grid: any click lost or spent in a run on its server takes th
     expect(after.runner.credits).toBe(9);
   });
 
-  it("(b) the click spent for Jeitinho in a run on R&D takes all 8 credits (CR 1.16.11a, 10.3.4)", () => {
+  it("(b) the click spent for Jeitinho in a run on R&D takes all 8 credits before its install cost is paid, so it stays in the heap (CR 1.16.4b, 1.16.11a, 10.3.2, 10.3.4)", () => {
     const s = atJeitinho({ grid: "rd" });
     const after = takeOffer(s, "install-from-heap");
     expect(after.runner.clicks - s.runner.clicks).toBe(-1);
     expect(after.runner.credits).toBe(0);
-  });
-
-  it("(b) the credits are gone before Jeitinho's install cost is paid, so it stays in the heap (CR 1.16.4b, 10.3.2, 10.3.4)", () => {
-    const s = atJeitinho({ grid: "rd" });
-    const after = takeOffer(s, "install-from-heap");
-    expect(after.runner.clicks - s.runner.clicks).toBe(-1);
     expect(after.cards["jeitinho-1"]!.zone).toBe("runner:heap");
   });
 

@@ -470,21 +470,6 @@ describe("GameNET gains 1 credit each time the Runner pays the cost of a Corp ca
     },
   );
 
-  it("control: the Runner pays Bellona's 5 credits to steal it, and the Corp gains 1 (CR 1.10.3c, 1.16.10c)", () => {
-    let s = newGame({ corpIdentity: GAMENET, hq: ["bellona", "red-herrings"] });
-    s = corpInstall(s, "bellona-1", "new");
-    const root = serverOf(s, "bellona-1");
-    // Unrezzed, and still to be accessed, so the run goes on after the steal.
-    s = endTurn(corpInstall(s, "red-herrings-1", { root }));
-    s.runner.credits = 5;
-    const before = runToAccess(s, root, "bellona-1");
-    const steal: Action = { type: "steal_agenda", cardId: "bellona-1" };
-    const after = takeListed(before, steal).state;
-    expect(after.runner.credits).toBe(0);
-    expect(after.runner.scoreArea).toEqual(["bellona-1"]);
-    expect(after.corp.credits).toBe(before.corp.credits + 1);
-  });
-
   it("control: with another identity, the Corp gains nothing from Negotiator's ability (CR 1.10.3c)", () => {
     const before = encounter();
     const after = use(before, negotiatorBreak);

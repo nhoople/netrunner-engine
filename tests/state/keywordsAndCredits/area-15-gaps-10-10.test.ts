@@ -601,20 +601,12 @@ describe("a charge gives Kasi String its 4th counter (CR 10.10.1, 10.3.1c, 1.17.
     expect(getPublicView(after, "corp").winner).toBe("runner");
   });
 
-  it("control: a 4th counter from the Runner's 4th such run adds Kasi String to their score area", () => {
+  it("without a charge too, the 4th counter adds Kasi String to the Runner's score area without its counters (CR 1.12.1, 10.1.3), worth 1 point: 5 points become 6 (CR 1.17.3f)", () => {
     const s = afterBreaches("offworld-office", 4);
     expect(s.runner.scoreArea).toContain(KASI);
     expect(zone(s, KASI)).toBe("runner:score");
-  });
-
-  it("Kasi String leaves its power counters behind when it goes to the score area (CR 1.12.1, 10.1.3)", () => {
-    const s = afterBreaches("offworld-office", 4);
-    expect(zone(s, KASI)).toBe("runner:score");
     expect(power(s, KASI)).toBe(0);
-  });
-
-  it("without a charge too, Kasi String is worth 1 point in the Runner's score area: 5 points become 6 (CR 1.17.3f)", () => {
-    expect(points(afterBreaches("offworld-office", 4))).toBe(6);
+    expect(points(s)).toBe(6);
   });
 
   it("without a charge too, Kasi String takes the Runner from 6 points to 7, which wins (CR 1.17.3f, 10.3.1c)", () => {

@@ -268,17 +268,11 @@ describe("Miss Bones, emptied by a trash cost, is trashed after the cost is paid
     expect(s.corp.discardPile).toEqual([]);
   });
 
-  it("when the Runner uses Fall Guy, it is trashed first, then the accessed card is trashed once and nothing is paid twice (CR 9.6.5a, 9.9.5)", () => {
+  it("when the Runner uses Fall Guy, it is trashed first; Miss Bones is still empty, so her ability trashes her next; then the accessed card is trashed once and nothing is paid twice (CR 9.6.5a, 9.6.7, 9.6.7c, 9.9.5, 10.3.3)", () => {
     const { state: s, trashed } = answered(useFallGuy);
     expect(s.runner.discardPile).toContain(FALL_GUY);
-    expect(trashed.filter((id) => id === ASSET)).toHaveLength(1);
-    expectFinished(s);
-    expect(trashed.indexOf(FALL_GUY)).toBeLessThan(trashed.indexOf(ASSET));
-  });
-
-  it("after Fall Guy prevents it once, Miss Bones is still empty, so her ability trashes her before the accessed card is trashed (CR 9.6.7, 9.6.7c, 10.3.3)", () => {
-    const { state: s, trashed } = answered(useFallGuy);
     expect(s.cards[BONES]!.zone).toBe("runner:heap");
+    expectFinished(s);
     expect(trashed).toEqual([FALL_GUY, BONES, ASSET]);
   });
 

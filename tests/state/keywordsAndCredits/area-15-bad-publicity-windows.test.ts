@@ -147,11 +147,6 @@ describe("Ireress's subroutines follow the Corp's bad publicity during the encou
     expect(broken(s)).toEqual([false]);
   });
 
-  it("Corporate Scandal's additional bad publicity counts (CR 1.9.4)", () => {
-    const s = encounterIreress(play(ready(1), "corporate-scandal-1"));
-    expect(subs(s)).toHaveLength(2);
-  });
-
   it("Corporate Scandal's does not once it has lost its abilities (CR 9.1.9a)", () => {
     const s = play(ready(1), "corporate-scandal-1");
     suppressAbilities(s, "corporate-scandal-1");

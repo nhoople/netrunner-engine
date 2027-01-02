@@ -8,6 +8,7 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
+  CR,
   assertCardsPinnedTag,
   assertPinnedTag,
   cardsDataPresent,
@@ -128,6 +129,9 @@ describe("the card trashed as an additional cost is picked before anything is pa
       ok: false,
       error: "The Corp cannot pay all the costs to play this operation.",
     });
+    expect(!refused.ok && refused.cites.map((c) => c.number)).toEqual([
+      CR.playOperation.number,
+    ]);
   });
 
   it("an event in the heap cannot be played, so nothing is asked about its cost (CR 5.2.7e)", () => {

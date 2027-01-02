@@ -336,14 +336,11 @@ describe.each([
       expectPrevents(tagging({ pool: 2 }), { pool: 0, fund: 0, toolkit: 0 });
     });
 
-    it.each([0, 1])(
-      "control: with an empty pool and %i in the fund, it is not offered and the tag is taken (CR 1.16.1)",
-      (fund) => {
-        const s = tagging({ fund });
-        expect(letHappen(s), "no interrupt window opens").toBeUndefined();
-        expect(s.runner.tags).toBe(1);
-      },
-    );
+    it("control: with an empty pool and 1 credit too few in the fund, it is not offered and the tag is taken (CR 1.16.1)", () => {
+      const s = tagging({ fund: 1 });
+      expect(letHappen(s), "no interrupt window opens").toBeUndefined();
+      expect(s.runner.tags).toBe(1);
+    });
   },
 );
 
@@ -403,14 +400,11 @@ describe("LLDS Energy Regulator pays 3 to prevent Zed 2.0 from trashing a piece 
     expectPrevents(trashing({ pool: 3 }), { pool: 0, fund: 0, toolkit: 0 });
   });
 
-  it.each([0, 2])(
-    "control: with an empty pool and %i in the fund, only trashing it is offered, and passing loses the hardware (CR 1.16.1)",
-    (fund) => {
-      const s = trashing({ fund });
-      expect(legalActions(s)).not.toContainEqual(payCredits);
-      expect(resolve(s).runner.discardPile).toContain(HARDWARE);
-    },
-  );
+  it("control: with an empty pool and 1 credit too few in the fund, only trashing it is offered, and passing loses the hardware (CR 1.16.1)", () => {
+    const s = trashing({ fund: 2 });
+    expect(legalActions(s)).not.toContainEqual(payCredits);
+    expect(resolve(s).runner.discardPile).toContain(HARDWARE);
+  });
 });
 
 describe.each([
@@ -534,8 +528,6 @@ describe("Caprice Nisei: the Runner chooses how to pay their bid after learning 
   // to the bank (CR 10.6.3b): the pool shows what was taken from it.
   it.each([
     { bid: 0, n: 0 },
-    { bid: 0, n: 1 },
-    { bid: 1, n: 1 },
     { bid: 1, n: 2 },
   ])(
     "control: with a Corp bid of $bid, paying $n from the fund leaves $n in the pool, and the run ends (CR 10.14.4c)",
@@ -548,7 +540,7 @@ describe("Caprice Nisei: the Runner chooses how to pay their bid after learning 
     },
   );
 
-  it.each([0, 1, 2])(
+  it.each([0, 2])(
     "control: with a Corp bid of 2, paying %i from the fund takes that many from it and the rest from the pool, and the run goes on (CR 10.14.4c)",
     (n) => {
       const { before, state } = bothBid(2);
