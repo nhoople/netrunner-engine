@@ -2,6 +2,7 @@
  * Primitive kinds for adding cards from Archives or the heap to a hand or
  * deck. The kind registry (`applyCoreKinds`) dispatches here.
  */
+import { advancementCountersOnSource } from "../../state/counters/counters.js";
 import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { markNotRezzed } from "../../state/rez/active.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
@@ -185,7 +186,7 @@ export function applyArchivesAndHeapRetrievalKinds(
     }
 
     case "add_facedown_archives_to_hq_per_advancement": {
-      const n = source.advancementCounters ?? 0;
+      const n = advancementCountersOnSource(state, sourceId);
       if (n <= 0) {
         log(state, `Defense Construct — no advancement counters.`);
         return { ok: true };

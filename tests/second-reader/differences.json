@@ -3493,5 +3493,20 @@
     "rule": "1.9.4",
     "area": "area 12",
     "note": "Two real counters and Satellite Grid's make 3, so Colossus has strength 7, gives 2 tags and trashes both cards. The engine counts only 2."
+  },
+  {
+    "batch": "area-12-per-advancement",
+    "case": "1.15.2f-allele-repression-third-swap",
+    "observations": [
+      {
+        "key": "third-swap::legal(third-swap)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.15.2f",
+    "area": "area 13",
+    "note": "Allele Repression has 3 counters, but only 2 cards are in Archives when the Corp names the cards to swap, so 2 swaps are made. The engine asks again before each swap and offers a third one, with a card the first swap put there."
   }
 ]

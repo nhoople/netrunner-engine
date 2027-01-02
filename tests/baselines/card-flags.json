@@ -21778,19 +21778,7 @@
           "kinds": []
         },
         {
-          "site": "src/state/keywordsAndCredits/costs.ts#returnSetAsideCredits",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/costs.ts#returnSetAsidePower",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/costs.ts#returnSetAsideVirus",
-          "kinds": []
-        },
-        {
-          "site": "src/state/keywordsAndCredits/costs.ts#setAsideCounters.noteSetAside",
+          "site": "src/state/keywordsAndCredits/costs.ts#setAsideCounters",
           "kinds": []
         },
         {

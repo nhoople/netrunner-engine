@@ -274,10 +274,10 @@ export interface GameState {
   /** When true, skip trash-prevent interrupt (accepting pending trash). */
   suppressTrashPrevent?: boolean;
   /**
-   * Armed for the trash-self cost about to be paid when that ability
-   * refers to virus counters hosted on its source (CR 9.5.5).
+   * The card whose trash-self cost is about to be paid for its own ability:
+   * the cost sets its counters aside (CR 9.5.5).
    */
-  pendingTrashSetAsideVirus?: { sourceId: string };
+  pendingTrashSetAsideCounters?: { sourceId: string };
   /** Virus counters set aside for the trash ability that is resolving. */
   resolvingSetAsideVirus?: { sourceId: string; count: number };
   /**
@@ -287,22 +287,10 @@ export interface GameState {
   pendingTrashSetAsideHosted?: { sourceId: string };
   /** Hosted cards set aside for the trash ability that is resolving. */
   resolvingSetAsideHosted?: { sourceId: string; cardIds: string[] };
-  /**
-   * Armed for the trash-self cost about to be paid when that ability
-   * moves advancement counters off its source (CR 9.5.5).
-   */
-  pendingTrashSetAsideAdvancements?: { sourceId: string };
   /** Advancement counters set aside for the trash ability that is resolving. */
   resolvingSetAsideAdvancements?: { sourceId: string; count: number };
-  /**
-   * Armed for the trash-self cost about to be paid when that ability counts
-   * the power counters on its source (CR 9.5.5).
-   */
-  pendingTrashSetAsidePower?: { sourceId: string };
   /** Power counters set aside for the trash ability that is resolving. */
   resolvingSetAsidePower?: { sourceId: string; count: number };
-  /** Armed for the trash-self cost about to be paid (CR 9.5.5). */
-  pendingTrashSetAsideCredits?: { sourceId: string };
   /** Hosted credits set aside for the trash ability that is resolving. */
   resolvingSetAsideCredits?: { sourceId: string; count: number };
   pendingTags: PendingTags | null;

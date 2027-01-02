@@ -862,7 +862,7 @@ describe("Run Amok", () => {
     expect(s.corp.discardPile).toContain("cell-portal-1");
   });
 
-  it.skip("Run Amok: ice rezzed during the run and derezzed by Test Ground before it ends can still be trashed (ruling 1; follow-up; filed, area 10, CR 1.2.1: blocked by the Test Ground row: its trash ability does not derez)", () => {
+  it("Run Amok: ice rezzed during the run and derezzed by Test Ground before it ends can still be trashed (ruling 1, CR 1.2.1)", () => {
     let s = newGame({ hq: ["test-ground", "ice-wall"], grip: ["run-amok"] });
     s = corpInstall(s, "test-ground-1", "new");
     s = rez(s, "test-ground-1");

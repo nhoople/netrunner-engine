@@ -3,6 +3,7 @@
  * tokens. The kind registry (`applyCoreKinds`) dispatches here.
  */
 import {
+  advancementCountersOnSource,
   countersOn,
   moveCounters,
   placeCounters,
@@ -185,11 +186,7 @@ export function applyCounterKinds(
     }
 
     case "move_any_advancements_from_self_to_advanceable": {
-      const aside = state.resolvingSetAsideAdvancements;
-      const have =
-        aside?.sourceId === sourceId
-          ? aside.count
-          : (source?.advancementCounters ?? 0);
+      const have = advancementCountersOnSource(state, sourceId);
       if (have <= 0) {
         log(
           state,

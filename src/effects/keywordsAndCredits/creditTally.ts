@@ -5,7 +5,10 @@
  * A total of 0 or less does not happen; the caller skips it.
  */
 import { powerCountersOnSource } from "../../state/counters/powerCounters.js";
-import { virusCountersOnSource } from "../../state/counters/counters.js";
+import {
+  advancementCountersOnSource,
+  virusCountersOnSource,
+} from "../../state/counters/counters.js";
 import { effectiveRunnerTags } from "../../state/keywordsAndCredits/tags.js";
 import type { GameState } from "../../state/types/game.js";
 import type { Side } from "../../state/types/shared.js";
@@ -59,15 +62,8 @@ function tallyCount(
 ): number {
   const source = state.cards[sourceId];
   switch (tally.count) {
-    // The counters a [trash] cost set aside are still hosted for the ability
-    // (Exposé, CR 9.5.5).
-    case "source_advancement_counters": {
-      const aside =
-        state.resolvingSetAsideAdvancements?.sourceId === sourceId
-          ? state.resolvingSetAsideAdvancements.count
-          : 0;
-      return (source?.advancementCounters ?? 0) + aside;
-    }
+    case "source_advancement_counters":
+      return advancementCountersOnSource(state, sourceId);
     case "source_power_counters":
       return powerCountersOnSource(state, sourceId);
     case "source_virus_counters":

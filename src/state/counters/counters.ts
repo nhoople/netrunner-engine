@@ -118,6 +118,21 @@ export function placeSetAsideCounters(
 }
 
 /**
+ * The advancement counters hosted on the source of a resolving ability. The
+ * ones its own [trash] cost set aside still count as hosted for it (CR 9.5.5).
+ */
+export function advancementCountersOnSource(
+  state: GameState,
+  sourceId: string,
+): number {
+  const aside = state.resolvingSetAsideAdvancements;
+  return (
+    (state.cards[sourceId]?.advancementCounters ?? 0) +
+    (aside?.sourceId === sourceId ? aside.count : 0)
+  );
+}
+
+/**
  * The virus counters hosted on the source of a resolving ability. The ones
  * its own [trash] cost set aside still count as hosted for it (CR 9.5.5).
  */

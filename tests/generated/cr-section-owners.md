@@ -34,7 +34,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | Section | Title | Owner | Split subrules | `src/` cites | Test cites | Test files |
 |---|---|---|---|---|---|---|
 | 1.1 | General | reference |  | 6 | 10 | 5 |
-| 1.2 | Golden Rules | reference |  | 280 | 1167 | 306 |
+| 1.2 | Golden Rules | reference |  | 280 | 1173 | 307 |
 | 1.3 | Symbols | reference |  | 0 | 1 | 1 |
 | 1.4 | Deck Construction | area 16 |  | 7 | 56 | 10 |
 | 1.5 | Extra Cards | area 16 |  | 38 | 66 | 17 |
@@ -47,7 +47,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.12 | Objects | area 2 |  | 93 | 266 | 88 |
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 168 | 414 | 119 |
 | 1.14 | Ownership and Control | area 11 |  | 117 | 379 | 141 |
-| 1.15 | Targets | area 11 |  | 89 | 556 | 161 |
+| 1.15 | Targets | area 11 |  | 89 | 570 | 162 |
 | 1.16 | Costs | area 11 | 1.16.6b → area 5 | 509 | 1894 | 348 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 49 | 138 | 57 |
 | 1.18 | Advancing Cards | area 12 |  | 30 | 167 | 49 |
@@ -124,7 +124,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.2 | Timing and Priority | fidelity |  | 251 | 756 | 200 |
 | 9.3 | Interpreting Card Text | fidelity |  | 101 | 275 | 104 |
 | 9.4 | Static Abilities | standardization |  | 12 | 73 | 16 |
-| 9.5 | Paid Abilities | area 11 |  | 157 | 184 | 65 |
+| 9.5 | Paid Abilities | area 11 |  | 150 | 204 | 67 |
 | 9.6 | Conditional Abilities | fidelity |  | 324 | 857 | 193 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 9 | 2 |
 | 9.8 | Subroutines | area 11 |  | 55 | 128 | 24 |
@@ -133,8 +133,8 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.11 | Identifying Instructions | fidelity |  | 50 | 157 | 62 |
 | 9.12 | Other Rules and Terminology | standardization |  | 209 | 742 | 166 |
 | 10.1 | General | reference |  | 28 | 77 | 37 |
-| 10.2 | Information | area 4 |  | 474 | 1840 | 327 |
-| 10.3 | Checkpoints | fidelity |  | 314 | 505 | 133 |
+| 10.2 | Information | area 4 |  | 474 | 1844 | 328 |
+| 10.3 | Checkpoints | fidelity |  | 314 | 506 | 134 |
 | 10.4 | Damage | area 9 |  | 49 | 166 | 66 |
 | 10.5 | Tags | area 15 |  | 23 | 67 | 22 |
 | 10.6 | Bad Publicity | area 15 |  | 17 | 101 | 33 |

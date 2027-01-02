@@ -15,6 +15,7 @@ import {
   corpInstall,
   endTurn,
   newGame,
+  play,
   rez,
   runnerInstall,
   takeOffer,
@@ -99,5 +100,71 @@ describe("Thomas Haas's counters stay set aside until the breach his cost set of
       );
       expectGainAfterBreach(s, trash);
     });
+  });
+});
+
+/**
+ * Prāna Condenser's "[trash]: Do 1 net damage for each hosted power counter"
+ * sets off the same breach, which accesses Snare!. The Runner answers its 3
+ * net damage with Deus X, "[trash]: Prevent any amount of net damage": a
+ * second card trashed for its own ability while the first waits. Deus X has no
+ * counters, so nothing is set aside for it, and the one set aside for Prāna
+ * Condenser is still hosted as its ability resolves (CR 9.5.5).
+ */
+describe("a second [trash] ability used while the first one's counters are set aside (CR 9.5.5)", () => {
+  const PRANA = "prana-condenser-1";
+  const DEUS = "deus-x-1";
+
+  /** Prāna Condenser with 1 power counter, and only Snare! in HQ. */
+  function condenser(): GameState {
+    let s = newGame({
+      corpIdentity: "ob-superheavy-logistics-extract-export-excel",
+      hq: ["prana-condenser"],
+      rd: ["neural-emp", "snare", "reality-threedee", "hedge-fund"],
+      grip: ["raymond-flint", "deus-x", "diesel", "diesel", "diesel"],
+    });
+    s = rez(corpInstall(s, PRANA, "new"), PRANA);
+    s = act(act(s, { type: "basic_gain_credit" }), {
+      type: "basic_gain_credit",
+    });
+    s = runnerInstall(endTurn(s), "raymond-flint-1");
+    s = toRunnerAction(runnerInstall(s, DEUS));
+    s = step(s, { type: "basic_run", serverId: "archives" });
+    s = toCorpAction(toRunnerAction(walk(s, (x) => !x.run)));
+    // Neural EMP's 1 net damage, prevented with Prāna Condenser.
+    s = walk(play(s, "neural-emp-1"), (x) => !!prevent(x, PRANA));
+    s = act(s, prevent(s, PRANA)!);
+    s = step(s, { type: "accept_damage" });
+    s = toCorpAction(step(s, { type: "accept_damage" }));
+    expect(s.cards[PRANA]!.powerCounters, "setup: counters").toBe(1);
+    expect(s.corp.hand, "setup: HQ").toEqual(["snare-1"]);
+    return s;
+  }
+
+  const prevent = (s: GameState, cardId: string) =>
+    legalActions(s).find(
+      (a) => a.type === "use_paid_ability" && a.cardId === cardId,
+    );
+
+  it("Prāna Condenser still does its 1 net damage after Deus X prevented Snare!'s", () => {
+    let s = condenser();
+    const grip = s.runner.hand.length;
+    s = takeOffer(act(s, prevent(s, PRANA)!), "search");
+    s = takeOffer(s, "choose-card:reality-threedee-1");
+    s = takeOffer(s, "install-dest:__new_remote__");
+    s = walk(s, (x) => !!x.pendingChoice);
+    expect(
+      s.pendingChoice!.options.map((o) => o.id),
+      "the Corp may pay for Snare!",
+    ).toEqual(["pay", "decline"]);
+    s = walk(takeOffer(s, "pay"), (x) => !!prevent(x, DEUS));
+    s = step(s, prevent(s, DEUS)!);
+    expect(s.runner.discardPile, "Deus X is trashed for its cost").toEqual([
+      DEUS,
+    ]);
+    expect(seen(s).aside, "Prāna Condenser's counter").toEqual(["1 power"]);
+    s = step(s, { type: "accept_damage" });
+    s = walk(s, (x) => seen(x).aside.length === 0);
+    expect(s.runner.hand.length, "cards left in the grip").toBe(grip - 1);
   });
 });

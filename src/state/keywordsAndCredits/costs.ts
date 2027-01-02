@@ -569,110 +569,57 @@ export function stealthTerms(cost: CostSpec): PaymentTerms {
     : {};
 }
 
+/** Where each type of counter waits while the ability its card was trashed for resolves. */
+const SET_ASIDE = [
+  ["virus", "resolvingSetAsideVirus"],
+  ["power", "resolvingSetAsidePower"],
+  ["credit", "resolvingSetAsideCredits"],
+  ["advancement", "resolvingSetAsideAdvancements"],
+] as const;
+
 /**
- * A [trash] cost sets aside the counters its ability refers to, until the
- * ability finishes resolving (CR 9.5.5). They come off before the card moves:
- * an ability met by the trash (Ob Superheavy Logistics) has its own
- * checkpoint, which would send counters on a card in Archives to the bank
- * (CR 10.3.1l), and it cannot interact with the ones set aside.
+ * A [trash] cost sets aside the counters on its source, until the ability
+ * finishes resolving (CR 9.5.5). They come off before the card moves: an
+ * ability met by the trash (Ob Superheavy Logistics) has its own checkpoint,
+ * which would send counters on a card in Archives to the bank (CR 10.3.1l),
+ * and it cannot interact with the ones set aside. A card with none leaves
+ * alone what another card's ability, still resolving, has set aside.
  */
 function setAsideCounters(state: GameState, source: CardInstance): void {
-  const sourceId = source.id;
-  const noteSetAside = (what: string): void =>
+  if (state.pendingTrashSetAsideCounters?.sourceId !== source.id) return;
+  state.pendingTrashSetAsideCounters = undefined;
+  for (const [type, slot] of SET_ASIDE) {
+    const count = removeCounters(state, source.id, type, "all");
+    if (count <= 0) continue;
+    state[slot] = { sourceId: source.id, count };
     log(
       state,
-      `Set aside ${what} from ${source.title} (CR ${CR.trashAbilityKeepsHosted.number}).`,
+      `Set aside ${count} ${type} counter(s) from ${source.title} (CR ${CR.trashAbilityKeepsHosted.number}).`,
     );
-  if (state.pendingTrashSetAsideVirus?.sourceId === sourceId) {
-    state.pendingTrashSetAsideVirus = undefined;
-    const count = removeCounters(state, sourceId, "virus", "all");
-    if (count > 0) {
-      state.resolvingSetAsideVirus = { sourceId, count };
-      noteSetAside(`${count} virus counter(s)`);
-    }
-  }
-  // Stryker disable next-line ConditionalExpression: equivalent: the counters leave the card with it anyway, and only an ability that counts them reads the number set aside
-  if (state.pendingTrashSetAsidePower?.sourceId === sourceId) {
-    state.pendingTrashSetAsidePower = undefined;
-    const count = removeCounters(state, sourceId, "power", "all");
-    state.resolvingSetAsidePower = { sourceId, count };
-    noteSetAside(`${count} power counter(s)`);
-  }
-  // Stryker disable next-line ConditionalExpression: equivalent: the credits leave the card with it anyway, and only an ability that counts them reads the number set aside
-  if (state.pendingTrashSetAsideCredits?.sourceId === sourceId) {
-    state.pendingTrashSetAsideCredits = undefined;
-    const count = removeCounters(state, sourceId, "credit", "all");
-    state.resolvingSetAsideCredits = { sourceId, count };
-    noteSetAside(`${count}¢`);
-  }
-  if (state.pendingTrashSetAsideAdvancements?.sourceId === sourceId) {
-    state.pendingTrashSetAsideAdvancements = undefined;
-    const count = removeCounters(state, sourceId, "advancement", "all");
-    if (count > 0) {
-      state.resolvingSetAsideAdvancements = { sourceId, count };
-      noteSetAside(`${count} advancement counter(s)`);
-    }
   }
 }
 
-function returnSetAsideVirus(state: GameState): void {
-  const aside = state.resolvingSetAsideVirus;
-  state.resolvingSetAsideVirus = undefined;
-  state.pendingTrashSetAsideVirus = undefined;
-  if (!aside || aside.count <= 0) return;
-  const title = state.cards[aside.sourceId]!.title;
-  log(
-    state,
-    `${title}'s ${aside.count} set-aside virus counter(s) return to the bank (CR ${CR.trashAbilityKeepsHosted.number}).`,
-  );
-}
-
-function returnSetAsidePower(state: GameState): void {
-  const aside = state.resolvingSetAsidePower;
-  state.resolvingSetAsidePower = undefined;
-  state.pendingTrashSetAsidePower = undefined;
-  // Stryker disable next-line ConditionalExpression: log text only; tests check the state, not the log (log-reading baseline)
-  if (!aside) return;
-  const title = state.cards[aside.sourceId]!.title;
-  log(
-    state,
-    `${title}'s ${aside.count} set-aside power counter(s) return to the bank (CR ${CR.trashAbilityKeepsHosted.number}).`,
-  );
-}
-
-function returnSetAsideCredits(state: GameState): void {
-  const aside = state.resolvingSetAsideCredits;
-  state.resolvingSetAsideCredits = undefined;
-  state.pendingTrashSetAsideCredits = undefined;
-  // Stryker disable next-line ConditionalExpression,EqualityOperator: log text only; tests check the state, not the log (log-reading baseline)
-  if (!aside || aside.count <= 0) return;
-  log(
-    state,
-    `${state.cards[aside.sourceId]!.title}'s ${aside.count} set-aside credit(s) return to the bank (CR ${CR.trashAbilityKeepsHosted.number}).`,
-  );
-}
-
-/** Leftover set-aside credits and advancement, power and virus counters leave play when the trash ability finishes (CR 9.5.5). */
+/** Counters still set aside leave play when the trash ability finishes (CR 9.5.5). */
 function returnSetAsideCounters(state: GameState): void {
-  returnSetAsidePower(state);
-  returnSetAsideVirus(state);
-  returnSetAsideCredits(state);
-  const aside = state.resolvingSetAsideAdvancements;
-  state.resolvingSetAsideAdvancements = undefined;
-  state.pendingTrashSetAsideAdvancements = undefined;
-  if (!aside || aside.count <= 0) return;
-  const title = state.cards[aside.sourceId]?.title ?? aside.sourceId;
-  log(
-    state,
-    `${title}'s ${aside.count} set-aside advancement counter(s) return to the bank (CR ${CR.trashAbilityKeepsHosted.number}).`,
-  );
+  state.pendingTrashSetAsideCounters = undefined;
+  for (const [type, slot] of SET_ASIDE) {
+    const aside = state[slot];
+    state[slot] = undefined;
+    // Stryker disable next-line ConditionalExpression,EqualityOperator: log text only; tests check the state, not the log (log-reading baseline)
+    if (!aside || aside.count <= 0) continue;
+    log(
+      state,
+      `${state.cards[aside.sourceId]!.title}'s ${aside.count} set-aside ${type} counter(s) return to the bank (CR ${CR.trashAbilityKeepsHosted.number}).`,
+    );
+  }
 }
 
 /**
  * Once no ability with a [trash] cost is resolving any more, what its cost
  * set aside (CR 9.5.5), and the server its source left (CR 4.6.6i), are let
  * go. An effect that waits for an answer, or for a breach to be complete,
- * still needs them.
+ * still needs them. A second [trash] ability used during that wait keeps its
+ * own until the first one is done too: nothing can use them by then.
  */
 export function finishTrashCostAbilities(state: GameState): void {
   if (effectResolutionBlocked(state) || effectStillWaits(state)) return;

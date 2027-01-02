@@ -3,6 +3,7 @@
  * The effect switch in eval.ts dispatches here.
  */
 import {
+  advancementCountersOnSource,
   placeCounters,
   removeCounters,
 } from "../../state/counters/counters.js";
@@ -1719,7 +1720,7 @@ export function applyRezKindsWhenSourceExists(
     }
 
     case "derez_per_advancement_on_self": {
-      const n = source.advancementCounters ?? 0;
+      const n = advancementCountersOnSource(state, sourceId);
       if (n <= 0) {
         log(state, `${source.title} — no advancements; nothing to derez.`);
         return { ok: true };

@@ -193,29 +193,21 @@ export function noteHardwareUsedDuringRun(
   return null;
 }
 
-/** Queue virus counters to be set aside when this trash-self cost is paid. */
-function armTrashSetAsideVirus(
+/**
+ * Every counter on the source is set aside as a [trash] cost is paid,
+ * whatever the ability does (CR 9.5.5). The rule asks for it only when the
+ * ability refers to them, but a list of the effects that do misses the next
+ * card, and counters no ability counts go to the bank all the same.
+ */
+function armTrashSetAsideCounters(
   state: GameState,
   card: CardInstance,
   cost: CostSpec,
-  effect: unknown,
 ): void {
-  state.pendingTrashSetAsideVirus = undefined;
+  state.pendingTrashSetAsideCounters = undefined;
   // Stryker disable next-line ConditionalExpression: equivalent: only paying a cost that trashes the card reads what is noted here
   if (!cost.trashSelf) return;
-  if ((card.virusCounters ?? 0) <= 0) return;
-  if (!effectRefersToSourceVirusCounters(effect)) return;
-  state.pendingTrashSetAsideVirus = { sourceId: card.id };
-}
-
-function effectRefersToSourceVirusCounters(effect: unknown): boolean {
-  return effectTreeHas(effect, (node) => {
-    const action = node as { kind?: string; tally?: { count?: string } };
-    return (
-      action.kind === "move_virus_counters" ||
-      action.tally?.count === "source_virus_counters"
-    );
-  });
+  state.pendingTrashSetAsideCounters = { sourceId: card.id };
 }
 
 /**
@@ -262,58 +254,6 @@ function armTrashSetAsideHosted(
   if ((card.hostedCardIds ?? []).length === 0) return;
   if (!effectActsOnHostedCards(effect)) return;
   state.pendingTrashSetAsideHosted = { sourceId: card.id };
-}
-
-function armTrashSetAsideAdvancements(
-  state: GameState,
-  card: CardInstance,
-  cost: CostSpec,
-  effect: unknown,
-): void {
-  state.pendingTrashSetAsideAdvancements = undefined;
-  if (!cost.trashSelf) return;
-  if ((card.advancementCounters ?? 0) <= 0) return;
-  if (!effectActsOnSourceAdvancements(effect)) return;
-  state.pendingTrashSetAsideAdvancements = { sourceId: card.id };
-}
-
-/**
- * Power counters are set aside whatever the ability does (CR 9.5.5): those
- * that no ability counts change nothing.
- */
-function armTrashSetAsidePower(
-  state: GameState,
-  card: CardInstance,
-  cost: CostSpec,
-): void {
-  state.pendingTrashSetAsidePower = undefined;
-  // Stryker disable next-line ConditionalExpression: equivalent: only trashing the source as the cost reads the mark
-  if (!cost.trashSelf) return;
-  // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: with no counters, none are set aside
-  if ((card.powerCounters ?? 0) <= 0) return;
-  state.pendingTrashSetAsidePower = { sourceId: card.id };
-}
-
-/** Credits are set aside whatever the ability does, as power counters are (CR 9.5.5). */
-function armTrashSetAsideCredits(
-  state: GameState,
-  card: CardInstance,
-  cost: CostSpec,
-): void {
-  state.pendingTrashSetAsideCredits = undefined;
-  // Stryker disable next-line ConditionalExpression: equivalent: only trashing the source as the cost reads the mark
-  if (!cost.trashSelf) return;
-  state.pendingTrashSetAsideCredits = { sourceId: card.id };
-}
-
-function effectActsOnSourceAdvancements(effect: unknown): boolean {
-  return effectTreeHas(effect, (node) => {
-    const action = node as { kind?: string; tally?: { count?: string } };
-    return (
-      action.kind === "move_any_advancements_from_self_to_advanceable" ||
-      action.tally?.count === "source_advancement_counters"
-    );
-  });
 }
 
 /**
@@ -1128,11 +1068,8 @@ export function usePaidAbility(
     return fail(pre.error, pre.cites);
   }
 
-  armTrashSetAsideVirus(state, card, cost, ability.effect);
+  armTrashSetAsideCounters(state, card, cost);
   armTrashSetAsideHosted(state, card, cost, ability.effect);
-  armTrashSetAsideAdvancements(state, card, cost, ability.effect);
-  armTrashSetAsidePower(state, card, cost);
-  armTrashSetAsideCredits(state, card, cost);
   const choiceBeforeCost = state.pendingChoice;
   const thisServer = serverBeforeTrashCost(state, card, cost);
   // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
