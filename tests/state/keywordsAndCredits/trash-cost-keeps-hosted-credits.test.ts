@@ -66,7 +66,7 @@ function expectNoCreditsLeft(s: GameState, id: string): void {
   expect(s.corp.setAside ?? []).toEqual([]);
   expect(s.runner.setAside ?? []).toEqual([]);
   expect(s.resolvingSetAsideCredits).toBeUndefined();
-  expect(s.pendingTrashSetAsideCredits).toBeUndefined();
+  expect(s.pendingTrashSetAsideCounters).toBeUndefined();
 }
 
 /** The Corp's first action with `hq` dealt and credits enough for everything. */

@@ -103,18 +103,65 @@ export function moveCounters(
 }
 
 /**
- * Place counters that a [trash] cost set aside from `fromId` on another card
- * (Reconstruction Contract, CR 9.5.5): they are moved from the card that
- * hosted them (CR 1.9.2b).
+ * Where each type of counter waits while the ability its card was trashed for
+ * resolves (CR 9.5.5). Agenda and bad publicity counters have no place here:
+ * no card's own [trash] ability uses them yet.
  */
-export function placeSetAsideCounters(
+export const SET_ASIDE = {
+  virus: "resolvingSetAsideVirus",
+  power: "resolvingSetAsidePower",
+  credit: "resolvingSetAsideCredits",
+  advancement: "resolvingSetAsideAdvancements",
+} as const;
+
+/**
+ * Move counters that a [trash] cost set aside from `fromId` to another card
+ * (Reconstruction Contract, Incubator, CR 9.5.5), or as many as are set aside:
+ * they are moved from the card that hosted them (CR 1.9.2b). Returns how many.
+ */
+export function moveSetAsideCounters(
   state: GameState,
   fromId: string,
   toId: string,
-  type: CounterType,
+  type: keyof typeof SET_ASIDE,
   amount: number,
-): void {
-  put(state, toId, type, amount, fromId);
+): number {
+  const aside = state[SET_ASIDE[type]];
+  if (aside?.sourceId !== fromId || !state.cards[toId]) return 0;
+  const moved = Math.min(amount, aside.count);
+  aside.count -= moved;
+  put(state, toId, type, moved, fromId);
+  return moved;
+}
+
+/**
+ * The advancement counters hosted on the source of a resolving ability. The
+ * ones its own [trash] cost set aside still count as hosted for it (CR 9.5.5).
+ */
+export function advancementCountersOnSource(
+  state: GameState,
+  sourceId: string,
+): number {
+  const aside = state.resolvingSetAsideAdvancements;
+  return (
+    (state.cards[sourceId]?.advancementCounters ?? 0) +
+    (aside?.sourceId === sourceId ? aside.count : 0)
+  );
+}
+
+/**
+ * The virus counters hosted on the source of a resolving ability. The ones
+ * its own [trash] cost set aside still count as hosted for it (CR 9.5.5).
+ */
+export function virusCountersOnSource(
+  state: GameState,
+  sourceId: string,
+): number {
+  const aside = state.resolvingSetAsideVirus;
+  return (
+    (state.cards[sourceId]?.virusCounters ?? 0) +
+    (aside?.sourceId === sourceId ? aside.count : 0)
+  );
 }
 
 /**

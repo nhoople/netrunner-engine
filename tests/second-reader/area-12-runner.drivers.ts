@@ -1,5 +1,5 @@
 /**
- * Second reader, area 12: twelve cases of `area-12.json`, on the abilities of
+ * Second reader, area 12: fourteen cases of `area-12.json`, on the abilities of
  * Runner cards that place, move, remove or count counters, and on Surge. One
  * driver per case, built and reported as in `area-12-abilities.drivers.ts`,
  * which also explains `legal(<step>)` and `chooser(<step>)`.
@@ -166,6 +166,49 @@ const gorman: Driver = (r) => {
   s = act(s, { type: "play_operation", cardId: "beanstalk-royalties-1" });
   r.snap("corp-beanstalk", s);
 };
+
+/**
+ * A program whose [click], [trash] ability counts its virus counters, used
+ * against Skorpios. `gain` names the ability; `answer` is the Corp's option.
+ */
+const againstSkorpios =
+  (program: string, counters: number, gain: string, answer: RegExp): Driver =>
+  (r) => {
+    const SKORPIOS = "skorpios-defense-systems-persuasive-power";
+    const id = `${program}-1`;
+    let s = runnerAction(
+      { ...DECKS, corpIdentity: SKORPIOS, grip: [program] },
+      TWENTY,
+      undefined,
+      [id],
+    );
+    if (program === "fermenter") {
+      // Its second counter comes as the Runner's next turn begins.
+      s = toRunnerAction(endTurn(toCorpAction(endTurn(s))));
+    } else {
+      // Each credit the Corp takes puts one on Gorman Drip v1. The Runner's
+      // clicks go on runs: not a credit, not a draw.
+      while (s.runner.clicks > 0) {
+        s = wholeRun(toRunnerAction(s), "archives");
+      }
+      s = toCorpAction(s);
+      for (let n = 0; n < counters; n++) {
+        s = act(toCorpAction(s), { type: "basic_gain_credit" });
+      }
+      s = toRunnerAction(s);
+    }
+    s = withNumbers(s, { runner: 10 });
+    s.runner.clicks = 3;
+    names(r, s, id);
+    position(virus(s, id) === counters, `${counters} virus counters on it`);
+    s = act(s, use(id, gain));
+    position(asks(s, s.corp.identityId), "the Corp is asked about Skorpios");
+    r.snap("use", s);
+    const pick = option(s, answer);
+    position(pick !== undefined, `the Corp's ${answer.source} option`);
+    s = raw(s, pick!);
+    r.snap("skorpios", walk(s, atRunnerAction));
+  };
 
 const musaazi: Driver = (r) => {
   const MUSAAZI = "musaazi-1";
@@ -399,6 +442,18 @@ export const drivers: Record<string, Driver> = {
   "crypsis-after-encounter": crypsis,
   "davinci-trash": daVinci,
   "gorman-basic-clicks": gorman,
+  "9.5.5-fermenter-skorpios-removed": againstSkorpios(
+    "fermenter",
+    2,
+    "fermenter-cash",
+    /rfg/,
+  ),
+  "9.5.5-gorman-drip-skorpios-heap": againstSkorpios(
+    "gorman-drip-v1",
+    3,
+    "gorman-cash",
+    /heap/,
+  ),
   "musaazi-any": musaazi,
   "sunya-and-mimic": sunya,
   "trope-remove": trope,

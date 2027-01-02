@@ -4,12 +4,18 @@
  * what each call changes, the event it records, and what it leaves alone.
  */
 import { describe, expect, it } from "vitest";
-import { createInitialState, evalEffect, fx } from "../../../src/index.js";
+import {
+  createInitialState,
+  evalEffect,
+  fx,
+  getPublicView,
+} from "../../../src/index.js";
 import type { CardInstance, GameState } from "../../../src/index.js";
 import type { Primitive } from "../../../src/effects/ir/primitive.js";
 import {
   countersOn,
   hadVirusCounterPlaced,
+  moveSetAsideCounters,
   placeCounters,
   removeCounters,
   returnCountersToBank,
@@ -281,6 +287,43 @@ describe("how many counters an instruction places or moves", () => {
       });
       expect(countersOn(s, "wall", "advancement")).toBe(total);
     }
+  });
+
+  it("counters set aside come off what is set aside as they are placed, and only for the card they came from (CR 9.5.5, 1.9.2b)", () => {
+    const { s } = table(
+      ["incubator", "inc", "runner:heap"],
+      ["cache", "cache", RIG],
+      ["imp", "imp", RIG],
+    );
+    expect(
+      moveSetAsideCounters(s, "inc", "imp", "virus", 2),
+      "nothing is set aside",
+    ).toBe(0);
+    s.resolvingSetAsideVirus = { sourceId: "inc", count: 3 };
+    expect(moveSetAsideCounters(s, "cache", "imp", "virus", 2)).toBe(0);
+    expect(moveSetAsideCounters(s, "inc", "no-card", "virus", 2)).toBe(0);
+    expect(countersOn(s, "imp", "virus"), "from another card").toBe(0);
+    expect(counterEvents(s)).toEqual([]);
+    expect(moveSetAsideCounters(s, "inc", "imp", "virus", 2)).toBe(2);
+    expect(countersOn(s, "imp", "virus")).toBe(2);
+    expect(counterEvents(s)).toEqual([
+      {
+        kind: "place_counters",
+        card: "imp",
+        counter: "virus",
+        amount: 2,
+        from: "inc",
+      },
+    ]);
+    expect(getPublicView(s, "corp").countersSetAside).toMatchObject([
+      { type: "virus", count: 1 },
+    ]);
+    expect(
+      moveSetAsideCounters(s, "inc", "imp", "virus", 5),
+      "no more than are set aside",
+    ).toBe(1);
+    expect(countersOn(s, "imp", "virus")).toBe(3);
+    expect(getPublicView(s, "corp").countersSetAside).toEqual([]);
   });
 
   it("Audacity: 1 on the first card, then a choice for the second", () => {

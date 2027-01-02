@@ -71,6 +71,16 @@ export function holdUntilBreachEnds(state: GameState): void {
   state.heldUntilBreachEnds = { continuation, abilityIds };
 }
 
+/**
+ * Whether an effect is still to be carried out, here or once the breach it
+ * waits behind is complete.
+ */
+export function effectStillWaits(state: GameState): boolean {
+  return Boolean(
+    state.pendingEffectContinuation || state.heldUntilBreachEnds?.continuation,
+  );
+}
+
 /** The breach is over: what waited for it may go on. */
 export function releaseAfterBreach(state: GameState): void {
   const held = state.heldUntilBreachEnds;

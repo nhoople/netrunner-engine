@@ -7,6 +7,7 @@
  * through the one leaf kind `swap_cards`. A card's own swap rule is a field
  * on that leaf (`keepAdvancements`, `then`), not a copy of the procedure.
  */
+import { advancementCountersOnSource } from "../../state/counters/counters.js";
 import { loseClicks } from "../../state/turnAndActions/clickHooks.js";
 import { cardsOfPausedDraws } from "../../state/searchAndDeck/pausedDraws.js";
 import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
@@ -1100,7 +1101,7 @@ export function applySwapKindsWhenSourceExists(
     case "swap_hq_archives_per_advancement_on_self": {
       // Printed: swap 1 HQ ↔ Archives card for each advancement (CR 1.2.1) —
       // no optional decline after the [trash] cost.
-      const n = source.advancementCounters ?? 0;
+      const n = advancementCountersOnSource(state, sourceId);
       if (n <= 0) {
         log(state, `${source.title} — no advancements.`);
         return { ok: true };

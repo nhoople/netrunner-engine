@@ -41,10 +41,12 @@ export type {
 } from "./state/types/pendingAbilities.js";
 export type {
   PublicView,
+  PublicCardCounters,
   PublicHostedCardView,
   PublicPlayAreaCardView,
   PublicRunState,
   PublicSetAsideCardView,
+  PublicSetAsideCounters,
   Viewer,
 } from "./state/types/publicView.js";
 export type { ServerId } from "./state/types/servers.js";

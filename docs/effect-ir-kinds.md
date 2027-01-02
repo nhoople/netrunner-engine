@@ -875,7 +875,7 @@ Card counts are from cards `v1.148.10` (2016 cards).
 | `move_credits_to_sealed_vault` | `amount: number` | 0 | engine |
 | `move_friday_chip_virus` | — | 1 | card |
 | `move_friday_chip_virus_resolve` | `cardId: string` | 0 | engine |
-| `move_incubator_apply` | `cardId: string`, `amount?: number` | 0 | engine |
+| `move_incubator_apply` | `cardId: string`, `amount: number` | 0 | engine |
 | `move_mumbad_construction_advancement_resolve` | `cardId: string` | 0 | engine |
 | `move_mumbad_construction_advancement_to_faceup` | — | 1 | card |
 | `move_program_to_stack_top` | `cardId: string` | 0 | engine |

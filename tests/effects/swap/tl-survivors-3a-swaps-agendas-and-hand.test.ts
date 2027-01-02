@@ -527,7 +527,7 @@ describe("Allele Repression: one swap between HQ and Archives for each hosted ad
     expectPlayGoesOn(s);
   });
 
-  it.skip("with 2 tokens it makes exactly 2 swaps, though it was trashed to pay for them (filed, area 13, CR 9.5.5, 4.8.5, 8.8.1)", () => {
+  it("with 2 tokens it makes exactly 2 swaps, though it was trashed to pay for them (CR 9.5.5, 4.8.5, 8.8.1)", () => {
     let s = act(board(2, HQ), use);
     expect(s.corp.discardPile).toContain(ALLELE);
     expect(

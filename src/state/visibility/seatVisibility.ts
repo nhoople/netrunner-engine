@@ -12,17 +12,24 @@ import {
   consideredAdvancement,
   gripRevealed,
 } from "../cardFlags/cardDeclarations.js";
+import { countersOn } from "../counters/counters.js";
 import type { CardInstance } from "../types/card.js";
+import type { CounterType } from "../types/events.js";
 import type { GameState } from "../types/game.js";
 import type { PendingAbilityInstance } from "../types/pendingAbilities.js";
 import type {
   PendingChoice,
   PendingEffectContinuation,
 } from "../types/pendingChoices.js";
-import type { PublicHostedCardView, Viewer } from "../types/publicView.js";
+import type {
+  PublicCardCounters,
+  PublicHostedCardView,
+  PublicSetAsideCounters,
+  Viewer,
+} from "../types/publicView.js";
 import type { ReactionWindowFrame } from "../types/windows.js";
 import type { ZoneId } from "../types/shared.js";
-import { objectZoneOf } from "../zones.js";
+import { lingeringPlayAreaIds, objectZoneOf } from "../zones.js";
 import { seatRefs, tokenPattern, toSeatRefs } from "./seatRefs.js";
 
 /** Advancement counters hosted on an installed card. Zero stays unset. */
@@ -46,6 +53,66 @@ export function openHostedCredits(card: {
 export function openRecurringCredits(card: CardInstance): number | null {
   const count = card.recurringCredits ?? 0;
   return count > 0 ? count : null;
+}
+
+/**
+ * Every counter on every card the table shows, which both players may always
+ * see (CR 1.9.1, 10.2.3a). The cards come in the order the table shows them,
+ * which tells nothing of what a facedown one is (CR 10.2.2a).
+ */
+export function openCounters(state: GameState): PublicCardCounters[] {
+  const cardIds = new Set<string>();
+  const add = (id: string): void => {
+    cardIds.add(id);
+    state.cards[id]!.hostedCardIds?.forEach(add);
+  };
+  for (const side of ["corp", "runner"] as const) {
+    const { identityId, installed, scoreArea } = state[side];
+    [
+      identityId,
+      ...lingeringPlayAreaIds(state, side),
+      ...installed,
+      ...scoreArea,
+    ].forEach(add);
+  }
+  for (const { ice, root } of Object.values(state.servers)) {
+    [...ice, ...root].forEach(add);
+  }
+  return [...cardIds].flatMap((cardId) => {
+    const card = state.cards[cardId]!;
+    const on = (type: CounterType) => countersOn(state, cardId, type);
+    const counters: Record<CounterType, number> = {
+      advancement: consideredAdvancement(state, card),
+      power: on("power"),
+      virus: on("virus"),
+      agenda: on("agenda"),
+      bad_publicity: on("bad_publicity"),
+      credit: on("credit"),
+    };
+    const recurringCredits = card.recurringCredits ?? 0;
+    const any =
+      recurringCredits > 0 || Object.values(counters).some((n) => n > 0);
+    return any ? [{ cardId, counters, recurringCredits }] : [];
+  });
+}
+
+/** Counters set aside for the ability that is resolving (CR 9.5.5), which both players may always see (CR 10.2.3a). */
+export function openSetAsideCounters(
+  state: GameState,
+): PublicSetAsideCounters[] {
+  const aside = {
+    advancement: state.resolvingSetAsideAdvancements,
+    power: state.resolvingSetAsidePower,
+    virus: state.resolvingSetAsideVirus,
+    credit: state.resolvingSetAsideCredits,
+  };
+  const types = ["advancement", "power", "virus", "credit"] as const;
+  return types.flatMap((type) => {
+    const held = aside[type];
+    return held && held.count > 0
+      ? [{ cardId: held.sourceId, type, count: held.count }]
+      : [];
+  });
 }
 
 /**

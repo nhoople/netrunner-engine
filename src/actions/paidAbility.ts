@@ -38,13 +38,11 @@ import {
   abilityCostsXCredits,
   effectHasKind,
   effectWithChosenX,
+  finishTrashCostAbilities,
   chosenXNote,
   costBeginsWithClick,
   paidAbilityOpenIn,
   payCost,
-  releaseSetAsideHostedCards,
-  returnSetAsideCounters,
-  returnSetAsideVirusCounters,
 } from "../state/keywordsAndCredits/costs.js";
 import { canPayCost } from "../state/keywordsAndCredits/payability.js";
 import { noteCorpActionType } from "../state/turnAndActions/corpActionHooks.js";
@@ -104,6 +102,10 @@ import {
   fireOnFirstHardwareUseDuringRunEachTurn,
   fireOnFirstResourcePaidAbilityEachTurn,
 } from "../state/triggers/miscConditionalHooks.js";
+import {
+  effectActsOnHostedCards,
+  effectUsesOwnCounters,
+} from "./usesHosted.js";
 import { fireSiAfterPaidAbilityClicks } from "../effects/turnAndActions/turnAndActionKinds.js";
 
 function fail(error: string, cites: RuleCite[]): ApplyResult {
@@ -195,59 +197,23 @@ export function noteHardwareUsedDuringRun(
   return null;
 }
 
-/** Queue virus counters to be set aside when this trash-self cost is paid. */
-function armTrashSetAsideVirus(
+/**
+ * The counters on the source are set aside as a [trash] cost is paid, when
+ * the ability uses them or the cards hosted there (CR 9.5.5: "any hosted cards
+ * and counters").
+ */
+function armTrashSetAsideCounters(
   state: GameState,
   card: CardInstance,
   cost: CostSpec,
   effect: unknown,
 ): void {
-  state.pendingTrashSetAsideVirus = undefined;
+  state.pendingTrashSetAsideCounters = undefined;
   // Stryker disable next-line ConditionalExpression: equivalent: only paying a cost that trashes the card reads what is noted here
   if (!cost.trashSelf) return;
-  if ((card.virusCounters ?? 0) <= 0) return;
-  if (!effectRefersToSourceVirusCounters(effect)) return;
-  state.pendingTrashSetAsideVirus = { sourceId: card.id };
-}
-
-function effectRefersToSourceVirusCounters(effect: unknown): boolean {
-  return effectTreeHas(effect, (node) => {
-    const tally = (node as { tally?: { count?: string } }).tally;
-    return tally?.count === "source_virus_counters";
-  });
-}
-
-/**
- * Kinds that act on the source's hosted cards. A [trash] cost sets those
- * cards aside instead of leaving them for the hosted-card checkpoint (CR 9.5.5):
- * Street Peddler, Read-Write Share, Bookmark.
- */
-const HOSTED_CARD_KINDS = new Set([
-  "install_hosted",
-  "shuffle_hosted_cards_into_stack",
-  "add_all_hosted_to_grip",
-]);
-
-function effectActsOnHostedCards(effect: unknown): boolean {
-  return effectTreeHas(effect, (node) =>
-    HOSTED_CARD_KINDS.has((node as { kind?: string }).kind ?? ""),
-  );
-}
-
-function effectTreeHas(
-  effect: unknown,
-  match: (node: object) => boolean,
-): boolean {
-  const seen = new Set<object>();
-  const walk = (node: unknown): boolean => {
-    if (!node || typeof node !== "object") return false;
-    if (seen.has(node)) return false;
-    seen.add(node);
-    if (Array.isArray(node)) return node.some(walk);
-    if (match(node)) return true;
-    return Object.values(node as Record<string, unknown>).some(walk);
-  };
-  return walk(effect);
+  if (!effectUsesOwnCounters(effect) && !effectActsOnHostedCards(effect))
+    return;
+  state.pendingTrashSetAsideCounters = { sourceId: card.id };
 }
 
 function armTrashSetAsideHosted(
@@ -261,75 +227,6 @@ function armTrashSetAsideHosted(
   if ((card.hostedCardIds ?? []).length === 0) return;
   if (!effectActsOnHostedCards(effect)) return;
   state.pendingTrashSetAsideHosted = { sourceId: card.id };
-}
-
-function armTrashSetAsideAdvancements(
-  state: GameState,
-  card: CardInstance,
-  cost: CostSpec,
-  effect: unknown,
-): void {
-  state.pendingTrashSetAsideAdvancements = undefined;
-  if (!cost.trashSelf) return;
-  if ((card.advancementCounters ?? 0) <= 0) return;
-  if (!effectActsOnSourceAdvancements(effect)) return;
-  state.pendingTrashSetAsideAdvancements = { sourceId: card.id };
-}
-
-/**
- * Power counters are set aside whatever the ability does (CR 9.5.5): those
- * that no ability counts change nothing.
- */
-function armTrashSetAsidePower(
-  state: GameState,
-  card: CardInstance,
-  cost: CostSpec,
-): void {
-  state.pendingTrashSetAsidePower = undefined;
-  // Stryker disable next-line ConditionalExpression: equivalent: only trashing the source as the cost reads the mark
-  if (!cost.trashSelf) return;
-  // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: with no counters, none are set aside
-  if ((card.powerCounters ?? 0) <= 0) return;
-  state.pendingTrashSetAsidePower = { sourceId: card.id };
-}
-
-/** Credits are set aside whatever the ability does, as power counters are (CR 9.5.5). */
-function armTrashSetAsideCredits(
-  state: GameState,
-  card: CardInstance,
-  cost: CostSpec,
-): void {
-  state.pendingTrashSetAsideCredits = undefined;
-  // Stryker disable next-line ConditionalExpression: equivalent: only trashing the source as the cost reads the mark
-  if (!cost.trashSelf) return;
-  state.pendingTrashSetAsideCredits = { sourceId: card.id };
-}
-
-function effectActsOnSourceAdvancements(effect: unknown): boolean {
-  return effectTreeHas(effect, (node) => {
-    const action = node as { kind?: string; tally?: { count?: string } };
-    return (
-      action.kind === "move_any_advancements_from_self_to_advanceable" ||
-      action.tally?.count === "source_advancement_counters"
-    );
-  });
-}
-
-function finishTrashAbilityIfResolved(
-  state: GameState,
-  card?: CardInstance,
-): void {
-  if (
-    state.pendingChoice ||
-    state.pendingEffectContinuation ||
-    state.pendingDamage ||
-    state.done
-  ) {
-    return;
-  }
-  releaseSetAsideHostedCards(state);
-  returnSetAsideCounters(state);
-  if (card) delete card.thisServerWhileResolving;
 }
 
 /**
@@ -1125,7 +1022,7 @@ export function usePaidAbility(
     resolveGeistAfterTrashCost(state, card, cost);
     const applied = evalEffect(ctx, ability.effect);
     // Stryker disable next-line CallExpression: equivalent: nothing was set aside above, and only a Corp card notes its server, none of which starts a run
-    finishTrashAbilityIfResolved(state, card);
+    finishTrashCostAbilities(state);
     if (!applied.ok) return fail(applied.error, applied.cites);
     const mods = modifiersFromStartsRun(state, ability.startsRun, cardId);
     log(state, `${card.title} starts a run on ${serverId}.`);
@@ -1144,11 +1041,8 @@ export function usePaidAbility(
     return fail(pre.error, pre.cites);
   }
 
-  armTrashSetAsideVirus(state, card, cost, ability.effect);
+  armTrashSetAsideCounters(state, card, cost, ability.effect);
   armTrashSetAsideHosted(state, card, cost, ability.effect);
-  armTrashSetAsideAdvancements(state, card, cost, ability.effect);
-  armTrashSetAsidePower(state, card, cost);
-  armTrashSetAsideCredits(state, card, cost);
   const choiceBeforeCost = state.pendingChoice;
   const thisServer = serverBeforeTrashCost(state, card, cost);
   // Stryker disable next-line StringLiteral: equivalent: it only names the checkpoint in the log
@@ -1180,13 +1074,15 @@ export function usePaidAbility(
       sourceId: cardId,
       payerSide: payer,
       effects: [effect],
+      // A breach such an ability asks for comes first too (Raymond Flint).
+      checkpointFirst: true,
+      waitsForAbilities: true,
     });
     applied = { ok: true };
   } else {
     applied = evalEffect(ctx, effect);
   }
-  returnSetAsideVirusCounters(state);
-  finishTrashAbilityIfResolved(state, card);
+  finishTrashCostAbilities(state);
   if (!applied.ok) return fail(applied.error, applied.cites);
 
   if (

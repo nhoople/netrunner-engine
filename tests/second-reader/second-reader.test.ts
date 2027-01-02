@@ -84,6 +84,7 @@ import { drivers as area12Corp } from "./area-12-corp.drivers.js";
 import { drivers as area12Hosting } from "./area-12-hosting.drivers.js";
 import { drivers as area12Targets } from "./area-12-targets.drivers.js";
 import { drivers as area12Advancing } from "./area-12-advancing.drivers.js";
+import { drivers as area12PerAdvancement } from "./area-12-per-advancement.drivers.js";
 import type { Driver } from "./driving.js";
 
 /**
@@ -164,6 +165,7 @@ const BATCHES: Array<{
       ...area12Advancing,
     },
   },
+  { name: "area-12-per-advancement", drivers: area12PerAdvancement },
 ];
 
 /**

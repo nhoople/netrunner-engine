@@ -74,7 +74,11 @@
     "success-oaktown",
     "mass-commercialization-satellite",
     "isaac-satellite",
-    "colossus-satellite"
+    "colossus-satellite",
+    "9.5.5-fermenter-skorpios-removed",
+    "9.5.5-gorman-drip-skorpios-heap",
+    "9.5.5-reconstruction-contract-breach-pad-campaign",
+    "9.5.5-reconstruction-contract-breach-snare"
   ],
   "cases": [
     {
@@ -4298,6 +4302,409 @@
           "observe": "strength(Colossus)",
           "equals": 7,
           "why": "Nothing has changed its counters or Satellite Grid: still 4 + 3."
+        }
+      ]
+    },
+    {
+      "id": "9.5.5-fermenter-skorpios-removed",
+      "example": "9.5.5-fermenter-skorpios-removed",
+      "confidence": "derived",
+      "rules": [
+        "9.5.5",
+        "9.5.4",
+        "9.1.4",
+        "10.3.4",
+        "10.3.1g",
+        "10.3.1l",
+        "1.12.1",
+        "4.8.3",
+        "4.9.2",
+        "1.13.1a",
+        "1.16.1a",
+        "1.16.1b",
+        "8.2.2",
+        "8.5.1b",
+        "1.19.4"
+      ],
+      "cards": [
+        "Fermenter",
+        "Skorpios Defense Systems: Persuasive Power"
+      ],
+      "position": "The Runner's action phase. The Runner has 3 clicks and 10 credits. Fermenter is installed with 2 virus counters on it, and no other Runner card is installed. The Corp's identity is Skorpios Defense Systems: Persuasive Power, and its ability has not been used this turn.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner uses Fermenter's paid ability '[click], [trash]: Gain 2[credit] for each hosted virus counter.', up to the point where the Corp is asked about Skorpios's ability for the trashed Fermenter."
+        },
+        {
+          "label": "skorpios",
+          "do": "The Corp chooses to remove Fermenter from the game. Everything then resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "Skorpios's interrupt resolves while the trash that is part of the trigger cost is imminent. The ability's instruction only becomes imminent after the cost is paid and the checkpoint that follows it (CR 10.3.4; the third example of 9.5.5: 'Next, a checkpoint occurs following the cost having been paid. After that checkpoint ... the {trash} ability's instruction is ready to become imminent'). So nothing has been gained when the Corp is asked."
+        },
+        {
+          "at": "skorpios",
+          "observe": "runner.credits",
+          "equals": 14,
+          "why": "10 + 2 x 2. The cost is paid: Skorpios changes where the trashed card goes, not that it is trashed (CR 8.2.2: a modified movement 'is still an occurrence of that movement'; the Skorpios ruling on Clone Chip: 'it doesn't replace the trash event; thus, the cost has been paid and the ability triggers'). The cost uninstalls the source (8.5.1b: uninstalled 'when it stops being installed for any reason'), so 9.5.5 sets the 2 counters aside 'as the trigger cost is paid' and they 'are still considered \"hosted\" for purposes of this ability'; its Fermenter example counts the set-aside counters at 2 credits each. The reading rejected: Fermenter became a new object (1.12.1) when Skorpios set it aside and removed it, so nothing is hosted and the Runner gains 0. 9.5.5 turns on the cost uninstalling the source, not on which zone the source ends in, and the ability is independent of its source once the cost is paid (9.5.4)."
+        },
+        {
+          "at": "skorpios",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "The trigger cost is '[click], [trash]': 1 of the 3 clicks is spent."
+        },
+        {
+          "at": "skorpios",
+          "observe": "zone(Fermenter)",
+          "equals": "removed",
+          "why": "Skorpios: 'Whenever 1 or more Runner cards would be trashed (from any location), set those cards aside instead of adding them to the heap. You can look at those cards. You may remove 1 of them from the game. Then, add all of those cards that are still set aside to the heap.' The Corp removes Fermenter, so it is not 'still set aside' and is not added to the heap (CR 4.9.2). Skorpios's interrupt is mandatory, so 1.16.1a (optional interrupts cannot modify paying a cost) does not stop it, and it does not prevent the trash (1.16.1b)."
+        },
+        {
+          "at": "skorpios",
+          "observe": "installed(Fermenter)",
+          "equals": false,
+          "why": "Fermenter left the play area for the removed-from-game zone (CR 4.9.2, 8.5.1b)."
+        },
+        {
+          "at": "skorpios",
+          "observe": "counters(Fermenter,virus)",
+          "equals": 0,
+          "why": "The counters were set aside apart from the card as the cost was paid, and CR 9.5.5 says 'When the ability finishes resolving, if any of those cards or counters are still set aside, they are trashed during ... step 10.3.1g of the next checkpoint'; its Fermenter example ends 'the counters are returned to the bank' (10.3.1l). They do not follow Fermenter to the removed-from-game zone: 'Only cards in score areas and the play area can host objects' (1.13.1a), and other abilities, Skorpios's included, cannot interact with them while they are set aside (9.5.5, 4.8.3)."
+        }
+      ]
+    },
+    {
+      "id": "9.5.5-gorman-drip-skorpios-heap",
+      "example": "9.5.5-gorman-drip-skorpios-heap",
+      "confidence": "inferred",
+      "rules": [
+        "9.5.5",
+        "9.5.4",
+        "10.3.4",
+        "10.3.1g",
+        "10.3.1l",
+        "10.1.5",
+        "1.13.1",
+        "1.12.1",
+        "4.8.3",
+        "8.2.2",
+        "8.2.12",
+        "8.5.1b",
+        "1.19.4",
+        "1.13.1a"
+      ],
+      "cards": [
+        "Gorman Drip v1",
+        "Skorpios Defense Systems: Persuasive Power"
+      ],
+      "position": "The Runner's action phase. The Runner has 3 clicks and 10 credits. Gorman Drip v1 is installed with 3 virus counters on it, and no other Runner card is installed. The Corp's identity is Skorpios Defense Systems: Persuasive Power, and its ability has not been used this turn.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner uses Gorman Drip v1's paid ability '[click], [trash]: Gain 1[credit] for each virus counter on Gorman Drip v1.', up to the point where the Corp is asked about Skorpios's ability for the trashed Gorman Drip v1."
+        },
+        {
+          "label": "skorpios",
+          "do": "The Corp chooses not to remove the card from the game, so Gorman Drip v1 goes to the heap. Everything then resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "Skorpios's interrupt resolves while the trash that is part of the trigger cost is imminent. The ability's instruction only becomes imminent after the cost is paid and the checkpoint that follows it (CR 10.3.4; the third example of 9.5.5). So nothing has been gained when the Corp is asked."
+        },
+        {
+          "at": "skorpios",
+          "observe": "runner.credits",
+          "equals": 13,
+          "why": "10 + 1 x 3. 'Gorman Drip v1' in its own text means 'this object' (CR 10.1.5), and a counter placed on a card is hosted on it (1.13.1: 'The object placed on top of a card is hosted on that card'), so 'each virus counter on Gorman Drip v1' refers to counters hosted on the ability's source. The trigger cost trashes, and so uninstalls, that source, so 9.5.5 applies as it does to Fermenter's 'hosted virus counter': the 3 counters are set aside as the cost is paid, survive the checkpoint after the cost (10.3.4; 10.3.1g excepts them), and 'are still considered \"hosted\" for purposes of this ability'. The reading rejected: the older wording 'on Gorman Drip v1' is outside 9.5.5 and is counted when the ability resolves, on a card that is by then a new object in the heap (1.12.1) with no counters, so the Runner gains 0. Skorpios setting the card aside on its way to the heap changes nothing here: the card enters the heap as though directly from the play area (4.8.3), and it is still trashed (8.2.2)."
+        },
+        {
+          "at": "skorpios",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "The trigger cost is '[click], [trash]': 1 of the 3 clicks is spent."
+        },
+        {
+          "at": "skorpios",
+          "observe": "zone(Gorman Drip v1)",
+          "equals": "heap",
+          "why": "Skorpios: 'Whenever 1 or more Runner cards would be trashed (from any location), set those cards aside instead of adding them to the heap. You can look at those cards. You may remove 1 of them from the game. Then, add all of those cards that are still set aside to the heap.' The Corp removes nothing, so Gorman Drip v1 is still set aside and is added to the heap (CR 8.2.12)."
+        },
+        {
+          "at": "skorpios",
+          "observe": "installed(Gorman Drip v1)",
+          "equals": false,
+          "why": "Gorman Drip v1 was trashed to pay the cost and is in the heap (CR 1.19.4, 8.5.1b)."
+        },
+        {
+          "at": "skorpios",
+          "observe": "counters(Gorman Drip v1,virus)",
+          "equals": 0,
+          "why": "The counters were set aside apart from the card as the cost was paid, and CR 9.5.5 says 'When the ability finishes resolving, if any of those cards or counters are still set aside, they are trashed during ... step 10.3.1g of the next checkpoint'; 'Any counters in a discard pile are returned to the bank' (10.3.1l). The card in the heap cannot host them (1.13.1a)."
+        }
+      ]
+    },
+    {
+      "id": "9.5.5-reconstruction-contract-breach-pad-campaign",
+      "example": "9.5.5-reconstruction-contract-breach-pad-campaign",
+      "confidence": "derived",
+      "rules": [
+        "9.5.5",
+        "10.3.4",
+        "1.16.3",
+        "10.3.2",
+        "10.3.1g",
+        "9.11.3",
+        "9.6.2",
+        "7.3.1",
+        "7.3.5a",
+        "7.1.5",
+        "1.16.5b",
+        "1.16.11a",
+        "1.18.3",
+        "10.6.1"
+      ],
+      "cards": [
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Reconstruction Contract",
+        "Reality Threedee",
+        "Raymond Flint",
+        "Ice Wall",
+        "PAD Campaign"
+      ],
+      "position": "Corp's turn, action phase, no run in progress. The Corp's identity is Ob Superheavy Logistics: Extract. Export. Excel., and its once-per-turn ability has not been used this turn. Reconstruction Contract (printed rez cost 1) is installed in the root of a remote server, rezzed, with 3 hosted advancement counters, and is the only card in or protecting that server. Ice Wall is installed protecting another server, rezzed, with 0 advancement counters (strength 1). Reality Threedee (printed rez cost 0) is in R&D. The Corp has 10 credits and 0 bad publicity. The Runner has Raymond Flint installed, 0 tags, 10 credits and 5 cards in the grip. HQ holds only PAD Campaign.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Corp uses Reconstruction Contract's [trash] ability, paying its trigger cost (trashing Reconstruction Contract)."
+        },
+        {
+          "label": "ob",
+          "do": "The Corp uses Ob Superheavy Logistics's ability: it searches R&D for Reality Threedee and installs it in the root of a new remote server, rezzed."
+        },
+        {
+          "label": "flint",
+          "do": "Reality Threedee's rez ability and then Raymond Flint's ability resolve: the Runner breaches HQ, accesses PAD Campaign and declines to trash it."
+        },
+        {
+          "label": "resolve",
+          "do": "Everything still to resolve does. For Reconstruction Contract's ability the Corp chooses Ice Wall and moves as many advancement counters to it as it may."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "zone(Reconstruction Contract)",
+          "equals": "archives",
+          "why": "The [trash] in the trigger cost is paid by trashing the source: CR 9.5.5's third example, 'As they pay the trigger cost, moving Reconstruction Contract to Archives, they set aside the advancement counters hosted on Reconstruction Contract.'"
+        },
+        {
+          "at": "ob",
+          "observe": "zone(Reality Threedee)",
+          "equals": "root:remote",
+          "why": "CR 10.3.4: 'Whenever a player pays a cost, a checkpoint occurs immediately afterward, before continuing with the effect ... in which the cost was paid.' That checkpoint marks Ob's ability pending (the Corp trashed a rezzed card, not during an installation) and CR 10.3.2 opens a reaction window for it before Reconstruction Contract's instruction. Ob: 'search R&D for 1 card with a printed rez cost exactly 1[credit] less than the trashed card's printed rez cost. Install and rez the card you found, ignoring credit costs.' Reconstruction Contract's printed rez cost is 1 and Reality Threedee's is 0; the Corp installs it in a new remote server. Ob rulings of 2022-11-20 (Rashida Jaheem, Border Control) and 2025-06-28 (Reconstruction Contract) say Ob resolves after the cost is paid and before the rest of the trashed card's ability."
+        },
+        {
+          "at": "ob",
+          "observe": "rezzed(Reality Threedee)",
+          "equals": true,
+          "why": "Ob: 'Install and rez the card you found, ignoring credit costs.' Its rez cost is 0 and it has no additional cost, so nothing stops the rez (CR 1.16.5b)."
+        },
+        {
+          "at": "flint",
+          "observe": "corp.badPublicity",
+          "equals": 1,
+          "why": "Reality Threedee: 'When you rez this asset, take 1 bad publicity.' The rez by Ob's ability meets that condition, and the Corp had 0 (CR 10.6.1: bad publicity is a bad publicity counter placed on the Corp)."
+        },
+        {
+          "at": "flint",
+          "observe": "accessed",
+          "equals": [
+            "PAD Campaign"
+          ],
+          "why": "Raymond Flint: 'Whenever the Corp takes bad publicity, breach HQ. You cannot access cards in the root of HQ during this breach.' A card ability can instruct a breach outside a run (CR 7.3.1). The random access limit is 1 (CR 7.3.5a) and PAD Campaign is the only card in HQ; the root of HQ is empty."
+        },
+        {
+          "at": "flint",
+          "observe": "zone(PAD Campaign)",
+          "equals": "hq",
+          "why": "The Runner declines the basic trash ability (CR 7.1.5, 'Access -> Pay the trash cost of the accessed card: Trash it.'), so PAD Campaign stays in HQ."
+        },
+        {
+          "at": "resolve",
+          "observe": "counters(Ice Wall,advancement)",
+          "equals": 3,
+          "why": "CR 9.5.5, third example: 'As they pay the trigger cost, moving Reconstruction Contract to Archives, they set aside the advancement counters hosted on Reconstruction Contract. Next, a checkpoint occurs following the cost having been paid. After that checkpoint and any corresponding reaction window, the {trash} ability's instruction is ready to become imminent. The Corp chooses a card they can advance to be the instruction's target ... the Corp moves the set-aside counters to the target card.' The reaction window here holds Ob's ability and what follows from it (Reality Threedee's rez ability, Raymond Flint's breach of HQ and the access in it). Through all of its checkpoints the 3 counters stay set aside: CR 9.5.5, 'they are not trashed due to not having a host for as long as the ability is resolving', and CR 10.3.1g trashes objects hosted on an uninstalled card 'except for cards or counters that are temporarily in the set-aside zone because of rule 9.5.5'. Only then does Reconstruction Contract's one instruction resolve: 'Move any number of advancement tokens from Reconstruction Contract to a card that can be advanced.' Ice Wall says 'You can advance this ice' (CR 1.18.3), and the Corp moves as many as it may, which is all 3. The Ob ruling of 2025-06-28 on Reconstruction Contract says the Corp can install a card with Ob and then resolve this ability."
+        },
+        {
+          "at": "resolve",
+          "observe": "strength(Ice Wall)",
+          "equals": 4,
+          "why": "Ice Wall, printed strength 1: 'It gets +1 strength for each hosted advancement counter.' 1 + 3 = 4."
+        },
+        {
+          "at": "resolve",
+          "observe": "zone(Reconstruction Contract)",
+          "equals": "archives",
+          "why": "It was trashed to pay the trigger cost (CR 9.5.5's third example, 'moving Reconstruction Contract to Archives'), and nothing in the steps moves it out of Archives. The Runner breaches HQ, not Archives."
+        },
+        {
+          "at": "resolve",
+          "observe": "corp.badPublicity",
+          "equals": 1,
+          "why": "Reality Threedee: 'When you rez this asset, take 1 bad publicity.' It was rezzed once, the Corp started with 0, and nothing else in the steps gives or removes bad publicity."
+        },
+        {
+          "at": "resolve",
+          "observe": "corp.credits",
+          "equals": 10,
+          "why": "No step costs the Corp a credit: Reconstruction Contract's trigger cost is [trash] only, and Ob installs and rezzes 'ignoring credit costs' (Reality Threedee's rez cost is 0 in any case). 10 - 0 = 10."
+        },
+        {
+          "at": "resolve",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "The Runner declined to pay PAD Campaign's trash cost (CR 7.1.5) and paid nothing else. 10 - 0 = 10."
+        },
+        {
+          "at": "resolve",
+          "observe": "corp.archives",
+          "equals": 1,
+          "why": "Only Reconstruction Contract was trashed. Its 3 counters were moved to Ice Wall, not trashed, and counters are not cards."
+        }
+      ]
+    },
+    {
+      "id": "9.5.5-reconstruction-contract-breach-snare",
+      "example": "9.5.5-reconstruction-contract-breach-snare",
+      "confidence": "derived",
+      "rules": [
+        "9.5.5",
+        "10.3.4",
+        "1.16.3",
+        "10.3.2",
+        "10.3.1g",
+        "9.11.3",
+        "9.6.2",
+        "7.3.1",
+        "7.3.5a",
+        "7.1.5",
+        "1.16.5b",
+        "1.16.11a",
+        "1.18.3",
+        "10.6.1"
+      ],
+      "cards": [
+        "Ob Superheavy Logistics: Extract. Export. Excel.",
+        "Reconstruction Contract",
+        "Reality Threedee",
+        "Raymond Flint",
+        "Ice Wall",
+        "Snare!"
+      ],
+      "position": "Corp's turn, action phase, no run in progress. The Corp's identity is Ob Superheavy Logistics: Extract. Export. Excel., and its once-per-turn ability has not been used this turn. Reconstruction Contract (printed rez cost 1) is installed in the root of a remote server, rezzed, with 3 hosted advancement counters, and is the only card in or protecting that server. Ice Wall is installed protecting another server, rezzed, with 0 advancement counters (strength 1). Reality Threedee (printed rez cost 0) is in R&D. The Corp has 10 credits and 0 bad publicity. The Runner has Raymond Flint installed, 0 tags, 10 credits and 5 cards in the grip. HQ holds only Snare!.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Corp uses Reconstruction Contract's [trash] ability, paying its trigger cost (trashing Reconstruction Contract)."
+        },
+        {
+          "label": "ob",
+          "do": "The Corp uses Ob Superheavy Logistics's ability: it searches R&D for Reality Threedee and installs it in the root of a new remote server, rezzed."
+        },
+        {
+          "label": "flint",
+          "do": "Reality Threedee's rez ability and then Raymond Flint's ability resolve: the Runner breaches HQ and accesses Snare!, and the Corp declines to pay for Snare!'s ability."
+        },
+        {
+          "label": "resolve",
+          "do": "Everything still to resolve does. For Reconstruction Contract's ability the Corp chooses Ice Wall and moves as many advancement counters to it as it may."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "zone(Reconstruction Contract)",
+          "equals": "archives",
+          "why": "The [trash] in the trigger cost is paid by trashing the source: CR 9.5.5's third example, 'As they pay the trigger cost, moving Reconstruction Contract to Archives, they set aside the advancement counters hosted on Reconstruction Contract.'"
+        },
+        {
+          "at": "ob",
+          "observe": "zone(Reality Threedee)",
+          "equals": "root:remote",
+          "why": "CR 10.3.4: 'Whenever a player pays a cost, a checkpoint occurs immediately afterward, before continuing with the effect ... in which the cost was paid.' That checkpoint marks Ob's ability pending (the Corp trashed a rezzed card, not during an installation) and CR 10.3.2 opens a reaction window for it before Reconstruction Contract's instruction. Ob: 'search R&D for 1 card with a printed rez cost exactly 1[credit] less than the trashed card's printed rez cost. Install and rez the card you found, ignoring credit costs.' Reconstruction Contract's printed rez cost is 1 and Reality Threedee's is 0; the Corp installs it in a new remote server. Ob rulings of 2022-11-20 (Rashida Jaheem, Border Control) and 2025-06-28 (Reconstruction Contract) say Ob resolves after the cost is paid and before the rest of the trashed card's ability."
+        },
+        {
+          "at": "ob",
+          "observe": "rezzed(Reality Threedee)",
+          "equals": true,
+          "why": "Ob: 'Install and rez the card you found, ignoring credit costs.' Its rez cost is 0 and it has no additional cost, so nothing stops the rez (CR 1.16.5b)."
+        },
+        {
+          "at": "flint",
+          "observe": "corp.badPublicity",
+          "equals": 1,
+          "why": "Reality Threedee: 'When you rez this asset, take 1 bad publicity.' The rez by Ob's ability meets that condition, and the Corp had 0 (CR 10.6.1: bad publicity is a bad publicity counter placed on the Corp)."
+        },
+        {
+          "at": "flint",
+          "observe": "accessed",
+          "equals": [
+            "Snare!"
+          ],
+          "why": "Raymond Flint: 'Whenever the Corp takes bad publicity, breach HQ. You cannot access cards in the root of HQ during this breach.' A card ability can instruct a breach outside a run (CR 7.3.1). The random access limit is 1 (CR 7.3.5a) and Snare! is the only card in HQ; the root of HQ is empty."
+        },
+        {
+          "at": "flint",
+          "observe": "runner.tags",
+          "equals": 0,
+          "why": "Snare!: 'you may pay 4[credit]. If you do, give the Runner 1 tag and do 3 net damage.' The Corp declines the nested cost, so the rest is not resolved (CR 1.16.11a). The Runner had 0 tags."
+        },
+        {
+          "at": "flint",
+          "observe": "runner.grip",
+          "equals": 5,
+          "why": "Snare!'s 3 net damage is behind the nested cost the Corp declined (CR 1.16.11a), so the Runner suffers no damage and keeps all 5 cards."
+        },
+        {
+          "at": "resolve",
+          "observe": "counters(Ice Wall,advancement)",
+          "equals": 3,
+          "why": "CR 9.5.5, third example: 'As they pay the trigger cost, moving Reconstruction Contract to Archives, they set aside the advancement counters hosted on Reconstruction Contract. Next, a checkpoint occurs following the cost having been paid. After that checkpoint and any corresponding reaction window, the {trash} ability's instruction is ready to become imminent. The Corp chooses a card they can advance to be the instruction's target ... the Corp moves the set-aside counters to the target card.' The reaction window here holds Ob's ability and what follows from it (Reality Threedee's rez ability, Raymond Flint's breach of HQ and the access in it). Through all of its checkpoints the 3 counters stay set aside: CR 9.5.5, 'they are not trashed due to not having a host for as long as the ability is resolving', and CR 10.3.1g trashes objects hosted on an uninstalled card 'except for cards or counters that are temporarily in the set-aside zone because of rule 9.5.5'. Only then does Reconstruction Contract's one instruction resolve: 'Move any number of advancement tokens from Reconstruction Contract to a card that can be advanced.' Ice Wall says 'You can advance this ice' (CR 1.18.3), and the Corp moves as many as it may, which is all 3. The Ob ruling of 2025-06-28 on Reconstruction Contract says the Corp can install a card with Ob and then resolve this ability."
+        },
+        {
+          "at": "resolve",
+          "observe": "strength(Ice Wall)",
+          "equals": 4,
+          "why": "Ice Wall, printed strength 1: 'It gets +1 strength for each hosted advancement counter.' 1 + 3 = 4."
+        },
+        {
+          "at": "resolve",
+          "observe": "zone(Reconstruction Contract)",
+          "equals": "archives",
+          "why": "It was trashed to pay the trigger cost (CR 9.5.5's third example, 'moving Reconstruction Contract to Archives'), and nothing in the steps moves it out of Archives. The Runner breaches HQ, not Archives."
+        },
+        {
+          "at": "resolve",
+          "observe": "corp.badPublicity",
+          "equals": 1,
+          "why": "Reality Threedee: 'When you rez this asset, take 1 bad publicity.' It was rezzed once, the Corp started with 0, and nothing else in the steps gives or removes bad publicity."
+        },
+        {
+          "at": "resolve",
+          "observe": "corp.credits",
+          "equals": 10,
+          "why": "No step costs the Corp a credit: Reconstruction Contract's trigger cost is [trash] only, Ob installs and rezzes 'ignoring credit costs' (Reality Threedee's rez cost is 0 in any case), and the Corp declined Snare!'s 4 credits. 10 - 0 = 10."
         }
       ]
     }

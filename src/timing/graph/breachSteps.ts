@@ -25,6 +25,7 @@ import {
   setRunnerPosition,
 } from "../../state/uninstallAndPosition/runPosition.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
+import { finishTrashCostAbilities } from "../../state/keywordsAndCredits/costs.js";
 import { releaseAfterBreach } from "../../effects/continuation.js";
 import { resumePendingEffectContinuation } from "../../effects/eval.js";
 import { resumeWaitingAbilities } from "../../state/triggers/storedTriggers.js";
@@ -44,6 +45,7 @@ function goOnAfterNestedBreach(state: GameState): void {
   releaseAfterBreach(state);
   resumeWaitingAbilities(state);
   resumePendingEffectContinuation(state);
+  finishTrashCostAbilities(state);
 }
 
 export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {
