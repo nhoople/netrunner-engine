@@ -63,9 +63,8 @@ export function openRecurringCredits(card: CardInstance): number | null {
 export function openCounters(state: GameState): PublicCardCounters[] {
   const cardIds = new Set<string>();
   const add = (id: string): void => {
-    if (cardIds.has(id)) return;
     cardIds.add(id);
-    state.cards[id]?.hostedCardIds?.forEach(add);
+    state.cards[id]!.hostedCardIds?.forEach(add);
   };
   for (const side of ["corp", "runner"] as const) {
     const { identityId, installed, scoreArea } = state[side];
@@ -80,8 +79,7 @@ export function openCounters(state: GameState): PublicCardCounters[] {
     [...ice, ...root].forEach(add);
   }
   return [...cardIds].flatMap((cardId) => {
-    const card = state.cards[cardId];
-    if (!card) return [];
+    const card = state.cards[cardId]!;
     const on = (type: CounterType) => countersOn(state, cardId, type);
     const counters: Record<CounterType, number> = {
       advancement: consideredAdvancement(state, card),

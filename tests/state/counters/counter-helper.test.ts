@@ -313,6 +313,8 @@ describe("how many counters an instruction places or moves", () => {
     expect(getPublicView(s, "corp").countersSetAside).toMatchObject([
       { type: "virus", count: 1 },
     ]);
+    moveSetAsideCounters(s, "inc", "imp", "virus", 1);
+    expect(getPublicView(s, "corp").countersSetAside).toEqual([]);
   });
 
   it("Audacity: 1 on the first card, then a choice for the second", () => {

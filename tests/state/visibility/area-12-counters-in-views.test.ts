@@ -27,6 +27,7 @@
 import { describe, expect, it } from "vitest";
 import { getPublicView } from "../../../src/index.js";
 import type { Action, GameState } from "../../../src/index.js";
+import { placeCounters } from "../../../src/state/counters/counters.js";
 import type { Viewer } from "../../../src/state/types/publicView.js";
 import {
   act,
@@ -322,6 +323,41 @@ describe("every viewer is told the recurring credits left on a card (CR 1.10.5, 
       });
     }
   });
+});
+
+it("every viewer's list names each type of counter, and only the cards that have any (CR 1.9.5, 10.2.3a)", () => {
+  const s = structuredClone(
+    corpInstall(corpTurn(["ngo-front", "ice-wall"]), NGO, "new"),
+  );
+  const none = {
+    advancement: 0,
+    power: 0,
+    virus: 0,
+    agenda: 0,
+    bad_publicity: 0,
+    credit: 0,
+  };
+  // The 2 recurring credits of the Corp's identity, NBN: Making News.
+  const identity = {
+    cardId: "nbn-making-news-1",
+    counters: none,
+    recurringCredits: 2,
+  };
+  for (const viewer of VIEWERS) {
+    expect(engineIdView(s, viewer).counters, `${viewer}, none`).toEqual([
+      identity,
+    ]);
+  }
+  for (const type of Object.keys(none) as (keyof typeof none)[]) {
+    const one = structuredClone(s);
+    placeCounters(one, NGO, type, 1);
+    for (const viewer of VIEWERS) {
+      expect(engineIdView(one, viewer).counters, `${viewer}, ${type}`).toEqual([
+        identity,
+        { cardId: NGO, counters: { ...none, [type]: 1 }, recurringCredits: 0 },
+      ]);
+    }
+  }
 });
 
 describe("the counters on a facedown card do not tell what the card is (CR 4.6.3, 10.2.2a)", () => {
