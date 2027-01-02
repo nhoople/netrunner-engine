@@ -103,17 +103,32 @@ export function moveCounters(
 }
 
 /**
- * Place counters that a [trash] cost set aside from `fromId` on another card
- * (Reconstruction Contract, CR 9.5.5): they are moved from the card that
- * hosted them (CR 1.9.2b).
+ * Where each type of counter waits while the ability its card was trashed for
+ * resolves (CR 9.5.5). Agenda and bad publicity counters have no place here:
+ * no card's own [trash] ability uses them yet.
  */
-export function placeSetAsideCounters(
+export const SET_ASIDE = {
+  virus: "resolvingSetAsideVirus",
+  power: "resolvingSetAsidePower",
+  credit: "resolvingSetAsideCredits",
+  advancement: "resolvingSetAsideAdvancements",
+} as const;
+
+/**
+ * Move counters that a [trash] cost set aside from `fromId` to another card
+ * (Reconstruction Contract, Incubator, CR 9.5.5): they are moved from the card
+ * that hosted them (CR 1.9.2b).
+ */
+export function moveSetAsideCounters(
   state: GameState,
   fromId: string,
   toId: string,
-  type: CounterType,
+  type: keyof typeof SET_ASIDE,
   amount: number,
 ): void {
+  const aside = state[SET_ASIDE[type]];
+  if (aside?.sourceId !== fromId) return;
+  aside.count -= amount;
   put(state, toId, type, amount, fromId);
 }
 

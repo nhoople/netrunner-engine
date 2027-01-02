@@ -1,6 +1,6 @@
 /** Richer cost model + recurring credit refill (CR 1.10 / 1.16). */
 
-import { removeCounters } from "../counters/counters.js";
+import { removeCounters, SET_ASIDE } from "../counters/counters.js";
 import { gainCredits } from "./gainCredits.js";
 import { runnerLink } from "./link.js";
 import { giveTags, removeTags } from "./tags.js";
@@ -569,17 +569,9 @@ export function stealthTerms(cost: CostSpec): PaymentTerms {
     : {};
 }
 
-/**
- * Where each type of counter waits while the ability its card was trashed for
- * resolves. Agenda and bad publicity counters have no place here: no card's
- * own [trash] ability uses them yet.
- */
-const SET_ASIDE = [
-  ["virus", "resolvingSetAsideVirus"],
-  ["power", "resolvingSetAsidePower"],
-  ["credit", "resolvingSetAsideCredits"],
-  ["advancement", "resolvingSetAsideAdvancements"],
-] as const;
+/** Read on each use: this file and the counters helper import each other. */
+const setAsideTypes = () =>
+  Object.keys(SET_ASIDE) as (keyof typeof SET_ASIDE)[];
 
 /**
  * A [trash] cost sets aside the counters on its source when the ability uses
@@ -594,10 +586,10 @@ const SET_ASIDE = [
 function setAsideCounters(state: GameState, source: CardInstance): void {
   if (state.pendingTrashSetAsideCounters?.sourceId !== source.id) return;
   state.pendingTrashSetAsideCounters = undefined;
-  for (const [type, slot] of SET_ASIDE) {
+  for (const type of setAsideTypes()) {
     const count = removeCounters(state, source.id, type, "all");
     if (count <= 0) continue;
-    state[slot] = { sourceId: source.id, count };
+    state[SET_ASIDE[type]] = { sourceId: source.id, count };
     log(
       state,
       `Set aside ${count} ${type} counter(s) from ${source.title} (CR ${CR.trashAbilityKeepsHosted.number}).`,
@@ -608,9 +600,9 @@ function setAsideCounters(state: GameState, source: CardInstance): void {
 /** Counters still set aside leave play when the trash ability finishes (CR 9.5.5). */
 function returnSetAsideCounters(state: GameState): void {
   state.pendingTrashSetAsideCounters = undefined;
-  for (const [type, slot] of SET_ASIDE) {
-    const aside = state[slot];
-    state[slot] = undefined;
+  for (const type of setAsideTypes()) {
+    const aside = state[SET_ASIDE[type]];
+    state[SET_ASIDE[type]] = undefined;
     // Stryker disable next-line ConditionalExpression,EqualityOperator: log text only; tests check the state, not the log (log-reading baseline)
     if (!aside || aside.count <= 0) continue;
     log(

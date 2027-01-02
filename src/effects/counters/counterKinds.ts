@@ -7,7 +7,7 @@ import {
   countersOn,
   moveCounters,
   placeCounters,
-  placeSetAsideCounters,
+  moveSetAsideCounters,
   virusCountersOnSource,
   removeCounters,
 } from "../../state/counters/counters.js";
@@ -232,8 +232,7 @@ export function applyCounterKinds(
         `Interrupt window — ${move} advancement counter(s) onto ${dest.title} (CR ${CR.trashAbilityKeepsHosted.number}).`,
       );
       if (aside) {
-        aside.count -= move;
-        placeSetAsideCounters(state, sourceId, dest.id, "advancement", move);
+        moveSetAsideCounters(state, sourceId, dest.id, "advancement", move);
       } else {
         moveCounters(state, sourceId, dest.id, "advancement", move);
       }
@@ -343,17 +342,12 @@ export function applyCounterKinds(
       return { ok: true };
     }
     case "move_incubator_apply": {
-      const { amount } = action;
-      const target = state.cards[action.cardId];
-      const aside = state.resolvingSetAsideVirus;
-      if (target && aside?.sourceId === sourceId) {
-        aside.count -= amount;
-        placeSetAsideCounters(state, sourceId, target.id, "virus", amount);
-        log(
-          state,
-          `Incubator — move ${amount} virus counter(s) to ${target.title} → ${target.virusCounters}.`,
-        );
-      }
+      const { amount, cardId } = action;
+      moveSetAsideCounters(state, sourceId, cardId, "virus", amount);
+      log(
+        state,
+        `Incubator — move ${amount} virus counter(s) to ${state.cards[cardId]?.title} → ${state.cards[cardId]?.virusCounters}.`,
+      );
       return { ok: true };
     }
     case "turn_begin": {

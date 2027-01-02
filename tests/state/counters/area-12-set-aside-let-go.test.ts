@@ -104,6 +104,16 @@ describe("Thomas Haas's counters stay set aside until the breach his cost set of
 });
 
 /**
+ * No two cards in the pool meet like this today, so the first card's counters
+ * are set aside by hand: 3 virus counters, as Fermenter's would be.
+ */
+it("a second [trash] ability whose card has no virus counters leaves the ones set aside for the first (CR 9.5.5)", () => {
+  const s = structuredClone(board());
+  s.resolvingSetAsideVirus = { sourceId: "raymond-flint-1", count: 3 };
+  expect(seen(act(s, ability(s)!)).aside).toEqual(["2 advancement", "3 virus"]);
+});
+
+/**
  * Prāna Condenser's "[trash]: Do 1 net damage for each hosted power counter"
  * sets off the same breach, which accesses Snare!. The Runner answers its 3
  * net damage with Deus X, "[trash]: Prevent any amount of net damage": a
