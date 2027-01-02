@@ -1,13 +1,44 @@
 {
   "batch": "area-12-per-advancement",
-  "reader": { "model": "claude-fable-5-2" },
-  "sources": { "cr": "v26.03", "cards": "v1.148.10" },
+  "title": "Area 12 ([trash] abilities that act once for each advancement counter on their own card): positions read blind",
+  "reader": {
+    "model": "claude-fable-5-2",
+    "name": "Claude Fable 5.2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.10"
+  },
+  "scenarios": [
+    "9.5.5-test-ground-two-counters",
+    "1.2.4-test-ground-fewer-rezzed-cards",
+    "9.5.5-defense-construct-archives-run",
+    "9.5.5-allele-repression-one-counter",
+    "1.15.2f-allele-repression-third-swap"
+  ],
   "cases": [
     {
       "id": "9.5.5-test-ground-two-counters",
+      "example": "9.5.5-test-ground-two-counters",
       "confidence": "derived",
-      "rules": ["9.5.5", "4.8.5", "10.3.1g", "10.3.1l", "1.15.2", "1.15.2b", "1.15.2e", "8.1.1", "8.1.3", "4.4.6b"],
-      "cards": ["Test Ground", "PAD Campaign", "Ice Wall", "Enigma"],
+      "rules": [
+        "9.5.5",
+        "4.8.5",
+        "10.3.1g",
+        "10.3.1l",
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2e",
+        "8.1.1",
+        "8.1.3",
+        "4.4.6b"
+      ],
+      "cards": [
+        "Test Ground",
+        "PAD Campaign",
+        "Ice Wall",
+        "Enigma"
+      ],
       "position": "Corp's turn, the Corp has priority in a paid ability window. Test Ground is rezzed in the root of a remote server with 2 advancement counters hosted on it. Three other Corp cards are installed and rezzed: PAD Campaign (in the root of another remote), Ice Wall (protecting HQ) and Enigma (protecting R&D). No other Corp card is rezzed.",
       "steps": [
         {
@@ -72,9 +103,26 @@
     },
     {
       "id": "1.2.4-test-ground-fewer-rezzed-cards",
+      "example": "1.2.4-test-ground-fewer-rezzed-cards",
       "confidence": "inferred",
-      "rules": ["1.2.4", "1.15.2", "1.15.2b", "1.15.2e", "9.5.5", "10.3.1g", "10.3.1l", "9.5.1", "9.12.2b", "8.1.1", "8.1.3"],
-      "cards": ["Test Ground", "PAD Campaign", "Aggressive Secretary"],
+      "rules": [
+        "1.2.4",
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2e",
+        "9.5.5",
+        "10.3.1g",
+        "10.3.1l",
+        "9.5.1",
+        "9.12.2b",
+        "8.1.1",
+        "8.1.3"
+      ],
+      "cards": [
+        "Test Ground",
+        "PAD Campaign",
+        "Aggressive Secretary"
+      ],
       "position": "Corp's turn, the Corp has priority in a paid ability window. Test Ground is rezzed in the root of a remote server with 3 advancement counters hosted on it. PAD Campaign is installed and rezzed in the root of another remote. PAD Campaign is the only rezzed Corp card other than Test Ground.",
       "steps": [
         {
@@ -127,9 +175,28 @@
     },
     {
       "id": "9.5.5-defense-construct-archives-run",
+      "example": "9.5.5-defense-construct-archives-run",
       "confidence": "derived",
-      "rules": ["9.5.5", "4.8.5", "10.3.1g", "10.3.1l", "1.15.2", "1.15.2c", "1.15.2e", "8.2.1a", "4.4.6b", "8.1.1", "9.5.2f"],
-      "cards": ["Defense Construct", "Hedge Fund", "Ice Wall", "Enigma", "PAD Campaign"],
+      "rules": [
+        "9.5.5",
+        "4.8.5",
+        "10.3.1g",
+        "10.3.1l",
+        "1.15.2",
+        "1.15.2c",
+        "1.15.2e",
+        "8.2.1a",
+        "4.4.6b",
+        "8.1.1",
+        "9.5.2f"
+      ],
+      "cards": [
+        "Defense Construct",
+        "Hedge Fund",
+        "Ice Wall",
+        "Enigma",
+        "PAD Campaign"
+      ],
       "position": "Defense Construct is rezzed in the root of Archives with 2 advancement counters hosted on it. Archives holds exactly three cards, all facedown: Hedge Fund, Ice Wall and Enigma. HQ holds exactly one card, PAD Campaign. The Runner is making a run on Archives, and the Corp has priority in a paid ability window of that run before the breach.",
       "steps": [
         {
@@ -212,9 +279,27 @@
     },
     {
       "id": "9.5.5-allele-repression-one-counter",
+      "example": "9.5.5-allele-repression-one-counter",
       "confidence": "derived",
-      "rules": ["9.5.5", "4.8.5", "10.3.1g", "10.3.1l", "8.8.1", "8.8.4", "8.8.4a", "4.4.6b", "8.1.1", "9.5.1"],
-      "cards": ["Allele Repression", "PAD Campaign", "Ice Wall", "Hedge Fund", "Enigma"],
+      "rules": [
+        "9.5.5",
+        "4.8.5",
+        "10.3.1g",
+        "10.3.1l",
+        "8.8.1",
+        "8.8.4",
+        "8.8.4a",
+        "4.4.6b",
+        "8.1.1",
+        "9.5.1"
+      ],
+      "cards": [
+        "Allele Repression",
+        "PAD Campaign",
+        "Ice Wall",
+        "Hedge Fund",
+        "Enigma"
+      ],
       "position": "Corp's turn, the Corp has priority in a paid ability window. Allele Repression is rezzed in the root of a remote server with 1 advancement counter hosted on it. HQ holds exactly two cards, PAD Campaign and Ice Wall. Archives holds exactly two cards, Hedge Fund and Enigma.",
       "steps": [
         {
@@ -302,6 +387,139 @@
           "observe": "counters(Allele Repression,advancement)",
           "equals": 0,
           "why": "CR 9.5.5: the counter is still set aside when the ability finishes resolving, so it is trashed at step 10.3.1g of the next checkpoint and returns to the bank (CR 10.3.1l)."
+        }
+      ]
+    },
+    {
+      "id": "1.15.2f-allele-repression-third-swap",
+      "example": "1.15.2f-allele-repression-third-swap",
+      "confidence": "inferred",
+      "rules": [
+        "1.15.1",
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2c",
+        "1.15.2e",
+        "1.15.2f",
+        "1.15.3",
+        "1.2.4",
+        "9.3.4b",
+        "9.3.4c",
+        "9.3.4d",
+        "9.5.7c",
+        "9.11.4b",
+        "9.12.2a",
+        "9.12.2b",
+        "9.12.2c",
+        "8.3.2",
+        "8.5.5",
+        "8.6.3",
+        "8.8.1",
+        "8.8.4",
+        "8.8.4a",
+        "4.4.6b",
+        "9.5.1",
+        "9.5.2f",
+        "9.5.5",
+        "4.8.5",
+        "10.3.1g",
+        "10.3.1l",
+        "1.12.2"
+      ],
+      "cards": [
+        "Allele Repression",
+        "Hedge Fund",
+        "Ice Wall",
+        "Enigma",
+        "PAD Campaign"
+      ],
+      "position": "Corp's turn, the Corp has priority in a paid ability window. Allele Repression is rezzed in the root of a remote server with 3 advancement counters hosted on it. HQ holds exactly three cards, Hedge Fund, Ice Wall and Enigma. Archives holds exactly one card, PAD Campaign.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Corp uses Allele Repression's paid ability, \"[trash]: Swap 1 card in HQ with 1 card in Archives for each advancement token on Allele Repression\", paying the cost by trashing Allele Repression."
+        },
+        {
+          "label": "swap",
+          "do": "The Corp chooses Hedge Fund (in HQ) with PAD Campaign (in Archives), and Ice Wall (in HQ) with Allele Repression (in Archives since the cost was paid), in whichever order the choices are offered, and chooses no other card if it may decline. Those two pairs are swapped. If nothing more is asked of the Corp, the ability finishes resolving and the checkpoint after it is carried out."
+        },
+        {
+          "label": "third-swap",
+          "do": "Probe, nothing is played: once those two pairs have been swapped, is the Corp asked for, or able to make, a third swap by Allele Repression's ability (for example Enigma, in HQ, with Hedge Fund, now in Archives)?"
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": true,
+          "why": "CR 9.5.1 and 9.5.2f: a paid ability that is not an action, interrupt or mid-access ability can be used in a paid ability window while its cost can be paid, and the cost is only to trash the installed Allele Repression."
+        },
+        {
+          "at": "third-swap",
+          "observe": "legal(third-swap)",
+          "equals": false,
+          "why": "Reading chosen: the sentence is one instruction (CR 9.11.4b splits a sentence into one instruction per card only for play, install and access), so every card it swaps is a target announced before it becomes imminent (CR 1.15.1, 1.15.2, 9.3.4b, 9.5.7c), and CR 1.15.2f says 'Targets cannot be chosen for an instruction at any other time.' At that moment Archives holds only PAD Campaign and Allele Repression. Hedge Fund is in HQ, so it is not a valid 'card in Archives' (CR 1.15.2b), and with two Archives cards for three counters the Corp 'chooses as many distinct targets as possible and the remaining targets are not announced' (CR 1.15.2e, whose Aggressive Secretary example has 3 counters, 2 programs and 2 chosen). The third swap has no announced Archives card, so it is not carried out (CR 1.15.3, 1.2.4), and nothing is chosen after the two swaps. Rejected reading 1: a swap is not in the list of CR 9.12.2c, so CR 9.12.2b makes the three swaps separate effects, and each swap's cards would be chosen as that swap is performed. A third swap would then be required (the text is not 'up to'), for example Enigma with Hedge Fund, ending with PAD Campaign, Allele Repression and Hedge Fund in HQ and Ice Wall and Enigma in Archives. Rejected because CR 9.12.2b speaks of aggregation and not of when targets are chosen, CR 9.3.4d orders the steps of an instruction 'other than choosing targets', and the CR gives choosing one at a time only to installs (8.5.5), plays (8.6.3) and arranging ice (8.3.2). Rejected reading 2: each counter is its own announcement, so 'once for each announcement' (CR 1.15.2e) would let PAD Campaign or Allele Repression be announced a second time, with Enigma. Not taken because the Aggressive Secretary example treats a count of this kind as one announcement of distinct targets. Under it the extra pair would still be announced before any swap, and could not be Enigma with Hedge Fund. The CR has no example of a counted effect outside 9.12.2c whose valid targets change as it resolves."
+        },
+        {
+          "at": "third-swap",
+          "observe": "zone(PAD Campaign)",
+          "equals": "hq",
+          "why": "CR 8.8.1 and 8.8.4: PAD Campaign and Hedge Fund exchange locations, each moving to the zone the other is in."
+        },
+        {
+          "at": "third-swap",
+          "observe": "zone(Hedge Fund)",
+          "equals": "archives",
+          "why": "CR 8.8.1 and 8.8.4, the same swap. No later swap brings it back: it was in HQ when targets were announced, so it was never a target as a card in Archives (CR 1.15.2b, 1.15.2f)."
+        },
+        {
+          "at": "third-swap",
+          "observe": "faceup(Hedge Fund)",
+          "equals": false,
+          "why": "CR 8.8.4a: 'A card swapped into Archives enters Archives facedown unless it was visible to the Runner at the time of the swap', and a card in HQ is not visible to the Runner."
+        },
+        {
+          "at": "third-swap",
+          "observe": "zone(Allele Repression)",
+          "equals": "hq",
+          "why": "Ruling of 2024-08-22 (NSG Rules Team): 'When resolving Allele Repression, can the Corp add the just-trashed copy of Allele Repression to HQ? Yes.' The cost is paid before targets are announced (CR 9.5.7b, 9.5.7c), so Allele Repression is a card in Archives when the Corp chooses, and it is swapped with Ice Wall (CR 8.8.1)."
+        },
+        {
+          "at": "third-swap",
+          "observe": "zone(Ice Wall)",
+          "equals": "archives",
+          "why": "CR 8.8.1 and 8.8.4: Ice Wall and Allele Repression exchange locations."
+        },
+        {
+          "at": "third-swap",
+          "observe": "faceup(Ice Wall)",
+          "equals": false,
+          "why": "CR 8.8.4a: Ice Wall was in HQ, not visible to the Runner, so it enters Archives facedown."
+        },
+        {
+          "at": "third-swap",
+          "observe": "zone(Enigma)",
+          "equals": "hq",
+          "why": "Printed text: each swap needs '1 card in Archives'. Only two cards were in Archives when targets were announced, so Enigma has no card to be swapped with and the part that cannot be carried out is ignored (CR 1.15.2e, 1.15.3, 1.2.4)."
+        },
+        {
+          "at": "third-swap",
+          "observe": "corp.hq",
+          "equals": 3,
+          "why": "Two swaps each put one card into HQ for one taken out (CR 8.8.1): HQ holds PAD Campaign, Allele Repression and Enigma."
+        },
+        {
+          "at": "third-swap",
+          "observe": "corp.archives",
+          "equals": 2,
+          "why": "Archives held PAD Campaign, then also Allele Repression once the cost was paid. Two swaps leave two cards there (CR 8.8.1): Hedge Fund and Ice Wall."
+        },
+        {
+          "at": "third-swap",
+          "observe": "counters(Allele Repression,advancement)",
+          "equals": 0,
+          "why": "CR 9.5.5 and 4.8.5: the 3 counters are set aside as the cost is paid and count as hosted for the ability (so it swaps for 3, limited by the cards in Archives). They are still set aside when it finishes, so they are trashed at step 10.3.1g of the next checkpoint and return to the bank (CR 10.3.1l). The Allele Repression in HQ is a new object (CR 1.12.2) with nothing hosted on it."
         }
       ]
     }
