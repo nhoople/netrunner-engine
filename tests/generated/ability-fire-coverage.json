@@ -1513,7 +1513,7 @@
     "negotiator#0": 5,
     "negotiator#1": 1,
     "negotiator#2": 2,
-    "neotokyo-grid#0": 8,
+    "neotokyo-grid#0": 9,
     "nerve-agent#0": 4,
     "net-ready-eyes#1": 8,
     "net-ready-eyes#2": 7,
@@ -1750,7 +1750,7 @@
     "record-reconstructor#0": 21,
     "recruiting-trip#1": 3,
     "red-level-clearance#0": 8,
-    "red-planet-couriers#1": 9,
+    "red-planet-couriers#1": 10,
     "red-team#2": 4,
     "red-team#3": 4,
     "reduced-service#3": 2,
@@ -16457,7 +16457,7 @@
         "ability": "neotokyo-grid#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 8,
+        "tests": 9,
         "sweeps": 0
       }
     ],
@@ -18865,7 +18865,7 @@
         "ability": "red-planet-couriers#1",
         "class": "play",
         "area": "area 12",
-        "tests": 9,
+        "tests": 10,
         "sweeps": 4
       }
     ],
