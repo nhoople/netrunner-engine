@@ -77,6 +77,13 @@ import { drivers as area15WholeCosts } from "./area-15-whole-costs.drivers.js";
 import { drivers as area15Clicks } from "./area-15-clicks.drivers.js";
 import { drivers as area15IgnoredCosts } from "./area-15-ignored-costs.drivers.js";
 import { drivers as area15PsiBids } from "./area-15-psi-bids.drivers.js";
+import { drivers as area12FirstNine } from "./area-12-first-nine.drivers.js";
+import { drivers as area12Abilities } from "./area-12-abilities.drivers.js";
+import { drivers as area12Runner } from "./area-12-runner.drivers.js";
+import { drivers as area12Corp } from "./area-12-corp.drivers.js";
+import { drivers as area12Hosting } from "./area-12-hosting.drivers.js";
+import { drivers as area12Targets } from "./area-12-targets.drivers.js";
+import { drivers as area12Advancing } from "./area-12-advancing.drivers.js";
 import type { Driver } from "./driving.js";
 
 /**
@@ -143,6 +150,18 @@ const BATCHES: Array<{
       ...area15FirstAndZero,
       ...area15OneCard,
       ...area15PaidTogether,
+    },
+  },
+  {
+    name: "area-12",
+    drivers: {
+      ...area12FirstNine,
+      ...area12Abilities,
+      ...area12Runner,
+      ...area12Corp,
+      ...area12Hosting,
+      ...area12Targets,
+      ...area12Advancing,
     },
   },
 ];

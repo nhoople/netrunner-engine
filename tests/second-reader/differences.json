@@ -2332,5 +2332,1496 @@
     "rule": "10.8.2",
     "area": "area 11",
     "note": "Each player may spend credits on a trace. Hunter's trace, like most printed traces, resolves with neither player asked. The Runner-first order itself is tested with Security Nexus in tests/state/triggers/decide-in-turn.test.ts"
+  },
+  {
+    "batch": "area-12",
+    "case": "friday-chip-decline",
+    "observations": [
+      {
+        "key": "trash::chooser(friday-chip)",
+        "expected": "runner",
+        "engine": "nobody"
+      },
+      {
+        "key": "trash::legal(friday-chip)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "friday-chip::counters(Friday Chip,virus)",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.6.9",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "kasi-string-decline",
+    "observations": [
+      {
+        "key": "run::chooser(kasi-string)",
+        "expected": "runner",
+        "engine": "nobody"
+      },
+      {
+        "key": "run::legal(kasi-string)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "kasi-string::counters(Kasi String,power)",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.6.9",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "early-premiere-central-root",
+    "observations": [
+      {
+        "key": "pay::legal(choose-vladisibirsk)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "place::counters(Vladisibirsk City Grid,advancement)",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "place::counters(Hostile Takeover,advancement)",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "4.6.6e",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "trick-of-light-zero",
+    "observations": [
+      {
+        "key": "move-0::legal(move-0)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.15.1",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "neotokyo-grid-moved",
+    "observations": [
+      {
+        "key": "trick::corp.credits",
+        "expected": 17,
+        "engine": 16
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.9.2b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "neotokyo-grid-pravdivost",
+    "observations": [
+      {
+        "key": "place::corp.credits",
+        "expected": 20,
+        "engine": 19
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.9.2a",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "singularity-consume",
+    "observations": [
+      {
+        "key": "play::chooser(answer)",
+        "expected": "runner",
+        "engine": "nobody"
+      },
+      {
+        "key": "play::offers(Consume)",
+        "expected": 3,
+        "engine": 0
+      },
+      {
+        "key": "answer::counters(Consume,virus)",
+        "expected": 1,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.6.4b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "singularity-consume-chip",
+    "observations": [
+      {
+        "key": "play::chooser(answer)",
+        "expected": "runner",
+        "engine": "nobody"
+      },
+      {
+        "key": "play::offers(Consume)",
+        "expected": 3,
+        "engine": 0
+      },
+      {
+        "key": "play::offers(Friday Chip)",
+        "expected": 3,
+        "engine": 0
+      },
+      {
+        "key": "answer::counters(Consume,virus)",
+        "expected": 2,
+        "engine": 3
+      },
+      {
+        "key": "answer::counters(Friday Chip,virus)",
+        "expected": 2,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.6.4b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "surge-simulchip",
+    "observations": [
+      {
+        "key": "simulchip::legal(surge)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "surge::counters(Datasucker,virus)",
+        "expected": 0,
+        "engine": 2
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.12.1",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "epiphany-steal",
+    "observations": [
+      {
+        "key": "steal-1::counters(Epiphany Analytica: Nations Undivided,power)",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "steal-2::counters(Epiphany Analytica: Nations Undivided,power)",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "steal-3::counters(Epiphany Analytica: Nations Undivided,power)",
+        "expected": 2,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.17.7",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "hype-machine",
+    "observations": [
+      {
+        "key": "probe-takeover-1::legal(probe-takeover-1)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "probe-takeover-1::chooser(probe-takeover-1)",
+        "expected": "corp",
+        "engine": "nobody"
+      },
+      {
+        "key": "pick::counters(Hostile Takeover 1,advancement)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.5.4",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "labyrinthine-jack-out",
+    "observations": [
+      {
+        "key": "use::legal(use)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "use::counters(Labyrinthine Servers,power)",
+        "expected": 1,
+        "engine": 2
+      },
+      {
+        "key": "use::run.active",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.1.5",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "reduced-service-central",
+    "observations": [
+      {
+        "key": "run-rd::counters(Reduced Service,power)",
+        "expected": 2,
+        "engine": 3
+      },
+      {
+        "key": "run-archives::counters(Reduced Service,power)",
+        "expected": 1,
+        "engine": 3
+      },
+      {
+        "key": "declare-remote::runner.credits",
+        "expected": 18,
+        "engine": 14
+      },
+      {
+        "key": "declare-remote::counters(Reduced Service,power)",
+        "expected": 1,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.9.5a",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "remastered-any",
+    "observations": [
+      {
+        "key": "probe-eli::legal(probe-eli)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "probe-pad-campaign::legal(probe-pad-campaign)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "probe-corroder::legal(probe-corroder)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.15.2b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "tennin-any",
+    "observations": [
+      {
+        "key": "probe-eli::legal(probe-eli)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "probe-pad-campaign::legal(probe-pad-campaign)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "probe-corroder::legal(probe-corroder)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "pick::counters(PAD Campaign,advancement)",
+        "expected": 2,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.15.2b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "slot-machine-any",
+    "observations": [
+      {
+        "key": "probe-slot-machine::legal(probe-slot-machine)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "probe-pad-campaign::legal(probe-pad-campaign)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "probe-corroder::legal(probe-corroder)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.15.2b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "amelia-two",
+    "observations": [
+      {
+        "key": "remove-and-trash::legal(remove-and-trash)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.16.1",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "crypsis-after-encounter",
+    "observations": [
+      {
+        "key": "remove-counter::chooser(remove-counter)",
+        "expected": "runner",
+        "engine": "nobody"
+      },
+      {
+        "key": "remove-counter::legal(remove-counter)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "trash::legal(trash)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "trash::zone(Crypsis)",
+        "expected": "heap",
+        "engine": "rig"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.11.4g",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "davinci-trash",
+    "observations": [
+      {
+        "key": "probe-imp::legal(probe-imp)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "install::installed(Imp)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "install::counters(Imp,virus)",
+        "expected": 2,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.5.5",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "gorman-basic-clicks",
+    "observations": [
+      {
+        "key": "runner-credit::counters(Gorman Drip v1,virus)",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "runner-draw::counters(Gorman Drip v1,virus)",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "corp-credit::counters(Gorman Drip v1,virus)",
+        "expected": 1,
+        "engine": 2
+      },
+      {
+        "key": "corp-draw::counters(Gorman Drip v1,virus)",
+        "expected": 2,
+        "engine": 3
+      },
+      {
+        "key": "corp-beanstalk::counters(Gorman Drip v1,virus)",
+        "expected": 2,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.6.5c",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "musaazi-any",
+    "observations": [
+      {
+        "key": "pump::legal(pump)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "pump::counters(Imp,virus)",
+        "expected": 1,
+        "engine": 2
+      },
+      {
+        "key": "pump::strength(Musaazi)",
+        "expected": 2,
+        "engine": 1
+      },
+      {
+        "key": "break::legal(break)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "break::counters(Imp,virus)",
+        "expected": 0,
+        "engine": 2
+      },
+      {
+        "key": "break::brokenSubroutines(Guard)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.16.1",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "sunya-and-mimic",
+    "observations": [
+      {
+        "key": "breaks::counters(Sūnya,power)",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.5.7a",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "trope-remove",
+    "observations": [
+      {
+        "key": "use::runner.heap",
+        "expected": 1,
+        "engine": 3
+      },
+      {
+        "key": "use::chooser(use)",
+        "expected": "runner",
+        "engine": "nobody"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.5.5",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "breeding-ground-targets",
+    "observations": [
+      {
+        "key": "probe-sandstone::legal(probe-sandstone)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "choose-sandstone::counters(Sandstone,virus)",
+        "expected": 2,
+        "engine": 1
+      },
+      {
+        "key": "choose-sandstone::counters(Virus Breeding Ground,virus)",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "choose-sandstone::strength(Sandstone)",
+        "expected": 4,
+        "engine": 5
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.15.2b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "surge-after-move",
+    "observations": [
+      {
+        "key": "surge::legal(surge)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "surge::counters(Imp,virus)",
+        "expected": 5,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.9.2b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "surge-after-friday-chip",
+    "observations": [
+      {
+        "key": "surge::legal(surge)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "surge::counters(Datasucker,virus)",
+        "expected": 3,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.9.2b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "surge-after-knobkierie",
+    "observations": [
+      {
+        "key": "surge::legal(surge)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "surge::counters(Medium,virus)",
+        "expected": 3,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.2.1",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "trypano-hivemind",
+    "observations": [
+      {
+        "key": "turn-begins::zone(Ice Wall)",
+        "expected": "archives",
+        "engine": "ice:HQ"
+      },
+      {
+        "key": "turn-begins::zone(Trypano)",
+        "expected": "heap",
+        "engine": "hosted:Ice Wall"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.9.4",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "big-deal-any",
+    "observations": [
+      {
+        "key": "probe-pad-campaign::legal(probe-pad-campaign)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "pick::counters(PAD Campaign,advancement)",
+        "expected": 4,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.15.2b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "akhet-any",
+    "observations": [
+      {
+        "key": "probe-pad-campaign::legal(probe-pad-campaign)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "pick::counters(PAD Campaign,advancement)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.15.2b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "sericulture-any",
+    "observations": [
+      {
+        "key": "probe-pad-campaign::legal(probe-pad-campaign)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "pick::counters(PAD Campaign,advancement)",
+        "expected": 2,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.15.2b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "placing-assets-any",
+    "observations": [
+      {
+        "key": "cohort-pad-campaign::legal(cohort-pad-campaign)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "cohort-pick::counters(PAD Campaign,advancement)",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "stoke-pad-campaign::legal(stoke-pad-campaign)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "stoke-pick::counters(PAD Campaign,advancement)",
+        "expected": 2,
+        "engine": 0
+      },
+      {
+        "key": "factory-pad-campaign::legal(factory-pad-campaign)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "factory-pick::counters(PAD Campaign,advancement)",
+        "expected": 3,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.15.2b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "focus-group-any",
+    "observations": [
+      {
+        "key": "probe-pad-campaign::legal(probe-pad-campaign)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "pick::counters(PAD Campaign,advancement)",
+        "expected": 2,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.15.2b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "sansan-up-to-two",
+    "observations": [
+      {
+        "key": "place-0::legal(place-0)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "place-1::legal(place-1)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "place-0::chooser(place-0)",
+        "expected": "corp",
+        "engine": "nobody"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.2.1",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "vladisibirsk-split",
+    "observations": [
+      {
+        "key": "two-each::legal(two-each)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.15.1",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "touch-ups-type",
+    "observations": [
+      {
+        "key": "decline-type::legal(decline-type)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.16.11c",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "syailendra-satellite",
+    "observations": [
+      {
+        "key": "place::legal(place)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "place::chooser(place)",
+        "expected": "corp",
+        "engine": "nobody"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.18.4",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "built-to-last-satellite",
+    "observations": [
+      {
+        "key": "advance::corp.credits",
+        "expected": 19,
+        "engine": 21
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.18.4",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "price-of-freedom-success",
+    "observations": [
+      {
+        "key": "play-success::counters(Ice Wall,advancement)",
+        "expected": 0,
+        "engine": 2
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.2.2",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "film-critic-counter",
+    "observations": [
+      {
+        "key": "host::counters(Hostile Takeover,advancement)",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.13.2b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "cupellation-counters",
+    "observations": [
+      {
+        "key": "host::counters(GRNDL Refinery,advancement)",
+        "expected": 0,
+        "engine": 2
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.13.2b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "couriers-no-target",
+    "observations": [
+      {
+        "key": "play-couriers::counters(PAD Campaign,advancement)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.15.2e",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "neurostasis-supplier",
+    "observations": [
+      {
+        "key": "probe-earthrise-hotel::legal(probe-earthrise-hotel)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.13.2a",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "khumalo-two-cards",
+    "observations": [
+      {
+        "key": "khumalo::legal(khumalo)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "khumalo::counters(Imp,virus)",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "khumalo::counters(Yusuf,virus)",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "khumalo::zone(PAD Campaign)",
+        "expected": "archives",
+        "engine": "root:remote"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.16.1",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "yusuf-any",
+    "observations": [
+      {
+        "key": "break::legal(break)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "break::counters(Imp,virus)",
+        "expected": 1,
+        "engine": 2
+      },
+      {
+        "key": "pump::legal(pump)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "pump::counters(Imp,virus)",
+        "expected": 0,
+        "engine": 2
+      },
+      {
+        "key": "pump::strength(Yusuf)",
+        "expected": 4,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.16.1",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "because-i-can-decline",
+    "observations": [
+      {
+        "key": "decline::accessed",
+        "expected": [
+          "Hostile Takeover"
+        ],
+        "engine": []
+      },
+      {
+        "key": "decline::runner.score",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "decline::zone(Hostile Takeover)",
+        "expected": "runner-score",
+        "engine": "root:remote"
+      }
+    ],
+    "verdict": "pending",
+    "rule": "6.7.4",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "hosted-counters-seen",
+    "observations": [
+      {
+        "key": "look::known(corp,counters(Nisei MK II,agenda))",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "look::known(runner,counters(Nisei MK II,agenda))",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "look::known(corp,counters(Public Support,power))",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "look::known(runner,counters(Public Support,power))",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "look::known(corp,counters(Earthrise Hotel,power))",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "look::known(runner,counters(Earthrise Hotel,power))",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "look::known(corp,counters(Imp,virus))",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "look::known(runner,counters(Imp,virus))",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.9.1",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "mumbad-scored-agenda",
+    "observations": [
+      {
+        "key": "choose-hostile-takeover::legal(choose-hostile-takeover)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.15.2b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "mumbad-runner-card",
+    "observations": [
+      {
+        "key": "choose-kati-jones::legal(choose-kati-jones)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "choose-kati-jones::counters(Kati Jones,advancement)",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "choose-kati-jones::counters(Mumbad Construction Co.,advancement)",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.15.2b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "couriers-runner-card",
+    "observations": [
+      {
+        "key": "couriers::counters(Ice Wall,advancement)",
+        "expected": 2,
+        "engine": 0
+      },
+      {
+        "key": "couriers::counters(Kati Jones,advancement)",
+        "expected": 0,
+        "engine": 2
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.15.2b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "isobel-runner-card",
+    "observations": [
+      {
+        "key": "isobel-asked::chooser(isobel-asked)",
+        "expected": "corp",
+        "engine": "nobody"
+      },
+      {
+        "key": "remove-from-kati::legal(remove-from-kati)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "remove-from-kati::counters(Kati Jones,advancement)",
+        "expected": 1,
+        "engine": 2
+      },
+      {
+        "key": "remove-from-kati::corp.credits",
+        "expected": 23,
+        "engine": 20
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.15.2b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "isaac-lotus-haze",
+    "observations": [
+      {
+        "key": "asked-next::chooser(asked-next)",
+        "expected": "corp",
+        "engine": "nobody"
+      },
+      {
+        "key": "place-on-ice-wall::legal(place-on-ice-wall)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "place-on-ice-wall::counters(Ice Wall,advancement)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.6.6",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "two-reconstruction-contracts",
+    "observations": [
+      {
+        "key": "accept-all::offers(corp)",
+        "expected": 2,
+        "engine": 1
+      },
+      {
+        "key": "accept-all::counters(Reconstruction Contract B,advancement)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.6.2",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "cupellation-power-counters",
+    "observations": [
+      {
+        "key": "host::counters(Rex Campaign,power)",
+        "expected": 0,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.13.2b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "vacheron-film-critic",
+    "observations": [
+      {
+        "key": "film-critic-score::counters(Project Vacheron,agenda)",
+        "expected": 4,
+        "engine": 0
+      },
+      {
+        "key": "film-critic-score::runner.score",
+        "expected": 0,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.9.9b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "vacheron-turntable",
+    "observations": [
+      {
+        "key": "swap::counters(Project Vacheron,agenda)",
+        "expected": 4,
+        "engine": 0
+      },
+      {
+        "key": "swap::runner.score",
+        "expected": 0,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.9.9b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "vacheron-exchange",
+    "observations": [
+      {
+        "key": "play-exchange::counters(Project Vacheron,agenda)",
+        "expected": 4,
+        "engine": 0
+      },
+      {
+        "key": "play-exchange::runner.score",
+        "expected": 0,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.9.9b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "beale-turntable",
+    "observations": [
+      {
+        "key": "swap::runner.score",
+        "expected": 2,
+        "engine": 3
+      }
+    ],
+    "verdict": "pending",
+    "rule": "4.5.4",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "district-99-late",
+    "observations": [
+      {
+        "key": "place-counter::legal(place-counter)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "place-counter::counters(District 99,power)",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.6.5c",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "two-mediums",
+    "observations": [
+      {
+        "key": "answer-b::legal(answer-b)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "breach::asked(Medium A)",
+        "expected": 1,
+        "engine": 6
+      },
+      {
+        "key": "breach::asked(Medium B)",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "breach::accessed",
+        "expected": [
+          "Hedge Fund",
+          "Hedge Fund",
+          "Hedge Fund"
+        ],
+        "engine": []
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.6.5a",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "oaktown-oberth-order",
+    "observations": [
+      {
+        "key": "oaktown-first::legal(oaktown-first)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "oaktown-first::chooser(oaktown-first)",
+        "expected": "corp",
+        "engine": "nobody"
+      },
+      {
+        "key": "oberth-first::legal(oberth-first)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "resolve::corp.credits",
+        "expected": 14,
+        "engine": 15
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.2.8d",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "success-oaktown",
+    "observations": [
+      {
+        "key": "play-success::corp.credits",
+        "expected": 24,
+        "engine": 20
+      }
+    ],
+    "verdict": "pending",
+    "rule": "9.6.4b",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "mass-commercialization-satellite",
+    "observations": [
+      {
+        "key": "play::corp.credits",
+        "expected": 22,
+        "engine": 20
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.9.4",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "isaac-satellite",
+    "observations": [
+      {
+        "key": "place-on-enigma::legal(place-on-enigma)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "after::strength(Enigma)",
+        "expected": 4,
+        "engine": 2
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.9.4",
+    "area": "area 12",
+    "note": "Not judged yet."
+  },
+  {
+    "batch": "area-12",
+    "case": "colossus-satellite",
+    "observations": [
+      {
+        "key": "rez::strength(Colossus)",
+        "expected": 7,
+        "engine": 6
+      },
+      {
+        "key": "subroutines::runner.tags",
+        "expected": 2,
+        "engine": 1
+      },
+      {
+        "key": "subroutines::zone(Kati Jones)",
+        "expected": "heap",
+        "engine": "rig"
+      },
+      {
+        "key": "subroutines::strength(Colossus)",
+        "expected": 7,
+        "engine": 6
+      }
+    ],
+    "verdict": "pending",
+    "rule": "1.9.4",
+    "area": "area 12",
+    "note": "Not judged yet."
   }
 ]

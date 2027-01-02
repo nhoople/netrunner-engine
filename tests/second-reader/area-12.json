@@ -714,6 +714,7 @@
     },
     {
       "id": "epiphany-steal",
+      "example": "epiphany-steal",
       "confidence": "derived",
       "rules": [
         "1.17.7",
@@ -767,6 +768,7 @@
     },
     {
       "id": "hype-machine",
+      "example": "hype-machine",
       "confidence": "derived",
       "rules": [
         "9.5.4",
@@ -847,6 +849,7 @@
     },
     {
       "id": "labyrinthine-jack-out",
+      "example": "labyrinthine-jack-out",
       "confidence": "inferred",
       "rules": [
         "6.1.5",
@@ -918,6 +921,7 @@
     },
     {
       "id": "reduced-service-central",
+      "example": "reduced-service-central",
       "confidence": "derived",
       "rules": [
         "6.9.5a",
@@ -974,6 +978,7 @@
     },
     {
       "id": "remastered-any",
+      "example": "remastered-any",
       "confidence": "derived",
       "rules": [
         "1.15.2b",
@@ -1060,6 +1065,7 @@
     },
     {
       "id": "tennin-any",
+      "example": "tennin-any",
       "confidence": "derived",
       "rules": [
         "1.15.2b",
@@ -1168,6 +1174,7 @@
     },
     {
       "id": "slot-machine-any",
+      "example": "slot-machine-any",
       "confidence": "derived",
       "rules": [
         "1.15.2b",
@@ -1259,6 +1266,7 @@
     },
     {
       "id": "amelia-two",
+      "example": "amelia-two",
       "confidence": "derived",
       "rules": [
         "1.16.1",
@@ -1308,6 +1316,7 @@
     },
     {
       "id": "crypsis-after-encounter",
+      "example": "crypsis-after-encounter",
       "confidence": "derived",
       "rules": [
         "9.11.4g",
@@ -1363,6 +1372,7 @@
     },
     {
       "id": "davinci-trash",
+      "example": "davinci-trash",
       "confidence": "derived",
       "rules": [
         "9.5.5",
@@ -1441,6 +1451,7 @@
     },
     {
       "id": "gorman-basic-clicks",
+      "example": "gorman-basic-clicks",
       "confidence": "derived",
       "rules": [
         "9.6.5c",
@@ -1510,6 +1521,7 @@
     },
     {
       "id": "musaazi-any",
+      "example": "musaazi-any",
       "confidence": "derived",
       "rules": [
         "1.16.1",
@@ -1586,6 +1598,7 @@
     },
     {
       "id": "sunya-and-mimic",
+      "example": "sunya-and-mimic",
       "confidence": "derived",
       "rules": [
         "6.5.7a",
@@ -1625,6 +1638,7 @@
     },
     {
       "id": "trope-remove",
+      "example": "trope-remove",
       "confidence": "derived",
       "rules": [
         "9.5.5",
@@ -1668,6 +1682,7 @@
     },
     {
       "id": "breeding-ground-targets",
+      "example": "breeding-ground-targets",
       "confidence": "derived",
       "rules": [
         "1.15.2b",
@@ -1756,6 +1771,7 @@
     },
     {
       "id": "surge-after-move",
+      "example": "surge-after-move",
       "confidence": "derived",
       "rules": [
         "1.9.2b"
@@ -1803,6 +1819,7 @@
     },
     {
       "id": "surge-after-friday-chip",
+      "example": "surge-after-friday-chip",
       "confidence": "derived",
       "rules": [
         "1.9.2b"
@@ -1852,6 +1869,7 @@
     },
     {
       "id": "surge-after-knobkierie",
+      "example": "surge-after-knobkierie",
       "confidence": "derived",
       "rules": [
         "1.2.1",
@@ -1898,6 +1916,7 @@
     },
     {
       "id": "trypano-hivemind",
+      "example": "trypano-hivemind",
       "confidence": "derived",
       "rules": [
         "1.9.4",
@@ -1943,6 +1962,7 @@
     },
     {
       "id": "big-deal-any",
+      "example": "big-deal-any",
       "confidence": "derived",
       "rules": [
         "1.15.2b",
@@ -2004,6 +2024,7 @@
     },
     {
       "id": "akhet-any",
+      "example": "akhet-any",
       "confidence": "derived",
       "rules": [
         "1.15.2b",
@@ -2084,6 +2105,7 @@
     },
     {
       "id": "sericulture-any",
+      "example": "sericulture-any",
       "confidence": "derived",
       "rules": [
         "1.15.2b",
@@ -2151,6 +2173,7 @@
     },
     {
       "id": "placing-assets-any",
+      "example": "placing-assets-any",
       "confidence": "derived",
       "rules": [
         "1.15.2b",
@@ -2283,6 +2306,7 @@
     },
     {
       "id": "focus-group-any",
+      "example": "focus-group-any",
       "confidence": "derived",
       "rules": [
         "1.15.2b",
@@ -2361,6 +2385,7 @@
     },
     {
       "id": "sansan-up-to-two",
+      "example": "sansan-up-to-two",
       "confidence": "inferred",
       "rules": [
         "1.2.1",
@@ -2428,6 +2453,7 @@
     },
     {
       "id": "vladisibirsk-split",
+      "example": "vladisibirsk-split",
       "confidence": "inferred",
       "rules": [
         "1.15.1",
@@ -2488,6 +2514,7 @@
     },
     {
       "id": "touch-ups-type",
+      "example": "touch-ups-type",
       "confidence": "derived",
       "rules": [
         "1.16.11c",
@@ -2534,6 +2561,7 @@
     },
     {
       "id": "syailendra-satellite",
+      "example": "syailendra-satellite",
       "confidence": "derived",
       "rules": [
         "1.18.4",
@@ -2573,6 +2601,7 @@
     },
     {
       "id": "built-to-last-satellite",
+      "example": "built-to-last-satellite",
       "confidence": "derived",
       "rules": [
         "1.18.4",
@@ -2612,6 +2641,7 @@
     },
     {
       "id": "price-of-freedom-success",
+      "example": "price-of-freedom-success",
       "confidence": "inferred",
       "rules": [
         "1.2.2",
@@ -2644,6 +2674,7 @@
     },
     {
       "id": "film-critic-counter",
+      "example": "film-critic-counter",
       "confidence": "derived",
       "rules": [
         "1.13.2b",
@@ -2695,6 +2726,7 @@
     },
     {
       "id": "cupellation-counters",
+      "example": "cupellation-counters",
       "confidence": "derived",
       "rules": [
         "1.13.2b",
@@ -2751,6 +2783,7 @@
     },
     {
       "id": "couriers-no-target",
+      "example": "couriers-no-target",
       "confidence": "inferred",
       "rules": [
         "1.15.2e",
@@ -2792,6 +2825,7 @@
     },
     {
       "id": "neurostasis-supplier",
+      "example": "neurostasis-supplier",
       "confidence": "derived",
       "rules": [
         "1.13.2a",
@@ -2885,6 +2919,7 @@
     },
     {
       "id": "khumalo-two-cards",
+      "example": "khumalo-two-cards",
       "confidence": "derived",
       "rules": [
         "1.16.1",
@@ -2938,6 +2973,7 @@
     },
     {
       "id": "yusuf-any",
+      "example": "yusuf-any",
       "confidence": "derived",
       "rules": [
         "1.16.1",
@@ -3007,6 +3043,7 @@
     },
     {
       "id": "because-i-can-decline",
+      "example": "because-i-can-decline",
       "confidence": "derived",
       "rules": [
         "6.7.4",
@@ -3056,6 +3093,7 @@
     },
     {
       "id": "hosted-counters-seen",
+      "example": "hosted-counters-seen",
       "confidence": "derived",
       "rules": [
         "1.9.1",
@@ -3129,6 +3167,7 @@
     },
     {
       "id": "mumbad-scored-agenda",
+      "example": "mumbad-scored-agenda",
       "confidence": "derived",
       "rules": [
         "1.15.2b",
@@ -3200,6 +3239,7 @@
     },
     {
       "id": "mumbad-runner-card",
+      "example": "mumbad-runner-card",
       "confidence": "derived",
       "rules": [
         "1.15.2b",
@@ -3253,6 +3293,7 @@
     },
     {
       "id": "couriers-runner-card",
+      "example": "couriers-runner-card",
       "confidence": "derived",
       "rules": [
         "1.15.2b",
@@ -3290,6 +3331,7 @@
     },
     {
       "id": "isobel-runner-card",
+      "example": "isobel-runner-card",
       "confidence": "derived",
       "rules": [
         "1.15.2b",
@@ -3347,6 +3389,7 @@
     },
     {
       "id": "isaac-lotus-haze",
+      "example": "isaac-lotus-haze",
       "confidence": "derived",
       "rules": [
         "9.6.6",
@@ -3419,6 +3462,7 @@
     },
     {
       "id": "two-reconstruction-contracts",
+      "example": "two-reconstruction-contracts",
       "confidence": "derived",
       "rules": [
         "9.6.2",
@@ -3473,6 +3517,7 @@
     },
     {
       "id": "cupellation-power-counters",
+      "example": "cupellation-power-counters",
       "confidence": "derived",
       "rules": [
         "1.13.2b",
@@ -3542,6 +3587,7 @@
     },
     {
       "id": "vacheron-film-critic",
+      "example": "vacheron-film-critic",
       "confidence": "stated",
       "rules": [
         "9.9.9b",
@@ -3614,6 +3660,7 @@
     },
     {
       "id": "vacheron-turntable",
+      "example": "vacheron-turntable",
       "confidence": "derived",
       "rules": [
         "9.9.9b",
@@ -3677,6 +3724,7 @@
     },
     {
       "id": "vacheron-exchange",
+      "example": "vacheron-exchange",
       "confidence": "derived",
       "rules": [
         "9.9.9b",
@@ -3742,6 +3790,7 @@
     },
     {
       "id": "beale-turntable",
+      "example": "beale-turntable",
       "confidence": "derived",
       "rules": [
         "4.5.4",
@@ -3811,6 +3860,7 @@
     },
     {
       "id": "district-99-late",
+      "example": "district-99-late",
       "confidence": "inferred",
       "rules": [
         "9.6.5c",
@@ -3877,6 +3927,7 @@
     },
     {
       "id": "two-mediums",
+      "example": "two-mediums",
       "confidence": "derived",
       "rules": [
         "9.6.5a",
@@ -3975,6 +4026,7 @@
     },
     {
       "id": "oaktown-oberth-order",
+      "example": "oaktown-oberth-order",
       "confidence": "derived",
       "rules": [
         "9.2.8d",
@@ -4051,6 +4103,7 @@
     },
     {
       "id": "success-oaktown",
+      "example": "success-oaktown",
       "confidence": "derived",
       "rules": [
         "9.6.4b",
@@ -4107,6 +4160,7 @@
     },
     {
       "id": "mass-commercialization-satellite",
+      "example": "mass-commercialization-satellite",
       "confidence": "derived",
       "rules": [
         "1.9.4",
@@ -4136,6 +4190,7 @@
     },
     {
       "id": "isaac-satellite",
+      "example": "isaac-satellite",
       "confidence": "derived",
       "rules": [
         "1.9.4",
@@ -4184,6 +4239,7 @@
     },
     {
       "id": "colossus-satellite",
+      "example": "colossus-satellite",
       "confidence": "derived",
       "rules": [
         "1.9.4",
