@@ -114,6 +114,30 @@ it("a second [trash] ability whose card has no virus counters leaves the ones se
 });
 
 /**
+ * Alarm Clock asks whether to run HQ, and the run starts as part of the same
+ * answer. Nothing is resolving by then that could use counters set aside, so
+ * they are gone, also when an answer moves the game on like this. They are set
+ * aside by hand: no card in the pool sets some aside and then starts a run.
+ */
+it("counters set aside are gone once the answer has resolved, also when it starts a run (CR 9.5.5)", () => {
+  let s = newGame({ hq: ["ice-wall"], grip: ["alarm-clock"] });
+  s = endTurn(corpInstall(s, "ice-wall-1", { ice: "hq" }));
+  s = endTurn(toRunnerAction(runnerInstall(s, "alarm-clock-1")));
+  for (const click of [1, 2, 3]) {
+    expect(s.corp.clicks, `setup: click ${click}`).toBe(4 - click);
+    s = act(s, { type: "basic_gain_credit" });
+  }
+  s = structuredClone(
+    walk(s, (x) => x.pendingChoice?.sourceId === "alarm-clock-1"),
+  );
+  s.resolvingSetAsideVirus = { sourceId: "alarm-clock-1", count: 3 };
+  expect(seen(s).aside).toEqual(["3 virus"]);
+  const running = takeOffer(s, "run:hq");
+  expect(running.run?.attackedServerId, "setup: a run").toBe("hq");
+  expect(seen(running).aside).toEqual([]);
+});
+
+/**
  * Prāna Condenser's "[trash]: Do 1 net damage for each hosted power counter"
  * sets off the same breach, which accesses Snare!. The Runner answers its 3
  * net damage with Deus X, "[trash]: Prevent any amount of net damage": a
