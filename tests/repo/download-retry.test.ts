@@ -31,7 +31,7 @@ import { runName } from "../../scripts/cards-release.js";
 const SCRIPTS = resolve(import.meta.dirname, "../../scripts");
 const TSX = pathToFileURL(createRequire(import.meta.url).resolve("tsx")).href;
 /** The tries scripts/download.mjs makes before it gives up. */
-const TRIES = 5;
+const TRIES = 10;
 
 const work = mkdtempSync(join(tmpdir(), "download-retry-"));
 afterAll(() => rmSync(work, { recursive: true, force: true }));
@@ -246,17 +246,18 @@ describe.each(NAMES)("%s", (name) => {
     },
   );
 
-  it(`fails after ${TRIES} tries, each after a longer wait, when the server always answers 503`, async () => {
+  it(`fails after ${TRIES} tries, each after a wait no shorter than the last, when the server always answers 503`, async () => {
     const result = await run(name, [status(503)], true);
     expect(result.code).toBe(1);
     expect(result.asked).toHaveLength(TRIES);
     expect(result.stderr).toContain(`Error: HTTP 503 for ${result.url}\n`);
-    // Each wait is twice the one before (the test's first wait is 1 ms).
+    // The test's first wait is 1 ms. How long the waits come to in all is
+    // tested in tests/repo/download-wait.test.ts.
     expect(
       [...result.stderr.matchAll(/again in ([\d.]+) s/g)].map((m) =>
         Number(m[1]),
       ),
-    ).toEqual([0.001, 0.002, 0.004, 0.008]);
+    ).toEqual([0.001, 0.002, 0.004, 0.008, 0.016, 0.03, 0.03, 0.03, 0.03]);
   });
 
   it(`fails after ${TRIES} tries when the server always drops the connection`, async () => {

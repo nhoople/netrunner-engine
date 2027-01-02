@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   MAX_CALL_SITES,
+  MAX_STATEMENT_LINES,
   changedLines,
   mutationScope,
   toRanges,
@@ -181,6 +182,163 @@ describe("mutationScope", () => {
       new Map([["src/rules.ts", new Set([2])]]),
     );
     expect(scope.mutate).toEqual(["src/caller.ts:2-2", "src/rules.ts:2-2"]);
+  });
+
+  describe("a call inside a long table or object", () => {
+    /** The line of `text` that holds `part`. */
+    const lineWith = (text: string, part: string) => {
+      const at = text.split("\n").findIndex((line) => line.includes(part));
+      if (at < 0) throw new Error(`no line with ${part}`);
+      return at + 1;
+    };
+    /** The scope in src/table.ts after a change to the body of `rule` in src/rules.ts. */
+    const inTable = (rule: string, table: string) => {
+      const root = tree({
+        "src/rules.ts": `export function ${rule}(s: unknown): string {\n  return String(s);\n}\n`,
+        "src/table.ts": table,
+      });
+      return mutationScope(
+        root,
+        ["src/rules.ts", "src/table.ts"],
+        new Map([["src/rules.ts", new Set([2])]]),
+      ).mutate.filter((entry) => entry.startsWith("src/table.ts"));
+    };
+    const filler = (from: number) =>
+      Array.from({ length: 12 }, (_, i) => `  "step.${from + i}": step("a"),`);
+
+    it("takes the one arrow function without braces, not the breach step table (engine#1308)", () => {
+      // BREACH_STEP_DEFS in src/timing/graph/breachSteps.ts at that pull
+      // request's sixth commit, most steps cut. Its change to
+      // endAccessOutsideBreach put lines 36 to 357 in the scope.
+      const table = [
+        'import { endAccessOutsideBreach } from "./rules.js";',
+        "export const BREACH_STEP_DEFS: Record<string, TimingStepDef> = {",
+        ...filler(0),
+        '  "access.complete": breach(',
+        '    "access.complete",',
+        '    "sec_appendix_timing_structure_of_accessing_a_card_4",',
+        '    "11.6_4",',
+        '    "Access is complete.",',
+        '    "auto",',
+        "    // An access outside a breach goes back to where the game was; one in",
+        "    // a breach goes on to the breach's next candidate (11.5_5).",
+        "    (s) => endAccessOutsideBreach(s),",
+        "    {",
+        "      onResolve: (s) => {",
+        "        endAccessVisibility(s, s.run?.accessingCardId);",
+        "        noteFinishAccessRdOncePerTurn(s);",
+        "      },",
+        "    },",
+        "  ),",
+        ...filler(20),
+        "};",
+      ].join("\n");
+      const call = lineWith(table, "(s) => endAccessOutsideBreach(s)");
+      expect(inTable("endAccessOutsideBreach", table)).toEqual([
+        `src/table.ts:${call}-${call}`,
+      ]);
+    });
+
+    it("takes the one step's function, not the run ends step table (engine#1323)", () => {
+      // RUN_ENDS_STEP_DEFS in src/timing/graph/runEndsSteps.ts in that pull
+      // request, most steps cut. Its change to endEncounterOutsideRun put
+      // lines 54 to 800 in the scope.
+      const table = [
+        'import { endEncounterOutsideRun } from "./rules.js";',
+        "export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {",
+        '  "run.closePriorityWindows": run(',
+        '    "run.closePriorityWindows",',
+        '    "sec_appendix_timing_structure_of_a_run_6_a",',
+        '    "11.4_6_a",',
+        '    "Close or resolve priority windows from before end the run.",',
+        '    "auto",',
+        "    (s) =>",
+        "      s.priorityStack.some(",
+        "        (pw) =>",
+        "          !pawStepKeysForRunEnds.has(pw.stepKey) &&",
+        "          !reactionStepKeysForRunEnds.has(pw.stepKey),",
+        "      )",
+        '        ? "run.completeOtherPriorityWindows"',
+        "        : s.run?.encounterOutsideRun",
+        "          ? endEncounterOutsideRun(s)",
+        '          : "run.emptyBpFund",',
+        "    {",
+        "      onResolve: (s) => {",
+        "        noteEncounterEnds(s);",
+        "      },",
+        "    },",
+        "  ),",
+        ...filler(0),
+        "};",
+      ].join("\n");
+      expect(inTable("endEncounterOutsideRun", table)).toEqual([
+        `src/table.ts:${lineWith(table, "    (s) =>")}-${lineWith(table, '"run.emptyBpFund"')}`,
+      ]);
+    });
+
+    it("takes the one entry when the table names the function or calls it as it loads", () => {
+      const list = [
+        'import { applyGainKinds } from "./rules.js";',
+        "const HANDLERS = [",
+        ...Array.from({ length: 12 }, (_, i) => `  applyKinds${i},`),
+        "  applyGainKinds,",
+        ...Array.from({ length: 12 }, (_, i) => `  applyMoreKinds${i},`),
+        "] as const;",
+      ].join("\n");
+      const named = lineWith(list, "  applyGainKinds,");
+      expect(inTable("applyGainKinds", list)).toEqual([
+        `src/table.ts:${named}-${named}`,
+      ]);
+
+      const object = [
+        'import { shown } from "./rules.js";',
+        "export function view(s: unknown) {",
+        "  const out = {",
+        ...Array.from({ length: 24 }, (_, i) => `    field${i}: ${i},`),
+        "    zones: [",
+        "      shown(",
+        "        s,",
+        "      ),",
+        "    ],",
+        "    ...(s ? { mine: shown(s) } : {}),",
+        "  };",
+        "  return out;",
+        "}",
+      ].join("\n");
+      const first = lineWith(object, "      shown(");
+      const second = lineWith(object, "mine: shown(s)");
+      expect(inTable("shown", object)).toEqual([
+        `src/table.ts:${first}-${first + 2}`,
+        `src/table.ts:${second}-${second}`,
+      ]);
+    });
+
+    it(`keeps the whole statement when it has at most ${MAX_STATEMENT_LINES} lines or the call is in no entry or function`, () => {
+      const pad = (n: number) =>
+        Array.from({ length: n }, (_, i) => `  field${i}: ${i},`);
+      const sized = (lines: number) =>
+        [
+          'import { shown } from "./rules.js";',
+          "export const table = {",
+          ...pad(lines - 3),
+          "  mine: shown(1),",
+          "};",
+        ].join("\n");
+      expect(inTable("shown", sized(MAX_STATEMENT_LINES))).toEqual([
+        `src/table.ts:2-${MAX_STATEMENT_LINES + 1}`,
+      ]);
+      expect(inTable("shown", sized(MAX_STATEMENT_LINES + 1))).toEqual([
+        `src/table.ts:${MAX_STATEMENT_LINES + 1}-${MAX_STATEMENT_LINES + 1}`,
+      ]);
+      const sum = [
+        'import { shown } from "./rules.js";',
+        "export const sum =",
+        "  shown(1) +",
+        ...Array.from({ length: 25 }, (_, i) => `  ${i} +`),
+        "  0;",
+      ].join("\n");
+      expect(inTable("shown", sum)).toEqual(["src/table.ts:2-29"]);
+    });
   });
 
   it(`leaves out the callers of a function called from more than ${MAX_CALL_SITES} statements`, () => {
