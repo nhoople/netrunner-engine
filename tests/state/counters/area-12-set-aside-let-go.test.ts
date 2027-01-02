@@ -107,9 +107,9 @@ describe("Thomas Haas's counters stay set aside until the breach his cost set of
  * Prāna Condenser's "[trash]: Do 1 net damage for each hosted power counter"
  * sets off the same breach, which accesses Snare!. The Runner answers its 3
  * net damage with Deus X, "[trash]: Prevent any amount of net damage": a
- * second card trashed for its own ability while the first waits. Deus X has no
- * counters, so nothing is set aside for it, and the one set aside for Prāna
- * Condenser is still hosted as its ability resolves (CR 9.5.5).
+ * second card trashed for its own ability while the first waits. Deus X's
+ * ability uses nothing it hosts, so nothing is set aside for it, and the one set
+ * aside for Prāna Condenser is still hosted as its ability resolves (CR 9.5.5).
  */
 describe("a second [trash] ability used while the first one's counters are set aside (CR 9.5.5)", () => {
   const PRANA = "prana-condenser-1";

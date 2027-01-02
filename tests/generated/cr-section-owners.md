@@ -41,7 +41,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.6 | Starting the Game | area 16 |  | 66 | 94 | 30 |
 | 1.7 | Ending the Game | area 16 |  | 35 | 101 | 36 |
 | 1.8 | Cards | reference |  | 50 | 105 | 42 |
-| 1.9 | Counters and Tokens | area 12 |  | 37 | 125 | 33 |
+| 1.9 | Counters and Tokens | area 12 |  | 38 | 125 | 33 |
 | 1.10 | Credits | area 15 |  | 73 | 423 | 75 |
 | 1.11 | Clicks | area 11 |  | 38 | 80 | 20 |
 | 1.12 | Objects | area 2 |  | 93 | 266 | 88 |
@@ -124,7 +124,7 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 9.2 | Timing and Priority | fidelity |  | 251 | 756 | 200 |
 | 9.3 | Interpreting Card Text | fidelity |  | 101 | 275 | 104 |
 | 9.4 | Static Abilities | standardization |  | 12 | 73 | 16 |
-| 9.5 | Paid Abilities | area 11 |  | 150 | 206 | 67 |
+| 9.5 | Paid Abilities | area 11 |  | 150 | 207 | 67 |
 | 9.6 | Conditional Abilities | fidelity |  | 324 | 857 | 193 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 9 | 2 |
 | 9.8 | Subroutines | area 11 |  | 55 | 128 | 24 |

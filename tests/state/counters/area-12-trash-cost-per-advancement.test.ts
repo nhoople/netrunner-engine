@@ -259,6 +259,12 @@ describe("Test Ground derezzes 1 card for each advancement token it had as it wa
   it("with 2 tokens only rezzed cards are offered, not Test Ground itself, and no card twice (CR 1.15.2b, 1.15.2c, 1.15.2e)", () => {
     let s = use(board(2, true), GROUND);
     expect(offered(s)).toEqual(anyOrder([PAD, MELANGE, CRISIUM, WALL]));
+    expect(anyOrder(s.pendingChoice!.options.map((o) => o.label))).toEqual([
+      "Derez Crisium Grid",
+      "Derez Ice Wall",
+      "Derez Melange Mining Corp.",
+      "Derez PAD Campaign",
+    ]);
     s = pick(s, PAD);
     expect(offered(s)).toEqual(anyOrder([MELANGE, CRISIUM, WALL]));
   });

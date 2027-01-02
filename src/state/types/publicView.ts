@@ -70,8 +70,11 @@ export interface PublicCardCounters {
 
 /** Counters a [trash] ability set aside while it resolves (CR 9.5.5). */
 export interface PublicSetAsideCounters {
-  /** The card they were on, trashed as the ability's cost. */
-  cardId: string;
+  /**
+   * The card they were on, trashed as the ability's cost. Null for a seat that
+   * may not see that card any more: Allele Repression can swap itself into HQ.
+   */
+  cardId: string | null;
   type: CounterType;
   count: number;
 }
@@ -242,7 +245,8 @@ export interface PublicView {
    * Every counter on every card in play or in a score area, hosted cards
    * included, whoever controls it. Open to every seat, a facedown card's too
    * (CR 1.9.1, 4.5.2, 10.2.3a, 10.2.3b). While a run an event makes is going,
-   * the event's credits are in `run.eventCredits` instead.
+   * the event's credits are in `run.eventCredits` instead. Advancement is what
+   * the card is considered to have (CR 1.9.4); virus leaves out Hivemind's.
    */
   counters: PublicCardCounters[];
   /** Counters waiting on a [trash] ability that is resolving. Open to every seat (CR 9.5.5, 10.2.3a). */

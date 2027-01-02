@@ -12,8 +12,11 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { effectUsesOwnCounters } from "../../../src/actions/usesHosted.js";
-import { getCardDef, getPublicView } from "../../../src/index.js";
+import {
+  effectActsOnHostedCards,
+  effectUsesOwnCounters,
+} from "../../../src/actions/usesHosted.js";
+import { getCardDef, getPublicView, legalActions } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
 import {
   act,
@@ -27,7 +30,7 @@ import {
   toRunnerAction,
   runnerInstall,
 } from "../../helpers/game.js";
-import { step } from "../../helpers/walk.js";
+import { step, walk } from "../../helpers/walk.js";
 
 const ROOT = join(import.meta.dirname, "../../..");
 const PRINTED = join(ROOT, "vendor/cards-data/print/printed");
@@ -131,14 +134,29 @@ function advanced(defId: string, n: number): GameState {
 const use = (s: GameState, defId: string, abilityId: string): GameState =>
   act(s, { type: "use_paid_ability", cardId: `${defId}-1`, abilityId });
 
-/** The cards in the pool whose [trash] ability the engine sets counters aside for. */
-function engineSetsAsideFor(): string[] {
+/** The cards in the pool whose [trash] ability uses the cards hosted on the card. */
+function hostedCardTrashCards(): string[] {
+  return readdirSync(PRINTED)
+    .filter((file) => {
+      const { text } = JSON.parse(
+        readFileSync(join(PRINTED, file), "utf8"),
+      ) as { text?: string };
+      return (text ?? "")
+        .replace(/<[^>]+>/g, "")
+        .split("\n")
+        .some((line) => /\[trash\][^:]*:.*\bhosted (cards?|on)\b/.test(line));
+    })
+    .map((file) => file.replace(/\.json$/, ""))
+    .sort();
+}
+
+/** The cards in the pool with a [trash] ability whose effect passes `uses`. */
+function trashAbilityCards(uses: (effect: unknown) => boolean): string[] {
   return readdirSync(PRINTED)
     .map((file) => file.replace(/\.json$/, ""))
     .filter((cardId) =>
       (getCardDef(cardId).paidAbilities ?? []).some(
-        (ability) =>
-          ability.cost?.trashSelf && effectUsesOwnCounters(ability.effect),
+        (ability) => ability.cost?.trashSelf && uses(ability.effect),
       ),
     )
     .sort();
@@ -146,7 +164,15 @@ function engineSetsAsideFor(): string[] {
 
 describe("CR 9.5.5: a card's own [trash] ability gets the counters on the card", () => {
   it("the engine sets counters aside for the cards whose printed ability uses them, and for no other", () => {
-    expect(engineSetsAsideFor()).toEqual(ownCounterTrashCards());
+    expect(trashAbilityCards(effectUsesOwnCounters)).toEqual(
+      ownCounterTrashCards(),
+    );
+  });
+
+  it("the same for the cards whose printed ability uses the cards hosted on them", () => {
+    const printed = hostedCardTrashCards();
+    expect(printed).toEqual(["bookmark", "read-write-share", "street-peddler"]);
+    expect(trashAbilityCards(effectActsOnHostedCards)).toEqual(printed);
   });
 
   it("every card in the pool with such an ability has a test that uses it", () => {
@@ -239,11 +265,48 @@ describe("CR 9.5.5: a [trash] ability that does not use its card's counters", ()
     expect(s.corp.discardPile).toContain("ronin-1");
     // Feedback Filter may prevent the damage, so the ability is still resolving.
     expect(s.runner.hand).toHaveLength(grip);
-    for (const seat of ["corp", "runner"] as const)
+    for (const seat of ["corp", "runner", "spectator"] as const)
       expect(getPublicView(s, seat).countersSetAside, seat).toEqual([]);
     expect(s.cards["ronin-1"]!.advancementCounters ?? 0).toBe(0);
     s = step(s, { type: "accept_damage" });
     expect(s.runner.hand).toHaveLength(grip - 3);
+  });
+});
+
+describe("CR 9.5.5: a [trash] ability that only pays with its card's counters", () => {
+  it("the power counter left on Baklan Bochkin is gone, not set aside, while the Runner may still avoid the tag", () => {
+    const BAKLAN = "baklan-bochkin-1";
+    const WALL = "ice-wall-1";
+    let s = newGame({
+      hq: ["ice-wall", ...Array<string>(4).fill("hedge-fund")],
+      rd: Array<string>(12).fill("hedge-fund"),
+      grip: ["baklan-bochkin", "decoy", ...Array<string>(3).fill("imp")],
+      stack: Array<string>(12).fill("imp"),
+    });
+    s = endTurn(corpInstall(s, WALL, { ice: "hq" }));
+    s = toRunnerAction(runnerInstall(runnerInstall(s, BAKLAN), "decoy-1"));
+    const meetWall = (x: GameState) =>
+      walk(
+        step(x, { type: "basic_run", serverId: "hq" }),
+        (y) =>
+          legalActions(y).some(
+            (a) => a.type === "use_paid_ability" && a.cardId === BAKLAN,
+          ),
+        { rez: [WALL] },
+      );
+    s = toRunnerAction(walk(meetWall(s), (x) => !x.run));
+    s = meetWall(s);
+    expect(s.cards[BAKLAN]!.powerCounters).toBe(2);
+    s = use(s, "baklan-bochkin", "baklan-derez");
+    // Ice Wall has strength 1, so 1 of the 2 counters paid for it.
+    expect(s.cards[WALL]!.rezzed).toBe(false);
+    expect(s.runner.discardPile).toContain(BAKLAN);
+    expect(s.runner.tags).toBe(0);
+    for (const seat of ["corp", "runner", "spectator"] as const)
+      expect(getPublicView(s, seat).countersSetAside, seat).toEqual([]);
+    expect(s.cards[BAKLAN]!.powerCounters ?? 0).toBe(0);
+    s = step(s, { type: "accept_tags" });
+    expect(s.runner.tags).toBe(1);
   });
 });
 
@@ -260,7 +323,7 @@ describe("CR 9.5.5: an ability that uses the hosted cards sets aside the counter
     s = use(s, "street-peddler", "street-peddler-install");
     expect(s.runner.discardPile).toContain("street-peddler-1");
     expect(s.pendingChoice?.sourceId).toBe("street-peddler-1");
-    for (const seat of ["corp", "runner"] as const)
+    for (const seat of ["corp", "runner", "spectator"] as const)
       expect(
         getPublicView(s, seat).countersSetAside.map(
           ({ type, count }) => `${count} ${type}`,

@@ -4,7 +4,10 @@
  * it leaves play with the card, at the checkpoint after the cost (CR 10.3.4).
  */
 
-/** Kinds that act on the source's hosted cards: Street Peddler, Read-Write Share, Bookmark. */
+/**
+ * Kinds that act on the source's hosted cards: Street Peddler, Read-Write
+ * Share, Bookmark. The same guard as below checks it.
+ */
 const HOSTED_CARD_KINDS = new Set([
   "install_hosted",
   "shuffle_hosted_cards_into_stack",

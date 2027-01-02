@@ -569,7 +569,11 @@ export function stealthTerms(cost: CostSpec): PaymentTerms {
     : {};
 }
 
-/** Where each type of counter waits while the ability its card was trashed for resolves. */
+/**
+ * Where each type of counter waits while the ability its card was trashed for
+ * resolves. Agenda and bad publicity counters have no place here: no card's
+ * own [trash] ability uses them yet.
+ */
 const SET_ASIDE = [
   ["virus", "resolvingSetAsideVirus"],
   ["power", "resolvingSetAsidePower"],
@@ -579,11 +583,13 @@ const SET_ASIDE = [
 
 /**
  * A [trash] cost sets aside the counters on its source when the ability uses
- * them, until it finishes resolving (CR 9.5.5). They come off before the card moves: an
- * ability met by the trash (Ob Superheavy Logistics) has its own checkpoint,
- * which would send counters on a card in Archives to the bank (CR 10.3.1l),
- * and it cannot interact with the ones set aside. A card with none leaves
- * alone what another card's ability, still resolving, has set aside.
+ * what the source hosts, until it finishes resolving (CR 9.5.5). They come off
+ * before the card moves: an ability met by the trash (Ob Superheavy Logistics)
+ * has its own checkpoint, which would send counters on a card in Archives to
+ * the bank (CR 10.3.1l), and it cannot interact with the ones set aside. There
+ * is one place per type, so a second such ability used while the first still
+ * waits would take the first one's place if both had that type. No card does
+ * that today; one with none of the type leaves the first one's alone.
  */
 function setAsideCounters(state: GameState, source: CardInstance): void {
   if (state.pendingTrashSetAsideCounters?.sourceId !== source.id) return;
