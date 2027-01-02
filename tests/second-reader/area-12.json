@@ -63,7 +63,18 @@
     "isobel-runner-card",
     "isaac-lotus-haze",
     "two-reconstruction-contracts",
-    "cupellation-power-counters"
+    "cupellation-power-counters",
+    "vacheron-film-critic",
+    "vacheron-turntable",
+    "vacheron-exchange",
+    "beale-turntable",
+    "district-99-late",
+    "two-mediums",
+    "oaktown-oberth-order",
+    "success-oaktown",
+    "mass-commercialization-satellite",
+    "isaac-satellite",
+    "colossus-satellite"
   ],
   "cases": [
     {
@@ -3526,6 +3537,711 @@
           "observe": "runner.credits",
           "equals": 19,
           "why": "Cupellation's printed cost: 1 credit, from 20."
+        }
+      ]
+    },
+    {
+      "id": "vacheron-film-critic",
+      "confidence": "stated",
+      "rules": [
+        "9.9.9b",
+        "9.9.9c",
+        "1.17.3e",
+        "1.17.1",
+        "1.13.2b",
+        "4.5.4",
+        "9.1.8b"
+      ],
+      "cards": [
+        "Project Vacheron",
+        "Film Critic"
+      ],
+      "position": "Runner's turn, 4 clicks, 20 credits each. The Runner has Film Critic installed with nothing hosted on it, an empty score area and 0 agenda points. Project Vacheron is installed unrezzed in the root of a remote server with no ice, with 0 advancement counters and 0 agenda counters.",
+      "steps": [
+        {
+          "label": "host",
+          "do": "The Runner runs the remote, accesses Project Vacheron and uses Film Critic's ability to host it on Film Critic instead of stealing it. The run ends."
+        },
+        {
+          "label": "film-critic-score",
+          "do": "The Runner's turn ends, the Corp takes a turn in which nothing touches Film Critic or Project Vacheron, and the Runner's next turn begins. During that turn the Runner spends 2 clicks on Film Critic's paid ability and adds the hosted Project Vacheron to their score area."
+        }
+      ],
+      "expect": [
+        {
+          "at": "host",
+          "observe": "zone(Project Vacheron)",
+          "equals": "hosted:Film Critic",
+          "why": "Film Critic: 'Whenever you access an agenda, you may host that agenda on Film Critic (the agenda is no longer being accessed and is uninstalled).'"
+        },
+        {
+          "at": "host",
+          "observe": "counters(Project Vacheron,agenda)",
+          "equals": 0,
+          "why": "Project Vacheron's interrupt only applies 'When this agenda would be added to the Runner's score area'. Hosted on Film Critic it is in the play area, not a score area, so nothing has placed agenda counters yet."
+        },
+        {
+          "at": "host",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "CR 1.17.1: a score is the sum of agenda points on agendas in the score area; the agenda is hosted on Film Critic, not in the score area."
+        },
+        {
+          "at": "film-critic-score",
+          "observe": "zone(Project Vacheron)",
+          "equals": "runner-score",
+          "why": "Film Critic: '[click],[click]: Add an agenda hosted on Film Critic to your score area.' The replacement keeps the move and adds counters (CR 9.9.9c example)."
+        },
+        {
+          "at": "film-critic-score",
+          "observe": "counters(Project Vacheron,agenda)",
+          "equals": 4,
+          "why": "Project Vacheron ruling (Uprising Release Notes): 'What happens if the Runner adds Project Vacheron to their score area with Film Critic? The interrupt ability will apply, and Project Vacheron will enter the Runner's score area with an agenda point value of 0 and with 4 hosted agenda counters.' The counter is only removed 'When the Runner's turn begins', which has already passed this turn."
+        },
+        {
+          "at": "film-critic-score",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "Same ruling: it enters 'with an agenda point value of 0'. Printed: 'While this agenda is in the Runner's score area with 1 or more hosted agenda counters, it is worth 0 agenda points'. It is the only agenda there."
+        },
+        {
+          "at": "film-critic-score",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "Film Critic's ability costs [click][click] out of the Runner's 4 clicks, and nothing else is done that turn."
+        }
+      ]
+    },
+    {
+      "id": "vacheron-turntable",
+      "confidence": "derived",
+      "rules": [
+        "9.9.9b",
+        "9.9.9c",
+        "1.17.5",
+        "1.17.1",
+        "1.17.3e",
+        "4.5.4",
+        "8.2.11",
+        "8.8.4",
+        "8.8.4c"
+      ],
+      "cards": [
+        "Project Vacheron",
+        "Turntable",
+        "Priority Requisition"
+      ],
+      "position": "Runner's turn, 4 clicks, 20 credits each. Project Vacheron is in the Corp's score area, scored by the Corp on an earlier turn. It has 0 agenda counters there: its interrupt only applies when it would be added to the Runner's score area, nothing in its text places counters when the Corp scores it, and its advancement counters went back to the bank when it was scored (CR 1.17.5). The Corp's score is 3. The Runner has Turntable installed, an empty score area and 0 agenda points. Priority Requisition (3 agenda points) is installed unrezzed in the root of a remote server with no ice.",
+      "steps": [
+        {
+          "label": "steal",
+          "do": "The Runner runs the remote, accesses Priority Requisition and steals it. Turntable's ability has met its trigger condition."
+        },
+        {
+          "label": "swap",
+          "do": "The Runner uses Turntable's ability to swap the stolen Priority Requisition with Project Vacheron in the Corp's score area."
+        }
+      ],
+      "expect": [
+        {
+          "at": "swap",
+          "observe": "zone(Project Vacheron)",
+          "equals": "runner-score",
+          "why": "Turntable: 'Whenever you steal an agenda, you may swap that agenda with an agenda in the Corp's score area.' CR 8.8.4: each card moves to the zone the other is in."
+        },
+        {
+          "at": "swap",
+          "observe": "zone(Priority Requisition)",
+          "equals": "corp-score",
+          "why": "CR 8.8.4: the other half of the same swap."
+        },
+        {
+          "at": "swap",
+          "observe": "counters(Project Vacheron,agenda)",
+          "equals": 4,
+          "why": "Project Vacheron ruling: 'Swapping 2 cards adds each of those cards to the other's location, so Project Vacheron's interrupt ability will apply, and it will enter the Runner's score area with an agenda point value of 0 and with 4 hosted agenda counters (in addition to any other counters it may already be hosting).' It had 0 before, so 4."
+        },
+        {
+          "at": "swap",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "Priority Requisition (3) has left the Runner's score area; Project Vacheron, the only agenda there, 'is worth 0 agenda points' while it has hosted agenda counters (printed text, and the ruling above). CR 1.17.1."
+        },
+        {
+          "at": "swap",
+          "observe": "corp.score",
+          "equals": 3,
+          "why": "The Corp's score area now holds only Priority Requisition, worth 3 (CR 1.17.1). Its 'When you score' ability is not met: an agenda moved into a score area by an effect is not scored (CR 1.17.3e)."
+        }
+      ]
+    },
+    {
+      "id": "vacheron-exchange",
+      "confidence": "derived",
+      "rules": [
+        "9.9.9b",
+        "9.9.9c",
+        "1.17.5",
+        "1.17.1",
+        "1.17.3e",
+        "4.5.4",
+        "8.2.11",
+        "8.8.4",
+        "8.8.4c"
+      ],
+      "cards": [
+        "Project Vacheron",
+        "Exchange of Information",
+        "Priority Requisition"
+      ],
+      "position": "Corp's turn, 3 clicks, 20 credits each. Project Vacheron is in the Corp's score area with 0 agenda counters (scored by the Corp earlier, as in vacheron-turntable); the Corp's score is 3. Priority Requisition (3 agenda points) is in the Runner's score area; the Runner's score is 3. The Runner has 2 tags. Exchange of Information is in HQ. The print swaps 'an agenda in your score area with an agenda in the Runner's score area', one from each, so this is the only arrangement in which it moves Project Vacheron from the Corp's score area to the Runner's.",
+      "steps": [
+        {
+          "label": "play-exchange",
+          "do": "The Corp plays Exchange of Information (1 click, 0 credits), choosing Project Vacheron in its own score area and Priority Requisition in the Runner's score area."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-exchange",
+          "observe": "legal(play-exchange)",
+          "equals": true,
+          "why": "Exchange of Information: 'Play only if the Runner is tagged.' The Runner has 2 tags, and each score area holds an agenda to swap."
+        },
+        {
+          "at": "play-exchange",
+          "observe": "zone(Project Vacheron)",
+          "equals": "runner-score",
+          "why": "Exchange of Information: 'Swap an agenda in your score area with an agenda in the Runner's score area.' CR 8.8.4."
+        },
+        {
+          "at": "play-exchange",
+          "observe": "zone(Priority Requisition)",
+          "equals": "corp-score",
+          "why": "CR 8.8.4: the other half of the same swap."
+        },
+        {
+          "at": "play-exchange",
+          "observe": "counters(Project Vacheron,agenda)",
+          "equals": 4,
+          "why": "Project Vacheron ruling: swapped into the Runner's score area 'using Turntable or Exchange of Information ... Project Vacheron's interrupt ability will apply, and it will enter the Runner's score area with an agenda point value of 0 and with 4 hosted agenda counters'."
+        },
+        {
+          "at": "play-exchange",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "Priority Requisition has left; Project Vacheron with hosted agenda counters 'is worth 0 agenda points' in the Runner's score area. CR 1.17.1."
+        },
+        {
+          "at": "play-exchange",
+          "observe": "corp.score",
+          "equals": 3,
+          "why": "The Corp's score area now holds only Priority Requisition, worth 3. It was not scored (CR 1.17.3e), so its 'When you score' ability is not met."
+        }
+      ]
+    },
+    {
+      "id": "beale-turntable",
+      "confidence": "derived",
+      "rules": [
+        "4.5.4",
+        "9.1.7",
+        "1.8.3a",
+        "1.17.5",
+        "1.17.1",
+        "1.17.3e",
+        "8.8.4",
+        "8.8.4c",
+        "9.1.8b"
+      ],
+      "cards": [
+        "Project Beale",
+        "Turntable",
+        "Hostile Takeover"
+      ],
+      "position": "Runner's turn, 4 clicks, 20 credits each, the Corp has 0 bad publicity. Project Beale (printed 2 agenda points) is in the Corp's score area with 1 hosted agenda counter, so it is worth 3 there and the Corp's score is 3. The Runner has Turntable installed, an empty score area and 0 agenda points. Hostile Takeover (1 agenda point) is installed unrezzed in the root of a remote server with no ice.",
+      "steps": [
+        {
+          "label": "steal",
+          "do": "The Runner runs the remote, accesses Hostile Takeover and steals it. Turntable's ability has met its trigger condition."
+        },
+        {
+          "label": "swap",
+          "do": "The Runner uses Turntable's ability to swap the stolen Hostile Takeover with Project Beale in the Corp's score area."
+        }
+      ],
+      "expect": [
+        {
+          "at": "swap",
+          "observe": "zone(Project Beale)",
+          "equals": "runner-score",
+          "why": "Turntable: 'you may swap that agenda with an agenda in the Corp's score area.' CR 8.8.4."
+        },
+        {
+          "at": "swap",
+          "observe": "counters(Project Beale,agenda)",
+          "equals": 1,
+          "why": "CR 8.8.4c: 'If two agendas are swapped between the players' score areas, any hosted cards or counters remain hosted on their respective host agendas.' Turntable ruling: swapped agendas 'keep any hosted counters or cards on them'."
+        },
+        {
+          "at": "swap",
+          "observe": "runner.score",
+          "equals": 2,
+          "why": "CR 4.5.4: 'Agendas in the Runner's score area are inactive unless stated otherwise.' CR 9.1.7: a card's abilities are active if and only if the card is active. Turntable ruling (2024-09-05): 'Agendas switched with Turntable keep any hosted counters or cards on them, but their text is not active.' So 'This agenda is worth 1 more agenda point for each hosted agenda counter' does not apply, and Project Beale is worth its printed 2. Project Beale's text does not say it works in the Runner's score area (Project Vacheron's does), and CR 9.1.8b does not reach it: the ability is not tied to one particular zone."
+        },
+        {
+          "at": "swap",
+          "observe": "corp.score",
+          "equals": 1,
+          "why": "The Corp's score area now holds only Hostile Takeover, worth 1 (CR 1.17.1)."
+        },
+        {
+          "at": "swap",
+          "observe": "corp.credits",
+          "equals": 20,
+          "why": "Hostile Takeover's 'When you score this agenda, gain 7[credit] and take 1 bad publicity' is not met: an agenda moved into a score area by an effect is not scored (CR 1.17.3e)."
+        },
+        {
+          "at": "swap",
+          "observe": "corp.badPublicity",
+          "equals": 0,
+          "why": "Same: Hostile Takeover was not scored (CR 1.17.3e)."
+        }
+      ]
+    },
+    {
+      "id": "district-99-late",
+      "confidence": "inferred",
+      "rules": [
+        "9.6.5c",
+        "9.3.2b",
+        "9.6.5b",
+        "9.1.7",
+        "1.8.3a",
+        "8.5.6c",
+        "9.3.7c"
+      ],
+      "cards": [
+        "District 99",
+        "Whizzard: Master Gamer",
+        "Corroder",
+        "Mimic",
+        "Datasucker",
+        "Yog.0"
+      ],
+      "position": "Runner's turn, 4 clicks, 20 credits each. The Runner's identity is Whizzard: Master Gamer (Anarch). The printed trigger of District 99 does not look at faction at all (only its paid ability does), so the faction does not matter to this case; every card here is Anarch anyway. Installed: Corroder and Mimic (2 of 4 MU used). In the grip: District 99, Datasucker, Yog.0. No program or piece of hardware has been trashed this turn.",
+      "steps": [
+        {
+          "label": "first-trash",
+          "do": "The Runner takes the install action on Datasucker (1 credit) and, as part of that install, chooses to trash the installed Corroder (CR 8.5.6c). District 99 is still in the grip."
+        },
+        {
+          "label": "install-district",
+          "do": "The Runner takes the install action on District 99 (3 credits)."
+        },
+        {
+          "label": "second-trash",
+          "do": "The Runner takes the install action on Yog.0 (5 credits) and, as part of that install, chooses to trash the installed Mimic."
+        },
+        {
+          "label": "place-counter",
+          "do": "Probe: after Mimic is trashed, the Runner places 1 power counter on District 99 with its first ability."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install-district",
+          "observe": "counters(District 99,power)",
+          "equals": 0,
+          "why": "District 99 was in the grip, inactive, when Corroder was trashed (CR 1.8.3a, 9.1.7), so its ability could not meet its trigger condition then (CR 9.6.5b), and installing it places nothing."
+        },
+        {
+          "at": "second-trash",
+          "observe": "zone(Mimic)",
+          "equals": "heap",
+          "why": "CR 8.5.6c: 'When installing a program, the Runner may first trash any number of programs already installed.'"
+        },
+        {
+          "at": "place-counter",
+          "observe": "legal(place-counter)",
+          "equals": false,
+          "why": "District 99: 'The first time each turn a program or a piece of hardware is trashed (from any location), you may place 1 power counter'. 'The first time' is part of the trigger condition (CR 9.3.2b: trigger conditions begin 'with ordinal phrases such as \"the first time\"'), and CR 9.6.5c: the ability 'can only recognize its trigger condition occurring if all the stipulations and requirements listed in the trigger condition are met at the moment that the trigger condition would occur'. Mimic's trash is the second time a program is trashed this turn, so the condition is not met. Reading rejected: the ability only counts trashes that happen while District 99 is active, so Mimic's would be its first and the Runner could place a counter. No CR rule or example says which in so many words; CR 9.9.5a counts the same way for 'would' abilities (times in the period, not times the ability was used)."
+        },
+        {
+          "at": "place-counter",
+          "observe": "counters(District 99,power)",
+          "equals": 0,
+          "why": "No instance of District 99's ability became pending on either trash (CR 9.6.5b for the first, CR 9.6.5c for the second)."
+        }
+      ]
+    },
+    {
+      "id": "two-mediums",
+      "confidence": "derived",
+      "rules": [
+        "9.6.5a",
+        "9.2.8d",
+        "9.6.9b",
+        "6.9.5",
+        "7.5.1",
+        "7.5.3",
+        "7.3.5a",
+        "7.3.5b",
+        "7.4.1c"
+      ],
+      "cards": [
+        "Medium",
+        "Hedge Fund"
+      ],
+      "position": "Runner's turn, 4 clicks, 20 credits each. The Runner has two copies of Medium installed, called Medium A and Medium B here, each with 1 hosted virus counter, and nothing else installed. R&D holds 6 cards, all Hedge Fund. No ice protects R&D and nothing is in its root.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs R&D. The run is declared successful and the abilities that meet their condition on the successful run resolve, in either order. The breach has not yet set its number of accesses."
+        },
+        {
+          "label": "answer-a",
+          "do": "When Medium A asks for a number for this breach, the Runner answers 1."
+        },
+        {
+          "label": "answer-b",
+          "do": "When Medium B asks for a number for this breach, the Runner answers 1."
+        },
+        {
+          "label": "breach",
+          "do": "The Runner accesses every card the breach allows, one at a time, and the run ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "counters(Medium A,virus)",
+          "equals": 2,
+          "why": "Medium: 'Whenever you make a successful run on R&D, place 1 virus counter on this program.' Met at CR 6.9.5a, mandatory (CR 9.6.9b). CR 9.6.5a: 'This reaction window is fully resolved and closed before the game proceeds', so both Mediums' counters are placed before the breach at CR 6.9.5b begins."
+        },
+        {
+          "at": "run",
+          "observe": "counters(Medium B,virus)",
+          "equals": 2,
+          "why": "Same as Medium A: its own instance is pending in the same reaction window and must be triggered before the Runner can pass (CR 9.2.8d, 9.6.9b)."
+        },
+        {
+          "at": "answer-a",
+          "observe": "legal(answer-a)",
+          "equals": true,
+          "why": "Medium: 'Whenever you breach R&D, choose a number less than the number of hosted virus counters.' Met at CR 7.5.1, after the successful-run window has closed, when Medium A has 2 counters: 1 is less than 2."
+        },
+        {
+          "at": "answer-b",
+          "observe": "legal(answer-b)",
+          "equals": true,
+          "why": "Same for Medium B, which also has 2 counters by the time the breach begins (CR 9.6.5a), whichever Medium was resolved first in either window."
+        },
+        {
+          "at": "breach",
+          "observe": "asked(Medium A)",
+          "equals": 1,
+          "why": "Not a README key: the number of times during this run that the Runner is asked to choose Medium A's number. The trigger condition 'Whenever you breach R&D' is met once, at CR 7.5.1, so one instance of the ability resolves."
+        },
+        {
+          "at": "breach",
+          "observe": "asked(Medium B)",
+          "equals": 1,
+          "why": "Same key as above, for Medium B: one breach, one instance."
+        },
+        {
+          "at": "breach",
+          "observe": "accessed",
+          "equals": [
+            "Hedge Fund",
+            "Hedge Fund",
+            "Hedge Fund"
+          ],
+          "why": "CR 7.3.5a: the random access limit is 1 by default. CR 7.3.5b: 'access additional cards' increases it, applied at the beginning of the breach. Each Medium adds the chosen 1, so the limit is 1 + 1 + 1 = 3, and R&D has 6 cards."
+        },
+        {
+          "at": "breach",
+          "observe": "counters(Medium A,virus)",
+          "equals": 2,
+          "why": "Choosing a number does not spend or remove counters: Medium's text only counts them."
+        },
+        {
+          "at": "breach",
+          "observe": "counters(Medium B,virus)",
+          "equals": 2,
+          "why": "Same as Medium A."
+        }
+      ]
+    },
+    {
+      "id": "oaktown-oberth-order",
+      "confidence": "derived",
+      "rules": [
+        "9.2.8d",
+        "9.6.5d",
+        "9.2.8b",
+        "9.3.7c",
+        "9.3.2b",
+        "9.9.1b",
+        "1.18.1",
+        "1.18.2",
+        "5.2.6f"
+      ],
+      "cards": [
+        "Oaktown Renovation",
+        "Oberth Protocol"
+      ],
+      "position": "Corp's turn, 3 clicks, 13 credits. A remote server holds Oaktown Renovation, installed faceup with 3 hosted advancement counters, and a rezzed Oberth Protocol in the same root. The Corp has not advanced any card this turn.",
+      "steps": [
+        {
+          "label": "advance",
+          "do": "The Corp takes the basic action '[click], 1 credit: Advance 1 installed card' on Oaktown Renovation. The counter is placed; Oaktown Renovation's and Oberth Protocol's abilities have both met their trigger conditions."
+        },
+        {
+          "label": "oaktown-first",
+          "do": "Probe: with both abilities pending, the Corp triggers Oaktown Renovation's ability before Oberth Protocol's."
+        },
+        {
+          "label": "oberth-first",
+          "do": "Probe: with both abilities pending, the Corp triggers Oberth Protocol's ability before Oaktown Renovation's."
+        },
+        {
+          "label": "resolve",
+          "do": "The Corp resolves Oaktown Renovation's ability first, then Oberth Protocol's."
+        }
+      ],
+      "expect": [
+        {
+          "at": "oaktown-first",
+          "observe": "legal(oaktown-first)",
+          "equals": true,
+          "why": "Both are conditional abilities with a trigger condition and an instruction (CR 9.3.7c): 'Whenever you advance this agenda, gain 2[credit]' and 'The first time each turn you advance a card in the root of or protecting this server, place 1 more advancement counter on that card'. Neither uses 'would', 'instead' or the interrupt symbol, so neither changes the advance itself (CR 9.9.1b); both become pending in the reaction window after it. CR 9.2.8d: 'The player with priority during a reaction window may trigger their pending abilities in any order'."
+        },
+        {
+          "at": "oaktown-first",
+          "observe": "chooser(oaktown-first)",
+          "equals": "corp",
+          "why": "The Corp controls both abilities and is the active player (CR 9.2.8b, 9.2.8d)."
+        },
+        {
+          "at": "oberth-first",
+          "observe": "legal(oberth-first)",
+          "equals": true,
+          "why": "CR 9.2.8d: any order. (Had the Corp done this, Oaktown Renovation would see 5 counters when its instruction resolves and give 3 credits, CR 9.6.5d, for 15 credits in the end.)"
+        },
+        {
+          "at": "resolve",
+          "observe": "corp.credits",
+          "equals": 14,
+          "why": "13 - 1 for the advance action (CR 5.2.6f) = 12. Oaktown Renovation resolves while it has 3 + 1 = 4 counters: 'gain 2[credit]. If there are 5 or more hosted advancement counters ..., gain 3[credit] instead.' CR 9.6.5d: a condition in the instructions is checked 'when the relevant instructions resolve', and 4 is not 5 or more, so +2 = 14. Oberth Protocol's counter arrives afterwards and is placed, not advanced (CR 1.18.2), so Oaktown Renovation does not trigger again. Reading rejected: Oberth Protocol adds its counter as part of the advance, so Oaktown Renovation always sees 5 and the Corp ends on 15 with no order to choose."
+        },
+        {
+          "at": "resolve",
+          "observe": "counters(Oaktown Renovation,advancement)",
+          "equals": 5,
+          "why": "3 + 1 from the advance (CR 1.18.1) + 1 from Oberth Protocol: 'place 1 more advancement counter on that card', this being the first advance this turn in its server."
+        },
+        {
+          "at": "resolve",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "The basic advance action costs 1 click (CR 5.2.6f)."
+        }
+      ]
+    },
+    {
+      "id": "success-oaktown",
+      "confidence": "derived",
+      "rules": [
+        "9.6.4b",
+        "1.18.1",
+        "9.6.5d",
+        "8.2.5",
+        "1.17.1",
+        "5.2.6e"
+      ],
+      "cards": [
+        "Success",
+        "Hostile Takeover",
+        "Oaktown Renovation"
+      ],
+      "position": "Corp's turn, 3 clicks, 20 credits. Hostile Takeover (advancement requirement 2, 1 agenda point) is in the Corp's score area; the Corp's score is 1. Oaktown Renovation is installed faceup in the root of a remote server with 0 advancement counters. Success is in HQ.",
+      "steps": [
+        {
+          "label": "play-success",
+          "do": "The Corp plays Success: 1 click for the play action, 0 credits, and as the additional cost forfeits Hostile Takeover and spends 2 more clicks. The Corp chooses Oaktown Renovation as the card to advance. Every ability that becomes pending is resolved."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-success",
+          "observe": "counters(Oaktown Renovation,advancement)",
+          "equals": 2,
+          "why": "Success: 'Advance a card X times. X equals the advancement requirement of the agenda just forfeited.' Hostile Takeover's advancement requirement is 2. CR 1.18.1: to advance a card is to place an advancement counter from the bank on it."
+        },
+        {
+          "at": "play-success",
+          "observe": "corp.credits",
+          "equals": 24,
+          "why": "Success costs 0 and an advance by a card ability has no credit cost (the 1 credit belongs to the basic action; CR 1.18.1). Oaktown Renovation: 'Whenever you advance this agenda, gain 2[credit]', met once per advance: Success ruling, 'Does the ability on Success trigger the abilities on public agendas? Yes', and 'Success advances its target multiple times in sequence, not simultaneously'; CR 9.6.4b gives one instance per time the condition is met. With 1 or 2 counters it never has 5, so 2 + 2 = 4, and 20 + 4 = 24."
+        },
+        {
+          "at": "play-success",
+          "observe": "zone(Hostile Takeover)",
+          "equals": "removed",
+          "why": "CR 8.2.5: 'To forfeit an agenda is to move it from a player's score area to the removed-from-game zone.'"
+        },
+        {
+          "at": "play-success",
+          "observe": "corp.score",
+          "equals": 0,
+          "why": "CR 8.2.5: a forfeited agenda's points no longer contribute; the score area is empty (Oaktown Renovation has 2 of the 4 counters it needs and is not scored)."
+        },
+        {
+          "at": "play-success",
+          "observe": "corp.clicks",
+          "equals": 0,
+          "why": "1 click to play an operation (CR 5.2.6e) plus 'spend [click][click]' as the additional cost."
+        }
+      ]
+    },
+    {
+      "id": "mass-commercialization-satellite",
+      "confidence": "derived",
+      "rules": [
+        "1.9.4",
+        "1.9.1a",
+        "1.18.4"
+      ],
+      "cards": [
+        "Mass Commercialization",
+        "Satellite Grid",
+        "Enigma"
+      ],
+      "position": "Corp's turn, 3 clicks, 20 credits. A rezzed Satellite Grid is in the root of HQ. A rezzed Enigma is the only ice protecting HQ, with 0 hosted advancement counters. No other card on either side has an advancement counter. Mass Commercialization is in HQ.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Mass Commercialization (1 click, 0 credits)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "corp.credits",
+          "equals": 22,
+          "why": "Satellite Grid: 'Each piece of ice protecting this server is considered to have 1 additional advancement token on it.' CR 1.9.4: a counter considered to exist this way 'conveys all the same information and effects as a counter of the specified type would', except that it cannot be moved, removed or spent. So Enigma is one 'card with at least 1 advancement token on it', and Mass Commercialization gives 2 for it: 20 + 2 = 22. Reading rejected: only counters physically hosted count, for 20."
+        }
+      ]
+    },
+    {
+      "id": "isaac-satellite",
+      "confidence": "derived",
+      "rules": [
+        "1.9.4",
+        "1.18.4"
+      ],
+      "cards": [
+        "Isaac Liberdade",
+        "Satellite Grid",
+        "Enigma"
+      ],
+      "position": "Corp's turn, 20 credits each. A rezzed Satellite Grid is in the root of HQ. A rezzed Enigma (printed strength 2) is the only ice protecting HQ, with 0 hosted advancement counters. A rezzed Isaac Liberdade is the only card in a remote server, which has no ice. HQ holds 5 cards or fewer, so nothing is discarded.",
+      "steps": [
+        {
+          "label": "move-isaac",
+          "do": "The Corp's turn ends. With Isaac Liberdade's 'When your turn ends' ability the Corp moves it to the root of HQ."
+        },
+        {
+          "label": "place-on-enigma",
+          "do": "Probe: with Isaac Liberdade's 'Whenever this upgrade moves to the root of a server' ability, the Corp places 1 advancement counter on Enigma."
+        },
+        {
+          "label": "after",
+          "do": "The Corp's abilities are finished (no counter is placed if none may be) and the Runner's turn has not yet changed anything."
+        }
+      ],
+      "expect": [
+        {
+          "at": "move-isaac",
+          "observe": "zone(Isaac Liberdade)",
+          "equals": "root:HQ",
+          "why": "Isaac Liberdade: 'When your turn ends, you may move this upgrade to the root of another server.' Satellite Grid is a region and Isaac Liberdade is not, so the two may share a root."
+        },
+        {
+          "at": "place-on-enigma",
+          "observe": "legal(place-on-enigma)",
+          "equals": false,
+          "why": "Isaac Liberdade: 'you may place 1 advancement counter on a piece of ice protecting that server that has no advancement counters.' Satellite Grid makes Enigma 'considered to have 1 additional advancement token on it', and CR 1.9.4 says that counter 'conveys all the same information and effects as a counter of the specified type would'. Enigma therefore does not have no advancement counters, and it is the only ice protecting HQ. Reading rejected: Enigma hosts 0 real counters, so it qualifies."
+        },
+        {
+          "at": "after",
+          "observe": "strength(Enigma)",
+          "equals": 4,
+          "why": "Isaac Liberdade, now in HQ's root: 'Each advanced piece of ice protecting this server gets +2 strength.' CR 1.18.4: an advanced card is one with 1 or more advancement counters hosted on it, and by CR 1.9.4 the counter Satellite Grid gives counts as one. 2 + 2 = 4."
+        }
+      ]
+    },
+    {
+      "id": "colossus-satellite",
+      "confidence": "derived",
+      "rules": [
+        "1.9.4",
+        "1.18.4"
+      ],
+      "cards": [
+        "Colossus",
+        "Satellite Grid",
+        "Corroder",
+        "Kati Jones"
+      ],
+      "position": "Runner's turn, 4 clicks, 20 credits each. A rezzed Satellite Grid is in the root of HQ. An unrezzed Colossus (printed strength 4, rez cost 6) is the only ice protecting HQ, with 2 hosted advancement counters. The Runner has Corroder (their only program) and Kati Jones (their only resource, no credits on it) installed, 0 tags, and nothing that avoids tags or prevents trashing.",
+      "steps": [
+        {
+          "label": "rez",
+          "do": "The Runner runs HQ. As the Runner approaches Colossus, the Corp rezzes it for 6 credits."
+        },
+        {
+          "label": "subroutines",
+          "do": "The Runner encounters Colossus and breaks no subroutine. Both subroutines resolve in order. Wherever a subroutine lets the Corp trash a card, the Corp trashes one: Corroder as the program, Kati Jones as the resource. Read before the Runner breaches HQ."
+        }
+      ],
+      "expect": [
+        {
+          "at": "rez",
+          "observe": "strength(Colossus)",
+          "equals": 7,
+          "why": "Colossus: 'It gets +1 strength for each hosted advancement counter.' Satellite Grid: it 'is considered to have 1 additional advancement token on it', which by CR 1.9.4 'conveys all the same information and effects as a counter of the specified type would'. 2 hosted + 1 considered = 3, so 4 + 3 = 7. Reading rejected: the considered counter is not 'hosted', for strength 6."
+        },
+        {
+          "at": "rez",
+          "observe": "corp.credits",
+          "equals": 14,
+          "why": "Colossus's rez cost is 6: 20 - 6."
+        },
+        {
+          "at": "subroutines",
+          "observe": "runner.tags",
+          "equals": 2,
+          "why": "Colossus: 'Give the Runner 1 tag. If there are 3 or more hosted advancement counters, instead give the Runner 2 tags.' It counts as having 3 (2 hosted + Satellite Grid's, CR 1.9.4)."
+        },
+        {
+          "at": "subroutines",
+          "observe": "zone(Corroder)",
+          "equals": "heap",
+          "why": "Colossus: 'Trash 1 installed program.' Corroder is the only program, in either form of the subroutine."
+        },
+        {
+          "at": "subroutines",
+          "observe": "zone(Kati Jones)",
+          "equals": "heap",
+          "why": "Colossus: 'If there are 3 or more hosted advancement counters, instead trash 1 installed program and 1 installed resource.' With 3 counters (CR 1.9.4) the resource is trashed too. With only the 2 real counters Kati Jones would stay installed."
+        },
+        {
+          "at": "subroutines",
+          "observe": "strength(Colossus)",
+          "equals": 7,
+          "why": "Nothing has changed its counters or Satellite Grid: still 4 + 3."
         }
       ]
     }
