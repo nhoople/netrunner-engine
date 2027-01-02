@@ -2,7 +2,15 @@
 
 Mutation testing (CR audit tool 1.9) shows whether the tests check the engine's outcome or only the shape of its code. Stryker changes one piece of a helper at a time, such as flipping a condition or dropping a call, and runs that area's tests. A mutant that survives is a change no test noticed.
 
-Area runs are local. Each Phase 3 area records its score here when it starts (the per-area recipe, step 2) and again when it closes. An area's exit criteria ask for no surviving mutants in the helper's CR-cited branches.
+Every run is in CI, never on your own computer (one local run took about 7 hours), and only the engine has mutation tests:
+
+| When | What is mutated | Who acts on the survivors |
+| --- | --- | --- |
+| [Every pull request](#on-every-pull-request) | The `src/` lines it changes, and the statements that call a function it changed | The session that wrote the change, before it merges: a survivor fails the pull request |
+| [Every night](#the-whole-engine-nightly) | A seventh of `src/`, so all of it once a week | The plan's coordinator, who files them under the area that owns the file; the run fails on nothing it finds |
+| [By hand](#running-an-area) | The files or line ranges you name, such as an area's helpers | The session that started it |
+
+Each Phase 3 area records its score here when it starts (the per-area recipe, step 2) and again when it closes. An area's exit criteria ask for no surviving mutants in the helper's CR-cited branches.
 
 ## On every pull request
 
@@ -81,24 +89,28 @@ A chunk that hits GitHub's 6-hour job limit is cancelled and leaves no report, s
 
 A test that reads `src/` as text fails every Stryker run, because Stryker rewrites the files it mutates. Such a test goes in `sourceScanTests` in `stryker/areas.mjs`, which keeps it in `npm test` and out of Stryker; `tests/setup/source-reads.ts` fails `npm test` for one that is not listed (or under `tests/repo/` or `tests/ability-fire/`, which Stryker also leaves out). A test that never loads the engine covers no mutant and goes in `noEngineTests` there; `tests/repo/mutation-areas.test.ts` fails for one that is not listed.
 
-One chunk by hand (a chunk runs for up to two hours; run it in CI):
+To run part of it again, dispatch the workflow with the files or line ranges to mutate (a chunk's entries are in its job's log):
 
 ```bash
-MUTATION_CHUNK=7 npx stryker run stryker/baseline.config.mjs
+gh workflow run mutation-baseline.yml -f mutate="src/state/swap/swap.ts src/effects/eval.ts:120-180"
 ```
 
 ## Running an area
 
+Dispatch CI on your branch with the area's helper files, the `mutate` list of its entry in `stryker/areas.mjs`:
+
 ```bash
-npm run mutate:swap
+gh workflow run ci.yml --ref <branch> -f mutation_scope="src/state/swap/swap.ts src/effects/swap/swapKinds.ts" -f mutation_tests=all -f mutation_reuse=off
 ```
 
-There is one script per area: `mutate:hosting-trash`, `mutate:uninstall`, `mutate:swap`, `mutate:visibility`, `mutate:corp-install`, `mutate:runner-install`, `mutate:rez`, `mutate:access`, `mutate:damage`, `mutate:card-flags`, `mutate:run`, `mutate:setup-and-end`, plus `mutate:timing` (RA-1 timing re-audit) and `mutate:continuous` (RA-2 continuous-effects re-audit).
+With `mutation_tests=all`, CI runs every test that runs the engine against them, not only the area's own tests (without it, only the tests the coverage map picks), so a score from CI is not directly comparable with an earlier area score from a `mutate:` script. The survivors are in the run's `mutation list` job summary, and the full reports are its `mutation-report-<runner>` artifacts.
+
+The `mutate:` scripts are how areas were measured before CI ran mutation tests. Never run one locally. There is one per area: `mutate:hosting-trash`, `mutate:uninstall`, `mutate:swap`, `mutate:visibility`, `mutate:corp-install`, `mutate:runner-install`, `mutate:rez`, `mutate:access`, `mutate:damage`, `mutate:card-flags`, `mutate:run`, `mutate:setup-and-end`, plus `mutate:timing` (RA-1 timing re-audit) and `mutate:continuous` (RA-2 continuous-effects re-audit).
 
 - `stryker/areas.mjs` sets each area's scope. `mutate` lists the helper files to change. The tests are the files that match the area's globs, plus any test whose text matches its `grep` pattern (CR cites, helper names, card titles).
 - `stryker/<area>.config.mjs` builds the Stryker config. Stryker uses the vitest runner with `stryker/vitest.config.mjs`, which narrows the suite to that area's tests and keeps the invariant hook.
 - Tests that scan source text (kind liveness, the flag inventory, effect IR names, and similar sweeps) are left out of every area. Stryker rewrites the files it mutates, so those tests fail its first clean run, and they can't kill a behavioral mutant anyway.
-- Reports go to `reports/mutation/<area>.html` and `.json` (gitignored). Read the HTML report for the full list of survivors.
+- A script's reports go to `reports/mutation/<area>.html` and `.json` (gitignored).
 - When an area moves its procedure into its area folder (`src/state/<area>/`), add that module to the area's `mutate` list. `tests/repo/mutation-areas.test.ts` fails if a listed file goes missing.
 
 A score is killed ÷ (killed + survived + timed out + no coverage). "Covered" leaves out the mutants that no selected test reaches.
