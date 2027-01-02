@@ -116,8 +116,8 @@ export const SET_ASIDE = {
 
 /**
  * Move counters that a [trash] cost set aside from `fromId` to another card
- * (Reconstruction Contract, Incubator, CR 9.5.5): they are moved from the card
- * that hosted them (CR 1.9.2b).
+ * (Reconstruction Contract, Incubator, CR 9.5.5), or as many as are set aside:
+ * they are moved from the card that hosted them (CR 1.9.2b). Returns how many.
  */
 export function moveSetAsideCounters(
   state: GameState,
@@ -125,11 +125,13 @@ export function moveSetAsideCounters(
   toId: string,
   type: keyof typeof SET_ASIDE,
   amount: number,
-): void {
+): number {
   const aside = state[SET_ASIDE[type]];
-  if (aside?.sourceId !== fromId) return;
-  aside.count -= amount;
-  put(state, toId, type, amount, fromId);
+  if (aside?.sourceId !== fromId || !state.cards[toId]) return 0;
+  const moved = Math.min(amount, aside.count);
+  aside.count -= moved;
+  put(state, toId, type, moved, fromId);
+  return moved;
 }
 
 /**

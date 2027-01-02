@@ -296,10 +296,11 @@ describe("how many counters an instruction places or moves", () => {
       ["imp", "imp", RIG],
     );
     s.resolvingSetAsideVirus = { sourceId: "inc", count: 3 };
-    moveSetAsideCounters(s, "cache", "imp", "virus", 2);
+    expect(moveSetAsideCounters(s, "cache", "imp", "virus", 2)).toBe(0);
+    expect(moveSetAsideCounters(s, "inc", "no-card", "virus", 2)).toBe(0);
     expect(countersOn(s, "imp", "virus"), "from another card").toBe(0);
     expect(counterEvents(s)).toEqual([]);
-    moveSetAsideCounters(s, "inc", "imp", "virus", 2);
+    expect(moveSetAsideCounters(s, "inc", "imp", "virus", 2)).toBe(2);
     expect(countersOn(s, "imp", "virus")).toBe(2);
     expect(counterEvents(s)).toEqual([
       {
@@ -313,7 +314,11 @@ describe("how many counters an instruction places or moves", () => {
     expect(getPublicView(s, "corp").countersSetAside).toMatchObject([
       { type: "virus", count: 1 },
     ]);
-    moveSetAsideCounters(s, "inc", "imp", "virus", 1);
+    expect(
+      moveSetAsideCounters(s, "inc", "imp", "virus", 5),
+      "no more than are set aside",
+    ).toBe(1);
+    expect(countersOn(s, "imp", "virus")).toBe(3);
     expect(getPublicView(s, "corp").countersSetAside).toEqual([]);
   });
 

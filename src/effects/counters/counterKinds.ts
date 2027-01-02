@@ -343,10 +343,16 @@ export function applyCounterKinds(
     }
     case "move_incubator_apply": {
       const { amount, cardId } = action;
-      moveSetAsideCounters(state, sourceId, cardId, "virus", amount);
+      const moved = moveSetAsideCounters(
+        state,
+        sourceId,
+        cardId,
+        "virus",
+        amount,
+      );
       log(
         state,
-        `Incubator — move ${amount} virus counter(s) to ${state.cards[cardId]?.title} → ${state.cards[cardId]?.virusCounters}.`,
+        `Incubator — move ${moved} virus counter(s) to ${state.cards[cardId]?.title}.`,
       );
       return { ok: true };
     }
