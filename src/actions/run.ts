@@ -3,6 +3,7 @@
  * Approaching ice and encounters are driven by the timing machine.
  */
 import { gainCredits } from "../state/keywordsAndCredits/gainCredits.js";
+import { finishTrashCostAbilities } from "../state/keywordsAndCredits/costs.js";
 import { revealCards } from "../state/visibility/reveal.js";
 import { log } from "../state/setupAndEnd/createGame.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
@@ -229,6 +230,7 @@ export function finishRunReturnToAction(state: GameState): void {
     // finishes the action.
     resumeWaitingAbilities(state);
     resumePendingEffectContinuation(state);
+    finishTrashCostAbilities(state);
     if (windowStillResolving(state)) {
       state.deferAfterBasicAction = true;
       return;

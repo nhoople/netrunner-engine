@@ -2,9 +2,11 @@
  * Second reader, area 12: the cases of `area-12.json` on which cards an
  * advancement counter may be moved to or taken from (a scored agenda, a
  * Runner card), on an upgrade another card moved, on two copies of one
- * optional ability, and on power counters on a card that is hosted. One
+ * optional ability, on counters set aside through a breach their cost sets
+ * off, and on power counters on a card that is hosted. One
  * driver per case. A driver builds the position by legal moves
- * (tests/helpers/game.ts), sets only the credit pools and the Runner's tag,
+ * (tests/helpers/game.ts), sets only the credit pools, the Runner's tag and
+ * an empty Archives,
  * plays the listed steps and reports. It does not say what should happen.
  * Where the engine does not offer a step, the driver reports that and plays on.
  *
@@ -26,11 +28,15 @@ import {
   endTurn,
   installAndScore,
   newGame,
+  play,
   rez,
   runnerInstall,
   serverOf,
+  takeOffer,
   toCorpAction,
+  toRunnerAction,
 } from "../helpers/game.js";
+import { setZone } from "../helpers/setup.js";
 import { walk } from "../helpers/walk.js";
 import {
   advancements,
@@ -40,6 +46,7 @@ import {
   QUIET,
   TWENTY,
 } from "./area-12-corp.drivers.js";
+import { meet, runOver } from "./area-12-abilities.drivers.js";
 import {
   accessInRemote,
   attempt,
@@ -51,7 +58,16 @@ import {
   withNumbers,
 } from "./area-15-credits.drivers.js";
 import type { Driver } from "./driving.js";
-import { ability, debug, idle, raw, spendClicks, what } from "./driving.js";
+import {
+  ability,
+  accessedAfter,
+  accessMark,
+  debug,
+  idle,
+  raw,
+  spendClicks,
+  what,
+} from "./driving.js";
 import type { Report } from "./harness.js";
 
 const CONTRACTS = ["reconstruction-contract-1", "reconstruction-contract-2"];
@@ -292,6 +308,75 @@ const twoContracts: Driver = (r) => {
   r.snap("accept-all", s);
 };
 
+/**
+ * Reconstruction Contract's [trash] cost sets off Ob's search for Reality
+ * Threedee, whose bad publicity makes the Runner breach HQ (Raymond Flint).
+ * `inHq` is the one card there; its question is answered "no".
+ */
+const contractBreach =
+  (inHq: string): Driver =>
+  (r) => {
+    const CONTRACT = CONTRACTS[0]!;
+    const REALITY = "reality-threedee-1";
+    const FLINT = "raymond-flint-1";
+    let s = newGame({
+      corpIdentity: "ob-superheavy-logistics-extract-export-excel",
+      hq: ["mushin-no-shin", "reconstruction-contract", "ice-wall"],
+      // Enigma is drawn first and installed; the other card stays in HQ.
+      rd: [
+        "enigma",
+        inHq,
+        "reality-threedee",
+        ...Array<string>(8).fill("hedge-fund"),
+      ],
+      grip: ["raymond-flint", ...Array<string>(4).fill("sure-gamble")],
+      stack: QUIET.stack!,
+    });
+    s = takeOffer(play(s, "mushin-no-shin-1"), `choose-card:${CONTRACT}`);
+    if (s.pendingChoice) s = takeOffer(s); // A new server is the only place.
+    s = endTurn(corpInstall(s, ICE_WALL, { ice: "hq" }));
+    // Ice Wall is rezzed on approach, and ends that run.
+    s = walk(
+      meet(toRunnerAction(runnerInstall(s, FLINT)), "hq", ICE_WALL),
+      runOver,
+    );
+    s = corpInstall(toCorpAction(endTurn(s)), "enigma-1", { ice: "rd" });
+    s = rez(s, CONTRACT);
+    // The case has nothing in Archives: how the counters got there is not
+    // part of it.
+    setZone(s, "corp:archives", []);
+    s = withNumbers(s, { corp: 10, runner: 10 });
+    names(r, s, CONTRACT, REALITY, FLINT, ICE_WALL, `${inHq}-1`);
+    position(advancements(s, CONTRACT) === 3, "3 counters on the Contract");
+    position(s.corp.hand.length === 1, `${s.corp.hand.length} cards in HQ`);
+    position(s.runner.hand.length === 5, `${s.runner.hand.length} in grip`);
+    const mark = accessMark(s);
+
+    const move = legalActions(s).find(
+      (a) => a.type === "use_paid_ability" && a.cardId === CONTRACT,
+    );
+    position(!!move, "Reconstruction Contract's ability is offered");
+    s = r.snap("trash", raw(s, move!));
+    s = takeOffer(takeOffer(s, "search"), `choose-card:${REALITY}`);
+    s = raw(s, {
+      type: "choose_option",
+      optionId: "install-dest:__new_remote__",
+    });
+    r.snap("ob", s);
+    /** Every question but the Contract's own is answered "no". */
+    const answer = (x: GameState) =>
+      x.pendingChoice!.options.find((o) => o.id === "decline")?.id;
+    s = walk(s, (x) => x.pendingChoice?.sourceId === CONTRACT || idle(x), {
+      answer,
+    });
+    debug("flint", shown(s));
+    r.fact("accessed", accessedAfter(s, mark), "flint");
+    r.snap("flint", s);
+    const most = option(s, new RegExp(`:${ICE_WALL}:3$`));
+    if (!most) debug("resolve", `no such answer; ${shown(s)}`);
+    r.snap("resolve", walk(most ? raw(s, most) : s, idle, { answer }));
+  };
+
 // ---------------------------------------------------------------------------
 // Power counters on a card that is hosted
 // ---------------------------------------------------------------------------
@@ -323,5 +408,8 @@ export const drivers: Record<string, Driver> = {
   "isobel-runner-card": isobel,
   "isaac-lotus-haze": isaacMoved,
   "two-reconstruction-contracts": twoContracts,
+  "9.5.5-reconstruction-contract-breach-pad-campaign":
+    contractBreach("pad-campaign"),
+  "9.5.5-reconstruction-contract-breach-snare": contractBreach("snare"),
   "cupellation-power-counters": cupellation,
 };

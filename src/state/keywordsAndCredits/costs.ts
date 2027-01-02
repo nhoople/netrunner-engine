@@ -6,6 +6,10 @@ import { runnerLink } from "./link.js";
 import { giveTags, removeTags } from "./tags.js";
 import { ANY_OTHER_USE } from "./creditSources.js";
 import { withCharacteristics } from "../visibility/facedown.js";
+import {
+  effectResolutionBlocked,
+  effectStillWaits,
+} from "../../effects/continuation.js";
 import type { Primitive } from "../../effects/ir/primitive.js";
 import { revealCards } from "../visibility/reveal.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
@@ -649,7 +653,7 @@ function returnSetAsideCredits(state: GameState): void {
 }
 
 /** Leftover set-aside credits and advancement, power and virus counters leave play when the trash ability finishes (CR 9.5.5). */
-export function returnSetAsideCounters(state: GameState): void {
+function returnSetAsideCounters(state: GameState): void {
   returnSetAsidePower(state);
   returnSetAsideVirus(state);
   returnSetAsideCredits(state);
@@ -665,17 +669,30 @@ export function returnSetAsideCounters(state: GameState): void {
 }
 
 /**
+ * Once no ability with a [trash] cost is resolving any more, what its cost
+ * set aside (CR 9.5.5), and the server its source left (CR 4.6.6i), are let
+ * go. An effect that waits for an answer, or for a breach to be complete,
+ * still needs them.
+ */
+export function finishTrashCostAbilities(state: GameState): void {
+  if (effectResolutionBlocked(state) || effectStillWaits(state)) return;
+  releaseSetAsideHostedCards(state);
+  returnSetAsideCounters(state);
+  forgetServersLeftAsCosts(state);
+}
+
+/**
  * No ability is resolving any more: a card that left its server as a cost no
  * longer needs to know which server "this server" was (CR 4.6.6i).
  */
-export function forgetServersLeftAsCosts(state: GameState): void {
+function forgetServersLeftAsCosts(state: GameState): void {
   for (const card of Object.values(state.cards)) {
     delete card.thisServerWhileResolving;
   }
 }
 
 /** The trash ability has finished. Leftover hosted cards meet the next checkpoint (CR 9.5.5). */
-export function releaseSetAsideHostedCards(state: GameState): void {
+function releaseSetAsideHostedCards(state: GameState): void {
   const pending = state.resolvingSetAsideHosted;
   if (!pending) return;
   state.resolvingSetAsideHosted = undefined;

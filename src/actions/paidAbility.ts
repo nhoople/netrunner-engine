@@ -38,12 +38,11 @@ import {
   abilityCostsXCredits,
   effectHasKind,
   effectWithChosenX,
+  finishTrashCostAbilities,
   chosenXNote,
   costBeginsWithClick,
   paidAbilityOpenIn,
   payCost,
-  releaseSetAsideHostedCards,
-  returnSetAsideCounters,
 } from "../state/keywordsAndCredits/costs.js";
 import { canPayCost } from "../state/keywordsAndCredits/payability.js";
 import { noteCorpActionType } from "../state/turnAndActions/corpActionHooks.js";
@@ -315,23 +314,6 @@ function effectActsOnSourceAdvancements(effect: unknown): boolean {
       action.tally?.count === "source_advancement_counters"
     );
   });
-}
-
-function finishTrashAbilityIfResolved(
-  state: GameState,
-  card?: CardInstance,
-): void {
-  if (
-    state.pendingChoice ||
-    state.pendingEffectContinuation ||
-    state.pendingDamage ||
-    state.done
-  ) {
-    return;
-  }
-  releaseSetAsideHostedCards(state);
-  returnSetAsideCounters(state);
-  if (card) delete card.thisServerWhileResolving;
 }
 
 /**
@@ -1127,7 +1109,7 @@ export function usePaidAbility(
     resolveGeistAfterTrashCost(state, card, cost);
     const applied = evalEffect(ctx, ability.effect);
     // Stryker disable next-line CallExpression: equivalent: nothing was set aside above, and only a Corp card notes its server, none of which starts a run
-    finishTrashAbilityIfResolved(state, card);
+    finishTrashCostAbilities(state);
     if (!applied.ok) return fail(applied.error, applied.cites);
     const mods = modifiersFromStartsRun(state, ability.startsRun, cardId);
     log(state, `${card.title} starts a run on ${serverId}.`);
@@ -1182,12 +1164,15 @@ export function usePaidAbility(
       sourceId: cardId,
       payerSide: payer,
       effects: [effect],
+      // A breach such an ability asks for comes first too (Raymond Flint).
+      checkpointFirst: true,
+      waitsForAbilities: true,
     });
     applied = { ok: true };
   } else {
     applied = evalEffect(ctx, effect);
   }
-  finishTrashAbilityIfResolved(state, card);
+  finishTrashCostAbilities(state);
   if (!applied.ok) return fail(applied.error, applied.cites);
 
   if (
