@@ -295,6 +295,10 @@ describe("how many counters an instruction places or moves", () => {
       ["cache", "cache", RIG],
       ["imp", "imp", RIG],
     );
+    expect(
+      moveSetAsideCounters(s, "inc", "imp", "virus", 2),
+      "nothing is set aside",
+    ).toBe(0);
     s.resolvingSetAsideVirus = { sourceId: "inc", count: 3 };
     expect(moveSetAsideCounters(s, "cache", "imp", "virus", 2)).toBe(0);
     expect(moveSetAsideCounters(s, "inc", "no-card", "virus", 2)).toBe(0);

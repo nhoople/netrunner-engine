@@ -60,7 +60,7 @@ function effectTreeHas(
   effect: unknown,
   match: (node: object) => boolean,
 ): boolean {
-  if (!effect || typeof effect !== "object") return false;
+  if (!(effect instanceof Object)) return false;
   return (
     match(effect) ||
     Object.values(effect).some((part) => effectTreeHas(part, match))
