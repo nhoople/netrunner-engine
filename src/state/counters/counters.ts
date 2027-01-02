@@ -75,7 +75,7 @@ export function removeCounters(
   const removed = amount === "all" ? have : Math.min(amount, have);
   if (!card || removed <= 0) return 0;
   card[FIELD[type]] = have - removed;
-  countAgain(state, card, type);
+  countAgain(state, card);
   recordEvent(state, {
     kind: "remove_counters",
     card: cardId,
@@ -131,7 +131,7 @@ export function returnCountersToBank(
     if (had === undefined) continue;
     card[FIELD[type]] = undefined;
     if (had <= 0) continue;
-    countAgain(state, card, type);
+    countAgain(state, card);
     recordEvent(state, {
       kind: "remove_counters",
       card: card.id,
@@ -154,7 +154,7 @@ function put(
   const card = state.cards[cardId];
   if (!card || amount <= 0) return;
   card[FIELD[type]] = (card[FIELD[type]] ?? 0) + amount;
-  countAgain(state, card, type);
+  countAgain(state, card);
   recordEvent(state, {
     kind: "place_counters",
     card: cardId,
@@ -167,13 +167,8 @@ function put(
 }
 
 /** What is counted from the card's counters is right at once (CR 9.4.1). */
-function countAgain(
-  state: GameState,
-  card: CardInstance,
-  type: CounterType,
-): void {
-  if (type === "advancement") syncGainsSubroutinesPerAdvancement(card);
-  if (type !== "power") return;
+function countAgain(state: GameState, card: CardInstance): void {
+  syncGainsSubroutinesPerAdvancement(card);
   syncEtrPerPowerCounterSubs(card, state);
   recomputeRunnerMaxHandSize(state);
 }

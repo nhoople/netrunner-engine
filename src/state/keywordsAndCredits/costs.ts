@@ -579,9 +579,11 @@ function setAsideCounters(state: GameState, source: CardInstance): void {
       state,
       `Set aside ${what} from ${source.title} (CR ${CR.trashAbilityKeepsHosted.number}).`,
     );
+  // Stryker disable next-line ConditionalExpression: equivalent: the counters leave the card with it anyway, and only an ability that counts them reads the number set aside
   if (state.pendingTrashSetAsideVirus?.sourceId === sourceId) {
     state.pendingTrashSetAsideVirus = undefined;
     const count = removeCounters(state, sourceId, "virus", "all");
+    // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: 0 counters set aside count as none
     if (count > 0) {
       state.resolvingSetAsideVirus = { sourceId, count };
       noteSetAside(`${count} virus counter(s)`);
@@ -592,6 +594,7 @@ function setAsideCounters(state: GameState, source: CardInstance): void {
     state.pendingTrashSetAsidePower = undefined;
     const count = removeCounters(state, sourceId, "power", "all");
     state.resolvingSetAsidePower = { sourceId, count };
+    // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
     noteSetAside(`${count} power counter(s)`);
   }
   // Stryker disable next-line ConditionalExpression: equivalent: the credits leave the card with it anyway, and only an ability that counts them reads the number set aside
@@ -599,11 +602,13 @@ function setAsideCounters(state: GameState, source: CardInstance): void {
     state.pendingTrashSetAsideCredits = undefined;
     const count = removeCounters(state, sourceId, "credit", "all");
     state.resolvingSetAsideCredits = { sourceId, count };
+    // Stryker disable next-line StringLiteral: log text only; tests check the state, not the log (log-reading baseline)
     noteSetAside(`${count}¢`);
   }
   if (state.pendingTrashSetAsideAdvancements?.sourceId === sourceId) {
     state.pendingTrashSetAsideAdvancements = undefined;
     const count = removeCounters(state, sourceId, "advancement", "all");
+    // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: 0 counters set aside count as none
     if (count > 0) {
       state.resolvingSetAsideAdvancements = { sourceId, count };
       noteSetAside(`${count} advancement counter(s)`);

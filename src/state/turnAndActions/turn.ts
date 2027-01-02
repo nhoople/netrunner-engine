@@ -339,6 +339,7 @@ export function beginCorpTurnFlags(state: GameState): void {
     corpGainedFromAgendaOrOperation: false,
     corpDrawsThisTurn: 0,
     // "The first time each turn" (NeoTokyo Grid) is counted afresh.
+    // Stryker disable next-line ArrayDeclaration: equivalent: a string that names no server
     advancementPlacedInRootOf: [],
     runnerDrewThisTurn: false,
     firstPassIceMetPending: false,

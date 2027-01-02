@@ -714,6 +714,7 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
   }
   // A paid ability's effect deferred behind this choice still needs the
   // cards and counters its trash cost set aside (Reconstruction Contract).
+  // Stryker disable next-line ConditionalExpression,CallExpression: equivalent: the call below, or the one after the next answer, does the same, and only the ability itself counts what was set aside
   if (!state.pendingEffectContinuation) finishTrashCostAbilities(state);
   if (
     state.pendingTrashProgram ||
@@ -842,6 +843,7 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
     state.pendingRunEventStart = null;
     state.deferAfterBasicAction = false;
     const runCard = state.cards[pending.sourceId];
+    // Stryker disable next-line OptionalChaining: equivalent: the source of a run is always a card
     const mods = runCard?.runEvent
       ? modifiersFromStartsRun(state, runCard.runEvent, pending.sourceId)
       : { runSourceId: pending.sourceId };

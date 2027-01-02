@@ -240,7 +240,6 @@ export function noteHostedBadPublicityTakenOnUninstall(
   // Stryker disable next-line ConditionalExpression,EqualityOperator: equivalent: taking 0 does nothing (CR 9.12.2b)
   if (amount <= 0) return;
   if (!installedAbilitiesActive(state, cardId)) return;
-  removeCounters(state, cardId, "bad_publicity", "all");
   noteInlineConditional(state, {
     cardId,
     // Stryker disable next-line StringLiteral: equivalent: the key tells apart abilities of one card, and no card has another of this sort

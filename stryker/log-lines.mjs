@@ -21,11 +21,13 @@
 import { dirname, resolve } from "node:path";
 
 const LOG = { name: "log", file: "src/state/setupAndEnd/createGame.js" };
-/** Names a card as a seat may see it; it only reads the state. */
-const OPEN_CARD_NAME = {
-  name: "openCardName",
-  file: "src/state/visibility/seatVisibility.js",
-};
+/** The engine's functions that only read the state. */
+const READERS = [
+  // Names a card as a seat may see it.
+  { name: "openCardName", file: "src/state/visibility/seatVisibility.js" },
+  // Counts a card's counters of one type.
+  { name: "countersOn", file: "src/state/counters/counters.js" },
+];
 const LITERALS = ["StringLiteral", "NumericLiteral", "RegExpLiteral"];
 
 export const LOG_LINE_REASON =
@@ -52,7 +54,7 @@ function isImported(path, callee, target) {
  */
 function isHarmlessCall(path, { callee, arguments: args }) {
   const allHarmless = () => args.every((a) => isHarmless(path, a));
-  if (isImported(path, callee, OPEN_CARD_NAME)) return allHarmless();
+  if (READERS.some((r) => isImported(path, callee, r))) return allHarmless();
   if (
     (callee.type !== "MemberExpression" &&
       callee.type !== "OptionalMemberExpression") ||

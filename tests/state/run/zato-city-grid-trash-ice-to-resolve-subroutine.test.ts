@@ -19,6 +19,7 @@ import { describe, expect, it } from "vitest";
 import type { GameState, ServerId } from "../../../src/index.js";
 import {
   act,
+  actWithEvents,
   corpInstall,
   endTurn,
   newGame,
@@ -26,6 +27,7 @@ import {
   serverOf,
   startRun,
 } from "../../helpers/game.js";
+import { ofKind } from "../../helpers/events.js";
 import { expectStateDelta, snapshot } from "../../effects/kind-coverage.js";
 
 /**
@@ -65,7 +67,14 @@ describe("ZATO City Grid: the Corp chooses a subroutine and may trash the ice to
     const loseClick = open.pendingChoice!.options.find((o) =>
       o.label.includes("The Runner loses [click]"),
     )!;
-    const s = act(open, { type: "choose_option", optionId: loseClick.id });
+    const { state: s, events } = actWithEvents(open, {
+      type: "choose_option",
+      optionId: loseClick.id,
+    });
+    // The Corp trashed it, as the cost of resolving the subroutine (CR 1.16.11a).
+    expect(ofKind(events, "trash_card")).toEqual([
+      { kind: "trash_card", card: "enigma-1", by: "corp", cause: "cost" },
+    ]);
     expect(s.cards["enigma-1"]?.zone).toBe("corp:archives");
     expect(s.corp.discardPile).toEqual(["enigma-1"]);
     expect(s.servers[server]!.ice).toEqual([]);
@@ -102,6 +111,9 @@ describe("ZATO City Grid: the Corp chooses a subroutine and may trash the ice to
     let s = act(open, { type: "choose_option", optionId: loseClick.id });
     expect(s.corp.discardPile).toEqual(["enigma-1"]);
     expect(s.pendingChoice?.sourceId).toBe(s.corp.identityId);
+    // No subroutine is left to resolve, and the Runner broke none (CR 6.5.7a).
+    expect(s.run?.encounter?.broken).toEqual([true, true]);
+    expect(s.run?.encounter?.notBrokenByRunner).toEqual([0, 1]);
     expect(s.runner.clicks).toBe(clicks);
     const steps = ["search", "choose-card:cortex-lock-1", "install-dest:"];
     for (const step of steps) {

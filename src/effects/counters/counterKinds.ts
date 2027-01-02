@@ -225,15 +225,15 @@ export function applyCounterKinds(
       if (!source) return { ok: true };
       const dest = state.cards[action.destId];
       if (!dest) return { ok: true };
-      const aside = state.resolvingSetAsideAdvancements;
-      const fromAside = aside?.sourceId === sourceId;
-      const pool = fromAside ? aside.count : (source.advancementCounters ?? 0);
+      const held = state.resolvingSetAsideAdvancements;
+      const aside = held?.sourceId === sourceId ? held : undefined;
+      const pool = aside ? aside.count : (source.advancementCounters ?? 0);
       const move = Math.min(action.amount, pool);
       log(
         state,
         `Interrupt window — ${move} advancement counter(s) onto ${dest.title} (CR ${CR.trashAbilityKeepsHosted.number}).`,
       );
-      if (fromAside && aside) {
+      if (aside) {
         aside.count -= move;
         placeSetAsideCounters(state, sourceId, dest.id, "advancement", move);
       } else {

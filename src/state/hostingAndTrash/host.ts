@@ -59,6 +59,7 @@ export function hostCard(
     moveCard(state, cardId, `hosted:${hostId}`);
     // Uninstalled by being hosted (Cupellation, Film Critic, CR 1.13.2b): a
     // new object, without the counters of the old one (CR 1.12.1, 1.12.2).
+    // Stryker disable next-line ConditionalExpression: equivalent: no card hosts an uninstalled card that has counters
     if (wasInstalled) returnCountersToBank(state, card);
   }
   if (card.hostId && card.hostId !== hostId) unhostCard(state, cardId);

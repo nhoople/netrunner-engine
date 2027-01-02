@@ -178,7 +178,7 @@ export function modifiersFromStartsRun(
   }
   if (spec.transferHostedCreditsToEventCredits) {
     const hosted = removeCounters(state, sourceId, "credit", "all");
-    if (hosted > 0) mods.eventCredits = (mods.eventCredits ?? 0) + hosted;
+    mods.eventCredits = (mods.eventCredits ?? 0) + hosted;
   }
   if (spec.icebreakerStrengthBonusIfGripLte) {
     mods.icebreakerStrengthBonusIfGripLte = {

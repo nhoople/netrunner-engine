@@ -35,6 +35,7 @@ const logger = {
 
 const IMPORTS = `import { log } from "../setupAndEnd/createGame.js";
 import { openCardName } from "../visibility/seatVisibility.js";
+import { countersOn, placeCounters } from "../counters/counters.js";
 `;
 
 /** The mutants Stryker would run in `body`, as `mutator: replacement`, and how many it ignores. */
@@ -82,6 +83,10 @@ describe("a plain log line", () => {
       'log(state, ids.map((id) => state.cards[id]!.title).join(", "));',
     ],
     ["a seat's name for a card", 'log(state, openCardName(state, n, "corp"));'],
+    [
+      "how many counters a card hosts",
+      'log(state, `${card.title} → ${countersOn(state, card.id, "power")}.`);',
+    ],
     [
       "a comment inside the call",
       "log(\n  state,\n  // which card\n  `${card.title} is rezzed`,\n);",
@@ -138,6 +143,10 @@ describe("a log line that also does work is still mutated", () => {
     ["a delete", 'log(state, "a" + delete state.run);'],
     ["a new object", 'log(state, "a" + new Thing(n));'],
     ["another engine function", 'log(state, "a" + spend(state, n));'],
+    [
+      "a function from the same file as the counter count",
+      'log(state, "a" + placeCounters(state, n, "power", 1));',
+    ],
     ["a function held by a value", 'log(state, "a" + card.spend(n));'],
     ["a method that changes a list", 'log(state, "a" + ids.pop());'],
     ["a method named by a value", 'log(state, "a" + card[n]());'],
