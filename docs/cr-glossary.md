@@ -42,7 +42,7 @@ CR **4.6** is one zone. The engine stores it as partitions (indexes), not separa
 - `hosted:${hostId}` + `hostedCardIds` — hosted cards are still in the play area (**4.6.5g** / **4.6.5h**)
 
 Helpers: `isPlayAreaZone`, `isInPlayArea`, `playAreaCardIds`, `lingeringPlayAreaIds`, `enterLingeringPlayArea`.  
-`getPublicView` exposes lingering `playArea`, nested `hostedCards`, shared `setAside` (**4.8**), and `badPublicityFund` (**10.6.2**). Do not reintroduce `runner:rig`.
+`getPublicView` exposes lingering `playArea`, nested `hostedCards`, shared `setAside` (**4.8**), and `badPublicityFund` (**10.6.2**). `counters` lists every counter on every card in play or in a score area (a run event's credits are in `run.eventCredits` during its run), `countersSetAside` those a resolving [trash] ability set aside (**1.9.1**, **9.5.5**, **10.2.3a**); no seat is told less than another. Do not reintroduce `runner:rig`.
 
 ## Timing windows
 

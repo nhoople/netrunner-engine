@@ -42,7 +42,7 @@ export type MovePrimitive =
   | { kind: "move_credits_to_sealed_vault"; amount: number }
   | { kind: "move_credits_from_sealed_vault"; amount: number }
   | { kind: "move_virus_counters" }
-  | { kind: "move_incubator_apply"; cardId: string; amount?: number }
+  | { kind: "move_incubator_apply"; cardId: string; amount: number }
   | { kind: "move_constellation_advancement_between_ice" }
   | { kind: "move_constellation_apply"; fromId: string; toId: string }
   | { kind: "move_to_outermost" }

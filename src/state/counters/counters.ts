@@ -118,6 +118,21 @@ export function placeSetAsideCounters(
 }
 
 /**
+ * The virus counters hosted on the source of a resolving ability. The ones
+ * its own [trash] cost set aside still count as hosted for it (CR 9.5.5).
+ */
+export function virusCountersOnSource(
+  state: GameState,
+  sourceId: string,
+): number {
+  const aside = state.resolvingSetAsideVirus;
+  return (
+    (state.cards[sourceId]?.virusCounters ?? 0) +
+    (aside?.sourceId === sourceId ? aside.count : 0)
+  );
+}
+
+/**
  * Every counter on a card that became a new object, or that left play, goes
  * back to the bank (CR 1.12.1, 10.3.1g). It is no longer loaded, so it is not
  * "empty" either (CR 10.9.3).

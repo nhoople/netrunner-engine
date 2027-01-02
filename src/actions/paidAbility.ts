@@ -44,7 +44,6 @@ import {
   payCost,
   releaseSetAsideHostedCards,
   returnSetAsideCounters,
-  returnSetAsideVirusCounters,
 } from "../state/keywordsAndCredits/costs.js";
 import { canPayCost } from "../state/keywordsAndCredits/payability.js";
 import { noteCorpActionType } from "../state/turnAndActions/corpActionHooks.js";
@@ -212,8 +211,11 @@ function armTrashSetAsideVirus(
 
 function effectRefersToSourceVirusCounters(effect: unknown): boolean {
   return effectTreeHas(effect, (node) => {
-    const tally = (node as { tally?: { count?: string } }).tally;
-    return tally?.count === "source_virus_counters";
+    const action = node as { kind?: string; tally?: { count?: string } };
+    return (
+      action.kind === "move_virus_counters" ||
+      action.tally?.count === "source_virus_counters"
+    );
   });
 }
 
@@ -1185,7 +1187,6 @@ export function usePaidAbility(
   } else {
     applied = evalEffect(ctx, effect);
   }
-  returnSetAsideVirusCounters(state);
   finishTrashAbilityIfResolved(state, card);
   if (!applied.ok) return fail(applied.error, applied.cites);
 

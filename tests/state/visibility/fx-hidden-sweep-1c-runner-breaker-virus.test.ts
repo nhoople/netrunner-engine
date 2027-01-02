@@ -61,11 +61,10 @@
  * option naming a facedown card if one is offered, else the faceup match,
  * else "accept", else the first option.
  *
- * Takobi and Incubator: the ability's own instructions (from the card's
- * IR) are resolved with `evalEffect`, its cost skipped, in a position
- * reached by legal moves. Takobi's trigger never places the power counters
- * its cost needs, and Incubator's move finds no counters once the [trash]
- * cost has trashed it: both are separate bugs, not tested here.
+ * Takobi: the ability's own instructions (from the card's IR) are resolved
+ * with `evalEffect`, its cost skipped, in a position reached by legal moves.
+ * Takobi's trigger never places the power counters its cost needs: a
+ * separate bug, not tested here.
  *
  * Surge has no two-worlds test: the only legal route found to a facedown
  * program with a counter placed on it this turn is Apocalypse turning a
@@ -398,17 +397,16 @@ const CASES: readonly Case[] = [
     grip: ["incubator"],
     fire: (s) => {
       // Runner turn 1: install Incubator. Its counter is placed when the
-      // Runner's turn 2 begins. Then its ability's instructions are
-      // resolved directly while Incubator is still installed and holds its
-      // counter: once the [click], [trash] cost is paid the move finds no
-      // counters (a separate bug, not tested here), so the cost is skipped.
+      // Runner's turn 2 begins.
       s = runnerInstall(s, "incubator-1");
       s = corpTurnThenRunner(endTurn(s));
       if ((s.cards["incubator-1"]?.virusCounters ?? 0) < 1) {
         throw new Error("Incubator has no virus counter");
       }
-      return resolveDirectly(s, "incubator-1", {
-        kind: "move_virus_counters",
+      return act(s, {
+        type: "use_paid_ability",
+        cardId: "incubator-1",
+        abilityId: "incubator-move",
       });
     },
   },

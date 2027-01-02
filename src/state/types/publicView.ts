@@ -1,5 +1,6 @@
 /** Side-filtered public views of the game for hosts. */
 
+import type { CounterType } from "./events.js";
 import type { GameState } from "./game.js";
 import type { LingeringEffect } from "./lingering.js";
 import type { PendingAbilityInstance } from "./pendingAbilities.js";
@@ -53,6 +54,26 @@ interface PublicCardCredits {
   cardId: string;
   hostedCredits: number | null;
   recurringCredits: number | null;
+}
+
+/**
+ * The counters on one card in the play area or a score area (CR 1.9.1). Only
+ * cards with at least one are listed.
+ */
+export interface PublicCardCounters {
+  cardId: string;
+  /** How many of each type, 0 when none. Credits that recur are not in `credit`. */
+  counters: Record<CounterType, number>;
+  /** Recurring credits left on the card (CR 1.10.5). */
+  recurringCredits: number;
+}
+
+/** Counters a [trash] ability set aside while it resolves (CR 9.5.5). */
+export interface PublicSetAsideCounters {
+  /** The card they were on, trashed as the ability's cost. */
+  cardId: string;
+  type: CounterType;
+  count: number;
 }
 
 /** Lingering non-installed play-area card (ops/events/currents/lockdowns). */
@@ -217,6 +238,17 @@ export interface PublicView {
    * facedown faces only for the controlling seat.
    */
   setAside: PublicSetAsideCardView[];
+  /**
+   * Every counter on every card in play or in a score area, hosted cards
+   * included, whoever controls it. Open to every seat, a facedown card's too
+   * (CR 1.9.1, 4.5.2, 10.2.3a, 10.2.3b). While a run an event makes is going,
+   * the event's credits are in `run.eventCredits` instead.
+   */
+  counters: PublicCardCounters[];
+  /** Counters waiting on a [trash] ability that is resolving. Open to every seat (CR 9.5.5, 10.2.3a). */
+  countersSetAside: PublicSetAsideCounters[];
+  /** The bad publicity the Corp has (CR 10.6.1), with what a card says they are considered to have. Those cannot be moved or removed (CR 1.9.4), so fewer may be removable than this says. Open to every seat (CR 10.2.3a). */
+  badPublicity: number;
   /** Credits in the bad publicity fund (CR 10.6.2). Open to every seat. */
   badPublicityFund: number;
   /** Tags Qianju PT waits to prevent the next time the Runner would take tags, 0 when none. Open to every seat (CR 10.2.3a). */

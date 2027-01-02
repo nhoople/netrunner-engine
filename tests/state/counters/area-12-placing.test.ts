@@ -12,6 +12,7 @@ import {
   legalActions,
 } from "../../../src/index.js";
 import type { GameState } from "../../../src/index.js";
+import type { Viewer } from "../../../src/state/types/publicView.js";
 import {
   act,
   advance,
@@ -604,7 +605,7 @@ describe("both seats see how many counters a faceup card has (CR 1.9.1, 10.2.3a)
    * Whether the seat's view tells the table from the same table with one more
    * of those counters. The second is a copy to measure with, never played on.
    */
-  function seen(what: keyof typeof COUNTERS, seat: "corp" | "runner") {
+  function seen(what: keyof typeof COUNTERS, seat: Viewer) {
     const [id, field, n] = COUNTERS[what];
     const s = table();
     expect(s.cards[id]![field]).toBe(n);
@@ -614,20 +615,18 @@ describe("both seats see how many counters a faceup card has (CR 1.9.1, 10.2.3a)
     return view(s) !== view(more);
   }
 
-  it.skip.each([
+  it.each([
     "power counters on Earthrise Hotel",
     "power counters on Public Support",
     "virus counters on Imp",
     "the agenda counter on a scored Nisei MK II",
-  ] as const)(
-    "%s (filed, area 12, CR 1.9.1, 10.2.3a: no seat's view has them)",
-    (what) => {
-      expect({
-        corp: seen(what, "corp"),
-        runner: seen(what, "runner"),
-      }).toEqual({ corp: true, runner: true });
-    },
-  );
+  ] as const)("every view tells %s (CR 1.9.1, 10.2.3a)", (what) => {
+    expect({
+      corp: seen(what, "corp"),
+      runner: seen(what, "runner"),
+      spectator: seen(what, "spectator"),
+    }).toEqual({ corp: true, runner: true, spectator: true });
+  });
 
   it("control: the advancement counter on Ice Wall (CR 10.2.3a)", () => {
     const what = "the advancement counter on Ice Wall";

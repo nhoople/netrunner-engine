@@ -7,6 +7,7 @@ import {
   moveCounters,
   placeCounters,
   placeSetAsideCounters,
+  virusCountersOnSource,
   removeCounters,
 } from "../../state/counters/counters.js";
 import { loadCounters } from "../../state/keywordsAndCredits/loadAndEmpty.js";
@@ -316,8 +317,9 @@ export function applyCounterKinds(
       return { ok: true };
     }
     case "move_virus_counters": {
-      const n = source?.virusCounters ?? 0;
-      // Source may already be trashed; read counters before trash if possible.
+      // Incubator is trashed to pay for this: its counters are set aside, and
+      // still hosted for this ability (CR 9.5.5).
+      const n = virusCountersOnSource(state, sourceId);
       const viruses = state.runner.installed.filter((id) => {
         if (id === sourceId) return false;
         // A facedown card has no card type or subtypes (CR 8.1.4a).
@@ -328,41 +330,33 @@ export function applyCounterKinds(
         log(state, `Incubator — no virus counters to move or no target.`);
         return { ok: true };
       }
-      if (
-        !openPendingChoose(state, {
-          sourceId,
-          chooser: "runner",
-          options: viruses.map((id) => ({
-            id: `incubator-move:${id}`,
-            label: `Move ${n} virus to ${state.cards[id]!.title}`,
-            effect: fx.do({
-              kind: "move_incubator_apply",
-              cardId: id,
-              amount: n,
-            }),
-          })),
-        })
-      )
-        return { ok: true };
-      // Capture amount on turn so trash-self cost still works.
-      state.turn.incubatorMoveAmount = n;
+      openPendingChoose(state, {
+        sourceId,
+        chooser: "runner",
+        options: viruses.map((id) => ({
+          id: `incubator-move:${id}`,
+          label: `Move ${n} virus to ${state.cards[id]!.title}`,
+          effect: fx.do({
+            kind: "move_incubator_apply",
+            cardId: id,
+            amount: n,
+          }),
+        })),
+      });
       return { ok: true };
     }
     case "move_incubator_apply": {
-      const cardId = (action as { cardId: string }).cardId;
-      const amount =
-        (action as { amount?: number }).amount ??
-        state.turn.incubatorMoveAmount ??
-        0;
-      const target = state.cards[cardId];
-      if (target) {
+      const { amount } = action;
+      const target = state.cards[action.cardId];
+      const aside = state.resolvingSetAsideVirus;
+      if (target && aside?.sourceId === sourceId) {
+        aside.count -= amount;
         placeSetAsideCounters(state, sourceId, target.id, "virus", amount);
         log(
           state,
           `Incubator — move ${amount} virus counter(s) to ${target.title} → ${target.virusCounters}.`,
         );
       }
-      state.turn.incubatorMoveAmount = undefined;
       return { ok: true };
     }
     case "turn_begin": {

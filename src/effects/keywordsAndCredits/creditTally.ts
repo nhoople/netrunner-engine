@@ -5,6 +5,7 @@
  * A total of 0 or less does not happen; the caller skips it.
  */
 import { powerCountersOnSource } from "../../state/counters/powerCounters.js";
+import { virusCountersOnSource } from "../../state/counters/counters.js";
 import { effectiveRunnerTags } from "../../state/keywordsAndCredits/tags.js";
 import type { GameState } from "../../state/types/game.js";
 import type { Side } from "../../state/types/shared.js";
@@ -69,13 +70,8 @@ function tallyCount(
     }
     case "source_power_counters":
       return powerCountersOnSource(state, sourceId);
-    case "source_virus_counters": {
-      const aside =
-        state.resolvingSetAsideVirus?.sourceId === sourceId
-          ? state.resolvingSetAsideVirus.count
-          : 0;
-      return (source?.virusCounters ?? 0) + aside;
-    }
+    case "source_virus_counters":
+      return virusCountersOnSource(state, sourceId);
     case "hq_cards":
       return state.corp.hand.length;
     // "Tags the Runner has" counts tags they are considered to have

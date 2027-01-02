@@ -1270,8 +1270,6 @@ export interface TurnBookkeeping {
   cannotMakeAnotherRunThisTurn: boolean;
   /** Shoot the Moon: remaining free ice rezzes. */
   shootTheMoonRemaining?: number;
-  /** Incubator: virus counters to move after self-trash. */
-  incubatorMoveAmount?: number;
   /** Bribery: X paid as play cost this run. */
   briberyXPaid?: number;
   /** Times the Runner avoided or removed tags this turn (Thunder Art Gallery). */

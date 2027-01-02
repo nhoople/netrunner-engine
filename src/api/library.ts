@@ -2,6 +2,7 @@
  * Pure library API for hosts (CLI, tests, future online Project).
  * No sockets / HTTP / UI — intents in, state out.
  */
+import { badPublicityConsidered } from "../state/keywordsAndCredits/badPublicity.js";
 import { runnerLink } from "../state/keywordsAndCredits/link.js";
 import { effectiveMaxHandSize } from "../state/continuous/handSize.js";
 import { applyAction } from "../actions/apply.js";
@@ -18,8 +19,10 @@ import {
   hostedCardViews,
   openAdvancement,
   openCardName,
+  openCounters,
   openHostedCredits,
   openRecurringCredits,
+  openSetAsideCounters,
   runnerSeesAccessedCard,
   seatPayload,
   seatPendingView,
@@ -734,6 +737,9 @@ export function getPublicView(state: GameState, viewer: Viewer): PublicView {
       identityId: opp.identityId,
     },
     setAside: setAsideViews(state, hidden),
+    counters: openCounters(state),
+    countersSetAside: openSetAsideCounters(state),
+    badPublicity: badPublicityConsidered(state),
     badPublicityFund: state.badPublicityFund ?? 0,
     tagsPreventedNextTime: state.runner.tagsPreventedNextTime ?? 0,
     // A copy: the view may not share the state's own object.

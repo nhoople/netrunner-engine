@@ -611,12 +611,11 @@ function setAsideCounters(state: GameState, source: CardInstance): void {
   }
 }
 
-/** The trash ability has finished; set-aside virus counters leave play (CR 9.5.5). */
-export function returnSetAsideVirusCounters(state: GameState): void {
+function returnSetAsideVirus(state: GameState): void {
   const aside = state.resolvingSetAsideVirus;
   state.resolvingSetAsideVirus = undefined;
   state.pendingTrashSetAsideVirus = undefined;
-  if (!aside) return;
+  if (!aside || aside.count <= 0) return;
   const title = state.cards[aside.sourceId]!.title;
   log(
     state,
@@ -649,9 +648,10 @@ function returnSetAsideCredits(state: GameState): void {
   );
 }
 
-/** Leftover set-aside credits and advancement and power counters leave play when the trash ability finishes (CR 9.5.5). */
+/** Leftover set-aside credits and advancement, power and virus counters leave play when the trash ability finishes (CR 9.5.5). */
 export function returnSetAsideCounters(state: GameState): void {
   returnSetAsidePower(state);
+  returnSetAsideVirus(state);
   returnSetAsideCredits(state);
   const aside = state.resolvingSetAsideAdvancements;
   state.resolvingSetAsideAdvancements = undefined;

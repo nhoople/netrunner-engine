@@ -1398,22 +1398,7 @@
     ],
     "verdict": "reader-wrong",
     "rule": "1.15.2b",
-    "note": "The reader expected a choice window with one option. A facedown card is not a valid target (CR 8.1.4a), so Imp is the only other virus program and the engine chooses it without a window. The CR requires valid targets (1.15.2b, 1.15.2e), not a window for a forced choice; the window depends only on faceup cards, so nothing hidden is shown (CR 10.2.2b). The two expectations were dropped."
-  },
-  {
-    "batch": "fx-hidden-sweep-1c",
-    "case": "8.1.4a-incubator",
-    "observations": [
-      {
-        "key": "pick::counters(Imp,virus)",
-        "expected": 4,
-        "engine": 2
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.5.5",
-    "area": "area 11",
-    "note": "Incubator's ability trashes it as a cost and then moves its hosted virus counters, which are set aside as the cost is paid. The engine reads the counters after the trash and moves none, as with Prāna Condenser"
+    "note": "The reader expected a choice window with one option. A facedown card is not a valid target (CR 8.1.4a), so Imp is the only other virus program and the engine chooses it without a window. The CR requires valid targets (1.15.2b, 1.15.2e), not a window for a forced choice; the window depends only on faceup cards, so nothing hidden is shown (CR 10.2.2b). The two expectations were dropped. Since slice 12b moves the counters, the engine does open the window with one option, which the CR allows too."
   },
   {
     "batch": "fx-hidden-sweep-2",
@@ -3134,56 +3119,6 @@
     "rule": "6.7.4c",
     "area": "area 12",
     "note": "The effect is optional, and a Runner who declines it breaches as normal. In the engine the run ends with no breach."
-  },
-  {
-    "batch": "area-12",
-    "case": "hosted-counters-seen",
-    "observations": [
-      {
-        "key": "look::known(corp,counters(Nisei MK II,agenda))",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "look::known(runner,counters(Nisei MK II,agenda))",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "look::known(corp,counters(Public Support,power))",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "look::known(runner,counters(Public Support,power))",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "look::known(corp,counters(Earthrise Hotel,power))",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "look::known(runner,counters(Earthrise Hotel,power))",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "look::known(corp,counters(Imp,virus))",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "look::known(runner,counters(Imp,virus))",
-        "expected": true,
-        "engine": false
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.2.3a",
-    "area": "area 12",
-    "note": "Counters on cards in play are open to both players. The engine's view for a seat has no field for power, virus or agenda counters."
   },
   {
     "batch": "area-12",
