@@ -1,4 +1,5 @@
 /** The checkpoint's other steps, CR 10.3.1b through 10.3.1l: expired durations, agenda point wins, uniqueness, hosting and memory restrictions, remotes, positions, cards entering a breached root, discard piles. */
+import { returnCountersToBank } from "../state/counters/counters.js";
 import { serverBeingBreached } from "../state/run/run.js";
 import { pruneDepartedCandidates } from "../state/access/candidateZones.js";
 import { cardsInRoot } from "../state/hostingAndTrash/host.js";
@@ -28,10 +29,7 @@ import {
   programMemoryCosts,
 } from "../state/turnAndActions/turn.js";
 import { openPendingChoose } from "../state/triggers/pendingChoice.js";
-import {
-  ceaseVacantPositions,
-  clearCounters,
-} from "../state/uninstallAndPosition/uninstall.js";
+import { ceaseVacantPositions } from "../state/uninstallAndPosition/uninstall.js";
 import { getCardDef } from "../cards/load.js";
 import { returnHostedIdentityToOutsideGame } from "../state/setupAndEnd/additionalIdentities.js";
 import { abilitiesSuppressed } from "../state/continuous/abilities.js";
@@ -260,7 +258,7 @@ export function checkHostedOnAgenda(state: GameState): void {
       trashed += 1;
     }
     trashed += discardPileCounters(agenda);
-    clearCounters(agenda);
+    returnCountersToBank(state, agenda);
   }
   if (trashed === 0) {
     log(
@@ -506,7 +504,7 @@ export function checkDiscardPileCounters(state: GameState): void {
     if (sitting === 0) continue;
     if (state.run && state.run.runSourceId === id) continue;
     returned += sitting;
-    clearCounters(card);
+    returnCountersToBank(state, card);
   }
   if (returned === 0) {
     log(

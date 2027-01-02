@@ -2,6 +2,7 @@
  * Trash-triggered card abilities (Steelskin / Mavirus-class).
  */
 
+import { placeCounters, removeCounters } from "../counters/counters.js";
 import { gainCredits } from "../keywordsAndCredits/gainCredits.js";
 import { withCharacteristics } from "../visibility/facedown.js";
 import { log } from "../setupAndEnd/createGame.js";
@@ -869,7 +870,7 @@ export function fireCotcOnCorpCardTrashed(
     if (abilitiesSuppressed(state, id)) continue;
     const card = state.cards[id];
     if (!card?.mayPlaceVirusCounterWhenCorpCardTrashed) continue;
-    card.virusCounters = (card.virusCounters ?? 0) + 1;
+    placeCounters(state, card.id, "virus", 1);
     log(
       state,
       `${card.title} — place 1 virus (Corp card trashed) → ${card.virusCounters}.`,
@@ -916,8 +917,7 @@ export function purgeVirusCounters(state: GameState, sourceId: string): void {
         host.preventOneVirusPurgeOnHostedProgram
           ? 1
           : 0;
-      removed += n - keep;
-      card.virusCounters = keep;
+      removed += removeCounters(state, card.id, "virus", n - keep);
     }
   }
   for (const card of Object.values(state.cards)) {

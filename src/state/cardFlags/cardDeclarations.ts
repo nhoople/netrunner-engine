@@ -2,8 +2,12 @@
  * Static declarations that name one card's procedure. Each function runs
  * at the moment that declaration describes.
  */
+import {
+  moveCounters,
+  placeCounters,
+  removeCounters,
+} from "../counters/counters.js";
 import { gainCredits } from "../keywordsAndCredits/gainCredits.js";
-import { placePowerCounters } from "../counters/powerCounters.js";
 import { loadCounters } from "../keywordsAndCredits/loadAndEmpty.js";
 import { giveTags, runnerIsTagged } from "../keywordsAndCredits/tags.js";
 import {
@@ -189,7 +193,7 @@ export function spendVirusCounters(
 ): void {
   let left = amount;
   const own = Math.min(left, card.virusCounters ?? 0);
-  card.virusCounters = (card.virusCounters ?? 0) - own;
+  removeCounters(state, card.id, "virus", own);
   left -= own;
   if (left <= 0 || card.hivemindSharesVirusCounters) return;
   for (const id of state.runner.installed) {
@@ -197,7 +201,7 @@ export function spendVirusCounters(
     const hive = state.cards[id];
     if (!hive?.hivemindSharesVirusCounters || left <= 0) continue;
     const take = Math.min(left, hive.virusCounters ?? 0);
-    hive.virusCounters = (hive.virusCounters ?? 0) - take;
+    removeCounters(state, hive.id, "virus", take);
     left -= take;
   }
 }
@@ -462,7 +466,7 @@ export function noteKasiStringOnRunEnd(state: GameState, run: RunState): void {
     const card = state.cards[id];
     if (!card?.placePowerOnFirstSuccessfulRemoteRunEndIfBreachedNoSteal)
       continue;
-    placePowerCounters(state, card, 1);
+    placeCounters(state, card.id, "power", 1);
     log(state, `${card.title} — place 1 power → ${card.powerCounters}.`);
   }
 }
@@ -475,7 +479,7 @@ export function onCorpCardInstalledInRemote(state: GameState): void {
       if (!card?.rezzed || !card.placePowerCounterOnInstallCardInRemoteRoot)
         continue;
       if (server.kind !== "remote") continue;
-      placePowerCounters(state, card, 1);
+      placeCounters(state, card.id, "power", 1);
       log(
         state,
         `${card.title} — place 1 power (remote root install) → ${card.powerCounters}.`,
@@ -498,7 +502,7 @@ export function onCardAdvanced(state: GameState, cardId: string): void {
       ? (upgrade.oberthFirstAdvanceThisServerAdditionalAdvancement ?? 0)
       : 0;
     if (n <= 0 || upgrade.id === cardId) continue;
-    card.advancementCounters = (card.advancementCounters ?? 0) + n;
+    placeCounters(state, card.id, "advancement", n);
     state.turn.oberthFiredThisTurn = true;
     log(
       state,
@@ -1145,8 +1149,7 @@ export function resolveDeclaration(
     const ice = iceId ? state.cards[iceId] : undefined;
     if (source && ice) {
       const n = Math.min(Number(countText), source.advancementCounters ?? 0);
-      source.advancementCounters = (source.advancementCounters ?? 0) - n;
-      ice.advancementCounters = (ice.advancementCounters ?? 0) + n;
+      moveCounters(state, source.id, ice.id, "advancement", n);
       log(state, `${source.title} — move ${n} advancement to ${ice.title}.`);
     }
     return "ok";

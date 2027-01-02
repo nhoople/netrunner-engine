@@ -31,6 +31,7 @@
  * A discard is not a trash (CR 1.19.3): `discardCard` moves a card to the
  * discard pile with no trash triggers and no prevention.
  */
+import { returnCountersToBank } from "../counters/counters.js";
 import { resourceShieldedByAnother } from "../keywordsAndCredits/basicTrashResource.js";
 import { markNotRezzed } from "../rez/active.js";
 import { log } from "../setupAndEnd/createGame.js";
@@ -755,7 +756,7 @@ export function resolveMarilynTrash(state: GameState, optionId: string): void {
   const card = state.cards[pending.cardId];
   if (!card) return;
   const { faceup, ...origin } = pending;
-  card.hostedCredits = undefined;
+  returnCountersToBank(state, card);
   if (optionId.startsWith("marilyn-rd:")) {
     moveCard(state, card.id, "corp:rd");
     card.faceup = false;

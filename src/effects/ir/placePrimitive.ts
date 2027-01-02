@@ -131,6 +131,12 @@ export type PlacePrimitive =
        * advanced (CR 1.18.1), which placing alone is not (CR 1.18.2).
        */
       advance?: boolean;
+      /**
+       * Red Planet Couriers: the counters are not from the bank. Every
+       * advancement counter on the Corp's other installed cards moves here
+       * (CR 1.9.2b); `amount` is the total, for the log.
+       */
+      moveFromInstalled?: boolean;
       then?: Effect;
     }
   | {

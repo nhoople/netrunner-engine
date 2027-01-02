@@ -34,23 +34,23 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | Section | Title | Owner | Split subrules | `src/` cites | Test cites | Test files |
 |---|---|---|---|---|---|---|
 | 1.1 | General | reference |  | 6 | 10 | 5 |
-| 1.2 | Golden Rules | reference |  | 279 | 1168 | 306 |
+| 1.2 | Golden Rules | reference |  | 280 | 1167 | 306 |
 | 1.3 | Symbols | reference |  | 0 | 1 | 1 |
 | 1.4 | Deck Construction | area 16 |  | 7 | 56 | 10 |
 | 1.5 | Extra Cards | area 16 |  | 38 | 66 | 17 |
 | 1.6 | Starting the Game | area 16 |  | 66 | 94 | 30 |
 | 1.7 | Ending the Game | area 16 |  | 35 | 101 | 36 |
 | 1.8 | Cards | reference |  | 50 | 105 | 42 |
-| 1.9 | Counters and Tokens | area 12 |  | 21 | 99 | 29 |
+| 1.9 | Counters and Tokens | area 12 |  | 33 | 106 | 31 |
 | 1.10 | Credits | area 15 |  | 72 | 422 | 74 |
 | 1.11 | Clicks | area 11 |  | 38 | 80 | 20 |
-| 1.12 | Objects | area 2 |  | 87 | 257 | 86 |
-| 1.13 | Host, Hosted, and Hosting | area 1 |  | 167 | 410 | 118 |
+| 1.12 | Objects | area 2 |  | 93 | 264 | 87 |
+| 1.13 | Host, Hosted, and Hosting | area 1 |  | 168 | 414 | 119 |
 | 1.14 | Ownership and Control | area 11 |  | 117 | 379 | 141 |
 | 1.15 | Targets | area 11 |  | 89 | 555 | 160 |
-| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 508 | 1894 | 348 |
-| 1.17 | Score, Scoring and Stealing | area 11 |  | 47 | 135 | 56 |
-| 1.18 | Advancing Cards | area 12 |  | 29 | 166 | 48 |
+| 1.16 | Costs | area 11 | 1.16.6b → area 5 | 509 | 1894 | 348 |
+| 1.17 | Score, Scoring and Stealing | area 11 |  | 49 | 138 | 57 |
+| 1.18 | Advancing Cards | area 12 |  | 30 | 166 | 48 |
 | 1.19 | Trashing | area 1 |  | 129 | 111 | 63 |
 | 1.20 | Memory | area 6 |  | 1 | 43 | 12 |
 | 1.21 | Card Visibility | area 4 |  | 200 | 717 | 204 |
@@ -119,29 +119,29 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 8.5 | Installing and Uninstalling Cards | area 5 | 8.5.1b → area 2; 8.5.4 → area 6; 8.5.6c → area 6; 8.5.8 → area 2; 8.5.10 → area 2 | 491 | 1717 | 267 |
 | 8.6 | Playing Events and Operations | area 11 |  | 127 | 237 | 62 |
 | 8.7 | Searching for Cards | area 13 |  | 251 | 578 | 84 |
-| 8.8 | Swapping Cards | area 3 |  | 103 | 250 | 48 |
+| 8.8 | Swapping Cards | area 3 |  | 103 | 257 | 49 |
 | 9.1 | General | fidelity |  | 167 | 523 | 139 |
 | 9.2 | Timing and Priority | fidelity |  | 251 | 756 | 200 |
 | 9.3 | Interpreting Card Text | fidelity |  | 101 | 275 | 104 |
-| 9.4 | Static Abilities | standardization |  | 11 | 73 | 16 |
-| 9.5 | Paid Abilities | area 11 |  | 153 | 163 | 62 |
-| 9.6 | Conditional Abilities | fidelity |  | 322 | 856 | 192 |
+| 9.4 | Static Abilities | standardization |  | 12 | 73 | 16 |
+| 9.5 | Paid Abilities | area 11 |  | 152 | 162 | 61 |
+| 9.6 | Conditional Abilities | fidelity |  | 324 | 857 | 193 |
 | 9.7 | Play Abilities | area 11 |  | 4 | 9 | 2 |
 | 9.8 | Subroutines | area 11 |  | 55 | 128 | 24 |
 | 9.9 | Interrupts and Replacement Effects | fidelity |  | 255 | 466 | 103 |
-| 9.10 | Lingering Effects | standardization |  | 93 | 97 | 35 |
+| 9.10 | Lingering Effects | standardization |  | 96 | 97 | 35 |
 | 9.11 | Identifying Instructions | fidelity |  | 50 | 157 | 62 |
-| 9.12 | Other Rules and Terminology | standardization |  | 208 | 741 | 165 |
+| 9.12 | Other Rules and Terminology | standardization |  | 209 | 742 | 166 |
 | 10.1 | General | reference |  | 28 | 77 | 37 |
 | 10.2 | Information | area 4 |  | 467 | 1832 | 326 |
-| 10.3 | Checkpoints | fidelity |  | 305 | 492 | 130 |
+| 10.3 | Checkpoints | fidelity |  | 314 | 491 | 130 |
 | 10.4 | Damage | area 9 |  | 49 | 166 | 66 |
 | 10.5 | Tags | area 15 |  | 23 | 67 | 22 |
-| 10.6 | Bad Publicity | area 15 |  | 16 | 100 | 32 |
+| 10.6 | Bad Publicity | area 15 |  | 16 | 101 | 33 |
 | 10.7 | Link | area 15 |  | 1 | 27 | 4 |
 | 10.8 | Traces | area 11 |  | 54 | 273 | 64 |
-| 10.9 | Load and Empty | area 15 |  | 8 | 52 | 12 |
-| 10.10 | Charge | area 15 |  | 9 | 51 | 10 |
+| 10.9 | Load and Empty | area 15 |  | 10 | 52 | 12 |
+| 10.10 | Charge | area 15 |  | 9 | 49 | 9 |
 | 10.11 | Mark | area 15 |  | 11 | 26 | 8 |
 | 10.12 | Sabotage | area 15 |  | 30 | 96 | 19 |
 | 10.13 | Dividends | area 15 |  | 11 | 26 | 9 |

@@ -5,7 +5,7 @@
  * procedure (CR 8.5.16), and every offer asks `runnerEffectCanInstall`, so
  * a card is offered exactly when it can be installed.
  */
-import { removePowerCounters } from "../../state/counters/powerCounters.js";
+import { removeCounters } from "../../state/counters/counters.js";
 import { gripRevealed } from "../../state/cardFlags/cardDeclarations.js";
 import type { GameState } from "../../state/types/game.js";
 import { type EffectCtx, type EvalResult, evalEffect } from "../eval.js";
@@ -553,7 +553,7 @@ export function applyRunnerInstallFromGripKinds(
           `Chatterjee University — no program in grip can be installed.`,
         );
         if ((source.powerCounters ?? 0) > 0) {
-          removePowerCounters(state, source, 1);
+          removeCounters(state, source.id, "power", 1);
           log(state, `Chatterjee University — remove 1 power counter.`);
         }
       }
@@ -563,7 +563,7 @@ export function applyRunnerInstallFromGripKinds(
     case "install_chatterjee_program_resolve": {
       if (!source) return { ok: true };
       if ((source.powerCounters ?? 0) > 0) {
-        removePowerCounters(state, source, 1);
+        removeCounters(state, source.id, "power", 1);
         log(state, `Chatterjee University — remove 1 power counter.`);
       }
       return evalEffect(

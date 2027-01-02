@@ -284,10 +284,25 @@ export function blankAbilitiesUntilCorpTurnEnd(
   state: GameState,
   args: { createdBy: string; cardId: string },
 ): void {
+  blankAbilities(state, { ...args, duration: { kind: "turn", side: "corp" } });
+}
+
+/** Blank abilities for the remainder of this turn (Dr. Lovegood; CR 9.10.1). */
+export function blankAbilitiesThisTurn(
+  state: GameState,
+  args: { createdBy: string; cardId: string },
+): void {
+  blankAbilities(state, { ...args, duration: { kind: "turn" } });
+}
+
+function blankAbilities(
+  state: GameState,
+  args: { createdBy: string; cardId: string; duration: LingeringDuration },
+): void {
   if (!state.cards[args.cardId]) return;
   addLingeringEffect(state, {
     createdBy: args.createdBy,
-    duration: { kind: "turn", side: "corp" },
+    duration: args.duration,
     kind: LINGERING_KIND_ABILITY_BLANK,
     payload: { cardId: args.cardId },
   });

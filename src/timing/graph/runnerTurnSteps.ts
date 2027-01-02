@@ -406,6 +406,9 @@ export const RUNNER_TURN_STEP_DEFS: Record<string, TimingStepDef> = {
             mandatory: true,
             effect: { op: "do", action: { kind: "trash_self" } },
             logLine: `${card.title} becomes pending — turn end (trash unless successful run).`,
+            // A delayed ability: it resolves even after Algernon is blanked
+            // (CR 9.6.13, 9.10.1).
+            independentOfSource: true,
           });
         }
         // London Library: trash all programs hosted when Runner turn ends.

@@ -15,6 +15,18 @@ import type { CardTriggerHooks } from "./cardHooks.js";
 import type { ServerId } from "./servers.js";
 import type { CardType, Side, ZoneId } from "./shared.js";
 
+/**
+ * Where a card keeps its counters of each type (CR 1.9.1). Only
+ * `state/counters/counters.ts` writes them.
+ */
+export type CounterField =
+  | "advancementCounters"
+  | "powerCounters"
+  | "virusCounters"
+  | "agendaCounters"
+  | "badPublicityCounters"
+  | "hostedCredits";
+
 /** The kinds of counter a card is loaded with (CR 10.9.1). */
 export type LoadedCounter =
   "hostedCredits" | "powerCounters" | "badPublicityCounters";

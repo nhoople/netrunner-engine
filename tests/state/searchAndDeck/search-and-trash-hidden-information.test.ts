@@ -203,10 +203,7 @@ describe("a paid ability's effect waits for a choice its trash cost triggered (C
     expect(optionIds(s).some((id) => id.startsWith("alexa:"))).toBe(true);
   });
 
-  // Filed under area 2 (trash procedure): Ob's trigger checkpoint runs
-  // inside the trash cost, before the advancement counters are set aside,
-  // so they are lost whatever Ob finds (CR 10.3.4, 9.5.5).
-  it.skip("with Ob Superheavy Logistics, Reconstruction Contract still moves its advancements after Ob's search (filed, area 12, CR 10.3.4: the trash's checkpoint runs before the cost is paid)", () => {
+  it("with Ob Superheavy Logistics, Reconstruction Contract still moves its advancements after Ob's search (CR 10.3.4)", () => {
     let s = corpTurnAt(fresh(), 5);
     setIdentity(s, "corp", "ob-superheavy-logistics-extract-export-excel");
     const rc = installRoot(s, "reconstruction-contract", "rc-1", true);
@@ -222,8 +219,8 @@ describe("a paid ability's effect waits for a choice its trash cost triggered (C
     for (let i = 0; i < 6 && s.pendingChoice; i++) {
       const ids = optionIds(s);
       const id =
+        ids.find((x) => x === "rc:iw-1:2") ??
         ids.find((x) => x.includes("iw-1")) ??
-        ids.find((x) => /(^|:)2$/.test(x)) ??
         ids[0]!;
       s = must(s, { type: "choose_option", optionId: id });
     }

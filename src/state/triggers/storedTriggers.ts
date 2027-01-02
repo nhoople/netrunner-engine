@@ -2,6 +2,7 @@
  * Conditional abilities whose card data is loaded and whose moment is a
  * shared procedure: the ability becomes pending when that moment happens.
  */
+import { rootServerOf } from "../hostingAndTrash/host.js";
 import {
   effectResolutionBlocked,
   windowStillResolving,
@@ -27,7 +28,6 @@ import type {
   PendingAbilityPayload,
   StoredConditionalEffectKey,
 } from "../types/pendingAbilities.js";
-import type { ServerId } from "../types/servers.js";
 import type { Side } from "../types/shared.js";
 import { CR } from "../../timing/labels.js";
 import { openPendingChoose } from "./pendingChoice.js";
@@ -341,7 +341,8 @@ export function resolveStoredOrInlineConditionalInstance(
     completePendingAbility(state, pendingId, "cancelled");
     return false;
   }
-  if (abilitiesSuppressed(state, inst.sourceId)) {
+  // A delayed one exists without its source (CR 9.6.13, 9.10.1).
+  if (!inst.independentOfSource && abilitiesSuppressed(state, inst.sourceId)) {
     completePendingAbility(state, pendingId, "cancelled");
     const title = state.cards[inst.sourceId]?.title ?? inst.sourceId;
     log(
@@ -624,28 +625,36 @@ export function fireExposeWhileInstalled(
   }
 }
 
-export function fireFirstAdvancementOnServer(
+/**
+ * NeoTokyo Grid: "The first time each turn an advancement counter is placed on
+ * a card in the root of this server". However it was placed: by advancing,
+ * by an ability, or moved there (CR 1.9.2b). It resolves at the next
+ * checkpoint (CR 10.3.1). `placeCounters` calls this for every advancement
+ * counter.
+ */
+export function noteAdvancementPlacedInRoot(
   state: GameState,
-  serverId: ServerId,
+  card: CardInstance,
 ): void {
-  const server = state.servers[serverId];
-  if (!server) return;
-  const items: StoredConditionalMark[] = [];
-  for (const id of [...server.root]) {
-    const card = state.cards[id];
-    if (!card?.rezzed || !card.onFirstAdvancementOnServerThisTurn) continue;
-    items.push({
-      abilityKey: "on-first-advancement-on-server",
-      sourceId: id,
-      controller: "corp",
-      mandatory: true,
-      effectKey: "onFirstAdvancementOnServerThisTurn",
-      logLine: `${card.title} becomes pending — first advancement on this server this turn (CR ${CR.advancing.number}).`,
-    });
-  }
-  noteStoredConditionals(state, items);
-  if ((state.turn.storedConditionalPending ?? []).length > 0) {
-    checkpointAfterInstruction(state, "advance.firstOnServer");
+  const serverId = rootServerOf(state, card.id);
+  if (!serverId) return;
+  const before = state.turn.advancementPlacedInRootOf ?? [];
+  if (before.includes(serverId)) return;
+  state.turn.advancementPlacedInRootOf = [...before, serverId];
+  for (const id of state.servers[serverId]!.root) {
+    if (!installedAbilitiesActive(state, id)) continue;
+    const grid = state.cards[id]!;
+    if (!grid.onFirstAdvancementOnServerThisTurn) continue;
+    noteStoredConditionals(state, [
+      {
+        sourceId: id,
+        abilityKey: "on-first-advancement-on-server",
+        effectKey: "onFirstAdvancementOnServerThisTurn",
+        controller: "corp",
+        mandatory: true,
+        logLine: `${grid.title} becomes pending — first advancement counter placed in this server's root this turn (CR ${CR.advancing.number}).`,
+      },
+    ]);
   }
 }
 

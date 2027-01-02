@@ -1017,7 +1017,7 @@ Card counts are from cards `v1.148.10` (2016 cards).
 | `place_advancement_on_self` | `amount?: number` | 1 | card |
 | `place_advancement_resolve` | `cardId: string` | 0 | engine |
 | `place_advancements` | `amount: number`, `amountIsPlayCostX?: boolean`, `preferNotInstalledThisTurn?: boolean`, `sameServerRootAsSource?: boolean`, `anyCard?: boolean`, `sameServerRootOrIceAsSource?: boolean`, `onlyIceProtectingSourceServerWithNoAdvancements?: boolean`, `onlyIceProtectingSourceServer?: boolean`, `bonusAmountIfNoCorpInstallFromHqThisTurn?: number`, `excludeSelf?: boolean`, `anyInstalledIce?: boolean`, `onlyRemoteRoot?: boolean`, `thenMayScore?: boolean`, `then?: Effect`, `pick?: "choose"`, `targetId?: string`, `cannotScoreTargetThisTurn?: boolean`, `unrezzedOnly?: boolean`, `faceupOnly?: boolean` | 32 | card, engine |
-| `place_advancements_on` | `cardId: string`, `amount: number`, `cannotScoreTargetThisTurn?: boolean`, `advance?: boolean`, `then?: Effect` | 0 | engine |
+| `place_advancements_on` | `cardId: string`, `amount: number`, `cannotScoreTargetThisTurn?: boolean`, `advance?: boolean`, `moveFromInstalled?: boolean`, `then?: Effect` | 0 | engine |
 | `place_advancements_on_forfeit` | `agendaPoints?: number` | 0 | engine |
 | `place_advancements_on_self_per_faceup_archive_types` | `base?: number` | 1 | card |
 | `place_advancements_on_up_to` | `amountEach: number`, `maxCards: number` | 2 | card |

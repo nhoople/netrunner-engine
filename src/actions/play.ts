@@ -1,6 +1,7 @@
 /**
  * Playing an operation or an event, including the Patchwork discount.
  */
+import { placeCounters } from "../state/counters/counters.js";
 import { gainCredits } from "../state/keywordsAndCredits/gainCredits.js";
 import { loadCounters } from "../state/keywordsAndCredits/loadAndEmpty.js";
 import { badPublicityConsidered } from "../state/keywordsAndCredits/badPublicity.js";
@@ -1060,7 +1061,7 @@ export function playEvent(
   }
   if (
     card.playRequiresVirusCounterPlacedOnProgramThisTurn &&
-    (state.turn.programsWithVirusPlacedThisTurn?.length ?? 0) === 0
+    state.turn.programsWithVirusPlacedThisTurn.length === 0
   ) {
     return fail(
       "Play requires placing a virus counter on a program this turn.",
@@ -1253,7 +1254,7 @@ export function playEvent(
       const rigCard = state.cards[id];
       const n = rigCard?.hostedCreditsOnRunEventPlay;
       if (!n) continue;
-      rigCard.hostedCredits = (rigCard.hostedCredits ?? 0) + n;
+      placeCounters(state, rigCard.id, "credit", n);
       log(
         state,
         `${rigCard.title} — place ${n}¢ (run event played) → ${rigCard.hostedCredits}.`,
@@ -1281,7 +1282,7 @@ export function playEvent(
       const rigCard = state.cards[id];
       const n = rigCard?.hostedCreditsOnFirstEventPlayOncePerTurn;
       if (!n) continue;
-      rigCard.hostedCredits = (rigCard.hostedCredits ?? 0) + n;
+      placeCounters(state, rigCard.id, "credit", n);
       log(
         state,
         `${rigCard.title} — place ${n}¢ (first event this turn) → ${rigCard.hostedCredits}.`,

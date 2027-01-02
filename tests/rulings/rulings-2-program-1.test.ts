@@ -14,6 +14,7 @@
  * a credit pool is set directly only where how it got there is not what
  * the test is about, and each such line says so.
  */
+import { placeCounters } from "../../src/state/counters/counters.js";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -1466,29 +1467,51 @@ describe("program rulings, batch program-1 (TL-rulings-2)", () => {
 
   // --- Mammon -----------------------------------------------------------
 
-  it.skip("Mammon: resolved before Dr. Lovegood blanks it at the start of the turn, its counters stay after the discard phase (ruling 1; filed, area 12, CR 1.2.1: its counters are lost after Dr. Lovegood blanks it)", () => {
+  it("Mammon: when Dr. Lovegood blanks it, the counters already on it stay after the discard phase, and go at the end of the next one (ruling 1; CR 9.12.1d)", () => {
+    let s = newGame({ grip: ["mammon", "dr-lovegood"] });
+    s = endTurn(s);
+    s.runner.credits = 15; // install costs
+    s = runnerInstall(s, "mammon-1");
+    s = runnerInstall(s, "dr-lovegood-1");
+    s = toRunnerTurnBegin(endTurn(s));
+    // What Mammon's own ability pays for. The engine does not offer it (the
+    // next test), so the counters are placed here.
+    placeCounters(s, "mammon-1", "power", 3);
+    const blankMammon = (from: GameState, target: string): GameState => {
+      for (let i = 0; i < 8 && from.pendingChoice; i++) {
+        from = choose(
+          from,
+          from.pendingChoice.sourceId === "dr-lovegood-1"
+            ? `love:${target}`
+            : choiceIds(from)[0]!,
+        );
+        from = drive(from, (x) => x.timingKey === "runner.takeAction");
+      }
+      return from;
+    };
+    s = blankMammon(s, "mammon-1");
+    s = endTurn(s);
+    expect(s.cards["mammon-1"]!.powerCounters).toBe(3);
+
+    // The blank ended with that turn: the next one takes them.
+    s = blankMammon(toRunnerTurnBegin(s), "dr-lovegood-1");
+    expect(s.cards["mammon-1"]!.powerCounters).toBe(3);
+    s = endTurn(s);
+    expect(s.cards["mammon-1"]!.powerCounters ?? 0).toBe(0);
+  });
+
+  it.skip("Mammon: when the Runner's turn begins, its ability becomes pending and the Runner may order it with Dr. Lovegood's (filed, area 11, CR 9.6.9a)", () => {
     let s = newGame({ grip: ["mammon", "dr-lovegood"] });
     s = endTurn(s);
     s.runner.credits = 15; // install costs and credits to spend on Mammon
     s = runnerInstall(s, "mammon-1");
     s = runnerInstall(s, "dr-lovegood-1");
     s = toRunnerTurnBegin(endTurn(s));
-    for (let i = 0; i < 8 && s.pendingChoice; i++) {
-      const source = s.pendingChoice.sourceId;
-      const ids = choiceIds(s);
-      if (ids.some((id) => id.startsWith("trigger:"))) {
-        s = resolveFirst(s, "Mammon");
-      } else if (source === "dr-lovegood-1") {
-        s = choose(s, "love:mammon-1");
-      } else if (source === "mammon-1") {
-        s = choose(s, ids.find((id) => id.includes("3")) ?? ids.at(-1)!);
-      } else {
-        s = choose(s, ids[0]!);
-      }
-      s = drive(s, (x) => x.timingKey === "runner.takeAction");
-    }
-    s = endTurn(s);
-    expect(s.cards["mammon-1"]?.powerCounters ?? 0).toBe(3);
+    expect(
+      (s.pendingChoice?.options ?? []).filter((o) =>
+        o.id.startsWith("trigger:"),
+      ),
+    ).toHaveLength(2);
   });
 
   // --- Mass-Driver ------------------------------------------------------

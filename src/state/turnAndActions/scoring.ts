@@ -1,5 +1,6 @@
 /** Agenda scoring / stealing and game-end checks. */
 
+import { placeCounters, removeCounters } from "../counters/counters.js";
 import {
   badPublicityConsidered,
   noteHostedBadPublicityTakenOnUninstall,
@@ -234,9 +235,8 @@ export function scoreAgenda(state: GameState, cardId: string): void {
   card.scoredFromServerId = serverId as import("../types/servers.js").ServerId;
   card.scoredThisTurn = true;
   onAgendaScored(state, card);
-  // Hosted advancement counters are removed when the agenda is scored
-  // (CR 10.13.2.ex1).
-  card.advancementCounters = 0;
+  // Its advancement counters return to the bank (CR 1.17.5, 10.13.2.ex1).
+  removeCounters(state, cardId, "advancement", "all");
   log(
     state,
     `Corp scores ${card.title} for ${card.agendaPoints ?? 0} points (CR ${CR.scoringAgenda.number}).`,
@@ -259,13 +259,15 @@ export function stealAgenda(state: GameState, cardId: string): void {
       `vacheron:${cardId}`,
     );
     if (vacheronApplied) {
-      card.agendaCounters = 4;
+      placeCounters(state, cardId, "agenda", 4);
     }
   }
   // Remove from wherever it lives
   removeCardFromCurrentZone(state, cardId);
   state.runner.scoreArea.push(cardId);
   card.zone = "runner:score";
+  // Its advancement counters return to the bank (CR 1.17.5).
+  removeCounters(state, cardId, "advancement", "all");
   markFaceupWithoutRez(card);
   if (state.run) {
     dropCandidate(state, cardId);

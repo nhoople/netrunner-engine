@@ -921,13 +921,13 @@ describe("ZATO City Grid (CR 6.2.7c, 8.5.10, 9.1.4)", () => {
       (id) => zone(s, id) !== "runner:heap",
     );
 
-  it.skip("ZATO City Grid: Colossus trashed with 3 advancement counters has none as its first subroutine resolves, so it gives 1 tag (ruling 7; filed, area 12, CR 10.3.1g, 10.3.4: the subroutine still counts the 3 counters and gives 2 tags)", () => {
+  it("ZATO City Grid: Colossus trashed with 3 advancement counters has none as its first subroutine resolves, so it gives 1 tag (ruling 7; CR 10.3.1g, 10.3.4)", () => {
     const s = goOn(trashFor(atColossus(), "colossus-1", 0), jackOut);
     expect(jackOut(s)).toBe(true);
     expect(s.runner.tags).toBe(1);
   });
 
-  it.skip("ZATO City Grid: Colossus trashed with 3 advancement counters for its second subroutine trashes 1 program and no resource (ruling 7; filed, area 12, CR 10.3.1g, 10.3.4: the subroutine still counts the 3 counters and a resource is trashed too)", () => {
+  it("ZATO City Grid: Colossus trashed with 3 advancement counters for its second subroutine trashes 1 program and no resource (ruling 7; CR 10.3.1g, 10.3.4)", () => {
     const s = finish(
       trashFor(atColossus(), "colossus-1", 1),
       ["corroder-1", "daily-casts-1"],

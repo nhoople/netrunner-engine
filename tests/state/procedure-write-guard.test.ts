@@ -22,8 +22,10 @@
  * may write it, and each area removes its own entries from the baseline.
  *
  * Credits are paid and lost only by src/state/keywordsAndCredits/spendCredits.ts
- * (CR 1.10.3b, 1.10.3c). The credit writes left in the baseline set a card's
- * credits as it is placed, refilled, moved or uninstalled, or begin a game.
+ * (CR 1.10.3b, 1.10.3c). The credit writes left in the baseline begin a game.
+ *
+ * Counters on a card, of every type and the credits hosted there too, are
+ * placed, moved and removed only by src/state/counters/counters.ts (CR 1.9.2).
  *
  * The allowlist names the helper modules. A Phase 3 area adds its helper
  * module here, from its area folder (`src/state/<area>/<procedure>.ts`), and
@@ -36,6 +38,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  COUNTER_PROPERTIES,
   countWrites,
   CREDIT_PROPERTIES,
   ROOT,
@@ -70,9 +73,9 @@ const LOCATION_PROPERTIES: readonly string[] = [
 const OWN_PROCEDURE_ONLY: readonly string[] = [
   ...LOCATION_PROPERTIES,
   ...CREDIT_PROPERTIES,
+  ...COUNTER_PROPERTIES,
   "tags",
   "badPublicity",
-  "powerCounters",
   "clicks",
 ];
 
@@ -123,9 +126,9 @@ const ALLOWLIST: Array<{
     why: "the one way the Corp takes, removes, hosts or starts with bad publicity (CR 10.6.1)",
   },
   {
-    path: "src/state/counters/powerCounters.ts",
-    properties: ["powerCounters"],
-    why: "placePowerCounters and removePowerCounters, the one way power counters come and go (CR 10.10.1)",
+    path: "src/state/counters/counters.ts",
+    properties: [...COUNTER_PROPERTIES, "recurringCredits"],
+    why: "placeCounters, removeCounters and moveCounters, the one way counters of any type come and go (CR 1.9.2); a card's recurring credits return to the bank with them (CR 1.12.1)",
   },
   {
     path: "src/state/turnAndActions/break.ts",
@@ -134,8 +137,8 @@ const ALLOWLIST: Array<{
   },
   {
     path: "src/state/uninstallAndPosition/uninstall.ts",
-    properties: [...ALL_BUT_LOCATION, "powerCounters"],
-    why: "the uninstall helper (area 2); clearCounters returns a card's counters to the bank (CR 1.12.1)",
+    properties: ALL_BUT_LOCATION,
+    why: "the uninstall helper (area 2)",
   },
   {
     path: "src/state/uninstallAndPosition/rearrange.ts",
@@ -314,7 +317,7 @@ describe("procedure write guard (CR audit Phase 2)", () => {
     const credit = scanDirectWrites(SAMPLE).filter((w) =>
       CREDIT_PROPERTIES.includes(w.property),
     );
-    // The payments and the gain, and not the placement on a card.
+    // The payments and the gain.
     expect(credit.map((w) => w.property)).toEqual([
       "credits",
       "recurringCredits",
@@ -330,7 +333,10 @@ describe("procedure write guard (CR audit Phase 2)", () => {
           : []),
         // Placing and refilling them is not paying (CR 1.10.5a).
         ...(w.property === "recurringCredits"
-          ? ["src/state/keywordsAndCredits/recurringCredits.ts"]
+          ? [
+              "src/state/keywordsAndCredits/recurringCredits.ts",
+              "src/state/counters/counters.ts",
+            ]
           : []),
       ]);
     }
@@ -376,27 +382,28 @@ describe("procedure write guard (CR audit Phase 2)", () => {
     ).toEqual([]);
   });
 
-  it("power counters placed or removed outside powerCounters.ts fail the guard (CR 10.10.1, 1.12.1)", () => {
-    const placed = scanDirectWrites(SAMPLE).filter(
-      (w) => w.property === "powerCounters",
+  it("a counter of any type placed or removed outside counters.ts fails the guard, even in a helper module or through a computed key (CR 1.9.2, 1.12.1)", () => {
+    const placed = scanDirectWrites(SAMPLE).filter((w) =>
+      COUNTER_PROPERTIES.includes(w.property),
     );
-    expect(placed.map((w) => w.text)).toEqual([
-      'state.cards["sample"]!.powerCounters = (state.cards["sample"]!.powerCounters ?? 0) + 1',
-      'state.cards["sample"]!.powerCounters = 0',
-    ]);
-    // Uninstalling a card returns its counters to the bank (CR 1.12.1).
-    expect(
-      ALLOWLIST.filter((a) => allowed(a.path, "powerCounters")).map(
-        (a) => a.path,
-      ),
-    ).toEqual([
-      "src/state/counters/powerCounters.ts",
-      "src/state/uninstallAndPosition/uninstall.ts",
-    ]);
+    const byHand = (property: string): string[] => [
+      `card.${property} = (card.${property} ?? 0) + 1`,
+      `card.${property} = 0`,
+      // `card[key] = 1`, where `key` may be any of the six.
+      "card[key] = 1",
+    ];
+    for (const property of COUNTER_PROPERTIES) {
+      expect(
+        placed.filter((w) => w.property === property).map((w) => w.text),
+      ).toEqual(byHand(property));
+      expect(
+        ALLOWLIST.filter((a) => allowed(a.path, property)).map((a) => a.path),
+      ).toEqual(["src/state/counters/counters.ts"]);
+    }
     expect(
       outside
-        .filter((w) => w.property === "powerCounters")
-        .map((w) => `${w.file}:${w.line}`),
+        .filter((w) => COUNTER_PROPERTIES.includes(w.property))
+        .map((w) => `${w.file}:${w.line} ${w.text}`),
     ).toEqual([]);
   });
 

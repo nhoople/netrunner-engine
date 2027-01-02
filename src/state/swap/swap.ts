@@ -27,6 +27,7 @@
  * only through `hostingAndTrash/host.ts`, and the Runner's position only
  * through `uninstallAndPosition/runPosition.ts`.
  */
+import { placeCounters } from "../counters/counters.js";
 import { replaceInPausedDraw } from "../searchAndDeck/pausedDraws.js";
 import { markNotRezzed } from "../rez/active.js";
 import { fireOnFirstRemoteInstallThisTurn } from "../triggers/miscConditionalHooks.js";
@@ -515,7 +516,7 @@ function swapIntoPlay(
   // card is facedown until rezzed (CR 8.8.4a).
   markNotRezzed(innCard);
   innCard.faceup = innCard.side === "runner";
-  if (advancements > 0) innCard.advancementCounters = advancements;
+  placeCounters(state, inn, "advancement", advancements);
   restorePosition();
   log(
     state,

@@ -356,6 +356,34 @@ interface ChooseMulliganEvent {
   take: boolean;
 }
 
+/** The types of counter a card can host (CR 1.9.1). */
+export type CounterType =
+  "advancement" | "power" | "virus" | "agenda" | "bad_publicity" | "credit";
+
+/**
+ * Counters were placed on a card (`placeCounters` in
+ * `state/counters/counters.ts`): from the bank (CR 1.9.2a), or, with `from`,
+ * moved from that card (CR 1.9.2b).
+ */
+interface PlaceCountersEvent {
+  kind: "place_counters";
+  card: string;
+  counter: CounterType;
+  amount: number;
+  from: string | null;
+}
+
+/**
+ * Counters left a card: removed, spent, moved to another card, or returned to
+ * the bank with a card that left play (CR 10.3.1g, 10.3.1l).
+ */
+interface RemoveCountersEvent {
+  kind: "remove_counters";
+  card: string;
+  counter: CounterType;
+  amount: number;
+}
+
 export type GameEvent =
   | EndGameEvent
   | ChooseMulliganEvent
@@ -390,6 +418,8 @@ export type GameEvent =
   | DeclareRunSuccessfulEvent
   | DeclareRunUnsuccessfulEvent
   | BreachServerEvent
-  | EndRunEvent;
+  | EndRunEvent
+  | PlaceCountersEvent
+  | RemoveCountersEvent;
 
 export type GameEventKind = GameEvent["kind"];

@@ -1,10 +1,10 @@
+import { placeCounters } from "../counters/counters.js";
 import type { Side } from "../types/shared.js";
 import {
   interruptPriorityHolder,
   noteActWithInterruptPriority,
   passInterruptPriority,
 } from "../turnAndActions/interruptPriority.js";
-import { placePowerCounters } from "../counters/powerCounters.js";
 import { loseClicks } from "../turnAndActions/clickHooks.js";
 import { creditUseOf } from "../keywordsAndCredits/creditSources.js";
 import { canSpendCredits } from "../keywordsAndCredits/spendCredits.js";
@@ -807,7 +807,7 @@ function sufferPickedDamage(
     );
     const idCard = state.cards[state.corp.identityId];
     if (idCard?.powerCounterOnDamageOrTrashFromHq) {
-      placePowerCounters(state, idCard, 1);
+      placeCounters(state, idCard.id, "power", 1);
       log(
         state,
         `${idCard.title} — place 1 power (damage) → ${idCard.powerCounters}.`,
@@ -817,7 +817,7 @@ function sufferPickedDamage(
     for (const rid of [...state.runner.installed]) {
       const rc = state.cards[rid];
       if (!rc?.placePowerCounterOnSufferAnyDamage) continue;
-      placePowerCounters(state, rc, 1);
+      placeCounters(state, rc.id, "power", 1);
       log(
         state,
         `${rc.title} — place 1 power (suffered damage) → ${rc.powerCounters}.`,

@@ -2,6 +2,7 @@
  * Primitive kinds whose procedure is move.
  * The effect switch in eval.ts dispatches here.
  */
+import { moveCounters } from "../../state/counters/counters.js";
 import { moveCardToRoot } from "../../state/install/installCorp.js";
 import {
   installedCardsCorpCanAdvance,
@@ -170,8 +171,7 @@ export function applyMoveKinds(
         return { ok: true };
       }
       const move = Math.min(action.count ?? max, max);
-      from.advancementCounters = (from.advancementCounters ?? 0) - move;
-      to.advancementCounters = (to.advancementCounters ?? 0) + move;
+      moveCounters(state, from.id, to.id, "advancement", move);
       log(
         state,
         `Move ${move} advancement(s) from ${from.title} to ${to.title}.`,

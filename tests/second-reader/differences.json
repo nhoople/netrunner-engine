@@ -782,21 +782,6 @@
   },
   {
     "batch": "rulings-sample-4",
-    "case": "ob-superheavy-logistics-extract-export-excel#16",
-    "observations": [
-      {
-        "key": "::counters(NGO Front,advancement)",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.11.1a",
-    "note": "The checkpoint comes after a cost is paid, and the counters of a card trashed as a cost are set aside as the cost is paid (9.5.5). Ob Superheavy Logistics' trigger makes fireCardConditional (src/state/triggers/storedTriggers.ts) run a checkpoint inside the trash, in the middle of the cost; its step 10.3.1l returns Reconstruction Contract's counter to the bank before it can be set aside, so the ability moves nothing. Without Ob the counter moves correctly.",
-    "area": "area 11"
-  },
-  {
-    "batch": "rulings-sample-4",
     "case": "ob-superheavy-logistics-extract-export-excel#16#b",
     "observations": [
       {
@@ -808,21 +793,6 @@
     "verdict": "reader-wrong",
     "rule": "9.5.2f",
     "note": "The ruling says Reconstruction Contract's ability cannot be used with no installed card that can be advanced, because it could not change the game state. CR v26.03 has no such rule: 9.5.2f needs only the cost paid and the card's own restrictions. The engine follows the CR and offers the ability. The same open question as spin-doctor#2-b, divert-power#1#b and mitosis#1#b. Settled 2026-12-21: follow the pinned CR (CR 25.04 removed the rule the ruling rests on, docs/cr-removed-rules.md). The expectation was corrected."
-  },
-  {
-    "batch": "rulings-sample-4",
-    "case": "ob-superheavy-logistics-extract-export-excel#18",
-    "observations": [
-      {
-        "key": "::counters(Ice Wall,advancement)",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.11.1a",
-    "note": "Same root as ob-superheavy-logistics-extract-export-excel#16: the checkpoint inside the trash cost returns Reconstruction Contract's counter to the bank, so Ice Wall gets none. The server ceasing to exist and the run ending agree with the ruling.",
-    "area": "area 11"
   },
   {
     "batch": "rulings-sample-4",
@@ -1677,71 +1647,6 @@
   },
   {
     "batch": "area-15",
-    "case": "9.6.5d-lovegood-globalsec",
-    "observations": [
-      {
-        "key": "lovegood::runner.link",
-        "expected": 1,
-        "engine": 2
-      },
-      {
-        "key": "contact::runner.credits",
-        "expected": 1,
-        "engine": 2
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.6.5d",
-    "area": "area 10",
-    "note": "Blanked by Dr. Lovegood first, Access to Globalsec gives no link, so Underworld Contact pays nothing. The engine still counts the link"
-  },
-  {
-    "batch": "area-15",
-    "case": "9.6.10-lovegood-underworld",
-    "observations": [
-      {
-        "key": "done::runner.credits",
-        "expected": 1,
-        "engine": 2
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.6.10",
-    "area": "area 10",
-    "note": "Blanked while its ability waits, Underworld Contact loses that ability. The engine still resolves it"
-  },
-  {
-    "batch": "area-15",
-    "case": "9.6.10-lovegood-daily-casts",
-    "observations": [
-      {
-        "key": "done::runner.credits",
-        "expected": 20,
-        "engine": 22
-      },
-      {
-        "key": "done::counters(Daily Casts,credit)",
-        "expected": 2,
-        "engine": 0
-      },
-      {
-        "key": "done::installed(Daily Casts)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "done::zone(Daily Casts)",
-        "expected": "rig",
-        "engine": "heap"
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "9.6.10",
-    "area": "area 10",
-    "note": "Blanked while its ability waits, Daily Casts loses that ability and keeps 2 credits. The engine takes them and trashes it"
-  },
-  {
-    "batch": "area-15",
     "case": "9.2.8b-marrow-regenesis",
     "observations": [
       {
@@ -2425,36 +2330,6 @@
   },
   {
     "batch": "area-12",
-    "case": "neotokyo-grid-moved",
-    "observations": [
-      {
-        "key": "trick::corp.credits",
-        "expected": 17,
-        "engine": 16
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.9.2b",
-    "area": "area 12",
-    "note": "A counter moved from another card counts as placed, so the Corp gains 1 credit. The engine pays only when the card is advanced."
-  },
-  {
-    "batch": "area-12",
-    "case": "neotokyo-grid-pravdivost",
-    "observations": [
-      {
-        "key": "place::corp.credits",
-        "expected": 20,
-        "engine": 19
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.9.2b",
-    "area": "area 12",
-    "note": "NeoTokyo Grid looks for a counter being placed, not for an advance, so the Corp gains 1 credit. The engine pays nothing."
-  },
-  {
-    "batch": "area-12",
     "case": "singularity-consume",
     "observations": [
       {
@@ -2512,26 +2387,6 @@
     "rule": "9.6.4b",
     "area": "area 12",
     "note": "Each card gets three separate optional chances, so two yeses for each give 2 and 2. The engine asks nothing and gives 3 and 3."
-  },
-  {
-    "batch": "area-12",
-    "case": "surge-simulchip",
-    "observations": [
-      {
-        "key": "simulchip::legal(surge)",
-        "expected": false,
-        "engine": true
-      },
-      {
-        "key": "surge::counters(Datasucker,virus)",
-        "expected": 0,
-        "engine": 2
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.12.2",
-    "area": "area 12",
-    "note": "The reinstalled Datasucker is a new card and has had no counter placed on it this turn. The engine treats it as the old one, and Surge places 2."
   },
   {
     "batch": "area-12",
@@ -2930,66 +2785,6 @@
   },
   {
     "batch": "area-12",
-    "case": "surge-after-move",
-    "observations": [
-      {
-        "key": "surge::legal(surge)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "surge::counters(Imp,virus)",
-        "expected": 5,
-        "engine": 3
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.9.2b",
-    "area": "area 12",
-    "note": "A counter moved from another card counts as placed, so Surge may choose the program. The engine does not let Surge be played."
-  },
-  {
-    "batch": "area-12",
-    "case": "surge-after-friday-chip",
-    "observations": [
-      {
-        "key": "surge::legal(surge)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "surge::counters(Datasucker,virus)",
-        "expected": 3,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.9.2b",
-    "area": "area 12",
-    "note": "A counter moved from another card counts as placed, so Surge may choose the program. The engine does not let Surge be played."
-  },
-  {
-    "batch": "area-12",
-    "case": "surge-after-knobkierie",
-    "observations": [
-      {
-        "key": "surge::legal(surge)",
-        "expected": true,
-        "engine": false
-      },
-      {
-        "key": "surge::counters(Medium,virus)",
-        "expected": 3,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.14.5",
-    "area": "area 12",
-    "note": "The Runner controls Knobkierie and carries out its effect, so the Runner placed the counter and Surge may choose the program. The engine does not let Surge be played."
-  },
-  {
-    "batch": "area-12",
     "case": "trypano-hivemind",
     "observations": [
       {
@@ -3232,51 +3027,6 @@
     "rule": "1.2.2",
     "area": "area 12",
     "note": "The Price of Freedom says the Corp cannot advance cards, and Success advances a card, so it places nothing that turn. The engine lets it advance."
-  },
-  {
-    "batch": "area-12",
-    "case": "film-critic-counter",
-    "observations": [
-      {
-        "key": "host::counters(Hostile Takeover,advancement)",
-        "expected": 0,
-        "engine": 1
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.3.1g",
-    "area": "area 12",
-    "note": "An installed card that becomes hosted here is no longer installed, so the counters on it are trashed. The engine keeps them."
-  },
-  {
-    "batch": "area-12",
-    "case": "cupellation-counters",
-    "observations": [
-      {
-        "key": "host::counters(GRNDL Refinery,advancement)",
-        "expected": 0,
-        "engine": 2
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.3.1g",
-    "area": "area 12",
-    "note": "An installed card that becomes hosted here is no longer installed, so the counters on it are trashed. The engine keeps them."
-  },
-  {
-    "batch": "area-12",
-    "case": "couriers-no-target",
-    "observations": [
-      {
-        "key": "play-couriers::counters(PAD Campaign,advancement)",
-        "expected": 1,
-        "engine": 0
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "1.2.4",
-    "area": "area 12",
-    "note": "With no card to move the counter to, the move cannot happen and the counter stays on PAD Campaign. The engine removes it and it is lost."
   },
   {
     "batch": "area-12",
@@ -3569,21 +3319,6 @@
     "rule": "9.6.2",
     "area": "area 12",
     "note": "Each copy has its own ability, so one batch of meat damage gives two offers. The engine opens the first and stops."
-  },
-  {
-    "batch": "area-12",
-    "case": "cupellation-power-counters",
-    "observations": [
-      {
-        "key": "host::counters(Rex Campaign,power)",
-        "expected": 0,
-        "engine": 3
-      }
-    ],
-    "verdict": "engine-wrong",
-    "rule": "10.3.1g",
-    "area": "area 12",
-    "note": "An installed card that becomes hosted here is no longer installed, so the counters on it are trashed. The engine keeps them."
   },
   {
     "batch": "area-12",
