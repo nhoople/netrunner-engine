@@ -407,7 +407,7 @@ describe("counters on a card that is hosted, moved from or uninstalled (CR 1.13.
     return s;
   }
 
-  it.skip("Red Planet Couriers with no installed card that can be advanced moves nothing: PAD Campaign keeps its counter (filed, area 12, CR 1.2.4, 1.15.2e: the counter is removed)", () => {
+  it("Red Planet Couriers with no installed card that can be advanced moves nothing: PAD Campaign keeps its counter (CR 1.2.4, 1.15.2e)", () => {
     expect(adv(couriers(false), PAD)).toBe(1);
   });
 
