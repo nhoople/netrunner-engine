@@ -3,6 +3,7 @@
  * from another number stay in eval.ts.
  */
 import {
+  countersOn,
   placeCounters,
   removeCounters,
 } from "../../state/counters/counters.js";
@@ -73,7 +74,7 @@ export function applyCounterPrimitive(
       const removed = removeCounters(state, sourceId, "agenda", action.amount);
       log(
         state,
-        `Remove ${removed} agenda counter(s) from ${source.title} → ${source.agendaCounters}.`,
+        `Remove ${removed} agenda counter(s) from ${source.title} → ${countersOn(state, sourceId, "agenda")}.`,
       );
       return { ok: true };
     }
@@ -81,7 +82,7 @@ export function applyCounterPrimitive(
       const rem = removeCounters(state, source.id, "power", action.amount);
       log(
         state,
-        `Remove ${rem} power counter(s) from ${source.title} → ${source.powerCounters}.`,
+        `Remove ${rem} power counter(s) from ${source.title} → ${countersOn(state, source.id, "power")}.`,
       );
       if (source.strengthPerPowerCounter && rem > 0) {
         log(

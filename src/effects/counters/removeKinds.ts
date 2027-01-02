@@ -2,7 +2,7 @@
  * Primitive kinds whose procedure is remove.
  * The effect switch in eval.ts dispatches here.
  */
-import { removeCounters } from "../../state/counters/counters.js";
+import { countersOn, removeCounters } from "../../state/counters/counters.js";
 import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import type { EffectCtx, EvalResult } from "../eval.js";
 import type { Effect } from "../ir/effect.js";
@@ -25,7 +25,7 @@ export function applyRemoveKinds(
       const removed = removeCounters(state, sourceId, "virus", action.amount);
       log(
         state,
-        `Remove ${removed} virus counter(s) from ${source.title} → ${source.virusCounters}.`,
+        `Remove ${removed} virus counter(s) from ${source.title} → ${countersOn(state, sourceId, "virus")}.`,
       );
       return { ok: true };
     }
@@ -199,7 +199,7 @@ export function applyRemoveKinds(
       const removed = removeCounters(state, card.id, "virus", action.amount);
       log(
         state,
-        `${source.title} — remove ${removed} virus from ${card.title} → ${card.virusCounters}.`,
+        `${source.title} — remove ${removed} virus from ${card.title} → ${countersOn(state, card.id, "virus")}.`,
       );
       if (action.remaining <= 0) {
         return applyPrimitive(ctx, {

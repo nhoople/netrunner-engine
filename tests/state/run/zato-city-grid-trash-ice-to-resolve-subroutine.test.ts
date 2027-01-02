@@ -11,6 +11,9 @@
  *   is gained by the Corp's ice, so the Corp chooses the subroutine and
  *   whether to trash.
  * - CR 1.19.1: trashed ice goes to Archives.
+ * - CR 10.3.4: an ability that the cost triggers (Ob Superheavy Logistics:
+ *   "When you trash a rezzed card, ... you may search R&D for 1 card") resolves
+ *   before the subroutine does.
  */
 import { describe, expect, it } from "vitest";
 import type { GameState, ServerId } from "../../../src/index.js";
@@ -30,8 +33,11 @@ import { expectStateDelta, snapshot } from "../../effects/kind-coverage.js";
  * Server 1. Runner turn 1: the Runner runs Server 1, the Corp rezzes Enigma
  * on approach, and the Runner encounters it.
  */
-function atEncounter(): { s: GameState; server: ServerId } {
-  let s = newGame({ hq: ["zato-city-grid", "enigma"] });
+function atEncounter(deal: { corpIdentity?: string; rd?: string[] } = {}): {
+  s: GameState;
+  server: ServerId;
+} {
+  let s = newGame({ hq: ["zato-city-grid", "enigma"], ...deal });
   s = corpInstall(s, "zato-city-grid-1", "new");
   const server = serverOf(s, "zato-city-grid-1");
   s = rez(s, "zato-city-grid-1");
@@ -82,5 +88,65 @@ describe("ZATO City Grid: the Corp chooses a subroutine and may trash the ice to
     expect(s.runner.clicks).toBe(open.runner.clicks);
     expect(s.run?.phase).toBe("encounter_ice");
     expect(s.run?.position).toBe(0);
+  });
+
+  it("Ob Superheavy Logistics searches for the trashed Enigma first, and only then does the Runner lose the click (CR 10.3.4)", () => {
+    const { s: open } = atEncounter({
+      corpIdentity: "ob-superheavy-logistics-extract-export-excel",
+      rd: ["hedge-fund", "hedge-fund", "cortex-lock"],
+    });
+    const clicks = open.runner.clicks;
+    const loseClick = open.pendingChoice!.options.find((o) =>
+      o.label.includes("The Runner loses [click]"),
+    )!;
+    let s = act(open, { type: "choose_option", optionId: loseClick.id });
+    expect(s.corp.discardPile).toEqual(["enigma-1"]);
+    expect(s.pendingChoice?.sourceId).toBe(s.corp.identityId);
+    expect(s.runner.clicks).toBe(clicks);
+    const steps = ["search", "choose-card:cortex-lock-1", "install-dest:"];
+    for (const step of steps) {
+      expect(s.runner.clicks).toBe(clicks);
+      const option = s.pendingChoice!.options.find((o) =>
+        o.id.startsWith(step),
+      )!;
+      s = act(s, { type: "choose_option", optionId: option.id });
+    }
+    expect(s.cards["cortex-lock-1"]?.rezzed).toBe(true);
+    expect(s.runner.clicks).toBe(clicks - 1);
+    // Enigma no longer has a server to call "this server" (CR 4.6.6i).
+    expect(s.cards["enigma-1"]?.thisServerWhileResolving).toBeUndefined();
+  });
+
+  it("Border Control trashed for 'Gain 1[credit] for each piece of ice protecting this server' still means Server 1 after Ob Superheavy Logistics' search (CR 4.6.6i)", () => {
+    let s = newGame({
+      corpIdentity: "ob-superheavy-logistics-extract-export-excel",
+      hq: ["zato-city-grid", "border-control", "ice-wall"],
+      rd: ["hedge-fund", "hedge-fund", "enigma"],
+    });
+    s.corp.credits = 20;
+    s = corpInstall(s, "zato-city-grid-1", "new");
+    const server = serverOf(s, "zato-city-grid-1");
+    s = rez(s, "zato-city-grid-1");
+    s = corpInstall(s, "ice-wall-1", { ice: server });
+    s = corpInstall(s, "border-control-1", { ice: server });
+    s = startRun(endTurn(s), server, "encounter_ice", 0, {
+      rez: ["border-control-1"],
+    });
+    const gain = s.pendingChoice!.options.find((o) =>
+      o.label.includes("for each piece of ice"),
+    )!;
+    s = act(s, { type: "choose_option", optionId: gain.id });
+    const credits = s.corp.credits;
+    // Enigma (rez cost 3) goes to a new server, so it does not count.
+    for (const step of ["search", "choose-card:enigma-1", "install-dest:__"]) {
+      expect(s.corp.credits).toBe(credits);
+      const option = s.pendingChoice!.options.find((o) =>
+        o.id.startsWith(step),
+      )!;
+      s = act(s, { type: "choose_option", optionId: option.id });
+    }
+    expect(s.cards["enigma-1"]?.rezzed).toBe(true);
+    // Only Ice Wall is left protecting Server 1.
+    expect(s.corp.credits).toBe(credits + 1);
   });
 });

@@ -664,6 +664,16 @@ export function returnSetAsideCounters(state: GameState): void {
   );
 }
 
+/**
+ * No ability is resolving any more: a card that left its server as a cost no
+ * longer needs to know which server "this server" was (CR 4.6.6i).
+ */
+export function forgetServersLeftAsCosts(state: GameState): void {
+  for (const card of Object.values(state.cards)) {
+    delete card.thisServerWhileResolving;
+  }
+}
+
 /** The trash ability has finished. Leftover hosted cards meet the next checkpoint (CR 9.5.5). */
 export function releaseSetAsideHostedCards(state: GameState): void {
   const pending = state.resolvingSetAsideHosted;

@@ -4,6 +4,7 @@
  * (`applyCoreKinds`) dispatches here.
  */
 import {
+  countersOn,
   placeCounters,
   removeCounters,
 } from "../../state/counters/counters.js";
@@ -173,7 +174,7 @@ export function applyKeywordAndCreditKinds(
       placeCounters(state, source.id, "agenda", n);
       log(
         state,
-        `Dividends ${action.n} — place ${n} agenda counter(s) (${adv}−${req}) → ${source.agendaCounters} (CR ${CR.dividends.number}).`,
+        `Dividends ${action.n} — place ${n} agenda counter(s) (${adv}−${req}) → ${countersOn(state, source.id, "agenda")} (CR ${CR.dividends.number}).`,
       );
       return { ok: true };
     }
@@ -1194,7 +1195,7 @@ export function applyKeywordAndCreditKinds(
       const taken = moveCreditsFromPool(state, side, n, source);
       log(
         state,
-        `Move ${taken}¢ from ${side} pool onto ${source.title} → ${source.hostedCredits}.`,
+        `Move ${taken}¢ from ${side} pool onto ${source.title} → ${countersOn(state, source.id, "credit")}.`,
       );
       return { ok: true };
     }

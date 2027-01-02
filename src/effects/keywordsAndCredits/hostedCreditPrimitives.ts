@@ -2,7 +2,7 @@
  * Hosted-credit primitives. Common cases extracted from eval.ts so a take or
  * place is readable without the rest of the switch.
  */
-import { removeCounters } from "../../state/counters/counters.js";
+import { countersOn, removeCounters } from "../../state/counters/counters.js";
 import {
   creditsOnSource,
   removeCreditsFromSource,
@@ -95,7 +95,7 @@ export function applyHostedCreditPrimitive(
       if (state.run) state.run.skipBreach = true;
       log(
         state,
-        `Take ${taken}¢ from ${source.title}; skip breach (hosted ${source.hostedCredits}).`,
+        `Take ${taken}¢ from ${source.title}; skip breach (hosted ${countersOn(state, sourceId, "credit")}).`,
       );
       return { ok: true };
     }

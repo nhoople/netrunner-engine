@@ -49,6 +49,7 @@ import {
 } from "../legality/checkpoints.js";
 import {
   operationAndEventPlayCostIncreaseTotal,
+  forgetServersLeftAsCosts,
   releaseSetAsideHostedCards,
   returnSetAsideCounters,
 } from "../state/keywordsAndCredits/costs.js";
@@ -691,6 +692,16 @@ function startForcedEncounter(state: GameState): ApplyResult | null {
 }
 
 /**
+ * No ability with a [trash] cost is resolving any more: what its cost set
+ * aside, and the server its source left, are let go (CR 9.5.5, 4.6.6i).
+ */
+function finishTrashCostAbilities(state: GameState): void {
+  releaseSetAsideHostedCards(state);
+  returnSetAsideCounters(state);
+  forgetServersLeftAsCosts(state);
+}
+
+/**
  * A player has answered what the game waited for (a choice, a sabotage, a
  * damage or tag window) and the answer has resolved. Whatever the pause held
  * up resolves next, and then the game goes on from where it stopped: the
@@ -703,10 +714,7 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
   }
   // A paid ability's effect deferred behind this choice still needs the
   // cards and counters its trash cost set aside (Reconstruction Contract).
-  if (!state.pendingEffectContinuation) {
-    releaseSetAsideHostedCards(state);
-    returnSetAsideCounters(state);
-  }
+  if (!state.pendingEffectContinuation) finishTrashCostAbilities(state);
   if (
     state.pendingTrashProgram ||
     state.pendingChoice ||
@@ -902,6 +910,10 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
   // The rest of a seq that paused on this choice (Cell Portal derez after
   // the jack-out offer) resolves before the timing chart moves on.
   resumePendingEffectContinuation(state);
+  // An effect that waited behind the cost's own choice is done only now.
+  if (!state.pendingEffectContinuation && !effectResolutionBlocked(state)) {
+    finishTrashCostAbilities(state);
+  }
   if (
     state.pendingChoice ||
     state.pendingDamage ||

@@ -1035,9 +1035,8 @@ export function applyCounterKinds(
       }
       if (faceup.length === 1) {
         const id = faceup[0]!;
-        removeCounters(state, source.id, "advancement", 1);
         const dest = state.cards[id]!;
-        placeCounters(state, dest.id, "advancement", 1);
+        moveCounters(state, source.id, dest.id, "advancement", 1);
         log(
           state,
           `Mumbad Construction Co. — move 1 advancement to ${dest.title}.`,

@@ -3,6 +3,7 @@
  * The effect switch in eval.ts dispatches here.
  */
 import {
+  countersOn,
   moveCounters,
   hadVirusCounterPlaced,
   placeCounters,
@@ -363,7 +364,7 @@ export function applyPlaceKinds(
       placeCounters(state, source.id, "advancement", n);
       log(
         state,
-        `Place ${n} advancement(s) on ${source.title} (base ${action.base ?? 0} + ${types.size} faceup Archives types) → ${source.advancementCounters}.`,
+        `Place ${n} advancement(s) on ${source.title} (base ${action.base ?? 0} + ${types.size} faceup Archives types) → ${countersOn(state, source.id, "advancement")}.`,
       );
       return { ok: true };
     }
@@ -451,7 +452,7 @@ export function applyPlaceKinds(
       placeCounters(state, source.id, "agenda", n);
       log(
         state,
-        `Place ${n} agenda counter(s) past ${past} (${adv}−${past})/${per} → ${source.agendaCounters}.`,
+        `Place ${n} agenda counter(s) past ${past} (${adv}−${past})/${per} → ${countersOn(state, source.id, "agenda")}.`,
       );
       return { ok: true };
     }

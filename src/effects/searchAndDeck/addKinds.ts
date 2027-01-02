@@ -2,7 +2,7 @@
  * Primitive kinds whose procedure is add.
  * The effect switch in eval.ts dispatches here.
  */
-import { placeCounters } from "../../state/counters/counters.js";
+import { countersOn, placeCounters } from "../../state/counters/counters.js";
 import { badPublicityConsidered } from "../../state/keywordsAndCredits/badPublicity.js";
 import { markFaceupWithoutRez } from "../../state/rez/active.js";
 import { moveCard, zoneIdForScoreArea } from "../../state/zones.js";
@@ -746,7 +746,7 @@ export function applyAddKinds(
       placeCounters(state, source.id, "agenda", n);
       log(
         state,
-        `Place ${n} agenda counter(s) on ${source.title} (equal to bad publicity) → ${source.agendaCounters}.`,
+        `Place ${n} agenda counter(s) on ${source.title} (equal to bad publicity) → ${countersOn(state, source.id, "agenda")}.`,
       );
       return { ok: true };
     }

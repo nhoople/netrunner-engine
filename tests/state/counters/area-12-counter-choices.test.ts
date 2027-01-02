@@ -9,6 +9,7 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 import {
+  applyAction,
   assertCardsPinnedTag,
   assertPinnedTag,
   cardsDataPresent,
@@ -21,6 +22,7 @@ import {
   advance,
   corpInstall,
   endTurn,
+  installAndScore,
   newGame,
   passRun,
   play,
@@ -181,6 +183,34 @@ describe("advancement counters: which card gets them (CR 1.9.2, 1.18.2)", () => 
     ).toEqual([0, 0, 1]);
   });
 
+  it("Mumbad Construction Co.: with one faceup card to choose, its counter moves there from Mumbad Construction Co., not from the bank (CR 1.9.2b)", () => {
+    let s = newGame({ hq: ["mumbad-construction-co", "oaktown-renovation"] });
+    s.corp.credits = 40;
+    s = corpInstall(s, "mumbad-construction-co-1", "new");
+    s = rez(s, "mumbad-construction-co-1");
+    s = toCorpAction(endTurn(toRunnerAction(endTurn(s))));
+    s = corpInstall(s, "oaktown-renovation-1", "new");
+    const moved = applyAction(s, {
+      type: "use_paid_ability",
+      cardId: "mumbad-construction-co-1",
+      abilityId: "mcc-move-adv",
+    });
+    if (!moved.ok) throw new Error(moved.error);
+    expect(
+      ["mumbad-construction-co-1", "oaktown-renovation-1"].map((id) =>
+        adv(moved.state, id),
+      ),
+    ).toEqual([0, 1]);
+    expect(moved.events.filter((e) => e.kind === "place_counters")).toEqual([
+      expect.objectContaining({
+        card: "oaktown-renovation-1",
+        counter: "advancement",
+        amount: 1,
+        from: "mumbad-construction-co-1",
+      }),
+    ]);
+  });
+
   it("Oduduwa: with its new counter it has 1, and the Corp may place 1 on either other piece of ice or decline", () => {
     let s = newGame({ hq: ["oduduwa", "ice-wall", "enigma"] });
     s.corp.credits = 40;
@@ -243,5 +273,16 @@ describe("power counters: how many (CR 1.9.2)", () => {
     s = pick(s, "X = 2");
     expect(countersOn(s, "bug-out-bag-1", "power")).toBe(2);
     expect(s.runner.credits).toBe(0);
+  });
+});
+
+describe("the log tells how many counters a card has, 0 included", () => {
+  it("Project Atlas scored with exactly 3 advancement counters gets no agenda counter, and the log says it has 0", () => {
+    let s = newGame({ hq: ["project-atlas"] });
+    s.corp.credits = 40;
+    s = installAndScore(s, "project-atlas-1");
+    expect(countersOn(s, "project-atlas-1", "agenda")).toBe(0);
+    const line = s.log.find((l) => l.includes("agenda counter(s) past 3"));
+    expect(line).toMatch(/→ 0\.$/);
   });
 });
