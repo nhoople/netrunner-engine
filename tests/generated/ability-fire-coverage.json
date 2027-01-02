@@ -559,7 +559,7 @@
     "boom#2": 3,
     "boomerang#2": 17,
     "border-control#0": 4,
-    "border-control#1": 5,
+    "border-control#1": 6,
     "border-control#2": 4,
     "borrowed-goods#1": 2,
     "boto#1": 1,
@@ -896,7 +896,7 @@
     "engram-flush#1": 7,
     "engram-flush#2": 7,
     "enhanced-vision#1": 9,
-    "enigma#0": 106,
+    "enigma#0": 107,
     "enigma#1": 108,
     "envelopment#1": 8,
     "envelopment#2": 3,
@@ -1475,8 +1475,8 @@
     "muertos-gang-member#1": 5,
     "muertos-gang-member#2": 2,
     "mumbad-city-hall#0": 20,
-    "mumbad-construction-co#0": 7,
-    "mumbad-construction-co#1": 6,
+    "mumbad-construction-co#0": 8,
+    "mumbad-construction-co#1": 7,
     "muresh-bodysuit#0": 8,
     "musaazi#0": 2,
     "musaazi#1": 1,
@@ -1567,7 +1567,7 @@
     "nyusha-sable-sintashta-symphonic-prodigy#1": 19,
     "nyusha-sable-sintashta-symphonic-prodigy#2": 10,
     "o2-shortage#0": 6,
-    "ob-superheavy-logistics-extract-export-excel#0": 82,
+    "ob-superheavy-logistics-extract-export-excel#0": 84,
     "observe-and-destroy#1": 9,
     "oduduwa#1": 3,
     "off-the-books#0": 24,
@@ -6490,7 +6490,7 @@
         "class": "subroutine",
         "name": "border-gain-per-ice",
         "area": "area 15",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 3
       },
       {
@@ -9943,7 +9943,7 @@
         "class": "subroutine",
         "name": "enigma-click",
         "area": "area 11",
-        "tests": 106,
+        "tests": 107,
         "sweeps": 4
       },
       {
@@ -16069,7 +16069,7 @@
         "ability": "mumbad-construction-co#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 7,
+        "tests": 8,
         "sweeps": 2
       },
       {
@@ -16077,7 +16077,7 @@
         "class": "paid",
         "name": "mcc-move-adv",
         "area": "area 12",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 7
       }
     ],
@@ -16983,7 +16983,7 @@
         "ability": "ob-superheavy-logistics-extract-export-excel#0",
         "class": "conditional",
         "area": "area 13",
-        "tests": 82,
+        "tests": 84,
         "sweeps": 0
       }
     ],
