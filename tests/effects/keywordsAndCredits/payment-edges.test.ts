@@ -161,6 +161,21 @@ describe("A payment is offered only to a player who can make it (CR 1.16.1)", ()
     run(s, card.id, fx.do({ kind: "pay_place_advancement" }));
     expect(offered(s)?.who).toBe("corp");
   });
+
+  it("Algernon: a Runner with 1 credit is not asked to pay 2", () => {
+    const s = game(5, 1);
+    const card = putCard(s, "algernon", "runner:installed");
+    const kind =
+      "may_pay_credits_gain_click_trash_at_turn_end_if_no_successful_run";
+    run(s, card.id, fx.do({ kind, credits: 2 }));
+    expect(offered(s)).toBeNull();
+    s.runner.credits = 2;
+    run(s, card.id, fx.do({ kind, credits: 2 }));
+    expect(offered(s)).toEqual({
+      who: "runner",
+      options: ["pay-click", "decline"],
+    });
+  });
 });
 
 describe("An option that opens with a payment (CR 1.16.1, 1.16.11b)", () => {
@@ -228,6 +243,37 @@ function encounter(
 }
 
 describe("An effect that needs a payment does nothing unpaid (CR 1.16.1)", () => {
+  it.each([
+    ["with 1 of the 2 credits is offered nothing", 1, null],
+    [
+      "with 2 credits may pay",
+      2,
+      { who: "runner", options: ["derez:asset", "decline"] },
+    ],
+  ] as const)("Councilman: a Runner %s", (_when, credits, expected) => {
+    const s = game(5, credits);
+    putCard(s, "councilman", "runner:installed", { id: "councilman" });
+    const asset = putCard(
+      s,
+      "marilyn-campaign",
+      `server:${newRemote(s)}:root`,
+      {
+        id: "asset",
+      },
+    );
+    asset.rezzed = true;
+    asset.faceup = true;
+    const result = run(
+      s,
+      "councilman",
+      fx.do({ kind: "may_derez_rezzed", cardId: "asset" }),
+    );
+    expect(result).toEqual({ ok: true });
+    expect(offered(s)?.who ?? null).toBe(expected?.who ?? null);
+    expect(offered(s)?.options.length ?? 0).toBe(expected?.options.length ?? 0);
+    expect(pools(s)).toEqual([5, credits]);
+  });
+
   it.each([
     ["with 1 credit and 2 tags pays nothing and accesses nothing", 1, 1, 0],
     ["with 2 credits and 2 tags pays both", 2, 0, 1],

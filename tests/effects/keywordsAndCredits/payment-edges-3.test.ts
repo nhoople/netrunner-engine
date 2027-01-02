@@ -295,6 +295,16 @@ describe("What an offer to pay costs and does (CR 1.16.1)", () => {
     expect(pools(paid)).toEqual([2, 3]);
   });
 
+  it("Bug Out Bag with no X set: the Runner may pay any amount up to what they have", () => {
+    const s = game([5, 2], ["bug-out-bag"]);
+    run(s, "bug-out-bag", { kind: "choose_x_and_load_power" });
+    expect(s.pendingChoice!.chooser).toBe("runner");
+    expect(options(s)).toEqual(["x:0", "x:1", "x:2"]);
+    const paid = act(s, { type: "choose_option", optionId: "x:2" });
+    expect(paid.runner.credits).toBe(0);
+    expect(paid.cards["bug-out-bag"]!.powerCounters).toBe(2);
+  });
+
   it("Political Operative: only rezzed cards whose trash cost is X are offered", () => {
     const s = game([5, 3], ["political-operative"]);
     const put = (defId: string, faceup = true) => {
