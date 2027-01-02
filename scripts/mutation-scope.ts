@@ -1,6 +1,8 @@
 /**
  * What a pull request's mutation run mutates (TL-test-speed): the `src/`
  * lines the PR changes, and the statements that call a function it changed.
+ * Of a statement longer than MAX_STATEMENT_LINES, such as a table of timing
+ * steps, it takes only the function or entry the call sits in.
  * CI's `mutation` job runs Stryker on this scope with every test, and a
  * mutant that survives fails the PR (`stryker/pr.config.mjs`).
  *
@@ -17,6 +19,9 @@ import { dirname, relative, resolve } from "node:path";
 import ts from "typescript";
 
 export const MAX_CALL_SITES = 20;
+
+/** The longest statement taken whole for one call in it. */
+export const MAX_STATEMENT_LINES = 20;
 
 /**
  * The new-side line numbers each file's hunks add or change, from `git diff -U0`.
@@ -111,17 +116,47 @@ function changedFunctions(
   return names;
 }
 
-/** The statement a reference sits in, as a line range. */
+/**
+ * What a reference sits in, as a line range: its statement, or for one of
+ * more than MAX_STATEMENT_LINES lines a part of it. An arrow function without
+ * braces and a table entry hold no statement of their own, so one call there
+ * would otherwise take the whole table (engine#1308: 322 lines of breach
+ * steps, engine#1323: 747 lines of run ends steps). The part is the largest
+ * function of at most that many lines around the reference, else the
+ * smallest table entry or function around it, else the whole statement.
+ */
 function enclosingStatement(
   source: ts.SourceFile,
   pos: number,
 ): [number, number] | undefined {
+  const lines = (node: ts.Node): [number, number] => [
+    lineOf(source, node.getStart(source)),
+    lineOf(source, node.getEnd()),
+  ];
+  const isShort = ([first, last]: [number, number]) =>
+    last - first < MAX_STATEMENT_LINES;
+  let entry: [number, number] | undefined;
+  let fn: [number, number] | undefined;
   let node: ts.Node | undefined = findNode(source, pos);
-  while (node && !(ts.isStatement(node) || ts.isClassElement(node)))
+  while (node && !(ts.isStatement(node) || ts.isClassElement(node))) {
+    const isFunction =
+      ts.isArrowFunction(node) || ts.isFunctionExpression(node);
+    if (isFunction && isShort(lines(node))) fn = lines(node);
+    if (isFunction || isEntry(node)) entry ??= lines(node);
     node = node.parent;
+  }
   if (!node || ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node))
     return undefined;
-  return [lineOf(source, node.getStart(source)), lineOf(source, node.getEnd())];
+  const whole = lines(node);
+  return isShort(whole) ? whole : (fn ?? entry ?? whole);
+}
+
+/** An object's property or a list's item. */
+function isEntry(node: ts.Node): boolean {
+  return (
+    ts.isObjectLiteralElementLike(node) ||
+    (node.parent !== undefined && ts.isArrayLiteralExpression(node.parent))
+  );
 }
 
 function findNode(node: ts.Node, pos: number): ts.Node | undefined {

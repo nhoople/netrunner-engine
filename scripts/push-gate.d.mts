@@ -36,6 +36,7 @@ export interface GateRecord {
 
 export declare function recordDir(cwd: string): string;
 export declare function worktreeTree(cwd: string): string;
+export declare function commitTree(cwd: string, commit: string): string;
 export declare function defaultSteps(out: string): GateStep[];
 export declare function runGate(options: {
   cwd: string;

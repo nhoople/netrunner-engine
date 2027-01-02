@@ -432,6 +432,54 @@ describe("the push gate", () => {
     },
   );
 
+  describe("the pinned rules data's fetch record (vendor/cr-data/PIN.json)", () => {
+    const PIN = "vendor/cr-data/PIN.json";
+    const pin = (fetchedAt: string, tag = "v1") =>
+      `${JSON.stringify({ tag, fetchedAt, files: ["data/index.json"] }, null, 2)}\n`;
+    /** A branch whose commit holds the pin data, fetched on day 1. */
+    const pinned = () => {
+      const dir = repo();
+      write(dir, PIN, pin("day 1"));
+      write(dir, "vendor/cr-data/index.json", "rules 1\n");
+      commitAll(dir, "pin");
+      return dir;
+    };
+    const gate = (dir: string) =>
+      runGate({ cwd: dir, steps: [pass("suite")], ...quiet });
+
+    it("clears the commit when a fetch left only a newer time in the folder", async () => {
+      const dir = pinned();
+      write(dir, PIN, pin("day 2"));
+      expect((await gate(dir)).passed).toBe(true);
+      expect(checkPush(dir).allow).toBe(true);
+      // The file itself is left as the fetch wrote it, and nothing is staged.
+      expect(git(dir, "status", "--short")).toBe(`M ${PIN}`);
+    });
+
+    it("clears a commit that takes the newer time in after the run", async () => {
+      const dir = pinned();
+      await gate(dir);
+      write(dir, PIN, pin("day 2"));
+      commitAll(dir, "the new fetch time");
+      expect(checkPush(dir).allow).toBe(true);
+    });
+
+    it.each([
+      ["another pinned version", PIN, pin("day 1", "v2")],
+      ["another pinned version and a newer time", PIN, pin("day 2", "v2")],
+      ["a pin file that cannot be read", PIN, "{"],
+      ["other rules text", "vendor/cr-data/index.json", "rules 2\n"],
+    ])("refuses the commit when the run saw %s", async (_what, file, text) => {
+      const dir = pinned();
+      write(dir, file, text);
+      expect((await gate(dir)).passed).toBe(true);
+      expect(checkPush(dir).allow).toBe(false);
+      // Committed as the run saw it, it may be pushed.
+      commitAll(dir, "as the run saw it");
+      expect(checkPush(dir).allow).toBe(true);
+    });
+  });
+
   it("needs no run for a commit that changes only Markdown outside tests/ that no test reads, or only the release version", () => {
     const dir = repo();
     git(dir, "checkout", "--quiet", "-b", "docs", "origin/master");

@@ -34,9 +34,10 @@
  * that file). The end of the run names each file it rewrote.
  * The record goes in the clone's git folder (`push-gate/<tree>.json`, shared
  * by its worktrees), keyed by the tree the run started from, uncommitted and
- * untracked files included. When the run passed but regenerated a table, it
- * is also kept under the tree with the regenerated files, so committing them
- * as they are clears the push without another run.
+ * untracked files included, and the fetch time in PIN.json left out: a
+ * `fetch-cr` before or after the run blocks no push. When the run passed but
+ * regenerated a table, it is also kept under the tree with the regenerated
+ * files, so committing them as they are clears the push without another run.
  *
  * `--check` is what the meta repo's push-gate hook asks before a `git push`
  * from an engine worktree: exit 0 when <rev> (default HEAD) may be pushed,
@@ -88,6 +89,9 @@ function git(cwd, args, env) {
   }).trim();
 }
 
+/** The pinned rules data's record: its version, its files, and when they were fetched. */
+const CR_PIN = "vendor/cr-data/PIN.json";
+
 function tryGit(cwd, args) {
   try {
     return git(cwd, args);
@@ -104,7 +108,7 @@ export function recordDir(cwd) {
 /**
  * The tree of the working folder as it is: tracked files with their edits and
  * untracked files not ignored, written through a copy of the index so the
- * real one is left alone.
+ * real one is left alone. The CR pin's fetch time is left out (`writeTree`).
  */
 export function worktreeTree(cwd) {
   const tmp = mkdtempSync(join(tmpdir(), "push-gate-index-"));
@@ -120,10 +124,51 @@ export function worktreeTree(cwd) {
   }
   try {
     git(cwd, ["add", "-A"], { GIT_INDEX_FILE: index });
-    return git(cwd, ["write-tree"], { GIT_INDEX_FILE: index });
+    return writeTree(cwd, index);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
+}
+
+/** A commit's tree, as `worktreeTree` gives it for a folder that holds just that commit. */
+export function commitTree(cwd, commit) {
+  const tmp = mkdtempSync(join(tmpdir(), "push-gate-index-"));
+  const index = join(tmp, "index");
+  try {
+    git(cwd, ["read-tree", commit], { GIT_INDEX_FILE: index });
+    return writeTree(cwd, index);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+/**
+ * The tree of an index, with the CR pin's fetch time blanked. Each fetch
+ * stamps a new time in that tracked file, and the time changes nothing a
+ * step checks, so a run clears a commit that differs only there. Every other
+ * byte of the file, and the fetched rules beside it, still count.
+ */
+function writeTree(cwd, index) {
+  const env = { ...process.env, GIT_INDEX_FILE: index };
+  const entry = git(cwd, ["ls-files", "--stage", "--", CR_PIN], env);
+  const [, mode, blob] = /^(100\d+) (\w+) 0\t/.exec(entry) ?? [];
+  if (blob) {
+    const pin = execFileSync("git", ["cat-file", "blob", blob], {
+      cwd,
+      encoding: "utf8",
+    });
+    const timeless = execFileSync("git", ["hash-object", "-w", "--stdin"], {
+      cwd,
+      encoding: "utf8",
+      input: pin.replace(/^( *"fetchedAt": )"[^"]*"/m, '$1""'),
+    }).trim();
+    git(
+      cwd,
+      ["update-index", "--cacheinfo", `${mode},${timeless},${CR_PIN}`],
+      env,
+    );
+  }
+  return git(cwd, ["write-tree"], env);
 }
 
 /** The steps of a run. `out` is the folder for the suite's ability fire records. */
@@ -134,7 +179,7 @@ export function defaultSteps(out) {
     {
       name: "prepare-data",
       cmd: ["npm", "run", "prepare-data"],
-      restore: ["vendor/cr-data/PIN.json"],
+      restore: [CR_PIN],
       fills: ["vendor/cards-data", "vendor/cr-data"],
     },
     {
@@ -460,7 +505,7 @@ export function checkPush(cwd, rev = "HEAD") {
     };
   const free = exemption(cwd, commit);
   if (free) return { allow: true, reason: `No push gate run needed: ${free}.` };
-  const tree = git(cwd, ["rev-parse", `${commit}^{tree}`]);
+  const tree = commitTree(cwd, commit);
   const record = readRecord(cwd, tree);
   const short = commit.slice(0, 12);
   if (!record)
