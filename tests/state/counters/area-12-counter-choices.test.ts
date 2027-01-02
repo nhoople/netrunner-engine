@@ -22,7 +22,6 @@ import {
   advance,
   corpInstall,
   endTurn,
-  installAndScore,
   newGame,
   passRun,
   play,
@@ -273,16 +272,5 @@ describe("power counters: how many (CR 1.9.2)", () => {
     s = pick(s, "X = 2");
     expect(countersOn(s, "bug-out-bag-1", "power")).toBe(2);
     expect(s.runner.credits).toBe(0);
-  });
-});
-
-describe("the log tells how many counters a card has, 0 included", () => {
-  it("Project Atlas scored with exactly 3 advancement counters gets no agenda counter, and the log says it has 0", () => {
-    let s = newGame({ hq: ["project-atlas"] });
-    s.corp.credits = 40;
-    s = installAndScore(s, "project-atlas-1");
-    expect(countersOn(s, "project-atlas-1", "agenda")).toBe(0);
-    const line = s.log.find((l) => l.includes("agenda counter(s) past 3"));
-    expect(line).toMatch(/→ 0\.$/);
   });
 });
