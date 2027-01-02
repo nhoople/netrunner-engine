@@ -56,7 +56,14 @@
     "khumalo-two-cards",
     "yusuf-any",
     "because-i-can-decline",
-    "hosted-counters-seen"
+    "hosted-counters-seen",
+    "mumbad-scored-agenda",
+    "mumbad-runner-card",
+    "couriers-runner-card",
+    "isobel-runner-card",
+    "isaac-lotus-haze",
+    "two-reconstruction-contracts",
+    "cupellation-power-counters"
   ],
   "cases": [
     {
@@ -3106,6 +3113,419 @@
           "observe": "known(runner,counters(Imp,virus))",
           "equals": true,
           "why": "Same key. The Runner's own card and the counters on it (CR 1.9.1, 10.2.3a)."
+        }
+      ]
+    },
+    {
+      "id": "mumbad-scored-agenda",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2b",
+        "1.15.2c",
+        "1.17.4",
+        "1.17.5",
+        "1.18.2",
+        "1.13.5",
+        "1.8.3a"
+      ],
+      "cards": [
+        "Mumbad Construction Co.",
+        "Satellite Grid",
+        "Hostile Takeover"
+      ],
+      "position": "Corp's action phase, Corp has 20 credits, Runner has 20 credits. Remote 1 holds a rezzed Mumbad Construction Co. with 1 advancement counter. Remote 2 holds a rezzed Satellite Grid in its root, with no ice and no other card. Hostile Takeover is in the Corp's score area with 0 advancement counters. The Runner has no installed card. No other card is faceup.",
+      "steps": [
+        {
+          "label": "use-mumbad",
+          "do": "The Corp pays 2 credits to use Mumbad Construction Co.'s paid ability ('Move 1 advancement token from Mumbad Construction Co. to a faceup card.')."
+        },
+        {
+          "label": "choose-hostile-takeover",
+          "do": "Probe only: may the Corp choose the scored Hostile Takeover as the faceup card? The Corp does not pick it."
+        },
+        {
+          "label": "choose-satellite-grid",
+          "do": "Probe, then do: may the Corp choose Satellite Grid as the faceup card? The Corp picks Satellite Grid."
+        }
+      ],
+      "expect": [
+        {
+          "at": "choose-hostile-takeover",
+          "observe": "legal(choose-hostile-takeover)",
+          "equals": false,
+          "why": "CR 1.15.2c: 'Unless an instruction explicitly specifies the zone from which an object must be selected as a target, only counters in the play area and installed cards are valid targets for that instruction.' Mumbad Construction Co. says only 'a faceup card', which names no zone. A scored agenda is faceup (1.17.4) but not installed (1.17.5: a scored agenda 'becomes uninstalled'), so it is not a valid target (1.15.2b). Rejected reading: 'faceup' alone reaches a faceup card in the score area."
+        },
+        {
+          "at": "choose-satellite-grid",
+          "observe": "legal(choose-satellite-grid)",
+          "equals": true,
+          "why": "Satellite Grid is installed and rezzed, so it is an installed faceup card and meets the one requirement the instruction states (1.15.2b, 1.15.2c). The text does not ask for a card that can be advanced, and moving a counter is not advancing (1.18.2); a card can host any number of objects unless a card ability restricts it (1.13.5)."
+        },
+        {
+          "at": "choose-satellite-grid",
+          "observe": "counters(Satellite Grid,advancement)",
+          "equals": 1,
+          "why": "Printed: 'Move 1 advancement token from Mumbad Construction Co. to a faceup card.' The one counter moves to the chosen card."
+        },
+        {
+          "at": "choose-satellite-grid",
+          "observe": "counters(Mumbad Construction Co.,advancement)",
+          "equals": 0,
+          "why": "It had 1 and 1 was moved off it."
+        },
+        {
+          "at": "choose-satellite-grid",
+          "observe": "counters(Hostile Takeover,advancement)",
+          "equals": 0,
+          "why": "It was not a valid target (1.15.2c) and was not chosen."
+        },
+        {
+          "at": "choose-satellite-grid",
+          "observe": "corp.credits",
+          "equals": 18,
+          "why": "Printed cost of the paid ability: 2 credits, from 20."
+        }
+      ]
+    },
+    {
+      "id": "mumbad-runner-card",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2b",
+        "1.15.2c",
+        "1.8.3a",
+        "1.13.5",
+        "1.18.2",
+        "1.9.5f"
+      ],
+      "cards": [
+        "Mumbad Construction Co.",
+        "Kati Jones"
+      ],
+      "position": "Corp's action phase, Corp has 20 credits, Runner has 20 credits. A remote holds a rezzed Mumbad Construction Co. with 1 advancement counter. The Runner has Kati Jones installed (faceup, no counters). No other faceup card is installed.",
+      "steps": [
+        {
+          "label": "use-mumbad",
+          "do": "The Corp pays 2 credits to use Mumbad Construction Co.'s paid ability ('Move 1 advancement token from Mumbad Construction Co. to a faceup card.')."
+        },
+        {
+          "label": "choose-kati-jones",
+          "do": "Probe, then do: may the Corp choose the Runner's Kati Jones as the faceup card? The Corp picks it if it may."
+        }
+      ],
+      "expect": [
+        {
+          "at": "choose-kati-jones",
+          "observe": "legal(choose-kati-jones)",
+          "equals": true,
+          "why": "Printed: 'to a faceup card', with no side, type or 'can be advanced' requirement. Kati Jones is an installed faceup card (1.8.3a speaks of 'Runner cards that are installed and faceup'), so it meets the stated requirement and is in the zone 1.15.2c allows (1.15.2b). No rule keeps advancement counters off Runner cards: 1.9.5f says they are used 'primarily' on installed agendas, and 1.13.5 lets a card host any number of objects unless a card ability restricts it. Rejected reading: advancement counters may only go on Corp cards."
+        },
+        {
+          "at": "choose-kati-jones",
+          "observe": "counters(Kati Jones,advancement)",
+          "equals": 1,
+          "why": "The one counter moves to the chosen card (printed text)."
+        },
+        {
+          "at": "choose-kati-jones",
+          "observe": "counters(Mumbad Construction Co.,advancement)",
+          "equals": 0,
+          "why": "It had 1 and 1 was moved off it."
+        },
+        {
+          "at": "choose-kati-jones",
+          "observe": "corp.credits",
+          "equals": 18,
+          "why": "Printed cost of the paid ability: 2 credits, from 20."
+        }
+      ]
+    },
+    {
+      "id": "couriers-runner-card",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2b",
+        "1.15.2c",
+        "1.18.3",
+        "1.18.2"
+      ],
+      "cards": [
+        "Red Planet Couriers",
+        "Kati Jones",
+        "Ice Wall",
+        "Jemison Astronautics: Sacrifice. Audacity. Success."
+      ],
+      "position": "Corp's action phase with 3 clicks, Corp has 20 credits, Runner has 20 credits. The Runner's installed Kati Jones hosts 2 advancement counters (put there earlier by Jemison Astronautics' ability, 'place X advancement counters on 1 installed card'). An Ice Wall protects HQ with 0 advancement counters. No other card has advancement counters. Red Planet Couriers is in HQ.",
+      "steps": [
+        {
+          "label": "couriers",
+          "do": "The Corp plays Red Planet Couriers (5 credits, and the additional cost of 2 more clicks) and chooses the Ice Wall protecting HQ as the 1 card that can be advanced."
+        }
+      ],
+      "expect": [
+        {
+          "at": "couriers",
+          "observe": "counters(Ice Wall,advancement)",
+          "equals": 2,
+          "why": "Printed: 'Move all advancement tokens from all installed cards to 1 card that can be advanced.' Kati Jones is an installed card, and 'all installed cards' names no side, so its 2 counters are among those moved; they are counters in the play area (1.15.2c). Ice Wall 'can be advanced' by its own text, rezzed or not (1.18.3), so it is a valid destination. Rejected reading: 'all installed cards' means the Corp's installed cards only."
+        },
+        {
+          "at": "couriers",
+          "observe": "counters(Kati Jones,advancement)",
+          "equals": 0,
+          "why": "All of its advancement counters were moved off it (printed text: 'all advancement tokens from all installed cards')."
+        }
+      ]
+    },
+    {
+      "id": "isobel-runner-card",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2b",
+        "1.15.2c",
+        "5.6.1d",
+        "9.6.9",
+        "9.6.9c"
+      ],
+      "cards": [
+        "API-S Keeper Isobel",
+        "Kati Jones",
+        "Jemison Astronautics: Sacrifice. Audacity. Success."
+      ],
+      "position": "End of the Runner's turn; the Corp's turn is about to begin. Corp has 20 credits, Runner has 20 credits. A remote holds a rezzed API-S Keeper Isobel. The Runner's installed Kati Jones hosts 2 advancement counters (put there earlier by Jemison Astronautics' ability). No other card has advancement counters, and no other card has a 'when your turn begins' ability.",
+      "steps": [
+        {
+          "label": "turn-begins",
+          "do": "The Corp's turn begins (CR 5.6.1d)."
+        },
+        {
+          "label": "isobel-asked",
+          "do": "Probe: who is asked whether to use API-S Keeper Isobel's ability ('you may remove an advancement token from an installed card to gain 3 credits')?"
+        },
+        {
+          "label": "remove-from-kati",
+          "do": "Probe, then do: may the Corp remove 1 advancement counter from Kati Jones for that ability? The Corp does so if it may."
+        }
+      ],
+      "expect": [
+        {
+          "at": "isobel-asked",
+          "observe": "chooser(isobel-asked)",
+          "equals": "corp",
+          "why": "Printed: 'When your turn begins, you may remove an advancement token from an installed card to gain 3[credit].' 'You' is the Corp, who controls Isobel; the ability is an optional conditional ability (9.6.9) and its condition is met at 5.6.1d. There is an installed card with an advancement counter (Kati Jones), so there is something to offer."
+        },
+        {
+          "at": "remove-from-kati",
+          "observe": "legal(remove-from-kati)",
+          "equals": true,
+          "why": "Printed: 'from an installed card', with no side named. Kati Jones is an installed card hosting advancement counters, so it meets the stated requirement (1.15.2b) and is in the play area (1.15.2c). Rejected reading: 'an installed card' means a Corp card only."
+        },
+        {
+          "at": "remove-from-kati",
+          "observe": "counters(Kati Jones,advancement)",
+          "equals": 1,
+          "why": "It had 2 and 'an advancement token' (one) is removed."
+        },
+        {
+          "at": "remove-from-kati",
+          "observe": "corp.credits",
+          "equals": 23,
+          "why": "Printed: 'to gain 3[credit]'. 20 + 3; nothing else in the position changes the Corp's credits when its turn begins."
+        }
+      ]
+    },
+    {
+      "id": "isaac-lotus-haze",
+      "confidence": "derived",
+      "rules": [
+        "9.6.6",
+        "9.6.9",
+        "9.6.5a",
+        "1.12.4",
+        "8.2.1a",
+        "4.6.6b",
+        "1.18.2"
+      ],
+      "cards": [
+        "Lotus Haze",
+        "Isaac Liberdade",
+        "Ice Wall",
+        "PAD Campaign"
+      ],
+      "position": "Corp's action phase, in a paid ability window. Corp has 20 credits, Runner has 20 credits. Lotus Haze is in the Corp's score area with 3 agenda counters. A rezzed Isaac Liberdade is in the root of R&D. A remote server holds PAD Campaign in its root and is protected by one Ice Wall with 0 advancement counters. No other ice protects that remote.",
+      "steps": [
+        {
+          "label": "lotus-haze",
+          "do": "The Corp spends 1 hosted agenda counter from Lotus Haze to use its paid ability, moving Isaac Liberdade to the root of the remote server that holds PAD Campaign."
+        },
+        {
+          "label": "asked-next",
+          "do": "Probe: who is asked to decide next, if anyone?"
+        },
+        {
+          "label": "place-on-ice-wall",
+          "do": "Probe, then do: may the Corp place 1 advancement counter on the Ice Wall protecting that remote? The Corp does so if it may."
+        }
+      ],
+      "expect": [
+        {
+          "at": "lotus-haze",
+          "observe": "zone(Isaac Liberdade)",
+          "equals": "root:remote",
+          "why": "Lotus Haze, printed: 'Move 1 rezzed upgrade to the root of another server.' Isaac is a rezzed upgrade and the remote already exists, so the move is legal and is simply carried out (8.2.1a); it stays the same installed object (1.12.4)."
+        },
+        {
+          "at": "lotus-haze",
+          "observe": "counters(Lotus Haze,agenda)",
+          "equals": 2,
+          "why": "The ability's printed cost is 1 hosted agenda counter; 3 - 1."
+        },
+        {
+          "at": "asked-next",
+          "observe": "chooser(asked-next)",
+          "equals": "corp",
+          "why": "Isaac Liberdade, printed: 'Whenever this upgrade moves to the root of a server, you may place 1 advancement counter on a piece of ice protecting that server that has no advancement counters.' The move by Lotus Haze is the change the trigger looks for, whatever caused it, and the next checkpoint marks an instance pending (9.6.6, 9.6.5a). Isaac is rezzed and so active when it happens. It is an optional conditional ability controlled by the Corp (9.6.9), so the Corp is asked."
+        },
+        {
+          "at": "place-on-ice-wall",
+          "observe": "legal(place-on-ice-wall)",
+          "equals": true,
+          "why": "'That server' is the server Isaac moved to, the remote; its Ice Wall protects it and has no advancement counters, which is all the printed text requires."
+        },
+        {
+          "at": "place-on-ice-wall",
+          "observe": "counters(Ice Wall,advancement)",
+          "equals": 1,
+          "why": "Printed: 'place 1 advancement counter'. 0 + 1."
+        },
+        {
+          "at": "place-on-ice-wall",
+          "observe": "zone(Isaac Liberdade)",
+          "equals": "root:remote",
+          "why": "Nothing moves Isaac again; it stays in the root of the remote (4.6.6b)."
+        }
+      ]
+    },
+    {
+      "id": "two-reconstruction-contracts",
+      "confidence": "derived",
+      "rules": [
+        "9.6.2",
+        "9.6.4",
+        "9.6.9",
+        "10.4.2a",
+        "10.4.3",
+        "10.4.4",
+        "1.18.2"
+      ],
+      "cards": [
+        "Reconstruction Contract",
+        "Scorched Earth"
+      ],
+      "position": "Corp's action phase, Corp has 20 credits, Runner has 20 credits. Two rezzed copies of Reconstruction Contract, called A and B here, each alone in the root of its own remote server, each with 0 advancement counters. The Runner has 1 tag and 5 cards in the grip, none of which has an ability that matters here. Scorched Earth is in HQ.",
+      "steps": [
+        {
+          "label": "scorched-earth",
+          "do": "The Corp plays Scorched Earth (3 credits): 'Do 4 meat damage.'"
+        },
+        {
+          "label": "accept-all",
+          "do": "The Corp accepts every optional effect it is offered until nothing more is pending."
+        }
+      ],
+      "expect": [
+        {
+          "at": "accept-all",
+          "observe": "offers(corp)",
+          "equals": 2,
+          "why": "Not a README key: the number of times the Corp is offered the optional 'you may place 1 advancement token on Reconstruction Contract' between playing Scorched Earth and the end of the accept-all step (a choice of the order in which to trigger the two does not count). Printed: 'Whenever the Runner suffers any amount of meat damage, you may place 1 advancement token on Reconstruction Contract.' The 4 meat damage is one occurrence of suffering 'any amount' (the cards are trashed simultaneously, 10.4.3), so each copy's ability meets its condition once, and each copy has its own instance that resolves independently (9.6.2). Two copies, one offer each. Rejected reading: one offer per point of damage (8 offers)."
+        },
+        {
+          "at": "accept-all",
+          "observe": "counters(Reconstruction Contract A,advancement)",
+          "equals": 1,
+          "why": "Its own instance places 1 advancement token 'on Reconstruction Contract', meaning on itself."
+        },
+        {
+          "at": "accept-all",
+          "observe": "counters(Reconstruction Contract B,advancement)",
+          "equals": 1,
+          "why": "Same for the second copy's instance (9.6.2: each instance is a separate copy that resolves independently)."
+        },
+        {
+          "at": "accept-all",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "10.4.2a: 1 card is trashed from the grip for each point of meat damage. 5 - 4 = 1, so the Runner is not flatlined (10.4.4)."
+        }
+      ]
+    },
+    {
+      "id": "cupellation-power-counters",
+      "confidence": "derived",
+      "rules": [
+        "1.13.2b",
+        "10.3.1g",
+        "10.3.1l",
+        "1.13.12",
+        "1.8.3a",
+        "9.6.5b",
+        "10.9.1",
+        "9.3.6b",
+        "9.2.10",
+        "7.1.7"
+      ],
+      "cards": [
+        "Cupellation",
+        "Rex Campaign"
+      ],
+      "position": "Runner's action phase, Runner has 20 credits, Corp has 20 credits and 0 bad publicity. A remote server with no ice holds a rezzed Rex Campaign with 3 power counters (loaded by its own 'when you rez' ability). The Runner has Cupellation installed with no card hosted on it.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs the remote, the run is successful, and the Runner accesses Rex Campaign."
+        },
+        {
+          "label": "host",
+          "do": "In the mid-access window the Runner pays 1 credit to use Cupellation's Access ability, hosting Rex Campaign faceup on Cupellation. Play on until nothing is pending."
+        }
+      ],
+      "expect": [
+        {
+          "at": "host",
+          "observe": "zone(Rex Campaign)",
+          "equals": "hosted:Cupellation",
+          "why": "Cupellation, printed: 'Host the non-agenda card you are accessing faceup on this program. (If it was installed, it becomes uninstalled.)' Nothing then removes it: Rex Campaign's 'When it is empty, trash it and either remove 1 bad publicity or gain 5[credit]' is not active, because a Corp card is active only while installed and rezzed (1.8.3a) and it became uninstalled (1.13.2b) before its counters left, so the ability cannot recognise its condition (9.6.5b). Cupellation's ruling of 2024-05-26 on Marilyn Campaign says the same of a hosted card: 'While Marilyn Campaign is hosted on Cupellation, it is inactive.'"
+        },
+        {
+          "at": "host",
+          "observe": "installed(Rex Campaign)",
+          "equals": false,
+          "why": "CR 1.13.2b: 'If an installed Corp card becomes hosted on a Runner card, the Corp card becomes uninstalled.'"
+        },
+        {
+          "at": "host",
+          "observe": "counters(Rex Campaign,power)",
+          "equals": 0,
+          "why": "CR 10.3.1g: 'Any objects that were hosted on an installed card that was uninstalled are trashed.' The 3 power counters were hosted on Rex Campaign while it was installed, so the checkpoint after the hosting trashes them, and counters in a discard pile return to the bank (10.3.1l). Rejected reading: the counters stay because the card never left the play area (1.13.12)."
+        },
+        {
+          "at": "host",
+          "observe": "hostedCards(Cupellation)",
+          "equals": 1,
+          "why": "Rex Campaign is the one card hosted on it (printed: 'Limit 1 hosted card')."
+        },
+        {
+          "at": "host",
+          "observe": "corp.credits",
+          "equals": 20,
+          "why": "Rex Campaign's empty ability is inactive and does not resolve (1.8.3a, 9.6.5b), so the Corp does not gain 5 credits."
+        },
+        {
+          "at": "host",
+          "observe": "runner.credits",
+          "equals": 19,
+          "why": "Cupellation's printed cost: 1 credit, from 20."
         }
       ]
     }
