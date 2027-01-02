@@ -2519,7 +2519,7 @@
       "rules": [
         "1.16.11c",
         "9.6.9",
-        "9.6.9c",
+        
         "1.2.4",
         "1.15.1b"
       ],
@@ -2549,7 +2549,7 @@
           "at": "decline-type",
           "observe": "legal(decline-type)",
           "equals": false,
-          "why": "\"If you do, choose a card type and reveal the grip.\" An \"If you do\" with no \"may\" before it is not a nested cost (CR 1.16.11c): it only checks that the counters were placed. The sentence has no \"may\", so it is not an optional part the Corp can decline (CR 9.6.9c), and it is carried out (CR 1.2.4). Only the later \"Choose up to 2 revealed cards\" lets the Corp take none."
+          "why": "\"If you do, choose a card type and reveal the grip.\" An \"If you do\" with no \"may\" before it is not a nested cost (CR 1.16.11c): it only checks that the counters were placed. The sentence has no \"may\", so it is not an optional part the Corp can decline, and it is carried out (CR 1.2.4). Only the later \"Choose up to 2 revealed cards\" lets the Corp take none."
         },
         {
           "at": "decline-type",
@@ -2937,7 +2937,7 @@
       "steps": [
         {
           "label": "access",
-          "do": "The Runner runs the remote and accesses PAD Campaign."
+          "do": "The Runner runs the remote, declines to place Yusuf's counter when the run is successful, and accesses PAD Campaign."
         },
         {
           "label": "khumalo",
