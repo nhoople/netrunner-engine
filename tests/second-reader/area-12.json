@@ -74,7 +74,9 @@
     "success-oaktown",
     "mass-commercialization-satellite",
     "isaac-satellite",
-    "colossus-satellite"
+    "colossus-satellite",
+    "9.5.5-fermenter-skorpios-removed",
+    "9.5.5-gorman-drip-skorpios-heap"
   ],
   "cases": [
     {
@@ -4298,6 +4300,155 @@
           "observe": "strength(Colossus)",
           "equals": 7,
           "why": "Nothing has changed its counters or Satellite Grid: still 4 + 3."
+        }
+      ]
+    },
+    {
+      "id": "9.5.5-fermenter-skorpios-removed",
+      "example": "9.5.5-fermenter-skorpios-removed",
+      "confidence": "derived",
+      "rules": [
+        "9.5.5",
+        "9.5.4",
+        "9.1.4",
+        "10.3.4",
+        "10.3.1g",
+        "10.3.1l",
+        "1.12.1",
+        "4.8.3",
+        "4.9.2",
+        "1.13.1a",
+        "1.16.1a",
+        "1.16.1b",
+        "8.2.2",
+        "8.5.1b",
+        "1.19.4"
+      ],
+      "cards": [
+        "Fermenter",
+        "Skorpios Defense Systems: Persuasive Power"
+      ],
+      "position": "The Runner's action phase. The Runner has 3 clicks and 10 credits. Fermenter is installed with 2 virus counters on it, and no other Runner card is installed. The Corp's identity is Skorpios Defense Systems: Persuasive Power, and its ability has not been used this turn.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner uses Fermenter's paid ability '[click], [trash]: Gain 2[credit] for each hosted virus counter.', up to the point where the Corp is asked about Skorpios's ability for the trashed Fermenter."
+        },
+        {
+          "label": "skorpios",
+          "do": "The Corp chooses to remove Fermenter from the game. Everything then resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "Skorpios's interrupt resolves while the trash that is part of the trigger cost is imminent. The ability's instruction only becomes imminent after the cost is paid and the checkpoint that follows it (CR 10.3.4; the third example of 9.5.5: 'Next, a checkpoint occurs following the cost having been paid. After that checkpoint ... the {trash} ability's instruction is ready to become imminent'). So nothing has been gained when the Corp is asked."
+        },
+        {
+          "at": "skorpios",
+          "observe": "runner.credits",
+          "equals": 14,
+          "why": "10 + 2 x 2. The cost is paid: Skorpios changes where the trashed card goes, not that it is trashed (CR 8.2.2: a modified movement 'is still an occurrence of that movement'; the Skorpios ruling on Clone Chip: 'it doesn't replace the trash event; thus, the cost has been paid and the ability triggers'). The cost uninstalls the source (8.5.1b: uninstalled 'when it stops being installed for any reason'), so 9.5.5 sets the 2 counters aside 'as the trigger cost is paid' and they 'are still considered \"hosted\" for purposes of this ability'; its Fermenter example counts the set-aside counters at 2 credits each. The reading rejected: Fermenter became a new object (1.12.1) when Skorpios set it aside and removed it, so nothing is hosted and the Runner gains 0. 9.5.5 turns on the cost uninstalling the source, not on which zone the source ends in, and the ability is independent of its source once the cost is paid (9.5.4)."
+        },
+        {
+          "at": "skorpios",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "The trigger cost is '[click], [trash]': 1 of the 3 clicks is spent."
+        },
+        {
+          "at": "skorpios",
+          "observe": "zone(Fermenter)",
+          "equals": "removed",
+          "why": "Skorpios: 'Whenever 1 or more Runner cards would be trashed (from any location), set those cards aside instead of adding them to the heap. You can look at those cards. You may remove 1 of them from the game. Then, add all of those cards that are still set aside to the heap.' The Corp removes Fermenter, so it is not 'still set aside' and is not added to the heap (CR 4.9.2). Skorpios's interrupt is mandatory, so 1.16.1a (optional interrupts cannot modify paying a cost) does not stop it, and it does not prevent the trash (1.16.1b)."
+        },
+        {
+          "at": "skorpios",
+          "observe": "installed(Fermenter)",
+          "equals": false,
+          "why": "Fermenter left the play area for the removed-from-game zone (CR 4.9.2, 8.5.1b)."
+        },
+        {
+          "at": "skorpios",
+          "observe": "counters(Fermenter,virus)",
+          "equals": 0,
+          "why": "The counters were set aside apart from the card as the cost was paid, and CR 9.5.5 says 'When the ability finishes resolving, if any of those cards or counters are still set aside, they are trashed during ... step 10.3.1g of the next checkpoint'; its Fermenter example ends 'the counters are returned to the bank' (10.3.1l). They do not follow Fermenter to the removed-from-game zone: 'Only cards in score areas and the play area can host objects' (1.13.1a), and other abilities, Skorpios's included, cannot interact with them while they are set aside (9.5.5, 4.8.3)."
+        }
+      ]
+    },
+    {
+      "id": "9.5.5-gorman-drip-skorpios-heap",
+      "example": "9.5.5-gorman-drip-skorpios-heap",
+      "confidence": "inferred",
+      "rules": [
+        "9.5.5",
+        "9.5.4",
+        "10.3.4",
+        "10.3.1g",
+        "10.3.1l",
+        "10.1.5",
+        "1.13.1",
+        "1.12.1",
+        "4.8.3",
+        "8.2.2",
+        "8.2.12",
+        "8.5.1b",
+        "1.19.4",
+        "1.13.1a"
+      ],
+      "cards": [
+        "Gorman Drip v1",
+        "Skorpios Defense Systems: Persuasive Power"
+      ],
+      "position": "The Runner's action phase. The Runner has 3 clicks and 10 credits. Gorman Drip v1 is installed with 3 virus counters on it, and no other Runner card is installed. The Corp's identity is Skorpios Defense Systems: Persuasive Power, and its ability has not been used this turn.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner uses Gorman Drip v1's paid ability '[click], [trash]: Gain 1[credit] for each virus counter on Gorman Drip v1.', up to the point where the Corp is asked about Skorpios's ability for the trashed Gorman Drip v1."
+        },
+        {
+          "label": "skorpios",
+          "do": "The Corp chooses not to remove the card from the game, so Gorman Drip v1 goes to the heap. Everything then resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "runner.credits",
+          "equals": 10,
+          "why": "Skorpios's interrupt resolves while the trash that is part of the trigger cost is imminent. The ability's instruction only becomes imminent after the cost is paid and the checkpoint that follows it (CR 10.3.4; the third example of 9.5.5). So nothing has been gained when the Corp is asked."
+        },
+        {
+          "at": "skorpios",
+          "observe": "runner.credits",
+          "equals": 13,
+          "why": "10 + 1 x 3. 'Gorman Drip v1' in its own text means 'this object' (CR 10.1.5), and a counter placed on a card is hosted on it (1.13.1: 'The object placed on top of a card is hosted on that card'), so 'each virus counter on Gorman Drip v1' refers to counters hosted on the ability's source. The trigger cost trashes, and so uninstalls, that source, so 9.5.5 applies as it does to Fermenter's 'hosted virus counter': the 3 counters are set aside as the cost is paid, survive the checkpoint after the cost (10.3.4; 10.3.1g excepts them), and 'are still considered \"hosted\" for purposes of this ability'. The reading rejected: the older wording 'on Gorman Drip v1' is outside 9.5.5 and is counted when the ability resolves, on a card that is by then a new object in the heap (1.12.1) with no counters, so the Runner gains 0. Skorpios setting the card aside on its way to the heap changes nothing here: the card enters the heap as though directly from the play area (4.8.3), and it is still trashed (8.2.2)."
+        },
+        {
+          "at": "skorpios",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "The trigger cost is '[click], [trash]': 1 of the 3 clicks is spent."
+        },
+        {
+          "at": "skorpios",
+          "observe": "zone(Gorman Drip v1)",
+          "equals": "heap",
+          "why": "Skorpios: 'Whenever 1 or more Runner cards would be trashed (from any location), set those cards aside instead of adding them to the heap. You can look at those cards. You may remove 1 of them from the game. Then, add all of those cards that are still set aside to the heap.' The Corp removes nothing, so Gorman Drip v1 is still set aside and is added to the heap (CR 8.2.12)."
+        },
+        {
+          "at": "skorpios",
+          "observe": "installed(Gorman Drip v1)",
+          "equals": false,
+          "why": "Gorman Drip v1 was trashed to pay the cost and is in the heap (CR 1.19.4, 8.5.1b)."
+        },
+        {
+          "at": "skorpios",
+          "observe": "counters(Gorman Drip v1,virus)",
+          "equals": 0,
+          "why": "The counters were set aside apart from the card as the cost was paid, and CR 9.5.5 says 'When the ability finishes resolving, if any of those cards or counters are still set aside, they are trashed during ... step 10.3.1g of the next checkpoint'; 'Any counters in a discard pile are returned to the bank' (10.3.1l). The card in the heap cannot host them (1.13.1a)."
         }
       ]
     }
