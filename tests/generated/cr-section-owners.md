@@ -41,16 +41,16 @@ Each CR section has one owner: an area of the CR audit plan, an earlier program 
 | 1.6 | Starting the Game | area 16 |  | 66 | 94 | 30 |
 | 1.7 | Ending the Game | area 16 |  | 35 | 101 | 36 |
 | 1.8 | Cards | reference |  | 50 | 105 | 42 |
-| 1.9 | Counters and Tokens | area 12 |  | 33 | 106 | 31 |
+| 1.9 | Counters and Tokens | area 12 |  | 33 | 110 | 32 |
 | 1.10 | Credits | area 15 |  | 72 | 422 | 74 |
 | 1.11 | Clicks | area 11 |  | 38 | 80 | 20 |
 | 1.12 | Objects | area 2 |  | 93 | 264 | 87 |
 | 1.13 | Host, Hosted, and Hosting | area 1 |  | 168 | 414 | 119 |
 | 1.14 | Ownership and Control | area 11 |  | 117 | 379 | 141 |
-| 1.15 | Targets | area 11 |  | 89 | 555 | 160 |
+| 1.15 | Targets | area 11 |  | 89 | 556 | 161 |
 | 1.16 | Costs | area 11 | 1.16.6b → area 5 | 509 | 1894 | 348 |
 | 1.17 | Score, Scoring and Stealing | area 11 |  | 49 | 138 | 57 |
-| 1.18 | Advancing Cards | area 12 |  | 30 | 166 | 48 |
+| 1.18 | Advancing Cards | area 12 |  | 30 | 167 | 49 |
 | 1.19 | Trashing | area 1 |  | 129 | 111 | 63 |
 | 1.20 | Memory | area 6 |  | 1 | 43 | 12 |
 | 1.21 | Card Visibility | area 4 |  | 200 | 717 | 204 |
