@@ -5,9 +5,9 @@
     "rulings": 1461,
     "cards": 893,
     "superseded": 200,
-    "fullyTested": 969,
+    "fullyTested": 970,
     "partlyTested": 281,
-    "filed": 166,
+    "filed": 165,
     "unreachable": 45,
     "uncited": 0
   },
@@ -23,9 +23,9 @@
     {
       "type": "resource",
       "rulings": 179,
-      "fullyTested": 116,
+      "fullyTested": 117,
       "partlyTested": 44,
-      "filed": 16,
+      "filed": 15,
       "uncited": 0
     },
     {
@@ -970,8 +970,8 @@
       "rulings-2-resource-1.test.ts › Citadel Sanctuary: a tag taken from Joshua B. as the turn ends is not removed, as the Runner was not tagged when the discard phase ended (ruling 1)"
     ],
     "clan-vengeance#1": [
-      "rulings-3b-resource-1.test.ts › Clan Vengeance: trashes both copies of PAD Campaign from HQ, facedown, although Perfect Recall revealed one of them, because the Runner cannot see that they are copies (ruling 1; filed, area 12, CR 1.12.6: its counters are counted after it is trashed for the cost, so it trashes nothing; followed, CR 1.2.2)",
-      "rulings-3b-resource-1.test.ts › Clan Vengeance: control, without Perfect Recall's ability it trashes 1 random card from HQ for each of its 2 power counters (ruling 1; filed, area 12, CR 1.12.6: its counters are counted after it is trashed for the cost, so it trashes nothing)"
+      "rulings-3b-resource-1.test.ts › Clan Vengeance: trashes both copies of PAD Campaign from HQ, facedown, although Perfect Recall revealed one of them, because the Runner cannot see that they are copies (ruling 1; followed, CR 1.2.2, 1.12.6)",
+      "rulings-3b-resource-1.test.ts › Clan Vengeance: control, without Perfect Recall's ability it trashes 1 random card from HQ for each of its 2 power counters (ruling 1; CR 1.12.6)"
     ],
     "clearinghouse#1": [
       "rulings-asset.test.ts › Clearinghouse: the Corp can advance it while it is unrezzed (ruling 1)"
@@ -3441,8 +3441,8 @@
     ],
     "perfect-recall#1": [
       "rulings-3c-upgrade-1.test.ts › Perfect Recall: Light the Fire! trashes the unrezzed PAD Campaign in the remote, because the Runner cannot see that it is a copy of the revealed card (ruling 1; followed)",
-      "rulings-3c-upgrade-1.test.ts › Perfect Recall: control, Light the Fire! does not trash a rezzed PAD Campaign, which the Runner can see is a copy of the revealed card (ruling 1; filed, area 11, CR 1.2.2: it is trashed; followed)",
-      "rulings-3c-upgrade-1.test.ts › Perfect Recall: Clan Vengeance trashes the revealed PAD Campaign, the only card in HQ, at random as usual (ruling 1; filed, area 12, CR 1.12.6: its counters are counted after it is trashed for the cost, so it trashes nothing; followed)"
+      "rulings-3c-upgrade-1.test.ts › Perfect Recall: Clan Vengeance trashes the revealed PAD Campaign, the only card in HQ, at random as usual (ruling 1; followed, CR 1.12.6)",
+      "rulings-3c-upgrade-1.test.ts › Perfect Recall: control, Light the Fire! does not trash a rezzed PAD Campaign, which the Runner can see is a copy of the revealed card (ruling 1; filed, area 11, CR 1.2.2: it is trashed; followed)"
     ],
     "perfect-recall#2": [
       "rulings-3c-upgrade-1.test.ts › Perfect Recall: control, a Corp that never used the ability in that run loses Hostile Takeover to the Runner (ruling 2; CR 7.2.3)",
@@ -5549,7 +5549,6 @@
     "brasilia-government-grid#1",
     "building-blocks#2",
     "by-any-means#1",
-    "clan-vengeance#1",
     "consulting-visit#1",
     "cookbook#1",
     "cultivate#1",

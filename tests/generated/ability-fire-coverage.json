@@ -8,8 +8,8 @@
     "abilities": 2303,
     "firedInPlayouts": 126,
     "neverFired": 2177,
-    "neverFiredNoTest": 444,
-    "neverRun": 31,
+    "neverFiredNoTest": 393,
+    "neverRun": 24,
     "byArea": {
       "area 1": {
         "neverFired": 285,
@@ -33,8 +33,8 @@
       },
       "area 5": {
         "neverFired": 55,
-        "noTest": 2,
-        "neverRun": 1
+        "noTest": 1,
+        "neverRun": 0
       },
       "area 6": {
         "neverFired": 31,
@@ -53,32 +53,32 @@
       },
       "area 9": {
         "neverFired": 162,
-        "noTest": 53,
+        "noTest": 52,
         "neverRun": 2
       },
       "area 11": {
         "neverFired": 508,
-        "noTest": 138,
+        "noTest": 132,
         "neverRun": 5
       },
       "area 12": {
         "neverFired": 187,
-        "noTest": 36,
-        "neverRun": 8
+        "noTest": 2,
+        "neverRun": 2
       },
       "area 13": {
         "neverFired": 153,
-        "noTest": 20,
+        "noTest": 19,
         "neverRun": 2
       },
       "area 14": {
         "neverFired": 186,
-        "noTest": 68,
+        "noTest": 66,
         "neverRun": 2
       },
       "area 15": {
         "neverFired": 436,
-        "noTest": 84,
+        "noTest": 78,
         "neverRun": 3
       },
       "fidelity": {
@@ -336,6 +336,7 @@
     "tests/playout/timing-walk-standard-eternal.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Standard and Eternal seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 23,
     "tests/playout/timing-walk-startup-core.test.ts > timing walk in the seeded playouts (CR audit tool 1.15) > every turn, run, breach and access in the Startup and Core seeded playouts follows the chapter 11 charts (CR 5.6, 5.7, 6.9, 7.2, 7.3.4, 9.2.7)": 32,
     "tests/printed/printed-board.test.ts > printed one-instruction subroutines > changes the board by the number printed on the subroutine": 60,
+    "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 12 (counters, objects, advancing, optional conditional abilities): positions read blind (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 66,
     "tests/second-reader/second-reader.test.ts > the engine agrees with a blind reading of Area 15 (keywords and credits): positions whose test failed on the engine (read by Claude Fable 5.2) > recorded differences still differ in the recorded way (remove the entry when the engine is fixed)": 26,
     "tests/state/visibility/two-worlds.test.ts > (outside a test)": 730,
     "tests/timing/choice-timing.test.ts > a paid ability refuses when its requirement is missing > follows the last option when a choice has two ways to continue": 328,
@@ -359,7 +360,7 @@
     "abagnale#2": 2,
     "ablative-barrier#0": 1,
     "above-the-law#0": 8,
-    "acacia#0": 2,
+    "acacia#0": 4,
     "accelerated-beta-test#0": 14,
     "accelerated-diagnostics#0": 29,
     "account-siphon#1": 30,
@@ -387,8 +388,8 @@
     "airbladex-jsrf-ed#3": 7,
     "airbladex-jsrf-ed#4": 2,
     "aircheck#1": 10,
-    "akhet#3": 2,
-    "akhet#4": 4,
+    "akhet#3": 3,
+    "akhet#4": 5,
     "akiko-nisei-head-case#1": 1,
     "alarm-clock#1": 20,
     "alexa-belsky#1": 5,
@@ -403,6 +404,7 @@
     "amani-senai#1": 2,
     "amanuensis#2": 3,
     "amanuensis#3": 4,
+    "amelia-earhart#2": 2,
     "amina#1": 2,
     "amped-up#0": 7,
     "an-offer-you-cant-refuse#0": 22,
@@ -420,7 +422,7 @@
     "aniccam#2": 10,
     "ankusa#1": 8,
     "anoetic-void#1": 5,
-    "anonymous-tip#0": 4,
+    "anonymous-tip#0": 5,
     "another-day-another-paycheck#2": 2,
     "ansel-1-0#0": 12,
     "ansel-1-0#1": 17,
@@ -435,8 +437,8 @@
     "anvil#1": 3,
     "anvil#2": 3,
     "apex-invasive-predator#2": 241,
-    "api-s-keeper-isobel#1": 1,
-    "apocalypse#1": 38,
+    "api-s-keeper-isobel#1": 2,
+    "apocalypse#1": 39,
     "archangel#2": 34,
     "archangel#3": 23,
     "architect#1": 19,
@@ -464,7 +466,8 @@
     "asmund-pudlat#2": 5,
     "assimilator#0": 13,
     "astrolabe#3": 10,
-    "astroscript-pilot-program#0": 2,
+    "astroscript-pilot-program#0": 4,
+    "astroscript-pilot-program#1": 2,
     "attini#1": 7,
     "attini#2": 7,
     "attini#3": 7,
@@ -508,7 +511,7 @@
     "basilar-synthgland-2kvj#1": 1,
     "bastion#0": 2,
     "beach-party#1": 10,
-    "beanstalk-royalties#0": 103,
+    "beanstalk-royalties#0": 105,
     "beatriz-friere-gonzalez#1": 2,
     "because-i-can#1": 4,
     "begemot#2": 2,
@@ -523,7 +526,7 @@
     "biawak#3": 1,
     "bifrost-array#0": 5,
     "big-brother#1": 6,
-    "big-deal#1": 6,
+    "big-deal#1": 7,
     "bigger-picture#1": 8,
     "bio-ethics-association#0": 5,
     "bio-modeled-network#0": 4,
@@ -599,12 +602,12 @@
     "bumi-1-0#0": 1,
     "burke-bugs#0": 4,
     "burner#1": 2,
-    "business-as-usual#0": 11,
+    "business-as-usual#0": 12,
     "by-any-means#1": 14,
     "byte#2": 1,
     "c-i-fund#0": 3,
     "c-i-fund#1": 4,
-    "cache#0": 15,
+    "cache#0": 16,
     "cacophony#1": 14,
     "cacophony#2": 13,
     "caduceus#0": 4,
@@ -660,7 +663,7 @@
     "citadel-sanctuary#2": 1,
     "city-surveillance#0": 3,
     "city-works-project#2": 3,
-    "clan-vengeance#1": 2,
+    "clan-vengeance#1": 5,
     "clean-getaway#1": 1,
     "clearinghouse#0": 3,
     "cleaver#1": 1,
@@ -678,12 +681,12 @@
     "coalescence#1": 2,
     "code-replicator#0": 8,
     "code-siphon#1": 15,
-    "cohort-guidance-program#0": 3,
+    "cohort-guidance-program#0": 4,
     "cold-read#1": 7,
     "cold-site-server#0": 6,
     "cold-site-server#2": 6,
-    "colossus#2": 2,
-    "colossus#3": 2,
+    "colossus#2": 3,
+    "colossus#3": 3,
     "commercial-bankers-group#0": 1,
     "commercialization#0": 6,
     "compile#1": 12,
@@ -691,11 +694,12 @@
     "complete-image#3": 5,
     "compromised-employee#2": 8,
     "concerto#0": 9,
-    "conduit#0": 7,
-    "conduit#1": 9,
+    "conduit#0": 9,
+    "conduit#1": 11,
     "congratulations#0": 1,
-    "constellation-protocol#0": 6,
+    "constellation-protocol#0": 8,
     "consulting-visit#2": 29,
+    "consume#1": 1,
     "contaminate#0": 3,
     "contract-killer#1": 5,
     "conundrum#1": 4,
@@ -723,7 +727,8 @@
     "crisis-management#0": 1,
     "crowdfunding#2": 4,
     "crowdfunding#3": 7,
-    "crypsis#2": 9,
+    "crypsis#1": 4,
+    "crypsis#2": 11,
     "crypt#0": 2,
     "crypt#1": 3,
     "cultivate#0": 17,
@@ -738,11 +743,11 @@
     "customized-secretary#0": 5,
     "customized-secretary#1": 3,
     "cyber-threat#1": 5,
-    "cyberdex-sandbox#1": 1,
-    "cyberdex-sandbox#2": 2,
+    "cyberdex-sandbox#1": 4,
+    "cyberdex-sandbox#2": 5,
     "cyberdex-trial#0": 5,
     "cyberdex-virus-suite#1": 9,
-    "cyberdex-virus-suite#2": 13,
+    "cyberdex-virus-suite#2": 14,
     "cybersand-harvester#2": 5,
     "d4v1d#1": 2,
     "dadiana-chacon#1": 7,
@@ -761,9 +766,10 @@
     "data-raven#1": 9,
     "data-raven#2": 3,
     "data-ward#0": 3,
-    "datasucker#0": 32,
+    "datasucker#0": 40,
     "datasucker#1": 5,
-    "davinci#1": 4,
+    "davinci#0": 1,
+    "davinci#1": 5,
     "day-job#1": 1,
     "ddos#0": 4,
     "dean-lister#1": 14,
@@ -798,10 +804,10 @@
     "disposable-hq#1": 4,
     "distract-the-masses#1": 3,
     "distributed-tracing#2": 2,
-    "district-99#1": 12,
+    "district-99#1": 13,
     "diversion-of-funds#2": 3,
     "divert-power#0": 14,
-    "divested-trust#0": 14,
+    "divested-trust#0": 15,
     "divide-and-conquer#1": 20,
     "diviner#0": 19,
     "dj-fenris#2": 14,
@@ -809,6 +815,8 @@
     "dna-tracker#0": 1,
     "dna-tracker#1": 1,
     "dna-tracker#2": 1,
+    "docklands-crackdown#0": 1,
+    "domestic-sleepers#1": 1,
     "doomscroll#0": 4,
     "doomscroll#1": 6,
     "doomscroll#2": 6,
@@ -830,11 +838,11 @@
     "drug-dealer#1": 2,
     "dummy-box#0": 4,
     "early-bird#1": 18,
-    "early-premiere#0": 4,
+    "early-premiere#0": 6,
     "earth-station-sea-headquarters#3": 2,
     "earth-station-sea-headquarters#5": 2,
     "earthrise-hotel#2": 8,
-    "easy-mark#0": 37,
+    "easy-mark#0": 38,
     "eavesdrop#0": 11,
     "eavesdrop#1": 4,
     "echelon#1": 2,
@@ -843,9 +851,11 @@
     "eden-shard#2": 5,
     "edge-of-world#1": 15,
     "editorial-division-ad-nihilum#0": 31,
-    "efficiency-committee#0": 2,
-    "efficiency-committee#1": 2,
+    "efficiency-committee#0": 3,
+    "efficiency-committee#1": 3,
     "election-day#0": 2,
+    "elective-upgrade#0": 1,
+    "elective-upgrade#1": 1,
     "eli-1-0#0": 24,
     "eli-1-0#1": 24,
     "elivagar-bifurcation#0": 6,
@@ -886,16 +896,16 @@
     "engram-flush#1": 7,
     "engram-flush#2": 7,
     "enhanced-vision#1": 9,
-    "enigma#0": 105,
-    "enigma#1": 106,
+    "enigma#0": 106,
+    "enigma#1": 108,
     "envelopment#1": 8,
     "envelopment#2": 3,
     "envelopment#3": 13,
     "environmental-testing#0": 15,
     "equivocation#1": 3,
-    "errand-boy#0": 27,
-    "errand-boy#1": 27,
-    "errand-boy#2": 27,
+    "errand-boy#0": 28,
+    "errand-boy#1": 28,
+    "errand-boy#2": 29,
     "eru-ayase-pessoa#1": 6,
     "esa-afontov-eco-insurrectionist#1": 42,
     "esca#1": 5,
@@ -909,6 +919,8 @@
     "executive-boot-camp#0": 21,
     "executive-boot-camp#1": 4,
     "executive-functioning#0": 2,
+    "executive-retreat#0": 1,
+    "executive-retreat#1": 1,
     "executive-search-firm#1": 13,
     "executive-wiretaps#1": 3,
     "exer#0": 3,
@@ -916,7 +928,7 @@
     "expert-schedule-analyzer#0": 8,
     "expert-schedule-analyzer#1": 7,
     "exploit#1": 1,
-    "exploratory-romp#1": 4,
+    "exploratory-romp#1": 5,
     "expo-grid#0": 1,
     "expose#1": 8,
     "express-delivery#0": 7,
@@ -958,7 +970,7 @@
     "fermenter#0": 16,
     "fermenter#1": 16,
     "fermenter#2": 7,
-    "fester#0": 2,
+    "fester#0": 3,
     "fetal-ai#3": 8,
     "film-critic#2": 5,
     "financial-collapse#1": 6,
@@ -972,9 +984,9 @@
     "flood-the-market#1": 7,
     "flower-sermon#0": 2,
     "flower-sermon#1": 2,
-    "flyswatter#0": 2,
+    "flyswatter#0": 3,
     "flyswatter#1": 2,
-    "focus-group#1": 7,
+    "focus-group#1": 8,
     "forged-activation-orders#0": 16,
     "forger#3": 5,
     "forger#4": 7,
@@ -989,7 +1001,7 @@
     "freedom-through-equality#2": 1,
     "freelance-coding-contract#0": 14,
     "freelancer#1": 27,
-    "friday-chip#1": 8,
+    "friday-chip#1": 13,
     "friend-of-a-friend#0": 2,
     "friends-in-high-places#1": 4,
     "front-company#3": 3,
@@ -1016,9 +1028,12 @@
     "gebrselassie#1": 19,
     "gemini#0": 3,
     "gene-splicer#1": 1,
+    "genetic-resequencing#0": 1,
     "genotyping#1": 1,
     "georgia-emelyov#1": 6,
     "georgia-emelyov#2": 3,
+    "geothermal-fracking#0": 1,
+    "geothermal-fracking#1": 1,
     "ghost-branch#1": 7,
     "ghosttongue#2": 5,
     "giordano-memorial-field#1": 6,
@@ -1031,6 +1046,8 @@
     "gold-farmer#2": 2,
     "golden#1": 3,
     "gordian-blade#1": 41,
+    "gorman-drip-v1#0": 1,
+    "gorman-drip-v1#1": 1,
     "government-subsidy#0": 1,
     "graft#0": 1,
     "grappling-hook#0": 3,
@@ -1070,6 +1087,8 @@
     "hannah-wheels-pilintra#2": 4,
     "hannah-wheels-pilintra#3": 2,
     "hansei-review#0": 17,
+    "hantu#1": 2,
+    "hantu#2": 2,
     "hard-hitting-news#2": 3,
     "harmony-ar-therapy#0": 3,
     "harvester#0": 3,
@@ -1078,23 +1097,25 @@
     "hatchet-job#1": 8,
     "hayley-kaplan-universal-scholar#0": 2,
     "heartbeat#2": 8,
-    "hearts-and-minds#0": 6,
+    "hearts-and-minds#0": 10,
     "hedge-fund#0": 291,
     "helheim-servers#1": 5,
     "heliamphora#1": 4,
     "helium-3-deposit#0": 11,
     "hellion-alpha-test#1": 4,
     "hellion-beta-test#1": 7,
-    "hemorrhage#1": 5,
+    "hemorrhage#0": 1,
+    "hemorrhage#1": 6,
     "herald#3": 3,
     "herald#4": 7,
     "heritage-committee#1": 6,
     "hermes#2": 12,
-    "high-risk-investment#1": 1,
+    "high-risk-investment#0": 1,
+    "high-risk-investment#1": 2,
     "high-stakes-job#1": 2,
     "himitsu-bako#0": 5,
     "himitsu-bako#1": 1,
-    "hippocampic-mechanocytes#3": 2,
+    "hippocampic-mechanocytes#3": 3,
     "hiram-0mission-svensson-shadow-of-the-past#1": 14,
     "hive#1": 1,
     "hive#2": 1,
@@ -1111,7 +1132,7 @@
     "hoshiko-shiro-untold-protagonist#3": 13,
     "hostage#1": 9,
     "hostile-infrastructure#1": 41,
-    "hostile-takeover#0": 217,
+    "hostile-takeover#0": 233,
     "hot-pursuit#1": 1,
     "houdini#2": 7,
     "hourglass#0": 5,
@@ -1134,12 +1155,13 @@
     "hyoubu-institute-absolute-clarity#1": 7,
     "hyoubu-precog-manifold#2": 3,
     "hyoubu-precog-manifold#3": 2,
+    "hype-machine#1": 1,
     "hyperbaric#1": 3,
     "hyperloop-extension#0": 4,
     "hypoxia#1": 9,
     "iain-stirling-retired-spook#0": 2,
     "ibrahim-salem#3": 14,
-    "ice-wall#2": 343,
+    "ice-wall#2": 345,
     "ichi-1-0#0": 5,
     "ichi-1-0#1": 5,
     "ichi-1-0#2": 4,
@@ -1150,7 +1172,7 @@
     "ika#1": 4,
     "illegal-arms-factory#0": 3,
     "illumination#1": 13,
-    "imp#0": 65,
+    "imp#0": 79,
     "inazuma#0": 1,
     "inazuma#1": 4,
     "increased-drop-rates#1": 9,
@@ -1172,13 +1194,14 @@
     "invasion-of-privacy#1": 3,
     "ip-block#0": 10,
     "ip-block#1": 4,
-    "ip-enforcement#2": 19,
+    "ip-enforcement#2": 22,
     "ipo#1": 1,
     "iq#2": 1,
-    "isaac-liberdade#2": 4,
-    "isaac-liberdade#3": 4,
+    "isaac-liberdade#2": 6,
+    "isaac-liberdade#3": 6,
     "isabel-mcguire#1": 1,
     "isolation#1": 13,
+    "it-department#0": 1,
     "it-department#1": 1,
     "its-a-trap#0": 1,
     "its-a-trap#1": 4,
@@ -1232,7 +1255,7 @@
     "klevetnik#1": 7,
     "knickknack-obrian#1": 10,
     "knight#1": 16,
-    "knobkierie#3": 7,
+    "knobkierie#3": 8,
     "knowledge-seeker#0": 3,
     "knowledge-seeker#1": 3,
     "knowledge-seeker#2": 1,
@@ -1244,9 +1267,10 @@
     "kraken#1": 6,
     "kuwinda-k4h1u3#1": 1,
     "kyuban#1": 2,
-    "la-costa-grid#1": 2,
+    "la-costa-grid#1": 4,
     "lab-dog#0": 2,
     "labor-rights#1": 8,
+    "labyrinthine-servers#0": 1,
     "labyrinthine-servers#1": 1,
     "lady-liberty#2": 5,
     "lady-liberty#3": 7,
@@ -1322,9 +1346,9 @@
     "loot-box#1": 3,
     "los-data-hijacker#0": 3,
     "lotus-field#1": 1,
-    "lotus-haze#0": 13,
+    "lotus-haze#0": 14,
     "lotus-haze#1": 11,
-    "luana-campos#1": 24,
+    "luana-campos#1": 26,
     "lucky-charm#1": 1,
     "lucky-find#1": 11,
     "lycan#2": 9,
@@ -1368,7 +1392,7 @@
     "marilyn-campaign#1": 12,
     "marjanah#1": 3,
     "mark-yale#2": 2,
-    "mark-yale#3": 3,
+    "mark-yale#3": 4,
     "marked-accounts#0": 2,
     "marker#0": 7,
     "market-forces#1": 11,
@@ -1379,7 +1403,7 @@
     "marrow#4": 5,
     "mars-for-martians#1": 5,
     "maskirovka#0": 1,
-    "mass-commercialization#0": 2,
+    "mass-commercialization#0": 3,
     "mass-install#0": 2,
     "masterwork-v37#2": 10,
     "masterwork-v37#3": 7,
@@ -1402,6 +1426,7 @@
     "mca-informant#1": 16,
     "measured-response#2": 4,
     "media-blitz#2": 1,
+    "medium#0": 5,
     "meeting-of-minds#0": 27,
     "megaprix-qualifier#0": 5,
     "melange-mining-corp#0": 1,
@@ -1412,8 +1437,8 @@
     "mercia-b4ll4rd#1": 12,
     "meridian#0": 7,
     "meru-mati#1": 1,
-    "mestnichestvo#1": 6,
-    "mestnichestvo#2": 5,
+    "mestnichestvo#1": 7,
+    "mestnichestvo#2": 6,
     "mestnichestvo#3": 2,
     "metamorph#0": 15,
     "meteor-mining#0": 4,
@@ -1450,12 +1475,15 @@
     "muertos-gang-member#1": 5,
     "muertos-gang-member#2": 2,
     "mumbad-city-hall#0": 20,
-    "mumbad-construction-co#0": 5,
-    "mumbad-construction-co#1": 4,
+    "mumbad-construction-co#0": 6,
+    "mumbad-construction-co#1": 5,
     "muresh-bodysuit#0": 8,
+    "musaazi#0": 2,
+    "musaazi#1": 1,
+    "musaazi#2": 1,
     "muse#0": 23,
     "museum-of-history#2": 2,
-    "mushin-no-shin#1": 10,
+    "mushin-no-shin#1": 13,
     "muslihat-multifarious-marketeer#1": 10,
     "mutate#0": 9,
     "mutual-favor#0": 15,
@@ -1486,6 +1514,7 @@
     "negotiator#1": 1,
     "negotiator#2": 2,
     "neotokyo-grid#0": 3,
+    "nerve-agent#0": 4,
     "net-ready-eyes#1": 8,
     "net-ready-eyes#2": 7,
     "net-shield#0": 28,
@@ -1493,7 +1522,7 @@
     "neural-emp#1": 37,
     "neural-katana#0": 91,
     "neurospike#0": 8,
-    "neurostasis#1": 5,
+    "neurostasis#1": 6,
     "new-angeles-city-hall#1": 10,
     "new-angeles-sol-your-news#0": 6,
     "new-construction#1": 11,
@@ -1524,7 +1553,7 @@
     "nihongai-grid#1": 3,
     "ninja#1": 2,
     "nisei-division-the-next-generation#0": 3,
-    "nisei-mk-ii#0": 2,
+    "nisei-mk-ii#0": 3,
     "nisei-mk-ii#1": 4,
     "no-free-lunch#0": 2,
     "no-free-lunch#1": 6,
@@ -1566,7 +1595,7 @@
     "pachinko#0": 5,
     "pachinko#1": 5,
     "pad-campaign#1": 37,
-    "pad-factory#1": 3,
+    "pad-factory#1": 4,
     "pad-tap#1": 1,
     "paige-piper#1": 21,
     "paintbrush#0": 4,
@@ -1596,7 +1625,7 @@
     "pennyshaver#1": 5,
     "pennyshaver#3": 3,
     "peregrine#1": 1,
-    "perfect-recall#2": 5,
+    "perfect-recall#2": 7,
     "persephone#1": 12,
     "personal-workshop#1": 21,
     "personal-workshop#2": 10,
@@ -1618,6 +1647,8 @@
     "piranhas#1": 6,
     "piranhas#2": 6,
     "pivot#1": 19,
+    "plague#0": 1,
+    "plague#1": 1,
     "plan-b#1": 12,
     "planned-assault#1": 18,
     "plascrete-carapace#2": 8,
@@ -1625,7 +1656,7 @@
     "poetri-luxury-brands-all-the-rage#0": 14,
     "poetri-luxury-brands-all-the-rage#1": 96,
     "poison-vial#2": 2,
-    "political-graffiti#3": 8,
+    "political-graffiti#3": 9,
     "pop-up-window#0": 19,
     "pop-up-window#1": 15,
     "populist-rally#1": 2,
@@ -1653,9 +1684,9 @@
     "prognostic-q-loop#1": 4,
     "prognostic-q-loop#2": 5,
     "project-ares#0": 3,
-    "project-atlas#0": 20,
+    "project-atlas#0": 28,
     "project-atlas#1": 3,
-    "project-beale#0": 4,
+    "project-beale#0": 7,
     "project-ingatan#0": 21,
     "project-ingatan#1": 14,
     "project-junebug#1": 10,
@@ -1719,14 +1750,17 @@
     "record-reconstructor#0": 21,
     "recruiting-trip#1": 3,
     "red-level-clearance#0": 8,
-    "red-planet-couriers#1": 3,
+    "red-planet-couriers#1": 5,
     "red-team#2": 4,
     "red-team#3": 4,
+    "reduced-service#3": 2,
     "reeducation#0": 3,
     "regenesis#0": 14,
     "regolith-mining-license#1": 10,
     "regolith-mining-license#2": 11,
     "rejig#1": 21,
+    "remastered-edition#0": 1,
+    "remastered-edition#1": 1,
     "remote-enforcement#0": 5,
     "replanting#1": 11,
     "replicator#0": 13,
@@ -1742,7 +1776,7 @@
     "retribution#0": 24,
     "retrieval-run#1": 25,
     "reuse#0": 11,
-    "reverse-infection#0": 2,
+    "reverse-infection#0": 4,
     "reversed-accounts#1": 5,
     "revolver#1": 2,
     "revolver#2": 4,
@@ -1788,7 +1822,8 @@
     "salvaged-vanadis-armory#1": 2,
     "same-old-thing#0": 41,
     "sand-storm#0": 8,
-    "sandstone#0": 3,
+    "sandstone#0": 4,
+    "sandstone#2": 1,
     "sang-kancil#1": 3,
     "saraswati-mnemonics-endless-exploration#0": 5,
     "satellite-uplink#0": 11,
@@ -1799,14 +1834,14 @@
     "scatter-field#1": 7,
     "scatter-field#2": 3,
     "scavenge#0": 12,
-    "scorched-earth#1": 18,
+    "scorched-earth#1": 19,
     "scrounge#1": 10,
     "sds-drone-deployment#0": 4,
     "sea-source#1": 11,
-    "sealed-vault#0": 14,
-    "sealed-vault#1": 14,
-    "sealed-vault#2": 14,
-    "seamless-launch#0": 23,
+    "sealed-vault#0": 20,
+    "sealed-vault#1": 18,
+    "sealed-vault#2": 18,
+    "seamless-launch#0": 25,
     "searchlight#1": 1,
     "searchlight#2": 1,
     "sebastiao-souza-pessoa-activist-organizer#1": 24,
@@ -1822,10 +1857,11 @@
     "semak-samun#1": 13,
     "sensei#0": 3,
     "sensie-actors-union#0": 5,
-    "sensor-net-activation#1": 4,
+    "sensor-net-activation#0": 1,
+    "sensor-net-activation#1": 5,
     "sentinel-defense-program#0": 2,
-    "sericulture-expansion#0": 12,
-    "sericulture-expansion#1": 7,
+    "sericulture-expansion#0": 13,
+    "sericulture-expansion#1": 8,
     "severnius-stim-implant#0": 11,
     "shackleton-grid#0": 30,
     "shadow#2": 3,
@@ -1843,7 +1879,8 @@
     "shinobi#3": 1,
     "shipment-from-kaguya#0": 9,
     "shipment-from-mirrormorph#0": 4,
-    "shipment-from-sansan#1": 3,
+    "shipment-from-sansan#1": 5,
+    "shipment-from-tennin#1": 1,
     "shipment-from-vladisibirsk#1": 1,
     "shiro#0": 26,
     "shiro#1": 25,
@@ -1855,7 +1892,7 @@
     "signal-jamming#0": 12,
     "simulation-reset#0": 4,
     "simulchip#0": 13,
-    "singularity#2": 16,
+    "singularity#2": 17,
     "sisyphus-protocol#0": 14,
     "skulljack#2": 9,
     "slash-and-burn-agriculture#0": 7,
@@ -1863,6 +1900,10 @@
     "sleipnir#1": 1,
     "sleipnir#2": 1,
     "slipstream#0": 12,
+    "slot-machine#0": 2,
+    "slot-machine#1": 2,
+    "slot-machine#2": 2,
+    "slot-machine#3": 2,
     "smartware-distributor#0": 7,
     "smartware-distributor#1": 4,
     "snare#1": 76,
@@ -1886,7 +1927,7 @@
     "spin-doctor#1": 30,
     "spin-doctor#2": 34,
     "spoilers#0": 2,
-    "sports-hopper#1": 15,
+    "sports-hopper#1": 16,
     "spot-the-prey#0": 4,
     "spree#2": 11,
     "sprint#0": 4,
@@ -1913,7 +1954,7 @@
     "sting#0": 10,
     "sting#1": 10,
     "stock-buy-back#1": 1,
-    "stoke-the-embers#0": 1,
+    "stoke-the-embers#0": 2,
     "stoke-the-embers#1": 1,
     "stoneship-chart-room#0": 1,
     "stoneship-chart-room#1": 28,
@@ -1927,17 +1968,18 @@
     "sub-boost#0": 11,
     "subcontract#1": 42,
     "subliminal-messaging#0": 4,
-    "success#2": 7,
+    "success#2": 8,
     "successful-demonstration#1": 1,
     "successful-field-test#0": 2,
     "sudden-commandment#0": 11,
     "sunset#0": 5,
+    "sunya#1": 2,
     "supercorridor#3": 4,
     "superdeep-borehole#2": 11,
     "superior-cyberwalls#1": 2,
     "sure-gamble#0": 104,
     "surfer#0": 6,
-    "surge#1": 3,
+    "surge#1": 7,
     "surveyor#1": 10,
     "surveyor#2": 4,
     "susanoo-no-mikoto#1": 11,
@@ -1945,6 +1987,10 @@
     "sweeps-week#0": 5,
     "swordsman#1": 2,
     "swordsman#2": 2,
+    "syailendra#1": 5,
+    "syailendra#2": 3,
+    "syailendra#3": 3,
+    "syailendra#4": 3,
     "symmetrical-visage#1": 2,
     "syn-attack#1": 3,
     "synapse-global-faster-than-thought#0": 21,
@@ -1995,16 +2041,18 @@
     "the-helpful-ai#2": 12,
     "the-holo-man#1": 8,
     "the-holo-man#2": 4,
-    "the-nihilist#1": 2,
-    "the-nihilist#2": 3,
+    "the-nihilist#1": 3,
+    "the-nihilist#2": 5,
     "the-noble-path#0": 18,
     "the-personal-touch#1": 10,
     "the-powers-that-be#1": 1,
     "the-price#0": 11,
-    "the-price-of-freedom#0": 7,
+    "the-price-of-freedom#0": 8,
+    "the-red-room#2": 6,
+    "the-red-room#3": 3,
     "the-shadow-net#1": 3,
-    "the-source#3": 7,
-    "the-supplier#2": 12,
+    "the-source#3": 8,
+    "the-supplier#2": 13,
     "the-supplier#3": 10,
     "the-turning-wheel#2": 9,
     "the-twins#1": 12,
@@ -2044,15 +2092,15 @@
     "top-down-solutions#0": 10,
     "topan-ormas-leader#1": 12,
     "tori-hanzo#1": 13,
-    "toshiyuki-sakai#2": 24,
-    "touch-ups#1": 6,
+    "toshiyuki-sakai#2": 26,
+    "touch-ups#1": 7,
     "tracker#1": 4,
     "trade-in#0": 8,
     "traffic-accident#1": 5,
     "traffic-analyzer#0": 2,
     "tranquility-home-grid#1": 6,
-    "tranquilizer#2": 29,
-    "tranquilizer#3": 29,
+    "tranquilizer#2": 31,
+    "tranquilizer#3": 31,
     "transfer-of-wealth#1": 4,
     "transparency-initiative#0": 8,
     "transparency-initiative#1": 2,
@@ -2064,7 +2112,7 @@
     "tributary#1": 7,
     "tributary#2": 9,
     "tributary#3": 9,
-    "trick-of-light#0": 15,
+    "trick-of-light#0": 23,
     "trick-shot#1": 6,
     "trick-shot#2": 7,
     "trickster-taka#1": 7,
@@ -2073,15 +2121,16 @@
     "trieste-model-bioroids#0": 13,
     "trojan-horse#1": 5,
     "troll#0": 6,
-    "trope#1": 1,
+    "trope#0": 1,
+    "trope#1": 2,
     "trust-operation#1": 6,
-    "trypano#2": 1,
+    "trypano#2": 2,
     "tsakhia-bankhar-gantulga#1": 26,
     "tsurugi#0": 1,
     "tucana#2": 23,
     "tunnel-vision#2": 11,
     "turing#2": 6,
-    "turntable#3": 6,
+    "turntable#3": 8,
     "tycoon#2": 2,
     "tyrs-hand#1": 7,
     "tyson-observatory#1": 16,
@@ -2101,6 +2150,8 @@
     "unsmiling-tsarevna#3": 1,
     "upayoga#0": 2,
     "upayoga#1": 3,
+    "upya#0": 2,
+    "upya#1": 1,
     "urban-art-vernissage#1": 11,
     "urban-renewal#2": 1,
     "urban-renewal#3": 1,
@@ -2120,7 +2171,7 @@
     "vampyronassa#1": 3,
     "vampyronassa#2": 3,
     "vampyronassa#3": 3,
-    "vanilla#0": 29,
+    "vanilla#0": 30,
     "vaporframe-fabricator#0": 11,
     "vaporframe-fabricator#1": 4,
     "vasilisa#0": 1,
@@ -2141,14 +2192,15 @@
     "virtual-service-agent#1": 9,
     "virtuoso#2": 37,
     "virtuoso#3": 40,
-    "virus-breeding-ground#1": 1,
+    "virus-breeding-ground#0": 1,
+    "virus-breeding-ground#1": 2,
     "vladisibirsk-city-grid#1": 5,
     "voting-machine-initiative#0": 1,
     "voting-machine-initiative#1": 2,
     "vrcation#0": 4,
     "vulture-fund#0": 1,
     "waiver#0": 2,
-    "wake-implant-v2a-jrj#1": 5,
+    "wake-implant-v2a-jrj#1": 8,
     "wake-implant-v2a-jrj#2": 6,
     "wake-up-call#3": 2,
     "wall-of-static#0": 20,
@@ -2194,7 +2246,7 @@
     "yagura#0": 9,
     "yagura#1": 3,
     "your-digital-life#0": 5,
-    "yusuf#0": 1,
+    "yusuf#0": 3,
     "zaibatsu-loyalty#1": 8,
     "zaibatsu-loyalty#2": 8,
     "zealous-judge#1": 8,
@@ -2253,8 +2305,8 @@
     "airbladex-jsrf-ed#3": 3,
     "airbladex-jsrf-ed#4": 3,
     "aircheck#1": 1,
-    "akhet#3": 3,
-    "akhet#4": 2,
+    "akhet#3": 4,
+    "akhet#4": 3,
     "akiko-nisei-head-case#1": 1,
     "alarm-clock#1": 1,
     "alexa-belsky#1": 6,
@@ -2269,7 +2321,7 @@
     "amani-senai#1": 1,
     "amanuensis#2": 1,
     "amanuensis#3": 1,
-    "amelia-earhart#2": 1,
+    "amelia-earhart#2": 2,
     "amped-up#0": 2,
     "an-offer-you-cant-refuse#0": 3,
     "analog-dreamers#0": 7,
@@ -2300,7 +2352,7 @@
     "anvil#1": 4,
     "anvil#2": 3,
     "apex-invasive-predator#2": 1,
-    "api-s-keeper-isobel#1": 2,
+    "api-s-keeper-isobel#1": 3,
     "apocalypse#1": 3,
     "ar-enhanced-security#0": 1,
     "archangel#2": 2,
@@ -2377,9 +2429,9 @@
     "battlement#0": 3,
     "battlement#1": 3,
     "beach-party#1": 1,
-    "beanstalk-royalties#0": 2,
+    "beanstalk-royalties#0": 3,
     "beatriz-friere-gonzalez#1": 2,
-    "because-i-can#1": 1,
+    "because-i-can#1": 2,
     "behold#2": 1,
     "bellona#1": 1,
     "best-defense#0": 3,
@@ -2392,7 +2444,7 @@
     "biawak#3": 2,
     "bifrost-array#0": 2,
     "big-brother#1": 2,
-    "big-deal#1": 3,
+    "big-deal#1": 4,
     "bigger-picture#1": 3,
     "bio-ethics-association#0": 1,
     "bio-modeled-network#0": 4,
@@ -2481,6 +2533,7 @@
     "byte#2": 1,
     "c-i-fund#0": 2,
     "c-i-fund#1": 5,
+    "cache#0": 1,
     "cache#1": 5,
     "cacophony#2": 1,
     "caduceus#0": 3,
@@ -2567,12 +2620,12 @@
     "cobra#1": 3,
     "code-replicator#0": 1,
     "code-siphon#1": 1,
-    "cohort-guidance-program#0": 2,
+    "cohort-guidance-program#0": 3,
     "cold-read#1": 1,
     "cold-site-server#0": 5,
     "cold-site-server#2": 2,
-    "colossus#2": 3,
-    "colossus#3": 2,
+    "colossus#2": 4,
+    "colossus#3": 3,
     "commercial-bankers-group#0": 1,
     "commercialization#0": 3,
     "compile#1": 1,
@@ -2614,7 +2667,7 @@
     "crowbar#3": 2,
     "crowdfunding#2": 1,
     "crowdfunding#3": 2,
-    "crypsis#1": 5,
+    "crypsis#1": 6,
     "crypsis#2": 5,
     "crypt#0": 1,
     "crypt#1": 3,
@@ -2666,10 +2719,10 @@
     "data-ward#4": 3,
     "datapike#0": 4,
     "datapike#1": 2,
-    "datasucker#0": 1,
+    "datasucker#0": 2,
     "datasucker#1": 5,
-    "davinci#0": 1,
-    "davinci#1": 6,
+    "davinci#0": 2,
+    "davinci#1": 7,
     "day-job#1": 2,
     "ddos#0": 6,
     "dean-lister#1": 6,
@@ -2703,6 +2756,7 @@
     "disrupter#0": 3,
     "distract-the-masses#1": 3,
     "distributed-tracing#2": 2,
+    "district-99#1": 1,
     "district-99#2": 2,
     "diversified-portfolio#0": 2,
     "diversion-of-funds#2": 1,
@@ -2736,11 +2790,11 @@
     "duggars#1": 2,
     "dummy-box#0": 2,
     "early-bird#1": 2,
-    "early-premiere#0": 2,
+    "early-premiere#0": 3,
     "earth-station-sea-headquarters#3": 6,
     "earth-station-sea-headquarters#5": 6,
     "earthrise-hotel#2": 1,
-    "easy-mark#0": 2,
+    "easy-mark#0": 3,
     "eavesdrop#0": 3,
     "echelon#1": 5,
     "echo-chamber#0": 6,
@@ -2797,8 +2851,8 @@
     "engram-flush#1": 4,
     "engram-flush#2": 4,
     "enhanced-vision#1": 1,
-    "enigma#0": 3,
-    "enigma#1": 2,
+    "enigma#0": 4,
+    "enigma#1": 3,
     "envelope#0": 4,
     "envelope#1": 2,
     "envelopment#1": 2,
@@ -2824,7 +2878,7 @@
     "event-horizon#1": 3,
     "event-horizon#2": 3,
     "excalibur#1": 4,
-    "exchange-of-information#1": 3,
+    "exchange-of-information#1": 4,
     "exclusive-party#1": 2,
     "executive-boot-camp#0": 2,
     "executive-boot-camp#1": 6,
@@ -2890,7 +2944,7 @@
     "fermenter#2": 6,
     "fester#0": 1,
     "fetal-ai#3": 2,
-    "film-critic#2": 6,
+    "film-critic#2": 7,
     "financial-collapse#1": 3,
     "fire-wall#2": 3,
     "firmware-updates#0": 1,
@@ -2910,7 +2964,7 @@
     "flyswatter#1": 4,
     "flywheel#0": 3,
     "flywheel#1": 3,
-    "focus-group#1": 3,
+    "focus-group#1": 4,
     "force-of-nature#1": 5,
     "forced-connection#2": 1,
     "forged-activation-orders#0": 3,
@@ -2927,7 +2981,7 @@
     "free-lunch#2": 3,
     "freelance-coding-contract#0": 3,
     "freelancer#1": 3,
-    "friday-chip#1": 2,
+    "friday-chip#1": 3,
     "friend-of-a-friend#0": 5,
     "friend-of-a-friend#1": 5,
     "friends-in-high-places#1": 2,
@@ -2974,6 +3028,7 @@
     "gold-farmer#2": 3,
     "golden#1": 3,
     "gordian-blade#1": 5,
+    "gorman-drip-v1#0": 1,
     "gorman-drip-v1#1": 5,
     "government-contracts#0": 5,
     "government-subsidy#0": 2,
@@ -3057,6 +3112,7 @@
     "hive#3": 3,
     "hive#4": 3,
     "hive#5": 3,
+    "hivemind#1": 1,
     "holmegaard#0": 4,
     "holmegaard#1": 3,
     "honeyfarm#1": 1,
@@ -3065,7 +3121,7 @@
     "hoshiko-shiro-untold-protagonist#2": 1,
     "hoshiko-shiro-untold-protagonist#3": 1,
     "hostage#1": 3,
-    "hostile-takeover#0": 1,
+    "hostile-takeover#0": 2,
     "houdini#1": 6,
     "houdini#2": 2,
     "hourglass#0": 3,
@@ -3091,14 +3147,14 @@
     "hyoubu-institute-absolute-clarity#0": 2,
     "hyoubu-institute-absolute-clarity#1": 5,
     "hyoubu-precog-manifold#2": 3,
-    "hype-machine#1": 5,
+    "hype-machine#1": 6,
     "hyperbaric#1": 5,
     "hyperdriver#0": 1,
     "hyperloop-extension#0": 1,
     "hypoxia#1": 2,
     "iain-stirling-retired-spook#0": 1,
     "ibrahim-salem#3": 2,
-    "ice-wall#2": 3,
+    "ice-wall#2": 4,
     "ichi-1-0#0": 3,
     "ichi-1-0#1": 3,
     "ichi-1-0#2": 2,
@@ -3111,6 +3167,7 @@
     "ika#3": 5,
     "illegal-arms-factory#0": 1,
     "illicit-sales#0": 1,
+    "imp#0": 1,
     "improved-protein-source#0": 1,
     "improved-protein-source#1": 1,
     "inazuma#0": 4,
@@ -3142,8 +3199,8 @@
     "ip-enforcement#2": 4,
     "ipo#1": 2,
     "iq#2": 3,
-    "isaac-liberdade#2": 1,
-    "isaac-liberdade#3": 1,
+    "isaac-liberdade#2": 2,
+    "isaac-liberdade#3": 2,
     "isabel-mcguire#1": 6,
     "isolation#1": 2,
     "it-department#0": 5,
@@ -3206,7 +3263,7 @@
     "knickknack-obrian#1": 1,
     "knight#0": 6,
     "knight#1": 6,
-    "knobkierie#3": 1,
+    "knobkierie#3": 2,
     "knowledge-seeker#0": 4,
     "knowledge-seeker#1": 2,
     "knowledge-seeker#2": 2,
@@ -3217,10 +3274,10 @@
     "konjin#1": 2,
     "kraken#1": 3,
     "kuwinda-k4h1u3#1": 2,
-    "la-costa-grid#1": 1,
+    "la-costa-grid#1": 2,
     "lab-dog#0": 3,
     "labor-rights#1": 3,
-    "labyrinthine-servers#0": 2,
+    "labyrinthine-servers#0": 3,
     "labyrinthine-servers#1": 2,
     "lady-liberty#2": 1,
     "lady-liberty#3": 6,
@@ -3296,8 +3353,8 @@
     "loot-box#0": 3,
     "loot-box#1": 4,
     "lotus-field#1": 3,
-    "lotus-haze#0": 1,
-    "lotus-haze#1": 3,
+    "lotus-haze#0": 2,
+    "lotus-haze#1": 4,
     "luana-campos#1": 3,
     "lucky-charm#1": 3,
     "lucky-find#1": 2,
@@ -3357,7 +3414,7 @@
     "mars-for-martians#1": 2,
     "maskirovka#0": 4,
     "maskirovka#1": 2,
-    "mass-commercialization#0": 2,
+    "mass-commercialization#0": 3,
     "mass-install#0": 3,
     "masterwork-v37#3": 1,
     "masvingo#1": 3,
@@ -3382,7 +3439,7 @@
     "measured-response#2": 2,
     "media-blitz#2": 3,
     "medical-research-fundraiser#0": 2,
-    "medium#0": 1,
+    "medium#0": 2,
     "meeting-of-minds#0": 3,
     "megaprix-qualifier#0": 1,
     "melange-mining-corp#0": 5,
@@ -3441,8 +3498,8 @@
     "muertos-gang-member#1": 4,
     "muertos-gang-member#2": 4,
     "mumbad-city-hall#0": 6,
-    "mumbad-construction-co#0": 1,
-    "mumbad-construction-co#1": 6,
+    "mumbad-construction-co#0": 2,
+    "mumbad-construction-co#1": 7,
     "muresh-bodysuit#0": 3,
     "musaazi#0": 1,
     "musaazi#1": 6,
@@ -3479,6 +3536,7 @@
     "negotiator#0": 6,
     "negotiator#1": 4,
     "negotiator#2": 2,
+    "neotokyo-grid#0": 1,
     "nerine-2-0#1": 3,
     "nerine-2-0#2": 3,
     "nerve-agent#0": 1,
@@ -3488,7 +3546,7 @@
     "neural-emp#1": 2,
     "neural-katana#0": 4,
     "neurospike#0": 4,
-    "neurostasis#1": 2,
+    "neurostasis#1": 3,
     "new-angeles-city-hall#1": 3,
     "new-construction#1": 1,
     "news-hound#1": 3,
@@ -3519,7 +3577,7 @@
     "nihilo-agent#3": 1,
     "nihongai-grid#1": 1,
     "ninja#1": 5,
-    "nisei-mk-ii#0": 1,
+    "nisei-mk-ii#0": 2,
     "nisei-mk-ii#1": 3,
     "no-free-lunch#0": 5,
     "no-free-lunch#1": 5,
@@ -3564,7 +3622,7 @@
     "pachinko#0": 3,
     "pachinko#1": 3,
     "pad-campaign#1": 2,
-    "pad-factory#1": 6,
+    "pad-factory#1": 7,
     "pad-tap#1": 2,
     "paige-piper#1": 1,
     "paintbrush#0": 6,
@@ -3644,6 +3702,7 @@
     "power-to-the-people#1": 3,
     "prana-condenser#1": 4,
     "prana-condenser#2": 5,
+    "pravdivost-consulting-political-solutions#0": 1,
     "precognition#0": 2,
     "predictive-planogram#0": 4,
     "preemptive-action#2": 2,
@@ -3667,13 +3726,13 @@
     "project-ares#0": 2,
     "project-atlas#0": 1,
     "project-atlas#1": 2,
-    "project-beale#0": 1,
+    "project-beale#0": 2,
     "project-ingatan#0": 1,
     "project-ingatan#1": 1,
     "project-junebug#1": 2,
     "project-kusanagi#0": 1,
     "project-kusanagi#1": 3,
-    "project-vacheron#2": 1,
+    "project-vacheron#2": 2,
     "project-vitruvius#0": 1,
     "project-vitruvius#1": 3,
     "project-wotan#0": 1,
@@ -3733,7 +3792,7 @@
     "record-reconstructor#0": 2,
     "recruiting-trip#1": 3,
     "red-level-clearance#0": 2,
-    "red-planet-couriers#1": 3,
+    "red-planet-couriers#1": 4,
     "red-tape#0": 3,
     "red-team#2": 3,
     "red-team#3": 1,
@@ -3745,8 +3804,8 @@
     "regolith-mining-license#1": 5,
     "regolith-mining-license#2": 6,
     "rejig#1": 3,
-    "remastered-edition#0": 1,
-    "remastered-edition#1": 2,
+    "remastered-edition#0": 2,
+    "remastered-edition#1": 3,
     "remote-enforcement#0": 2,
     "rent-rioters#0": 5,
     "replanting#1": 3,
@@ -3818,8 +3877,8 @@
     "sand-storm#0": 3,
     "sandman#0": 3,
     "sandman#1": 3,
-    "sandstone#0": 1,
-    "sandstone#2": 3,
+    "sandstone#0": 2,
+    "sandstone#2": 4,
     "sang-kancil#1": 5,
     "sapper#2": 1,
     "sapper#3": 3,
@@ -3832,7 +3891,7 @@
     "scatter-field#1": 3,
     "scatter-field#2": 3,
     "scavenge#0": 3,
-    "scorched-earth#1": 2,
+    "scorched-earth#1": 3,
     "scrounge#1": 3,
     "sds-drone-deployment#0": 2,
     "sea-source#1": 2,
@@ -3862,7 +3921,8 @@
     "seraph#2": 5,
     "seraph#3": 3,
     "seraph#4": 3,
-    "sericulture-expansion#0": 1,
+    "sericulture-expansion#0": 2,
+    "sericulture-expansion#1": 1,
     "server-diagnostics#1": 1,
     "severnius-stim-implant#0": 6,
     "shadow#2": 3,
@@ -3886,9 +3946,9 @@
     "shinobi#3": 2,
     "shipment-from-kaguya#0": 2,
     "shipment-from-mirrormorph#0": 2,
-    "shipment-from-sansan#1": 2,
-    "shipment-from-tennin#1": 2,
-    "shipment-from-vladisibirsk#1": 2,
+    "shipment-from-sansan#1": 3,
+    "shipment-from-tennin#1": 3,
+    "shipment-from-vladisibirsk#1": 3,
     "shiro#0": 3,
     "shiro#1": 4,
     "shiv#3": 2,
@@ -3899,8 +3959,8 @@
     "side-hustle#1": 2,
     "signal-jamming#0": 3,
     "simulation-reset#0": 3,
-    "simulchip#0": 2,
-    "singularity#2": 1,
+    "simulchip#0": 3,
+    "singularity#2": 2,
     "sisyphus-protocol#0": 1,
     "siu#1": 1,
     "slap-vandal#1": 6,
@@ -3909,10 +3969,10 @@
     "sleipnir#1": 3,
     "sleipnir#2": 3,
     "slipstream#0": 1,
-    "slot-machine#0": 2,
-    "slot-machine#1": 4,
-    "slot-machine#2": 3,
-    "slot-machine#3": 2,
+    "slot-machine#0": 3,
+    "slot-machine#1": 5,
+    "slot-machine#2": 4,
+    "slot-machine#3": 3,
     "smartware-distributor#0": 5,
     "smartware-distributor#1": 3,
     "snare#1": 1,
@@ -3966,7 +4026,7 @@
     "sting#0": 2,
     "sting#1": 2,
     "stock-buy-back#1": 2,
-    "stoke-the-embers#0": 1,
+    "stoke-the-embers#0": 2,
     "stoneship-chart-room#0": 5,
     "stoneship-chart-room#1": 5,
     "storgotic-resonator#2": 5,
@@ -3978,18 +4038,19 @@
     "sub-boost#0": 2,
     "subcontract#1": 3,
     "subliminal-messaging#0": 3,
-    "success#2": 3,
+    "success#2": 4,
     "successful-demonstration#1": 2,
     "successful-field-test#0": 2,
     "sudden-commandment#0": 3,
     "sunset#0": 3,
+    "sunya#1": 1,
     "superconducting-hub#1": 1,
     "supercorridor#3": 1,
     "superdeep-borehole#2": 2,
     "superior-cyberwalls#1": 1,
     "sure-gamble#0": 5,
     "surfer#0": 3,
-    "surge#1": 3,
+    "surge#1": 4,
     "surveyor#1": 4,
     "surveyor#2": 2,
     "susanoo-no-mikoto#1": 4,
@@ -4000,7 +4061,7 @@
     "switchblade#3": 2,
     "swordsman#1": 3,
     "swordsman#2": 3,
-    "syailendra#1": 1,
+    "syailendra#1": 2,
     "syailendra#2": 3,
     "syailendra#3": 4,
     "syailendra#4": 4,
@@ -4050,10 +4111,10 @@
     "the-noble-path#0": 3,
     "the-powers-that-be#1": 1,
     "the-price#0": 3,
-    "the-price-of-freedom#0": 3,
+    "the-price-of-freedom#0": 4,
     "the-red-room#3": 5,
     "the-shadow-net#1": 3,
-    "the-supplier#2": 6,
+    "the-supplier#2": 7,
     "the-supplier#3": 2,
     "the-turning-wheel#2": 6,
     "the-twins#1": 1,
@@ -4094,7 +4155,7 @@
     "topan-ormas-leader#1": 6,
     "tori-hanzo#1": 4,
     "toshiyuki-sakai#2": 2,
-    "touch-ups#1": 3,
+    "touch-ups#1": 4,
     "tracker#1": 6,
     "trade-in#0": 3,
     "traffic-accident#1": 2,
@@ -4117,7 +4178,7 @@
     "tributary#1": 1,
     "tributary#2": 3,
     "tributary#3": 3,
-    "trick-of-light#0": 2,
+    "trick-of-light#0": 3,
     "trick-shot#1": 1,
     "trickster-taka#1": 2,
     "trickster-taka#2": 2,
@@ -4125,10 +4186,10 @@
     "trieste-model-bioroids#0": 3,
     "trojan-horse#1": 3,
     "troll#0": 2,
-    "trope#0": 1,
-    "trope#1": 6,
+    "trope#0": 2,
+    "trope#1": 7,
     "trust-operation#1": 3,
-    "trypano#2": 1,
+    "trypano#2": 2,
     "tsakhia-bankhar-gantulga#1": 2,
     "tsurugi#0": 3,
     "tsurugi#1": 4,
@@ -4140,7 +4201,7 @@
     "turing#2": 3,
     "turnpike#0": 1,
     "turnpike#1": 3,
-    "turntable#3": 1,
+    "turntable#3": 2,
     "tycoon#2": 5,
     "tyr#2": 4,
     "tyr#3": 2,
@@ -4216,8 +4277,8 @@
     "virtual-service-agent#1": 5,
     "virtuoso#2": 2,
     "virtuoso#3": 2,
-    "virus-breeding-ground#0": 1,
-    "virus-breeding-ground#1": 6,
+    "virus-breeding-ground#0": 2,
+    "virus-breeding-ground#1": 7,
     "vladisibirsk-city-grid#1": 5,
     "voter-intimidation#1": 2,
     "voting-machine-initiative#0": 1,
@@ -4278,7 +4339,7 @@
     "yagura#0": 3,
     "yagura#1": 4,
     "your-digital-life#0": 2,
-    "yusuf#0": 1,
+    "yusuf#0": 2,
     "yusuf#1": 6,
     "yusuf#2": 5,
     "zaibatsu-loyalty#1": 4,
@@ -4393,7 +4454,7 @@
         "class": "conditional",
         "name": "Whenever the Corp purges virus counters, you may gain 1[credit] for each virus counter removed and trash Acacia.",
         "area": "area 15",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 1
       }
     ],
@@ -4732,16 +4793,16 @@
         "class": "subroutine",
         "name": "akhet-adv",
         "area": "area 15",
-        "tests": 2,
-        "sweeps": 3
+        "tests": 3,
+        "sweeps": 4
       },
       {
         "ability": "akhet#4",
         "class": "subroutine",
         "name": "akhet-etr",
         "area": "area 14",
-        "tests": 4,
-        "sweeps": 2
+        "tests": 5,
+        "sweeps": 3
       }
     ],
     "akiko-nisei-head-case": [
@@ -4891,8 +4952,8 @@
         "class": "conditional",
         "name": "When your turn begins, you may remove 3 hosted power counters and trash this resource. If you do, the Corp loses 10[credit].",
         "area": "area 12",
-        "tests": 0,
-        "sweeps": 1
+        "tests": 2,
+        "sweeps": 2
       }
     ],
     "amina": [
@@ -5036,7 +5097,7 @@
         "ability": "anonymous-tip#0",
         "class": "play",
         "area": "area 13",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 2
       }
     ],
@@ -5107,8 +5168,8 @@
         "ability": "api-s-keeper-isobel#1",
         "class": "conditional",
         "area": "area 12",
-        "tests": 1,
-        "sweeps": 2
+        "tests": 2,
+        "sweeps": 3
       }
     ],
     "apocalypse": [
@@ -5117,7 +5178,7 @@
         "class": "play",
         "name": "Trash all installed Corp cards. Turn all installed Runner cards facedown.",
         "area": "area 1",
-        "tests": 38,
+        "tests": 39,
         "sweeps": 3
       }
     ],
@@ -5452,7 +5513,7 @@
         "ability": "astroscript-pilot-program#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 1
       },
       {
@@ -5460,7 +5521,7 @@
         "class": "paid",
         "name": "astroscript-advance",
         "area": "area 12",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 3
       }
     ],
@@ -5894,8 +5955,8 @@
         "ability": "beanstalk-royalties#0",
         "class": "play",
         "area": "area 15",
-        "tests": 103,
-        "sweeps": 2
+        "tests": 105,
+        "sweeps": 3
       }
     ],
     "beatriz-friere-gonzalez": [
@@ -5914,7 +5975,7 @@
         "class": "conditional",
         "area": "area 13",
         "tests": 4,
-        "sweeps": 1
+        "sweeps": 2
       }
     ],
     "begemot": [
@@ -6045,8 +6106,8 @@
         "class": "play",
         "name": "Place 4 advancement counters on 1 installed card. You may score that card, if able. Remove this operation from the game.",
         "area": "area 12",
-        "tests": 6,
-        "sweeps": 3
+        "tests": 7,
+        "sweeps": 4
       }
     ],
     "bigger-picture": [
@@ -6815,7 +6876,7 @@
         "ability": "business-as-usual#0",
         "class": "play",
         "area": "area 12",
-        "tests": 11,
+        "tests": 12,
         "sweeps": 3
       }
     ],
@@ -6871,8 +6932,8 @@
         "ability": "cache#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 15,
-        "sweeps": 0
+        "tests": 16,
+        "sweeps": 1
       },
       {
         "ability": "cache#1",
@@ -7540,7 +7601,7 @@
         "class": "paid",
         "name": "clan-vengeance-trash-hq",
         "area": "area 1",
-        "tests": 2,
+        "tests": 5,
         "sweeps": 6
       }
     ],
@@ -7723,8 +7784,8 @@
         "class": "conditional",
         "name": "When your turn begins, you may resolve 1 of the following: Trash 1 card from HQ. If you do, gain 2[credit] and draw 1 card. Turn 1 facedown card in Archives faceup. If you do, place 1 advancement counter on an installed card.",
         "area": "area 1",
-        "tests": 3,
-        "sweeps": 2
+        "tests": 4,
+        "sweeps": 3
       }
     ],
     "cold-read": [
@@ -7760,16 +7821,16 @@
         "class": "subroutine",
         "name": "colossus-tag",
         "area": "area 15",
-        "tests": 2,
-        "sweeps": 3
+        "tests": 3,
+        "sweeps": 4
       },
       {
         "ability": "colossus#3",
         "class": "subroutine",
         "name": "colossus-trash",
         "area": "area 1",
-        "tests": 2,
-        "sweeps": 2
+        "tests": 3,
+        "sweeps": 3
       }
     ],
     "commercial-bankers-group": [
@@ -7859,7 +7920,7 @@
         "ability": "constellation-protocol#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 6,
+        "tests": 8,
         "sweeps": 2
       }
     ],
@@ -7878,7 +7939,7 @@
         "class": "paid",
         "name": "consume-cash",
         "area": "area 15",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 6
       }
     ],
@@ -8167,15 +8228,15 @@
         "class": "paid",
         "name": "crypsis-virus",
         "area": "area 12",
-        "tests": 0,
-        "sweeps": 5
+        "tests": 4,
+        "sweeps": 6
       },
       {
         "ability": "crypsis#2",
         "class": "paid",
         "name": "crypsis-pump",
         "area": "area 11",
-        "tests": 9,
+        "tests": 11,
         "sweeps": 5
       }
     ],
@@ -8316,14 +8377,14 @@
         "ability": "cyberdex-sandbox#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 1,
+        "tests": 4,
         "sweeps": 2
       },
       {
         "ability": "cyberdex-sandbox#2",
         "class": "conditional",
         "area": "area 12",
-        "tests": 2,
+        "tests": 5,
         "sweeps": 2
       }
     ],
@@ -8349,7 +8410,7 @@
         "class": "paid",
         "name": "cvs-purge",
         "area": "area 12",
-        "tests": 13,
+        "tests": 14,
         "sweeps": 6
       }
     ],
@@ -8612,8 +8673,8 @@
         "ability": "datasucker#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 32,
-        "sweeps": 1
+        "tests": 40,
+        "sweeps": 2
       },
       {
         "ability": "datasucker#1",
@@ -8629,16 +8690,16 @@
         "ability": "davinci#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
-        "sweeps": 1
+        "tests": 1,
+        "sweeps": 2
       },
       {
         "ability": "davinci#1",
         "class": "paid",
         "name": "davinci-install",
         "area": "area 6",
-        "tests": 4,
-        "sweeps": 6
+        "tests": 5,
+        "sweeps": 7
       }
     ],
     "day-job": [
@@ -8989,8 +9050,8 @@
         "ability": "district-99#1",
         "class": "conditional",
         "area": "area 12",
-        "tests": 12,
-        "sweeps": 0
+        "tests": 13,
+        "sweeps": 1
       },
       {
         "ability": "district-99#2",
@@ -9035,7 +9096,7 @@
         "ability": "divested-trust#0",
         "class": "conditional",
         "area": "area 11",
-        "tests": 14,
+        "tests": 15,
         "sweeps": 1
       }
     ],
@@ -9101,7 +9162,7 @@
         "class": "paid",
         "name": "docklands-place",
         "area": "area 12",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 5
       }
     ],
@@ -9111,7 +9172,7 @@
         "class": "paid",
         "name": "domestic-sleepers-counter",
         "area": "area 12",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 5
       }
     ],
@@ -9334,8 +9395,8 @@
         "ability": "early-premiere#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 4,
-        "sweeps": 2
+        "tests": 6,
+        "sweeps": 3
       }
     ],
     "earthrise-hotel": [
@@ -9352,8 +9413,8 @@
         "ability": "easy-mark#0",
         "class": "play",
         "area": "area 15",
-        "tests": 37,
-        "sweeps": 2
+        "tests": 38,
+        "sweeps": 3
       }
     ],
     "eavesdrop": [
@@ -9438,7 +9499,7 @@
         "ability": "efficiency-committee#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 1
       },
       {
@@ -9446,7 +9507,7 @@
         "class": "paid",
         "name": "ec-clicks",
         "area": "area 11",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 3
       }
     ],
@@ -9465,7 +9526,7 @@
         "ability": "elective-upgrade#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 1
       },
       {
@@ -9473,7 +9534,7 @@
         "class": "paid",
         "name": "elective-upgrade-clicks",
         "area": "area 11",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 2
       }
     ],
@@ -9884,16 +9945,16 @@
         "class": "subroutine",
         "name": "enigma-click",
         "area": "area 11",
-        "tests": 105,
-        "sweeps": 3
+        "tests": 106,
+        "sweeps": 4
       },
       {
         "ability": "enigma#1",
         "class": "subroutine",
         "name": "enigma-etr",
         "area": "area 14",
-        "tests": 106,
-        "sweeps": 2
+        "tests": 108,
+        "sweeps": 3
       }
     ],
     "envelope": [
@@ -9980,7 +10041,7 @@
         "class": "subroutine",
         "name": "errand-boy-1",
         "area": "area 15",
-        "tests": 27,
+        "tests": 28,
         "sweeps": 3
       },
       {
@@ -9988,7 +10049,7 @@
         "class": "subroutine",
         "name": "errand-boy-2",
         "area": "area 15",
-        "tests": 27,
+        "tests": 28,
         "sweeps": 3
       },
       {
@@ -9996,7 +10057,7 @@
         "class": "subroutine",
         "name": "errand-boy-3",
         "area": "area 15",
-        "tests": 27,
+        "tests": 29,
         "sweeps": 3
       }
     ],
@@ -10152,7 +10213,7 @@
         "name": "Swap an agenda in your score area with an agenda in the Runner's score area.",
         "area": "area 3",
         "tests": 12,
-        "sweeps": 3
+        "sweeps": 4
       }
     ],
     "exclusive-party": [
@@ -10197,7 +10258,7 @@
         "ability": "executive-retreat#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 2
       },
       {
@@ -10205,7 +10266,7 @@
         "class": "paid",
         "name": "executive-retreat-draw",
         "area": "area 13",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 2
       }
     ],
@@ -10299,7 +10360,7 @@
         "class": "conditional",
         "name": "If successful, instead of breaching that server, remove up to 3 advancement counters from 1 card in the root of or protecting the attacked server.",
         "area": "area 8",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 1
       }
     ],
@@ -10730,7 +10791,7 @@
         "ability": "fester#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 1
       }
     ],
@@ -10751,7 +10812,7 @@
         "name": "film-critic-score",
         "area": "area 1",
         "tests": 5,
-        "sweeps": 6
+        "sweeps": 7
       }
     ],
     "financial-collapse": [
@@ -10917,8 +10978,8 @@
         "class": "play",
         "name": "Choose a card type, then reveal the grip. Choose a value for X equal to or less than the number of revealed cards of the chosen type. You may pay X[credit] to place X advancement counters on 1 installed card.",
         "area": "area 4",
-        "tests": 7,
-        "sweeps": 3
+        "tests": 8,
+        "sweeps": 4
       }
     ],
     "force-of-nature": [
@@ -11086,8 +11147,8 @@
         "ability": "friday-chip#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 8,
-        "sweeps": 2
+        "tests": 13,
+        "sweeps": 3
       }
     ],
     "friend-of-a-friend": [
@@ -11363,7 +11424,7 @@
         "ability": "genetic-resequencing#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 2
       }
     ],
@@ -11400,7 +11461,7 @@
         "ability": "geothermal-fracking#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 1
       },
       {
@@ -11408,7 +11469,7 @@
         "class": "paid",
         "name": "geothermal-cash",
         "area": "area 15",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 2
       }
     ],
@@ -11540,15 +11601,15 @@
         "ability": "gorman-drip-v1#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
-        "sweeps": 0
+        "tests": 1,
+        "sweeps": 1
       },
       {
         "ability": "gorman-drip-v1#1",
         "class": "paid",
         "name": "gorman-cash",
         "area": "area 15",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 5
       }
     ],
@@ -11984,14 +12045,14 @@
         "class": "paid",
         "name": "hantu-pump",
         "area": "area 11",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 5
       },
       {
         "ability": "hantu#2",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 0
       }
     ],
@@ -12089,7 +12150,7 @@
         "class": "conditional",
         "name": "When your turn begins, you may move 1 advancement counter from an installed card to an installed card you can advance. If this server is not protected by ice, you may also place 1 advancement counter on an installed card you can advance.",
         "area": "area 12",
-        "tests": 6,
+        "tests": 10,
         "sweeps": 2
       }
     ],
@@ -12198,7 +12259,7 @@
         "ability": "hemorrhage#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 1
       },
       {
@@ -12206,7 +12267,7 @@
         "class": "paid",
         "name": "hemorrhage-trash-hq",
         "area": "area 1",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 6
       }
     ],
@@ -12270,7 +12331,7 @@
         "ability": "high-risk-investment#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 1
       },
       {
@@ -12278,7 +12339,7 @@
         "class": "paid",
         "name": "hri-cash",
         "area": "area 15",
-        "tests": 1,
+        "tests": 2,
         "sweeps": 3
       }
     ],
@@ -12325,7 +12386,7 @@
         "class": "conditional",
         "name": "When you install this hardware, place 2 power counters on it and suffer 1 meat damage.",
         "area": "area 9",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 0
       }
     ],
@@ -12387,7 +12448,7 @@
         "class": "conditional",
         "area": "area 12",
         "tests": 9,
-        "sweeps": 0
+        "sweeps": 1
       }
     ],
     "hokusai-grid": [
@@ -12488,8 +12549,8 @@
         "ability": "hostile-takeover#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 217,
-        "sweeps": 1
+        "tests": 233,
+        "sweeps": 2
       }
     ],
     "hot-pursuit": [
@@ -12732,8 +12793,8 @@
         "class": "paid",
         "name": "hype-machine-advance",
         "area": "area 12",
-        "tests": 0,
-        "sweeps": 5
+        "tests": 1,
+        "sweeps": 6
       }
     ],
     "hyperbaric": [
@@ -12800,8 +12861,8 @@
         "class": "subroutine",
         "name": "iw-etr",
         "area": "area 14",
-        "tests": 343,
-        "sweeps": 3
+        "tests": 345,
+        "sweeps": 4
       }
     ],
     "ichi-1-0": [
@@ -12915,8 +12976,8 @@
         "ability": "imp#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 65,
-        "sweeps": 0
+        "tests": 79,
+        "sweeps": 1
       }
     ],
     "improved-protein-source": [
@@ -13204,16 +13265,16 @@
         "ability": "isaac-liberdade#2",
         "class": "conditional",
         "area": "area 12",
-        "tests": 4,
-        "sweeps": 1
+        "tests": 6,
+        "sweeps": 2
       },
       {
         "ability": "isaac-liberdade#3",
         "class": "conditional",
         "name": "When your turn ends, you may move this upgrade to the root of another server.",
         "area": "area 11",
-        "tests": 4,
-        "sweeps": 1
+        "tests": 6,
+        "sweeps": 2
       }
     ],
     "isabel-mcguire": [
@@ -13242,7 +13303,7 @@
         "class": "paid",
         "name": "it-department-place",
         "area": "area 12",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 5
       },
       {
@@ -13799,8 +13860,8 @@
         "ability": "knobkierie#3",
         "class": "conditional",
         "area": "area 15",
-        "tests": 7,
-        "sweeps": 1
+        "tests": 8,
+        "sweeps": 2
       }
     ],
     "knowledge-seeker": [
@@ -13907,8 +13968,8 @@
         "ability": "la-costa-grid#1",
         "class": "conditional",
         "area": "area 12",
-        "tests": 2,
-        "sweeps": 1
+        "tests": 4,
+        "sweeps": 2
       }
     ],
     "lab-dog": [
@@ -13936,8 +13997,8 @@
         "ability": "labyrinthine-servers#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
-        "sweeps": 2
+        "tests": 1,
+        "sweeps": 3
       },
       {
         "ability": "labyrinthine-servers#1",
@@ -14703,8 +14764,8 @@
         "ability": "lotus-haze#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 13,
-        "sweeps": 1
+        "tests": 14,
+        "sweeps": 2
       },
       {
         "ability": "lotus-haze#1",
@@ -14712,7 +14773,7 @@
         "name": "lotus-haze-move",
         "area": "area 11",
         "tests": 11,
-        "sweeps": 3
+        "sweeps": 4
       }
     ],
     "lucky-charm": [
@@ -15147,7 +15208,7 @@
         "class": "paid",
         "name": "mark-yale-agenda",
         "area": "area 15",
-        "tests": 3,
+        "tests": 4,
         "sweeps": 6
       }
     ],
@@ -15262,8 +15323,8 @@
         "ability": "mass-commercialization#0",
         "class": "play",
         "area": "area 15",
-        "tests": 2,
-        "sweeps": 2
+        "tests": 3,
+        "sweeps": 3
       }
     ],
     "mass-install": [
@@ -15489,8 +15550,8 @@
         "ability": "medium#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
-        "sweeps": 1
+        "tests": 5,
+        "sweeps": 2
       }
     ],
     "meeting-of-minds": [
@@ -15583,7 +15644,7 @@
         "class": "conditional",
         "name": "When the Runner encounters this ice, you may remove 1 hosted advancement counter. If you do, the Runner loses 3[credit].",
         "area": "area 12",
-        "tests": 6,
+        "tests": 7,
         "sweeps": 1
       },
       {
@@ -15591,7 +15652,7 @@
         "class": "subroutine",
         "name": "mest-lose",
         "area": "area 15",
-        "tests": 5,
+        "tests": 6,
         "sweeps": 5
       },
       {
@@ -16010,16 +16071,16 @@
         "ability": "mumbad-construction-co#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 5,
-        "sweeps": 1
+        "tests": 6,
+        "sweeps": 2
       },
       {
         "ability": "mumbad-construction-co#1",
         "class": "paid",
         "name": "mcc-move-adv",
         "area": "area 12",
-        "tests": 4,
-        "sweeps": 6
+        "tests": 5,
+        "sweeps": 7
       }
     ],
     "muresh-bodysuit": [
@@ -16037,7 +16098,7 @@
         "ability": "musaazi#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 1
       },
       {
@@ -16045,7 +16106,7 @@
         "class": "paid",
         "name": "musaazi-break",
         "area": "area 11",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 6
       },
       {
@@ -16053,7 +16114,7 @@
         "class": "paid",
         "name": "musaazi-pump",
         "area": "area 11",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 5
       }
     ],
@@ -16081,7 +16142,7 @@
         "class": "play",
         "name": "Install 1 asset, agenda, or upgrade from HQ in the root of a new server. Place 3 advancement counters on that card. You cannot score or rez that card until your next turn begins.",
         "area": "area 5",
-        "tests": 10,
+        "tests": 13,
         "sweeps": 2
       }
     ],
@@ -16399,7 +16460,7 @@
         "class": "conditional",
         "area": "area 15",
         "tests": 3,
-        "sweeps": 0
+        "sweeps": 1
       }
     ],
     "nerine-2-0": [
@@ -16425,7 +16486,7 @@
         "ability": "nerve-agent#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 4,
         "sweeps": 1
       }
     ],
@@ -16491,8 +16552,8 @@
         "ability": "neurostasis#1",
         "class": "conditional",
         "area": "area 15",
-        "tests": 5,
-        "sweeps": 2
+        "tests": 6,
+        "sweeps": 3
       }
     ],
     "new-angeles-city-hall": [
@@ -16798,8 +16859,8 @@
         "ability": "nisei-mk-ii#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 2,
-        "sweeps": 1
+        "tests": 3,
+        "sweeps": 2
       },
       {
         "ability": "nisei-mk-ii#1",
@@ -17260,8 +17321,8 @@
         "class": "paid",
         "name": "pad-factory-advance",
         "area": "area 12",
-        "tests": 3,
-        "sweeps": 6
+        "tests": 4,
+        "sweeps": 7
       }
     ],
     "pad-tap": [
@@ -17574,7 +17635,7 @@
         "class": "paid",
         "name": "perfect-recall-reveal",
         "area": "area 4",
-        "tests": 5,
+        "tests": 7,
         "sweeps": 6
       }
     ],
@@ -17790,14 +17851,14 @@
         "ability": "plague#0",
         "class": "conditional",
         "area": "area 5",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 0
       },
       {
         "ability": "plague#1",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 1
       }
     ],
@@ -17873,7 +17934,7 @@
         "class": "conditional",
         "name": "If successful, instead of breaching Archives, host this event on an agenda in the Corp's score area as a condition counter with \"Host agenda is worth 1 less agenda point. When the Corp purges virus counters, trash this counter.\"",
         "area": "area 1",
-        "tests": 8,
+        "tests": 9,
         "sweeps": 1
       }
     ],
@@ -17985,7 +18046,7 @@
         "class": "conditional",
         "area": "area 12",
         "tests": 7,
-        "sweeps": 0
+        "sweeps": 1
       }
     ],
     "precognition": [
@@ -18181,7 +18242,7 @@
         "ability": "project-atlas#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 20,
+        "tests": 28,
         "sweeps": 1
       },
       {
@@ -18198,8 +18259,8 @@
         "ability": "project-beale#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 4,
-        "sweeps": 1
+        "tests": 7,
+        "sweeps": 2
       }
     ],
     "project-ingatan": [
@@ -18252,7 +18313,7 @@
         "class": "conditional",
         "area": "area 12",
         "tests": 1,
-        "sweeps": 1
+        "sweeps": 2
       }
     ],
     "project-vitruvius": [
@@ -18806,8 +18867,8 @@
         "ability": "red-planet-couriers#1",
         "class": "play",
         "area": "area 12",
-        "tests": 3,
-        "sweeps": 3
+        "tests": 5,
+        "sweeps": 4
       }
     ],
     "red-tape": [
@@ -18825,7 +18886,7 @@
         "ability": "reduced-service#3",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 0
       }
     ],
@@ -18889,16 +18950,16 @@
         "ability": "remastered-edition#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
-        "sweeps": 1
+        "tests": 1,
+        "sweeps": 2
       },
       {
         "ability": "remastered-edition#1",
         "class": "paid",
         "name": "remastered-edition-advance",
         "area": "area 12",
-        "tests": 0,
-        "sweeps": 2
+        "tests": 1,
+        "sweeps": 3
       }
     ],
     "remote-enforcement": [
@@ -19098,7 +19159,7 @@
         "ability": "reverse-infection#0",
         "class": "play",
         "area": "area 12",
-        "tests": 2,
+        "tests": 4,
         "sweeps": 3
       }
     ],
@@ -19622,16 +19683,16 @@
         "ability": "sandstone#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 3,
-        "sweeps": 1
+        "tests": 4,
+        "sweeps": 2
       },
       {
         "ability": "sandstone#2",
         "class": "subroutine",
         "name": "sandstone-etr",
         "area": "area 14",
-        "tests": 0,
-        "sweeps": 3
+        "tests": 1,
+        "sweeps": 4
       }
     ],
     "sang-kancil": [
@@ -19755,8 +19816,8 @@
         "class": "play",
         "name": "Do 4 meat damage.",
         "area": "area 9",
-        "tests": 18,
-        "sweeps": 2
+        "tests": 19,
+        "sweeps": 3
       }
     ],
     "scrounge": [
@@ -19795,7 +19856,7 @@
         "class": "paid",
         "name": "sealed-vault-store",
         "area": "area 11",
-        "tests": 14,
+        "tests": 20,
         "sweeps": 6
       },
       {
@@ -19803,7 +19864,7 @@
         "class": "paid",
         "name": "sealed-vault-take-click",
         "area": "area 11",
-        "tests": 14,
+        "tests": 18,
         "sweeps": 6
       },
       {
@@ -19811,7 +19872,7 @@
         "class": "paid",
         "name": "sealed-vault-take-trash",
         "area": "area 11",
-        "tests": 14,
+        "tests": 18,
         "sweeps": 6
       }
     ],
@@ -19995,7 +20056,7 @@
         "ability": "sensor-net-activation#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 1
       },
       {
@@ -20003,7 +20064,7 @@
         "class": "paid",
         "name": "sensor-net-rez",
         "area": "area 7",
-        "tests": 4,
+        "tests": 5,
         "sweeps": 3
       }
     ],
@@ -20056,15 +20117,15 @@
         "ability": "sericulture-expansion#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 12,
-        "sweeps": 1
+        "tests": 13,
+        "sweeps": 2
       },
       {
         "ability": "sericulture-expansion#1",
         "class": "conditional",
         "area": "area 12",
-        "tests": 7,
-        "sweeps": 0
+        "tests": 8,
+        "sweeps": 1
       }
     ],
     "server-diagnostics": [
@@ -20291,8 +20352,8 @@
         "ability": "shipment-from-sansan#1",
         "class": "play",
         "area": "area 12",
-        "tests": 3,
-        "sweeps": 2
+        "tests": 5,
+        "sweeps": 3
       }
     ],
     "shipment-from-tennin": [
@@ -20300,8 +20361,8 @@
         "ability": "shipment-from-tennin#1",
         "class": "play",
         "area": "area 12",
-        "tests": 0,
-        "sweeps": 2
+        "tests": 1,
+        "sweeps": 3
       }
     ],
     "shipment-from-vladisibirsk": [
@@ -20310,7 +20371,7 @@
         "class": "play",
         "area": "area 12",
         "tests": 1,
-        "sweeps": 2
+        "sweeps": 3
       }
     ],
     "shiro": [
@@ -20407,7 +20468,7 @@
         "name": "simulchip-install",
         "area": "area 6",
         "tests": 13,
-        "sweeps": 2
+        "sweeps": 3
       }
     ],
     "singularity": [
@@ -20416,8 +20477,8 @@
         "class": "conditional",
         "name": "If successful, instead of breaching that server, trash all cards installed in the root of that server.",
         "area": "area 8",
-        "tests": 16,
-        "sweeps": 1
+        "tests": 17,
+        "sweeps": 2
       }
     ],
     "sisyphus-protocol": [
@@ -20512,32 +20573,32 @@
         "class": "conditional",
         "name": "When the Runner encounters this ice, they put the top card of the stack on the bottom, then you reveal the top 3 cards of the stack.",
         "area": "area 11",
-        "tests": 0,
-        "sweeps": 2
+        "tests": 2,
+        "sweeps": 3
       },
       {
         "ability": "slot-machine#1",
         "class": "subroutine",
         "name": "slot-lose-3",
         "area": "area 15",
-        "tests": 0,
-        "sweeps": 4
+        "tests": 2,
+        "sweeps": 5
       },
       {
         "ability": "slot-machine#2",
         "class": "subroutine",
         "name": "slot-gain-3",
         "area": "area 15",
-        "tests": 0,
-        "sweeps": 3
+        "tests": 2,
+        "sweeps": 4
       },
       {
         "ability": "slot-machine#3",
         "class": "subroutine",
         "name": "slot-advance-3",
         "area": "area 12",
-        "tests": 0,
-        "sweeps": 2
+        "tests": 2,
+        "sweeps": 3
       }
     ],
     "smartware-distributor": [
@@ -20795,7 +20856,7 @@
         "class": "paid",
         "name": "sports-hopper-draw",
         "area": "area 13",
-        "tests": 15,
+        "tests": 16,
         "sweeps": 5
       }
     ],
@@ -21045,8 +21106,8 @@
         "ability": "stoke-the-embers#0",
         "class": "conditional",
         "area": "area 15",
-        "tests": 1,
-        "sweeps": 1
+        "tests": 2,
+        "sweeps": 2
       },
       {
         "ability": "stoke-the-embers#1",
@@ -21168,8 +21229,8 @@
         "ability": "success#2",
         "class": "play",
         "area": "area 12",
-        "tests": 7,
-        "sweeps": 3
+        "tests": 8,
+        "sweeps": 4
       }
     ],
     "successful-demonstration": [
@@ -21215,8 +21276,8 @@
         "ability": "sunya#1",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
-        "sweeps": 0
+        "tests": 2,
+        "sweeps": 1
       }
     ],
     "superconducting-hub": [
@@ -21270,8 +21331,8 @@
         "ability": "surge#1",
         "class": "play",
         "area": "area 11",
-        "tests": 3,
-        "sweeps": 3
+        "tests": 7,
+        "sweeps": 4
       }
     ],
     "surveyor": [
@@ -21371,15 +21432,15 @@
         "ability": "syailendra#1",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
-        "sweeps": 1
+        "tests": 5,
+        "sweeps": 2
       },
       {
         "ability": "syailendra#2",
         "class": "subroutine",
         "name": "syailendra-adv",
         "area": "area 12",
-        "tests": 0,
+        "tests": 3,
         "sweeps": 3
       },
       {
@@ -21387,7 +21448,7 @@
         "class": "subroutine",
         "name": "syailendra-lose",
         "area": "area 15",
-        "tests": 0,
+        "tests": 3,
         "sweeps": 4
       },
       {
@@ -21395,7 +21456,7 @@
         "class": "subroutine",
         "name": "syailendra-net",
         "area": "area 9",
-        "tests": 0,
+        "tests": 3,
         "sweeps": 4
       }
     ],
@@ -21875,14 +21936,14 @@
         "ability": "the-nihilist#1",
         "class": "conditional",
         "area": "area 12",
-        "tests": 2,
+        "tests": 3,
         "sweeps": 0
       },
       {
         "ability": "the-nihilist#2",
         "class": "conditional",
         "area": "area 13",
-        "tests": 3,
+        "tests": 5,
         "sweeps": 2
       }
     ],
@@ -21932,8 +21993,8 @@
         "class": "play",
         "name": "As an additional cost to play this event, trash 1 installed connection resource. The Corp cannot advance cards during their next turn. Remove this event from the game.",
         "area": "area 12",
-        "tests": 7,
-        "sweeps": 3
+        "tests": 8,
+        "sweeps": 4
       }
     ],
     "the-red-room": [
@@ -21941,7 +22002,7 @@
         "ability": "the-red-room#2",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 6,
         "sweeps": 0
       },
       {
@@ -21949,7 +22010,7 @@
         "class": "paid",
         "name": "red-room-etr",
         "area": "area 14",
-        "tests": 0,
+        "tests": 3,
         "sweeps": 5
       }
     ],
@@ -21969,7 +22030,7 @@
         "class": "conditional",
         "name": "Trash The Source when an agenda is scored or stolen.",
         "area": "area 1",
-        "tests": 7,
+        "tests": 8,
         "sweeps": 0
       }
     ],
@@ -21979,8 +22040,8 @@
         "class": "paid",
         "name": "supplier-host",
         "area": "area 1",
-        "tests": 12,
-        "sweeps": 6
+        "tests": 13,
+        "sweeps": 7
       },
       {
         "ability": "the-supplier#3",
@@ -22371,7 +22432,7 @@
         "class": "conditional",
         "name": "If Toshiyuki Sakai is accessed while installed, you may swap him with an agenda or asset from HQ. The new agenda or asset is installed unrezzed, and keeps all advancement tokens on Toshiyuki Sakai. The Runner can choose not to access the new card.",
         "area": "area 3",
-        "tests": 24,
+        "tests": 26,
         "sweeps": 2
       }
     ],
@@ -22380,8 +22441,8 @@
         "ability": "touch-ups#1",
         "class": "play",
         "area": "area 12",
-        "tests": 6,
-        "sweeps": 3
+        "tests": 7,
+        "sweeps": 4
       }
     ],
     "tracker": [
@@ -22602,8 +22663,8 @@
         "class": "play",
         "name": "Choose 1 installed card you can advance. Move up to 2 advancement counters from 1 other card to the chosen card.",
         "area": "area 12",
-        "tests": 15,
-        "sweeps": 2
+        "tests": 23,
+        "sweeps": 3
       }
     ],
     "trick-shot": [
@@ -22656,16 +22717,16 @@
         "ability": "trope#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
-        "sweeps": 1
+        "tests": 1,
+        "sweeps": 2
       },
       {
         "ability": "trope#1",
         "class": "paid",
         "name": "trope-shuffle",
         "area": "area 13",
-        "tests": 1,
-        "sweeps": 6
+        "tests": 2,
+        "sweeps": 7
       }
     ],
     "trust-operation": [
@@ -22683,8 +22744,8 @@
         "ability": "trypano#2",
         "class": "conditional",
         "area": "area 12",
-        "tests": 1,
-        "sweeps": 1
+        "tests": 2,
+        "sweeps": 2
       }
     ],
     "tsakhia-bankhar-gantulga": [
@@ -22790,8 +22851,8 @@
         "class": "conditional",
         "name": "Whenever you steal an agenda, you may swap that agenda with an agenda in the Corp's score area.",
         "area": "area 3",
-        "tests": 6,
-        "sweeps": 1
+        "tests": 8,
+        "sweeps": 2
       }
     ],
     "tycoon": [
@@ -23032,7 +23093,7 @@
         "ability": "upya#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
+        "tests": 2,
         "sweeps": 0
       },
       {
@@ -23040,7 +23101,7 @@
         "class": "paid",
         "name": "upya-clicks",
         "area": "area 11",
-        "tests": 0,
+        "tests": 1,
         "sweeps": 2
       }
     ],
@@ -23236,7 +23297,7 @@
         "class": "subroutine",
         "name": "vanilla-etr",
         "area": "area 14",
-        "tests": 29,
+        "tests": 30,
         "sweeps": 3
       }
     ],
@@ -23523,16 +23584,16 @@
         "ability": "virus-breeding-ground#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 0,
-        "sweeps": 1
+        "tests": 1,
+        "sweeps": 2
       },
       {
         "ability": "virus-breeding-ground#1",
         "class": "paid",
         "name": "vbg-move",
         "area": "area 12",
-        "tests": 1,
-        "sweeps": 6
+        "tests": 2,
+        "sweeps": 7
       }
     ],
     "vladisibirsk-city-grid": [
@@ -24060,8 +24121,8 @@
         "ability": "yusuf#0",
         "class": "conditional",
         "area": "area 12",
-        "tests": 1,
-        "sweeps": 1
+        "tests": 3,
+        "sweeps": 2
       },
       {
         "ability": "yusuf#1",

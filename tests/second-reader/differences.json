@@ -2332,5 +2332,1496 @@
     "rule": "10.8.2",
     "area": "area 11",
     "note": "Each player may spend credits on a trace. Hunter's trace, like most printed traces, resolves with neither player asked. The Runner-first order itself is tested with Security Nexus in tests/state/triggers/decide-in-turn.test.ts"
+  },
+  {
+    "batch": "area-12",
+    "case": "friday-chip-decline",
+    "observations": [
+      {
+        "key": "trash::chooser(friday-chip)",
+        "expected": "runner",
+        "engine": "nobody"
+      },
+      {
+        "key": "trash::legal(friday-chip)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "friday-chip::counters(Friday Chip,virus)",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.6.9a",
+    "area": "area 12",
+    "note": "The Runner must be asked and may say no, which leaves 0 counters. The engine never asks and always places the counter."
+  },
+  {
+    "batch": "area-12",
+    "case": "kasi-string-decline",
+    "observations": [
+      {
+        "key": "run::chooser(kasi-string)",
+        "expected": "runner",
+        "engine": "nobody"
+      },
+      {
+        "key": "run::legal(kasi-string)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "kasi-string::counters(Kasi String,power)",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.6.9a",
+    "area": "area 12",
+    "note": "When the run ends, the Runner must be asked and may say no. The engine places the counter without asking."
+  },
+  {
+    "batch": "area-12",
+    "case": "early-premiere-central-root",
+    "observations": [
+      {
+        "key": "pay::legal(choose-vladisibirsk)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "place::counters(Vladisibirsk City Grid,advancement)",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "place::counters(Hostile Takeover,advancement)",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "4.6.6e",
+    "area": "area 12",
+    "note": "HQ's root is the root of a server, and this upgrade can be advanced even unrezzed, so the Corp may choose it. The engine offers only cards in remote servers."
+  },
+  {
+    "batch": "area-12",
+    "case": "trick-of-light-zero",
+    "observations": [
+      {
+        "key": "move-0::legal(move-0)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.15.2",
+    "area": "area 12",
+    "note": "\"Up to 2\" means 0, 1 or 2 (verified rulings on Kingmaking, Fast Break and Spin Doctor). The engine offers only 1 or 2."
+  },
+  {
+    "batch": "area-12",
+    "case": "neotokyo-grid-moved",
+    "observations": [
+      {
+        "key": "trick::corp.credits",
+        "expected": 17,
+        "engine": 16
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.9.2b",
+    "area": "area 12",
+    "note": "A counter moved from another card counts as placed, so the Corp gains 1 credit. The engine pays only when the card is advanced."
+  },
+  {
+    "batch": "area-12",
+    "case": "neotokyo-grid-pravdivost",
+    "observations": [
+      {
+        "key": "place::corp.credits",
+        "expected": 20,
+        "engine": 19
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.9.2b",
+    "area": "area 12",
+    "note": "NeoTokyo Grid looks for a counter being placed, not for an advance, so the Corp gains 1 credit. The engine pays nothing."
+  },
+  {
+    "batch": "area-12",
+    "case": "singularity-consume",
+    "observations": [
+      {
+        "key": "play::chooser(answer)",
+        "expected": "runner",
+        "engine": "nobody"
+      },
+      {
+        "key": "play::offers(Consume)",
+        "expected": 3,
+        "engine": 0
+      },
+      {
+        "key": "answer::counters(Consume,virus)",
+        "expected": 1,
+        "engine": 3
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.6.4b",
+    "area": "area 12",
+    "note": "Three cards trashed are three separate optional chances, so one yes gives 1 counter. The engine places all three without asking."
+  },
+  {
+    "batch": "area-12",
+    "case": "singularity-consume-chip",
+    "observations": [
+      {
+        "key": "play::chooser(answer)",
+        "expected": "runner",
+        "engine": "nobody"
+      },
+      {
+        "key": "play::offers(Consume)",
+        "expected": 3,
+        "engine": 0
+      },
+      {
+        "key": "play::offers(Friday Chip)",
+        "expected": 3,
+        "engine": 0
+      },
+      {
+        "key": "answer::counters(Consume,virus)",
+        "expected": 2,
+        "engine": 3
+      },
+      {
+        "key": "answer::counters(Friday Chip,virus)",
+        "expected": 2,
+        "engine": 3
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.6.4b",
+    "area": "area 12",
+    "note": "Each card gets three separate optional chances, so two yeses for each give 2 and 2. The engine asks nothing and gives 3 and 3."
+  },
+  {
+    "batch": "area-12",
+    "case": "surge-simulchip",
+    "observations": [
+      {
+        "key": "simulchip::legal(surge)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "surge::counters(Datasucker,virus)",
+        "expected": 0,
+        "engine": 2
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.12.2",
+    "area": "area 12",
+    "note": "The reinstalled Datasucker is a new card and has had no counter placed on it this turn. The engine treats it as the old one, and Surge places 2."
+  },
+  {
+    "batch": "area-12",
+    "case": "epiphany-steal",
+    "observations": [
+      {
+        "key": "steal-1::counters(Epiphany Analytica: Nations Undivided,power)",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "steal-2::counters(Epiphany Analytica: Nations Undivided,power)",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "steal-3::counters(Epiphany Analytica: Nations Undivided,power)",
+        "expected": 2,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.17.7",
+    "area": "area 12",
+    "note": "The card gets a counter the first time each turn the Runner steals or trashes a Corp card. The engine places nothing for a steal."
+  },
+  {
+    "batch": "area-12",
+    "case": "hype-machine",
+    "observations": [
+      {
+        "key": "probe-takeover-1::legal(probe-takeover-1)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "probe-takeover-1::chooser(probe-takeover-1)",
+        "expected": "corp",
+        "engine": "nobody"
+      },
+      {
+        "key": "pick::counters(Hostile Takeover 1,advancement)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "4.6.6i",
+    "area": "area 12",
+    "note": "The card trashes itself as part of its cost, but \"this server\" still means the server it was in, so the Corp may put the counter on the agenda there. The engine does nothing."
+  },
+  {
+    "batch": "area-12",
+    "case": "labyrinthine-jack-out",
+    "observations": [
+      {
+        "key": "use::legal(use)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "use::counters(Labyrinthine Servers,power)",
+        "expected": 1,
+        "engine": 2
+      },
+      {
+        "key": "use::run.active",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.9.4d",
+    "area": "area 12",
+    "note": "When the Runner is about to jack out, the Corp must get a chance to spend a counter to prevent it. The engine never offers it. The CR does not say whether that chance comes before or after the Runner decides; either way the Corp must get it."
+  },
+  {
+    "batch": "area-12",
+    "case": "reduced-service-central",
+    "observations": [
+      {
+        "key": "run-rd::counters(Reduced Service,power)",
+        "expected": 2,
+        "engine": 3
+      },
+      {
+        "key": "run-archives::counters(Reduced Service,power)",
+        "expected": 1,
+        "engine": 3
+      },
+      {
+        "key": "declare-remote::runner.credits",
+        "expected": 18,
+        "engine": 14
+      },
+      {
+        "key": "declare-remote::counters(Reduced Service,power)",
+        "expected": 1,
+        "engine": 3
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "6.9.5a",
+    "area": "area 12",
+    "note": "The printed card loses a counter on any successful run on a central server. The engine counts only runs on the card's own server."
+  },
+  {
+    "batch": "area-12",
+    "case": "remastered-any",
+    "observations": [
+      {
+        "key": "probe-eli::legal(probe-eli)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "probe-pad-campaign::legal(probe-pad-campaign)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "probe-corroder::legal(probe-corroder)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.18.2",
+    "area": "area 12",
+    "note": "These cards place an advancement counter, which is not the same as advancing, so any installed card can be chosen. The engine offers only cards that can be advanced."
+  },
+  {
+    "batch": "area-12",
+    "case": "tennin-any",
+    "observations": [
+      {
+        "key": "probe-eli::legal(probe-eli)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "probe-pad-campaign::legal(probe-pad-campaign)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "probe-corroder::legal(probe-corroder)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "pick::counters(PAD Campaign,advancement)",
+        "expected": 2,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.18.2",
+    "area": "area 12",
+    "note": "These cards place an advancement counter, which is not the same as advancing, so any installed card can be chosen. The engine offers only cards that can be advanced."
+  },
+  {
+    "batch": "area-12",
+    "case": "slot-machine-any",
+    "observations": [
+      {
+        "key": "probe-slot-machine::legal(probe-slot-machine)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "probe-pad-campaign::legal(probe-pad-campaign)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "probe-corroder::legal(probe-corroder)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.18.2",
+    "area": "area 12",
+    "note": "These cards place an advancement counter, which is not the same as advancing, so any installed card can be chosen. The engine offers only cards that can be advanced."
+  },
+  {
+    "batch": "area-12",
+    "case": "amelia-two",
+    "observations": [
+      {
+        "key": "remove-and-trash::legal(remove-and-trash)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.16.1",
+    "area": "area 12",
+    "note": "With only 2 counters the Runner cannot pay 3, so \"remove 3 and trash\" must not be a choice. The engine offers it, and choosing it does nothing."
+  },
+  {
+    "batch": "area-12",
+    "case": "crypsis-after-encounter",
+    "observations": [
+      {
+        "key": "remove-counter::chooser(remove-counter)",
+        "expected": "runner",
+        "engine": "nobody"
+      },
+      {
+        "key": "remove-counter::legal(remove-counter)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "trash::legal(trash)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "trash::zone(Crypsis)",
+        "expected": "heap",
+        "engine": "rig"
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.14.5",
+    "area": "area 12",
+    "note": "After the encounter the Runner chooses between removing a counter and trashing Crypsis, even while it has counters. The engine decides for them."
+  },
+  {
+    "batch": "area-12",
+    "case": "davinci-trash",
+    "observations": [
+      {
+        "key": "probe-imp::legal(probe-imp)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "install::installed(Imp)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "install::counters(Imp,virus)",
+        "expected": 2,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.5.5",
+    "area": "area 12",
+    "note": "DaVinci is trashed as the cost, but its counters still count for its own ability, so Imp can be installed. The engine counts 0."
+  },
+  {
+    "batch": "area-12",
+    "case": "gorman-basic-clicks",
+    "observations": [
+      {
+        "key": "runner-credit::counters(Gorman Drip v1,virus)",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "runner-draw::counters(Gorman Drip v1,virus)",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "corp-credit::counters(Gorman Drip v1,virus)",
+        "expected": 1,
+        "engine": 2
+      },
+      {
+        "key": "corp-draw::counters(Gorman Drip v1,virus)",
+        "expected": 2,
+        "engine": 3
+      },
+      {
+        "key": "corp-beanstalk::counters(Gorman Drip v1,virus)",
+        "expected": 2,
+        "engine": 3
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.6.5c",
+    "area": "area 12",
+    "note": "The card gets a counter only when the Corp spends a click to gain a credit or draw. The engine also counts the Runner's click for a credit."
+  },
+  {
+    "batch": "area-12",
+    "case": "musaazi-any",
+    "observations": [
+      {
+        "key": "pump::legal(pump)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "pump::counters(Imp,virus)",
+        "expected": 1,
+        "engine": 2
+      },
+      {
+        "key": "pump::strength(Musaazi)",
+        "expected": 2,
+        "engine": 1
+      },
+      {
+        "key": "break::legal(break)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "break::counters(Imp,virus)",
+        "expected": 0,
+        "engine": 2
+      },
+      {
+        "key": "break::brokenSubroutines(Guard)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.16.1",
+    "area": "area 12",
+    "note": "The cost is \"any virus counter\", so the Runner can pay with a virus counter from any card they control. The engine accepts only Musaazi's own."
+  },
+  {
+    "batch": "area-12",
+    "case": "sunya-and-mimic",
+    "observations": [
+      {
+        "key": "breaks::counters(Sūnya,power)",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "6.5.7b",
+    "area": "area 12",
+    "note": "Sūnya gets a counter only when it breaks every subroutine itself. Mimic broke one of them, but the engine places the counter."
+  },
+  {
+    "batch": "area-12",
+    "case": "trope-remove",
+    "observations": [
+      {
+        "key": "use::runner.heap",
+        "expected": 1,
+        "engine": 3
+      },
+      {
+        "key": "use::chooser(use)",
+        "expected": "runner",
+        "engine": "nobody"
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.5.5",
+    "area": "area 12",
+    "note": "Trope is removed from the game as its cost, but its 2 counters still count, so 2 cards go back to the stack. The engine counts 0 and moves none."
+  },
+  {
+    "batch": "area-12",
+    "case": "breeding-ground-targets",
+    "observations": [
+      {
+        "key": "probe-sandstone::legal(probe-sandstone)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "choose-sandstone::counters(Sandstone,virus)",
+        "expected": 2,
+        "engine": 1
+      },
+      {
+        "key": "choose-sandstone::counters(Virus Breeding Ground,virus)",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "choose-sandstone::strength(Sandstone)",
+        "expected": 4,
+        "engine": 5
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.15.2c",
+    "area": "area 12",
+    "note": "The card says \"another card\" with a virus counter and does not say whose, so the Corp's Sandstone is a legal choice. The engine leaves it out."
+  },
+  {
+    "batch": "area-12",
+    "case": "surge-after-move",
+    "observations": [
+      {
+        "key": "surge::legal(surge)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "surge::counters(Imp,virus)",
+        "expected": 5,
+        "engine": 3
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.9.2b",
+    "area": "area 12",
+    "note": "A counter moved from another card counts as placed, so Surge may choose the program. The engine does not let Surge be played."
+  },
+  {
+    "batch": "area-12",
+    "case": "surge-after-friday-chip",
+    "observations": [
+      {
+        "key": "surge::legal(surge)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "surge::counters(Datasucker,virus)",
+        "expected": 3,
+        "engine": 1
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.9.2b",
+    "area": "area 12",
+    "note": "A counter moved from another card counts as placed, so Surge may choose the program. The engine does not let Surge be played."
+  },
+  {
+    "batch": "area-12",
+    "case": "surge-after-knobkierie",
+    "observations": [
+      {
+        "key": "surge::legal(surge)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "surge::counters(Medium,virus)",
+        "expected": 3,
+        "engine": 1
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.14.5",
+    "area": "area 12",
+    "note": "The Runner controls Knobkierie and carries out its effect, so the Runner placed the counter and Surge may choose the program. The engine does not let Surge be played."
+  },
+  {
+    "batch": "area-12",
+    "case": "trypano-hivemind",
+    "observations": [
+      {
+        "key": "turn-begins::zone(Ice Wall)",
+        "expected": "archives",
+        "engine": "ice:HQ"
+      },
+      {
+        "key": "turn-begins::zone(Trypano)",
+        "expected": "heap",
+        "engine": "hosted:Ice Wall"
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.9.4",
+    "area": "area 12",
+    "note": "Hivemind's counter counts as if it were on Trypano, so 4 + 1 = 5 and Ice Wall is trashed. The engine counts only Trypano's own 4."
+  },
+  {
+    "batch": "area-12",
+    "case": "big-deal-any",
+    "observations": [
+      {
+        "key": "probe-pad-campaign::legal(probe-pad-campaign)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "pick::counters(PAD Campaign,advancement)",
+        "expected": 4,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.15.2b",
+    "area": "area 12",
+    "note": "These cards let the Corp put the counters on any installed card, because placing a counter is not advancing (CR 1.18.2). The engine offers only cards that can be advanced."
+  },
+  {
+    "batch": "area-12",
+    "case": "akhet-any",
+    "observations": [
+      {
+        "key": "probe-pad-campaign::legal(probe-pad-campaign)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "pick::counters(PAD Campaign,advancement)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.15.2b",
+    "area": "area 12",
+    "note": "These cards let the Corp put the counters on any installed card, because placing a counter is not advancing (CR 1.18.2). The engine offers only cards that can be advanced."
+  },
+  {
+    "batch": "area-12",
+    "case": "sericulture-any",
+    "observations": [
+      {
+        "key": "probe-pad-campaign::legal(probe-pad-campaign)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "pick::counters(PAD Campaign,advancement)",
+        "expected": 2,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.15.2b",
+    "area": "area 12",
+    "note": "These cards let the Corp put the counters on any installed card, because placing a counter is not advancing (CR 1.18.2). The engine offers only cards that can be advanced."
+  },
+  {
+    "batch": "area-12",
+    "case": "placing-assets-any",
+    "observations": [
+      {
+        "key": "cohort-pad-campaign::legal(cohort-pad-campaign)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "cohort-pick::counters(PAD Campaign,advancement)",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "stoke-pad-campaign::legal(stoke-pad-campaign)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "stoke-pick::counters(PAD Campaign,advancement)",
+        "expected": 2,
+        "engine": 0
+      },
+      {
+        "key": "factory-pad-campaign::legal(factory-pad-campaign)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "factory-pick::counters(PAD Campaign,advancement)",
+        "expected": 3,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.15.2b",
+    "area": "area 12",
+    "note": "These cards let the Corp put the counters on any installed card, because placing a counter is not advancing (CR 1.18.2). The engine offers only cards that can be advanced."
+  },
+  {
+    "batch": "area-12",
+    "case": "focus-group-any",
+    "observations": [
+      {
+        "key": "probe-pad-campaign::legal(probe-pad-campaign)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "pick::counters(PAD Campaign,advancement)",
+        "expected": 2,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.15.2b",
+    "area": "area 12",
+    "note": "These cards let the Corp put the counters on any installed card, because placing a counter is not advancing (CR 1.18.2). The engine offers only cards that can be advanced."
+  },
+  {
+    "batch": "area-12",
+    "case": "sansan-up-to-two",
+    "observations": [
+      {
+        "key": "place-0::legal(place-0)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "place-1::legal(place-1)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "place-0::chooser(place-0)",
+        "expected": "corp",
+        "engine": "nobody"
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.15.1b",
+    "area": "area 12",
+    "note": "\"Up to 2\" lets the Corp choose how many counters to place, 1 or 0 included. The engine always places 2."
+  },
+  {
+    "batch": "area-12",
+    "case": "vladisibirsk-split",
+    "observations": [
+      {
+        "key": "two-each::legal(two-each)",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.2.1",
+    "area": "area 12",
+    "note": "\"Place a total of 4 advancement counters on installed cards\" lets the Corp divide them among several cards. The engine puts all 4 on one card."
+  },
+  {
+    "batch": "area-12",
+    "case": "touch-ups-type",
+    "observations": [
+      {
+        "key": "decline-type::legal(decline-type)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.16.11c",
+    "area": "area 12",
+    "note": "The card does not say \"may\", so the Corp must name a card type. The engine also offers a decline."
+  },
+  {
+    "batch": "area-12",
+    "case": "syailendra-satellite",
+    "observations": [
+      {
+        "key": "place::legal(place)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "place::chooser(place)",
+        "expected": "corp",
+        "engine": "nobody"
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.9.4",
+    "area": "area 12",
+    "note": "A counter that Satellite Grid makes an ice be considered to have counts like a real one. The engine ignores it for this card."
+  },
+  {
+    "batch": "area-12",
+    "case": "built-to-last-satellite",
+    "observations": [
+      {
+        "key": "advance::corp.credits",
+        "expected": 19,
+        "engine": 21
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.9.4",
+    "area": "area 12",
+    "note": "A counter that Satellite Grid makes an ice be considered to have counts like a real one. The engine ignores it for this card."
+  },
+  {
+    "batch": "area-12",
+    "case": "price-of-freedom-success",
+    "observations": [
+      {
+        "key": "play-success::counters(Ice Wall,advancement)",
+        "expected": 0,
+        "engine": 2
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.2.2",
+    "area": "area 12",
+    "note": "The Price of Freedom says the Corp cannot advance cards, and Success advances a card, so it places nothing that turn. The engine lets it advance."
+  },
+  {
+    "batch": "area-12",
+    "case": "film-critic-counter",
+    "observations": [
+      {
+        "key": "host::counters(Hostile Takeover,advancement)",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "10.3.1g",
+    "area": "area 12",
+    "note": "An installed card that becomes hosted here is no longer installed, so the counters on it are trashed. The engine keeps them."
+  },
+  {
+    "batch": "area-12",
+    "case": "cupellation-counters",
+    "observations": [
+      {
+        "key": "host::counters(GRNDL Refinery,advancement)",
+        "expected": 0,
+        "engine": 2
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "10.3.1g",
+    "area": "area 12",
+    "note": "An installed card that becomes hosted here is no longer installed, so the counters on it are trashed. The engine keeps them."
+  },
+  {
+    "batch": "area-12",
+    "case": "couriers-no-target",
+    "observations": [
+      {
+        "key": "play-couriers::counters(PAD Campaign,advancement)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.2.4",
+    "area": "area 12",
+    "note": "With no card to move the counter to, the move cannot happen and the counter stays on PAD Campaign. The engine removes it and it is lost."
+  },
+  {
+    "batch": "area-12",
+    "case": "neurostasis-supplier",
+    "observations": [
+      {
+        "key": "probe-earthrise-hotel::legal(probe-earthrise-hotel)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.13.2a",
+    "area": "area 12",
+    "note": "A card hosted on The Supplier is not installed, so Neurostasis cannot choose it. The engine offers it."
+  },
+  {
+    "batch": "area-12",
+    "case": "khumalo-two-cards",
+    "observations": [
+      {
+        "key": "khumalo::legal(khumalo)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "khumalo::counters(Imp,virus)",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "khumalo::counters(Yusuf,virus)",
+        "expected": 0,
+        "engine": 1
+      },
+      {
+        "key": "khumalo::zone(PAD Campaign)",
+        "expected": "archives",
+        "engine": "root:remote"
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.16.1",
+    "area": "area 12",
+    "note": "\"Any virus counter\" may be paid with virus counters from any of the Runner's cards. The engine counts only those on the identity itself. (The Runner declines Yusuf's counter on the successful run.)"
+  },
+  {
+    "batch": "area-12",
+    "case": "yusuf-any",
+    "observations": [
+      {
+        "key": "break::legal(break)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "break::counters(Imp,virus)",
+        "expected": 1,
+        "engine": 2
+      },
+      {
+        "key": "pump::legal(pump)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "pump::counters(Imp,virus)",
+        "expected": 0,
+        "engine": 2
+      },
+      {
+        "key": "pump::strength(Yusuf)",
+        "expected": 4,
+        "engine": 3
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.16.1",
+    "area": "area 12",
+    "note": "\"Any virus counter\" may be paid with virus counters from any of the Runner's cards. The engine accepts only Yusuf's own."
+  },
+  {
+    "batch": "area-12",
+    "case": "because-i-can-decline",
+    "observations": [
+      {
+        "key": "decline::accessed",
+        "expected": [
+          "Hostile Takeover"
+        ],
+        "engine": []
+      },
+      {
+        "key": "decline::runner.score",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "decline::zone(Hostile Takeover)",
+        "expected": "runner-score",
+        "engine": "root:remote"
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "6.7.4c",
+    "area": "area 12",
+    "note": "The effect is optional, and a Runner who declines it breaches as normal. In the engine the run ends with no breach."
+  },
+  {
+    "batch": "area-12",
+    "case": "hosted-counters-seen",
+    "observations": [
+      {
+        "key": "look::known(corp,counters(Nisei MK II,agenda))",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "look::known(runner,counters(Nisei MK II,agenda))",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "look::known(corp,counters(Public Support,power))",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "look::known(runner,counters(Public Support,power))",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "look::known(corp,counters(Earthrise Hotel,power))",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "look::known(runner,counters(Earthrise Hotel,power))",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "look::known(corp,counters(Imp,virus))",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "look::known(runner,counters(Imp,virus))",
+        "expected": true,
+        "engine": false
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "10.2.3a",
+    "area": "area 12",
+    "note": "Counters on cards in play are open to both players. The engine's view for a seat has no field for power, virus or agenda counters."
+  },
+  {
+    "batch": "area-12",
+    "case": "mumbad-scored-agenda",
+    "observations": [
+      {
+        "key": "choose-hostile-takeover::legal(choose-hostile-takeover)",
+        "expected": false,
+        "engine": true
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.15.2c",
+    "area": "area 12",
+    "note": "\"A faceup card\" names no zone, so it means an installed card. The engine also offers the scored Hostile Takeover."
+  },
+  {
+    "batch": "area-12",
+    "case": "mumbad-runner-card",
+    "observations": [
+      {
+        "key": "choose-kati-jones::legal(choose-kati-jones)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "choose-kati-jones::counters(Kati Jones,advancement)",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "choose-kati-jones::counters(Mumbad Construction Co.,advancement)",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.15.2b",
+    "area": "area 12",
+    "note": "\"A faceup card\" does not limit whose, so the Runner's installed Kati Jones may be chosen. The engine does not offer it."
+  },
+  {
+    "batch": "area-12",
+    "case": "couriers-runner-card",
+    "observations": [
+      {
+        "key": "couriers::counters(Ice Wall,advancement)",
+        "expected": 2,
+        "engine": 0
+      },
+      {
+        "key": "couriers::counters(Kati Jones,advancement)",
+        "expected": 0,
+        "engine": 2
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.15.2c",
+    "area": "area 12",
+    "note": "\"From all installed cards\" includes the Runner's. The engine leaves the counters on Kati Jones."
+  },
+  {
+    "batch": "area-12",
+    "case": "isobel-runner-card",
+    "observations": [
+      {
+        "key": "isobel-asked::chooser(isobel-asked)",
+        "expected": "corp",
+        "engine": "nobody"
+      },
+      {
+        "key": "remove-from-kati::legal(remove-from-kati)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "remove-from-kati::counters(Kati Jones,advancement)",
+        "expected": 1,
+        "engine": 2
+      },
+      {
+        "key": "remove-from-kati::corp.credits",
+        "expected": 23,
+        "engine": 20
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.15.2b",
+    "area": "area 12",
+    "note": "Isobel may remove an advancement counter from \"an installed card\", and Kati Jones is one. The engine never asks when only Kati Jones has counters."
+  },
+  {
+    "batch": "area-12",
+    "case": "isaac-lotus-haze",
+    "observations": [
+      {
+        "key": "asked-next::chooser(asked-next)",
+        "expected": "corp",
+        "engine": "nobody"
+      },
+      {
+        "key": "place-on-ice-wall::legal(place-on-ice-wall)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "place-on-ice-wall::counters(Ice Wall,advancement)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.6.6",
+    "area": "area 12",
+    "note": "Isaac Liberdade reacts whenever he moves to the root of a server, whatever moved him. The engine offers it only after his own move."
+  },
+  {
+    "batch": "area-12",
+    "case": "two-reconstruction-contracts",
+    "observations": [
+      {
+        "key": "accept-all::offers(corp)",
+        "expected": 2,
+        "engine": 1
+      },
+      {
+        "key": "accept-all::counters(Reconstruction Contract B,advancement)",
+        "expected": 1,
+        "engine": 0
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.6.2",
+    "area": "area 12",
+    "note": "Each copy has its own ability, so one batch of meat damage gives two offers. The engine opens the first and stops."
+  },
+  {
+    "batch": "area-12",
+    "case": "cupellation-power-counters",
+    "observations": [
+      {
+        "key": "host::counters(Rex Campaign,power)",
+        "expected": 0,
+        "engine": 3
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "10.3.1g",
+    "area": "area 12",
+    "note": "An installed card that becomes hosted here is no longer installed, so the counters on it are trashed. The engine keeps them."
+  },
+  {
+    "batch": "area-12",
+    "case": "vacheron-film-critic",
+    "observations": [
+      {
+        "key": "film-critic-score::counters(Project Vacheron,agenda)",
+        "expected": 4,
+        "engine": 0
+      },
+      {
+        "key": "film-critic-score::runner.score",
+        "expected": 0,
+        "engine": 3
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.9.9b",
+    "area": "area 12",
+    "note": "Project Vacheron gets 4 agenda counters and is worth 0 whenever it would be added to the Runner's score area from anywhere except Archives. The engine does this only when it is stolen."
+  },
+  {
+    "batch": "area-12",
+    "case": "vacheron-turntable",
+    "observations": [
+      {
+        "key": "swap::counters(Project Vacheron,agenda)",
+        "expected": 4,
+        "engine": 0
+      },
+      {
+        "key": "swap::runner.score",
+        "expected": 0,
+        "engine": 3
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.9.9b",
+    "area": "area 12",
+    "note": "Project Vacheron gets 4 agenda counters and is worth 0 whenever it would be added to the Runner's score area from anywhere except Archives. The engine does this only when it is stolen."
+  },
+  {
+    "batch": "area-12",
+    "case": "vacheron-exchange",
+    "observations": [
+      {
+        "key": "play-exchange::counters(Project Vacheron,agenda)",
+        "expected": 4,
+        "engine": 0
+      },
+      {
+        "key": "play-exchange::runner.score",
+        "expected": 0,
+        "engine": 3
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.9.9b",
+    "area": "area 12",
+    "note": "Project Vacheron gets 4 agenda counters and is worth 0 whenever it would be added to the Runner's score area from anywhere except Archives. The engine does this only when it is stolen."
+  },
+  {
+    "batch": "area-12",
+    "case": "beale-turntable",
+    "observations": [
+      {
+        "key": "swap::runner.score",
+        "expected": 2,
+        "engine": 3
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "4.5.4",
+    "area": "area 12",
+    "note": "Project Beale's text does nothing in the Runner's score area, so it is worth its printed 2. The engine still adds 1 for its counter."
+  },
+  {
+    "batch": "area-12",
+    "case": "district-99-late",
+    "observations": [
+      {
+        "key": "place-counter::legal(place-counter)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "place-counter::counters(District 99,power)",
+        "expected": 0,
+        "engine": 1
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.3.2b",
+    "area": "area 12",
+    "note": "District 99 cares about the turn's first program or hardware trashed, even if District 99 was not installed yet, so the second offers nothing. The engine offers the counter. A verified ruling on Touchstone says the same of \"first time each turn\"."
+  },
+  {
+    "batch": "area-12",
+    "case": "two-mediums",
+    "observations": [
+      {
+        "key": "answer-b::legal(answer-b)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "breach::asked(Medium A)",
+        "expected": 1,
+        "engine": 6
+      },
+      {
+        "key": "breach::asked(Medium B)",
+        "expected": 1,
+        "engine": 0
+      },
+      {
+        "key": "breach::accessed",
+        "expected": [
+          "Hedge Fund",
+          "Hedge Fund",
+          "Hedge Fund"
+        ],
+        "engine": []
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.6.2",
+    "area": "area 12",
+    "note": "One breach asks each Medium once and the answers add up, for 3 cards. The engine asks the first again after every answer and never asks the second, so nothing is accessed. The 6 is the driver's own limit on answers."
+  },
+  {
+    "batch": "area-12",
+    "case": "oaktown-oberth-order",
+    "observations": [
+      {
+        "key": "oaktown-first::legal(oaktown-first)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "oaktown-first::chooser(oaktown-first)",
+        "expected": "corp",
+        "engine": "nobody"
+      },
+      {
+        "key": "oberth-first::legal(oberth-first)",
+        "expected": true,
+        "engine": false
+      },
+      {
+        "key": "resolve::corp.credits",
+        "expected": 14,
+        "engine": 15
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "9.2.8d",
+    "area": "area 12",
+    "note": "Both cards react to the same advance, so the Corp picks the order. The engine never asks and always acts as if Oberth Protocol went first."
+  },
+  {
+    "batch": "area-12",
+    "case": "success-oaktown",
+    "observations": [
+      {
+        "key": "play-success::corp.credits",
+        "expected": 24,
+        "engine": 20
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.18.1",
+    "area": "area 12",
+    "note": "Success really advances the card, twice, so Oaktown Renovation pays 2 each time. The engine places the counters but pays nothing."
+  },
+  {
+    "batch": "area-12",
+    "case": "mass-commercialization-satellite",
+    "observations": [
+      {
+        "key": "play::corp.credits",
+        "expected": 22,
+        "engine": 20
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.9.4",
+    "area": "area 12",
+    "note": "Satellite Grid makes Enigma count as having an advancement counter, so the operation pays 2. The engine counts only real counters."
+  },
+  {
+    "batch": "area-12",
+    "case": "isaac-satellite",
+    "observations": [
+      {
+        "key": "place-on-enigma::legal(place-on-enigma)",
+        "expected": false,
+        "engine": true
+      },
+      {
+        "key": "after::strength(Enigma)",
+        "expected": 4,
+        "engine": 2
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.9.4",
+    "area": "area 12",
+    "note": "With Satellite Grid, Enigma does not count as ice with no advancement counters, so Isaac Liberdade cannot choose it, and it gets +2 strength. The engine gets both wrong."
+  },
+  {
+    "batch": "area-12",
+    "case": "colossus-satellite",
+    "observations": [
+      {
+        "key": "rez::strength(Colossus)",
+        "expected": 7,
+        "engine": 6
+      },
+      {
+        "key": "subroutines::runner.tags",
+        "expected": 2,
+        "engine": 1
+      },
+      {
+        "key": "subroutines::zone(Kati Jones)",
+        "expected": "heap",
+        "engine": "rig"
+      },
+      {
+        "key": "subroutines::strength(Colossus)",
+        "expected": 7,
+        "engine": 6
+      }
+    ],
+    "verdict": "engine-wrong",
+    "rule": "1.9.4",
+    "area": "area 12",
+    "note": "Two real counters and Satellite Grid's make 3, so Colossus has strength 7, gives 2 tags and trashes both cards. The engine counts only 2."
   }
 ]

@@ -1,0 +1,4305 @@
+{
+  "batch": "area-12",
+  "title": "Area 12 (counters, objects, advancing, optional conditional abilities): positions read blind",
+  "reader": {
+    "model": "claude-fable-5-2",
+    "name": "Claude Fable 5.2"
+  },
+  "sources": {
+    "cr": "v26.03",
+    "cards": "v1.148.10"
+  },
+  "scenarios": [
+    "friday-chip-decline",
+    "kasi-string-decline",
+    "early-premiere-central-root",
+    "trick-of-light-zero",
+    "neotokyo-grid-moved",
+    "neotokyo-grid-pravdivost",
+    "singularity-consume",
+    "singularity-consume-chip",
+    "surge-simulchip",
+    "epiphany-steal",
+    "hype-machine",
+    "labyrinthine-jack-out",
+    "reduced-service-central",
+    "remastered-any",
+    "tennin-any",
+    "slot-machine-any",
+    "amelia-two",
+    "crypsis-after-encounter",
+    "davinci-trash",
+    "gorman-basic-clicks",
+    "musaazi-any",
+    "sunya-and-mimic",
+    "trope-remove",
+    "breeding-ground-targets",
+    "surge-after-move",
+    "surge-after-friday-chip",
+    "surge-after-knobkierie",
+    "trypano-hivemind",
+    "big-deal-any",
+    "akhet-any",
+    "sericulture-any",
+    "placing-assets-any",
+    "focus-group-any",
+    "sansan-up-to-two",
+    "vladisibirsk-split",
+    "touch-ups-type",
+    "syailendra-satellite",
+    "built-to-last-satellite",
+    "price-of-freedom-success",
+    "film-critic-counter",
+    "cupellation-counters",
+    "couriers-no-target",
+    "neurostasis-supplier",
+    "khumalo-two-cards",
+    "yusuf-any",
+    "because-i-can-decline",
+    "hosted-counters-seen",
+    "mumbad-scored-agenda",
+    "mumbad-runner-card",
+    "couriers-runner-card",
+    "isobel-runner-card",
+    "isaac-lotus-haze",
+    "two-reconstruction-contracts",
+    "cupellation-power-counters",
+    "vacheron-film-critic",
+    "vacheron-turntable",
+    "vacheron-exchange",
+    "beale-turntable",
+    "district-99-late",
+    "two-mediums",
+    "oaktown-oberth-order",
+    "success-oaktown",
+    "mass-commercialization-satellite",
+    "isaac-satellite",
+    "colossus-satellite"
+  ],
+  "cases": [
+    {
+      "id": "friday-chip-decline",
+      "example": "friday-chip-decline",
+      "confidence": "derived",
+      "rules": [
+        "9.6.9",
+        "9.6.9a",
+        "9.6.2",
+        "9.2.8c",
+        "9.2.8e",
+        "7.1.5"
+      ],
+      "cards": [
+        "Friday Chip",
+        "PAD Campaign"
+      ],
+      "position": "Runner's turn. The Runner has Friday Chip installed with 0 virus counters, and 10 credits. A remote server has PAD Campaign in its root and no ice.",
+      "steps": [
+        {
+          "label": "trash",
+          "do": "The Runner runs the remote, the run is successful, the Runner accesses PAD Campaign and pays its trash cost (4 credits) to trash it."
+        },
+        {
+          "label": "friday-chip",
+          "do": "If the Runner is given any choice about Friday Chip's first ability (place 1 virus counter on it), the Runner declines. The reading expects that choice to be given, and to the Runner. If the engine gives no choice, that alone differs from this reading, whether it places the counter by itself (the print says \"you may\") or never lets the Runner place it (the ability has met its condition)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trash",
+          "observe": "runner.credits",
+          "equals": 6,
+          "why": "PAD Campaign's trash cost is 4. CR 7.1.5: \"Access -> Pay the trash cost of the accessed card: Trash it.\" 10 - 4 = 6."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives",
+          "why": "It was trashed (CR 7.1.5)."
+        },
+        {
+          "at": "trash",
+          "observe": "chooser(friday-chip)",
+          "equals": "runner",
+          "why": "Friday Chip: \"Whenever you trash a Corp card, you may place 1 virus counter on Friday Chip.\" The Runner trashed a Corp card, so an instance is pending (CR 9.6.2). CR 9.6.9: an ability that \"gives its controller a choice of whether to apply its effects\" is an optional conditional ability. Its controller is the Runner, so the Runner is the one asked."
+        },
+        {
+          "at": "trash",
+          "observe": "legal(friday-chip)",
+          "equals": true,
+          "why": "CR 9.6.9a: \"Players are not required to trigger optional conditional abilities.\" CR 9.2.8e: the player with priority \"may pass with optional conditional abilities still pending, in which case those abilities lose their pending status without being triggered.\" Declining is accepted."
+        },
+        {
+          "at": "friday-chip",
+          "observe": "counters(Friday Chip,virus)",
+          "equals": 0,
+          "why": "The Runner declined, so nothing was placed (CR 9.6.9a, 9.2.8e). It started with 0."
+        }
+      ]
+    },
+    {
+      "id": "kasi-string-decline",
+      "example": "kasi-string-decline",
+      "confidence": "derived",
+      "rules": [
+        "9.6.9",
+        "9.6.9a",
+        "9.6.2",
+        "9.2.8e",
+        "6.8.5"
+      ],
+      "cards": [
+        "Kasi String",
+        "PAD Campaign"
+      ],
+      "position": "Runner's turn, no run made yet this turn. The Runner has Kasi String installed with 0 power counters. A remote server has PAD Campaign in its root and no ice.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner makes the first run of the turn, on the remote. It is successful. The Runner breaches, accesses PAD Campaign and does not trash it. No agenda is stolen. The run ends."
+        },
+        {
+          "label": "kasi-string",
+          "do": "If the Runner is given any choice about Kasi String's first ability (place 1 power counter on it), the Runner declines. The reading expects that choice to be given, and to the Runner. If the engine gives no choice, that alone differs from this reading, whether it places the counter by itself (the print says \"you may\") or never lets the Runner place it."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "run.outcome",
+          "equals": "successful",
+          "why": "Given by the position: the run on the remote is successful."
+        },
+        {
+          "at": "run",
+          "observe": "chooser(kasi-string)",
+          "equals": "runner",
+          "why": "Kasi String: \"The first time each turn a successful run on a remote server ends, if you breached the server but stole no agendas, you may place 1 power counter on this resource.\" This is the first such run this turn, the server was breached and no agenda was stolen, so the ability is pending once the run is complete (CR 6.8.5: conditions related to a run ending are met at step 6.9.6d). \"you may\" makes it an optional conditional ability (CR 9.6.9), and its controller, the Runner, is the one asked."
+        },
+        {
+          "at": "run",
+          "observe": "legal(kasi-string)",
+          "equals": true,
+          "why": "CR 9.6.9a: \"Players are not required to trigger optional conditional abilities.\" CR 9.2.8e: the Runner may pass with it still pending. Declining is accepted."
+        },
+        {
+          "at": "kasi-string",
+          "observe": "counters(Kasi String,power)",
+          "equals": 0,
+          "why": "The Runner declined, so nothing was placed (CR 9.6.9a, 9.2.8e). It started with 0."
+        },
+        {
+          "at": "kasi-string",
+          "observe": "zone(Kasi String)",
+          "equals": "rig",
+          "why": "Kasi String goes to the score area only \"When this resource has 4 or more hosted power counters\". It has 0."
+        }
+      ]
+    },
+    {
+      "id": "early-premiere-central-root",
+      "example": "early-premiere-central-root",
+      "confidence": "derived",
+      "rules": [
+        "4.6.6e",
+        "1.18.3",
+        "9.1.8f",
+        "1.15.1",
+        "1.15.2b",
+        "1.9.2a"
+      ],
+      "cards": [
+        "Early Premiere",
+        "Vladisibirsk City Grid",
+        "Hostile Takeover"
+      ],
+      "position": "The Corp's turn begins. The Corp has a rezzed Early Premiere in the root of one remote server, Vladisibirsk City Grid installed in the root of HQ with 0 advancement counters (the caller did not say whether it is rezzed; CR 1.18.3 and 9.1.8f make it a card the Corp can advance either way), and Hostile Takeover in the root of another remote server with 0 advancement counters. The Corp has enough credits to pay 1 (the caller gave no total).",
+      "steps": [
+        {
+          "label": "pay",
+          "do": "Early Premiere's \"When your turn begins\" ability resolves and the Corp chooses to pay 1 credit. The Corp must now choose the card that gets the advancement counter."
+        },
+        {
+          "label": "choose-vladisibirsk",
+          "do": "Probe at that choice: may the Corp choose Vladisibirsk City Grid, in the root of HQ?"
+        },
+        {
+          "label": "choose-hostile-takeover",
+          "do": "Probe at that choice: may the Corp choose Hostile Takeover, in the root of the remote?"
+        },
+        {
+          "label": "choose-early-premiere",
+          "do": "Probe at that choice: may the Corp choose Early Premiere itself?"
+        },
+        {
+          "label": "place",
+          "do": "The Corp chooses Vladisibirsk City Grid if it may. (If the engine does not offer it, the Corp chooses Hostile Takeover, and the counters below will differ.)"
+        }
+      ],
+      "expect": [
+        {
+          "at": "pay",
+          "observe": "legal(choose-vladisibirsk)",
+          "equals": true,
+          "why": "Early Premiere: \"place 1 advancement counter on a card you can advance in the root of a server.\" It says \"a server\", not \"a remote server\". CR 4.6.6e: \"All servers have a root where cards can be installed. A central server's root can contain any number of upgrades\", so the root of HQ is the root of a server. Vladisibirsk City Grid: \"You can advance this upgrade.\" CR 1.18.3: a card that says \"you can advance\" it \"can be advanced even while it is unrezzed\"."
+        },
+        {
+          "at": "pay",
+          "observe": "legal(choose-hostile-takeover)",
+          "equals": true,
+          "why": "CR 1.18.3: \"Agendas can always be advanced.\" Hostile Takeover is an agenda in the root of a remote server."
+        },
+        {
+          "at": "pay",
+          "observe": "legal(choose-early-premiere)",
+          "equals": false,
+          "why": "CR 1.18.3: \"The Corp can only advance certain installed cards.\" Early Premiere is an asset, not an agenda, and its text does not say it can be advanced, so it is not \"a card you can advance\" (CR 1.15.2b: only targets valid for the instruction can be chosen)."
+        },
+        {
+          "at": "place",
+          "observe": "counters(Vladisibirsk City Grid,advancement)",
+          "equals": 1,
+          "why": "Early Premiere places 1 advancement counter on the chosen card, from the bank (CR 1.9.2a). 0 + 1 = 1."
+        },
+        {
+          "at": "place",
+          "observe": "counters(Hostile Takeover,advancement)",
+          "equals": 0,
+          "why": "Only 1 counter is placed, and it went on Vladisibirsk City Grid."
+        }
+      ]
+    },
+    {
+      "id": "trick-of-light-zero",
+      "example": "trick-of-light-zero",
+      "confidence": "inferred",
+      "rules": [
+        "1.15.1",
+        "1.15.2",
+        "1.15.2b",
+        "1.15.2e",
+        "1.1.3",
+        "1.2.4",
+        "9.12.6b",
+        "5.2.6e",
+        "8.6.7"
+      ],
+      "cards": [
+        "Trick of Light",
+        "Ice Wall"
+      ],
+      "position": "Corp's turn, action phase, at least 1 click. The Corp has 5 credits and Trick of Light in HQ. Two Ice Walls are installed: Ice Wall A holds 2 advancement counters, Ice Wall B holds 0. No other installed card holds an advancement counter.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp takes the basic action to play Trick of Light (play cost 1) and chooses Ice Wall B as the card to receive counters. The Corp must now say how many counters move from Ice Wall A, in whichever order the engine asks for the card and the number."
+        },
+        {
+          "label": "move-0",
+          "do": "Probe from that point: the Corp moves 0 counters, so Trick of Light resolves and moves nothing."
+        },
+        {
+          "label": "move-1",
+          "do": "Probe from that point: the Corp moves 1 counter from Ice Wall A to Ice Wall B."
+        },
+        {
+          "label": "move-2",
+          "do": "Probe from that point: the Corp moves 2 counters from Ice Wall A to Ice Wall B."
+        },
+        {
+          "label": "move-3",
+          "do": "Probe from that point: the Corp tries to move 3 counters to Ice Wall B."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "corp.credits",
+          "equals": 4,
+          "why": "Trick of Light's play cost is 1 (CR 8.6.7b). 5 - 1 = 4."
+        },
+        {
+          "at": "move-2",
+          "observe": "legal(move-2)",
+          "equals": true,
+          "why": "Trick of Light: \"Move up to 2 advancement counters from 1 other card to the chosen card.\" CR 1.15.1's example on this card: \"The targets of this operation are the advancement counters to be moved and the destination card. If 2 tokens are chosen, they must be hosted on the same card.\" Ice Wall A holds 2. This number is settled by the CR."
+        },
+        {
+          "at": "move-2",
+          "observe": "counters(Ice Wall A,advancement)",
+          "equals": 0,
+          "why": "2 - 2 = 0."
+        },
+        {
+          "at": "move-2",
+          "observe": "counters(Ice Wall B,advancement)",
+          "equals": 2,
+          "why": "0 + 2 = 2."
+        },
+        {
+          "at": "move-1",
+          "observe": "legal(move-1)",
+          "equals": true,
+          "why": "\"up to 2\" includes 1. The same CR 1.15.1 example says \"If 2 tokens are chosen\", so fewer than 2 may be chosen. This number is settled by the print and that example."
+        },
+        {
+          "at": "move-1",
+          "observe": "counters(Ice Wall A,advancement)",
+          "equals": 1,
+          "why": "2 - 1 = 1."
+        },
+        {
+          "at": "move-1",
+          "observe": "counters(Ice Wall B,advancement)",
+          "equals": 1,
+          "why": "0 + 1 = 1."
+        },
+        {
+          "at": "move-0",
+          "observe": "legal(move-0)",
+          "equals": true,
+          "why": "Inferred: the CR does not settle this number. It has no general rule for what \"up to N\" allows. The nearest nodes: CR 9.12.6b, for modes only, \"If the description of the number of modes to resolve contains \\\"up to\\\", the player may also choose not to resolve any more modes\" (so \"up to\" there reaches zero); CR 1.1.3, \"Unless otherwise stated, a given value can be positive, negative, or zero\"; and CR 1.15.1's example, which makes the counters themselves the targets, with CR 1.15.2 having the player choose \"the targets required by that instruction\" (\"up to 2\" requires none). Reading chosen: 0 is allowed even though Ice Wall A holds counters. Reading rejected: \"up to 2\" means 1 or 2 whenever a counter is there to move, with CR 1.15.2e (\"chooses as many distinct targets as possible\") and CR 1.2.4 (\"as much of that instruction as possible is carried out\") forcing at least 1. Rejected because those two rules speak to an instruction that cannot be carried out in full, and moving 0 carries out \"up to 2\" in full."
+        },
+        {
+          "at": "move-0",
+          "observe": "counters(Ice Wall A,advancement)",
+          "equals": 2,
+          "why": "Nothing moved."
+        },
+        {
+          "at": "move-0",
+          "observe": "counters(Ice Wall B,advancement)",
+          "equals": 0,
+          "why": "Nothing moved."
+        },
+        {
+          "at": "move-3",
+          "observe": "legal(move-3)",
+          "equals": false,
+          "why": "\"up to 2\": 3 is over the printed limit, and Ice Wall A holds only 2. The counters must come \"from 1 other card\" (CR 1.15.1's example: \"they must be hosted on the same card\")."
+        }
+      ]
+    },
+    {
+      "id": "neotokyo-grid-moved",
+      "example": "neotokyo-grid-moved",
+      "confidence": "inferred",
+      "rules": [
+        "1.9.2b",
+        "1.18.1",
+        "1.18.2",
+        "1.18.3",
+        "5.2.6e",
+        "5.2.6f",
+        "9.6.6",
+        "9.3.2b",
+        "9.9.5a"
+      ],
+      "cards": [
+        "NeoTokyo Grid",
+        "Project Atlas",
+        "Ice Wall",
+        "Trick of Light"
+      ],
+      "position": "Corp's turn, action phase, first action of the turn. No advancement counter has been placed on any card this turn. One remote server has a rezzed NeoTokyo Grid and Project Atlas (0 advancement counters) in its root, and an Ice Wall protecting it that holds 2 advancement counters. The Corp has 17 credits and Trick of Light in HQ.",
+      "steps": [
+        {
+          "label": "trick",
+          "do": "The Corp takes the basic action to play Trick of Light (play cost 1), chooses Project Atlas, and moves 2 advancement counters from the Ice Wall to Project Atlas. Any ability this sets off resolves."
+        },
+        {
+          "label": "advance",
+          "do": "The Corp takes the basic action to advance Project Atlas (1 click, 1 credit). Any ability this sets off resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "trick",
+          "observe": "counters(Project Atlas,advancement)",
+          "equals": 2,
+          "why": "Trick of Light: \"Move up to 2 advancement counters from 1 other card to the chosen card.\" 0 + 2 = 2."
+        },
+        {
+          "at": "trick",
+          "observe": "counters(Ice Wall,advancement)",
+          "equals": 0,
+          "why": "2 - 2 = 0."
+        },
+        {
+          "at": "trick",
+          "observe": "corp.credits",
+          "equals": 17,
+          "why": "17 - 1 for Trick of Light = 16, then NeoTokyo Grid: \"The first time each turn an advancement counter is placed on a card in the root of this server, gain 1[credit].\" CR 1.9.2b: \"A condition or restriction that looks for counters being placed on a card can be met by either counters from the bank or counters moved from another location.\" The counters moved onto Project Atlas, which is in the root of NeoTokyo Grid's server, so the condition is met (that part is the rule's own words): 16 + 1 = 17. CR 1.18.2 says a move \"is not the same as advancing a card\", but NeoTokyo Grid looks for a counter being placed, not for advancing. Inferred part: the 2 counters arrive at the same moment, and this reading has that as one \"first time\", so NeoTokyo Grid's ability becomes pending once and gives 1 credit. Reading rejected: each of the 2 counters is its own occurrence (CR 9.6.6: \"an instance ... for each occurrence of the change that was looked for\") and both are the first, giving 2 credits (18 here). Rejected because \"the first time each turn\" names one occasion in the turn, and CR 9.9.5a counts an ordinal by \"the appropriate number of times that effect becomes imminent\", where one instruction moving 2 counters is one time."
+        },
+        {
+          "at": "advance",
+          "observe": "counters(Project Atlas,advancement)",
+          "equals": 3,
+          "why": "CR 5.2.6f: \"[click], 1[credit]: Advance 1 installed card.\" CR 1.18.1: \"To advance a card is to place an advancement counter from the bank on it.\" 2 + 1 = 3."
+        },
+        {
+          "at": "advance",
+          "observe": "counters(Ice Wall,advancement)",
+          "equals": 0,
+          "why": "Unchanged."
+        },
+        {
+          "at": "advance",
+          "observe": "corp.credits",
+          "equals": 16,
+          "why": "17 - 1 for the advance action (CR 5.2.6f) = 16. NeoTokyo Grid gives nothing: this is not \"the first time each turn\" a counter is placed on a card in the root of its server, because Trick of Light's moved counters were the first (CR 1.9.2b)."
+        }
+      ]
+    },
+    {
+      "id": "neotokyo-grid-pravdivost",
+      "example": "neotokyo-grid-pravdivost",
+      "confidence": "derived",
+      "rules": [
+        "1.9.2a",
+        "1.9.2b",
+        "1.18.2",
+        "1.18.3",
+        "9.6.9b"
+      ],
+      "cards": [
+        "Pravdivost Consulting: Political Solutions",
+        "NeoTokyo Grid",
+        "Project Atlas"
+      ],
+      "position": "The Corp's identity is Pravdivost Consulting: Political Solutions. One remote server has a rezzed NeoTokyo Grid and Project Atlas (0 advancement counters) in its root. The Corp has 19 credits. It is the Runner's turn, the Runner has made no run yet this turn, and no advancement counter has been placed on any card this turn.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner makes a run on Archives and it is successful."
+        },
+        {
+          "label": "place",
+          "do": "The Corp uses Pravdivost Consulting's ability and places 1 advancement counter on Project Atlas. Any ability this sets off resolves. Read once the run is over."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "chooser(place)",
+          "equals": "corp",
+          "why": "Pravdivost Consulting: \"The first time each turn the Runner makes a successful run, you may place 1 advancement counter on an installed card you can advance.\" \"you\" is the Corp, and this is the Runner's first successful run this turn."
+        },
+        {
+          "at": "place",
+          "observe": "counters(Project Atlas,advancement)",
+          "equals": 1,
+          "why": "Project Atlas is an agenda, so it is a card the Corp can advance (CR 1.18.3). The counter comes from the bank (CR 1.9.2a). 0 + 1 = 1."
+        },
+        {
+          "at": "place",
+          "observe": "corp.credits",
+          "equals": 20,
+          "why": "NeoTokyo Grid: \"The first time each turn an advancement counter is placed on a card in the root of this server, gain 1[credit].\" \"each turn\" is not limited to the Corp's turn, and the condition looks for a counter being placed, which a direct placement is (CR 1.18.2 only says it is not advancing; CR 1.9.2b: the condition \"can be met by either counters from the bank or counters moved\"). The ability has no \"may\", so the Corp must trigger it (CR 9.6.9b). Pravdivost Consulting's ability costs nothing. 19 + 1 = 20."
+        }
+      ]
+    },
+    {
+      "id": "singularity-consume",
+      "example": "singularity-consume",
+      "confidence": "derived",
+      "rules": [
+        "9.6.4b",
+        "9.12.2a",
+        "9.6.2",
+        "9.6.6",
+        "9.6.8a",
+        "9.6.9",
+        "9.6.9a",
+        "9.2.8d",
+        "9.2.8e"
+      ],
+      "cards": [
+        "Singularity",
+        "Consume",
+        "PAD Campaign",
+        "NeoTokyo Grid",
+        "Ash 2X3ZB9CY"
+      ],
+      "position": "Runner's turn. One remote server has PAD Campaign, NeoTokyo Grid and Ash 2X3ZB9CY in its root and no ice. The caller's \"unrezzed\" is read as covering all three, and the Corp rezzes nothing during the run (the values below do not depend on it). The Runner has Consume installed with 0 virus counters, Singularity in the grip, and the 4 credits and 2 clicks Singularity costs.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Singularity on that remote. The run is successful, and instead of breaching, the three cards in the root are trashed at once."
+        },
+        {
+          "label": "answer",
+          "do": "The Runner answers about Consume's first ability (place 1 virus counter on it): yes the first time a choice is given, no to any later ones."
+        },
+        {
+          "label": "all-yes",
+          "do": "Probe from the position after 'play': the Runner says yes every time a choice about Consume's first ability is given."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives",
+          "why": "Singularity: \"If successful, instead of breaching that server, trash all cards installed in the root of that server.\""
+        },
+        {
+          "at": "play",
+          "observe": "zone(NeoTokyo Grid)",
+          "equals": "archives",
+          "why": "Same instruction: all cards in the root are trashed."
+        },
+        {
+          "at": "play",
+          "observe": "zone(Ash 2X3ZB9CY)",
+          "equals": "archives",
+          "why": "Same instruction: all cards in the root are trashed."
+        },
+        {
+          "at": "play",
+          "observe": "chooser(answer)",
+          "equals": "runner",
+          "why": "Consume: \"Whenever you trash a Corp card, you may place 1 virus counter on Consume.\" The Runner controls it and \"you may\" makes it optional (CR 9.6.9), so the Runner is asked."
+        },
+        {
+          "at": "play",
+          "observe": "offers(Consume)",
+          "equals": 3,
+          "why": "Key outside the README table: the number of instances of Consume's first ability that are pending for the Runner after the trash, which is the number of times the Runner can say yes. An engine that asks one yes/no question per instance asks 3 questions; one that lists pending instances lists 3. CR 9.6.4b: \"If the trigger condition of an ability is met more than once between consecutive checkpoints, multiple instances of that ability become pending in the next reaction window\", and its example: \"The Runner plays Singularity, trashing 3 Corp cards simultaneously. Since Hostile Infrastructure's trigger condition is met separately for each card trashed ... 3 instances of the ability become pending in the same reaction window.\" Hostile Infrastructure's condition, as CR 9.12.2a quotes it, is \"Whenever the Runner trashes a Corp card\", the same condition as Consume's \"Whenever you trash a Corp card\". So 3 instances."
+        },
+        {
+          "at": "answer",
+          "observe": "counters(Consume,virus)",
+          "equals": 1,
+          "why": "Each instance resolves on its own (CR 9.6.2) and places 1 counter. The Runner triggered one and declined the rest: CR 9.6.8a, \"Other pending instances of the ability are unaffected\", and CR 9.2.8e, the Runner may pass with optional abilities still pending and they are lost. 0 + 1 = 1."
+        },
+        {
+          "at": "all-yes",
+          "observe": "counters(Consume,virus)",
+          "equals": 3,
+          "why": "3 instances (CR 9.6.4b), each placing 1 counter. The Consume ruling of 2024-03-15 on Apocalypse (\"does Consume gain virus counters before being flipped facedown? Yes\") also has one play that trashes many cards give Consume counters."
+        }
+      ]
+    },
+    {
+      "id": "singularity-consume-chip",
+      "example": "singularity-consume-chip",
+      "confidence": "derived",
+      "rules": [
+        "9.6.4b",
+        "9.12.2a",
+        "9.6.2",
+        "9.6.6",
+        "9.6.8a",
+        "9.6.9",
+        "9.6.9a",
+        "9.2.8d",
+        "9.2.8e"
+      ],
+      "cards": [
+        "Singularity",
+        "Consume",
+        "Friday Chip",
+        "PAD Campaign",
+        "NeoTokyo Grid",
+        "Ash 2X3ZB9CY"
+      ],
+      "position": "As singularity-consume: Runner's turn, one remote server with PAD Campaign, NeoTokyo Grid and Ash 2X3ZB9CY in its root, none rezzed, no ice, and the Corp rezzes nothing during the run. The Runner has Consume installed with 0 virus counters and Friday Chip installed with 0 virus counters, Singularity in the grip, and the 4 credits and 2 clicks Singularity costs.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Singularity on that remote. The run is successful, and instead of breaching, the three cards in the root are trashed at once."
+        },
+        {
+          "label": "answer",
+          "do": "The Runner answers, in whichever order the choices come. For Consume's first ability: yes the first two times a choice is given, no after that. For Friday Chip's first ability: yes the first two times a choice is given, no after that."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "chooser(answer)",
+          "equals": "runner",
+          "why": "Consume and Friday Chip both read \"Whenever you trash a Corp card, you may place 1 virus counter on\" the card. The Runner controls both, and both are optional (CR 9.6.9). CR 9.2.8d: the Runner \"may trigger their pending abilities in any order\"."
+        },
+        {
+          "at": "play",
+          "observe": "offers(Consume)",
+          "equals": 3,
+          "why": "Key outside the README table, as in singularity-consume: the number of instances of Consume's first ability pending for the Runner after the trash (how many times the Runner can say yes). CR 9.6.4b and its Singularity example: a condition of the form \"whenever ... trashes a Corp card\" is met once for each of the 3 cards trashed at once, so 3 instances become pending."
+        },
+        {
+          "at": "play",
+          "observe": "offers(Friday Chip)",
+          "equals": 3,
+          "why": "Same key, for Friday Chip's first ability. Its trigger condition is word for word Consume's, so it too is met 3 times (CR 9.6.4b). The two cards' instances are separate: each card has its own 3."
+        },
+        {
+          "at": "answer",
+          "observe": "counters(Consume,virus)",
+          "equals": 2,
+          "why": "Two of Consume's 3 instances were triggered, each placing 1 counter (CR 9.6.2, 9.6.8a). The third was declined (CR 9.6.9a, 9.2.8e). 0 + 2 = 2."
+        },
+        {
+          "at": "answer",
+          "observe": "counters(Friday Chip,virus)",
+          "equals": 2,
+          "why": "Two of Friday Chip's 3 instances were triggered, each placing 1 counter. The third was declined. 0 + 2 = 2."
+        }
+      ]
+    },
+    {
+      "id": "surge-simulchip",
+      "example": "surge-simulchip",
+      "confidence": "derived",
+      "rules": [
+        "1.12.1",
+        "1.12.2",
+        "1.12.2a",
+        "1.12.6",
+        "1.13.13",
+        "10.3.1g",
+        "10.3.1l",
+        "1.15.2b",
+        "1.15.3"
+      ],
+      "cards": [
+        "Surge",
+        "Simulchip",
+        "Datasucker"
+      ],
+      "position": "Runner's turn. Earlier this turn the Runner installed Datasucker and Simulchip, then made one successful run on HQ, which placed 1 virus counter on Datasucker. No installed program has been trashed this turn. The Runner has 1 click left, Surge in the grip, and no other program installed or in the heap. No other virus counter has been placed on any card this turn.",
+      "steps": [
+        {
+          "label": "simulchip",
+          "do": "The Runner uses Simulchip: trashes Simulchip, trashes Datasucker as the additional cost, and installs that same Datasucker from the heap (its install cost of 1, less 3, is 0)."
+        },
+        {
+          "label": "surge",
+          "do": "With the last click the Runner plays Surge so that its 2 virus counters go on the re-installed Datasucker, if the game accepts that. 'legal(surge)' is about this move only: Surge with Datasucker as the program that receives the counters. If the game lets Surge be played only with no program to receive counters, the Runner plays it that way; if it does not let Surge be played at all, the Runner does nothing."
+        }
+      ],
+      "expect": [
+        {
+          "at": "simulchip",
+          "observe": "zone(Datasucker)",
+          "equals": "rig",
+          "why": "Simulchip: \"Install 1 program from your heap, paying 3[credit] less.\" The Simulchip ruling of 2025-06-01: \"Can the Runner trash a program to pay Simulchip's additional cost, then install the same card when its ability resolves? Yes.\""
+        },
+        {
+          "at": "simulchip",
+          "observe": "zone(Simulchip)",
+          "equals": "heap",
+          "why": "Its trigger cost is [trash]."
+        },
+        {
+          "at": "simulchip",
+          "observe": "counters(Datasucker,virus)",
+          "equals": 0,
+          "why": "CR 1.13.13: \"If a host card changes zones ... all objects hosted on that card ... are trashed during the next checkpoint\" (step 10.3.1g), and CR 10.3.1l returns counters in a discard pile to the bank. The virus counter did not come back with the card: the Datasucker installed from the heap is a new object (CR 1.12.1) and Simulchip places no counters."
+        },
+        {
+          "at": "simulchip",
+          "observe": "legal(surge)",
+          "equals": false,
+          "why": "Surge: \"Play only if you placed at least 1 virus counter on a program this turn. Place 2 virus counters on that program.\" \"that program\" is the program the counter was placed on: the Datasucker object that was trashed. CR 1.12.1: \"When a card or counter moves from one zone to another, it becomes a new object.\" CR 1.12.2: \"Cards and counters have no memory of the objects they were in the past\", with the example that a reinstalled Vaporframe Fabricator, \"Even though it is the same physical card ... is a new object\". No virus counter has been placed on the Datasucker now installed, so it is not \"that program\" and is not a valid target (CR 1.15.2b). CR 1.12.2a does not help: Surge is not the ability that moved the card. CR 1.12.6 lets the old object be remembered, but it has ceased to exist and cannot receive counters."
+        },
+        {
+          "at": "surge",
+          "observe": "counters(Datasucker,virus)",
+          "equals": 0,
+          "why": "Surge cannot place counters on this Datasucker. If Surge is played with no program to act on, it resolves as far as it can and places nothing (CR 1.15.3); if it is not played, nothing happens. 0 either way."
+        }
+      ]
+    },
+    {
+      "id": "epiphany-steal",
+      "example": "epiphany-steal",
+      "confidence": "derived",
+      "rules": [
+        "1.17.7",
+        "9.3.2b",
+        "9.6.5",
+        "9.6.5c"
+      ],
+      "cards": [
+        "Epiphany Analytica: Nations Undivided",
+        "Hostile Takeover"
+      ],
+      "position": "Corp identity Epiphany Analytica: Nations Undivided with 0 power counters. Three remote servers, each with one Hostile Takeover alone in its root and no ice. 20 credits each. It is the Runner's turn; the Runner has neither stolen nor trashed a Corp card this turn.",
+      "steps": [
+        {
+          "label": "steal-1",
+          "do": "The Runner runs remote 1, accesses Hostile Takeover and steals it."
+        },
+        {
+          "label": "steal-2",
+          "do": "In the same turn the Runner runs remote 2, accesses Hostile Takeover and steals it."
+        },
+        {
+          "label": "corp-turn",
+          "do": "The Runner's turn ends and the Corp takes its turn without using the identity's click ability."
+        },
+        {
+          "label": "steal-3",
+          "do": "In the Runner's next turn the Runner runs remote 3, accesses Hostile Takeover and steals it."
+        }
+      ],
+      "expect": [
+        {
+          "at": "steal-1",
+          "observe": "counters(Epiphany Analytica: Nations Undivided,power)",
+          "equals": 1,
+          "why": "Printed: \"The first time each turn the Runner steals or trashes a Corp card, place 1 power counter on this identity.\" Stealing Hostile Takeover is the first such time this turn; CR 1.17.7 makes the ability pending once the agenda has moved to the Runner's score area."
+        },
+        {
+          "at": "steal-2",
+          "observe": "counters(Epiphany Analytica: Nations Undivided,power)",
+          "equals": 1,
+          "why": "The second steal of the same turn is not \"the first time each turn\" (an ordinal trigger condition, CR 9.3.2b; every stipulation must hold when the condition would occur, CR 9.6.5c), so no counter is placed."
+        },
+        {
+          "at": "steal-3",
+          "observe": "counters(Epiphany Analytica: Nations Undivided,power)",
+          "equals": 2,
+          "why": "\"Each turn\": in a new turn the steal is again the first, so a second counter is placed. The Corp spent none in between."
+        }
+      ]
+    },
+    {
+      "id": "hype-machine",
+      "example": "hype-machine",
+      "confidence": "derived",
+      "rules": [
+        "9.5.4",
+        "9.1.4",
+        "4.6.6e",
+        "4.6.6i",
+        "4.6.9a",
+        "1.15.2b",
+        "1.18.3",
+        "1.14.5"
+      ],
+      "cards": [
+        "Hype Machine",
+        "Hostile Takeover",
+        "Ice Wall"
+      ],
+      "position": "Remote 1: Hostile Takeover (call it Hostile Takeover 1, 0 advancement counters) and a rezzed Hype Machine in the root, with Ice Wall protecting the server. Remote 2: another Hostile Takeover (Hostile Takeover 2) alone in the root. 20 credits each. It is the Corp's turn and the Corp has priority in a paid ability window.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Corp uses Hype Machine's [trash] ability, trashing it as the cost."
+        },
+        {
+          "label": "probe-takeover-1",
+          "do": "Probe: the Corp chooses Hostile Takeover 1 (root of remote 1) for the counter."
+        },
+        {
+          "label": "probe-takeover-2",
+          "do": "Probe: the Corp chooses Hostile Takeover 2 (root of remote 2) for the counter."
+        },
+        {
+          "label": "probe-ice-wall",
+          "do": "Probe: the Corp chooses Ice Wall (protecting remote 1) for the counter."
+        },
+        {
+          "label": "pick",
+          "do": "The Corp picks Hostile Takeover 1, if it may."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "zone(Hype Machine)",
+          "equals": "archives",
+          "why": "The trigger cost is [trash]: Hype Machine is trashed to Archives as the cost is paid, and the ability then resolves independently of its source (CR 9.5.4, 9.1.4)."
+        },
+        {
+          "at": "probe-takeover-1",
+          "observe": "legal(probe-takeover-1)",
+          "equals": true,
+          "why": "Printed: \"Place 1 advancement counter on a card you can advance in the root of this server.\" An agenda can always be advanced (CR 1.18.3). \"This server\" still means remote 1 after the cost moved Hype Machine out of it (CR 4.6.6i), and Hostile Takeover 1 is in that root."
+        },
+        {
+          "at": "probe-takeover-1",
+          "observe": "chooser(probe-takeover-1)",
+          "equals": "corp",
+          "why": "CR 1.14.5: the controller of the ability makes its choices; Hype Machine is a Corp card."
+        },
+        {
+          "at": "probe-takeover-2",
+          "observe": "legal(probe-takeover-2)",
+          "equals": false,
+          "why": "Hostile Takeover 2 is in the root of another server, not \"this server\" (CR 4.6.6i), so it does not meet the instruction's requirement (CR 1.15.2b)."
+        },
+        {
+          "at": "probe-ice-wall",
+          "observe": "legal(probe-ice-wall)",
+          "equals": false,
+          "why": "Ice Wall can be advanced (its text), but it is installed protecting the server, in front of it (CR 4.6.9a), not in its root (CR 4.6.6e: a root holds an asset or agenda and upgrades). It fails \"in the root of this server\" (CR 1.15.2b)."
+        },
+        {
+          "at": "pick",
+          "observe": "counters(Hostile Takeover 1,advancement)",
+          "equals": 1,
+          "why": "The instruction places 1 advancement counter on the chosen card."
+        }
+      ]
+    },
+    {
+      "id": "labyrinthine-jack-out",
+      "example": "labyrinthine-jack-out",
+      "confidence": "inferred",
+      "rules": [
+        "6.1.5",
+        "6.1.5a",
+        "6.6.3",
+        "6.9.4c",
+        "9.11.2",
+        "9.9.1",
+        "9.9.3a",
+        "9.9.4d",
+        "9.9.5",
+        "9.2.7b",
+        "1.2.2"
+      ],
+      "cards": [
+        "Labyrinthine Servers",
+        "Ice Wall",
+        "Eli 1.0"
+      ],
+      "position": "Labyrinthine Servers is in the Corp's score area with 2 power counters. R&D is protected by two unrezzed ice: Ice Wall innermost and Eli 1.0 outermost. 20 credits each. It is the Runner's turn.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs R&D and approaches Eli 1.0; the Corp does not rez it and the Runner passes it."
+        },
+        {
+          "label": "jack-out",
+          "do": "At the jack-out opportunity after passing Eli 1.0, the Runner chooses to jack out."
+        },
+        {
+          "label": "use",
+          "do": "Probe: the Corp uses Labyrinthine Servers' interrupt ability, spending 1 hosted power counter, against that jack out. If it may, it does."
+        },
+        {
+          "label": "pass-inner",
+          "do": "The run goes on: the Runner approaches Ice Wall, the Corp does not rez it, and the Runner passes it."
+        },
+        {
+          "label": "jack-out-again",
+          "do": "Probe: at the jack-out opportunity after passing Ice Wall, the Runner chooses to jack out."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "legal(use)",
+          "equals": true,
+          "why": "Printed: \"[interrupt] → Hosted power counter: Prevent the Runner from jacking out.\" The Runner may jack out after passing a piece of ice (CR 6.1.5a, 6.9.4c); each timing step is an instruction preceded by an interrupt window (CR 9.11.2), and a paid ability interrupt that could prevent the imminent effect is relevant and may be used there (CR 9.9.3a, 9.9.4d). Reading chosen: the interrupt is used once the Runner has chosen to jack out, since only then is there a jack out to prevent. Reading rejected: that the window for step 6.9.4c closes before the Runner decides, so the Corp would have to spend the counter before knowing; the CR does not spell out the order of the Runner's decision and that window."
+        },
+        {
+          "at": "use",
+          "observe": "counters(Labyrinthine Servers,power)",
+          "equals": 1,
+          "why": "The trigger cost is 1 hosted power counter, of 2."
+        },
+        {
+          "at": "use",
+          "observe": "run.active",
+          "equals": true,
+          "why": "\"Prevent the Runner from jacking out\": a prevented effect does not happen (CR 9.9.5), so the run is not ended and continues from step 6.9.4d."
+        },
+        {
+          "at": "jack-out-again",
+          "observe": "legal(jack-out-again)",
+          "equals": false,
+          "why": "Printed: \"The Runner cannot jack out for the remainder of this run.\" A \"cannot\" overrides the rule that lets the Runner jack out (CR 1.2.2, 6.9.4c)."
+        }
+      ]
+    },
+    {
+      "id": "reduced-service-central",
+      "example": "reduced-service-central",
+      "confidence": "derived",
+      "rules": [
+        "6.9.5a",
+        "6.3.2b",
+        "6.9.1a",
+        "1.16.10",
+        "1.16.2b",
+        "1.11.2b"
+      ],
+      "cards": [
+        "Reduced Service"
+      ],
+      "position": "Reduced Service is rezzed alone in the root of a remote server with 3 power counters. No ice anywhere. The Runner has 20 credits and a full turn of 4 clicks; the Corp has 20 credits. It is the Runner's turn. The Runner pays nothing during either breach.",
+      "steps": [
+        {
+          "label": "run-rd",
+          "do": "The Runner runs R&D; the run is successful and ends."
+        },
+        {
+          "label": "run-archives",
+          "do": "The Runner runs Archives; the run is successful and ends."
+        },
+        {
+          "label": "declare-remote",
+          "do": "The Runner declares a run on the remote server that holds Reduced Service."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run-rd",
+          "observe": "counters(Reduced Service,power)",
+          "equals": 2,
+          "why": "Printed: \"Whenever the Runner makes a successful run on a central server, remove 1 hosted power counter.\" R&D is a central server and the run is declared successful at step 6.9.5a."
+        },
+        {
+          "at": "run-archives",
+          "observe": "counters(Reduced Service,power)",
+          "equals": 1,
+          "why": "Archives is also a central server; \"whenever\" fires on each successful run, so a second counter is removed."
+        },
+        {
+          "at": "declare-remote",
+          "observe": "runner.credits",
+          "equals": 18,
+          "why": "Printed: \"As an additional cost to run this server, the Runner must pay 2[credit] for each hosted power counter.\" One counter is left, so the cost is 2, paid when the server is announced (CR 6.3.2b, ruling of 2026-04-10). 20 - 2 = 18."
+        },
+        {
+          "at": "declare-remote",
+          "observe": "counters(Reduced Service,power)",
+          "equals": 1,
+          "why": "Declaring a run on a remote server is not a successful run on a central server; nothing removes a counter."
+        }
+      ]
+    },
+    {
+      "id": "remastered-any",
+      "example": "remastered-any",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2b",
+        "1.15.2c",
+        "1.18.2",
+        "1.18.3",
+        "1.13.5",
+        "1.14.5"
+      ],
+      "cards": [
+        "Remastered Edition",
+        "Ice Wall",
+        "Eli 1.0",
+        "PAD Campaign",
+        "Hostile Takeover",
+        "Corroder",
+        "Tennin Institute: The Secrets Within"
+      ],
+      "position": "Remastered Edition is in the Corp's score area with 1 agenda counter. Installed: unrezzed Ice Wall protecting HQ, unrezzed Eli 1.0 protecting R&D, unrezzed PAD Campaign in a remote, Hostile Takeover in another remote, and the Runner's Corroder. 20 credits each. The Corp has priority in a paid ability window of its turn.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Corp uses Remastered Edition's ability, spending its agenda counter."
+        },
+        {
+          "label": "probe-ice-wall",
+          "do": "Probe: the Corp chooses Ice Wall for the advancement counter."
+        },
+        {
+          "label": "probe-eli",
+          "do": "Probe: the Corp chooses Eli 1.0 for the advancement counter."
+        },
+        {
+          "label": "probe-pad-campaign",
+          "do": "Probe: the Corp chooses PAD Campaign for the advancement counter."
+        },
+        {
+          "label": "probe-hostile-takeover",
+          "do": "Probe: the Corp chooses Hostile Takeover for the advancement counter."
+        },
+        {
+          "label": "probe-corroder",
+          "do": "Probe: the Corp chooses the Runner's Corroder for the advancement counter."
+        }
+      ],
+      "expect": [
+        {
+          "at": "probe-ice-wall",
+          "observe": "legal(probe-ice-wall)",
+          "equals": true,
+          "why": "Printed: \"Place 1 advancement counter on an installed card.\" The only requirement is that the card is installed (CR 1.15.2b, 1.15.2c); Ice Wall is."
+        },
+        {
+          "at": "probe-ice-wall",
+          "observe": "chooser(probe-ice-wall)",
+          "equals": "corp",
+          "why": "CR 1.14.5: the controller of the ability chooses; Remastered Edition in the Corp's score area is the Corp's."
+        },
+        {
+          "at": "probe-eli",
+          "observe": "legal(probe-eli)",
+          "equals": true,
+          "why": "Eli 1.0 cannot be advanced (CR 1.18.3), but placing an advancement counter directly is not advancing (CR 1.18.2), and the text asks only for \"an installed card\"."
+        },
+        {
+          "at": "probe-pad-campaign",
+          "observe": "legal(probe-pad-campaign)",
+          "equals": true,
+          "why": "Same: an installed card, and placing is not advancing (CR 1.18.2). Being unrezzed does not matter."
+        },
+        {
+          "at": "probe-hostile-takeover",
+          "observe": "legal(probe-hostile-takeover)",
+          "equals": true,
+          "why": "An installed card (CR 1.15.2b, 1.15.2c)."
+        },
+        {
+          "at": "probe-corroder",
+          "observe": "legal(probe-corroder)",
+          "equals": true,
+          "why": "\"An installed card\" does not say whose. An installed Runner card is a valid target (CR 1.15.2c) and any card in the play area can host counters (CR 1.13.5). The ruling on the same phrase on Tennin Institute (2025-03-07): \"Can Tennin Institute place advancement tokens on Runner cards? Yes. The Tennin Institute can place advancement tokens on any installed cards.\""
+        }
+      ]
+    },
+    {
+      "id": "tennin-any",
+      "example": "tennin-any",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2b",
+        "1.15.2c",
+        "1.18.2",
+        "1.18.3",
+        "1.13.5",
+        "1.14.5"
+      ],
+      "cards": [
+        "Shipment from Tennin",
+        "Ice Wall",
+        "Eli 1.0",
+        "PAD Campaign",
+        "Hostile Takeover",
+        "Corroder",
+        "Tennin Institute: The Secrets Within"
+      ],
+      "position": "Installed: unrezzed Ice Wall protecting HQ, unrezzed Eli 1.0 protecting R&D, unrezzed PAD Campaign (0 advancement counters) in a remote, Hostile Takeover in another remote, and the Runner's Corroder. Shipment from Tennin is in HQ. 20 credits each. It is the Corp's action phase; the Runner has already had a turn and made no successful run in it.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Shipment from Tennin."
+        },
+        {
+          "label": "probe-ice-wall",
+          "do": "Probe: the Corp chooses Ice Wall for the 2 advancement counters."
+        },
+        {
+          "label": "probe-eli",
+          "do": "Probe: the Corp chooses Eli 1.0 for the 2 advancement counters."
+        },
+        {
+          "label": "probe-pad-campaign",
+          "do": "Probe: the Corp chooses PAD Campaign for the 2 advancement counters."
+        },
+        {
+          "label": "probe-hostile-takeover",
+          "do": "Probe: the Corp chooses Hostile Takeover for the 2 advancement counters."
+        },
+        {
+          "label": "probe-corroder",
+          "do": "Probe: the Corp chooses the Runner's Corroder for the 2 advancement counters."
+        },
+        {
+          "label": "pick",
+          "do": "The Corp picks PAD Campaign, if it may."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Printed: \"Play only if the Runner did not make a successful run during their last turn.\" The Runner has had a last turn (ruling of 2024-04-12: not playable on the Corp's first turn, when there is none) and made no successful run in it."
+        },
+        {
+          "at": "probe-ice-wall",
+          "observe": "legal(probe-ice-wall)",
+          "equals": true,
+          "why": "Printed: \"Place 2 advancement counters on 1 installed card.\" The only requirement is that the card is installed (CR 1.15.2b, 1.15.2c)."
+        },
+        {
+          "at": "probe-ice-wall",
+          "observe": "chooser(probe-ice-wall)",
+          "equals": "corp",
+          "why": "CR 1.14.5: the controller of the ability chooses."
+        },
+        {
+          "at": "probe-eli",
+          "observe": "legal(probe-eli)",
+          "equals": true,
+          "why": "Placing counters directly is not advancing (CR 1.18.2), so it does not matter that Eli 1.0 cannot be advanced (CR 1.18.3)."
+        },
+        {
+          "at": "probe-pad-campaign",
+          "observe": "legal(probe-pad-campaign)",
+          "equals": true,
+          "why": "An installed card; placing is not advancing (CR 1.18.2)."
+        },
+        {
+          "at": "probe-hostile-takeover",
+          "observe": "legal(probe-hostile-takeover)",
+          "equals": true,
+          "why": "An installed card (CR 1.15.2b, 1.15.2c)."
+        },
+        {
+          "at": "probe-corroder",
+          "observe": "legal(probe-corroder)",
+          "equals": true,
+          "why": "\"1 installed card\" does not say whose; an installed Runner card is a valid target (CR 1.15.2c) and can host counters (CR 1.13.5). The Tennin Institute ruling of 2025-03-07 reads the same phrase, \"an installed card\", as \"any installed cards\", Runner cards included."
+        },
+        {
+          "at": "pick",
+          "observe": "counters(PAD Campaign,advancement)",
+          "equals": 2,
+          "why": "\"Place 2 advancement counters on 1 installed card.\""
+        },
+        {
+          "at": "pick",
+          "observe": "rezzed(PAD Campaign)",
+          "equals": false,
+          "why": "Nothing in the instruction rezzes the card it places counters on."
+        }
+      ]
+    },
+    {
+      "id": "slot-machine-any",
+      "example": "slot-machine-any",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2b",
+        "1.15.2c",
+        "1.18.2",
+        "1.13.5",
+        "1.14.5"
+      ],
+      "cards": [
+        "Slot Machine",
+        "Ice Wall",
+        "PAD Campaign",
+        "Corroder",
+        "Sure Gamble",
+        "Diesel",
+        "Tennin Institute: The Secrets Within"
+      ],
+      "position": "Slot Machine is rezzed protecting HQ (its only ice). Unrezzed Ice Wall protects R&D, unrezzed PAD Campaign is in a remote, and the Runner has Corroder installed. The stack's top four cards, from the top: Corroder (another copy), Sure Gamble, Diesel, Sure Gamble. 20 credits each. It is the Runner's turn.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner runs HQ and encounters Slot Machine; its encounter ability resolves."
+        },
+        {
+          "label": "subs-1-2",
+          "do": "The Runner breaks nothing. Slot Machine's first and second subroutines resolve."
+        },
+        {
+          "label": "probe-slot-machine",
+          "do": "Probe: as the third subroutine resolves, the Corp chooses Slot Machine for the 3 advancement counters."
+        },
+        {
+          "label": "probe-ice-wall",
+          "do": "Probe: the Corp chooses Ice Wall for the 3 advancement counters."
+        },
+        {
+          "label": "probe-pad-campaign",
+          "do": "Probe: the Corp chooses PAD Campaign for the 3 advancement counters."
+        },
+        {
+          "label": "probe-corroder",
+          "do": "Probe: the Corp chooses the Runner's installed Corroder for the 3 advancement counters."
+        }
+      ],
+      "expect": [
+        {
+          "at": "subs-1-2",
+          "observe": "runner.credits",
+          "equals": 17,
+          "why": "First subroutine: \"The Runner loses 3[credit].\" 20 - 3 = 17."
+        },
+        {
+          "at": "subs-1-2",
+          "observe": "corp.credits",
+          "equals": 23,
+          "why": "Encounter ability: the Runner puts the top card (Corroder) on the bottom, then the Corp reveals the top 3: Sure Gamble, Diesel, Sure Gamble, three events. Second subroutine: \"If you revealed 2 or more cards that share a type when this encounter began, gain 3[credit].\" 20 + 3 = 23."
+        },
+        {
+          "at": "probe-slot-machine",
+          "observe": "legal(probe-slot-machine)",
+          "equals": true,
+          "why": "Three revealed cards share the type event, so the third subroutine's condition holds: \"place 3 advancement tokens on an installed card.\" Slot Machine is itself an installed card (CR 1.15.2b, 1.15.2c)."
+        },
+        {
+          "at": "probe-slot-machine",
+          "observe": "chooser(probe-slot-machine)",
+          "equals": "corp",
+          "why": "CR 1.14.5: the Corp controls the subroutine and makes its choice."
+        },
+        {
+          "at": "probe-ice-wall",
+          "observe": "legal(probe-ice-wall)",
+          "equals": true,
+          "why": "An installed card; being unrezzed or protecting another server does not matter (CR 1.15.2b, 1.15.2c)."
+        },
+        {
+          "at": "probe-pad-campaign",
+          "observe": "legal(probe-pad-campaign)",
+          "equals": true,
+          "why": "An installed card; placing counters is not advancing (CR 1.18.2)."
+        },
+        {
+          "at": "probe-corroder",
+          "observe": "legal(probe-corroder)",
+          "equals": true,
+          "why": "\"An installed card\" does not say whose; an installed Runner card is a valid target (CR 1.15.2c) and can host counters (CR 1.13.5). The Tennin Institute ruling of 2025-03-07 reads the same phrase as \"any installed cards\", Runner cards included."
+        }
+      ]
+    },
+    {
+      "id": "amelia-two",
+      "example": "amelia-two",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.16.11a",
+        "9.11.4f"
+      ],
+      "cards": [
+        "Amelia Earhart"
+      ],
+      "position": "The Runner has Amelia Earhart installed with 2 power counters. 20 credits each. The Runner's turn is about to begin.",
+      "steps": [
+        {
+          "label": "turn-begins",
+          "do": "The Runner's turn begins and \"when your turn begins\" abilities are handled."
+        },
+        {
+          "label": "remove-and-trash",
+          "do": "Probe: the Runner chooses to remove 3 hosted power counters and trash Amelia Earhart."
+        }
+      ],
+      "expect": [
+        {
+          "at": "remove-and-trash",
+          "observe": "legal(remove-and-trash)",
+          "equals": false,
+          "why": "Printed: \"you may remove 3 hosted power counters and trash this resource. If you do, the Corp loses 10[credit].\" That is a nested cost (CR 1.16.11a). CR 1.16.1: \"If a player cannot pay the full cost ... all at once with cards and counters they control, they cannot use the effect associated with that cost.\" Only 2 counters are hosted."
+        },
+        {
+          "at": "remove-and-trash",
+          "observe": "counters(Amelia Earhart,power)",
+          "equals": 2,
+          "why": "The cost cannot be paid in part (CR 1.16.1), so no counter is removed."
+        },
+        {
+          "at": "remove-and-trash",
+          "observe": "installed(Amelia Earhart)",
+          "equals": true,
+          "why": "Trashing her is part of the cost that cannot be paid."
+        },
+        {
+          "at": "remove-and-trash",
+          "observe": "corp.credits",
+          "equals": 20,
+          "why": "\"If you do\": the cost was not paid, so that part of the ability does not resolve (CR 1.16.11a)."
+        }
+      ]
+    },
+    {
+      "id": "crypsis-after-encounter",
+      "example": "crypsis-after-encounter",
+      "confidence": "derived",
+      "rules": [
+        "9.11.4g",
+        "1.14.5",
+        "9.12.3c",
+        "3.9.5g"
+      ],
+      "cards": [
+        "Crypsis",
+        "Vanilla"
+      ],
+      "position": "The Runner has Crypsis installed with 2 virus counters. Rezzed Vanilla is the only ice protecting HQ. 20 credits each. It is the Runner's turn.",
+      "steps": [
+        {
+          "label": "break",
+          "do": "The Runner runs HQ, encounters Vanilla and breaks its subroutine with Crypsis (1 credit; strength 0 against 0). The encounter ends."
+        },
+        {
+          "label": "remove-counter",
+          "do": "Probe: for Crypsis's \"whenever an encounter ends\" ability, the choice is to remove 1 hosted virus counter."
+        },
+        {
+          "label": "trash",
+          "do": "Probe: the choice is to trash Crypsis. Whoever chooses trashes it, if they may."
+        }
+      ],
+      "expect": [
+        {
+          "at": "remove-counter",
+          "observe": "chooser(remove-counter)",
+          "equals": "runner",
+          "why": "CR 1.14.5: \"the controller of an ability carries out its effects and makes any choices required.\" Crypsis is the Runner's, and its text names no other player."
+        },
+        {
+          "at": "remove-counter",
+          "observe": "legal(remove-counter)",
+          "equals": true,
+          "why": "Printed: \"remove 1 hosted virus counter or trash this program.\" A choice between options that create different effects (CR 9.11.4g); removing a counter is possible with 2 hosted."
+        },
+        {
+          "at": "trash",
+          "observe": "legal(trash)",
+          "equals": true,
+          "why": "The text offers the two options without ranking them, and CR 9.12.3c only bars an option that cannot be fully resolved. Trashing Crypsis can be, so the Runner may choose it even while counters remain."
+        },
+        {
+          "at": "trash",
+          "observe": "zone(Crypsis)",
+          "equals": "heap",
+          "why": "The chosen option, \"trash this program\", resolves (CR 9.11.4g)."
+        }
+      ]
+    },
+    {
+      "id": "davinci-trash",
+      "example": "davinci-trash",
+      "confidence": "derived",
+      "rules": [
+        "9.5.5",
+        "10.3.4",
+        "4.8.5",
+        "1.16.5a",
+        "1.15.2b"
+      ],
+      "cards": [
+        "DaVinci",
+        "Imp",
+        "Medium",
+        "Marjanah"
+      ],
+      "position": "The Runner has DaVinci installed with 2 power counters. Grip: Imp (install cost 2), Medium (install cost 3), Marjanah (install cost 0). 20 credits each. The Runner has priority in a paid ability window of their turn.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner uses DaVinci's [trash] ability, trashing it as the cost."
+        },
+        {
+          "label": "probe-imp",
+          "do": "Probe: the Runner chooses Imp as the card to install."
+        },
+        {
+          "label": "probe-medium",
+          "do": "Probe: the Runner chooses Medium as the card to install."
+        },
+        {
+          "label": "probe-marjanah",
+          "do": "Probe: the Runner chooses Marjanah as the card to install."
+        },
+        {
+          "label": "install",
+          "do": "The Runner installs Imp, if they may."
+        }
+      ],
+      "expect": [
+        {
+          "at": "probe-imp",
+          "observe": "legal(probe-imp)",
+          "equals": true,
+          "why": "Printed: \"Install a card from your grip with an install cost equal to or less than the number of power counters on DaVinci, ignoring the install cost.\" The cost trashes the source, so its 2 counters are set aside and \"are still considered 'hosted' for purposes of this ability\" (CR 9.5.5, as in its Fermenter example). Imp costs 2, and 2 <= 2."
+        },
+        {
+          "at": "probe-medium",
+          "observe": "legal(probe-medium)",
+          "equals": false,
+          "why": "Medium's install cost is 3, more than the 2 counters counted (CR 9.5.5), so it does not meet the instruction's requirement (CR 1.15.2b)."
+        },
+        {
+          "at": "probe-marjanah",
+          "observe": "legal(probe-marjanah)",
+          "equals": true,
+          "why": "Marjanah's install cost is 0, and 0 <= 2."
+        },
+        {
+          "at": "install",
+          "observe": "installed(Imp)",
+          "equals": true,
+          "why": "The instruction installs the chosen card."
+        },
+        {
+          "at": "install",
+          "observe": "runner.credits",
+          "equals": 20,
+          "why": "\"Ignoring the install cost\": the install cost is removed from what must be paid (CR 1.16.5a)."
+        },
+        {
+          "at": "install",
+          "observe": "counters(Imp,virus)",
+          "equals": 2,
+          "why": "Imp: \"When you install this program, place 2 virus counters on it.\""
+        }
+      ]
+    },
+    {
+      "id": "gorman-basic-clicks",
+      "example": "gorman-basic-clicks",
+      "confidence": "derived",
+      "rules": [
+        "9.6.5c",
+        "5.2.6b",
+        "5.2.6c",
+        "5.3.2"
+      ],
+      "cards": [
+        "Gorman Drip v1",
+        "Beanstalk Royalties"
+      ],
+      "position": "The Runner has Gorman Drip v1 installed with 0 virus counters. Beanstalk Royalties is in HQ. 20 credits each. It is the Runner's turn.",
+      "steps": [
+        {
+          "label": "runner-credit",
+          "do": "The Runner takes the basic action to gain 1 credit."
+        },
+        {
+          "label": "runner-draw",
+          "do": "The Runner takes the basic action to draw 1 card."
+        },
+        {
+          "label": "corp-credit",
+          "do": "The Runner's turn ends. In the Corp's turn, after its mandatory draw, the Corp takes the basic action to gain 1 credit."
+        },
+        {
+          "label": "corp-draw",
+          "do": "The Corp takes the basic action to draw 1 card."
+        },
+        {
+          "label": "corp-beanstalk",
+          "do": "The Corp plays Beanstalk Royalties."
+        }
+      ],
+      "expect": [
+        {
+          "at": "runner-credit",
+          "observe": "counters(Gorman Drip v1,virus)",
+          "equals": 0,
+          "why": "Printed: \"Whenever the Corp spends a [click] to draw 1 card or gain 1[credit] (not through a card ability)\". The Runner spent the click, not the Corp (CR 9.6.5c: every stipulation of the trigger condition must hold)."
+        },
+        {
+          "at": "runner-draw",
+          "observe": "counters(Gorman Drip v1,virus)",
+          "equals": 0,
+          "why": "Again the Runner's click, not the Corp's."
+        },
+        {
+          "at": "corp-credit",
+          "observe": "counters(Gorman Drip v1,virus)",
+          "equals": 1,
+          "why": "The Corp's basic action \"[click]: Gain 1[credit]\" (CR 5.2.6b) is the Corp spending a click to gain 1 credit, not through a card ability. The mandatory draw before it placed nothing: it \"is not an action and does not cost [click]\" (CR 5.3.2)."
+        },
+        {
+          "at": "corp-draw",
+          "observe": "counters(Gorman Drip v1,virus)",
+          "equals": 2,
+          "why": "The Corp's basic action \"[click]: Draw 1 card\" (CR 5.2.6c) meets the condition a second time."
+        },
+        {
+          "at": "corp-beanstalk",
+          "observe": "counters(Gorman Drip v1,virus)",
+          "equals": 2,
+          "why": "The click is spent to play an operation, and the 3 credits come from a card ability: neither \"draw 1 card\" nor \"gain 1[credit]\", and the text excludes card abilities."
+        }
+      ]
+    },
+    {
+      "id": "musaazi-any",
+      "example": "musaazi-any",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.14.2f",
+        "3.9.5b",
+        "3.9.5g",
+        "3.9.5h"
+      ],
+      "cards": [
+        "Musaazi",
+        "Imp",
+        "Guard",
+        "Sandstone"
+      ],
+      "position": "The Runner has Musaazi (0 virus counters, strength 1) and Imp (2 virus counters) installed. Rezzed Guard (sentry, strength 2, one subroutine) protects R&D. 20 credits each. It is the Runner's turn.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner runs R&D and encounters Guard."
+        },
+        {
+          "label": "pump",
+          "do": "Probe: the Runner uses Musaazi's \"Any virus counter: +1 strength\" once, paying with a virus counter from Imp. If it may be used, it is."
+        },
+        {
+          "label": "break",
+          "do": "Probe: the Runner uses Musaazi's \"Any virus counter: Break sentry subroutine\" once on Guard's subroutine, paying with a virus counter from Imp. If it may be used, it is."
+        }
+      ],
+      "expect": [
+        {
+          "at": "pump",
+          "observe": "legal(pump)",
+          "equals": true,
+          "why": "The trigger cost is \"Any virus counter\", not \"hosted virus counter\": it is paid with any virus counter the Runner controls (CR 1.16.1: \"cards and counters they control\"). The Runner controls the counters on Imp (CR 1.14.2f). The Sandstone ruling of 2025-02-27 draws the same line: the Runner cannot spend Sandstone's counters for Yusuf (same cost wording) because the Corp controls them."
+        },
+        {
+          "at": "pump",
+          "observe": "counters(Imp,virus)",
+          "equals": 1,
+          "why": "One of Imp's 2 counters paid the cost; Musaazi has none of its own."
+        },
+        {
+          "at": "pump",
+          "observe": "strength(Musaazi)",
+          "equals": 2,
+          "why": "1 + 1, lasting for the remainder of the encounter (CR 3.9.5b)."
+        },
+        {
+          "at": "break",
+          "observe": "legal(break)",
+          "equals": true,
+          "why": "Musaazi's strength 2 now equals Guard's 2 (CR 3.9.5g), Guard is a sentry (CR 3.9.5h), and Imp's last counter can pay \"Any virus counter\" (CR 1.16.1, 1.14.2f)."
+        },
+        {
+          "at": "break",
+          "observe": "counters(Imp,virus)",
+          "equals": 0,
+          "why": "Imp's second counter paid the break."
+        },
+        {
+          "at": "break",
+          "observe": "counters(Musaazi,virus)",
+          "equals": 0,
+          "why": "Nothing placed a counter on Musaazi, and it had none to spend."
+        },
+        {
+          "at": "break",
+          "observe": "brokenSubroutines(Guard)",
+          "equals": 1,
+          "why": "Not a README key: the number of Guard's subroutines that are broken in this encounter. Musaazi's ability broke its only subroutine."
+        }
+      ]
+    },
+    {
+      "id": "sunya-and-mimic",
+      "example": "sunya-and-mimic",
+      "confidence": "derived",
+      "rules": [
+        "6.5.7a",
+        "6.5.7b",
+        "3.9.5g"
+      ],
+      "cards": [
+        "Sūnya",
+        "Mimic",
+        "Errand Boy"
+      ],
+      "position": "The Runner has Sūnya (0 power counters, strength 1) and Mimic (strength 3) installed. Rezzed Errand Boy (sentry, strength 1, three subroutines) is the only ice protecting HQ. 20 credits each. It is the Runner's turn.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner runs HQ and encounters Errand Boy."
+        },
+        {
+          "label": "breaks",
+          "do": "The Runner breaks the first subroutine with Sūnya, the second with Mimic and the third with Sūnya. The encounter ends with no subroutine resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "breaks",
+          "observe": "counters(Sūnya,power)",
+          "equals": 0,
+          "why": "Printed: \"Whenever this program fully breaks a piece of ice, place 1 power counter on this program.\" CR 6.5.7b: an object fully breaks the ice only \"if all its subroutines were broken using abilities on a single object\". Mimic broke one of the three, so the Runner fully broke Errand Boy (CR 6.5.7a) but Sūnya did not."
+        },
+        {
+          "at": "breaks",
+          "observe": "runner.credits",
+          "equals": 15,
+          "why": "Sūnya 2 + Mimic 1 + Sūnya 2 = 5 credits of printed break costs; 20 - 5 = 15. Both breakers meet Errand Boy's strength 1 without pumping (CR 3.9.5g)."
+        }
+      ]
+    },
+    {
+      "id": "trope-remove",
+      "example": "trope-remove",
+      "confidence": "derived",
+      "rules": [
+        "9.5.5",
+        "10.3.4",
+        "4.8.5",
+        "8.5.1b",
+        "4.9.2",
+        "1.14.5"
+      ],
+      "cards": [
+        "Trope",
+        "Easy Mark"
+      ],
+      "position": "The Runner has Trope installed with 2 power counters. The heap holds exactly 3 cards, all Easy Mark. 20 credits each. It is the Runner's action phase with at least 1 click left.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner uses Trope's ability, spending a click and removing Trope from the game as the cost, and the ability resolves in full. The choice of which heap cards to shuffle in is the probe for who chooses."
+        }
+      ],
+      "expect": [
+        {
+          "at": "use",
+          "observe": "zone(Trope)",
+          "equals": "removed",
+          "why": "The trigger cost is \"[click], remove Trope from the game\": it moves to the removed-from-game zone (CR 4.9.2), not to the heap."
+        },
+        {
+          "at": "use",
+          "observe": "runner.heap",
+          "equals": 1,
+          "why": "Printed: \"Shuffle 1 card from your heap into your stack for each power counter on Trope.\" The cost uninstalls the source (CR 8.5.1b), so its 2 counters are set aside and still count as hosted for this ability (CR 9.5.5). Two of the 3 Easy Marks leave the heap, and Trope did not go there: 3 - 2 = 1."
+        },
+        {
+          "at": "use",
+          "observe": "chooser(use)",
+          "equals": "runner",
+          "why": "CR 1.14.5: the controller of the ability makes its choices; Trope is the Runner's and the cards come from \"your heap\"."
+        }
+      ]
+    },
+    {
+      "id": "breeding-ground-targets",
+      "example": "breeding-ground-targets",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2b",
+        "1.15.2c",
+        "1.14.2f",
+        "1.13.5"
+      ],
+      "cards": [
+        "Virus Breeding Ground",
+        "Imp",
+        "Cache",
+        "Datasucker",
+        "Sandstone"
+      ],
+      "position": "The Runner has Virus Breeding Ground (1 virus counter), Imp (2 virus counters), Cache (3) and Datasucker (0) installed. The Corp's Sandstone is rezzed protecting Archives with 1 virus counter. 20 credits each. It is the Runner's action phase with at least 1 click left.",
+      "steps": [
+        {
+          "label": "use",
+          "do": "The Runner uses Virus Breeding Ground's click ability."
+        },
+        {
+          "label": "probe-imp",
+          "do": "Probe: the Runner chooses Imp as the card the counter moves to."
+        },
+        {
+          "label": "probe-cache",
+          "do": "Probe: the Runner chooses Cache."
+        },
+        {
+          "label": "probe-datasucker",
+          "do": "Probe: the Runner chooses Datasucker."
+        },
+        {
+          "label": "probe-sandstone",
+          "do": "Probe: the Runner chooses the Corp's Sandstone."
+        },
+        {
+          "label": "choose-sandstone",
+          "do": "The Runner chooses Sandstone, if they may."
+        }
+      ],
+      "expect": [
+        {
+          "at": "probe-imp",
+          "observe": "legal(probe-imp)",
+          "equals": true,
+          "why": "Printed: \"Move 1 virus counter on Virus Breeding Ground to another card with at least 1 virus counter on it.\" Imp is another installed card with 2 (CR 1.15.2b, 1.15.2c)."
+        },
+        {
+          "at": "probe-cache",
+          "observe": "legal(probe-cache)",
+          "equals": true,
+          "why": "Another installed card with 3 virus counters."
+        },
+        {
+          "at": "probe-datasucker",
+          "observe": "legal(probe-datasucker)",
+          "equals": false,
+          "why": "Datasucker has 0 virus counters, so it fails \"with at least 1 virus counter on it\" (CR 1.15.2b)."
+        },
+        {
+          "at": "probe-sandstone",
+          "observe": "legal(probe-sandstone)",
+          "equals": true,
+          "why": "\"Another card\" does not say whose: Sandstone is an installed card (CR 1.15.2c) with 1 virus counter on it. That the Corp controls that counter (CR 1.14.2f) limits who may spend it, not whether the card has one on it."
+        },
+        {
+          "at": "choose-sandstone",
+          "observe": "counters(Sandstone,virus)",
+          "equals": 2,
+          "why": "1 + the moved counter."
+        },
+        {
+          "at": "choose-sandstone",
+          "observe": "counters(Virus Breeding Ground,virus)",
+          "equals": 0,
+          "why": "Its only counter was moved off it."
+        },
+        {
+          "at": "choose-sandstone",
+          "observe": "strength(Sandstone)",
+          "equals": 4,
+          "why": "Sandstone: \"This ice gets −1 strength for each hosted virus counter.\" 6 - 2 = 4."
+        }
+      ]
+    },
+    {
+      "id": "surge-after-move",
+      "example": "surge-after-move",
+      "confidence": "derived",
+      "rules": [
+        "1.9.2b"
+      ],
+      "cards": [
+        "Surge",
+        "Virus Breeding Ground",
+        "Imp"
+      ],
+      "position": "The Runner has Virus Breeding Ground (0 virus counters) and Imp (2 virus counters, installed last turn) installed, and Surge in the grip. 20 credits each. The Runner's turn is about to begin. Nothing else places counters this turn.",
+      "steps": [
+        {
+          "label": "turn-begins",
+          "do": "The Runner's turn begins and Virus Breeding Ground places 1 virus counter on itself."
+        },
+        {
+          "label": "move",
+          "do": "The Runner uses Virus Breeding Ground's click ability to move that counter onto Imp."
+        },
+        {
+          "label": "surge",
+          "do": "Probe: the Runner plays Surge, with Imp as its program. If it may be played, it is."
+        }
+      ],
+      "expect": [
+        {
+          "at": "move",
+          "observe": "counters(Imp,virus)",
+          "equals": 3,
+          "why": "2 + the counter moved from Virus Breeding Ground."
+        },
+        {
+          "at": "surge",
+          "observe": "legal(surge)",
+          "equals": true,
+          "why": "Surge: \"Play only if you placed at least 1 virus counter on a program this turn.\" CR 1.9.2b: \"A condition or restriction that looks for counters being placed on a card can be met by either counters from the bank or counters moved from another location.\" The Runner moved a virus counter onto Imp, a program, this turn."
+        },
+        {
+          "at": "surge",
+          "observe": "counters(Imp,virus)",
+          "equals": 5,
+          "why": "Surge: \"Place 2 virus counters on that program.\" 3 + 2 = 5. Imp is the only program that had a virus counter placed on it this turn (Virus Breeding Ground is a resource)."
+        }
+      ]
+    },
+    {
+      "id": "surge-after-friday-chip",
+      "example": "surge-after-friday-chip",
+      "confidence": "derived",
+      "rules": [
+        "1.9.2b"
+      ],
+      "cards": [
+        "Surge",
+        "Friday Chip",
+        "Datasucker"
+      ],
+      "position": "The Runner has Friday Chip installed with 1 virus counter (placed last turn) and Datasucker (0 virus counters, installed last turn), and Surge in the grip. 20 credits each. The Runner's turn is about to begin.",
+      "steps": [
+        {
+          "label": "turn-begins",
+          "do": "The Runner's turn begins and the Runner uses Friday Chip's ability to move its virus counter to Datasucker."
+        },
+        {
+          "label": "surge",
+          "do": "Probe: the Runner plays Surge, with Datasucker as its program. If it may be played, it is."
+        }
+      ],
+      "expect": [
+        {
+          "at": "turn-begins",
+          "observe": "counters(Datasucker,virus)",
+          "equals": 1,
+          "why": "Friday Chip: \"When your turn begins, you may move 1 hosted virus counter to a virus program.\" Datasucker is a virus program."
+        },
+        {
+          "at": "turn-begins",
+          "observe": "counters(Friday Chip,virus)",
+          "equals": 0,
+          "why": "Its only counter was moved off it."
+        },
+        {
+          "at": "surge",
+          "observe": "legal(surge)",
+          "equals": true,
+          "why": "Surge: \"Play only if you placed at least 1 virus counter on a program this turn.\" A counter moved from another location meets a restriction that looks for counters being placed (CR 1.9.2b)."
+        },
+        {
+          "at": "surge",
+          "observe": "counters(Datasucker,virus)",
+          "equals": 3,
+          "why": "Surge: \"Place 2 virus counters on that program.\" 1 + 2 = 3."
+        }
+      ]
+    },
+    {
+      "id": "surge-after-knobkierie",
+      "example": "surge-after-knobkierie",
+      "confidence": "derived",
+      "rules": [
+        "1.2.1",
+        "1.9.2",
+        "1.9.2a",
+        "1.14.5"
+      ],
+      "cards": [
+        "Surge",
+        "Knobkierie",
+        "Medium"
+      ],
+      "position": "The Runner has Knobkierie and Medium (0 virus counters) installed, both installed this turn, and Surge in the grip. No ice on Archives. 20 credits each. It is the Runner's turn, with no successful run yet and no counter placed yet this turn.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner makes a successful run on Archives, the first of the turn, accepts Knobkierie's offer and places the virus counter on Medium. The run ends."
+        },
+        {
+          "label": "surge",
+          "do": "Probe: the Runner plays Surge, with Medium as its program. If it may be played, it is."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "counters(Medium,virus)",
+          "equals": 1,
+          "why": "Knobkierie: \"The first time you make a successful run each turn, you may place 1 virus counter on an installed virus program.\" Medium's own ability does not add one: the run is on Archives, not R&D."
+        },
+        {
+          "at": "surge",
+          "observe": "legal(surge)",
+          "equals": true,
+          "why": "Surge: \"Play only if you placed at least 1 virus counter on a program this turn.\" The Runner controls Knobkierie's ability and carried out its placement (CR 1.14.5), a counter from the bank (CR 1.9.2a), on Medium, a program. It does not matter that a hardware's ability, not the program's own, placed it."
+        },
+        {
+          "at": "surge",
+          "observe": "counters(Medium,virus)",
+          "equals": 3,
+          "why": "Surge: \"Place 2 virus counters on that program.\" 1 + 2 = 3."
+        }
+      ]
+    },
+    {
+      "id": "trypano-hivemind",
+      "example": "trypano-hivemind",
+      "confidence": "derived",
+      "rules": [
+        "1.9.4",
+        "1.2.1",
+        "9.6.7",
+        "9.6.7a",
+        "9.6.7b",
+        "10.3.1g",
+        "1.13.13"
+      ],
+      "cards": [
+        "Trypano",
+        "Hivemind",
+        "Ice Wall"
+      ],
+      "position": "Trypano is hosted on a rezzed Ice Wall and has 3 virus counters of its own. The Runner also has Hivemind installed with 1 virus counter. 20 credits each. The Runner's turn is about to begin.",
+      "steps": [
+        {
+          "label": "turn-begins",
+          "do": "The Runner's turn begins and the Runner chooses to place Trypano's virus counter. Everything that follows from it resolves."
+        }
+      ],
+      "expect": [
+        {
+          "at": "turn-begins",
+          "observe": "zone(Ice Wall)",
+          "equals": "archives",
+          "why": "Trypano now has 4 virus counters of its own. Hivemind: \"Virus counters on Hivemind are considered to be hosted on all other virus programs for the purposes of card effects\". Trypano is a virus program, so for its own text it has 4 + 1 = 5 hosted (CR 1.9.4: a counter considered to exist \"conveys all the same information and effects\"; the Hivemind ruling of 2024-09-20 counts the shared counter toward Tranquilizer's threshold the same way). Trypano: \"When there are 5 or more hosted virus counters, trash host ice.\" The condition is true at the next checkpoint (CR 9.6.7b) and Ice Wall is trashed."
+        },
+        {
+          "at": "turn-begins",
+          "observe": "zone(Trypano)",
+          "equals": "heap",
+          "why": "Its host was uninstalled, so Trypano is trashed at the next checkpoint (CR 10.3.1g, 1.13.13), and its own counters go with it."
+        },
+        {
+          "at": "turn-begins",
+          "observe": "counters(Hivemind,virus)",
+          "equals": 1,
+          "why": "Hivemind's counter was only considered hosted on Trypano; it was not moved or spent (CR 1.9.4) and stays on Hivemind."
+        }
+      ]
+    },
+    {
+      "id": "big-deal-any",
+      "example": "big-deal-any",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2b",
+        "1.15.2c",
+        "1.18.2",
+        "1.18.3",
+        "1.13.5"
+      ],
+      "cards": [
+        "Big Deal",
+        "PAD Campaign",
+        "Ice Wall"
+      ],
+      "position": "Board P: an unrezzed PAD Campaign alone in the root of a remote server, an unrezzed Ice Wall protecting HQ, no Runner cards installed. No card has an advancement counter. Corp's action phase, 20 credits, Big Deal in HQ. The Runner has 20 credits.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Big Deal, paying its play cost of 17."
+        },
+        {
+          "label": "probe-pad-campaign",
+          "do": "Probe: may the Corp choose PAD Campaign as the 1 installed card that gets the 4 advancement counters?"
+        },
+        {
+          "label": "probe-ice-wall",
+          "do": "Probe: may the Corp choose Ice Wall as that card?"
+        },
+        {
+          "label": "pick",
+          "do": "The Corp chooses PAD Campaign if it may, and Big Deal finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "probe-pad-campaign",
+          "observe": "legal(probe-pad-campaign)",
+          "equals": true,
+          "why": "Big Deal: \"Place 4 advancement counters on 1 installed card.\" The only requirement is that the card is installed (CR 1.15.2b, 1.15.2c). Placing a counter directly is not advancing (CR 1.18.2), so the limit on which cards the Corp can advance (CR 1.18.3) does not apply to PAD Campaign."
+        },
+        {
+          "at": "probe-ice-wall",
+          "observe": "legal(probe-ice-wall)",
+          "equals": true,
+          "why": "Ice Wall is an installed card, which is all Big Deal asks for (CR 1.15.2b)."
+        },
+        {
+          "at": "probe-pad-campaign",
+          "observe": "chooser(probe-pad-campaign)",
+          "equals": "corp",
+          "why": "The Corp resolves its own operation and announces its target (CR 1.15.2)."
+        },
+        {
+          "at": "pick",
+          "observe": "counters(PAD Campaign,advancement)",
+          "equals": 4,
+          "why": "Big Deal places 4 advancement counters on the chosen installed card. Any card can host counters (CR 1.13.5), and \"You may score that card, if able\" does nothing for an asset."
+        }
+      ]
+    },
+    {
+      "id": "akhet-any",
+      "example": "akhet-any",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2b",
+        "1.15.2c",
+        "1.18.2",
+        "1.18.3"
+      ],
+      "cards": [
+        "Akhet",
+        "PAD Campaign",
+        "Ice Wall"
+      ],
+      "position": "Board P (an unrezzed PAD Campaign alone in a remote, an unrezzed Ice Wall protecting HQ, no Runner cards installed) plus a rezzed Akhet protecting R&D. No card has an advancement counter. Runner's action phase. Each player has 20 credits.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs R&D and encounters Akhet, breaking no subroutines."
+        },
+        {
+          "label": "sub",
+          "do": "Akhet's first subroutine starts to resolve: the Corp gains 1 credit and is to place 1 advancement counter on an installed card."
+        },
+        {
+          "label": "probe-pad-campaign",
+          "do": "Probe: may the Corp choose PAD Campaign for the counter?"
+        },
+        {
+          "label": "probe-ice-wall",
+          "do": "Probe: may the Corp choose Ice Wall for the counter?"
+        },
+        {
+          "label": "probe-akhet",
+          "do": "Probe: may the Corp choose Akhet itself for the counter?"
+        },
+        {
+          "label": "pick",
+          "do": "The Corp chooses PAD Campaign if it may, and the subroutine finishes resolving."
+        }
+      ],
+      "expect": [
+        {
+          "at": "probe-pad-campaign",
+          "observe": "legal(probe-pad-campaign)",
+          "equals": true,
+          "why": "Akhet: \"Place 1 advancement counter on an installed card.\" It does not say \"you can advance\", so any installed card is a valid target (CR 1.15.2b, 1.15.2c). Placing is not advancing (CR 1.18.2), so CR 1.18.3 does not limit it."
+        },
+        {
+          "at": "probe-ice-wall",
+          "observe": "legal(probe-ice-wall)",
+          "equals": true,
+          "why": "Ice Wall is an installed card (CR 1.15.2b)."
+        },
+        {
+          "at": "probe-akhet",
+          "observe": "legal(probe-akhet)",
+          "equals": true,
+          "why": "Akhet is itself an installed card, and its subroutine does not say \"another\" card (CR 1.15.2b)."
+        },
+        {
+          "at": "probe-pad-campaign",
+          "observe": "chooser(probe-pad-campaign)",
+          "equals": "corp",
+          "why": "The Corp resolves subroutines of its ice and announces their targets (CR 1.15.2)."
+        },
+        {
+          "at": "pick",
+          "observe": "counters(PAD Campaign,advancement)",
+          "equals": 1,
+          "why": "The subroutine places 1 advancement counter on the chosen installed card."
+        },
+        {
+          "at": "pick",
+          "observe": "corp.credits",
+          "equals": 21,
+          "why": "Akhet's first subroutine: \"Gain 1[credit].\" 20 + 1."
+        }
+      ]
+    },
+    {
+      "id": "sericulture-any",
+      "example": "sericulture-any",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2b",
+        "1.15.2c",
+        "1.18.2",
+        "1.18.3",
+        "1.16.11a"
+      ],
+      "cards": [
+        "Sericulture Expansion",
+        "PAD Campaign",
+        "Ice Wall"
+      ],
+      "position": "Board P (an unrezzed PAD Campaign alone in a remote, an unrezzed Ice Wall protecting HQ, no Runner cards installed). Sericulture Expansion is in the Corp's score area with 1 hosted agenda counter. No card has an advancement counter. Corp's turn; HQ is at or under the maximum hand size. Each player has 20 credits.",
+      "steps": [
+        {
+          "label": "discard-phase-ends",
+          "do": "The Corp finishes its action phase and its discard phase ends. The Corp uses Sericulture Expansion, removing its 1 hosted agenda counter."
+        },
+        {
+          "label": "probe-pad-campaign",
+          "do": "Probe: may the Corp choose PAD Campaign as the 1 installed card for the 2 advancement counters?"
+        },
+        {
+          "label": "probe-ice-wall",
+          "do": "Probe: may the Corp choose Ice Wall as that card?"
+        },
+        {
+          "label": "pick",
+          "do": "The Corp chooses PAD Campaign if it may."
+        }
+      ],
+      "expect": [
+        {
+          "at": "discard-phase-ends",
+          "observe": "legal(discard-phase-ends)",
+          "equals": true,
+          "why": "Sericulture Expansion: \"When your discard phase ends, you may remove 1 hosted agenda counter to place 2 advancement counters on 1 installed card.\" It has 1 hosted agenda counter to remove (CR 1.16.11a)."
+        },
+        {
+          "at": "probe-pad-campaign",
+          "observe": "legal(probe-pad-campaign)",
+          "equals": true,
+          "why": "\"on 1 installed card\": any installed card is valid (CR 1.15.2b, 1.15.2c). Placing is not advancing (CR 1.18.2), so CR 1.18.3 does not limit it."
+        },
+        {
+          "at": "probe-ice-wall",
+          "observe": "legal(probe-ice-wall)",
+          "equals": true,
+          "why": "Ice Wall is an installed card (CR 1.15.2b)."
+        },
+        {
+          "at": "pick",
+          "observe": "counters(PAD Campaign,advancement)",
+          "equals": 2,
+          "why": "The ability places 2 advancement counters on the chosen installed card."
+        },
+        {
+          "at": "pick",
+          "observe": "counters(Sericulture Expansion,agenda)",
+          "equals": 0,
+          "why": "The nested cost \"remove 1 hosted agenda counter\" was paid from the 1 counter it had (CR 1.16.11a)."
+        }
+      ]
+    },
+    {
+      "id": "placing-assets-any",
+      "example": "placing-assets-any",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2b",
+        "1.15.2c",
+        "1.18.2",
+        "1.18.3",
+        "9.12.6b",
+        "1.16.11c"
+      ],
+      "cards": [
+        "Cohort Guidance Program",
+        "Stoke the Embers",
+        "PAD Factory",
+        "PAD Campaign",
+        "Ice Wall"
+      ],
+      "position": "Board P (an unrezzed PAD Campaign alone in a remote, an unrezzed Ice Wall protecting HQ, no Runner cards installed) plus three more remotes: a rezzed Cohort Guidance Program alone in one, Stoke the Embers alone in another with 4 hosted advancement counters, and a rezzed PAD Factory alone in a third. Archives holds 1 facedown card (say a Hedge Fund). PAD Campaign and Ice Wall have no advancement counters. The Corp's turn is about to begin. Each player has 20 credits. The steps are played in order in this one Corp turn, so PAD Campaign's counters add up from step to step.",
+      "steps": [
+        {
+          "label": "cohort",
+          "do": "The Corp's turn begins. The Corp uses Cohort Guidance Program, choosing its second mode, and turns the 1 facedown card in Archives faceup. That is what earns the counter."
+        },
+        {
+          "label": "cohort-pad-campaign",
+          "do": "Probe: may the Corp choose PAD Campaign for Cohort Guidance Program's advancement counter?"
+        },
+        {
+          "label": "cohort-ice-wall",
+          "do": "Probe: may the Corp choose Ice Wall for it?"
+        },
+        {
+          "label": "cohort-pick",
+          "do": "The Corp chooses PAD Campaign if it may."
+        },
+        {
+          "label": "stoke",
+          "do": "In its action phase, before taking an action, the Corp scores Stoke the Embers. Its \"when you score\" ability resolves."
+        },
+        {
+          "label": "stoke-pad-campaign",
+          "do": "Probe: may the Corp choose PAD Campaign for Stoke the Embers' advancement counter?"
+        },
+        {
+          "label": "stoke-ice-wall",
+          "do": "Probe: may the Corp choose Ice Wall for it?"
+        },
+        {
+          "label": "stoke-pick",
+          "do": "The Corp chooses PAD Campaign if it may."
+        },
+        {
+          "label": "factory",
+          "do": "The Corp spends a click to use PAD Factory's ability."
+        },
+        {
+          "label": "factory-pad-campaign",
+          "do": "Probe: may the Corp choose PAD Campaign for PAD Factory's advancement counter?"
+        },
+        {
+          "label": "factory-ice-wall",
+          "do": "Probe: may the Corp choose Ice Wall for it?"
+        },
+        {
+          "label": "factory-pick",
+          "do": "The Corp chooses PAD Campaign if it may."
+        }
+      ],
+      "expect": [
+        {
+          "at": "cohort",
+          "observe": "legal(cohort)",
+          "equals": true,
+          "why": "Cohort Guidance Program: \"When your turn begins, you may resolve 1 of the following: ... Turn 1 facedown card in Archives faceup. If you do, place 1 advancement counter on an installed card.\" There is a facedown card in Archives to turn faceup, so the Corp may choose that mode (CR 9.12.6b)."
+        },
+        {
+          "at": "cohort-pad-campaign",
+          "observe": "legal(cohort-pad-campaign)",
+          "equals": true,
+          "why": "\"place 1 advancement counter on an installed card\": any installed card is valid (CR 1.15.2b, 1.15.2c). Placing is not advancing (CR 1.18.2), so CR 1.18.3 does not limit it."
+        },
+        {
+          "at": "cohort-ice-wall",
+          "observe": "legal(cohort-ice-wall)",
+          "equals": true,
+          "why": "Ice Wall is an installed card (CR 1.15.2b)."
+        },
+        {
+          "at": "cohort-pick",
+          "observe": "counters(PAD Campaign,advancement)",
+          "equals": 1,
+          "why": "The card in Archives was turned faceup, so \"If you do, place 1 advancement counter on an installed card\" resolves on PAD Campaign. 0 + 1."
+        },
+        {
+          "at": "stoke-pad-campaign",
+          "observe": "legal(stoke-pad-campaign)",
+          "equals": true,
+          "why": "Stoke the Embers: \"When you score this agenda, gain 3[credit] and place 1 advancement counter on an installed card.\" Any installed card is valid (CR 1.15.2b, 1.15.2c, 1.18.2)."
+        },
+        {
+          "at": "stoke-ice-wall",
+          "observe": "legal(stoke-ice-wall)",
+          "equals": true,
+          "why": "Ice Wall is an installed card (CR 1.15.2b)."
+        },
+        {
+          "at": "stoke-pick",
+          "observe": "counters(PAD Campaign,advancement)",
+          "equals": 2,
+          "why": "Stoke the Embers places 1 more advancement counter on PAD Campaign. 1 + 1."
+        },
+        {
+          "at": "factory-pad-campaign",
+          "observe": "legal(factory-pad-campaign)",
+          "equals": true,
+          "why": "PAD Factory: \"[click]: Place 1 advancement token on a card.\" With no zone named, installed cards are the valid targets (CR 1.15.2c; the ruling says the Corp cannot choose a card that is not installed). Nothing asks that the card can be advanced (CR 1.18.2)."
+        },
+        {
+          "at": "factory-ice-wall",
+          "observe": "legal(factory-ice-wall)",
+          "equals": true,
+          "why": "Ice Wall is an installed card (CR 1.15.2c)."
+        },
+        {
+          "at": "factory-pick",
+          "observe": "counters(PAD Campaign,advancement)",
+          "equals": 3,
+          "why": "PAD Factory places 1 more advancement token on PAD Campaign. 2 + 1."
+        }
+      ]
+    },
+    {
+      "id": "focus-group-any",
+      "example": "focus-group-any",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2b",
+        "1.15.2c",
+        "1.18.2",
+        "1.18.3",
+        "1.15.1b",
+        "1.16.11a",
+        "9.11.4f"
+      ],
+      "cards": [
+        "Focus Group",
+        "PAD Campaign",
+        "Ice Wall",
+        "Sure Gamble"
+      ],
+      "position": "Board P (an unrezzed PAD Campaign alone in a remote, an unrezzed Ice Wall protecting HQ, no Runner cards installed). The Runner made a successful run during their last turn, so Focus Group's \"Play only if\" is met. The Runner's grip is 3 Sure Gamble. Corp's action phase, exactly 20 credits, Focus Group in HQ. No card has an advancement counter.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Focus Group, paying its play cost of 3."
+        },
+        {
+          "label": "type",
+          "do": "The Corp chooses the card type event, and the grip (3 Sure Gamble) is revealed."
+        },
+        {
+          "label": "x",
+          "do": "The Corp chooses X = 2 and pays 2 credits."
+        },
+        {
+          "label": "probe-pad-campaign",
+          "do": "Probe: may the Corp choose PAD Campaign as the 1 installed card for the 2 advancement counters?"
+        },
+        {
+          "label": "probe-ice-wall",
+          "do": "Probe: may the Corp choose Ice Wall as that card?"
+        },
+        {
+          "label": "pick",
+          "do": "The Corp chooses PAD Campaign if it may."
+        }
+      ],
+      "expect": [
+        {
+          "at": "x",
+          "observe": "legal(x)",
+          "equals": true,
+          "why": "Focus Group: \"Choose a value for X equal to or less than the number of revealed cards of the chosen type.\" 3 events were revealed, and 2 is not more than 3. \"You may pay X[credit]\" is a nested cost the Corp can pay (CR 1.16.11a)."
+        },
+        {
+          "at": "probe-pad-campaign",
+          "observe": "legal(probe-pad-campaign)",
+          "equals": true,
+          "why": "\"place X advancement counters on 1 installed card\": any installed card is valid (CR 1.15.2b, 1.15.2c). Placing is not advancing (CR 1.18.2), so CR 1.18.3 does not limit it."
+        },
+        {
+          "at": "probe-ice-wall",
+          "observe": "legal(probe-ice-wall)",
+          "equals": true,
+          "why": "Ice Wall is an installed card (CR 1.15.2b)."
+        },
+        {
+          "at": "pick",
+          "observe": "counters(PAD Campaign,advancement)",
+          "equals": 2,
+          "why": "X = 2 was paid, so 2 advancement counters are placed on the chosen card."
+        },
+        {
+          "at": "pick",
+          "observe": "corp.credits",
+          "equals": 15,
+          "why": "20 - 3 (play cost) - 2 (\"pay X[credit]\" with X = 2)."
+        }
+      ]
+    },
+    {
+      "id": "sansan-up-to-two",
+      "example": "sansan-up-to-two",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.1",
+        "1.15.1",
+        "1.15.1b",
+        "1.18.3",
+        "9.11.4b"
+      ],
+      "cards": [
+        "Shipment from SanSan",
+        "Ice Wall",
+        "PAD Campaign"
+      ],
+      "position": "Board P: an unrezzed PAD Campaign alone in a remote, an unrezzed Ice Wall protecting HQ, no Runner cards installed. No card has an advancement counter. Corp's action phase with at least 2 clicks, 20 credits, Shipment from SanSan in HQ.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Shipment from SanSan (spending the additional click) and chooses Ice Wall as the card."
+        },
+        {
+          "label": "place-0",
+          "do": "Probe: may the Corp choose to place 0 advancement tokens?"
+        },
+        {
+          "label": "place-1",
+          "do": "Probe: may the Corp choose to place 1 advancement token?"
+        },
+        {
+          "label": "place-2",
+          "do": "Probe: may the Corp choose to place 2 advancement tokens?"
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Shipment from SanSan: \"Place up to 2 advancement tokens on a card that can be advanced.\" Ice Wall says \"You can advance this ice\", which holds while it is unrezzed (CR 1.18.3)."
+        },
+        {
+          "at": "place-0",
+          "observe": "legal(place-0)",
+          "equals": true,
+          "why": "\"up to 2\" lets the Corp choose any number from 0 to 2 when the instruction resolves (CR 1.15.1b). The CR does not define \"up to\" for a number of counters; it treats \"install up to 3 cards\" as three \"you may\" (CR 9.11.4b example), so none is allowed. The reading rejected: \"up to 2\" means 1 or 2, at least 1."
+        },
+        {
+          "at": "place-1",
+          "observe": "legal(place-1)",
+          "equals": true,
+          "why": "\"up to 2\": 1 is within the printed limit."
+        },
+        {
+          "at": "place-2",
+          "observe": "legal(place-2)",
+          "equals": true,
+          "why": "\"up to 2\": 2 is the printed limit."
+        },
+        {
+          "at": "place-0",
+          "observe": "chooser(place-0)",
+          "equals": "corp",
+          "why": "The Corp resolves its own operation and chooses the number as it resolves (CR 1.15.1b)."
+        }
+      ]
+    },
+    {
+      "id": "vladisibirsk-split",
+      "example": "vladisibirsk-split",
+      "confidence": "inferred",
+      "rules": [
+        "1.15.1",
+        "1.18.3",
+        "1.2.4",
+        "1.15.2b"
+      ],
+      "cards": [
+        "Shipment from Vladisibirsk",
+        "Hostile Takeover",
+        "Project Atlas"
+      ],
+      "position": "Hostile Takeover alone in one remote and Project Atlas alone in another, neither with an advancement counter. The Runner has 2 tags. Corp's action phase, 20 credits, Shipment from Vladisibirsk in HQ. Each probe is asked from the same point, while the operation is resolving and before any counter is placed.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Shipment from Vladisibirsk, paying its play cost of 1."
+        },
+        {
+          "label": "two-each",
+          "do": "Probe: may the Corp place the counters so that Hostile Takeover and Project Atlas end with 2 each?"
+        },
+        {
+          "label": "four-on-one",
+          "do": "Probe: may the Corp place all 4 counters on one of the two agendas?"
+        },
+        {
+          "label": "three-in-all",
+          "do": "Probe: may the Corp finish having placed only 3 counters in all?"
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "legal(play)",
+          "equals": true,
+          "why": "Shipment from Vladisibirsk: \"Play only if the Runner has at least 2 tags.\" The Runner has 2."
+        },
+        {
+          "at": "two-each",
+          "observe": "legal(two-each)",
+          "equals": true,
+          "why": "\"Place a total of 4 advancement counters on installed cards you can advance.\" Both are installed agendas, which can always be advanced (CR 1.18.3), and 2 + 2 is a total of 4."
+        },
+        {
+          "at": "four-on-one",
+          "observe": "legal(four-on-one)",
+          "equals": true,
+          "why": "The card fixes only the total (4) and which cards qualify. It sets no number of cards and no limit per card, so 4 on one qualifying card is a total of 4. The reading rejected: the plural \"installed cards\" means the counters must go on 2 or more cards."
+        },
+        {
+          "at": "three-in-all",
+          "observe": "legal(three-in-all)",
+          "equals": false,
+          "why": "The card says \"a total of 4\", with no \"up to\" and no \"may\". As much of the instruction as possible is carried out (CR 1.2.4), and all 4 can be placed here."
+        }
+      ]
+    },
+    {
+      "id": "touch-ups-type",
+      "example": "touch-ups-type",
+      "confidence": "derived",
+      "rules": [
+        "1.16.11c",
+        "9.6.9",
+        
+        "1.2.4",
+        "1.15.1b"
+      ],
+      "cards": [
+        "Touch-ups",
+        "Ice Wall"
+      ],
+      "position": "An unrezzed Ice Wall protecting HQ with no advancement counters; no other installed cards. The Runner's grip is 3 cards (say 3 Sure Gamble). Corp's action phase with at least 2 clicks, 20 credits, Touch-ups in HQ.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Touch-ups (play cost 2 and the additional click) and places its 2 advancement counters on Ice Wall."
+        },
+        {
+          "label": "decline-type",
+          "do": "Probe: may the Corp decline to choose a card type, so that no type is chosen and the grip is not revealed?"
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "counters(Ice Wall,advancement)",
+          "equals": 2,
+          "why": "Touch-ups: \"Place 2 advancement counters on 1 installed card you can advance.\" Ice Wall says \"You can advance this ice.\""
+        },
+        {
+          "at": "decline-type",
+          "observe": "legal(decline-type)",
+          "equals": false,
+          "why": "\"If you do, choose a card type and reveal the grip.\" An \"If you do\" with no \"may\" before it is not a nested cost (CR 1.16.11c): it only checks that the counters were placed. The sentence has no \"may\", so it is not an optional part the Corp can decline, and it is carried out (CR 1.2.4). Only the later \"Choose up to 2 revealed cards\" lets the Corp take none."
+        },
+        {
+          "at": "decline-type",
+          "observe": "chooser(decline-type)",
+          "equals": "corp",
+          "why": "\"choose a card type\" is addressed to the player resolving the operation, the Corp (CR 1.15.1b)."
+        }
+      ]
+    },
+    {
+      "id": "syailendra-satellite",
+      "example": "syailendra-satellite",
+      "confidence": "derived",
+      "rules": [
+        "1.18.4",
+        "1.9.4",
+        "1.13.1",
+        "1.18.3"
+      ],
+      "cards": [
+        "Syailendra",
+        "Satellite Grid"
+      ],
+      "position": "A rezzed Syailendra protects R&D with 2 advancement counters hosted on it. A rezzed Satellite Grid is in the root of R&D. No other installed cards. Runner's action phase. Each player has 20 credits.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs R&D and encounters Syailendra."
+        },
+        {
+          "label": "place",
+          "do": "Probe: may the Corp use Syailendra's \"when the Runner encounters this ice\" ability to place 1 advancement counter on an installed card it can advance (Syailendra itself is one)?"
+        }
+      ],
+      "expect": [
+        {
+          "at": "place",
+          "observe": "legal(place)",
+          "equals": true,
+          "why": "Satellite Grid: \"Each piece of ice protecting this server is considered to have 1 additional advancement token on it.\" A counter considered to exist this way \"conveys all the same information and effects as a counter of the specified type would\" (CR 1.9.4), and a counter on a card is hosted on it (CR 1.13.1). So Syailendra has 2 + 1 = 3, and its condition \"if it has 3 or more hosted advancement counters\" is met. The reading rejected: only the 2 counters actually placed count as \"hosted\"."
+        },
+        {
+          "at": "place",
+          "observe": "chooser(place)",
+          "equals": "corp",
+          "why": "Syailendra: \"you may place 1 advancement counter\", and \"you\" is the Corp."
+        }
+      ]
+    },
+    {
+      "id": "built-to-last-satellite",
+      "example": "built-to-last-satellite",
+      "confidence": "derived",
+      "rules": [
+        "1.18.4",
+        "1.9.4",
+        "1.18.1",
+        "1.18.3",
+        "5.2.6f",
+        "9.6.6a",
+        "9.1.8f"
+      ],
+      "cards": [
+        "Weyland Consortium: Built to Last",
+        "Syailendra",
+        "Satellite Grid"
+      ],
+      "position": "The Corp's identity is Weyland Consortium: Built to Last. An unrezzed Syailendra protects R&D with no advancement counters hosted on it. A rezzed Satellite Grid is in the root of R&D. No other installed cards. Corp's action phase, exactly 20 credits.",
+      "steps": [
+        {
+          "label": "advance",
+          "do": "The Corp takes the basic action to advance Syailendra (a click and 1 credit)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "advance",
+          "observe": "legal(advance)",
+          "equals": true,
+          "why": "Syailendra: \"You can advance this ice.\" That holds while it is unrezzed (CR 1.18.3, 9.1.8f)."
+        },
+        {
+          "at": "advance",
+          "observe": "corp.credits",
+          "equals": 19,
+          "why": "The basic action costs 1 credit (CR 5.2.6f): 20 - 1 = 19. Built to Last gains 2 credits only \"if it had no advancement counters\", read at the state before the advance (CR 9.6.6a). Satellite Grid makes Syailendra \"considered to have 1 additional advancement token on it\", and that counter conveys the same information as a real one (CR 1.9.4), so it had 1 and nothing is gained. The reading rejected: only counters actually hosted count, which would give 21."
+        }
+      ]
+    },
+    {
+      "id": "price-of-freedom-success",
+      "example": "price-of-freedom-success",
+      "confidence": "inferred",
+      "rules": [
+        "1.2.2",
+        "1.18.1",
+        "1.18.2",
+        "1.16.1c",
+        "5.2.6e"
+      ],
+      "cards": [
+        "The Price of Freedom",
+        "Success",
+        "Hostile Takeover",
+        "Ice Wall"
+      ],
+      "position": "The Runner played The Price of Freedom during their last turn, and this is the Corp's next turn. Hostile Takeover is in the Corp's score area. An unrezzed Ice Wall protects HQ with no advancement counters. Corp's action phase with 3 clicks, 20 credits, Success in HQ.",
+      "steps": [
+        {
+          "label": "play-success",
+          "do": "The Corp plays Success if it may, forfeiting Hostile Takeover and spending the 2 additional clicks, and chooses Ice Wall as the card to advance."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-success",
+          "observe": "counters(Ice Wall,advancement)",
+          "equals": 0,
+          "why": "The Price of Freedom: \"The Corp cannot advance cards during their next turn.\" Success: \"Advance a card X times\", which is advancing by a card ability (CR 1.18.1), not placing counters directly (CR 1.18.2). The \"cannot\" wins (CR 1.2.2), so no counter is placed whether or not Success is played. The reading rejected: the ruling's \"only the action of advancing cards is forbidden\" means only the basic advance action, which would let Success advance Ice Wall twice. Whether Success may be played at all is left out: CR 5.2.6e and 8.6.7 do not forbid the play, and CR 1.16.1c may or may not stop its cost being paid."
+        }
+      ]
+    },
+    {
+      "id": "film-critic-counter",
+      "example": "film-critic-counter",
+      "confidence": "derived",
+      "rules": [
+        "1.13.2b",
+        "10.3.1g",
+        "10.3.1l",
+        "7.1.7"
+      ],
+      "cards": [
+        "Film Critic",
+        "Hostile Takeover"
+      ],
+      "position": "Hostile Takeover alone in a remote with no ice, with 1 advancement counter hosted on it. The Runner has Film Critic installed, hosting nothing. Runner's action phase. Each player has 20 credits.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs the remote and accesses Hostile Takeover."
+        },
+        {
+          "label": "host",
+          "do": "The Runner uses Film Critic to host Hostile Takeover on it, and the checkpoint that follows is done."
+        }
+      ],
+      "expect": [
+        {
+          "at": "host",
+          "observe": "zone(Hostile Takeover)",
+          "equals": "hosted:Film Critic",
+          "why": "Film Critic: \"Whenever you access an agenda, you may host that agenda on Film Critic (the agenda is no longer being accessed and is uninstalled).\""
+        },
+        {
+          "at": "host",
+          "observe": "installed(Hostile Takeover)",
+          "equals": false,
+          "why": "\"If an installed Corp card becomes hosted on a Runner card, the Corp card becomes uninstalled\" (CR 1.13.2b)."
+        },
+        {
+          "at": "host",
+          "observe": "counters(Hostile Takeover,advancement)",
+          "equals": 0,
+          "why": "\"Any objects that were hosted on an installed card that was uninstalled are trashed\" in the next checkpoint (CR 10.3.1g), and a trashed counter returns to the bank (CR 10.3.1l)."
+        },
+        {
+          "at": "host",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "The agenda is hosted, not stolen: the access ended when it moved (CR 7.1.7), and the ruling says an agenda hosted on Film Critic is not considered stolen."
+        }
+      ]
+    },
+    {
+      "id": "cupellation-counters",
+      "example": "cupellation-counters",
+      "confidence": "derived",
+      "rules": [
+        "1.13.2b",
+        "10.3.1g",
+        "10.3.1l"
+      ],
+      "cards": [
+        "Cupellation",
+        "GRNDL Refinery"
+      ],
+      "position": "An unrezzed GRNDL Refinery alone in a remote with no ice, with 2 advancement counters hosted on it. The Runner has Cupellation installed, hosting nothing, and exactly 20 credits. Runner's action phase.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs the remote and accesses GRNDL Refinery."
+        },
+        {
+          "label": "host",
+          "do": "The Runner pays 1 credit to use Cupellation, hosting GRNDL Refinery on it, and the checkpoint that follows is done."
+        }
+      ],
+      "expect": [
+        {
+          "at": "host",
+          "observe": "zone(GRNDL Refinery)",
+          "equals": "hosted:Cupellation",
+          "why": "Cupellation: \"Access → 1[credit]: Host the non-agenda card you are accessing faceup on this program. (If it was installed, it becomes uninstalled.)\""
+        },
+        {
+          "at": "host",
+          "observe": "installed(GRNDL Refinery)",
+          "equals": false,
+          "why": "\"If an installed Corp card becomes hosted on a Runner card, the Corp card becomes uninstalled\" (CR 1.13.2b)."
+        },
+        {
+          "at": "host",
+          "observe": "counters(GRNDL Refinery,advancement)",
+          "equals": 0,
+          "why": "\"Any objects that were hosted on an installed card that was uninstalled are trashed\" in the next checkpoint (CR 10.3.1g), and trashed counters return to the bank (CR 10.3.1l). Both counters go."
+        },
+        {
+          "at": "host",
+          "observe": "faceup(GRNDL Refinery)",
+          "equals": true,
+          "why": "Cupellation hosts the card \"faceup on this program\"."
+        },
+        {
+          "at": "host",
+          "observe": "runner.credits",
+          "equals": 19,
+          "why": "Cupellation's trigger cost is 1 credit: 20 - 1."
+        }
+      ]
+    },
+    {
+      "id": "couriers-no-target",
+      "example": "couriers-no-target",
+      "confidence": "inferred",
+      "rules": [
+        "1.15.2e",
+        "1.2.4",
+        "1.18.3",
+        "1.15.1",
+        "1.15.2",
+        "1.15.2c",
+        "5.2.6a",
+        "5.2.6e",
+        "8.6.7"
+      ],
+      "cards": [
+        "Red Planet Couriers",
+        "PAD Campaign",
+        "La Costa Grid"
+      ],
+      "position": "An unrezzed PAD Campaign with 1 advancement counter and a rezzed La Costa Grid in the root of the same remote. Nothing else is installed on either side. It is the Corp's action phase with 3 clicks and 20 credits; La Costa Grid's turn-begin ability has already resolved this turn, and PAD Campaign's 1 counter is the count at this point. Red Planet Couriers is in HQ.",
+      "steps": [
+        {
+          "label": "play-couriers",
+          "do": "The Corp plays Red Planet Couriers if it may (play cost 5 and the 2 additional clicks)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-couriers",
+          "observe": "counters(PAD Campaign,advancement)",
+          "equals": 1,
+          "why": "Red Planet Couriers: \"Move all advancement tokens from all installed cards to 1 card that can be advanced.\" The destination is a target (CR 1.15.1, Trick of Light example) and must be an installed card that can be advanced (CR 1.15.2c, 1.18.3). PAD Campaign and La Costa Grid are neither agendas nor cards that say they can be advanced, so no target is announced (CR 1.15.2e) and the move cannot be carried out (CR 1.2.4). The counter stays whether or not the operation is played."
+        },
+        {
+          "at": "play-couriers",
+          "observe": "legal(play-couriers)",
+          "equals": true,
+          "why": "The basic action to play an operation is always available (CR 5.2.6a, 5.2.6e), the steps of playing a card pay its cost before any target is chosen (CR 8.6.7b, 8.6.7f), and targets are chosen only just before the instruction becomes imminent (CR 1.15.2). CR 1.15.2e and 1.2.4 then say what happens with too few targets. No rule at this pin stops a play that will do nothing. The reading rejected: an operation with no valid target cannot be played."
+        }
+      ]
+    },
+    {
+      "id": "neurostasis-supplier",
+      "example": "neurostasis-supplier",
+      "confidence": "derived",
+      "rules": [
+        "1.13.2a",
+        "8.5",
+        "1.15.2b",
+        "1.15.2c",
+        "1.13.13",
+        "10.3.1g",
+        "7.1.3",
+        "9.1.8a"
+      ],
+      "cards": [
+        "Neurostasis",
+        "The Supplier",
+        "Earthrise Hotel",
+        "Kati Jones"
+      ],
+      "position": "An unrezzed Neurostasis alone in a remote with no ice, with 1 advancement counter hosted on it. The Runner has The Supplier and Kati Jones installed. Earthrise Hotel is hosted on The Supplier, put there from the grip by The Supplier's click ability (it was never installed and has no counters). Runner's action phase. The Corp has exactly 20 credits.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs the remote and accesses Neurostasis. The Corp pays 3 credits for its ability."
+        },
+        {
+          "label": "probe-supplier",
+          "do": "Probe: may the Corp choose The Supplier as the installed Runner card?"
+        },
+        {
+          "label": "probe-kati-jones",
+          "do": "Probe: may the Corp choose Kati Jones?"
+        },
+        {
+          "label": "probe-earthrise-hotel",
+          "do": "Probe: may the Corp choose Earthrise Hotel?"
+        },
+        {
+          "label": "pick",
+          "do": "The Corp chooses The Supplier. The Runner shuffles it into the stack, and the checkpoint that follows is done."
+        }
+      ],
+      "expect": [
+        {
+          "at": "access",
+          "observe": "corp.credits",
+          "equals": 17,
+          "why": "Neurostasis: \"If you pay 3[credit] when the Runner accesses Neurostasis\". 20 - 3. The ability is active while the card is accessed even though it is unrezzed (CR 7.1.3, 9.1.8a)."
+        },
+        {
+          "at": "probe-supplier",
+          "observe": "legal(probe-supplier)",
+          "equals": true,
+          "why": "\"choose 1 installed Runner card for each advancement token on Neurostasis\": The Supplier is an installed Runner card (CR 1.15.2b)."
+        },
+        {
+          "at": "probe-kati-jones",
+          "observe": "legal(probe-kati-jones)",
+          "equals": true,
+          "why": "Kati Jones is an installed Runner card (CR 1.15.2b)."
+        },
+        {
+          "at": "probe-earthrise-hotel",
+          "observe": "legal(probe-earthrise-hotel)",
+          "equals": false,
+          "why": "The Supplier: \"[click]: Host a resource or piece of hardware from your grip on The Supplier.\" \"If an ability instructs a player to host a card that is not installed without reference to installing it, the hosted card does not become installed\" (CR 1.13.2a). Earthrise Hotel is hosted but not installed, so it is not an \"installed Runner card\" (CR 1.15.2b)."
+        },
+        {
+          "at": "probe-supplier",
+          "observe": "chooser(probe-supplier)",
+          "equals": "corp",
+          "why": "Neurostasis: \"If you pay ... choose 1 installed Runner card\", and \"you\" is the Corp."
+        },
+        {
+          "at": "pick",
+          "observe": "zone(The Supplier)",
+          "equals": "stack",
+          "why": "\"The Runner must shuffle the chosen cards into the stack.\""
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Earthrise Hotel)",
+          "equals": "heap",
+          "why": "\"If a host card changes zones ... all objects hosted on that card ... are trashed during the next checkpoint. This cannot be prevented\" (CR 1.13.13; also CR 10.3.1g). The Supplier left for the stack, so Earthrise Hotel is trashed to the heap."
+        },
+        {
+          "at": "pick",
+          "observe": "zone(Kati Jones)",
+          "equals": "rig",
+          "why": "With 1 advancement token the Corp chooses only 1 card, and it chose The Supplier."
+        }
+      ]
+    },
+    {
+      "id": "khumalo-two-cards",
+      "example": "khumalo-two-cards",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.14.2f",
+        "7.2.2",
+        "9.5.2c"
+      ],
+      "cards": [
+        "Freedom Khumalo: Crypto-Anarchist",
+        "Imp",
+        "Yusuf",
+        "PAD Campaign"
+      ],
+      "position": "The Runner's identity is Freedom Khumalo: Crypto-Anarchist, its ability unused this turn. The Runner has 0 credits. Installed: Imp with 1 virus counter, whose own ability has already been used this turn, and Yusuf with 1 virus counter. An unrezzed PAD Campaign is alone in a remote with no ice. Runner's turn.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs the remote, declines to place Yusuf's counter when the run is successful, and accesses PAD Campaign."
+        },
+        {
+          "label": "khumalo",
+          "do": "Probe, and do it if allowed: the Runner uses Freedom Khumalo's ability to trash PAD Campaign, spending the virus counter on Imp and the virus counter on Yusuf."
+        }
+      ],
+      "expect": [
+        {
+          "at": "khumalo",
+          "observe": "legal(khumalo)",
+          "equals": true,
+          "why": "Freedom Khumalo: \"Access, once per turn → Any X virus counters: Trash the non-agenda card you are accessing. X must be equal to that card's rez or play cost.\" PAD Campaign's rez cost is 2. \"Any\" virus counters may come from different cards, and the Runner controls the counters hosted on cards they control (CR 1.14.2f), so the full cost of 2 can be paid at once (CR 1.16.1). Imp's \"once per turn\" limits Imp's own ability, not spending its counter on another card's cost."
+        },
+        {
+          "at": "khumalo",
+          "observe": "counters(Imp,virus)",
+          "equals": 0,
+          "why": "1 of the 2 virus counters was spent from Imp: 1 - 1."
+        },
+        {
+          "at": "khumalo",
+          "observe": "counters(Yusuf,virus)",
+          "equals": 0,
+          "why": "The other virus counter was spent from Yusuf: 1 - 1."
+        },
+        {
+          "at": "khumalo",
+          "observe": "zone(PAD Campaign)",
+          "equals": "archives",
+          "why": "The ability's effect: \"Trash the non-agenda card you are accessing.\" A trashed Corp card goes to Archives."
+        }
+      ]
+    },
+    {
+      "id": "yusuf-any",
+      "example": "yusuf-any",
+      "confidence": "derived",
+      "rules": [
+        "1.16.1",
+        "1.14.2f",
+        "3.9.5b",
+        "3.9.5g",
+        "9.5.2f"
+      ],
+      "cards": [
+        "Yusuf",
+        "Imp",
+        "Ice Wall"
+      ],
+      "position": "The Runner has Yusuf installed with 0 virus counters and Imp installed with 2 virus counters. A rezzed Ice Wall (strength 1, no advancement counters) protects HQ. Runner's action phase. Each player has 20 credits.",
+      "steps": [
+        {
+          "label": "encounter",
+          "do": "The Runner runs HQ and encounters Ice Wall."
+        },
+        {
+          "label": "break",
+          "do": "Probe, and do it if allowed: the Runner uses Yusuf's interface ability once to break Ice Wall's subroutine, spending 1 virus counter from Imp."
+        },
+        {
+          "label": "pump",
+          "do": "Probe, and do it if allowed: the Runner uses Yusuf's \"+1 strength\" ability once, spending 1 virus counter from Imp."
+        }
+      ],
+      "expect": [
+        {
+          "at": "break",
+          "observe": "legal(break)",
+          "equals": true,
+          "why": "Yusuf: \"Interface → Any virus counter: Break 1 barrier subroutine.\" \"Any virus counter\" is not \"hosted virus counter\": the Runner may pay with a virus counter they control on Imp (CR 1.16.1, 1.14.2f). Yusuf's strength 3 is at least Ice Wall's 1 (CR 3.9.5g), and Ice Wall is a barrier."
+        },
+        {
+          "at": "break",
+          "observe": "counters(Imp,virus)",
+          "equals": 1,
+          "why": "1 virus counter spent from Imp: 2 - 1."
+        },
+        {
+          "at": "pump",
+          "observe": "legal(pump)",
+          "equals": true,
+          "why": "Yusuf: \"Any virus counter: +1 strength.\" Imp still has 1 virus counter the Runner controls (CR 1.16.1, 1.14.2f), and a paid ability can be used whenever its cost is paid (CR 9.5.2f)."
+        },
+        {
+          "at": "pump",
+          "observe": "counters(Imp,virus)",
+          "equals": 0,
+          "why": "A second virus counter spent from Imp: 1 - 1."
+        },
+        {
+          "at": "pump",
+          "observe": "strength(Yusuf)",
+          "equals": 4,
+          "why": "Printed strength 3, +1 for the rest of the encounter (CR 3.9.5b)."
+        },
+        {
+          "at": "pump",
+          "observe": "counters(Yusuf,virus)",
+          "equals": 0,
+          "why": "Yusuf had no virus counters and neither ability places one."
+        }
+      ]
+    },
+    {
+      "id": "because-i-can-decline",
+      "example": "because-i-can-decline",
+      "confidence": "derived",
+      "rules": [
+        "6.7.4",
+        "6.7.4b",
+        "6.7.4c",
+        "6.9.5b",
+        "7.2.3",
+        "7.1.6"
+      ],
+      "cards": [
+        "Because I Can",
+        "Hostile Takeover"
+      ],
+      "position": "Hostile Takeover alone in a remote with no ice and no advancement counters. The Runner has nothing installed and no agendas, and Because I Can in the grip. Runner's action phase. Each player has 20 credits.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Runner plays Because I Can and runs the remote. The run is successful."
+        },
+        {
+          "label": "decline",
+          "do": "The Runner declines to force the Corp to shuffle the cards in the root into R&D, and the run is played to its end."
+        }
+      ],
+      "expect": [
+        {
+          "at": "decline",
+          "observe": "accessed",
+          "equals": [
+            "Hostile Takeover"
+          ],
+          "why": "Because I Can: \"If successful, instead of breaching that server, you may force the Corp to shuffle...\". The choice is made when the breach would begin (CR 6.7.4c, 6.9.5b). Declining leaves the breach in place, and the only card in the root is accessed."
+        },
+        {
+          "at": "decline",
+          "observe": "runner.score",
+          "equals": 1,
+          "why": "\"If the accessed card is an agenda, the Runner must steal it\" (CR 7.2.3). Hostile Takeover is worth 1 agenda point."
+        },
+        {
+          "at": "decline",
+          "observe": "zone(Hostile Takeover)",
+          "equals": "runner-score",
+          "why": "The stolen agenda goes to the Runner's score area (CR 7.2.3). It was not shuffled into R&D, because the Runner declined."
+        }
+      ]
+    },
+    {
+      "id": "hosted-counters-seen",
+      "example": "hosted-counters-seen",
+      "confidence": "derived",
+      "rules": [
+        "1.9.1",
+        "10.2.2a",
+        "10.2.3a",
+        "10.2.3b"
+      ],
+      "cards": [
+        "Nisei MK II",
+        "Public Support",
+        "Earthrise Hotel",
+        "Imp"
+      ],
+      "position": "Nisei MK II is in the Corp's score area with 1 agenda counter. A rezzed Public Support is alone in a remote with 3 power counters. The Runner has Earthrise Hotel installed with 3 power counters and Imp installed with 2 virus counters. The counts are those at the moment of reading (mid-turn, after any turn-begin abilities). Each player has 20 credits.",
+      "steps": [
+        {
+          "label": "look",
+          "do": "Nothing is played. Each seat's view of the game is read."
+        }
+      ],
+      "expect": [
+        {
+          "at": "look",
+          "observe": "known(corp,counters(Nisei MK II,agenda))",
+          "equals": true,
+          "why": "Key not in the README: true when that seat's view of the game gives the number of counters of that kind on the card (here 1). Counters are game pieces on the card (CR 1.9.1), the card is faceup in a score area, and the count is information continuously available to both players (CR 10.2.3a)."
+        },
+        {
+          "at": "look",
+          "observe": "known(runner,counters(Nisei MK II,agenda))",
+          "equals": true,
+          "why": "Same key. The number of counters on a faceup card is open information, and \"open information cannot be hidden from an opponent\" (CR 10.2.3a, 10.2.3b). Hidden information is facedown cards, hands and decks (CR 10.2.2a), not counters."
+        },
+        {
+          "at": "look",
+          "observe": "known(corp,counters(Public Support,power))",
+          "equals": true,
+          "why": "Same key (the number is 3). The Corp's own rezzed card and the counters on it (CR 1.9.1, 10.2.3a)."
+        },
+        {
+          "at": "look",
+          "observe": "known(runner,counters(Public Support,power))",
+          "equals": true,
+          "why": "Same key. Public Support is rezzed, and the counters hosted on it are open information the Corp cannot hide (CR 10.2.3a, 10.2.3b)."
+        },
+        {
+          "at": "look",
+          "observe": "known(corp,counters(Earthrise Hotel,power))",
+          "equals": true,
+          "why": "Same key (the number is 3). A faceup installed Runner card and the counters on it are open information the Runner cannot hide (CR 10.2.3a, 10.2.3b)."
+        },
+        {
+          "at": "look",
+          "observe": "known(runner,counters(Earthrise Hotel,power))",
+          "equals": true,
+          "why": "Same key. The Runner's own card and the counters on it (CR 1.9.1, 10.2.3a)."
+        },
+        {
+          "at": "look",
+          "observe": "known(corp,counters(Imp,virus))",
+          "equals": true,
+          "why": "Same key (the number is 2). A faceup installed Runner card and the counters on it are open information the Runner cannot hide (CR 10.2.3a, 10.2.3b)."
+        },
+        {
+          "at": "look",
+          "observe": "known(runner,counters(Imp,virus))",
+          "equals": true,
+          "why": "Same key. The Runner's own card and the counters on it (CR 1.9.1, 10.2.3a)."
+        }
+      ]
+    },
+    {
+      "id": "mumbad-scored-agenda",
+      "example": "mumbad-scored-agenda",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2b",
+        "1.15.2c",
+        "1.17.4",
+        "1.17.5",
+        "1.18.2",
+        "1.13.5",
+        "1.8.3a"
+      ],
+      "cards": [
+        "Mumbad Construction Co.",
+        "Satellite Grid",
+        "Hostile Takeover"
+      ],
+      "position": "Corp's action phase, Corp has 20 credits, Runner has 20 credits. Remote 1 holds a rezzed Mumbad Construction Co. with 1 advancement counter. Remote 2 holds a rezzed Satellite Grid in its root, with no ice and no other card. Hostile Takeover is in the Corp's score area with 0 advancement counters. The Runner has no installed card. No other card is faceup.",
+      "steps": [
+        {
+          "label": "use-mumbad",
+          "do": "The Corp pays 2 credits to use Mumbad Construction Co.'s paid ability ('Move 1 advancement token from Mumbad Construction Co. to a faceup card.')."
+        },
+        {
+          "label": "choose-hostile-takeover",
+          "do": "Probe only: may the Corp choose the scored Hostile Takeover as the faceup card? The Corp does not pick it."
+        },
+        {
+          "label": "choose-satellite-grid",
+          "do": "Probe, then do: may the Corp choose Satellite Grid as the faceup card? The Corp picks Satellite Grid."
+        }
+      ],
+      "expect": [
+        {
+          "at": "choose-hostile-takeover",
+          "observe": "legal(choose-hostile-takeover)",
+          "equals": false,
+          "why": "CR 1.15.2c: 'Unless an instruction explicitly specifies the zone from which an object must be selected as a target, only counters in the play area and installed cards are valid targets for that instruction.' Mumbad Construction Co. says only 'a faceup card', which names no zone. A scored agenda is faceup (1.17.4) but not installed (1.17.5: a scored agenda 'becomes uninstalled'), so it is not a valid target (1.15.2b). Rejected reading: 'faceup' alone reaches a faceup card in the score area."
+        },
+        {
+          "at": "choose-satellite-grid",
+          "observe": "legal(choose-satellite-grid)",
+          "equals": true,
+          "why": "Satellite Grid is installed and rezzed, so it is an installed faceup card and meets the one requirement the instruction states (1.15.2b, 1.15.2c). The text does not ask for a card that can be advanced, and moving a counter is not advancing (1.18.2); a card can host any number of objects unless a card ability restricts it (1.13.5)."
+        },
+        {
+          "at": "choose-satellite-grid",
+          "observe": "counters(Satellite Grid,advancement)",
+          "equals": 1,
+          "why": "Printed: 'Move 1 advancement token from Mumbad Construction Co. to a faceup card.' The one counter moves to the chosen card."
+        },
+        {
+          "at": "choose-satellite-grid",
+          "observe": "counters(Mumbad Construction Co.,advancement)",
+          "equals": 0,
+          "why": "It had 1 and 1 was moved off it."
+        },
+        {
+          "at": "choose-satellite-grid",
+          "observe": "counters(Hostile Takeover,advancement)",
+          "equals": 0,
+          "why": "It was not a valid target (1.15.2c) and was not chosen."
+        },
+        {
+          "at": "choose-satellite-grid",
+          "observe": "corp.credits",
+          "equals": 18,
+          "why": "Printed cost of the paid ability: 2 credits, from 20."
+        }
+      ]
+    },
+    {
+      "id": "mumbad-runner-card",
+      "example": "mumbad-runner-card",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2b",
+        "1.15.2c",
+        "1.8.3a",
+        "1.13.5",
+        "1.18.2",
+        "1.9.5f"
+      ],
+      "cards": [
+        "Mumbad Construction Co.",
+        "Kati Jones"
+      ],
+      "position": "Corp's action phase, Corp has 20 credits, Runner has 20 credits. A remote holds a rezzed Mumbad Construction Co. with 1 advancement counter. The Runner has Kati Jones installed (faceup, no counters). No other faceup card is installed.",
+      "steps": [
+        {
+          "label": "use-mumbad",
+          "do": "The Corp pays 2 credits to use Mumbad Construction Co.'s paid ability ('Move 1 advancement token from Mumbad Construction Co. to a faceup card.')."
+        },
+        {
+          "label": "choose-kati-jones",
+          "do": "Probe, then do: may the Corp choose the Runner's Kati Jones as the faceup card? The Corp picks it if it may."
+        }
+      ],
+      "expect": [
+        {
+          "at": "choose-kati-jones",
+          "observe": "legal(choose-kati-jones)",
+          "equals": true,
+          "why": "Printed: 'to a faceup card', with no side, type or 'can be advanced' requirement. Kati Jones is an installed faceup card (1.8.3a speaks of 'Runner cards that are installed and faceup'), so it meets the stated requirement and is in the zone 1.15.2c allows (1.15.2b). No rule keeps advancement counters off Runner cards: 1.9.5f says they are used 'primarily' on installed agendas, and 1.13.5 lets a card host any number of objects unless a card ability restricts it. Rejected reading: advancement counters may only go on Corp cards."
+        },
+        {
+          "at": "choose-kati-jones",
+          "observe": "counters(Kati Jones,advancement)",
+          "equals": 1,
+          "why": "The one counter moves to the chosen card (printed text)."
+        },
+        {
+          "at": "choose-kati-jones",
+          "observe": "counters(Mumbad Construction Co.,advancement)",
+          "equals": 0,
+          "why": "It had 1 and 1 was moved off it."
+        },
+        {
+          "at": "choose-kati-jones",
+          "observe": "corp.credits",
+          "equals": 18,
+          "why": "Printed cost of the paid ability: 2 credits, from 20."
+        }
+      ]
+    },
+    {
+      "id": "couriers-runner-card",
+      "example": "couriers-runner-card",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2b",
+        "1.15.2c",
+        "1.18.3",
+        "1.18.2"
+      ],
+      "cards": [
+        "Red Planet Couriers",
+        "Kati Jones",
+        "Ice Wall",
+        "Jemison Astronautics: Sacrifice. Audacity. Success."
+      ],
+      "position": "Corp's action phase with 3 clicks, Corp has 20 credits, Runner has 20 credits. The Runner's installed Kati Jones hosts 2 advancement counters (put there earlier by Jemison Astronautics' ability, 'place X advancement counters on 1 installed card'). An Ice Wall protects HQ with 0 advancement counters. No other card has advancement counters. Red Planet Couriers is in HQ.",
+      "steps": [
+        {
+          "label": "couriers",
+          "do": "The Corp plays Red Planet Couriers (5 credits, and the additional cost of 2 more clicks) and chooses the Ice Wall protecting HQ as the 1 card that can be advanced."
+        }
+      ],
+      "expect": [
+        {
+          "at": "couriers",
+          "observe": "counters(Ice Wall,advancement)",
+          "equals": 2,
+          "why": "Printed: 'Move all advancement tokens from all installed cards to 1 card that can be advanced.' Kati Jones is an installed card, and 'all installed cards' names no side, so its 2 counters are among those moved; they are counters in the play area (1.15.2c). Ice Wall 'can be advanced' by its own text, rezzed or not (1.18.3), so it is a valid destination. Rejected reading: 'all installed cards' means the Corp's installed cards only."
+        },
+        {
+          "at": "couriers",
+          "observe": "counters(Kati Jones,advancement)",
+          "equals": 0,
+          "why": "All of its advancement counters were moved off it (printed text: 'all advancement tokens from all installed cards')."
+        }
+      ]
+    },
+    {
+      "id": "isobel-runner-card",
+      "example": "isobel-runner-card",
+      "confidence": "derived",
+      "rules": [
+        "1.15.2b",
+        "1.15.2c",
+        "5.6.1d",
+        "9.6.9",
+        "9.6.9c"
+      ],
+      "cards": [
+        "API-S Keeper Isobel",
+        "Kati Jones",
+        "Jemison Astronautics: Sacrifice. Audacity. Success."
+      ],
+      "position": "End of the Runner's turn; the Corp's turn is about to begin. Corp has 20 credits, Runner has 20 credits. A remote holds a rezzed API-S Keeper Isobel. The Runner's installed Kati Jones hosts 2 advancement counters (put there earlier by Jemison Astronautics' ability). No other card has advancement counters, and no other card has a 'when your turn begins' ability.",
+      "steps": [
+        {
+          "label": "turn-begins",
+          "do": "The Corp's turn begins (CR 5.6.1d)."
+        },
+        {
+          "label": "isobel-asked",
+          "do": "Probe: who is asked whether to use API-S Keeper Isobel's ability ('you may remove an advancement token from an installed card to gain 3 credits')?"
+        },
+        {
+          "label": "remove-from-kati",
+          "do": "Probe, then do: may the Corp remove 1 advancement counter from Kati Jones for that ability? The Corp does so if it may."
+        }
+      ],
+      "expect": [
+        {
+          "at": "isobel-asked",
+          "observe": "chooser(isobel-asked)",
+          "equals": "corp",
+          "why": "Printed: 'When your turn begins, you may remove an advancement token from an installed card to gain 3[credit].' 'You' is the Corp, who controls Isobel; the ability is an optional conditional ability (9.6.9) and its condition is met at 5.6.1d. There is an installed card with an advancement counter (Kati Jones), so there is something to offer."
+        },
+        {
+          "at": "remove-from-kati",
+          "observe": "legal(remove-from-kati)",
+          "equals": true,
+          "why": "Printed: 'from an installed card', with no side named. Kati Jones is an installed card hosting advancement counters, so it meets the stated requirement (1.15.2b) and is in the play area (1.15.2c). Rejected reading: 'an installed card' means a Corp card only."
+        },
+        {
+          "at": "remove-from-kati",
+          "observe": "counters(Kati Jones,advancement)",
+          "equals": 1,
+          "why": "It had 2 and 'an advancement token' (one) is removed."
+        },
+        {
+          "at": "remove-from-kati",
+          "observe": "corp.credits",
+          "equals": 23,
+          "why": "Printed: 'to gain 3[credit]'. 20 + 3; nothing else in the position changes the Corp's credits when its turn begins."
+        }
+      ]
+    },
+    {
+      "id": "isaac-lotus-haze",
+      "example": "isaac-lotus-haze",
+      "confidence": "derived",
+      "rules": [
+        "9.6.6",
+        "9.6.9",
+        "9.6.5a",
+        "1.12.4",
+        "8.2.1a",
+        "4.6.6b",
+        "1.18.2"
+      ],
+      "cards": [
+        "Lotus Haze",
+        "Isaac Liberdade",
+        "Ice Wall",
+        "PAD Campaign"
+      ],
+      "position": "Corp's action phase, in a paid ability window. Corp has 20 credits, Runner has 20 credits. Lotus Haze is in the Corp's score area with 3 agenda counters. A rezzed Isaac Liberdade is in the root of R&D. A remote server holds PAD Campaign in its root and is protected by one Ice Wall with 0 advancement counters. No other ice protects that remote.",
+      "steps": [
+        {
+          "label": "lotus-haze",
+          "do": "The Corp spends 1 hosted agenda counter from Lotus Haze to use its paid ability, moving Isaac Liberdade to the root of the remote server that holds PAD Campaign."
+        },
+        {
+          "label": "asked-next",
+          "do": "Probe: who is asked to decide next, if anyone?"
+        },
+        {
+          "label": "place-on-ice-wall",
+          "do": "Probe, then do: may the Corp place 1 advancement counter on the Ice Wall protecting that remote? The Corp does so if it may."
+        }
+      ],
+      "expect": [
+        {
+          "at": "lotus-haze",
+          "observe": "zone(Isaac Liberdade)",
+          "equals": "root:remote",
+          "why": "Lotus Haze, printed: 'Move 1 rezzed upgrade to the root of another server.' Isaac is a rezzed upgrade and the remote already exists, so the move is legal and is simply carried out (8.2.1a); it stays the same installed object (1.12.4)."
+        },
+        {
+          "at": "lotus-haze",
+          "observe": "counters(Lotus Haze,agenda)",
+          "equals": 2,
+          "why": "The ability's printed cost is 1 hosted agenda counter; 3 - 1."
+        },
+        {
+          "at": "asked-next",
+          "observe": "chooser(asked-next)",
+          "equals": "corp",
+          "why": "Isaac Liberdade, printed: 'Whenever this upgrade moves to the root of a server, you may place 1 advancement counter on a piece of ice protecting that server that has no advancement counters.' The move by Lotus Haze is the change the trigger looks for, whatever caused it, and the next checkpoint marks an instance pending (9.6.6, 9.6.5a). Isaac is rezzed and so active when it happens. It is an optional conditional ability controlled by the Corp (9.6.9), so the Corp is asked."
+        },
+        {
+          "at": "place-on-ice-wall",
+          "observe": "legal(place-on-ice-wall)",
+          "equals": true,
+          "why": "'That server' is the server Isaac moved to, the remote; its Ice Wall protects it and has no advancement counters, which is all the printed text requires."
+        },
+        {
+          "at": "place-on-ice-wall",
+          "observe": "counters(Ice Wall,advancement)",
+          "equals": 1,
+          "why": "Printed: 'place 1 advancement counter'. 0 + 1."
+        },
+        {
+          "at": "place-on-ice-wall",
+          "observe": "zone(Isaac Liberdade)",
+          "equals": "root:remote",
+          "why": "Nothing moves Isaac again; it stays in the root of the remote (4.6.6b)."
+        }
+      ]
+    },
+    {
+      "id": "two-reconstruction-contracts",
+      "example": "two-reconstruction-contracts",
+      "confidence": "derived",
+      "rules": [
+        "9.6.2",
+        "9.6.4",
+        "9.6.9",
+        "10.4.2a",
+        "10.4.3",
+        "10.4.4",
+        "1.18.2"
+      ],
+      "cards": [
+        "Reconstruction Contract",
+        "Scorched Earth"
+      ],
+      "position": "Corp's action phase, Corp has 20 credits, Runner has 20 credits. Two rezzed copies of Reconstruction Contract, called A and B here, each alone in the root of its own remote server, each with 0 advancement counters. The Runner has 1 tag and 5 cards in the grip, none of which has an ability that matters here. Scorched Earth is in HQ.",
+      "steps": [
+        {
+          "label": "scorched-earth",
+          "do": "The Corp plays Scorched Earth (3 credits): 'Do 4 meat damage.'"
+        },
+        {
+          "label": "accept-all",
+          "do": "The Corp accepts every optional effect it is offered until nothing more is pending."
+        }
+      ],
+      "expect": [
+        {
+          "at": "accept-all",
+          "observe": "offers(corp)",
+          "equals": 2,
+          "why": "Not a README key: the number of times the Corp is offered the optional 'you may place 1 advancement token on Reconstruction Contract' between playing Scorched Earth and the end of the accept-all step (a choice of the order in which to trigger the two does not count). Printed: 'Whenever the Runner suffers any amount of meat damage, you may place 1 advancement token on Reconstruction Contract.' The 4 meat damage is one occurrence of suffering 'any amount' (the cards are trashed simultaneously, 10.4.3), so each copy's ability meets its condition once, and each copy has its own instance that resolves independently (9.6.2). Two copies, one offer each. Rejected reading: one offer per point of damage (8 offers)."
+        },
+        {
+          "at": "accept-all",
+          "observe": "counters(Reconstruction Contract A,advancement)",
+          "equals": 1,
+          "why": "Its own instance places 1 advancement token 'on Reconstruction Contract', meaning on itself."
+        },
+        {
+          "at": "accept-all",
+          "observe": "counters(Reconstruction Contract B,advancement)",
+          "equals": 1,
+          "why": "Same for the second copy's instance (9.6.2: each instance is a separate copy that resolves independently)."
+        },
+        {
+          "at": "accept-all",
+          "observe": "runner.grip",
+          "equals": 1,
+          "why": "10.4.2a: 1 card is trashed from the grip for each point of meat damage. 5 - 4 = 1, so the Runner is not flatlined (10.4.4)."
+        }
+      ]
+    },
+    {
+      "id": "cupellation-power-counters",
+      "example": "cupellation-power-counters",
+      "confidence": "derived",
+      "rules": [
+        "1.13.2b",
+        "10.3.1g",
+        "10.3.1l",
+        "1.13.12",
+        "1.8.3a",
+        "9.6.5b",
+        "10.9.1",
+        "9.3.6b",
+        "9.2.10",
+        "7.1.7"
+      ],
+      "cards": [
+        "Cupellation",
+        "Rex Campaign"
+      ],
+      "position": "Runner's action phase, Runner has 20 credits, Corp has 20 credits and 0 bad publicity. A remote server with no ice holds a rezzed Rex Campaign with 3 power counters (loaded by its own 'when you rez' ability). The Runner has Cupellation installed with no card hosted on it.",
+      "steps": [
+        {
+          "label": "access",
+          "do": "The Runner runs the remote, the run is successful, and the Runner accesses Rex Campaign."
+        },
+        {
+          "label": "host",
+          "do": "In the mid-access window the Runner pays 1 credit to use Cupellation's Access ability, hosting Rex Campaign faceup on Cupellation. Play on until nothing is pending."
+        }
+      ],
+      "expect": [
+        {
+          "at": "host",
+          "observe": "zone(Rex Campaign)",
+          "equals": "hosted:Cupellation",
+          "why": "Cupellation, printed: 'Host the non-agenda card you are accessing faceup on this program. (If it was installed, it becomes uninstalled.)' Nothing then removes it: Rex Campaign's 'When it is empty, trash it and either remove 1 bad publicity or gain 5[credit]' is not active, because a Corp card is active only while installed and rezzed (1.8.3a) and it became uninstalled (1.13.2b) before its counters left, so the ability cannot recognise its condition (9.6.5b). Cupellation's ruling of 2024-05-26 on Marilyn Campaign says the same of a hosted card: 'While Marilyn Campaign is hosted on Cupellation, it is inactive.'"
+        },
+        {
+          "at": "host",
+          "observe": "installed(Rex Campaign)",
+          "equals": false,
+          "why": "CR 1.13.2b: 'If an installed Corp card becomes hosted on a Runner card, the Corp card becomes uninstalled.'"
+        },
+        {
+          "at": "host",
+          "observe": "counters(Rex Campaign,power)",
+          "equals": 0,
+          "why": "CR 10.3.1g: 'Any objects that were hosted on an installed card that was uninstalled are trashed.' The 3 power counters were hosted on Rex Campaign while it was installed, so the checkpoint after the hosting trashes them, and counters in a discard pile return to the bank (10.3.1l). Rejected reading: the counters stay because the card never left the play area (1.13.12)."
+        },
+        {
+          "at": "host",
+          "observe": "hostedCards(Cupellation)",
+          "equals": 1,
+          "why": "Rex Campaign is the one card hosted on it (printed: 'Limit 1 hosted card')."
+        },
+        {
+          "at": "host",
+          "observe": "corp.credits",
+          "equals": 20,
+          "why": "Rex Campaign's empty ability is inactive and does not resolve (1.8.3a, 9.6.5b), so the Corp does not gain 5 credits."
+        },
+        {
+          "at": "host",
+          "observe": "runner.credits",
+          "equals": 19,
+          "why": "Cupellation's printed cost: 1 credit, from 20."
+        }
+      ]
+    },
+    {
+      "id": "vacheron-film-critic",
+      "example": "vacheron-film-critic",
+      "confidence": "stated",
+      "rules": [
+        "9.9.9b",
+        "9.9.9c",
+        "1.17.3e",
+        "1.17.1",
+        "1.13.2b",
+        "4.5.4",
+        "9.1.8b"
+      ],
+      "cards": [
+        "Project Vacheron",
+        "Film Critic"
+      ],
+      "position": "Runner's turn, 4 clicks, 20 credits each. The Runner has Film Critic installed with nothing hosted on it, an empty score area and 0 agenda points. Project Vacheron is installed unrezzed in the root of a remote server with no ice, with 0 advancement counters and 0 agenda counters.",
+      "steps": [
+        {
+          "label": "host",
+          "do": "The Runner runs the remote, accesses Project Vacheron and uses Film Critic's ability to host it on Film Critic instead of stealing it. The run ends."
+        },
+        {
+          "label": "film-critic-score",
+          "do": "The Runner's turn ends, the Corp takes a turn in which nothing touches Film Critic or Project Vacheron, and the Runner's next turn begins. During that turn the Runner spends 2 clicks on Film Critic's paid ability and adds the hosted Project Vacheron to their score area."
+        }
+      ],
+      "expect": [
+        {
+          "at": "host",
+          "observe": "zone(Project Vacheron)",
+          "equals": "hosted:Film Critic",
+          "why": "Film Critic: 'Whenever you access an agenda, you may host that agenda on Film Critic (the agenda is no longer being accessed and is uninstalled).'"
+        },
+        {
+          "at": "host",
+          "observe": "counters(Project Vacheron,agenda)",
+          "equals": 0,
+          "why": "Project Vacheron's interrupt only applies 'When this agenda would be added to the Runner's score area'. Hosted on Film Critic it is in the play area, not a score area, so nothing has placed agenda counters yet."
+        },
+        {
+          "at": "host",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "CR 1.17.1: a score is the sum of agenda points on agendas in the score area; the agenda is hosted on Film Critic, not in the score area."
+        },
+        {
+          "at": "film-critic-score",
+          "observe": "zone(Project Vacheron)",
+          "equals": "runner-score",
+          "why": "Film Critic: '[click],[click]: Add an agenda hosted on Film Critic to your score area.' The replacement keeps the move and adds counters (CR 9.9.9c example)."
+        },
+        {
+          "at": "film-critic-score",
+          "observe": "counters(Project Vacheron,agenda)",
+          "equals": 4,
+          "why": "Project Vacheron ruling (Uprising Release Notes): 'What happens if the Runner adds Project Vacheron to their score area with Film Critic? The interrupt ability will apply, and Project Vacheron will enter the Runner's score area with an agenda point value of 0 and with 4 hosted agenda counters.' The counter is only removed 'When the Runner's turn begins', which has already passed this turn."
+        },
+        {
+          "at": "film-critic-score",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "Same ruling: it enters 'with an agenda point value of 0'. Printed: 'While this agenda is in the Runner's score area with 1 or more hosted agenda counters, it is worth 0 agenda points'. It is the only agenda there."
+        },
+        {
+          "at": "film-critic-score",
+          "observe": "runner.clicks",
+          "equals": 2,
+          "why": "Film Critic's ability costs [click][click] out of the Runner's 4 clicks, and nothing else is done that turn."
+        }
+      ]
+    },
+    {
+      "id": "vacheron-turntable",
+      "example": "vacheron-turntable",
+      "confidence": "derived",
+      "rules": [
+        "9.9.9b",
+        "9.9.9c",
+        "1.17.5",
+        "1.17.1",
+        "1.17.3e",
+        "4.5.4",
+        "8.2.11",
+        "8.8.4",
+        "8.8.4c"
+      ],
+      "cards": [
+        "Project Vacheron",
+        "Turntable",
+        "Priority Requisition"
+      ],
+      "position": "Runner's turn, 4 clicks, 20 credits each. Project Vacheron is in the Corp's score area, scored by the Corp on an earlier turn. It has 0 agenda counters there: its interrupt only applies when it would be added to the Runner's score area, nothing in its text places counters when the Corp scores it, and its advancement counters went back to the bank when it was scored (CR 1.17.5). The Corp's score is 3. The Runner has Turntable installed, an empty score area and 0 agenda points. Priority Requisition (3 agenda points) is installed unrezzed in the root of a remote server with no ice.",
+      "steps": [
+        {
+          "label": "steal",
+          "do": "The Runner runs the remote, accesses Priority Requisition and steals it. Turntable's ability has met its trigger condition."
+        },
+        {
+          "label": "swap",
+          "do": "The Runner uses Turntable's ability to swap the stolen Priority Requisition with Project Vacheron in the Corp's score area."
+        }
+      ],
+      "expect": [
+        {
+          "at": "swap",
+          "observe": "zone(Project Vacheron)",
+          "equals": "runner-score",
+          "why": "Turntable: 'Whenever you steal an agenda, you may swap that agenda with an agenda in the Corp's score area.' CR 8.8.4: each card moves to the zone the other is in."
+        },
+        {
+          "at": "swap",
+          "observe": "zone(Priority Requisition)",
+          "equals": "corp-score",
+          "why": "CR 8.8.4: the other half of the same swap."
+        },
+        {
+          "at": "swap",
+          "observe": "counters(Project Vacheron,agenda)",
+          "equals": 4,
+          "why": "Project Vacheron ruling: 'Swapping 2 cards adds each of those cards to the other's location, so Project Vacheron's interrupt ability will apply, and it will enter the Runner's score area with an agenda point value of 0 and with 4 hosted agenda counters (in addition to any other counters it may already be hosting).' It had 0 before, so 4."
+        },
+        {
+          "at": "swap",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "Priority Requisition (3) has left the Runner's score area; Project Vacheron, the only agenda there, 'is worth 0 agenda points' while it has hosted agenda counters (printed text, and the ruling above). CR 1.17.1."
+        },
+        {
+          "at": "swap",
+          "observe": "corp.score",
+          "equals": 3,
+          "why": "The Corp's score area now holds only Priority Requisition, worth 3 (CR 1.17.1). Its 'When you score' ability is not met: an agenda moved into a score area by an effect is not scored (CR 1.17.3e)."
+        }
+      ]
+    },
+    {
+      "id": "vacheron-exchange",
+      "example": "vacheron-exchange",
+      "confidence": "derived",
+      "rules": [
+        "9.9.9b",
+        "9.9.9c",
+        "1.17.5",
+        "1.17.1",
+        "1.17.3e",
+        "4.5.4",
+        "8.2.11",
+        "8.8.4",
+        "8.8.4c"
+      ],
+      "cards": [
+        "Project Vacheron",
+        "Exchange of Information",
+        "Priority Requisition"
+      ],
+      "position": "Corp's turn, 3 clicks, 20 credits each. Project Vacheron is in the Corp's score area with 0 agenda counters (scored by the Corp earlier, as in vacheron-turntable); the Corp's score is 3. Priority Requisition (3 agenda points) is in the Runner's score area; the Runner's score is 3. The Runner has 2 tags. Exchange of Information is in HQ. The print swaps 'an agenda in your score area with an agenda in the Runner's score area', one from each, so this is the only arrangement in which it moves Project Vacheron from the Corp's score area to the Runner's.",
+      "steps": [
+        {
+          "label": "play-exchange",
+          "do": "The Corp plays Exchange of Information (1 click, 0 credits), choosing Project Vacheron in its own score area and Priority Requisition in the Runner's score area."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-exchange",
+          "observe": "legal(play-exchange)",
+          "equals": true,
+          "why": "Exchange of Information: 'Play only if the Runner is tagged.' The Runner has 2 tags, and each score area holds an agenda to swap."
+        },
+        {
+          "at": "play-exchange",
+          "observe": "zone(Project Vacheron)",
+          "equals": "runner-score",
+          "why": "Exchange of Information: 'Swap an agenda in your score area with an agenda in the Runner's score area.' CR 8.8.4."
+        },
+        {
+          "at": "play-exchange",
+          "observe": "zone(Priority Requisition)",
+          "equals": "corp-score",
+          "why": "CR 8.8.4: the other half of the same swap."
+        },
+        {
+          "at": "play-exchange",
+          "observe": "counters(Project Vacheron,agenda)",
+          "equals": 4,
+          "why": "Project Vacheron ruling: swapped into the Runner's score area 'using Turntable or Exchange of Information ... Project Vacheron's interrupt ability will apply, and it will enter the Runner's score area with an agenda point value of 0 and with 4 hosted agenda counters'."
+        },
+        {
+          "at": "play-exchange",
+          "observe": "runner.score",
+          "equals": 0,
+          "why": "Priority Requisition has left; Project Vacheron with hosted agenda counters 'is worth 0 agenda points' in the Runner's score area. CR 1.17.1."
+        },
+        {
+          "at": "play-exchange",
+          "observe": "corp.score",
+          "equals": 3,
+          "why": "The Corp's score area now holds only Priority Requisition, worth 3. It was not scored (CR 1.17.3e), so its 'When you score' ability is not met."
+        }
+      ]
+    },
+    {
+      "id": "beale-turntable",
+      "example": "beale-turntable",
+      "confidence": "derived",
+      "rules": [
+        "4.5.4",
+        "9.1.7",
+        "1.8.3a",
+        "1.17.5",
+        "1.17.1",
+        "1.17.3e",
+        "8.8.4",
+        "8.8.4c",
+        "9.1.8b"
+      ],
+      "cards": [
+        "Project Beale",
+        "Turntable",
+        "Hostile Takeover"
+      ],
+      "position": "Runner's turn, 4 clicks, 20 credits each, the Corp has 0 bad publicity. Project Beale (printed 2 agenda points) is in the Corp's score area with 1 hosted agenda counter, so it is worth 3 there and the Corp's score is 3. The Runner has Turntable installed, an empty score area and 0 agenda points. Hostile Takeover (1 agenda point) is installed unrezzed in the root of a remote server with no ice.",
+      "steps": [
+        {
+          "label": "steal",
+          "do": "The Runner runs the remote, accesses Hostile Takeover and steals it. Turntable's ability has met its trigger condition."
+        },
+        {
+          "label": "swap",
+          "do": "The Runner uses Turntable's ability to swap the stolen Hostile Takeover with Project Beale in the Corp's score area."
+        }
+      ],
+      "expect": [
+        {
+          "at": "swap",
+          "observe": "zone(Project Beale)",
+          "equals": "runner-score",
+          "why": "Turntable: 'you may swap that agenda with an agenda in the Corp's score area.' CR 8.8.4."
+        },
+        {
+          "at": "swap",
+          "observe": "counters(Project Beale,agenda)",
+          "equals": 1,
+          "why": "CR 8.8.4c: 'If two agendas are swapped between the players' score areas, any hosted cards or counters remain hosted on their respective host agendas.' Turntable ruling: swapped agendas 'keep any hosted counters or cards on them'."
+        },
+        {
+          "at": "swap",
+          "observe": "runner.score",
+          "equals": 2,
+          "why": "CR 4.5.4: 'Agendas in the Runner's score area are inactive unless stated otherwise.' CR 9.1.7: a card's abilities are active if and only if the card is active. Turntable ruling (2024-09-05): 'Agendas switched with Turntable keep any hosted counters or cards on them, but their text is not active.' So 'This agenda is worth 1 more agenda point for each hosted agenda counter' does not apply, and Project Beale is worth its printed 2. Project Beale's text does not say it works in the Runner's score area (Project Vacheron's does), and CR 9.1.8b does not reach it: the ability is not tied to one particular zone."
+        },
+        {
+          "at": "swap",
+          "observe": "corp.score",
+          "equals": 1,
+          "why": "The Corp's score area now holds only Hostile Takeover, worth 1 (CR 1.17.1)."
+        },
+        {
+          "at": "swap",
+          "observe": "corp.credits",
+          "equals": 20,
+          "why": "Hostile Takeover's 'When you score this agenda, gain 7[credit] and take 1 bad publicity' is not met: an agenda moved into a score area by an effect is not scored (CR 1.17.3e)."
+        },
+        {
+          "at": "swap",
+          "observe": "corp.badPublicity",
+          "equals": 0,
+          "why": "Same: Hostile Takeover was not scored (CR 1.17.3e)."
+        }
+      ]
+    },
+    {
+      "id": "district-99-late",
+      "example": "district-99-late",
+      "confidence": "inferred",
+      "rules": [
+        "9.6.5c",
+        "9.3.2b",
+        "9.6.5b",
+        "9.1.7",
+        "1.8.3a",
+        "8.5.6c",
+        "9.3.7c"
+      ],
+      "cards": [
+        "District 99",
+        "Whizzard: Master Gamer",
+        "Corroder",
+        "Mimic",
+        "Datasucker",
+        "Yog.0"
+      ],
+      "position": "Runner's turn, 4 clicks, 20 credits each. The Runner's identity is Whizzard: Master Gamer (Anarch). The printed trigger of District 99 does not look at faction at all (only its paid ability does), so the faction does not matter to this case; every card here is Anarch anyway. Installed: Corroder and Mimic (2 of 4 MU used). In the grip: District 99, Datasucker, Yog.0. No program or piece of hardware has been trashed this turn.",
+      "steps": [
+        {
+          "label": "first-trash",
+          "do": "The Runner takes the install action on Datasucker (1 credit) and, as part of that install, chooses to trash the installed Corroder (CR 8.5.6c). District 99 is still in the grip."
+        },
+        {
+          "label": "install-district",
+          "do": "The Runner takes the install action on District 99 (3 credits)."
+        },
+        {
+          "label": "second-trash",
+          "do": "The Runner takes the install action on Yog.0 (5 credits) and, as part of that install, chooses to trash the installed Mimic."
+        },
+        {
+          "label": "place-counter",
+          "do": "Probe: after Mimic is trashed, the Runner places 1 power counter on District 99 with its first ability."
+        }
+      ],
+      "expect": [
+        {
+          "at": "install-district",
+          "observe": "counters(District 99,power)",
+          "equals": 0,
+          "why": "District 99 was in the grip, inactive, when Corroder was trashed (CR 1.8.3a, 9.1.7), so its ability could not meet its trigger condition then (CR 9.6.5b), and installing it places nothing."
+        },
+        {
+          "at": "second-trash",
+          "observe": "zone(Mimic)",
+          "equals": "heap",
+          "why": "CR 8.5.6c: 'When installing a program, the Runner may first trash any number of programs already installed.'"
+        },
+        {
+          "at": "place-counter",
+          "observe": "legal(place-counter)",
+          "equals": false,
+          "why": "District 99: 'The first time each turn a program or a piece of hardware is trashed (from any location), you may place 1 power counter'. 'The first time' is part of the trigger condition (CR 9.3.2b: trigger conditions begin 'with ordinal phrases such as \"the first time\"'), and CR 9.6.5c: the ability 'can only recognize its trigger condition occurring if all the stipulations and requirements listed in the trigger condition are met at the moment that the trigger condition would occur'. Mimic's trash is the second time a program is trashed this turn, so the condition is not met. Reading rejected: the ability only counts trashes that happen while District 99 is active, so Mimic's would be its first and the Runner could place a counter. No CR rule or example says which in so many words; CR 9.9.5a counts the same way for 'would' abilities (times in the period, not times the ability was used)."
+        },
+        {
+          "at": "place-counter",
+          "observe": "counters(District 99,power)",
+          "equals": 0,
+          "why": "No instance of District 99's ability became pending on either trash (CR 9.6.5b for the first, CR 9.6.5c for the second)."
+        }
+      ]
+    },
+    {
+      "id": "two-mediums",
+      "example": "two-mediums",
+      "confidence": "derived",
+      "rules": [
+        "9.6.5a",
+        "9.2.8d",
+        "9.6.9b",
+        "6.9.5",
+        "7.5.1",
+        "7.5.3",
+        "7.3.5a",
+        "7.3.5b",
+        "7.4.1c"
+      ],
+      "cards": [
+        "Medium",
+        "Hedge Fund"
+      ],
+      "position": "Runner's turn, 4 clicks, 20 credits each. The Runner has two copies of Medium installed, called Medium A and Medium B here, each with 1 hosted virus counter, and nothing else installed. R&D holds 6 cards, all Hedge Fund. No ice protects R&D and nothing is in its root.",
+      "steps": [
+        {
+          "label": "run",
+          "do": "The Runner runs R&D. The run is declared successful and the abilities that meet their condition on the successful run resolve, in either order. The breach has not yet set its number of accesses."
+        },
+        {
+          "label": "answer-a",
+          "do": "When Medium A asks for a number for this breach, the Runner answers 1."
+        },
+        {
+          "label": "answer-b",
+          "do": "When Medium B asks for a number for this breach, the Runner answers 1."
+        },
+        {
+          "label": "breach",
+          "do": "The Runner accesses every card the breach allows, one at a time, and the run ends."
+        }
+      ],
+      "expect": [
+        {
+          "at": "run",
+          "observe": "counters(Medium A,virus)",
+          "equals": 2,
+          "why": "Medium: 'Whenever you make a successful run on R&D, place 1 virus counter on this program.' Met at CR 6.9.5a, mandatory (CR 9.6.9b). CR 9.6.5a: 'This reaction window is fully resolved and closed before the game proceeds', so both Mediums' counters are placed before the breach at CR 6.9.5b begins."
+        },
+        {
+          "at": "run",
+          "observe": "counters(Medium B,virus)",
+          "equals": 2,
+          "why": "Same as Medium A: its own instance is pending in the same reaction window and must be triggered before the Runner can pass (CR 9.2.8d, 9.6.9b)."
+        },
+        {
+          "at": "answer-a",
+          "observe": "legal(answer-a)",
+          "equals": true,
+          "why": "Medium: 'Whenever you breach R&D, choose a number less than the number of hosted virus counters.' Met at CR 7.5.1, after the successful-run window has closed, when Medium A has 2 counters: 1 is less than 2."
+        },
+        {
+          "at": "answer-b",
+          "observe": "legal(answer-b)",
+          "equals": true,
+          "why": "Same for Medium B, which also has 2 counters by the time the breach begins (CR 9.6.5a), whichever Medium was resolved first in either window."
+        },
+        {
+          "at": "breach",
+          "observe": "asked(Medium A)",
+          "equals": 1,
+          "why": "Not a README key: the number of times during this run that the Runner is asked to choose Medium A's number. The trigger condition 'Whenever you breach R&D' is met once, at CR 7.5.1, so one instance of the ability resolves."
+        },
+        {
+          "at": "breach",
+          "observe": "asked(Medium B)",
+          "equals": 1,
+          "why": "Same key as above, for Medium B: one breach, one instance."
+        },
+        {
+          "at": "breach",
+          "observe": "accessed",
+          "equals": [
+            "Hedge Fund",
+            "Hedge Fund",
+            "Hedge Fund"
+          ],
+          "why": "CR 7.3.5a: the random access limit is 1 by default. CR 7.3.5b: 'access additional cards' increases it, applied at the beginning of the breach. Each Medium adds the chosen 1, so the limit is 1 + 1 + 1 = 3, and R&D has 6 cards."
+        },
+        {
+          "at": "breach",
+          "observe": "counters(Medium A,virus)",
+          "equals": 2,
+          "why": "Choosing a number does not spend or remove counters: Medium's text only counts them."
+        },
+        {
+          "at": "breach",
+          "observe": "counters(Medium B,virus)",
+          "equals": 2,
+          "why": "Same as Medium A."
+        }
+      ]
+    },
+    {
+      "id": "oaktown-oberth-order",
+      "example": "oaktown-oberth-order",
+      "confidence": "derived",
+      "rules": [
+        "9.2.8d",
+        "9.6.5d",
+        "9.2.8b",
+        "9.3.7c",
+        "9.3.2b",
+        "9.9.1b",
+        "1.18.1",
+        "1.18.2",
+        "5.2.6f"
+      ],
+      "cards": [
+        "Oaktown Renovation",
+        "Oberth Protocol"
+      ],
+      "position": "Corp's turn, 3 clicks, 13 credits. A remote server holds Oaktown Renovation, installed faceup with 3 hosted advancement counters, and a rezzed Oberth Protocol in the same root. The Corp has not advanced any card this turn.",
+      "steps": [
+        {
+          "label": "advance",
+          "do": "The Corp takes the basic action '[click], 1 credit: Advance 1 installed card' on Oaktown Renovation. The counter is placed; Oaktown Renovation's and Oberth Protocol's abilities have both met their trigger conditions."
+        },
+        {
+          "label": "oaktown-first",
+          "do": "Probe: with both abilities pending, the Corp triggers Oaktown Renovation's ability before Oberth Protocol's."
+        },
+        {
+          "label": "oberth-first",
+          "do": "Probe: with both abilities pending, the Corp triggers Oberth Protocol's ability before Oaktown Renovation's."
+        },
+        {
+          "label": "resolve",
+          "do": "The Corp resolves Oaktown Renovation's ability first, then Oberth Protocol's."
+        }
+      ],
+      "expect": [
+        {
+          "at": "oaktown-first",
+          "observe": "legal(oaktown-first)",
+          "equals": true,
+          "why": "Both are conditional abilities with a trigger condition and an instruction (CR 9.3.7c): 'Whenever you advance this agenda, gain 2[credit]' and 'The first time each turn you advance a card in the root of or protecting this server, place 1 more advancement counter on that card'. Neither uses 'would', 'instead' or the interrupt symbol, so neither changes the advance itself (CR 9.9.1b); both become pending in the reaction window after it. CR 9.2.8d: 'The player with priority during a reaction window may trigger their pending abilities in any order'."
+        },
+        {
+          "at": "oaktown-first",
+          "observe": "chooser(oaktown-first)",
+          "equals": "corp",
+          "why": "The Corp controls both abilities and is the active player (CR 9.2.8b, 9.2.8d)."
+        },
+        {
+          "at": "oberth-first",
+          "observe": "legal(oberth-first)",
+          "equals": true,
+          "why": "CR 9.2.8d: any order. (Had the Corp done this, Oaktown Renovation would see 5 counters when its instruction resolves and give 3 credits, CR 9.6.5d, for 15 credits in the end.)"
+        },
+        {
+          "at": "resolve",
+          "observe": "corp.credits",
+          "equals": 14,
+          "why": "13 - 1 for the advance action (CR 5.2.6f) = 12. Oaktown Renovation resolves while it has 3 + 1 = 4 counters: 'gain 2[credit]. If there are 5 or more hosted advancement counters ..., gain 3[credit] instead.' CR 9.6.5d: a condition in the instructions is checked 'when the relevant instructions resolve', and 4 is not 5 or more, so +2 = 14. Oberth Protocol's counter arrives afterwards and is placed, not advanced (CR 1.18.2), so Oaktown Renovation does not trigger again. Reading rejected: Oberth Protocol adds its counter as part of the advance, so Oaktown Renovation always sees 5 and the Corp ends on 15 with no order to choose."
+        },
+        {
+          "at": "resolve",
+          "observe": "counters(Oaktown Renovation,advancement)",
+          "equals": 5,
+          "why": "3 + 1 from the advance (CR 1.18.1) + 1 from Oberth Protocol: 'place 1 more advancement counter on that card', this being the first advance this turn in its server."
+        },
+        {
+          "at": "resolve",
+          "observe": "corp.clicks",
+          "equals": 2,
+          "why": "The basic advance action costs 1 click (CR 5.2.6f)."
+        }
+      ]
+    },
+    {
+      "id": "success-oaktown",
+      "example": "success-oaktown",
+      "confidence": "derived",
+      "rules": [
+        "9.6.4b",
+        "1.18.1",
+        "9.6.5d",
+        "8.2.5",
+        "1.17.1",
+        "5.2.6e"
+      ],
+      "cards": [
+        "Success",
+        "Hostile Takeover",
+        "Oaktown Renovation"
+      ],
+      "position": "Corp's turn, 3 clicks, 20 credits. Hostile Takeover (advancement requirement 2, 1 agenda point) is in the Corp's score area; the Corp's score is 1. Oaktown Renovation is installed faceup in the root of a remote server with 0 advancement counters. Success is in HQ.",
+      "steps": [
+        {
+          "label": "play-success",
+          "do": "The Corp plays Success: 1 click for the play action, 0 credits, and as the additional cost forfeits Hostile Takeover and spends 2 more clicks. The Corp chooses Oaktown Renovation as the card to advance. Every ability that becomes pending is resolved."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play-success",
+          "observe": "counters(Oaktown Renovation,advancement)",
+          "equals": 2,
+          "why": "Success: 'Advance a card X times. X equals the advancement requirement of the agenda just forfeited.' Hostile Takeover's advancement requirement is 2. CR 1.18.1: to advance a card is to place an advancement counter from the bank on it."
+        },
+        {
+          "at": "play-success",
+          "observe": "corp.credits",
+          "equals": 24,
+          "why": "Success costs 0 and an advance by a card ability has no credit cost (the 1 credit belongs to the basic action; CR 1.18.1). Oaktown Renovation: 'Whenever you advance this agenda, gain 2[credit]', met once per advance: Success ruling, 'Does the ability on Success trigger the abilities on public agendas? Yes', and 'Success advances its target multiple times in sequence, not simultaneously'; CR 9.6.4b gives one instance per time the condition is met. With 1 or 2 counters it never has 5, so 2 + 2 = 4, and 20 + 4 = 24."
+        },
+        {
+          "at": "play-success",
+          "observe": "zone(Hostile Takeover)",
+          "equals": "removed",
+          "why": "CR 8.2.5: 'To forfeit an agenda is to move it from a player's score area to the removed-from-game zone.'"
+        },
+        {
+          "at": "play-success",
+          "observe": "corp.score",
+          "equals": 0,
+          "why": "CR 8.2.5: a forfeited agenda's points no longer contribute; the score area is empty (Oaktown Renovation has 2 of the 4 counters it needs and is not scored)."
+        },
+        {
+          "at": "play-success",
+          "observe": "corp.clicks",
+          "equals": 0,
+          "why": "1 click to play an operation (CR 5.2.6e) plus 'spend [click][click]' as the additional cost."
+        }
+      ]
+    },
+    {
+      "id": "mass-commercialization-satellite",
+      "example": "mass-commercialization-satellite",
+      "confidence": "derived",
+      "rules": [
+        "1.9.4",
+        "1.9.1a",
+        "1.18.4"
+      ],
+      "cards": [
+        "Mass Commercialization",
+        "Satellite Grid",
+        "Enigma"
+      ],
+      "position": "Corp's turn, 3 clicks, 20 credits. A rezzed Satellite Grid is in the root of HQ. A rezzed Enigma is the only ice protecting HQ, with 0 hosted advancement counters. No other card on either side has an advancement counter. Mass Commercialization is in HQ.",
+      "steps": [
+        {
+          "label": "play",
+          "do": "The Corp plays Mass Commercialization (1 click, 0 credits)."
+        }
+      ],
+      "expect": [
+        {
+          "at": "play",
+          "observe": "corp.credits",
+          "equals": 22,
+          "why": "Satellite Grid: 'Each piece of ice protecting this server is considered to have 1 additional advancement token on it.' CR 1.9.4: a counter considered to exist this way 'conveys all the same information and effects as a counter of the specified type would', except that it cannot be moved, removed or spent. So Enigma is one 'card with at least 1 advancement token on it', and Mass Commercialization gives 2 for it: 20 + 2 = 22. Reading rejected: only counters physically hosted count, for 20."
+        }
+      ]
+    },
+    {
+      "id": "isaac-satellite",
+      "example": "isaac-satellite",
+      "confidence": "derived",
+      "rules": [
+        "1.9.4",
+        "1.18.4"
+      ],
+      "cards": [
+        "Isaac Liberdade",
+        "Satellite Grid",
+        "Enigma"
+      ],
+      "position": "Corp's turn, 20 credits each. A rezzed Satellite Grid is in the root of HQ. A rezzed Enigma (printed strength 2) is the only ice protecting HQ, with 0 hosted advancement counters. A rezzed Isaac Liberdade is the only card in a remote server, which has no ice. HQ holds 5 cards or fewer, so nothing is discarded.",
+      "steps": [
+        {
+          "label": "move-isaac",
+          "do": "The Corp's turn ends. With Isaac Liberdade's 'When your turn ends' ability the Corp moves it to the root of HQ."
+        },
+        {
+          "label": "place-on-enigma",
+          "do": "Probe: with Isaac Liberdade's 'Whenever this upgrade moves to the root of a server' ability, the Corp places 1 advancement counter on Enigma."
+        },
+        {
+          "label": "after",
+          "do": "The Corp's abilities are finished (no counter is placed if none may be) and the Runner's turn has not yet changed anything."
+        }
+      ],
+      "expect": [
+        {
+          "at": "move-isaac",
+          "observe": "zone(Isaac Liberdade)",
+          "equals": "root:HQ",
+          "why": "Isaac Liberdade: 'When your turn ends, you may move this upgrade to the root of another server.' Satellite Grid is a region and Isaac Liberdade is not, so the two may share a root."
+        },
+        {
+          "at": "place-on-enigma",
+          "observe": "legal(place-on-enigma)",
+          "equals": false,
+          "why": "Isaac Liberdade: 'you may place 1 advancement counter on a piece of ice protecting that server that has no advancement counters.' Satellite Grid makes Enigma 'considered to have 1 additional advancement token on it', and CR 1.9.4 says that counter 'conveys all the same information and effects as a counter of the specified type would'. Enigma therefore does not have no advancement counters, and it is the only ice protecting HQ. Reading rejected: Enigma hosts 0 real counters, so it qualifies."
+        },
+        {
+          "at": "after",
+          "observe": "strength(Enigma)",
+          "equals": 4,
+          "why": "Isaac Liberdade, now in HQ's root: 'Each advanced piece of ice protecting this server gets +2 strength.' CR 1.18.4: an advanced card is one with 1 or more advancement counters hosted on it, and by CR 1.9.4 the counter Satellite Grid gives counts as one. 2 + 2 = 4."
+        }
+      ]
+    },
+    {
+      "id": "colossus-satellite",
+      "example": "colossus-satellite",
+      "confidence": "derived",
+      "rules": [
+        "1.9.4",
+        "1.18.4"
+      ],
+      "cards": [
+        "Colossus",
+        "Satellite Grid",
+        "Corroder",
+        "Kati Jones"
+      ],
+      "position": "Runner's turn, 4 clicks, 20 credits each. A rezzed Satellite Grid is in the root of HQ. An unrezzed Colossus (printed strength 4, rez cost 6) is the only ice protecting HQ, with 2 hosted advancement counters. The Runner has Corroder (their only program) and Kati Jones (their only resource, no credits on it) installed, 0 tags, and nothing that avoids tags or prevents trashing.",
+      "steps": [
+        {
+          "label": "rez",
+          "do": "The Runner runs HQ. As the Runner approaches Colossus, the Corp rezzes it for 6 credits."
+        },
+        {
+          "label": "subroutines",
+          "do": "The Runner encounters Colossus and breaks no subroutine. Both subroutines resolve in order. Wherever a subroutine lets the Corp trash a card, the Corp trashes one: Corroder as the program, Kati Jones as the resource. Read before the Runner breaches HQ."
+        }
+      ],
+      "expect": [
+        {
+          "at": "rez",
+          "observe": "strength(Colossus)",
+          "equals": 7,
+          "why": "Colossus: 'It gets +1 strength for each hosted advancement counter.' Satellite Grid: it 'is considered to have 1 additional advancement token on it', which by CR 1.9.4 'conveys all the same information and effects as a counter of the specified type would'. 2 hosted + 1 considered = 3, so 4 + 3 = 7. Reading rejected: the considered counter is not 'hosted', for strength 6."
+        },
+        {
+          "at": "rez",
+          "observe": "corp.credits",
+          "equals": 14,
+          "why": "Colossus's rez cost is 6: 20 - 6."
+        },
+        {
+          "at": "subroutines",
+          "observe": "runner.tags",
+          "equals": 2,
+          "why": "Colossus: 'Give the Runner 1 tag. If there are 3 or more hosted advancement counters, instead give the Runner 2 tags.' It counts as having 3 (2 hosted + Satellite Grid's, CR 1.9.4)."
+        },
+        {
+          "at": "subroutines",
+          "observe": "zone(Corroder)",
+          "equals": "heap",
+          "why": "Colossus: 'Trash 1 installed program.' Corroder is the only program, in either form of the subroutine."
+        },
+        {
+          "at": "subroutines",
+          "observe": "zone(Kati Jones)",
+          "equals": "heap",
+          "why": "Colossus: 'If there are 3 or more hosted advancement counters, instead trash 1 installed program and 1 installed resource.' With 3 counters (CR 1.9.4) the resource is trashed too. With only the 2 real counters Kati Jones would stay installed."
+        },
+        {
+          "at": "subroutines",
+          "observe": "strength(Colossus)",
+          "equals": 7,
+          "why": "Nothing has changed its counters or Satellite Grid: still 4 + 3."
+        }
+      ]
+    }
+  ]
+}

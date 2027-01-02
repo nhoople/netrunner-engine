@@ -684,7 +684,7 @@ describe("Perfect Recall (CR 1.2.2, 9.10.1, 9.1.5a)", () => {
     expect(s.cards["pad-campaign-1"]!.rezzed).toBe(true);
   });
 
-  it.skip("Perfect Recall: Clan Vengeance trashes the revealed PAD Campaign, the only card in HQ, at random as usual (ruling 1; filed, area 12, CR 1.12.6: its counters are counted after it is trashed for the cost, so it trashes nothing; followed)", () => {
+  it("Perfect Recall: Clan Vengeance trashes the revealed PAD Campaign, the only card in HQ, at random as usual (ruling 1; followed, CR 1.12.6)", () => {
     let s = game({
       hq: ["perfect-recall", "pad-campaign"],
       grip: ["clan-vengeance", "wake-implant-v2a-jrj", "diesel"],

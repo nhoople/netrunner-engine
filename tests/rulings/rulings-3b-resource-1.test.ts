@@ -695,11 +695,11 @@ describe("Resource rulings, batch resource-1: X in a cost, and what is hosted (C
     }
   }
 
-  it.skip("Clan Vengeance: trashes both copies of PAD Campaign from HQ, facedown, although Perfect Recall revealed one of them, because the Runner cannot see that they are copies (ruling 1; filed, area 12, CR 1.12.6: its counters are counted after it is trashed for the cost, so it trashes nothing; followed, CR 1.2.2)", () => {
+  it("Clan Vengeance: trashes both copies of PAD Campaign from HQ, facedown, although Perfect Recall revealed one of them, because the Runner cannot see that they are copies (ruling 1; followed, CR 1.2.2, 1.12.6)", () => {
     bothPadsTrashed(clanVengeance(true));
   });
 
-  it.skip("Clan Vengeance: control, without Perfect Recall's ability it trashes 1 random card from HQ for each of its 2 power counters (ruling 1; filed, area 12, CR 1.12.6: its counters are counted after it is trashed for the cost, so it trashes nothing)", () => {
+  it("Clan Vengeance: control, without Perfect Recall's ability it trashes 1 random card from HQ for each of its 2 power counters (ruling 1; CR 1.12.6)", () => {
     bothPadsTrashed(clanVengeance(false));
   });
 });
