@@ -714,7 +714,7 @@ export function goOnAfterAnswer(state: GameState): ApplyResult {
   }
   // A paid ability's effect deferred behind this choice still needs the
   // cards and counters its trash cost set aside (Reconstruction Contract).
-  // Stryker disable next-line ConditionalExpression,CallExpression: equivalent: the call below, or the one after the next answer, does the same, and only the ability itself counts what was set aside
+  // Stryker disable next-line ConditionalExpression,CallExpression: survivor: `true` is caught (rulings-identity, Ob with Calibration Testing); `false` or no call lets go of the same things at the call below or after the next answer, and only the ability itself counts them
   if (!state.pendingEffectContinuation) finishTrashCostAbilities(state);
   if (
     state.pendingTrashProgram ||

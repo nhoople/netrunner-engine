@@ -75,7 +75,7 @@ export function removeCounters(
   const removed = amount === "all" ? have : Math.min(amount, have);
   if (!card || removed <= 0) return 0;
   card[FIELD[type]] = have - removed;
-  countAgain(state, card);
+  countAgain(state, card, type);
   recordEvent(state, {
     kind: "remove_counters",
     card: cardId,
@@ -131,7 +131,7 @@ export function returnCountersToBank(
     if (had === undefined) continue;
     card[FIELD[type]] = undefined;
     if (had <= 0) continue;
-    countAgain(state, card);
+    countAgain(state, card, type);
     recordEvent(state, {
       kind: "remove_counters",
       card: card.id,
@@ -154,7 +154,7 @@ function put(
   const card = state.cards[cardId];
   if (!card || amount <= 0) return;
   card[FIELD[type]] = (card[FIELD[type]] ?? 0) + amount;
-  countAgain(state, card);
+  countAgain(state, card, type);
   recordEvent(state, {
     kind: "place_counters",
     card: cardId,
@@ -166,9 +166,18 @@ function put(
   if (type === "advancement") noteAdvancementPlacedInRoot(state, card);
 }
 
-/** What is counted from the card's counters is right at once (CR 9.4.1). */
-function countAgain(state: GameState, card: CardInstance): void {
-  syncGainsSubroutinesPerAdvancement(card);
+/**
+ * What is counted from the card's counters of this type is right at once
+ * (CR 9.4.1). Only that: counting subroutines again builds the list anew,
+ * without the ones another effect has given the ice.
+ */
+function countAgain(
+  state: GameState,
+  card: CardInstance,
+  type: CounterType,
+): void {
+  if (type === "advancement") syncGainsSubroutinesPerAdvancement(card);
+  if (type !== "power") return;
   syncEtrPerPowerCounterSubs(card, state);
   recomputeRunnerMaxHandSize(state);
 }

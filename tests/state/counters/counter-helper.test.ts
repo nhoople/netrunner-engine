@@ -106,6 +106,28 @@ describe("what an ice gains for each advancement counter on it is right at once 
     returnCountersToBank(s, c.wood!);
     expect(subs()).toBe(0);
   });
+
+  it.each([
+    ["Woodcutter (one for each advancement counter)", "woodcutter", "power"],
+    ["Envelopment (one for each power counter)", "envelopment", "advancement"],
+  ] as const)(
+    "%s keeps a subroutine another card gave it when a counter of another type is placed or removed",
+    (_name, defId, type) => {
+      const { s, c } = table([defId, "ice", ICE]);
+      const own = defId === "woodcutter" ? "advancement" : "power";
+      placeCounters(s, "ice", own, 1);
+      c.ice!.subroutines!.push({
+        id: "given",
+        text: "End the run.",
+        effect: fx.do({ kind: "end_the_run" }),
+      });
+      const before = c.ice!.subroutines!.map((sub) => sub.id);
+      placeCounters(s, "ice", type, 2);
+      expect(c.ice!.subroutines!.map((sub) => sub.id)).toEqual(before);
+      removeCounters(s, "ice", type, "all");
+      expect(c.ice!.subroutines!.map((sub) => sub.id)).toEqual(before);
+    },
+  );
 });
 
 describe("a virus counter placed on a program this turn (Surge)", () => {
