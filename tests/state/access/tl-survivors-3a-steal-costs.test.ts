@@ -375,7 +375,7 @@ describe("NAPD Cordon: 'the Runner must pay 4[credit] plus 2[credit] for each ad
     expectSteal(s, BEALE, { credits: 0 });
   });
 
-  it.skip("2 counters: they return to the bank when the agenda is stolen (filed, area 12, CR 1.17.5)", () => {
+  it("2 counters: they return to the bank when the agenda is stolen (CR 1.17.5)", () => {
     const s = accessAdvanced(8);
     expect(table(step(s, stealOf(BEALE))).counters).toEqual({});
   });

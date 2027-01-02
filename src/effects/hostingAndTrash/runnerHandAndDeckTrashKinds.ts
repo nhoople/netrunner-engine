@@ -3,6 +3,7 @@
  * removing heap cards from the game. The kind registry (`applyCoreKinds`)
  * dispatches here.
  */
+import { placeCounters } from "../../state/counters/counters.js";
 import { moveCard } from "../../state/zones.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import {
@@ -483,7 +484,7 @@ export function applyRunnerHandAndDeckTrashKinds(
         return { ok: true };
       }
       trashCard(state, id, { by: whoTrashes(state, sourceId, id) });
-      source.hostedCredits = (source.hostedCredits ?? 0) + action.amount;
+      placeCounters(state, source.id, "credit", action.amount);
       log(
         state,
         `Trash ${card.title} from grip; place ${action.amount}¢ on ${source.title} → ${source.hostedCredits}¢.`,

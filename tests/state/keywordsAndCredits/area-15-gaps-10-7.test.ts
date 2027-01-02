@@ -313,18 +313,18 @@ describe("Underworld Contact and Dr. Lovegood as the Runner's turn begins at exa
     expectStateDelta(s, after, { "runner.credits": 1 });
   });
 
-  it.skip("Dr. Lovegood first, choosing Access to Globalsec: link is 1 for the rest of the turn, and 2 again once it ends (filed, area 10, CR 10.7.1, 9.1.9a)", () => {
+  it("Dr. Lovegood first, choosing Access to Globalsec: link is 1 for the rest of the turn, and 2 again once it ends (CR 10.7.1, 9.1.9a)", () => {
     const after = lovegoodFirst(bothPending(), GLOBALSEC);
     expect(link(after)).toBe(1);
     expect(link(toCorpAction(after))).toBe(2);
   });
 
-  it.skip("Dr. Lovegood first, choosing Access to Globalsec: Underworld Contact then sees 1 link and gives nothing (filed, area 10, CR 9.6.5d, 10.7.1)", () => {
+  it("Dr. Lovegood first, choosing Access to Globalsec: Underworld Contact then sees 1 link and gives nothing (CR 9.6.5d, 10.7.1)", () => {
     const s = bothPending();
     expect(lovegoodFirst(s, GLOBALSEC).runner.credits).toBe(s.runner.credits);
   });
 
-  it.skip("Dr. Lovegood first, choosing Underworld Contact: its pending ability never resolves and gives nothing (filed, area 10, CR 9.6.10, 9.1.9a)", () => {
+  it("Dr. Lovegood first, choosing Underworld Contact: its pending ability never resolves and gives nothing (CR 9.6.10, 9.1.9a)", () => {
     const s = bothPending();
     expect(lovegoodFirst(s, CONTACT).runner.credits).toBe(s.runner.credits);
   });

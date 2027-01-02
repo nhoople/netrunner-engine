@@ -292,6 +292,8 @@ export function fireOnDiscardPhaseEnd(
   for (const id of sourceIds) {
     const card = state.cards[id];
     if (!card?.onDiscardPhaseEnd) continue;
+    // A blanked card has no ability to meet the condition (CR 9.12.1d).
+    if (abilitiesSuppressed(state, id)) continue;
     items.push({
       abilityKey: "on-discard-phase-end",
       sourceId: id,

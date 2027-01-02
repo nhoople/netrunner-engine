@@ -286,7 +286,7 @@ export function playRestrictionOk(state: GameState, cardId: string): boolean {
   }
   if (
     card.playRequiresVirusCounterPlacedOnProgramThisTurn &&
-    (state.turn.programsWithVirusPlacedThisTurn?.length ?? 0) === 0
+    state.turn.programsWithVirusPlacedThisTurn.length === 0
   ) {
     return false;
   }

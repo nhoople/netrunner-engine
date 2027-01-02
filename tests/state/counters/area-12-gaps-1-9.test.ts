@@ -142,7 +142,7 @@ describe("NeoTokyo Grid: the first advancement counter placed on a card in its r
     return s;
   }
 
-  it.skip("Trick of Light moves 2 counters from Ice Wall onto Project Atlas: NeoTokyo Grid pays 1 credit, and advancing Project Atlas later that turn pays no second one (filed, area 12, CR 1.9.2b: only advancing a card pays, not counters moved onto it)", () => {
+  it("Trick of Light moves 2 counters from Ice Wall onto Project Atlas: NeoTokyo Grid pays 1 credit, and advancing Project Atlas later that turn pays no second one (CR 1.9.2b)", () => {
     let s = grid(ICE_WALL);
     const credits = s.corp.credits;
     s = trick(s, ICE_WALL, ATLAS);
@@ -158,7 +158,7 @@ describe("NeoTokyo Grid: the first advancement counter placed on a card in its r
     expect(trick(s, ATLAS, ICE_WALL).corp.credits).toBe(s.corp.credits - 1);
   });
 
-  it.skip("Pravdivost Consulting places 1 counter on Project Atlas on the Runner's turn: NeoTokyo Grid pays 1 credit (filed, area 12, CR 1.18.2: only advancing a card pays, not a counter placed on it)", () => {
+  it("Pravdivost Consulting places 1 counter on Project Atlas on the Runner's turn: NeoTokyo Grid pays 1 credit, and 1 more for the first on the Corp's next turn (CR 1.18.2)", () => {
     let s = game({
       corpIdentity: "pravdivost-consulting-political-solutions",
       hq: ["neotokyo-grid", "project-atlas"],
@@ -170,6 +170,16 @@ describe("NeoTokyo Grid: the first advancement counter placed on a card in its r
     s = run(s, "archives");
     expect(adv(s, ATLAS), "setup: the counter is placed").toBe(1);
     expectStateDelta(before, s, { "corp.credits": 1 });
+
+    // The Corp's turn is another turn, so its first counter pays again.
+    s = toCorpAction(endTurn(s));
+    const credits = s.corp.credits;
+    s = advance(s, ATLAS);
+    expect(s.corp.credits, "1 to advance, 1 gained").toBe(credits);
+    s = advance(s, ATLAS);
+    expect(s.corp.credits, "the second counter of the turn pays 0").toBe(
+      credits - 1,
+    );
   });
 });
 
@@ -503,7 +513,7 @@ describe("Surge after the program it looks for became a new object (CR 1.12.1, 1
     return s;
   }
 
-  it.skip("Datasucker trashed for Simulchip's cost and reinstalled by it has 0 virus counters, and still 0 after Surge (filed, area 12, CR 1.12.2: Surge places 2 counters on the reinstalled Datasucker)", () => {
+  it("Datasucker trashed for Simulchip's cost and reinstalled by it has 0 virus counters, and Surge can be played but adds none (CR 1.12.2, 1.12.6)", () => {
     let s = act(datasucker(), {
       type: "use_paid_ability",
       cardId: "simulchip-1",
@@ -516,14 +526,14 @@ describe("Surge after the program it looks for became a new object (CR 1.12.1, 1
     );
     expect(s.runner.installed, "setup: reinstalled").toContain(DATASUCKER);
     expect(virus(s, DATASUCKER), "as reinstalled").toBe(0);
-    // Whether Surge may be played with nothing to find is not checked here.
-    if (
+    // A counter was placed on a program this turn, so Surge can be played. It
+    // remembers the Datasucker that left play, which is not this one.
+    expect(
       legalActions(s).some(
         (a) => a.type === "play_event" && a.cardId === "surge-1",
-      )
-    ) {
-      s = play(s, "surge-1");
-    }
+      ),
+    ).toBe(true);
+    s = play(s, "surge-1");
     expect(virus(s, DATASUCKER), "after Surge").toBe(0);
   });
 

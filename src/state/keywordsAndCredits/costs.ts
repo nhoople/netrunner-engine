@@ -1,7 +1,7 @@
 /** Richer cost model + recurring credit refill (CR 1.10 / 1.16). */
 
+import { removeCounters } from "../counters/counters.js";
 import { gainCredits } from "./gainCredits.js";
-import { removePowerCounters } from "../counters/powerCounters.js";
 import { runnerLink } from "./link.js";
 import { giveTags, removeTags } from "./tags.js";
 import { ANY_OTHER_USE } from "./creditSources.js";
@@ -565,6 +565,52 @@ export function stealthTerms(cost: CostSpec): PaymentTerms {
     : {};
 }
 
+/**
+ * A [trash] cost sets aside the counters its ability refers to, until the
+ * ability finishes resolving (CR 9.5.5). They come off before the card moves:
+ * an ability met by the trash (Ob Superheavy Logistics) has its own
+ * checkpoint, which would send counters on a card in Archives to the bank
+ * (CR 10.3.1l), and it cannot interact with the ones set aside.
+ */
+function setAsideCounters(state: GameState, source: CardInstance): void {
+  const sourceId = source.id;
+  const noteSetAside = (what: string): void =>
+    log(
+      state,
+      `Set aside ${what} from ${source.title} (CR ${CR.trashAbilityKeepsHosted.number}).`,
+    );
+  if (state.pendingTrashSetAsideVirus?.sourceId === sourceId) {
+    state.pendingTrashSetAsideVirus = undefined;
+    const count = removeCounters(state, sourceId, "virus", "all");
+    if (count > 0) {
+      state.resolvingSetAsideVirus = { sourceId, count };
+      noteSetAside(`${count} virus counter(s)`);
+    }
+  }
+  // Stryker disable next-line ConditionalExpression: equivalent: the counters leave the card with it anyway, and only an ability that counts them reads the number set aside
+  if (state.pendingTrashSetAsidePower?.sourceId === sourceId) {
+    state.pendingTrashSetAsidePower = undefined;
+    const count = removeCounters(state, sourceId, "power", "all");
+    state.resolvingSetAsidePower = { sourceId, count };
+    noteSetAside(`${count} power counter(s)`);
+  }
+  // Stryker disable next-line ConditionalExpression: equivalent: the credits leave the card with it anyway, and only an ability that counts them reads the number set aside
+  if (state.pendingTrashSetAsideCredits?.sourceId === sourceId) {
+    state.pendingTrashSetAsideCredits = undefined;
+    const count = removeCounters(state, sourceId, "credit", "all");
+    state.resolvingSetAsideCredits = { sourceId, count };
+    noteSetAside(`${count}¢`);
+  }
+  if (state.pendingTrashSetAsideAdvancements?.sourceId === sourceId) {
+    state.pendingTrashSetAsideAdvancements = undefined;
+    const count = removeCounters(state, sourceId, "advancement", "all");
+    if (count > 0) {
+      state.resolvingSetAsideAdvancements = { sourceId, count };
+      noteSetAside(`${count} advancement counter(s)`);
+    }
+  }
+}
+
 /** The trash ability has finished; set-aside virus counters leave play (CR 9.5.5). */
 export function returnSetAsideVirusCounters(state: GameState): void {
   const aside = state.resolvingSetAsideVirus;
@@ -694,12 +740,10 @@ export function payCost(
       noteRunnerClickLose(state, { abilityCost: true });
     }
     if (source && (cost.virusCounters ?? 0) > 0) {
-      source.virusCounters =
-        (source.virusCounters ?? 0) - (cost.virusCounters ?? 0);
+      removeCounters(state, source.id, "virus", cost.virusCounters ?? 0);
     }
     if (source && (cost.agendaCounters ?? 0) > 0) {
-      source.agendaCounters =
-        (source.agendaCounters ?? 0) - (cost.agendaCounters ?? 0);
+      removeCounters(state, source.id, "agenda", cost.agendaCounters ?? 0);
       log(
         state,
         `Spend ${cost.agendaCounters} agenda counter(s) from ${source.title} → ${source.agendaCounters}.`,
@@ -708,15 +752,19 @@ export function payCost(
       noteCorpSpentAgendaCounters(state, cost.agendaCounters!);
     }
     if (source && (cost.powerCounters ?? 0) > 0) {
-      removePowerCounters(state, source, cost.powerCounters ?? 0);
+      removeCounters(state, source.id, "power", cost.powerCounters ?? 0);
       log(
         state,
         `Spend ${cost.powerCounters} power counter(s) from ${source.title} → ${source.powerCounters}.`,
       );
     }
     if (source && (cost.advancementCounters ?? 0) > 0) {
-      source.advancementCounters =
-        (source.advancementCounters ?? 0) - (cost.advancementCounters ?? 0);
+      removeCounters(
+        state,
+        source.id,
+        "advancement",
+        cost.advancementCounters ?? 0,
+      );
       log(
         state,
         `Spend ${cost.advancementCounters} advancement(s) from ${source.title} → ${source.advancementCounters} (CR ${CR.advancing.number}).`,
@@ -825,24 +873,10 @@ export function payCost(
       if (source.side === "corp" && state.corp.hand.includes(source.id)) {
         revealCards(state, [source.id], source.id, CR.reveal, "corp");
       }
-      // Trashing takes the credits off the card, so they are counted first.
-      const hostedCredits = source.hostedCredits ?? 0;
+      setAsideCounters(state, source);
       // The {trash} cost: no interrupt cancels it (CR 1.16.1a, 1.19.4).
       trashCard(state, source.id, { by: source.side, cause: "cost" });
       log(state, `${source.title} trashed as cost (CR ${CR.trashing.number}).`);
-      const setAside = state.pendingTrashSetAsideVirus;
-      if (setAside?.sourceId === source.id) {
-        const n = source.virusCounters ?? 0;
-        source.virusCounters = 0;
-        state.pendingTrashSetAsideVirus = undefined;
-        if (n > 0) {
-          state.resolvingSetAsideVirus = { sourceId: source.id, count: n };
-          log(
-            state,
-            `Set aside ${n} virus counter(s) from ${source.title} (CR ${CR.trashAbilityKeepsHosted.number}).`,
-          );
-        }
-      }
       const hostedAside = state.pendingTrashSetAsideHosted;
       if (hostedAside?.sourceId === source.id) {
         state.pendingTrashSetAsideHosted = undefined;
@@ -857,44 +891,6 @@ export function payCost(
           log(
             state,
             `Set aside ${ids.length} hosted card(s) from ${source.title} (CR ${CR.trashAbilityKeepsHosted.number}).`,
-          );
-        }
-      }
-      // Stryker disable next-line ConditionalExpression: equivalent: the counters leave the card with it anyway, and only an ability that counts them reads the number set aside
-      if (state.pendingTrashSetAsidePower?.sourceId === source.id) {
-        state.pendingTrashSetAsidePower = undefined;
-        const n = removePowerCounters(state, source, "all");
-        state.resolvingSetAsidePower = { sourceId: source.id, count: n };
-        log(
-          state,
-          `Set aside ${n} power counter(s) from ${source.title} (CR ${CR.trashAbilityKeepsHosted.number}).`,
-        );
-      }
-      // Stryker disable next-line ConditionalExpression: equivalent: the credits leave the card with it anyway, and only an ability that counts them reads the number set aside
-      if (state.pendingTrashSetAsideCredits?.sourceId === source.id) {
-        state.pendingTrashSetAsideCredits = undefined;
-        state.resolvingSetAsideCredits = {
-          sourceId: source.id,
-          count: hostedCredits,
-        };
-        log(
-          state,
-          `Set aside ${hostedCredits}¢ from ${source.title} (CR ${CR.trashAbilityKeepsHosted.number}).`,
-        );
-      }
-      const advAside = state.pendingTrashSetAsideAdvancements;
-      if (advAside?.sourceId === source.id) {
-        const n = source.advancementCounters ?? 0;
-        source.advancementCounters = 0;
-        state.pendingTrashSetAsideAdvancements = undefined;
-        if (n > 0) {
-          state.resolvingSetAsideAdvancements = {
-            sourceId: source.id,
-            count: n,
-          };
-          log(
-            state,
-            `Set aside ${n} advancement counter(s) from ${source.title} (CR ${CR.trashAbilityKeepsHosted.number}).`,
           );
         }
       }

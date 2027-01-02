@@ -5,9 +5,9 @@
     "rulings": 1461,
     "cards": 893,
     "superseded": 200,
-    "fullyTested": 970,
-    "partlyTested": 281,
-    "filed": 165,
+    "fullyTested": 972,
+    "partlyTested": 280,
+    "filed": 164,
     "unreachable": 45,
     "uncited": 0
   },
@@ -15,9 +15,9 @@
     {
       "type": "program",
       "rulings": 183,
-      "fullyTested": 129,
+      "fullyTested": 130,
       "partlyTested": 24,
-      "filed": 24,
+      "filed": 23,
       "uncited": 0
     },
     {
@@ -79,8 +79,8 @@
     {
       "type": "upgrade",
       "rulings": 110,
-      "fullyTested": 71,
-      "partlyTested": 28,
+      "fullyTested": 72,
+      "partlyTested": 27,
       "filed": 9,
       "uncited": 0
     },
@@ -2581,7 +2581,7 @@
       "rulings-2-asset-1.test.ts › Malia Z0L0K4: the resource it chooses keeps its hosted credits; losing its abilities does not remove them (ruling 1; follow-up)"
     ],
     "mammon#1": [
-      "rulings-2-program-1.test.ts › Mammon: resolved before Dr. Lovegood blanks it at the start of the turn, its counters stay after the discard phase (ruling 1; filed, area 12, CR 1.2.1: its counters are lost after Dr. Lovegood blanks it)"
+      "rulings-2-program-1.test.ts › Mammon: when Dr. Lovegood blanks it, the counters already on it stay after the discard phase, and go at the end of the next one (ruling 1; CR 9.12.1d)"
     ],
     "mandatory-seed-replacement#1": [
       "rulings-2-agenda-1.test.ts › Mandatory Seed Replacement: after the rearrangement each server has as many ice as before, and no server is made (ruling 1)"
@@ -5214,9 +5214,9 @@
       "rulings-3c-upgrade-2.test.ts › ZATO City Grid: control, with no counters left on Envelopment only the subroutine that trashes it can be chosen, and the run goes on (ruling 6; CR 1.15.4)"
     ],
     "zato-city-grid#7": [
-      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: control, Colossus kept with 3 advancement counters gives 2 tags and trashes a program and a resource (ruling 7)",
-      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: Colossus trashed with 3 advancement counters has none as its first subroutine resolves, so it gives 1 tag (ruling 7; filed, area 12, CR 10.3.1g, 10.3.4: the subroutine still counts the 3 counters and gives 2 tags)",
-      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: Colossus trashed with 3 advancement counters for its second subroutine trashes 1 program and no resource (ruling 7; filed, area 12, CR 10.3.1g, 10.3.4: the subroutine still counts the 3 counters and a resource is trashed too)"
+      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: Colossus trashed with 3 advancement counters has none as its first subroutine resolves, so it gives 1 tag (ruling 7; CR 10.3.1g, 10.3.4)",
+      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: Colossus trashed with 3 advancement counters for its second subroutine trashes 1 program and no resource (ruling 7; CR 10.3.1g, 10.3.4)",
+      "rulings-3c-upgrade-2.test.ts › ZATO City Grid: control, Colossus kept with 3 advancement counters gives 2 tags and trashes a program and a resource (ruling 7)"
     ],
     "zato-city-grid#8": [
       "rulings-3c-upgrade-2.test.ts › ZATO City Grid: Masvingo trashed with 5 unbroken subroutines puts 5 power counters on Chief Slee, and the chosen one ends the run (ruling 8; CR 8.5.10, 9.8.4c)",
@@ -5515,7 +5515,6 @@
     "world-tree#2",
     "zato-city-grid#2",
     "zato-city-grid#4",
-    "zato-city-grid#7",
     "zealous-judge#1"
   ],
   "filed": [
@@ -5612,7 +5611,6 @@
     "longevity-serum#1",
     "loot-box#1",
     "lucky-charm#1",
-    "mammon#1",
     "manuel-lattes-de-moura#1",
     "mass-commercialization#1",
     "mayfly#2",

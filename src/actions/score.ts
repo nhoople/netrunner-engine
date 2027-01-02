@@ -2,6 +2,7 @@
  * Advancing a card and scoring an agenda.
  * Stealing during a run stays with access resolution.
  */
+import { placeCounters } from "../state/counters/counters.js";
 import { gainCredits } from "../state/keywordsAndCredits/gainCredits.js";
 import { runnerIsTagged } from "../state/keywordsAndCredits/tags.js";
 import {
@@ -21,17 +22,12 @@ import { noteCorpActionType } from "../state/turnAndActions/corpActionHooks.js";
 import { onCardAdvanced } from "../state/cardFlags/cardDeclarations.js";
 import { noteInlineConditional } from "../state/triggers/inlineConditionalHooks.js";
 import { noteStoredConditional } from "../state/triggers/storedConditionalHooks.js";
-import { fireFirstAdvancementOnServer } from "../state/triggers/storedTriggers.js";
 import { fireFirstAgendaScoredOrStolenThisTurn } from "../state/turnAndActions/agendaHooks.js";
 import {
   canScoreAgenda,
   effectiveAdvancementRequirement,
   scoreAgenda,
 } from "../state/turnAndActions/scoring.js";
-import {
-  placePowerCounters,
-  syncGainsSubroutinesPerAdvancement,
-} from "../state/counters/powerCounters.js";
 import { corpMayScore } from "../cards/stubs.js";
 import { nestPriorityAfterAbility } from "../legality/priority.js";
 import { afterBasicAction } from "../timing/machine.js";
@@ -94,20 +90,13 @@ export function advanceCard(state: GameState, cardId: string): ApplyResult {
     spendCredits(state, "corp", 1, use);
   });
   if (bad) return bad;
-  const prior = card.advancementCounters ?? 0;
-  card.advancementCounters = prior + 1;
+  placeCounters(state, cardId, "advancement", 1);
   (state.turn.advancedSincePreviousCheckpoint ??= []).push(cardId);
-  const serverId = card.zone.split(":")[1] as ServerId;
-  const firstOnThisServer = !state.turn.advancedThisTurn.some((id) => {
-    const other = state.cards[id];
-    return other?.zone.split(":")[1] === serverId;
-  });
   const firstAdvanceThisTurn = !state.turn.advancedThisTurn.includes(cardId);
   if (firstAdvanceThisTurn) {
     state.turn.advancedThisTurn.push(cardId);
     onCardAdvanced(state, cardId);
   }
-  if (firstOnThisServer) fireFirstAdvancementOnServer(state, serverId);
   if (card.creditsOnFirstAdvanceThisTurn && firstAdvanceThisTurn) {
     const n = card.creditsOnFirstAdvanceThisTurn;
     noteInlineConditional(state, {
@@ -214,7 +203,6 @@ export function advanceCard(state: GameState, cardId: string): ApplyResult {
     state,
     `Corp advances ${card.title} → ${card.advancementCounters} (CR ${CR.corpBasicAdvance.number}, ${CR.advancing.number}).`,
   );
-  syncGainsSubroutinesPerAdvancement(card);
   noteCorpActionType(state, "basic_advance");
   afterBasicAction(state);
   return ok(state);
@@ -363,7 +351,7 @@ export function fireScoreOrStealSideEffects(
         const card = state.cards[id];
         const n = card?.powerCounterOnAgendaScoredOrStolenFromThisServer;
         if (!n || !card.rezzed) continue;
-        placePowerCounters(state, card, n);
+        placeCounters(state, card.id, "power", n);
         log(
           state,
           `${card.title} — place ${n} power (agenda scored/stolen from this server) → ${card.powerCounters}.`,
@@ -594,7 +582,7 @@ export function scoreAgendaAction(
       state.turn.installedThisTurn.includes(cardId) ||
       state.turn.advancedThisTurn.includes(cardId);
     if (!touched) {
-      placePowerCounters(state, idCard, 1);
+      placeCounters(state, idCard.id, "power", 1);
       log(
         state,
         `${idCard.title} — place 1 power → ${idCard.powerCounters} (agenda not installed/advanced this turn).`,

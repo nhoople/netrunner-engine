@@ -8,7 +8,9 @@
  *   - `++` / `--`, and `delete`;
  *   - a mutating array call: `push`, `splice`, `unshift`, `shift`, `pop`,
  *     `sort`, `reverse`, `fill`, `copyWithin`, or `.length =`;
- *   - `Object.assign(target, { prop: … })` on a tracked type.
+ *   - `Object.assign(target, { prop: … })` on a tracked type;
+ *   - any of them through a computed key whose type names the property
+ *     (`card[FIELD[type]] = n`).
  *
  * A property is tracked only on the state type that owns it, checked with the
  * type checker, so a public-view object or a local record with a `zone` or
@@ -32,6 +34,10 @@ const TRACKED: Record<string, readonly string[]> = {
     "hostedCredits",
     "powerCounters",
     "recurringCredits",
+    "advancementCounters",
+    "virusCounters",
+    "agendaCounters",
+    "badPublicityCounters",
   ],
   Server: ["ice", "root"],
   PlayerState: [
@@ -50,8 +56,23 @@ const TRACKED: Record<string, readonly string[]> = {
 };
 
 /**
- * Where a player's credits are: the pool, the bad publicity fund, a run
- * event, and the cards that hold credits. A write that only adds to one
+ * The counters on a card, one property a type (CR 1.9). Each is written only
+ * by src/state/counters/counters.ts, so every counter placed, moved or
+ * removed is seen, and every write is counted, one that only adds too.
+ */
+export const COUNTER_PROPERTIES: readonly string[] = [
+  "advancementCounters",
+  "powerCounters",
+  "virusCounters",
+  "agendaCounters",
+  "badPublicityCounters",
+  "hostedCredits",
+];
+
+/**
+ * Where a player's credits are, other than credits hosted on a card as
+ * counters: the pool, the bad publicity fund, a run event, and recurring
+ * credits. A write that only adds to one
  * (`+=`, `++`, `x.p = (x.p ?? 0) + n`) is a placement and is not counted;
  * every other write may take credits away. Adding to a pool is a gain, and
  * is counted: other abilities watch for it (CR 1.10.3a).
@@ -60,7 +81,6 @@ export const CREDIT_PROPERTIES: readonly string[] = [
   "credits",
   "badPublicityFund",
   "eventCredits",
-  "hostedCredits",
   "recurringCredits",
 ];
 
@@ -151,31 +171,38 @@ function typeNames(
   return out;
 }
 
-/** The tracked property a target expression names, if its receiver is an owning type. */
-function trackedProperty(
+/** The names a computed key may have: `"zone"`, or each member of a union. */
+function keyNames(checker: ts.TypeChecker, key: ts.Expression): string[] {
+  if (ts.isStringLiteralLike(key)) return [key.text];
+  const type = checker.getTypeAtLocation(key);
+  return (type.isUnion() ? type.types : [type])
+    .filter((t) => t.isStringLiteral())
+    .map((t) => t.value);
+}
+
+/** The tracked properties a target expression may name, if its receiver is an owning type. */
+function trackedProperties(
   checker: ts.TypeChecker,
   target: ts.Expression,
-): string | null {
+): string[] {
   const t = strip(target);
-  let name: string;
+  let keys: string[];
   let receiver: ts.Expression;
   if (ts.isPropertyAccessExpression(t)) {
-    name = t.name.text;
+    keys = [t.name.text];
     receiver = t.expression;
-  } else if (
-    ts.isElementAccessExpression(t) &&
-    ts.isStringLiteralLike(t.argumentExpression)
-  ) {
-    name = t.argumentExpression.text;
+  } else if (ts.isElementAccessExpression(t)) {
+    keys = keyNames(checker, t.argumentExpression);
     receiver = t.expression;
   } else {
-    return null;
+    return [];
   }
-  const owners = PROPERTY_OWNERS.get(name);
-  if (!owners) return null;
+  keys = keys.filter((k) => PROPERTY_OWNERS.has(k));
+  if (keys.length === 0) return [];
   const names = typeNames(checker, checker.getTypeAtLocation(strip(receiver)));
-  for (const n of names) if (owners.has(n)) return name;
-  return null;
+  return keys.filter((k) =>
+    [...names].some((n) => PROPERTY_OWNERS.get(k)!.has(n)),
+  );
 }
 
 /** `node` only adds to its target: `+=`, `++`, or `x.p = (x.p ?? 0) + n`. */
@@ -279,15 +306,14 @@ export function scanDirectWrites(samplePath?: string): DirectWrite[] {
         ASSIGNMENT_OPERATORS.has(node.operatorToken.kind)
       ) {
         const lhs = strip(node.left);
-        const p = trackedProperty(checker, lhs);
-        if (p) record(node, p, "assign");
+        for (const p of trackedProperties(checker, lhs)) {
+          record(node, p, "assign");
+        }
         // `x.hand.length = 0`
-        if (
-          ts.isPropertyAccessExpression(lhs) &&
-          lhs.name.text === "length" &&
-          trackedProperty(checker, lhs.expression)
-        ) {
-          record(node, trackedProperty(checker, lhs.expression)!, "mutate");
+        if (ts.isPropertyAccessExpression(lhs) && lhs.name.text === "length") {
+          for (const p of trackedProperties(checker, lhs.expression)) {
+            record(node, p, "mutate");
+          }
         }
       } else if (
         (ts.isPrefixUnaryExpression(node) ||
@@ -295,17 +321,20 @@ export function scanDirectWrites(samplePath?: string): DirectWrite[] {
         (node.operator === ts.SyntaxKind.PlusPlusToken ||
           node.operator === ts.SyntaxKind.MinusMinusToken)
       ) {
-        const p = trackedProperty(checker, node.operand);
-        if (p) record(node, p, "update");
+        for (const p of trackedProperties(checker, node.operand)) {
+          record(node, p, "update");
+        }
       } else if (ts.isDeleteExpression(node)) {
-        const p = trackedProperty(checker, node.expression);
-        if (p) record(node, p, "delete");
+        for (const p of trackedProperties(checker, node.expression)) {
+          record(node, p, "delete");
+        }
       } else if (ts.isCallExpression(node)) {
         const callee = strip(node.expression);
         if (ts.isPropertyAccessExpression(callee)) {
           if (MUTATORS.has(callee.name.text)) {
-            const p = trackedProperty(checker, callee.expression);
-            if (p) record(node, p, "mutate");
+            for (const p of trackedProperties(checker, callee.expression)) {
+              record(node, p, "mutate");
+            }
           } else if (
             callee.name.text === "assign" &&
             ts.isIdentifier(callee.expression) &&

@@ -2,6 +2,11 @@
  * Primitive kinds whose procedure is place.
  * The effect switch in eval.ts dispatches here.
  */
+import {
+  moveCounters,
+  hadVirusCounterPlaced,
+  placeCounters,
+} from "../../state/counters/counters.js";
 import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
 import { canPayForAbility } from "../keywordsAndCredits/paidOptions.js";
 import { openCardName } from "../../state/visibility/seatVisibility.js";
@@ -87,6 +92,13 @@ function upToDone(): { id: string; label: string; effect: Effect } {
   };
 }
 
+/** Red Planet Couriers: every advancement counter moves onto this card. */
+function moveAllAdvancementsOnto(state: GameState, toId: string): void {
+  for (const id of installedCorpCardIds(state)) {
+    if (id !== toId) moveCounters(state, id, toId, "advancement", "all");
+  }
+}
+
 export function applyPlaceKinds(
   ctx: EffectCtx,
   action: Primitive,
@@ -95,15 +107,11 @@ export function applyPlaceKinds(
   const source = state.cards[sourceId];
   switch (action.kind) {
     case "place_virus_on_program_that_received_virus_this_turn": {
-      const ids = (state.turn.programsWithVirusPlacedThisTurn ?? []).filter(
-        (id) => {
-          // A facedown card has no card type (CR 8.1.4a).
-          const c = withCharacteristics(state, id);
-          return (
-            c && c.type === "program" && state.runner.installed.includes(id)
-          );
-        },
-      );
+      const ids = state.runner.installed.filter((id) => {
+        // A facedown card has no card type (CR 8.1.4a).
+        const c = withCharacteristics(state, id);
+        return c?.type === "program" && hadVirusCounterPlaced(state, c);
+      });
       if (ids.length === 0) {
         log(state, `${source.title} — no program received virus this turn.`);
         return { ok: true };
@@ -148,10 +156,7 @@ export function applyPlaceKinds(
         log(state, `Place virus — invalid program.`);
         return { ok: true };
       }
-      card.virusCounters = (card.virusCounters ?? 0) + action.amount;
-      if (!state.turn.programsWithVirusPlacedThisTurn.includes(action.cardId)) {
-        state.turn.programsWithVirusPlacedThisTurn.push(action.cardId);
-      }
+      placeCounters(state, card.id, "virus", action.amount);
       log(
         state,
         `Place ${action.amount} virus counter(s) on ${card.title} → ${card.virusCounters}.`,
@@ -355,7 +360,7 @@ export function applyPlaceKinds(
         if (c?.faceup) types.add(c.type);
       }
       const n = (action.base ?? 0) + types.size;
-      source.advancementCounters = (source.advancementCounters ?? 0) + n;
+      placeCounters(state, source.id, "advancement", n);
       log(
         state,
         `Place ${n} advancement(s) on ${source.title} (base ${action.base ?? 0} + ${types.size} faceup Archives types) → ${source.advancementCounters}.`,
@@ -421,7 +426,7 @@ export function applyPlaceKinds(
         return { ok: true };
       }
       const amount = Math.max(0, action.amount ?? 0);
-      target.advancementCounters = (target.advancementCounters ?? 0) + amount;
+      placeCounters(state, target.id, "advancement", amount);
       const gain = amount * Math.max(0, action.creditsPer ?? 0);
       if (gain > 0) {
         gainCredits(state, "runner", gain, sourceId);
@@ -443,7 +448,7 @@ export function applyPlaceKinds(
         source.scoreBeginAdvancementCounters ?? source.advancementCounters ?? 0;
       const over = Math.max(0, adv - past);
       const n = Math.floor(over / per);
-      source.agendaCounters = (source.agendaCounters ?? 0) + n;
+      placeCounters(state, source.id, "agenda", n);
       log(
         state,
         `Place ${n} agenda counter(s) past ${past} (${adv}−${past})/${per} → ${source.agendaCounters}.`,
@@ -543,8 +548,11 @@ export function applyPlaceKinds(
         if (action.then) return evalEffect(ctx, action.then);
         return { ok: true };
       }
-      const prior = target.advancementCounters ?? 0;
-      target.advancementCounters = prior + action.amount;
+      if (action.moveFromInstalled) {
+        moveAllAdvancementsOnto(state, action.cardId);
+      } else {
+        placeCounters(state, action.cardId, "advancement", action.amount);
+      }
       state.turn.lastAdvancementTargetId = action.cardId;
       if (action.advance) {
         (state.turn.advancedSincePreviousCheckpoint ??= []).push(action.cardId);
@@ -565,7 +573,7 @@ export function applyPlaceKinds(
     case "place_adv_on_ice": {
       const target = state.cards[action.cardId];
       if (target?.type === "ice") {
-        target.advancementCounters = (target.advancementCounters ?? 0) + 1;
+        placeCounters(state, target.id, "advancement", 1);
         state.turn.lastAdvancementTargetId = action.cardId;
         log(
           state,
@@ -597,8 +605,7 @@ export function applyPlaceKinds(
       // Internal follow-up for place_advancements_on_up_to (not in card IR).
       const target = state.cards[action.cardId];
       if (target) {
-        target.advancementCounters =
-          (target.advancementCounters ?? 0) + action.amountEach;
+        placeCounters(state, target.id, "advancement", action.amountEach);
         state.turn.lastAdvancementTargetId = action.cardId;
         log(
           state,

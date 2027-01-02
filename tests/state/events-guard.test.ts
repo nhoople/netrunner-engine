@@ -36,6 +36,7 @@ interface EventAccess {
 /** The modules of the helpers that record events, one per procedure. */
 const RECORDERS = new Set([
   "src/state/zones.ts",
+  "src/state/counters/counters.ts",
   "src/state/hostingAndTrash/host.ts",
   "src/state/hostingAndTrash/trash.ts",
   "src/state/hostingAndTrash/trashPrevent.ts",

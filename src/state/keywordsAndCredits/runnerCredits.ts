@@ -1,5 +1,5 @@
 /** What decides whether credits outside the credit pool can be spent (the attacked server, the active run event), and the notes a spend from an installed card leaves (CR 1.10, 8.6.5). */
-import { placePowerCounters } from "../counters/powerCounters.js";
+import { placeCounters } from "../counters/counters.js";
 import type { GameState } from "../types/game.js";
 import type { CardInstance } from "../types/card.js";
 import { maybeFireCompanionInstallOrSpendCredits } from "../triggers/companionHooks.js";
@@ -26,7 +26,7 @@ export function noteInstalledCardCreditSpend(
     if (abilitiesSuppressed(state, id)) continue;
     const card = state.cards[id];
     if (!card?.powerOnFirstInstalledCardCreditSpendThisTurn) continue;
-    placePowerCounters(state, card, 1);
+    placeCounters(state, card.id, "power", 1);
     log(
       state,
       `${card.title} — place 1 power (first installed-card credit spend this turn) → ${card.powerCounters}.`,

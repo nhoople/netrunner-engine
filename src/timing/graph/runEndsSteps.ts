@@ -1,6 +1,6 @@
 /** The run ends phase (CR 11.4 step 6, CR 6.9.6, 6.8); part of STEPS in timing/graph.ts. */
+import { placeCounters } from "../../state/counters/counters.js";
 import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
-import { placePowerCounters } from "../../state/counters/powerCounters.js";
 import { placeCreditsOnEvent } from "../../state/keywordsAndCredits/spendCredits.js";
 import { objectNamedInRun } from "../../state/visibility/runCardNames.js";
 import { derezCard } from "../../state/rez/rez.js";
@@ -440,7 +440,7 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
             const card = s.cards[rid];
             const spec = card?.powerOnHqRdRunEndIfAccessedGte;
             if (!spec || accessed < spec.min) continue;
-            placePowerCounters(s, card!, spec.amount);
+            placeCounters(s, card!.id, "power", spec.amount);
             log(
               s,
               `${card!.title} — place ${spec.amount} power (accessed ${accessed} ≥ ${spec.min}) → ${card!.powerCounters}.`,
@@ -456,7 +456,7 @@ export const RUN_ENDS_STEP_DEFS: Record<string, TimingStepDef> = {
             for (const rid of s.runner.installed) {
               const card = s.cards[rid];
               if (!card?.placePowerOnHqOrRdRunEndIfNoAgendaStolen) continue;
-              placePowerCounters(s, card, 1);
+              placeCounters(s, card.id, "power", 1);
               log(
                 s,
                 `${card.title} — place 1 power (no agenda stolen on ${sid.toUpperCase()}) → ${card.powerCounters}.`,

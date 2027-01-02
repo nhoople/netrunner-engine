@@ -19,7 +19,7 @@
  * trigger on any means once the trash has resolved in full (CR 9.3.2b,
  * Carnivore's ruling 1).
  */
-import { removePowerCounters } from "../counters/powerCounters.js";
+import { removeCounters } from "../counters/counters.js";
 import { creditUseOf } from "../keywordsAndCredits/creditSources.js";
 import {
   canSpendCredits,
@@ -764,7 +764,7 @@ function paymentFor(
         cost,
         pay: () => {
           const imp = state.cards[means.sourceId]!;
-          imp.virusCounters = (imp.virusCounters ?? 0) - 1;
+          removeCounters(state, imp.id, "virus", 1);
           markAbilityUsed(state, imp.id, "imp-access-trash");
         },
       };
@@ -784,7 +784,7 @@ function paymentFor(
         cost,
         pay: () => {
           const lamp = state.cards[means.sourceId]!;
-          removePowerCounters(state, lamp, 1);
+          removeCounters(state, lamp.id, "power", 1);
           payCost(
             state,
             "runner",

@@ -4,6 +4,7 @@
  * Also fires every-install hooks (Noise / Grimoire-class).
  */
 
+import { placeCounters } from "../counters/counters.js";
 import { abilitiesSuppressed } from "../continuous/abilities.js";
 import { log } from "../setupAndEnd/createGame.js";
 import type { GameState } from "../types/game.js";
@@ -31,10 +32,7 @@ export function noteVirusProgramInstalled(
     const card = state.cards[sourceId];
     if (!card) return;
     if (card.placeVirusCounterOnInstalledVirusProgram) {
-      installed.virusCounters = (installed.virusCounters ?? 0) + 1;
-      if (!state.turn.programsWithVirusPlacedThisTurn.includes(installedId)) {
-        state.turn.programsWithVirusPlacedThisTurn.push(installedId);
-      }
+      placeCounters(state, installed.id, "virus", 1);
       log(
         state,
         `${card.title} — place 1 virus counter on ${installed.title}.`,

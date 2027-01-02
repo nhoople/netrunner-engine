@@ -29,6 +29,7 @@
  * Moving installed ice to another position is not an uninstall (CR 6.2.2);
  * that is `moveIce` in `uninstallAndPosition/rearrange.ts`.
  */
+import { returnCountersToBank } from "../counters/counters.js";
 import { markNotRezzed } from "../rez/active.js";
 import { recordEvent } from "../events.js";
 import { log } from "../setupAndEnd/createGame.js";
@@ -143,7 +144,7 @@ export function uninstallCard(
   // CR 9.6.10: pending instances from this source end when it leaves play.
   cancelPendingIfSourceInactive(state, (inst) => inst.sourceId !== cardId);
   markNotRezzed(card);
-  clearCounters(card);
+  returnCountersToBank(state, card);
   recordEvent(state, { kind: "uninstall_card", card: cardId, to });
   if (to === "removed-from-game") {
     recordEvent(state, { kind: "remove_card_from_game", card: cardId });
@@ -181,19 +182,6 @@ export function removeCardFromGame(state: GameState, cardId: string): boolean {
   recordEvent(state, { kind: "remove_card_from_game", card: cardId });
   place(state, card, "removed-from-game", {});
   return true;
-}
-
-/** The counters on a card that becomes a new object go back to the bank (CR 1.12.1). */
-export function clearCounters(card: CardInstance): void {
-  card.advancementCounters = undefined;
-  card.virusCounters = undefined;
-  card.powerCounters = undefined;
-  card.agendaCounters = undefined;
-  card.badPublicityCounters = undefined;
-  card.hostedCredits = undefined;
-  card.loadedCounter = undefined;
-  card.recurringCredits = undefined;
-  card.recurringCreditsSpent = undefined;
 }
 
 function place(

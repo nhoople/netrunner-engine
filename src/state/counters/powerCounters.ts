@@ -3,11 +3,11 @@
  * (Environmental Testing–class; CR §9.6.7).
  */
 
+import { placeCounters } from "./counters.js";
 import {
   abilitiesSuppressed,
   installedAbilitiesActive,
 } from "../continuous/abilities.js";
-import { recomputeRunnerMaxHandSize } from "../continuous/handSize.js";
 import { isCardActive } from "../continuous/active.js";
 import { log } from "../setupAndEnd/createGame.js";
 import type { CardInstance } from "../types/card.js";
@@ -47,32 +47,6 @@ export function syncEtrPerPowerCounterSubs(
 }
 
 /**
- * Place `amount` power counters on the card. Every power counter in the
- * engine arrives here and leaves through `removePowerCounters`, so what is
- * counted from them (gained subroutines, the Runner's maximum hand size) is
- * right at once (CR 9.4.1).
- */
-export function placePowerCounters(
-  state: GameState,
-  card: CardInstance,
-  amount: number,
-): void {
-  setPowerCounters(state, card, (card.powerCounters ?? 0) + amount);
-}
-
-/** Remove that many power counters, or as many as it has (CR 1.2.4). Returns how many. */
-export function removePowerCounters(
-  state: GameState,
-  card: CardInstance,
-  amount: number | "all",
-): number {
-  const have = card.powerCounters ?? 0;
-  const removed = amount === "all" ? have : Math.min(amount, have);
-  setPowerCounters(state, card, have - removed);
-  return removed;
-}
-
-/**
  * The power counters hosted on the source of a resolving ability. The ones
  * its own [trash] cost set aside still count as hosted for it (CR 9.5.5).
  */
@@ -85,16 +59,6 @@ export function powerCountersOnSource(
     (state.cards[sourceId]?.powerCounters ?? 0) +
     (aside?.sourceId === sourceId ? aside.count : 0)
   );
-}
-
-function setPowerCounters(
-  state: GameState,
-  card: CardInstance,
-  amount: number,
-): void {
-  card.powerCounters = amount;
-  syncEtrPerPowerCounterSubs(card, state);
-  recomputeRunnerMaxHandSize(state);
 }
 
 /**
@@ -183,7 +147,7 @@ export function firePowerCounterOnAnyCorpInstall(
     // Only an active card's ability triggers: an Alix installed unrezzed
     // does not count its own install (CR 1.8.3a, 9.1.8).
     if (!isCardActive(state, card.id)) continue;
-    placePowerCounters(state, card, n);
+    placeCounters(state, card.id, "power", n);
     log(
       state,
       `${card.title} — place ${n} power (Corp installed: ${installed.title}) → ${card.powerCounters}.`,
@@ -206,7 +170,7 @@ export function firePowerOnHarmonicIceRez(
       // 9.1.9a).
       if (!installedAbilitiesActive(state, id)) continue;
       // Include the just-rezzed Echo itself if it has the flag.
-      placePowerCounters(state, card, 1);
+      placeCounters(state, card.id, "power", 1);
       log(
         state,
         `${card.title} — place 1 power (harmonic ice rezzed: ${rezzed.title}) → ${card.powerCounters}.`,
@@ -235,7 +199,7 @@ export function countHarmonicIceRezzedTogether(
   ).length;
   // Stryker disable next-line ConditionalExpression: equivalent: placing 0 counters changes nothing but the log
   if (n === 0) return;
-  placePowerCounters(state, card, n);
+  placeCounters(state, card.id, "power", n);
   log(
     state,
     `${card.title} — place ${n} power (harmonic ice rezzed with it) → ${card.powerCounters}.`,
@@ -263,7 +227,7 @@ export function fireHostedCreditsOnAnyIceRez(
         ? state.runner.installed.includes(card.id)
         : Boolean(card.rezzed);
     if (!active) continue;
-    card.hostedCredits = (card.hostedCredits ?? 0) + n;
+    placeCounters(state, card.id, "credit", n);
     log(
       state,
       `${card.title} — place ${n}¢ (ice rezzed: ${rezzed.title}) → ${card.hostedCredits}.`,
@@ -288,7 +252,7 @@ export function firePowerCounterOnAnyCardRez(
     if (abilitiesSuppressed(state, card.id)) continue;
     // Corp assets/upgrades/ice that are rezzed in play.
     if (card.side === "corp" && !card.zone.includes("server:")) continue;
-    placePowerCounters(state, card, n);
+    placeCounters(state, card.id, "power", n);
     log(
       state,
       `${card.title} — place ${n} power (card rezzed: ${rezzed.title}) → ${card.powerCounters}.`,

@@ -8,13 +8,20 @@
  * static condition checked at checkpoints (CR 9.6.7a), so whatever takes the
  * last counter, a payment or an instruction, finishes first.
  */
+import { placeCounters } from "../counters/counters.js";
 import { fx } from "../../effects/ir/fx.js";
 import type { Effect } from "../../effects/ir/effect.js";
-import { placePowerCounters } from "../counters/powerCounters.js";
 import { installedAbilitiesActive } from "../continuous/abilities.js";
 import { markStaticCondition } from "../triggers/staticConditions.js";
 import type { CardInstance, LoadedCounter } from "../types/card.js";
+import type { CounterType } from "../types/events.js";
 import type { GameState } from "../types/game.js";
+
+const LOADED_TYPE: Record<LoadedCounter, CounterType> = {
+  hostedCredits: "credit",
+  powerCounters: "power",
+  badPublicityCounters: "bad_publicity",
+};
 
 /** Load `amount` counters onto the card (CR 10.9.1). */
 export function loadCounters(
@@ -24,8 +31,7 @@ export function loadCounters(
   amount: number,
 ): void {
   if (amount <= 0) return;
-  if (counter === "powerCounters") placePowerCounters(state, card, amount);
-  else card[counter] = (card[counter] ?? 0) + amount;
+  placeCounters(state, card.id, LOADED_TYPE[counter], amount);
   card.loadedCounter = counter;
 }
 

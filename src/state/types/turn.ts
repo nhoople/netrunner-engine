@@ -61,8 +61,6 @@ export interface TurnBookkeeping {
   advertisementRezzedThisTurn: boolean;
   /** TL;DR: duplicate subs on next ice encounter this run/turn. */
   dadDuplicateSubsOnNextIceEncounter?: boolean;
-  /** Dr. Lovegood: card ids blanked this turn. */
-  dadBlankedCardIds?: string[];
   /** Jak Sinclair / Apex: cannot use programs this run. */
   dadCannotUseProgramsThisRun?: boolean;
   /** Wasteland counter: own installed trashes this turn. */
@@ -89,9 +87,15 @@ export interface TurnBookkeeping {
    */
   lastHardwareInstalledId: string | null;
   /**
-   * Program instance ids that received ≥1 virus counter this turn (Surge).
+   * Programs that had a virus counter placed on them this turn (Surge). One
+   * that leaves play and comes back is a new object (CR 1.12.2).
    */
-  programsWithVirusPlacedThisTurn: string[];
+  programsWithVirusPlacedThisTurn: { cardId: string; objectNumber: number }[];
+  /**
+   * Servers that had an advancement counter placed on a card in their root
+   * this turn (NeoTokyo Grid).
+   */
+  advancementPlacedInRootOf?: ServerId[];
   /**
    * Az McCaffrey: true after the first job/connection resource or hardware
    * install this turn (discount already consumed).

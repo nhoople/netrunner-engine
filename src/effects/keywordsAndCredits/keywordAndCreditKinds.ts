@@ -3,10 +3,13 @@
  * bad publicity, marks, charge and the other keywords. The kind registry
  * (`applyCoreKinds`) dispatches here.
  */
+import {
+  placeCounters,
+  removeCounters,
+} from "../../state/counters/counters.js";
 import { loseClicks } from "../../state/turnAndActions/clickHooks.js";
 import { installedAbilitiesActive } from "../../state/continuous/abilities.js";
 import { gainCredits } from "../../state/keywordsAndCredits/gainCredits.js";
-import { placePowerCounters } from "../../state/counters/powerCounters.js";
 import {
   creditsOnSource,
   removeCreditsFromSource,
@@ -167,7 +170,7 @@ export function applyKeywordAndCreditKinds(
         0;
       const excess = Math.max(0, adv - req);
       const n = excess * action.n;
-      source.agendaCounters = (source.agendaCounters ?? 0) + n;
+      placeCounters(state, source.id, "agenda", n);
       log(
         state,
         `Dividends ${action.n} — place ${n} agenda counter(s) (${adv}−${req}) → ${source.agendaCounters} (CR ${CR.dividends.number}).`,
@@ -466,7 +469,7 @@ export function applyKeywordAndCreditKinds(
       // Bug Out Bag: X is the X paid to install it (CR 8.5.11b), so its
       // counters are placed with no second choice or payment.
       if (source.installCostXPaid !== undefined) {
-        placePowerCounters(state, source, source.installCostXPaid);
+        placeCounters(state, source.id, "power", source.installCostXPaid);
         log(
           state,
           `${source.title} — place ${source.installCostXPaid} power (X paid to install).`,
@@ -684,7 +687,7 @@ export function applyKeywordAndCreditKinds(
       if (!card || (card.agendaCounters ?? 0) < 1) {
         return { ok: false, error: "No agenda counter to spend.", cites: [] };
       }
-      card.agendaCounters = (card.agendaCounters ?? 0) - 1;
+      removeCounters(state, card.id, "agenda", 1);
       gainCredits(state, "corp", 2, sourceId);
       noteCorpSpentAgendaCounters(state, 1);
       log(state, `Mark Yale — spend agenda counter on ${card.title}; gain 2¢.`);
@@ -757,9 +760,7 @@ export function applyKeywordAndCreditKinds(
 
     case "spend_voting_machine_lose_click": {
       if (!source) return { ok: true };
-      const counters = source.agendaCounters ?? 0;
-      if (counters < 1) return { ok: true };
-      source.agendaCounters = counters - 1;
+      if (removeCounters(state, sourceId, "agenda", 1) < 1) return { ok: true };
       // Stryker disable next-line EqualityOperator,ConditionalExpression: equivalent: the click is lost either way; it only picks the log line
       if (loseClicks(state, "runner", 1) > 0) {
         log(
@@ -894,7 +895,7 @@ export function applyKeywordAndCreditKinds(
     }
 
     case "net_mercur_place_credit": {
-      source.hostedCredits = (source.hostedCredits ?? 0) + 1;
+      placeCounters(state, source.id, "credit", 1);
       log(state, `Net Mercur — place 1¢ → ${source.hostedCredits} hosted.`);
       return { ok: true };
     }
@@ -912,7 +913,7 @@ export function applyKeywordAndCreditKinds(
 
     case "win_jackpot_place_credit": {
       if (!source) return { ok: true };
-      source.hostedCredits = (source.hostedCredits ?? 0) + 1;
+      placeCounters(state, source.id, "credit", 1);
       log(state, `Jackpot! — place 1¢ → ${source.hostedCredits}.`);
       return { ok: true };
     }
@@ -935,8 +936,7 @@ export function applyKeywordAndCreditKinds(
 
     case "take_jackpot_credits_resolve": {
       if (!source) return { ok: true };
-      const take = Math.min(action.amount, source.hostedCredits ?? 0);
-      source.hostedCredits = 0;
+      const take = removeCounters(state, sourceId, "credit", action.amount);
       // Stryker disable next-line StringLiteral: equivalent: any other side reads the source card's own, the Runner
       grantAbilityCredits(ctx, "runner", take);
       trashCard(state, sourceId, { by: controllerOf(state, sourceId) });

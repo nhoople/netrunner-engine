@@ -2,9 +2,12 @@
  * Power, virus, and agenda counters. Formulas that derive a count
  * from another number stay in eval.ts.
  */
+import {
+  placeCounters,
+  removeCounters,
+} from "../../state/counters/counters.js";
 import { derezCard } from "../../state/rez/rez.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
-import { removePowerCounters } from "../../state/counters/powerCounters.js";
 import {
   afterPlacingOwnCounter,
   loadCounters,
@@ -23,16 +26,11 @@ export function applyCounterPrimitive(
 
   switch (action.kind) {
     case "add_virus_counter": {
-      source.virusCounters = (source.virusCounters ?? 0) + action.amount;
+      placeCounters(state, source.id, "virus", action.amount);
       log(
         state,
         `Place ${action.amount} virus counter(s) on ${source.title} → ${source.virusCounters}.`,
       );
-      if (source.type === "program") {
-        if (!state.turn.programsWithVirusPlacedThisTurn.includes(sourceId)) {
-          state.turn.programsWithVirusPlacedThisTurn.push(sourceId);
-        }
-      }
       // Tranquilizer: at threshold, derez host ice.
       const threshold = source.derezHostAtVirus;
       if (
@@ -64,7 +62,7 @@ export function applyCounterPrimitive(
         : sourceId;
       const target = agendaId ? state.cards[agendaId] : undefined;
       if (!target) return { ok: true };
-      target.agendaCounters = (target.agendaCounters ?? 0) + action.amount;
+      placeCounters(state, target.id, "agenda", action.amount);
       log(
         state,
         `Add ${action.amount} agenda counter(s) to ${target.title} → ${target.agendaCounters}.`,
@@ -72,9 +70,7 @@ export function applyCounterPrimitive(
       return { ok: true };
     }
     case "remove_agenda_counters": {
-      const have = source.agendaCounters ?? 0;
-      const removed = Math.min(action.amount, have);
-      source.agendaCounters = have - removed;
+      const removed = removeCounters(state, sourceId, "agenda", action.amount);
       log(
         state,
         `Remove ${removed} agenda counter(s) from ${source.title} → ${source.agendaCounters}.`,
@@ -82,7 +78,7 @@ export function applyCounterPrimitive(
       return { ok: true };
     }
     case "remove_power_counter": {
-      const rem = removePowerCounters(state, source, action.amount);
+      const rem = removeCounters(state, source.id, "power", action.amount);
       log(
         state,
         `Remove ${rem} power counter(s) from ${source.title} → ${source.powerCounters}.`,
@@ -96,7 +92,7 @@ export function applyCounterPrimitive(
       return { ok: true };
     }
     case "remove_all_power_counters": {
-      const have = removePowerCounters(state, source, "all");
+      const have = removeCounters(state, source.id, "power", "all");
       log(state, `Remove all ${have} power counter(s) from ${source.title}.`);
       return { ok: true };
     }

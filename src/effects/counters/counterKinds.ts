@@ -3,9 +3,12 @@
  * tokens. The kind registry (`applyCoreKinds`) dispatches here.
  */
 import {
-  placePowerCounters,
-  removePowerCounters,
-} from "../../state/counters/powerCounters.js";
+  countersOn,
+  moveCounters,
+  placeCounters,
+  placeSetAsideCounters,
+  removeCounters,
+} from "../../state/counters/counters.js";
 import { loadCounters } from "../../state/keywordsAndCredits/loadAndEmpty.js";
 import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
 import {
@@ -172,8 +175,7 @@ export function applyCounterKinds(
     case "place_advancement_on_card": {
       const card = state.cards[action.cardId];
       if (!card) return { ok: true };
-      card.advancementCounters =
-        (card.advancementCounters ?? 0) + (action.amount ?? 1);
+      placeCounters(state, card.id, "advancement", action.amount ?? 1);
       log(
         state,
         `Place ${action.amount ?? 1} advancement on ${card.title} → ${card.advancementCounters}.`,
@@ -231,10 +233,12 @@ export function applyCounterKinds(
         state,
         `Interrupt window — ${move} advancement counter(s) onto ${dest.title} (CR ${CR.trashAbilityKeepsHosted.number}).`,
       );
-      if (fromAside && aside) aside.count -= move;
-      else
-        source.advancementCounters = (source.advancementCounters ?? 0) - move;
-      dest.advancementCounters = (dest.advancementCounters ?? 0) + move;
+      if (fromAside && aside) {
+        aside.count -= move;
+        placeSetAsideCounters(state, sourceId, dest.id, "advancement", move);
+      } else {
+        moveCounters(state, sourceId, dest.id, "advancement", move);
+      }
       log(
         state,
         `Reconstruction Contract — move ${move} advancement(s) to ${dest.title}.`,
@@ -352,7 +356,7 @@ export function applyCounterKinds(
         0;
       const target = state.cards[cardId];
       if (target) {
-        target.virusCounters = (target.virusCounters ?? 0) + amount;
+        placeSetAsideCounters(state, sourceId, target.id, "virus", amount);
         log(
           state,
           `Incubator — move ${amount} virus counter(s) to ${target.title} → ${target.virusCounters}.`,
@@ -364,7 +368,7 @@ export function applyCounterKinds(
     case "turn_begin": {
       const card = state.cards[sourceId];
       if ((card?.powerCounters ?? 0) <= 0) return { ok: true };
-      removePowerCounters(state, card!, 1);
+      removeCounters(state, card!.id, "power", 1);
       log(
         state,
         `Rex Campaign — remove 1 power counter → ${card!.powerCounters}.`,
@@ -413,7 +417,7 @@ export function applyCounterKinds(
         const n = Math.min(action.amount, max);
         if (n <= 0 || !source) return { ok: true };
         payOffered(ctx, "runner", n);
-        placePowerCounters(state, source, n);
+        placeCounters(state, source.id, "power", n);
         log(state, `${title} — spend ${n}¢ for ${n} power counter(s).`);
         return { ok: true };
       }
@@ -530,8 +534,7 @@ export function applyCounterKinds(
       if (!from || !to || (from.advancementCounters ?? 0) < 1) {
         return { ok: false, error: "Constellation move invalid.", cites: [] };
       }
-      from.advancementCounters = (from.advancementCounters ?? 0) - 1;
-      to.advancementCounters = (to.advancementCounters ?? 0) + 1;
+      moveCounters(state, from.id, to.id, "advancement", 1);
       log(
         state,
         `Constellation Protocol — move advancement ${from.title} → ${to.title}.`,
@@ -584,11 +587,11 @@ export function applyCounterKinds(
     case "stim_dealer_turn_begin": {
       const power = source?.powerCounters ?? 0;
       if (power >= 2) {
-        removePowerCounters(state, source!, "all");
+        removeCounters(state, source!.id, "power", "all");
         dealDamage(state, "core", 1, sourceId, { cannotPrevent: true });
         log(state, `Stim Dealer — remove power; suffer 1 unpreventable core.`);
       } else {
-        placePowerCounters(state, source!, 1);
+        placeCounters(state, source!.id, "power", 1);
         state.runner.clicks += 1;
         log(state, `Stim Dealer — place power; gain [click].`);
       }
@@ -624,9 +627,8 @@ export function applyCounterKinds(
       if ((source?.virusCounters ?? 0) < 1) {
         return { ok: false, error: "No virus to move.", cites: [] };
       }
-      source!.virusCounters = (source!.virusCounters ?? 0) - 1;
       const t = state.cards[cardId]!;
-      t.virusCounters = (t.virusCounters ?? 0) + 1;
+      moveCounters(state, source.id, t.id, "virus", 1);
       log(state, `Virus Breeding Ground — move virus to ${t.title}.`);
       return { ok: true };
     }
@@ -669,8 +671,7 @@ export function applyCounterKinds(
       const src = state.cards[sourceId];
       const dest = state.cards[destId];
       if (!src || !dest || (src.virusCounters ?? 0) < 1) return { ok: true };
-      src.virusCounters = (src.virusCounters ?? 0) - 1;
-      dest.virusCounters = (dest.virusCounters ?? 0) + 1;
+      moveCounters(state, src.id, dest.id, "virus", 1);
       log(
         state,
         `Friday Chip — move 1 virus to ${dest.title} (${src.virusCounters} left).`,
@@ -743,7 +744,7 @@ export function applyCounterKinds(
       const n = action.amount;
       payOffered(ctx, "corp", n);
       const card = state.cards[action.cardId]!;
-      card.advancementCounters = (card.advancementCounters ?? 0) + n;
+      placeCounters(state, card.id, "advancement", n);
       log(
         state,
         `Herald — pay ${n}¢ → place ${n} advancement on ${card.title}.`,
@@ -788,7 +789,7 @@ export function applyCounterKinds(
       const n = action.amount;
       const nasx = state.cards[action.nasxId]!;
       payOffered(ctx, "corp", n);
-      placePowerCounters(state, nasx, n);
+      placeCounters(state, nasx.id, "power", n);
       log(state, `NASX — spend ${n}¢ → ${nasx.powerCounters} power.`);
       return { ok: true };
     }
@@ -828,7 +829,7 @@ export function applyCounterKinds(
       }
       if (viruses.length === 1) {
         const c = state.cards[viruses[0]!]!;
-        c.virusCounters = (c.virusCounters ?? 0) + 1;
+        placeCounters(state, c.id, "virus", 1);
         log(
           state,
           `Knobkierie — place 1 virus on ${c.title} → ${c.virusCounters}.`,
@@ -854,7 +855,7 @@ export function applyCounterKinds(
       const cardId = (action as { cardId: string }).cardId;
       const c = state.cards[cardId];
       if (!c) return { ok: true };
-      c.virusCounters = (c.virusCounters ?? 0) + 1;
+      placeCounters(state, c.id, "virus", 1);
       log(
         state,
         `Knobkierie — place 1 virus on ${c.title} → ${c.virusCounters}.`,
@@ -893,7 +894,7 @@ export function applyCounterKinds(
       const amount = (action as { amount?: number }).amount ?? 0;
       const c = state.cards[cardId];
       if (!c) return { ok: true };
-      c.advancementCounters = (c.advancementCounters ?? 0) + amount;
+      placeCounters(state, c.id, "advancement", amount);
       log(
         state,
         `SSO Industries — place ${amount} advancement on ${c.title} → ${c.advancementCounters}.`,
@@ -903,7 +904,7 @@ export function applyCounterKinds(
 
     case "tdatd_oduduwa_encounter": {
       if (source) {
-        source.advancementCounters = (source.advancementCounters ?? 0) + 1;
+        placeCounters(state, source.id, "advancement", 1);
         log(
           state,
           `Oduduwa — place 1 advancement → ${source.advancementCounters}.`,
@@ -950,7 +951,7 @@ export function applyCounterKinds(
       const amount = (action as { amount?: number }).amount ?? 0;
       const c = state.cards[cardId];
       if (!c) return { ok: true };
-      c.advancementCounters = (c.advancementCounters ?? 0) + amount;
+      placeCounters(state, c.id, "advancement", amount);
       log(
         state,
         `Oduduwa — place ${amount} advancement on ${c.title} → ${c.advancementCounters}.`,
@@ -965,7 +966,7 @@ export function applyCounterKinds(
       }
       if (targets.length === 1) {
         const c = state.cards[targets[0]!]!;
-        c.virusCounters = (c.virusCounters ?? 0) + 3;
+        placeCounters(state, c.id, "virus", 3);
         log(state, `Contaminate — place 3 virus on ${c.title}.`);
         return { ok: true };
       }
@@ -984,7 +985,7 @@ export function applyCounterKinds(
     case "resolve_contaminate": {
       const c = state.cards[action.cardId];
       if (!c) return { ok: true };
-      c.virusCounters = (c.virusCounters ?? 0) + 3;
+      placeCounters(state, c.id, "virus", 3);
       log(state, `Contaminate — place 3 virus on ${c.title}.`);
       return { ok: true };
     }
@@ -992,7 +993,7 @@ export function applyCounterKinds(
     case "place_advancement_on_self": {
       if (!source) return { ok: true };
       const amount = action.amount ?? 1;
-      source.advancementCounters = (source.advancementCounters ?? 0) + amount;
+      placeCounters(state, source.id, "advancement", amount);
       log(
         state,
         `Masvingo — place ${amount} advancement → ${source.advancementCounters}.`,
@@ -1003,7 +1004,7 @@ export function applyCounterKinds(
     case "bf_place_advancement_on_self": {
       if (!source) return { ok: true };
       const amount = action.amount ?? 1;
-      source.advancementCounters = (source.advancementCounters ?? 0) + amount;
+      placeCounters(state, source.id, "advancement", amount);
       log(
         state,
         `${source.title} — place ${amount} advancement → ${source.advancementCounters}.`,
@@ -1034,9 +1035,9 @@ export function applyCounterKinds(
       }
       if (faceup.length === 1) {
         const id = faceup[0]!;
-        source.advancementCounters = (source.advancementCounters ?? 0) - 1;
+        removeCounters(state, source.id, "advancement", 1);
         const dest = state.cards[id]!;
-        dest.advancementCounters = (dest.advancementCounters ?? 0) + 1;
+        placeCounters(state, dest.id, "advancement", 1);
         log(
           state,
           `Mumbad Construction Co. — move 1 advancement to ${dest.title}.`,
@@ -1063,8 +1064,7 @@ export function applyCounterKinds(
       const id = action.cardId;
       const dest = state.cards[id];
       if (!dest) return { ok: true };
-      source.advancementCounters = (source.advancementCounters ?? 0) - 1;
-      dest.advancementCounters = (dest.advancementCounters ?? 0) + 1;
+      moveCounters(state, source.id, dest.id, "advancement", 1);
       log(
         state,
         `Mumbad Construction Co. — move 1 advancement to ${dest.title}.`,
@@ -1093,7 +1093,7 @@ export function applyCounterKinds(
       const id = action.cardId;
       const card = state.cards[id];
       if (!card) return { ok: true };
-      card.advancementCounters = (card.advancementCounters ?? 0) + 1;
+      placeCounters(state, card.id, "advancement", 1);
       // "You cannot score that card until your next turn begins": scoring
       // only, read by the score action and its legality (CR 1.2.2); the
       // list clears when the Corp's next turn begins.
@@ -1159,7 +1159,7 @@ export function applyCounterKinds(
           cites: [],
         };
       }
-      card.agendaCounters = (card.agendaCounters ?? 0) + 1;
+      placeCounters(state, card.id, "agenda", 1);
       log(
         state,
         `Genetic Resequencing — place 1 agenda counter on ${card.title} → ${card.agendaCounters}.`,
@@ -1232,7 +1232,7 @@ export function applyCounterKinds(
     case "resolve_puppet_master_place": {
       const card = state.cards[action.cardId];
       if (!card) return { ok: true };
-      card.advancementCounters = (card.advancementCounters ?? 0) + 1;
+      placeCounters(state, card.id, "advancement", 1);
       log(
         state,
         `Puppet Master — place 1 advancement on ${card.title} → ${card.advancementCounters}.`,
@@ -1243,8 +1243,7 @@ export function applyCounterKinds(
     case "place_one_then_choose": {
       const first = action.cardId;
       if (first && state.cards[first]) {
-        state.cards[first]!.advancementCounters =
-          (state.cards[first]!.advancementCounters ?? 0) + 1;
+        placeCounters(state, state.cards[first]!.id, "advancement", 1);
         log(
           state,
           `Audacity — place 1 advancement on ${state.cards[first]!.title}.`,
@@ -1275,8 +1274,7 @@ export function applyCounterKinds(
       // Stryker restore MethodExpression,ConditionalExpression,EqualityOperator,OptionalChaining
       let total = 0;
       for (const id of withAdv) {
-        total += state.cards[id]!.advancementCounters ?? 0;
-        state.cards[id]!.advancementCounters = 0;
+        total += countersOn(state, id, "advancement");
       }
       if (total === 0) {
         log(state, `Red Planet Couriers — no advancement counters.`);
@@ -1293,6 +1291,7 @@ export function applyCounterKinds(
             kind: "place_advancements_on",
             cardId: id,
             amount: total,
+            moveFromInstalled: true,
           }),
         })),
       });
@@ -1356,8 +1355,7 @@ export function applyCounterKindsWhenSourceExists(
     case "oh_place_advancements_on": {
       const card = state.cards[action.cardId];
       if (!card) return { ok: true };
-      card.advancementCounters =
-        (card.advancementCounters ?? 0) + action.amount;
+      placeCounters(state, card.id, "advancement", action.amount);
       log(
         state,
         `${source.title} — place ${action.amount} advancement(s) on ${card.title} → ${card.advancementCounters}.`,
@@ -1402,7 +1400,7 @@ export function applyCounterKindsWhenSourceExists(
       payOffered(ctx, "corp", 1);
       const card = state.cards[action.cardId];
       if (!card) return { ok: true };
-      card.advancementCounters = (card.advancementCounters ?? 0) + 1;
+      placeCounters(state, card.id, "advancement", 1);
       log(
         state,
         `Early Premiere — pay 1¢, place advancement on ${card.title} → ${card.advancementCounters}.`,

@@ -1,3 +1,4 @@
+import { placeCounters } from "../../state/counters/counters.js";
 import { creditUseOf } from "../../state/keywordsAndCredits/creditSources.js";
 /** The run's encounter ice phase (CR 11.4 step 3, CR 6.9.3); part of STEPS in timing/graph.ts. */
 import { firstClickMustIsActive } from "../../state/turnAndActions/firstClickMust.js";
@@ -28,10 +29,7 @@ import { agendaPointsFor } from "../../state/turnAndActions/scoring.js";
 import { log } from "../../state/setupAndEnd/createGame.js";
 import { CR } from "../labels.js";
 import { syncCorpHandSizeSubroutines } from "../../state/continuous/handSizeSubroutines.js";
-import {
-  placePowerCounters,
-  syncNextSubtypeEtrSubs,
-} from "../../state/counters/powerCounters.js";
+import { syncNextSubtypeEtrSubs } from "../../state/counters/powerCounters.js";
 import {
   ensureConditionalSubroutine,
   noteEncounterIce,
@@ -1329,7 +1327,7 @@ export const ENCOUNTER_ICE_STEP_DEFS: Record<string, TimingStepDef> = {
         const srcId = runState.runSourceId;
         if (n > 0 && srcId && s.cards[srcId]) {
           const src = s.cards[srcId]!;
-          placePowerCounters(s, src, n);
+          placeCounters(s, src.id, "power", n);
           log(
             s,
             `Place ${n} power counter(s) on ${src.title} → ${src.powerCounters}.`,

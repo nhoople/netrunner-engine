@@ -42,6 +42,7 @@ import {
   addIceStrengthBoostThisRun,
   addIceStrengthBoostThisTurn,
   addLingeringEffect,
+  blankAbilitiesThisTurn,
   blankAbilitiesUntilCorpTurnEnd,
   LINGERING_KIND_GRANTED_SUBTYPES,
   LINGERING_KIND_RUNNER_MU,
@@ -880,8 +881,10 @@ export function applyContinuousKinds(
     }
 
     case "blank_card_this_turn": {
-      state.turn.dadBlankedCardIds = state.turn.dadBlankedCardIds ?? [];
-      state.turn.dadBlankedCardIds.push(action.cardId);
+      blankAbilitiesThisTurn(state, {
+        createdBy: sourceId,
+        cardId: action.cardId,
+      });
       log(
         state,
         `Dr. Lovegood — ${state.cards[action.cardId]?.title} blanked this turn.`,

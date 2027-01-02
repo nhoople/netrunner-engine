@@ -464,9 +464,6 @@
     "src/state/triggers/cardLifecycleHooks.ts#fireOnRez": [
       "onRez"
     ],
-    "src/state/triggers/storedTriggers.ts#fireFirstAdvancementOnServer": [
-      "onFirstAdvancementOnServerThisTurn"
-    ],
     "src/state/turnAndActions/break.ts#midwayStationBreakTax": [
       "runnerIcebreakerAbilityAdditionalCostOnThisServer"
     ],
